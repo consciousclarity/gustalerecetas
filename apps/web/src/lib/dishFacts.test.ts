@@ -8,7 +8,11 @@ import {
   type DishPlaceAssociation,
   primaryDimension,
 } from "./dishFacts.ts";
-import { DISH_FACT_KEYS, DISH_FACT_MISSING } from "./dishSections.ts";
+import {
+  DISH_FACT_KEYS,
+  DISH_FACT_MISSING,
+  DISH_FACT_UNCLASSIFIED,
+} from "./dishSections.ts";
 
 const dim = (
   vocabulary: string,
@@ -121,11 +125,48 @@ describe("buildDishFacts", () => {
       places: [],
     });
     const by = Object.fromEntries(rows.map((r) => [r.key, r]));
-    assert.equal(by.family?.href, "/families/casserole");
+    // SINGULAR, with the trailing slash: `/family/casserole/`.
+    //
+    // This used to assert `/families/casserole`, which pinned the BUG.
+    // The family detail page is `pages/family/[slug].astro`; there is
+    // no `pages/families/[slug].astro`, so the plural is a 404 on the
+    // live site -- every dish with a family linked there.
+    assert.equal(by.family?.href, "/family/casserole/");
     assert.equal(by.technique?.href, undefined);
   });
 
-  it("says 'No evidence' for a fact the dish does not have", () => {
+  it("uses the SAME url shape as the families directory", () => {
+    // Two places build this link: the dish facts table (here) and the
+    // families directory (`familyDetailHref` in `browse.ts`). They must
+    // agree, or one of them is a dead link.
+    //
+    // `browse.ts` cannot be imported into a test -- it imports
+    // `./api`, which reads `import.meta.env`, an Astro/Vite virtual
+    // that plain Node cannot resolve. So the shape is compared against
+    // the page route that actually exists, which is the thing that
+    // matters: the link must reach a page the build emits.
+    const rows = buildDishFacts({
+      canonicalName: "Moussaka",
+      dimensions: [dim("family", "rice-dish", "Rice dish")],
+      names: [],
+      places: [],
+    });
+    const by = Object.fromEntries(rows.map((r) => [r.key, r]));
+    assert.equal(by.family?.href, "/family/rice-dish/");
+    // Not the plural, which is a 404.
+    assert.notEqual(by.family?.href, "/families/rice-dish");
+    // And it is the path the build emits: `family/<slug>/`.
+    assert.match(String(by.family?.href), /^\/family\/[^/]+\/$/);
+  });
+
+  it("says 'Not yet classified' for a family the dish does not have", () => {
+    // D21-6: a dish with no FORM family shows "Not yet classified" in
+    // its facts row -- NOT "No evidence".
+    //
+    // "No evidence" is about SOURING (the dish was checked and the
+    // value was not found). "Not yet classified" is about EDITORIAL
+    // WORK that has not happened: nobody has assigned the dish a
+    // shape yet. The other rows still say "No evidence".
     const rows = buildDishFacts({
       canonicalName: "Moussaka",
       dimensions: [],
@@ -133,7 +174,7 @@ describe("buildDishFacts", () => {
       places: [],
     });
     const by = Object.fromEntries(rows.map((r) => [r.key, r]));
-    assert.equal(by.family?.value, DISH_FACT_MISSING);
+    assert.equal(by.family?.value, DISH_FACT_UNCLASSIFIED);
     assert.equal(by.servedAs?.value, DISH_FACT_MISSING);
     assert.equal(by.associatedWith?.value, DISH_FACT_MISSING);
   });

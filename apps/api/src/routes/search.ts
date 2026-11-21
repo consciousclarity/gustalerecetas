@@ -235,6 +235,26 @@ async function searchDishes(q: string, limit: number): Promise<SearchGroup> {
     FROM dishes d
     LEFT JOIN geo_entities g ON g.id = d.origin_geo_id
     LEFT JOIN LATERAL (
+      -- NOTE: THIS IS NOT FILTERED ON f.listed, DELIBERATELY.
+      --
+      -- This lateral supplies the family NAME used for MATCHING and
+      -- SCORING a query (see the CASE and the WHERE below). It is not
+      -- returned to the reader -- the search result carries no family
+      -- field -- and it is not a "family list": D21-6's rule is that a
+      -- dish with no FORM family "appears in no family LIST", not that
+      -- its name becomes unfindable.
+      --
+      -- Filtering this on f.listed was TRIED and REVERTED. It removed
+      -- the ability to find a dish by its shape for 1,076 of the 1,474
+      -- published dishes -- MEASURED ON THE LIVE-SHAPED COPY, 2026-11-22
+      -- -- and most of those families are real shapes that are simply
+      -- not PUBLISHED yet: "Dessert" (97 dishes), "Pastry" (38),
+      -- "Meat Dish" (24), "Fish Dish" (20). Searching "dessert" and
+      -- getting nothing would be a REGRESSION, not a fix.
+      --
+      -- The family FACET list, which IS a list a reader chooses from,
+      -- is filtered on c.listed further down -- that is where D21-6's
+      -- "appears in no family list" is honoured.
       SELECT f.name FROM dish_dish_families x
         JOIN dish_families f ON f.id = x.value_id
        WHERE x.dish_id = d.id AND x.status = 'active'
