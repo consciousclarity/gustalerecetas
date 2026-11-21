@@ -365,6 +365,56 @@ still emit the ten proofs.
 
 ---
 
+## The renderer already accepts both spellings — the change is safe
+
+This is the load-bearing check. `apps/web/src/lib/relationship-grammar.ts`
+carries this comment, written by whoever fixed the last incident:
+
+> THE VOCABULARY IS INCONSISTENT: two of the thirteen slugs use a
+> HYPHEN where the other eleven use an underscore. ... An earlier
+> version of this map used only the underscore spelling, and the two
+> hyphenated types were therefore UNCLASSIFIED: the legend silently
+> dropped their counts (9 connections), the map silently skipped
+> their edges, and nothing anywhere said so.
+
+So the codebase already had a silent-drop bug from exactly this
+inconsistency, and the fix was to **accept both spellings** rather than
+normalise the data. `KIND_BY_RELATION` maps `similar-serving` **and**
+`similar_serving` to `likeness`, and `shared-ingredient` **and**
+`shared_ingredient` to `likeness`.
+
+That means:
+
+- **normalising to the underscore form cannot unclassify anything** —
+  both spellings are already classified identically;
+- **the legacy spelling must keep working** for any row this migration
+  does not reach, which is why the renderer map is left untouched;
+- the *silent-drop* class of bug cannot recur from this migration,
+  because the underscore form is the one the map treats as canonical.
+
+`apps/web/src/lib/public-relationship.ts` likewise lists both spellings
+in `RESEMBLANCE_RELATION_TYPES`.
+
+### The test suite, run against this branch
+
+```console
+$ cd apps/web && node --test --experimental-strip-types "src/lib/public-relationship.test.ts" "src/lib/atlas-filters.test.ts"
+# tests 32
+# pass 32
+# fail 0
+
+$ cd apps/web && node --test --experimental-strip-types "src/**/*.test.ts"
+# tests 361
+# suites 69
+# pass 361
+# fail 0
+```
+
+The whole web suite is green on the `0065` branch. The relation-type
+lists are cross-checked against the grammar map by
+`public-relationship.test.ts`, so a vocabulary edit that desynchronised
+the two would fail there.
+
 ## What this migration does NOT fix
 
 The **code union** still lists only 8 of the 13 slugs. Normalising the
