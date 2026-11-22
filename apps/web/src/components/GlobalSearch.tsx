@@ -303,6 +303,9 @@ export function GlobalSearch({
       ref={containerRef}
       className={`gs-container gs-${placement} gs-${variant}`}
       role="search"
+      // Header and drawer both render on desktop: each search landmark
+      // needs its own name (axe: landmark-unique).
+      aria-label={placement === "drawer" ? "Search (menu)" : "Search"}
     >
       <form
         className="gs-form"
