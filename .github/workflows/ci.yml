@@ -1428,6 +1428,27 @@ jobs:
             -f scripts/test_atlas_backfill.sql 2>&1 | tee /tmp/atlas_backfill.log
           bash scripts/check-ci-markers.sh "the backfill gate" "ATLAS_COUNT_GUARD" /tmp/atlas_backfill.log
 
+      # The WP-C4 thread fixtures. CI/dev ONLY — never live.
+      #
+      # The thread-contract tests assert that a thread with no published dish
+      # is HIDDEN, that a thread's claims carry their own evidence, and that
+      # "Influenced" only appears where a source exists. They are written to
+      # FAIL on empty data rather than pass vacuously — which is right, but
+      # it means they need a database that HAS threads.
+      #
+      # The chain-built database has none: `lineages` and `dish_lineages` are
+      # seeded only by the TypeScript seeder, which needs the full dish
+      # catalogue and refuses to run against the small CI fixture. This
+      # creates one thread WITH published dishes and one WITHOUT — the pair
+      # the contracts are about. The claims and their sources are the dishes'
+      # journey beats, which seed-journey.sql has already created.
+      #
+      # It runs LAST, because everything it writes to has to exist first.
+      - name: Apply the WP-C4 thread fixtures
+        run: |
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f packages/db/seed-wp-c4-thread-fixtures.sql 2>&1 | tee /tmp/wp_c4_threads.log
+
       - name: Run vitest
         working-directory: apps/api
         run: pnpm test -- --reporter=verbose
