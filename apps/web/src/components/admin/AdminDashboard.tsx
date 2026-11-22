@@ -397,9 +397,9 @@ export function AdminDashboard() {
               sub="Dish-type groups"
             />
             <Action
-              href="/lineages"
+              href="/history"
               icon="lineages"
-              title="Manage lineages"
+              title="Manage threads"
               sub="Preparation methods"
             />
           </div>
@@ -432,9 +432,9 @@ export function AdminDashboard() {
               desc="Dish-type categories and groupings across the archive."
             />
             <HubTile
-              href="/lineages"
+              href="/history"
               icon="lineages"
-              title="Lineages"
+              title="Threads"
               count={stats.taxonomy.lineages}
               unit="methods"
               cta="Browse"

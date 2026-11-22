@@ -24,7 +24,7 @@ const MIN_QUERY_LENGTH = 2;
 const GROUP_LABELS: Record<SearchGroupType, string> = {
   dish: "Dishes",
   family: "Food families",
-  lineage: "Lineages",
+  lineage: "Threads",
   ingredient: "Ingredients",
   place: "Places",
 };
@@ -131,10 +131,10 @@ export function GlobalSearch({
   const statusId = `gs-status-${placement}-${reactId}`;
   const placeholder = isGeo
     ? placement === "drawer" || variant === "full"
-      ? "Search dishes, countries, lineages…"
+      ? "Search dishes, countries, threads…"
       : "Search Atlas"
     : placement === "drawer" || variant === "full"
-      ? "Search dishes, ingredients, lineages…"
+      ? "Search dishes, ingredients, threads…"
       : "Search";
 
   useEffect(() => {
@@ -380,7 +380,7 @@ export function GlobalSearch({
           {showHelp && (
             <div className="gs-help" role="region" aria-label="Search tips">
               <p className="gs-help-lead">
-                Search dishes, countries, food families, lineages and
+                Search dishes, countries, food families, threads and
                 ingredients.
               </p>
               <p className="gs-help-label">

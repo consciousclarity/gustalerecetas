@@ -104,6 +104,192 @@ const LINEAGES_DATA = LINEAGES_DATA_PATH
 
 const LIST = DATA.list ?? [];
 
+// ─── WP-C4: the "Influenced" / "Resembles" rule ────────────────────────
+//
+// The mock must produce the SAME relation the real API produces, or a
+// build against the mock bakes wording the live API never emits.
+//
+// The rule (apps/api/src/routes/lineages.ts, `threadRelationFor`):
+// "Influenced" only where a source states the transmission; otherwise
+// "Resembles", or tentative. A role that asserts SIMILARITY is never
+// "Influenced", whatever its confidence.
+//
+// The capture on disk predates the `relation` field, so it is DERIVED
+// here. When the live API ships the field, the derived value and the
+// served value agree — and a snapshot that already carries `relation`
+// is passed through untouched.
+const SIMILARITY_ROLES = new Set([
+  "cousin",
+  "technique_relative",
+  "ingredient_relative",
+  "parallel_evolution",
+]);
+
+const DIRECTIONAL_ROLES = new Set([
+  "ancestor",
+  "descendant",
+  "regional_variant",
+  "adaptation",
+  "fusion",
+  "diaspora_adaptation",
+  "trade_route_spread",
+  "colonial_spread",
+  "migration",
+  "possible_influence",
+]);
+
+function deriveRelation(role, confidence) {
+  if (SIMILARITY_ROLES.has(role)) {
+    return {
+      kind: "resembles",
+      label: "Resembles",
+      reason:
+        confidence === "parallel_evolution" ? "parallel development" : null,
+    };
+  }
+  if (
+    DIRECTIONAL_ROLES.has(role) &&
+    (confidence === "documented" || confidence === "likely")
+  ) {
+    return { kind: "influenced", label: "Influenced", reason: null };
+  }
+  return { kind: "tentative", label: "Possibly related", reason: null };
+}
+
+/**
+ * The mock's places, indexed by name, so a source page's place links
+ * resolve to the same slug the place pages use.
+ */
+function mockPlaceByName(name) {
+  if (!name) return null;
+  const list = PLACES?.places ?? [];
+  const hit = list.find((pl) => pl && pl.name === name);
+  if (!hit) return null;
+  return {
+    slug: hit.slug ?? null,
+    // The mock's places carry no geo entity id, and the page does not
+    // need one — the slug is what the link is built from.
+    geoEntityId: null,
+  };
+}
+
+/**
+ * Collect the sources the mock knows about, from the claims in the
+ * lineage details.
+ *
+ * WP-C4: a source supports a claim, and a claim is a journey beat.
+ * The mock's capture does not carry the claims yet (the capture
+ * predates them), so this normally returns nothing — and an empty
+ * list is the honest answer. When the capture DOES carry claims, the
+ * sources appear without anyone hand-maintaining a list.
+ */
+function collectMockSources() {
+  const byId = new Map();
+
+  for (const detail of Object.values(LINEAGES_DATA.details ?? {})) {
+    for (const claim of detail.claims ?? []) {
+      const src = claim.source;
+      // The claim's source must carry an id for the source page to be
+      // reachable. A source without one is a title and nothing more.
+      if (!src?.id) continue;
+
+      let entry = byId.get(src.id);
+      if (!entry) {
+        entry = {
+          summary: {
+            id: src.id,
+            title: src.title,
+            sourceType: src.sourceType,
+            authors: [],
+            year: null,
+            publisher: null,
+            url: src.url,
+            archiveName: null,
+            archiveCatalogId: null,
+            doi: null,
+            isbn: null,
+            citationText: src.citationText,
+            language: "en",
+            reliability: src.reliability,
+            supportCount: 0,
+          },
+          supportedDishes: [],
+          supportedPlaces: [],
+        };
+        byId.set(src.id, entry);
+      }
+
+      const dish = claim.dish ?? {};
+      let dishEntry = entry.supportedDishes.find((d) => d.slug === dish.slug);
+      if (!dishEntry) {
+        dishEntry = {
+          dishId: dish.slug,
+          slug: dish.slug,
+          name: dish.canonicalName,
+          claims: [],
+        };
+        entry.supportedDishes.push(dishEntry);
+        entry.summary.supportCount += 1;
+      }
+      dishEntry.claims.push({
+        beatId: claim.id,
+        sequence: claim.sequence,
+        title: claim.title,
+        label: claim.label,
+        placeName: claim.placeName,
+        yearApprox: claim.yearApprox,
+        dateLabel: claim.dateLabel,
+        confidence: claim.confidence,
+        evidenceKind: claim.evidenceKind,
+      });
+
+      // The place's slug comes from the mock's places data, so the
+      // source page's place links point at the SAME place page the
+      // rest of the site links to. A place the mock knows gets its
+      // real slug; a historical region with no geo entity stays
+      // unlinked, which is the honest answer.
+      const known = mockPlaceByName(claim.placeName);
+      const place = entry.supportedPlaces.find(
+        (pl) => pl.name === claim.placeName,
+      );
+      if (place) {
+        place.claimCount += 1;
+      } else {
+        entry.supportedPlaces.push({
+          name: claim.placeName,
+          claimCount: 1,
+          slug: known?.slug ?? null,
+          geoEntityId: known?.geoEntityId ?? null,
+        });
+      }
+    }
+  }
+
+  return [...byId.values()];
+}
+
+function withRelation(detail) {
+  if (!detail || typeof detail !== "object") return detail;
+  const groups = Array.isArray(detail.groupedDishes)
+    ? detail.groupedDishes.map((g) => ({
+        ...g,
+        dishes: Array.isArray(g.dishes)
+          ? g.dishes.map((d) => ({
+              ...d,
+              relation: d.relation ?? deriveRelation(d.role, d.confidenceLevel),
+            }))
+          : g.dishes,
+      }))
+    : detail.groupedDishes;
+  return {
+    ...detail,
+    groupedDishes: groups,
+    // WP-C4: the claims. A capture that predates them has none, and
+    // the page renders its empty state rather than inventing them.
+    claims: Array.isArray(detail.claims) ? detail.claims : [],
+  };
+}
+
 // PR 4 — the EDITORIAL CONTENT TYPE, for the mock.
 //
 // The fixture is a capture from 2026-11-02, before `content_type`
@@ -891,6 +1077,17 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // GET /api/auth/get-session — the signed-in user, or null.
+  // The real API answers 200 with a null body when nobody is signed
+  // in. Without this the mock answers 404, the browser logs a failed
+  // request on EVERY page, and a real failure would hide in the noise.
+  if (url.pathname === "/api/auth/get-session" && req.method === "GET") {
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/json");
+    res.end("null");
+    return;
+  }
+
   // GET /api/places — the places with published associations.
   if (url.pathname === "/api/places" && req.method === "GET") {
     if (!PLACES) {
@@ -1034,6 +1231,30 @@ const server = http.createServer((req, res) => {
     const confidence = (url.searchParams.get("confidence") ?? "").trim();
 
     let lineages = LINEAGES_DATA.list.lineages.slice();
+
+    // WP-C4: HIDE the threads that have no dish mapped to them.
+    //
+    // A thread page with no dishes and no claims is a page that says
+    // "nothing here yet" — twice. The blueprint's rule is "Hide the
+    // empty", and the API applies it. The mock must apply it too, or a
+    // build against the mock bakes two dead threads the live API
+    // would never serve.
+    //
+    // The dish count comes from the DETAIL capture, not from the list's
+    // own `dishCount` field, because the list field is what the API
+    // computes and the mock must not trust a stale copy of it.
+    const dishCountFor = (l) => {
+      const detail = LINEAGES_DATA.details[l.slug];
+      if (!detail) return 0;
+      const ids = new Set(
+        (detail.groupedDishes ?? []).flatMap((g) =>
+          (g.dishes ?? []).map((d) => d.id),
+        ),
+      );
+      return ids.size;
+    };
+    lineages = lineages.filter((l) => dishCountFor(l) > 0);
+
     if (search) {
       lineages = lineages.filter((l) => {
         const hay =
@@ -1067,10 +1288,25 @@ const server = http.createServer((req, res) => {
     }
 
     // Recompute aggregates over the filtered set so the UI stays honest.
-    const filteredIds = new Set(lineages.map((l) => l.id));
+    //
+    // THE KEY IS THE SLUG, NOT THE ID.
+    //
+    // This compared a lineage's `id` (a UUID) against the detail
+    // capture's keys (slugs like "flatbread"). Those two sets never
+    // overlap — not one — so `allEdges` was ALWAYS empty and the mock
+    // reported totalDishes 0, totalRelations 0 and
+    // uncertainOrParallelCount 0 for a catalogue that really holds
+    // 12 threads' worth of dishes. A build against this mock baked
+    // "0 dishes" onto the thread index.
+    //
+    // A count that is quietly zero is worse than a missing one: it
+    // looks like an answer.
+    const filteredSlugs = new Set(lineages.map((l) => l.slug));
     const allEdges = Object.entries(LINEAGES_DATA.details)
-      .filter(([slug]) => filteredIds.has(slug))
-      .flatMap(([, d]) => d.groupedDishes.flatMap((g) => g.dishes));
+      .filter(([slug]) => filteredSlugs.has(slug))
+      .flatMap(([, d]) =>
+        (d.groupedDishes ?? []).flatMap((g) => g.dishes ?? []),
+      );
     const distinctDishes = new Set(allEdges.map((d) => d.id));
     const uncertainCount = allEdges.filter((d) =>
       ["uncertain", "parallel_evolution", "possible"].includes(
@@ -1081,12 +1317,16 @@ const server = http.createServer((req, res) => {
     const regions = new Set();
     const techniques = new Set();
     const forces = new Set();
-    lineages.forEach((l) => {
-      (l.originRegions ?? []).forEach((x) => regions.add(x));
-      (l.relatedRegions ?? []).forEach((x) => regions.add(x));
-      (l.techniques ?? []).forEach((x) => techniques.add(x));
-      (l.historicalForces ?? []).forEach((x) => forces.add(x));
-    });
+    // `for...of` rather than `forEach`: `Set.add()` RETURNS the Set, so
+    // `(x) => regions.add(x)` is a callback with a non-undefined return
+    // value. Biome is right to flag that -- and `for...of` says what
+    // this loop actually means.
+    for (const l of lineages) {
+      for (const x of l.originRegions ?? []) regions.add(x);
+      for (const x of l.relatedRegions ?? []) regions.add(x);
+      for (const x of l.techniques ?? []) techniques.add(x);
+      for (const x of l.historicalForces ?? []) forces.add(x);
+    }
 
     res.setHeader("Content-Type", "application/json");
     res.end(
@@ -1118,13 +1358,61 @@ const server = http.createServer((req, res) => {
     const detail = LINEAGES_DATA.details[lineageMatch[1]];
     if (detail) {
       res.setHeader("Content-Type", "application/json");
-      res.end(JSON.stringify(detail));
+      res.end(JSON.stringify(withRelation(detail)));
       return;
     }
     res.writeHead(404, { "Content-Type": "application/json" });
     res.end(
       JSON.stringify({ error: "lineage not found", slug: lineageMatch[1] }),
     );
+    return;
+  }
+
+  // ─── Sources (GET /api/sources, /api/sources/:id) ───────────────────
+  //
+  // WP-C4: the LAST LEG of Journey 4.
+  //
+  // The mock DERIVES the sources from the lineage details it already
+  // has: every claim that carries a source contributes that source.
+  // The capture in mock-api-lineages.json predates the claims, so
+  // there are usually none — and then the honest answer is an empty
+  // list, not a fabricated source.
+  const mockSources = collectMockSources();
+  if (url.pathname === "/api/sources" && req.method === "GET") {
+    res.setHeader("Content-Type", "application/json");
+    res.end(
+      JSON.stringify({
+        total: mockSources.length,
+        sources: mockSources.map((s) => s.summary),
+      }),
+    );
+    return;
+  }
+
+  const sourceMatch = url.pathname.match(/^\/api\/sources\/([^/]+)$/);
+  if (sourceMatch && req.method === "GET") {
+    const found = mockSources.find((s) => s.summary.id === sourceMatch[1]);
+    if (found) {
+      res.setHeader("Content-Type", "application/json");
+      res.end(
+        JSON.stringify({
+          source: found.summary,
+          supportedDishes: found.supportedDishes,
+          supportedPlaces: found.supportedPlaces,
+          totals: {
+            dishes: found.supportedDishes.length,
+            places: found.supportedPlaces.length,
+            claims: found.supportedDishes.reduce(
+              (n, d) => n + d.claims.length,
+              0,
+            ),
+          },
+        }),
+      );
+      return;
+    }
+    res.writeHead(404, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "source not found" }));
     return;
   }
 

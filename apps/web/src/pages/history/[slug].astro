@@ -6,25 +6,25 @@ import { EVIDENCE_LABELS, evidenceLabel } from "../../lib/evidenceLabel";
 import type { LineageDetailResponse, LineageRole } from "../../types/lineage";
 
 export async function getStaticPaths() {
-  // SSG: pre-render one page per lineage at build time. The mock-api
+  // SSG: pre-render one page per thread at build time. The mock-api
   // (apps/web/scripts/mock-api.mjs) serves /api/lineages inside CI so
   // builds don't depend on the production API being reachable.
   const apiBase = import.meta.env.PUBLIC_API_BASE;
   if (!apiBase) {
     // No API configured — fall back to a placeholder so build doesn't fail.
-    // The runtime SPA fallback recovers via /lineages list.
+    // The runtime SPA fallback recovers via /history list.
     return [{ params: { slug: "filled-dough" } }];
   }
   try {
     const res = await fetch(`${apiBase}/api/lineages`);
-    if (!res.ok) throw new Error(`Lineages list returned ${res.status}`);
+    if (!res.ok) throw new Error(`Threads list returned ${res.status}`);
     const json = (await res.json()) as {
       lineages: Array<{ slug: string }>;
     };
     return json.lineages.map((l) => ({ params: { slug: l.slug } }));
   } catch (err) {
     console.warn(
-      "[lineages/[slug]] getStaticPaths failed, using placeholder:",
+      "[history/[slug]] getStaticPaths failed, using placeholder:",
       err,
     );
     return [{ params: { slug: "filled-dough" } }];
@@ -49,7 +49,7 @@ try {
 }
 
 if (!data) {
-  return new Response("Lineage not found", { status: 404 });
+  return new Response("Thread not found", { status: 404 });
 }
 
 const lin = data.lineage;
@@ -118,20 +118,17 @@ const totalMapped = data.groupedDishes.reduce(
   (sum, g) => sum + new Set(g.dishes.map((d) => d.id)).size,
   0,
 );
-const uncertainDishesCount = data.groupedDishes
-  .filter((g) => g.title === "Tentative connections")
-  .reduce((sum, g) => sum + g.dishes.length, 0);
 ---
 
 <Layout
-  title={`${lin.name} — Lineage — Gustale`}
+  title={`${lin.name} — Thread — Gustale`}
   description={lin.shortDescription}
   noindex={totalMapped === 0}
 >
   <Breadcrumbs
     crumbs={[
       { href: '/', label: 'Home' },
-      { href: '/lineages', label: 'History & connections' },
+      { href: '/history', label: 'History & connections' },
       { label: lin.name },
     ]}
   />
@@ -139,7 +136,7 @@ const uncertainDishesCount = data.groupedDishes
   {/* ─── Hero ─────────────────────────────────────────────────────── */}
   <section class="ld-hero wrap">
     <p class="eyebrow">
-      Lineage · <span class="mono-sub">{lin.slug}</span> · {totalMapped} mapped
+      Thread · <span class="mono-sub">{lin.slug}</span> · {totalMapped} mapped
     </p>
     <h1>{lin.name}</h1>
     <p class="sub">{lin.shortDescription}</p>
@@ -251,11 +248,105 @@ const uncertainDishesCount = data.groupedDishes
       </ul>
       <p class="ld-reps__note">
         Some of these dishes may not yet be in Gustale's encyclopedia —
-        they are listed to show the breadth of the lineage, not as a
+        they are listed to show the breadth of the thread, not as a
         claim that every dish exists here.
       </p>
     </section>
   )}
+
+  {/* ─── The claims ─────────────────────────────────────────────── */}
+  {/* */}
+  {/* Journey 4 is "Claim to evidence": the thread page shows the */}
+  {/* claims, each with its evidence label and its source, and the */}
+  {/* source links out to what it supports. */}
+  <section class="ld-claims wrap" id="claims">
+    <p class="eyebrow">
+      The claims · {data.claims.length}
+    </p>
+    {data.claims.length === 0 ? (
+      <div class="ld-empty">
+        <p>
+          No dated history yet for this thread. The dishes it connects
+          are listed below, but no dated, sourced account of how they
+          moved has been recorded.
+        </p>
+        <p class="ld-muted">
+          Know a source? Every thread claim needs a citation before it
+          can be published.
+        </p>
+      </div>
+    ) : (
+      <ol class="ld-claims__list">
+        {data.claims.map((c) => (
+          <li class="ld-claim">
+            <div class="ld-claim__head">
+              <span class="ld-claim__seq">{c.sequence}</span>
+              <h3 class="ld-claim__title">{c.title}</h3>
+            </div>
+            <p class="ld-claim__meta">
+              <a href={`/dishes/${c.dish.slug}`} class="ld-claim__dish">
+                {c.dish.canonicalName}
+              </a>
+              {c.placeName && <span class="ld-claim__place">· {c.placeName}</span>}
+              {(c.dateLabel || c.yearApprox) && (
+                <span class="ld-claim__date">
+                  · {c.dateLabel ?? c.yearApprox}
+                </span>
+              )}
+              <span class={`ld-dish__conf ld-conf--${c.confidence}`}>
+                · {confidenceLabel(c.confidence)}
+              </span>
+            </p>
+            {c.label && c.label !== c.title && (
+              <p class="ld-claim__body">{c.label}</p>
+            )}
+            {c.scopeNote && (
+              <p class="ld-claim__scope">{c.scopeNote}</p>
+            )}
+            {c.source ? (
+              <p class="ld-claim__source">
+                <span class="ld-claim__source-label">Source</span>
+                {/*
+                  Journey 4 (D21-5): claim -> evidence label and source
+                  -> SOURCE PAGE -> other dishes and places that source
+                  supports.
+
+                  So the source title links to Gustale's own source
+                  page, which shows everything else this source backs.
+                  The external link to the source itself is offered
+                  SEPARATELY, because the source page is where the
+                  reader learns what else rests on it, and the
+                  original is where they read it.
+                */}
+                <a class="ld-claim__source-link" href={`/sources/${c.source.id}`}>
+                  {c.source.title}
+                </a>
+                {c.source.url && (
+                  <a
+                    class="ld-claim__source-ext"
+                    href={c.source.url}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    title="Read the source itself"
+                  >
+                    ↗ original
+                  </a>
+                )}
+                {c.source.citationText && (
+                  <span class="ld-claim__cite"> · {c.source.citationText}</span>
+                )}
+              </p>
+            ) : (
+              <p class="ld-claim__source ld-claim__source--missing">
+                <span class="ld-claim__source-label">Source</span>
+                No source attached yet — this claim is not verified.
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+    )}
+  </section>
 
   {/* ─── Network view: dishes grouped by role ────────────────────── */}
   <section class="ld-network wrap">
@@ -263,13 +354,13 @@ const uncertainDishesCount = data.groupedDishes
     {totalMapped === 0 ? (
       <div class="ld-empty">
         <p>
-          No Gustale dishes have been mapped to this lineage yet. The
-          lineage still has a rich story (see above) — it just hasn't been
+          No Gustale dishes have been mapped to this thread yet. The
+          thread still has a rich story (see above) — it just hasn't been
           connected to specific entries in the encyclopedia.
         </p>
         <p class="ld-muted">
           Help us map more dishes by contributing: every dish can be
-          attached to one or more lineages with a role (ancestor,
+          attached to one or more threads with a role (ancestor,
           regional variant, diaspora adaptation, parallel evolution…) and
           a confidence level.
         </p>
@@ -288,14 +379,20 @@ const uncertainDishesCount = data.groupedDishes
                 <a href={`/dishes/${d.slug}`} class="ld-dish__link">
                   <h3>{d.canonicalName}</h3>
                   <div class="ld-dish__meta">
+                    {/* The RELATION word, not the role. "Influenced" only
+                        where the evidence establishes a direction, else
+                        "Resembles" with its reason. */}
+                    <span class={`ld-dish__rel ld-dish__rel--${d.relation.kind}`}>
+                      {d.relation.label}
+                    </span>
                     <span class="ld-dish__role">{labelFor(ROLE_LABELS, d.role)}</span>
                     {d.originName && <span class="ld-dish__origin">· {d.originName}</span>}
                     <span class={`ld-dish__conf ld-conf--${d.confidenceLevel}`}>
                       · {confidenceLabel(d.confidenceLevel)}
                     </span>
                   </div>
-                  {d.explanation && (
-                    <p class="ld-dish__expl">{d.explanation}</p>
+                  {d.relation.reason && (
+                    <p class="ld-dish__expl">{d.relation.reason}</p>
                   )}
                   {d.changedElements.length > 0 && (
                     <div class="ld-dish__changes">
@@ -324,6 +421,6 @@ const uncertainDishesCount = data.groupedDishes
 
   {/* ─── Closing ─────────────────────────────────────────────────── */}
   <section class="wrap" style="padding: 48px 0; text-align: center;">
-    <a href="/lineages" class="btn-outline">← All lineages</a>
+    <a href="/history" class="btn-outline">← All threads</a>
   </section>
 </Layout>

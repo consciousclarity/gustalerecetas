@@ -125,9 +125,11 @@ count_family_urls() {
   fetch_sitemap "$host" | grep -c "<loc>[^<]*/family/"
 }
 
-count_lineage_urls() {
+# WP-C4: the thread pages moved from /lineages/<slug> to /history/<slug>,
+# so the sitemap lists /history/.
+count_thread_urls() {
   local host="$1"
-  fetch_sitemap "$host" | grep -c "<loc>[^<]*/lineages/"
+  fetch_sitemap "$host" | grep -c "<loc>[^<]*/history/"
 }
 
 count_ingredient_urls() {
@@ -222,7 +224,7 @@ echo "  dishes (published, from the API): $DISHES"
 # property.
 FIRST_HOST="${DOMAIN_LIST[0]}"
 FAMILIES="$(count_family_urls "$FIRST_HOST")"
-LINEAGES="$(count_lineage_urls "$FIRST_HOST")"
+THREADS="$(count_thread_urls "$FIRST_HOST")"
 INGREDIENTS="$(count_ingredient_urls "$FIRST_HOST")"
 RECIPES="$(count_recipe_urls "$FIRST_HOST")"
 
@@ -253,10 +255,10 @@ fi
 # section index the generator emits is one term here.
 STATIC=6
 
-DERIVED=$((DISHES + PLACES + FAMILIES + LINEAGES + INGREDIENTS + RECIPES + STATIC))
+DERIVED=$((DISHES + PLACES + FAMILIES + THREADS + INGREDIENTS + RECIPES + STATIC))
 echo "  places (content-bearing):         $PLACES"
 echo "  families (content-bearing):       $FAMILIES"
-echo "  lineages (content-bearing):       $LINEAGES"
+echo "  threads (content-bearing):        $THREADS"
 echo "  ingredients (content-bearing):    $INGREDIENTS"
 echo "  recipes (content-bearing):        $RECIPES"
 echo "  static (root + 5 section indexes):$STATIC"

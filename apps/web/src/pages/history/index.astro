@@ -1,13 +1,13 @@
 ---
-import Breadcrumbs from "../components/Breadcrumbs.astro";
-import BrowseHeader from "../components/BrowseHeader.astro";
-import ErrorBoundary from "../components/ErrorBoundary.tsx";
-import { LineageBrowse } from "../components/LineageBrowse.tsx";
-import Layout from "../layouts/Layout.astro";
-import { listLineages } from "../lib/api";
-import { recoveryLinks } from "../lib/browse";
-import { currentDomain } from "../lib/domain";
-import type { LineageListResponse } from "../types/lineage";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import BrowseHeader from "../../components/BrowseHeader.astro";
+import ErrorBoundary from "../../components/ErrorBoundary.tsx";
+import { LineageBrowse } from "../../components/LineageBrowse.tsx";
+import Layout from "../../layouts/Layout.astro";
+import { listLineages } from "../../lib/api";
+import { recoveryLinks } from "../../lib/browse";
+import { currentDomain } from "../../lib/domain";
+import type { LineageListResponse } from "../../types/lineage";
 
 let initial: LineageListResponse = {
   lineages: [],
@@ -45,7 +45,7 @@ const sorted = [...initial.lineages].sort(
     eyebrow="Trace the journey"
     title="History & connections"
     subtitle="How dish ideas travel, adapt, and reappear — with honest confidence labels."
-    countLabel={`${sorted.length} lineages`}
+    countLabel={`${sorted.length} ${sorted.length === 1 ? "thread" : "threads"}`}
     showToolbar={false}
     showFilters={false}
   />
@@ -53,7 +53,7 @@ const sorted = [...initial.lineages].sort(
   {buildFailed && (
     <div class="wrap">
       <div class="browse-banner browse-banner--error" role="status">
-        <p>Browse data was unavailable at build time. Lineage cards below stay available when baked.</p>
+        <p>Browse data was unavailable at build time. Thread cards below stay available when baked.</p>
         <ul class="browse-recovery">
           {recovery.primary.map((l) => (
             <li><a href={l.href}>{l.label}</a></li>
@@ -64,7 +64,7 @@ const sorted = [...initial.lineages].sort(
   )}
 
   <section class="wrap browse-page">
-    <ErrorBoundary name="Lineage browse">
+    <ErrorBoundary name="Thread browse">
       <LineageBrowse
         client:load
         lineages={sorted}

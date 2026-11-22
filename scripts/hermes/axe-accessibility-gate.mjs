@@ -68,7 +68,9 @@ const PATHS = [
   { path: "/about", slug: "about" },
   { path: "/families", slug: "families" },
   { path: "/regions", slug: "regions" },
-  { path: "/lineages", slug: "lineages" },
+  { path: "/history", slug: "history" },
+  // WP-C4: the source index is Journey 4's last leg's landing page.
+  { path: "/sources", slug: "sources" },
   { path: "/dishes/empanada", slug: "dish" },
   // The place page server-renders its dish list, so its markup is real
   // HTML now and worth gating.

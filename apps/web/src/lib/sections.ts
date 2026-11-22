@@ -82,7 +82,7 @@ export const SECTION_PATHS: Record<SectionLabel, string> = {
   Dishes: "/dishes",
   Families: "/families",
   Ingredients: "/ingredients",
-  History: "/lineages",
+  History: "/history",
   Recipes: "/recipes",
 };
 
@@ -167,10 +167,18 @@ export function isSectionActive(path: string, pathname: string): boolean {
       p.startsWith("/family/")
     );
   }
-  if (path === "/lineages") {
+  if (path === "/history") {
     // The blueprint retires "lineage" as a public word and calls the
-    // concept a thread, but the PATH stays until WP-E1 moves it.
-    return p === "/lineages" || p.startsWith("/lineages/");
+    // concept a thread. WP-C4 moved the paths: the section index is
+    // `/history` and a thread page is `/history/<slug>`. The OLD
+    // `/lineages` prefix still counts as this section, because a
+    // reader who lands on it is 301'd into `/history`.
+    return (
+      p === "/history" ||
+      p.startsWith("/history/") ||
+      p === "/lineages" ||
+      p.startsWith("/lineages/")
+    );
   }
   if (path === "/ingredients") {
     return p === "/ingredients" || p.startsWith("/ingredients/");
