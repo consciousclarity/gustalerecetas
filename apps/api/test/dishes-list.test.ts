@@ -120,11 +120,24 @@ describe("GET /api/dishes — the list route", () => {
   });
 
   it("counts active canonical families used by published dishes", async () => {
+    // D21-6: the count is ONE number from ONE query, and it counts the
+    // families a reader can REACH.
+    //
+    // This query used to have no `f.listed` filter, so it counted every
+    // family in use -- 123 on the live-shaped database -- while the
+    // families directory listed only the 83 that are published. The
+    // home page said "All 123 families" and the directory showed 83.
+    //
+    // The fix is on the ROUTE (atlas-counts.ts), so this reference
+    // query moves with it: the same listed-only rule, the same
+    // distinct families in use by published dishes.
     const expected = (await db.execute(sql`
       SELECT count(DISTINCT x.value_id)::int AS families
         FROM dish_dish_families x
         JOIN dishes d ON d.id = x.dish_id
+        JOIN dish_families f ON f.id = x.value_id
        WHERE x.status = 'active' AND d.status = 'published'
+         AND f.listed
     `)) as unknown as { families: number }[];
     const res = await app.inject({ method: "GET", url: "/api/atlas/counts" });
     expect(res.statusCode).toBe(200);

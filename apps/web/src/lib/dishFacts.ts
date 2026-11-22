@@ -28,6 +28,7 @@ import {
   DISH_FACT_KEYS,
   DISH_FACT_LABELS,
   DISH_FACT_MISSING,
+  DISH_FACT_UNCLASSIFIED,
   type DishFactKey,
   type DishFactRow,
 } from "./dishSections.ts";
@@ -78,18 +79,44 @@ const FACT_VOCABULARY: Partial<Record<DishFactKey, string>> = {
 /**
  * The path a dimension's value links to, when it has a page.
  *
- * A family is a page (`/families/<slug>`); a technique and a serving
+ * A family is a page (`/family/<slug>/`); a technique and a serving
  * context are vocabulary values with no page of their own yet, so they
  * are plain text. Linking to a page that does not exist would be a
  * dead end, and the nav rule — "every link must reach real content" —
  * applies to the facts table too.
+ *
+ * THE PLURAL IS A 404. This used to return `/families/${slug}`, and
+ * every dish with a family linked there. But the family DETAIL page
+ * is `apps/web/src/pages/family/[slug].astro` — SINGULAR — while
+ * `pages/families.astro` is the plural INDEX. There is no
+ * `pages/families/[slug].astro`, so `/families/curry` is a 404.
+ *
+ * MEASURED ON LIVE, 2026-11-22: 12 of 12 sampled published dish
+ * pages carried one dead `/families/<slug>` link, and every one
+ * returned 404. With 625 published dishes carrying a listed family,
+ * that is ~625 dish pages with a dead family link -- the single
+ * largest broken-link class on the site.
+ *
+ * The repo already knows this: `src/lib/redirects.ts` holds the
+ * `/family/*` -> `/families/*` rule as HELD, with the note that
+ * "`/family/curry` is the live URL for a family and returns 200 with
+ * real content, while `/families/curry` is a 404". The rule stays
+ * held -- the plural detail page is WP-C1's job -- and until then
+ * the link must point at the page that EXISTS.
+ *
+ * `familyDetailHref` is the single source of truth for this URL. It
+ * lives in `browse.ts`, which cannot be imported here: it imports
+ * `./api`, which reads `import.meta.env`, and that is an Astro/Vite
+ * virtual this module's test environment cannot resolve. So the
+ * shape is mirrored here and pinned by `dishFacts.test.ts`, which
+ * asserts the two agree.
  */
 function dimensionHref(
   fact: DishFactKey,
   dimension: DishDimension,
 ): string | undefined {
   if (fact === "family") {
-    return `/families/${dimension.slug}`;
+    return `/family/${encodeURIComponent(dimension.slug)}/`;
   }
   return undefined;
 }
@@ -622,6 +649,20 @@ export function buildDishFacts(input: {
 
     const dimension = primaryDimension(input.dimensions, vocabulary);
     if (!dimension) {
+      // The FAMILY row reads "Not yet classified" when the dish has no
+      // published family -- NOT "No evidence".
+      //
+      // "No evidence" is about sourcing: the dish was checked and the
+      // value was not found. "Not yet classified" is about EDITORIAL
+      // WORK that has not happened: the dish has no FORM family yet.
+      // Conflating them would tell a reader that the dish's shape is
+      // unknown, when in fact nobody has done the work of assigning it.
+      //
+      // D21-6 asks for exactly this string on exactly this row.
+      if (key === "family") {
+        rows.push({ key, label, value: DISH_FACT_UNCLASSIFIED });
+        continue;
+      }
       rows.push({ key, label, value: DISH_FACT_MISSING });
       continue;
     }

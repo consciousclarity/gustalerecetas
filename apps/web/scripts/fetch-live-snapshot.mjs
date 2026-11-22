@@ -51,10 +51,15 @@
  *   node scripts/fetch-live-snapshot.mjs \
  *       --api http://127.0.0.1:4000 \
  *       --out scripts/live-snapshot.json \
- *       [--concurrency 32] [--cache .live-snapshot-cache.json]
+ *       [--concurrency 32] [--cache .live-snapshot-cache.json] \
+ *       [--no-cache]
  *
  * The output is written in the mock's own shape, so the mock can serve
  * it with no changes at all.
+ *
+ * `--no-cache` re-fetches every dish and ignores the cache file. Use it
+ * when the API's response VALUES change in a way the cache's stamp
+ * cannot see (see the flag's comment below).
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -77,6 +82,33 @@ const API = arg(
 const OUT = arg("out", join(__dirname, "live-snapshot.json"));
 const CONCURRENCY = Number(arg("concurrency", "32"));
 const CACHE = arg("cache", join(__dirname, ".live-snapshot-cache.json"));
+// --no-cache IGNORES the cache entirely and re-fetches everything.
+//
+// WHY THIS FLAG EXISTS
+// -------------------
+// The cache's stamp is the dish's `updatedAt` PLUS the SHAPE of the
+// API's response. Both are blind to a VALUE-level change: a response
+// can keep exactly the same keys while a value inside it changes, and
+// the cache will keep serving the old one.
+//
+// The concrete case, 2026-11-22: the API's dish-DETAIL route stopped
+// returning an UNLISTED placeholder family (the `AND f.listed` filter
+// that the LIST route already had). For an unclassified dish the
+// `family` dimension DISAPPEARED from `dimensions`.
+//
+// That changes the response's VALUES, not its shape -- for a dish that
+// still has a real family the shape is identical, and the probe dish
+// (the first target) is exactly such a dish. So the shape stamp does
+// not move, the `updatedAt` does not move, and the persistent cache
+// on the VPS would have kept serving the stale placeholder dimensions
+// across EVERY subsequent rebuild. The fix would have been in the
+// code and absent from the site.
+//
+// So: when the API's response VALUES change in a way the shape cannot
+// see, the build must be told to re-fetch. That is what this flag is
+// for. It costs one full fetch (the same cost the shape-change
+// invalidation already accepts).
+const NO_CACHE = arg("no-cache", null) !== null;
 const LIMIT = Number(arg("limit", "100"));
 const DISH_LIMIT = Number(arg("dishes", "0")); // 0 = every published dish
 
@@ -107,14 +139,20 @@ async function get(path, tries = 3) {
 // ── the cache: a dish is re-fetched only when its updatedAt moved ──────────
 //
 // ...OR WHEN THE API'S RESPONSE SHAPE MOVED. See §4.
+//
+// ...OR WHEN `--no-cache` IS PASSED. See the flag's comment above: the
+// stamp cannot see a VALUE-level change, and the caller has to be able
+// to say "the API's values moved; re-fetch everything".
 let cache = { dishes: {} };
-if (existsSync(CACHE)) {
+if (existsSync(CACHE) && !NO_CACHE) {
   try {
     cache = JSON.parse(readFileSync(CACHE, "utf-8"));
     cache.dishes ??= {};
   } catch {
     cache = { dishes: {} };
   }
+} else if (NO_CACHE) {
+  log("  --no-cache: ignoring the snapshot cache; re-fetching everything");
 }
 
 // ── a bounded-concurrency pool ─────────────────────────────────────────────
