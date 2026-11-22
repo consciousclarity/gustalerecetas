@@ -848,10 +848,18 @@ check(
 );
 
 // No ambiguous duplicate public Contribute CTA in the header/drawer.
+// Scoped to <header> (the mobile drawer sits inside it): the footer
+// links to /contribute on purpose, as the redesign brief asks
+// ("How we handle evidence · Sources · Contribute · About").
+const headerHtml = (navHtml.match(/<header[\s\S]*?<\/header>/) ?? [""])[0];
 check(
   "public nav does not include Contribute CTA",
-  !/gst-nav-contribute/.test(navHtml) && !/>Contribute<\/a>/.test(navHtml),
-  "found Contribute CTA in baked nav",
+  headerHtml.length > 0 &&
+    !/gst-nav-contribute/.test(headerHtml) &&
+    !/>Contribute<\/a>/.test(headerHtml),
+  headerHtml.length > 0
+    ? "found Contribute CTA in baked nav"
+    : "no <header> found on the home page",
 );
 
 // R3 — "Add a dish" is the ATLAS's control.

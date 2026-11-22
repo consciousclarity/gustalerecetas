@@ -257,8 +257,34 @@ The patch adds two things:
 
 1. the `0066` run step, with the `C2_CONTENT_BATCH_PROOFS` marker
    check;
-2. the C2 fixture seed to the seed step, so the assertions run for
-   real instead of being skipped.
+2. the C2 fixture seed, in its own step immediately before that run
+   step, so the assertions run for real instead of being skipped.
+
+### Why the fixture seed has its own step
+
+The seed cannot go in the shared seed step at the top of the CI job. It
+writes to `description_sentences`, and that table does not exist at that
+point in the job: it is created by
+`0025_adr002_description_sentences.sql`, which is applied further down.
+Seeded there, it fails with
+
+```
+psql:packages/db/seed-c2-content-fixtures.sql:98: ERROR:
+relation "description_sentences" does not exist
+```
+
+It cannot go before the sentence population either, in the other
+direction: `scripts/populate_description_sentences.py` refuses to
+append to a table that already holds rows (`already holds N rows;
+refusing to append`), so a seed that wrote the sentences first breaks
+that step instead.
+
+So the seed runs after the population and immediately before the
+migration that rewrites the rows — the same order
+`scripts/ci-migration-chain.sh` (the Nightly) and
+`scripts/repro-ci-db.sh` (the local reproduction) use. The local
+reproduction is what made the difference visible: it applied the
+migrations before the seed, so it passed while the CI did not.
 
 ### The chain order
 
