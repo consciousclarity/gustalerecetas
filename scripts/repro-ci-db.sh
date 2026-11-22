@@ -644,6 +644,24 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/0066_c2_content_batch.sql" > /tm
   || { echo "  FAILED: 0066"; grep -E 'ERROR' /tmp/repro_0066.log | head -8; fail=1; }
 grep -E 'C2_CONTENT_BATCH_PROOFS' /tmp/repro_0066.log | tail -1 || true
 
+# D21-7 — the relation slug normalisation (migration 0067).
+#
+# Renames the two hyphenated vocabulary slugs (`similar-serving`,
+# `shared-ingredient`) to the underscore spelling, corrects the
+# denormalised mirror on dish_relations, and adds the trigger that stops
+# the second spelling coming back.
+#
+# It is numbered 0067, not 0065: 0065 belongs to D4, and 0066 to the C2
+# content batch. Two migrations must never share a number.
+#
+# It comes LAST, after 0066: it is a rename of the RELATION vocabulary,
+# and everything above it either reads those slugs or asserts against
+# them.
+step "the relation slug normalisation (D21-7)"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0067_relation_slug_normalisation.sql" > /tmp/repro_0067.log 2>&1 \
+  || { echo "  FAILED: 0067"; grep -E 'ERROR' /tmp/repro_0067.log | head -8; fail=1; }
+grep -E 'D21-7_RELATION_SLUGS_OK' /tmp/repro_0067.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.
