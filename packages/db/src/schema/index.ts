@@ -8,6 +8,7 @@ import {
   integer,
   jsonb,
   numeric,
+  pgEnum,
   pgTable,
   pgView,
   text,
@@ -1856,9 +1857,63 @@ export const sourceReliability = [
 ] as const;
 export type SourceReliability = (typeof sourceReliability)[number];
 
+/**
+ * The source CLASS -- the tier (GUS-026 §3).
+ *
+ * S1 primary historical, S2 scholarly, S3 institutional,
+ * S4 practitioner, S5 specialist, S6 reference (Wikipedia, Wikidata,
+ * general publications), S7 unverified (blogs, AI-generated,
+ * unattributed).
+ *
+ * S6 and S7 are DISCOVERY: they cannot be the sole basis for a
+ * contested claim, and a Wikipedia citation supports a definition
+ * only. The public page shows the tier in public words, so the class
+ * has to travel with the citation.
+ */
+export const sourceClass = ["S1", "S2", "S3", "S4", "S5", "S6", "S7"] as const;
+export type SourceClass = (typeof sourceClass)[number];
+
+/**
+ * THE `source_class` ENUM.
+ *
+ * `source_class` is a REAL Postgres enum type, not a text column.
+ * Migration 0027 created it:
+ *
+ *     CREATE TYPE source_class AS ENUM ('S1', ... 'S7');
+ *     ALTER TABLE sources ADD COLUMN source_class source_class;
+ *
+ * `information_schema.columns` confirms it: `data_type` is
+ * USER-DEFINED and `udt_name` is `source_class`. A sibling column on
+ * the same table, `source_type`, IS a plain `text` column -- so the
+ * two are easy to confuse, and the difference matters.
+ *
+ * Declaring the column as `text()` would let Drizzle READ the value
+ * (Postgres casts the enum to text on the wire) but it MISREPRESENTS
+ * the database type: `drizzle-kit` would generate a migration that
+ * tries to ALTER the column to text, which would drop the enum's
+ * type safety and every CHECK that depends on it. Migration 0027's
+ * own triggers and the S1-S5 "sufficient support" queries index on
+ * the enum.
+ *
+ * So the column is declared as the enum it is.
+ */
+export const sourceClassEnum = pgEnum("source_class", sourceClass);
+
 export const sources = pgTable("sources", {
   id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
   sourceType: text("source_type").$type<SourceType>().notNull(),
+  /**
+   * The tier. Nullable, because a source with no class cannot support
+   * a claim -- so an unclassified source says so in public rather than
+   * being given a tier it does not have.
+   *
+   * The column was added in migration 0027, when the catalog held
+   * 142 sources; the catalog has since grown to 1,486. The number is
+   * not repeated here because it changes: the migration that added
+   * the column carries the count that was true when it ran, and
+   * `docs/briefs/atlas-baseline.md` carries the current one.
+   */
+  sourceClass: sourceClassEnum("source_class"),
   title: text("title").notNull(),
   authors: text("authors").array(),
   year: integer("year"),
@@ -2968,6 +3023,26 @@ export const recipes = pgTable(
       .notNull()
       .defaultNow(),
     isPrimary: boolean("is_primary").notNull().default(false),
+    // D4 — the recipe content model. The timeline, the sections, the
+    // per-step cue / dispute / cue_missing flags, the pieces, the total
+    // time including rests, and the image briefs.
+    //
+    // NULLABLE, and it stays NULL until the writer fills it: a recipe
+    // written before the D4 migration has no layout and is rendered from
+    // the scalar columns above alone. That is why the migration does not
+    // require a backfill.
+    //
+    // `jsonb` and not `json`: the page queries it by key, and `jsonb`
+    // normalises key order and removes duplicate keys, so two layouts
+    // that mean the same thing compare equal.
+    //
+    // There is NO TypeScript type here on purpose. The shape is the
+    // recipe record schema's
+    // (`tools/hermes-skills/gustale-recipe-writer/scripts/recipe-record.schema.json`),
+    // and `check_recipe.py` checks it BEFORE a layout is ever written. A
+    // TypeScript type would be a second copy of that schema, and it
+    // would drift.
+    recipeLayout: jsonb("recipe_layout"),
   },
   (t) => ({
     // The hub's list is "the dish's recipes", and the view filters on
@@ -3256,7 +3331,31 @@ export const recipeIngredientSubstitutes = pgTable(
 
 // ── The recipe's own sentences, LANGUAGE-FIRST ────────────────────────
 
-export const recipeSentenceField = ["step", "note", "intro"] as const;
+// The recipe sentence's ROLE. The first three are the original
+// vocabulary (ADR-007-A1); the six that follow are D4's widening.
+//
+//   precondition  something that must be true before a step can start
+//                 ("the sauce has cooled")
+//   key_moment    the step where the dish changes character
+//   failure       what goes wrong, and how it shows
+//   variation     where accounts differ, and the version it describes
+//   keeping       what makes the dish keep — a preservation fact
+//   evidence      the sentence that carries the sourcing for a step
+//
+// The database CHECK carries the same nine values, widened by migration
+// 0065. This array and that CHECK are two expressions of one vocabulary,
+// so they are changed together — migration 0065 and this file.
+export const recipeSentenceField = [
+  "step",
+  "note",
+  "intro",
+  "precondition",
+  "key_moment",
+  "failure",
+  "variation",
+  "keeping",
+  "evidence",
+] as const;
 export type RecipeSentenceField = (typeof recipeSentenceField)[number];
 
 export const recipeSentenceAnchorStatus = ["full", "partial", "none"] as const;
