@@ -690,7 +690,8 @@ jobs:
         run: |
           PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
             -f packages/db/seed-moussaka.sql \
-            -f packages/db/seed-journey.sql
+            -f packages/db/seed-journey.sql \
+            -f packages/db/seed-c2-content-fixtures.sql
           # Mark the database as DISPOSABLE.
       #
       # The atlas constraint tests WRITE rows and then delete them, and
@@ -1420,6 +1421,22 @@ jobs:
           PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
             -f scripts/test_recipe_d4_schema.sql 2>&1 | tee /tmp/d4_constraints.log
           bash scripts/check-ci-markers.sh "the D4 constraint tests" "D4_SCHEMA_TESTS" /tmp/d4_constraints.log
+
+      # ── 0066: the C2 content batch ─────────────────────────────────────
+      #
+      # Six descriptions rewritten to their sources. It comes after 0065
+      # (D4), because D4 widens the sentence vocabulary that this
+      # migration's sentence-managed dishes write into.
+      #
+      # The C2 fixture seed above is what makes this step meaningful: it
+      # carries the six target dishes with the PRE-migration text, so the
+      # assertions below run for real instead of being skipped for want
+      # of the rows.
+      - name: Apply the C2 content batch
+        run: |
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/0066_c2_content_batch.sql 2>&1 | tee /tmp/m0066.log
+          bash scripts/check-ci-markers.sh "the C2 content batch" "C2_CONTENT_BATCH_PROOFS" /tmp/m0066.log
 
       - name: Assert the atlas backfill per dish
         run: |
