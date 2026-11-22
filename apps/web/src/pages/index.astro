@@ -713,15 +713,11 @@ const LEGEND_KINDS = ["associated", "resembles", "influenced"] as const;
               <strong>{HERO_MAP_LABEL}</strong>{" "}
               {mapThread.name.toLowerCase()}
               {mapRouteCaption ? `, ${mapRouteCaption}` : ""}.{" "}
-<<<<<<< HEAD
-              <a href={`/history/${mapThread.slug}`}>Read the thread</a>
-=======
-              <a href={`/lineages/${mapThread.slug}`}>Read the thread</a>{" "}
+              <a href={`/history/${mapThread.slug}`}>Read the thread</a>{" "}
               <span class="home__map-note">
                 Each marker carries the number of this thread's dishes at
                 that place.
               </span>
->>>>>>> origin/feat/prA-main-lane
             </figcaption>
           </figure>
         ) : null

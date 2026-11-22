@@ -15,8 +15,6 @@ import {
   DISH_FACT_MISSING,
   DISH_FACT_UNCLASSIFIED,
 } from "./dishSections.ts";
-<<<<<<< HEAD
-=======
 
 /** The script each language is normally written in, mirroring the
  *  table in dishFacts.ts. A fixture written in the wrong script is not
@@ -31,7 +29,6 @@ const NATIVE_SCRIPT_OF: Record<string, string> = {
   ko: "Kore",
   th: "Thai",
 };
->>>>>>> origin/feat/prA-main-lane
 
 const dim = (
   vocabulary: string,
