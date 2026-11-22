@@ -1487,6 +1487,21 @@ jobs:
             -f db/migrations/0066_c2_content_batch.sql 2>&1 | tee /tmp/m0066.log
           bash scripts/check-ci-markers.sh "the C2 content batch" "C2_CONTENT_BATCH_PROOFS" /tmp/m0066.log
 
+      # ── 0067: D21-7, the relation slug normalisation ───────────────────
+      #
+      # Renames the two hyphenated vocabulary slugs to the underscore
+      # spelling, corrects the denormalised mirror on dish_relations, and
+      # adds the trigger that stops the second spelling coming back.
+      #
+      # It comes last in the chain because it is a rename of the RELATION
+      # vocabulary, and everything above it either reads those slugs or
+      # asserts against them.
+      - name: Apply the relation slug normalisation
+        run: |
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/0067_relation_slug_normalisation.sql 2>&1 | tee /tmp/m0067.log
+          bash scripts/check-ci-markers.sh "the relation slug normalisation" "D21-7_RELATION_SLUGS_OK" /tmp/m0067.log
+
       - name: Assert the atlas backfill per dish
         run: |
           set -o pipefail

@@ -33,7 +33,7 @@ index 5f23042..21403da 100644
 @@ -1421,6 +1442,51 @@ jobs:
              -f scripts/test_recipe_d4_schema.sql 2>&1 | tee /tmp/d4_constraints.log
            bash scripts/check-ci-markers.sh "the D4 constraint tests" "D4_SCHEMA_TESTS" /tmp/d4_constraints.log
- 
+
 +      # ── 0066: the C2 content fixtures ──────────────────────────────────
 +      #
 +      # Six dishes carrying the PRE-migration text, so that 0066's
