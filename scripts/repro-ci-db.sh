@@ -345,13 +345,25 @@ grep -E 'ATLAS_JOURNEY_QUEUE_OK' /tmp/repro_journey_queue.log | tail -1 || true
 # three times. This creates the three predicates.
 step "the publication predicate"
 run_pg -f - < "$(dirname "$0")/../db/migrations/0040_atlas_publication_predicate.sql" > /tmp/repro_publication.log 2>&1 \
+  || { echo "  FAILED: 0040"; grep -E 'ERROR' /tmp/repro_publication.log | head -6; fail=1; }
+grep -E 'ATLAS_PUBLICATION_PREDICATE_OK' /tmp/repro_publication.log | tail -1 || true
+
+# 238b and 238c come AFTER 0040, and NOT in the GUS_FILES list above.
+#
+# 238b REPLACES the function 0040 creates
+# (`published_associations_for_dish`), and it references the table 0036
+# creates (`dish_place_associations`). In the GUS_FILES list -- which
+# runs BEFORE 0036 and 0040 -- it failed with:
+#
+#     ERROR:  type "dish_place_associations" does not exist
+#
+# So it belongs here, where its dependencies exist.
+step "the association review visibility"
 run_pg -f - < "$(dirname "$0")/../db/migrations/gus-238b-association-review-visibility.sql" > /tmp/repro_238b.log 2>&1 \
   || { echo "  FAILED: 238b"; grep -E 'ERROR|NOTICE' /tmp/repro_238b.log | tail -8; fail=1; }
 run_pg -f - < "$(dirname "$0")/../db/migrations/gus-238c-constraint-idempotence-and-ledger.sql" > /tmp/repro_238c.log 2>&1 \
   || { echo "  FAILED: 238c"; grep -E 'ERROR|NOTICE|GUS_238C_OK' /tmp/repro_238c.log | tail -8; fail=1; }
-  db/migrations/gus-238b-association-review-visibility.sql
-  || { echo "  FAILED: 0040"; grep -E 'ERROR' /tmp/repro_publication.log | head -6; fail=1; }
-grep -E 'ATLAS_PUBLICATION_PREDICATE_OK' /tmp/repro_publication.log | tail -1 || true
+grep -E 'GUS_238C_OK' /tmp/repro_238c.log | tail -1 || true
 
 # The FIXTURES — a SEED, not a migration.
 #
@@ -530,6 +542,88 @@ step "the sourcing availability tables"
 run_pg -f - < "$(dirname "$0")/../db/migrations/0055_sourcing_availability.sql" > /tmp/repro_0055.log 2>&1 \
   || { echo "  FAILED: 0055"; grep -E 'ERROR' /tmp/repro_0055.log | head -6; fail=1; }
 grep -E 'INGREDIENT_SOURCING_AVAILABILITY_OK' /tmp/repro_0055.log | tail -1 || true
+
+# The family descriptions.
+#
+# 0059 sets a one-line description on the 56 FORM families that carry a
+# published dish and have none. It MUST run before 0058: 0058 computes
+# `listed` from the description, so the descriptions have to be in place
+# first, or those 56 families would be marked unlisted and every dish
+# using them would lose its family.
+step "the family descriptions"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0059_dish_families_descriptions.sql" > /tmp/repro_0059.log 2>&1 \
+  || { echo "  FAILED: 0059"; grep -E 'ERROR' /tmp/repro_0059.log | head -8; fail=1; }
+grep -E '0059: ok' /tmp/repro_0059.log | tail -1 || true
+
+# The listed families and the Musakka variant.
+#
+# 0058 adds `dish_families.listed` -- which families are part of the
+# PUBLISHED vocabulary -- and deletes the one Musakka `dish_variants`
+# row whose slug collides with a published dish. Its own assertions
+# run inside its transaction, so a failed proof rolls it back.
+step "the listed families and the Musakka variant"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0058_dish_families_listed.sql" > /tmp/repro_0058.log 2>&1 \
+  || { echo "  FAILED: 0058"; grep -E 'ERROR' /tmp/repro_0058.log | head -8; fail=1; }
+grep -E '0058: ok' /tmp/repro_0058.log | tail -1 || true
+
+# The legacy associations, published as Unverified.
+#
+# 0060 is WP-B2. It publishes the 2,713 rows ADR-004's backfill (0037)
+# created out of the legacy places & traditions fields, types them all
+# `legacy_unreviewed`, and adds the ONE function the public reads
+# through. It MUST run after 0037 and after 238b.
+step "the legacy associations, published as Unverified"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0060_legacy_associations_published.sql" > /tmp/repro_0060.log 2>&1 \
+  || { echo "  FAILED: 0060"; grep -E 'ERROR' /tmp/repro_0060.log | head -8; fail=1; }
+grep -E '0060: ok' /tmp/repro_0060.log | tail -1 || true
+
+# The INGREDIENT ALIASES table (migration 0061).
+#
+# It is numbered 0061 so it sorts AFTER the migrations live has already
+# applied (0058, 0059, 0060): an applied migration is frozen, so its
+# number cannot be reused by a migration that has not run yet.
+run_pg -f - < "$(dirname "$0")/../db/migrations/0061_ingredient_aliases.sql" > /tmp/repro_0061.log 2>&1 \
+  || { echo "  FAILED: 0061"; grep -E 'ERROR' /tmp/repro_0061.log | head -6; fail=1; }
+grep -E 'INGREDIENT_ALIASES_OK' /tmp/repro_0061.log | tail -1 || true
+
+# The INGREDIENT SOURCING VOCABULARY (migration 0062).
+#
+# The 21 reviewed ingredient rows (GUS-1108), all `draft`. Additive --
+# it writes 21 rows into `ingredients` and touches nothing else.
+run_pg -f - < "$(dirname "$0")/../db/migrations/0062_ingredients_sourcing_vocabulary.sql" > /tmp/repro_0062.log 2>&1 \
+  || { echo "  FAILED: 0062"; grep -E 'ERROR' /tmp/repro_0062.log | head -6; fail=1; }
+grep -E '0062: all 6 proofs passed' /tmp/repro_0062.log | tail -1 || true
+# Record 0061 in the ledger.
+#
+# 0061 was applied to live on 2026-11-19 without writing its own ledger
+# row. An applied migration is frozen (Rule 11), so the gap is closed in
+# a NEW number rather than by editing 0061. It writes ONE row and
+# nothing else.
+#
+# The number is 0063, not 0062: this migration was applied to live as
+# `0062_record_0061_in_the_ledger.sql` and then RENUMBERED, because 0062
+# was already taken by `0062_ingredients_sourcing_vocabulary.sql`
+# (applied to live on 2026-11-11).
+step "record 0061 in the ledger"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0063_record_0061_in_the_ledger.sql" > /tmp/repro_0063.log 2>&1 \
+  || { echo "  FAILED: 0063"; grep -E 'ERROR' /tmp/repro_0063.log | head -8; fail=1; }
+grep -E 'GUS_LEDGER_0061_OK' /tmp/repro_0063.log | tail -1 || true
+
+# D4 — the recipe content model (migration 0065).
+#
+# Widens the `recipe_sentences.field` CHECK with six more values
+# (precondition, key_moment, failure, variation, keeping, evidence) and
+# adds a nullable `recipes.recipe_layout jsonb` column. Additive: nothing
+# is dropped, renamed or retyped, and the column stays NULL until the
+# writer fills it.
+#
+# It is numbered 0065, not 0064: 0064 is the ledger reconciliation on the
+# branch `db/0064-reconcile-the-ledger`, which is not merged yet. Two
+# migrations must never share a number.
+step "the recipe content model (D4)"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0065_recipe_layout_and_sentence_fields.sql" > /tmp/repro_0065.log 2>&1 \
+  || { echo "  FAILED: 0065"; grep -E 'ERROR' /tmp/repro_0065.log | head -8; fail=1; }
+grep -E 'CONFIRMED' /tmp/repro_0065.log | tail -6 || true
 
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND

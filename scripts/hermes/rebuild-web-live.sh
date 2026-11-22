@@ -86,8 +86,8 @@ log() { echo "$LOG_PREFIX $*"; }
 # If another run is in progress, exit 0. The timer will fire again in 30 min.
 #
 # THE LOCK IS SHARED WITH THE CI DEPLOY. This is the whole point of
-# this file: the CI deploy and this timer both swap the SAME two
-# containers (gustale-web-recipes, gustale-web-geo), and until
+# this file: the CI deploy and this timer both swap the SAME web
+# container (gustale-web-geo), and until
 # 2026-11-07 they used DIFFERENT lock files:
 #
 #   CI deploy  -> /tmp/gustale-deploy.lock
@@ -358,8 +358,8 @@ log "  fetched sha: $FETCHED_SHA"
 DEPLOYED_SHA="${PREV_BUILD_SHA:-}"
 if [ -z "$DEPLOYED_SHA" ]; then
   # No state file yet. Fall back to the tag of the running container.
-  DEPLOYED_SHA=$(docker inspect --format '{{index .Config.Image "ghcr.io/consciousclarity/gustale.com/gustale-web-recipes"}}' \
-    gustale-web-recipes 2>/dev/null | sed -n 's/.*live-data-\([0-9a-f]\{7,40\}\)$/\1/p' || true)
+  DEPLOYED_SHA=$(docker inspect --format '{{index .Config.Image "ghcr.io/consciousclarity/gustale.com/gustale-web-geo"}}' \
+    gustale-web-geo 2>/dev/null | sed -n 's/.*live-data-\([0-9a-f]\{7,40\}\)$/\1/p' || true)
   [ -n "$DEPLOYED_SHA" ] && DEPLOYED_SHA=$(git rev-parse "$DEPLOYED_SHA" 2>/dev/null || echo "$DEPLOYED_SHA")
 fi
 
@@ -438,7 +438,7 @@ GUSTALE_NO_PUSH=1 \
 # The two lines below used to be:
 #
 #     source "$TAG_FILE"
-#     : "${IMAGE_RECIPES:?build-web-live.sh did not write IMAGE_RECIPES}"
+#     : "${IMAGE_GEO:?build-web-live.sh did not write IMAGE_GEO}"
 #     : "${IMAGE_GEO:?build-web-live.sh did not write IMAGE_GEO}"
 #
 # The build script wrote the tag file AFTER both builds succeeded. The
@@ -475,26 +475,22 @@ fi
 # shellcheck disable=SC1090
 source "$TAG_FILE"
 
-if [ -z "${IMAGE_RECIPES:-}" ]; then
-  log "ERROR: the tag file has no IMAGE_RECIPES (build-web-live.sh did not write it)."
-  exit 1
-fi
 if [ -z "${IMAGE_GEO:-}" ]; then
   log "ERROR: the tag file has no IMAGE_GEO (build-web-live.sh did not write it)."
   exit 1
 fi
-log "  $IMAGE_RECIPES"
 log "  $IMAGE_GEO"
 
-# The two images MUST have distinct tags. They are different builds
-# (different PUBLIC_DOMAIN); sharing one tag let a stale build-cache
-# layer masquerade as a fresh one, which is how gustale.recipes ended
-# up serving 1,643 sitemap URLs while gustale.com served 1,531 -- on
-# the same commit, with both containers "healthy".
-if [ "$IMAGE_RECIPES" = "$IMAGE_GEO" ]; then
-  log "ERROR: the two web images share a tag: $IMAGE_RECIPES"
-  exit 1
-fi
+# THE "TWO IMAGES MUST HAVE DISTINCT TAGS" CHECK IS GONE.
+#
+# There were two web images, built from the same commit as DIFFERENT
+# builds (different PUBLIC_DOMAIN), and sharing one tag let a stale
+# build-cache layer masquerade as a fresh one: the two hosts served
+# 1,643 and 1,531 sitemap URLs on the same commit, with both
+# containers "healthy".
+#
+# With ONE image that failure mode cannot happen. There is no second
+# image for a cached layer to be confused with the first.
 
 # --- Step 6: pull + restart the web containers ---
 # With GUSTALE_NO_PUSH=1 the image is in the local docker cache; no
@@ -518,15 +514,25 @@ deploy_container() {
     "$IMAGE"
 }
 
-deploy_container "gustale-web-recipes" "$IMAGE_RECIPES" 4001 4001
-deploy_container "gustale-web-geo"     "$IMAGE_GEO"     4002 4001
+# ONE WEB CONTAINER.
+#
+# The gustale-web-recipes container is GONE. It was removed by the owner
+# on 2026-11-17, after the 301 redirects were live and verified -- see
+# docs/CUTOVER-recipes-gustale-com.md section 2 and
+# scripts/verify-live-redirects.sh.
+#
+# It is not redeployed and not stopped here, because it does not exist.
+# Stopping it here would take the old host down before its redirects
+# were in place, and a retired host with no redirect is a 404 on every
+# old URL.
+deploy_container "gustale-web-geo" "$IMAGE_GEO" 4002 4001
 
 # --- Step 7: healthcheck + prune old live-data images ---
 log ""
 log "--- Waiting 10s for healthcheck ---"
 sleep 10
 FAILED=0
-for NAME in gustale-web-recipes gustale-web-geo; do
+for NAME in gustale-web-geo; do
   STATUS=$(docker inspect --format='{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "$NAME" 2>/dev/null || echo "MISSING")
   log "  $NAME: $STATUS"
   if [ "$STATUS" != "running healthy" ] && [ "$STATUS" != "running  healthy" ]; then
@@ -557,9 +563,9 @@ fi
 # The tag carries the short SHA, so this is the per-container form of
 # the split-brain check that the sitemap comparison does by count.
 log ""
-log "--- Checking that both web containers serve SHA $BUILD_SHORT_SHA ---"
+log "--- Checking that the web container serves SHA $BUILD_SHORT_SHA ---"
 SHA_FAILED=0
-for NAME in gustale-web-recipes gustale-web-geo; do
+for NAME in gustale-web-geo; do
   IMAGE=$(docker inspect --format='{{.Config.Image}}' "$NAME" 2>/dev/null || echo "MISSING")
   case "$IMAGE" in
     *"live-data-${BUILD_SHORT_SHA}-"*)
@@ -573,6 +579,53 @@ for NAME in gustale-web-recipes gustale-web-geo; do
 done
 if [ "$SHA_FAILED" = "1" ]; then
   log "  aborting state-file update; the deployed containers are not on this build"
+  exit 1
+fi
+
+# (1b) EVERY WEB IMAGE MUST PROVE ITS OWN PROVENANCE.
+#
+# The check above compares the container's image TAG with this run's
+# SHA. A TAG IS A NAME, NOT PROOF: it says what the image was called,
+# not what is inside it. On 2026-11-17 a staging deploy shipped an
+# image whose tag named one commit and whose content was another -- the
+# build had run against a different checkout -- and the tag check
+# passed, because the tag was the only identity available.
+#
+# So the commit is written INTO the image at build time (the
+# Dockerfile's BUILD_SHA ARG -> dist/.build-sha) and read back out of
+# the RUNNING container here. The value comes from the image's own
+# filesystem, so it cannot be inherited, mis-tagged or asserted.
+#
+# The full SHA is compared, not the short one: the short form is what
+# the tag carries, and comparing short forms would compare the very
+# thing that is being proven.
+log ""
+log "--- Checking that the web image proves its own provenance ---"
+for NAME in gustale-web-geo; do
+  IMAGE_ID=$(docker inspect --format='{{.Image}}' "$NAME" 2>/dev/null || echo "")
+  if [ -z "$IMAGE_ID" ]; then
+    log "  ERROR: $NAME has no image"
+    SHA_FAILED=1
+    continue
+  fi
+  # Read it out of the image itself, not from a container that might
+  # be running something else.
+  IMAGE_SHA=$(docker run --rm --entrypoint sh "$IMAGE_ID" -c \
+    'cat /usr/share/nginx/html/.build-sha 2>/dev/null || true' | tr -d '\r\n ')
+  if [ -z "$IMAGE_SHA" ]; then
+    log "  ERROR: $NAME's image carries NO .build-sha -- it cannot prove its provenance"
+    log "         the image predates the BUILD_SHA build arg, or the build did not write it"
+    SHA_FAILED=1
+  elif [ "$IMAGE_SHA" != "$BUILD_SHA" ]; then
+    log "  ERROR: $NAME's image claims to be $IMAGE_SHA but $BUILD_SHA was deployed"
+    log "         the tag and the content disagree"
+    SHA_FAILED=1
+  else
+    log "  $NAME: the image proves $IMAGE_SHA  OK"
+  fi
+done
+if [ "$SHA_FAILED" = "1" ]; then
+  log "  aborting state-file update; a web image cannot prove its provenance"
   exit 1
 fi
 
@@ -619,14 +672,31 @@ fi
 #
 # The containers can be healthy while the SITE behind them is not. The
 # sitemap check below covers the content; this covers the fact that
-# both public hostnames answer at all.
+# the public hostname answers at all.
+#
+# gustale.com is the ONLY site now. The retired hosts answer 301, and
+# a 301 IS the correct answer for them -- the old check wanted a 200
+# from gustale.recipes, which stopped being true the moment the
+# redirects went live.
 log ""
-log "--- Checking that both public sites answer ---"
-for URL in "https://gustale.com/" "https://gustale.recipes/"; do
+log "--- Checking that the public site answers ---"
+for URL in "https://gustale.com/"; do
   CODE=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$URL" 2>&1 || echo "000")
   log "  $CODE  $URL"
   if [ "$CODE" != "200" ]; then
     log "  ERROR: $URL did not return 200"
+    SHA_FAILED=1
+  fi
+done
+
+# The retired hosts must REDIRECT, not 404 and not 502. A retired host
+# with no redirect is a 404 on every old URL, which is worse than the
+# site it used to be.
+for URL in "https://gustale.recipes/" "https://recipes.gustale.com/"; do
+  CODE=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$URL" 2>&1 || echo "000")
+  log "  $CODE  $URL  (301 is the correct answer)"
+  if [ "$CODE" != "301" ]; then
+    log "  ERROR: $URL returned $CODE -- the retired host must 301 to gustale.com"
     SHA_FAILED=1
   fi
 done
@@ -640,7 +710,18 @@ log "--- Pruning old live-data images, keeping newest 3 ---"
 # Get all live-data-* images sorted by creation time (newest first),
 # skip the first 3 (keep), and remove the rest. Don't touch images
 # that are currently in use by the running containers.
-IN_USE=$(docker inspect --format='{{.Image}}' gustale-web-recipes gustale-web-geo 2>/dev/null | sort -u)
+#
+# The gustale-web-recipes container was REMOVED on 2026-11-17, after
+# the redirects went live. Its image is no longer in use by anything,
+# so it is now a candidate for pruning like any other old image.
+#
+# The in-use list is built from the containers that EXIST, not from a
+# hard-coded name: `docker inspect` on a missing container writes to
+# stderr and returns nothing, so naming a container that is gone would
+# put a non-empty error in the list and make the grep match nothing.
+IN_USE=$(docker ps --format '{{.Names}}' 2>/dev/null \
+  | while read -r c; do docker inspect --format='{{.Image}}' "$c" 2>/dev/null; done \
+  | sort -u)
 PRUNE_LIST=$(docker images --format '{{.Repository}}:{{.Tag}} {{.CreatedAt}}' \
   | (grep -E 'live-data-[0-9a-f]{7,}$' || true) \
   | sort -k2,3 -r \
@@ -668,7 +749,6 @@ cat >"$STATE_TMP" <<EOF
 {
   "contentVersion": "$CURRENT_VERSION",
   "buildSha": "$BUILD_SHA",
-  "imageRecipes": "$IMAGE_RECIPES",
   "imageGeo": "$IMAGE_GEO",
   "lastRunAt": "$(date -u +'%Y-%m-%dT%H:%M:%SZ')",
   "prunedImages": $PRUNE_COUNT
@@ -695,7 +775,26 @@ if [ ! -f "$CHECK_SCRIPT" ]; then
   log "ERROR: the sitemap check script is missing ($CHECK_SCRIPT) -- the rebuild cannot verify the two sites"
   exit 1
 fi
-if ! bash "$CHECK_SCRIPT" 1531; then
+# THE EXPECTED COUNT IS DERIVED, NOT HARDCODED.
+#
+# This call used to pass a hardcoded 1531. That number was written for
+# the pre-WP-02b vocabulary -- 1474 dishes + 43 families + 12 lineages +
+# 2 static -- and it went stale the moment the family vocabulary grew to
+# 123 families (1611 URLs).
+#
+# The check script DERIVES the expected count from the live API. Passing
+# an argument OVERRIDES that derivation, so the hardcoded argument
+# defeated the whole point of the fix and made the timer fail every run
+# even when both sites were serving the correct build.
+#
+# Observed on 2026-11-16: the timer built and deployed both web images
+# correctly, both containers served the right SHA, both sites answered
+# 200, and the check STILL failed -- because it compared 1611 against
+# 1531. The site was healthy; the assertion was wrong.
+#
+# The CI workflow was fixed the same way in PR #241 (it calls the script
+# with no argument). This is the same fix, applied to the timer.
+if ! bash "$CHECK_SCRIPT"; then
   log "ERROR: the sitemap check failed -- one of the two sites is serving a stale build"
   exit 1
 fi
@@ -704,5 +803,5 @@ log ""
 log "=== gustale-rebuild-web OK at $BUILD_SHORT_SHA ==="
 log "  newest dish: $NEWEST_DISH_SLUG @ $NEWEST_DISH_UPDATED_AT"
 log "  category count: $CATEGORY_COUNT"
-log "  images: $IMAGE_RECIPES, $IMAGE_GEO"
+log "  image: $IMAGE_GEO"
 log "  next run: see gustale-rebuild-web.timer"

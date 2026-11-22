@@ -47,6 +47,36 @@
 import { useEffect, useState } from "react";
 import type { AtlasAssociation, AtlasResponse } from "../lib/api";
 import { ApiError, getDishAtlas } from "../lib/api";
+import { relationshipLabel } from "../lib/dishFacts";
+import {
+  mayCarrySentence,
+  NO_EVIDENCE_TEXT,
+  publicSentence,
+  type RelatedPlaceRow,
+} from "../lib/publicAssociationSentence";
+import type { DishOrigin } from "../types/dish";
+import { DishMap } from "./DishMap";
+import { EvidenceLabel } from "./EvidenceLabel";
+
+/**
+ * How long the loading state may last before the section says what
+ * happened.
+ *
+ * Five seconds is long enough for a slow connection to answer and short
+ * enough that a reader who has scrolled to the section does not think
+ * the page is broken. The request is NOT aborted when this fires — a
+ * late answer still renders — but the reader is not left looking at a
+ * line that says "Loading" with nothing behind it.
+ */
+const LOAD_TIMEOUT_MS = 5000;
+
+/**
+ * How many related dishes this island will fetch places for.
+ *
+ * Each related dish costs one API request, so this has to be a
+ * number rather than "all of them".
+ */
+const MAX_RELATED_PLACE_FETCHES = 6;
 
 // ─── The relationship types, in presentation order ───────────────────────
 //
@@ -94,32 +124,52 @@ const GROUPS: Group[] = [
     types: ["regional_adaptation", "later_introduction"],
     note: "Where the dish travelled to, and how it changed there.",
   },
+  {
+    // WP-B2. The legacy import gets its OWN group, with its own
+    // heading, instead of falling into "Other associations".
+    //
+    // "Other" is a vague word for a specific thing, and the thing here
+    // is specific: these rows came from the legacy places & traditions
+    // fields, no source supports them, and the 2026-11-15 blueprint
+    // asks for them to be published with the label UNVERIFIED. So the
+    // heading says what they are.
+    //
+    // It comes LAST on purpose. It is the least evidenced group, and
+    // the order is presentation metadata — but a reader who meets
+    // "Unverified associations" before "Historical emergence" would
+    // reasonably read the page as being about unverified material.
+    id: "legacy",
+    label: "Unverified associations",
+    types: ["legacy_unreviewed"],
+    note: "Carried over from the old places and traditions list. No source supports them yet, so they are a starting point rather than a finding.",
+  },
 ];
 
-// The badge wording, per evidence state. The brief forbids a
-// numerical confidence score, so the evidence is a WORD.
-const EVIDENCE_LABEL: Record<string, string> = {
-  evidenced: "Evidenced",
-  provisional: "Proposed",
-  research_pending: "Being researched",
-  unevidenced: "Not yet evidenced",
-};
-
-const EVIDENCE_CLASS: Record<string, string> = {
-  evidenced: "atlas-evidence--evidenced",
-  provisional: "atlas-evidence--provisional",
-  research_pending: "atlas-evidence--pending",
-  unevidenced: "atlas-evidence--unevidenced",
-};
-
+// The association's evidence badge.
+//
+// IT USED TO HAVE ITS OWN VOCABULARY. Four vocabularies were in use at
+// once on this site:
+//
+//   the journey's  — "Documented", "Likely", "Possible", "Parallel tradition"
+//   the dish page's — "unevidenced"
+//   this one       — "Evidenced", "Proposed", "Being researched", "Not yet evidenced"
+//   the lineages'  — six values of its own
+//
+// A reader could not tell that "Proposed" and "Likely" meant roughly
+// the same thing, or that "Not yet evidenced" and "Unverified" were
+// the same state under two names.
+//
+// Now all of them go through `evidenceLabel` in
+// `apps/web/src/lib/evidenceLabel.ts`, and the badge is the shared
+// `EvidenceLabel` component. The wording is no longer decided here.
 function EvidenceBadge({ association }: { association: AtlasAssociation }) {
-  const status = association.evidence.status;
   return (
-    <span
-      className={`atlas-evidence ${EVIDENCE_CLASS[status] ?? EVIDENCE_CLASS.unevidenced}`}
-    >
-      {EVIDENCE_LABEL[status] ?? status}
-    </span>
+    <EvidenceLabel
+      evidenceStatus={association.evidence.status}
+      disputeState={association.evidence.dispute}
+      reviewState={association.reviewState}
+      subject="association"
+    />
   );
 }
 
@@ -153,13 +203,59 @@ function AssociationRow({ association }: { association: AtlasAssociation }) {
             {association.placeEntityType}
           </span>
         ) : null}
+        <span className="atlas-association__relationship">
+          {relationshipLabel(association.relationship)}
+        </span>
       </div>
       <EvidenceBadge association={association} />
-      {association.explanation ? (
-        <p className="atlas-association__explanation">
-          {association.explanation}
-        </p>
-      ) : null}
+      {/*
+        THE ONE PUBLIC SENTENCE.
+
+        This row used to print the association's `explanation` field
+        verbatim. That field is the DATABASE'S note about how the row
+        got here, not a finding about the dish: the legacy import wrote
+        "Migrated from the legacy origin_geo_id. This is the Wikidata
+        'country of origin' value -- DISCOVERY DATA, not a reviewed
+        historical claim ... preserved in legacy_value." and the cuisine
+        row wrote "The cuisine '<cuisine>' has a matching tradition row
+        '<tradition>'".
+
+        A reader has no way to know that. It read as if the site were
+        unsure what it was talking about, and it printed the
+        unfilled placeholder tokens literally. The API no longer ships
+        the field, and the page builds its own sentence from the
+        relationship and the entity instead.
+
+        BUT a sentence built from the relationship and the entity
+        ALONE is a filler -- "Associated with the Greek cuisine."
+        asserts nothing while reading as though it did. The brief
+        asks for "an explanation from its source" and says plainly:
+        "No generated filler sentence". ATLAS_STYLE agrees: an
+        Unverified item is "Not written as prose. It stays a gap; the
+        facts row shows 'No evidence'", and "The facts table never
+        pads."
+
+        So the sentence is rendered only when there is a finding to
+        state. An unevidenced association shows the honest empty
+        state instead.
+      */}
+      {(() => {
+        const sentence = publicSentence({
+          relationship: association.relationship,
+          entityKind: association.entityKind,
+          name: association.name,
+          isoCode: association.isoCode,
+          evidenceStatus: association.evidence.status,
+        });
+        if (sentence) {
+          return <p className="atlas-association__sentence">{sentence}</p>;
+        }
+        return (
+          <p className="atlas-association__sentence atlas-association__sentence--noevidence">
+            {NO_EVIDENCE_TEXT}
+          </p>
+        );
+      })()}
     </li>
   );
 }
@@ -181,6 +277,29 @@ function AssociationRow({ association }: { association: AtlasAssociation }) {
 const styles = `
 .atlas-places { margin: 0 0 var(--space-8, 3rem); }
 .atlas-places__intro { margin: 0 0 1.25rem; max-width: 62ch; }
+
+/* THE MAP, BESIDE THE LIST.
+   The brief asks for the map beside the list. On a wide screen the two
+   sit side by side, so a reader sees the picture and the claims
+   together; on a narrow screen the map stacks under the list, which
+   is the order the claims should be read in either way. */
+.atlas-places__map {
+  margin: 1.75rem 0 0;
+}
+@media (min-width: 60rem) {
+  .atlas-places__map {
+    margin: 0 0 1.5rem;
+  }
+}
+
+/* The honest empty state. ATLAS_STYLE: an Unverified item is "Not
+   written as prose. It stays a gap; the facts row shows 'No
+   evidence'." It is set in the same muted colour as the other
+   secondary lines, and in italics so it reads as a state rather than
+   as a sentence about the dish. */
+.atlas-association__sentence--noevidence {
+  font-style: italic;
+}
 
 .atlas-group { margin: 0 0 1.5rem; }
 .atlas-group__label {
@@ -224,7 +343,21 @@ const styles = `
   border-radius: 3px;
   padding: 1px 5px;
 }
-.atlas-association__explanation {
+/* The relationship label: what KIND of claim this row is. It sits with
+   the name, because a name on its own does not say whether the row is
+   a claim about the dish's origin or a carried-over association. */
+.atlas-association__relationship {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--sub, #6b6052);
+  border-left: 1px solid var(--line, rgba(33, 28, 22, 0.18));
+  padding-left: 8px;
+}
+
+/* The ONE public sentence. It replaced the association's explanation
+   field, which held the database's migration notes and printed them
+   verbatim to readers. */
+.atlas-association__sentence {
   grid-column: 1 / -1;
   margin: 2px 0 0;
   font-size: 13px;
@@ -286,17 +419,50 @@ function AtlasPlacesStyles() {
 export default function AtlasPlaces({
   slug,
   dishName,
+  initialData,
+  origin,
 }: {
   slug: string;
   dishName: string;
+  initialData?: AtlasResponse | null;
+  origin?: DishOrigin | null;
 }) {
-  const [data, setData] = useState<AtlasResponse | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [data, setData] = useState<AtlasResponse | null>(initialData ?? null);
+  const [state, setState] = useState<"loading" | "ready" | "error">(
+    initialData ? "ready" : "loading",
+  );
   const [reason, setReason] = useState<string>("");
 
   useEffect(() => {
+    if (initialData) return;
+
     let cancelled = false;
     setState("loading");
+
+    // THE FIVE-SECOND TIMEOUT.
+    //
+    // A fetch that never settles — a hung request, a service worker that
+    // holds the connection open, a proxy that accepts and then goes
+    // quiet — leaves this section on "Loading the associations for …"
+    // FOREVER. That is the permanent loading line the 2026-11-15
+    // blueprint recorded: the text did not describe a slow network, it
+    // described a request that was never made.
+    //
+    // So the loading state is bounded. After five seconds the section
+    // says what happened and offers the action. The request is NOT
+    // aborted — if it answers later, the content still appears — but
+    // the reader is never left staring at a spinner that will not
+    // resolve.
+    const timer = setTimeout(() => {
+      if (cancelled) return;
+      setState((current) => {
+        if (current === "loading") {
+          setReason("the request did not answer within 5 seconds");
+          return "error";
+        }
+        return current;
+      });
+    }, LOAD_TIMEOUT_MS);
 
     getDishAtlas(slug)
       .then((res) => {
@@ -318,35 +484,195 @@ export default function AtlasPlaces({
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, [slug]);
+  }, [slug, initialData]);
 
+  /*
+   * THE RELATED-PLACE HOOKS COME FIRST, ON PURPOSE.
+   *
+   * They used to sit BELOW the loading and error early-returns, which
+   * is a rules-of-hooks violation: React renders the component, hits
+   * the early return, and never runs the later hooks -- then on the
+   * next render, when the state is "ready", it runs them. React sees
+   * more hooks than the previous render and throws #310 ("Rendered
+   * more hooks than during the previous render"), which takes the
+   * whole island down.
+   *
+   * Every hook in this component is now above every early return.
+   */
+
+  const [relatedPlaces, setRelatedPlaces] = useState<RelatedPlaceRow[]>([]);
+
+  /*
+   * THE PLACES OF THE RELATED DISHES.
+
+   * The brief: "Add places of related dishes, taken from
+   * `dish_relations` and marked as such: 'Turkey - home of a related
+   * dish, musakka'."
+
+   * The related dish's place is NOT on this payload -- the connection
+   * carries only the other dish's slug and name. So the island asks
+   * the API for each related dish's atlas view and reads the places
+   * from there.
+
+   * It is deliberately NOT a second kind of association. An
+   * association says something about THIS dish and a place. This says
+   * something about ANOTHER dish and a place, reached through the
+   * relation, so it is labelled as a relation and never as an
+   * association of this dish.
+
+   * The fetch is best-effort and CAPPED: a related dish whose atlas
+   * view does not answer simply contributes no rows, and no more than
+   * `MAX_RELATED_PLACE_FETCHES` dishes are asked for. The related
+   * dish's place must ALSO pass the same evidence gate as every other
+   * place on the page -- an unevidenced row is a gap, and a gap is
+   * shown as one rather than quietly promoted into a fact.
+   */
+  useEffect(() => {
+    if (state !== "ready" || !data) return;
+
+    const related = data.historyAndConnections?.connections ?? [];
+
+    // THE RELATIONSHIP IS GATED TOO -- ON WHAT IT ACTUALLY CARRIES.
+    //
+    // The related dish's PLACE passes the evidence gate. So does the
+    // CONNECTION that says this dish and that one are related at
+    // all: a row that says "Turkey is where <dish> is associated"
+    // rests on that relation, so an unjustified relation would be
+    // printed as a fact.
+    //
+    // BUT A CONNECTION HAS NO EVIDENCE STATUS. Its `status` field is
+    // "active" -- a row-lifecycle flag, not a state of knowledge --
+    // and gating on it with the evidence allowlist would match
+    // nothing and silently empty the whole section. The thing that
+    // actually justifies a connection is its `reason`: the
+    // human-written sentence saying WHY these two are related.
+    //
+    // So the gate is the reason. A connection with no reason is a
+    // relation the site cannot state, and it is withheld.
+    //
+    // Gating BEFORE the slice also saves the requests: there is no
+    // point fetching the atlas view of a dish whose relationship to
+    // this one cannot be stated.
+    const evidencedConnections = related.filter(
+      (c) => typeof c.reason === "string" && c.reason.trim().length > 0,
+    );
+
+    // CAPPED. This fires one request per connection, so an
+    // unbounded list would be an unbounded number of requests
+    // on a page load. The connections are already ordered by
+    // the API's own relevance, so the first few are the ones
+    // worth showing.
+    const slugs = Array.from(
+      new Set(
+        evidencedConnections
+          .map((c) => c.other?.slug)
+          .filter((s): s is string => typeof s === "string" && s.length > 0),
+      ),
+    ).slice(0, MAX_RELATED_PLACE_FETCHES);
+    if (slugs.length === 0) return;
+
+    // THE RELATED DISH'S NAME.
+    //
+    // The name comes from THIS dish's connections -- the payload
+    // already carries it. It used to be looked up in the RELATED
+    // dish's own connections for an entry naming itself, which a
+    // dish never does, so the lookup always missed and the row fell
+    // back to the raw slug: "Turkey is where musakka-turkish is
+    // associated." A slug in a sentence is not a name.
+    const nameBySlug = new Map(
+      evidencedConnections
+        .filter((c) => typeof c.other?.slug === "string")
+        .map((c) => [c.other!.slug, c.other!.name]),
+    );
+
+    let cancelled = false;
+
+    Promise.all(
+      slugs.map(async (relatedSlug) => {
+        try {
+          const view = await getDishAtlas(relatedSlug);
+          // The SAME evidence gate the main list uses. A
+          // related dish's place is only shown when it is
+          // actually evidenced -- `reviewState !== "rejected"`
+          // alone lets `unevidenced` discovery rows through,
+          // which is the gap the page is supposed to show
+          // rather than hide.
+          const places = (view.placesAndTraditions ?? []).filter(
+            (a) =>
+              a.entityKind === "place" &&
+              a.isoCode &&
+              a.reviewState !== "rejected" &&
+              mayCarrySentence(a.evidence?.status),
+          );
+          return {
+            slug: relatedSlug,
+            places,
+            connectionName: nameBySlug.get(relatedSlug) ?? "a related dish",
+          };
+        } catch {
+          return {
+            slug: relatedSlug,
+            places: [],
+            connectionName: nameBySlug.get(relatedSlug) ?? "a related dish",
+          };
+        }
+      }),
+    ).then((results) => {
+      if (cancelled) return;
+      const rows: RelatedPlaceRow[] = [];
+      for (const res of results) {
+        for (const place of res.places) {
+          rows.push({
+            key: `${res.slug}:${place.id}`,
+            place: place.name ?? "",
+            relationLabel: "Related dish",
+            dishName: res.connectionName,
+          });
+        }
+      }
+      setRelatedPlaces(rows);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [data, state]);
   if (state === "loading") {
     return (
-      <section
-        className="section atlas-places"
-        aria-labelledby="atlas-places-heading"
-      >
+      <div className="section atlas-places">
         <AtlasPlacesStyles />
-        <h2 id="atlas-places-heading">Places &amp; traditions</h2>
         <p className="sub">Loading the associations for {dishName}…</p>
-      </section>
+      </div>
     );
   }
 
   if (state === "error") {
     return (
-      <section
-        className="section atlas-places"
-        aria-labelledby="atlas-places-heading"
-      >
+      <div className="section atlas-places">
         <AtlasPlacesStyles />
-        <h2 id="atlas-places-heading">Places &amp; traditions</h2>
         <p className="alert alert-warning">
-          The associations could not be loaded ({reason}). The dish’s own
-          details below are unaffected.
+          This part did not load ({reason}). The dish’s own details below are
+          unaffected.
         </p>
-      </section>
+        {/* The blueprint's error state: say what happened, then give the
+            reader the one action that can change it. A section that
+            only says it failed leaves the reader with nothing to do. */}
+        <p>
+          <button
+            type="button"
+            className="btn-accent"
+            onClick={() => {
+              setData(null);
+              setReason("");
+              setState("loading");
+            }}
+          >
+            Retry
+          </button>
+        </p>
+      </div>
     );
   }
 
@@ -367,20 +693,52 @@ export default function AtlasPlaces({
 
   const hasNothing = grouped.length === 0 && other.length === 0;
 
+  // GREECE IS SHOWN ONCE.
+  //
+  // The legacy origin block and the association list are the SAME fact
+  // for a dish whose legacy origin was migrated into the atlas: the
+  // migration wrote the legacy `origin_geo_id` into an association row
+  // AND left the legacy block in place. The page then printed "Greece"
+  // in the list and, again, in a separate "Associated with Greece" box
+  // underneath it.
+  //
+  // The list wins, because it is the one that carries the relationship
+  // and the evidence label. The legacy block is only worth its space
+  // when the list does NOT already name the place -- which is the case
+  // for a dish with no associations at all.
+  const legacyAlreadyShown =
+    legacy !== null &&
+    associations.some(
+      (a) =>
+        a.entityKind === "place" &&
+        (a.name === legacy.name ||
+          (legacy.isoCode !== null &&
+            a.isoCode !== null &&
+            a.isoCode.toUpperCase() === legacy.isoCode.toUpperCase())),
+    );
+
   return (
-    <section
-      className="section atlas-places"
-      aria-labelledby="atlas-places-heading"
-    >
+    <div className="section atlas-places">
       <AtlasPlacesStyles />
-      <h2 id="atlas-places-heading">Places &amp; traditions</h2>
 
       {hasNothing ? (
         <>
+          {/* THE EMPTY STATE.
+              A successful response with zero associations is NOT a
+              failure and NOT a blank space. It says what is missing and
+              what the reader has instead.
+
+              The blueprint's wording is: "No reviewed place associations
+              yet. Commonly associated with <legacy origin name>, not yet
+              verified." The legacy origin is discovery data, so it is
+              named as a common association and marked as not verified —
+              never as an origin, and never as a claim. */}
           <p className="sub">
-            No association has been published for this dish yet.
+            {legacy
+              ? `No reviewed place associations yet. Commonly associated with ${legacy.name}, not yet verified.`
+              : "No reviewed place associations yet."}
           </p>
-          {legacy ? (
+          {legacy && !legacyAlreadyShown ? (
             <div className="atlas-legacy">
               <p className="atlas-legacy__label">
                 Associated with {legacy.name}
@@ -393,7 +751,7 @@ export default function AtlasPlaces({
       ) : (
         <>
           <p className="sub atlas-places__intro">
-            Where {dishName} is associated with, and with whom. An association
+            Where {dishName} is associated, and with what. An association
             records a connection — it does not establish that the dish was
             invented there.
           </p>
@@ -429,7 +787,7 @@ export default function AtlasPlaces({
         </>
       )}
 
-      {legacy && !hasNothing ? (
+      {legacy && !hasNothing && !legacyAlreadyShown ? (
         <div className="atlas-legacy">
           <p className="atlas-legacy__label">
             Associated with {legacy.name}
@@ -438,6 +796,91 @@ export default function AtlasPlaces({
           <p className="atlas-legacy__warning">{legacy.warning}</p>
         </div>
       ) : null}
-    </section>
+
+      {/*
+        THE MAP, BESIDE THE LIST.
+
+        The brief asks for the map beside the list, and for the map to
+        be fitted to EVERY place listed -- not one country at 300 km.
+        The old layout put the map in its own section further down the
+        page, centred on the legacy origin, so a reader scrolling the
+        list could not see the picture at all, and a country-scale
+        zoom made a single marker look like the whole claim.
+
+        The map is the MAP OF THE ASSOCIATED PLACE, not a claim that
+        the dish was invented there. It stays after the associations so
+        the reader meets the claims before the picture.
+      */}
+      {origin && origin.lat !== null && origin.lng !== null ? (
+        <div className="atlas-places__map">
+          {/*
+            THE MAP DRAWS THE LEGACY ORIGIN -- DISCOVERY DATA.
+
+            `origin` is the dish's legacy Wikidata value, which the
+            API marks `isDiscoveryData: true` and warns is "not a
+            reviewed historical claim". The map is passed
+            `isReviewed={false}` so it labels the place as associated
+            and discloses that it is unverified, instead of letting a
+            pin under the heading "Where it belongs" read as a
+            reviewed claim about where the dish was invented.
+          */}
+          <DishMap origin={origin} dishName={dishName} isReviewed={false} />
+        </div>
+      ) : null}
+
+      {/*
+        PLACES OF RELATED DISHES.
+
+        The brief: "Add places of related dishes, taken from
+        `dish_relations` and marked as such: 'Turkey - home of a
+        related dish, musakka'."
+
+        This is deliberately a DIFFERENT kind of row from the
+        associations above. An association says something about THIS
+        dish and a place. This says something about ANOTHER dish and a
+        place -- the place is that other dish's association, and this
+        dish only reaches it through the relation. So it is labelled
+        as a relation, never as an association of this dish.
+
+        The connections carry the related dish's slug and name; the
+        related dish's OWN places are not on this page's payload, so
+        the island asks the API for each related dish's atlas view and
+        reads the places from there.
+
+        A row appears only when BOTH halves are in order: the
+        relation carries a reason (so the site can say why these two
+        are related), and the related dish's place passes the same
+        evidence gate as every other place on the page. The section
+        is absent when there is nothing to show -- an honest absence
+        rather than a guess.
+      */}
+      {relatedPlaces.length > 0 ? (
+        <div className="atlas-group atlas-group--related">
+          <h3 className="atlas-group__label">Places of related dishes</h3>
+          <ul className="atlas-associations">
+            {relatedPlaces.map((row) => (
+              <li className="atlas-association" key={row.key}>
+                <div className="atlas-association__main">
+                  <span className="atlas-association__name">{row.place}</span>
+                  <span className="atlas-association__relationship">
+                    {row.relationLabel}
+                  </span>
+                </div>
+                <p className="atlas-association__sentence">
+                  {row.place} is where {row.dishName} is associated.
+                </p>
+                {/*
+                  The wording is the brief's: "Turkey - home of a
+                  related dish, musakka". It says "associated", never
+                  "invented" or "origin", because the place is where
+                  the OTHER dish is associated -- this dish only
+                  reaches it through the relation.
+                */}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
   );
 }

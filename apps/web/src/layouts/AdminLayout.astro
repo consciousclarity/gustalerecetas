@@ -20,7 +20,6 @@
  */
 import "../styles/global.css";
 import "../styles/admin.css";
-import { authoringHref } from "../lib/domain";
 
 interface Crumb {
   href?: string;
@@ -43,7 +42,7 @@ const {
   description = "Gustale admin control panel.",
 } = Astro.props;
 
-const addDishHref = authoringHref("/dishes/new");
+const addDishHref = "/dishes/new";
 
 const user = Astro.locals.user ?? null;
 const userName = user?.name || user?.email?.split("@")[0] || "Admin";
@@ -122,7 +121,7 @@ const navGroups: NavGroup[] = [
         label: "Lineages",
         icon: "lineages",
       },
-      { key: "regions", href: "/regions", label: "Regions", icon: "regions" },
+      { key: "places", href: "/places", label: "Places", icon: "regions" },
     ],
   },
   {

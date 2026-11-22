@@ -376,6 +376,18 @@ async function searchFamilies(q: string, limit: number): Promise<SearchGroup> {
              AND d.status = 'published'
         ) AS has_dishes
       FROM dish_families c
+      -- ONLY THE LISTED FAMILIES (migration 0058).
+      --
+      -- Without this, the search offers "Dish", "Food", "Human Food"
+      -- and the other placeholders, and the COURSE and CUISINE and
+      -- CONTENT TYPE rows, as things a reader can search for. Those are
+      -- not published families. The listed ones are the FORM families
+      -- with a description -- the shapes a dish can have.
+      --
+      -- The unlisted families are still REACHABLE by URL, so nothing
+      -- that was linked becomes unreachable; they are simply not
+      -- offered as search results.
+      WHERE c.listed
 
       UNION ALL
 
@@ -548,12 +560,8 @@ async function searchPlaces(q: string, limit: number): Promise<SearchGroup> {
       COUNT(*) OVER ()::int AS total
     FROM geo_entities g
     WHERE EXISTS (
-      SELECT 1 FROM dish_place_associations a
-        JOIN dishes d ON d.id = a.dish_id
-       WHERE a.entity_id = g.id
-         AND a.entity_kind = 'place'
-         AND a.publication_state = 'published'
-         AND d.status = 'published'
+      SELECT 1 FROM public.visible_place_associations_for_place(g.id) a
+        JOIN dishes d ON d.id = a.dish_id AND d.status = 'published'
     )
       AND g.status = 'active'
       AND (

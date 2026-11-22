@@ -1,12 +1,13 @@
 # Gustale Web — multi-stage Dockerfile
 #
-# Builds one of two domain variants:
-#   - PUBLIC_DOMAIN=recipes → encyclopedia site (gustale.recipes)
-#   - PUBLIC_DOMAIN=geo     → geo/map site (gustale.com)
+# Builds ONE site. `PUBLIC_DOMAIN` selects the VARIANT of that site
+# (geo|recipes) — two skins of gustale.com, not two sites. There is one
+# image and one container.
 #
-# Both use the same Astro codebase; the difference is the post-build
-# filter (apps/web/scripts/post-build.mjs) that drops domain-specific
-# pages from the dist/ tree. See the script for the page mapping.
+# Both variants use the same Astro codebase; the difference is the
+# post-build filter (apps/web/scripts/post-build.mjs) that drops
+# variant-specific pages from the dist/ tree. See the script for the
+# page mapping.
 #
 # Stage 1: builder
 #   Builds the Astro front-end with PUBLIC_DOMAIN set so the post-build
@@ -15,10 +16,8 @@
 #
 # Stage 2: runtime
 #   nginx:alpine serving the static `dist/` directory on port 4001.
-#   Two separate images are produced from this same Dockerfile, one
-#   per PUBLIC_DOMAIN, and deployed to two containers behind Caddy:
-#     - gustale-web-recipes  → gustale.recipes
-#     - gustale-web-geo      → gustale.com
+#   One image is produced from this same Dockerfile and deployed to one
+#   container behind Caddy: gustale-web → gustale.com.
 #
 # ---------- Cache structure ----------
 # Same pattern as apps/api/Dockerfile: copy pnpm-lock.yaml + the four
@@ -50,24 +49,57 @@ RUN pnpm install --frozen-lockfile
 # rebuilding @gustale/db / @gustale/api for a web-only change.
 # PUBLIC_DOMAIN picks which page subset to keep (recipes|geo).
 ARG PUBLIC_DOMAIN=recipes
-ARG PUBLIC_API_BASE=https://api.gustale.recipes
+# The API the build reads from. ONE API, on the same registrable domain
+# as the site: https://api.gustale.com.
+ARG PUBLIC_API_BASE=https://api.gustale.com
 ENV PUBLIC_DOMAIN=${PUBLIC_DOMAIN}
 ENV PUBLIC_API_BASE=${PUBLIC_API_BASE}
 
 # BUILD_DATA_SOURCE controls where the build gets its data.
-#   mock  (default) — start an in-container mock on :8742 from the
-#                     committed seed. Used by GHA, which cannot reach
-#                     the VPS due to firewall rules.
-#   live           — fetch from a real API at PUBLIC_API_BASE. Used
-#                     when building on the VPS itself (where the API
-#                     is reachable on 127.0.0.1:4000). Skips the mock
-#                     and the wait-for-mock step, so the build is
-#                     faster and the static pages reflect the live
-#                     data (newly-published dishes, updated
-#                     longDescriptions, etc.) instead of the snapshot
-#                     in mock-api-data.json.
+#   mock     (default) — start an in-container mock on :8742 from the
+#                        committed seed. Used by GHA, which cannot reach
+#                        the VPS due to firewall rules.
+#   live              — fetch from a real API at PUBLIC_API_BASE. Used
+#                        when building on the VPS itself (where the API
+#                        is reachable on 127.0.0.1:4000). Skips the mock
+#                        and the wait-for-mock step, so the build is
+#                        faster and the static pages reflect the live
+#                        data (newly-published dishes, updated
+#                        longDescriptions, etc.) instead of the snapshot
+#                        in mock-api-data.json.
+#   snapshot          — LIVE DATA, fetched ONCE, served from a file.
+#
+# WHY `snapshot` EXISTS
+# --------------------
+# `live` was measured to be the reason the production build took 27
+# minutes (and 14 hours on a bad day) while CI took 2m43s for the SAME
+# page count. The difference is not the data and not the CPU -- it is the
+# ROUND TRIPS:
+#
+#   the build fetched every page's data one request at a time --
+#   16,764 x GET /api/dishes/<slug> plus 16,757 x .../journey, at a
+#   sustained ~48 requests/second for 13+ minutes -- while the Astro
+#   build sat at 25-32% CPU on 4 vCPUs. It was I/O-bound.
+#
+# CI builds the identical 1,474 dishes in 2m43s because it uses the
+# mock: the same endpoints, served from an inlined JSON file. So the
+# build does not need the network -- it needs the DATA in the shape the
+# mock already reads.
+#
+# `snapshot` is that: `fetch-live-snapshot.mjs` fetches the live data
+# once (45.8 seconds measured, ~46 requests, cached between runs) and
+# writes it in the mock's own shape. The build then runs the mock
+# against it. Same code path as CI, live data, no 32,000 round trips.
+#
+# The snapshot file is copied in by build-web-live.sh, which fetches it
+# on the build host BEFORE the docker build.
 ARG BUILD_DATA_SOURCE=mock
 ENV BUILD_DATA_SOURCE=${BUILD_DATA_SOURCE}
+
+# The live snapshot, when BUILD_DATA_SOURCE=snapshot. The path is
+# inside the image; the host path is chosen by the caller.
+ARG BUILD_SNAPSHOT_PATH="/app/apps/web/scripts/live-snapshot.json"
+ENV BUILD_SNAPSHOT_PATH=${BUILD_SNAPSHOT_PATH}
 
 # Optional CARTO basemap key. CARTO's *vector* basemap styles still load
 # without a key, so this defaults to empty and the maps work keyless.
@@ -99,6 +131,39 @@ ARG PUBLIC_BUILD_LOCALES=""
 ARG PUBLIC_BUILD_DISH_LIMIT=""
 ENV PUBLIC_BUILD_LOCALES=${PUBLIC_BUILD_LOCALES} \
     PUBLIC_BUILD_DISH_LIMIT=${PUBLIC_BUILD_DISH_LIMIT}
+
+# The commit this image is built from.
+#
+# The image has to be able to PROVE its own provenance. On 2026-11-17 a
+# staging deploy shipped an image built from a DIFFERENT commit than
+# the one its tag named, and every check passed, because nothing in the
+# image recorded which commit it came from. This ARG writes that commit
+# into the built site, so a deploy can read it back out of the image
+# and compare it with the commit it meant to deploy.
+#
+# It is deliberately a plain file in dist: the deploy script reads it
+# out of the final nginx image, so it has to survive the COPY into
+# /usr/share/nginx/html.
+ARG BUILD_SHA="unknown"
+ENV BUILD_SHA=${BUILD_SHA}
+
+# The build date -- the COMMIT DATE of the commit being built.
+#
+# It is written into the sitemaps' <lastmod>, so it says when the
+# CONTENT last changed, not when the image was assembled. The two
+# differ, and the difference matters: the rebuild timer rebuilds the
+# same commit repeatedly, and a wall-clock lastmod would tell a search
+# engine that every page changed every time the timer fired.
+#
+# The build container has no git, so the date cannot be worked out
+# there. It arrives from whoever ran the build (build-web-live.sh, and
+# the CI workflow), which does have git.
+#
+# The sitemap generator REFUSES to write a sitemap without it, rather
+# than falling back to today's date or to a hardcoded one -- both would
+# be a claim about the content that is not true.
+ARG BUILD_DATE="unknown"
+ENV BUILD_DATE=${BUILD_DATE}
 
 # Now copy the rest of the source. This layer's cache key is the full
 # monorepo tree, so it (and everything below) invalidates on every commit.
@@ -132,7 +197,7 @@ RUN node scripts/fetch_noto_fonts.mjs
 # See apps/web/scripts/mock-api.mjs for the mock implementation.
 #
 # Why: GHA runner IPs are blocked by the VPS firewall, so the runner
-# cannot reach the production API at api.gustale.recipes. The mock
+# cannot reach the production API at api.gustale.com. The mock
 # serves the same data shapes from the inlined 31-dish seed, making
 # CI fully self-contained. No upstream API = no CI dependency.
 #
@@ -142,10 +207,22 @@ RUN node scripts/fetch_noto_fonts.mjs
 # mock URL.
 
 # Build step. Branches on BUILD_DATA_SOURCE:
-#   mock → start an in-container mock on :8742, wait for it, build
-#   live → trust PUBLIC_API_BASE (the caller chose it; must be reachable
-#          on the build host), wait for its /health, build
-# In both cases the same pnpm build:recipes / build:geo script runs.
+#   mock     → start an in-container mock on :8742 from the committed
+#               seed, wait for it, build
+#   snapshot → the SAME mock, but serving the live snapshot that was
+#               copied in at /build/live-snapshot.json. Same code path as
+#               `mock`; only the data differs.
+#   live     → trust PUBLIC_API_BASE (the caller chose it; must be
+#               reachable on the build host), wait for its /health, build
+# In all cases the same pnpm build:recipes / build:geo script runs.
+#
+# `live` is kept for a one-off emergency build, but it is SLOW: it makes
+# ~32,000 per-page API calls. `snapshot` is the normal path on the VPS.
+#
+# The snapshot arrives through the build CONTEXT: the caller writes it to
+# apps/web/scripts/live-snapshot.json before the docker build, and the
+# `COPY . .` above brings it in. A placeholder is committed so the file
+# always exists -- without it the COPY would fail for the `mock` builds.
 RUN if [ "$BUILD_DATA_SOURCE" = "live" ]; then \
       node apps/web/scripts/wait-for-api.mjs "$PUBLIC_API_BASE" && \
       if [ "$PUBLIC_DOMAIN" = "geo" ]; then \
@@ -154,7 +231,11 @@ RUN if [ "$BUILD_DATA_SOURCE" = "live" ]; then \
         pnpm --filter @gustale/web run build:recipes; \
       fi; \
     else \
-      node apps/web/scripts/mock-api.mjs --port 8742 & \
+      if [ "$BUILD_DATA_SOURCE" = "snapshot" ]; then \
+        SNAPSHOT_FILE="$BUILD_SNAPSHOT_PATH" node apps/web/scripts/mock-api.mjs --port 8742 & \
+      else \
+        node apps/web/scripts/mock-api.mjs --port 8742 & \
+      fi; \
       MOCK_PID=$!; \
       trap 'kill $MOCK_PID 2>/dev/null || true; wait $MOCK_PID 2>/dev/null || true' EXIT; \
       node apps/web/scripts/wait-for-api.mjs http://127.0.0.1:8742; \
@@ -164,6 +245,19 @@ RUN if [ "$BUILD_DATA_SOURCE" = "live" ]; then \
         PUBLIC_API_BASE=http://127.0.0.1:8742 pnpm --filter @gustale/web run build:recipes; \
       fi; \
     fi
+
+# Record the commit in the built site.
+#
+# This runs AFTER the astro build, so it writes into the final dist,
+# and it is a separate layer so it does not invalidate the build layer
+# when only the SHA changes.
+#
+# The file lands in /usr/share/nginx/html/.build-sha in the runtime
+# image (the whole dist is COPYed there). The deploy script reads it
+# back out of the image and compares it with the commit it meant to
+# deploy -- which is the only way to catch an image whose tag names
+# one commit and whose content is another.
+RUN printf '%s' "$BUILD_SHA" > /app/apps/web/dist/.build-sha
 
 # ---------- Stage 2: runtime ----------
 FROM nginx:1.27-alpine

@@ -86,7 +86,14 @@ const RELATIONSHIP_LABELS: Record<string, string> = {
   regional_adaptation: "Regional adaptation",
   later_introduction: "Later introduction",
   earliest_documentation: "Earliest documentation",
-  legacy_unreviewed: "Unreviewed legacy association",
+  // WP-B2. The blueprint's public vocabulary is FOUR labels, and this
+  // group is not one of the six relationship types — it is the set of
+  // rows carried over from the legacy places & traditions list, which
+  // no source supports. "Unverified" is the word the blueprint uses
+  // for exactly that state, so the group heading says it and the badge
+  // on each row says it too. "Unreviewed legacy association" said
+  // "legacy" twice over and never told the reader how sure it is.
+  legacy_unreviewed: "Unverified associations",
 };
 
 /**
@@ -134,11 +141,10 @@ export function registerPlaceRoutes(app: FastifyInstance): void {
         g.entity_type,
         count(DISTINCT a.dish_id)::int AS dishes,
         count(DISTINCT a.relationship_type)::int AS relationship_types
-      FROM dish_place_associations a
-      JOIN geo_entities g ON g.id = a.entity_id AND a.entity_kind = 'place'
+      FROM geo_entities g
+      CROSS JOIN LATERAL public.visible_place_associations_for_place(g.id) a
       JOIN dishes d ON d.id = a.dish_id AND d.status = 'published'
-      WHERE a.publication_state = 'published'
-        AND g.status = 'active'
+      WHERE g.status = 'active'
       GROUP BY g.id, g.name, g.local_name, g.iso_code, g.entity_type
       ORDER BY g.name
     `);
@@ -237,7 +243,11 @@ export function registerPlaceRoutes(app: FastifyInstance): void {
     // The dishes associated with the place, with the relationship that
     // associates them.
     //
-    // The dish must be PUBLISHED and the association must be PUBLISHED.
+    // The dish must be PUBLISHED and the association must be VISIBLE.
+    //
+    // The predicate is the one definition (ADR-004 D8.2), so the place
+    // page and the dish page cannot disagree about which associations
+    // exist.
     const associationRows = await db.execute(sql`
       SELECT
         a.relationship_type,
@@ -247,14 +257,9 @@ export function registerPlaceRoutes(app: FastifyInstance): void {
         d.view_count,
         a.evidence_status,
         a.dispute_state,
-        a.research_outcome,
-        a.explanation
-      FROM dish_place_associations a
+        a.research_outcome
+      FROM public.visible_place_associations_for_place(${place.id}) a
       JOIN dishes d ON d.id = a.dish_id
-      WHERE a.entity_kind = 'place'
-        AND a.entity_id = ${place.id}
-        AND a.publication_state = 'published'
-        AND d.status = 'published'
       ORDER BY a.relationship_type, d.canonical_name
     `);
 
@@ -267,7 +272,6 @@ export function registerPlaceRoutes(app: FastifyInstance): void {
       evidence_status: string;
       dispute_state: string | null;
       research_outcome: string | null;
-      explanation: string | null;
     }[];
 
     // Group by relationship type, in the presentation order.
@@ -284,7 +288,6 @@ export function registerPlaceRoutes(app: FastifyInstance): void {
           dispute: string | null;
           research: string | null;
         };
-        explanation: string | null;
       }[];
     }[] = [];
 
@@ -308,7 +311,6 @@ export function registerPlaceRoutes(app: FastifyInstance): void {
             dispute: a.dispute_state,
             research: a.research_outcome,
           },
-          explanation: a.explanation,
         }));
       if (dishes.length === 0) continue;
       groups.push({
@@ -322,6 +324,46 @@ export function registerPlaceRoutes(app: FastifyInstance): void {
     // relationship types appears in both groups but counts once.
     const distinctDishes = new Set(associations.map((a) => a.slug)).size;
 
+    // THE THREADS THROUGH THIS PLACE.
+    //
+    // A thread (the blueprint's word for what the data calls a lineage)
+    // passes through a place when a dish associated with that place
+    // belongs to the thread. The count is of DISTINCT threads, not of
+    // dishes: three stuffed-leaf dishes from three different places are
+    // three dishes on the map but ONE thread, and a reader asking "how
+    // much food history passes through here?" wants the answer "one
+    // thread", not "three dishes".
+    //
+    // The link is `dish_lineages` — the dish→thread table — joined to
+    // the place's own associations. `lineages` is a curated taxonomy
+    // table with no status column: every thread in it is published by
+    // definition. Only the DISH's status matters, and it is applied
+    // here.
+    const threadRows = await db.execute(sql`
+      SELECT
+        l.slug,
+        l.name,
+        count(DISTINCT a.dish_id)::int AS dishes
+      FROM public.visible_place_associations_for_place(${place.id}) a
+      JOIN dishes d ON d.id = a.dish_id AND d.status = 'published'
+      JOIN dish_lineages dl ON dl.dish_id = d.id
+      JOIN lineages l ON l.id = dl.lineage_id
+      GROUP BY l.slug, l.name
+      ORDER BY count(DISTINCT a.dish_id) DESC, l.name
+    `);
+
+    const threads = (
+      threadRows as unknown as {
+        slug: string;
+        name: string;
+        dishes: number;
+      }[]
+    ).map((row) => ({
+      slug: row.slug,
+      name: row.name,
+      dishes: row.dishes,
+    }));
+
     return {
       place: {
         slug: slugifyPlace(place.name),
@@ -334,9 +376,11 @@ export function registerPlaceRoutes(app: FastifyInstance): void {
         lng: place.has_geometry ? place.lng : null,
       },
       groups,
+      threads,
       counts: {
         dishes: distinctDishes,
         groups: groups.length,
+        threads: threads.length,
       },
     };
   });

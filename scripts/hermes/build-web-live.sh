@@ -18,7 +18,7 @@
 #
 # Args:
 #   <git-sha>  Required. The commit SHA to tag the images with. The deploy
-#              job should pull gustale-web-{recipes,geo}:live-data-<short-sha>.
+#              job should pull gustale-web-geo:live-data-<short-sha>.
 #
 # Required env:
 #   GITHUB_TOKEN     PAT or workflow token with packages:write on this repo.
@@ -35,9 +35,19 @@
 #
 # Output (stdout, line-prefixed with "TAG=" for easy parsing by the deploy):
 #   TAG=live-data-<short-sha>
-#   IMAGE_RECIPES=ghcr.io/consciousclarity/gustale.com/gustale-web-recipes:live-data-<short-sha>
 #   IMAGE_GEO=ghcr.io/consciousclarity/gustale.com/gustale-web-geo:live-data-<short-sha>
-# Also writes the three lines to /tmp/gustale-web-live-tag.env for the deploy script.
+# Also writes the lines to /tmp/gustale-web-live-tag.env for the deploy script.
+#
+# ONE IMAGE
+# ---------
+# This used to build TWO images -- a `recipes` variant and a `geo`
+# variant -- because the site was two properties on two hosts. The
+# recipes variant went with the recipes host; there is one site and one
+# image.
+#
+# The geo variant is the one that is kept. It is the variant with the
+# map and the terracotta hero, and it is the variant the site has
+# always been served as.
 #
 # Notes:
 #   - The script does NOT restart the running containers. The deploy
@@ -58,14 +68,49 @@ fi
 
 SHA="$1"
 SHORT_SHA="$(echo "$SHA" | cut -c1-7)"
+
+# The BUILD DATE -- the commit date of the commit being built.
+#
+# It becomes the sitemaps' <lastmod>, so it must say when the CONTENT
+# last changed. The commit date is that truth; the wall clock is not
+# (the rebuild timer rebuilds the same commit over and over, and a
+# wall-clock lastmod would claim every page changed every time).
+#
+# It is the COMMITTER date, not the author date: the committer date is
+# when the change landed, and it is what `git log --date=short` prints.
+#
+# The date is taken for the SPECIFIC SHA being built, not for HEAD.
+# Those differ when the build is running against a checkout that has
+# moved on, and the date must describe the content in the image.
+#
+# THE CALLER MAY SUPPLY IT. The date is read from git only when it was
+# not given, because the SHA being built is sometimes not in this
+# checkout -- CI builds a SHA it fetched, and a test builds a SHA that
+# does not exist at all. Where that happens the caller knows the date
+# and passes it in (GUSTALE_BUILD_DATE), and the sitemap generator
+# still refuses to write a sitemap without one, so a missing date is
+# still a build failure rather than a guess.
+BUILD_DATE="${GUSTALE_BUILD_DATE:-}"
+if [ -z "$BUILD_DATE" ]; then
+  BUILD_DATE="$(git log -1 --date=short --format=%cd "$SHA" 2>/dev/null || true)"
+fi
+if ! printf '%s' "$BUILD_DATE" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
+  echo "ERROR: could not read the commit date of $SHA (got '${BUILD_DATE:-}')." >&2
+  echo "       The sitemaps' lastmod is generated from this date, and the" >&2
+  echo "       generator refuses to guess one. Either $SHA is not in this" >&2
+  echo "       checkout, or it must be supplied as GUSTALE_BUILD_DATE=YYYY-MM-DD." >&2
+  exit 1
+fi
+
 REPO="${GITHUB_REPOSITORY:-consciousclarity/gustale.com}"
 GITHUB_ACTOR="${GITHUB_ACTOR:-${USER:-hermes}}"
-# THE TAG MUST BE DISTINCT PER BUILD.
+# THE TAG NAMES THE BUILD.
 #
-# Both web images are built from the same commit but are DIFFERENT
-# builds: PUBLIC_DOMAIN=recipes and PUBLIC_DOMAIN=geo produce different
-# static output (different sitemaps, different URLs). They used to share
-# one tag, `live-data-<short-sha>`, which was wrong twice over:
+# There were once TWO web images, built from the same commit but as
+# DIFFERENT builds: PUBLIC_DOMAIN=recipes and PUBLIC_DOMAIN=geo
+# produced different static output (different sitemaps, different URLs).
+# They used to share one tag, `live-data-<short-sha>`, which was wrong
+# twice over:
 #
 #   1. It made the two images indistinguishable — the verify step could
 #      not tell them apart, and neither could an operator.
@@ -73,12 +118,16 @@ GITHUB_ACTOR="${GITHUB_ACTOR:-${USER:-hermes}}"
 #      2026-11-02 the recipes image carried a sitemap generated 13
 #      minutes before the geo one, from a build that predated the fix.
 #      Both containers reported the SAME tag and were "healthy", while
-#      gustale.com served 1,531 sitemap URLs and gustale.recipes served
-#      1,643.
+#      the two hosts served 1,531 and 1,643 sitemap URLs.
 #
-# So each build gets its own tag, suffixed with the domain:
+# So each build got its own tag, suffixed with the variant:
 #   live-data-<short-sha>-recipes
 #   live-data-<short-sha>-geo
+#
+# There is ONE image now, and it keeps the `-geo` suffix. The suffix is
+# kept rather than dropped because the deploy verifies the tag against
+# `live-data-<short-sha>-*`, and because a tag that changes shape is a
+# tag every consumer has to be taught about again.
 #
 # TAG is the shared base; build_one appends the variant's suffix. TAG
 # itself must be set here: the deploy checks it against
@@ -112,7 +161,7 @@ fi
 # An empty file sources successfully and exports NOTHING. The caller's
 # next line was:
 #
-#     : "${IMAGE_RECIPES:?build-web-live.sh did not write IMAGE_RECIPES}"
+#     : "${IMAGE_GEO:?build-web-live.sh did not write IMAGE_GEO}"
 #
 # and THAT is the trap. A `:?` parameter expansion is NOT a command:
 #
@@ -146,9 +195,7 @@ write_tag_file() {
   rm -f "$TAG_FILE"
   cat >"$TAG_FILE" <<EOF
 TAG=$TAG
-TAG_RECIPES=$TAG-recipes
 TAG_GEO=$TAG-geo
-IMAGE_RECIPES=$REGISTRY/gustale-web-recipes:$TAG-recipes
 IMAGE_GEO=$REGISTRY/gustale-web-geo:$TAG-geo
 EOF
   # Make the file world-readable so the deploy script (running as root)
@@ -194,12 +241,89 @@ if [ "$NO_PUSH" != "1" ]; then
   echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 fi
 
-# Build both web variants. The Dockerfile takes the BUILD_DATA_SOURCE=live
-# arg, which makes it skip the mock and use PUBLIC_API_BASE=http://127.0.0.1:4000
-# for the build. PUBLIC_DOMAIN picks the variant.
+# ── the live snapshot ───────────────────────────────────────────────────────
+#
+# WHY A SNAPSHOT AND NOT `BUILD_DATA_SOURCE=live`
+# -------------------------------------------------
+# `live` points the Astro build straight at the running API, and the build
+# then fetches EVERY page's data one request at a time. Measured on the
+# 2026-11-16 build: 16,764 x GET /api/dishes/<slug> plus 16,757 x
+# .../journey, at a sustained ~48 requests/second for 13+ minutes, while
+# the Astro build sat at 25-32% CPU on 4 vCPUs. It was I/O-bound, not
+# CPU-bound -- which is why the production build took 27 minutes (and 14
+# hours on a contended day) while CI took 2m43s for the IDENTICAL page
+# count.
+#
+# CI is fast only because it uses the mock: the same endpoints, served
+# from an inlined JSON file. So the build does not need the network -- it
+# needs the DATA in the shape the mock already reads.
+#
+# So: fetch the live data ONCE, into that shape, and serve it from the
+# mock inside the build. Measured: 45.8 seconds and ~46 requests, versus
+# ~32,000 requests and ~11 minutes inside the build.
+#
+# The snapshot is written into the build CONTEXT, so `COPY . .` carries it
+# into the image.
+SNAPSHOT_REL="apps/web/scripts/live-snapshot.json"
+SNAPSHOT_PLACEHOLDER_REL="apps/web/scripts/live-snapshot.placeholder.json"
+SNAPSHOT_CACHE_REL="apps/web/scripts/.live-snapshot-cache.json"
+
+fetch_snapshot() {
+  local api_base="${1:-http://127.0.0.1:4000}"
+  echo ""
+  echo "--- fetching the live snapshot from $api_base ---"
+  # The fetch writes over the placeholder. The placeholder is committed
+  # so the build CONTEXT always has a file at that path (the Dockerfile
+  # does `COPY . .`), and the real snapshot is gitignored because it is
+  # 7 MB of live data that changes on every build.
+  if [ ! -f "$SNAPSHOT_REL" ] && [ -f "$SNAPSHOT_PLACEHOLDER_REL" ]; then
+    cp "$SNAPSHOT_PLACEHOLDER_REL" "$SNAPSHOT_REL"
+  fi
+  # The fetcher is a plain node script; it needs no install because it
+  # uses only node built-ins (fetch, fs).
+  if ! node apps/web/scripts/fetch-live-snapshot.mjs \
+        --api "$api_base" \
+        --out "$SNAPSHOT_REL" \
+        --cache "$SNAPSHOT_CACHE_REL" \
+        --concurrency "${GUSTALE_SNAPSHOT_CONCURRENCY:-24}"; then
+    echo "ERROR: the live snapshot could not be fetched -- the build would fall back to the committed CI capture, which is STALE"
+    return 1
+  fi
+  echo "  snapshot: $(wc -c < "$SNAPSHOT_REL") bytes"
+}
+
+# The data source for this build. `snapshot` is the default; `live` is the
+# old slow path and `mock` is the committed CI capture.
+#
+# THIS IS SET BEFORE THE SNAPSHOT IS FETCHED, because the fetch only
+# happens for `snapshot`.
+DATA_SOURCE="${GUSTALE_BUILD_DATA_SOURCE:-snapshot}"
+
+# The snapshot is fetched ONCE, before both builds, so the two images are
+# built from the SAME data. (Fetching per image would double the cost
+# and could produce two images with different content.)
+#
+# `GUSTALE_SKIP_SNAPSHOT=1` skips the fetch entirely and uses whatever
+# snapshot file is already in the build context. That is what the
+# tag-file test does -- it stubs docker and curl but has no API on
+# :4000, so an unconditional fetch would abort the script before a
+# single image was built.
+if [ "$DATA_SOURCE" = "snapshot" ] && [ "${GUSTALE_SKIP_SNAPSHOT:-0}" != "1" ]; then
+  fetch_snapshot "${GUSTALE_SNAPSHOT_API_BASE:-http://127.0.0.1:4000}" || exit 1
+fi
+
+# Build both web variants.
+#
+# The data source is `snapshot` by default: the in-container mock serving
+# the live snapshot fetched above. That is the same code path CI uses,
+# with live data. `live` (fetch straight from the API during the build)
+# is kept for a one-off emergency build and is much slower.
+#
+# PUBLIC_DOMAIN picks the variant.
 # --network host is required so the build container can reach
 # 127.0.0.1:4000 on the host (default bridge network would route 127.0.0.1
-# to the container's own loopback, not the host's).
+# to the container's own loopback, not the host's). It is also needed for
+# the snapshot fetch, which happens on the HOST, before the build.
 build_one() {
   local domain="$1"
   local img_name="$2"
@@ -211,7 +335,7 @@ build_one() {
   local tag="${TAG}-${suffix}"
   local img="${REGISTRY}/${img_name}:${tag}"
   echo ""
-  echo "--- building $img (PUBLIC_DOMAIN=$domain, BUILD_DATA_SOURCE=live) ---"
+  echo "--- building $img (PUBLIC_DOMAIN=$domain, BUILD_DATA_SOURCE=$DATA_SOURCE) ---"
   # Honour a caller-controlled no-cache toggle. The default is to use
   # buildx cache (fast), but a manual --force / GUSTALE_BUILD_NO_CACHE=1
   # forces a clean rebuild so fresh API data is reflected on the next
@@ -222,15 +346,84 @@ build_one() {
   if [ "${GUSTALE_BUILD_NO_CACHE:-0}" = "1" ]; then
     cache_args=(--no-cache --pull)
   fi
+  # THE FULL LOG IS KEPT.
+  #
+  # The build used to be piped through `| tail -10`, which discarded
+  # EVERYTHING the Astro build prints -- including the per-page timings.
+  # That is why the 2026-11-14 14-hour build could not be diagnosed from
+  # the retained logs: the instrumentation needed to answer "where did the
+  # time go" was destroyed by the very script that produced it.
+  #
+  # The full output now goes to a per-run log; the console still shows
+  # the tail, but the log keeps everything.
+  local build_log
+  build_log="$(mktemp "${TMPDIR:-/tmp}/gustale-web-build-${domain}-XXXXXX.log")"
+  echo "  the full build log: $build_log"
+  #
+  # PIPESTATUS[0] is the docker build's exit code; `tail` is the LAST
+  # command in the pipe, so $? would be tail's. A pipeline's exit status
+  # is the LAST command's -- so the build's status must be captured from
+  # PIPESTATUS, or a failed build would look like a success.
+  #
+  # AND `set -e` MUST BE DISABLED AROUND THE PIPELINE. The script runs
+  # with `set -euo pipefail`, and with pipefail a pipeline whose FIRST
+  # command fails aborts the script AT THE PIPELINE -- before PIPESTATUS
+  # can be read. Without this, a failed build would abort the script
+  # with no explanation and no log tail.
+  #
+  # Proven by scripts/test-parallel-build-wait.sh (case 4).
+  set +e
   docker build \
     "${cache_args[@]}" \
     --network host \
     --build-arg PUBLIC_DOMAIN="$domain" \
-    --build-arg BUILD_DATA_SOURCE=live \
+    --build-arg BUILD_DATA_SOURCE="$DATA_SOURCE" \
     --build-arg PUBLIC_API_BASE=http://127.0.0.1:4000 \
+    --build-arg BUILD_SHA="$SHA" \
+    --build-arg BUILD_DATE="$BUILD_DATE" \
     -f apps/web/Dockerfile \
     -t "$img" \
-    . 2>&1 | tail -10
+    . 2>&1 | tee "$build_log" | tail -10
+  local build_rc="${PIPESTATUS[0]}"
+  set -e
+  if [ "$build_rc" != "0" ]; then
+    echo "ERROR: the $domain build FAILED (rc=$build_rc). The last 40 lines of $build_log:"
+    tail -40 "$build_log"
+    return "$build_rc"
+  fi
+
+  # ─── THE IMAGE MUST PROVE ITS OWN PROVENANCE ──────────────────────────
+  #
+  # THE TAG IS NOT PROOF. A tag is a NAME; it says what the image was
+  # called, not what it contains. On 2026-11-17 a staging deploy shipped
+  # an image whose tag named one commit and whose content was another --
+  # the build had run against a different checkout -- and every check
+  # passed, because the only identity available was the tag.
+  #
+  # So the commit is written INTO the image at build time (the
+  # Dockerfile's BUILD_SHA ARG -> dist/.build-sha), and it is read back
+  # out of the finished image here. The value comes from the image's
+  # own filesystem, so it cannot be inherited from anything else.
+  #
+  # A mismatch means the image does not contain the commit it claims,
+  # and the build is REFUSED: the image is never pushed and never
+  # deployed.
+  local image_sha
+  image_sha="$(docker run --rm --entrypoint sh "$img" -c \
+    'cat /usr/share/nginx/html/.build-sha 2>/dev/null || cat /app/apps/web/dist/.build-sha 2>/dev/null || true' |
+    tr -d '\r\n ')"
+  if [ -z "$image_sha" ]; then
+    echo "ERROR: the $domain image carries NO .build-sha -- it cannot prove its provenance."
+    echo "  the build did not receive BUILD_SHA, or the Dockerfile did not write it."
+    return 1
+  fi
+  if [ "$image_sha" != "$SHA" ]; then
+    echo "ERROR: the $domain image claims to be $image_sha but $SHA was built."
+    echo "  the tag and the content disagree. The image is NOT pushed and NOT deployed."
+    return 1
+  fi
+  echo "  the image proves its provenance: $image_sha"
+
   if [ "$NO_PUSH" != "1" ]; then
     echo "  pushing $img to ghcr..."
     docker push "$img" | tail -5
@@ -240,8 +433,49 @@ build_one() {
 # Each build gets a DISTINCT tag. The suffix is per-variant, so the two
 # images can never share a tag — and a cached layer from one can never be
 # served for the other.
-build_one recipes gustale-web-recipes recipes
-build_one geo     gustale-web-geo geo
+#
+# ONE BUILD.
+#
+# There used to be TWO builds, running in PARALLEL: a `recipes` variant
+# and a `geo` variant. The parallel structure existed because two
+# images that share every layer except the last Astro build are nearly
+# free after the first one, and the wall-clock is the SLOWER of the two
+# rather than their sum. (Measured on the 2026-11-16 run: recipes
+# 14m10s, then geo 12m38s — 27m06s serial, against CI's 2m43s and
+# 2m16s parallel.)
+#
+# With one image there is no second build to run in parallel with, and
+# no second image to be confused with the first.
+#
+# The exit status is still captured explicitly. `wait` on a PID returns
+# that child's status, and `set -e` is active, so a bare `wait` on a
+# failing build would abort the script at that line -- before the
+# handler below could report WHICH build broke. `set +e` around the
+# wait disables that abort, and the status is read on the line
+# immediately after.
+#
+# NOTE: this cannot be done in a command substitution. A subshell cannot
+# `wait` for a PID that is not its own child, so `$( wait $PID; echo $? )`
+# returns -1 and loses the real status. The parent must do the waiting.
+#
+# Proven by scripts/test-parallel-build-wait.sh (4 cases: both succeed,
+# one fails, both fail, and the PIPESTATUS of `tee | tail`).
+build_one geo     gustale-web-geo     geo &
+GEO_PID=$!
+
+set +e
+wait "$GEO_PID"
+GEO_RC=$?
+set -e
+
+if [ "$GEO_RC" != "0" ]; then
+  echo ""
+  echo "ERROR: the web image build FAILED -- geo rc=$GEO_RC"
+  echo "  the build logs are in ${TMPDIR:-/tmp}/gustale-web-build-*.log"
+  # The exit code must be the failing one, so a caller sees WHICH build
+  # broke rather than a bare 1.
+  exit "$GEO_RC"
+fi
 
 # Emit the deploy variables. The file was ALREADY written before the
 # builds (see write_tag_file above and the note on the 2026-11-13
@@ -253,8 +487,8 @@ cat "$TAG_FILE"
 echo ""
 echo "=== DONE ==="
 if [ "$NO_PUSH" = "1" ]; then
-  echo "  images built (local only): $REGISTRY/gustale-web-recipes:$TAG-recipes, $REGISTRY/gustale-web-geo:$TAG-geo"
+  echo "  image built (local only): $REGISTRY/gustale-web-geo:$TAG-geo"
 else
-  echo "  images pushed: $REGISTRY/gustale-web-recipes:$TAG-recipes, $REGISTRY/gustale-web-geo:$TAG-geo"
+  echo "  image pushed: $REGISTRY/gustale-web-geo:$TAG-geo"
 fi
 echo "  tag file:      $TAG_FILE"

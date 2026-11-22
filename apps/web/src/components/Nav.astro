@@ -4,108 +4,55 @@
  * SiteHeader.astro is a stale unused alternative and must not be reintroduced.
  */
 import "../styles/global.css";
-import {
-  ATLAS_ORIGIN,
-  authoringHref,
-  currentDomain,
-  isGeoDomain,
-  RECIPES_ORIGIN,
-} from "../lib/domain";
-import { isPrimaryNavActive } from "../lib/searchNav";
+import { currentDomain } from "../lib/domain";
+import { isSectionActive, siteSections } from "../lib/sections";
 import { AuthMenu } from "./AuthMenu";
 import { GlobalSearch } from "./GlobalSearch";
 
 const domain = currentDomain();
-const isGeo = isGeoDomain();
 const pathname = Astro.url.pathname;
 
-const atlasProperty = {
-  id: "atlas" as const,
-  label: "Atlas",
+/**
+ * THE ONE PROPERTY.
+ *
+ * There used to be two — the Atlas and the Recipes — and the header
+ * carried a switch between them. The blueprint's decision D1 is ONE
+ * site, gustale.com, with six sections, so there is one property and
+ * it is simply "Gustale".
+ */
+const currentProperty = {
+  id: "gustale" as const,
+  label: "Gustale",
   description: "Explore the world through food.",
-  href: `${ATLAS_ORIGIN}/`,
-};
-const recipesProperty = {
-  id: "recipes" as const,
-  label: "Recipes",
-  description: "Cook and contribute recipes.",
-  href: `${RECIPES_ORIGIN}/`,
+  href: "/",
 };
 
-const currentProperty = isGeo ? atlasProperty : recipesProperty;
-
 /**
- * The OTHER property — the one this build is not.
+ * THE SIX SECTIONS.
  *
- * The mobile drawer's cross-property link points here. The brief
- * (P0-4) asks for a quiet "Recipes ↗️" / "Atlas ↗️" link instead of
- * the boxed two-cell switch, so the link always names the
- * destination rather than offering a choice between two.
+ * The blueprint's decision D2. The old navigation had five items with
+ * names that did not match what they pointed at -- "Explore" for the
+ * home page, "Dish origins" for the places list -- and the footer had
+ * a different set again.
+ *
+ * One definition now, in `lib/sections.ts`, and the header, the mobile
+ * drawer and the footer all read it.
+ *
+ * Every section is served by this build, so every href is a relative,
+ * same-origin path. Nothing here leaves the site any more.
  */
-const otherProperty = isGeo ? recipesProperty : atlasProperty;
+const sections = siteSections();
 
-/**
- * Primary nav — only routes that exist in the corresponding post-build
- * dist.
- *
- * P4: the navigation becomes Explore / Places / Food families / History &
- * connections / About, CONSISTENTLY ON BOTH DOMAINS.
- *
- * The previous version had two different navigations — "Globe /
- * Countries / Food families / Lineages / About" on the geo domain and
- * "Recipes / Ingredients / Food families / Lineages / About" on the
- * recipes one — so a reader moving between the domains found a
- * different site. The concepts are the same on both; only the recipes
- * domain's extra section is dropped, because a recipes site whose nav
- * cannot show you where a dish came from is not telling the whole
- * story.
- *
- * The PATHS do not change:
- *
- *   /            Explore       (the globe / the atlas home)
- *   /regions     Places       (the path stays; the label changes)
- *   /families    Food families
- *   /lineages    History & connections
- *   /about       About
- *
- * The old lineage URLs are the redirect question (see the 301 work); the
- * path here is unchanged so nothing 404s in the meantime.
- */
-const primaryLinks = isGeo
-  ? [
-      { href: "/", label: "Explore" },
-      { href: "/regions", label: "Dish origins" },
-      { href: "/families", label: "Food families" },
-      { href: "/lineages", label: "History & connections" },
-      { href: "/about", label: "About" },
-    ]
-  : [
-      // On the recipes domain "Explore" is the recipes home, which is
-      // the recipes LISTING — the site's entry point on this domain.
-      // The other four are the same pages as on the atlas domain.
-      { href: "/dishes", label: "Explore" },
-      { href: "/regions", label: "Dish origins" },
-      { href: "/families", label: "Food families" },
-      { href: "/lineages", label: "History & connections" },
-      { href: "/about", label: "About" },
-    ];
+const addDishHref = "/dishes/new";
 
-const addDishHref = authoringHref("/dishes/new");
-
-// R3 — "Add a dish" belongs to the ATLAS only.
+// "Add a dish" is always available.
 //
-// The brief's R tier: "Add a dish" on geo; "Add a recipe" on recipes.
-// There is no "Add a recipe" yet — there is no recipe to add — so on
-// the recipes property the control is REMOVED rather than renamed.
-// Offering a link to a form that does not exist is worse than offering
-// nothing, and inventing a second authoring surface is not this
-// change's job.
-//
-// The authoring form itself is a RECIPES-ONLY path
-// (`RECIPES_ONLY_PATH_PREFIXES` in lib/domain.ts), and on the Atlas
-// `authoringHref()` sends it to the recipes host. So the Atlas's
-// "Add a dish" still works; it just lives at the recipes origin.
-const showAddDish = isGeo;
+// The brief's R tier once split this by property: "Add a dish" on the
+// Atlas, "Add a recipe" on the recipes property, and — because there
+// is no recipe to add yet — no control at all on the recipes side.
+// There is one site now, and the authoring form is a local path on
+// gustale.com, so the control is simply always there.
+const showAddDish = true;
 ---
 
 <header class="gst-header" data-domain={domain}>
@@ -121,48 +68,36 @@ const showAddDish = isGeo;
         </span>
       </a>
 
-      <!-- Explicit Atlas / Recipes switcher (absolute URLs) -->
-      <div
-        class="property-switch property-switch--desktop"
-        role="group"
-        aria-label="Gustale property"
-      >
-        <a
-          href={atlasProperty.href}
-          class="property-switch__opt"
-          data-active={isGeo ? 'true' : undefined}
-          aria-current={isGeo ? 'true' : undefined}
-          title={atlasProperty.description}
-        >
-          <span class="property-switch__name">Atlas</span>
-          <span class="property-switch__hint">gustale.com</span>
-        </a>
-        <a
-          href={recipesProperty.href}
-          class="property-switch__opt"
-          data-active={!isGeo ? 'true' : undefined}
-          aria-current={!isGeo ? 'true' : undefined}
-          title={recipesProperty.description}
-        >
-          <span class="property-switch__name">Recipes</span>
-          <span class="property-switch__hint">gustale.recipes</span>
-        </a>
-      </div>
+      <!-- THE HOST SWITCH IS GONE.
+
+           The blueprint's decision D1 is ONE site, gustale.com, with
+           six sections. A two-cell Atlas/Recipes switch in the header
+           is a message that there are two sites, and there were two
+           copies of it -- the header's and the footer's.
+
+           Every section is served here now, so every link below is a
+           relative, same-origin path. Nothing in this navigation
+           leaves the site. -->
 
       <div class="gst-header-search">
         <GlobalSearch client:load variant="compact" placement="header" />
       </div>
 
       <div class="gst-navlinks" id="nav-links">
-        {primaryLinks.map((link) => {
-          const on = isPrimaryNavActive(link.href, pathname, domain);
+        {sections.map((section) => {
+          const on = isSectionActive(section.path, pathname);
           return (
             <a
-              href={link.href}
-              class:list={['gst-navlink', { 'gst-navlink--on': on }]}
+              href={section.path}
+              class:list={[
+                'gst-navlink',
+                { 'gst-navlink--on': on },
+                { 'gst-navlink--external': section.external },
+              ]}
               aria-current={on ? 'page' : undefined}
+              title={section.description}
             >
-              {link.label}
+              {section.label}
             </a>
           );
         })}
@@ -247,51 +182,24 @@ const showAddDish = isGeo;
 
         <p class="nav-mobile-section" id="nav-mobile-primary-label">Browse</p>
         <div role="group" aria-labelledby="nav-mobile-primary-label">
-          {primaryLinks.map((link) => {
-            const on = isPrimaryNavActive(link.href, pathname, domain);
+          {sections.map((section) => {
+            const on = isSectionActive(section.path, pathname);
             return (
               <a
-                href={link.href}
-                class:list={['nav-mobile-link', { 'nav-mobile-link--on': on }]}
+                href={section.path}
+                class:list={[
+                  'nav-mobile-link',
+                  { 'nav-mobile-link--on': on },
+                  { 'nav-mobile-link--external': section.external },
+                ]}
                 aria-current={on ? 'page' : undefined}
               >
-                {link.label}
+                <span class="nav-mobile-link__label">{section.label}</span>
+                <span class="nav-mobile-link__desc">{section.description}</span>
               </a>
             );
           })}
         </div>
-
-        <div class="nav-mobile-divider" role="presentation"></div>
-
-        {/* The cross-property link.
-
-           The brief (design-brief-discovery-2026-11-05.md, P0-4) asks
-           for a QUIET "Recipes / Atlas" link with an arrow, instead of
-           the boxed two-cell switch that used to be here. The reason is
-           that the header switch and the footer links were two
-           mechanisms for the same job, and the switch was the loud
-           one: a segmented control in a drawer that is already a stack
-           of sections.
-
-           So this is ONE link, to the OTHER property, with an arrow
-           that says "you are leaving this site". The link points at
-           the other property, so the reader always knows where it goes
-           before tapping.
-
-           Both absolute destinations are still present in the nav (the
-           desktop switch and this link), which is what
-           apps/web/scripts/validate-build.mjs checks for.
-
-           This is a JSX-style comment on purpose: an HTML comment
-           would be shipped into every built page. */}
-        <a
-          href={otherProperty.href}
-          class="nav-mobile-property-link"
-          aria-label={`${otherProperty.label} — ${otherProperty.description}`}
-        >
-          {otherProperty.label}
-          <span class="nav-mobile-property-arrow" aria-hidden="true">↗️</span>
-        </a>
 
         <div class="nav-mobile-divider" role="presentation"></div>
 

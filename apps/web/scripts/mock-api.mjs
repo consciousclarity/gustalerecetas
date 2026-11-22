@@ -11,14 +11,14 @@
  * list, and every /dishes/:slug detail page via getStaticPaths.
  *
  * GHA runner IPs are blocked by the VPS firewall, so the build cannot reach
- * the production API at api.gustale.recipes. Instead, the Dockerfile starts
+ * the production API at api.gustale.com. Instead, the Dockerfile starts
  * THIS server on a local port and points PUBLIC_API_BASE at it, making CI
  * fully self-contained.
  *
  * Source of truth
  * ---------------
  * The data in `mock-api-data.json` is captured verbatim from the live API
- * (https://api.gustale.recipes — all 60 published dishes) so the baked HTML
+ * (https://api.gustale.com — all 60 published dishes) so the baked HTML
  * matches production exactly: real methodSlug/familySlug/originName, so
  * /lineages and /families render real lineages/families instead of "Other".
  *
@@ -44,17 +44,63 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DATA = JSON.parse(
-  readFileSync(join(__dirname, "mock-api-data.json"), "utf-8"),
-);
+
+// THE DATA FILE.
+//
+// By default the mock serves `mock-api-data.json` -- the committed CI
+// capture. But it can also serve a LIVE SNAPSHOT: a file fetched from
+// the running API just before the build.
+//
+// WHY THIS EXISTS
+// ---------------
+// The production build used to run with `BUILD_DATA_SOURCE=live`, which
+// pointed the Astro build straight at the live API. The build then
+// fetched every page's data one request at a time -- 16,764 x
+// GET /api/dishes/<slug> plus 16,757 x .../journey, at a sustained ~48
+// requests/second for 13+ minutes -- while the Astro build sat at
+// 25-32% CPU on 4 vCPUs. It was I/O-bound, not CPU-bound.
+//
+// CI does the SAME work in 2m43s because it uses THIS mock: the same
+// endpoints, served from a file. So the build does not need the network
+// at all -- it needs the DATA in the shape this file already has.
+//
+// `fetch-live-snapshot.mjs` fetches the live data once (a few dozen
+// requests, bounded concurrency, cached between runs) and writes it in
+// this exact shape. Then the build runs this mock against it: the same
+// code path as CI, with live data.
+//
+// The snapshot path is given by SNAPSHOT_FILE, or --snapshot. When it is
+// absent the committed CI capture is used, exactly as before.
+const SNAPSHOT_PATH = process.env.SNAPSHOT_FILE || null;
+const DATA_PATH = SNAPSHOT_PATH ?? join(__dirname, "mock-api-data.json");
+if (!existsSync(DATA_PATH)) {
+  console.error(`mock-api: the data file does not exist: ${DATA_PATH}`);
+  process.exit(1);
+}
+const DATA = JSON.parse(readFileSync(DATA_PATH, "utf-8"));
+if (SNAPSHOT_PATH) {
+  console.log(`mock-api: serving the LIVE SNAPSHOT ${DATA_PATH}`);
+} else {
+  console.log(`mock-api: serving the committed capture ${DATA_PATH}`);
+}
 
 // Lineages live in a separate JSON file (generated from packages/db seed-data.ts
 // at seed time). Optional so older builds without lineages still work.
-const LINEAGES_DATA_PATH = join(__dirname, "mock-api-lineages.json");
-const HAS_LINEAGES = existsSync(LINEAGES_DATA_PATH);
-const LINEAGES_DATA = HAS_LINEAGES
+//
+// A LIVE SNAPSHOT carries its own lineages, in `DATA.lineages`. When the
+// snapshot is present it is used, so the build renders the lineages the
+// live API actually has rather than the committed CI capture's -- which
+// is the whole point of fetching a snapshot instead of using the
+// committed file.
+const LINEAGES_DATA_PATH = SNAPSHOT_PATH
+  ? null
+  : join(__dirname, "mock-api-lineages.json");
+const HAS_LINEAGES = LINEAGES_DATA_PATH
+  ? existsSync(LINEAGES_DATA_PATH)
+  : Boolean(DATA.lineages?.list?.lineages);
+const LINEAGES_DATA = LINEAGES_DATA_PATH
   ? JSON.parse(readFileSync(LINEAGES_DATA_PATH, "utf-8"))
-  : { list: null, details: {} };
+  : (DATA.lineages ?? { list: null, details: {} });
 
 const LIST = DATA.list ?? [];
 
@@ -86,14 +132,76 @@ function mockContentType(d) {
   return MOCK_DRINKS.has(d.slug) ? "drink" : "dish";
 }
 
-const MAP = DATA.map ?? [];
+// The MAP data — the plotted dishes.
+//
+// TWO SHAPES, ONE SOURCE
+// The committed CI capture stores `map` as a flat ARRAY of dishes. The
+// LIVE SNAPSHOT stores it as the API's own envelope: `{ dishes, count }`.
+// The mock serves the live shape at the route, so the array must be
+// unwrapped here — otherwise `MAP` is an object, the route returns
+// `{ dishes: { dishes: [...] } }`, and every consumer that does
+// `for (const d of response.dishes)` throws "object is not iterable".
+//
+// The snapshot's shape is the API's shape, so the API's shape wins; the
+// committed capture's flat array is the legacy shape and is normalised
+// into it.
+const MAP_RAW = DATA.map ?? [];
+const MAP = Array.isArray(MAP_RAW) ? MAP_RAW : (MAP_RAW.dishes ?? []);
 const DETAILS = DATA.details ?? {};
 // The ATLAS data — the three concepts per dish (ADR-004), captured
 // alongside the dish details. The atlas route is a DIFFERENT path from
 // the dish detail, so it needs its own capture and its own store.
 const ATLAS = DATA.atlas ?? {};
 // The DEFINED COUNTS — the site-wide numbers, each with its definition.
-const COUNTS = DATA.counts ?? null;
+//
+// THE COUNTS ARE DERIVED, NOT COPIED.
+//
+// The capture used to carry a hand-maintained `counts` block. It went
+// stale the moment the capture was refreshed: the capture's own data
+// said 180 places and 108 communities, while the copied block still
+// said 0 and 0.
+//
+// WHY A STALE ZERO IS WORSE THAN A STALE NUMBER. A stale non-zero
+// prints a wrong figure. A stale ZERO does not print at all —
+// `AtlasHeroKpi.astro` renders a metric only when its value is
+// non-zero, so a zero SILENTLY DROPS the metric instead of showing a
+// wrong one. The failure is invisible.
+//
+// WHAT IT COST, HONESTLY. As shipped, the two live consumers of these
+// counts read only `dishes` and `families`, which were never stale, so
+// no page shipped a wrong number and no metric was actually dropped:
+// `AtlasHeroKpi.astro` is not mounted anywhere, and the homepage reads
+// `counts.dishes` and `counts.families` only. The defect was a trap,
+// not a visible outage — the moment anyone mounts the KPI band or adds
+// a place/community figure, the zeroes would have silently swallowed
+// two real numbers (180 and 108) that the catalogue has.
+//
+// A copied number can disagree with the data it describes. A derived
+// number cannot. So the counts below are computed from the capture
+// with the SAME semantics the live route uses
+// (`apps/api/src/routes/atlas-counts.ts`):
+//
+//   * places      = count(DISTINCT entity_id) where kind = 'place'
+//   * communities = count(DISTINCT entity_id) where kind = 'community'
+//   * connections = the distinct UNDIRECTED pairs, normalised the way
+//                   the route normalises them (LEAST/GREATEST), so a
+//                   symmetric pair counts once, not twice.
+//
+// ENTITY IDENTITY, NOT NAMES. The live route counts `entity_id`. Two
+// distinct entities may share a NAME — the catalogue has two "China"
+// and two "Luxembourg" — so counting names would report 178 places
+// where the live API reports 180.
+//
+// The captured `counts` block is kept as a FALLBACK for the metrics
+// the capture cannot reproduce (the dimension-table counts: families,
+// techniques, courses, contexts, and the published claims). It is
+// never allowed to OVERRIDE a derived number.
+//
+// THE ASSIGNMENT IS BELOW, AFTER `CONNECTIONS`. The derivation reads
+// `CONNECTIONS`, and a `const` cannot be read before its declaration
+// is evaluated — calling `deriveCounts()` here would throw
+// "Cannot access 'CONNECTIONS' before initialization".
+
 // The PLACES — the places with published associations. The place page's
 // static paths come from this list, so without it the build produces no
 // /place/* pages at all.
@@ -102,6 +210,93 @@ const PLACES = DATA.places ?? null;
 // The map's connections. Without them the mock's map would draw no
 // edges at all, and the SSG build would bake an empty map.
 const CONNECTIONS = DATA.connections ?? null;
+
+// THE DERIVED COUNTS.
+//
+// The live route (`apps/api/src/routes/atlas-counts.ts`) computes every
+// count with SQL over the PUBLISHED dishes and the same predicates the
+// atlas route serves with. The mock cannot run SQL, but the capture
+// already holds the result of those predicates: the `atlas` block is
+// the per-dish VISIBLE associations, and the `connections` block is
+// the active relation pairs.
+//
+// So the mock reproduces the route's semantics over that capture:
+//
+//   places      = DISTINCT entity_id where entity_kind = 'place'
+//   communities = DISTINCT entity_id where entity_kind = 'community'
+//   connections = DISTINCT UNDIRECTED pairs
+//
+// THE CONNECTIONS NORMALISATION. The live route counts a pair once,
+// normalising with LEAST/GREATEST, because a symmetric relation stored
+// in both directions is ONE connection, not two. The capture's
+// `connections` block carries a `byRelationship` histogram but the
+// pairs themselves are what matter, so the pairs are normalised here
+// the same way.
+//
+// THE DISH COUNT. The route counts published dishes. The capture's
+// `list` holds the published dishes, so the count is its length —
+// but only if the list is the whole catalogue, which `mapMeta` records.
+function deriveCounts() {
+  const captured = DATA.counts ?? null;
+  if (!captured) return null;
+
+  const counts = { ...(captured.counts ?? {}) };
+  const definitions = captured.definitions ?? {};
+
+  // The distinct entities, by identity rather than by name.
+  const placeIds = new Set();
+  const communityIds = new Set();
+  for (const entry of Object.values(ATLAS)) {
+    for (const assoc of entry?.placesAndTraditions ?? []) {
+      const id = assoc?.entityId;
+      if (!id) continue;
+      if (assoc?.entityKind === "place") placeIds.add(id);
+      else if (assoc?.entityKind === "community") communityIds.add(id);
+    }
+  }
+
+  // A derived number always wins over a copied one: the copied one is
+  // the thing that went stale.
+  if (placeIds.size > 0) counts.places = placeIds.size;
+  if (communityIds.size > 0) counts.communities = communityIds.size;
+
+  // The dish count, when the capture says how many there are.
+  const published = DATA.mapMeta?.totalPublished;
+  if (typeof published === "number" && published > 0) counts.dishes = published;
+
+  // The distinct undirected pairs.
+  //
+  // THE ENDPOINT KEY. The capture identifies an endpoint by its dish
+  // SLUG (`from.slug` / `to.slug`), not by a uuid — the capture is
+  // built for the web, which addresses dishes by slug. The `id` is
+  // tried first so a capture that does carry uuids still works.
+  //
+  // THE RELATIONSHIP IS PART OF THE KEY. The live route groups by
+  // `(a, b, relation_type)`, so two relations between the same two
+  // dishes are TWO connections. The capture agrees: 82 connections
+  // over 78 distinct dish pairs, because four pairs are connected
+  // twice under different relationship types.
+  const pairs = new Set();
+  const connList = Array.isArray(CONNECTIONS)
+    ? CONNECTIONS
+    : (CONNECTIONS?.connections ?? []);
+  for (const conn of connList) {
+    const from = conn?.from?.id ?? conn?.from?.slug ?? conn?.fromDishId;
+    const to = conn?.to?.id ?? conn?.to?.slug ?? conn?.toDishId;
+    const type =
+      conn?.relationship ?? conn?.relationType ?? conn?.relation_type;
+    if (!from || !to) continue;
+    const [a, b] = String(from) < String(to) ? [from, to] : [to, from];
+    pairs.add(`${a}|${b}|${type ?? ""}`);
+  }
+  if (pairs.size > 0) counts.connections = pairs.size;
+
+  return { counts, definitions };
+}
+
+// The derived counts, assigned HERE — after `CONNECTIONS` is initialised.
+// See the note above the declaration.
+const COUNTS = deriveCounts();
 
 // Ingredient encyclopedia stubs derived from dish detail payloads so
 // /ingredients and /ingredients/:slug SSG work offline in CI.
@@ -279,6 +474,61 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // GET /api/taxonomy/family/:slug — a family's taxonomy.
+  //
+  // Mirrors apps/api/src/routes/taxonomy-family.ts. The mock resolves the
+  // slug against the family dimension only (the capture's `familySlug`),
+  // so the dimension is always "family"; the other four dimensions are
+  // not carried in the capture.
+  //
+  // The response shape MUST match the real API exactly, because the
+  // home page reads `family.name` and `counts.dishes` from it.
+  const taxonomyFamilyMatch = url.pathname.match(
+    /^\/api\/taxonomy\/family\/([^/]+)$/,
+  );
+  if (taxonomyFamilyMatch && req.method === "GET") {
+    const slug = decodeURIComponent(taxonomyFamilyMatch[1]);
+    const category = CATEGORIES.find((c) => c.slug === slug);
+    if (!category) {
+      res.writeHead(404, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({ error: "not_found", message: "Family not found" }),
+      );
+      return;
+    }
+    const dishes = LIST.filter((d) => d.familySlug === slug)
+      .map((d) => ({
+        slug: d.slug,
+        canonicalName: d.canonicalName,
+        shortDescription: d.shortDescription ?? null,
+      }))
+      .sort((a, b) => a.canonicalName.localeCompare(b.canonicalName))
+      .slice(0, 200);
+    res.setHeader("Content-Type", "application/json");
+    res.end(
+      JSON.stringify({
+        family: {
+          slug: category.slug,
+          name: category.name,
+          dimension: "family",
+          dimensionLabel: "Food family",
+          dimensionExplanation:
+            "A food family classifies dishes by form, course, content type, or cuisine within the family hierarchy.",
+          definition: category.description ?? null,
+        },
+        inclusion: {
+          criteria: null,
+          hasCriteria: false,
+        },
+        notAncestry:
+          "Classification is not ancestry. Two dishes in the same group were not necessarily invented from one another, and sharing a group says nothing about where either came from.",
+        counts: { dishes: dishes.length },
+        dishes,
+      }),
+    );
+    return;
+  }
+
   // GET /api/ingredients — flat list (powers /ingredients index)
   if (url.pathname === "/api/ingredients" && req.method === "GET") {
     res.setHeader("Content-Type", "application/json");
@@ -307,6 +557,25 @@ const server = http.createServer((req, res) => {
       );
       return;
     }
+    // THE DISHES THAT USE IT.
+    //
+    // The real API returns the dishes an ingredient appears in, as
+    // { dishSlug, dishName, isOptional, position }. The home page reads
+    // `dishName`, so the mock must return the same shape — otherwise the
+    // ingredient card builds in CI with no names in it, and the build
+    // cannot catch a broken shape.
+    const dishes = [];
+    for (const dish of LIST) {
+      const list = DETAILS[dish.slug]?.ingredients ?? [];
+      const position = list.findIndex((i) => i?.slug === ing.slug);
+      if (position < 0) continue;
+      dishes.push({
+        dishSlug: dish.slug,
+        dishName: dish.canonicalName,
+        isOptional: list[position]?.isOptional ?? false,
+        position,
+      });
+    }
     res.setHeader("Content-Type", "application/json");
     res.end(
       JSON.stringify({
@@ -318,7 +587,7 @@ const server = http.createServer((req, res) => {
           shortDescription: null,
           longDescription: null,
         },
-        dishes: [],
+        dishes,
       }),
     );
     return;
@@ -435,9 +704,24 @@ const server = http.createServer((req, res) => {
   }
 
   // GET /api/dishes/map — map data
+  //
+  // The atlas's response carries more than the list: the counts the
+  // heading needs ("121 of 1,474 dishes have map coordinates so far")
+  // and the facet vocabulary the filter rail's dropdowns are built
+  // from. The mock carries the same shape, so a build against the
+  // mock exercises the same code path as a build against the real API.
   if (url.pathname === "/api/dishes/map" && req.method === "GET") {
+    const meta = DATA.mapMeta ?? {};
     res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify({ dishes: MAP, count: MAP.length }));
+    res.end(
+      JSON.stringify({
+        dishes: MAP,
+        count: MAP.length,
+        totalPublished: meta.totalPublished ?? MAP.length,
+        places: meta.places ?? new Set(MAP.map((m) => m.region?.name)).size,
+        facets: meta.facets ?? { family: [], technique: [], course: [] },
+      }),
+    );
     return;
   }
 
@@ -489,6 +773,70 @@ const server = http.createServer((req, res) => {
     }
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(body));
+    return;
+  }
+
+  // GET /api/dishes/:slug/relations — the relations of one dish, grouped
+  // by relation type.
+  //
+  // The dish page's Connections block reads this. It is registered
+  // before the dish route below, because that route matches
+  // /api/dishes/<slug> EXACTLY and would otherwise shadow it.
+  //
+  // The mock derives the relations from the ATLAS fixture, which is
+  // where the connection records live. A dish with no connections gets
+  // an empty grouping — which is what the API says for such a dish,
+  // and NOT an error: "no relations" is a fact, not a failure.
+  const relationsMatch = url.pathname.match(
+    /^\/api\/dishes\/([^/]+)\/relations$/,
+  );
+  if (relationsMatch) {
+    const slug = decodeURIComponent(relationsMatch[1]);
+    const atlas = ATLAS[slug];
+    const relationsByType = {};
+
+    // The captured fixture lists each connection TWICE — once per
+    // direction of the pair — so the same relation id appears twice for
+    // the same other-dish. The API returns each relation once. Dedupe
+    // by the relation id, so the mock matches the API's shape; without
+    // this the Connections block would show "Levantine Moussaka" twice
+    // under Resembles.
+    const seenRelationIds = new Set();
+
+    for (const conn of atlas?.historyAndConnections?.connections ?? []) {
+      const type = conn.relationship;
+      if (!type) continue;
+      const relationId = conn.id ?? "";
+      if (relationId && seenRelationIds.has(relationId)) continue;
+      if (relationId) seenRelationIds.add(relationId);
+      const list = relationsByType[type] ?? [];
+      list.push({
+        slug: conn.other?.slug ?? "",
+        name: conn.other?.name ?? "",
+        shortDescription: null,
+        cuisineSlug: null,
+        cuisineName: null,
+        countryName: null,
+        isoCode: null,
+        relationId,
+        relationType: type,
+        reason: conn.reason ?? null,
+        strength: 1,
+      });
+      relationsByType[type] = list;
+    }
+
+    res.setHeader("Content-Type", "application/json");
+    res.end(
+      JSON.stringify({
+        sourceSlug: slug,
+        totalRelations: Object.values(relationsByType).reduce(
+          (n, list) => n + list.length,
+          0,
+        ),
+        relationsByType,
+      }),
+    );
     return;
   }
 

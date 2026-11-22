@@ -13,54 +13,33 @@ RULES ENFORCED HERE
   fast-forward-only; if the remote has commits we do not have, it fails.
 * The sha pushed is an EXPLICIT argument, never HEAD.
 * The token is never printed, never written to a file, never logged.
+
+THE TOKEN
+---------
+Minted by the ONE shared mint, `scripts/hermes/gh_app_auth.py`. It used to
+be minted HERE with `{"repositories": ["gustale.com"]}`, which meant this
+script could never push to `gustale-state` -- an installation token
+carries NO permission on a repository it does not name.
+
+The token reaches git through a GIT_ASKPASS helper, so it never appears in
+argv, in a shell history, in a log, or in the remote URL git stores. (A
+token embedded in the URL works too, but then it lands in the process
+table and in any error message that echoes the remote.)
 """
 from __future__ import annotations
 
-import json
-import os
 import subprocess
 import sys
-import time
 from pathlib import Path
 
-import jwt
-from cryptography.hazmat.primitives import serialization
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-APP_ID = "5596451"
-INSTALL_ID = "178310866"
-KEY_PATH = Path(
-    os.environ.get("GUSTALE_APP_KEY_PATH")
-    or "/home/alex/.hermes/github-app/gustale-bot.pem"
+from gh_app_auth import (  # noqa: E402
+    installation_token,
+    ls_remote_with_token,
+    push_with_token,
+    scrub,
 )
-REPO = "consciousclarity/gustale.com"
-
-
-def _app_jwt() -> str:
-    with KEY_PATH.open("rb") as fh:
-        key = serialization.load_pem_private_key(fh.read(), password=None)
-    now = int(time.time())
-    return jwt.encode(
-        {"iat": now - 60, "exp": now + 540, "iss": APP_ID}, key, algorithm="RS256"
-    )
-
-
-def _installation_token() -> str:
-    out = subprocess.run(
-        [
-            "curl", "-sS", "-X", "POST",
-            "-H", f"Authorization: Bearer {_app_jwt()}",
-            "-H", "Accept: application/vnd.github+json",
-            "-H", "X-GitHub-Api-Version: 2022-11-28",
-            "-H", "Content-Type: application/json",
-            "-d", json.dumps({"repositories": ["gustale.com"]}),
-            f"https://api.github.com/app/installations/{INSTALL_ID}/access_tokens",
-        ],
-        capture_output=True, text=True, check=True,
-    )
-    payload = json.loads(out.stdout)
-    if "token" not in payload:
-        raise SystemExit(f"could not mint an installation token: {payload}")
-    return payload["token"]
 
 
 def git(*args: str, capture: bool = True) -> subprocess.CompletedProcess:
@@ -85,7 +64,32 @@ def main(argv: list[str]) -> int:
         return 1
 
     # 2. The remote's current head must be exactly what the caller expects.
-    ls = git("ls-remote", remote, f"refs/heads/{branch}")
+    #
+    # The ls-remote is AUTHENTICATED. A plain `git ls-remote` against a
+    # private repo cannot authenticate -- there is no PAT, and the App
+    # token only reaches git through the askpass helper -- so the plain
+    # call fails and returns nothing. The caller then read that empty
+    # result as "the remote ref is empty", which is indistinguishable
+    # from "the branch does not exist", and the guard compared the
+    # expected SHA against nothing:
+    #
+    #     ::error::remote moved: expected f0c3f30, found .
+    #
+    # The guard still REFUSED to push, so nothing unsafe happened -- but
+    # the message was wrong, and "found ." is not a fact about the
+    # remote. It is the absence of one.
+    #
+    # The token is minted before the ls-remote so the remote's TRUE head
+    # is what the guard compares against. It is still never printed.
+    token = installation_token()
+    ls = ls_remote_with_token(token, ".", remote, f"refs/heads/{branch}")
+    if ls.returncode != 0:
+        print(
+            "::error::could not read the remote ref "
+            f"refs/heads/{branch}: the authenticated ls-remote failed."
+        )
+        print(scrub(ls.stderr or "", token))
+        return 1
     actual_remote_sha = ""
     for line in ls.stdout.splitlines():
         parts = line.split()
@@ -96,12 +100,23 @@ def main(argv: list[str]) -> int:
             print(f"::error::branch exists at {actual_remote_sha}, expected it to be new")
             return 1
     elif actual_remote_sha != expected_remote_sha:
-        print(
-            "::error::remote moved: expected "
-            f"{expected_remote_sha}, found {actual_remote_sha}. "
-            "Fetch, reconcile, and re-run. NEVER overwrite."
-        )
-        return 1
+        # Compare COMMIT IDENTITY, not strings. `expected_remote_sha` is
+        # usually typed as a short SHA (what a human reads off
+        # `git log --oneline`), while the remote reports a full one.
+        # A string comparison said "the remote moved" when nothing had
+        # moved -- the same SHA in two lengths.
+        same_commit = False
+        if actual_remote_sha:
+            probe = git("rev-parse", f"{expected_remote_sha}^{{commit}}")
+            if probe.returncode == 0:
+                same_commit = probe.stdout.strip() == actual_remote_sha
+        if not same_commit:
+            print(
+                "::error::remote moved: expected "
+                f"{expected_remote_sha}, found {actual_remote_sha}. "
+                "Fetch, reconcile, and re-run. NEVER overwrite."
+            )
+            return 1
 
     # 3. The push must be a fast-forward: the remote sha must be an
     #    ancestor of the sha we are pushing. Never force.
@@ -115,15 +130,15 @@ def main(argv: list[str]) -> int:
             )
             return 1
 
-    token = _installation_token()
-    url = f"https://x-access-token:{token}@github.com/{REPO}.git"
-    push = subprocess.run(
-        ["git", "push", url, f"{sha}:refs/heads/{branch}"],
-        capture_output=True, text=True,
+    # The token was minted above, for the authenticated ls-remote.
+    push = push_with_token(
+        token,
+        repo_dir=".",
+        remote=remote,
+        refspec=f"{sha}:refs/heads/{branch}",
     )
     # Scrub the token from anything we print.
-    out = (push.stdout or "") + (push.stderr or "")
-    out = out.replace(token, "***").replace(url, "***")
+    out = scrub((push.stdout or "") + (push.stderr or ""), token)
     sys.stdout.write(out)
     if push.returncode != 0:
         print("::error::push failed")

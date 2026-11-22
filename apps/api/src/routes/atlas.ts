@@ -35,6 +35,16 @@ import { slugParamSchema } from "../schemas/common.js";
  * The association rows have their own `publication_state`, and the same
  * rule applies to them.
  *
+ * There are now TWO rules that make an association visible, and ONE
+ * function that is their union: `visible_associations_for_dish`. The
+ * reviewed rule (published AND evidenced AND accepted) is the owner's
+ * rule of 2026-11-13 and it is unchanged. The legacy rule (published
+ * AND legacy_unreviewed AND unevidenced AND not rejected) carries the
+ * ADR-004 backfill's legacy import, which the 2026-11-15 blueprint
+ * asks to be published as Unverified. The two sets are disjoint, and
+ * every public read path goes through the union, so a dish page and a
+ * place page cannot disagree about what exists (ADR-004 D8.2).
+ *
  * The legacy `origin` is still returned, under `legacy`, clearly marked.
  * It is not renamed to "origin" in the public presentation — that is the
  * wording change, and it is P4's work; this route makes the truth
@@ -74,6 +84,25 @@ export function registerAtlasRoutes(app: FastifyInstance): void {
     // how a row is read: a 'place' is a geographic entity, a 'community'
     // is a tradition (a people or a practice).
     //
+    // THE INTERNAL COLUMNS ARE NOT SELECTED.
+    //
+    // `explanation`, `legacy_value` and `provenance` are the DATABASE'S
+    // notes about how the row got here — for the legacy import they read
+    // "Migrated from the legacy origin_geo_id ... DISCOVERY DATA ...
+    // preserved in legacy_value", and the cuisine rows even carry the
+    // literal unfilled placeholders "<cuisine>" and "<tradition>".
+    //
+    // Those are sentences about a MIGRATION, written for whoever
+    // maintains the table. They are not a finding about the dish, and a
+    // reader has no way to know that. They were in the public payload
+    // and the page rendered them verbatim, so the dish page printed
+    // "Migrated from the legacy origin_geo_id" to every visitor.
+    //
+    // The data is NOT lost: it stays in the table, and `places.ts` and
+    // the admin surfaces can still read it. What changes is that the
+    // PUBLIC payload does not carry it. The web renders the
+    // relationship label, the evidence label and one public sentence.
+    //
     // The two are joined separately and merged here, because the
     // response needs one list with a label and a name per row.
     const associationRows = await db.execute(sql`
@@ -82,10 +111,7 @@ export function registerAtlasRoutes(app: FastifyInstance): void {
         a.relationship_type,
         a.entity_kind,
         a.entity_id,
-        a.explanation,
         a.qualifiers,
-        a.provenance,
-        a.legacy_value,
         a.evidence_status,
         a.dispute_state,
         a.research_outcome,
@@ -94,7 +120,7 @@ export function registerAtlasRoutes(app: FastifyInstance): void {
         COALESCE(place.name, community.name) AS entity_name,
         place.iso_code     AS entity_iso_code,
         place.entity_type  AS place_entity_type
-      FROM public.published_associations_for_dish(${dish.id}) a
+      FROM public.visible_associations_for_dish(${dish.id}) a
       LEFT JOIN geo_entities place
         ON a.entity_kind = 'place' AND place.id = a.entity_id
       LEFT JOIN dish_traditions community
@@ -120,10 +146,7 @@ export function registerAtlasRoutes(app: FastifyInstance): void {
         relationship_type: string;
         entity_kind: string;
         entity_id: string;
-        explanation: string | null;
         qualifiers: Record<string, unknown>;
-        provenance: string;
-        legacy_value: string | null;
         evidence_status: string;
         dispute_state: string | null;
         research_outcome: string | null;
@@ -149,7 +172,6 @@ export function registerAtlasRoutes(app: FastifyInstance): void {
       // or a cross-border area. The client uses this to avoid labelling
       // every geographic entity "country".
       placeEntityType: row.place_entity_type,
-      explanation: row.explanation,
       qualifiers: row.qualifiers,
       // The evidence, in plain words. The client renders the badge from
       // these three, and never shows a numerical confidence score.
@@ -159,11 +181,6 @@ export function registerAtlasRoutes(app: FastifyInstance): void {
         research: row.research_outcome,
       },
       reviewState: row.review_state,
-      // The legacy value this row came from, and where it came from. It
-      // is preserved so the original is never lost, and it is NOT shown
-      // to the public as if it were a finding.
-      legacyValue: row.legacy_value,
-      provenance: row.provenance,
     }));
 
     // ── 2. FOOD FAMILIES ────────────────────────────────────────────
@@ -478,13 +495,13 @@ export function registerAtlasRoutes(app: FastifyInstance): void {
         -- uses, so the two cannot disagree.
         (SELECT count(DISTINCT a.entity_id)::int
            FROM dishes d
-           CROSS JOIN LATERAL public.published_associations_for_dish(d.id) a
+           CROSS JOIN LATERAL public.visible_associations_for_dish(d.id) a
           WHERE a.entity_kind = 'place')
           AS places,
         -- The COMMUNITY count, kept separate for the same reason.
         (SELECT count(DISTINCT a.entity_id)::int
            FROM dishes d
-           CROSS JOIN LATERAL public.published_associations_for_dish(d.id) a
+           CROSS JOIN LATERAL public.visible_associations_for_dish(d.id) a
           WHERE a.entity_kind = 'community')
           AS communities,
         -- Active canonical families used by published dishes, as in the list.

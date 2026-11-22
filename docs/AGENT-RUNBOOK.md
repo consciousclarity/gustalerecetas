@@ -68,7 +68,15 @@ GitHub App `gustale-bot` (installation 178310866).
 
 ```bash
 # Push as the App, a VERIFIED sha, never HEAD:
-python3 /tmp/push_sha_as_app.py origin <branch> <sha> <expected-remote-sha>
+python3 scripts/hermes/push_sha_as_app.py origin <branch> <sha> <expected-remote-sha>
+
+# The helper takes FOUR arguments. It refuses to push unless:
+#   - <sha> is a local commit
+#   - <expected-remote-sha> is EXACTLY what the remote branch points at
+#   - the remote sha is an ANCESTOR of <sha> (fast-forward only)
+# There is no force flag. Rule 2 is enforced in code, not by convention.
+# The App key is at /home/alex/.hermes/github-app/gustale-bot.pem on the
+# LOCAL host; override with GUSTALE_APP_KEY_PATH (the VPS path differs).
 
 # Rule 2: NEVER force-push (not even --force-with-lease).
 git fetch origin <branch> && git log --oneline HEAD..origin/<branch>
@@ -95,6 +103,24 @@ migration number**.
 | `0052` recipes schema | 2026-11-07 | `docs/MIGRATION-RECEIPT-0052.md` |
 | `0053` recipes_published_view | 2026-11-09 | `docs/MIGRATION-RECEIPT-0053.md` |
 | `0054` ingredients_category_fk | 2026-11-10 13:01:41 WITA | `docs/MIGRATION-RECEIPT-0054.md` |
+| `0055` sourcing_availability | 2026-11-10 19:03:58 WITA | `docs/MIGRATION-RECEIPT-0055.md` |
+| `0059` family descriptions + `0058` families listed | 2026-11-16 17:38 WITA | `docs/MIGRATION-RECEIPT-0059-0058.md` |
+
+**`0059` runs BEFORE `0058`.** `listed` is *defined* as
+`(family_class = 'FORM' AND the family has a description)`, so the
+descriptions must be in place before the backfill reads them. The
+reverse order marks the 56 unlisted and leaves them that way.
+
+**A migration that was applied with a file that was later CORRECTED is
+still applied.** `0058` and `0059` were applied on 2026-11-16 with the
+files as they stood at the time; CI then found two defects and commit
+`348af03` fixed them. Both fixed files are **no-ops on live**, proven
+by re-running them against the live database, so live's state and the
+current files' output are identical. The receipt records this. The
+lesson: a guard that asks "is the DATABASE in the right shape?" is not
+the same as one that asks "is the DATA this migration acts on
+present?" — the first makes a data migration FAIL on a smaller seed
+instead of skipping it.
 
 `0050` has **no transaction wrapper** — its two `BEGIN`s are PL/pgSQL
 blocks, so it ran in AUTOCOMMIT. Live is consistent.
@@ -216,7 +242,9 @@ The **payload reads B**; the **hero KPI reads C**. `content_type` is
 * All **1,354** statements are `research_pending`, so the `verified`
   gate is **UNREACHABLE**.
 * `publish_credential` is **EMPTY**.
-* `ingredients`: **5 rows**, all published.
+* `ingredients`: **45 rows** — **5 published**, 40 draft. (The "5"
+  that matters is the published count: the Atlas only shows published
+  ingredients.)
 
 **Consequence: no recipe can reach HIGH, and nothing auto-publishes
 until real S1–S5 sources arrive.** Gate D is blocked on evidence, not
@@ -288,3 +316,176 @@ The standing rules live in the repository: `docs/RULES.md`. It has
   `gustale-test-postgres` container and the documented build/deploy
   scripts.
 * **Rule 11** — an applied migration is immutable.
+
+---
+
+## 12. The three migration lists, and the CHECK that cannot be compared
+
+### 12.1 The three lists must agree
+
+Every migration has to be applied by **three** places, and the repo
+carries a validator that compares them:
+
+| file | the database it builds |
+|---|---|
+| `.github/workflows/ci.yml` | the CI database |
+| `scripts/ci-migration-chain.sh` | the Nightly database |
+| `scripts/repro-ci-db.sh` | the LOCAL reproduction |
+
+`bash scripts/ci-migration-chain.sh` prints `FULL_CI_CHAIN_OK=1` when
+they agree, and a `CI migration chain MISMATCH:` block naming the
+files when they do not. A migration that is not applied is a schema
+that does not exist, and the route that reads it returns 500.
+
+**The GitHub App has no workflow scope**, so `.github/workflows/ci.yml`
+can only be changed by the owner applying a patch file. The patch
+lives in the PR at `docs/ci-*.patch`. Always verify it before handing
+it over:
+
+```bash
+git apply --check docs/ci-<name>.patch   # must be clean against main
+git apply docs/ci-<name>.patch
+bash scripts/ci-migration-chain.sh        # must print FULL_CI_CHAIN_OK=1
+```
+
+### 12.2 Placement inside the list is not free
+
+`gus-238b` / `gus-238c` must run **after** `0040`, never in the early
+`gus_files` list: `238b` replaces the function `0040` creates and
+references the table `0036` creates, so in the early list it dies with
+`type dish_place_associations does not exist`. The same placement is
+needed in all four lists — `ci.yml`, `ci-migration-chain.sh`,
+`repro-ci-db.sh` and `repro-ci-test-job.sh` (which has **two** lists
+of its own).
+
+### 12.3 A CHECK definition cannot be compared as text
+
+`pg_get_constraintdef` renders every array element with its own
+`::text` cast, so two semantically identical CHECKs can differ as
+strings. Compare **semantics**, not text: probe with one row the
+constraint must ACCEPT and one it must REFUSE, each inside a
+rolled-back subtransaction (a `plpgsql BEGIN ... EXCEPTION` block *is*
+a subtransaction). For existence, check `conname` and `conrelid` in
+`pg_constraint`.
+
+---
+
+## 13. The deploy that reported success and did not
+
+On 2026-11-13 (PR #234) the deploy log held only
+`DEPLOY_EXIT_CODE=0` for a **half-deployed 23 hours**. Two bugs, and
+**both** had to be fixed.
+
+**(1) The tag file was written after the builds.** `build-web-live.sh`
+wrote the tag file *after* both builds, so a failed build left a
+**zero-byte** file behind. `source` on an empty file succeeds and
+exports nothing. The tag file is now written **before** the builds.
+
+**(2) A parameter expansion is not a command.** The caller asserted
+with `: "${VAR:?msg}"`. That is a **parameter expansion**, not a
+command: the `ERR` trap does not fire on it, it sets no exit status,
+and the script *continues* and exits 0.
+
+And the exit code was then destroyed twice over: the `EXIT` trap did
+`exit "$_DEPLOY_EXIT"`, where `_DEPLOY_EXIT` is only ever set by the
+`ERR` trap — and the `ERR` trap does **not** fire on an explicit
+`exit 1`. So the trap **replaced** the exit code with 0 and
+neutralised every `exit 1` in the script.
+
+The working shape:
+
+```bash
+trap 'rc=$?; ...; exit "${_DEPLOY_EXIT}"' EXIT
+# and assert with a real command:
+test -n "$VAR" || { echo "VAR is empty"; exit 1; }
+```
+
+## 14. The cache that outlived the API (2026-11-19)
+
+**The symptom.** The live moussaka page had 23 ingredients and **0
+categories**, and printed no "Prepared components" section, while the
+API — queried directly — returned `category` correctly on all 23.
+
+**The cause.** `apps/web/scripts/fetch-live-snapshot.mjs` decided
+whether to re-fetch a dish by comparing the dish's `updatedAt` against
+its cached stamp. That detects a change to the **DISH**. It cannot
+detect a change to the API's **RESPONSE SHAPE**: a new field can
+appear on every dish without one dish's `updatedAt` moving. The API
+gained `ingredients[].category` on 2026-11-19 (PR #271, commit
+`4ae18c5`) and every cached detail kept `category: null`.
+
+Three things had to line up: the build directory is **persistent**,
+the cache is **gitignored** (so `git checkout --force` never cleared
+it), and the dish's `updatedAt` never moved.
+
+**The fix (PR #274, merged as `02d0b4a`).** The response's shape is
+part of the cache's stamp: the set of keys at every level of the
+payload, computed from ONE dish and compared against the shape the
+cached detail was stored with. Arrays are described by their ELEMENT's
+shape, so the ingredient COUNT does not invalidate the cache. A key
+present but `null` is still part of the shape.
+
+**WHERE THE CACHE ACTUALLY LIVES.** This is the trap. There is no
+`.live-snapshot-cache.json` under `/home/deploy/gustale-build/`. The
+rebuild service runs with
+`WorkingDirectory=/home/gustale/gustale-rebuild-checkout`, so the
+real paths are:
+
+```
+/home/gustale/gustale-rebuild-checkout/apps/web/scripts/live-snapshot.json
+/home/gustale/gustale-rebuild-checkout/apps/web/scripts/.live-snapshot-cache.json
+```
+
+`build-web-live.sh` passes `--cache "apps/web/scripts/.live-snapshot-cache.json"`
+— a path **relative to the working directory**. Looking in
+`/home/deploy/gustale-build/` finds nothing and looks like "there is
+no cache", which inverts the diagnosis.
+
+**THE REBUILD EARLY-EXITS.** `rebuild-web-live.sh` compares the
+fetched sha and the snapshot's content stamp, and exits without
+rebuilding when **neither** changed. A code change alone is enough to
+trigger a rebuild; a content change alone is too. It also does
+`git fetch origin main && git checkout --force origin/main` itself, so
+a merged fix reaches the VPS without a separate deploy — trigger it
+with `systemctl start gustale-rebuild-web.service` rather than waiting
+for the 30-minute timer.
+
+**PROOF THE FIX WORKS ON PRODUCTION.** After the rebuild: 23/23
+ingredients with a category, bechamel → `savoury-sauces`, and the
+cache gained a top-level `shape` key of 2,590 chars (it had only
+`['dishes']` before).
+
+## 15. The App cannot push a workflow file — and a patch is the answer
+
+The `gustale-bot` App has NO `workflows` scope. GitHub refuses:
+
+```
+! [remote rejected] ... (refusing to allow a GitHub App to create
+  or update workflow `.github/workflows/ci.yml` without `workflows`
+  permission)
+```
+
+The PAT is revoked and the SSH deploy key is rejected, so **no machine
+identity can push a workflow change**. A PR that touches
+`.github/workflows/**` therefore CANNOT go green on its own: the chain
+validator (`scripts/validate-ci-migration-chain.py`) runs in CI and
+compares all three migration lists, so a migration added to
+`scripts/ci-migration-chain.sh` and `scripts/repro-ci-db.sh` but not
+to `ci.yml` fails "Lint + typecheck".
+
+**The pattern that works.** Ship the migration, the scripts, and a
+**patch file** `docs/ci-<name>.patch` that adds the workflow step.
+The owner applies it. This is not a workaround — it is the only path,
+and the repo already uses it (`docs/ci-nightly-postgres-db.patch`).
+
+**VERIFY THE PATCH APPLIES TO THE PR BRANCH**, not just to `main`:
+
+```bash
+git clone --branch <pr-branch> https://github.com/consciousclarity/gustale.com.git /tmp/prtest
+cd /tmp/prtest && git apply --check docs/ci-<name>.patch && git apply docs/ci-<name>.patch
+python3 scripts/validate-ci-migration-chain.py   # must say the lists agree
+```
+
+**Counts:** `main` carried 60 migrations; adding 0062 makes it **61**
+with all three lists agreeing.
+

@@ -5,12 +5,12 @@
 // In production, we use the same-origin /api/* path so the browser
 // hits Caddy, which reverse-proxies to the API container. This means:
 //   - No CORS: the cookie + fetch happen on the same origin.
-//   - No domain-aware code: gustale.com and gustale.recipes share the
-//     same gustale-web container and the same /api/* prefix.
+//   - No domain-aware code: the site is a single domain now, and it
+//     shares the gustale-web container and the same /api/* prefix.
 //   - The build-time PUBLIC_API_BASE is only used during server-side
 //     rendering (Astro getStaticPaths), where the container doesn't
-//     know which domain the user came in on — so it bakes in a single
-//     canonical API host (api.gustale.recipes going forward).
+//     know which host the user came in on — so it bakes in a single
+//     canonical API host (api.gustale.com going forward).
 //
 // All dish routes are mounted under /api/* on the server
 // (see apps/api/src/routes/dishes.ts: app.get('/api/dishes', ...)).
@@ -528,6 +528,22 @@ export interface MapDishRegion {
   entityType: string | null;
 }
 
+/**
+ * The taxonomy a dish carries on the map.
+ *
+ * The values are SLUGS; the labels for those slugs are in the
+ * `facets` map of the same response. A dish carries no repeated label
+ * text — 121 dishes would otherwise repeat "Curry" thirty times.
+ */
+export interface MapDishFacets {
+  /** The dish's family — e.g. "curry". */
+  family: string[];
+  /** The technique the dish is made with — e.g. "frying". */
+  technique: string[];
+  /** The course the dish belongs to — e.g. "main-course". */
+  course: string[];
+}
+
 export interface MapDish {
   slug: string;
   canonicalName: string;
@@ -536,11 +552,42 @@ export interface MapDish {
   lat: number;
   lng: number;
   region: MapDishRegion;
+  /** The taxonomy this dish carries. Present on the atlas's response. */
+  facets?: MapDishFacets;
+}
+
+/** One dropdown option: the slug, and the label to show for it. */
+export interface FacetOption {
+  value: string;
+  label: string;
+}
+
+/**
+ * The facet vocabulary, one list per dropdown.
+ */
+export interface MapFacets {
+  family: FacetOption[];
+  technique: FacetOption[];
+  course: FacetOption[];
 }
 
 export interface MapDishesResponse {
   dishes: MapDish[];
+  /** How many dishes are ON the map. */
   count: number;
+  /**
+   * How many dishes the site has in all, mapped or not.
+   *
+   * The atlas's heading says "121 of 1,474 dishes have map
+   * coordinates so far" -- both numbers are needed for that sentence,
+   * because "121 dishes" on its own reads as though the site has 121
+   * dishes in all.
+   */
+  totalPublished?: number;
+  /** How many distinct places the mapped dishes sit in. */
+  places?: number;
+  /** The dropdown vocabulary. Present on the atlas's response. */
+  facets?: MapFacets;
 }
 
 export interface MapDishesParams {
@@ -709,7 +756,6 @@ export interface AtlasAssociation {
   isoCode: string | null;
   /** 'country' | 'region' | … — for a place, so no client labels every entity a country. */
   placeEntityType: string | null;
-  explanation: string | null;
   qualifiers: Record<string, unknown>;
   evidence: {
     status: string;
@@ -717,8 +763,16 @@ export interface AtlasAssociation {
     research: string | null;
   };
   reviewState: string;
-  legacyValue: string | null;
-  provenance: string;
+  /**
+   * The database's own notes about the row are NOT in this payload.
+   *
+   * `explanation`, `legacyValue` and `provenance` are migration notes
+   * ("Migrated from the legacy origin_geo_id ... DISCOVERY DATA"), and
+   * the legacy cuisine rows even carried the literal placeholders
+   * "<cuisine>" and "<tradition>". They are sentences for whoever
+   * maintains the table, not findings about the dish, so the API does
+   * not ship them and the page cannot render them.
+   */
 }
 
 export interface AtlasClaim {
@@ -908,13 +962,19 @@ export interface PlaceDish {
     dispute: string | null;
     research: string | null;
   };
-  explanation: string | null;
 }
 
 export interface PlaceGroup {
   relationship: string;
   label: string;
   dishes: PlaceDish[];
+}
+
+export interface PlaceThread {
+  slug: string;
+  name: string;
+  /** How many of the place's dishes belong to this thread. */
+  dishes: number;
 }
 
 export interface PlaceResponse {
@@ -929,9 +989,12 @@ export interface PlaceResponse {
     lng: number | null;
   };
   groups: PlaceGroup[];
+  /** The threads (what the data calls lineages) passing through here. */
+  threads: PlaceThread[];
   counts: {
     dishes: number;
     groups: number;
+    threads: number;
   };
 }
 

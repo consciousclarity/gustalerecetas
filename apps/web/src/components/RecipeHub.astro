@@ -1,0 +1,292 @@
+---
+import { propertyName } from "../lib/domain";
+import type { RecipeSummary } from "../lib/recipes";
+/**
+ * The RECIPE HUB — item 5, the recipes FOR a dish.
+ *
+ * WHAT THIS IS
+ * ------------
+ * The RECIPE HUB section of `/dishes/<slug>` — the part that answers
+ * "how do you actually make this dish?" for one dish, and lists the
+ * recipes for it.
+ *
+ * It used to be a page on a second host. It is a SECTION of the one
+ * dish page now, and that is the whole point of the cutover: the
+ * recipes for a dish live with the dish, not on a host of their own.
+ *
+ * ADR-007-A1 §5.1 defines it exactly:
+ *
+ *   "the recipe hub for that dish — name, photo, one-line definition,
+ *    'History, origins & connections on the Atlas ↗️', then the list of
+ *    its recipes with filters (time, region, diet). No history, places,
+ *    or families copied from the Atlas."
+ *
+ * THE ONE RULE THIS SECTION CANNOT BREAK
+ * ---------------------------------------
+ * It must NOT copy the Atlas's history, places or families. The two
+ * halves are different content with different jobs, and a section that
+ * reproduced the Atlas's story would be a duplicate of it — the exact
+ * failure the 301s in §5.3 exist to end. So the hub carries the dish's
+ * NAME, its PHOTO and its ONE-LINE DEFINITION, and then links out for
+ * everything else.
+ *
+ * WHY THE DISH LINK IS RELATIVE
+ * -----------------------------
+ * It used to be `atlasUrl()` — an absolute `https://gustale.com/...` —
+ * because the hub lived on the recipes property and the dish lived on
+ * the Atlas, and two origins need an absolute link between them.
+ *
+ * There is one origin now, so every link here is relative. A link that
+ * hard-codes the host into the markup is a link that goes stale the
+ * day the host changes; a relative link cannot.
+ *
+ * THE EMPTY STATE IS THE DELIVERABLE RIGHT NOW
+ * ---------------------------------------------
+ * `recipe_published` has zero rows on live, so EVERY hub renders the
+ * empty state. It must be honest and useful, not a broken-looking page:
+ *
+ *   * the heading is "No recipe yet";
+ *   * it links to the Atlas dish, so a reader is never stranded;
+ *   * the page is `noindex`, because a hub with no recipes has nothing
+ *     to index (ADR-007-A1 §5.2).
+ *
+ * And the `noindex` is DERIVED, not stored: the API's `empty` flag comes
+ * from the recipe COUNT, so the meta tag and the visible empty state
+ * cannot disagree. A hub with one recipe drops the tag automatically.
+ *
+ * THE FILTERS
+ * -----------
+ * ADR-007-A1 §5.1 names three: time, region, diet. The item-4 API
+ * supports `content_type` on the hub endpoint — NOT time/region/diet, and
+ * it does not expose the fields those filters would need (the recipe rows
+ * carry no region and no diet tags).
+ *
+ * So this page renders the filters the API can actually HONOUR, and says
+ * plainly which ones are not here yet rather than offering a control that
+ * silently does nothing. A filter that does not filter is worse than no
+ * filter: it teaches the reader that the page lies.
+ *
+ * This is a REPORT, not a decision: the recipe region/diet/time facets
+ * are a DB-lane schema question (ADR-007-A1 §8), and the FE lane does
+ * not own the schema. It is recorded in the PR body.
+ *
+ * THE STYLES
+ * ----------
+ * `styles/recipe-hub.css` — NOT a scoped <style> block, because the
+ * filter toolbar and the list are a React island and Astro's scoping
+ * attribute never reaches the elements a React island renders.
+ */
+import RecipeHubFilters from "./RecipeHubFilters";
+// The page styles live in a global stylesheet, not a scoped <style> block:
+// the hub's filter island renders elements Astro's scoping attribute never
+// reaches. See styles/recipe-hub.css.
+import "../styles/recipe-hub.css";
+
+export interface RecipeHubProps {
+  /** The dish's own header, from the hub endpoint. */
+  dish: {
+    slug: string;
+    name: string;
+    shortDescription: string | null;
+  };
+  /** The published recipes. Empty today. */
+  recipes: RecipeSummary[];
+  /**
+   * The TOTAL, not the page's length.
+   *
+   * It is the count the empty state and the `noindex` both depend on: a
+   * dish with 30 recipes is not empty, even on a page that returned none.
+   */
+  total: number;
+  /** The derived empty flag — `total === 0`. */
+  empty: boolean;
+  /** The dish's cover image, when it has one. */
+  cover: {
+    publicUrl: string | null;
+    variantsUrls: Record<string, string>;
+    width: number | null;
+    height: number | null;
+    altText: string | null;
+  } | null;
+}
+
+// The props, destructured.
+//
+// THIS LINE IS LOAD-BEARING. The interface above declares the shape, but
+// Astro does not bind an interface — only a destructuring of `Astro.props`
+// puts `dish`, `recipes`, `total`, `empty` and `cover` in scope. Without
+// it the frontmatter throws `ReferenceError: dish is not defined` and
+// every hub fails to render.
+const { dish, recipes, total, empty, cover } = Astro.props;
+
+// The dish's own page — the history, the origins, the connections.
+//
+// IT IS A RELATIVE PATH. It used to be `atlasUrl(`/dishes/${slug}`)`,
+// an ABSOLUTE url to `https://gustale.com`, because the hub lived on
+// the recipes property and the dish lived on the Atlas — two
+// origins, so the link had to name one.
+//
+// There is one origin now, so the link is local. An absolute url to
+// the site the reader is already on is a link that can go stale: it
+// hard-codes the host into the markup, and a future move of the site
+// would leave every such link pointing at the old host.
+//
+// The card says the dish's story is on the dish's page, which is
+// where it has always been.
+const atlasDishHref = `/dishes/${dish.slug}`;
+// The recipes listing — the same path, relative, for the same reason.
+const recipesHref = "/dishes";
+
+const imgSrc = cover?.publicUrl ?? null;
+const srcSet = (() => {
+  if (!cover?.variantsUrls) return undefined;
+  const entries = Object.entries(cover.variantsUrls)
+    .filter(([, url]) => typeof url === "string" && url.length > 0)
+    .map(([width, url]) => `${url} ${width}w`);
+  return entries.length > 0 ? entries.join(", ") : undefined;
+})();
+
+// The filters the API can HONOUR. `content_type` is the only one the hub
+// endpoint accepts, so it is the only one offered.
+const contentTypes = [
+  { value: "", label: "All" },
+  { value: "recipe", label: "Recipe" },
+  { value: "variation", label: "Variation" },
+  { value: "technique", label: "Technique" },
+  { value: "base", label: "Base" },
+  { value: "template", label: "Template" },
+];
+
+// The filters ADR-007-A1 §5.1 names but the API cannot yet serve.
+//
+// They are listed as coming, NOT as controls. Each one says what is
+// missing, so a reader who was told "filter by region" and found nothing
+// is not left waiting for a control that will never appear.
+const comingFilters = [
+  { name: "Time", why: "cook time is not a field the recipe feed exposes yet" },
+  { name: "Region", why: "a recipe does not carry its own region yet" },
+  { name: "Diet", why: "dietary tags are not on the recipe schema yet" },
+];
+---
+
+<!--
+  The id="recipes" is the ANCHOR TARGET for the redirect that lands a
+  dish page's old recipe URL here:
+
+      /dishes/<slug>  ->  https://gustale.com/dishes/<slug>#recipes
+
+  Without it the redirect lands at the TOP of the dish page, and the
+  visitor has to hunt for the block they were sent to. The anchor is
+  the whole point of the "#recipes" in the rule.
+-->
+<section id="recipes" class="recipe-hub" aria-labelledby="recipe-hub-title">
+  <div class="wrap">
+
+    <p class="recipe-hub__kicker">{propertyName()}</p>
+
+    <div class="recipe-hub__head">
+      <div class="recipe-hub__headtext">
+        <h1 id="recipe-hub-title" class="recipe-hub__title">
+          {dish.name}
+        </h1>
+        {dish.shortDescription && (
+          <p class="recipe-hub__definition">{dish.shortDescription}</p>
+        )}
+      </div>
+
+      {imgSrc && (
+        <figure class="recipe-hub__cover">
+          <img
+            src={imgSrc}
+            srcset={srcSet}
+            sizes="(min-width: 900px) 320px, 100vw"
+            alt={cover?.altText ?? `${dish.name} — cover`}
+            width={cover?.width ?? undefined}
+            height={cover?.height ?? undefined}
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
+      )}
+    </div>
+
+    {/*
+      THE ATLAS LINK — the one link out of this property.
+
+      It is where the history, the origins and the connections live, and
+      it is ABSOLUTE because the Atlas is a different origin. The page
+      does NOT copy that content; it points at it.
+    */}
+    <p class="recipe-hub__atlaslink">
+      <a href={atlasDishHref}>
+        History, origins &amp; connections on the Atlas ↗️
+      </a>
+    </p>
+
+    {/*
+      THE EMPTY STATE — what every hub renders today, because
+      `recipe_published` has zero rows on live.
+
+      It says two true things: there is no recipe yet, and the reader
+      is not stranded — there is somewhere to go next.
+
+      It USED TO say a third: "The dish itself is documented on the
+      Atlas — its history, its origins and the places it is associated
+      with". That sentence asserts that the dish HAS a history, origins
+      and places. On a dish with no statement and no evidence that is
+      a status claim the site cannot support — the same overreach the
+      brief calls out for the dish page (D21-2). `moussaka-greek`, the
+      dish this hub was written for, has ZERO statements: there is no
+      history, no origin and no associated place to point at.
+
+      So the claim is gone. The link to the Atlas stays — the page is
+      still where the dish's own record lives — but the empty state no
+      longer promises the page contains something it does not.
+    */}
+    {empty ? (
+      <div class="recipe-hub__empty" role="status">
+        <h2 class="recipe-hub__emptytitle">No recipe yet</h2>
+        <p class="recipe-hub__emptybody">
+          Nobody has written a recipe for {dish.name} yet.
+        </p>
+        <div class="recipe-hub__emptyactions">
+          <a href={atlasDishHref} class="btn-accent">
+            {dish.name} on the Atlas ↗️
+          </a>
+          <a href={recipesHref} class="btn-ghost">
+            Browse all recipes →
+          </a>
+        </div>
+      </div>
+    ) : (
+      <RecipeHubFilters
+        slug={dish.slug}
+        initialRecipes={recipes}
+        initialTotal={total}
+        contentTypes={contentTypes}
+        client:load
+      />
+    )}
+
+    {/*
+      THE FILTERS THAT ARE NOT HERE YET — named, with the reason.
+
+      ADR-007-A1 §5.1 asks for time, region and diet. The item-4 API
+      exposes none of them, and the recipe rows carry none of the fields
+      they would need. So they are stated as pending, not shipped as
+      controls that do nothing.
+    */}
+    <div class="recipe-hub__coming">
+      <h2 class="recipe-hub__comingtitle">Filters still to come</h2>
+      <ul class="recipe-hub__cominglist">
+        {comingFilters.map((f) => (
+          <li class="recipe-hub__comingitem">
+            <b>{f.name}</b>
+            <span> — {f.why}.</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+  </div>
+</section>

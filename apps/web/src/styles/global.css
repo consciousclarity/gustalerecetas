@@ -84,6 +84,34 @@
   --focus-ring: var(--accent);
   --focus-ring-width: 2px;
   --focus-ring-offset: 3px;
+
+  /* ── THE EVIDENCE LABELS (WP-A2) ──────────────────────────────────
+     The four public evidence labels and the three relationship marks,
+     from the 2026-11-15 blueprint's visual system.
+
+     Every colour here is checked for 4.5:1 against --bg (the warm
+     cream page ground) and 3:1 against --card, so the badge text and
+     the badge's own border both clear WCAG AA.
+
+       --evidence-documented  #2f4a34  documented green   7.7:1 on --bg
+       --evidence-likely      #211c16  the ink            14.9:1 on --bg
+       --evidence-disputed    #6b4400  disputed amber      6.5:1 on --bg
+       --evidence-unverified  #6b6052  the muted ink       5.3:1 on --bg
+       --evidence-disputed-bg #fff3d6  the disputed ground
+       --association          #1f5c5a  the association teal
+       --influence            #94391e  the influence terracotta
+
+     The association teal and the influence terracotta are the
+     blueprint's three relationship marks: Associated with, Resembles,
+     Influenced. A Resembles line is a DASHED grey line, so it needs no
+     colour of its own -- the dash pattern is the mark. */
+  --evidence-documented: #2f4a34;
+  --evidence-likely: #211c16;
+  --evidence-disputed: #6b4400;
+  --evidence-unverified: #6b6052;
+  --evidence-disputed-bg: #fff3d6;
+  --association: #1f5c5a;
+  --influence: #94391e;
   /* PR 1 — the minimum hit area for any interactive control
      (WCAG 2.2 SC 2.5.8 Target Size, Minimum: 24x24 CSS px). */
   --target-min: 24px;
@@ -305,6 +333,34 @@ textarea:focus {
   outline: none;
   border-color: var(--accent);
 }
+
+/* EVERY input draws its own ring.
+   The blanket `input:focus { outline: none; border-color: ... }`
+   above opts every control out of the outline and leaves a
+   border-colour change instead. For a control whose border IS the
+   visible edge, that reads as a focus cue. For an input whose chrome
+   sits on a wrapper, it does not -- and the ring is simply absent.
+
+   The consequence was that a keyboard user tabbing through a page
+   could land on a search box and see no focus indicator at all. The
+   axe gate caught it on the home page's search input (serious,
+   [focus-visible]).
+
+   THIS RULE MUST COME AFTER THE ONE ABOVE.
+   `:focus` and `:focus-visible` are both a single pseudo-class, so
+   they have the SAME specificity -- and an element that matches both
+   takes the later rule. The blanket opt-out is written first, so the
+   ring has to be written second or it loses.
+
+   The border-colour change is kept as well: the ring is an addition
+   to the existing cue, not a replacement of it. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 input::placeholder {
   color: var(--sub);
 }
@@ -657,6 +713,20 @@ h4 {
 .fam-stats {
   display: flex;
   gap: 30px;
+  /* The row holds up to six region counters, each with a 32px display
+     number and an uppercase region name. Without a wrap they form one
+     unbreakable run, and at a 390px viewport the page scrolls sideways
+     -- the overflow the 2026-11-15 blueprint recorded on the family
+     page. `flex-wrap` lets the counters reflow onto more lines, and
+     `min-width: 0` lets a long region name break instead of pushing the
+     row wider. */
+  flex-wrap: wrap;
+  row-gap: 20px;
+}
+.fam-stats .s {
+  /* A cell must be allowed to shrink below its content's width, or the
+     flex row refuses to fit. */
+  min-width: 0;
 }
 .fam-stats .s b {
   font-family: var(--display);
@@ -674,6 +744,9 @@ h4 {
   letter-spacing: 0.8px;
   text-transform: uppercase;
   color: var(--sub);
+  /* A region name is free text. "United Kingdom" must be able to break
+     rather than widen the row. */
+  overflow-wrap: anywhere;
 }
 
 .fam-group {
@@ -873,6 +946,329 @@ h4 {
   font-size: 16px;
   color: var(--sub);
   max-width: 520px;
+}
+
+/* ============================================================
+   THE ATLAS — the filter rail, the map, the place panel
+   ============================================================
+
+   The atlas is a three-column layout: the rail on the left, the map
+   in the middle, the place panel on the right. Below 1080px the panel
+   moves under the map; below 860px the rail moves above it. The
+   columns are CSS grid, not flex, so the map can take the space
+   that is left over whatever the rail and the panel need.
+
+   The heights are EXPLICIT, not `h-full`: Tailwind is registered as a
+   Vite plugin without its CSS ever being imported, so no utility
+   class is emitted at all. (The same trap is documented on
+   .dish-map-frame below.) */
+
+.atlas-page {
+  padding: 32px 0 80px;
+}
+/* The page's own heading. The island below it is the interactive part;
+   this is the title a reader (and a crawler) sees first. */
+.atlas-page__header {
+  max-width: 760px;
+  margin: 0 0 20px;
+}
+.atlas-page__h1 {
+  margin: 0 0 6px;
+  font-size: 30px;
+  line-height: 1.15;
+}
+.atlas {
+  padding: 0 24px;
+}
+.atlas__grid {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 1180px) {
+  .atlas__grid {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+  .atlas__panel {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 860px) {
+  .atlas__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .atlas__rail,
+  .atlas__panel {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The map's own footnote. It sits UNDER the map, in the map's column,
+   so it reads as a caption on the map rather than as page furniture. */
+.atlas__map-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sub);
+}
+.atlas__loading {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--sub);
+}
+.atlas__error {
+  padding: 24px 0;
+  color: var(--sub);
+}
+
+/* ─── The view switcher (Map | List | Timeline) ─── */
+
+.atlas__views {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  justify-content: flex-end;
+}
+.atlas__view {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--sub);
+  background: var(--card);
+  text-decoration: none;
+}
+.atlas__view.is-current {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+}
+.atlas__view.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.atlas__view:hover:not(.is-current):not(.is-disabled) {
+  border-color: var(--ink);
+}
+
+/* ─── The filter rail ─── */
+
+.atlas-filters {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  padding: 20px;
+}
+.atlas-filters__title {
+  font-family: var(--display);
+  font-size: 20px;
+  margin: 0 0 16px;
+}
+.atlas-filters__field {
+  margin-bottom: 14px;
+}
+.atlas-filters__label {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sub);
+  margin-bottom: 5px;
+}
+.atlas-filters__input,
+.atlas-filters__select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.atlas-filters__group {
+  border: 0;
+  padding: 0;
+  margin: 18px 0 0;
+}
+.atlas-filters__legend {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sub);
+  padding: 0;
+  margin-bottom: 8px;
+}
+.atlas-filters__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 14px;
+}
+.atlas-filters__count {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--sub);
+}
+.atlas-filters__reset {
+  margin-top: 14px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--link);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ─── The place panel ─── */
+
+.place-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  padding: 20px;
+}
+.place-panel--empty {
+  color: var(--sub);
+  font-size: 14px;
+}
+.place-panel__hint {
+  margin: 0 0 10px;
+}
+.place-panel__title {
+  font-family: var(--display);
+  font-size: 20px;
+  margin: 0 0 6px;
+}
+.place-panel__kind {
+  display: block;
+  font-family: var(--body);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sub);
+  font-weight: 600;
+}
+.place-panel__name {
+  display: block;
+}
+.place-panel__counts {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.place-panel__tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.place-panel__tabs button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--sub);
+  cursor: pointer;
+}
+.place-panel__tabs button.is-current {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+  font-weight: 600;
+}
+.place-panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.place-panel__dish,
+.place-panel__thread {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.place-panel__dish:last-child,
+.place-panel__thread:last-child {
+  border-bottom: 0;
+}
+.place-panel__dish-name,
+.place-panel__thread-name {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.place-panel__dish-name:hover,
+.place-panel__thread-name:hover {
+  text-decoration: underline;
+}
+.place-panel__dish-region {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+}
+.place-panel__dish-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.45;
+}
+.place-panel__empty {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.5;
+  padding: 6px 0;
+}
+.place-panel__open {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 9px 16px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--card);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ─── The places directory (the atlas's list view) ─── */
+
+.places-list {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+.places-list__item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  background: var(--card);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.places-list__name {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.places-list__name:hover {
+  text-decoration: underline;
+}
+.places-list__count {
+  font-size: 13px;
+  color: var(--sub);
+  white-space: nowrap;
 }
 
 /* ============================================================
@@ -2102,118 +2498,185 @@ h4 {
   padding: var(--space-7) var(--page-pad-x) 0;
 }
 
-/* Full-bleed cover — always finished; never a spinner */
-.dish-cover-hero {
-  margin: 0;
-  width: 100%;
+/* ─── The in-page section nav (WP-C2) ─────────────────────────────
+   The nav's links are short labels in a small sans face, so their
+   text box is well under the 24x24 CSS px minimum of WCAG 2.2
+   SC 2.5.8 (Target Size, Minimum). axe-core measured them at
+   43x16 and reported "Target has insufficient size" on
+   /dishes/empanada.
+
+   The component itself has carried no stylesheet until now: it was
+   behind the GUS-238 pilot flag and never rendered, so nothing
+   revealed the defect. WP-C2 renders it, so WP-C2 owns the fix.
+
+   The fix is the repo's own --target-min token, applied as an
+   INLINE-BLOCK box with vertical padding — the same shape as the
+   .gst-locales__link fix above. The label's own size is unchanged;
+   only the hit area grows to meet the minimum. */
+.dsn {
+  margin: 0 0 var(--space-6);
 }
-.dish-cover-hero__frame {
+.dsn__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dsn__link {
+  display: inline-block;
+  min-height: var(--target-min);
+  min-width: var(--target-min);
+  line-height: var(--target-min);
+  color: var(--sub);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.dsn__link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+/* The current section is marked with aria-current AND a rule, so the
+   state is not carried by colour alone. */
+.dsn__link[aria-current="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}
+
+/* THE COVER — a 4:3 photograph beside the dish's title.
+ *
+ * It replaced a full-bleed 720px hero that sat in a dark frame until
+ * the page's JavaScript had run. Measured cold on 2026-11-19: the
+ * dark frame was on screen for 1.25s at 1440px and 2.5s at 390px.
+ *
+ * There is no dark frame here, so there is nothing to wait for. The
+ * image is visible as soon as it is painted, and `sizes` describes the
+ * box it actually occupies, so a phone asks for the 800w file instead
+ * of the 1536w one. */
+.dish-cover {
+  margin: 0;
+  align-self: start;
+}
+.dish-cover__frame {
   position: relative;
   width: 100%;
-  min-height: min(72vh, 720px);
-  height: clamp(420px, 62vw, 720px);
-  overflow: hidden;
-  background: #2a221c;
+  aspect-ratio: 4 / 3;
+  overflow: clip;
+  background: var(--paper-2, #f1ece4);
+  border: 1px solid var(--line, rgba(33, 28, 22, 0.12));
+  border-radius: 4px;
 }
-.dish-cover-hero__fallback {
+/* The <picture> wrapper must not become a box of its own: the frame
+   owns the 4:3 ratio, and the picture fills it. Without this the
+   <picture> is an inline box and the image escapes the frame. */
+.dish-cover__frame > picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dish-cover__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* No opacity gate and no scale transition. A photograph that fades
+     in reads as broken, and the dark frame it replaced was worse. */
+  opacity: 1;
+}
+
+/* The place mark, for a dish with no photograph. It is on paper, not
+   on a dark block: it is a placeholder, not a hero. */
+.dish-cover__mark {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(
-      120% 80% at 70% 20%,
-      rgba(176, 78, 41, 0.28),
-      transparent 55%
-    ),
-    linear-gradient(160deg, #3a2e24 0%, #1f1814 55%, #2c211a 100%);
-}
-.dish-cover-hero__fallback-inner {
-  position: absolute;
-  left: var(--page-pad-x);
-  right: var(--page-pad-x);
-  bottom: var(--space-8);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  max-width: 720px;
-  color: var(--accent-ink);
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--paper-2, #f1ece4);
+  color: var(--ink, #211c16);
 }
-.dish-cover-hero__code {
+.dish-cover__code {
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  opacity: 0.72;
+  opacity: 0.6;
 }
-.dish-cover-hero__place {
+.dish-cover__place {
   font-family: var(--mono);
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.85;
+  opacity: 0.75;
 }
-.dish-cover-hero__name {
+.dish-cover__name {
   font-family: var(--display);
-  font-size: clamp(40px, 7vw, 84px);
-  line-height: 0.95;
+  font-size: clamp(28px, 3.4vw, 44px);
+  line-height: 0.98;
   letter-spacing: -0.02em;
 }
-.dish-cover-hero__img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transform: scale(1.02);
-  transition:
-    opacity 0.7s ease,
-    transform 1.1s ease;
-}
-.dish-cover-hero__img.is-ready {
-  opacity: 1;
-  transform: scale(1);
-}
-.dish-cover-hero__veil {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    rgba(33, 28, 22, 0.45) 0%,
-    rgba(33, 28, 22, 0.08) 42%,
-    transparent 70%
-  );
-}
-.dish-cover-hero__cap {
+
+.dish-cover__cap {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-5);
-  flex-wrap: wrap;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: var(--space-4) var(--page-pad-x) 0;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-2);
   font-family: var(--mono);
-  font-size: 12px;
-  color: var(--sub);
-  line-height: 1.5;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--sub, #6b6052);
 }
-.dish-cover-hero__cap-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
+.dish-cover__cap-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
 }
-.dish-cover-hero__cap-meta em {
-  font-style: italic;
-  font-family: var(--body);
+.dish-cover__cap > span {
+  overflow-wrap: anywhere;
 }
-.dish-cover-hero__license {
+.dish-cover__cap-meta em {
+  font-style: normal;
+}
+.dish-cover__license {
+  font-family: var(--mono);
   letter-spacing: 0.04em;
-  /* No opacity. The caption is --sub on the page background, and at
-     0.85 the licence line fell to about 4.0:1 — under the 4.5
-     threshold for 12px text. --sub at full strength is 5.5-6.1:1.
-     The licence is already separated from the credit by the mono
-     face and the letter-spacing. */
+  /* NO opacity here.
+   *
+   * The licence tag is 10.5px, so it needs a 4.5:1 contrast ratio. The
+   * caption colour (--sub, #6b6052) on the paper gives 5.22:1 at full
+   * strength; `opacity: 0.85` blended it to #7f7568 and 3.84:1, which
+   * fails. The axe gate caught it on /dishes/empanada on 2026-11-19.
+   *
+   * The mono face already reads as a quiet tag on its own, so it does
+   * not need to be faded to stay quiet. */
+}
+
+/* THE OVERVIEW HEAD — title block and cover, side by side.
+ *
+ * On a wide screen the title sits left and the 4:3 photograph sits
+ * right. On a narrow screen the photograph comes first and the title
+ * follows it, because the photograph is what the reader came for. */
+.dish-overview-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  gap: var(--space-8);
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .dish-overview-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+  /* The photograph first on a narrow screen. */
+  .dish-overview-head .dish-cover {
+    order: -1;
+  }
 }
 
 .dish-origin-band {
@@ -2277,6 +2740,23 @@ h4 {
   letter-spacing: -1px;
   margin: 0 0 var(--space-5);
   color: var(--ink);
+}
+/* The name the dish carries at home (D21-13).
+
+   It sits directly under the H1, in the dish's own script. It is set
+   in the reading face rather than the display face, and a step down
+   from the title, so it reads as a second name for the same thing
+   rather than as a second title.
+
+   The `lang` attribute on the element does the real work: a screen
+   reader switches to the language's own pronunciation, and the
+   browser's own font fallback covers the script. */
+.dish-page .rec-native-name {
+  font-family: var(--body);
+  font-size: 26px;
+  line-height: 1.4;
+  color: var(--sub);
+  margin: -0.6em 0 var(--space-5);
 }
 .dish-page .rec-intro {
   font-size: 19px;
@@ -2426,11 +2906,13 @@ h4 {
   margin: 0;
   max-width: 380px;
 }
-.dish-page .world-list {
+.dish-page .world-list,
+.dish-content__section .world-list {
   display: flex;
   flex-direction: column;
 }
-.dish-page .world-item {
+.dish-page .world-item,
+.dish-content__section .world-item {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -2441,7 +2923,8 @@ h4 {
 .dish-page .world-item:last-child {
   border-bottom: none;
 }
-.dish-page .world-item:hover .wnm {
+.dish-page .world-item:hover .wnm,
+.dish-content__section .world-item:hover .wnm {
   color: var(--accent);
 }
 .dish-page .world-item .pin {
@@ -2452,14 +2935,16 @@ h4 {
   flex: 0 0 auto;
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
-.dish-page .world-item .wnm {
+.dish-page .world-item .wnm,
+.dish-content__section .world-item .wnm {
   font-family: var(--display);
   font-size: 20px;
   flex: 1;
   color: var(--ink);
   transition: color 0.14s;
 }
-.dish-page .world-item .wrg {
+.dish-page .world-item .wrg,
+.dish-content__section .world-item .wrg {
   font-size: 13px;
   color: var(--sub);
 }
@@ -2475,7 +2960,8 @@ h4 {
   position: sticky;
   top: 24px;
 }
-.dish-page .col-h {
+.dish-page .col-h,
+.dish-content__section .col-h {
   font-family: var(--display);
   font-size: 28px;
   font-weight: 400;
@@ -2489,11 +2975,13 @@ h4 {
   letter-spacing: 0.5px;
   margin-bottom: 18px;
 }
-.dish-page .ing-list {
+.dish-page .ing-list,
+.dish-content__section .ing-list {
   display: flex;
   flex-direction: column;
 }
-.dish-page .ing {
+.dish-page .ing,
+.dish-content__section .ing {
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -2503,7 +2991,8 @@ h4 {
 .dish-page .ing:last-child {
   border-bottom: none;
 }
-.dish-page .ing .qty {
+.dish-page .ing .qty,
+.dish-content__section .ing .qty {
   font-family: var(--mono);
   font-size: 13px;
   color: var(--accent);
@@ -2572,7 +3061,14 @@ h4 {
   border-radius: 999px;
 }
 .dish-page .step .stime b {
-  color: var(--accent);
+  /* --accent-dark, not --accent.
+     axe-core measured this badge on production at 4.13:1 -- #b04e29
+     on the --accent-soft ground (#efe1d4) at 11px -- which is under
+     the 4.5 WCAG AA threshold for body-size text. --accent-dark
+     (#94391e) measures 6.5:1 on the same ground and is the token the
+     palette already nominates for text. The badge is 11px, so it needs
+     the full 4.5, not the 3.0 that a large-text exception would give. */
+  color: var(--accent-dark);
   font-weight: 500;
 }
 
@@ -2598,6 +3094,19 @@ h4 {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+/* A citation is plain text that ends in a URL, and a URL is one
+   unbroken token. Without this the citation line is wider than a
+   390px viewport and the whole page scrolls sideways -- the
+   "578 px content width from unbroken credit URLs" the 2026-11-15
+   blueprint recorded. */
+.dish-page .source-card__cite {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.dish-page .source-card__cite a {
+  overflow-wrap: anywhere;
 }
 .dish-page .source-card {
   border: none;
@@ -2773,18 +3282,8 @@ h4 {
   .dish-page-inner {
     padding: var(--space-5) var(--page-pad-x-sm) 0;
   }
-  .dish-cover-hero__fallback-inner,
-  .dish-cover-hero__cap {
-    padding-left: var(--page-pad-x-sm);
-    padding-right: var(--page-pad-x-sm);
-  }
-  .dish-cover-hero__fallback-inner {
-    left: var(--page-pad-x-sm);
-    right: var(--page-pad-x-sm);
-  }
-  .dish-cover-hero__frame {
-    min-height: 56vh;
-    height: clamp(360px, 88vw, 560px);
+  .dish-cover__mark {
+    padding: var(--space-4);
   }
   .dish-page .rec-meta {
     flex-wrap: wrap;
@@ -5473,6 +5972,549 @@ body.nav-panel-open {
   }
 }
 
+/* ─── WP-C2 — the dish page, in the blueprint's order ───────────────────
+ *
+ * The mockup's page is a TABLE of facts and a SET OF EVIDENCE, not a
+ * story. The rules below follow the mockup literally:
+ *
+ *   · the facts table has NO outer border, NO vertical rules, and a
+ *     thin horizontal rule under each row;
+ *   · the connections columns have NO vertical rules between them;
+ *   · "Same family" is QUIETER than the other two column headings,
+ *     because it is a classification and not a relationship;
+ *   · the relationship marks are RED — a dotted line for a resemblance
+ *     and an arrow for an influence — and the classification has NONE.
+ *
+ * Every block below is rendered server-side (no client: directive), so
+ * the CSS has to survive without hydration. It is plain CSS for that
+ * reason, not Tailwind.
+ */
+
+/* ── The section shell ─────────────────────────────────────────────────── */
+
+.dish-content__section {
+  margin: var(--space-7) 0;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.dish-content__section > h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.dish-content__section > h2 + p {
+  margin: 0 0 var(--space-5);
+  color: var(--sub);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  max-width: 46rem;
+}
+
+/* "Where it belongs" — in the Astro page, above the map. */
+.dish-where {
+  margin: var(--space-7) 0;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.dish-where > h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.dish-where__lede {
+  margin: 0 0 var(--space-5);
+  max-width: 46rem;
+  line-height: 1.55;
+}
+
+/* ── 1. The facts table ────────────────────────────────────────────────── */
+
+.dish-facts {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: var(--space-4) 0 var(--space-6);
+}
+
+.dish-facts th,
+.dish-facts td {
+  padding: 9px 0;
+  /* The rule is BETWEEN rows: the last row has no rule under it. */
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+.dish-facts tr:last-child th,
+.dish-facts tr:last-child td {
+  border-bottom: 0;
+}
+
+.dish-facts__label {
+  /* The label column is narrow and the value column wide. */
+  width: 30%;
+  padding-right: 18px;
+  color: var(--sub);
+}
+
+.dish-facts__value {
+  color: var(--ink);
+}
+
+.dish-facts__link {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* The note under a value — "form, not ancestry", "not the same dish
+   as Musakka". It is a CAUTION, so it is quieter than the value and
+   never a link. */
+.dish-facts__note {
+  color: var(--sub);
+  font-style: italic;
+}
+
+/* The "UNVERIFIED" badge: a tiny outlined label, uppercase, mono. */
+.dish-facts__evidence {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sub);
+  vertical-align: 1px;
+}
+
+/* ── 2. The history claim rows ─────────────────────────────────────────── */
+
+.dish-history__lede {
+  margin: 0 0 var(--space-5);
+  color: var(--sub);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  max-width: 46rem;
+}
+
+.dish-history__claims {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.dish-history__claim {
+  display: grid;
+  grid-template-columns: minmax(8rem, 15rem) 1fr;
+  gap: 4px var(--space-5);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The claim's subject: the place and the date. */
+.dish-history__claimlabel {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--sub);
+  padding-top: 2px;
+}
+
+.dish-history__claimbody {
+  min-width: 0;
+}
+
+.dish-history__claimtext {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.dish-history__claimmeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.dish-history__sourcenote {
+  min-width: 0;
+}
+
+/* The empty state: a dish with no evidenced history says so. */
+.dish-history__empty {
+  padding: 14px 16px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.dish-history__empty p {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.dish-history__emptynote {
+  color: var(--sub) !important;
+  font-size: 0.85rem !important;
+}
+
+/* ── 3. The connections — three columns, NO vertical rules ────────────── */
+
+.dish-connections {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.dish-connections__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* The red mark that says "this is a RELATIONSHIP":
+   a dotted line for a resemblance, an arrow for an influence. */
+.dish-connections__mark {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.05em;
+}
+
+/* "Same family" is a CLASSIFICATION, not a relationship. So it gets
+   NO mark, and a quieter heading than the other two columns. That is
+   the A2 rule made visible — a reader must not mistake a family for
+   an ancestor or a cousin. */
+.dish-connections__heading--caps {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.dish-connections__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The empty state for a connection column (D21-11).
+
+   It sits where the entries would be, in the same column, so the
+   three columns stay comparable side by side. It is a quiet line,
+   not a card: the absence of a relationship is not a fact about the
+   dish as interesting as the relationships that are there. */
+.dish-connections__empty {
+  margin: 0;
+  padding: 12px 0;
+  color: var(--sub);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.dish-connections__entry {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 14px 16px;
+}
+
+.dish-connections__entry + .dish-connections__entry {
+  margin-top: 10px;
+}
+
+.dish-connections__name {
+  display: block;
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dish-connections__name:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dish-connections__place {
+  display: block;
+  margin: 3px 0 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.dish-connections__reason,
+.dish-connections__description {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--sub);
+}
+
+.dish-connections__description + .dish-connections__description {
+  margin-top: 6px;
+}
+
+/* ── 4. Ingredients and recipes, side by side ──────────────────────────── */
+
+.dish-content__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.dish-content__pair > * {
+  min-width: 0;
+}
+
+/* The pair's sections carry their own top rule, like every other
+   section — the grid is a LAYOUT, not a card. */
+.dish-content__pair > .dish-content__section {
+  margin-top: var(--space-7);
+}
+
+/* ── 5. The recipes block ──────────────────────────────────────────────── */
+
+.dish-recipes__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.dish-recipes__card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  background: var(--card);
+}
+
+.dish-recipes__title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dish-recipes__title:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dish-recipes__timing {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--sub);
+}
+
+.dish-recipes__empty {
+  padding: 14px 16px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.dish-recipes__emptytitle {
+  margin: 0 0 4px;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+.dish-recipes__emptybody {
+  margin: 0;
+  color: var(--sub);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+/* ── 6. The sources list ───────────────────────────────────────────────── */
+
+.dish-sources-block__note {
+  margin: var(--space-4) 0 0;
+  color: var(--sub);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+/* ── Narrow screens: the columns stack, in the SAME ORDER ─────────────── */
+
+@media (max-width: 860px) {
+  .dish-connections,
+  .dish-content__pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+@media (max-width: 620px) {
+  .dish-facts__label {
+    width: 38%;
+  }
+
+  .dish-history__claim {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .dish-history__claimlabel {
+    order: -1;
+  }
+}
+
+/* ── The sources list (WP-C2) ──────────────────────────────────────────── */
+
+.dish-content__section .src-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: dish-source;
+}
+
+.dish-content__section .src {
+  counter-increment: dish-source;
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 4px var(--space-3);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.dish-content__section .src:last-child {
+  border-bottom: 0;
+}
+
+.dish-content__section .src::before {
+  content: counter(dish-source);
+  grid-row: span 2;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--sub);
+  padding-top: 2px;
+}
+
+.dish-content__section .src__title {
+  color: var(--ink);
+}
+
+/* THE SOURCE TIER (D21-12).
+   The tier's public words sit above the source's title: the tier is
+   what the reader needs in order to read the title. It is set in the
+   small caps of the site's secondary text so it reads as a label and
+   not as another citation. */
+.dish-content__section .src__tier {
+  grid-column: 2;
+  color: var(--sub);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The Variants empty state (D21-11). An honest gap, set in the
+   secondary colour, and NOT italic -- the recipes empty state
+   already uses italics, and two different empty states should not
+   look like two different kinds of thing. */
+.dish-content__section .dish-variants-block__empty {
+  color: var(--sub);
+  margin: 0;
+}
+
+/* The Sources empty state (D21-11). The same treatment as the
+   Variants empty state: an honest gap, in the secondary colour,
+   NOT italic -- the recipes empty state is the one that apologises,
+   and this is not an apology, it is a fact about the record. */
+.dish-content__section .dish-sources-block__empty {
+  color: var(--sub);
+  margin: 0;
+}
+
+.dish-content__section .src__link {
+  grid-column: 2;
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+  font-size: 0.82rem;
+}
+
+.dish-content__section .src__note {
+  grid-column: 2;
+  color: var(--sub);
+  font-size: 0.82rem;
+}
+
+/* The pin beside a variant name. */
+.dish-content__section .world-item .pin {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+/* The section ledes, which the shared `h2 + p` rule does not reach
+   because the lede is not always the h2's next sibling. */
+.dish-connections-block__lede,
+.dish-variants-block__lede {
+  margin: 0 0 var(--space-5);
+  color: var(--sub);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  max-width: 46rem;
+}
+
+/* The column wrapper: a heading and a list, nothing else. */
+.dish-connections__column {
+  min-width: 0;
+}
+
+/* A sub-heading INSIDE a section — smaller than the section's own h2,
+   so the two levels do not compete. */
+.dish-content__section .col-h--sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sub);
+  margin: var(--space-5) 0 4px;
+}
+
 /* ─── WorldMap frame ───────────────────────────────────────────────────
  * Height must live here: Tailwind never sees class names inside
  * client:only islands, so h-[560px] was purged and the map collapsed to 0
@@ -5556,6 +6598,26 @@ body.nav-panel-open {
 .dish-map-origin-faint {
   color: #9ca3af;
   font-size: 0.75rem;
+}
+/*
+  THE DISCLOSURE UNDER THE MAP.
+
+  The map draws ONE point -- the dish's legacy origin value, which is
+  discovery data, not a reviewed claim. The line under the map tells
+  the reader so, in the site's own words, rather than letting a pin
+  under "Where it belongs" read as a settled fact.
+
+  It is styled like the legacy-origin warning block below it: muted
+  ink, a warm ground, a left rule. Same meaning, same register.
+*/
+.dish-map-disclosure {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--line-strong);
+  background: var(--card);
+  color: var(--sub);
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 .wm-view-toggle {
   position: absolute;
@@ -5812,6 +6874,17 @@ body.nav-panel-open {
   color: var(--sub);
   text-decoration: none;
   border-bottom: 1px solid var(--line);
+  /* The locale links are 13px text, which is 16px tall — under the
+     24px minimum target size (WCAG 2.2 SC 2.5.8).
+
+     axe-core measured the Hindi link on /dishes/empanada at 46.8px by
+     16px and reported "Target has insufficient size". The fix is the
+     repo's own --target-min token, applied as an INLINE-BLOCK box with
+     vertical padding, so the row's baseline alignment and the 10px gap
+     are unchanged and the link's hit area is 24px tall. */
+  display: inline-block;
+  min-height: var(--target-min);
+  line-height: 24px;
 }
 .gst-locales__link:hover,
 .gst-locales__suggested:hover {
@@ -6111,5 +7184,175 @@ body.nav-panel-open {
 
   .rel-legend__count {
     grid-area: count;
+  }
+}
+
+/* ─── THE EVIDENCE LABEL (WP-A2) ───────────────────────────────────────
+   ONE badge, used everywhere. The text is always present, so the
+   state is never carried by colour alone (WCAG 1.4.1). The DOT's
+   shape differs per label, so the four are separable in greyscale
+   and for a reader who cannot distinguish the hues. */
+.evidence-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.evidence-label__text {
+  font-weight: 600;
+}
+.evidence-label__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+/* Solid — the strongest claim. */
+.evidence-label__dot--solid {
+  background: currentColor;
+}
+/* Ring — one step down. */
+.evidence-label__dot--ring {
+  background: transparent;
+  border: 2px solid currentColor;
+}
+/* Split — half filled. The claim is in conflict. */
+.evidence-label__dot--split {
+  background: linear-gradient(to right, currentColor 50%, transparent 50%);
+  border: 1px solid currentColor;
+}
+/* Hollow — nothing behind it. */
+.evidence-label__dot--hollow {
+  background: transparent;
+  border: 1px dashed currentColor;
+}
+
+.evidence-label--documented {
+  color: var(--evidence-documented);
+}
+.evidence-label--likely {
+  color: var(--evidence-likely);
+}
+.evidence-label--disputed {
+  color: var(--evidence-disputed);
+  background: var(--evidence-disputed-bg);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.evidence-label--unverified {
+  color: var(--evidence-unverified);
+}
+
+/* The long meaning, for the evidence page. */
+.evidence-label__meaning {
+  display: block;
+  font-family: var(--body);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--sub);
+  font-weight: 400;
+  margin-top: 6px;
+  max-width: 62ch;
+}
+
+/* ─── THE RELATIONSHIP KEY (WP-A2) ───────────────────────────────────────
+   The three kinds, explained once.
+
+   The MARK is the carrier, not the colour: the association is a solid
+   teal dot, a resemblance is a dashed grey line, an influence is a
+   solid terracotta line with an arrowhead. A reader who cannot separate
+   the hues still reads the key and understands the map. */
+.relationship-key {
+  margin: 0 0 2.5rem;
+}
+.relationship-key__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.1rem;
+}
+.relationship-key__item {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 0 0.9rem;
+  align-items: start;
+}
+.relationship-key__mark {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.relationship-key__mark--association {
+  color: var(--association);
+}
+.relationship-key__mark--resembles {
+  color: var(--sub);
+}
+.relationship-key__mark--influence {
+  color: var(--influence);
+}
+.relationship-key__body {
+  min-width: 0;
+}
+.relationship-key__label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+.relationship-key__meaning {
+  display: block;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  max-width: 62ch;
+}
+.relationship-key__requires {
+  display: block;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--sub);
+  margin-top: 0.25rem;
+  max-width: 62ch;
+}
+.relationship-key__requires-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-right: 0.4em;
+}
+.relationship-key__more {
+  margin: 1.1rem 0 0;
+  font-size: 14px;
+}
+/* The compact form: the three marks and their names, in one strip. */
+.relationship-key--compact .relationship-key__list {
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  gap: 1.5rem;
+}
+.relationship-key--compact .relationship-key__item {
+  grid-template-columns: auto;
+  gap: 0.2rem;
+}
+@media (max-width: 640px) {
+  .relationship-key--compact .relationship-key__list {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
   }
 }

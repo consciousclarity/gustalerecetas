@@ -257,12 +257,81 @@ MIGRATION_0054=db/migrations/0054_ingredient_category_fk.sql
 # (the recipes schema), because recipe_ingredient_substitutes
 # references recipe_ingredients.
 MIGRATION_0055=db/migrations/0055_sourcing_availability.sql
+
+# 0061 is the INGREDIENT ALIASES table (migration 0061). It is the
+# mechanism behind the béchamel merge: a retired slug that must keep
+# resolving because it has a live public URL.
+MIGRATION_0061=db/migrations/0061_ingredient_aliases.sql
+
+# 0062 is the INGREDIENT SOURCING VOCABULARY (GUS-1108): the 21
+# reviewed ingredient rows the sourcing research attaches to. It is
+# additive -- it writes 21 rows into `ingredients` and touches
+# nothing else -- and it comes after 0055, because the availability
+# rows it exists for live in the tables 0055 creates.
+MIGRATION_0062=db/migrations/0062_ingredients_sourcing_vocabulary.sql
 MIGRATION_0041=db/migrations/0041_credential_role_separation.sql
 # 0049 adds `dishes.content_type` -- an EXPLICIT EDITORIAL field, with
 # no sync trigger (Alejandro's decision), and a verified backfill of the
 # nine drinks. It writes CONTENT rows (it backfills a column), so it
 # runs in the chain and not in the fixture seed.
 MIGRATION_0049=db/migrations/0049_content_type.sql
+# 0059 sets a ONE-LINE DESCRIPTION on the 56 FORM families that carry a
+# published dish and have no description. It writes CONTENT rows (the
+# descriptions), so it runs in the chain and not in the fixture seed.
+#
+# IT MUST RUN BEFORE 0058. 0058 sets `listed` from the description:
+# a FORM family is listed only when it has one. So the descriptions have
+# to be in place before the flag is computed, or 0058 would mark those
+# 56 families unlisted and take the family off every dish that uses it.
+#
+# It is numbered 0059 because 0058 is taken by the `listed` migration.
+# Two migrations must never share a number.
+MIGRATION_0059=db/migrations/0059_dish_families_descriptions.sql
+# 0058 adds `dish_families.listed` -- which families are part of the
+# PUBLISHED family vocabulary -- and deletes the single Musakka
+# `dish_variants` row whose slug collides with a published dish. It
+# writes CONTENT rows (the backfill) and deletes one row, so it runs in
+# the chain and not in the fixture seed.
+#
+# It is numbered 0058 rather than 0056 because PR #219 already claims
+# 0056 and 0057 for the ingredient alias table and the sourcing
+# vocabulary. Two migrations must never share a number.
+MIGRATION_0058=db/migrations/0058_dish_families_listed.sql
+
+# 0060 is WP-B2: it publishes the legacy associations as Unverified. It
+# MUST run after 0037 (which creates the rows) and after 238b (which
+# tightens the publication predicate it builds the union on).
+MIGRATION_0060=db/migrations/0060_legacy_associations_published.sql
+
+# 0063 RECORDS 0061 IN THE LEDGER. It writes exactly one row and
+# nothing else.
+#
+# 0061 was applied to live on 2026-11-19 but omitted its own
+# `INSERT INTO public.gus_migrations_applied`. An applied migration is
+# frozen (Rule 11), so the gap is closed in a NEW number rather than by
+# editing 0061.
+#
+# The number is 0063, not 0062: this migration was applied to live as
+# `0062_record_0061_in_the_ledger.sql` and then RENUMBERED, because
+# 0062 was already taken by `0062_ingredients_sourcing_vocabulary.sql`
+# (applied to live on 2026-11-11). Two migrations must never share a
+# number.
+#
+# It MUST run after 0060, because 0060 creates the ledger table in the
+# chain (and 0063 creates it with IF NOT EXISTS so it is also
+# self-contained).
+MIGRATION_0063=db/migrations/0063_record_0061_in_the_ledger.sql
+
+# 0065 is D4 — the recipe content model. It widens the
+# `recipe_sentences.field` CHECK with six more values (precondition,
+# key_moment, failure, variation, keeping, evidence) and adds a nullable
+# `recipes.recipe_layout jsonb` column.
+#
+# It is numbered 0065, not 0064: 0064 is the ledger reconciliation on
+# the branch `db/0064-reconcile-the-ledger`, which is not merged yet.
+# Two migrations must never share a number, and the unmerged one gets
+# the lower number because it was written first.
+MIGRATION_0065=db/migrations/0065_recipe_layout_and_sentence_fields.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -833,6 +902,121 @@ echo "--- the sourcing availability tables"
 run_pg -f - < "$MIGRATION_0055" >/tmp/m0055.log 2>&1 || { echo "FAILED: 0055"; grep -E 'ERROR|NOTICE' /tmp/m0055.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'INGREDIENT_SOURCING_AVAILABILITY_OK' /tmp/m0055.log | tail -1 || true
+
+# The family descriptions.
+#
+# 0059 sets a one-line description on the 56 FORM families that carry a
+# published dish and have none. It MUST run before 0058: 0058 computes
+# `listed` from the description, so the descriptions have to be in place
+# first, or those 56 families would be marked unlisted and every dish
+# using them would lose its family.
+echo "--- the family descriptions"
+run_pg -f - < "$MIGRATION_0059" >/tmp/m0059.log 2>&1 || { echo "FAILED: 0059"; grep -E 'ERROR|NOTICE' /tmp/m0059.log | tail -14; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E '0059: ok' /tmp/m0059.log | tail -1 || true
+
+# The listed families and the Musakka variant.
+#
+# 0058 adds `dish_families.listed` -- which families are part of the
+# PUBLISHED vocabulary -- and deletes the one Musakka `dish_variants`
+# row whose slug collides with a published dish. Its own assertions
+# run inside its transaction, so a failed proof rolls it back.
+echo "--- the listed families and the Musakka variant"
+run_pg -f - < "$MIGRATION_0058" >/tmp/m0058.log 2>&1 || { echo "FAILED: 0058"; grep -E 'ERROR|NOTICE' /tmp/m0058.log | tail -14; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E '0058: ok' /tmp/m0058.log | tail -1 || true
+
+# The legacy associations, published as Unverified.
+#
+# 0060 is WP-B2. It publishes the 2,713 rows ADR-004's backfill (0037)
+# created out of the legacy places & traditions fields, types them all
+# `legacy_unreviewed` (no source supports them, so calling them an
+# established tradition would assert a fact nothing backs), and adds the
+# ONE function the public reads through -- the union of the reviewed rule
+# and the legacy rule.
+#
+# It MUST run after 0037 (which creates the rows) and after 238b (which
+# tightens `published_associations_for_dish`), because it reads the
+# function 238b replaces and re-creates it as part of the union.
+echo "--- the legacy associations, published as Unverified"
+run_pg -f - < "$MIGRATION_0060" >/tmp/m0060.log 2>&1 || { echo "FAILED: 0060"; grep -E 'ERROR|NOTICE' /tmp/m0060.log | tail -14; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E '0060: ok' /tmp/m0060.log | tail -1 || true
+
+# ── 0061: the ingredient aliases table ──────────────────────────────
+#
+# The alias mechanism behind the béchamel merge: a retired slug keeps
+# resolving, because it has a live public URL. Strictly additive -- one
+# new table and at most one alias row.
+#
+# It is numbered 0061 so it sorts AFTER the migrations live has already
+# applied (0058, 0059, 0060): an applied migration is frozen, so its
+# number cannot be reused by a migration that has not run yet.
+#
+# It depends on nothing except `ingredients`, so it can run at the end
+# of the chain.
+echo "--- the ingredient aliases table"
+run_pg -f - < "$MIGRATION_0061" >/tmp/m0061.log 2>&1 || { echo "FAILED: 0061"; grep -E 'ERROR|NOTICE' /tmp/m0061.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'INGREDIENT_ALIASES_OK' /tmp/m0061.log | tail -1 || true
+
+# ── 0062: the ingredient sourcing vocabulary ─────────────────────────
+#
+# The 21 reviewed ingredient rows (GUS-1108), all `draft`. It is
+# additive -- it writes 21 rows into `ingredients` and touches nothing
+# else -- and it comes after 0055, because the availability rows it
+# exists for live in the tables 0055 creates.
+echo "--- the ingredient sourcing vocabulary"
+run_pg -f - < "$MIGRATION_0062" >/tmp/m0062.log 2>&1 || { echo "FAILED: 0062"; grep -E 'ERROR|NOTICE' /tmp/m0062.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E '0062: all 6 proofs passed' /tmp/m0062.log | tail -1 || true
+# ── 0063: record 0061 in the ledger ───────────────────────────────────
+#
+# 0061 was applied to live on 2026-11-19 without writing its own ledger
+# row. An applied migration is frozen, so the gap is closed here rather
+# than by editing 0061.
+#
+# It writes ONE row (the ledger entry for 0061) and nothing else, and
+# its P4 proof checks that the alias table 0061 created still holds
+# exactly its one row -- a ledger migration must not disturb the data.
+#
+# The number is 0063, not 0062: this migration was applied to live as
+# `0062_record_0061_in_the_ledger.sql` and then RENUMBERED, because
+# 0062 was already taken by `0062_ingredients_sourcing_vocabulary.sql`
+# (applied to live on 2026-11-11). Two migrations must never share a
+# number.
+echo "--- record 0061 in the ledger"
+run_pg -f - < "$MIGRATION_0063" >/tmp/m0063.log 2>&1 || { echo "FAILED: 0063"; grep -E 'ERROR|NOTICE' /tmp/m0063.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS_LEDGER_0061_OK' /tmp/m0063.log | tail -1 || true
+
+# ── 0065: D4, the recipe content model ─────────────────────────────────
+#
+# Widens the `recipe_sentences.field` CHECK with six more values and adds
+# a nullable `recipes.recipe_layout jsonb` column. Additive: nothing is
+# dropped, renamed or retyped, and the column stays NULL until the writer
+# fills it -- so a recipe written before this migration keeps rendering
+# from the scalar columns alone.
+#
+# It is numbered 0065, not 0064: 0064 is the ledger reconciliation on
+# the branch `db/0064-reconcile-the-ledger`, which is not merged yet.
+# Two migrations must never share a number.
+echo "--- the recipe content model (D4)"
+run_pg -f - < "$MIGRATION_0065" >/tmp/m0065.log 2>&1 || { echo "FAILED: 0065"; grep -E 'ERROR|NOTICE' /tmp/m0065.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'D4_MIGRATION_PROOFS' /tmp/m0065.log | tail -1 || true
+
+# The D4 CONSTRAINT TESTS, against the schema the chain produces.
+#
+# They assert that all nine sentence fields are ACCEPTED, that a value
+# outside the vocabulary is still REFUSED, that the layout column is
+# jsonb and nullable, and that the fixtures were cleaned up. They refuse
+# to run against a database that is not marked disposable.
+echo "--- the D4 constraint tests"
+run_pg -v ON_ERROR_STOP=1 -f - < scripts/test_recipe_d4_schema.sql >/tmp/d4_constraints.log 2>&1 \
+  || { echo "FAILED: the D4 constraint tests"; grep -E 'FAIL|ERROR' /tmp/d4_constraints.log | head -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'D4_SCHEMA_TESTS' /tmp/d4_constraints.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

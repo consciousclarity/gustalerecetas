@@ -1,0 +1,291 @@
+---
+/**
+ * THE HOME MAP — one thread, on a world map.
+ *
+ * WHAT IT IS
+ * ----------
+ * The mockup's hero shows a muted world map with a thread's route drawn
+ * across it — not the whole atlas. A home page that opens with every
+ * pin on earth opens with nothing; one thread's route says what the
+ * site is FOR and asks the reader to follow it.
+ *
+ * WHY IT IS AN ASTRO COMPONENT AND NOT AN ISLAND
+ * -----------------------------------------------
+ * The old home page's map was MapLibre — a WebGL globe with a worker
+ * and tile requests. That is a heavy thing to load on the most-visited
+ * page, and the mockup does not want interactivity in the hero: it
+ * wants a quiet picture of a route.
+ *
+ * So this is a STATIC SVG, rendered at build time from the same
+ * projection and the same Natural Earth asset the site's existing
+ * `HeroDensityMap` uses (`/hero-world-land.svg#land`). It costs one
+ * inline `<svg>`, no worker, no tiles, and it is in the HTML before
+ * any JavaScript runs.
+ *
+ * THE MARKERS
+ * -----------
+ * The mockup's markers are NUMBERED CLUSTERS: one marker per place,
+ * carrying the number of the thread's dishes there. That is the honest
+ * rendering — the thread has a handful of dishes and a handful of
+ * places, and plotting one dot per dish would show the same place
+ * twice and imply two separate findings.
+ *
+ * THE ROUTE
+ * ---------
+ * The route line runs through the markers in the order the thread's
+ * dishes reach them — the order the lineage lists them. A line whose
+ * order is arbitrary claims a journey the data does not support.
+ */
+
+export interface MapPlace {
+  /** The place's name — "Indonesia", "United Kingdom". */
+  name: string;
+  lat: number;
+  lng: number;
+  /** How many of the thread's dishes belong here. */
+  count: number;
+  /** The dishes, for the marker's tooltip. */
+  dishNames: string[];
+}
+
+export interface Props {
+  places: MapPlace[];
+  /**
+   * The route, as an ordered list of place names.
+   *
+   * The route is the SOURCED INFLUENCES the thread's transmission
+   * actually passed through — see `lib/public-relationship.ts`. It is
+   * NOT every place the thread's dishes belong to: a dish that is a
+   * cousin, or that has no sourced chapter, contributes a MARKER but
+   * not a STOP.
+   *
+   * The line follows the route EXACTLY. A line that visits a subset of
+   * the markers in a stated order is a claim about a journey, and the
+   * claim has to be the same one the caption makes — so the two come
+   * from the same stops, and the line is drawn through those and only
+   * those.
+   *
+   * When the route is empty there is no journey to draw, and no line is
+   * drawn at all. Drawing a line through the markers' own order would
+   * claim a journey the data does not support.
+   */
+  route?: string[];
+}
+
+const { places, route = [] } = Astro.props;
+
+// The projection. The SAME frame as `/hero-world-land.svg`, so the
+// coastline and the markers agree.
+const W = 1000;
+const LAT_TOP = 84;
+const LAT_BOTTOM = -56;
+const H = (W * (LAT_TOP - LAT_BOTTOM)) / 360;
+
+function project(lon: number, lat: number): { x: number; y: number } {
+  return {
+    x: ((lon + 180) / 360) * W,
+    y: ((LAT_TOP - lat) / (LAT_TOP - LAT_BOTTOM)) * H,
+  };
+}
+
+// The markers. A place outside the frame's latitude band is dropped
+// rather than plotted at a guessed position.
+const markers = places
+  .filter((p) => p.lat >= LAT_BOTTOM && p.lat <= LAT_TOP)
+  .map((p) => ({ ...p, ...project(p.lng, p.lat) }));
+
+// The route order, applied to the markers.
+//
+// THE LINE FOLLOWS THE ROUTE EXACTLY
+// ----------------------------------
+// The markers are the thread's PLACES — every dish's origin, including
+// the cousins'. The route is the journey the sourced transmission
+// actually took, and it is usually SHORTER.
+//
+// So a marker can be one of two things:
+//
+//   a STOP — its place is named in the route. The line passes through
+//            it, in the route's order.
+//   a MARKER ONLY — the place is not on the route. It is still shown,
+//            because a marker is a position and not a claim, but the
+//            line does NOT pass through it.
+//
+// The old code fell back to "the markers' own order" when the route
+// did not name every marker. That fallback drew a line through the
+// cousins' origins — Hungary, Morocco, South Korea — and so the map
+// asserted the same wrong journey the caption did. The fallback is
+// gone: a line is a claim, and a claim has to be the sourced one.
+//
+// A route place with no marker (no usable coordinate) is skipped: the
+// line connects the places it CAN draw, and the caption names all of
+// them. The caption is the precise claim; the line is the drawing of
+// it.
+const routeStops = route
+  .map((name) => markers.find((m) => m.name === name))
+  .filter((m): m is (typeof markers)[number] => m !== undefined);
+
+const onRoute = new Set(routeStops.map((m) => m.name));
+
+// The line's points, in the route's order.
+const routePoints = routeStops.map((m) => `${m.x},${m.y}`).join(" ");
+
+// ─── DE-COLLISION ──────────────────────────────────────────────────────
+//
+// Two markers can be close enough to touch: Portugal (a stop) and
+// Morocco (a place) are 15px apart on this map, and a marker is 22px
+// wide, so their discs overlap and the reader sees one blob instead of
+// two places.
+//
+// The offset is a DRAWING fix, not a data fix. The place's real
+// coordinates stay in the data; only the drawn position moves, by a
+// few pixels, and only far enough to clear the marker it collides
+// with.
+//
+// A STOP IS NEVER MOVED. The stop is the claim — its position is where
+// the sourced transmission happened, and the line points at it. So
+// when a place collides with a stop, the PLACE is the thing that
+// yields.
+//
+// The nudge is small and in one direction: down and to the right,
+// away from the stop. That keeps the change legible as "these two are
+// neighbours" rather than "these two are the same place".
+const MARKER_R = 11;
+const MIN_GAP = MARKER_R * 2 + 3;
+
+const drawn = markers.map((m) => ({ ...m }));
+
+for (const stop of routeStops) {
+  for (const m of drawn) {
+    if (m.name === stop.name) continue;
+    if (onRoute.has(m.name)) continue;
+    const dx = m.x - stop.x;
+    const dy = m.y - stop.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance >= MIN_GAP) continue;
+
+    // Push it out along the line from the stop to the place. If the
+    // place is exactly on the stop, push it down-right — there is no
+    // direction to prefer.
+    const unitX = distance < 0.01 ? 0.7 : dx / distance;
+    const unitY = distance < 0.01 ? 0.7 : dy / distance;
+    m.x = stop.x + unitX * MIN_GAP;
+    m.y = stop.y + unitY * MIN_GAP;
+  }
+}
+
+const label = `A world map showing ${markers.length} places on a thread's route, with the number of dishes at each.`;
+---
+
+{
+  markers.length > 0 ? (
+    <figure class="home-map">
+      <svg
+        class="home-map__svg"
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="xMidYMid meet"
+        role="img"
+        aria-label={label}
+      >
+        <use href="/hero-world-land.svg#land" class="home-map__land" />
+
+        {routeStops.length > 1 ? (
+          <polyline points={routePoints} class="home-map__route" fill="none" />
+        ) : null}
+
+        {drawn.map((m) => (
+          <g
+            class:list={[
+              "home-map__marker",
+              onRoute.has(m.name) ? "home-map__marker--stop" : "home-map__marker--place",
+            ]}
+          >
+            <circle cx={m.x} cy={m.y} r="11" class="home-map__marker-disc" />
+            <text x={m.x} y={m.y} class="home-map__marker-count">
+              {m.count}
+            </text>
+            <title>{`${m.name} — ${m.dishNames.join(", ")}`}</title>
+          </g>
+        ))}
+      </svg>
+      <figcaption class="home-map__credit">
+        Mockup basemap: Natural Earth
+      </figcaption>
+    </figure>
+  ) : null
+}
+
+<style>
+  /* The map's colours are the site's: --water and --land are defined in
+     global.css for exactly this asset, and --association is the colour
+     the site already uses for "a place a dish is connected to". */
+  .home-map {
+    margin: 0;
+  }
+
+  .home-map__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--water, #efe7d5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+
+  .home-map__land {
+    fill: var(--land, #e2d2b4);
+    stroke: var(--landstroke, rgba(33, 28, 22, 0.16));
+    stroke-width: 0.8;
+  }
+
+  .home-map__route {
+    stroke: var(--influence, #94391e);
+    stroke-width: 1.8;
+    stroke-dasharray: 6 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .home-map__marker-disc {
+    fill: var(--association, #1f5c5a);
+    stroke: var(--card, #fbf8f1);
+    stroke-width: 2;
+  }
+
+  /* A STOP — a place the sourced transmission passed through. It is
+     filled with the influence colour, so it reads as part of the route
+     line. */
+  .home-map__marker--stop .home-map__marker-disc {
+    fill: var(--influence, #94391e);
+  }
+
+  /* A PLACE ONLY — a dish belongs here, but the route does not pass
+     through here. It is shown in the association colour and is
+     deliberately quieter, so the reader can see the thread's places
+     without the map asserting a journey through them. */
+  .home-map__marker--place .home-map__marker-disc {
+    fill: var(--association, #1f5c5a);
+    opacity: 0.62;
+  }
+
+  .home-map__marker-count {
+    fill: var(--card, #fbf8f1);
+    font-family: var(--display);
+    font-size: 11px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  .home-map__credit {
+    margin-top: 6px;
+    font-size: 12px;
+    /* CONTRAST, NOT FADING.
+       The credit was 11px of --sub at 0.8 opacity, which fell under
+       the contrast threshold and failed the axe gate. The credit is
+       small print about where the basemap came from -- it should be
+       quiet, not unreadable. --sub at full strength on --paper is
+       the quietest colour that still passes. */
+    color: var(--sub);
+  }
+</style>
