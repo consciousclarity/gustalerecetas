@@ -1386,6 +1386,41 @@ jobs:
             -f db/migrations/0063_record_0061_in_the_ledger.sql 2>&1 | tee /tmp/m0063.log
           bash scripts/check-ci-markers.sh "the 0063 ledger row" "GUS_LEDGER_0061_OK" /tmp/m0063.log
 
+      # ── 0065: D4, the recipe content model ─────────────────────────────
+      #
+      # Widens the `recipe_sentences.field` CHECK with six more values and
+      # adds a nullable `recipes.recipe_layout jsonb` column. Additive:
+      # nothing is dropped, renamed or retyped, and the column stays NULL
+      # until the writer fills it -- so a recipe written before this
+      # migration keeps rendering from the scalar columns alone.
+      #
+      # It is numbered 0065, not 0064: 0064 is the ledger reconciliation
+      # on the branch `db/0064-reconcile-the-ledger`, which is not merged
+      # yet. Two migrations must never share a number.
+      #
+      # It is HERE, and not further down, because it has to run after 0063
+      # and before the per-dish backfill assertions: the backfill gate
+      # reads the schema this migration creates.
+      - name: Apply the D4 recipe content model
+        run: |
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/0065_recipe_layout_and_sentence_fields.sql 2>&1 | tee /tmp/m0065.log
+          bash scripts/check-ci-markers.sh "the D4 recipe content model" "D4_MIGRATION_PROOFS" /tmp/m0065.log
+
+      # The D4 CONSTRAINT TESTS, against the schema the chain produces.
+      #
+      # They assert that all nine sentence fields are ACCEPTED, that a
+      # value outside the vocabulary is still REFUSED, that the layout
+      # column is jsonb and nullable, and that the fixtures were cleaned
+      # up. They refuse to run against a database that is not marked
+      # disposable.
+      - name: Assert the D4 constraint tests
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f scripts/test_recipe_d4_schema.sql 2>&1 | tee /tmp/d4_constraints.log
+          bash scripts/check-ci-markers.sh "the D4 constraint tests" "D4_SCHEMA_TESTS" /tmp/d4_constraints.log
+
       - name: Assert the atlas backfill per dish
         run: |
           set -o pipefail
