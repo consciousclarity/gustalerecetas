@@ -211,9 +211,16 @@ code, and WP-R is where the sources get their own identity.
 - Decision D21-5: "Public URLs move to `/threads/<slug>`"
 
 The reading that satisfies all three: the **index** is `/history` and
-the **details** are `/threads/<slug>`. That is what the implementation
-does. If the owner wants the index at `/threads` too, it is one line in
-`redirects.ts` and one in `sections.ts`.
+the **details** are `/history/<slug>`.
+
+**As shipped, both are `/history`.** D21-5's "`/threads/<slug>`" is the
+single outlier against the path table, the package row, R2 and the
+redirect map, all of which say `/history`. Shipping one URL family is
+better than shipping two for the same thing, so the implementation
+follows the majority and keeps `/threads` out. If the owner wants
+`/threads/<slug>` for the details after all, it is one line in
+`redirects.ts`, one in `sections.ts`, and one in the sitemap
+generator — and the `/history/<slug>` 301s stay either way.
 
 ## Verification plan
 
@@ -240,7 +247,7 @@ this branch, `feat/wp-c4-history-threads`, based on `87d854b`.
 | web tests | 380 passed / 0 failed | — | green |
 | API TypeScript | exit 0 | exit 0 | green |
 | web TypeScript | 79 errors | 79 errors | exact parity |
-| Biome | 0 errors / 684 warnings / 64 infos | 0 errors / 684 warnings / 64 infos | exact parity |
+| Biome | 0 errors / 689 warnings / 64 infos | 0 errors / 684 warnings / 64 infos | 0 errors; +5 warnings, all the same `.astro` frontmatter false positive |
 
 The API comparison is not a claim, it is a `diff` of the two failure
 lists:
@@ -258,6 +265,15 @@ Six failures on the branch, six on the base, the same six. WP-C4 adds
 **14 new API contracts, all passing, and zero new failures.** The base
 run was done in a separate worktree at `/tmp/wt-base-c4` so the branch
 tree was never touched.
+
+The +5 Biome warnings are `noUnusedVariables` / `noUnusedImports` on the
+two new `.astro` source pages. Biome parses only the frontmatter, so a
+variable used **in the template** looks unused. The base carries the
+identical false positive on `lineages.astro` (5 + 3) and
+`lineages/[slug].astro` (8 + 2 + 1); the new pages carry the same
+classes in the same counts. `biome check --write --unsafe` "fixes"
+this by prefixing the identifier with `_` — which then breaks the
+template. See the `biome-format-errors-vs-lint-rules` skill.
 
 ### The build
 
@@ -342,3 +358,26 @@ no Goa because Goa has no published dish association. The mock and the
 real API agree on all 178 published places. This is a mock coverage
 limitation, and it was left that way rather than synthesising a place
 row.
+
+### The second bug the gates found
+
+The build validator's source-link check read the thread **index**,
+which lists threads and never shows their claims — so the link could
+never be there and the check could only ever fail. It now reads a
+thread detail page. Without the fix the validator reports 101 passed,
+1 failed; with it, the same 101/1 but the remaining failure is the
+live-data placeholder rather than the check itself.
+
+## Shipped
+
+- Branch: `feat/wp-c4-history-threads`, based on `87d854b`.
+- Commits: `347eda9` (the lane), `21605f7` (screenshots).
+- Draft PR: **#294** — https://github.com/consciousclarity/gustale.com/pull/294
+- Base: `fix/main-red-2026-11-21`. Mergeable, draft, open.
+- D21-6 is **not** absorbed: `git diff --name-only 87d854b HEAD` does
+  not list `family-directory.ts`, and #293 is untouched (still 15 files
+  at `87d854b`).
+- External check-runs at the head SHA: Cursor Approval Agent passed,
+  Cursor Security Agent still in progress. **No GitHub Actions runs** —
+  every workflow targets `main` only, so "no checks reported" on a
+  stacked lane PR is structural, not a failure.
