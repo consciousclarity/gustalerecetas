@@ -928,6 +928,14 @@ export interface MapConnection {
   directionKnown: boolean;
   reason: string | null;
   strength: number;
+  /**
+   * Whether a source backs this connection.
+   *
+   * FALSE does not mean the connection is false. It means it is an
+   * editor's assertion that has no published evidence behind it yet --
+   * a normal state, and one the reader can filter on.
+   */
+  hasSource: boolean;
   from: MapConnectionEndpoint;
   to: MapConnectionEndpoint;
 }
@@ -939,8 +947,23 @@ export interface MapConnectionsResponse {
   byRelationship: Record<string, number>;
 }
 
-export function getAtlasConnections(): Promise<MapConnectionsResponse> {
-  return request<MapConnectionsResponse>("/api/atlas/connections");
+/**
+ * The map's connections.
+ *
+ * `sourceOnly` asks the API for the connections a source backs. It is
+ * a SERVER-side filter, so the count that comes back is the count of
+ * what the reader will actually see -- the legend never has to
+ * subtract anything itself.
+ */
+export function getAtlasConnections(
+  options: { sourceOnly?: boolean } = {},
+): Promise<MapConnectionsResponse> {
+  const params = new URLSearchParams();
+  if (options.sourceOnly) params.set("sourceOnly", "true");
+  const qs = params.toString();
+  return request<MapConnectionsResponse>(
+    `/api/atlas/connections${qs ? `?${qs}` : ""}`,
+  );
 }
 
 // ─── The place (GET /api/places/:slug) ──────────────────────────────────
