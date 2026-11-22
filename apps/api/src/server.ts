@@ -30,6 +30,7 @@ import { registerMediaRoutes } from "./routes/media.js";
 import { registerPlaceRoutes } from "./routes/places.js";
 import { registerRecipeRoutes } from "./routes/recipes.js";
 import { registerSearchRoutes } from "./routes/search.js";
+import { registerSourceRoutes } from "./routes/sources.js";
 import { registerTaxonomyRoutes } from "./routes/taxonomy.js";
 import { registerTaxonomyFamilyRoutes } from "./routes/taxonomy-family.js";
 import { registerTranslationReviewRoutes } from "./routes/translation-review.js";
@@ -128,6 +129,7 @@ export async function buildServer(): Promise<FastifyInstance> {
   await app.register(registerDishMediaRoutes);
   registerDashboardRoutes(app);
   registerSearchRoutes(app);
+  registerSourceRoutes(app);
 
   // Graceful shutdown
   const shutdown = async (signal: string): Promise<void> => {

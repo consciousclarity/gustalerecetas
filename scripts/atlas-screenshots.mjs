@@ -88,7 +88,7 @@ const PAGES = [
   },
   {
     name: "history",
-    url: "/lineages",
+    url: "/history",
     ready: "h1",
     expect: ["History & connections"],
   },

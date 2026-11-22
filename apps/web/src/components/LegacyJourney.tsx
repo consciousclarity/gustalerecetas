@@ -116,8 +116,8 @@ export function LegacyJourney({
       {primaryLineage && (
         <p className="dj__lineage">
           Part of the{" "}
-          <a href={`/lineages/${primaryLineage.slug}`}>{primaryLineage.name}</a>{" "}
-          lineage.
+          <a href={`/history/${primaryLineage.slug}`}>{primaryLineage.name}</a>{" "}
+          thread.
         </p>
       )}
     </section>

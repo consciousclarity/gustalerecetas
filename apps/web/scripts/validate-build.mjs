@@ -68,6 +68,16 @@ const origin =
 // still have a valid sitemap, correct canonicals, the right robots
 // rules, and no /map on the recipes domain.
 const SCOPED_BUILD = Boolean(process.env.PUBLIC_BUILD_DISH_LIMIT?.trim());
+
+/**
+ * A claim's source link on a thread page.
+ *
+ * The pattern has to be written WITHOUT a leading slash: the markup is
+ * `href="/sources/<uuid>"`, so a pattern starting `/href=` would look
+ * for a slash that is not there and would never match — which looks
+ * exactly like "the page has no source links".
+ */
+const SOURCE_LINK_RE = /href="\/sources\/[0-9a-f-]{36}"/;
 const SCOPE_LIMIT = SCOPED_BUILD
   ? Number.parseInt(process.env.PUBLIC_BUILD_DISH_LIMIT.trim(), 10)
   : null;
@@ -174,7 +184,8 @@ function countOccurrences(html, needle) {
 const placesPath = `${DIST}places/index.html`;
 const atlasPath = `${DIST}atlas/index.html`;
 const familiesPath = `${DIST}families/index.html`;
-const lineagesPath = `${DIST}lineages/index.html`;
+// WP-C4: the thread index moved from /lineages to /history.
+const lineagesPath = `${DIST}history/index.html`;
 
 const [placesHtml, atlasHtml, familiesHtml, lineagesHtml] = await Promise.all([
   read(placesPath),
@@ -187,7 +198,7 @@ const [placesHtml, atlasHtml, familiesHtml, lineagesHtml] = await Promise.all([
 check("/places page exists", await exists(placesPath), placesPath);
 check("/atlas page exists", await exists(atlasPath), atlasPath);
 check("/families page exists", await exists(familiesPath), familiesPath);
-check("/lineages page exists", await exists(lineagesPath), lineagesPath);
+check("/history page exists", await exists(lineagesPath), lineagesPath);
 
 // The retired routes are NOT built. If they are, the redirect map is
 // not what the reader gets, and there are two pages claiming the same
@@ -375,9 +386,9 @@ check(
   "missing /ingredients in the nav",
 );
 check(
-  "nav includes History → /lineages",
-  countOccurrences(placesHtml, 'href="/lineages"') >= 1,
-  "missing /lineages in the nav",
+  "nav includes History → /history",
+  countOccurrences(placesHtml, 'href="/history"') >= 1,
+  "missing /history in the nav",
 );
 // The retired entry: "Dish origins → /regions" was never a section, and
 // WP-C3 retired the route itself. The list view is /places.
@@ -486,24 +497,68 @@ check(
   `only ${familyDirCards} family cards`,
 );
 
-// ─── 7. /lineages keeps cards + confidence + detail links ──────────────────
+// ─── 7. /history keeps cards + confidence + detail links ───────────────────
 const lineageCards = countOccurrences(lineagesHtml, "lin-card");
 checkFullBuild(
-  "/lineages renders lineage cards",
+  "/history renders thread cards",
   lineageCards >= MIN_DISTINCT_FILTERS,
-  `only ${lineageCards} lineage cards`,
+  `only ${lineageCards} thread cards`,
 );
 checkFullBuild(
-  "/lineages links to /lineages/:slug",
-  /href="\/lineages\/[^"]+"/.test(lineagesHtml ?? ""),
-  "missing lineage detail links",
+  "/history links to /history/:slug",
+  /href="\/history\/[^"]+"/.test(lineagesHtml ?? ""),
+  "missing thread detail links",
 );
 checkFullBuild(
-  "/lineages keeps confidence labels",
+  "/history keeps confidence labels",
   /Documented|Likely related|Possible influence|Uncertain|Parallel evolution/.test(
     lineagesHtml ?? "",
   ),
   "confidence labels missing",
+);
+// WP-C4: the OLD path must not be built. A page at /lineages alongside
+// a 301 to /history would be two pages claiming the same content.
+check(
+  "/lineages is no longer built",
+  !(await exists(`${DIST}lineages/index.html`)),
+  "lineages/index.html still exists",
+);
+
+// ─── 7b. /sources — Journey 4's last leg ──────────────────────────────────
+//
+// The thread page renders the claim, its evidence label and its
+// source. The source page then shows what else that source supports.
+// Without /sources, Journey 4 dead-ends at the source title.
+const sourcesIndexHtml = await read(`${DIST}sources/index.html`);
+check(
+  "/sources page exists",
+  await exists(`${DIST}sources/index.html`),
+  `${DIST}sources/index.html`,
+);
+
+// The source page must be reachable from a thread page's claim. The
+// claim's source title links to /sources/<id>. This is checked on a
+// THREAD PAGE, not on the thread index: the index lists threads and
+// never shows their claims, so the link cannot be there.
+const aThreadHtml = await read(`${DIST}history/curry-spiced-stew/index.html`);
+check(
+  "a thread detail page exists",
+  await exists(`${DIST}history/curry-spiced-stew/index.html`),
+  `${DIST}history/curry-spiced-stew/index.html`,
+);
+check(
+  "a thread claim links to its source page",
+  SOURCE_LINK_RE.test(aThreadHtml ?? ""),
+  "no thread claim links to /sources/<id>",
+);
+
+// The source INDEX must not be an empty shell: it needs the page
+// shell at least. (The mock has no sources, so the empty state is
+// legitimate — what must not happen is a missing page.)
+checkFullBuild(
+  "/sources renders its empty state or its list",
+  /src-empty|src-list/.test(sourcesIndexHtml ?? ""),
+  "neither the empty state nor the list rendered",
 );
 
 // ─── 8. Taxonomy isolation: no cross-contamination of filter axes ──────────

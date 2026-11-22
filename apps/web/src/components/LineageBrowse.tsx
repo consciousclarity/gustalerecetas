@@ -145,8 +145,8 @@ export function LineageBrowse({
     failed: false,
     count: visible.length,
     query: state.q || chips.map((c) => c.value).join(", "),
-    noun: "lineage",
-    nounPlural: "lineages",
+    noun: "thread",
+    nounPlural: "threads",
   });
 
   return (
@@ -158,13 +158,13 @@ export function LineageBrowse({
         <div className="browse-toolbar-row">
           <div className="browse-search">
             <label className="browse-search-sr" htmlFor="lin-browse-search">
-              Search lineages
+              Search threads
             </label>
             <input
               id="lin-browse-search"
               type="search"
               className="browse-search-field"
-              placeholder="Search lineages, techniques, regions…"
+              placeholder="Search threads, techniques, regions…"
               value={state.q}
               onChange={(e) => setState((s) => ({ ...s, q: e.target.value }))}
               autoComplete="off"
@@ -226,7 +226,7 @@ export function LineageBrowse({
           className="browse-filters-panel"
           hidden={!open}
           role="region"
-          aria-label="Advanced lineage filters"
+          aria-label="Advanced thread filters"
         >
           <div className="browse-filter-grid">
             <label>
@@ -353,7 +353,7 @@ export function LineageBrowse({
               />
             </header>
             <h2 className="lin-card__title">
-              <a href={`/lineages/${lin.slug}`}>{lin.name}</a>
+              <a href={`/history/${lin.slug}`}>{lin.name}</a>
             </h2>
             {lin.conceptSummary && (
               <p className="lin-card__concept">{lin.conceptSummary}</p>
@@ -365,8 +365,8 @@ export function LineageBrowse({
             </div>
             {/* PR 2 — ONE LINK PER CARD.
                 This card had TWO links to the SAME url: the title
-                (<a href={/lineages/slug}>{lin.name}</a>) and the
-                call-to-action ("Open the lineage →", same href). A
+                (<a href={/history/slug}>{lin.name}</a>) and the
+                call-to-action ("Open the thread →", same href). A
                 keyboard user tabbed twice to reach one page, and a
                 screen reader heard the destination twice.
 
@@ -378,7 +378,7 @@ export function LineageBrowse({
                 whole thing an <a> would swallow the badge's meaning
                 into the link text. */}
             <span className="lin-card__cta" aria-hidden="true">
-              Open the lineage <span className="arr">→</span>
+              Open the thread <span className="arr">→</span>
             </span>
           </article>
         ))}

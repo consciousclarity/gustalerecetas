@@ -28,6 +28,7 @@ import type {
   LineageDetailResponse,
   LineageListResponse,
 } from "../types/lineage";
+import type { SourceDetailResponse, SourceListResponse } from "../types/source";
 
 // Build-time API host — used only during SSR. In the browser we always
 // use a relative /api path so same-origin proxying handles the routing.
@@ -1526,6 +1527,21 @@ export function listLineages(
 export function getLineage(slug: string): Promise<LineageDetailResponse> {
   return request<LineageDetailResponse>(
     `/api/lineages/${encodeURIComponent(slug)}`,
+  );
+}
+
+// ─── Sources (GET /api/sources, GET /api/sources/:id) ─────────────────────
+//
+// WP-C4 (D21-5): the last leg of Journey 4. A claim names its source;
+// the source page shows every other dish and place that source backs.
+
+export function listSources(): Promise<SourceListResponse> {
+  return request<SourceListResponse>("/api/sources");
+}
+
+export function getSource(id: string): Promise<SourceDetailResponse> {
+  return request<SourceDetailResponse>(
+    `/api/sources/${encodeURIComponent(id)}`,
   );
 }
 

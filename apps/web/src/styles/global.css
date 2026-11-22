@@ -5043,6 +5043,151 @@ h4 {
 .ld-dish__role {
   color: var(--accent);
 }
+
+/* ── WP-C4: the RELATION word ───────────────────────────────────────────
+   "Influenced" is a claim about direction and is coloured like the
+   evidence it rests on. "Resembles" is a claim about shape, so it is
+   neutral. "Possibly related" is the tentative list. The word is the
+   point — the reader must not have to infer it from the role. */
+.ld-dish__rel {
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+.ld-dish__rel--influenced {
+  background: rgba(110, 127, 78, 0.15);
+  color: #4a5635;
+}
+.ld-dish__rel--resembles {
+  background: rgba(33, 28, 22, 0.06);
+  color: var(--sub);
+}
+.ld-dish__rel--tentative {
+  background: rgba(176, 78, 41, 0.08);
+  color: var(--accent-dark);
+  font-style: italic;
+}
+
+/* ── WP-C4: the claims ─────────────────────────────────────────────────
+   A claim is a dated, placed, sourced chapter. The sequence number is
+   the thread's spine: it lets a reader see the shape of the story
+   before reading any of it. */
+.ld-claims {
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+.ld-claims__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: none;
+}
+.ld-claim {
+  padding: 14px 0 16px;
+  border-bottom: 1px dashed var(--line);
+}
+.ld-claim:last-child {
+  border-bottom: none;
+}
+.ld-claim__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ld-claim__seq {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 1px 5px;
+  flex: 0 0 auto;
+}
+.ld-claim__title {
+  font-size: 16px;
+  line-height: 1.35;
+  margin: 0;
+  color: var(--ink);
+  flex: 1 1 260px;
+}
+.ld-claim__meta {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--sub);
+  margin: 6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.ld-claim__dish {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ld-claim__body {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink);
+  margin: 8px 0 0;
+  max-width: 720px;
+}
+.ld-claim__scope {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--sub);
+  font-style: italic;
+  margin: 6px 0 0;
+  max-width: 720px;
+}
+.ld-claim__source {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--sub);
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.ld-claim__source-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sub);
+  margin-right: 8px;
+}
+/* The link to Gustale's OWN source page — the last leg of Journey 4,
+   where the reader sees what else the same source supports. The link to
+   the original is smaller and sits beside it.
+
+   Both links carry their own class, so the colour is set HERE rather
+   than through a `.ld-claim__source a` descendant: a descendant rule
+   would out-specify the muted `.ld-claim__source` colour today, but it
+   would also mean any later rule on the paragraph silently overrides
+   the link colour. */
+.ld-claim__source-link {
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+.ld-claim__source-ext {
+  color: var(--accent-dark);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+.ld-claim__cite {
+  font-style: italic;
+}
+/* A claim with no source is NOT verified. It says so, plainly. */
+.ld-claim__source--missing {
+  color: var(--accent-dark);
+}
 .ld-dish__expl {
   font-size: 13.5px;
   line-height: 1.5;

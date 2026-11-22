@@ -699,7 +699,7 @@ const LEGEND_KINDS = ["associated", "resembles", "influenced"] as const;
           <a class="home__button home__button--primary" href="/atlas">
             Open the atlas
           </a>
-          <a class="home__button home__button--secondary" href="/lineages">
+          <a class="home__button home__button--secondary" href="/history">
             Follow a thread
           </a>
         </div>
@@ -713,7 +713,7 @@ const LEGEND_KINDS = ["associated", "resembles", "influenced"] as const;
               <strong>{HERO_MAP_LABEL}</strong>{" "}
               {mapThread.name.toLowerCase()}
               {mapRouteCaption ? `, ${mapRouteCaption}` : ""}.{" "}
-              <a href={`/lineages/${mapThread.slug}`}>Read the thread</a>
+              <a href={`/history/${mapThread.slug}`}>Read the thread</a>
             </figcaption>
           </figure>
         ) : null
@@ -810,7 +810,7 @@ const LEGEND_KINDS = ["associated", "resembles", "influenced"] as const;
               {THREAD_HEADING}
             </h2>
             {threadCount ? (
-              <a class="home__section-link" href="/lineages">
+              <a class="home__section-link" href="/history">
                 All {threadCount} threads
               </a>
             ) : null}
@@ -839,7 +839,7 @@ const LEGEND_KINDS = ["associated", "resembles", "influenced"] as const;
                     />
                   </div>
                   <h3 class="home__thread-title">
-                    <a href={`/lineages/${thread.slug}`}>{thread.name}</a>
+                    <a href={`/history/${thread.slug}`}>{thread.name}</a>
                   </h3>
                   {thread.conceptSummary ? (
                     <p class="home__thread-description">

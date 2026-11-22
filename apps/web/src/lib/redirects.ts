@@ -35,14 +35,21 @@
  * of the WP-C1 home rebuild and the WP-C3 atlas rebuild, so they are
  * declared here and turned on when those land.
  *
- * WP-C3 HAS NOW LANDED.
+ * WP-C3 AND WP-C4 HAVE NOW LANDED.
  *
  * The three rules whose target is WP-C3's work are switched on:
  * `/map` → `/atlas`, `/regions` → `/places` and `/place/*` →
- * `/places/*`. The two that are not — `/lineages` → `/history` and
- * `/family/*` → `/families/*` — are still HELD, because their targets
- * do not exist yet. A redirect to a page that is not there is the one
- * outcome this file exists to prevent.
+ * `/places/*`.
+ *
+ * WP-C4's rule is switched on too: `/lineages/*` → `/history/*`. The
+ * public word is now "thread"; the section index is `/history` and a
+ * thread page is `/history/<slug>`.
+ *
+ * The one that is NOT — `/family/*` → `/families/*` — is still HELD,
+ * because the plural DETAIL page does not exist: `/family/curry` is
+ * the live URL for a family and returns 200 with real content, while
+ * `/families/curry` is a 404. Redirecting the prefix would turn a
+ * working page into a 301 to a 404.
  */
 
 /** A path that has moved, and where it went. */
@@ -82,7 +89,12 @@ export const REDIRECT_RULES: readonly RedirectRule[] = [
     reason:
       "The public concept becomes a thread inside History. The path moves with WP-C4.",
     targetBuiltBy: "WP-C4",
-    targetExists: false,
+    // WP-C4 HAS NOW LANDED.
+    //
+    // `/history` is the section index and `/history/<slug>` is a thread
+    // page. Both are built by this package, so the prefix redirect is
+    // safe: every `/lineages/...` path has a `/history/...` target.
+    targetExists: true,
   },
   {
     from: "/family",
