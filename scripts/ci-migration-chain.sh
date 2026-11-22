@@ -333,6 +333,16 @@ MIGRATION_0063=db/migrations/0063_record_0061_in_the_ledger.sql
 # the lower number because it was written first.
 MIGRATION_0065=db/migrations/0065_recipe_layout_and_sentence_fields.sql
 
+# ── 0066: the C2 content batch ────────────────────────────────────────
+#
+# Six descriptions rewritten to their sources. It is a DATA migration:
+# it rewrites `dishes.short_description` / `long_description` and the
+# `description_sentences` rows behind them, and it asserts the result.
+#
+# It comes after 0065 (D4), because D4 widens the sentence vocabulary
+# that this migration's sentence-managed dishes write into.
+MIGRATION_0066=db/migrations/0066_c2_content_batch.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1017,6 +1027,27 @@ run_pg -v ON_ERROR_STOP=1 -f - < scripts/test_recipe_d4_schema.sql >/tmp/d4_cons
   || { echo "FAILED: the D4 constraint tests"; grep -E 'FAIL|ERROR' /tmp/d4_constraints.log | head -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'D4_SCHEMA_TESTS' /tmp/d4_constraints.log | tail -1 || true
+
+# The C2 content fixtures. CI/dev ONLY — never live.
+#
+# These carry the six dishes that migration 0066 rewrites, with the
+# PRE-migration text, so 0066's assertions run for real instead of
+# being skipped for want of the rows. They go HERE, after the sentence
+# table exists and the sentences are populated, and immediately before
+# the migration that consumes them.
+echo "--- seed (the C2 content fixtures)"
+run_pg -f - < packages/db/seed-c2-content-fixtures.sql >/dev/null 2>&1 || { echo "FAILED: seed-c2-content-fixtures"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# ── 0066: the C2 content batch ────────────────────────────────────────
+#
+# Six descriptions rewritten to their sources. It comes after 0065 (D4),
+# because D4 widens the sentence vocabulary that this migration's
+# sentence-managed dishes write into.
+echo "--- the C2 content batch"
+run_pg -f - < "$MIGRATION_0066" >/tmp/m0066.log 2>&1 || { echo "FAILED: 0066"; grep -E 'ERROR|NOTICE' /tmp/m0066.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'C2_CONTENT_BATCH_PROOFS' /tmp/m0066.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

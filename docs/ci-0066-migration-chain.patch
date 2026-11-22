@@ -1,0 +1,84 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 5f23042..21403da 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -691,6 +691,27 @@ jobs:
+           PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+             -f packages/db/seed-moussaka.sql \
+             -f packages/db/seed-journey.sql
++          # The C2 content fixtures are NOT seeded here, and they cannot be.
++          #
++          # They write to `description_sentences`, and that table does not
++          # exist at this point in the job: it is created by
++          # db/migrations/0025_adr002_description_sentences.sql, which is
++          # applied further down ("Apply the GUS-242 data migrations").
++          # Seeding them here failed with:
++          #
++          #   psql:packages/db/seed-c2-content-fixtures.sql:98: ERROR:
++          #   relation "description_sentences" does not exist
++          #
++          # They also cannot be seeded after the population either, in the
++          # other direction: scripts/populate_description_sentences.py
++          # refuses to append to a table that already holds rows ("already
++          # holds N rows; refusing to append"), so a seed that wrote the
++          # sentences first would break the population step instead.
++          #
++          # So they are applied in their own step, after the population and
++          # immediately before the migration that consumes them -- the same
++          # place scripts/ci-migration-chain.sh (the Nightly) and
++          # scripts/repro-ci-db.sh (the local reproduction) put them.
+           # Mark the database as DISPOSABLE.
+       #
+       # The atlas constraint tests WRITE rows and then delete them, and
+@@ -1421,6 +1442,51 @@ jobs:
+             -f scripts/test_recipe_d4_schema.sql 2>&1 | tee /tmp/d4_constraints.log
+           bash scripts/check-ci-markers.sh "the D4 constraint tests" "D4_SCHEMA_TESTS" /tmp/d4_constraints.log
+ 
++      # ── 0066: the C2 content fixtures ──────────────────────────────────
++      #
++      # Six dishes carrying the PRE-migration text, so that 0066's
++      # assertions run for real instead of being skipped for want of the
++      # rows. CI/dev ONLY -- never live.
++      #
++      # WHERE IT RUNS, AND WHY
++      #
++      # It runs HERE -- after the sentence table exists (0025), after the
++      # sentences are populated (the population script), and immediately
++      # before the migration that rewrites them.
++      #
++      # It cannot run with the other seeds at the top of this job: at that
++      # point `description_sentences` does not exist yet, and the seed
++      # failed with "relation "description_sentences" does not exist".
++      #
++      # It cannot run before the population either: the population refuses
++      # to append to a table that already holds rows, so a seed that wrote
++      # the sentences first would break THAT step instead.
++      #
++      # This is the same order scripts/ci-migration-chain.sh (the Nightly)
++      # and scripts/repro-ci-db.sh (the local reproduction) use, and the
++      # local reproduction is what made the difference visible: it applied
++      # the migrations before the seed, so it passed while the CI did not.
++      - name: Apply the C2 content fixtures
++        run: |
++          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
++            -f packages/db/seed-c2-content-fixtures.sql
++
++      # ── 0066: the C2 content batch ─────────────────────────────────────
++      #
++      # Six descriptions rewritten to their sources. It comes after 0065
++      # (D4), because D4 widens the sentence vocabulary that this
++      # migration's sentence-managed dishes write into.
++      #
++      # The C2 fixture seed above is what makes this step meaningful: it
++      # carries the six target dishes with the PRE-migration text, so the
++      # assertions below run for real instead of being skipped for want
++      # of the rows.
++      - name: Apply the C2 content batch
++        run: |
++          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
++            -f db/migrations/0066_c2_content_batch.sql 2>&1 | tee /tmp/m0066.log
++          bash scripts/check-ci-markers.sh "the C2 content batch" "C2_CONTENT_BATCH_PROOFS" /tmp/m0066.log
++
+       - name: Assert the atlas backfill per dish
+         run: |
+           set -o pipefail
