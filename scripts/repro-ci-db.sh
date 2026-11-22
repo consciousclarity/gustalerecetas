@@ -643,6 +643,21 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/test_atlas_backfill.sql" > /tm
   || { echo "  FAILED: the atlas backfill assertions"; grep -E 'FAIL|ERROR' /tmp/repro_atlas_backfill_assertions.log | head -12; fail=1; }
 grep -E 'ATLAS_BACKFILL_ASSERTIONS|ATLAS_COUNT_GUARD' /tmp/repro_atlas_backfill_assertions.log | tail -2 || true
 
+# The WP-C4 thread fixtures. CI/dev ONLY — never live.
+#
+# The thread-contract tests need a database that HAS threads: they are
+# written to fail on empty data rather than pass vacuously, and the
+# chain-built database has no `lineages` or `dish_lineages` rows (they
+# come from the TypeScript seeder, which needs the full dish catalogue).
+#
+# This creates one thread WITH published dishes and one WITHOUT — the
+# pair the contracts are about. The claims and their sources are the
+# dishes' journey beats, which `seed-journey.sql` has already created.
+step "the WP-C4 thread fixtures"
+run_pg -f - < "$(dirname "$0")/../packages/db/seed-wp-c4-thread-fixtures.sql" > /tmp/repro_wp_c4_threads.log 2>&1 \
+  || { echo "  FAILED: seed-wp-c4-thread-fixtures"; grep -E 'ERROR' /tmp/repro_wp_c4_threads.log | head -8; fail=1; }
+grep -E 'INSERT' /tmp/repro_wp_c4_threads.log | head -4 || true
+
 echo ""
 if [ $fail -eq 0 ]; then
   echo "CI_DB_REPRO_OK=1"

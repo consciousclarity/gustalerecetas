@@ -1066,6 +1066,33 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$ATLAS_BACKFILL_ASSERTIONS" >/tmp/atlas_backfi
 [ $fail -eq 0 ] || exit 1
 grep -E 'ATLAS_BACKFILL_ASSERTIONS|ATLAS_COUNT_GUARD' /tmp/atlas_backfill_assertions.log | tail -2 || true
 
+# The WP-C4 thread fixtures. CI/dev ONLY — never live.
+#
+# The thread-contract tests assert that a thread with no published dish
+# is HIDDEN, that a thread's claims carry their own evidence, and that
+# "Influenced" only appears where a source exists. They are written to
+# FAIL on empty data rather than pass vacuously — which is right, but it
+# means they need a database that HAS threads.
+#
+# The chain-built database has none: `lineages` and `dish_lineages` are
+# seeded only by `packages/db/src/seed.ts`, the TypeScript seeder, which
+# needs the FULL dish catalogue and refuses to run against the small CI
+# fixture ("ERROR dish-lineages-orphans (8)"). So the test could not
+# pass in CI as written.
+#
+# This fixture creates one thread WITH published dishes and one WITHOUT,
+# which is exactly the pair the contracts are about. The claims and their
+# sources are the dishes' journey beats, which `seed-journey.sql` has
+# already created by this point.
+#
+# It runs here, at the very end of the chain: everything it writes to
+# has to exist first.
+echo "--- seed: the WP-C4 thread fixtures"
+run_pg -f - < packages/db/seed-wp-c4-thread-fixtures.sql >/tmp/wp_c4_threads.log 2>&1 \
+  || { echo "FAILED: seed-wp-c4-thread-fixtures"; tail -12 /tmp/wp_c4_threads.log; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'INSERT' /tmp/wp_c4_threads.log | head -4 || true
+
 echo ""
 if [ $fail -eq 0 ]; then
   echo "FULL_CI_CHAIN_OK=1"
