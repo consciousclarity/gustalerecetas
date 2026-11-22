@@ -343,6 +343,16 @@ MIGRATION_0065=db/migrations/0065_recipe_layout_and_sentence_fields.sql
 # that this migration's sentence-managed dishes write into.
 MIGRATION_0066=db/migrations/0066_c2_content_batch.sql
 
+# 0067 is D21-7 — the relation slug normalisation. It renames the two
+# hyphenated vocabulary slugs (`similar-serving`, `shared-ingredient`)
+# to the underscore spelling, corrects the denormalised mirror on
+# dish_relations, and adds the trigger that stops the second spelling
+# coming back.
+#
+# It is numbered 0067, not 0065: 0065 belongs to D4, and 0066 to the
+# C2 content batch. Two migrations must never share a number.
+MIGRATION_0067=db/migrations/0067_relation_slug_normalisation.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1048,6 +1058,20 @@ echo "--- the C2 content batch"
 run_pg -f - < "$MIGRATION_0066" >/tmp/m0066.log 2>&1 || { echo "FAILED: 0066"; grep -E 'ERROR|NOTICE' /tmp/m0066.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'C2_CONTENT_BATCH_PROOFS' /tmp/m0066.log | tail -1 || true
+
+# ── 0067: D21-7, the relation slug normalisation ───────────────────────
+#
+# Renames the two hyphenated vocabulary slugs to the underscore
+# spelling, corrects the denormalised mirror on dish_relations, and
+# adds the trigger that stops the second spelling coming back.
+#
+# It comes LAST in the chain because it is a rename of the RELATION
+# vocabulary, and everything above it either reads those slugs or
+# asserts against them.
+echo "--- the relation slug normalisation (D21-7)"
+run_pg -f - < "$MIGRATION_0067" >/tmp/m0067.log 2>&1 || { echo "FAILED: 0067"; grep -E 'ERROR|NOTICE' /tmp/m0067.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'D21-7_RELATION_SLUGS_OK' /tmp/m0067.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #
