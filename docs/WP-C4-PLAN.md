@@ -377,7 +377,12 @@ live-data placeholder rather than the check itself.
 - D21-6 is **not** absorbed: `git diff --name-only 87d854b HEAD` does
   not list `family-directory.ts`, and #293 is untouched (still 15 files
   at `87d854b`).
-- External check-runs at the head SHA: Cursor Approval Agent passed,
-  Cursor Security Agent still in progress. **No GitHub Actions runs** —
-  every workflow targets `main` only, so "no checks reported" on a
-  stacked lane PR is structural, not a failure.
+- External check-runs: at `21605f7` (the code commit) both Cursor
+  agents **passed** — Cursor Security Agent `success`, Cursor Approval
+  Agent `success`. The head commit `1646232` touches
+  `docs/WP-C4-PLAN.md` only, so it is the same reviewed code; the bots
+  have not re-run on it, and the head SHA reports 0 check-runs and 0
+  commit statuses. `mergeable_state: clean`.
+- **No GitHub Actions runs** — every workflow targets `main` only, so
+  "no checks reported" on a stacked lane PR is structural, not a
+  failure.
