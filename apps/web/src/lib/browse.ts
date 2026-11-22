@@ -10,7 +10,7 @@
 
 import type { DishSummary } from "../types/dish";
 import { type ListDishesParams, listDishes } from "./api";
-import { type GustaleDomain } from "./domain";
+import type { GustaleDomain } from "./domain";
 
 // ─── Shared link type ───────────────────────────────────────────────────
 
