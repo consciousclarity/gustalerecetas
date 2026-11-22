@@ -625,6 +625,25 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/0065_recipe_layout_and_sentence_
   || { echo "  FAILED: 0065"; grep -E 'ERROR' /tmp/repro_0065.log | head -8; fail=1; }
 grep -E 'CONFIRMED' /tmp/repro_0065.log | tail -6 || true
 
+# The C2 content fixtures. CI/dev ONLY — never live.
+#
+# These carry the six dishes that migration 0066 rewrites, with the
+# PRE-migration text, so 0066's assertions run for real instead of
+# being skipped for want of the rows. They go HERE, after the sentence
+# table exists and the sentences are populated, and immediately before
+# the migration that consumes them.
+run_pg -f - < "$(dirname "$0")/../packages/db/seed-c2-content-fixtures.sql" >/dev/null 2>&1 || { echo "  FAILED: seed-c2-content-fixtures"; fail=1; }
+
+# 0066 — the C2 content batch.
+#
+# Six descriptions rewritten to their sources. It comes after 0065 (D4),
+# because D4 widens the sentence vocabulary that this migration's
+# sentence-managed dishes write into.
+step "the C2 content batch"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0066_c2_content_batch.sql" > /tmp/repro_0066.log 2>&1 \
+  || { echo "  FAILED: 0066"; grep -E 'ERROR' /tmp/repro_0066.log | head -8; fail=1; }
+grep -E 'C2_CONTENT_BATCH_PROOFS' /tmp/repro_0066.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.
