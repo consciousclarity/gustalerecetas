@@ -17,10 +17,13 @@ Paths below were filled in when the skill was installed:
 | What | Path |
 |---|---|
 | Atlas style; §7 is the writer prompt | `__SKILL_DIR__/references/ATLAS-STYLE.md` |
+| Research sources: where the facts come from; §2–§6 govern research, §9 is the verify distance check | `__SKILL_DIR__/references/RESEARCH-SOURCES.md` |
+| Research data: User-Agent, rate limits, cache, rights allow/ban lists, regional indexes, endpoints, UNESCO dataset ID (no secrets; keys are env var **names**) | `__SKILL_DIR__/config/research.yaml` |
 | Source sheet template | `__SKILL_DIR__/templates/source-sheet-atlas.md` |
 | Examples (shape only) | `__SKILL_DIR__/examples/{dish-moussaka-greek,family-dumpling,lineage-filled-dough}.json` |
 | Checker | `python3 __SKILL_DIR__/scripts/check_atlas.py <record.json> --sources-dir sources/` |
 | Checker for a **content batch** (SQL migration) | `python3 scripts/check-content-originality.py --db <database> --slug <slug> ... --source <id>=sources/<id>.txt ...` — in the **repo**, not this skill. See "A content batch is NOT an Atlas record" below. |
+| Checker, **G6 only** (originality against the Wikipedia texts; nothing else runs) | `python3 __SKILL_DIR__/scripts/check_atlas.py <record.json> --reference-dir reference/` |
 | Queue an entity (three cards) | `bash __SKILL_DIR__/scripts/new-atlas-card.sh <dish\|family\|lineage> <slug>` |
 
 ## Write paths
@@ -62,6 +65,11 @@ edit history.
 
 ## Stage 1 — `research:`
 
+0. Read `references/RESEARCH-SOURCES.md` and follow its §2–§6: the rules G1–G5, the source lanes, access, the extra
+   source-sheet fields and when research stops. Read `config/research.yaml` for the endpoints, the User-Agent, the
+   rate limits and the cache. Keys and the contact address are **environment variable names**; never print, store
+   or write a value (RULES.md rule 4). Scope: dishes, lineages and an ingredient's "How it travelled"; recipes keep
+   RECIPE-STYLE.md.
 1. Read the **live record** for the entity:
    - **Dish:** names, sentences, statements, associations, journey, relations, identities, family and dimensions.
    - **Family:** the `dish_families` row, its parent and its members.
@@ -69,19 +77,29 @@ edit history.
    Save it as `live.json`.
 2. Read the vocabularies you may use: families, techniques (`preparation_methods`), courses (the facts table's "Served as"), contexts, place relationship
    types, relation types and predicates. Save the values as `vocab.json`.
-3. Find sources through the SOURCE-TIER-LIST.md routes. You need at least two independent S1–S5 sources for the
-   core. S6 (reference, Wikipedia) is for discovery only.
-4. Fill `templates/source-sheet-atlas.md` and save it as `source-sheet.md`. Write the facts as your own short notes,
-   with locators.
+3. Find sources through the lanes of RESEARCH-SOURCES.md §3, searching the dish's own language first (G5), and give
+   each source its tier from SOURCE-TIER-LIST.md. You need at least two independent S1–S5 sources for the core.
+   S6 (reference, Wikipedia, Wikidata) is for discovery only (G2): follow Wikipedia's reference list to the real
+   sources and read them yourself.
+4. Fill `templates/source-sheet-atlas.md`, including the §5 fields, and save it as `source-sheet.md`. Write the facts
+   as your own short notes (at most 25 words, never a translated sentence), with locators. Mark `in_wikipedia_refs`
+   on **every** source, from the Wikipedia article in English and in the dish's own language, and mark each fact's
+   `specific` flag by the definition in §1.
 5. Save each source's own text as `sources/<source-id>.txt`, for the originality check only.
-6. If fewer than two independent S1–S5 sources exist, block this card with the reason and stop.
-7. `kanban_complete(summary="<kind> <slug>: N sources (tiers …)", metadata={"source_sheet": "source-sheet.md",
-   "live": "live.json", "independent_sources": N})`.
+6. Stop by the §6 rules. If fewer than two independent S1–S5 sources exist, block this card with the reason and
+   stop. If the lanes are exhausted but G3 (a source Wikipedia does not cite) or G4 (3 specifics, dish) is not met,
+   finish the card anyway: the record **cannot be HIGH**, and the source sheet's Gaps say where you looked, for
+   `agent.gaps`.
+7. `kanban_complete(summary="<kind> <slug>: N sources (tiers …), M specifics, G3 yes/no", metadata={"source_sheet":
+   "source-sheet.md", "live": "live.json", "independent_sources": N, "specifics": M})`.
 
 ## Stage 2 — `write:`
 
 1. Read `references/ATLAS-STYLE.md` in full. §7 is your prompt; follow it exactly.
-2. Write `<kind>-<slug>.json`: the complete proposed record, in English.
+2. Write `<kind>-<slug>.json`: the complete proposed record, in English. Carry the source-sheet fields into each
+   source (`language`, `title_original`, `title_gloss`, `lane`, `access`, `in_wikipedia_refs`, `rights`). Set
+   `"specific": true` on each intro or About sentence, place and History chapter that carries a specific from the
+   source sheet. The intro carries at least one.
 3. Run `python3 __SKILL_DIR__/scripts/check_atlas.py <kind>-<slug>.json --sources-dir sources/`.
 4. Fix every ERROR and run the checker again until it reports PASS. Copied wording is fixed by rewriting from the
    facts.
@@ -92,10 +110,30 @@ edit history.
 
 1. Check every fact, date, direction and locator against `source-sheet.md`, and against the source wherever the
    sheet is thin. Remove anything unsupported and turn it into a gap.
-2. Run the checker again with `--sources-dir sources/`. It must report PASS.
+2. Run the checker again with `--sources-dir sources/`. It must report PASS. For a proposed HIGH it also enforces
+   **G3** (an independent S1–S5 source with `in_wikipedia_refs: false`) and **G4** (a dish has at least 3 items
+   marked `specific`, each backed by an S1–S5 source). Confirm every `specific` flag and every
+   `in_wikipedia_refs` value against `source-sheet.md`: the checker proves the flags exist and are source-backed,
+   not that they are true.
+2a. **The Wikipedia distance check (G6),** RESEARCH-SOURCES.md §9, after the checker. Do not repeat §9 here; follow it.
+   - Fetch the Wikipedia article, in English and in the dish's own language, into `reference/` (never into
+     `sources/`, never shown to the writer, never cited).
+   - Run `python3 __SKILL_DIR__/scripts/check_atlas.py <record.json> --reference-dir reference/`. It must report
+     PASS. An empty or missing `reference/` is an ERROR, not a pass.
+   - Do the three **fact comparisons by hand**: the intro has at least one fact not in the article's lead; the page
+     (intro, About, History) has at least 3 specifics not in the article; the About section does not follow the
+     article's order (definition, origin, etymology, variants). No script can do these.
+   - Record in `verify-report.md`: the articles fetched (language and revision date), the `--reference-dir` result,
+     and for each of the three comparisons pass or fail with the sentence keys that show it.
+   - If any part fails, the record cannot be HIGH. If the source sheet holds specifics the writer did not use, send
+     it back to write. Otherwise it goes to MEDIUM, with the failure in `verify-report.md`.
+   - The word-run check is blind to scripts written without spaces (Japanese, Chinese, Thai) and cannot see a
+     translated sentence. For a dish whose own-language article is in such a script, the verifier reads that article
+     and says so in `verify-report.md`.
 3. Compare the record with `live.json`. Write `diff.md`, listing what would be added, changed and kept. Flag any
    live claim that the record would remove or contradict.
-4. Set `agent.confidence` by ATLAS-STYLE.md §6. Write `verify-report.md`: what you checked, what you changed, the
+4. Set `agent.confidence` by ATLAS-STYLE.md §6. HIGH needs, besides the existing gate, **G3, G4 and G6**
+   (RESEARCH-SOURCES.md; A11). Write `verify-report.md`: what you checked, what you changed, the
    diff summary, and the confidence with the reason.
 5. Delete the `sources/` folder — **but only once the record is actually applied.** If the record stops at
    review (MEDIUM, LOW, a removed or contradicted live claim, the first-five gate, or no write path), **keep**
@@ -109,7 +147,7 @@ edit history.
    - associations, beats, relations and lineage rows through their own routes or scripts.
    Never delete a row. Never overwrite a published sentence outside the history-keeping path.
 7. Act on the confidence:
-   - **HIGH and no live claim removed or contradicted:** apply the changes through the existing publish gates,
+   - **HIGH (G3, G4 and G6 all passed) and no live claim removed or contradicted:** apply the changes through the existing publish gates,
      then queue the English sentences for the existing translation pipeline. Then complete the card. **Exception:**
      the first five records of each kind stop at review (style §9, A5).
    - **MEDIUM, or any live claim removed or contradicted:** request review on this card, with three lines for
@@ -289,3 +327,9 @@ per-schema.
 - A content batch ships only with the 8-word check **and its output** in the
   PR. See "A content batch is NOT an Atlas record" above.
 - Never generate an image that looks like a historical record. Families and lineages reuse existing covers.
+- Wikipedia, in any language edition, and Wikidata are never a source, a structure or a template (G2). Hermes's own
+  knowledge suggests search terms; it never supplies a fact (G1).
+- Environmental, trade and sensory statements need a cited S1–S5 source with a locator.
+- Never translate a source's sentence and use it (§4). Never use shadow libraries or a paywall bypass.
+- Archival scans only under the rights allowlist in `config/research.yaml`; if `media` has no columns for the rights
+  fields, attach none.

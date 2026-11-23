@@ -78,6 +78,10 @@
           "type": "integer",
           "minimum": 1
         },
+        "specific": {
+          "type": "boolean",
+          "description": "RESEARCH-SOURCES.md section 1 and G4: true when this item carries a located, sourced specific (vessel, fuel, doneness cue, occasion, regional name, dated record, market or community, historical quantity or method). The flag is a claim the verifier checks against the source sheet; check_atlas.py counts it for the HIGH gate and requires an S1-S5 source behind it."
+        },
         "claims": {
           "$ref": "#/$defs/ids",
           "description": "Statement keys this sentence asserts (dish prose: required)"
@@ -145,6 +149,44 @@
         },
         "independent": {
           "type": "boolean"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$",
+          "description": "RESEARCH-SOURCES.md section 5: the source's ISO 639 code (en, id, ja, fr, nl, de, ...)"
+        },
+        "title_original": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The title as published, in its own script. Citations are stored as published (A8)."
+        },
+        "title_gloss": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An English gloss, only where the schema needs one. If the sources table has one title field, store 'title_original [title_gloss]'."
+        },
+        "lane": {
+          "enum": ["A", "B", "C", "D", "E"],
+          "description": "RESEARCH-SOURCES.md section 3: A identity and place, B botany, C registers, D scholarship, E primary records"
+        },
+        "access": {
+          "enum": ["full_text", "page_image", "abstract_only", "reported"],
+          "description": "How the source was read: full text, page image, abstract only, or reported by another source"
+        },
+        "in_wikipedia_refs": {
+          "type": "boolean",
+          "description": "G3: true if the Wikipedia article on the dish, in English or in the dish's own language, cites this source. HIGH needs at least one independent S1-S5 source with false. A missing value never counts as false."
+        },
+        "rights": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Scans only (RESEARCH-SOURCES.md section 7). Allowed statements: Public Domain Mark 1.0, CC0 1.0, CC BY (any version).",
+          "properties": {
+            "statement": { "type": "string", "format": "uri", "description": "The rights URI (rights_statement)" },
+            "source_url": { "type": "string", "format": "uri", "description": "The item page" },
+            "institution": { "type": "string", "minLength": 1, "description": "The holding institution" },
+            "credit": { "type": "string", "minLength": 1, "description": "The credit line" }
+          }
         }
       }
     },
@@ -515,6 +557,10 @@
               "dispute_state": {
                 "enum": ["disputed", "unresolved"]
               },
+              "specific": {
+                "type": "boolean",
+                "description": "G4: this place explanation carries a located, sourced specific (a market, street, port or community a source names). See $defs.sentence.specific."
+              },
               "source_ids": {
                 "$ref": "#/$defs/ids"
               }
@@ -626,6 +672,10 @@
                   },
                   "locator": {
                     "type": "string"
+                  },
+                  "specific": {
+                    "type": "boolean",
+                    "description": "G4: this chapter carries a dated record with a locator (a named cookbook with edition and page, a menu, a register entry). See $defs.sentence.specific."
                   }
                 }
               }

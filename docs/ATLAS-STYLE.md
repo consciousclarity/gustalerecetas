@@ -176,6 +176,8 @@ those edges from the legend and the map. **Write the spelling the live row uses.
 - **Never generate anything that looks like a historical record:** no period photograph, engraving, manuscript,
   sepia print or artefact. On an archive page it would read as evidence.
 - Alt text is at most 125 characters and says what the image shows.
+- Real archival scans follow RESEARCH-SOURCES.md §7. They are records, not generated images, and are attached to
+  the History chapter they support.
 
 ---
 
@@ -195,7 +197,8 @@ those edges from the legend and the map. **Write the spelling the live row uses.
 - **Statement status** changes only through `statement_set_status()`; the database refuses anything else.
 - **Gate:**
   - **HIGH:** every statement and every unanchored sentence has S1–S5 support, there are at least 2 independent
-    S1–S5 sources, and the checker reports PASS. The record goes through the existing publish gates.
+    S1–S5 sources, the checker reports PASS, and the G3, G4 and G6 checks in RESEARCH-SOURCES.md pass. The
+    record goes through the existing publish gates.
   - **MEDIUM:** review by Alejandro.
   - **LOW:** blocked.
   - The first records of each kind stop at review regardless (A5).
@@ -225,6 +228,8 @@ those edges from the legend and the map. **Write the spelling the live row uses.
 > **Hard rules**
 > 1. **Invent nothing.** Every fact comes from the source sheet and carries its sources. Where nothing qualifying
 >    exists, leave the field empty and name the gap in `agent.gaps`; the page will say "No evidence".
+>    Environmental, trade and sensory statements need a cited S1–S5 source like any other fact. Use the specifics
+>    marked on the source sheet; the intro carries at least one.
 > 2. **Wording follows the evidence.**
 >    - Documented (S1/S2, excerpt checked): a plain, dated statement.
 >    - Likely: attributed agreement.
@@ -327,3 +332,15 @@ is not fixed.*
 - **A4 Budgets** as in §1–§4.
 - **A5 First records stop at review.** The first five records of each kind stop at review even when they are HIGH,
   until the write path is confirmed.
+- **A6 Research sources.** Research follows `references/RESEARCH-SOURCES.md`.
+- **A7 Zero inference.** Environmental, trade and sensory statements come only from a cited S1–S5 cookbook,
+  ethnography or paper, with a locator. Hermes's own knowledge never supplies a fact.
+- **A8 Languages.** Dish-language and regional sources have equal standing and are searched first. Citations stay in
+  their original script and language, with an English gloss in brackets only where the schema needs one.
+- **A9 Map.** A single origin pin appears only with a Documented origin statement. Otherwise the map shows the
+  association places, with lines only for sourced movements.
+- **A10 Scans.** Archival scans need Public Domain Mark, CC0 or CC BY, stored with `rights_statement` and
+  `source_url`. NC, ND and BY-SA are banned.
+- **A11 Wikipedia independence.** HIGH also needs one independent source not cited by Wikipedia (G3), at least 3
+  specifics for a dish (G4), and a passed distance check (G6).
+- **A12 Scope.** A6–A11 apply to dishes, lineages and ingredient "How it travelled". Recipes keep RECIPE-STYLE.md.
