@@ -20,6 +20,7 @@ Paths below were filled in when the skill was installed:
 | Source sheet template | `__SKILL_DIR__/templates/source-sheet-atlas.md` |
 | Examples (shape only) | `__SKILL_DIR__/examples/{dish-moussaka-greek,family-dumpling,lineage-filled-dough}.json` |
 | Checker | `python3 __SKILL_DIR__/scripts/check_atlas.py <record.json> --sources-dir sources/` |
+| Checker for a **content batch** (SQL migration) | `python3 scripts/check-content-originality.py --db <database> --slug <slug> ... --source <id>=sources/<id>.txt ...` — in the **repo**, not this skill. See "A content batch is NOT an Atlas record" below. |
 | Queue an entity (three cards) | `bash __SKILL_DIR__/scripts/new-atlas-card.sh <dish\|family\|lineage> <slug>` |
 
 ## Write paths
@@ -116,6 +117,103 @@ edit history.
      Alejandro's words, apply the changes and complete it. If it comes back with changes, make them and re-verify.
    - **LOW:** block the card with the reason. Write nothing.
 
+## A content batch is NOT an Atlas record — and it has its own gate
+
+**The Atlas write path above covers ONE entity, as a JSON record, through the
+API.** A content batch is a different thing: several dishes' prose rewritten
+in a **SQL migration** (`db/migrations/NNNN_*_content_batch.sql`), with no
+JSON record and no API call.
+
+**0066 is what happens when the batch path has no gate.** It rewrote six
+descriptions to remove status words — and while doing it it put a source's
+wording on live:
+
+- `knife-cut-noodles.long_description` was the Wikipedia paragraph **word for word**
+- `ayam-pansuh.long_description` was Wikipedia's sentence **minus one word**
+- `luwombo`, `biryani-hyderabadi` and `moussaka-greek` carried eight-word runs
+- the biryani long text carried a `[Source: Wikipedia -- …]` citation line
+  inside the dish's prose
+
+That broke `ATLAS-STYLE.md` hard rule 3 (no run of 8+ words shared with a
+source) and, separately, the **CC BY-SA** attribution the licence requires.
+Wikipedia may say *which facts* to write down. It may never say *how* to
+write them down.
+
+### The mandatory gate for a content batch
+
+**No content batch reaches a PR without the 8-word check, and the PR carries
+its output.** The check is:
+
+```bash
+python3 scripts/check-content-originality.py \
+  --db <the database the migration was applied to> \
+  --slug <slug> --slug <slug> ... \
+  --source <source-id>=sources/<source-id>.txt ...
+```
+
+Run it against the **database**, not against the proposal file. The proposal
+and the database can disagree — a splitter that disagrees, a column that is
+not rendered from the sentences, a sentence that was not replaced — and only
+the database shows it.
+
+**Every dish is checked against EVERY source**, not only against its own.
+The batch is one batch precisely because the sources are the same family of
+reference work.
+
+**The PR body carries the output verbatim.** A check that was run but not
+shown is a check the reviewer cannot verify.
+
+### The check must be negative-tested
+
+A green check from a checker that cannot fail proves nothing. Before
+shipping a content batch, load the **old** text into a database and push it
+back through the checker. It must report the violations the review found:
+
+```bash
+# a scratch database with the old text
+docker exec -i gustale-test-postgres psql -U postgres -d <scratch> -f - < /tmp/old.sql
+python3 scripts/check-content-originality.py --db <scratch> --slug ... --source ...
+# must FAIL, naming the old runs
+```
+
+**The 8-word rule is not sufficient on its own.** `moussaka-greek`'s copied
+run was **seven** words, so the check does not catch it. A content migration
+therefore also carries **SQL assertions** on the result — the copied strings,
+the citation line, the repetition — and those assertions are negative-tested
+the same way.
+
+### What a content migration must carry
+
+| | |
+|---|---|
+| the rewritten text | short description, long description, **and the sentences** for a sentence-managed dish |
+| the 8-word check output | in the PR body |
+| the negative test | the old text, loaded and rejected |
+| SQL assertions | on the result, not on the attempt |
+| the column/sentence agreement | written with the ONE splitter (`scripts/split_sentences.py`) |
+| the receipt | `docs/MIGRATION-RECEIPT-NNNN.md` |
+| the ci.yml patch | `docs/ci-NNNN-migration-chain.patch` — the App has no workflow scope |
+
+**A sentence-managed dish** (`sentence_managed = true`) has its
+`short_description` column rendered from `description_sentences`, and the
+guard trigger refuses a column write that does not match. Write the
+**sentences first** and the column **second** — the trigger compares OLD
+against NEW and only fires when the column changes. Clear **both** fields
+before writing them back: the unique constraint is
+`(dish_id, field, locale, position)`, so a sentence that still exists at a
+position cannot be re-inserted.
+
+**An applied migration is immutable (Rule 11).** A batch that put bad text on
+live is fixed **forward** in a new migration, never by editing the old one.
+
+### The stale-translation consequence
+
+Rewriting an English sentence makes its translations **stale**. The nightly's
+re-translate job clears them, and it needs the MiniMax token to reach the
+VPS — a workflow that forwards a variable it never defined leaves the token
+empty and the job dies with `No MiniMax OAuth token`. A content batch that
+changes prose therefore depends on that job working.
+
 ## Hard rules (all stages)
 
 - Invent nothing. A gap is named, never filled.
@@ -124,4 +222,6 @@ edit history.
 - Connections: resemblance carries no history; directional types carry a source and the true direction.
 - Vocabulary is fixed. Propose new values, never create them.
 - Wording is Gustale's own: never share 8 or more words with a source.
+- A content batch ships only with the 8-word check **and its output** in the
+  PR. See "A content batch is NOT an Atlas record" above.
 - Never generate an image that looks like a historical record. Families and lineages reuse existing covers.
