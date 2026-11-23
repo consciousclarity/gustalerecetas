@@ -214,6 +214,70 @@ VPS — a workflow that forwards a variable it never defined leaves the token
 empty and the job dies with `No MiniMax OAuth token`. A content batch that
 changes prose therefore depends on that job working.
 
+**`appleboy/ssh-action`'s `envs:` is an ALLOW-LIST, not a definition.** A
+name listed in `envs:` that no `env:` block defines is forwarded as an
+**empty string** — not omitted, not an error. So the job needs a job-level
+`env:` block that defines the names, exactly as `ci.yml`'s deploy job does:
+
+```yaml
+    env:
+      GUSTALE_DB_PASSWORD: ${{ secrets.GUSTALE_DB_PASSWORD }}
+      MINIMAX_OAUTH_MAX_TOKEN: ${{ secrets.MINIMAX_OAUTH_MAX_TOKEN }}
+```
+
+**And a token fallback on the VPS is not a substitute for the secret.**
+`scripts/retranslate_stale.py`'s `load_token()` falls back to
+`Path.home() / ".hermes" / ".env"`. The SSH user is `hermes`, and
+`/home/hermes/.hermes/.env` has no `MINIMAX_OAUTH_MAX_TOKEN` — the working
+token is in `/home/gustale/.hermes/.env`, which that user cannot read. So
+the error message "set it in the environment or in ~/.hermes/.env" points
+at the VPS, and on the VPS there is nowhere for it to come from. The token
+has to come from a **repository secret**, named in an `env:` block.
+
+**Check that the job ever calls the code path that needs the secret.**
+`retranslate_stale.py` returns early when there is nothing to translate, so
+`load_token()` is only reached once a batch has left stale rows. A job that
+has never needed the secret looks healthy until the first batch.
+
+## The detector: a regression must drop EVERY trigger that shadows the one under test
+
+`scripts/verify-atlas-tests-detect-regression.sh` proves that the Atlas
+suite fails when a constraint is removed. It does this by dropping a
+constraint and checking that the suite reports a failure.
+
+**A constraint can be enforced by more than one trigger.** The entity-kind
+guard on `dish_place_associations` exists twice:
+
+| Trigger | Function | Migration |
+|---|---|---|
+| `dpa_entity_guard_trg` | `dish_place_association_entity_guard()` | `0036_atlas_schema.sql` |
+| `dish_place_associations_entity_guard` | `check_association_entity()` | `0050_association_review_ledger.sql` |
+
+Both are `BEFORE INSERT OR UPDATE OF entity_kind, entity_id` on the same
+table, and both refuse the same invalid write. A regression case that drops
+only ONE of them leaves the other standing; the survivor refuses the invalid
+write first, the suite still passes, and the detector concludes the suite
+does not test the guard — **a false conclusion about the regression, not
+about the suite.**
+
+**When you write a regression case, find every trigger that enforces the
+same thing and drop them all.** The other three cases in that script
+already do this (the symmetric-pair unique index, the `regional_variant_of`
+cycle trigger, the family parent cycle trigger each have a shadowing
+twin); the entity-kind case was the only one missing its twin.
+
+**A green detector proves nothing if the regression case is incomplete.**
+Always run the detector against the OLD script to see it report
+`NOT DETECTED`, and against the NEW script to see it report `DETECTED`,
+on the same database. Both directions, or you have not proven the fix.
+
+**The detector needs a PostGIS database.** The CI and Nightly services are
+`postgis/postgis:16-3.4`; a plain `postgres:16-alpine` image fails at the
+`geo` extension. A fresh container per run also avoids the drizzle
+migrations' `CREATE TYPE`/`CREATE TABLE` failing on a second run — they are
+not idempotent, and the types and tables live in the database, not
+per-schema.
+
 ## Hard rules (all stages)
 
 - Invent nothing. A gap is named, never filled.
