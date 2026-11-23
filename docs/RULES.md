@@ -22,6 +22,38 @@ indirectly.
 
 **Read-only inspection is always allowed** and needs no approval.
 
+**The agent may carry out the write** once the owner has put
+`approved-live` on the PR **and** merged it. The owner confirms this
+explicitly (2026-11-23): *"Approved-live plus my merge is the
+go-ahead."* The label alone is not enough and the merge alone is not
+enough — both are required, and the agent cannot produce either.
+
+**The write is not a bare `psql`.** A bare `scp` + `psql` takes no
+backup and writes no ledger row, so it leaves the database in a state
+no check can verify. The apply is a **procedure**, and every step is
+part of the gate:
+
+1. **Backup** — `gustale-backup.service` reports `Result=success` and
+   `ExecMainStatus=0`; plus an independent `pg_dump -Fc` rollback
+   dump, with its size and sha256 recorded.
+2. **Dry run** — restore that dump into a disposable database on the
+   **TEST** Postgres and apply the migration there, twice: the second
+   run must be a no-op.
+3. **Apply** — transactional, `ON_ERROR_STOP=1`.
+4. **Independent counts** — fresh queries, compared against the
+   pre-apply baseline. Every baseline count unchanged.
+5. **Ledger row** — exactly one row in `public.gus_migrations_applied`,
+   carrying the sha256 of the file as applied, and
+   `scripts/check-live-ledger.py --live` passing.
+6. **Receipt** — `docs/MIGRATION-RECEIPT-00NN.md`.
+7. **Production check** — the public site and the API, not only the
+   database.
+
+**Rule 11 still binds:** an applied migration's file is frozen, so a
+defect found *after* the apply is repaired by a **new** migration, never
+by editing the applied file. 0069 exists for exactly that reason — see
+`docs/MIGRATION-RECEIPT-0067.md`.
+
 ---
 
 ## Rule 2 — NEVER force-push. Absolute. No exceptions.
