@@ -164,7 +164,7 @@ async function run() {
     );
     // Featured covers referenced by the API must exist.
     const feat = await json("/api/dishes/featured?limit=12");
-    let missing = [];
+    const missing = [];
     for (const d of feat.dishes) {
       const u = d.cover?.variantsUrls?.["800"] || d.cover?.publicUrl;
       if (!u) {
