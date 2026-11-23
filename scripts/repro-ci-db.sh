@@ -662,6 +662,15 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/0067_relation_slug_normalisation
   || { echo "  FAILED: 0067"; grep -E 'ERROR' /tmp/repro_0067.log | head -8; fail=1; }
 grep -E 'D21-7_RELATION_SLUGS_OK' /tmp/repro_0067.log | tail -1 || true
 
+# The C3 content batch — the six descriptions rewritten in our own words.
+#
+# It comes LAST, after 0067: it is a content migration over rows that
+# 0066 wrote, and it asserts on the result.
+step "the C3 content batch (original wording)"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0068_original_wording_content_batch.sql" > /tmp/repro_0068.log 2>&1 \
+  || { echo "  FAILED: 0068"; grep -E 'ERROR' /tmp/repro_0068.log | head -8; fail=1; }
+grep -E 'C3_CONTENT_BATCH_PROOFS' /tmp/repro_0068.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

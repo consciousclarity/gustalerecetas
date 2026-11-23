@@ -353,6 +353,17 @@ MIGRATION_0066=db/migrations/0066_c2_content_batch.sql
 # C2 content batch. Two migrations must never share a number.
 MIGRATION_0067=db/migrations/0067_relation_slug_normalisation.sql
 
+# 0068 is the C3 content batch — the six descriptions rewritten in our
+# own words. 0066 rewrote those six descriptions and, while doing it,
+# put a source's wording on live: the knife-cut-noodles long description
+# was the Wikipedia paragraph word for word, and the others carried
+# eight-word runs of it. 0066 is frozen (Rule 11), so 0068 fixes the
+# live data forward.
+#
+# It comes LAST in the chain because it is a content migration: it
+# rewrites rows that 0066 created, and asserts on the result.
+MIGRATION_0068=db/migrations/0068_original_wording_content_batch.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1072,6 +1083,15 @@ echo "--- the relation slug normalisation (D21-7)"
 run_pg -f - < "$MIGRATION_0067" >/tmp/m0067.log 2>&1 || { echo "FAILED: 0067"; grep -E 'ERROR|NOTICE' /tmp/m0067.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'D21-7_RELATION_SLUGS_OK' /tmp/m0067.log | tail -1 || true
+
+# The C3 content batch — the six descriptions rewritten in our own words.
+#
+# It runs AFTER 0067 because it is a content migration over rows that
+# 0066 wrote: it rewrites the descriptions and asserts on the result.
+echo "--- the C3 content batch (original wording)"
+run_pg -f - < "$MIGRATION_0068" >/tmp/m0068.log 2>&1 || { echo "FAILED: 0068"; grep -E 'ERROR|NOTICE' /tmp/m0068.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'C3_CONTENT_BATCH_PROOFS' /tmp/m0068.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #
