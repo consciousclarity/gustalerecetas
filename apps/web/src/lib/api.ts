@@ -28,6 +28,7 @@ import type {
   LineageDetailResponse,
   LineageListResponse,
 } from "../types/lineage";
+import type { SourceDetailResponse, SourceListResponse } from "../types/source";
 
 // Build-time API host — used only during SSR. In the browser we always
 // use a relative /api path so same-origin proxying handles the routing.
@@ -928,6 +929,14 @@ export interface MapConnection {
   directionKnown: boolean;
   reason: string | null;
   strength: number;
+  /**
+   * Whether a source backs this connection.
+   *
+   * FALSE does not mean the connection is false. It means it is an
+   * editor's assertion that has no published evidence behind it yet --
+   * a normal state, and one the reader can filter on.
+   */
+  hasSource: boolean;
   from: MapConnectionEndpoint;
   to: MapConnectionEndpoint;
 }
@@ -939,8 +948,23 @@ export interface MapConnectionsResponse {
   byRelationship: Record<string, number>;
 }
 
-export function getAtlasConnections(): Promise<MapConnectionsResponse> {
-  return request<MapConnectionsResponse>("/api/atlas/connections");
+/**
+ * The map's connections.
+ *
+ * `sourceOnly` asks the API for the connections a source backs. It is
+ * a SERVER-side filter, so the count that comes back is the count of
+ * what the reader will actually see -- the legend never has to
+ * subtract anything itself.
+ */
+export function getAtlasConnections(
+  options: { sourceOnly?: boolean } = {},
+): Promise<MapConnectionsResponse> {
+  const params = new URLSearchParams();
+  if (options.sourceOnly) params.set("sourceOnly", "true");
+  const qs = params.toString();
+  return request<MapConnectionsResponse>(
+    `/api/atlas/connections${qs ? `?${qs}` : ""}`,
+  );
 }
 
 // ─── The place (GET /api/places/:slug) ──────────────────────────────────
@@ -1526,6 +1550,21 @@ export function listLineages(
 export function getLineage(slug: string): Promise<LineageDetailResponse> {
   return request<LineageDetailResponse>(
     `/api/lineages/${encodeURIComponent(slug)}`,
+  );
+}
+
+// ─── Sources (GET /api/sources, GET /api/sources/:id) ─────────────────────
+//
+// WP-C4 (D21-5): the last leg of Journey 4. A claim names its source;
+// the source page shows every other dish and place that source backs.
+
+export function listSources(): Promise<SourceListResponse> {
+  return request<SourceListResponse>("/api/sources");
+}
+
+export function getSource(id: string): Promise<SourceDetailResponse> {
+  return request<SourceDetailResponse>(
+    `/api/sources/${encodeURIComponent(id)}`,
   );
 }
 

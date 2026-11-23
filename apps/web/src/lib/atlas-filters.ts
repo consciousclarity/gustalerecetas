@@ -56,6 +56,9 @@ export const ATLAS_FILTER_PARAMS = [
   "technique",
   "course",
   "kinds",
+  // The "Only claims with a source" switch. It is in the URL so the
+  // reader's choice survives a reload and can be shared.
+  "sourceOnly",
 ] as const;
 
 export interface AtlasFilterState {
@@ -69,6 +72,16 @@ export interface AtlasFilterState {
   course: string;
   /** The relationship kinds the map draws. */
   kinds: Set<RelationshipKind>;
+  /**
+   * Show only the connections a source backs.
+   *
+   * FALSE does not mean the connection is false. It means it is an
+   * editor's assertion that has no published evidence behind it yet.
+   * The switch lets a reader who only wants evidenced claims see
+   * only those, and it is OFF by default -- the atlas shows everything
+   * it has, and the reader narrows it.
+   */
+  sourceOnly: boolean;
 }
 
 /**
@@ -113,6 +126,7 @@ export function readAtlasFilters(search: string): AtlasFilterState {
     technique: params.get("technique") ?? "",
     course: params.get("course") ?? "",
     kinds,
+    sourceOnly: params.get("sourceOnly") === "true",
   };
 }
 
@@ -132,6 +146,9 @@ export function writeAtlasFilters(filters: AtlasFilterState): string {
   if (filters.family) params.set("family", filters.family);
   if (filters.technique) params.set("technique", filters.technique);
   if (filters.course) params.set("course", filters.course);
+  // Written only when it is ON. The default is off, and a URL that
+  // carries "sourceOnly=false" is noise.
+  if (filters.sourceOnly) params.set("sourceOnly", "true");
 
   const kinds = RELATIONSHIP_KINDS.filter(
     (k) => filters.kinds.has(k) && k !== NEVER_DRAWN,

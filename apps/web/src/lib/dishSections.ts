@@ -74,17 +74,14 @@ export const DISH_SECTION_IDS = {
   recipes: "recipes-heading",
   /** "Sources" — the numbered source list. */
   sources: "sources-heading",
-  /**
-   * The "Places & traditions" section — the countries, regions and
-   * culinary communities a dish is associated with.
-   *
-   * It is a SUB-SECTION of "Where it belongs" in the mockup: the map and
-   * the association list belong together, under one heading. So it keeps
-   * its own anchor for the deep link, but it does NOT get its own entry
-   * in the nav — the nav would then list two ways to reach the same
-   * geography, and the mockup's nav does not.
+  /*
+   * There is deliberately NO "places" anchor any more.
+
+   * The map and the association list are ONE section -- "Where it
+   * belongs" -- under one heading, so the old `atlas-places-heading`
+   * id had no element to sit on. A deep link to it would have
+   * scrolled nowhere, which is worse than the link not existing.
    */
-  places: "atlas-places-heading",
 } as const;
 
 /** The union of the known section anchor ids. */
@@ -239,6 +236,28 @@ export interface DishFactRow {
  * which is not the same as the row being absent.
  */
 export const DISH_FACT_MISSING = "No evidence";
+
+/**
+ * The text shown for a dish's FAMILY when it has no published family.
+ *
+ * "No evidence" would be the WRONG answer here. That string means the
+ * dish was checked for a value and none was found -- a statement about
+ * SOURING. A dish with no family is not unevidenced; it is simply
+ * UNCLASSIFIED, which is a statement about EDITORIAL WORK that has not
+ * happened yet.
+ *
+ * D21-6 says so in as many words: a dish with no FORM family shows
+ * "Not yet classified" in its facts row.
+ *
+ * The two are kept apart deliberately. "No evidence" on the "Evidence"
+ * row is honest and correct; "Not yet classified" on the "Family" row
+ * tells the reader that the shape is a to-do, not a gap in the record.
+ *
+ * MEASURED ON LIVE, 2026-11-22: 849 of the 1,474 published dishes have
+ * no listed FORM family -- 820 carry only an unlisted one and 29 carry
+ * no family row at all.
+ */
+export const DISH_FACT_UNCLASSIFIED = "Not yet classified";
 
 /**
  * The three connection columns, in the mockup's order.

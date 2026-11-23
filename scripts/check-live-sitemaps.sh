@@ -51,9 +51,10 @@
 #     lineages    = the content-bearing lineages (same)
 #     ingredients = the content-bearing ingredient pages (same)
 #     recipes     = the content-bearing recipe pages (same)
-#     static      = 4 (the root, /dishes, /recipes, /ingredients)
+#     sources     = the /sources/<uuid> detail pages (WP-C4; same)
+#     static      = 7 (the root and six section indexes)
 #
-# families, lineages, ingredients and recipes are read from the sitemap
+# families, lineages, ingredients, recipes and sources are read from the sitemap
 # because "has at least one dish behind it" is a property of the BUILD,
 # not of the API.
 #
@@ -125,9 +126,11 @@ count_family_urls() {
   fetch_sitemap "$host" | grep -c "<loc>[^<]*/family/"
 }
 
-count_lineage_urls() {
+# WP-C4: the thread pages moved from /lineages/<slug> to /history/<slug>,
+# so the sitemap lists /history/.
+count_thread_urls() {
   local host="$1"
-  fetch_sitemap "$host" | grep -c "<loc>[^<]*/lineages/"
+  fetch_sitemap "$host" | grep -c "<loc>[^<]*/history/"
 }
 
 count_ingredient_urls() {
@@ -145,6 +148,40 @@ count_recipe_urls() {
   # The DETAIL pages only, for the same reason as the ingredients:
   # the index is `/recipes` and is counted in STATIC.
   fetch_sitemap "$host" | grep -c "<loc>[^<]*/recipes/[^<]*</loc>"
+}
+
+count_source_urls() {
+  local host="$1"
+  # The DETAIL pages only, for the same reason as the ingredients and
+  # the recipes: the index is `/sources` and is counted in STATIC.
+  #
+  # WP-C4 added the /sources index and the /sources/<uuid> pages, and
+  # this formula had no term for either, so every deploy after it
+  # failed its own verify. That is run 45082653768, which read
+  # "gustale.com/sitemap-en.xml has 1751 URLs, expected 1737" --
+  # and 1751 - 1737 = 14, the 13 source pages and the index.
+  fetch_sitemap "$host" | grep -c "<loc>[^<]*/sources/[^<]*</loc>"
+}
+
+# The top-level sections the sitemap serves that the formula does NOT
+# count. Prints one section name per line.
+#
+# WHY THIS EXISTS
+# ---------------
+# This formula has gone stale twice (WP-C3 places, WP-C4 sources), each
+# time with the same symptom -- a bare "has N URLs, expected M" -- and
+# each time someone had to work out WHICH section was missing. This
+# does that work: it lists the first path segment of every URL in the
+# sitemap and subtracts the sections the formula has a term for.
+# `history` is the THREADS term, `family` the FAMILIES term.
+uncounted_sections() {
+  local host="$1"
+  fetch_sitemap "$host" | grep -o "<loc>[^<]*</loc>" |
+    sed -e 's|<loc>https\{0,1\}://[^/]*/||' -e 's|</loc>||' |
+    cut -d/ -f1 |
+    grep -v '^$' |
+    sort -u |
+    grep -vxE 'dishes|places|family|history|ingredients|recipes|sources|atlas' || true
 }
 
 # The published dish count, from the API.
@@ -222,9 +259,10 @@ echo "  dishes (published, from the API): $DISHES"
 # property.
 FIRST_HOST="${DOMAIN_LIST[0]}"
 FAMILIES="$(count_family_urls "$FIRST_HOST")"
-LINEAGES="$(count_lineage_urls "$FIRST_HOST")"
+THREADS="$(count_thread_urls "$FIRST_HOST")"
 INGREDIENTS="$(count_ingredient_urls "$FIRST_HOST")"
 RECIPES="$(count_recipe_urls "$FIRST_HOST")"
+SOURCES="$(count_source_urls "$FIRST_HOST")"
 
 # The PLACES, from the API. WP-C3 put the `/places/<slug>` pages in the
 # sitemap, so the count has to be in the formula or every deploy fails
@@ -237,7 +275,8 @@ if [ -z "$PLACES" ] || [ "$PLACES" -eq 0 ] 2>/dev/null; then
   exit 1
 fi
 
-# The root, /atlas, /dishes, /ingredients, /places and /recipes.
+# The root, /atlas, /dishes, /ingredients, /places, /recipes and
+# /sources.
 #
 # It used to be 2 -- the root and the /dishes index -- because the
 # recipes and the ingredients lived on the other host, in the other
@@ -249,17 +288,20 @@ fi
 # failure: 180 unaccounted place pages and 2 unaccounted section
 # indexes.
 #
+# Then it was 6, and WP-C4 added a seventh, /sources, the same way.
+#
 # The count has to stay in step with the sitemap generator. Every
 # section index the generator emits is one term here.
-STATIC=6
+STATIC=7
 
-DERIVED=$((DISHES + PLACES + FAMILIES + LINEAGES + INGREDIENTS + RECIPES + STATIC))
+DERIVED=$((DISHES + PLACES + FAMILIES + THREADS + INGREDIENTS + RECIPES + SOURCES + STATIC))
 echo "  places (content-bearing):         $PLACES"
 echo "  families (content-bearing):       $FAMILIES"
-echo "  lineages (content-bearing):       $LINEAGES"
+echo "  threads (content-bearing):        $THREADS"
 echo "  ingredients (content-bearing):    $INGREDIENTS"
 echo "  recipes (content-bearing):        $RECIPES"
-echo "  static (root + 5 section indexes):$STATIC"
+echo "  sources (content-bearing):        $SOURCES"
+echo "  static (root + 6 section indexes):$STATIC"
 echo "  derived expected count:           $DERIVED"
 
 # An explicit argument overrides the derived value (the tests use it).
@@ -280,6 +322,12 @@ for host in "${DOMAIN_LIST[@]}"; do
   fi
   if [ "$n" -ne "$EXPECTED" ]; then
     echo "  ::error::$host/sitemap-en.xml has $n URLs, expected $EXPECTED"
+    # Name any section the formula does not count, so a stale formula
+    # is diagnosed by the failure itself.
+    uncounted="$(uncounted_sections "$host" | tr '\n' ' ')"
+    if [ -n "${uncounted// /}" ]; then
+      echo "  ::error::$host/sitemap-en.xml serves section(s) the expected-count formula does not count: ${uncounted}-- add a term for each"
+    fi
     RESULTS+=("$host: $n (expected $EXPECTED)")
     FAILED=1
   else

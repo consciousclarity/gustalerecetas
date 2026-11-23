@@ -224,35 +224,35 @@ export function lineageRoleLabel(
 ): string {
   switch (lineage.role) {
     case "ancestor":
-      return `An ancestor of the ${lineage.name} lineage`;
+      return `An ancestor of the ${lineage.name} thread`;
     case "descendant":
-      return `A descendant of the ${lineage.name} lineage`;
+      return `A descendant of the ${lineage.name} thread`;
     case "regional_variant":
-      return `A regional variant within the ${lineage.name} lineage`;
+      return `A regional variant within the ${lineage.name} thread`;
     case "adaptation":
-      return `An adaptation within the ${lineage.name} lineage`;
+      return `An adaptation within the ${lineage.name} thread`;
     case "fusion":
-      return `A fusion within the ${lineage.name} lineage`;
+      return `A fusion within the ${lineage.name} thread`;
     case "diaspora_adaptation":
-      return `A diaspora adaptation within the ${lineage.name} lineage`;
+      return `A diaspora adaptation within the ${lineage.name} thread`;
     case "trade_route_spread":
-      return `A trade-route relative within the ${lineage.name} lineage`;
+      return `A trade-route relative within the ${lineage.name} thread`;
     case "colonial_spread":
-      return `A colonial-spread relative within the ${lineage.name} lineage`;
+      return `A colonial-spread relative within the ${lineage.name} thread`;
     case "technique_relative":
-      return `A technique relative within the ${lineage.name} lineage`;
+      return `A technique relative within the ${lineage.name} thread`;
     case "ingredient_relative":
-      return `An ingredient relative within the ${lineage.name} lineage`;
+      return `An ingredient relative within the ${lineage.name} thread`;
     case "possible_influence":
-      return `Possibly influential on the ${lineage.name} lineage`;
+      return `Possibly influential on the ${lineage.name} thread`;
     case "parallel_evolution":
-      return `A parallel tradition to the ${lineage.name} lineage`;
+      return `A parallel tradition to the ${lineage.name} thread`;
     case "cousin":
-      return `A cousin dish in the ${lineage.name} lineage`;
+      return `A cousin dish in the ${lineage.name} thread`;
     default:
       // "uncertain" and any role added later fall back to the neutral
       // wording: "related to", which claims nothing about descent.
-      return `Related to the ${lineage.name} lineage`;
+      return `Related to the ${lineage.name} thread`;
   }
 }
 
@@ -342,8 +342,8 @@ export function lineageMembersLabel(
   lineage: Pick<DishJourneyLineage, "role" | "name">,
 ): string {
   return isDirectionalLineageRole(lineage.role)
-    ? `Dishes in the ${lineage.name} lineage`
-    : `Related dishes in the ${lineage.name} lineage`;
+    ? `Dishes in the ${lineage.name} thread`
+    : `Related dishes in the ${lineage.name} thread`;
 }
 
 // ─── Movements ───────────────────────────────────────────────────────────

@@ -186,8 +186,13 @@ export function isPrimaryNavActive(
       p.startsWith("/family/")
     );
   }
-  if (href === "/lineages") {
-    return p === "/lineages" || p.startsWith("/lineages/");
+  if (href === "/history") {
+    return (
+      p === "/history" ||
+      p.startsWith("/history/") ||
+      p === "/lineages" ||
+      p.startsWith("/lineages/")
+    );
   }
   if (href === "/about") return p === "/about" || p.startsWith("/about/");
   return p === href || p.startsWith(`${href}/`);

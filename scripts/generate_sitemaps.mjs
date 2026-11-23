@@ -79,6 +79,9 @@ const SHARED_PAGES = [
   "ingredients",
   "atlas",
   "places",
+  // WP-C4: the source index. Journey 4's last leg needs a home, and a
+  // page nobody can reach from a sitemap is a page nobody finds.
+  "sources",
 ];
 
 /**
@@ -426,7 +429,7 @@ async function main() {
   const origin = siteOrigin(domain);
   const slugs = await collectDishSlugs(dist);
 
-  // The families and the lineages, split by whether they have a dish
+  // The families and the THREADS, split by whether they have a dish
   // behind them.
   //
   // THE SITEMAP IS GENERATED FROM THE DATA, so a page enters it as soon
@@ -434,7 +437,17 @@ async function main() {
   // in step with the database. The next build after a dish is mapped
   // picks it up.
   const families = await collectContentBearingSlugs(dist, "family");
-  const lineages = await collectContentBearingSlugs(dist, "lineages");
+  // WP-C4: the thread pages moved from /lineages/<slug> to
+  // /history/<slug>. The directory in the build output is the page
+  // directory, so it is "history" now.
+  const lineages = await collectContentBearingSlugs(dist, "history");
+  // WP-C4: the SOURCE pages (Journey 4's last leg). A source page is
+  // identified by its UUID, not by a slug, so it cannot go through
+  // `collectContentBearingSlugs` — that helper derives a slug from the
+  // directory name, and the directory name IS the UUID. That is
+  // exactly what the URL needs, so the helper's output is used
+  // directly.
+  const sources = await collectContentBearingSlugs(dist, "sources");
   // The INGREDIENTS and the RECIPES.
   //
   // One build serves everything now, so these are pages this site
@@ -471,7 +484,7 @@ async function main() {
       `${families.withoutDishes.length} without (omitted)`,
   );
   console.log(
-    `[sitemap] lineages: ${lineages.withDishes.length} with dishes, ` +
+    `[sitemap] threads: ${lineages.withDishes.length} with dishes, ` +
       `${lineages.withoutDishes.length} without (omitted)`,
   );
   console.log(
@@ -485,6 +498,10 @@ async function main() {
   console.log(
     `[sitemap] places: ${places.withDishes.length} with dishes, ` +
       `${places.withoutDishes.length} without (omitted)`,
+  );
+  console.log(
+    `[sitemap] sources: ${sources.withDishes.length} with dishes, ` +
+      `${sources.withoutDishes.length} without (omitted)`,
   );
 
   for (const locale of locales) {
@@ -522,19 +539,19 @@ async function main() {
       );
     }
 
-    // The families and the lineages that have a dish behind them.
+    // The families and the threads that have a dish behind them.
     //
     // These carry the alternates too, so a search engine that reads one
     // of them learns the whole locale set.
     //
-    // The families and the lineages are NOT locale-scoped in the build
+    // The families and the threads are NOT locale-scoped in the build
     // yet — only the English pages are built for them — so they are
     // listed under the English prefix only. Listing a locale URL that
     // was never built would put a 404 in a sitemap, which is the one
     // thing this generator exists to prevent.
     for (const [section, group] of [
       ["family", families],
-      ["lineages", lineages],
+      ["history", lineages],
     ]) {
       for (const slug of group.withDishes) {
         const links = [];
@@ -561,13 +578,14 @@ async function main() {
     // The INGREDIENT and RECIPE pages that have content behind them.
     //
     // They are listed under the English prefix only, like the
-    // families and the lineages: only the English pages are built for
+    // families and the threads: only the English pages are built for
     // them, and listing a locale URL that was never built would put a
     // 404 in a sitemap.
     for (const [section, group] of [
       ["ingredients", ingredients],
       ["recipes", recipes],
       ["places", places],
+      ["sources", sources],
     ]) {
       for (const slug of group.withDishes) {
         const links = [];

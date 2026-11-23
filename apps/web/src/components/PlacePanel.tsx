@@ -232,7 +232,7 @@ export function PlacePanel({ place, dishes, totalDishes }: PlacePanelProps) {
             <li key={t.slug} className="place-panel__thread">
               <a
                 className="place-panel__thread-name"
-                href={`/lineages/${t.slug}`}
+                href={`/history/${t.slug}`}
               >
                 {t.name}
               </a>

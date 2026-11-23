@@ -434,73 +434,11 @@ export interface FamilyEntry {
   sampleOrigins: string[];
 }
 
-const FAMILY_LABELS: Record<string, string> = {
-  "noodle-soup": "Noodle soups",
-  soup: "Soups",
-  stew: "Stews & braises",
-  curry: "Curries",
-  pasta: "Pasta",
-  bread: "Breads",
-  dumpling: "Dumplings",
-  "rice-dish": "Rice dishes",
-  "fried-rice": "Fried rice",
-  kebab: "Grilled & skewered",
-  salad: "Salads",
-  pancake: "Flatbreads & griddled",
-  casserole: "Casseroles & baked",
-  sandwich: "Sandwiches",
-  appetizer: "Appetizers",
-  "main-course": "Main courses",
-  side: "Side dishes",
-  dessert: "Desserts",
-  sauce: "Sauces & condiments",
-  moussaka: "Moussaka",
-  "stir-fry": "Stir-fries",
-  "street-snack": "Street snacks",
-  fermented: "Fermented",
-  "egg-dishes": "Egg dishes",
-  other: "Other",
-};
-
-export function familyLabel(slug: string): string {
-  return (
-    FAMILY_LABELS[slug] ??
-    slug
-      .split("-")
-      .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-      .join(" ")
-  );
-}
-
-export function buildFamilyDirectory(
-  dishes: readonly LikeableDish[],
-): FamilyEntry[] {
-  const groups = new Map<string, LikeableDish[]>();
-  for (const d of dishes) {
-    const key = d.familySlug ?? "other";
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key)!.push(d);
-  }
-  return [...groups.entries()]
-    .map(([slug, list]) => {
-      const origins = [
-        ...new Set(
-          list.map((d) => d.originName).filter((x): x is string => Boolean(x)),
-        ),
-      ];
-      return {
-        slug,
-        name: list[0]?.familyName || familyLabel(slug),
-        count: list.length,
-        dishNames: list
-          .map((d) => d.canonicalName)
-          .filter((x): x is string => Boolean(x))
-          .slice(0, 8),
-        sampleOrigins: origins.slice(0, 4),
-      };
-    })
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-}
+export type { FamilyDish } from "./family-directory.ts";
+// The family directory lives in its own module so it can be tested
+// without Astro's `import.meta.env` -- see the module's own header.
+// These are re-exports, not copies: every caller keeps its import path.
+export { buildFamilyDirectory, familyLabel } from "./family-directory.ts";
 
 export function filterFamilyDirectory(
   entries: readonly FamilyEntry[],
@@ -819,7 +757,7 @@ export function recoveryLinks(_domain: GustaleDomain): RecoveryLinks {
       { href: "/dishes", label: "Dishes" },
       { href: "/families", label: "Food families" },
       { href: "/ingredients", label: "Ingredients" },
-      { href: "/lineages", label: "History & connections" },
+      { href: "/history", label: "History & connections" },
       { href: "/recipes", label: "Recipes" },
     ],
     altBrowse: null,

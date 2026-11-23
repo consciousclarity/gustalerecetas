@@ -373,13 +373,14 @@ async function run() {
       `sitemap-en dish URLs ${smDishes}; API ${total}`,
     );
     const lin = (await json("/api/lineages")).lineages;
-    const smLin = (sm.match(/<loc>[^<]*\/lineages\/[^<]+<\/loc>/g) || [])
-      .length;
+    // WP-C4: the thread pages moved from /lineages/<slug> to
+    // /history/<slug>, so the sitemap lists /history/.
+    const smLin = (sm.match(/<loc>[^<]*\/history\/[^<]+<\/loc>/g) || []).length;
     record(
       "WP-02",
-      "sitemap-lineage-count",
+      "sitemap-thread-count",
       smLin === lin.length ? "PASS" : "FAIL",
-      `sitemap-en lineage URLs ${smLin}; API ${lin.length}`,
+      `sitemap-en thread URLs ${smLin}; API ${lin.length}`,
     );
   }
 
@@ -511,30 +512,31 @@ async function run() {
     );
   }
 
-  // ---------- WP-09: lineages ----------
+  // ---------- WP-09: threads ----------
   if (want("WP-09")) {
-    const lin = stripTags(await text("/lineages"));
+    const lin = stripTags(await text("/history"));
     record(
       "WP-09",
-      "lineage-plural",
+      "thread-plural",
       /\b1 dishes\b/.test(lin) ? "FAIL" : "PASS",
       '"1 dishes" pluralisation',
     );
     record(
       "WP-09",
-      "lineage-empty",
+      "thread-empty",
       /\b0 dishes\b/.test(lin) ? "FAIL" : "PASS",
-      "Lineages with 0 dishes are listed",
+      "Threads with 0 dishes are listed",
     );
-    // Member dishes must link to a specific lineage page (nav link to /lineages does not count).
+    // Member dishes must link to a specific THREAD page (the nav link
+    // to /history does not count).
     const lg = [];
     for (const slug of ["gyoza", "jiaozi", "ramen-japanese"]) {
       const h = await text(`/dishes/${slug}`);
-      if (!/href="[^"]*\/lineages\/[a-z0-9-]+\/?"/.test(h)) lg.push(slug);
+      if (!/href="[^"]*\/history\/[a-z0-9-]+\/?"/.test(h)) lg.push(slug);
     }
     record(
       "WP-09",
-      "dish-links-lineage",
+      "dish-links-thread",
       lg.length ? "FAIL" : "PASS",
       lg.length
         ? `No link to a specific lineage on: ${lg.join(", ")}`
@@ -548,6 +550,24 @@ async function run() {
         ? "PASS"
         : "FAIL",
       "A page defining Documented / Likely related / Possible influence",
+    );
+    // Journey 4's LAST LEG: the claim's source must lead to a source
+    // page, and the source page must say what that source supports.
+    // Without it the reader can read a claim but cannot follow the
+    // evidence.
+    const srcIdx = await get("/sources");
+    record(
+      "WP-09",
+      "source-index",
+      srcIdx.status === 200 ? "PASS" : "FAIL",
+      `/sources returns ${srcIdx.status}`,
+    );
+    const threadHtml = await text("/history/curry-spiced-stew");
+    record(
+      "WP-09",
+      "claim-links-source-page",
+      /href="\/sources\/[0-9a-f-]{36}"/.test(threadHtml) ? "PASS" : "FAIL",
+      "A thread claim links to its source page",
     );
   }
 

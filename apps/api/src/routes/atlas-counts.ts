@@ -93,10 +93,33 @@ export function registerAtlasCountRoutes(app: FastifyInstance): void {
         -- source of truth for classification. The legacy
         -- dish_categories are NOT counted: they are the old flat
         -- taxonomy.
+        --
+        -- ONLY A LISTED FAMILY COUNTS.
+        --
+        -- This counted EVERY family in use, including the UNLISTED
+        -- placeholders ("Dish", "Food", the COURSE and CUISINE rows,
+        -- and the FORM families with no description). MEASURED ON THE
+        -- LIVE-SHAPED COPY, 2026-11-22: without the filter the count
+        -- was 123; with it, 27 -- which is the number of distinct
+        -- listed families the dish LIST actually returns.
+        --
+        -- That is the whole of D21-6's second half: "The family count
+        -- is one number from one query, used on the home page,
+        -- /families and in search." Before this, the home page said
+        -- 123 (this query) while /families listed 84 cards (of which
+        -- one was the synthetic "Other" and 83 were real) -- three
+        -- different numbers for one thing. Now the count is the
+        -- families a reader can actually reach.
+        --
+        -- The dishes themselves are NOT counted here: a dish with no
+        -- listed family is unclassified, and classifying it is
+        -- editorial work (WP-R), not a count's business.
         (SELECT count(DISTINCT x.value_id)::int
            FROM dish_dish_families x
            JOIN dishes d ON d.id = x.dish_id
-          WHERE d.status = 'published' AND x.status = 'active')
+           JOIN dish_families f ON f.id = x.value_id
+          WHERE d.status = 'published' AND x.status = 'active'
+            AND f.listed)
           AS families,
 
         -- THE TECHNIQUES. The preparation methods in use.

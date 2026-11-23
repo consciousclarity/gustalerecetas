@@ -36,9 +36,11 @@ import {
   db,
   dishCategories,
   dishes,
+  dishJourneyBeats,
   dishLineages,
   geoEntities,
   lineages,
+  sources,
 } from "@gustale/db";
 import { and, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
@@ -64,6 +66,139 @@ const listQuerySchema = z.object({
 // ─── Shared response helpers ────────────────────────────────────────────
 
 type LineageRow = typeof lineages.$inferSelect;
+
+/**
+ * WP-C4 / D21-5 — "Influenced" only where a source exists, else
+ * "Resembles".
+ *
+ * The blueprint's editorial rule (section 6, "Influence") is explicit:
+ *
+ *   "Influence needs a source that states the transmission. Without one
+ *    the link is Resembles, or stays in the thread's 'tentative' list."
+ *
+ * And "Resemblance" says: "Visual or structural similarity creates a
+ * Resembles link only. It can never set direction or appear as an
+ * arrow."
+ *
+ * And "Parallel invention": "Recorded as Resembles with reason
+ * 'parallel development' and shown under 'Looks alike, not related'".
+ *
+ * So the DECISION has two inputs.
+ *
+ * CONFIDENCE says whether the transmission is established:
+ *
+ *   - `documented` / `likely` -> the edge claims a DIRECTION. It is
+ *     Influenced.
+ *   - `possible` / `uncertain` / `parallel_evolution` -> no direction.
+ *
+ * ROLE says what KIND of edge it is:
+ *
+ *   - The roles in the "Regional adaptations" and "Anchor forms"
+ *     groups (ancestor, descendant, regional_variant, adaptation,
+ *     fusion, diaspora_adaptation, migration, diaspora,
+ *     trade_route_spread, colonial_spread) all ASSERT a direction. A
+ *     direction without a source is not a Resembles link — it is a
+ *     TENTATIVE one, and the blueprint says it "stays in the thread's
+ *     'tentative' list".
+ *   - The roles in the "Cousins & parallel forms" group (cousin,
+ *     technique_relative, ingredient_relative, parallel_evolution)
+ *     ASSERT SIMILARITY. They are Resembles links, with the edge's own
+ *     explanation as the required one-line reason.
+ *
+ * So:
+ *
+ *   - direction asserted AND confidence documented/likely -> INFLUENCED
+ *   - similarity asserted (cousin-ish role)                -> RESEMBLES
+ *   - direction asserted but the confidence is weak         -> TENTATIVE
+ *
+ * A RESEMBLES link needs "a stated reason" (section 5, the relationship
+ * kinds table). The edge's `explanation` is that reason; when it is
+ * missing, a parallel-evolution edge still gets the blueprint's own
+ * "parallel development" wording.
+ */
+export type ThreadRelationKind = "influenced" | "resembles" | "tentative";
+
+/** The roles that assert SIMILARITY (no arrow, ever). */
+const SIMILARITY_ROLES = new Set([
+  "cousin",
+  "technique_relative",
+  "ingredient_relative",
+  "parallel_evolution",
+]);
+
+/**
+ * The roles that assert a DIRECTION (an arrow).
+ *
+ * Only a role in this list can ever become an Influenced link. An
+ * unrecognised role is never promoted to Influenced on the strength of
+ * a confidence value alone: the confidence says the evidence is good,
+ * the role says WHAT is being claimed, and without a known role there
+ * is no claim to draw an arrow on.
+ */
+const DIRECTIONAL_ROLES = new Set([
+  "ancestor",
+  "descendant",
+  "regional_variant",
+  "adaptation",
+  "fusion",
+  "diaspora_adaptation",
+  "migration",
+  "diaspora",
+  "trade_route_spread",
+  "colonial_spread",
+  "possible_influence",
+]);
+
+export interface ThreadRelation {
+  readonly kind: ThreadRelationKind;
+  /** The public wording of the link, e.g. "Influenced" / "Resembles". */
+  readonly label: string;
+  /** The one-line reason a Resembles link requires. */
+  readonly reason: string | null;
+}
+
+export function threadRelationFor(
+  confidenceLevel: string | null | undefined,
+  explanation: string | null | undefined,
+  role?: string | null,
+): ThreadRelation {
+  const confidence = (confidenceLevel ?? "").toLowerCase();
+  const reason = explanation?.trim() ? explanation.trim() : null;
+  const roleKey = (role ?? "").toLowerCase();
+
+  // A similarity role is a Resembles link whatever its confidence. A
+  // cousin is a cousin; the blueprint's own group title is "Cousins &
+  // parallel forms" and the note says "The 'similar shape, unclear
+  // historical link' cluster".
+  if (SIMILARITY_ROLES.has(roleKey)) {
+    return {
+      kind: "resembles",
+      label: "Resembles",
+      reason:
+        reason ??
+        (confidence === "parallel_evolution" ? "parallel development" : null),
+    };
+  }
+
+  // A directional role with established confidence: the transmission
+  // is documented. It is Influenced.
+  if (
+    DIRECTIONAL_ROLES.has(roleKey) &&
+    (confidence === "documented" || confidence === "likely")
+  ) {
+    return { kind: "influenced", label: "Influenced", reason };
+  }
+
+  // A directional role whose confidence is weak, or a role we do not
+  // recognise: it stays in the thread's tentative list. It never
+  // becomes a direction arrow, and it is not dressed up as a
+  // Resembles link either — the blueprint keeps those two apart.
+  return {
+    kind: "tentative",
+    label: "Possibly related",
+    reason,
+  };
+}
 
 function rowToSummary(
   row: LineageRow,
@@ -170,7 +305,35 @@ export function registerLineageRoutes(app: FastifyInstance): void {
       .where(filters.length > 0 ? and(...filters) : undefined)
       .orderBy(lineages.displayOrder, lineages.name);
 
-    const summaries = rows.map((r) =>
+    // WP-C4: "Hide the two threads with no dishes."
+    //
+    // A thread with no published dish is an editorial group with
+    // nothing in it — the blueprint's own inventory (line 115) records
+    // "14 lineages, two of them with no dishes". The rows STAY in the
+    // database; they are hidden from the public list and from the
+    // build, so a reader never lands on an empty page.
+    //
+    // The filter counts only PUBLISHED dishes: an edge to a draft or
+    // an unpublished dish is not something a reader can reach, so it
+    // does not make a thread real.
+    const publishedDishCounts = await db
+      .select({
+        lineageId: dishLineages.lineageId,
+        n: sql<number>`COUNT(DISTINCT ${dishLineages.dishId})::int`,
+      })
+      .from(dishLineages)
+      .innerJoin(dishes, eq(dishes.id, dishLineages.dishId))
+      .where(eq(dishes.status, "published"))
+      .groupBy(dishLineages.lineageId);
+    const publishedByLineage = new Map(
+      publishedDishCounts.map((r) => [r.lineageId, r.n]),
+    );
+
+    const visible = rows.filter(
+      (r) => (publishedByLineage.get(r.lineage.id) ?? 0) > 0,
+    );
+
+    const summaries = visible.map((r) =>
       rowToSummary(r.lineage, r.dishCount, r.relationCount),
     );
 
@@ -310,15 +473,118 @@ export function registerLineageRoutes(app: FastifyInstance): void {
             changedElements: e.edge.changedElements as string[],
             confidenceLevel: e.edge.confidenceLevel,
             sortOrder: e.edge.sortOrder,
+            // WP-C4: the public wording of this link. "Influenced" only
+            // where a source exists, else "Resembles".
+            relation: threadRelationFor(
+              e.edge.confidenceLevel,
+              e.edge.explanation,
+              e.edge.role,
+            ),
           })),
       })).filter((g) => g.dishes.length > 0);
 
       const distinctDishCount = new Set(edges.map((e) => e.dish.id)).size;
 
+      // ─── The claims ──────────────────────────────────────────────────
+      //
+      // Journey 4 is "Claim to evidence": thread page -> claim ->
+      // evidence label and source -> source page -> other dishes and
+      // places that source supports.
+      //
+      // The live `statements` table cannot serve this: all 1,354 rows
+      // are `research_pending` / `provisional` and NONE have
+      // `subject_type = 'lineage'`. There is no published claim about a
+      // thread to link to.
+      //
+      // What DOES exist is the journey beats: numbered chapters with a
+      // title, a place, a date, a confidence, and sometimes a source.
+      // A beat is a claim about how a dish moved, and the dishes in this
+      // thread are exactly the dishes those beats belong to.
+      //
+      // So a thread's claims ARE its dishes' journey beats, and each
+      // beat carries its own evidence label and its own source. A beat
+      // WITHOUT a source renders the empty state ("No dated history
+      // yet"), never a claim with nothing behind it.
+      const claimRows = await db
+        .select({
+          beat: dishJourneyBeats,
+          dish: {
+            slug: dishes.slug,
+            canonicalName: dishes.canonicalName,
+          },
+          source: {
+            // The id is what makes the source page reachable: the
+            // claim links to /sources/<id>, which is the LAST LEG of
+            // Journey 4 ("source page, other dishes and places that
+            // source supports").
+            id: sources.id,
+            title: sources.title,
+            url: sources.url,
+            sourceType: sources.sourceType,
+            reliability: sources.reliability,
+            citationText: sources.citationText,
+          },
+        })
+        .from(dishJourneyBeats)
+        .innerJoin(dishes, eq(dishes.id, dishJourneyBeats.dishId))
+        .innerJoin(dishLineages, eq(dishLineages.dishId, dishes.id))
+        .leftJoin(sources, eq(sources.id, dishJourneyBeats.sourceId))
+        .where(
+          and(
+            eq(dishLineages.lineageId, lineage.id),
+            eq(dishes.status, "published"),
+          ),
+        )
+        .orderBy(dishes.canonicalName, dishJourneyBeats.sequence);
+
+      // Deduplicate: a dish may carry the same beat through more than
+      // one edge to this lineage.
+      const seenBeat = new Set<string>();
+      const claims = claimRows
+        .filter((r) => {
+          if (seenBeat.has(r.beat.id)) return false;
+          seenBeat.add(r.beat.id);
+          return true;
+        })
+        .map((r) => ({
+          id: r.beat.id,
+          sequence: r.beat.sequence,
+          title: r.beat.title ?? r.beat.label,
+          label: r.beat.label,
+          dateLabel: r.beat.dateLabel,
+          yearApprox: r.beat.yearApprox,
+          placeName: r.beat.placeName,
+          lat: r.beat.lat,
+          lng: r.beat.lng,
+          confidence: r.beat.confidence,
+          evidenceKind: r.beat.evidenceKind,
+          locator: r.beat.locator,
+          authors: r.beat.authors,
+          scopeNote: r.beat.scopeNote,
+          regions: r.beat.regions as string[],
+          dish: r.dish,
+          // The source is what makes the claim a claim. Without one the
+          // reader sees the empty state, not a bare assertion.
+          source: r.source?.title
+            ? {
+                // The id makes the source page reachable — Journey 4's
+                // last leg. A source shown without a page behind it
+                // is a dead end.
+                id: r.source.id,
+                title: r.source.title,
+                url: r.source.url,
+                sourceType: r.source.sourceType,
+                reliability: r.source.reliability,
+                citationText: r.source.citationText,
+              }
+            : null,
+        }));
+
       return {
         lineage: rowToSummary(lineage, distinctDishCount, edges.length),
         longDescription: lineage.longDescription,
         groupedDishes: grouped,
+        claims,
       };
     },
   );

@@ -1,0 +1,138 @@
+---
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import BrowseHeader from "../../components/BrowseHeader.astro";
+import Layout from "../../layouts/Layout.astro";
+import { listSources } from "../../lib/api";
+import type { SourceListResponse } from "../../types/source";
+
+/**
+ * WP-C4 (D21-5) — the source index.
+ *
+ * Journey 4 reads: "…evidence label and source, SOURCE PAGE, other
+ * dishes and places that source supports." The source page needs a
+ * home, or the reader arrives at a source with no way back.
+ *
+ * A source appears here only if it supports at least one PUBLISHED
+ * claim. A source that only backs draft material has nothing to say
+ * to the public site yet, and listing it would be a promise the
+ * source page cannot keep.
+ */
+let initial: SourceListResponse = { total: 0, sources: [] };
+let buildFailed = false;
+
+try {
+  initial = await listSources();
+} catch {
+  buildFailed = true;
+}
+
+const sources = [...initial.sources].sort((a, b) =>
+  a.title.localeCompare(b.title),
+);
+---
+
+<Layout
+  title="Sources — Gustale"
+  description="The evidence behind Gustale's claims: what each source supports, and where it comes from."
+>
+  <Breadcrumbs crumbs={[{ href: '/', label: 'Home' }, { label: 'Sources' }]} />
+
+  <BrowseHeader
+    eyebrow="The evidence"
+    title="Sources"
+    subtitle="What each source supports, and which claims rest on it."
+    countLabel={`${sources.length} ${sources.length === 1 ? "source" : "sources"}`}
+    showToolbar={false}
+    showFilters={false}
+  />
+
+  {buildFailed && (
+    <div class="wrap">
+      <div class="browse-banner browse-banner--error" role="status">
+        <p>Source data was unavailable at build time. The list stays available when baked.</p>
+      </div>
+    </div>
+  )}
+
+  <section class="wrap src-index">
+    {sources.length === 0 ? (
+      <p class="src-empty">
+        No source supports a published claim yet. Every claim on the site
+        currently carries its own evidence label.
+      </p>
+    ) : (
+      <ul class="src-list">
+        {sources.map((s) => (
+          <li class="src-card">
+            <a class="src-card__title" href={`/sources/${s.id}`}>{s.title}</a>
+            <p class="src-card__meta">
+              <span class="src-card__type">{s.sourceType}</span>
+              {s.authors.length > 0 && <span>{s.authors.join(", ")}</span>}
+              {s.year != null && <span>{s.year}</span>}
+              {s.publisher && <span>{s.publisher}</span>}
+            </p>
+            <p class="src-card__support">
+              Supports {s.supportCount} {s.supportCount === 1 ? "dish" : "dishes"}
+            </p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Layout>
+
+<style>
+  .src-index {
+    padding: 32px 0 64px;
+  }
+  .src-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .src-card {
+    /* --bg, not --paper: there is no --paper token in this codebase,
+       so `var(--paper)` left the background unset and the card fell
+       back to a grey the muted text did not contrast against. */
+    background: var(--bg);
+    padding: 18px 20px;
+  }
+  .src-card__title {
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .src-card__title:hover {
+    color: var(--accent-dark);
+  }
+  .src-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 6px 0 0;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: var(--sub);
+  }
+  .src-card__type {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .src-card__support {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    color: var(--sub);
+  }
+  .src-empty {
+    font-size: 14px;
+    color: var(--sub);
+    max-width: 620px;
+    line-height: 1.6;
+  }
+</style>

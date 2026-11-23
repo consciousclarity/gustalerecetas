@@ -1,0 +1,360 @@
+---
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getSource } from "../../lib/api";
+import type { SourceDetailResponse } from "../../types/source";
+
+/**
+ * WP-C4 (D21-5) — the source page. The LAST LEG of Journey 4.
+ *
+ *   "Claim to evidence. Thread page, claim 4 'Curry reaches Japan
+ *    through British contact', evidence label and source, source page,
+ *    other dishes and places that source supports."
+ *
+ * So this page answers one question: WHAT DOES THIS SOURCE SUPPORT?
+ *
+ * It shows the source's own bibliographic record, then every
+ * PUBLISHED dish whose claim cites it, with the claims themselves, and
+ * every place those claims are about.
+ *
+ * A source that supports nothing published yet still gets a page,
+ * because the source EXISTS and the empty answer is the honest one.
+ * The blueprint's rule applies here as everywhere else: a claim with
+ * nothing behind it says so rather than pretending.
+ */
+export async function getStaticPaths() {
+  // The paths are the sources that support at least one PUBLISHED
+  // claim. A source with none has nothing to show, so it does not get
+  // a page.
+  const apiBase = import.meta.env.PUBLIC_API_BASE;
+  if (!apiBase) {
+    console.warn(
+      "[source/getStaticPaths] PUBLIC_API_BASE unset — no source pages",
+    );
+    return [];
+  }
+
+  try {
+    const res = await fetch(`${apiBase}/api/sources`);
+    if (!res.ok) return [];
+    const json = (await res.json()) as {
+      sources?: { id: string; title: string }[];
+    };
+    return (json.sources ?? [])
+      .filter((s) => s.id && s.title)
+      .map((s) => ({
+        params: { id: s.id },
+        props: { title: s.title },
+      }));
+  } catch {
+    // A failed fetch must not wipe the source pages.
+    return [];
+  }
+}
+
+const { id } = Astro.params;
+let data: SourceDetailResponse | null = null;
+let loadFailed = false;
+
+if (id) {
+  try {
+    data = await getSource(id);
+  } catch {
+    loadFailed = true;
+  }
+}
+
+const s = data?.source;
+const reliabilityLabel: Record<string, string> = {
+  primary: "Primary source",
+  secondary: "Secondary source",
+  tertiary: "Tertiary source",
+  weak: "Weak source",
+  unrated: "Unrated source",
+};
+---
+
+<Layout
+  title={s ? `${s.title} — Source — Gustale` : "Source — Gustale"}
+  description={s?.citationText ?? `What this source supports on Gustale.`}
+>
+  <Breadcrumbs
+    crumbs={[
+      { href: '/', label: 'Home' },
+      { href: '/sources', label: 'Sources' },
+      { label: s?.title ?? 'Source' },
+    ]}
+  />
+
+  {loadFailed && (
+    <div class="wrap">
+      <div class="browse-banner browse-banner--error" role="status">
+        <p>The source could not be loaded. Try the source index.</p>
+        <ul class="browse-recovery">
+          <li><a href="/sources">All sources</a></li>
+        </ul>
+      </div>
+    </div>
+  )}
+
+  {!loadFailed && s && (
+    <article class="wrap src-page">
+      <header class="src-page__head">
+        <p class="src-page__eyebrow">Source</p>
+        <h1 class="src-page__title">{s.title}</h1>
+        <p class="src-page__meta">
+          <span class="src-page__type">{s.sourceType}</span>
+          {s.reliability && (
+            <span class="src-page__reliability">
+              {reliabilityLabel[s.reliability] ?? s.reliability}
+            </span>
+          )}
+          {s.authors.length > 0 && <span>{s.authors.join(", ")}</span>}
+          {s.year != null && <span>{s.year}</span>}
+          {s.publisher && <span>{s.publisher}</span>}
+        </p>
+        {s.citationText && <p class="src-page__cite">{s.citationText}</p>}
+        {s.url && (
+          <p class="src-page__url">
+            <a href={s.url} rel="noopener noreferrer" target="_blank">
+              {s.url}
+            </a>
+          </p>
+        )}
+      </header>
+
+      <section class="src-section">
+        <h2 class="src-section__title">
+          What this source supports
+        </h2>
+        <p class="src-section__lede">
+          {data!.totals.claims} {data!.totals.claims === 1 ? "claim" : "claims"}
+          {" · "}
+          {data!.totals.dishes} {data!.totals.dishes === 1 ? "dish" : "dishes"}
+          {" · "}
+          {data!.totals.places} {data!.totals.places === 1 ? "place" : "places"}
+        </p>
+
+        {data!.totals.claims === 0 ? (
+          <p class="src-empty">
+            This source supports nothing published yet. It is a real source,
+            and the site has no published claim that rests on it.
+          </p>
+        ) : (
+          <>
+            <h3 class="src-subtitle">Dishes</h3>
+            <ul class="src-dishes">
+              {data!.supportedDishes.map((d) => (
+                <li class="src-dish">
+                  <a class="src-dish__name" href={`/dishes/${d.slug}`}>
+                    {d.name}
+                  </a>
+                  <ul class="src-claims">
+                    {d.claims.map((c) => (
+                      <li class="src-claim">
+                        <span class="src-claim__title">
+                          {c.title || c.label}
+                        </span>
+                        <span class="src-claim__meta">
+                          {c.placeName}
+                          {c.dateLabel && ` · ${c.dateLabel}`}
+                          {c.yearApprox != null && !c.dateLabel &&
+                            ` · c. ${c.yearApprox}`}
+                          {" · "}
+                          <span class="src-claim__conf">{c.confidence}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+
+            <h3 class="src-subtitle">Places</h3>
+            <ul class="src-places">
+              {data!.supportedPlaces.map((p) => (
+                <li class="src-place">
+                  {p.slug ? (
+                    <a href={`/places/${p.slug}`}>{p.name}</a>
+                  ) : (
+                    <span>{p.name}</span>
+                  )}
+                  <span class="src-place__count">
+                    {p.claimCount} {p.claimCount === 1 ? "claim" : "claims"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
+      <footer class="src-page__foot">
+        <a href="/sources">← All sources</a>
+      </footer>
+    </article>
+  )}
+</Layout>
+
+<style>
+  .src-page {
+    padding: 28px 0 64px;
+    max-width: 860px;
+  }
+  .src-page__eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sub);
+    margin: 0 0 8px;
+  }
+  .src-page__title {
+    font-family: var(--serif);
+    font-size: 30px;
+    line-height: 1.2;
+    margin: 0;
+    color: var(--ink);
+  }
+  .src-page__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 12px 0 0;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: var(--sub);
+  }
+  .src-page__type {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .src-page__reliability {
+    color: var(--accent-dark);
+  }
+  .src-page__cite {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink);
+    margin: 14px 0 0;
+    max-width: 720px;
+  }
+  .src-page__url {
+    margin: 10px 0 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    word-break: break-all;
+  }
+  .src-page__url a {
+    color: var(--accent-dark);
+  }
+  .src-section {
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .src-section__title {
+    font-family: var(--serif);
+    font-size: 21px;
+    margin: 0;
+    color: var(--ink);
+  }
+  .src-section__lede {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--sub);
+    margin: 8px 0 0;
+  }
+  .src-subtitle {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sub);
+    margin: 28px 0 10px;
+  }
+  .src-dishes,
+  .src-places,
+  .src-claims {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .src-dish {
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .src-dish:last-child {
+    border-bottom: none;
+  }
+  .src-dish__name {
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .src-dish__name:hover {
+    color: var(--accent-dark);
+  }
+  .src-claims {
+    margin-top: 8px;
+    padding-left: 14px;
+    border-left: 2px solid var(--line);
+  }
+  .src-claim {
+    padding: 4px 0;
+  }
+  .src-claim__title {
+    display: block;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .src-claim__meta {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: var(--sub);
+    margin-top: 2px;
+  }
+  .src-claim__conf {
+    color: var(--accent-dark);
+  }
+  .src-place {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 14px;
+  }
+  .src-place:last-child {
+    border-bottom: none;
+  }
+  .src-place a {
+    color: var(--ink);
+  }
+  .src-place a:hover {
+    color: var(--accent-dark);
+  }
+  .src-place__count {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--sub);
+  }
+  .src-empty {
+    font-size: 14px;
+    color: var(--sub);
+    max-width: 620px;
+    line-height: 1.6;
+    margin: 12px 0 0;
+  }
+  .src-page__foot {
+    margin-top: 36px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+  }
+</style>

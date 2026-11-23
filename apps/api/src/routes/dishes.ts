@@ -947,6 +947,11 @@ export function registerDishRoutes(app: FastifyInstance): void {
         addedAt: citations.addedAt,
         sourceId: citations.sourceId,
         sourceType: sources.sourceType,
+        // The source CLASS is the tier -- S1 (primary historical) ...
+        // S7 (unverified). The public page shows it in public words
+        // ("Reference", "Primary source"), so it has to travel with
+        // the citation. D21-12.
+        sourceClass: sources.sourceClass,
         title: sources.title,
         authors: sources.authors,
         year: sources.year,
@@ -1110,12 +1115,34 @@ export function registerDishRoutes(app: FastifyInstance): void {
     // is_primary, status), so they are read as one query rather than
     // six.
     // -----------------------------------------------------------------
+    // -----------------------------------------------------------------
+    // ONLY A LISTED FAMILY IS RETURNED BY THE FAMILY BRANCH.
+    //
+    // The family branch of this query had no "f.listed" filter, so it
+    // was the ONE family read in this file that could still surface an
+    // unlisted placeholder. MEASURED ON LIVE, 2026-11-22: the LIST
+    // route returns familySlug: null for a dish whose only family is
+    // unlisted, while this DETAIL route returned the placeholder
+    // dimension family/dish for the same dish. The dish page then
+    // rendered "Family: Dish" linking to /families/dish, which is a
+    // 404.
+    //
+    // The asymmetry was the bug: a dish's family must not depend on
+    // which route asks. Three other queries in this file already
+    // filter on f.listed (the list route's family_slug LATERAL, the
+    // map facets, and the atlas connections); this one was missed.
+    //
+    // With the filter, an unclassified dish has no family dimension,
+    // and the facts row reads "Not yet classified" (D21-6) instead of
+    // naming a bucket that does not exist.
+    // -----------------------------------------------------------------
     const dimensionRows = await db.execute(sql`
       SELECT 'family'::text              AS vocabulary, f.id AS value_id, f.slug, f.name,
              true AS is_primary
         FROM dish_dish_families j
         JOIN dish_families f ON f.id = j.value_id
        WHERE j.dish_id = ${dishRow.id} AND j.status = 'active'
+         AND f.listed
       UNION ALL
       SELECT 'cuisine'::text             , c.id, c.slug, c.name, j.is_primary
         FROM dish_dish_cuisines j

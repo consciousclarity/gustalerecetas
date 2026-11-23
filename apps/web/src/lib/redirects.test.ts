@@ -41,9 +41,20 @@ describe("redirects — WP-C3's three rules are active", () => {
     assert.ok(active.has("/place"), "/place is redirected to /places");
   });
 
-  it("still holds back the rules whose targets do not exist", () => {
+  it("activates /lineages now that WP-C4 has landed", () => {
+    // WP-C4 moved the thread pages to /history. The old path is the
+    // one a reader with an old bookmark has, so it has to redirect.
     const active = new Set(activeRedirects().map((r) => r.from));
-    assert.ok(!active.has("/lineages"), "/lineages is held: /history is WP-C4");
+    assert.ok(active.has("/lineages"), "/lineages is redirected to /history");
+    assert.equal(redirectFor("/lineages"), "/history");
+    assert.equal(
+      redirectFor("/lineages/curry-spiced-stew"),
+      "/history/curry-spiced-stew",
+    );
+  });
+
+  it("still holds back the rule whose target does not exist", () => {
+    const active = new Set(activeRedirects().map((r) => r.from));
     assert.ok(!active.has("/family"), "/family is held: /families is WP-C1");
   });
 

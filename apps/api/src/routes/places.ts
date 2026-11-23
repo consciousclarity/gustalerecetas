@@ -104,7 +104,7 @@ const RELATIONSHIP_LABELS: Record<string, string> = {
  * TypeScript instead — the slug is then the same whatever the database
  * has installed.
  */
-function slugifyPlace(name: string): string {
+export function slugifyPlace(name: string): string {
   return (
     name
       .normalize("NFD")

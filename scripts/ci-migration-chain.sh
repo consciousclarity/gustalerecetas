@@ -333,6 +333,37 @@ MIGRATION_0063=db/migrations/0063_record_0061_in_the_ledger.sql
 # the lower number because it was written first.
 MIGRATION_0065=db/migrations/0065_recipe_layout_and_sentence_fields.sql
 
+# ── 0066: the C2 content batch ────────────────────────────────────────
+#
+# Six descriptions rewritten to their sources. It is a DATA migration:
+# it rewrites `dishes.short_description` / `long_description` and the
+# `description_sentences` rows behind them, and it asserts the result.
+#
+# It comes after 0065 (D4), because D4 widens the sentence vocabulary
+# that this migration's sentence-managed dishes write into.
+MIGRATION_0066=db/migrations/0066_c2_content_batch.sql
+
+# 0067 is D21-7 — the relation slug normalisation. It renames the two
+# hyphenated vocabulary slugs (`similar-serving`, `shared-ingredient`)
+# to the underscore spelling, corrects the denormalised mirror on
+# dish_relations, and adds the trigger that stops the second spelling
+# coming back.
+#
+# It is numbered 0067, not 0065: 0065 belongs to D4, and 0066 to the
+# C2 content batch. Two migrations must never share a number.
+MIGRATION_0067=db/migrations/0067_relation_slug_normalisation.sql
+
+# 0068 is the C3 content batch — the six descriptions rewritten in our
+# own words. 0066 rewrote those six descriptions and, while doing it,
+# put a source's wording on live: the knife-cut-noodles long description
+# was the Wikipedia paragraph word for word, and the others carried
+# eight-word runs of it. 0066 is frozen (Rule 11), so 0068 fixes the
+# live data forward.
+#
+# It comes LAST in the chain because it is a content migration: it
+# rewrites rows that 0066 created, and asserts on the result.
+MIGRATION_0068=db/migrations/0068_original_wording_content_batch.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1018,6 +1049,50 @@ run_pg -v ON_ERROR_STOP=1 -f - < scripts/test_recipe_d4_schema.sql >/tmp/d4_cons
 [ $fail -eq 0 ] || exit 1
 grep -E 'D4_SCHEMA_TESTS' /tmp/d4_constraints.log | tail -1 || true
 
+# The C2 content fixtures. CI/dev ONLY — never live.
+#
+# These carry the six dishes that migration 0066 rewrites, with the
+# PRE-migration text, so 0066's assertions run for real instead of
+# being skipped for want of the rows. They go HERE, after the sentence
+# table exists and the sentences are populated, and immediately before
+# the migration that consumes them.
+echo "--- seed (the C2 content fixtures)"
+run_pg -f - < packages/db/seed-c2-content-fixtures.sql >/dev/null 2>&1 || { echo "FAILED: seed-c2-content-fixtures"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# ── 0066: the C2 content batch ────────────────────────────────────────
+#
+# Six descriptions rewritten to their sources. It comes after 0065 (D4),
+# because D4 widens the sentence vocabulary that this migration's
+# sentence-managed dishes write into.
+echo "--- the C2 content batch"
+run_pg -f - < "$MIGRATION_0066" >/tmp/m0066.log 2>&1 || { echo "FAILED: 0066"; grep -E 'ERROR|NOTICE' /tmp/m0066.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'C2_CONTENT_BATCH_PROOFS' /tmp/m0066.log | tail -1 || true
+
+# ── 0067: D21-7, the relation slug normalisation ───────────────────────
+#
+# Renames the two hyphenated vocabulary slugs to the underscore
+# spelling, corrects the denormalised mirror on dish_relations, and
+# adds the trigger that stops the second spelling coming back.
+#
+# It comes LAST in the chain because it is a rename of the RELATION
+# vocabulary, and everything above it either reads those slugs or
+# asserts against them.
+echo "--- the relation slug normalisation (D21-7)"
+run_pg -f - < "$MIGRATION_0067" >/tmp/m0067.log 2>&1 || { echo "FAILED: 0067"; grep -E 'ERROR|NOTICE' /tmp/m0067.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'D21-7_RELATION_SLUGS_OK' /tmp/m0067.log | tail -1 || true
+
+# The C3 content batch — the six descriptions rewritten in our own words.
+#
+# It runs AFTER 0067 because it is a content migration over rows that
+# 0066 wrote: it rewrites the descriptions and asserts on the result.
+echo "--- the C3 content batch (original wording)"
+run_pg -f - < "$MIGRATION_0068" >/tmp/m0068.log 2>&1 || { echo "FAILED: 0068"; grep -E 'ERROR|NOTICE' /tmp/m0068.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'C3_CONTENT_BATCH_PROOFS' /tmp/m0068.log | tail -1 || true
+
 # The constraint tests a THIRD time — against the FINAL schema.
 #
 # The first two runs (before 0038 and after 0038) test the schema at
@@ -1065,6 +1140,33 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$ATLAS_BACKFILL_ASSERTIONS" >/tmp/atlas_backfi
   || { echo "FAILED: the atlas backfill assertions"; grep -E 'FAIL|ERROR' /tmp/atlas_backfill_assertions.log | head -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'ATLAS_BACKFILL_ASSERTIONS|ATLAS_COUNT_GUARD' /tmp/atlas_backfill_assertions.log | tail -2 || true
+
+# The WP-C4 thread fixtures. CI/dev ONLY — never live.
+#
+# The thread-contract tests assert that a thread with no published dish
+# is HIDDEN, that a thread's claims carry their own evidence, and that
+# "Influenced" only appears where a source exists. They are written to
+# FAIL on empty data rather than pass vacuously — which is right, but it
+# means they need a database that HAS threads.
+#
+# The chain-built database has none: `lineages` and `dish_lineages` are
+# seeded only by `packages/db/src/seed.ts`, the TypeScript seeder, which
+# needs the FULL dish catalogue and refuses to run against the small CI
+# fixture ("ERROR dish-lineages-orphans (8)"). So the test could not
+# pass in CI as written.
+#
+# This fixture creates one thread WITH published dishes and one WITHOUT,
+# which is exactly the pair the contracts are about. The claims and their
+# sources are the dishes' journey beats, which `seed-journey.sql` has
+# already created by this point.
+#
+# It runs here, at the very end of the chain: everything it writes to
+# has to exist first.
+echo "--- seed: the WP-C4 thread fixtures"
+run_pg -f - < packages/db/seed-wp-c4-thread-fixtures.sql >/tmp/wp_c4_threads.log 2>&1 \
+  || { echo "FAILED: seed-wp-c4-thread-fixtures"; tail -12 /tmp/wp_c4_threads.log; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'INSERT' /tmp/wp_c4_threads.log | head -4 || true
 
 echo ""
 if [ $fail -eq 0 ]; then

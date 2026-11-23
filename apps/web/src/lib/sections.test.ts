@@ -49,7 +49,8 @@ describe("siteSections — the single build", () => {
     assert.equal(by["Dishes"].path, "/dishes");
     assert.equal(by["Families"].path, "/families");
     assert.equal(by["Ingredients"].path, "/ingredients");
-    assert.equal(by["History"].path, "/lineages");
+    // WP-C4 moved the thread pages: the section index is /history.
+    assert.equal(by["History"].path, "/history");
     assert.equal(by["Recipes"].path, "/recipes");
   });
 
@@ -72,9 +73,9 @@ describe("siteSections — the single build", () => {
 
 describe("SECTION_PATHS", () => {
   it("are the paths the site actually serves", () => {
-    // The History section's PATH stays "/lineages" even though the
-    // public WORD is now "History" -- the path moves in WP-E1.
-    assert.equal(SECTION_PATHS["History"], "/lineages");
+    // WP-C4 moved the History section's PATH to "/history". The old
+    // "/lineages" path now 301s to it.
+    assert.equal(SECTION_PATHS["History"], "/history");
     // WP-C3 gave the Atlas its own page: the map, the filter rail and
     // the place panel live at /atlas, and "/" is the home page again.
     assert.equal(SECTION_PATHS["Atlas"], "/atlas");
@@ -101,8 +102,12 @@ describe("isSectionActive", () => {
       "the SINGULAR family path still counts",
     ],
     ["/families", "/family/", true, "the singular family path, trailing slash"],
-    ["/lineages", "/lineages", true, "the thread index"],
-    ["/lineages", "/lineages/threads", true, "a thread page"],
+    ["/history", "/history", true, "the thread index"],
+    ["/history", "/history/threads", true, "a thread page"],
+    // The OLD path still lights the History nav, because a reader who
+    // lands on /lineages is 301'd into /history.
+    ["/history", "/lineages", true, "the old thread index still counts"],
+    ["/history", "/lineages/threads", true, "the old thread path still counts"],
     ["/about", "/about/evidence", true, "a sub-page of About"],
     ["/about", "/about", true, "About itself"],
     ["/dishes", "/families/curry", false, "a family page is not a dish"],

@@ -625,6 +625,52 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/0065_recipe_layout_and_sentence_
   || { echo "  FAILED: 0065"; grep -E 'ERROR' /tmp/repro_0065.log | head -8; fail=1; }
 grep -E 'CONFIRMED' /tmp/repro_0065.log | tail -6 || true
 
+# The C2 content fixtures. CI/dev ONLY — never live.
+#
+# These carry the six dishes that migration 0066 rewrites, with the
+# PRE-migration text, so 0066's assertions run for real instead of
+# being skipped for want of the rows. They go HERE, after the sentence
+# table exists and the sentences are populated, and immediately before
+# the migration that consumes them.
+run_pg -f - < "$(dirname "$0")/../packages/db/seed-c2-content-fixtures.sql" >/dev/null 2>&1 || { echo "  FAILED: seed-c2-content-fixtures"; fail=1; }
+
+# 0066 — the C2 content batch.
+#
+# Six descriptions rewritten to their sources. It comes after 0065 (D4),
+# because D4 widens the sentence vocabulary that this migration's
+# sentence-managed dishes write into.
+step "the C2 content batch"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0066_c2_content_batch.sql" > /tmp/repro_0066.log 2>&1 \
+  || { echo "  FAILED: 0066"; grep -E 'ERROR' /tmp/repro_0066.log | head -8; fail=1; }
+grep -E 'C2_CONTENT_BATCH_PROOFS' /tmp/repro_0066.log | tail -1 || true
+
+# D21-7 — the relation slug normalisation (migration 0067).
+#
+# Renames the two hyphenated vocabulary slugs (`similar-serving`,
+# `shared-ingredient`) to the underscore spelling, corrects the
+# denormalised mirror on dish_relations, and adds the trigger that stops
+# the second spelling coming back.
+#
+# It is numbered 0067, not 0065: 0065 belongs to D4, and 0066 to the C2
+# content batch. Two migrations must never share a number.
+#
+# It comes LAST, after 0066: it is a rename of the RELATION vocabulary,
+# and everything above it either reads those slugs or asserts against
+# them.
+step "the relation slug normalisation (D21-7)"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0067_relation_slug_normalisation.sql" > /tmp/repro_0067.log 2>&1 \
+  || { echo "  FAILED: 0067"; grep -E 'ERROR' /tmp/repro_0067.log | head -8; fail=1; }
+grep -E 'D21-7_RELATION_SLUGS_OK' /tmp/repro_0067.log | tail -1 || true
+
+# The C3 content batch — the six descriptions rewritten in our own words.
+#
+# It comes LAST, after 0067: it is a content migration over rows that
+# 0066 wrote, and it asserts on the result.
+step "the C3 content batch (original wording)"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0068_original_wording_content_batch.sql" > /tmp/repro_0068.log 2>&1 \
+  || { echo "  FAILED: 0068"; grep -E 'ERROR' /tmp/repro_0068.log | head -8; fail=1; }
+grep -E 'C3_CONTENT_BATCH_PROOFS' /tmp/repro_0068.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.
@@ -642,6 +688,21 @@ step "the atlas backfill assertions"
 run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/test_atlas_backfill.sql" > /tmp/repro_atlas_backfill_assertions.log 2>&1 \
   || { echo "  FAILED: the atlas backfill assertions"; grep -E 'FAIL|ERROR' /tmp/repro_atlas_backfill_assertions.log | head -12; fail=1; }
 grep -E 'ATLAS_BACKFILL_ASSERTIONS|ATLAS_COUNT_GUARD' /tmp/repro_atlas_backfill_assertions.log | tail -2 || true
+
+# The WP-C4 thread fixtures. CI/dev ONLY — never live.
+#
+# The thread-contract tests need a database that HAS threads: they are
+# written to fail on empty data rather than pass vacuously, and the
+# chain-built database has no `lineages` or `dish_lineages` rows (they
+# come from the TypeScript seeder, which needs the full dish catalogue).
+#
+# This creates one thread WITH published dishes and one WITHOUT — the
+# pair the contracts are about. The claims and their sources are the
+# dishes' journey beats, which `seed-journey.sql` has already created.
+step "the WP-C4 thread fixtures"
+run_pg -f - < "$(dirname "$0")/../packages/db/seed-wp-c4-thread-fixtures.sql" > /tmp/repro_wp_c4_threads.log 2>&1 \
+  || { echo "  FAILED: seed-wp-c4-thread-fixtures"; grep -E 'ERROR' /tmp/repro_wp_c4_threads.log | head -8; fail=1; }
+grep -E 'INSERT' /tmp/repro_wp_c4_threads.log | head -4 || true
 
 echo ""
 if [ $fail -eq 0 ]; then

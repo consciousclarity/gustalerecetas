@@ -1,0 +1,24 @@
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -1502,6 +1502,21 @@
+             -f db/migrations/0067_relation_slug_normalisation.sql 2>&1 | tee /tmp/m0067.log
+           bash scripts/check-ci-markers.sh "the relation slug normalisation" "D21-7_RELATION_SLUGS_OK" /tmp/m0067.log
+ 
++      # ── 0068: the C3 content batch, the six descriptions in our own words ──
++      #
++      # 0066 rewrote those six descriptions and, while doing it, put a
++      # source's wording on live — the knife-cut-noodles long description
++      # was the Wikipedia paragraph word for word. 0066 is frozen (Rule 11),
++      # so 0068 fixes the live data forward.
++      #
++      # It comes last in the chain because it is a content migration over
++      # the rows 0066 wrote, and it asserts on the result.
++      - name: Apply the C3 content batch (original wording)
++        run: |
++          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
++            -f db/migrations/0068_original_wording_content_batch.sql 2>&1 | tee /tmp/m0068.log
++          bash scripts/check-ci-markers.sh "the C3 content batch" "C3_CONTENT_BATCH_PROOFS" /tmp/m0068.log
++
+       - name: Assert the atlas backfill per dish
+         run: |
+           set -o pipefail

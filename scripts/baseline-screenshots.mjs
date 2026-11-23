@@ -24,7 +24,7 @@ const PAGES = [
   { slug: "dish-falafel", path: "/dishes/falafel", wait: 2500 },
   { slug: "regions", path: "/regions", wait: 2500 },
   { slug: "families", path: "/families", wait: 2500 },
-  { slug: "lineages", path: "/lineages", wait: 2500 },
+  { slug: "history", path: "/history", wait: 2500 },
   { slug: "map", path: "/map", wait: 4000 },
   { slug: "about", path: "/about", wait: 2000 },
   { slug: "contribute", path: "/contribute", wait: 2000 },

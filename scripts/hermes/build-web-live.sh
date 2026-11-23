@@ -281,10 +281,25 @@ fetch_snapshot() {
   fi
   # The fetcher is a plain node script; it needs no install because it
   # uses only node built-ins (fetch, fs).
+  #
+  # GUSTALE_SNAPSHOT_NO_CACHE=1 re-fetches every dish, ignoring the
+  # snapshot cache. The cache's stamp is the dish's `updatedAt` plus the
+  # SHAPE of the API's response, and neither can see a VALUE-level
+  # change. So when the API's values change in a way the shape cannot
+  # see -- the 2026-11-22 case being the dish-DETAIL route dropping an
+  # UNLISTED placeholder family -- the build MUST be told, or the
+  # persistent cache on the VPS keeps serving the stale values across
+  # every rebuild and the fix never reaches the site.
+  local snapshot_cache_args=()
+  if [ "${GUSTALE_SNAPSHOT_NO_CACHE:-0}" = "1" ]; then
+    echo "  GUSTALE_SNAPSHOT_NO_CACHE=1 -- re-fetching every dish"
+    snapshot_cache_args=(--no-cache)
+  fi
   if ! node apps/web/scripts/fetch-live-snapshot.mjs \
         --api "$api_base" \
         --out "$SNAPSHOT_REL" \
         --cache "$SNAPSHOT_CACHE_REL" \
+        "${snapshot_cache_args[@]+"${snapshot_cache_args[@]}"}" \
         --concurrency "${GUSTALE_SNAPSHOT_CONCURRENCY:-24}"; then
     echo "ERROR: the live snapshot could not be fetched -- the build would fall back to the committed CI capture, which is STALE"
     return 1
