@@ -284,9 +284,48 @@ jobs:
   # database is. The script is in the VPS's git checkout, so the job
   # updates the checkout and runs it there.
   #
-  # The MiniMax OAuth token is a repository secret. It is NOT put on
-  # the VPS permanently — it is passed for this one command and the
-  # remote shell unsets it.
+  # The MiniMax OAuth token and the production database password both
+  # live ON THE VPS, in files the deploy user cannot read:
+  #
+  #   /home/gustale/.hermes/.env              (mode 600, owner gustale)
+  #   /home/deploy/gustale.com/.db-password   (mode 600, owner gustale)
+  #
+  # NOTHING is copied into GitHub. This job SSHes in and runs the
+  # re-translate as the `gustale` user, so the script reads both values
+  # from the files that already hold them. No secret crosses the
+  # runner, and no secret is written to the runner's environment.
+  #
+  # WHY THIS IS NOT "just forward the secret"
+  # ------------------------------------------
+  # The previous version defined the two secrets in this job's `env:`
+  # block and forwarded them with the SSH action's `envs:` list. Two
+  # reasons that was the wrong shape:
+  #
+  # 1. A COPY GOES STALE. The MiniMax OAuth access token is refreshed
+  #    by the session-guard plugin on the VPS, which reads the live
+  #    token from auth.json and writes it into
+  #    /home/gustale/.hermes/.env. A copy in a GitHub secret is a
+  #    snapshot: it stops working the moment the token rotates, and
+  #    nothing on the VPS says so.
+  #
+  # 2. THE COPY LANDS WHERE IT DOES NOT BELONG. A production database
+  #    password and an OAuth token are exactly the two things that
+  #    should not sit in a CI configuration, where they are readable by
+  #    anyone who can read the workflow, and where they cannot be
+  #    rotated with the credential they belong to.
+  #
+  # The `envs:` list is ALSO not a definition. `appleboy/ssh-action`'s
+  # `envs:` is only an ALLOW-LIST: it names variables to forward. It
+  # does not define them. A name in `envs:` with no matching variable
+  # in the runner's environment is forwarded as an EMPTY STRING -- not
+  # omitted, not an error. That is what made the 2026-11-22 run
+  # (45067388028, job 137346474400) fail with "No MiniMax OAuth
+  # token": the job listed two names and defined neither, so both
+  # arrived on the VPS empty.
+  #
+  # So: no `env:` block, no `envs:` list, no secret in GitHub. The
+  # values are read from the VPS, as `gustale`, at the moment they are
+  # needed.
   retranslate-stale:
     name: Re-translate stale sentences
     runs-on: ubuntu-24.04
@@ -304,7 +343,6 @@ jobs:
           username: ${{ secrets.HOSTINGER_USER }}
           key: ${{ secrets.HOSTINGER_SSH_KEY }}
           command_timeout: 40m
-          envs: GUSTALE_DB_PASSWORD,MINIMAX_OAUTH_MAX_TOKEN
           script: |
             set -euo pipefail
             BUILD_DIR="${{ vars.GUSTALE_BUILD_DIR || '/home/deploy/gustale-build' }}"
@@ -321,13 +359,35 @@ jobs:
 
             cd "$BUILD_DIR"
 
-            # The password file may not be readable by this user; the
-            # secret is in the environment, and dbq.sh prefers it.
-            export GUSTALE_DB_PASSWORD
+            # Run the re-translate as `gustale`.
+            #
+            # `gustale` owns:
+            #   /home/gustale/.hermes/.env             the OAuth token
+            #   /home/deploy/gustale.com/.db-password  the DB password
+            #   /home/deploy/gustale-build             the checkout
+            #
+            # The SSH user is `hermes`, which owns NONE of those (the
+            # .env files are mode 600 and the .hermes directories are
+            # mode 700). `hermes` has `NOPASSWD: ALL` on this host, so
+            # `sudo -u gustale` is available without any new sudoers
+            # rule and without any secret.
+            #
+            # `retranslate_stale.py` reads the token from
+            # $HOME/.hermes/.env (Path.home()), and `scripts/dbq.sh`
+            # reads the password from /home/deploy/gustale.com/
+            # .db-password when GUSTALE_DB_PASSWORD is unset. Running
+            # as `gustale` makes BOTH resolve, with no environment
+            # variable at all.
+            if ! id gustale >/dev/null 2>&1; then
+              echo "::error::the gustale user does not exist on this host"
+              exit 1
+            fi
 
-            python3 scripts/retranslate_stale.py
-
-            unset MINIMAX_OAUTH_MAX_TOKEN
+            sudo -u gustale env \
+              -u GUSTALE_DB_PASSWORD \
+              -u MINIMAX_OAUTH_MAX_TOKEN \
+              HOME=/home/gustale \
+              python3 scripts/retranslate_stale.py
 
       - name: Report
         if: always()
