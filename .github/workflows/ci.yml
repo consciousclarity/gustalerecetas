@@ -1538,6 +1538,23 @@ jobs:
             -f db/migrations/0069_rename_the_0067_ledger_row.sql 2>&1 | tee /tmp/m0069.log
           bash scripts/check-ci-markers.sh "the 0067 ledger row rename" "CONFIRMED" /tmp/m0069.log
 
+      # 0070 adds the archival-scan rights provenance to `media`: the rights
+      # URI, the source URL, the holding institution and the credit line, as
+      # four separate facts. `media.credit` and `media.license` cannot hold
+      # them -- `license` is a free-text label rather than a URI, and `credit`
+      # is a sentence with the author, the work, the source and the
+      # institution mashed together.
+      #
+      # It comes last because it is purely additive: four nullable columns
+      # that stay NULL for every existing row, so nothing that renders today
+      # changes.
+      - name: Add the media rights fields
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/0070_media_rights_fields.sql 2>&1 | tee /tmp/m0070.log
+          bash scripts/check-ci-markers.sh "the media rights fields" "MEDIA_RIGHTS_PROOFS" /tmp/m0070.log
+
       - name: Assert the atlas backfill per dish
         run: |
           set -o pipefail

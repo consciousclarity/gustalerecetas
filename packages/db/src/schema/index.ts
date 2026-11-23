@@ -2257,6 +2257,26 @@ export const media = pgTable("media", {
   credit: text("credit"),
   license: text("license"),
   /**
+   * The rights provenance of an ARCHIVAL SCAN.
+   *
+   * `credit` and `license` above cannot hold it: `license` is a free-text
+   * label ("CC BY-SA 4.0", "Public domain") rather than a URI, and `credit`
+   * is a sentence with the author, the work, the source and the institution
+   * mashed into one string.
+   *
+   * RESEARCH-SOURCES.md §7 requires four distinct facts for a scan: the
+   * rights URI, the item page, the holding institution, and the credit
+   * line. These four columns are them. They are nullable, because a cover
+   * is not an archival scan: the allowlist (Public Domain Mark 1.0, CC0 1.0,
+   * CC BY) and the banlist (NC, ND, BY-SA) are enforced by the Atlas writer's
+   * `check_atlas.py`, which can tell a scan from a cover -- a database CHECK
+   * cannot, and a CHECK would refuse the many covers licensed CC BY-SA.
+   */
+  rightsStatement: text("rights_statement"),
+  sourceUrl: text("source_url"),
+  holdingInstitution: text("holding_institution"),
+  rightsCredit: text("rights_credit"),
+  /**
    * Pre-rendered derivative variants for fast delivery.
    *
    * JSONB shape: `{"<width>": "<storageKey>"}`, e.g.
