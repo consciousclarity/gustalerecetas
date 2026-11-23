@@ -20,6 +20,7 @@ Paths below were filled in when the skill was installed:
 | Source sheet template | `__SKILL_DIR__/templates/source-sheet-atlas.md` |
 | Examples (shape only) | `__SKILL_DIR__/examples/{dish-moussaka-greek,family-dumpling,lineage-filled-dough}.json` |
 | Checker | `python3 __SKILL_DIR__/scripts/check_atlas.py <record.json> --sources-dir sources/` |
+| Checker for a **content batch** (SQL migration) | `python3 scripts/check-content-originality.py --db <database> --slug <slug> ... --source <id>=sources/<id>.txt ...` — in the **repo**, not this skill. See "A content batch is NOT an Atlas record" below. |
 | Queue an entity (three cards) | `bash __SKILL_DIR__/scripts/new-atlas-card.sh <dish\|family\|lineage> <slug>` |
 
 ## Write paths
@@ -116,6 +117,167 @@ edit history.
      Alejandro's words, apply the changes and complete it. If it comes back with changes, make them and re-verify.
    - **LOW:** block the card with the reason. Write nothing.
 
+## A content batch is NOT an Atlas record — and it has its own gate
+
+**The Atlas write path above covers ONE entity, as a JSON record, through the
+API.** A content batch is a different thing: several dishes' prose rewritten
+in a **SQL migration** (`db/migrations/NNNN_*_content_batch.sql`), with no
+JSON record and no API call.
+
+**0066 is what happens when the batch path has no gate.** It rewrote six
+descriptions to remove status words — and while doing it it put a source's
+wording on live:
+
+- `knife-cut-noodles.long_description` was the Wikipedia paragraph **word for word**
+- `ayam-pansuh.long_description` was Wikipedia's sentence **minus one word**
+- `luwombo`, `biryani-hyderabadi` and `moussaka-greek` carried eight-word runs
+- the biryani long text carried a `[Source: Wikipedia -- …]` citation line
+  inside the dish's prose
+
+That broke `ATLAS-STYLE.md` hard rule 3 (no run of 8+ words shared with a
+source) and, separately, the **CC BY-SA** attribution the licence requires.
+Wikipedia may say *which facts* to write down. It may never say *how* to
+write them down.
+
+### The mandatory gate for a content batch
+
+**No content batch reaches a PR without the 8-word check, and the PR carries
+its output.** The check is:
+
+```bash
+python3 scripts/check-content-originality.py \
+  --db <the database the migration was applied to> \
+  --slug <slug> --slug <slug> ... \
+  --source <source-id>=sources/<source-id>.txt ...
+```
+
+Run it against the **database**, not against the proposal file. The proposal
+and the database can disagree — a splitter that disagrees, a column that is
+not rendered from the sentences, a sentence that was not replaced — and only
+the database shows it.
+
+**Every dish is checked against EVERY source**, not only against its own.
+The batch is one batch precisely because the sources are the same family of
+reference work.
+
+**The PR body carries the output verbatim.** A check that was run but not
+shown is a check the reviewer cannot verify.
+
+### The check must be negative-tested
+
+A green check from a checker that cannot fail proves nothing. Before
+shipping a content batch, load the **old** text into a database and push it
+back through the checker. It must report the violations the review found:
+
+```bash
+# a scratch database with the old text
+docker exec -i gustale-test-postgres psql -U postgres -d <scratch> -f - < /tmp/old.sql
+python3 scripts/check-content-originality.py --db <scratch> --slug ... --source ...
+# must FAIL, naming the old runs
+```
+
+**The 8-word rule is not sufficient on its own.** `moussaka-greek`'s copied
+run was **seven** words, so the check does not catch it. A content migration
+therefore also carries **SQL assertions** on the result — the copied strings,
+the citation line, the repetition — and those assertions are negative-tested
+the same way.
+
+### What a content migration must carry
+
+| | |
+|---|---|
+| the rewritten text | short description, long description, **and the sentences** for a sentence-managed dish |
+| the 8-word check output | in the PR body |
+| the negative test | the old text, loaded and rejected |
+| SQL assertions | on the result, not on the attempt |
+| the column/sentence agreement | written with the ONE splitter (`scripts/split_sentences.py`) |
+| the receipt | `docs/MIGRATION-RECEIPT-NNNN.md` |
+| the ci.yml patch | `docs/ci-NNNN-migration-chain.patch` — the App has no workflow scope |
+
+**A sentence-managed dish** (`sentence_managed = true`) has its
+`short_description` column rendered from `description_sentences`, and the
+guard trigger refuses a column write that does not match. Write the
+**sentences first** and the column **second** — the trigger compares OLD
+against NEW and only fires when the column changes. Clear **both** fields
+before writing them back: the unique constraint is
+`(dish_id, field, locale, position)`, so a sentence that still exists at a
+position cannot be re-inserted.
+
+**An applied migration is immutable (Rule 11).** A batch that put bad text on
+live is fixed **forward** in a new migration, never by editing the old one.
+
+### The stale-translation consequence
+
+Rewriting an English sentence makes its translations **stale**. The nightly's
+re-translate job clears them, and it needs the MiniMax token to reach the
+VPS — a workflow that forwards a variable it never defined leaves the token
+empty and the job dies with `No MiniMax OAuth token`. A content batch that
+changes prose therefore depends on that job working.
+
+**`appleboy/ssh-action`'s `envs:` is an ALLOW-LIST, not a definition.** A
+name listed in `envs:` that no `env:` block defines is forwarded as an
+**empty string** — not omitted, not an error. So the job needs a job-level
+`env:` block that defines the names, exactly as `ci.yml`'s deploy job does:
+
+```yaml
+    env:
+      GUSTALE_DB_PASSWORD: ${{ secrets.GUSTALE_DB_PASSWORD }}
+      MINIMAX_OAUTH_MAX_TOKEN: ${{ secrets.MINIMAX_OAUTH_MAX_TOKEN }}
+```
+
+**And a token fallback on the VPS is not a substitute for the secret.**
+`scripts/retranslate_stale.py`'s `load_token()` falls back to
+`Path.home() / ".hermes" / ".env"`. The SSH user is `hermes`, and
+`/home/hermes/.hermes/.env` has no `MINIMAX_OAUTH_MAX_TOKEN` — the working
+token is in `/home/gustale/.hermes/.env`, which that user cannot read. So
+the error message "set it in the environment or in ~/.hermes/.env" points
+at the VPS, and on the VPS there is nowhere for it to come from. The token
+has to come from a **repository secret**, named in an `env:` block.
+
+**Check that the job ever calls the code path that needs the secret.**
+`retranslate_stale.py` returns early when there is nothing to translate, so
+`load_token()` is only reached once a batch has left stale rows. A job that
+has never needed the secret looks healthy until the first batch.
+
+## The detector: a regression must drop EVERY trigger that shadows the one under test
+
+`scripts/verify-atlas-tests-detect-regression.sh` proves that the Atlas
+suite fails when a constraint is removed. It does this by dropping a
+constraint and checking that the suite reports a failure.
+
+**A constraint can be enforced by more than one trigger.** The entity-kind
+guard on `dish_place_associations` exists twice:
+
+| Trigger | Function | Migration |
+|---|---|---|
+| `dpa_entity_guard_trg` | `dish_place_association_entity_guard()` | `0036_atlas_schema.sql` |
+| `dish_place_associations_entity_guard` | `check_association_entity()` | `0050_association_review_ledger.sql` |
+
+Both are `BEFORE INSERT OR UPDATE OF entity_kind, entity_id` on the same
+table, and both refuse the same invalid write. A regression case that drops
+only ONE of them leaves the other standing; the survivor refuses the invalid
+write first, the suite still passes, and the detector concludes the suite
+does not test the guard — **a false conclusion about the regression, not
+about the suite.**
+
+**When you write a regression case, find every trigger that enforces the
+same thing and drop them all.** The other three cases in that script
+already do this (the symmetric-pair unique index, the `regional_variant_of`
+cycle trigger, the family parent cycle trigger each have a shadowing
+twin); the entity-kind case was the only one missing its twin.
+
+**A green detector proves nothing if the regression case is incomplete.**
+Always run the detector against the OLD script to see it report
+`NOT DETECTED`, and against the NEW script to see it report `DETECTED`,
+on the same database. Both directions, or you have not proven the fix.
+
+**The detector needs a PostGIS database.** The CI and Nightly services are
+`postgis/postgis:16-3.4`; a plain `postgres:16-alpine` image fails at the
+`geo` extension. A fresh container per run also avoids the drizzle
+migrations' `CREATE TYPE`/`CREATE TABLE` failing on a second run — they are
+not idempotent, and the types and tables live in the database, not
+per-schema.
+
 ## Hard rules (all stages)
 
 - Invent nothing. A gap is named, never filled.
@@ -124,4 +286,6 @@ edit history.
 - Connections: resemblance carries no history; directional types carry a source and the true direction.
 - Vocabulary is fixed. Propose new values, never create them.
 - Wording is Gustale's own: never share 8 or more words with a source.
+- A content batch ships only with the 8-word check **and its output** in the
+  PR. See "A content batch is NOT an Atlas record" above.
 - Never generate an image that looks like a historical record. Families and lineages reuse existing covers.
