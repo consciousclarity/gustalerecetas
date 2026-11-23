@@ -1,0 +1,745 @@
+{
+  "schema_version": "atlas-1.0",
+  "kind": "dish",
+  "slug": "nasi-goreng",
+  "locale": "en",
+  "content_type": "dish",
+  "sources": [
+    {
+      "id": "s11-delpher1953",
+      "title": "Java-bode : nieuws, handels- en advertentieblad voor Nederlandsch-Indie — advertisement (article 70)",
+      "author": "Java-bode",
+      "publisher": "Koninklijke Bibliotheek (Delpher)",
+      "year": 1953,
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:010865307:mpeg21:a0070",
+      "tier": "S1",
+      "source_type": "archive",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s17-amigoe",
+      "title": "Amigoe (Surinaams dagblad) — 'Curaçao's newest coffee shop' advertisements",
+      "author": "Amigoe",
+      "publisher": "Koninklijke Bibliotheek (Delpher)",
+      "year": 1978,
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:010639276:mpeg21:a0027",
+      "tier": "S1",
+      "source_type": "archive",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s18-tropenmuseum1969",
+      "title": "Portret van een vrouw die nasi goreng bereidt in de keuken, TMnr 20000280",
+      "author": "P. Massaro",
+      "publisher": "Wereldmuseum Amsterdam (formerly Tropenmuseum)",
+      "year": 1969,
+      "url": "https://commons.wikimedia.org/wiki/File:COLLECTIE_TROPENMUSEUM_Portret_van_een_vrouw_die_nasi_goreng_bereidt_in_de_keuken_TMnr_20000280.jpg",
+      "tier": "S1",
+      "source_type": "archive",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s14-javanese-food2020",
+      "title": "Javanese Food Traditions and Habits in the Colonial Period",
+      "author": "Astrid Wangsagirindra Pudjastawa",
+      "publisher": "Zenodo / SMK Negeri 3 Malang",
+      "year": 2020,
+      "url": "https://doi.org/10.5281/zenodo.4262340",
+      "tier": "S2",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s21-sular-jawa-kuno",
+      "title": "Nasi sebagai sumber karbohidrat dan olahannya di jaman Jawa kuno",
+      "author": "Yayasan Suluh Nuswantara Bakti",
+      "publisher": "Sular (Pojok YSNB)",
+      "year": 2022,
+      "url": "https://www.suluhnuswantarabakti.or.id/9399/nasi-sebagai-sumber-karbohidrat-dan-olahannya-di-jaman-jawa-kuno.html",
+      "tier": "S3",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s12-historia2017",
+      "title": "Pesona Nasi Goreng",
+      "author": "Martin Sitompul",
+      "publisher": "Historia.ID",
+      "year": 2017,
+      "url": "https://historia.id/article/pesona-nasi-goreng-P0mrK",
+      "tier": "S3",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s13-kompas-tv-1945",
+      "title": "Sejarah Nasi Goreng, Menu yang Jadi 'Saksi' Perumusan Naskah Proklamasi Kemerdekaan RI",
+      "author": "Fransisca Natalia",
+      "publisher": "KompasTV",
+      "year": 2022,
+      "url": "https://www.kompas.tv/article/315022/sejarah-nasi-goreng-menu-yang-jadi-saksi-perumusan-naskah-proklamasi-kemerdekaan-ri",
+      "tier": "S3",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s06-canrea2024",
+      "title": "Promoting nasi goreng as Indonesian cultural heritage: Harmony in taste, history and tourism aspects",
+      "author": "Amiruddin et al.",
+      "publisher": "Canrea Journal 7(2):113-131",
+      "year": 2024,
+      "url": "https://doi.org/10.20956/canrea.v7i2.1326",
+      "tier": "S2",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s22-serat-centhini2014",
+      "title": "Kuliner Jawa dalam Serat Centhini (culinary content of the Javanese Serat Centhini manuscript)",
+      "author": "Wahjudi Pantja Sunjata, Sumarno, Titi Mumfangati",
+      "publisher": "Balai Pelestarian Nilai Budaya, Daerah Istimewa Yogyakarta (BPNB DIY)",
+      "year": 2014,
+      "url": "https://kebudayaan.kemdikbud.go.id/bpnbyogyakarta/wp-content/uploads/sites/24/2015/01/Kuliner_Dalam_Serat_Centhini.pdf",
+      "tier": "S3",
+      "source_type": "archive",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s23-indisch-kookboek",
+      "title": "Groot Nieuw Volledig Indisch Kookboek: 1381 recepten voor de volledige Indische rijsttafel",
+      "author": "J. M. J. Catenius-van der Meijden",
+      "publisher": "Van Goor Zonen, Den Haag (sixth printing; first edition 1942)",
+      "year": 1960,
+      "url": "http://web.archive.org/web/20261111174909id_/http://weeten.nl/assets/vergetenboeken/Indisch_Kookboek.pdf",
+      "tier": "S1",
+      "source_type": "book",
+      "accessed": "2026-11-23",
+      "independent": true
+    }
+  ],
+  "statements": [
+    {
+      "key": "st-fried-rice-dish",
+      "subject": {
+        "type": "dish",
+        "slug": "nasi-goreng"
+      },
+      "predicate": "is_a",
+      "value": {
+        "kind": "entity",
+        "ref": "fried-rice"
+      },
+      "claim_class": "documented",
+      "citations": [
+        {
+          "source": "s11-delpher1953",
+          "stance": "supports",
+          "locator": "31 March 1953, article 70, advertisement block",
+          "excerpt": "Nasi goreng, ajam, compleet p/p. Rp. 5."
+        },
+        {
+          "source": "s14-javanese-food2020",
+          "stance": "supports",
+          "locator": "p. 11, citing Pigeaud (1933) and Haryanto (1998)",
+          "excerpt": "Fried rice appears among the staple foods named in Javanese court manuscripts."
+        }
+      ]
+    },
+    {
+      "key": "st-javanese-attestation",
+      "subject": {
+        "type": "dish",
+        "slug": "nasi-goreng"
+      },
+      "predicate": "attested_in",
+      "value": {
+        "kind": "literal",
+        "literal": "Java, 17th century, in the Serat Centhini"
+      },
+      "claim_class": "scholarly_interpretation",
+      "citations": [
+        {
+          "source": "s21-sular-jawa-kuno",
+          "stance": "supports",
+          "locator": "lead paragraph",
+          "excerpt": "Nasi goreng juga dicaritakan sedikit di dalamnya. Ini menyatakan bahwa nasi goreng sudah ada di Jawa pada abad 17."
+        }
+      ]
+    },
+    {
+      "key": "st-no-kecap-early",
+      "subject": {
+        "type": "dish",
+        "slug": "nasi-goreng"
+      },
+      "predicate": "prepared_without",
+      "value": {
+        "kind": "literal",
+        "literal": "kecap manis, in the 17th-century Javanese form"
+      },
+      "claim_class": "scholarly_interpretation",
+      "citations": [
+        {
+          "source": "s21-sular-jawa-kuno",
+          "stance": "supports",
+          "locator": "quoted passage from Harry Nazarudin",
+          "excerpt": "Nasi goreng ini dibuat tanpa menggunakan kecap dan tidak dimakan sebagai one dish meal"
+        }
+      ]
+    },
+    {
+      "key": "st-sega-goreng",
+      "subject": {
+        "type": "dish",
+        "slug": "nasi-goreng"
+      },
+      "predicate": "also_called",
+      "value": {
+        "kind": "literal",
+        "literal": "sega goreng"
+      },
+      "claim_class": "scholarly_interpretation",
+      "citations": [
+        {
+          "source": "s21-sular-jawa-kuno",
+          "stance": "supports",
+          "locator": "'Sega Goreng' entry in the forty-rice list",
+          "excerpt": "Sega Goreng adalah nasi goreng ala Jawa yang dibumbui dengan cabe merah, bawang dan terasi."
+        }
+      ]
+    },
+    {
+      "key": "st-commercial-batavia",
+      "subject": {
+        "type": "dish",
+        "slug": "nasi-goreng"
+      },
+      "predicate": "sold_as",
+      "value": {
+        "kind": "literal",
+        "literal": "nasi goreng with chicken at Rp. 5 and nasi goreng speciaal at Rp. 6, Batavia, 1953"
+      },
+      "claim_class": "documented",
+      "citations": [
+        {
+          "source": "s11-delpher1953",
+          "stance": "supports",
+          "locator": "31 March 1953, article 70, advertisement block 'NUSANTARA'",
+          "excerpt": "Nasi goreng, ajam, compleet p/p. Rp. 5. — Nasi goreng speciaal p/p. Rp. 6."
+        }
+      ]
+    },
+    {
+      "key": "st-main-course",
+      "subject": {
+        "type": "dish",
+        "slug": "nasi-goreng"
+      },
+      "predicate": "served_as",
+      "value": {
+        "kind": "entity",
+        "ref": "main-course"
+      },
+      "claim_class": "documented",
+      "citations": [
+        {
+          "source": "s11-delpher1953",
+          "stance": "supports",
+          "locator": "31 March 1953, article 70, advertisement block",
+          "excerpt": "Nasi goreng, ajam, compleet p/p. Rp. 5."
+        },
+        {
+          "source": "s17-amigoe",
+          "stance": "supports",
+          "locator": "advertisement block, 1978-1980 issues",
+          "excerpt": "Nasi Rames, Nasi Goreng, Dutch Fish & Steaks"
+        }
+      ]
+    },
+    {
+      "key": "st-turmeric-colour",
+      "subject": {
+        "type": "dish",
+        "slug": "nasi-goreng"
+      },
+      "predicate": "characterised_by",
+      "value": {
+        "kind": "literal",
+        "literal": "a yellow colouring from turmeric"
+      },
+      "claim_class": "scholarly_interpretation",
+      "citations": [
+        {
+          "source": "s14-javanese-food2020",
+          "stance": "supports",
+          "locator": "p. 4, citing Soegiman (2011), Kebudayaan Indis",
+          "excerpt": "Fried rice is listed among the rijsttafel dishes, and its yellow colour comes from turmeric."
+        }
+      ]
+    },
+    {
+      "key": "st-curry-cabbage",
+      "subject": {
+        "type": "dish",
+        "slug": "nasi-goreng"
+      },
+      "predicate": "accompanied_by",
+      "value": {
+        "kind": "literal",
+        "literal": "a curry sauce and shredded cabbage"
+      },
+      "claim_class": "scholarly_interpretation",
+      "citations": [
+        {
+          "source": "s14-javanese-food2020",
+          "stance": "supports",
+          "locator": "p. 4, citing Soegiman (2011), Kebudayaan Indis",
+          "excerpt": "Fried rice is served with a curry sauce and shredded cabbage."
+        }
+      ]
+    },
+    {
+      "key": "st-two-cultures",
+      "subject": {
+        "type": "dish",
+        "slug": "nasi-goreng"
+      },
+      "predicate": "characterised_by",
+      "value": {
+        "kind": "literal",
+        "literal": "a meeting of Indonesian and Chinese fried-rice foodways"
+      },
+      "claim_class": "scholarly_interpretation",
+      "citations": [
+        {
+          "source": "s21-sular-jawa-kuno",
+          "stance": "supports",
+          "locator": "section quoting the author of 'Nasgor: Makanan Sejuta Mamat'",
+          "excerpt": "Nasi goreng yang kita kenal sekarang merupakan perpaduan dua budaya. Yakni budaya Indonesia dan budaya Cina"
+        }
+      ]
+    },
+    {
+      "key": "st-sahur-1945",
+      "subject": {
+        "type": "dish",
+        "slug": "nasi-goreng"
+      },
+      "predicate": "served_at",
+      "value": {
+        "kind": "literal",
+        "literal": "the pre-independence sahur in Batavia, August 1945"
+      },
+      "claim_class": "scholarly_interpretation",
+      "citations": [
+        {
+          "source": "s13-kompas-tv-1945",
+          "stance": "supports",
+          "locator": "section 'Menu Sahur Jelang Naskah Proklamasi Dibacakan'",
+          "excerpt": "Hatta recalls eating sahur at Maeda's house before the proclamation text was typed."
+        },
+        {
+          "source": "s06-canrea2024",
+          "stance": "supports",
+          "locator": "p. 3, citing Kompas (2022)",
+          "excerpt": "The 2024 article links nasi goreng to the 1945 proclamation sahur."
+        }
+      ]
+    },
+    {
+      "key": "st-named-in-dutch-cookbook",
+      "subject": {
+        "type": "dish",
+        "slug": "nasi-goreng"
+      },
+      "predicate": "is_named_in",
+      "value": {
+        "kind": "entity",
+        "ref": "colonial-dutch-cookbook"
+      },
+      "claim_class": "documented",
+      "citations": [
+        {
+          "source": "s23-indisch-kookboek",
+          "stance": "supports",
+          "locator": "preface to the sixth printing, PDF page 2",
+          "excerpt": "het oneigene van nasi goreng en sateh al niet \"vreemder\" meer vindt dan van peper en nootmuskaat"
+        }
+      ]
+    }
+  ],
+  "intro": [
+    {
+      "key": "in-1",
+      "text": "Fried rice with sweet soy sauce and aromatics, it is served across the archipelago in a dozen regional styles and, since the colonial period, far abroad.",
+      "paragraph": 1,
+      "claims": [
+        "st-fried-rice-dish",
+        "st-main-course"
+      ],
+      "source_ids": [
+        "s11-delpher1953",
+        "s17-amigoe"
+      ]
+    },
+    {
+      "key": "in-2",
+      "text": "Its earliest written trace is in Java, where a manuscript of the sixteenth and seventeenth centuries lists it among the court's rice dishes.",
+      "paragraph": 1,
+      "claims": [
+        "st-javanese-attestation"
+      ],
+      "source_ids": [
+        "s21-sular-jawa-kuno"
+      ]
+    },
+    {
+      "key": "in-3",
+      "text": "A Batavia firm sold it in 1953, two kinds at two prices, among Dutch and Indonesian dishes.",
+      "paragraph": 1,
+      "claims": [
+        "st-commercial-batavia"
+      ],
+      "source_ids": [
+        "s11-delpher1953"
+      ]
+    }
+  ],
+  "about": [
+    {
+      "key": "ab-1",
+      "text": "The Javanese fried rice named in that manuscript is not the dish served today. A food scholar reports that it carried no sweet soy sauce, and was eaten as a rice with accompaniments rather than as a dish by itself; in the list it appears as sega goreng, built on dried shrimp and chilli. A Javanese court romance lists nasi goreng by that name among the dishes of a communal feast.",
+      "paragraph": 2,
+      "claims": [
+        "st-no-kecap-early",
+        "st-sega-goreng"
+      ],
+      "source_ids": [
+        "s21-sular-jawa-kuno",
+        "s22-serat-centhini2014"
+      ]
+    },
+    {
+      "key": "ab-2",
+      "text": "Sweet soy sauce is what joins the two traditions. The author of a book on the dish reads the version eaten now as a meeting of two foodways.",
+      "paragraph": 2,
+      "claims": [
+        "st-two-cultures"
+      ],
+      "source_ids": [
+        "s21-sular-jawa-kuno"
+      ]
+    },
+    {
+      "key": "ab-3",
+      "text": "A study of Javanese food under colonial rule places fried rice among the dishes of the rijsttafel, served with a curry sauce and shredded cabbage.",
+      "paragraph": 2,
+      "claims": [
+        "st-turmeric-colour",
+        "st-curry-cabbage"
+      ],
+      "source_ids": [
+        "s14-javanese-food2020"
+      ]
+    },
+    {
+      "key": "ab-4",
+      "text": "The dish was already a business in Batavia before independence. In March 1953 the Java-bode carried an advertisement for a catering firm named Nusantara, offering nasi goreng with chicken and a nasi goreng speciaal at higher prices. A Dutch cookbook for housewives in the Indies set nasi goreng beside satay as the taste peculiar to the country.",
+      "paragraph": 2,
+      "claims": [
+        "st-commercial-batavia"
+      ],
+      "source_ids": [
+        "s11-delpher1953",
+        "s23-indisch-kookboek"
+      ]
+    },
+    {
+      "key": "ab-5",
+      "text": "It travelled with the colonial migrations out of the archipelago. Between 1978 and 1980 a Surinamese paper carried a Curaçao restaurant advertisement in which nasi goreng stood beside rijsttafel and Dutch fish.",
+      "paragraph": 2,
+      "source_ids": [
+        "s17-amigoe",
+        "s18-tropenmuseum1969"
+      ]
+    },
+    {
+      "key": "ab-6",
+      "text": "One evening is attached to it. A 2022 report cites the memoir of Mohammad Hatta on the sahur eaten before the independence proclamation was drafted, and places nasi goreng on that table.",
+      "paragraph": 2,
+      "claims": [
+        "st-sahur-1945"
+      ],
+      "source_ids": [
+        "s13-kompas-tv-1945",
+        "s06-canrea2024"
+      ]
+    }
+  ],
+  "names": [
+    {
+      "key": "nm-id",
+      "language": "id",
+      "script": "Latin",
+      "name": "nasi goreng",
+      "kind": "endonym",
+      "is_primary": true,
+      "source_ids": [
+        "s11-delpher1953",
+        "s21-sular-jawa-kuno"
+      ]
+    },
+    {
+      "key": "nm-id-sega-goreng",
+      "language": "id",
+      "script": "Latin",
+      "name": "sega goreng",
+      "kind": "alternative",
+      "is_primary": false,
+      "source_ids": [
+        "s21-sular-jawa-kuno"
+      ]
+    },
+    {
+      "key": "nm-en",
+      "language": "en",
+      "script": "Latin",
+      "name": "nasi goreng",
+      "kind": "exonym",
+      "is_primary": true,
+      "source_ids": [
+        "s17-amigoe"
+      ]
+    },
+    {
+      "key": "nm-nl",
+      "language": "nl",
+      "script": "Latin",
+      "name": "nasi goreng",
+      "kind": "exonym",
+      "is_primary": false,
+      "source_ids": [
+        "s11-delpher1953",
+        "s17-amigoe"
+      ]
+    }
+  ],
+  "facts": {
+    "associated_with": [
+      "pl-java",
+      "pl-batavia",
+      "pl-curacao"
+    ],
+    "family": "fried-rice",
+    "served_as": [
+      "main-course"
+    ],
+    "technique": [
+      "stir-fry"
+    ],
+    "also_called": [
+      "nm-id-sega-goreng"
+    ]
+  },
+  "places": [
+    {
+      "key": "pl-java",
+      "relationship_type": "established_tradition",
+      "entity_kind": "place",
+      "entity": "ID-JB",
+      "explanation": "A Javanese manuscript of the sixteenth and seventeenth centuries names fried rice among the rice preparations of the court.",
+      "source_ids": [
+        "s21-sular-jawa-kuno",
+        "s14-javanese-food2020"
+      ]
+    },
+    {
+      "key": "pl-batavia",
+      "relationship_type": "established_tradition",
+      "entity_kind": "place",
+      "entity": "ID-JK",
+      "explanation": "A Batavia firm advertised two kinds of nasi goreng with prices in 1953, and a sahur in the city is said to have included it.",
+      "source_ids": [
+        "s11-delpher1953",
+        "s13-kompas-tv-1945"
+      ]
+    },
+    {
+      "key": "pl-curacao",
+      "relationship_type": "established_tradition",
+      "entity_kind": "place",
+      "entity": "CW",
+      "explanation": "Restaurants in Curaçao listed nasi goreng as a standing item beside rijsttafel and European dishes in advertisements between 1978 and 1980.",
+      "source_ids": [
+        "s17-amigoe"
+      ]
+    }
+  ],
+  "history": {
+    "chapters": [
+      {
+        "key": "ch-1",
+        "sequence": 1,
+        "title": "Fried rice in a Javanese manuscript",
+        "date_label": "16th-17th century",
+        "date_precision": "range",
+        "place_name": "Java",
+        "place_role": "attestation",
+        "label": "A Javanese manuscript lists fried rice among the rice preparations of the court, named sega goreng and built on dried shrimp and chilli.",
+        "scope_note": "Attests the dish's presence in Java and the name it carried; does not attest invention or a place of origin.",
+        "evidence_kind": "archival_record",
+        "confidence": "likely",
+        "source": "s21-sular-jawa-kuno",
+        "locator": "lead paragraph and 'Sega Goreng' entry"
+      },
+      {
+        "key": "ch-1b",
+        "sequence": 2,
+        "title": "Fried rice in a Javanese court romance",
+        "date_label": "18th century",
+        "date_precision": "century",
+        "place_name": "Java",
+        "place_role": "attestation",
+        "label": "A Javanese court romance lists nasi goreng among the dishes served at a kenduri feast and at a morning meal.",
+        "scope_note": "Attests the dish under its modern name in Javanese literary food lists; does not attest invention or a place of origin.",
+        "evidence_kind": "archival_record",
+        "confidence": "likely",
+        "source": "s22-serat-centhini2014",
+        "locator": "Vol. V, Pucuk 356 (Dha.; bait 303 and bait 71-78) and Vol. VII, Pucuk 381 (Puc.; bait 1-17)"
+      },
+      {
+        "key": "ch-2",
+        "sequence": 3,
+        "title": "The rijsttafel and the Javanese kitchen",
+        "date_label": "around 1900",
+        "date_precision": "decade",
+        "place_name": "Java",
+        "place_role": "preparation_context",
+        "label": "A study of Javanese food under colonial rule lists fried rice among the rijsttafel dishes, served with curry sauce and shredded cabbage, and separately among staple foods named in court manuscripts.",
+        "scope_note": "Places the dish inside colonial Javanese food practice; the underlying works were cited at second hand.",
+        "evidence_kind": "scholarly_interpretation",
+        "confidence": "likely",
+        "source": "s14-javanese-food2020",
+        "locator": "pp. 4 and 11"
+      },
+      {
+        "key": "ch-3",
+        "sequence": 4,
+        "title": "A price list in Batavia",
+        "date_label": "31 March 1953",
+        "date_precision": "exact",
+        "place_name": "Batavia",
+        "place_role": "circulation",
+        "label": "A catering firm named Nusantara advertised nasi goreng with chicken at Rp. 5 and nasi goreng speciaal at Rp. 6, on a list that also carried roast beef and croquettes.",
+        "scope_note": "Attests commercial presence and price in Batavia; does not attest invention.",
+        "evidence_kind": "primary_record",
+        "confidence": "documented",
+        "source": "s11-delpher1953",
+        "locator": "article 70, advertisement block"
+      },
+      {
+        "key": "ch-4",
+        "sequence": 5,
+        "title": "The night before independence",
+        "date_label": "16-17 August 1945",
+        "date_precision": "exact",
+        "place_name": "Batavia",
+        "place_role": "reception",
+        "label": "A 2022 report cites Mohammad Hatta's own memoir on the sahur eaten before the proclamation text was typed, and places nasi goreng on that table.",
+        "scope_note": "The memoir was not read directly; the account is reported at second hand.",
+        "evidence_kind": "reported_account",
+        "confidence": "likely",
+        "source": "s13-kompas-tv-1945",
+        "locator": "section 'Menu Sahur Jelang Naskah Proklamasi Dibacakan'"
+      },
+      {
+        "key": "ch-5",
+        "sequence": 6,
+        "title": "Across the ocean",
+        "date_label": "1978-1980",
+        "date_precision": "range",
+        "place_name": "Curaçao",
+        "place_role": "circulation",
+        "label": "Curaçao restaurants advertised nasi goreng as a standing item beside rijsttafel and European dishes in Surinamese newspapers.",
+        "scope_note": "Attests presence in the Caribbean; no mechanism or route for that presence was found.",
+        "evidence_kind": "primary_record",
+        "confidence": "documented",
+        "source": "s17-amigoe",
+        "locator": "advertisement block, seven issues"
+      }
+    ],
+    "movements": []
+  },
+  "connections": [
+    {
+      "key": "cn-1",
+      "type": "similar_technique",
+      "target": "chinese-fried-rice",
+      "direction_known": false,
+      "reason": "Both stir-fry rice; the Chinese form is eaten alone, the Javanese form as a rice with accompaniments.",
+      "strength": 3,
+      "source_ids": [
+        "s21-sular-jawa-kuno"
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "key": "vr-1",
+      "target": "sega-goreng",
+      "identity_kind": "regional_variant",
+      "explanation": "The Javanese form: dried shrimp and chilli, served as a rice with accompaniments and without sweet soy sauce.",
+      "changed_elements": [
+        "ingredient",
+        "spice_profile",
+        "serving_context"
+      ],
+      "source_ids": [
+        "s21-sular-jawa-kuno"
+      ]
+    },
+    {
+      "key": "vr-2",
+      "target": "nasi-goreng-speciaal",
+      "identity_kind": "shared_dish",
+      "explanation": "Sold in Batavia in 1953 at a higher price than the plain kind, though no source describes how it differed.",
+      "changed_elements": [
+        "cooking_method"
+      ],
+      "source_ids": [
+        "s11-delpher1953"
+      ]
+    }
+  ],
+  "images": [],
+  "agent": {
+    "confidence": "MEDIUM",
+    "gaps": [
+      "No S1-S5 source states a place of origin for the dish. The earliest evidence found is an attestation in Java by the seventeenth century, which is a presence, not an invention, so no origin pin is claimed.",
+      "The ingredient list carried by the live record (kecap manis, shallots, garlic, tamarind, chilli, fried egg) is supported by no S1-S5 source found, and the kecap is contradicted for the early Javanese form.",
+      "The 1945 sahur account rests on Hatta's memoir at second hand; the memoir was not read directly.",
+      "The 1918 printing in Sinar Hindia is reported by a magazine and was not read directly.",
+      "The Serat Centhini government edition dates the manuscript's own composition only indirectly; the 18th-century date of the text is a standard attribution not read in the edition itself.",
+      "The live record's technique dimension reads Steaming, which is wrong for a stir-fried dish. The vocabulary snapshot lists 'stir-frying' under technique (docs/ATLAS-VOCABULARY-SNAPSHOT.md), so the replacement value is confirmed; the change itself was not applied, because that is a live write."
+    ],
+    "disputes": [
+      "The date of origin is disputed across the sources read: one peer-reviewed article dates fried rice to about 4000 BC, a magazine to Chinese traders of the tenth century, and the Javanese manuscript attests it in the seventeenth century. The record follows the manuscript.",
+      "Whether the Javanese and Chinese forms stand in a relation of descent is disputed; the sources read describe a meeting of two foodways, so the connection is recorded as a resemblance with no direction.",
+      "Sources disagree on whether the dish is of Chinese origin: the English-language encyclopedia article says so, its own infobox contradicts it, and the Indonesian article gives China as the place of origin while treating the dish as Indonesian in the body."
+    ],
+    "proposed_vocabulary": [
+      "technique: stir-frying — the live record's technique dimension holds steaming, which contradicts the dish and the live preparation row; the value 'stir-frying' exists in docs/ATLAS-VOCABULARY-SNAPSHOT.md (technique vocabulary) and is confirmed against that snapshot.",
+      "place: ID-JB (Java), ID-JK (Jakarta/Batavia), CW (Curaçao) — three places carry a documented association in the sources read; the live record holds only a country-level origin, which no source supports.",
+      "dish_name: sega goreng — the Javanese form in the old manuscript is named sega goreng in a list of rice preparations, and the name is not in the live record."
+    ]
+  }
+}

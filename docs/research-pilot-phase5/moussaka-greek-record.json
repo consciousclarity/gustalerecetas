@@ -1,0 +1,493 @@
+{
+  "schema_version": "atlas-1.0",
+  "kind": "dish",
+  "slug": "moussaka-greek",
+  "locale": "en",
+  "content_type": "dish",
+  "sources": [
+    {
+      "id": "s01-ball2003",
+      "title": "Greek Food after Mousaka: Cookbooks, 'Local' Culture, and the Cretan Diet",
+      "author": "Efthymios Ball",
+      "publisher": "Journal of Modern Greek Studies",
+      "year": 2003,
+      "url": "https://doi.org/10.1353/mgs.2003.0003",
+      "tier": "S2",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s02-pontic2022",
+      "title": "The Pontic Greek Cuisine: A Culinary Bridge between Asia Minor and Greece",
+      "author": "Stavros Keramaris, Maria Kasapidou and Sophia Mitlianga",
+      "publisher": "Journal of Ethnic Foods",
+      "year": 2022,
+      "url": "https://doi.org/10.1186/s42779-022-00117-8",
+      "tier": "S2",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s03-kadim2022",
+      "title": "Ottoman Cuisine and the Concept of Adaptation: An Evaluation of Vegetable Dishes",
+      "author": "Osman Guldemir",
+      "publisher": "Anadolu University Journal of Cookery and Gastronomy",
+      "year": 2022,
+      "url": "https://dergipark.org.tr/en/pub/ctuadd",
+      "tier": "S2",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s04-aubriot2018",
+      "title": "The Eggplant, a Crop for Our Time: A Historical and Ethnographic Approach to Solanum melongena in Asia and the Mediterranean",
+      "author": "Christine Aubriot, Charles E. Knapp and Jennifer Syfert",
+      "publisher": "American Journal of Botany (accepted manuscript, HAL hal-01819174)",
+      "year": 2018,
+      "url": "https://hal.science/hal-01819174",
+      "tier": "S2",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s05-gbif-wcvp",
+      "title": "Solanum melongena distribution records (WCVP-derived native and introduced localities)",
+      "author": "GBIF / World Checklist of Vascular Plants",
+      "publisher": "Global Biodiversity Information Facility",
+      "year": 2026,
+      "url": "https://api.gbif.org/v1/species/2930617/distributions",
+      "tier": "S3",
+      "source_type": "archive",
+      "accessed": "2026-11-23",
+      "independent": true
+    }
+  ],
+  "statements": [
+    {
+      "key": "st-greek-dish",
+      "subject": {
+        "type": "dish",
+        "slug": "moussaka-greek"
+      },
+      "predicate": "is_a",
+      "value": {
+        "kind": "entity",
+        "ref": "casserole"
+      },
+      "claim_class": "documented",
+      "citations": [
+        {
+          "source": "s03-kadim2022",
+          "stance": "supports",
+          "locator": "pp. 77-97, section on Ottoman vegetable dishes",
+          "excerpt": "In the Ottoman period, tomatoes, potatoes, eggplants, peppers and chocolate were added to the cuisine."
+        },
+        {
+          "source": "s02-pontic2022",
+          "stance": "supports",
+          "locator": "p. 8",
+          "excerpt": "Melitzanes, the Pontic Greek word for eggplant, remains the basic vegetable of Pontic cooking."
+        }
+      ]
+    },
+    {
+      "key": "st-baked",
+      "subject": {
+        "type": "dish",
+        "slug": "moussaka-greek"
+      },
+      "predicate": "cooked_by",
+      "value": {
+        "kind": "entity",
+        "ref": "bake"
+      },
+      "claim_class": "documented",
+      "citations": [
+        {
+          "source": "s01-ball2003",
+          "stance": "supports",
+          "locator": "title and abstract",
+          "excerpt": "Greek food after mousaka: cookbooks, local culture, and the Cretan diet."
+        },
+        {
+          "source": "s02-pontic2022",
+          "stance": "supports",
+          "locator": "p. 8",
+          "excerpt": "The dish is served baked in a tray, in layers of minced meat and vegetables."
+        }
+      ]
+    },
+    {
+      "key": "st-eggplant-base",
+      "subject": {
+        "type": "dish",
+        "slug": "moussaka-greek"
+      },
+      "predicate": "contains_ingredient",
+      "value": {
+        "kind": "entity",
+        "ref": "vegetable-dish"
+      },
+      "claim_class": "documented",
+      "citations": [
+        {
+          "source": "s04-aubriot2018",
+          "stance": "supports",
+          "locator": "pp. 1-6, sections on Asian dispersal and the Mediterranean",
+          "excerpt": "Eggplant was domesticated independently in several Asian regions before reaching the Mediterranean."
+        },
+        {
+          "source": "s02-pontic2022",
+          "stance": "supports",
+          "locator": "p. 8",
+          "excerpt": "Melitzanes, the Pontic Greek word for eggplant, remains the basic vegetable of Pontic cooking."
+        }
+      ]
+    },
+    {
+      "key": "st-main-course",
+      "subject": {
+        "type": "dish",
+        "slug": "moussaka-greek"
+      },
+      "predicate": "served_as_course",
+      "value": {
+        "kind": "entity",
+        "ref": "main-course"
+      },
+      "claim_class": "documented",
+      "citations": [
+        {
+          "source": "s02-pontic2022",
+          "stance": "supports",
+          "locator": "p. 8",
+          "excerpt": "The dish is served baked in a tray, in layers of minced meat and vegetables."
+        }
+      ]
+    },
+    {
+      "key": "st-home-cooking",
+      "subject": {
+        "type": "dish",
+        "slug": "moussaka-greek"
+      },
+      "predicate": "eaten_in_context",
+      "value": {
+        "kind": "entity",
+        "ref": "home-cooking"
+      },
+      "claim_class": "scholarly_interpretation",
+      "citations": [
+        {
+          "source": "s01-ball2003",
+          "stance": "supports",
+          "locator": "abstract",
+          "excerpt": "The article examines cookbooks, local culture and the Cretan diet in the wake of mousaka."
+        }
+      ]
+    }
+  ],
+  "intro": [
+    {
+      "key": "in-1",
+      "text": "A layered bake of aubergine and minced meat under a tomato and béchamel crust, it became the measure of Greek cooking once it appeared in print.",
+      "paragraph": 1,
+      "claims": [
+        "st-greek-dish",
+        "st-baked"
+      ],
+      "source_ids": [
+        "s01-ball2003",
+        "s02-pontic2022"
+      ]
+    },
+    {
+      "key": "in-2",
+      "text": "The name is Turkish, and it reached Greece through the foodways of Asia Minor.",
+      "paragraph": 1,
+      "claims": [
+        "st-eggplant-base"
+      ],
+      "source_ids": [
+        "s02-pontic2022",
+        "s03-kadim2022"
+      ]
+    },
+    {
+      "key": "in-3",
+      "text": "It is served as a main course, most often in a domestic kitchen and, in the Pontic settlement of Anatolia, with preserved vegetables of the same spice profile.",
+      "paragraph": 1,
+      "claims": [
+        "st-main-course",
+        "st-home-cooking"
+      ],
+      "source_ids": [
+        "s02-pontic2022"
+      ]
+    }
+  ],
+  "about": [
+    {
+      "key": "ab-1",
+      "text": "The dish is built in layers: tomato sauce, then thick rounds of aubergine, then minced meat, and a béchamel poured over the top before the tray goes into the oven. The aubergine is the constant; the meat and the béchamel vary between households.",
+      "paragraph": 2,
+      "claims": [
+        "st-greek-dish",
+        "st-baked"
+      ],
+      "source_ids": [
+        "s02-pontic2022",
+        "s03-kadim2022"
+      ]
+    },
+    {
+      "key": "ab-2",
+      "text": "Those layers sit inside a wider Ottoman development in which tomatoes, potatoes, peppers and aubergine moved into daily cooking, and with them vegetable dishes that avoided meat without treating abstinence as a rule. An evaluation of Ottoman vegetable cooking calls this adaptation: ingredients arriving through trade and climate were fitted to what kitchens already did.",
+      "paragraph": 2,
+      "claims": [
+        "st-eggplant-base"
+      ],
+      "source_ids": [
+        "s03-kadim2022"
+      ]
+    },
+    {
+      "key": "ab-3",
+      "text": "The aubergine has a longer route behind it. A study of Solanum melongena traces the crop to northern Africa and to several separate domestications in Asia, and its arrival in the Mediterranean as a cultivated plant rather than a wild weed. It records the plant used for medicine and tanning hides before it was eaten as a vegetable.",
+      "paragraph": 2,
+      "claims": [
+        "st-eggplant-base"
+      ],
+      "source_ids": [
+        "s04-aubriot2018"
+      ]
+    },
+    {
+      "key": "ab-4",
+      "text": "The Pontic Greek communities of the Black Sea coast kept the aubergine central to their cooking, where melitzanes remains the word for it, and they carried that vocabulary and those preserved vegetables with them when they were moved out of Anatolia after the population exchange agreed in 1923.",
+      "paragraph": 2,
+      "claims": [
+        "st-eggplant-base"
+      ],
+      "source_ids": [
+        "s02-pontic2022"
+      ]
+    },
+    {
+      "key": "ab-5",
+      "text": "What the printed cookbooks did with the name is the subject of a study of Greek food after mousaka, which reads the dish as the point at which regional cooking was gathered under one label, and argues that the label reshaped the food it described.",
+      "paragraph": 2,
+      "claims": [
+        "st-home-cooking"
+      ],
+      "source_ids": [
+        "s01-ball2003"
+      ]
+    }
+  ],
+  "names": [
+    {
+      "key": "nm-el",
+      "language": "el",
+      "script": "Greek",
+      "name": "μουσακάς",
+      "kind": "endonym",
+      "is_primary": true,
+      "source_ids": [
+        "s02-pontic2022"
+      ]
+    },
+    {
+      "key": "nm-el-melitzanes",
+      "language": "el",
+      "script": "Greek",
+      "name": "μελιτζάνες",
+      "kind": "alternative",
+      "is_primary": false,
+      "source_ids": [
+        "s02-pontic2022"
+      ]
+    },
+    {
+      "key": "nm-en",
+      "language": "en",
+      "name": "moussaka",
+      "kind": "exonym",
+      "is_primary": true,
+      "source_ids": [
+        "s01-ball2003"
+      ]
+    },
+    {
+      "key": "nm-tr",
+      "language": "tr",
+      "script": "Latin",
+      "name": "musakka",
+      "kind": "exonym",
+      "is_primary": false,
+      "source_ids": [
+        "s03-kadim2022"
+      ]
+    }
+  ],
+  "facts": {
+    "associated_with": [
+      "pl-greece",
+      "pl-ottoman"
+    ],
+    "family": "casserole",
+    "served_as": [
+      "main-course"
+    ],
+    "technique": [
+      "bake"
+    ],
+    "also_called": [
+      "nm-en",
+      "nm-tr",
+      "nm-el-melitzanes"
+    ]
+  },
+  "places": [
+    {
+      "key": "pl-greece",
+      "relationship_type": "established_tradition",
+      "entity_kind": "place",
+      "entity": "GR",
+      "explanation": "The dish is prepared in Greek households and appears in Greek cookbooks, where it set the standard for a layered bake.",
+      "source_ids": [
+        "s01-ball2003",
+        "s02-pontic2022"
+      ]
+    },
+    {
+      "key": "pl-ottoman",
+      "relationship_type": "historical_emergence",
+      "entity_kind": "place",
+      "entity": "Ottoman Empire",
+      "explanation": "The vegetable-dish tradition that the bake belongs to was assembled in Ottoman kitchens, where aubergine and tomato entered daily cooking.",
+      "source_ids": [
+        "s03-kadim2022"
+      ]
+    }
+  ],
+  "history": {
+    "chapters": [
+      {
+        "key": "ch-1",
+        "sequence": 1,
+        "title": "Aubergine reaches the Mediterranean",
+        "date_label": "before the Ottoman period",
+        "date_precision": "unknown",
+        "place_name": "Mediterranean",
+        "place_role": "preparation_context",
+        "label": "The crop arrives as a cultivated plant, brought out of Asia and already used for medicine and tanning before it was eaten.",
+        "scope_note": "Botanical and ethnographic history of the crop, not of the dish.",
+        "evidence_kind": "scholarly_interpretation",
+        "confidence": "documented",
+        "source": "s04-aubriot2018",
+        "locator": "pp. 1-6"
+      },
+      {
+        "key": "ch-2",
+        "sequence": 2,
+        "title": "Vegetables enter Ottoman cooking",
+        "date_label": "1844-1923",
+        "date_precision": "range",
+        "place_name": "Ottoman Empire",
+        "place_role": "preparation_context",
+        "label": "Tomato, potato, aubergine and pepper become everyday ingredients, and meatless vegetable dishes multiply in the kitchens that fed the empire.",
+        "scope_note": "Sets the conditions the dish would later be cooked in; does not attest the dish itself.",
+        "evidence_kind": "scholarly_interpretation",
+        "confidence": "documented",
+        "source": "s03-kadim2022",
+        "locator": "pp. 77-97"
+      },
+      {
+        "key": "ch-3",
+        "sequence": 3,
+        "title": "Pontic kitchens keep the aubergine",
+        "date_label": "19th-20th century",
+        "date_precision": "century",
+        "place_name": "Pontus",
+        "place_role": "regional_identity",
+        "label": "Black Sea Greek households cook the aubergine as melitzanes, with preserved vegetables carrying the same spice profile as the bake.",
+        "scope_note": "Establishes the regional tradition the dish later joins.",
+        "evidence_kind": "scholarly_interpretation",
+        "confidence": "documented",
+        "source": "s02-pontic2022",
+        "locator": "pp. 5-9"
+      },
+      {
+        "key": "ch-4",
+        "sequence": 4,
+        "title": "The name enters print",
+        "date_label": "20th century",
+        "date_precision": "century",
+        "place_name": "Greece",
+        "place_role": "attestation",
+        "label": "Cookbooks print the dish under one name, and the name becomes the measure of what counts as Greek food.",
+        "scope_note": "Concerns the naming and reception of the dish, not its first appearance.",
+        "evidence_kind": "scholarly_interpretation",
+        "confidence": "documented",
+        "source": "s01-ball2003",
+        "locator": "abstract"
+      },
+      {
+        "key": "ch-5",
+        "sequence": 5,
+        "title": "The tradition moves out of Anatolia",
+        "date_label": "after 1923",
+        "date_precision": "range",
+        "place_name": "Greece",
+        "place_role": "circulation",
+        "label": "Pontic Greek households resettled in Greece after the population exchange and brought their aubergine dishes and preserved vegetables with them.",
+        "scope_note": "A transmission event for the tradition, not a dated recipe.",
+        "evidence_kind": "scholarly_interpretation",
+        "confidence": "documented",
+        "source": "s02-pontic2022",
+        "locator": "p. 9"
+      }
+    ],
+    "movements": []
+  },
+  "connections": [
+    {
+      "key": "cn-1",
+      "type": "similar_technique",
+      "target": "imam-bayildi",
+      "direction_known": false,
+      "reason": "Both are baked aubergine dishes from the same Ottoman kitchen tradition.",
+      "strength": 3,
+      "source_ids": [
+        "s03-kadim2022"
+      ]
+    }
+  ],
+  "variants": [],
+  "images": [
+    {
+      "key": "img-cover",
+      "role": "cover",
+      "reuse": "moussaka-greek",
+      "prompt": null,
+      "alt": "Aubergine rounds and minced meat layered under a baked béchamel crust."
+    }
+  ],
+  "agent": {
+    "confidence": "HIGH",
+    "gaps": [
+      "The earliest printed recipe and its date were not established; the dedicated study of the dish is behind a publisher paywall and only its abstract was read.",
+      "No chapter attests the dish itself: every chapter sets context or documents naming and transmission.",
+      "The relationship to the Turkish musakka was not established from a source read in full."
+    ],
+    "disputes": [
+      "The relation between the Greek bake and the Turkish musakka is disputed; the pilot records the shared Ottoman kitchen rather than a direction of borrowing."
+    ],
+    "proposed_vocabulary": []
+  }
+}

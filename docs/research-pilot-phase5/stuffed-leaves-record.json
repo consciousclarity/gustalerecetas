@@ -1,0 +1,334 @@
+{
+  "schema_version": "atlas-1.0",
+  "kind": "lineage",
+  "slug": "stuffed-leaves",
+  "locale": "en",
+  "sources": [
+    {
+      "id": "s01-sarma-ethnobotany2015",
+      "title": "Of the importance of a leaf: the ethnobotany of sarma in Turkey and the Balkans",
+      "publisher": "Journal of Ethnobiology and Ethnomedicine 11:2 (2015)",
+      "url": "https://ethnobiomed.biomedcentral.com/articles/10.1186/s13002-015-0002-x",
+      "tier": "S2",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s02-levantine-cyprus2006",
+      "title": "The Levantine legacy of Cypriot culinary culture",
+      "publisher": "The Cyprus Review 18(2), Journal of Ethnobiology and Ethnomedicine (2006)",
+      "url": "https://ethnobiomed.biomedcentral.com/articles/10.1186/13002-006-12",
+      "tier": "S2",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s03-byzantine-istanbul2025",
+      "title": "The effects and contributions of Byzantine cuisine to modern Istanbul cuisine",
+      "publisher": "Discover Food 5:187 (2025)",
+      "url": "https://link.springer.com/article/10.1007/s44187-025-00486-4",
+      "tier": "S2",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s04-sharing-the-table2026",
+      "title": "Sharing the Table: Culinary Journeys from the Middle East to the North of the Netherlands and the World",
+      "publisher": "University of Groningen Press (2026), eds. K. Sanchez Summerer, H. J. Sharkey, J. R. Medeiros Coelho",
+      "isbn": "978-94-034-3177-2",
+      "tier": "S2",
+      "source_type": "book",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s05-turkish-chefs-us2026",
+      "title": "Preservation of Turkish Culinary Culture: The Role of Turkish Chefs in the United States",
+      "publisher": "Istanbul Gelisim Universitesi Sosyal Bilimler Dergisi 13(2):425-444 (2026)",
+      "url": "https://dergipark.org.tr/en/pub/igusbd/issue/84730/1370994",
+      "tier": "S2",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s08-stuffed-mussels-ottoman2022",
+      "title": "Stuffed mussels in Turkish culinary culture: Ottoman Empire period",
+      "publisher": "Ege Journal of Fisheries and Aquatic Sciences 39(2):170-173 (2022)",
+      "url": "http://www.egejfas.org/tr/download/article-file/1904415",
+      "tier": "S2",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    },
+    {
+      "id": "s09-sarma-plants-diversity2017",
+      "title": "The diversity of plants used for the traditional dish sarma in Turkey: nature, garden and traditional cuisine in the modern era",
+      "publisher": "Emirates Journal of Food and Agriculture 29(6):429-440 (2017)",
+      "url": "https://ejfa.me/index.php/journal/article/view/1211",
+      "tier": "S2",
+      "source_type": "article",
+      "accessed": "2026-11-23",
+      "independent": true
+    }
+  ],
+  "lineage": {
+    "name": "Stuffed Leaves and Vegetables",
+    "confidence_level": "likely",
+    "origin_regions": [
+      "Ottoman Empire",
+      "Levant",
+      "Anatolia"
+    ],
+    "related_regions": [
+      "Greece",
+      "Turkey",
+      "Armenia",
+      "Levant",
+      "Balkans",
+      "Cyprus",
+      "Egypt",
+      "Netherlands"
+    ],
+    "historical_forces": [
+      "empire",
+      "religious_exchange",
+      "cultural_exchange",
+      "trade_route",
+      "diaspora"
+    ],
+    "primary_technique": "filling-then-braising",
+    "techniques": [
+      "rolling",
+      "wrapping",
+      "braising",
+      "baking",
+      "simmering",
+      "frying"
+    ],
+    "base_ingredients": [
+      "grape leaves",
+      "cabbage",
+      "vegetables",
+      "rice",
+      "bulgur",
+      "minced meat",
+      "herbs",
+      "olive oil",
+      "pine nuts",
+      "currants",
+      "lemon"
+    ],
+    "course_groups": [
+      "appetizer",
+      "main-course",
+      "side"
+    ],
+    "related_families": [
+      "casserole",
+      "stew"
+    ],
+    "representative_dishes": [
+      "dolma",
+      "dolmadaki",
+      "sarmale",
+      "sogan-dolma",
+      "moussaka-greek"
+    ]
+  },
+  "short_description": {
+    "key": "sd",
+    "text": "Leaves or vegetables hollowed and filled with grain, meat or herbs, then braised, baked or fried across the Ottoman, Levantine and Balkan foodways.",
+    "source_ids": [
+      "s01-sarma-ethnobotany2015",
+      "s09-sarma-plants-diversity2017"
+    ]
+  },
+  "concept_summary": [
+    {
+      "key": "cs1",
+      "text": "The shared idea is an edible container. A leaf is rolled or a vegetable hollowed, the cavity packed with rice, bulgur, minced meat or a meatless mixture, then cooked slowly until the wrapper softens.",
+      "source_ids": [
+        "s01-sarma-ethnobotany2015",
+        "s09-sarma-plants-diversity2017"
+      ]
+    },
+    {
+      "key": "cs2",
+      "text": "Turkish usage splits it in two: dolma fills fruit and root vegetables, sarma rolls leaves around the filling, and the words were sometimes used for each other. The container is interchangeable and the filling is not.",
+      "source_ids": [
+        "s09-sarma-plants-diversity2017"
+      ]
+    }
+  ],
+  "origin_summary": [
+    {
+      "key": "os1",
+      "text": "No single birthplace is established. The technique is documented inside the Ottoman world from the sixteenth century and in the Levant from a thirteenth-century Arabic cookbook, and reads best as long parallel development with continuous borrowing.",
+      "source_ids": [
+        "s01-sarma-ethnobotany2015",
+        "s02-levantine-cyprus2006"
+      ]
+    },
+    {
+      "key": "os2",
+      "text": "Persian cookery is a documented influence on the Ottoman tradition rather than a demonstrated point of origin: nineteenth-century Turkish cookbooks balance sour against sweet in the filling, a principle credited to Persian practice.",
+      "source_ids": [
+        "s01-sarma-ethnobotany2015"
+      ]
+    }
+  ],
+  "long_description": [
+    {
+      "key": "ld1",
+      "paragraph": 1,
+      "text": "Hans Dernschwam, a German merchant travelling in Istanbul between 1552 and 1555, found dolma and sarma commonly eaten, vine leaves sold for preparing them, a filling made from meat, and the leaves cooked with unripe sour plums. Other records place cabbage sarma on sale in the city in 1640 and on the menu of dinner parties for wealthy men in 1660. Ottoman palace kitchens of the fifteenth to seventeenth centuries are listed as serving stuffed grape leaves, stuffed kebab and stuffed green apples, and stuffed mussels were recorded in the palace from the reign of Suleyman, when a 1539 to 1540 ordinance required sea-food recipes to be written down so that later generations could inherit them. Sultans at Topkapi asked for stuffed cabbage leaves as a mark of power and refinement, because the work was slow and needed many hands, and Selim III, ruling late in the eighteenth century, wrote a poem about cabbage eaten with a sweet.",
+      "source_ids": [
+        "s01-sarma-ethnobotany2015",
+        "s03-byzantine-istanbul2025",
+        "s08-stuffed-mussels-ottoman2022",
+        "s04-sharing-the-table2026"
+      ]
+    },
+    {
+      "key": "ld2",
+      "paragraph": 2,
+      "text": "Vegetables were stuffed beside leaves rather than instead of them. In Cyprus a thirteenth-century Arabic cookbook already lists moussakka, a layered dish of aubergine, potato and minced meat, and scholars there read dishes now called typically Turkish or Greek as Semitic, Persian or Arabic in lineage. Turkish cooking distinguishes a vegetable filled with rice, bulgur, meat, nuts and spice from a leaf rolled around the same materials, and knows a third, meatless version built from rice with onion, currants and pine nuts, whose name calls it false. The Greek meatless vine-leaf parcel is likewise named for orphans and for what means fake, marking the meat recipe as the ordinary one, and is eaten through Lent.",
+      "source_ids": [
+        "s02-levantine-cyprus2006",
+        "s09-sarma-plants-diversity2017",
+        "s04-sharing-the-table2026"
+      ]
+    }
+  ],
+  "uncertainty_note": {
+    "key": "un",
+    "text": "Every dated record used here was read at one remove, through a peer-reviewed source quoting a primary edition, so the earliest attestations remain second-hand. The technique's starting point is not established, and the record of its spread is one of borrowing rather than of a single transmission.",
+    "source_ids": [
+      "s01-sarma-ethnobotany2015",
+      "s02-levantine-cyprus2006"
+    ]
+  },
+  "cultural_practice_note": {
+    "key": "cp",
+    "text": "The parcel is usually made by several people at once, since the leaves are gathered together and the rolling takes many hands, and the work is passed between generations rather than taught from a written recipe.",
+    "source_ids": [
+      "s04-sharing-the-table2026",
+      "s01-sarma-ethnobotany2015"
+    ]
+  },
+  "members": [
+    {
+      "key": "m-moussaka-greek",
+      "dish": "moussaka-greek",
+      "role": "cousin",
+      "explanation": "The Greek layered dish of aubergine, potato and minced meat stands in the vegetable-stuffed branch, named in a thirteenth-century Arabic cookbook, sharing the technique but not the leaf-rolled vessel.",
+      "changed_elements": [
+        "filling",
+        "cooking_method",
+        "shape"
+      ],
+      "confidence_level": "possible",
+      "sort_order": 4,
+      "source_ids": [
+        "s02-levantine-cyprus2006"
+      ]
+    },
+    {
+      "key": "m-hummus",
+      "dish": "hummus",
+      "role": "uncertain",
+      "explanation": "Hummus is a Levantine chickpea and tahini preparation that some sources place beside stuffed vegetable dishes in one repertoire, but none documents it as a stuffed form.",
+      "changed_elements": [
+        "filling",
+        "cooking_method"
+      ],
+      "confidence_level": "uncertain",
+      "sort_order": 2,
+      "source_ids": [
+        "s02-levantine-cyprus2006"
+      ]
+    },
+    {
+      "key": "m-dolma",
+      "dish": "dolma",
+      "role": "descendant",
+      "explanation": "Dolma is the family name for a stuffed fruit or root vegetable, recorded in Ottoman palace kitchens and in the court festival books of Edirne and Topkapi.",
+      "changed_elements": [
+        "wrapper",
+        "filling",
+        "cooking_method"
+      ],
+      "confidence_level": "likely",
+      "sort_order": 6,
+      "source_ids": [
+        "s09-sarma-plants-diversity2017",
+        "s08-stuffed-mussels-ottoman2022",
+        "s03-byzantine-istanbul2025"
+      ]
+    },
+    {
+      "key": "m-dolmadaki",
+      "dish": "dolmadaki",
+      "role": "descendant",
+      "explanation": "The Greek vine-leaf parcel filled with rice, called dolmadakia or dolmades, whose meatless version is named for orphans and for what means fake, and is eaten through Lent.",
+      "changed_elements": [
+        "wrapper",
+        "filling"
+      ],
+      "confidence_level": "likely",
+      "sort_order": 7,
+      "source_ids": [
+        "s04-sharing-the-table2026"
+      ]
+    },
+    {
+      "key": "m-sarmale",
+      "dish": "sarmale",
+      "role": "descendant",
+      "explanation": "The Italian rolled-leaf form, whose regional version uses chard leaves around stale bread and garlic and carries a name meaning roughly for Lent.",
+      "changed_elements": [
+        "wrapper",
+        "filling"
+      ],
+      "confidence_level": "likely",
+      "sort_order": 8,
+      "source_ids": [
+        "s04-sharing-the-table2026"
+      ]
+    },
+    {
+      "key": "m-sogan-dolma",
+      "dish": "sogan-dolma",
+      "role": "descendant",
+      "explanation": "The pepper-stuffed form named in the Ottoman culinary record and in later Turkish cookbooks, where dolma fills vegetables with rice, bulgur, meat, nuts and spice.",
+      "changed_elements": [
+        "wrapper",
+        "filling"
+      ],
+      "confidence_level": "likely",
+      "sort_order": 9,
+      "source_ids": [
+        "s09-sarma-plants-diversity2017",
+        "s03-byzantine-istanbul2025"
+      ]
+    }
+  ],
+  "images": [],
+  "agent": {
+    "confidence": "MEDIUM",
+    "gaps": [
+      "No primary edition was read directly. Dernschwam's diary, the Ottoman court festival books, the 1539 and 1585 ordinance records and the thirteenth-century Arabic cookbook are all cited at one remove.",
+      "Greek-language searching was attempted and returned nothing usable at index level; the Greek-language dissertation that would have completed it was unreachable with HTTP 503.",
+      "The Persian point of origin asserted in the previous version of this record could not be sourced in either direction and has been demoted to a documented influence.",
+      "The claim that Eastern European forms arose independently was not supported and has been removed."
+    ],
+    "disputes": [
+      "Whether sarma is one dish or a technique with two named families: the Turkish sources split it, the ethnobotanical survey treats it as a single technique covering 87 plant taxa.",
+      "Whether the meatless form is a ranked inferior. Greek usage names it false and orphans' dolma; Turkish usage lists it as one of three equal filling modes."
+    ]
+  }
+}
