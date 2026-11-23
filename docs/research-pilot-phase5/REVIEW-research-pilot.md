@@ -5,6 +5,9 @@ Prepared: 2026-11-23 · Phase 5 of `HERMES_TASK_RESEARCH_SOURCES.md` · Status: 
 This report reviews the four Phase 5 pilots against the work order and the `gustale-atlas-writer` gates. Every
 claim in it is traceable to a source file in `.work/atlas/*/sources/` or to a checker run quoted verbatim.
 
+**Committed as** `docs/research-pilot-phase5/` in PR #312 (https://github.com/consciousclarity/gustale.com/pull/312),
+so the research record does not depend on the git-excluded `.work/` tree — see §10.
+
 ---
 
 ## 1. What was built
