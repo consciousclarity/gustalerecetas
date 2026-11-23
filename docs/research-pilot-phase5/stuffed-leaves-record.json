@@ -78,11 +78,7 @@
   "lineage": {
     "name": "Stuffed Leaves and Vegetables",
     "confidence_level": "likely",
-    "origin_regions": [
-      "Ottoman Empire",
-      "Levant",
-      "Anatolia"
-    ],
+    "origin_regions": ["Ottoman Empire", "Levant", "Anatolia"],
     "related_regions": [
       "Greece",
       "Turkey",
@@ -122,15 +118,8 @@
       "currants",
       "lemon"
     ],
-    "course_groups": [
-      "appetizer",
-      "main-course",
-      "side"
-    ],
-    "related_families": [
-      "casserole",
-      "stew"
-    ],
+    "course_groups": ["appetizer", "main-course", "side"],
+    "related_families": ["casserole", "stew"],
     "representative_dishes": [
       "dolma",
       "dolmadaki",
@@ -159,26 +148,19 @@
     {
       "key": "cs2",
       "text": "Turkish usage splits it in two: dolma fills fruit and root vegetables, sarma rolls leaves around the filling, and the words were sometimes used for each other. The container is interchangeable and the filling is not.",
-      "source_ids": [
-        "s09-sarma-plants-diversity2017"
-      ]
+      "source_ids": ["s09-sarma-plants-diversity2017"]
     }
   ],
   "origin_summary": [
     {
       "key": "os1",
       "text": "No single birthplace is established. The technique is documented inside the Ottoman world from the sixteenth century and in the Levant from a thirteenth-century Arabic cookbook, and reads best as long parallel development with continuous borrowing.",
-      "source_ids": [
-        "s01-sarma-ethnobotany2015",
-        "s02-levantine-cyprus2006"
-      ]
+      "source_ids": ["s01-sarma-ethnobotany2015", "s02-levantine-cyprus2006"]
     },
     {
       "key": "os2",
       "text": "Persian cookery is a documented influence on the Ottoman tradition rather than a demonstrated point of origin: nineteenth-century Turkish cookbooks balance sour against sweet in the filling, a principle credited to Persian practice.",
-      "source_ids": [
-        "s01-sarma-ethnobotany2015"
-      ]
+      "source_ids": ["s01-sarma-ethnobotany2015"]
     }
   ],
   "long_description": [
@@ -207,18 +189,12 @@
   "uncertainty_note": {
     "key": "un",
     "text": "Every dated record used here was read at one remove, through a peer-reviewed source quoting a primary edition, so the earliest attestations remain second-hand. The technique's starting point is not established, and the record of its spread is one of borrowing rather than of a single transmission.",
-    "source_ids": [
-      "s01-sarma-ethnobotany2015",
-      "s02-levantine-cyprus2006"
-    ]
+    "source_ids": ["s01-sarma-ethnobotany2015", "s02-levantine-cyprus2006"]
   },
   "cultural_practice_note": {
     "key": "cp",
     "text": "The parcel is usually made by several people at once, since the leaves are gathered together and the rolling takes many hands, and the work is passed between generations rather than taught from a written recipe.",
-    "source_ids": [
-      "s04-sharing-the-table2026",
-      "s01-sarma-ethnobotany2015"
-    ]
+    "source_ids": ["s04-sharing-the-table2026", "s01-sarma-ethnobotany2015"]
   },
   "members": [
     {
@@ -226,42 +202,27 @@
       "dish": "moussaka-greek",
       "role": "cousin",
       "explanation": "The Greek layered dish of aubergine, potato and minced meat stands in the vegetable-stuffed branch, named in a thirteenth-century Arabic cookbook, sharing the technique but not the leaf-rolled vessel.",
-      "changed_elements": [
-        "filling",
-        "cooking_method",
-        "shape"
-      ],
+      "changed_elements": ["filling", "cooking_method", "shape"],
       "confidence_level": "possible",
       "sort_order": 4,
-      "source_ids": [
-        "s02-levantine-cyprus2006"
-      ]
+      "source_ids": ["s02-levantine-cyprus2006"]
     },
     {
       "key": "m-hummus",
       "dish": "hummus",
       "role": "uncertain",
       "explanation": "Hummus is a Levantine chickpea and tahini preparation that some sources place beside stuffed vegetable dishes in one repertoire, but none documents it as a stuffed form.",
-      "changed_elements": [
-        "filling",
-        "cooking_method"
-      ],
+      "changed_elements": ["filling", "cooking_method"],
       "confidence_level": "uncertain",
       "sort_order": 2,
-      "source_ids": [
-        "s02-levantine-cyprus2006"
-      ]
+      "source_ids": ["s02-levantine-cyprus2006"]
     },
     {
       "key": "m-dolma",
       "dish": "dolma",
       "role": "descendant",
       "explanation": "Dolma is the family name for a stuffed fruit or root vegetable, recorded in Ottoman palace kitchens and in the court festival books of Edirne and Topkapi.",
-      "changed_elements": [
-        "wrapper",
-        "filling",
-        "cooking_method"
-      ],
+      "changed_elements": ["wrapper", "filling", "cooking_method"],
       "confidence_level": "likely",
       "sort_order": 6,
       "source_ids": [
@@ -275,40 +236,27 @@
       "dish": "dolmadaki",
       "role": "descendant",
       "explanation": "The Greek vine-leaf parcel filled with rice, called dolmadakia or dolmades, whose meatless version is named for orphans and for what means fake, and is eaten through Lent.",
-      "changed_elements": [
-        "wrapper",
-        "filling"
-      ],
+      "changed_elements": ["wrapper", "filling"],
       "confidence_level": "likely",
       "sort_order": 7,
-      "source_ids": [
-        "s04-sharing-the-table2026"
-      ]
+      "source_ids": ["s04-sharing-the-table2026"]
     },
     {
       "key": "m-sarmale",
       "dish": "sarmale",
       "role": "descendant",
       "explanation": "The Italian rolled-leaf form, whose regional version uses chard leaves around stale bread and garlic and carries a name meaning roughly for Lent.",
-      "changed_elements": [
-        "wrapper",
-        "filling"
-      ],
+      "changed_elements": ["wrapper", "filling"],
       "confidence_level": "likely",
       "sort_order": 8,
-      "source_ids": [
-        "s04-sharing-the-table2026"
-      ]
+      "source_ids": ["s04-sharing-the-table2026"]
     },
     {
       "key": "m-sogan-dolma",
       "dish": "sogan-dolma",
       "role": "descendant",
       "explanation": "The pepper-stuffed form named in the Ottoman culinary record and in later Turkish cookbooks, where dolma fills vegetables with rice, bulgur, meat, nuts and spice.",
-      "changed_elements": [
-        "wrapper",
-        "filling"
-      ],
+      "changed_elements": ["wrapper", "filling"],
       "confidence_level": "likely",
       "sort_order": 9,
       "source_ids": [

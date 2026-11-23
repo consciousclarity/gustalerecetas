@@ -382,36 +382,22 @@
       "key": "in-1",
       "text": "Fried rice with sweet soy sauce and aromatics, it is served across the archipelago in a dozen regional styles and, since the colonial period, far abroad.",
       "paragraph": 1,
-      "claims": [
-        "st-fried-rice-dish",
-        "st-main-course"
-      ],
-      "source_ids": [
-        "s11-delpher1953",
-        "s17-amigoe"
-      ]
+      "claims": ["st-fried-rice-dish", "st-main-course"],
+      "source_ids": ["s11-delpher1953", "s17-amigoe"]
     },
     {
       "key": "in-2",
       "text": "Its earliest written trace is in Java, where a manuscript of the sixteenth and seventeenth centuries lists it among the court's rice dishes.",
       "paragraph": 1,
-      "claims": [
-        "st-javanese-attestation"
-      ],
-      "source_ids": [
-        "s21-sular-jawa-kuno"
-      ]
+      "claims": ["st-javanese-attestation"],
+      "source_ids": ["s21-sular-jawa-kuno"]
     },
     {
       "key": "in-3",
       "text": "A Batavia firm sold it in 1953, two kinds at two prices, among Dutch and Indonesian dishes.",
       "paragraph": 1,
-      "claims": [
-        "st-commercial-batavia"
-      ],
-      "source_ids": [
-        "s11-delpher1953"
-      ]
+      "claims": ["st-commercial-batavia"],
+      "source_ids": ["s11-delpher1953"]
     }
   ],
   "about": [
@@ -419,70 +405,42 @@
       "key": "ab-1",
       "text": "The Javanese fried rice named in that manuscript is not the dish served today. A food scholar reports that it carried no sweet soy sauce, and was eaten as a rice with accompaniments rather than as a dish by itself; in the list it appears as sega goreng, built on dried shrimp and chilli. A Javanese court romance lists nasi goreng by that name among the dishes of a communal feast.",
       "paragraph": 2,
-      "claims": [
-        "st-no-kecap-early",
-        "st-sega-goreng"
-      ],
-      "source_ids": [
-        "s21-sular-jawa-kuno",
-        "s22-serat-centhini2014"
-      ]
+      "claims": ["st-no-kecap-early", "st-sega-goreng"],
+      "source_ids": ["s21-sular-jawa-kuno", "s22-serat-centhini2014"]
     },
     {
       "key": "ab-2",
       "text": "Sweet soy sauce is what joins the two traditions. The author of a book on the dish reads the version eaten now as a meeting of two foodways.",
       "paragraph": 2,
-      "claims": [
-        "st-two-cultures"
-      ],
-      "source_ids": [
-        "s21-sular-jawa-kuno"
-      ]
+      "claims": ["st-two-cultures"],
+      "source_ids": ["s21-sular-jawa-kuno"]
     },
     {
       "key": "ab-3",
       "text": "A study of Javanese food under colonial rule places fried rice among the dishes of the rijsttafel, served with a curry sauce and shredded cabbage.",
       "paragraph": 2,
-      "claims": [
-        "st-turmeric-colour",
-        "st-curry-cabbage"
-      ],
-      "source_ids": [
-        "s14-javanese-food2020"
-      ]
+      "claims": ["st-turmeric-colour", "st-curry-cabbage"],
+      "source_ids": ["s14-javanese-food2020"]
     },
     {
       "key": "ab-4",
       "text": "The dish was already a business in Batavia before independence. In March 1953 the Java-bode carried an advertisement for a catering firm named Nusantara, offering nasi goreng with chicken and a nasi goreng speciaal at higher prices. A Dutch cookbook for housewives in the Indies set nasi goreng beside satay as the taste peculiar to the country.",
       "paragraph": 2,
-      "claims": [
-        "st-commercial-batavia"
-      ],
-      "source_ids": [
-        "s11-delpher1953",
-        "s23-indisch-kookboek"
-      ]
+      "claims": ["st-commercial-batavia"],
+      "source_ids": ["s11-delpher1953", "s23-indisch-kookboek"]
     },
     {
       "key": "ab-5",
       "text": "It travelled with the colonial migrations out of the archipelago. Between 1978 and 1980 a Surinamese paper carried a Curaçao restaurant advertisement in which nasi goreng stood beside rijsttafel and Dutch fish.",
       "paragraph": 2,
-      "source_ids": [
-        "s17-amigoe",
-        "s18-tropenmuseum1969"
-      ]
+      "source_ids": ["s17-amigoe", "s18-tropenmuseum1969"]
     },
     {
       "key": "ab-6",
       "text": "One evening is attached to it. A 2022 report cites the memoir of Mohammad Hatta on the sahur eaten before the independence proclamation was drafted, and places nasi goreng on that table.",
       "paragraph": 2,
-      "claims": [
-        "st-sahur-1945"
-      ],
-      "source_ids": [
-        "s13-kompas-tv-1945",
-        "s06-canrea2024"
-      ]
+      "claims": ["st-sahur-1945"],
+      "source_ids": ["s13-kompas-tv-1945", "s06-canrea2024"]
     }
   ],
   "names": [
@@ -493,10 +451,7 @@
       "name": "nasi goreng",
       "kind": "endonym",
       "is_primary": true,
-      "source_ids": [
-        "s11-delpher1953",
-        "s21-sular-jawa-kuno"
-      ]
+      "source_ids": ["s11-delpher1953", "s21-sular-jawa-kuno"]
     },
     {
       "key": "nm-id-sega-goreng",
@@ -505,9 +460,7 @@
       "name": "sega goreng",
       "kind": "alternative",
       "is_primary": false,
-      "source_ids": [
-        "s21-sular-jawa-kuno"
-      ]
+      "source_ids": ["s21-sular-jawa-kuno"]
     },
     {
       "key": "nm-en",
@@ -516,9 +469,7 @@
       "name": "nasi goreng",
       "kind": "exonym",
       "is_primary": true,
-      "source_ids": [
-        "s17-amigoe"
-      ]
+      "source_ids": ["s17-amigoe"]
     },
     {
       "key": "nm-nl",
@@ -527,28 +478,15 @@
       "name": "nasi goreng",
       "kind": "exonym",
       "is_primary": false,
-      "source_ids": [
-        "s11-delpher1953",
-        "s17-amigoe"
-      ]
+      "source_ids": ["s11-delpher1953", "s17-amigoe"]
     }
   ],
   "facts": {
-    "associated_with": [
-      "pl-java",
-      "pl-batavia",
-      "pl-curacao"
-    ],
+    "associated_with": ["pl-java", "pl-batavia", "pl-curacao"],
     "family": "fried-rice",
-    "served_as": [
-      "main-course"
-    ],
-    "technique": [
-      "stir-fry"
-    ],
-    "also_called": [
-      "nm-id-sega-goreng"
-    ]
+    "served_as": ["main-course"],
+    "technique": ["stir-fry"],
+    "also_called": ["nm-id-sega-goreng"]
   },
   "places": [
     {
@@ -557,10 +495,7 @@
       "entity_kind": "place",
       "entity": "ID-JB",
       "explanation": "A Javanese manuscript of the sixteenth and seventeenth centuries names fried rice among the rice preparations of the court.",
-      "source_ids": [
-        "s21-sular-jawa-kuno",
-        "s14-javanese-food2020"
-      ]
+      "source_ids": ["s21-sular-jawa-kuno", "s14-javanese-food2020"]
     },
     {
       "key": "pl-batavia",
@@ -568,10 +503,7 @@
       "entity_kind": "place",
       "entity": "ID-JK",
       "explanation": "A Batavia firm advertised two kinds of nasi goreng with prices in 1953, and a sahur in the city is said to have included it.",
-      "source_ids": [
-        "s11-delpher1953",
-        "s13-kompas-tv-1945"
-      ]
+      "source_ids": ["s11-delpher1953", "s13-kompas-tv-1945"]
     },
     {
       "key": "pl-curacao",
@@ -579,9 +511,7 @@
       "entity_kind": "place",
       "entity": "CW",
       "explanation": "Restaurants in Curaçao listed nasi goreng as a standing item beside rijsttafel and European dishes in advertisements between 1978 and 1980.",
-      "source_ids": [
-        "s17-amigoe"
-      ]
+      "source_ids": ["s17-amigoe"]
     }
   ],
   "history": {
@@ -687,9 +617,7 @@
       "direction_known": false,
       "reason": "Both stir-fry rice; the Chinese form is eaten alone, the Javanese form as a rice with accompaniments.",
       "strength": 3,
-      "source_ids": [
-        "s21-sular-jawa-kuno"
-      ]
+      "source_ids": ["s21-sular-jawa-kuno"]
     }
   ],
   "variants": [
@@ -698,26 +626,16 @@
       "target": "sega-goreng",
       "identity_kind": "regional_variant",
       "explanation": "The Javanese form: dried shrimp and chilli, served as a rice with accompaniments and without sweet soy sauce.",
-      "changed_elements": [
-        "ingredient",
-        "spice_profile",
-        "serving_context"
-      ],
-      "source_ids": [
-        "s21-sular-jawa-kuno"
-      ]
+      "changed_elements": ["ingredient", "spice_profile", "serving_context"],
+      "source_ids": ["s21-sular-jawa-kuno"]
     },
     {
       "key": "vr-2",
       "target": "nasi-goreng-speciaal",
       "identity_kind": "shared_dish",
       "explanation": "Sold in Batavia in 1953 at a higher price than the plain kind, though no source describes how it differed.",
-      "changed_elements": [
-        "cooking_method"
-      ],
-      "source_ids": [
-        "s11-delpher1953"
-      ]
+      "changed_elements": ["cooking_method"],
+      "source_ids": ["s11-delpher1953"]
     }
   ],
   "images": [],
