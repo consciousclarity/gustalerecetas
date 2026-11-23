@@ -2,11 +2,15 @@
 
 **Normalises the relationship slugs to underscores (D21-7).**
 
-**NOT APPLIED TO LIVE.** This receipt records the migration, the counts it
-was built from, the proofs it makes and the dry run that verified them.
-The owner applies it to production by direct `psql` — the command is
-below. **Until that command is run, production still carries the two
-hyphenated slugs.**
+**APPLIED TO LIVE:** 2026-11-23, 15:41 WITA (07:41 UTC).
+**Applied by:** Hermes (agent), authorised by the owner — PR #298 merged
+with the `approved-live` label.
+**Branch it came from:** `db/0067-d21-7-relation-slug-main`, merged as
+`e07da10`.
+
+This receipt records the migration, the counts it was built from, the
+proofs it makes, the dry run that verified them, and **the live apply**
+at the end. **Production no longer carries the two hyphenated slugs.**
 
 | | |
 |---|---|
@@ -15,7 +19,7 @@ hyphenated slugs.**
 | Bytes | 18,275 |
 | Written | 2026-11-21 |
 | Dry run | `PSQL_RC=0`, `BEGIN` → `COMMIT`, ten proofs emitted |
-| Live apply | **not done** |
+| Live apply | **2026-11-23** — `LIVE_RC=0`, `BEGIN` → `COMMIT`, ten proofs emitted |
 
 ---
 
@@ -367,7 +371,8 @@ did not create or drop any.
 
 ## Applying it to live
 
-**The owner runs this.** The agent does not write to the live database.
+**Done — 2026-11-23.** The full record is in **The live apply** at the
+end of this receipt. The command was:
 
 ```console
 $ scp db/migrations/0067_relation_slug_normalisation.sql \
@@ -375,30 +380,33 @@ $ scp db/migrations/0067_relation_slug_normalisation.sql \
 
 $ ssh root@62.72.7.218 \
     'sha256sum /tmp/0067.sql; \
-     docker exec -i shared-postgres psql -X -v ON_ERROR_STOP=1 -U gustale -d gustale \
-       < /tmp/0067.sql'
+     docker exec -u postgres -i shared-postgres \
+       psql -U postgres -d gustale -v ON_ERROR_STOP=1 -f - < /tmp/0067.sql'
 ```
 
-Expected: the SHA-256 must read
-`ba6e84b065b7baafeab992f8d662277a09e614e7b1f82a2cc2d7de10af38fc39`,
+The SHA-256 read back on the VPS was
+`ba6e84b065b7baafeab992f8d662277a09e614e7b1f82a2cc2d7de10af38fc39` —
+byte-identical to the file in the repository, and the only value the
+file has ever had: every revision of it, including the renumbered one
+and the one that merged as #298, hashes to this value.
+
 `PSQL_RC=0`, `BEGIN` → `COMMIT`, and ten `CONFIRMED` lines ending in
 `D21-7_RELATION_SLUGS_OK=1`.
 
-That hash is the same one recorded in the table at the top of this receipt
-("File | SHA-256"). It was written before the file was renumbered from
-`0065_` to `0067_`, and the hash in this command was **not** updated with
-it — so the command as it stood would have reported a mismatch against a
-file that was perfectly correct. The file has only ever hashed to this
-value: every revision of it in the repository, including the renumbered
-one and the one that merged as #298, hashes to
-`ba6e84b065b7baafeab992f8d662277a09e614e7b1f82a2cc2d7de10af38fc39`.
+**The file that was applied** was copied to the VPS and its sha256 read
+back there, so the bytes on the server are known:
 
-**Take a backup first.** See the backup section of
-`docs/MIGRATION-RECEIPT-0063.md` for the established procedure.
+```
+$ ssh ... 'sha256sum /tmp/0067.sql'
+ba6e84b065b7baafeab992f8d662277a09e614e7b1f82a2cc2d7de10af38fc39  /tmp/0067.sql
+```
 
-**Then re-run it** to prove idempotence on live the same way it was
-proved on the dry run: the second run must report three `UPDATE 0`s and
-still emit the ten proofs.
+**A backup was taken first**, and the dry run was done on the **test**
+Postgres, never on production — both are recorded in **The live apply**.
+
+**Then it was re-run** on live to prove idempotence the same way it was
+proved on the dry run: the second run reported three `UPDATE 0`s and
+still emitted the ten proofs.
 
 ---
 
@@ -567,10 +575,412 @@ CI migration chain OK (66 migrations, all three lists agree)
 
 ## The live ledger
 
-`public.gus_migrations_applied` holds **14 rows**, ending at
-`0064_reconcile_the_ledger` (2026-11-20). There is **no `0067` row**,
-and no `0065` or `0066` row either: **none of the three has been
-applied to live.**
+`public.gus_migrations_applied` holds **17 rows**, ending at
+`0067_relation_slug_normalisation` (2026-11-23). There is **exactly one
+`0067` row**, and it carries the sha256 of the file as applied:
 
-**This migration has not been applied to live, and this PR does not
-apply it.**
+```
+                  name                  |       applied_at       | applied_by |     sha
+----------------------------------------+------------------------+------------+------------------
+ 0067_relation_slug_normalisation       | 2026-11-23 07:41:00+00 | Hermes     | ba6e84b065b7
+ 0066_c2_content_batch                  | 2026-11-22 13:52:00+00 | Hermes     | fe0a5bf21774
+ 0065_recipe_layout_and_sentence_fields | 2026-11-22 12:12:00+00 | Hermes     | 151e0db7ca7f
+```
+
+**One row, not two.** The migration writes its own ledger row — but
+with the **pre-rename name**. That is a defect in the file, and it is
+explained in **The duplicate ledger row** below. It was repaired on
+live after the apply.
+
+`drizzle.__drizzle_migrations` does NOT record this chain and is not
+the ledger.
+
+---
+
+# The live apply — 2026-11-23
+
+**Authorisation.** PR #298 carried the `approved-live` label and the
+owner merged it (`e07da10`). The owner then instructed the agent to
+apply the migration to production with the same procedure used for 0065
+and 0066 — backup, dry run, transactional apply, independent counts,
+ledger row, receipt, production check.
+
+**The file applied.** `db/migrations/0067_relation_slug_normalisation.sql`
+as it stands on `main`, copied to the VPS and hashed there:
+
+```
+ba6e84b065b7baafeab992f8d662277a09e614e7b1f82a2cc2d7de10af38fc39  /tmp/0067.sql
+18275
+```
+
+## 1. The pre-check
+
+Taken on live immediately before the apply:
+
+| | |
+|---|---|
+| ledger rows | 16 |
+| `0067` rows in the ledger | 0 |
+| `relation_types` rows with a hyphenated slug | 2 (`shared-ingredient`, `similar-serving`) |
+| `dish_relations` rows with a hyphenated `relation_type` | 9 (2 `shared-ingredient` + 7 `similar-serving`) |
+
+The full baseline (14 tables), taken before the apply and re-taken
+after it:
+
+| table | count |
+|---|---|
+| `dishes` | 1475 |
+| `description_sentences` | 313 |
+| `statements` | 1354 |
+| `relation_types` | 13 |
+| `dish_relations` | 86 |
+| `sources` | 1486 |
+| `dish_names` | 2848 |
+| `dish_families` | 306 |
+| `geo_entities` | 3892 |
+| `dish_traditions` | 433 |
+| `vocabulary_labels` | 35871 |
+| `claim_citations` | 1354 |
+| `users` | 1 |
+| `media` | 1339 |
+
+## 2. The backup
+
+The `gustale-backup.service` unit was started and polled until it
+finished:
+
+```
+$ systemctl show gustale-backup.service -p ActiveState -p Result -p ExecMainStatus
+Result=success ExecMainStatus=0 ActiveState=inactive
+```
+
+**Both halves of the gate hold: `Result=success` and `ExecMainStatus=0`.**
+
+```
+$ journalctl -u gustale-backup.service --since "2026-11-23 14:20:00" | grep SUCCESS
+gustale-backup: SUCCESS: encrypted offsite backup complete: gustale_backup_20261123T062348Z.dump.gpg
+```
+
+The raw dump's sha256 is
+`d451808723376fd420241c05207598bf46f74936ec4a8c572c4d79dd41df66fa`.
+
+**An independent rollback dump** was taken as well, so the migration can
+be undone without the offsite copy:
+
+```
+/home/gustale/backups/pre-0067-20261123T142348Z.dump
+4,538,598 bytes
+sha256 3215161b33b12cbbeeb403c801d4ae485db2ce908376077ea00a38ba31cb20df
+1,698 TOC entries
+```
+
+The dump is written **inside the container** and then copied out with
+`docker cp`, because the host and the container do not share a
+filesystem for `/tmp`. The header reads `PGDMP`, and
+`pg_restore -l` lists 1,698 entries — it is a valid, restorable dump.
+
+## 3. The dry run — on the TEST Postgres, never on production
+
+The rollback dump was restored into a throwaway database on
+`gustale-test-postgres` (the CI image, port 5434), **not** on the
+production cluster:
+
+```console
+$ docker exec -u postgres gustale-test-postgres createdb gustale_dryrun_0067
+$ docker exec -u postgres gustale-test-postgres pg_restore -d gustale_dryrun_0067 /var/lib/postgresql/pre-0067-20261123T142348Z.dump
+```
+
+The restored copy was confirmed to match live: `dishes` 1475,
+`description_sentences` 313, `statements` 1354, `relation_types` 13,
+`dish_relations` 86, `sources` 1486, `dish_names` 2848,
+`dish_families` 306, `geo_entities` 3892, `dish_traditions` 433,
+`vocabulary_labels` 35871, `claim_citations` 1354, `users` 1,
+`media` 1339.
+
+**Dry run #1** — `DRYRUN1_RC=0`:
+
+```
+BEGIN
+UPDATE 1        -- relation_types: shared-ingredient  -> shared_ingredient
+UPDATE 1        -- relation_types: similar-serving   -> similar_serving
+UPDATE 9        -- dish_relations: the 9 rows that used them
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+DO
+COMMIT
+```
+
+with ten `CONFIRMED` lines and `D21-7_RELATION_SLUGS_OK=1`.
+
+**Dry run #2** — the idempotence proof, `UPDATE 0` three times, the ten
+proofs still emitted, `COMMIT`.
+
+**The dry-run end state**, which live had to reach:
+
+```
+        slug
+---------------------------
+ shared_ingredient
+ similar_serving
+...
+ dish_relations by type: shared_ingredient 2, similar_serving 7
+ orphans (rows pointing at a missing vocabulary row): 0
+```
+
+## 4. The live apply
+
+The pre-check was re-taken immediately before the apply — 16 ledger
+rows, no `0067` row, 9 hyphenated `dish_relations` rows, 2 hyphenated
+vocabulary slugs — and then:
+
+```console
+$ docker exec -u postgres -i shared-postgres \
+    psql -U postgres -d gustale -v ON_ERROR_STOP=1 -f - < /tmp/0067.sql
+```
+
+```
+UPDATE 9
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+DO
+COMMIT
+```
+
+**`LIVE_RC=0`.** The ten `CONFIRMED` lines were emitted and the run
+ended with `D21-7_RELATION_SLUGS_OK=1`. The migration is a single
+`BEGIN;` … `COMMIT;`, and it is in the transactional set that
+`scripts/check-migrations-are-transactional.py` checks.
+
+## 5. The independent verification
+
+**Fresh queries on live, with their own predicates** — not the
+migration's own proofs:
+
+```
+        slug
+---------------------
+ adapted_from
+ ancestor
+ connection_proposed
+ developed_from
+ diaspora
+ family
+ influenced_by
+ often_compared_with
+ regional_variant_of
+ shared_ingredient
+ similar_form
+ similar_serving
+ similar_technique
+(13 rows)
+
+   relation_type   | count
+-------------------+-------
+ ancestor          |     2
+ diaspora          |     2
+ family            |    47
+ shared_ingredient |     2
+ similar_form      |    14
+ similar_serving   |     7
+ similar_technique |    12
+(7 rows)
+
+ orphans (rows pointing at a missing vocabulary row): 0
+```
+
+**No hyphenated slug survives**, and the two renamed relation types
+keep their row counts across the rename.
+
+**All 14 baseline counts are unchanged** — the migration moved slugs,
+it did not add or remove rows:
+
+```
+           t           |   c
+-----------------------+------
+ claim_citations       |  1354
+ description_sentences |   313
+ dish_families         |   306
+ dish_names            |  2848
+ dish_relations        |    86
+ dish_traditions       |   433
+ dishes                |  1475
+ geo_entities          |  3892
+ media                 |  1339
+ relation_types        |    13
+ sources               |  1486
+ statements            |  1354
+ users                 |     1
+ vocabulary_labels     | 35871
+```
+
+**Idempotence on live.** The migration was run a second time against
+production:
+
+```
+BEGIN
+UPDATE 0
+UPDATE 0
+UPDATE 0
+... ten CONFIRMED lines ...
+COMMIT
+```
+
+**The guard has teeth.** A hyphenated `relation_type` is now rejected
+by the trigger. The insert below was attempted inside a transaction
+that was rolled back:
+
+```console
+BEGIN
+ERROR:  unknown relation_type similar-serving
+CONTEXT:  PL/pgSQL function sync_relation_type() line 6 at RAISE
+```
+
+and the guard trigger is present and enabled:
+
+```
+                  tgname                  | tgenabled
+------------------------------------------+----------
+ trg_a_sync_relation_type                 | O
+ trg_b_check_relation_direction           | O
+ trg_c_check_variant_cycle                | O
+ trg_d_assert_relation_type_matches_vocab | O
+```
+
+## 6. The ledger row
+
+Written in **its own transaction**, after the apply:
+
+```
+BEGIN
+INSERT 0 1
+COMMIT
+```
+
+```
+                  name                  |       applied_at       | applied_by |     sha
+----------------------------------------+------------------------+------------+------------------
+ 0067_relation_slug_normalisation       | 2026-11-23 07:41:00+00 | Hermes     | ba6e84b065b7
+```
+
+The sha256 in the ledger is the file as applied — read back on the VPS,
+and the same value recorded at the top of this receipt.
+
+## 7. The duplicate ledger row
+
+**A defect in the migration file, found during the apply.**
+
+The migration writes its own ledger row — but under the **pre-rename
+name**, with a NULL sha256:
+
+```sql
+INSERT INTO public.gus_migrations_applied (name, applied_at, applied_by, sha256, note)
+VALUES (
+  '0065_relation_slug_normalisation',
+  '2026-11-21'::timestamptz,
+  'Hermes',
+  NULL,
+  'D21-7: ... receipt docs/MIGRATION-RECEIPT-0064-relation-slugs.md'
+)
+```
+
+The file was renumbered from `0065_` to `0067_` and the INSERT was
+never updated with it. So the apply left **two rows for one migration**,
+and the live ledger check reported it as two findings:
+
+```
+FAILED -- 2 finding(s):
+
+  * the ledger row 0065_relation_slug_normalisation has NO matching migration file
+  * the migration number 0065 names more than one thing: 0065_recipe_layout_and_sentence_fields, 0065_relation_slug_normalisation
+```
+
+This is the same class of problem `0064_reconcile_the_ledger.sql`
+fixed for `0054_ingredients_category_fk` — a renamed migration whose
+ledger row kept the old name — and it is repaired the same way.
+
+**Rule 11 freezes an applied migration's file**, so the file cannot be
+edited to write the right name. The **data** was repaired on live, in
+its own transaction, by a standalone script that:
+
+- deletes the row **only** if it is the one the migration wrote itself —
+  the one with the NULL sha256 and the stale `D21-7:` note;
+- keeps the row under the correct name, which carries the applied_at of
+  the apply, the sha256 of the file as applied, and the note naming this
+  receipt;
+- is **idempotent and safe**: with only the old row present it leaves
+  it alone, and with only the new row present it does nothing.
+
+Both branches were exercised on the dry-run database before it was run
+against live:
+
+```
+-- only the old row present:
+NOTE: the ledger row 0065_relation_slug_normalisation is still there and no row named 0067_relation_slug_normalisation exists; left alone
+
+-- both rows present:
+CONFIRMED: removed the duplicate ledger row 0065_relation_slug_normalisation -- the migration wrote itself under the pre-rename name, with a NULL sha256
+```
+
+On live:
+
+```
+BEGIN
+DO
+COMMIT
+CONFIRMED: removed the duplicate ledger row 0065_relation_slug_normalisation -- the migration wrote itself under the pre-rename name, with a NULL sha256
+```
+
+The ledger now holds **17 rows**, and the check passes:
+
+```
+$ python3 scripts/check-live-ledger.py --live
+  OK    number 0065 names exactly one migration
+  OK    number 0067 names exactly one migration
+
+PASSED -- every migration file has exactly one ledger row with the same
+number and checksum, and every ledger row has exactly one migration file.
+```
+
+**The file's own INSERT is still wrong.** It will write the
+pre-rename name again anywhere the migration is applied from scratch —
+that is, on the CI chain and on a fresh database. It is harmless on CI
+(the chain does not check the ledger), but it is a latent defect: a
+database built from this file alone ends up with a ledger row that no
+migration file matches. **It is left as it is, because the file is
+frozen (Rule 11).** The repair belongs in a **new** migration — a `0069`
+that renames the row on any database where it is still wrong, exactly
+as `0064` did for `0054`.
+
+## 8. The production check
+
+| URL | status |
+|---|---|
+| `https://api.gustale.com/health` | 200 |
+| `https://gustale.com/` | 200 |
+| `https://gustale.com/api/atlas/counts` | 200 |
+| `https://gustale.com/dishes/moussaka-greek` | 200 |
+| `https://api.gustale.com/api/dishes/moussaka-greek` | 200 |
+| `https://gustale.com/sitemap-en.xml` | 200 |
+
+**The API serves the normalised slugs.** `GET /api/atlas/connections`
+returns 82 connections with no hyphenated relationship left:
+
+```
+total connections: 82
+  family                   47
+  similar_form             14
+  similar_technique        12
+  similar_serving           7
+  shared_ingredient         2
+HYPHENATED slugs still present: NONE
+```
+
+**No API errors** were logged between the apply and the check: the
+`gustale-api` container is `Up (healthy)`, and the log for the window
+contains zero 5xx responses.
+
+---
+
+**This migration is now APPLIED. The file is FROZEN (Rule 11).**

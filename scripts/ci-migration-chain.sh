@@ -364,6 +364,24 @@ MIGRATION_0067=db/migrations/0067_relation_slug_normalisation.sql
 # rewrites rows that 0066 created, and asserts on the result.
 MIGRATION_0068=db/migrations/0068_original_wording_content_batch.sql
 
+# 0069 renames the ledger row 0067 wrote FOR ITSELF.
+#
+# 0067 writes its own ledger row -- every migration in this chain does --
+# but it writes it under the name the file had before it was renumbered
+# from 0065_ to 0067_. The INSERT inside the file was never updated with
+# the rename, so a database built from the chain ends up with a ledger
+# row that no migration file matches, and the number 0065 names two
+# different migrations.
+#
+# 0067 is applied to production and is therefore frozen (Rule 11), so
+# its file cannot be edited. The data is repaired by this migration
+# instead, exactly as 0064 did for 0054_ingredients_category_fk.
+#
+# It comes LAST because it repairs the ledger row that 0067 wrote: on
+# any database where 0067 has already been applied, the row it wrote is
+# still wrong.
+MIGRATION_0069=db/migrations/0069_rename_the_0067_ledger_row.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1092,6 +1110,17 @@ echo "--- the C3 content batch (original wording)"
 run_pg -f - < "$MIGRATION_0068" >/tmp/m0068.log 2>&1 || { echo "FAILED: 0068"; grep -E 'ERROR|NOTICE' /tmp/m0068.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'C3_CONTENT_BATCH_PROOFS' /tmp/m0068.log | tail -1 || true
+
+# The ledger row 0067 wrote for itself, under its pre-rename name.
+#
+# It runs AFTER 0067 because it repairs the row 0067 wrote. On a fresh
+# chain the row is renamed; on a database where the correct row already
+# exists the stale one is removed; where neither applies, nothing
+# happens. All three branches are safe to run twice.
+echo "--- the 0067 ledger row rename"
+run_pg -f - < "$MIGRATION_0069" >/tmp/m0069.log 2>&1 || { echo "FAILED: 0069"; grep -E 'ERROR|NOTICE' /tmp/m0069.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'CONFIRMED.*0067|CONFIRMED.*ledger row' /tmp/m0069.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

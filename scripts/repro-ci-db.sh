@@ -671,6 +671,17 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/0068_original_wording_content_ba
   || { echo "  FAILED: 0068"; grep -E 'ERROR' /tmp/repro_0068.log | head -8; fail=1; }
 grep -E 'C3_CONTENT_BATCH_PROOFS' /tmp/repro_0068.log | tail -1 || true
 
+# The ledger row 0067 wrote for itself, under its pre-rename name.
+#
+# It comes LAST, after 0067: it repairs the row 0067 wrote. On a fresh
+# chain the row is renamed; on a database where the correct row already
+# exists the stale one is removed. All three branches are safe to run
+# twice.
+step "the 0067 ledger row rename"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0069_rename_the_0067_ledger_row.sql" > /tmp/repro_0069.log 2>&1 \
+  || { echo "  FAILED: 0069"; grep -E 'ERROR' /tmp/repro_0069.log | head -8; fail=1; }
+grep -E 'CONFIRMED.*0067|CONFIRMED.*ledger row' /tmp/repro_0069.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.
