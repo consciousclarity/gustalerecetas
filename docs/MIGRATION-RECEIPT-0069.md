@@ -2,10 +2,14 @@
 
 **Renames the ledger row that 0067 wrote for itself.**
 
-**NOT APPLIED TO LIVE.** This receipt records the migration, the defect
-it repairs, the branches it takes and the tests that prove each one.
-The owner applies it to production by direct `psql` — the command is
-below.
+**APPLIED TO LIVE: 2026-11-23, 16:05 WITA (08:05 UTC)**
+
+Applied by the agent (Hermes) after PR #309 merged. On live it is a
+clean no-op — the stale row was already removed by the 0067 apply — and
+it writes its own ledger row, so that every migration file has exactly
+one matching ledger row.
+
+The command is below.
 
 | | |
 |---|---|
@@ -239,3 +243,102 @@ There is **no `0069` row** until this migration is applied.
 the ledger.
 
 **After this receipt is merged the migration file is FROZEN** (Rule 11).
+
+---
+
+# The live apply — 2026-11-23
+
+## Authorisation
+
+PR **#309** carried the owner's `approved-live` label and was merged by
+the owner. The owner's instruction on 2026-11-23: *"Approved-live plus my
+merge is the go-ahead."* See `docs/RULES.md` Rule 1.
+
+## The backup
+
+```
+/home/gustale/backups/pre-0069-20261123T075849Z.dump
+4,520,604 bytes
+sha256 86d58e62407f14286ad8beaebf69a74af8aa7fbbbfd87b63c70b004c499eb313
+```
+
+Taken AFTER 0068 was applied, so it is the exact state 0069 was applied
+to.
+
+## The dry run
+
+The rollback dump was restored into a disposable database on
+`gustale-test-postgres` and 0069 applied there — against a database
+that already has the CORRECT 0067 row, which is the live shape:
+
+```
+RESTORE_RC=0
+1475 dishes, 18 ledger
+
+BEGIN
+INSERT 0 1
+NOTICE:  NOTE: there is no ledger row named 0065_relation_slug_normalisation
+                on this database
+DO
+NOTICE:  CONFIRMED: the ledger row for 0067 carries the correct name
+DO
+COMMIT
+```
+
+The ledger went 18 → 19: 0069 writes its OWN row, and it is a no-op on
+the 0067 repair.
+
+The file applied was byte-identical to the file in the repository:
+
+```
+550b63b783b2e46cc71a11776cd56685ff96f966e1a4ac85a81f8986331ae3e2
+```
+
+## The live apply
+
+```
+docker exec -u postgres shared-postgres psql -U postgres -d gustale \
+  -X -v ON_ERROR_STOP=1 -f /tmp/0069.sql
+
+BEGIN
+INSERT 0 1
+NOTICE:  NOTE: there is no ledger row named 0065_relation_slug_normalisation
+                on this database
+DO
+NOTICE:  CONFIRMED: the ledger row for 0067 carries the correct name
+DO
+COMMIT
+```
+
+The ledger went 18 → **19**.
+
+## The checksum
+
+0069 writes its own ledger row with a NULL `sha256`, because a file
+cannot contain its own hash. The checksum was added after the apply,
+exactly as for 0065, 0066, 0067 and 0068:
+
+```
+UPDATE public.gus_migrations_applied
+   SET sha256 = '550b63b783b2e46cc71a11776cd56685ff96f966e1a4ac85a81f8986331ae3e2'
+ WHERE name = '0069_rename_the_0067_ledger_row'
+   AND (sha256 IS NULL OR sha256 = '');
+```
+
+## The verification
+
+```
+scripts/check-live-ledger.py --live
+  OK    number 0065 names exactly one migration
+  OK    number 0066 names exactly one migration
+  OK    number 0067 names exactly one migration
+  OK    number 0068 names exactly one migration
+  OK    number 0069 names exactly one migration
+
+PASSED -- every migration file has exactly one ledger row with the same
+number and checksum, and every ledger row has exactly one migration file.
+```
+
+Nothing else changed: `dishes` 1475, `description_sentences` 319,
+`sources` 1486, `citations` 121, `statements` 1354 — all as they were
+after 0068.
