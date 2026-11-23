@@ -12,9 +12,12 @@ or a file the agent could not otherwise read.
 
 ## 1. The live database
 
-**Rule 1: the agent never writes to live.** The live database is
-`gustale` on the shared production cluster (`shared-postgres`). It is
-read-only for the agent:
+**Rule 1: the agent never writes to live UNLESS the owner has
+authorised that specific migration.** The live database is `gustale` on
+the shared production cluster (`shared-postgres`).
+
+**The read-only path** — this is the default, and it covers everything
+that is not a migration apply:
 
 ```bash
 GUSTALE_LIVE_DB_ALLOW=1 bash scripts/dbq.sh "<SELECT>"
@@ -24,10 +27,59 @@ GUSTALE_LIVE_DB_ALLOW=1 bash scripts/dbq.sh "<SELECT>"
   database.
 * `scripts/lib/db_guard.py` refuses the name `gustale` **always** — no
   environment variable can override it.
-* Migrations are applied **by the owner, by direct `psql`**. The
-  `scripts/apply-migration-live.sh` gate is *not* used for live: it
+* The `scripts/apply-migration-live.sh` gate is *not* used for live: it
   creates and drops a copy database, and the copy must land on the
   **test** Postgres, never on the production cluster.
+
+### When the agent MAY write to live
+
+**The owner changed this rule on 2026-11-23.** The old text said the
+agent never writes to live and that the owner applies every migration
+by hand. That was already out of date: the receipts for 0065 and 0066
+record the agent doing the full apply, and the owner confirmed it.
+
+**The gate is: the `approved-live` label plus the owner's merge.** Both
+are required, and neither can be produced by the agent — the label is
+owner-only. A migration file on `main` without that history is not
+authorised, no matter how old it is.
+
+**The procedure is not "the owner runs `psql`". It is the full
+sequence, and every step is part of the gate.** A bare `scp` + `psql`
+is *not* an acceptable apply: it takes no backup and writes no ledger
+row, so the database ends up in a state no check can verify.
+
+1. **Backup.** `systemctl start gustale-backup.service` and wait for
+   `Result=success` / `ExecMainStatus=0`. Take an **independent**
+   rollback dump too (`pg_dump -Fc` inside the container), and record
+   its size and sha256.
+2. **Dry run.** Restore the dump into a **disposable database on the
+   TEST Postgres** (`gustale-test-postgres`, port 5434 — *not* the
+   production cluster) and apply the migration there with
+   `ON_ERROR_STOP=1`. Run it **twice**: the second run must be a
+   no-op. That proves idempotence before live is touched.
+3. **Apply.** Transactional (`BEGIN;` … `COMMIT;` inside the
+   migration), `ON_ERROR_STOP=1`, on the live database.
+4. **Independent counts.** Re-check the state with fresh queries of
+   your own, not only the migration's internal proofs, and compare
+   against the pre-apply baseline. Every baseline count must be
+   unchanged.
+5. **Ledger row.** `public.gus_migrations_applied` gets exactly one row
+   for the migration, carrying the **sha256 of the file as applied**.
+   Then `scripts/check-live-ledger.py --live` must PASS.
+6. **Receipt.** `docs/MIGRATION-RECEIPT-00NN.md` records the backup
+   artifact, the dry run, the apply, the counts, the ledger row and
+   the production check.
+7. **Production check.** The public site and the API, not just the
+   database.
+
+The evidence for 0067 is in `docs/MIGRATION-RECEIPT-0067.md` — read
+it before applying anything, because it also records the one defect
+the apply exposed (a migration writing its own ledger row under a
+stale name) and how that is repaired forward.
+
+**Rule 11 still applies**: once a migration is applied, its file is
+frozen. A defect found after the apply is repaired by a **new**
+migration, never by editing the applied file.
 
 ### The 2026-11-06 live wipe
 
@@ -307,7 +359,10 @@ change ships as a PR.
 The standing rules live in the repository: `docs/RULES.md`. It has
 **11 rules**. The ones that bite hardest:
 
-* **Rule 1** — the owner applies live migrations and deploys.
+* **Rule 1** — the agent writes to live only after the owner has put
+  `approved-live` on the PR **and** merged it, and then only by the
+  full procedure (backup, dry run, transactional apply, independent
+  counts, ledger row, receipt, production check). See §1.
 * **Rule 2** — never force-push, absolutely, `--force-with-lease`
   included.
 * **Rule 3** — docker is **not** a back door. Reaching into a file,
@@ -477,6 +532,21 @@ to `ci.yml` fails "Lint + typecheck".
 **patch file** `docs/ci-<name>.patch` that adds the workflow step.
 The owner applies it. This is not a workaround — it is the only path,
 and the repo already uses it (`docs/ci-nightly-postgres-db.patch`).
+
+**But there is a better path, and the owner has used it since
+2026-11-21: put the workflow step in the SAME PR as the migration.**
+The App can open a PR that changes `.github/workflows/ci.yml` — it
+cannot *merge* one, so the owner merges it — but the branch's own CI
+runs the workflow file **as it is on the branch**, so the step can be
+verified there and then merged together with the migration it belongs
+to. PR #298 (`cf66803`) and PR #303 both did this.
+
+**What does NOT work: a separate CI-only PR that opens the workflow
+step against `main`.** The chain validator compares all three
+migration lists against the **migration files on the branch the PR
+targets**. A CI-only PR on `main` that names a migration file which is
+not yet on `main` fails the validator — the same premature-step break
+as 0065. The step and the migration must ship **together**.
 
 **VERIFY THE PATCH APPLIES TO THE PR BRANCH**, not just to `main`:
 
