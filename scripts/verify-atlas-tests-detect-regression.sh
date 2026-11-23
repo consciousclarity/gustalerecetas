@@ -326,8 +326,21 @@ run_case "the claim_dates interval-order CHECK" \
   "ALTER TABLE claim_dates DROP CONSTRAINT claim_dates_interval_order_check;"
 run_case "the dpa relationship-type CHECK" \
   "ALTER TABLE dish_place_associations DROP CONSTRAINT dpa_relationship_type_check;"
-run_case "the dpa entity-kind guard trigger" \
-  "DROP TRIGGER IF EXISTS dpa_entity_guard_trg ON dish_place_associations;"
+# The entity-kind guard exists TWICE. 0036 created dpa_entity_guard_trg
+# (function dish_place_association_entity_guard()) and 0050 created
+# dish_place_associations_entity_guard (function check_association_entity()).
+# Both are BEFORE INSERT OR UPDATE OF entity_kind, entity_id on the same
+# table, and both refuse the same invalid write.
+#
+# So the regression has to drop BOTH. Dropping only the 0036 one leaves
+# the 0050 one standing, it refuses the invalid write first, the suite
+# still passes, and the detector reports NOT DETECTED -- which is exactly
+# what the Nightly did on 2026-11-23.
+#
+# This is the same shape as the three cases below, where the NEW
+# constraint is shadowed by a pre-existing trigger.
+run_case "the dpa entity-kind guard trigger (with the 0050 duplicate)" \
+  "DROP TRIGGER IF EXISTS dpa_entity_guard_trg ON dish_place_associations; DROP TRIGGER IF EXISTS dish_place_associations_entity_guard ON dish_place_associations;"
 # The symmetric-pair index and the variant cycle guard are SHADOWED by
 # the pre-existing check_relation_direction() trigger, which refuses the
 # exact inverse of a directional relation and requires from < to for a
