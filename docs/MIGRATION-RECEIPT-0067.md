@@ -380,9 +380,18 @@ $ ssh root@62.72.7.218 \
 ```
 
 Expected: the SHA-256 must read
-`709a7a232ce88579c1ceeb4e962a701b2257de12f53a0f8e01b819873bf595e9`,
+`ba6e84b065b7baafeab992f8d662277a09e614e7b1f82a2cc2d7de10af38fc39`,
 `PSQL_RC=0`, `BEGIN` → `COMMIT`, and ten `CONFIRMED` lines ending in
 `D21-7_RELATION_SLUGS_OK=1`.
+
+That hash is the same one recorded in the table at the top of this receipt
+("File | SHA-256"). It was written before the file was renumbered from
+`0065_` to `0067_`, and the hash in this command was **not** updated with
+it — so the command as it stood would have reported a mismatch against a
+file that was perfectly correct. The file has only ever hashed to this
+value: every revision of it in the repository, including the renumbered
+one and the one that merged as #298, hashes to
+`ba6e84b065b7baafeab992f8d662277a09e614e7b1f82a2cc2d7de10af38fc39`.
 
 **Take a backup first.** See the backup section of
 `docs/MIGRATION-RECEIPT-0063.md` for the established procedure.
