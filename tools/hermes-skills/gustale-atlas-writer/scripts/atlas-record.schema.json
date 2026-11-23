@@ -182,10 +182,26 @@
           "additionalProperties": false,
           "description": "Scans only (RESEARCH-SOURCES.md section 7). Allowed statements: Public Domain Mark 1.0, CC0 1.0, CC BY (any version).",
           "properties": {
-            "statement": { "type": "string", "format": "uri", "description": "The rights URI (rights_statement)" },
-            "source_url": { "type": "string", "format": "uri", "description": "The item page" },
-            "institution": { "type": "string", "minLength": 1, "description": "The holding institution" },
-            "credit": { "type": "string", "minLength": 1, "description": "The credit line" }
+            "statement": {
+              "type": "string",
+              "format": "uri",
+              "description": "The rights URI (rights_statement)"
+            },
+            "source_url": {
+              "type": "string",
+              "format": "uri",
+              "description": "The item page"
+            },
+            "institution": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The holding institution"
+            },
+            "credit": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The credit line"
+            }
           }
         }
       }
