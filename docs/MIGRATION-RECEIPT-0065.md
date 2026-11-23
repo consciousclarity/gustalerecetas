@@ -27,18 +27,53 @@ byte-identical to the file in the repository at `main` (`de06bb7`).
 |---|---|---|
 | `recipes.recipe_layout` | **absent** | `jsonb`, nullable |
 | `recipe_sentences.field` CHECK | `CHECK (field IN ('step','note','intro'))` | `CHECK (field IN ('step','note','intro','precondition','key_moment','failure','variation','keeping','evidence'))` — **nine** values |
-| `dishes.description_sentences` | absent | **unchanged — this migration does not touch it** |
+| `dishes.description_sentences` | **present** — 313 rows, created by `0025` | **unchanged — this migration does not touch it** |
 
 ### On `description_sentences`
 
-An earlier version of the handoff listed `dishes.description_sentences`
-as a `0065` artifact. **That was wrong, and this receipt corrects it.**
+An earlier version of the handoff listed `dishes.description_sentences` as
+a `0065` artifact. **That was wrong, and this receipt corrects it.**
 `0065` does not mention `description_sentences` at all — `grep` over the
-applied file returns nothing. The column belongs to the Atlas-era
-migrations (`0025_adr002_description_sentences.sql` and later, including
-`0052_recipes_schema.sql`), which were never applied to live. That is a
-**pre-existing condition of live, unchanged by `0065`**, and it is not
-part of this migration's scope.
+applied file returns nothing.
+
+**Corrected 2026-11-23.** An earlier version of this section said the
+Atlas-era migrations "were never applied to live", and that
+`description_sentences` was therefore "a pre-existing condition of live,
+unchanged by `0065`". **Both halves of that were wrong.** The live
+evidence:
+
+```
+ledger | 0052_recipes_schema  | 2026-11-08 00:00:00+00
+ledger | 0065_recipe_layout_and_sentence_fields | 2026-11-22 12:12:00+00
+ledger | 0066_c2_content_batch | 2026-11-22 13:52:00+00
+rows   | description_sentences rows | 313
+```
+
+- **`0052_recipes_schema` WAS applied to live**, on **2026-11-08**. The
+  ledger read-back further down in this receipt already says so — this
+  sentence contradicted the receipt's own evidence.
+- **`description_sentences` EXISTS on live**, with 313 rows. It is not
+  absent.
+- **`0052` did not create it.** `0052_recipes_schema.sql` only *mentions*
+  `description_sentences` in order to leave it untouched: "which stays
+  untouched -- the Atlas dish pages". The table was created by
+  **`0025_adr002_description_sentences.sql`**, whose live shape matches
+  the file exactly (`field` as an enum, `source_sentence_id`,
+  `anchor_status`).
+- **The Atlas-era migrations are not recorded in `public.gus_migrations_applied`.**
+  That ledger records the GUS chain only. `0024`, `0025` and `0033` are
+  absent from it — so their absence from the ledger is **not** evidence
+  that they were never applied. The table and its 313 rows are the
+  evidence that `0025` was.
+
+So the correct statement is: `description_sentences` **is** present on live,
+it was created by `0025`, `0065` did not touch it, and `0066` — applied
+later, on 2026-11-22 — **updated** it. `0065` is not part of its history
+and does not need to be.
+
+*Found by the owner, 2026-11-23: "It says 0052_recipes_schema was never
+applied to live, but your own ledger read-back lists 0052 on 2026-11-08,
+and 0066 just updated description_sentences on live."*
 
 ---
 
@@ -181,10 +216,15 @@ one is identical.
 | `claim_citations` | 1,354 | **1,354** |
 
 **`recipe_sentences` is empty on live** (`recipes` is 0), so the widened
-CHECK has no existing row to conflict with. The migration's own
-`description_sentences` work is therefore a **no-op on live's data** —
-it is a schema change that prepares for content, and the content comes
-later.
+CHECK has no existing row to conflict with. The migration touches **no**
+`description_sentences` data at all — `grep` over the applied file returns
+nothing — so the widening is a schema change that prepares for content,
+and the content comes later.
+
+*(`0066`, applied on 2026-11-22, is the migration that wrote
+`description_sentences` — 313 rows, of which the two sentence-managed
+dishes carry the C2 batch's rewrites. `0065` is not part of that
+history.)*
 
 ---
 
