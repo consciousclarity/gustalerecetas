@@ -1,0 +1,71 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hermes Agent <hermes-agent@users.noreply.github.com>
+Date: Tue 24 Nov 2026 12:45:59 
+Subject: [PATCH] ci: from 0070 on, a migration must not write the ledger
+
+The CI step that runs the ledger-writer check.
+
+THIS COMMIT NEEDS A HUMAN. The GitHub App has no 'workflows' scope and
+cannot push it. Apply it with:
+
+    git apply docs/ci-ledger-writer-check.patch
+
+The check:
+
+  * fails the build if any migration from 0070 on INSERTs into (or
+    UPDATEs or DELETEs from) public.gus_migrations_applied;
+  * allows a migration to READ the table -- a proof that counts the
+    ledger row is a read, not a write;
+  * has a test that proves it can FAIL, and the test comes FIRST in
+    the step, for the same reason the transactional check's does. One
+    of the test's cases is a VERBATIM copy of the statement that
+    shipped in 0070, so it proves the check catches the real thing.
+
+The pre-0070 migrations that write the ledger are named explicitly,
+each with its reason, in
+scripts/check-migrations-do-not-write-the-ledger.py. They are applied
+and frozen (Rule 11), so they are not rewritten. The list is frozen: it
+only ever shrinks.
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 219a29c..1fab1c9 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -257,6 +257,37 @@ jobs:
+           python3 scripts/test-check-migrations-are-transactional.py
+           python3 scripts/check-migrations-are-transactional.py
+ 
++      # From 0070 on, a migration must NOT write the ledger.
++      #
++      # `public.gus_migrations_applied` is the GUS chain's index of
++      # what has actually been applied to production. A migration that
++      # writes its OWN row cannot do it correctly: a file cannot
++      # contain its own sha256. So the row it writes carries a NULL
++      # checksum, and somebody has to patch the checksum in afterwards,
++      # out of band.
++      #
++      # That is exactly what happened. 0070 writes its own row with a
++      # NULL sha256. 0067 writes its own row under the name the file
++      # had BEFORE it was renumbered, so the ledger claimed one
++      # migration twice and collided with the real 0065 -- and 0069
++      # exists ONLY to repair the row 0067 wrote for itself.
++      #
++      # The convention the owner decided on 2026-11-24:
++      #
++      #     THE APPLY PROCEDURE WRITES THE LEDGER ROW.
++      #     THE MIGRATION NEVER DOES.
++      #
++      # After a successful apply the procedure inserts exactly one row
++      # carrying the sha256 of the file AS APPLIED, then runs
++      # scripts/check-live-ledger.py --live.
++      #
++      # The test comes FIRST, and it is the point: the checker must be
++      # able to FAIL. A gate that cannot fail is not a gate.
++      - name: From 0070 on, a migration must not write the ledger
++        run: |
++          python3 scripts/test-check-migrations-do-not-write-the-ledger.py
++          python3 scripts/check-migrations-do-not-write-the-ledger.py
++
+       # The rebuild timer must FAIL CLOSED.
+       #
+       # A failed `git fetch` does not update origin/main -- it FREEZES

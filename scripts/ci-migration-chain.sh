@@ -382,6 +382,24 @@ MIGRATION_0068=db/migrations/0068_original_wording_content_batch.sql
 # still wrong.
 MIGRATION_0069=db/migrations/0069_rename_the_0067_ledger_row.sql
 
+# 0070 adds the archival-scan rights provenance to `media`.
+#
+# Four nullable columns: rights_statement (the licence URI), source_url
+# (the item page), holding_institution and rights_credit. They exist because
+# `media.license` is a free-text label rather than a URI, and `media.credit`
+# is a sentence with the author, the work, the source and the institution
+# mashed together -- and RESEARCH-SOURCES.md §7 needs those four as separate
+# facts.
+#
+# It comes LAST because it is purely additive: the columns stay NULL for
+# every existing row, so nothing that renders today changes. There is NO
+# CHECK constraint on the rights URI on purpose: the allowlist (Public
+# Domain Mark 1.0, CC0 1.0, CC BY) applies to archival SCANS, and the table
+# also holds covers, so a CHECK would refuse the many covers licensed
+# CC BY-SA. The allowlist is enforced by check_atlas.py, which can tell a
+# scan from a cover.
+MIGRATION_0070=db/migrations/0070_media_rights_fields.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1121,6 +1139,16 @@ echo "--- the 0067 ledger row rename"
 run_pg -f - < "$MIGRATION_0069" >/tmp/m0069.log 2>&1 || { echo "FAILED: 0069"; grep -E 'ERROR|NOTICE' /tmp/m0069.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'CONFIRMED.*0067|CONFIRMED.*ledger row' /tmp/m0069.log | tail -1 || true
+
+# The media rights fields.
+#
+# It runs AFTER everything else because it is purely additive: four nullable
+# columns on `media` that stay NULL for every existing row. Nothing that
+# renders before this migration renders differently after it.
+echo "--- the media rights fields"
+run_pg -f - < "$MIGRATION_0070" >/tmp/m0070.log 2>&1 || { echo "FAILED: 0070"; grep -E 'ERROR|NOTICE' /tmp/m0070.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'MEDIA_RIGHTS_PROOFS' /tmp/m0070.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

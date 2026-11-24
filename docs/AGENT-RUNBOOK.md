@@ -66,6 +66,50 @@ row, so the database ends up in a state no check can verify.
 5. **Ledger row.** `public.gus_migrations_applied` gets exactly one row
    for the migration, carrying the **sha256 of the file as applied**.
    Then `scripts/check-live-ledger.py --live` must PASS.
+
+   **The PROCEDURE writes this row. The migration never does.** This is
+   Rule 1a in `docs/RULES.md`, decided by the owner on 2026-11-24, and
+   it is the reason step 5 exists as a separate step at all.
+
+   A file cannot contain its own sha256. A migration that writes its own
+   row therefore writes a row with a NULL checksum, and the checksum has
+   to be patched in afterwards by hand, out of band, in a statement that
+   is recorded nowhere. The drift it caused is on the record:
+   `0067` wrote its own row under the name the file had *before* it was
+   renumbered, so the ledger claimed one migration twice and the stale
+   name collided with the real `0065` — and `0069` exists **only** to
+   repair the row `0067` wrote for itself.
+
+   So the INSERT in step 5 is run **by the procedure**, against the
+   live database, after the apply has committed:
+
+   ```sql
+   INSERT INTO public.gus_migrations_applied
+          (name, applied_at, applied_by, sha256, note)
+   VALUES ('0070_media_rights_fields', now(), 'Hermes',
+           '<the sha256 of db/migrations/0070_media_rights_fields.sql AS APPLIED>',
+           'receipt docs/MIGRATION-RECEIPT-0070.md');
+   ```
+
+   Exactly one row. Never two. `scripts/check-live-ledger.py --live`
+   verifies both the count and the checksum.
+
+   **CI enforces this from 0070 on.**
+   `scripts/check-migrations-do-not-write-the-ledger.py` fails the build
+   if any migration from 0070 on writes the ledger; its test
+   (`scripts/test-check-migrations-do-not-write-the-ledger.py`) runs
+   first, because a gate that cannot fail is not a gate. The CI step
+   ships as `docs/ci-ledger-writer-check.patch` — the GitHub App has no
+   `workflows` scope, so the owner applies it:
+
+   ```bash
+   git apply docs/ci-ledger-writer-check.patch
+   ```
+
+   `0067` and `0069` keep their own inserts: they are applied and
+   frozen (Rule 11), and they are listed explicitly, each with its
+   reason, in the checker's `LEGACY_LEDGER_WRITERS`. That list only
+   ever shrinks.
 6. **Receipt.** `docs/MIGRATION-RECEIPT-00NN.md` records the backup
    artifact, the dry run, the apply, the counts, the ledger row and
    the production check.

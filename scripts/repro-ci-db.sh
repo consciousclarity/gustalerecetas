@@ -682,6 +682,16 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/0069_rename_the_0067_ledger_row.
   || { echo "  FAILED: 0069"; grep -E 'ERROR' /tmp/repro_0069.log | head -8; fail=1; }
 grep -E 'CONFIRMED.*0067|CONFIRMED.*ledger row' /tmp/repro_0069.log | tail -1 || true
 
+# The media rights fields.
+#
+# It comes LAST because it is purely additive: four nullable columns on
+# `media` that stay NULL for every existing row. Nothing that renders before
+# this migration renders differently after it.
+step "the media rights fields"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0070_media_rights_fields.sql" > /tmp/repro_0070.log 2>&1 \
+  || { echo "  FAILED: 0070"; grep -E 'ERROR' /tmp/repro_0070.log | head -8; fail=1; }
+grep -E 'MEDIA_RIGHTS_PROOFS' /tmp/repro_0070.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.
