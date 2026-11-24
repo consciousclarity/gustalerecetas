@@ -211,6 +211,35 @@ and the moussaka-greek origin statement are in
 | `scripts/check-no-live-db-defaults.py` | RC=0 |
 | `scripts/validate-ci-migration-chain.py` | 70 migrations, all three lists agree |
 | the `ci.yml` step, applied to a fresh `main` clone | the three lists agree, RC=0 |
+| the vocabulary of every value written | checked against the schema's lists in the applied database; no violations |
+
+**The guard was proved on the path that matters.** The
+`description_sentences_guard_short_description_trg` trigger reads
+`OLD.sentence_managed`, and on live nasi-goreng is `sentence_managed = TRUE`
+— so the guard is armed for exactly the row this migration rewrites. The
+chain-built CI database does **not** exercise that path (the seed row carries
+`sentence_managed = false`, so the guard returns early), so a green CI run
+proves nothing about it. Checked separately against a **copy of live**: psql
+exit 0, `ATLAS_0071_PROOFS: 27 passed, 0 failed`, and afterwards the stored
+`short_description` equals the guard's own
+`string_agg(text,'' ORDER BY position)` of the short sentences.
+
+**The `edit_history` rule does not apply here.** The rule that a publish
+leaves a matching `edit_history` row lives in the API route
+`POST /api/dishes/:slug/publish`, in one transaction with the status flip;
+no database trigger reads `edit_history`. This migration publishes nothing —
+every dish it touches is already published and it writes no `status` column.
+The house content batch `0068` does the same and writes no audit row either.
+
+**Every vocabulary value was checked.** `dish_lineages.role`,
+`.confidence_level`, `.changed_elements` and `lineages.historical_forces`
+have **no database CHECK constraint** — the database would accept a typo.
+Every value this migration writes was checked against the schema's lists in
+the applied database: no violations.
+
+The live schema reference these checks were made against is
+`docs/ATLAS-SCHEMA-REFERENCE-0071.md` (1,106 lines, read-only from the live
+production database), with the receipt in `docs/MIGRATION-RECEIPT-0071.md`.
 
 **The atomicity is proved, not asserted.** A copy of the live database was
 restored on the test Postgres and the migration applied with its last
