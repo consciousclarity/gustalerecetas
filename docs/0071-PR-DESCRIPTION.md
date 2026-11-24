@@ -182,6 +182,15 @@ the family — it is a member of the fried-rice-spread lineage instead.
 
 ---
 
+## The CI chain
+
+0071 is in all three lists CI compares: `scripts/ci-migration-chain.sh`
+(Nightly), `scripts/repro-ci-db.sh` (local reproduction) and
+`.github/workflows/ci.yml` (CI). The `ci.yml` step rides along in this PR, so
+there is nothing separate to apply.
+
+---
+
 ## Held — not in this migration
 
 `moussaka-greek`, the `moussaka` family and `layered-baked-casserole` are **not**
@@ -199,4 +208,4 @@ and the moussaka-greek origin statement are in
 | Live-snapshot dry run (`scripts/dryrun-remote-migration.sh`) | `DRYRUN_OK=1`, `ATLAS_0071_PROOFS: 27 passed, 0 failed` |
 | `scripts/check-migrations-do-not-write-the-ledger.py` | no ledger writer |
 | `scripts/validate-ci-migration-chain.py` | 70 migrations, all three lists agree |
-| `git apply --check` against real `main` | clean |
+| the `ci.yml` step, applied to a fresh `main` clone | the three lists agree, RC=0 |
