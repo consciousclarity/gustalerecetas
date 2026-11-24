@@ -3,6 +3,7 @@
 
 Usage:
   python3 check_atlas.py RECORD.json [--schema atlas-record.schema.json] [--sources-dir DIR]
+  python3 check_atlas.py RECORD.json --reference-dir DIR     (G6: originality against reference texts only)
 
 Runs the JSON Schema (when jsonschema is installed), then the rules the schema
 cannot express:
@@ -13,6 +14,9 @@ cannot express:
   - resemblance connections carry no history; directional ones carry a source and a direction
   - word budgets, banned words, exclamation marks
   - originality against the sources' own text (--sources-dir)
+  - the Wikipedia-independence gates of RESEARCH-SOURCES.md for a HIGH record: G3 (a source that Wikipedia does
+    not cite) and G4 (at least 3 specifics, dish only)
+  - --reference-dir: ONLY the originality check, against the Wikipedia article texts (G6, RESEARCH-SOURCES.md §9)
 Exit code 0 = no errors (warnings allowed), 1 = errors, 2 = unreadable input.
 """
 import argparse
@@ -447,10 +451,16 @@ def grams(toks, n):
     return {tuple(toks[i:i + n]) for i in range(len(toks) - n + 1)}
 
 
-def check_originality(rec, d, rep):
-    files = sorted(Path(d).glob("*.txt"))
+def check_originality(rec, d, rep, label="source", required=False):
+    """8+ shared words = ERROR, 6+ = WARN, against every *.txt in d.
+
+    label names the folder's role in messages ("source" or "reference"). required=True (the G6 reference check)
+    turns a missing or empty folder into an ERROR: a distance check that read nothing must not pass.
+    """
+    files = sorted(Path(d).glob("*.txt")) if Path(d).is_dir() else []
     if not files:
-        rep.warn("originality", f"no .txt source texts in {d}; originality not checked")
+        msg = f"no .txt {label} texts in {d}; originality not checked"
+        (rep.err if required else rep.warn)("originality", msg)
         return
     i8, i6 = {}, {}
     for f in files:
@@ -463,11 +473,66 @@ def check_originality(rec, d, rep):
         t = wtoks(text)
         hit = next((g for g in grams(t, 8) if g in i8), None)
         if hit:
-            rep.err(where, f"copies wording from source '{i8[hit]}': \"{' '.join(hit)}\"; rewrite from the facts")
+            rep.err(where, f"copies wording from {label} '{i8[hit]}': \"{' '.join(hit)}\"; rewrite from the facts")
             continue
         hit = next((g for g in grams(t, 6) if g in i6 and sum(x not in STOP for x in g) >= 3), None)
         if hit:
-            rep.warn(where, f"close to source '{i6[hit]}': \"{' '.join(hit)}\"")
+            rep.warn(where, f"close to {label} '{i6[hit]}': \"{' '.join(hit)}\"")
+
+
+# ---------------------------------------------------------------- Wikipedia independence (G3, G4)
+def specific_items(rec, src):
+    """(where, [source ids that back it]) for every item the writer flagged `specific: true` (dish)."""
+    st = {s["key"]: s for s in rec.get("statements", [])}
+    for sec in ("intro", "about"):
+        for s in rec.get(sec, []):
+            if s.get("specific"):
+                ids = list(s.get("source_ids", []))
+                for k in s.get("claims", []):
+                    ids += [c["source"] for c in st.get(k, {}).get("citations", []) if c["stance"] == "supports"]
+                yield f"{sec}.{s['key']}", ids
+    for p in rec.get("places", []):
+        if p.get("specific"):
+            yield f"places.{p['key']}", list(p["source_ids"])
+    for c in rec.get("history", {}).get("chapters", []):
+        if c.get("specific"):
+            yield f"history.{c['key']}", [c["source"]]
+
+
+def check_independence(rec, src, rep):
+    """G3 and G4 of RESEARCH-SOURCES.md. Applies to dishes and lineages (A12); a family is not in scope.
+
+    G3 (HIGH, dish and lineage): at least one independent S1-S5 source has in_wikipedia_refs == false. A source
+       with no in_wikipedia_refs value never counts: the field has to be set, or the gate fails.
+    G4 (HIGH, dish only): at least 3 items flagged `specific: true`, each backed by an S1-S5 source.
+       A flagged item with no S1-S5 source is an ERROR at any confidence: a specific needs a qualifying source.
+    The flags are the writer's claim; the verifier confirms them against source-sheet.md (SKILL.md, stage 3).
+    The checker proves the flags exist and are source-backed, not that the fact is true.
+    """
+    kind, high = rec["kind"], rec["agent"]["confidence"] == "HIGH"
+    if kind == "family":
+        return
+    if high:
+        indep = [s for s in rec["sources"] if s["independent"] and s["tier"] in QUALIFYING_TIERS]
+        if not any(s.get("in_wikipedia_refs") is False for s in indep):
+            unset = [s["id"] for s in indep if "in_wikipedia_refs" not in s]
+            rep.err("agent.confidence",
+                    "HIGH needs at least one independent S1-S5 source that Wikipedia does not cite "
+                    "(in_wikipedia_refs: false, G3)" + (f"; not yet marked: {', '.join(unset)}" if unset else ""))
+    if kind != "dish":
+        return
+    good = 0
+    for where, ids in specific_items(rec, src):
+        if qualifying(ids, src):
+            good += 1
+        else:
+            rep.err(where, "marked specific, but no S1-S5 source backs it (a specific needs a qualifying source)")
+    if high and good < 3:
+        rep.err("agent.confidence",
+                f"HIGH needs at least 3 specifics from S1-S5 sources (G4); {good} marked. Fewer is allowed, but "
+                "then the record is not HIGH and agent.gaps says where Hermes looked")
+    if not any(s.get("specific") for s in rec["intro"]):
+        rep.warn("intro", "no intro sentence is marked specific; the intro carries at least one (style section 7, rule 1)")
 
 
 # ---------------------------------------------------------------- main
@@ -475,7 +540,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("record")
     ap.add_argument("--schema", default=str(Path(__file__).with_name("atlas-record.schema.json")))
-    ap.add_argument("--sources-dir", help="folder of <source-id>.txt (the sources' own text, never published)")
+    grp = ap.add_mutually_exclusive_group()
+    grp.add_argument("--sources-dir", help="folder of <source-id>.txt (the sources' own text, never published)")
+    grp.add_argument("--reference-dir", help="folder of *.txt reference texts (the Wikipedia article, English and the "
+                     "dish's own language; never sources, never cited). Runs ONLY the originality check (G6); an "
+                     "empty or missing folder is an ERROR")
     a = ap.parse_args()
     try:
         rec = json.loads(Path(a.record).read_text(encoding="utf-8"))
@@ -503,6 +572,16 @@ def main():
     except FileNotFoundError:
         rep.warn("schema", f"schema file not found: {a.schema}")
 
+    if a.reference_dir:
+        # G6, RESEARCH-SOURCES.md section 9, step 2: the same originality check and thresholds, only the folder
+        # and the wording of the messages differ. Nothing else runs.
+        check_originality(rec, a.reference_dir, rep, label="reference", required=True)
+        for line in rep.errors + rep.warnings:
+            print(line)
+        print(f"\n{'FAIL' if rep.errors else 'PASS'} (reference originality only): {len(rep.errors)} error(s), "
+              f"{len(rep.warnings)} warning(s), {rec['kind']} '{rec['slug']}'")
+        return 1 if rep.errors else 0
+
     src = check_sources(rec, rep)
     {"dish": check_dish, "family": check_family, "lineage": check_lineage}[rec["kind"]](rec, src, rep)
     check_words(rec, rep)
@@ -513,6 +592,11 @@ def main():
     independent = {s["id"] for s in rec["sources"] if s["independent"] and s["tier"] in QUALIFYING_TIERS}
     if rec["agent"]["confidence"] == "HIGH" and len(independent) < 2:
         rep.err("agent.confidence", "HIGH needs at least 2 independent S1-S5 sources")
+    check_independence(rec, src, rep)
+    if rec["agent"]["confidence"] == "HIGH" and rec["kind"] != "family":
+        rep.warn("agent.confidence", "HIGH also needs G6 (the Wikipedia distance check): run this checker with "
+                 "--reference-dir, then the fact comparison in RESEARCH-SOURCES.md section 9, and record both in "
+                 "verify-report.md")
 
     for line in rep.errors + rep.warnings:
         print(line)
