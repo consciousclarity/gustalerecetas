@@ -316,6 +316,19 @@ export interface DishMediaAttachment {
   credit: string | null;
   license: string | null;
   /**
+   * The rights provenance of an ARCHIVAL SCAN (migration 0070).
+   *
+   * All four are null for a cover photograph: a cover is not a scan. When a
+   * scan is attached, `rightsStatement` is the licence URI and the public page
+   * shows `rightsCredit` with a link to that URI — a licence link, not a bare
+   * label, because the share-alike obligation of a CC BY-SA scan has to travel
+   * with the image.
+   */
+  rightsStatement: string | null;
+  sourceUrl: string | null;
+  holdingInstitution: string | null;
+  rightsCredit: string | null;
+  /**
    * Same-origin public URL for this media (e.g. `/media/<storageKey>`).
    * Caddy serves this from MinIO's `gustale-public` bucket with a
    * 1-year immutable cache header. The dish page is built at

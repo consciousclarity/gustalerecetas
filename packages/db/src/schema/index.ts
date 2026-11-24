@@ -2268,9 +2268,14 @@ export const media = pgTable("media", {
    * rights URI, the item page, the holding institution, and the credit
    * line. These four columns are them. They are nullable, because a cover
    * is not an archival scan: the allowlist (Public Domain Mark 1.0, CC0 1.0,
-   * CC BY) and the banlist (NC, ND, BY-SA) are enforced by the Atlas writer's
-   * `check_atlas.py`, which can tell a scan from a cover -- a database CHECK
-   * cannot, and a CHECK would refuse the many covers licensed CC BY-SA.
+   * CC BY and CC BY-SA, any version) and the banlist (NC, ND) are enforced by
+   * the Atlas writer's `check_atlas.py`, which can tell a scan from a cover
+   * -- a database CHECK cannot, and a CHECK would refuse the many covers
+   * licensed CC BY-SA.
+   *
+   * BY-SA joined the allowlist on 2026-11-24 by the owner's ruling, on
+   * condition that the scan is shown unmodified: resizing and format
+   * conversion are allowed, cropping, retouching and overlays are not.
    */
   rightsStatement: text("rights_statement"),
   sourceUrl: text("source_url"),

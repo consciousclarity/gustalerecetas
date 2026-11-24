@@ -981,6 +981,13 @@ export function registerDishRoutes(app: FastifyInstance): void {
         altText: media.altText,
         credit: media.credit,
         license: media.license,
+        // The rights provenance of an ARCHIVAL SCAN (migration 0070). All four
+        // are null for a cover: a cover is not a scan. When they are set, the
+        // public page shows the credit line with a link to the licence URI.
+        rightsStatement: media.rightsStatement,
+        sourceUrl: media.sourceUrl,
+        holdingInstitution: media.holdingInstitution,
+        rightsCredit: media.rightsCredit,
         variants: media.variants,
         uploadedAt: media.uploadedAt,
       })

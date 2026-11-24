@@ -157,20 +157,35 @@ unesco:
 
 rights:
   # RESEARCH-SOURCES.md section 7. Archival scans only. Never infer public domain from a date.
+  #
+  # The allowlist was extended to CC BY-SA on 2026-11-24 by the owner's ruling: a BY-SA scan may be
+  # attached provided it is shown UNMODIFIED. The share-alike obligation is a condition of use, not
+  # a bar, and it travels with the image. Resizing and format conversion are allowed; cropping,
+  # retouching and overlays are not.
   allowlist:
     - "Public Domain Mark 1.0"
     - "CC0 1.0"
     - "CC BY (any version)"
+    - "CC BY-SA (any version)"
   banlist:
     - "anything NC"
     - "anything ND"
-    - "CC BY-SA"
     - "in copyright"
     - "no known copyright"
     - "country-limited public-domain statements"
     - "anything with no rights statement"
   store_with_each_scan: [rights_statement, source_url, institution, credit, citation_illustrated]
   # If media has no columns for these fields, attach no scans until a migration adds them.
+  #
+  # The media table gained the four rights columns in migration 0070, so scans may be attached now.
+  # The licence is checked as a URI by scripts/check_atlas.py, never as a label: "CC BY-SA 3.0" and
+  # "cc-by-sa" name the same licence and must not be read as different ones.
+  check_as: "licence URI"
+  by_sa_conditions:
+    - "the scan is shown unmodified"
+    - "resizing and format conversion are allowed"
+    - "cropping, retouching and overlays are not allowed"
+    - "the share-alike obligation is recorded and displayed with the image"
 
 regional_indexes:
   # RESEARCH-SOURCES.md section 3, Lane D. Searched FIRST for dishes of that language; equal standing (G5).

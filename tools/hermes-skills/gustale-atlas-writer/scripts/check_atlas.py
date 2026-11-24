@@ -78,6 +78,64 @@ RESEMBLANCE_ROLES = {"cousin", "technique_relative", "ingredient_relative", "par
 QUALIFYING_TIERS = {"S1", "S2", "S3", "S4", "S5"}
 PRIMARY_OR_SCHOLARLY = {"S1", "S2"}
 
+# ---------------------------------------------------------------- rights (RESEARCH-SOURCES.md §7)
+# The allowlist for an ARCHIVAL SCAN, as the owner ruled it on 2026-11-24: Public Domain Mark 1.0,
+# CC0 1.0, and the two Creative Commons licences that permit redistribution, BY and BY-SA (any
+# version). BY-SA is ALLOWED, and its share-alike obligation is a condition of use, not a bar:
+# the scan must be shown unmodified, and the share-alike obligation travels with it.
+#
+# The three things that stay banned are the ones a share-alike licence cannot fix: NC (the point of
+# a scan is to be reused), ND (no derivatives, and a resized or reformatted scan IS a derivative),
+# and anything with no rights statement at all.
+#
+# Every licence is checked as a URI, because the media table stores a URI in `rights_statement` and
+# a label in `license` — and the label cannot be matched reliably ("CC BY-SA 4.0" vs "CC BY-SA 3.0"
+# vs "cc-by-sa"). The URI is the only form that can be checked mechanically.
+RIGHTS_ALLOWED_URI = (
+    "https://creativecommons.org/publicdomain/mark/1.0/",
+    "https://creativecommons.org/publicdomain/zero/1.0/",
+)
+# The licence families the allowlist admits. "by-sa" is on it by the owner's ruling of 2026-11-24.
+RIGHTS_ALLOWED_FAMILIES = {"pdm", "cc0", "by", "by-sa"}
+# A version suffix is allowed on the CC licences (".../by/4.0/"), and the trailing slash is optional.
+RIGHTS_REQUIRED_FIELDS = ("statement", "source_url", "institution", "credit")
+# A BY-SA scan must be shown unmodified: resizing and format conversion are allowed, cropping,
+# retouching and overlays are not. The record states which transformations were applied.
+RIGHTS_ALLOWED_TRANSFORMATIONS = ("none", "resize", "resize-and-format-conversion")
+
+
+def _rights_licence_of(statement):
+    """The licence family of a rights URI.
+
+    Returns one of 'pdm', 'cc0', 'by', 'by-sa', 'by-nc', 'by-nd', 'by-nc-sa', 'by-nc-nd', 'by-sa-nc',
+    'by-sa-nd' or None when the URI is not a Creative Commons or Public Domain licence at all.
+
+    The Creative Commons path is ".../licenses/<the-licence>/<version>/", where <the-licence> is a
+    hyphen-joined set of tokens: by, by-sa, by-nc, by-nd, by-nc-sa, by-nc-nd. Splitting on "-" and
+    testing the token set is the only reliable way to see NC and ND, because "by-nc-sa" contains
+    "nc" in the middle and a naive substring test would also fire on the harmless "nc" inside a
+    licence NAME like "sinhalese".
+    """
+    if not statement:
+        return None
+    u = statement.strip().lower().rstrip("/")
+    if "/publicdomain/mark/" in u:
+        return "pdm"
+    if "/publicdomain/zero/" in u:
+        return "cc0"
+    m = re.search(r"/licenses/([a-z-]+)/", u)
+    if not m:
+        return None
+    tokens = set(m.group(1).split("-"))
+    if not tokens <= {"by", "sa", "nc", "nd"}:
+        return None
+    # A licence with neither NC nor ND is freely redistributable; the rest keep their own name.
+    if tokens <= {"by"}:
+        return "by"
+    if tokens <= {"by", "sa"}:
+        return "by-sa"
+    return "-".join(sorted(tokens))
+
 
 class Report:
     def __init__(self):
@@ -113,6 +171,53 @@ def span(rep, where, n, rng):
 
 
 # ---------------------------------------------------------------- shared
+def check_rights(rec, rep):
+    """RESEARCH-SOURCES.md §7, enforced. Every source that carries a `rights` object is an archival
+    scan candidate: its licence must be on the allowlist, all four facts must be stored with it, and
+    a BY-SA scan must declare that it is shown unmodified.
+
+    A source with NO `rights` object is not a scan and is not checked here — a book, an article and a
+    Wikipedia reference all carry no rights object and none of them is attached as an image.
+    """
+    for s in rec["sources"]:
+        r = s.get("rights")
+        where = f"sources.{s['id']}.rights"
+        if r is None:
+            continue
+        # 1. the four facts §7 requires, stored with the scan
+        for f in RIGHTS_REQUIRED_FIELDS:
+            if not r.get(f):
+                rep.err(where, f"a scan must store '{f}' (rights_statement, source_url, institution, credit)")
+
+        stmt = (r.get("statement") or "").strip()
+        if not stmt:
+            continue
+
+        # 2. the licence must be on the allowlist, checked as a URI
+        fam = _rights_licence_of(stmt)
+        if fam is None:
+            rep.err(where, f"'{stmt}' is not a rights statement this project recognises; store the licence URI "
+                           "(a Public Domain Mark, a CC0, a CC BY or a CC BY-SA licence)")
+            continue
+        if fam not in RIGHTS_ALLOWED_FAMILIES:
+            rep.err(where, f"'{stmt}' ({fam}) is not on the §7 allowlist; an archival scan may only be used under "
+                           "Public Domain Mark 1.0, CC0 1.0, CC BY or CC BY-SA, any version")
+            continue
+
+        # 3. a BY-SA scan is shown unmodified, and says so
+        if fam == "by-sa":
+            tr = (r.get("transformations") or "").strip().lower()
+            if not tr:
+                rep.err(where, "a BY-SA scan must declare its transformations ('none', 'resize' or "
+                               "'resize-and-format-conversion'); it must be shown unmodified")
+            elif tr not in RIGHTS_ALLOWED_TRANSFORMATIONS:
+                rep.err(where, f"transformations '{tr}' are not allowed on a BY-SA scan: resizing and format "
+                               "conversion are, cropping, retouching and overlays are not")
+            # the share-alike obligation is recorded, so it can travel with the image
+            if not (r.get("share_alike") or "").strip():
+                rep.err(where, "a BY-SA scan must record its share-alike obligation ('share_alike')")
+
+
 def check_sources(rec, rep):
     ids = [s["id"] for s in rec["sources"]]
     for d in dupes(ids):
@@ -120,6 +225,7 @@ def check_sources(rec, rep):
     for s in rec["sources"]:
         if not s.get("url") and not s.get("isbn"):
             rep.warn(f"sources.{s['id']}", "no url or isbn")
+    check_rights(rec, rep)
     return {s["id"]: s for s in rec["sources"]}
 
 

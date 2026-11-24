@@ -2657,6 +2657,29 @@ h4 {
    * not need to be faded to stay quiet. */
 }
 
+/* The licence LINK on an archival scan.
+ *
+ * A scan must carry its credit next to the image with a link to the licence
+ * (the owner's ruling of 2026-11-24), so this is a real <a>, not a label.
+ * It inherits the caption's colour and weight, and is underlined so it reads
+ * as a link. The underline is a border, not text-decoration, so the mono
+ * face keeps its metrics. */
+.dish-cover__licence {
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dish-cover__licence:hover {
+  text-decoration-thickness: 2px;
+}
+.dish-gallery__lightbox-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* THE OVERVIEW HEAD — title block and cover, side by side.
  *
  * On a wide screen the title sits left and the 4:3 photograph sits
