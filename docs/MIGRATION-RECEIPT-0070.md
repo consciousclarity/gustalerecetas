@@ -380,3 +380,60 @@ checksum and no NULL patch afterwards.
 **Rule 11 applies from now on: this file is frozen.** A defect found
 after the apply is repaired by a **new** migration, never by editing
 this one.
+
+---
+
+## 10. The receipt's own PR
+
+**PR #313** — `docs/0070-receipt-and-atlas-cards` →
+[consciousclarity/gustale.com#313](https://github.com/consciousclarity/gustale.com/pull/313).
+
+It carries this receipt, the three blocked Atlas cards, and the two
+dry-run scripts.
+
+**Its CI, at head `ec498bb`:**
+
+```
+PR #313  head=ec498bbfc01b  branch=docs/0070-receipt-and-atlas-cards
+   CI: success / completed  run=1088  CI  at ec498bbfc01b
+       [ok  ] Lint + typecheck
+       [ok  ] Tests (vitest + postgis)
+       [ok  ] Accessibility gate (axe)
+       [ok  ] Docker build (gustale-web-geo)
+       [ok  ] Docker build (gustale-api)
+       [skip] Deploy to Hostinger
+   CI: success / completed  run=478  Live approval  at ec498bbfc01b
+       [ok  ] Live approval gate
+```
+
+`Deploy to Hostinger` is **skipped** — a docs-and-scripts PR does not
+rebuild the site, and the live site was verified directly in §6
+instead.
+
+**The first push of this PR failed CI, and that failure was worth
+having.** The `Lint + typecheck` job refused the dry-run script for
+reaching live (see §2). The fix was to move the live read into its own
+file and route every create and drop through `scripts/lib/test_pg.sh`.
+So the CI gate did exactly what it is for: it stopped a script that
+could have named the live database from reaching `main`.
+
+---
+
+## 11. The timeline
+
+| when (UTC) | what |
+|---|---|
+| 06:01:03 | PR #311 labelled `approved-live` |
+| 06:24:32 | PR #311 merged as `86e8098` |
+| 06:30:09 | the backup service finished (`Result=success`, `ExecMainStatus=0`) |
+| 06:41 | the independent rollback dump taken (4,522,655 bytes) |
+| 06:42 | the dry run, twice, on the test Postgres — `DRYRUN_OK=1` |
+| 06:44:16 | **the apply to live** — `BEGIN` … `COMMIT`, `MEDIA_RIGHTS_PROOFS: 3 passed, 0 failed` |
+| 06:44:20 | the counts compared: unchanged |
+| 06:44:40 | the procedure wrote the one ledger row |
+| 06:45 | `check-live-ledger.py --live` → **PASSED** |
+| 06:46 | the production check — every endpoint 200 |
+| 07:10 | PR #313's axe gate: 0 violations across 8 pages × 2 viewports |
+
+**The label and the merge both precede the apply.** The order was:
+label 06:01 → merge 06:24 → apply 06:44.
