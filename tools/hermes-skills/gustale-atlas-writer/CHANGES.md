@@ -317,3 +317,82 @@ the note that `context` counts as **neither** support nor refutation.
 
 No voice, evidence, originality or budget rule changed, so this needed no approval. All three
 Atlas examples still pass, and all six pilot records still pass with 0 errors.
+
+---
+
+## Round 4 — research sources (2026-11-23, branch `feature/atlas-research-sources`)
+
+Work order: `HERMES_TASK_RESEARCH_SOURCES.md`, Phase 1. **The owner approved exactly the style changes in §12 of
+RESEARCH-SOURCES.md; nothing else about the voice, evidence rules, originality thresholds, budgets or publish gates
+changed.** No migration, no live-database access, no secret, no change to `.github/workflows/` or `docs/RULES.md`.
+
+### 1. New file: `references/RESEARCH-SOURCES.md`
+
+The owner's spec, copied **verbatim** (`cmp` against `.work/inbox/ATLAS_RESEARCH_SOURCES.md` is empty). Not
+reworded, not reformatted, typos left alone. It defines G1–G6, the source lanes A–E, access, the extra source-sheet
+fields, when research stops, maps and scans, keys and cache, and the Wikipedia distance check.
+
+### 2. `docs/ATLAS-STYLE.md` and `references/ATLAS-STYLE.md` — §12 applied, both copies
+
+Only §5, §6, §7 and §9 changed, as §12 authorises:
+
+- §5 Images: the archival-scan bullet.
+- §6 Gate, HIGH: "…and the G3, G4 and G6 checks in RESEARCH-SOURCES.md pass."
+- §7 Writer prompt, hard rule 1: environmental, trade and sensory statements need a cited S1–S5 source; the intro
+  carries at least one specific.
+- §9 Decisions: A6–A12 appended.
+
+The two copies are **byte-identical** before and after (`diff -q` empty).
+
+### 3. `scripts/atlas-record.schema.json` — optional fields only
+
+`$defs.source` has `additionalProperties: false`, so G3 could not be recorded. Added, all **optional**, so the
+three examples validate unchanged: `language`, `title_original`, `title_gloss`, `lane` (A–E), `access`
+(`full_text` / `page_image` / `abstract_only` / `reported`), `in_wikipedia_refs` (boolean) and `rights` (object:
+`statement`, `source_url`, `institution`, `credit`, each optional).
+
+For G4, an optional boolean `specific` on the three prose-bearing shapes that already exist: `$defs.sentence`
+(intro and About), dish `places[]` and `history.chapters[]`. No new top-level structure. The record's
+`statements` already carry `citations[].locator`; the spec's per-fact `type` and `note` stay on the source sheet
+only, because the record has no per-fact structure for them.
+
+### 4. `scripts/check_atlas.py`
+
+- **G3** (HIGH, dish and lineage): at least one independent S1–S5 source with `in_wikipedia_refs: false`. A source
+  with no value never counts, so an unmarked sheet fails closed.
+- **G4** (HIGH, dish only): at least 3 items marked `specific`, each backed by an S1–S5 source. A `specific` item
+  with no S1–S5 source is an ERROR at any confidence. WARN when no intro sentence is marked specific.
+- **G6**: new `--reference-dir DIR`. It runs **only** the originality check, through the existing
+  `check_originality()` (same 8-word ERROR, 6-word WARN), against the Wikipedia texts. An empty or missing folder is
+  an ERROR, not a pass. It cannot be combined with `--sources-dir`. A HIGH dish or lineage also gets a WARN that G6
+  still needs its fact comparisons by hand.
+- Families are not in scope of G3/G4 (A12 names dishes, lineages and ingredient "How it travelled").
+
+### 5. `SKILL.md`
+
+Research stage loads RESEARCH-SOURCES.md and follows §2–§6; verify stage adds the distance check (§9) with what
+`verify-report.md` must record; the HIGH gate adds G3, G4 and G6; the template, config and `--reference-dir` rows
+added to the path table; hard rules extended with G1, G2, §4 and the scan rule.
+
+### 6. `templates/source-sheet-atlas.md`
+
+The §5 per-source and per-fact fields, the definition of a specific, and a specifics count line. (The Atlas
+template, not `source-sheet.md`, which belongs to the recipe skill.)
+
+### 7. New file: `config/research.yaml`
+
+No secrets: env var **names** only. User-Agent, rate limits, cache lifetimes, key table, service → endpoint map,
+rights allowlist and banlist, regional index table, historical spellings.
+
+**UNESCO dataset ID resolved: `ich001`** ("Intangible Heritage List", 849 records; `…/datasets/ich` is HTTP 404).
+The title field is **`title_en`**: the spec's `search(title,"…")` query is rejected (HTTP 400, "Unknown field:
+title"). The pinned query uses `title_en`.
+
+### 8. Self-tests
+
+- The three examples still pass (0 errors); the moussaka example gains one WARN (no intro sentence marked specific).
+- `--reference-dir`: an 8-word run planted in a reference text → ERROR, exit 1; a 6-word run → WARN; clean text →
+  PASS; empty and missing folders → ERROR.
+- G3/G4: a HIGH dish with no `in_wikipedia_refs` and no specifics → 2 ERRORs; all independent sources in Wikipedia
+  → ERROR; 2 specifics → ERROR; a specific backed only by S6 → ERROR; 3 specifics and one source outside
+  Wikipedia → PASS.

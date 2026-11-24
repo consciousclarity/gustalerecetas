@@ -1,0 +1,195 @@
+# config/research.yaml: data for the research stage of gustale-atlas-writer.
+# Authority: references/RESEARCH-SOURCES.md (sections 3, 7, 8). Where this file and that one disagree, that one wins.
+#
+# NO SECRETS HERE. This file names environment variables; it never holds a value. Keys, usernames and the contact
+# address live only in the gustale profile's environment on geekobot (RULES.md rule 4). The owner has set
+# GUSTALE_CONTACT_EMAIL there. Do not write its value, or any key value, into this file, a source sheet, a log or
+# a report.
+version: 1
+spec: references/RESEARCH-SOURCES.md
+
+http:
+  # RESEARCH-SOURCES.md section 8. Substitute the env var at request time; never expand it into this file.
+  user_agent: "GustaleResearch/1.0 (https://gustale.com; ${GUSTALE_CONTACT_EMAIL})"
+  contact_email_env: GUSTALE_CONTACT_EMAIL
+  crossref_mailto_env: GUSTALE_CONTACT_EMAIL   # Crossref also gets ?mailto=
+  max_requests_per_second_per_service: 1       # unless a service's own docs allow more
+  on_429: back_off                             # wait and retry with growing delay; never hammer
+
+cache:
+  # Cache every API response here, with fetched_at inside the JSON.
+  path_template: "$REPO/.work/cache/<service>/<sha256 of the URL>.json"
+  record_field: fetched_at
+  lifetime_days: 90
+  lifetime_days_registers: 30                  # services with kind: register below
+  reuse_existing_source_row_by: [doi, archive_identifier, url]   # before creating a sources row
+
+# Keys: name the env var and whether it is required. Values are never stored.
+keys:
+  openalex:         { env: OPENALEX_API_KEY,   required: true,  note: "$1 a day free; use per_page=100" }
+  geonames:         { env: GEONAMES_USERNAME,  required: true,  note: "username; enable the free web services on the account page; 1,000 credits an hour, 10,000 a day" }
+  europeana:        { env: EUROPEANA_API_KEY,  required: true,  note: "a project key, not a personal one, for production" }
+  core:             { env: CORE_API_KEY,       required: true,  note: "confirm the free tier allows use on a commercial site" }
+  semantic_scholar: { env: S2_API_KEY,         required: false, note: "works without a key at a lower shared rate until the key is approved" }
+  kb_delpher:       { env: KB_API_KEY,         required: false, note: "only if the collection needs one" }
+  # No key: Wikidata, Crossref, GBIF, POWO, UNESCO, eAmbrosia, Internet Archive, Open Library, Gallica, LoC
+
+# Service -> endpoint. Data, not prose. {braces} are filled per request; $VARS come from the environment.
+services:
+  wikidata_search:
+    lane: A
+    kind: api
+    url: "https://www.wikidata.org/w/api.php?action=wbsearchentities&search={name}&language={lang}&type=item&format=json"
+  wikidata_sparql:
+    lane: A
+    kind: api
+    url: "https://query.wikidata.org/sparql"
+    headers: { Accept: "application/sparql-results+json" }
+  geonames:
+    lane: A
+    kind: api
+    key: geonames
+    url: "https://secure.geonames.org/searchJSON?q={place}&maxRows=5&featureClass=A&featureClass=P&lang={lang}&username=$GEONAMES_USERNAME"
+    credit: "GeoNames (CC BY), in the map attribution"
+    note: "historical states have no GeoNames entry; use the Wikidata Q-ID"
+  powo:
+    lane: B
+    kind: web
+    url: "https://powo.science.kew.org/"
+    note: "native range by accepted name; cite the taxon page"
+  gbif_match:
+    lane: B
+    kind: api
+    url: "https://api.gbif.org/v1/species/match?name={scientific_name}"
+  gbif_distributions:
+    lane: B
+    kind: api
+    url: "https://api.gbif.org/v1/species/{usageKey}/distributions"
+    note: "occurrence records (/v1/occurrence/search) are never a native range"
+  unesco_ich:
+    lane: C
+    kind: register
+    dataset_id: ich001                         # resolved 2026-11-23; see unesco: below
+    catalog_url: "https://data.unesco.org/api/explore/v2.1/catalog/datasets"
+    url: "https://data.unesco.org/api/explore/v2.1/catalog/datasets/ich001/records?where=search(title_en,\"{term}\")&limit=10"
+    note: "facts only: title, year, list, countries. Never UNESCO prose, never the logo. Cite the element page on ich.unesco.org."
+  eambrosia_list:
+    lane: C
+    kind: register
+    url: "https://webgate.ec.europa.eu/eambrosia-api/api/v1/geographical-indications"
+  eambrosia_gi:
+    lane: C
+    kind: register
+    url: "https://webgate.ec.europa.eu/eambrosia-api/api/v1/geographical-indications/{giIdentifier}"
+  eambrosia_attachment:
+    lane: C
+    kind: register
+    url: "https://webgate.ec.europa.eu/eambrosia-api/api/v1/attachments/{attachmentId}"
+    note: "the product specification; GIview (EUIPO) covers non-EU GIs protected in the EU"
+  openalex:
+    lane: D
+    kind: api
+    key: openalex
+    url: "https://api.openalex.org/works?search={term}&filter=language:{iso639-1}&per_page=100&select=id,doi,title,publication_year,language,open_access,primary_location,abstract_inverted_index&api_key=$OPENALEX_API_KEY"
+    note: "do not restrict to is_oa:true"
+  crossref:
+    lane: D
+    kind: api
+    url: "https://api.crossref.org/works?query.bibliographic={terms}&rows=20&mailto=$GUSTALE_CONTACT_EMAIL"
+    note: "no OR operator; /works/{doi} confirms a citation"
+  semantic_scholar:
+    lane: D
+    kind: api
+    key: semantic_scholar
+    url: "https://api.semanticscholar.org/graph/v1/paper/search?query={terms}&fields=title,year,externalIds,openAccessPdf,abstract"
+    headers: { x-api-key: "$S2_API_KEY" }
+    max_requests_per_second: 1
+  core:
+    lane: D
+    kind: api
+    key: core
+    url: "https://api.core.ac.uk/v3/search/works?q={terms}"
+    headers: { Authorization: "Bearer $CORE_API_KEY" }
+  internet_archive_search:
+    lane: E
+    kind: api
+    url: "https://archive.org/advancedsearch.php?q={terms} AND mediatype:texts&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=date&fl[]=language&fl[]=licenseurl&rows=50&output=json"
+    cite_as: "https://archive.org/details/{identifier}/page/{n}"
+  open_library_inside:
+    lane: E
+    kind: api
+    url: "https://openlibrary.org/search/inside.json?q={term}"
+  delpher_kb:
+    lane: E
+    kind: api
+    key: kb_delpher
+    url: null                                  # the KB API; register for a key only if the collection needs one
+  gallica:
+    lane: E
+    kind: api
+    url: "https://gallica.bnf.fr/SRU?operation=searchRetrieve&version=1.2&query=gallica%20all%20%22{term}%22"
+  hathitrust:
+    lane: E
+    kind: web
+    url: null                                  # full-text search is a web page, not an API
+  europeana:
+    lane: E
+    kind: api
+    key: europeana
+    url: "https://api.europeana.eu/record/v2/search.json?wskey=$EUROPEANA_API_KEY&query={terms}&reusability=open"
+    note: "reusability=open still includes CC BY-SA: check each record's edm:rights against rights.allowlist"
+  loc:
+    lane: E
+    kind: api
+    url: "https://www.loc.gov/search/?q={terms}&fo=json"
+  # Not used: Open Food Facts (it describes shop products, not dishes or legal definitions).
+
+unesco:
+  # RESEARCH-SOURCES.md says "ich001 or ich, unconfirmed". Resolved 2026-11-23 against the live API:
+  #   GET .../catalog/datasets?where=search("intangible")&limit=20  -> 1 dataset: ich001, "Intangible Heritage List", 849 records
+  #   GET .../catalog/datasets/ich001 -> HTTP 200;   GET .../catalog/datasets/ich -> HTTP 404
+  #   records search: "gastronomic meal" -> 1 (Gastronomic meal of the French, 2010, FR); "pizza" -> 1 (Art of
+  #   Neapolitan 'Pizzaiuolo', 2017, IT); "kimjang" -> 1 (Kimjang, ..., 2013, KR); "sushi" -> 0 (not inscribed).
+  dataset_id: ich001
+  resolved_on: "2026-11-23"
+  title_field: title_en                        # NOT "title": search(title, ...) is rejected (HTTP 400, "Unknown field: title")
+  fields_used: [title_en, inscription_year, type_acronym, countries, http_url_en]
+
+rights:
+  # RESEARCH-SOURCES.md section 7. Archival scans only. Never infer public domain from a date.
+  allowlist:
+    - "Public Domain Mark 1.0"
+    - "CC0 1.0"
+    - "CC BY (any version)"
+  banlist:
+    - "anything NC"
+    - "anything ND"
+    - "CC BY-SA"
+    - "in copyright"
+    - "no known copyright"
+    - "country-limited public-domain statements"
+    - "anything with no rights statement"
+  store_with_each_scan: [rights_statement, source_url, institution, credit, citation_illustrated]
+  # If media has no columns for these fields, attach no scans until a migration adds them.
+
+regional_indexes:
+  # RESEARCH-SOURCES.md section 3, Lane D. Searched FIRST for dishes of that language; equal standing (G5).
+  # Add an index you find here, and log it in CHANGES.md.
+  - { languages: [id, ms],     region: "Indonesian, Malay", indexes: [Garuda, SINTA, "Perpusnas (including Khastara manuscripts)"] }
+  - { languages: [ja],         region: Japanese,            indexes: ["CiNii Research", J-STAGE, "NDL Digital Collections"] }
+  - { languages: [ko],         region: Korean,              indexes: [KCI, RISS] }
+  - { languages: [zh],         region: Chinese,             indexes: ["CNKI (metadata and abstracts)", "Chinese Text Project (classical texts)"] }
+  - { languages: [es, pt],     region: "Spanish, Portuguese", indexes: [SciELO, Redalyc, Dialnet, "Biblioteca Digital Hispánica"] }
+  - { languages: [fr],         region: French,              indexes: [HAL, Persée, Gallica] }
+  - { languages: [tr],         region: Turkish,             indexes: [DergiPark] }
+  - { languages: [ru],         region: Russian,             indexes: [CyberLeninka] }
+  - { languages: [hi, bn, ta, te, mr, ur, gu, kn, ml, pa], region: "South Asia", indexes: ["Shodhganga (theses)"] }
+  - { languages: [],           region: Africa,              indexes: [AJOL] }
+  # National registers (Lane C), equal standing: Indonesia Warisan Budaya Takbenda and DJKI GI register,
+  # India GI Registry, Japan MAFF GI register. Add others here as you find them.
+
+historical_spellings:
+  # Lane E: search these too. OCR misreads words: open the page image before writing the locator.
+  indonesian_before_1972: { dj: j, tj: c, j: y, nj: ny, sj: sy, ch: kh }
+  indonesian_before_1947: { oe: u }
+  examples: { goela: gula, djahe: jahe }
