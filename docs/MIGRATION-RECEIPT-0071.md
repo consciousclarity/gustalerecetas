@@ -128,6 +128,68 @@ replaced by a deliberate `RAISE EXCEPTION`, and the result was read back:
 psql exited 3. Nothing survived. The transaction wrapper is the reason, and
 the assertion is what aborts it.
 
+### The guard, proved on the path that matters
+
+`description_sentences_guard_short_description_trg` fires **BEFORE UPDATE on
+`dishes`**, and it reads `OLD.sentence_managed`. On live, nasi-goreng is
+`sentence_managed = TRUE`, so the guard is armed for exactly the row 0071
+rewrites.
+
+The chain-built CI database does **not** exercise that path: the seed row
+0071 creates for nasi-goreng (Section 0a) carries `sentence_managed = false`,
+so on CI the guard returns early and the UPDATE is never checked against it.
+A green CI run therefore proves nothing about the guard.
+
+So it was checked separately, against a **copy of live**, where
+`sentence_managed` is true:
+
+- the copy's nasi-goreng started at `sentence_managed=true`, 1 short and 6 long
+  sentences;
+- 0071 applied to it: psql exit 0, `ATLAS_0071_PROOFS: 27 passed, 0 failed`;
+- after the apply: 1 short and 10 long sentences, the stored `short_description`
+  equals `string_agg(text,'' ORDER BY position)` of the short sentences -- the
+  guard's own comparison -- so the guard would accept the stored value;
+- the technique is `stir-frying`, the fried-rice family has 6 members, the
+  stuffed-leaves lineage 6, fried-rice-spread 8, and sources 1493.
+
+### The `edit_history` rule does not apply here
+
+The rule that a publish must leave a matching `edit_history` row lives in the
+**API route** `POST /api/dishes/:slug/publish`
+(`apps/api/src/routes/dishes-write.ts`): the status flip and its audit row
+land in one transaction, so a dish cannot go live with no record of who
+approved it. There is **no database trigger** for it -- no function reads
+`edit_history`.
+
+0071 does not publish anything. Every dish it touches is already `published`
+on live, and 0071 writes no `status` column: it rewrites the *content* of
+published dishes and adds memberships. The house content batch `0068` does
+the same and writes no `edit_history` row either. A raw content migration
+correctly has no audit row to write.
+
+### One finding about live data, NOT about 0071
+
+`lineages.representative_dishes` is a free-text `jsonb` array with no
+constraint and no mapping table. Live uses it **inconsistently**:
+
+| lineage | entries | form | resolve to a live dish |
+|---|---|---|---|
+| `stuffed-leaves` (live, pre-existing) | 8 | display **names** ("Dolma", "Sarma", "Gemista") | 1 of 8 |
+| `fried-rice-spread` (new in 0071) | 8 | **slugs** | 8 of 8 |
+
+The stuffed-leaves names come from the seed data, whose own comment says they
+are "illustrative -- NOT necessarily present in the current Gustale dataset",
+and the web renders them as plain `<li>` text, not links. **0071 does not
+write this column for stuffed-leaves** -- Section 0a's `INSERT` is
+`ON CONFLICT (slug) DO NOTHING` (it writes nothing on live) and the prose
+`UPDATE` does not include it. So this is a pre-existing live inconsistency,
+left alone deliberately: the authoritative dish-to-lineage link is
+`dish_lineages`, which 0071 does write, and the seed names are not factually
+wrong -- "Dolma" and "Sarma" are the real names of dishes that ARE in the
+dataset under other slugs.
+
+Flagged, not fixed: changing the live column is the owner's call.
+
 `scripts/dryrun-remote-migration.sh` is new. The existing
 `scripts/dryrun-migration.sh` assumes production PostgreSQL is a local Docker
 container; production is a remote host, so the dry run needs its own path:
