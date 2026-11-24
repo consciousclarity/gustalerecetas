@@ -94,9 +94,39 @@ rows — the house query from migration 0039, one row per (dish, place).
 | `bash scripts/dryrun-remote-migration.sh` (live snapshot) | `DRYRUN_OK=1` |
 | 0071's own proofs, against live | `ATLAS_0071_PROOFS: 27 passed, 0 failed` |
 | `scripts/check-migrations-do-not-write-the-ledger.py` | no ledger writer; RC=0 |
+| `scripts/check-migrations-are-transactional.py` | wrapped in BEGIN/COMMIT; RC=0 |
+| **atomicity**, proved | a deliberately failing assertion leaves the copy EXACTLY as it was — see below |
 | `scripts/validate-ci-migration-chain.py` | 70 migrations, all three lists agree; RC=0 |
 | the `ci.yml` step, applied to a fresh `main` clone | the three lists agree, RC=0 |
 | the same patch, plus the scripts and the migration, against a fresh `main` clone | `validate-ci-migration-chain.py` RC=0 |
+
+### The atomicity, proved
+
+The file was first written WITHOUT an explicit transaction wrapper, and
+`scripts/check-migrations-are-transactional.py` caught it: the `BEGIN` and
+`COMMIT` in the file were the PL/pgSQL *block* boundaries, not transaction
+control. So the migration would have run in AUTOCOMMIT, and a failure
+part-way through would have left partial state behind. The header's claim --
+"the three records publish ATOMICALLY" -- was false.
+
+The fix is the house pattern (0068): `\set ON_ERROR_STOP on`, then `BEGIN;`
+before the body and `COMMIT;` after the last assertion.
+
+**The proof that it now rolls back.** A copy of the live database was restored
+on the test Postgres, the migration was applied with its LAST assertion
+replaced by a deliberate `RAISE EXCEPTION`, and the result was read back:
+
+| | before | after the failure |
+|---|---|---|
+| nasi-goreng sentences | 7 | 7 |
+| sources | 1486 | 1486 |
+| fried-rice family members | 1 | 1 |
+| journey beats | 36 | 36 |
+| stuffed-leaves lineage members | 2 | 2 |
+| nasi-goreng technique | `steaming` | `steaming` |
+
+psql exited 3. Nothing survived. The transaction wrapper is the reason, and
+the assertion is what aborts it.
 
 `scripts/dryrun-remote-migration.sh` is new. The existing
 `scripts/dryrun-migration.sh` assumes production PostgreSQL is a local Docker
@@ -139,5 +169,7 @@ been removed.
 
 - `db/migrations/0071_atlas_publication_batch.sql` — the migration
 - `scripts/generators/gen-0071.py` — the generator that writes it
-- `scripts/dryrun-remote-migration.sh` — the remote dry run
+- `scripts/dryrun-remote-migration.sh` — the remote dry run, on the
+  live-database-defaults allowlist with a reason, like its local twin
+  `scripts/dryrun-migration.sh`
 - `docs/0071-PR-DESCRIPTION.md` — the public wording, for the owner
