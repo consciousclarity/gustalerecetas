@@ -45,6 +45,8 @@ part of the gate:
 5. **Ledger row** — exactly one row in `public.gus_migrations_applied`,
    carrying the sha256 of the file as applied, and
    `scripts/check-live-ledger.py --live` passing.
+   **The PROCEDURE writes this row. The migration never does.** See
+   Rule 1a below.
 6. **Receipt** — `docs/MIGRATION-RECEIPT-00NN.md`.
 7. **Production check** — the public site and the API, not only the
    database.
@@ -53,6 +55,69 @@ part of the gate:
 defect found *after* the apply is repaired by a **new** migration, never
 by editing the applied file. 0069 exists for exactly that reason — see
 `docs/MIGRATION-RECEIPT-0067.md`.
+
+---
+
+## Rule 1a — The apply procedure writes the ledger row. The migration never does.
+
+**Owner, 2026-11-24.**
+
+**A migration file must not INSERT into `public.gus_migrations_applied`.**
+Nor UPDATE it, nor DELETE from it. It may READ it — a proof that counts
+the ledger row is a read, not a write.
+
+**Why.** A file cannot contain its own sha256. A migration that writes
+its own ledger row therefore writes a row with a NULL checksum, and
+somebody has to patch the checksum in afterwards, out of band, in a
+statement that is recorded nowhere. That is not a ledger; it is a
+ledger with a hole in it, and the hole is where the drift starts.
+
+**The drift it actually caused:**
+
+| migration | what it did | the cost |
+|---|---|---|
+| `0067_relation_slug_normalisation` | wrote its own row under the name the file had **before** it was renumbered | the ledger claimed one migration **twice**, and the stale name collided with the real `0065` |
+| `0069_rename_the_0067_ledger_row` | exists **only** to repair the row 0067 wrote for itself | a whole migration, applied to live, for a defect a convention would have prevented |
+| `0070_media_rights_fields` | wrote its own row with a NULL sha256 | the checksum had to be patched in by hand afterwards |
+
+**The rule.** After a successful apply, the **procedure** inserts
+exactly one row:
+
+```sql
+INSERT INTO public.gus_migrations_applied
+       (name, applied_at, applied_by, sha256, note)
+VALUES ('0070_media_rights_fields', now(), 'Hermes',
+        '<the sha256 of the file as applied>',
+        'receipt docs/MIGRATION-RECEIPT-0070.md');
+```
+
+and then runs `scripts/check-live-ledger.py --live`, which must PASS.
+
+**The check.** `scripts/check-migrations-do-not-write-the-ledger.py`
+fails the build if any migration from **0070 on** writes the ledger.
+Its test, `scripts/test-check-migrations-do-not-write-the-ledger.py`,
+comes first in CI, because a gate that cannot fail is not a gate. One
+of the test's cases is a verbatim copy of the statement that shipped in
+0070, so it proves the check catches the real thing.
+
+The CI step is in **`docs/ci-ledger-writer-check.patch`** — the GitHub
+App has no `workflows` scope, so the owner applies it:
+
+```bash
+git apply docs/ci-ledger-writer-check.patch
+```
+
+**0067 and 0069 stay as they are.** They are applied and frozen (Rule
+11). They are listed explicitly, each with its reason, in the checker's
+`LEGACY_LEDGER_WRITERS`. The list only ever shrinks.
+
+**Corollary — the CI chain.** A database built from the committed chain
+applies the migrations in order. Under this convention the chain
+**cannot** produce a correct ledger on its own, because no migration
+writes its row. The chain is a *schema* reproduction; the ledger for a
+live apply is written by the procedure. This is the reason the
+`check-live-ledger.py --live` step is part of the apply procedure and
+not a nicety.
 
 ---
 

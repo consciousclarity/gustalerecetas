@@ -79,19 +79,35 @@
 
 BEGIN;
 
--- ── 0. This migration's own ledger row ──────────────────────────────────────
-INSERT INTO public.gus_migrations_applied (name, applied_at, applied_by, sha256, note)
-VALUES (
-  '0070_media_rights_fields',
-  now(),
-  'Hermes',
-  NULL,
-  '0070 adds the archival-scan rights provenance to media: rights_statement '
-  '(the licence URI), source_url (the item page), holding_institution and '
-  'rights_credit. All four are nullable, so no existing row changes. '
-  'receipt docs/MIGRATION-RECEIPT-0070.md'
-)
-ON CONFLICT (name) DO NOTHING;
+-- ── 0. The ledger row is NOT written here ───────────────────────────────────
+--
+-- This migration deliberately does NOT insert into public.gus_migrations_applied.
+--
+-- A file cannot contain its own sha256. A migration that writes its own ledger
+-- row therefore writes a row with a NULL checksum, and the checksum has to be
+-- patched in afterwards by hand, out of band, in a statement that is recorded
+-- nowhere.
+--
+-- That is not a theory. 0067 wrote its own row under the name the file had
+-- BEFORE it was renumbered, so the ledger claimed one migration twice and the
+-- stale name collided with the real 0065. 0069 exists ONLY to repair the row
+-- 0067 wrote for itself.
+--
+-- The convention (docs/RULES.md, Rule 1a):
+--
+--     THE APPLY PROCEDURE WRITES THE LEDGER ROW.
+--     THE MIGRATION NEVER DOES.
+--
+-- After a successful apply the procedure inserts exactly one row carrying the
+-- sha256 of THIS FILE AS APPLIED, then runs scripts/check-live-ledger.py --live.
+--
+-- CI enforces this from 0070 on: scripts/check-migrations-do-not-write-the-ledger.py
+-- fails the build if a migration writes the ledger. The check is in
+-- docs/ci-ledger-writer-check.patch (the GitHub App has no 'workflows' scope,
+-- so the owner applies it).
+--
+-- The reads further down (the idempotence proofs) are READS. A proof that
+-- counts the ledger row is a read, not a write, and the check allows it.
 
 -- ── 1. The four columns ────────────────────────────────────────────────────
 --
