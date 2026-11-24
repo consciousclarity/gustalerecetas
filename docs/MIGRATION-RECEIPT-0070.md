@@ -80,7 +80,50 @@ in the production container. `PGDUMP_RC=0`.
 **local** (it does `docker exec shared-postgres pg_dump`). On this
 machine the production cluster is on the VPS and only the test
 Postgres is local, so the same three steps were run across the two
-hosts by `scripts/hermes/dryrun-0070-remote.sh`:
+hosts by **two** scripts:
+
+- `scripts/hermes/dryrun-remote-snapshot.sh` — the **read-only** step.
+  It takes `pg_dump -Fc` of live inside the production container on the
+  VPS, copies it out and `scp`s it down, and reports its size and
+  sha256.
+- `scripts/hermes/dryrun-0070-remote.sh` — the rest. It takes the
+  finished snapshot as a **parameter** and never touches production
+  itself.
+
+**Why the snapshot is a parameter and not a step.** A read of live is
+the one operation that must be visible as such, in its own file. The
+first version of the dry-run script took the live read itself, and
+`scripts/check-no-live-db-defaults.py` refused it — correctly:
+
+```
+FAIL  scripts/hermes/dryrun-0070-remote.sh: DROPs a database or a
+      role (DROP DATABASE) without refusing the live database as a
+      target
+FAIL  scripts/hermes/dryrun-0070-remote.sh: names the live database
+      but does not import scripts/lib/db_guard.py
+```
+
+Both findings were true and the fix was structural, not cosmetic:
+
+- the creates and drops now go through `scripts/lib/test_pg.sh`, whose
+  `test_pg_create` / `test_pg_drop` **refuse the live database's name
+  unconditionally** — so the script cannot drop `gustale` on any
+  container, by construction rather than by intent;
+- the live read moved into its own file, so the dry run script has no
+  live database target at all.
+
+**CI caught this, and it was the CI gate working.** The first push of
+PR #313 failed the `Lint + typecheck` job on exactly this step:
+
+```
+failure  Lint + typecheck
+         STEP FAILED: No diagnostic may default to the live database
+```
+
+So the split is not a stylistic preference — it is what the live
+database guard demands.
+
+The three steps, across the two hosts:
 
 1. a read-only `pg_dump` of live, taken in the production container on
    the VPS, copied out and `scp`'d down;
@@ -122,7 +165,7 @@ NOTICE:  MEDIA_RIGHTS_PROOFS: 3 passed, 0 failed
 the first** — 1339 media rows, 1338 attachments, 1475 dishes, 152
 categories, 19 ledger rows, 4 rights columns.
 
-### The ledger on the copy
+**The ledger on the copy**
 
 ```
 0070 rows on the copy: 0
@@ -132,6 +175,17 @@ categories, 19 ledger rows, 4 rights columns.
 paper**: the migration applied twice on a copy of live and still wrote
 no ledger row. The row was written afterwards, by the procedure, on
 live.
+
+> **A note on re-running the dry run.** The snapshot the dry run uses
+> is a copy of live **as it is when the snapshot is taken**. The run
+> above was taken BEFORE the apply, so its copy had 19 ledger rows and
+> no 0070 row. If you re-run the dry run now, the snapshot carries the
+> 0070 row the procedure wrote, and the copy will show
+> `LEDGER_ROWS=20` and `0070 rows on the copy: 1` — because the row
+> is already on live, not because the migration wrote one. **The proof
+> that the migration does not write its own row is the *second* apply
+> on a copy that already has the row:** the row count does not change
+> between apply 1 and apply 2.
 
 The throwaway database was dropped on exit (`remaining copies: 0`).
 
@@ -315,7 +369,8 @@ checksum and no NULL patch afterwards.
 | file | what |
 |---|---|
 | `db/migrations/0070_media_rights_fields.sql` | the migration, as applied |
-| `scripts/hermes/dryrun-0070-remote.sh` | the dry run for the split topology |
+| `scripts/hermes/dryrun-remote-snapshot.sh` | the read-only live snapshot (the only part that touches production) |
+| `scripts/hermes/dryrun-0070-remote.sh` | the dry run on the split topology (never touches production) |
 | `scripts/check-migrations-do-not-write-the-ledger.py` | the Rule 1a guard |
 | `scripts/test-check-migrations-do-not-write-the-ledger.py` | its test (11 cases) |
 | `docs/ci-ledger-writer-check.patch` | the owner-applied CI patch |
