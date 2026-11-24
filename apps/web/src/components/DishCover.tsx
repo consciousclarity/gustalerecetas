@@ -42,6 +42,7 @@
 
 import { stripUrls } from "../lib/creditText";
 import { selectDishHeroMedia } from "../lib/dishMedia";
+import { licenceCreditFor } from "../lib/licenceCredit";
 import type { DishMediaAttachment, DishOrigin } from "../types/dish";
 
 export interface DishCoverProps {
@@ -79,6 +80,9 @@ export function DishCover({ dishName, origin, media }: DishCoverProps) {
   const height = cover?.height ?? null;
   const alt = cover?.altText ?? `${dishName} — cover`;
   const creditText = cover?.credit ? stripUrls(cover.credit) : null;
+  // An ARCHIVAL SCAN carries its credit with a LINK to the licence. A cover
+  // photograph is not a scan, so this is null for it.
+  const licence = cover ? licenceCreditFor(cover) : null;
 
   return (
     <figure className="dish-cover">
@@ -132,9 +136,38 @@ export function DishCover({ dishName, origin, media }: DishCoverProps) {
             : "Cover pending — the dish's place mark is shown until a photo is attached"}
         </span>
         <span className="dish-cover__cap-meta">
-          {creditText && <em>{creditText}</em>}
-          {cover?.license && (
-            <span className="dish-cover__license">{cover.license}</span>
+          {licence ? (
+            // A scan: the credit line, then the licence as a LINK. The link is
+            // what makes the share-alike obligation usable -- a reader can
+            // check the terms they are being given the image under.
+            <>
+              {licence.credit && <em>{licence.credit}</em>}
+              <a
+                className="dish-cover__licence"
+                href={licence.licenceUrl}
+                rel="license noopener noreferrer"
+                target="_blank"
+              >
+                {licence.licenceLabel}
+              </a>
+              {licence.sourceUrl && (
+                <a
+                  className="dish-cover__licence"
+                  href={licence.sourceUrl}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  source
+                </a>
+              )}
+            </>
+          ) : (
+            <>
+              {creditText && <em>{creditText}</em>}
+              {cover?.license && (
+                <span className="dish-cover__license">{cover.license}</span>
+              )}
+            </>
           )}
           {!cover && <span className="dish-cover__license">{placeCode}</span>}
         </span>
