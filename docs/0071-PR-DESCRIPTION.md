@@ -206,6 +206,16 @@ and the moussaka-greek origin statement are in
 |---|---|
 | `scripts/repro-ci-db.sh` (the full chain, from empty) | `CI_DB_REPRO_OK=1`, `ATLAS_0071_PROOFS: 27 passed, 0 failed` |
 | Live-snapshot dry run (`scripts/dryrun-remote-migration.sh`) | `DRYRUN_OK=1`, `ATLAS_0071_PROOFS: 27 passed, 0 failed` |
-| `scripts/check-migrations-do-not-write-the-ledger.py` | no ledger writer |
+| `scripts/check-migrations-do-not-write-the-ledger.py` | no ledger writer; RC=0 |
+| `scripts/check-migrations-are-transactional.py` | wrapped in BEGIN/COMMIT; RC=0 |
+| `scripts/check-no-live-db-defaults.py` | RC=0 |
 | `scripts/validate-ci-migration-chain.py` | 70 migrations, all three lists agree |
 | the `ci.yml` step, applied to a fresh `main` clone | the three lists agree, RC=0 |
+
+**The atomicity is proved, not asserted.** A copy of the live database was
+restored on the test Postgres and the migration applied with its last
+assertion replaced by a deliberate `RAISE EXCEPTION`. psql exited 3, and every
+count was identical to the baseline — 7 nasi-goreng sentences, 1486 sources,
+1 fried-rice family member, 36 journey beats, 2 stuffed-leaves lineage
+members, and the technique still `steaming`. Nothing survived: one
+transaction, one rollback, the batch cannot half-publish.
