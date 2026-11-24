@@ -1,0 +1,30 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index bf794e2..c27311e 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -1586,6 +1586,25 @@ jobs:
+             -f db/migrations/0070_media_rights_fields.sql 2>&1 | tee /tmp/m0070.log
+           bash scripts/check-ci-markers.sh "the media rights fields" "MEDIA_RIGHTS_PROOFS" /tmp/m0070.log
+ 
++      # 0071 publishes the Atlas content batch: nasi-goreng's researched
++      # wording, its seven journey beats and their seven sources, the
++      # stuffed-leaves lineage threading, and the fried-rice family fix.
++      #
++      # It comes last because it is a CONTENT migration: it reads the
++      # schema the whole chain has built and writes rows into it. The three
++      # records publish ATOMICALLY -- one transaction, one rollback, so the
++      # batch cannot half-publish.
++      #
++      # It writes NO ledger row (docs/RULES.md Rule 1a). The apply
++      # procedure writes that row, with the file's SHA-256, and then runs
++      # scripts/check-live-ledger.py --live.
++      - name: Publish the atlas content batch
++        run: |
++          set -o pipefail
++          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
++            -f db/migrations/0071_atlas_publication_batch.sql 2>&1 | tee /tmp/m0071.log
++          bash scripts/check-ci-markers.sh "the atlas content batch" "ATLAS_0071_PROOFS" /tmp/m0071.log
++
+       - name: Assert the atlas backfill per dish
+         run: |
+           set -o pipefail
