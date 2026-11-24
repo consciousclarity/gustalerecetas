@@ -540,11 +540,13 @@ and a migration that has been applied is frozen (Rule 11).
 
 | # | decision | recommendation |
 |---|---|---|
-| 1 | The **Tropenmuseum** licence ruling (BY-SA on the allowlist, or s18 stays unattached) | extend the allowlist to BY-SA — 0070's fields carry the obligation |
+| 1 | The **Tropenmuseum** licence ruling (BY-SA on the allowlist, or s18 stays unattached) | extend the allowlist to BY-SA — 0070's fields carry the obligation, and **0070 is now live** |
 | 2 | **Phase 3's A/B/C decision** | **option A**, with the documented-origin gate intact |
-| 3 | **Migration 0070** (PR #311) | label it — it is green and ready |
+| 3 | ~~**Migration 0070** (PR #311)~~ | **DONE** — labelled, merged, applied to live 2026-11-24 06:44 UTC. See `docs/MIGRATION-RECEIPT-0070.md` |
 | 4 | **Publish the pilot records?** | publish `nasi-goreng` and `stuffed-leaves` together; hold `moussaka` |
-| 5 | The **`technique` value** `steaming` → `stir-frying` | confirm — it is in the vocabulary snapshot |
+| 5 | **Publish the three verify-stage cards?** | publish `fried-rice` (HIGH) with the pilot pair; hold `moussaka` and `layered-baked-casserole` together |
+| 6 | The **`technique` value** `steaming` → `stir-frying` | confirm — it is in the vocabulary snapshot |
+| 7 | The **new vocabulary** the two held cards propose: `technique: layering`, `family: eggplant-dish`, `historical force: naming-after-vessel` | decide **once, for both cards** — `layering` is proposed by each |
 
 **On #2, the Phase 5 evidence sharpens the question rather than
 softening it.** The three pilots produced **11 distinct places across 3
@@ -555,6 +557,13 @@ between a marker that can be drawn and a pin that claims invention.
 The pilot evidence supports **option A with the documented-origin gate
 intact**: association markers are exactly what the sources support, and
 the origin gate is what keeps the map honest.
+
+**On #4 and #5 together:** the two groups are different records, so
+they get two decisions — but the *moussaka* records share one. §3
+(`moussaka-greek`), §5 (family `moussaka`) and §6 (lineage
+`layered-baked-casserole`) are a dish, a family and a lineage over the
+same class, and **all three can go together** once the owner has
+settled the origin pin (§3) and the new vocabulary (§5, §6).
 
 ---
 
