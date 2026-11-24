@@ -352,6 +352,7 @@ cover.
 | rule | also documented in |
 |---|---|
 | Rule 1 | `docs/DATABASE-SAFETY.md` §1, `docs/ADR-005-live-approval-gate.md` |
+| Rule 1a | `docs/AGENT-RUNBOOK.md` step 5, `scripts/check-migrations-do-not-write-the-ledger.py` |
 | Rule 2 | `docs/OPERATIONS-RUNBOOK.md` §1, §1a |
 | Rule 3 | this file only — **new** |
 | Rule 5 | `docs/OPERATIONS-RUNBOOK.md` §12 |
