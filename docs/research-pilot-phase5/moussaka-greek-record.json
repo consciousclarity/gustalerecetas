@@ -15,7 +15,8 @@
       "tier": "S2",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s02-pontic2022",
@@ -27,7 +28,8 @@
       "tier": "S2",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s03-kadim2022",
@@ -39,7 +41,8 @@
       "tier": "S2",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s04-aubriot2018",
@@ -51,7 +54,8 @@
       "tier": "S2",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s05-gbif-wcvp",
@@ -63,7 +67,8 @@
       "tier": "S3",
       "source_type": "archive",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     }
   ],
   "statements": [
@@ -197,21 +202,24 @@
       "text": "A layered bake of aubergine and minced meat under a tomato and béchamel crust, it became the measure of Greek cooking once it appeared in print.",
       "paragraph": 1,
       "claims": ["st-greek-dish", "st-baked"],
-      "source_ids": ["s01-ball2003", "s02-pontic2022"]
+      "source_ids": ["s01-ball2003", "s02-pontic2022"],
+      "specific": true
     },
     {
       "key": "in-2",
       "text": "The name is Turkish, and it reached Greece through the foodways of Asia Minor.",
       "paragraph": 1,
       "claims": ["st-eggplant-base"],
-      "source_ids": ["s02-pontic2022", "s03-kadim2022"]
+      "source_ids": ["s02-pontic2022", "s03-kadim2022"],
+      "specific": true
     },
     {
       "key": "in-3",
       "text": "It is served as a main course, most often in a domestic kitchen and, in the Pontic settlement of Anatolia, with preserved vegetables of the same spice profile.",
       "paragraph": 1,
       "claims": ["st-main-course", "st-home-cooking"],
-      "source_ids": ["s02-pontic2022"]
+      "source_ids": ["s02-pontic2022"],
+      "specific": true
     }
   ],
   "about": [
@@ -220,35 +228,40 @@
       "text": "The dish is built in layers: tomato sauce, then thick rounds of aubergine, then minced meat, and a béchamel poured over the top before the tray goes into the oven. The aubergine is the constant; the meat and the béchamel vary between households.",
       "paragraph": 2,
       "claims": ["st-greek-dish", "st-baked"],
-      "source_ids": ["s02-pontic2022", "s03-kadim2022"]
+      "source_ids": ["s02-pontic2022", "s03-kadim2022"],
+      "specific": true
     },
     {
       "key": "ab-2",
       "text": "Those layers sit inside a wider Ottoman development in which tomatoes, potatoes, peppers and aubergine moved into daily cooking, and with them vegetable dishes that avoided meat without treating abstinence as a rule. An evaluation of Ottoman vegetable cooking calls this adaptation: ingredients arriving through trade and climate were fitted to what kitchens already did.",
       "paragraph": 2,
       "claims": ["st-eggplant-base"],
-      "source_ids": ["s03-kadim2022"]
+      "source_ids": ["s03-kadim2022"],
+      "specific": true
     },
     {
       "key": "ab-3",
       "text": "The aubergine has a longer route behind it. A study of Solanum melongena traces the crop to northern Africa and to several separate domestications in Asia, and its arrival in the Mediterranean as a cultivated plant rather than a wild weed. It records the plant used for medicine and tanning hides before it was eaten as a vegetable.",
       "paragraph": 2,
       "claims": ["st-eggplant-base"],
-      "source_ids": ["s04-aubriot2018"]
+      "source_ids": ["s04-aubriot2018"],
+      "specific": true
     },
     {
       "key": "ab-4",
       "text": "The Pontic Greek communities of the Black Sea coast kept the aubergine central to their cooking, where melitzanes remains the word for it, and they carried that vocabulary and those preserved vegetables with them when they were moved out of Anatolia after the population exchange agreed in 1923.",
       "paragraph": 2,
       "claims": ["st-eggplant-base"],
-      "source_ids": ["s02-pontic2022"]
+      "source_ids": ["s02-pontic2022"],
+      "specific": true
     },
     {
       "key": "ab-5",
       "text": "What the printed cookbooks did with the name is the subject of a study of Greek food after mousaka, which reads the dish as the point at which regional cooking was gathered under one label, and argues that the label reshaped the food it described.",
       "paragraph": 2,
       "claims": ["st-home-cooking"],
-      "source_ids": ["s01-ball2003"]
+      "source_ids": ["s01-ball2003"],
+      "specific": true
     }
   ],
   "names": [
@@ -302,7 +315,8 @@
       "entity_kind": "place",
       "entity": "GR",
       "explanation": "The dish is prepared in Greek households and appears in Greek cookbooks, where it set the standard for a layered bake.",
-      "source_ids": ["s01-ball2003", "s02-pontic2022"]
+      "source_ids": ["s01-ball2003", "s02-pontic2022"],
+      "specific": true
     },
     {
       "key": "pl-ottoman",
@@ -310,7 +324,8 @@
       "entity_kind": "place",
       "entity": "Ottoman Empire",
       "explanation": "The vegetable-dish tradition that the bake belongs to was assembled in Ottoman kitchens, where aubergine and tomato entered daily cooking.",
-      "source_ids": ["s03-kadim2022"]
+      "source_ids": ["s03-kadim2022"],
+      "specific": true
     }
   ],
   "history": {
@@ -328,7 +343,8 @@
         "evidence_kind": "scholarly_interpretation",
         "confidence": "documented",
         "source": "s04-aubriot2018",
-        "locator": "pp. 1-6"
+        "locator": "pp. 1-6",
+        "specific": true
       },
       {
         "key": "ch-2",
@@ -343,7 +359,8 @@
         "evidence_kind": "scholarly_interpretation",
         "confidence": "documented",
         "source": "s03-kadim2022",
-        "locator": "pp. 77-97"
+        "locator": "pp. 77-97",
+        "specific": true
       },
       {
         "key": "ch-3",
@@ -358,7 +375,8 @@
         "evidence_kind": "scholarly_interpretation",
         "confidence": "documented",
         "source": "s02-pontic2022",
-        "locator": "pp. 5-9"
+        "locator": "pp. 5-9",
+        "specific": true
       },
       {
         "key": "ch-4",
@@ -373,7 +391,8 @@
         "evidence_kind": "scholarly_interpretation",
         "confidence": "documented",
         "source": "s01-ball2003",
-        "locator": "abstract"
+        "locator": "abstract",
+        "specific": true
       },
       {
         "key": "ch-5",
@@ -388,7 +407,8 @@
         "evidence_kind": "scholarly_interpretation",
         "confidence": "documented",
         "source": "s02-pontic2022",
-        "locator": "p. 9"
+        "locator": "p. 9",
+        "specific": true
       }
     ],
     "movements": []

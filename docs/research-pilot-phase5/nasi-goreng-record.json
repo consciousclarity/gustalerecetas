@@ -15,7 +15,8 @@
       "tier": "S1",
       "source_type": "archive",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s17-amigoe",
@@ -27,7 +28,8 @@
       "tier": "S1",
       "source_type": "archive",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s18-tropenmuseum1969",
@@ -39,7 +41,8 @@
       "tier": "S1",
       "source_type": "archive",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": true
     },
     {
       "id": "s14-javanese-food2020",
@@ -51,7 +54,8 @@
       "tier": "S2",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s21-sular-jawa-kuno",
@@ -63,7 +67,8 @@
       "tier": "S3",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s12-historia2017",
@@ -75,7 +80,8 @@
       "tier": "S3",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": true
     },
     {
       "id": "s13-kompas-tv-1945",
@@ -87,7 +93,8 @@
       "tier": "S3",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": true
     },
     {
       "id": "s06-canrea2024",
@@ -99,7 +106,8 @@
       "tier": "S2",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": true
     },
     {
       "id": "s22-serat-centhini2014",
@@ -111,7 +119,8 @@
       "tier": "S3",
       "source_type": "archive",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s23-indisch-kookboek",
@@ -122,7 +131,8 @@
       "tier": "S1",
       "source_type": "book",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     }
   ],
   "statements": [
@@ -382,21 +392,24 @@
       "text": "Fried rice with sweet soy sauce and aromatics, it is served across the archipelago in a dozen regional styles and, since the colonial period, far abroad.",
       "paragraph": 1,
       "claims": ["st-fried-rice-dish", "st-main-course"],
-      "source_ids": ["s11-delpher1953", "s17-amigoe"]
+      "source_ids": ["s11-delpher1953", "s17-amigoe"],
+      "specific": true
     },
     {
       "key": "in-2",
       "text": "Its earliest written trace is in Java, where a manuscript of the sixteenth and seventeenth centuries lists it among the court's rice dishes.",
       "paragraph": 1,
       "claims": ["st-javanese-attestation"],
-      "source_ids": ["s21-sular-jawa-kuno"]
+      "source_ids": ["s21-sular-jawa-kuno"],
+      "specific": true
     },
     {
       "key": "in-3",
       "text": "A Batavia firm sold it in 1953, two kinds at two prices, among Dutch and Indonesian dishes.",
       "paragraph": 1,
       "claims": ["st-commercial-batavia"],
-      "source_ids": ["s11-delpher1953"]
+      "source_ids": ["s11-delpher1953"],
+      "specific": true
     }
   ],
   "about": [
@@ -405,41 +418,47 @@
       "text": "The Javanese fried rice named in that manuscript is not the dish served today. A food scholar reports that it carried no sweet soy sauce, and was eaten as a rice with accompaniments rather than as a dish by itself; in the list it appears as sega goreng, built on dried shrimp and chilli. A Javanese court romance lists nasi goreng by that name among the dishes of a communal feast.",
       "paragraph": 2,
       "claims": ["st-no-kecap-early", "st-sega-goreng"],
-      "source_ids": ["s21-sular-jawa-kuno", "s22-serat-centhini2014"]
+      "source_ids": ["s21-sular-jawa-kuno", "s22-serat-centhini2014"],
+      "specific": true
     },
     {
       "key": "ab-2",
       "text": "Sweet soy sauce is what joins the two traditions. The author of a book on the dish reads the version eaten now as a meeting of two foodways.",
       "paragraph": 2,
       "claims": ["st-two-cultures"],
-      "source_ids": ["s21-sular-jawa-kuno"]
+      "source_ids": ["s21-sular-jawa-kuno"],
+      "specific": true
     },
     {
       "key": "ab-3",
       "text": "A study of Javanese food under colonial rule places fried rice among the dishes of the rijsttafel, served with a curry sauce and shredded cabbage.",
       "paragraph": 2,
       "claims": ["st-turmeric-colour", "st-curry-cabbage"],
-      "source_ids": ["s14-javanese-food2020"]
+      "source_ids": ["s14-javanese-food2020"],
+      "specific": true
     },
     {
       "key": "ab-4",
       "text": "The dish was already a business in Batavia before independence. In March 1953 the Java-bode carried an advertisement for a catering firm named Nusantara, offering nasi goreng with chicken and a nasi goreng speciaal at higher prices. A Dutch cookbook for housewives in the Indies set nasi goreng beside satay as the taste peculiar to the country.",
       "paragraph": 2,
       "claims": ["st-commercial-batavia"],
-      "source_ids": ["s11-delpher1953", "s23-indisch-kookboek"]
+      "source_ids": ["s11-delpher1953", "s23-indisch-kookboek"],
+      "specific": true
     },
     {
       "key": "ab-5",
       "text": "It travelled with the colonial migrations out of the archipelago. Between 1978 and 1980 a Surinamese paper carried a Curaçao restaurant advertisement in which nasi goreng stood beside rijsttafel and Dutch fish.",
       "paragraph": 2,
-      "source_ids": ["s17-amigoe", "s18-tropenmuseum1969"]
+      "source_ids": ["s17-amigoe", "s18-tropenmuseum1969"],
+      "specific": true
     },
     {
       "key": "ab-6",
       "text": "One evening is attached to it. A 2022 report cites the memoir of Mohammad Hatta on the sahur eaten before the independence proclamation was drafted, and places nasi goreng on that table.",
       "paragraph": 2,
       "claims": ["st-sahur-1945"],
-      "source_ids": ["s13-kompas-tv-1945", "s06-canrea2024"]
+      "source_ids": ["s13-kompas-tv-1945", "s06-canrea2024"],
+      "specific": true
     }
   ],
   "names": [
@@ -494,7 +513,8 @@
       "entity_kind": "place",
       "entity": "ID-JB",
       "explanation": "A Javanese manuscript of the sixteenth and seventeenth centuries names fried rice among the rice preparations of the court.",
-      "source_ids": ["s21-sular-jawa-kuno", "s14-javanese-food2020"]
+      "source_ids": ["s21-sular-jawa-kuno", "s14-javanese-food2020"],
+      "specific": true
     },
     {
       "key": "pl-batavia",
@@ -502,7 +522,8 @@
       "entity_kind": "place",
       "entity": "ID-JK",
       "explanation": "A Batavia firm advertised two kinds of nasi goreng with prices in 1953, and a sahur in the city is said to have included it.",
-      "source_ids": ["s11-delpher1953", "s13-kompas-tv-1945"]
+      "source_ids": ["s11-delpher1953", "s13-kompas-tv-1945"],
+      "specific": true
     },
     {
       "key": "pl-curacao",
@@ -510,7 +531,8 @@
       "entity_kind": "place",
       "entity": "CW",
       "explanation": "Restaurants in Curaçao listed nasi goreng as a standing item beside rijsttafel and European dishes in advertisements between 1978 and 1980.",
-      "source_ids": ["s17-amigoe"]
+      "source_ids": ["s17-amigoe"],
+      "specific": true
     }
   ],
   "history": {
@@ -528,7 +550,8 @@
         "evidence_kind": "archival_record",
         "confidence": "likely",
         "source": "s21-sular-jawa-kuno",
-        "locator": "lead paragraph and 'Sega Goreng' entry"
+        "locator": "lead paragraph and 'Sega Goreng' entry",
+        "specific": true
       },
       {
         "key": "ch-1b",
@@ -543,7 +566,8 @@
         "evidence_kind": "archival_record",
         "confidence": "likely",
         "source": "s22-serat-centhini2014",
-        "locator": "Vol. V, Pucuk 356 (Dha.; bait 303 and bait 71-78) and Vol. VII, Pucuk 381 (Puc.; bait 1-17)"
+        "locator": "Vol. V, Pucuk 356 (Dha.; bait 303 and bait 71-78) and Vol. VII, Pucuk 381 (Puc.; bait 1-17)",
+        "specific": true
       },
       {
         "key": "ch-2",
@@ -558,7 +582,8 @@
         "evidence_kind": "scholarly_interpretation",
         "confidence": "likely",
         "source": "s14-javanese-food2020",
-        "locator": "pp. 4 and 11"
+        "locator": "pp. 4 and 11",
+        "specific": true
       },
       {
         "key": "ch-3",
@@ -573,7 +598,8 @@
         "evidence_kind": "primary_record",
         "confidence": "documented",
         "source": "s11-delpher1953",
-        "locator": "article 70, advertisement block"
+        "locator": "article 70, advertisement block",
+        "specific": true
       },
       {
         "key": "ch-4",
@@ -588,7 +614,8 @@
         "evidence_kind": "reported_account",
         "confidence": "likely",
         "source": "s13-kompas-tv-1945",
-        "locator": "section 'Menu Sahur Jelang Naskah Proklamasi Dibacakan'"
+        "locator": "section 'Menu Sahur Jelang Naskah Proklamasi Dibacakan'",
+        "specific": true
       },
       {
         "key": "ch-5",
@@ -603,7 +630,8 @@
         "evidence_kind": "primary_record",
         "confidence": "documented",
         "source": "s17-amigoe",
-        "locator": "advertisement block, seven issues"
+        "locator": "advertisement block, seven issues",
+        "specific": true
       }
     ],
     "movements": []

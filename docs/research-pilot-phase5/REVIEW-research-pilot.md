@@ -26,6 +26,14 @@ The checker output above is the verbatim result of
 `python3 tools/hermes-skills/gustale-atlas-writer/scripts/check_atlas.py <record.json> --sources-dir <sources>` for
 each of the three records.
 
+**These results hold against the stricter checker too.** PR #310 (`feature/atlas-research-sources`) carries a newer
+version of the checker than the one these records were first validated against — it adds gate G3
+(Wikipedia-independence), gate G4 (three located specifics) and gate G6 (the Wikipedia distance check) as hard
+errors. Re-running the three records against that stricter checker initially failed `moussaka-greek` with two errors,
+because the records carried the *evidence* for G3 and G4 in their source sheets but not in the two structured fields
+the checker reads. The fields have since been filled in from the source sheets, and all three records now pass the
+strict checker as well. **`FINDING-checker-merge.md` has the full detail, including the before/after.**
+
 **Why eggplant has no record.** The `ingredient` kind does not exist in the Atlas schema, and the work order
 explicitly limits the eggplant pilot to a source sheet plus a storage proposal. Creating an `ingredient` record would
 have required inventing a kind and a table — a schema change that is the owner's decision, not the agent's. Section 7

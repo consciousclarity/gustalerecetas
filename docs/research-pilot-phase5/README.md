@@ -14,6 +14,7 @@ site of a truncated write on 2026-11-23 — see §10 of the review report).
 | file | what it is |
 |---|---|
 | `REVIEW-research-pilot.md` | **The review report.** Gate compliance, verified vs unverified claims, before/after against the live records, throughput and requests per record, the eggplant storage proposal, and what needs the owner. |
+| `FINDING-checker-merge.md` | **The merge finding.** Why `moussaka-greek` failed the stricter checker that PR #310 brings, what was missing, and what was done about it. |
 | `moussaka-greek-source-sheet.md` | Source sheet for the moussaka dish pilot (5 sources, 97 lines). |
 | `moussaka-greek-record.json` | The validated Atlas record. Checker: `PASS: 0 error(s), 0 warning(s)`, confidence proposed **HIGH**. |
 | `nasi-goreng-source-sheet.md` | Source sheet for the nasi goreng dish pilot (10 sources, 259 lines). |
@@ -45,9 +46,30 @@ python3 tools/hermes-skills/gustale-atlas-writer/scripts/check_atlas.py \
 # PASS: 0 error(s), 0 warning(s), dish 'nasi-goreng', confidence proposed MEDIUM
 ```
 
+`--sources-dir` and `--reference-dir` are mutually exclusive: the first checks wording against the retrieved source
+corpus (gates G1–G5), the second checks the record's wording against the Wikipedia article (gate G6). Run both:
+
+```bash
+# G1-G5: wording against the source corpus
+python3 tools/hermes-skills/gustale-atlas-writer/scripts/check_atlas.py \
+  docs/research-pilot-phase5/moussaka-greek-record.json \
+  --sources-dir .work/atlas/dish-moussaka-greek/sources
+# PASS: 0 error(s), 1 warning(s), dish 'moussaka-greek', confidence proposed HIGH
+
+# G6: distance from the Wikipedia article
+python3 tools/hermes-skills/gustale-atlas-writer/scripts/check_atlas.py \
+  docs/research-pilot-phase5/moussaka-greek-record.json \
+  --reference-dir .work/atlas/dish-moussaka-greek/reference
+# PASS (reference originality only): 0 error(s), 0 warning(s), dish 'moussaka-greek'
+```
+
+The `1 warning(s)` above is the G6 advisory — the HIGH confidence record still needs its Wikipedia distance check,
+which the second command supplies. All three records pass both commands with `0 error(s)`.
+
 The checker reads the record's own `sources` array; the retained source files (PDFs and extracted text) live in the
 agent's working tree under `.work/atlas/*/sources/` and are not committed — they are 87 MB and are trimmed once the
-records are published. Every source URL needed to re-fetch them is in the source sheets.
+records are published. The Wikipedia article texts used by G6 live under `.work/atlas/*/reference/` and are also not
+committed. Every source URL needed to re-fetch them is in the source sheets.
 
 ## What a reader should take from this
 

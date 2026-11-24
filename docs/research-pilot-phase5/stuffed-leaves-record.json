@@ -12,7 +12,8 @@
       "tier": "S2",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s02-levantine-cyprus2006",
@@ -22,7 +23,8 @@
       "tier": "S2",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s03-byzantine-istanbul2025",
@@ -32,7 +34,8 @@
       "tier": "S2",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s04-sharing-the-table2026",
@@ -42,7 +45,8 @@
       "tier": "S2",
       "source_type": "book",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s05-turkish-chefs-us2026",
@@ -52,7 +56,8 @@
       "tier": "S2",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s08-stuffed-mussels-ottoman2022",
@@ -62,7 +67,8 @@
       "tier": "S2",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     },
     {
       "id": "s09-sarma-plants-diversity2017",
@@ -72,7 +78,8 @@
       "tier": "S2",
       "source_type": "article",
       "accessed": "2026-11-23",
-      "independent": true
+      "independent": true,
+      "in_wikipedia_refs": false
     }
   ],
   "lineage": {
