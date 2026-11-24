@@ -199,28 +199,37 @@ BEGIN
   END IF;
   RAISE NOTICE 'CONFIRMED: no row claims rights without a source URL and a holding institution';
 
-  -- 4. The ledger row is there, exactly once.
-  SELECT count(*) INTO v_count
-    FROM public.gus_migrations_applied
-   WHERE name = '0070_media_rights_fields';
-
-  IF v_count <> 1 THEN
-    RAISE EXCEPTION 'PROOF FAILED: the ledger has % rows for 0070 (expected exactly 1)', v_count;
-  END IF;
-  RAISE NOTICE 'CONFIRMED: the ledger has exactly one row for this migration';
+  -- 4. THE LEDGER ROW IS NOT PROVED HERE.
+  --
+  --    It used to be. This proof asserted that the ledger held exactly
+  --    one row for 0070 -- a row this migration used to write for
+  --    itself. Under Rule 1a the migration does not write that row, so
+  --    the proof could not live here: the row does not exist yet while
+  --    the migration runs.
+  --
+  --    The ledger row is proved by the PROCEDURE, after it writes the
+  --    row and before it finishes:
+  --
+  --        scripts/check-live-ledger.py --live
+  --
+  --    That check verifies the count AND the checksum for every applied
+  --    migration. Proving it here instead would prove the wrong thing:
+  --    it would only ever see the rows the migrations wrote themselves,
+  --    which is exactly the set that is missing rows.
 END;
 $$;
 
 -- THE SUMMARY MARKER.
 --
 -- The CI workflow checks for this line, so it has to be a line of its own and
--- it has to carry the failure count. The four CONFIRMED lines above are the
+-- it has to carry the failure count. The three CONFIRMED lines above are the
 -- DETAIL; this is the witness. A gate that ran but did not report is treated
 -- by `scripts/check-ci-markers.sh` as a gate that did not run, so the marker
 -- is not optional decoration.
 --
--- The count is 4: the columns exist, they are nullable, no row claims rights
--- it cannot back, and the ledger has exactly one row.
+-- The count is 3: the columns exist, they are nullable, and no row claims
+-- rights it cannot back. The ledger row is NOT one of them -- the procedure
+-- writes it and proves it with scripts/check-live-ledger.py --live.
 DO $$
 DECLARE
   v_pass integer := 0;
@@ -263,15 +272,12 @@ BEGIN
     v_fail := v_fail + 1;
   END IF;
 
-  -- 4. the ledger has exactly one row
-  IF (
-    SELECT count(*) FROM public.gus_migrations_applied
-     WHERE name = '0070_media_rights_fields'
-  ) = 1 THEN
-    v_pass := v_pass + 1;
-  ELSE
-    v_fail := v_fail + 1;
-  END IF;
+  -- The ledger row is NOT proved here. It used to be, as a fourth
+  -- proof. Under Rule 1a this migration does not write that row, so
+  -- while the migration runs the row does not exist and the proof
+  -- could never pass. The row is proved by the procedure, after it
+  -- writes it, by scripts/check-live-ledger.py --live -- which checks
+  -- the count AND the checksum of every applied migration.
 
   RAISE NOTICE 'MEDIA_RIGHTS_PROOFS: % passed, % failed', v_pass, v_fail;
 
