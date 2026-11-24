@@ -400,6 +400,15 @@ MIGRATION_0069=db/migrations/0069_rename_the_0067_ledger_row.sql
 # scan from a cover.
 MIGRATION_0070=db/migrations/0070_media_rights_fields.sql
 
+# The archival scan declarations. Two nullable columns on `media`: which
+# allowed transformation was applied to a BY-SA scan, and the share-alike
+# obligation that travels with it.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with this file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_0072=db/migrations/0072_media_rights_declarations.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1149,6 +1158,14 @@ echo "--- the media rights fields"
 run_pg -f - < "$MIGRATION_0070" >/tmp/m0070.log 2>&1 || { echo "FAILED: 0070"; grep -E 'ERROR|NOTICE' /tmp/m0070.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'MEDIA_RIGHTS_PROOFS' /tmp/m0070.log | tail -1 || true
+
+# The archival scan declarations. Two nullable columns on `media`, so the
+# API can record which transformation was applied to a BY-SA scan and the
+# share-alike obligation that travels with it.
+echo "--- the archival scan declarations"
+run_pg -f - < "$MIGRATION_0072" >/tmp/m0072.log 2>&1 || { echo "FAILED: 0072"; grep -E 'ERROR|NOTICE' /tmp/m0072.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'MEDIA_RIGHTS_DECLARATIONS_PROOFS' /tmp/m0072.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

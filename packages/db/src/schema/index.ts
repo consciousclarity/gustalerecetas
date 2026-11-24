@@ -2282,6 +2282,24 @@ export const media = pgTable("media", {
   holdingInstitution: text("holding_institution"),
   rightsCredit: text("rights_credit"),
   /**
+   * The transformations applied to a BY-SA scan, and its share-alike term.
+   *
+   * Migration 0070 added the four provenance facts but not these two. They
+   * are what make a BY-SA scan lawful to show: the owner's ruling of
+   * 2026-11-24 allows resizing and format conversion and refuses cropping,
+   * retouching and overlays, so the site has to record WHICH of the allowed
+   * transformations it performed. The share-alike obligation is the
+   * condition of the licence and has to travel with the image, not live
+   * only in the research record.
+   *
+   * `rights_transformations` is one of: `none`, `resize`,
+   * `resize-and-format-conversion`, or `format-conversion` when the
+   * source was re-encoded at the same dimensions. It is null for a scan that is not
+   * BY-SA, and for a cover photograph (a cover is not a scan).
+   */
+  rightsTransformations: text("rights_transformations"),
+  rightsShareAlike: text("rights_share_alike"),
+  /**
    * Pre-rendered derivative variants for fast delivery.
    *
    * JSONB shape: `{"<width>": "<storageKey>"}`, e.g.

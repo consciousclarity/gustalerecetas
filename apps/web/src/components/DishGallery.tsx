@@ -52,8 +52,13 @@ export function DishGallery({
                 ? "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 : undefined;
             const alt = m.altText ?? "Gallery image";
+            // An ARCHIVAL SCAN carries its credit where the reader can see
+            // it without opening anything. The credit is a short line under
+            // the thumbnail: the licence label, linked, plus the credit
+            // line. The lightbox carries the full version.
+            const thumbLicence = licenceCreditFor(m);
             return (
-              <li key={m.attachmentId}>
+              <li key={m.attachmentId} className="dish-gallery__item">
                 <button
                   type="button"
                   className="dish-gallery__thumb"
@@ -76,6 +81,30 @@ export function DishGallery({
                     <span className="dish-gallery__ph" aria-hidden="true" />
                   )}
                 </button>
+                {thumbLicence ? (
+                  <p className="dish-gallery__credit">
+                    {thumbLicence.licenceUrl ? (
+                      <a
+                        href={thumbLicence.licenceUrl}
+                        rel="license noopener noreferrer"
+                        target="_blank"
+                      >
+                        {thumbLicence.licenceLabel}
+                      </a>
+                    ) : (
+                      // The licence URI is not publishable, so it is
+                      // shown as TEXT and links nowhere. A reader is
+                      // never sent to an unknown host.
+                      <span>{thumbLicence.licenceLabel}</span>
+                    )}
+                    {thumbLicence.credit ? (
+                      <>
+                        <span aria-hidden="true"> · </span>
+                        <span>{thumbLicence.credit}</span>
+                      </>
+                    ) : null}
+                  </p>
+                ) : null}
               </li>
             );
           })}
@@ -129,17 +158,50 @@ export function DishGallery({
                   const licence = licenceCreditFor(lightbox);
                   if (licence) {
                     return (
-                      <figcaption className="dish-gallery__lightbox-credit">
+                      // The credit sits in flow under the image, so a click
+                      // on it lands here and NOT on the backdrop. Without
+                      // this the click would bubble up to the dialog's
+                      // onClick and close the lightbox as the reader
+                      // reached for the licence link.
+                      <figcaption
+                        className="dish-gallery__lightbox-credit"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         {licence.credit && <span>{licence.credit}</span>}
                         {licence.credit && <span aria-hidden="true"> · </span>}
-                        <a
-                          className="dish-gallery__lightbox-license"
-                          href={licence.licenceUrl}
-                          rel="license noopener noreferrer"
-                          target="_blank"
-                        >
-                          {licence.licenceLabel}
-                        </a>
+                        {/*
+                          The declarations: what was DONE to the scan, and
+                          whether it carries the share-alike obligation.
+                          A reader of a share-alike scan is entitled to
+                          see both, next to the licence that requires
+                          them.
+                        */}
+                        {licence.transformationsLabel ? (
+                          <>
+                            <span>{licence.transformationsLabel}</span>
+                            <span aria-hidden="true"> · </span>
+                          </>
+                        ) : null}
+                        {licence.shareAlike ? (
+                          <span>share alike</span>
+                        ) : null}
+                        {licence.shareAlike ? (
+                          <span aria-hidden="true"> · </span>
+                        ) : null}
+                        {licence.licenceUrl ? (
+                          <a
+                            className="dish-gallery__lightbox-license"
+                            href={licence.licenceUrl}
+                            rel="license noopener noreferrer"
+                            target="_blank"
+                          >
+                            {licence.licenceLabel}
+                          </a>
+                        ) : (
+                          <span className="dish-gallery__lightbox-license">
+                            {licence.licenceLabel}
+                          </span>
+                        )}
                         {licence.sourceUrl && (
                           <>
                             <span aria-hidden="true"> · </span>
@@ -158,7 +220,10 @@ export function DishGallery({
                   }
                   if (!lightbox.credit && !lightbox.license) return null;
                   return (
-                    <figcaption className="dish-gallery__lightbox-credit">
+                    <figcaption
+                      className="dish-gallery__lightbox-credit"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       {lightbox.credit && <span>{lightbox.credit}</span>}
                       {lightbox.credit && lightbox.license && (
                         <span aria-hidden="true"> · </span>

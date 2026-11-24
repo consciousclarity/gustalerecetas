@@ -101,7 +101,35 @@ RIGHTS_ALLOWED_FAMILIES = {"pdm", "cc0", "by", "by-sa"}
 RIGHTS_REQUIRED_FIELDS = ("statement", "source_url", "institution", "credit")
 # A BY-SA scan must be shown unmodified: resizing and format conversion are allowed, cropping,
 # retouching and overlays are not. The record states which transformations were applied.
-RIGHTS_ALLOWED_TRANSFORMATIONS = ("none", "resize", "resize-and-format-conversion")
+#
+# The vocabulary names the two permitted operations (resize, format conversion) and their
+# combination, so every truthful outcome has a value. A source that is already in the
+# delivery format and is not resized is `none`; a source that is only re-encoded at the
+# same dimensions is `format-conversion` -- NOT `none`, because the bytes did change.
+#
+# The values are relative to the AUTHORITATIVE SOURCE and the PUBLIC RENDITION: what was
+# done to the source to produce what the site publishes. `resize` alone means the pixels
+# were scaled but the encoding is unchanged; `format-conversion` alone means the encoding
+# changed but the dimensions are unchanged.
+RIGHTS_ALLOWED_TRANSFORMATIONS = (
+    "none",
+    "resize",
+    "format-conversion",
+    "resize-and-format-conversion",
+)
+
+
+# The language codes Creative Commons publishes deeds in.
+#
+# Mirrors CC_DEED_LANGUAGES in apps/api/src/lib/cc-licence.ts and
+# apps/web/src/lib/licenceCredit.ts. All three parsers must agree on which
+# licence URIs are real.
+CC_DEED_LANGUAGES = frozenset({
+    "ar", "ca", "cs", "da", "de", "el", "en", "es", "eu", "fi", "fr",
+    "he", "hi", "hr", "hu", "id", "it", "ja", "ko", "lt", "lv", "mx",
+    "nl", "no", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "tr", "uk",
+    "zh", "zh-hans", "zh-hant",
+})
 
 
 def _rights_licence_of(statement):
@@ -118,15 +146,67 @@ def _rights_licence_of(statement):
     """
     if not statement:
         return None
-    u = statement.strip().lower().rstrip("/")
-    if "/publicdomain/mark/" in u:
-        return "pdm"
-    if "/publicdomain/zero/" in u:
-        return "cc0"
-    m = re.search(r"/licenses/([a-z-]+)/", u)
+    u = statement.strip().lower()
+
+    # The HOST is checked, not just the path.
+    #
+    # The API publishes this URI as a link in the public credit line. A URI
+    # that merely contains the right path fragment on the wrong host is not a
+    # licence -- "https://evil.example/licenses/by-sa/3.0/" would otherwise
+    # pass here and then be refused at publish time, which is exactly the
+    # disagreement this checker exists to prevent.
+    #
+    # The API requires https and the creativecommons.org host. This checker
+    # requires the same, so a record that passes here is publishable.
+    if not u.startswith("https://"):
+        return None
+    m = re.match(r"^https://(?:www\.)?creativecommons\.org/", u)
     if not m:
         return None
-    tokens = set(m.group(1).split("-"))
+    # The path keeps its leading slash, so the patterns below can start with
+    # one. The hostname match above consumes the slash that follows the
+    # host, so it is put back.
+    rest = "/" + u[m.end():].rstrip("/")
+
+    # The DEED form carries a language: ".../licenses/by-sa/3.0/deed.en".
+    #
+    # Creative Commons publishes deeds in a fixed set of languages, and the
+    # deed form is what an operator copies when they take the licence link
+    # from a Commons file page -- so refusing it would refuse the NORMAL
+    # case.
+    #
+    # The language list is closed, not "any alphabetic suffix": an open rule
+    # would accept "/licenses/by-sa/3.0/deed.evil", which is not a deed
+    # Creative Commons published.
+    #
+    # There is NO bare language form ("/licenses/by-sa/3.0/de/"). The API's
+    # parser does not accept it either, and a URI that one side accepts and
+    # the other refuses fails at publish time.
+    deed = re.fullmatch(r"(.*)/deed\.([a-z-]+)", rest)
+    if deed:
+        rest, deed_lang = deed.group(1), deed.group(2)
+        if deed_lang not in CC_DEED_LANGUAGES:
+            return None
+
+    if re.fullmatch(r"/publicdomain/mark/1\.0", rest):
+        return "pdm"
+    if re.fullmatch(r"/publicdomain/zero/1\.0", rest):
+        return "cc0"
+
+    m = re.fullmatch(r"/licenses/([a-z-]+)/([0-9.]+)", rest)
+    if not m:
+        return None
+    family, version = m.group(1), m.group(2)
+
+    # The VERSION must be one Creative Commons actually publishes. Everything
+    # else 404s, and a licence URI that resolves to nothing is a broken link
+    # and a false fact.
+    if not _CC_PUBLISHED_VERSIONS.get(family):
+        return None
+    if version not in _CC_PUBLISHED_VERSIONS[family]:
+        return None
+
+    tokens = set(family.split("-"))
     if not tokens <= {"by", "sa", "nc", "nd"}:
         return None
     # A licence with neither NC nor ND is freely redistributable; the rest keep their own name.
@@ -135,6 +215,19 @@ def _rights_licence_of(statement):
     if tokens <= {"by", "sa"}:
         return "by-sa"
     return "-".join(sorted(tokens))
+
+
+# The licence versions Creative Commons actually publishes. Everything else
+# 404s at creativecommons.org.
+_CC_PUBLISHED_VERSIONS = {
+    "by": {"1.0", "2.0", "2.5", "3.0", "4.0"},
+    "by-sa": {"1.0", "2.0", "2.5", "3.0", "4.0"},
+    "by-nc": {"1.0", "2.0", "2.5", "3.0", "4.0"},
+    "by-nd": {"1.0", "2.0", "2.5", "3.0", "4.0"},
+    "by-nc-sa": {"1.0", "2.0", "2.5", "3.0", "4.0"},
+    "by-nc-nd": {"1.0", "2.0", "2.5", "3.0", "4.0"},
+    "by-nd-nc": {"1.0", "2.0", "2.5", "3.0", "4.0"},
+}
 
 
 class Report:
@@ -185,8 +278,12 @@ def check_rights(rec, rep):
         if r is None:
             continue
         # 1. the four facts §7 requires, stored with the scan
+        #
+        # A fact that is only WHITESPACE does not count. `if not r.get(f)`
+        # accepted "   ", so a record could pass the checker with a blank
+        # credit line and then be refused at publish time.
         for f in RIGHTS_REQUIRED_FIELDS:
-            if not r.get(f):
+            if not (r.get(f) or "").strip():
                 rep.err(where, f"a scan must store '{f}' (rights_statement, source_url, institution, credit)")
 
         stmt = (r.get("statement") or "").strip()
@@ -204,16 +301,26 @@ def check_rights(rec, rep):
                            "Public Domain Mark 1.0, CC0 1.0, CC BY or CC BY-SA, any version")
             continue
 
-        # 3. a BY-SA scan is shown unmodified, and says so
+        # 3. the declared transformations must be in the vocabulary.
+        #
+        # The vocabulary is checked for EVERY family, not only BY-SA. A CC BY
+        # scan that declared "cropped" passed the checker here and was
+        # refused by the API -- the same disagreement this checker exists to
+        # prevent. The DECLARATION is also required for every family: a scan
+        # whose transformation was not declared cannot be shown lawfully.
+        tr = (r.get("transformations") or "").strip().lower()
+        if not tr:
+            allowed = ", ".join(f"'{t}'" for t in RIGHTS_ALLOWED_TRANSFORMATIONS)
+            rep.err(where, f"a scan must declare its transformations ({allowed}); "
+                           "an undeclared transformation cannot be shown")
+        elif tr not in RIGHTS_ALLOWED_TRANSFORMATIONS:
+            rep.err(where, f"transformations '{tr}' are not allowed on an archival scan: resizing and format "
+                           "conversion are, cropping, retouching and overlays are not")
+
+        # 4. a BY-SA scan must RECORD its share-alike obligation, so it can
+        #    travel with the image. The transformation vocabulary was already
+        #    checked above, for every family.
         if fam == "by-sa":
-            tr = (r.get("transformations") or "").strip().lower()
-            if not tr:
-                rep.err(where, "a BY-SA scan must declare its transformations ('none', 'resize' or "
-                               "'resize-and-format-conversion'); it must be shown unmodified")
-            elif tr not in RIGHTS_ALLOWED_TRANSFORMATIONS:
-                rep.err(where, f"transformations '{tr}' are not allowed on a BY-SA scan: resizing and format "
-                               "conversion are, cropping, retouching and overlays are not")
-            # the share-alike obligation is recorded, so it can travel with the image
             if not (r.get("share_alike") or "").strip():
                 rep.err(where, "a BY-SA scan must record its share-alike obligation ('share_alike')")
 

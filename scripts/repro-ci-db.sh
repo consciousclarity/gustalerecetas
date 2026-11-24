@@ -692,6 +692,17 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/0070_media_rights_fields.sql" > 
   || { echo "  FAILED: 0070"; grep -E 'ERROR' /tmp/repro_0070.log | head -8; fail=1; }
 grep -E 'MEDIA_RIGHTS_PROOFS' /tmp/repro_0070.log | tail -1 || true
 
+# The Atlas content batch.
+#
+# It runs LAST because it is a CONTENT migration: it reads the schema
+# The archival scan declarations. Two nullable columns on `media`, so the
+# API can record which transformation was applied to a BY-SA scan and the
+# share-alike obligation that travels with it.
+step "the archival scan declarations"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0072_media_rights_declarations.sql" > /tmp/repro_0072.log 2>&1 \
+  || { echo "  FAILED: 0072"; grep -E 'ERROR' /tmp/repro_0072.log | head -8; fail=1; }
+grep -E 'MEDIA_RIGHTS_DECLARATIONS_PROOFS' /tmp/repro_0072.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

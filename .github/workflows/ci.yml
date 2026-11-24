@@ -1600,6 +1600,23 @@ jobs:
             -f db/migrations/0070_media_rights_fields.sql 2>&1 | tee /tmp/m0070.log
           bash scripts/check-ci-markers.sh "the media rights fields" "MEDIA_RIGHTS_PROOFS" /tmp/m0070.log
 
+
+      # 0072 adds the two BY-SA declarations to `media`: which allowed
+      # transformation was applied to an archival scan, and the share-alike
+      # obligation that travels with it. The owner's ruling of 2026-11-24
+      # allows resizing and format conversion and refuses cropping,
+      # retouching and overlays, so the site has to record which it did.
+      #
+      # It writes NO ledger row (docs/RULES.md Rule 1a). The apply
+      # procedure writes that row, with the file's SHA-256, and then runs
+      # scripts/check-live-ledger.py --live.
+      - name: Add the archival scan declarations
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/0072_media_rights_declarations.sql 2>&1 | tee /tmp/m0072.log
+          bash scripts/check-ci-markers.sh "the archival scan declarations" "MEDIA_RIGHTS_DECLARATIONS_PROOFS" /tmp/m0072.log
+
       - name: Assert the atlas backfill per dish
         run: |
           set -o pipefail
