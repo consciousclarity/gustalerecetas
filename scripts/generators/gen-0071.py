@@ -57,6 +57,15 @@ def source_uuid(slug):
 out = []
 W = out.append
 
+# ===================================================================== transaction
+# The checked-in 0071 SQL opens a transaction. The generator must emit one
+# too, or a regenerated file would lose its atomicity and a mid-file
+# failure would leave earlier statements committed. psql's ON_ERROR_STOP
+# makes the whole script abort on the first error inside the transaction,
+# and the COMMIT below is only reached when every statement succeeded.
+W(r"\set ON_ERROR_STOP on")
+W("BEGIN;")
+
 # ===================================================================== header
 W("""-- 0071_atlas_publication_batch.sql
 --
@@ -103,11 +112,14 @@ W("""-- 0071_atlas_publication_batch.sql
 --   columns are then re-rendered from the sentences exactly as the
 --   trigger would, so the rendered value and the model agree.
 --
--- NOTHING IS DELETED THAT IS NOT REPLACED. The only DELETE statements
--- below remove rows this same file re-inserts with the intended
--- values: the nasi-goreng sentence rows, the nasi-goreng 'steaming'
--- technique row, and the five old family memberships. No dish, family,
--- lineage or source is deleted.
+-- NOTHING IS DELETED THAT IS NOT REPLACED. The only DELETE statement
+-- below removes the nasi-goreng 'steaming' technique row, which the
+-- same file replaces with 'stir-frying'. No dish, family, lineage,
+-- source or sentence is deleted. The nasi-goreng sentences are updated
+-- IN PLACE, because deleting them would cascade away the 63 rows in
+-- description_sentence_translations. The six family memberships are
+-- upserted, not deleted and re-inserted, so their membership ids
+-- survive.
 --
 -- THE THREE RECORDS THIS FILE DOES NOT TOUCH
 --   moussaka-greek, the moussaka family and layered-baked-casserole
@@ -362,24 +374,44 @@ W("""-- =====================================================================
 --   aromatic and smoky flavour'. None of those appears in any
 --   qualifying source, so none is carried. They are recorded in the
 --   writer's gaps, not deleted as false.
-
-DELETE FROM description_sentences s
-  USING dishes d
- WHERE s.dish_id = d.id
-   AND d.slug = 'nasi-goreng'
-   AND s.field IN ('short','long')
-   AND s.locale = 'en';
+--
+-- WHY THERE IS NO DELETE
+--   On live, nasi-goreng's 7 English sentences carry 63 rows in
+--   description_sentence_translations, and that table's foreign key
+--   to description_sentences(id) is ON DELETE CASCADE. A DELETE of
+--   those sentences therefore DESTROYS the 63 translations and
+--   restores none of them: the dish would silently lose every
+--   translated sentence it has.
+--
+--   So the sentences are updated in place. The natural key
+--   description_sentences_unique is
+--     UNIQUE NULLS NOT DISTINCT (dish_id, field, locale, position)
+--   which lets the row keep its id -- and everything that links to
+--   that id -- while its text is replaced. The UPDATE below writes
+--   the researched prose over the same slots.
+--
+--   When the text of a sentence changes, its anchor_status drops
+--   from 'full' to 'partial': the sentence is still there and still
+--   referenced, but its claim coverage no longer matches its wording
+--   and needs editorial review. The translation trigger from
+--   migration 0026 marks the linked translations stale, so the API
+--   falls back to English for them until a translator refreshes them.
 """)
-for i, s in enumerate(intro_s[:1], start=1):
-    W("INSERT INTO description_sentences (dish_id, field, locale, position, text)\n"
-      "SELECT d.id, 'short', 'en', %d, %s\n  FROM dishes d WHERE d.slug = 'nasi-goreng';"
-      % (i, q(s)))
-W("")
-W("-- The long sentences. Ten of them, in order.")
-for i, s in enumerate(about_s, start=1):
-    W("INSERT INTO description_sentences (dish_id, field, locale, position, text)\n"
-      "SELECT d.id, 'long', 'en', %d, %s\n  FROM dishes d WHERE d.slug = 'nasi-goreng';"
-      % (i, q(s)))
+
+for field, sentences in (("short", intro_s[:1]), ("long", about_s)):
+    for i, s in enumerate(sentences, start=1):
+        W(f"""INSERT INTO description_sentences AS existing
+       (dish_id, field, locale, position, text)
+SELECT d.id, '{field}', 'en', {i}, {q(s)}
+  FROM dishes d
+ WHERE d.slug = 'nasi-goreng'
+ON CONFLICT (dish_id, field, locale, position) DO UPDATE
+   SET text = EXCLUDED.text,
+       anchor_status = CASE
+         WHEN existing.anchor_status = 'full' THEN 'partial'
+         ELSE existing.anchor_status
+       END
+ WHERE existing.text IS DISTINCT FROM EXCLUDED.text;""")
 W("")
 
 # ================================================================== SECTION 2
@@ -500,7 +532,12 @@ W("INSERT INTO sources (id, source_type, title, authors, year, publisher, url,")
 W("                     archive_name, archive_catalog_id, citation_text,")
 W("                     language, reliability, created_by, source_class)")
 W("VALUES")
-W(",\n".join(src_vals) + ";")
+# ON CONFLICT (id) DO NOTHING: the ids are deterministic uuid5 values over
+# the source slug, so a second apply collides on the primary key. The
+# guard makes the re-apply a no-op. DO NOTHING, not DO UPDATE: the source
+# row is a citation, and rewriting it on re-apply would silently change
+# a published attribution.
+W(",\n".join(src_vals) + "\nON CONFLICT (id) DO NOTHING;")
 W("")
 
 # ================================================================== SECTION 4
@@ -541,7 +578,11 @@ SELECT d.id, %d, %s, %d, %s, %s, s.id, %s, %s, %s, %s, %s, %s, %s, %s,
        '[]'::jsonb, '[]'::jsonb
   FROM dishes d
   JOIN sources s ON s.id = %s::uuid
- WHERE d.slug = 'nasi-goreng';""" % (
+ WHERE d.slug = 'nasi-goreng'
+-- dish_journey_beats is UNIQUE on (dish_id, sequence), so a second apply
+-- collides. DO NOTHING keeps the original beat ids (and anything that
+-- links to them) instead of raising duplicate_key.
+ON CONFLICT (dish_id, sequence) DO NOTHING;""" % (
         c["sequence"], c["title"],
         c["sequence"],
         q(c["place_name"]),
@@ -673,6 +714,13 @@ W("""-- =====================================================================
 -- membership is dish_lineages, and that is what this migration
 -- writes in Section 6.
 
+-- WHY THERE IS A CHANGE PREDICATE
+--   Without it, a re-apply rewrites the row with identical values and
+--   bumps updated_at, so the lineage's modification time would move on
+--   every run even though nothing changed. The predicate below makes
+--   the UPDATE write only when the prose would actually differ, so a
+--   second apply is a true no-op.
+
 UPDATE lineages l
    SET short_description = %s,
        long_description = %s,
@@ -681,7 +729,17 @@ UPDATE lineages l
        uncertainty_note = %s,
        cultural_practice_note = %s,
        updated_at = now()
- WHERE l.slug = 'stuffed-leaves';""" % (
+ WHERE l.slug = 'stuffed-leaves'
+   AND (l.short_description, l.long_description, l.concept_summary,
+        l.origin_summary, l.uncertainty_note, l.cultural_practice_note)
+       IS DISTINCT FROM
+       (%s::text, %s::text, %s::text, %s::text, %s::text, %s::text);""" % (
+    q(one(slr["short_description"])),
+    q("\n\n".join(texts(slr["long_description"]))),
+    q("\n\n".join(texts(slr["concept_summary"]))),
+    q("\n\n".join(texts(slr["origin_summary"]))),
+    q(one(slr["uncertainty_note"])),
+    q(one(slr["cultural_practice_note"])),
     q(one(slr["short_description"])),
     q("\n\n".join(texts(slr["long_description"]))),
     q("\n\n".join(texts(slr["concept_summary"]))),
@@ -796,7 +854,12 @@ VALUES (
   %s,
   '[]'::jsonb,
   150
-);""" % (
+)
+-- ON CONFLICT (slug) DO NOTHING: the slug is the lineage's natural key, so
+-- a second apply collides on it. DO NOTHING, not DO UPDATE: the prose of a
+-- published lineage is not silently rewritten by a re-apply. The UPDATE
+-- block in Section 6 is the deliberate way this lineage's prose changes.
+ON CONFLICT (slug) DO NOTHING;""" % (
     q(lin["name"]),
     q(one(fr["short_description"])),
     q("\n\n".join(texts(fr["concept_summary"])) + "\n\n"
@@ -896,31 +959,25 @@ W("""-- =====================================================================
 --   fried-rice-spread lineage instead, written in Section 8.
 """)
 
-W("""-- Step 1: the six old memberships go.
+W("""-- Step 1: the six dishes move into fried-rice.
 --
 -- nasi-goreng is IN this list, and that is deliberate.
 --
--- On live, nasi-goreng is already a member of the fried-rice family
--- and this DELETE is a no-op for it: the row it removes is the one it
--- already has, and Step 2 puts it straight back.
---
+-- On live, nasi-goreng is already a member of the fried-rice family.
 -- On a chain-built database, nasi-goreng sits in 'rice-dish' instead
--- -- the reference migration files it under Rice Dish -- and the
--- DELETE is what moves it. Without nasi-goreng in this list, the
+-- -- the reference migration files it under Rice Dish -- and this
+-- statement is what moves it. Without nasi-goreng in this list, the
 -- chain database would keep it in rice-dish while live keeps it in
 -- fried-rice, and the two would not converge.
 --
--- The delete is by DISH, not by family, so it removes whatever
--- membership the dish has, wherever it is.
-
-DELETE FROM dish_dish_families df
-  USING dishes d
- WHERE df.dish_id = d.id
-   AND d.slug IN ('nasi-goreng','fried-rice','american-fried-rice',
-                  'burmese-fried-rice','javanese-fried-rice','java-rice');
-""")
-
-W("""-- Step 2: the six new memberships go in.
+-- WHY THIS IS AN UPSERT AND NOT A DELETE PLUS AN INSERT
+--   A DELETE of the membership row and a fresh INSERT would give the
+--   six dishes new membership ids on every apply, and would churn the
+--   rows on a re-apply even when nothing changed. The upsert below
+--   moves the dish in place: it keeps the membership row, and it only
+--   writes when the result would actually differ. The conflict target
+--   is dish_id, because that is the unique key that enforces one
+--   family per dish -- a target of (dish_id, value_id) would miss it.
 --
 -- provenance 'curator-verified', because these rows are a curator's
 -- decision and not a carry-over of a Wikidata class. The rows being
@@ -932,14 +989,21 @@ W("""-- Step 2: the six new memberships go in.
 -- one it is filed under, and every one of these six had
 -- is_primary = true in its previous family.
 
-INSERT INTO dish_dish_families (dish_id, value_id, is_primary, provenance, status)
+INSERT INTO dish_dish_families AS df
+       (dish_id, value_id, is_primary, provenance, status)
 SELECT d.id, f.id, true, 'curator-verified', 'active'
-  FROM dishes d, dish_families f
+  FROM dishes d
+  JOIN dish_families f ON f.slug = 'fried-rice'
  WHERE d.slug IN ('nasi-goreng','fried-rice','american-fried-rice',
                   'burmese-fried-rice','javanese-fried-rice','java-rice')
-   AND f.slug = 'fried-rice'
-   AND NOT EXISTS (SELECT 1 FROM dish_dish_families df
-                    WHERE df.dish_id = d.id);
+ON CONFLICT (dish_id) DO UPDATE
+   SET value_id = EXCLUDED.value_id,
+       is_primary = EXCLUDED.is_primary,
+       provenance = EXCLUDED.provenance,
+       status = EXCLUDED.status
+ WHERE (df.value_id, df.is_primary, df.provenance, df.status)
+       IS DISTINCT FROM
+       (EXCLUDED.value_id, EXCLUDED.is_primary, EXCLUDED.provenance, EXCLUDED.status);
 """)
 
 # ================================================================== SECTION 10
@@ -1212,7 +1276,12 @@ BEGIN
     RAISE NOTICE '0071 CHECK FAILED: the moussaka family gained members; it is HELD';
   END IF;
 
-  SELECT count(*) INTO v_n FROM dish_families WHERE slug = 'layered-baked-casserole';
+  -- layered-baked-casserole is a LINEAGE, not a family. The check
+  -- below used to query dish_families, which was the wrong table: it
+  -- could never fire on a lineage row, so the guard was dead. The
+  -- remote dry-run script's equivalent read already targets
+  -- `lineages`.
+  SELECT count(*) INTO v_n FROM lineages WHERE slug = 'layered-baked-casserole';
   IF v_n = 0 THEN
     v_pass := v_pass + 1;
   ELSE
@@ -1352,6 +1421,11 @@ W("""-- =====================================================================
 -- The apply procedure writes that row with this file's SHA-256 and
 -- then runs scripts/check-live-ledger.py --live.
 """)
+
+# The COMMIT closes the transaction opened above. Every assertion has
+# already run at this point, so the transaction only commits when the
+# whole batch succeeded.
+W("COMMIT;")
 
 path = "/home/alex/projects/gustale.com/db/migrations/0071_atlas_publication_batch.sql"
 with open(path, "w", encoding="utf-8") as f:

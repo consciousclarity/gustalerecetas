@@ -1,3 +1,5 @@
+\set ON_ERROR_STOP on
+BEGIN;
 -- 0071_atlas_publication_batch.sql
 --
 -- The Atlas publication batch: nasi-goreng, stuffed-leaves, fried-rice.
@@ -43,11 +45,14 @@
 --   columns are then re-rendered from the sentences exactly as the
 --   trigger would, so the rendered value and the model agree.
 --
--- NOTHING IS DELETED THAT IS NOT REPLACED. The only DELETE statements
--- below remove rows this same file re-inserts with the intended
--- values: the nasi-goreng sentence rows, the nasi-goreng 'steaming'
--- technique row, and the five old family memberships. No dish, family,
--- lineage or source is deleted.
+-- NOTHING IS DELETED THAT IS NOT REPLACED. The only DELETE statement
+-- below removes the nasi-goreng 'steaming' technique row, which the
+-- same file replaces with 'stir-frying'. No dish, family, lineage,
+-- source or sentence is deleted. The nasi-goreng sentences are updated
+-- IN PLACE, because deleting them would cascade away the 63 rows in
+-- description_sentence_translations. The six family memberships are
+-- upserted, not deleted and re-inserted, so their membership ids
+-- survive.
 --
 -- THE THREE RECORDS THIS FILE DOES NOT TOUCH
 --   moussaka-greek, the moussaka family and layered-baked-casserole
@@ -76,8 +81,6 @@
 -- AUTHOR: Hermes Agent, for Alejandro
 -- DATE:   2026-11-24
 
-\set ON_ERROR_STOP on
-BEGIN;
 -- =====================================================================
 -- SECTION 0a. THE EIGHT DISHES A CHAIN-BUILT DATABASE DOES NOT HAVE
 -- =====================================================================
@@ -258,49 +261,161 @@ END $$;
 --   aromatic and smoky flavour'. None of those appears in any
 --   qualifying source, so none is carried. They are recorded in the
 --   writer's gaps, not deleted as false.
+--
+-- WHY THERE IS NO DELETE
+--   On live, nasi-goreng's 7 English sentences carry 63 rows in
+--   description_sentence_translations, and that table's foreign key
+--   to description_sentences(id) is ON DELETE CASCADE. A DELETE of
+--   those sentences therefore DESTROYS the 63 translations and
+--   restores none of them: the dish would silently lose every
+--   translated sentence it has.
+--
+--   So the sentences are updated in place. The natural key
+--   description_sentences_unique is
+--     UNIQUE NULLS NOT DISTINCT (dish_id, field, locale, position)
+--   which lets the row keep its id -- and everything that links to
+--   that id -- while its text is replaced. The UPDATE below writes
+--   the researched prose over the same slots.
+--
+--   When the text of a sentence changes, its anchor_status drops
+--   from 'full' to 'partial': the sentence is still there and still
+--   referenced, but its claim coverage no longer matches its wording
+--   and needs editorial review. The translation trigger from
+--   migration 0026 marks the linked translations stale, so the API
+--   falls back to English for them until a translator refreshes them.
 
-DELETE FROM description_sentences s
-  USING dishes d
- WHERE s.dish_id = d.id
-   AND d.slug = 'nasi-goreng'
-   AND s.field IN ('short','long')
-   AND s.locale = 'en';
-
-INSERT INTO description_sentences (dish_id, field, locale, position, text)
+INSERT INTO description_sentences AS existing
+       (dish_id, field, locale, position, text)
 SELECT d.id, 'short', 'en', 1, 'Fried rice with garlic, shallot and chilli, tossed in a wok or frying pan and served with egg, prawns or chicken. '
-  FROM dishes d WHERE d.slug = 'nasi-goreng';
-
--- The long sentences. Ten of them, in order.
-INSERT INTO description_sentences (dish_id, field, locale, position, text)
+  FROM dishes d
+ WHERE d.slug = 'nasi-goreng'
+ON CONFLICT (dish_id, field, locale, position) DO UPDATE
+   SET text = EXCLUDED.text,
+       anchor_status = CASE
+         WHEN existing.anchor_status = 'full' THEN 'partial'
+         ELSE existing.anchor_status
+       END
+ WHERE existing.text IS DISTINCT FROM EXCLUDED.text;
+INSERT INTO description_sentences AS existing
+       (dish_id, field, locale, position, text)
 SELECT d.id, 'long', 'en', 1, 'The dish is rice tossed in a little hot oil with aromatics and seasonings until the grains take on colour and a smokiness, then given a protein, most often egg, chicken or prawns. '
-  FROM dishes d WHERE d.slug = 'nasi-goreng';
-INSERT INTO description_sentences (dish_id, field, locale, position, text)
+  FROM dishes d
+ WHERE d.slug = 'nasi-goreng'
+ON CONFLICT (dish_id, field, locale, position) DO UPDATE
+   SET text = EXCLUDED.text,
+       anchor_status = CASE
+         WHEN existing.anchor_status = 'full' THEN 'partial'
+         ELSE existing.anchor_status
+       END
+ WHERE existing.text IS DISTINCT FROM EXCLUDED.text;
+INSERT INTO description_sentences AS existing
+       (dish_id, field, locale, position, text)
 SELECT d.id, 'long', 'en', 2, 'The method is consistent across Indonesia, while the ingredient list is not: Java carries Semarangan, Javanese, Betawi and Sundanese forms, and Sumatra a form built on rendang. '
-  FROM dishes d WHERE d.slug = 'nasi-goreng';
-INSERT INTO description_sentences (dish_id, field, locale, position, text)
+  FROM dishes d
+ WHERE d.slug = 'nasi-goreng'
+ON CONFLICT (dish_id, field, locale, position) DO UPDATE
+   SET text = EXCLUDED.text,
+       anchor_status = CASE
+         WHEN existing.anchor_status = 'full' THEN 'partial'
+         ELSE existing.anchor_status
+       END
+ WHERE existing.text IS DISTINCT FROM EXCLUDED.text;
+INSERT INTO description_sentences AS existing
+       (dish_id, field, locale, position, text)
 SELECT d.id, 'long', 'en', 3, 'A version with dried anchovies and a red version in Sulawesi are named alongside them. '
-  FROM dishes d WHERE d.slug = 'nasi-goreng';
-INSERT INTO description_sentences (dish_id, field, locale, position, text)
+  FROM dishes d
+ WHERE d.slug = 'nasi-goreng'
+ON CONFLICT (dish_id, field, locale, position) DO UPDATE
+   SET text = EXCLUDED.text,
+       anchor_status = CASE
+         WHEN existing.anchor_status = 'full' THEN 'partial'
+         ELSE existing.anchor_status
+       END
+ WHERE existing.text IS DISTINCT FROM EXCLUDED.text;
+INSERT INTO description_sentences AS existing
+       (dish_id, field, locale, position, text)
 SELECT d.id, 'long', 'en', 4, 'The pan is heated over charcoal, and the standard garnish is crackers and pickles. '
-  FROM dishes d WHERE d.slug = 'nasi-goreng';
-INSERT INTO description_sentences (dish_id, field, locale, position, text)
+  FROM dishes d
+ WHERE d.slug = 'nasi-goreng'
+ON CONFLICT (dish_id, field, locale, position) DO UPDATE
+   SET text = EXCLUDED.text,
+       anchor_status = CASE
+         WHEN existing.anchor_status = 'full' THEN 'partial'
+         ELSE existing.anchor_status
+       END
+ WHERE existing.text IS DISTINCT FROM EXCLUDED.text;
+INSERT INTO description_sentences AS existing
+       (dish_id, field, locale, position, text)
 SELECT d.id, 'long', 'en', 5, 'The commercial logic of the dish is the use of cold or leftover rice rather than its loss. '
-  FROM dishes d WHERE d.slug = 'nasi-goreng';
-INSERT INTO description_sentences (dish_id, field, locale, position, text)
+  FROM dishes d
+ WHERE d.slug = 'nasi-goreng'
+ON CONFLICT (dish_id, field, locale, position) DO UPDATE
+   SET text = EXCLUDED.text,
+       anchor_status = CASE
+         WHEN existing.anchor_status = 'full' THEN 'partial'
+         ELSE existing.anchor_status
+       END
+ WHERE existing.text IS DISTINCT FROM EXCLUDED.text;
+INSERT INTO description_sentences AS existing
+       (dish_id, field, locale, position, text)
 SELECT d.id, 'long', 'en', 6, 'Vendors in Bandung learn the trade by apprenticeship, and name the frying of the rice as the most important part of the work. '
-  FROM dishes d WHERE d.slug = 'nasi-goreng';
-INSERT INTO description_sentences (dish_id, field, locale, position, text)
+  FROM dishes d
+ WHERE d.slug = 'nasi-goreng'
+ON CONFLICT (dish_id, field, locale, position) DO UPDATE
+   SET text = EXCLUDED.text,
+       anchor_status = CASE
+         WHEN existing.anchor_status = 'full' THEN 'partial'
+         ELSE existing.anchor_status
+       END
+ WHERE existing.text IS DISTINCT FROM EXCLUDED.text;
+INSERT INTO description_sentences AS existing
+       (dish_id, field, locale, position, text)
 SELECT d.id, 'long', 'en', 7, 'The name was in ordinary Dutch-language use in the Indies by 1906, listed among everyday food words; five years earlier a reader in Soerabaja could use it as an unglossed household metaphor. '
-  FROM dishes d WHERE d.slug = 'nasi-goreng';
-INSERT INTO description_sentences (dish_id, field, locale, position, text)
+  FROM dishes d
+ WHERE d.slug = 'nasi-goreng'
+ON CONFLICT (dish_id, field, locale, position) DO UPDATE
+   SET text = EXCLUDED.text,
+       anchor_status = CASE
+         WHEN existing.anchor_status = 'full' THEN 'partial'
+         ELSE existing.anchor_status
+       END
+ WHERE existing.text IS DISTINCT FROM EXCLUDED.text;
+INSERT INTO description_sentences AS existing
+       (dish_id, field, locale, position, text)
 SELECT d.id, 'long', 'en', 8, 'In 1924 a Dutch weekly defined it for its readership as fried rice with meat or the flesh of the young coconut, and described it eaten at five in the morning. '
-  FROM dishes d WHERE d.slug = 'nasi-goreng';
-INSERT INTO description_sentences (dish_id, field, locale, position, text)
+  FROM dishes d
+ WHERE d.slug = 'nasi-goreng'
+ON CONFLICT (dish_id, field, locale, position) DO UPDATE
+   SET text = EXCLUDED.text,
+       anchor_status = CASE
+         WHEN existing.anchor_status = 'full' THEN 'partial'
+         ELSE existing.anchor_status
+       END
+ WHERE existing.text IS DISTINCT FROM EXCLUDED.text;
+INSERT INTO description_sentences AS existing
+       (dish_id, field, locale, position, text)
 SELECT d.id, 'long', 'en', 9, 'By 1960 the dish had reached North American kitchens, where an American community cookbook printed a version in its Javanese section for a home kitchen. '
-  FROM dishes d WHERE d.slug = 'nasi-goreng';
-INSERT INTO description_sentences (dish_id, field, locale, position, text)
+  FROM dishes d
+ WHERE d.slug = 'nasi-goreng'
+ON CONFLICT (dish_id, field, locale, position) DO UPDATE
+   SET text = EXCLUDED.text,
+       anchor_status = CASE
+         WHEN existing.anchor_status = 'full' THEN 'partial'
+         ELSE existing.anchor_status
+       END
+ WHERE existing.text IS DISTINCT FROM EXCLUDED.text;
+INSERT INTO description_sentences AS existing
+       (dish_id, field, locale, position, text)
 SELECT d.id, 'long', 'en', 10, 'In 2018 the Indonesian government named the dish a principal cuisine of the country.'
-  FROM dishes d WHERE d.slug = 'nasi-goreng';
+  FROM dishes d
+ WHERE d.slug = 'nasi-goreng'
+ON CONFLICT (dish_id, field, locale, position) DO UPDATE
+   SET text = EXCLUDED.text,
+       anchor_status = CASE
+         WHEN existing.anchor_status = 'full' THEN 'partial'
+         ELSE existing.anchor_status
+       END
+ WHERE existing.text IS DISTINCT FROM EXCLUDED.text;
 
 -- =====================================================================
 -- SECTION 2. nasi-goreng -- THE RENDERED COLUMNS AND THE TECHNIQUE
@@ -479,7 +594,8 @@ VALUES
    'en',
    'secondary',
    'hermes-agent',
-   'S5'::source_class);
+   'S5'::source_class)
+ON CONFLICT (id) DO NOTHING;
 
 -- =====================================================================
 -- SECTION 4. nasi-goreng -- THE SEVEN HISTORY CHAPTERS
@@ -514,7 +630,11 @@ SELECT d.id, 1, 'The Hague', 1888, 'A classified advertisement in the Dutch capi
        '[]'::jsonb, '[]'::jsonb
   FROM dishes d
   JOIN sources s ON s.id = '278923bb-9518-53e3-8b09-6ff50a726997'::uuid
- WHERE d.slug = 'nasi-goreng';
+ WHERE d.slug = 'nasi-goreng'
+-- dish_journey_beats is UNIQUE on (dish_id, sequence), so a second apply
+-- collides. DO NOTHING keeps the original beat ids (and anything that
+-- links to them) instead of raising duplicate_key.
+ON CONFLICT (dish_id, sequence) DO NOTHING;
 -- 2. Served in Batavia's Chinese quarter
 INSERT INTO dish_journey_beats
        (dish_id, sequence, place_name, year_approx, label, confidence,
@@ -524,7 +644,11 @@ SELECT d.id, 2, 'Batavia', 1888, 'An advertisement offers nasi goreng with bamie
        '[]'::jsonb, '[]'::jsonb
   FROM dishes d
   JOIN sources s ON s.id = 'd7da1bfa-d679-5d6f-a035-7527aa2f454f'::uuid
- WHERE d.slug = 'nasi-goreng';
+ WHERE d.slug = 'nasi-goreng'
+-- dish_journey_beats is UNIQUE on (dish_id, sequence), so a second apply
+-- collides. DO NOTHING keeps the original beat ids (and anything that
+-- links to them) instead of raising duplicate_key.
+ON CONFLICT (dish_id, sequence) DO NOTHING;
 -- 3. An unglossed metaphor in Soerabaja
 INSERT INTO dish_journey_beats
        (dish_id, sequence, place_name, year_approx, label, confidence,
@@ -534,7 +658,11 @@ SELECT d.id, 3, 'Soerabaja', 1901, 'A newspaper editorial uses the dish as a hou
        '[]'::jsonb, '[]'::jsonb
   FROM dishes d
   JOIN sources s ON s.id = 'd9567c66-e0ea-5d35-9c18-707ceab20157'::uuid
- WHERE d.slug = 'nasi-goreng';
+ WHERE d.slug = 'nasi-goreng'
+-- dish_journey_beats is UNIQUE on (dish_id, sequence), so a second apply
+-- collides. DO NOTHING keeps the original beat ids (and anything that
+-- links to them) instead of raising duplicate_key.
+ON CONFLICT (dish_id, sequence) DO NOTHING;
 -- 4. Number nine on a Padang menu
 INSERT INTO dish_journey_beats
        (dish_id, sequence, place_name, year_approx, label, confidence,
@@ -544,7 +672,11 @@ SELECT d.id, 4, 'Padang', 1903, 'A Dutch-style restaurant named Tjaij Ting Lau l
        '[]'::jsonb, '[]'::jsonb
   FROM dishes d
   JOIN sources s ON s.id = '38b8009b-b48e-596d-96bb-2642159a0582'::uuid
- WHERE d.slug = 'nasi-goreng';
+ WHERE d.slug = 'nasi-goreng'
+-- dish_journey_beats is UNIQUE on (dish_id, sequence), so a second apply
+-- collides. DO NOTHING keeps the original beat ids (and anything that
+-- links to them) instead of raising duplicate_key.
+ON CONFLICT (dish_id, sequence) DO NOTHING;
 -- 5. A word in the Indies dictionary
 INSERT INTO dish_journey_beats
        (dish_id, sequence, place_name, year_approx, label, confidence,
@@ -554,7 +686,11 @@ SELECT d.id, 5, 'Batavia', 1906, 'A language handbook taught in Batavia lists na
        '[]'::jsonb, '[]'::jsonb
   FROM dishes d
   JOIN sources s ON s.id = '59381a20-9c9d-5abb-9ac1-f20288263c66'::uuid
- WHERE d.slug = 'nasi-goreng';
+ WHERE d.slug = 'nasi-goreng'
+-- dish_journey_beats is UNIQUE on (dish_id, sequence), so a second apply
+-- collides. DO NOTHING keeps the original beat ids (and anything that
+-- links to them) instead of raising duplicate_key.
+ON CONFLICT (dish_id, sequence) DO NOTHING;
 -- 6. Defined for a Dutch readership
 INSERT INTO dish_journey_beats
        (dish_id, sequence, place_name, year_approx, label, confidence,
@@ -564,7 +700,11 @@ SELECT d.id, 6, 'Batavia', 1924, 'A Dutch weekly defines the dish as fried rice 
        '[]'::jsonb, '[]'::jsonb
   FROM dishes d
   JOIN sources s ON s.id = '92cfd0f6-5be8-5157-9fcf-ced293d2fa05'::uuid
- WHERE d.slug = 'nasi-goreng';
+ WHERE d.slug = 'nasi-goreng'
+-- dish_journey_beats is UNIQUE on (dish_id, sequence), so a second apply
+-- collides. DO NOTHING keeps the original beat ids (and anything that
+-- links to them) instead of raising duplicate_key.
+ON CONFLICT (dish_id, sequence) DO NOTHING;
 -- 7. A recipe in an American cookbook
 INSERT INTO dish_journey_beats
        (dish_id, sequence, place_name, year_approx, label, confidence,
@@ -574,7 +714,11 @@ SELECT d.id, 7, 'New York', 1960, 'A community cookbook prints a version for a h
        '[]'::jsonb, '[]'::jsonb
   FROM dishes d
   JOIN sources s ON s.id = 'd6cc2cf7-5cf3-5cd2-8a52-11bae2e9c11b'::uuid
- WHERE d.slug = 'nasi-goreng';
+ WHERE d.slug = 'nasi-goreng'
+-- dish_journey_beats is UNIQUE on (dish_id, sequence), so a second apply
+-- collides. DO NOTHING keeps the original beat ids (and anything that
+-- links to them) instead of raising duplicate_key.
+ON CONFLICT (dish_id, sequence) DO NOTHING;
 
 -- =====================================================================
 -- SECTION 4a. THE SEVEN JOURNEY PLACES -- THE EDITORIAL QUEUE
@@ -686,21 +830,38 @@ WHERE NOT EXISTS (
 -- membership is dish_lineages, and that is what this migration
 -- writes in Section 6.
 
+-- WHY THERE IS A CHANGE PREDICATE
+--   Without it, a re-apply rewrites the row with identical values and
+--   bumps updated_at, so the lineage's modification time would move on
+--   every run even though nothing changed. The predicate below makes
+--   the UPDATE write only when the prose would actually differ, so a
+--   second apply is a true no-op.
+
 UPDATE lineages l
    SET short_description = 'Leaves or vegetables hollowed and filled with grain, meat or herbs, then braised, baked or fried across the Ottoman, Levantine and Balkan foodways.',
        long_description = 'Hans Dernschwam, a German merchant travelling in Istanbul between 1552 and 1555, found dolma and sarma commonly eaten, vine leaves sold for preparing them, a filling made from meat, and the leaves cooked with unripe sour plums. Other records place cabbage sarma on sale in the city in 1640 and on the menu of dinner parties for wealthy men in 1660. Ottoman palace kitchens of the fifteenth to seventeenth centuries are listed as serving stuffed grape leaves, stuffed kebab and stuffed green apples, and stuffed mussels were recorded in the palace from the reign of Suleyman, when a 1539 to 1540 ordinance required sea-food recipes to be written down so that later generations could inherit them. Sultans at Topkapi asked for stuffed cabbage leaves as a mark of power and refinement, because the work was slow and needed many hands, and Selim III, ruling late in the eighteenth century, wrote a poem about cabbage eaten with a sweet.
 
-Vegetables were stuffed beside leaves rather than instead of them. In Cyprus a thirteenth-century Arabic cookbook already lists moussakka, a layered dish of aubergine, potato and minced meat, and scholars there read dishes now called typically Turkish or Greek as Semitic, Persian or Arabic in lineage. Turkish cooking distinguishes a vegetable filled with rice, bulgur, meat, nuts and spice from a leaf rolled around the same materials, and knows a third, meatless version built from rice with onion, currants and pine nuts, whose name calls it false. The Greek meatless vine-leaf parcel is likewise named for orphans and for what means fake, marking the meat recipe as the ordinary one, and is eaten through Lent.',
+The Arabic word mahshi means stuffed, the same sense the Istanbul term dolma took on in the Ottoman era, and an Iraqi cabbage-leaf dish filled with rice was called muzawwarat dolma bil-zeit, a fake cabbage roll with oil. Turkish cooks fill leaves with rice or bulgur and herbs, or with minced lamb and veal, and add a meatless yalancı dolma made from rice with onion, currants and pine nuts. The Greek meatless vine-leaf parcel is called orphans'' dolma, and its name for what means fake marks the meat recipe as the ordinary one; the meatless variation is often tied to Greek Orthodox Lent, while Turkish usage ranks it no way.',
        concept_summary = 'The shared idea is an edible container. A leaf is rolled or a vegetable hollowed, the cavity packed with rice, bulgur, minced meat or a meatless mixture, then cooked slowly until the wrapper softens.
 
 Turkish usage splits it in two: dolma fills fruit and root vegetables, sarma rolls leaves around the filling, and the words were sometimes used for each other. The container is interchangeable and the filling is not.',
-       origin_summary = 'No single birthplace is established. The technique is documented inside the Ottoman world from the sixteenth century and in the Levant from a thirteenth-century Arabic cookbook, and reads best as long parallel development with continuous borrowing.
+       origin_summary = 'No single birthplace is established. Stuffed leaves are recorded in Istanbul in the 1550s, and historians cited by one survey think the preparation took shape after Turkish settlement of Anatolia, in a cuisine mixed from Arabic, Persian, Mediterranean and East European neighbours.
 
-Persian cookery is a documented influence on the Ottoman tradition rather than a demonstrated point of origin: nineteenth-century Turkish cookbooks balance sour against sweet in the filling, a principle credited to Persian practice.',
+Persian cookery is a documented influence, not a demonstrated point of origin: nineteenth-century Turkish cookbooks balance sour against sweet in the filling, a principle credited to Persian practice.',
        uncertainty_note = 'Every dated record used here was read at one remove, through a peer-reviewed source quoting a primary edition, so the earliest attestations remain second-hand. The technique''s starting point is not established, and the record of its spread is one of borrowing rather than of a single transmission.',
        cultural_practice_note = 'The parcel is usually made by several people at once, since the leaves are gathered together and the rolling takes many hands, and the work is passed between generations rather than taught from a written recipe.',
        updated_at = now()
- WHERE l.slug = 'stuffed-leaves';
+ WHERE l.slug = 'stuffed-leaves'
+   AND (l.short_description, l.long_description, l.concept_summary,
+        l.origin_summary, l.uncertainty_note, l.cultural_practice_note)
+       IS DISTINCT FROM
+       ('Leaves or vegetables hollowed and filled with grain, meat or herbs, then braised, baked or fried across the Ottoman, Levantine and Balkan foodways.'::text, 'Hans Dernschwam, a German merchant travelling in Istanbul between 1552 and 1555, found dolma and sarma commonly eaten, vine leaves sold for preparing them, a filling made from meat, and the leaves cooked with unripe sour plums. Other records place cabbage sarma on sale in the city in 1640 and on the menu of dinner parties for wealthy men in 1660. Ottoman palace kitchens of the fifteenth to seventeenth centuries are listed as serving stuffed grape leaves, stuffed kebab and stuffed green apples, and stuffed mussels were recorded in the palace from the reign of Suleyman, when a 1539 to 1540 ordinance required sea-food recipes to be written down so that later generations could inherit them. Sultans at Topkapi asked for stuffed cabbage leaves as a mark of power and refinement, because the work was slow and needed many hands, and Selim III, ruling late in the eighteenth century, wrote a poem about cabbage eaten with a sweet.
+
+The Arabic word mahshi means stuffed, the same sense the Istanbul term dolma took on in the Ottoman era, and an Iraqi cabbage-leaf dish filled with rice was called muzawwarat dolma bil-zeit, a fake cabbage roll with oil. Turkish cooks fill leaves with rice or bulgur and herbs, or with minced lamb and veal, and add a meatless yalancı dolma made from rice with onion, currants and pine nuts. The Greek meatless vine-leaf parcel is called orphans'' dolma, and its name for what means fake marks the meat recipe as the ordinary one; the meatless variation is often tied to Greek Orthodox Lent, while Turkish usage ranks it no way.'::text, 'The shared idea is an edible container. A leaf is rolled or a vegetable hollowed, the cavity packed with rice, bulgur, minced meat or a meatless mixture, then cooked slowly until the wrapper softens.
+
+Turkish usage splits it in two: dolma fills fruit and root vegetables, sarma rolls leaves around the filling, and the words were sometimes used for each other. The container is interchangeable and the filling is not.'::text, 'No single birthplace is established. Stuffed leaves are recorded in Istanbul in the 1550s, and historians cited by one survey think the preparation took shape after Turkish settlement of Anatolia, in a cuisine mixed from Arabic, Persian, Mediterranean and East European neighbours.
+
+Persian cookery is a documented influence, not a demonstrated point of origin: nineteenth-century Turkish cookbooks balance sour against sweet in the filling, a principle credited to Persian practice.'::text, 'Every dated record used here was read at one remove, through a peer-reviewed source quoting a primary edition, so the earliest attestations remain second-hand. The technique''s starting point is not established, and the record of its spread is one of borrowing rather than of a single transmission.'::text, 'The parcel is usually made by several people at once, since the leaves are gathered together and the rolling takes many hands, and the work is passed between generations rather than taught from a written recipe.'::text);
 
 -- =====================================================================
 -- SECTION 6. stuffed-leaves -- THE FOUR NEW MEMBERS
@@ -827,7 +988,12 @@ The 1911 American cookbook is the earliest record here that carries the name, an
   'The method suits a household or a stall, because the rice is cooked before it is fried. It appears in a home kitchen, in a cookbook''s index, and as a main course in a set of banquet menus.',
   '[]'::jsonb,
   150
-);
+)
+-- ON CONFLICT (slug) DO NOTHING: the slug is the lineage's natural key, so
+-- a second apply collides on it. DO NOTHING, not DO UPDATE: the prose of a
+-- published lineage is not silently rewritten by a re-apply. The UPDATE
+-- block in Section 6 is the deliberate way this lineage's prose changes.
+ON CONFLICT (slug) DO NOTHING;
 
 -- =====================================================================
 -- SECTION 8. fried-rice-spread -- THE EIGHT MEMBERS
@@ -851,50 +1017,50 @@ The 1911 American cookbook is the earliest record here that carries the name, an
 -- five dishes Alejandro named. Moving these three as well would put
 -- eight members in the family when the family was planned for six.
 
--- fried-rice -- m-fried-rice (ancestor)
+-- fried-rice -- m-fried-rice (cousin)
 INSERT INTO dish_lineages (dish_id, lineage_id, role, explanation,
                             changed_elements, confidence_level, sort_order)
-SELECT d.id, l.id, 'ancestor', 'The plain form: cooked rice fried with egg and aromatics, printed in 1911 under two regional names, Chinese Style and Canton Style.', '[]'::jsonb, 'documented', 10
+SELECT d.id, l.id, 'cousin', 'The plain form: cooked rice fried with egg and aromatics, printed in 1911 under two regional names, Chinese Style and Canton Style.', '["ingredient"]'::jsonb, 'possible', 10
   FROM dishes d, lineages l
  WHERE d.slug = 'fried-rice' AND l.slug = 'fried-rice-spread'
    AND NOT EXISTS (SELECT 1 FROM dish_lineages dl
                     WHERE dl.dish_id = d.id AND dl.lineage_id = l.id);
--- nasi-goreng -- m-nasi-goreng (diaspora_adaptation)
+-- nasi-goreng -- m-nasi-goreng (cousin)
 INSERT INTO dish_lineages (dish_id, lineage_id, role, explanation,
                             changed_elements, confidence_level, sort_order)
-SELECT d.id, l.id, 'diaspora_adaptation', 'Rice fried in a hot pan with egg and aromatics, the method of the recorded Chinese recipes. No source read here documents the Indonesian form.', '["ingredient"]'::jsonb, 'possible', 8
+SELECT d.id, l.id, 'cousin', 'Rice fried in a hot pan with egg and aromatics, as in the recorded Chinese recipes; a Javanese manuscript names a fried rice, and no source read links the two.', '["ingredient"]'::jsonb, 'possible', 8
   FROM dishes d, lineages l
  WHERE d.slug = 'nasi-goreng' AND l.slug = 'fried-rice-spread'
    AND NOT EXISTS (SELECT 1 FROM dish_lineages dl
                     WHERE dl.dish_id = d.id AND dl.lineage_id = l.id);
--- american-fried-rice -- m-american-fried-rice (regional_variant)
+-- american-fried-rice -- m-american-fried-rice (technique_relative)
 INSERT INTO dish_lineages (dish_id, lineage_id, role, explanation,
                             changed_elements, confidence_level, sort_order)
-SELECT d.id, l.id, 'regional_variant', 'The same method reached in the United States, where it is printed in English as fried rice. The Thai name comes from the live record, not from a source here.', '["ingredient"]'::jsonb, 'possible', 7
+SELECT d.id, l.id, 'technique_relative', 'Fried rice printed in English in the United States, using the same pan method. The Thai name comes from the live record, not from a source here.', '["ingredient"]'::jsonb, 'possible', 7
   FROM dishes d, lineages l
  WHERE d.slug = 'american-fried-rice' AND l.slug = 'fried-rice-spread'
    AND NOT EXISTS (SELECT 1 FROM dish_lineages dl
                     WHERE dl.dish_id = d.id AND dl.lineage_id = l.id);
--- javanese-fried-rice -- m-javanese-fried-rice (regional_variant)
+-- javanese-fried-rice -- m-javanese-fried-rice (technique_relative)
 INSERT INTO dish_lineages (dish_id, lineage_id, role, explanation,
                             changed_elements, confidence_level, sort_order)
-SELECT d.id, l.id, 'regional_variant', 'The same pan method in Java. No source read here documents this form, so its seasoning is not described.', '["ingredient"]'::jsonb, 'possible', 6
+SELECT d.id, l.id, 'technique_relative', 'Rice fried in a pan in Java. No source read here documents this form, so its seasoning is not described.', '["ingredient"]'::jsonb, 'possible', 6
   FROM dishes d, lineages l
  WHERE d.slug = 'javanese-fried-rice' AND l.slug = 'fried-rice-spread'
    AND NOT EXISTS (SELECT 1 FROM dish_lineages dl
                     WHERE dl.dish_id = d.id AND dl.lineage_id = l.id);
--- yin-yang-fried-rice -- m-yin-yang-fried-rice (regional_variant)
+-- yin-yang-fried-rice -- m-yin-yang-fried-rice (technique_relative)
 INSERT INTO dish_lineages (dish_id, lineage_id, role, explanation,
                             changed_elements, confidence_level, sort_order)
-SELECT d.id, l.id, 'regional_variant', 'The same method in Chinese cooking. No source read here documents the two-tone form, so its presentation is not described.', '["ingredient"]'::jsonb, 'possible', 5
+SELECT d.id, l.id, 'technique_relative', 'Rice fried in a pan in Chinese cooking. No source read here documents the two-tone form, so its presentation is not described.', '["ingredient"]'::jsonb, 'possible', 5
   FROM dishes d, lineages l
  WHERE d.slug = 'yin-yang-fried-rice' AND l.slug = 'fried-rice-spread'
    AND NOT EXISTS (SELECT 1 FROM dish_lineages dl
                     WHERE dl.dish_id = d.id AND dl.lineage_id = l.id);
--- burmese-fried-rice -- m-burmese-fried-rice (regional_variant)
+-- burmese-fried-rice -- m-burmese-fried-rice (technique_relative)
 INSERT INTO dish_lineages (dish_id, lineage_id, role, explanation,
                             changed_elements, confidence_level, sort_order)
-SELECT d.id, l.id, 'regional_variant', 'The same method with a seasoning of its own. No source read here documents the Burmese form, so its ingredients are not described.', '["ingredient"]'::jsonb, 'possible', 4
+SELECT d.id, l.id, 'technique_relative', 'Rice fried in a pan, with a seasoning of its own. No source read here documents the Burmese form, so its ingredients are not described.', '["ingredient"]'::jsonb, 'possible', 4
   FROM dishes d, lineages l
  WHERE d.slug = 'burmese-fried-rice' AND l.slug = 'fried-rice-spread'
    AND NOT EXISTS (SELECT 1 FROM dish_lineages dl
@@ -902,7 +1068,7 @@ SELECT d.id, l.id, 'regional_variant', 'The same method with a seasoning of its 
 -- java-rice -- m-java-rice (cousin)
 INSERT INTO dish_lineages (dish_id, lineage_id, role, explanation,
                             changed_elements, confidence_level, sort_order)
-SELECT d.id, l.id, 'cousin', 'Rice as the carrier, in the 1973 household book that prints fried rice under the name bhune hue chawal with rice, garlic and salt.', '["ingredient"]'::jsonb, 'possible', 3
+SELECT d.id, l.id, 'cousin', 'Rice as the carrier rather than the method. The name printed for it is the Filipino one; its seasoning is not described.', '["ingredient"]'::jsonb, 'possible', 3
   FROM dishes d, lineages l
  WHERE d.slug = 'java-rice' AND l.slug = 'fried-rice-spread'
    AND NOT EXISTS (SELECT 1 FROM dish_lineages dl
@@ -953,30 +1119,25 @@ SELECT d.id, l.id, 'technique_relative', 'Noodles in the place of the grain, in 
 --   is not added to the family here; it is a member of the
 --   fried-rice-spread lineage instead, written in Section 8.
 
--- Step 1: the six old memberships go.
+-- Step 1: the six dishes move into fried-rice.
 --
 -- nasi-goreng is IN this list, and that is deliberate.
 --
--- On live, nasi-goreng is already a member of the fried-rice family
--- and this DELETE is a no-op for it: the row it removes is the one it
--- already has, and Step 2 puts it straight back.
---
+-- On live, nasi-goreng is already a member of the fried-rice family.
 -- On a chain-built database, nasi-goreng sits in 'rice-dish' instead
--- -- the reference migration files it under Rice Dish -- and the
--- DELETE is what moves it. Without nasi-goreng in this list, the
+-- -- the reference migration files it under Rice Dish -- and this
+-- statement is what moves it. Without nasi-goreng in this list, the
 -- chain database would keep it in rice-dish while live keeps it in
 -- fried-rice, and the two would not converge.
 --
--- The delete is by DISH, not by family, so it removes whatever
--- membership the dish has, wherever it is.
-
-DELETE FROM dish_dish_families df
-  USING dishes d
- WHERE df.dish_id = d.id
-   AND d.slug IN ('nasi-goreng','fried-rice','american-fried-rice',
-                  'burmese-fried-rice','javanese-fried-rice','java-rice');
-
--- Step 2: the six new memberships go in.
+-- WHY THIS IS AN UPSERT AND NOT A DELETE PLUS AN INSERT
+--   A DELETE of the membership row and a fresh INSERT would give the
+--   six dishes new membership ids on every apply, and would churn the
+--   rows on a re-apply even when nothing changed. The upsert below
+--   moves the dish in place: it keeps the membership row, and it only
+--   writes when the result would actually differ. The conflict target
+--   is dish_id, because that is the unique key that enforces one
+--   family per dish -- a target of (dish_id, value_id) would miss it.
 --
 -- provenance 'curator-verified', because these rows are a curator's
 -- decision and not a carry-over of a Wikidata class. The rows being
@@ -988,14 +1149,21 @@ DELETE FROM dish_dish_families df
 -- one it is filed under, and every one of these six had
 -- is_primary = true in its previous family.
 
-INSERT INTO dish_dish_families (dish_id, value_id, is_primary, provenance, status)
+INSERT INTO dish_dish_families AS df
+       (dish_id, value_id, is_primary, provenance, status)
 SELECT d.id, f.id, true, 'curator-verified', 'active'
-  FROM dishes d, dish_families f
+  FROM dishes d
+  JOIN dish_families f ON f.slug = 'fried-rice'
  WHERE d.slug IN ('nasi-goreng','fried-rice','american-fried-rice',
                   'burmese-fried-rice','javanese-fried-rice','java-rice')
-   AND f.slug = 'fried-rice'
-   AND NOT EXISTS (SELECT 1 FROM dish_dish_families df
-                    WHERE df.dish_id = d.id);
+ON CONFLICT (dish_id) DO UPDATE
+   SET value_id = EXCLUDED.value_id,
+       is_primary = EXCLUDED.is_primary,
+       provenance = EXCLUDED.provenance,
+       status = EXCLUDED.status
+ WHERE (df.value_id, df.is_primary, df.provenance, df.status)
+       IS DISTINCT FROM
+       (EXCLUDED.value_id, EXCLUDED.is_primary, EXCLUDED.provenance, EXCLUDED.status);
 
 -- =====================================================================
 -- SECTION 10. THE ASSERTIONS
@@ -1254,7 +1422,12 @@ BEGIN
     RAISE NOTICE '0071 CHECK FAILED: the moussaka family gained members; it is HELD';
   END IF;
 
-  SELECT count(*) INTO v_n FROM dish_families WHERE slug = 'layered-baked-casserole';
+  -- layered-baked-casserole is a LINEAGE, not a family. The check
+  -- below used to query dish_families, which was the wrong table: it
+  -- could never fire on a lineage row, so the guard was dead. The
+  -- remote dry-run script's equivalent read already targets
+  -- `lineages`.
+  SELECT count(*) INTO v_n FROM lineages WHERE slug = 'layered-baked-casserole';
   IF v_n = 0 THEN
     v_pass := v_pass + 1;
   ELSE
@@ -1383,7 +1556,6 @@ BEGIN
   END IF;
 END $$;
 
-COMMIT;
 -- =====================================================================
 -- THE END
 -- =====================================================================
@@ -1394,3 +1566,4 @@ COMMIT;
 -- The apply procedure writes that row with this file's SHA-256 and
 -- then runs scripts/check-live-ledger.py --live.
 
+COMMIT;
