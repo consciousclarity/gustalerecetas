@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { selectDishHeroMedia } from "./dishMedia.ts";
 import type { DishMediaAttachment } from "../types/dish.ts";
+import { selectDishHeroMedia } from "./dishMedia.ts";
 
 /**
  * A gallery-only ARCHIVAL SCAN must never become the dish cover.
@@ -91,7 +91,11 @@ describe("selectDishHeroMedia — an archival scan is never the cover", () => {
       item({ position: 0, role: "cover", ...SCAN }),
       item({ position: 1 }),
     ]);
-    assert.equal(hero?.position, 1, "a scan must not be the hero, even as cover");
+    assert.equal(
+      hero?.position,
+      1,
+      "a scan must not be the hero, even as cover",
+    );
   });
 
   it("ignores an explicit-cover scan even when it is the ONLY item", () => {

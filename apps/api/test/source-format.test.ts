@@ -16,8 +16,8 @@
  * These tests are the proof that the format comes from the bytes.
  */
 
-import { describe, expect, it } from "vitest";
 import sharp from "sharp";
+import { describe, expect, it } from "vitest";
 import {
   detectSourceMimeType,
   mimeTypeForExtension,
@@ -121,9 +121,9 @@ describe("the media type of the BYTES", () => {
 
   it("refuses bytes that are not an image at all", async () => {
     const notAnImage = Buffer.from("this is a text file, not a scan", "utf8");
-    await expect(
-      detectSourceMimeType("scan.jpg", notAnImage),
-    ).rejects.toThrow(/Could not read the image/);
+    await expect(detectSourceMimeType("scan.jpg", notAnImage)).rejects.toThrow(
+      /Could not read the image/,
+    );
   });
 
   it("refuses a format a scan may not be in", async () => {
@@ -133,8 +133,8 @@ describe("the media type of the BYTES", () => {
       "BM\x8a\x00\x00\x00\x8a\x00\x00\x00\x36\x00\x00\x00",
       "binary",
     );
-    await expect(
-      detectSourceMimeType("scan.bmp", bmp),
-    ).rejects.toThrow(/Unsupported source format|Could not read the image/);
+    await expect(detectSourceMimeType("scan.bmp", bmp)).rejects.toThrow(
+      /Unsupported source format|Could not read the image/,
+    );
   });
 });

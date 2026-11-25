@@ -12,7 +12,6 @@ import {
   dishLineages,
   dishNames,
   dishPreparations,
-  dishRelations,
   dishRelationsPublic,
   dishTags,
   dishVariants,
@@ -42,15 +41,15 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { httpError } from "../errors.js";
+import {
+  isArchivalScan,
+  publishedRenditionCandidates,
+} from "../lib/archival-scan.js";
 import { notArchivalScanSql } from "../lib/provenance-columns.js";
 import {
   fetchVocabularyLabels,
   resolveLocale,
 } from "../lib/vocabulary-labels.js";
-import {
-  isArchivalScan,
-  publishedRenditionCandidates,
-} from "../lib/archival-scan.js";
 import { mediaPublicUrl } from "./media.js";
 
 const listQuerySchema = z.object({
@@ -152,7 +151,7 @@ function buildFacetOptions(
 
 export function registerDishRoutes(app: FastifyInstance): void {
   // List dishes
-  app.get("/api/dishes", async (request, reply) => {
+  app.get("/api/dishes", async (request, _reply) => {
     const params = listQuerySchema.parse(request.query);
 
     const whereClauses: SQL[] = [eq(dishes.status, params.status)];
@@ -169,25 +168,25 @@ export function registerDishRoutes(app: FastifyInstance): void {
 
     if (params.country) {
       whereClauses.push(
-        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = dishes.origin_geo_id AND g.name ILIKE ${"%" + params.country + "%"})`,
+        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = dishes.origin_geo_id AND g.name ILIKE ${`%${params.country}%`})`,
       );
     }
 
     if (params.cuisine) {
       whereClauses.push(
-        sql`EXISTS (SELECT 1 FROM dish_categories dc2 JOIN categories c2 ON c2.id = dc2.category_id WHERE dc2.dish_id = dishes.id AND c2.name ILIKE ${"%" + params.cuisine + "%"})`,
+        sql`EXISTS (SELECT 1 FROM dish_categories dc2 JOIN categories c2 ON c2.id = dc2.category_id WHERE dc2.dish_id = dishes.id AND c2.name ILIKE ${`%${params.cuisine}%`})`,
       );
     }
 
     if (params.type) {
       whereClauses.push(
-        sql`EXISTS (SELECT 1 FROM dish_categories dc3 JOIN categories c3 ON c3.id = dc3.category_id WHERE dc3.dish_id = dishes.id AND c3.name ILIKE ${"%" + params.type + "%"})`,
+        sql`EXISTS (SELECT 1 FROM dish_categories dc3 JOIN categories c3 ON c3.id = dc3.category_id WHERE dc3.dish_id = dishes.id AND c3.name ILIKE ${`%${params.type}%`})`,
       );
     }
 
     if (params.ingredient) {
       whereClauses.push(
-        sql`EXISTS (SELECT 1 FROM dish_ingredients di JOIN ingredients i ON i.id = di.ingredient_id WHERE di.dish_id = dishes.id AND i.canonical_name ILIKE ${"%" + params.ingredient + "%"})`,
+        sql`EXISTS (SELECT 1 FROM dish_ingredients di JOIN ingredients i ON i.id = di.ingredient_id WHERE di.dish_id = dishes.id AND i.canonical_name ILIKE ${`%${params.ingredient}%`})`,
       );
     }
 
@@ -200,8 +199,8 @@ export function registerDishRoutes(app: FastifyInstance): void {
     if (params.period) {
       // Accept "1920", "1920-1950", "1920_1950" → match origin_date_earliest <= latest_year AND origin_date_latest >= earliest_year
       const parts = params.period.replace(/_/g, "-").split("-").filter(Boolean);
-      const earliest = parts[0] ? parseInt(parts[0]) : null;
-      const latest = parts[1] ? parseInt(parts[1]) : earliest;
+      const earliest = parts[0] ? parseInt(parts[0], 10) : null;
+      const latest = parts[1] ? parseInt(parts[1], 10) : earliest;
       if (earliest !== null) {
         whereClauses.push(sql`dishes.origin_date_latest >= ${earliest}`);
       }
@@ -213,7 +212,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
     if (params.region) {
       // Legacy alias for country — same ILIKE on geo_entities.name
       whereClauses.push(
-        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = dishes.origin_geo_id AND g.name ILIKE ${"%" + params.region + "%"})`,
+        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = dishes.origin_geo_id AND g.name ILIKE ${`%${params.region}%`})`,
       );
     }
 
@@ -247,26 +246,26 @@ export function registerDishRoutes(app: FastifyInstance): void {
       sql`d.status = ${params.status}`,
     ];
     if (params.q) {
-      whereFragments.push(sql`d.canonical_name ILIKE ${"%" + params.q + "%"}`);
+      whereFragments.push(sql`d.canonical_name ILIKE ${`%${params.q}%`}`);
     }
     if (params.country) {
       whereFragments.push(
-        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = d.origin_geo_id AND g.name ILIKE ${"%" + params.country + "%"})`,
+        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = d.origin_geo_id AND g.name ILIKE ${`%${params.country}%`})`,
       );
     }
     if (params.cuisine) {
       whereFragments.push(
-        sql`EXISTS (SELECT 1 FROM dish_categories dc2 JOIN categories c2 ON c2.id = dc2.category_id WHERE dc2.dish_id = d.id AND c2.name ILIKE ${"%" + params.cuisine + "%"})`,
+        sql`EXISTS (SELECT 1 FROM dish_categories dc2 JOIN categories c2 ON c2.id = dc2.category_id WHERE dc2.dish_id = d.id AND c2.name ILIKE ${`%${params.cuisine}%`})`,
       );
     }
     if (params.type) {
       whereFragments.push(
-        sql`EXISTS (SELECT 1 FROM dish_categories dc3 JOIN categories c3 ON c3.id = dc3.category_id WHERE dc3.dish_id = d.id AND c3.name ILIKE ${"%" + params.type + "%"})`,
+        sql`EXISTS (SELECT 1 FROM dish_categories dc3 JOIN categories c3 ON c3.id = dc3.category_id WHERE dc3.dish_id = d.id AND c3.name ILIKE ${`%${params.type}%`})`,
       );
     }
     if (params.ingredient) {
       whereFragments.push(
-        sql`EXISTS (SELECT 1 FROM dish_ingredients di JOIN ingredients i ON i.id = di.ingredient_id WHERE di.dish_id = d.id AND i.canonical_name ILIKE ${"%" + params.ingredient + "%"})`,
+        sql`EXISTS (SELECT 1 FROM dish_ingredients di JOIN ingredients i ON i.id = di.ingredient_id WHERE di.dish_id = d.id AND i.canonical_name ILIKE ${`%${params.ingredient}%`})`,
       );
     }
     if (params.technique) {
@@ -276,7 +275,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
     }
     if (params.region) {
       whereFragments.push(
-        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = d.origin_geo_id AND g.name ILIKE ${"%" + params.region + "%"})`,
+        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = d.origin_geo_id AND g.name ILIKE ${`%${params.region}%`})`,
       );
     }
     if (params.category) {
@@ -301,8 +300,8 @@ export function registerDishRoutes(app: FastifyInstance): void {
     }
     if (params.period) {
       const parts = params.period.replace(/_/g, "-").split("-").filter(Boolean);
-      const earliest = parts[0] ? parseInt(parts[0]) : null;
-      const latest = parts[1] ? parseInt(parts[1]) : earliest;
+      const earliest = parts[0] ? parseInt(parts[0], 10) : null;
+      const latest = parts[1] ? parseInt(parts[1], 10) : earliest;
       if (earliest !== null)
         whereFragments.push(sql`d.origin_date_latest >= ${earliest}`);
       if (latest !== null)
@@ -597,7 +596,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
   // should prefer static over dynamic, but registering the static path
   // first makes the routing unambiguous and survives Fastify version
   // changes.
-  app.get("/api/dishes/map", async (request, reply) => {
+  app.get("/api/dishes/map", async (request, _reply) => {
     const params = z
       .object({
         language: z.string().length(2).default("en"),
@@ -605,7 +604,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
       })
       .parse(request.query);
 
-    const notArchival = await notArchivalScanSql("m");
+    const _notArchival = await notArchivalScanSql("m");
     const rows = (await db.execute(sql`
       SELECT
         d.slug,
@@ -839,7 +838,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
 
   // Get one dish by slug (with variants, ingredients, translations,
   // preparations, sources, media, origin geometry, editors)
-  app.get("/api/dishes/:slug", async (request, reply) => {
+  app.get("/api/dishes/:slug", async (request, _reply) => {
     const { slug } = slugParamSchema.parse(request.params);
     const query = request.query as { language?: string };
     const language = query.language ?? "en";
@@ -1663,10 +1662,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
       // largest published variant, or null when there is none.
       cover: row.cover_storage_key
         ? {
-            publicUrl: pickPublicUrl(
-              row.cover_storage_key,
-              row.cover_variants,
-            ),
+            publicUrl: pickPublicUrl(row.cover_storage_key, row.cover_variants),
             variantsUrls: mapVariantsToUrls(row.cover_variants),
             width: row.cover_width,
             height: row.cover_height,
@@ -1679,7 +1675,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
   });
 
   // Search by origin (geo proximity) — for the globe
-  app.get("/api/dishes-by-region", async (request, reply) => {
+  app.get("/api/dishes-by-region", async (request, _reply) => {
     const schema = z.object({
       bbox: z
         .string()
@@ -1716,7 +1712,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
   //
   // Anonymous-readable. Only published dishes appear on the other end of
   // the edge (drafts/archived are filtered out so we don't leak WIP).
-  app.get("/api/dishes/:slug/relations", async (request, reply) => {
+  app.get("/api/dishes/:slug/relations", async (request, _reply) => {
     const { slug } = slugParamSchema.parse(request.params);
 
     // 1) Resolve the source dish → id.

@@ -24,17 +24,15 @@ import { Readable } from "node:stream";
 import { db, media } from "@gustale/db";
 import { eq, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyPluginAsync } from "fastify";
+import sharp from "sharp";
 import { z } from "zod";
 import { httpError } from "../errors.js";
 import {
-  MAX_ARCHIVAL_ALT_TEXT,
   isArchivalScan,
+  MAX_ARCHIVAL_ALT_TEXT,
   publishedRenditionCandidates,
 } from "../lib/archival-scan.js";
-import {
-  anyLicenceFamily,
-  rightsLicenceFamily,
-} from "../lib/cc-licence.js";
+import { anyLicenceFamily } from "../lib/cc-licence.js";
 import {
   generateStorageKey,
   PRIVATE_BUCKET,
@@ -42,7 +40,6 @@ import {
   removeObject,
   uploadStream,
 } from "../lib/minio.js";
-import sharp from "sharp";
 
 // ─── Constants ───────────────────────────────────────────────────────────
 
@@ -313,7 +310,7 @@ const uploadFieldsSchema = z
  * display mime-type for cards/previews.
  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-function detectMimeFromFilename(filename: string): string | null {
+function _detectMimeFromFilename(filename: string): string | null {
   const lower = filename.toLowerCase();
   if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
   if (lower.endsWith(".png")) return "image/png";
@@ -617,13 +614,16 @@ export const registerMediaRoutes: FastifyPluginAsync = async (
       // a rendition URL is a lie the caller cannot detect. When the URL is
       // a variant, report the variant's own facts.
       const servedKey = variantKeyFor(row.variants, publicUrl);
-      const servingTheMaster = servedKey === null || servedKey === row.storageKey;
+      const servingTheMaster =
+        servedKey === null || servedKey === row.storageKey;
       return {
         url: publicUrl,
         publicUrl,
         variants: mapVariantsToUrls(row.variants),
         expiresInSeconds: null,
-        mimeType: servingTheMaster ? row.mimeType : renditionMimeType(row.mimeType),
+        mimeType: servingTheMaster
+          ? row.mimeType
+          : renditionMimeType(row.mimeType),
         byteSize: servingTheMaster ? row.byteSize : null,
         kind: "public" as const,
       };

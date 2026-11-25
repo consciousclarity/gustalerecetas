@@ -400,10 +400,41 @@ BEGIN
         RETURN NEW;
       END IF;
 
+      -- LOCK THE MEDIA ROW, in the same mode an UPDATE of that row takes
+      -- implicitly: FOR NO KEY UPDATE.
+      --
+      -- A PLAIN SELECT reads the last COMMITTED version of the row. Under
+      -- READ COMMITTED it therefore CANNOT see a concurrent, uncommitted
+      -- UPDATE that is turning this row into a scan. Two sessions could
+      -- then interleave -- one attaching the row as a cover, the other
+      -- turning it into a scan -- and BOTH triggers would pass, leaving an
+      -- archival scan attached as a cover. That breaks the licence rule,
+      -- and the hole was in the database, where the rule is supposed to
+      -- live.
+      --
+      -- PROVED against a live Postgres 16 (the two-session probe in
+      -- apps/api/test/archival-cover-race.test.ts): with the plain SELECT
+      -- the attaching session saw is_scan = false while the other session
+      -- held an uncommitted scan-ness change, and both sides committed.
+      --
+      -- FOR NO KEY UPDATE is the exact mode an ordinary UPDATE of the
+      -- media row takes, so the two triggers share ONE lock and conflict
+      -- by construction. FOR KEY SHARE -- the lock the foreign key takes
+      -- on the referenced row -- does NOT conflict with a non-key UPDATE,
+      -- so the FK cannot do this job. FOR SHARE would work but creates a
+      -- SHARE->UPDATE upgrade deadlock. FOR UPDATE is stronger than
+      -- needed and would block unrelated FK checks.
+      --
+      -- DEADLOCK: every path takes the MEDIA ROW LOCK FIRST, and only
+      -- reads afterwards, so the wait-for graph for one media row has a
+      -- single resource and cannot contain a cycle.
+      --
+      -- Assumes READ COMMITTED, which is what the API runs on.
       SELECT public.gus_media_is_archival_scan(m)
       INTO is_scan
       FROM public.media m
-      WHERE m.id = NEW.media_id;
+      WHERE m.id = NEW.media_id
+      FOR NO KEY UPDATE OF m;
 
       -- A media row that does not exist cannot be a scan, and the foreign
       -- key will reject the insert anyway with a better message.
@@ -448,13 +479,39 @@ BEGIN
   -- so an unrelated UPDATE (a new rendition, a byte count) does not
   -- have to take the lock.
   --
-  -- The lock is what makes the two triggers safe together. The
-  -- attachment trigger reads the media row; this one writes it. Taking
-  -- `FOR UPDATE` on the media row here means the attachment trigger
-  -- and this trigger serialise against each other: a scan cannot be
-  -- attached as a cover while another session is turning it into one,
-  -- and a cover cannot be turned into a scan while another session is
-  -- attaching it.
+  -- The two triggers serialise on THE MEDIA ROW LOCK, not on an explicit
+  -- lock taken here.
+  --
+  -- A BEFORE UPDATE row trigger runs only AFTER Postgres has locked the
+  -- row being updated -- with FOR NO KEY UPDATE, the same mode the
+  -- attachment trigger now takes explicitly before it reads the row. So
+  -- this trigger needs no lock of its own: the UPDATE IS the lock.
+  --
+  -- The two interleavings:
+  --
+  --   * The attaching session goes first. It holds the media row lock. A
+  --     concurrent UPDATE of that row blocks inside Postgres' tuple lock,
+  --     BEFORE this trigger runs. When the attaching session commits, this
+  --     trigger runs in a fresh READ COMMITTED statement snapshot, sees
+  --     the committed cover, and refuses.
+  --
+  --   * The updating session goes first. It holds the media row lock. The
+  --     attaching session's `FOR NO KEY UPDATE` blocks until the UPDATE
+  --     commits, then re-reads the row's NEW version, sees the scan, and
+  --     refuses.
+  --
+  -- Before the fix the attaching session used a PLAIN SELECT, which read
+  -- the last COMMITTED version and could not see the other session's
+  -- uncommitted scan-ness. Both sides then passed. That was measured, not
+  -- theorised -- see apps/api/test/archival-cover-race.test.ts.
+  --
+  -- The count below runs in a fresh READ COMMITTED statement snapshot, so
+  -- it sees any attachment that committed while this transaction waited
+  -- for the row lock.
+  --
+  -- DEADLOCK: every path takes the MEDIA ROW LOCK FIRST and only reads
+  -- afterwards, so the wait-for graph for one media row has a single
+  -- resource and cannot contain a cycle.
   CREATE OR REPLACE FUNCTION public.gus_media_reject_becoming_archival_cover()
     RETURNS trigger
     LANGUAGE plpgsql
@@ -505,6 +562,22 @@ BEGIN
       EXECUTE FUNCTION public.gus_media_reject_becoming_archival_cover();
   END IF;
 
+  -- 6c. THE INDEX THE TRIGGER NEEDS.
+  --
+  --    The media-update trigger looks up attachments by (media_id, role).
+  --    `media_attachments` had only a primary key and an index on
+  --    (target_type, target_id) -- neither of which serves that lookup.
+  --    The plan was confirmed to be a Seq Scan.
+  --
+  --    A plain CREATE INDEX (not CONCURRENTLY, which cannot run inside a
+  --    transaction) takes a SHARE lock on the table while it builds. At
+  --    this table size that is a moment, not a problem.
+  --
+  --    IF NOT EXISTS keeps the migration idempotent: a second apply is a
+  --    no-op, like everything else here.
+  CREATE INDEX IF NOT EXISTS media_attachments_media_role_idx
+    ON public.media_attachments (media_id, role);
+
   -- 7. THE TRIGGER EXISTS AND WORKS. A trigger that was created but does
   --    not fire would leave the rule unenforced while the proof said
   --    "CONFIRMED".
@@ -552,6 +625,46 @@ BEGIN
   ELSE
     v_fail := v_fail + 1;
     RAISE NOTICE 'FAILED: the inline definition and the database function disagree on % media row(s)', v_drift;
+  END IF;
+
+  -- 9. THE INDEX THE TRIGGER USES EXISTS. The trigger's correctness does
+  --    not depend on the index -- it would still be correct without it --
+  --    but its COST does: without the index the lookup below is a Seq Scan
+  --    on every UPDATE that changes a media row's scan-ness, and
+  --    `media_attachments` is the table that grows fastest.
+  IF EXISTS (
+    SELECT 1 FROM pg_indexes
+     WHERE schemaname = 'public'
+       AND tablename = 'media_attachments'
+       AND indexname = 'media_attachments_media_role_idx'
+  ) THEN
+    v_pass := v_pass + 1;
+    RAISE NOTICE 'CONFIRMED: media_attachments_media_role_idx exists';
+  ELSE
+    v_fail := v_fail + 1;
+    RAISE NOTICE 'FAILED: media_attachments_media_role_idx does NOT exist';
+  END IF;
+
+  -- 10. THE TRIGGER ACTUALLY LOCKS THE MEDIA ROW. The race this
+  --     migration's comment used to describe -- a cover attached while
+  --     another session turns the row into a scan -- was open because the
+  --     attachment trigger read the media row with a PLAIN SELECT, which
+  --     cannot see an uncommitted change under READ COMMITTED. The fix is
+  --     the FOR NO KEY UPDATE in that read. This proof asserts the lock is
+  --     really in the function body, so a future edit cannot quietly
+  --     remove it and reopen the hole.
+  IF EXISTS (
+    SELECT 1 FROM pg_proc p
+      JOIN pg_namespace n ON n.oid = p.pronamespace
+     WHERE n.nspname = 'public'
+       AND p.proname = 'gus_media_attachments_reject_archival_cover'
+       AND p.prosrc ILIKE '%FOR NO KEY UPDATE%'
+  ) THEN
+    v_pass := v_pass + 1;
+    RAISE NOTICE 'CONFIRMED: the attachment trigger locks the media row with FOR NO KEY UPDATE';
+  ELSE
+    v_fail := v_fail + 1;
+    RAISE NOTICE 'FAILED: the attachment trigger does NOT lock the media row (the archival-cover race is open)';
   END IF;
 
   -- The ledger row is NOT proved here, for the same reason 0070 does not

@@ -210,12 +210,14 @@ export async function deriveArchivalVariant(
   // The guard: the rendition must be a faithful downscale of the source.
   // This catches a mistake in the derivation code BEFORE an unlawful
   // derivative is published.
-  if (!isFaithfulDownscale({
-    sourceWidth,
-    sourceHeight,
-    outWidth: outWidthActual,
-    outHeight: outHeightActual,
-  })) {
+  if (
+    !isFaithfulDownscale({
+      sourceWidth,
+      sourceHeight,
+      outWidth: outWidthActual,
+      outHeight: outHeightActual,
+    })
+  ) {
     throw new ArchivalDerivationError(
       "not_a_faithful_downscale",
       `The derived rendition (${outWidthActual}x${outHeightActual}) is not a ` +

@@ -55,7 +55,11 @@ describe("licenceCreditFor — the licence link is SAFE", () => {
       rightsCredit: "A photograph",
     });
     assert.ok(r);
-    assert.equal(r.sourceUrl, null, "a javascript: source must never be a link");
+    assert.equal(
+      r.sourceUrl,
+      null,
+      "a javascript: source must never be a link",
+    );
   });
 
   it("links a real licence", () => {
@@ -122,7 +126,7 @@ describe("licenceCreditFor — the institution is named EXACTLY", () => {
     assert.equal(r.credit, "Photograph, Musée d'Orsay, Paris");
   });
 
-  it("does not let the word \"museum\" satisfy a generic institution", () => {
+  it('does not let the word "museum" satisfy a generic institution', () => {
     const r = licenceCreditFor({
       rightsStatement: BY_SA,
       holdingInstitution: "Het Scheepvaartmuseum",
@@ -137,7 +141,8 @@ describe("licenceCreditFor — the institution is always named", () => {
   it("appends the institution when the credit does not mention it", () => {
     const c = licenceCreditFor({
       rightsStatement: BY_SA,
-      rightsCredit: "Portrait of a woman preparing nasi goreng in the kitchen, 1969",
+      rightsCredit:
+        "Portrait of a woman preparing nasi goreng in the kitchen, 1969",
       holdingInstitution: INSTITUTION,
     });
     assert.ok(c);
@@ -152,7 +157,11 @@ describe("licenceCreditFor — the institution is always named", () => {
     });
     assert.ok(c);
     const occurrences = c.credit.split("Wereldmuseum Amsterdam").length - 1;
-    assert.equal(occurrences, 1, `expected exactly one mention, got ${c.credit}`);
+    assert.equal(
+      occurrences,
+      1,
+      `expected exactly one mention, got ${c.credit}`,
+    );
   });
 
   it("appends the holding institution when the credit names only the FORMER name", () => {
@@ -162,7 +171,8 @@ describe("licenceCreditFor — the institution is always named", () => {
     // current holder, and the record names it.
     const c = licenceCreditFor({
       rightsStatement: BY_SA,
-      rightsCredit: "Portrait of a woman preparing nasi goreng in the kitchen, 1969, Tropenmuseum",
+      rightsCredit:
+        "Portrait of a woman preparing nasi goreng in the kitchen, 1969, Tropenmuseum",
       holdingInstitution: INSTITUTION,
     });
     assert.ok(c);
@@ -178,7 +188,8 @@ describe("licenceCreditFor — the institution is always named", () => {
     // still be appended.
     const c = licenceCreditFor({
       rightsStatement: BY_SA,
-      rightsCredit: "Portrait of a woman preparing nasi goreng in the kitchen, Amsterdam, 1969",
+      rightsCredit:
+        "Portrait of a woman preparing nasi goreng in the kitchen, Amsterdam, 1969",
       holdingInstitution: INSTITUTION,
     });
     assert.ok(c);
@@ -188,7 +199,8 @@ describe("licenceCreditFor — the institution is always named", () => {
   it("does NOT suppress an institution whose name is only stop words", () => {
     const c = licenceCreditFor({
       rightsStatement: BY_SA,
-      rightsCredit: "Portrait of a woman preparing nasi goreng in the kitchen, 1969",
+      rightsCredit:
+        "Portrait of a woman preparing nasi goreng in the kitchen, 1969",
       holdingInstitution: "The Museum",
     });
     assert.ok(c);
@@ -206,7 +218,10 @@ describe("licenceCreditFor — the institution is always named", () => {
 
   it("returns null for a row with no rights statement", () => {
     assert.equal(
-      licenceCreditFor({ rightsCredit: "some photo", holdingInstitution: INSTITUTION }),
+      licenceCreditFor({
+        rightsCredit: "some photo",
+        holdingInstitution: INSTITUTION,
+      }),
       null,
     );
   });
@@ -263,7 +278,9 @@ describe("the licence parsers must agree", () => {
     for (const [uri, recognised] of AGREEMENT_CASES) {
       const actual = isPublishableLicenceUri(uri);
       if (actual !== recognised) {
-        failures.push(`${uri}: the web says ${actual}, the table says ${recognised}`);
+        failures.push(
+          `${uri}: the web says ${actual}, the table says ${recognised}`,
+        );
       }
     }
     assert.deepEqual(failures, []);
@@ -317,7 +334,11 @@ describe("licenceCreditFor — a credit word that only coincides", () => {
     assert.ok(r);
     // The institution is named once, not twice.
     const occurrences = r.credit.split("Smith Maritime Museum").length - 1;
-    assert.equal(occurrences, 1, `the institution must appear exactly once, got: ${r.credit}`);
+    assert.equal(
+      occurrences,
+      1,
+      `the institution must appear exactly once, got: ${r.credit}`,
+    );
   });
 
   it("does not repeat the institution when the credit already names it", () => {

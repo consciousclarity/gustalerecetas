@@ -104,9 +104,7 @@ export function hasText(value: string | null | undefined): boolean {
  * A whitespace-only value counts as MISSING: it is not a licence, and
  * publishing it would put an empty-looking credit line on the page.
  */
-export function missingProvenanceFacts(
-  row: ArchivalProvenance,
-): string[] {
+export function missingProvenanceFacts(row: ArchivalProvenance): string[] {
   const missing: string[] = [];
   if (!hasText(row.rightsStatement)) missing.push("rightsStatement");
   if (!hasText(row.sourceUrl)) missing.push("sourceUrl");
@@ -458,7 +456,8 @@ export function deriveTransformation(input: {
   bytesIdentical?: boolean;
 }): Transformation {
   const resized =
-    input.outWidth !== input.sourceWidth || input.outHeight !== input.sourceHeight;
+    input.outWidth !== input.sourceWidth ||
+    input.outHeight !== input.sourceHeight;
   const converted = input.outMimeType !== input.sourceMimeType;
 
   if (resized && converted) return "resize-and-format-conversion";

@@ -46,8 +46,8 @@
  * than the site.
  */
 
-import { sql } from "drizzle-orm";
 import { mediaProvenanceColumns } from "@gustale/db";
+import { sql } from "drizzle-orm";
 
 /** The four provenance columns, present from migration 0070 onward. */
 export const BASE_PROVENANCE_COLUMNS = [
@@ -131,9 +131,7 @@ export function resetProvenanceColumnCache(): void {
  * not exist on a database that has not run 0072 -- and this predicate
  * has to work on one.
  */
-export async function notArchivalScanPredicate(
-  alias: string,
-): Promise<string> {
+export async function notArchivalScanPredicate(alias: string): Promise<string> {
   const columns = await provenanceColumns();
   const present = new Set(columns);
   const fields = [...BASE_PROVENANCE_COLUMNS, ...DECLARATION_COLUMNS].filter(

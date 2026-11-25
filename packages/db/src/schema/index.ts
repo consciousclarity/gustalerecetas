@@ -2343,6 +2343,15 @@ export const mediaAttachments = pgTable(
       t.targetType,
       t.targetId,
     ),
+    // The archival-cover trigger on `media` looks attachments up by
+    // (media_id, role). Without this index that lookup is a Seq Scan on
+    // every UPDATE that changes a media row's scan-ness. The index is
+    // created by db/migrations/0072_media_rights_declarations.sql; this
+    // entry is the schema's side of the same fact.
+    mediaRoleIdx: index("media_attachments_media_role_idx").on(
+      t.mediaId,
+      t.role,
+    ),
   }),
 );
 

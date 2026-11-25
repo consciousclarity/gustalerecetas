@@ -42,28 +42,29 @@
  * `--dry-run` derives everything and prints what WOULD be written, touching
  * neither MinIO nor the database.
  */
+
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { basename, extname } from "node:path";
 import { Readable } from "node:stream";
-import { randomUUID } from "node:crypto";
-import { db, media, mediaAttachments, dishes } from "@gustale/db";
-import { and, eq } from "drizzle-orm";
-import {
-  PRIVATE_BUCKET,
-  PUBLIC_BUCKET,
-  assertPrivateBucketIsNotPublic,
-  removeObject,
-  uploadStream,
-} from "../lib/minio.js";
+import { db, dishes, media, mediaAttachments } from "@gustale/db";
+import { eq } from "drizzle-orm";
+import { MAX_ARCHIVAL_ALT_TEXT } from "../lib/archival-scan.js";
 import { deriveArchivalVariant } from "../lib/archival-variant.js";
-import { detectSourceMimeType } from "../lib/source-format.js";
-import { MAX_ARCHIVAL_ALT_TEXT, isArchivalScan } from "../lib/archival-scan.js";
-import { provenanceColumns } from "../lib/provenance-columns.js";
 import {
   anyLicenceFamily,
   licenceRequiresShareAlike,
   rightsLicenceFamily,
 } from "../lib/cc-licence.js";
+import {
+  assertPrivateBucketIsNotPublic,
+  PRIVATE_BUCKET,
+  PUBLIC_BUCKET,
+  removeObject,
+  uploadStream,
+} from "../lib/minio.js";
+import { provenanceColumns } from "../lib/provenance-columns.js";
+import { detectSourceMimeType } from "../lib/source-format.js";
 
 // ─── Arguments ────────────────────────────────────────────────────────────
 
@@ -165,7 +166,9 @@ async function main(): Promise<void> {
   // 1. The authoritative source.
   const sourceBytes = await readFile(args.source);
   const sourceMimeType = await detectSourceMimeType(args.source, sourceBytes);
-  console.log(`Source: ${args.source} (${sourceBytes.length} bytes, ${sourceMimeType})`);
+  console.log(
+    `Source: ${args.source} (${sourceBytes.length} bytes, ${sourceMimeType})`,
+  );
 
   // 2/3. Derive the published rendition. This is where the guards live: the
   //      derivation refuses to upscale and refuses to crop, and it reports
@@ -467,8 +470,6 @@ async function main(): Promise<void> {
 
   console.log("\nDone.");
 }
-
-
 
 main().catch((err) => {
   console.error(err instanceof Error ? err.message : String(err));

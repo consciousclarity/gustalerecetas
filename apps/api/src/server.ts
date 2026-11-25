@@ -93,7 +93,10 @@ export async function buildServer(): Promise<FastifyInstance> {
   // by anyone, with no credit line, and the API would keep serving it as
   // if nothing were wrong. That one stops the process.
   await ensureBuckets().catch((err) => {
-    if (err instanceof MediaStorageError && err.code === "private_bucket_is_public") {
+    if (
+      err instanceof MediaStorageError &&
+      err.code === "private_bucket_is_public"
+    ) {
       app.log.error(
         { err },
         "REFUSING TO START: the private media bucket is anonymously readable. " +

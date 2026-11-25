@@ -20,9 +20,9 @@
  * tests in media.test.ts.
  */
 
+import { Readable } from "node:stream";
 import { db, media } from "@gustale/db";
 import { eq } from "drizzle-orm";
-import { Readable } from "node:stream";
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -124,7 +124,7 @@ const SOURCE_JPEG = await sharp({
   .toBuffer();
 
 // 1x1 JPEG (the smallest valid JPEG; ~125 bytes).
-const TINY_JPEG = Buffer.from(
+const _TINY_JPEG = Buffer.from(
   "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAr/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AL+AB//Z",
   "base64",
 );
@@ -210,7 +210,11 @@ describe("POST /api/media/upload — archival scan provenance is refused", () =>
    * Every case here must be refused with 400 BEFORE storage is touched.
    * A validator that only accepts is not a validator.
    */
-  const cases: Array<{ name: string; fields: Record<string, string>; field: string }> = [
+  const cases: Array<{
+    name: string;
+    fields: Record<string, string>;
+    field: string;
+  }> = [
     // --- the four facts travel together -------------------------------
     {
       name: "a licence with no source URL",
@@ -254,22 +258,34 @@ describe("POST /api/media/upload — archival scan provenance is refused", () =>
     // --- the banned families ------------------------------------------
     {
       name: "a NC licence",
-      fields: { ...BY_SA, rightsStatement: "https://creativecommons.org/licenses/by-nc/4.0/" },
+      fields: {
+        ...BY_SA,
+        rightsStatement: "https://creativecommons.org/licenses/by-nc/4.0/",
+      },
       field: "rightsStatement",
     },
     {
       name: "a ND licence",
-      fields: { ...BY_SA, rightsStatement: "https://creativecommons.org/licenses/by-nd/4.0/" },
+      fields: {
+        ...BY_SA,
+        rightsStatement: "https://creativecommons.org/licenses/by-nd/4.0/",
+      },
       field: "rightsStatement",
     },
     {
       name: "a NC-SA licence",
-      fields: { ...BY_SA, rightsStatement: "https://creativecommons.org/licenses/by-nc-sa/4.0/" },
+      fields: {
+        ...BY_SA,
+        rightsStatement: "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      },
       field: "rightsStatement",
     },
     {
       name: "a licence URI on the wrong host",
-      fields: { ...BY_SA, rightsStatement: "https://example.org/licenses/by-sa/3.0/" },
+      fields: {
+        ...BY_SA,
+        rightsStatement: "https://example.org/licenses/by-sa/3.0/",
+      },
       field: "rightsStatement",
     },
     // --- a licence URI that does not exist ----------------------------
@@ -547,7 +563,10 @@ describe("POST /api/media/upload — archival scan provenance is stored", () => 
         await db.delete(media).where(eq(media.id, id));
         try {
           const client = getClient();
-          await client.removeObject(PRIVATE_BUCKET, res.json().media.storageKey);
+          await client.removeObject(
+            PRIVATE_BUCKET,
+            res.json().media.storageKey,
+          );
         } catch {
           // ignore
         }
@@ -579,7 +598,10 @@ describe("POST /api/media/upload — archival scan provenance is stored", () => 
         await db.delete(media).where(eq(media.id, id));
         try {
           const client = getClient();
-          await client.removeObject(PRIVATE_BUCKET, res.json().media.storageKey);
+          await client.removeObject(
+            PRIVATE_BUCKET,
+            res.json().media.storageKey,
+          );
         } catch {
           // ignore
         }
@@ -611,7 +633,10 @@ describe("POST /api/media/upload — archival scan provenance is stored", () => 
         await db.delete(media).where(eq(media.id, id));
         try {
           const client = getClient();
-          await client.removeObject(PRIVATE_BUCKET, res.json().media.storageKey);
+          await client.removeObject(
+            PRIVATE_BUCKET,
+            res.json().media.storageKey,
+          );
         } catch {
           // ignore
         }
@@ -649,7 +674,10 @@ describe("POST /api/media/upload — archival scan provenance is stored", () => 
         await db.delete(media).where(eq(media.id, id));
         try {
           const client = getClient();
-          await client.removeObject(PRIVATE_BUCKET, res.json().media.storageKey);
+          await client.removeObject(
+            PRIVATE_BUCKET,
+            res.json().media.storageKey,
+          );
         } catch {
           // ignore
         }
@@ -677,7 +705,10 @@ describe("POST /api/media/upload — archival scan provenance is stored", () => 
         await db.delete(media).where(eq(media.id, id));
         try {
           const client = getClient();
-          await client.removeObject(PRIVATE_BUCKET, res.json().media.storageKey);
+          await client.removeObject(
+            PRIVATE_BUCKET,
+            res.json().media.storageKey,
+          );
         } catch {
           // ignore
         }

@@ -132,10 +132,43 @@ export function isPublishableLicenceUri(uri: string): boolean {
  * is then refused -- or rendered without a link -- at publish time.
  */
 const CC_DEED_LANGUAGES = new Set([
-  "ar", "ca", "cs", "da", "de", "el", "en", "es", "eu", "fi", "fr",
-  "he", "hi", "hr", "hu", "id", "it", "ja", "ko", "lt", "lv", "mx",
-  "nl", "no", "pl", "pt", "ro", "ru", "sk", "sl", "sl", "sv", "tr",
-  "uk", "zh", "zh-hans", "zh-hant",
+  "ar",
+  "ca",
+  "cs",
+  "da",
+  "de",
+  "el",
+  "en",
+  "es",
+  "eu",
+  "fi",
+  "fr",
+  "he",
+  "hi",
+  "hr",
+  "hu",
+  "id",
+  "it",
+  "ja",
+  "ko",
+  "lt",
+  "lv",
+  "mx",
+  "nl",
+  "no",
+  "pl",
+  "pt",
+  "ro",
+  "ru",
+  "sk",
+  "sl",
+  "sl",
+  "sv",
+  "tr",
+  "uk",
+  "zh",
+  "zh-hans",
+  "zh-hant",
 ]);
 
 /** The Creative Commons hosts a licence URI may live on. */
@@ -391,7 +424,10 @@ function safeExternalUrl(url: string | null | undefined): string | null {
  * does NOT name the holding institution in full, so the full name is
  * appended.
  */
-function creditNamesInstitutionInFull(credit: string, institution: string): boolean {
+function creditNamesInstitutionInFull(
+  credit: string,
+  institution: string,
+): boolean {
   const full = institution.trim();
   if (!full) return false;
 
@@ -448,15 +484,23 @@ function isDistinctiveName(word: string, institution: string): boolean {
   // The word must be capitalised in the institution's own name. The
   // comparison is on the FOLDED word, so an accented capital still
   // matches.
-  const original = institution.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 0);
-  const capitalised = original.some((w) => foldAccents(w) === word && isCapitalised(w));
+  const original = institution
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w.length > 0);
+  const capitalised = original.some(
+    (w) => foldAccents(w) === word && isCapitalised(w),
+  );
   return capitalised;
 }
 
 /** Does this word start with an upper-case letter? */
 function isCapitalised(word: string): boolean {
   const first = [...word][0];
-  return first !== undefined && first === first.toUpperCase() && first !== first.toLowerCase();
+  return (
+    first !== undefined &&
+    first === first.toUpperCase() &&
+    first !== first.toLowerCase()
+  );
 }
 
 /**
@@ -556,7 +600,11 @@ function foldAccents(text: string): string {
  * "Evan" or "Savanna".
  */
 function wordSet(text: string): Set<string> {
-  return new Set(foldAccents(text).split(/[^a-z0-9]+/).filter((w) => w.length > 0));
+  return new Set(
+    foldAccents(text)
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length > 0),
+  );
 }
 
 /**
@@ -567,7 +615,9 @@ function wordSet(text: string): Set<string> {
  */
 function containsPhrase(text: string, words: string[]): boolean {
   if (words.length === 0) return false;
-  const haystack = foldAccents(text).split(/[^a-z0-9]+/).filter((w) => w.length > 0);
+  const haystack = foldAccents(text)
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 0);
 
   // The words must appear IN ORDER, but not necessarily ADJACENT.
   //

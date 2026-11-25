@@ -26,9 +26,9 @@ import { httpError } from "../errors.js";
 import {
   allRenditionsExist,
   hasText,
-  MAX_ARCHIVAL_ALT_TEXT,
   isAllowedArchivalTransformation,
   isArchivalScan,
+  MAX_ARCHIVAL_ALT_TEXT,
   missingProvenanceFacts,
 } from "../lib/archival-scan.js";
 import {
@@ -285,14 +285,16 @@ export const registerDishMediaRoutes: FastifyPluginAsync = async (
           const banned = anyLicenceFamily(mediaRow.rightsStatement ?? "");
           throw httpError(
             400,
-            banned ? "archival_scan_licence_not_permitted" : "archival_scan_bad_licence",
+            banned
+              ? "archival_scan_licence_not_permitted"
+              : "archival_scan_bad_licence",
             banned
               ? `This archival scan is licensed "${banned}", which Gustale is ` +
-                "not allowed to publish. Only CC BY, CC BY-SA, CC0 and the " +
-                "Public Domain Mark may be shown."
+                  "not allowed to publish. Only CC BY, CC BY-SA, CC0 and the " +
+                  "Public Domain Mark may be shown."
               : "This archival scan does not carry a recognised licence URL. " +
-                "Its rights statement must be a Creative Commons BY, BY-SA, " +
-                "CC0 or Public Domain Mark URL.",
+                  "Its rights statement must be a Creative Commons BY, BY-SA, " +
+                  "CC0 or Public Domain Mark URL.",
           );
         }
         if (licenceRequiresShareAlike(family)) {

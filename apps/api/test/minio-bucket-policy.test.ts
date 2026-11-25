@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, expect, it } from "vitest";
 
 /**
  * The private media bucket must NEVER be anonymously readable.
@@ -171,8 +171,9 @@ describe("the private bucket policy — anonymous access is refused", () => {
   });
 
   it("ALLOWS a policy with no statements at all", () => {
-    expect(policyGrantsAnonymousAccess(JSON.stringify({ Version: "2012-10-17" })).grants).toBe(
-      false,
-    );
+    expect(
+      policyGrantsAnonymousAccess(JSON.stringify({ Version: "2012-10-17" }))
+        .grants,
+    ).toBe(false);
   });
 });

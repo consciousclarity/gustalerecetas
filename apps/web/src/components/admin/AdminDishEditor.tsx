@@ -35,7 +35,6 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { AdminDishDetail } from "../../lib/api";
-import { isArchivalMedia } from "../../lib/archivalMedia";
 import {
   type AdminDishSource,
   attachMediaToDish,
@@ -48,6 +47,7 @@ import {
   updateAdminDishSource,
   uploadMedia,
 } from "../../lib/api";
+import { isArchivalMedia } from "../../lib/archivalMedia";
 
 type Tab = "identity" | "origin" | "photos" | "sources" | "taxonomy";
 
@@ -336,7 +336,7 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
     if (arr.length === 0) return;
     setMediaUploading(true);
     setMediaState({ saving: true, saved: false, error: null });
-    let successCount = 0;
+    let _successCount = 0;
     const errors: string[] = [];
     for (const file of arr) {
       try {
@@ -358,7 +358,7 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
             mimeType: media.mimeType,
           },
         ]);
-        successCount++;
+        _successCount++;
       } catch (err) {
         errors.push(
           `${file.name}: ${err instanceof Error ? err.message : String(err)}`,
@@ -1221,7 +1221,7 @@ function SourceForm({
     CreateSourceInput["reliability"]
   >(initial?.source.reliability ?? null);
   const [claimText, setClaimText] = useState(initial?.claimText ?? "");
-  const [location, setLocation] = useState(initial?.location ?? "");
+  const [location, _setLocation] = useState(initial?.location ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {

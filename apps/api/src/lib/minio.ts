@@ -251,7 +251,10 @@ export async function ensureBuckets(): Promise<void> {
     // failure. It is a security condition, and it must reach the caller
     // with its own code, so the server can refuse to start instead of
     // degrading to a warning.
-    if (err instanceof MediaStorageError && err.code === "private_bucket_is_public") {
+    if (
+      err instanceof MediaStorageError &&
+      err.code === "private_bucket_is_public"
+    ) {
       throw err;
     }
     throw new MediaStorageError(
@@ -324,7 +327,11 @@ export async function assertPrivateBucketIsNotPublic(): Promise<void> {
   }
 
   const statements = (policy as { Statement?: unknown })?.Statement;
-  const list = Array.isArray(statements) ? statements : statements ? [statements] : [];
+  const list = Array.isArray(statements)
+    ? statements
+    : statements
+      ? [statements]
+      : [];
 
   for (const statement of list) {
     const st = statement as {

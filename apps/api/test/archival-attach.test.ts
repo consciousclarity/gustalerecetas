@@ -6,25 +6,65 @@
  * image -- never as the cover, and never before a published rendition
  * exists to carry the credit.
  *
- * These tests exercise POST /api/dishes/:slug/media against the three
- * refusals. They need only the database: the guard runs on the media row
- * BEFORE any storage is touched.
- *
- * The positive case is also here, because a guard that refuses everything
- * is not a guard -- the scan that has a rendition, a licence and a
- * share-alike obligation must attach cleanly as a gallery image.
+ * These tests exercise POST /api/dishes/:slug/media using the database
+ * and an in-memory public bucket. The route verifies that each named
+ * rendition exists and that its measured width matches the variant map
+ * before allowing the scan to attach as a gallery image.
  */
 
-import { db, media, dishes, mediaAttachments } from "@gustale/db";
-import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
-import sharp from "sharp";
+import { db, dishes, media, mediaAttachments } from "@gustale/db";
+import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as authModule from "../src/auth.js";
-import { buildServer } from "../src/server.js";
 import { PUBLIC_BUCKET, uploadStream } from "../src/lib/minio.js";
+import { buildServer } from "../src/server.js";
+
+vi.mock("../src/lib/minio.js", async (importOriginal) => {
+  const minio = await importOriginal<typeof import("../src/lib/minio.js")>();
+  const objects = new Map<string, Buffer>();
+
+  return {
+    ...minio,
+    ensureBuckets: vi
+      .fn<typeof minio.ensureBuckets>()
+      .mockResolvedValue(undefined),
+    uploadStream: vi.fn<typeof minio.uploadStream>(
+      async (bucket, key, stream) => {
+        const chunks: Buffer[] = [];
+        for await (const chunk of stream) {
+          chunks.push(chunk as Buffer);
+        }
+        objects.set(`${bucket}/${key}`, Buffer.concat(chunks));
+        return { etag: "test-rendition", versionId: null, key, bucket };
+      },
+    ),
+    statObject: vi.fn<typeof minio.statObject>(async (bucket, key) => {
+      const bytes = objects.get(`${bucket}/${key}`);
+      if (!bytes) {
+        throw new minio.MediaStorageError(
+          "not_found",
+          `Object ${bucket}/${key} does not exist`,
+        );
+      }
+      return {
+        size: bytes.length,
+        contentType: "image/webp",
+        lastModified: new Date(0),
+        etag: "test-rendition",
+      };
+    }),
+    measureObjectWidth: vi.fn<typeof minio.measureObjectWidth>(
+      async (bucket, key) => {
+        const bytes = objects.get(`${bucket}/${key}`);
+        return bytes ? ((await sharp(bytes).metadata()).width ?? null) : null;
+      },
+    ),
+  };
+});
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -83,24 +123,11 @@ function scanFacts(): {
   };
 }
 
-/**
- * Upload a real rendition object to the public bucket.
- *
- * The attach route now VERIFIES that the published rendition actually
- * exists in the public bucket, so a test that writes a `variants` map
- * naming a key that was never uploaded no longer describes a publishable
- * scan -- it describes a broken one. This helper uploads the bytes so the
- * test exercises the real path.
- */
-async function uploadTestRendition(key: string): Promise<void> {
-  // A REAL 506-pixel-wide image, because a rendition is filed under the
-  // width it actually is. The attach route measures the bytes and
-  // refuses a rendition whose real width is not the width it claims --
-  // otherwise a variant map could name an unrelated picture and the
-  // gallery would show that picture under this scan's declaration.
+/** Store a WebP rendition of the given width in the in-memory bucket. */
+async function uploadTestRendition(key: string, width = 506): Promise<void> {
   const bytes = await sharp({
     create: {
-      width: 506,
+      width,
       height: 700,
       channels: 3,
       background: { r: 90, g: 70, b: 50 },
@@ -130,10 +157,10 @@ async function createScan(
   }> = {},
 ): Promise<string> {
   const facts = scanFacts();
-  // The default rendition is a REAL uploaded object, so the scan is
-  // genuinely publishable. A test that wants the "no published rendition"
-  // case passes its own variants map (and does not upload it).
-  const variants = overrides.variants ?? { "506": `archival/test-${randomUUID()}.webp` };
+  // Explicit variants let tests control which objects exist in storage.
+  const variants = overrides.variants ?? {
+    "506": `archival/test-${randomUUID()}.webp`,
+  };
   const isDefaultVariants = overrides.variants === undefined;
   if (isDefaultVariants) {
     await uploadTestRendition(variants["506"]!);
@@ -322,8 +349,9 @@ describe("POST /api/dishes/:slug/media — the archival-scan guard", () => {
     });
 
     expect(res.statusCode).toBe(400);
-    const body = res.json() as { error?: string };
+    const body = res.json() as { error?: string; message?: string };
     expect(body.error).toBe("archival_scan_not_published");
+    expect(body.message).toMatch(/no published rendition/i);
   });
 
   it("refuses a rendition filed under a width it does not have", async () => {
@@ -335,23 +363,7 @@ describe("POST /api/dishes/:slug/media — the archival-scan guard", () => {
     // licence does not permit.
     asContributor();
     const key = `archival/test-${randomUUID()}.webp`;
-    const bytes = await sharp({
-      create: {
-        width: 800,
-        height: 700,
-        channels: 3,
-        background: { r: 10, g: 10, b: 10 },
-      },
-    })
-      .webp()
-      .toBuffer();
-    await uploadStream(
-      PUBLIC_BUCKET,
-      key,
-      Readable.from(bytes),
-      bytes.length,
-      "image/webp",
-    );
+    await uploadTestRendition(key, 800);
     const mediaId = await createScan({ variants: { "506": key } });
     createdMediaIds.push(mediaId);
 

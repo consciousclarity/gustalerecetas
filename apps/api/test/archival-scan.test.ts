@@ -10,8 +10,9 @@
  *
  * The suite needs no database and no MinIO: it is pure image processing.
  */
-import { describe, expect, it } from "vitest";
+
 import sharp from "sharp";
+import { describe, expect, it } from "vitest";
 import {
   ALLOWED_TRANSFORMATIONS,
   deriveTransformation,
@@ -27,10 +28,7 @@ import {
 } from "../src/lib/archival-variant.js";
 
 /** A small solid-colour JPEG, built in-process so the suite is self-contained. */
-async function makeJpeg(
-  width: number,
-  height: number,
-): Promise<Buffer> {
+async function makeJpeg(width: number, height: number): Promise<Buffer> {
   return sharp({
     create: {
       width,
