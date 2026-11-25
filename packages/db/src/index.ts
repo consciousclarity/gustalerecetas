@@ -44,6 +44,37 @@ export async function closeDb(): Promise<void> {
   await client.end();
 }
 
+/**
+ * The names of the columns of `public.media` that carry a row's
+ * provenance.
+ *
+ * This runs on the RAW client, not through `db.execute`, for two
+ * reasons:
+ *
+ *   1. It must be able to run BEFORE anything else has used the
+ *      connection, and it must not be confused with an application
+ *      query. A test that mocks `db.execute` still gets a truthful
+ *      answer here.
+ *   2. It is a CAPABILITY PROBE, not a query about the data. It asks
+ *      the database what shape it is in, which is a different question
+ *      from any the application asks.
+ */
+export async function mediaProvenanceColumns(): Promise<string[]> {
+  const result = await client.unsafe(`
+    SELECT column_name
+      FROM information_schema.columns
+     WHERE table_schema = 'public'
+       AND table_name = 'media'
+       AND column_name IN (
+         'rights_statement', 'source_url', 'holding_institution',
+         'rights_credit', 'rights_transformations', 'rights_share_alike'
+       )
+  `);
+  return (result as unknown as Array<{ column_name: string }>).map(
+    (r) => r.column_name,
+  );
+}
+
 export * from "./schema/auth.js";
 export * from "./schema/index.js";
 export { schema };

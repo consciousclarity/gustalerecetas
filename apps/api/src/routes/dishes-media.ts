@@ -36,7 +36,7 @@ import {
   licenceRequiresShareAlike,
   rightsLicenceFamily,
 } from "../lib/cc-licence.js";
-import { PUBLIC_BUCKET, statObject } from "../lib/minio.js";
+import { measureObjectWidth, PUBLIC_BUCKET, statObject } from "../lib/minio.js";
 
 // ─── Zod schemas ──────────────────────────────────────────────────────────
 
@@ -243,7 +243,11 @@ export const registerDishMediaRoutes: FastifyPluginAsync = async (
           async (key) => {
             try {
               const stat = await statObject(PUBLIC_BUCKET, key);
-              return { size: stat.size };
+              // Measure the rendition's ACTUAL width, so a variant map
+              // that names an unrelated image is caught. The label a
+              // rendition is filed under must be its real width.
+              const measured = await measureObjectWidth(PUBLIC_BUCKET, key);
+              return { size: stat.size, width: measured };
             } catch {
               return null;
             }

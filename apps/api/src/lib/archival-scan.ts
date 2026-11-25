@@ -244,7 +244,9 @@ export async function allRenditionsExist(
     width: number | null | undefined;
     height: number | null | undefined;
   },
-  verify: (key: string) => Promise<{ size: number } | null>,
+  verify: (
+    key: string,
+  ) => Promise<{ size: number; width?: number | null } | null>,
 ): Promise<boolean> {
   if (
     !Number.isFinite(row.width) ||
@@ -259,6 +261,23 @@ export async function allRenditionsExist(
   for (const candidate of candidates) {
     const stat = await verify(candidate.key);
     if (!stat || stat.size <= 0) return false;
+    // The rendition's ACTUAL width must match the width it is filed
+    // under.
+    //
+    // Without this, a row whose variant map names an unrelated image
+    // ("1600" -> some other picture) passes: the bytes exist, so the
+    // check is satisfied, and the gallery then shows that other
+    // picture under a declaration that was made about this one. The
+    // declaration would be a lie about what the reader is looking at.
+    //
+    // A rendition is also never WIDER than the source it came from --
+    // that would be an upscale, which the licence does not permit.
+    if (stat.width === undefined || stat.width === null) {
+      // The verifier could not measure it. That is not a pass.
+      return false;
+    }
+    if (stat.width !== candidate.width) return false;
+    if (stat.width > (row.width as number)) return false;
   }
   return true;
 }

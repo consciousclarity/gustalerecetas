@@ -42,6 +42,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { httpError } from "../errors.js";
+import { notArchivalScanSql } from "../lib/provenance-columns.js";
 import {
   fetchVocabularyLabels,
   resolveLocale,
@@ -312,6 +313,13 @@ export function registerDishRoutes(app: FastifyInstance): void {
     // Use raw SQL to avoid Drizzle's postgres-js prepared-statement incompatibility
     // with scalar-subquery columns in .select(). All values are parameterized via
     // ${} so there is no SQL injection risk.
+    //
+    // The cover predicate is built from the provenance columns THIS
+    // database actually has. A database that has not run migration 0072
+    // has no declaration columns, and naming one would be a PARSE
+    // ERROR -- the whole dish list would fail. See
+    // lib/provenance-columns.ts.
+    const notArchival = await notArchivalScanSql("m");
     const rows = (await db.execute(sql`
       SELECT
         d.id,
@@ -478,14 +486,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
           -- the media table, that this predicate and the database function give
           -- the same answer. If they ever drift, the migration fails
           -- rather than the site.
-          AND NOT (
-            m.rights_statement IS NOT NULL AND btrim(m.rights_statement) <> ''
-            OR m.source_url IS NOT NULL AND btrim(m.source_url) <> ''
-            OR m.holding_institution IS NOT NULL AND btrim(m.holding_institution) <> ''
-            OR m.rights_credit IS NOT NULL AND btrim(m.rights_credit) <> ''
-            OR m.rights_transformations IS NOT NULL AND btrim(m.rights_transformations) <> ''
-            OR m.rights_share_alike IS NOT NULL AND btrim(m.rights_share_alike) <> ''
-          )
+          AND ${notArchival}
         ORDER BY
           (m.storage_key LIKE 'dishes/%')::int DESC,
           (m.width IS NOT NULL AND m.height IS NOT NULL)::int DESC,
@@ -604,6 +605,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
       })
       .parse(request.query);
 
+    const notArchival = await notArchivalScanSql("m");
     const rows = (await db.execute(sql`
       SELECT
         d.slug,
@@ -1046,6 +1048,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
         // applied to the scan, and its share-alike obligation. The public
         // credit links the licence URI, so these two are carried for the
         // record rather than rendered separately.
+        //
         rightsTransformations: media.rightsTransformations,
         rightsShareAlike: media.rightsShareAlike,
         variants: media.variants,
@@ -1536,6 +1539,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
     });
     const params = schema.parse(request.query);
 
+    const notArchival = await notArchivalScanSql("m");
     const rows = await db.execute(sql`
       SELECT
         d.id,
@@ -1618,14 +1622,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
           -- the media table, that this predicate and the database function give
           -- the same answer. If they ever drift, the migration fails
           -- rather than the site.
-          AND NOT (
-            m.rights_statement IS NOT NULL AND btrim(m.rights_statement) <> ''
-            OR m.source_url IS NOT NULL AND btrim(m.source_url) <> ''
-            OR m.holding_institution IS NOT NULL AND btrim(m.holding_institution) <> ''
-            OR m.rights_credit IS NOT NULL AND btrim(m.rights_credit) <> ''
-            OR m.rights_transformations IS NOT NULL AND btrim(m.rights_transformations) <> ''
-            OR m.rights_share_alike IS NOT NULL AND btrim(m.rights_share_alike) <> ''
-          )
+          AND ${notArchival}
         ORDER BY
           (m.storage_key LIKE 'dishes/%')::int DESC,
           (m.width IS NOT NULL AND m.height IS NOT NULL)::int DESC,

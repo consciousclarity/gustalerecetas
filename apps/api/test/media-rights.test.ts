@@ -24,6 +24,7 @@ import { db, media } from "@gustale/db";
 import { eq } from "drizzle-orm";
 import { Readable } from "node:stream";
 import type { FastifyInstance } from "fastify";
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as authModule from "../src/auth.js";
 import {
@@ -106,6 +107,22 @@ function buildMultipart(
   };
 }
 
+// A real 1200x900 JPEG, generated once.
+//
+// A 1x1 pixel image is not enough: the row's WIDTH is what proves a
+// rendition is not an upscale, and 1px would make every rendition an
+// upscale.
+const SOURCE_JPEG = await sharp({
+  create: {
+    width: 1200,
+    height: 900,
+    channels: 3,
+    background: { r: 120, g: 90, b: 60 },
+  },
+})
+  .jpeg()
+  .toBuffer();
+
 // 1x1 JPEG (the smallest valid JPEG; ~125 bytes).
 const TINY_JPEG = Buffer.from(
   "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAr/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AL+AB//Z",
@@ -179,7 +196,7 @@ function uploadWith(fields: Record<string, string>) {
     ...buildMultipart(fields, {
       name: "scan.jpg",
       mimeType: "image/jpeg",
-      content: TINY_JPEG,
+      content: SOURCE_JPEG,
     }),
   });
 }
@@ -432,12 +449,27 @@ describe("POST /api/media/upload — archival scan provenance is stored", () => 
         // The upload route cannot supply one -- it rejects the field -- so
         // the declaration comes from the ingest CLI, which computes it from
         // the bytes. Until it does, the scan is stored but NOT attachable.
+        // A REAL image, 800 pixels wide, because the rendition is
+        // filed under the width it actually is. A row whose variant map
+        // names an unrelated image would otherwise pass every other
+        // check and then show the wrong picture under this scan's
+        // declaration.
         const renditionKey = `archival/test-rendition-${id}.webp`;
+        const renditionBytes = await sharp({
+          create: {
+            width: 800,
+            height: 600,
+            channels: 3,
+            background: { r: 20, g: 20, b: 20 },
+          },
+        })
+          .webp()
+          .toBuffer();
         await uploadStream(
           PUBLIC_BUCKET,
           renditionKey,
-          Readable.from(Buffer.from("test-rendition-bytes")),
-          20,
+          Readable.from(renditionBytes),
+          renditionBytes.length,
           "image/webp",
         );
         await db

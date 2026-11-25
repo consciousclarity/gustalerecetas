@@ -43,7 +43,7 @@ export interface LicenceCredit {
    * True when the row records that the derivative must be shared under
    * the same terms. Null when the row records no obligation.
    */
-  shareAlike: boolean | null;
+  shareAlike: string | null;
 }
 
 /**
@@ -267,7 +267,7 @@ export function licenceCreditFor(m: {
     sourceUrl: safeExternalUrl(m.sourceUrl),
     holdingInstitution: institution,
     transformationsLabel: transformationLabel(m.rightsTransformations),
-    shareAlike: shareAlikeFlag(m.rightsShareAlike),
+    shareAlike: shareAlikeObligation(m.rightsShareAlike),
   };
 }
 
@@ -279,12 +279,15 @@ export function licenceCreditFor(m: {
  * renderer knows how to state, so it is not shown -- an unrecognised
  * value would be a sentence in the credit line that means nothing.
  *
- * "none" is not shown either. It says the bytes are unchanged, which is
- * not a derivative and not worth a reader's attention.
+ * "none" IS shown. It says the bytes were republished unchanged, which
+ * is a positive claim about the derivative -- and on a BY-SA scan it is
+ * the claim the licence depends on. Hiding it would leave the reader
+ * unable to tell "we did not touch it" from "we did not say".
  */
 function transformationLabel(value: string | null | undefined): string | null {
   const v = value?.trim().toLowerCase();
-  if (!v || v === "none") return null;
+  if (!v) return null;
+  if (v === "none") return "unchanged";
   if (v === "resize") return "resized";
   if (v === "format-conversion") return "format converted";
   if (v === "resize-and-format-conversion") {
@@ -294,19 +297,33 @@ function transformationLabel(value: string | null | undefined): string | null {
 }
 
 /**
- * The share-alike obligation, as a flag.
+ * The share-alike obligation, as the text to show.
  *
- * The column records the obligation; it is true when the row says the
- * derivative carries the same licence. A row that says nothing about it
- * gives null, so the credit line does not claim an obligation that was
- * never declared.
+ * The column holds the OBLIGATION, in the words that have to travel with
+ * the image. The ingest CLI stores the full sentence -- "This image is
+ * licensed under CC BY-SA 3.0. Share alike: any adapted image must be
+ * licensed under the same terms." -- because that is what a reader of
+ * the page has to be told.
+ *
+ * A boolean is the shorthand for the same thing, and is what an earlier
+ * record stored. "true" means the obligation holds, so it is stated as
+ * the standard sentence. "false" means it does not, so nothing is
+ * claimed.
+ *
+ * A row that says nothing gives null, so the credit line does not claim
+ * an obligation that was never declared.
  */
-function shareAlikeFlag(value: string | null | undefined): boolean | null {
-  const v = value?.trim().toLowerCase();
+function shareAlikeObligation(value: string | null | undefined): string | null {
+  const v = value?.trim();
   if (!v) return null;
-  if (v === "true" || v === "yes" || v === "1") return true;
-  if (v === "false" || v === "no" || v === "0") return false;
-  return null;
+  const lower = v.toLowerCase();
+  if (lower === "true" || lower === "yes" || lower === "1") {
+    return "Any adapted image must be licensed under the same terms.";
+  }
+  if (lower === "false" || lower === "no" || lower === "0") return null;
+  // Anything else is the obligation itself, in the words the record
+  // chose. It is shown as it was written.
+  return v;
 }
 
 /**

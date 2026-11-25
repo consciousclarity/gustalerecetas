@@ -359,3 +359,89 @@ describe("licenceCreditFor — a credit word that only coincides", () => {
     );
   });
 });
+
+describe("licenceCreditFor — the declarations are shown", () => {
+  it("shows the transformation that was applied", () => {
+    const r = licenceCreditFor({
+      rightsStatement: BY_SA,
+      holdingInstitution: INSTITUTION,
+      rightsCredit: "Photograph by P. Massaro, 1969",
+      rightsTransformations: "resize",
+    });
+    assert.ok(r);
+    assert.equal(r.transformationsLabel, "resized");
+  });
+
+  it("shows 'unchanged' when the bytes were republished unchanged", () => {
+    // "none" is a POSITIVE claim about the derivative, and on a BY-SA
+    // scan it is the claim the licence depends on. Hiding it would
+    // leave a reader unable to tell "we did not touch it" from "we
+    // did not say".
+    const r = licenceCreditFor({
+      rightsStatement: BY_SA,
+      holdingInstitution: INSTITUTION,
+      rightsCredit: "Photograph by P. Massaro, 1969",
+      rightsTransformations: "none",
+    });
+    assert.ok(r);
+    assert.equal(r.transformationsLabel, "unchanged");
+  });
+
+  it("says nothing about a transformation that was never declared", () => {
+    const r = licenceCreditFor({
+      rightsStatement: BY_SA,
+      holdingInstitution: INSTITUTION,
+      rightsCredit: "Photograph by P. Massaro, 1969",
+    });
+    assert.ok(r);
+    assert.equal(r.transformationsLabel, null);
+  });
+
+  it("shows the share-alike obligation in the words it was recorded in", () => {
+    // The column holds the OBLIGATION, in the words that have to
+    // travel with the image.
+    const obligation =
+      "This image is licensed under CC BY-SA 3.0. Share alike: any adapted image must be licensed under the same terms.";
+    const r = licenceCreditFor({
+      rightsStatement: BY_SA,
+      holdingInstitution: INSTITUTION,
+      rightsCredit: "Photograph by P. Massaro, 1969",
+      rightsShareAlike: obligation,
+    });
+    assert.ok(r);
+    assert.equal(r.shareAlike, obligation);
+  });
+
+  it("expands the boolean shorthand into the standard sentence", () => {
+    const r = licenceCreditFor({
+      rightsStatement: BY_SA,
+      holdingInstitution: INSTITUTION,
+      rightsCredit: "Photograph by P. Massaro, 1969",
+      rightsShareAlike: "true",
+    });
+    assert.ok(r);
+    assert.ok(r.shareAlike);
+    assert.match(r.shareAlike, /same terms/);
+  });
+
+  it("claims no obligation when the record says there is none", () => {
+    const r = licenceCreditFor({
+      rightsStatement: BY_SA,
+      holdingInstitution: INSTITUTION,
+      rightsCredit: "Photograph by P. Massaro, 1969",
+      rightsShareAlike: "false",
+    });
+    assert.ok(r);
+    assert.equal(r.shareAlike, null);
+  });
+
+  it("says nothing about a share-alike obligation that was never declared", () => {
+    const r = licenceCreditFor({
+      rightsStatement: BY_SA,
+      holdingInstitution: INSTITUTION,
+      rightsCredit: "Photograph by P. Massaro, 1969",
+    });
+    assert.ok(r);
+    assert.equal(r.shareAlike, null);
+  });
+});

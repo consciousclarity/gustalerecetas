@@ -103,6 +103,18 @@ export function DishGallery({
                         <span>{thumbLicence.credit}</span>
                       </>
                     ) : null}
+                    {thumbLicence.transformationsLabel ? (
+                      <>
+                        <span aria-hidden="true"> · </span>
+                        <span>{thumbLicence.transformationsLabel}</span>
+                      </>
+                    ) : null}
+                    {thumbLicence.shareAlike ? (
+                      <>
+                        <span aria-hidden="true"> · </span>
+                        <span>{thumbLicence.shareAlike}</span>
+                      </>
+                    ) : null}
                   </p>
                 ) : null}
               </li>
@@ -183,7 +195,7 @@ export function DishGallery({
                           </>
                         ) : null}
                         {licence.shareAlike ? (
-                          <span>share alike</span>
+                          <span>{licence.shareAlike}</span>
                         ) : null}
                         {licence.shareAlike ? (
                           <span aria-hidden="true"> · </span>

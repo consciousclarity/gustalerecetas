@@ -19,6 +19,7 @@ import { db, media, dishes, mediaAttachments } from "@gustale/db";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
+import sharp from "sharp";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as authModule from "../src/auth.js";
@@ -92,11 +93,26 @@ function scanFacts(): {
  * test exercises the real path.
  */
 async function uploadTestRendition(key: string): Promise<void> {
+  // A REAL 506-pixel-wide image, because a rendition is filed under the
+  // width it actually is. The attach route measures the bytes and
+  // refuses a rendition whose real width is not the width it claims --
+  // otherwise a variant map could name an unrelated picture and the
+  // gallery would show that picture under this scan's declaration.
+  const bytes = await sharp({
+    create: {
+      width: 506,
+      height: 700,
+      channels: 3,
+      background: { r: 90, g: 70, b: 50 },
+    },
+  })
+    .webp()
+    .toBuffer();
   await uploadStream(
     PUBLIC_BUCKET,
     key,
-    Readable.from(Buffer.from("test-rendition-bytes")),
-    20,
+    Readable.from(bytes),
+    bytes.length,
     "image/webp",
   );
 }
@@ -297,6 +313,46 @@ describe("POST /api/dishes/:slug/media — the archival-scan guard", () => {
     const mediaId = await createScan({
       variants: { "506": "archival/never-uploaded.webp" },
     });
+    createdMediaIds.push(mediaId);
+
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/dishes/${SEEDED_DISH_SLUG}/media`,
+      payload: { mediaId, role: "gallery" },
+    });
+
+    expect(res.statusCode).toBe(400);
+    const body = res.json() as { error?: string };
+    expect(body.error).toBe("archival_scan_not_published");
+  });
+
+  it("refuses a rendition filed under a width it does not have", async () => {
+    // The bytes are a real image and they exist, so every other check
+    // passes. But the image is 800 pixels wide and the map says "506".
+    // Without the measurement, the gallery would show this picture
+    // under a declaration made about a different one -- and the
+    // rendition would be an upscale of a 506px source, which the
+    // licence does not permit.
+    asContributor();
+    const key = `archival/test-${randomUUID()}.webp`;
+    const bytes = await sharp({
+      create: {
+        width: 800,
+        height: 700,
+        channels: 3,
+        background: { r: 10, g: 10, b: 10 },
+      },
+    })
+      .webp()
+      .toBuffer();
+    await uploadStream(
+      PUBLIC_BUCKET,
+      key,
+      Readable.from(bytes),
+      bytes.length,
+      "image/webp",
+    );
+    const mediaId = await createScan({ variants: { "506": key } });
     createdMediaIds.push(mediaId);
 
     const res = await app.inject({

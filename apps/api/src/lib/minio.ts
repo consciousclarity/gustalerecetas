@@ -22,6 +22,7 @@
  */
 import type { Readable } from "node:stream";
 import { Client as MinioClient } from "minio";
+import sharp from "sharp";
 import { env } from "../env.js";
 
 // Derive the return type of putObject without importing UploadedObjectInfo
@@ -465,6 +466,37 @@ export async function presignPut(
  * Throws `MediaStorageError('not_found', …)` if the object doesn't exist
  * so routes can map to a clean 404.
  */
+/**
+ * The REAL width of an image object, in pixels.
+ *
+ * The width a rendition is FILED under has to be the width it actually
+ * is. Otherwise a variant map can name an unrelated picture -- the
+ * bytes exist, so a naive check is satisfied -- and the gallery then
+ * shows that other picture under a declaration that was made about
+ * this one.
+ *
+ * Returns null when the object cannot be read or is not an image.
+ */
+export async function measureObjectWidth(
+  bucket: string,
+  key: string,
+): Promise<number | null> {
+  const client = getClient();
+  try {
+    const stream = await client.getObject(bucket, key);
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) {
+      chunks.push(chunk as Buffer);
+    }
+    const buffer = Buffer.concat(chunks);
+    const metadata = await sharp(buffer).metadata();
+    const width = metadata.width;
+    return typeof width === "number" && width > 0 ? width : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function statObject(
   bucket: string,
   key: string,

@@ -15,6 +15,21 @@
 --   rights_share_alike      text -- the share-alike obligation, as it has to
 --                             -- be shown with the image.
 --
+-- THE ORDER THIS MIGRATION MUST BE APPLIED IN
+-- -------------------------------------------
+-- The API that reads these two columns ships with this migration. The
+-- runbook's rule -- migrate the database first, then rebuild the web --
+-- is what keeps the two in step, and it is the same rule that governs
+-- migration 0070: main's API names the four columns 0070 added.
+--
+-- The one place that DID break on a database without these columns was
+-- the DISH LIST, which the startpage reads. That query is written to
+-- name only the columns the database actually has
+-- (apps/api/src/lib/provenance-columns.ts), so a dish list keeps
+-- working on a database at any migration level. A dish list that
+-- returns nothing takes the whole site down; a media row that cannot
+-- be read takes one request down.
+--
 -- WHY 0070 WAS NOT ENOUGH
 -- -----------------------
 -- 0070 added the four provenance facts: the licence URI, the item page, the

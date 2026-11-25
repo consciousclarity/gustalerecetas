@@ -58,6 +58,7 @@ import {
 import { deriveArchivalVariant } from "../lib/archival-variant.js";
 import { detectSourceMimeType } from "../lib/source-format.js";
 import { MAX_ARCHIVAL_ALT_TEXT, isArchivalScan } from "../lib/archival-scan.js";
+import { provenanceColumns } from "../lib/provenance-columns.js";
 import {
   anyLicenceFamily,
   licenceRequiresShareAlike,
@@ -122,6 +123,41 @@ function parseArgs(argv: string[]): Args {
 }
 
 // ─── The ingest ───────────────────────────────────────────────────────────
+
+/**
+ * The declaration values for the media row.
+ *
+ * The ingest command exists to write the declarations, so a database
+ * without migration 0072 is a hard error: inserting a scan with no
+ * declaration would be a false record, and the attach boundary would
+ * (correctly) refuse to publish it later.
+ */
+async function declarationValuesForIngest(
+  derived: { transformations: string },
+  args: { shareAlike: string },
+  family: string,
+): Promise<Record<string, string | null>> {
+  const columns = await provenanceColumns();
+  const missing = ["rights_transformations", "rights_share_alike"].filter(
+    (c) => !columns.includes(c),
+  );
+  if (missing.length > 0) {
+    throw new Error(
+      `This database has no ${missing.join(" or ")} column. Apply ` +
+        `migration 0072_media_rights_declarations.sql before ingesting a ` +
+        `scan: a scan without its declarations is a false record.`,
+    );
+  }
+  return {
+    rightsTransformations: derived.transformations,
+    // The share-alike obligation is stored ONLY for a licence that
+    // carries one. Writing it for CC BY, CC0 or the Public Domain
+    // Mark would be a false statement about the licence on the row.
+    rightsShareAlike: licenceRequiresShareAlike(family)
+      ? args.shareAlike
+      : null,
+  };
+}
 
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
@@ -381,13 +417,11 @@ async function main(): Promise<void> {
         license: args.rightsStatement,
         variants: { [String(derived.width)]: renditionKey },
         ...provenance,
-        rightsTransformations: derived.transformations,
-        // The share-alike obligation is stored ONLY for a licence that
-        // carries one. Writing it for CC BY, CC0 or the Public Domain
-        // Mark would be a false statement about the licence on the row.
-        rightsShareAlike: licenceRequiresShareAlike(family)
-          ? args.shareAlike
-          : null,
+        // The two DECLARATION columns. The whole point of this command is
+        // to write them, so a database without migration 0072 is a hard
+        // error here -- not something to work around by inserting a
+        // scan with no declaration, which would be a false record.
+        ...(await declarationValuesForIngest(derived, args, family)),
       });
 
       // 5. Attach it as a GALLERY image. Never as a cover: a scan is an

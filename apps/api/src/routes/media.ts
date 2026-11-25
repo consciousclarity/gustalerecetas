@@ -502,6 +502,7 @@ export const registerMediaRoutes: FastifyPluginAsync = async (
           // scanner treats as "not yet declared", and a scan whose
           // declaration is missing cannot be attached (the attach boundary
           // requires a verified public candidate).
+          //
           rightsTransformations: null,
           rightsShareAlike: meta.share_alike ?? null,
           uploadedBy: user.id,
@@ -576,6 +577,7 @@ export const registerMediaRoutes: FastifyPluginAsync = async (
         // an extra on top of it. Leaving these out of the SELECT meant a
         // row marked by a declaration alone was NOT recognised here, and
         // fell through to the anonymous private-master presign below.
+        //
         rightsTransformations: media.rightsTransformations,
         rightsShareAlike: media.rightsShareAlike,
         // True if the media is attached to a published dish. We resolve
