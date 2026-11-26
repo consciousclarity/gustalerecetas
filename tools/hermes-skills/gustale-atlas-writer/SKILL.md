@@ -331,5 +331,10 @@ per-schema.
   knowledge suggests search terms; it never supplies a fact (G1).
 - Environmental, trade and sensory statements need a cited S1–S5 source with a locator.
 - Never translate a source's sentence and use it (§4). Never use shadow libraries or a paywall bypass.
-- Archival scans only under the rights allowlist in `config/research.yaml`; if `media` has no columns for the rights
-  fields, attach none.
+- Archival scans only under the rights allowlist in `config/research.yaml`: Public Domain Mark 1.0, CC0 1.0,
+  CC BY and CC BY-SA, any version. A BY-SA scan is shown **unmodified** — resizing and format conversion are
+  allowed, cropping, retouching and overlays are not — and it carries its share-alike obligation.
+  `scripts/check_atlas.py` enforces this; `scripts/test-check-atlas-rights.py` proves it.
+- The four rights columns exist in `media` since migration 0070, so scans may be attached. Every scan stores
+  `rights_statement` (the URI), `source_url`, the holding institution and a credit line, and the credit is shown
+  next to the image with a link to the licence.

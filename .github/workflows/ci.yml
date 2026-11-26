@@ -229,6 +229,20 @@ jobs:
         run: |
           bash scripts/test-apply-migration-live-copy.sh
 
+      # The archival-scan rights gate must RUN, and it must be able to FAIL.
+      #
+      # The owner ruled on 2026-11-24 that an archival scan may be attached under
+      # CC BY-SA (any version), provided it is shown unmodified. That ruling is
+      # only real if the gate REJECTS the licences that stay banned (NC, ND,
+      # anything with no rights statement) and refuses a BY-SA scan that was
+      # cropped, retouched or overlaid.
+      #
+      # The test comes FIRST, and it is the point: a gate that cannot fail is
+      # not a gate.
+      - name: The archival-scan rights gate accepts and rejects correctly
+        run: |
+          python3 tools/hermes-skills/gustale-atlas-writer/scripts/test-check-atlas-rights.py
+
       # Every migration must be wrapped in a transaction.
       #
       # An unwrapped migration runs in AUTOCOMMIT: each statement is

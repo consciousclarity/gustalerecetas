@@ -271,19 +271,33 @@ looked.
   - Public Domain Mark 1.0
   - CC0 1.0
   - CC BY, any version.
+  - CC BY-SA, any version — **on condition that the scan is shown unmodified** (owner ruling, 2026-11-24).
 - Banned:
   - anything NC or ND
-  - CC BY-SA
   - "in copyright", "no known copyright" and country-limited public-domain statements
   - anything with no rights statement.
 - Never infer public domain from a date.
 - Store each scan with `rights_statement` (the URI), `source_url` (the item page), the holding institution, a credit
   line, and the citation it illustrates.
 - Attach it to the History chapter it supports, as a primary record. The caption gives the title, year, page and
-  institution. Crop it to the relevant page or recipe, with no retouching. Alt text is at most 125 characters
-  (ATLAS-STYLE §5).
+  institution. Alt text is at most 125 characters (ATLAS-STYLE §5).
 - A scan never replaces the dish cover.
-- If `media` has no columns for these fields, attach no scans until a migration adds them.
+- If `media` has no columns for these fields, attach no scans until a migration adds them. Migration 0070 added
+  the four rights columns, so scans may be attached now.
+
+**A BY-SA scan** (the owner's ruling of 2026-11-24)
+- The share-alike obligation is a condition of use, not a reason to refuse the scan. It travels with the image.
+- **Resizing and format conversion are allowed.** Cropping, retouching and overlays are **not**: a BY-SA scan is
+  shown unmodified. A PDM, CC0 or CC BY scan may still be cropped to the relevant page or recipe, with no
+  retouching.
+- The record states which transformations were applied (`transformations`: `none`, `resize`, or
+  `resize-and-format-conversion`) and carries the share-alike obligation (`share_alike`), so the obligation
+  reaches the public page.
+- Next to the image, display the credit line with a link to the licence URI. The credit names the creator, the
+  holding institution, the licence and the source page.
+- `scripts/check_atlas.py` enforces all of this: it reads the licence as a **URI**, never as a label, because
+  "CC BY-SA 3.0", "CC BY-SA 4.0" and "cc-by-sa" name one licence and must not be read as three. The cases are in
+  `scripts/test-check-atlas-rights.py`.
 
 ## 8. Keys, politeness and cache
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { licenceCreditFor } from "../lib/licenceCredit";
 import type { DishMediaAttachment } from "../types/dish";
 
 export interface DishGalleryProps {
@@ -121,19 +122,55 @@ export function DishGallery({
                     onClick={(e) => e.stopPropagation()}
                   />
                 ) : null}
-                {(lightbox.credit || lightbox.license) && (
-                  <figcaption className="dish-gallery__lightbox-credit">
-                    {lightbox.credit && <span>{lightbox.credit}</span>}
-                    {lightbox.credit && lightbox.license && (
-                      <span aria-hidden="true"> · </span>
-                    )}
-                    {lightbox.license && (
-                      <span className="dish-gallery__lightbox-license">
-                        {lightbox.license}
-                      </span>
-                    )}
-                  </figcaption>
-                )}
+                {(() => {
+                  // An ARCHIVAL SCAN shows its credit with a LINK to the
+                  // licence, next to the full-size image. A cover photograph
+                  // is not a scan and keeps the plain credit and label.
+                  const licence = licenceCreditFor(lightbox);
+                  if (licence) {
+                    return (
+                      <figcaption className="dish-gallery__lightbox-credit">
+                        {licence.credit && <span>{licence.credit}</span>}
+                        {licence.credit && <span aria-hidden="true"> · </span>}
+                        <a
+                          className="dish-gallery__lightbox-license"
+                          href={licence.licenceUrl}
+                          rel="license noopener noreferrer"
+                          target="_blank"
+                        >
+                          {licence.licenceLabel}
+                        </a>
+                        {licence.sourceUrl && (
+                          <>
+                            <span aria-hidden="true"> · </span>
+                            <a
+                              className="dish-gallery__lightbox-license"
+                              href={licence.sourceUrl}
+                              rel="noopener noreferrer"
+                              target="_blank"
+                            >
+                              source
+                            </a>
+                          </>
+                        )}
+                      </figcaption>
+                    );
+                  }
+                  if (!lightbox.credit && !lightbox.license) return null;
+                  return (
+                    <figcaption className="dish-gallery__lightbox-credit">
+                      {lightbox.credit && <span>{lightbox.credit}</span>}
+                      {lightbox.credit && lightbox.license && (
+                        <span aria-hidden="true"> · </span>
+                      )}
+                      {lightbox.license && (
+                        <span className="dish-gallery__lightbox-license">
+                          {lightbox.license}
+                        </span>
+                      )}
+                    </figcaption>
+                  );
+                })()}
               </div>
             );
           })()

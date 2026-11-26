@@ -207,6 +207,49 @@ else
   echo "$OUT" | sed 's/^/      /'
 fi
 
+# ── 6b. the LIVE-LEDGER scripts are gated ──────────────────────────────
+# The ledger scripts write to the live ledger -- the receipt table that
+# records which migrations reached production. A PR that edits one of
+# them writes to live when it is merged, so it needs the same go as a
+# migration. Before this rule existed, PR #320 and PR #321 both passed
+# the gate without the owner's label.
+OUT=$(run_gate "" "scripts/gus-0039-ledger-row.sql")
+if echo "$OUT" | grep -q "EXIT=1" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=missing_label"; then
+  ok "a change to a live-ledger script is blocked without the label"
+else
+  bad "a change to a live-ledger script is blocked without the label"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+# A ledger script the pattern has never seen: the glob must cover a
+# script that did not exist when the pattern was written.
+OUT=$(run_gate "" "scripts/gus-ledger-backfill-0015-0051.sql")
+if echo "$OUT" | grep -q "EXIT=1" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=missing_label"; then
+  ok "a NEW live-ledger script is blocked without the label"
+else
+  bad "a NEW live-ledger script is blocked without the label"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+# The ledger scripts are a NORMALISED family: one that does not match
+# the pattern is NOT gated, so the glob is narrow on purpose.
+OUT=$(run_gate "" "scripts/gus-999-other-task.sql")
+if echo "$OUT" | grep -q "EXIT=0" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=not_required"; then
+  ok "a scripts/ file that is not a ledger script is not gated"
+else
+  bad "a scripts/ file that is not a ledger script is not gated"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+# With the owner's label, the same script passes.
+OUT=$(run_gate "$OWNER_APPLIED" "scripts/gus-ledger-backfill-0015-0051.sql")
+if echo "$OUT" | grep -q "EXIT=0" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=approved"; then
+  ok "a live-ledger script with the owner's label passes"
+else
+  bad "a live-ledger script with the owner's label passes"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
 # ── 7. FAIL CLOSED: the timeline API failing must fail the gate ───────
 OUT=$(run_gate "" "db/migrations/0042_x.sql" fail)
 if echo "$OUT" | grep -q "EXIT=1" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=error"; then

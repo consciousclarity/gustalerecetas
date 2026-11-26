@@ -180,7 +180,7 @@
         "rights": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Scans only (RESEARCH-SOURCES.md section 7). Allowed statements: Public Domain Mark 1.0, CC0 1.0, CC BY (any version).",
+          "description": "Scans only (RESEARCH-SOURCES.md section 7). Allowed statements: Public Domain Mark 1.0, CC0 1.0, CC BY (any version), CC BY-SA (any version). A BY-SA scan is shown unmodified and carries its share-alike obligation.",
           "properties": {
             "statement": {
               "type": "string",
@@ -201,6 +201,16 @@
               "type": "string",
               "minLength": 1,
               "description": "The credit line"
+            },
+            "transformations": {
+              "type": "string",
+              "enum": ["none", "resize", "resize-and-format-conversion"],
+              "description": "How the scan was transformed after it was taken. Required for a BY-SA scan: resizing and format conversion are allowed, cropping, retouching and overlays are not."
+            },
+            "share_alike": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The share-alike obligation that travels with a BY-SA scan, as it should be displayed."
             }
           }
         }

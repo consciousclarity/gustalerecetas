@@ -79,12 +79,76 @@ fi
 #
 # The marker script decides which database is disposable. Changing it
 # could un-mark production.
+#
+# scripts/gus-*ledger*.sql write to the LIVE ledger -- the receipt table
+# that records which migrations have been applied to the production
+# database. A PR that adds or edits one of these writes to live the
+# moment it is merged and the script is run, exactly as a migration does,
+# so it needs the same go.
+#
+# THE GAP THIS CLOSES
+# --------------------
+# The gate covered db/migrations/** and the apply scripts. It did NOT
+# cover the ledger scripts, so PR #320 (the 0039 ledger row) and PR #321
+# (the 0015-0051 backfill) both wrote to the live ledger and passed the
+# gate without the owner's label. The gate's own docstring said "a PR
+# that touches the live database's schema or its data may not be merged
+# until Alejandro has explicitly approved" -- and the ledger IS live
+# data. The path list was narrower than the rule it was implementing.
+#
+# The ledger scripts are the SANCTIONED way to write a receipt (Rule 1a
+# forbids a migration from writing its own row), so they must be gated.
 GATED_PATHS=(
   "db/migrations"
   "scripts/apply-migration-live.sh"
   "scripts/dryrun-migration.sh"
   "scripts/mark_disposable_db.sql"
+  "scripts/gus-*ledger*.sql"
 )
+
+# Does the changed file fall inside the gated path $1?
+#
+# A path with no glob metacharacter is matched exactly, and as a
+# directory prefix -- the behaviour db/migrations/** relies on.
+#
+# A path WITH a glob is matched as a glob against the changed file name.
+#
+# THE GLOB IS NEVER EXPANDED AGAINST THE FILESYSTEM
+# --------------------------------------------------
+# An earlier version of this function expanded the glob with
+# `git ls-tree` and then matched the expanded file list. That is wrong
+# in a way that fails OPEN: the expansion resolves against the tree at
+# $HEAD_SHA, and a file the PR is ADDING is not always in it, so the
+# expansion can come back empty and the pattern -- the only thing that
+# would have matched -- is lost.
+#
+# The same trap exists if the pattern is ever passed through an
+# unquoted `$(...)`: the shell pathname-expands it against the LOCAL
+# working tree, silently replacing the pattern with whatever happens to
+# be on disk. The gate would then match only files that already exist
+# locally, and a PR that adds a NEW gated file would sail through.
+#
+# So the pattern is matched directly, as a pattern, against the name of
+# the file the PR changed. No expansion, no filesystem, no tree lookup.
+# A file that does not exist yet is still matched, because the pattern
+# is what is being tested -- not the file.
+gated_match() {
+  local f="$1" p="$2"
+  case "$p" in
+    *\*?*|*\[*)
+      case "$f" in
+        $p) return 0 ;;
+      esac
+      return 1
+      ;;
+    *)
+      case "$f" in
+        "$p"|"$p"/*) return 0 ;;
+      esac
+      return 1
+      ;;
+  esac
+}
 
 echo "::group::the live-approval gate"
 
@@ -98,18 +162,21 @@ else
 fi
 
 # Does any changed file fall inside a gated path?
+#
+# The patterns are the expanded form of GATED_PATHS: a literal path is
+# matched exactly (and as a directory prefix), while a glob is matched
+# as a glob against the changed file name.
 TOUCHES_LIVE=0
 TOUCHED=""
 while IFS= read -r f; do
   [ -z "$f" ] && continue
   for p in "${GATED_PATHS[@]}"; do
-    case "$f" in
-      "$p"|"$p"/*)
-        TOUCHES_LIVE=1
-        TOUCHED="$TOUCHED$f
+    if gated_match "$f" "$p"; then
+      TOUCHES_LIVE=1
+      TOUCHED="$TOUCHED$f
 "
-        ;;
-    esac
+      break
+    fi
   done
 done <<EOF
 $CHANGED
