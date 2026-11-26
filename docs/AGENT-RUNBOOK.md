@@ -379,14 +379,13 @@ Detail: `ADR-007-A1` §1.4 and §5.3.
 > them, so the lane rule above is no longer enforceable — and is
 > unsatisfiable, because the profile it names does not exist.
 >
-> **The capability rule replaces it.** A migration may be created only by
-> an agent holding the `migration-authoring` capability, and only from the
-> `gustale` default profile; every other context (including any future
-> lane profile) must file a schema need as a **report**, not an edit.
-> Creating a migration additionally requires the owner's `approved-live`
-> **and** a merge (Rule 1), and an applied migration is immutable
-> (Rule 11). A worker that crosses this boundary has failed its card
-> even if the code is perfect.
+> **Only the `gustale` default profile creates migrations, and only under
+> Rule 1.** Every other context — including any future lane profile —
+> must file a schema need as a **report**, not an edit. Creating a
+> migration requires the owner's `approved-live` **and** a merge
+> (Rule 1), and an applied migration is immutable (Rule 11). A worker
+> that crosses this boundary has failed its card even if the code is
+> perfect.
 
 The gateway dispatcher claims cards and spawns workers automatically. A
 project-anchored card gets its own worktree at

@@ -49,12 +49,11 @@ worktree.
 > serves them, so the "DB lane may create a migration" rule names a
 > profile that no longer exists.
 >
-> **The capability rule replaces it:** a migration may be created only by
-> an agent holding the `migration-authoring` capability, and only from
-> the `gustale` default profile. Every other context — including any
-> future lane profile — must file a schema need as a **report**, not an
-> edit. Creating a migration also requires the owner's `approved-live`
-> and a merge (Rule 1), and an applied migration is immutable (Rule 11).
+> **Only the `gustale` default profile creates migrations, and only under
+> Rule 1.** Every other context — including any future lane profile —
+> must file a schema need as a **report**, not an edit. Creating a
+> migration also requires the owner's `approved-live` and a merge
+> (Rule 1), and an applied migration is immutable (Rule 11).
 
 Every worker's rules: its own git worktree and branch, its own test DB
 on port 5434 named after the card and **dropped when done**, no SSH, no
