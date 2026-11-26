@@ -1,8 +1,14 @@
 # Ledger backfill — the numbered migrations applied before the ledger table existed
 
-**Status:** prepared, NOT applied to live. The script is
-`scripts/gus-ledger-backfill-0015-0051.sql`. Running it against live
-requires the owner's approval, as with every other live change.
+**Status:** **APPLIED TO LIVE 2026-11-26 14:45 UTC** (2026-11-26 22:45 WITA —
+the VPS host clock runs WITA, so its `+0800` timestamp is 8 hours ahead
+of UTC). The script is `scripts/gus-ledger-backfill-0015-0051.sql`,
+applied with the owner's explicit go ("run the backfill now"). Live holds
+**57** ledger rows: the 21 it held before, plus these 36.
+
+The apply record — backup artefact, dry-run, apply output, the ledger
+read-back, the authoritative checker, and the production check — is in
+**§ "The live apply, 2026-11-26"** at the end of this receipt.
 
 ---
 
@@ -138,8 +144,8 @@ whatever the ledger says, so it stays.
 
 These rows are therefore **added truth, not a change to the check**: the
 checker will still `SKIP` these files, and it will still report `0071`
-and `0072` as the two files with no ledger row — which is correct,
-because those two are **not applied to live**.
+as the one file with no ledger row — which is correct, because `0071` is
+**not applied to live**.
 
 ---
 
@@ -175,3 +181,153 @@ The second run inserted nothing and the ledger's content hash was
 The rehearsal also caught two defects in the first draft of the script —
 a missing `ON CONFLICT (name) DO NOTHING` clause and a trailing comma
 in the proof's `IN` list — which is why it was run at all.
+
+---
+
+## The live apply, 2026-11-26
+
+Applied with the owner's explicit go ("run the backfill now"). The file
+applied is the **byte-identical** copy of the merged file at `73149be`
+(PR #321), verified by sha256 on both sides before the apply.
+
+### The file as applied
+
+```
+5d41810256a29d94972db1b17618e6bb6c2f76a5a8e8906d78a04fb043b5cf3f  gus-ledger-backfill-0015-0051.sql
+```
+
+The same digest was computed on the VPS, on the local copy, and on the
+merged file at `73149be` — all three identical. The file was copied to
+the VPS and applied from there, so the bytes that ran are the bytes that
+were merged.
+
+### 1. The backup
+
+`gustale-backup.service` was started first. The unit is `disabled`;
+`start` works and `enable` is not needed. It takes ~8 minutes and the
+SSH call times out — the service keeps running after the session drops.
+
+```
+Result=success
+ExecMainStatus=0
+ActiveState=inactive
+```
+
+`ActiveState=inactive` alone is not success — a failed run also goes
+inactive. The gate is `Result=success` AND `ExecMainStatus=0`. The
+journal confirms the offsite upload:
+
+```
+Nov 26 22:40:51 backup.py[362275]: SUCCESS: encrypted offsite backup complete: gustale_backup_20261126T143417Z.dump.gpg
+Nov 26 22:40:51 systemd[1]: gustale-backup.service: Deactivated successfully.
+```
+
+### 2. The rollback dump
+
+Taken on the VPS, from INSIDE the production container (`docker cp`, not
+`cp` — the host and the container do not share `/tmp`):
+
+```
+/home/deploy/gustale.com/backups/pre-ledger-backfill-20261126T144226Z.dump
+size:    4533190 bytes
+objects: 1719 (pg_restore --list)
+sha256:  ec61f20fe1114cb94a166377e111a38e116ef7ada31b284014da103accf9e298
+```
+
+The same sha256 was computed after the copy down to the local machine —
+identical, so the copy is intact.
+
+### 3. The dry-run — on the LOCAL test Postgres, never on production
+
+The dump was restored into a throwaway database on `gustale-test-postgres`
+(127.0.0.1:5434), a container of its own. `shared-postgres` hosts the
+live database plus five other projects' databases; `CREATE`/`DROP
+DATABASE` are cluster-scoped, so the throwaway copy never went there.
+The create and the drop went through `scripts/lib/test_pg.sh`, whose
+helpers refuse the live database's name unconditionally.
+
+```
+before:   21 rows
+run 1:    INSERT 0 36  ->  57 rows   GUS_LEDGER_BACKFILL_OK=1
+run 2:    INSERT 0 0   ->  57 rows   GUS_LEDGER_BACKFILL_OK=1
+```
+
+The idempotence proof is the **content hash**, not just the count:
+
+```
+md5(string_agg(name||applied_at||sha256||note ORDER BY name))
+  after run 1:  d90b0c7110044b0d1c20a09beb772839
+  after run 2:  d90b0c7110044b0d1c20a09beb772839   <- identical
+```
+
+The second apply inserted nothing and left every field byte-identical.
+
+`scripts/check-live-ledger.py` was also run against the 57-row dry-run
+database: **PASSED**.
+
+The dry-run database was dropped at the end of the run.
+
+### 4. The apply — direct `psql` on the VPS
+
+```bash
+docker exec -u postgres -i shared-postgres \
+  psql -U postgres -d gustale -v ON_ERROR_STOP=1 -f - < /tmp/gus-ledger-backfill-0015-0051.sql
+```
+
+```
+APPLY_RC=0
+INSERT 0 36
+NOTICE:  CONFIRMED: the ledger holds 57 rows
+NOTICE:  CONFIRMED: 18 rows carry a MEASURED apply time
+NOTICE:  CONFIRMED: 18 rows carry a DATE-ONLY apply time
+NOTICE:  GUS_LEDGER_BACKFILL_OK=1
+```
+
+### 5. The ledger read-back — independent of the script's own proof
+
+```
+SELECT count(*) FROM public.gus_migrations_applied;                        -> 57
+SELECT count(*) FROM public.gus_migrations_applied
+ WHERE note LIKE 'LEDGER ONLY -- the row was missing%';                    -> 36
+```
+
+21 + 36 = 57. Nothing was re-run: no schema object changed, and no
+migration's SQL was re-executed.
+
+### 6. The authoritative check
+
+```
+python3 scripts/check-live-ledger.py --live
+```
+
+```
+OK    number 0022 names exactly one migration
+...
+OK    number 0070 names exactly one migration
+
+PASSED -- every migration file has exactly one ledger row with the same
+number and checksum, and every ledger row has exactly one migration file.
+```
+
+The checker still `SKIP`s every migration below `0060` by derivation,
+exactly as before — these rows are added truth, not a change to the check.
+
+### 7. The production check
+
+```
+https://api.gustale.com/health                       200
+https://gustale.com/recipes                          200
+https://gustale.com/dishes/moussaka-greek            200
+https://api.gustale.com/api/dishes/moussaka-greek    200
+```
+
+The API container's log for the 15 minutes around the apply: **0** entries
+matching `statusCode":500` or `"level":50`.
+
+### The rollback
+
+Restore `pre-ledger-backfill-20261126T144226Z.dump` over the live
+database to return it to its 21-row state. The backfill is a pure INSERT
+of ledger metadata, so a rollback is a `DELETE` of the 36 rows marked
+`LEDGER ONLY -- the row was missing%` — the dump is the belt-and-braces
+copy.
