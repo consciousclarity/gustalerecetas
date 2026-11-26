@@ -692,6 +692,16 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/0070_media_rights_fields.sql" > 
   || { echo "  FAILED: 0070"; grep -E 'ERROR' /tmp/repro_0070.log | head -8; fail=1; }
 grep -E 'MEDIA_RIGHTS_PROOFS' /tmp/repro_0070.log | tail -1 || true
 
+# The Atlas content batch.
+#
+# It runs LAST because it is a CONTENT migration: it reads the schema
+# the whole chain has built and writes rows into it. The three records
+# publish ATOMICALLY -- one transaction, one rollback.
+step "the atlas content batch"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0071_atlas_publication_batch.sql" > /tmp/repro_0071.log 2>&1 \
+  || { echo "  FAILED: 0071"; grep -E 'ERROR' /tmp/repro_0071.log | head -8; fail=1; }
+grep -E 'ATLAS_0071_PROOFS' /tmp/repro_0071.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

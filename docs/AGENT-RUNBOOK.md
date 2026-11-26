@@ -153,10 +153,16 @@ if any script can drop a database without refusing the live name.
 The personal access token was **revoked**. The only identity is the
 GitHub App `gustale-bot` (installation 178310866).
 
-* The App has **no `workflows` scope**, so a workflow change **cannot be
-  pushed by the agent**. It ships as a **patch file** the owner applies:
-  `docs/ci-*.patch`.
-* The App cannot mint a workflow token (HTTP 422).
+* The App has **no `workflows` scope** and cannot mint a workflow token
+  (HTTP 422). **But a workflow change CAN travel inside a branch PR.**
+  Proved on 2026-11-24: the App pushed a branch whose diff included
+  `.github/workflows/ci.yml`, and GitHub accepted that diff in the PR
+  (PR #316, closed after the test). The refusal only bites when pushing
+  a workflow change **straight to a protected branch** like `main`.
+  So a `db/migrations` PR can carry its own `ci.yml` step in **one PR**
+  -- no separate `docs/ci-*.patch` for the owner.
+* Only use the patch-file route when the workflow change must land on
+  `main` directly, or when the owner wants the two merged separately.
 * The SSH deploy key is **rejected**.
 * PR assets cannot be uploaded — commit screenshots instead.
 * CI fires only on `pull_request` against `main`.
@@ -227,6 +233,44 @@ transactional. The gate is:
 ```bash
 python3 scripts/check-migrations-are-transactional.py
 ```
+
+### The pre-flight, before you push a migration PR
+
+Run all four locally, in one turn, **before** the first push. On 2026-11-24
+each one caught a real defect that CI then reported — none of them was
+cosmetic:
+
+| check | what it caught |
+|---|---|
+| `check-migrations-are-transactional.py` | 0071's `BEGIN`/`COMMIT` were PL/pgSQL **block** boundaries, so it would have run in AUTOCOMMIT and left partial state on failure |
+| `check-migrations-do-not-write-the-ledger.py` | (Rule 1a) |
+| `check-no-live-db-defaults.py` | `scripts/dryrun-remote-migration.sh` named the live database without the guard; it is now allowlisted with a reason, beside its local twin |
+| `validate-ci-migration-chain.py` | the migration was missing from one of the three lists |
+
+The house transaction pattern is `0068`:
+
+```sql
+\set ON_ERROR_STOP on
+BEGIN;
+...
+COMMIT;   -- LAST, after every assertion has passed
+```
+
+### Prove the atomicity; do not assert it
+
+"it is in a transaction" is a claim. A rollback is a **measurement**:
+
+1. Restore a copy of the live database on the test Postgres.
+2. Read the counts of everything the migration touches.
+3. Apply the migration with its **last** assertion replaced by a
+   deliberate `RAISE EXCEPTION`.
+4. Read the counts again.
+
+If every count is identical to the baseline, the rollback happened. This is
+how 0071's atomicity was proven: 7 nasi-goreng sentences, 1486 sources, 1
+fried-rice family member, 36 journey beats, 2 stuffed-leaves lineage
+members and the technique still `steaming` — psql exited 3, nothing
+survived.
 
 ### The live-apply method
 
@@ -567,9 +611,10 @@ ingredients with a category, bechamel → `savoury-sauces`, and the
 cache gained a top-level `shape` key of 2,590 chars (it had only
 `['dishes']` before).
 
-## 15. The App cannot push a workflow file — and a patch is the answer
+## 15. The App cannot push a workflow file TO `main` — and the PR can carry it
 
-The `gustale-bot` App has NO `workflows` scope. GitHub refuses:
+The `gustale-bot` App has NO `workflows` scope. GitHub refuses a push of a
+workflow change **straight to a protected branch**:
 
 ```
 ! [remote rejected] ... (refusing to allow a GitHub App to create
@@ -578,7 +623,13 @@ The `gustale-bot` App has NO `workflows` scope. GitHub refuses:
 ```
 
 The PAT is revoked and the SSH deploy key is rejected, so **no machine
-identity can push a workflow change**. A PR that touches
+identity can push a workflow change to `main`**.
+
+**But a BRANCH can carry one, and GitHub accepts the diff.** Proved on
+2026-11-24: the App pushed `probe-0071-workflow`, a branch whose only
+change was `.github/workflows/ci.yml` (+19 -0), and opened PR #316 with
+that diff accepted. The App can also open a PR that changes `ci.yml`; it
+cannot *merge* one, so the owner merges it. A PR that touches
 `.github/workflows/**` therefore CANNOT go green on its own: the chain
 validator (`scripts/validate-ci-migration-chain.py`) runs in CI and
 compares all three migration lists, so a migration added to

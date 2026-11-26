@@ -104,6 +104,15 @@ ALLOWLIST: dict[str, str] = {
         "the DEDICATED TEST Postgres (gustale-test-postgres, 5434), not "
         "on the production cluster. It never WRITES to live."
     ),
+    "scripts/dryrun-remote-migration.sh": (
+        "The REMOTE-host equivalent of scripts/dryrun-migration.sh: the "
+        "live database lives on another host, so the READ-ONLY pg_dump "
+        "snapshot is taken over SSH, copied down, and restored on the "
+        "DEDICATED TEST Postgres (gustale-test-postgres, 5434). The copy "
+        "is never created on the production cluster, and the script never "
+        "WRITES to live. It is the dry run for a migration whose host is "
+        "reachable only over SSH."
+    ),
     "scripts/verify-atlas-tests-detect-regression.sh": (
         "Snapshots live READ-ONLY (CREATE DATABASE ... TEMPLATE) to "
         "prove the detector works, then drops the snapshot. It never "
