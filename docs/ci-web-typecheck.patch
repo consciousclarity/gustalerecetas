@@ -1,0 +1,108 @@
+# docs/ci-web-typecheck.patch
+#
+# WHY THIS PATCH EXISTS
+#
+# The GitHub App has no `workflows` scope, so it cannot edit
+# .github/workflows/* directly. This patch is the owner-applied change
+# that makes CI typecheck the Astro frontend.
+#
+# THE HOLE IT CLOSES
+#
+# `apps/web` was the only workspace package with NO `typecheck` script.
+# The CI job named "Lint + typecheck" ran:
+#
+#     pnpm --filter @gustale/db run typecheck
+#     pnpm --filter @gustale/api run typecheck
+#
+# ...and `apps/web` was not in the list. `packages/ui` and
+# `packages/sourcing` define the script but CI does not run it either.
+# So the frontend's TypeScript was never checked anywhere in the
+# pipeline. Running `astro check` shows 106 errors on `main`.
+#
+# NOT ALL 106 ARE NOISE
+#
+# At least one is a REAL BUG that TypeScript has been reporting into
+# the void since the frontend shipped:
+#
+#     src/components/JourneyMapCard.tsx
+#       277:  const fallbackTimer = window.setTimeout(() => {
+#       316:  if (fallbackTimer) window.clearTimeout(fallbackTimer);
+#
+# `fallbackTimer` is a `const` declared INSIDE the `.then()` callback
+# and read from the cleanup function, which is OUTSIDE that scope. At
+# runtime that is a ReferenceError on the cleanup path -- the map's
+# fallback timer is never cleared. That is why this is a baseline and
+# not a suppression: the errors are listed, reviewable, and each one
+# must be deleted from the baseline deliberately.
+#
+# WHY A BASELINE AND NOT A HARD GATE
+#
+# A hard `astro check` gate would turn `main` red on the next push,
+# for 106 errors that predate the gate. The baseline comparator fails
+# only when the error set GROWS -- a new error, or a known error
+# occurring MORE often -- and it fails CLOSED when the check cannot be
+# run at all.
+#
+# It compares per-(file, error code, message) COUNTS, not a total and
+# not a set:
+#   * a total hides a fix-plus-two-regressions swap;
+#   * a set collapses 30 identical errors in one file into one entry,
+#     so a 31st identical error would pass unnoticed.
+# Line and column are excluded from the key, because any edit to a
+# file shifts its line numbers.
+#
+# HOW TO APPLY
+#
+#     git apply docs/ci-web-typecheck.patch
+#
+# Then merge the PR that carries the script and the baseline. The
+# baseline file is scripts/web_typecheck_baseline.json; the script is
+# scripts/check-web-typecheck-baseline.py.
+#
+# The patch is a context diff against the `main` that carried the
+# script. If `main` has moved, `git apply --3way` will usually do it.
+#
+# AFTER APPLYING
+#
+# The step will run on every push and every PR. If the frontend's
+# error set grows, the step fails and says which error is new.
+# Fixing an error passes, and the baseline can be shrunk with:
+#
+#     python3 scripts/check-web-typecheck-baseline.py --write-baseline
+#
+# That regeneration is the visible, reviewable record of the backlog
+# shrinking.
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 42acf3f..dd04958 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -141,6 +141,28 @@ jobs:
+           pnpm --filter @gustale/db run typecheck
+           pnpm --filter @gustale/api run typecheck
+ 
++      # ── The WEB frontend's typecheck ───────────────────────────────
++      #
++      # `apps/web` is the only workspace package that had NO `typecheck`
++      # script, so the Astro frontend's TypeScript was never checked by
++      # CI. This step runs the baseline comparator, not raw `astro
++      # check`: the frontend carries a pre-existing backlog of type
++      # errors, and a hard gate on them would turn `main` red on the
++      # next push for errors that predate the gate.
++      #
++      # The comparator fails ONLY when the error set GROWS -- a new
++      # error, or a known error occurring more often. Fixing an error
++      # passes, and shrinking the baseline is how a fix is recorded.
++      #
++      # It also fails CLOSED: if `astro check` cannot be run, or its
++      # output cannot be parsed, the step fails rather than passing
++      # silently.
++      #
++      # The baseline is scripts/web_typecheck_baseline.json.
++      - name: Typecheck (web, against the recorded baseline)
++        run: |
++          pnpm --filter @gustale/web run typecheck
++
+       # THE RETIRED-HOST GUARD
+       #
+       # gustale.com is the only domain now. gustale.recipes and

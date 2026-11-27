@@ -1,0 +1,209 @@
+{
+  "generated": "python3 scripts/check-web-typecheck-baseline.py --write-baseline",
+  "tool": {
+    "astro-check": "@astrojs/check (apps/web devDependency)",
+    "typescript": "the version apps/web pins",
+    "node": "22"
+  },
+  "total": 106,
+  "distinct": 32,
+  "summary": {
+    "error": 106,
+    "warning": 0,
+    "hint": 46
+  },
+  "errors": [
+    {
+      "file": "src/components/AtlasHeroKpi.astro",
+      "code": "ts(2322)",
+      "message": "Type 'false' is not assignable to type 'true'.",
+      "count": 1
+    },
+    {
+      "file": "src/components/DishCover.tsx",
+      "code": "ts(2322)",
+      "message": "Type 'string | null' is not assignable to type 'string | undefined'.",
+      "count": 1
+    },
+    {
+      "file": "src/components/DishLocalePage.astro",
+      "code": "ts(2322)",
+      "message": "Type '{ dish: DishDetailCore; relations: RelatedDish[] | null; variants: DishVariant[]; ingredients: DishIngredient[]; preparations: DishPreparation[]; ... 4 more ...; unevidenced: boolean; }' is not assignable to type 'IntrinsicAttributes & DishContentSectionsProps'.",
+      "count": 1
+    },
+    {
+      "file": "src/components/DishLocalePage.astro",
+      "code": "ts(2339)",
+      "message": "Property 'related' does not exist on type 'DishRelationsResponse'.",
+      "count": 1
+    },
+    {
+      "file": "src/components/DishMap.tsx",
+      "code": "ts(18047)",
+      "message": "'mapInstance' is possibly 'null'.",
+      "count": 12
+    },
+    {
+      "file": "src/components/DishMap.tsx",
+      "code": "ts(2339)",
+      "message": "Property 'default' does not exist on type 'typeof import(\"/tmp/wt-astrocheck/node_modules/.pnpm/maplibre-gl@6.19.0_@types+react@19.3.0_react@19.3.1/node_modules/maplibre-gl/dist/maplibre-gl\")'.",
+      "count": 1
+    },
+    {
+      "file": "src/components/DishMap.tsx",
+      "code": "ts(2345)",
+      "message": "Argument of type 'Map$1 | null' is not assignable to parameter of type 'Map$1'.",
+      "count": 1
+    },
+    {
+      "file": "src/components/DishMap.tsx",
+      "code": "ts(2769)",
+      "message": "No overload matches this call.",
+      "count": 1
+    },
+    {
+      "file": "src/components/JourneyMapCard.tsx",
+      "code": "ts(2304)",
+      "message": "Cannot find name 'fallbackTimer'.",
+      "count": 2
+    },
+    {
+      "file": "src/components/JourneyMapCard.tsx",
+      "code": "ts(2345)",
+      "message": "Argument of type 'string' is not assignable to parameter of type 'keyof AllPaintProperties'.",
+      "count": 1
+    },
+    {
+      "file": "src/components/RecipePage.astro",
+      "code": "ts(7006)",
+      "message": "Parameter 'ing' implicitly has an 'any' type.",
+      "count": 1
+    },
+    {
+      "file": "src/components/RelationshipLayer.tsx",
+      "code": "ts(1192)",
+      "message": "Module '\"/tmp/wt-astrocheck/node_modules/.pnpm/maplibre-gl@6.19.0_@types+react@19.3.0_react@19.3.1/node_modules/maplibre-gl/dist/maplibre-gl\"' has no default export.",
+      "count": 1
+    },
+    {
+      "file": "src/components/WorldMap.tsx",
+      "code": "ts(18047)",
+      "message": "'mapInstance' is possibly 'null'.",
+      "count": 30
+    },
+    {
+      "file": "src/components/WorldMap.tsx",
+      "code": "ts(2339)",
+      "message": "Property 'default' does not exist on type 'typeof import(\"/tmp/wt-astrocheck/node_modules/.pnpm/maplibre-gl@6.19.0_@types+react@19.3.0_react@19.3.1/node_modules/maplibre-gl/dist/maplibre-gl\")'.",
+      "count": 1
+    },
+    {
+      "file": "src/components/WorldMap.tsx",
+      "code": "ts(2503)",
+      "message": "Cannot find namespace 'maplibregl'.",
+      "count": 1
+    },
+    {
+      "file": "src/components/WorldMap.tsx",
+      "code": "ts(2769)",
+      "message": "No overload matches this call.",
+      "count": 1
+    },
+    {
+      "file": "src/components/design/GustaleHomeIsland.tsx",
+      "code": "ts(18047)",
+      "message": "'mapInstance' is possibly 'null'.",
+      "count": 24
+    },
+    {
+      "file": "src/components/design/GustaleHomeIsland.tsx",
+      "code": "ts(2339)",
+      "message": "Property 'default' does not exist on type 'typeof import(\"/tmp/wt-astrocheck/node_modules/.pnpm/maplibre-gl@6.19.0_@types+react@19.3.0_react@19.3.1/node_modules/maplibre-gl/dist/maplibre-gl\")'.",
+      "count": 1
+    },
+    {
+      "file": "src/components/design/GustaleHomeIsland.tsx",
+      "code": "ts(2769)",
+      "message": "No overload matches this call.",
+      "count": 1
+    },
+    {
+      "file": "src/components/design/HomeThreadMap.astro",
+      "code": "ts(2339)",
+      "message": "Property 'hasLeader' does not exist on type '{ x: number; y: number; name: string; lat: number; lng: number; count: number; dishNames: string[]; }'.",
+      "count": 2
+    },
+    {
+      "file": "src/components/design/HomeThreadMap.astro",
+      "code": "ts(2339)",
+      "message": "Property 'labelDx' does not exist on type '{ x: number; y: number; name: string; lat: number; lng: number; count: number; dishNames: string[]; }'.",
+      "count": 5
+    },
+    {
+      "file": "src/components/design/HomeThreadMap.astro",
+      "code": "ts(2339)",
+      "message": "Property 'labelY' does not exist on type '{ x: number; y: number; name: string; lat: number; lng: number; count: number; dishNames: string[]; }'.",
+      "count": 4
+    },
+    {
+      "file": "src/components/design/HomeThreadMap.astro",
+      "code": "ts(2345)",
+      "message": "Argument of type '{ x: number; y: number; name: string; lat: number; lng: number; count: number; dishNames: string[]; }' is not assignable to parameter of type '{ x: number; y: number; labelY: number; name: string; }'.",
+      "count": 3
+    },
+    {
+      "file": "src/layouts/Layout.astro",
+      "code": "ts(2339)",
+      "message": "Property 'isNotFound' does not exist on type 'Props'.",
+      "count": 1
+    },
+    {
+      "file": "src/lib/journeyPublishRule.test.ts",
+      "code": "ts(2352)",
+      "message": "Conversion of type '{ id: string; sequence: number; label: string; lat: null; lng: null; yearApprox: null; confidence: \"possible\"; source: null; title: null; dateLabel: null; datePrecision: null; evidenceKind: null; locator: null; ... 4 more ...; regions: never[]; }' to type 'DishJourneyBeat' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.",
+      "count": 1
+    },
+    {
+      "file": "src/pages/dishes/[slug].astro",
+      "code": "ts(2322)",
+      "message": "Type '{ dish: DishDetailCore; relations: RelatedDish[] | null; variants: DishVariant[]; ingredients: DishIngredient[]; preparations: DishPreparation[]; ... 4 more ...; unevidenced: boolean; }' is not assignable to type 'IntrinsicAttributes & DishContentSectionsProps'.",
+      "count": 1
+    },
+    {
+      "file": "src/pages/dishes/[slug].astro",
+      "code": "ts(2345)",
+      "message": "Argument of type 'string | undefined' is not assignable to parameter of type 'string'.",
+      "count": 1
+    },
+    {
+      "file": "src/pages/index.astro",
+      "code": "ts(2322)",
+      "message": "Type '{ name: string; lat: number; lng: number; count: number; dishNames: string[]; }[]' is not assignable to type '{ name: string; lat: number; lng: number; count: number; dishNames: string[]; }[][]'.",
+      "count": 1
+    },
+    {
+      "file": "src/pages/index.astro",
+      "code": "ts(2322)",
+      "message": "Type '{ name: string; lat: number; lng: number; count: number; dishNames: string[]; }[][]' is not assignable to type 'MapPlace[]'.",
+      "count": 1
+    },
+    {
+      "file": "src/pages/index.astro",
+      "code": "ts(2345)",
+      "message": "Argument of type '{ name: string; lat: number; lng: number; count: number; dishNames: string[]; }' is not assignable to parameter of type '{ name: string; lat: number; lng: number; count: number; dishNames: string[]; }[]'.",
+      "count": 1
+    },
+    {
+      "file": "src/pages/index.astro",
+      "code": "ts(4104)",
+      "message": "The type 'readonly [\"associated\", \"resembles\", \"influenced\"]' is 'readonly' and cannot be assigned to the mutable type 'PublicRelationshipKind[]'.",
+      "count": 1
+    },
+    {
+      "file": "src/pages/recipes/index.astro",
+      "code": "ts(2322)",
+      "message": "Type '{ children: any; class: string; key: string; }' is not assignable to type 'LiHTMLAttributes'.",
+      "count": 1
+    }
+  ]
+}
