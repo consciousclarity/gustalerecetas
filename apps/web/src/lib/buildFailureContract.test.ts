@@ -67,6 +67,32 @@ const DISH_PAGES: Array<{ name: string; path: string }> = [
 ];
 
 /**
+ * The pages that have NO 404 case, so they abort on EVERY error.
+ *
+ * Their slug comes from the API's own list, so a fetch failure cannot
+ * mean "this does not exist" -- it can only mean the API is broken.
+ *
+ *   atlas.astro          the map's initial dish list
+ *   family/[slug].astro  one family's dish list
+ *   history/[slug].astro one thread's detail
+ *
+ * `history/[slug].astro` is the sharpest case: its old catch fell
+ * through to the SAME 404 Response a genuinely-absent thread gets, so a
+ * broken API baked a "Thread not found" page for EVERY thread.
+ */
+const ALWAYS_ABORT_PAGES: Array<{ name: string; path: string }> = [
+  { name: "atlas.astro", path: join(PAGES, "atlas.astro") },
+  {
+    name: "family/[slug].astro",
+    path: join(PAGES, "family", "[slug].astro"),
+  },
+  {
+    name: "history/[slug].astro",
+    path: join(PAGES, "history", "[slug].astro"),
+  },
+];
+
+/**
  * The pages that fetch a LIST from the API.
  *
  * Each of these used to degrade to an empty list (or to a single
@@ -120,6 +146,29 @@ describe("the static build fails on a broken API", () => {
     });
   }
 
+  for (const page of ALWAYS_ABORT_PAGES) {
+    it(`${page.name} aborts the build on every error`, () => {
+      const src = read(page.path);
+      assert.match(
+        src,
+        /buildAbort\(/,
+        `${page.name} does not call buildAbort(): a broken API would still be baked as a broken page.`,
+      );
+      // And it must not keep the old soft-failure banner: with the
+      // build aborting, there is no error to render.
+      assert.doesNotMatch(
+        src,
+        /serverError/,
+        `${page.name} still has serverError: the soft-failure banner is what this PR removes.`,
+      );
+      assert.doesNotMatch(
+        src,
+        /loadFailed|buildFailed/,
+        `${page.name} still has a load-failure flag: the degraded-page fallback is what this PR removes.`,
+      );
+    });
+  }
+
   it("the dish page has no fetchError fallback left", () => {
     const src = read(PAGES, "dishes", "[slug].astro");
     // `fetchError` was rendered as small grey text inside the
@@ -159,7 +208,7 @@ describe("the static build fails on a broken API", () => {
   });
 
   it("no page still carries the empty-list fallback flags", () => {
-    for (const page of [...LIST_PAGES, ...DISH_PAGES]) {
+    for (const page of [...LIST_PAGES, ...DISH_PAGES, ...ALWAYS_ABORT_PAGES]) {
       const src = read(page.path);
       assert.doesNotMatch(
         src,

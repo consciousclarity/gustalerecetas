@@ -1,7 +1,8 @@
 ---
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import Layout from "../../layouts/Layout.astro";
-import { ApiError, getLineage } from "../../lib/api";
+import { getLineage } from "../../lib/api";
+import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
 import { EVIDENCE_LABELS, evidenceLabel } from "../../lib/evidenceLabel";
 import type { LineageDetailResponse, LineageRole } from "../../types/lineage";
 
@@ -23,28 +24,32 @@ export async function getStaticPaths() {
     };
     return json.lineages.map((l) => ({ params: { slug: l.slug } }));
   } catch (err) {
-    console.warn(
-      "[history/[slug]] getStaticPaths failed, using placeholder:",
-      err,
-    );
-    return [{ params: { slug: "filled-dough" } }];
+    // The API IS configured and it failed. Returning one placeholder page
+    // bakes a site with a SINGLE thread page and reports success. The
+    // `!apiBase` case above is different and stays: with no API
+    // configured there is nothing to fetch. See lib/buildFailure.ts.
+    throw buildAbort("the thread list", err);
   }
 }
 
 const { slug } = Astro.params as { slug: string };
 
 let data: LineageDetailResponse | null = null;
-let serverError: string | null = null;
 
 try {
   data = await getLineage(slug);
 } catch (err: unknown) {
-  if (err instanceof ApiError) {
-    serverError = `API ${err.status} — ${err.message}`;
-  } else if (err instanceof Error) {
-    serverError = err.message;
+  // A 404 means the thread does not exist: the 404 Response below is the
+  // right answer.
+  //
+  // Anything else is a broken API. The old code fell through to that
+  // SAME 404, so a broken API baked a "Thread not found" page for EVERY
+  // thread -- and a 404 is what the API returns for a thread that is
+  // genuinely absent, so nobody could tell the two apart. See
+  // lib/buildFailure.ts.
+  if (isApiNotFound(err)) {
   } else {
-    serverError = "Unknown error";
+    throw buildAbort(`GET /api/lineages/${slug}`, err);
   }
 }
 
