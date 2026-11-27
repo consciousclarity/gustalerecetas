@@ -27,6 +27,23 @@ export interface Props {
   title: string;
   description?: string;
   /**
+   * True when this page IS the 404.
+   *
+   * The layout detects the 404 from the PATHNAME ("/404"), because
+   * Astro serves the built 404 page for any missing path and the
+   * pathname at request time is whatever the reader asked for -- so
+   * the build-time pathname is the only reliable signal.
+   *
+   * This prop is the EXPLICIT override, for a page that should be
+   * treated as the 404 without living at /404. It was read here
+   * (`Astro.props.isNotFound === true`) but never DECLARED, so the
+   * read was a type error -- and the typechecker had no way to say
+   * that the check was dead code.
+   *
+   * No page passes it today; the pathname check is what does the work.
+   */
+  isNotFound?: boolean;
+  /**
    * The ACCENT THEME for this page.
    *
    * "atlas" (the default) is the terracotta the Atlas has always used.

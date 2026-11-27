@@ -31,6 +31,12 @@ const beat = (sequence: number, label = "A record."): DishJourneyBeat =>
     id: `b${sequence}`,
     sequence,
     label,
+    // `placeName` is a REQUIRED field of DishJourneyBeat, and the
+    // fixture omitted it. The `as DishJourneyBeat` cast then had to
+    // cover a type that did not overlap with the real one, which
+    // TypeScript reports as "Conversion of type ... may be a mistake
+    // because neither type sufficiently overlaps with the other".
+    placeName: "Somewhere",
     lat: null,
     lng: null,
     yearApprox: null,

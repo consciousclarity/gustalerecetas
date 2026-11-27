@@ -80,7 +80,23 @@ try {
 let relations: RelatedDish[] | null = null;
 try {
   const r = await getDishRelations(slug);
-  relations = r.related ?? null;
+  // The API groups the relations BY TYPE and returns them under
+  // `relationsByType`. There is no `related` key:
+  //
+  //   GET /api/dishes/moussaka-greek/relations
+  //   -> { sourceSlug, totalRelations, relationsByType: { similar_form: [...] } }
+  //
+  // So `r.related` was `undefined`, `undefined ?? null` was `null`, and
+  // the Connections block never rendered on ANY dish page. The
+  // typechecker was reporting it ("Property 'related' does not exist on
+  // type 'DishRelationsResponse'") and it went unnoticed because the
+  // web package had no typecheck script.
+  //
+  // Each entry inside a group already carries its own `relationType`,
+  // so flattening the groups gives the relation list the component
+  // expects -- and the order within a group is the API's (strength
+  // descending), which is what the columns lead with.
+  relations = Object.values(r.relationsByType ?? {}).flat();
 } catch {
   relations = null;
 }
@@ -168,7 +184,6 @@ const localeUrls = Object.fromEntries(
           relations={relations}
           variants={data.variants}
           ingredients={data.ingredients}
-          preparations={data.preparations}
           sources={data.sources}
           recipes={[]}
           journeyBeats={journeyBeats}

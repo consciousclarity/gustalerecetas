@@ -372,7 +372,13 @@ const totalMinutes =
           Ingredients
         </h2>
         <ul class="recipe-page__ingredients">
-          {ingredients.map((ing) => (
+          {/*
+            The parameter is annotated because Astro's template does not
+            give a `.map()` callback the CONTEXTUAL type of the array
+            it is called on, so `ing` was implicitly `any`
+            ("Parameter 'ing' implicitly has an 'any' type").
+          */}
+          {ingredients.map((ing: RecipeIngredient) => (
             <li class="recipe-page__ingredient">
               <span class="recipe-page__amount">
                 {ing.quantity ?? ""}
