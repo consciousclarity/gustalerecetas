@@ -1,7 +1,8 @@
 ---
 import FamilyTaxonomyPanel from "../../components/FamilyTaxonomyPanel";
 import Layout from "../../layouts/Layout.astro";
-import { ApiError, listDishes } from "../../lib/api";
+import { listDishes } from "../../lib/api";
+import { buildAbort } from "../../lib/buildFailure";
 import { collectFamiliesFromPublishedDishes } from "../../lib/collectDishFamilies";
 import type { DishListResponse } from "../../types/dish";
 
@@ -107,8 +108,11 @@ export async function getStaticPaths() {
       props: { name: c.name, description: c.description },
     }));
   } catch (err) {
-    console.error("[family/getStaticPaths] failed:", err);
-    return [];
+    // The API IS configured and it failed. Returning [] bakes a site with
+    // NO family pages and reports success -- and a family page that does
+    // not exist is a 404 for every family the site links to. See
+    // lib/buildFailure.ts.
+    throw buildAbort("the family list", err);
   }
 }
 
@@ -125,7 +129,6 @@ let initial: DishListResponse = {
   total: null,
   hasMore: null,
 };
-let serverError: string | null = null;
 
 try {
   // The CANONICAL family filter, not the legacy `category:`.
@@ -141,13 +144,11 @@ try {
     family: slug,
   });
 } catch (err: unknown) {
-  if (err instanceof ApiError) {
-    serverError = `API ${err.status} — check that gustale-api is reachable from the build.`;
-  } else if (err instanceof Error) {
-    serverError = err.message;
-  } else {
-    serverError = "Unknown error";
-  }
+  // A broken API must not bake a family page with an EMPTY dish list. The
+  // page would render as "0 dishes in this family", the build would
+  // succeed, and the deploy would go green -- with every family page
+  // lying about what it contains. See lib/buildFailure.ts.
+  throw buildAbort(`GET /api/dishes?family=${slug}`, err);
 }
 
 // Group the family by region (cuisine) so the page surfaces another
@@ -241,14 +242,6 @@ const blurb = KNOWN_BLURBS[slug] ?? familyDescription ?? null;
       </div>
     )}
   </section>
-
-  {serverError && (
-    <div class="wrap" style="padding-top: 24px;">
-      <div class="alert alert-warning">
-        <strong>Heads up:</strong> the gustale-api could not be reached at build time ({serverError}). Showing an empty list — refresh once the API is up.
-      </div>
-    </div>
-  )}
 
   {/* ─── The taxonomy ──────────────────────────────────────────────
       The dimension, the definition, the inclusion criteria, and the
