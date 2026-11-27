@@ -90,6 +90,23 @@ const ALWAYS_ABORT_PAGES: Array<{ name: string; path: string }> = [
     name: "history/[slug].astro",
     path: join(PAGES, "history", "[slug].astro"),
   },
+  {
+    // The source page.
+    //
+    // It had FOUR silent paths: the `PUBLIC_API_BASE`-unset case (that
+    // one is legitimate and stays), `!res.ok` in getStaticPaths, the
+    // catch in getStaticPaths, and a per-page `loadFailed` that baked
+    // "The source could not be loaded" -- a static file nginx serves
+    // with HTTP 200.
+    //
+    // The getStaticPaths failure baked ZERO source pages (240 on the
+    // live site) and reported success. Nothing in the pipeline could
+    // see it: the sitemap is generated from the routes that exist, so a
+    // sitemap with no source URLs is not a mismatch, it is just
+    // smaller.
+    name: "sources/[id].astro",
+    path: join(PAGES, "sources", "[id].astro"),
+  },
 ];
 
 /**

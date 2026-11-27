@@ -140,6 +140,31 @@ async function apiDishCount() {
   }
 }
 
+/**
+ * How many published sources the API reports.
+ *
+ * The SOURCE PAGES are built from GET /api/sources, so that endpoint's
+ * own count is what the dist can legitimately contain. The same
+ * reasoning as `apiDishCount()`, and for the same reason: a hardcoded
+ * number goes stale the moment the catalogue grows, and a stale floor
+ * fails a perfectly good build.
+ */
+async function apiSourceCount() {
+  const apiBase = process.env.PUBLIC_API_BASE;
+  if (!apiBase || !apiBase.startsWith("http")) return null;
+  try {
+    const res = await fetch(`${apiBase}/api/sources`, {
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const total = Number(json?.total);
+    return Number.isFinite(total) && total > 0 ? total : null;
+  } catch {
+    return null;
+  }
+}
+
 const SCOPED_FLOOR =
   SCOPED_DISH_LIMIT !== null
     ? Math.max(1, Math.floor(SCOPED_DISH_LIMIT / 4))
@@ -280,6 +305,60 @@ if (dishDirs.length < effectiveFloor) {
   console.log(
     `[post-build] dist looks complete: ${dishDirs.length} dishes found. ` +
       `Proceeding with ${DOMAIN} domain filter.`,
+  );
+}
+
+// ─── The SOURCES floor ────────────────────────────────────────────────────
+//
+// The dish floor above catches a PARTIAL build. This one catches a
+// build where the DISHES are complete and the SOURCES are missing --
+// which is exactly what a failed GET /api/sources produced, because
+// `sources/[id].astro`'s getStaticPaths used to return `[]` on a
+// broken API instead of aborting.
+//
+// Without its own floor, that build passed the dish floor and shipped
+// a site whose every /sources/<id> URL 404'd.
+//
+// WHY THE FLOOR IS DERIVED, NOT TYPED
+//
+// The number of published sources changes with the content, so a
+// hardcoded floor goes stale: too low and it catches nothing, too high
+// and it refuses a perfectly good build. The count comes from the
+// API's own total, which is what the dist can legitimately contain.
+//
+// A BUILD WITH NO SOURCES IS LEGITIMATE. A site with no published
+// claims has no sources, and the dist then has no source pages, and
+// that is correct. So when the API reports no sources -- or cannot be
+// reached -- the floor is skipped rather than failed. The floor only
+// fires when the API says there ARE sources and the dist has none,
+// which is a contradiction and never a legitimate state.
+const sourceDirs = await listDirs(join(DIST, "sources"));
+const apiSourceTotal = await apiSourceCount();
+if (apiSourceTotal !== null && sourceDirs.length < apiSourceTotal) {
+  const msg =
+    `[post-build] REFUSING to ship — the API reports ${apiSourceTotal} ` +
+    `published sources but dist/sources/ has only ${sourceDirs.length}. ` +
+    `The source pages were not built: GET /api/sources failed, and the ` +
+    `source pages are built from it. This is a broken build, not an ` +
+    `empty catalogue.`;
+  if (ALLOW_PARTIAL) {
+    console.warn(
+      `[post-build] WARNING: ${msg} ALLOW_PARTIAL=1 is set, so proceeding ` +
+        `anyway. Do not deploy this dist.`,
+    );
+  } else {
+    console.error(msg);
+    process.exit(1);
+  }
+} else if (apiSourceTotal === null) {
+  console.log(
+    `[post-build] no API source count available, so the sources floor is skipped ` +
+      `(${sourceDirs.length} source page(s) in the dist).`,
+  );
+} else {
+  console.log(
+    `[post-build] the sources look complete: ${sourceDirs.length} source pages, ` +
+      `the API reports ${apiSourceTotal}.`,
   );
 }
 
