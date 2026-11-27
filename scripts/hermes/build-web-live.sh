@@ -295,16 +295,57 @@ fetch_snapshot() {
     echo "  GUSTALE_SNAPSHOT_NO_CACHE=1 -- re-fetching every dish"
     snapshot_cache_args=(--no-cache)
   fi
+  # The fetcher's output is TEED TO A FILE, not just the console.
+  #
+  # WHY: the fetcher's output used to go to the SSH session's stdout and
+  # nowhere else. The per-run VPS build log (`/tmp/gustale-web-build-*.log`)
+  # is created AFTER this fetch, so the log an operator reads on the VPS
+  # carried NO trace of the snapshot at all -- and the fetcher's
+  # warnings (a failed shape probe, a failed blob) were invisible there.
+  # They were only in the GitHub Actions job log, which is not where
+  # anyone looks when the site is serving stale content.
+  #
+  # So the output is captured here and a ONE-LINE SUMMARY is written
+  # next to it, so an operator can tell at a glance whether the
+  # snapshot was fresh and how many dishes it carries.
+  #
+  # The summary is ALSO written to a per-run file beside the build logs,
+  # so an operator finds it with the same glob they already use:
+  #   /tmp/gustale-web-build-*.log
+  # The build log for the DOMAIN is created later (inside build_one), so
+  # the summary cannot go into it directly -- but it CAN go into a file
+  # with the same name pattern, and that is where a reader looks.
+  local snapshot_log
+  snapshot_log="$(mktemp "${TMPDIR:-/tmp}/gustale-web-build-snapshot-XXXXXX.log")"
   if ! node apps/web/scripts/fetch-live-snapshot.mjs \
         --api "$api_base" \
         --out "$SNAPSHOT_REL" \
         --cache "$SNAPSHOT_CACHE_REL" \
         "${snapshot_cache_args[@]+"${snapshot_cache_args[@]}"}" \
-        --concurrency "${GUSTALE_SNAPSHOT_CONCURRENCY:-24}"; then
+        --concurrency "${GUSTALE_SNAPSHOT_CONCURRENCY:-24}" 2>&1 | tee "$snapshot_log"; then
     echo "ERROR: the live snapshot could not be fetched -- the build would fall back to the committed CI capture, which is STALE"
+    echo "       the fetcher's output: $snapshot_log"
     return 1
   fi
+  # THE SUMMARY: one line, in the per-run log, saying what the snapshot
+  # holds and whether the fetcher warned about anything.
+  #
+  # The snapshot's own `generatedFrom` field carries the dish count and
+  # the capture time, so the summary quotes the snapshot's own record of
+  # itself rather than re-deriving it.
+  {
+    printf 'snapshot: %s bytes | %s | captured %s' \
+      "$(wc -c < "$SNAPSHOT_REL" | tr -d ' ')" \
+      "$(sed -n 's/.*"generatedFrom":"\\([^"]*\\)".*/\1/p' "$SNAPSHOT_REL" | head -1)" \
+      "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    if grep -q 'WARN' "$snapshot_log"; then
+      printf ' -- THE FETCHER WARNED: %s warning(s), see %s' \
+        "$(grep -c 'WARN' "$snapshot_log")" "$snapshot_log"
+    fi
+    printf '\n'
+  } | tee -a "$snapshot_log"
   echo "  snapshot: $(wc -c < "$SNAPSHOT_REL") bytes"
+  echo "  snapshot log: $snapshot_log"
 }
 
 # The data source for this build. `snapshot` is the default; `live` is the

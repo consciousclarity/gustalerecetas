@@ -193,6 +193,20 @@ const slugs = list.map((d) => d.slug).filter(Boolean);
 const targets = DISH_LIMIT > 0 ? slugs.slice(0, DISH_LIMIT) : slugs;
 
 // ── 2. the other top-level blobs ───────────────────────────────────────────
+//
+// A blob that fails to fetch STOPS THE RUN.
+//
+// The old code caught the failure, logged it, and left the blob
+// `undefined` -- while the log said "keeping the previous value". There
+// was no previous value: the phrase appears exactly once in this file,
+// in that log message, and it was not true.
+//
+// Leaving the blob undefined is not a degradation, it is a BROKEN PAGE
+// baked with a green build: the mock answers 404 for a missing blob,
+// so the atlas map renders with no dishes, the homepage renders with
+// no featured dishes, and the hero KPIs render as zero.
+//
+// The owner's decision, 2026-11-27: Option A -- fail closed.
 log("fetching the top-level blobs");
 const blobs = {};
 await Promise.all(
@@ -200,7 +214,14 @@ await Promise.all(
     try {
       blobs[name] = await get(`/api/${name}`);
     } catch (err) {
-      log(`  WARN /api/${name}: ${err.message} -- keeping the previous value`);
+      throw new Error(
+        `[snapshot] /api/${name} failed: ${err.message}\n` +
+          `[snapshot] this blob feeds a page, and a missing blob is a 404 in the ` +
+          `built site -- the atlas map with no dishes, the home page with no ` +
+          `featured dishes, the KPIs as zero. Stopping here rather than baking ` +
+          `that.`,
+        { cause: err },
+      );
     }
   }),
 );
@@ -213,7 +234,14 @@ for (const [name, path] of [
   try {
     blobs[name] = await get(path);
   } catch (err) {
-    log(`  WARN ${path}: ${err.message}`);
+    throw new Error(
+      `[snapshot] ${path} failed: ${err.message}\n` +
+        `[snapshot] this blob feeds a page, and a missing blob is a 404 in the ` +
+        `built site -- the atlas map with no dishes, the home page with no ` +
+        `featured dishes, the KPIs as zero. Stopping here rather than baking ` +
+        `that.`,
+      { cause: err },
+    );
   }
 }
 
@@ -263,27 +291,25 @@ if (blobs.lineages) {
 //
 // The shape is computed from a PROBE fetch, before the pool, so that
 // every dish in this run is compared against the same shape. A probe
-// that fails must not silently mean "no shape" (which would make every
-// cache entry miss every time): it falls back to the shape recorded in
-// the cache, and if there is none, the whole run re-fetches.
+// A probe that fails must not silently mean "the API's shape has not
+// changed". That was the bug: the probe fell back to the shape recorded
+// in the PREVIOUS run's cache, so a broken dish-detail API produced a
+// build that SUCCEEDED and served the previous run's dishes.
 //
-// WHY THIS MATTERS, CONCRETELY
-// -----------------------------
-// On 2026-11-19 the API gained `ingredients[].category` -- the field the
-// dish page needs to fill its "Prepared components" list. The build
-// directory on the VPS is PERSISTENT and the snapshot cache is
-// gitignored, so `git checkout --force` never cleared it, and the
-// cache's stamp (the dish's `updatedAt`, 2026-10-26) never moved.
-// Result: every dish was served from the cache, with `category: null`,
-// and the live moussaka page printed no prepared components at all --
-// while the API, queried directly, returned the category correctly.
+// The proof is in docs/PROPOSAL-warm-cache-staleness.md: with a warm
+// cache and a 500 on /api/dishes/:slug, the fetcher exited 0 and the
+// snapshot carried the previous run's content.
 //
-// One full re-fetch when the API's shape changes is the right cost.
-// The alternative is a page that silently loses a field.
+// So a failed probe now STOPS the run. Returning `null` instead would
+// also have worked -- it makes every cache entry miss, so everything is
+// re-fetched, and the re-fetch throws -- but stopping here is
+// clearer: the probe is ONE request, `get()` has already retried it
+// three times with a backoff, so a failure that survives that is not a
+// blip.
 //
-// The probe fetches ONE dish -- the FIRST target -- and that same
-// response is reused for the dish's own entry below, so the probe
-// costs nothing extra on a run that fetches everything.
+// The `?? null` fallback is GONE on purpose. It is the one branch that
+// asserts "the shape is unchanged" at the exact moment there is no
+// evidence for that.
 let probeDetail = null;
 async function computeShape() {
   if (!targets.length) return null;
@@ -292,8 +318,15 @@ async function computeShape() {
     probeDetail = await get(`/api/dishes/${encodeURIComponent(probeSlug)}`);
     return shapeOf(probeDetail);
   } catch (err) {
-    log(`  WARN the shape probe for "${probeSlug}" failed: ${err.message}`);
-    return cache.shape ?? null;
+    throw new Error(
+      `[snapshot] the shape probe for "${probeSlug}" failed: ${err.message}\n` +
+        `[snapshot] the API's dish-detail route is broken, so the cache cannot ` +
+        `be trusted: the shape is what says whether the API changed, and there ` +
+        `is no evidence for it now.\n` +
+        `[snapshot] NOT falling back to the cached shape -- that is how a green ` +
+        `deploy served the previous run's dishes. Stopping here instead.`,
+      { cause: err },
+    );
   }
 }
 
@@ -332,9 +365,17 @@ const details = {};
 const shape = await computeShape();
 log(`  shape: ${shape ? shape.length : 0} chars`);
 
-// The cache carries the shape it was written with, so the NEXT run can
-// tell whether the API's response has changed shape since.
-const nextCache = { dishes: {}, shape };
+// `probeOk` is TRUE whenever we get here: computeShape() now throws
+// rather than falling back. It is recorded anyway, because it is the
+// belt to that braces: if the probe's error handling ever regresses and
+// it starts falling back to the cached shape again, a cache written
+// with `probeOk: false` will not be trusted.
+//
+// The point is that the cache must NEVER be able to serve stale data
+// after a broken API. The probe throwing is the primary guard; this is
+// the one that survives the primary guard being broken.
+const probeOk = Boolean(shape);
+const nextCache = { dishes: {}, shape, probeOk };
 
 await pool(targets, CONCURRENCY, async (slug) => {
   const cached = cache.dishes[slug];
@@ -375,7 +416,9 @@ await pool(targets, CONCURRENCY, async (slug) => {
     cached.stamp === stamp &&
     cached.detail &&
     shape &&
-    cachedShape === shape
+    cachedShape === shape &&
+    // A cache written when the probe did NOT succeed is not trusted.
+    cached.probeOk !== false
   ) {
     details[slug] = cached.detail;
     nextCache.dishes[slug] = cached;
@@ -399,7 +442,7 @@ await pool(targets, CONCURRENCY, async (slug) => {
   // it at its own URL. Store it where the mock expects it.
   const merged = journey ? { ...detail, journey } : detail;
   details[slug] = merged;
-  nextCache.dishes[slug] = { stamp, shape, detail: merged };
+  nextCache.dishes[slug] = { stamp, shape, probeOk, detail: merged };
 });
 
 log(`  ${Object.keys(details).length} details`);
