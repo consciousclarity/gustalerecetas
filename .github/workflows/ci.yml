@@ -1600,12 +1600,34 @@ jobs:
             -f db/migrations/0070_media_rights_fields.sql 2>&1 | tee /tmp/m0070.log
           bash scripts/check-ci-markers.sh "the media rights fields" "MEDIA_RIGHTS_PROOFS" /tmp/m0070.log
 
+      # 0071 publishes the Atlas content batch: nasi-goreng's researched
+      # wording, its seven journey beats and their seven sources, the
+      # stuffed-leaves lineage threading, and the fried-rice family fix.
+      #
+      # It comes after 0070 because it is a CONTENT migration: it reads the
+      # schema the whole chain has built and writes rows into it. The three
+      # records publish ATOMICALLY -- one transaction, one rollback, so the
+      # batch cannot half-publish.
+      #
+      # It writes NO ledger row (docs/RULES.md Rule 1a). The apply
+      # procedure writes that row, with the file's SHA-256, and then runs
+      # scripts/check-live-ledger.py --live.
+      - name: Publish the atlas content batch
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/0071_atlas_publication_batch.sql 2>&1 | tee /tmp/m0071.log
+          bash scripts/check-ci-markers.sh "the atlas content batch" "ATLAS_0071_PROOFS" /tmp/m0071.log
 
       # 0072 adds the two BY-SA declarations to `media`: which allowed
       # transformation was applied to an archival scan, and the share-alike
       # obligation that travels with it. The owner's ruling of 2026-11-24
       # allows resizing and format conversion and refuses cropping,
       # retouching and overlays, so the site has to record which it did.
+      #
+      # It comes after 0071 because 0071 is already live and 0071's content
+      # rows are what the declarations are added on top of: this is the
+      # order the two reach production in.
       #
       # It writes NO ledger row (docs/RULES.md Rule 1a). The apply
       # procedure writes that row, with the file's SHA-256, and then runs
@@ -2391,7 +2413,12 @@ jobs:
             host: ${{ secrets.HOSTINGER_HOST }}
             username: ${{ secrets.HOSTINGER_USER }}
             key: ${{ secrets.HOSTINGER_SSH_KEY }}
-            command_timeout: 2m
+            # 2m was already thin: Check 4 (the sitemap check) alone can
+            # approach it, with up to 9 sitemap fetches at 60s each.
+            # Check 5 (the dish-page check) adds about 40s on top, so
+            # 2m would have started aborting the verify on a slow
+            # deploy host. 5m leaves room for all five checks.
+            command_timeout: 5m
             envs: GITHUB_RUN_ID,HOME
             script: |
               set -euo pipefail
@@ -2626,6 +2653,55 @@ jobs:
               # onward — including the WP-01 deploy's own verify step.
               if ! bash "$BUILD_DIR/scripts/check-live-sitemaps.sh"; then
                 echo "::error::the sitemap check failed -- one of the two sites is serving a stale build"
+                FAILED=1
+              fi
+
+              # --- Check 5: a sample of PUBLIC DISH PAGES renders ---
+              #
+              # WHY THIS CHECK EXISTS
+              #
+              # The web build bakes one static page per published dish, and
+              # it fetches each dish from the API. When the API returns
+              # an error for a dish, the page's fetch handler catches it
+              # and sets `notFound = true` (apps/web/src/pages/dishes/
+              # [slug].astro), which bakes a "Dish not found" page into
+              # the image -- AND THE BUILD STILL SUCCEEDS.
+              #
+              # So a deploy can go green while the site serves nothing
+              # but not-found pages. That is the failure this catches.
+              #
+              # WHY CHECK 3 AND CHECK 4 DO NOT CATCH IT
+              #
+              # Check 3 curls ONE dish (bakso) and looks for one fixed
+              # phrase in its long description. It cannot see a failure
+              # that spares bakso, and it cannot tell "this page is a
+              # not-found page" from "the phrase moved".
+              #
+              # Check 4 compares SITEMAP COUNTS. The sitemap lists every
+              # dish slug whether or not the page behind it renders, so
+              # a site where every dish page is a not-found page still
+              # passes it.
+              #
+              # AND WHY A STATUS CODE ALONE IS NOT ENOUGH
+              #
+              # The baked not-found page is a STATIC FILE that exists on
+              # disk, so nginx serves it with HTTP 200. Only the body's
+              # content says the page is broken. (An unknown slug, by
+              # contrast, has no static file and nginx answers 404.)
+              # So the check asserts on the body: the title must not be
+              # the not-found title, and the body must be a complete,
+              # substantial HTML document.
+              #
+              # WHAT IT CANNOT DO
+              #
+              # It cannot roll anything back. By the time this runs, the
+              # deploy has already swapped the containers and built the
+              # web images -- about 30 minutes of work. A failure here is
+              # an ALARM, and the script says so in its own output.
+              echo ""
+              echo "--- Check 5: public dish pages ---"
+              if ! bash "$BUILD_DIR/scripts/check-live-dish-pages.sh" "$SHA"; then
+                echo "::error::the dish-page check failed -- the site is serving not-found pages in place of dish pages"
                 FAILED=1
               fi
 

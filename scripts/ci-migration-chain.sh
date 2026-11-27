@@ -400,9 +400,26 @@ MIGRATION_0069=db/migrations/0069_rename_the_0067_ledger_row.sql
 # scan from a cover.
 MIGRATION_0070=db/migrations/0070_media_rights_fields.sql
 
+# 0071 publishes the Atlas content batch: nasi-goreng's researched
+# wording, its seven journey beats and their sources, the
+# stuffed-leaves lineage threading, and the fried-rice family fix.
+#
+# It comes after 0070 because it is a CONTENT migration: it reads the
+# schema the whole chain has built and writes rows into it. The three
+# records publish ATOMICALLY -- one transaction, one rollback.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with this file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_0071=db/migrations/0071_atlas_publication_batch.sql
+
 # The archival scan declarations. Two nullable columns on `media`: which
 # allowed transformation was applied to a BY-SA scan, and the share-alike
 # obligation that travels with it.
+#
+# It comes after 0071 because 0071 is already live and 0071's content
+# rows are what the declarations are added on top of: this is the order
+# the two reach production in.
 #
 # It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
 # writes that row, with this file's SHA-256, and then runs
@@ -1159,9 +1176,24 @@ run_pg -f - < "$MIGRATION_0070" >/tmp/m0070.log 2>&1 || { echo "FAILED: 0070"; g
 [ $fail -eq 0 ] || exit 1
 grep -E 'MEDIA_RIGHTS_PROOFS' /tmp/m0070.log | tail -1 || true
 
+# The Atlas content batch.
+#
+# It runs after 0070 because it is a CONTENT migration: it reads the
+# schema the whole chain has built and writes rows into it. The three
+# records publish ATOMICALLY -- one transaction, one rollback, so the
+# batch cannot half-publish.
+echo "--- the atlas content batch"
+run_pg -f - < "$MIGRATION_0071" >/tmp/m0071.log 2>&1 || { echo "FAILED: 0071"; grep -E 'ERROR|NOTICE' /tmp/m0071.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'ATLAS_0071_PROOFS' /tmp/m0071.log | tail -1 || true
+
 # The archival scan declarations. Two nullable columns on `media`, so the
 # API can record which transformation was applied to a BY-SA scan and the
 # share-alike obligation that travels with it.
+#
+# It runs after 0071 because 0071 is already live and 0071's content
+# rows are what the declarations are added on top of: this is the order
+# the two reach production in.
 echo "--- the archival scan declarations"
 run_pg -f - < "$MIGRATION_0072" >/tmp/m0072.log 2>&1 || { echo "FAILED: 0072"; grep -E 'ERROR|NOTICE' /tmp/m0072.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
