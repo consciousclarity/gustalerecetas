@@ -1,11 +1,16 @@
 # 0071 — the Atlas publication batch
 
-**Status:** prepared, not applied. The PR is open and awaits the owner's
-`approved-live` label and merge.
+**Status:** **APPLIED TO LIVE 2026-11-27, 09:10:28 WITA (01:10:28 UTC).**
+The owner's go was explicit — *"Apply 0071 after the merge and run the
+ledger checker. That's your go for 0071."* (PR #315) — and PR #315
+merged to `main` as `63f21a0` at 2026-11-26 23:17:08 UTC, **before**
+the apply. The full apply record is in [The apply record](#the-apply-record)
+below.
 
-**Date:** 2026-11-24
+**Date:** 2026-11-24 (prepared) / 2026-11-27 (applied)
 **Author:** Hermes Agent, for Alejandro
-**Migration:** `db/migrations/0071_atlas_publication_batch.sql` (1393 lines)
+**Migration:** `db/migrations/0071_atlas_publication_batch.sql` (1569 lines as merged)
+**SHA-256 as applied:** `8109d90d75e6087a42a99fe5fbd846d037b40bc8474bd279a0cefd83e6b039d4`
 
 ---
 
@@ -218,14 +223,377 @@ closed and whose branch was deleted. A push of the same change straight to
 where the `ci.yml` copy could not ride along. It is no longer needed and has
 been removed.
 
-## Apply procedure (after the owner labels and merges)
+## The apply record
+
+**Applied to live: 2026-11-27, 09:10:28 WITA (01:10:28 UTC).**
+
+The procedure that was planned:
 
 1. Back up production.
-2. Dry-run against a production snapshot: `bash scripts/dryrun-remote-migration.sh db/migrations/0071_atlas_publication_batch.sql` — expect `DRYRUN_OK=1`.
+2. Dry-run against a production snapshot — apply **twice**.
 3. Apply transactionally.
 4. Write the ledger row with this file's SHA-256 (the migration does not).
 5. `python3 scripts/check-live-ledger.py --live` — expect PASS.
 6. Rebuild the web image and check the three public pages.
+
+### The order of events
+
+All times UTC on 2026-11-26/27. WITA is UTC+1.
+
+| when | what | who |
+|---|---|---|
+| 2026-11-26 23:17:08 | PR #315 merged to `main` as `63f21a0` | owner (`consciousclarity`) |
+| 2026-11-27 00:04:27 | **the encrypted offsite backup starts** | `gustale-backup.service` |
+| 2026-11-27 00:10:52 | the offsite backup completes — `Result=success`, `ExecMainStatus=0` | `gustale-backup.service` |
+| 2026-11-27 00:10:25 | **the independent rollback dump** is taken (`pre-0071-20261127T001025Z.dump`) | Hermes (agent) |
+| 2026-11-27 00:11 | **the dry run** on the TEST Postgres: apply, then apply again | Hermes (agent) |
+| 2026-11-27 00:16 | the migration file is copied to the VPS and its sha256 re-checked there | Hermes (agent) |
+| **2026-11-27 01:10:28** | **0071 applied to live** — `BEGIN` … `COMMIT`, rc=0 | Hermes (agent) |
+| 2026-11-27 01:10:28 | **the procedure writes the one ledger row** — `INSERT 0 1` | Hermes (agent) |
+| 2026-11-27 01:11 | `check-live-ledger.py --live` → **PASSED** | Hermes (agent) |
+| 2026-11-27 01:12 | the production check: the site and the API | Hermes (agent) |
+
+**The merge happened before the apply.** The gap between the merge and
+the apply is **1 hour 53 minutes** — the time the backup took plus the
+dry run.
+
+### 1. The backup
+
+**Two backups, because they are different things.**
+
+#### The service backup (the offsite one)
+
+`gustale-backup.service` was started before the apply. It uploads an
+**ENCRYPTED** dump offsite, so the local `pre-*.dump` files are not
+what it wrote.
+
+```
+Nov 27 08:04:36  Database uploaded: raw=4529270 encrypted=3984488
+                 sha256=32d73bcf86b9dc55fd629863549ddc9c5fafd0bcd6fd9cc5ed4e774482dd2c48
+Nov 27 08:10:52  SUCCESS: encrypted offsite backup complete:
+                 gustale_backup_20261127T000427Z.dump.gpg
+```
+
+The gate is `Result` AND `ExecMainStatus`, not `ActiveState` — a failed
+run also goes inactive:
+
+```
+Result=success
+ExecMainStatus=0
+ActiveState=inactive
+InactiveExitTimestamp=Fri 2026-11-27 08:04:27 WITA
+```
+
+#### The independent rollback dump
+
+The dump is written INSIDE the production container (that is where
+`pg_dump` lives) and moved OUT with `docker cp` — the host and the
+container do not share `/tmp`.
+
+```bash
+docker exec -u postgres shared-postgres \
+  pg_dump -U postgres -d gustale --format=custom --file=/tmp/pre-0071-20261127T001025Z.dump
+docker cp shared-postgres:/tmp/pre-0071-20261127T001025Z.dump \
+  /home/gustale/backups/pre-0071-20261127T001025Z.dump
+```
+
+| artefact | value |
+|---|---|
+| path on the VPS | `/home/gustale/backups/pre-0071-20261127T001025Z.dump` |
+| size | 4 529 396 bytes |
+| `pg_restore --list` entries | 1719 (non-zero — the dump is not empty) |
+| **sha256** | **`35839ff4ac8ec3989ce94a5a919c1214d1d33a1f8eb5cd5a80843c468544ef19`** |
+
+The sha256 was re-checked after the `scp` down to the agent's machine
+and matched byte for byte.
+
+### 2. The dry run — applied TWICE, on the TEST Postgres
+
+The copy lived on `gustale-test-postgres` (127.0.0.1:5434), **never**
+on the production cluster. Every create and drop went through
+`scripts/lib/test_pg.sh`, whose helpers refuse the live database's name
+unconditionally.
+
+```bash
+source scripts/lib/test_pg.sh
+test_pg_create gustale_0071_idem
+docker cp /tmp/pre-0071.dump gustale-test-postgres:/tmp/pre-0071.dump
+docker exec -u postgres gustale-test-postgres \
+  pg_restore -U postgres -d gustale_0071_idem --no-owner --no-privileges /tmp/pre-0071.dump
+```
+
+108 public tables restored.
+
+#### The counts before
+
+```
+claim_citations=1354   dish_dish_families=1446   dishes=1475
+dish_families=306       dish_lineages=34          dish_names=2848
+dish_relations=86       dish_traditions=433       geo_entities=3892
+ledger_rows=57          lineages=14               media=1339
+media_attachments=1338  recipes=0                 recipe_sentences=0
+relation_types=13       sources=1486              statements=1354
+users=3                 vocabulary_labels=35871
+```
+
+#### The FIRST apply
+
+```
+EXIT=0
+psql:<stdin>:1557: NOTICE:  ATLAS_0071_PROOFS: 27 passed, 0 failed
+COMMIT
+```
+
+#### The SECOND apply — a true no-op in content
+
+```
+EXIT=0
+INSERT 0 0
+INSERT 0 0
+DO
+psql:<stdin>:1557: NOTICE:  ATLAS_0071_PROOFS: 27 passed, 0 failed
+COMMIT
+```
+
+**Apply 2 exits 0** — a migration that fails on the second apply is
+not idempotent and must not go to live.
+
+#### The three hashes
+
+A raw `pg_dump --data-only | sha256sum` is **not** a good idempotence
+hash on this schema, because 0071 ends with an unconditional
+`updated_at = now()` on `dishes`. So the proof uses three hashes.
+
+| hash | after apply 1 | after apply 2 | verdict |
+|---|---|---|---|
+| A. `pg_dump --data-only` sha256 | `6358d672cd383b561efc6a23cba367a7da4389e7520f683037b993bd550ed761` | `f4b9ef2133d1e647953bbbb7c60b0c190bb631e9ad47091e90c000ee9eb5f84e` | **differs** |
+| B. content md5 over every public table/column, minus the volatile timestamps | `bcc954e6ddc30a996a89399aeafb8bb4` (677 498 branches) | `bcc954e6ddc30a996a89399aeafb8bb4` (677 498 branches) | **identical** |
+| C. the data-only dump with all wall-clock timestamps normalised | `28e57aec9ba07c1c15a4e4598eaf286821d68283e017b05e7ac77b7f58c2f10b` | `28e57aec9ba07c1c15a4e4598eaf286821d68283e017b05e7ac77b7f58c2f10b` | **identical** |
+
+**The byte-level proof.** The two dumps differ by **8 bytes** in
+14 823 098 — a single `dishes.updated_at` value on `nasi-goreng`,
+re-stamped:
+
+```
+A: 2026-11-27 00:16:28.986872+00
+B: 2026-11-27 00:16:31.818309+00
+```
+
+#### The verdict, stated precisely
+
+- "The second apply changes no DATA" → **YES**, and the content hash
+  proves it.
+- "The second apply issues zero WRITES" → **NO**. The unconditional
+  `updated_at = now()` at `db/migrations/0071_atlas_publication_batch.sql:446-456`
+  re-stamps one row every time.
+
+So **0071 is idempotent in content**. The only write on the second
+apply is a timestamp.
+
+#### The counts after the first apply
+
+Only the three tables the migration writes moved:
+
+| table | before | after |
+|---|---|---|
+| `dish_lineages` | 34 | **46** |
+| `lineages` | 14 | **15** |
+| `sources` | 1486 | **1493** |
+
+`dishes` (1475), `statements` (1354), `claim_citations` (1354),
+`dish_dish_families` (1446), `media` (1339), `media_attachments` (1338),
+`users` (3), `recipes` (0) and `ledger_rows` (57) were **unchanged**.
+
+`ledger_rows` is 57 after both applies — the migration correctly does
+not write its own row.
+
+Both throwaway databases were dropped and their absence proved.
+
+### 3. The apply
+
+The file was copied to the VPS and its sha256 re-checked **there**, so
+the applied file is byte-identical to the merged file:
+
+```
+8109d90d75e6087a42a99fe5fbd846d037b40bc8474bd279a0cefd83e6b039d4  db/migrations/0071_atlas_publication_batch.sql   (repo, origin/main)
+8109d90d75e6087a42a99fe5fbd846d037b40bc8474bd279a0cefd83e6b039d4  /tmp/0071_atlas_publication_batch.sql           (on the VPS)
+```
+
+**The sha256 of the file as applied** — the value the ledger row carries:
+
+```
+8109d90d75e6087a42a99fe5fbd846d037b40bc8474bd279a0cefd83e6b039d4
+```
+
+The apply, by direct `psql` with `ON_ERROR_STOP=1`:
+
+```bash
+docker exec -u postgres -i shared-postgres \
+  psql -U postgres -d gustale -v ON_ERROR_STOP=1 -f - < /tmp/0071_atlas_publication_batch.sql
+```
+
+```
+BEGIN
+INSERT 0 0
+INSERT 0 0
+DO
+INSERT 0 1
+... (the content inserts) ...
+UPDATE 1
+DELETE 1
+INSERT 0 1
+INSERT 0 7
+INSERT 0 1
+...
+INSERT 0 6
+psql:<stdin>:1557: NOTICE:  ATLAS_0071_PROOFS: 27 passed, 0 failed
+DO
+COMMIT
+```
+
+**`APPLY_EXIT=0`.** The whole migration is one transaction: a failure
+part-way through would have rolled back everything.
+
+`python3 scripts/check-migrations-are-transactional.py` → `OK: 58
+migration(s) checked; all are wrapped in BEGIN/COMMIT.`
+
+### 4. The independent counts
+
+**A migration's own proofs are NOT verification.** These are fresh
+queries, read back after the apply, with the agent's own predicates.
+
+| table | before | after | |
+|---|---|---|---|
+| `dishes` | 1475 | 1475 | unchanged |
+| `lineages` | 14 | **15** | +1 (`fried-rice-spread`) |
+| `dish_lineages` | 34 | **46** | +12 |
+| `sources` | 1486 | **1493** | +7 |
+| `statements` | 1354 | 1354 | unchanged |
+| `claim_citations` | 1354 | 1354 | unchanged |
+| `dish_dish_families` | 1446 | 1446 | unchanged (5 removed, 5 added) |
+| `media` | 1339 | 1339 | unchanged |
+| `media_attachments` | 1338 | 1338 | unchanged |
+| `recipes` | 0 | 0 | unchanged |
+| `users` | 3 | 3 | unchanged |
+
+#### The content itself, read back
+
+| check | result |
+|---|---|
+| nasi-goreng's history chapters (`dish_journey_beats`) | **7** |
+| nasi-goreng's description sentences | **11** |
+| nasi-goreng's technique | **Stir Frying** (corrected from `steaming`) |
+| `fried-rice-spread` lineage | **exists**, with **8** members |
+| `stuffed-leaves` lineage | **6** members (4 new + 2 existing) |
+| the `fried-rice` family | **exactly 6** members: `american-fried-rice`, `burmese-fried-rice`, `fried-tapis`, `java-rice`, `javanese-fried-rice`, `nasi-goreng` |
+| the five moved dishes' OLD family memberships | **none** — the query returns empty |
+
+The last row is the one that proves the *moves* were moves and not
+adds: `dish_dish_families` has `UNIQUE (dish_id)`, so each of the five
+dishes had its old row deleted inside the same transaction.
+
+### 5. The ledger row — written by the PROCEDURE
+
+Rule 1a: the migration file never writes `public.gus_migrations_applied`.
+The procedure writes it, after the apply, with the sha256 of the exact
+file applied.
+
+```sql
+BEGIN;
+INSERT INTO public.gus_migrations_applied (name, applied_at, applied_by, sha256, note)
+VALUES ('0071_atlas_publication_batch',
+        now(),
+        'Hermes',
+        '8109d90d75e6087a42a99fe5fbd846d037b40bc8474bd279a0cefd83e6b039d4',
+        'applied by direct psql on 2026-11-27; owner go via PR #315; backup pre-0071-20261127T001025Z.dump sha256=35839ff4ac8ec3989ce94a5a919c1214d1d33a1f8eb5cd5a80843c468544ef19; dry-run apply x2 content hash identical bcc954e6ddc30a996a89399aeafb8bb4')
+ON CONFLICT (name) DO NOTHING;
+COMMIT;
+```
+
+```
+BEGIN
+INSERT 0 1
+COMMIT
+```
+
+Read back:
+
+```
+0071_atlas_publication_batch | 2026-11-27 01:10:28.439546+00 | Hermes | 8109d90d75e6087a42a99fe5fbd846d037b40bc8474bd279a0cefd83e6b039d4
+```
+
+#### The ledger check
+
+```bash
+python3 scripts/check-live-ledger.py --live
+```
+
+```
+OK    number 0067 names exactly one migration
+OK    number 0068 names exactly one migration
+OK    number 0069 names exactly one migration
+OK    number 0070 names exactly one migration
+OK    number 0071 names exactly one migration
+
+PASSED -- every migration file has exactly one ledger row with the same
+number and checksum, and every ledger row has exactly one migration file.
+```
+
+### 6. The production check
+
+```
+https://api.gustale.com/health                     200
+https://gustale.com/                                200
+https://gustale.com/dishes                          200
+https://gustale.com/dishes/nasi-goreng              200
+https://gustale.com/dishes/moussaka-greek           200
+https://gustale.com/recipes                         200
+https://api.gustale.com/api/dishes/nasi-goreng      200
+https://api.gustale.com/api/dishes/moussaka-greek   200
+```
+
+The API container's log for the 90 minutes around the apply, searched
+for `"statusCode":500` and `"level":50`:
+
+```
+0
+```
+
+**Zero.** (The search is deliberate: `grep -i "500"` matches
+`responseTime:1500.234` and manufactures fake errors.)
+
+And the content is live, not just the status code:
+
+```
+$ curl -s https://api.gustale.com/api/dishes/nasi-goreng
+slug: nasi-goreng
+name: Nasi Goreng
+short_desc: Fried rice with garlic, shallot and chilli, tossed in a wok
+or frying pan and served with egg, prawns or chicken.
+```
+
+### 7. The rollback
+
+The rollback dump is on the VPS, outside the container, and its sha256
+is recorded above:
+
+```
+/home/gustale/backups/pre-0071-20261127T001025Z.dump
+35839ff4ac8ec3989ce94a5a919c1214d1d33a1f8eb5cd5a80843c468544ef19
+```
+
+To roll back 0071: restore that dump over `gustale` on the
+`shared-postgres` container, and delete the ledger row
+`0071_atlas_publication_batch` from `public.gus_migrations_applied`.
+
+**Rolling back the DATA is not enough on its own** — the API and the
+web images are on `63f21a0`, which contains 0071's content in its
+code. A rollback that leaves the new API running against the old data
+serves the restored content correctly (0071 changed no schema), so
+this is a data-only operation.
+
+**The migration file is FROZEN now** — Rule 11. A fix goes into a new
+number.
 
 ## Files
 
