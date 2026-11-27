@@ -38,6 +38,7 @@
  *   GET /api/atlas/counts                 the counts
  *   GET /api/atlas/connections            the connections
  *   GET /api/ingredients                  the ingredients
+ *   GET /api/recipes                      the published recipe feed
  *   GET /api/dishes/<slug>                every dish detail
  *   GET /api/dishes/<slug>/journey        every dish's journey
  *   GET /api/dishes/<slug>/atlas          every dish's associations
@@ -244,6 +245,50 @@ for (const [name, path] of [
     );
   }
 }
+
+// ── 2b. the RECIPES feed ───────────────────────────────────────────────────
+//
+// The recipes feed is PAGED, and it is fetched as a WHOLE, because the
+// recipes index page pages it itself and the total must be right.
+//
+// `recipes/index.astro` reads `total` to decide whether the catalogue
+// is empty. If this fetch is missing, the mock answers 404, the page's
+// catch fires, and it says "The recipe list could not be loaded" --
+// true, but it describes the MOCK's missing route rather than the
+// site's catalogue.
+//
+// It fails CLOSED for the same reason the other blobs do: a missing
+// recipes feed is a 404 in the built site.
+const RECIPES_PAGE_SIZE = 100;
+const RECIPES_MAX_PAGES = 60; // the API caps `limit` at 100
+log("fetching the recipes feed");
+const recipeRows = [];
+let recipesTotal = 0;
+try {
+  for (
+    let offset = 0;
+    offset < RECIPES_PAGE_SIZE * RECIPES_MAX_PAGES;
+    offset += RECIPES_PAGE_SIZE
+  ) {
+    const page = await get(
+      `/api/recipes?limit=${RECIPES_PAGE_SIZE}&offset=${offset}`,
+    );
+    const rows = page?.recipes ?? [];
+    recipesTotal = page?.total ?? recipesTotal;
+    recipeRows.push(...rows);
+    if (rows.length < RECIPES_PAGE_SIZE) break;
+  }
+} catch (err) {
+  throw new Error(
+    `[snapshot] /api/recipes failed: ${err.message}\n` +
+      `[snapshot] the recipes index page needs the feed to tell an empty ` +
+      `catalogue from a failed fetch. Stopping here rather than baking a ` +
+      `page that says the recipes could not be loaded when they could.`,
+    { cause: err },
+  );
+}
+const recipesFeed = { recipes: recipeRows, total: recipesTotal };
+log(`  ${recipeRows.length} recipes captured (total ${recipesTotal})`);
 
 // ── 3. the lineages, in the MOCK's shape ───────────────────────────────────
 //
@@ -477,6 +522,10 @@ const snapshot = {
   lineages: blobs.lineages ?? { list: null, details: {} },
   ingredients: blobs.ingredients ?? { ingredients: [] },
   featured: blobs.featured ?? { dishes: [] },
+  // The RECIPES feed. `recipes/index.astro` fetches it at build time,
+  // and without it the page could not tell an empty catalogue from a
+  // failed fetch.
+  recipes: recipesFeed ?? { recipes: [], total: 0 },
 };
 
 writeFileSync(OUT, JSON.stringify(snapshot));
