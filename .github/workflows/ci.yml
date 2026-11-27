@@ -509,6 +509,26 @@ jobs:
       - name: Test the post-build sitemap gate
         run: node apps/web/scripts/test-post-build-sitemap-gate.mjs
 
+      # The SOURCES floor.
+      #
+      # post-build.mjs has a completeness floor for the DISH pages. It
+      # had none for the SOURCE pages, and that was a hole: when
+      # GET /api/sources failed, the build baked ZERO source pages (240
+      # on the live site) and reported success. The dish floor passed --
+      # the dishes WERE complete -- and the site shipped with every
+      # /sources/<id> URL 404'ing.
+      #
+      # Nothing in the pipeline could see it: the sitemap is generated
+      # from the routes that exist, so a sitemap with no source URLs is
+      # not a mismatch, it is just smaller.
+      #
+      # The test runs the real post-build.mjs against a workspace with a
+      # controlled dist and a controlled API, and asserts the floor
+      # fires when the source pages are missing and stays quiet when
+      # they are not -- and when the site legitimately has no sources.
+      - name: Test the post-build sources floor
+        run: node apps/web/scripts/test-post-build-sources-floor.mjs
+
       - name: Test the sitemap's dish-slug collection
         # WP-01b added the static filtered pages at /dishes/<kind>/<slug>/,
         # so dist/dishes/ now contains category/, region/ and technique/ as
