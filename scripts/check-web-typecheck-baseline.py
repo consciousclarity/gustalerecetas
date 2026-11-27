@@ -110,8 +110,66 @@ def strip_ansi(text: str) -> str:
 
 
 def normalise_message(message: str) -> str:
-    """Collapse whitespace so a re-wrapped message is still the same one."""
-    return " ".join(message.split())
+    """Make a diagnostic message comparable across machines.
+
+    TWO THINGS ARE NORMALISED.
+
+    1. WHITESPACE. A re-wrapped message is still the same message, so
+       runs of whitespace collapse to one space.
+
+    2. ABSOLUTE PATHS. This is not cosmetic -- it was a real bug.
+
+       TypeScript puts the RESOLVED MODULE PATH into some messages:
+
+           Property 'default' does not exist on type 'typeof
+           import("/home/runner/work/gustale/gustale/node_modules/.pnpm/
+           maplibre-gl@6.19.0_.../node_modules/maplibre-gl/dist/maplibre-gl")'.
+
+       The path contains the checkout directory, so the SAME error
+       produces a DIFFERENT message on a developer's machine and on
+       the CI runner. Keyed on the raw message, the comparator saw
+       four errors "fixed" and four "new" on every CI run -- the
+       total stayed at 106 and nothing had actually changed.
+
+       So the path is rewritten to a root-independent form: everything
+       up to and including `node_modules/` becomes `<node_modules>/`.
+       What is left is the part that identifies the package and the
+       file inside it, which is the part that matters:
+
+           <node_modules>/.pnpm/maplibre-gl@6.19.0_.../node_modules/maplibre-gl/dist/maplibre-gl
+
+       The REPO ROOT is stripped too, for the same reason: a message
+       that quotes a source file by absolute path would otherwise differ
+       between machines.
+
+       Paths that are NOT under node_modules and NOT under the repo
+       root are left alone -- they are unlikely to move, and rewriting
+       them would hide a genuine difference.
+    """
+    message = " ".join(message.split())
+
+    # The repo root, wherever the checkout happens to live.
+    root = str(REPO_ROOT)
+    if root and root != "/":
+        message = message.replace(root + "/", "")
+
+    # Everything up to and including the FIRST `node_modules/` segment.
+    #
+    # The FIRST one is the right anchor. A pnpm path contains two:
+    #
+    #   <root>/node_modules/.pnpm/maplibre-gl@6.19.0_.../node_modules/maplibre-gl/dist/maplibre-gl
+    #            ^^^^^^^^^^^^ stripped
+    #
+    # and what survives is the part that identifies the package and the
+    # file inside it:
+    #
+    #   <node_modules>/.pnpm/maplibre-gl@6.19.0_.../node_modules/maplibre-gl/dist/maplibre-gl
+    #
+    # The `[^"]*?` is non-greedy so it stops at the first `node_modules/`
+    # inside the quoted path.
+    message = re.sub(r'"[^"]*?node_modules/', '"<node_modules>/', message)
+
+    return message
 
 
 def run_astro_check() -> tuple[str, int]:

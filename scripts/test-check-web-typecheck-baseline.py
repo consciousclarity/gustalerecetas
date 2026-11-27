@@ -286,6 +286,140 @@ try:
 finally:
     shutil.rmtree(stub_dir, ignore_errors=True)
 
+
+# ── the SAME errors under TWO DIFFERENT repo roots ─────────────────────
+#
+# THIS IS THE CASE THAT WAS A REAL BUG.
+#
+# TypeScript puts the RESOLVED MODULE PATH into some messages:
+#
+#   Property 'default' does not exist on type 'typeof
+#   import("/home/runner/work/gustale/gustale/node_modules/.pnpm/
+#   maplibre-gl@6.19.0_.../node_modules/maplibre-gl/dist/maplibre-gl")'.
+#
+# The path contains the CHECKOUT DIRECTORY, so the same error produced a
+# different message on the developer's machine and on the CI runner. The
+# comparator keyed on the raw message saw four errors "fixed" and four
+# "new" on every CI run -- the total stayed at 106 and nothing had
+# actually changed. The gate failed on a clean tree.
+#
+# So the normaliser rewrites everything up to `node_modules/` to
+# `<node_modules>/`. This section proves it, by running the real script
+# against two different roots with the SAME errors and checking that the
+# two runs agree.
+print("\nthe same errors under two different repo roots")
+
+ROOTS = ["/home/runner/work/gustale/gustale", "/Users/someone/dev/gustale"]
+
+PATHS = [
+    (
+        "src/components/DishMap.tsx",
+        "ts(2339)",
+        "Property 'default' does not exist on type 'typeof import(\"{root}/node_modules/"
+        ".pnpm/maplibre-gl@6.19.0_@types+react@19.3.0_react@19.3.1/node_modules/"
+        "maplibre-gl/dist/maplibre-gl\")'.",
+    ),
+    (
+        "src/components/RelationshipLayer.tsx",
+        "ts(1192)",
+        "Module '\"{root}/node_modules/.pnpm/maplibre-gl@6.19.0_@types+react@19.3.0_"
+        "react@19.3.1/node_modules/maplibre-gl/dist/maplibre-gl\"' has no default export.",
+    ),
+]
+
+
+def stub_astro_for(root: str, paths) -> str:
+    """Build a stub astro that emits the SAME errors, rooted at `root`."""
+    lines = ["#!/usr/bin/env python3", "import sys"]
+    for f, code, message in paths:
+        lines.append(f'print({f!r} + ":315:22 - error {code}: " + {message.format(root=root)!r})')
+    lines.append('print("Result (207 files):")')
+    lines.append(f'print("- {len(paths)} errors")')
+    lines.append('print("- 0 warnings")')
+    lines.append('print("- 46 hints")')
+    lines.append("sys.exit(1)")
+    return "\n".join(lines) + "\n"
+
+
+def run_under_root(root: str, paths):
+    """Run the real script with a stub astro rooted at `root`.
+
+    Returns (exit code, output). The script's REPO_ROOT is pointed at
+    `root`, so the repo-root strip in the normaliser is exercised too.
+    """
+    stub_dir = Path(tempfile.mkdtemp())
+    try:
+        (stub_dir / "node_modules" / ".bin").mkdir(parents=True)
+        stub = stub_dir / "node_modules" / ".bin" / "astro"
+        stub.write_text(stub_astro_for(root, paths))
+        stub.chmod(0o755)
+
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            script = tmp / "chk.py"
+            src = SCRIPT.read_text()
+            src = src.replace(
+                'REPO_ROOT = Path(__file__).resolve().parent.parent',
+                f'REPO_ROOT = Path("{root}")',
+            ).replace(
+                'WEB_DIR = REPO_ROOT / "apps" / "web"',
+                f'WEB_DIR = Path("{stub_dir}")',
+            ).replace(
+                'BASELINE_PATH = REPO_ROOT / "scripts" / "web_typecheck_baseline.json"',
+                f'BASELINE_PATH = Path("{tmp}/baseline.json")',
+            )
+            script.write_text(src)
+
+            # The baseline is written in the FIRST root's form.
+            (tmp / "baseline.json").write_text(json.dumps(baseline_data))
+
+            env = dict(os.environ)
+            env["PATH"] = str(stub_dir) + os.pathsep + env["PATH"]
+            proc = subprocess.run(
+                [sys.executable, str(script)], capture_output=True, text=True, env=env
+            )
+            return proc.returncode, proc.stdout + proc.stderr
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    finally:
+        shutil.rmtree(stub_dir, ignore_errors=True)
+
+
+# The baseline as the FIRST root would write it.
+baseline_data = {
+    "total": len(PATHS),
+    "errors": [
+        {
+            "file": f,
+            "code": code,
+            "message": chk.normalise_message(message.format(root=ROOTS[0])),
+            "count": 1,
+        }
+        for f, code, message in PATHS
+    ],
+}
+
+rc0, out0 = run_under_root(ROOTS[0], PATHS)
+check("the first root passes against its own baseline", 0, rc0)
+
+rc1, out1 = run_under_root(ROOTS[1], PATHS)
+check("the SECOND root passes against the FIRST root's baseline", 0, rc1)
+check("...and reports no new errors", True, "NEW error" not in out1)
+check("...and reports nothing fixed", True, "FIXED" not in out1)
+
+# And the normaliser itself, directly.
+n0 = chk.normalise_message(PATHS[0][2].format(root=ROOTS[0]))
+n1 = chk.normalise_message(PATHS[0][2].format(root=ROOTS[1]))
+check("the normaliser makes two roots identical", n0, n1)
+check("...and the result carries no root", False, ROOTS[0] in n0)
+check("...and no root either", False, ROOTS[1] in n1)
+check("...and it keeps the package identity", True, "maplibre-gl" in n0)
+
+# A message that mentions NO path is untouched.
+plain = "Property 'related' does not exist on type 'DishRelationsResponse'."
+check("a path-free message is unchanged", plain, chk.normalise_message(plain))
+
+
 # ── the verdict ─────────────────────────────────────────────────────────
 print()
 failed = [r for r in results if r[1] != r[2]]
