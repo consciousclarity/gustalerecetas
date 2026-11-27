@@ -306,16 +306,27 @@ if (isGeo) {
 
     // The recipes for the Recipes block. The feed is memoised for the
     // whole build, so this does not add a request per page.
-    try {
-      const byDish = await getHubRecipes(apiBase);
-      hubRecipesForThisDish = byDish.get(data.dish.slug) ?? [];
-    } catch (err) {
-      // A failed fetch must not fail the build. The Recipes block then
-      // renders its empty state, which is where it starts anyway.
-      console.error(
-        "[dishes/:slug] the recipe feed fetch failed — the Recipes block will show its empty state:",
-        err,
-      );
+    //
+    // The `apiBase` guard is the same one the hub block above has. It
+    // was missing here, so a build with NO `PUBLIC_API_BASE` called
+    // `getHubRecipes(undefined)`, and the fetch was made against the
+    // string "undefined" -- a request to a URL that does not exist.
+    // The catch swallowed it and the block rendered its empty state, so
+    // the failure was invisible.
+    if (!apiBase) {
+      hubRecipesForThisDish = [];
+    } else {
+      try {
+        const byDish = await getHubRecipes(apiBase);
+        hubRecipesForThisDish = byDish.get(data.dish.slug) ?? [];
+      } catch (err) {
+        // A failed fetch must not fail the build. The Recipes block then
+        // renders its empty state, which is where it starts anyway.
+        console.error(
+          "[dishes/:slug] the recipe feed fetch failed — the Recipes block will show its empty state:",
+          err,
+        );
+      }
     }
   }
 
@@ -544,7 +555,6 @@ const servedEnglish =
               relations={relations}
               variants={data.variants}
               ingredients={data.ingredients}
-              preparations={data.preparations}
               sources={data.sources}
               recipes={hubRecipesForThisDish}
               journeyBeats={journeyBeats}

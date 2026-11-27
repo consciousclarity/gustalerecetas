@@ -40,6 +40,17 @@
 import Layout from "../../layouts/Layout.astro";
 import { listRecipes, type RecipeSummary } from "../../lib/recipes";
 
+// THE LIST ITEMS CARRY NO `key` ATTRIBUTE.
+//
+// `key` is a REACT prop, and this is an Astro template -- Astro
+// renders it to the HTML as a literal `key="..."` attribute on the
+// <li>, which is meaningless in HTML. Astro's own types say so:
+// "Property 'key' does not exist on type 'LiHTMLAttributes'".
+//
+// (The recipe cards are a React island further down, and THAT is where
+// a key belongs -- on the React element, not on the Astro-rendered
+// <li>.)
+//
 // The feed. Fetched ONCE, at build time.
 //
 // The API's page size is 100 and it caps `limit` there, so the feed
@@ -179,7 +190,7 @@ const seoDescription = empty
       ) : (
         <ul class="recipe-index__list">
           {recipes.map((recipe) => (
-            <li class="recipe-index__item" key={recipe.id}>
+            <li class="recipe-index__item">
               <a href={`/recipes/${recipe.slug}`} class="recipe-index__link">
                 <span class="recipe-index__title">{recipe.title}</span>
                 <span class="recipe-index__dish">

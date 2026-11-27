@@ -202,7 +202,46 @@ const routePoints = routeStops.map((m) => `${m.x},${m.y}`).join(" ");
 const MARKER_R = 11;
 const MIN_GAP = MARKER_R * 2 + 3;
 
-const drawn = markers.map((m) => ({ ...m }));
+// How far below its disc a label sits.
+//
+// IT IS DECLARED HERE, BEFORE THE DRAWN MARKERS, because they are
+// BUILT with it. It used to be declared further down the file, and
+// moving the initial value into the markers' construction put it in
+// the temporal dead zone: "ReferenceError: Cannot access
+// 'LABEL_OFFSET' before initialization" at BUILD time, on the
+// homepage.
+const LABEL_OFFSET = 26;
+
+// The markers as they are DRAWN.
+//
+// The drawn marker carries three fields the placed marker does not:
+// `labelY` (where the label sits under the disc), `labelDx` (how far
+// it was nudged sideways to avoid a collision) and `hasLeader` (whether
+// the leader line is drawn to a nudged label).
+//
+// They are ASSIGNED below -- `for (const m of drawn) m.labelY =
+// LABEL_OFFSET` -- so they have to be IN the type. The spread
+// `({ ...m })` copies the placed marker's fields, and TypeScript
+// inferred the type from the spread, so the three extra fields were
+// "not assignable to type MapPlace" and every read of them was
+// "Property 'labelY' does not exist on type ...".
+//
+// That was 14 of the 29 remaining errors, all one missing type.
+type DrawnMarker = (typeof markers)[number] & {
+  /** Where the label sits, relative to the disc's centre. */
+  labelY: number;
+  /** How far the label was nudged sideways to clear a collision. */
+  labelDx: number;
+  /** Whether the leader line is drawn to a nudged label. */
+  hasLeader: boolean;
+};
+
+const drawn: DrawnMarker[] = markers.map((m) => ({
+  ...m,
+  labelY: LABEL_OFFSET,
+  labelDx: 0,
+  hasLeader: false,
+}));
 
 for (const stop of routeStops) {
   for (const m of drawn) {
@@ -246,7 +285,7 @@ for (const stop of routeStops) {
 // So there is no de-collision pass here. If a future thread's names
 // DO collide, the fix is a caption-level change or a shorter name,
 // not a label that runs away from its pin.
-const LABEL_OFFSET = 26;
+
 const LABEL_CHAR_W = 6.6; // at 12px semibold
 
 function labelWidth(name: string): number {
@@ -276,8 +315,8 @@ function labelBox(m: { x: number; y: number; labelY: number; name: string }) {
   };
 }
 
-// Every marker starts with its label centred under its own disc.
-for (const m of drawn) m.labelY = LABEL_OFFSET;
+// Every marker starts with its label centred under its own disc --
+// that is the initial value of `labelY` above.
 
 // The safety net. If two names ever DO collide, the later one is
 // nudged sideways by the minimum amount that clears — and only

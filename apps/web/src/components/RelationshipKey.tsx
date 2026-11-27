@@ -97,7 +97,17 @@ export const PUBLIC_RELATIONSHIP_ORDER: PublicRelationshipKind[] = [
 
 export interface RelationshipKeyProps {
   /** Which kinds to show. Defaults to all three, in teaching order. */
-  kinds?: PublicRelationshipKind[];
+  /**
+   * Which kinds to show.
+   *
+   * READONLY, because the caller builds the list with `as const` --
+   * which is how the three kinds are kept in one place -- and the
+   * component never mutates it. The prop was typed as a MUTABLE array,
+   * so passing the `as const` list was a type error ("The type
+   * 'readonly [...]' is 'readonly' and cannot be assigned to the
+   * mutable type 'PublicRelationshipKind[]'").
+   */
+  kinds?: readonly PublicRelationshipKind[];
   /** Render as a compact inline strip instead of a list. */
   compact?: boolean;
   /** Extra content after the list — a link to the evidence page. */
