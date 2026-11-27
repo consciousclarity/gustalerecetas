@@ -104,6 +104,29 @@ const LINEAGES_DATA = LINEAGES_DATA_PATH
 
 const LIST = DATA.list ?? [];
 
+// The RECIPES feed.
+//
+// WHY IT IS HERE
+// --------------
+// `recipes/index.astro` fetches GET /api/recipes at build time. The
+// mock did NOT serve that route, so the fetch fell through to the
+// mock's 404 fallback, `res.ok` was false, and the page's catch block
+// set `feedFailed = true`.
+//
+// The result was a page that said "The recipe list could not be
+// loaded" -- which is TRUE, but it replaced a page that said "No
+// recipes published yet", which is also true (the catalogue really is
+// empty). Neither is wrong, but the first describes a failure that
+// does not exist: the build simply asked a mock that had no such
+// route.
+//
+// So the mock serves the route now, and the build can see the real
+// (empty) catalogue. The page says "No recipes published yet" again,
+// and it says it for the RIGHT reason.
+//
+// The shape is the API's: apps/api/src/routes/recipes.ts.
+const RECIPES = DATA.recipes ?? { recipes: [], total: 0 };
+
 // ─── WP-C4: the "Influenced" / "Resembles" rule ────────────────────────
 //
 // The mock must produce the SAME relation the real API produces, or a
@@ -840,6 +863,69 @@ const server = http.createServer((req, res) => {
         offset,
         total,
         hasMore,
+      }),
+    );
+    return;
+  }
+
+  // GET /api/recipes — the published recipe feed.
+  //
+  // This route DID NOT EXIST in the mock, and its absence was not
+  // harmless: `recipes/index.astro` fetched it at build time, the
+  // request fell through to the 404 fallback, `res.ok` was false, and
+  // the page rendered "The recipe list could not be loaded".
+  //
+  // The page's honesty is right -- but the failure it described was
+  // the mock's, not the site's. With the route present the build sees
+  // the real catalogue and the page says "No recipes published yet",
+  // which is the true statement.
+  //
+  // The contract mirrors apps/api/src/routes/recipes.ts:
+  //   - `limit` is 1..100, default 24 (the route's own default);
+  //   - `offset` is 0..10000;
+  //   - `total` is the number that MATCHES the filters, not the
+  //     number in this page;
+  //   - `hasMore` is computed from `total`, so it cannot disagree.
+  if (url.pathname === "/api/recipes" && req.method === "GET") {
+    res.setHeader("Content-Type", "application/json");
+    const rawLimit = parseInt(url.searchParams.get("limit") ?? "24", 10);
+    const limit = Number.isFinite(rawLimit)
+      ? Math.min(100, Math.max(1, rawLimit))
+      : 24;
+    const rawOffset = parseInt(url.searchParams.get("offset") ?? "0", 10);
+    const offset = Number.isFinite(rawOffset)
+      ? Math.max(0, Math.min(10000, rawOffset))
+      : 0;
+
+    // The filters the API supports. The build uses none of them, but
+    // the mock honours them so a local build cannot drift from the
+    // server's behaviour.
+    const all = RECIPES.recipes ?? [];
+    const dishFilter = (url.searchParams.get("dish") ?? "").trim();
+    const confidenceFilter = (url.searchParams.get("confidence") ?? "").trim();
+    const contentTypeFilter = (
+      url.searchParams.get("content_type") ?? ""
+    ).trim();
+    let recipes = all;
+    if (dishFilter) {
+      recipes = recipes.filter((r) => r?.dish?.slug === dishFilter);
+    }
+    if (confidenceFilter) {
+      recipes = recipes.filter((r) => r?.confidence === confidenceFilter);
+    }
+    if (contentTypeFilter) {
+      recipes = recipes.filter((r) => r?.contentType === contentTypeFilter);
+    }
+
+    const page = recipes.slice(offset, offset + limit);
+    const total = recipes.length;
+    res.end(
+      JSON.stringify({
+        recipes: page,
+        limit,
+        offset,
+        total,
+        hasMore: offset + page.length < total,
       }),
     );
     return;

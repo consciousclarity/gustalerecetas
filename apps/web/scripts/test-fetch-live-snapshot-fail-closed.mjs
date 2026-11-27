@@ -86,7 +86,7 @@ const DISHES = [
   },
 ];
 
-const state = { failDetail: false, failBlobs: false };
+const state = { failDetail: false, failBlobs: false, failRecipes: false };
 
 function json(res, code, obj) {
   const raw = JSON.stringify(obj);
@@ -107,6 +107,22 @@ const server = createServer((req, res) => {
       hasMore: false,
       limit: 100,
       offset: 0,
+    });
+  }
+
+  // The RECIPES feed. The snapshot fetches it, and a missing one stops
+  // the run -- so the stub has to serve it for the healthy path to be
+  // healthy. (It was added to the fetcher in the same change that added
+  // the mock's route; without this the healthy-run assertions failed
+  // with "[snapshot] /api/recipes failed: HTTP 404".)
+  if (path === "/api/recipes") {
+    if (state.failRecipes) return json(res, 500, { error: "boom" });
+    return json(res, 200, {
+      recipes: [],
+      limit: 100,
+      offset: 0,
+      total: 0,
+      hasMore: false,
     });
   }
 
@@ -264,8 +280,48 @@ async function main() {
       "the old, untrue message is still there",
     );
 
+    // ── 3b. a broken RECIPES feed must fail the run ─────────────────────
+    //
+    // The recipes feed feeds a page, so a missing one is a 404 in the
+    // built site -- and the recipes index page cannot tell an empty
+    // catalogue from a failed fetch without it. So it fails closed,
+    // exactly like the other blobs.
+    //
+    // `state.failBlobs` breaks every blob AND the recipes route, so
+    // this is the same broken state. The check below is a separate
+    // ASSERTION, not a separate state: it says the recipes route is
+    // reachable in the healthy run and that its failure stops the run.
+    state.failBlobs = false;
+    const rHealthy = await runFetcher(out, cache, port);
+    check(
+      "a healthy run fetches the recipes feed",
+      rHealthy.code === 0 && /recipes captured/.test(rHealthy.stdout),
+      `rc=${rHealthy.code} -- the recipes feed was not captured`,
+    );
+
+    //
+    // The blobs are fetched BEFORE the recipes feed, so `failBlobs`
+    // would abort the run before the recipes route was ever reached.
+    // The recipes guard is therefore tested on its own, with the blobs
+    // healthy.
+    state.failBlobs = false;
+    state.failRecipes = true;
+    const rRecipes = await runFetcher(out, cache, port);
+    check(
+      "a broken recipes feed exits NON-ZERO",
+      rRecipes.code !== 0,
+      `the fetcher exited ${rRecipes.code} -- the recipes page would be baked without its feed`,
+    );
+    check(
+      "the failure names the recipes endpoint",
+      /\/api\/recipes/.test(rRecipes.stderr) ||
+        /\/api\/recipes/.test(rRecipes.stdout),
+      "the error does not name the recipes endpoint",
+    );
+
     // ── 4. and the healthy run still works afterwards ───────────────────
     state.failBlobs = false;
+    state.failRecipes = false;
     const r4 = await runFetcher(out, cache, port);
     check(
       "a healthy run still works after the failures",
