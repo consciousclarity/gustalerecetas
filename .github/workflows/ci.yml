@@ -141,6 +141,28 @@ jobs:
           pnpm --filter @gustale/db run typecheck
           pnpm --filter @gustale/api run typecheck
 
+      # ── The WEB frontend's typecheck ───────────────────────────────
+      #
+      # `apps/web` is the only workspace package that had NO `typecheck`
+      # script, so the Astro frontend's TypeScript was never checked by
+      # CI. This step runs the baseline comparator, not raw `astro
+      # check`: the frontend carries a pre-existing backlog of type
+      # errors, and a hard gate on them would turn `main` red on the
+      # next push for errors that predate the gate.
+      #
+      # The comparator fails ONLY when the error set GROWS -- a new
+      # error, or a known error occurring more often. Fixing an error
+      # passes, and shrinking the baseline is how a fix is recorded.
+      #
+      # It also fails CLOSED: if `astro check` cannot be run, or its
+      # output cannot be parsed, the step fails rather than passing
+      # silently.
+      #
+      # The baseline is scripts/web_typecheck_baseline.json.
+      - name: Typecheck (web, against the recorded baseline)
+        run: |
+          pnpm --filter @gustale/web run typecheck
+
       # THE RETIRED-HOST GUARD
       #
       # gustale.com is the only domain now. gustale.recipes and
