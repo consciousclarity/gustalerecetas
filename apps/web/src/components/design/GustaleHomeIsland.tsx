@@ -15,6 +15,7 @@
 // pattern is used in <WorldMap> and <DishMap>.
 
 import type {
+  ErrorEvent,
   GeoJSONSource,
   MapMouseEvent,
   Map as MlMap,
@@ -48,6 +49,7 @@ import {
   expandToCoincidentStack,
   parseCoord,
 } from "../../lib/mapCoincident";
+import { maplibreRuntime } from "../../lib/maplibre";
 import type { DishSummary, FeaturedDish } from "../../types/dish";
 import type { FoodRegionFeature } from "../../types/map";
 import { FeaturedRow } from "./FeaturedRow";
@@ -250,7 +252,7 @@ function AtlasView({ dishes, showRegions }: AtlasViewProps) {
     void import("maplibre-gl")
       .then((mod) => {
         if (cancelled) return;
-        const maplibregl = mod.default ?? mod;
+        const maplibregl = maplibreRuntime(mod);
         // Point MapLibre at the worker bundle Astro/Vite emitted.
         // Must be set before `new maplibregl.Map(...)`.
         maplibregl.setWorkerUrl(maplibreWorkerUrl);
@@ -285,7 +287,7 @@ function AtlasView({ dishes, showRegions }: AtlasViewProps) {
 
         const mapInstance = map;
 
-        mapInstance.on("error", (e: { error?: Error }) => {
+        mapInstance.on("error", (e: ErrorEvent) => {
           // eslint-disable-next-line no-console
           console.warn("[GustaleHome] MapLibre error:", e?.error?.message ?? e);
         });
