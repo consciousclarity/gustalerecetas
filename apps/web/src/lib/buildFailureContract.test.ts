@@ -1,0 +1,191 @@
+/**
+ * The static build must FAIL on a broken API.
+ *
+ * WHY THIS IS A SOURCE-LEVEL TEST
+ * -------------------------------
+ * The pages are Astro components and the failure happens at BUILD time,
+ * against a live API that a unit test cannot stand up. So this reads the
+ * page sources and asserts the SHAPE of the error handling. It is the
+ * same approach `dishPublicContract.test.ts` and `dishAnchors.test.ts`
+ * already use for this repo's Astro pages.
+ *
+ * THE BUG THIS GUARDS
+ * --------------------
+ * The dish page used to catch ANY error from the API and set
+ * `notFound = true`. So:
+ *
+ *   - the page baked a "Dish not found" page instead of the dish;
+ *   - that baked file EXISTS on disk, so nginx serves it with HTTP 200;
+ *   - so a status-code check cannot see it;
+ *   - and the BUILD SUCCEEDED, so nothing in the pipeline objected.
+ *
+ * The result: a deploy goes green while the site serves not-found pages
+ * in place of real dish pages. The deploy's dish-page check (Check 5 in
+ * `.github/workflows/ci.yml`) is the backstop; this is the root cause.
+ *
+ * THE RULE
+ * --------
+ * A 404 means "this dish does not exist" -- a fact about the content, and
+ * the page bakes its not-found state. ANYTHING ELSE is a broken API, and
+ * the build must stop.
+ */
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+// HERE = apps/web/src/lib
+const ROOT = join(HERE, "..", "..", "..", "..");
+const PAGES = join(ROOT, "apps", "web", "src", "pages");
+const COMPONENTS = join(ROOT, "apps", "web", "src", "components");
+
+function read(...parts: string[]): string {
+  return readFileSync(join(...parts), "utf8");
+}
+
+/** The pages that fetch a dish from the API and render a page for it. */
+const DISH_PAGES: Array<{ name: string; path: string }> = [
+  {
+    name: "dishes/[slug].astro",
+    path: join(PAGES, "dishes", "[slug].astro"),
+  },
+  {
+    name: "components/DishLocalePage.astro",
+    path: join(COMPONENTS, "DishLocalePage.astro"),
+  },
+  {
+    name: "recipes/[slug].astro",
+    path: join(PAGES, "recipes", "[slug].astro"),
+  },
+  {
+    name: "ingredients/[slug].astro",
+    path: join(PAGES, "ingredients", "[slug].astro"),
+  },
+];
+
+/**
+ * The pages that fetch a LIST from the API.
+ *
+ * Each of these used to degrade to an empty list (or to a single
+ * placeholder page) when the API failed, and the build succeeded. A
+ * "0 dishes" browse page is a broken site that no check in the pipeline
+ * could see.
+ */
+const LIST_PAGES: Array<{ name: string; path: string }> = [
+  { name: "dishes/index.astro", path: join(PAGES, "dishes", "index.astro") },
+  { name: "history/index.astro", path: join(PAGES, "history", "index.astro") },
+  {
+    name: "ingredients/index.astro",
+    path: join(PAGES, "ingredients", "index.astro"),
+  },
+  {
+    name: "places/[slug].astro",
+    path: join(PAGES, "places", "[slug].astro"),
+  },
+  {
+    name: "dishes/[slug].astro (getStaticPaths)",
+    path: join(PAGES, "dishes", "[slug].astro"),
+  },
+  {
+    name: "[locale]/dishes/[slug].astro (getStaticPaths)",
+    path: join(PAGES, "[locale]", "dishes", "[slug].astro"),
+  },
+];
+
+describe("the static build fails on a broken API", () => {
+  for (const page of DISH_PAGES) {
+    it(`${page.name} aborts the build on a non-404 error`, () => {
+      const src = read(page.path);
+      // It must call buildAbort on the failure path.
+      assert.match(
+        src,
+        /buildAbort\(/,
+        `${page.name} does not call buildAbort(): a non-404 API error would still be baked as a not-found page.`,
+      );
+      // And it must distinguish 404 from everything else.
+      assert.match(
+        src,
+        /isApiNotFound\(/,
+        `${page.name} does not use isApiNotFound(): it cannot tell "the dish does not exist" from "the API is broken".`,
+      );
+      // The old shape: a catch that sets notFound for EVERY error.
+      assert.doesNotMatch(
+        src,
+        /notFound\s*=\s*true;[^;]*\/\/\s*Treat fetch failures as not-found/,
+        `${page.name} still swallows non-404 errors into notFound.`,
+      );
+    });
+  }
+
+  it("the dish page has no fetchError fallback left", () => {
+    const src = read(PAGES, "dishes", "[slug].astro");
+    // `fetchError` was rendered as small grey text inside the
+    // not-found block. With the build aborting, there is no error to
+    // render: a page that says "error" is just as wrong as a page that
+    // says "not found", because both are baked and served with HTTP 200.
+    assert.doesNotMatch(
+      src,
+      /fetchError/,
+      "dishes/[slug].astro still has fetchError: the not-found page must not carry an error string any more.",
+    );
+  });
+
+  it("the dish list page aborts instead of baking an empty list", () => {
+    const src = read(PAGES, "dishes", "index.astro");
+    assert.match(
+      src,
+      /buildAbort\(/,
+      "dishes/index.astro does not call buildAbort(): a broken API would bake an empty dish list.",
+    );
+    assert.doesNotMatch(
+      src,
+      /buildFailed/,
+      "dishes/index.astro still has buildFailed: the empty-list fallback is what this PR removes.",
+    );
+  });
+
+  it("every list page aborts instead of degrading", () => {
+    for (const page of LIST_PAGES) {
+      const src = read(page.path);
+      assert.match(
+        src,
+        /buildAbort\(/,
+        `${page.name} does not call buildAbort(): a failed fetch would bake an empty list (or a single placeholder page) and report success.`,
+      );
+    }
+  });
+
+  it("no page still carries the empty-list fallback flags", () => {
+    for (const page of [...LIST_PAGES, ...DISH_PAGES]) {
+      const src = read(page.path);
+      assert.doesNotMatch(
+        src,
+        /buildFailed/,
+        `${page.name} still has buildFailed: the degraded-empty-list fallback is what this PR removes.`,
+      );
+    }
+  });
+
+  it("both dish-list getStaticPaths abort instead of degrading", () => {
+    for (const path of [
+      join(PAGES, "dishes", "[slug].astro"),
+      join(PAGES, "[locale]", "dishes", "[slug].astro"),
+    ]) {
+      const src = read(path);
+      assert.match(
+        src,
+        /buildAbort\(/,
+        `${path} does not call buildAbort(): a failed list fetch would bake a site with one page (or none) and report success.`,
+      );
+    }
+  });
+
+  it("the helper is the only place that decides what a 404 is", () => {
+    const src = read(ROOT, "apps", "web", "src", "lib", "buildFailure.ts");
+    assert.match(src, /status\s*===\s*404/);
+    assert.match(src, /\[build aborted\]/);
+  });
+});

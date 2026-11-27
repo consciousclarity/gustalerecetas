@@ -5,7 +5,7 @@ import { DishExplorer } from "../../components/DishExplorer.tsx";
 import ErrorBoundary from "../../components/ErrorBoundary.tsx";
 import Layout from "../../layouts/Layout.astro";
 import { listDishes } from "../../lib/api";
-import { recoveryLinks } from "../../lib/browse";
+import { buildAbort } from "../../lib/buildFailure";
 import { currentDomain, propertyName } from "../../lib/domain";
 import type { DishListResponse } from "../../types/dish";
 
@@ -16,18 +16,21 @@ let initial: DishListResponse = {
   total: null,
   hasMore: null,
 };
-let buildFailed = false;
 
 try {
   initial = await listDishes({ status: "published", limit: 24 });
 } catch (err: unknown) {
-  buildFailed = true;
-  // Keep page useful — no raw API internals in the UI.
-  void err;
+  // A broken API must not bake an EMPTY dish list into the site. The
+  // list page would render as "no dishes", the build would succeed, and
+  // the deploy would go green -- with the browse page broken and nothing
+  // in the pipeline objecting.
+  //
+  // The list page is the site's front door, so a silent empty list is
+  // worse than a failed build. See lib/buildFailure.ts.
+  throw buildAbort("GET /api/dishes?status=published", err);
 }
 
 const domain = currentDomain();
-const recovery = recoveryLinks(domain);
 // PR 2 — the eyebrow must name THIS property, not the other one.
 const property = propertyName();
 // The number of published dishes that MATCH -- the API's real total,
@@ -59,19 +62,6 @@ const countLabel =
     showToolbar={false}
     showFilters={false}
   />
-
-  {buildFailed && (
-    <div class="wrap" style="padding-top: 8px;">
-      <div class="browse-banner browse-banner--error" role="status">
-        <p>Browse data was unavailable at build time. Live search will retry in the browser.</p>
-        <ul class="browse-recovery">
-          {recovery.primary.map((l) => (
-            <li><a href={l.href}>{l.label}</a></li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  )}
 
   <section class="wrap browse-page">
     <ErrorBoundary name="Dish list">

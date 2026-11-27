@@ -2,6 +2,7 @@
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import Layout from "../../layouts/Layout.astro";
 import { getIngredient, type IngredientDetailResponse } from "../../lib/api";
+import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
 
 // Build-time: enumerate every published ingredient so Astro can pre-render
 // each /ingredients/:slug page as static HTML. We rely on CI having run
@@ -35,16 +36,25 @@ const { name: ingredientName } = Astro.props as { name: string };
 
 let data: IngredientDetailResponse | null = null;
 let notFound = false;
-let fetchError: string | null = null;
 
 try {
   data = await getIngredient(slug as string);
 } catch (err) {
-  // 404 from the API just means the slug isn't published (or no longer exists).
-  if (err instanceof Error && /404/.test(err.message)) {
+  // A 404 means the ingredient is not published (or no longer exists).
+  //
+  // Anything else is a broken API. The old code rendered an error
+  // string on the page -- but the page is BAKED and served with HTTP
+  // 200, so an "error" page is just as wrong as a "not found" page: a
+  // crawler and a reader both see a page for an ingredient that the
+  // database actually has. So the build stops instead.
+  //
+  // The old 404 test was also `/404/.test(err.message)`, which depends
+  // on the error MESSAGE format. `ApiError` carries a numeric `status`,
+  // so test that instead.
+  if (isApiNotFound(err)) {
     notFound = true;
   } else {
-    fetchError = err instanceof Error ? err.message : String(err);
+    throw buildAbort(`GET /api/ingredients/${slug}`, err);
   }
 }
 ---
@@ -57,13 +67,7 @@ try {
     ]}
   />
   <article class="about-page inner">
-    {fetchError && (
-      <div class="alert alert-warning">
-        Couldn't load this ingredient. ({fetchError})
-      </div>
-    )}
-
-    {notFound && !fetchError && (
+    {notFound && (
       <div class="page-header" style="padding: 80px 0;">
         <h1>Ingredient not found</h1>
         <p class="sub">

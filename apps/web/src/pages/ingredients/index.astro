@@ -6,10 +6,10 @@ import Breadcrumbs from "../../components/Breadcrumbs.astro";
  */
 import Layout from "../../layouts/Layout.astro";
 import { type IngredientListItem, listIngredients } from "../../lib/api";
+import { buildAbort } from "../../lib/buildFailure";
 import { propertyName } from "../../lib/domain";
 
 let ingredients: IngredientListItem[] = [];
-let fetchError: string | null = null;
 // PR 2 — the eyebrow and title must name THIS property, not the other
 // one. Computed in the frontmatter so the value is available to both
 // the <Layout> props and the template.
@@ -19,7 +19,11 @@ try {
   const res = await listIngredients({ limit: 200 });
   ingredients = res.ingredients ?? [];
 } catch (err) {
-  fetchError = err instanceof Error ? err.message : String(err);
+  // A broken API must not bake an EMPTY ingredient list into the site.
+  // The page would render as "no ingredients", the build would succeed,
+  // and the deploy would go green -- with the pantry index broken and
+  // nothing in the pipeline objecting. See lib/buildFailure.ts.
+  throw buildAbort("GET /api/ingredients?limit=200", err);
 }
 ---
 
@@ -39,13 +43,7 @@ try {
       </p>
     </header>
 
-    {fetchError && (
-      <p class="alert alert-warning">
-        Could not load ingredients at build time ({fetchError}). The list may be incomplete.
-      </p>
-    )}
-
-    {ingredients.length === 0 && !fetchError ? (
+    {ingredients.length === 0 ? (
       <p class="alert alert-warning">No published ingredients yet.</p>
     ) : (
       <ul class="ing-list" aria-label="Ingredients">

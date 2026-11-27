@@ -6,6 +6,7 @@ import {
   getDishRelations,
   type RelatedDish,
 } from "../lib/api";
+import { buildAbort, isApiNotFound } from "../lib/buildFailure";
 import { buildLocales } from "../lib/buildScope";
 import { getFilterPageIndex, pathPageSlugs } from "../lib/filterPages";
 import { type CoreLocale, dishUrl, hreflangAlternates } from "../lib/locales";
@@ -40,8 +41,16 @@ let notFound = false;
 try {
   data = await getDishDetail(slug, { language: locale });
 } catch (err) {
-  console.error(`[dish/${locale}] fetch failed:`, err);
-  notFound = true;
+  // A 404 means the dish does not exist in this locale: bake the
+  // not-found state. Anything else is a broken API, and baking a
+  // not-found page over it would put a static file on disk that nginx
+  // serves with HTTP 200 -- so the deploy would go green while the site
+  // served not-found pages. See lib/buildFailure.ts.
+  if (isApiNotFound(err)) {
+    notFound = true;
+  } else {
+    throw buildAbort(`GET /api/dishes/${slug}?language=${locale}`, err);
+  }
 }
 
 if (!data && !notFound) notFound = true;
