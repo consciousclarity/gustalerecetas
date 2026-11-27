@@ -388,6 +388,29 @@ jobs:
       - name: The snapshot fetcher fails closed on a broken API
         run: node apps/web/scripts/test-fetch-live-snapshot-fail-closed.mjs
 
+      # The `live` build path must fail closed too.
+      #
+      # The snapshot fetcher's guard (above) covers the snapshot path.
+      # The `live` path -- the one-off emergency build that points the
+      # Astro build straight at a running API -- had only a /health
+      # poll, which is a LIVENESS check: the API can be up and
+      # answering while a DATA endpoint 500s.
+      #
+      # And a broken data endpoint does not necessarily fail that
+      # build: `sources/[id].astro` returns `[]` from its
+      # getStaticPaths, so the build bakes ZERO source pages (240 on
+      # the live site), and the source index, the place index and the
+      # recipe hub each render a degraded page. So a `live` build
+      # against a half-broken API produces a site with whole sections
+      # MISSING, and a green build.
+      #
+      # The test runs the real guard against a mock API that breaks
+      # one endpoint at a time, and asserts it exits non-zero. It also
+      # asserts the health-only gate PASSES the same broken mock, so the
+      # test proves the gap it closes is a real one.
+      - name: The live data-source guard fails closed on a broken API
+        run: node apps/web/scripts/test-check-live-data-sources-fail-closed.mjs
+
       # The parallel-build wait pattern.
       #
       # The two web images are now built in parallel. Two shell
