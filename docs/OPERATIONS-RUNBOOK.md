@@ -335,8 +335,11 @@ The pilot's "dangling" premise was false; all 50 pilot rows are MEDIUM and all r
 
 ### 16a. The timer and the CI deploy share ONE lock
 
-Both sides swap the same two containers (`gustale-web-recipes`, `gustale-web-geo`), so both
-must take the **same** lock: `/tmp/gustale-deploy.lock`.
+Both sides swap the same two containers (`gustale-api`, `gustale-web-geo`), so both must
+take the **same** lock: `/tmp/gustale-deploy.lock`.
+
+(It used to say `gustale-web-recipes` and `gustale-web-geo`, which was the two-site
+architecture. The site is ONE site now — see §22 — so there is ONE web container.)
 
 **Two different lock files do not exclude each other.** Until 2026-11-07 the CI deploy locked
 `/tmp/gustale-deploy.lock` and the timer locked `/var/lock/gustale-rebuild.lock`. They raced
@@ -612,3 +615,107 @@ what you would drop, and their commits can be cherry-picked back on top of yours
 The App's own push path stays the default for ordinary code:
 `python3 scripts/hermes/push-with-app.py <remote> <refspec>`. Use the SSH key only for
 the workflow files the App cannot write.
+
+---
+
+## 22. The site is ONE site with TWO containers
+
+**This replaces the two-site architecture.** Until Rule 12 there were two domains and
+three containers. Now:
+
+| domain | status |
+|---|---|
+| `gustale.com` | the ONLY domain |
+| `gustale.recipes` | **redirect-only** — 301 → `gustale.com` |
+| `recipes.gustale.com` | **redirect-only** — 301 → `gustale.com` |
+
+And there are **TWO** running containers, not three:
+
+| container | image tag | host port |
+|---|---|---|
+| `gustale-api` | `gustale-api:<full-sha>` | 4000 (host network) |
+| `gustale-web-geo` | `gustale-web-geo:live-data-<short-sha>-geo` | 4002 → 4001 |
+
+**There is no `gustale-web-recipes` container.** `docker inspect gustale-web-recipes`
+returns MISSING and that is **CORRECT** — it is not a half-deploy, not a split brain, and
+not something to report as a failure. There is one web image, one web container and one
+build.
+
+The API's canonical host is **`api.gustale.com`**. (`api.gustale.recipes` still resolves,
+but it is the retired host.)
+
+### The sitemap check must follow the redirect
+
+`https://gustale.recipes/sitemap-en.xml` returns an **HTTP 301** with no `<loc>`
+elements, so a naive `grep -c "<loc>"` reads **0** and looks like an empty sitemap.
+With `curl -L` it resolves to `gustale.com` and returns the identical count.
+
+```bash
+# the `-L` is not optional
+for h in gustale.com gustale.recipes; do
+  n=$(curl -sL --compressed --max-time 40 "https://$h/sitemap-en.xml" | grep -c "<loc>")
+  echo "$h/sitemap-en.xml: $n urls"
+done
+```
+
+Better: let the repo's own checker derive the expected count from the API — and pass it
+**no argument**:
+
+```bash
+bash scripts/check-live-sitemaps.sh          # no argument!
+```
+
+A hardcoded argument **overrides** the derivation, and that has failed every deploy
+since 2026-11-11 (the count was written for the pre-WP-02b vocabulary and the family
+vocabulary grew under it).
+
+### The served build identity IS populated
+
+The API image is built with the `BUILD_SHA` build-arg, so `/health` reports a real
+identity and is a genuine check:
+
+```bash
+curl -s https://api.gustale.com/health | python3 -c "import sys,json;print(json.load(sys.stdin)['build'])"
+# {'sha': 'a9d517f235f1...', 'shortSha': 'a9d517f', 'builtAt': ..., 'ref': 'refs/heads/main'}
+```
+
+### The post-deploy verification, for the two-container layout
+
+```bash
+# 1. both containers on the deploy SHA
+#
+# NOTE: `docker inspect --format` does NOT expand a \t -- Go's template
+# engine treats it as two characters, so the output carries a literal
+# backslash-t. Use a real tab inside the format string, or print the
+# fields separately.
+for c in gustale-api gustale-web-geo; do
+  printf "%s  " "$c"
+  docker inspect --format='{{.Config.Image}}  {{.State.Status}}/{{.State.Health.Status}}' "$c"
+done
+
+# 2. the API reports the SAME sha the deploy pushed
+curl -s https://api.gustale.com/health | grep -o '"sha":"[0-9a-f]*"'
+
+# 3. the public site answers
+curl -s -o /dev/null -w '%{http_code}\n' https://gustale.com/
+```
+
+### The web frontend is typechecked, and it is clean
+
+`apps/web` has a `"typecheck"` script that runs
+`scripts/check-web-typecheck-baseline.py`, and CI's `Lint + typecheck` job runs it. The
+baseline file `scripts/web_typecheck_baseline.json` records **0 errors**.
+
+The comparator fails when the error set GROWS, and it fails **closed** (exit 2) when
+`astro check` cannot be run or its output cannot be parsed — so a green result means
+"checked, and no new errors", not "not checked". Regenerate the baseline after fixing
+errors:
+
+```bash
+python3 scripts/check-web-typecheck-baseline.py --write-baseline
+```
+
+**Run it in a checkout with a real install.** In a git worktree with a SYMLINKED
+`node_modules`, `astro check` cannot resolve the workspace dev-deps, prints an
+interactive prompt and **exits 0 without checking anything** — exit 0 there means
+"prompt dismissed", not "types clean".
