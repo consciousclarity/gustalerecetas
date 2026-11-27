@@ -5,7 +5,7 @@ import ErrorBoundary from "../../components/ErrorBoundary.tsx";
 import { LineageBrowse } from "../../components/LineageBrowse.tsx";
 import Layout from "../../layouts/Layout.astro";
 import { listLineages } from "../../lib/api";
-import { recoveryLinks } from "../../lib/browse";
+import { buildAbort } from "../../lib/buildFailure";
 import { currentDomain } from "../../lib/domain";
 import type { LineageListResponse } from "../../types/lineage";
 
@@ -20,16 +20,18 @@ let initial: LineageListResponse = {
   historicalForces: [],
   confidenceLevels: [],
 };
-let buildFailed = false;
 
 try {
   initial = await listLineages();
-} catch {
-  buildFailed = true;
+} catch (err) {
+  // A broken API must not bake an EMPTY lineage list into the site. The
+  // page would render as "no lineages", the build would succeed, and the
+  // deploy would go green -- with the history page broken and nothing in
+  // the pipeline objecting. See lib/buildFailure.ts.
+  throw buildAbort("GET /api/lineages", err);
 }
 
 const domain = currentDomain();
-const recovery = recoveryLinks(domain);
 const sorted = [...initial.lineages].sort(
   (a, b) => a.displayOrder - b.displayOrder,
 );
@@ -49,19 +51,6 @@ const sorted = [...initial.lineages].sort(
     showToolbar={false}
     showFilters={false}
   />
-
-  {buildFailed && (
-    <div class="wrap">
-      <div class="browse-banner browse-banner--error" role="status">
-        <p>Browse data was unavailable at build time. Thread cards below stay available when baked.</p>
-        <ul class="browse-recovery">
-          {recovery.primary.map((l) => (
-            <li><a href={l.href}>{l.label}</a></li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  )}
 
   <section class="wrap browse-page">
     <ErrorBoundary name="Thread browse">

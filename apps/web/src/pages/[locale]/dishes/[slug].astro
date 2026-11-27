@@ -1,5 +1,6 @@
 ---
 import DishLocalePage from "../../../components/DishLocalePage.astro";
+import { buildAbort } from "../../../lib/buildFailure";
 import { applyDishLimit, buildLocales } from "../../../lib/buildScope";
 import { type CoreLocale, siteOrigin } from "../../../lib/locales";
 
@@ -52,8 +53,12 @@ export async function getStaticPaths() {
     }
     return paths;
   } catch (err) {
-    console.error("[getStaticPaths] locale dish list fetch failed:", err);
-    return [];
+    // The API IS configured and it failed. That is not "no dishes" --
+    // it is a broken API, and returning [] here would bake a site with
+    // NO locale pages and report success. The `!apiBase` case above is
+    // different and stays: with no API configured there is nothing to
+    // fetch. See lib/buildFailure.ts.
+    throw buildAbort("the published-dish list (locale route)", err);
   }
 }
 

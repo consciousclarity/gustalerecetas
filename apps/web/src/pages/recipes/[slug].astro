@@ -39,6 +39,7 @@ import RecipePage from "../../components/RecipePage.astro";
  * absolute-URL rule the dish route uses.
  */
 import Layout from "../../layouts/Layout.astro";
+import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
 import { getRecipe, listRecipes } from "../../lib/recipes";
 
 export async function getStaticPaths() {
@@ -107,18 +108,16 @@ try {
 } catch (err) {
   // A 404 means "no published recipe with this slug" — the same answer
   // as "no recipe with this slug", so the page does not leak the
-  // existence of a draft. Anything else is a build-time failure: the
-  // page renders the same 404, and the reason is logged.
-  if (
-    err &&
-    typeof err === "object" &&
-    "status" in err &&
-    (err as { status?: number }).status === 404
-  ) {
+  // existence of a draft.
+  //
+  // Anything else is a broken API. Baking a not-found page over it would
+  // put a static file on disk that nginx serves with HTTP 200, so the
+  // deploy would go green while the site served not-found pages. See
+  // lib/buildFailure.ts.
+  if (isApiNotFound(err)) {
     notFound = true;
   } else {
-    console.error("[recipes/:slug] recipe fetch failed:", err);
-    notFound = true;
+    throw buildAbort(`GET /api/recipes/${recipeSlug}`, err);
   }
 }
 

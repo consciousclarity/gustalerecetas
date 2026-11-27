@@ -35,6 +35,7 @@ import PlaceDishes from "../../components/PlaceDishes";
 import Layout from "../../layouts/Layout.astro";
 import type { PlaceResponse } from "../../lib/api";
 import { ApiError, getPlace } from "../../lib/api";
+import { buildAbort } from "../../lib/buildFailure";
 
 export async function getStaticPaths() {
   // The paths are the places that have PUBLISHED associations. A place
@@ -59,10 +60,15 @@ export async function getStaticPaths() {
         params: { slug: p.slug },
         props: { name: p.name },
       }));
-  } catch {
-    // A failed fetch must not wipe the place pages — the same rule the
-    // family page follows.
-    return [];
+  } catch (err) {
+    // A failed fetch must not wipe the place pages -- but "the place
+    // pages are gone" is a DIFFERENT answer from "the place pages
+    // could not be listed". Returning [] here bakes a site with no
+    // place pages and reports success.
+    //
+    // The `!res.ok` branch above is the same case: the API answered,
+    // and the answer was an error. See lib/buildFailure.ts.
+    throw buildAbort("the place list", err);
   }
 }
 
