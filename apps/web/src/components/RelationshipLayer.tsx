@@ -34,7 +34,17 @@
  * always be able to see what they are not being shown.
  */
 
-import type maplibregl from "maplibre-gl";
+// A NAMESPACE import of a module that has NO default export.
+//
+// `import type maplibregl from "maplibre-gl"` asks for the module's
+// default export, and maplibre-gl does not have one -- its .d.ts
+// exports NAMED exports (`export declare class Map`, `export declare
+// const config`, ...) and no `export default`. So the import was a type
+// error, and every `maplibregl.X` use through it was too.
+//
+// The fix is to import the TYPES by name, which is what the file
+// actually uses them for.
+import type { GeoJSONSource, MapMouseEvent, Map as MlMap } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   RELATIONSHIP_KINDS,
@@ -59,7 +69,7 @@ export interface MapConnection {
 
 export interface RelationshipLayerProps {
   /** The MapLibre map instance, once it exists. */
-  map: maplibregl.Map | null;
+  map: MlMap | null;
   /** Every published connection. */
   connections: MapConnection[];
   /** The slugs currently visible, so the map can show only what is in view. */
@@ -429,12 +439,10 @@ export function RelationshipLayer({
   // Update the data when it changes.
   useEffect(() => {
     if (!map || !ready) return;
-    const source = map.getSource("connections") as
-      | maplibregl.GeoJSONSource
-      | undefined;
+    const source = map.getSource("connections") as GeoJSONSource | undefined;
     source?.setData(features);
     const arrowSource = map.getSource("connection-arrows") as
-      | maplibregl.GeoJSONSource
+      | GeoJSONSource
       | undefined;
     arrowSource?.setData(arrowFeatures);
   }, [map, ready, features, arrowFeatures]);
@@ -443,15 +451,20 @@ export function RelationshipLayer({
   useEffect(() => {
     if (!map || !ready) return;
 
-    const onMove = (e: maplibregl.MapMouseEvent) => {
+    const onMove = (e: MapMouseEvent) => {
       const featuresUnder = map.queryRenderedFeatures(e.point, {
         layers: RELATIONSHIP_KINDS.map((k) => `connections-${k}`),
       });
       const first = featuresUnder[0];
       if (first?.id === undefined) {
+        // The 2-argument form. The 3-argument form
+        // (`setFeatureState(source, {id}, state)`) was MapLibre 4's
+        // signature; MapLibre 6 takes a FeatureIdentifier and a state.
+        // The call below already used the 2-argument form -- this one
+        // had been left behind, and it is a type error ("Expected 2
+        // arguments, but got 3").
         map.setFeatureState(
-          { source: "connections" },
-          { id: -1 },
+          { source: "connections", id: -1 },
           { hover: false },
         );
         return;
@@ -472,7 +485,7 @@ export function RelationshipLayer({
   useEffect(() => {
     if (!map || !ready) return;
 
-    const onClick = (e: maplibregl.MapMouseEvent) => {
+    const onClick = (e: MapMouseEvent) => {
       const featuresUnder = map.queryRenderedFeatures(e.point, {
         layers: RELATIONSHIP_KINDS.map((k) => `connections-${k}`),
       });

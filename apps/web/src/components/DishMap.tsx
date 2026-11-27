@@ -15,6 +15,7 @@
 // <GustaleHomeIsland>.
 
 import type {
+  ErrorEvent,
   MapMouseEvent,
   Map as MlMap,
   Popup as PopupType,
@@ -25,6 +26,7 @@ import {
   basemapTransformRequest,
   CARTO_VECTOR_STYLE_URL,
 } from "../lib/basemap";
+import { maplibreRuntime } from "../lib/maplibre";
 import type { DishOrigin } from "../types/dish";
 
 export interface DishMapProps {
@@ -145,7 +147,7 @@ export function DishMap({
     void import("maplibre-gl")
       .then((mod) => {
         if (cancelled) return;
-        const maplibregl = mod.default ?? mod;
+        const maplibregl = maplibreRuntime(mod);
         // Point MapLibre at the worker bundle Astro/Vite emitted. The
         // `?url` import above resolves to a stable `/_astro/...mjs` path
         // at build time. Calling this before `new maplibregl.Map(...)`
@@ -184,7 +186,7 @@ export function DishMap({
         const mapInstance = map;
 
         // Surface MapLibre runtime errors so they don't get swallowed.
-        mapInstance.on("error", (e: { error?: Error }) => {
+        mapInstance.on("error", (e: ErrorEvent) => {
           // eslint-disable-next-line no-console
           console.warn("[DishMap] MapLibre error:", e?.error?.message ?? e);
         });
