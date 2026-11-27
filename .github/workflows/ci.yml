@@ -347,6 +347,25 @@ jobs:
       - name: The web build's live-snapshot path
         run: bash scripts/hermes/test-build-web-live-snapshot.sh
 
+      # The snapshot FETCHER's own failure handling.
+      #
+      # The test above covers build-web-live.sh: that an unreachable API
+      # fails the BUILD. This one covers fetch-live-snapshot.mjs: that a
+      # broken API fails the FETCH, even when the cache is warm.
+      #
+      # Those are different failures. The fetcher caught a failed shape
+      # probe and returned the PREVIOUS run's shape, so every dish was
+      # served from the cache and the run exited 0 -- a green deploy
+      # serving the previous run's dishes. And four blob endpoints
+      # failed silently, leaving their blobs undefined, which the mock
+      # answers with a 404: the atlas map baked with no dishes, the
+      # home page with no featured dishes, the KPIs as zero.
+      #
+      # The test runs the real fetcher against a mock API that breaks
+      # mid-run, and asserts it exits non-zero.
+      - name: The snapshot fetcher fails closed on a broken API
+        run: node apps/web/scripts/test-fetch-live-snapshot-fail-closed.mjs
+
       # The parallel-build wait pattern.
       #
       # The two web images are now built in parallel. Two shell
