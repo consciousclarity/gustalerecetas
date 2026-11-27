@@ -509,25 +509,37 @@ jobs:
       - name: Test the post-build sitemap gate
         run: node apps/web/scripts/test-post-build-sitemap-gate.mjs
 
-      # The SOURCES floor.
+      # The SECTION floors.
       #
       # post-build.mjs has a completeness floor for the DISH pages. It
-      # had none for the SOURCE pages, and that was a hole: when
-      # GET /api/sources failed, the build baked ZERO source pages (240
-      # on the live site) and reported success. The dish floor passed --
-      # the dishes WERE complete -- and the site shipped with every
-      # /sources/<id> URL 404'ing.
+      # has one per SECTION too -- sources, places, recipes -- and this
+      # covers those.
       #
-      # Nothing in the pipeline could see it: the sitemap is generated
-      # from the routes that exist, so a sitemap with no source URLs is
-      # not a mismatch, it is just smaller.
+      # The hole they close is real. When GET /api/sources failed, the
+      # build baked ZERO source pages (240 on the live site) and
+      # reported success. The dish floor passed -- the dishes WERE
+      # complete -- and the site shipped with every /sources/<id> URL
+      # 404'ing. Nothing in the pipeline could see it: the sitemap is
+      # generated from the routes that exist, so a sitemap with no
+      # source URLs is not a mismatch, it is just smaller.
+      #
+      # The places and the recipes are the same class. Their INDEX pages
+      # soft-fail by design -- the owner asked for those banners to
+      # stay -- so a failed GET /api/places leaves the place directory
+      # empty, and a failed GET /api/recipes leaves the recipe hub
+      # empty. The banners stay; the FLOOR is what stops the site
+      # shipping with a whole section hollowed out.
       #
       # The test runs the real post-build.mjs against a workspace with a
-      # controlled dist and a controlled API, and asserts the floor
-      # fires when the source pages are missing and stays quiet when
-      # they are not -- and when the site legitimately has no sources.
-      - name: Test the post-build sources floor
-        run: node apps/web/scripts/test-post-build-sources-floor.mjs
+      # controlled dist and a controlled API, and asserts each floor
+      # fires when its pages are missing and stays quiet when they are
+      # not -- and when the section legitimately has no pages, and when
+      # the API cannot be reached. It also proves the DISTINCT-SLUG
+      # rule: Astro emits one page per distinct slug, and the live
+      # places list holds two duplicate slugs, so a count of LIST
+      # ENTRIES would fire on every healthy build.
+      - name: Test the post-build section floors
+        run: node apps/web/scripts/test-post-build-section-floors.mjs
 
       - name: Test the sitemap's dish-slug collection
         # WP-01b added the static filtered pages at /dishes/<kind>/<slug>/,
