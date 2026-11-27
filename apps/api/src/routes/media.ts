@@ -530,16 +530,39 @@ export const registerMediaRoutes: FastifyPluginAsync = async (
       });
     } catch (err) {
       // If the DB insert fails after the MinIO upload succeeded, clean up
-      // the orphaned object so we don't leak storage. Best-effort — if
-      // removeObject also fails, log loudly and the next sweep can pick
-      // up unattached/ keys older than 1 hour.
+      // the orphaned object so we don't leak storage.
+      //
+      // THE CLEANUP IS AWAITED. It used to be `void removeObject(...)` --
+      // fire-and-forget -- which meant the HTTP response could go out
+      // before the delete ran, and a failure inside `removeObject` was
+      // only logged. So a failed upload leaked an object, and nothing
+      // reclaimed it: the comment promised "the next sweep can pick up
+      // unattached/ keys older than 1 hour", and there was no sweep.
+      //
+      // PROVEN ON PRODUCTION, 2026-11-27: 11 orphaned objects, 1548 KB,
+      // all from 2026-10-17. `scripts/sweep-orphan-media.sh` now exists
+      // and reclaims them -- but the cheaper fix is not to create them.
+      //
+      // Awaiting costs one round trip on a path that is already failing,
+      // and it makes the outcome knowable: the caller gets the real
+      // error, and the log says whether the object is gone.
       request.log.error(
         { err, key },
         "media insert failed; cleaning up orphan",
       );
-      void removeObject(PRIVATE_BUCKET, key).catch((cleanupErr) => {
-        request.log.error({ err: cleanupErr, key }, "orphan cleanup failed");
-      });
+      try {
+        await removeObject(PRIVATE_BUCKET, key);
+        request.log.info({ key }, "orphan cleanup succeeded");
+      } catch (cleanupErr) {
+        // The object is still in the bucket. The sweep will reclaim it:
+        // it removes anything under `unattached/` that no `media` row
+        // references and that is older than an hour.
+        request.log.error(
+          { err: cleanupErr, key },
+          "orphan cleanup FAILED -- the object is still in the bucket; " +
+            "scripts/sweep-orphan-media.sh will reclaim it",
+        );
+      }
       throw err;
     }
   });
