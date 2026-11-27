@@ -47,6 +47,7 @@ import {
   updateAdminDishSource,
   uploadMedia,
 } from "../../lib/api";
+import { isArchivalMedia } from "../../lib/archivalMedia";
 
 type Tab = "identity" | "origin" | "photos" | "sources" | "taxonomy";
 
@@ -127,13 +128,28 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
   // Photos tab state
   const [media, setMedia] = useState<
     Array<{
-      id: string;
+      // The ATTACHMENT's id -- the id of the row in `media_attachments`.
+      // This is what the detach endpoint wants. The media row's own id is
+      // `mediaId`. The API names this field `attachmentId`, and the
+      // editor used to call it `id`, which meant the detach call sent
+      // the wrong one.
+      attachmentId: string;
       mediaId: string;
       role: "cover" | "gallery";
       position: number;
       signedUrl: string | null;
       altText: string | null;
       mimeType: string;
+      // The provenance of an ARCHIVAL SCAN. The editor needs these to
+      // know that an item is a scan: a scan is never a cover, so the
+      // editor must not OFFER to promote one, and a scan that predates
+      // the rule must not be DISPLAYED in the cover slot.
+      rightsStatement?: string | null;
+      sourceUrl?: string | null;
+      holdingInstitution?: string | null;
+      rightsCredit?: string | null;
+      rightsTransformations?: string | null;
+      rightsShareAlike?: string | null;
     }>
   >([]);
   const [mediaLoading, setMediaLoading] = useState(true);
@@ -163,10 +179,22 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
           throw new Error(`dish fetch ${adminDetail.status}`);
         const data = (await adminDetail.json()) as {
           media?: Array<{
-            id: string;
+            // The ATTACHMENT's id. The API calls it `attachmentId`; the
+            // media row's own id is `mediaId`. The detach endpoint wants
+            // the attachment's id, so it is mapped onto `id` here.
+            attachmentId: string;
             mediaId: string;
             role: "cover" | "gallery";
             position: number;
+            // The provenance of an ARCHIVAL SCAN. The admin detail
+            // endpoint returns it so the editor can tell a scan from a
+            // photograph and refuse to offer it as a cover.
+            rightsStatement?: string | null;
+            sourceUrl?: string | null;
+            holdingInstitution?: string | null;
+            rightsCredit?: string | null;
+            rightsTransformations?: string | null;
+            rightsShareAlike?: string | null;
           }>;
         };
         if (cancelled) return;
@@ -308,7 +336,7 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
     if (arr.length === 0) return;
     setMediaUploading(true);
     setMediaState({ saving: true, saved: false, error: null });
-    let successCount = 0;
+    let _successCount = 0;
     const errors: string[] = [];
     for (const file of arr) {
       try {
@@ -319,7 +347,9 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
         setMedia((prev) => [
           ...prev,
           {
-            id: media.id, // placeholder; will be replaced by attachment id on next refresh
+            // The attachment's id is not known until the attachment is
+            // made; the refresh below replaces this with the real one.
+            attachmentId: media.id,
             mediaId: media.id,
             role,
             position: prev.length,
@@ -328,7 +358,7 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
             mimeType: media.mimeType,
           },
         ]);
-        successCount++;
+        _successCount++;
       } catch (err) {
         errors.push(
           `${file.name}: ${err instanceof Error ? err.message : String(err)}`,
@@ -400,7 +430,7 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
     setMediaState({ saving: true, saved: false, error: null });
     try {
       await detachMediaFromDish(initialDish.slug, attachmentId);
-      setMedia((prev) => prev.filter((m) => m.id !== attachmentId));
+      setMedia((prev) => prev.filter((m) => m.attachmentId !== attachmentId));
       setMediaState({ saving: false, saved: true, error: null });
     } catch (err) {
       setMediaState({
@@ -508,8 +538,26 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [tab]);
 
-  const coverMedia = media.find((m) => m.role === "cover");
-  const galleryMedia = media.filter((m) => m.role !== "cover");
+  // A SCAN IS NEVER THE COVER.
+  //
+  // Two separate things happen here, and both matter:
+  //
+  //   * the DISPLAY. A row that predates the rule can carry
+  //     role='cover' on a scan. Rendering it in the cover slot shows a
+  //     third party's photograph as the dish's own picture, in a frame
+  //     that crops it. So a scan is excluded from the cover slot even
+  //     when the attachment says it is the cover.
+  //
+  //   * the ACTION. The editor must not OFFER to promote a scan. The API
+  //     refuses the promotion, so offering it is a button that can only
+  //     fail -- and a button that always fails is a bug report waiting to
+  //     happen.
+  const coverMedia = media.find(
+    (m) => m.role === "cover" && !isArchivalMedia(m),
+  );
+  const galleryMedia = media.filter(
+    (m) => m.role !== "cover" || isArchivalMedia(m),
+  );
 
   return (
     <div>
@@ -720,7 +768,7 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
                 src={coverMedia.signedUrl}
                 mimeType={coverMedia.mimeType}
                 caption="Current cover"
-                onClear={() => void handleDetach(coverMedia.id)}
+                onClear={() => void handleDetach(coverMedia.attachmentId)}
               />
             ) : (
               <p className="rounded-md border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-sm text-slate-500">
@@ -794,7 +842,7 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {galleryMedia.map((m) => (
                   <div
-                    key={m.id}
+                    key={m.attachmentId}
                     className="group relative overflow-hidden rounded-md border border-slate-200 bg-white"
                   >
                     <div className="aspect-square bg-slate-100">
@@ -812,19 +860,32 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
                       )}
                     </div>
                     <div className="flex items-center justify-between gap-2 p-2 text-xs">
-                      <label className="flex cursor-pointer items-center gap-1 text-slate-600">
-                        <input
-                          type="radio"
-                          name="cover"
-                          checked={false}
-                          onChange={() => void handleSetCover(m.mediaId)}
-                          className="text-emerald-600 focus:ring-emerald-500"
-                        />
-                        set cover
-                      </label>
+                      {isArchivalMedia(m) ? (
+                        // A scan cannot be the cover, so there is no
+                        // "set cover" radio for it. The API refuses the
+                        // promotion; offering the button would be offering
+                        // something that can only fail.
+                        <span
+                          className="text-slate-400"
+                          title="An archival scan belongs in the gallery. It cannot be the dish's cover image."
+                        >
+                          archival scan
+                        </span>
+                      ) : (
+                        <label className="flex cursor-pointer items-center gap-1 text-slate-600">
+                          <input
+                            type="radio"
+                            name="cover"
+                            checked={false}
+                            onChange={() => void handleSetCover(m.mediaId)}
+                            className="text-emerald-600 focus:ring-emerald-500"
+                          />
+                          set cover
+                        </label>
+                      )}
                       <button
                         type="button"
-                        onClick={() => void handleDetach(m.id)}
+                        onClick={() => void handleDetach(m.attachmentId)}
                         className="rounded px-2 py-0.5 text-rose-600 hover:bg-rose-50"
                         title="Remove from dish"
                       >
@@ -1160,7 +1221,7 @@ function SourceForm({
     CreateSourceInput["reliability"]
   >(initial?.source.reliability ?? null);
   const [claimText, setClaimText] = useState(initial?.claimText ?? "");
-  const [location, setLocation] = useState(initial?.location ?? "");
+  const [location, _setLocation] = useState(initial?.location ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {

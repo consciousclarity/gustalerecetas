@@ -12,7 +12,7 @@ import sensible from "@fastify/sensible";
 import { closeDb } from "@gustale/db";
 import { env } from "./env.js";
 import { registerErrorHandler } from "./errors.js";
-import { ensureBuckets } from "./lib/minio.js";
+import { ensureBuckets, MediaStorageError } from "./lib/minio.js";
 import betterAuthPlugin from "./plugins/auth.js";
 import authContextPlugin from "./plugins/auth-context.js";
 import { registerAdminDishRoutes } from "./routes/admin-dishes.js";
@@ -85,7 +85,25 @@ export async function buildServer(): Promise<FastifyInstance> {
   // Logged as a warning on failure so the server still boots (degraded
   // mode: routes will return 500 on media ops until the operator fixes
   // MinIO).
+  //
+  // ONE FAILURE IS NOT DEGRADED MODE. A bucket that cannot be reached is a
+  // temporary problem: the media routes return 500 and the site works
+  // otherwise. A PRIVATE bucket that grants ANONYMOUS access is not a
+  // problem to be tolerated -- every archival master would be downloadable
+  // by anyone, with no credit line, and the API would keep serving it as
+  // if nothing were wrong. That one stops the process.
   await ensureBuckets().catch((err) => {
+    if (
+      err instanceof MediaStorageError &&
+      err.code === "private_bucket_is_public"
+    ) {
+      app.log.error(
+        { err },
+        "REFUSING TO START: the private media bucket is anonymously readable. " +
+          "Archival masters must never be reachable without a signed URL.",
+      );
+      throw err;
+    }
     app.log.warn(
       { err },
       "ensureBuckets failed at boot; media routes will return 500 until MinIO is reachable",

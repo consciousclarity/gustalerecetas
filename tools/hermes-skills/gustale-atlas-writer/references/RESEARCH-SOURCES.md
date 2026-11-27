@@ -291,7 +291,8 @@ looked.
   shown unmodified. A PDM, CC0 or CC BY scan may still be cropped to the relevant page or recipe, with no
   retouching.
 - The record states which transformations were applied (`transformations`: `none`, `resize`, or
-  `resize-and-format-conversion`) and carries the share-alike obligation (`share_alike`), so the obligation
+  `resize-and-format-conversion`, or `format-conversion` when the source was re-encoded at the same
+  dimensions) and carries the share-alike obligation (`share_alike`), so the obligation
   reaches the public page.
 - Next to the image, display the credit line with a link to the licence URI. The credit names the creator, the
   holding institution, the licence and the source page.

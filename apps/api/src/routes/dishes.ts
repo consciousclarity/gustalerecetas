@@ -12,7 +12,6 @@ import {
   dishLineages,
   dishNames,
   dishPreparations,
-  dishRelations,
   dishRelationsPublic,
   dishTags,
   dishVariants,
@@ -42,6 +41,11 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { httpError } from "../errors.js";
+import {
+  isArchivalScan,
+  publishedRenditionCandidates,
+} from "../lib/archival-scan.js";
+import { notArchivalScanSql } from "../lib/provenance-columns.js";
 import {
   fetchVocabularyLabels,
   resolveLocale,
@@ -147,7 +151,7 @@ function buildFacetOptions(
 
 export function registerDishRoutes(app: FastifyInstance): void {
   // List dishes
-  app.get("/api/dishes", async (request, reply) => {
+  app.get("/api/dishes", async (request, _reply) => {
     const params = listQuerySchema.parse(request.query);
 
     const whereClauses: SQL[] = [eq(dishes.status, params.status)];
@@ -164,25 +168,25 @@ export function registerDishRoutes(app: FastifyInstance): void {
 
     if (params.country) {
       whereClauses.push(
-        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = dishes.origin_geo_id AND g.name ILIKE ${"%" + params.country + "%"})`,
+        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = dishes.origin_geo_id AND g.name ILIKE ${`%${params.country}%`})`,
       );
     }
 
     if (params.cuisine) {
       whereClauses.push(
-        sql`EXISTS (SELECT 1 FROM dish_categories dc2 JOIN categories c2 ON c2.id = dc2.category_id WHERE dc2.dish_id = dishes.id AND c2.name ILIKE ${"%" + params.cuisine + "%"})`,
+        sql`EXISTS (SELECT 1 FROM dish_categories dc2 JOIN categories c2 ON c2.id = dc2.category_id WHERE dc2.dish_id = dishes.id AND c2.name ILIKE ${`%${params.cuisine}%`})`,
       );
     }
 
     if (params.type) {
       whereClauses.push(
-        sql`EXISTS (SELECT 1 FROM dish_categories dc3 JOIN categories c3 ON c3.id = dc3.category_id WHERE dc3.dish_id = dishes.id AND c3.name ILIKE ${"%" + params.type + "%"})`,
+        sql`EXISTS (SELECT 1 FROM dish_categories dc3 JOIN categories c3 ON c3.id = dc3.category_id WHERE dc3.dish_id = dishes.id AND c3.name ILIKE ${`%${params.type}%`})`,
       );
     }
 
     if (params.ingredient) {
       whereClauses.push(
-        sql`EXISTS (SELECT 1 FROM dish_ingredients di JOIN ingredients i ON i.id = di.ingredient_id WHERE di.dish_id = dishes.id AND i.canonical_name ILIKE ${"%" + params.ingredient + "%"})`,
+        sql`EXISTS (SELECT 1 FROM dish_ingredients di JOIN ingredients i ON i.id = di.ingredient_id WHERE di.dish_id = dishes.id AND i.canonical_name ILIKE ${`%${params.ingredient}%`})`,
       );
     }
 
@@ -195,8 +199,8 @@ export function registerDishRoutes(app: FastifyInstance): void {
     if (params.period) {
       // Accept "1920", "1920-1950", "1920_1950" → match origin_date_earliest <= latest_year AND origin_date_latest >= earliest_year
       const parts = params.period.replace(/_/g, "-").split("-").filter(Boolean);
-      const earliest = parts[0] ? parseInt(parts[0]) : null;
-      const latest = parts[1] ? parseInt(parts[1]) : earliest;
+      const earliest = parts[0] ? parseInt(parts[0], 10) : null;
+      const latest = parts[1] ? parseInt(parts[1], 10) : earliest;
       if (earliest !== null) {
         whereClauses.push(sql`dishes.origin_date_latest >= ${earliest}`);
       }
@@ -208,7 +212,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
     if (params.region) {
       // Legacy alias for country — same ILIKE on geo_entities.name
       whereClauses.push(
-        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = dishes.origin_geo_id AND g.name ILIKE ${"%" + params.region + "%"})`,
+        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = dishes.origin_geo_id AND g.name ILIKE ${`%${params.region}%`})`,
       );
     }
 
@@ -242,26 +246,26 @@ export function registerDishRoutes(app: FastifyInstance): void {
       sql`d.status = ${params.status}`,
     ];
     if (params.q) {
-      whereFragments.push(sql`d.canonical_name ILIKE ${"%" + params.q + "%"}`);
+      whereFragments.push(sql`d.canonical_name ILIKE ${`%${params.q}%`}`);
     }
     if (params.country) {
       whereFragments.push(
-        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = d.origin_geo_id AND g.name ILIKE ${"%" + params.country + "%"})`,
+        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = d.origin_geo_id AND g.name ILIKE ${`%${params.country}%`})`,
       );
     }
     if (params.cuisine) {
       whereFragments.push(
-        sql`EXISTS (SELECT 1 FROM dish_categories dc2 JOIN categories c2 ON c2.id = dc2.category_id WHERE dc2.dish_id = d.id AND c2.name ILIKE ${"%" + params.cuisine + "%"})`,
+        sql`EXISTS (SELECT 1 FROM dish_categories dc2 JOIN categories c2 ON c2.id = dc2.category_id WHERE dc2.dish_id = d.id AND c2.name ILIKE ${`%${params.cuisine}%`})`,
       );
     }
     if (params.type) {
       whereFragments.push(
-        sql`EXISTS (SELECT 1 FROM dish_categories dc3 JOIN categories c3 ON c3.id = dc3.category_id WHERE dc3.dish_id = d.id AND c3.name ILIKE ${"%" + params.type + "%"})`,
+        sql`EXISTS (SELECT 1 FROM dish_categories dc3 JOIN categories c3 ON c3.id = dc3.category_id WHERE dc3.dish_id = d.id AND c3.name ILIKE ${`%${params.type}%`})`,
       );
     }
     if (params.ingredient) {
       whereFragments.push(
-        sql`EXISTS (SELECT 1 FROM dish_ingredients di JOIN ingredients i ON i.id = di.ingredient_id WHERE di.dish_id = d.id AND i.canonical_name ILIKE ${"%" + params.ingredient + "%"})`,
+        sql`EXISTS (SELECT 1 FROM dish_ingredients di JOIN ingredients i ON i.id = di.ingredient_id WHERE di.dish_id = d.id AND i.canonical_name ILIKE ${`%${params.ingredient}%`})`,
       );
     }
     if (params.technique) {
@@ -271,7 +275,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
     }
     if (params.region) {
       whereFragments.push(
-        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = d.origin_geo_id AND g.name ILIKE ${"%" + params.region + "%"})`,
+        sql`EXISTS (SELECT 1 FROM geo_entities g WHERE g.id = d.origin_geo_id AND g.name ILIKE ${`%${params.region}%`})`,
       );
     }
     if (params.category) {
@@ -296,8 +300,8 @@ export function registerDishRoutes(app: FastifyInstance): void {
     }
     if (params.period) {
       const parts = params.period.replace(/_/g, "-").split("-").filter(Boolean);
-      const earliest = parts[0] ? parseInt(parts[0]) : null;
-      const latest = parts[1] ? parseInt(parts[1]) : earliest;
+      const earliest = parts[0] ? parseInt(parts[0], 10) : null;
+      const latest = parts[1] ? parseInt(parts[1], 10) : earliest;
       if (earliest !== null)
         whereFragments.push(sql`d.origin_date_latest >= ${earliest}`);
       if (latest !== null)
@@ -308,6 +312,13 @@ export function registerDishRoutes(app: FastifyInstance): void {
     // Use raw SQL to avoid Drizzle's postgres-js prepared-statement incompatibility
     // with scalar-subquery columns in .select(). All values are parameterized via
     // ${} so there is no SQL injection risk.
+    //
+    // The cover predicate is built from the provenance columns THIS
+    // database actually has. A database that has not run migration 0072
+    // has no declaration columns, and naming one would be a PARSE
+    // ERROR -- the whole dish list would fail. See
+    // lib/provenance-columns.ts.
+    const notArchival = await notArchivalScanSql("m");
     const rows = (await db.execute(sql`
       SELECT
         d.id,
@@ -432,6 +443,49 @@ export function registerDishRoutes(app: FastifyInstance): void {
         WHERE ma.target_type = 'dish'
           AND ma.target_id = d.id
           AND ma.role = 'cover'
+          -- An ARCHIVAL SCAN IS NEVER THE COVER. The trigger on
+          -- media_attachments refuses a scan being attached as a cover,
+          -- so this cannot be true for a row written after 0072. The
+          -- exclusion is repeated here because a row that predates the
+          -- trigger would otherwise still be served -- cropped, in a 4:3
+          -- object-fit:cover frame -- as the dish's photograph.
+          -- The classifier is the DATABASE's function, so this read and
+          -- the trigger cannot disagree about what counts as a scan --
+          -- including about what counts as whitespace.
+          --
+          -- But the function arrives with migration 0072, and this code
+          -- is deployed BEFORE the migration is applied to a given
+          -- database (the owner's order is: migrate the database first,
+          -- then rebuild -- but a rebuild is not atomic with a migrate,
+          -- and a rollback to the old code must not break the site).
+          --
+          -- So the function is used WHEN IT EXISTS and the inline
+          -- predicate is used when it does not. The inline form is the
+          -- 0070 definition -- the same six fields, the same
+          -- whitespace test -- and 0072's own migration proves the two
+          -- agree on every row in the table.
+          -- An archival scan is never the cover.
+          --
+          -- The classifier is the SAME six-field definition the database
+          -- trigger uses, written out here so that this read does not
+          -- DEPEND on migration 0072 having been applied to the
+          -- database this API is talking to.
+          --
+          -- That dependency would be a real trap. Postgres resolves a
+          -- function reference at PARSE time, so naming
+          -- public.gus_media_is_archival_scan here would be a PARSE
+          -- ERROR -- the whole dish list would fail -- on any database
+          -- where 0072 has not been applied yet. The owner's order is
+          -- migrate the database first and then rebuild, but a rebuild
+          -- is not atomic with a migrate, and a rollback to the old code
+          -- must not take the site down.
+          --
+          -- So the definition is stated in both places, and 0072's own
+          -- migration PROVES they agree: it asserts, for every row in
+          -- the media table, that this predicate and the database function give
+          -- the same answer. If they ever drift, the migration fails
+          -- rather than the site.
+          AND ${notArchival}
         ORDER BY
           (m.storage_key LIKE 'dishes/%')::int DESC,
           (m.width IS NOT NULL AND m.height IS NOT NULL)::int DESC,
@@ -542,7 +596,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
   // should prefer static over dynamic, but registering the static path
   // first makes the routing unambiguous and survives Fastify version
   // changes.
-  app.get("/api/dishes/map", async (request, reply) => {
+  app.get("/api/dishes/map", async (request, _reply) => {
     const params = z
       .object({
         language: z.string().length(2).default("en"),
@@ -550,6 +604,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
       })
       .parse(request.query);
 
+    const _notArchival = await notArchivalScanSql("m");
     const rows = (await db.execute(sql`
       SELECT
         d.slug,
@@ -783,7 +838,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
 
   // Get one dish by slug (with variants, ingredients, translations,
   // preparations, sources, media, origin geometry, editors)
-  app.get("/api/dishes/:slug", async (request, reply) => {
+  app.get("/api/dishes/:slug", async (request, _reply) => {
     const { slug } = slugParamSchema.parse(request.params);
     const query = request.query as { language?: string };
     const language = query.language ?? "en";
@@ -988,6 +1043,13 @@ export function registerDishRoutes(app: FastifyInstance): void {
         sourceUrl: media.sourceUrl,
         holdingInstitution: media.holdingInstitution,
         rightsCredit: media.rightsCredit,
+        // The BY-SA declarations (migration 0072): which transformation was
+        // applied to the scan, and its share-alike obligation. The public
+        // credit links the licence URI, so these two are carried for the
+        // record rather than rendered separately.
+        //
+        rightsTransformations: media.rightsTransformations,
+        rightsShareAlike: media.rightsShareAlike,
         variants: media.variants,
         uploadedAt: media.uploadedAt,
       })
@@ -996,10 +1058,28 @@ export function registerDishRoutes(app: FastifyInstance): void {
       .where(eq(mediaAttachments.targetId, dishRow.id))
       .orderBy(mediaAttachments.position);
 
-    // Cover image: prefer role='cover', else first gallery item
+    // Cover image: prefer role='cover', else first gallery item.
+    //
+    // AN ARCHIVAL SCAN IS NEVER THE COVER. The cover is rendered in a 4:3
+    // frame with `object-fit: cover`, which crops. A scan is shown
+    // unmodified or not at all, so promoting one here would crop it
+    // without any declaration of that transformation -- and the crop would
+    // happen even though every attachment said "gallery", because this
+    // fallback is exactly where a gallery-only scan becomes the cover.
+    //
+    // The attachment route refuses `role: 'cover'` for a scan; this is the
+    // other half of that rule.
+    //
+    // An EXPLICIT cover attachment is filtered too. A scan attached as
+    // `role='cover'` by a seed script, a Python script, or a row that
+    // predates the database trigger would otherwise be returned here as
+    // the cover, and the web crops it in its 4:3 frame. The attachment
+    // route refuses such an attach and the trigger on media_attachments
+    // blocks it, but the READER must not depend on those -- a row
+    // inserted before the trigger existed is still in the table.
     const coverImage =
-      dishMedia.find((m) => m.role === "cover") ??
-      dishMedia.find((m) => m.role === "gallery") ??
+      dishMedia.find((m) => m.role === "cover" && !isArchivalScan(m)) ??
+      dishMedia.find((m) => m.role === "gallery" && !isArchivalScan(m)) ??
       null;
 
     // Augment each media row with the same-origin public URL (and a
@@ -1458,6 +1538,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
     });
     const params = schema.parse(request.query);
 
+    const notArchival = await notArchivalScanSql("m");
     const rows = await db.execute(sql`
       SELECT
         d.id,
@@ -1499,6 +1580,48 @@ export function registerDishRoutes(app: FastifyInstance): void {
         WHERE ma.target_type = 'dish'
           AND ma.target_id = d.id
           AND ma.role = 'cover'
+          -- An ARCHIVAL SCAN IS NEVER THE COVER. See the same exclusion in
+          -- the dish-list lateral above: the trigger on media_attachments
+          -- refuses a scan being attached as a cover, and this repeats the
+          -- exclusion so a row that predates the trigger is not served as
+          -- a cropped cover.
+          -- The classifier is the DATABASE's function, so this read and
+          -- the trigger cannot disagree about what counts as a scan --
+          -- including about what counts as whitespace.
+          --
+          -- But the function arrives with migration 0072, and this code
+          -- is deployed BEFORE the migration is applied to a given
+          -- database (the owner's order is: migrate the database first,
+          -- then rebuild -- but a rebuild is not atomic with a migrate,
+          -- and a rollback to the old code must not break the site).
+          --
+          -- So the function is used WHEN IT EXISTS and the inline
+          -- predicate is used when it does not. The inline form is the
+          -- 0070 definition -- the same six fields, the same
+          -- whitespace test -- and 0072's own migration proves the two
+          -- agree on every row in the table.
+          -- An archival scan is never the cover.
+          --
+          -- The classifier is the SAME six-field definition the database
+          -- trigger uses, written out here so that this read does not
+          -- DEPEND on migration 0072 having been applied to the
+          -- database this API is talking to.
+          --
+          -- That dependency would be a real trap. Postgres resolves a
+          -- function reference at PARSE time, so naming
+          -- public.gus_media_is_archival_scan here would be a PARSE
+          -- ERROR -- the whole dish list would fail -- on any database
+          -- where 0072 has not been applied yet. The owner's order is
+          -- migrate the database first and then rebuild, but a rebuild
+          -- is not atomic with a migrate, and a rollback to the old code
+          -- must not take the site down.
+          --
+          -- So the definition is stated in both places, and 0072's own
+          -- migration PROVES they agree: it asserts, for every row in
+          -- the media table, that this predicate and the database function give
+          -- the same answer. If they ever drift, the migration fails
+          -- rather than the site.
+          AND ${notArchival}
         ORDER BY
           (m.storage_key LIKE 'dishes/%')::int DESC,
           (m.width IS NOT NULL AND m.height IS NOT NULL)::int DESC,
@@ -1531,9 +1654,15 @@ export function registerDishRoutes(app: FastifyInstance): void {
       originName: row.origin_name,
       familySlug: row.family_slug,
       familyName: row.family_name,
+      // The URL comes from the shared picker, NOT from the raw storage
+      // key. A featured cover can name a private master under
+      // "unattached/", and interpolating that directly produced
+      // "/media/unattached/<uuid>.jpg": a URL that 404s and, worse, leaks
+      // the existence of a private object. `pickPublicUrl` returns the
+      // largest published variant, or null when there is none.
       cover: row.cover_storage_key
         ? {
-            publicUrl: `/media/${row.cover_storage_key}`,
+            publicUrl: pickPublicUrl(row.cover_storage_key, row.cover_variants),
             variantsUrls: mapVariantsToUrls(row.cover_variants),
             width: row.cover_width,
             height: row.cover_height,
@@ -1546,7 +1675,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
   });
 
   // Search by origin (geo proximity) — for the globe
-  app.get("/api/dishes-by-region", async (request, reply) => {
+  app.get("/api/dishes-by-region", async (request, _reply) => {
     const schema = z.object({
       bbox: z
         .string()
@@ -1583,7 +1712,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
   //
   // Anonymous-readable. Only published dishes appear on the other end of
   // the edge (drafts/archived are filtered out so we don't leak WIP).
-  app.get("/api/dishes/:slug/relations", async (request, reply) => {
+  app.get("/api/dishes/:slug/relations", async (request, _reply) => {
     const { slug } = slugParamSchema.parse(request.params);
 
     // 1) Resolve the source dish → id.
@@ -1953,10 +2082,22 @@ function mapVariantsToUrls(
 ): Record<string, string> {
   if (!variants) return {};
   const out: Record<string, string> = {};
-  for (const [width, key] of Object.entries(variants)) {
-    if (typeof key === "string" && key.length > 0) {
-      out[width] = mediaPublicUrl(key);
-    }
+
+  // The SAME candidate list the attach route verifies.
+  //
+  // These readers cannot stat -- they are synchronous, and the dish page
+  // is built at deploy time -- so they cannot know whether an object
+  // exists. What they CAN do is refuse to emit a key that the attach
+  // route would never have approved.
+  //
+  // Before, this iterated the raw map, so a row naming
+  // {"800": "real.webp", "1600": "unattached/master.jpg"} emitted a URL
+  // for the master, and a row with a nonsense width label emitted a URL
+  // for a key the attach route had discarded. The readers and the attach
+  // check must agree on which entries count, or the map that was verified
+  // is not the map that is served.
+  for (const candidate of publishedRenditionCandidates({ variants })) {
+    out[String(candidate.width)] = mediaPublicUrl(candidate.key);
   }
   return out;
 }
@@ -1992,19 +2133,13 @@ function pickPublicUrl(
   storageKey: string,
   variants: Record<string, string> | null | undefined,
 ): string | null {
-  if (variants && typeof variants === "object") {
-    let best: { width: number; key: string } | undefined;
-    for (const [w, key] of Object.entries(variants)) {
-      if (typeof key !== "string" || key.length === 0) continue;
-      const n = Number(w);
-      if (!Number.isFinite(n)) continue;
-      if (!best || n > best.width) {
-        best = { width: n, key };
-      }
-    }
-    if (best) {
-      return mediaPublicUrl(best.key);
-    }
+  // The candidates come from the shared list, so this reader and the
+  // attach route agree about which entries count. A key the attach route
+  // would discard -- a master under "unattached/", or a nonsense width
+  // label -- is never picked here.
+  const candidates = publishedRenditionCandidates({ variants });
+  if (candidates.length > 0) {
+    return mediaPublicUrl(candidates[0]!.key);
   }
   // No variants. Only return a URL if the storageKey is in a
   // recognisably-public path. `unattached/...` is the private upload

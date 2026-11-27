@@ -204,7 +204,12 @@
             },
             "transformations": {
               "type": "string",
-              "enum": ["none", "resize", "resize-and-format-conversion"],
+              "enum": [
+                "none",
+                "resize",
+                "format-conversion",
+                "resize-and-format-conversion"
+              ],
               "description": "How the scan was transformed after it was taken. Required for a BY-SA scan: resizing and format conversion are allowed, cropping, retouching and overlays are not."
             },
             "share_alike": {

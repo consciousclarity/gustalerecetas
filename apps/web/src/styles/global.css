@@ -3207,6 +3207,34 @@ h4 {
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-5);
 }
+/*
+ * The item wraps the thumbnail and, for an archival scan, the credit line.
+ * It is a block so the credit sits under the thumbnail rather than in the
+ * grid cell's leftover space.
+ */
+.dish-gallery__item {
+  display: block;
+  min-width: 0;
+}
+/*
+ * The credit under the thumbnail.
+ *
+ * An archival scan is published under CC BY-SA, and the share-alike
+ * obligation has to travel with the image. A reader who never opens the
+ * lightbox still has to see who made the photograph and under which
+ * licence -- so the credit is on the thumbnail, not only in the lightbox.
+ */
+.dish-gallery__credit {
+  margin: var(--space-2) 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--sub);
+}
+.dish-gallery__credit a {
+  color: inherit;
+  text-decoration: underline;
+}
 .dish-gallery__thumb {
   display: block;
   width: 100%;
@@ -3221,7 +3249,20 @@ h4 {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 5;
-  object-fit: cover;
+  /*
+   * `contain`, NOT `cover`.
+   *
+   * An archival scan is published under CC BY-SA and the owner's ruling of
+   * 2026-11-24 refuses cropping. `cover` would crop a portrait scan to the
+   * 4/5 box -- the s18 scan is 506x700 (a ratio of 0.72), so `cover` trims
+   * the sides off every archival portrait and shows a detail of the
+   * photograph that is not the photograph.
+   *
+   * `contain` shows the WHOLE frame and leaves the difference as
+   * letterboxing on the placeholder background. The thumbnail is a
+   * representative of the image, not a crop of it.
+   */
+  object-fit: contain;
   background:
     linear-gradient(160deg, rgba(176, 78, 41, 0.12), transparent 60%), #e8dfd0;
 }
@@ -3236,13 +3277,24 @@ h4 {
   inset: 0;
   z-index: 50;
   display: flex;
+  /*
+   * A column, so the credit sits UNDER the image in flow rather than over
+   * it. `align-items: center` centres the column; `justify-content: center`
+   * centres it horizontally.
+   */
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0;
   background: rgba(33, 28, 22, 0.86);
   padding: var(--space-5);
 }
 .dish-gallery__lightbox img {
-  max-height: 100%;
+  /*
+   * `max-height` leaves room for the credit line below it. The image is
+   * `contain`ed, so it is never cropped -- an archival scan is shown whole.
+   */
+  max-height: calc(100% - 72px);
   max-width: 100%;
   object-fit: contain;
 }
@@ -3261,27 +3313,43 @@ h4 {
   cursor: pointer;
 }
 .dish-gallery__lightbox-credit {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 12px 20px;
-  background: linear-gradient(
-    to top,
-    rgba(33, 28, 22, 0.9),
-    rgba(33, 28, 22, 0)
-  );
+  /*
+   * The credit is IN FLOW below the image, not an overlay on top of it.
+   *
+   * An overlay has two problems. It covers the bottom of the photograph --
+   * which for an archival scan means hiding part of the object we are
+   * showing. And it needs `pointer-events: none` to let the click-through
+   * reach the backdrop, which in turn makes the credit's licence link
+   * UNCLICKABLE. The credit line is the licence notice for the image; a
+   * notice you cannot click through to the licence is a broken notice.
+   */
+  position: static;
+  align-self: center;
+  max-width: 62ch;
+  margin: 0;
+  padding: 12px 4px 0;
   color: var(--accent-ink);
   font-size: 13px;
   line-height: 1.4;
   text-align: center;
-  pointer-events: none;
 }
 .dish-gallery__lightbox-license {
   color: rgba(251, 239, 230, 0.7);
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.04em;
+  /*
+   * The licence and source links must be reachable. The credit line sits
+   * in flow, so the click never reaches the backdrop and the dialog does
+   * not need `pointer-events: none` to be dismissable.
+   */
+  pointer-events: auto;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dish-gallery__lightbox-license:hover,
+.dish-gallery__lightbox-license:focus-visible {
+  color: var(--accent-ink);
 }
 
 @media (max-width: 1000px) {

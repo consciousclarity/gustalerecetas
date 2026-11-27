@@ -16,7 +16,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from check_atlas import Report, check_rights  # noqa: E402
+from check_atlas import (  # noqa: E402
+    Report,
+    _rights_licence_of,
+    check_rights,
+)
 
 CC_BY = "https://creativecommons.org/licenses/by/4.0/"
 CC_BY_SA = "https://creativecommons.org/licenses/by-sa/3.0/"
@@ -72,9 +76,13 @@ def run(rights):
 # (name, rights, expect_error_substring or None, expect_clean)
 CASES = [
     # ---- the allowlist accepts ------------------------------------------------
-    ("PDM is allowed", full_rights(statement=PDM), None, True),
-    ("CC0 is allowed", full_rights(statement=CC0), None, True),
-    ("CC BY 4.0 is allowed", full_rights(statement=CC_BY), None, True),
+    # Every archival scan must DECLARE its transformations, whatever the
+    # licence. The API refuses a scan whose declaration is missing or not in
+    # the vocabulary, for EVERY family -- so the checker does too, and these
+    # fixtures declare one.
+    ("PDM is allowed", full_rights(statement=PDM, transformations="none"), None, True),
+    ("CC0 is allowed", full_rights(statement=CC0, transformations="none"), None, True),
+    ("CC BY 4.0 is allowed", full_rights(statement=CC_BY, transformations="none"), None, True),
     ("CC BY-SA 3.0 is allowed (the owner's ruling)",
      full_rights(statement=CC_BY_SA, transformations="none", share_alike="CC BY-SA 3.0"), None, True),
     ("CC BY-SA 4.0 is allowed",
@@ -83,6 +91,11 @@ CASES = [
      full_rights(statement=CC_BY_SA, transformations="resize", share_alike="SA"), None, True),
     ("a BY-SA scan may be resized and converted",
      full_rights(statement=CC_BY_SA, transformations="resize-and-format-conversion", share_alike="SA"), None, True),
+    # A source re-encoded at the same dimensions had NO resize applied to it. It must
+    # have its own value, or the only choices are a false "resize-and-format-conversion"
+    # and a false "none" (the bytes DID change).
+    ("a BY-SA scan may be converted without being resized",
+     full_rights(statement=CC_BY_SA, transformations="format-conversion", share_alike="SA"), None, True),
     # A BY-SA URI with a trailing slash is the same licence; it must be recognised as by-sa,
     # so it is held to the BY-SA conditions (and fails here for want of a transformation).
     ("a trailing slash on the URI is still recognised as BY-SA",
@@ -90,6 +103,51 @@ CASES = [
     ("a trailing slash on the URI is accepted when the conditions are met",
      full_rights(statement="https://creativecommons.org/licenses/by-sa/3.0/", transformations="none",
                  share_alike="CC BY-SA 3.0"), None, True),
+
+    # ---- every family must declare its transformations -------------------------
+    ("a PDM scan without transformations is rejected",
+     full_rights(statement=PDM), "transformations", False),
+    ("a CC BY scan that was cropped is rejected",
+     full_rights(statement=CC_BY, transformations="cropped"), "not allowed", False),
+    ("a CC BY scan without transformations is rejected",
+     full_rights(statement=CC_BY), "transformations", False),
+
+    # ---- the licence URI must be a REAL licence on the right host -------------
+    ("a licence URI on another host is rejected",
+     full_rights(statement="https://evil.example/licenses/by-sa/3.0/",
+                 transformations="none", share_alike="SA"),
+     "not a rights statement", False),
+    ("a licence version that does not exist is rejected",
+     full_rights(statement="https://creativecommons.org/licenses/by-sa/9.9/",
+                 transformations="none", share_alike="SA"),
+     "not a rights statement", False),
+    ("a licence over http is rejected",
+     full_rights(statement="http://creativecommons.org/licenses/by-sa/3.0/",
+                 transformations="none", share_alike="SA"),
+     "not a rights statement", False),
+    # The DEED form is the human-readable licence page. It is what an
+    # operator copies when they take the licence link from a Commons file
+    # page, so refusing it would refuse the NORMAL case.
+    ("a localised deed URL is recognised",
+     full_rights(statement="https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+                 transformations="none", share_alike="SA"),
+     None, True),
+    # A deed in a language Creative Commons does not publish is not a
+    # licence URL.
+    ("a deed in an unpublished language is rejected",
+     full_rights(statement="https://creativecommons.org/licenses/by-sa/3.0/deed.evil",
+                 transformations="none", share_alike="SA"),
+     "not a rights statement", False),
+    # There is no bare language form: the API does not accept it either.
+    ("a bare language URL is rejected",
+     full_rights(statement="https://creativecommons.org/licenses/by-sa/3.0/de/",
+                 transformations="none", share_alike="SA"),
+     "not a rights statement", False),
+
+    # ---- a whitespace-only fact is not a fact ---------------------------------
+    ("a whitespace-only credit is rejected",
+     full_rights(statement=PDM, transformations="none", credit="   "),
+     "must store", False),
 
     # ---- the banlist rejects ---------------------------------------------------
     ("CC BY-NC is rejected", full_rights(statement=CC_BY_NC), "allowlist", False),
@@ -119,6 +177,72 @@ CASES = [
 ]
 
 
+# ═══ THE CHECKER AND THE API MUST AGREE ═══════════════════════════════════
+#
+# The whole point of this checker is to catch a bad licence BEFORE the record
+# reaches the API. If the checker accepts something the API refuses, the
+# record passes its own gate and is then refused at publish time -- and the
+# author has no idea why.
+#
+# These are the licence URIs where the two disagreed before: the checker
+# accepted any host and any version, the API required a real Creative
+# Commons licence on the real host at a published version.
+#
+# The API's own parser is in apps/api/src/lib/cc-licence.ts. This table
+# states the shared truth; a change to one implementation without the other
+# breaks this test.
+AGREEMENT_CASES = [
+    # (uri, does the API recognise it as a licence at all?)
+    # The second element is the API's own answer, read from
+    # apps/api/src/lib/cc-licence.ts. The checker's answer is computed
+    # from _rights_licence_of below and the two must match.
+    ("https://creativecommons.org/licenses/by-sa/3.0/", True),
+    ("https://creativecommons.org/licenses/by-sa/4.0/", True),
+    ("https://creativecommons.org/licenses/by/4.0/", True),
+    ("https://creativecommons.org/publicdomain/mark/1.0/", True),
+    ("https://creativecommons.org/publicdomain/zero/1.0/", True),
+    # The DEED form -- the human-readable licence page -- is what an
+    # operator copies from a Commons file page, so all three parsers
+    # accept it.
+    ("https://creativecommons.org/licenses/by-sa/3.0/deed.en", True),
+    ("https://creativecommons.org/licenses/by-sa/4.0/deed.fr", True),
+    # A deed in a language Creative Commons does not publish is not a
+    # licence URL.
+    ("https://creativecommons.org/licenses/by-sa/3.0/deed.evil", False),
+    # There is NO bare language form. The API does not accept it, so
+    # neither does the checker.
+    ("https://creativecommons.org/licenses/by-sa/3.0/de/", False),
+    # The disagreements.
+    ("https://evil.example/licenses/by-sa/3.0/", False),
+    ("http://creativecommons.org/licenses/by-sa/3.0/", False),
+    ("https://creativecommons.org/licenses/by-sa/9.9/", False),
+    ("https://creativecommons.org/licenses/sa/3.0/", False),
+    ("https://notcreativecommons.org/licenses/by-sa/3.0/", False),
+    # Real, but not allowed for an archival scan.
+    ("https://creativecommons.org/licenses/by-nc/4.0/", True),
+]
+
+
+def test_agreement():
+    """The checker and the API must recognise the same set of licence URIs."""
+    failures = []
+    for uri, api_recognises in AGREEMENT_CASES:
+        fam = _rights_licence_of(uri)
+        checker_recognises = fam is not None
+        if checker_recognises != api_recognises:
+            failures.append(
+                f"{uri}: the checker says recognised={checker_recognises}, "
+                f"the API says recognised={api_recognises}"
+            )
+    if failures:
+        for f in failures:
+            print(f"  FAIL  {f}")
+        print(f"FAIL: {len(failures)} agreement case(s) failed")
+        return False
+    print(f"PASS: {len(AGREEMENT_CASES)} agreement case(s)")
+    return True
+
+
 def main():
     failed = []
     for name, rights, needle, clean in CASES:
@@ -146,6 +270,12 @@ def main():
         failed.append(f"a source with no rights object must not be checked: {rep.errors}")
     else:
         print("  ok  a source with no rights object is not checked")
+
+    # The checker and the API must recognise the same licence URIs. If they
+    # disagree, a record passes its own gate and is then refused at publish
+    # time, and the author has no idea why.
+    if not test_agreement():
+        failed.append("the checker and the API disagree about which licence URIs are real")
 
     print()
     if failed:
