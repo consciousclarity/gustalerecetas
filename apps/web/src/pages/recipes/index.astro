@@ -52,6 +52,19 @@ type Feed = {
   total: number;
 };
 
+// The failure flag travels with the feed.
+//
+// The catch block used to return `{recipes: [], total: 0}` and DISCARD
+// the error, which made "the API was down" indistinguishable from
+// "nobody has written a recipe yet". The page then said "No recipes
+// published yet" -- a claim about the catalogue that the build could
+// not support, because the build never saw the catalogue.
+//
+// The other soft-failing pages already draw that distinction (see
+// places/index.astro's loadFailed and sources/index.astro's
+// buildFailed). This page now does the same.
+let feedFailed = false;
+
 async function fetchFeed(): Promise<Feed> {
   if (!apiBase) {
     return { recipes: [], total: 0 };
@@ -77,8 +90,9 @@ async function fetchFeed(): Promise<Feed> {
     }
   } catch {
     // The build must not fail because the API is down. The page
-    // renders its empty state, and the empty state says what is
-    // missing.
+    // renders its empty state -- but it says WHY it is empty, so the
+    // reader is told the truth about what happened.
+    feedFailed = true;
     return { recipes: [], total: 0 };
   }
   return { recipes, total };
@@ -133,12 +147,29 @@ const seoDescription = empty
       */}
       {empty ? (
         <div class="recipe-hub__empty" role="status">
-          <h2 class="recipe-hub__emptytitle">No recipes published yet</h2>
+          <h2 class="recipe-hub__emptytitle">
+            {feedFailed
+              ? "The recipe list could not be loaded"
+              : "No recipes published yet"}
+          </h2>
           <p class="recipe-hub__emptybody">
-            Nobody has written a recipe for Gustale yet. Every dish in
-            the archive is documented — what it is, where it comes from
-            and what it is made of — and a recipe for it is what is
-            missing. The first one is the one you can write.
+            {feedFailed ? (
+              <>
+                The recipe service did not answer when this page was
+                built, so the list below is empty because it could not
+                be fetched -- not because no recipe exists. The dishes
+                in the archive are documented; their recipes may be
+                published already.
+              </>
+            ) : (
+              <>
+                Nobody has written a recipe for Gustale yet. Every dish
+                in the archive is documented — what it is, where it
+                comes from and what it is made of — and a recipe for it
+                is what is missing. The first one is the one you can
+                write.
+              </>
+            )}
           </p>
           <div class="recipe-hub__emptyactions">
             <a href="/dishes" class="btn-accent">Browse the dishes →</a>
