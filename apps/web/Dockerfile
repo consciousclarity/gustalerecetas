@@ -213,11 +213,34 @@ RUN node scripts/fetch_noto_fonts.mjs
 #               copied in at /build/live-snapshot.json. Same code path as
 #               `mock`; only the data differs.
 #   live     → trust PUBLIC_API_BASE (the caller chose it; must be
-#               reachable on the build host), wait for its /health, build
+#               reachable on the build host), wait for its /health, check
+#               the DATA endpoints it depends on, build
 # In all cases the same pnpm build:recipes / build:geo script runs.
 #
 # `live` is kept for a one-off emergency build, but it is SLOW: it makes
 # ~32,000 per-page API calls. `snapshot` is the normal path on the VPS.
+#
+# WHY `live` NEEDS A DATA CHECK AND THE OTHER TWO DO NOT
+# ----------------------------------------------------
+# `wait-for-api.mjs` polls only /health -- a LIVENESS check. The API
+# process can be up and answering while a DATA endpoint 500s.
+#
+# Under `mock` and `snapshot` that does not matter much: the build
+# talks to the in-container mock, and PR #333 made the snapshot fetcher
+# FAIL CLOSED, so a broken API aborts the fetch and the build never
+# starts.
+#
+# Under `live` the build talks to the REAL API, and several pages
+# SOFT-FAIL a broken endpoint: `sources/[id].astro` returns `[]` from
+# its getStaticPaths (so the build bakes ZERO source pages -- 240 on
+# the live site), and the source index, the place index and the recipe
+# hub each render a degraded page. So a `live` build against a
+# half-broken API produces a site with whole sections MISSING, and a
+# green build.
+#
+# So `live` gets the same fail-closed guard, one step earlier:
+# `check-live-data-sources.mjs` checks every endpoint the build depends
+# on, and the build does not start if one of them is broken.
 #
 # The snapshot arrives through the build CONTEXT: the caller writes it to
 # apps/web/scripts/live-snapshot.json before the docker build, and the
@@ -225,6 +248,7 @@ RUN node scripts/fetch_noto_fonts.mjs
 # always exists -- without it the COPY would fail for the `mock` builds.
 RUN if [ "$BUILD_DATA_SOURCE" = "live" ]; then \
       node apps/web/scripts/wait-for-api.mjs "$PUBLIC_API_BASE" && \
+      node apps/web/scripts/check-live-data-sources.mjs "$PUBLIC_API_BASE" && \
       if [ "$PUBLIC_DOMAIN" = "geo" ]; then \
         pnpm --filter @gustale/web run build:geo; \
       else \
