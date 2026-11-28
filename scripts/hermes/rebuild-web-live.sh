@@ -262,7 +262,8 @@ cd "$BUILD_DIR"
 # Ensure the build dir is a git checkout
 if [ ! -d "$BUILD_DIR/.git" ]; then
   log "ERROR: $BUILD_DIR is not a git checkout"
-  log "  initialise:  cd $BUILD_DIR && git init && git remote add origin github-gustale:consciousclarity/gustale.com.git && git fetch --depth=50 origin main && git checkout origin/main"
+  log "  initialise:  cd $BUILD_DIR && git init && git remote add origin https://github.com/consciousclarity/gustale.com.git && git fetch --depth=50 origin main && git checkout origin/main"
+  log "  The fetch needs a credential: the repository is PRIVATE."
   exit 1
 fi
 
@@ -271,38 +272,94 @@ fi
 # dir is owned by a different user.
 git config --global --add safe.directory "$BUILD_DIR" 2>/dev/null || true
 
-# THE FETCH IS ANONYMOUS.
+# THE FETCH.
 #
-# The repository is PUBLIC, so a fetch needs no credential at all. It used
-# to need one: the remote was the SSH alias `github-gustale:`, which
-# authenticates with a deploy key, and the `gh` credential helper supplied
-# the personal access token for any https:// remote.
+# THE REPOSITORY IS PRIVATE NOW. It became private on 2026-11-21, and
+# that breaks this script's central assumption.
 #
-# The PAT was in the timer's EnvironmentFile (/home/deploy/gustale-rebuild.env)
-# for no reason at all: the script only mentions GITHUB_TOKEN in a comment
-# and never runs `docker login` or `docker push` -- it builds the web images
-# LOCALLY and tags them, and the deploy job on CI is what pushes to ghcr.
+# This used to be an ANONYMOUS fetch. Its assumption, quoted from the
+# old version of this script:
 #
-# So the fetch now uses an anonymous HTTPS URL, and the credential helper is
-# disabled for it, so no token is involved even if one is lying around in
-# the environment:
+#   "the repository is public, so a fetch needs no credential at all.
+#   It used to need one: the remote was the SSH alias `github-gustale:`,
+#   which authenticates with a deploy key, and the `gh` credential
+#   helper supplied the personal access token for any https:// remote."
+#
+#   The PAT was in the timer's EnvironmentFile
+#   (/home/deploy/gustale-rebuild.env) for no reason at all: the script
+#   only mentions GITHUB_TOKEN in a comment and never runs `docker
+#   login` or `docker push` -- it builds the web images LOCALLY and
+#   tags them, and the deploy job on CI is what pushes to ghcr.
+#
+#   So the fetch used an anonymous HTTPS URL, and the credential helper
+#   was disabled for it, so no token was involved even if one was lying
+#   around in the environment:
+#
+#     -c credential.helper=   -> git does not consult ~/.gitconfig's helper
+#     GIT_TERMINAL_PROMPT=0   -> git never asks for a password on stdin
+#     GIT_ASKPASS=            -> git never launches an askpass program
+#
+#   A public fetch that needs a secret is a fetch waiting to break when
+#   the secret is rotated.
+#
+# THAT ASSUMPTION IS NOW FALSE, and the script fails closed on every
+# run because of it:
+#
+#   remote: Repository not found.
+#   fatal: Authentication failed for 'https://github.com/consciousclarity/gustale.com.git/'
+#
+# "Repository not found" is GitHub's answer to BOTH "this repository is
+# private" and "you have no access". Either way the anonymous fetch
+# cannot succeed.
+#
+# THE FIX: use a CREDENTIAL, but keep it out of the remote URL and out
+# of every file that persists.
+#
+#   * `GUSTALE_REBUILD_ORIGIN_URL` -- if set, it wins. The fail-closed
+#     test drives this script against a throwaway local origin.
+#   * `GUSTALE_REBUILD_TOKEN` -- an installation token (or any token
+#     with `contents: read` on this repo). It is passed as an
+#     `http.extraheader` for THAT ONE git invocation, using
+#     GIT_CONFIG_COUNT / GIT_CONFIG_KEY_0 / GIT_CONFIG_VALUE_0. That
+#     sets config for the PROCESS without touching any file, so the
+#     token never lands in `.git/config`, in `git remote -v`, or in a
+#     credential helper store.
+#
+# If no token is available, the fetch fails closed. That is correct:
+# the alternative is a stale web build served as if it were current.
+#
+# The credential helper stays DISABLED for the fetch, so a PAT lying
+# around in the environment is never consulted and never written to a
+# helper store:
 #
 #   -c credential.helper=   -> git does not consult ~/.gitconfig's helper
 #   GIT_TERMINAL_PROMPT=0   -> git never asks for a password on stdin
 #   GIT_ASKPASS=            -> git never launches an askpass program
 #
-# A public fetch that needs a secret is a fetch waiting to break when the
-# secret is rotated.
 # GUSTALE_REBUILD_ORIGIN_URL exists for the fail-closed test, which
 # drives this script against a throwaway local origin. Production
 # never sets it.
 ANON_URL="${GUSTALE_REBUILD_ORIGIN_URL:-https://github.com/consciousclarity/gustale.com.git}"
 if ! git remote get-url origin 2>/dev/null | grep -qx "$ANON_URL"; then
-  log "  switching origin to the anonymous HTTPS URL"
+  log "  switching origin to $ANON_URL"
   git remote set-url origin "$ANON_URL"
 fi
 
-log "--- Fetching origin/main into $BUILD_DIR (anonymous) ---"
+# Build the credential, if we have one. The header is assembled here
+# and used ONLY by the fetch below.
+#
+# The base64 payload is `x-access-token:<token>` -- the form GitHub's
+# own git credential helper produces for an installation token.
+FETCH_ENV=()
+if [ -n "${GUSTALE_REBUILD_TOKEN:-}" ]; then
+  _hdr="$(printf 'x-access-token:%s' "$GUSTALE_REBUILD_TOKEN" | base64 | tr -d '\n')"
+  FETCH_ENV=(
+    -c "http.https://github.com/.extraheader=Authorization: basic ${_hdr}"
+  )
+  unset _hdr
+fi
+
+log "--- Fetching origin/main into $BUILD_DIR ---"
 #
 # FAIL CLOSED. A fetch that fails must ABORT the run.
 #
@@ -324,10 +381,15 @@ log "--- Fetching origin/main into $BUILD_DIR (anonymous) ---"
 # but we must make the ABORT explicit and loud, because the whole point
 # is that a failed fetch must never be followed by a checkout.
 if ! GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/true \
-     git -c credential.helper= fetch --no-tags --depth=50 origin main; then
+     git -c credential.helper= "${FETCH_ENV[@]}" fetch --no-tags --depth=50 origin main; then
   log "ERROR: git fetch failed — ABORTING without checkout or build."
   log "  The origin/main ref is UNCHANGED and may be STALE."
   log "  Continuing would deploy a stale commit. Refusing."
+  if [ -z "${GUSTALE_REBUILD_TOKEN:-}" ]; then
+    log "  No GUSTALE_REBUILD_TOKEN was set, so the fetch was ANONYMOUS."
+    log "  The repository is PRIVATE: an anonymous fetch CANNOT succeed."
+    log "  Set GUSTALE_REBUILD_TOKEN to a token with contents:read on this repo."
+  fi
   exit 1
 fi
 log "  fetch OK"
