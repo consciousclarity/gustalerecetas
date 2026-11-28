@@ -6,6 +6,7 @@ import {
 import { selectDishHeroMedia } from "../lib/dishMedia";
 import { buildSectionLinks, DISH_SECTION_IDS } from "../lib/dishSections";
 import { filterHref, type PathPageSlugs } from "../lib/filterPages";
+import { isPreparedComponent } from "../lib/preparedComponents";
 import type {
   DishCategory,
   DishDetailCore,
@@ -79,8 +80,17 @@ export interface DishDetailProps {
    * They carry NO QUANTITIES: a dish page says what a dish IS made of,
    * and a quantity belongs to a recipe. The strip shows the ingredients
    * a reader would name to identify the dish.
+   *
+   * The taxonomy CATEGORY comes along because it is what tells a
+   * prepared component from a raw ingredient (D21-10). A prepared
+   * component is listed once, under "Prepared components", so it must
+   * not also appear in this strip.
    */
-  ingredients?: Array<{ name: string; slug: string }>;
+  ingredients?: Array<{
+    name: string;
+    slug: string;
+    category?: string | null;
+  }>;
 
   // ── The nav's flags ────────────────────────────────────────────────
   //
@@ -332,37 +342,13 @@ export function DishDetail({
   // short form, so it is capped at six and it carries NO QUANTITIES --
   // a dish page says what a dish is made of, and a quantity belongs to
   // a recipe.
-  const keyIngredients = ingredients.slice(0, 6);
-
-  // THE ORIGIN LINE -- the first screen's statement of where the dish
-  // belongs, and how strong that evidence is.
   //
-  // It states an ASSOCIATION, never an invention: the site's own rule
-  // is that an association records a connection and does not establish
-  // that the dish began there.
-  //
-  // The place associations come from the atlas and each carries its own
-  // evidence status. The line uses the FIRST place association, which is
-  // the one the API returns as the dish's primary place. Where the
-  // record has an origin but no association with a status, the line
-  // says the association has not been checked rather than implying it
-  // is settled.
-  const primaryPlace = places[0] ?? null;
-  const originLine = primaryPlace?.name
-    ? {
-        name: primaryPlace.name,
-        relationship: primaryPlace.relationship ?? null,
-        status: primaryPlace.status ?? null,
-        unevidenced: primaryPlace.status === "unevidenced",
-      }
-    : origin?.name
-      ? {
-          name: origin.name,
-          relationship: null,
-          status: null,
-          unevidenced: false,
-        }
-      : null;
+  // It takes the RAW ingredients, for the same reason the Ingredients
+  // section does (D21-10): a prepared component is listed once, under
+  // "Prepared components", so it must not also appear in this strip.
+  const keyIngredients = ingredients
+    .filter((ing) => !isPreparedComponent(ing))
+    .slice(0, 6);
 
   // The in-page nav. The ORDER is the mockup's; the MEMBERSHIP is data —
   // a section the page does not render gets no link, so the nav can
@@ -525,7 +511,11 @@ export function DishDetail({
               nativeLanguage={nativeLanguage}
               nativeRtl={nativeRtl}
               ingredients={keyIngredients}
-              origin={originLine}
+              media={media}
+              rail={
+                <DishSectionNav dishName={dish.name} links={sectionLinks} />
+              }
+              coverOrigin={origin}
               unevidenced={unevidenced}
             />
 
@@ -638,10 +628,20 @@ export function DishDetail({
               produces, and printing them on a public page tells the
               reader that a dish has been touched twice without
               saying whether either touch improved it.
+
+              The footer's third line was "Last updated
+              2026-11-20". That moved UP, to the edit line directly
+              above the sources -- see DishContentSections. A date
+              buried at the bottom of the page, below every source
+              citation, is the one place nobody looks for it, and it
+              was the only thing on the page that said when the entry
+              was last touched.
+
+              So the footer now ends with the licence line. It has
+              nothing left to say, which is correct: a footer that
+              says nothing is better than a footer that says
+              something nobody asked for.
           */}
-          <div className="muted">
-            Last updated {new Date(dish.updatedAt).toISOString().slice(0, 10)}
-          </div>
         </footer>
       </div>
     </article>

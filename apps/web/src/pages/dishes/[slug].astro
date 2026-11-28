@@ -7,7 +7,6 @@ import type {
   JourneyLineageLink,
 } from "../../components/DishJourney";
 import { DishMap } from "../../components/DishMap";
-import { DishSectionNav } from "../../components/DishSectionNav";
 import { EditDishButton } from "../../components/EditDishButton";
 import RecipeHub from "../../components/RecipeHub.astro";
 import { RelatedDishes } from "../../components/RelatedDishes";
@@ -21,7 +20,6 @@ import {
   type RelatedDish,
 } from "../../lib/api";
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
-import { buildSectionLinks } from "../../lib/dishSections";
 import { isGeoDomain } from "../../lib/domain";
 import {
   dishUrl,
@@ -370,31 +368,15 @@ const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
 
 /* ── THE SECTION NAV'S LINKS ────────────────────────────────────────────
  *
- * The nav is rendered at PAGE level, not inside the overview island, and
- * that is what makes the sticky rail work.
+ * The rail is rendered INSIDE the overview island now, immediately
+ * after the first screen, so that on a phone it appears directly
+ * after the title block instead of 1657px down the page. It still
+ * sticks for the whole scroll, because Astro renders an island as
+ * `display: contents`, so the rail's parent is `<main>`.
  *
- * `position: sticky` is constrained by the box of the element's
- * PARENT. Inside the overview island the nav's parent was the
- * overview grid, which ends where the cover ends -- so after scrolling
- * 2000px the rail's top was -439px, up and out of sight, and a sticky
- * element that scrolls away is just an ordinary row of links.
- *
- * At page level the nav's parent is the page, which is as tall as the
- * content, so the rail stays under the header for the whole scroll.
- *
- * The LINKS are computed from the same availability flags the overview
- * uses, so the nav can never point at an anchor the page does not
- * render. The membership rules are the mockup's; the flags are data. */
-const sectionLinks = buildSectionLinks({
-  hasWhere: atlasPlaces.length > 0 || data?.origin != null,
-  hasHistory: true,
-  hasConnections: true,
-  hasVariants: true,
-  hasIngredients: (data?.ingredients.length ?? 0) > 0,
-  hasRecipes: true,
-  hasSources: true,
-});
-
+ * The links themselves are built in `DishDetail`, from the same
+ * availability flags the overview uses, so the nav can never point
+ * at an anchor the page does not render. */
 const seoTitle = isGeo
   ? data?.dish
     ? `${data.dish.name} — Gustale`
@@ -516,44 +498,19 @@ const servedEnglish =
           />
 
 
-          {/* ─── THE IN-PAGE NAV (WP-C2) ─────────────────────────────────────
-              The mockup's nav: Overview · Where · History · Connections ·
-              Variants · Ingredients · Recipes · Sources.
+          {/* THE RAIL IS NOW INSIDE THE OVERVIEW ISLAND.
 
-              THE ORDER is fixed by the mockup. The MEMBERSHIP is data: a
-              section the page does not render gets no link, so the nav can
-              never point at an anchor that is not on the page.
+              It used to be here, after the overview. On a phone that
+              put its first appearance at 1657px -- below the fold,
+              after the facts table, the gallery and the map -- and the
+              review was right that it belongs directly after the title
+              block.
 
-              WHY IT IS HERE, AFTER THE OVERVIEW
-              ----------------------------------
-              The nav is a set of anchor links. It has no state of its own
-              and no reason to be inside the overview's island, and being
-              inside it was the reason it could never stay on screen.
-
-              `position: sticky` is constrained by the box of the element's
-              PARENT. Inside the overview island, the nav's parent was the
-              `<astro-island>` wrapper, whose box ends where the overview
-              ends: measured after 2000px of scroll, the rail's top was
-              -979px -- up and out of sight. A sticky element that scrolls
-              away is just an ordinary row of links.
-
-              Astro renders an island wrapper with `display: contents`, so
-              an island that is a direct child of `<main>` contributes NO
-              box of its own: the nav's parent is `<main>` itself, and
-              `<main>` is as tall as the page. The rail is therefore free
-              to stay pinned for the whole scroll, measured after 2000px
-              at top: 68px, still on screen.
-
-              It sits AFTER the overview so that the DISH NAME comes first:
-              the reader meets the dish, not the navigation. The links are
-              computed above, from the same availability flags the overview
-              uses, so the two can never disagree about which sections the
-              page has. */}
-          <DishSectionNav
-            dishName={data.dish.name}
-            links={sectionLinks}
-            client:load
-          />
+              It lives in `DishDetail` now, immediately after the
+              first screen. That does not cost it the sticky
+              behaviour: Astro renders an island as `display:
+              contents`, so the rail's parent is `<main>` and it stays
+              pinned for the whole scroll. See DishDetail.tsx. */}
 
 
           {/* PLACES & TRADITIONS — the typed associations (P4).

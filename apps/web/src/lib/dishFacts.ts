@@ -539,7 +539,7 @@ export function buildDishFacts(input: {
     const label = DISH_FACT_LABELS[key];
 
     if (key === "associatedWith") {
-      // THE FIRST PLACE THAT MAY BE STATED.
+      // THE PLACE THE DISH BELONGS TO — STATED ONCE (the second review).
       //
       // This used to take `input.places[0]` -- whichever row the API
       // happened to put first. That row is often an UNEVIDENCED
@@ -547,20 +547,90 @@ export function buildDishFacts(input: {
       // the site cannot state, and could print it while an evidenced
       // place sat further down the list.
       //
-      // So the row picks the first place whose evidence allows it to
-      // be stated, and if there is none, it says "No evidence" --
-      // which is a statement about the RECORD, not about the dish.
-      const place = input.places.find((p) => mayCarrySentence(p.status));
+      // It then took only the first place whose evidence allowed it to
+      // be stated (`mayCarrySentence`), and printed "No evidence" for
+      // everything else. That produced a page with TWO ACCOUNTS of the
+      // same place: the first screen said "Where it belongs: Greece ·
+      // Unverified" while this row said "Associated with: No evidence" --
+      // the same fact, stated twice, contradicting itself.
+      //
+      // ONE ACCOUNT, ONE PLACE. The row now picks the place it can
+      // state:
+      //
+      //   1. the first place whose evidence allows a sentence, and
+      //   2. failing that, the first place at all -- stated WITH its
+      //      evidence badge ("Greece · Unverified"), which is a claim
+      //      ABOUT THE RECORD, not a sentence asserting a fact.
+      //
+      // A place with no evidence at all is still not stated as a fact:
+      // it carries the "Unverified" badge, which is exactly what the
+      // badge is for. "No evidence" now means what it says -- the
+      // record holds no place for this dish.
+      const place =
+        input.places.find((p) => mayCarrySentence(p.status)) ?? input.places[0];
       if (!place) {
         rows.push({ key, label, value: DISH_FACT_MISSING });
         continue;
       }
-      // The place name, the kind of association, and the evidence state.
-      // The relation is the reason the dish belongs there, so it is
-      // part of the value rather than a separate fact.
-      const parts = [place.name];
+
+      // THE PLACE, IN ONE ACCOUNT (the second review).
+      //
+      // The row used to print three things: the place name, the KIND
+      // of association, and a separate evidence badge. For an
+      // unreviewed legacy place those were two statements of the
+      // same fact -- "Greece · Unverified association" in the value
+      // and "Unverified" in the badge -- so the row said "unverified"
+      // twice, in two different vocabularies, in two different
+      // styles.
+      //
+      // The brief asks for one account: the facts row reads
+      // "Greece · Unverified". So:
+      //
+      //   1. the place name, always;
+      //   2. the evidence state, as the site's own word for it; and
+      //   3. the KIND of association ONLY when it says something the
+      //      evidence state does not.
+      //
+      // "Historical emergence" and "Established tradition" are
+      // claims ABOUT THE RECORD that the evidence state does not
+      // carry, so they stay. "Unverified association" says exactly
+      // what "Unverified" says, so it goes -- and the evidence word
+      // moves into the value, which is where the reader reads it.
+      const evidence = place.status
+        ? evidenceLabelText({ evidenceStatus: place.status })
+        : undefined;
+
       const kind = relationshipLabel(place.relationship);
-      if (kind) parts.push(kind);
+      const kindRestatesEvidence =
+        place.relationship === "legacy_unreviewed" ||
+        kind?.toLowerCase().includes("unverified") === true;
+
+      // ONE NOTICE ON THE FIRST SCREEN.
+      //
+      // A dish that carries the Pool A notice already tells the
+      // reader, right above the facts table, that its claims have not
+      // been checked against a source. If the facts row then also
+      // said "Unverified", the first screen carried the same notice
+      // twice -- once as a paragraph, once as a word in a table --
+      // and the reviewer read it as two stacked warnings.
+      //
+      // So when the dish-level notice is present, the row carries the
+      // place name alone and the evidence word is left to the notice
+      // that is already on screen. The place is still named; what is
+      // not repeated is the state the notice has just stated.
+      //
+      // When there is NO dish-level notice -- the ordinary case, a
+      // dish whose claims have been checked -- the row carries the
+      // evidence word, because then it is the only place on the
+      // screen that says so.
+      const evidenceSuppressedByNotice = input.unevidenced === true;
+
+      const parts = [place.name];
+      if (kind && !kindRestatesEvidence) parts.push(kind);
+      if (kindRestatesEvidence && evidence && !evidenceSuppressedByNotice) {
+        parts.push(evidence);
+      }
+
       rows.push({
         key,
         label,
@@ -573,9 +643,23 @@ export function buildDishFacts(input: {
         // reader. The evidence label is the one mapping from the
         // stored vocabulary to the four public words, and this row
         // now goes through it like every other badge on the site.
-        evidence: place.status
-          ? evidenceLabelText({ evidenceStatus: place.status })
-          : undefined,
+        //
+        // The badge is present for EVERY place now, including an
+        // unverified one, because "Greece · Unverified" is a
+        // statement about how well the record supports the place --
+        // and saying nothing about the evidence would let a bare
+        // place name read as an established fact.
+        //
+        // EXCEPT in two cases, and both are about saying it once:
+        //
+        //   1. when the evidence word is already in the value, the
+        //      badge would print it a second time; and
+        //   2. when the dish-level notice is on screen, the badge
+        //      would be a second notice on the same screen.
+        evidence:
+          kindRestatesEvidence || evidenceSuppressedByNotice
+            ? undefined
+            : evidence,
       });
       continue;
     }

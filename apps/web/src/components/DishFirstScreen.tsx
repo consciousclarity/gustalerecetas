@@ -31,21 +31,31 @@
  * NO QUANTITIES: the brief says dish pages show no quantities, and the
  * quantity belongs to the recipe, not to the dish.
  *
- * The origin line states the place and the kind of association, with
- * the evidence label attached. It is NOT an assertion of origin. The
- * evidence rules are the site's own: the origin of most of these dishes
- * is contested or unrecorded, and the line says which of those it is.
+ * THE PLACE IS NOT HERE EITHER (the second review).
+ *
+ * This block used to carry its own "Where it belongs: Greece ·
+ * Unverified" card. But the facts table ALSO carries the place, and the
+ * two disagreed: the card said "Greece", the row said "No evidence".
+ * Two accounts of the same fact, contradicting each other, on one
+ * screen.
+ *
+ * So the place is stated ONCE, in the facts table, where it reads
+ * "Greece · Unverified" — the place name AND the evidence badge. The
+ * badge is not decoration: a bare place name reads as an established
+ * fact, and the site's evidence rules forbid stating one without a
+ * qualifying source.
  *
  * WHEN A PIECE IS MISSING
  *
  * The native-script name is rendered only when the record supports it.
- * The origin line is rendered only when there is an origin to state.
  * The ingredient strip is rendered only when there are ingredients to
  * list. A missing piece is not a placeholder box — the block simply
  * carries what the record holds, and the layout does not reserve space
  * for something that is not there.
  */
 
+import type { DishMediaAttachment, DishOrigin } from "../types/dish";
+import { DishCover } from "./DishCover";
 import { EvidenceLabel } from "./EvidenceLabel";
 
 export interface DishFirstScreenIngredient {
@@ -53,17 +63,6 @@ export interface DishFirstScreenIngredient {
   name: string;
   /** The ingredient's slug, for the link to its own page. */
   slug: string;
-}
-
-export interface DishFirstScreenOrigin {
-  /** The place's name — a country, a region, a city. */
-  name: string;
-  /** The kind of association, in the site's own vocabulary. */
-  relationship?: string | null;
-  /** The evidence status: documented, likely, disputed, unverified. */
-  status?: string | null;
-  /** True when the association was inherited rather than checked. */
-  unevidenced?: boolean;
 }
 
 export interface DishFirstScreenProps {
@@ -78,62 +77,24 @@ export interface DishFirstScreenProps {
   nativeRtl?: boolean;
   /** The characteristic ingredients, without quantities. */
   ingredients?: DishFirstScreenIngredient[];
-  /** The origin, if the record has one. */
-  origin?: DishFirstScreenOrigin | null;
+  /** The dish's media, for the cover photograph. */
+  media?: DishMediaAttachment[];
+  /**
+   * THE RAIL, rendered inside the first screen.
+   *
+   * It is passed in as a node rather than built here, because the
+   * links are computed from the whole page's section availability and
+   * the rail component already owns that logic.
+   */
+  rail?: React.ReactNode;
+  /** The dish's origin record, for the cover's place mark. */
+  coverOrigin?: DishOrigin | null;
   /** True when the dish's claims have not yet been checked against a source. */
   unevidenced?: boolean;
   /** The number of edits, for the provenance line. */
   editCount?: number | null;
   /** The date of the last update, ISO. */
   updatedAt?: string | null;
-}
-
-/**
- * The relationship vocabulary, in the order the reader meets it.
- *
- * "Associated with" is the site's own phrase for a place a dish is
- * connected to. It is deliberately NOT "origin", and NOT "from": most
- * of these dishes have a contested or unrecorded origin, and the line
- * that tells a reader which is which has to be able to say it.
- *
- * The corpus's own relationship values are almost all
- * `legacy_unreviewed` -- the inherited, unreviewed association -- which
- * says what KIND of connection it is not. It maps to the same plain
- * "Associated with", because the honest statement is the connection,
- * and the evidence label beside it carries the doubt.
- */
-const RELATIONSHIP_LABELS: Record<string, string> = {
-  invention: "Associated with",
-  emergence: "Associated with",
-  tradition: "Associated with",
-  community: "Associated with",
-  documentation: "Associated with",
-  spread: "Associated with",
-  presence: "Associated with",
-  legacy_unreviewed: "Associated with",
-};
-
-/**
- * The origin line's wording, by evidence status.
- *
- * The four labels are the site's own (D21-7): Documented, Likely,
- * Disputed, Unverified. Each one gets a sentence that says the same
- * thing in a different way, so the strength of the wording always
- * matches the strength of the evidence.
- */
-function originSentence(status: string | null | undefined): string {
-  switch ((status ?? "").toLowerCase()) {
-    case "documented":
-      return "Its association with this place is documented.";
-    case "likely":
-      return "Its association with this place is likely.";
-    case "disputed":
-      return "Its association with this place is disputed.";
-    case "unverified":
-      return "Its association with this place has not yet been checked against a source.";
-    default:
-      return "Its association with this place has not yet been checked against a source.";
-  }
 }
 
 /**
@@ -151,10 +112,11 @@ export function DishFirstScreen({
   nativeLanguage,
   nativeRtl,
   ingredients,
-  origin,
+  media,
+  rail,
+  coverOrigin,
   unevidenced,
 }: DishFirstScreenProps) {
-  const hasOrigin = Boolean(origin?.name);
   const hasIngredients = Boolean(ingredients && ingredients.length > 0);
 
   return (
@@ -177,10 +139,61 @@ export function DishFirstScreen({
         </p>
       ) : null}
 
+      {/* THE COVER, ON A PHONE (the second review).
+
+        The brief: "Mobile first screen: a compact cover (about 4:3, full
+        width) right after the dish name and native name, then the
+        description, key ingredients and place. A visitor must see the
+        food without scrolling."
+
+        So on a phone the photograph comes THIRD -- after the name and
+        the native-script name -- and before the description. It is the
+        same 4:3 frame the desktop uses, at the full content width, so a
+        390px screen gets a 350x263px photograph.
+
+        On a wide screen the photograph stays BESIDE the title, where the
+        mockup puts it and where it reads best. The cover is therefore
+        rendered TWICE in the markup -- once here for the phone and once
+        in the overview grid for the desktop -- and exactly one of them is
+        visible at any width. The duplication is deliberate and is what
+        keeps the DOM ORDER correct for both: the phone order is
+        name, native name, cover, description; the desktop order is
+        title block beside cover.
+
+        The hidden copy is `display: none`, so it is never painted, never
+        measured and never read by a screen reader -- `aria-hidden` plus
+        `display: none` takes it out of the accessibility tree too. */}
+      <div className="dish-first__cover" aria-hidden="true">
+        <DishCover
+          dishName={dishName}
+          origin={coverOrigin ?? null}
+          media={media ?? []}
+        />
+      </div>
+
       {/* The one-line description. Plain words, no classification
         vocabulary — it says what the dish IS, not what kind of thing
         the site's database thinks it is. */}
       {description ? <p className="dish-first__desc">{description}</p> : null}
+
+      {/* THE RAIL, INSIDE THE FIRST SCREEN (the second review).
+
+        "Rail, mobile: directly after the title block (name, native
+        name, one-line description), sticky from there."
+
+        The title block is the name, the native-script name and the
+        one-line description -- and the rail follows THAT, before the
+        key ingredients and the place. Put the rail after the
+        ingredients instead and it lands at 884px on a 390px screen,
+        just below the fold, which is where the review said it must
+        not be.
+
+        It is rendered HERE, inside the first screen, rather than as
+        a sibling of it, so that its DOM position is exactly where the
+        reader meets it: after the description, before the
+        ingredients. On a wide screen it is a row of links across the
+        content column, under the title and beside the photograph. */}
+      {rail}
 
       {/* The characteristic ingredients — the ones a reader would name
         when identifying the dish. No quantities: a dish is not a
@@ -203,31 +216,23 @@ export function DishFirstScreen({
         </div>
       ) : null}
 
-      {/* The origin line — the place, the kind of association, and how
-        strong the evidence is. It says "associated with", never
-        "invented in": the site's rule is that an association records a
-        connection and does not establish that the dish began there. */}
-      {hasOrigin ? (
-        <p className="dish-first__origin">
-          <span className="dish-first__label">Where it belongs</span>
-          <span className="dish-first__origin-name">{origin!.name}</span>
-          {origin!.relationship ? (
-            <span className="dish-first__origin-rel">
-              {RELATIONSHIP_LABELS[origin!.relationship] ?? "Associated with"}
-            </span>
-          ) : null}
-          <span className="dish-first__origin-note">
-            {originSentence(origin!.status)}
-          </span>
-          {origin!.status ? (
-            <EvidenceLabel
-              evidenceStatus={origin!.status}
-              hasSource={origin!.status === "documented"}
-              subject="association"
-            />
-          ) : null}
-        </p>
-      ) : null}
+      {/* THE PLACE — STATED ONCE, IN THE FACTS TABLE (the second review).
+
+        This used to be its own card: "Where it belongs: Greece ·
+        Unverified", with a sentence saying the association had not been
+        checked. But the FACTS TABLE also carries the place -- "Associated
+        with: No evidence" -- so the page gave two accounts of the same
+        fact, and they contradicted each other.
+
+        ONE ACCOUNT. The place now lives in the facts table alone, where
+        it reads "Greece · Unverified": the place name, and the evidence
+        badge that says how well the record supports it. A bare place
+        name without its badge would read as an established fact, which
+        is the one thing the site's evidence rules forbid.
+
+        The card is gone from the first screen for that reason -- not
+        because the place stopped mattering, but because saying it twice
+        is how a page ends up contradicting itself. */}
 
       {/* The Pool A notice. It is the one thing on the first screen that
         qualifies everything else, so it belongs where the reader meets
