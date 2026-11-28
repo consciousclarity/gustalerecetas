@@ -1,0 +1,96 @@
+name: CI gate
+
+# THE SINGLE REQUIRED CHECK.
+#
+# The owner marks exactly ONE check required: `CI gate`. It is the only
+# required check, and it exists because of a real failure mode.
+#
+# THE PROBLEM IT SOLVES
+# ---------------------
+# `ci.yml` has `paths-ignore` for `**/*.md` and `.hermes/**`, so a
+# DOCS-ONLY pull request produces NO `CI` workflow run at all. The
+# individual CI jobs are therefore never reported for such a PR.
+#
+# If the individual jobs were the required checks, a docs-only PR would
+# wait forever for a check that is never reported. GitHub shows it as
+# "Expected -- Waiting for status to be reported" and there is nothing
+# to wait for.
+#
+# But that creates the opposite trap: a required check that has no run
+# behind it can look like a PR that is merely still waiting. A reviewer
+# reading the branch-protection screen can conclude a PR is clean when
+# NO CI ran at all. That is the exact failure this gate closes.
+#
+# So this is ONE check with TWO rules:
+#
+#   Rule 1: every CI job in the PR's latest CI run PASSED.
+#   Rule 2: the PR touches nothing CI builds -- so CI correctly skipped
+#           it, and there is nothing to wait for.
+#
+# It does NOT require the individual jobs. A docs-only PR skips them,
+# and this gate is the check that stands in for them.
+#
+# IT IS A SEPARATE WORKFLOW FILE ON PURPOSE
+# ------------------------------------------
+# It must run on EVERY pull request, docs-only ones included. The
+# `pull_request` trigger in `ci.yml` carries `paths-ignore`, so a job
+# inside `ci.yml` would be skipped by exactly the pull requests this
+# gate exists to judge. A separate file has its own trigger with no
+# `paths-ignore`, so it always runs.
+#
+# It is also its own file so that it cannot be disabled by an edit to
+# `ci.yml`'s trigger. A pull request that could turn the gate off by
+# editing the workflow that contains the gate would be able to weaken
+# the check that judges it -- the same defect the live-approval gate
+# was written to avoid. See live-approval.yml for the long form of
+# that argument.
+#
+# `pull_request` (not `pull_request_target`): this job reads the PR's
+# changed files and the CI result. It checks out the PR's OWN code and
+# runs the PR's OWN copy of the gate script. That is a real weakness
+# and it is accepted deliberately, for the reason given in the gate
+# script: the alternative (`pull_request_target` with a base-branch
+# checkout) would judge the PR using a script the PR cannot edit --
+# but the CI RESULT it reads would then be the base branch's CI, not
+# the PR's. The owner reviews the diff anyway; this gate exists to
+# stop a PR that never ran CI from looking green, not to be the
+# security boundary. The live-approval gate IS the security boundary
+# for pull requests that touch the live database.
+
+on:
+  pull_request:
+    branches: [main]
+    # NO paths-ignore. This workflow must run on every pull request,
+    # including docs-only ones. That is the whole point.
+
+permissions:
+  contents: read
+  pull-requests: read
+  # Read the CI run and its jobs. No write, no packages.
+  actions: read
+
+# Never cancel this gate. A cancelled gate is a gate that reports
+# nothing, which is the failure mode this exists to prevent.
+concurrency:
+  group: ci-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  ci-gate:
+    name: CI gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decide whether this PR's CI counts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The gate reads the PR's changed files and the CI result.
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python3 scripts/check-ci-gate.py "$PR_NUMBER" --event "$EVENT_NAME"
+
+      - name: The gate's own tests
+        run: bash scripts/test-ci-gate.sh

@@ -194,6 +194,16 @@ jobs:
       - name: Test the workflow-value length guard
         run: bash scripts/test-check-workflow-value-length.sh
 
+      # The CI gate's own tests. The gate is the ONE required check, so
+      # its decision logic must be proven on every PR -- including the
+      # docs-only PRs, where this job is one of the few that runs.
+      #
+      # This asserts the gate's DECISION (which PRs get rule 2) and its
+      # STRUCTURE (it is a separate workflow file with no paths-ignore,
+      # read-only permissions, and never cancelled).
+      - name: The CI gate's own tests
+        run: bash scripts/test-ci-gate.sh
+
       # Seed-data content gate (no DB). SEED_ALLOW_ORPHANS=1 until the
       # dangling DISH_RELATIONS / DISH_LINEAGES cleanup pass — remove the
       # env once SHARED_STATE orphans are fixed so orphan refs fail PRs.
