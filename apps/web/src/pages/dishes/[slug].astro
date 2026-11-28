@@ -7,6 +7,7 @@ import type {
   JourneyLineageLink,
 } from "../../components/DishJourney";
 import { DishMap } from "../../components/DishMap";
+import { DishSectionNav } from "../../components/DishSectionNav";
 import { EditDishButton } from "../../components/EditDishButton";
 import RecipeHub from "../../components/RecipeHub.astro";
 import { RelatedDishes } from "../../components/RelatedDishes";
@@ -29,6 +30,7 @@ import {
 } from "../../lib/locales";
 import { getHubDishSummaries, getHubRecipes } from "../../lib/recipeHubData";
 import type { RecipeSummary } from "../../lib/recipes";
+import { buildSectionLinks } from "../../lib/dishSections";
 import type { DishDetailResponse } from "../../types/dish";
 
 // MapLibre control + popup CSS — required by <DishMap> and journey path map.
@@ -366,6 +368,33 @@ const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
     status: a.evidence?.status,
   }));
 
+/* ── THE SECTION NAV'S LINKS ────────────────────────────────────────────
+ *
+ * The nav is rendered at PAGE level, not inside the overview island, and
+ * that is what makes the sticky rail work.
+ *
+ * `position: sticky` is constrained by the box of the element's
+ * PARENT. Inside the overview island the nav's parent was the
+ * overview grid, which ends where the cover ends -- so after scrolling
+ * 2000px the rail's top was -439px, up and out of sight, and a sticky
+ * element that scrolls away is just an ordinary row of links.
+ *
+ * At page level the nav's parent is the page, which is as tall as the
+ * content, so the rail stays under the header for the whole scroll.
+ *
+ * The LINKS are computed from the same availability flags the overview
+ * uses, so the nav can never point at an anchor the page does not
+ * render. The membership rules are the mockup's; the flags are data. */
+const sectionLinks = buildSectionLinks({
+  hasWhere: atlasPlaces.length > 0 || data?.origin != null,
+  hasHistory: true,
+  hasConnections: true,
+  hasVariants: true,
+  hasIngredients: (data?.ingredients.length ?? 0) > 0,
+  hasRecipes: true,
+  hasSources: true,
+});
+
 const seoTitle = isGeo
   ? data?.dish
     ? `${data.dish.name} — Gustale`
@@ -451,9 +480,19 @@ const servedEnglish =
     >
       {data ? (
         <>
-          {/* Media-first: full-bleed cover + editorial body lead the page.
-          Journey mounts inside DishDetail after the hero / before preparation.
-          Origin map sits below so the first viewport is image + title, not a widget. */}
+          {/* ─── THE OVERVIEW ISLAND ───────────────────────────────────────
+              One island: breadcrumb, eyebrow, name, native name,
+              description, key ingredients, origin statement, facts table,
+              tags, cover, long description, gallery, provenance.
+
+              It is ONE island because the cover belongs BESIDE the title:
+              the mockup puts the photograph in the Overview next to the
+              title and the introduction, and on a wide screen the two
+              sit side by side. Splitting the overview in two to put the
+              nav between them pulled the cover out of that grid, and the
+              photograph dropped below the title. */}
+
+
           <DishDetail
             dish={data.dish}
             origin={data.origin}
@@ -465,6 +504,7 @@ const servedEnglish =
             names={data.names}
             places={atlasPlaces}
             preparations={data.preparations}
+            ingredients={data.ingredients}
             hasWhere={atlasPlaces.length > 0 || data.origin !== null}
             hasHistory={true}
             hasConnections={true}
@@ -474,6 +514,47 @@ const servedEnglish =
             hasSources={true}
             client:load
           />
+
+
+          {/* ─── THE IN-PAGE NAV (WP-C2) ─────────────────────────────────────
+              The mockup's nav: Overview · Where · History · Connections ·
+              Variants · Ingredients · Recipes · Sources.
+
+              THE ORDER is fixed by the mockup. The MEMBERSHIP is data: a
+              section the page does not render gets no link, so the nav can
+              never point at an anchor that is not on the page.
+
+              WHY IT IS HERE, AFTER THE OVERVIEW
+              ----------------------------------
+              The nav is a set of anchor links. It has no state of its own
+              and no reason to be inside the overview's island, and being
+              inside it was the reason it could never stay on screen.
+
+              `position: sticky` is constrained by the box of the element's
+              PARENT. Inside the overview island, the nav's parent was the
+              `<astro-island>` wrapper, whose box ends where the overview
+              ends: measured after 2000px of scroll, the rail's top was
+              -979px -- up and out of sight. A sticky element that scrolls
+              away is just an ordinary row of links.
+
+              Astro renders an island wrapper with `display: contents`, so
+              an island that is a direct child of `<main>` contributes NO
+              box of its own: the nav's parent is `<main>` itself, and
+              `<main>` is as tall as the page. The rail is therefore free
+              to stay pinned for the whole scroll, measured after 2000px
+              at top: 68px, still on screen.
+
+              It sits AFTER the overview so that the DISH NAME comes first:
+              the reader meets the dish, not the navigation. The links are
+              computed above, from the same availability flags the overview
+              uses, so the two can never disagree about which sections the
+              page has. */}
+          <DishSectionNav
+            dishName={data.dish.name}
+            links={sectionLinks}
+            client:load
+          />
+
 
           {/* PLACES & TRADITIONS — the typed associations (P4).
 
