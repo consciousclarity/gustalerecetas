@@ -9,6 +9,13 @@ concurrency:
   group: nightly
   cancel-in-progress: false   # never cancel nightly mid-run; let it finish
 
+# The re-translate job fetches the private repo on the VPS using the
+# auto-issued GITHUB_TOKEN, so it needs `contents: read` explicitly.
+# Without a permissions block the token inherits the repository default,
+# which is not guaranteed to include it.
+permissions:
+  contents: read
+
 env:
   COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
   DATABASE_URL: postgres://gustale:gustale@127.0.0.1:5432/gustale_ci
@@ -335,6 +342,17 @@ jobs:
     # reports and the nightly continues.
     continue-on-error: true
 
+    # The re-translate step needs to fetch the repo checkout on the VPS.
+    # The repo is PRIVATE and the VPS has no SSH key with access to it,
+    # so the fetch needs a credential. It uses the auto-issued
+    # GITHUB_TOKEN, forwarded to the remote script ONLY for the fetch,
+    # and never written to .git/config, to a URL, or to a log.
+    #
+    # The workflow's top-level permissions must include `contents: read`
+    # for this token to be able to read the private repo.
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
     steps:
       - name: Re-translate on the VPS
         uses: appleboy/ssh-action@v1
@@ -343,6 +361,9 @@ jobs:
           username: ${{ secrets.HOSTINGER_USER }}
           key: ${{ secrets.HOSTINGER_SSH_KEY }}
           command_timeout: 40m
+          # Forward GITHUB_TOKEN to the remote script. It is used for the
+          # one `git fetch` below and for nothing else.
+          envs: GITHUB_TOKEN
           script: |
             set -euo pipefail
             BUILD_DIR="${{ vars.GUSTALE_BUILD_DIR || '/home/deploy/gustale-build' }}"
@@ -354,7 +375,28 @@ jobs:
             fi
 
             git config --global --add safe.directory "$BUILD_DIR" 2>/dev/null || true
+            # Authenticated fetch: the repo is private and the VPS has no
+            # SSH key with access to it. The token goes to git as an
+            # http.extraheader for THIS one command, via GIT_CONFIG_*,
+            # which touches no config file on the VPS. It is never put in
+            # the remote URL (it would land in .git/config), never in
+            # `git config --global`, and never echoed.
+            if [ -z "${GITHUB_TOKEN:-}" ]; then
+              echo "::error::GITHUB_TOKEN is not set — cannot fetch the private repo"
+              exit 1
+            fi
+            set +x
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf '%s' "x-access-token:${GITHUB_TOKEN}" | base64 -w0)"
             git -C "$BUILD_DIR" fetch --no-tags --depth=50 origin "$SHA"
+            fetch_rc=$?
+            unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+            set -x
+            if [ "$fetch_rc" -ne 0 ]; then
+              echo "::error::git fetch of $SHA failed (rc=$fetch_rc)"
+              exit "$fetch_rc"
+            fi
             git -C "$BUILD_DIR" checkout --quiet --force "$SHA"
 
             cd "$BUILD_DIR"

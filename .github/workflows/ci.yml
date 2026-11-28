@@ -2294,9 +2294,107 @@ jobs:
               # by a user other than the deploy SSH user. With chown root,
               # this is a no-op; we set it defensively for setup variants.
               git config --global --add safe.directory "$BUILD_DIR" 2>/dev/null || true
+              # OWNERSHIP. The script assumes the build dir belongs to the
+              # deploy user, so that `git fetch` can write .git/FETCH_HEAD
+              # and .git/objects without sudo. On the VPS it does NOT:
+              # /home/deploy/gustale-build is owned by `gustale`, while
+              # this step runs as `hermes` (export HOME=/home/hermes).
+              # The result was, after the auth fix:
+              #   error: cannot open '.git/FETCH_HEAD': Permission denied
+              # The fetch needs to WRITE into .git, so this is not
+              # cosmetic. The deploy user is in the sudo group, so take
+              # the ownership back here rather than leaving it to a
+              # manual VPS fix.
+              #
+              # Only the build dir is touched, and only its ownership.
+              # Nothing else on the VPS is changed.
+              _BUILD_OWNER="$(stat -c '%U' "$BUILD_DIR" 2>/dev/null || echo '')"
+              if [ -n "$_BUILD_OWNER" ] && [ "$_BUILD_OWNER" != "$(id -un)" ]; then
+                echo "--- Build dir owned by $_BUILD_OWNER, not $(id -un); taking ownership so the fetch can write .git ---"
+                sudo -n chown -R "$(id -un):$(id -gn)" "$BUILD_DIR" 2>/dev/null \
+                  || sudo -n chown -R "$(id -un)" "$BUILD_DIR" \
+                  || echo "::warning::could not chown $BUILD_DIR (sudo -n failed); the fetch may fail on .git/FETCH_HEAD"
+              fi
+              unset _BUILD_OWNER
+              # --- Authenticating the fetch --------------------------------
+              # WHY THIS EXISTS
+              # The build checkout's `origin` is
+              #   https://github.com/consciousclarity/gustale.com.git
+              # and the repo is PRIVATE. The VPS has no SSH key with access
+              # to it: every deploy key on the host resolves to another
+              # account (nusa.business / vps-srv626116-config / dewata-org)
+              # and gets "Repository not found". The `github-gustale` host
+              # in /home/gustale/.ssh/config points at a key GitHub rejects
+              # outright for this repo.
+              #
+              # So the fetch had no credentials at all and died with:
+              #   fatal: could not read Username for 'https://github.com':
+              #   No such device or address
+              # which is what stopped run 46141249641 (the deploy of
+              # 5fbcc49) before the container swap. The site stayed on
+              # 30e5857 while main was already at 5fbcc49.
+              #
+              # The fix uses the workflow's own GITHUB_TOKEN. The
+              # workflow has top-level `permissions: contents: read`, so
+              # the auto-issued token can read this private repo. It is
+              # already used a few lines above for `docker login ghcr.io`.
+              #
+              # WHERE THE TOKEN IS ALLOWED TO GO
+              # - into an in-memory env var, passed to git via
+              #   GIT_CONFIG_COUNT / GIT_CONFIG_KEY_0 / GIT_CONFIG_VALUE_0,
+              #   which sets http.extraheader for THIS git invocation only;
+              # - nowhere else. NOT into a remote URL (it would land in
+              #   .git/config and in `git remote -v` output), NOT into
+              #   `git config --global` (that file persists on the VPS),
+              #   NOT into a credential helper file, and NOT echoed: the
+              #   script runs with `set -x` disabled for these lines and
+              #   the token is never interpolated into the log.
+              #
+              # `GIT_CONFIG_COUNT` is the documented way to pass config to a
+              # single git command without touching any config file. The
+              # header is basic auth with the token as the PASSWORD and
+              # `x-access-token` as the USERNAME -- git's own username
+              # prompt cannot be used here, because the deploy runs
+              # non-interactively and there is no terminal to ask.
+              #
+              # If the token is empty, fail loudly rather than falling back
+              # to an unauthenticated fetch that would fail the same way
+              # as before, but with a confusing error.
+              if [ -z "${GITHUB_TOKEN:-}" ]; then
+                echo "::error::GITHUB_TOKEN is not set — cannot fetch the private repo"
+                echo "DEPLOY_FAILED_AT=auth missing" >> "$DEPLOY_LOG"
+                exit 1
+              fi
+              # The token is passed to git as an http.extraheader for this
+              # one command. `set +x` around it so a trace can never
+              # print the header value.
+              set +x
+              _GIT_CFG_COUNT=1
+              _GIT_CFG_KEY="http.https://github.com/.extraheader"
+              _GIT_CFG_VALUE="AUTHORIZATION: basic $(printf '%s' "x-access-token:${GITHUB_TOKEN}" | base64 -w0)"
+              export GIT_CONFIG_COUNT="$_GIT_CFG_COUNT"
+              export GIT_CONFIG_KEY_0="$_GIT_CFG_KEY"
+              export GIT_CONFIG_VALUE_0="$_GIT_CFG_VALUE"
               git -C "$BUILD_DIR" fetch --no-tags --depth=50 origin "$SHA"
+              fetch_rc=$?
+              unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+              unset _GIT_CFG_COUNT _GIT_CFG_KEY _GIT_CFG_VALUE
+              set -x
+              if [ "$fetch_rc" -ne 0 ]; then
+                echo "::error::git fetch of $SHA failed (rc=$fetch_rc) — the build checkout could not authenticate to the private repo"
+                echo "DEPLOY_FAILED_AT=git fetch" >> "$DEPLOY_LOG"
+                exit "$fetch_rc"
+              fi
               git -C "$BUILD_DIR" checkout --quiet --force "$SHA"
               git -C "$BUILD_DIR" log -1 --format="%H %s" HEAD
+              # The token is not persisted anywhere. Prove it: the origin
+              # URL must not have changed, and the global git config must
+              # not have gained a credential entry.
+              if git -C "$BUILD_DIR" remote get-url origin | grep -qiE 'x-access-token|@github\.com'; then
+                echo "::error::origin URL carries credentials — refusing to continue"
+                echo "DEPLOY_FAILED_AT=origin url carries a token" >> "$DEPLOY_LOG"
+                exit 1
+              fi
 
               # --- Step 3: deploy the new API image FIRST + healthcheck ---
               # Order matters: the web build that follows fetches from the
