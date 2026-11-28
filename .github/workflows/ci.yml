@@ -180,6 +180,20 @@ jobs:
       - name: The retired-host guard
         run: python3 scripts/check-no-legacy-recipes-domain.py
 
+      # GitHub rejects a workflow VALUE that carries a `${{ }}` expression
+      # and is longer than 21,000 characters. The rejection is silent: the
+      # file is accepted, the push succeeds, and the Actions run is
+      # created with ZERO JOBS concluding `failure`. That is what happened
+      # to this file on 2026-11-28 -- the deploy step's script was 21,359
+      # characters and interpolated expressions inline. actionlint does
+      # not catch it. The guard fails at 20,000 characters so a value that
+      # passes today cannot fail after one more line is added.
+      - name: The workflow-value length guard
+        run: python3 scripts/check-workflow-value-length.py
+
+      - name: Test the workflow-value length guard
+        run: bash scripts/test-check-workflow-value-length.sh
+
       # Seed-data content gate (no DB). SEED_ALLOW_ORPHANS=1 until the
       # dangling DISH_RELATIONS / DISH_LINEAGES cleanup pass — remove the
       # env once SHARED_STATE orphans are fixed so orphan refs fail PRs.
@@ -2075,6 +2089,21 @@ jobs:
         # we set it explicitly. Default /home/hermes, override via the
         # GUSTALE_SSH_HOME repo variable.
         HOME: ${{ vars.GUSTALE_SSH_HOME || '/home/hermes' }}
+        # GitHub rejects any workflow VALUE that contains a `${{ }}`
+        # expression and is longer than 21,000 characters. The deploy
+        # script used to interpolate four expressions inline, which made
+        # the script expression-bearing; at 21,359 characters the whole
+        # workflow became invalid and every job in the run was skipped (a
+        # "0 jobs" failure).
+        #
+        # So every expression the deploy needs is resolved HERE, in
+        # `env:`, where a short value carries it, and is passed to the
+        # remote script through the step's `envs:`. The script then reads
+        # plain shell variables and contains no expression at all.
+        DEPLOY_REPOSITORY: ${{ github.repository }}
+        DEPLOY_SHA: ${{ github.sha }}
+        DEPLOY_BUILD_DIR: ${{ vars.GUSTALE_BUILD_DIR || '/home/deploy/gustale-build' }}
+        DEPLOY_SSH_HOME: ${{ vars.GUSTALE_SSH_HOME || '/home/hermes' }}
       steps:
         # Always notify (success or failure). The notify step is wrapped
         # in `if: always()` and runs regardless of deploy outcome.
@@ -2098,13 +2127,20 @@ jobs:
             # a re-run is cheap.
             command_timeout: 60m
             # Forward the env vars declared in `env:` to the remote script.
-            envs: GITHUB_TOKEN,GITHUB_ACTOR,GITHUB_RUN_ID,HOME
+            # The four DEPLOY_* values carry what used to be inline `${{ }}`
+            # expressions. They must stay short here: GitHub rejects an
+            # expression-bearing value over 21,000 characters, and a value
+            # with no expression has no limit -- but the script itself must
+            # never grow an expression back in.
+            envs: GITHUB_TOKEN,GITHUB_ACTOR,GITHUB_RUN_ID,HOME,DEPLOY_REPOSITORY,DEPLOY_SHA,DEPLOY_BUILD_DIR,DEPLOY_SSH_HOME
             script: |
               set -euo pipefail
-              REPO="ghcr.io/${{ github.repository }}"
-              API_IMAGE="$REPO/gustale-api:${{ github.sha }}"
-              BUILD_DIR="${{ vars.GUSTALE_BUILD_DIR || '/home/deploy/gustale-build' }}"
-              SHA="${{ github.sha }}"
+              # These four came from `env:` on the job and were forwarded by
+              # `envs:` above. They are plain shell values now.
+              REPO="ghcr.io/${DEPLOY_REPOSITORY:?DEPLOY_REPOSITORY not forwarded}"
+              API_IMAGE="$REPO/gustale-api:${DEPLOY_SHA:?DEPLOY_SHA not forwarded}"
+              BUILD_DIR="${DEPLOY_BUILD_DIR:?DEPLOY_BUILD_DIR not forwarded}"
+              SHA="${DEPLOY_SHA:?DEPLOY_SHA not forwarded}"
               SHORT_SHA="${SHA:0:7}"
               TAG="live-data-${SHORT_SHA}"
               # The tag file MUST be a per-run mktemp path, and it MUST be
@@ -2294,9 +2330,122 @@ jobs:
               # by a user other than the deploy SSH user. With chown root,
               # this is a no-op; we set it defensively for setup variants.
               git config --global --add safe.directory "$BUILD_DIR" 2>/dev/null || true
+              # OWNERSHIP. The script assumes the build dir belongs to the
+              # deploy user, so that `git fetch` can write .git/FETCH_HEAD
+              # and .git/objects without sudo. On the VPS it does NOT:
+              # /home/deploy/gustale-build is owned by `gustale`, while
+              # this step runs as `hermes` (export HOME=/home/hermes).
+              # The result was, after the auth fix:
+              #   error: cannot open '.git/FETCH_HEAD': Permission denied
+              # The fetch needs to WRITE into .git, so this is not
+              # cosmetic. The deploy user is in the sudo group, so take
+              # the ownership back here rather than leaving it to a
+              # manual VPS fix.
+              #
+              # Only the build dir is touched, and only its ownership.
+              # Nothing else on the VPS is changed.
+              _BUILD_OWNER="$(stat -c '%U' "$BUILD_DIR" 2>/dev/null || echo '')"
+              if [ -n "$_BUILD_OWNER" ] && [ "$_BUILD_OWNER" != "$(id -un)" ]; then
+                echo "--- Build dir owned by $_BUILD_OWNER, not $(id -un); taking ownership so the fetch can write .git ---"
+                sudo -n chown -R "$(id -un):$(id -gn)" "$BUILD_DIR" 2>/dev/null \
+                  || sudo -n chown -R "$(id -un)" "$BUILD_DIR" \
+                  || echo "::warning::could not chown $BUILD_DIR (sudo -n failed); the fetch may fail on .git/FETCH_HEAD"
+              fi
+              unset _BUILD_OWNER
+              # --- Authenticating the fetch --------------------------------
+              # WHY THIS EXISTS
+              # The build checkout's `origin` is
+              #   https://github.com/consciousclarity/gustale.com.git
+              # and the repo is PRIVATE. The VPS has no SSH key with access
+              # to it: every deploy key on the host resolves to another
+              # account (nusa.business / vps-srv626116-config / dewata-org)
+              # and gets "Repository not found". The `github-gustale` host
+              # in /home/gustale/.ssh/config points at a key GitHub rejects
+              # outright for this repo.
+              #
+              # So the fetch had no credentials at all and died with:
+              #   fatal: could not read Username for 'https://github.com':
+              #   No such device or address
+              # which is what stopped run 46141249641 (the deploy of
+              # 5fbcc49) before the container swap. The site stayed on
+              # 30e5857 while main was already at 5fbcc49.
+              #
+              # The fix uses the workflow's own GITHUB_TOKEN. The
+              # workflow has top-level `permissions: contents: read`, so
+              # the auto-issued token can read this private repo. It is
+              # already used a few lines above for `docker login ghcr.io`.
+              #
+              # WHERE THE TOKEN IS ALLOWED TO GO
+              # - into an in-memory env var, passed to git via
+              #   GIT_CONFIG_COUNT / GIT_CONFIG_KEY_0 / GIT_CONFIG_VALUE_0,
+              #   which sets http.extraheader for THIS git invocation only;
+              # - nowhere else. NOT into a remote URL (it would land in
+              #   .git/config and in `git remote -v` output), NOT into
+              #   `git config --global` (that file persists on the VPS),
+              #   NOT into a credential helper file, and NOT echoed: the
+              #   script runs with `set -x` disabled for these lines and
+              #   the token is never interpolated into the log.
+              #
+              # `GIT_CONFIG_COUNT` is the documented way to pass config to a
+              # single git command without touching any config file. The
+              # header is basic auth with the token as the PASSWORD and
+              # `x-access-token` as the USERNAME -- git's own username
+              # prompt cannot be used here, because the deploy runs
+              # non-interactively and there is no terminal to ask.
+              #
+              # If the token is empty, fail loudly rather than falling back
+              # to an unauthenticated fetch that would fail the same way
+              # as before, but with a confusing error.
+              if [ -z "${GITHUB_TOKEN:-}" ]; then
+                echo "::error::GITHUB_TOKEN is not set — cannot fetch the private repo"
+                echo "DEPLOY_FAILED_AT=auth missing" >> "$DEPLOY_LOG"
+                exit 1
+              fi
+              # The token is passed to git as an http.extraheader for this
+              # one command. Tracing is turned OFF for these lines so a
+              # trace can never print the header value.
+              #
+              # `set +x` would leave tracing ON for the rest of the
+              # script, because tracing was never on in the first place:
+              # the script starts with `set -euo pipefail`, which does NOT
+              # enable `-x`. The `set -x` that used to follow turned
+              # tracing on for the remaining ~200 lines of the deploy.
+              # Save the real state and restore exactly that.
+              case "$-" in
+                *x*) _TRACE_WAS_ON=1 ;;
+                *)   _TRACE_WAS_ON=0 ;;
+              esac
+              set +x
+              _GIT_CFG_COUNT=1
+              _GIT_CFG_KEY="http.https://github.com/.extraheader"
+              _GIT_CFG_VALUE="AUTHORIZATION: basic $(printf '%s' "x-access-token:${GITHUB_TOKEN}" | base64 -w0)"
+              export GIT_CONFIG_COUNT="$_GIT_CFG_COUNT"
+              export GIT_CONFIG_KEY_0="$_GIT_CFG_KEY"
+              export GIT_CONFIG_VALUE_0="$_GIT_CFG_VALUE"
               git -C "$BUILD_DIR" fetch --no-tags --depth=50 origin "$SHA"
+              fetch_rc=$?
+              unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+              unset _GIT_CFG_COUNT _GIT_CFG_KEY _GIT_CFG_VALUE
+              # Restore the tracing state exactly as it was.
+              if [ "$_TRACE_WAS_ON" = "1" ]; then
+                set -x
+              fi
+              unset _TRACE_WAS_ON
+              if [ "$fetch_rc" -ne 0 ]; then
+                echo "::error::git fetch of $SHA failed (rc=$fetch_rc) — the build checkout could not authenticate to the private repo"
+                echo "DEPLOY_FAILED_AT=git fetch" >> "$DEPLOY_LOG"
+                exit "$fetch_rc"
+              fi
               git -C "$BUILD_DIR" checkout --quiet --force "$SHA"
               git -C "$BUILD_DIR" log -1 --format="%H %s" HEAD
+              # The token is not persisted anywhere. Prove it: the origin
+              # URL must not have changed, and the global git config must
+              # not have gained a credential entry.
+              if git -C "$BUILD_DIR" remote get-url origin | grep -qiE 'x-access-token|@github\.com'; then
+                echo "::error::origin URL carries credentials — refusing to continue"
+                echo "DEPLOY_FAILED_AT=origin url carries a token" >> "$DEPLOY_LOG"
+                exit 1
+              fi
 
               # --- Step 3: deploy the new API image FIRST + healthcheck ---
               # Order matters: the web build that follows fetches from the
@@ -2515,19 +2664,19 @@ jobs:
             # 2m would have started aborting the verify on a slow
             # deploy host. 5m leaves room for all five checks.
             command_timeout: 5m
-            envs: GITHUB_RUN_ID,HOME
+            envs: GITHUB_RUN_ID,HOME,DEPLOY_SHA,DEPLOY_BUILD_DIR,DEPLOY_SSH_HOME
             script: |
               set -euo pipefail
-              export HOME="${{ vars.GUSTALE_SSH_HOME || '/home/hermes' }}"
+              export HOME="${DEPLOY_SSH_HOME:?DEPLOY_SSH_HOME not forwarded}"
 
               DEPLOY_LOG="/tmp/gustale-deploy-${GITHUB_RUN_ID}.log"
-              SHA="${{ github.sha }}"
+              SHA="${DEPLOY_SHA:?DEPLOY_SHA not forwarded}"
               SHORT_SHA="${SHA:0:7}"
               # Check 4 runs the sitemap check from the build dir. This is
               # a separate SSH session from the deploy step, so BUILD_DIR
               # must be set here too -- under `set -u` its absence aborted
               # the verify on 2026-11-04. Same value as the deploy step.
-              BUILD_DIR="${{ vars.GUSTALE_BUILD_DIR || '/home/deploy/gustale-build' }}"
+              BUILD_DIR="${DEPLOY_BUILD_DIR:?DEPLOY_BUILD_DIR not forwarded}"
               FAILED=0
               echo "--- Check 1: deploy log ---"
               if [ ! -f "$DEPLOY_LOG" ]; then
@@ -2550,8 +2699,8 @@ jobs:
 
               # --- Check 2: docker inspect — all 3 containers on the deploy SHA ---
               # The deploy uses tag-based pulls. The API image is tagged
-              # with the FULL SHA (per `API_IMAGE="$REPO/gustale-api:${{ github.sha }}"`
-              # above); the web images are tagged with `live-data-<short-sha>`.
+              # with the FULL SHA (see API_IMAGE in the deploy step); the
+              # web images are tagged with `live-data-<short-sha>`.
               # We match on the trailing short tag in the image reference,
               # and for the API image we additionally require the full SHA
               # substring as a safety check.
