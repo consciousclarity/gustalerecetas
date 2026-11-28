@@ -214,7 +214,7 @@ implication, not just a schema one.
 | 0061 applied | **no** — and it does not need to be, for 0062 to be correct |
 | 0061 ↔ 0062 dependency | **none** — 0062 is additive and self-contained |
 | backup before the apply | **yes**, `gustale-backup.service` success, restore verified |
-| 0062's file in the public repo | **yes**, byte-identical to what was applied |
+| 0062's file in the code repo | **yes**, byte-identical to what was applied |
 
 ---
 

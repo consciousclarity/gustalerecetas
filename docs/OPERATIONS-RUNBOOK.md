@@ -477,7 +477,7 @@ ls -l /etc/systemd/system/gustale-rebuild-web.service \
 context: `.hermes/SHARED_STATE.md`, `.hermes/TASKS.md`, `.hermes/RULES.md`,
 `.hermes/KANBAN.md`, and the reports.
 
-**The branch is `state`, not `main`.** `CLAUDE.md` in the public repo states it
+**The branch is `state`, not `main`.** `CLAUDE.md` in this repo states it
 explicitly, and the workflow is:
 
 ```bash
@@ -501,8 +501,12 @@ returns 404, and the deploy key cannot authenticate (`could not read Username fo
 Alejandro can, with his own credentials.
 
 This is deliberate separation, not an oversight: it is what keeps shared agent context
-out of a **public** repository. A branch of a public repository is public; the
-repository's visibility is what makes it private.
+out of the code repository. A branch of a public repository is public; the
+repository's visibility is what makes it private. `consciousclarity/gustale.com`
+became private on 2026-11-21, so the code repository no longer needs the
+`gustale-state` separation to stay unreadable by the internet -- but the
+separation still holds, because it keeps the two agents' shared state out
+of the code history.
 
 ## 18. Where the long-form material lives
 

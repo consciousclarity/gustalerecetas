@@ -377,7 +377,7 @@ the pg0 instance accepts the `hindsight` role's own credentials, and
 ```bash
 # ON THE VPS — the source instance
 # Read the pg0 instance's own credentials from its instance.json rather
-# than typing them here -- this document is in a PUBLIC repo.
+# than typing them here -- this document is in a private repo.
 PG0=/home/hermes/.pg0/instances/hindsight/instance.json
 export HINDSIGHT_API_DATABASE_URL="postgresql://$(python3 -c "import json;d=json.load(open('$PG0'));print(d['username']+':'+d['password'])")@127.0.0.1:$(python3 -c "import json;print(json.load(open('$PG0'))['port'])")/hindsight"
 
