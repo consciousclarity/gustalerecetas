@@ -209,7 +209,7 @@ implication, not just a schema one.
 | 0056 applied | **no** — and it does not need to be, for 0057 to be correct |
 | 0056 ↔ 0057 dependency | **none** — 0057 is additive and self-contained |
 | backup before the apply | **yes**, `gustale-backup.service` success, restore verified |
-| 0057's file in the public repo | **yes**, byte-identical to what was applied |
+| 0057's file in the code repo | **yes**, byte-identical to what was applied |
 
 ---
 

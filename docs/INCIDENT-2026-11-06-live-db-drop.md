@@ -422,7 +422,12 @@ that was being checked.**
    on `shared-postgres`, ever — not for a test, not for a diagnostic, not
    with any environment variable set. The rule is written in the private
    state repo (`.hermes/RULES.md`) and, so that it is readable by anyone
-   working in the public repo, in `docs/DATABASE-SAFETY.md`.
+   working in this repo, in `docs/DATABASE-SAFETY.md`.
+
+   This repo was PUBLIC when the incident was written, and the rule was
+   written that way on purpose: a rule that only exists in a private
+   repository protects nobody who cannot read it. That is still true,
+   and it is now stronger: this repo is private too.
 
 Until those land, the rules in force are:
 
