@@ -2695,11 +2695,39 @@ h4 {
   }
 }
 
-/* The headings the rail links to clear BOTH sticky bars. */
+/* THE HEADINGS THE RAIL LINKS TO, CLEARING THE STICKY BARS.
+ *
+ * There are TWO sticky bars on a phone, and they stack:
+ *
+ *     the site header        0 .. 68px
+ *     the section rail      68 .. 119px
+ *
+ * The old rule said 68px, which cleared the header and nothing else,
+ * so clicking "Where" put the "Where it belongs" heading exactly
+ * under the rail -- the reader landed on the section and could not
+ * see its name. Measured at 390px: where-heading at top=68, the rail
+ * at 68..119. The heading was behind the rail.
+ *
+ * So the offset is the header PLUS the rail, and the rail's height
+ * is a token because it is measured in one place and used in two. */
+:root {
+  --nav-h: 68px;
+  --rail-h: 52px;
+}
 @media (max-width: 860px) {
   .dish-section[id],
   [id$="-heading"] {
-    scroll-margin-top: 68px;
+    scroll-margin-top: calc(var(--nav-h) + var(--rail-h) + var(--space-4));
+  }
+}
+/* Above 860px the rail is NOT sticky -- it scrolls away with the
+ * title block -- so only the site header stands between the reader
+ * and the heading. It is 68px there too, and the heading needs to
+ * clear it. */
+@media (min-width: 861px) {
+  .dish-section[id],
+  [id$="-heading"] {
+    scroll-margin-top: calc(var(--nav-h) + var(--space-4));
   }
 }
 

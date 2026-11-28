@@ -160,10 +160,18 @@ export function DishFirstScreen({
         name, native name, cover, description; the desktop order is
         title block beside cover.
 
-        The hidden copy is `display: none`, so it is never painted, never
-        measured and never read by a screen reader -- `aria-hidden` plus
-        `display: none` takes it out of the accessibility tree too. */}
-      <div className="dish-first__cover" aria-hidden="true">
+        The hidden copy is `display: none`, so it is never painted and
+        never measured -- and `display: none` already takes an element
+        out of the accessibility tree, which is why NEITHER copy needs
+        `aria-hidden`.
+
+        This copy used to carry `aria-hidden="true"`, on the reasoning
+        that it was "the hidden copy". It was the opposite: this is the
+        PHONE's copy, and it is the one that is painted at 390px. The
+        photograph, its alt text and its credit and licence were all
+        invisible to a screen reader on a phone, and axe could not see
+        it, because `aria-hidden` on an image is not a violation. */}
+      <div className="dish-first__cover">
         <DishCover
           dishName={dishName}
           origin={coverOrigin ?? null}
