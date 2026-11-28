@@ -65,6 +65,23 @@ const FAMILIES = [
     "Noto+Sans+Devanagari:wght@400;500;700",
     "Devanagari — hi",
   ],
+  // The three faces below were added for the native-script names on the
+  // dish page (Phase 1). A dish's own name is written in its own script,
+  // and a name in a script no face covers renders as tofu boxes.
+  //
+  //   Thai   — the native name of a Thai dish
+  //   Korean — the native name of a Korean dish
+  //   Greek  — ALREADY covered: "Noto Sans" and "Noto Serif" each carry
+  //            a Greek subset (U+0370-03FF). What Greek was missing was
+  //            the FALLBACK in the Latin stacks -- see the --noto-latin
+  //            and --display stacks in global.css.
+  //
+  // Noto Sans TC is the traditional-Chinese face; "Noto Sans SC" only
+  // covers simplified, and a traditional name in a simplified face is
+  // not reliably correct.
+  ["Noto Sans Thai", "Noto+Sans+Thai:wght@400;500;700", "Thai — native names"],
+  ["Noto Sans KR", "Noto+Sans+KR:wght@400;500;700", "Hangul — native names"],
+  ["Noto Sans TC", "Noto+Sans+TC:wght@400;500;700", "Traditional Chinese"],
 ];
 
 async function exists(path) {

@@ -6,6 +6,7 @@ import {
 import { selectDishHeroMedia } from "../lib/dishMedia";
 import { buildSectionLinks, DISH_SECTION_IDS } from "../lib/dishSections";
 import { filterHref, type PathPageSlugs } from "../lib/filterPages";
+import { isPreparedComponent } from "../lib/preparedComponents";
 import type {
   DishCategory,
   DishDetailCore,
@@ -18,6 +19,7 @@ import type {
 } from "../types/dish";
 import { DishCover } from "./DishCover";
 import { DishFactsTable } from "./DishFactsTable";
+import { DishFirstScreen } from "./DishFirstScreen";
 import { DishGallery } from "./DishGallery";
 import { DishSectionNav } from "./DishSectionNav";
 import { EvidenceLabel } from "./EvidenceLabel";
@@ -72,6 +74,23 @@ export interface DishDetailProps {
    * promises the ingredients the dish is built FROM.
    */
   preparations?: DishPreparation[];
+  /**
+   * The dish's ingredients, for the first screen's key-ingredient strip.
+   *
+   * They carry NO QUANTITIES: a dish page says what a dish IS made of,
+   * and a quantity belongs to a recipe. The strip shows the ingredients
+   * a reader would name to identify the dish.
+   *
+   * The taxonomy CATEGORY comes along because it is what tells a
+   * prepared component from a raw ingredient (D21-10). A prepared
+   * component is listed once, under "Prepared components", so it must
+   * not also appear in this strip.
+   */
+  ingredients?: Array<{
+    name: string;
+    slug: string;
+    category?: string | null;
+  }>;
 
   // ── The nav's flags ────────────────────────────────────────────────
   //
@@ -123,6 +142,7 @@ export function DishDetail({
   names = [],
   places = [],
   preparations = [],
+  ingredients = [],
   hasWhere = false,
   hasHistory = false,
   hasConnections = false,
@@ -298,6 +318,38 @@ export function DishDetail({
   const nativeName = ownName?.name;
   const nativeLanguage = ownName?.language;
 
+  // A right-to-left script needs `dir="rtl"`, or the line's punctuation
+  // lands on the wrong side. Arabic, Hebrew, Persian and Urdu are the
+  // scripts the corpus holds names in.
+  const RTL_LANGUAGES = new Set([
+    "ar",
+    "he",
+    "fa",
+    "ur",
+    "ps",
+    "sd",
+    "ug",
+    "yi",
+  ]);
+  const nativeRtl = nativeLanguage
+    ? RTL_LANGUAGES.has(nativeLanguage.toLowerCase())
+    : false;
+
+  // THE KEY INGREDIENTS -- the first screen's ingredient strip.
+  //
+  // These are the ingredients a reader would NAME to identify the
+  // dish. The full list is in the Ingredients section; this is the
+  // short form, so it is capped at six and it carries NO QUANTITIES --
+  // a dish page says what a dish is made of, and a quantity belongs to
+  // a recipe.
+  //
+  // It takes the RAW ingredients, for the same reason the Ingredients
+  // section does (D21-10): a prepared component is listed once, under
+  // "Prepared components", so it must not also appear in this strip.
+  const keyIngredients = ingredients
+    .filter((ing) => !isPreparedComponent(ing))
+    .slice(0, 6);
+
   // The in-page nav. The ORDER is the mockup's; the MEMBERSHIP is data —
   // a section the page does not render gets no link, so the nav can
   // never point at an anchor that is not on the page.
@@ -432,58 +484,42 @@ export function DishDetail({
             </h1>
 
             {/*
-              THE NAME THE DISH CARRIES AT HOME (D21-13).
+              THE FIRST SCREEN.
 
-              The blueprint: "The native-script name sits under the H1
-              (moussaka: μουσακάς) and is included in 'Also called'."
+              The name, the native-script name, the one-line description,
+              the key ingredients and the origin statement are ONE block,
+              and they are the block the reader meets first.
 
-              So the H1 is the name the site knows the dish by, and
-              immediately under it is the name it has in its own
-              language, in that language's script.
+              Measured on `origin/main` at 390x844, the H1 started at
+              566px and the facts table at 826px -- the dish's name was
+              two thirds of the way down the first screen, behind a
+              full-width photograph and its caption and licence line,
+              and the origin was one row of a five-row table below the
+              fold.
 
-              It is shown ONLY when the dish really has a name in its
-              own language. Where the data has no such name -- which
-              is the gap D21-13 names, and which the corpus still has
-              for about a dish in five -- nothing is shown here. A
-              transliteration would be a guess, and a guess printed
-              under the title reads as the authoritative name.
+              So the block moved out of the header and into its own
+              component, which renders the six items in the order a
+              reader asks them. The native-script name keeps its rule:
+              it appears only when the record supports it, because a
+              transliteration printed under the title reads as the
+              authoritative name.
             */}
-            {nativeName ? (
-              <p className="rec-native-name" lang={nativeLanguage}>
-                {nativeName}
-              </p>
-            ) : null}
+            <DishFirstScreen
+              dishName={dish.name}
+              description={dish.description}
+              nativeName={nativeName}
+              nativeLanguage={nativeLanguage}
+              nativeRtl={nativeRtl}
+              ingredients={keyIngredients}
+              media={media}
+              rail={
+                <DishSectionNav dishName={dish.name} links={sectionLinks} />
+              }
+              coverOrigin={origin}
+              unevidenced={unevidenced}
+            />
 
-            {dish.description && (
-              <p className="rec-intro">{dish.description}</p>
-            )}
-
-            {/* The Pool A publication badge. A dish that is published and
-              classified but whose claims are not yet evidenced says so,
-              visibly, next to the prose it applies to. The notice is
-              text, not colour alone — WCAG 1.4.1. */}
-            {unevidenced && (
-              <p className="rec-evidence" role="note">
-                {/* THE EVIDENCE LABEL — the shared badge. This used to
-                  print the raw database value "unevidenced", while the
-                  journey printed "Possible" and "Parallel tradition"
-                  for the same underlying state. Two vocabularies for
-                  one thing. Now it is the site's four labels.
-
-                  The sentence below is the meaning of the label, and it
-                  says it in the site's own words. */}
-                <EvidenceLabel
-                  evidenceStatus="unevidenced"
-                  hasSource={false}
-                  subject="claim"
-                />
-                <span className="rec-evidence__text">
-                  This dish was found through Wikipedia and is classified, but
-                  its claims have not yet been checked against a source. Treat
-                  the details as a starting point, not as settled fact.
-                </span>
-              </p>
-            )}
+            {/* ─── The facts table (WP-C2) ──────────────────────────────── */}
 
             {/*
                 NO BYLINE, NO VIEW COUNT (D21-8).
@@ -532,18 +568,6 @@ export function DishDetail({
             picks the 800w file on a phone. */}
           <DishCover dishName={dish.name} origin={origin} media={media} />
         </div>
-
-        {/* ─── The in-page nav (WP-C2) ─────────────────────────────────── */}
-        {/* The mockup's nav: Overview · Where · History · Connections ·
-            Variants · Ingredients · Recipes · Sources.
-
-            The ORDER is fixed by the mockup. The MEMBERSHIP is data: a
-            section the page does not render gets no link, so the nav can
-            never point at an anchor that is not on the page.
-
-            It is rendered on the server, inside the overview island, so
-            it costs no extra JavaScript. */}
-        <DishSectionNav dishName={dish.name} links={sectionLinks} />
         {/* ─── Full description ──────────────────────────────────────────── */}
         {dish.longDescription && (
           <section
@@ -604,10 +628,20 @@ export function DishDetail({
               produces, and printing them on a public page tells the
               reader that a dish has been touched twice without
               saying whether either touch improved it.
+
+              The footer's third line was "Last updated
+              2026-11-20". That moved UP, to the edit line directly
+              above the sources -- see DishContentSections. A date
+              buried at the bottom of the page, below every source
+              citation, is the one place nobody looks for it, and it
+              was the only thing on the page that said when the entry
+              was last touched.
+
+              So the footer now ends with the licence line. It has
+              nothing left to say, which is correct: a footer that
+              says nothing is better than a footer that says
+              something nobody asked for.
           */}
-          <div className="muted">
-            Last updated {new Date(dish.updatedAt).toISOString().slice(0, 10)}
-          </div>
         </footer>
       </div>
     </article>

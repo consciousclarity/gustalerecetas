@@ -174,6 +174,34 @@ function EvidenceBadge({ association }: { association: AtlasAssociation }) {
 }
 
 /**
+ * THE RELATIONSHIP LABEL, OR NOTHING.
+ *
+ * The row used to print the relationship kind AND the evidence badge
+ * side by side, and for a legacy row those were the same statement
+ * twice:
+ *
+ *     Ottoman Empire   Unverified association   (Unverified)
+ *
+ * "Unverified association" and "Unverified" are two vocabularies for
+ * one fact, printed in two styles, in the same line. The brief asks
+ * for ONE notice: the reader should be told once that this row has
+ * no source behind it.
+ *
+ * So the relationship label is printed only when it says something
+ * the evidence badge does not. "Historical emergence" and "Established
+ * tradition" are claims about how the record came to hold the row --
+ * they stay. "Unverified association" says exactly what the badge
+ * says, so it goes, and the badge carries the notice alone.
+ */
+function relationshipAddsSomething(relationship?: string): boolean {
+  return (
+    !!relationship &&
+    relationship !== "legacy_unreviewed" &&
+    !relationshipLabel(relationship)?.toLowerCase().includes("unverified")
+  );
+}
+
+/**
  * One association, rendered.
  *
  * A COMMUNITY is not a place and is not rendered as one: a tradition or
@@ -203,9 +231,11 @@ function AssociationRow({ association }: { association: AtlasAssociation }) {
             {association.placeEntityType}
           </span>
         ) : null}
-        <span className="atlas-association__relationship">
-          {relationshipLabel(association.relationship)}
-        </span>
+        {relationshipAddsSomething(association.relationship) ? (
+          <span className="atlas-association__relationship">
+            {relationshipLabel(association.relationship)}
+          </span>
+        ) : null}
       </div>
       <EvidenceBadge association={association} />
       {/*

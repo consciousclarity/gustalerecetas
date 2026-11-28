@@ -102,13 +102,54 @@ export function DishContentSections({
   // ── Ingredients + Recipes ───────────────────────────────────────────────
   const hasIngredients = ingredients.length > 0;
 
-  // The PREPARED COMPONENTS: the ingredients that are themselves made.
-  // See lib/preparedComponents.ts for why this is not the preparation
-  // method.
+  // THE INGREDIENTS, SPLIT BY KIND (the second review, D21-10).
+  //
+  // "Ingredients: no quantities ("500 Béchamel sauce"), and a prepared
+  // component is listed once (D21-10)."
+  //
+  // The page printed the béchamel TWICE -- once in the main ingredient
+  // list and once under "Prepared components" -- and the second copy
+  // carried a QUANTITY ("500 g Béchamel sauce"), which is how an
+  // ingredient list turns into half a recipe.
+  //
+  // So:
+  //
+  //   1. NO QUANTITIES anywhere in the ingredient lists. A dish page
+  //      says what a dish is made of; the quantity belongs to the
+  //      recipe, which has its own section.
+  //
+  //   2. EACH INGREDIENT APPEARS ONCE. A prepared component is a
+  //      KIND of ingredient, not a second ingredient, so it is listed
+  //      ONLY under "Prepared components" and is taken OUT of the main
+  //      list. The main list holds the raw ingredients; the prepared
+  //      list holds the ones that are themselves made.
+  //
+  // Both lists are the SAME list, partitioned -- never a copy. A dish
+  // with no prepared components simply has no second list, and the
+  // heading does not appear.
   const components = preparedComponents(ingredients);
+  const componentIds = new Set(components.map((c) => c.ingredientId));
+  const plainIngredients = ingredients.filter(
+    (ing) => !componentIds.has(ing.ingredientId),
+  );
 
   // ── Sources ─────────────────────────────────────────────────────────────
   const hasSources = sources.length > 0;
+
+  // THE EDIT LINE'S THREE PARTS (the second review, D21-8).
+  //
+  // "Edited by Alejandro · N edits · last updated YYYY-MM-DD"
+  //
+  // Each part is taken from the record and is OMITTED when the record
+  // does not carry it. The date is always there -- it is the one thing
+  // every record has -- and the name and the count are printed only
+  // when they are real. An entry with no editor is not "edited by
+  // anyone", and saying so would be a false claim.
+  const editedBy = dish.lastEditedBy?.displayName?.trim() || null;
+  const editCount = typeof dish.editCount === "number" ? dish.editCount : null;
+  const updatedOn = dish.updatedAt
+    ? new Date(dish.updatedAt).toISOString().slice(0, 10)
+    : null;
 
   return (
     <>
@@ -229,7 +270,7 @@ export function DishContentSections({
                 the ingredient; everything else belongs to the recipe.
             */}
             <div className="ing-list">
-              {ingredients.map((ing) => (
+              {plainIngredients.map((ing) => (
                 <div className="ing" key={ing.ingredientId}>
                   <span className="qty">{ing.name}</span>
                 </div>
@@ -254,14 +295,22 @@ export function DishContentSections({
             {components.length > 0 && (
               <>
                 <h3 className="col-h col-h--sub">Prepared components</h3>
+                {/* NO QUANTITIES, AND NO DUPLICATES (D21-10).
+
+                    This list used to print the quantity -- "500 g
+                    Béchamel sauce" -- and it repeated ingredients that
+                    were already in the list above, so the béchamel
+                    appeared twice on the page.
+
+                    Now it prints the NAME only. A dish page is not a
+                    recipe, and the quantity belongs to the recipe; and
+                    a prepared component is a kind of ingredient rather
+                    than a second one, so it is listed HERE and taken
+                    out of the main list. */}
                 <div className="ing-list">
                   {components.map((c) => (
                     <div className="ing" key={c.ingredientId}>
-                      <span className="qty">
-                        {c.quantity ?? ""}
-                        {c.quantity ? " " : ""}
-                        {c.name}
-                      </span>
+                      <span className="qty">{c.name}</span>
                     </div>
                   ))}
                 </div>
@@ -297,6 +346,50 @@ export function DishContentSections({
         className="dish-content__section dish-sources-block"
         aria-labelledby={DISH_SECTION_IDS.sources}
       >
+        {/* THE EDIT LINE, DIRECTLY ABOVE THE SOURCES (D21-8).
+
+        "Last updated" used to sit in the FOOTER, at the very bottom of
+        the page, below the sources. That is the one place on the page
+        where nobody looks for it, and it made the only thing a reader
+        can use about the entry's history the hardest thing to find.
+
+        So it moves up, to the line that says who last touched this
+        page -- and it says the WHOLE thing in one line:
+
+            Edited by Alejandro · 3 edits · last updated 2026-11-28
+
+        The editor's name comes from `lastEditedBy`, and the edit count
+        from the record's own counter. Both are omitted rather than
+        guessed when the record does not carry them: a line that said
+        "Edited by an unknown editor" would be a false claim, and an
+        entry that has never been edited is not "edited by" anyone.
+
+        It is ONE line, above the source list, because that is where
+        the reader is when they ask "can I trust this?" -- they have
+        just read the claims and are about to look for what backs
+        them.
+        */}
+        <p className="dish-edit-line">
+          {editedBy ? (
+            <span className="dish-edit-line__editor">Edited by {editedBy}</span>
+          ) : null}
+          {editedBy && editCount !== null ? (
+            <span className="dish-edit-line__sep" aria-hidden="true">
+              {" · "}
+            </span>
+          ) : null}
+          {editCount !== null ? (
+            <span className="dish-edit-line__count">
+              {editCount} {editCount === 1 ? "edit" : "edits"}
+            </span>
+          ) : null}
+          {(editedBy || editCount !== null) && (
+            <span className="dish-edit-line__sep" aria-hidden="true">
+              {" · "}
+            </span>
+          )}
+          <span className="dish-edit-line__date">last updated {updatedOn}</span>
+        </p>
         <h2 id={DISH_SECTION_IDS.sources}>Sources</h2>
         {hasSources ? (
           <>

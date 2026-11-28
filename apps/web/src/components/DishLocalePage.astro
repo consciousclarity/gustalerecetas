@@ -1,6 +1,8 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import {
+  type AtlasResponse,
+  getDishAtlas,
   getDishDetail,
   getDishJourney,
   getDishRelations,
@@ -8,12 +10,15 @@ import {
 } from "../lib/api";
 import { buildAbort, isApiNotFound } from "../lib/buildFailure";
 import { buildLocales } from "../lib/buildScope";
+import { buildSectionLinks } from "../lib/dishSections";
 import { getFilterPageIndex, pathPageSlugs } from "../lib/filterPages";
 import { type CoreLocale, dishUrl, hreflangAlternates } from "../lib/locales";
 import type { DishDetailResponse } from "../types/dish";
+import AtlasPlaces from "./AtlasPlaces";
 import { DishContentSections } from "./DishContentSections";
 import { DishDetail } from "./DishDetail";
 import type { JourneyBeat } from "./DishJourney";
+import { DishSectionNav } from "./DishSectionNav";
 import { EditDishButton } from "./EditDishButton";
 import { RelatedDishes } from "./RelatedDishes";
 
@@ -73,6 +78,32 @@ try {
   journeyStatus = "unavailable";
 }
 
+// ── The atlas places, for the "Where it belongs" section ──────────────
+//
+// The default-locale page fetches the dish's atlas associations and
+// renders them under one heading. A localised page that omits the
+// section entirely would offer a RAIL LINK to an anchor the page does
+// not render -- a nav that promises something and delivers nothing.
+//
+// `null` means "not fetched", which is DIFFERENT from an empty list:
+// an empty list claims the dish has no place associations.
+let atlasData: AtlasResponse | null = null;
+try {
+  atlasData = await getDishAtlas(slug);
+} catch {
+  atlasData = null;
+}
+
+// The typed place associations, in the same shape the overview's
+// facts table wants.
+const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
+  .filter((a) => a.entityKind === "place" && a.name)
+  .map((a) => ({
+    name: a.name as string,
+    relationship: a.relationship,
+    status: a.evidence?.status,
+  }));
+
 // ── The relations, for the Connections block ───────────────────────────
 //
 // `null` means "not fetched", which is DIFFERENT from `[]` — an empty
@@ -116,6 +147,25 @@ const alternates = hreflangAlternates(slug, BUILD_LOCALES, origin);
 // showing English — and the ADR says to SAY SO, not to swap silently.
 const servedEnglish =
   data !== null && data.requestedLocale !== data.locale && data.locale === "en";
+
+// ── THE IN-PAGE NAV ────────────────────────────────────────────────────
+//
+// The same rail the default-locale dish page carries, built from the
+// same availability flags, so a localised page is not a DIFFERENT page.
+// The membership rules are the mockup's; the flags are data.
+//
+// The locale page has no atlas places, so "Where it belongs" rests on
+// the dish's own origin -- which is exactly the rule the default page
+// uses when it has no places either.
+const sectionLinks = buildSectionLinks({
+  hasWhere: atlasPlaces.length > 0 || data?.origin != null,
+  hasHistory: true,
+  hasConnections: true,
+  hasVariants: true,
+  hasIngredients: (data?.ingredients.length ?? 0) > 0,
+  hasRecipes: true,
+  hasSources: true,
+});
 
 // ── SEO ────────────────────────────────────────────────────────────────
 const seoTitle = data?.dish
@@ -163,8 +213,8 @@ const localeUrls = Object.fromEntries(
         unevidenced={data.unevidenced}
         dimensions={data.dimensions}
         names={data.names}
-        places={[]}
-        hasWhere={data.origin !== null}
+        places={atlasPlaces}
+        hasWhere={atlasPlaces.length > 0 || data.origin !== null}
         hasHistory={true}
         hasConnections={true}
         hasVariants={true}
@@ -172,8 +222,44 @@ const localeUrls = Object.fromEntries(
         hasRecipes={true}
         hasSources={true}
         pathPages={pathPages}
+        ingredients={data.ingredients}
+        preparations={data.preparations ?? []}
         client:load
       />
+
+      {/* THE IN-PAGE NAV (WP-C2) — the same rail, in the same place.
+
+          It sits AFTER the overview, as a direct child of <main>, so the
+          DISH NAME comes first and the rail is free to stay pinned for
+          the whole scroll: `position: sticky` is constrained by the box
+          of the element's PARENT, and an Astro island wrapper renders
+          with `display: contents`, contributing no box of its own. The
+          parent is therefore <main>, which is as tall as the page. */}
+      <DishSectionNav
+        dishName={data.dish.name}
+        links={sectionLinks}
+        client:load
+      />
+
+      {/* "Where it belongs" (WP-C2) — the same section, under the same
+          heading and the same anchor the default-locale page uses, so
+          the rail's link resolves here too. */}
+      <div class="wrap">
+        <section aria-labelledby="where-heading" class="dish-where">
+          <h2 id="where-heading">Where it belongs</h2>
+          <p class="sub dish-where__lede">
+            The places this dish is associated with, and what kind of
+            association each one is.
+          </p>
+          <AtlasPlaces
+            slug={data.dish.slug}
+            dishName={data.dish.name}
+            initialData={atlasData}
+            origin={data.origin}
+            client:visible
+          />
+        </section>
+      </div>
 
       {/* THE CONTENT SECTIONS (WP-C2) — the same sections the default
       locale's dish page renders, in the same order, so a localised page
