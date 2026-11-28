@@ -350,8 +350,15 @@ jobs:
     #
     # The workflow's top-level permissions must include `contents: read`
     # for this token to be able to read the private repo.
+    #
+    # GitHub rejects any workflow VALUE that contains a `${{ }}` expression
+    # and is longer than 21,000 characters. The expressions the script
+    # needs are resolved here, in `env:`, and passed to the remote script
+    # through the step's `envs:` — so the script carries no expression.
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      NIGHTLY_SHA: ${{ github.sha }}
+      NIGHTLY_BUILD_DIR: ${{ vars.GUSTALE_BUILD_DIR || '/home/deploy/gustale-build' }}
 
     steps:
       - name: Re-translate on the VPS
@@ -363,11 +370,14 @@ jobs:
           command_timeout: 40m
           # Forward GITHUB_TOKEN to the remote script. It is used for the
           # one `git fetch` below and for nothing else.
-          envs: GITHUB_TOKEN
+          #
+          # NIGHTLY_SHA and NIGHTLY_BUILD_DIR carry what used to be inline
+          # `${{ }}` expressions in the script.
+          envs: GITHUB_TOKEN,NIGHTLY_SHA,NIGHTLY_BUILD_DIR
           script: |
             set -euo pipefail
-            BUILD_DIR="${{ vars.GUSTALE_BUILD_DIR || '/home/deploy/gustale-build' }}"
-            SHA="${{ github.sha }}"
+            BUILD_DIR="${NIGHTLY_BUILD_DIR:?NIGHTLY_BUILD_DIR not forwarded}"
+            SHA="${NIGHTLY_SHA:?NIGHTLY_SHA not forwarded}"
 
             if [ ! -d "$BUILD_DIR/.git" ]; then
               echo "::error::no git checkout at $BUILD_DIR"
@@ -385,6 +395,19 @@ jobs:
               echo "::error::GITHUB_TOKEN is not set — cannot fetch the private repo"
               exit 1
             fi
+            # Tracing is turned OFF for these lines so a trace can never
+            # print the header value.
+            #
+            # `set +x` would leave tracing ON for the rest of the script,
+            # because tracing was never on in the first place: the script
+            # starts with `set -euo pipefail`, which does NOT enable `-x`.
+            # The `set -x` that used to follow turned tracing on for the
+            # rest of the nightly. Save the real state and restore exactly
+            # that.
+            case "$-" in
+              *x*) _TRACE_WAS_ON=1 ;;
+              *)   _TRACE_WAS_ON=0 ;;
+            esac
             set +x
             export GIT_CONFIG_COUNT=1
             export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
@@ -392,7 +415,11 @@ jobs:
             git -C "$BUILD_DIR" fetch --no-tags --depth=50 origin "$SHA"
             fetch_rc=$?
             unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
-            set -x
+            # Restore the tracing state exactly as it was.
+            if [ "$_TRACE_WAS_ON" = "1" ]; then
+              set -x
+            fi
+            unset _TRACE_WAS_ON
             if [ "$fetch_rc" -ne 0 ]; then
               echo "::error::git fetch of $SHA failed (rc=$fetch_rc)"
               exit "$fetch_rc"
