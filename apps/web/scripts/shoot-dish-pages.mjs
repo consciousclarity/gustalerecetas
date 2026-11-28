@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Screenshot the dish pages at 390 and 1440.
  *
@@ -23,10 +24,10 @@
  * photograph in it would misrepresent the page.
  */
 
-import { chromium } from "playwright";
-import { mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { chromium } from "playwright";
 
 const outDir = process.argv[2] ?? "/tmp/dish-shots";
 const baseUrl = process.argv[3] ?? "http://127.0.0.1:4599";
@@ -71,9 +72,14 @@ for (const vp of WIDTHS) {
 
   for (const slug of slugs) {
     const url = `${baseUrl}/dishes/${slug}/`;
-    const res = await page.goto(url, { waitUntil: "networkidle", timeout: 60_000 });
+    const res = await page.goto(url, {
+      waitUntil: "networkidle",
+      timeout: 60_000,
+    });
     if (!res || !res.ok()) {
-      console.error(`FAIL ${slug} @${vp.name}: ${res ? res.status() : "no response"}`);
+      console.error(
+        `FAIL ${slug} @${vp.name}: ${res ? res.status() : "no response"}`,
+      );
       continue;
     }
     // Give the lazy islands (map, related dishes) a moment to settle.

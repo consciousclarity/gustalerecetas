@@ -11,7 +11,8 @@ import { chromium } from "playwright";
 
 const baseUrl = process.argv[2] ?? "http://127.0.0.1:4599";
 const defaultPath = `dishes/${process.argv[3] ?? "moussaka-greek"}`;
-const localePath = process.argv[4] ?? `es/dishes/${process.argv[3] ?? "moussaka-greek"}`;
+const localePath =
+  process.argv[4] ?? `es/dishes/${process.argv[3] ?? "moussaka-greek"}`;
 
 const PROBES = [
   ["h1", "h1"],
@@ -39,7 +40,11 @@ const READ = (probes) => {
   for (const [label, sel] of probes) {
     const el = q(sel);
     out[label] = el
-      ? { present: true, top: top(el), height: Math.round(el.getBoundingClientRect().height) }
+      ? {
+          present: true,
+          top: top(el),
+          height: Math.round(el.getBoundingClientRect().height),
+        }
       : { present: false, top: null, height: null };
   }
   out["__navLinks"] = Array.from(document.querySelectorAll(".dsn__link")).map(
@@ -57,11 +62,16 @@ const browser = await chromium.launch({
   executablePath:
     "/home/alex/.cache/ms-playwright/chromium-1254/chrome-linux64/chrome",
 });
-const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+const context = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+});
 const page = await context.newPage();
 
 async function read(path) {
-  await page.goto(`${baseUrl}/${path}/`, { waitUntil: "networkidle", timeout: 60_000 });
+  await page.goto(`${baseUrl}/${path}/`, {
+    waitUntil: "networkidle",
+    timeout: 60_000,
+  });
   await page.waitForTimeout(700);
   return page.evaluate(READ, PROBES);
 }
@@ -94,7 +104,9 @@ for (const [name] of PROBES) {
     else verdict = "match";
   }
   const fmt = (o) =>
-    o.present ? `${String(o.top).padStart(5)}/${String(o.height).padStart(4)}` : "   —   ";
+    o.present
+      ? `${String(o.top).padStart(5)}/${String(o.height).padStart(4)}`
+      : "   —   ";
   console.log(`${label(name)} ${label(fmt(x))} ${label(fmt(y))}  ${verdict}`);
 }
 
@@ -115,8 +127,10 @@ const failures = [];
 for (const [name] of PROBES) {
   if (a[name].present !== b[name].present) failures.push(name);
 }
-if (a.__navLinks.join("|") !== b.__navLinks.join("|")) failures.push("nav links");
-if (!a.__navTargetsResolve || !b.__navTargetsResolve) failures.push("nav targets");
+if (a.__navLinks.join("|") !== b.__navLinks.join("|"))
+  failures.push("nav links");
+if (!a.__navTargetsResolve || !b.__navTargetsResolve)
+  failures.push("nav targets");
 if (a.__h1Text !== b.__h1Text) failures.push("h1 text");
 
 console.log("");

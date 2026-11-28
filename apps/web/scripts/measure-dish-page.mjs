@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Measure the dish page's first screen.
  *
@@ -11,8 +12,8 @@
  *   node scripts/measure-dish-page.mjs <baseUrl> [slug,...]
  */
 
-import { chromium } from "playwright";
 import { existsSync } from "node:fs";
+import { chromium } from "playwright";
 
 const baseUrl = process.argv[2] ?? "http://127.0.0.1:4599";
 const slugs = (process.argv[3] ?? "moussaka-greek,nasi-goreng,baklava")
@@ -97,10 +98,13 @@ for (const width of [390, 1440]) {
           const el = document.querySelector("h1");
           if (!el) return null;
           const r = el.getBoundingClientRect();
-          return { top: Math.round(r.top + window.scrollY), height: Math.round(r.height) };
+          return {
+            top: Math.round(r.top + window.scrollY),
+            height: Math.round(r.height),
+          };
         })(),
-        navLinks: Array.from(document.querySelectorAll(".dsn__link")).map(
-          (a) => a.textContent.trim(),
+        navLinks: Array.from(document.querySelectorAll(".dsn__link")).map((a) =>
+          a.textContent.trim(),
         ),
         navWrapped: (() => {
           const list = document.querySelector(".dsn__list");
@@ -110,11 +114,14 @@ for (const width of [390, 1440]) {
           );
           return new Set(items).size > 1;
         })(),
-        sections: Array.from(document.querySelectorAll(".dish-content__section, section.dish-where"))
-          .map((s) => {
-            const h = s.querySelector("h2");
-            return h ? h.textContent.trim() : "(no h2)";
-          }),
+        sections: Array.from(
+          document.querySelectorAll(
+            ".dish-content__section, section.dish-where",
+          ),
+        ).map((s) => {
+          const h = s.querySelector("h2");
+          return h ? h.textContent.trim() : "(no h2)";
+        }),
       };
     }, PROBES);
 
@@ -128,7 +135,9 @@ for (const width of [390, 1440]) {
       );
     }
     console.log(`  nav links: ${data.navLinks.join(" | ")}`);
-    console.log(`  nav wraps to ${data.navWrapped ? "multiple rows" : "one row"}`);
+    console.log(
+      `  nav wraps to ${data.navWrapped ? "multiple rows" : "one row"}`,
+    );
     console.log(`  sections in DOM order: ${data.sections.join(" > ")}`);
     for (const p of data.probes) {
       if (!p.present) {

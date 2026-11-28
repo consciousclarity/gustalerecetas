@@ -311,7 +311,16 @@ export function DishDetail({
   // A right-to-left script needs `dir="rtl"`, or the line's punctuation
   // lands on the wrong side. Arabic, Hebrew, Persian and Urdu are the
   // scripts the corpus holds names in.
-  const RTL_LANGUAGES = new Set(["ar", "he", "fa", "ur", "ps", "sd", "ug", "yi"]);
+  const RTL_LANGUAGES = new Set([
+    "ar",
+    "he",
+    "fa",
+    "ur",
+    "ps",
+    "sd",
+    "ug",
+    "yi",
+  ]);
   const nativeRtl = nativeLanguage
     ? RTL_LANGUAGES.has(nativeLanguage.toLowerCase())
     : false;

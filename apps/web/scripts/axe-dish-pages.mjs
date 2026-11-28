@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Run axe over the dish pages.
  *
@@ -9,9 +10,8 @@
  *   node scripts/axe-dish-pages.mjs <baseUrl> [slug,...]
  */
 
+import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { existsSync } from "node:fs";
-import { readFileSync } from "node:fs";
 
 const baseUrl = process.argv[2] ?? "http://127.0.0.1:4599";
 const slugs = (process.argv[3] ?? "moussaka-greek,nasi-goreng,baklava")
@@ -61,9 +61,12 @@ for (const width of [390, 1440]) {
     await page.addScriptTag({ content: axeSource });
 
     const result = await page.evaluate(async () => {
-      // @ts-ignore -- injected by axe
+      // @ts-expect-error -- injected by axe
       const r = await window.axe.run(document, {
-        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+        runOnly: {
+          type: "tag",
+          values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+        },
       });
       return r.violations.map((v) => ({
         id: v.id,

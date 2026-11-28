@@ -25,7 +25,9 @@ const browser = await chromium.launch(
 const baseUrl = process.argv[2] ?? "http://127.0.0.1:4599";
 const slugs = (process.argv[3] ?? "moussaka-greek").split(",");
 
-const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+const context = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+});
 const page = await context.newPage();
 
 for (const slug of slugs) {
@@ -66,14 +68,19 @@ for (const slug of slugs) {
     console.log("  NO RAIL FOUND");
     continue;
   }
-  console.log(`  rail: position=${rail.position} top=${rail.top} height=${rail.navHeight}px`);
+  console.log(
+    `  rail: position=${rail.position} top=${rail.top} height=${rail.navHeight}px`,
+  );
   console.log(
     `  scroll: content=${rail.scrollWidth}px viewport=${rail.clientWidth}px overflowX=${rail.overflowX} scrollable=${rail.scrollable}`,
   );
   const tooSmall = rail.links.filter((l) => !l.meetsTargetMin);
-  console.log(`  links: ${rail.links.length}, below 24px target: ${tooSmall.length}`);
+  console.log(
+    `  links: ${rail.links.length}, below 24px target: ${tooSmall.length}`,
+  );
   if (tooSmall.length) {
-    for (const l of tooSmall) console.log(`    TOO SMALL: ${l.text} ${l.width}x${l.height}`);
+    for (const l of tooSmall)
+      console.log(`    TOO SMALL: ${l.text} ${l.width}x${l.height}`);
   }
 
   // Is it STICKY? Scroll down and check the rail is still on screen.
@@ -85,7 +92,9 @@ for (const slug of slugs) {
     const r = nav.getBoundingClientRect();
     return { top: Math.round(r.top), visible: r.top >= 0 && r.top < 200 };
   });
-  console.log(`  after scrolling 2000px: rail top=${sticky?.top} onScreen=${sticky?.visible}`);
+  console.log(
+    `  after scrolling 2000px: rail top=${sticky?.top} onScreen=${sticky?.visible}`,
+  );
 
   // Can the KEYBOARD reach the last link? Tab to it and check it scrolls
   // into view.

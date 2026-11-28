@@ -52,7 +52,10 @@ const SAMPLES = {
       const res = {};
       for (const [stackName, family] of Object.entries(stacks)) {
         const tofuWidth = measure(TOFU, family);
-        res[stackName] = { tofuWidth: Math.round(tofuWidth * 10) / 10, texts: {} };
+        res[stackName] = {
+          tofuWidth: Math.round(tofuWidth * 10) / 10,
+          texts: {},
+        };
         for (const [script, text] of Object.entries(samples)) {
           const w = measure(text, family);
           res[stackName].texts[script] = {

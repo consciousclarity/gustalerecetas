@@ -180,9 +180,7 @@ export function DishFirstScreen({
       {/* The one-line description. Plain words, no classification
         vocabulary — it says what the dish IS, not what kind of thing
         the site's database thinks it is. */}
-      {description ? (
-        <p className="dish-first__desc">{description}</p>
-      ) : null}
+      {description ? <p className="dish-first__desc">{description}</p> : null}
 
       {/* The characteristic ingredients — the ones a reader would name
         when identifying the dish. No quantities: a dish is not a
@@ -193,7 +191,10 @@ export function DishFirstScreen({
           <ul className="dish-first__ing-list">
             {ingredients!.map((ing) => (
               <li key={ing.slug}>
-                <a className="dish-first__ing" href={`/ingredients/${ing.slug}/`}>
+                <a
+                  className="dish-first__ing"
+                  href={`/ingredients/${ing.slug}/`}
+                >
                   {ing.name}
                 </a>
               </li>
@@ -212,8 +213,7 @@ export function DishFirstScreen({
           <span className="dish-first__origin-name">{origin!.name}</span>
           {origin!.relationship ? (
             <span className="dish-first__origin-rel">
-              {RELATIONSHIP_LABELS[origin!.relationship] ??
-                "Associated with"}
+              {RELATIONSHIP_LABELS[origin!.relationship] ?? "Associated with"}
             </span>
           ) : null}
           <span className="dish-first__origin-note">
@@ -240,9 +240,9 @@ export function DishFirstScreen({
             subject="claim"
           />
           <span className="dish-first__evidence-text">
-            Found through Wikipedia and classified, but the claims have not
-            been checked against a source. Treat the details as a starting
-            point, not as settled fact.
+            Found through Wikipedia and classified, but the claims have not been
+            checked against a source. Treat the details as a starting point, not
+            as settled fact.
           </span>
         </p>
       ) : null}

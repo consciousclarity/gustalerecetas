@@ -1,24 +1,24 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import {
-  getDishDetail,
+  type AtlasResponse,
   getDishAtlas,
+  getDishDetail,
   getDishJourney,
   getDishRelations,
-  type AtlasResponse,
   type RelatedDish,
 } from "../lib/api";
 import { buildAbort, isApiNotFound } from "../lib/buildFailure";
 import { buildLocales } from "../lib/buildScope";
-import { getFilterPageIndex, pathPageSlugs } from "../lib/filterPages";
 import { buildSectionLinks } from "../lib/dishSections";
+import { getFilterPageIndex, pathPageSlugs } from "../lib/filterPages";
 import { type CoreLocale, dishUrl, hreflangAlternates } from "../lib/locales";
 import type { DishDetailResponse } from "../types/dish";
 import AtlasPlaces from "./AtlasPlaces";
 import { DishContentSections } from "./DishContentSections";
 import { DishDetail } from "./DishDetail";
-import { DishSectionNav } from "./DishSectionNav";
 import type { JourneyBeat } from "./DishJourney";
+import { DishSectionNav } from "./DishSectionNav";
 import { EditDishButton } from "./EditDishButton";
 import { RelatedDishes } from "./RelatedDishes";
 

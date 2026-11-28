@@ -139,7 +139,8 @@
    * The order matters: the Latin faces come after the Noto ones
    * because a name in Latin script (a romanised or translated name)
    * should still look like the rest of the page. */
-  --script: "Noto Serif", "Noto Sans Thai", "Noto Sans KR", "Noto Sans TC",
+  --script:
+    "Noto Serif", "Noto Sans Thai", "Noto Sans KR", "Noto Sans TC",
     "Noto Sans JP", "Noto Sans SC", "Noto Naskh Arabic",
     "Noto Sans Devanagari", "Noto Serif", "Noto Sans", "Instrument Serif",
     "Work Sans", system-ui, sans-serif;
