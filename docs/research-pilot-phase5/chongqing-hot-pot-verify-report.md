@@ -2,8 +2,8 @@
 
 **Stage:** 3 (verify) · **Entity:** dish `chongqing-hot-pot` ·
 **Live id:** `a0967733-3c52-42c4-ad3f-dc1d06b5958e` · **Status:** `published`
-**Record:** `record.json`, 36,107 bytes, SHA-256
-`4e2dece73d5c2aa1…` (identical byte-for-byte to the committed
+**Record:** `record.json`, 36,296 bytes, SHA-256
+`c7caae7983b1a1e0…` (identical byte-for-byte to the committed
 `docs/research-pilot-phase5/chongqing-hot-pot-record.json` after Biome's formatter)
 **Conclusion:** **MEDIUM — stop at review. No live write is authorised.**
 **Merged:** PR [#366](https://github.com/consciousclarity/gustale.com/pull/366) →
@@ -16,7 +16,7 @@ against the retained source captures on 2026-11-30.
 **Round 2.** A cold review of the stage-3 deliverable found one recurring defect class — a record
 field asserting that a capture carries a claim it does not — and named `ch3` as an instance.
 That class was swept across the whole record and four more instances were found and corrected
-(§5.6–§5.9). The sweep is the evidence that the class is now closed: every chapter, statement,
+(§5.7–§5.12). The sweep is the evidence that the class is now closed: every chapter, statement,
 intro sentence, About sentence and place explanation was read against its cited captures, term by
 term. The two live removals, the four dimensions and the confidence are unchanged.
 
@@ -28,7 +28,7 @@ term. The two live removals, the four dimensions and the confidence are unchange
 |---|---|---|
 | Fact-by-fact against the sheet | every statement, chapter, name, place and sentence read against its cited capture | 9 citations corrected (§5) |
 | Every locator term against its capture | each locator's quoted term grepped in its own source text | 2 locators corrected (§5.5) |
-| **Round-2 sweep** | every chapter, statement, intro sentence, About sentence and place explanation re-read term-by-term against its cited captures | 4 further corrections (§5.6–§5.9); all other citations verify |
+| **Round-2 sweep** | every chapter, statement, intro sentence, About sentence and place explanation re-read term-by-term against its cited captures | 6 further corrections (§5.7–§5.12); all other citations verify |
 | G1–G5 + schema | `check_atlas.py` from the **merged** tree, `--sources-dir sources/` | PASS, 0 errors, 1 advisory warning |
 | G6 (reference originality) | `check_atlas.py --reference-dir reference/` | PASS, 0 errors, 0 warnings |
 | Sameness | `check_atlas.py --catalogue catalogue.jsonl` | PASS, 0 errors, 1 advisory warning |
@@ -324,7 +324,7 @@ Sichuan pepper.
 *"The **chilli** that makes the dish **hot** was traded into China from America by the late
 Ming…"* The row's source list is unchanged — s10, s11 and s12 all concern the capsicum.
 
-### 5.6 `ch3.scope_note` attributed four claims to a capture that holds none of them
+### 5.7 `ch3.scope_note` attributed four claims to a capture that holds none of them
 
 **Was:** *"The starting place is disputed: other accounts name Luzhou, Zigong and a slaughterhouse,
 and the Daoguang date is held to have no documentary support."*
@@ -352,7 +352,7 @@ once, but in the definition of 屠场毛肚 and a discussion of its authenticity
 Chinese 自贡: the Zigong claim is written in Latin script there, which a Chinese-character scan
 misses. Both checks were run before the correction was written.
 
-### 5.7 `ch3.locator` did not name the source that carries the porters and the pricing
+### 5.8 `ch3.locator` did not name the source that carries the porters and the pricing
 
 **Was:** *"pp.63–65, citing the 1949 primary record. Corroborated by s09-cng-lanyong."*
 
@@ -367,7 +367,7 @@ wharf labour, s23-technium-wan-dechsubha p.713."* A history chapter has exactly 
 field and the schema forbids additional properties, so the corroborating ids and their locators
 belong in `locator` — the `ch4` pattern.
 
-### 5.8 `agent.disputes[0]` conflated the fifth date with the Daoguang date
+### 5.9 `agent.disputes[0]` conflated the fifth date with the Daoguang date
 
 **Was:** *"…and a fifth date is given for the Daoguang reign."*
 
@@ -377,7 +377,7 @@ distinct reign-periods are disputed, when one of them is not a reign date at all
 
 **Now:** *"…and a fifth date, the late Ming and early Qing, is given for the dish's beginning."*
 
-### 5.9 `ch9.locator` named a paragraph heading the capture does not have
+### 5.10 `ch9.locator` named a paragraph heading the capture does not have
 
 **Found by the round-2 sweep**, not by the review.
 
@@ -391,7 +391,7 @@ accounts exist). The claim was supported; only the locator's pointer to it was w
 **Now:** *"the 中国基本古籍库 retrieval paragraph, and the 总而言之 paragraph that closes the
 survey"*
 
-### 5.10 `s20.access` said `full_text` for a capture that is abstract + references only
+### 5.11 `s20.access` said `full_text` for a capture that is abstract + references only
 
 **Was:** `access: "full_text"` — in the record and in the source sheet's source table.
 
@@ -406,6 +406,57 @@ gains a paragraph stating what the capture holds, that everything the record tak
 the abstract or the bibliography, and that it is carried as `reported_account` for that reason.
 No fact changes and no confidence changes: the same claims were already read from the same text,
 and the weight they carried (`reported_account`, `possible`) was already right.
+
+### 5.12 `agent.gaps[10]` contradicted `ch3.scope_note`
+
+**Was:** *"…That is S3 reporting of a summary, not a sourced history, and it is not carried as an
+origin statement."*
+
+**Verified:** after §5.7, chapter 3's scope note **does** carry the 明末清初 date — as one of the
+competing dates, attributed to s08: *"…s08 gives a fifth date."* The gap entry and the chapter
+disagreed. The gap entry was the one out of date: the date is not carried as an **origin
+statement** (it never was, and it should not be — s08 is a summary, not a sourced history), but it
+is carried as one of the **competing dates** in the chapter's scope note, which is where a
+disputed date belongs.
+
+**Now:** *"…so it is not carried as an origin statement; it is named in chapter 3's scope note as
+one of the competing dates, attributed to s08."*
+
+This is the last of the defect class the review named — a field asserting something the record
+does not do — closed across the whole record.
+
+---
+
+### The lesson this stage teaches
+
+Twelve defects were corrected, and **none of them was found by the checker**. The checker found
+one thing (`ch3.scope_note` over the word limit) and only once the merged tree it was validated
+against had itself changed.
+
+| What found it | What it found |
+|---|---|
+| the checker, against **main's** tree | `ch3.scope_note`: 35 words against a 30-word limit |
+| reading each capture against its claim | 3 citations that named a source which does not support the claim |
+| grepping every locator's terms in its source | 2 locators pointing at a paragraph s18 does not have |
+| sweeping the record for the same defect class | 5 more — a scope note attributing four claims to a capture holding none, a locator that did not name the source carrying its claim, a dispute conflating two dates, an `access` field overstating a capture, and a gap that contradicted its own chapter |
+
+**A green checker is a statement about the record's shape, not about its truth.** It proves the
+schema holds, the flags exist and are source-backed, the wording is not copied, and the page is
+not a copy of another page. It cannot read a source and notice that the source does not say what
+the citation claims — and every one of the eleven other defects was exactly that.
+
+The one thing the checker *did* catch was only visible because the tree it gates against changed
+after the merge. The record was validated against three checker trees in all, and each found
+something the previous one did not:
+
+| Tree | Checker | Result |
+|---|---|---|
+| `180b9ef` | `origin/main` + the original branch | PASS |
+| `90faf05` | `origin/main` + this branch | PASS |
+| `0db5ea3` | **main, after the merge** | **FAIL → fixed → PASS** |
+
+That is the version-sensitivity the skill warns about, arriving from a direction nobody planned:
+the gate moved because the branch moved, not because the checker moved.
 
 ---
 
