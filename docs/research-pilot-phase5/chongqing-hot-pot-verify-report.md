@@ -6,6 +6,8 @@
 `05a042acf1051f74…` (identical byte-for-byte to the committed
 `docs/research-pilot-phase5/chongqing-hot-pot-record.json` after Biome's formatter)
 **Conclusion:** **MEDIUM — stop at review. No live write is authorised.**
+**Merged:** PR [#366](https://github.com/consciousclarity/gustale.com/pull/366) →
+`f1dee497a8a346cb61def9f382b6b4a3100a9e9e` on `main`. Docs only; every deploy job skipped.
 
 This report replaces the earlier one, which was written before the write stage ran and
 described a record that did not yet exist in its final form. Everything below was re-checked
@@ -301,6 +303,12 @@ archival or explicitly accepted as reported.
 - **No live write.** No statement status change, no sentence write, no place association, no
   dimension change, no name insert, no source row, no history chapter. The live dish
   `a0967733-3c52-42c4-ad3f-dc1d06b5958e` is untouched.
+
+  **Proof, read back from the public API after the merge** (`GET https://api.gustale.com/api/dishes/chongqing-hot-pot`,
+  2026-11-30): `updatedAt` is still `2026-10-30T13:31:44.766Z`, `editCount` is `0`,
+  `descriptionSentences` is `[]`, `statementCount` 1, `verifiedCount` 0, `sources` `[]`,
+  `categories` `[]`, and the short and long descriptions are still the Wikipedia lead. The only
+  field that moved is `viewCount` (2371 → 2374), which is a read counter.
 - **The `sources/` folder is kept.** The record stops at review, so the captures stay: they are
   what the originality check needs if the record comes back with changes (skill step 5).
 - **No vocabulary was created.** `heat_level` and `street_form` are *proposed* in
