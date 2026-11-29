@@ -118,8 +118,20 @@ STOCK_PHRASES = (
 
 
 def split_sentences(text):
-    """The sentences of a text, in order. Mirrors check_atlas.py's `sentences()` count."""
-    t = re.sub(r"\b(e\.g|i\.e|c|ca|approx|no|St|Dr|Mr|Mrs)\.", "x", text or "")
+    """The sentences of a text, in order. Mirrors check_atlas.py's `sentences()` count.
+
+    An abbreviation's dot is NOT a sentence end. "A Southwestern U.S. casserole" is ONE
+    sentence; splitting it after "U.S." leaves a three-word fragment that the frame check then
+    throws away -- which is how a page silently stops being checked at all.
+    """
+    t = re.sub(r"\b(e\.g|i\.e|c|ca|approx|no|St|Dr|Mr|Mrs|Ms|vs)\.", "x", text or "")
+    # A dotted abbreviation: one or more single capital letters each followed by a dot
+    # ("U.S.", "U.K.", "U.S.A."), and the initials form ("J. R. R. Tolkien").
+    t = re.sub(r"\b(?:[A-Z]\.){2,}", "x", t)
+    # A single capital letter followed by a dot ("A.西南 ...") is an initial, not a sentence end.
+    t = re.sub(r"(?<![.!?])\b([A-Z])\.", r"\1x", t)
+    # ...but a single capital letter that ENDS the text is a sentence end.
+    t = re.sub(r"\b([A-Z])x(?=$|\n)", r"\1.", t)
     parts = re.split(r"(?<=[.!?])\s+", t.strip())
     return [p.strip() for p in parts if p.strip()]
 

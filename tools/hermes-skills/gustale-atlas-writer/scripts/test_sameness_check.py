@@ -130,6 +130,48 @@ class TestStripVariables(unittest.TestCase):
         self.assertNotIn("xiv", shape)
 
 
+class TestSplitSentences(unittest.TestCase):
+    """An abbreviation's dot is not a sentence end.
+
+    The bug this covers: "A Southwestern U.S. casserole" was split after "U.S.", leaving
+    "A Southwestern U.S." as the first sentence. The frame check then discarded it as too
+    short, and the page stopped being checked at all -- a silent hole in the check, not a
+    visible failure.
+    """
+
+    def test_a_dotted_abbreviation_is_not_a_sentence_end(self):
+        sents = split_sentences("A Southwestern U.S. casserole built like a pie.")
+        self.assertEqual(len(sents), 1)
+        self.assertIn("casserole", sents[0])
+
+    def test_an_abbreviation_in_the_middle_does_not_split(self):
+        sents = split_sentences("Also found in France and some U.S. restaurants.")
+        self.assertEqual(len(sents), 1)
+
+    def test_a_multi_dot_abbreviation_is_not_a_sentence_end(self):
+        sents = split_sentences("The U.S.A. has fifty states.")
+        self.assertEqual(len(sents), 1)
+
+    def test_initials_are_not_sentence_ends(self):
+        sents = split_sentences("He was born in J. R. R. Tolkien's house.")
+        self.assertEqual(len(sents), 1)
+
+    def test_real_sentence_ends_still_split(self):
+        sents = split_sentences("It is served with rice. Then it is eaten.")
+        self.assertEqual(len(sents), 2)
+        self.assertEqual(sents[0], "It is served with rice.")
+
+    def test_a_lone_capital_that_ends_the_text_is_a_sentence_end(self):
+        sents = split_sentences("The first part. A")
+        self.assertEqual(len(sents), 2)
+        self.assertEqual(sents[1], "A")
+
+    def test_the_first_sentence_of_a_u_s_intro_survives_the_frame_check(self):
+        """The end-to-end consequence: the page's first sentence must still be checkable."""
+        sents = split_sentences("A Southwestern U.S. casserole built like a pie: a dish lined with dough.")
+        self.assertIsNotNone(frame_of(sents[0]))
+
+
 class TestFrameOf(unittest.TestCase):
     def test_two_sentences_with_different_names_have_the_same_frame(self):
         a = frame_of("The Kerala kitchen serves it daily in the market.")
