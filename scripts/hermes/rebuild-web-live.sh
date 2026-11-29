@@ -442,9 +442,20 @@ if ! env GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/true \
   log "  The origin/main ref is UNCHANGED and may be STALE."
   log "  Continuing would deploy a stale commit. Refusing."
   if [ -z "${GUSTALE_REBUILD_TOKEN:-}" ]; then
-    log "  No GUSTALE_REBUILD_TOKEN was set, so the fetch was ANONYMOUS."
-    log "  The repository is PRIVATE: an anonymous fetch CANNOT succeed."
-    log "  Set GUSTALE_REBUILD_TOKEN to a token with contents:read on this repo."
+    case "$REBUILD_ORIGIN_URL" in
+      https://*)
+        log "  No GUSTALE_REBUILD_TOKEN was set, so the fetch was ANONYMOUS."
+        log "  The repository is PRIVATE: an anonymous fetch CANNOT succeed."
+        log "  Set GUSTALE_REBUILD_TOKEN to a token with contents:read on this repo."
+        ;;
+      *)
+        log "  The fetch used the SSH route, so no token was expected."
+        log "  A deploy key authenticates this host: the KEY must be registered"
+        log "  on the repo (Settings -> Deploy keys) with write access DISABLED."
+        log "  Check that the alias resolves and the key is accepted:"
+        log "    ssh -T ${GUSTALE_REBUILD_SSH_ALIAS:-<alias>}"
+        ;;
+    esac
   fi
   exit 1
 fi
