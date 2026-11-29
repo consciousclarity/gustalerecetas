@@ -45,6 +45,7 @@ import {
 import { and, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { visibleBeatFilter } from "../lib/legacy-chapter-filter.js";
 
 const listQuerySchema = z.object({
   search: z.string().max(200).optional(),
@@ -533,6 +534,10 @@ export function registerLineageRoutes(app: FastifyInstance): void {
           and(
             eq(dishLineages.lineageId, lineage.id),
             eq(dishes.status, "published"),
+            // The legacy-chapter filter (GUS-243), the SAME rule the
+            // dish page uses. A thread page and a dish page must never
+            // disagree about which claims exist.
+            visibleBeatFilter(),
           ),
         )
         .orderBy(dishes.canonicalName, dishJourneyBeats.sequence);

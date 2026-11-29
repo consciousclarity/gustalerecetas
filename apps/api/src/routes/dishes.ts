@@ -34,6 +34,7 @@ import {
   eq,
   ilike,
   inArray,
+  isNull,
   or,
   type SQL,
   sql,
@@ -45,6 +46,7 @@ import {
   isArchivalScan,
   publishedRenditionCandidates,
 } from "../lib/archival-scan.js";
+import { visibleBeatFilter } from "../lib/legacy-chapter-filter.js";
 import { notArchivalScanSql } from "../lib/provenance-columns.js";
 import {
   fetchVocabularyLabels,
@@ -1907,8 +1909,30 @@ export function registerDishRoutes(app: FastifyInstance): void {
       })
       .from(dishJourneyBeats)
       .leftJoin(sources, eq(dishJourneyBeats.sourceId, sources.id))
-      .where(eq(dishJourneyBeats.dishId, dishId))
+      .where(
+        and(
+          eq(dishJourneyBeats.dishId, dishId),
+          // The legacy-chapter filter (GUS-243). A beat with no source
+          // is a claim nobody has checked, and it does not go on a
+          // public page. The count of what was withheld is returned
+          // alongside, so the page can say the history is still being
+          // researched instead of implying the dish had none.
+          visibleBeatFilter(),
+        ),
+      )
       .orderBy(asc(dishJourneyBeats.sequence));
+
+    // How many beats this dish has that the filter withheld. Counted
+    // separately so the empty state can be honest about the gap.
+    const withheldRows = await db
+      .select({ id: dishJourneyBeats.id })
+      .from(dishJourneyBeats)
+      .where(
+        and(
+          eq(dishJourneyBeats.dishId, dishId),
+          isNull(dishJourneyBeats.sourceId),
+        ),
+      );
 
     // ── Source-supported transmission edges (GUS-238) ──────────────────
     // A movement is returned ONLY when a row exists, and a row exists
@@ -1992,7 +2016,16 @@ export function registerDishRoutes(app: FastifyInstance): void {
       // A dish with no chapters is a RESEARCH GAP, not a fetch failure.
       // The two must be distinguishable: "we have not verified a
       // chronology" is an editorial statement, "the API is down" is not.
+      //
+      // The status is computed from the VISIBLE beats. A dish whose
+      // every beat was withheld by the legacy-chapter filter has no
+      // published history, and the page must say so — which is what
+      // `withheld` is for.
       status: beatRows.length > 0 ? ("history" as const) : ("gap" as const),
+      // How many chapters exist but are not published. The page says
+      // "N chapters are still being researched" rather than implying
+      // the dish had no history at all.
+      withheld: withheldRows.length,
       beats: beatRows.map((b) => ({
         id: b.id,
         sequence: b.sequence,

@@ -249,6 +249,11 @@ let relations: RelatedDish[] | null = null;
 // section reads it, because "no journey records" and "the journey could
 // not be fetched" are different statements.
 let journeyStatus: "history" | "gap" | "unavailable" = "gap";
+// How many journey chapters exist but are not published (GUS-243). The
+// legacy-chapter filter withholds a beat with no source. The count lets
+// the History section say "this history is still being researched"
+// rather than implying the dish had none.
+let journeyWithheld = 0;
 // The published recipes for this dish, for the Recipes block.
 //
 // The recipe FEED is fetched once for the whole build and grouped by
@@ -292,6 +297,7 @@ if (isGeo) {
       journeyBeats = journey.value?.beats ?? [];
       journeyLineages = journey.value?.lineages ?? [];
       journeyStatus = journey.value?.status ?? "gap";
+      journeyWithheld = journey.value?.withheld ?? 0;
     }
     // A failed relations fetch leaves `relations` null, and the
     // Connections block is then not rendered at all. An empty page is
@@ -597,6 +603,7 @@ const servedEnglish =
               recipes={hubRecipesForThisDish}
               journeyBeats={journeyBeats}
               journeyStatus={journeyStatus}
+              journeyWithheld={journeyWithheld}
               unevidenced={data.unevidenced}
             />
           </div>

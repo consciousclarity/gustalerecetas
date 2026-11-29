@@ -25,7 +25,9 @@ describe("GET /api/dishes/:slug/journey", () => {
     const body = res.json();
     expect(body.slug).toBe("vindaloo");
     expect(Array.isArray(body.beats)).toBe(true);
-    expect(body.beats.length).toBeGreaterThanOrEqual(3);
+    // The seed data gives vindaloo three beats, but the third has no source, so the legacy-chapter
+    // filter withholds it and two are published. See legacy-chapter-filter.test.ts.
+    expect(body.beats.length).toBeGreaterThanOrEqual(2);
     const sequences = body.beats.map((b: { sequence: number }) => b.sequence);
     expect(sequences).toEqual([...sequences].sort((a, b) => a - b));
     for (const beat of body.beats) {
@@ -35,10 +37,30 @@ describe("GET /api/dishes/:slug/journey", () => {
         beat.confidence,
       );
     }
+    // Every PUBLISHED beat must carry its source. A beat with no source is withheld, not shown.
+    for (const beat of body.beats) {
+      expect(beat.source).not.toBeNull();
+    }
+    // The withheld ones are counted, not silently dropped.
+    expect(body.withheld).toBe(1);
     // First vindaloo beat should cite a source when seeded.
     expect(
       body.beats[0].source === null || body.beats[0].source?.title,
     ).toBeTruthy();
+  });
+
+  it("does not publish a beat that has no source", async () => {
+    // The beat with no source is the third vindaloo beat in the seed data. It must not appear.
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/dishes/vindaloo/journey",
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    for (const beat of body.beats) {
+      expect(beat.source, "a published beat must carry a source").not.toBeNull();
+    }
+    expect(body.beats.map((b: { sequence: number }) => b.sequence)).not.toContain(3);
   });
 
   it("returns 200 with an empty beats array when the dish has no journey", async () => {

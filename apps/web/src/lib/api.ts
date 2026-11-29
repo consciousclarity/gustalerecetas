@@ -452,6 +452,18 @@ export interface DishJourneyResponse {
   beats: DishJourneyBeat[];
   movements: DishJourneyMovement[];
   lineages: DishJourneyLineage[];
+  /**
+   * How many chapters exist but are NOT published (GUS-243).
+   *
+   * The legacy-chapter filter withholds a beat with no source: a claim
+   * nobody has checked does not go on a public page. This count is what
+   * lets the page say "N chapters are still being researched" instead
+   * of implying the dish had no history at all.
+   *
+   * Absent on responses from an API older than GUS-243. Absent means
+   * zero withheld, not "unknown".
+   */
+  withheld?: number;
 }
 
 /**
