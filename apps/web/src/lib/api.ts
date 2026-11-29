@@ -315,6 +315,15 @@ export interface DishJourneyBeatSource {
   citationText: string | null;
   year: number | null;
   reliability: string | null;
+  /**
+   * The source CLASS: S1 primary historical, S2 scholarly, S3
+   * institutional, S4 practitioner, S5 specialist, S6 reference
+   * (Wikipedia, Wikidata), S7 unverified.
+   *
+   * The web needs it for the G2 rule: a discovery-only reference work
+   * is not a source, so a beat supported only by one is not published.
+   */
+  sourceClass?: string | null;
 }
 
 /**
@@ -455,10 +464,11 @@ export interface DishJourneyResponse {
   /**
    * How many chapters exist but are NOT published (GUS-243).
    *
-   * The legacy-chapter filter withholds a beat with no source: a claim
-   * nobody has checked does not go on a public page. This count is what
-   * lets the page say "N chapters are still being researched" instead
-   * of implying the dish had no history at all.
+   * The legacy-chapter filter withholds a beat that has no located,
+   * non-Wikipedia source: a claim nobody can check does not go on a
+   * public page. This count is what lets the page say "N chapters are
+   * still being researched" instead of implying the dish had no history
+   * at all.
    *
    * Absent on responses from an API older than GUS-243. Absent means
    * zero withheld, not "unknown".

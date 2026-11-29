@@ -15,9 +15,10 @@
  * how well it is supported, here is the record. A reader can disagree
  * with a claim without the picture having misled them.
  *
- * This is the same rule the home map follows: a beat with no source
- * never becomes a route stop. Here it becomes a row with an Unverified
- * chip, which is honest, instead of a point on a line, which is not.
+ * This is the same rule the home map follows: a beat with no located,
+ * non-Wikipedia source never becomes a route stop. Here it becomes a row
+ * with an Unverified chip, which is honest, instead of a point on a
+ * line, which is not.
  *
  * THE RULE AT THE TOP
  *

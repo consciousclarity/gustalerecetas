@@ -34,7 +34,6 @@ import {
   eq,
   ilike,
   inArray,
-  isNull,
   or,
   type SQL,
   sql,
@@ -46,7 +45,10 @@ import {
   isArchivalScan,
   publishedRenditionCandidates,
 } from "../lib/archival-scan.js";
-import { visibleBeatFilter } from "../lib/legacy-chapter-filter.js";
+import {
+  isVisibleBeat,
+  visibleBeatFilter,
+} from "../lib/legacy-chapter-filter.js";
 import { notArchivalScanSql } from "../lib/provenance-columns.js";
 import {
   fetchVocabularyLabels,
@@ -1906,6 +1908,11 @@ export function registerDishRoutes(app: FastifyInstance): void {
         sourceCitationText: sources.citationText,
         sourceYear: sources.year,
         sourceReliability: sources.reliability,
+        // The source CLASS (S1 primary ... S6 reference/Wikipedia). The
+        // web needs it to apply the G2 rule (a reference work is not a
+        // source) in the mock and snapshot builds, which do not go
+        // through this API.
+        sourceClass: sources.sourceClass,
       })
       .from(dishJourneyBeats)
       .leftJoin(sources, eq(dishJourneyBeats.sourceId, sources.id))
@@ -1924,15 +1931,24 @@ export function registerDishRoutes(app: FastifyInstance): void {
 
     // How many beats this dish has that the filter withheld. Counted
     // separately so the empty state can be honest about the gap.
-    const withheldRows = await db
-      .select({ id: dishJourneyBeats.id })
+    //
+    // This counts everything the VISIBILITY RULE withheld, not just the
+    // beats with no source: under `source_and_locator` a beat with a
+    // Wikipedia source and no locator is withheld too. Counting only
+    // the source-less beats would under-report the gap — on the live
+    // data most withheld beats are the S6 ones.
+    const allBeatRows = await db
+      .select({
+        id: dishJourneyBeats.id,
+        sourceId: dishJourneyBeats.sourceId,
+        locator: dishJourneyBeats.locator,
+        sourceClass: sources.sourceClass,
+      })
       .from(dishJourneyBeats)
-      .where(
-        and(
-          eq(dishJourneyBeats.dishId, dishId),
-          isNull(dishJourneyBeats.sourceId),
-        ),
-      );
+      .leftJoin(sources, eq(dishJourneyBeats.sourceId, sources.id))
+      .where(eq(dishJourneyBeats.dishId, dishId));
+
+    const withheldCount = allBeatRows.filter((b) => !isVisibleBeat(b)).length;
 
     // ── Source-supported transmission edges (GUS-238) ──────────────────
     // A movement is returned ONLY when a row exists, and a row exists
@@ -2025,7 +2041,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
       // How many chapters exist but are not published. The page says
       // "N chapters are still being researched" rather than implying
       // the dish had no history at all.
-      withheld: withheldRows.length,
+      withheld: withheldCount,
       beats: beatRows.map((b) => ({
         id: b.id,
         sequence: b.sequence,
@@ -2053,6 +2069,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
               citationText: b.sourceCitationText,
               year: b.sourceYear,
               reliability: b.sourceReliability,
+              sourceClass: b.sourceClass,
             }
           : null,
       })),

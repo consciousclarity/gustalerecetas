@@ -250,9 +250,9 @@ let relations: RelatedDish[] | null = null;
 // not be fetched" are different statements.
 let journeyStatus: "history" | "gap" | "unavailable" = "gap";
 // How many journey chapters exist but are not published (GUS-243). The
-// legacy-chapter filter withholds a beat with no source. The count lets
-// the History section say "this history is still being researched"
-// rather than implying the dish had none.
+// legacy-chapter filter withholds a beat with no located, non-Wikipedia
+// source. The count lets the History section say "this history is still
+// being researched" rather than implying the dish had none.
 let journeyWithheld = 0;
 // The published recipes for this dish, for the Recipes block.
 //

@@ -17,11 +17,14 @@
  *    applied here too so the web cannot drift from the API by
  *    accident.
  *
- * The rule: a beat is rendered when it has a SOURCE.
+ * The rule: a beat is rendered when it has a source AND a locator, and
+ * its source is not a discovery-only reference work (S6 — Wikipedia,
+ * Wikidata). The owner's decision of 2026-11-29, carrying the G2 rule
+ * from the atlas skill: "Wikipedia, in any language edition, and
+ * Wikidata are never a source, a structure or a template."
  *
- * A beat with a source but no locator is still rendered, carrying the
- * Unverified chip the house already uses. A locator without a source
- * is not a citation and is not rendered either.
+ * A beat with a source but no locator is NOT rendered. A locator
+ * without a source is not a citation and is not rendered either.
  *
  * The API's copy of this rule lives in
  * `apps/api/src/lib/legacy-chapter-filter.ts`. The two must not drift,
@@ -32,21 +35,33 @@
 /**
  * Which beats the public sees.
  *
- * `source_only` — a beat is visible when it has a source. The default.
+ * `source_only` — a beat is visible when it has a source. The old
+ * default, kept so the rule can be compared against the strict one.
  *
  * `source_and_locator` — a beat is visible only when it has BOTH a
- * source and a locator. Stricter, and measured to empty the History
- * section for 12 of the 13 dishes that have one. Not the default; the
- * owner has not chosen it.
+ * source and a locator, AND the source is not a discovery-only
+ * reference work. **The default** — the owner's decision of 2026-11-29.
  */
 export type BeatVisibilityRule = "source_only" | "source_and_locator";
 
 /** The rule every public read path uses. */
-export const BEAT_VISIBILITY_RULE: BeatVisibilityRule = "source_only";
+export const BEAT_VISIBILITY_RULE: BeatVisibilityRule = "source_and_locator";
+
+/**
+ * The source classes that may NOT support a published chapter (G2).
+ *
+ * `S6` is the reference tier: "reference (Wikipedia, Wikidata, general
+ * publications)". `S7` is "unverified (blogs, AI-generated,
+ * unattributed)".
+ */
+export const NON_CITABLE_SOURCE_CLASSES = ["S6", "S7"] as const;
 
 /** The minimum a beat must have to count as having a source. */
 interface BeatWithSource {
-  source: { id: string } | null;
+  source: {
+    id: string;
+    sourceClass?: string | null;
+  } | null;
 }
 
 /**
@@ -64,7 +79,16 @@ export function isVisibleBeat(
   // The strict rule also needs the locator. The web's beat carries it
   // on the beat itself.
   const locator = (beat as { locator?: string | null }).locator;
-  return Boolean(locator);
+  if (!locator) return false;
+  // G2: a discovery-only reference work is not a source.
+  const sourceClass = beat.source.sourceClass;
+  if (
+    sourceClass &&
+    (NON_CITABLE_SOURCE_CLASSES as readonly string[]).includes(sourceClass)
+  ) {
+    return false;
+  }
+  return true;
 }
 
 /**

@@ -94,11 +94,13 @@ export function DishContentSections({
   // nobody has checked must not appear, but a reader looking for the
   // history must be told that it is missing and why.
   //
-  // GUS-243, the legacy-chapter filter: a beat with NO source at all is
-  // withheld. It is not rendered with a chip, because there is nothing
-  // to attach the chip to and nothing the reader could check. The API
-  // already withholds them; this is the same rule on the web side, so
-  // the mock and snapshot builds cannot show what the live site hides.
+  // GUS-243, the legacy-chapter filter: a beat with no source AND no
+  // locator, or whose only source is a reference work (G2 — Wikipedia
+  // is not a source), is withheld. It is not rendered with a chip,
+  // because there is nothing to attach the chip to and nothing the
+  // reader could check. The API already withholds them; this is the
+  // same rule on the web side, so the mock and snapshot builds cannot
+  // show what the live site hides.
   const visibleJourneyBeats = visibleBeats(journeyBeats);
   const hasHistory =
     journeyStatus === "history" && visibleJourneyBeats.length > 0;
