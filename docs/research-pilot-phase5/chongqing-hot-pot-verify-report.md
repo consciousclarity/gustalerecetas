@@ -1,8 +1,8 @@
 # Verify report — `chongqing-hot-pot` (Atlas pilot 1)
 
 **Dish:** `chongqing-hot-pot` · id `a0967733-3c52-42c4-ad3f-dc1d06b5958e` · status `published`
-**Record:** `.work/atlas/dish-chongqing-hot-pot/record.json` · 39,487 bytes
-**SHA-256:** `3f75d3d2be04ff4d1e50daf494e48669ecb64c9378e28ccf5ebb06ab668d7795`
+**Record:** `.work/atlas/dish-chongqing-hot-pot/record.json` · 35,857 bytes
+**SHA-256:** `544ea2119b9de37ca06db07bcab4ae5240fe79033bc255622e48614d8d11f8bd`
 **Confidence proposed:** MEDIUM · **Stage:** 3 (verify) · **Write stage:** not run
 
 This pilot **deepens an existing published dish**. It creates no new slug.
@@ -79,8 +79,13 @@ with its own 839-line checker and its own schema: **0 errors** on all three
 gates. The merged checker is byte-identical to the branch copy.
 
 ### Formatting
-`json.dumps(..., indent=1)` output is **byte-identical** to `biome format`
-output for this file. No reformatting was needed.
+The file is Biome-formatted: `biome format --write` over it is a no-op, and
+`biome check .` over the whole repository reports **0 errors** — the same as pristine
+`origin/main`, which reports 810 warnings and 0 errors.
+
+The first draft of this record was written with `indent=1` and did not satisfy the
+repository's `indentWidth: 2`. That was caught by the CI lint gate, not by the Atlas
+checker, which reads JSON and does not care how it is laid out.
 
 ---
 
