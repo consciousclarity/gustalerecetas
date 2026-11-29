@@ -22,11 +22,11 @@ Write the facts as your own short notes. Never paste a source's sentences here; 
 | s11-nongyekaogu-yushuai | 产销与贸易：近代辣椒的商品化发展 | 于帅, 王思明, 《农业考古》2022年第03期 pp.173–180 | 2022 | https://nose.cbpt.cnki.net/portal/journal/portal/client/paper/ff26ae099e2ac8536e8d0fec1ceebc3d | S2 | peer-reviewed journal | 2026-11-30 | Yes of Wikipedia; distinct work from the 2005 蒋慕东/王思明 article the Chinese Wikipedia cites |
 | s12-gmw-yaoweijun | 明清辣食尚：异域食材与长江饮食文化的融合创新 | 姚伟钧, 《光明日报》2024-05-10 | 2024 | https://news.gmw.cn/2024-05/10/content_37313613.htm | S6 | newspaper | 2026-11-30 | Yes of Wikipedia; capsicum chronology, not Chongqing-specific |
 | s15-cnwest-hechuan | 一顿重庆火锅 每三片毛肚中就有一片产自合川 | 陈美西, 姜力菘, 华龙网-新重庆客户端 | 2023 | http://m.cnwest.com/tianxia/a/2023/05/24/21530264.html | S6 | news agency | 2026-11-30 | **No — cited by the Chinese Wikipedia article** |
-| s16-meiweisichuan | 关于火锅 / 火锅的吃法（四川·重庆火锅） | meiweisichuan.me (unattributed) | undated | https://meiweisichuan.me/cn/gourmet/huoguo/hg_about_cn.html | S7 | unattributed site | 2026-11-30 | **No — cited by the Chinese Wikipedia article** |
+| s16-meiweisichuan | 关于火锅 / 火锅的吃法（四川·重庆火锅） | meiweisichuan.me (unattributed) | undated | https://meiweisichuan.me/cn/gourmet/huoguo/hg_about_cn.html | S6 | unattributed site | 2026-11-30 | **No — cited by the Chinese Wikipedia article** |
 | s17-dalongyi | 成都火锅和重庆火锅明显的区别在哪里? | 大龙燚 (restaurant group) | 2019 | https://www.dalongyi.com/newsdetail/193.html | S7 | commercial site | 2026-11-30 | **No — cited by the Chinese Wikipedia article** |
 | s18-nongyekaogu-wangmeng | 我国火锅的历史源流 | 王猛, 仪德刚, 《农业考古》2022年第03期 (via 中国历史研究院) | 2022 | http://hrczh.cass.cn/lszg/lszg_sgwx/202502/t20250218_5846942.shtml | S2 | peer-reviewed journal | 2026-11-30 | Yes of Wikipedia; the primary-document survey of hot pot's own literature |
 | s19-minzuxuekan-xiaokunbing | “麻”味中的地方依恋——川渝饮食中的花椒与地方感建构 | 肖坤冰, 李怡婷, 《民族学刊》2022年第04期 v.13 pp.125–130+144 | 2022 | https://mzxk.cbpt.cnki.net/portal/journal/portal/client/paper/dda19f238b3c0aa71ef382b666fcb313 | S2 | peer-reviewed journal (ethnography) | 2026-11-30 | Yes of Wikipedia; fieldwork interview with a named restaurateur |
-| s20-nanningzhiye-liaoxinyue | 从饮食文化层视角看重庆火锅之流变 | 廖新月, 蓝希瑜, 《南宁职业技术学院学报》2023年第31卷第01期 pp.63–67 | 2023 | https://nnzd.cbpt.cnki.net/portal/journal/portal/client/paper/4e914a2a4eac3131bfc6314fec18615f | S2 | peer-reviewed journal | 2026-11-30 | Yes of Wikipedia; four-stage chronology, cites the 1949 newspaper primary record |
+| s20-nanningzhiye-liaoxinyue | 从饮食文化层视角看重庆火锅之流变 | 廖新月, 蓝希瑜, 《南宁职业技术学院学报》2023年第31卷第01期 pp.63–67 | 2023 | https://nnzd.cbpt.cnki.net/portal/journal/portal/client/paper/4e914a2a4eac3131bfc6314fec18615f | S2 | peer-reviewed journal | 2026-11-30 | Yes of Wikipedia; four-stage chronology, cites the 1949 newspaper primary record — **abstract, bibliography and one note only; the body text was not read** |
 | s21-zhongguotiaowei-ningjing | 牛油麻辣味火锅底料的制作 | 宁静, 许耀鹏, 马丽娅, 杜阿如娜, 杨瑞香, 吴楠, 《中国调味品》2019年第44卷第06期 pp.150–153 | 2019 | http://www.knowcat.cn/p/20250814/2618859.html | S2 | peer-reviewed journal (applied food science) | 2026-11-30 | Yes of Wikipedia; formulation and process data with measured outcomes |
 | s22-hsscom-tang-ma | The branding of Sichuan-Chongqing hot pot in foodscape: semiotic dissemination and translanguaging practices | Bill Tian-You Tang, Everard Jun-Jie Ma, Chonglong Gu, *Humanities and Social Sciences Communications* | 2026 | https://doi.org/10.1057/s41599-026-08822-4 | S2 | peer-reviewed open-access journal | 2026-11-30 | Yes of Wikipedia; English-language, Chengdu brand field study |
 | s23-technium-wan-dechsubha | A Discussion on Chongqing Hotpot and Thumb Fight | Yao Wan, Thawascha Dechsubha, *Technium Social Sciences Journal* 32:713–723 | 2022 | https://www.techniumscience.com/index.php/technium/article/view/1167 | S2 | peer-reviewed open-access journal | 2026-11-30 | Yes of Wikipedia; English-language, argues the wharf origin |
@@ -54,7 +54,7 @@ script and language; if the `sources` table has only one title field, store `tit
 | s17-dalongyi | zh | 成都火锅和重庆火锅明显的区别在哪里? | Where do Chengdu hot pot and Chongqing hot pot clearly differ? | E | full_text | true | |
 | s18-nongyekaogu-wangmeng | zh | 我国火锅的历史源流 | The historical sources and course of the Chinese hot pot | D | full_text | false | |
 | s19-minzuxuekan-xiaokunbing | zh | “麻”味中的地方依恋——川渝饮食中的花椒与地方感建构 | Place attachment in the 'ma' taste: Sichuan pepper and local feeling | D | full_text | false | |
-| s20-nanningzhiye-liaoxinyue | zh | 从饮食文化层视角看重庆火锅之流变 | The transformation of Chongqing hot pot seen through food-culture strata | D | full_text | false | |
+| s20-nanningzhiye-liaoxinyue | zh | 从饮食文化层视角看重庆火锅之流变 | The transformation of Chongqing hot pot seen through food-culture strata | D | abstract_only | false | |
 | s21-zhongguotiaowei-ningjing | zh | 牛油麻辣味火锅底料的制作 | The production of beef-tallow mala hot pot base seasoning | D | full_text | false | |
 | s22-hsscom-tang-ma | en | The branding of Sichuan-Chongqing hot pot in foodscape | — | D | full_text | false | |
 | s23-technium-wan-dechsubha | en | A Discussion on Chongqing Hotpot and Thumb Fight | — | D | full_text | false | |
@@ -94,6 +94,17 @@ marked as such on its own row.
 is paywalled and was not read; the abstract is quoted for its globalization
 argument, and no fact rests on it alone.
 
+`s20-nanningzhiye-liaoxinyue` is carried at `access: abstract_only`. The
+captured text is the title, abstract, reference list and one endnote; the body
+of the article was not read. Everything the record takes from it — the
+four-stage sequence (开船肉 → 水八块小吃 → 市井火锅 → 火锅宴), the 川江船工
+origin of 开船肉, and the 1949 《南京晚报（重庆）》 primary record — is in that
+abstract or in the bibliography, and is carried as `reported_account` because
+the primary record itself was read only at second hand. The competing origin
+accounts named in chapter 3 are **not** in s20; they are in s23 (Luzhou,
+Zigong, the slaughterhouse theory), s09 (the Daoguang date lacking
+documentary support) and s08 (起源明末清初), and chapter 3 cites them.
+
 `s05-xinhua-2026` is carried but supports no claim in the record. Its industry
 figures (32,000 businesses, a 330-billion-yuan full-chain scale, over 85 billion
 yuan of consumption) describe the trade, not the dish, and are recorded as a gap
@@ -117,7 +128,7 @@ assessed, and the assessment is that its numbers do not belong on a dish page.
 | 11 | A tested formulation for the base is 200 g beef tallow, 14 g chilli, 9 g pepper, 45 g 郫县豆瓣, 3.6 g spice blend. | s21 (section 3 conclusion) | S2 | Documented |
 | 12 | 糍粑辣椒 is made by boiling dried chilli three to five minutes, then grinding it on a 1.5 cm mesh. | s21 (section 1.3.3) | S2 | Documented |
 | 13 | The broth is not spicy only: a 鸳鸯 pot sets a red chilli broth beside a clear one, and heat runs 微辣 to 中辣 to 特辣. | s08 (variants and heat profiles); s03 (para. 4, 鸳鸯火锅 among the branch forms) | S3 | Documented |
-| 14 | The dipping dish is a bowl of sesame oil with garlic, chilli and coriander, called 油碟. | s16 (oil-dish section); s17 (Chongqing vs Chengdu dipping) | S7 | Likely — the two sources are Wikipedia-cited and not independent |
+| 14 | The dipping dish is a bowl of sesame oil with garlic, chilli and coriander, called 油碟. | s16 (oil-dish section); s17 (Chongqing vs Chengdu dipping) | S6 | Likely — the two sources are Wikipedia-cited and not independent |
 | 15 | Tripe for the dish is produced at scale in Hechuan, which reports 35 million kg a year, about a third of the south-west's. | s15 (district agricultural commission figures) | S6 | Likely — the figure is the local authority's own, and the source is Wikipedia-cited |
 | 16 | Chongqing hot pot businesses number 32,000, with a 2025 full-chain value above 330 billion yuan. | s05 (Xinhua feature) | S6 | Likely — reported without a locator-level table |
 | 17 | The chilli that makes the dish hot was traded into China from America by the late Ming and spread up the Yangtze. | s10 (institutional article); s11 (journal); s12 (newspaper) | S3 | Documented |
@@ -241,7 +252,7 @@ labelled Likely.)
 ## Gaps
 
 - **Facts table rows with no qualifying source:** none. An earlier draft of this sheet recorded the vocabulary as thin — no `hot-pot` family, and `bake` and `simmer` the only techniques — which was an artefact of the stale `vocab.json` transcription the snapshot was built from. The live tables were queried directly for this pilot: `dish_families` holds both `chinese-hot-pot` (FORM, listed, parent `soup`) and `hot-pot` (FORM, listed, parent `soup`); `dish_techniques` holds 64 values including `simmering`, `boiling`, `blanching`, `slicing`, `stir-frying` and `wok`; `dish_courses` holds `main-course` and `snack`. The record therefore sets `family: chinese-hot-pot`, `technique: simmering, boiling, blanching` and `served_as: main-course` from existing rows, and creates no new vocabulary. Two concepts still have no controlled value and are **proposed, not created**: `heat_level` (the 微辣 / 中辣 / 特辣 grading recorded by the Chongqing Culture and Tourism Commission) and `street_form` (the name a dish's street version was sold under, 水八块 here).
-- **Claims found only in S6:** the 1926 versus 1934 restaurant date (s02, s04); the 马记老正兴 first-restaurant claim (s04); the 鸳鸯锅 and heat-profile descriptions (s08 is S3, so this one is sourced); the 油碟 recipe (s16, s17 — both S7 and both Wikipedia-cited); the Hechuan tripe output and the Chongqing industry totals (s05, s15 — both S6, and s15 is Wikipedia-cited); the 2016 museum collection of 600-plus hot pot vessels and 20,000 related objects (s04, S6).
+- **Claims found only in S6:** the 1926 versus 1934 restaurant date (s02, s04); the 马记老正兴 first-restaurant claim (s04); the 鸳鸯锅 and heat-profile descriptions (s08 is S3, so this one is sourced); the 油碟 recipe (s16, s17 — S6 and S7, and both Wikipedia-cited); the Hechuan tripe output and the Chongqing industry totals (s05, s15 — both S6, and s15 is Wikipedia-cited); the 2016 museum collection of 600-plus hot pot vessels and 20,000 related objects (s04, S6).
 - **Vocabulary that would be needed but does not exist:** a `hot-pot` family; a technique for the table-side swishing and for the shared pot; a controlled value for the street-stall form as its own course.
 - **Sources sought and not obtained:** 《重庆火锅志》 (the official Chongqing gazetteer, cited by government pages but not read); 《火锅中的重庆》 (重庆市商业委员会 and 重庆出版社, 2013 — cited in s20's bibliography, not read); 石自彬, 代应林, 张丰贵, 《川渝火锅起源地辨析》, 《江苏调味副食品》2017(04):42–44 — the most directly on-point origin study, paywalled, cited by s19 and s20 but not read; the 1737 《璧山县志》 "秦椒" record, known only through a Hunan media report; the 刘鹗 and 袁枚 originals (read only as quoted in s18).
 - **A negative finding worth recording:** the live record's own short and long descriptions compare this dish to 麻辣香锅 and 麻辣烫. No S1–S5 source in this set supports either comparison, and the two referenced dishes are not on the board as Atlas entities with their own evidence.
