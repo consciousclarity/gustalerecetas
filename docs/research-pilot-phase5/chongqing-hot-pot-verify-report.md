@@ -225,7 +225,38 @@ profiles)`).
 **Now:** *"The official Chongqing Culture and Tourism Commission entry (s08) records the three
 grades."*
 
-### 5.4 Source-sheet fact 17 conflated two peppers
+### 5.4 `ch3.scope_note` exceeded the merged checker's 30-word limit
+
+**Found by running the gate against `main`'s own tree** — the tree the record will actually be
+judged by once merged — rather than against the tree this branch's checker came from.
+
+**Was:** *"The start is disputed: other accounts name Luzhou, Zigong and a slaughterhouse (s23);
+the Daoguang date lacks documentary support (s09); s08 gives a fifth date, late Ming and early
+Qing."* — 35 words.
+
+```
+ERROR history.ch3.scope_note: 35 words; max 30
+FAIL: 1 error(s), 1 warning(s), dish 'chongqing-hot-pot', confidence proposed MEDIUM
+```
+
+**Now:** the same sentence without the trailing date expansion — *"…s08 gives a fifth date."* —
+25 words. All three disputes are still recorded; what was cut is the expansion of the fifth date,
+which `ch3`'s `locator` and `agent.gaps` already carry in full.
+
+**This is the third distinct checker tree** the record has been validated against, and each one
+found something the previous one did not:
+
+| Tree | Checker | Result |
+|---|---|---|
+| `180b9ef` | `origin/main` + the original branch | PASS |
+| `90faf05` | `origin/main` + this branch | PASS |
+| `0db5ea3` | **`main` after the merge** | **FAIL → fixed → PASS** |
+
+The lesson is the one the skill records: a record validated against its own branch's checker
+proves nothing about the merged tree. It was validated against the merged tree throughout — but
+the merged tree changed when the PR merged, and the stricter rule only appeared in `main` itself.
+
+### 5.5 Source-sheet fact 17 conflated two peppers
 
 **Was:** *"The **pepper** that makes the dish **numbing** was traded into China from America by
 the late Ming and spread up the Yangtze."*

@@ -255,7 +255,7 @@
       "language": "zh",
       "title_original": "从饮食文化层视角看重庆火锅之流变",
       "lane": "D",
-      "access": "full_text",
+      "access": "abstract_only",
       "in_wikipedia_refs": false
     },
     {
@@ -767,11 +767,11 @@
         "place_name": "Chongqing wharves",
         "place_role": "attestation",
         "label": "Boatmen and porters are recorded cooking at the wharves, and a street pot called 水八块 sold thin offal by the emptied dish.",
-        "scope_note": "The starting place is disputed: other accounts name Luzhou, Zigong and a slaughterhouse, and the Daoguang date is held to have no documentary support.",
+        "scope_note": "The start is disputed: other accounts name Luzhou, Zigong and a slaughterhouse (s23); the Daoguang date lacks documentary support (s09); s08 gives a fifth date.",
         "evidence_kind": "reported_account",
         "confidence": "possible",
         "source": "s20-nanningzhiye-liaoxinyue",
-        "locator": "pp.63–65, citing the 1949 primary record. Corroborated by s09-cng-lanyong.",
+        "locator": "pp.63–65, citing the 1949 primary record. Corroborated by s09-cng-lanyong and, for the wharf labour, s23-technium-wan-dechsubha p.713.",
         "specific": true
       },
       {
@@ -918,7 +918,7 @@
       "The climate explanation for the dish's taste (s01, with s19 as context) is scholarly interpretation in the sources and is not written as prose here."
     ],
     "disputes": [
-      "The origin of the dish is disputed: wharf labourer, Luzhou, Zigong and slaughterhouse accounts all appear in the literature, and a fifth date is given for the Daoguang reign. The record states the period the evidence supports and names the competing accounts.",
+      "The origin of the dish is disputed: wharf labourer, Luzhou, Zigong and slaughterhouse accounts all appear in the literature, and a fifth date, the late Ming and early Qing, is given for the dish's beginning. The record states the period the evidence supports and names the competing accounts.",
       "The move from the street into a restaurant is dated 1926 by the municipal heritage volume and the museum, and 1934 in the 1947 essay. Both are recorded; neither is asserted."
     ],
     "proposed_vocabulary": [
