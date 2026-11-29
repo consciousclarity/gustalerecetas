@@ -114,7 +114,10 @@ DISH = {"slug": "test-dish", "updatedAt": "2026-01-01 00:00:00+00"}
 
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
-        if "/api/dishes" in self.path:
+        if self.path.startswith("/health"):
+            sha = open(sys.argv[2]).read().strip()
+            body = json.dumps({"status": "ok", "build": {"sha": sha}}).encode()
+        elif "/api/dishes" in self.path:
             body = json.dumps({"dishes": [DISH]}).encode()
         elif "/api/categories" in self.path:
             body = json.dumps({"categories": [{"slug": "c"}]}).encode()
@@ -131,7 +134,10 @@ class H(BaseHTTPRequestHandler):
 HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
 PYEOF
 
-python3 "$TMP/stub.py" "$STUB_PORT" &
+# /health answers with the commit in this file: the commit "the API serves".
+HEALTH_SHA_FILE="$TMP/health_sha"
+echo "" > "$HEALTH_SHA_FILE"
+python3 "$TMP/stub.py" "$STUB_PORT" "$HEALTH_SHA_FILE" &
 STUB_PID=$!
 trap 'kill $STUB_PID 2>/dev/null || true; rm -rf "$TMP"' EXIT
 
@@ -174,6 +180,7 @@ PATH="$SHIM:$PATH" \
 GUSTALE_API_BASE="$STUB_API" \
 GUSTALE_BUILD_DIR="$BUILD" \
 GUSTALE_REBUILD_ORIGIN_URL="$ORIGIN" \
+GUSTALE_API_HEALTH_URL="$STUB_API/health" \
 GUSTALE_LOCK_FILE="$TMP/lock" \
 GUSTALE_STATE_FILE="$STATE" \
 GUSTALE_FORCE=1 \
@@ -221,8 +228,10 @@ git -C "$ORIGIN" checkout -q "$BASE_SHA"
 git -C "$ORIGIN" branch -f main "$BASE_SHA"
 git -C "$BUILD" fetch -q --no-tags origin main
 
-# The deployed SHA is SECOND_SHA. BASE_SHA is its ANCESTOR, not a
-# descendant, so the guard must fire.
+# The deployed SHA is SECOND_SHA and the API serves SECOND_SHA, but
+# main now points at BASE_SHA: the served commit is not on main, so the
+# guard must fire.
+echo "$SECOND_SHA" > "$HEALTH_SHA_FILE"
 rm -f "$SHIM/git"
 
 HEAD_BEFORE=$(git -C "$BUILD" rev-parse HEAD)
@@ -231,6 +240,7 @@ set +e
 GUSTALE_API_BASE="$STUB_API" \
 GUSTALE_BUILD_DIR="$BUILD" \
 GUSTALE_REBUILD_ORIGIN_URL="$ORIGIN" \
+GUSTALE_API_HEALTH_URL="$STUB_API/health" \
 GUSTALE_LOCK_FILE="$TMP/lock2" \
 GUSTALE_STATE_FILE="$STATE" \
 GUSTALE_FORCE=1 \
@@ -252,7 +262,7 @@ else
   bad "case 2: the build dir HEAD moved from $HEAD_BEFORE to $HEAD_AFTER — a backwards checkout happened"
 fi
 
-if grep -q "NOT a descendant" "$TMP/case2.log"; then
+if grep -qE "NOT a descendant|is not on main" "$TMP/case2.log"; then
   ok "case 2: the script said the commit was not a descendant"
 else
   bad "case 2: the script did not report the ancestry refusal"
@@ -278,13 +288,18 @@ echo "third" >> "$ORIGIN/f.txt"
 git -C "$ORIGIN" add -A
 git -C "$ORIGIN" commit -q -m "third"
 THIRD_SHA=$(git -C "$ORIGIN" rev-parse HEAD)
+# The commit was made on a detached HEAD: move main to it, so THIRD_SHA
+# is on main (the timer only builds commits main contains).
+git -C "$ORIGIN" branch -f main "$THIRD_SHA"
 git -C "$BUILD" fetch -q --no-tags origin main
 
-# The deployed SHA stays SECOND_SHA; THIRD_SHA is its descendant.
+# The deployed SHA stays SECOND_SHA; the API serves THIRD_SHA, its descendant.
+echo "$THIRD_SHA" > "$HEALTH_SHA_FILE"
 set +e
 GUSTALE_API_BASE="$STUB_API" \
 GUSTALE_BUILD_DIR="$BUILD" \
 GUSTALE_REBUILD_ORIGIN_URL="$ORIGIN" \
+GUSTALE_API_HEALTH_URL="$STUB_API/health" \
 GUSTALE_LOCK_FILE="$TMP/lock3" \
 GUSTALE_STATE_FILE="$STATE" \
 GUSTALE_FORCE=1 \
@@ -304,6 +319,93 @@ if grep -q "fetch OK" "$TMP/case3.log"; then
 else
   bad "case 3: the fetch step did not report OK"
 fi
+
+# ===========================================================================
+# CASE 4: main has moved ahead of the API (CI failed on the newest
+#          commit). The timer must build the API's commit, NOT main's tip.
+# ===========================================================================
+echo ""
+echo "--- case 4: main is ahead of the API: build the API's commit ---"
+echo "fourth" >> "$ORIGIN/f.txt"
+git -C "$ORIGIN" add -A
+git -C "$ORIGIN" commit -q -m "fourth (its CI failed)"
+FOURTH_SHA=$(git -C "$ORIGIN" rev-parse HEAD)
+git -C "$ORIGIN" branch -f main "$FOURTH_SHA"
+echo "$THIRD_SHA" > "$HEALTH_SHA_FILE"
+set +e
+GUSTALE_API_BASE="$STUB_API" \
+GUSTALE_BUILD_DIR="$BUILD" \
+GUSTALE_REBUILD_ORIGIN_URL="$ORIGIN" \
+GUSTALE_API_HEALTH_URL="$STUB_API/health" \
+GUSTALE_LOCK_FILE="$TMP/lock4" \
+GUSTALE_STATE_FILE="$STATE" \
+GUSTALE_FORCE=1 \
+  bash "$SCRIPT" > "$TMP/case4.log" 2>&1
+set -e
+if grep -q "build sha: $THIRD_SHA" "$TMP/case4.log" && ! grep -q "build sha: $FOURTH_SHA" "$TMP/case4.log"; then
+  ok "case 4: it built the API's commit, not main's newer tip"
+else
+  bad "case 4: it did not build the API's commit"
+  sed 's/^/        /' "$TMP/case4.log" | tail -15
+fi
+
+# ===========================================================================
+# CASE 5: the web is AHEAD of the API (the 2026-11-29 state). Realign.
+# ===========================================================================
+echo ""
+echo "--- case 5: the web runs a newer commit than the API: realign ---"
+cat > "$STATE" <<EOF2
+{"contentVersion": "v1", "buildSha": "$FOURTH_SHA", "imageRecipes": "x", "imageGeo": "y", "lastRunAt": "2026-01-01T00:00:00Z", "prunedImages": 0}
+EOF2
+echo "$THIRD_SHA" > "$HEALTH_SHA_FILE"
+set +e
+GUSTALE_API_BASE="$STUB_API" \
+GUSTALE_BUILD_DIR="$BUILD" \
+GUSTALE_REBUILD_ORIGIN_URL="$ORIGIN" \
+GUSTALE_API_HEALTH_URL="$STUB_API/health" \
+GUSTALE_LOCK_FILE="$TMP/lock5" \
+GUSTALE_STATE_FILE="$STATE" \
+GUSTALE_FORCE=1 \
+  bash "$SCRIPT" > "$TMP/case5.log" 2>&1
+set -e
+if grep -q "realigning" "$TMP/case5.log" && grep -q "build sha: $THIRD_SHA" "$TMP/case5.log"; then
+  ok "case 5: it realigned the web to the API's commit"
+else
+  bad "case 5: it did not realign the web to the API's commit"
+  sed 's/^/        /' "$TMP/case5.log" | tail -15
+fi
+
+# ===========================================================================
+# CASE 6: the API's commit cannot be read -> refuse, build nothing.
+# CASE 7: a token is configured -> refuse (deploy key only).
+# CASE 8: no SSH alias and no test origin -> refuse.
+# ===========================================================================
+echo ""
+echo "--- cases 6-8: refusals ---"
+echo "not-a-sha" > "$HEALTH_SHA_FILE"
+run_refusal() {  # $1 label, $2 expected log text, then env assignments
+  local label="$1" expect="$2"; shift 2
+  set +e
+  env GUSTALE_API_BASE="$STUB_API" GUSTALE_BUILD_DIR="$BUILD" \
+      GUSTALE_API_HEALTH_URL="$STUB_API/health" GUSTALE_LOCK_FILE="$TMP/lock-r" \
+      GUSTALE_STATE_FILE="$STATE" GUSTALE_FORCE=1 "$@" \
+      bash "$SCRIPT" > "$TMP/refusal.log" 2>&1
+  local rc=$?
+  set -e
+  if [ "$rc" -ne 0 ] && grep -q "$expect" "$TMP/refusal.log" \
+     && ! grep -qE "Building web images|docker build" "$TMP/refusal.log"; then
+    ok "$label"
+  else
+    bad "$label (rc=$rc)"; sed 's/^/        /' "$TMP/refusal.log" | tail -8
+  fi
+}
+run_refusal "case 6: an unreadable served commit is refused" \
+  "could not read the commit the API serves" GUSTALE_REBUILD_ORIGIN_URL="$ORIGIN"
+echo "$THIRD_SHA" > "$HEALTH_SHA_FILE"
+run_refusal "case 7: a configured token is refused" \
+  "GUSTALE_REBUILD_TOKEN is set" GUSTALE_REBUILD_ORIGIN_URL="$ORIGIN" GUSTALE_REBUILD_TOKEN=x
+run_refusal "case 8: no SSH alias is refused" \
+  "GUSTALE_REBUILD_SSH_ALIAS is not set" GUSTALE_REBUILD_ORIGIN_URL=
 
 echo ""
 if [ "$fail" -eq 0 ]; then
@@ -357,6 +459,27 @@ if bash "$SCRIPT_DIR/test-recipes-accent.sh"; then
   ok "the recipes accent passes its contrast gate and matches the approved values"
 else
   bad "the recipes accent does NOT pass its gate"
+fi
+
+# ===========================================================================
+# The INSTALLER and the SKIP logic.
+#
+# The installer must produce an env file the rebuild script can
+# actually run with (it dropped the SSH alias, which the script
+# requires), the skip must be decided by the running image rather
+# than by the state file's buildSha (which CI never updates), and a
+# shallow fetch must not produce a false "not on main" refusal.
+#
+# Invoked from here for the same reason as the shared-lock test: the
+# App cannot push .github/workflows/, so a new CI step is not
+# available. An existing script that CI already runs is.
+# ===========================================================================
+echo ""
+echo "--- the installer and the skip logic ---"
+if bash "$SCRIPT_DIR/test-rebuild-installer-and-skip.sh"; then
+  ok "the installer writes a usable env file and the skip follows the running image"
+else
+  bad "the installer or the skip logic is WRONG"
 fi
 
 # ===========================================================================

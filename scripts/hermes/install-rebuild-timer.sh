@@ -211,23 +211,82 @@ chown -R "$SVC_USER:$SVC_GROUP" "$TIMER_BUILD_DIR"
 # a manual run that pushes needs the credential file to be writable.
 install -d -o "$SVC_USER" -g "$SVC_GROUP" -m 0755 "/home/$SVC_USER/.docker"
 
-# Env file for the service. Holds GITHUB_TOKEN so build-web-live.sh can
-# (optionally) push to ghcr.io. The rebuild script's design skips the
-# push (GUSTALE_NO_PUSH=1), so this token is not required for the
-# rebuild — we keep it for the deploy path.
+# Env file for the service.
 #
-# GUSTALE_BUILD_DIR is what points the timer at its OWN checkout. It
-# is rewritten on every install so a re-install reproduces exactly the
+# THE TIMER'S CREDENTIAL IS A DEPLOY KEY, NOT A TOKEN.
+#
+# The rebuild script reads the (private) repository with a read-only
+# deploy key through the SSH alias GUSTALE_REBUILD_SSH_ALIAS. It
+# REFUSES to run if GUSTALE_REBUILD_TOKEN is set: a long-lived bearer
+# token in a file that anything running as `gustale` can read is a
+# credential that can be exfiltrated, and the deploy key can be
+# revoked from the repo's Deploy keys page in one click.
+#
+# So the installer writes the ALIAS and never a token:
+#
+#   GUSTALE_REBUILD_SSH_ALIAS   the SSH host alias for the deploy key
+#                               (production: github-gustale-ro)
+#   GUSTALE_API_BASE             the API the content version is read
+#                               from (production: https://api.gustale.com)
+#
+# BOTH ARE WRITTEN ON EVERY INSTALL, for the same reason
+# GUSTALE_BUILD_DIR is: a re-install must reproduce exactly the
 # working setup, whatever the env file happened to contain before.
+#
+# THIS WAS A REAL BUG. The installer rewrote the env file from
+# scratch, keeping only GITHUB_TOKEN* and GUSTALE_BUILD_DIR -- so it
+# DROPPED GUSTALE_REBUILD_SSH_ALIAS. The new script requires that
+# alias and refuses to run without it, so installing the timer
+# produced a timer that failed on every single run with
+# "GUSTALE_REBUILD_SSH_ALIAS is not set". The installer made the
+# thing it installed unusable.
+#
+# GUSTALE_API_BASE matters for the same reason: it defaults to
+# https://api.gustale.com in the script, but the env file used to
+# carry a stale base (gustale.recipes, which only redirects), and an
+# env file beats a default.
+#
+# GITHUB_TOKEN is still carried through for the deploy path: the
+# rebuild sets GUSTALE_NO_PUSH=1 and needs no push credential, but a
+# manual run that pushes to ghcr.io does.
+#
+# GUSTALE_BUILD_DIR is what points the timer at its OWN checkout.
 {
   if [ -f "$HERMES_ENV" ] && grep -q '^GITHUB_TOKEN=' "$HERMES_ENV"; then
     grep -E '^(GITHUB_TOKEN|GITHUB_ACTOR|GITHUB_REPOSITORY)=' "$HERMES_ENV" || true
   fi
   echo "GUSTALE_BUILD_DIR=$TIMER_BUILD_DIR"
+  echo "GUSTALE_REBUILD_SSH_ALIAS=${GUSTALE_REBUILD_SSH_ALIAS:-github-gustale-ro}"
+  echo "GUSTALE_API_BASE=${GUSTALE_API_BASE:-https://api.gustale.com}"
 } > "$ENV_FILE.tmp"
 install -m 0600 -o "$SVC_USER" -g "$SVC_GROUP" "$ENV_FILE.tmp" "$ENV_FILE"
 rm -f "$ENV_FILE.tmp"
 echo "wrote $ENV_FILE (GUSTALE_BUILD_DIR=$TIMER_BUILD_DIR)"
+
+# THE INSTALLED ENV FILE MUST BE USABLE.
+#
+# The script refuses to run without the SSH alias, so an env file
+# without it is a timer that fails every 30 minutes. Check, do not
+# assume: the installer is the only thing that writes this file, and
+# it is the only chance to catch it being written wrong.
+#
+# The token check is the other half. A token in this file is a
+# credential with no expiry and no revocation, and the script refuses
+# to run when it sees one -- so an installer that quietly carried one
+# forward would produce a timer that fails on every run.
+if ! grep -q "^GUSTALE_REBUILD_SSH_ALIAS=" "$ENV_FILE"; then
+  echo "ERROR: $ENV_FILE has no GUSTALE_REBUILD_SSH_ALIAS." >&2
+  echo "  The rebuild script refuses to run without it, so the timer" >&2
+  echo "  would fail on every run." >&2
+  exit 1
+fi
+if grep -q "^GUSTALE_REBUILD_TOKEN=" "$ENV_FILE"; then
+  echo "ERROR: $ENV_FILE contains GUSTALE_REBUILD_TOKEN." >&2
+  echo "  The timer uses the read-only deploy key only; the script" >&2
+  echo "  refuses to run when a token is present. Remove it from" >&2
+  echo "  $HERMES_ENV and re-install." >&2
+  exit 1
+fi
 
 # The service's User= must match the owner of everything above.
 if ! grep -q "^User=$SVC_USER$" "$SERVICE_FILE"; then
