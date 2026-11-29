@@ -266,7 +266,48 @@ The lesson is the one the skill records: a record validated against its own bran
 proves nothing about the merged tree. It was validated against the merged tree throughout — but
 the merged tree changed when the PR merged, and the stricter rule only appeared in `main` itself.
 
-### 5.5 Source-sheet fact 17 conflated two peppers
+### 5.5 Two locators pointed at a paragraph s18 does not have
+
+**Found by checking every locator term against its capture** — a term-by-term resolution pass, after
+the merged-tree checks had already come back green.
+
+**Was** — `st-origin-period` and `ch9` both cited s18 with a locator ending *"and the 结论
+paragraph"*.
+
+**Verified:** s18 has **no 结论 paragraph at all**. It has three sections —
+
+```
+一、火锅的起源与流传      (line 10)
+二、古代火锅的功用        (line 26)
+三、火锅的发展现状        (line 48)
+```
+
+— and no conclusion heading, no 结语, no 小结, no 综述. `grep` for 结论, 结语, 小结 and 综上
+returns **nothing**. The locator named a paragraph that does not exist.
+
+**Now** — both locators name passages that do:
+
+| Where | Locator now | Resolves to |
+|---|---|---|
+| `st-origin-period` | the 中国基本古籍库 retrieval paragraph (48 books, 107 entries) and **the closing paragraph of 一、火锅的起源与流传**, which names the Qing as the most reasonable origin period | line 24 — `视清代为我国火锅的起源时间亦是最为合乎情理的` |
+| `ch9` | the 中国基本古籍库 retrieval paragraph, **the closing paragraph of 一、火锅的起源与流传** (the precise origin cannot be fixed), **and the 总而言之 paragraph that closes the survey** | line 24 — `很难确定火锅的具体起源时间` — and line 54, `总而言之` |
+
+The second locator was also over-narrow: it cited only two paragraphs when the chapter's claim —
+*the survey finds the precise origin cannot be fixed, and lists the competing accounts beside its
+own* — rests on three: the retrieval paragraph, the closing paragraph of section 一, and the
+`总而言之` paragraph that closes section 三.
+
+Every term in both locators now resolves:
+
+```
+中国基本古籍库                     1 hit
+总而言之                            1 hit
+最为合乎情理                         1 hit
+很难确定火锅的具体起源时间            1 hit
+火锅的起源与流传                     1 hit
+```
+
+### 5.6 Source-sheet fact 17 conflated two peppers
 
 **Was:** *"The **pepper** that makes the dish **numbing** was traded into China from America by
 the late Ming and spread up the Yangtze."*
