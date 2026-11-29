@@ -322,9 +322,55 @@ VALUES ('23232323-2323-2323-2323-232323232323',
 ROLLBACK TO SAVEPOINT t23;
 
 \echo ''
+\echo '=== TEST 24: a name form and a story each get THEIR OWN source ==='
+\echo '(these two sources are cited by NOTHING else, so the deletions'
+\echo ' below are refused by the name-form and story foreign keys'
+\echo ' ALONE -- not by some other table that happens to cite the'
+\echo ' shared probe source)'
+-- Source A: cited by a name form, and by nothing else.
+INSERT INTO sources (id, title, source_type, reliability, language, url)
+VALUES ('31313131-3131-3131-3131-313131313131',
+        'ZZ Name Form Source', 'web', 'S1', 'en', 'https://example.org/nf')
+ON CONFLICT (id) DO NOTHING;
+
+-- Source B: cited by a story, and by nothing else.
+INSERT INTO sources (id, title, source_type, reliability, language, url)
+VALUES ('32323232-3232-3232-3232-323232323232',
+        'ZZ Story Source', 'web', 'S1', 'en', 'https://example.org/story')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO dish_journey_name_forms
+  (id, dish_id, name, language, date_label, source_id, locator)
+VALUES ('34343434-3434-3434-3434-343434343434',
+        '11111111-1111-1111-1111-111111111111',
+        'zz own-source form', 'id', '1890', '31313131-3131-3131-3131-313131313131',
+        'p. 8');
+
+INSERT INTO dish_journey_stories
+  (id, dish_id, claim, status, source_id, locator)
+VALUES ('35353535-3535-3535-3535-353535353535',
+        '11111111-1111-1111-1111-111111111111',
+        'ZZ own-source story', 'told', '32323232-3232-3232-3232-323232323232',
+        'p. 9');
+
+\echo ''
+\echo '=== TEST 25: deleting the name form\'s OWN source is REFUSED ==='
+\echo '(expect one ERROR: ON DELETE RESTRICT -- the name form cites it)'
+SAVEPOINT t25;
+DELETE FROM sources WHERE id = '31313131-3131-3131-3131-313131313131';
+ROLLBACK TO SAVEPOINT t25;
+
+\echo ''
+\echo '=== TEST 26: deleting the story\'s OWN source is REFUSED ==='
+\echo '(expect one ERROR: ON DELETE RESTRICT -- the story cites it)'
+SAVEPOINT t26;
+DELETE FROM sources WHERE id = '32323232-3232-3232-3232-323232323232';
+ROLLBACK TO SAVEPOINT t26;
+
+\echo ''
 \echo '=== THE SUMMARY: what survived ==='
 \echo '=== culture_items=2 venues=2 quotes=1 beats_changed=1 beats_attestation=1'
-\echo '=== gaps=1 stories=1 name_forms=1 continues=1'
+\echo '=== gaps=1 stories=2 name_forms=2 continues=1'
 SELECT 'culture_items' AS what, count(*) AS n
   FROM dish_culture_items WHERE dish_id='11111111-1111-1111-1111-111111111111'
 UNION ALL SELECT 'venues', count(*)

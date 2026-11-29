@@ -649,8 +649,10 @@ grep -E 'ERROR' /tmp/gus243_journeys.log | wc -l | grep -qE '^[0-9]+$' || {
 # constraints (word count, year, change direction, change element,
 # story status, gap status, continuation confidence), the one-quote
 # unique index, and the NOT NULL source on a quotation. gus-244 adds 4:
-# the NOT NULL source and locator on name forms and on stories.
-GUS243_EXPECTED_REFUSALS=18
+# the NOT NULL source and locator on name forms and on stories, and 2
+# more: deleting a name form's own source, and deleting a story's own
+# source, must both be refused.
+GUS243_EXPECTED_REFUSALS=20
 GUS243_ACTUAL_REFUSALS=$(grep -cE '^psql:<stdin>:[0-9]+: ERROR:' /tmp/gus243_journeys.err || true)
 if [ "$GUS243_ACTUAL_REFUSALS" -ne "$GUS243_EXPECTED_REFUSALS" ]; then
   echo "FAILED: the GUS-243 journeys proofs: expected $GUS243_EXPECTED_REFUSALS refusals, got $GUS243_ACTUAL_REFUSALS"
