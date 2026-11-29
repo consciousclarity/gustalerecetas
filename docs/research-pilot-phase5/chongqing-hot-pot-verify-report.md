@@ -427,6 +427,39 @@ does not do — closed across the whole record.
 
 ---
 
+### The lesson this stage teaches
+
+Twelve defects were corrected, and **none of them was found by the checker**. The checker found
+one thing (`ch3.scope_note` over the word limit) and only once the merged tree it was validated
+against had itself changed.
+
+| What found it | What it found |
+|---|---|
+| the checker, against **main's** tree | `ch3.scope_note`: 35 words against a 30-word limit |
+| reading each capture against its claim | 3 citations that named a source which does not support the claim |
+| grepping every locator's terms in its source | 2 locators pointing at a paragraph s18 does not have |
+| sweeping the record for the same defect class | 5 more — a scope note attributing four claims to a capture holding none, a locator that did not name the source carrying its claim, a dispute conflating two dates, an `access` field overstating a capture, and a gap that contradicted its own chapter |
+
+**A green checker is a statement about the record's shape, not about its truth.** It proves the
+schema holds, the flags exist and are source-backed, the wording is not copied, and the page is
+not a copy of another page. It cannot read a source and notice that the source does not say what
+the citation claims — and every one of the eleven other defects was exactly that.
+
+The one thing the checker *did* catch was only visible because the tree it gates against changed
+after the merge. The record was validated against three checker trees in all, and each found
+something the previous one did not:
+
+| Tree | Checker | Result |
+|---|---|---|
+| `180b9ef` | `origin/main` + the original branch | PASS |
+| `90faf05` | `origin/main` + this branch | PASS |
+| `0db5ea3` | **main, after the merge** | **FAIL → fixed → PASS** |
+
+That is the version-sensitivity the skill warns about, arriving from a direction nobody planned:
+the gate moved because the branch moved, not because the checker moved.
+
+---
+
 ## 6. Facts verified against the captures
 
 Each of these was read in the retained text during this stage.
