@@ -2229,7 +2229,9 @@ export const dishCultureItemTranslations = pgTable(
       .defaultNow(),
   },
   (t) => ({
-    itemIdx: index("dish_culture_item_translations_item_idx").on(t.cultureItemId),
+    itemIdx: index("dish_culture_item_translations_item_idx").on(
+      t.cultureItemId,
+    ),
     itemLocaleUnique: unique(
       "dish_culture_item_translations_culture_item_id_locale_key",
     ).on(t.cultureItemId, t.locale),
@@ -2307,9 +2309,10 @@ export const dishVenueTranslations = pgTable(
   },
   (t) => ({
     venueIdx: index("dish_venue_translations_venue_idx").on(t.venueId),
-    venueLocaleUnique: unique(
-      "dish_venue_translations_venue_id_locale_key",
-    ).on(t.venueId, t.locale),
+    venueLocaleUnique: unique("dish_venue_translations_venue_id_locale_key").on(
+      t.venueId,
+      t.locale,
+    ),
   }),
 );
 
