@@ -22,6 +22,8 @@ site of a truncated write on 2026-11-23 — see §10 of the review report).
 | `stuffed-leaves-source-sheet.md` | Source sheet for the lineage pilot (7 sources, 25 located specifics, 248 lines). |
 | `stuffed-leaves-record.json` | The validated Atlas record. Checker: `PASS: 0 error(s), 0 warning(s)`, confidence proposed **MEDIUM**. |
 | `eggplant-source-sheet.md` | The "How it travelled" source sheet (29 located specifics, 224 lines). **No record** — the Atlas has no `ingredient` kind, and the storage proposal is §7 of the review report. |
+| `chongqing-hot-pot-source-sheet.md` | Source sheet for the Chongqing hot pot dish pilot (22 sources, 220 lines). Source tier: 8 S2, 4 S3, 1 S5, 5 S6, 4 S7. |
+| `chongqing-hot-pot-record.json` | The validated Atlas record for Chongqing hot pot. Checker: `PASS: 0 error(s), 1 warning(s)` against the sources and the 1,438-page catalogue; confidence proposed **MEDIUM**. |
 
 ## Re-running the checks
 
