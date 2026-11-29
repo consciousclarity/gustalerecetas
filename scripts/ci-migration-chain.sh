@@ -621,7 +621,18 @@ done
 # was supposed to be refused was NOT refused.
 echo "--- the GUS-243 journeys proofs"
 GUS243_JOURNEYS_TESTS=scripts/test_gus_243_journeys.sql
-run_pg -v ON_ERROR_STOP=0 -f - < "$GUS243_JOURNEYS_TESTS" >/tmp/gus243_journeys.log 2>&1 || true
+# stdout and stderr go to SEPARATE files, and the refusals are counted
+# from stderr ALONE. In container mode psql runs through `docker exec`,
+# which carries stdout and stderr as separate streams. psql writes an
+# error's "psql:<stdin>:NN: " prefix and its "ERROR: ..." text in
+# separate writes to unbuffered stderr, so with `>log 2>&1` a chunk of
+# stdout can land between them. The anchored count below then misses
+# that refusal, and the proof fails at random: it passed on the #355 PR
+# and failed on the same tree on main (run 46255577532). One stream on
+# its own keeps its order, so the count is exact.
+run_pg -v ON_ERROR_STOP=0 -f - < "$GUS243_JOURNEYS_TESTS" \
+  >/tmp/gus243_journeys.out 2>/tmp/gus243_journeys.err || true
+cat /tmp/gus243_journeys.out /tmp/gus243_journeys.err >/tmp/gus243_journeys.log
 grep -E 'ERROR' /tmp/gus243_journeys.log | wc -l | grep -qE '^[0-9]+$' || {
   echo "FAILED: the GUS-243 journeys proofs did not run"; fail=1; }
 # Every "TEST n" block must have produced exactly the refusals it
@@ -638,10 +649,11 @@ grep -E 'ERROR' /tmp/gus243_journeys.log | wc -l | grep -qE '^[0-9]+$' || {
 # story status, gap status, continuation confidence), the one-quote
 # unique index, and the NOT NULL source on a quotation.
 GUS243_EXPECTED_REFUSALS=14
-GUS243_ACTUAL_REFUSALS=$(grep -cE '^psql:<stdin>:[0-9]+: ERROR:' /tmp/gus243_journeys.log || true)
+GUS243_ACTUAL_REFUSALS=$(grep -cE '^psql:<stdin>:[0-9]+: ERROR:' /tmp/gus243_journeys.err || true)
 if [ "$GUS243_ACTUAL_REFUSALS" -ne "$GUS243_EXPECTED_REFUSALS" ]; then
   echo "FAILED: the GUS-243 journeys proofs: expected $GUS243_EXPECTED_REFUSALS refusals, got $GUS243_ACTUAL_REFUSALS"
-  grep -E '^=== TEST|ERROR:' /tmp/gus243_journeys.log | head -30
+  echo "  the refusals psql reported (stderr):"
+  grep -E 'ERROR:' /tmp/gus243_journeys.err | head -30
   fail=1
 fi
 [ $fail -eq 0 ] || exit 1
