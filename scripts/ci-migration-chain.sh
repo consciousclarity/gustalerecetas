@@ -428,6 +428,35 @@ MIGRATION_0071=db/migrations/0071_atlas_publication_batch.sql
 # scripts/check-live-ledger.py --live.
 MIGRATION_0072=db/migrations/0072_media_rights_declarations.sql
 
+# gus-245 merges the three DUPLICATE dish slugs the identity audit
+# found (docs/IDENTITY-AUDIT-2026-11-29.md): shakshouka into
+# shakshuka, manti-food into manti, and menemen-food into menemen.
+#
+# It comes LAST, after 0072, because it is a DATA migration over rows
+# that every earlier migration has already touched: the sentences
+# (0025 and the population), the names (0023/0024), the dimensions
+# (gus-241) and the claims model (0027) all have to be in place
+# before it moves anything, and the merged result has to survive the
+# whole chain.
+#
+# ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO.
+#
+# The chain builds a FIXTURE database -- 25 dishes -- and none of the
+# six slugs this migration merges is in it. The chain exists to prove
+# the migrations APPLY in order against a schema; it is not a copy of
+# live and it is not supposed to be. So the migration recognises three
+# states: the six dishes are present (merge, and assert the result);
+# none of them are present (say so and exit cleanly, WITHOUT
+# asserting, because asserting a merge on a database that has never
+# heard of these dishes asserts a falsehood); or SOME of them are
+# present (refuse -- a half-applied merge is a state to stop on, not
+# to continue from).
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with this file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS245=db/migrations/gus-245-dish-duplicate-merges.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1255,6 +1284,18 @@ echo "--- the archival scan declarations"
 run_pg -f - < "$MIGRATION_0072" >/tmp/m0072.log 2>&1 || { echo "FAILED: 0072"; grep -E 'ERROR|NOTICE' /tmp/m0072.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'MEDIA_RIGHTS_DECLARATIONS_PROOFS' /tmp/m0072.log | tail -1 || true
+
+# The three duplicate-slug merges. LAST, for the reasons in the
+# MIGRATION_GUS245 comment above.
+#
+# The marker check is what makes this step mean something: a migration
+# that skipped cleanly still has to REPORT that it skipped, or
+# scripts/check-ci-markers.sh would treat a step that did nothing as a
+# step that did not run.
+echo "--- the duplicate-slug merges"
+run_pg -f - < "$MIGRATION_GUS245" >/tmp/mgus245.log 2>&1 || { echo "FAILED: gus-245"; grep -E 'ERROR|NOTICE' /tmp/mgus245.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS245_MERGE_PROOFS' /tmp/mgus245.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #
