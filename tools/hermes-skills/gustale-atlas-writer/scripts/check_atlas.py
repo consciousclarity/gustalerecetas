@@ -25,6 +25,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))
+from sameness_check import catalogue_report, check_sameness, load_catalogue  # noqa: E402
+
 # ---------------------------------------------------------------- budgets (English words)
 B = {
     "dish.intro": (35, 70), "dish.intro.sentences": (2, 3),
@@ -758,6 +761,10 @@ def main():
     grp.add_argument("--reference-dir", help="folder of *.txt reference texts (the Wikipedia article, English and the "
                      "dish's own language; never sources, never cited). Runs ONLY the originality check (G6); an "
                      "empty or missing folder is an ERROR")
+    ap.add_argument("--catalogue", help="the published pages (JSON array or JSONL) for the sameness check. "
+                     "Without it the sameness check does not run and the checker says so")
+    ap.add_argument("--sameness-report", action="store_true", help="print the catalogue's most repeated sentence "
+                     "frames and exit. This is how the existing sameness gets found")
     a = ap.parse_args()
     try:
         rec = json.loads(Path(a.record).read_text(encoding="utf-8"))
@@ -802,6 +809,16 @@ def main():
         check_originality(rec, a.sources_dir, rep)
     else:
         rep.warn("originality", "run with --sources-dir to check wording against the sources")
+    if a.catalogue:
+        # The sameness check: this page against every published page. See sameness_check.py and
+        # ATLAS-STYLE.md "No two pages sound alike".
+        check_sameness(rec, load_catalogue(a.catalogue), rep)
+    elif a.sameness_report:
+        print(catalogue_report(load_catalogue(a.catalogue)))
+        return 0
+    else:
+        rep.warn("sameness", "run with --catalogue to check this page against the published pages for "
+                 "sameness. A page that sounds like the others is the failure this check exists to catch")
     independent = {s["id"] for s in rec["sources"] if s["independent"] and s["tier"] in QUALIFYING_TIERS}
     if rec["agent"]["confidence"] == "HIGH" and len(independent) < 2:
         rep.err("agent.confidence", "HIGH needs at least 2 independent S1-S5 sources")

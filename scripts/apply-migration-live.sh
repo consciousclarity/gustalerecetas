@@ -56,6 +56,35 @@ case "$MIGRATION" in
   /*) ;;
   *) MIGRATION="${REPO_ROOT}/${MIGRATION}" ;;
 esac
+
+# A PRIVATE temporary directory for this run's scratch files.
+#
+# WHY NOT A HARDCODED /tmp PATH
+# ------------------------------
+# The gate used to write its scratch files to fixed names in /tmp
+# (/tmp/atlas_live_assertions.sql and friends). That breaks on any host
+# with `fs.protected_regular = 2` -- the default on Ubuntu -- because
+# that sysctl refuses to open for write a file in a world-writable
+# sticky directory that the writer does not own. The live VPS runs it.
+#
+# So the gate, running as root, could not overwrite a /tmp/atlas_*.sql
+# left behind by an earlier run under the `gustale` account, and it
+# died at step 2 with "Permission denied" -- AFTER the snapshot, BEFORE
+# the apply, which is the safe place to die, but it still made the
+# migration unapplyable until the stale file was deleted by hand.
+#
+# `mktemp -d` gives this run a directory it alone owns. Nothing else on
+# the host can be at that path, so the write cannot be refused, and the
+# directory is removed on exit so the scratch files do not outlive the
+# run. This is the same convention the rest of scripts/ already uses.
+GATE_TMP="$(mktemp -d "${TMPDIR:-/tmp}/gustale-live-gate.XXXXXXXX")"
+cleanup_gate_tmp() { rm -rf "$GATE_TMP"; }
+trap cleanup_gate_tmp EXIT
+SNAPSHOT_FILE="${GATE_TMP}/atlas_live_snapshot.txt"
+AFTER_FILE="${GATE_TMP}/atlas_live_after.txt"
+SNAP_FILTERED="${GATE_TMP}/atlas_snap_filtered.txt"
+AFTER_FILTERED="${GATE_TMP}/atlas_after_filtered.txt"
+ASSERTIONS_FILE="${GATE_TMP}/atlas_live_assertions.sql"
 if [ ! -f "$MIGRATION" ]; then
   echo "FAILED: the migration file '$MIGRATION' does not exist." >&2
   exit 1
@@ -76,7 +105,7 @@ UNION ALL SELECT 'users|'||count(*) FROM users
 UNION ALL SELECT 'media|'||count(*) FROM media
 UNION ALL SELECT 'dish_names|'||count(*) FROM dish_names
 UNION ALL SELECT 'vocabulary_labels|'||count(*) FROM vocabulary_labels;" \
-  | tee /tmp/atlas_live_snapshot.txt
+  | tee "$SNAPSHOT_FILE"
 
 echo ""
 echo "=== 1b. THE FIXTURE CHECK — the fixtures must NOT be on live ==="
@@ -145,7 +174,7 @@ if [ -z "$COUNT_PAIRS" ]; then
   exit 1
 fi
 
-cat > /tmp/atlas_live_assertions.sql <<SQL
+cat > "$ASSERTIONS_FILE" <<SQL
 DO \$\$
 DECLARE
   n bigint;
@@ -184,7 +213,7 @@ BEGIN
 END \$\$;
 SQL
 docker exec -u postgres -i "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 \
-  -f - < /tmp/atlas_live_assertions.sql 2>&1 | grep -E "NOTICE|ERROR"
+  -f - < "$ASSERTIONS_FILE" 2>&1 | grep -E "NOTICE|ERROR"
 
 echo ""
 echo "=== 3. APPLY ==="
@@ -216,16 +245,16 @@ UNION ALL SELECT 'users|'||count(*) FROM users
 UNION ALL SELECT 'media|'||count(*) FROM media
 UNION ALL SELECT 'dish_names|'||count(*) FROM dish_names
 UNION ALL SELECT 'vocabulary_labels|'||count(*) FROM vocabulary_labels;" \
-  | tee /tmp/atlas_live_after.txt
+  | tee "$AFTER_FILE"
 
 echo ""
 echo "--- the diff against the snapshot ---"
 # `relation_types` is the ONE documented change (ADR-004 §5: the
 # vocabulary goes from 7 rows to 13). It is filtered out here and
 # reported separately, so any OTHER change is still a failure.
-grep -v "relation_types|" /tmp/atlas_live_snapshot.txt > /tmp/atlas_snap_filtered.txt
-grep -v "relation_types|" /tmp/atlas_live_after.txt   > /tmp/atlas_after_filtered.txt
-if diff /tmp/atlas_snap_filtered.txt /tmp/atlas_after_filtered.txt; then
+grep -v "relation_types|" "$SNAPSHOT_FILE" > "$SNAP_FILTERED"
+grep -v "relation_types|" "$AFTER_FILE"   > "$AFTER_FILTERED"
+if diff "$SNAP_FILTERED" "$AFTER_FILTERED"; then
   echo "IDENTICAL: every legacy count except the documented one is unchanged"
 else
   echo "DIFFERENCE — the migration changed a legacy count. THIS IS A FAILURE."
@@ -233,8 +262,8 @@ else
 fi
 echo ""
 echo "--- the documented change, verified ---"
-echo "relation_types before: $(grep "relation_types|" /tmp/atlas_live_snapshot.txt)"
-echo "relation_types after:  $(grep "relation_types|" /tmp/atlas_live_after.txt)"
+echo "relation_types before: $(grep "relation_types|" "$SNAPSHOT_FILE")"
+echo "relation_types after:  $(grep "relation_types|" "$AFTER_FILE")"
 echo "expected: 7 -> 13 (ADR-004 §5: five historical predicates + often_compared_with + three renames keeping their ids)"
 
 echo ""
@@ -366,9 +395,16 @@ test_pg_status
 # binary -- and then COPIED OUT with `docker cp`. The host and the
 # container do NOT share /tmp, so a plain `cp` from the host cannot
 # move it; `docker cp` is the only thing that works.
-CONTAINER_SNAPSHOT=/tmp/gustale_atlas_gate_snapshot.dump
-HOST_SNAPSHOT="${TMPDIR:-/tmp}/gustale_atlas_gate_snapshot.$$.dump"
-trap 'rm -f "$HOST_SNAPSHOT"' EXIT
+# The container-side name is also per-run, for the same
+# `fs.protected_regular = 2` reason as the host-side scratch files: a
+# fixed /tmp name inside the container can be left behind by an earlier
+# run under the `postgres` account and then be unopenable for write.
+CONTAINER_SNAPSHOT="/tmp/gustale_atlas_gate_snapshot.$$.dump"
+# It lives INSIDE the private gate directory on the HOST side, and the
+# cleanup trap is EXTENDED rather than replaced -- a second `trap ... EXIT`
+# would silently discard the first one and leave the gate's scratch
+# directory behind.
+HOST_SNAPSHOT="${GATE_TMP}/gustale_atlas_gate_snapshot.dump"
 
 docker exec -u postgres "$PROD_PG_CONTAINER" pg_dump -U postgres -d "$DB" --format=custom \
   --file="$CONTAINER_SNAPSHOT" >/dev/null
