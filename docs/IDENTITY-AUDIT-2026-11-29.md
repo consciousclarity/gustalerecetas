@@ -73,6 +73,26 @@ relations** — and in `menemen` and `manti` it also holds the prose. **So the m
 **`menemen`, `manti` and `tagine` need the owner's OK** — and they are the same shape as the two
 already decided, so they can follow the same rule.
 
+> **Confirmed against the live production API** (`https://api.gustale.com/api/dishes/<slug>`),
+> 2026-11-29 — the canonical slugs hold the prose and *nothing else*:
+>
+> | slug | `longDescription` | names | categories |
+> |---|---:|---:|---:|
+> | `hamburger` | 417 ch | **1** | **0** |
+> | `hamburger-american` | 0 | **16** | **2** |
+> | `ramen` | 376 ch | **1** | **0** |
+> | `ramen-japanese` | 0 | **21** | **3** |
+> | `tagine` | 374 ch | **1** | **0** |
+> | `tagine-moroccan` | 0 | **16** | **2** |
+> | `menemen` | 0 | **11** | **2** |
+> | `menemen-food` | 289 ch | **1** | **0** |
+> | `manti` | 0 | **14** | **3** |
+> | `manti-food` | 343 ch | **1** | **0** |
+>
+> The page a reader lands on is the one with the name and the prose and no
+> taxonomy; the record with the material is the one that is not linked as
+> the dish.
+
 ## 4. The 13 variants
 
 A real, named, documented form of a dish. **These keep their own page** — the work order is
