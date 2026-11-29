@@ -7,7 +7,7 @@
 > **The full receipt is in the private state repository**, at
 > `.hermes/MIGRATION-RECEIPT-0062.md`. It carries the evidence
 > directory's paths, the backup's digest and the server-side command
-> details, which do not belong in a public repository. This file
+> details, which do not belong in the code repository. This file
 > records what is already visible in the migration and in the counts.
 
 ---

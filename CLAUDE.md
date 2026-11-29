@@ -128,13 +128,27 @@ ssh root@62.72.7.218 'docker logs --tail=200 gustale-api | tail -50'
 
 ## Shared context (Hermes ↔ Claude Code)
 
-> **A branch of a public repository is public.** `consciousclarity/gustale.com`
-> is a **public** repo. The `private/state` branch that used to hold `.hermes/`
-> was readable by anyone on the internet, unauthenticated — verified HTTP 200
-> on `raw.githubusercontent.com` before it was removed on 2026-10-29. The name
-> of the branch is not what makes it private; the repository's visibility is.
+> **`consciousclarity/gustale.com` is a PRIVATE repository.** It became
+> private on 2026-11-21. Everything below follows from that.
 >
-> **`.hermes/` now lives in a SEPARATE PRIVATE REPOSITORY**,
+> **A branch of a public repository is public.** That is why the
+> `private/state` branch that used to hold `.hermes/` was readable by
+> anyone on the internet, unauthenticated — verified HTTP 200 on
+> `raw.githubusercontent.com` before it was removed on 2026-10-29. The name
+> of the branch is not what makes it private; the repository's visibility
+> is. That history is why `.hermes/` was moved out, and it still
+> matters: the lesson is "know what your repository's visibility makes
+> reachable", not "the repo was public".
+>
+> **Now that the repo is private, `git clone` needs a credential.** An
+> unauthenticated fetch fails with `remote: Repository not found.`
+> — that is GitHub's way of saying "private, or you have no access".
+> Use a credential: the deploy key alias `github-gustale:`, or a token
+> passed as an `http.extraheader` for that one invocation. **Do not put
+> a token in the remote URL** — it lands in `.git/config` and in
+> `git remote -v`.
+>
+> **`.hermes/` lives in a SEPARATE PRIVATE REPOSITORY**,
 > `consciousclarity/gustale-state`. It is not a branch of this repo. Do not
 > recreate it as one — that is the mistake that was made, and it is the reason
 > this section was rewritten.
@@ -171,8 +185,11 @@ git push origin state
 
 - **Never commit `.hermes/` into `consciousclarity/gustale.com`.** It is
   gitignored on `main`; the ignore rule is the reason the files stay out of
-  the public repo. `git add -f .hermes/` in THIS repo would put the internal
-  state back into a public repository — that is what happened, twice.
+  this repo. `git add -f .hermes/` in THIS repo would put the internal
+  state into the code repository — and it did, twice, while this repo was
+  still public. Now that it is private the leak is closed, but the
+  separation is still the right shape: `.hermes/` is shared state between
+  two agents, not code.
 - **If git refuses to add `.hermes/`** because of the ignore rule, you are in
   the right place — the ignore rule is doing its job. Commit it in the
   `gustale-state` clone instead.
