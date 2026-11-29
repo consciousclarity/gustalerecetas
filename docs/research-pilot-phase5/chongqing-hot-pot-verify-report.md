@@ -1,269 +1,362 @@
-# Verify report — `chongqing-hot-pot` (Atlas pilot 1)
+# Verify report — `chongqing-hot-pot`
 
-**Dish:** `chongqing-hot-pot` · id `a0967733-3c52-42c4-ad3f-dc1d06b5958e` · status `published`
-**Record:** `.work/atlas/dish-chongqing-hot-pot/record.json` · 35,857 bytes
-**SHA-256:** `544ea2119b9de37ca06db07bcab4ae5240fe79033bc255622e48614d8d11f8bd`
-**Confidence proposed:** MEDIUM · **Stage:** 3 (verify) · **Write stage:** not run
+**Stage:** 3 (verify) · **Entity:** dish `chongqing-hot-pot` ·
+**Live id:** `a0967733-3c52-42c4-ad3f-dc1d06b5958e` · **Status:** `published`
+**Record:** `record.json`, 35,883 bytes, SHA-256
+`05a042acf1051f74…` (identical byte-for-byte to the committed
+`docs/research-pilot-phase5/chongqing-hot-pot-record.json` after Biome's formatter)
+**Conclusion:** **MEDIUM — stop at review. No live write is authorised.**
 
-This pilot **deepens an existing published dish**. It creates no new slug.
+This report replaces the earlier one, which was written before the write stage ran and
+described a record that did not yet exist in its final form. Everything below was re-checked
+against the retained source captures on 2026-11-30.
 
 ---
 
-## 1. What the live page was before
+## 1. What was checked, and how
 
-| Field | Live value |
+| Check | Method | Result |
+|---|---|---|
+| Fact-by-fact against the sheet | every statement, chapter, name, place and sentence read against its cited capture | 3 citations corrected (§5) |
+| G1–G5 + schema | `check_atlas.py` from the **merged** tree, `--sources-dir sources/` | PASS, 0 errors, 1 advisory warning |
+| G6 (reference originality) | `check_atlas.py --reference-dir reference/` | PASS, 0 errors, 0 warnings |
+| Sameness | `check_atlas.py --catalogue catalogue.jsonl` | PASS, 0 errors, 1 advisory warning |
+| G3 (Wikipedia-independence) | `in_wikipedia_refs: false` on S1–S5 sources | 14 independent S1–S5 sources — PASS |
+| G4 (three located specifics) | `specific: true` items, each backed by S1–S5 | 12 specific items — PASS |
+| G6 distance (three hand comparisons) | read against the three reference articles | 3 of 3 PASS (§4) |
+| Live comparison | `live.json` vs `record.json` → `diff.md` | 2 live claims removed for want of a source (§3) |
+
+**Merged-tree checker.** The gate that will actually apply is the checker in the merged tree, not
+this branch's. `git merge-tree --write-tree origin/main HEAD` →
+`180b9ef677289f151b4c4df637b6541f3f8bb784`; the checker, the schema and the sibling
+`sameness_check.py` were extracted from that tree and used for every run above. `origin/main` was
+confirmed current against GitHub's API (`4541f44f578d4acce06e2398bf9c430743d8e9d4`).
+
+---
+
+## 2. The record
+
+| | |
 |---|---|
-| `shortDescription` | The English Wikipedia lead: *"A Chinese hot pot called Chongqing hot pot, spicy hot pot, or mala hotpot, is usually eaten in restaurants. It resembles roadside malatang…"* |
-| `descriptionSentences` | `[]` — no sentence rows |
-| `statementCount` / `verifiedCount` | 1 / 0 |
-| `unevidenced` | `true` |
-| `sources` | `[]` |
-| `categories` | `[]` |
-| `dimensions` | cuisine `chinese` only |
-| family | `dish` (a CONTENT TYPE, 397 published dishes), provenance `wikidata-class` |
+| Confidence proposed | `MEDIUM` |
+| Sources | 19 — S2 ×8, S3 ×5, S5 ×1, S6 ×5 |
+| Statements | 9, every one source-backed |
+| History chapters | 9, plus 2 movements |
+| Names | 6 |
+| Places | 3 |
+| Variants / connections | 0 / 0 |
+| `agent.gaps` | 12 |
+| Family / course / techniques | `chinese-hot-pot` / `main-course` / `simmering`, `boiling`, `blanching` — all existing vocabulary rows |
 
-The page carried a Wikipedia paragraph as its own description, with no sentence
-rows, no source rows, and no verified statement. The pilot replaces the
-Wikipedia text with sourced prose and populates the dimensions.
+Load-bearing sources: **s18** (the 107-mention, 48-book survey and the cautious Qing-period
+conclusion), **s21** (the measured formulation and the 110 °C / two-hour chilli fry), **s19**
+(Sichuan pepper, the `麻` taste, Ba-Shu specificity), **s20** (the four-stage chronology),
+**s23** (the wharf trackers, the eight-compartment tin pot, and the finding that the birthplace
+cannot be established), **s02** (the dated newspaper chain from 1938), **s11** (late-Ming chilli
+introduction and the commercialisation regions).
 
 ---
 
-## 2. Sources — 19, all independent of Wikipedia
+## 3. Diff against live
 
-| Tier | Count | Meaning |
+Full detail in `diff.md`. The live baseline was re-read and confirmed: `statementCount` 1,
+`verifiedCount` 0, `unevidenced: true`, `sources: []`, `categories: []`,
+`descriptionSentences: []`, cuisine `chinese` only, family `dish` (397 published dishes,
+provenance `wikidata-class`).
+
+**Two live claims are removed**, and this is the reason the record stops at review:
+
+1. *"It resembles roadside malatang outside restaurants"* — removed.
+2. *"…and dry stir-fried mala xiang guo in restaurants"* / *"Chongqing hot pot is similar to the
+   dry stir-fried mala xiang guo (麻辣香锅) which is also eaten in restaurants"* — removed. The
+   long description is *entirely* this one sentence.
+
+**Verified independently of the write stage:** neither `麻辣烫` nor `麻辣香锅` occurs in **any**
+of the 19 captured sources — `grep` over `sources/` returns zero hits for both. Both live
+claims are Wikipedia-lead derivations with no qualifying source, so the record's silence on them
+is correct. Nothing in the record contradicts them; `agent.gaps` records that two comparisons
+were dropped and why.
+
+Everything else is kept or restated: the three English aliases are retained through the record's
+exonym and romanization names; "a Chinese hot pot" is kept via the existing `originGeoId` and
+the new `CN` place; "usually eaten in restaurants" is kept in substance by the intro and by the
+1934 move from the shoulder pole to the table.
+
+---
+
+## 4. G6 — the Wikipedia distance check
+
+### The articles fetched
+
+| File | Article | Language |
 |---|---|---|
-| S2 | 8 | peer-reviewed journal article |
-| S3 | 5 | scholarly / official body |
-| S5 | 1 | museum or professional publication |
-| S6 | 5 | news, trade press, unattributed web |
+| `reference/en-Chongqing_hot_pot.txt` | Chongqing hot pot | en |
+| `reference/zh-麻辣火鍋.txt` | 麻辣火鍋 | zh |
+| `reference/zh-火鍋.txt` | 火鍋 | zh |
 
-**None** is cited in either Wikipedia article's reference list, except
-`s16-meiweisichuan` (S6), which is retained only as a general reference for the
-dipping-dish detail and supports **no** independent specific claim. The four
-recovered Wikipedia-dependent sources (`s06-lifeweek`, `s15-cnwest`,
-`s16-meiweisichuan`, `s17-dalongyi`) were audited; three were dropped outright.
+Also captured and used only for the comparison: `zh-麻辣烫`, `zh-冒菜`, `zh-火锅`,
+`en-Malatang` (with their `.wiki.txt` raw forms). All twelve files live in `reference/`, never in
+`sources/`, and none is cited in the record.
 
-### The load-bearing sources
+### The checker
 
-| Source | Tier | What it carries |
+```
+python3 check_atlas.py record.json --reference-dir reference/
+PASS (reference originality only): 0 error(s), 0 warning(s), dish 'chongqing-hot-pot'
+```
+
+### The three hand comparisons
+
+**Comparison 1 — the intro has at least one fact not in the article's lead. PASS.**
+
+The English lead is: *"A Chinese hot pot called Chongqing hot pot, spicy hot pot, or mala hotpot,
+is usually eaten in restaurants. It resembles roadside malatang outside restaurants and dry
+stir-fried mala xiang guo in restaurants."*
+
+The intro's three sentences carry facts the lead does not: the beef-tallow and chilli broth with
+Sichuan pepper (`i1`), the divided pot each diner cooks in (`i1`), tripe and offal (`i1`), the
+oil dish of garlic, coriander and sesame oil (`i2`), and the three Chinese names 重庆火锅 /
+麻辣火锅 / 毛肚火锅 (`i3`). The lead names the dish and says where it is eaten; it says nothing
+about the pot, the broth, the offal or the dip. **Atoms absent from the whole English article:
+"divided pot", "simmer", "offal".**
+
+**Comparison 2 — the page has at least three specifics not in the article. PASS.**
+
+Twenty-one candidate specifics were probed against all three reference texts. **Fifteen are
+absent from every one of them:**
+
+| Record item | Specific absent from all three references |
+|---|---|
+| `a1` | 200 g of tallow with 14 g of chilli, 9 g of pepper and 45 g of the paste |
+| `a1` | 郫县豆瓣, 永川豆豉, 甘孜 tallow, 汉源 pepper as the named ingredients |
+| `a1` | the paste fried at 110 °C for two hours |
+| `a2` | Sichuan pepper already growing in the Ba-Shu hills |
+| `a2` | the late-Ming arrival of the chilli and the three production regions |
+| `a3` | a survey of 107 hot-pot mentions across 48 books |
+| `ch1` | 火锅 first recorded in Du You's 通典, in a military list |
+| `ch1` | the term also covers a medical pan, an army issue and a salt boiler |
+| `ch2` | 袁枚《随园食单》, raw pheasant sliced thin |
+| `ch4` | 宰房街 and the Ma brothers, 1926 |
+| `ch5` | 1938《毛肚子》 |
+| `ch6` | 1942《水八块》, eight compartments, three to five diners |
+| `ch7` | the shoulder pole, the divided basin over a clay stove, 1934 |
+| `ch8` | the nine-grid later than the eight-section pot |
+| `ch9` | the survey's conclusion that the Qing is the most reasonable origin period |
+
+The two overlaps the write stage flagged are real but narrow, and neither is used as a
+specification: 袁枚 appears in `zh-火鍋` (one mention, a different framing from the record's), and
+九宫格 appears in `zh-火鍋` (the grid and its street-vendor origin — a fact the record's `ch8`
+reaches from s02's dated newspaper chain instead). The record's versions of both are carried by
+s18 and s02, and are stated with the source's own hedging.
+
+**Comparison 3 — the About section does not follow the article's order. PASS.**
+
+| | Order |
+|---|---|
+| English article | Etymology → General recipes → History → Ingredients → Culture → Variations |
+| `zh-麻辣火鍋` | 起源 → 锅底 → 配菜 → 蘸料 → 衍生 |
+| **The record's About** | **the base and its formulation → the two spice routes → the origin question** |
+
+A third order, and it begins at the broth rather than at a definition or an etymology — the
+order the style requires.
+
+### The script caveat
+
+The word-run check is blind to Chinese script and cannot see a translated sentence. The Chinese
+articles were therefore **read by hand**, and this report is that reading: the facts in the table
+above were compared against the Chinese texts as well as the English one. The record's Chinese
+prose is original English composition about Chinese sources, not translation of a source sentence
+(ATLAS-STYLE hard rule 4, RESEARCH-SOURCES §4).
+
+---
+
+## 5. What changed in this stage
+
+Three citation defects were found and corrected. All three were cases where the record claimed a
+support the source does not give — the opposite error to a missing citation, and the one the
+checker cannot catch.
+
+### 5.1 `st-communal-grid` cited a source that does not discuss the pot
+
+**Was:** `s22-hsscom-tang-ma`, locator *"section 3, on the nine-grid vessel"*.
+
+**Verified:** s22 is a branding and translanguaging study of Sichuan-Chongqing hot pot in
+Chengdu (557 photographs, 26 interviews). A full-text scan for *grid / grids / iron basin / tin
+pot / clay stove / divided pot / compartment* returns **one** hit — a bibliography entry for a
+Gu Zheng composition called *'Spicy Nine-Grid Hot pot Concerto'*. s22 does not discuss the
+nine-grid vessel. The source sheet never claimed it did: its only s22 facts are #20 (the branding
+method) and #21 (a Chengdu slogan).
+
+**Now:** `s02-cqcb-linwenyu`, locator *"the 1942 水八块 report, on the eight compartments and the
+diners they served"*. s02 supports this better than anything else in the set — the 1942 report
+says the iron pot was divided into eight compartments, that three to five people sat around it,
+and that **each occupied one compartment** (*各人占有一格地方*). s23 remains as the second
+citation, and supports the claim directly: *"A pot with eight grids is made of tin, one for each
+person."*
+
+### 5.2 `pl-sichuan` cited a source that does not support the explanation
+
+**Was:** `source_ids: ["s19-minzuxuekan-xiaokunbing", "s22-hsscom-tang-ma"]`, explanation *"The
+neighbouring province whose hills grow the pepper that supplies the numbing half of the dish's
+taste."*
+
+**Verified:** s22 mentions peppercorns only as a flavouring (*"flavored with various chilies,
+peppercorns, and onions"*) and as a derivative culture. It says nothing about the pepper growing
+in Sichuan's hills. s19 alone carries that: *"Fagara had never been widely used across the
+nation, being limited only to the Ba-Shu region (i.e. present-day Chongqing and Sichuan). The
+distinctive geography and climate of the southwest mountainous region might explain why fagara
+was only utilized in this area."*
+
+**Now:** `source_ids: ["s19-minzuxuekan-xiaokunbing"]`. The place stays `specific: true` — s19 is
+S2 and supports it directly.
+
+### 5.3 `agent.proposed_vocabulary` attributed the heat grades to the wrong source
+
+**Was:** *"**S03's** official Chongqing Culture and Tourism Commission entry records the three
+grades."*
+
+**Verified:** s03 is the China Cuisine Association article; the Commission entry is **s08**
+(`s08-cq-whlyw.txt`, the 重庆市文化和旅游发展委员会 page), which says *"分为微辣、中辣、特辣等味型"*
+and names 鸳鸯锅. The source sheet's own fact #13 already had this right (`s08 (variants and heat
+profiles)`).
+
+**Now:** *"The official Chongqing Culture and Tourism Commission entry (s08) records the three
+grades."*
+
+### 5.4 Source-sheet fact 17 conflated two peppers
+
+**Was:** *"The **pepper** that makes the dish **numbing** was traded into China from America by
+the late Ming and spread up the Yangtze."*
+
+**Verified:** this is a terminology error in the sheet. s10 says 辣椒起源于美洲 — the **chilli**
+originates in America. s11 says 辣椒于明末传入中国 and names the south-west, the middle Yangtze and
+the north as the later production regions. s19 establishes the opposite for the numbing spice:
+*"Fagara (also known as Sichuan pepper) originates in China."* The record's `a2` already draws
+this distinction correctly — the late-Ming arrival is the chilli, the Ba-Shu hills are the
+Sichuan pepper.
+
+**Now** (in `source-sheet.md`, facts table row 17 and the row-17 mirror in the specifics table):
+*"The **chilli** that makes the dish **hot** was traded into China from America by the late
+Ming…"* The row's source list is unchanged — s10, s11 and s12 all concern the capsicum.
+
+---
+
+## 6. Facts verified against the captures
+
+Each of these was read in the retained text during this stage.
+
+| Claim | Source | The passage |
 |---|---|---|
-| 王猛 & 仪德刚, 《农业考古》 2022(3) | S2 | the 107-mentions-across-48-books survey; the Qing as "the most reasonable origin period"; the other uses of the word 火锅 (medical pan, army issue, salt boiler) |
-| 廖新月 & 蓝希瑜, 《南宁职业技术学院学报》 2023 | S2 | the four-stage Chongqing sequence: late-Qing boatmen's 开船肉 → early-Republic 水八块 → 1930s popularisation → wartime banquet |
-| 肖坤冰 & 李怡婷, 《民族学刊》 2022 | S2 | Sichuan pepper, the 麻 flavour, Ba-Shu specificity |
-| 宁静 et al., 《中国调味品》 2019 | S2 | the measured base formula and the 110 °C / 2-hour ciba-chilli fry |
-| Wan & Dechsubha, *Technium Social Sciences Journal* 32(1) 2022 | S2 | the wharf-tracker account; the conclusion that the birthplace **cannot be established** |
-| Tang, Ma & Gu, *Humanities and Social Sciences Communications* 2026 | S2 | the branding/translanguaging study; the beef-tallow and canella-oil base |
-| 于帅 & 王思明, 《农业考古》 2022(3) | S2 | the late-Qing chilli market, from a 46-item gazetteer list |
-| 林文郁, 《重庆晨报》 2023 | S6 | a dated source chain quoting 1938, 1942, 1946, 1947, 1948 and 1949 publications |
-| 蓝勇, 《中国国家地理》 2014(02) | S6 | the three origin schools, and the note that no documentary proof exists |
-
-**Shi Zibin 2024** (《巴蜀麻辣火锅发源地探析》) is bibliographically verified
-through the authoritative CHNDOI resolver but its full text is captcha- and
-subscription-blocked. It is **not** cited, and no fact rests on it.
-
----
-
-## 3. The three gates
-
-| Gate | Command | Result |
-|---|---|---|
-| G1–G5 sources + schema | `check_atlas.py record.json --sources-dir sources/` | `PASS: 0 error(s), 1 warning(s)` |
-| G6 reference originality | `check_atlas.py record.json --reference-dir reference/` | `PASS (reference originality only): 0 error(s), 0 warning(s)` |
-| Sameness vs published catalogue | `check_atlas.py record.json --catalogue catalogue.jsonl` | `PASS: 0 error(s), 1 warning(s)` |
-
-The remaining warning in each case is the advisory that the *other* check was
-not run in that invocation.
-
-Run against the **merged tree** (`35f3efcc7821287ca546f51c3bc257dd3c0b366f`),
-with its own 839-line checker and its own schema: **0 errors** on all three
-gates. The merged checker is byte-identical to the branch copy.
-
-### Formatting
-The file is Biome-formatted: `biome format --write` over it is a no-op, and
-`biome check .` over the whole repository reports **0 errors** — the same as pristine
-`origin/main`, which reports 810 warnings and 0 errors.
-
-The first draft of this record was written with `indent=1` and did not satisfy the
-repository's `indentWidth: 2`. That was caught by the CI lint gate, not by the Atlas
-checker, which reads JSON and does not care how it is laid out.
+| 200 g tallow, 14 g chilli, 9 g pepper, 45 g 郫县豆瓣 | s21 | `牛油200 g` · `辣椒添加量14 g` · `花椒添加量9 g` · `郫县豆瓣酱添加量45 g` |
+| the paste fried at 110 °C for two hours | s21 | optimum `110 ℃、时间选择2 h` |
+| the named traditional ingredients | s03 | `郫县辣豆瓣、永川豆豉、甘孜的牛油、汉源花椒` |
+| 107 mentions across 48 books | s18 | `仅笔者查阅到的就有107条，涉及48种书` |
+| 火锅 in Du You's 通典, in a military list | s18 | 杜佑《通典》卷148《兵一》 |
+| 袁枚《随园食单》, raw slices eaten straight from the pot | s18 | `生片其肉，入火锅中，登时便吃` |
+| the cautious origin conclusion | s18 | `视清代为我国火锅的起源时间亦是最为合乎情理的` |
+| the 1938 and 1942 newspapers | s02 | 1938《毛肚子——重庆食品介绍之七》 · 1942《水八块》 |
+| eight compartments, three to five diners | s02 | `铁锅中放置的是八个格子` · `周围坐着三五个人，各人占有一格地方` |
+| the nine-grid is later than the eight-section pot | s02 | `井字格（现九宫格）更容易制作、能容纳更多的客人` |
+| the shoulder pole, clay stove, 1934, copper pot | s02 | `架上一副担子` · `一只泥火炉` · `分格的洋铁盆` · `直到民国23年…从担头移到桌上` · `换成了赤铜小锅` |
+| the 1926 move into a restaurant | s01 | `民国十五年（公元1926年），宰房街…马氏兄弟正式把火锅经营进饭店` |
+| the four-stage sequence | s20 | `"开船肉"、"水八块小吃"、"市井火锅"和"火锅宴"` |
+| the eight-grid tin pot, one for each diner | s23 | `A pot with eight grids is made of tin, one for each person` |
+| the birthplace cannot be established | s23 | `the birthplace of the Chongqing hotpot is still inconclusive` |
+| the chilli originates in America | s10 | `辣椒起源于美洲` |
+| the chilli reached China by the late Ming | s11 | `辣椒于明末传入中国` |
+| Sichuan pepper is native, Ba-Shu-specific | s19 | `Fagara…originates in China` · `limited only to the Ba-Shu region` |
+| the three heat grades | s08 | `分为微辣、中辣、特辣等味型` |
+| the beef-tallow or canola base | s22 | `based on beef tallow or canola oil, flavored with various chilies, peppercorns, and onions` |
 
 ---
 
-## 4. The three hand G6 comparisons
+## 7. Confidence: MEDIUM
 
-### 4.1 Comparison 1 — the English lead
-The live description *was* the English Wikipedia lead. The record's
-distinguishing content is the three Chinese names — 重庆火锅, 麻辣火锅 and
-毛肚火锅 — and the explanation that 毛肚火锅 is named for tripe. The English
-lead names the dish "Chongqing hot pot, spicy hot pot, or mala hotpot" and
-does not give the Chinese names at all.
+**The record would pass the checker at HIGH.** Setting `agent.confidence` to `HIGH` and re-running
+the merged-tree checker gives `PASS: 0 error(s)`. G3, G4 and G6 all pass on the checker as well
+as by hand. The record is held at MEDIUM for reasons the checker cannot see:
 
-**Result:** distinct.
+1. **Two live claims are removed.** The skill sends a record to review whenever a live claim
+   would be removed or contradicted, whatever the confidence. Both removals are sound — neither
+   live claim has a source — but soundness is not the test; the rule is the rule.
+2. **The first record of its kind stops at review (style §9, A5).** This is the pilot's first
+   Atlas dish record. It cannot publish on the strength of its own gates.
+3. **The origin chronology is reported, not archival.** The 1926 and 1934 dates are both
+   reported accounts of the same tradition and they are not reconciled; the 1938, 1942, 1947,
+   1948 and 1949 items are cited at second hand through a 2023 newspaper piece rather than read in
+   the original printings. The record says so in `ch4`, `ch7` and `ch8`, and `agent.gaps` records
+   it. Nothing is asserted that the evidence does not carry — but it is not the same as
+   documentary proof.
+4. **s24 was not read.** The McDougall article is carried at `access: abstract_only`, paywalled;
+   its metadata and published abstract only were read. No claim rests on it.
 
-### 4.2 Comparison 2 — specific facts absent from all three reference texts
-55 probes were checked against the English `chongqing-hot-pot`, Chinese
-`麻辣火鍋` and Chinese `火鍋` extracts. **40 are absent from all three**,
-including:
-
-`宰房街` `水八块` `较场坝` `较场口` `保安路` `临江路` `毛肚火锅` `开船肉`
-`民国23年` `肖坤冰` `李怡婷` `廖新月` `蓝希瑜` `王猛` `仪德刚` `宁静`
-`许耀鹏` `杜阿如娜` `杨瑞香` `吴楠` `110` `糍粑` `200 g` `45 g` `14 g`
-`9 g` `甘孜` `汉源` `1926` `1938` `1942` `1946` `1947` `1948` `1949` `水煮`
-`菌汤`
-
-The 15 probes that *do* occur were each checked against the record:
-
-- `牛油` occurs in the record only inside the **citation title** of
-  宁静 et al., not as prose.
-- `九宫格` occurs in the record only in the **locator** `井字格（现九宫格）`
-  and in ch8's differentiated claim.
-- `1934` occurs only inside ch7's label and the gap noting that the 1926 and
-  1934 restaurant dates are **not reconciled**.
-- `毛肚` occurs in the record's own naming claim, the 1938 chapter, and the
-  `names` block.
-- `郫县` `永川` `黄喉` `鸭肠` `鸡杂` `猪脑` `涮` `油碟` `干碟` `豌豆`
-  `醪糟` `鸳鸯` — the reference article's own vocabulary — occur **nowhere**
-  in the record.
-
-**Result:** the record does not borrow the reference article's vocabulary.
-
-### 4.3 Comparison 3 — order and the two contested overlaps
-The English lead's order is *Etymology → General recipes → History → In
-Chongqing → In Sichuan → Ingredients and preparation → Culture → Regional
-variations → Similar dishes*. The Chinese `麻辣火鍋` order is *起源 → 锅底 →
-配菜 → 蘸料 → 衍生*. The record's About order is *broth and formulation →
-the two spice routes → the origin question* — a third order, and the first
-paragraph starts at the base rather than at a definition.
-
-Two overlaps needed explicit differentiation:
-
-**袁枚.** The general `火鍋` article cites only 《随园食单》〈戒火鍋〉 and
-characterises 袁枚 as *disliking* hot pot. The record's ch2 cites a **different
-passage from the same book** — 卷2《野鸡五法》, raw pheasant sliced thin and
-put into the pot to be eaten the moment it is cooked — and the article's text
-contains no occurrence of 野鸡. The record's ch2 scope note states that the
-pot is a northern cooking vessel in that passage and that the Chongqing red
-broth is not described there. The two do not contradict each other: one is a
-complaint about the fashion for hot pot, the other a recipe in the same book.
-
-**九宫格.** The general article attributes the grid to 重庆江边小贩, for
-easier checkout. The record's ch8 makes a **chronological** claim instead —
-that the grid is described as later than the eight-section pot it replaced —
-which the article does not make. The article's reason for the grid and the
-record's date for it are different claims.
-
-**Result:** distinct on both.
+**What would move it to HIGH:** a decision on the two removals (approve the record's silence on
+malatang and mala xiang guo), the first-record gate cleared, and the reported chronology either
+archival or explicitly accepted as reported.
 
 ---
 
-## 5. Vocabulary decisions — checked against the live table
+## 8. Not done, deliberately
 
-The `references/vocabulary-snapshot.md` is dated 2026-11-20 and says the live
-host was unreachable, so it was transcribed from migrations. The live tables
-have since drifted (115 families now carry a published dish, not 123; there are
-35 contexts, not 4). The snapshot's own instruction — *"The writer must pick
-from the table, not from this file"* — was followed, and every value used was
-queried from the restored live dump.
-
-| Dimension | Value used | Live check |
-|---|---|---|
-| family | `chinese-hot-pot` | exists, `FORM`, `listed=true`, parent `soup`, 0 published dishes |
-| technique | `simmering`, `boiling`, `blanching` | all three exist in `dish_techniques`; `simmer` does not |
-| course | `main-course` | exists in `dish_courses` |
-| cuisine | `chinese` | exists, already attached to the dish |
-| place | `CN`, `CN-CQ`, `CN-SC` | exist in `geo_entities.iso_code` |
-
-**On the legacy category `hot-pots-communal-simmer`:** it is a `categories`
-slug, and `apps/api/src/routes/atlas.ts` reads only the five dimension tables
-(`dish_dish_families`, `_techniques`, `_courses`, `_ingredient_categories`,
-`_contexts`) and deliberately **excludes** the legacy `dish_categories` flat
-taxonomy. Writing a legacy category would be invisible on the Atlas page, so
-it is not written. The dimension family carries the classification.
-
-**On `facts.family`:** the live record's family is `dish` — a CONTENT TYPE
-with 397 published dishes, attached with provenance `wikidata-class`. That is
-a Wikidata placeholder, not a classification. `chinese-hot-pot` is the real
-family for this dish; this pilot is its first published user.
-
-**On the statement predicates:** the style guide is explicit that *"the writer
-never creates a predicate. It proposes one in `agent.proposed_vocabulary`."*
-An earlier draft of this record used 11 invented predicates. All 9 surviving
-statements now use the **live** predicate vocabulary only:
-`contains_ingredient` (4), `eaten_in_context` (2), `originated_at` (1),
-`cooked_by` (1), `originated_at` (1).
-
-Two genuinely new concepts are proposed rather than invented:
-`heat_level` and `street_form`.
+- **No live write.** No statement status change, no sentence write, no place association, no
+  dimension change, no name insert, no source row, no history chapter. The live dish
+  `a0967733-3c52-42c4-ad3f-dc1d06b5958e` is untouched.
+- **The `sources/` folder is kept.** The record stops at review, so the captures stay: they are
+  what the originality check needs if the record comes back with changes (skill step 5).
+- **No vocabulary was created.** `heat_level` and `street_form` are *proposed* in
+  `agent.proposed_vocabulary`; neither has a row in the model.
+- **No new slug, no new dish.** The record deepens the published dish.
+- **Shi Zibin 2024,《巴蜀麻辣火锅发源地探析》** was bibliographically verified through CHNDOI but
+  is captcha- and subscription-blocked. It is not captured, not cited, and no claim rests on it.
 
 ---
 
-## 6. What is in the record
+## 9. For Alejandro
 
-| Section | Count | Notes |
-|---|---|---|
-| sources | 19 | S2=8, S3=5, S5=1, S6=5 |
-| statements | 9 | all live predicates |
-| intro | 3 sentences, 69 words | budget 35–70 |
-| about | 3 paragraphs, 238 words | budget 80–250 |
-| places | 3 | `CN-CQ`, `CN-SC`, `CN` |
-| names | 6 | 3 endonyms, 1 historical, 1 exonym, 1 romanization |
-| history chapters | 9 | vessel → 袁枚 → wharf → 1926 shop → 1938 → 1942 → shoulder-pole → grid → 2022 survey |
-| movements | 2 | `ch3 → ch7`, `ch7 → ch8` |
-| variants | 0 | see below |
-| connections | 0 | see below |
-| proposed_vocabulary | 2 | |
-| agent.gaps | 12 | |
+**Entity:** dish `chongqing-hot-pot` — deepen an existing published dish, not a new slug.
+**Confidence:** MEDIUM.
+**Main gaps and conflicts:**
 
-**Variants are empty on purpose.** `variants[].target` must be an existing
-catalogue dish slug, not a pot-configuration name. The nine-grid and yin-yang
-forms are therefore carried in the prose and in ch8, not as variants. An
-earlier draft that used free-form targets failed schema validation.
+1. **Two live claims are removed**, both for want of a source: the malatang comparison and the
+   mala xiang guo comparison — the latter is the *entire* live long description. Neither
+   麻辣烫 nor 麻辣香锅 appears in any of the 19 sources. The record's position is silence, not
+   denial.
+2. **The origin is not settled.** The sources support the Qing as the most reasonable origin
+   period, and support 1926 (宰房街, the Ma brothers) and 1934 (Li Jieren) as two *reported* dates
+   for the move into a restaurant. The record carries both and asserts neither.
+3. **The live dish has one statement and zero verified ones.** The record proposes nine
+   statements, all source-backed, and 19 source rows.
+4. **Two proposed vocabulary values** — `heat_level` (微辣/中辣/特辣) and `street_form` (水八块).
+   Neither exists in the model; both are proposed, not created.
+5. **Nine source captures remain in the working tree** and are not published.
 
-**Connections are empty on purpose.** There is no honest catalogue-level
-`sichuan-hot-pot`, `malatang` or `shabu` dish to compare against. A weak
-comparison would be worse than none.
-
-**The dish record's own dimension set is untouched** — the Atlas API reads
-five dimension tables and the record fills four of them.
+**No live write has been made.** This is the first record of its kind, so it stops at review
+even if the gates are green. To approve: reply **APPROVED** on the card, and the record is
+applied through the existing write paths and the English sentences are queued for translation.
 
 ---
 
-## 7. The gaps (12)
+## 10. Reproducing this
 
-Recorded in `agent.gaps` and worth the reviewer's attention:
+```bash
+cd .work/atlas/dish-chongqing-hot-pot
+CK=/tmp/merged_tools/tools/hermes-skills/gustale-atlas-writer/scripts/check_atlas.py
+python3 $CK record.json --sources-dir sources/       # G1–G5 + schema
+python3 $CK record.json --reference-dir reference/    # G6
+python3 $CK record.json --catalogue catalogue.jsonl   # sameness
+```
 
-1. The origin is **not settled**, and the record says so. 王猛 & 仪德刚 name the
-   Qing only as *the most reasonable period on the evidence now available*;
-   Wan & Dechsubha conclude the birthplace *cannot be established*. The
-   wharf-labourer account, the Luzhou account, the Zigong account and the
-   1926 宰房街 account are all carried, each marked as an account. Nothing in
-   the record asserts a birthplace.
-2. The 1926 and 1934 restaurant dates are **not reconciled**; both are carried.
-3. McDougall 2020 is cited from its published abstract only — the full text is
-   paywalled and was not read. No fact rests on it alone.
-4. The modern trade figures (32,000 businesses, a 330-billion-yuan full-chain
-   scale) come from a single 2026 S6 report and are **not** properties of the
-   dish, so `st-industry` was removed rather than published.
-5. The three heat grades (微辣, 中辣, 特辣) are recorded by the Chongqing Culture
-   and Tourism Commission but the record model has no field for them.
-6. The climate explanation is scholarly interpretation in the sources and is not
-   written as prose.
-7. `s08`'s 起源明末清初 dating is S3 reporting of a summary, not a sourced
-   history, and is not carried as an origin statement.
-8. Nine of the newspaper chapters rest on a 2023 article **quoting** the
-   1938–1949 originals rather than the originals themselves; they are marked
-   `reported_account`, `likely`, `specific: false`.
+The merged tree used for the checker:
 
----
+```bash
+cd /home/alex/projects/gustale.com
+git merge-tree --write-tree origin/main HEAD   # 180b9ef677289f151b4c4df637b6541f3f8bb784
+git archive 180b9ef677289f151b4c4df637b6541f3f8bb784 \
+  tools/hermes-skills/gustale-atlas-writer | tar -x -C /tmp/merged_tools
+```
 
-## 8. Review stop
-
-This is stage 3. The write stage has **not** been run and no live write is
-authorised. The pilot stops here for review.
-
-**Not done, and why:**
-- No live database write. `chongqing-hot-pot` is unchanged.
-- The record is not committed; it lives under the gitignored `.work/`.
-- `docs/research-pilot-phase5/chongqing-hot-pot-record.json` is still the
-  earlier thin draft (3 statements, 5 chapters, `family: null`, invalid
-  technique `simmer`). Replacing it is the next step, after review.
+The whole `gustale-atlas-writer` directory must be extracted, not just `check_atlas.py` — the
+checker imports the sibling `sameness_check.py` and fails with
+`ModuleNotFoundError: No module named 'sameness_check'` otherwise. The schema is at
+`tools/hermes-skills/gustale-atlas-writer/scripts/atlas-record.schema.json`, **not**
+`schemas/atlas-record.schema.json`.
