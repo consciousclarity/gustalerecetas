@@ -644,7 +644,7 @@ grep -E 'ERROR' /tmp/gus243_journeys.log | wc -l | grep -qE '^[0-9]+$' || {
 # also ECHOES the words "expect one ERROR" in its own prose, so the
 # pattern is anchored to the psql prefix and cannot match the prose.
 #
-# 14 refusals are expected: four NOT NULL columns on the culture items
+# 20 refusals are expected: four NOT NULL columns on the culture items
 # and venues, the RESTRICT on deleting a cited source, five CHECK
 # constraints (word count, year, change direction, change element,
 # story status, gap status, continuation confidence), the one-quote
