@@ -100,22 +100,64 @@ fi
 #
 # The trap restores the original file whatever happens, so a failed test
 # can never leave the repo's map overwritten.
-MAP_PATH="${REPO_ROOT}/apps/web/src/lib/dish-redirects.ts"
-MAP_BACKUP="${WORK}/dish-redirects.ts.backup"
-
-# nginx.conf IS RESTORED TOO.
+# THE TEST RUNS AGAINST A COPY. IT NEVER TOUCHES THE REPOSITORY.
 #
-# The generator writes the fixture's rules into the repo's nginx.conf,
-# so BOTH files have to be put back -- otherwise the test leaves the
-# repo with rules for two fictional dishes in it, and the next
-# `--check` fails for a reason that has nothing to do with the map.
-NGINX_PATH="${REPO_ROOT}/apps/web/nginx.conf"
-NGINX_BACKUP="${WORK}/nginx.conf.backup"
+# It used to overwrite the repo's real map and nginx.conf, and put
+# them back afterwards. That is a race, not a test:
+#
+#   - two runs in one checkout -- two CI jobs on the same runner, or
+#     a developer running it while CI runs -- each overwrite the
+#     other's files, and each restores a BACKUP THAT MAY ALREADY BE
+#     THE OTHER RUN'S FIXTURE;
+#   - a run killed with SIGKILL leaves the repo carrying the
+#     fixture's rules for two fictional dishes, and the next
+#     `--check` fails for a reason that has nothing to do with the
+#     map;
+#   - and the "restore" was verified against a backup taken FROM the
+#     already-polluted file, so the verification passed while the
+#     repo stayed wrong.
+#
+# The fix is to stop touching the repo at all. The generator resolves
+# its paths from ITS OWN LOCATION (`HERE/../../..`), so a copy of the
+# tree with the same relative layout works unchanged -- and there is
+# then nothing to restore, because nothing in the repository was
+# modified. The repo's files are only ever READ.
+#
+# The copy is small on purpose: the generator, the map, the locale
+# list and nginx.conf are all it needs.
+SANDBOX="${WORK}/repo"
+mkdir -p "${SANDBOX}/apps/web/scripts" "${SANDBOX}/apps/web/src/lib"
 
-if ! cp "$MAP_PATH" "$MAP_BACKUP" || ! cp "$NGINX_PATH" "$NGINX_BACKUP"; then
-  echo "FAILED: could not back up the map or nginx.conf" >&2
+# PRISTINE COPIES, TAKEN FIRST, TO COMPARE AGAINST AT THE END.
+#
+# These are the repository's files as they were BEFORE the test ran.
+# The end-of-test check compares them with the repository's files, so
+# a test that wrote to the repository is caught -- and the check
+# compares against a copy taken before anything was written, so it
+# cannot be fooled.
+MAP_ORIGINAL="${WORK}/dish-redirects.ts.original"
+NGINX_ORIGINAL="${WORK}/nginx.conf.original"
+if ! cp "${REPO_ROOT}/apps/web/src/lib/dish-redirects.ts" "$MAP_ORIGINAL" ||
+   ! cp "${REPO_ROOT}/apps/web/nginx.conf" "$NGINX_ORIGINAL"; then
+  echo "FAILED: could not take a pristine copy of the repository's map or nginx.conf" >&2
   exit 1
 fi
+
+if ! cp "${REPO_ROOT}/apps/web/scripts/generate-redirect-rules.mjs" \
+        "${SANDBOX}/apps/web/scripts/" ||
+   ! cp "${REPO_ROOT}/apps/web/src/lib/dish-redirects.ts" \
+        "${SANDBOX}/apps/web/src/lib/" ||
+   ! cp "${REPO_ROOT}/apps/web/src/lib/locales.ts" \
+        "${SANDBOX}/apps/web/src/lib/" ||
+   ! cp "${REPO_ROOT}/apps/web/src/lib/redirects.ts" \
+        "${SANDBOX}/apps/web/src/lib/" ||
+   ! cp "${REPO_ROOT}/apps/web/nginx.conf" "${SANDBOX}/apps/web/"; then
+  echo "FAILED: could not copy the generator and its inputs into the sandbox" >&2
+  exit 1
+fi
+
+MAP_PATH="${SANDBOX}/apps/web/src/lib/dish-redirects.ts"
+NGINX_PATH="${SANDBOX}/apps/web/nginx.conf"
 
 # THE RESTORE IS VERIFIED, NOT ASSUMED.
 #
@@ -133,29 +175,29 @@ fi
 #   - checks that the restored file is byte-identical to the backup;
 #   - and sets a non-zero exit code, so a failed restore is a FAILED
 #     test and not a passing one.
-RESTORE_FAILED=0
+REPO_CHANGED=0
 
-restore_all() {
-  for pair in "${MAP_BACKUP}:${MAP_PATH}" "${NGINX_BACKUP}:${NGINX_PATH}"; do
-    backup="${pair%%:*}"
+# THE REPOSITORY MUST BE UNTOUCHED WHEN THE TEST ENDS.
+#
+# The test writes only into the sandbox, so this is a CHECK rather
+# than a RESTORE -- and that is the whole point: a check cannot be
+# fooled by a backup that was taken from an already-polluted file, and
+# it cannot be skipped by a run that was killed.
+#
+# The two files that used to be overwritten are compared against the
+# copies taken BEFORE the test ran.
+repo_unchanged() {
+  for pair in "${MAP_ORIGINAL}:${REPO_ROOT}/apps/web/src/lib/dish-redirects.ts" \
+              "${NGINX_ORIGINAL}:${REPO_ROOT}/apps/web/nginx.conf"; do
+    original="${pair%%:*}"
     target="${pair##*:}"
-    if [ ! -f "$backup" ]; then
-      echo "FAILED: the backup of $(basename "$target") is missing ($backup); the repo may still carry the test's fixture." >&2
-      RESTORE_FAILED=1
-      continue
-    fi
-    if ! cp "$backup" "$target" 2>/dev/null; then
-      echo "FAILED: could not restore $(basename "$target"); the repo may still carry the test's fixture." >&2
-      RESTORE_FAILED=1
-      continue
-    fi
-    if ! cmp -s "$backup" "$target"; then
-      echo "FAILED: the restored $(basename "$target") does not match its backup." >&2
-      RESTORE_FAILED=1
+    if ! cmp -s "$original" "$target"; then
+      echo "FAILED: the test modified ${target} -- it must not write to the repository." >&2
+      REPO_CHANGED=1
     fi
   done
 }
-trap restore_all EXIT
+trap repo_unchanged EXIT
 
 printf '%s' "$FIXTURE_MAP" > "$MAP_PATH"
 
@@ -167,27 +209,30 @@ printf '%s' "$FIXTURE_MAP" > "$MAP_PATH"
 #
 # THE ORDER MATTERS:
 #
-#   1. the generator writes the fixture's dish block into the repo's
-#      nginx.conf (--write);
+#   1. the generator writes the fixture's dish block into the
+#      SANDBOX's nginx.conf (--write);
 #   2. the result is COPIED to the work directory;
-#   3. the repo's file is restored;
-#   4. only the copy gets its listen port changed.
+#   3. only the copy gets its listen port changed.
 #
-# Copying BEFORE restoring is what keeps the fixture's block in the
-# tested config. And the port is changed only in the COPY, so the
-# repo's file is never left listening on the test port.
+# The repository's nginx.conf is never written, so it is never left
+# listening on the test port -- and the fixture's block is in the
+# tested config because the sandbox holds it.
 WORK_CONF="${WORK}/nginx.conf"
 
-# Regenerate the dish block from the fixture, into the repo's file.
-node "${REPO_ROOT}/apps/web/scripts/generate-redirect-rules.mjs" --write \
+# Regenerate the dish block from the fixture, INTO THE SANDBOX.
+#
+# The generator resolves its paths from its own location, so running
+# the SANDBOX'S COPY of it makes it read and write the sandbox's copy
+# of the map, the sandbox's copy of the locale list and the sandbox's
+# copy of nginx.conf. The repository's files are not read for writing
+# and not written at all.
+node "${SANDBOX}/apps/web/scripts/generate-redirect-rules.mjs" --write \
   >/dev/null 2>&1 || {
   echo "FAILED: the generator refused the fixture map" >&2
-  restore_all
   exit 1
 }
 
-cp "${REPO_ROOT}/apps/web/nginx.conf" "$WORK_CONF"
-restore_all
+cp "${NGINX_PATH}" "$WORK_CONF"
 
 # The container listens on 8080 and the test reaches it there.
 # The repo's file keeps its own port: this edit is to the COPY only.
@@ -222,17 +267,17 @@ docker run -d --name "$CONTAINER" \
 cleanup() {
   docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
   # The work directory is this run's own, so it is safe to remove --
-  # and it holds the BACKUPS, so it must not outlive the restore.
+  # and it holds the PRISTINE COPIES, so it must not outlive the
+  # end-of-test check.
   rm -rf "$WORK" >/dev/null 2>&1 || true
 }
-# THE EXIT TRAP RUNS THE RESTORE FIRST, THEN THE CLEANUP, AND A FAILED
-# RESTORE FAILS THE RUN.
+# THE EXIT TRAP CHECKS THE REPOSITORY, THEN CLEANS UP.
 #
-# The order matters: the cleanup removes the backups, so the restore
-# has to happen while they still exist. And a restore that could not
-# put the repository back is a FAILED test -- the script's whole job
-# includes not breaking the tree -- so the exit code has to carry it.
-trap 'status=$?; restore_all; cleanup; if [ "$RESTORE_FAILED" -ne 0 ]; then exit 1; fi; exit $status' EXIT
+# The order matters: the check compares against the pristine copies,
+# which the cleanup removes. And a test that wrote to the repository
+# is a FAILED test -- the script's whole job includes not breaking the
+# tree -- so the exit code has to carry it.
+trap 'status=$?; repo_unchanged; cleanup; if [ "$REPO_CHANGED" -ne 0 ]; then exit 1; fi; exit $status' EXIT
 
 # THE CONFIG MUST PARSE.
 #

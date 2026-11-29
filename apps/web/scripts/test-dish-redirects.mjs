@@ -457,3 +457,173 @@ test("the committed config and the map must agree, and the check can tell", () =
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// ─── THE MAP MUST BE THE ONLY THING THAT WRITES THE REDIRECTS ─────────
+//
+// Each of these is a shape that adds a redirect to the map WITHOUT
+// the parser seeing it. Every one of them produced a map with the
+// right shape and the wrong contents -- no error, no warning, and
+// the extra redirect simply not existing.
+
+test("a write to the map AFTER the record literal is refused", () => {
+  const dir = mkdtempSync(join(tmpdir(), "dish-redirects-"));
+  const fixture = join(dir, "dish-redirects.ts");
+  try {
+    writeFileSync(
+      fixture,
+      `export const DISH_REDIRECTS: Record<string, string> = {\n` +
+        `  "shakshouka": "shakshuka",\n` +
+        `};\n` +
+        `DISH_REDIRECTS["manti-food"] = "manti";\n`,
+    );
+    assert.throws(
+      () => readDishRedirects(fixture),
+      /written to outside its record literal/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an Object.assign onto the map is refused", () => {
+  const dir = mkdtempSync(join(tmpdir(), "dish-redirects-"));
+  const fixture = join(dir, "dish-redirects.ts");
+  try {
+    writeFileSync(
+      fixture,
+      `export const DISH_REDIRECTS: Record<string, string> = {\n` +
+        `  "shakshouka": "shakshuka",\n` +
+        `};\n` +
+        `Object.assign(DISH_REDIRECTS, { "nasi-campur": "nasi-goreng" });\n`,
+    );
+    assert.throws(
+      () => readDishRedirects(fixture),
+      /written to outside its record literal/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a SECOND map in the file is refused", () => {
+  const dir = mkdtempSync(join(tmpdir(), "dish-redirects-"));
+  const fixture = join(dir, "dish-redirects.ts");
+  try {
+    // The legacy map comes FIRST in the file. The parser used to find
+    // the declaration by substring, so it read the LEGACY record and
+    // silently compiled the WRONG redirects.
+    writeFileSync(
+      fixture,
+      `export const DISH_REDIRECTS_LEGACY: Record<string, string> = {\n` +
+        `  "wrong-one": "wrong-two",\n` +
+        `};\n` +
+        `export const DISH_REDIRECTS: Record<string, string> = {\n` +
+        `  "shakshouka": "shakshuka",\n` +
+        `};\n`,
+    );
+    assert.throws(
+      () => readDishRedirects(fixture),
+      /There must be exactly ONE redirect map/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the declaration is matched, not found by substring", () => {
+  const dir = mkdtempSync(join(tmpdir(), "dish-redirects-"));
+  const fixture = join(dir, "dish-redirects.ts");
+  try {
+    // The real map only. The parser must read THIS one.
+    writeFileSync(
+      fixture,
+      `export const DISH_REDIRECTS: Record<string, string> = {\n` +
+        `  "shakshouka": "shakshuka",\n` +
+        `};\n`,
+    );
+    const pairs = readDishRedirects(fixture);
+    assert.deepEqual(pairs, [{ from: "shakshouka", to: "shakshuka" }]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ─── THE LOCALE LIST MUST BE READ COMPLETELY ─────────────────────────
+//
+// A locale that the parser drops is a locale whose retired slugs
+// 404, because no rule matches its prefix. And the guard read the
+// SAME list, so a dropped locale was invisible to the check that
+// exists to catch exactly that.
+
+test("a locale the parser cannot read is an ERROR, not a skip", () => {
+  const dir = mkdtempSync(join(tmpdir(), "dish-redirects-"));
+  const fixture = join(dir, "locales.ts");
+  try {
+    // A two-part code and a spread. Both used to be SKIPPED, which
+    // meant the rules were compiled without them.
+    writeFileSync(
+      fixture,
+      `export const SITE_LOCALES = ["en", "zh-tw"];\n`,
+    );
+    assert.throws(
+      () => readSiteLocales(fixture),
+      /not a quoted plain language code/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a spread in the locale list is an ERROR, not a skip", () => {
+  const dir = mkdtempSync(join(tmpdir(), "dish-redirects-"));
+  const fixture = join(dir, "locales.ts");
+  try {
+    writeFileSync(
+      fixture,
+      `export const SITE_LOCALES = ["en", ...CORE_LOCALES];\n`,
+    );
+    assert.throws(
+      () => readSiteLocales(fixture),
+      /not a quoted plain language code/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a typed locale list is read, not mistaken for the type annotation", () => {
+  const dir = mkdtempSync(join(tmpdir(), "dish-redirects-"));
+  const fixture = join(dir, "locales.ts");
+  try {
+    // The declaration is typed `CoreLocale[]`. The parser used to
+    // look for the FIRST `[` after the name, which is the type
+    // annotation's own bracket -- so the list parsed as EMPTY.
+    writeFileSync(
+      fixture,
+      `export const SITE_LOCALES: CoreLocale[] = [\n` +
+        `  "en",\n` +
+        `  "es",\n` +
+        `];\n`,
+    );
+    assert.deepEqual(readSiteLocales(fixture), ["en", "es"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a comment inside the locale array does not truncate the list", () => {
+  const dir = mkdtempSync(join(tmpdir(), "dish-redirects-"));
+  const fixture = join(dir, "locales.ts");
+  try {
+    writeFileSync(
+      fixture,
+      `export const SITE_LOCALES = [\n` +
+        `  "en", // the list ] ends here\n` +
+        `  "es",\n` +
+        `];\n`,
+    );
+    assert.deepEqual(readSiteLocales(fixture), ["en", "es"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

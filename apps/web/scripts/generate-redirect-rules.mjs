@@ -93,24 +93,6 @@ const SLUG_RE = /^[a-z0-9-]+$/;
 export function readDishRedirects(mapPath = DISH_MAP_PATH) {
   const src = readFileSync(mapPath, "utf8");
 
-  // The declaration must be a real export of the map, not a mention of
-  // the name in prose. A doc comment that says "DISH_REDIRECTS holds
-  // ..." must not be mistaken for the declaration, and a computed key
-  // must not be accepted as one either.
-  const declRe =
-    /export\s+const\s+DISH_REDIRECTS\s*(?::\s*[^=]+?)?=\s*(?=\{)/g;
-  const decls = [...src.matchAll(declRe)];
-  if (decls.length === 0) {
-    throw new Error(
-      "apps/web/src/lib/dish-redirects.ts does not export DISH_REDIRECTS -- the parser needs updating",
-    );
-  }
-  if (decls.length > 1) {
-    throw new Error(
-      "DISH_REDIRECTS is declared more than once. The map must be a single, static record.",
-    );
-  }
-
   // COMMENTS ARE STRIPPED FIRST -- AND PROPERLY.
   //
   // The map is a TypeScript file, and a commented-out pair is still a
@@ -138,17 +120,36 @@ export function readDishRedirects(mapPath = DISH_MAP_PATH) {
   // literal is not mistaken for a comment.
   const code = stripComments(src);
 
-  // The declaration is located AGAIN in the stripped source, because
-  // the stripper may have removed text before it -- a doc comment
-  // above the export, say -- and the raw offset no longer points at
-  // the declaration in `code`. Reusing the raw index here is what
-  // made the parser fail to find the record literal at all.
-  const declInCode = code.indexOf("export const DISH_REDIRECTS");
-  if (declInCode === -1) {
+  // THE DECLARATION IS FOUND BY MATCHING, NOT BY SUBSTRING, AND IT
+  // IS MATCHED IN THE STRIPPED SOURCE.
+  //
+  // The count used to be taken from the RAW source while the position
+  // came from `code.indexOf("export const DISH_REDIRECTS")` -- and
+  // that substring also matches `DISH_REDIRECTS_LEGACY` and
+  // `DISH_REDIRECTS_V2`. The count saw one declaration (the real
+  // one) and passed; the position found the LEGACY record, which came
+  // first in the file. The parser then read the WRONG MAP, with no
+  // error, and the real redirects were never compiled.
+  //
+  // The identifier must be the WHOLE WORD -- `DISH_REDIRECTS` and not
+  // `DISH_REDIRECTS_...` -- and the match must be taken from the
+  // STRIPPED source, because the stripper may have removed text
+  // before the declaration (a doc comment above the export, say) and a
+  // raw offset would then no longer point at it.
+  const declRe =
+    /export\s+const\s+DISH_REDIRECTS\s*(?::\s*[^=]+?)?=\s*(?=\{)/g;
+  const decls = [...code.matchAll(declRe)];
+  if (decls.length === 0) {
     throw new Error(
       "apps/web/src/lib/dish-redirects.ts does not export DISH_REDIRECTS -- the parser needs updating",
     );
   }
+  if (decls.length > 1) {
+    throw new Error(
+      `DISH_REDIRECTS is declared ${decls.length} times. The map must be a single, static record.`,
+    );
+  }
+  const declInCode = decls[0].index;
 
   // The record literal's braces, counted over the STRIPPED source, so
   // a brace inside a comment cannot end the record early.
@@ -230,6 +231,62 @@ export function readDishRedirects(mapPath = DISH_MAP_PATH) {
         "lowercase slugs only. A spread, a computed key, a single-quoted value or a " +
         "template literal is rejected rather than skipped, because a skipped " +
         "entry is a redirect that silently does not exist.",
+    );
+  }
+
+  // NOTHING ELSE MAY TOUCH THE MAP.
+  //
+  // The record literal is where the redirects live, so anything
+  // outside it that also writes to the map is a redirect the parser
+  // cannot see. Three shapes do this, and all three were found:
+  //
+  //   DISH_REDIRECTS["old"] = "new";
+  //   Object.assign(DISH_REDIRECTS, { "old": "new" });
+  //   export const MORE = { ...DISH_REDIRECTS };
+  //
+  // Each of them produced a map with the right shape and the WRONG
+  // contents -- the parser read the record, found the record
+  // well-formed, and returned it. The extra redirects were simply
+  // not there, with no error and no warning.
+  //
+  // So the rest of the file is checked: every mention of the map's
+  // name outside the record literal is an ERROR. The map is a plain
+  // record literal and nothing else -- that is what makes it
+  // reviewable in a diff, and it is what makes it readable.
+  // The slice starts AFTER the declaration, so the declaration's own
+  // name is not counted -- it is the one legal mention.
+  const outside = code.slice(declInCode + decls[0][0].length, close + 1) + code.slice(close + 1);
+  // ANY OTHER MAP NAMED LIKE THIS ONE IS ALSO AN ERROR.
+  //
+  // `DISH_REDIRECTS_LEGACY` sitting in the file is a second redirect
+  // map that nothing compiles and no reviewer is looking at. It is
+  // not a redirect that is silently lost -- the parser now reads the
+  // right one -- but it is a map that LOOKS like it is doing
+  // something, and a reader cannot tell which map is live.
+  //
+  // So the file may hold exactly one map, and its name is
+  // DISH_REDIRECTS.
+  const siblingDecls = [
+    ...code.matchAll(/export\s+const\s+(DISH_REDIRECTS\w*)\b/g),
+  ].filter((m) => m[1] !== "DISH_REDIRECTS");
+  if (siblingDecls.length > 0) {
+    throw new Error(
+      `The file declares ${siblingDecls.map((m) => m[1]).join(", ")}. ` +
+        "There must be exactly ONE redirect map, named DISH_REDIRECTS -- a second " +
+        "map is not compiled, so every redirect in it would silently not exist.",
+    );
+  }
+
+  const mentions = [...outside.matchAll(/\bDISH_REDIRECTS\b/g)];
+  if (mentions.length > 0) {
+    throw new Error(
+      "DISH_REDIRECTS is written to outside its record literal. The map must be " +
+        "a plain record literal and nothing else, because anything written to it " +
+        "elsewhere is a redirect this parser cannot see -- and a redirect that " +
+        "cannot be seen is a redirect that silently does not exist.\n" +
+        "Found " +
+        mentions.length +
+        " mention(s) of DISH_REDIRECTS outside the record.",
     );
   }
 
@@ -384,19 +441,94 @@ export function validateDishRedirects(pairs) {
 export function readSiteLocales(localesPath = LOCALES_PATH) {
   const src = readFileSync(localesPath, "utf8");
 
-  const declRe = /export\s+const\s+SITE_LOCALES[^=]*=\s*\[([^\]]*)\]/;
-  const m = declRe.exec(src);
+  // THE LIST IS PARSED STRICTLY, AND THE STRICTNESS IS THE POINT.
+  //
+  // It used to be read with `\[(?:[^\]]*)\]` and then
+  // `matchAll(/"([a-z]{2,3})"/g)`. Both halves quietly lose information:
+  //
+  //   - the bracket pattern stops at the FIRST `]`, so a comment
+  //     inside the array containing `]` truncates the list;
+  //   - the element pattern only matches a two or three letter code,
+  //     so `"zh-tw"`, `"pt-br"` or `"fil2"` is SKIPPED -- and a
+  //     locale that is skipped here is a locale whose retired slugs
+  //     404, because no rule matches its prefix;
+  //   - and the validation that came AFTER the filter could never
+  //     fire, because the filter had already thrown the bad value
+  //     away. It was dead code giving false assurance.
+  //
+  // The guard and the rules read this same function, so a locale the
+  // guard dropped was a locale the guard could not check either -- the
+  // two halves failing identically is what made it invisible.
+  //
+  // So: comments are stripped, the array is read to its matching
+  // bracket, and EVERY element must be a quoted plain language code.
+  // Anything else is an ERROR, not a skip.
+  const code = stripComments(src);
+
+  const declRe = /export\s+const\s+SITE_LOCALES\s*(?::[^=]*)?=\s*\[/g;
+  const m = declRe.exec(code);
   if (!m) {
     throw new Error(
       "apps/web/src/lib/locales.ts does not export SITE_LOCALES as an array -- the generator needs updating",
     );
   }
 
-  const locales = [...m[1].matchAll(/"([a-z]{2,3})"/g)].map((x) => x[1]);
-  if (locales.length === 0) {
+  // Read to the MATCHING bracket, so a `]` inside a nested structure
+  // cannot end the list early.
+  //
+  // THE BRACKET IS THE ONE AFTER THE `=`, NOT THE FIRST `[` AFTER
+  // THE NAME. The declaration is typed
+  //
+  //     export const SITE_LOCALES: CoreLocale[] = [
+  //
+  // and the type annotation's own `[]` comes first. Searching for the
+  // first `[` found THAT, and the list parsed as empty -- which is
+  // the same silent-drop failure, in the locale list.
+  const eq = code.indexOf("=", m.index);
+  const open = code.indexOf("[", eq);
+  let depth = 0;
+  let close = -1;
+  for (let i = open; i < code.length; i++) {
+    if (code[i] === "[") depth++;
+    else if (code[i] === "]") {
+      depth--;
+      if (depth === 0) {
+        close = i;
+        break;
+      }
+    }
+  }
+  if (close === -1) {
+    throw new Error("SITE_LOCALES has an unterminated array.");
+  }
+
+  const elements = code
+    .slice(open + 1, close)
+    .split(",")
+    .map((e) => e.trim())
+    .filter((e) => e !== "");
+
+  if (elements.length === 0) {
     throw new Error(
       "apps/web/src/lib/locales.ts has no locales in SITE_LOCALES -- the generator needs updating",
     );
+  }
+
+  // EVERY element must be a quoted plain language code. A spread, a
+  // computed value, a two-part code or a word in a comment is an
+  // error -- because a locale that is not in this list gets no
+  // redirect rule, and a locale that gets no redirect rule 404s.
+  const locales = [];
+  for (const el of elements) {
+    const q = /^"([a-z]{2,3})"$/.exec(el);
+    if (!q) {
+      throw new Error(
+        `SITE_LOCALES contains ${el}, which is not a quoted plain language code. ` +
+          "Every locale must be a quoted two or three letter code, because every " +
+          "locale needs a redirect rule and a locale the parser cannot read gets none.",
+      );
+    }
+    locales.push(q[1]);
   }
 
   // Every locale must be usable inside an nginx location regex.

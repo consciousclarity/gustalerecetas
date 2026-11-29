@@ -414,3 +414,117 @@ Those checks found real bugs that reading the config did not:
 - and the builder/context split, which shipped a config that was not
   the one the map asked for.
 
+---
+
+## A SECOND ROUND: WHAT A REVIEWER FOUND IN THE FIXES THEMSELVES
+
+The four bugs above were found by the tests. A review of the FIXES
+found five more, and every one of them had the same shape: **the
+mechanism that was supposed to catch a lost redirect was itself
+dropping redirects.**
+
+### 5. A write to the map AFTER the record literal was silently dropped
+
+The map is a record literal, and the parser read the record. But
+nothing stopped the file from also writing to the map elsewhere:
+
+```ts
+export const DISH_REDIRECTS: Record<string, string> = {
+  "shakshouka": "shakshuka",
+};
+DISH_REDIRECTS["manti-food"] = "manti";     // <-- invisible to the parser
+Object.assign(DISH_REDIRECTS, { "nasi-campur": "nasi-goreng" });
+```
+
+Each of those produced a map with the right shape and the **wrong
+contents**: the parser read the record, found it well-formed, and
+returned it. The extra redirects were simply not there — no error, no
+warning.
+
+So the map must now be a plain record literal **and nothing else**.
+Any mention of `DISH_REDIRECTS` outside the record literal is an
+error, and the error says why: a redirect that cannot be seen is a
+redirect that silently does not exist.
+
+### 6. The declaration was found by SUBSTRING, so a leftover map won
+
+The parser located the declaration with
+`code.indexOf("export const DISH_REDIRECTS")` — which also matches
+`DISH_REDIRECTS_LEGACY` and `DISH_REDIRECTS_V2`. The duplicate
+check counted only the *real* declaration, so it passed — and then the
+parser read whichever record appeared **first in the file**.
+
+A `DISH_REDIRECTS_LEGACY` sitting above the real map meant the
+generator compiled the **wrong redirects**, with no error.
+
+The declaration is now matched with a word boundary, and the file may
+hold **exactly one** map, named `DISH_REDIRECTS`.
+
+### 7. The locale list was read with a filter that SKIPPED bad values
+
+```js
+const locales = [...m[1].matchAll(/"([a-z]{2,3})"/g)].map((x) => x[1]);
+```
+
+`"zh-tw"` and `...CORE_LOCALES` were **skipped** — and a locale that
+is skipped here is a locale whose retired slugs 404, because no rule
+matches its prefix. The validation that came *after* the filter could
+never fire, because the filter had already thrown the bad value away.
+**It was dead code giving false assurance.**
+
+And the dist guard read the same list, so a locale the guard dropped
+was a locale the guard could not check either. Both halves failing
+identically is what made it invisible.
+
+Every element must now be a quoted plain language code; anything else
+is an error.
+
+### 8. The locale list's own brackets were misread
+
+The declaration is typed:
+
+```ts
+export const SITE_LOCALES: CoreLocale[] = [
+```
+
+The parser searched for the first `[` after the name — which is the
+**type annotation's** bracket — so the list parsed as **empty**, and
+the rules were compiled with no locale prefix at all. The same
+silent-drop failure, in the locale list. The bracket searched for is
+now the one after the `=`.
+
+### 9. The harness overwrote the repository's real files
+
+The harness wrote the fixture map and the fixture's rules into the
+**repository's** `dish-redirects.ts` and `nginx.conf`, and put them
+back afterwards. That is a race, not a test:
+
+- two runs in one checkout each overwrite the other's files, and each
+  restores a backup that may already be the other run's fixture;
+- a run killed with `SIGKILL` leaves the repo carrying the fixture's
+  rules for two fictional dishes, and the next `--check` fails for a
+  reason that has nothing to do with the map;
+- and the restore was verified against a backup taken **from the
+  already-polluted file**, so the verification passed while the repo
+  stayed wrong.
+
+The harness now runs entirely against a **copy** of the tree in a
+private directory. The generator resolves its paths from its own
+location, so the copy works unchanged. Nothing in the repository is
+written, so there is nothing to restore — and what is left is a
+**check** that the repository is byte-identical to how it was found.
+A check cannot be fooled by a backup taken from an already-polluted
+file, and it runs even if the test was killed.
+
+### THE NUMBER THAT MATTERS
+
+Eight of the nine findings had the same failure mode, and it is worth
+naming it plainly:
+
+> **Every one of them was a mechanism that was supposed to catch a
+> lost redirect, and was itself losing redirects.**
+
+That is why the fixes are *errors* rather than *warnings*. A silent
+skip is the one failure mode this mechanism cannot have: it would
+ship a redirect that does not exist, invisibly, which is the exact
+thing the mechanism exists to prevent.
