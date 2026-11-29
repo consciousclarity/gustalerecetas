@@ -12,6 +12,8 @@
     "build:geo": "PUBLIC_DOMAIN=geo BUILD_DATA_SOURCE=${BUILD_DATA_SOURCE:-mock} node scripts/generate-redirect-rules.mjs --write && PUBLIC_DOMAIN=geo BUILD_DATA_SOURCE=${BUILD_DATA_SOURCE:-mock} astro build && PUBLIC_DOMAIN=geo BUILD_DATA_SOURCE=${BUILD_DATA_SOURCE:-mock} node scripts/post-build.mjs && PUBLIC_DOMAIN=geo BUILD_DATA_SOURCE=${BUILD_DATA_SOURCE:-mock} node scripts/validate-build.mjs",
     "preview": "astro preview",
     "test": "node --test --experimental-strip-types \"src/**/*.test.ts\"",
+    "typecheck": "python3 ../../scripts/check-web-typecheck-baseline.py",
+    "typecheck:raw": "astro check",
     "astro": "astro"
   },
   "dependencies": {

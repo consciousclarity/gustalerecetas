@@ -585,7 +585,13 @@ const mapData = await (async () => {
   // other, and the reader sees one place with a contradictory number
   // on it. When a stop and a place coincide, the STOP wins: it is the
   // one that carries the claim.
-  const places: (typeof stops)[] = [...stops];
+  // `(typeof stops)[number]` is the type of ONE stop -- the ELEMENT
+  // type. It used to be `(typeof stops)[]`, which is an array of
+  // ARRAYS, so `places` was typed as an array of arrays and every
+  // place was wrong by one dimension. That is why `places` was not
+  // assignable to `MapPlace[]` (the component's prop type) and why
+  // `places.push(entry)` complained that `entry` was not a stop.
+  const places: (typeof stops)[number][] = [...stops];
   const byPlace = new Map<string, (typeof stops)[number]>();
   for (const entry of stops) byPlace.set(entry.name, entry);
 

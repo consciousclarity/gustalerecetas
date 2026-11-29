@@ -39,19 +39,46 @@
 
 import { ApiError, getAtlasCounts } from "../lib/api";
 
-interface Counts {
+/**
+ * The counts, and whether the fetch worked.
+ *
+ * `ok` is a DISCRIMINANT: it is `true` when the counts are real and
+ * `false` when the fetch failed and the page is showing placeholders.
+ *
+ * It used to be declared as the literal `ok: true` on a single
+ * interface, so the failure path (`ok: false`) was a type error --
+ * "Type 'false' is not assignable to type 'true'". The union below
+ * says it properly: the success shape carries the counts and the
+ * definitions, and the failure shape carries the reason.
+ */
+interface CountsBase {
   dishes: number;
   places: number;
   communities: number;
   families: number;
   techniques: number;
   connections: number;
+}
+
+interface CountsOk extends CountsBase {
   ok: true;
   // useful when the SSG fetch fails: render placeholders rather than zero.
   ok_false_reason?: string;
   // The definitions, so the page can say what each number means.
   definitions?: Record<string, string>;
 }
+
+interface CountsFailed extends CountsBase {
+  ok: false;
+  // WHY the counts are unavailable -- shown on the page.
+  ok_false_reason?: string;
+  // The definitions are still read on the failure path (the page shows
+  // the labels with placeholder numbers), so they belong to BOTH
+  // shapes.
+  definitions?: Record<string, string>;
+}
+
+type Counts = CountsOk | CountsFailed;
 
 // The four statistics the homepage shows, and the order they appear in.
 //

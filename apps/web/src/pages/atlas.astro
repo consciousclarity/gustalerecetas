@@ -4,7 +4,8 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 import ErrorBoundary from "../components/ErrorBoundary";
 import Layout from "../layouts/Layout.astro";
 import type { MapDish } from "../lib/api";
-import { ApiError, getMapDishes } from "../lib/api";
+import { getMapDishes } from "../lib/api";
+import { buildAbort } from "../lib/buildFailure";
 
 // MapLibre control + popup CSS — required by <WorldMap> and not loaded
 // globally (see global.css). Imported here (not via JS) so it ships with
@@ -26,7 +27,6 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // live on hydration, so a reader never sees an empty atlas because the
 // build could not reach the API.
 let initialDishes: MapDish[] = [];
-let serverError: string | null = null;
 // The counts the heading needs: how many dishes are on the map, and how
 // many the site has in all.
 let mappedCount = 0;
@@ -40,13 +40,13 @@ try {
   totalPublished = response.totalPublished ?? response.dishes.length;
   placeCount = response.places ?? 0;
 } catch (err: unknown) {
-  if (err instanceof ApiError) {
-    serverError = `API ${err.status} — gustale-api was unreachable during build; the map will load live data on hydration.`;
-  } else if (err instanceof Error) {
-    serverError = err.message;
-  } else {
-    serverError = "Unknown error";
-  }
+  // The map island loads the dishes itself on hydration, so the page is
+  // not BROKEN by an empty initial list -- but the baked first paint has
+  // no dots on it, and the heading claims a count of zero. That is a
+  // page that lies about what it holds, baked and served with HTTP 200.
+  //
+  // A broken API must not bake that. See lib/buildFailure.ts.
+  throw buildAbort("GET /api/dishes/map", err);
 }
 ---
 
@@ -76,13 +76,6 @@ try {
         <a href="/places">See all places as a list</a>.
       </p>
     </header>
-
-    {serverError && (
-      <div class="alert alert-warning wrap">
-        <strong>Heads up:</strong> the gustale-api could not be reached at build
-        time ({serverError}). The map will load live data on hydration.
-      </div>
-    )}
 
     <ErrorBoundary name="Atlas">
       <AtlasIsland initialDishes={initialDishes} client:only="react" />

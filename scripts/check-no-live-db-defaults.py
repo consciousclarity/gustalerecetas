@@ -67,6 +67,17 @@ ALLOWLIST: dict[str, str] = {
         "The live query helper. It is the ONE way a shell script reaches "
         "live, and it is what the gate scripts use."
     ),
+    "scripts/sweep-orphan-media.sh": (
+        "The orphaned-media sweep. Its WHOLE JOB is to find the MinIO "
+        "objects that no `media` row references -- the ones the upload "
+        "route's fire-and-forget cleanup leaked -- and to remove them. So "
+        "reading the live `media` table IS the task, not an accident. It "
+        "is READ-ONLY with respect to the database: one SELECT, and it "
+        "never writes to the table it reads. What it DELETES is MinIO "
+        "objects, and only after the owner's explicit go: the default "
+        "mode is report-only, and it refuses to run at all without "
+        "GUSTALE_LIVE_DB_ALLOW=1."
+    ),
     "scripts/check-live-approval.sh": (
         "The live-approval gate. It must read the live PR metadata and "
         "decide whether a migration may be applied. Not a diagnostic."

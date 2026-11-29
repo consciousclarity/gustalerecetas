@@ -142,14 +142,34 @@ export function DishCover({ dishName, origin, media }: DishCoverProps) {
             // check the terms they are being given the image under.
             <>
               {licence.credit && <em>{licence.credit}</em>}
-              <a
-                className="dish-cover__licence"
-                href={licence.licenceUrl}
-                rel="license noopener noreferrer"
-                target="_blank"
-              >
-                {licence.licenceLabel}
-              </a>
+              {/*
+                The licence is a LINK only when there is a licence URI to
+                link to.
+
+                It used to render the <a> unconditionally, with
+                `href={licence.licenceUrl}` -- and `licenceUrl` is
+                `string | null`. React renders a null href as an <a>
+                with NO href at all: it looks like a link, it is not
+                one, and it is not keyboard-focusable. The licence NAME
+                still has to be shown, so the <a> is now conditional and
+                the label falls back to a <span>.
+
+                The `sourceUrl` link below already did this.
+              */}
+              {licence.licenceUrl ? (
+                <a
+                  className="dish-cover__licence"
+                  href={licence.licenceUrl}
+                  rel="license noopener noreferrer"
+                  target="_blank"
+                >
+                  {licence.licenceLabel}
+                </a>
+              ) : (
+                <span className="dish-cover__licence">
+                  {licence.licenceLabel}
+                </span>
+              )}
               {licence.sourceUrl && (
                 <a
                   className="dish-cover__licence"

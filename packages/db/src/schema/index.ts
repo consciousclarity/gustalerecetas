@@ -2051,6 +2051,16 @@ export const dishJourneyBeats = pgTable(
       .$type<string[]>()
       .notNull()
       .default(sql`'[]'::jsonb`),
+    // ── "What changed" (GUS-243) ───────────────────────────────────────
+    // What the record shows changed, from the EXISTING 14-value
+    // `changedElement` vocabulary that the lineage members already
+    // use. NULL means the chapter is an ATTESTATION: something was
+    // recorded, nothing changed.
+    changedElement: text("changed_element").$type<ChangedElement>(),
+    // The state before the change and the state after it. Both or
+    // neither — a half-stated direction is not a change.
+    changedFrom: text("changed_from"),
+    changedTo: text("changed_to"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -2082,6 +2092,18 @@ export const dishJourneyBeats = pgTable(
     placeRoleCheck: check(
       "dish_journey_beats_place_role_check",
       sql`${t.placeRole} IS NULL OR ${t.placeRole} IN ('attestation','preparation_context','adaptation','reception','circulation','regional_identity')`,
+    ),
+    // GUS-243 — "what changed" is constrained to the EXISTING 14-value
+    // `changedElement` vocabulary the lineage members already use, so
+    // there is one vocabulary for the concept and not two.
+    changedElementCheck: check(
+      "dish_journey_beats_changed_element_check",
+      sql`${t.changedElement} IS NULL OR ${t.changedElement} IN ('ingredient','spice_profile','cooking_method','shape','filling','dough','grain','preservation_method','serving_context','religious_rule','local_availability','cooking_fat','wrapper','fermentation_time')`,
+    ),
+    // A change has a direction, or it is not a change: both or neither.
+    changedDirectionCheck: check(
+      "dish_journey_beats_changed_direction_check",
+      sql`(${t.changedFrom} IS NULL AND ${t.changedTo} IS NULL) OR (${t.changedFrom} IS NOT NULL AND ${t.changedTo} IS NOT NULL)`,
     ),
   }),
 );
@@ -2128,6 +2150,588 @@ export const dishJourneyMovements = pgTable(
     distinctBeatsCheck: check(
       "dish_journey_movements_distinct_beats_check",
       sql`${t.fromBeatId} <> ${t.toBeatId}`,
+    ),
+  }),
+);
+
+// =====================================================================
+// DISH DEPTH — culture, anatomy, venues (GUS-243)
+// =====================================================================
+//
+// The three things a full-depth dish page answers beyond the journey:
+// how the dish LIVES in a community, what it is made of (drawn), and
+// where you can go and eat it.
+//
+// The design is in
+// tools/hermes-skills/gustale-atlas-writer/references/DISH-DEPTH-STYLE.md.
+// The shape is in db/migrations/gus-243-dish-depth-tables.sql.
+//
+// EVERYTHING HERE IS ADDITIVE AND NULLABLE. No existing row changes and
+// no existing column is touched. The migration can be applied before a
+// single writer has produced a culture item.
+//
+// A culture item and a venue BOTH carry a source. That is the same rule
+// the journey filter applies to beats: a claim nobody has checked does
+// not reach the public page.
+
+// The seven kinds of culture item the standard fixes.
+export const dishCultureKind = [
+  "occasion",
+  "serving",
+  "eating",
+  "making",
+  "meaning",
+  "naming",
+  "community_account",
+] as const;
+export type DishCultureKind = (typeof dishCultureKind)[number];
+
+export const dishCultureItems = pgTable(
+  "dish_culture_items",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<DishCultureKind>().notNull(),
+    // The place or community the claim is scoped to. A claim with no
+    // place is a generalisation about a people, which the standard
+    // forbids -- so this is nullable in the database only because a
+    // source may not name one, and the API refuses to publish such a row.
+    placeLabel: text("place_label"),
+    // Exactly as precise as the source: '1908', '1910s-1920s', 'c. 1810'.
+    periodLabel: text("period_label"),
+    label: text("label").notNull(),
+    // What the source does NOT establish.
+    scopeNote: text("scope_note"),
+    evidenceKind: text("evidence_kind"),
+    confidence: text("confidence"),
+    // The source. NOT NULL, and ON DELETE RESTRICT: a culture item
+    // without a source does not reach the page, and a source that a
+    // culture item still cites may not be deleted out from under it.
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "restrict" }),
+    // WHERE in the source the statement comes from. NOT NULL: a source
+    // without a locator is not a citation the reader can check.
+    sourceLocator: text("source_locator").notNull(),
+    // The source's own language. The standard requires at least one
+    // culture item on a source in the dish's own language before the
+    // section is published.
+    sourceLanguage: text("source_language"),
+    // An attributed, paraphrased community voice. Never an invented person.
+    attributedTo: text("attributed_to"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    dishIdx: index("dish_culture_items_dish_idx").on(t.dishId),
+    dishKindIdx: index("dish_culture_items_dish_kind_idx").on(t.dishId, t.kind),
+    kindCheck: check(
+      "dish_culture_items_kind_check",
+      sql`${t.kind} IN ('occasion','serving','eating','making','meaning','naming','community_account')`,
+    ),
+  }),
+);
+
+export const dishCultureItemTranslations = pgTable(
+  "dish_culture_item_translations",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    cultureItemId: uuid("culture_item_id")
+      .notNull()
+      .references(() => dishCultureItems.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    label: text("label").notNull(),
+    scopeNote: text("scope_note"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    itemIdx: index("dish_culture_item_translations_item_idx").on(
+      t.cultureItemId,
+    ),
+    itemLocaleUnique: unique(
+      "dish_culture_item_translations_culture_item_id_locale_key",
+    ).on(t.cultureItemId, t.locale),
+  }),
+);
+
+// The three roles a venue can play in a dish's history.
+export const dishVenueRole = [
+  "credited_with",
+  "early_recorded",
+  "long_standing",
+] as const;
+export type DishVenueRole = (typeof dishVenueRole)[number];
+
+export const dishVenues = pgTable(
+  "dish_venues",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    // The venue's name in its original script.
+    name: text("name").notNull(),
+    // A gloss, for a name the reader will not recognise.
+    nameGloss: text("name_gloss"),
+    // The place the venue is in. NOT NULL: a venue with no place cannot be
+    // found and cannot be checked.
+    placeLabel: text("place_label").notNull(),
+    role: text("role").$type<DishVenueRole>().notNull(),
+    yearsLabel: text("years_label"),
+    // The source that ties the venue to the dish. NOT NULL, and ON
+    // DELETE RESTRICT: a venue without a source is an unsourced claim
+    // about a real business, and a source that a venue still cites may
+    // not be deleted out from under it.
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "restrict" }),
+    // WHERE in the source the venue comes from. NOT NULL.
+    sourceLocator: text("source_locator").notNull(),
+    // 'open as of <date>', 'closed <year>', or 'status not checked'.
+    // 'open as of <date>' only on a current primary source.
+    status: text("status"),
+    // The source for the status itself. This one stays NULLABLE and
+    // stays ON DELETE SET NULL: the status check is a SECONDARY fact
+    // about the venue, not the claim that ties it to the dish.
+    statusSourceId: uuid("status_source_id").references(() => sources.id, {
+      onDelete: "set null",
+    }),
+    statusCheckedAt: timestamp("status_checked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    dishIdx: index("dish_venues_dish_idx").on(t.dishId),
+    roleCheck: check(
+      "dish_venues_role_check",
+      sql`${t.role} IN ('credited_with','early_recorded','long_standing')`,
+    ),
+  }),
+);
+
+export const dishVenueTranslations = pgTable(
+  "dish_venue_translations",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    venueId: uuid("venue_id")
+      .notNull()
+      .references(() => dishVenues.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    name: text("name").notNull(),
+    nameGloss: text("name_gloss"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    venueIdx: index("dish_venue_translations_venue_idx").on(t.venueId),
+    venueLocaleUnique: unique("dish_venue_translations_venue_id_locale_key").on(
+      t.venueId,
+      t.locale,
+    ),
+  }),
+);
+
+export const dishAnatomyParts = pgTable(
+  "dish_anatomy_parts",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    mediaId: uuid("media_id")
+      .notNull()
+      .references(() => media.id, { onDelete: "cascade" }),
+    // The marker's number, in the order the labels are listed.
+    number: integer("number").notNull(),
+    // The component. Only components from the record's sourced
+    // ingredients and prepared components.
+    componentRef: text("component_ref").notNull(),
+    // Percentage coordinates, so the marker is placed the same way at any
+    // image size.
+    xPct: numeric("x_pct", { precision: 5, scale: 2 }).notNull(),
+    yPct: numeric("y_pct", { precision: 5, scale: 2 }).notNull(),
+    citationId: uuid("citation_id").references(() => citations.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    dishIdx: index("dish_anatomy_parts_dish_idx").on(t.dishId),
+    mediaIdx: index("dish_anatomy_parts_media_idx").on(t.mediaId),
+    mediaNumberUnique: unique("dish_anatomy_parts_media_id_number_key").on(
+      t.mediaId,
+      t.number,
+    ),
+  }),
+);
+
+// =====================================================================
+// THE JOURNEYS TABLES (GUS-243)
+// =====================================================================
+//
+// The dish-depth tables above give a dish its CULTURE, ANATOMY and
+// VENUES. These give its HISTORY the three things it could not hold:
+// the dated trail of its name, the stories people tell about it, the
+// line that says what the records do NOT show, the link to the next
+// dish, and the one quotation a chapter may carry.
+//
+// The SPECIFICATION is
+// .hermes/REPORTS/2026-11-28-JOURNEYS-PHASE0-BASELINE.md sections 5.1
+// to 5.7 (branch docs/journeys-phase0-baseline, commit 3db8d913).
+// They are in the SAME migration as the dish-depth tables because the
+// owner ruled it so on 2026-11-29, and because both are the
+// dish-DEEP structures behind one live-approval decision.
+
+// ── The dated trail of a dish's name (Phase 0 §5.2) ───────────────────
+//
+// `dish_names` holds a name, a language and a script, but it has NO
+// date column and no link to a journey beat. So the name trail cannot
+// be dated, and a form cannot be tied to the record that witnesses it.
+//
+// A SIDE TABLE, because a name form is a per-language, per-date fact
+// and the same form can recur. `dish_names` is not altered: names are
+// review-only.
+//
+// `beatId` is what makes this a TRAIL rather than a list: each form
+// points at the chapter that recorded it.
+export const dishJourneyNameForms = pgTable(
+  "dish_journey_name_forms",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    // The chapter that witnesses this form. NULL: the form is attested
+    // by a source but not yet placed in the journey.
+    beatId: uuid("beat_id").references(() => dishJourneyBeats.id, {
+      onDelete: "set null",
+    }),
+    // The form itself, in the language and script it was recorded in.
+    name: text("name").notNull(),
+    language: text("language"),
+    script: text("script"),
+    // WHEN the form was in use, as the source states it.
+    dateLabel: text("date_label"),
+    datePrecision: text("date_precision"),
+    // The record behind the form. The source is the attestation; the
+    // locator is where in it. Both required (gus-244): a name form with
+    // no record is a guess, and a cited source may not be deleted.
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "restrict" }),
+    locator: text("locator").notNull(),
+    // Anything the writer needs to say about the form.
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    dishIdx: index("dish_journey_name_forms_dish_idx").on(t.dishId),
+    beatIdx: index("dish_journey_name_forms_beat_idx").on(t.beatId),
+    // The same form may be recorded with different dates, so the date
+    // is part of the key.
+    formUnique: unique(
+      "dish_journey_name_forms_dish_id_name_date_label_key",
+    ).on(t.dishId, t.name, t.dateLabel),
+  }),
+);
+
+// ── The attributed accounts people tell (Phase 0 §5.3) ────────────────
+//
+// Nothing in the schema distinguished an ATTRIBUTED ACCOUNT from a
+// RECORD. `confidence` has no "disputed" value, and no field carried
+// the attribution ("X's family says..."), which the standard requires.
+//
+// ONE STORY PER ROW, because the standard is explicit: where accounts
+// conflict, the label is Disputed and EVERY account is shown. A single
+// row could not hold two accounts.
+export const journeyStoryStatus = ["told", "disputed"] as const;
+export type JourneyStoryStatus = (typeof journeyStoryStatus)[number];
+
+export const journeyAttributionKind = [
+  "oral",
+  "published",
+  "secondary",
+] as const;
+export type JourneyAttributionKind = (typeof journeyAttributionKind)[number];
+
+export const dishJourneyStories = pgTable(
+  "dish_journey_stories",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    // The story, in the story-teller's terms.
+    claim: text("claim").notNull(),
+    // Who tells it: "X's family", "a 1920s guidebook".
+    attributedTo: text("attributed_to"),
+    // oral | published | secondary — how the account reaches us.
+    attributionKind: text("attribution_kind").$type<JourneyAttributionKind>(),
+    // told | disputed. 'disputed' means the accounts conflict and every
+    // one of them is shown, with no winner.
+    status: text("status")
+      .notNull()
+      .default("told")
+      .$type<JourneyStoryStatus>(),
+    // The record behind the account.
+    // Required (gus-244): a story is an attributed account, so it needs
+    // the record that carries it, and a cited source may not be deleted.
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "restrict" }),
+    locator: text("locator").notNull(),
+    // The chapter this story belongs under.
+    beatId: uuid("beat_id").references(() => dishJourneyBeats.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    dishIdx: index("dish_journey_stories_dish_idx").on(t.dishId),
+    beatIdx: index("dish_journey_stories_beat_idx").on(t.beatId),
+    statusCheck: check(
+      "dish_journey_stories_status_check",
+      sql`${t.status} IN ('told','disputed')`,
+    ),
+    attributionKindCheck: check(
+      "dish_journey_stories_attribution_kind_check",
+      sql`${t.attributionKind} IS NULL OR ${t.attributionKind} IN ('oral','published','secondary')`,
+    ),
+  }),
+);
+
+// ── The gap line (Phase 0 §5.4) ───────────────────────────────────────
+//
+// There was NO gaps table anywhere in the schema: a search of
+// information_schema for any column named like '%gap%' across the whole
+// public schema returned zero rows. `agent.gaps` is a field in the
+// Atlas RECORD JSON — the agent's working file — and not in the
+// database. So the gap line, which the standard wants rendered on
+// every journey, had nowhere to live.
+//
+// `lookedWhere` is what makes the line honest rather than a shrug: it
+// says WHERE the records were searched, not merely that something is
+// missing.
+export const journeyGapStatus = ["open", "contributed", "closed"] as const;
+export type JourneyGapStatus = (typeof journeyGapStatus)[number];
+
+export const dishJourneyGaps = pgTable(
+  "dish_journey_gaps",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    // What the records do not show.
+    gap: text("gap").notNull(),
+    // Where the search was done.
+    lookedWhere: text("looked_where").notNull(),
+    // When the search was done.
+    lookedWhen: date("looked_when"),
+    // open | contributed | closed.
+    status: text("status").notNull().default("open").$type<JourneyGapStatus>(),
+    // The "contribute a source" link.
+    contributionUrl: text("contribution_url"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    dishIdx: index("dish_journey_gaps_dish_idx").on(t.dishId),
+    statusCheck: check(
+      "dish_journey_gaps_status_check",
+      sql`${t.status} IN ('open','contributed','closed')`,
+    ),
+  }),
+);
+
+// ── The continue link (Phase 0 §5.5) ──────────────────────────────────
+//
+// `dish_journey_movements` links beat to beat WITHIN one dish. There
+// was no way to link a chapter to ANOTHER DISH's History section.
+//
+// `dish_relations` is a DIFFERENT thing (resemblance/influence/variant
+// between dishes) and reusing it would conflate "these two dishes are
+// related" with "this chapter's record continues in that dish's
+// journey", which are different claims with different evidence.
+//
+// THE ASYMMETRY WITH dish_journey_movements IS DELIBERATE. A
+// continuation is a POINTER FOR THE READER, so it can point at a dish
+// without a specific target beat. A movement is a CLAIM ABOUT
+// TRANSMISSION, so it needs both ends and a source.
+export const dishJourneyContinues = pgTable(
+  "dish_journey_continues",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    // The chapter the reader is on.
+    fromBeatId: uuid("from_beat_id")
+      .notNull()
+      .references(() => dishJourneyBeats.id, { onDelete: "cascade" }),
+    // The dish whose History the chapter continues into.
+    toDishId: uuid("to_dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    // The exact chapter, when the continuation is that specific.
+    toBeatId: uuid("to_beat_id").references(() => dishJourneyBeats.id, {
+      onDelete: "set null",
+    }),
+    // "continues in Ketchup → How it travelled".
+    label: text("label"),
+    // The record behind the continuation.
+    sourceId: uuid("source_id").references(() => sources.id, {
+      onDelete: "set null",
+    }),
+    locator: text("locator"),
+    // The same four values the journey's confidence uses.
+    confidence: text("confidence").$type<JourneyConfidence>(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    fromBeatIdx: index("dish_journey_continues_from_beat_idx").on(t.fromBeatId),
+    toDishIdx: index("dish_journey_continues_to_dish_idx").on(t.toDishId),
+    confidenceCheck: check(
+      "dish_journey_continues_confidence_check",
+      sql`${t.confidence} IS NULL OR ${t.confidence} IN ('documented','likely','possible','parallel')`,
+    ),
+  }),
+);
+
+// ── The one quotation a chapter may carry (Phase 0 §5.6) ──────────────
+//
+// THE DECISION OF RECORD (owner, 2026-11-28):
+//
+//   * Sources allowed: PRIMARY RECORDS ONLY — cookbooks, menus,
+//     registers, letters — PUBLISHED BEFORE 1900.
+//   * If the author is named, they must have DIED MORE THAN 70 YEARS
+//     AGO.
+//   * Also allowed: records marked Public Domain Mark or CC0 by the
+//     holding institution.
+//   * NEVER: a modern book, article, paper, website or interview — not
+//     even one line.
+//   * Length: at most 25 WORDS per quote, and at most ONE quote per
+//     chapter.
+//   * Presentation: keep the original language and spelling; add a
+//     short English gloss in our own words, plus title, year and page.
+//   * Verification: read the quote OFF THE PAGE IMAGE, not just the
+//     machine-read text, and string-match it against the captured text.
+//     If it does not match, do not use it.
+//   * Display: mark it visibly as a quote and credit the source.
+//   * The verifier agent checks every quote.
+//   * The originality check exempts marked quotes ONLY, nothing else.
+//
+// `sourceId` is NOT NULL and ON DELETE RESTRICT, unlike the other
+// journeys tables: a quotation without a source is not a quotation, and
+// a source row that a published quotation cites may not be deleted out
+// from under it.
+//
+// `wordCount <= 25` is a CHECK so the budget cannot be exceeded by a
+// writer who does not count.
+//
+// `verifiedAgainstImage` carries "read the quote off the page image"
+// into the database.
+//
+// THE VERIFICATION CAVEAT, ON THE RECORD (Phase 0, 2026-11-28): the
+// nasi goreng chapter 1 records that the OCR of that page image is
+// corrupt, and chapter 4 that the OCR interleaves numbers and prices.
+// A strict byte-match against the provider's OCR text would fail for
+// exactly the archival pages the standard cares about. The workable
+// reading — and the one to implement — is that the quote must match
+// the PAGE IMAGE, read by eye or by an OCR pass over the image, and the
+// string-match runs against THAT captured text, not against the
+// provider's own text layer.
+export const dishJourneyQuotes = pgTable(
+  "dish_journey_quotes",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    // The chapter the quotation belongs to.
+    beatId: uuid("beat_id")
+      .notNull()
+      .references(() => dishJourneyBeats.id, { onDelete: "cascade" }),
+    // The record the quotation is taken from. NOT NULL, ON DELETE
+    // RESTRICT: a published quotation must keep its source.
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "restrict" }),
+    // The quotation, verbatim, in its original language and spelling.
+    quoteText: text("quote_text").notNull(),
+    // The word count, CHECKed. The 25-word budget is a rule of the
+    // standard, so the database enforces it.
+    wordCount: integer("word_count").notNull(),
+    language: text("language"),
+    // A short English gloss, in our own words.
+    gloss: text("gloss"),
+    // The title of the record.
+    title: text("title"),
+    // The year of the record.
+    year: integer("year"),
+    // The page, or the locator within the record.
+    page: text("page"),
+    // Public Domain Mark | CC0 | CC BY. The standard bans NC, ND and
+    // BY-SA, and this column records what the holding institution
+    // actually said.
+    rightsStatement: text("rights_statement"),
+    // Whether the quote was read off the page image and matched against
+    // the captured text. False means it has NOT been verified that way.
+    verifiedAgainstImage: boolean("verified_against_image")
+      .notNull()
+      .default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    // At most one quotation per chapter, enforced by the index.
+    onePerBeat: unique("dish_journey_quotes_one_per_beat").on(t.beatId),
+    sourceIdx: index("dish_journey_quotes_source_idx").on(t.sourceId),
+    wordCountCheck: check(
+      "dish_journey_quotes_word_count_check",
+      sql`${t.wordCount} > 0 AND ${t.wordCount} <= 25`,
+    ),
+    yearCheck: check(
+      "dish_journey_quotes_year_check",
+      sql`${t.year} IS NULL OR ${t.year} < 1900`,
     ),
   }),
 );

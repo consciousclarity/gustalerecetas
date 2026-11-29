@@ -2,6 +2,7 @@
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import Layout from "../../layouts/Layout.astro";
 import { getSource } from "../../lib/api";
+import { buildAbort } from "../../lib/buildFailure";
 import type { SourceDetailResponse } from "../../types/source";
 
 /**
@@ -26,6 +27,22 @@ export async function getStaticPaths() {
   // The paths are the sources that support at least one PUBLISHED
   // claim. A source with none has nothing to show, so it does not get
   // a page.
+  //
+  // A FAILED FETCH ABORTS THE BUILD.
+  //
+  // It used to return `[]` -- on a non-ok response AND in the catch --
+  // so a broken API baked a site with ZERO source pages (240 of them on
+  // the live site) and reported success. Every /sources/<id> URL in
+  // the sitemap then 404'd, and nothing in the pipeline could see it:
+  // the sitemap is generated from the routes that exist, so a sitemap
+  // with no source URLs is not a mismatch, it is just smaller.
+  //
+  // "The API failed" and "the site has no sources" are DIFFERENT
+  // answers, and only one of them is a fact about the catalogue.
+  //
+  // The `!apiBase` case is different and stays: with no API configured
+  // there is nothing to fetch, and the local-dev fallback is the
+  // documented behaviour.
   const apiBase = import.meta.env.PUBLIC_API_BASE;
   if (!apiBase) {
     console.warn(
@@ -36,7 +53,9 @@ export async function getStaticPaths() {
 
   try {
     const res = await fetch(`${apiBase}/api/sources`);
-    if (!res.ok) return [];
+    if (!res.ok) {
+      throw new Error(`GET /api/sources returned ${res.status}`);
+    }
     const json = (await res.json()) as {
       sources?: { id: string; title: string }[];
     };
@@ -46,21 +65,30 @@ export async function getStaticPaths() {
         params: { id: s.id },
         props: { title: s.title },
       }));
-  } catch {
-    // A failed fetch must not wipe the source pages.
-    return [];
+  } catch (err) {
+    throw buildAbort("GET /api/sources", err);
   }
 }
 
 const { id } = Astro.params;
 let data: SourceDetailResponse | null = null;
-let loadFailed = false;
 
 if (id) {
+  // A FAILED FETCH ABORTS THE BUILD, TOO.
+  //
+  // The slug came from the API's OWN list, so a 404 cannot mean "this
+  // source does not exist" -- the build asked for a source the API
+  // just listed. A 404 here is a broken API, and anything else is a
+  // broken API.
+  //
+  // It used to set a load-failure flag and render "The source could
+  // not be loaded" -- a static file on disk, served by nginx with HTTP
+  // 200. A reader saw a page that looked fine and said nothing, and
+  // the sitemap listed the URL, so nothing in the pipeline could tell.
   try {
     data = await getSource(id);
-  } catch {
-    loadFailed = true;
+  } catch (err) {
+    throw buildAbort(`GET /api/sources/${id}`, err);
   }
 }
 
@@ -86,18 +114,7 @@ const reliabilityLabel: Record<string, string> = {
     ]}
   />
 
-  {loadFailed && (
-    <div class="wrap">
-      <div class="browse-banner browse-banner--error" role="status">
-        <p>The source could not be loaded. Try the source index.</p>
-        <ul class="browse-recovery">
-          <li><a href="/sources">All sources</a></li>
-        </ul>
-      </div>
-    </div>
-  )}
-
-  {!loadFailed && s && (
+  {s && (
     <article class="wrap src-page">
       <header class="src-page__head">
         <p class="src-page__eyebrow">Source</p>

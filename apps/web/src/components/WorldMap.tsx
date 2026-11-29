@@ -1,6 +1,7 @@
 // Type-only import for the bits we use in render and effect closures.
 // This is erased at build time — no runtime cost.
 import type {
+  ErrorEvent,
   GeoJSONSource,
   MapMouseEvent,
   Map as MlMap,
@@ -38,6 +39,7 @@ import {
   dedupeDishesBySlug,
   expandToCoincidentStack,
 } from "../lib/mapCoincident";
+import { maplibreRuntime } from "../lib/maplibre";
 import type { PublicRelationshipKind } from "../lib/public-relationship";
 import {
   RELATIONSHIP_KINDS,
@@ -99,6 +101,44 @@ export interface WorldMapProps {
    * legend and the map never disagree about which kinds are on.
    */
   onToggleKind?: (kinds: Set<RelationshipKind>) => void;
+}
+
+/**
+ * Build the MapLibre map.
+ *
+ * WHY THIS IS A HELPER AND NOT AN INLINE `new maplibregl.Map(...)`
+ * --------------------------------------------------------------
+ * The construction used to sit inside the effect's `try` block, and the
+ * result was assigned to a `let map: MlMap | null` declared OUTSIDE
+ * it. TypeScript then could not narrow that variable after the
+ * try/catch -- the catch's `return` does not narrow it, because the
+ * assignment inside the try is not the only way the variable could
+ * have been set -- so `const mapInstance = map` had the type
+ * `MlMap | null`, and every use of it was "'mapInstance' is possibly
+ * 'null'".
+ *
+ * That was 30 type errors in this file, and 66 across the three map
+ * components, all of them the same error and all of them one fix.
+ *
+ * A function whose RETURN TYPE is non-nullable does not depend on the
+ * narrowing analysis at all: whatever happens inside it, the value
+ * that comes back is an `MlMap`.
+ */
+function createMap(
+  maplibregl: typeof import("maplibre-gl"),
+  container: HTMLElement,
+  style: string,
+): MlMap {
+  return new maplibregl.Map({
+    container,
+    style,
+    center: [0, 20],
+    zoom: 1.4,
+    minZoom: 0.5,
+    maxZoom: 14,
+    attributionControl: { compact: true },
+    transformRequest: basemapTransformRequest,
+  });
 }
 
 /**
@@ -312,6 +352,19 @@ export function WorldMap({
   useEffect(() => {
     if (!containerRef.current) return;
     let cancelled = false;
+    // The map instance, for the cleanup below.
+    //
+    // IT IS DECLARED AS NULLABLE AND ASSIGNED IN THE TRY. That is what
+    // made 30 of this file's type errors: `const mapInstance = map`
+    // after the try/catch has type `MlMap | null`, because TypeScript
+    // cannot narrow a variable that is ASSIGNED INSIDE the try and
+    // read after it -- the catch's `return` does not narrow it, since
+    // the assignment is not the only way the variable could have been
+    // set.
+    //
+    // The fix is to build the map in a HELPER whose return type is
+    // NON-NULLABLE, so the value's type does not depend on the
+    // narrowing analysis at all.
     let map: MlMap | null = null;
 
     if (!detectWebGL()) {
@@ -330,7 +383,7 @@ export function WorldMap({
     void import("maplibre-gl")
       .then((mod) => {
         if (cancelled) return;
-        const maplibregl = mod.default ?? mod;
+        const maplibregl = maplibreRuntime(mod);
         // Point MapLibre at the worker bundle Astro/Vite emitted. The
         // `?url` import above resolves to a stable `/_astro/...mjs` path
         // at build time. Calling this before `new maplibregl.Map(...)`
@@ -357,16 +410,10 @@ export function WorldMap({
         try {
           const el = containerRef.current;
           if (!el) return;
-          map = new maplibregl.Map({
-            container: el,
-            style,
-            center: [0, 20],
-            zoom: 1.4,
-            minZoom: 0.5,
-            maxZoom: 14,
-            attributionControl: { compact: true },
-            transformRequest: basemapTransformRequest,
-          });
+          // `createMap` returns a NON-NULLABLE MlMap, so the value's
+          // type is MlMap and not `MlMap | null`. The narrowing no
+          // longer depends on the control flow around it.
+          map = createMap(maplibregl, el, style);
         } catch (err) {
           // eslint-disable-next-line no-console
           console.warn("[WorldMap] MapLibre init failed:", err);
@@ -379,7 +426,7 @@ export function WorldMap({
 
         const mapInstance = map;
 
-        mapInstance.on("error", (e: { error?: Error }) => {
+        mapInstance.on("error", (e: ErrorEvent) => {
           // eslint-disable-next-line no-console
           console.warn("[WorldMap] MapLibre error:", e?.error?.message ?? e);
         });
@@ -441,7 +488,7 @@ export function WorldMap({
         // relationship kinds are really on the map and not merely
         // described in the legend — and the legend is React-rendered
         // HTML, which the script can read without this.
-        (window as unknown as { __gustaleMap?: maplibregl.Map }).__gustaleMap =
+        (window as unknown as { __gustaleMap?: MlMap }).__gustaleMap =
           mapInstance;
 
         const coincidentByCoord = countCoincidentByCoord(effectiveDishes);

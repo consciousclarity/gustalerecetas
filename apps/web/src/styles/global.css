@@ -115,9 +115,35 @@
   /* PR 1 — the minimum hit area for any interactive control
      (WCAG 2.2 SC 2.5.8 Target Size, Minimum: 24x24 CSS px). */
   --target-min: 24px;
-  --display: "Instrument Serif", Georgia, serif;
-  --body: "Work Sans", system-ui, sans-serif;
+  --display: "Instrument Serif", "Noto Serif", Georgia, serif;
+  --body: "Work Sans", "Noto Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", monospace;
+
+  /* THE SCRIPT STACK — for text written in its own script.
+   *
+   * A dish's own name is written in the language's own script, and it
+   * can appear on an ENGLISH page: "Μουσακάς", "나시 고렌", "ข้าวผัด".
+   *
+   * The site's own faces (Instrument Serif, Work Sans) cover Latin
+   * only, so a native name in Greek, Thai, Hangul, Devanagari, Arabic
+   * or CJK falls through to the system font -- and the system font on
+   * a build machine or a phone without the script installed renders
+   * TOFU BOXES. Measured on the Phase 1 preview: the Greek name of
+   * moussaka-greek came out as empty rectangles.
+   *
+   * So the native name gets its own stack, which names every script
+   * face FIRST. The browser picks the first family that has a glyph
+   * for the character, and each Noto face carries a unicode-range, so
+   * it only downloads the ranges it needs.
+   *
+   * The order matters: the Latin faces come after the Noto ones
+   * because a name in Latin script (a romanised or translated name)
+   * should still look like the rest of the page. */
+  --script:
+    "Noto Serif", "Noto Sans Thai", "Noto Sans KR", "Noto Sans TC",
+    "Noto Sans JP", "Noto Sans SC", "Noto Naskh Arabic",
+    "Noto Sans Devanagari", "Noto Serif", "Noto Sans", "Instrument Serif",
+    "Work Sans", system-ui, sans-serif;
 
   /* ADR-003 — the Noto fallback stack.
    *
@@ -2497,6 +2523,13 @@ h4 {
   margin: 0 auto;
   padding: var(--space-7) var(--page-pad-x) 0;
 }
+/* Under the RAIL, the overview island's own top padding is a second
+ * gap. The rail's margin already separates it from the header. */
+@media (max-width: 860px) {
+  .dish-page-inner {
+    padding-top: 0;
+  }
+}
 
 /* ─── The in-page section nav (WP-C2) ─────────────────────────────
    The nav's links are short labels in a small sans face, so their
@@ -2512,7 +2545,29 @@ h4 {
    The fix is the repo's own --target-min token, applied as an
    INLINE-BLOCK box with vertical padding — the same shape as the
    .gst-locales__link fix above. The label's own size is unchanged;
-   only the hit area grows to meet the minimum. */
+   only the hit area grows to meet the minimum.
+
+   THE MOBILE RAIL
+   ----------------
+   On a narrow screen the nav is a HORIZONTAL RAIL: one row, scrolled
+   sideways, sticky under the page header.
+
+   It used to be a wrapping flex list, which on a 390px screen put
+   eight labels onto two rows of four — and the whole block sat at
+   1133px, below the fold, so a reader arriving from a search result
+   never saw it at all. The nav is the clear path into the dish's
+   history, places, connections and ingredients; a path that is below
+   the fold on arrival and scrolls away afterwards is not a path.
+
+   A stacked list was the alternative, and it was rejected: eight
+   rows of navigation is a second screen of text between the reader
+   and the story. The rail costs 44px of height and stays available
+   at every scroll position.
+
+   The rail is a scroll container, so it needs the two things that
+   make a scroll container usable: a visible focus ring on the
+   links, and the ability to be scrolled by keyboard, which the
+   native focus behaviour gives for free. */
 .dsn {
   margin: 0 0 var(--space-6);
 }
@@ -2544,6 +2599,136 @@ h4 {
   color: var(--ink);
   font-weight: 600;
   border-bottom-color: var(--ink);
+}
+
+/* THE RAIL, on a narrow screen.
+ *
+ * The nav sticks under the page header. The header (`.gst-nav`) is
+ * itself sticky at top:0 and is 68px tall, so the rail's `top` is 68px
+ * and the headings it links to get a matching `scroll-margin-top` --
+ * a deep link to `#history-heading` must not land the heading
+ * underneath either of them. */
+@media (max-width: 860px) {
+  .dsn {
+    position: sticky;
+    top: 68px;
+    z-index: 30;
+    /* The rail is a direct child of <main>, so it carries its OWN
+       inset. It used to sit inside .dish-page-inner, which had the
+       padding, and bled to the screen edge with a negative margin.
+
+       That negative margin is what the move to page level broke: the
+       rail's box then ran from -40px to 430px on a 390px screen, and
+       nothing clipped it any more, so the DOCUMENT scrolled sideways
+       by 40px and every full-page screenshot came out 430px wide.
+
+       The bleed is GONE, deliberately. The two ways to keep it both
+       cost something real: `overflow-x: clip` on <main> would make
+       <main> a scroll container, which silently breaks the rail's
+       own `position: sticky`; and `overflow-x: hidden` has the same
+       effect plus it is a scroll trap for keyboard users.
+
+       So the rail sits on the page's own margin, like every other
+       block, and the CUE that the rail bleeds to the edge used to
+       give -- "there is more of this row to the right" -- is carried
+       by the fade mask below instead, which is a better cue: it says
+       "this fades out, so keep going" rather than "this is cut off". */
+    margin: 0 0 var(--space-4);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .dsn__list {
+    /* THE RAIL WRAPS TO TWO ROWS (the second review).
+     *
+     * It used to be a single row that scrolled sideways, with a fade
+     * at the right edge as the cue. The review called that out: at
+     * 390px the row showed "Varia…" -- half a word, cut off -- and
+     * four sections were off-screen with no cue that they were there.
+     *
+     * A fade says "this fades out, so keep going", which is not the
+     * same as "there are four more of these". A HALF WORD says
+     * "something is broken". Both readings are wrong, and the second
+     * one is the one a reader takes.
+     *
+     * So the rail WRAPS. Every label is on screen, none of them is
+     * cut off, and the reader can see that "Ingredients" and "Recipes"
+     * and "Sources" exist before deciding whether to scroll.
+     *
+     * The wrap is two rows, not three: the eight labels are short, and
+     * at the rail's own type size two rows of four fit the width with
+     * room to spare. */
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 0 var(--space-4);
+    row-gap: 0;
+  }
+  .dsn__list::-webkit-scrollbar {
+    display: none;
+  }
+  .dsn__link {
+    flex: 0 0 auto;
+  }
+}
+
+/* THE RAIL'S SCROLL CUE.
+ /* THE FADE IS GONE.
+
+  * The rail used to be one row that scrolled sideways, and the cue was
+  * a fade at the right edge of the visible box: the last letter of
+  * "Variations" faded out, so the reader understood that the rail
+  * continued rather than that the word was broken.
+  *
+  * The rail now WRAPS to two rows, so nothing is cut off and nothing
+  * needs a cue. The mask is removed rather than left in place: a mask
+  * on a box whose content now fits would fade the last label of the
+  * second row for no reason, and the reader would again see a word
+  * that looks broken.
+  *
+  * The mask was also the reason the rail could not bleed to the screen
+  * edge, and the bleed was what gave the row its run-out. The wrap
+  * gives the row its room instead. */
+@media (max-width: 860px) {
+  .dsn {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* THE HEADINGS THE RAIL LINKS TO, CLEARING THE STICKY BARS.
+ *
+ * There are TWO sticky bars on a phone, and they stack:
+ *
+ *     the site header        0 .. 68px
+ *     the section rail      68 .. 119px
+ *
+ * The old rule said 68px, which cleared the header and nothing else,
+ * so clicking "Where" put the "Where it belongs" heading exactly
+ * under the rail -- the reader landed on the section and could not
+ * see its name. Measured at 390px: where-heading at top=68, the rail
+ * at 68..119. The heading was behind the rail.
+ *
+ * So the offset is the header PLUS the rail, and the rail's height
+ * is a token because it is measured in one place and used in two. */
+:root {
+  --nav-h: 68px;
+  --rail-h: 52px;
+}
+@media (max-width: 860px) {
+  .dish-section[id],
+  [id$="-heading"] {
+    scroll-margin-top: calc(var(--nav-h) + var(--rail-h) + var(--space-4));
+  }
+}
+/* Above 860px the rail is NOT sticky -- it scrolls away with the
+ * title block -- so only the site header stands between the reader
+ * and the heading. It is 68px there too, and the heading needs to
+ * clear it. */
+@media (min-width: 861px) {
+  .dish-section[id],
+  [id$="-heading"] {
+    scroll-margin-top: calc(var(--nav-h) + var(--space-4));
+  }
 }
 
 /* THE COVER — a 4:3 photograph beside the dish's title.
@@ -2683,23 +2868,353 @@ h4 {
 /* THE OVERVIEW HEAD — title block and cover, side by side.
  *
  * On a wide screen the title sits left and the 4:3 photograph sits
- * right. On a narrow screen the photograph comes first and the title
- * follows it, because the photograph is what the reader came for. */
+ * right. On a narrow screen the TITLE COMES FIRST and the photograph
+ * follows it.
+ *
+ * WHY THE ORDER CHANGED
+ *
+ * Measured on `origin/main` at 390x844, the photograph came first and
+ * the H1 started at 566px -- two thirds of the way down the first
+ * screen, behind a 350x262px image plus its caption and its licence
+ * line. A reader who lands from a search result and sees a
+ * photograph above the dish's name has to scroll to find out which
+ * dish they are on.
+ *
+ * The brief asks for six things on the first screen: the name, the
+ * native-script name, the cover, a one-line description, the
+ * characteristic ingredients and the origin statement. On a phone
+ * they now fit in one screen, and the photograph is the third of them
+ * rather than the first.
+ *
+ * On a wide screen the order is unchanged: the title block sits left
+ * and the photograph right, which is what the mockup sets out and
+ * what reads best at 1440px. */
 .dish-overview-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
   gap: var(--space-8);
   align-items: start;
 }
+
+/* THE RAIL, ON A WIDE SCREEN.
+ *
+ * The rail is the THIRD child of the grid: the title block is first,
+ * the photograph second, the rail third. On a wide screen it must
+ * span BOTH columns -- it is a row of section links across the whole
+ * content column, not a narrow list squeezed beside the photograph.
+ *
+ * Without this it sat in the first column only, and the review's
+ * complaint -- that the rail was "off the content column", at x=0 --
+ * was a symptom of the same thing: the rail was a direct child of
+ * `<main>`, which carries none of the content's padding, so it began
+ * at the screen's left edge instead of at the text's left edge.
+ *
+ * It is inside the content column now, and it spans it. */
+.dish-overview-head > .dsn {
+  grid-column: 1 / -1;
+}
 @media (max-width: 860px) {
   .dish-overview-head {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
   }
-  /* The photograph first on a narrow screen. */
-  .dish-overview-head .dish-cover {
-    order: -1;
+
+  /* THE RAIL STICKS TO THE WHOLE PAGE (the second review).
+   *
+   * "Rail, mobile: directly after the title block (name, native name,
+   * one-line description), sticky from there."
+   *
+   * "Sticky from there" is the hard half, and it is a question about
+   * BOXES, not about CSS. A sticky element stays pinned only while
+   * its containing block is still in view -- and the containing
+   * block of a sticky element is its nearest ancestor that makes a
+   * box.
+   *
+   * The rail lives in the overview island, so its ancestors were:
+   *
+   *     .dish-first          <- a box: ends after the ingredients
+   *     .dish-overview-head  <- a box: ends after the facts table
+   *     .dish-page-inner     <- a box: ends after the gallery
+   *     article.dish-page    <- a box
+   *     astro-island         <- display: contents, no box
+   *     <main>
+   *
+   * The first four make boxes, so the rail could never be pinned
+   * past the gallery. To pin it for the whole page, every one of
+   * them has to stop making a box.
+   *
+   * `display: contents` does exactly that: the element keeps its
+   * children in the flow but contributes NO box of its own. So the
+   * rail's nearest box-making ancestor becomes `<main>` -- which is
+   * as tall as the whole page -- and the rail stays pinned from the
+   * title block to the end of the page.
+   *
+   * WHAT THAT COSTS, AND WHAT IT BUYS
+   *
+   * `.dish-page-inner` owns the content's horizontal padding, so
+   * making it `display: contents` would push the text to the screen
+   * edge. That padding moves to `.dish-overview-head` instead, which
+   * is the element that now does the containing block's job on a
+   * phone. The grid itself becomes a block flow on a phone (it was
+   * a single column already), so nothing is lost there.
+   *
+   * `.dish-first` owns `max-width: var(--measure)`, the reading
+   * measure of the description. On a phone the measure is wider than
+   * the screen anyway, so it is dropped there and restored on the
+   * description itself.
+   */
+  .dish-page,
+  .dish-page-inner,
+  .dish-overview-head,
+  .dish-first,
+  .dish-page .rec-hero.rec-hero--text {
+    display: contents;
   }
+  .dish-first__desc {
+    max-width: none;
+  }
+  /* THE COVER CAPTION ON A PHONE.
+   *
+   * The caption is two parts: a description of the photograph, and
+   * the credit and licence the photograph is published under.
+   *
+   * On a phone the description is a sentence about the picture the
+   * reader is looking AT, and it cost 45 pixels of the first
+   * screen -- enough to push the key ingredients below the fold.
+   * The credit and licence stay: they are the reason the
+   * photograph may be shown at all, and hiding them would hide the
+   * attribution, not just the description.
+   */
+  .dish-first__cover .dish-cover__cap > span:first-child {
+    display: none;
+  }
+  /* THE PAGE'S INSET, ON THE ONLY BOX THAT SPANS THE WHOLE PAGE.
+
+   * Making the whole chain `display: contents` is what lets the rail
+   * stay pinned to the end of the page -- but it also means none of
+   * those elements can hold the horizontal inset any more, and the
+   * text would run to the edge of the screen.
+   *
+   * The inset has to live on a box that spans the whole page, and
+   * the only one of those is `<main>`. So on a phone the dish page's
+   * `<main>` carries the inset, and the `.wrap` divs that hold the
+   * rest of the page give their horizontal padding back -- otherwise
+   * the two would add up and the text would sit twice as far from
+   * the edge as it should.
+   *
+   * `:has()` is doing the scoping here: only a `<main>` that holds a
+   * dish page is padded, so no other page on the site changes. */
+  main:has(.dish-page) {
+    padding: 0 var(--page-pad-x-sm) 0;
+  }
+  main:has(.dish-page) .wrap {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  /* THE HEADER'S BOTTOM GAP, KEPT.
+
+   * `.rec-hero--text` carries `padding-bottom: var(--space-7)`. With
+   * `display: contents` the header has no box, so its padding goes
+   * with it -- and the space that separated the title block from
+   * the facts table would disappear. The gap moves onto the last
+   * thing the header holds, which is the first screen. */
+  .dish-page .rec-hero--text .dish-first__evidence {
+    margin-bottom: var(--space-7);
+  }
+  /* ONLY THE GRID'S OWN COPY IS HIDDEN.
+   *
+   * This rule used to be `.dish-overview-head .dish-cover` -- a
+   * DESCENDANT selector. But the first screen's copy of the cover is
+   * also a descendant of `.dish-overview-head`, because the whole
+   * title block is the grid's first cell. So the rule hid BOTH
+   * copies, and the phone's cover measured 0x0: the photograph was
+   * never on screen at all.
+   *
+   * The grid's copy is a DIRECT child of `.dish-overview-head`; the
+   * first screen's copy is deeper. `>` says which one is meant. */
+  .dish-overview-head > .dish-cover {
+    display: none;
+  }
+}
+
+/* THE COVER IN THE FIRST SCREEN (the second review).
+ *
+ * On a PHONE the photograph belongs in the first screen, right after the
+ * name and the native-script name, at the full content width.
+ *
+ * It is a SEPARATE element from the overview grid's cover, and exactly
+ * one of the two is visible at any width:
+ *
+ *   .dish-first__cover   — the phone's copy, hidden above 860px
+ *   .dish-cover          — the desktop's copy, inside the title grid
+ *
+ * The two copies exist because the ORDER has to be right at both
+ * widths. On a phone the reader meets name, native name, photograph,
+ * description. On a desktop the photograph sits BESIDE the title, which
+ * is where the mockup puts it and where it reads best.
+ *
+ * The phone copy is `display: none` above the breakpoint, so it is never
+ * painted and never measured -- and `aria-hidden` keeps it out of the
+ * accessibility tree, so a screen reader does not hear the photograph
+ * twice. */
+.dish-first__cover {
+  display: none;
+}
+@media (max-width: 860px) {
+  .dish-first__cover {
+    display: block;
+    /* THE FIRST SCREEN, TIGHTENED.
+     *
+     * The brief: "A visitor must see the food without scrolling", and
+     * then the description, the key ingredients and the place. The
+     * cover, the description and the ingredients all fit inside a
+     * 844px phone only if the gaps between them are the ones a
+     * reader uses on a phone rather than the ones a wide screen
+     * wants.
+     *
+     * So the cover gives up 8px of the 24 below it. The photograph
+     * and its credit still have air; the key ingredients have less
+     * of it, and they end up on the first screen instead of just
+     * below it.
+     */
+    margin: 0 0 var(--space-4);
+  }
+  /* The photograph is the third thing the reader meets, so it gets the
+     room it needs: the full content width, at 4:3. */
+  .dish-first__cover .dish-cover {
+    margin: 0;
+  }
+  .dish-first__cover .dish-cover__frame {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* THE FIRST SCREEN ───────────────────────────────────────────────────────
+ *
+ * The block that answers "what is this dish?": the native-script name,
+ * the one-line description, the key ingredients and the origin
+ * statement.
+ *
+ * It is ONE block because those four answers belong together. A reader
+ * who has to scroll between them to assemble the answer has already
+ * started leaving.
+ *
+ * The ingredient strip is a list of LINKS, because the reader who
+ * recognises an ingredient wants to know more about the ingredient.
+ * It carries no quantities: a dish is not a recipe. */
+.dish-first {
+  max-width: var(--measure);
+}
+.dish-first__native {
+  /* --script, not --body: this is the one piece of the page written in
+     a script the site's own faces do not carry. --body is "Work Sans",
+   * which covers Latin only, so a Greek name in --body fell through to
+     * the system font and came out as tofu boxes. --script names the
+     * Noto face for every script first. */
+  font-family: var(--script);
+  font-size: 26px;
+  line-height: 1.4;
+  color: var(--sub);
+  margin: -0.6em 0 var(--space-5);
+}
+.dish-first__desc {
+  font-size: 19px;
+  line-height: 1.7;
+  color: var(--sub);
+  max-width: var(--measure);
+  margin: 0 0 var(--space-6);
+}
+@media (max-width: 860px) {
+  /* The rail follows the description, and a rail that starts 32px
+     below a paragraph reads as a different section rather than as
+     the next line of the same block. On a phone it sits 16px below,
+     and the key ingredients come up onto the first screen with it. */
+  .dish-first__desc {
+    margin-bottom: var(--space-4);
+  }
+}
+
+/* The small labels that head the ingredient strip and the origin line.
+ * They are in the site's mono micro-label style, like the eyebrow. */
+.dish-first__label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--sub);
+  font-weight: 400;
+  margin: 0 0 var(--space-2);
+}
+.dish-first__ing-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+}
+.dish-first__ing {
+  display: inline-block;
+  min-height: var(--target-min);
+  line-height: var(--target-min);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+}
+.dish-first__ing:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* THE ORIGIN LINE — the place, and how strong the evidence is.
+ *
+ * It is a paragraph, not a heading, because it is one statement about
+ * one place, not a section. The evidence label sits at the end of it,
+ * so the reader meets the claim and its qualification together. */
+.dish-first__origin {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border-left: 2px solid var(--line);
+}
+.dish-first__origin .dish-first__label {
+  margin-bottom: var(--space-1);
+}
+.dish-first__origin-name {
+  font-family: var(--display);
+  font-size: 22px;
+  color: var(--ink);
+  margin-right: var(--space-2);
+}
+.dish-first__origin-rel {
+  font-size: 15px;
+  color: var(--sub);
+}
+.dish-first__origin-note {
+  display: block;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--sub);
+  margin-top: var(--space-2);
+}
+.dish-first__origin .evidence-label {
+  margin-left: var(--space-2);
+}
+
+/* THE POOL A NOTICE — it qualifies everything above it, so it sits
+ * under the claims it applies to. */
+.dish-first__evidence {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--sub);
+  margin: 0 0 var(--space-6);
+}
+.dish-first__evidence-text {
+  display: block;
+  margin-top: var(--space-2);
 }
 
 .dish-origin-band {
@@ -2721,6 +3236,19 @@ h4 {
   font-size: 12px;
   color: var(--sub);
   padding: var(--space-6) 0 var(--space-5);
+}
+/* The breadcrumb directly under the RAIL.
+ *
+ * The rail is the page's first element, so the breadcrumb follows it
+ * with the crumb's own 32px of top padding on top of the rail's 32px
+ * of bottom margin -- 56px of dead space between the navigation and
+ * the first thing the navigation is about. The crumb's top padding
+ * goes to zero here, which leaves the rail's own margin as the only
+ * gap. */
+@media (max-width: 860px) {
+  .dish-page .crumb {
+    padding-top: 0;
+  }
 }
 .dish-page .crumb a {
   color: var(--sub);
@@ -2772,10 +3300,14 @@ h4 {
    rather than as a second title.
 
    The `lang` attribute on the element does the real work: a screen
-   reader switches to the language's own pronunciation, and the
-   browser's own font fallback covers the script. */
+   reader switches to the language's own pronunciation.
+
+   The FONT is --script, not --body: --body is "Work Sans", which
+   covers Latin only, so a Greek name fell through to the system font
+   and came out as tofu boxes. --script names the Noto face for every
+   script first. */
 .dish-page .rec-native-name {
-  font-family: var(--body);
+  font-family: var(--script);
   font-size: 26px;
   line-height: 1.4;
   color: var(--sub);
@@ -3371,7 +3903,10 @@ h4 {
 
 @media (max-width: 680px) {
   .dish-page-inner {
-    padding: var(--space-5) var(--page-pad-x-sm) 0;
+    /* The top padding is zero here because the RAIL sits above the
+     * overview and already separates it from the site header. The
+     * rail's own margin is the gap. */
+    padding: 0 var(--page-pad-x-sm) 0;
   }
   .dish-cover__mark {
     padding: var(--space-4);
@@ -6832,7 +7367,20 @@ body.nav-panel-open {
   color: var(--sub);
 }
 .dish-map-origin-faint {
-  color: #9ca3af;
+  /* THE COORDINATE LINE IS NOW ON EVERY DISH PAGE.
+   *
+   * The place panel used to appear only when the map failed, so the
+   * faint grey (#9ca3af) was never really read -- and it never got
+   * checked. It now renders on every dish, and axe reports it at
+   * 2.42:1 against the panel's #f8fafc, well under the 4.5:1 a
+   * 12px line needs.
+   *
+   * The coordinates are part of the place's record, not decoration,
+   * so they take the site's own secondary text colour -- #6b6052,
+   * 5.87:1 -- and keep their place in the hierarchy through size
+   * rather than through contrast.
+   */
+  color: var(--sub);
   font-size: 0.75rem;
 }
 /*

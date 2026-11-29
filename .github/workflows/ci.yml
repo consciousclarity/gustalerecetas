@@ -12,9 +12,24 @@ on:
       - '**/*.md'
   pull_request:
     branches: [main]
-    paths-ignore:
-      - '.hermes/**'
-      - '**/*.md'
+    # NO paths-ignore here, and that is the point of the rebuild.
+    #
+    # `ci.yml` used to skip itself for markdown-only changes, so a
+    # docs-only PR produced NO CI run at all. That is fine for the
+    # PIPELINE (nothing to build), but it was fatal for the GATE: the
+    # gate was a separate workflow, and a required check with no
+    # corresponding run is a check GitHub reports as "Expected --
+    # Waiting for status to be reported" FOREVER. The PR looked like it
+    # was still waiting for CI that would never come.
+    #
+    # Now the gate is the LAST JOB of this workflow, so the workflow
+    # must always start. The `changes` job below decides whether the
+    # heavy jobs are worth running, and the docs-only case still
+    # finishes in about a minute -- it just does not build the images.
+    #
+    # The push-to-main trigger KEEPS its paths-ignore: a docs-only
+    # commit on main has nothing to build and nothing to deploy, and
+    # the deploy job would just rebuild the same images.
   # A MANUAL RUN.
   #
   # Why this exists: on 2026-11-11 the squash merge of PR #229 landed on
@@ -107,11 +122,97 @@ env:
   NODE_ENV: test
 
 jobs:
+  # ─── Job 0: what changed? ──────────────────────────────────────────
+  #
+  # WHY THIS JOB EXISTS
+  # -------------------
+  # The gate is the LAST job of this workflow, so the workflow must
+  # always start. But a docs-only pull request has nothing to build:
+  # running the whole pipeline for a README change burns seven to nine
+  # CI minutes to prove that nothing changed.
+  #
+  # So this job answers one question -- "does this PR touch anything CI
+  # builds?" -- and every heavy job asks it before starting. The
+  # docs-only case then finishes in about a minute: this job, then the
+  # gate.
+  #
+  # The path list here is the SAME list the gate uses
+  # (scripts/check-ci-gate.py's CI_BUILT_PATHS / CI_BUILT_FILES), and
+  # scripts/test-ci-gate-paths.py asserts that they agree. If they
+  # drift, the gate would judge a run whose jobs did not run -- so the
+  # test fails instead.
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history: the classification needs the merge base, not
+          # just the tip.
+          fetch-depth: 0
+
+      - name: Classify the changed paths
+        id: classify
+        run: |
+          set -euo pipefail
+
+          # The merge base is what the PR would land on. Comparing
+          # against it is what "what does this PR change" means.
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.event.pull_request.head.sha }}"
+
+          if [ -z "$base" ] || [ "$base" = "null" ]; then
+            base=$(git rev-parse HEAD~1 2>/dev/null || git rev-parse HEAD)
+          fi
+          if [ -z "$head" ] || [ "$head" = "null" ]; then
+            head=$(git rev-parse HEAD)
+          fi
+
+          changed=$(git diff --name-only "$base...$head" || true)
+          echo "changed files:"
+          echo "$changed" | sed 's/^/  /'
+
+          # The same list the gate uses. Kept in sync by
+          # scripts/test-ci-gate-paths.py.
+          docs_only=true
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              apps/api/*|apps/web/*|packages/db/*|packages/ui/*|packages/sourcing/*|scripts/*|db/*|.github/workflows/*)
+                docs_only=false ;;
+              pnpm-lock.yaml|pnpm-workspace.yaml|package.json|tsconfig.json|vitest.config.ts|playwright.config.ts|Dockerfile|apps/api/Dockerfile|apps/web/Dockerfile)
+                docs_only=false ;;
+            esac
+          done <<< "$changed"
+
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          echo "=> docs_only=$docs_only"
+
+      # The CI gate's own tests run HERE, in the one job that always
+      # runs.
+      #
+      # The gate is the ONE required status check, so its decision logic
+      # and its structure must be proven on every pull request. The lint
+      # job is skipped for a docs-only PR, and a skipped job proves
+      # nothing -- so the gate's tests live in the job that cannot be
+      # skipped.
+      #
+      # This is also the natural place for them: the tests assert that
+      # the `changes` job's path list and the gate's path list agree,
+      # and this job IS the `changes` job.
+      - name: The CI gate's own tests
+        run: bash scripts/test-ci-gate.sh
+
   # ─── Job 1: Lint + typecheck ───────────────────────────────────────
   lint:
     name: Lint + typecheck
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -141,6 +242,28 @@ jobs:
           pnpm --filter @gustale/db run typecheck
           pnpm --filter @gustale/api run typecheck
 
+      # ── The WEB frontend's typecheck ───────────────────────────────
+      #
+      # `apps/web` is the only workspace package that had NO `typecheck`
+      # script, so the Astro frontend's TypeScript was never checked by
+      # CI. This step runs the baseline comparator, not raw `astro
+      # check`: the frontend carries a pre-existing backlog of type
+      # errors, and a hard gate on them would turn `main` red on the
+      # next push for errors that predate the gate.
+      #
+      # The comparator fails ONLY when the error set GROWS -- a new
+      # error, or a known error occurring more often. Fixing an error
+      # passes, and shrinking the baseline is how a fix is recorded.
+      #
+      # It also fails CLOSED: if `astro check` cannot be run, or its
+      # output cannot be parsed, the step fails rather than passing
+      # silently.
+      #
+      # The baseline is scripts/web_typecheck_baseline.json.
+      - name: Typecheck (web, against the recorded baseline)
+        run: |
+          pnpm --filter @gustale/web run typecheck
+
       # THE RETIRED-HOST GUARD
       #
       # gustale.com is the only domain now. gustale.recipes and
@@ -157,6 +280,99 @@ jobs:
       # list and the frozen historical migrations, each WITH A REASON.
       - name: The retired-host guard
         run: python3 scripts/check-no-legacy-recipes-domain.py
+
+      # ── THE DISH REDIRECTS ─────────────────────────────────────────
+      #
+      # A dish merge retires a slug. Every inbound link to that slug --
+      # a search result, a bookmark, another site's link -- becomes a
+      # 404 unless a redirect carries it to the surviving page. The
+      # identity audit (docs/IDENTITY-AUDIT-2026-11-29.md) makes this
+      # the FIRST condition of any merge, and until now there was no
+      # mechanism to satisfy it: no dish_redirects table, no
+      # merged_into column, no redirect route.
+      #
+      # These three steps are that mechanism's guard rails. Together
+      # they prove:
+      #
+      #   1. the MAP is valid (one hop, no self-redirect, valid slug
+      #      shape) and the generated nginx block matches it exactly --
+      #      so a rule can never drift away from the map it came from;
+      #   2. the RULES actually work in a real nginx (a real 301, the
+      #      locale carried across, the query string kept, a longer
+      #      slug not caught);
+      #   3. the redirect AGREES WITH THE BUILT SITE -- the target has
+      #      a page and the retired slug does not -- so a merge and its
+      #      redirect cannot be applied apart from each other.
+      #
+      # Step 1 is a REGENERATE-AND-DIFF, not a substring grep. The
+      # old `--check` asked "is this one line present?", which passes
+      # when the block has drifted -- a changed target, a deleted rule.
+      # The check now regenerates the block and compares it to the
+      # file, and reports the difference if there is one.
+      - name: The dish redirects are in step with the map
+        run: node apps/web/scripts/generate-redirect-rules.mjs --check
+
+      # The redirect RULES, against a real nginx.
+      #
+      # A redirect that is written down and never exercised is a
+      # redirect that does not work. This starts a throwaway nginx in
+      # Docker, points it at the repo's own config, and exercises every
+      # rule -- against the nginx version that actually serves
+      # production.
+      #
+      # It is not hypothetical: the first version of the locale rule
+      # used `[a-z]{2}`, and nginx's CONFIG parser -- not PCRE2 --
+      # reads `{` as the start of a block, so the container refused to
+      # start. And the rule as first written put the slash INSIDE the
+      # locale group, which made it match nothing at all: a silent
+      # no-op that looked like a missing page. Neither is visible by
+      # reading the config.
+      - name: The dish redirects work in a real nginx
+        run: bash scripts/verify-dish-redirects.sh
+
+      # The dish redirect MAP and the GENERATOR, as unit tests.
+      #
+      # The nginx test above proves the rules WORK. This proves the
+      # map cannot be written in a way that breaks them: a
+      # self-redirect, a chain, a slug with a regex metacharacter in
+      # it, a duplicated source, a commented-out pair that the parser
+      # would otherwise read as a live one.
+      #
+      # Each of those is a production failure that looks fine in the
+      # file, and a generator that REFUSES to produce a block for a bad
+      # map is the only thing that stops them.
+      - name: The dish redirect map's own tests
+        run: node --test apps/web/scripts/test-dish-redirects.mjs
+
+      # The redirect and the BUILT SITE must agree.
+      #
+      # This one needs the built site, so it runs in the a11y job
+      # (which builds the geo site) rather than here. The lint job has
+      # no build.
+
+      # GitHub rejects a workflow VALUE that carries a `${{ }}` expression
+      # and is longer than 21,000 characters. The rejection is silent: the
+      # file is accepted, the push succeeds, and the Actions run is
+      # created with ZERO JOBS concluding `failure`. That is what happened
+      # to this file on 2026-11-28 -- the deploy step's script was 21,359
+      # characters and interpolated expressions inline. actionlint does
+      # not catch it. The guard fails at 20,000 characters so a value that
+      # passes today cannot fail after one more line is added.
+      - name: The workflow-value length guard
+        run: python3 scripts/check-workflow-value-length.py
+
+      - name: Test the workflow-value length guard
+        run: bash scripts/test-check-workflow-value-length.sh
+
+      # The CI gate's own tests. The gate is the ONE required check, so
+      # its decision logic must be proven on every PR.
+      #
+      # These also run in the `changes` job above, which is the job
+      # that ALWAYS runs: the lint job is skipped for a docs-only pull
+      # request, and a skipped job reports no evidence. The gate's own
+      # tests must not be among the things a docs-only PR skips.
+      - name: The CI gate's own tests
+        run: bash scripts/test-ci-gate.sh
 
       # Seed-data content gate (no DB). SEED_ALLOW_ORPHANS=1 until the
       # dangling DISH_RELATIONS / DISH_LINEAGES cleanup pass — remove the
@@ -347,6 +563,48 @@ jobs:
       - name: The web build's live-snapshot path
         run: bash scripts/hermes/test-build-web-live-snapshot.sh
 
+      # The snapshot FETCHER's own failure handling.
+      #
+      # The test above covers build-web-live.sh: that an unreachable API
+      # fails the BUILD. This one covers fetch-live-snapshot.mjs: that a
+      # broken API fails the FETCH, even when the cache is warm.
+      #
+      # Those are different failures. The fetcher caught a failed shape
+      # probe and returned the PREVIOUS run's shape, so every dish was
+      # served from the cache and the run exited 0 -- a green deploy
+      # serving the previous run's dishes. And four blob endpoints
+      # failed silently, leaving their blobs undefined, which the mock
+      # answers with a 404: the atlas map baked with no dishes, the
+      # home page with no featured dishes, the KPIs as zero.
+      #
+      # The test runs the real fetcher against a mock API that breaks
+      # mid-run, and asserts it exits non-zero.
+      - name: The snapshot fetcher fails closed on a broken API
+        run: node apps/web/scripts/test-fetch-live-snapshot-fail-closed.mjs
+
+      # The `live` build path must fail closed too.
+      #
+      # The snapshot fetcher's guard (above) covers the snapshot path.
+      # The `live` path -- the one-off emergency build that points the
+      # Astro build straight at a running API -- had only a /health
+      # poll, which is a LIVENESS check: the API can be up and
+      # answering while a DATA endpoint 500s.
+      #
+      # And a broken data endpoint does not necessarily fail that
+      # build: `sources/[id].astro` returns `[]` from its
+      # getStaticPaths, so the build bakes ZERO source pages (240 on
+      # the live site), and the source index, the place index and the
+      # recipe hub each render a degraded page. So a `live` build
+      # against a half-broken API produces a site with whole sections
+      # MISSING, and a green build.
+      #
+      # The test runs the real guard against a mock API that breaks
+      # one endpoint at a time, and asserts it exits non-zero. It also
+      # asserts the health-only gate PASSES the same broken mock, so the
+      # test proves the gap it closes is a real one.
+      - name: The live data-source guard fails closed on a broken API
+        run: node apps/web/scripts/test-check-live-data-sources-fail-closed.mjs
+
       # The parallel-build wait pattern.
       #
       # The two web images are now built in parallel. Two shell
@@ -445,6 +703,38 @@ jobs:
       - name: Test the post-build sitemap gate
         run: node apps/web/scripts/test-post-build-sitemap-gate.mjs
 
+      # The SECTION floors.
+      #
+      # post-build.mjs has a completeness floor for the DISH pages. It
+      # has one per SECTION too -- sources, places, recipes -- and this
+      # covers those.
+      #
+      # The hole they close is real. When GET /api/sources failed, the
+      # build baked ZERO source pages (240 on the live site) and
+      # reported success. The dish floor passed -- the dishes WERE
+      # complete -- and the site shipped with every /sources/<id> URL
+      # 404'ing. Nothing in the pipeline could see it: the sitemap is
+      # generated from the routes that exist, so a sitemap with no
+      # source URLs is not a mismatch, it is just smaller.
+      #
+      # The places and the recipes are the same class. Their INDEX pages
+      # soft-fail by design -- the owner asked for those banners to
+      # stay -- so a failed GET /api/places leaves the place directory
+      # empty, and a failed GET /api/recipes leaves the recipe hub
+      # empty. The banners stay; the FLOOR is what stops the site
+      # shipping with a whole section hollowed out.
+      #
+      # The test runs the real post-build.mjs against a workspace with a
+      # controlled dist and a controlled API, and asserts each floor
+      # fires when its pages are missing and stays quiet when they are
+      # not -- and when the section legitimately has no pages, and when
+      # the API cannot be reached. It also proves the DISTINCT-SLUG
+      # rule: Astro emits one page per distinct slug, and the live
+      # places list holds two duplicate slugs, so a count of LIST
+      # ENTRIES would fire on every healthy build.
+      - name: Test the post-build section floors
+        run: node apps/web/scripts/test-post-build-section-floors.mjs
+
       - name: Test the sitemap's dish-slug collection
         # WP-01b added the static filtered pages at /dishes/<kind>/<slug>/,
         # so dist/dishes/ now contains category/, region/ and technique/ as
@@ -500,6 +790,8 @@ jobs:
   test:
     name: Tests (vitest + postgis)
     runs-on: ubuntu-24.04
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
     timeout-minutes: 15
 
     services:
@@ -714,6 +1006,8 @@ jobs:
             db/migrations/gus-224-relations-option-b.sql
             db/migrations/gus-227-preparation-method-names.sql
             db/migrations/gus-238-journey-editorial-fields.sql
+            db/migrations/gus-243-dish-depth-tables.sql
+            db/migrations/gus-244-journey-sources-required.sql
             db/migrations/gus-242-seed-countries.sql
             db/migrations/gus-242-seed-country-names.sql
             db/migrations/gus-242-seed-cuisines.sql
@@ -1707,7 +2001,8 @@ jobs:
     name: Accessibility gate (axe)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    needs: [lint]
+    needs: [changes, lint]
+    if: needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -1746,6 +2041,27 @@ jobs:
           PUBLIC_DOMAIN=geo PUBLIC_API_BASE=http://127.0.0.1:8742 \
             pnpm --filter @gustale/web run build:geo
 
+      # THE DISH REDIRECTS MUST AGREE WITH THE BUILT SITE.
+      #
+      # The redirect map says a retired slug moved to a surviving one.
+      # This checks that the BUILT SITE agrees:
+      #
+      #   - the target HAS a page (in some locale). A redirect to a
+      #     page that does not exist sends the reader to a 404, and
+      #     tells the search engine the real page is gone too.
+      #   - the retired slug has NO page (in ANY locale). If it still
+      #     has one, the redirect shadows it -- so the merge and the
+      #     redirect were not applied together.
+      #
+      # Both are the same mistake seen from two sides, and both are
+      # invisible until someone merges a dish without its redirect.
+      #
+      # It runs here because this job has the built site. The lint job
+      # checks the map and the rules; this one checks them against what
+      # was actually built.
+      - name: The dish redirects agree with the built site
+        run: node apps/web/scripts/check-dish-redirects-dist.mjs apps/web/dist
+
       - name: Run the axe gate
         run: pnpm run a11y:gate
 
@@ -1765,7 +2081,8 @@ jobs:
     name: Docker build (gustale-api)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    needs: [lint, test]  # only build once code passes
+    needs: [changes, lint, test]  # only build once code passes
+    if: needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -1843,7 +2160,8 @@ jobs:
     name: Docker build (gustale-web-${{ matrix.image }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    needs: [lint, test]  # only build once code passes
+    needs: [changes, lint, test]  # only build once code passes
+    if: needs.changes.outputs.docs_only != 'true'
     strategy:
       fail-fast: false  # let the other domain's build finish even if one fails
       matrix:
@@ -1979,6 +2297,21 @@ jobs:
         # we set it explicitly. Default /home/hermes, override via the
         # GUSTALE_SSH_HOME repo variable.
         HOME: ${{ vars.GUSTALE_SSH_HOME || '/home/hermes' }}
+        # GitHub rejects any workflow VALUE that contains a `${{ }}`
+        # expression and is longer than 21,000 characters. The deploy
+        # script used to interpolate four expressions inline, which made
+        # the script expression-bearing; at 21,359 characters the whole
+        # workflow became invalid and every job in the run was skipped (a
+        # "0 jobs" failure).
+        #
+        # So every expression the deploy needs is resolved HERE, in
+        # `env:`, where a short value carries it, and is passed to the
+        # remote script through the step's `envs:`. The script then reads
+        # plain shell variables and contains no expression at all.
+        DEPLOY_REPOSITORY: ${{ github.repository }}
+        DEPLOY_SHA: ${{ github.sha }}
+        DEPLOY_BUILD_DIR: ${{ vars.GUSTALE_BUILD_DIR || '/home/deploy/gustale-build' }}
+        DEPLOY_SSH_HOME: ${{ vars.GUSTALE_SSH_HOME || '/home/hermes' }}
       steps:
         # Always notify (success or failure). The notify step is wrapped
         # in `if: always()` and runs regardless of deploy outcome.
@@ -2002,13 +2335,20 @@ jobs:
             # a re-run is cheap.
             command_timeout: 60m
             # Forward the env vars declared in `env:` to the remote script.
-            envs: GITHUB_TOKEN,GITHUB_ACTOR,GITHUB_RUN_ID,HOME
+            # The four DEPLOY_* values carry what used to be inline `${{ }}`
+            # expressions. They must stay short here: GitHub rejects an
+            # expression-bearing value over 21,000 characters, and a value
+            # with no expression has no limit -- but the script itself must
+            # never grow an expression back in.
+            envs: GITHUB_TOKEN,GITHUB_ACTOR,GITHUB_RUN_ID,HOME,DEPLOY_REPOSITORY,DEPLOY_SHA,DEPLOY_BUILD_DIR,DEPLOY_SSH_HOME
             script: |
               set -euo pipefail
-              REPO="ghcr.io/${{ github.repository }}"
-              API_IMAGE="$REPO/gustale-api:${{ github.sha }}"
-              BUILD_DIR="${{ vars.GUSTALE_BUILD_DIR || '/home/deploy/gustale-build' }}"
-              SHA="${{ github.sha }}"
+              # These four came from `env:` on the job and were forwarded by
+              # `envs:` above. They are plain shell values now.
+              REPO="ghcr.io/${DEPLOY_REPOSITORY:?DEPLOY_REPOSITORY not forwarded}"
+              API_IMAGE="$REPO/gustale-api:${DEPLOY_SHA:?DEPLOY_SHA not forwarded}"
+              BUILD_DIR="${DEPLOY_BUILD_DIR:?DEPLOY_BUILD_DIR not forwarded}"
+              SHA="${DEPLOY_SHA:?DEPLOY_SHA not forwarded}"
               SHORT_SHA="${SHA:0:7}"
               TAG="live-data-${SHORT_SHA}"
               # The tag file MUST be a per-run mktemp path, and it MUST be
@@ -2198,9 +2538,122 @@ jobs:
               # by a user other than the deploy SSH user. With chown root,
               # this is a no-op; we set it defensively for setup variants.
               git config --global --add safe.directory "$BUILD_DIR" 2>/dev/null || true
+              # OWNERSHIP. The script assumes the build dir belongs to the
+              # deploy user, so that `git fetch` can write .git/FETCH_HEAD
+              # and .git/objects without sudo. On the VPS it does NOT:
+              # /home/deploy/gustale-build is owned by `gustale`, while
+              # this step runs as `hermes` (export HOME=/home/hermes).
+              # The result was, after the auth fix:
+              #   error: cannot open '.git/FETCH_HEAD': Permission denied
+              # The fetch needs to WRITE into .git, so this is not
+              # cosmetic. The deploy user is in the sudo group, so take
+              # the ownership back here rather than leaving it to a
+              # manual VPS fix.
+              #
+              # Only the build dir is touched, and only its ownership.
+              # Nothing else on the VPS is changed.
+              _BUILD_OWNER="$(stat -c '%U' "$BUILD_DIR" 2>/dev/null || echo '')"
+              if [ -n "$_BUILD_OWNER" ] && [ "$_BUILD_OWNER" != "$(id -un)" ]; then
+                echo "--- Build dir owned by $_BUILD_OWNER, not $(id -un); taking ownership so the fetch can write .git ---"
+                sudo -n chown -R "$(id -un):$(id -gn)" "$BUILD_DIR" 2>/dev/null \
+                  || sudo -n chown -R "$(id -un)" "$BUILD_DIR" \
+                  || echo "::warning::could not chown $BUILD_DIR (sudo -n failed); the fetch may fail on .git/FETCH_HEAD"
+              fi
+              unset _BUILD_OWNER
+              # --- Authenticating the fetch --------------------------------
+              # WHY THIS EXISTS
+              # The build checkout's `origin` is
+              #   https://github.com/consciousclarity/gustale.com.git
+              # and the repo is PRIVATE. The VPS has no SSH key with access
+              # to it: every deploy key on the host resolves to another
+              # account (nusa.business / vps-srv626116-config / dewata-org)
+              # and gets "Repository not found". The `github-gustale` host
+              # in /home/gustale/.ssh/config points at a key GitHub rejects
+              # outright for this repo.
+              #
+              # So the fetch had no credentials at all and died with:
+              #   fatal: could not read Username for 'https://github.com':
+              #   No such device or address
+              # which is what stopped run 46141249641 (the deploy of
+              # 5fbcc49) before the container swap. The site stayed on
+              # 30e5857 while main was already at 5fbcc49.
+              #
+              # The fix uses the workflow's own GITHUB_TOKEN. The
+              # workflow has top-level `permissions: contents: read`, so
+              # the auto-issued token can read this private repo. It is
+              # already used a few lines above for `docker login ghcr.io`.
+              #
+              # WHERE THE TOKEN IS ALLOWED TO GO
+              # - into an in-memory env var, passed to git via
+              #   GIT_CONFIG_COUNT / GIT_CONFIG_KEY_0 / GIT_CONFIG_VALUE_0,
+              #   which sets http.extraheader for THIS git invocation only;
+              # - nowhere else. NOT into a remote URL (it would land in
+              #   .git/config and in `git remote -v` output), NOT into
+              #   `git config --global` (that file persists on the VPS),
+              #   NOT into a credential helper file, and NOT echoed: the
+              #   script runs with `set -x` disabled for these lines and
+              #   the token is never interpolated into the log.
+              #
+              # `GIT_CONFIG_COUNT` is the documented way to pass config to a
+              # single git command without touching any config file. The
+              # header is basic auth with the token as the PASSWORD and
+              # `x-access-token` as the USERNAME -- git's own username
+              # prompt cannot be used here, because the deploy runs
+              # non-interactively and there is no terminal to ask.
+              #
+              # If the token is empty, fail loudly rather than falling back
+              # to an unauthenticated fetch that would fail the same way
+              # as before, but with a confusing error.
+              if [ -z "${GITHUB_TOKEN:-}" ]; then
+                echo "::error::GITHUB_TOKEN is not set — cannot fetch the private repo"
+                echo "DEPLOY_FAILED_AT=auth missing" >> "$DEPLOY_LOG"
+                exit 1
+              fi
+              # The token is passed to git as an http.extraheader for this
+              # one command. Tracing is turned OFF for these lines so a
+              # trace can never print the header value.
+              #
+              # `set +x` would leave tracing ON for the rest of the
+              # script, because tracing was never on in the first place:
+              # the script starts with `set -euo pipefail`, which does NOT
+              # enable `-x`. The `set -x` that used to follow turned
+              # tracing on for the remaining ~200 lines of the deploy.
+              # Save the real state and restore exactly that.
+              case "$-" in
+                *x*) _TRACE_WAS_ON=1 ;;
+                *)   _TRACE_WAS_ON=0 ;;
+              esac
+              set +x
+              _GIT_CFG_COUNT=1
+              _GIT_CFG_KEY="http.https://github.com/.extraheader"
+              _GIT_CFG_VALUE="AUTHORIZATION: basic $(printf '%s' "x-access-token:${GITHUB_TOKEN}" | base64 -w0)"
+              export GIT_CONFIG_COUNT="$_GIT_CFG_COUNT"
+              export GIT_CONFIG_KEY_0="$_GIT_CFG_KEY"
+              export GIT_CONFIG_VALUE_0="$_GIT_CFG_VALUE"
               git -C "$BUILD_DIR" fetch --no-tags --depth=50 origin "$SHA"
+              fetch_rc=$?
+              unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+              unset _GIT_CFG_COUNT _GIT_CFG_KEY _GIT_CFG_VALUE
+              # Restore the tracing state exactly as it was.
+              if [ "$_TRACE_WAS_ON" = "1" ]; then
+                set -x
+              fi
+              unset _TRACE_WAS_ON
+              if [ "$fetch_rc" -ne 0 ]; then
+                echo "::error::git fetch of $SHA failed (rc=$fetch_rc) — the build checkout could not authenticate to the private repo"
+                echo "DEPLOY_FAILED_AT=git fetch" >> "$DEPLOY_LOG"
+                exit "$fetch_rc"
+              fi
               git -C "$BUILD_DIR" checkout --quiet --force "$SHA"
               git -C "$BUILD_DIR" log -1 --format="%H %s" HEAD
+              # The token is not persisted anywhere. Prove it: the origin
+              # URL must not have changed, and the global git config must
+              # not have gained a credential entry.
+              if git -C "$BUILD_DIR" remote get-url origin | grep -qiE 'x-access-token|@github\.com'; then
+                echo "::error::origin URL carries credentials — refusing to continue"
+                echo "DEPLOY_FAILED_AT=origin url carries a token" >> "$DEPLOY_LOG"
+                exit 1
+              fi
 
               # --- Step 3: deploy the new API image FIRST + healthcheck ---
               # Order matters: the web build that follows fetches from the
@@ -2419,19 +2872,19 @@ jobs:
             # 2m would have started aborting the verify on a slow
             # deploy host. 5m leaves room for all five checks.
             command_timeout: 5m
-            envs: GITHUB_RUN_ID,HOME
+            envs: GITHUB_RUN_ID,HOME,DEPLOY_SHA,DEPLOY_BUILD_DIR,DEPLOY_SSH_HOME
             script: |
               set -euo pipefail
-              export HOME="${{ vars.GUSTALE_SSH_HOME || '/home/hermes' }}"
+              export HOME="${DEPLOY_SSH_HOME:?DEPLOY_SSH_HOME not forwarded}"
 
               DEPLOY_LOG="/tmp/gustale-deploy-${GITHUB_RUN_ID}.log"
-              SHA="${{ github.sha }}"
+              SHA="${DEPLOY_SHA:?DEPLOY_SHA not forwarded}"
               SHORT_SHA="${SHA:0:7}"
               # Check 4 runs the sitemap check from the build dir. This is
               # a separate SSH session from the deploy step, so BUILD_DIR
               # must be set here too -- under `set -u` its absence aborted
               # the verify on 2026-11-04. Same value as the deploy step.
-              BUILD_DIR="${{ vars.GUSTALE_BUILD_DIR || '/home/deploy/gustale-build' }}"
+              BUILD_DIR="${DEPLOY_BUILD_DIR:?DEPLOY_BUILD_DIR not forwarded}"
               FAILED=0
               echo "--- Check 1: deploy log ---"
               if [ ! -f "$DEPLOY_LOG" ]; then
@@ -2454,8 +2907,8 @@ jobs:
 
               # --- Check 2: docker inspect — all 3 containers on the deploy SHA ---
               # The deploy uses tag-based pulls. The API image is tagged
-              # with the FULL SHA (per `API_IMAGE="$REPO/gustale-api:${{ github.sha }}"`
-              # above); the web images are tagged with `live-data-<short-sha>`.
+              # with the FULL SHA (see API_IMAGE in the deploy step); the
+              # web images are tagged with `live-data-<short-sha>`.
               # We match on the trailing short tag in the image reference,
               # and for the API image we additionally require the full SHA
               # substring as a safety check.
@@ -2768,3 +3221,91 @@ jobs:
               -d disable_web_page_preview=true \
               --data-urlencode "text=${MSG}" \
               --max-time 10 || echo "::warning::Telegram notification failed (non-fatal)"
+  # ─── The gate: the ONE required status check ──────────────────────
+  #
+  # WHY THE GATE IS HERE, INSIDE ci.yml
+  # -----------------------------------
+  # The gate used to be a SEPARATE workflow (.github/workflows/ci-gate.yml)
+  # that POLLED the Actions API for up to eight minutes, waiting for this
+  # workflow's run to finish. Three things were wrong with that:
+  #
+  #   1. PR CI routinely takes seven to nine minutes, so the wait expired
+  #      DURING a normal run and the gate reported a FAILURE for a pull
+  #      request whose CI then went green. A required check that reports
+  #      red for a healthy PR teaches the owner to distrust it, which is
+  #      worse than having no gate at all.
+  #   2. Every one of those waits billed CI minutes.
+  #   3. It could only ever be as good as its deadline.
+  #
+  # The fix is not a longer timeout. It is to stop waiting: this gate is
+  # now the LAST JOB of the same workflow, and GitHub does not start a
+  # job until every job it `needs` has reached a terminal conclusion.
+  # So by the time this job starts, every work job has finished, and
+  # there is NOTHING TO POLL. The gate reads the finished run once.
+  #
+  # The job name is the check name. It must stay EXACTLY "CI gate",
+  # because that is the string the branch protection rule requires.
+  # Renaming it would leave every open pull request waiting on a check
+  # that will never be reported again.
+  ci-gate:
+    name: CI gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # The gate READS two things: the pull request (its changed files)
+    # and the workflow run (its jobs' conclusions). It needs
+    # `pull-requests: read` and `actions: read` for that.
+    #
+    # Job-level permissions REPLACE the workflow's top-level grant for
+    # this job, so the gate gets exactly what it needs and no more --
+    # it does NOT inherit `packages: write`, which the Docker build
+    # jobs need and the gate does not.
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    # Every work job is in `needs`, so this job starts only after all of
+    # them have concluded -- success or failure or skip.
+    #
+    # `always()` so the gate still runs (and still reports a verdict)
+    # when one of them FAILED. Without it, a failed job would skip the
+    # gate, and a skipped required check is reported as "Expected --
+    # Waiting for status to be reported" -- the exact state this gate
+    # exists to prevent.
+    #
+    # `deploy` is deliberately NOT in `needs`: it only runs on a push to
+    # main, and on a pull request it is skipped. Including it would make
+    # the gate wait for a job that will never run.
+    needs: [changes, lint, test, a11y, build, build-web]
+    #
+    # `always()` so the gate still runs (and still reports a verdict)
+    # when one of the work jobs FAILED -- a skipped required check is
+    # reported as "Expected -- Waiting for status to be reported", the
+    # exact state this gate exists to prevent.
+    #
+    # AND `github.event_name == 'pull_request'`. The gate judges a PULL
+    # REQUEST: it reads the PR's changed files to decide whether CI was
+    # required, and it reads the PR's head commit to find the CI run.
+    # A push to main has no pull request, so `github.event.pull_request
+    # .number` is empty, the argument becomes 0, and the gate would ask
+    # GitHub for pull request #0 -- a 404, and then a FAILURE. That
+    # turned every merge to main red even though the deploy had
+    # succeeded. The gate has no meaning on a push: the push already
+    # ran the whole pipeline, and the deploy job's own result is the
+    # verdict. So the gate simply does not run there.
+    #
+    # Note the order: `always()` FIRST. GitHub evaluates the condition
+    # in order and `always()` is what keeps the job from being skipped
+    # when an upstream job failed. `always() && github.event_name ==
+    # 'pull_request'` means: on a pull request, run regardless of what
+    # the work jobs did; on a push, do not run.
+    if: always() && github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Judge the CI result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 scripts/check-ci-gate.py "${{ github.event.pull_request.number || 0 }}"

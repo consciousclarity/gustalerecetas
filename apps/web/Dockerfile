@@ -213,11 +213,34 @@ RUN node scripts/fetch_noto_fonts.mjs
 #               copied in at /build/live-snapshot.json. Same code path as
 #               `mock`; only the data differs.
 #   live     → trust PUBLIC_API_BASE (the caller chose it; must be
-#               reachable on the build host), wait for its /health, build
+#               reachable on the build host), wait for its /health, check
+#               the DATA endpoints it depends on, build
 # In all cases the same pnpm build:recipes / build:geo script runs.
 #
 # `live` is kept for a one-off emergency build, but it is SLOW: it makes
 # ~32,000 per-page API calls. `snapshot` is the normal path on the VPS.
+#
+# WHY `live` NEEDS A DATA CHECK AND THE OTHER TWO DO NOT
+# ----------------------------------------------------
+# `wait-for-api.mjs` polls only /health -- a LIVENESS check. The API
+# process can be up and answering while a DATA endpoint 500s.
+#
+# Under `mock` and `snapshot` that does not matter much: the build
+# talks to the in-container mock, and PR #333 made the snapshot fetcher
+# FAIL CLOSED, so a broken API aborts the fetch and the build never
+# starts.
+#
+# Under `live` the build talks to the REAL API, and several pages
+# SOFT-FAIL a broken endpoint: `sources/[id].astro` returns `[]` from
+# its getStaticPaths (so the build bakes ZERO source pages -- 240 on
+# the live site), and the source index, the place index and the recipe
+# hub each render a degraded page. So a `live` build against a
+# half-broken API produces a site with whole sections MISSING, and a
+# green build.
+#
+# So `live` gets the same fail-closed guard, one step earlier:
+# `check-live-data-sources.mjs` checks every endpoint the build depends
+# on, and the build does not start if one of them is broken.
 #
 # The snapshot arrives through the build CONTEXT: the caller writes it to
 # apps/web/scripts/live-snapshot.json before the docker build, and the
@@ -225,6 +248,7 @@ RUN node scripts/fetch_noto_fonts.mjs
 # always exists -- without it the COPY would fail for the `mock` builds.
 RUN if [ "$BUILD_DATA_SOURCE" = "live" ]; then \
       node apps/web/scripts/wait-for-api.mjs "$PUBLIC_API_BASE" && \
+      node apps/web/scripts/check-live-data-sources.mjs "$PUBLIC_API_BASE" && \
       if [ "$PUBLIC_DOMAIN" = "geo" ]; then \
         pnpm --filter @gustale/web run build:geo; \
       else \
@@ -268,9 +292,37 @@ FROM nginx:1.27-alpine
 #   - serves everything else with no-cache (HTML, CSS, JS, etc.)
 #   - falls back to /index.html for unknown routes (Astro static routing)
 #   - gzip on text-ish content
-# The COPY path is relative to the build context root (the monorepo root).
+#
+# THE CONFIG COMES FROM THE BUILDER, NOT FROM THE BUILD CONTEXT.
+#
+# This is the one line that decides whether the redirects work in
+# production.
+#
+# The redirect rules in nginx.conf are GENERATED from
+# apps/web/src/lib/redirects.ts and apps/web/src/lib/dish-redirects.ts
+# by generate-redirect-rules.mjs, which the build runs with --write. So
+# the file the builder holds is the CORRECT one -- it is the map,
+# compiled.
+#
+# Copying `apps/web/nginx.conf` from the build context instead would
+# copy the COMMITTED file -- the one written before the map was
+# changed. The builder's rewrite would then be discarded, and
+# production would serve whatever the last committed config said.
+#
+# That failure is invisible when it happens:
+#
+#   - the builder rewrites the file, so the build's own --check (run
+#     by validate-build.mjs) sees a config that MATCHES the map and
+#     passes;
+#   - the image builds, the deploy succeeds, the health check passes;
+#   - and the retired slug 404s, because the rule that would have
+#     redirected it was never in the shipped config.
+#
+# The rule that redirects a retired dish slug is the entire point of
+# this mechanism, so it cannot be allowed to depend on a human
+# remembering to commit a generated file.
 RUN rm -f /etc/nginx/conf.d/default.conf
-COPY apps/web/nginx.conf /etc/nginx/conf.d/gustale-web.conf
+COPY --from=builder /app/apps/web/nginx.conf /etc/nginx/conf.d/gustale-web.conf
 
 # Astro's build output. We COPY as root (the default for COPY) and keep
 # the container running as root. The official nginx:alpine image also

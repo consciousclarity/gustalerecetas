@@ -140,6 +140,101 @@ async function apiDishCount() {
   }
 }
 
+/**
+ * How many DISTINCT page slugs the API says a section should have.
+ *
+ * THE COUNT IS OF DISTINCT SLUGS, NOT OF LIST ENTRIES.
+ *
+ * The pages are built by Astro from a `getStaticPaths` that maps a list
+ * to one path per entry. Astro emits ONE page per DISTINCT slug: two
+ * entries with the same slug produce one page, not two.
+ *
+ * That is not hypothetical. The live places list holds 180 entries and
+ * bakes 178 pages, because `china` and `luxembourg` each appear
+ * TWICE (once with an ISO code, once without). A floor that compared
+ * the page count to the list LENGTH would fire on that perfectly good
+ * build, and it would fire on EVERY build, because those two
+ * duplicates are in the data.
+ *
+ * So the count is of distinct slugs, with the same filter the page's
+ * own `getStaticPaths` applies. A place with no slug or no name does
+ * not get a page, so it does not count.
+ *
+ * Each section names the field that holds its slug and the list field
+ * that holds its entries, because the API shapes differ:
+ * `/api/places` -> { places: [...] }, `/api/sources` -> { sources: [...] },
+ * `/api/recipes` -> { recipes: [...] }.
+ */
+const SECTION_FLOORS = [
+  {
+    // The SOURCE pages. `sources/[id].astro`'s getStaticPaths.
+    section: "sources",
+    path: "/api/sources",
+    listKey: "sources",
+    slugKey: "id",
+    // A source with no TITLE gets no page -- that is the page's own
+    // filter: `.filter((s) => s.id && s.title)`.
+    nameKey: "title",
+    feeds: "the source index and every /sources/<id> page",
+  },
+  {
+    // The PLACE pages. `places/[slug].astro`'s getStaticPaths.
+    section: "places",
+    path: "/api/places",
+    listKey: "places",
+    slugKey: "slug",
+    // A place with no NAME gets no page: `.filter((p) => p.slug && p.name)`.
+    nameKey: "name",
+    feeds: "the place directory and every /places/<slug> page",
+  },
+  {
+    // The RECIPE pages. `recipes/[slug].astro`'s getStaticPaths.
+    section: "recipes",
+    path: "/api/recipes",
+    listKey: "recipes",
+    slugKey: "slug",
+    // The recipe feed already carries only published recipes, and each
+    // has a slug; a recipe with no SLUG is not addressable, so there is
+    // no name filter here.
+    nameKey: null,
+    feeds: "the recipe hub and every /recipes/<slug> page",
+  },
+];
+
+/**
+ * How many distinct page slugs the API says a section should have.
+ *
+ * Returns null when the count is UNKNOWN -- the API is unreachable, the
+ * route answers something unexpected, or the list is empty. The caller
+ * skips the floor in that case: an unknown count is not a zero count,
+ * and a section with no pages is a legitimate state.
+ */
+async function apiSectionCount(spec) {
+  const apiBase = process.env.PUBLIC_API_BASE;
+  if (!apiBase || !apiBase.startsWith("http")) return null;
+  try {
+    const res = await fetch(`${apiBase}${spec.path}`, {
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const list = json?.[spec.listKey];
+    if (!Array.isArray(list)) return null;
+    const slugs = new Set();
+    for (const entry of list) {
+      const slug = entry?.[spec.slugKey];
+      if (!slug) continue;
+      // The page's own filter: a row with no slug, or with no name,
+      // does not get a page.
+      if (spec.nameKey && !entry?.[spec.nameKey]) continue;
+      slugs.add(slug);
+    }
+    return slugs.size > 0 ? slugs.size : null;
+  } catch {
+    return null;
+  }
+}
+
 const SCOPED_FLOOR =
   SCOPED_DISH_LIMIT !== null
     ? Math.max(1, Math.floor(SCOPED_DISH_LIMIT / 4))
@@ -281,6 +376,82 @@ if (dishDirs.length < effectiveFloor) {
     `[post-build] dist looks complete: ${dishDirs.length} dishes found. ` +
       `Proceeding with ${DOMAIN} domain filter.`,
   );
+}
+
+// ─── The SECTION floors ───────────────────────────────────────────────────
+//
+// The dish floor above catches a PARTIAL build. These catch a build
+// where the DISHES are complete and a whole SECTION is missing.
+//
+// The hole they close is real. `sources/[id].astro`'s getStaticPaths
+// used to return `[]` when GET /api/sources failed, so the build baked
+// ZERO source pages (240 on the live site) and reported success. The
+// dish floor passed -- the dishes WERE complete -- and the site
+// shipped with every /sources/<id> URL 404'ing.
+//
+// The same class of failure is possible for the places and the recipes,
+// whose INDEX pages soft-fail by design (the owner asked for those
+// banners to stay): a failed GET /api/places leaves the place
+// directory empty, and a failed GET /api/recipes leaves the recipe hub
+// empty. The index pages keep their banners; the FLOOR is what stops
+// the site shipping with a whole section hollowed out.
+//
+// WHY THE FLOOR IS DERIVED, NOT TYPED
+//
+// The number of pages in a section changes with the content, so a
+// hardcoded floor goes stale: too low and it catches nothing, too high
+// and it refuses a perfectly good build. The count comes from the API
+// the build itself used, which is what the dist can legitimately
+// contain.
+//
+// A SECTION WITH NO PAGES IS LEGITIMATE. A site with no published
+// claims has no sources, and the dist then has no source pages, and
+// that is correct -- the live catalogue has zero recipes today. So
+// when the API reports nothing for a section -- or cannot be reached
+// -- the floor is SKIPPED rather than failed. It fires only when the
+// API says there ARE pages and the dist has fewer, which is a
+// contradiction and never a legitimate state.
+//
+// THE COUNT IS OF DISTINCT SLUGS
+//
+// See apiSectionCount(): Astro emits one page per distinct slug, and
+// the live places list holds two duplicate slugs, so a count of list
+// entries would fire on every healthy build.
+for (const spec of SECTION_FLOORS) {
+  const dirs = await listDirs(join(DIST, spec.section));
+  // The section's own index page is not a slug.
+  const pages = dirs.filter((d) => d !== "index.html").length;
+  const expected = await apiSectionCount(spec);
+
+  if (expected === null) {
+    console.log(
+      `[post-build] no API count for ${spec.section}, so its floor is skipped ` +
+        `(${pages} page(s) in the dist).`,
+    );
+    continue;
+  }
+
+  if (pages < expected) {
+    const msg =
+      `[post-build] REFUSING to ship — the API reports ${expected} ` +
+      `${spec.section} page(s) but dist/${spec.section}/ has only ${pages}. ` +
+      `Those pages were not built: GET ${spec.path} failed, and they are ` +
+      `built from it. This is a broken build, not an empty section.`;
+    if (ALLOW_PARTIAL) {
+      console.warn(
+        `[post-build] WARNING: ${msg} ALLOW_PARTIAL=1 is set, so proceeding ` +
+          `anyway. Do not deploy this dist.`,
+      );
+    } else {
+      console.error(msg);
+      process.exit(1);
+    }
+  } else {
+    console.log(
+      `[post-build] the ${spec.section} look complete: ${pages} page(s), ` +
+        `the API reports ${expected}.`,
+    );
+  }
 }
 
 // ─── Nothing is stripped any more ──────────────────────────────────────────

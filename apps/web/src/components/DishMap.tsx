@@ -15,6 +15,7 @@
 // <GustaleHomeIsland>.
 
 import type {
+  ErrorEvent,
   MapMouseEvent,
   Map as MlMap,
   Popup as PopupType,
@@ -25,7 +26,23 @@ import {
   basemapTransformRequest,
   CARTO_VECTOR_STYLE_URL,
 } from "../lib/basemap";
+import { maplibreRuntime } from "../lib/maplibre";
 import type { DishOrigin } from "../types/dish";
+
+/**
+ * How long the map is given to settle before the page stops waiting.
+ *
+ * A slow network is not a failure: the map chunk is ~1MB, and a reader
+ * on a phone on a train may need more than this. But an unbounded wait
+ * is a failure the reader cannot see -- the page says "Loading map…"
+ * and nothing else ever happens, with no map and no message.
+ *
+ * So the wait is bounded. Eight seconds is long enough for the chunk
+ * to arrive and for MapLibre to draw, and short enough that a reader
+ * who is not getting a map finds out in one screen instead of one
+ * minute.
+ */
+const MAP_LOAD_TIMEOUT_MS = 8000;
 
 export interface DishMapProps {
   origin: DishOrigin;
@@ -82,6 +99,33 @@ export function DishMap({
   // browser, init failure). Triggers a static fallback panel.
   const [mapError, setMapError] = useState<string | null>(null);
 
+  // THE MAP HAS ACTUALLY STARTED LOADING.
+  //
+  // "Map: with WebGL off it says 'Loading map…' forever. Show a short
+  // text fallback instead."
+  //
+  // The island this component lives in hydrates on `client:visible`,
+  // so the SERVER-SENT HTML is what a reader sees first -- and it
+  // said "Loading map…" for a map that had not begun loading. With
+  // WebGL off that sentence never became untrue, because nothing
+  // ever arrived to replace it: no WebGL check had run, no import
+  // had been attempted, and the text sat there forever.
+  //
+  // So the text is now only allowed to appear once loading has
+  // actually begun. Before that -- in the server HTML, and for the
+  // moment before the island hydrates -- the reader gets the PLACE,
+  // which is the thing the map was standing in for anyway. A place
+  // name is never wrong; a promise to load something is.
+  const [mapStarted, setMapStarted] = useState<boolean>(false);
+
+  // THE WATCHDOG'S VIEW OF READINESS.
+  //
+  // The watchdog fires from a timer, and a timer closes over the values
+  // it was created with -- so it cannot read the CURRENT `mapReady`.
+  // This ref is the current value, and it is what the watchdog reads.
+  const mapReadyRef = useRef<boolean>(false);
+  mapReadyRef.current = mapReady;
+
   // Defensive: API sets origin.lat/lng to null when only the entity is
   // known but no geometry exists (or only the geometry without an
   // entity). Either way, render a graceful fallback rather than a
@@ -123,6 +167,34 @@ export function DishMap({
     let cancelled = false;
     let map: MlMap | null = null;
 
+    // THE WATCHDOG (the second review).
+    //
+    // "Map: with WebGL off it says 'Loading map…' forever. Show a short
+    // text fallback instead."
+    //
+    // The overlay said "Loading map…" while `!mapReady && !mapError`.
+    // Every path that could end that wait set one of the two flags:
+    // no WebGL → an error; a failed import → an error; a failed init →
+    // an error. But there was one path that set NEITHER: the dynamic
+    // import of `maplibre-gl` that simply never settles. A chunk that
+    // is blocked, a request that hangs, a bundler that never emits the
+    // file -- and the reader is left looking at "Loading map…" for
+    // ever, with no map and no message.
+    //
+    // The watchdog closes that path. If the map has not settled within
+    // MAP_LOAD_TIMEOUT_MS, we say so in one short line and show the
+    // place. A slow map is better than an eternal one.
+    const watchdog = setTimeout(() => {
+      if (cancelled) return;
+      if (mapReadyRef.current) return;
+      // eslint-disable-next-line no-console
+      console.warn("[DishMap] map did not settle in time — static fallback");
+      setMapError(
+        "The interactive map could not be loaded. The place is named above.",
+      );
+      setMapReady(true);
+    }, MAP_LOAD_TIMEOUT_MS);
+
     // Pre-flight WebGL check. If the browser can't get a WebGL context
     // we never even fetch maplibre-gl — we just set an error and let the
     // fallback UI render. Saves a ~1MB bundle download for users who
@@ -132,6 +204,7 @@ export function DishMap({
       console.warn(
         "[DishMap] WebGL not available — falling back to static panel",
       );
+      clearTimeout(watchdog);
       setMapError(
         "Your browser does not support WebGL, which is required for the interactive map. The place is named above.",
       );
@@ -139,13 +212,17 @@ export function DishMap({
       return;
     }
 
+    // Loading has now actually begun, so the "Loading map…" line is
+    // true. Before this point the reader saw the place panel.
+    setMapStarted(true);
+
     // Dynamic import: keeps maplibre-gl out of the SSR/initial-hydration
     // critical path. The component itself becomes a thin React island
     // that, after mount, fetches the MapLibre bundle as a separate chunk.
     void import("maplibre-gl")
       .then((mod) => {
         if (cancelled) return;
-        const maplibregl = mod.default ?? mod;
+        const maplibregl = maplibreRuntime(mod);
         // Point MapLibre at the worker bundle Astro/Vite emitted. The
         // `?url` import above resolves to a stable `/_astro/...mjs` path
         // at build time. Calling this before `new maplibregl.Map(...)`
@@ -174,6 +251,7 @@ export function DishMap({
         } catch (err) {
           // eslint-disable-next-line no-console
           console.warn("[DishMap] MapLibre init failed:", err);
+          clearTimeout(watchdog);
           setMapError(
             "The interactive map could not be initialised in this browser. The place is named above.",
           );
@@ -184,7 +262,7 @@ export function DishMap({
         const mapInstance = map;
 
         // Surface MapLibre runtime errors so they don't get swallowed.
-        mapInstance.on("error", (e: { error?: Error }) => {
+        mapInstance.on("error", (e: ErrorEvent) => {
           // eslint-disable-next-line no-console
           console.warn("[DishMap] MapLibre error:", e?.error?.message ?? e);
         });
@@ -314,12 +392,15 @@ export function DishMap({
           mapInstance.on("mouseleave", "origin-halo", () => setHover(false));
         });
 
+        // THE MAP IS UP. The watchdog has nothing left to guard.
+        clearTimeout(watchdog);
         setMapReady(true);
       })
       .catch((err: unknown) => {
         // eslint-disable-next-line no-console
         console.warn("[DishMap] failed to load maplibre-gl", err);
         if (cancelled) return;
+        clearTimeout(watchdog);
         setMapError(
           "The interactive map could not be loaded. The place is named above.",
         );
@@ -328,6 +409,7 @@ export function DishMap({
 
     return () => {
       cancelled = true;
+      clearTimeout(watchdog);
       // Tear down in the documented order: detach the popup first
       // (MapLibre's Popup owns a DOM node), then destroy the map.
       if (popupRef.current) {
@@ -382,24 +464,46 @@ export function DishMap({
       */}
       <div
         ref={containerRef}
-        className={mapError ? "dish-map-canvas is-hidden" : "dish-map-canvas"}
+        className={
+          mapReady && !mapError
+            ? "dish-map-canvas"
+            : "dish-map-canvas is-hidden"
+        }
       />
 
-      {/* MapLibre loading overlay. Hidden the moment the dynamic
-          import resolves. */}
-      {!mapReady && !mapError && (
+      {/*
+        MapLibre loading overlay. Shown only while the map is REALLY
+        loading -- that is, after the island has hydrated, the WebGL
+        check has passed, and the dynamic import is in flight. Before
+        that the reader gets the place panel below, because "Loading
+        map…" for a map that has not started loading is a promise the
+        page has not made yet.
+      */}
+      {mapStarted && !mapReady && !mapError && (
         <div className="dish-map-overlay">
           <p className="dish-map-note">Loading map…</p>
         </div>
       )}
 
-      {/* WebGL / init-failure fallback: a static panel with the origin
-          details. The map page renders a region-grouped list because
-          it has 31+ items; per-dish has exactly one origin, so a
-          simple panel is the right shape. */}
-      {mapError && (
+      {/*
+        THE PLACE PANEL.
+
+        This is what the reader gets when the map is not on screen:
+        before the island hydrates, when WebGL is off, when the import
+        fails, and when the watchdog gives up. It names the place and
+        gives its coordinates -- the same information the map was
+        carrying, in text.
+
+        It is also what the SERVER sends, which is the point: the
+        review found a page that said "Loading map…" for ever, and
+        the honest fix is a panel that is true before any JavaScript
+        runs at all.
+      */}
+      {(!mapReady || mapError) && (
         <div className="dish-map-overlay dish-map-overlay--stack">
-          <p className="dish-map-note dish-map-note--warn">{mapError}</p>
+          {mapError ? (
+            <p className="dish-map-note dish-map-note--warn">{mapError}</p>
+          ) : null}
           <p className="dish-map-origin">
             <strong>{dishName}</strong>
             <br />

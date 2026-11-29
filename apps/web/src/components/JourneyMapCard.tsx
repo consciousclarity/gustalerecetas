@@ -7,7 +7,7 @@
 // correct under Astro 7. `setWorkerUrl` must be called BEFORE the first
 // Map() is created.
 
-import type { Map as MlMap } from "maplibre-gl";
+import type { AllPaintProperties, Map as MlMap } from "maplibre-gl";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef, useState } from "react";
 import type { DishJourneyBeat, DishJourneyMovement } from "../lib/api";
@@ -88,6 +88,33 @@ export function JourneyMapCard({
     if (!container) return;
     let cancelled = false;
     let map: MlMap | null = null;
+    // The raster-fallback watchdog's timer.
+    //
+    // IT IS DECLARED HERE, NOT INSIDE THE `.then()` CALLBACK. It used
+    // to be declared there:
+    //
+    //     void loadMapLibre().then(async (maplibregl) => {
+    //       ...
+    //       const fallbackTimer = window.setTimeout(...);
+    //       ...
+    //     });
+    //
+    //     return () => {
+    //       if (fallbackTimer) window.clearTimeout(fallbackTimer);
+    //     };
+    //
+    // The `const` was INSIDE the callback and the read was OUTSIDE it,
+    // so the cleanup read a binding that does not exist there. At
+    // runtime that is a ReferenceError on EVERY unmount -- the cleanup
+    // threw before it could clear the timer or remove the map.
+    //
+    // TypeScript was reporting it as "Cannot find name 'fallbackTimer'"
+    // (ts2304), and it went unnoticed because the web package had no
+    // typecheck script at all.
+    //
+    // The effect scope is where the cleanup lives, so that is where the
+    // timer belongs.
+    let fallbackTimer: number | null = null;
 
     if (!detectWebGL()) {
       setMapError("This map needs WebGL, which this browser has disabled.");
@@ -274,7 +301,7 @@ export function JourneyMapCard({
             if (e?.isSourceLoaded) vectorLoaded = true;
           },
         );
-        const fallbackTimer = window.setTimeout(() => {
+        fallbackTimer = window.setTimeout(() => {
           if (cancelled || vectorLoaded) return;
           applyRasterFallbackIfNeeded(instance);
         }, 4000);
@@ -590,13 +617,22 @@ function applyReferencePalette(instance: MlMap): void {
   // and treated the property GROUP as a property NAME. The
   // single-property form is unambiguous, so the palette is applied
   // property by property.
-  const setPaint = (
+  //
+  // THE PROPERTY NAME IS TYPED, NOT `string`.
+  //
+  // MapLibre's signature is
+  // `setPaintProperty<K extends keyof AllPaintProperties>(layerId, name: K, value: AllPaintProperties[K])`,
+  // so a `property: string` cannot be passed to it. Every call site
+  // below uses a property that MapLibre defines -- `fill-color`,
+  // `line-color`, `background-color` -- so the type is taken from
+  // MapLibre's own union rather than cast away.
+  const setPaint = <K extends keyof AllPaintProperties>(
     layerId: string,
-    property: string,
-    value: unknown,
+    property: K,
+    value: AllPaintProperties[K],
   ): void => {
     if (!instance.getLayer(layerId)) return;
-    instance.setPaintProperty(layerId, property, value as never);
+    instance.setPaintProperty(layerId, property, value);
   };
 
   // Water: the reference's pale blue-green.

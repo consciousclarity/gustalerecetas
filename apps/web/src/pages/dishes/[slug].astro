@@ -306,16 +306,27 @@ if (isGeo) {
 
     // The recipes for the Recipes block. The feed is memoised for the
     // whole build, so this does not add a request per page.
-    try {
-      const byDish = await getHubRecipes(apiBase);
-      hubRecipesForThisDish = byDish.get(data.dish.slug) ?? [];
-    } catch (err) {
-      // A failed fetch must not fail the build. The Recipes block then
-      // renders its empty state, which is where it starts anyway.
-      console.error(
-        "[dishes/:slug] the recipe feed fetch failed — the Recipes block will show its empty state:",
-        err,
-      );
+    //
+    // The `apiBase` guard is the same one the hub block above has. It
+    // was missing here, so a build with NO `PUBLIC_API_BASE` called
+    // `getHubRecipes(undefined)`, and the fetch was made against the
+    // string "undefined" -- a request to a URL that does not exist.
+    // The catch swallowed it and the block rendered its empty state, so
+    // the failure was invisible.
+    if (!apiBase) {
+      hubRecipesForThisDish = [];
+    } else {
+      try {
+        const byDish = await getHubRecipes(apiBase);
+        hubRecipesForThisDish = byDish.get(data.dish.slug) ?? [];
+      } catch (err) {
+        // A failed fetch must not fail the build. The Recipes block then
+        // renders its empty state, which is where it starts anyway.
+        console.error(
+          "[dishes/:slug] the recipe feed fetch failed — the Recipes block will show its empty state:",
+          err,
+        );
+      }
     }
   }
 
@@ -355,6 +366,17 @@ const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
     status: a.evidence?.status,
   }));
 
+/* ── THE SECTION NAV'S LINKS ────────────────────────────────────────────
+ *
+ * The rail is rendered INSIDE the overview island now, immediately
+ * after the first screen, so that on a phone it appears directly
+ * after the title block instead of 1657px down the page. It still
+ * sticks for the whole scroll, because Astro renders an island as
+ * `display: contents`, so the rail's parent is `<main>`.
+ *
+ * The links themselves are built in `DishDetail`, from the same
+ * availability flags the overview uses, so the nav can never point
+ * at an anchor the page does not render. */
 const seoTitle = isGeo
   ? data?.dish
     ? `${data.dish.name} — Gustale`
@@ -440,9 +462,19 @@ const servedEnglish =
     >
       {data ? (
         <>
-          {/* Media-first: full-bleed cover + editorial body lead the page.
-          Journey mounts inside DishDetail after the hero / before preparation.
-          Origin map sits below so the first viewport is image + title, not a widget. */}
+          {/* ─── THE OVERVIEW ISLAND ───────────────────────────────────────
+              One island: breadcrumb, eyebrow, name, native name,
+              description, key ingredients, origin statement, facts table,
+              tags, cover, long description, gallery, provenance.
+
+              It is ONE island because the cover belongs BESIDE the title:
+              the mockup puts the photograph in the Overview next to the
+              title and the introduction, and on a wide screen the two
+              sit side by side. Splitting the overview in two to put the
+              nav between them pulled the cover out of that grid, and the
+              photograph dropped below the title. */}
+
+
           <DishDetail
             dish={data.dish}
             origin={data.origin}
@@ -454,6 +486,7 @@ const servedEnglish =
             names={data.names}
             places={atlasPlaces}
             preparations={data.preparations}
+            ingredients={data.ingredients}
             hasWhere={atlasPlaces.length > 0 || data.origin !== null}
             hasHistory={true}
             hasConnections={true}
@@ -463,6 +496,22 @@ const servedEnglish =
             hasSources={true}
             client:load
           />
+
+
+          {/* THE RAIL IS NOW INSIDE THE OVERVIEW ISLAND.
+
+              It used to be here, after the overview. On a phone that
+              put its first appearance at 1657px -- below the fold,
+              after the facts table, the gallery and the map -- and the
+              review was right that it belongs directly after the title
+              block.
+
+              It lives in `DishDetail` now, immediately after the
+              first screen. That does not cost it the sticky
+              behaviour: Astro renders an island as `display:
+              contents`, so the rail's parent is `<main>` and it stays
+              pinned for the whole scroll. See DishDetail.tsx. */}
+
 
           {/* PLACES & TRADITIONS — the typed associations (P4).
 
@@ -544,7 +593,6 @@ const servedEnglish =
               relations={relations}
               variants={data.variants}
               ingredients={data.ingredients}
-              preparations={data.preparations}
               sources={data.sources}
               recipes={hubRecipesForThisDish}
               journeyBeats={journeyBeats}
