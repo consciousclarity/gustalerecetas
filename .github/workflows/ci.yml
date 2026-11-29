@@ -1933,6 +1933,41 @@ jobs:
             -f db/migrations/0072_media_rights_declarations.sql 2>&1 | tee /tmp/m0072.log
           bash scripts/check-ci-markers.sh "the archival scan declarations" "MEDIA_RIGHTS_DECLARATIONS_PROOFS" /tmp/m0072.log
 
+      # gus-245 merges the three DUPLICATE dish slugs the identity audit
+      # found (docs/IDENTITY-AUDIT-2026-11-29.md): shakshouka into
+      # shakshuka, manti-food into manti, and menemen-food into menemen.
+      #
+      # It comes LAST, after 0072, because it is a DATA migration over
+      # rows that every earlier migration has already touched: the
+      # sentences (0025 and the population), the names (0023/0024), the
+      # dimensions (gus-241) and the claims model (0027) all have to be
+      # in place before it moves anything, and the merged result has to
+      # survive the whole chain. The same order is in
+      # scripts/ci-migration-chain.sh and scripts/repro-ci-db.sh; the
+      # three lists have to agree or scripts/validate-ci-migration-chain.py
+      # fails.
+      #
+      # ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO.
+      #
+      # The CI database is a FIXTURE -- 25 dishes -- and none of the six
+      # slugs this migration merges is in it. So the migration recognises
+      # three states: the six dishes are present (merge, and assert the
+      # result); none of them are present (say so and exit cleanly,
+      # WITHOUT asserting, because asserting a merge on a database that
+      # has never heard of these dishes asserts a falsehood); or SOME of
+      # them are present (refuse -- a half-applied merge is a state to
+      # stop on, not to continue from).
+      #
+      # It writes NO ledger row (docs/RULES.md Rule 1a). The apply
+      # procedure writes that row, with the file's SHA-256, and then runs
+      # scripts/check-live-ledger.py --live.
+      - name: Merge the duplicate dish slugs
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-245-dish-duplicate-merges.sql 2>&1 | tee /tmp/mgus245.log
+          bash scripts/check-ci-markers.sh "the duplicate-slug merges" "GUS245_MERGE_PROOFS" /tmp/mgus245.log
+
       - name: Assert the atlas backfill per dish
         run: |
           set -o pipefail
