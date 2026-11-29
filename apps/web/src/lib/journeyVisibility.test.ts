@@ -66,6 +66,9 @@ describe("the legacy-chapter filter, web side", () => {
 
   it("under the strict rule, withholds a beat with a source but no locator", () => {
     assert.equal(isVisibleBeat(beat(true), "source_and_locator"), false);
-    assert.equal(isVisibleBeat(beat(true, "p. 42"), "source_and_locator"), true);
+    assert.equal(
+      isVisibleBeat(beat(true, "p. 42"), "source_and_locator"),
+      true,
+    );
   });
 });

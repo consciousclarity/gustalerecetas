@@ -53,8 +53,8 @@
  * `apps/api/test/legacy-chapter-filter.test.ts`.
  */
 
-import { and, isNotNull, type SQL } from "drizzle-orm";
 import { dishJourneyBeats } from "@gustale/db";
+import { and, isNotNull, type SQL } from "drizzle-orm";
 
 /**
  * Which beats the public sees.
@@ -105,10 +105,9 @@ export function isVisibleBeat(
 /**
  * The beats that are visible, in the order given.
  */
-export function visibleBeats<T extends { sourceId?: string | null; locator?: string | null }>(
-  beats: T[],
-  rule: BeatVisibilityRule = BEAT_VISIBILITY_RULE,
-): T[] {
+export function visibleBeats<
+  T extends { sourceId?: string | null; locator?: string | null },
+>(beats: T[], rule: BeatVisibilityRule = BEAT_VISIBILITY_RULE): T[] {
   return beats.filter((beat) => isVisibleBeat(beat, rule));
 }
 

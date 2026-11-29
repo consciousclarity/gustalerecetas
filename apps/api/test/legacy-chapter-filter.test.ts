@@ -22,17 +22,17 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  BEAT_VISIBILITY_RULE as API_RULE,
-  isVisibleBeat as apiIsVisibleBeat,
-  visibleBeats as apiVisibleBeats,
-  withheldCount as apiWithheldCount,
-} from "../src/lib/legacy-chapter-filter.js";
-import {
   BEAT_VISIBILITY_RULE as WEB_RULE,
   isVisibleBeat as webIsVisibleBeat,
   visibleBeats as webVisibleBeats,
   withheldCount as webWithheldCount,
 } from "../../web/src/lib/journeyVisibility.js";
+import {
+  BEAT_VISIBILITY_RULE as API_RULE,
+  isVisibleBeat as apiIsVisibleBeat,
+  visibleBeats as apiVisibleBeats,
+  withheldCount as apiWithheldCount,
+} from "../src/lib/legacy-chapter-filter.js";
 
 /** A beat as the API sees it. */
 const apiBeat = (sourceId: string | null, locator: string | null = null) => ({
@@ -180,7 +180,9 @@ describe("the rule was designed for the data that actually exists", () => {
   it("publishes every beat that has a source", () => {
     const beats = [
       ...Array.from({ length: measured.both }, () => apiBeat("src", "loc")),
-      ...Array.from({ length: measured.sourceOnly }, () => apiBeat("src", null)),
+      ...Array.from({ length: measured.sourceOnly }, () =>
+        apiBeat("src", null),
+      ),
       ...Array.from({ length: measured.neither }, () => apiBeat(null, null)),
       ...Array.from({ length: measured.locatorOnly }, () =>
         apiBeat(null, "loc"),

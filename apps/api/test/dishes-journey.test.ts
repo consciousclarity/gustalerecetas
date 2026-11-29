@@ -58,9 +58,14 @@ describe("GET /api/dishes/:slug/journey", () => {
     expect(res.statusCode).toBe(200);
     const body = res.json();
     for (const beat of body.beats) {
-      expect(beat.source, "a published beat must carry a source").not.toBeNull();
+      expect(
+        beat.source,
+        "a published beat must carry a source",
+      ).not.toBeNull();
     }
-    expect(body.beats.map((b: { sequence: number }) => b.sequence)).not.toContain(3);
+    expect(
+      body.beats.map((b: { sequence: number }) => b.sequence),
+    ).not.toContain(3);
   });
 
   it("returns 200 with an empty beats array when the dish has no journey", async () => {

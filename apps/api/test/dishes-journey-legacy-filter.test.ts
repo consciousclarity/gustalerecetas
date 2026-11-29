@@ -104,7 +104,9 @@ describe("GET /api/dishes/:slug/journey, the legacy-chapter filter", () => {
       url: "/api/dishes/nasi-goreng/journey",
     });
     if (res.statusCode !== 200) return;
-    const sequences = res.json().beats.map((b: { sequence: number }) => b.sequence);
+    const sequences = res
+      .json()
+      .beats.map((b: { sequence: number }) => b.sequence);
     expect(sequences).toEqual([...sequences].sort((a, b) => a - b));
   });
 });

@@ -100,7 +100,8 @@ export function DishContentSections({
   // already withholds them; this is the same rule on the web side, so
   // the mock and snapshot builds cannot show what the live site hides.
   const visibleJourneyBeats = visibleBeats(journeyBeats);
-  const hasHistory = journeyStatus === "history" && visibleJourneyBeats.length > 0;
+  const hasHistory =
+    journeyStatus === "history" && visibleJourneyBeats.length > 0;
 
   // ── Connections ─────────────────────────────────────────────────────────
   // ALL THREE COLUMNS, always (D21-11).

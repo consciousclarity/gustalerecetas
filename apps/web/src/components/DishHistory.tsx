@@ -62,7 +62,12 @@ export interface DishHistoryProps {
   withheld?: number;
 }
 
-export function DishHistory({ dishName, beats, empty, withheld = 0 }: DishHistoryProps) {
+export function DishHistory({
+  dishName,
+  beats,
+  empty,
+  withheld = 0,
+}: DishHistoryProps) {
   return (
     <section className="dish-history">
       <h2 id={DISH_SECTION_IDS.history}>History</h2>
