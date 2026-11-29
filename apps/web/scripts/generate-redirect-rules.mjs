@@ -136,8 +136,7 @@ export function readDishRedirects(mapPath = DISH_MAP_PATH) {
   // STRIPPED source, because the stripper may have removed text
   // before the declaration (a doc comment above the export, say) and a
   // raw offset would then no longer point at it.
-  const declRe =
-    /export\s+const\s+DISH_REDIRECTS\s*(?::\s*[^=]+?)?=\s*(?=\{)/g;
+  const declRe = /export\s+const\s+DISH_REDIRECTS\s*(?::\s*[^=]+?)?=\s*(?=\{)/g;
   const decls = [...code.matchAll(declRe)];
   if (decls.length === 0) {
     throw new Error(
@@ -185,7 +184,8 @@ export function readDishRedirects(mapPath = DISH_MAP_PATH) {
   // WHOLE-LINE, so an unquoted key, a single-quoted value, a spread,
   // a computed key, a template literal or a trailing comma-less
   // construct does not match.
-  const entryRe = /^[ \t]*"([a-z0-9-]+)"[ \t]*:[ \t]*"([a-z0-9-]+)"[ \t]*,?[ \t]*$/gm;
+  const entryRe =
+    /^[ \t]*"([a-z0-9-]+)"[ \t]*:[ \t]*"([a-z0-9-]+)"[ \t]*,?[ \t]*$/gm;
   const entryLines = new Set();
   let m;
   while ((m = entryRe.exec(body)) !== null) {
@@ -227,7 +227,7 @@ export function readDishRedirects(mapPath = DISH_MAP_PATH) {
     throw new Error(
       "DISH_REDIRECTS has entries this parser cannot read:\n" +
         offenders.map((o) => `  ${o}`).join("\n") +
-        "\nEvery entry must be exactly `\"from-slug\": \"to-slug\",` -- double-quoted, " +
+        '\nEvery entry must be exactly `"from-slug": "to-slug",` -- double-quoted, ' +
         "lowercase slugs only. A spread, a computed key, a single-quoted value or a " +
         "template literal is rejected rather than skipped, because a skipped " +
         "entry is a redirect that silently does not exist.",
@@ -255,7 +255,9 @@ export function readDishRedirects(mapPath = DISH_MAP_PATH) {
   // reviewable in a diff, and it is what makes it readable.
   // The slice starts AFTER the declaration, so the declaration's own
   // name is not counted -- it is the one legal mention.
-  const outside = code.slice(declInCode + decls[0][0].length, close + 1) + code.slice(close + 1);
+  const outside =
+    code.slice(declInCode + decls[0][0].length, close + 1) +
+    code.slice(close + 1);
   // ANY OTHER MAP NAMED LIKE THIS ONE IS ALSO AN ERROR.
   //
   // `DISH_REDIRECTS_LEGACY` sitting in the file is a second redirect
@@ -396,7 +398,9 @@ export function validateDishRedirects(pairs) {
       );
     }
     if (sources.has(from)) {
-      errors.push(`"${from}" is redirected twice. One retired slug has one new home.`);
+      errors.push(
+        `"${from}" is redirected twice. One retired slug has one new home.`,
+      );
     }
     sources.add(from);
   }
@@ -866,7 +870,10 @@ if (isMain) {
     return text.slice(0, startAt) + blockBody + "\n" + text.slice(endAt);
   }
 
-  if (process.argv.includes("--write") || process.argv.includes("--write-strict")) {
+  if (
+    process.argv.includes("--write") ||
+    process.argv.includes("--write-strict")
+  ) {
     // WRITE BOTH BLOCKS INTO nginx.conf.
     const NGINX_PATH = join(REPO, "apps", "web", "nginx.conf");
     const before = readFileSync(NGINX_PATH, "utf8");

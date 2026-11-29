@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * THE DISH REDIRECTS -- the unit tests for the map and the generator.
  *
@@ -24,18 +25,18 @@
  *   node apps/web/scripts/test-dish-redirects.mjs
  */
 
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  readDishRedirects,
-  validateDishRedirects,
-  nginxDishRedirectBlock,
-  readSiteLocales,
   localeAlternation,
+  nginxDishRedirectBlock,
+  readDishRedirects,
+  readSiteLocales,
+  validateDishRedirects,
 } from "./generate-redirect-rules.mjs";
 
 /**
@@ -83,11 +84,16 @@ test("an empty map is valid -- the mechanism ships empty", () => {
 });
 
 test("a normal pair is valid", () => {
-  assert.deepEqual(validateDishRedirects([{ from: "shakshouka", to: "shakshuka" }]), []);
+  assert.deepEqual(
+    validateDishRedirects([{ from: "shakshouka", to: "shakshuka" }]),
+    [],
+  );
 });
 
 test("a self-redirect is rejected", () => {
-  const errors = validateDishRedirects([{ from: "shakshuka", to: "shakshuka" }]);
+  const errors = validateDishRedirects([
+    { from: "shakshuka", to: "shakshuka" },
+  ]);
   // It is wrong in TWO ways: it is a self-redirect, AND the target is
   // itself a source. Both are reported, because both are true.
   assert.ok(errors.length >= 1);
@@ -131,11 +137,16 @@ test("a target with a regex metacharacter is rejected", () => {
 test("the empty map emits no rules at all", () => {
   const block = nginxDishRedirectBlock([]);
   assert.match(block, /no dish slug has been retired yet/);
-  assert.ok(!block.includes("location ~"), "the empty map must emit no location");
+  assert.ok(
+    !block.includes("location ~"),
+    "the empty map must emit no location",
+  );
 });
 
 test("a pair emits BOTH the bare and the localised rule", () => {
-  const block = nginxDishRedirectBlock([{ from: "shakshouka", to: "shakshuka" }]);
+  const block = nginxDishRedirectBlock([
+    { from: "shakshouka", to: "shakshuka" },
+  ]);
   const r = ruleFor(block, "shakshouka");
   assert.ok(r.bare, "the bare path rule must be emitted");
   assert.ok(r.locale, "the localised path rule must be emitted");
@@ -144,7 +155,9 @@ test("a pair emits BOTH the bare and the localised rule", () => {
 });
 
 test("the rule keeps the QUERY STRING", () => {
-  const block = nginxDishRedirectBlock([{ from: "shakshouka", to: "shakshuka" }]);
+  const block = nginxDishRedirectBlock([
+    { from: "shakshouka", to: "shakshuka" },
+  ]);
   // Every `return 301` must carry `$is_args$args`, or a link with
   // parameters loses them on the redirect.
   const returns = block.match(/return 301 .*;/g) ?? [];
@@ -155,7 +168,9 @@ test("the rule keeps the QUERY STRING", () => {
 });
 
 test("the rule has a BOUNDARY, so a longer slug is not caught", () => {
-  const block = nginxDishRedirectBlock([{ from: "shakshouka", to: "shakshuka" }]);
+  const block = nginxDishRedirectBlock([
+    { from: "shakshouka", to: "shakshuka" },
+  ]);
   // `/?$` is the boundary: `/dishes/shakshouka` and `/dishes/shakshouka/`
   // match, and `/dishes/shakshouka-with-eggs` does not.
   assert.match(block, /\^\/dishes\/shakshouka\/\?\$ \{/);
@@ -168,7 +183,9 @@ test("the rule has a BOUNDARY, so a longer slug is not caught", () => {
 });
 
 test("the locale pattern has NO brace quantifier", () => {
-  const block = nginxDishRedirectBlock([{ from: "shakshouka", to: "shakshuka" }]);
+  const block = nginxDishRedirectBlock([
+    { from: "shakshouka", to: "shakshuka" },
+  ]);
   // nginx's CONFIG parser reads `{` as the start of a block, so a `{2}`
   // quantifier inside the regex breaks the config:
   //
@@ -184,7 +201,9 @@ test("the locale pattern has NO brace quantifier", () => {
 });
 
 test("the locale pattern's slash is OUTSIDE the group", () => {
-  const block = nginxDishRedirectBlock([{ from: "shakshouka", to: "shakshuka" }]);
+  const block = nginxDishRedirectBlock([
+    { from: "shakshouka", to: "shakshuka" },
+  ]);
   // nginx matches a location regex against the URI with the LEADING
   // SLASH REMOVED, unless the pattern itself begins with `/`.
   //
@@ -205,7 +224,9 @@ test("the locale pattern's slash is OUTSIDE the group", () => {
 });
 
 test("the rule is an EXACT match -- it does not carry a suffix", () => {
-  const block = nginxDishRedirectBlock([{ from: "shakshouka", to: "shakshuka" }]);
+  const block = nginxDishRedirectBlock([
+    { from: "shakshouka", to: "shakshuka" },
+  ]);
   // A path rule uses `(?<suffix>/.*)?$` to carry whatever follows. A
   // dish rule must NOT: it is one exact slug, and the suffix form
   // would make `/dishes/shakshouka-with-eggs` move too.
@@ -273,7 +294,10 @@ test("the parser refuses a map with no DISH_REDIRECTS", () => {
   const fixture = join(dir, "dish-redirects.ts");
   try {
     writeFileSync(fixture, `export const SOMETHING_ELSE = {};\n`);
-    assert.throws(() => readDishRedirects(fixture), /does not export DISH_REDIRECTS/);
+    assert.throws(
+      () => readDishRedirects(fixture),
+      /does not export DISH_REDIRECTS/,
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -402,11 +426,16 @@ test("the locale alternation comes from the site's own locale list", () => {
 
 test("the locale alternation has NO brace, because nginx reads { as a block", () => {
   const alt = localeAlternation(readSiteLocales());
-  assert.ok(!alt.includes("{"), `the alternation must not contain a brace: ${alt}`);
+  assert.ok(
+    !alt.includes("{"),
+    `the alternation must not contain a brace: ${alt}`,
+  );
 });
 
 test("the emitted locale rule matches every locale the site serves", () => {
-  const block = nginxDishRedirectBlock([{ from: "shakshouka", to: "shakshuka" }]);
+  const block = nginxDishRedirectBlock([
+    { from: "shakshouka", to: "shakshuka" },
+  ]);
   for (const l of readSiteLocales()) {
     assert.ok(
       block.includes(`^/(?<locale>${localeAlternation(readSiteLocales())})/`),
@@ -561,10 +590,7 @@ test("a locale the parser cannot read is an ERROR, not a skip", () => {
   try {
     // A two-part code and a spread. Both used to be SKIPPED, which
     // meant the rules were compiled without them.
-    writeFileSync(
-      fixture,
-      `export const SITE_LOCALES = ["en", "zh-tw"];\n`,
-    );
+    writeFileSync(fixture, `export const SITE_LOCALES = ["en", "zh-tw"];\n`);
     assert.throws(
       () => readSiteLocales(fixture),
       /not a quoted plain language code/,

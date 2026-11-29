@@ -42,10 +42,10 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import {
-  readDishRedirects,
-  validateDishRedirects,
-  readSiteLocales,
   localeAlternation,
+  readDishRedirects,
+  readSiteLocales,
+  validateDishRedirects,
 } from "./generate-redirect-rules.mjs";
 
 const distDir = process.argv[2];
@@ -106,18 +106,22 @@ function sanityCheckTheBuild(dir) {
 
   const indexHtml = join(dir, "index.html");
   if (!existsSync(indexHtml)) {
-    problems.push(`there is no index.html at the root of the build (${indexHtml})`);
+    problems.push(
+      `there is no index.html at the root of the build (${indexHtml})`,
+    );
   }
 
   const dishesDir = join(dir, "dishes");
   if (!existsSync(dishesDir)) {
     problems.push(`there is no dishes/ directory in the build (${dishesDir})`);
   } else {
-    const dishes = readdirSync(dishesDir).filter(
-      (e) => statSync(join(dishesDir, e)).isDirectory(),
+    const dishes = readdirSync(dishesDir).filter((e) =>
+      statSync(join(dishesDir, e)).isDirectory(),
     );
     if (dishes.length === 0) {
-      problems.push("the dishes/ directory is empty -- the build produced no dish pages");
+      problems.push(
+        "the dishes/ directory is empty -- the build produced no dish pages",
+      );
     }
   }
 
@@ -228,7 +232,9 @@ for (const { from, to } of pairs) {
 }
 
 if (failures > 0) {
-  console.error(`=== ${failures} dish redirect problem(s) against the built site ===`);
+  console.error(
+    `=== ${failures} dish redirect problem(s) against the built site ===`,
+  );
   process.exit(1);
 }
 
