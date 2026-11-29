@@ -90,6 +90,11 @@ TIMER_BUILD_DIR="${GUSTALE_TIMER_BUILD_DIR:-/home/gustale/gustale-rebuild-checko
 SERVICE_FILE="/etc/systemd/system/gustale-rebuild-web.service"
 TIMER_FILE="/etc/systemd/system/gustale-rebuild-web.timer"
 ENV_FILE="/home/deploy/gustale-rebuild.env"
+
+# The SSH alias that points at the read-only deploy key. Empty means
+# "use the HTTPS route instead", which needs a token -- so the alias
+# is the DEFAULT and the token route is the opt-out.
+REBUILD_SSH_ALIAS="${GUSTALE_REBUILD_SSH_ALIAS:-github-gustale-ro}"
 HERMES_ENV="/home/hermes/.hermes/.env"
 # The user the service runs as, and the only owner in the deploy chain.
 SVC_USER="gustale"
@@ -219,15 +224,32 @@ install -d -o "$SVC_USER" -g "$SVC_GROUP" -m 0755 "/home/$SVC_USER/.docker"
 # GUSTALE_BUILD_DIR is what points the timer at its OWN checkout. It
 # is rewritten on every install so a re-install reproduces exactly the
 # working setup, whatever the env file happened to contain before.
+#
+# GUSTALE_REBUILD_SSH_ALIAS is the READ-ONLY DEPLOY KEY route. The
+# alias is a name in /home/gustale/.ssh/config; the key behind it is
+# what GitHub authenticates. There is no token on this host for the
+# fetch, and nothing to rotate.
+#
+# It is written here so a re-install reproduces the working setup. It
+# is NOT read from the old env file: the whole point is that the
+# route is chosen explicitly, never inherited by accident.
 {
   if [ -f "$HERMES_ENV" ] && grep -q '^GITHUB_TOKEN=' "$HERMES_ENV"; then
     grep -E '^(GITHUB_TOKEN|GITHUB_ACTOR|GITHUB_REPOSITORY)=' "$HERMES_ENV" || true
   fi
   echo "GUSTALE_BUILD_DIR=$TIMER_BUILD_DIR"
+  if [ -n "$REBUILD_SSH_ALIAS" ]; then
+    echo "GUSTALE_REBUILD_SSH_ALIAS=$REBUILD_SSH_ALIAS"
+  fi
 } > "$ENV_FILE.tmp"
 install -m 0600 -o "$SVC_USER" -g "$SVC_GROUP" "$ENV_FILE.tmp" "$ENV_FILE"
 rm -f "$ENV_FILE.tmp"
 echo "wrote $ENV_FILE (GUSTALE_BUILD_DIR=$TIMER_BUILD_DIR)"
+if [ -n "$REBUILD_SSH_ALIAS" ]; then
+  echo "  fetch route: SSH deploy key via alias '$REBUILD_SSH_ALIAS' (no token)"
+else
+  echo "  fetch route: HTTPS (a GUSTALE_REBUILD_TOKEN must be set)"
+fi
 
 # The service's User= must match the owner of everything above.
 if ! grep -q "^User=$SVC_USER$" "$SERVICE_FILE"; then

@@ -339,25 +339,77 @@ git config --global --add safe.directory "$BUILD_DIR" 2>/dev/null || true
 # GUSTALE_REBUILD_ORIGIN_URL exists for the fail-closed test, which
 # drives this script against a throwaway local origin. Production
 # never sets it.
-ANON_URL="${GUSTALE_REBUILD_ORIGIN_URL:-https://github.com/consciousclarity/gustale.com.git}"
-if ! git remote get-url origin 2>/dev/null | grep -qx "$ANON_URL"; then
-  log "  switching origin to $ANON_URL"
-  git remote set-url origin "$ANON_URL"
+#
+# THE SSH ROUTE IS THE ONE PRODUCTION USES.
+#
+# A long-lived PAT on the VPS is a bearer credential that outlives the
+# thing it was minted for, can be read by anything that gets the env
+# file, and has to be rotated by hand. A READ-ONLY DEPLOY KEY has
+# none of that: it is a key pair, the private half never leaves the
+# host, and GitHub can revoke it from the repo's Deploy keys page with
+# one click. There is nothing to rotate because nothing expires.
+#
+# `github-gustale-ro` is the SSH alias in /home/gustale/.ssh/config
+# that points at the key the owner registered as a read-only deploy
+# key. It resolves to `git@github.com` for git, and the host entry
+# chooses the key. The alias name is the point: it says what the key
+# can do.
+#
+# The HTTPS + token route is kept below as the FALLBACK, because it is
+# the only one that needs no GitHub-side registration. Whichever the
+# timer uses, the other must not silently take over -- so the URL
+# below is chosen EXPLICITLY, never by chance.
+REBUILD_ORIGIN_URL="${GUSTALE_REBUILD_ORIGIN_URL:-}"
+if [ -z "$REBUILD_ORIGIN_URL" ]; then
+  if [ -n "${GUSTALE_REBUILD_SSH_ALIAS:-}" ]; then
+    # The alias form git understands: <alias>:<owner>/<repo>.git
+    REBUILD_ORIGIN_URL="${GUSTALE_REBUILD_SSH_ALIAS}:consciousclarity/gustale.com.git"
+  else
+    REBUILD_ORIGIN_URL="https://github.com/consciousclarity/gustale.com.git"
+  fi
+fi
+if ! git remote get-url origin 2>/dev/null | grep -qx "$REBUILD_ORIGIN_URL"; then
+  log "  switching origin to $REBUILD_ORIGIN_URL"
+  git remote set-url origin "$REBUILD_ORIGIN_URL"
 fi
 
 # Build the credential, if we have one. The header is assembled here
 # and used ONLY by the fetch below.
 #
-# The base64 payload is `x-access-token:<token>` -- the form GitHub's
+# The base64 payload is `x-access-token:<TOKEN>` -- the form GitHub's
 # own git credential helper produces for an installation token.
-FETCH_ENV=()
-if [ -n "${GUSTALE_REBUILD_TOKEN:-}" ]; then
-  _hdr="$(printf 'x-access-token:%s' "$GUSTALE_REBUILD_TOKEN" | base64 | tr -d '\n')"
-  FETCH_ENV=(
-    -c "http.https://github.com/.extraheader=Authorization: basic ${_hdr}"
-  )
-  unset _hdr
-fi
+#
+# IT IS PASSED THROUGH THE ENVIRONMENT, NOT THROUGH THE COMMAND LINE.
+#
+# A `git -c "http.extraheader=Authorization: basic <base64>"` puts the
+# encoded token in the ARGUMENT VECTOR, which is world-readable in
+# /proc/<pid>/cmdline on Linux. Any other local user on the VPS could
+# read it, base64-decode it, and clone the private repository.
+# Disabling the credential helper does not help: the leak is the
+# process list, not the helper.
+#
+# GIT_CONFIG_COUNT / GIT_CONFIG_KEY_0 / GIT_CONFIG_VALUE_0 set git
+# config for THAT ONE invocation through the environment. The value
+# never appears in any argument vector, and nothing is written to disk.
+# This is the same transport the repo's own docs recommend.
+#
+# ONLY FOR THE HTTPS ROUTE. An SSH fetch ignores http.extraheader
+# entirely, so passing one there would be noise -- and it would mean
+# the token is present on a host that does not need it.
+FETCH_TOKEN_ENV=()
+case "$REBUILD_ORIGIN_URL" in
+  https://*)
+    if [ -n "${GUSTALE_REBUILD_TOKEN:-}" ]; then
+      _hdr="$(printf 'x-access-token:%s' "$GUSTALE_REBUILD_TOKEN" | base64 | tr -d '\n')"
+      FETCH_TOKEN_ENV=(
+        "GIT_CONFIG_COUNT=1"
+        "GIT_CONFIG_KEY_0=http.https://github.com/.extraheader"
+        "GIT_CONFIG_VALUE_0=Authorization: basic $_hdr"
+      )
+      unset _hdr
+    fi
+    ;;
+esac
 
 log "--- Fetching origin/main into $BUILD_DIR ---"
 #
@@ -380,8 +432,12 @@ log "--- Fetching origin/main into $BUILD_DIR ---"
 # `set -e` alone is not enough: `git fetch` exits non-zero on failure,
 # but we must make the ABORT explicit and loud, because the whole point
 # is that a failed fetch must never be followed by a checkout.
-if ! GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/true \
-     git -c credential.helper= "${FETCH_ENV[@]}" fetch --no-tags --depth=50 origin main; then
+# The credential travels in the ENVIRONMENT (see FETCH_TOKEN_ENV above),
+# so it never appears in this process's argument vector and therefore
+# never appears in /proc/<pid>/cmdline for another local user to read.
+if ! env GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/true \
+         "${FETCH_TOKEN_ENV[@]}" \
+     git -c credential.helper= fetch --no-tags --depth=50 origin main; then
   log "ERROR: git fetch failed — ABORTING without checkout or build."
   log "  The origin/main ref is UNCHANGED and may be STALE."
   log "  Continuing would deploy a stale commit. Refusing."
