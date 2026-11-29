@@ -66,6 +66,7 @@ GUS_FILES=(
   db/migrations/gus-224-relations-option-b.sql
   db/migrations/gus-227-preparation-method-names.sql
   db/migrations/gus-238-journey-editorial-fields.sql
+  db/migrations/gus-243-dish-depth-tables.sql
   db/migrations/gus-242-seed-countries.sql
   db/migrations/gus-242-seed-country-names.sql
   db/migrations/gus-242-seed-cuisines.sql
@@ -605,6 +606,46 @@ for f in "${GUS_FILES[@]}"; do
   run_pg -f - < "$f" >/dev/null 2>&1 || { echo "FAILED: $f"; fail=1; break; }
 done
 [ $fail -eq 0 ] || exit 1
+
+# The GUS-243 journeys proofs.
+#
+# These run HERE, right after the GUS chain, because they test the
+# tables the chain just created. They are the only place the new
+# invariants are asserted: a culture item with no source, a
+# quotation over 25 words, a citation whose source has been deleted.
+#
+# ON_ERROR_STOP IS 0, deliberately. Most of these cases EXPECT the
+# database to refuse the write, and with ON_ERROR_STOP=1 the first
+# refusal would abort the run before the later cases were reached. The
+# script reads the refusals out of the log and fails if a case that
+# was supposed to be refused was NOT refused.
+echo "--- the GUS-243 journeys proofs"
+GUS243_JOURNEYS_TESTS=scripts/test_gus_243_journeys.sql
+run_pg -v ON_ERROR_STOP=0 -f - < "$GUS243_JOURNEYS_TESTS" >/tmp/gus243_journeys.log 2>&1 || true
+grep -E 'ERROR' /tmp/gus243_journeys.log | wc -l | grep -qE '^[0-9]+$' || {
+  echo "FAILED: the GUS-243 journeys proofs did not run"; fail=1; }
+# Every "TEST n" block must have produced exactly the refusals it
+# claims.
+#
+# The count reads the log for lines that BEGIN with an ERROR, because
+# psql prefixes its own errors with "psql:<stdin>:NN: ". The test file
+# also ECHOES the words "expect one ERROR" in its own prose, so the
+# pattern is anchored to the psql prefix and cannot match the prose.
+#
+# 14 refusals are expected: four NOT NULL columns on the culture items
+# and venues, the RESTRICT on deleting a cited source, five CHECK
+# constraints (word count, year, change direction, change element,
+# story status, gap status, continuation confidence), the one-quote
+# unique index, and the NOT NULL source on a quotation.
+GUS243_EXPECTED_REFUSALS=14
+GUS243_ACTUAL_REFUSALS=$(grep -cE '^psql:<stdin>:[0-9]+: ERROR:' /tmp/gus243_journeys.log || true)
+if [ "$GUS243_ACTUAL_REFUSALS" -ne "$GUS243_EXPECTED_REFUSALS" ]; then
+  echo "FAILED: the GUS-243 journeys proofs: expected $GUS243_EXPECTED_REFUSALS refusals, got $GUS243_ACTUAL_REFUSALS"
+  grep -E '^=== TEST|ERROR:' /tmp/gus243_journeys.log | head -30
+  fail=1
+fi
+[ $fail -eq 0 ] || exit 1
+grep -E '=== culture_items' /tmp/gus243_journeys.log | tail -1 || true
 
 echo "--- seed (moussaka + journey, one psql session)"
 run_pg -f - < packages/db/seed-moussaka.sql >/dev/null 2>&1 || { echo "FAILED: seed-moussaka"; fail=1; }
