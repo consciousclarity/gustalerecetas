@@ -816,6 +816,37 @@ const server = http.createServer((req, res) => {
     const useFixture =
       (req.headers["x-gustale-fixture"] ?? "") === "pagination";
     let dishes = useFixture ? LIST_PAGINATION_FIXTURE : LIST;
+    // ?status= -- the real API filters the list on the dish's own status
+    // column (apps/api/src/routes/dishes.ts: `eq(dishes.status,
+    // params.status)`), and its schema defaults it to "published"
+    // (listQuerySchema: `status: z.enum(["draft", "published",
+    // "archived"]).default("published")`).
+    //
+    // THE MOCK USED TO IGNORE THIS PARAMETER, and it cost us a real
+    // defect. The capture holds every dish the live API published when
+    // it was taken, so its entries are all "published" -- but the three
+    // duplicate slugs this branch retires (shakshouka, manti-food,
+    // menemen-food) were archived by migration gus-245, and the Astro
+    // build asks for ?status=published. With the filter ignored, the
+    // build baked pages for all three retired slugs, and
+    // check-dish-redirects-dist.mjs -- the check that exists to prove a
+    // merge and its redirect ship together -- failed on them.
+    //
+    // An unknown value is what production does with it: zod's enum
+    // rejects anything outside the three, and a rejected query is a
+    // 400. So an unknown status yields no dishes rather than all of
+    // them.
+    const statusParam = (url.searchParams.get("status") ?? "published")
+      .trim()
+      .toLowerCase();
+    const statusKnown = ["draft", "published", "archived"].includes(
+      statusParam,
+    );
+    if (statusKnown) {
+      dishes = dishes.filter((d) => (d.status ?? "published") === statusParam);
+    } else {
+      dishes = [];
+    }
     if (filterSlug) {
       dishes = dishes.filter((d) => d.familySlug === filterSlug);
     }
@@ -1269,6 +1300,29 @@ const server = http.createServer((req, res) => {
   if (slugMatch && req.method === "GET") {
     const detail = DETAILS[slugMatch[1]];
     if (detail) {
+      // A dish that is not published is a 404, not a page. The real API
+      // does this: its detail route looks the dish up with
+      // `eq(dishes.status, "published")` and answers 404 for anything
+      // else, so an archived dish simply does not exist to the public.
+      // The mock used to serve every captured dish regardless of status,
+      // which is what let the build bake pages for the three slugs
+      // that migration gus-245 retires.
+      //
+      // The status comes from the LIST entry, which is where the
+      // capture keeps it -- the detail entries are keyed by slug and
+      // carry the dish's own fields.
+      const listEntry = LIST.find((d) => d.slug === slugMatch[1]);
+      const dishStatus = listEntry?.status ?? "published";
+      if (dishStatus !== "published") {
+        res.writeHead(404, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            error: "Not found",
+            message: `No dish with slug "${slugMatch[1]}"`,
+          }),
+        );
+        return;
+      }
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify(detail));
       return;
