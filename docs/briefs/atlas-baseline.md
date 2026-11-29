@@ -44,7 +44,7 @@ Authoritative files, and where they were read from:
 | ADR-002 | `projects/gustale.com/docs/ADR-002-directus-admin.md` + `ADR-002-spike-findings.md` | |
 | ADR-003 | `gustale-state/.hermes/REPORTS/ADR-003-layer{1,2,3a}-*.md` | three layer reports |
 
-**`KANBAN.md` and `RULES.md` do not exist in the public repo** — the brief's
+**`KANBAN.md` and `RULES.md` do not exist in the code repo** — the brief's
 §1 list assumed they would. They are located, not invented.
 
 ---
@@ -495,8 +495,8 @@ requirement is satisfied — no assembly needed.
 
 | | |
 |---|---|
-| This report | `docs/briefs/atlas-baseline.md` (in the public repo) |
-| The brief | `docs/briefs/atlas-restructure.md` (in the public repo) |
+| This report | `docs/briefs/atlas-baseline.md` (in the code repo) |
+| The brief | `docs/briefs/atlas-restructure.md` (in the code repo) |
 | Screenshots | `/home/gustale/.hermes/cache/atlas-baseline/` (18 PNGs) |
 | Board | `/home/gustale/gustale-state/.hermes/BACKLOG.yaml`, `KANBAN.md` |
 | State | `/home/gustale/gustale-state/.hermes/SHARED_STATE.md`, `TASKS.md` |

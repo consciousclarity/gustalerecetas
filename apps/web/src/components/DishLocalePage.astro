@@ -66,12 +66,15 @@ if (notFound) {
 // ── The journey beats ──────────────────────────────────────────────────
 let journeyBeats: JourneyBeat[] = [];
 let journeyStatus: "history" | "gap" | "unavailable" = "gap";
+// How many journey chapters exist but are not published (GUS-243).
+let journeyWithheld = 0;
 try {
   const j = await getDishJourney(slug);
   journeyBeats = (j as any)?.beats ?? [];
   // A dish with no chapters is a research gap; a failed fetch is an
   // operational failure. The page must not confuse the two.
   journeyStatus = (j as any)?.status === "history" ? "history" : "gap";
+  journeyWithheld = (j as any)?.withheld ?? 0;
 } catch {
   // The journey is optional — a dish without one still renders. But a
   // failed fetch is NOT a research gap.
@@ -274,6 +277,7 @@ const localeUrls = Object.fromEntries(
           recipes={[]}
           journeyBeats={journeyBeats}
           journeyStatus={journeyStatus}
+          journeyWithheld={journeyWithheld}
           unevidenced={data.unevidenced}
         />
       </div>

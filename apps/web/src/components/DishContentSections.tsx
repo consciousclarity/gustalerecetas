@@ -36,6 +36,7 @@ import type { DishJourneyBeat, DishJourneyMovement } from "../lib/api";
 import type { RelationLike } from "../lib/dishConnections";
 import { allColumns, buildConnectionColumns } from "../lib/dishConnections";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
+import { visibleBeats } from "../lib/journeyVisibility";
 import { preparedComponents } from "../lib/preparedComponents";
 import type { RecipeSummary } from "../lib/recipes";
 import { sourceTierWords } from "../lib/sourceTier";
@@ -63,6 +64,13 @@ export interface DishContentSectionsProps {
   journeyMovements?: DishJourneyMovement[];
   /** The journey's state: `history`, `gap` or `unavailable`. */
   journeyStatus?: "history" | "gap" | "unavailable";
+  /**
+   * How many chapters exist but are not published (GUS-243).
+   *
+   * The page uses it to say the history is still being researched,
+   * rather than implying the dish had none.
+   */
+  journeyWithheld?: number;
   /** True when the dish is published but its claims are not evidenced. */
   unevidenced?: boolean;
 }
@@ -76,6 +84,7 @@ export function DishContentSections({
   recipes = [],
   journeyBeats = [],
   journeyStatus = "gap",
+  journeyWithheld = 0,
   unevidenced = false,
 }: DishContentSectionsProps) {
   // ── History ─────────────────────────────────────────────────────────────
@@ -84,7 +93,17 @@ export function DishContentSections({
   // row, and the row carries an Unverified chip — because a claim that
   // nobody has checked must not appear, but a reader looking for the
   // history must be told that it is missing and why.
-  const hasHistory = journeyStatus === "history" && journeyBeats.length > 0;
+  //
+  // GUS-243, the legacy-chapter filter: a beat with no source AND no
+  // locator, or whose only source is a reference work (G2 — Wikipedia
+  // is not a source), is withheld. It is not rendered with a chip,
+  // because there is nothing to attach the chip to and nothing the
+  // reader could check. The API already withholds them; this is the
+  // same rule on the web side, so the mock and snapshot builds cannot
+  // show what the live site hides.
+  const visibleJourneyBeats = visibleBeats(journeyBeats);
+  const hasHistory =
+    journeyStatus === "history" && visibleJourneyBeats.length > 0;
 
   // ── Connections ─────────────────────────────────────────────────────────
   // ALL THREE COLUMNS, always (D21-11).
@@ -157,8 +176,9 @@ export function DishContentSections({
       <section className="dish-content__section dish-history-block">
         <DishHistory
           dishName={dish.name}
-          beats={journeyBeats}
+          beats={visibleJourneyBeats}
           empty={!hasHistory}
+          withheld={journeyWithheld}
         />
       </section>
 
