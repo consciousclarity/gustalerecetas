@@ -15,9 +15,10 @@
  * how well it is supported, here is the record. A reader can disagree
  * with a claim without the picture having misled them.
  *
- * This is the same rule the home map follows: a beat with no source
- * never becomes a route stop. Here it becomes a row with an Unverified
- * chip, which is honest, instead of a point on a line, which is not.
+ * This is the same rule the home map follows: a beat with no located,
+ * non-Wikipedia source never becomes a route stop. Here it becomes a row
+ * with an Unverified chip, which is honest, instead of a point on a
+ * line, which is not.
  *
  * THE RULE AT THE TOP
  *
@@ -51,9 +52,23 @@ export interface DishHistoryProps {
    * honest absence, rather than a heading that is simply missing.
    */
   empty?: boolean;
+  /**
+   * How many chapters exist but are not published (GUS-243).
+   *
+   * The legacy-chapter filter withholds a beat with no source. When
+   * the section is empty AND there are withheld chapters, the honest
+   * statement is "this history is still being researched", not "this
+   * dish has no history".
+   */
+  withheld?: number;
 }
 
-export function DishHistory({ dishName, beats, empty }: DishHistoryProps) {
+export function DishHistory({
+  dishName,
+  beats,
+  empty,
+  withheld = 0,
+}: DishHistoryProps) {
   return (
     <section className="dish-history">
       <h2 id={DISH_SECTION_IDS.history}>History</h2>
@@ -65,9 +80,9 @@ export function DishHistory({ dishName, beats, empty }: DishHistoryProps) {
       {empty || beats.length === 0 ? (
         <div className="dish-history__empty" role="status">
           <p>
-            No dated history is available for {dishName} yet, so this section
-            stays empty rather than showing a history that cannot be stood
-            behind.
+            {withheld > 0
+              ? `${withheld} ${withheld === 1 ? "chapter is" : "chapters are"} still being researched for ${dishName}, so this section stays empty rather than showing a history that cannot be stood behind.`
+              : `No dated history is available for ${dishName} yet, so this section stays empty rather than showing a history that cannot be stood behind.`}
           </p>
           <p className="dish-history__emptynote">
             A claim appears here only when a traceable record supports it.

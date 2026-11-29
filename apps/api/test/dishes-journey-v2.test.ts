@@ -28,14 +28,29 @@ beforeAll(async () => {
 
 describe("GET /api/dishes/:slug/journey — GUS-238", () => {
   it("reports 'history' for a dish that has chapters", async () => {
+    // nasi-goreng is the one dish whose beats carry a real locator and
+    // a primary-record source (S1 archival, S5 specialist). All seven
+    // publish under the strict rule.
+    //
+    // The dish matters: vindaloo, falafel and the rest cite a
+    // WIKIPEDIA article with no locator, so under the strict rule
+    // their History is withheld and they report 'gap'. That is the
+    // intended consequence of the owner's decision of 2026-11-29, and
+    // it is why this test uses nasi-goreng and not vindaloo.
     const res = await app.inject({
       method: "GET",
-      url: "/api/dishes/vindaloo/journey",
+      url: "/api/dishes/nasi-goreng/journey",
     });
     expect(res.statusCode).toBe(200);
     const body = res.json();
     expect(body.status).toBe("history");
     expect(body.beats.length).toBeGreaterThan(0);
+    // Every published beat carries a located, non-Wikipedia source.
+    for (const beat of body.beats) {
+      expect(beat.source).not.toBeNull();
+      expect(beat.locator).toBeTruthy();
+      expect(beat.source.sourceClass).not.toBe("S6");
+    }
   });
 
   it("reports 'gap' for a dish with no verified chronology", async () => {
@@ -52,10 +67,11 @@ describe("GET /api/dishes/:slug/journey — GUS-238", () => {
   it("never reports 'gap' for a dish that actually has chapters", async () => {
     const res = await app.inject({
       method: "GET",
-      url: "/api/dishes/vindaloo/journey",
+      url: "/api/dishes/nasi-goreng/journey",
     });
     const body = res.json();
     expect(body.status === "history").toBe(body.beats.length > 0);
+    expect(body.beats.length).toBeGreaterThan(0);
   });
 
   it("returns an empty movements array when nothing supports a movement", async () => {
@@ -71,9 +87,12 @@ describe("GET /api/dishes/:slug/journey — GUS-238", () => {
   });
 
   it("returns the editorial fields on every beat", async () => {
+    // nasi-goreng, because these fields only exist on a PUBLISHED beat.
+    // vindaloo's beats are all withheld (Wikipedia, no locator), so a
+    // loop over them would assert nothing.
     const res = await app.inject({
       method: "GET",
-      url: "/api/dishes/vindaloo/journey",
+      url: "/api/dishes/nasi-goreng/journey",
     });
     const body = res.json();
     for (const beat of body.beats) {
@@ -93,7 +112,7 @@ describe("GET /api/dishes/:slug/journey — GUS-238", () => {
   it("keeps the confidence enum to its four existing values", async () => {
     const res = await app.inject({
       method: "GET",
-      url: "/api/dishes/vindaloo/journey",
+      url: "/api/dishes/nasi-goreng/journey",
     });
     const body = res.json();
     for (const beat of body.beats) {
