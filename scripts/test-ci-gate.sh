@@ -10,95 +10,157 @@
 #      These are asserted against the workflow file itself, because a
 #      gate that can be turned off by editing the workflow that contains
 #      it is not a gate.
+#
+# THE GATE IS NOW THE LAST JOB OF ci.yml
+# --------------------------------------
+# It used to be a separate workflow file that POLLED the Actions API for
+# up to eight minutes, waiting for ci.yml's run to finish. That failed
+# the way it always fails: PR CI routinely takes seven to nine minutes,
+# so the wait expired DURING a normal run and the gate reported red for
+# a pull request whose CI then went green.
+#
+# The gate is now a job OF ci.yml, so GitHub guarantees every job it
+# `needs` has concluded before it starts. Nothing to wait for, so
+# nothing to poll, and no deadline that can expire during a healthy run.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PY="${PYTHON:-python3}"
-GATE="$ROOT/.github/workflows/ci-gate.yml"
+CI="$ROOT/.github/workflows/ci.yml"
 SCRIPT="$ROOT/scripts/check-ci-gate.py"
 
 echo "=== 1. the decision logic ==="
 "$PY" "$ROOT/scripts/test-ci-gate-paths.py"
 
 echo
-echo "=== 2. the gate workflow's structure ==="
+echo "=== 2. the gate's structure inside ci.yml ==="
 
-# ── It must run on EVERY pull request: no paths-ignore. ──────────────
-if grep -qE '^\s*paths-ignore:' "$GATE"; then
-  echo "  FAIL ci-gate.yml has a paths-ignore -- a docs-only PR would get no gate at all"
+# ── The gate must be a job of ci.yml. ──────────────────────────────
+if ! grep -qE '^\s*ci-gate:' "$CI"; then
+  echo "  FAIL the gate is not a job of ci.yml"
   exit 1
 fi
-echo "  ok   no paths-ignore: the gate runs on every pull request"
+echo "  ok   the gate is a job inside ci.yml"
 
-# ── It must be its own file, not a job inside ci.yml. ───────────────
-if grep -qE '^\s*ci-gate:' "$ROOT/.github/workflows/ci.yml"; then
-  echo "  FAIL the gate is a job inside ci.yml -- ci.yml's pull_request trigger has"
-  echo "       paths-ignore, so the gate would be skipped for docs-only PRs"
+# ── ci.yml must NOT skip itself for pull requests. ─────────────────
+# The whole point of moving the gate inside ci.yml is that ci.yml must
+# always start. If ci.yml has a paths-ignore on pull_request, a
+# docs-only PR produces NO run, and the required check is reported as
+# "Expected -- Waiting for status to be reported" forever.
+if awk '/^  pull_request:/{f=1;next} /^  [a-z_]+:/{f=0} f' "$CI" | grep -qE '^\s*paths-ignore:'; then
+  echo "  FAIL ci.yml's pull_request trigger has a paths-ignore -- a docs-only PR"
+  echo "       would get no CI run at all, and the gate would never be reported"
   exit 1
 fi
-echo "  ok   the gate is a separate workflow file, not a job in ci.yml"
+echo "  ok   ci.yml's pull_request trigger has no paths-ignore"
 
-# ── It must be the pull_request event, and it must NOT be
-#    pull_request_target on the PR's code with write permissions. ────
-if grep -qE '^\s*pull_request_target:' "$GATE"; then
-  echo "  FAIL ci-gate.yml uses pull_request_target -- unexpected; review the reasoning"
+# ── The gate must be the LAST job: it starts only after every job it
+#    needs has concluded, and it must come after the jobs it judges. ─
+GATE_LINE=$(grep -nE '^\s*ci-gate:$' "$CI" | cut -d: -f1)
+LAST_JOB=$(grep -nE '^  [a-z0-9_-]+:$' "$CI" | tail -1 | cut -d: -f1)
+if [ "$GATE_LINE" != "$LAST_JOB" ]; then
+  echo "  FAIL the gate job is at line $GATE_LINE but the last job is at $LAST_JOB"
+  echo "       -- the gate must be last, so it runs after every job it judges"
   exit 1
 fi
-echo "  ok   it runs on pull_request, not pull_request_target"
+echo "  ok   the gate is the last job in ci.yml"
 
-# ── Read-only permissions. A gate needs no write access. ────────────
-if grep -qE '^\s*(contents|packages|pull-requests|actions):\s*write' "$GATE"; then
-  echo "  FAIL ci-gate.yml grants a write permission -- the gate only reads"
+# ── The gate must name itself exactly "CI gate". ──────────────────
+# That string is the required status check in the branch protection
+# rule. Renaming the job would leave every open PR waiting on a check
+# that will never be reported.
+if ! grep -qE '^\s*name:\s*CI gate\s*$' "$CI"; then
+  echo "  FAIL no job is named exactly 'CI gate' -- that is the required check name"
   exit 1
 fi
-echo "  ok   read-only permissions"
+echo "  ok   the job is named exactly 'CI gate'"
 
-# ── The gate must never be cancelled. ───────────────────────────────
-if grep -qE 'cancel-in-progress:\s*true' "$GATE"; then
-  echo "  FAIL ci-gate.yml sets cancel-in-progress: true -- a cancelled gate reports nothing,"
-  echo "       which is the failure mode the gate exists to prevent"
+# ── The gate must run on always(). ────────────────────────────────
+# Without it, a FAILED job would skip the gate, and a skipped required
+# check is reported as "Expected -- Waiting for status to be reported":
+# the exact state the gate exists to prevent.
+if ! awk '/^\s*ci-gate:/{f=1} f && /^\s*if:\s*always\(\)\s*$/{found=1} f && /^\s*steps:/{exit} END{exit found?0:1}' "$CI"; then
+  echo "  FAIL the gate job does not run on always() -- a failed job would skip it,"
+  echo "       and a skipped required check reports nothing"
   exit 1
 fi
-echo "  ok   cancel-in-progress is false: the gate always reports"
+echo "  ok   the gate runs on always(): it reports even when a job failed"
 
-# ── The gate must WAIT for the CI run instead of judging it early. ──
-# The gate and ci.yml start together on the same event. Without a wait,
-# the gate reads a half-finished CI run (job conclusions are null) and
-# reports a FALSE FAILURE. A required check that goes red on a PR whose
-# CI then goes green teaches the owner to distrust the gate.
-if ! grep -q 'CI_GATE_WAIT_SECONDS' "$GATE"; then
-  echo "  FAIL ci-gate.yml does not pass CI_GATE_WAIT_SECONDS -- the gate would"
-  echo "       judge a CI run that is still running and report a false failure"
-  exit 1
-fi
-echo "  ok   the gate waits for the CI run to finish before judging it"
+# ── The gate must depend on every work job. ───────────────────────
+GATE_BLOCK=$(awk '/^\s*ci-gate:$/{f=1} f{print} f && /^\s*steps:$/{exit}' "$CI")
+NEEDS=$(echo "$GATE_BLOCK" | grep -oE 'needs:\s*\[.*\]' | head -1)
+for job in lint test a11y build build-web; do
+  if ! echo "$NEEDS" | grep -q "$job"; then
+    echo "  FAIL the gate does not need '$job' -- it would judge that job before it ran"
+    exit 1
+  fi
+done
+echo "  ok   the gate needs every work job: $NEEDS"
 
-# The wait must be SHORTER than the job timeout, or the runner is killed
-# before the gate can report a verdict -- and a killed gate reports
-# nothing, which is the failure mode the gate exists to prevent.
-WAIT_SECS="$(grep -oE 'CI_GATE_WAIT_SECONDS:\s*"[0-9]+"' "$GATE" | grep -oE '[0-9]+' | head -1)"
-TIMEOUT_MINS="$(grep -oE 'timeout-minutes:\s*[0-9]+' "$GATE" | grep -oE '[0-9]+' | head -1)"
-if [ -z "$WAIT_SECS" ] || [ -z "$TIMEOUT_MINS" ]; then
-  echo "  FAIL could not read CI_GATE_WAIT_SECONDS or timeout-minutes from ci-gate.yml"
+# ── The gate must NOT need `deploy`. ──────────────────────────────
+# `deploy` only runs on a push to main; on a pull request it is
+# skipped. Needing it would make the gate wait for a job that will
+# never run.
+if echo "$NEEDS" | grep -q 'deploy'; then
+  echo "  FAIL the gate needs 'deploy' -- that job is skipped on pull requests"
   exit 1
 fi
-if [ "$WAIT_SECS" -ge $(( TIMEOUT_MINS * 60 )) ]; then
-  echo "  FAIL the gate waits ${WAIT_SECS}s but the job timeout is ${TIMEOUT_MINS}min"
-  echo "       (${TIMEOUT_MINS}m = $(( TIMEOUT_MINS * 60 ))s) -- the runner would be killed"
-  echo "       before the gate reported, and a killed gate reports nothing"
+echo "  ok   the gate does not need 'deploy'"
+
+# ── There must be NO separate polling gate workflow. ──────────────
+if [ -f "$ROOT/.github/workflows/ci-gate.yml" ]; then
+  echo "  FAIL .github/workflows/ci-gate.yml still exists -- the polling gate is gone"
   exit 1
 fi
-echo "  ok   the wait (${WAIT_SECS}s) is shorter than the job timeout (${TIMEOUT_MINS}min)"
+echo "  ok   there is no separate polling gate workflow"
+
+# ── Nothing in the GATE may poll. ─────────────────────────────────
+# The whole point of the rebuild: the gate reads a FINISHED run once.
+# A sleep loop is the bug this PR exists to remove.
+#
+# The check is scoped to the gate's own script and to the gate's job
+# block. The deploy job's SSH steps sleep while they wait for a
+# container to come up, and that has nothing to do with the gate.
+if grep -nE '\bsleep\b|time\.sleep|CI_GATE_WAIT_SECONDS' "$SCRIPT" 2>/dev/null | grep -v ':[[:space:]]*#'; then
+  echo "  FAIL the gate script still sleeps or waits -- it must read the finished run once"
+  exit 1
+fi
+if echo "$GATE_BLOCK" | grep -nE '\bsleep\b|CI_GATE_WAIT_SECONDS' | grep -v ':#'; then
+  echo "  FAIL the gate job still sleeps or waits -- it must read the finished run once"
+  exit 1
+fi
+echo "  ok   the gate never sleeps: it reads the finished run once"
 
 # ── The gate must call the script, and the script must exist. ───────
-grep -q 'check-ci-gate.py' "$GATE" || { echo "  FAIL the workflow never calls check-ci-gate.py"; exit 1; }
+grep -q 'check-ci-gate.py' "$CI" || { echo "  FAIL ci.yml never calls check-ci-gate.py"; exit 1; }
 [ -f "$SCRIPT" ] || { echo "  FAIL scripts/check-ci-gate.py is missing"; exit 1; }
-echo "  ok   the workflow calls scripts/check-ci-gate.py, and it exists"
+echo "  ok   ci.yml calls scripts/check-ci-gate.py, and it exists"
+
+# ── The gate itself must need no write access. ────────────────────
+# The gate only READS the pull request and the workflow run.
+#
+# The workflow as a whole DOES need `packages: write`: the Docker build
+# jobs push images to ghcr.io, and the deploy job needs to read them.
+# So this check is scoped to the gate's own job block, not to the
+# workflow's top-level `permissions`.
+if echo "$GATE_BLOCK" | grep -qE '^\s*(permissions|contents|packages|pull-requests|actions):\s*write'; then
+  echo "  FAIL the gate job grants a write permission -- the gate only reads"
+  exit 1
+fi
+echo "  ok   the gate job grants itself no write permission"
+
+# The gate's step must not be given a write-scoped token beyond what
+# the workflow already has, and it must not push anything.
+if echo "$GATE_BLOCK" | grep -qE 'git push|gh release|gh pr merge|--admin'; then
+  echo "  FAIL the gate job writes to GitHub -- the gate only reads"
+  exit 1
+fi
+echo "  ok   the gate job only reads"
 
 # ── The gate must be the ONE required check, so the individual jobs
 #    must NOT also be required. This test asserts the repo does not
 #    mark individual jobs required via a ruleset file. ────────────────
-if [ -f "$ROOT/.github/rulesets/" ] && grep -rqiE 'required.*(Lint \+ typecheck|Tests \(vitest)' "$ROOT/.github/rulesets/" 2>/dev/null; then
+if [ -d "$ROOT/.github/rulesets/" ] && grep -rqiE 'required.*(Lint \+ typecheck|Tests \(vitest)' "$ROOT/.github/rulesets/" 2>/dev/null; then
   echo "  FAIL an individual CI job is marked required -- a docs-only PR would wait forever"
   exit 1
 fi

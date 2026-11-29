@@ -7,10 +7,9 @@ The repo has exactly ONE required status check, `CI gate`. It is a single
 check that the owner marks required, so that a pull request cannot show
 as "clean" when its CI never ran.
 
-That matters because of a real failure mode: `ci.yml` has
-`paths-ignore` for `**/*.md` and `.hermes/**`, so a DOCS-ONLY pull
-request produces NO `CI` workflow run at all. GitHub reports a missing
-required check as a PR that is still waiting -- but it does not
+That matters because of a real failure mode: a DOCS-ONLY pull request
+has nothing to build, so the heavy jobs are skipped. GitHub reports a
+missing required check as a PR that is still waiting -- but it does not
 distinguish "waiting for CI" from "CI will never run". A PR whose CI was
 never scheduled looks exactly like a PR whose CI is still going, and a
 reviewer who reads the branch protection screen can conclude the PR is
@@ -21,12 +20,12 @@ GitHub reports as "Expected -- Waiting for status to be reported". If
 anything in the repo ever reports a check run by that name without
 doing the work, the gate is satisfied by an empty shell.
 
-SO: ONE GATE, ONE RULE
------------------------
+SO: ONE GATE, TWO RULES
+------------------------
 The gate passes if EITHER:
 
-  1. Every CI job in the pull request's latest `CI` run PASSED
-     (`needs.*.result == 'success'`), OR
+  1. Every CI job that RAN on the pull request's head commit PASSED,
+     and no work job was SKIPPED; OR
 
   2. The pull request touches NOTHING that CI builds -- so CI was
      correctly skipped and there is nothing to wait for.
@@ -70,6 +69,25 @@ Everything else -- markdown, `docs/`, `.hermes/` -- is NOT built by CI.
 A pull request touching only those files correctly skips the pipeline,
 and rule 2 lets it through.
 
+NO POLLING
+----------
+This gate used to be a SEPARATE workflow that polled the Actions API for
+up to eight minutes, waiting for the CI run to finish. That was the wrong
+shape:
+
+  * PR CI routinely takes seven to nine minutes, so the wait expired
+    DURING a normal run and the gate reported a FAILURE for a PR whose
+    CI then went green. A required check that reports red for a healthy
+    PR trains the owner to distrust it, which is worse than no gate.
+  * Every one of those waits billed CI minutes.
+  * It could only ever be as good as its deadline.
+
+The gate is now the LAST JOB inside `ci.yml`. GitHub guarantees a job
+starts only after every job it `needs` has finished, so by the time this
+runs, every other job in the run has a terminal conclusion. There is
+nothing to wait for, so there is nothing to poll: the gate reads the
+finished run ONCE.
+
 EXIT CODES
 ----------
     0  the gate passes
@@ -83,13 +101,12 @@ import json
 import os
 import subprocess
 import sys
-import time
 
 # Paths that CI builds, tests, or gates on. A pull request touching
 # only files OUTSIDE these is a docs-only pull request: CI correctly
 # skipped it, and there is nothing to wait for.
 #
-# Kept in sync with ci.yml by scripts/test-ci-gate-paths.sh.
+# Kept in sync with ci.yml by scripts/test-ci-gate-paths.py.
 CI_BUILT_PATHS = (
     "apps/api/",
     "apps/web/",
@@ -113,6 +130,36 @@ CI_BUILT_FILES = (
     "Dockerfile",
     "apps/api/Dockerfile",
     "apps/web/Dockerfile",
+)
+
+# The jobs of `ci.yml` that do the real work. The gate judges THESE.
+#
+# `changes` is not in the list: it is the job that DECIDES whether the
+# others should run, so it always runs and it always succeeds. The gate
+# is not in the list either -- it is this job.
+#
+# `deploy` is not in the list: it only runs on a push to main, and by
+# the time it runs the gate has already concluded.
+CI_WORK_JOBS = (
+    "Lint + typecheck",
+    "Tests (vitest + postgis)",
+    "Accessibility gate (axe)",
+    "Docker build (gustale-api)",
+)
+
+# Job names that are matched by PREFIX rather than exactly.
+#
+# The web build is a matrix job: `name: Docker build
+# (gustale-web-${{ matrix.image }})`. GitHub RENDERS the matrix value,
+# so the job on the wire is called `Docker build (gustale-web-geo)` --
+# and adding a second domain would add a second job name. Matching the
+# prefix means the gate judges every web variant without having to be
+# edited when the matrix grows.
+#
+# A prefix match only counts a job that actually ran: a job that is
+# absent from the run is a failure, not a pass.
+CI_WORK_JOB_PREFIXES = (
+    "Docker build (gustale-web-",
 )
 
 
@@ -144,50 +191,6 @@ def gh(*args: str) -> str:
             f"gh {' '.join(args)} failed ({result.returncode}): {result.stderr.strip()}"
         )
     return result.stdout
-
-
-def check_run_for_pr(pr_number: int) -> dict | None:
-    """Return the latest `CI gate` check run on the PR's head, or None.
-
-    NOTE: the gate's own check run is this job. When the gate runs, its
-    check run does not exist yet, so this normally returns None. It is
-    kept for the case where a RE-RUN of the gate (or a second gate
-    workflow) is evaluated.
-    """
-    try:
-        raw = gh(
-            "pr", "view", str(pr_number),
-            "--json", "headRefOid,statusCheckRollup",
-        )
-    except RuntimeError as exc:
-        print(f"ERROR: {exc}")
-        return None
-
-    data = json.loads(raw)
-    rollup = data.get("statusCheckRollup") or []
-    for entry in rollup:
-        # `gh pr view --json statusCheckRollup` gives a list of check
-        # runs (and/or statuses). We want the one named "CI gate".
-        if entry.get("name") != "CI gate":
-            continue
-        # A completed check run carries `__typename: CheckRun` and a
-        # `conclusion`. A status carries `state`.
-        if "conclusion" in entry:
-            return {
-                "kind": "check_run",
-                "conclusion": entry.get("conclusion"),
-                "status": entry.get("status"),
-                "headRefOid": data.get("headRefOid"),
-                "detailsUrl": entry.get("detailsUrl"),
-            }
-        return {
-            "kind": "status",
-            "conclusion": entry.get("state"),
-            "status": entry.get("status"),
-            "headRefOid": data.get("headRefOid"),
-            "detailsUrl": entry.get("detailsUrl"),
-        }
-    return None
 
 
 def head_sha_of(pr_number: int) -> str:
@@ -239,73 +242,6 @@ def jobs_of(run_id: int) -> list[dict]:
         return []
 
 
-def wait_for_ci_to_finish(head_sha: str, deadline_seconds: int = 600) -> dict | None:
-    """The CI run for this head SHA, WAITING for it to finish if needed.
-
-    WHY THIS WAITS
-    --------------
-    The gate and `ci.yml` start at the same time, on the same event.
-    Without this wait, the gate routinely reads a CI run whose jobs are
-    still `in_progress` -- their `conclusion` is null -- and would call
-    that a FAILURE. That is a false failure: the PR is not broken, the
-    gate simply looked too early. A required check that reports red for
-    a PR whose CI then goes green trains the owner to distrust the gate,
-    which is worse than having no gate.
-
-    So the gate waits for the CI run to reach a terminal state, and then
-    judges it. It does not guess, and it does not skip the wait.
-
-    The wait is BOUNDED. A CI run that is still going when the deadline
-    passes is reported as a failure with the reason stated plainly --
-    "CI was still running" -- because a check that never concludes is
-    exactly the "waiting forever" state this gate exists to prevent.
-
-    The deadline must be shorter than the workflow job's own
-    `timeout-minutes`, so the gate concludes before the runner is
-    killed. `ci-gate.yml` gives the job 10 minutes; the default wait
-    here is 600s, and the workflow passes an explicit smaller value so
-    the gate always reports its verdict.
-    """
-    run = ci_run_for_head(head_sha)
-    if run is None:
-        return None
-
-    deadline = time.monotonic() + deadline_seconds
-    # The first sighting, so the report can say what it waited for.
-    announced = False
-
-    while True:
-        status = run.get("status")
-        if status != "in_progress" and status != "queued" and status != "waiting" \
-                and status != "requested" and status != "pending":
-            return run
-
-        if not announced:
-            print()
-            print(f"    CI run {run.get('databaseId')} is still {status}.")
-            print("    Waiting for it to finish before judging it.")
-            print("    (A CI run that is still going is not a failing CI.)")
-            announced = True
-
-        if time.monotonic() >= deadline:
-            return run
-
-        time.sleep(20)
-        refreshed = ci_run_for_head(head_sha)
-        if refreshed is None:
-            # The run disappeared from the list (rare). Keep what we have.
-            return run
-        run = refreshed
-
-
-def _branch(pr_number: int) -> str:
-    try:
-        raw = gh("pr", "view", str(pr_number), "--json", "headRefName")
-        return json.loads(raw).get("headRefName", "")
-    except RuntimeError:
-        return ""
-
-
 def changed_files(pr_number: int) -> list[str]:
     """The files the PR changed, via the GitHub API."""
     try:
@@ -325,6 +261,51 @@ def changed_files(pr_number: int) -> list[str]:
     return [entry.get("filename", "") for entry in payload]
 
 
+def judge_jobs(jobs: list[dict]) -> list[str]:
+    """The work jobs that did not pass. An empty list means the run passed.
+
+    A PURE function of the run's job list, so it can be tested without
+    GitHub. `scripts/test-ci-gate-paths.py` calls it with fabricated job
+    lists to prove that a FAILED job, a SKIPPED job, a CANCELLED job
+    and an ABSENT job each fail the gate -- and that a failed DEPLOY
+    job does not, because the deploy job is skipped on every pull
+    request and is not one of the jobs the gate judges.
+    """
+    by_name: dict[str, dict] = {job.get("name", ""): job for job in jobs}
+
+    failed: list[str] = []
+    for name in CI_WORK_JOBS:
+        job = by_name.get(name)
+        if job is None:
+            # The job is not in the run at all. For a code PR that is a
+            # hole in the pipeline, not a pass.
+            failed.append(f"{name} (absent from the run)")
+            continue
+        conclusion = job.get("conclusion")
+        # A work job that was SKIPPED on a code PR did NOT pass -- it did
+        # not run at all. `skipped` is GitHub's own word for that, and a
+        # required check that accepts "this did not run" as a pass is the
+        # empty shell this gate exists to prevent.
+        #
+        # The deploy job is skipped on every pull request by design and is
+        # not in CI_WORK_JOBS, so it does not trip this.
+        if conclusion not in ("success", "neutral"):
+            failed.append(f"{name} ({conclusion or job.get('status')})")
+
+    # The prefix-matched jobs (the web build matrix).
+    for prefix in CI_WORK_JOB_PREFIXES:
+        matching = [n for n in by_name if n.startswith(prefix)]
+        if not matching:
+            failed.append(f"{prefix}...) (absent from the run)")
+            continue
+        for name in matching:
+            conclusion = by_name[name].get("conclusion")
+            if conclusion not in ("success", "neutral"):
+                failed.append(f"{name} ({conclusion or by_name[name].get('status')})")
+
+    return failed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr_number", type=int, help="the pull request number")
@@ -332,16 +313,6 @@ def main() -> int:
         "--event",
         default=os.environ.get("GITHUB_EVENT_NAME", ""),
         help="the workflow's event name (used only for the report)",
-    )
-    parser.add_argument(
-        "--wait-seconds",
-        type=int,
-        default=int(os.environ.get("CI_GATE_WAIT_SECONDS", "480")),
-        help=(
-            "how long to wait for the CI run to finish before judging it. "
-            "Must be shorter than the workflow job's timeout-minutes, so "
-            "the gate concludes before the runner is killed."
-        ),
     )
     args = parser.parse_args()
 
@@ -382,30 +353,46 @@ def main() -> int:
     head_sha = head_sha_of(pr_number)
     print(f"    head sha: {head_sha or '(unknown)'}")
 
-    run = wait_for_ci_to_finish(head_sha, deadline_seconds=args.wait_seconds)
+    run = ci_run_for_head(head_sha)
     if run is None:
         print()
         print("FAIL: there is NO `CI` workflow run for this pull request's head commit.")
         print("      The PR touches code CI builds, so a CI result is required.")
-        print("      If CI is still starting, wait for it. If CI never started,")
-        print("      the workflow did not trigger for this PR -- that is a bug,")
-        print("      not a green PR.")
+        print("      If CI never started, the workflow did not trigger for this PR")
+        print("      -- that is a bug, not a green PR.")
         return 1
 
     run_id = run.get("databaseId")
     print(f"    CI run: {run_id}  status={run.get('status')} conclusion={run.get('conclusion')}")
 
-    # The wait is bounded. If the run is still going, the gate must still
-    # conclude -- a required check that never concludes is the "waiting
-    # forever" state this gate exists to prevent.
-    if run.get("status") in ("in_progress", "queued", "waiting", "requested", "pending"):
+    if not isinstance(run_id, int):
+        # `databaseId` is always an integer in the API's response. If it
+        # is not, the payload is not what we think it is, and guessing a
+        # run id would judge the WRONG run.
         print()
-        print(f"FAIL: CI run {run_id} was STILL RUNNING when the gate's wait expired.")
-        print("      The PR touches code CI builds, so every CI job must pass.")
-        print("      The gate waited for the CI run and it had not finished.")
-        print("      This is reported as a failure rather than left pending on")
-        print("      purpose: a required check that never concludes is the very")
-        print("      state this gate exists to prevent.")
+        print("FAIL: the CI run has no database id, so its jobs cannot be read.")
+        print("      Refusing to judge a run I cannot identify.")
+        return 1
+
+    # The gate is a JOB of this run, and GitHub does not start a job
+    # until every job it `needs` has concluded. So by the time this
+    # runs, every work job has a terminal conclusion -- there is
+    # nothing to wait for, and nothing is polled.
+    #
+    # The run's own status being "in_progress" here is EXPECTED: the
+    # gate job itself is still running, and that is what keeps the run
+    # in_progress. What matters is the CONCLUSION of the jobs.
+    #
+    # A run that has not STARTED is a different thing entirely: the gate
+    # cannot be running inside a run that has not started, so that means
+    # something is wrong with the workflow.
+    if run.get("status") in ("queued", "waiting", "requested", "pending"):
+        print()
+        print(f"FAIL: CI run {run_id} has not started (status={run.get('status')}).")
+        print("      The gate is a job OF that run, so it cannot be running")
+        print("      while the run is still queued. Something is wrong with")
+        print("      the workflow, and the gate will not judge a run whose")
+        print("      jobs it cannot see.")
         return 1
 
     jobs = jobs_of(run_id)
@@ -419,29 +406,30 @@ def main() -> int:
         return 1
 
     print("    jobs:")
-    failed = []
+    by_name: dict[str, dict] = {}
     for job in jobs:
         conclusion = job.get("conclusion")
+        status = job.get("status")
         name = job.get("name", "")
-        print(f"       {conclusion or job.get('status'):9s} {name}")
-        # A job that did not succeed. `skipped` is NOT a failure: the
-        # Deploy job is skipped on every pull request by design, and
-        # GitHub reports a skipped job as SUCCESS anyway.
-        if conclusion not in ("success", "skipped", "neutral"):
-            failed.append(f"{name} ({conclusion or job.get('status')})")
+        by_name[name] = job
+        print(f"       {(conclusion or status or '?'):9s} {name}")
+
+    failed = judge_jobs(jobs)
 
     if failed:
         print()
         print(f"FAIL: {len(failed)} job(s) in CI run {run_id} did not pass:")
         for name in failed:
             print(f"        {name}")
-        print("      The PR touches code CI builds, so every CI job must pass.")
+        print("      The PR touches code CI builds, so every CI job must run")
+        print("      and pass. A job that was SKIPPED did not pass -- it did")
+        print("      not run at all.")
         return 1
 
     print()
-    print(f"PASS (rule 1): every job in CI run {run_id} passed.")
+    print(f"PASS (rule 1): every job in CI run {run_id} ran and passed.")
     print("     The PR touches code CI builds, and CI ran on this exact head commit")
-    print("     with no failures.")
+    print("     with no failures and no skipped work job.")
     return 0
 
 

@@ -12,9 +12,24 @@ on:
       - '**/*.md'
   pull_request:
     branches: [main]
-    paths-ignore:
-      - '.hermes/**'
-      - '**/*.md'
+    # NO paths-ignore here, and that is the point of the rebuild.
+    #
+    # `ci.yml` used to skip itself for markdown-only changes, so a
+    # docs-only PR produced NO CI run at all. That is fine for the
+    # PIPELINE (nothing to build), but it was fatal for the GATE: the
+    # gate was a separate workflow, and a required check with no
+    # corresponding run is a check GitHub reports as "Expected --
+    # Waiting for status to be reported" FOREVER. The PR looked like it
+    # was still waiting for CI that would never come.
+    #
+    # Now the gate is the LAST JOB of this workflow, so the workflow
+    # must always start. The `changes` job below decides whether the
+    # heavy jobs are worth running, and the docs-only case still
+    # finishes in about a minute -- it just does not build the images.
+    #
+    # The push-to-main trigger KEEPS its paths-ignore: a docs-only
+    # commit on main has nothing to build and nothing to deploy, and
+    # the deploy job would just rebuild the same images.
   # A MANUAL RUN.
   #
   # Why this exists: on 2026-11-11 the squash merge of PR #229 landed on
@@ -107,11 +122,97 @@ env:
   NODE_ENV: test
 
 jobs:
+  # ─── Job 0: what changed? ──────────────────────────────────────────
+  #
+  # WHY THIS JOB EXISTS
+  # -------------------
+  # The gate is the LAST job of this workflow, so the workflow must
+  # always start. But a docs-only pull request has nothing to build:
+  # running the whole pipeline for a README change burns seven to nine
+  # CI minutes to prove that nothing changed.
+  #
+  # So this job answers one question -- "does this PR touch anything CI
+  # builds?" -- and every heavy job asks it before starting. The
+  # docs-only case then finishes in about a minute: this job, then the
+  # gate.
+  #
+  # The path list here is the SAME list the gate uses
+  # (scripts/check-ci-gate.py's CI_BUILT_PATHS / CI_BUILT_FILES), and
+  # scripts/test-ci-gate-paths.py asserts that they agree. If they
+  # drift, the gate would judge a run whose jobs did not run -- so the
+  # test fails instead.
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history: the classification needs the merge base, not
+          # just the tip.
+          fetch-depth: 0
+
+      - name: Classify the changed paths
+        id: classify
+        run: |
+          set -euo pipefail
+
+          # The merge base is what the PR would land on. Comparing
+          # against it is what "what does this PR change" means.
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.event.pull_request.head.sha }}"
+
+          if [ -z "$base" ] || [ "$base" = "null" ]; then
+            base=$(git rev-parse HEAD~1 2>/dev/null || git rev-parse HEAD)
+          fi
+          if [ -z "$head" ] || [ "$head" = "null" ]; then
+            head=$(git rev-parse HEAD)
+          fi
+
+          changed=$(git diff --name-only "$base...$head" || true)
+          echo "changed files:"
+          echo "$changed" | sed 's/^/  /'
+
+          # The same list the gate uses. Kept in sync by
+          # scripts/test-ci-gate-paths.py.
+          docs_only=true
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              apps/api/*|apps/web/*|packages/db/*|packages/ui/*|packages/sourcing/*|scripts/*|db/*|.github/workflows/*)
+                docs_only=false ;;
+              pnpm-lock.yaml|pnpm-workspace.yaml|package.json|tsconfig.json|vitest.config.ts|playwright.config.ts|Dockerfile|apps/api/Dockerfile|apps/web/Dockerfile)
+                docs_only=false ;;
+            esac
+          done <<< "$changed"
+
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          echo "=> docs_only=$docs_only"
+
+      # The CI gate's own tests run HERE, in the one job that always
+      # runs.
+      #
+      # The gate is the ONE required status check, so its decision logic
+      # and its structure must be proven on every pull request. The lint
+      # job is skipped for a docs-only PR, and a skipped job proves
+      # nothing -- so the gate's tests live in the job that cannot be
+      # skipped.
+      #
+      # This is also the natural place for them: the tests assert that
+      # the `changes` job's path list and the gate's path list agree,
+      # and this job IS the `changes` job.
+      - name: The CI gate's own tests
+        run: bash scripts/test-ci-gate.sh
+
   # ─── Job 1: Lint + typecheck ───────────────────────────────────────
   lint:
     name: Lint + typecheck
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -195,12 +296,12 @@ jobs:
         run: bash scripts/test-check-workflow-value-length.sh
 
       # The CI gate's own tests. The gate is the ONE required check, so
-      # its decision logic must be proven on every PR -- including the
-      # docs-only PRs, where this job is one of the few that runs.
+      # its decision logic must be proven on every PR.
       #
-      # This asserts the gate's DECISION (which PRs get rule 2) and its
-      # STRUCTURE (it is a separate workflow file with no paths-ignore,
-      # read-only permissions, and never cancelled).
+      # These also run in the `changes` job above, which is the job
+      # that ALWAYS runs: the lint job is skipped for a docs-only pull
+      # request, and a skipped job reports no evidence. The gate's own
+      # tests must not be among the things a docs-only PR skips.
       - name: The CI gate's own tests
         run: bash scripts/test-ci-gate.sh
 
@@ -620,6 +721,8 @@ jobs:
   test:
     name: Tests (vitest + postgis)
     runs-on: ubuntu-24.04
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
     timeout-minutes: 15
 
     services:
@@ -1827,7 +1930,8 @@ jobs:
     name: Accessibility gate (axe)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    needs: [lint]
+    needs: [changes, lint]
+    if: needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -1885,7 +1989,8 @@ jobs:
     name: Docker build (gustale-api)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    needs: [lint, test]  # only build once code passes
+    needs: [changes, lint, test]  # only build once code passes
+    if: needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -1963,7 +2068,8 @@ jobs:
     name: Docker build (gustale-web-${{ matrix.image }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    needs: [lint, test]  # only build once code passes
+    needs: [changes, lint, test]  # only build once code passes
+    if: needs.changes.outputs.docs_only != 'true'
     strategy:
       fail-fast: false  # let the other domain's build finish even if one fails
       matrix:
@@ -3023,3 +3129,69 @@ jobs:
               -d disable_web_page_preview=true \
               --data-urlencode "text=${MSG}" \
               --max-time 10 || echo "::warning::Telegram notification failed (non-fatal)"
+  # ─── The gate: the ONE required status check ──────────────────────
+  #
+  # WHY THE GATE IS HERE, INSIDE ci.yml
+  # -----------------------------------
+  # The gate used to be a SEPARATE workflow (.github/workflows/ci-gate.yml)
+  # that POLLED the Actions API for up to eight minutes, waiting for this
+  # workflow's run to finish. Three things were wrong with that:
+  #
+  #   1. PR CI routinely takes seven to nine minutes, so the wait expired
+  #      DURING a normal run and the gate reported a FAILURE for a pull
+  #      request whose CI then went green. A required check that reports
+  #      red for a healthy PR teaches the owner to distrust it, which is
+  #      worse than having no gate at all.
+  #   2. Every one of those waits billed CI minutes.
+  #   3. It could only ever be as good as its deadline.
+  #
+  # The fix is not a longer timeout. It is to stop waiting: this gate is
+  # now the LAST JOB of the same workflow, and GitHub does not start a
+  # job until every job it `needs` has reached a terminal conclusion.
+  # So by the time this job starts, every work job has finished, and
+  # there is NOTHING TO POLL. The gate reads the finished run once.
+  #
+  # The job name is the check name. It must stay EXACTLY "CI gate",
+  # because that is the string the branch protection rule requires.
+  # Renaming it would leave every open pull request waiting on a check
+  # that will never be reported again.
+  ci-gate:
+    name: CI gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # The gate READS two things: the pull request (its changed files)
+    # and the workflow run (its jobs' conclusions). It needs
+    # `pull-requests: read` and `actions: read` for that.
+    #
+    # Job-level permissions REPLACE the workflow's top-level grant for
+    # this job, so the gate gets exactly what it needs and no more --
+    # it does NOT inherit `packages: write`, which the Docker build
+    # jobs need and the gate does not.
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    # Every work job is in `needs`, so this job starts only after all of
+    # them have concluded -- success or failure or skip.
+    #
+    # `always()` so the gate still runs (and still reports a verdict)
+    # when one of them FAILED. Without it, a failed job would skip the
+    # gate, and a skipped required check is reported as "Expected --
+    # Waiting for status to be reported" -- the exact state this gate
+    # exists to prevent.
+    #
+    # `deploy` is deliberately NOT in `needs`: it only runs on a push to
+    # main, and on a pull request it is skipped. Including it would make
+    # the gate wait for a job that will never run.
+    needs: [changes, lint, test, a11y, build, build-web]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Judge the CI result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 scripts/check-ci-gate.py "${{ github.event.pull_request.number || 0 }}"
