@@ -12,9 +12,24 @@ on:
       - '**/*.md'
   pull_request:
     branches: [main]
-    paths-ignore:
-      - '.hermes/**'
-      - '**/*.md'
+    # NO paths-ignore here, and that is the point of the rebuild.
+    #
+    # `ci.yml` used to skip itself for markdown-only changes, so a
+    # docs-only PR produced NO CI run at all. That is fine for the
+    # PIPELINE (nothing to build), but it was fatal for the GATE: the
+    # gate was a separate workflow, and a required check with no
+    # corresponding run is a check GitHub reports as "Expected --
+    # Waiting for status to be reported" FOREVER. The PR looked like it
+    # was still waiting for CI that would never come.
+    #
+    # Now the gate is the LAST JOB of this workflow, so the workflow
+    # must always start. The `changes` job below decides whether the
+    # heavy jobs are worth running, and the docs-only case still
+    # finishes in about a minute -- it just does not build the images.
+    #
+    # The push-to-main trigger KEEPS its paths-ignore: a docs-only
+    # commit on main has nothing to build and nothing to deploy, and
+    # the deploy job would just rebuild the same images.
   # A MANUAL RUN.
   #
   # Why this exists: on 2026-11-11 the squash merge of PR #229 landed on
@@ -107,11 +122,97 @@ env:
   NODE_ENV: test
 
 jobs:
+  # ─── Job 0: what changed? ──────────────────────────────────────────
+  #
+  # WHY THIS JOB EXISTS
+  # -------------------
+  # The gate is the LAST job of this workflow, so the workflow must
+  # always start. But a docs-only pull request has nothing to build:
+  # running the whole pipeline for a README change burns seven to nine
+  # CI minutes to prove that nothing changed.
+  #
+  # So this job answers one question -- "does this PR touch anything CI
+  # builds?" -- and every heavy job asks it before starting. The
+  # docs-only case then finishes in about a minute: this job, then the
+  # gate.
+  #
+  # The path list here is the SAME list the gate uses
+  # (scripts/check-ci-gate.py's CI_BUILT_PATHS / CI_BUILT_FILES), and
+  # scripts/test-ci-gate-paths.py asserts that they agree. If they
+  # drift, the gate would judge a run whose jobs did not run -- so the
+  # test fails instead.
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history: the classification needs the merge base, not
+          # just the tip.
+          fetch-depth: 0
+
+      - name: Classify the changed paths
+        id: classify
+        run: |
+          set -euo pipefail
+
+          # The merge base is what the PR would land on. Comparing
+          # against it is what "what does this PR change" means.
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.event.pull_request.head.sha }}"
+
+          if [ -z "$base" ] || [ "$base" = "null" ]; then
+            base=$(git rev-parse HEAD~1 2>/dev/null || git rev-parse HEAD)
+          fi
+          if [ -z "$head" ] || [ "$head" = "null" ]; then
+            head=$(git rev-parse HEAD)
+          fi
+
+          changed=$(git diff --name-only "$base...$head" || true)
+          echo "changed files:"
+          echo "$changed" | sed 's/^/  /'
+
+          # The same list the gate uses. Kept in sync by
+          # scripts/test-ci-gate-paths.py.
+          docs_only=true
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              apps/api/*|apps/web/*|packages/db/*|packages/ui/*|packages/sourcing/*|scripts/*|db/*|.github/workflows/*)
+                docs_only=false ;;
+              pnpm-lock.yaml|pnpm-workspace.yaml|package.json|tsconfig.json|vitest.config.ts|playwright.config.ts|Dockerfile|apps/api/Dockerfile|apps/web/Dockerfile)
+                docs_only=false ;;
+            esac
+          done <<< "$changed"
+
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          echo "=> docs_only=$docs_only"
+
+      # The CI gate's own tests run HERE, in the one job that always
+      # runs.
+      #
+      # The gate is the ONE required status check, so its decision logic
+      # and its structure must be proven on every pull request. The lint
+      # job is skipped for a docs-only PR, and a skipped job proves
+      # nothing -- so the gate's tests live in the job that cannot be
+      # skipped.
+      #
+      # This is also the natural place for them: the tests assert that
+      # the `changes` job's path list and the gate's path list agree,
+      # and this job IS the `changes` job.
+      - name: The CI gate's own tests
+        run: bash scripts/test-ci-gate.sh
+
   # ─── Job 1: Lint + typecheck ───────────────────────────────────────
   lint:
     name: Lint + typecheck
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -180,6 +281,75 @@ jobs:
       - name: The retired-host guard
         run: python3 scripts/check-no-legacy-recipes-domain.py
 
+      # ── THE DISH REDIRECTS ─────────────────────────────────────────
+      #
+      # A dish merge retires a slug. Every inbound link to that slug --
+      # a search result, a bookmark, another site's link -- becomes a
+      # 404 unless a redirect carries it to the surviving page. The
+      # identity audit (docs/IDENTITY-AUDIT-2026-11-29.md) makes this
+      # the FIRST condition of any merge, and until now there was no
+      # mechanism to satisfy it: no dish_redirects table, no
+      # merged_into column, no redirect route.
+      #
+      # These three steps are that mechanism's guard rails. Together
+      # they prove:
+      #
+      #   1. the MAP is valid (one hop, no self-redirect, valid slug
+      #      shape) and the generated nginx block matches it exactly --
+      #      so a rule can never drift away from the map it came from;
+      #   2. the RULES actually work in a real nginx (a real 301, the
+      #      locale carried across, the query string kept, a longer
+      #      slug not caught);
+      #   3. the redirect AGREES WITH THE BUILT SITE -- the target has
+      #      a page and the retired slug does not -- so a merge and its
+      #      redirect cannot be applied apart from each other.
+      #
+      # Step 1 is a REGENERATE-AND-DIFF, not a substring grep. The
+      # old `--check` asked "is this one line present?", which passes
+      # when the block has drifted -- a changed target, a deleted rule.
+      # The check now regenerates the block and compares it to the
+      # file, and reports the difference if there is one.
+      - name: The dish redirects are in step with the map
+        run: node apps/web/scripts/generate-redirect-rules.mjs --check
+
+      # The redirect RULES, against a real nginx.
+      #
+      # A redirect that is written down and never exercised is a
+      # redirect that does not work. This starts a throwaway nginx in
+      # Docker, points it at the repo's own config, and exercises every
+      # rule -- against the nginx version that actually serves
+      # production.
+      #
+      # It is not hypothetical: the first version of the locale rule
+      # used `[a-z]{2}`, and nginx's CONFIG parser -- not PCRE2 --
+      # reads `{` as the start of a block, so the container refused to
+      # start. And the rule as first written put the slash INSIDE the
+      # locale group, which made it match nothing at all: a silent
+      # no-op that looked like a missing page. Neither is visible by
+      # reading the config.
+      - name: The dish redirects work in a real nginx
+        run: bash scripts/verify-dish-redirects.sh
+
+      # The dish redirect MAP and the GENERATOR, as unit tests.
+      #
+      # The nginx test above proves the rules WORK. This proves the
+      # map cannot be written in a way that breaks them: a
+      # self-redirect, a chain, a slug with a regex metacharacter in
+      # it, a duplicated source, a commented-out pair that the parser
+      # would otherwise read as a live one.
+      #
+      # Each of those is a production failure that looks fine in the
+      # file, and a generator that REFUSES to produce a block for a bad
+      # map is the only thing that stops them.
+      - name: The dish redirect map's own tests
+        run: node --test apps/web/scripts/test-dish-redirects.mjs
+
+      # The redirect and the BUILT SITE must agree.
+      #
+      # This one needs the built site, so it runs in the a11y job
+      # (which builds the geo site) rather than here. The lint job has
+      # no build.
+
       # GitHub rejects a workflow VALUE that carries a `${{ }}` expression
       # and is longer than 21,000 characters. The rejection is silent: the
       # file is accepted, the push succeeds, and the Actions run is
@@ -193,6 +363,16 @@ jobs:
 
       - name: Test the workflow-value length guard
         run: bash scripts/test-check-workflow-value-length.sh
+
+      # The CI gate's own tests. The gate is the ONE required check, so
+      # its decision logic must be proven on every PR.
+      #
+      # These also run in the `changes` job above, which is the job
+      # that ALWAYS runs: the lint job is skipped for a docs-only pull
+      # request, and a skipped job reports no evidence. The gate's own
+      # tests must not be among the things a docs-only PR skips.
+      - name: The CI gate's own tests
+        run: bash scripts/test-ci-gate.sh
 
       # Seed-data content gate (no DB). SEED_ALLOW_ORPHANS=1 until the
       # dangling DISH_RELATIONS / DISH_LINEAGES cleanup pass — remove the
@@ -610,6 +790,8 @@ jobs:
   test:
     name: Tests (vitest + postgis)
     runs-on: ubuntu-24.04
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
     timeout-minutes: 15
 
     services:
@@ -824,6 +1006,8 @@ jobs:
             db/migrations/gus-224-relations-option-b.sql
             db/migrations/gus-227-preparation-method-names.sql
             db/migrations/gus-238-journey-editorial-fields.sql
+            db/migrations/gus-243-dish-depth-tables.sql
+            db/migrations/gus-244-journey-sources-required.sql
             db/migrations/gus-242-seed-countries.sql
             db/migrations/gus-242-seed-country-names.sql
             db/migrations/gus-242-seed-cuisines.sql
@@ -1817,7 +2001,8 @@ jobs:
     name: Accessibility gate (axe)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    needs: [lint]
+    needs: [changes, lint]
+    if: needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -1856,6 +2041,27 @@ jobs:
           PUBLIC_DOMAIN=geo PUBLIC_API_BASE=http://127.0.0.1:8742 \
             pnpm --filter @gustale/web run build:geo
 
+      # THE DISH REDIRECTS MUST AGREE WITH THE BUILT SITE.
+      #
+      # The redirect map says a retired slug moved to a surviving one.
+      # This checks that the BUILT SITE agrees:
+      #
+      #   - the target HAS a page (in some locale). A redirect to a
+      #     page that does not exist sends the reader to a 404, and
+      #     tells the search engine the real page is gone too.
+      #   - the retired slug has NO page (in ANY locale). If it still
+      #     has one, the redirect shadows it -- so the merge and the
+      #     redirect were not applied together.
+      #
+      # Both are the same mistake seen from two sides, and both are
+      # invisible until someone merges a dish without its redirect.
+      #
+      # It runs here because this job has the built site. The lint job
+      # checks the map and the rules; this one checks them against what
+      # was actually built.
+      - name: The dish redirects agree with the built site
+        run: node apps/web/scripts/check-dish-redirects-dist.mjs apps/web/dist
+
       - name: Run the axe gate
         run: pnpm run a11y:gate
 
@@ -1875,7 +2081,8 @@ jobs:
     name: Docker build (gustale-api)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    needs: [lint, test]  # only build once code passes
+    needs: [changes, lint, test]  # only build once code passes
+    if: needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -1953,7 +2160,8 @@ jobs:
     name: Docker build (gustale-web-${{ matrix.image }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    needs: [lint, test]  # only build once code passes
+    needs: [changes, lint, test]  # only build once code passes
+    if: needs.changes.outputs.docs_only != 'true'
     strategy:
       fail-fast: false  # let the other domain's build finish even if one fails
       matrix:
@@ -3013,3 +3221,91 @@ jobs:
               -d disable_web_page_preview=true \
               --data-urlencode "text=${MSG}" \
               --max-time 10 || echo "::warning::Telegram notification failed (non-fatal)"
+  # ─── The gate: the ONE required status check ──────────────────────
+  #
+  # WHY THE GATE IS HERE, INSIDE ci.yml
+  # -----------------------------------
+  # The gate used to be a SEPARATE workflow (.github/workflows/ci-gate.yml)
+  # that POLLED the Actions API for up to eight minutes, waiting for this
+  # workflow's run to finish. Three things were wrong with that:
+  #
+  #   1. PR CI routinely takes seven to nine minutes, so the wait expired
+  #      DURING a normal run and the gate reported a FAILURE for a pull
+  #      request whose CI then went green. A required check that reports
+  #      red for a healthy PR teaches the owner to distrust it, which is
+  #      worse than having no gate at all.
+  #   2. Every one of those waits billed CI minutes.
+  #   3. It could only ever be as good as its deadline.
+  #
+  # The fix is not a longer timeout. It is to stop waiting: this gate is
+  # now the LAST JOB of the same workflow, and GitHub does not start a
+  # job until every job it `needs` has reached a terminal conclusion.
+  # So by the time this job starts, every work job has finished, and
+  # there is NOTHING TO POLL. The gate reads the finished run once.
+  #
+  # The job name is the check name. It must stay EXACTLY "CI gate",
+  # because that is the string the branch protection rule requires.
+  # Renaming it would leave every open pull request waiting on a check
+  # that will never be reported again.
+  ci-gate:
+    name: CI gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # The gate READS two things: the pull request (its changed files)
+    # and the workflow run (its jobs' conclusions). It needs
+    # `pull-requests: read` and `actions: read` for that.
+    #
+    # Job-level permissions REPLACE the workflow's top-level grant for
+    # this job, so the gate gets exactly what it needs and no more --
+    # it does NOT inherit `packages: write`, which the Docker build
+    # jobs need and the gate does not.
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    # Every work job is in `needs`, so this job starts only after all of
+    # them have concluded -- success or failure or skip.
+    #
+    # `always()` so the gate still runs (and still reports a verdict)
+    # when one of them FAILED. Without it, a failed job would skip the
+    # gate, and a skipped required check is reported as "Expected --
+    # Waiting for status to be reported" -- the exact state this gate
+    # exists to prevent.
+    #
+    # `deploy` is deliberately NOT in `needs`: it only runs on a push to
+    # main, and on a pull request it is skipped. Including it would make
+    # the gate wait for a job that will never run.
+    needs: [changes, lint, test, a11y, build, build-web]
+    #
+    # `always()` so the gate still runs (and still reports a verdict)
+    # when one of the work jobs FAILED -- a skipped required check is
+    # reported as "Expected -- Waiting for status to be reported", the
+    # exact state this gate exists to prevent.
+    #
+    # AND `github.event_name == 'pull_request'`. The gate judges a PULL
+    # REQUEST: it reads the PR's changed files to decide whether CI was
+    # required, and it reads the PR's head commit to find the CI run.
+    # A push to main has no pull request, so `github.event.pull_request
+    # .number` is empty, the argument becomes 0, and the gate would ask
+    # GitHub for pull request #0 -- a 404, and then a FAILURE. That
+    # turned every merge to main red even though the deploy had
+    # succeeded. The gate has no meaning on a push: the push already
+    # ran the whole pipeline, and the deploy job's own result is the
+    # verdict. So the gate simply does not run there.
+    #
+    # Note the order: `always()` FIRST. GitHub evaluates the condition
+    # in order and `always()` is what keeps the job from being skipped
+    # when an upstream job failed. `always() && github.event_name ==
+    # 'pull_request'` means: on a pull request, run regardless of what
+    # the work jobs did; on a push, do not run.
+    if: always() && github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Judge the CI result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 scripts/check-ci-gate.py "${{ github.event.pull_request.number || 0 }}"

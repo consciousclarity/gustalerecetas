@@ -292,9 +292,37 @@ FROM nginx:1.27-alpine
 #   - serves everything else with no-cache (HTML, CSS, JS, etc.)
 #   - falls back to /index.html for unknown routes (Astro static routing)
 #   - gzip on text-ish content
-# The COPY path is relative to the build context root (the monorepo root).
+#
+# THE CONFIG COMES FROM THE BUILDER, NOT FROM THE BUILD CONTEXT.
+#
+# This is the one line that decides whether the redirects work in
+# production.
+#
+# The redirect rules in nginx.conf are GENERATED from
+# apps/web/src/lib/redirects.ts and apps/web/src/lib/dish-redirects.ts
+# by generate-redirect-rules.mjs, which the build runs with --write. So
+# the file the builder holds is the CORRECT one -- it is the map,
+# compiled.
+#
+# Copying `apps/web/nginx.conf` from the build context instead would
+# copy the COMMITTED file -- the one written before the map was
+# changed. The builder's rewrite would then be discarded, and
+# production would serve whatever the last committed config said.
+#
+# That failure is invisible when it happens:
+#
+#   - the builder rewrites the file, so the build's own --check (run
+#     by validate-build.mjs) sees a config that MATCHES the map and
+#     passes;
+#   - the image builds, the deploy succeeds, the health check passes;
+#   - and the retired slug 404s, because the rule that would have
+#     redirected it was never in the shipped config.
+#
+# The rule that redirects a retired dish slug is the entire point of
+# this mechanism, so it cannot be allowed to depend on a human
+# remembering to commit a generated file.
 RUN rm -f /etc/nginx/conf.d/default.conf
-COPY apps/web/nginx.conf /etc/nginx/conf.d/gustale-web.conf
+COPY --from=builder /app/apps/web/nginx.conf /etc/nginx/conf.d/gustale-web.conf
 
 # Astro's build output. We COPY as root (the default for COPY) and keep
 # the container running as root. The official nginx:alpine image also
