@@ -2133,6 +2133,223 @@ export const dishJourneyMovements = pgTable(
 );
 
 // =====================================================================
+// DISH DEPTH — culture, anatomy, venues (GUS-243)
+// =====================================================================
+//
+// The three things a full-depth dish page answers beyond the journey:
+// how the dish LIVES in a community, what it is made of (drawn), and
+// where you can go and eat it.
+//
+// The design is in
+// tools/hermes-skills/gustale-atlas-writer/references/DISH-DEPTH-STYLE.md.
+// The shape is in db/migrations/gus-243-dish-depth-tables.sql.
+//
+// EVERYTHING HERE IS ADDITIVE AND NULLABLE. No existing row changes and
+// no existing column is touched. The migration can be applied before a
+// single writer has produced a culture item.
+//
+// A culture item and a venue BOTH carry a source. That is the same rule
+// the journey filter applies to beats: a claim nobody has checked does
+// not reach the public page.
+
+// The seven kinds of culture item the standard fixes.
+export const dishCultureKind = [
+  "occasion",
+  "serving",
+  "eating",
+  "making",
+  "meaning",
+  "naming",
+  "community_account",
+] as const;
+export type DishCultureKind = (typeof dishCultureKind)[number];
+
+export const dishCultureItems = pgTable(
+  "dish_culture_items",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<DishCultureKind>().notNull(),
+    // The place or community the claim is scoped to. A claim with no
+    // place is a generalisation about a people, which the standard
+    // forbids -- so this is nullable in the database only because a
+    // source may not name one, and the API refuses to publish such a row.
+    placeLabel: text("place_label"),
+    // Exactly as precise as the source: '1908', '1910s-1920s', 'c. 1810'.
+    periodLabel: text("period_label"),
+    label: text("label").notNull(),
+    // What the source does NOT establish.
+    scopeNote: text("scope_note"),
+    evidenceKind: text("evidence_kind"),
+    confidence: text("confidence"),
+    sourceId: uuid("source_id").references(() => sources.id, {
+      onDelete: "set null",
+    }),
+    sourceLocator: text("source_locator"),
+    // The source's own language. The standard requires at least one
+    // culture item on a source in the dish's own language before the
+    // section is published.
+    sourceLanguage: text("source_language"),
+    // An attributed, paraphrased community voice. Never an invented person.
+    attributedTo: text("attributed_to"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    dishIdx: index("dish_culture_items_dish_idx").on(t.dishId),
+    dishKindIdx: index("dish_culture_items_dish_kind_idx").on(t.dishId, t.kind),
+    kindCheck: check(
+      "dish_culture_items_kind_check",
+      sql`${t.kind} IN ('occasion','serving','eating','making','meaning','naming','community_account')`,
+    ),
+  }),
+);
+
+export const dishCultureItemTranslations = pgTable(
+  "dish_culture_item_translations",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    cultureItemId: uuid("culture_item_id")
+      .notNull()
+      .references(() => dishCultureItems.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    label: text("label").notNull(),
+    scopeNote: text("scope_note"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    itemIdx: index("dish_culture_item_translations_item_idx").on(t.cultureItemId),
+    itemLocaleUnique: unique(
+      "dish_culture_item_translations_culture_item_id_locale_key",
+    ).on(t.cultureItemId, t.locale),
+  }),
+);
+
+// The three roles a venue can play in a dish's history.
+export const dishVenueRole = [
+  "credited_with",
+  "early_recorded",
+  "long_standing",
+] as const;
+export type DishVenueRole = (typeof dishVenueRole)[number];
+
+export const dishVenues = pgTable(
+  "dish_venues",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    // The venue's name in its original script.
+    name: text("name").notNull(),
+    // A gloss, for a name the reader will not recognise.
+    nameGloss: text("name_gloss"),
+    // The place the venue is in. NOT NULL: a venue with no place cannot be
+    // found and cannot be checked.
+    placeLabel: text("place_label").notNull(),
+    role: text("role").$type<DishVenueRole>().notNull(),
+    yearsLabel: text("years_label"),
+    // The source that ties the venue to the dish.
+    sourceId: uuid("source_id").references(() => sources.id, {
+      onDelete: "set null",
+    }),
+    sourceLocator: text("source_locator"),
+    // 'open as of <date>', 'closed <year>', or 'status not checked'.
+    // 'open as of <date>' only on a current primary source.
+    status: text("status"),
+    statusSourceId: uuid("status_source_id").references(() => sources.id, {
+      onDelete: "set null",
+    }),
+    statusCheckedAt: timestamp("status_checked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    dishIdx: index("dish_venues_dish_idx").on(t.dishId),
+    roleCheck: check(
+      "dish_venues_role_check",
+      sql`${t.role} IN ('credited_with','early_recorded','long_standing')`,
+    ),
+  }),
+);
+
+export const dishVenueTranslations = pgTable(
+  "dish_venue_translations",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    venueId: uuid("venue_id")
+      .notNull()
+      .references(() => dishVenues.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    name: text("name").notNull(),
+    nameGloss: text("name_gloss"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    venueIdx: index("dish_venue_translations_venue_idx").on(t.venueId),
+    venueLocaleUnique: unique(
+      "dish_venue_translations_venue_id_locale_key",
+    ).on(t.venueId, t.locale),
+  }),
+);
+
+export const dishAnatomyParts = pgTable(
+  "dish_anatomy_parts",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    mediaId: uuid("media_id")
+      .notNull()
+      .references(() => media.id, { onDelete: "cascade" }),
+    // The marker's number, in the order the labels are listed.
+    number: integer("number").notNull(),
+    // The component. Only components from the record's sourced
+    // ingredients and prepared components.
+    componentRef: text("component_ref").notNull(),
+    // Percentage coordinates, so the marker is placed the same way at any
+    // image size.
+    xPct: numeric("x_pct", { precision: 5, scale: 2 }).notNull(),
+    yPct: numeric("y_pct", { precision: 5, scale: 2 }).notNull(),
+    citationId: uuid("citation_id").references(() => citations.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    dishIdx: index("dish_anatomy_parts_dish_idx").on(t.dishId),
+    mediaIdx: index("dish_anatomy_parts_media_idx").on(t.mediaId),
+    mediaNumberUnique: unique("dish_anatomy_parts_media_id_number_key").on(
+      t.mediaId,
+      t.number,
+    ),
+  }),
+);
+
+// =====================================================================
 // EDIT HISTORY
 // =====================================================================
 
