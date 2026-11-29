@@ -17,7 +17,7 @@
 #      without rebuilding or restarting anything.
 #   4. If the content version has changed (or there's no prior state),
 #      cd to the build dir (/home/deploy/gustale-build/), fetch +
-#      reset to origin/main, build the 2 web images with live data,
+#      check out the commit the API serves, build the web images with live data,
 #      push to ghcr as live-data-<short-sha>, then pull + restart
 #      the web containers.
 #   5. Update the state file with the new content version.
@@ -28,7 +28,9 @@
 #             Useful for "I just merged code; rebuild now".
 #
 # Env:
-#   GUSTALE_API_BASE    Default: https://api.gustale.recipes
+#   GUSTALE_API_BASE    Default: https://api.gustale.com (gustale.recipes only redirects)
+#   GUSTALE_REBUILD_SSH_ALIAS  Required: the SSH host alias of the read-only deploy key
+#   GUSTALE_API_HEALTH_URL     Default: http://127.0.0.1:4000/health (what the API serves)
 #   GUSTALE_BUILD_DIR   Default: /home/deploy/gustale-build
 #   GUSTALE_LOCK_FILE   Default: /tmp/gustale-deploy.lock
 #   GUSTALE_STATE_FILE  Default: /var/lib/gustale-rebuild/state.json
@@ -66,7 +68,8 @@
 
 set -euo pipefail
 
-API_BASE="${GUSTALE_API_BASE:-https://api.gustale.recipes}"
+API_BASE="${GUSTALE_API_BASE:-https://api.gustale.com}"
+API_HEALTH_URL="${GUSTALE_API_HEALTH_URL:-http://127.0.0.1:4000/health}"
 BUILD_DIR="${GUSTALE_BUILD_DIR:-/home/deploy/gustale-build}"
 LOCK_FILE="${GUSTALE_LOCK_FILE:-/tmp/gustale-deploy.lock}"
 STATE_FILE="${GUSTALE_STATE_FILE:-/var/lib/gustale-rebuild/state.json}"
@@ -256,13 +259,14 @@ log "--- Content changed (or first run / forced) — proceeding with rebuild ---
 log "  old version: ${PREV_VERSION:-<none>}"
 log "  new version: $CURRENT_VERSION"
 
-# --- Step 4: cd to the build dir, fetch + reset to origin/main ---
+# --- Step 4: cd to the build dir, fetch, check out the API's commit ---
 cd "$BUILD_DIR"
 
 # Ensure the build dir is a git checkout
 if [ ! -d "$BUILD_DIR/.git" ]; then
   log "ERROR: $BUILD_DIR is not a git checkout"
-  log "  initialise:  cd $BUILD_DIR && git init && git remote add origin github-gustale:consciousclarity/gustale.com.git && git fetch --depth=50 origin main && git checkout origin/main"
+  log "  initialise:  cd $BUILD_DIR && git init && git remote add origin github-gustale-ro:consciousclarity/gustale.com.git && git fetch --depth=50 origin main"
+  log "  The repository is PRIVATE: the fetch uses the read-only deploy key (SSH alias)."
   exit 1
 fi
 
@@ -271,120 +275,153 @@ fi
 # dir is owned by a different user.
 git config --global --add safe.directory "$BUILD_DIR" 2>/dev/null || true
 
-# THE FETCH IS ANONYMOUS.
+# THE FETCH.
 #
-# The repository is PUBLIC, so a fetch needs no credential at all. It used
-# to need one: the remote was the SSH alias `github-gustale:`, which
-# authenticates with a deploy key, and the `gh` credential helper supplied
-# the personal access token for any https:// remote.
+# The repository is PRIVATE (since 2026-11-21). The timer reads it with a
+# READ-ONLY DEPLOY KEY: a key pair whose private half never leaves this
+# host, registered on the repo with write access off, and revocable from
+# the repo's Deploy keys page in one click. Nothing expires, so nothing
+# needs rotating.
 #
-# The PAT was in the timer's EnvironmentFile (/home/deploy/gustale-rebuild.env)
-# for no reason at all: the script only mentions GITHUB_TOKEN in a comment
-# and never runs `docker login` or `docker push` -- it builds the web images
-# LOCALLY and tags them, and the deploy job on CI is what pushes to ghcr.
+# There is NO token route. A long-lived token in the timer's env file
+# would be a bearer credential readable by anything that reads the
+# file. If GUSTALE_REBUILD_TOKEN is set, the script refuses to run, so
+# one cannot creep back in.
 #
-# So the fetch now uses an anonymous HTTPS URL, and the credential helper is
-# disabled for it, so no token is involved even if one is lying around in
-# the environment:
+#   GUSTALE_REBUILD_SSH_ALIAS   the SSH host alias for the deploy key
+#                               (production: github-gustale-ro)
+#   GUSTALE_REBUILD_ORIGIN_URL  overrides the URL; ONLY the tests set it,
+#                               to drive the script against a local origin
 #
-#   -c credential.helper=   -> git does not consult ~/.gitconfig's helper
-#   GIT_TERMINAL_PROMPT=0   -> git never asks for a password on stdin
-#   GIT_ASKPASS=            -> git never launches an askpass program
-#
-# A public fetch that needs a secret is a fetch waiting to break when the
-# secret is rotated.
-# GUSTALE_REBUILD_ORIGIN_URL exists for the fail-closed test, which
-# drives this script against a throwaway local origin. Production
-# never sets it.
-ANON_URL="${GUSTALE_REBUILD_ORIGIN_URL:-https://github.com/consciousclarity/gustale.com.git}"
-if ! git remote get-url origin 2>/dev/null | grep -qx "$ANON_URL"; then
-  log "  switching origin to the anonymous HTTPS URL"
-  git remote set-url origin "$ANON_URL"
+# The credential helper stays disabled and git never prompts, so nothing
+# else is ever consulted.
+if [ -n "${GUSTALE_REBUILD_TOKEN:-}" ]; then
+  log "ERROR: GUSTALE_REBUILD_TOKEN is set. The timer uses the read-only deploy key only;"
+  log "  remove the token from the env file. ABORTING."
+  exit 1
+fi
+REBUILD_ORIGIN_URL="${GUSTALE_REBUILD_ORIGIN_URL:-}"
+if [ -z "$REBUILD_ORIGIN_URL" ]; then
+  if [ -z "${GUSTALE_REBUILD_SSH_ALIAS:-}" ]; then
+    log "ERROR: GUSTALE_REBUILD_SSH_ALIAS is not set (production: github-gustale-ro)."
+    log "  The repository is private and the deploy key is the only route. ABORTING."
+    exit 1
+  fi
+  REBUILD_ORIGIN_URL="${GUSTALE_REBUILD_SSH_ALIAS}:consciousclarity/gustale.com.git"
+fi
+if ! git remote get-url origin 2>/dev/null | grep -qxF "$REBUILD_ORIGIN_URL"; then
+  log "  switching origin to $REBUILD_ORIGIN_URL"
+  git remote set-url origin "$REBUILD_ORIGIN_URL"
 fi
 
-log "--- Fetching origin/main into $BUILD_DIR (anonymous) ---"
+rebuild_fetch() {
+  env GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/true \
+    git -c credential.helper= fetch --no-tags --depth=50 origin "$@"
+}
+
+log "--- Fetching origin/main into $BUILD_DIR ---"
 #
 # FAIL CLOSED. A fetch that fails must ABORT the run.
 #
-# This is not defensive padding. On 2026-11-03 the fetch in this dir
-# failed (the dir was shared with the root CI deploy, which left
-# root-owned object dirs the timer could not write). A failed fetch does
-# NOT update origin/main -- it FREEZES the ref at its old value. The
-# `git checkout --force origin/main` on the next line then SUCCEEDED
-# against that stale ref and rolled the build dir BACKWARDS:
-#
-#   86c0444 HEAD@{2026-11-03 12:27:19}: checkout: moving from
-#               60021a77748d6c69a8506f91213d9bdefc79f7b2 to origin/main
-#
-# So the timer was silently deploying an old commit every 30 minutes.
-# The fetch failing did not stop it -- it made it worse, because the
-# script cannot tell "up to date" from "could not be updated".
-#
-# `set -e` alone is not enough: `git fetch` exits non-zero on failure,
-# but we must make the ABORT explicit and loud, because the whole point
-# is that a failed fetch must never be followed by a checkout.
-if ! GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/true \
-     git -c credential.helper= fetch --no-tags --depth=50 origin main; then
+# On 2026-11-03 the fetch in this dir failed, which FROZE origin/main at
+# its old value, and the checkout that followed rolled the build dir
+# BACKWARDS. A failed fetch is never followed by a checkout.
+if ! rebuild_fetch main; then
   log "ERROR: git fetch failed — ABORTING without checkout or build."
   log "  The origin/main ref is UNCHANGED and may be STALE."
   log "  Continuing would deploy a stale commit. Refusing."
+  log "  The fetch uses the deploy key. Check that the alias resolves and the key is accepted:"
+  log "    ssh -T git@${GUSTALE_REBUILD_SSH_ALIAS:-<alias>}"
   exit 1
 fi
 log "  fetch OK"
 
-# The commit the fetch actually brought in. Read it from origin/main
-# (the ref the fetch updated) BEFORE the checkout, so the ancestry
-# guard compares against the fetched commit and not against whatever
-# the checkout will later produce.
 FETCHED_SHA=$(git rev-parse origin/main 2>/dev/null || echo "")
 if [ -z "$FETCHED_SHA" ]; then
   log "ERROR: the fetch reported success but origin/main does not resolve to a commit."
   log "  Refusing to check out or build. ABORTING."
   exit 1
 fi
-log "  fetched sha: $FETCHED_SHA"
+log "  origin/main: $FETCHED_SHA"
 
-# FAIL CLOSED, part 2: the fetched ref must be a DESCENDANT of the
-# commit that is currently deployed.
+# WHAT TO BUILD: THE COMMIT THE API IS SERVING, NEVER origin/main's TIP.
 #
-# A ref that is not a descendant of the deployed SHA means we are about
-# to roll the deployment backwards (a force-push, a revert, a branch
-# reset, or a ref that moved to an unrelated history). The timer must
-# not deploy that: it would replace a working site with an old one.
-#
-# The deployed SHA comes from the state file (what the last successful
-# run deployed) and falls back to the image tag the live containers
-# are running, so the guard still applies on a first run.
-DEPLOYED_SHA="${PREV_BUILD_SHA:-}"
-if [ -z "$DEPLOYED_SHA" ]; then
-  # No state file yet. Fall back to the tag of the running container.
-  DEPLOYED_SHA=$(docker inspect --format '{{index .Config.Image "ghcr.io/consciousclarity/gustale.com/gustale-web-geo"}}' \
-    gustale-web-geo 2>/dev/null | sed -n 's/.*live-data-\([0-9a-f]\{7,40\}\)$/\1/p' || true)
-  [ -n "$DEPLOYED_SHA" ] && DEPLOYED_SHA=$(git rev-parse "$DEPLOYED_SHA" 2>/dev/null || echo "$DEPLOYED_SHA")
+# Code reaches production only through CI: CI tests a commit, then
+# deploys the API and the web from it. This timer only refreshes the
+# web pages with new DATA. On 2026-11-29 it built main's tip (32201a1)
+# while that commit's CI had FAILED, so the web ran a commit CI never
+# passed, next to an API on cdc92f6. Building the API's own commit
+# keeps the web and the API on the same, CI-deployed code.
+HEALTH_BODY=$(curl -fsS --max-time 10 "$API_HEALTH_URL" 2>/dev/null || echo "")
+TARGET_SHA=$(printf '%s' "$HEALTH_BODY" | python3 -c '
+import json, sys
+try:
+    d = json.load(sys.stdin)
+    print(((d.get("build") or {}).get("sha") or "").strip())
+except Exception:
+    print("")
+' 2>/dev/null || echo "")
+if ! printf '%s' "$TARGET_SHA" | grep -qE '^[0-9a-f]{40}$'; then
+  log "ERROR: could not read the commit the API serves from $API_HEALTH_URL (got: '${TARGET_SHA}')."
+  log "  Without it the timer cannot know which code CI deployed. Refusing to build. ABORTING."
+  exit 1
 fi
-
-if [ -n "$DEPLOYED_SHA" ] && git cat-file -e "$DEPLOYED_SHA^{commit}" 2>/dev/null; then
-  if ! git merge-base --is-ancestor "$DEPLOYED_SHA" "$FETCHED_SHA"; then
-    log "ERROR: the fetched commit $FETCHED_SHA is NOT a descendant of the deployed $DEPLOYED_SHA."
-    log "  This would roll the deployment BACKWARDS. Refusing to check out or build."
+log "  the API serves: $TARGET_SHA"
+if ! git cat-file -e "${TARGET_SHA}^{commit}" 2>/dev/null; then
+  if ! rebuild_fetch "$TARGET_SHA"; then
+    log "ERROR: could not fetch the served commit $TARGET_SHA. ABORTING."
     exit 1
   fi
-  log "  ancestry OK: $DEPLOYED_SHA is an ancestor of $FETCHED_SHA"
+fi
+if ! git merge-base --is-ancestor "$TARGET_SHA" "$FETCHED_SHA"; then
+  log "ERROR: the served commit $TARGET_SHA is not on main ($FETCHED_SHA)."
+  log "  Refusing to build a commit main does not contain. ABORTING."
+  exit 1
 fi
 
-git checkout --quiet --force origin/main
+# FAIL CLOSED, part 2: compare with the commit the WEB currently runs.
+#
+#   * the web runs an ancestor of the target -> normal, build it
+#   * the web runs a DESCENDANT of the target -> the web is ahead of the
+#     API (the 2026-11-29 case); rebuilding at the API's commit realigns
+#     them
+#   * neither -> unrelated history (force-push, reset): refuse
+DEPLOYED_SHA="${PREV_BUILD_SHA:-}"
+if [ -z "$DEPLOYED_SHA" ]; then
+  DEPLOYED_SHA=$(docker inspect --format '{{.Config.Image}}' gustale-web-geo 2>/dev/null \
+    | sed -n 's/.*live-data-\([0-9a-f]\{7,40\}\)\(-geo\)\{0,1\}$/\1/p' || true)
+  [ -n "$DEPLOYED_SHA" ] && DEPLOYED_SHA=$(git rev-parse "$DEPLOYED_SHA" 2>/dev/null || echo "$DEPLOYED_SHA")
+fi
+if [ -n "$DEPLOYED_SHA" ] && git cat-file -e "$DEPLOYED_SHA^{commit}" 2>/dev/null; then
+  if git merge-base --is-ancestor "$DEPLOYED_SHA" "$TARGET_SHA"; then
+    log "  ancestry OK: $DEPLOYED_SHA is an ancestor of $TARGET_SHA"
+  elif git merge-base --is-ancestor "$TARGET_SHA" "$DEPLOYED_SHA"; then
+    log "  realigning: the web runs $DEPLOYED_SHA, ahead of the API's $TARGET_SHA."
+    log "  Rebuilding at the API's commit, so the two match again."
+  else
+    log "ERROR: the served commit $TARGET_SHA is NOT a descendant of the deployed $DEPLOYED_SHA,"
+    log "  and not an ancestor either: unrelated history. Refusing to check out or build."
+    exit 1
+  fi
+fi
+
+git checkout --quiet --force "$TARGET_SHA"
 BUILD_SHA=$(git rev-parse HEAD)
 BUILD_SHORT_SHA="${BUILD_SHA:0:7}"
-log "  build sha: $BUILD_SHA"
+log "  build sha: $BUILD_SHA (the API's commit)"
 
-# Now that the sha is known, compare it to the last successful build.
+# Now that the sha is known, compare it to what already runs.
 #
-# If the code changed, the rebuild MUST happen even when no content
-# changed -- otherwise a merged build fix never reaches production.
+# Skip when the content is unchanged AND the web already runs this
+# commit: either this timer built it last time, or CI just deployed it
+# (CI deploys the web with the API, so after a CI deploy there is
+# nothing for the timer to do until the content changes).
+RUNNING_WEB_SHORT=$(docker inspect --format '{{.Config.Image}}' gustale-web-geo 2>/dev/null \
+  | sed -n 's/.*live-data-\([0-9a-f]\{7\}\)[0-9a-f]*\(-geo\)\{0,1\}$/\1/p' || true)
 if [ "$FORCE" = "0" ] \
    && [ "$CURRENT_VERSION" = "$PREV_VERSION" ] \
    && [ -n "$PREV_VERSION" ] \
-   && [ "$BUILD_SHA" = "$PREV_BUILD_SHA" ]; then
+   && { [ "$BUILD_SHA" = "$PREV_BUILD_SHA" ] || [ "$RUNNING_WEB_SHORT" = "$BUILD_SHORT_SHA" ]; }; then
   log ""
   log "--- No content AND no code change detected; exiting without rebuild ---"
   log "  content:  $CURRENT_VERSION"
@@ -396,7 +433,7 @@ fi
 
 if [ "$CURRENT_VERSION" = "$PREV_VERSION" ] && [ -n "$PREV_VERSION" ]; then
   log "  the content is unchanged, but the BUILD changed: $PREV_BUILD_SHA -> $BUILD_SHA"
-  log "  rebuilding anyway, because a build fix must reach production"
+  log "  rebuilding, so the web runs the API's commit"
 fi
 
 # --- Step 5: build the web images with live data ---
@@ -409,7 +446,7 @@ fi
 # We invoke build-web-live.sh from /home/deploy/gustale-rebuild/ (a
 # non-git directory) rather than from the build dir, because the
 # build dir is a git checkout that this script does `git checkout
-# --force origin/main` on — which would reset any local file changes,
+# --force <the API's commit>` on — which would reset any local file changes,
 # including the script itself. Keeping the script outside the build
 # dir avoids that chicken-and-egg.
 log ""
