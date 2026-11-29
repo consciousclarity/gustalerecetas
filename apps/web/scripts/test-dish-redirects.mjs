@@ -243,10 +243,30 @@ test("the rule is an EXACT match -- it does not carry a suffix", () => {
  * reads it back. The parser takes the path as an argument, so the
  * fixture is a temp file and the repo's own map is never touched.
  */
-test("the parser reads the repo's own (empty) map as zero pairs", () => {
+test("the parser reads the repo's own map, and every entry in it is valid", () => {
   const pairs = readDishRedirects();
-  assert.deepEqual(pairs, []);
+  // The repo's own map is no longer empty. It holds the redirects for
+  // the slugs that db/migrations/gus-245-dish-duplicate-merges.sql
+  // retires, and every one of them must survive the parser and the
+  // validator -- a redirect that the generator cannot read is a
+  // redirect that does not exist.
+  assert.deepEqual(pairs, [
+    { from: "shakshouka", to: "shakshuka" },
+    { from: "manti-food", to: "manti" },
+    { from: "menemen-food", to: "menemen" },
+  ]);
   assert.deepEqual(validateDishRedirects(pairs), []);
+});
+
+test("the repo's own redirects point at slugs that are not themselves retired", () => {
+  const pairs = readDishRedirects();
+  const froms = new Set(pairs.map((p) => p.from));
+  for (const { from, to } of pairs) {
+    assert.ok(
+      !froms.has(to),
+      `"${from}" redirects to "${to}", but "${to}" is itself a retired slug -- that is a redirect CHAIN, and the generator does not follow chains`,
+    );
+  }
 });
 
 test("the parser reads pairs out of a map that has them", () => {

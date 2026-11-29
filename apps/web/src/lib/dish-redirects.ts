@@ -81,16 +81,44 @@
  * is the slug that SURVIVES the merge, and it is the page a reader who
  * followed an old link must land on.
  *
- * EMPTY ON PURPOSE.
+ * THESE THREE, AND WHY EACH ONE IS HERE
+ * --------------------------------------
+ * The identity audit (docs/IDENTITY-AUDIT-2026-11-29.md) found three
+ * pairs of catalogue slugs that are the same dish under two names. The
+ * data migration that retires them is
+ * db/migrations/gus-245-dish-duplicate-merges.sql, and it runs in the
+ * SAME pull request as this file -- so the redirect and the merge are
+ * reviewed together and cannot disagree.
  *
- * This mechanism ships with no redirects in it. The order matters: the
- * redirect must exist BEFORE a merge, and this file is that mechanism,
- * with nothing in it yet. The first real entry arrives with the merge
- * that retires its slug -- in the same pull request as the data
- * migration -- so the redirect and the merge are reviewed together and
- * can never disagree.
+ *   shakshouka   -> shakshuka
+ *     The English spelling and the Maghrebi one. The survivor is the
+ *     richer record -- 17 names against 1 -- and it is the slug the
+ *     catalogue had already built out. The retired row's prose said
+ *     what the survivor's did not: the cumin, paprika and cayenne, and
+ *     the Maghrebi detail of the sauce.
  *
- * Do NOT add a slug here without also removing its page. Rule 4 above
- * is checked by the generator, and the build fails if they disagree.
+ *   manti-food   -> manti
+ *     A name collision in the legacy import. The survivor is the
+ *     Turkish dish; the retired row had been given the cuisine
+ *     `chinese` and an origin in Xinjiang, which is a different dish
+ *     wearing the same name, so the migration DROPS that attribution
+ *     rather than moving it. The retired row's prose about the dish
+ *     being shared across the Uyghur, Central Asian, Caucasian and
+ *     Balkan kitchens is kept.
+ *
+ *   menemen-food -> menemen
+ *     The same name collision. The two rows carried the same cuisine,
+ *     the same place and the same origin claim, so the merge is a
+ *     straight retirement: the survivor keeps everything and the
+ *     retired row's prose about the onion variant and the ground pepper
+ *     is kept.
+ *
+ * The retired rows are ARCHIVED, not deleted, so they are a 404 at the
+ * API and at the web -- which is the state a retired slug has to be in
+ * for the redirect to be the only way in.
  */
-export const DISH_REDIRECTS: Record<string, string> = {};
+export const DISH_REDIRECTS: Record<string, string> = {
+  "shakshouka": "shakshuka",
+  "manti-food": "manti",
+  "menemen-food": "menemen",
+};

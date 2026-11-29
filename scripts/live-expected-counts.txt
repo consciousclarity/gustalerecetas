@@ -45,7 +45,7 @@
 #                          the gate."). The dish was id
 #                          1c653f33-6c96-4297-83ea-a9686ef5f5a1. Same
 #                          shape as dish_relations above.
-# sources          1486
+# sources          1493
 # geo_entities     3892
 # dish_traditions  433
 # users            1
@@ -57,13 +57,20 @@
 #
 # RECORDED: 2026-11-09, from the live database via the gate's own
 # snapshot query.
+#
+# sources was 1486 in that recording and is 1493 today: seven source
+# rows were added between the two dates. The gate compares the live
+# counts BEFORE and AFTER a migration, so a stale expectation here is
+# a gate that aborts every apply on the sources table for a reason that
+# has nothing to do with the migration. Re-read on 2026-11-30 against
+# the live database; the other eleven counts were still exact.
 
 statements=1354
 claim_citations=1354
 dish_relations=86
 dish_families=306
 dishes=1475
-sources=1486
+sources=1493
 geo_entities=3892
 dish_traditions=433
 users=1

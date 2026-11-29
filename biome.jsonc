@@ -92,5 +92,32 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      // The dish redirect map is READ BY A PARSER, NOT BY TYPESCRIPT.
+      //
+      // apps/web/scripts/generate-redirect-rules.mjs matches every entry
+      // with /^[ \t]*"([a-z0-9-]+)"[ \t]*:[ \t]*"([a-z0-9-]+)"[ \t]*,?[ \t]*$/gm
+      // -- double-quoted on BOTH sides, deliberately, so that an entry
+      // the parser cannot read is an ERROR rather than a silently
+      // skipped line. A redirect that is skipped is a redirect that does
+      // not exist, and that is the exact failure the mechanism exists to
+      // prevent.
+      //
+      // Biome's default is quoteProperties: "asNeeded", which would
+      // rewrite `"shakshouka"` to `shakshouka` -- a key the parser
+      // rejects. The file would then fail the parser, and the formatter
+      // would be the thing that broke the redirect.
+      //
+      // So: preserve the quotes in THIS file. The map is the one place
+      // in the repository where the source text is the contract.
+      "includes": ["apps/web/src/lib/dish-redirects.ts"],
+      "javascript": {
+        "formatter": {
+          "quoteProperties": "preserve"
+        }
+      }
+    }
+  ]
 }
