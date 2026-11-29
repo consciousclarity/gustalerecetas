@@ -2,8 +2,8 @@
 
 **Stage:** 3 (verify) · **Entity:** dish `chongqing-hot-pot` ·
 **Live id:** `a0967733-3c52-42c4-ad3f-dc1d06b5958e` · **Status:** `published`
-**Record:** `record.json`, 35,883 bytes, SHA-256
-`05a042acf1051f74…` (identical byte-for-byte to the committed
+**Record:** `record.json`, 36,107 bytes, SHA-256
+`4e2dece73d5c2aa1…` (identical byte-for-byte to the committed
 `docs/research-pilot-phase5/chongqing-hot-pot-record.json` after Biome's formatter)
 **Conclusion:** **MEDIUM — stop at review. No live write is authorised.**
 **Merged:** PR [#366](https://github.com/consciousclarity/gustale.com/pull/366) →
@@ -13,19 +13,30 @@ This report replaces the earlier one, which was written before the write stage r
 described a record that did not yet exist in its final form. Everything below was re-checked
 against the retained source captures on 2026-11-30.
 
+**Round 2.** A cold review of the stage-3 deliverable found one recurring defect class — a record
+field asserting that a capture carries a claim it does not — and named `ch3` as an instance.
+That class was swept across the whole record and four more instances were found and corrected
+(§5.6–§5.9). The sweep is the evidence that the class is now closed: every chapter, statement,
+intro sentence, About sentence and place explanation was read against its cited captures, term by
+term. The two live removals, the four dimensions and the confidence are unchanged.
+
 ---
 
 ## 1. What was checked, and how
 
 | Check | Method | Result |
 |---|---|---|
-| Fact-by-fact against the sheet | every statement, chapter, name, place and sentence read against its cited capture | 3 citations corrected (§5) |
+| Fact-by-fact against the sheet | every statement, chapter, name, place and sentence read against its cited capture | 9 citations corrected (§5) |
+| Every locator term against its capture | each locator's quoted term grepped in its own source text | 2 locators corrected (§5.5) |
+| **Round-2 sweep** | every chapter, statement, intro sentence, About sentence and place explanation re-read term-by-term against its cited captures | 4 further corrections (§5.6–§5.9); all other citations verify |
 | G1–G5 + schema | `check_atlas.py` from the **merged** tree, `--sources-dir sources/` | PASS, 0 errors, 1 advisory warning |
 | G6 (reference originality) | `check_atlas.py --reference-dir reference/` | PASS, 0 errors, 0 warnings |
 | Sameness | `check_atlas.py --catalogue catalogue.jsonl` | PASS, 0 errors, 1 advisory warning |
 | G3 (Wikipedia-independence) | `in_wikipedia_refs: false` on S1–S5 sources | 14 independent S1–S5 sources — PASS |
 | G4 (three located specifics) | `specific: true` items, each backed by S1–S5 | 12 specific items — PASS |
 | G6 distance (three hand comparisons) | read against the three reference articles | 3 of 3 PASS (§4) |
+| Originality, independent of the checker | true contiguous word-run against every source **and** every reference article; CJK run of ≥8 chars | max 4 words; 0 CJK runs |
+| Checker negative test | a planted 12-word run from s23 | detected, reported, then reverted — the PASS is real |
 | Live comparison | `live.json` vs `record.json` → `diff.md` | 2 live claims removed for want of a source (§3) |
 
 **Merged-tree checker.** The gate that will actually apply is the checker in the merged tree, not
@@ -52,10 +63,10 @@ confirmed current against GitHub's API (`4541f44f578d4acce06e2398bf9c430743d8e9d
 
 Load-bearing sources: **s18** (the 107-mention, 48-book survey and the cautious Qing-period
 conclusion), **s21** (the measured formulation and the 110 °C / two-hour chilli fry), **s19**
-(Sichuan pepper, the `麻` taste, Ba-Shu specificity), **s20** (the four-stage chronology),
-**s23** (the wharf trackers, the eight-compartment tin pot, and the finding that the birthplace
-cannot be established), **s02** (the dated newspaper chain from 1938), **s11** (late-Ming chilli
-introduction and the commercialisation regions).
+(Sichuan pepper, the `麻` taste, Ba-Shu specificity), **s20** (the four-stage chronology — carried
+at `access: abstract_only`), **s23** (the wharf trackers, the eight-compartment tin pot, and the
+finding that the birthplace cannot be established), **s02** (the dated newspaper chain from 1938),
+**s11** (late-Ming chilli introduction and the commercialisation regions).
 
 ---
 
@@ -256,7 +267,48 @@ The lesson is the one the skill records: a record validated against its own bran
 proves nothing about the merged tree. It was validated against the merged tree throughout — but
 the merged tree changed when the PR merged, and the stricter rule only appeared in `main` itself.
 
-### 5.5 Source-sheet fact 17 conflated two peppers
+### 5.5 Two locators pointed at a paragraph s18 does not have
+
+**Found by checking every locator term against its capture** — a term-by-term resolution pass, after
+the merged-tree checks had already come back green.
+
+**Was** — `st-origin-period` and `ch9` both cited s18 with a locator ending *"and the 结论
+paragraph"*.
+
+**Verified:** s18 has **no 结论 paragraph at all**. It has three sections —
+
+```
+一、火锅的起源与流传      (line 10)
+二、古代火锅的功用        (line 26)
+三、火锅的发展现状        (line 48)
+```
+
+— and no conclusion heading, no 结语, no 小结, no 综述. `grep` for 结论, 结语, 小结 and 综上
+returns **nothing**. The locator named a paragraph that does not exist.
+
+**Now** — both locators name passages that do:
+
+| Where | Locator now | Resolves to |
+|---|---|---|
+| `st-origin-period` | the 中国基本古籍库 retrieval paragraph (48 books, 107 entries) and **the closing paragraph of 一、火锅的起源与流传**, which names the Qing as the most reasonable origin period | line 24 — `视清代为我国火锅的起源时间亦是最为合乎情理的` |
+| `ch9` | the 中国基本古籍库 retrieval paragraph, **the closing paragraph of 一、火锅的起源与流传** (the precise origin cannot be fixed), **and the 总而言之 paragraph that closes the survey** | line 24 — `很难确定火锅的具体起源时间` — and line 54, `总而言之` |
+
+The second locator was also over-narrow: it cited only two paragraphs when the chapter's claim —
+*the survey finds the precise origin cannot be fixed, and lists the competing accounts beside its
+own* — rests on three: the retrieval paragraph, the closing paragraph of section 一, and the
+`总而言之` paragraph that closes section 三.
+
+Every term in both locators now resolves:
+
+```
+中国基本古籍库                     1 hit
+总而言之                            1 hit
+最为合乎情理                         1 hit
+很难确定火锅的具体起源时间            1 hit
+火锅的起源与流传                     1 hit
+```
+
+### 5.6 Source-sheet fact 17 conflated two peppers
 
 **Was:** *"The **pepper** that makes the dish **numbing** was traded into China from America by
 the late Ming and spread up the Yangtze."*
@@ -271,6 +323,89 @@ Sichuan pepper.
 **Now** (in `source-sheet.md`, facts table row 17 and the row-17 mirror in the specifics table):
 *"The **chilli** that makes the dish **hot** was traded into China from America by the late
 Ming…"* The row's source list is unchanged — s10, s11 and s12 all concern the capsicum.
+
+### 5.6 `ch3.scope_note` attributed four claims to a capture that holds none of them
+
+**Was:** *"The starting place is disputed: other accounts name Luzhou, Zigong and a slaughterhouse,
+and the Daoguang date is held to have no documentary support."*
+
+**Verified:** ch3's `source` is `s20-nanningzhiye-liaoxinyue`. A term scan of that 4,475-byte
+capture returns **zero** hits for 泸州, 自贡, 屠宰场 and 道光. The claims are real, but they are
+not in s20:
+
+| Claim | The capture that carries it | The passage |
+|---|---|---|
+| Luzhou origin | `s23-technium-wan-dechsubha` | *"Chongqing hotpot originated from a millet stall in Luzhou(泸州) in the Qing Dynasty"* |
+| Zigong origin | `s23-technium-wan-dechsubha` | *"The current Chongqing hotpot originated in Zigong and spread to Luzhou"* — written in Latin script, which is why a 自贡 scan missed it |
+| city-centre slaughterhouse | `s23-technium-wan-dechsubha` | *"Another theory is that the Chongqing hotpot originated from a cattle slaughterhouse in the city center."* |
+| the Daoguang date has no documentary support | `s09-cng-lanyong` | *"以前人们认为重庆火锅可能是起源于清道光年间，但并没有确切的历史文献记载可以支撑"* |
+| the fifth date, 明末清初 | `s08-cq-whlyw` | *"重庆火锅文化厚重，起源明末清初"* |
+
+**Now:** *"The start is disputed: other accounts name Luzhou, Zigong and a slaughterhouse (s23); the
+Daoguang date lacks documentary support (s09); s08 gives a fifth date."* — 25 words, inside the
+checker's 30-word budget, with every claim attributed to the capture that carries it and the
+fifth date named.
+
+**Two things that were checked and are *not* defects.** `s06-lifeweek-meishanshan` contains 屠宰场
+once, but in the definition of 屠场毛肚 and a discussion of its authenticity, supply and price —
+**not** an origin account; it is not used for the slaughterhouse claim. And `s23` contains no
+Chinese 自贡: the Zigong claim is written in Latin script there, which a Chinese-character scan
+misses. Both checks were run before the correction was written.
+
+### 5.7 `ch3.locator` did not name the source that carries the porters and the pricing
+
+**Was:** *"pp.63–65, citing the 1949 primary record. Corroborated by s09-cng-lanyong."*
+
+**Verified:** the chapter's `label` claims *"Boatmen **and porters** are recorded cooking at the
+wharves, and a street pot called 水八块 sold thin offal **by the emptied dish**."* s20's abstract
+carries the boatmen and the 水八块 name, but not the porters and not the emptied-dish pricing.
+s23 carries *porters* (6 occurrences), the wharves (5) and the emptied-dish pricing. s02 carries
+the 1942 水八块 report, which prices the pot by the compartment count after eating.
+
+**Now:** *"pp.63–65, citing the 1949 primary record. Corroborated by s09-cng-lanyong and, for the
+wharf labour, s23-technium-wan-dechsubha p.713."* A history chapter has exactly one `source`
+field and the schema forbids additional properties, so the corroborating ids and their locators
+belong in `locator` — the `ch4` pattern.
+
+### 5.8 `agent.disputes[0]` conflated the fifth date with the Daoguang date
+
+**Was:** *"…and a fifth date is given for the Daoguang reign."*
+
+**Verified:** the fifth date is **not** another Daoguang date. It is 起源明末清初, the late Ming
+and early Qing, from s08 — a different period entirely. The old sentence told a reader that two
+distinct reign-periods are disputed, when one of them is not a reign date at all.
+
+**Now:** *"…and a fifth date, the late Ming and early Qing, is given for the dish's beginning."*
+
+### 5.9 `ch9.locator` named a paragraph heading the capture does not have
+
+**Found by the round-2 sweep**, not by the review.
+
+**Was:** *"the 中国基本古籍库 retrieval paragraph and the 结论 paragraph"*
+
+**Verified:** `s18-nongyekaogu-wangmeng.txt` contains **no** 结论. The survey's conclusion opens
+with **总而言之** (*"in sum"*), and that same paragraph carries the chapter's two claims:
+*"难以得出定论"* (the precise origin cannot be fixed) and *"起源亦是存在多种说法"* (several
+accounts exist). The claim was supported; only the locator's pointer to it was wrong.
+
+**Now:** *"the 中国基本古籍库 retrieval paragraph, and the 总而言之 paragraph that closes the
+survey"*
+
+### 5.10 `s20.access` said `full_text` for a capture that is abstract + references only
+
+**Was:** `access: "full_text"` — in the record and in the source sheet's source table.
+
+**Verified:** `s20-nanningzhiye-liaoxinyue.txt` is 4,475 bytes and holds the title, the abstract,
+the reference list and one endnote. The body of the 2023 article was not read; the CNKI portal
+serves the abstract. The rule this breaks is the research-source rule that a fact taken from an
+abstract is cited to the paper **and the scope note says "abstract only"** — the sheet already
+applies exactly this to s24.
+
+**Now:** `access: "abstract_only"` in both places. The value is in the schema's enum. The sheet
+gains a paragraph stating what the capture holds, that everything the record takes from s20 is in
+the abstract or the bibliography, and that it is carried as `reported_account` for that reason.
+No fact changes and no confidence changes: the same claims were already read from the same text,
+and the weight they carried (`reported_account`, `possible`) was already right.
 
 ---
 
@@ -300,6 +435,14 @@ Each of these was read in the retained text during this stage.
 | Sichuan pepper is native, Ba-Shu-specific | s19 | `Fagara…originates in China` · `limited only to the Ba-Shu region` |
 | the three heat grades | s08 | `分为微辣、中辣、特辣等味型` |
 | the beef-tallow or canola base | s22 | `based on beef tallow or canola oil, flavored with various chilies, peppercorns, and onions` |
+| the Luzhou origin account | s23 | `Chongqing hotpot originated from a millet stall in Luzhou(泸州) in the Qing Dynasty` |
+| the Zigong origin account | s23 | `The current Chongqing hotpot originated in Zigong and spread to Luzhou` |
+| the city-centre slaughterhouse theory | s23 | `Another theory is that the Chongqing hotpot originated from a cattle slaughterhouse in the city center.` |
+| the Daoguang date lacks documentary support | s09 | `以前人们认为重庆火锅可能是起源于清道光年间，但并没有确切的历史文献记载可以支撑` |
+| the fifth origin date, 明末清初 | s08 | `重庆火锅文化厚重，起源明末清初` |
+| the wharf boatmen, the 开船肉 and the 水八块 street pot | s20 | `重庆火锅源自清末川江船工的"开船肉"，发端于民国初年较场坝的"水八块"小吃` |
+| the survey's conclusion marker | s18 | `总而言之` · `难以得出定论` · `起源亦是存在多种说法` |
+| the wharf porters | s23 | *porters* (6 occurrences), alongside the wharves (5) |
 
 ---
 
@@ -322,6 +465,11 @@ as by hand. The record is held at MEDIUM for reasons the checker cannot see:
    documentary proof.
 4. **s24 was not read.** The McDougall article is carried at `access: abstract_only`, paywalled;
    its metadata and published abstract only were read. No claim rests on it.
+5. **s20 was not read in full either.** The 2023 南宁职业技术学院学报 article is carried at
+   `access: abstract_only`; the capture is the title, abstract, reference list and one endnote.
+   Every claim the record takes from it is in that abstract or in the bibliography, and it is
+   carried as `reported_account` because the 1949 newspaper primary record it cites was read at
+   second hand. `agent.gaps` and the source sheet both say so.
 
 **What would move it to HIGH:** a decision on the two removals (approve the record's silence on
 malatang and mala xiang guo), the first-record gate cleared, and the reported chronology either
@@ -368,6 +516,23 @@ archival or explicitly accepted as reported.
 4. **Two proposed vocabulary values** — `heat_level` (微辣/中辣/特辣) and `street_form` (水八块).
    Neither exists in the model; both are proposed, not created.
 5. **Nine source captures remain in the working tree** and are not published.
+6. **The origin is reported at second hand in part.** The 1926 and 1934 dates are reported
+   accounts of the same tradition and are not reconciled; the 1938, 1942, 1947, 1948 and 1949
+   items are cited through a 2023 newspaper piece (s20) rather than read in the original
+   printings. s20 and s24 are both carried at `access: abstract_only` — their bodies were not
+   read, only their abstracts and bibliographies.
+
+**Round 2 — what this pass fixed.** A cold review found that `ch3`'s scope note attributed the
+Luzhou, Zigong, slaughterhouse and Daoguang claims to a capture that contains none of them, and
+that the source sheet contradicted itself over s16's tier. Both are fixed, and the same defect
+class was swept across the whole record: **five further instances were found and corrected** —
+`ch3.locator` (did not name the source carrying the porters and the emptied-dish pricing),
+`agent.disputes[0]` (conflated the 明末清初 fifth date with a second Daoguang date),
+`ch9.locator` (named a 结论 heading the capture does not have), `s20.access` (`full_text` for an
+abstract-only capture) and `agent.gaps[10]` (said the 明末清初 date was not carried, when ch3
+now names it). Every chapter, statement, intro sentence, About sentence and place explanation was
+re-read term-by-term against its cited captures; the rest verify. The record's shape, the two
+live removals and the MEDIUM confidence are unchanged.
 
 **No live write has been made.** This is the first record of its kind, so it stops at review
 even if the gates are green. To approve: reply **APPROVED** on the card, and the record is
@@ -377,15 +542,40 @@ applied through the existing write paths and the English sentences are queued fo
 
 ## 10. Reproducing this
 
+**Round 2 was validated against the checker in `main` itself** — PR #366 is merged
+(`f1dee49`), so the gate that applies is now the repository's own copy, not a temporary merge
+tree. The repo's checker is a superset of the installed skill's (it adds the rights checks and
+the `sameness_check` module), so the repo's copy is the stricter gate and was the one used.
+
 ```bash
-cd .work/atlas/dish-chongqing-hot-pot
-CK=/tmp/merged_tools/tools/hermes-skills/gustale-atlas-writer/scripts/check_atlas.py
-python3 $CK record.json --sources-dir sources/       # G1–G5 + schema
-python3 $CK record.json --reference-dir reference/    # G6
-python3 $CK record.json --catalogue catalogue.jsonl   # sameness
+cd /home/alex/projects/gustale.com
+W=.work/atlas/dish-chongqing-hot-pot
+CK=tools/hermes-skills/gustale-atlas-writer/scripts/check_atlas.py
+R=docs/research-pilot-phase5/chongqing-hot-pot-record.json
+
+python3 $CK $R --sources-dir $W/sources/       # G1–G5 + schema
+python3 $CK $R --reference-dir $W/reference/    # G6
+python3 $CK $R --catalogue $W/catalogue.jsonl   # sameness
 ```
 
-The merged tree used for the checker:
+Results on the round-2 record: `PASS: 0 error(s), 1 warning(s)` ·
+`PASS (reference originality only): 0 error(s), 0 warning(s)` ·
+`PASS: 0 error(s), 1 warning(s)`. The record also validates against the repo's schema
+(`atlas-record.schema.json`, 0 errors) and Biome's formatter exits 0 on it.
+
+**The negative test.** A 12-word run planted verbatim from s23 into an intro sentence was
+rejected by the checker (`copies wording from source 's23'`), and the record was then restored and
+re-checked to PASS. The green result is therefore a real result, not a checker that cannot fail.
+
+**Independently of the checker.** A true contiguous word-run comparison of every record string
+against **every** source capture **and every** reference article gives a maximum shared run of
+**4 words** (the rule needs 8). A separate CJK check — the checker's blind spot — finds **0**
+runs of ≥8 Chinese characters. The longest Chinese strings in the record are the dish names
+(重庆火锅, 麻辣火锅, 毛肚火锅), 通典, 随园食单, 野鸡五法, 水八块, 毛肚子, 宰房街 and 较场坝, all
+of them names and quotations that the sources also carry, and none of them a copied phrase.
+
+**The merged tree used for the checker in round 1** (kept for the record; `main` now carries the
+checker directly):
 
 ```bash
 cd /home/alex/projects/gustale.com

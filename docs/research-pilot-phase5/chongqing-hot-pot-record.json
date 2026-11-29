@@ -516,7 +516,7 @@
         {
           "source": "s18-nongyekaogu-wangmeng",
           "stance": "supports",
-          "locator": "the 中国基本古籍库 retrieval paragraph (48 books, 107 entries) and the 结论 paragraph"
+          "locator": "the 中国基本古籍库 retrieval paragraph (48 books, 107 entries) and the closing paragraph of 一、火锅的起源与流传, which names the Qing as the most reasonable origin period"
         }
       ]
     },
@@ -867,7 +867,7 @@
         "evidence_kind": "scholarly_interpretation",
         "confidence": "documented",
         "source": "s18-nongyekaogu-wangmeng",
-        "locator": "the 中国基本古籍库 retrieval paragraph and the 结论 paragraph",
+        "locator": "the 中国基本古籍库 retrieval paragraph, the closing paragraph of 一、火锅的起源与流传 (the precise origin cannot be fixed), and the 总而言之 paragraph that closes the survey",
         "specific": true
       }
     ],
