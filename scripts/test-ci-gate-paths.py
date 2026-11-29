@@ -343,6 +343,95 @@ check(
 )
 
 print()
+print("=== the gate must NOT run on a push to main ===")
+#
+# This is a REAL bug that was found in production, not a hypothetical.
+# The gate judged a PULL REQUEST: it reads the PR's changed files and
+# the PR's head commit. The workflow passed
+# `${{ github.event.pull_request.number || 0 }}`, so on a push the
+# argument was 0, the script asked GitHub for pull request #0, got a
+# 404, and FAILED. Every merge to main showed a red CI run even
+# though the deploy had succeeded.
+#
+# Two layers are checked here, because either one alone is not enough:
+# the workflow condition (the gate does not start) and the script
+# guard (if it is ever wired to run on a push, it refuses loudly).
+
+gate_if = ""
+gate_block = re.search(
+    r"^  ci-gate:$(.*?)(?=^  [a-z0-9_-]+:$|^\Z)",
+    yml,
+    re.MULTILINE | re.DOTALL,
+)
+check(
+    "the ci-gate job block was found in ci.yml",
+    gate_block is not None,
+)
+if gate_block:
+    gate_text = gate_block.group(1)
+    m = re.search(r"^\s+if:\s*(.+?)\s*$", gate_text, re.MULTILINE)
+    check(
+        "the ci-gate job has an `if:` condition",
+        m is not None,
+    )
+    if m:
+        gate_if = m.group(1)
+        check(
+            "the gate's condition mentions github.event_name",
+            "github.event_name" in gate_if,
+        )
+        check(
+            "the gate's condition restricts it to a pull_request",
+            "'pull_request'" in gate_if or '"pull_request"' in gate_if,
+        )
+        check(
+            "the gate's condition KEEPS `always()` "
+            "(without it a failed work job skips the gate)",
+            "always()" in gate_if,
+        )
+        # The exact shape matters: `always()` must come FIRST, because
+        # GitHub evaluates the condition left to right and `always()`
+        # is what stops a failed upstream job from skipping the gate.
+        check(
+            "the gate's condition is `always()` AND the event check "
+            "(always() first, so a failed work job still runs the gate)",
+            re.match(
+                r"^always\(\)\s*&&\s*github\.event_name\s*==\s*['\"]pull_request['\"]\s*$",
+                gate_if,
+            )
+            is not None,
+        )
+        # A push must NOT satisfy the condition. `pull_request` is
+        # the only event the gate accepts.
+        check(
+            "a push event does NOT satisfy the gate's condition",
+            "push" not in gate_if.replace("pull_request", ""),
+        )
+
+# The script must refuse a pull request number of 0 loudly, rather
+# than reporting a misleading "could not read the changed files".
+import subprocess
+
+_refuse = subprocess.run(
+    [sys.executable, os.path.join(_HERE, "check-ci-gate.py"), "0", "--event", "push"],
+    capture_output=True,
+    text=True,
+)
+check(
+    "the gate refuses a push event with a non-zero exit code",
+    _refuse.returncode != 0,
+)
+check(
+    "the refusal says the gate judges a PULL REQUEST",
+    "PULL REQUEST" in _refuse.stdout,
+)
+check(
+    "the refusal does NOT report the misleading 404 error",
+    "HTTP 404" not in _refuse.stdout
+    and "could not read the pull request" not in _refuse.stdout,
+)
+
+print()
 print("=== the separate polling workflow must be GONE ===")
 check(
     "there is no .github/workflows/ci-gate.yml (it polled)",

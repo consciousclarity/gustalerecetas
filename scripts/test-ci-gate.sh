@@ -79,12 +79,24 @@ echo "  ok   the job is named exactly 'CI gate'"
 # Without it, a FAILED job would skip the gate, and a skipped required
 # check is reported as "Expected -- Waiting for status to be reported":
 # the exact state the gate exists to prevent.
-if ! awk '/^\s*ci-gate:/{f=1} f && /^\s*if:\s*always\(\)\s*$/{found=1} f && /^\s*steps:/{exit} END{exit found?0:1}' "$CI"; then
-  echo "  FAIL the gate job does not run on always() -- a failed job would skip it,"
-  echo "       and a skipped required check reports nothing"
+#
+# The condition is `always() && github.event_name == 'pull_request'`.
+# Both halves are required and the ORDER matters:
+#   * `always()` FIRST -- GitHub evaluates the condition left to
+#     right, and `always()` is what stops a FAILED upstream job from
+#     skipping the gate. Without it a failed job skips the gate, and
+#     a skipped required check reports nothing.
+#   * the event check SECOND -- the gate judges a PULL REQUEST. On a
+#     push to main there is no PR, the number argument becomes 0, the
+#     script asks GitHub for pull request #0, gets a 404, and FAILS.
+#     That is what turned every merge to main red.
+if ! awk '/^\s*ci-gate:/{f=1} f && /^\s*if:\s*always\(\) && github\.event_name == .pull_request.\s*$/{found=1} f && /^\s*steps:/{exit} END{exit found?0:1}' "$CI"; then
+  echo "  FAIL the gate job does not run on always() && pull_request -- a failed"
+  echo "       job would skip it, and a push would ask for PR #0 and fail"
   exit 1
 fi
-echo "  ok   the gate runs on always(): it reports even when a job failed"
+echo "  ok   the gate runs on always() && pull_request: it reports when a job"
+echo "       failed, and it does not run on a push"
 
 # ── The gate must depend on every work job. ───────────────────────
 GATE_BLOCK=$(awk '/^\s*ci-gate:$/{f=1} f{print} f && /^\s*steps:$/{exit}' "$CI")
