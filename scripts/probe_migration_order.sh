@@ -62,6 +62,7 @@ gus-238-journey-editorial-fields
 gus-238b-association-review-visibility
 gus-238c-constraint-idempotence-and-ledger
 gus-243-dish-depth-tables
+gus-244-journey-sources-required
 gus-238b-association-review-visibility
 gus-241-taxonomy-and-unset-dimensions
 gus-242-schema-prep

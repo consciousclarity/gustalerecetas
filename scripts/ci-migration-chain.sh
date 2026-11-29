@@ -67,6 +67,7 @@ GUS_FILES=(
   db/migrations/gus-227-preparation-method-names.sql
   db/migrations/gus-238-journey-editorial-fields.sql
   db/migrations/gus-243-dish-depth-tables.sql
+  db/migrations/gus-244-journey-sources-required.sql
   db/migrations/gus-242-seed-countries.sql
   db/migrations/gus-242-seed-country-names.sql
   db/migrations/gus-242-seed-cuisines.sql
@@ -647,8 +648,9 @@ grep -E 'ERROR' /tmp/gus243_journeys.log | wc -l | grep -qE '^[0-9]+$' || {
 # and venues, the RESTRICT on deleting a cited source, five CHECK
 # constraints (word count, year, change direction, change element,
 # story status, gap status, continuation confidence), the one-quote
-# unique index, and the NOT NULL source on a quotation.
-GUS243_EXPECTED_REFUSALS=14
+# unique index, and the NOT NULL source on a quotation. gus-244 adds 4:
+# the NOT NULL source and locator on name forms and on stories.
+GUS243_EXPECTED_REFUSALS=18
 GUS243_ACTUAL_REFUSALS=$(grep -cE '^psql:<stdin>:[0-9]+: ERROR:' /tmp/gus243_journeys.err || true)
 if [ "$GUS243_ACTUAL_REFUSALS" -ne "$GUS243_EXPECTED_REFUSALS" ]; then
   echo "FAILED: the GUS-243 journeys proofs: expected $GUS243_EXPECTED_REFUSALS refusals, got $GUS243_ACTUAL_REFUSALS"
