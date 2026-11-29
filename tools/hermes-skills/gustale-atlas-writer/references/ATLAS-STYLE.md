@@ -6,6 +6,12 @@
 **Related:** RECIPE_STYLE_V2.md (shared voice), ADR-002 (claims), ADR-004 (atlas), WP-C2 (dish page),
 `apps/web/src/lib/evidenceLabel.ts`, SOURCE-TIER-LIST.md, FAMILY-TAXONOMY-REVIEW.md
 
+> **A dish page at full depth is a different kind of page.** `DISH-DEPTH-STYLE.md` (in this folder) adds
+> what a full-depth dish page must answer — culture, anatomy, where to eat it — and the **dish brief** that
+> comes before any writing, and the **sameness check** that keeps pages from sounding alike. **Read it
+> before writing a dish page.** It does not change anything here: the voice, the evidence labels, the claims
+> model, the banned words, the zero-inference rule and the date precision rule all stay as they are.
+
 The Atlas already has its structure. This document doesn't change any of it:
 - the dish page order (WP-C2)
 - the four public evidence labels (`evidenceLabel.ts`)
@@ -35,6 +41,34 @@ no run of 8 or more words is shared with a source, and 6 or more is flagged. The
   most famous, since time immemorial, for centuries, for millennia, age-old, legend has it, it is said. Use these
   only with attribution to a cited source: traditional, authentic, original, homemade, national dish, the oldest,
   ancient.
+
+## No two pages sound alike
+
+**Two kinds of copy are banned**, and they are different from each other:
+
+- **Template copy** — pages that share the same sentences, the same *shape* of sentence and the same emphasis.
+- **Duplicate copy** — two pages for one dish.
+
+**Against template copy, three rules.**
+
+1. **Write from the specific.** Real names, places, dates, objects, people's own words (attributed, paraphrased).
+   Every page passes the surprise test, or it is not ready.
+2. **Vary the writing the way a person does.** No fixed opening formula, and no stock phrases: "is a popular",
+   "is a traditional dish", "is often served", "is enjoyed", "is known for", "can be found in".
+3. **Run the sameness check** (`check_atlas.py`). It compares the page against every published page:
+   - it **warns** when the intro's first sentence has the same shape as **more than 2%** of published intros
+     (the dish name is swapped out and the rest compared);
+   - it **errors** when a **sentence frame** — the sentence with names, places and numbers removed — recurs across
+     **3 or more dishes**;
+   - it **reports the most repeated frames across the catalogue**, so the existing sameness gets found and
+     rewritten too, one page at a time.
+
+**Against duplicate copy, one rule: one page per dish.** Its variants live on its page or link from it. A variant
+gets its own page only when the sources treat it as a dish in its own right. **No new page is ever created for a
+dish that already has one.**
+
+**Human voices come from sources.** Community accounts, oral history, cooks in interviews. **Never invented people,
+never a persona.**
 
 ## Wording follows the evidence
 
@@ -66,6 +100,9 @@ The page order is WP-C2's. What the writer supplies for each section:
 | **Overview: facts table** | **Associated with** (place associations), **Family** (one primary `dish_families` slug), **Served as** (the live **course** facet), **Technique** (`preparation_methods`), **Also called** (`dish_names`). Only existing vocabulary values. | data | the dimension tables |
 | **Overview: cover** | Reuse the current cover if it shows this dish as eaten. Otherwise write a brief (§5). | 1 | `media` |
 | **About this dish** *(optional)* | How it is put together in outline (no recipe), when and by whom it is eaten, and how the name is used across places. | 2–3 paragraphs, 80–250 words | `description_sentences` (field `long`) |
+| **Culture** *(full depth)* | One sourced statement per item about how the dish lives in a community. Seven kinds: occasion, serving, eating, making, meaning, naming, community_account. See `DISH-DEPTH-STYLE.md` §1.1. | ≤ 8 items, + ≤ 30-word lead | `dish_culture_items` |
+| **Anatomy** *(full depth)* | A drawn cutaway of the dish, with numbered markers and a numbered list. Components only from sourced ingredients; structure only as a source describes it. See `DISH-DEPTH-STYLE.md` §1.2. | 1 image + labels | `dish_anatomy_parts`, `media_attachments` (role `anatomy`) |
+| **Where to eat it** *(full depth)* | Places from `dish_place_associations`, and historic venues with a source-tied role: credited_with, early_recorded, long_standing. See `DISH-DEPTH-STYLE.md` §1.3. | ≤ 5 venues | `dish_venues` |
 | **Where it belongs** | One entry per association: the relationship type (existing values), the place or community, and what the source establishes. | explanation ≤ 25 words | `dish_place_associations` |
 | **History** | Chapters (see below), and movements only where a record supports a transmission | per chapter, below | `dish_journey_beats`, `dish_journey_movements` |
 | **Connections** | Three columns: Resembles, Influenced by, Same family. Rules in §4. | reason ≤ 20 words | `dish_relations` |
@@ -286,6 +323,27 @@ those edges from the legend and the map. **Write the spelling the live row uses.
 > **Before you return,** run `python3 check_atlas.py <file> --sources-dir sources/` and fix every ERROR. Then read
 > the intro once as a reader who has never heard of the dish: they should know what it is, where it belongs and
 > what it looks like.
+
+### 7a The dish brief comes FIRST
+
+**For a dish, the brief is written before the page, and it is not published** — it is kept with the source
+sheet, and the owner reviews it alongside the page.
+
+**The brief has five parts** (`DISH-DEPTH-STYLE.md` §1.0):
+
+1. **What makes this dish itself** — the one or two things that set it apart from its nearest relatives, from
+   the sources.
+2. **Its strongest real story** — the sourced detail or moment a curious visitor would retell.
+3. **How much it varies** — on a three-step scale: `settled`, `some forms`, or `a world of forms`. **The scale
+   shapes the page.**
+4. **What leads** — which part carries this dish best: culture, the journey, the variants or the anatomy. That
+   part gets the lead in the intro and the most room.
+5. **Eat it or cook it** — what a visitor would need in order to want either.
+
+**Budgets are ceilings, never targets.** A section has as much as the sources give for this dish, and no more.
+
+**A brief is not optional because it is the thing that breaks the template.** A page whose emphasis follows a
+brief cannot be the same page as one whose emphasis follows a different brief, because the briefs differ.
 
 ## 8. Examples (structure and voice only)
 

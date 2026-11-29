@@ -238,3 +238,293 @@ redirect, only the label, which is done.
    `/places`, or a specific page?
 4. **A 404 for anything not in the map**, which is the current behaviour.
    Should there be a catch-all that 301s to the browse page instead?
+
+---
+
+# THE DISH REDIRECTS — a second, separate map
+
+**This section was added on 2026-11-29. It is a different mechanism from
+the one above, and it does not change any of the answers above.**
+
+Everything above is about the site's **path** redirects: `/lineages` →
+`/history`, `/place` → `/places`, `/map` → `/atlas`. A prefix moves, and
+whatever follows it is carried across. Those are shipped and working —
+the map lives in `apps/web/src/lib/redirects.ts` and is compiled into
+nginx by `apps/web/scripts/generate-redirect-rules.mjs`.
+
+**The dish redirects are the opposite shape.** A dish merge retires ONE
+specific slug: `shakshouka` becomes `shakshuka`. That is an **exact
+match**, not a prefix — `/dishes/shakshouka` moves, and
+`/dishes/shakshouka-with-eggs` is a different dish that must not.
+
+## WHY IT IS NEEDED
+
+The identity audit (`docs/IDENTITY-AUDIT-2026-11-29.md`) makes the
+redirect the FIRST condition of any merge:
+
+> The redirect must exist before the merge. There is no `dish_redirects`
+> table, no `merged_into` column and no redirect route in the codebase.
+> Merging without one turns every inbound link to the losing slug into
+> a 404.
+
+Until this PR there was no mechanism to satisfy that condition. **This
+PR is the mechanism, shipped empty.** It contains no redirects and no
+merges — only the thing that will hold the redirects when a merge is
+approved.
+
+## WHERE THE MAP LIVES
+
+`apps/web/src/lib/dish-redirects.ts` — a flat record of
+`retired slug → surviving slug`.
+
+**Not in the database.** A merge is a rare, editorial, reviewed event:
+six slugs, each proposed and approved by the owner. The map is the
+audit trail, and it is reviewed in the SAME pull request as the data
+migration that does the merge — so the two cannot disagree. A table
+would put the answer where the web build cannot see it, and would add a
+migration to a chain that is already moving, for six rows that will
+never change again.
+
+## HOW IT BECOMES A REAL 301
+
+The same nginx layer that carries the path redirects. The web image
+serves the static build with nginx (`apps/web/nginx.conf`), and nginx
+sees every request — including one that matches no static file. The
+generator writes a block of `return 301` rules into `nginx.conf`.
+
+The locale prefix is carried across, because a reader who followed a
+link to the French page must land on the French page:
+
+```
+/dishes/shakshouka          → 301 /dishes/shakshuka
+/fr/dishes/shakshouka       → 301 /fr/dishes/shakshuka
+/dishes/shakshouka?utm=x    → 301 /dishes/shakshuka?utm=x
+```
+
+## THE RULES THE GENERATOR ENFORCES
+
+1. **One hop only.** `a → b`, `b → c` is written `a → c`. A chain
+   makes the reader wait twice, and a chain that closes is a loop.
+2. **No self-redirect.** `a → a` is a loop, and nginx serves it
+   forever.
+3. **A slug is `[a-z0-9-]+` only.** A slug with a regex metacharacter
+   in it changes the meaning of the generated rule.
+4. **The target must have a page, and the retired slug must not.**
+   Checked against the BUILT SITE, after the build — so a merge and its
+   redirect cannot be applied apart from each other.
+
+## THE PARSER DOES NOT SKIP WHAT IT DOES NOT UNDERSTAND
+
+A parser that reads what it understands and skips the rest is a
+parser that silently ships FEWER redirects than the map says — and
+that is the exact failure this mechanism exists to prevent, and it is
+invisible in the output. The build passes, the deploy passes, and a
+retired slug 404s.
+
+So the map is read strictly:
+
+- the entries must be exactly `"from-slug": "to-slug",` — double
+  quoted, lowercase slugs only;
+- a spread, a computed key, a single-quoted value or a template
+  literal is **rejected**, not skipped;
+- comments are stripped first — whole-line, trailing and block — so a
+  commented-out pair is never a live redirect.
+
+Three real defects came out of this, and each of them was a silent
+wrong answer rather than an error:
+
+| The map had | The parser did | The result |
+|---|---|---|
+| a single-quoted value, a spread, a computed key | read 1 pair of 6 | five redirects quietly missing |
+| a pair inside a `//` or `/* */` comment | read the comment | a LIVE redirect for a retired slug |
+| a `}` inside a comment | ended the record early | the WHOLE MAP became empty |
+
+The third is the worst of the three, and it is why the comments are
+stripped BEFORE the braces are counted: a brace in a comment closes
+the record, the map parses as an empty object, and every retired slug
+404s while the build reports success.
+
+## THE LOCALE LIST IS THE AUTHORITY, NOT A GUESS
+
+The locale prefix used to be matched with `[a-z][a-z]` — "any two
+lowercase letters". That matches every locale the site serves today,
+so it looks right, and it is a guess about the SHAPE of a locale
+code.
+
+A three-letter locale would not match, so its retired slugs would
+404. And the dist guard used `[a-z]{2}` too — so the guard, which is
+the thing that is supposed to catch exactly that, would not see it
+either. Both halves failing the same way is what makes it invisible.
+
+So the alternation is built from `apps/web/src/lib/locales.ts`, the
+same list the site builds its pages from, and the guard and the rules
+read the same list. A new locale cannot be left out of the redirect
+rules.
+
+## THE IMAGE TAKES ITS CONFIG FROM THE BUILDER
+
+The rules are GENERATED, so `nginx.conf` is generated output. The
+image therefore has to take it from the stage that generated it:
+
+```
+COPY --from=builder /app/apps/web/nginx.conf /etc/nginx/conf.d/gustale-web.conf
+```
+
+Copying it from the build context instead copies the COMMITTED file
+— the one written before the map changed — and the builder's rewrite
+is discarded. That failure is invisible:
+
+- the builder rewrites the file, so the build's own `--check` (run by
+  `validate-build.mjs`) sees a config that MATCHES the map and passes;
+- the image builds, the deploy succeeds, the health check passes;
+- and the retired slug 404s, because the rule that would have
+  redirected it was never in the shipped config.
+
+And because the image no longer depends on the committed file, the
+image is correct even if the committed config is behind — and the
+stale COMMIT is caught where it belongs: the CI `--check` step
+regenerates the block and diffs it against the committed file, on the
+committed tree, and fails if they differ.
+
+The build runs the generator with `--write`, not with a stricter mode,
+and that is deliberate: the image does not read the committed file,
+so failing the build for a file the image never uses would block the
+very path that produces a correct image. A `--write-strict` mode
+exists for a developer who wants the write AND a loud warning that
+the committed config now needs committing.
+
+## WHAT CI PROVES
+
+- `--check` **regenerates** the block and diffs it against the file.
+  (The old check grepped for one line, which passed when the block had
+  drifted.)
+- A **real nginx** runs every rule: a real 301, the locale carried
+  across, the query string kept, a longer slug not caught, the Location
+  header relative.
+- The **built site** agrees: the target has a page, the retired slug
+  does not — and the build itself is proved to be a real build first,
+  so an empty map cannot pass by checking nothing.
+
+Those checks found real bugs that reading the config did not:
+
+- nginx's config parser rejects `[a-z]{2}` (it reads `{` as a block);
+- a rule that puts the slash inside the locale group matches nothing
+  at all — a silent no-op that looks like a missing page;
+- the parser's three silent wrong answers, above;
+- and the builder/context split, which shipped a config that was not
+  the one the map asked for.
+
+---
+
+## A SECOND ROUND: WHAT A REVIEWER FOUND IN THE FIXES THEMSELVES
+
+The four bugs above were found by the tests. A review of the FIXES
+found five more, and every one of them had the same shape: **the
+mechanism that was supposed to catch a lost redirect was itself
+dropping redirects.**
+
+### 5. A write to the map AFTER the record literal was silently dropped
+
+The map is a record literal, and the parser read the record. But
+nothing stopped the file from also writing to the map elsewhere:
+
+```ts
+export const DISH_REDIRECTS: Record<string, string> = {
+  "shakshouka": "shakshuka",
+};
+DISH_REDIRECTS["manti-food"] = "manti";     // <-- invisible to the parser
+Object.assign(DISH_REDIRECTS, { "nasi-campur": "nasi-goreng" });
+```
+
+Each of those produced a map with the right shape and the **wrong
+contents**: the parser read the record, found it well-formed, and
+returned it. The extra redirects were simply not there — no error, no
+warning.
+
+So the map must now be a plain record literal **and nothing else**.
+Any mention of `DISH_REDIRECTS` outside the record literal is an
+error, and the error says why: a redirect that cannot be seen is a
+redirect that silently does not exist.
+
+### 6. The declaration was found by SUBSTRING, so a leftover map won
+
+The parser located the declaration with
+`code.indexOf("export const DISH_REDIRECTS")` — which also matches
+`DISH_REDIRECTS_LEGACY` and `DISH_REDIRECTS_V2`. The duplicate
+check counted only the *real* declaration, so it passed — and then the
+parser read whichever record appeared **first in the file**.
+
+A `DISH_REDIRECTS_LEGACY` sitting above the real map meant the
+generator compiled the **wrong redirects**, with no error.
+
+The declaration is now matched with a word boundary, and the file may
+hold **exactly one** map, named `DISH_REDIRECTS`.
+
+### 7. The locale list was read with a filter that SKIPPED bad values
+
+```js
+const locales = [...m[1].matchAll(/"([a-z]{2,3})"/g)].map((x) => x[1]);
+```
+
+`"zh-tw"` and `...CORE_LOCALES` were **skipped** — and a locale that
+is skipped here is a locale whose retired slugs 404, because no rule
+matches its prefix. The validation that came *after* the filter could
+never fire, because the filter had already thrown the bad value away.
+**It was dead code giving false assurance.**
+
+And the dist guard read the same list, so a locale the guard dropped
+was a locale the guard could not check either. Both halves failing
+identically is what made it invisible.
+
+Every element must now be a quoted plain language code; anything else
+is an error.
+
+### 8. The locale list's own brackets were misread
+
+The declaration is typed:
+
+```ts
+export const SITE_LOCALES: CoreLocale[] = [
+```
+
+The parser searched for the first `[` after the name — which is the
+**type annotation's** bracket — so the list parsed as **empty**, and
+the rules were compiled with no locale prefix at all. The same
+silent-drop failure, in the locale list. The bracket searched for is
+now the one after the `=`.
+
+### 9. The harness overwrote the repository's real files
+
+The harness wrote the fixture map and the fixture's rules into the
+**repository's** `dish-redirects.ts` and `nginx.conf`, and put them
+back afterwards. That is a race, not a test:
+
+- two runs in one checkout each overwrite the other's files, and each
+  restores a backup that may already be the other run's fixture;
+- a run killed with `SIGKILL` leaves the repo carrying the fixture's
+  rules for two fictional dishes, and the next `--check` fails for a
+  reason that has nothing to do with the map;
+- and the restore was verified against a backup taken **from the
+  already-polluted file**, so the verification passed while the repo
+  stayed wrong.
+
+The harness now runs entirely against a **copy** of the tree in a
+private directory. The generator resolves its paths from its own
+location, so the copy works unchanged. Nothing in the repository is
+written, so there is nothing to restore — and what is left is a
+**check** that the repository is byte-identical to how it was found.
+A check cannot be fooled by a backup taken from an already-polluted
+file, and it runs even if the test was killed.
+
+### THE NUMBER THAT MATTERS
+
+Eight of the nine findings had the same failure mode, and it is worth
+naming it plainly:
+
+> **Every one of them was a mechanism that was supposed to catch a
+> lost redirect, and was itself losing redirects.**
+
+That is why the fixes are *errors* rather than *warnings*. A silent
+skip is the one failure mode this mechanism cannot have: it would
+ship a redirect that does not exist, invisibly, which is the exact
+thing the mechanism exists to prevent.

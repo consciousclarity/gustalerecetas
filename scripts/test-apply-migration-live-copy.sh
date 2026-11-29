@@ -87,7 +87,8 @@ echo "=== 2. the schema, built on the TEST Postgres and copied over ==="
 test_pg_up >/dev/null
 test_pg_create "$SRC_DB"
 bash scripts/ci-migration-chain.sh "$SRC_DB" >/tmp/gate_test_chain.log 2>&1 \
-  || { echo "FAILED: the chain did not pass"; tail -20 /tmp/gate_test_chain.log; exit 1; }
+  || { echo "FAILED: the chain did not pass"; grep -E 'FAILED' /tmp/gate_test_chain.log || true;
+       tail -40 /tmp/gate_test_chain.log; exit 1; }
 docker exec -u postgres "$TEST_PG_CONTAINER" \
   pg_dump -U "$TEST_PG_ADMIN" -d "$SRC_DB" --format=custom \
   --file="/tmp/gate_test_src.dump" >/dev/null
