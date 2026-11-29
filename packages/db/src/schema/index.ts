@@ -2435,11 +2435,12 @@ export const dishJourneyNameForms = pgTable(
     dateLabel: text("date_label"),
     datePrecision: text("date_precision"),
     // The record behind the form. The source is the attestation; the
-    // locator is where in it.
-    sourceId: uuid("source_id").references(() => sources.id, {
-      onDelete: "set null",
-    }),
-    locator: text("locator"),
+    // locator is where in it. Both required (gus-244): a name form with
+    // no record is a guess, and a cited source may not be deleted.
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "restrict" }),
+    locator: text("locator").notNull(),
     // Anything the writer needs to say about the form.
     note: text("note"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -2499,10 +2500,12 @@ export const dishJourneyStories = pgTable(
       .default("told")
       .$type<JourneyStoryStatus>(),
     // The record behind the account.
-    sourceId: uuid("source_id").references(() => sources.id, {
-      onDelete: "set null",
-    }),
-    locator: text("locator"),
+    // Required (gus-244): a story is an attributed account, so it needs
+    // the record that carries it, and a cited source may not be deleted.
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "restrict" }),
+    locator: text("locator").notNull(),
     // The chapter this story belongs under.
     beatId: uuid("beat_id").references(() => dishJourneyBeats.id, {
       onDelete: "set null",

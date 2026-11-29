@@ -258,10 +258,13 @@ VALUES ('14141414-1414-1414-1414-141414141414',
 \echo ''
 \echo '=== TEST 17: a story with a status outside told/disputed is REFUSED ==='
 SAVEPOINT t17;
+-- It cites a source and a locator (gus-244 requires both), so the only
+-- thing wrong with it is the status.
 INSERT INTO dish_journey_stories
-  (id, dish_id, claim, status)
+  (id, dish_id, claim, status, source_id, locator)
 VALUES ('15151515-1515-1515-1515-151515151515',
-        '11111111-1111-1111-1111-111111111111', 'ZZ bad status', 'refuted');
+        '11111111-1111-1111-1111-111111111111', 'ZZ bad status', 'refuted',
+        '22222222-2222-2222-2222-222222222222', 'p. 7');
 ROLLBACK TO SAVEPOINT t17;
 
 \echo ''
@@ -285,9 +288,89 @@ VALUES ('17171717-1717-1717-1717-171717171717',
 ROLLBACK TO SAVEPOINT t19;
 
 \echo ''
+\echo '=== TEST 20: a name form with NO source is REFUSED (gus-244) ==='
+SAVEPOINT t20;
+INSERT INTO dish_journey_name_forms (id, dish_id, name, locator)
+VALUES ('20202020-2020-2020-2020-202020202020',
+        '11111111-1111-1111-1111-111111111111', 'zz unattested', 'p. 1');
+ROLLBACK TO SAVEPOINT t20;
+
+\echo ''
+\echo '=== TEST 21: a name form with a source but NO locator is REFUSED (gus-244) ==='
+SAVEPOINT t21;
+INSERT INTO dish_journey_name_forms (id, dish_id, name, source_id)
+VALUES ('21212121-2121-2121-2121-212121212121',
+        '11111111-1111-1111-1111-111111111111', 'zz unlocated',
+        '22222222-2222-2222-2222-222222222222');
+ROLLBACK TO SAVEPOINT t21;
+
+\echo ''
+\echo '=== TEST 22: a story with NO source is REFUSED (gus-244) ==='
+SAVEPOINT t22;
+INSERT INTO dish_journey_stories (id, dish_id, claim, status, locator)
+VALUES ('22220000-2222-2222-2222-222222222222',
+        '11111111-1111-1111-1111-111111111111', 'ZZ unsourced story', 'told', 'p. 1');
+ROLLBACK TO SAVEPOINT t22;
+
+\echo ''
+\echo '=== TEST 23: a story with a source but NO locator is REFUSED (gus-244) ==='
+SAVEPOINT t23;
+INSERT INTO dish_journey_stories (id, dish_id, claim, status, source_id)
+VALUES ('23232323-2323-2323-2323-232323232323',
+        '11111111-1111-1111-1111-111111111111', 'ZZ unlocated story', 'told',
+        '22222222-2222-2222-2222-222222222222');
+ROLLBACK TO SAVEPOINT t23;
+
+\echo ''
+\echo '=== TEST 24: a name form and a story each get THEIR OWN source ==='
+\echo '(these two sources are cited by NOTHING else, so the deletions'
+\echo ' below are refused by the name-form and story foreign keys'
+\echo ' ALONE -- not by some other table that happens to cite the'
+\echo ' shared probe source)'
+-- Source A: cited by a name form, and by nothing else.
+INSERT INTO sources (id, title, source_type, reliability, language, url)
+VALUES ('31313131-3131-3131-3131-313131313131',
+        'ZZ Name Form Source', 'web', 'S1', 'en', 'https://example.org/nf')
+ON CONFLICT (id) DO NOTHING;
+
+-- Source B: cited by a story, and by nothing else.
+INSERT INTO sources (id, title, source_type, reliability, language, url)
+VALUES ('32323232-3232-3232-3232-323232323232',
+        'ZZ Story Source', 'web', 'S1', 'en', 'https://example.org/story')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO dish_journey_name_forms
+  (id, dish_id, name, language, date_label, source_id, locator)
+VALUES ('34343434-3434-3434-3434-343434343434',
+        '11111111-1111-1111-1111-111111111111',
+        'zz own-source form', 'id', '1890', '31313131-3131-3131-3131-313131313131',
+        'p. 8');
+
+INSERT INTO dish_journey_stories
+  (id, dish_id, claim, status, source_id, locator)
+VALUES ('35353535-3535-3535-3535-353535353535',
+        '11111111-1111-1111-1111-111111111111',
+        'ZZ own-source story', 'told', '32323232-3232-3232-3232-323232323232',
+        'p. 9');
+
+\echo ''
+\echo '=== TEST 25: deleting the name form\'s OWN source is REFUSED ==='
+\echo '(expect one ERROR: ON DELETE RESTRICT -- the name form cites it)'
+SAVEPOINT t25;
+DELETE FROM sources WHERE id = '31313131-3131-3131-3131-313131313131';
+ROLLBACK TO SAVEPOINT t25;
+
+\echo ''
+\echo '=== TEST 26: deleting the story\'s OWN source is REFUSED ==='
+\echo '(expect one ERROR: ON DELETE RESTRICT -- the story cites it)'
+SAVEPOINT t26;
+DELETE FROM sources WHERE id = '32323232-3232-3232-3232-323232323232';
+ROLLBACK TO SAVEPOINT t26;
+
+\echo ''
 \echo '=== THE SUMMARY: what survived ==='
 \echo '=== culture_items=2 venues=2 quotes=1 beats_changed=1 beats_attestation=1'
-\echo '=== gaps=1 stories=1 name_forms=1 continues=1'
+\echo '=== gaps=1 stories=2 name_forms=2 continues=1'
 SELECT 'culture_items' AS what, count(*) AS n
   FROM dish_culture_items WHERE dish_id='11111111-1111-1111-1111-111111111111'
 UNION ALL SELECT 'venues', count(*)
@@ -319,7 +402,7 @@ FROM pg_constraint c
 WHERE c.contype='f'
   AND c.confrelid::regclass::text='sources'
   AND c.conrelid::regclass::text IN ('dish_culture_items','dish_venues',
-        'dish_journey_quotes')
+        'dish_journey_quotes','dish_journey_name_forms','dish_journey_stories')
 ORDER BY 1;
 
 \echo ''
