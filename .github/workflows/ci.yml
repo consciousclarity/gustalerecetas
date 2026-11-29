@@ -281,6 +281,75 @@ jobs:
       - name: The retired-host guard
         run: python3 scripts/check-no-legacy-recipes-domain.py
 
+      # ── THE DISH REDIRECTS ─────────────────────────────────────────
+      #
+      # A dish merge retires a slug. Every inbound link to that slug --
+      # a search result, a bookmark, another site's link -- becomes a
+      # 404 unless a redirect carries it to the surviving page. The
+      # identity audit (docs/IDENTITY-AUDIT-2026-11-29.md) makes this
+      # the FIRST condition of any merge, and until now there was no
+      # mechanism to satisfy it: no dish_redirects table, no
+      # merged_into column, no redirect route.
+      #
+      # These three steps are that mechanism's guard rails. Together
+      # they prove:
+      #
+      #   1. the MAP is valid (one hop, no self-redirect, valid slug
+      #      shape) and the generated nginx block matches it exactly --
+      #      so a rule can never drift away from the map it came from;
+      #   2. the RULES actually work in a real nginx (a real 301, the
+      #      locale carried across, the query string kept, a longer
+      #      slug not caught);
+      #   3. the redirect AGREES WITH THE BUILT SITE -- the target has
+      #      a page and the retired slug does not -- so a merge and its
+      #      redirect cannot be applied apart from each other.
+      #
+      # Step 1 is a REGENERATE-AND-DIFF, not a substring grep. The
+      # old `--check` asked "is this one line present?", which passes
+      # when the block has drifted -- a changed target, a deleted rule.
+      # The check now regenerates the block and compares it to the
+      # file, and reports the difference if there is one.
+      - name: The dish redirects are in step with the map
+        run: node apps/web/scripts/generate-redirect-rules.mjs --check
+
+      # The redirect RULES, against a real nginx.
+      #
+      # A redirect that is written down and never exercised is a
+      # redirect that does not work. This starts a throwaway nginx in
+      # Docker, points it at the repo's own config, and exercises every
+      # rule -- against the nginx version that actually serves
+      # production.
+      #
+      # It is not hypothetical: the first version of the locale rule
+      # used `[a-z]{2}`, and nginx's CONFIG parser -- not PCRE2 --
+      # reads `{` as the start of a block, so the container refused to
+      # start. And the rule as first written put the slash INSIDE the
+      # locale group, which made it match nothing at all: a silent
+      # no-op that looked like a missing page. Neither is visible by
+      # reading the config.
+      - name: The dish redirects work in a real nginx
+        run: bash scripts/verify-dish-redirects.sh
+
+      # The dish redirect MAP and the GENERATOR, as unit tests.
+      #
+      # The nginx test above proves the rules WORK. This proves the
+      # map cannot be written in a way that breaks them: a
+      # self-redirect, a chain, a slug with a regex metacharacter in
+      # it, a duplicated source, a commented-out pair that the parser
+      # would otherwise read as a live one.
+      #
+      # Each of those is a production failure that looks fine in the
+      # file, and a generator that REFUSES to produce a block for a bad
+      # map is the only thing that stops them.
+      - name: The dish redirect map's own tests
+        run: node --test apps/web/scripts/test-dish-redirects.mjs
+
+      # The redirect and the BUILT SITE must agree.
+      #
+      # This one needs the built site, so it runs in the a11y job
+      # (which builds the geo site) rather than here. The lint job has
+      # no build.
+
       # GitHub rejects a workflow VALUE that carries a `${{ }}` expression
       # and is longer than 21,000 characters. The rejection is silent: the
       # file is accepted, the push succeeds, and the Actions run is
@@ -1971,6 +2040,27 @@ jobs:
           node apps/web/scripts/wait-for-api.mjs http://127.0.0.1:8742
           PUBLIC_DOMAIN=geo PUBLIC_API_BASE=http://127.0.0.1:8742 \
             pnpm --filter @gustale/web run build:geo
+
+      # THE DISH REDIRECTS MUST AGREE WITH THE BUILT SITE.
+      #
+      # The redirect map says a retired slug moved to a surviving one.
+      # This checks that the BUILT SITE agrees:
+      #
+      #   - the target HAS a page (in some locale). A redirect to a
+      #     page that does not exist sends the reader to a 404, and
+      #     tells the search engine the real page is gone too.
+      #   - the retired slug has NO page (in ANY locale). If it still
+      #     has one, the redirect shadows it -- so the merge and the
+      #     redirect were not applied together.
+      #
+      # Both are the same mistake seen from two sides, and both are
+      # invisible until someone merges a dish without its redirect.
+      #
+      # It runs here because this job has the built site. The lint job
+      # checks the map and the rules; this one checks them against what
+      # was actually built.
+      - name: The dish redirects agree with the built site
+        run: node apps/web/scripts/check-dish-redirects-dist.mjs apps/web/dist
 
       - name: Run the axe gate
         run: pnpm run a11y:gate
