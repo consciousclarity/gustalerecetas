@@ -124,3 +124,25 @@ insert the 3 place associations and the 4 dimension values, and set `unevidenced
 
 The live short description must equal the ordered concatenation of the sentence rows, so the
 two are written in one transaction or the page renders a broken paragraph in between.
+
+## 8. Corrections made at the verify stage
+
+Three citation defects were found by reading each cited capture against the claim it was asked to
+support. All three were cases where the record claimed a support the source does not give — the
+checker cannot catch that, because it proves the flags exist and the source ids resolve, not that
+the source says the thing.
+
+| # | Where | Was | Now | Why |
+|---|---|---|---|---|
+| 1 | `st-communal-grid` | `s22-hsscom-tang-ma`, *"section 3, on the nine-grid vessel"* | `s02-cqcb-linwenyu`, *"the 1942 水八块 report, on the eight compartments and the diners they served"* | s22 discusses branding, not the vessel. A full-text scan for the pot terms returns one hit — a bibliography entry for a Gu Zheng piece. s02 says the 1942 pot had eight compartments and that each of the three to five diners occupied one. |
+| 2 | `pl-sichuan` | `source_ids: [s19, s22]` | `source_ids: [s19]` | s22 names peppercorns only as a flavouring. s19 alone carries the claim: the pepper was *"limited only to the Ba-Shu region (i.e. present-day Chongqing and Sichuan)"*. |
+| 3 | `agent.proposed_vocabulary` | *"**S03's** official Chongqing Culture and Tourism Commission entry…"* | *"The official Chongqing Culture and Tourism Commission entry (**s08**)…"* | s03 is the China Cuisine Association article. s08 is the Commission page, and it carries the three grades: `分为微辣、中辣、特辣等味型`. |
+
+A fourth correction was to the **source sheet**, not the record: facts row 17 read *"The **pepper**
+that makes the dish **numbing** was traded into China from America by the late Ming"*, which
+conflated the capsicum with the Sichuan pepper. s10 says 辣椒起源于美洲 (the **chilli**); s19 says
+the numbing spice *"originates in China"*. The sheet now reads *"The **chilli** that makes the
+dish **hot**…"*. The record's `a2` already drew the distinction correctly, so no prose changed.
+
+None of the four changes alters the shape of this diff: the two live removals, the four
+dimensions and the evidence counts are unchanged. `verify-report.md` §5 has the full account.

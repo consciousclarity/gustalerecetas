@@ -120,7 +120,7 @@ assessed, and the assessment is that its numbers do not belong on a dish page.
 | 14 | The dipping dish is a bowl of sesame oil with garlic, chilli and coriander, called 油碟. | s16 (oil-dish section); s17 (Chongqing vs Chengdu dipping) | S7 | Likely — the two sources are Wikipedia-cited and not independent |
 | 15 | Tripe for the dish is produced at scale in Hechuan, which reports 35 million kg a year, about a third of the south-west's. | s15 (district agricultural commission figures) | S6 | Likely — the figure is the local authority's own, and the source is Wikipedia-cited |
 | 16 | Chongqing hot pot businesses number 32,000, with a 2025 full-chain value above 330 billion yuan. | s05 (Xinhua feature) | S6 | Likely — reported without a locator-level table |
-| 17 | The pepper that makes the dish numbing was traded into China from America by the late Ming and spread up the Yangtze. | s10 (institutional article); s11 (journal); s12 (newspaper) | S3 | Documented |
+| 17 | The chilli that makes the dish hot was traded into China from America by the late Ming and spread up the Yangtze. | s10 (institutional article); s11 (journal); s12 (newspaper) | S3 | Documented |
 | 18 | Sichuan pepper was confined to the Ba-Shu region, and the taste for numbing is explained by the damp mountain ecology. | s19 (abstract, historical stages; body on body ecology) | S2 | Likely |
 | 19 | A field interview with the owner-chef of 重庆幸勇原味老火锅 was recorded on 2019-08-05 in his restaurant. | s19 (footnote 4, fieldwork locator) | S2 | Documented |
 | 20 | Sichuan-Chongqing hot pot brands in Chengdu were studied through 557 photographs and 26 interviews across two streets. | s22 (methods, participants) | S2 | Documented |
@@ -155,7 +155,7 @@ Added by RESEARCH-SOURCES.md §5 (one row per fact, same numbers). The note is i
 | 14 | technique | s16 oil-dish section; s17 | false | The 油碟 is sesame oil with garlic, chilli and coriander. |
 | 15 | trade | s15 district figures | true | Hechuan reports 35 million kg of tripe a year, a third of the south-west's. |
 | 16 | trade | s05 | true | Chongqing counts 32,000 hot pot businesses; 2025 full-chain value above 330 billion yuan. |
-| 17 | environment | s10; s11; s12 | true | The numbing pepper came from America by the late Ming and moved up the Yangtze. |
+| 17 | environment | s10; s11; s12 | true | The chilli came from America by the late Ming and moved up the Yangtze. |
 | 18 | environment | s19 abstract and body | true | Numbing stayed in Ba-Shu; the damp mountain ecology is offered as the reason. |
 | 19 | record | s19 footnote 4 | true | A restaurateur was interviewed in his own restaurant on 2019-08-05. |
 | 20 | record | s22 methods | true | Chengdu brands were studied with 557 photographs and 26 interviews on two streets. |

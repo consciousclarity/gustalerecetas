@@ -457,9 +457,9 @@
           "locator": "p.713, the ingredient and eating-practice paragraph"
         },
         {
-          "source": "s22-hsscom-tang-ma",
+          "source": "s02-cqcb-linwenyu",
           "stance": "supports",
-          "locator": "section 3, on the nine-grid vessel"
+          "locator": "the 1942 水八块 report, on the eight compartments and the diners they served"
         }
       ]
     },
@@ -697,7 +697,7 @@
       "entity_kind": "place",
       "entity": "CN-SC",
       "explanation": "The neighbouring province whose hills grow the pepper that supplies the numbing half of the dish's taste.",
-      "source_ids": ["s19-minzuxuekan-xiaokunbing", "s22-hsscom-tang-ma"],
+      "source_ids": ["s19-minzuxuekan-xiaokunbing"],
       "specific": true
     },
     {
@@ -922,7 +922,7 @@
       "The move from the street into a restaurant is dated 1926 by the municipal heritage volume and the museum, and 1934 in the 1947 essay. Both are recorded; neither is asserted."
     ],
     "proposed_vocabulary": [
-      "heat_level: the chilli heat a pot is served at (微辣, 中辣, 特辣). S03's official Chongqing Culture and Tourism Commission entry records the three grades; the model has no home for it, so it is not written as prose.",
+      "heat_level: the chilli heat a pot is served at (微辣, 中辣, 特辣). The official Chongqing Culture and Tourism Commission entry (s08) records the three grades; the model has no home for it, so it is not written as prose.",
       "street_form: the name a dish's street version was sold under (水八块 for this pot). The chapters carry the fact; a statement predicate for it does not exist."
     ]
   }
