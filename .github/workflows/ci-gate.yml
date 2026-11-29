@@ -79,7 +79,13 @@ jobs:
   ci-gate:
     name: CI gate
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # 15 minutes, because the gate WAITS for the CI run to finish before
+    # judging it. The wait is 8 minutes (CI_GATE_WAIT_SECONDS), which
+    # leaves the gate ~7 minutes to conclude, report, and run its own
+    # tests. The wait MUST be shorter than this timeout, or the runner
+    # is killed before the gate can report a verdict -- and a killed gate
+    # reports nothing, which is the failure this gate exists to prevent.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -89,6 +95,10 @@ jobs:
           # The gate reads the PR's changed files and the CI result.
           PR_NUMBER: ${{ github.event.pull_request.number }}
           EVENT_NAME: ${{ github.event_name }}
+          # How long to wait for the CI run to finish. The gate and
+          # ci.yml start together, so without a wait the gate would read
+          # a half-finished CI run and report a false failure.
+          CI_GATE_WAIT_SECONDS: "480"
         run: |
           python3 scripts/check-ci-gate.py "$PR_NUMBER" --event "$EVENT_NAME"
 

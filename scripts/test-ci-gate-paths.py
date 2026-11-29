@@ -33,6 +33,7 @@ if _spec is None or _spec.loader is None:
 _mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_mod)
 touches_ci_built = _mod.touches_ci_built
+wait_for_ci_to_finish = _mod.wait_for_ci_to_finish
 
 PASSED = 0
 FAILED = 0
@@ -106,6 +107,77 @@ touches, _ = touches_ci_built([""])
 check("empty filename -> touches=False", touches is False)
 touches, _ = touches_ci_built(["apps/api"])
 check("bare directory 'apps/api' -> touches=True", touches is True)
+
+print()
+print("=== the wait: the gate must not judge a CI run that is still running ===")
+# The gate and ci.yml start on the same event. If the gate reads the CI
+# run while its jobs are still in progress, every job's conclusion is
+# null and the gate would call a perfectly good PR a failure.
+
+_real_ci_run_for_head = _mod.ci_run_for_head
+
+
+def _install_fake_run(script):
+    """Make ci_run_for_head return the given statuses in sequence."""
+    state = {"calls": 0}
+
+    def fake(head_sha):
+        index = min(state["calls"], len(script) - 1)
+        state["calls"] += 1
+        return {
+            "databaseId": 999,
+            "status": script[index][0],
+            "conclusion": script[index][1],
+            "headSha": head_sha,
+            "createdAt": "2026-11-29T00:00:00Z",
+        }
+
+    _mod.ci_run_for_head = fake
+    return state
+
+
+def _restore():
+    _mod.ci_run_for_head = _real_ci_run_for_head
+
+
+# A run that finishes while the gate waits: the gate must return the
+# FINAL state, not the in-progress state it first saw.
+state = _install_fake_run([
+    ("in_progress", None),
+    ("in_progress", None),
+    ("completed", "success"),
+])
+_mod.time.sleep = lambda _s: None  # do not actually sleep
+result = wait_for_ci_to_finish("sha", deadline_seconds=60)
+_restore()
+check("a CI run that finishes during the wait -> the final state is returned",
+      result is not None and result.get("status") == "completed"
+      and result.get("conclusion") == "success")
+check("the wait polled more than once", state["calls"] >= 2)
+
+# A run that is ALREADY finished: the gate must not wait at all.
+state = _install_fake_run([("completed", "success")])
+_mod.time.sleep = lambda _s: None
+result = wait_for_ci_to_finish("sha", deadline_seconds=60)
+_restore()
+check("an already-finished CI run -> returned immediately, polled once",
+      result is not None and result.get("status") == "completed" and state["calls"] == 1)
+
+# A run that NEVER finishes: the wait is bounded, so the gate still
+# concludes rather than hanging forever.
+state = _install_fake_run([("in_progress", None)])
+_mod.time.sleep = lambda _s: None
+result = wait_for_ci_to_finish("sha", deadline_seconds=0)
+_restore()
+check("a CI run that never finishes -> the wait is bounded and returns",
+      result is not None and result.get("status") == "in_progress")
+
+# No CI run at all: the gate must say so, not wait for one.
+state = _install_fake_run([])
+_mod.ci_run_for_head = lambda head_sha: None
+result = wait_for_ci_to_finish("sha", deadline_seconds=60)
+_restore()
+check("no CI run at all -> returns None immediately", result is None)
 
 print()
 if FAILED:

@@ -61,6 +61,35 @@ if grep -qE 'cancel-in-progress:\s*true' "$GATE"; then
 fi
 echo "  ok   cancel-in-progress is false: the gate always reports"
 
+# ── The gate must WAIT for the CI run instead of judging it early. ──
+# The gate and ci.yml start together on the same event. Without a wait,
+# the gate reads a half-finished CI run (job conclusions are null) and
+# reports a FALSE FAILURE. A required check that goes red on a PR whose
+# CI then goes green teaches the owner to distrust the gate.
+if ! grep -q 'CI_GATE_WAIT_SECONDS' "$GATE"; then
+  echo "  FAIL ci-gate.yml does not pass CI_GATE_WAIT_SECONDS -- the gate would"
+  echo "       judge a CI run that is still running and report a false failure"
+  exit 1
+fi
+echo "  ok   the gate waits for the CI run to finish before judging it"
+
+# The wait must be SHORTER than the job timeout, or the runner is killed
+# before the gate can report a verdict -- and a killed gate reports
+# nothing, which is the failure mode the gate exists to prevent.
+WAIT_SECS="$(grep -oE 'CI_GATE_WAIT_SECONDS:\s*"[0-9]+"' "$GATE" | grep -oE '[0-9]+' | head -1)"
+TIMEOUT_MINS="$(grep -oE 'timeout-minutes:\s*[0-9]+' "$GATE" | grep -oE '[0-9]+' | head -1)"
+if [ -z "$WAIT_SECS" ] || [ -z "$TIMEOUT_MINS" ]; then
+  echo "  FAIL could not read CI_GATE_WAIT_SECONDS or timeout-minutes from ci-gate.yml"
+  exit 1
+fi
+if [ "$WAIT_SECS" -ge $(( TIMEOUT_MINS * 60 )) ]; then
+  echo "  FAIL the gate waits ${WAIT_SECS}s but the job timeout is ${TIMEOUT_MINS}min"
+  echo "       (${TIMEOUT_MINS}m = $(( TIMEOUT_MINS * 60 ))s) -- the runner would be killed"
+  echo "       before the gate reported, and a killed gate reports nothing"
+  exit 1
+fi
+echo "  ok   the wait (${WAIT_SECS}s) is shorter than the job timeout (${TIMEOUT_MINS}min)"
+
 # ── The gate must call the script, and the script must exist. ───────
 grep -q 'check-ci-gate.py' "$GATE" || { echo "  FAIL the workflow never calls check-ci-gate.py"; exit 1; }
 [ -f "$SCRIPT" ] || { echo "  FAIL scripts/check-ci-gate.py is missing"; exit 1; }

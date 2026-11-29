@@ -83,6 +83,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 # Paths that CI builds, tests, or gates on. A pull request touching
 # only files OUTSIDE these is a docs-only pull request: CI correctly
@@ -238,6 +239,65 @@ def jobs_of(run_id: int) -> list[dict]:
         return []
 
 
+def wait_for_ci_to_finish(head_sha: str, deadline_seconds: int = 600) -> dict | None:
+    """The CI run for this head SHA, WAITING for it to finish if needed.
+
+    WHY THIS WAITS
+    --------------
+    The gate and `ci.yml` start at the same time, on the same event.
+    Without this wait, the gate routinely reads a CI run whose jobs are
+    still `in_progress` -- their `conclusion` is null -- and would call
+    that a FAILURE. That is a false failure: the PR is not broken, the
+    gate simply looked too early. A required check that reports red for
+    a PR whose CI then goes green trains the owner to distrust the gate,
+    which is worse than having no gate.
+
+    So the gate waits for the CI run to reach a terminal state, and then
+    judges it. It does not guess, and it does not skip the wait.
+
+    The wait is BOUNDED. A CI run that is still going when the deadline
+    passes is reported as a failure with the reason stated plainly --
+    "CI was still running" -- because a check that never concludes is
+    exactly the "waiting forever" state this gate exists to prevent.
+
+    The deadline must be shorter than the workflow job's own
+    `timeout-minutes`, so the gate concludes before the runner is
+    killed. `ci-gate.yml` gives the job 10 minutes; the default wait
+    here is 600s, and the workflow passes an explicit smaller value so
+    the gate always reports its verdict.
+    """
+    run = ci_run_for_head(head_sha)
+    if run is None:
+        return None
+
+    deadline = time.monotonic() + deadline_seconds
+    # The first sighting, so the report can say what it waited for.
+    announced = False
+
+    while True:
+        status = run.get("status")
+        if status != "in_progress" and status != "queued" and status != "waiting" \
+                and status != "requested" and status != "pending":
+            return run
+
+        if not announced:
+            print()
+            print(f"    CI run {run.get('databaseId')} is still {status}.")
+            print("    Waiting for it to finish before judging it.")
+            print("    (A CI run that is still going is not a failing CI.)")
+            announced = True
+
+        if time.monotonic() >= deadline:
+            return run
+
+        time.sleep(20)
+        refreshed = ci_run_for_head(head_sha)
+        if refreshed is None:
+            # The run disappeared from the list (rare). Keep what we have.
+            return run
+        run = refreshed
+
+
 def _branch(pr_number: int) -> str:
     try:
         raw = gh("pr", "view", str(pr_number), "--json", "headRefName")
@@ -272,6 +332,16 @@ def main() -> int:
         "--event",
         default=os.environ.get("GITHUB_EVENT_NAME", ""),
         help="the workflow's event name (used only for the report)",
+    )
+    parser.add_argument(
+        "--wait-seconds",
+        type=int,
+        default=int(os.environ.get("CI_GATE_WAIT_SECONDS", "480")),
+        help=(
+            "how long to wait for the CI run to finish before judging it. "
+            "Must be shorter than the workflow job's timeout-minutes, so "
+            "the gate concludes before the runner is killed."
+        ),
     )
     args = parser.parse_args()
 
@@ -312,7 +382,7 @@ def main() -> int:
     head_sha = head_sha_of(pr_number)
     print(f"    head sha: {head_sha or '(unknown)'}")
 
-    run = ci_run_for_head(head_sha)
+    run = wait_for_ci_to_finish(head_sha, deadline_seconds=args.wait_seconds)
     if run is None:
         print()
         print("FAIL: there is NO `CI` workflow run for this pull request's head commit.")
@@ -324,6 +394,19 @@ def main() -> int:
 
     run_id = run.get("databaseId")
     print(f"    CI run: {run_id}  status={run.get('status')} conclusion={run.get('conclusion')}")
+
+    # The wait is bounded. If the run is still going, the gate must still
+    # conclude -- a required check that never concludes is the "waiting
+    # forever" state this gate exists to prevent.
+    if run.get("status") in ("in_progress", "queued", "waiting", "requested", "pending"):
+        print()
+        print(f"FAIL: CI run {run_id} was STILL RUNNING when the gate's wait expired.")
+        print("      The PR touches code CI builds, so every CI job must pass.")
+        print("      The gate waited for the CI run and it had not finished.")
+        print("      This is reported as a failure rather than left pending on")
+        print("      purpose: a required check that never concludes is the very")
+        print("      state this gate exists to prevent.")
+        return 1
 
     jobs = jobs_of(run_id)
     if not jobs:
