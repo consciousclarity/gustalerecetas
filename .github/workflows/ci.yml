@@ -344,6 +344,20 @@ jobs:
       - name: The dish redirect map's own tests
         run: node --test apps/web/scripts/test-dish-redirects.mjs
 
+      # THE MOCK MUST MIRROR THE REAL API'S ?status= CONTRACT.
+      #
+      # The mock's list endpoint used to ignore ?status=, while the real
+      # API filters on the dish's own status column and defaults to
+      # "published". The Astro build asks for ?status=published when it
+      # collects the slugs to bake, so the build baked a page for every
+      # dish in the capture -- including the slugs a migration retires.
+      # check-dish-redirects-dist.mjs then failed on them, correctly:
+      # "the merge and the redirect were not applied together".
+      #
+      # The check caught it; this pins the mock so the gap cannot reopen.
+      - name: The mock API mirrors the real API's status filter
+        run: node --test apps/web/scripts/test-mock-status-filter.mjs
+
       # The redirect and the BUILT SITE must agree.
       #
       # This one needs the built site, so it runs in the a11y job
