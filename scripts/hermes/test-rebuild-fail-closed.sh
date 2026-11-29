@@ -462,6 +462,27 @@ else
 fi
 
 # ===========================================================================
+# The INSTALLER and the SKIP logic.
+#
+# The installer must produce an env file the rebuild script can
+# actually run with (it dropped the SSH alias, which the script
+# requires), the skip must be decided by the running image rather
+# than by the state file's buildSha (which CI never updates), and a
+# shallow fetch must not produce a false "not on main" refusal.
+#
+# Invoked from here for the same reason as the shared-lock test: the
+# App cannot push .github/workflows/, so a new CI step is not
+# available. An existing script that CI already runs is.
+# ===========================================================================
+echo ""
+echo "--- the installer and the skip logic ---"
+if bash "$SCRIPT_DIR/test-rebuild-installer-and-skip.sh"; then
+  ok "the installer writes a usable env file and the skip follows the running image"
+else
+  bad "the installer or the skip logic is WRONG"
+fi
+
+# ===========================================================================
 # The systemd units must be ROOT-OWNED.
 #
 # A unit file owned by a normal user is an escalation to root: systemd

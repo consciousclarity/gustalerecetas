@@ -319,6 +319,21 @@ rebuild_fetch() {
     git -c credential.helper= fetch --no-tags --depth=50 origin "$@"
 }
 
+# THE DEEPENING FETCH.
+#
+# `--deepen=N` EXTENDS the shallow history; `--depth=N` would REPLACE
+# it (and git refuses both at once). So the two are separate
+# functions, and the deepen one is the only thing that ever grows the
+# history.
+#
+# The depth is relative to the current shallow boundary, so the
+# numbers here are cumulative: deepening to 150 means 150 commits
+# deep, not 150 more.
+rebuild_deepen() {
+  env GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/true \
+    git -c credential.helper= fetch --no-tags --deepen="$1" origin "$2"
+}
+
 log "--- Fetching origin/main into $BUILD_DIR ---"
 #
 # FAIL CLOSED. A fetch that fails must ABORT the run.
@@ -373,8 +388,57 @@ if ! git cat-file -e "${TARGET_SHA}^{commit}" 2>/dev/null; then
     exit 1
   fi
 fi
+
+# THE FETCH MAY BE TOO SHALLOW. DEepen until the two connect.
+#
+# The fetch above is `--depth=50`: a SHALLOW clone, 50 commits of
+# history. That is enough to see recent main, but not enough to see
+# an OLD commit -- and the API's commit can be old. If CI has not
+# deployed for a week, the API serves a commit 200 commits back, and
+# a 50-commit-deep history does not contain it.
+#
+# The result is a false refusal. `merge-base --is-ancestor` cannot
+# find the served commit among 50 commits of history, so the script
+# reports "the served commit is not on main" and aborts -- when it IS
+# on main, and the only thing missing is DEPTH.
+#
+# So the refusal is not made on the first "not an ancestor". The
+# history is deepened -- in steps, to a limit -- and the check is
+# retried after each step. The limit exists so that a genuinely
+# foreign commit (a force-push, a commit from another branch) ends
+# the loop instead of deepening forever.
+#
+# The depth grows 50 -> 150 -> 350 -> 750 -> 1550, so the number of
+# fetches stays small (at most 5) while the reach grows fast enough
+# that an API a week old is covered by the second step.
+#
+# `--deepen` is used rather than `--depth` because it EXTENDS the
+# existing shallow history: `--depth=N` would rewrite the history to
+# exactly N commits and discard what is already there.
+DEEPEN_STEPS="150 350 750 1550 3150"
+DEEPENED=0
+if ! git merge-base --is-ancestor "$TARGET_SHA" "$FETCHED_SHA" 2>/dev/null; then
+  log "  the served commit is not in the fetched history (it may just be too shallow)"
+  for step in $DEEPEN_STEPS; do
+    log "  deepening the history to $step commits..."
+    if ! rebuild_deepen "$step" main; then
+      log "  WARN: the deepen fetch failed; retrying the ancestry check as it stands"
+      break
+    fi
+    DEEPENED=$((DEEPENED + 1))
+    if git merge-base --is-ancestor "$TARGET_SHA" "$FETCHED_SHA" 2>/dev/null; then
+      log "  the served commit is now connected to main (after $DEEPENED deepen step(s))"
+      break
+    fi
+    log "  still not connected after deepening to $step"
+  done
+fi
 if ! git merge-base --is-ancestor "$TARGET_SHA" "$FETCHED_SHA"; then
   log "ERROR: the served commit $TARGET_SHA is not on main ($FETCHED_SHA)."
+  if [ "$DEEPENED" -gt 0 ]; then
+    log "  The history was deepened $DEEPENED time(s) first, so this is not a"
+    log "  shallow-fetch artefact: the commit really is not on main."
+  fi
   log "  Refusing to build a commit main does not contain. ABORTING."
   exit 1
 fi
@@ -386,13 +450,41 @@ fi
 #     API (the 2026-11-29 case); rebuilding at the API's commit realigns
 #     them
 #   * neither -> unrelated history (force-push, reset): refuse
-DEPLOYED_SHA="${PREV_BUILD_SHA:-}"
-if [ -z "$DEPLOYED_SHA" ]; then
-  DEPLOYED_SHA=$(docker inspect --format '{{.Config.Image}}' gustale-web-geo 2>/dev/null \
+#
+# THE RUNNING IMAGE IS THE SOURCE OF TRUTH HERE, NOT THE STATE FILE.
+#
+# This used to prefer the state file's buildSha, and only fall back
+# to the running image. That was wrong for the same reason the skip
+# was wrong: CI deploys the web and never writes the timer's state
+# file, so the state file describes a commit that may no longer be
+# running.
+#
+# The consequence was not a wrong build -- the ancestry check still
+# passed -- but a wrong DIRECTION. On 2026-11-29 the state file said
+# the timer had built 32201a1, while CI had since deployed the web at
+# an older commit. The script compared the stale 32201a1 against the
+# API's commit, decided "the web is ahead, realign", and rebuilt --
+# when the web was not ahead at all.
+#
+# So the running image is read FIRST, and the state file is only a
+# fallback for when the image cannot be read (a container that is not
+# running, an older image naming scheme).
+DEPLOYED_SHA=""
+RUNNING_IMAGE=$(docker inspect --format '{{.Config.Image}}' gustale-web-geo 2>/dev/null || true)
+if [ -n "$RUNNING_IMAGE" ]; then
+  DEPLOYED_SHA=$(printf '%s' "$RUNNING_IMAGE" \
     | sed -n 's/.*live-data-\([0-9a-f]\{7,40\}\)\(-geo\)\{0,1\}$/\1/p' || true)
-  [ -n "$DEPLOYED_SHA" ] && DEPLOYED_SHA=$(git rev-parse "$DEPLOYED_SHA" 2>/dev/null || echo "$DEPLOYED_SHA")
+fi
+if [ -z "$DEPLOYED_SHA" ]; then
+  # Fall back to the state file's buildSha. This is a WEAKER source --
+  # it may describe a commit that is no longer running -- but it is
+  # better than no comparison at all, and it is the only thing
+  # available when the container is not running.
+  DEPLOYED_SHA="${PREV_BUILD_SHA:-}"
+  [ -n "$DEPLOYED_SHA" ] && log "  WARN: the running image could not be read; falling back to the state file's buildSha"
 fi
 if [ -n "$DEPLOYED_SHA" ] && git cat-file -e "$DEPLOYED_SHA^{commit}" 2>/dev/null; then
+  DEPLOYED_SHA=$(git rev-parse "$DEPLOYED_SHA" 2>/dev/null || echo "$DEPLOYED_SHA")
   if git merge-base --is-ancestor "$DEPLOYED_SHA" "$TARGET_SHA"; then
     log "  ancestry OK: $DEPLOYED_SHA is an ancestor of $TARGET_SHA"
   elif git merge-base --is-ancestor "$TARGET_SHA" "$DEPLOYED_SHA"; then
@@ -412,28 +504,81 @@ log "  build sha: $BUILD_SHA (the API's commit)"
 
 # Now that the sha is known, compare it to what already runs.
 #
-# Skip when the content is unchanged AND the web already runs this
-# commit: either this timer built it last time, or CI just deployed it
-# (CI deploys the web with the API, so after a CI deploy there is
-# nothing for the timer to do until the content changes).
+# THE SKIP IS DECIDED BY THE RUNNING IMAGE, NOT BY THE STATE FILE.
+#
+# The state file's buildSha is what THIS TIMER last built. But CI
+# deploys the web too, and CI never writes the timer's state file --
+# so the state file goes stale the moment CI deploys. Comparing
+# buildSha to PREV_BUILD_SHA therefore compares the target against a
+# value that may describe a commit that was never deployed, or one
+# that has since been replaced by a CI deploy.
+#
+# That made the skip wrong in both directions:
+#
+#   * CI deployed commit X (the API's commit), and the content did
+#     not change. The timer's state file still said Y (the timer's
+#     last build). buildSha(X) != PREV_BUILD_SHA(Y), so the timer
+#     rebuilt X -- a full image build and container swap, every 30
+#     minutes, forever, for a web that was already running the right
+#     code.
+#
+#   * The timer built X and wrote buildSha=X. Then a CI deploy
+#     replaced the web with a different commit Z. The state file
+#     still says X, the API serves Z, the timer rebuilds Z -- fine.
+#     But if the API's commit went back to X, the timer would skip,
+#     even though the running web is Z. The skip would be taken on
+#     the strength of a state file that no longer describes anything
+#     running.
+#
+# So the ONLY thing that may authorise a skip is the image the web
+# container is ACTUALLY running. If the running image IS the API's
+# commit, there is nothing to do. If it is not, the timer rebuilds --
+# whatever the state file says.
+#
+# The image tag carries the short sha it was built from:
+#
+#     .../gustale-web-geo:live-data-32201a1-geo
+#               └──────────┬──────────┘
+#                          the short sha
+#
+# The comparison is on the SHORT sha, because that is what the tag
+# carries. Both sides are truncated to 7 characters, so the
+# comparison cannot fail on a length difference.
+#
+# The state file is still consulted for the CONTENT version, which is
+# the other half of the skip: if the content changed, the pages need
+# rebuilding even when the code has not.
 RUNNING_WEB_SHORT=$(docker inspect --format '{{.Config.Image}}' gustale-web-geo 2>/dev/null \
   | sed -n 's/.*live-data-\([0-9a-f]\{7\}\)[0-9a-f]*\(-geo\)\{0,1\}$/\1/p' || true)
+RUNNING_WEB_SHA=""
+if [ -n "$RUNNING_WEB_SHORT" ]; then
+  RUNNING_WEB_SHA=$(git rev-parse --short=7 "$RUNNING_WEB_SHORT" 2>/dev/null || echo "$RUNNING_WEB_SHORT")
+fi
+log "  the web currently runs: ${RUNNING_WEB_SHA:-<unknown>}"
+log "  the API's commit:       $BUILD_SHORT_SHA"
 if [ "$FORCE" = "0" ] \
    && [ "$CURRENT_VERSION" = "$PREV_VERSION" ] \
    && [ -n "$PREV_VERSION" ] \
-   && { [ "$BUILD_SHA" = "$PREV_BUILD_SHA" ] || [ "$RUNNING_WEB_SHORT" = "$BUILD_SHORT_SHA" ]; }; then
+   && [ -n "$RUNNING_WEB_SHA" ] \
+   && [ "$RUNNING_WEB_SHA" = "$BUILD_SHORT_SHA" ]; then
   log ""
-  log "--- No content AND no code change detected; exiting without rebuild ---"
+  log "--- No content change, and the web already runs the API's commit ---"
   log "  content:  $CURRENT_VERSION"
   log "  previous: $PREV_VERSION"
-  log "  build:    $BUILD_SHA (unchanged)"
+  log "  running:  $RUNNING_WEB_SHA (the API's commit)"
   log "  next run: see gustale-rebuild-web.timer"
   exit 0
 fi
 
 if [ "$CURRENT_VERSION" = "$PREV_VERSION" ] && [ -n "$PREV_VERSION" ]; then
-  log "  the content is unchanged, but the BUILD changed: $PREV_BUILD_SHA -> $BUILD_SHA"
-  log "  rebuilding, so the web runs the API's commit"
+  if [ "$RUNNING_WEB_SHA" = "$BUILD_SHORT_SHA" ]; then
+    log "  the content is unchanged and the web already runs the API's commit"
+    log "  but this is a FORCED run, so it rebuilds anyway"
+  else
+    log "  the content is unchanged, but the web does NOT run the API's commit"
+    log "  (running $RUNNING_WEB_SHA, the API serves $BUILD_SHORT_SHA)"
+    log "  rebuilding, so the web runs the API's commit"
+  fi
 fi
 
 # --- Step 5: build the web images with live data ---
