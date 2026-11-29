@@ -3184,7 +3184,29 @@ jobs:
     # main, and on a pull request it is skipped. Including it would make
     # the gate wait for a job that will never run.
     needs: [changes, lint, test, a11y, build, build-web]
-    if: always()
+    #
+    # `always()` so the gate still runs (and still reports a verdict)
+    # when one of the work jobs FAILED -- a skipped required check is
+    # reported as "Expected -- Waiting for status to be reported", the
+    # exact state this gate exists to prevent.
+    #
+    # AND `github.event_name == 'pull_request'`. The gate judges a PULL
+    # REQUEST: it reads the PR's changed files to decide whether CI was
+    # required, and it reads the PR's head commit to find the CI run.
+    # A push to main has no pull request, so `github.event.pull_request
+    # .number` is empty, the argument becomes 0, and the gate would ask
+    # GitHub for pull request #0 -- a 404, and then a FAILURE. That
+    # turned every merge to main red even though the deploy had
+    # succeeded. The gate has no meaning on a push: the push already
+    # ran the whole pipeline, and the deploy job's own result is the
+    # verdict. So the gate simply does not run there.
+    #
+    # Note the order: `always()` FIRST. GitHub evaluates the condition
+    # in order and `always()` is what keeps the job from being skipped
+    # when an upstream job failed. `always() && github.event_name ==
+    # 'pull_request'` means: on a pull request, run regardless of what
+    # the work jobs did; on a push, do not run.
+    if: always() && github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@v4
 

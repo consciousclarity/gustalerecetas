@@ -321,6 +321,25 @@ def main() -> int:
     print(f"=== CI gate for PR #{pr_number} ===")
     print(f"    event: {args.event or '(unset)'}")
 
+    # The gate judges a PULL REQUEST. It reads the PR's changed files
+    # and the PR's head commit. A push has neither: the PR number is
+    # 0, and asking GitHub for pull request #0 is a 404 that this
+    # script would turn into a FAILURE -- which is exactly what
+    # happened on every merge to main.
+    #
+    # The workflow now excludes the gate from pushes, so this branch
+    # is a GUARD: if the job is ever wired to run on a push again, it
+    # says WHY it is refusing instead of reporting a misleading
+    # "could not read the changed files" error.
+    if pr_number <= 0:
+        print()
+        print("REFUSING: this gate judges a PULL REQUEST, and there is none.")
+        print(f"  event: {args.event or '(unset)'}")
+        print("  A push to main has no pull request: the PR number is 0.")
+        print("  The gate must not run on a push -- the pipeline's own job")
+        print("  results, and the deploy job, are the verdict there.")
+        return 2
+
     files = changed_files(pr_number)
     if not files:
         print("ERROR: could not read the pull request's changed files.")
