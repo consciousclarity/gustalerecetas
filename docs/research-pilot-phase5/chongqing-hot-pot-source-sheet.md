@@ -72,6 +72,34 @@ articles + 4 archive duplicates of the same articles); **overlap between the two
 are independent of both articles; the 4 that are not are s06, s15, s16, s17, all cited by the Chinese article.
 **14 candidates are both S1–S5 and Wikipedia-independent** — the G3 pool.
 
+### Outcome after the write stage
+
+The record carries **19 sources**. Three of the 24 assessed were dropped and one was
+retained only as a general reference. The table above is the full research record;
+this is what the record actually used.
+
+| id | outcome | why |
+|---|---|---|
+| s06-lifeweek-meishanshan | **dropped** | cited by the Chinese Wikipedia article; no independent claim needed it |
+| s15-cnwest-hechuan | **dropped** | cited by the Chinese Wikipedia article; the Hechuan output figure it carries is S6 and a trade statistic, not a property of the dish |
+| s17-dalongyi | **dropped** | cited by the Chinese Wikipedia article; commercial site |
+| s16-meiweisichuan | **retained, S6, general reference** | cited by the Chinese Wikipedia article; kept only for the dipping-dish detail. It supports **no** independent specific claim, and the sentence it backs is marked `specific: false`. |
+
+Carried: s01, s02, s03, s04, s05, s07, s08, s09, s10, s11, s12, s16, s18, s19,
+s20, s21, s22, s23, s24 — tier distribution S2 = 8, S3 = 5, S5 = 1, S6 = 5.
+**No source above is cited by either Wikipedia article except s16**, which is
+marked as such on its own row.
+
+`s24-asian-anthro-mcdougall` is carried at `access: abstract_only`. The full text
+is paywalled and was not read; the abstract is quoted for its globalization
+argument, and no fact rests on it alone.
+
+`s05-xinhua-2026` is carried but supports no claim in the record. Its industry
+figures (32,000 businesses, a 330-billion-yuan full-chain scale, over 85 billion
+yuan of consumption) describe the trade, not the dish, and are recorded as a gap
+rather than published. It is kept in the source list because it was read and
+assessed, and the assessment is that its numbers do not belong on a dish page.
+
 ## Facts
 
 | # | fact (your note) | sources (id + locator) | strongest tier | label it earns (Documented / Likely / Disputed / Unverified) |
@@ -212,7 +240,7 @@ labelled Likely.)
 
 ## Gaps
 
-- **Facts table rows with no qualifying source:** the `family` value. There is no `hot-pot` family in vocab.json; `soup` and `street-snack` are the nearest but neither is right for a table-communal, broth-and-raw-ingredients dish. **A new family row is needed and is proposed, not created** (see diff.md). The technique vocabulary is equally thin: `bake` and `simmer` only. The diner's action — swishing raw slices through boiling broth (涮/烫) — and the shared-pot form have no controlled value; `simmer` covers broth preparation and nothing else. **A new technique value is needed and is proposed, not created.** Served-as can be drawn from vocab.json: `main-course`, and `snack` for the street form.
+- **Facts table rows with no qualifying source:** none. An earlier draft of this sheet recorded the vocabulary as thin — no `hot-pot` family, and `bake` and `simmer` the only techniques — which was an artefact of the stale `vocab.json` transcription the snapshot was built from. The live tables were queried directly for this pilot: `dish_families` holds both `chinese-hot-pot` (FORM, listed, parent `soup`) and `hot-pot` (FORM, listed, parent `soup`); `dish_techniques` holds 64 values including `simmering`, `boiling`, `blanching`, `slicing`, `stir-frying` and `wok`; `dish_courses` holds `main-course` and `snack`. The record therefore sets `family: chinese-hot-pot`, `technique: simmering, boiling, blanching` and `served_as: main-course` from existing rows, and creates no new vocabulary. Two concepts still have no controlled value and are **proposed, not created**: `heat_level` (the 微辣 / 中辣 / 特辣 grading recorded by the Chongqing Culture and Tourism Commission) and `street_form` (the name a dish's street version was sold under, 水八块 here).
 - **Claims found only in S6:** the 1926 versus 1934 restaurant date (s02, s04); the 马记老正兴 first-restaurant claim (s04); the 鸳鸯锅 and heat-profile descriptions (s08 is S3, so this one is sourced); the 油碟 recipe (s16, s17 — both S7 and both Wikipedia-cited); the Hechuan tripe output and the Chongqing industry totals (s05, s15 — both S6, and s15 is Wikipedia-cited); the 2016 museum collection of 600-plus hot pot vessels and 20,000 related objects (s04, S6).
 - **Vocabulary that would be needed but does not exist:** a `hot-pot` family; a technique for the table-side swishing and for the shared pot; a controlled value for the street-stall form as its own course.
 - **Sources sought and not obtained:** 《重庆火锅志》 (the official Chongqing gazetteer, cited by government pages but not read); 《火锅中的重庆》 (重庆市商业委员会 and 重庆出版社, 2013 — cited in s20's bibliography, not read); 石自彬, 代应林, 张丰贵, 《川渝火锅起源地辨析》, 《江苏调味副食品》2017(04):42–44 — the most directly on-point origin study, paywalled, cited by s19 and s20 but not read; the 1737 《璧山县志》 "秦椒" record, known only through a Hunan media report; the 刘鹗 and 袁枚 originals (read only as quoted in s18).

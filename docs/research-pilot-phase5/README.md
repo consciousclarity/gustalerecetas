@@ -22,8 +22,11 @@ site of a truncated write on 2026-11-23 — see §10 of the review report).
 | `stuffed-leaves-source-sheet.md` | Source sheet for the lineage pilot (7 sources, 25 located specifics, 248 lines). |
 | `stuffed-leaves-record.json` | The validated Atlas record. Checker: `PASS: 0 error(s), 0 warning(s)`, confidence proposed **MEDIUM**. |
 | `eggplant-source-sheet.md` | The "How it travelled" source sheet (29 located specifics, 224 lines). **No record** — the Atlas has no `ingredient` kind, and the storage proposal is §7 of the review report. |
-| `chongqing-hot-pot-source-sheet.md` | Source sheet for the Chongqing hot pot dish pilot (22 sources, 220 lines). Source tier: 8 S2, 4 S3, 1 S5, 5 S6, 4 S7. |
-| `chongqing-hot-pot-record.json` | The validated Atlas record for Chongqing hot pot. Checker: `PASS: 0 error(s), 1 warning(s)` against the sources and the 1,438-page catalogue; confidence proposed **MEDIUM**. |
+| `chongqing-hot-pot-source-sheet.md` | Source sheet for the Chongqing hot pot dish pilot (24 sources assessed, 19 carried, 249 lines). Source tier of the carried set: 8 S2, 5 S3, 1 S5, 5 S6. |
+| `chongqing-hot-pot-brief.md` | The dish brief for the Chongqing hot pot pilot — the nearest relative, the strongest real story, how much it varies, what leads, and eat it or cook it. |
+| `chongqing-hot-pot-record.json` | The validated Atlas record for Chongqing hot pot. Checker: `PASS: 0 error(s), 1 warning(s)` against the sources, the Wikipedia references and the 1,438-page catalogue; confidence proposed **MEDIUM**. |
+| `chongqing-hot-pot-diff.md` | The record against the live record: every live claim kept, removed or contradicted, and why. |
+| `chongqing-hot-pot-verify-report.md` | The stage-3 verification: the three gates, the three hand G6 comparisons, the vocabulary decisions and the twelve gaps. |
 
 ## Re-running the checks
 
@@ -76,6 +79,14 @@ committed. Every source URL needed to re-fetch them is in the source sheets.
 ## What a reader should take from this
 
 The three records carry **5, 10 and 7 independent sources** respectively, against a live corpus where every pilot
-record had **one** source (Wikipedia) and **zero** statements. Each new record attaches a locator and an excerpt to
+record had **one** source (Wikipedia) and **zero** statements. The Chongqing hot pot record carries **19**.
+
+The Chongqing record differs from its first draft in kind, not only in size. The draft asserted a birthplace
+(`originated_in: Chongqing`), a creator (the Ma brothers), five place entities that matched no catalogue code,
+a `simmer` technique that is not in the live vocabulary, and no family at all. The sources will support none of
+those: the scholarship says the birthplace cannot be established, the 1926 and 1934 restaurant dates disagree
+with each other, the catalogue has no rows for the wharves or the streets, the live technique is `simmering`,
+and `chinese-hot-pot` is the real family. The record was rewritten against the live vocabulary and the
+disputes carried rather than settled — which is the point of the pilot. Each new record attaches a locator and an excerpt to
 every fact, states which claims it could not support, and refuses to claim a place of origin for a dish for which no
 located source states one.

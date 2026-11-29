@@ -1,832 +1,993 @@
 {
-  "schema_version": "atlas-1.0",
-  "kind": "dish",
-  "slug": "chongqing-hot-pot",
-  "locale": "en",
-  "content_type": "dish",
-  "sources": [
-    {
-      "id": "s01-difangzhi",
-      "title": "【重庆非遗】重庆火锅",
-      "author": "重庆市地方志办公室",
-      "publisher": "重庆市地方志办公室, excerpt from 重庆市文化和旅游研究院《渝味》",
-      "url": "https://dfz.cq.gov.cn/zqlswh/rwby_417819/202412/t20241219_13907530.html",
-      "tier": "S3",
-      "source_type": "web",
-      "accessed": "2026-11-30",
-      "independent": false,
-      "language": "zh",
-      "title_original": "【重庆非遗】重庆火锅",
-      "lane": "E",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2024,
-      "title_gloss": "Chongqing intangible heritage: Chongqing hot pot"
-    },
-    {
-      "id": "s02-cqcb-linwenyu",
-      "title": "中国麻辣火锅的源头在重庆",
-      "author": "林文郁",
-      "publisher": "重庆晨报",
-      "url": "https://epaper.cqcb.com/html/202304/22/content_411703.html",
-      "tier": "S6",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": false,
-      "language": "zh",
-      "title_original": "中国麻辣火锅的源头在重庆",
-      "lane": "E",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2023,
-      "title_gloss": "The source of China's mala hot pot is Chongqing"
-    },
-    {
-      "id": "s03-ccas-renminwang",
-      "title": "重庆火锅的起源特色",
-      "author": "中国烹饪协会 (text credited to 人民网)",
-      "publisher": "中国烹饪协会",
-      "url": "https://m.ccas.com.cn/site/content/102759.html",
-      "tier": "S3",
-      "source_type": "web",
-      "accessed": "2026-11-30",
-      "independent": false,
-      "language": "zh",
-      "title_original": "重庆火锅的起源特色",
-      "lane": "E",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2015,
-      "title_gloss": "The origin and character of Chongqing hot pot"
-    },
-    {
-      "id": "s04-chinanews-nieganru",
-      "title": "火锅博物馆馆主告诉你：关于火锅的N个故事",
-      "author": "陈舒, 刘恩黎",
-      "publisher": "中国新闻网 / 新华网重庆",
-      "url": "https://www.chinanews.com.cn/m/cul/2016/07-16/7941683.shtml",
-      "tier": "S6",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "zh",
-      "title_original": "火锅博物馆馆主告诉你：关于火锅的N个故事",
-      "lane": "E",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2016,
-      "title_gloss": "The hot pot museum director on N hot pot stories"
-    },
-    {
-      "id": "s05-xinhua-2026",
-      "title": "夏日寻味记丨“火炉”城里火锅热",
-      "author": "赵佳乐, 杨仕彦",
-      "publisher": "新华网",
-      "url": "https://www.news.cn/20260821/a22206d45a3b4cc2a7de234347461e73/c.html",
-      "tier": "S6",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "zh",
-      "title_original": "夏日寻味记丨“火炉”城里火锅热",
-      "lane": "E",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2026,
-      "title_gloss": "Summer food hunt: hot pot is hot in the 'furnace' city"
-    },
-    {
-      "id": "s06-lifeweek-meishanshan",
-      "title": "上班的班，只有重庆牛油火锅配毛肚才能抚慰",
-      "author": "梅姗姗",
-      "publisher": "三联生活周刊",
-      "url": "https://www.lifeweek.com.cn/article/59823",
-      "tier": "S6",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": false,
-      "language": "zh",
-      "title_original": "上班的班，只有重庆牛油火锅配毛肚才能抚慰",
-      "lane": "E",
-      "access": "full_text",
-      "in_wikipedia_refs": true,
-      "year": 2022,
-      "title_gloss": "Only Chongqing beef-tallow hot pot with tripe can soothe the working day"
-    },
-    {
-      "id": "s07-3gmuseum-huoguo",
-      "title": "重庆：城市之路",
-      "author": "重庆中国三峡博物馆",
-      "publisher": "重庆中国三峡博物馆",
-      "url": "https://www.3gmuseum.cn/web/article/1430008527383924736/web/content_1430008527383924736.html",
-      "tier": "S3",
-      "source_type": "web",
-      "accessed": "2026-11-30",
-      "independent": false,
-      "language": "zh",
-      "title_original": "重庆：城市之路",
-      "lane": "E",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2014,
-      "title_gloss": "Chongqing: the road of the city"
-    },
-    {
-      "id": "s08-cq-whlyw",
-      "title": "重庆火锅",
-      "author": "重庆市文化和旅游发展委员会",
-      "publisher": "重庆市文化和旅游发展委员会",
-      "url": "https://whlyw.cq.gov.cn/zjwl/szq/zqms/202411/t20241111_13787035.html",
-      "tier": "S3",
-      "source_type": "web",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "zh",
-      "title_original": "重庆火锅",
-      "lane": "E",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2024,
-      "title_gloss": "Chongqing hot pot"
-    },
-    {
-      "id": "s09-cng-lanyong",
-      "title": "重庆火锅 / 天下第一锅",
-      "author": "蓝勇",
-      "publisher": "《中国国家地理》2014年第02期",
-      "url": "https://www.dili360.com/cng/article/p5350c3d60a64791.htm",
-      "tier": "S5",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "zh",
-      "title_original": "重庆火锅 / 天下第一锅",
-      "lane": "D",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2014,
-      "title_gloss": "Chongqing hot pot / the best pot under heaven"
-    },
-    {
-      "id": "s10-cass-zhangjian",
-      "title": "辣椒在全球的传播",
-      "author": "张箭",
-      "publisher": "中国历史研究院 (first published 《光明日报》2021-04-19)",
-      "url": "http://hrczh.cass.cn/lszg/lszg_sgwx/202502/t20250218_5846895.shtml",
-      "tier": "S3",
-      "source_type": "web",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "zh",
-      "title_original": "辣椒在全球的传播",
-      "lane": "D",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2021,
-      "title_gloss": "The global spread of the capsicum"
-    },
-    {
-      "id": "s11-nongyekaogu-yushuai",
-      "title": "产销与贸易：近代辣椒的商品化发展",
-      "author": "于帅, 王思明",
-      "publisher": "《农业考古》2022年第03期 pp.173–180",
-      "url": "https://nose.cbpt.cnki.net/portal/journal/portal/client/paper/ff26ae099e2ac8536e8d0fec1ceebc3d",
-      "tier": "S2",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "zh",
-      "title_original": "产销与贸易：近代辣椒的商品化发展",
-      "lane": "D",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2022,
-      "title_gloss": "Production, sales and trade: the commodification of the capsicum in modern times"
-    },
-    {
-      "id": "s12-gmw-yaoweijun",
-      "title": "明清辣食尚：异域食材与长江饮食文化的融合创新",
-      "author": "姚伟钧",
-      "publisher": "《光明日报》2024-05-10",
-      "url": "https://news.gmw.cn/2024-05/10/content_37313613.htm",
-      "tier": "S6",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "zh",
-      "title_original": "明清辣食尚：异域食材与长江饮食文化的融合创新",
-      "lane": "D",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2024,
-      "title_gloss": "The taste of the spicy in the Ming and Qing"
-    },
-    {
-      "id": "s15-cnwest-hechuan",
-      "title": "一顿重庆火锅 每三片毛肚中就有一片产自合川",
-      "author": "陈美西, 姜力菘",
-      "publisher": "华龙网-新重庆客户端",
-      "url": "http://m.cnwest.com/tianxia/a/2023/05/24/21530264.html",
-      "tier": "S6",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": false,
-      "language": "zh",
-      "title_original": "一顿重庆火锅 每三片毛肚中就有一片产自合川",
-      "lane": "E",
-      "access": "full_text",
-      "in_wikipedia_refs": true,
-      "year": 2023,
-      "title_gloss": "One in every three pieces of tripe in a Chongqing hot pot comes from Hechuan"
-    },
-    {
-      "id": "s18-nongyekaogu-wangmeng",
-      "title": "我国火锅的历史源流",
-      "author": "王猛, 仪德刚",
-      "publisher": "《农业考古》2022年第03期 (via 中国历史研究院)",
-      "url": "http://hrczh.cass.cn/lszg/lszg_sgwx/202502/t20250218_5846942.shtml",
-      "tier": "S2",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "zh",
-      "title_original": "我国火锅的历史源流",
-      "lane": "D",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2022,
-      "title_gloss": "The historical sources and course of the Chinese hot pot"
-    },
-    {
-      "id": "s19-minzuxuekan-xiaokunbing",
-      "title": "“麻”味中的地方依恋——川渝饮食中的花椒与地方感建构",
-      "author": "肖坤冰, 李怡婷",
-      "publisher": "《民族学刊》2022年第04期 v.13 pp.125–130+144",
-      "url": "https://mzxk.cbpt.cnki.net/portal/journal/portal/client/paper/dda19f238b3c0aa71ef382b666fcb313",
-      "tier": "S2",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "zh",
-      "title_original": "“麻”味中的地方依恋——川渝饮食中的花椒与地方感建构",
-      "lane": "D",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2022,
-      "title_gloss": "Place attachment in the 'ma' taste: Sichuan pepper and local feeling"
-    },
-    {
-      "id": "s20-nanningzhiye-liaoxinyue",
-      "title": "从饮食文化层视角看重庆火锅之流变",
-      "author": "廖新月, 蓝希瑜",
-      "publisher": "《南宁职业技术学院学报》2023年第31卷第01期 pp.63–67",
-      "url": "https://nnzd.cbpt.cnki.net/portal/journal/portal/client/paper/4e914a2a4eac3131bfc6314fec18615f",
-      "tier": "S2",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "zh",
-      "title_original": "从饮食文化层视角看重庆火锅之流变",
-      "lane": "D",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2023,
-      "title_gloss": "The transformation of Chongqing hot pot seen through food-culture strata"
-    },
-    {
-      "id": "s21-zhongguotiaowei-ningjing",
-      "title": "牛油麻辣味火锅底料的制作",
-      "author": "宁静, 许耀鹏, 马丽娅, 杜阿如娜, 杨瑞香, 吴楠",
-      "publisher": "《中国调味品》2019年第44卷第06期 pp.150–153",
-      "url": "http://www.knowcat.cn/p/20250814/2618859.html",
-      "tier": "S2",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "zh",
-      "title_original": "牛油麻辣味火锅底料的制作",
-      "lane": "D",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2019,
-      "title_gloss": "The production of beef-tallow mala hot pot base seasoning"
-    },
-    {
-      "id": "s22-hsscom-tang-ma",
-      "title": "The branding of Sichuan-Chongqing hot pot in foodscape: semiotic dissemination and translanguaging practices",
-      "author": "Bill Tian-You Tang, Everard Jun-Jie Ma, Chonglong Gu",
-      "publisher": "Humanities and Social Sciences Communications",
-      "url": "https://doi.org/10.1057/s41599-026-08822-4",
-      "tier": "S2",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "en",
-      "title_original": "The branding of Sichuan-Chongqing hot pot in foodscape: semiotic dissemination and translanguaging practices",
-      "lane": "D",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2026
-    },
-    {
-      "id": "s23-technium-wan-dechsubha",
-      "title": "A Discussion on Chongqing Hotpot and Thumb Fight",
-      "author": "Yao Wan, Thawascha Dechsubha",
-      "publisher": "Technium Social Sciences Journal 32:713–723",
-      "url": "https://www.techniumscience.com/index.php/technium/article/view/1167",
-      "tier": "S2",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "en",
-      "title_original": "A Discussion on Chongqing Hotpot and Thumb Fight",
-      "lane": "D",
-      "access": "full_text",
-      "in_wikipedia_refs": false,
-      "year": 2022
-    },
-    {
-      "id": "s24-asian-anthro-mcdougall",
-      "title": "Globalization of Sichuan hot pot in the “new era”",
-      "author": "James I. McDougall",
-      "publisher": "Asian Anthropology 20(1):77–92",
-      "url": "https://doi.org/10.1080/1683478x.2020.1779970",
-      "tier": "S2",
-      "source_type": "article",
-      "accessed": "2026-11-30",
-      "independent": true,
-      "language": "en",
-      "title_original": "Globalization of Sichuan hot pot in the “new era”",
-      "lane": "D",
-      "access": "abstract_only",
-      "in_wikipedia_refs": false,
-      "year": 2020
-    }
-  ],
-  "statements": [
-    {
-      "key": "st-origin-chongqing",
-      "subject": {
-        "type": "dish",
-        "slug": "chongqing-hot-pot"
-      },
-      "predicate": "originated_in",
-      "value": {
-        "kind": "literal",
-        "literal": "Chongqing"
-      },
-      "qualifiers": {
-        "form": "the beef-tallow broth cooked and eaten at the table",
-        "scope": "the accounts disagree on the date and on the stretch of river"
-      },
-      "claim_class": "disputed",
-      "dispute_state": "disputed",
-      "dates": [
-        {
-          "kind": "proposed_emergence",
-          "label": "late 19th to early 20th century"
-        }
-      ],
-      "citations": [
-        {
-          "source": "s01-difangzhi",
-          "stance": "supports",
-          "locator": "para. 2"
-        },
-        {
-          "source": "s09-cng-lanyong",
-          "stance": "refutes",
-          "locator": "the 道光-era origin claim, reported to have no documentary support"
-        },
-        {
-          "source": "s20-nanningzhiye-liaoxinyue",
-          "stance": "context",
-          "locator": "pp.63–65"
-        }
-      ]
-    },
-    {
-      "key": "st-named-after",
-      "subject": {
-        "type": "dish",
-        "slug": "chongqing-hot-pot"
-      },
-      "predicate": "named_after",
-      "value": {
-        "kind": "literal",
-        "literal": "Chongqing"
-      },
-      "qualifiers": {
-        "note": "the place-name carries the dish; the Chinese names are 重庆火锅, 麻辣火锅 and 毛肚火锅"
-      },
-      "claim_class": "documented",
-      "citations": [
-        {
-          "source": "s01-difangzhi",
-          "stance": "supports",
-          "locator": "para. 1"
-        },
-        {
-          "source": "s03-ccas-renminwang",
-          "stance": "supports",
-          "locator": "para. 2"
-        }
-      ]
-    },
-    {
-      "key": "st-created-by-mabrothers",
-      "subject": {
-        "type": "dish",
-        "slug": "chongqing-hot-pot"
-      },
-      "predicate": "created_by",
-      "value": {
-        "kind": "literal",
-        "literal": "the Ma brothers (马氏兄弟), who opened a shop on Zai Fang Street in 1926"
-      },
-      "qualifiers": {
-        "aspect": "the restaurant form of the dish"
-      },
-      "claim_class": "disputed",
-      "dispute_state": "disputed",
-      "dates": [
-        {
-          "kind": "proposed_emergence",
-          "label": "民国十五年 (1926)"
-        }
-      ],
-      "citations": [
-        {
-          "source": "s01-difangzhi",
-          "stance": "supports",
-          "locator": "para. 2"
-        },
-        {
-          "source": "s07-3gmuseum-huoguo",
-          "stance": "supports",
-          "locator": "火锅店 section"
-        },
-        {
-          "source": "s03-ccas-renminwang",
-          "stance": "context",
-          "locator": "para. 2, which gives 1934 instead"
-        }
-      ]
-    }
-  ],
-  "intro": [
-    {
-      "key": "i1",
-      "text": "A red broth of beef tallow, dried chilli and Sichuan pepper boils in a divided pot on a stove in the middle of the table, and the diners cook raw slices of meat, offal and greens in it themselves.",
-      "specific": true,
-      "claims": [],
-      "source_ids": ["s08-cq-whlyw", "s03-ccas-renminwang"]
-    },
-    {
-      "key": "i2",
-      "text": "It belongs to Chongqing, where the river trade, the damp mountain climate and the capsicum and the pepper grown nearby all shaped it.",
-      "specific": true,
-      "claims": ["st-origin-chongqing"],
-      "source_ids": [
-        "s20-nanningzhiye-liaoxinyue",
-        "s19-minzuxuekan-xiaokunbing",
-        "s10-cass-zhangjian"
-      ]
-    }
-  ],
-  "about": [
-    {
-      "key": "a1",
-      "paragraph": 1,
-      "text": "The base is built rather than mixed. Chilli paste, fermented bean paste, fermented black beans, rock sugar, ginger and rice wine are cooked down in beef tallow until the fat takes their colour, and only then does water go in.",
-      "specific": true,
-      "claims": [],
-      "source_ids": ["s03-ccas-renminwang", "s21-zhongguotiaowei-ningjing"]
-    },
-    {
-      "key": "a2",
-      "paragraph": 1,
-      "text": "Measured work on the base treats the frying as the decisive step: paste held in fat at 110 °C for two hours scored best on sensory panels, and a trial formulation came out at 200 g of tallow to 14 g of chilli and 45 g of bean paste.",
-      "specific": true,
-      "claims": [],
-      "source_ids": ["s21-zhongguotiaowei-ningjing"]
-    },
-    {
-      "key": "a3",
-      "paragraph": 2,
-      "text": "The chillies are boiled briefly and then ground on a coarse screen, which turns them into the coarse, bright-red paste that gives the broth its colour and its heat.",
-      "specific": true,
-      "claims": [],
-      "source_ids": ["s21-zhongguotiaowei-ningjing"]
-    },
-    {
-      "key": "a4",
-      "paragraph": 2,
-      "text": "Heat is ordered rather than measured: the same pot is served at three strengths, mild, medium and very hot, and a divided pot can hold a red broth beside a clear one so that the numbing and the chilli are kept apart.",
-      "specific": true,
-      "claims": [],
-      "source_ids": ["s08-cq-whlyw", "s03-ccas-renminwang"]
-    },
-    {
-      "key": "a5",
-      "paragraph": 3,
-      "text": "The numbing comes from a pepper that grew in the Ba-Shu region and never spread far beyond it, and the sources that study it attribute the taste for it to the damp, mountainous country around Chongqing and to the cost of bringing in other spices over the same roads.",
-      "specific": true,
-      "claims": [],
-      "source_ids": ["s19-minzuxuekan-xiaokunbing", "s10-cass-zhangjian"]
-    },
-    {
-      "key": "a6",
-      "paragraph": 3,
-      "text": "Chilli reached China from the Americas in the late Ming, first as an ornamental plant and only later as a vegetable and a seasoning, and by the early nineteenth century it was eaten daily in parts of the south.",
-      "specific": true,
-      "claims": [],
-      "source_ids": [
-        "s10-cass-zhangjian",
-        "s12-gmw-yaoweijun",
-        "s11-nongyekaogu-yushuai"
-      ]
-    }
-  ],
-  "names": [
-    {
-      "key": "n-zh-chongqing",
-      "language": "zh",
-      "script": "Hani",
-      "name": "重庆火锅",
-      "kind": "endonym",
-      "is_primary": true,
-      "source_ids": [
-        "s01-difangzhi",
-        "s03-ccas-renminwang",
-        "s08-cq-whlyw",
-        "s20-nanningzhiye-liaoxinyue"
-      ]
-    },
-    {
-      "key": "n-zh-mala",
-      "language": "zh",
-      "script": "Hani",
-      "name": "麻辣火锅",
-      "kind": "endonym",
-      "is_primary": false,
-      "source_ids": ["s01-difangzhi", "s03-ccas-renminwang"]
-    },
-    {
-      "key": "n-zh-maodu",
-      "language": "zh",
-      "script": "Hani",
-      "name": "毛肚火锅",
-      "kind": "endonym",
-      "is_primary": false,
-      "source_ids": ["s01-difangzhi", "s03-ccas-renminwang"]
-    },
-    {
-      "key": "n-zh-shuibakuai",
-      "language": "zh",
-      "script": "Hani",
-      "name": "水八块",
-      "kind": "endonym",
-      "is_primary": false,
-      "source_ids": ["s03-ccas-renminwang", "s20-nanningzhiye-liaoxinyue"]
-    },
-    {
-      "key": "n-en-chongqing",
-      "language": "en",
-      "script": "Latn",
-      "name": "Chongqing hot pot",
-      "kind": "exonym",
-      "is_primary": false,
-      "source_ids": [
-        "s18-nongyekaogu-wangmeng",
-        "s22-hsscom-tang-ma",
-        "s23-technium-wan-dechsubha",
-        "s24-asian-anthro-mcdougall"
-      ]
-    },
-    {
-      "key": "n-en-mala",
-      "language": "en",
-      "script": "Latn",
-      "name": "mala hot pot",
-      "kind": "exonym",
-      "is_primary": false,
-      "source_ids": ["s22-hsscom-tang-ma", "s24-asian-anthro-mcdougall"]
-    }
-  ],
-  "facts": {
-    "associated_with": [
-      "pl-chongqing",
-      "pl-yangtze-wharves",
-      "pl-xiaomitan",
-      "pl-zaifangjie",
-      "pl-jiaochangba"
-    ],
-    "family": null,
-    "served_as": ["main-course", "snack"],
-    "technique": ["simmer"],
-    "also_called": [
-      "n-zh-chongqing",
-      "n-zh-mala",
-      "n-zh-maodu",
-      "n-zh-shuibakuai",
-      "n-en-chongqing",
-      "n-en-mala"
-    ]
+ "schema_version": "atlas-1.0",
+ "kind": "dish",
+ "slug": "chongqing-hot-pot",
+ "locale": "en",
+ "content_type": "dish",
+ "sources": [
+  {
+   "id": "s01-difangzhi",
+   "title": "Chongqing intangible heritage: Chongqing hot pot",
+   "publisher": "重庆市地方志办公室",
+   "tier": "S3",
+   "source_type": "web",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "重庆市地方志办公室 / 重庆市文化和旅游研究院",
+   "year": 2024,
+   "url": "https://dfz.cq.gov.cn/zqlswh/rwby_417819/202412/t20241219_13907530.html",
+   "language": "zh",
+   "title_original": "【重庆非遗】重庆火锅",
+   "lane": "E",
+   "access": "full_text",
+   "in_wikipedia_refs": false
   },
-  "places": [
-    {
-      "key": "pl-chongqing",
-      "relationship_type": "legacy_unreviewed",
-      "entity_kind": "place",
-      "entity": "Chongqing",
-      "explanation": "The municipality the dish is named for, and the seat of its trade and its museums.",
-      "specific": true,
-      "source_ids": [
-        "s01-difangzhi",
-        "s03-ccas-renminwang",
-        "s07-3gmuseum-huoguo",
-        "s08-cq-whlyw",
-        "s20-nanningzhiye-liaoxinyue"
-      ]
-    },
-    {
-      "key": "pl-yangtze-wharves",
-      "relationship_type": "legacy_unreviewed",
-      "entity_kind": "place",
-      "entity": "Chaotianmen wharves, Yangtze and Jialing rivers",
-      "explanation": "The harbour setting the dish's own-language scholarship traces it to.",
-      "specific": true,
-      "source_ids": [
-        "s20-nanningzhiye-liaoxinyue",
-        "s23-technium-wan-dechsubha",
-        "s01-difangzhi"
-      ]
-    },
-    {
-      "key": "pl-xiaomitan",
-      "relationship_type": "legacy_unreviewed",
-      "entity_kind": "place",
-      "entity": "Xiaomitan wharf",
-      "explanation": "The wharf where the gazetteer account places the boatmen who cooked the dish.",
-      "specific": true,
-      "source_ids": ["s01-difangzhi"]
-    },
-    {
-      "key": "pl-zaifangjie",
-      "relationship_type": "legacy_unreviewed",
-      "entity_kind": "place",
-      "entity": "Zai Fang Street, Nanjimen, Chongqing",
-      "explanation": "The street where the Ma brothers opened their restaurant in 1926.",
-      "specific": true,
-      "source_ids": ["s01-difangzhi", "s03-ccas-renminwang"]
-    },
-    {
-      "key": "pl-jiaochangba",
-      "relationship_type": "legacy_unreviewed",
-      "entity_kind": "place",
-      "entity": "Jiaochangba, Chongqing",
-      "explanation": "The market and entertainment quarter named for the city's early-Republic hot pot.",
-      "specific": true,
-      "source_ids": ["s20-nanningzhiye-liaoxinyue"]
-    }
-  ],
-  "history": {
-    "chapters": [
-      {
-        "key": "ch1",
-        "sequence": 1,
-        "title": "A pot on the riverbank",
-        "date_label": "late 19th century",
-        "date_precision": "century",
-        "place_name": "Yangtze wharves, Chongqing",
-        "place_role": "preparation_context",
-        "label": "Boatmen and porters cooked offal and vegetables in a pot over a fire on the bank; the accounts differ on which stretch of river this was.",
-        "scope_note": "Reported by scholarly and institutional sources; no primary record of the wharf stage has been read.",
-        "evidence_kind": "scholarly_interpretation",
-        "confidence": "likely",
-        "source": "s20-nanningzhiye-liaoxinyue",
-        "locator": "pp.63–65",
-        "specific": true
-      },
-      {
-        "key": "ch2",
-        "sequence": 2,
-        "title": "Eight pieces at a street stall",
-        "date_label": "late Qing dynasty",
-        "date_precision": "century",
-        "place_name": "Chongqing",
-        "place_role": "preparation_context",
-        "label": "A street form called 水八块 served thin offal slices in a spicy beef-tallow pot, and the customer paid by the emptied dish.",
-        "scope_note": "Reported from two sources; the 1949 newspaper article they draw on was not read directly.",
-        "evidence_kind": "reported_account",
-        "confidence": "likely",
-        "source": "s03-ccas-renminwang",
-        "locator": "para. 2",
-        "specific": true
-      },
-      {
-        "key": "ch3",
-        "sequence": 3,
-        "title": "The pot comes indoors",
-        "date_label": "民国十五年 (1926), or 民国二十三年 (1934)",
-        "date_precision": "range",
-        "year_approx": 1926,
-        "place_name": "Zai Fang Street, Chongqing",
-        "place_role": "attestation",
-        "label": "The Ma brothers opened a restaurant in 1926; Li Jieren's essay instead puts the move from shoulder-pole stall to table in 1934.",
-        "scope_note": "Two reputable accounts disagree on the year; neither can be preferred on the sources held here.",
-        "evidence_kind": "reported_account",
-        "confidence": "possible",
-        "source": "s01-difangzhi",
-        "locator": "para. 2",
-        "specific": true
-      },
-      {
-        "key": "ch4",
-        "sequence": 4,
-        "title": "A name in the wartime city",
-        "date_label": "1938–1946",
-        "date_precision": "range",
-        "year_approx": 1938,
-        "place_name": "Chongqing",
-        "place_role": "reception",
-        "label": "The dish became known through the wartime city, and by the 1980s the scholarship treats it as a regional emblem.",
-        "scope_note": "Reported in secondary scholarship; the wartime trade names are not documented in the sources read.",
-        "evidence_kind": "scholarly_interpretation",
-        "confidence": "likely",
-        "source": "s20-nanningzhiye-liaoxinyue",
-        "locator": "pp.65–67",
-        "specific": true
-      },
-      {
-        "key": "ch5",
-        "sequence": 5,
-        "title": "The pot, named and counted",
-        "date_label": "2016",
-        "date_precision": "exact",
-        "year_approx": 2016,
-        "place_name": "Chongqing",
-        "place_role": "reception",
-        "label": "The culture and tourism commission named the dish the city's foremost cultural symbol.",
-        "scope_note": "An official designation; it records recognition, not the dish's history.",
-        "evidence_kind": "reported_account",
-        "confidence": "likely",
-        "source": "s08-cq-whlyw",
-        "locator": "closing paragraph",
-        "specific": true
-      }
-    ],
-    "movements": []
+  {
+   "id": "s02-cqcb-linwenyu",
+   "title": "The source of China's mala hot pot is Chongqing",
+   "publisher": "重庆晨报",
+   "tier": "S6",
+   "source_type": "web",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "林文郁",
+   "year": 2023,
+   "url": "https://epaper.cqcb.com/html/202304/22/content_411703.html",
+   "language": "zh",
+   "title_original": "中国麻辣火锅的源头在重庆",
+   "lane": "E",
+   "access": "full_text",
+   "in_wikipedia_refs": false
   },
-  "connections": [],
-  "variants": [
-    {
-      "key": "v1",
-      "target": "shui-ba-kuai",
-      "identity_kind": "historically_related",
-      "explanation": "The late-Qing street form: offal sliced thin, cooked in a pot at a clay-stove stall, priced by the emptied dish.",
-      "changed_elements": ["serving_context", "cooking_method", "ingredient"],
-      "source_ids": ["s03-ccas-renminwang", "s20-nanningzhiye-liaoxinyue"]
-    }
-  ],
-  "images": [
-    {
-      "key": "cover",
-      "role": "cover",
-      "reuse": "chongqing-hot-pot",
-      "prompt": null,
-      "alt": "A Chongqing hot pot on its stove: red broth divided into sections, with plates of sliced meat and vegetables around it."
-    }
-  ],
-  "agent": {
-    "confidence": "MEDIUM",
-    "gaps": [
-      "facts.family: no hot-pot family exists in the vocabulary, so the row is empty and the page shows 'No evidence'",
-      "facts.technique: the vocabulary has only bake and simmer; the diner's own cooking of raw slices in the shared pot, and the divided pot itself, have no controlled value",
-      "The year the dish entered a restaurant is unresolved: 1926 in the gazetteer, museum and trade-association accounts, 1934 in Li Jieren's essay",
-      "The origin date is unresolved: late Ming and early Qing, 道光, 1926 and 1934 are all in play, and a named academic reports that the 道光 claim has no documentary support",
-      "The wharf stage is placed on different stretches of river by different sources, and no primary record of it has been read",
-      "The oil-dish recipe for the sesame dipping bowl rests only on two Wikipedia-cited, unattributed or commercial pages and is therefore not written as prose",
-      "Hechuan's tripe output and the city's hot pot industry totals are S6 reporting and are not written as prose",
-      "The Tang sancai ceramic hot pot in the Chongqing San'er museum is reported at second hand and is not written as prose",
-      "《重庆火锅志》, 《火锅中的重庆》(2013) and 石自彬等《川渝火锅起源地辨析》 were sought and not obtained; the last is paywalled",
-      "The 1737 璧山县志 record of 秦椒 is known only through a media report",
-      "The live record's comparisons to 麻辣香锅 and 麻辣烫 are not carried forward: no source in this set supports them"
-    ],
-    "disputes": [
-      "The year the dish first entered a restaurant: 1926 (s01, s03, s07) against 1934 (Li Jieren's essay, quoted by s02 and s03)",
-      "The date the dish is said to have appeared: late Ming and early Qing (s08), 道光 (s01, s03), 1926 and 1934, with s09 reporting that the 道光 claim lacks documentary support",
-      "The stretch of river where the wharf form is placed: Xiaomitan (s01), the opposite bank (s02, s03) or the wharves generally (s20, s23)",
-      "The first printed account of the dish's origin: 1938 (s02) or 1949 (the 南京晚报（重庆）article cited by s20)",
-      "Li Jieren's origin essay is cited under two titles and two years, 《四川时报》1947 and 《风土杂志》1947, and the bibliography cannot be settled from the sources held",
-      "The earliest vessel evidence: the archaeological candidates are treated as unresolved by s18, while s23 reads a Tang sancai pot in a Chongqing museum as showing the modern form"
-    ],
-    "proposed_vocabulary": [
-      "family: hot-pot — a dish whose ingredients are cooked in a pot of broth at the table and shared by the diners",
-      "technique: cook-at-table — the diner cooks raw slices in the shared pot, as distinct from simmer, which covers the broth alone",
-      "technique: divided-shared-pot — the compartmented pot in which each diner cooks in one section",
-      "course: street-stall — the served-as value for the street form 水八块, where the customer pays by the emptied dish"
-    ]
+  {
+   "id": "s03-ccas-renminwang",
+   "title": "The origin and character of Chongqing hot pot",
+   "publisher": "中国烹饪协会",
+   "tier": "S3",
+   "source_type": "web",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "中国烹饪协会 (text credited to 人民网)",
+   "year": 2015,
+   "url": "https://m.ccas.com.cn/site/content/102759.html",
+   "language": "zh",
+   "title_original": "重庆火锅的起源特色",
+   "lane": "E",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s04-chinanews-nieganru",
+   "title": "The hot pot museum director on N hot pot stories",
+   "publisher": "中国新闻网 / 新华网重庆",
+   "tier": "S6",
+   "source_type": "web",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "陈舒; 刘恩黎",
+   "year": 2016,
+   "url": "https://www.chinanews.com.cn/m/cul/2016/07-16/7941683.shtml",
+   "language": "zh",
+   "title_original": "火锅博物馆馆主告诉你：关于火锅的N个故事",
+   "lane": "E",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s05-xinhua-2026",
+   "title": "Summer food hunt: hot pot is hot in the furnace city",
+   "publisher": "新华网",
+   "tier": "S6",
+   "source_type": "web",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "赵佳乐; 杨仕彦",
+   "year": 2026,
+   "url": "https://www.news.cn/20260821/a22206d45a3b4cc2a7de234347461e73/c.html",
+   "language": "zh",
+   "title_original": "夏日寻味记丨“火炉”城里火锅热",
+   "lane": "E",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s07-3gmuseum-huoguo",
+   "title": "Chongqing: the road of the city",
+   "publisher": "重庆中国三峡博物馆",
+   "tier": "S3",
+   "source_type": "web",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "重庆中国三峡博物馆",
+   "year": 2014,
+   "url": "https://www.3gmuseum.cn/web/article/1430008527383924736/web/content_1430008527383924736.html",
+   "language": "zh",
+   "title_original": "重庆：城市之路",
+   "lane": "E",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s08-cq-whlyw",
+   "title": "Chongqing hot pot",
+   "publisher": "重庆市文化和旅游发展委员会",
+   "tier": "S3",
+   "source_type": "web",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "重庆市文化和旅游发展委员会",
+   "year": 2024,
+   "url": "https://whlyw.cq.gov.cn/zjwl/szq/zqms/202411/t20241111_13787035.html",
+   "language": "zh",
+   "title_original": "重庆火锅",
+   "lane": "E",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s09-cng-lanyong",
+   "title": "Chongqing hot pot: the best pot under heaven",
+   "publisher": "《中国国家地理》 2014年第02期",
+   "tier": "S5",
+   "source_type": "article",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "蓝勇",
+   "year": 2014,
+   "url": "https://www.dili360.com/cng/article/p5350c3d60a64791.htm",
+   "language": "zh",
+   "title_original": "重庆火锅 / 天下第一锅",
+   "lane": "D",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s10-cass-zhangjian",
+   "title": "The global spread of the capsicum",
+   "publisher": "中国历史研究院",
+   "tier": "S3",
+   "source_type": "web",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "张箭",
+   "year": 2021,
+   "url": "http://hrczh.cass.cn/lszg/lszg_sgwx/202502/t20250218_5846895.shtml",
+   "language": "zh",
+   "title_original": "辣椒在全球的传播",
+   "lane": "D",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s11-nongyekaogu-yushuai",
+   "title": "Production, sales and trade: the commodification of the capsicum in modern times",
+   "publisher": "《农业考古》 2022年第03期 pp.173–180",
+   "tier": "S2",
+   "source_type": "article",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "于帅; 王思明",
+   "year": 2022,
+   "url": "https://nose.cbpt.cnki.net/portal/journal/portal/client/paper/ff26ae099e2ac8536e8d0fec1ceebc3d",
+   "language": "zh",
+   "title_original": "产销与贸易：近代辣椒的商品化发展",
+   "lane": "D",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s12-gmw-yaoweijun",
+   "title": "The taste of the spicy in the Ming and Qing",
+   "publisher": "《光明日报》",
+   "tier": "S6",
+   "source_type": "web",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "姚伟钧",
+   "year": 2024,
+   "url": "https://news.gmw.cn/2024-05/10/content_37313613.htm",
+   "language": "zh",
+   "title_original": "明清辣食尚：异域食材与长江饮食文化的融合创新",
+   "lane": "D",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s16-meiweisichuan",
+   "title": "On hot pot: how to eat Sichuan-Chongqing hot pot",
+   "publisher": "meiweisichuan.me (unattributed site)",
+   "tier": "S6",
+   "source_type": "web",
+   "accessed": "2026-11-30",
+   "independent": false,
+   "url": "https://meiweisichuan.me/cn/gourmet/huoguo/hg_about_cn.html",
+   "language": "zh",
+   "title_original": "关于火锅 / 火锅的吃法（四川·重庆火锅）",
+   "lane": "E",
+   "access": "full_text",
+   "in_wikipedia_refs": true
+  },
+  {
+   "id": "s18-nongyekaogu-wangmeng",
+   "title": "The historical sources and course of the Chinese hot pot",
+   "publisher": "《农业考古》 2022年第03期",
+   "tier": "S2",
+   "source_type": "article",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "王猛; 仪德刚",
+   "year": 2022,
+   "url": "http://hrczh.cass.cn/lszg/lszg_sgwx/202502/t20250218_5846942.shtml",
+   "language": "zh",
+   "title_original": "我国火锅的历史源流",
+   "lane": "D",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s19-minzuxuekan-xiaokunbing",
+   "title": "Place attachment in the ma taste: Sichuan pepper and local feeling",
+   "publisher": "《民族学刊》 2022年第04期 v.13 pp.125–130+144",
+   "tier": "S2",
+   "source_type": "article",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "肖坤冰; 李怡婷",
+   "year": 2022,
+   "url": "https://mzxk.cbpt.cnki.net/portal/journal/portal/client/paper/dda19f238b3c0aa71ef382b666fcb313",
+   "language": "zh",
+   "title_original": "“麻”味中的地方依恋——川渝饮食中的花椒与地方感建构",
+   "lane": "D",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s20-nanningzhiye-liaoxinyue",
+   "title": "The transformation of Chongqing hot pot seen through food-culture strata",
+   "publisher": "《南宁职业技术学院学报》 2023年第31卷第01期 pp.63–67",
+   "tier": "S2",
+   "source_type": "article",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "廖新月; 蓝希瑜",
+   "year": 2023,
+   "url": "https://nnzd.cbpt.cnki.net/portal/journal/portal/client/paper/4e914a2a4eac3131bfc6314fec18615f",
+   "language": "zh",
+   "title_original": "从饮食文化层视角看重庆火锅之流变",
+   "lane": "D",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s21-zhongguotiaowei-ningjing",
+   "title": "The production of beef-tallow mala hot pot base seasoning",
+   "publisher": "《中国调味品》 2019年第44卷第06期 pp.150–153",
+   "tier": "S2",
+   "source_type": "article",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "宁静; 许耀鹏; 马丽娅; 杜阿如娜; 杨瑞香; 吴楠",
+   "year": 2019,
+   "url": "http://www.knowcat.cn/p/20250814/2618859.html",
+   "language": "zh",
+   "title_original": "牛油麻辣味火锅底料的制作",
+   "lane": "D",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s22-hsscom-tang-ma",
+   "title": "The branding of Sichuan-Chongqing hot pot in foodscape: semiotic dissemination and translanguaging practices",
+   "publisher": "Humanities and Social Sciences Communications",
+   "tier": "S2",
+   "source_type": "article",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "Bill Tian-You Tang; Everard Jun-Jie Ma; Chonglong Gu",
+   "year": 2026,
+   "url": "https://doi.org/10.1057/s41599-026-08822-4",
+   "language": "en",
+   "title_original": "The branding of Sichuan-Chongqing hot pot in foodscape",
+   "lane": "D",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s23-technium-wan-dechsubha",
+   "title": "A Discussion on Chongqing Hotpot and Thumb Fight",
+   "publisher": "Technium Social Sciences Journal 32:713–723",
+   "tier": "S2",
+   "source_type": "article",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "Yao Wan; Thawascha Dechsubha",
+   "year": 2022,
+   "url": "https://www.techniumscience.com/index.php/technium/article/view/1167",
+   "language": "en",
+   "title_original": "A Discussion on Chongqing Hotpot and Thumb Fight",
+   "lane": "D",
+   "access": "full_text",
+   "in_wikipedia_refs": false
+  },
+  {
+   "id": "s24-asian-anthro-mcdougall",
+   "title": "Globalization of Sichuan hot pot in the new era",
+   "publisher": "Asian Anthropology 20(1):77–92",
+   "tier": "S2",
+   "source_type": "article",
+   "accessed": "2026-11-30",
+   "independent": true,
+   "author": "James I. McDougall",
+   "year": 2020,
+   "url": "https://doi.org/10.1080/1683478x.2020.1779970",
+   "language": "en",
+   "title_original": "Globalization of Sichuan hot pot in the new era",
+   "lane": "D",
+   "access": "abstract_only",
+   "in_wikipedia_refs": false
   }
+ ],
+ "statements": [
+  {
+   "key": "st-tallow-base",
+   "subject": {
+    "type": "dish",
+    "slug": "chongqing-hot-pot"
+   },
+   "predicate": "contains_ingredient",
+   "value": {
+    "kind": "literal",
+    "literal": "beef tallow with chilli, Sichuan pepper and fermented broad-bean chilli paste"
+   },
+   "qualifiers": {
+    "aspect": "broth"
+   },
+   "claim_class": "documented",
+   "citations": [
+    {
+     "source": "s21-zhongguotiaowei-ningjing",
+     "stance": "supports",
+     "locator": "section 3, formulation table p.151"
+    },
+    {
+     "source": "s03-ccas-renminwang",
+     "stance": "supports",
+     "locator": "para. 4, preparation"
+    }
+   ]
+  },
+  {
+   "key": "st-offal",
+   "subject": {
+    "type": "dish",
+    "slug": "chongqing-hot-pot"
+   },
+   "predicate": "contains_ingredient",
+   "value": {
+    "kind": "literal",
+    "literal": "tripe and other offal cooked at the table in a shared pot"
+   },
+   "qualifiers": {
+    "aspect": "the obligatory item"
+   },
+   "claim_class": "documented",
+   "citations": [
+    {
+     "source": "s01-difangzhi",
+     "stance": "supports",
+     "locator": "para. 1"
+    },
+    {
+     "source": "s20-nanningzhiye-liaoxinyue",
+     "stance": "supports",
+     "locator": "pp.63–65, four-stage account"
+    }
+   ]
+  },
+  {
+   "key": "st-pepper",
+   "subject": {
+    "type": "dish",
+    "slug": "chongqing-hot-pot"
+   },
+   "predicate": "contains_ingredient",
+   "value": {
+    "kind": "literal",
+    "literal": "Sichuan pepper, which supplies the numbing half of the dish's taste"
+   },
+   "qualifiers": {
+    "aspect": "the ma taste"
+   },
+   "claim_class": "scholarly_interpretation",
+   "citations": [
+    {
+     "source": "s19-minzuxuekan-xiaokunbing",
+     "stance": "supports",
+     "locator": "abstract and the 花椒与“麻”味 section"
+    }
+   ]
+  },
+  {
+   "key": "st-capsicum-origin",
+   "subject": {
+    "type": "dish",
+    "slug": "chongqing-hot-pot"
+   },
+   "predicate": "contains_ingredient",
+   "value": {
+    "kind": "literal",
+    "literal": "chilli, a New World crop that reached China by the late Ming"
+   },
+   "qualifiers": {
+    "aspect": "the la taste"
+   },
+   "claim_class": "documented",
+   "citations": [
+    {
+     "source": "s11-nongyekaogu-yushuai",
+     "stance": "supports",
+     "locator": "abstract, the 明末传入中国 clause"
+    },
+    {
+     "source": "s10-cass-zhangjian",
+     "stance": "supports",
+     "locator": "美洲起源 paragraph"
+    }
+   ]
+  },
+  {
+   "key": "st-communal-grid",
+   "subject": {
+    "type": "dish",
+    "slug": "chongqing-hot-pot"
+   },
+   "predicate": "eaten_in_context",
+   "value": {
+    "kind": "literal",
+    "literal": "a compartmented pot, each diner cooking in one section"
+   },
+   "qualifiers": {
+    "aspect": "service"
+   },
+   "claim_class": "documented",
+   "citations": [
+    {
+     "source": "s23-technium-wan-dechsubha",
+     "stance": "supports",
+     "locator": "p.713, the ingredient and eating-practice paragraph"
+    },
+    {
+     "source": "s22-hsscom-tang-ma",
+     "stance": "supports",
+     "locator": "section 3, on the nine-grid vessel"
+    }
+   ]
+  },
+  {
+   "key": "st-wharf-account",
+   "subject": {
+    "type": "dish",
+    "slug": "chongqing-hot-pot"
+   },
+   "predicate": "eaten_in_context",
+   "value": {
+    "kind": "entity",
+    "ref": "street-food"
+   },
+   "qualifiers": {
+    "form": "the wharf street pot sold as 水八块"
+   },
+   "claim_class": "disputed",
+   "dispute_state": "disputed",
+   "citations": [
+    {
+     "source": "s23-technium-wan-dechsubha",
+     "stance": "supports",
+     "locator": "p.713, the wharf trackers and porters paragraph"
+    },
+    {
+     "source": "s18-nongyekaogu-wangmeng",
+     "stance": "context",
+     "locator": "section 2, the competing origin accounts"
+    },
+    {
+     "source": "s09-cng-lanyong",
+     "stance": "context",
+     "locator": "the three origin schools, and the note that no documentary proof exists"
+    }
+   ]
+  },
+  {
+   "key": "st-origin-period",
+   "subject": {
+    "type": "dish",
+    "slug": "chongqing-hot-pot"
+   },
+   "predicate": "originated_at",
+   "value": {
+    "kind": "literal",
+    "literal": "the Qing dynasty, which a survey of 107 records across 48 books names as the most reasonable origin period"
+   },
+   "qualifiers": {
+    "aspect": "the period the evidence points to"
+   },
+   "claim_class": "scholarly_interpretation",
+   "citations": [
+    {
+     "source": "s18-nongyekaogu-wangmeng",
+     "stance": "supports",
+     "locator": "the 中国基本古籍库 retrieval paragraph (48 books, 107 entries) and the 结论 paragraph"
+    }
+   ]
+  },
+  {
+   "key": "st-brine-formula",
+   "subject": {
+    "type": "dish",
+    "slug": "chongqing-hot-pot"
+   },
+   "predicate": "contains_ingredient",
+   "value": {
+    "kind": "literal",
+    "literal": "a tested base of 200 g beef tallow with salt, garlic, MSG, sugar, beef powder, chilli, Sichuan pepper and fermented broad-bean chilli paste"
+   },
+   "qualifiers": {
+    "aspect": "a measured formulation"
+   },
+   "claim_class": "documented",
+   "citations": [
+    {
+     "source": "s21-zhongguotiaowei-ningjing",
+     "stance": "supports",
+     "locator": "section 3 conclusion, the formulation table"
+    }
+   ]
+  },
+  {
+   "key": "st-chilli-frying",
+   "subject": {
+    "type": "dish",
+    "slug": "chongqing-hot-pot"
+   },
+   "predicate": "cooked_by",
+   "value": {
+    "kind": "literal",
+    "literal": "frying the fermented chilli paste in fat at 110 °C for two hours"
+   },
+   "qualifiers": {
+    "aspect": "the base's own production method"
+   },
+   "claim_class": "documented",
+   "citations": [
+    {
+     "source": "s21-zhongguotiaowei-ningjing",
+     "stance": "supports",
+     "locator": "conclusion p.153, the 110 °C two-hour optimum"
+    }
+   ]
+  }
+ ],
+ "intro": [
+  {
+   "key": "i1",
+   "text": "A red broth of beef tallow, chilli and Sichuan pepper keeps a divided pot at a simmer while diners cook tripe and other offal in their own section of it.",
+   "source_ids": [
+    "s21-zhongguotiaowei-ningjing",
+    "s03-ccas-renminwang"
+   ],
+   "claims": [
+    "st-tallow-base",
+    "st-communal-grid",
+    "st-offal"
+   ],
+   "specific": true
+  },
+  {
+   "key": "i2",
+   "text": "The pieces are lifted out and dipped in a bowl of garlic and coriander mixed with sesame oil.",
+   "source_ids": [
+    "s16-meiweisichuan"
+   ],
+   "claims": [
+    "st-communal-grid"
+   ],
+   "specific": false
+  },
+  {
+   "key": "i3",
+   "text": "It is written 重庆火锅, 麻辣火锅 and 毛肚火锅, the last of them because tripe is the item the dish cannot do without.",
+   "source_ids": [
+    "s01-difangzhi",
+    "s03-ccas-renminwang"
+   ],
+   "claims": [
+    "st-offal"
+   ],
+   "specific": true
+  }
+ ],
+ "about": [
+  {
+   "key": "a1",
+   "text": "The broth is the dish. Chilli and Sichuan pepper are built into a base of beef tallow with fermented broad-bean chilli paste, and the pot's shape follows from that rather than the other way round. One recorded broth names its parts by origin: ciba chilli paste, Yongchuan fermented beans, Ganzi beef tallow and Hanyuan pepper, the paste fried in the melted fat until the oil turns sauce-red before the stock goes in. A measured formulation gives 200 g of tallow with 14 g of chilli, 9 g of pepper and 45 g of the paste, fried at 110 °C for two hours to bring out the fragrance and colour the base needs.",
+   "source_ids": [
+    "s21-zhongguotiaowei-ningjing",
+    "s03-ccas-renminwang"
+   ],
+   "claims": [
+    "st-tallow-base",
+    "st-brine-formula",
+    "st-chilli-frying"
+   ],
+   "specific": true
+  },
+  {
+   "key": "a2",
+   "text": "The two halves of the taste arrived by different routes. Sichuan pepper was already growing in the Ba-Shu hills, which is where the numbing taste is thought to have taken hold, while the chilli is a New World crop that reached China by the late Ming. The crop's commercialisation in the late Qing and Republic period was concentrated in the south-west, the middle Yangtze and the north.",
+   "source_ids": [
+    "s19-minzuxuekan-xiaokunbing",
+    "s10-cass-zhangjian",
+    "s11-nongyekaogu-yushuai"
+   ],
+   "claims": [
+    "st-pepper",
+    "st-capsicum-origin"
+   ],
+   "specific": true
+  },
+  {
+   "key": "a3",
+   "text": "Where the dish began is not settled. A study that searched 107 hot-pot mentions across 48 books names the Qing as the most reasonable period on the evidence now available, and an English study of the same question concludes the place cannot be established from what survives. The older accounts describe boatmen and porters cooking on the riverbanks; the competing stories name Luzhou, Zigong and a slaughterhouse instead.",
+   "source_ids": [
+    "s18-nongyekaogu-wangmeng",
+    "s23-technium-wan-dechsubha"
+   ],
+   "claims": [
+    "st-origin-period",
+    "st-wharf-account"
+   ],
+   "specific": false
+  }
+ ],
+ "names": [
+  {
+   "key": "n-zh-hotpot",
+   "language": "zh",
+   "script": "Hani",
+   "name": "重庆火锅",
+   "kind": "endonym",
+   "is_primary": true,
+   "source_ids": [
+    "s01-difangzhi",
+    "s03-ccas-renminwang",
+    "s08-cq-whlyw"
+   ]
+  },
+  {
+   "key": "n-zh-mala",
+   "language": "zh",
+   "script": "Hani",
+   "name": "麻辣火锅",
+   "kind": "endonym",
+   "is_primary": false,
+   "source_ids": [
+    "s01-difangzhi",
+    "s08-cq-whlyw"
+   ]
+  },
+  {
+   "key": "n-zh-maodu",
+   "language": "zh",
+   "script": "Hani",
+   "name": "毛肚火锅",
+   "kind": "endonym",
+   "is_primary": false,
+   "source_ids": [
+    "s01-difangzhi",
+    "s03-ccas-renminwang"
+   ]
+  },
+  {
+   "key": "n-zh-shui",
+   "language": "zh",
+   "script": "Hani",
+   "name": "水八块",
+   "kind": "historical",
+   "is_primary": false,
+   "source_ids": [
+    "s03-ccas-renminwang",
+    "s20-nanningzhiye-liaoxinyue"
+   ]
+  },
+  {
+   "key": "n-en-chongqing",
+   "language": "en",
+   "script": "Latn",
+   "name": "Chongqing hot pot",
+   "kind": "exonym",
+   "is_primary": true,
+   "source_ids": [
+    "s18-nongyekaogu-wangmeng",
+    "s22-hsscom-tang-ma",
+    "s23-technium-wan-dechsubha"
+   ]
+  },
+  {
+   "key": "n-en-mala",
+   "language": "en",
+   "script": "Latn",
+   "name": "mala hot pot",
+   "kind": "romanization",
+   "is_primary": false,
+   "source_ids": [
+    "s22-hsscom-tang-ma",
+    "s23-technium-wan-dechsubha"
+   ]
+  }
+ ],
+ "places": [
+  {
+   "key": "pl-chongqing",
+   "relationship_type": "associated_with",
+   "entity_kind": "place",
+   "entity": "CN-CQ",
+   "explanation": "The city the dish is named for, where the wharves, the 1926 shop at 宰房街 and the 较场坝 street pots all were.",
+   "source_ids": [
+    "s01-difangzhi",
+    "s07-3gmuseum-huoguo",
+    "s20-nanningzhiye-liaoxinyue"
+   ],
+   "specific": true
+  },
+  {
+   "key": "pl-sichuan",
+   "relationship_type": "associated_with",
+   "entity_kind": "place",
+   "entity": "CN-SC",
+   "explanation": "The neighbouring province whose hills grow the pepper that supplies the numbing half of the dish's taste.",
+   "source_ids": [
+    "s19-minzuxuekan-xiaokunbing",
+    "s22-hsscom-tang-ma"
+   ],
+   "specific": true
+  },
+  {
+   "key": "pl-china",
+   "relationship_type": "associated_with",
+   "entity_kind": "place",
+   "entity": "CN",
+   "explanation": "The country the dish was made in, and the one the chilli reached by the late Ming.",
+   "source_ids": [
+    "s10-cass-zhangjian",
+    "s11-nongyekaogu-yushuai"
+   ],
+   "specific": true
+  }
+ ],
+ "facts": {
+  "associated_with": [
+   "pl-chongqing",
+   "pl-sichuan",
+   "pl-china"
+  ],
+  "family": "chinese-hot-pot",
+  "served_as": [
+   "main-course"
+  ],
+  "technique": [
+   "simmering",
+   "boiling",
+   "blanching"
+  ],
+  "also_called": [
+   "n-zh-hotpot",
+   "n-zh-mala",
+   "n-zh-maodu",
+   "n-zh-shui",
+   "n-en-chongqing",
+   "n-en-mala"
+  ]
+ },
+ "history": {
+  "chapters": [
+   {
+    "key": "ch1",
+    "sequence": 1,
+    "title": "A name with other uses",
+    "date_label": "Tang name, Ming to Republic records",
+    "date_precision": "range",
+    "place_name": "China",
+    "place_role": "attestation",
+    "label": "The word 火锅 is first recorded in Du You's 通典, in a military list; the substantive records of it as a cooking vessel run from the Ming to the Republic.",
+    "scope_note": "Across 107 mentions in 48 books the term also covers a medical pan, an army issue and a salt boiler.",
+    "evidence_kind": "archival_record",
+    "confidence": "likely",
+    "source": "s18-nongyekaogu-wangmeng",
+    "locator": "sections 1–2: 杜佑《通典》卷148《兵一》; 朱橚《普济方》卷315《膏药门》; 唐顺之《武编》卷1《前集》; 丁宝桢《四川盐法志》卷5《井厂五》",
+    "specific": true
+   },
+   {
+    "key": "ch2",
+    "sequence": 2,
+    "title": "Thin slices, eaten at once",
+    "date_label": "Jiaqing",
+    "date_precision": "decade",
+    "place_name": "China",
+    "place_role": "attestation",
+    "label": "袁枚《随园食单》 lists raw pheasant sliced thin and put into the pot to be eaten the moment it is cooked, the same quick-cook method the dish still uses.",
+    "scope_note": "The passage is 《野鸡五法》, one of five ways with pheasant; the pot is a northern cooking vessel here and the red broth of Chongqing is not described.",
+    "evidence_kind": "archival_record",
+    "confidence": "likely",
+    "source": "s18-nongyekaogu-wangmeng",
+    "locator": "section 2, quoting 袁枚《随园食单》卷2《野鸡五法》",
+    "specific": true
+   },
+   {
+    "key": "ch3",
+    "sequence": 3,
+    "title": "The wharf pots of the late Qing",
+    "date_label": "late 19th century",
+    "date_precision": "century",
+    "place_name": "Chongqing wharves",
+    "place_role": "attestation",
+    "label": "Boatmen and porters are recorded cooking at the wharves, and a street pot called 水八块 sold thin offal by the emptied dish.",
+    "scope_note": "The starting place is disputed: other accounts name Luzhou, Zigong and a slaughterhouse, and the Daoguang date is held to have no documentary support.",
+    "evidence_kind": "reported_account",
+    "confidence": "possible",
+    "source": "s20-nanningzhiye-liaoxinyue",
+    "locator": "pp.63–65, citing the 1949 primary record. Corroborated by s09-cng-lanyong.",
+    "specific": true
+   },
+   {
+    "key": "ch4",
+    "sequence": 4,
+    "title": "A shop at the slaughterhouse street",
+    "date_label": "1926",
+    "date_precision": "exact",
+    "place_name": "宰房街, 重庆",
+    "place_role": "adaptation",
+    "label": "Cattle were driven down from the Sichuan-Guizhou road and slaughtered on Zai Fang Street, where the Ma brothers bought unsellable tripe and blood curd and opened a red-broth pot copying the street's shui ba kuai.",
+    "scope_note": "The date is an account; the 1947 essay puts the move to a restaurant table in 1934, and the two are not reconciled.",
+    "evidence_kind": "reported_account",
+    "confidence": "possible",
+    "source": "s01-difangzhi",
+    "specific": true,
+    "locator": "para. 2, the 宰房街 and 马氏兄弟 passage. Corroborated by s07-3gmuseum-huoguo and s09-cng-lanyong."
+   },
+   {
+    "key": "ch5",
+    "sequence": 5,
+    "title": "The first newspaper notice",
+    "date_label": "1938",
+    "date_precision": "exact",
+    "place_name": "Chongqing",
+    "place_role": "attestation",
+    "label": "An article titled 《毛肚子》 describes the pot, the blanching of tripe and the chopstick dip.",
+    "scope_note": "The earliest newspaper record found; it does not claim to be the first dish.",
+    "evidence_kind": "reported_account",
+    "confidence": "likely",
+    "source": "s02-cqcb-linwenyu",
+    "locator": "the 1938 年《毛肚子》 quotation",
+    "specific": false
+   },
+   {
+    "key": "ch6",
+    "sequence": 6,
+    "title": "Eight sections, one copper coin",
+    "date_label": "1942",
+    "date_precision": "exact",
+    "place_name": "Chongqing",
+    "place_role": "attestation",
+    "label": "An article titled 《水八块》 records a divided iron pot of eight sections, each shared by three to five diners.",
+    "scope_note": "Read through the 2023 newspaper article, which quotes the 1942 text in full.",
+    "evidence_kind": "reported_account",
+    "confidence": "likely",
+    "source": "s02-cqcb-linwenyu",
+    "locator": "the 1942 年《水八块》 quotation",
+    "specific": false
+   },
+   {
+    "key": "ch7",
+    "sequence": 7,
+    "title": "A shoulder-pole stall and a restaurant",
+    "date_label": "1947",
+    "date_precision": "exact",
+    "place_name": "Chongqing",
+    "place_role": "adaptation",
+    "label": "The pot was carried on a shoulder pole with a divided basin over a clay stove, each diner taking one section, until 1934, when the pole gave way to a table and the basin to a copper pot.",
+    "scope_note": "Another account dates the restaurant move to 1926; the two are not reconciled.",
+    "evidence_kind": "reported_account",
+    "confidence": "likely",
+    "source": "s02-cqcb-linwenyu",
+    "locator": "the 1947 年《四川时报》 quotation of 《毛肚火锅也滥觞于劳苦大众》, and the 李劼人《风土什志》 passage it quotes",
+    "specific": false
+   },
+   {
+    "key": "ch8",
+    "sequence": 8,
+    "title": "The grid replaces the eight sections",
+    "date_label": "1949",
+    "date_precision": "exact",
+    "place_name": "较场坝, Chongqing",
+    "place_role": "circulation",
+    "label": "The nine-compartment grid is described as later than the eight-section pot, and easier to make and to seat.",
+    "scope_note": "The 1949 article is quoted at length in a 2023 newspaper piece rather than read in the 1949 printing.",
+    "evidence_kind": "reported_account",
+    "confidence": "likely",
+    "source": "s02-cqcb-linwenyu",
+    "locator": "the 井字格（现九宫格） sentence",
+    "specific": false
+   },
+   {
+    "key": "ch9",
+    "sequence": 9,
+    "title": "A survey sets a period",
+    "date_label": "2022",
+    "date_precision": "exact",
+    "place_name": "China",
+    "place_role": "attestation",
+    "label": "A survey of 107 hot-pot mentions across 48 books names the Qing as the most reasonable origin period.",
+    "scope_note": "The survey finds the precise origin cannot be fixed, and lists the competing accounts beside its own.",
+    "evidence_kind": "scholarly_interpretation",
+    "confidence": "documented",
+    "source": "s18-nongyekaogu-wangmeng",
+    "locator": "the 中国基本古籍库 retrieval paragraph and the 结论 paragraph",
+    "specific": true
+   }
+  ],
+  "movements": [
+   {
+    "key": "mv1",
+    "from": "ch3",
+    "to": "ch7",
+    "label": "From the wharf to a shoulder-pole stall and then a restaurant table.",
+    "confidence": "likely",
+    "source": "s20-nanningzhiye-liaoxinyue"
+   },
+   {
+    "key": "mv2",
+    "from": "ch7",
+    "to": "ch8",
+    "label": "From the eight-section pot to the nine-compartment grid.",
+    "confidence": "likely",
+    "source": "s02-cqcb-linwenyu"
+   }
+  ]
+ },
+ "connections": [],
+ "variants": [],
+ "images": [
+  {
+   "key": "cover",
+   "role": "cover",
+   "reuse": "chongqing-hot-pot",
+   "prompt": null,
+   "alt": "A divided hot pot on a table, its red broth holding slices of meat and vegetables, with small dipping dishes beside it."
+  }
+ ],
+ "agent": {
+  "confidence": "MEDIUM",
+  "gaps": [
+   "The dish's origin is not fixed: a survey of 107 records across 48 books names the Qing as the most reasonable period without a date, and another study finds the birthplace undeterminable. No Documented originated_in statement is carried, and the map therefore shows association points only.",
+   "The live record's one statement cites Wikipedia and has no sentence rows or source rows; it is replaced by the record written from the source sheet.",
+   "The live record's only name, 'mala hot pot', is filed as an endonym; it is an English romanization of 麻辣. The Chinese endonyms 重庆火锅, 麻辣火锅 and 毛肚火锅 are added here.",
+   "The places are given as geo_entities codes (CN-CQ, CN-SC, CN). The catalogue has no separate row for the slaughterhouse street, the open-air ground, the wharves or the ciba-chilli area, so those stay in the place explanations and the history chapters rather than becoming place entities of their own.",
+   "The dipping dish (a bowl of garlic and coriander with sesame oil) rests on s16, a Wikipedia-cited page, so it is carried without a specific flag and without a variant row.",
+   "The catalogue holds no sichuan-hot-pot and no malatang slug, so the two comparisons the sources support cannot be written as connections. The connections row is left empty rather than filled with a target that does not exist.",
+   "s24 (McDougall) is cited from its published abstract only; the full text is paywalled and was not read. No fact rests on it alone.",
+   "The 1926 restaurant date and the 1934 restaurant date are not reconciled; both are carried, each marked as an account.",
+   "The modern trade figures (32,000 businesses, a 330 billion yuan full-chain value) are carried by one 2026 news report and are not properties of the dish, so they are left out of the record.",
+   "The three heat grades (微辣, 中辣, 特辣) are recorded by s08 and by s03 but the record model has no field for them, so they are not written as prose.",
+   "s08, the Chongqing Culture and Tourism Commission entry, dates the dish to 起源明末清初. That is S3 reporting of a summary, not a sourced history, and it is not carried as an origin statement.",
+   "The climate explanation for the dish's taste (s01, with s19 as context) is scholarly interpretation in the sources and is not written as prose here."
+  ],
+  "disputes": [
+   "The origin of the dish is disputed: wharf labourer, Luzhou, Zigong and slaughterhouse accounts all appear in the literature, and a fifth date is given for the Daoguang reign. The record states the period the evidence supports and names the competing accounts.",
+   "The move from the street into a restaurant is dated 1926 by the municipal heritage volume and the museum, and 1934 in the 1947 essay. Both are recorded; neither is asserted."
+  ],
+  "proposed_vocabulary": [
+   "heat_level: the chilli heat a pot is served at (微辣, 中辣, 特辣). S03's official Chongqing Culture and Tourism Commission entry records the three grades; the model has no home for it, so it is not written as prose.",
+   "street_form: the name a dish's street version was sold under (水八块 for this pot). The chapters carry the fact; a statement predicate for it does not exist."
+  ]
+ }
 }
