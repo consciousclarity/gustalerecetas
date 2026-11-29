@@ -27,6 +27,7 @@ term. The two live removals, the four dimensions and the confidence are unchange
 | Check | Method | Result |
 |---|---|---|
 | Fact-by-fact against the sheet | every statement, chapter, name, place and sentence read against its cited capture | 9 citations corrected (§5) |
+| Every locator term against its capture | each locator's quoted term grepped in its own source text | 2 locators corrected (§5.5) |
 | **Round-2 sweep** | every chapter, statement, intro sentence, About sentence and place explanation re-read term-by-term against its cited captures | 4 further corrections (§5.6–§5.9); all other citations verify |
 | G1–G5 + schema | `check_atlas.py` from the **merged** tree, `--sources-dir sources/` | PASS, 0 errors, 1 advisory warning |
 | G6 (reference originality) | `check_atlas.py --reference-dir reference/` | PASS, 0 errors, 0 warnings |
