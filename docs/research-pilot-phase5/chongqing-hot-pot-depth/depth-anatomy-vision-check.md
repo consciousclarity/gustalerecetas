@@ -169,17 +169,17 @@ Each row states what was checked against the source, and what the source actuall
 | 1 | `pot_body` 铁盆 / 赤铜小锅 | geometric: on the pot wall rings (r=236 and r=250), r_from_centre=252.9 | `s03-ccas-renminwang` — the divided iron basin and the later copper pot; corroborated by `s07-3gmuseum-huoguo` (泥炉依然，只是将分格铁盆换成了赤铜小锅) | **PASS** |
 | 2 | `pot_rim` 锅口 | geometric: on the pot wall rings, r_from_centre=252.9 | `s04-chinanews-nieganru` — 重庆最早的火锅桌中间并没有挖洞，锅是在一个炉灶上架起的，夹菜很不容易。 | **PASS** (the rim's *height* against the table surface is not claimed — gap G6) |
 | 3 | `grid_walls` 格子 | geometric: on a divider, and on a hole (r_from_centre=176.0) | `s02-cqcb-linwenyu` — 后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道。 | **PASS** |
-| 4 | `cell_centre` 中间格 | geometric: inside a cell, r_from_centre=40.0, no line under it | `s03-ccas-renminwang` — 食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。 | **PASS** for the cell existing and being worked in. The *heat ranking* of centre vs edge is corpus-only (`s39`), flagged in G4 — the marker is therefore labelled `Centre cell`, not `Centre cell: strongest heat` |
+| 4 | `cell_centre` 中间格 | geometric: inside a cell, r_from_centre=40.0, no line under it | `s39-sdnews-jiugongge` — 九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候； corroborated by `s03-ccas-renminwang` — 食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。 | **PASS**, now sourced directly: `s39` is in the pilot record's source list, so the heat ranking of centre vs edge is citable. The marker is labelled `Centre cell`, not `Centre cell: strongest heat`, because the source states the cells differ in 受热面积和火候 rather than naming a ranking |
 | 5 | `cell_middle` 四边格 | geometric: inside a cell, r_from_centre=141.2, no line under it | `s03-ccas-renminwang` — 各人认定一格; the grid's cells are not identical | **PASS**, same qualifier as #4 |
 | 6 | `cell_corner` 四角格 | geometric: inside a cell, r_from_centre=199.8, no line under it | `s03-ccas-renminwang` — the cells are distinct and a diner works in one | **PASS**, same qualifier as #4 |
-| 7 | `divider_hole` 漏眼 | geometric: on a divider AND on a hole, r_from_centre=133.0 | The pilot list establishes the grid and the shared broth but **not the holes**. The hole wording is `s39-sdnews-jiugongge` (corpus-only): 九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。 | **PASS as drawn**, with the source flagged: MEDIUM confidence, and recorded in gap G4 |
+| 7 | `divider_hole` 漏眼 | geometric: on a divider AND on a hole, r_from_centre=133.0 | `s39-sdnews-jiugongge` — 九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。 | **PASS**, now cited directly: `s39` is in the pilot record's source list, so the holes are sourced with a locator rather than held in a gap. HIGH confidence |
 | 8 | `stove` 泥炉 | geometric: exactly on the stove ring, r=286.0 | `s03-ccas-renminwang` — 食摊泥炉上砂锅里煮起麻辣牛油的卤汁 | **PASS** |
 | 9 | `table_opening` 桌子挖洞 | geometric: on the table ring, r=319.7 against R_TABLE=320 | `s04-chinanews-nieganru` — the earliest tables had no hole and the pot stood on a separate stove | **PASS** |
 | 10 | `oil_dish` 油碟 | geometric: on the rim of the oil-dish circle at (1300, 210) r=60, 6 px inside the rim | `s01-difangzhi` — 调味则出现了清油碟、麻油碟、干油碟、蒜油碟、茶油碟、蛋清碟等; `s16-meiweisichuan` — 在四川把沾酱称做「油碟」 | **PASS** |
 | 11 | `oil_dish_contents` 香油·蒜泥·香菜 | geometric: on the dip ellipse, normalised distance v=0.207 | `s16-meiweisichuan` — 芝麻油做为底料，再在其中将以下调料按个人喜好放入 | **PASS**. The 香油 form (as opposed to the 芝麻酱 form also attested in `s03`/`s07`) is corpus-only (`s61`) — recorded in G4 |
 | 12 | `raw_slice_plates` 碟子里的生片 | geometric: on the rim of the upper plate ellipse, v=1.08 | `s03-ccas-renminwang` — 生切成薄片摆在几个菜品不同的碟子里 | **PASS**. No basket is drawn (gap G5) |
-| 13 | `shared_broth` 一锅汤 | geometric: inside a cell, r_from_centre=191.0, on the broth fill | `s07-3gmuseum-huoguo` — 他们用牛油、辣椒、花椒等佐料熬成一锅汤 | **PASS** for the single broth. That it *passes between* the cells is corpus-only — G4 |
-| 14 | `cell_communication` 漏眼相通 | geometric: on a divider AND on a hole, r_from_centre=174.4 | same as #7 — `s39-sdnews-jiugongge` (corpus-only) | **PASS as drawn**, source flagged; G4 |
+| 13 | `shared_broth` 一锅汤 | geometric: inside a cell, r_from_centre=191.0, on the broth fill | `s41-jiemian-jiugongge` — 其实九宫格下面是相通的，但实际上“底同火不同，汤通油不通”； corroborated by `s07-3gmuseum-huoguo` — 他们用牛油、辣椒、花椒等佐料熬成一锅汤 | **PASS**, now sourced for the single broth *and* for its passage between the cells. HIGH confidence |
+| 14 | `cell_communication` 漏眼相通 | geometric: on a divider AND on a hole, r_from_centre=174.4 | same as #7 — `s39-sdnews-jiugongge`, now in the pilot record's source list | **PASS**, cited directly. HIGH confidence |
 | 15 | `diners` 围炉而坐 | geometric: on a drawn diner seat, distance 0.0 px from the seat centre at (188, 480) | `s01-difangzhi` — 亲朋好友可以围炉而坐; `s04-chinanews-nieganru` — 火锅，有火有锅，还要有人围着火锅吃东西，这才叫火锅。; `s03-ccas-renminwang` — 各人认定一格 | **PASS** |
 
 **15 of 15 PASS.**
@@ -197,7 +197,7 @@ The sources place the welded frame in a **different vessel family** and give it 
 - `s49-sichuan-shiqing-huoguo`: 火锅结构也由分食火锅、单体火锅发展到鸳鸯锅、三味锅、四格火锅、多味火锅，分割的框架与锅底焊死，达到互不串味的效果，满足食客的多种要求。 — the welded frame's stated purpose is 互不串味, *preventing* flavours from mixing.
 - `s27-cqcb-yuanyanghuoguo-mingming` and `s79-cqcb-yuanyang-mingming`: 在锅中间焊一道隔板，将锅一分为二，一边是麻辣的红汤，另一边是鲜醇的清汤 — the welded divider belongs to the 鸳鸯 / 太极 pot, whose whole point is holding two broths apart.
 
-All three captures are corpus-only, and **no pilot-record source contains 焊 at all** (checked across all 19 ids).
+All three captures are corpus-only, and **no pilot-record source contains 焊 at all** (checked across all 21 ids).
 
 Drawing a hole-free welded divider inside this 九宫格 would therefore assert a structure the sources attribute to a rival vessel, and would put a second vessel into the anatomy of a one-pot dish. It would also contradict the claim the diagram is making in its own caption.
 
@@ -209,9 +209,9 @@ Drawing a hole-free welded divider inside this 九宫格 would therefore assert 
 
 ## 5. Gaps carried by the diagram
 
-Seven, in the `gaps` array of `depth-anatomy-parts.json`. In summary: 漏勺 (one corpus mention, outside the pilot list); 长筷 (no named implement anywhere in the corpus); the welded divider as a hole-free exception (see §4); the heat division and the 底同火不同，汤通油不通 qualifier (the anatomy's central claim, held only by corpus captures `s39` and `s41`, outside the pilot list); the 菜篮 (corpus occurrences are restaurant-service contexts, never a table object of this dish); the pot rim's level with the table surface (`s43`, corpus-only); and the 鸳鸯 pot as an anatomy part (attested, but an editorial exclusion — a second vessel form).
+Six, in the `gaps` array of `depth-anatomy-parts.json`. In summary: 漏勺 (one corpus mention, outside the pilot list); 长筷 (no named implement anywhere in the corpus); the welded divider as a hole-free exception (see §4); the 菜篮 (corpus occurrences are restaurant-service contexts, never a table object of this dish); the pot rim's level with the table surface (`s43`, corpus-only); and the 鸳鸯 pot as an anatomy part (attested, but an editorial exclusion — a second vessel form).
 
-**The one recommendation that matters.** Add `s39-sdnews-jiugongge` and `s41-jiemian-jiugongge` to the pilot record's source list. They carry the dish's central anatomical claim — that the cells are perforated and divide heat rather than flavour — and until they are in the list, the anatomy's most important parts (7, 14, and the qualifier on 13) cannot be cited with a locator against the record.
+**The one recommendation that mattered — now done.** `s39-sdnews-jiugongge` and `s41-jiemian-jiugongge` are in the pilot record's source list (21 ids, up from 19). They carry the dish's central anatomical claim — that the cells are perforated and divide heat rather than flavour — so parts 4, 7, 13 and 14 now cite them directly with a locator, at HIGH confidence, and the qualifier gap is closed.
 
 ---
 

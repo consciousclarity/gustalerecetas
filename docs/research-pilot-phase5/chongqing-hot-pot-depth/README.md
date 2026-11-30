@@ -13,7 +13,7 @@ stopped at review. They are JSON row sets and documents, not inserts. The full r
 | `depth-rows.json` | **The one to read first.** All five `gus-243` tables assembled into one artifact, with per-table row counts, distinct source counts and unsupported-claim counts. |
 | `depth-culture-rows.json` | `dish_culture_items` — 28 rows, plus 17 unsupported claims held separately. |
 | `depth-venues.json` | `dish_venues` — 19 rows, plus 5 unsupported claims. |
-| `depth-anatomy-parts.json` | `dish_anatomy_parts` — 15 parts with positions, sources, locators and confidence, plus 7 gaps. |
+| `depth-anatomy-parts.json` | `dish_anatomy_parts` — 15 parts with positions, sources, locators and confidence, plus 6 gaps. |
 | `depth-name-forms.json` | `dish_journey_name_forms` — 23 rows, plus 4 unsupported claims. |
 | `depth-stories.json` | `dish_journey_stories` — 14 competing origin accounts, 11 `disputed` and 3 `told`, plus 5 unsupported claims. |
 | `depth-anatomy-brief.md` | The anatomy brief: fifteen parts, each with what it is, what it does, what establishes it, and its confidence. Carries no quantity, temperature, timing or ordered instruction. |
@@ -32,11 +32,11 @@ independently, so the ids `s25`–`s63` were each claimed by up to two different
 `sNN` citation meant different things in different reports. The colliding captures have been
 renumbered into `s69`–`s88` — **one id, one file** — and every bare citation in the reports has
 been expanded to its full slug (`sNN-slug`), so each citation now names exactly one capture.
-The pilot's own 19 sources (`s01`–`s23`) were not touched.
+The pilot's own sources were not touched by the renumbering. Two of them were **added** later, at the anatomy stage: `s39-sdnews-jiugongge` (S5, 2017) and `s41-jiemian-jiugongge` (S6, 2018). They carry the nine-grid claim the anatomy depends on — that the cells share one broth through 漏眼相通 and differ in 受热面积和火候 — and the qualifier 底同火不同，汤通油不通. Neither is cited by either Wikipedia article, so both carry `in_wikipedia_refs: false`. The record now carries **21 sources**, and anatomy parts 4, 7, 13 and 14 cite these two directly at HIGH confidence.
 
 ## Why these are not in the database
 
-The pilot's 19 sources live only as JSON in this repository. `dish_anatomy_parts.citation_id` is
+The pilot's 21 sources live only as JSON in this repository. `dish_anatomy_parts.citation_id` is
 a foreign key to `citations(id)`, and every depth row needs a live `source_id`. **Until the
 pilot's sources are seeded, none of these rows can be written.** That is the one hard blocker,
 and it is a seeding decision, not a data problem.

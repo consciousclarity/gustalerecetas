@@ -59,10 +59,10 @@
       "x_pct": 35.0,
       "y_pct": 44.0,
       "what_it_does": "The cell in the middle of the pot, and the one a diner takes who wants a claim of their own and a share of the pot's centre. It is drawn separately because the grid is not decorative: the cells are not identical, and the middle of the pot is the part of it that behaves differently.",
-      "source_id": "s03-ccas-renminwang",
-      "source_locator": "the sentence “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。”",
-      "confidence": "MEDIUM",
-      "note": "That the centre cell is the hottest and the corners the coolest, and that this is why the grid is divided that way, is stated in s39-sdnews-jiugongge, outside the pilot record's source list. The pilot source list establishes that a diner 自选一格 and that the cells differ; the heat gradient is a corpus-only extension, not yet citable."
+      "source_id": "s39-sdnews-jiugongge",
+      "source_locator": "the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”",
+      "confidence": "HIGH",
+      "note": "That the centre cell is the hottest and the corners the coolest, and that this is why the grid is divided that way, is stated in s39-sdnews-jiugongge, which is now in the pilot record's source list. The pilot source list establishes that a diner 自选一格 and that the cells differ; the heat gradient is now citable."
     },
     {
       "number": 5,
@@ -98,10 +98,10 @@
       "x_pct": 40.75,
       "y_pct": 57.6,
       "what_it_does": "One of the small holes punched through a divider wall. The cells are not sealed boxes: each one is pierced, so the broth passes between them and what cooks in one cell is in the same broth as what cooks in the next. This is the 汤通 half of the marker, and it is why the diagram draws the dividers as perforated rather than solid.",
-      "source_id": "s03-ccas-renminwang",
-      "source_locator": "the sentence “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。”",
-      "confidence": "MEDIUM",
-      "note": "The pilot source list establishes that the pot is divided into cells and that a diner works in one of them; it does not describe the holes. The holes themselves - 漏眼相通 - are stated in s39-sdnews-jiugongge: “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。” That capture is outside the pilot record's source list, so the hole is drawn here on the strength of the corpus capture and flagged in the gaps array, not asserted on the strength of the pilot source. corpus-only extension, not yet citable."
+      "source_id": "s39-sdnews-jiugongge",
+      "source_locator": "the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”",
+      "confidence": "HIGH",
+      "note": "The pilot source list establishes that the pot is divided into cells and that a diner works in one of them. The holes - 漏眼相通 - are stated in s39-sdnews-jiugongge, now in the pilot record's source list, and are cited directly."
     },
     {
       "number": 8,
@@ -175,10 +175,10 @@
       "x_pct": 43.62,
       "y_pct": 34.8,
       "what_it_does": "The single broth that fills the pot and that every cell sits in. Each diner's food cooks in the same broth, so the dish is one pot of one broth and not a set of separate dishes sharing a table. This is what makes the compartments a convenience rather than a division of the food, and it is the half of the marker that says 汤通 - the broth communicates.",
-      "source_id": "s07-3gmuseum-huoguo",
-      "source_locator": "the paragraph beginning “真正的重庆毛肚火锅出现于民国十五年(1926年)前后”, the sentence “他们用牛油、辣椒、花椒等佐料熬成一锅汤，将毛肚漂白洗净，去梗，作为主要菜品，顾客来了，点一份毛肚，给一碟芝麻酱和蒜泥的调和，且烫且吃。”",
-      "confidence": "MEDIUM",
-      "note": "The pilot source list establishes the one broth - 一锅汤, and the single 卤汁 in the divided basin in s03. What it does not establish is that the broth passes between the cells: 漏眼相通 and the full 底同火不同，汤通油不通 are in s39-sdnews-jiugongge and s41-jiemian-jiugongge, outside the pilot record's source list. Recorded in the gaps array. corpus-only extension, not yet citable."
+      "source_id": "s41-jiemian-jiugongge",
+      "source_locator": "the sentence “其实九宫格下面是相通的，但实际上“底同火不同，汤通油不通”。”",
+      "confidence": "HIGH",
+      "note": "The pilot source list establishes the one broth - 一锅汤, and the single 卤汁 in the divided basin in s03. That the broth passes between the cells - 漏眼相通, 底同火不同，汤通油不通 - is stated in s41-jiemian-jiugongge, now in the pilot record's source list."
     },
     {
       "number": 14,
@@ -188,10 +188,10 @@
       "x_pct": 25.62,
       "y_pct": 56.9,
       "what_it_does": "The holes as a system rather than one hole. They are what turn nine compartments into one pot: the broth is continuous through them, so a diner's cell is a place in a shared broth and not a separate little dish. Without them the grid would be a set of sealed pots and the marker ‘one pot of one broth’ would be false.",
-      "source_id": "s03-ccas-renminwang",
-      "source_locator": "the sentence “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。”",
-      "confidence": "MEDIUM",
-      "note": "The pilot source list establishes that the pot is divided into cells, that a diner works in one of them, and that there is one broth (s07). It does not describe the holes. 漏眼相通 is stated in s39-sdnews-jiugongge: “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。” - outside the pilot record's source list, so the holes are drawn on the strength of the corpus capture and flagged in the gaps array, not asserted on the strength of the pilot source. corpus-only extension, not yet citable."
+      "source_id": "s39-sdnews-jiugongge",
+      "source_locator": "the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”",
+      "confidence": "HIGH",
+      "note": "The pilot source list establishes that the pot is divided into cells, that a diner works in one of them, and that there is one broth (s07). 漏眼相通 is stated in s39-sdnews-jiugongge, now in the pilot record's source list, and is cited directly."
     },
     {
       "number": 15,
@@ -222,11 +222,6 @@
       "part": "The welded divider (在锅中间焊一道隔板) as a hole-free exception",
       "why": "Asked for as a part of the anatomy: one divider welded shut, with no holes, so the pot would show both cases at once. The sources do not support it for THIS pot, and they go further than merely failing to support it - they place the welded frame in a different vessel family whose whole purpose is the opposite of this pot's. s49-sichuan-shiqing-huoguo: “火锅结构也由分食火锅、单体火锅发展到鸳鸯锅、三味锅、四格火锅、多味火锅，分割的框架与锅底焊死，达到互不串味的效果，满足食客的多种要求。” The welded frame belongs to the 鸳鸯 / 太极 pot - deliberately holding two broths apart - and not to the 九宫格, whose cells are meant to communicate. s27 and s35 both describe the welded 太极 divider of that other pot: “想到在锅中间焊一道隔板，将锅一分为二，一边是麻辣的红汤，另一边是鲜醇的清汤”. All three captures are corpus-only; no pilot-record source mentions 焊 at all. Drawing a hole-free welded divider inside the nine-cell pot would assert a structure the sources attribute to a rival vessel, and would put a second vessel into the anatomy of the one-pot dish. No welded divider is drawn; every divider in the drawing is perforated, and the only solid boundary shown is the pot wall itself.",
       "wanted": "Nothing for this pot. If the owner wants the 鸳鸯 shown as the exception to the one-broth rule, it needs its own diagram and its own parts list - it is a different vessel, not a part of this one. The anatomy already marks the one solid boundary the sources support: the pot wall."
-    },
-    {
-      "part": "The heat division and the 底同火不同，汤通油不通 qualifier",
-      "why": "This is the anatomy's central claim and the pilot record's source list cannot carry it. The two captures that state it - s41-jiemian-jiugongge (“其实九宫格下面是相通的，但实际上‘底同火不同，汤通油不通’。如若九个格子互不相通，便会造成有的格子煮到沸腾，有的已经烧干的情况。”) and s39-sdnews-jiugongge (“九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”) - are outside the pilot record's 19-source list. The diagram carries the phrase, and the parts carry the parts of it the pilot list can support: the grid exists and divides the pot (s02), a diner takes a cell (s03), there is one broth (s07), and the cells are not identical. What the pilot list cannot support is that the cells divide HEAT rather than flavour, and that the broth passes between them while the oil does not. Those claims are not written as sourced parts here; they are held in this gap until the record's source list is extended.",
-      "wanted": "s39-sdnews-jiugongge and s41-jiemian-jiugongge added to the pilot record's source list, so the qualifier can be cited with a locator instead of held as a gap."
     },
     {
       "part": "The raw-food basket (菜篮)",

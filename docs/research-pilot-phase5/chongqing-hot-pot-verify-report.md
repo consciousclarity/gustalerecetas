@@ -784,7 +784,7 @@ archival or explicitly accepted as reported.
   `descriptionSentences` is `[]`, `statementCount` 1, `verifiedCount` 0, `sources` `[]`,
   `categories` `[]`, and the short and long descriptions are still the Wikipedia lead. The only
   field that moved is `viewCount` (2371 → 2374), which is a read counter.
-- **Nothing is in the database.** The depth rows are JSON. The pilot's 19 sources are JSON-only,
+- **Nothing is in the database.** The depth rows are JSON. The pilot's 21 sources are JSON-only,
   so no depth row can carry a live `sources.id` — and `dish_anatomy_parts.citation_id` is a FK to
   `citations(id)`. Until the pilot is seeded, these rows cannot be written at all. **This is the
   one hard blocker.**
@@ -792,15 +792,15 @@ archival or explicitly accepted as reported.
 - **No new ingredient catalogue entries.** Seven of the candidate's ingredients are absent from
   the catalogue (only `doubanjiang`, `garlic` and `table-salt` exist of the 45-row ingredient
   table). They are recorded as catalogue gaps, not silently substituted.
-- **`s39` and `s41` are not in the pilot's source list.** They carry the anatomy's central claim
-  — the heat division and the phrase 底同火不同，汤通油不通. Until they are in the list, that
-  claim cannot be cited with a locator, so it is held as gap **G4**. **Adding them is the single
-  highest-value edit available** and it is yours to make.
-  **They are now safe to add**: the source-id collision that made `s39` and `s41` ambiguous
-  (two different captures under each number) is fixed — they are renumbered, every citation
-  names its capture by full slug, and `check_source_ids.py` guards the scheme. The two captures
-  to add are `s39-sdnews-jiugongge` and `s41-jiemian-jiugongge`; confirm against
-  `depth-anatomy.md` §2 before adding, because the anatomy report cites them by full slug.
+- **`s39` and `s41` are now in the pilot's source list — DONE.** The record carries **21 sources**,
+  up from 19. They were the two captures the anatomy brief asked to have added, and they carry
+  its central claim — the heat division and the phrase 底同火不同，汤通油不通. Neither is cited by
+  either Wikipedia article, so both carry `in_wikipedia_refs: false` and satisfy G3; `s39` is
+  S5 (general press) and `s41` is S6, so `s41` corroborates `s39` rather than standing alone.
+  Consequence: gap **G4** is closed, anatomy parts 4, 7, 13 and 14 cite them directly with a
+  locator at HIGH confidence, and `st-communal-grid` carries both as supporting citations.
+  The renumbering made this safe: `s39` and `s41` were ambiguous before, and every citation now
+  names its capture by full slug under the guard of `check_source_ids.py`.
 - **The `sources/` folder is kept.** The record stops at review, so the captures stay: they are
   what the originality check needs if the record comes back with changes (skill step 5).
 - **No vocabulary was created.** `heat_level` and `street_form` are *proposed* in
@@ -835,9 +835,9 @@ archival or explicitly accepted as reported.
 
 **Decisions only you can make:**
 
-- **Add `s39` and `s41` to the pilot's source list?** They are the captures that carry the
-  anatomy's central claim. Without them the claim is a gap; with them it becomes citable. This is
-  the highest-value single edit available.
+- ~~**Add `s39` and `s41` to the pilot's source list?**~~ **Done.** They are the captures that carry
+  the anatomy's central claim; they are now in the record's source list, gap G4 is closed, and
+  parts 4, 7, 13 and 14 cite them with locators at HIGH confidence.
 - **The welded divider.** It is **not** drawn, for the reason in §3.4: the sources attribute the
   welded frame to the 鸳鸯 pot, where it has the opposite purpose, and no pilot-record source
   mentions 焊. If you want the 鸳鸯 shown as the exception to the one-broth rule, it needs its own
@@ -889,8 +889,28 @@ pilot's source list — were among the ambiguous ones. The colliding captures ar
 `s69`–`s88` (86 unique ids across 92 captures), **251 bare citations across the reports are
 expanded to full slugs**, one locator that misquoted a single character of its own source is
 corrected, and `check_source_ids.py` is added as a permanent guard. **The 99 depth rows were
-unaffected** — they cite full slugs throughout and only the pilot's own 19 sources. Three other
-citations that looked wrong were checked and found correct; §5.15 records them.
+unaffected** — they cite full slugs throughout and only the pilot's own 19 sources, which the
+renumbering never touched. Three other citations that looked wrong were checked and found correct;
+§5.15 records them.
+
+**Round 4 — what this pass fixed.** The single highest-value edit the earlier passes left open was
+made: `s39-sdnews-jiugongge` and `s41-jiemian-jiugongge` were added to the record's source list,
+taking it from 19 ids to 21. The record's `st-communal-grid` statement gained both as supporting
+citations; the history chapter `ch8` gained the corroboration and a scope note that records the
+later press as *later press*; and the anatomy's four weakest parts (4, 7, 13, 14) moved from
+MEDIUM to HIGH, because they can now cite their source with a locator instead of being flagged
+as corpus-only extensions. Gap **G4** — the anatomy's central claim — is closed. The recipe
+candidate, the culture rows, the venue rows, the name forms and the stories are unchanged: none
+of them cited `s39` or `s41`.
+
+Every gate was re-run after the change. The record checker with sources and catalogue reports
+`PASS: 0 error(s), 0 warning(s)`; G6 reports `0 error(s), 0 warning(s)`; the JSON schema validates;
+`check_source_ids.py` reports `PASS: 0 error(s) — 86 unique source ids, 92 captures`;
+`validate_depth.py` reports `PASS: 0 error(s)`; the anatomy SVG verifies against the parts JSON and
+the sources; the recipe candidate reports `PASS: 0 error(s), 15 warning(s)`, proposed MEDIUM. A
+term-by-term re-read of every CJK locator against its capture found **no new unresolved term** —
+the eleven pre-existing ones are the locators that name a work whose title straddles a digit
+boundary (`1938年《毛肚子》`), and they are unchanged.
 
 **No live write has been made.** This is the first record of its kind, so it stops at review
 even if the gates are green. To approve: reply **APPROVED** on the card, and the record is

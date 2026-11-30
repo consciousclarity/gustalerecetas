@@ -325,6 +325,40 @@
       "lane": "D",
       "access": "abstract_only",
       "in_wikipedia_refs": false
+    },
+    {
+      "id": "s39-sdnews-jiugongge",
+      "title": "“九宫格” hot pot boom: many names, confused diners",
+      "publisher": "舜网/济南日报 via 鲁网 (sdnews.com.cn)",
+      "tier": "S5",
+      "source_type": "web",
+      "accessed": "2026-11-30",
+      "independent": true,
+      "author": "舜网/济南日报 (鲁网)",
+      "year": 2017,
+      "url": "http://f.sdnews.com.cn/sdcj/201702/t20170224_2204609.htm",
+      "language": "zh",
+      "title_original": "“九宫格”火锅井喷疑云：名称各异在济蔓延 食客不解",
+      "lane": "E",
+      "access": "full_text",
+      "in_wikipedia_refs": false
+    },
+    {
+      "id": "s41-jiemian-jiugongge",
+      "title": "A regular's map of Chongqing hot pot",
+      "publisher": "界面·财经号 (jiemian.com)",
+      "tier": "S6",
+      "source_type": "web",
+      "accessed": "2026-11-30",
+      "independent": true,
+      "author": "界面·财经号 (小飞君)",
+      "year": 2018,
+      "url": "https://m.jiemian.com/article/1884905.html",
+      "language": "zh",
+      "title_original": "奉上资深老饕私藏的重庆火锅地图，寒冬也要翻山越岭搓一顿",
+      "lane": "E",
+      "access": "full_text",
+      "in_wikipedia_refs": false
     }
   ],
   "statements": [
@@ -460,6 +494,16 @@
           "source": "s02-cqcb-linwenyu",
           "stance": "supports",
           "locator": "the 1942 水八块 report, on the eight compartments and the diners they served"
+        },
+        {
+          "source": "s39-sdnews-jiugongge",
+          "stance": "supports",
+          "locator": "the 九宫格 explanation: 九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候"
+        },
+        {
+          "source": "s41-jiemian-jiugongge",
+          "stance": "supports",
+          "locator": "the 鸳鸯锅 contrast: 其实九宫格下面是相通的，但实际上“底同火不同，汤通油不通”"
         }
       ]
     },
@@ -571,7 +615,12 @@
     {
       "key": "i1",
       "text": "A red broth of beef tallow, chilli and Sichuan pepper keeps a divided pot at a simmer while diners cook tripe and other offal in their own section of it.",
-      "source_ids": ["s21-zhongguotiaowei-ningjing", "s03-ccas-renminwang"],
+      "source_ids": [
+        "s21-zhongguotiaowei-ningjing",
+        "s03-ccas-renminwang",
+        "s39-sdnews-jiugongge",
+        "s41-jiemian-jiugongge"
+      ],
       "claims": ["st-tallow-base", "st-communal-grid", "st-offal"],
       "specific": true
     },
@@ -847,11 +896,11 @@
         "place_name": "较场坝, Chongqing",
         "place_role": "circulation",
         "label": "The nine-compartment grid is described as later than the eight-section pot, and easier to make and to seat.",
-        "scope_note": "The 1949 article is quoted at length in a 2023 newspaper piece rather than read in the 1949 printing.",
+        "scope_note": "Quoted at length in a 2023 newspaper piece, not read in the 1949 printing. Later press adds that the cells share one broth but differ in heat.",
         "evidence_kind": "reported_account",
         "confidence": "likely",
         "source": "s02-cqcb-linwenyu",
-        "locator": "the 井字格（现九宫格） sentence",
+        "locator": "the 井字格（现九宫格） sentence in s02-cqcb-linwenyu. The cell-sharing claim is corroborated separately by s39-sdnews-jiugongge, which reports the cells share one broth but differ in heat, and by s41-jiemian-jiugongge, which puts it as the broth being shared while the fire differs.",
         "specific": false
       },
       {
