@@ -1,0 +1,166 @@
+{
+  "_meta": {
+    "dish_id": "chongqing-hot-pot",
+    "kind": "dish_journey_stories",
+    "prepared": "2026-11-30",
+    "schema": "db/migrations/gus-243-dish-depth-tables.sql (dish_journey_stories)",
+    "source_id_authority": "Every source_id below is a source id that already exists in docs/research-pilot-phase5/chongqing-hot-pot-record.json (19 sources). No new source id was created.",
+    "status_rule": "status is \"disputed\" where another pilot source carries a conflicting account of the same thing, and \"told\" where the account stands alone in the pilot corpus. The pilot record's two agent.disputes entries are carried in full across the rows below.",
+    "attribution_kind_rule": "oral = the account is given as speech or an interview; published = a printed or published text asserting it; secondary = a later author reporting an earlier account."
+  },
+  "stories": [
+    {
+      "claim": "The dish began with the wharf labour of the late Qing and early Republic: boatmen and porters on the Chongqing riverbank gathered around a stove with an iron pot of marinade and boiling mixed vegetables, which is the original form of the pot.",
+      "attributed_to": "郭同耀《重庆民俗概观》, as reported by Wan Yuhang and Dechsubha Temjen in the 2022 Technium study",
+      "attribution_kind": "secondary",
+      "status": "disputed",
+      "source_id": "s23-technium-wan-dechsubha",
+      "locator": "the passage In his book, An Overview of Chongqing Folk Customs(重庆民俗概观), Guo Tongyao(郭同耀) pointed out that the dockworkers on the Chongqing Riverside, in the late Qing Dynasty and the early Republic of China, gathered around a stove (the capture breaks this across lines)",
+      "note": "Disputed: the same study calls the birthplace inconclusive and lists the Luzhou, Zigong and slaughterhouse accounts beside it, and the pilot record carries this account as a disputed context claim, not a proved birthplace. The municipal heritage volume (s01-difangzhi) tells the same story in its own words for the 嘉陵江畔、朝天门 wharves — 船工、纤夫 cooking 连锅闹 — and the 2026 Xinhua report (s05-xinhua-2026) has the association's 林文郁 placing the origin in 清末民初 among 码头工人、挑夫. Wharf labour is well attested as the dish's social beginning; what it does not establish is the dish's first appearance, and the sources that date the dish itself point elsewhere."
+    },
+    {
+      "claim": "Before the name 毛肚火锅 existed, the pot was sold on the street at 较场坝 as 水八块 — eight sections in a tin pot over a small stove, about one copper coin for eight slices of beef, paid by counting the coins.",
+      "attributed_to": "the pre-war Chongqing newspaper article quoted at length in 林文郁's 重庆晨报 piece of 2023-04-22",
+      "attribution_kind": "published",
+      "status": "disputed",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the quotation beginning 民国10年前是没有“毛肚火锅”这个名字的，只有较场坝……空地的露天摊子上有卖“水八块”的",
+      "note": "Disputed in the sense that the source it rests on is a later newspaper's quotation of an earlier article rather than the earlier printing itself, and the origin period is contested across the corpus: s03-ccas-renminwang dates the same street form to 清末民初, s09-cng-lanyong puts the wharf-labour version in the 清末民初 too, and s23-technium-wan-dechsubha cites a Qing-period Luzhou origin and a Zigong origin in its place. The pilot record's own chapters date this ch3 to the late 19th century with confidence \"possible\" and note that the start is disputed."
+    },
+    {
+      "claim": "The dish's first restaurant came in 民国十五年（公元1926年）, when the Ma brothers of 宰房街 (今南纪门城内一带) formally took the pot into a restaurant, so that the form of the dish moved 经由担上、摊上进而到了桌上.",
+      "attributed_to": "重庆市文化和旅游发展委员会, 《地方志》 entry 【重庆非遗】重庆火锅, 2024-12-19",
+      "attribution_kind": "published",
+      "status": "disputed",
+      "source_id": "s01-difangzhi",
+      "locator": "para. 2, the sentence beginning 民国十五年（公元1926年），宰房街（今南纪门城内一带）的马氏兄弟正式把火锅经营进饭店",
+      "note": "Disputed, and the pilot record's second dispute entry says exactly this: the move from the street into a restaurant is dated 1926 by the municipal heritage volume and the museum, and 1934 in the 1947 essay; both are recorded and neither is asserted. The conflict is with the 民国23年（1934年） date of the 1947 and 1948 essays (s02-cqcb-linwenyu), carried in the row below. A further, smaller conflict sits inside the 1926 account itself: s07-3gmuseum-huoguo says the two founders were 回民兄弟 (Hui Muslim brothers), while s01, s03 and s04 say 马氏兄弟 or 马氏 without that detail."
+    },
+    {
+      "claim": "The restaurant move came in 民国23年（1934年）, not 1926: the shoulder-pole stall became a small restaurant in the walled city, the 担头 moving to the 桌上, the divided tin basin replaced by a copper pot, and the 卤汁 moved to the table.",
+      "attributed_to": "李劼人 (pen name 夌乐), in 《毛肚火锅也滥觞于劳苦大众》, 《四川时报》副刊, 1947, repeated in 《漫谈中国人之衣食住行》, 《风土什志》, September 1948",
+      "attribution_kind": "published",
+      "status": "disputed",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the 1947 《四川时报》 quotation of 李劼人《毛肚火锅也滥觞于劳苦大众》（谈中国人的食之二）, the sentence 直到民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上; and the 1948 《风土什志》 wording 直到民国23年，重庆城内才有一家小饭店将它高尚化了，从担头移到桌上",
+      "note": "Disputed against the 1926 date carried in the row above, and the pilot record's gap note says the two are not reconciled and both are carried, each marked as an account. The 1947 essay is the earliest of the two attestations and is the earliest source in the corpus with a named witness: it is also the source that dates the 毛肚火锅 to 重庆对岸之江北, while the 1926 account puts the origin at 宰房街 in 南半城 — a geographic as well as a chronological disagreement."
+    },
+    {
+      "claim": "The dish's birthplace is the slaughterhouse street in the city centre: in the late Qing the area at 川道拐 (later 南纪门) had a slaughterhouse supplying beef for the Hui, by 1936 there were 16 cattle and 3 sheep slaughterhouses, and discerning stall owners set up the first simple hot-pot restaurants there for coolies and the poor.",
+      "attributed_to": "Wan Yuhang and Dechsubha Temjen, A Discussion on Chongqing Hotpot and Thumb Fight, Technium Social Sciences Journal 32 (2022), citing Deng, X. (2009), 'Chongqing hotpot and the municipality's urban culture', 重庆社会科学, 06, 94-98, as cited by Wan Yuhang and Dechsubha Temjen",
+      "attribution_kind": "published",
+      "status": "disputed",
+      "source_id": "s23-technium-wan-dechsubha",
+      "locator": "the paragraph Another theory is that the Chongqing hotpot originated from a cattle slaughterhouse in the city center (the capture breaks this sentence across lines)",
+      "note": "Disputed: the source introduces it with Another theory and closes the section by saying that from the current research results on the origin of the Chongqing hotpot, the birthplace of the Chongqing hotpot is still inconclusive. The same story is told in Chinese by s01-difangzhi (宰房街, 马氏兄弟, 1926), s03-ccas-renminwang (下宰房街, 南纪门, 民国十五年前后), s04-chinanews-nieganru (南纪门川道拐回民马氏开了一家宰坊街; 马记老正兴) and s09-cng-lanyong (1926年前后下半城南纪门的宰房街仿市井“水八块”的红汤毛肚火锅馆). It is carried separately from the 1926 Ma-brothers row because it is the location and the theory, not the shop."
+    },
+    {
+      "claim": "The hot pot came out of the northern hot pot: a street vendor grafted the boatmen's way of cooking onto the northern method of blanching in a pot, and carried it on a shoulder pole along the streets, cooking cheap 牛下水 and 牛油渣 in a 麻辣卤汁.",
+      "attributed_to": "重庆市文化和旅游发展委员会, 《地方志》 entry 【重庆非遗】重庆火锅, 2024-12-19",
+      "attribution_kind": "published",
+      "status": "told",
+      "source_id": "s01-difangzhi",
+      "locator": "para. 2, the sentence beginning 民国初，随着城市人口增加和商贸活动频繁，餐饮业开始逐渐发展。有小贩将船工的这种吃法与北方火锅涮煮的方法嫁接起来",
+      "note": "Told, not disputed: no pilot source carries a competing derivation, and the source's own framing is limited — it describes the technique of blanching being grafted onto the boatmen's cooking, which is a claim about method, not about where the dish came from. The heritage volume is explicit that what separates the dish from the northern type is not the eating method but the broth: 最大的区别不在于吃法，而在于对锅底的改造，即在汤卤中添加了除湿祛寒的辣椒、花椒以及牛油、老姜、豆瓣等佐料. The dish's own account in the same source is the wharf 连锅闹 of the 船工、纤夫, which this grafting passage sits downstream of."
+    },
+    {
+      "claim": "The dish's origin reaches back to the late Ming and early Qing.",
+      "attributed_to": "重庆市文化和旅游发展委员会 (Chongqing Culture and Tourism Development Commission) entry 重庆火锅, 2024-11-11",
+      "attribution_kind": "published",
+      "status": "disputed",
+      "source_id": "s08-cq-whlyw",
+      "locator": "the sentence beginning 重庆火锅文化厚重，起源明末清初，蕴含重庆人文内涵，2016年被评为重庆十大文化符号之首",
+      "note": "Disputed, and carried as a competing date rather than as an origin. The pilot record's first dispute entry lists it as the fifth date given for the dish's beginning, and its gaps note says this is S3 reporting of a summary, not a sourced history, and is therefore named as one of the competing dates rather than written as an origin statement. Against it: s09-cng-lanyong says the older 清道光年间 belief has no documentary support at all — 以前人们认为重庆火锅可能是起源于清道光年间，但并没有确切的历史文献记载可以支撑，还待讨论; s18-nongyekaogu-wangmeng names the Qing only as a period and says the precise origin cannot be fixed; and s01-difangzhi places the wharf prototype in the late Qing and early Republic."
+    },
+    {
+      "claim": "The dish's origin is the wharf workers' pot, and the dish reached its shop form in 1926 at the 宰房街 slaughterhouse street where the Ma brothers turned discarded tripe and blood curd into a red-broth pot; the account of the wharf origin and of the 1926 shop are told together as the dish's beginning.",
+      "attributed_to": "聂赣如, founder and curator of the 九龙坡区火锅博物馆, interviewed by 新华网 (陈舒, 刘恩黎)",
+      "attribution_kind": "oral",
+      "status": "disputed",
+      "source_id": "s04-chinanews-nieganru",
+      "locator": "the interview section headed 重庆火锅最早起源于哪里？码头边的“水八块”, the quoted line “水八块”由拉船的纤夫捡起后洗净，投到用鹅卵石架起的铜锅里混煮; and the sentence 在当时，住在南纪门附近的马氏兄弟某日看见并品尝后，将其引入店堂，取店名为“马记老正兴”",
+      "note": "Disputed on both its date and its geography. This is the only pilot source that names the 1926 shop 马记老正兴, and it gives no year for it; the date comes from the other sources. It also places the street at 南纪门川道拐 and spells it 宰坊街 where s01, s03 and s07 write 宰房街, and it dates the shop by inference from the 1926 accounts rather than by its own evidence. Its wharf account differs from s01's in the mechanism: the fibresmen boil the offal in a copper pot set on 鹅卵石 and add 辣椒、花椒 to counter the damp, where s01 has the boatmen cooking 垫舱菜 in one pot and the vendor grafting the northern blanching method onto it."
+    },
+    {
+      "claim": "The dish originated in Luzhou, at 小米滩, in the Qing Dynasty.",
+      "attributed_to": "石自彬等, 川渝火锅起源地辨析, 江苏调味副食品 2017(04):43, as cited by Wan Yuhang and Dechsubha Temjen",
+      "attribution_kind": "secondary",
+      "status": "disputed",
+      "source_id": "s23-technium-wan-dechsubha",
+      "locator": "the sentence beginning Chongqing hotpot originated from a millet stall in Luzhou(泸州) in the Qing Dynasty by analyzing the historical water transport in the Sichuan-Chongqing region. (Shi et al. 2017: 43)",
+      "note": "Disputed. The same paper is cited in the pilot corpus from a second direction: s19-minzuxuekan-xiaokunbing lists 石自彬，等．川渝火锅起源地辨析[J]．江苏调味副食品 2017(04):43 in its references. The English study reports the Luzhou claim as one of several and immediately follows it with the Zigong claim, so no version of this row asserts the Luzhou origin. The 重庆晨报 piece (s02-cqcb-linwenyu) names 泸州源头说 among the four 川渝 claims and dismisses the three non-Chongqing ones as 自说自话 — 迄今为止，后三种说法依然没有任何史料可供支持，全部是自说自话 — which is the author's position, not a neutral finding, and is why the row is labelled disputed."
+    },
+    {
+      "claim": "The present hot pot originated in Zigong and spread to the salt city Luzhou and to Chongqing along the waterway, on the relationship between the source of hot-pot raw materials and its social and economic development.",
+      "attributed_to": "Shen, T. (2010), 'Discrimination and analysis of the origin of Sichuan spicy hotpot', Journal of Chinese Culture, 02, 108-111, as cited by Wan Yuhang and Dechsubha Temjen, as reported by Wan Yuhang and Dechsubha Temjen",
+      "attribution_kind": "secondary",
+      "status": "disputed",
+      "source_id": "s23-technium-wan-dechsubha",
+      "locator": "the sentence beginning The current Chongqing hotpot originated in Zigong and spread to Luzhou, a city rich in salt, and Chongqing along the waterway route, by analyzing the relationship between the source of hotpot raw materials and its social and economic development (Shen 2010: 109)",
+      "note": "Disputed. The pilot record's first dispute entry lists the Zigong account among those that appear in the literature. The underlying study is cited in the English paper only as Shen 2010: 109, without a title in the capture, so the row names the citing authors rather than claiming to identify the study directly."
+    },
+    {
+      "claim": "The origin goes back to the 湖广填四川 migration: Sichuan-Chongqing boatmen piled stones in the shallows and boiled offal there, forming the primitive hot pot.",
+      "attributed_to": "some scholars, as reported by 《中国国家地理》/《中华人文地理》 in the article 重庆火锅 / 天下第一锅",
+      "attribution_kind": "secondary",
+      "status": "disputed",
+      "source_id": "s09-cng-lanyong",
+      "locator": "the paragraph 今天，重庆火锅已经风行大江南北，处处可见重庆火锅店人满为患, with the sentence 有的学者认为早在\"湖广填四川\"时，川江水手就开始在滩石间垒石煮牛下水，形成原始的火锅 (the capture renders the quoted term with straight quotation marks)",
+      "note": "Disputed. This source is the corpus's cleanest statement of the whole dispute in one passage: it says the origin 众说纷纭 and then lists the competing accounts — 湖广填四川, the 清末民初 wharf-labour 水八块, and the 1926 宰房街 red-broth pot — and it rejects the older 清道光年间 belief for want of documents. The 重庆晨报 piece (s02-cqcb-linwenyu) adds a fourth, 成都源头说, to the set of four 川渝 claims."
+    },
+    {
+      "claim": "The dish's origin can be fixed neither in place nor in date: a survey of 107 hot-pot mentions across 48 books names the Qing as the most reasonable period without a date, and another study finds the birthplace undeterminable.",
+      "attributed_to": "王猛、仪德刚, 我国火锅的历史源流, 《农业考古》2022年第3期, and Wan Yuhang and Dechsubha Temjen",
+      "attribution_kind": "published",
+      "status": "told",
+      "source_id": "s18-nongyekaogu-wangmeng",
+      "locator": "section 一、火锅的起源与流传: the sentence 目前，关于我国火锅的具体起源时间，学术界众说纷纭; the survey sentence 古代文献中有关火锅的记载较多，仅笔者查阅到的就有107条，涉及48种书; the finding 仅凭现有资料我们是很难确定火锅的具体起源时间的……视清代为我国火锅的起源时间亦是最为合乎情理的; and the caution 随着研究的不断深入，亦有学者对“温鼎”的用途提出了不同意见",
+      "note": "Told, because no source in the pilot corpus contradicts it and the other sources agree with it rather than compete: s23-technium-wan-dechsubha closes its own origin section with the birthplace is still inconclusive, and s09-cng-lanyong says the origin 众说纷纭. The survey's own caution is part of its finding — it holds that 各种起源学说仍然停留在理论推测层面，尚不能视作确切定论 — and it notes that the excavated vessels whose dates are often quoted are themselves disputed in use."
+    },
+    {
+      "claim": "The dish's name 毛肚火锅 came from the tripe it could not do without, and the name itself marks the moment the dish became a shop dish rather than a street pot.",
+      "attributed_to": "中国烹饪协会 (China Cuisine Association) article 重庆火锅的起源特色",
+      "attribution_kind": "published",
+      "status": "told",
+      "source_id": "s03-ccas-renminwang",
+      "locator": "para. 2, the sentence beginning 将毛肚漂白洗净，去梗，外加一碟只是芝麻酱和蒜泥的调和。据说，这就是重庆毛肚火锅的起源和得名",
+      "note": "Told as the naming account; the source marks it with 据说, so the row is a reported etymology rather than a documented one. No pilot source carries a competing etymology of the name. The 1938 article (s02-cqcb-linwenyu) supports the same reading from the other side: 毛肚子是下江人的说法，即毛肚火锅, and the pre-war article quoted in the same piece dates the name to after 民国10年."
+    },
+    {
+      "claim": "The dish's true home is 重庆江北, on the far bank from the walled city, where the water-buffalo offal that the pot was built on was sold.",
+      "attributed_to": "李劼人 (pen name 夌乐), 《毛肚火锅也滥觞于劳苦大众》, 1947, and 《漫谈中国人之衣食住行》, 1948",
+      "attribution_kind": "published",
+      "status": "disputed",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the 1948 《风土什志》 quotation, the sentence beginning 而吃水牛之毛肚火锅，则发源于重庆对岸之江北; with the 1947 wording 不过是重庆一江之隔的江北，则出卖水牛肉的极多",
+      "note": "Disputed on geography against the 宰房街 account, which puts the origin on this side of the river in the 下半城 — the same article's own framing of the two is that the two dates and two places belong to two different accounts: the 1947 essay puts the dish's birth at 江北 and the restaurant move at 民国23年; the 1926 accounts put the shop at 下宰房街 in 南纪门. The China Cuisine Association article quotes the 李劼人 passage and then states the opposite conclusion from the 老街坊 memory: 发源地不是江北而是下半城南纪门的宰房街. The 重庆晨报 piece (s02-cqcb-linwenyu) treats the 江北 version as the better evidenced one — 此说法与他后来在《漫谈中国人之衣食住行》中的表述略有不同，但结论一致：毛肚火锅出自重庆 — which is a claim about the two accounts agreeing with each other, not about the accounts being right."
+    }
+  ],
+  "unsupported": [
+    {
+      "claim": "The 1935 first appearance of the word 火锅 in a 自贡 newspaper",
+      "reason": "The report carries this from 司马青衫 via 上游新闻, which is one of the newer captures (s25–s68) with no pilot source id. The exact-string check of the pilot captures finds no 自贡 newspaper attestation. It is therefore not given a row.",
+      "wanted": "A pilot-source capture quoting the 1935 自贡 notice, so the earliest printed use of the word can be located."
+    },
+    {
+      "claim": "The 1908 founding of 桥头火锅 at 南岸海棠溪 and its 中华老字号 registry entry",
+      "reason": "The report carries this from the 商务部中华老字号 registry via 重庆市档案馆 (2025), again in the newer captures. s01-difangzhi mentions 桥头 only as one of the shops whose names were current 抗日战争时期至1949年前, which supports a historical mention and not a founding year or an address.",
+      "wanted": "A pilot-source capture carrying the registry entry and the founding year."
+    },
+    {
+      "claim": "The 2023 institutional promotion of the 小米滩 origin by 泸州市商务和会展局, and 蓝勇's flat denial of it (\"火锅起源于小米滩\"没有任何依据)",
+      "reason": "These sit in the newer captures (s25–s68) and in the report's own account of the dispute; no pilot capture contains them. s23-technium-wan-dechsubha carries only the scholarly Luzhou claim, cited to Shi et al. 2017, which is what the row above records.",
+      "wanted": "A pilot-source capture of the 2023 泸州 institutional material and of 蓝勇's denial, so the current institutional promotion of the rival claim could be carried with its own locator."
+    },
+    {
+      "claim": "The 东水门 document and its later retraction, and the 胡四孃 / 小滨楼 shop rivalries of the 1980s and 1990s",
+      "reason": "The report lists these as its own gaps, and they sit in the newer captures. No pilot capture contains the 东水门 material, so no row can be written for it here.",
+      "wanted": "A pilot-source capture of the 东水门 document and of the retraction."
+    },
+    {
+      "claim": "A 1936 date for the slaughterhouse street's development, or the derivation of 川道拐 as the turning point to 成都大道",
+      "reason": "Both are present in s23-technium-wan-dechsubha but only inside the disputed slaughterhouse-theory paragraph, and the 1936 figure is a count of slaughterhouses rather than a date for the dish. They are carried inside that story's locator rather than as separate stories, so that no account is split into pieces that lose their attribution.",
+      "wanted": "n/a — carried within the slaughterhouse story."
+    }
+  ]
+}

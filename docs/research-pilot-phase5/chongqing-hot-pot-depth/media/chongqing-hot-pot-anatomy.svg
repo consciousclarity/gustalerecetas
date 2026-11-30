@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="anatomy-title anatomy-desc">
+  <title id="anatomy-title">Anatomy of a Chongqing hot pot</title>
+  <desc id="anatomy-desc">A top-down line diagram of a nine-cell Chongqing hot pot set into a table, with the stove below the pot opening, diners around the pot, and the oil dish and the plates of raw slices beside it, with numbered markers for each part.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .potwall { fill: none; stroke: #111111; stroke-width: 6; }
+    .broth { fill: #f4f4f4; stroke: none; }
+    .gridwall { fill: none; stroke: #111111; stroke-width: 6; }
+    .hole { fill: #ffffff; stroke: #111111; stroke-width: 2; }
+    .table { fill: none; stroke: #999999; stroke-width: 3; stroke-dasharray: 16 10; }
+    .stove { fill: none; stroke: #444444; stroke-width: 5; }
+    .stoveticks { fill: none; stroke: #444444; stroke-width: 2.4; }
+    .obj { fill: #fbfbfb; stroke: #111111; stroke-width: 4; }
+    .objfill { fill: #e2e2e2; stroke: none; }
+    .leader { fill: none; stroke: #888888; stroke-width: 1.4; }
+    .leadend { fill: #888888; stroke: none; }
+    .dot { fill: #111111; stroke: #ffffff; stroke-width: 2.5; }
+    .dotnum { fill: #ffffff; font-family: 'Noto Sans CJK SC','Noto Sans SC','Source Han Sans SC','WenQuanYi Zen Hei','DejaVu Sans',sans-serif; font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .label { fill: #111111; font-family: 'Noto Sans CJK SC','Noto Sans SC','Source Han Sans SC','WenQuanYi Zen Hei','DejaVu Sans',sans-serif; font-size: 18px; }
+    .sublabel { fill: #555555; font-family: 'Noto Sans CJK SC','Noto Sans SC','Source Han Sans SC','WenQuanYi Zen Hei','DejaVu Sans',sans-serif; font-size: 15px; }
+    .caption { fill: #1a1a1a; font-family: 'Noto Sans CJK SC','Noto Sans SC','Source Han Sans SC','WenQuanYi Zen Hei','DejaVu Sans',sans-serif; font-size: 22px; font-weight: 700; }
+    .captionzh { fill: #333333; font-family: 'Noto Sans CJK SC','Noto Sans SC','Source Han Sans SC','WenQuanYi Zen Hei','DejaVu Sans',sans-serif; font-size: 19px; }
+  </style>
+  <rect class="bg" x="0" y="0" width="1600" height="1000" />
+  <circle class="seat" cx="560.0" cy="108.0" r="16" />
+  <circle class="seat" cx="560.0" cy="108.0" r="7" />
+  <circle class="seat" cx="746.0" cy="157.8" r="16" />
+  <circle class="seat" cx="746.0" cy="157.8" r="7" />
+  <circle class="seat" cx="882.2" cy="294.0" r="16" />
+  <circle class="seat" cx="882.2" cy="294.0" r="7" />
+  <circle class="seat" cx="932.0" cy="480.0" r="16" />
+  <circle class="seat" cx="932.0" cy="480.0" r="7" />
+  <circle class="seat" cx="882.2" cy="666.0" r="16" />
+  <circle class="seat" cx="882.2" cy="666.0" r="7" />
+  <circle class="seat" cx="746.0" cy="802.2" r="16" />
+  <circle class="seat" cx="746.0" cy="802.2" r="7" />
+  <circle class="seat" cx="374.0" cy="802.2" r="16" />
+  <circle class="seat" cx="374.0" cy="802.2" r="7" />
+  <circle class="seat" cx="237.8" cy="666.0" r="16" />
+  <circle class="seat" cx="237.8" cy="666.0" r="7" />
+  <circle class="seat" cx="188.0" cy="480.0" r="16" />
+  <circle class="seat" cx="188.0" cy="480.0" r="7" />
+  <circle class="seat" cx="237.8" cy="294.0" r="16" />
+  <circle class="seat" cx="237.8" cy="294.0" r="7" />
+  <circle class="seat" cx="374.0" cy="157.8" r="16" />
+  <circle class="seat" cx="374.0" cy="157.8" r="7" />
+  <circle class="table" cx="560" cy="480" r="320" />
+  <circle class="stove" cx="560" cy="480" r="286" />
+  <line class="stoveticks" x1="846.0" y1="480.0" x2="860.0" y2="480.0" />
+  <line class="stoveticks" x1="841.7" y1="529.7" x2="855.4" y2="532.1" />
+  <line class="stoveticks" x1="828.8" y1="577.8" x2="841.9" y2="582.6" />
+  <line class="stoveticks" x1="807.7" y1="623.0" x2="819.8" y2="630.0" />
+  <line class="stoveticks" x1="779.1" y1="663.8" x2="789.8" y2="672.8" />
+  <line class="stoveticks" x1="743.8" y1="699.1" x2="752.8" y2="709.8" />
+  <line class="stoveticks" x1="703.0" y1="727.7" x2="710.0" y2="739.8" />
+  <line class="stoveticks" x1="657.8" y1="748.8" x2="662.6" y2="761.9" />
+  <line class="stoveticks" x1="609.7" y1="761.7" x2="612.1" y2="775.4" />
+  <line class="stoveticks" x1="560.0" y1="766.0" x2="560.0" y2="780.0" />
+  <line class="stoveticks" x1="510.3" y1="761.7" x2="507.9" y2="775.4" />
+  <line class="stoveticks" x1="462.2" y1="748.8" x2="457.4" y2="761.9" />
+  <line class="stoveticks" x1="417.0" y1="727.7" x2="410.0" y2="739.8" />
+  <line class="stoveticks" x1="376.2" y1="699.1" x2="367.2" y2="709.8" />
+  <line class="stoveticks" x1="340.9" y1="663.8" x2="330.2" y2="672.8" />
+  <line class="stoveticks" x1="312.3" y1="623.0" x2="300.2" y2="630.0" />
+  <line class="stoveticks" x1="291.2" y1="577.8" x2="278.1" y2="582.6" />
+  <line class="stoveticks" x1="278.3" y1="529.7" x2="264.6" y2="532.1" />
+  <line class="stoveticks" x1="274.0" y1="480.0" x2="260.0" y2="480.0" />
+  <line class="stoveticks" x1="278.3" y1="430.3" x2="264.6" y2="427.9" />
+  <line class="stoveticks" x1="291.2" y1="382.2" x2="278.1" y2="377.4" />
+  <line class="stoveticks" x1="312.3" y1="337.0" x2="300.2" y2="330.0" />
+  <line class="stoveticks" x1="340.9" y1="296.2" x2="330.2" y2="287.2" />
+  <line class="stoveticks" x1="376.2" y1="260.9" x2="367.2" y2="250.2" />
+  <line class="stoveticks" x1="417.0" y1="232.3" x2="410.0" y2="220.2" />
+  <line class="stoveticks" x1="462.2" y1="211.2" x2="457.4" y2="198.1" />
+  <line class="stoveticks" x1="510.3" y1="198.3" x2="507.9" y2="184.6" />
+  <line class="stoveticks" x1="560.0" y1="194.0" x2="560.0" y2="180.0" />
+  <line class="stoveticks" x1="609.7" y1="198.3" x2="612.1" y2="184.6" />
+  <line class="stoveticks" x1="657.8" y1="211.2" x2="662.6" y2="198.1" />
+  <line class="stoveticks" x1="703.0" y1="232.3" x2="710.0" y2="220.2" />
+  <line class="stoveticks" x1="743.8" y1="260.9" x2="752.8" y2="250.2" />
+  <line class="stoveticks" x1="779.1" y1="296.2" x2="789.8" y2="287.2" />
+  <line class="stoveticks" x1="807.7" y1="337.0" x2="819.8" y2="330.0" />
+  <line class="stoveticks" x1="828.8" y1="382.2" x2="841.9" y2="377.4" />
+  <line class="stoveticks" x1="841.7" y1="430.3" x2="855.4" y2="427.9" />
+  <circle class="broth" cx="560" cy="480" r="236" />
+  <clipPath id="cellclip">
+    <circle cx="560" cy="480" r="244" />
+  </clipPath>
+  <g clip-path="url(#cellclip)">
+    <line class="gridwall" x1="468" y1="204" x2="468" y2="756" />
+    <line class="gridwall" x1="652" y1="204" x2="652" y2="756" />
+    <line class="gridwall" x1="284" y1="388" x2="836" y2="388" />
+    <line class="gridwall" x1="284" y1="572" x2="836" y2="572" />
+  </g>
+  <circle class="potwall" cx="560" cy="480" r="250" />
+  <circle class="potwall" cx="560" cy="480" r="236" />
+  <circle class="hole" cx="468" cy="340" r="6" />
+  <circle class="hole" cx="468" cy="400" r="6" />
+  <circle class="hole" cx="468" cy="560" r="6" />
+  <circle class="hole" cx="468" cy="620" r="6" />
+  <circle class="hole" cx="420" cy="388" r="6" />
+  <circle class="hole" cx="480" cy="388" r="6" />
+  <circle class="hole" cx="640" cy="388" r="6" />
+  <circle class="hole" cx="700" cy="388" r="6" />
+  <circle class="hole" cx="652" cy="340" r="6" />
+  <circle class="hole" cx="652" cy="400" r="6" />
+  <circle class="hole" cx="652" cy="560" r="6" />
+  <circle class="hole" cx="652" cy="620" r="6" />
+  <circle class="hole" cx="420" cy="572" r="6" />
+  <circle class="hole" cx="480" cy="572" r="6" />
+  <circle class="hole" cx="640" cy="572" r="6" />
+  <circle class="hole" cx="700" cy="572" r="6" />
+  <circle class="obj" cx="1300" cy="210" r="60" />
+  <circle class="objfill" cx="1300" cy="210" r="48" />
+  <ellipse class="obj" cx="1280" cy="254" rx="22" ry="13" />
+  <circle class="objfill" cx="1268" cy="248" r="4.5" />
+  <circle class="objfill" cx="1283" cy="256" r="4" />
+  <circle class="objfill" cx="1297" cy="249" r="4.5" />
+  <path class="obj" d="M 1308 230 l 12 -20 M 1315 223 l -7 -4 M 1320 216 l -6 -5" />
+  <text class="sublabel" x="1300" y="298" text-anchor="middle">香油 · 蒜泥 · 香菜</text>
+  <ellipse class="obj" cx="1326" cy="678" rx="56" ry="34" />
+  <ellipse class="obj" cx="1274" cy="718" rx="56" ry="34" />
+  <path class="obj" d="M 1302 670 q 8 -10 16 0 q -8 10 -16 0" />
+  <path class="obj" d="M 1320 670 q 8 -10 16 0 q -8 10 -16 0" />
+  <path class="obj" d="M 1338 670 q 8 -10 16 0 q -8 10 -16 0" />
+  <text class="sublabel" x="1300" y="780" text-anchor="middle">碟子里的生片</text>
+  <g class="legend">
+    <line class="gridwall" x1="60" y1="880" x2="112" y2="880" />
+    <circle class="hole" cx="74" cy="880" r="5" />
+    <circle class="hole" cx="98" cy="880" r="5" />
+    <text class="sublabel" x="124" y="885">perforated divider - the broth passes between cells (汤通)</text>
+    <line class="potwall" x1="60" y1="920" x2="112" y2="920" />
+    <text class="sublabel" x="124" y="925">solid pot wall - the broth does not leave the pot</text>
+  </g>
+  <path class="leader" d="M 72 144 L 194.5 144 L 194.5 410 L 317 410" />
+  <circle cx="317" cy="410" r="2.4" class="leadend" />
+  <path class="leader" d="M 1528 114 L 1165.5 114 L 1165.5 410 L 803 410" />
+  <circle cx="803" cy="410" r="2.4" class="leadend" />
+  <path class="leader" d="M 72 219 L 270 219 L 270 330 L 468 330" />
+  <circle cx="468" cy="330" r="2.4" class="leadend" />
+  <path class="leader" d="M 72 289 L 316 289 L 316 440 L 560 440" />
+  <circle cx="560" cy="440" r="2.4" class="leadend" />
+  <path class="leader" d="M 72 349 L 247 349 L 247 510 L 422 510" />
+  <circle cx="422" cy="510" r="2.4" class="leadend" />
+  <path class="leader" d="M 72 409 L 391 409 L 391 612 L 710 612" />
+  <circle cx="710" cy="612" r="2.4" class="leadend" />
+  <path class="leader" d="M 1528 829 L 1090 829 L 1090 576 L 652 576" />
+  <circle cx="652" cy="576" r="2.4" class="leadend" />
+  <path class="leader" d="M 72 624 L 201.6 624 L 201.6 651.6 L 331.2 651.6" />
+  <circle cx="331.2" cy="651.6" r="2.4" class="leadend" />
+  <path class="leader" d="M 1528 899 L 1149.6 899 L 1149.6 720 L 771.2 720" />
+  <circle cx="771.2" cy="720" r="2.4" class="leadend" />
+  <path class="leader" d="M 1528 294 L 1414 294 L 1414 156 L 1300 156" />
+  <circle cx="1300" cy="156" r="2.4" class="leadend" />
+  <path class="leader" d="M 1528 369 L 1399 369 L 1399 254 L 1270 254" />
+  <circle cx="1270" cy="254" r="2.4" class="leadend" />
+  <path class="leader" d="M 1528 539 L 1451 539 L 1451 658 L 1374 658" />
+  <circle cx="1374" cy="658" r="2.4" class="leadend" />
+  <path class="leader" d="M 1528 609 L 1113 609 L 1113 348 L 698 348" />
+  <circle cx="698" cy="348" r="2.4" class="leadend" />
+  <path class="leader" d="M 72 554 L 241 554 L 241 569 L 410 569" />
+  <circle cx="410" cy="569" r="2.4" class="leadend" />
+  <path class="leader" d="M 72 694 L 130 694 L 130 480 L 188 480" />
+  <circle cx="188" cy="480" r="2.4" class="leadend" />
+  <text x="60" y="150" class="label" text-anchor="start">1  Pot body</text>
+  <text x="1540" y="120" class="label" text-anchor="end">2  Pot rim</text>
+  <text x="60" y="225" class="label" text-anchor="start">3  Grid walls</text>
+  <text x="60" y="295" class="label" text-anchor="start">4  Centre cell</text>
+  <text x="60" y="355" class="label" text-anchor="start">5  Middle cells</text>
+  <text x="60" y="415" class="label" text-anchor="start">6  Corner cell</text>
+  <text x="1540" y="835" class="label" text-anchor="end">7  Hole in a divider</text>
+  <text x="60" y="630" class="label" text-anchor="start">8  Stove (泥炉)</text>
+  <text x="1540" y="905" class="label" text-anchor="end">9  Table opening</text>
+  <text x="1540" y="300" class="label" text-anchor="end">10  Oil dish (油碟)</text>
+  <text x="1540" y="375" class="label" text-anchor="end">11  Oil dish contents</text>
+  <text x="1540" y="545" class="label" text-anchor="end">12  Plates of raw slices</text>
+  <text x="1540" y="615" class="label" text-anchor="end">13  One broth, shared</text>
+  <text x="60" y="560" class="label" text-anchor="start">14  Holes: cells link</text>
+  <text x="60" y="700" class="label" text-anchor="start">15  Diners around one pot</text>
+  <g class="marker" data-number="1" data-x="317" data-y="410">
+    <circle cx="317" cy="410" r="14" class="dot" />
+    <text x="317" y="415" class="dotnum">1</text>
+  </g>
+  <g class="marker" data-number="2" data-x="803" data-y="410">
+    <circle cx="803" cy="410" r="14" class="dot" />
+    <text x="803" y="415" class="dotnum">2</text>
+  </g>
+  <g class="marker" data-number="3" data-x="468" data-y="330">
+    <circle cx="468" cy="330" r="14" class="dot" />
+    <text x="468" y="335" class="dotnum">3</text>
+  </g>
+  <g class="marker" data-number="4" data-x="560" data-y="440">
+    <circle cx="560" cy="440" r="14" class="dot" />
+    <text x="560" y="445" class="dotnum">4</text>
+  </g>
+  <g class="marker" data-number="5" data-x="422" data-y="510">
+    <circle cx="422" cy="510" r="14" class="dot" />
+    <text x="422" y="515" class="dotnum">5</text>
+  </g>
+  <g class="marker" data-number="6" data-x="710" data-y="612">
+    <circle cx="710" cy="612" r="14" class="dot" />
+    <text x="710" y="617" class="dotnum">6</text>
+  </g>
+  <g class="marker" data-number="7" data-x="652" data-y="576">
+    <circle cx="652" cy="576" r="14" class="dot" />
+    <text x="652" y="581" class="dotnum">7</text>
+  </g>
+  <g class="marker" data-number="8" data-x="331.2" data-y="651.6">
+    <circle cx="331.2" cy="651.6" r="14" class="dot" />
+    <text x="331.2" y="656.6" class="dotnum">8</text>
+  </g>
+  <g class="marker" data-number="9" data-x="771.2" data-y="720">
+    <circle cx="771.2" cy="720" r="14" class="dot" />
+    <text x="771.2" y="725" class="dotnum">9</text>
+  </g>
+  <g class="marker" data-number="10" data-x="1300" data-y="156">
+    <circle cx="1300" cy="156" r="14" class="dot" />
+    <text x="1300" y="161" class="dotnum">10</text>
+  </g>
+  <g class="marker" data-number="11" data-x="1270" data-y="254">
+    <circle cx="1270" cy="254" r="14" class="dot" />
+    <text x="1270" y="259" class="dotnum">11</text>
+  </g>
+  <g class="marker" data-number="12" data-x="1374" data-y="658">
+    <circle cx="1374" cy="658" r="14" class="dot" />
+    <text x="1374" y="663" class="dotnum">12</text>
+  </g>
+  <g class="marker" data-number="13" data-x="698" data-y="348">
+    <circle cx="698" cy="348" r="14" class="dot" />
+    <text x="698" y="353" class="dotnum">13</text>
+  </g>
+  <g class="marker" data-number="14" data-x="410" data-y="569">
+    <circle cx="410" cy="569" r="14" class="dot" />
+    <text x="410" y="574" class="dotnum">14</text>
+  </g>
+  <g class="marker" data-number="15" data-x="188" data-y="480">
+    <circle cx="188" cy="480" r="14" class="dot" />
+    <text x="188" y="485" class="dotnum">15</text>
+  </g>
+  <text class="caption" x="60" y="48">Chongqing hot pot: one pot, one broth.</text>
+  <text class="captionzh" x="60" y="76">底同火不同，汤通油不通 — the cells divide heat, not flavour.</text>
+</svg>

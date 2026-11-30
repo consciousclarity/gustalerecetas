@@ -1,0 +1,267 @@
+{
+  "_meta": {
+    "dish_id": "chongqing-hot-pot",
+    "kind": "dish_journey_name_forms",
+    "prepared": "2026-11-30",
+    "schema": "db/migrations/gus-243-dish-depth-tables.sql (dish_journey_name_forms)",
+    "source_id_authority": "Every source_id below is a source id that already exists in docs/research-pilot-phase5/chongqing-hot-pot-record.json (19 sources). No new source id was created.",
+    "pilot_attribution_carried_forward": "The three Chinese endonyms 重庆火锅, 麻辣火锅 and 毛肚火锅 and the historical form 水八块 keep the source_ids the pilot record already gave them (rec['names']). Those source_ids are reproduced here unchanged rather than re-derived.",
+    "note_on_the_two_romanizations": "The pilot record files 'Chongqing hot pot' and 'mala hot pot' with source_ids s18/s22/s23 and s22/s23. Exact-string checks of the captures show that 'mala hot pot' occurs in NO pilot capture, and 'Chongqing hot pot' as a bare phrase occurs in none either: s22 writes 'Sichuan-Chongqing hot pot' and s23 writes 'Chongqing hotpot' as one word. The rows below therefore carry the forms the captures actually attest, and the pilot attributions that the captures do not support are recorded in unsupported rather than repeated."
+  },
+  "name_forms": [
+    {
+      "name": "重庆火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s01-difangzhi",
+      "locator": "the article title 【重庆非遗】重庆火锅, and para. 4, the sentence beginning 重庆火锅自开始将辣椒、花椒作为基本调味品之后",
+      "note": "The primary endonym, carried forward with the pilot's own attribution (pilot: source_ids s01-difangzhi, s03-ccas-renminwang, s08-cq-whlyw). The heritage volume also names the dish's own distinctive act — it separates Chongqing hot pot from the northern type by what is in the broth, not by how it is eaten: 最大的区别不在于吃法，而在于对锅底的改造. The municipal Culture and Tourism Commission entry (s08-cq-whlyw, 2024-11-11) opens 重庆火锅，又称麻辣火锅或毛肚火锅 and records 2016年被评为重庆十大文化符号之首."
+    },
+    {
+      "name": "重庆火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s03-ccas-renminwang",
+      "locator": "the article title 重庆火锅的起源特色, and the opening sentence 代表重庆饮食文化特色的重庆火锅以其独特的风味和吃法",
+      "note": "The pilot records this endonym with source_ids s01-difangzhi, s03-ccas-renminwang and s08-cq-whlyw; this row carries the pilot's s03 attribution, which the same article also ties to the dish's origin account (s03-ccas-renminwang). The 2015-06-01 article is the corpus's oldest surviving statement of the dish's name and character, and it is where the pilot's origin chapter also draws from."
+    },
+    {
+      "name": "重庆火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s08-cq-whlyw",
+      "locator": "the article title 重庆火锅, and the opening sentence 重庆火锅，又称麻辣火锅或毛肚火锅，堪称火锅王者，有鸳鸯锅、红汤锅，分为微辣、中辣、特辣等味型",
+      "note": "The pilot records this endonym with source_ids s01-difangzhi, s03-ccas-renminwang and s08-cq-whlyw; this row carries the pilot's s08 attribution. The same sentence is the source of the 鸳鸯火锅 row below. This 2024-11-11 municipal page is also the source of the 明末清初 competing origin date, carried as a story rather than as a form."
+    },
+    {
+      "name": "麻辣火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s01-difangzhi",
+      "locator": "para. 3, the sentence beginning 火锅汤底也由传统的麻辣火锅发展到清汤火锅、鸳鸯火锅",
+      "note": "Carried forward with the pilot's own attribution (pilot: source_ids s01-difangzhi, s08-cq-whlyw). s01 treats 麻辣火锅 as the older base form that other broths developed out of: 由传统的麻辣火锅发展到清汤火锅、鸳鸯火锅、海鲜锅、药膳锅、全牛锅、全羊锅、鱼头锅、鸭火锅、鸡火锅、山珍锅、粥底锅和冷火锅等，品种达百余种. The City magazine (s09-cng-lanyong) notes the naming is external as much as internal: 外省人往往将重庆火锅称为麻辣火锅."
+    },
+    {
+      "name": "麻辣火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s08-cq-whlyw",
+      "locator": "the opening sentence 重庆火锅，又称麻辣火锅或毛肚火锅，堪称火锅王者",
+      "note": "The pilot records this endonym with source_ids s01-difangzhi and s08-cq-whlyw; this row carries the pilot's s08 attribution. In this source 麻辣火锅 is a synonym of 重庆火锅 rather than a separate dish — it names the same pot. The s01 row above gives the opposite direction (麻辣火锅 as the base broth that other broths developed out of)."
+    },
+    {
+      "name": "毛肚火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名；民国10年前（1920年代）尚未有此名",
+      "date_precision": "unknown",
+      "source_id": "s01-difangzhi",
+      "locator": "the title 重庆非遗 and para. 4, the sentence beginning 早期火锅菜品主要是牛毛肚、猪黄喉、鸭肠、牛血旺等; the name itself is the subject of the 重庆市文化和旅游发展委员会 entry, s08-cq-whlyw, which reads 重庆火锅，又称麻辣火锅或毛肚火锅",
+      "note": "Carried forward with the pilot's own attribution (pilot: source_ids s01-difangzhi, s03-ccas-renminwang). The name is not the oldest form of the dish: s02-cqcb-linwenyu quotes the pre-war article that says 民国10年前是没有“毛肚火锅”这个名字的，只有较场坝……空地的露天摊子上有卖“水八块”的. Its basis is the obligatory item — the pot was named for the tripe it could not do without, and 重庆 became the name for the whole pot (s03-ccas-renminwang, para. 2: 这据说，这就是重庆毛肚火锅的起源和得名)."
+    },
+    {
+      "name": "毛肚火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s03-ccas-renminwang",
+      "locator": "the sentence 麻辣火锅发源于重庆。大约是在清道光年间，重庆的筵席上才开始有了毛肚火锅。毛肚火锅的起源和由来，说法不一",
+      "note": "The pilot records this endonym with source_ids s01-difangzhi and s03-ccas-renminwang; this row carries the pilot's s03 attribution. The source itself marks the derivation as open — 说法不一 — and gives 清道光年间 as the date it associates with the name's first appearance on a banquet table, which is the same 清道光年间 belief that s09-cng-lanyong rejects for want of documents."
+    },
+    {
+      "name": "毛肚火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s08-cq-whlyw",
+      "locator": "the opening sentence 重庆火锅，又称麻辣火锅或毛肚火锅，堪称火锅王者",
+      "note": "Carried as an additional attestation of the pilot's primary endonym 重庆火锅: this municipal page names 毛肚火锅 as one of the three names the dish goes by. The name is a modern current name, not a historical one; the s02 rows below date the older forms (水八块, 毛肚子) against it."
+    },
+    {
+      "name": "水八块",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "清末民初至民国（street name; recorded 1942）",
+      "date_precision": "unknown",
+      "source_id": "s03-ccas-renminwang",
+      "locator": "para. 2, the sentence beginning 据老街坊说：毛肚火锅起源于清末民初，重庆码头和街边下力人吃的廉价实惠的街头大众饮食摊上的“水八块”",
+      "note": "Carried forward with the pilot's own attribution (pilot: source_ids s03-ccas-renminwang, s20-nanningzhiye-liaoxinyue). The name records both the eight-section pot and the price — 一个铜板八片牛肉 — and the dish's origin story follows it: 食摊泥炉上砂锅里煮起麻辣牛油的卤汁，食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃. The pilot records that the record model has no statement predicate for a street form, so the fact is carried in the name row rather than as prose."
+    },
+    {
+      "name": "水八块",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "民国10年前（before c.1921）",
+      "date_precision": "unknown",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the quotation of the pre-war article, the sentence beginning 民国10年前是没有“毛肚火锅”这个名字的，只有较场坝……空地的露天摊子上有卖“水八块”的",
+      "note": "A second, independent attestation of the street name, with the price explained: 价格大约为一个铜板八片牛肉，所以称“水八块”. The account also records the informal synonym 打钱 — customers paid by counting the copper coins — and the pot's construction: 用洋铁制一个有八格的锅，下面生小炉灶."
+    },
+    {
+      "name": "水八块",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "1942年夏（the article 《水八块》）",
+      "date_precision": "year",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the quotation of the 1942 summer article 《水八块》: 在街头巷尾，小火炉上放着一个铁锅子，分做八格，里面熬着一些卤汁，很有些像毛肚火锅。周围坐着三五个人，各人占有一格地方，将碟子里的一块块生牛肉片、猪杂碎，放在里面烫着吃，俗称为水八块",
+      "note": "The earliest dated attestation of the name as a printed article title. The same passage is the record that the pot had eight sections at first — 铁锅中放置的是八个格子，即重庆火锅的格子最早是八格 — and that the later grid was adopted because it was easier to make and to seat more guests: 井字格（现九宫格）."
+    },
+    {
+      "name": "Shuibakuai",
+      "language": "en",
+      "script": "Latin",
+      "date_label": "现用（the source says the name is still heard）",
+      "date_precision": "unknown",
+      "source_id": "s23-technium-wan-dechsubha",
+      "locator": "the passage There is a saying that Chongqing hotpot originated from “Eight Pieces of Water”(水八块) (the capture breaks this across lines), and the sentence In the streets of Chongqing, there is still a hotpot called Shuibakuai(The Chinese pronunciation of 水八块)",
+      "note": "The romanization the English-language study uses for 水八块. The source itself glosses it as The Chinese pronunciation of 水八块 and says the pot is still seen in today's hot-pot restaurants and the name still heard in Chongqing's streets — a modern usage claim, not an attestation of a historical name, and it is the source's own assertion rather than a verified present-day survey."
+    },
+    {
+      "name": "Chongqing hotpot",
+      "language": "en",
+      "script": "Latin",
+      "date_label": "2022（the study's publication）",
+      "date_precision": "year",
+      "source_id": "s23-technium-wan-dechsubha",
+      "locator": "the article title A Discussion on Chongqing Hotpot and Thumb Fight, and the running text throughout, e.g. the sentence Another theory is that the Chongqing hotpot originated from a cattle slaughterhouse in the city center",
+      "note": "The English form the 2022 Technium study uses throughout, with the compound written as one word (hotpot) rather than two. The pilot record filed 'Chongqing hot pot' as an exonym with sources s18/s22/s23; this capture attests the one-word spelling, so the two-word spelling of the pilot's name row is not separately attested by it. s18-nongyekaogu-wangmeng carries no Chongqing hot pot string at all — the exact-string count for 'chongqing' in that capture is 0."
+    },
+    {
+      "name": "Sichuan-Chongqing hot pot",
+      "language": "en",
+      "script": "Latin",
+      "date_label": "2026（the study's acceptance year）",
+      "date_precision": "year",
+      "source_id": "s22-hsscom-tang-ma",
+      "locator": "the article title The branding of Sichuan-Chongqing hot pot in foodscape: semiotic dissemination and translanguaging practices, and the abstract, the sentence As a category of spicy hot pot, Sichuan-Chongqing hot pot (SCH) is becoming increasingly popular in China and around the world",
+      "note": "The form the 2026 branding study uses, and the one the pilot's 'Chongqing hot pot' exonym row was resting on in part. This capture contains no 'mala hot pot' and no bare 'Chongqing hot pot' (exact-string counts are 0 for 'mala' and for the two-word phrase); it writes the two-word form only inside the compound 'Sichuan-Chongqing hot pot'. The study also uses the abbreviation SCH and calls the category a spicy hot pot based on beef tallow or canola oil with chilies, peppercorns and onions."
+    },
+    {
+      "name": "红汤火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "民国十五年前后（约1926年）",
+      "date_precision": "unknown",
+      "source_id": "s03-ccas-renminwang",
+      "locator": "para. 2, the sentence beginning 有马氏兄弟廉价收购不易售出的牛毛肚和血旺，在下宰房街开了一家以毛肚为主要菜品仿市井“水八块”的制作和吃法的红汤毛肚火锅馆",
+      "note": "The kind of pot the Ma brothers' shop was said to run: a 红汤毛肚火锅馆. The colour term 红汤 is the source's own, not the modern split into 红汤锅 and 清汤锅 that s01-difangzhi lists. The pilot's dispute about the 1926 date is carried in depth-stories.json."
+    },
+    {
+      "name": "红汤火锅、红油火锅、山城火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the current names）",
+      "date_precision": "unknown",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the opening paragraph, the sentence beginning 麻辣火锅，最早叫毛肚火锅，是“一种又辣又麻又咸的卤汁”（李劼人语）的火锅。它起源于重庆，也称红汤火锅、红油火锅、山城火锅及重庆火锅",
+      "note": "A list of the names the dish goes by in Chongqing, given by the 2023 newspaper article: 麻辣火锅, 最早叫毛肚火锅, and also 红汤火锅, 红油火锅, 山城火锅 and 重庆火锅. These are present-day and commercial names, attested as such; none of them is dated."
+    },
+    {
+      "name": "火炉子",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "清末民初至民国（street form）",
+      "date_precision": "unknown",
+      "source_id": "s03-ccas-renminwang",
+      "locator": "para. 2, the sentence beginning 食摊泥炉上砂锅里煮起麻辣牛油的卤汁，食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃",
+      "note": "The name the street pot itself went by, from the clay stove it was cooked on: 食摊泥炉上砂锅里煮起麻辣牛油的卤汁. The same source records the pot being called 连锅闹 in the wharf version and the divided tin box on the shoulder pole as 分格的洋铁盒."
+    },
+    {
+      "name": "打钱",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "民国10年前（before c.1921）",
+      "date_precision": "unknown",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the quotation of the pre-war article, the sentence beginning 摊子老板一面切肉，一面用制钱计算顾主吃菜的数目，吃完付钱时，只要一看记账的制钱是多少便可一目了然，所以吃“水八块”又称“打钱”",
+      "note": "The counting-out name for the same street pot: because the price was a copper coin for eight slices and the stallholder tallied the coins, eating 水八块 was also called 打钱. It names the manner of settling, not a separate dish."
+    },
+    {
+      "name": "毛肚子",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "1938年夏（the article 《毛肚子》）",
+      "date_precision": "year",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the quotation of the 1938 summer article 《毛肚子——重庆食品介绍之七》, the sentence 老实说，“毛肚子”在本地成为一种特殊的食品，至今还不过十年的历史",
+      "note": "The 下江人 name for the dish, as the 1938 article puts it: 毛肚子是下江人的说法，即毛肚火锅. The article dates the local form of the food at not much more than ten years, i.e. the late 1920s, and describes the blanching of the tripe and the dip."
+    },
+    {
+      "name": "九宫格",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "1949年后（later than the eight-section pot）",
+      "date_precision": "unknown",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the sentence beginning 后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道",
+      "note": "The name of the pot's later grid, given in the source as the present form of the earlier 井字格: the eight sections were replaced because the new grid was easier to make and to seat more guests. The row records the name and its stated relative date — the source says only that it came later than the eight-grid pot, not when."
+    },
+    {
+      "name": "鸳鸯火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the current name）",
+      "date_precision": "unknown",
+      "source_id": "s08-cq-whlyw",
+      "locator": "the opening sentence 重庆火锅，又称麻辣火锅或毛肚火锅，堪称火锅王者，有鸳鸯锅、红汤锅，分为微辣、中辣、特辣等味型",
+      "note": "The split-pot variant's name, attested by the Chongqing Culture and Tourism Commission entry of 2024-11-11. The same entry gives the heat grades 微辣、中辣、特辣 — the pilot records that the record model has no field for a heat level, so the grades are named here in the note rather than written as prose."
+    },
+    {
+      "name": "鸳鸯火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "民国十五年前后至1930年代（the 1930s）",
+      "date_precision": "unknown",
+      "source_id": "s01-difangzhi",
+      "locator": "para. 3, the sentence beginning 火锅汤底也由传统的麻辣火锅发展到清汤火锅、鸳鸯火锅、海鲜锅、药膳锅",
+      "note": "The heritage volume lists 鸳鸯火锅 among the broths the dish developed into, alongside 清汤火锅 and the rest of the 百余种 varieties. It is not dated there beyond the dish's own 百余年 span, so the date_label reflects the volume's general period rather than a dated attestation."
+    },
+    {
+      "name": "老火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现用（modern usage）",
+      "date_precision": "unknown",
+      "source_id": "s09-cng-lanyong",
+      "locator": "the paragraph beginning 每个城市都有一种味道, the sentence beginning 如果我们来到重庆这座山城时，可能在街头巷尾，入鼻贯面的更多是一股股牛油香辣相兼的老火锅味道",
+      "note": "A modern usage only: the City magazine's 2017 travel feature calls what the streets smell of 一股股牛油香辣相兼的老火锅味道. It is not presented as a historical name for the dish and the source does not date it; the row records it as present-day usage."
+    }
+  ],
+  "unsupported": [
+    {
+      "name": "mala hot pot",
+      "pilot_attribution": "s22-hsscom-tang-ma, s23-technium-wan-dechsubha (kind: romanization)",
+      "reason": "The pilot record files this romanization with two sources, but the exact-string count for 'mala hot pot' is 0 in both captures, and the exact-string count for 'mala' alone is 0 in both as well. The romanization is therefore attested by the pilot record only, not by any captured source text. It is not repeated as a row, because a row requires a locator pointing at a real passage.",
+      "wanted": "A capture in which the string 'mala hot pot' appears, so the pilot's name row can be cited rather than carried on the record's word alone."
+    },
+    {
+      "name": "Chongqing hot pot",
+      "pilot_attribution": "s18-nongyekaogu-wangmeng, s22-hsscom-tang-ma, s23-technium-wan-dechsubha (kind: exonym)",
+      "reason": "Of the three sources the pilot cites, s18 contains no occurrence of 'chongqing' at all (count 0) and no Chongqing hot pot string; s22 writes only the compound 'Sichuan-Chongqing hot pot'; s23 writes 'Chongqing hotpot' as one word. The two-word spelling the pilot records is therefore not attested by any of its three cited captures. The one-word form is carried above; this row is not repeated.",
+      "wanted": "A capture in which 'Chongqing hot pot' appears as two words."
+    },
+    {
+      "name": "1980s slogan forms",
+      "reason": "The owner asked for the 1980s slogan forms if a source documents them. The only pilot capture that mentions the 1980s at all is s20-nanningzhiye-liaoxinyue, whose capture holds the abstract and the reference list rather than the article body, so the 1980s passage cannot be located. No slogan string appears in any other pilot capture, and the slogan material in the report sits in newer captures (s25–s68) with no pilot source id.",
+      "wanted": "A pilot-source capture containing the slogan text itself, so the slogan can be quoted and located."
+    },
+    {
+      "name": "秦妈、D山城、桥头、晓宇 etc. as brand names",
+      "reason": "Brand and shop names appear in the report's newer captures (s25–s68) and in the pilot record's own gaps note, not in the pilot source list with a locatable passage. Naming a brand as a name form of the dish would also confuse a shop name with a name of the dish.",
+      "wanted": "A pilot-source capture in which a brand name is used as a name of the dish itself."
+    }
+  ]
+}

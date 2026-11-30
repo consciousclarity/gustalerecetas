@@ -1,0 +1,1381 @@
+{
+  "_meta": {
+    "dish_slug": "chongqing-hot-pot",
+    "prepared": "2026-11-30",
+    "target_tables": [
+      "dish_culture_items",
+      "dish_venues",
+      "dish_anatomy_parts",
+      "dish_journey_name_forms",
+      "dish_journey_stories"
+    ],
+    "schema": "db/migrations/gus-243-dish-depth-tables.sql",
+    "status": "REVIEW ARTIFACT - not written to the database. The pilot's 19 sources are JSON-only, so no depth row can carry a live sources.id until the pilot is seeded.",
+    "validated_by": ".work/atlas/dish-chongqing-hot-pot/validate_depth.py (PASS: 0 error(s))"
+  },
+  "dish_culture_items": [
+    {
+      "kind": "serving",
+      "place_label": "Chongqing, 江北 (the north bank of the Yangtze opposite the city), late Qing to 1940s",
+      "period_label": "pre-1949",
+      "label": "The shoulder-pole stall, one section each",
+      "scope_note": "李劼人's 1947 account, quoted in full in s02 and again in s03: porters, porters' labourers and beggars crowded round a peddler's shoulder-pole, each taking one compartment of the divided galvanised basin and cooking and eating their own; they paid by the piece. The same passage records the 1934 (民国23年) move off the pole onto a table in a small restaurant. Attested through a 1947 essay rather than a period document.",
+      "evidence_kind": "S6",
+      "confidence": "MEDIUM",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "s02-cqcb-linwenyu.txt, lines 19-23 (林文郁 introduces: “一次刊登在1947年的《四川时报》上，一次刊登在1948年的《风土什志》上”; line 21 names the 1947 essay and its pen name “夌乐”, and line 23 quotes it verbatim: “…便围着担头，享受起来。各人认定一格卤汁，且烫且吃，吃若干块，算若干块的钱，既好吃，又经济，据说也卫生。这样的吃法，不知已经过多少年了，直到民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上，泥炉子依然，只是分格的洋铁盒换成了生铁打的小锅”); https://epaper.cqcb.com/html/202304/22/content_411703.html",
+      "source_language": "zh",
+      "attributed_to": "李劼人 (pen name 夌乐), 《毛肚火锅也滥觞于劳苦大众》, 《四川时报》副刊, 1947"
+    },
+    {
+      "kind": "serving",
+      "place_label": "Chongqing, 较场坝 (Jiaochangba open ground)",
+      "period_label": "1911-1949",
+      "label": "The eight-compartment 水八块 pot",
+      "scope_note": "s02 quotes a 1949 article 《毛肚火锅源流》: before 民国10年 there was no '毛肚火锅' name, only open-air stalls selling 水八块 — a tin pot with eight compartments over a small stove, '吃的每一个人占一格' (each diner took one compartment), priced at one copper cash for eight slices of beef. The name refers both to the eight-cell pot and to the price. The same file quotes a 1942 article《水八块》describing three to five people seated around a stove, each occupying a compartment.",
+      "evidence_kind": "S6",
+      "confidence": "MEDIUM",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "s02-cqcb-linwenyu.txt, line 45 (《毛肚火锅源流》, 1949, quoted: “所谓‘水八块’，即是用洋铁制一个有八格的锅，下面生小炉灶，成了火锅的雏形，吃的每一个人占一格，加作料，烫牛肉…价格大约为一个铜板八片牛肉”) and line 55 (《水八块》, 1942, quoted: “周围坐着三五个人，各人占有一格地方，将碟子里的一块块生牛肉片、猪杂碎，放在里面烫着吃，俗称为水八块”); https://epaper.cqcb.com/html/202304/22/content_411703.html",
+      "source_language": "zh",
+      "attributed_to": "怒涛《毛肚火锅流源》(1949) and 《水八块》(1942), as quoted by 林文郁"
+    },
+    {
+      "kind": "serving",
+      "place_label": "Chongqing city, in a wartime newspaper for people relocated from the lower Yangtze",
+      "period_label": "1938 (summer)",
+      "label": "The 1938 press notice — tripe sliced fine and briefly scalded",
+      "scope_note": "s02 reports that a newspaper relocated to Chongqing published 《毛肚子——重庆食品介绍之七》 in the summer of 1938, and calls it the earliest newspaper record of Chongqing hot pot (最早见诸报刊、关于重庆火锅的记载). The notice describes the tripe as the cow stomach lining, washed and scalded in boiling water then cut into fine strips, placed with assorted spices in a 火锅 (暖锅 in the lower-Yangtze usage), and eaten by lifting the strips with chopsticks and briefly scalding them in the spiced broth — 又脆又有味. LIMITATION: s02 quotes only this extract of the 1938 notice and does not name the newspaper; the notice's own date is given by the 2023 article as 1938 summer, and the claim that it is the earliest press record is 林文郁's, made in 2023, not a claim made by the notice itself.",
+      "evidence_kind": "S6",
+      "confidence": "MEDIUM",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "s02-cqcb-linwenyu.txt, lines 35-39 (林文郁: “早在李劼人先生之前约10年，即有一份移渝报刊于1938年夏以《毛肚子——重庆食品介绍之七》一文，介绍过重庆的毛肚火锅…这是最早见诸报刊、关于重庆火锅的记载”) with the quoted notice at line 37 (“用沸水烫熟，然后再截成细条。配合多种香料，置一火锅（下江叫暖锅），吃时，用箸夹起小条，入锅内香料中稍烫即食，又脆又有味”); https://epaper.cqcb.com/html/202304/22/content_411703.html",
+      "source_language": "zh",
+      "attributed_to": "《毛肚子——重庆食品介绍之七》, a newspaper relocated to Chongqing, summer 1938, as quoted by 林文郁"
+    },
+    {
+      "kind": "serving",
+      "place_label": "Chongqing, 较场坝 open-air stalls and later 毛肚火锅 shops",
+      "period_label": "1911-1949",
+      "label": "The grid that replaced the open basin",
+      "scope_note": "s02 reports that in later development people found the 井字格 (cross-hatch grid, now called 九宫格) easier to make, able to hold more customers and more reasonable to cook in, so it was widely adopted. The same file's 1949 quotation gives the eight-compartment form as the earlier stage. The sequence is reported second-hand by 林文郁 and is not given a date.",
+      "evidence_kind": "S6",
+      "confidence": "LOW",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "s02-cqcb-linwenyu.txt, line 59 ('后期发展过程中，人们发现锅中放置的井字格（现九宫格）…') read against line 45; https://epaper.cqcb.com/html/202304/22/content_411703.html",
+      "source_language": "zh",
+      "attributed_to": "林文郁"
+    },
+    {
+      "kind": "serving",
+      "place_label": "Chongqing city",
+      "period_label": "民国初年 to 1926",
+      "label": "The three stages: 担上, 摊上, 桌上",
+      "scope_note": "s01 (the municipal gazetteer office's non-heritage volume) gives the pot's own three-stage career: the earliest 毛肚火锅 came from a 回民 slaughterhouse at 川道拐 outside 南纪门 and was worked out from the street snack 水八块, passing through 担上 (on the shoulder-pole), 摊上 (at the stall) and 桌上 (at the table). This is the gazetteer's framing and dates the table stage to 1926.",
+      "evidence_kind": "S3",
+      "confidence": "HIGH",
+      "source_id": "s01-difangzhi",
+      "source_locator": "s01-difangzhi.txt, line 11 (民国初…担着挑子沿街叫卖…因这种吃法来自水上，价格又大约是一个铜板八片牛肉，因此这种简易的火锅在当时称作“水八块”。民国十五年（公元1926年），宰房街（今南纪门城内一带）的马氏兄弟正式把火锅经营进饭店，使重庆火锅的形态经由担上、摊上进而到了桌上); https://dfz.cq.gov.cn/zqlswh/rwby_417819/202412/t20241219_13907530.html",
+      "source_language": "zh",
+      "attributed_to": "重庆市地方志办公室, 摘编自 重庆市文化和旅游研究院《渝味》"
+    },
+    {
+      "kind": "serving",
+      "place_label": "Chongqing, 街头 and 陋巷 (street and lane), 抗战时期",
+      "period_label": "1937-1949",
+      "label": "围炉而坐 — the circle round the pot",
+      "scope_note": "s01 says what carried the pot from the wharf and the alleys onto a higher plane was not only good food and reasonable price but 用料讲究，氛围和谐 — a space and time in which 亲朋好友可以围炉而坐，在热辣的气氛中开怀畅叙，其乐融融. The pot is the heat source the friends gather round. The source describes the practice across the Republic era and does not date it more precisely.",
+      "evidence_kind": "S3",
+      "confidence": "MEDIUM",
+      "source_id": "s01-difangzhi",
+      "source_locator": "s01-difangzhi.txt, line 17 (“火锅得以从码头、陋巷登上大雅之堂的原因主要是味美实惠，用料讲究，氛围和谐，为食客提供了一个特殊的时间和空间，亲朋好友可以围炉而坐，在热辣的气氛中开怀畅叙，其乐融融”); https://dfz.cq.gov.cn/zqlswh/rwby_417819/202412/t20241219_13907530.html",
+      "source_language": "zh",
+      "attributed_to": "重庆市地方志办公室, 摘编自 重庆市文化和旅游研究院《渝味》"
+    },
+    {
+      "kind": "serving",
+      "place_label": "Chongqing, 较场坝 street stalls",
+      "period_label": "清末民初",
+      "label": "Standing at the stall, cooking your own slices",
+      "scope_note": "s03's account of 水八块 as a street food: raw beef offal cut thin and laid on several dishes, a spicy beef-tallow brine boiling in a pot on a clay stove, the diner bringing his own wine, 自选一格 — choosing his own compartment — standing in front of the stall, picking up raw slices and cooking and eating them there, then paying by the empty dishes. s03 says this is what the wharf porters, street vendors and the urban poor ate. Reported from 老街坊 oral memory, so the account is a recollection rather than a dated record.",
+      "evidence_kind": "S3",
+      "confidence": "MEDIUM",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "s03-ccas-renminwang.txt, line 13 (“食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。吃后按空碟子计价”); https://m.ccas.com.cn/site/content/102759.html",
+      "source_language": "zh",
+      "attributed_to": "中国烹饪协会 page, text credited to 人民网, reporting 老街坊 oral memory"
+    },
+    {
+      "kind": "serving",
+      "place_label": "Sichuan and Chongqing (source gives no narrower scope)",
+      "period_label": "undated on the source page",
+      "label": "The 油碟 — a bowl of sesame oil, garlic and coriander, mixed to taste",
+      "scope_note": "s16 states that the dipping sauce is called 油碟 in Sichuan, that sesame oil is the base and the diner adds seasonings of their own liking to make a bowl unique to them, and gives the ingredient list as 芝麻油（底料）, 耗油, 黑醋, 香菜, 蒜, 盐. LIMITATION: s16 is an unattributed personal website that the pilot's own source sheet records as cited by the Chinese Wikipedia article and as supporting no independent specific claim; it carries no date, no author and no publisher, so it cannot support a present-tense claim on its own. Carried at LOW confidence on that basis. The pilot's gap note records that the dipping dish rests on this source and must not be given a specific flag.",
+      "evidence_kind": "S6",
+      "confidence": "LOW",
+      "source_id": "s16-meiweisichuan",
+      "source_locator": "s16-meiweisichuan.txt, lines 13, 15, 17 and 23-25 (选好锅底以后就是选择什么样的油碟…在四川把沾酱称做「油碟」…芝麻油做为底料，再在其中将以下调料按个人喜好放入，做成一碗属于自己独一无二的油碟… ・芝麻油（底料） ・耗油 ※1大勺 ・黑醋 ※1小勺 ・香菜 ※许多！！ ・蒜 ※少许 ・盐 ※少许); https://meiweisichuan.me/cn/gourmet/huoguo/hg_about_cn.html",
+      "source_language": "zh",
+      "attributed_to": null
+    },
+    {
+      "kind": "serving",
+      "place_label": "Chongqing, 下宰房街 (the first shop) and 较场口 street",
+      "period_label": "民国十五年 (c. 1926) to 抗战时期 (1937-1945)",
+      "label": "A dish of sesame paste and garlic with every order of tripe",
+      "scope_note": "s07 (the Chongqing Three Gorges Museum's exhibition text) says that when a customer came to the 马 brothers' 宰房街 shop he ordered a portion of tripe and was given 一碟芝麻酱和蒜泥的调和 — a dish of sesame paste and garlic — and cooked and ate it there. The same account says the dish is the origin of the name 毛肚火锅. LIMITATION: the sesame paste (芝麻酱) recorded here is the paste form named in this source; s03 names the same dish for the same shop, and s01's own list of Chongqing 碟 types does not include 芝麻酱, so the paste form cannot be assumed to be the general Chongqing 油碟.",
+      "evidence_kind": "S3",
+      "confidence": "MEDIUM",
+      "source_id": "s07-3gmuseum-huoguo",
+      "source_locator": "s07-3gmuseum-huoguo.txt, line 25 (第二单元 山城漫步 → 火锅店: 顾客来了，点一份毛肚，给一碟芝麻酱和蒜泥的调和，且烫且吃); https://www.3gmuseum.cn/web/article/1430008527383924736/web/content_1430008527383924736.html",
+      "source_language": "zh",
+      "attributed_to": "重庆中国三峡博物馆"
+    },
+    {
+      "kind": "serving",
+      "place_label": "Chongqing city",
+      "period_label": "2015 (source publication)",
+      "label": "The 味碟 family — dipping sauces mixed by the diner",
+      "scope_note": "s03 records that the condiments that go with Chongqing hot pot are numerous and can be made with 麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清, and that the cooked food is dipped in them, 既调和滋味，又降火生津 — both harmonising the flavour and reducing internal heat and generating saliva. The source also gives the count 数量可达30多种. The dish is not a fixed recipe: the components are listed and the mixing is left to the diner.",
+      "evidence_kind": "S3",
+      "confidence": "MEDIUM",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "s03-ccas-renminwang.txt, line 29 (“附属重庆火锅的味碟也很多，可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成，将烫好的菜品蘸着吃，既调和滋味，又降火生津”); https://m.ccas.com.cn/site/content/102759.html",
+      "source_language": "zh",
+      "attributed_to": "中国烹饪协会 page, text credited to 人民网"
+    },
+    {
+      "kind": "serving",
+      "place_label": "Chongqing city, 摊上 and 桌上 forms",
+      "period_label": "民国23年 (1934) to 抗战时期",
+      "label": "The diner mixes his own dip",
+      "scope_note": "s07 records that when the pot moved from the shoulder-pole to the table, the clay stove stayed but the divided iron basin was replaced by a small copper pot, and 卤汁、蘸汁，也改由食客自行配合 — the broth and the dipping sauce alike were now mixed by the diner himself, to suit Chongqing people's own taste. The source attributes the change to the 抗战 period. The same passage is also carried in s03 line 17 inside its quotation of 李劼人's essay ('卤汁、蘸汁，也改由食客自行配合，以求干净而适合各人的口味'), and s02 line 29 quotes the same wording as '卤汁蘸料，也改为由食客自行配料'. The museum text and the 李劼人 quotation therefore overlap and are not independent of one another on this point.",
+      "evidence_kind": "S3",
+      "confidence": "MEDIUM",
+      "source_id": "s07-3gmuseum-huoguo",
+      "source_locator": "s07-3gmuseum-huoguo.txt, line 25 (抗战时期，国府西迁，火锅迎来了第一个黄金时段…泥炉依然，只是将分格铁盆换成了赤铜小锅，卤汁、蘸汁，也改由食客自行配合); https://www.3gmuseum.cn/web/article/1430008527383924736/web/content_1430008527383924736.html",
+      "source_language": "zh",
+      "attributed_to": "重庆中国三峡博物馆"
+    },
+    {
+      "kind": "occasion",
+      "place_label": "Chongqing, 民国初年 较场坝 and the wharf street",
+      "period_label": "1911-1949",
+      "label": "A cheap hot meal for porters and street vendors",
+      "scope_note": "s03 gives the social occasion of the street form: 水八块 was 价格低廉，经济实惠，吃得方便热烙 and so was welcomed by the wharf porters, street vendors and the urban poor, who ate standing. The point of the form was that a cold and hungry man could be fed cheaply and at once, which is also what 李劼人 says of it (既经济，又能增加热量).",
+      "evidence_kind": "S3",
+      "confidence": "MEDIUM",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "s03-ccas-renminwang.txt, line 13 (价格低廉，经济实惠，吃得方便热烙，所以受到码头力夫、贩夫走卒和城市贫民的欢迎); https://m.ccas.com.cn/site/content/102759.html",
+      "source_language": "zh",
+      "attributed_to": "中国烹饪协会 page, text credited to 人民网"
+    },
+    {
+      "kind": "occasion",
+      "place_label": "Chongqing city",
+      "period_label": "1930s to 抗战时期 (1937-1945)",
+      "label": "The pot as a banquet",
+      "scope_note": "s20's abstract — the only part of the paper captured — states the four stages 开船肉 → 水八块小吃 → 市井火锅 → 火锅宴 and that the pot was popular in 市井社会 in the 1930s, then won the favour of the upper classes and 抗战时期成为军政要人、富商大贾的宴客之礼 — the dish that military and political officials and wealthy merchants offered their guests. LIMITATION: the capture holds the abstract, bibliography and one note only; the body text of the paper was not read, so no wording beyond the abstract can be quoted.",
+      "evidence_kind": "S2",
+      "confidence": "MEDIUM",
+      "source_id": "s20-nanningzhiye-liaoxinyue",
+      "source_locator": "s20-nanningzhiye-liaoxinyue.txt, line 10 (摘要: “重庆火锅的发展历史分别经历了“开船肉”、“水八块小吃”、“市井火锅”和“火锅宴”等阶段…20世纪30年流行于市井社会。后来得到上层社会的青睐，抗战时期成为军政要人、富商大贾的宴客之礼”); https://nnzd.cbpt.cnki.net/portal/journal/portal/client/paper/4e914a2a4eac3131bfc6314fec18615f",
+      "source_language": "zh",
+      "attributed_to": "廖新月, 蓝希瑜"
+    },
+    {
+      "kind": "occasion",
+      "place_label": "Chongqing city",
+      "period_label": "抗战时期 (1937-1945)",
+      "label": "The first golden age, and the long street of hot-pot shops",
+      "scope_note": "s07 says that when the national government moved west the pot had 第一个黄金时段, the clay stove stayed but the divided iron basin became a small copper pot and the broth and dip were left to the diner; the dish range widened from plain offal to raw fish, live crucian carp, duck offal, eel and blood curd, and 云龙火锅、一四一、夜光杯 became famous old names, with visiting officials and literati coming to taste them. The source quotes a couplet for the scene: 日暮长街吃火锅，家家扶得醉人归.",
+      "evidence_kind": "S3",
+      "confidence": "HIGH",
+      "source_id": "s07-3gmuseum-huoguo",
+      "source_locator": "s07-3gmuseum-huoguo.txt, line 25 (抗战时期，国府西迁，火锅迎来了第一个黄金时段…“云龙火锅”、“一四一”、“夜光杯”等老字号十分著名…“日暮长街吃火锅，家家扶得醉人归”); https://www.3gmuseum.cn/web/article/1430008527383924736/web/content_1430008527383924736.html",
+      "source_language": "zh",
+      "attributed_to": "重庆中国三峡博物馆"
+    },
+    {
+      "kind": "occasion",
+      "place_label": "Chongqing city, 炒房街, 较场口, 保安路, 临江路",
+      "period_label": "1946",
+      "label": "The hot-pot street after the war",
+      "scope_note": "s02 reports that after the war against Japan the tripe hot pot was 司空见惯 across a wider area, and that whole streets of hot-pot shops had appeared — 炒房街、较场口、保安路、临江路 — called 一条街 or 大本营. The varieties had multiplied by then (猪肉火锅、田鸡火锅、墨鱼火锅、香菌火锅、鲫鱼火锅、鱼生火锅、什锦火锅、菊花火锅、羊肉火锅) and the shops advertised by name in the newspapers. The source is a 2023 newspaper assembling 1940s sources, so the 1946 dating is the newspaper's.",
+      "evidence_kind": "S6",
+      "confidence": "MEDIUM",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "s02-cqcb-linwenyu.txt, line 61 (“1946年的八一路 是重庆毛肚火锅的“大本营””) and line 63 (“抗战胜利后的重庆，毛肚火锅更是司空见惯，不仅区域扩大，出现了炒房街、较场口、保安路、临江路等毛肚火锅“一条街”或“大本营””) and line 65 (varieties and newspaper advertising); https://epaper.cqcb.com/html/202304/22/content_411703.html",
+      "source_language": "zh",
+      "attributed_to": "林文郁, assembling 1946-47 newspaper sources"
+    },
+    {
+      "kind": "occasion",
+      "place_label": "Chongqing city, street stalls, small restaurants and large hot-pot halls",
+      "period_label": "2022 (source publication)",
+      "label": "Hot pot and 划拳 together",
+      "scope_note": "s23 reports that in Chongqing people can eat hot pot at any time, in any place and in any season, and that in street food stalls, small hot-pot restaurants and large hot-pot halls people crowd permanently around the stove, drinking cup after cup while the soup tumbles and boils, laughing, shouting and waving their hands — and that the scene shows the twin effect of Chongqing hot pot and Chongqing Thumb Fight, the local drinking game. The source dates this as a general present-tense practice; it is published in 2022, so it meets the twenty-year rule. It is an ethnographic reading by two overseas scholars, not a survey.",
+      "evidence_kind": "S2",
+      "confidence": "MEDIUM",
+      "source_id": "s23-technium-wan-dechsubha",
+      "source_locator": "s23-technium-wan-dechsubha.txt, lines 88-100 (Chongqing people can eat hotpot anytime, anywhere, regardless of season or location. When people from other places come to Chongqing, they are often surprised by sight: in street food stalls, small hotpot restaurants, or high -end hotpot food cities, people are permanently closing in around the stove... A familiar scene shows the twin effect of Chongqing hotpot and Chongqing Thumb Fight); https://www.techniumscience.com/index.php/technium/article/view/1167",
+      "source_language": "en",
+      "attributed_to": "Yao Wan, Thawascha Dechsubha"
+    },
+    {
+      "kind": "occasion",
+      "place_label": "Chongqing, at the hot-pot table and on the streets",
+      "period_label": "2022 (source publication; the practice described as current)",
+      "label": "兄弟好 — the lead-in that makes strangers friends",
+      "scope_note": "s23 reports that in Chongqing people play 划拳 (Thumb Fight) during social gatherings, especially when eating hot pot and particularly in summer, and that almost every Chongqing local would like to play drinking games for a while or even a whole day when meeting friends old or new, home or foreign. The paper explains the local lead-in phrase 兄弟好 (Good Brothers): the Chongqing male is inclined to make brothers with a male he meets, so the lead-in gives strangers and friends the same friendship rank, and saying it takes a newly met acquaintance as an old friend with spring warmth. LIMITATION: this is the authors' ethnographic reading of a drinking game, not a survey; the paper's own framing is interpretive, and the lead-in phrase is explained as a characteristic of Chongqing sociality in general rather than of the hot-pot table in particular. The 'Ma' in the paper's account of the pot's makers is 马识途 the memoirist, not the 马氏 brothers of the 1926 shop account.",
+      "evidence_kind": "S2",
+      "confidence": "MEDIUM",
+      "source_id": "s23-technium-wan-dechsubha",
+      "source_locator": "s23-technium-wan-dechsubha.txt, lines 319-326 (If tourists went to Chongqing, they may notice that the locals would like to play Thumb Fight during their social gatherings, especially eating hotpot, particularly in summer... Almost every Chongqing local would like to play some drinking games for a while, or even a whole day, when meeting friends old or new, home or foreign) and lines 417-422 (the Chongqing male is inclined to make brothers with a male they meet. Therefore, one famous lead-in phrase of local Thumb Fight is Good Brothers (兄弟好)); https://www.techniumscience.com/index.php/technium/article/view/1167",
+      "source_language": "en",
+      "attributed_to": "Yao Wan, Thawascha Dechsubha"
+    },
+    {
+      "kind": "occasion",
+      "place_label": "Chongqing city, 防空洞, 天台, 山林, 江边",
+      "period_label": "2026 (source publication)",
+      "label": "The pot that follows the season — a summer hot pot in an air-raid shelter",
+      "scope_note": "s05 reports Chongqing's present-tense hot-pot scenes: the trade has built 防空洞火锅、山林火锅、江景夜景火锅 as special consumption settings, and a shop in the 两江新区 开于防空洞内 keeps the cave at about 25 degrees without air-conditioning and says that in a heat wave the hot-pot shops see a consumption peak, serving more than 300 tables on a weekend. The same piece reports that in the past diners fanned themselves and ate a hot pot even in the heat, and that the pot has moved from street and lane to rooftops, hillsides and air-raid shelters. The article's trade figures are not used here.",
+      "evidence_kind": "S6",
+      "confidence": "MEDIUM",
+      "source_id": "s05-xinhua-2026",
+      "source_locator": "s05-xinhua-2026.txt, lines 3, 9 and 15 (重庆火锅行业打造防空洞火锅、山林火锅、江景夜景火锅等特色消费场景… 周末每天可接待食客超300桌… 过去，食客们挥着蒲扇、敞开衣裳，哪怕汗流浃背，也要吃上一顿热腾腾的火锅); https://www.news.cn/20260821/a22206d45a3b4cc2a7de234347461e73/c.html",
+      "source_language": "zh",
+      "attributed_to": "新华社记者 赵佳乐、杨仕彦"
+    },
+    {
+      "kind": "occasion",
+      "place_label": "Chongqing city",
+      "period_label": "2016 (source publication; the practice described is the 2010s)",
+      "label": "火锅, 有火、有锅、有人",
+      "scope_note": "s04 reports the museum director 聂赣如's definition of what makes a pot a hot pot: 三五好友，围炉而坐，烫着小酒，聊着天 — three or five friends sitting round the heat, warming wine and talking; and in his words 火锅，有火有锅，还要有人围着火锅吃东西，这才叫火锅, without people there it is not a hot pot at all. He is the director of a private Chongqing hot-pot museum and has studied the subject for thirty years. The definition is his own, not an institutional standard.",
+      "evidence_kind": "S6",
+      "confidence": "MEDIUM",
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "s04-chinanews-nieganru.txt, line 11 (“三五好友，围炉而坐，烫着小酒，聊着天，这似乎成为中国人朋友相聚时最常见的方式之一” and “火锅，有火有锅，还要有人围着火锅吃东西，这才叫火锅”); https://www.chinanews.com.cn/m/cul/2016/07-16/7941683.shtml",
+      "source_language": "zh",
+      "attributed_to": "聂赣如 (火锅博物馆馆长), interviewed by 陈舒、刘恩黎"
+    },
+    {
+      "kind": "occasion",
+      "place_label": "Chongqing city",
+      "period_label": "2024 (source publication)",
+      "label": "同聚、同享、同乐",
+      "scope_note": "s08, the Chongqing Culture and Tourism Commission's own entry, describes the dish as presenting a scene of 同心、同聚、同享、同乐 — one heart, gathering together, sharing, enjoying — and names 吃法豪放 (the eating manner is bold and unrestrained) as one of the dish's three defining features, with 鸳鸯锅 and 红汤锅 among its forms. The source is a government summary rather than a researched account, and it carries a competing origin date (起源明末清初) that the pilot record treats as one of several disputed dates.",
+      "evidence_kind": "S3",
+      "confidence": "MEDIUM",
+      "source_id": "s08-cq-whlyw",
+      "source_locator": "s08-cq-whlyw.txt, line 5 (“分为微辣、中辣、特辣等味型…呈现出同心、同聚、同享、同乐的一派和谐与淋漓酣畅相融场景”); https://whlyw.cq.gov.cn/zjwl/szq/zqms/202411/t20241111_13787035.html",
+      "source_language": "zh",
+      "attributed_to": "重庆市文化和旅游发展委员会"
+    },
+    {
+      "kind": "community_account",
+      "place_label": "Chongqing, 宰房街 (later 南纪门城内一带; now under the Yangtze River Bridge)",
+      "period_label": "民国十五年 (1926)",
+      "label": "The Ma brothers take the pot into a shop",
+      "scope_note": "s01's gazetteer account: 民国十五年（公元1926年），宰房街（今南纪门城内一带）的马氏兄弟正式把火锅经营进饭店，使重庆火锅的形态经由担上、摊上进而到了桌上，食客也遍及普通市民 — in 1926 the Ma brothers of 宰房街 formally took hot pot into a restaurant, so that the form moved from shoulder-pole to stall to table, and the customers came to include ordinary townspeople. This is the gazetteer's dated account of the founding of the shop form, and the pilot record notes that it is not independent of the same story told in s03 and s07.",
+      "evidence_kind": "S3",
+      "confidence": "HIGH",
+      "source_id": "s01-difangzhi",
+      "source_locator": "s01-difangzhi.txt, line 11 (“民国十五年（公元1926年），宰房街（今南纪门城内一带）的马氏兄弟正式把火锅经营进饭店，使重庆火锅的形态经由担上、摊上进而到了桌上”); https://dfz.cq.gov.cn/zqlswh/rwby_417819/202412/t20241219_13907530.html",
+      "source_language": "zh",
+      "attributed_to": "重庆市地方志办公室, 摘编自 重庆市文化和旅游研究院《渝味》"
+    },
+    {
+      "kind": "community_account",
+      "place_label": "Chongqing, 下宰房街, 南纪门 (now under the Yangtze River Bridge)",
+      "period_label": "民国十五年 (c. 1926)",
+      "label": "Two Hui brothers buying up unsold tripe",
+      "scope_note": "s07 tells the founding story from the shopkeepers' side: 有两个姓马的回民兄弟，突发奇想，廉价收购不易售出的牛毛肚和血旺，在下宰房街开了一家小餐馆 — two Hui brothers surnamed Ma, on a whim, bought up cheaply the tripe and blood curd that could not be sold and opened a small restaurant on Zai Fang Street. Cattle were driven over from the south bank each morning over the 川黔大路 and slaughtered there, which is why the offal was cheap. The museum's text gives no name beyond the surname.",
+      "evidence_kind": "S3",
+      "confidence": "HIGH",
+      "source_id": "s07-3gmuseum-huoguo",
+      "source_locator": "s07-3gmuseum-huoguo.txt, line 25 (火锅店: “有两个姓马的回民兄弟，突发奇想，廉价收购不易售出的牛毛肚和血旺，在下宰房街开了一家小餐馆”); https://www.3gmuseum.cn/web/article/1430008527383924736/web/content_1430008527383924736.html",
+      "source_language": "zh",
+      "attributed_to": "重庆中国三峡博物馆"
+    },
+    {
+      "kind": "community_account",
+      "place_label": "Chongqing, 下宰房街 (现长江大桥桥坎下), 南纪门",
+      "period_label": "民国十五年前后 (c. 1926)",
+      "label": "The Ma brothers open a red-broth tripe house",
+      "scope_note": "s03 gives the same shop from a third angle and adds the detail that the pot was built the way the market-stall 水八块 was: 有马氏兄弟廉价收购不易售出的牛毛肚和血旺，在下宰房街开了一家以毛肚为主要菜品仿市井\"水八块\"的制作和吃法的红汤毛肚火锅馆 — the Ma brothers opened a red-broth tripe hot-pot house whose making and eating followed the market-stall 水八块. The source also records that as late as the war years an old woman surnamed Ma still ran a proper tripe hot pot on 较场口 street, selling tripe by the 匹. The dating is given as the memory of 老重庆们, not a document.",
+      "evidence_kind": "S3",
+      "confidence": "MEDIUM",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "s03-ccas-renminwang.txt, line 13 (“有马氏兄弟廉价收购不易售出的牛毛肚和血旺，在下宰房街开了一家以毛肚为主要菜品仿市井“水八块”的制作和吃法的红汤毛肚火锅馆” and “直到抗战时期，较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅”); https://m.ccas.com.cn/site/content/102759.html",
+      "source_language": "zh",
+      "attributed_to": "中国烹饪协会 page, text credited to 人民网, reporting 老重庆们's recollection"
+    },
+    {
+      "kind": "community_account",
+      "place_label": "Chongqing, 南纪门川道拐 (the slaughterhouse street)",
+      "period_label": "民国 (the 1940s museum's account); the shop itself is dated by other sources to 1926",
+      "label": "马记老正兴 — the first house to bring the pot indoors",
+      "scope_note": "s04 reports the hot-pot museum director 聂赣如's account: the 马氏兄弟 of 南纪门川道拐 saw the porters' 水八块, tasted it, and brought it into a shop, naming it 马记老正兴; in 聂's view that was the first to move Chongqing hot pot from the street stall into a shop. The museum holds a 连体锡锅 from 马记老正兴, its chimney in copper, weighing 8斤3两, the heaviest of several hundred tin hot pots in the collection. LIMITATION: this is a museum curator's oral account of a named shop, published in 2016; the pilot record's source sheet lists it among the claims found only in S6, and the shop's name and the 'first shop' claim rest on this account alone.",
+      "evidence_kind": "S6",
+      "confidence": "LOW",
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "s04-chinanews-nieganru.txt, line 37 (“在当时，住在南纪门附近的马氏兄弟某日看见并品尝后，将其引入店堂，取店名为“马记老正兴”。在聂赣如看来，“马记老正兴”正是把重庆火锅从街边小摊搬进店堂的第一家”) and line 39 (“如今，在博物馆内，就珍藏着一口“马记老正兴”的锡火锅…该锅重8斤3两，是馆藏数百只锡火锅中最重的”); https://www.chinanews.com.cn/m/cul/2016/07-16/7941683.shtml",
+      "source_language": "zh",
+      "attributed_to": "聂赣如 (火锅博物馆馆长), interviewed by 陈舒、刘恩黎"
+    },
+    {
+      "kind": "community_account",
+      "place_label": "Chongqing, city centre",
+      "period_label": "民国23年 (1934)",
+      "label": "The small restaurant that moved the pot to a table",
+      "scope_note": "s02 and s03 both carry 李劼人's account of the transition: 直到民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上 — only in Republic year 23 (1934) did a small restaurant in the city 'raise it to a higher plane', moving it from the shoulder-pole to the table. s03 quotes the same words. LIMITATION: this date and the 1926 date of s01/s03/s07 are not reconciled; the pilot record carries both, each as an account, and neither is asserted.",
+      "evidence_kind": "S6",
+      "confidence": "MEDIUM",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "s02-cqcb-linwenyu.txt, lines 27-29 (林文郁 introduces the 1948 essay; line 29 quotes it: “直到民国23年，重庆城内才有一家小饭店将它高尚化了，从担头移到桌上。泥炉依然，只将分格洋铁盆换成了赤铜小锅，卤汁蘸料，也改为由食客自行配料，以求干净而适合各人的口味”) read with line 23 (1947 version: “直到民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上”); https://epaper.cqcb.com/html/202304/22/content_411703.html",
+      "source_language": "zh",
+      "attributed_to": "李劼人, 《漫谈中国人之衣食住行》, 《风土什志》, September 1948 (and the 1947《四川时报》副刊 version)"
+    },
+    {
+      "kind": "community_account",
+      "place_label": "Chongqing city streets",
+      "period_label": "民国初年 to 2026",
+      "label": "The peddler who carried the pot on a shoulder-pole",
+      "scope_note": "Two independent accounts of the first shopkeepers are the peddlers. s05 quotes 林文郁, a committee member of the Chongqing hot-pot industry association: 最初，小摊贩挑着担子走街串巷，一头装着食材，一头架着小炉和小锅，沿街叫卖火锅。随着味道传开，火锅从挑子走上餐桌，走向千家万户 — with the ingredients at one end of the pole and the little stove and pot at the other, the peddlers went up and down the streets calling out hot pot, and as the taste spread the pot climbed off the pole onto the dining table and into ordinary homes. s01 records the same 担上 stage and the meat-and-fat scraps sold from the stalls.",
+      "evidence_kind": "S6",
+      "confidence": "MEDIUM",
+      "source_id": "s05-xinhua-2026",
+      "source_locator": "s05-xinhua-2026.txt, line 15 (“最初，小摊贩挑着担子走街串巷，一头装着食材，一头架着小炉和小锅，沿街叫卖火锅。随着味道传开，火锅从挑子走上餐桌，走向千家万户” and “过去，食客们挥着蒲扇、敞开衣裳，哪怕汗流浃背，也要吃上一顿热腾腾的火锅”); https://www.news.cn/20260821/a22206d45a3b4cc2a7de234347461e73/c.html",
+      "source_language": "zh",
+      "attributed_to": "林文郁 (重庆市火锅产业协会行业专家委员会委员), quoted by 新华社记者 赵佳乐、杨仕彦"
+    },
+    {
+      "kind": "community_account",
+      "place_label": "Chongqing, street stalls and low-level restaurants",
+      "period_label": "清末民初 (as described in 2022)",
+      "label": "Stall owners turning discarded offal into a shop",
+      "scope_note": "s23 reports a competing origin account: some discerning food stall owners set up the first simple hotpot restaurants targeting low-level citizens such as coolies and poor people, out of the offal the rich did not want. The paper describes the eaters as the trackers and porters of the wharves, who had a meager income and no fixed dining table, built soil by the river as a stove, boiled Yangtze water into soup and blanched offal bought cheaply at the slaughterhouse, so that the meal was economical and could keep the stomach full from the cold; they served it with spirits, hot fresh fish, live shrimp and vegetables. LIMITATION: the paper's own conclusion (same paragraph) is that the birthplace of Chongqing hot pot is still inconclusive on the present research, and the porters' camp-stove passage is the paper's narrative, not a cited document. Carried as an account, not a conclusion.",
+      "evidence_kind": "S2",
+      "confidence": "MEDIUM",
+      "source_id": "s23-technium-wan-dechsubha",
+      "source_locator": "s23-technium-wan-dechsubha.txt, lines 147-157 (Another theory is that the Chongqing hotpot originated from a cattle slaughterhouse in the city center... Some / discerning food stall owners set up the first simple hotpot restaurants targeting low -level / citizens such as coolies and poor people) and lines 303-313 (The trackers and porters have a meager income and no fixed dining table... built soil by the river as a stove... bought some beef and sheep offal (internal organs) that the rich did not eat at the slaughterhouse... Dockworkers and boaters deeply love it); https://www.techniumscience.com/index.php/technium/article/view/1167",
+      "source_language": "en",
+      "attributed_to": "Yao Wan, Thawascha Dechsubha"
+    },
+    {
+      "kind": "community_account",
+      "place_label": "Chongqing, 川道拐 / 南纪门",
+      "period_label": "清末民初 to 1936",
+      "label": "The Hui slaughterhouse that supplied the offal",
+      "scope_note": "s23's second origin theory: in the late Qing the Hui of Chuandao Guai (川道拐, later South Gate 南纪门) had a slaughterhouse supplying beef, and by 1936 it had developed into 16 cattle slaughterhouses and 3 sheep slaughterhouses. The street's position is given as the east side of the north bridgehead of the present Yangtze River Bridge, and the paper notes it no longer exists because of road building. The paper cites Deng 2009: 95 for the location. LIMITATION: the paper states in the same paragraph that on the present research the birthplace of Chongqing hot pot is still inconclusive, so this is carried as one of two competing accounts rather than as the origin.",
+      "evidence_kind": "S2",
+      "confidence": "MEDIUM",
+      "source_id": "s23-technium-wan-dechsubha",
+      "source_locator": "s23-technium-wan-dechsubha.txt, lines 147-157 (Another theory is that the Chongqing hotpot originated from a cattle slaughterhouse in the city center. It is said that in the late Qing Dynasty, Chuandao Guai (川道拐), (later South Gate南纪门) in the urban area, had a slaughterhouse supplying beef for the Hui people( 回民). To 1936, it developed into 16 cattle slaughterhouses and 3 sheep slaughterhouses... the birthplace of the Chongqing hotpot is still inconclusive); https://www.techniumscience.com/index.php/technium/article/view/1167",
+      "source_language": "en",
+      "attributed_to": "Yao Wan, Thawascha Dechsubha"
+    }
+  ],
+  "dish_venues": [
+    {
+      "name": "宰房街（今南纪门城内一带）",
+      "name_gloss": "Zai Fang Street (now the Nan Ji Men area inside the city wall)",
+      "place_label": "Chongqing, 南纪门 / 下半城, Yuzhong District",
+      "role": "credited_with",
+      "years_label": "民国十五年（公元1926年）",
+      "source_id": "s01-difangzhi",
+      "source_locator": "para. 2, the sentence beginning 民国十五年（公元1926年）, 宰房街（今南纪门城内一带）的马氏兄弟正式把火锅经营进饭店",
+      "status": "status not checked",
+      "note": "The municipal heritage volume states that the Ma brothers of 宰房街 formally took the dish into a restaurant in 民国十五年（公元1926年）, so that the form of the dish moved 经由担上、摊上进而到了桌上 — from the shoulder pole to the stall to the table. The same sentence gives the street's later name as 南纪门城内一带."
+    },
+    {
+      "name": "下宰房街",
+      "name_gloss": "Lower Zai Fang Street, the slaughterhouse street of 下半城南纪门",
+      "place_label": "Chongqing, 南纪门 / 下半城, Yuzhong District",
+      "role": "credited_with",
+      "years_label": "民国十五年前后（约1926年）",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "para. 2, the sentence beginning 至于纯粹地道的毛肚火锅，据老重庆们回忆，出现于民国十五年前后，发源地不是江北而是下半城南纪门的宰房街（现长江大桥桥坎下）",
+      "status": "status not checked",
+      "note": "The China Cuisine Association article places the origin of the pure 毛肚火锅 not at 江北 but at 下半城南纪门的宰房街, now 现长江大桥桥坎下. Cattle were driven down from the 川黔大路, slept the night on the south bank, and were taken across the river to be slaughtered on 宰房街. The Ma brothers bought unsellable 牛毛肚 and 血旺 and opened a 红汤毛肚火锅馆 imitating the street's 水八块. The article itself says 据说 — it is reported, not documented."
+    },
+    {
+      "name": "南纪门川道拐回民马氏开的一家宰坊街",
+      "name_gloss": "the Zai Fang Street butcher run by the Hui Ma family at Chuandao Guai, Nan Ji Men",
+      "place_label": "Chongqing, 南纪门 / 川道拐, Yuzhong District",
+      "role": "credited_with",
+      "years_label": null,
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "the interview section headed 重庆火锅最早起源于哪里？码头边的“水八块”, the sentence beginning 据他介绍，当时重庆南纪门川道拐回民马氏开了一家宰坊街",
+      "status": "status not checked",
+      "note": "The museum founder 聂赣如 tells it as 当时重庆南纪门川道拐回民马氏开了一家宰坊街 — the Hui Ma family ran a butcher at Chuandao Guai, Nan Ji Men. This capture spells the street 宰坊街, not 宰房街; the source's own wording is kept. The account is an interview (oral), attributed in the row below and in depth-stories.json."
+    },
+    {
+      "name": "下宰房街（两个姓马的回民兄弟所开的小餐馆）",
+      "name_gloss": "Lower Zai Fang Street, the small restaurant opened by two Hui brothers surnamed Ma",
+      "place_label": "Chongqing, 南纪门 / 下半城, Yuzhong District",
+      "role": "credited_with",
+      "years_label": "民国十五年（1926年）前后",
+      "source_id": "s07-3gmuseum-huoguo",
+      "source_locator": "第二单元 山城漫步, the 火锅店 panel, the sentence beginning 真正的重庆毛肚火锅出现于民国十五年(1926年)前后。有两个姓马的回民兄弟",
+      "status": "status not checked",
+      "note": "The Three Gorges Museum dates the real 毛肚火锅 to 民国十五年(1926年)前后 and makes the two founders 回民兄弟 — Hui Muslim brothers — who bought unsellable 牛毛肚 and 血旺 and opened a small restaurant at 下宰房街. The 回民 detail appears in this source only; s01, s03 and s04 say 马氏兄弟 / 马氏 without it, so the two readings are carried rather than merged."
+    },
+    {
+      "name": "马记老正兴",
+      "name_gloss": "Ma Ji Lao Zheng Xing",
+      "place_label": "Chongqing, 南纪门 / 下半城, Yuzhong District",
+      "role": "credited_with",
+      "years_label": null,
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "the interview section headed 重庆火锅最早起源于哪里？码头边的“水八块”, the sentence beginning 在当时，住在南纪门附近的马氏兄弟某日看见并品尝后，将其引入店堂，取店名为“马记老正兴”",
+      "status": "status not checked",
+      "note": "This is the only pilot source that names the 1926 shop. The museum founder's account: the Ma brothers living near 南纪门 tasted the street cooking and brought it into a shop, taking the name 马记老正兴, which in 聂赣如's view is 把重庆火锅从街边小摊搬进店堂的第一家. The same article reports that the museum now holds the shop's tin hot pot (重8斤3两). The source gives no date for the shop and no evidence that it still trades."
+    },
+    {
+      "name": "重庆城内一家小饭馆（小饭店）",
+      "name_gloss": "a small restaurant in the Chongqing walled city",
+      "place_label": "Chongqing, walled city (重庆城内), Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "民国23年（1934年）",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "the 1947 《四川时报》 quotation of 李劼人《毛肚火锅也滥觞于劳苦大众》（谈中国人的食之二）, the sentence 直到民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上; and the 1948 《风土什志》 wording 直到民国23年，重庆城内才有一家小饭店将它高尚化了，从担头移到桌上",
+      "status": "status not checked",
+      "note": "The 1947 essay (李劼人, pen name 夌乐) and the 1948 《风土什志》 version of it say the shoulder-pole stall became respectable in a small restaurant in the walled city in 民国23年: the 担头 moved to the 桌上, the divided 洋铁盒 became a 生铁/赤铜 small pot, and the 卤汁 moved to the table. The source names no shop and no street for this restaurant, so the venue is a type of establishment, not an address. This row records the 1934 restaurant date; the 1926 date is recorded in the rows above, and the two are not reconciled."
+    },
+    {
+      "name": "较场坝（露天空地上的“水八块”摊）",
+      "name_gloss": "Jiao Chang Ba, the open ground where shui ba kuai pots were set up",
+      "place_label": "Chongqing, 较场坝, Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "民国10年前（1920年代）",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "the quotation of the pre-war article, the sentence beginning 民国10年前是没有“毛肚火锅”这个名字的，只有较场坝……空地的露天摊子上有卖“水八块”的",
+      "status": "status not checked",
+      "note": "The article quoted says that before 民国10年 there was no name 毛肚火锅, only 较场坝 open-air stalls selling 水八块 from a tin pot of eight sections over a small stove, each diner taking one section, the price about one copper coin for eight slices of beef, hence 打钱. The customers are described as 苦力、流氓、江湖客. The report ties 水八块 to the 毛肚火锅 雏形."
+    },
+    {
+      "name": "较场口街边（马姓老妪的正宗毛肚火锅）",
+      "name_gloss": "the street of Jiao Chang Kou, a proper tripe hot pot run by a Ma-surname old woman",
+      "place_label": "Chongqing, 较场口, Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "抗战时期",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "para. 2, the closing sentence beginning 直到抗战时期，较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅",
+      "status": "status not checked",
+      "note": "The China Cuisine Association article carries a street-survival detail: through the 抗战时期 a Ma-surname old woman still ran a 专供应毛肚的正宗毛肚火锅 on the street at 较场口, selling 牛毛肚 by the 匹 at two 分 a strip. It is the later survival of the 宰房街 Ma line, and it is stated as 仍 — still."
+    },
+    {
+      "name": "八一路",
+      "name_gloss": "Bayi Road",
+      "place_label": "Chongqing, 八一路, Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "1946年",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "the sub-head 1946年的八一路 是重庆毛肚火锅的“大本营”, and the paragraph beginning 抗战胜利后的重庆，毛肚火锅更是司空见惯，不仅区域扩大，出现了炒房街、较场口、保安路、临江路等毛肚火锅“一条街”或“大本营”",
+      "status": "status not checked",
+      "note": "The 2023 newspaper article heads one section 1946年的八一路 是重庆毛肚火锅的“大本营” and says that after the war the 毛肚火锅 spread into street-long rows or strongholds — 炒房街、较场口、保安路、临江路 — with 炒房街 appearing in this source's spelling. The source documents the streets as 1940s hot-pot rows; it gives no evidence that any of them still trades."
+    },
+    {
+      "name": "炒房街、较场口、保安路、临江路（毛肚火锅“一条街”或“大本营”）",
+      "name_gloss": "the hot-pot street rows: Chao Fang Street, Jiao Chang Kou, Bao An Road, Lin Jiang Road",
+      "place_label": "Chongqing, Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "1946年（抗战胜利后）",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "the paragraph beginning 抗战胜利后的重庆，毛肚火锅更是司空见惯",
+      "status": "status not checked",
+      "note": "The same sentence names four streets that carried 毛肚火锅 rows after the war, and in the same passage lists the varieties then sold — 猪肉火锅、田鸡火锅、墨鱼火锅、香菌火锅、鲫鱼火锅、鱼生火锅、什锦火锅、菊花火锅以及羊肉火锅（涮羊肉）— with 1940s newspaper advertisements for 汉宫火锅、璇宫火锅、四五六火锅、夜光杯火锅及不醉无归火锅. The row records the streets as historical rows of shops, not as venues now."
+    },
+    {
+      "name": "朝天门等码头（船工、纤夫的“连锅闹”）",
+      "name_gloss": "the Chaotian Men and Jialing riverbank wharves, where boatmen cooked 连锅闹",
+      "place_label": "Chongqing, 朝天门 and the Jialing riverbank wharves",
+      "role": "early_recorded",
+      "years_label": "清末民初",
+      "source_id": "s01-difangzhi",
+      "source_locator": "para. 1, the sentence beginning 嘉陵江畔、朝天门等码头上的船工、纤夫以木船为家 and the closing 这即是重庆火锅的雏形",
+      "status": "status not checked",
+      "note": "The heritage volume places the prototype at the wharves: 船工、纤夫 living on wooden boats, cooking 垫舱菜 with 葱、姜、辣椒、花椒 in one pot — the 连锅闹 — which it calls 这即是重庆火锅的雏形. It is a wharf-labour community on the late-Qing/early-Republic river, and the pilot record carries this as a disputed origin account, not a proved birthplace."
+    },
+    {
+      "name": "嘉陵江和长江的交汇处（南岸过夜，翌日过江宰杀）",
+      "name_gloss": "the confluence of the Jialing and Yangtze, where cattle slept on the south bank and were driven across to be slaughtered",
+      "place_label": "Chongqing, the Jialing–Yangtze confluence, south bank and 下半城",
+      "role": "early_recorded",
+      "years_label": "1920年代",
+      "source_id": "s05-xinhua-2026",
+      "source_locator": "the paragraph beginning 重庆市火锅产业协会行业专家委员会委员林文郁介绍，重庆火锅起源于清末民初",
+      "status": "status not checked",
+      "note": "The 2026 Xinhua report quotes 林文郁 of the Chongqing Hot Pot Industry Association on the wharf community: with the Yangtze and Jialing busy, cattle and sheep came by water and were slaughtered, and 牛下水、牛油渣 became the cheap food of 码头工人、挑夫, who added 花椒、辣椒 to cover the smell. This states the origin as 清末民初 and is a told account by a named association expert, not a documentary date."
+    },
+    {
+      "name": "地下之城老火锅",
+      "name_gloss": "Underground City Old Hot Pot",
+      "place_label": "Chongqing, 两江新区 (air-raid shelter premises)",
+      "role": "long_standing",
+      "years_label": "2026年8月（in the current report）",
+      "source_id": "s05-xinhua-2026",
+      "source_locator": "the paragraph beginning 室外热浪滚滚，位于重庆两江新区的“地下之城老火锅”却自有一方清凉天地, with the caption 8月10日，在重庆市两江新区，外国游客在“地下之城老火锅”品尝火锅",
+      "status": "open as of 2026-08-21",
+      "status_source_id": "s05-xinhua-2026",
+      "status_checked_at": "2026-08-21",
+      "note": "A shop in a converted air-raid shelter: 开设于防空洞内, no air conditioning needed, the shelter holding about 25 °C, with 周末每天可接待食客超300桌. The Xinhua report of 2026-08-21 has a photographer's caption of foreign customers eating there on 8月10日, so the shop was trading in August 2026."
+    },
+    {
+      "name": "巴倒烫火锅",
+      "name_gloss": "Ba Dao Tang Hot Pot",
+      "place_label": "Chongqing, 南山 (mountain forest terraces)",
+      "role": "long_standing",
+      "years_label": "2026年8月（in the current report）",
+      "source_id": "s05-xinhua-2026",
+      "source_locator": "the paragraph beginning 在重庆南山，多家火锅店依山而建，以山林作为天然的纳凉屏障",
+      "status": "open as of 2026-08-21",
+      "status_source_id": "s05-xinhua-2026",
+      "status_checked_at": "2026-08-21",
+      "note": "A 山林火锅 — a shop built into the hillside with 梯坎沿山势向上延伸 and 火锅桌错落分布在山林间. The reporter walks into it, so it was trading when the Xinhua piece of 2026-08-21 was filed."
+    },
+    {
+      "name": "重庆市九龙坡区火锅博物馆（聂老博物馆）",
+      "name_gloss": "the Hot Pot Museum at Jiulongpo, Chongqing (Nie Lao's museum)",
+      "place_label": "Chongqing, 九龙坡区",
+      "role": "long_standing",
+      "years_label": "2015年11月（interview date）",
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "the opening paragraph, the sentence beginning 然而，在你享受饕餮美食的时候，关于火锅你又了解多少呢？记者日前走访了位于重庆市九龙坡区的火锅博物馆",
+      "status": "open as of 2016-07-16",
+      "status_source_id": "s04-chinanews-nieganru",
+      "status_checked_at": "2016-07-16",
+      "note": "A private museum of hot-pot vessels whose second floor is an exhibition on the origin and development of Chongqing hot pot, founded by 聂赣如, who had studied the culture for over 30 years; the article reports 馆内共收藏有火锅器皿600多件 and a 马记老正兴 tin pot among them. The visit is reported by Xinhua on 2016-07-16, which is the latest date this capture evidences; it is a current-evidence status only in the sense that a 2006-or-later source shows the museum open, and no later source in the pilot list confirms it still trades."
+    },
+    {
+      "name": "重庆幸勇原味老火锅店",
+      "name_gloss": "Xing Yong Yuan Wei Lao Hot Pot, Chongqing",
+      "place_label": "Chongqing, 幸勇原味老火锅店内",
+      "role": "long_standing",
+      "years_label": "2019年8月5日（field visit date）",
+      "source_id": "s19-minzuxuekan-xiaokunbing",
+      "source_locator": "footnote 4, the sentence beginning 根据田野访谈录音整理所得；访谈人：笔者，被访谈者：幸勇(重庆幸勇原味老火锅老板、厨师)，时间：2019年8月5日，地点：重庆幸勇原味老火锅店内",
+      "status": "open as of 2022-04-15",
+      "status_source_id": "s19-minzuxuekan-xiaokunbing",
+      "status_checked_at": "2022-04-15",
+      "note": "A named shop and its owner-chef: the 民族学刊 article's field interview with 幸勇, owner and chef of 幸勇原味老火锅, was conducted inside the shop on 2019年8月5日. The shop is cited as the place where the 麻 taste and its local attachment were discussed at first hand. The 2022 publication is later than the visit, so the evidence of it trading is at least as late as 2019."
+    },
+    {
+      "name": "川道拐（现长江大桥北桥头东侧下方）",
+      "name_gloss": "Chuandao Guai, now under the east side of the north bridgehead of the present Yangtze River Bridge",
+      "place_label": "Chongqing, 南纪门, under the Yangtze River Bridge north bridgehead",
+      "role": "early_recorded",
+      "years_label": "清末（至1936年）",
+      "source_id": "s23-technium-wan-dechsubha",
+      "source_locator": "the paragraph Another theory is that the Chongqing hotpot originated from a cattle slaughterhouse in the city center (the capture breaks this sentence across lines), with the clauses It is said that in the late Qing Dynasty, Chuandao Guai (川道拐), (later South Gate南纪门) in the urban area, had a slaughterhouse supplying beef for the Hui people(回民); To 1936, it developed into 16 cattle slaughterhouses and 3 sheep slaughterhouses; and Its specific location is under the east side of the north bridgehead of the present Yangtze River Bridge (长江大桥), and it no longer exists now due to the extension of the upper and lower roads (Deng 2009: 95)",
+      "status": "closed 1936",
+      "status_source_id": "s23-technium-wan-dechsubha",
+      "status_checked_at": "2022-01-01",
+      "note": "The English-language account of the slaughterhouse theory. It places a Hui beef slaughterhouse at 川道拐 (later 南纪门) in the late Qing, counts 16 cattle and 3 sheep slaughterhouses by 1936, and says the street's specific location is under the east side of the north bridgehead of the present Yangtze River Bridge and that it no longer exists now because of the extension of the upper and lower roads (Deng 2009: 95). The street is therefore recorded as closed, and the closure is stated by the source itself."
+    },
+    {
+      "name": "南纪门一带的回民宰坊街（牛、羊宰杀地）",
+      "name_gloss": "the Hui butchers' street at Nan Ji Men, where cattle and sheep were killed",
+      "place_label": "Chongqing, 南纪门 / 川道拐, Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "清末民初",
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "the interview section headed 重庆火锅最早起源于哪里？码头边的“水八块”, the sentences 由于重庆是嘉陵江和长江的交汇处，许多来自四川、贵州的牛羊大都顺江贩运到此并将牛羊赶至江边宰杀; and the quoted line “水八块”由拉船的纤夫捡起后洗净，投到用鹅卵石架起的铜锅里混煮",
+      "status": "status not checked",
+      "note": "The slaughterhouse row itself, told as the museum founder's account: cattle and sheep came down the river from Sichuan and Guizhou to the Jialing–Yangtze confluence and were killed at the river's edge; the traders took the meat, bone and hide, and what they discarded was the legendary 水八块. The fibresmen picked it up and boiled it in a copper pot set on 鹅卵石, adding 辣椒、花椒 against the damp. This capture spells the street 宰坊街; it gives no date for the street."
+    },
+    {
+      "name": "民国10年前只有较场坝……空地的露天摊子（“水八块”的最早记名场所）",
+      "name_gloss": "the open-air stalls of Jiao Chang Ba, the only place 水八块 was named before 民国10年",
+      "place_label": "Chongqing, 较场坝, Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "民国10年前",
+      "source_id": "s23-technium-wan-dechsubha",
+      "source_locator": "the passage There is a saying that Chongqing hotpot originated from “Eight Pieces of Water”(水八块) (the capture breaks this across lines), and the sentence In the streets of Chongqing, there is still a hotpot called Shuibakuai(The Chinese pronunciation of 水八块)",
+      "status": "status not checked",
+      "note": "The English account explains the two senses of 八块 — the form (a tin pot of eight grids, one for each diner, still seen in today's hot-pot restaurants) and the price (one copper coin for eight pieces) — and says that in Chongqing's streets there is still a hot pot called Shuibakuai, the Chinese pronunciation of 水八块. That 'still' is the source's own claim about a name surviving in use; it is recorded as the source's assertion, not as a verified present-day venue."
+    }
+  ],
+  "dish_anatomy_parts": [
+    {
+      "number": 1,
+      "component_ref": "pot_body",
+      "label": "Pot body (iron, then copper)",
+      "label_zh": "铁盆 / 赤铜小锅",
+      "x_pct": 19.81,
+      "y_pct": 41.0,
+      "what_it_does": "Holds the broth and holds the heat. It is the vessel the whole meal happens in: the diner's own food goes in, the broth is shared out of it, and the finished pieces come out of it. Because the pot sits directly over the stove, the pot is both the cooking vessel and the serving vessel - there is no transfer to a plate of cooked food.",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "para. beginning “麻辣火锅发源于重庆”, the sentences “食摊泥炉上砂锅里煮起麻辣牛油的卤汁” and “炉上置分格的大洋铁盆一只”; corroborated in the same article by “将分格铁盆换成了赤铜小锅”.",
+      "confidence": "HIGH",
+      "note": "The material changed over the dish's life and the sources carry both forms: the early divided basin was 洋铁 (galvanised iron) and was later replaced by a 赤铜 (copper) pot. The drawing shows a plain iron body."
+    },
+    {
+      "number": 2,
+      "component_ref": "pot_rim",
+      "label": "Pot rim",
+      "label_zh": "锅口",
+      "x_pct": 50.19,
+      "y_pct": 41.0,
+      "what_it_does": "The edge of the pot, and the line between the pot and the table. It is what the diner reaches across, and what the table opening is cut to match, so that the pot reads as part of the table rather than an object standing on it.",
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "the section headed “最早的重庆火锅怎么吃？需两根长凳叠坐”, the sentence “重庆最早的火锅桌中间并没有挖洞，锅是在一个炉灶上架起的，夹菜很不容易”.",
+      "confidence": "MEDIUM",
+      "note": "The rim's relationship to the table surface - level with it, or a little proud of it - is stated in s43-qiyi-taoling-xiaohuoguo, which is outside the pilot record's source list and so is not citable here. The pilot source list establishes the rim's role only as the edge the diner reaches across and that the table had to be cut for. corpus-only extension, not yet citable."
+    },
+    {
+      "number": 3,
+      "component_ref": "grid_walls",
+      "label": "Grid walls",
+      "label_zh": "格子",
+      "x_pct": 29.25,
+      "y_pct": 33.0,
+      "what_it_does": "The walls that divide the pot into cells. The division lets the pot hold several kinds of food at the same time without the foods meeting, and it lets a diner claim a cell as their own for the length of the meal. The earliest form was eight cells; the form that took over was the 井字格, now 九宫格, which the sources say was adopted because it was easier to make, held more people, and cooked more sensibly.",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "the sentences “文章说了，铁锅中放置的是八个格子，即重庆火锅的格子最早是八格” and “后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道。”",
+      "confidence": "HIGH",
+      "note": "What the cells divide - heat rather than flavour - is the corpus-only part, recorded in the gaps array."
+    },
+    {
+      "number": 4,
+      "component_ref": "cell_centre",
+      "label": "Centre cell",
+      "label_zh": "中间格",
+      "x_pct": 35.0,
+      "y_pct": 44.0,
+      "what_it_does": "The cell in the middle of the pot, and the one a diner takes who wants a claim of their own and a share of the pot's centre. It is drawn separately because the grid is not decorative: the cells are not identical, and the middle of the pot is the part of it that behaves differently.",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "the sentence “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。”",
+      "confidence": "MEDIUM",
+      "note": "That the centre cell is the hottest and the corners the coolest, and that this is why the grid is divided that way, is stated in s39-sdnews-jiugongge, outside the pilot record's source list. The pilot source list establishes that a diner 自选一格 and that the cells differ; the heat gradient is a corpus-only extension, not yet citable."
+    },
+    {
+      "number": 5,
+      "component_ref": "cell_middle",
+      "label": "Middle cells",
+      "label_zh": "中间格",
+      "x_pct": 26.38,
+      "y_pct": 51.0,
+      "what_it_does": "The cells between the centre and the corners. They are the everyday cells of the pot: the ones a diner works in while the meal runs, holding the pieces that are neither urgent nor slow.",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "the sentence “后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道。”",
+      "confidence": "MEDIUM",
+      "note": "The heat ranking of the cells - centre, cross, corners - is corpus-only (s39-sdnews-jiugongge). The pilot source list establishes the grid and that it was adopted for being easier to make and to hold more people; the ranking of the cells is a corpus-only extension, not yet citable."
+    },
+    {
+      "number": 6,
+      "component_ref": "cell_corner",
+      "label": "Corner cell",
+      "label_zh": "四角格",
+      "x_pct": 44.38,
+      "y_pct": 61.2,
+      "what_it_does": "The cells at the pot's corners, furthest from its centre and the last to feel the fire. They are the quiet cells of the pot, and they are the ones that make the grid worth having: the pot offers more than one kind of cooking at once, and the diner chooses.",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "the sentence “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。”",
+      "confidence": "MEDIUM",
+      "note": "The corner cell's gentleness with the fire is corpus-only (s39-sdnews-jiugongge). The pilot source list establishes the grid, the diner's choice of a cell, and that the diner counts what they ate; the heat ranking is a corpus-only extension, not yet citable."
+    },
+    {
+      "number": 7,
+      "component_ref": "divider_hole",
+      "label": "Hole in a divider",
+      "label_zh": "漏眼",
+      "x_pct": 40.75,
+      "y_pct": 57.6,
+      "what_it_does": "One of the small holes punched through a divider wall. The cells are not sealed boxes: each one is pierced, so the broth passes between them and what cooks in one cell is in the same broth as what cooks in the next. This is the 汤通 half of the marker, and it is why the diagram draws the dividers as perforated rather than solid.",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "the sentence “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。”",
+      "confidence": "MEDIUM",
+      "note": "The pilot source list establishes that the pot is divided into cells and that a diner works in one of them; it does not describe the holes. The holes themselves - 漏眼相通 - are stated in s39-sdnews-jiugongge: “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。” That capture is outside the pilot record's source list, so the hole is drawn here on the strength of the corpus capture and flagged in the gaps array, not asserted on the strength of the pilot source. corpus-only extension, not yet citable."
+    },
+    {
+      "number": 8,
+      "component_ref": "stove",
+      "label": "Stove below the pot (泥炉)",
+      "label_zh": "泥炉",
+      "x_pct": 20.7,
+      "y_pct": 65.16,
+      "what_it_does": "Supplies the heat, and it sits below the pot rather than beside it. The pot is set over it and the fire reaches the pot from underneath, which is what makes the pot's centre behave differently from its edges and what gives the grid its point. In the earliest form the stove was a 泥炉 standing on the peddler's shoulder-pole, and it stayed a 泥炉 when the dish moved into the restaurant.",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "the sentence “食摊泥炉上砂锅里煮起麻辣牛油的卤汁”; corroborated by s07-3gmuseum-huoguo: “泥炉依然，只是将分格铁盆换成了赤铜小锅”.",
+      "confidence": "HIGH",
+      "note": "The fuels the stove ran on, and the move to a table with the stove in a hole under it, are corpus-only (s43-qiyi-taoling-xiaohuoguo). The pilot source list establishes the 泥炉 and the 炉 the divided basin sat on. corpus-only extension, not yet citable."
+    },
+    {
+      "number": 9,
+      "component_ref": "table_opening",
+      "label": "Table opening the pot sits in",
+      "label_zh": "桌子挖洞",
+      "x_pct": 48.2,
+      "y_pct": 72.0,
+      "what_it_does": "The hole cut in the middle of the table so that the stove and the pot can sit below the diners' hands. It is the answer to a problem the earlier stall did not have: with the pot on a separate stove the diner had to reach across to a stove at a different height, and the earliest form of the meal needed a second stool stacked on the first before anyone could comfortably reach the food.",
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "the section headed “最早的重庆火锅怎么吃？需两根长凳叠坐”, the sentences “重庆最早的火锅桌中间并没有挖洞，锅是在一个炉灶上架起的，夹菜很不容易” and “人们就在矮长凳子上再叠加一个矮长凳，这样既方便又美观。”",
+      "confidence": "HIGH"
+    },
+    {
+      "number": 10,
+      "component_ref": "oil_dish",
+      "label": "Oil dish (油碟)",
+      "label_zh": "油碟 / 味碟",
+      "x_pct": 81.25,
+      "y_pct": 15.6,
+      "what_it_does": "The diner's own small dish, kept at their own place at the table, that receives the piece of food after it comes out of the broth. It is where the diner adjusts the finished piece to their own taste, and it is the point at which the shared pot becomes personal. The sources describe a whole family of them - 清油碟、麻油碟、干油碟、蒜油碟、茶油碟、蛋清碟 - so the dish is not one fixed object but a set of possible bases.",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "the paragraph beginning “近年来，又出现了啤酒风味、酸菜风味以及海鲜风味等味型”, the sentence “附属重庆火锅的味碟也很多，可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成，将烫好的菜品蘸着吃，既调和滋味，又降火生津。”",
+      "confidence": "HIGH",
+      "note": "Corroborated by s01-difangzhi: 调味则出现了清油碟、麻油碟、干油碟、蒜油碟、茶油碟、蛋清碟等; and by s16-meiweisichuan: 在四川把沾酱称做「油碟」. The word 油碟 is the Sichuan name for the dipping sauce and the sources say so directly, so the label keeps it."
+    },
+    {
+      "number": 11,
+      "component_ref": "oil_dish_contents",
+      "label": "Sesame oil + garlic + coriander",
+      "label_zh": "香油 · 蒜泥 · 香菜",
+      "x_pct": 79.38,
+      "y_pct": 25.4,
+      "what_it_does": "What the oil dish holds. Its base is 香油 (sesame oil), with 蒜泥 (minced garlic) and 香菜 (coriander) added to it, and the diner mixes it to their own liking - the sources are explicit that the result is a bowl that belongs to the diner alone. It is a fragrant oil rather than a hot sauce, and it is what the piece of food is dressed in after it leaves the broth.",
+      "source_id": "s16-meiweisichuan",
+      "source_locator": "the sentences “在四川把沾酱称做「油碟」” and “芝麻油做为底料，再在其中将以下调料按个人喜好放入，做成一碗属于自己独一无二的油碟。”",
+      "confidence": "MEDIUM",
+      "note": "The 成语-level claim that the classic Chongqing oil dish is 香油 and not 芝麻酱 rests on s16 (sesame oil as the base) and on s61-qiyi-huoguo-nianwei (金黄的香油、雪白的蒜泥), which is outside the pilot record's source list. The pilot source list carries the sesame-oil base in s16, and a sesame-paste-and-garlic mix in s03 and s07 (一碟只是芝麻酱和蒜泥的调和) - so both dips are attested in the pilot sources, as different forms of the same dish rather than as one fixed recipe. The drawing shows the 香油 form. corpus-only extension, not yet citable."
+    },
+    {
+      "number": 12,
+      "component_ref": "raw_slice_plates",
+      "label": "Plates of raw slices",
+      "label_zh": "碟子里的生片",
+      "x_pct": 85.88,
+      "y_pct": 65.8,
+      "what_it_does": "The small plates of uncooked slices that sit at the diner's place before anything is cooked. They are the input side of the meal: the diner takes a slice from the plate and puts it into the pot. The plate empties over the course of the meal rather than being refilled at the table, and the number of plates - 生切成薄片摆在几个菜品不同的碟子里 - is itself a marker of what the meal is.",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "the sentences “生切成薄片摆在几个菜品不同的碟子里” and “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。吃后按空碟子计价。”",
+      "confidence": "HIGH",
+      "note": "Corroborated by s02-cqcb-linwenyu: 将碟子里的一块块生牛肉片. The sources describe plates, not a basket: 菜篮 appears in the corpus only in restaurant-service contexts, never as a table object of this dish, so no basket is drawn."
+    },
+    {
+      "number": 13,
+      "component_ref": "shared_broth",
+      "label": "One broth, shared by every cell",
+      "label_zh": "一锅汤",
+      "x_pct": 43.62,
+      "y_pct": 34.8,
+      "what_it_does": "The single broth that fills the pot and that every cell sits in. Each diner's food cooks in the same broth, so the dish is one pot of one broth and not a set of separate dishes sharing a table. This is what makes the compartments a convenience rather than a division of the food, and it is the half of the marker that says 汤通 - the broth communicates.",
+      "source_id": "s07-3gmuseum-huoguo",
+      "source_locator": "the paragraph beginning “真正的重庆毛肚火锅出现于民国十五年(1926年)前后”, the sentence “他们用牛油、辣椒、花椒等佐料熬成一锅汤，将毛肚漂白洗净，去梗，作为主要菜品，顾客来了，点一份毛肚，给一碟芝麻酱和蒜泥的调和，且烫且吃。”",
+      "confidence": "MEDIUM",
+      "note": "The pilot source list establishes the one broth - 一锅汤, and the single 卤汁 in the divided basin in s03. What it does not establish is that the broth passes between the cells: 漏眼相通 and the full 底同火不同，汤通油不通 are in s39-sdnews-jiugongge and s41-jiemian-jiugongge, outside the pilot record's source list. Recorded in the gaps array. corpus-only extension, not yet citable."
+    },
+    {
+      "number": 14,
+      "component_ref": "cell_communication",
+      "label": "Holes: the cells communicate",
+      "label_zh": "漏眼相通",
+      "x_pct": 25.62,
+      "y_pct": 56.9,
+      "what_it_does": "The holes as a system rather than one hole. They are what turn nine compartments into one pot: the broth is continuous through them, so a diner's cell is a place in a shared broth and not a separate little dish. Without them the grid would be a set of sealed pots and the marker ‘one pot of one broth’ would be false.",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "the sentence “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。”",
+      "confidence": "MEDIUM",
+      "note": "The pilot source list establishes that the pot is divided into cells, that a diner works in one of them, and that there is one broth (s07). It does not describe the holes. 漏眼相通 is stated in s39-sdnews-jiugongge: “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。” - outside the pilot record's source list, so the holes are drawn on the strength of the corpus capture and flagged in the gaps array, not asserted on the strength of the pilot source. corpus-only extension, not yet citable."
+    },
+    {
+      "number": 15,
+      "component_ref": "diners",
+      "label": "Diners around one pot",
+      "label_zh": "围炉而坐",
+      "x_pct": 11.75,
+      "y_pct": 48.0,
+      "what_it_does": "The people around the pot, and the reason the pot is shaped the way it is. They sit close enough to share one broth and one set of dividers, and each of them takes a cell for the length of the meal - 各人认定一格 - so the grid is a way of sharing a pot between strangers and friends, and the pot is the thing that makes them a table. The sources make the point directly: 火锅，有火有锅，还要有人围着火锅吃东西，这才叫火锅.",
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "the paragraph beginning “三五好友，围炉而坐，烫着小酒，聊着天”, the sentence “火锅，有火有锅，还要有人围着火锅吃东西，这才叫火锅。光有前两者，并不能完全称之为火锅。”",
+      "confidence": "HIGH",
+      "note": "Corroborated by s01-difangzhi: “亲朋好友可以围炉而坐，在热辣的气氛中开怀畅叙，其乐融融。” and by s02-cqcb-linwenyu: “周围坐着三五个人，各人占有一格地方”."
+    }
+  ],
+  "dish_journey_name_forms": [
+    {
+      "name": "重庆火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s01-difangzhi",
+      "locator": "the article title 【重庆非遗】重庆火锅, and para. 4, the sentence beginning 重庆火锅自开始将辣椒、花椒作为基本调味品之后",
+      "note": "The primary endonym, carried forward with the pilot's own attribution (pilot: source_ids s01-difangzhi, s03-ccas-renminwang, s08-cq-whlyw). The heritage volume also names the dish's own distinctive act — it separates Chongqing hot pot from the northern type by what is in the broth, not by how it is eaten: 最大的区别不在于吃法，而在于对锅底的改造. The municipal Culture and Tourism Commission entry (s08-cq-whlyw, 2024-11-11) opens 重庆火锅，又称麻辣火锅或毛肚火锅 and records 2016年被评为重庆十大文化符号之首."
+    },
+    {
+      "name": "重庆火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s03-ccas-renminwang",
+      "locator": "the article title 重庆火锅的起源特色, and the opening sentence 代表重庆饮食文化特色的重庆火锅以其独特的风味和吃法",
+      "note": "The pilot records this endonym with source_ids s01-difangzhi, s03-ccas-renminwang and s08-cq-whlyw; this row carries the pilot's s03 attribution, which the same article also ties to the dish's origin account (s03-ccas-renminwang). The 2015-06-01 article is the corpus's oldest surviving statement of the dish's name and character, and it is where the pilot's origin chapter also draws from."
+    },
+    {
+      "name": "重庆火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s08-cq-whlyw",
+      "locator": "the article title 重庆火锅, and the opening sentence 重庆火锅，又称麻辣火锅或毛肚火锅，堪称火锅王者，有鸳鸯锅、红汤锅，分为微辣、中辣、特辣等味型",
+      "note": "The pilot records this endonym with source_ids s01-difangzhi, s03-ccas-renminwang and s08-cq-whlyw; this row carries the pilot's s08 attribution. The same sentence is the source of the 鸳鸯火锅 row below. This 2024-11-11 municipal page is also the source of the 明末清初 competing origin date, carried as a story rather than as a form."
+    },
+    {
+      "name": "麻辣火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s01-difangzhi",
+      "locator": "para. 3, the sentence beginning 火锅汤底也由传统的麻辣火锅发展到清汤火锅、鸳鸯火锅",
+      "note": "Carried forward with the pilot's own attribution (pilot: source_ids s01-difangzhi, s08-cq-whlyw). s01 treats 麻辣火锅 as the older base form that other broths developed out of: 由传统的麻辣火锅发展到清汤火锅、鸳鸯火锅、海鲜锅、药膳锅、全牛锅、全羊锅、鱼头锅、鸭火锅、鸡火锅、山珍锅、粥底锅和冷火锅等，品种达百余种. The City magazine (s09-cng-lanyong) notes the naming is external as much as internal: 外省人往往将重庆火锅称为麻辣火锅."
+    },
+    {
+      "name": "麻辣火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s08-cq-whlyw",
+      "locator": "the opening sentence 重庆火锅，又称麻辣火锅或毛肚火锅，堪称火锅王者",
+      "note": "The pilot records this endonym with source_ids s01-difangzhi and s08-cq-whlyw; this row carries the pilot's s08 attribution. In this source 麻辣火锅 is a synonym of 重庆火锅 rather than a separate dish — it names the same pot. The s01 row above gives the opposite direction (麻辣火锅 as the base broth that other broths developed out of)."
+    },
+    {
+      "name": "毛肚火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名；民国10年前（1920年代）尚未有此名",
+      "date_precision": "unknown",
+      "source_id": "s01-difangzhi",
+      "locator": "the title 重庆非遗 and para. 4, the sentence beginning 早期火锅菜品主要是牛毛肚、猪黄喉、鸭肠、牛血旺等; the name itself is the subject of the 重庆市文化和旅游发展委员会 entry, s08-cq-whlyw, which reads 重庆火锅，又称麻辣火锅或毛肚火锅",
+      "note": "Carried forward with the pilot's own attribution (pilot: source_ids s01-difangzhi, s03-ccas-renminwang). The name is not the oldest form of the dish: s02-cqcb-linwenyu quotes the pre-war article that says 民国10年前是没有“毛肚火锅”这个名字的，只有较场坝……空地的露天摊子上有卖“水八块”的. Its basis is the obligatory item — the pot was named for the tripe it could not do without, and 重庆 became the name for the whole pot (s03-ccas-renminwang, para. 2: 这据说，这就是重庆毛肚火锅的起源和得名)."
+    },
+    {
+      "name": "毛肚火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s03-ccas-renminwang",
+      "locator": "the sentence 麻辣火锅发源于重庆。大约是在清道光年间，重庆的筵席上才开始有了毛肚火锅。毛肚火锅的起源和由来，说法不一",
+      "note": "The pilot records this endonym with source_ids s01-difangzhi and s03-ccas-renminwang; this row carries the pilot's s03 attribution. The source itself marks the derivation as open — 说法不一 — and gives 清道光年间 as the date it associates with the name's first appearance on a banquet table, which is the same 清道光年间 belief that s09-cng-lanyong rejects for want of documents."
+    },
+    {
+      "name": "毛肚火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the dish's current name）",
+      "date_precision": "unknown",
+      "source_id": "s08-cq-whlyw",
+      "locator": "the opening sentence 重庆火锅，又称麻辣火锅或毛肚火锅，堪称火锅王者",
+      "note": "Carried as an additional attestation of the pilot's primary endonym 重庆火锅: this municipal page names 毛肚火锅 as one of the three names the dish goes by. The name is a modern current name, not a historical one; the s02 rows below date the older forms (水八块, 毛肚子) against it."
+    },
+    {
+      "name": "水八块",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "清末民初至民国（street name; recorded 1942）",
+      "date_precision": "unknown",
+      "source_id": "s03-ccas-renminwang",
+      "locator": "para. 2, the sentence beginning 据老街坊说：毛肚火锅起源于清末民初，重庆码头和街边下力人吃的廉价实惠的街头大众饮食摊上的“水八块”",
+      "note": "Carried forward with the pilot's own attribution (pilot: source_ids s03-ccas-renminwang, s20-nanningzhiye-liaoxinyue). The name records both the eight-section pot and the price — 一个铜板八片牛肉 — and the dish's origin story follows it: 食摊泥炉上砂锅里煮起麻辣牛油的卤汁，食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃. The pilot records that the record model has no statement predicate for a street form, so the fact is carried in the name row rather than as prose."
+    },
+    {
+      "name": "水八块",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "民国10年前（before c.1921）",
+      "date_precision": "unknown",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the quotation of the pre-war article, the sentence beginning 民国10年前是没有“毛肚火锅”这个名字的，只有较场坝……空地的露天摊子上有卖“水八块”的",
+      "note": "A second, independent attestation of the street name, with the price explained: 价格大约为一个铜板八片牛肉，所以称“水八块”. The account also records the informal synonym 打钱 — customers paid by counting the copper coins — and the pot's construction: 用洋铁制一个有八格的锅，下面生小炉灶."
+    },
+    {
+      "name": "水八块",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "1942年夏（the article 《水八块》）",
+      "date_precision": "year",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the quotation of the 1942 summer article 《水八块》: 在街头巷尾，小火炉上放着一个铁锅子，分做八格，里面熬着一些卤汁，很有些像毛肚火锅。周围坐着三五个人，各人占有一格地方，将碟子里的一块块生牛肉片、猪杂碎，放在里面烫着吃，俗称为水八块",
+      "note": "The earliest dated attestation of the name as a printed article title. The same passage is the record that the pot had eight sections at first — 铁锅中放置的是八个格子，即重庆火锅的格子最早是八格 — and that the later grid was adopted because it was easier to make and to seat more guests: 井字格（现九宫格）."
+    },
+    {
+      "name": "Shuibakuai",
+      "language": "en",
+      "script": "Latin",
+      "date_label": "现用（the source says the name is still heard）",
+      "date_precision": "unknown",
+      "source_id": "s23-technium-wan-dechsubha",
+      "locator": "the passage There is a saying that Chongqing hotpot originated from “Eight Pieces of Water”(水八块) (the capture breaks this across lines), and the sentence In the streets of Chongqing, there is still a hotpot called Shuibakuai(The Chinese pronunciation of 水八块)",
+      "note": "The romanization the English-language study uses for 水八块. The source itself glosses it as The Chinese pronunciation of 水八块 and says the pot is still seen in today's hot-pot restaurants and the name still heard in Chongqing's streets — a modern usage claim, not an attestation of a historical name, and it is the source's own assertion rather than a verified present-day survey."
+    },
+    {
+      "name": "Chongqing hotpot",
+      "language": "en",
+      "script": "Latin",
+      "date_label": "2022（the study's publication）",
+      "date_precision": "year",
+      "source_id": "s23-technium-wan-dechsubha",
+      "locator": "the article title A Discussion on Chongqing Hotpot and Thumb Fight, and the running text throughout, e.g. the sentence Another theory is that the Chongqing hotpot originated from a cattle slaughterhouse in the city center",
+      "note": "The English form the 2022 Technium study uses throughout, with the compound written as one word (hotpot) rather than two. The pilot record filed 'Chongqing hot pot' as an exonym with sources s18/s22/s23; this capture attests the one-word spelling, so the two-word spelling of the pilot's name row is not separately attested by it. s18-nongyekaogu-wangmeng carries no Chongqing hot pot string at all — the exact-string count for 'chongqing' in that capture is 0."
+    },
+    {
+      "name": "Sichuan-Chongqing hot pot",
+      "language": "en",
+      "script": "Latin",
+      "date_label": "2026（the study's acceptance year）",
+      "date_precision": "year",
+      "source_id": "s22-hsscom-tang-ma",
+      "locator": "the article title The branding of Sichuan-Chongqing hot pot in foodscape: semiotic dissemination and translanguaging practices, and the abstract, the sentence As a category of spicy hot pot, Sichuan-Chongqing hot pot (SCH) is becoming increasingly popular in China and around the world",
+      "note": "The form the 2026 branding study uses, and the one the pilot's 'Chongqing hot pot' exonym row was resting on in part. This capture contains no 'mala hot pot' and no bare 'Chongqing hot pot' (exact-string counts are 0 for 'mala' and for the two-word phrase); it writes the two-word form only inside the compound 'Sichuan-Chongqing hot pot'. The study also uses the abbreviation SCH and calls the category a spicy hot pot based on beef tallow or canola oil with chilies, peppercorns and onions."
+    },
+    {
+      "name": "红汤火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "民国十五年前后（约1926年）",
+      "date_precision": "unknown",
+      "source_id": "s03-ccas-renminwang",
+      "locator": "para. 2, the sentence beginning 有马氏兄弟廉价收购不易售出的牛毛肚和血旺，在下宰房街开了一家以毛肚为主要菜品仿市井“水八块”的制作和吃法的红汤毛肚火锅馆",
+      "note": "The kind of pot the Ma brothers' shop was said to run: a 红汤毛肚火锅馆. The colour term 红汤 is the source's own, not the modern split into 红汤锅 and 清汤锅 that s01-difangzhi lists. The pilot's dispute about the 1926 date is carried in depth-stories.json."
+    },
+    {
+      "name": "红汤火锅、红油火锅、山城火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the current names）",
+      "date_precision": "unknown",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the opening paragraph, the sentence beginning 麻辣火锅，最早叫毛肚火锅，是“一种又辣又麻又咸的卤汁”（李劼人语）的火锅。它起源于重庆，也称红汤火锅、红油火锅、山城火锅及重庆火锅",
+      "note": "A list of the names the dish goes by in Chongqing, given by the 2023 newspaper article: 麻辣火锅, 最早叫毛肚火锅, and also 红汤火锅, 红油火锅, 山城火锅 and 重庆火锅. These are present-day and commercial names, attested as such; none of them is dated."
+    },
+    {
+      "name": "火炉子",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "清末民初至民国（street form）",
+      "date_precision": "unknown",
+      "source_id": "s03-ccas-renminwang",
+      "locator": "para. 2, the sentence beginning 食摊泥炉上砂锅里煮起麻辣牛油的卤汁，食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃",
+      "note": "The name the street pot itself went by, from the clay stove it was cooked on: 食摊泥炉上砂锅里煮起麻辣牛油的卤汁. The same source records the pot being called 连锅闹 in the wharf version and the divided tin box on the shoulder pole as 分格的洋铁盒."
+    },
+    {
+      "name": "打钱",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "民国10年前（before c.1921）",
+      "date_precision": "unknown",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the quotation of the pre-war article, the sentence beginning 摊子老板一面切肉，一面用制钱计算顾主吃菜的数目，吃完付钱时，只要一看记账的制钱是多少便可一目了然，所以吃“水八块”又称“打钱”",
+      "note": "The counting-out name for the same street pot: because the price was a copper coin for eight slices and the stallholder tallied the coins, eating 水八块 was also called 打钱. It names the manner of settling, not a separate dish."
+    },
+    {
+      "name": "毛肚子",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "1938年夏（the article 《毛肚子》）",
+      "date_precision": "year",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the quotation of the 1938 summer article 《毛肚子——重庆食品介绍之七》, the sentence 老实说，“毛肚子”在本地成为一种特殊的食品，至今还不过十年的历史",
+      "note": "The 下江人 name for the dish, as the 1938 article puts it: 毛肚子是下江人的说法，即毛肚火锅. The article dates the local form of the food at not much more than ten years, i.e. the late 1920s, and describes the blanching of the tripe and the dip."
+    },
+    {
+      "name": "九宫格",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "1949年后（later than the eight-section pot）",
+      "date_precision": "unknown",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the sentence beginning 后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道",
+      "note": "The name of the pot's later grid, given in the source as the present form of the earlier 井字格: the eight sections were replaced because the new grid was easier to make and to seat more guests. The row records the name and its stated relative date — the source says only that it came later than the eight-grid pot, not when."
+    },
+    {
+      "name": "鸳鸯火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现名（the current name）",
+      "date_precision": "unknown",
+      "source_id": "s08-cq-whlyw",
+      "locator": "the opening sentence 重庆火锅，又称麻辣火锅或毛肚火锅，堪称火锅王者，有鸳鸯锅、红汤锅，分为微辣、中辣、特辣等味型",
+      "note": "The split-pot variant's name, attested by the Chongqing Culture and Tourism Commission entry of 2024-11-11. The same entry gives the heat grades 微辣、中辣、特辣 — the pilot records that the record model has no field for a heat level, so the grades are named here in the note rather than written as prose."
+    },
+    {
+      "name": "鸳鸯火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "民国十五年前后至1930年代（the 1930s）",
+      "date_precision": "unknown",
+      "source_id": "s01-difangzhi",
+      "locator": "para. 3, the sentence beginning 火锅汤底也由传统的麻辣火锅发展到清汤火锅、鸳鸯火锅、海鲜锅、药膳锅",
+      "note": "The heritage volume lists 鸳鸯火锅 among the broths the dish developed into, alongside 清汤火锅 and the rest of the 百余种 varieties. It is not dated there beyond the dish's own 百余年 span, so the date_label reflects the volume's general period rather than a dated attestation."
+    },
+    {
+      "name": "老火锅",
+      "language": "zh",
+      "script": "Hans",
+      "date_label": "现用（modern usage）",
+      "date_precision": "unknown",
+      "source_id": "s09-cng-lanyong",
+      "locator": "the paragraph beginning 每个城市都有一种味道, the sentence beginning 如果我们来到重庆这座山城时，可能在街头巷尾，入鼻贯面的更多是一股股牛油香辣相兼的老火锅味道",
+      "note": "A modern usage only: the City magazine's 2017 travel feature calls what the streets smell of 一股股牛油香辣相兼的老火锅味道. It is not presented as a historical name for the dish and the source does not date it; the row records it as present-day usage."
+    }
+  ],
+  "dish_journey_stories": [
+    {
+      "claim": "The dish began with the wharf labour of the late Qing and early Republic: boatmen and porters on the Chongqing riverbank gathered around a stove with an iron pot of marinade and boiling mixed vegetables, which is the original form of the pot.",
+      "attributed_to": "郭同耀《重庆民俗概观》, as reported by Wan Yuhang and Dechsubha Temjen in the 2022 Technium study",
+      "attribution_kind": "secondary",
+      "status": "disputed",
+      "source_id": "s23-technium-wan-dechsubha",
+      "locator": "the passage In his book, An Overview of Chongqing Folk Customs(重庆民俗概观), Guo Tongyao(郭同耀) pointed out that the dockworkers on the Chongqing Riverside, in the late Qing Dynasty and the early Republic of China, gathered around a stove (the capture breaks this across lines)",
+      "note": "Disputed: the same study calls the birthplace inconclusive and lists the Luzhou, Zigong and slaughterhouse accounts beside it, and the pilot record carries this account as a disputed context claim, not a proved birthplace. The municipal heritage volume (s01-difangzhi) tells the same story in its own words for the 嘉陵江畔、朝天门 wharves — 船工、纤夫 cooking 连锅闹 — and the 2026 Xinhua report (s05-xinhua-2026) has the association's 林文郁 placing the origin in 清末民初 among 码头工人、挑夫. Wharf labour is well attested as the dish's social beginning; what it does not establish is the dish's first appearance, and the sources that date the dish itself point elsewhere."
+    },
+    {
+      "claim": "Before the name 毛肚火锅 existed, the pot was sold on the street at 较场坝 as 水八块 — eight sections in a tin pot over a small stove, about one copper coin for eight slices of beef, paid by counting the coins.",
+      "attributed_to": "the pre-war Chongqing newspaper article quoted at length in 林文郁's 重庆晨报 piece of 2023-04-22",
+      "attribution_kind": "published",
+      "status": "disputed",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the quotation beginning 民国10年前是没有“毛肚火锅”这个名字的，只有较场坝……空地的露天摊子上有卖“水八块”的",
+      "note": "Disputed in the sense that the source it rests on is a later newspaper's quotation of an earlier article rather than the earlier printing itself, and the origin period is contested across the corpus: s03-ccas-renminwang dates the same street form to 清末民初, s09-cng-lanyong puts the wharf-labour version in the 清末民初 too, and s23-technium-wan-dechsubha cites a Qing-period Luzhou origin and a Zigong origin in its place. The pilot record's own chapters date this ch3 to the late 19th century with confidence \"possible\" and note that the start is disputed."
+    },
+    {
+      "claim": "The dish's first restaurant came in 民国十五年（公元1926年）, when the Ma brothers of 宰房街 (今南纪门城内一带) formally took the pot into a restaurant, so that the form of the dish moved 经由担上、摊上进而到了桌上.",
+      "attributed_to": "重庆市文化和旅游发展委员会, 《地方志》 entry 【重庆非遗】重庆火锅, 2024-12-19",
+      "attribution_kind": "published",
+      "status": "disputed",
+      "source_id": "s01-difangzhi",
+      "locator": "para. 2, the sentence beginning 民国十五年（公元1926年），宰房街（今南纪门城内一带）的马氏兄弟正式把火锅经营进饭店",
+      "note": "Disputed, and the pilot record's second dispute entry says exactly this: the move from the street into a restaurant is dated 1926 by the municipal heritage volume and the museum, and 1934 in the 1947 essay; both are recorded and neither is asserted. The conflict is with the 民国23年（1934年） date of the 1947 and 1948 essays (s02-cqcb-linwenyu), carried in the row below. A further, smaller conflict sits inside the 1926 account itself: s07-3gmuseum-huoguo says the two founders were 回民兄弟 (Hui Muslim brothers), while s01, s03 and s04 say 马氏兄弟 or 马氏 without that detail."
+    },
+    {
+      "claim": "The restaurant move came in 民国23年（1934年）, not 1926: the shoulder-pole stall became a small restaurant in the walled city, the 担头 moving to the 桌上, the divided tin basin replaced by a copper pot, and the 卤汁 moved to the table.",
+      "attributed_to": "李劼人 (pen name 夌乐), in 《毛肚火锅也滥觞于劳苦大众》, 《四川时报》副刊, 1947, repeated in 《漫谈中国人之衣食住行》, 《风土什志》, September 1948",
+      "attribution_kind": "published",
+      "status": "disputed",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the 1947 《四川时报》 quotation of 李劼人《毛肚火锅也滥觞于劳苦大众》（谈中国人的食之二）, the sentence 直到民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上; and the 1948 《风土什志》 wording 直到民国23年，重庆城内才有一家小饭店将它高尚化了，从担头移到桌上",
+      "note": "Disputed against the 1926 date carried in the row above, and the pilot record's gap note says the two are not reconciled and both are carried, each marked as an account. The 1947 essay is the earliest of the two attestations and is the earliest source in the corpus with a named witness: it is also the source that dates the 毛肚火锅 to 重庆对岸之江北, while the 1926 account puts the origin at 宰房街 in 南半城 — a geographic as well as a chronological disagreement."
+    },
+    {
+      "claim": "The dish's birthplace is the slaughterhouse street in the city centre: in the late Qing the area at 川道拐 (later 南纪门) had a slaughterhouse supplying beef for the Hui, by 1936 there were 16 cattle and 3 sheep slaughterhouses, and discerning stall owners set up the first simple hot-pot restaurants there for coolies and the poor.",
+      "attributed_to": "Wan Yuhang and Dechsubha Temjen, A Discussion on Chongqing Hotpot and Thumb Fight, Technium Social Sciences Journal 32 (2022), citing Deng, X. (2009), 'Chongqing hotpot and the municipality's urban culture', 重庆社会科学, 06, 94-98, as cited by Wan Yuhang and Dechsubha Temjen",
+      "attribution_kind": "published",
+      "status": "disputed",
+      "source_id": "s23-technium-wan-dechsubha",
+      "locator": "the paragraph Another theory is that the Chongqing hotpot originated from a cattle slaughterhouse in the city center (the capture breaks this sentence across lines)",
+      "note": "Disputed: the source introduces it with Another theory and closes the section by saying that from the current research results on the origin of the Chongqing hotpot, the birthplace of the Chongqing hotpot is still inconclusive. The same story is told in Chinese by s01-difangzhi (宰房街, 马氏兄弟, 1926), s03-ccas-renminwang (下宰房街, 南纪门, 民国十五年前后), s04-chinanews-nieganru (南纪门川道拐回民马氏开了一家宰坊街; 马记老正兴) and s09-cng-lanyong (1926年前后下半城南纪门的宰房街仿市井“水八块”的红汤毛肚火锅馆). It is carried separately from the 1926 Ma-brothers row because it is the location and the theory, not the shop."
+    },
+    {
+      "claim": "The hot pot came out of the northern hot pot: a street vendor grafted the boatmen's way of cooking onto the northern method of blanching in a pot, and carried it on a shoulder pole along the streets, cooking cheap 牛下水 and 牛油渣 in a 麻辣卤汁.",
+      "attributed_to": "重庆市文化和旅游发展委员会, 《地方志》 entry 【重庆非遗】重庆火锅, 2024-12-19",
+      "attribution_kind": "published",
+      "status": "told",
+      "source_id": "s01-difangzhi",
+      "locator": "para. 2, the sentence beginning 民国初，随着城市人口增加和商贸活动频繁，餐饮业开始逐渐发展。有小贩将船工的这种吃法与北方火锅涮煮的方法嫁接起来",
+      "note": "Told, not disputed: no pilot source carries a competing derivation, and the source's own framing is limited — it describes the technique of blanching being grafted onto the boatmen's cooking, which is a claim about method, not about where the dish came from. The heritage volume is explicit that what separates the dish from the northern type is not the eating method but the broth: 最大的区别不在于吃法，而在于对锅底的改造，即在汤卤中添加了除湿祛寒的辣椒、花椒以及牛油、老姜、豆瓣等佐料. The dish's own account in the same source is the wharf 连锅闹 of the 船工、纤夫, which this grafting passage sits downstream of."
+    },
+    {
+      "claim": "The dish's origin reaches back to the late Ming and early Qing.",
+      "attributed_to": "重庆市文化和旅游发展委员会 (Chongqing Culture and Tourism Development Commission) entry 重庆火锅, 2024-11-11",
+      "attribution_kind": "published",
+      "status": "disputed",
+      "source_id": "s08-cq-whlyw",
+      "locator": "the sentence beginning 重庆火锅文化厚重，起源明末清初，蕴含重庆人文内涵，2016年被评为重庆十大文化符号之首",
+      "note": "Disputed, and carried as a competing date rather than as an origin. The pilot record's first dispute entry lists it as the fifth date given for the dish's beginning, and its gaps note says this is S3 reporting of a summary, not a sourced history, and is therefore named as one of the competing dates rather than written as an origin statement. Against it: s09-cng-lanyong says the older 清道光年间 belief has no documentary support at all — 以前人们认为重庆火锅可能是起源于清道光年间，但并没有确切的历史文献记载可以支撑，还待讨论; s18-nongyekaogu-wangmeng names the Qing only as a period and says the precise origin cannot be fixed; and s01-difangzhi places the wharf prototype in the late Qing and early Republic."
+    },
+    {
+      "claim": "The dish's origin is the wharf workers' pot, and the dish reached its shop form in 1926 at the 宰房街 slaughterhouse street where the Ma brothers turned discarded tripe and blood curd into a red-broth pot; the account of the wharf origin and of the 1926 shop are told together as the dish's beginning.",
+      "attributed_to": "聂赣如, founder and curator of the 九龙坡区火锅博物馆, interviewed by 新华网 (陈舒, 刘恩黎)",
+      "attribution_kind": "oral",
+      "status": "disputed",
+      "source_id": "s04-chinanews-nieganru",
+      "locator": "the interview section headed 重庆火锅最早起源于哪里？码头边的“水八块”, the quoted line “水八块”由拉船的纤夫捡起后洗净，投到用鹅卵石架起的铜锅里混煮; and the sentence 在当时，住在南纪门附近的马氏兄弟某日看见并品尝后，将其引入店堂，取店名为“马记老正兴”",
+      "note": "Disputed on both its date and its geography. This is the only pilot source that names the 1926 shop 马记老正兴, and it gives no year for it; the date comes from the other sources. It also places the street at 南纪门川道拐 and spells it 宰坊街 where s01, s03 and s07 write 宰房街, and it dates the shop by inference from the 1926 accounts rather than by its own evidence. Its wharf account differs from s01's in the mechanism: the fibresmen boil the offal in a copper pot set on 鹅卵石 and add 辣椒、花椒 to counter the damp, where s01 has the boatmen cooking 垫舱菜 in one pot and the vendor grafting the northern blanching method onto it."
+    },
+    {
+      "claim": "The dish originated in Luzhou, at 小米滩, in the Qing Dynasty.",
+      "attributed_to": "石自彬等, 川渝火锅起源地辨析, 江苏调味副食品 2017(04):43, as cited by Wan Yuhang and Dechsubha Temjen",
+      "attribution_kind": "secondary",
+      "status": "disputed",
+      "source_id": "s23-technium-wan-dechsubha",
+      "locator": "the sentence beginning Chongqing hotpot originated from a millet stall in Luzhou(泸州) in the Qing Dynasty by analyzing the historical water transport in the Sichuan-Chongqing region. (Shi et al. 2017: 43)",
+      "note": "Disputed. The same paper is cited in the pilot corpus from a second direction: s19-minzuxuekan-xiaokunbing lists 石自彬，等．川渝火锅起源地辨析[J]．江苏调味副食品 2017(04):43 in its references. The English study reports the Luzhou claim as one of several and immediately follows it with the Zigong claim, so no version of this row asserts the Luzhou origin. The 重庆晨报 piece (s02-cqcb-linwenyu) names 泸州源头说 among the four 川渝 claims and dismisses the three non-Chongqing ones as 自说自话 — 迄今为止，后三种说法依然没有任何史料可供支持，全部是自说自话 — which is the author's position, not a neutral finding, and is why the row is labelled disputed."
+    },
+    {
+      "claim": "The present hot pot originated in Zigong and spread to the salt city Luzhou and to Chongqing along the waterway, on the relationship between the source of hot-pot raw materials and its social and economic development.",
+      "attributed_to": "Shen, T. (2010), 'Discrimination and analysis of the origin of Sichuan spicy hotpot', Journal of Chinese Culture, 02, 108-111, as cited by Wan Yuhang and Dechsubha Temjen, as reported by Wan Yuhang and Dechsubha Temjen",
+      "attribution_kind": "secondary",
+      "status": "disputed",
+      "source_id": "s23-technium-wan-dechsubha",
+      "locator": "the sentence beginning The current Chongqing hotpot originated in Zigong and spread to Luzhou, a city rich in salt, and Chongqing along the waterway route, by analyzing the relationship between the source of hotpot raw materials and its social and economic development (Shen 2010: 109)",
+      "note": "Disputed. The pilot record's first dispute entry lists the Zigong account among those that appear in the literature. The underlying study is cited in the English paper only as Shen 2010: 109, without a title in the capture, so the row names the citing authors rather than claiming to identify the study directly."
+    },
+    {
+      "claim": "The origin goes back to the 湖广填四川 migration: Sichuan-Chongqing boatmen piled stones in the shallows and boiled offal there, forming the primitive hot pot.",
+      "attributed_to": "some scholars, as reported by 《中国国家地理》/《中华人文地理》 in the article 重庆火锅 / 天下第一锅",
+      "attribution_kind": "secondary",
+      "status": "disputed",
+      "source_id": "s09-cng-lanyong",
+      "locator": "the paragraph 今天，重庆火锅已经风行大江南北，处处可见重庆火锅店人满为患, with the sentence 有的学者认为早在\"湖广填四川\"时，川江水手就开始在滩石间垒石煮牛下水，形成原始的火锅 (the capture renders the quoted term with straight quotation marks)",
+      "note": "Disputed. This source is the corpus's cleanest statement of the whole dispute in one passage: it says the origin 众说纷纭 and then lists the competing accounts — 湖广填四川, the 清末民初 wharf-labour 水八块, and the 1926 宰房街 red-broth pot — and it rejects the older 清道光年间 belief for want of documents. The 重庆晨报 piece (s02-cqcb-linwenyu) adds a fourth, 成都源头说, to the set of four 川渝 claims."
+    },
+    {
+      "claim": "The dish's origin can be fixed neither in place nor in date: a survey of 107 hot-pot mentions across 48 books names the Qing as the most reasonable period without a date, and another study finds the birthplace undeterminable.",
+      "attributed_to": "王猛、仪德刚, 我国火锅的历史源流, 《农业考古》2022年第3期, and Wan Yuhang and Dechsubha Temjen",
+      "attribution_kind": "published",
+      "status": "told",
+      "source_id": "s18-nongyekaogu-wangmeng",
+      "locator": "section 一、火锅的起源与流传: the sentence 目前，关于我国火锅的具体起源时间，学术界众说纷纭; the survey sentence 古代文献中有关火锅的记载较多，仅笔者查阅到的就有107条，涉及48种书; the finding 仅凭现有资料我们是很难确定火锅的具体起源时间的……视清代为我国火锅的起源时间亦是最为合乎情理的; and the caution 随着研究的不断深入，亦有学者对“温鼎”的用途提出了不同意见",
+      "note": "Told, because no source in the pilot corpus contradicts it and the other sources agree with it rather than compete: s23-technium-wan-dechsubha closes its own origin section with the birthplace is still inconclusive, and s09-cng-lanyong says the origin 众说纷纭. The survey's own caution is part of its finding — it holds that 各种起源学说仍然停留在理论推测层面，尚不能视作确切定论 — and it notes that the excavated vessels whose dates are often quoted are themselves disputed in use."
+    },
+    {
+      "claim": "The dish's name 毛肚火锅 came from the tripe it could not do without, and the name itself marks the moment the dish became a shop dish rather than a street pot.",
+      "attributed_to": "中国烹饪协会 (China Cuisine Association) article 重庆火锅的起源特色",
+      "attribution_kind": "published",
+      "status": "told",
+      "source_id": "s03-ccas-renminwang",
+      "locator": "para. 2, the sentence beginning 将毛肚漂白洗净，去梗，外加一碟只是芝麻酱和蒜泥的调和。据说，这就是重庆毛肚火锅的起源和得名",
+      "note": "Told as the naming account; the source marks it with 据说, so the row is a reported etymology rather than a documented one. No pilot source carries a competing etymology of the name. The 1938 article (s02-cqcb-linwenyu) supports the same reading from the other side: 毛肚子是下江人的说法，即毛肚火锅, and the pre-war article quoted in the same piece dates the name to after 民国10年."
+    },
+    {
+      "claim": "The dish's true home is 重庆江北, on the far bank from the walled city, where the water-buffalo offal that the pot was built on was sold.",
+      "attributed_to": "李劼人 (pen name 夌乐), 《毛肚火锅也滥觞于劳苦大众》, 1947, and 《漫谈中国人之衣食住行》, 1948",
+      "attribution_kind": "published",
+      "status": "disputed",
+      "source_id": "s02-cqcb-linwenyu",
+      "locator": "the 1948 《风土什志》 quotation, the sentence beginning 而吃水牛之毛肚火锅，则发源于重庆对岸之江北; with the 1947 wording 不过是重庆一江之隔的江北，则出卖水牛肉的极多",
+      "note": "Disputed on geography against the 宰房街 account, which puts the origin on this side of the river in the 下半城 — the same article's own framing of the two is that the two dates and two places belong to two different accounts: the 1947 essay puts the dish's birth at 江北 and the restaurant move at 民国23年; the 1926 accounts put the shop at 下宰房街 in 南纪门. The China Cuisine Association article quotes the 李劼人 passage and then states the opposite conclusion from the 老街坊 memory: 发源地不是江北而是下半城南纪门的宰房街. The 重庆晨报 piece (s02-cqcb-linwenyu) treats the 江北 version as the better evidenced one — 此说法与他后来在《漫谈中国人之衣食住行》中的表述略有不同，但结论一致：毛肚火锅出自重庆 — which is a claim about the two accounts agreeing with each other, not about the accounts being right."
+    }
+  ],
+  "dish_culture_item_translations": [
+    {
+      "row_ref": "The shoulder-pole stall, one section each",
+      "locale": "en",
+      "label": "The shoulder-pole stall, one section each",
+      "scope_note": "Li Jieren's 1947 account: porters and beggars crowded round a peddler's shoulder-pole, each taking one compartment of the divided galvanised basin and cooking and eating their own, paying by the piece. The same passage records the 1934 (Republic year 23) move off the pole onto a table in a small restaurant. Attested through a 1947 essay rather than a period document."
+    },
+    {
+      "row_ref": "The eight-compartment 水八块 pot",
+      "locale": "en",
+      "label": "The eight-compartment 水八块 pot",
+      "scope_note": "s02 quotes a 1949 article: before Republic year 10 there was no '毛肚火锅' name, only open-air stalls selling 水八块 — a tin pot with eight compartments over a small stove, each diner taking one compartment, priced at one copper cash for eight slices of beef. The name refers both to the eight-cell pot and to the price. The same file quotes a 1942 article describing three to five people seated around a stove, each occupying a compartment."
+    },
+    {
+      "row_ref": "The 1938 press notice — tripe sliced fine and briefly scalded",
+      "locale": "en",
+      "label": "The 1938 press notice — tripe sliced fine and briefly scalded",
+      "scope_note": "s02 reports that a newspaper relocated to Chongqing published 《毛肚子——重庆食品介绍之七》 in the summer of 1938, and calls it the earliest newspaper record of Chongqing hot pot. The notice describes the tripe as the cow stomach lining, washed and scalded in boiling water then cut into fine strips, placed with assorted spices in a 火锅 (暖锅 in the lower-Yangtze usage), and eaten by lifting the strips with chopsticks and briefly scalding them in the spiced broth. LIMITATION: s02 quotes only this extract of the 1938 notice and does not name the newspaper; the notice's own date is given by the 2023 article as 1938 summer, and the claim that it is the earliest press record is Lin Wenyu's, made in 2023, not a claim made by the notice itself."
+    },
+    {
+      "row_ref": "The grid that replaced the open basin",
+      "locale": "en",
+      "label": "The grid that replaced the open basin",
+      "scope_note": "s02 reports that in later development people found the cross-hatch grid (井字格, now called 九宫格) easier to make, able to hold more customers and more reasonable to cook in, so it was widely adopted. The same file's 1949 quotation gives the eight-compartment form as the earlier stage. The sequence is reported second-hand and is not given a date."
+    },
+    {
+      "row_ref": "The three stages: 担上, 摊上, 桌上",
+      "locale": "en",
+      "label": "The three stages: 担上, 摊上, 桌上",
+      "scope_note": "The municipal gazetteer office gives the pot's three-stage career: the earliest tripe hot pot came from a Hui slaughterhouse at Chuandao Guai outside South Gate and was worked out from the street snack 水八块, passing through shoulder-pole, stall and table. The gazetteer dates the table stage to 1926."
+    },
+    {
+      "row_ref": "围炉而坐 — the circle round the pot",
+      "locale": "en",
+      "label": "围炉而坐 — the circle round the pot",
+      "scope_note": "s01 says what carried the pot from the wharf and the alleys onto a higher plane was not only good food and reasonable price but careful ingredients and a harmonious atmosphere — a space and time in which relatives and friends could sit round the heat, talk freely in the hot atmosphere. The source describes the practice across the Republic era and does not date it more precisely."
+    },
+    {
+      "row_ref": "Standing at the stall, cooking your own slices",
+      "locale": "en",
+      "label": "Standing at the stall, cooking your own slices",
+      "scope_note": "s03's account of 水八块 as street food: raw beef offal cut thin and laid on dishes, a spicy beef-tallow brine boiling on a clay stove, the diner bringing his own wine, choosing his own compartment, standing in front of the stall, cooking and eating his own slices, then paying by the empty dishes. Reported from old-neighbourhood oral memory, so a recollection rather than a dated record."
+    },
+    {
+      "row_ref": "The 油碟 — a bowl of sesame oil, garlic and coriander, mixed to taste",
+      "locale": "en",
+      "label": "The 油碟 — a bowl of sesame oil, garlic and coriander, mixed to taste",
+      "scope_note": "s16 states that the dipping sauce is called 油碟 in Sichuan, that sesame oil is the base and the diner adds seasonings of their own liking, and gives the ingredient list as sesame oil (base), oyster sauce, black vinegar, coriander, garlic and salt. LIMITATION: s16 is an unattributed personal website that the pilot's own source sheet records as cited by the Chinese Wikipedia article and as supporting no independent specific claim; it carries no date, no author and no publisher, so it cannot support a present-tense claim on its own. Carried at LOW confidence on that basis."
+    },
+    {
+      "row_ref": "A dish of sesame paste and garlic with every order of tripe",
+      "locale": "en",
+      "label": "A dish of sesame paste and garlic with every order of tripe",
+      "scope_note": "The Three Gorges Museum's exhibition text says that at the Ma brothers' shop on Zai Fang Street a customer ordered a portion of tripe and was given a dish of sesame paste and garlic, and cooked and ate it there. The same account calls this the origin of the name tripe hot pot. LIMITATION: the sesame paste recorded here is the paste form named in this source; s01's own list of Chongqing 碟 types does not include 芝麻酱, so the paste form cannot be assumed to be the general Chongqing oil dish."
+    },
+    {
+      "row_ref": "The 味碟 family — dipping sauces mixed by the diner",
+      "locale": "en",
+      "label": "The 味碟 family — dipping sauces mixed by the diner",
+      "scope_note": "s03 records that the condiments that go with Chongqing hot pot are numerous and can be made with sesame oil, oyster sauce, cooked rapeseed oil, stock, MSG, garlic paste and egg white, and that the cooked food is dipped in them, both harmonising the flavour and reducing internal heat. The source also gives the count as more than thirty kinds. The dish is not a fixed recipe: the components are listed and the mixing is left to the diner."
+    },
+    {
+      "row_ref": "The diner mixes his own dip",
+      "locale": "en",
+      "label": "The diner mixes his own dip",
+      "scope_note": "s07 records that when the pot moved from the shoulder-pole to the table, the clay stove stayed but the divided iron basin was replaced by a small copper pot, and that the broth and the dipping sauce alike were now mixed by the diner himself, to suit Chongqing people's own taste. The source attributes the change to the war years. The same passage is also carried in s03 line 17 inside its quotation of Li Jieren's essay, and s02 line 29 quotes the same wording. The museum text and the Li Jieren quotation therefore overlap and are not independent of one another on this point."
+    },
+    {
+      "row_ref": "A cheap hot meal for porters and street vendors",
+      "locale": "en",
+      "label": "A cheap hot meal for porters and street vendors",
+      "scope_note": "s03 gives the social occasion of the street form: 水八块 was cheap, economical, convenient and hot, and so was welcomed by the wharf porters, street vendors and the urban poor, who ate standing. The point of the form was that a cold and hungry man could be fed cheaply and at once."
+    },
+    {
+      "row_ref": "The pot as a banquet",
+      "locale": "en",
+      "label": "The pot as a banquet",
+      "scope_note": "s20's abstract — the only part of the paper captured — states the four stages 开船肉 → 水八块小吃 → 市井火锅 → 火锅宴 and that the pot was popular in the market-place society of the 1930s, then won the favour of the upper classes and, during the war years, became the dish with which military and political officials and wealthy merchants received their guests. LIMITATION: the capture holds the abstract, bibliography and one note only; the body text was not read."
+    },
+    {
+      "row_ref": "The first golden age, and the long street of hot-pot shops",
+      "locale": "en",
+      "label": "The first golden age, and the long street of hot-pot shops",
+      "scope_note": "s07 says that when the national government moved west the pot had its first golden age: the clay stove stayed but the divided iron basin became a small copper pot and the broth and dip were left to the diner; the dish range widened from plain offal to raw fish, live crucian carp, duck offal, eel and blood curd; and 云龙火锅, 一四一 and 夜光杯 became famous old names, with visiting officials and literati coming to taste them. The source quotes a couplet for the scene: at dusk on the long street they eat hot pot, every household staggers home drunk."
+    },
+    {
+      "row_ref": "The hot-pot street after the war",
+      "locale": "en",
+      "label": "The hot-pot street after the war",
+      "scope_note": "s02 reports that after the war the tripe hot pot was commonplace across a wider area, and that whole streets of hot-pot shops had appeared — 炒房街, 较场口, 保安路, 临江路 — called a hot-pot street or a base. The varieties had multiplied (pork, frog, inkfish, mushroom, crucian carp, raw-fish, mixed, chrysanthemum and mutton pots) and the shops advertised by name in the newspapers. The source is a 2023 newspaper assembling 1940s sources, so the 1946 dating is the newspaper's."
+    },
+    {
+      "row_ref": "Hot pot and 划拳 together",
+      "locale": "en",
+      "label": "Hot pot and 划拳 together",
+      "scope_note": "s23 reports that in Chongqing people can eat hot pot at any time, in any place and in any season, and that in street food stalls, small hot-pot restaurants and large hot-pot halls people crowd permanently around the stove, drinking cup after cup while the soup tumbles and boils, laughing, shouting and waving their hands — and that the scene shows the twin effect of Chongqing hot pot and Chongqing Thumb Fight, the local drinking game. Published in 2022, so it meets the twenty-year rule. It is an ethnographic reading by two overseas scholars, not a survey."
+    },
+    {
+      "row_ref": "兄弟好 — the lead-in that makes strangers friends",
+      "locale": "en",
+      "label": "兄弟好 — the lead-in that makes strangers friends",
+      "scope_note": "s23 reports that in Chongqing people play 划拳 (Thumb Fight) during social gatherings, especially when eating hot pot and particularly in summer, and that almost every Chongqing local would like to play drinking games for a while or even a whole day when meeting friends old or new, home or foreign. The paper explains the local lead-in phrase 兄弟好 (Good Brothers): the Chongqing male is inclined to make brothers with a male he meets, so the lead-in gives strangers and friends the same friendship rank, and saying it takes a newly met acquaintance as an old friend with spring warmth. LIMITATION: this is the authors' ethnographic reading of a drinking game, not a survey; the paper's own framing is interpretive, and the lead-in phrase is explained as a characteristic of Chongqing sociality in general rather than of the hot-pot table in particular. The 'Ma' in the paper's account of the pot's makers is 马识途 the memoirist, not the 马氏 brothers of the 1926 shop account."
+    },
+    {
+      "row_ref": "The pot that follows the season — a summer hot pot in an air-raid shelter",
+      "locale": "en",
+      "label": "The pot that follows the season — a summer hot pot in an air-raid shelter",
+      "scope_note": "s05 reports Chongqing's present-tense hot-pot scenes: the trade has built air-raid-shelter hot pot, hill-forest hot pot and river-view hot pot as special consumption settings, and a shop in the Liangjiang New Area, opened inside an air-raid shelter, keeps the cave at about 25 degrees without air-conditioning and says that in a heat wave hot-pot shops see a consumption peak, serving more than 300 tables on a weekend. The same piece reports that in the past diners fanned themselves and ate a hot pot even in the heat, and that the pot has moved from street and lane to rooftops, hillsides and air-raid shelters. The article's trade figures are not used here."
+    },
+    {
+      "row_ref": "火锅, 有火、有锅、有人",
+      "locale": "en",
+      "label": "火锅, 有火、有锅、有人",
+      "scope_note": "s04 reports the museum director Nie Ganru's definition of what makes a pot a hot pot: three or five friends sitting round the heat, warming wine and talking; and in his words a hot pot has fire, a pot, and people sitting round the pot eating — without the people it is not a hot pot at all. He is the director of a private Chongqing hot-pot museum and has studied the subject for thirty years. The definition is his own, not an institutional standard."
+    },
+    {
+      "row_ref": "同聚、同享、同乐",
+      "locale": "en",
+      "label": "同聚、同享、同乐",
+      "scope_note": "The Chongqing Culture and Tourism Commission's own entry describes the dish as presenting a scene of one heart, gathering together, sharing and enjoying, and names the bold and unrestrained eating manner as one of the dish's three defining features, with the yinyang pot and the red-broth pot among its forms. The source is a government summary rather than a researched account, and it carries a competing origin date that the pilot record treats as one of several disputed dates."
+    },
+    {
+      "row_ref": "The Ma brothers take the pot into a shop",
+      "locale": "en",
+      "label": "The Ma brothers take the pot into a shop",
+      "scope_note": "The gazetteer account: in 1926 the Ma brothers of Zai Fang Street formally took hot pot into a restaurant, so that the form moved from shoulder-pole to stall to table, and the customers came to include ordinary townspeople. This is the gazetteer's dated account of the founding of the shop form; the pilot record notes it is not independent of the same story told in s03 and s07."
+    },
+    {
+      "row_ref": "Two Hui brothers buying up unsold tripe",
+      "locale": "en",
+      "label": "Two Hui brothers buying up unsold tripe",
+      "scope_note": "The museum's exhibition text tells the founding story from the shopkeepers' side: two Hui brothers surnamed Ma, on a whim, bought up cheaply the tripe and blood curd that could not be sold and opened a small restaurant on Zai Fang Street. Cattle were driven over from the south bank each morning over the Sichuan-Guizhou road and slaughtered there, which is why the offal was cheap. The museum's text gives no name beyond the surname."
+    },
+    {
+      "row_ref": "The Ma brothers open a red-broth tripe house",
+      "locale": "en",
+      "label": "The Ma brothers open a red-broth tripe house",
+      "scope_note": "s03 gives the same shop from a third angle and adds that the pot was built the way the market-stall 水八块 was: the Ma brothers opened a red-broth tripe hot-pot house whose making and eating followed the market-stall 水八块. The source also records that as late as the war years an old woman surnamed Ma still ran a proper tripe hot pot on Jiaochangkou street, selling tripe by the strip. The dating is given as the recollection of old Chongqing people, not a document."
+    },
+    {
+      "row_ref": "马记老正兴 — the first house to bring the pot indoors",
+      "locale": "en",
+      "label": "马记老正兴 — the first house to bring the pot indoors",
+      "scope_note": "s04 reports the hot-pot museum director Nie Ganru's account: the Ma brothers of Nanjimen Chuandao Guai saw the porters' 水八块, tasted it, and brought it into a shop, naming it 马记老正兴; in Nie's view that was the first to move Chongqing hot pot from the street stall into a shop. The museum holds a tin hot pot from 马记老正兴, its chimney in copper, weighing 8斤3两, the heaviest of several hundred in the collection. LIMITATION: a museum curator's oral account published in 2016; the pilot record's source sheet lists the shop name and the 'first shop' claim among those found only in S6."
+    },
+    {
+      "row_ref": "The small restaurant that moved the pot to a table",
+      "locale": "en",
+      "label": "The small restaurant that moved the pot to a table",
+      "scope_note": "s02 and s03 both carry Li Jieren's account of the transition: only in Republic year 23 (1934) did a small restaurant in the city raise it to a higher plane, moving it from the shoulder-pole to the table. LIMITATION: this date and the 1926 date of s01, s03 and s07 are not reconciled; the pilot record carries both, each as an account, and neither is asserted."
+    },
+    {
+      "row_ref": "The peddler who carried the pot on a shoulder-pole",
+      "locale": "en",
+      "label": "The peddler who carried the pot on a shoulder-pole",
+      "scope_note": "Quoting Lin Wenyu, a committee member of the Chongqing hot-pot industry association: the peddlers went up and down the streets with the ingredients at one end of the pole and the little stove and pot at the other, calling out hot pot, and as the taste spread the pot climbed off the pole onto the dining table and into ordinary homes. The same piece notes that diners in the past fanned themselves and opened their clothing and ate a hot pot even in the heat."
+    },
+    {
+      "row_ref": "Stall owners turning discarded offal into a shop",
+      "locale": "en",
+      "label": "Stall owners turning discarded offal into a shop",
+      "scope_note": "s23 reports a competing origin account: some discerning food stall owners set up the first simple hotpot restaurants targeting low-level citizens such as coolies and poor people, out of the offal the rich did not want. The paper describes the eaters as the trackers and porters of the wharves, who had a meager income and no fixed dining table, built soil by the river as a stove, boiled Yangtze water into soup and blanched offal bought cheaply at the slaughterhouse, so that the meal was economical and could keep the stomach full from the cold; they served it with spirits, hot fresh fish, live shrimp and vegetables. LIMITATION: the paper's own conclusion (same paragraph) is that the birthplace of Chongqing hot pot is still inconclusive on the present research, and the porters' camp-stove passage is the paper's narrative, not a cited document. Carried as an account, not a conclusion."
+    },
+    {
+      "row_ref": "The Hui slaughterhouse that supplied the offal",
+      "locale": "en",
+      "label": "The Hui slaughterhouse that supplied the offal",
+      "scope_note": "s23's second origin theory: in the late Qing the Hui of Chuandao Guai had a slaughterhouse supplying beef, and by 1936 it had developed into 16 cattle slaughterhouses and 3 sheep slaughterhouses. The street lay on the east side of the north bridgehead of the present Yangtze River Bridge and no longer exists because of road building; the paper cites Deng 2009: 95 for the location. LIMITATION: the paper states in the same paragraph that on the present research the birthplace of Chongqing hot pot is still inconclusive, so this is carried as one of two competing accounts rather than as the origin."
+    }
+  ],
+  "dish_venue_translations": [],
+  "_summary": {
+    "dish_culture_items": {
+      "rows": 28,
+      "distinct_sources": 10,
+      "unsupported_claims_recorded": 17
+    },
+    "dish_venues": {
+      "rows": 19,
+      "distinct_sources": 8,
+      "unsupported_claims_recorded": 5
+    },
+    "dish_anatomy_parts": {
+      "rows": 15,
+      "distinct_sources": 5,
+      "unsupported_claims_recorded": 0
+    },
+    "dish_journey_name_forms": {
+      "rows": 23,
+      "distinct_sources": 7,
+      "unsupported_claims_recorded": 4
+    },
+    "dish_journey_stories": {
+      "rows": 14,
+      "distinct_sources": 8,
+      "unsupported_claims_recorded": 5
+    },
+    "dish_culture_item_translations": {
+      "rows": 28,
+      "distinct_sources": 0,
+      "unsupported_claims_recorded": 0
+    },
+    "dish_venue_translations": {
+      "rows": 0,
+      "distinct_sources": 0,
+      "unsupported_claims_recorded": 0
+    }
+  },
+  "_key_map": {
+    "dish_culture_items": {
+      "note": "scope_note"
+    },
+    "dish_venues": {
+      "note": null
+    },
+    "dish_journey_name_forms": {
+      "note": "note"
+    },
+    "dish_journey_stories": {
+      "note": null
+    }
+  }
+}
