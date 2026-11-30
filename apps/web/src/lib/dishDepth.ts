@@ -100,6 +100,70 @@ export interface DepthVenue {
   evidence: DepthEvidence;
 }
 
+/* ── THE LANGUAGE LABEL ──────────────────────────────────────────────────
+ *
+ * A READER SEES A LANGUAGE NAME, NOT A CODE.
+ *
+ * The row carries the code the database uses -- "zh", "en" -- because a
+ * code is what a machine joins on and what a font lookup needs. A code
+ * on the page is research furniture: "zh" tells a reader nothing they
+ * did not already know, and it reads like a field value rather than a
+ * language.
+ *
+ * So the code is translated here, at the edge, and the page shows
+ * "Chinese" and "English". The map is deliberately small and
+ * deliberately EXPLICIT: a code that is not in the map falls through
+ * to the code itself rather than to a guess, because a wrong language
+ * name is worse than an honest code.
+ *
+ * This is the reader's own map and not the house's `locales.ts`: that
+ * module is about which locales the SITE serves, and this is about what
+ * a name in the trail is written in. A dish's name can be in a language
+ * the site has no page for.
+ */
+const LANGUAGE_LABELS: Record<string, string> = {
+  zh: "Chinese",
+  en: "English",
+  ja: "Japanese",
+  ko: "Korean",
+  yue: "Cantonese",
+  de: "German",
+  es: "Spanish",
+  fr: "French",
+  it: "Italian",
+  pt: "Portuguese",
+  nl: "Dutch",
+  ru: "Russian",
+  ar: "Arabic",
+  fa: "Persian",
+  hi: "Hindi",
+  bn: "Bengali",
+  ta: "Tamil",
+  te: "Telugu",
+  th: "Thai",
+  vi: "Vietnamese",
+  id: "Indonesian",
+  tl: "Tagalog",
+  ms: "Malay",
+  tr: "Turkish",
+  el: "Greek",
+  he: "Hebrew",
+  la: "Latin",
+};
+
+/**
+ * The language a name is written in, as a reader sees it.
+ *
+ * A code with no label in the map is returned as the code, so the
+ * reader still sees something honest.
+ */
+export function languageLabel(code: string | null): string | null {
+  if (!code) return null;
+  const key = code.trim().toLowerCase();
+  if (!key) return null;
+  return LANGUAGE_LABELS[key] ?? code;
+}
+
 /** One name in the trail. */
 export interface DepthNameForm {
   id: string;

@@ -486,6 +486,41 @@ MIGRATION_GUS245=db/migrations/gus-245-dish-duplicate-merges.sql
 # scripts/check-live-ledger.py --live.
 MIGRATION_GUS246=db/migrations/gus-246-chongqing-hot-pot-depth.sql
 
+# gus-247 is the Chongqing pilot's ANATOMY: the media row for the drawing
+# and the eight parts with their citations.
+#
+# It comes after gus-246 because it needs the depth tables gus-243 creates
+# and it lands the same dish's rows in the same go-live.
+#
+# ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO. The chain builds a
+# FIXTURE database -- 25 dishes -- and 'chongqing-hot-pot' is not among
+# them. The migration checks for the dish FIRST and, finding it absent,
+# writes NOTHING and exits cleanly. It still REPORTS the skip, so the
+# marker check can tell a step that did nothing from a step that did not
+# run.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS247=db/migrations/gus-247-chongqing-hot-pot-anatomy.sql
+
+# gus-248 is the Chongqing pilot's RECORD: the title and the names, the
+# intro and the About, the nine history chapters and the two movements
+# between them, and the move into the 'chinese-hot-pot' family.
+#
+# It comes LAST, after gus-246 and gus-247, because it cites the 21
+# sources gus-246 seeds and it lands the same dish's rows in the same
+# go-live.
+#
+# ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO, for the same reason:
+# the dish is not there, so the migration writes NOTHING and exits
+# cleanly, and still REPORTS the skip.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS248=db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1343,6 +1378,22 @@ bash scripts/check-ci-markers.sh "the Chongqing depth pilot" "GUS246_DEPTH_PROOF
   || { echo "FAILED: the gus-246 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS246_DEPTH_PROOFS' /tmp/mgus246.log | tail -1 || true
+
+echo "--- the Chongqing pilot's anatomy"
+run_pg -f - < "$MIGRATION_GUS247" >/tmp/mgus247.log 2>&1 || { echo "FAILED: gus-247"; grep -E 'ERROR|NOTICE' /tmp/mgus247.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the Chongqing pilot's anatomy" "GUS247_ANATOMY_PROOFS" /tmp/mgus247.log \
+  || { echo "FAILED: the gus-247 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS247_ANATOMY_PROOFS' /tmp/mgus247.log | tail -1 || true
+
+echo "--- the Chongqing pilot's record"
+run_pg -f - < "$MIGRATION_GUS248" >/tmp/mgus248.log 2>&1 || { echo "FAILED: gus-248"; grep -E 'ERROR|NOTICE' /tmp/mgus248.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the Chongqing pilot's record" "GUS248_PILOT_PROOFS" /tmp/mgus248.log \
+  || { echo "FAILED: the gus-248 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS248_PILOT_PROOFS' /tmp/mgus248.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

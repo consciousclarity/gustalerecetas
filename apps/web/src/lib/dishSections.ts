@@ -82,8 +82,11 @@ export const DISH_SECTION_IDS = {
    * ATLAS shape (what it is, where it belongs, how it travelled), and
    * the depth sections are the researched detail of the same dish.
    *
-   * They come AFTER the mockup's eight, and before nothing, because
-   * the reader has finished the overview and wants the depth last.
+   * They do NOT come after the mockup's eight. The owner set the order
+   * of the page: Overview, Anatomy, Culture, Where to eat it, History,
+   * Connections, Variants, Recipes, Sources -- so the Anatomy, the
+   * Culture and the venues are interleaved with the ordinary
+   * sections, not parked at the end.
    *
    * `whereToEat` is ONE anchor for the section, and the section itself
    * has two parts inside it -- "Eat it today" and "In its history" --
@@ -173,22 +176,33 @@ export const DISH_SECTION_ORDER: ReadonlyArray<{
 }> = [
   { id: DISH_SECTION_IDS.overview, label: "Overview" },
   { id: DISH_SECTION_IDS.where, label: "Where" },
+  /*
+   * THE ORDER THE OWNER SET.
+   *
+   * Overview, Anatomy, Culture, Where to eat it, History, Connections,
+   * Variants, Recipes, Sources. The depth sections are NOT a block at
+   * the end any more: the Anatomy, the Culture and the venues sit
+   * BEFORE the History section, where they belong in the reading
+   * order, and they are interleaved with the ordinary sections.
+   *
+   * THE NAME TRAIL AND THE STORIES ARE NOT IN THIS LIST.
+   *
+   * They are the History section's own subsections now -- what the
+   * dish has been called and when, and the accounts of how it came to
+   * be -- so they render under the History heading. A nav entry for
+   * each would offer the reader two ways to reach the same content
+   * and would put a link on the page that jumps into the middle of
+   * another section.
+   */
+  { id: DISH_SECTION_IDS.anatomy, label: "Anatomy" },
+  { id: DISH_SECTION_IDS.culture, label: "Culture" },
+  { id: DISH_SECTION_IDS.whereToEat, label: "Where to eat it" },
   { id: DISH_SECTION_IDS.history, label: "History" },
   { id: DISH_SECTION_IDS.connections, label: "Connections" },
   { id: DISH_SECTION_IDS.variants, label: "Variants" },
   { id: DISH_SECTION_IDS.ingredients, label: "Ingredients" },
   { id: DISH_SECTION_IDS.recipes, label: "Recipes" },
   { id: DISH_SECTION_IDS.sources, label: "Sources" },
-  /*
-   * The depth sections, in the order the depth page sets out: how the
-   * dish is eaten, where to eat it, what it has been called, the
-   * accounts of how it came to be, and the drawing.
-   */
-  { id: DISH_SECTION_IDS.culture, label: "Culture" },
-  { id: DISH_SECTION_IDS.whereToEat, label: "Where to eat it" },
-  { id: DISH_SECTION_IDS.nameTrail, label: "Name trail" },
-  { id: DISH_SECTION_IDS.stories, label: "Stories" },
-  { id: DISH_SECTION_IDS.anatomy, label: "Anatomy" },
 ] as const;
 
 /**
@@ -210,8 +224,6 @@ const SECTION_REQUIREMENT: Partial<
   [DISH_SECTION_IDS.sources]: "hasSources",
   [DISH_SECTION_IDS.culture]: "hasCulture",
   [DISH_SECTION_IDS.whereToEat]: "hasWhereToEat",
-  [DISH_SECTION_IDS.nameTrail]: "hasNameTrail",
-  [DISH_SECTION_IDS.stories]: "hasStories",
   [DISH_SECTION_IDS.anatomy]: "hasAnatomy",
 };
 

@@ -8228,7 +8228,8 @@ body.nav-panel-open {
  * to eat it". They are h3 inside the section, because they are parts
  * of one section and not two.
  */
-.depth-subsection {
+h2.depth-subsection,
+h3.depth-subsection {
   font-family: var(--display);
   font-size: clamp(20px, 2.6vw, 26px);
   font-weight: 400;
@@ -8238,8 +8239,35 @@ body.nav-panel-open {
   border-top: 1px solid var(--line);
 }
 
-.depth-subsection:first-of-type {
+h2.depth-subsection:first-of-type,
+h3.depth-subsection:first-of-type {
   margin-top: var(--space-5);
+  padding-top: 0;
+  border-top: none;
+}
+
+/*
+ * THE HISTORY SECTION'S OWN SUBSECTIONS.
+ *
+ * The Name trail and the Stories are the History section's
+ * subsections, so they are WRAPPERS around a heading and a body, not
+ * headings themselves. The wrapper carries no type of its own: it only
+ * needs to sit in the flow and keep the heading's rule above it.
+ *
+ * The rule matters. The History section's chapters end with a
+ * bottom-bordered row, and a subsection heading that starts with a
+ * border of its own would draw two lines across the page one row
+ * apart. So the first subsection's heading drops its top border, the
+ * same way `depth-subsection:first-of-type` does.
+ */
+.depth-subsection--names,
+.depth-subsection--stories {
+  margin-top: var(--space-6);
+}
+
+.depth-subsection--names > h3,
+.depth-subsection--stories > h3 {
+  margin-top: 0;
   padding-top: 0;
   border-top: none;
 }

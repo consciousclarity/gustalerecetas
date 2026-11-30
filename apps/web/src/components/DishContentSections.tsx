@@ -35,6 +35,7 @@
 import type { DishJourneyBeat, DishJourneyMovement } from "../lib/api";
 import type { RelationLike } from "../lib/dishConnections";
 import { allColumns, buildConnectionColumns } from "../lib/dishConnections";
+import type { DishDepthResponse } from "../lib/dishDepth";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
 import { visibleBeats } from "../lib/journeyVisibility";
 import { preparedComponents } from "../lib/preparedComponents";
@@ -48,6 +49,7 @@ import type {
   DishVariant,
 } from "../types/dish";
 import { DishConnections } from "./DishConnections";
+import { DishDepthHistorySubsections } from "./DishDepthReader";
 import { DishHistory } from "./DishHistory";
 import { DishRecipesBlock } from "./DishRecipesBlock";
 
@@ -73,6 +75,28 @@ export interface DishContentSectionsProps {
   journeyWithheld?: number;
   /** True when the dish is published but its claims are not evidenced. */
   unevidenced?: boolean;
+  /**
+   * The researched depth of the dish, when it has any.
+   *
+   * The Name trail and the Stories are about the dish's history, so
+   * they render INSIDE the History section, under its heading and
+   * under its chapters. See `DishHistory`.
+   *
+   * WHY THE DATA AND NOT THE MARKUP
+   *
+   * This component is rendered from an Astro page. Astro renders a
+   * React component that carries no `client:` directive by calling
+   * renderToStaticMarkup on it, and that call cannot serialise a
+   * React ELEMENT passed in as a prop: the element is an opaque
+   * object to it, and the page fails to render with
+   *
+   *     Objects are not valid as a React child
+   *
+   * So the Astro page passes the DATA, and this component renders the
+   * subsections itself. The boundary between Astro and React carries
+   * values, never components.
+   */
+  depth?: DishDepthResponse | null;
 }
 
 export function DishContentSections({
@@ -86,6 +110,7 @@ export function DishContentSections({
   journeyStatus = "gap",
   journeyWithheld = 0,
   unevidenced = false,
+  depth = null,
 }: DishContentSectionsProps) {
   // ── History ─────────────────────────────────────────────────────────────
   //
@@ -179,7 +204,9 @@ export function DishContentSections({
           beats={visibleJourneyBeats}
           empty={!hasHistory}
           withheld={journeyWithheld}
-        />
+        >
+          {depth ? <DishDepthHistorySubsections depth={depth} /> : null}
+        </DishHistory>
       </section>
 
       {/* ─── Connections ──────────────────────────────────────────────── */}

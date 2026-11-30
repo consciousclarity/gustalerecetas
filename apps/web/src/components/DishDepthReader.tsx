@@ -1,11 +1,32 @@
 /**
- * THE DEPTH READER — the five researched sections of a dish page.
+ * THE DEPTH READER — the researched detail of a dish page.
  *
+ *   Anatomy        the parts of the dish, drawn
  *   Culture        how the dish is eaten and served
  *   Where to eat it  the venues, in two parts
+ *
+ * and, as SUBSECTIONS OF THE HISTORY SECTION:
+ *
  *   Name trail     what the dish has been called, and when
  *   Stories        the accounts of how it came to be
- *   Anatomy        the parts of the dish, drawn
+ *
+ * WHY THE TWO LISTS
+ *
+ * The owner set the order of the page: Overview, Anatomy, Culture,
+ * Where to eat it, History, Connections, Variants, Recipes, Sources.
+ * The Name trail and the Stories are ABOUT THE HISTORY of the dish --
+ * what it was called and when, and the accounts of how it came to be --
+ * so they sit INSIDE History, as its subsections, and not beside it.
+ *
+ * That is why this file exports two things and not one. The first is
+ * the part that goes before the History section; the second is the part
+ * that goes inside it. They are two halves of one reader, split where
+ * the page splits.
+ *
+ * "Never a deep section under an empty top": if the History section has
+ * no beats, the Name trail and the Stories still render -- but they
+ * render INSIDE it, under its heading, so the reader never meets a
+ * subsection whose parent is a blank box.
  *
  * WHY THIS IS STATIC HTML
  *
@@ -38,7 +59,7 @@ import type {
   DepthVenue,
   DishDepthResponse,
 } from "../lib/dishDepth";
-import { DEPTH_EVIDENCE_TEXT } from "../lib/dishDepth";
+import { DEPTH_EVIDENCE_TEXT, languageLabel } from "../lib/dishDepth";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
 
 export interface DishDepthReaderProps {
@@ -386,27 +407,37 @@ function VenuesSection({
 }
 
 /**
- * THE NAME TRAIL.
+ * THE NAME TRAIL -- a SUBSECTION OF THE HISTORY SECTION.
  *
  * A name, the language it is in, and WHEN it was in use. The date is
  * a plain period -- "Around 1926", "Summer 1938" -- because that is
  * what a reader can use, and because a date that says how the date was
  * arrived at is a note about the research, not about the name.
+ *
+ * The language is shown by NAME, not by code. The row carries "zh" and
+ * "en"; a reader needs "Chinese" and "English". See `languageLabel`.
+ *
+ * It is an <h3> under the History heading, not a section of its own:
+ * what a dish has been called is part of the history of the dish.
  */
-function NameTrailSection({ names }: { names: DepthNameForm[] }) {
+function NameTrailSubsection({ names }: { names: DepthNameForm[] }) {
   if (names.length === 0) return null;
   return (
     <section
-      className="dish-content__section depth-section depth-section--names"
+      className="depth-subsection depth-subsection--names"
       aria-labelledby={DISH_SECTION_IDS.nameTrail}
     >
-      <h2 id={DISH_SECTION_IDS.nameTrail}>Name trail</h2>
+      <h3 className="depth-subsection" id={DISH_SECTION_IDS.nameTrail}>
+        Name trail
+      </h3>
       <ol className="depth-names">
         {names.map((name) => (
           <li className="depth-name" key={name.id}>
             <span className="depth-name__form">{name.name}</span>
-            {name.language ? (
-              <span className="depth-name__language">{name.language}</span>
+            {languageLabel(name.language) ? (
+              <span className="depth-name__language">
+                {languageLabel(name.language)}
+              </span>
             ) : null}
             {name.dateLabel ? (
               <span className="depth-name__period">{name.dateLabel}</span>
@@ -423,20 +454,25 @@ function NameTrailSection({ names }: { names: DepthNameForm[] }) {
 }
 
 /**
- * THE STORIES.
+ * THE STORIES -- a SUBSECTION OF THE HISTORY SECTION.
  *
  * The accounts of how the dish came to be. Six of them, and they do
  * not agree -- so each one says who tells it, and the ones that
  * conflict carry the Disputed badge rather than being resolved.
+ *
+ * An <h3> under the History heading: an account of where a dish came
+ * from belongs to the dish's history, not beside it.
  */
-function StoriesSection({ stories }: { stories: DepthStory[] }) {
+function StoriesSubsection({ stories }: { stories: DepthStory[] }) {
   if (stories.length === 0) return null;
   return (
     <section
-      className="dish-content__section depth-section depth-stories"
+      className="depth-subsection depth-subsection--stories"
       aria-labelledby={DISH_SECTION_IDS.stories}
     >
-      <h2 id={DISH_SECTION_IDS.stories}>Stories</h2>
+      <h3 className="depth-subsection" id={DISH_SECTION_IDS.stories}>
+        Stories
+      </h3>
       <div className="depth-cards depth-cards--masonry">
         {stories.map((story) => (
           <article className="depth-card depth-card--story" key={story.id}>
@@ -513,23 +549,30 @@ function AnatomySection({ anatomy }: { anatomy: DepthAnatomy }) {
   );
 }
 
-/* ── THE WHOLE READER ───────────────────────────────────────────────────── */
+/* ── THE TWO HALVES ─────────────────────────────────────────────────────── */
 
+/**
+ * WHAT COMES BEFORE THE HISTORY SECTION.
+ *
+ * The order the owner set: Overview, Anatomy, Culture, Where to eat
+ * it, History, Connections, Variants, Recipes, Sources. So the three
+ * sections that precede History live here, and the two that belong
+ * INSIDE History are exported separately below.
+ */
 export function DishDepthReader({ depth, dishName }: DishDepthReaderProps) {
   const hasCulture = depth.culture.length > 0;
   const hasVenues =
     depth.venues.today.length > 0 || depth.venues.history.length > 0;
-  const hasNames = depth.nameTrail.length > 0;
-  const hasStories = depth.stories.length > 0;
   const hasAnatomy =
     depth.anatomy.parts.length > 0 || depth.anatomy.media !== null;
 
-  if (!hasCulture && !hasVenues && !hasNames && !hasStories && !hasAnatomy) {
+  if (!hasCulture && !hasVenues && !hasAnatomy) {
     return null;
   }
 
   return (
     <div className="depth-reader" data-dish={dishName}>
+      {hasAnatomy ? <AnatomySection anatomy={depth.anatomy} /> : null}
       {hasCulture ? <CultureSection items={depth.culture} /> : null}
       {hasVenues ? (
         <VenuesSection
@@ -537,10 +580,35 @@ export function DishDepthReader({ depth, dishName }: DishDepthReaderProps) {
           history={depth.venues.history}
         />
       ) : null}
-      {hasNames ? <NameTrailSection names={depth.nameTrail} /> : null}
-      {hasStories ? <StoriesSection stories={depth.stories} /> : null}
-      {hasAnatomy ? <AnatomySection anatomy={depth.anatomy} /> : null}
     </div>
+  );
+}
+
+/**
+ * WHAT GOES INSIDE THE HISTORY SECTION.
+ *
+ * The Name trail and the Stories, rendered as the History section's
+ * subsections. The History section passes them its own children, so
+ * they sit under the History heading and under its chapters, and a
+ * reader never meets a deep section hanging beneath an empty top.
+ *
+ * Returns null when there is nothing to show, so the caller can pass
+ * it straight through as children.
+ */
+export function DishDepthHistorySubsections({
+  depth,
+}: {
+  depth: DishDepthResponse;
+}) {
+  const hasNames = depth.nameTrail.length > 0;
+  const hasStories = depth.stories.length > 0;
+  if (!hasNames && !hasStories) return null;
+
+  return (
+    <>
+      {hasNames ? <NameTrailSubsection names={depth.nameTrail} /> : null}
+      {hasStories ? <StoriesSubsection stories={depth.stories} /> : null}
+    </>
   );
 }
 

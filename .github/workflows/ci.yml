@@ -2022,6 +2022,64 @@ jobs:
             -f db/migrations/gus-246-chongqing-hot-pot-depth.sql 2>&1 | tee /tmp/mgus246.log
           bash scripts/check-ci-markers.sh "the Chongqing depth pilot" "GUS246_DEPTH_PROOFS" /tmp/mgus246.log
 
+      # gus-247 lands the Chongqing pilot's ANATOMY: the media row for
+      # the drawing and the eight parts with their citations.
+      #
+      # It comes after gus-246, because it needs the depth tables
+      # gus-243 creates and it lands the same dish's rows in the same
+      # go-live.
+      #
+      # ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO, for the same
+      # reason as gus-246: the CI database is a FIXTURE -- 25 dishes --
+      # and 'chongqing-hot-pot' is not among them. The migration checks
+      # for the dish FIRST and, finding it absent, writes NOTHING and
+      # exits cleanly. It still REPORTS the skip, so the marker check can
+      # tell a step that did nothing from a step that did not run.
+      #
+      # The WRITE path is proven separately, on a database that DOES carry
+      # the dish: the migration writes 1 media row, 8 anatomy parts and 8
+      # anatomy citations, all 9 assertions pass, and a second apply is a
+      # no-op.
+      #
+      # It writes NO ledger row (docs/RULES.md Rule 1a). The apply
+      # procedure writes that row, with the file's SHA-256, and then runs
+      # scripts/check-live-ledger.py --live.
+      - name: Seed the Chongqing hot pot pilot's anatomy
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-247-chongqing-hot-pot-anatomy.sql 2>&1 | tee /tmp/mgus247.log
+          bash scripts/check-ci-markers.sh "the Chongqing pilot's anatomy" "GUS247_ANATOMY_PROOFS" /tmp/mgus247.log
+
+      # gus-248 lands the Chongqing pilot's RECORD: the title and the
+      # names, the intro and the About, the nine history chapters and the
+      # two movements between them, and the move into the
+      # 'chinese-hot-pot' family.
+      #
+      # It comes LAST, after gus-246 and gus-247, because it cites the 21
+      # sources gus-246 seeds and it lands the same dish's rows in the
+      # same go-live.
+      #
+      # ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO, for the same
+      # reason: the dish is not there, so the migration writes NOTHING
+      # and exits cleanly, and still REPORTS the skip.
+      #
+      # The WRITE path is proven separately, on a database that DOES carry
+      # the dish: the migration writes the title, three names, the intro,
+      # the About, nine chapters, two movements and one family
+      # membership, all 18 assertions pass, and a second apply is a
+      # no-op.
+      #
+      # It writes NO ledger row (docs/RULES.md Rule 1a). The apply
+      # procedure writes that row, with the file's SHA-256, and then runs
+      # scripts/check-live-ledger.py --live.
+      - name: Seed the Chongqing hot pot pilot's record
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql 2>&1 | tee /tmp/mgus248.log
+          bash scripts/check-ci-markers.sh "the Chongqing pilot's record" "GUS248_PILOT_PROOFS" /tmp/mgus248.log
+
       - name: Assert the atlas backfill per dish
         run: |
           set -o pipefail

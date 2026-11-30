@@ -754,6 +754,34 @@ bash scripts/check-ci-markers.sh "the Chongqing depth pilot" "GUS246_DEPTH_PROOF
   || { echo "  FAILED: the gus-246 marker check"; fail=1; }
 grep -E 'GUS246_DEPTH_PROOFS' /tmp/repro_gus246.log | tail -1 || true
 
+# The Chongqing pilot's ANATOMY: the media row for the drawing and the
+# eight parts with their citations. It runs after gus-246, because it
+# needs the depth tables gus-243 creates and it lands the same dish's
+# rows in the same go-live.
+#
+# On this FIXTURE it does nothing, and says so, for the same reason:
+# 'chongqing-hot-pot' is not among the 25 fixture dishes.
+step "the Chongqing pilot's anatomy"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-247-chongqing-hot-pot-anatomy.sql" > /tmp/repro_gus247.log 2>&1 \
+  || { echo "  FAILED: gus-247"; grep -E 'ERROR' /tmp/repro_gus247.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the Chongqing pilot's anatomy" "GUS247_ANATOMY_PROOFS" /tmp/repro_gus247.log \
+  || { echo "  FAILED: the gus-247 marker check"; fail=1; }
+grep -E 'GUS247_ANATOMY_PROOFS' /tmp/repro_gus247.log | tail -1 || true
+
+# The Chongqing pilot's RECORD: the title and the names, the intro and
+# the About, the nine history chapters and the two movements between
+# them, and the move into the 'chinese-hot-pot' family. It runs LAST,
+# because it cites the 21 sources gus-246 seeds and it lands the same
+# dish's rows in the same go-live.
+#
+# On this FIXTURE it does nothing, and says so, for the same reason.
+step "the Chongqing pilot's record"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql" > /tmp/repro_gus248.log 2>&1 \
+  || { echo "  FAILED: gus-248"; grep -E 'ERROR' /tmp/repro_gus248.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the Chongqing pilot's record" "GUS248_PILOT_PROOFS" /tmp/repro_gus248.log \
+  || { echo "  FAILED: the gus-248 marker check"; fail=1; }
+grep -E 'GUS248_PILOT_PROOFS' /tmp/repro_gus248.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

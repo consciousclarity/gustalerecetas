@@ -633,6 +633,32 @@ const servedEnglish =
             </section>
           </div>
 
+          {/* ─── THE DEPTH READER, PART ONE ───────────────────────────────
+          The three researched sections that come BEFORE the History
+          section: Anatomy, Culture, Where to eat it.
+
+          They render to STATIC HTML, like the sections above them: no
+          `client:` directive, so they ship no JavaScript at all. A
+          section that claims something has to be the same for every
+          reader.
+
+          THEY GO HERE because the owner set the order of the page:
+          Overview, Anatomy, Culture, Where to eat it, History,
+          Connections, Variants, Recipes, Sources. The History section
+          is rendered by the content sections below, and it carries the
+          Name trail and the Stories as its own subsections, so those
+          two are NOT rendered here -- see `DishDepthHistorySubsections`
+          below.
+
+          A dish with no depth rows renders nothing here, and the
+          section nav does not offer the depth links for it. */}
+
+          {depth ? (
+            <div class="wrap">
+              <DishDepthReader depth={depth} dishName={data.dish.name} />
+            </div>
+          ) : null}
+
           {/* THE CONTENT SECTIONS (WP-C2) — History, Connections, Variants,
           Ingredients + Recipes, Sources. In the blueprint's order.
 
@@ -657,31 +683,9 @@ const servedEnglish =
               journeyStatus={journeyStatus}
               journeyWithheld={journeyWithheld}
               unevidenced={data.unevidenced}
+              depth={depth}
             />
           </div>
-
-          {/* ─── THE DEPTH READER ─────────────────────────────────────────
-          The five researched sections: Culture, Where to eat it, Name
-          trail, Stories, Anatomy.
-
-          It renders to STATIC HTML, like the sections above it: no
-          `client:` directive, so it ships no JavaScript at all. A
-          section that claims something has to be the same for every
-          reader.
-
-          It sits AFTER the content sections and BEFORE the related
-          dishes, so the reader has finished the overview and the
-          connections before the depth, and the depth before the
-          "what else is like this" list.
-
-          A dish with no depth rows renders nothing here, and the
-          section nav does not offer the depth links for it. */}
-
-          {depth ? (
-            <div class="wrap">
-              <DishDepthReader depth={depth} dishName={data.dish.name} />
-            </div>
-          ) : null}
 
           {/* Related dishes — the food-genealogy network. Mounted as its own
           island so the SSR-rendered dish body stays fast and the relations

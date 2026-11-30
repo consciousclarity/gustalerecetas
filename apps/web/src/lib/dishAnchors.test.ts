@@ -58,12 +58,18 @@ test("the section ids are unique", () => {
   );
 });
 
-test("the section order is the mockup's", () => {
+test("the section order is the owner's", () => {
+  // The researched depth sits between Overview and History, and the
+  // History section's own subsections -- the Name trail and the
+  // Stories -- are headings INSIDE it, not sections of their own.
   assert.deepEqual(
     DISH_SECTION_ORDER.map((entry) => entry.label),
     [
       "Overview",
       "Where",
+      "Anatomy",
+      "Culture",
+      "Where to eat it",
       "History",
       "Connections",
       "Variants",
