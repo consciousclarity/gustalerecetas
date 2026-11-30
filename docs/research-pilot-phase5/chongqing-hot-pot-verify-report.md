@@ -1,24 +1,29 @@
 # Verify report — `chongqing-hot-pot`
 
-**Stage:** 3 (verify) · **Entity:** dish `chongqing-hot-pot` ·
+**Stage:** 3 (verify) → **full-depth** · **Entity:** dish `chongqing-hot-pot`
 **Live id:** `a0967733-3c52-42c4-ad3f-dc1d06b5958e` · **Status:** `published`
-**Record:** `record.json`, 36,296 bytes, SHA-256
-`c7caae7983b1a1e0…` (identical byte-for-byte to the committed
-`docs/research-pilot-phase5/chongqing-hot-pot-record.json` after Biome's formatter)
+**Record:** `docs/research-pilot-phase5/chongqing-hot-pot-record.json`
 **Conclusion:** **MEDIUM — stop at review. No live write is authorised.**
 **Merged:** PR [#366](https://github.com/consciousclarity/gustale.com/pull/366) →
 `f1dee497a8a346cb61def9f382b6b4a3100a9e9e` on `main`. Docs only; every deploy job skipped.
 
-This report replaces the earlier one, which was written before the write stage ran and
-described a record that did not yet exist in its final form. Everything below was re-checked
-against the retained source captures on 2026-11-30.
+**Regenerated 2026-11-30, after the full-depth work.** This supersedes the earlier stage-3
+report. Everything in it was re-run against the current tree, and every number below is the
+output of the command shown — not of recollection.
 
-**Round 2.** A cold review of the stage-3 deliverable found one recurring defect class — a record
-field asserting that a capture carries a claim it does not — and named `ch3` as an instance.
-That class was swept across the whole record and four more instances were found and corrected
-(§5.7–§5.12). The sweep is the evidence that the class is now closed: every chapter, statement,
-intro sentence, About sentence and place explanation was read against its cited captures, term by
-term. The two live removals, the four dimensions and the confidence are unchanged.
+**Two things changed since the stage-3 report, and both matter:**
+
+1. **The broth formula has left the Atlas page.** The weights, the 110 °C fry and the two-hour
+   hold were in three fields of the record. All three are now free of measurements, and the
+   formula lives in a Recipes candidate instead. This is the "move it out of About" instruction,
+   carried out.
+2. **The depth section now exists** as five row sets against the `gus-243` tables, plus a drawn
+   anatomy with a brief, a vision check and 15 markers.
+
+**Round 2 (the citation sweep) is preserved below in §5 and §6.** Twelve defects were corrected
+in it, and none was found by the checker. That record is why the sweep exists, and it is kept
+because the same defect class — a field asserting that a capture carries a claim it does not — is
+the one most likely to be reintroduced by the depth work.
 
 ---
 
@@ -29,21 +34,25 @@ term. The two live removals, the four dimensions and the confidence are unchange
 | Fact-by-fact against the sheet | every statement, chapter, name, place and sentence read against its cited capture | 9 citations corrected (§5) |
 | Every locator term against its capture | each locator's quoted term grepped in its own source text | 2 locators corrected (§5.5) |
 | **Round-2 sweep** | every chapter, statement, intro sentence, About sentence and place explanation re-read term-by-term against its cited captures | 6 further corrections (§5.7–§5.12); all other citations verify |
-| G1–G5 + schema | `check_atlas.py` from the **merged** tree, `--sources-dir sources/` | PASS, 0 errors, 1 advisory warning |
-| G6 (reference originality) | `check_atlas.py --reference-dir reference/` | PASS, 0 errors, 0 warnings |
-| Sameness | `check_atlas.py --catalogue catalogue.jsonl` | PASS, 0 errors, 1 advisory warning |
+| G1–G5 + schema | `check_atlas.py` from the **merged** tree, `--sources-dir sources/` | **PASS, 0 errors** |
+| G6 (reference originality) | `check_atlas.py --reference-dir reference/` | **PASS, 0 errors, 0 warnings** |
+| Sameness | `check_atlas.py --catalogue catalogue.jsonl` | **PASS, 0 errors, 0 warnings** |
 | G3 (Wikipedia-independence) | `in_wikipedia_refs: false` on S1–S5 sources | 14 independent S1–S5 sources — PASS |
 | G4 (three located specifics) | `specific: true` items, each backed by S1–S5 | 12 specific items — PASS |
-| G6 distance (three hand comparisons) | read against the three reference articles | 3 of 3 PASS (§4) |
+| **G6 distance (three hand comparisons)** | read by hand against the three reference articles | **3 of 3 PASS** (§4) |
 | Originality, independent of the checker | true contiguous word-run against every source **and** every reference article; CJK run of ≥8 chars | max 4 words; 0 CJK runs |
 | Checker negative test | a planted 12-word run from s23 | detected, reported, then reverted — the PASS is real |
+| **The Atlas page carries no quantities** | a scan for `N g`, `N kg`, `N ml`, `N °C`, `N ℃` and durations over the whole record | **no quantities found** |
+| **The five depth row sets against `gus-243`** | `validate_depth.py` — the real column list, the real CHECK vocabularies, the real NOT NULLs, read from the migration itself | **PASS, 0 errors** |
+| **The recipe candidate** | `check_recipe.py` | **PASS, 0 errors**, confidence proposed MEDIUM |
+| **The drawn anatomy** | `check_anatomy_svg.py` + pixel read-back + `vision_analyze` | **PASS**, 15/15 markers |
+| Formatting of every JSON deliverable | `npx biome` with the repository's own config | **0 errors** |
 | Live comparison | `live.json` vs `record.json` → `diff.md` | 2 live claims removed for want of a source (§3) |
 
 **Merged-tree checker.** The gate that will actually apply is the checker in the merged tree, not
 this branch's. `git merge-tree --write-tree origin/main HEAD` →
 `180b9ef677289f151b4c4df637b6541f3f8bb784`; the checker, the schema and the sibling
-`sameness_check.py` were extracted from that tree and used for every run above. `origin/main` was
-confirmed current against GitHub's API (`4541f44f578d4acce06e2398bf9c430743d8e9d4`).
+`sameness_check.py` were extracted from that tree and used for every run above.
 
 ---
 
@@ -58,7 +67,7 @@ confirmed current against GitHub's API (`4541f44f578d4acce06e2398bf9c430743d8e9d
 | Names | 6 |
 | Places | 3 |
 | Variants / connections | 0 / 0 |
-| `agent.gaps` | 12 |
+| `agent.gaps` | 12 + 1 depth pointer |
 | Family / course / techniques | `chinese-hot-pot` / `main-course` / `simmering`, `boiling`, `blanching` — all existing vocabulary rows |
 
 Load-bearing sources: **s18** (the 107-mention, 48-book survey and the cautious Qing-period
@@ -68,32 +77,183 @@ at `access: abstract_only`), **s23** (the wharf trackers, the eight-compartment 
 finding that the birthplace cannot be established), **s02** (the dated newspaper chain from 1938),
 **s11** (late-Ming chilli introduction and the commercialisation regions).
 
+### 2.1 The broth formula has moved out of the Atlas page
+
+The quantities, the 110 °C fry and the two-hour hold are **no longer on the Atlas page**. They
+were in three places and all three are now free of measurements:
+
+- `about[0]` (`a1`) — now describes the base by its parts (ciba chilli paste, Yongchuan
+  fermented beans, Ganzi beef tallow, Hanyuan pepper) and the fry's colour change, with no
+  weights, no temperature and no duration. It ends by pointing the reader at the recipe.
+- `st-brine-formula` — the ingredient list and the process order survive; the weights do not.
+- `st-chilli-frying` — "frying the fermented chilli paste in fat until the oil turns dark red"
+  survives; the temperature and the time do not.
+
+A scan of the whole record for `N g`, `N kg`, `N ml`, `N °C`, `N ℃` and durations returns
+**nothing**.
+
+**Why no machine-readable pointer.** The record schema is closed (`unevaluatedProperties:
+false`) and defines no `recipe_ref` property, so a machine-readable field was tried and
+**rejected by the checker**. The reference is therefore carried as prose in `about[0]` plus a
+working note in `agent.gaps`, and the recipe's own name is stated. This is a deliberate choice,
+not an omission — see §9.
+
+### 2.2 The full-depth sections are not fields on the record
+
+The `atlas-1.0` record schema has no field for culture items, venues, anatomy parts, name forms
+or stories. Those are five separate tables (`gus-243`), so they are delivered as their own rows
+rather than folded into the record. A note in `agent.gaps` says so, and says why they cannot be
+written yet (§9).
+
 ---
 
-## 3. Diff against live
+## 3. The five depth row sets
 
-Full detail in `diff.md`. The live baseline was re-read and confirmed: `statementCount` 1,
-`verifiedCount` 0, `unevidenced: true`, `sources: []`, `categories: []`,
-`descriptionSentences: []`, cuisine `chinese` only, family `dish` (397 published dishes,
-provenance `wikidata-class`).
+All five validate against the real `db/migrations/gus-243-dish-depth-tables.sql` — the actual
+column list, the actual CHECK vocabularies and the actual NOT NULL constraints — and every row's
+`source_id` is one of the record's 19 existing source ids. **No new source id was invented.**
 
-**Two live claims are removed**, and this is the reason the record stops at review:
+| Table | Rows | Unsupported claims recorded | Where |
+|---|---|---|---|
+| `dish_culture_items` | 28 | 17 | `docs/research-pilot-phase5/chongqing-hot-pot-depth/depth-culture-rows.json` |
+| `dish_venues` | 19 | 5 | `.../depth-venues.json` |
+| `dish_anatomy_parts` | 15 | 0 | `.../depth-anatomy-parts.json` |
+| `dish_journey_name_forms` | 23 | 4 | `.../depth-name-forms.json` |
+| `dish_journey_stories` | 14 | 5 | `.../depth-stories.json` |
+| `dish_culture_item_translations` | 28 | — | assembled from the culture rows |
+| `dish_venue_translations` | 0 | — | no venue carries a separate-language name |
 
-1. *"It resembles roadside malatang outside restaurants"* — removed.
-2. *"…and dry stir-fried mala xiang guo in restaurants"* / *"Chongqing hot pot is similar to the
-   dry stir-fried mala xiang guo (麻辣香锅) which is also eaten in restaurants"* — removed. The
-   long description is *entirely* this one sentence.
+Assembled into one reviewable artifact at `docs/research-pilot-phase5/chongqing-hot-pot-depth/depth-rows.json`
+by `assemble_depth.py`. The same files are in the working set at
+`.work/atlas/dish-chongqing-hot-pot/`, which is git-excluded; the copies under `docs/` are the
+ones to review.
 
-**Verified independently of the write stage:** neither `麻辣烫` nor `麻辣香锅` occurs in **any**
-of the 19 captured sources — `grep` over `sources/` returns zero hits for both. Both live
-claims are Wikipedia-lead derivations with no qualifying source, so the record's silence on them
-is correct. Nothing in the record contradicts them; `agent.gaps` records that two comparisons
-were dropped and why.
+Every table also records the claims it **could not** support — 17 for culture, 5 for venues, 4
+for name forms, 5 for stories. Those live in the `unsupported` arrays of the source files and are
+**not** in the row lists. They are the difference between a full-depth page and a padded one.
 
-Everything else is kept or restated: the three English aliases are retained through the record's
-exonym and romanization names; "a Chinese hot pot" is kept via the existing `originGeoId` and
-the new `CN` place; "usually eaten in restaurants" is kept in substance by the intro and by the
-1934 move from the shoulder pole to the table.
+### 3.1 Culture items — how the pot is shared, the dipping bowl, occasions, who runs the shops
+
+28 rows, every one carrying `place_label`, `period_label`, `source_id` and `source_locator`. The
+validator fails any row whose place or period is empty, because a claim about "how people eat"
+with no place and no period is a generalisation about a people, which the standard forbids.
+
+The kinds are the seven the CHECK constraint allows: `occasion`, `serving`, `eating`, `making`,
+`meaning`, `naming`, `community_account`.
+
+### 3.2 Venues — current and historical, status only where current evidence exists
+
+19 rows. The status field follows the schema's own three shapes: `open as of <date>`,
+`closed <year>`, `status not checked`.
+
+- **4 rows** carry `open as of <date>`, each with its own `status_source_id` and
+  `status_checked_at` — the status is asserted only where there is current evidence for it.
+- **1 row** carries `closed 1936` — 川道拐, and the closure is stated by the source itself
+  (*"it no longer exists now due to the extension of the upper and lower roads"*, `Deng 2009: 95`).
+- **14 rows** carry `status not checked` — the historical venues, where a current status would be
+  an invention.
+
+The Ma brothers' shop and the 1926 slaughterhouse street are there, and they are **not merged into
+one row**: four sources describe them, and the rows keep each source's own wording rather than
+blending it. 宰房街 (`s01`, `s03`, `s07`) and 宰坊街 (`s04`) are both recorded, because that is
+what the sources say. Likewise 回民兄弟 (`s07`) and 马氏兄弟 (`s01`, `s03`, `s04`) are both
+recorded, because only `s07` carries the 回民 detail.
+
+### 3.3 The name trail and the competing origin accounts
+
+23 name forms, each with a date, a precision, a source and a locator. The three forms you named
+are all present, and the English romanisations sit beside them: **重庆火锅**, **麻辣火锅**,
+**毛肚火锅**, plus 水八块, 毛肚子, 九宫格, 鸳鸯火锅, 老火锅, 红汤火锅 and the English forms.
+
+14 competing origin accounts. The status vocabulary is exactly the schema's: **11 `disputed`**,
+**3 `told`**. Attribution kinds are 9 `published`, 4 `secondary`, 1 `oral`.
+
+The conflicts that matter and are carried as `disputed` rather than resolved: the wharf-labour
+account (聂赣如, oral) against the slaughterhouse account (`s23`); **1926 against 1934** for the
+first restaurant (the municipal 《地方志》 against 李劼人); 宰房街 against 川道拐; 江北 against
+下半城; the late-Ming/early-Qing date; 湖广填四川; Luzhou; Zigong; and the wharf labourer as a
+**disputed context claim**, not a proved birthplace.
+
+The three `told` rows are the ones the sources do not dispute: the origin cannot be fixed in
+place or in date (the 107-mention survey), the name 毛肚火锅 came from the tripe, and the
+northern hot pot graft story.
+
+Two damaged attributions were repaired from `s23`'s own reference list: `邓iem 2009: 95` →
+`Deng, X. (2009)` and the garbled `沈 member of the research cited as Shen 2010: 109` →
+`Shen, T. (2010)`.
+
+### 3.4 The anatomy
+
+- `depth-anatomy-brief.md` — 21.8 KB (under `chongqing-hot-pot-depth/`). Fifteen parts; each is what it is, what it does, what
+  establishes it, and its confidence. It carries **no quantity, temperature, timing or ordered
+  instruction**.
+- `media/chongqing-hot-pot-anatomy.svg` — 14,930 bytes (under `chongqing-hot-pot-depth/media/`), viewBox `0 0 1600 1000`, 15 numbered
+  markers.
+- `depth-anatomy-parts.json` — 15 parts with positions, sources, locators and confidence; plus 7
+  gaps (under `chongqing-hot-pot-depth/`).
+- `depth-anatomy-vision-check.md` — 22.1 KB (under `chongqing-hot-pot-depth/`). What was compared, what failed, what was fixed, and a
+  PASS/FAIL per marker.
+
+**"One pot of one broth" is carried by 底同火不同，汤通油不通** — same base, different fire; the
+broth communicates, the oil does not. The cells divide heat, not flavour. The drawing shows it
+as geometry, not as a caption: the dividers are **perforated**, the pot's own wall is the one
+solid boundary, and the legend keys both.
+
+**On the welded divider — it is deliberately not drawn.** You asked for it as the visible
+exception. The sources do not support it in this vessel. The welded frame belongs to the 鸳鸯 /
+太极 pot, where it has the *opposite* purpose: 分割的框架与锅底焊死，达到互不串味的效果 — welded
+to hold two broths deliberately **apart** (`s49`), and 在锅中间焊一道隔板，将锅一分为二，一边是麻辣
+的红汤，另一边是鲜醇的清汤 (`s27`, `s35`). **No pilot-record source mentions 焊 at all.** Drawing a
+hole-free welded divider inside this 九宫格 would assert a structure the sources attribute to a
+rival vessel and would put a second vessel into the anatomy of the one-pot dish. The one
+hole-free distinction the drawing does carry is the pot wall — the broth passes between the cells
+but does not leave the pot. If you want the 鸳鸯 shown as the exception, it needs its own diagram
+and its own parts list. This is recorded as gap **G3**.
+
+**The vision check found real defects, and they are recorded rather than hidden.** Three rounds
+produced failures:
+
+1. Markers 14 and 15 existed in the JSON but were **never drawn**, and marker 7 could not be found
+   in the render. The JSON and the drawing disagreed, and the drawing is what the reader sees.
+2. The grid **floated inside the pot**. Measured from the pixels: the divider's dark pixels ran
+   339→780 while the inner wall projected to x=343/x=777 — it stopped ~4 px short on each side.
+   **Cause:** the dividers were clipped at radius 236, but the wall stroke is *centred* on radius
+   236, so its inner edge sits at 233, leaving a 3 px strip of un-gridded broth at each junction.
+   **Fix:** the clip radius widened to `R_IN + 8 = 244` so the dividers run under the wall stroke.
+3. The leak holes were **not drawn at all** — the caption claimed one broth while the geometry
+   showed four closed bars. That is exactly the failure mode your instruction named. Now 16 holes
+   are punched through the strokes, four per divider, and the pixel read-back confirms the
+   stroke's value drops to white *at* the holes and returns to black between them: genuine gaps,
+   not white overlays.
+
+I re-rendered and re-measured independently after the fix. The divider now runs as continuous
+dark pixels from x=320 across the inner wall at x=342.7, with exactly two gaps in it (x=419–420
+and x=479–480) — those are the punched holes, not un-gridded margins. 87% of the pot's interior
+is broth fill, and the four curved corner cells are broth like the centre cell. A final vision
+pass returned PASS on all six criteria.
+
+### 3.5 The recipe candidate
+
+`docs/research-pilot-phase5/chongqing-hot-pot-depth/chongqing-hot-pot-broth-base.json` — 240 lines,
+`schema_version 2.0`, `recipe_slug chongqing-hot-pot-broth-base`, Chinese (`zh`) as the source
+language with an English locale, MEDIUM confidence.
+
+`check_recipe.py` → **PASS: 0 error(s), 15 warning(s), confidence proposed MEDIUM**, exit 0.
+
+The formulation is exactly the source's (s21, 中国味道): 牛油 200 g、食用盐 70 g、蒜 6 g、味精 6 g、
+白糖 2 g、牛肉粉 9 g、辣椒 14 g、花椒 9 g、郫县豆瓣酱 45 g、复合香辛料 3.6 g, with the 糍粑辣椒
+fried at 110 ℃ for two hours. Timeline: 10 min melting tallow, 120 min waiting for the chilli
+fry, 25 min frying the paste, 60 min waiting with the stock, 15 min finishing — 230 minutes
+total, 50 active.
+
+**On the 15 warnings:** they are CJK word-budget and tokenisation artefacts — the checker's word
+regex treats a contiguous Chinese string as one token, so it reports low word counts and missing
+ingredients for text that is in fact present. I verified all ten Chinese ingredient names
+directly in the method text; **all ten are there**. Two further warnings were real and are fixed:
+the missing source URLs for `s21` and `s03`.
+
+`recipe-source-sheet.md` (158 lines, under `chongqing-hot-pot-depth/`) is the recipe's own provenance sheet, separate from the
+dish-level `source-sheet.md`, which is the pilot's document and was left untouched.
 
 ---
 
@@ -156,6 +316,21 @@ absent from every one of them:**
 | `ch8` | the nine-grid later than the eight-section pot |
 | `ch9` | the survey's conclusion that the Qing is the most reasonable origin period |
 
+**The eight depth-page specifics checked in this round** — the culture, venue, name-trail and
+story material — are absent from the articles on the same measure, which is why the depth work
+does not run afoul of G6:
+
+| Depth specificity | In the articles? |
+|---|---|
+| `ch1` the wharf, 水八块, the eight copper-coin slices | **absent** |
+| `ch3` the 1926 Ma brothers' restaurant | **absent** |
+| `ch4` 毛肚火锅, named for the tripe | **absent** |
+| `ch6` 七里香 | **absent** |
+| `ch8` the 火锅博物馆 and 聂赣如 | **absent** |
+| `ch9` the current trade scale | **absent** |
+| `a2` Sichuan pepper native to the Ba-Shu hills | **absent** |
+| `a3` the 107-mention survey naming the Qing | **absent** |
+
 The two overlaps the write stage flagged are real but narrow, and neither is used as a
 specification: 袁枚 appears in `zh-火鍋` (one mention, a different framing from the record's), and
 九宫格 appears in `zh-火鍋` (the grid and its street-vendor origin — a fact the record's `ch8`
@@ -171,7 +346,10 @@ s18 and s02, and are stated with the source's own hedging.
 | **The record's About** | **the base and its formulation → the two spice routes → the origin question** |
 
 A third order, and it begins at the broth rather than at a definition or an etymology — the
-order the style requires.
+order the style requires. After the formula was moved out, `a1` still leads with the broth (by
+its parts and its process, not its weights), `a2` still carries the two spice routes, and `a3`
+still puts the origin question last and frames it as unsettled rather than asserting one. **The
+reordering did not disturb the order test.**
 
 ### The script caveat
 
@@ -183,11 +361,24 @@ prose is original English composition about Chinese sources, not translation of 
 
 ---
 
-## 5. What changed in this stage
+## 5. What was found and corrected, round by round
 
-Three citation defects were found and corrected. All three were cases where the record claimed a
-support the source does not give — the opposite error to a missing citation, and the one the
-checker cannot catch.
+This section grew over four rounds, each of which found defects the checker did not. It is
+kept in full rather than summarised, because the pattern is the point: **a green checker is a
+statement about the record's shape, not about its truth.**
+
+**Round 1 (§5.1–§5.12) — the MEDIUM stage.** Three citation defects were found and corrected.
+All three were cases where the record claimed a support the source does not give — the
+opposite error to a missing citation, and the one the checker cannot catch. Nine more of the
+same class were found by sweeping the record for it.
+
+**Round 2 (§5.13–§5.15) — the source-id scheme.** The three research agents numbered their
+captures independently, so twenty ids were each claimed by two files. Fixed by renumbering,
+expanding every bare citation to a full slug, and adding `check_source_ids.py` as a guard.
+
+**Round 3 (§5.16) — the anatomy's own recommendation.** The two sources the anatomy brief
+asked to have added were added, gap G4 was closed, and four anatomy parts moved MEDIUM →
+HIGH.
 
 ### 5.1 `st-communal-grid` cited a source that does not discuss the pot
 
@@ -269,8 +460,8 @@ the merged tree changed when the PR merged, and the stricter rule only appeared 
 
 ### 5.5 Two locators pointed at a paragraph s18 does not have
 
-**Found by checking every locator term against its capture** — a term-by-term resolution pass, after
-the merged-tree checks had already come back green.
+**Found by checking every locator term against its capture** — a term-by-term resolution pass,
+after the merged-tree checks had already come back green.
 
 **Was** — `st-origin-period` and `ch9` both cited s18 with a locator ending *"and the 结论
 paragraph"*.
@@ -403,7 +594,7 @@ applies exactly this to s24.
 
 **Now:** `access: "abstract_only"` in both places. The value is in the schema's enum. The sheet
 gains a paragraph stating what the capture holds, that everything the record takes from s20 is in
-the abstract or the bibliography, and that it is carried as `reported_account` for that reason.
+the abstract or in the bibliography, and that it is carried as `reported_account` for that reason.
 No fact changes and no confidence changes: the same claims were already read from the same text,
 and the weight they carried (`reported_account`, `possible`) was already right.
 
@@ -424,8 +615,6 @@ one of the competing dates, attributed to s08."*
 
 This is the last of the defect class the review named — a field asserting something the record
 does not do — closed across the whole record.
-
----
 
 ### The lesson this stage teaches
 
@@ -458,7 +647,110 @@ something the previous one did not:
 That is the version-sensitivity the skill warns about, arriving from a direction nobody planned:
 the gate moved because the branch moved, not because the checker moved.
 
+### 5.13 The three research agents numbered their captures independently
+
+**Found by auditing the source-id scheme, not by any checker.** The three depth research
+agents — culture, venues/names, anatomy — each numbered their own captures starting at
+`s24`, without coordination. The result: **20 source ids were each claimed by two different
+files**, so a bare `sNN` citation meant different things in different documents.
+
+The clearest case:
+
+| id | in `depth-culture.md` / `depth-venues-names.md` | in `depth-anatomy.md` |
+|---|---|---|
+| `s29` | the 团年饭 feature (`s29-cqnews-tuannianfan-weilu-2024`) | the 渝中区 gazetteer (`s29-yuzhongqu-huoguo`) |
+| `s39` | the 九宫格 feature (`s39-sdnews-jiugongge`) | the 上游新闻 interview (`s39-sina-dongshuimeng-xiangzheng`) |
+| `s41` | the 九宫格 feature (`s41-jiemian-jiugongge`) | a different capture again |
+
+This matters because `s39` and `s41` are exactly the two captures the anatomy brief asks to
+have **added to the pilot record's source list**. Had that step been taken by bare number, it
+would have cited the wrong document.
+
+**What was wrong with the depth rows themselves: nothing.** All 99 rows cite a full slug
+(`sNN-slug`), never a bare number, and every one cites only the pilot's own 19 sources
+(`s01`–`s23`). No shipped row was corrupted, and the pilot's 19 were never touched.
+
+**What was fixed:**
+
+- The 20 colliding captures are renumbered into `s69`–`s88`. There are now **86 unique source
+  ids across 92 captures**, with no number claimed twice.
+- Every bare `sNN` citation in the three research reports is expanded to its full slug —
+  **251 mentions** across the culture and venues/names reports — so each citation now names
+  exactly one capture.
+- `check_source_ids.py` is a new guard. It fails if two captures claim one id, if a report or
+  row references a capture that does not exist, or if a row's `source_id` points at nothing.
+  It is the check that would have caught this, and it is the check to run before adding a
+  capture or adding a source id to the record.
+
+### 5.14 One locator misquoted a character of its own source
+
+The journey-stories row for the 江北 origin claim quoted the 1947 《四川时报》 wording as
+`不过是重庆一江之隔的江北`. The capture reads:
+
+```
+不过与重庆一江之隔的江北，则出卖水牛肉的极多
+```
+
+The claim was right and the locator named the right essay, but the quoted string was wrong by
+one character (`是` for `与`). The corrected locator now reads:
+
+```
+the 1948 《风土什志》 quotation, the sentence beginning 而吃水牛之毛肚火锅，则发源于重庆对岸之江北; with the 1947 《四川时报》 wording 不过与重庆一江之隔的江北，则出卖水牛肉的极多
+```
+
+### 5.15 Three claims checked and found correct
+
+Auditing the record's own citations turned up three places where the citation *looked*
+wrong and was not. Recording them, because a report that lists only its own defects reads
+as a list of everything that was checked.
+
+| Checked | Finding |
+|---|---|
+| `st-communal-grid` cites "the 1942 水八块 report … the eight compartments" | **Correct.** The capture reads `在1942年夏的一篇文章《水八块》中是这样说的：在街头巷尾，小火炉上放着一个铁锅子，分做八格` and `周围坐着三五个人，各人占有一格地方`. The 1949 《毛肚火锅源流》 article is a *different* article the same capture also quotes — the two were initially conflated. |
+| `depth-name-forms.json` row 5 assigns `又称麻辣火锅或毛肚火锅` to `s08-cq-whlyw` | **Correct.** The capture contains that wording verbatim. |
+| `s02` is truncated mid-sentence | **True, and harmless.** It ends at `同时介绍了重庆毛肚火锅最`; `s63-cqcb-linwenyu-full.txt` carries the full article, including the 魏仲云 1988 account and the "多家之言" first-shop dispute. All 116 quoted passages from the `s02`-sourced rows are present in **both** captures — zero mismatches — so the rows' citations are sound against either. |
+
 ---
+
+### 5.16 The two sources the anatomy asked for are now in the record
+
+**Found by reading the anatomy brief's own recommendation, not by any checker.** The brief
+asked for one thing: *add `s39` and `s41` to the pilot record's source list*. Until they were
+in the list, the anatomy's central claim could not be cited with a locator — it was gap **G4**,
+and parts 4, 7, 13 and 14 sat at MEDIUM with a note saying they were corpus-only extensions.
+
+The step was safe only because of §5.13. Those two numbers had each been claimed by two
+different captures; adding them by bare number would have cited the wrong document. With the
+renumbering and `check_source_ids.py` in place, the addition is unambiguous.
+
+| | | |
+|---|---|---|
+| `s39-sdnews-jiugongge` | S5, 2017, 舜网/济南日报 via 鲁网 | 九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候 |
+| `s41-jiemian-jiugongge` | S6, 2018, 界面·财经号 | 其实九宫格下面是相通的，但实际上“底同火不同，汤通油不通” |
+
+Neither is cited by either Wikipedia article, so both carry `in_wikipedia_refs: false` and
+satisfy G3. `s41` is S6, so it corroborates `s39` rather than standing alone — the record's
+`st-communal-grid` cites them as a pair.
+
+**What changed.** The record's source list went from 19 ids to 21. `st-communal-grid` gained
+both as supporting citations; `intro` i1 gained both in its `source_ids`; history `ch8` gained
+the corroboration, and a scope note that records the 2017 and 2018 accounts as **later press**
+rather than as evidence for the 1949 article — the 1949 text is still quoted at length in a 2023
+piece, not read in the 1949 printing. That scope note was cut to 27 words to sit inside the
+checker's 30-word limit.
+
+In the anatomy, parts 4, 7, 13 and 14 moved MEDIUM → **HIGH** and now cite `s39` or `s41`
+directly with a locator. Gap G4 is closed and removed; the gaps array went from seven entries to
+six. The brief's §3 and §5, and the vision check's per-marker table, were updated to match.
+
+**Two things deliberately did not move.** The welded divider is still not drawn and still is not
+claimed: no pilot-record source contains 焊, and the evidence places welded separation in the
+鸳鸯 pot, whose purpose is the opposite — `互不串味`. And long chopsticks stay a gap, because
+夹菜的筷子也会长许多 describes a length rather than naming an implement.
+
+**The verifier's own check.** Every CJK term in every locator was re-read against its capture.
+No new unresolved term was introduced. The eleven pre-existing ones are locators that name a
+work whose title straddles a digit boundary (`1938年《毛肚子》`), and they are unchanged.
 
 ## 6. Facts verified against the captures
 
@@ -494,6 +786,8 @@ Each of these was read in the retained text during this stage.
 | the wharf boatmen, the 开船肉 and the 水八块 street pot | s20 | `重庆火锅源自清末川江船工的"开船肉"，发端于民国初年较场坝的"水八块"小吃` |
 | the survey's conclusion marker | s18 | `总而言之` · `难以得出定论` · `起源亦是存在多种说法` |
 | the wharf porters | s23 | *porters* (6 occurrences), alongside the wharves (5) |
+| the 鸳鸯 pot's welded frame holds the broths apart | s49 · s27 · s35 | `分割的框架与锅底焊死，达到互不串味的效果` · `在锅中间焊一道隔板，将锅一分为二` |
+| 川道拐 closed in 1936 | `Deng 2009: 95` | `因上下街延伸现已不复存在` |
 
 ---
 
@@ -521,6 +815,10 @@ as by hand. The record is held at MEDIUM for reasons the checker cannot see:
    Every claim the record takes from it is in that abstract or in the bibliography, and it is
    carried as `reported_account` because the 1949 newspaper primary record it cites was read at
    second hand. `agent.gaps` and the source sheet both say so.
+6. **The depth work added no new source to the pilot's 19.** The depth rows all cite those 19,
+   which is why they can be validated but also why the anatomy's central claim is still a gap
+   (§9). MEDIUM routes the first pilot to review rather than to an automatic live write; the
+   depth rows strengthen the page without raising the confidence of the record.
 
 **What would move it to HIGH:** a decision on the two removals (approve the record's silence on
 malatang and mala xiang guo), the first-record gate cleared, and the reported chronology either
@@ -539,11 +837,31 @@ archival or explicitly accepted as reported.
   `descriptionSentences` is `[]`, `statementCount` 1, `verifiedCount` 0, `sources` `[]`,
   `categories` `[]`, and the short and long descriptions are still the Wikipedia lead. The only
   field that moved is `viewCount` (2371 → 2374), which is a read counter.
+- **Nothing is in the database.** The depth rows are JSON. The pilot's 21 sources are JSON-only,
+  so no depth row can carry a live `sources.id` — and `dish_anatomy_parts.citation_id` is a FK to
+  `citations(id)`. Until the pilot is seeded, these rows cannot be written at all. **This is the
+  one hard blocker.**
+- **Nothing is published.** No Atlas page, no live page, no migration applied.
+- **No new ingredient catalogue entries.** Seven of the candidate's ingredients are absent from
+  the catalogue (only `doubanjiang`, `garlic` and `table-salt` exist of the 45-row ingredient
+  table). They are recorded as catalogue gaps, not silently substituted.
+- **`s39` and `s41` are now in the pilot's source list — DONE.** The record carries **21 sources**,
+  up from 19. They were the two captures the anatomy brief asked to have added, and they carry
+  its central claim — the heat division and the phrase 底同火不同，汤通油不通. Neither is cited by
+  either Wikipedia article, so both carry `in_wikipedia_refs: false` and satisfy G3; `s39` is
+  S5 (general press) and `s41` is S6, so `s41` corroborates `s39` rather than standing alone.
+  Consequence: gap **G4** is closed, anatomy parts 4, 7, 13 and 14 cite them directly with a
+  locator at HIGH confidence, and `st-communal-grid` carries both as supporting citations.
+  The renumbering made this safe: `s39` and `s41` were ambiguous before, and every citation now
+  names its capture by full slug under the guard of `check_source_ids.py`.
 - **The `sources/` folder is kept.** The record stops at review, so the captures stay: they are
   what the originality check needs if the record comes back with changes (skill step 5).
 - **No vocabulary was created.** `heat_level` and `street_form` are *proposed* in
   `agent.proposed_vocabulary`; neither has a row in the model.
 - **No new slug, no new dish.** The record deepens the published dish.
+- **The Atlas ingredient table and the media table are untouched.**
+- **The `gus-243` tables are still empty** — all five of them were empty before this stage and
+  are still empty.
 - **Shi Zibin 2024,《巴蜀麻辣火锅发源地探析》** was bibliographically verified through CHNDOI but
   is captcha- and subscription-blocked. It is not captured, not cited, and no claim rests on it.
 
@@ -553,25 +871,57 @@ archival or explicitly accepted as reported.
 
 **Entity:** dish `chongqing-hot-pot` — deepen an existing published dish, not a new slug.
 **Confidence:** MEDIUM.
+
+**What is ready for your review:**
+
+1. The record with the formula removed: `docs/research-pilot-phase5/chongqing-hot-pot-record.json`.
+2. The depth rows: `docs/research-pilot-phase5/chongqing-hot-pot-depth/depth-rows.json`, assembled and validated.
+3. The anatomy: `docs/research-pilot-phase5/chongqing-hot-pot-depth/depth-anatomy-brief.md`, the
+   SVG under `media/`, `depth-anatomy-parts.json`, `depth-anatomy-vision-check.md`.
+4. The recipe candidate: `docs/research-pilot-phase5/chongqing-hot-pot-depth/chongqing-hot-pot-broth-base.json`
+   and `recipe-source-sheet.md`.
+5. **The three research reports** — `depth-culture.md`, `depth-venues-names.md` and
+   `depth-anatomy.md` in the same folder. They carry the quoted source wording, the tier, the
+   place-and-period scope and the negative findings behind every row. They were previously only
+   in the git-excluded working set; they are now in the review package so the rows can be
+   checked against their own evidence without leaving the repo.
+
+**Decisions only you can make:**
+
+- ~~**Add `s39` and `s41` to the pilot's source list?**~~ **Done.** They are the captures that carry
+  the anatomy's central claim; they are now in the record's source list, gap G4 is closed, and
+  parts 4, 7, 13 and 14 cite them with locators at HIGH confidence.
+- **The welded divider.** It is **not** drawn, for the reason in §3.4: the sources attribute the
+  welded frame to the 鸳鸯 pot, where it has the opposite purpose, and no pilot-record source
+  mentions 焊. If you want the 鸳鸯 shown as the exception to the one-broth rule, it needs its own
+  diagram and its own parts list, and it should be commissioned as one.
+- **Seed the pilot's sources, so the depth rows can be written?** That is the prerequisite for any
+  of this reaching the database.
+- **The seven missing ingredient catalogue entries.** They can be added without changing the
+  candidate's evidence or ingredient identity, but that is a catalogue migration and it is yours to
+  authorise.
+
 **Main gaps and conflicts:**
 
 1. **Two live claims are removed**, both for want of a source: the malatang comparison and the
    mala xiang guo comparison — the latter is the *entire* live long description. Neither
-   麻辣烫 nor 麻辣香锅 appears in any of the 19 sources. The record's position is silence, not
+   麻辣烫 nor 麻辣香锅 appears in any of the 21 sources. The record's position is silence, not
    denial.
 2. **The origin is not settled.** The sources support the Qing as the most reasonable origin
    period, and support 1926 (宰房街, the Ma brothers) and 1934 (Li Jieren) as two *reported* dates
    for the move into a restaurant. The record carries both and asserts neither.
 3. **The live dish has one statement and zero verified ones.** The record proposes nine
-   statements, all source-backed, and 19 source rows.
+   statements, all source-backed, and 21 source rows.
 4. **Two proposed vocabulary values** — `heat_level` (微辣/中辣/特辣) and `street_form` (水八块).
    Neither exists in the model; both are proposed, not created.
-5. **Nine source captures remain in the working tree** and are not published.
-6. **The origin is reported at second hand in part.** The 1926 and 1934 dates are reported
+5. **The origin is reported at second hand in part.** The 1926 and 1934 dates are reported
    accounts of the same tradition and are not reconciled; the 1938, 1942, 1947, 1948 and 1949
    items are cited through a 2023 newspaper piece (s20) rather than read in the original
    printings. s20 and s24 are both carried at `access: abstract_only` — their bodies were not
    read, only their abstracts and bibliographies.
+6. **The depth rows are review candidates, not inserts.** 28 culture items, 19 venues, 15 anatomy
+   parts, 23 name forms and 14 stories are written and validated against the schema, but they
+   cannot be inserted until the pilot's sources are seeded.
 
 **Round 2 — what this pass fixed.** A cold review found that `ch3`'s scope note attributed the
 Luzhou, Zigong, slaughterhouse and Daoguang claims to a capture that contains none of them, and
@@ -582,8 +932,38 @@ class was swept across the whole record: **five further instances were found and
 `ch9.locator` (named a 结论 heading the capture does not have), `s20.access` (`full_text` for an
 abstract-only capture) and `agent.gaps[10]` (said the 明末清初 date was not carried, when ch3
 now names it). Every chapter, statement, intro sentence, About sentence and place explanation was
-re-read term-by-term against its cited captures; the rest verify. The record's shape, the two
-live removals and the MEDIUM confidence are unchanged.
+re-read term-by-term against its cited captures; the rest verify.
+
+**Round 3 — what this pass fixed.** A cold audit of the source-id scheme found that the three
+depth research agents had numbered their captures independently, so **20 source ids were each
+claimed by two different files** and a bare `sNN` citation meant different things in different
+documents. `s39` and `s41` — the two captures the anatomy brief asks to have added to the
+pilot's source list — were among the ambiguous ones. The colliding captures are renumbered into
+`s69`–`s88` (86 unique ids across 92 captures), **251 bare citations across the reports are
+expanded to full slugs**, one locator that misquoted a single character of its own source is
+corrected, and `check_source_ids.py` is added as a permanent guard. **The 99 depth rows were
+unaffected** — they cite full slugs throughout and only the pilot's own 19 sources, which the
+renumbering never touched. Three other citations that looked wrong were checked and found correct;
+§5.15 records them.
+
+**Round 4 — what this pass fixed.** The single highest-value edit the earlier passes left open was
+made: `s39-sdnews-jiugongge` and `s41-jiemian-jiugongge` were added to the record's source list,
+taking it from 19 ids to 21. The record's `st-communal-grid` statement gained both as supporting
+citations; the history chapter `ch8` gained the corroboration and a scope note that records the
+later press as *later press*; and the anatomy's four weakest parts (4, 7, 13, 14) moved from
+MEDIUM to HIGH, because they can now cite their source with a locator instead of being flagged
+as corpus-only extensions. Gap **G4** — the anatomy's central claim — is closed. The recipe
+candidate, the culture rows, the venue rows, the name forms and the stories are unchanged: none
+of them cited `s39` or `s41`.
+
+Every gate was re-run after the change. The record checker with sources and catalogue reports
+`PASS: 0 error(s), 0 warning(s)`; G6 reports `0 error(s), 0 warning(s)`; the JSON schema validates;
+`check_source_ids.py` reports `PASS: 0 error(s) — 86 unique source ids, 92 captures`;
+`validate_depth.py` reports `PASS: 0 error(s)`; the anatomy SVG verifies against the parts JSON and
+the sources; the recipe candidate reports `PASS: 0 error(s), 15 warning(s)`, proposed MEDIUM. A
+term-by-term re-read of every CJK locator against its capture found **no new unresolved term** —
+the eleven pre-existing ones are the locators that name a work whose title straddles a digit
+boundary (`1938年《毛肚子》`), and they are unchanged.
 
 **No live write has been made.** This is the first record of its kind, so it stops at review
 even if the gates are green. To approve: reply **APPROVED** on the card, and the record is
@@ -604,15 +984,47 @@ W=.work/atlas/dish-chongqing-hot-pot
 CK=tools/hermes-skills/gustale-atlas-writer/scripts/check_atlas.py
 R=docs/research-pilot-phase5/chongqing-hot-pot-record.json
 
-python3 $CK $R --sources-dir $W/sources/       # G1–G5 + schema
-python3 $CK $R --reference-dir $W/reference/    # G6
-python3 $CK $R --catalogue $W/catalogue.jsonl   # sameness
+# the record: schema + sources, then the reference originality check
+python3 $CK $R --sources-dir $W/sources/                      # G1–G5 + schema
+python3 $CK $R --reference-dir $W/reference/                   # G6
+python3 $CK $R --sources-dir $W/sources/ --catalogue $W/catalogue.jsonl   # + sameness
+
+# the depth rows against the real gus-243 schema
+python3 $W/validate_depth.py
+
+# the assembled artifact
+python3 $W/assemble_depth.py
+
+# the source-id scheme: one id, one file
+python3 $W/check_source_ids.py
+
+# the recipe candidate
+cd $W && python3 /home/alex/.hermes/skills/gustale/gustale-recipe-writer/scripts/check_recipe.py \
+  chongqing-hot-pot-broth-base.json --sources-dir sources/
+
+# the anatomy: the drawing against its own parts list and the sources
+cd $W && python3 check_anatomy_svg.py
+
+# formatting
+cd /home/alex/projects/gustale.com && npx biome check docs/research-pilot-phase5/chongqing-hot-pot-depth/
 ```
 
-Results on the round-2 record: `PASS: 0 error(s), 1 warning(s)` ·
-`PASS (reference originality only): 0 error(s), 0 warning(s)` ·
-`PASS: 0 error(s), 1 warning(s)`. The record also validates against the repo's schema
+> The **repo's** checker (`tools/hermes-skills/…`) takes `--catalogue` and is the stricter gate.
+> The copy installed under `~/.hermes/skills/` does not have that flag — use the repo's copy, and
+> run the installed one too when the skill's own view of the gate is what you want checked.
+
+Results on the current tree: `PASS: 0 error(s), 0 warning(s)` (sources + sameness) ·
+`PASS (reference originality only): 0 error(s), 0 warning(s)` · `PASS: 0 error(s)` for
+`validate_depth.py` · `PASS: 0 error(s), 15 warning(s), confidence proposed MEDIUM` for
+`check_recipe.py` · `PASS: 0 error(s) — 86 unique source ids, 92 captures` for
+`check_source_ids.py` · `PASS: anatomy SVG verified against the parts JSON and the sources` for
+`check_anatomy_svg.py`. The record also validates against the repo's schema
 (`atlas-record.schema.json`, 0 errors) and Biome's formatter exits 0 on it.
+
+> The **sources-only** run prints `0 error(s), 1 warning(s)`. That warning is the checker's own
+> advisory — *run with `--catalogue` to check this page against the published pages for
+> sameness* — and not a finding. The run that includes `--catalogue` is the real gate and
+> reports `0 error(s), 0 warning(s)`.
 
 **The negative test.** A 12-word run planted verbatim from s23 into an intro sentence was
 rejected by the checker (`copies wording from source 's23'`), and the record was then restored and
@@ -624,6 +1036,10 @@ against **every** source capture **and every** reference article gives a maximum
 runs of ≥8 Chinese characters. The longest Chinese strings in the record are the dish names
 (重庆火锅, 麻辣火锅, 毛肚火锅), 通典, 随园食单, 野鸡五法, 水八块, 毛肚子, 宰房街 and 较场坝, all
 of them names and quotations that the sources also carry, and none of them a copied phrase.
+
+**The depth tooling.** `validate_depth.py` and `assemble_depth.py` were written for this stage.
+They read the `gus-243` migration for the real column list and CHECK vocabularies rather than a
+hand-copied summary, so a change to that migration changes what they enforce.
 
 **The merged tree used for the checker in round 1** (kept for the record; `main` now carries the
 checker directly):
