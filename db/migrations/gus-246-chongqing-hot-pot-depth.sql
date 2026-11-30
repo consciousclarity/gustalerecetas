@@ -243,7 +243,7 @@ BEGIN
    '3540a885-9ec0-52ff-9f86-20310a5fb002'::uuid, 'the passage beginning 抗战时期，国府西迁，火锅迎来了第一个黄金时段, which names 云龙火锅、一四一、夜光杯 and quotes 日暮长街吃火锅，家家扶得醉人归', 'zh', '重庆中国三峡博物馆', now(), now()),
   ('66005db3-e395-5611-a4f6-c5ff3434d90f'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'serving',
    'Chongqing, 较场坝 (Jiaochangba open ground)', 'before 1921, and after',
-   'The first pot was shared: a divided tin pan of eight compartments over a small stove.',
+   'An early shared pot: a divided tin pan of eight compartments over a small stove, one diner to a cell.',
    'The 1949 article it quotes does not date the form more precisely than this.',
    'S6', 'MEDIUM',
    '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the 1949 article 《毛肚火锅源流》 quoted in this source: the description of the eight-compartment pan over a small stove, each diner taking one compartment, the price of eight slices of beef for one copper cash, and the counting of the diners by the tokens of string they left', 'zh', '林文郁, 《毛肚火锅源流》, 1949, quoted in the source', now(), now()),
@@ -269,7 +269,7 @@ BEGIN
   ('e21934cb-2bd6-5196-831c-6e145b385ce6'::uuid, '6fcc81ee-9e07-510a-ae75-7f356a424ada'::uuid, 'en', 'The condiments were many, and each diner mixed their own.', 'It lists the components and does not establish a fixed recipe or a standard number.', now(), now()),
   ('64208a76-823d-5e5d-91de-c370fd5da0ce'::uuid, '4713cf77-cdb4-57e9-b6b1-7312a19cdeda'::uuid, 'en', 'The dipping bowl is the diner''s own: sesame oil, and whatever else they add to it.', 'An unattributed personal site with no date, author or publisher, so it cannot support a present-tense claim on its own.', now(), now()),
   ('d668ba0f-dd0a-5f93-9d58-bb1a9479ab66'::uuid, '9ade8226-5db0-5fe3-84c4-6378ec89e52f'::uuid, 'en', 'The war years were the dish''s first golden age, and whole streets of shops opened.', 'A museum account; it does not say which shops were open, nor how many people ate there.', now(), now()),
-  ('1387f2a5-3904-5251-a23d-c38beb1556c9'::uuid, '66005db3-e395-5611-a4f6-c5ff3434d90f'::uuid, 'en', 'The first pot was shared: a divided tin pan of eight compartments over a small stove.', 'The 1949 article it quotes does not date the form more precisely than this.', now(), now()),
+  ('1387f2a5-3904-5251-a23d-c38beb1556c9'::uuid, '66005db3-e395-5611-a4f6-c5ff3434d90f'::uuid, 'en', 'An early shared pot: a divided tin pan of eight compartments over a small stove, one diner to a cell.', 'The 1949 article it quotes does not date the form more precisely than this.', now(), now()),
   ('0b0ef0b4-20e0-5a49-8eea-dbfb8892c3f4'::uuid, '21db5b6c-b958-5fda-a8b2-7e34c57566ab'::uuid, 'en', 'At the stall the diner cooked their own slices and dipped them in sesame paste and garlic.', 'It does not establish that the street form preceded the shop form.', now(), now())
   ON CONFLICT (id) DO NOTHING;
 
