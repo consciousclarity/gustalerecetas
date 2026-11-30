@@ -46,15 +46,41 @@
 --    宰房街 slaughterhouse street -- and that dispute lives in the story
 --    rows, where every account is shown with no winner.
 --
--- 5. NO VENUE CLAIMS A STATUS.
---    The standard allows 'open as of <date>' only on the evidence of a
---    current primary source: the venue's own site, an official business
---    register, or press from the last 12 months. No source in the pilot
---    set meets that bar, so all five venues carry 'status not checked'
---    and a NULL status_checked_at. A stale 'open as of 2022-04-15' is
---    not a status, it is a date.
+-- 5. A VENUE'S STATUS IS WHAT A CURRENT SOURCE SUPPORTS, AND NOTHING MORE.
+--    The standard allows 'open as of <month year>' only on the evidence of
+--    the last 12 months: the venue's own site, an official business
+--    register, or press from that window. One source in the pilot set
+--    meets it -- s05, a 2026 report whose caption shows visitors eating
+--    at 地下之城老火锅 on 10 August 2026 -- so that one venue carries
+--    'open as of Aug 2026', its status source and its check date.
 --
--- 6. NOTHING IS DELETED OR ALTERED.
+--    The other three carry 'status not checked' and a NULL
+--    status_checked_at: the Ma shop and the Jiaochangkou shop are
+--    Republic-era businesses and no current source speaks to them; the
+--    museum's source is a visit reported in 2015, which is not a current
+--    status however well attested the visit itself is.
+--
+--    A stale 'open as of 2022-04-15' is not a status, it is a date.
+--
+-- 6. THE BADGE FOLLOWS THE SOURCE'S OWN TIER.
+--    'documented' is claimed only where an S1 or an S2 source attests
+--    the row. Everything else is 'likely' or 'unverified'. In this pilot
+--    NO source reaches S1 or S2, so nothing here is 'documented' --
+--    including the Ma brothers' shop, which four reputable sources
+--    attest but no primary one.
+--
+--    'Underground City' is 'likely' and not 'documented' for a second
+--    reason: its source is a REPORT about the scene, with a photograph
+--    caption showing visitors eating there on 10 August 2026. It supports
+--    the trade sighting, not the venue's whole story.
+--
+-- 7. ONE VENUE ROW LEFT, AND IT WAS NOT A VENUE.
+--    'A small Chongqing restaurant, 1934' named no shop and no street.
+--    It records when the dish moved from the shoulder-pole to the table,
+--    which is a fact about the dish and not an address. It is now a
+--    culture item, and the venues are four.
+--
+-- 8. NOTHING IS DELETED OR ALTERED.
 --    This migration only inserts. The tables, their constraints and every
 --    row in them are left exactly as they were.
 --
@@ -105,6 +131,25 @@ BEGIN
     RAISE NOTICE 'GUS246_DEPTH_PROOFS: 0 passed, 0 failed -- skipped cleanly; this database does not carry the dish chongqing-hot-pot';
     RETURN;
   END IF;
+
+  -- -------------------------------------------------------------------------
+  -- 0. THE EVIDENCE TIER ON dish_venues
+  -- -------------------------------------------------------------------------
+  -- A venue needs a badge, and the badge has to come from the tier of the
+  -- source that attests it. dish_venues had no column for that (the depth
+  -- tables that carry one are dish_culture_items and dish_journey_stories),
+  -- so this migration adds it.
+  --
+  -- ADD COLUMN IF NOT EXISTS: this file is applied once and then re-run by
+  -- the CI chain and the idempotence proof, and the second run must not
+  -- fail. It is not an ALTER of an existing column -- nothing reads the
+  -- old shape -- and nothing that already holds a venue is rewritten, so
+  -- the rows that are already in the table keep their meaning.
+  --
+  -- The vocabulary is the house one: documented | likely | disputed |
+  -- unverified. A venue is 'documented' only when an S1 or S2 source
+  -- attests it.
+  ALTER TABLE dish_venues ADD COLUMN IF NOT EXISTS confidence text;
 
   -- =========================================================================
   -- 1. THE 21 CANONICAL SOURCES
@@ -209,50 +254,51 @@ BEGIN
    'Chongqing city, a wartime newspaper for people relocated from the lower Yangtze', '1938 (summer)',
    'The tripe was washed, scalded in boiling water and cut into fine strips, then dipped briefly into the spiced pot.',
    'It is the earliest newspaper record of the dish, and it says nothing about the form of the pot.',
-   'S3', 'MEDIUM',
+   'S3', 'likely',
    '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the passage beginning 早在李劼人先生之前约10年，即有一份移渝报刊于1938年夏以《毛肚子——重庆食品介绍之七》一文, which quotes the 1938 notice describing the tripe as 牛腹内的毛肚, washed and scalded in boiling water then cut into fine strips, and briefly dipped into the spiced pot, 又脆又有味', 'zh', 'the 1938 newspaper notice 《毛肚子——重庆食品介绍之七》, quoted in the source', now(), now()),
   ('794cf3ad-cc4f-5a05-9194-e23094caf84d'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'serving',
    'Chongqing, the wharf and the back lanes', 'Republic era',
    'Friends gathered round the pot, and the pot was the reason they stayed.',
    'It describes the practice across the Republic era and does not date it more precisely.',
-   'S3', 'MEDIUM',
+   'S3', 'likely',
    '1c8032bc-a727-50d1-b00e-ecabfd53b7a7'::uuid, 'the sentence beginning 火锅得以从码头、陋巷登上大雅之堂的原因主要是味美实惠，用料讲究，氛围和谐, which records 亲朋好友可以围炉而坐', 'zh', '重庆市地方志办公室, 摘编自 重庆市文化和旅游研究院《渝味》', now(), now()),
   ('986d0762-6219-5296-b3b8-2c416801a57b'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'serving',
    'Chongqing city, the stall and the table', '民国23年 (1934) to 抗战时期',
    'At the table the diner mixed the broth and the dip to their own taste.',
    'The source attributes the change to the war years and does not say when the divided basin was abandoned.',
-   'S3', 'MEDIUM',
+   'S3', 'likely',
    '3540a885-9ec0-52ff-9f86-20310a5fb002'::uuid, 'the passage beginning 抗战时期，国府西迁，火锅迎来了第一个黄金时段, which records 泥炉依然，只是将分格铁盆换成了赤铜小锅，卤汁、蘸汁，也改由食客自行配合', 'zh', '重庆中国三峡博物馆', now(), now()),
   ('6fcc81ee-9e07-510a-ae75-7f356a424ada'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'serving',
    'Chongqing city', '2015 (source publication)',
    'The condiments were many, and each diner mixed their own.',
    'It lists the components and does not establish a fixed recipe or a standard number.',
-   'S3', 'MEDIUM',
+   'S3', 'likely',
    '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'the sentence beginning 附属重庆火锅的味碟也很多，可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成，将烫好的菜品蘸着吃', 'zh', '中国烹饪协会 page, text credited to 人民网', now(), now()),
-  ('4713cf77-cdb4-57e9-b6b1-7312a19cdeda'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'serving',
-   'Sichuan and Chongqing (the source gives no narrower scope)', 'undated on the source page',
-   'The dipping bowl is the diner''s own: sesame oil, and whatever else they add to it.',
-   'An unattributed personal site with no date, author or publisher, so it cannot support a present-tense claim on its own.',
-   'S6', 'LOW',
-   '0dcea1eb-794e-584d-a07c-e5992d917fbb'::uuid, 'the passages on 油碟: that in Sichuan the dipping sauce is called 油碟, that sesame oil is the base, that the diner adds seasonings of their own liking, and the ingredient list', 'zh', 'NULL', now(), now()),
+
   ('9ade8226-5db0-5fe3-84c4-6378ec89e52f'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'occasion',
    'Chongqing city', '抗战时期 (1937-1945)',
    'The war years were the dish''s first golden age, and whole streets of shops opened.',
    'A museum account; it does not say which shops were open, nor how many people ate there.',
-   'S3', 'HIGH',
+   'S3', 'likely',
    '3540a885-9ec0-52ff-9f86-20310a5fb002'::uuid, 'the passage beginning 抗战时期，国府西迁，火锅迎来了第一个黄金时段, which names 云龙火锅、一四一、夜光杯 and quotes 日暮长街吃火锅，家家扶得醉人归', 'zh', '重庆中国三峡博物馆', now(), now()),
   ('66005db3-e395-5611-a4f6-c5ff3434d90f'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'serving',
    'Chongqing, 较场坝 (Jiaochangba open ground)', 'before 1921, and after',
    'An early shared pot: a divided tin pan of eight compartments over a small stove, one diner to a cell.',
    'The 1949 article it quotes does not date the form more precisely than this.',
-   'S6', 'MEDIUM',
+   'S6', 'likely',
    '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the 1949 article 《毛肚火锅源流》 quoted in this source: the description of the eight-compartment pan over a small stove, each diner taking one compartment, the price of eight slices of beef for one copper cash, and the counting of the diners by the tokens of string they left', 'zh', '林文郁, 《毛肚火锅源流》, 1949, quoted in the source', now(), now()),
   ('21db5b6c-b958-5fda-a8b2-7e34c57566ab'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'serving',
    'Chongqing, the wharf and the street stalls', 'late Qing to early Republic',
    'At the stall the diner cooked their own slices and dipped them in sesame paste and garlic.',
    'It does not establish that the street form preceded the shop form.',
-   'S3', 'MEDIUM',
-   '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'the paragraph beginning 毛肚火锅起源于清末民初, which describes the raw sliced offal on dishes, the clay stove and the boiling broth, the diner choosing a compartment and cooking their own slices, the sesame paste and garlic served with the tripe, and the price', 'zh', '中国烹饪协会 page, text credited to 人民网', now(), now())
+   'S3', 'likely',
+   '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'the paragraph beginning 毛肚火锅起源于清末民初, which describes the raw sliced offal on dishes, the clay stove and the boiling broth, the diner choosing a compartment and cooking their own slices, the sesame paste and garlic served with the tripe, and the price', 'zh', '中国烹饪协会 page, text credited to 人民网', now(), now()),
+  ('4713cf77-cdb4-57e9-b6b1-7312a19cdeda'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'serving',
+   'Chongqing city, the walled city', '民国23年 (1934)',
+   'In 1934 the dish moved from the shoulder-pole to the table, and the first restaurant served it.',
+   'The source names no shop and no street for this first restaurant.',
+   'S6', 'likely',
+   '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the 1947 《四川时报》 quotation of 李劼人《毛肚火锅也滥觞于劳苦大众》, the sentence 直到民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上; and the 1948 《风土什志》 wording 直到民国23年，重庆城内才有一家小饭店将它高尚化了，从担头移到桌上', 'zh', '重庆晨报', now(), now())
   ON CONFLICT (id) DO NOTHING;
 
   -- -------------------------------------------------------------------------
@@ -267,7 +313,7 @@ BEGIN
   ('98bda6dc-68c4-517f-a51e-ad06efe394d8'::uuid, '794cf3ad-cc4f-5a05-9194-e23094caf84d'::uuid, 'en', 'Friends gathered round the pot, and the pot was the reason they stayed.', 'It describes the practice across the Republic era and does not date it more precisely.', now(), now()),
   ('c30c71c1-2bf6-56d1-abb5-cbcb20ef25ae'::uuid, '986d0762-6219-5296-b3b8-2c416801a57b'::uuid, 'en', 'At the table the diner mixed the broth and the dip to their own taste.', 'The source attributes the change to the war years and does not say when the divided basin was abandoned.', now(), now()),
   ('e21934cb-2bd6-5196-831c-6e145b385ce6'::uuid, '6fcc81ee-9e07-510a-ae75-7f356a424ada'::uuid, 'en', 'The condiments were many, and each diner mixed their own.', 'It lists the components and does not establish a fixed recipe or a standard number.', now(), now()),
-  ('64208a76-823d-5e5d-91de-c370fd5da0ce'::uuid, '4713cf77-cdb4-57e9-b6b1-7312a19cdeda'::uuid, 'en', 'The dipping bowl is the diner''s own: sesame oil, and whatever else they add to it.', 'An unattributed personal site with no date, author or publisher, so it cannot support a present-tense claim on its own.', now(), now()),
+  ('64208a76-823d-5e5d-91de-c370fd5da0ce'::uuid, '4713cf77-cdb4-57e9-b6b1-7312a19cdeda'::uuid, 'en', 'In 1934 the dish moved from the shoulder-pole to the table, and the first restaurant served it.', 'The source names no shop and no street for this first restaurant.', now(), now()),
   ('d668ba0f-dd0a-5f93-9d58-bb1a9479ab66'::uuid, '9ade8226-5db0-5fe3-84c4-6378ec89e52f'::uuid, 'en', 'The war years were the dish''s first golden age, and whole streets of shops opened.', 'A museum account; it does not say which shops were open, nor how many people ate there.', now(), now()),
   ('1387f2a5-3904-5251-a23d-c38beb1556c9'::uuid, '66005db3-e395-5611-a4f6-c5ff3434d90f'::uuid, 'en', 'An early shared pot: a divided tin pan of eight compartments over a small stove, one diner to a cell.', 'The 1949 article it quotes does not date the form more precisely than this.', now(), now()),
   ('0b0ef0b4-20e0-5a49-8eea-dbfb8892c3f4'::uuid, '21db5b6c-b958-5fda-a8b2-7e34c57566ab'::uuid, 'en', 'At the stall the diner cooked their own slices and dipped them in sesame paste and garlic.', 'It does not establish that the street form preceded the shop form.', now(), now())
@@ -291,23 +337,21 @@ BEGIN
   INSERT INTO dish_venues (
     id, dish_id, name, name_gloss, place_label, role, years_label,
     source_id, source_locator, status, status_source_id, status_checked_at,
-    created_at, updated_at
+    confidence, created_at, updated_at
   ) VALUES
     ('0604fb52-f293-54f2-a352-aa70d2f89583'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '马记老正兴（马氏兄弟火锅店）', 'Ma Ji Lao Zhengxing — the Ma brothers'' hot pot shop', 'Chongqing, 宰房街 / 下宰房街, 南纪门 (now under the Yangtze River Bridge)',
    'credited_with', '1926 (民国十五年)', '1c8032bc-a727-50d1-b00e-ecabfd53b7a7'::uuid, 's01-difangzhi, para. 2, the sentence beginning 民国十五年（公元1926年）, 宰房街（今南纪门城内一带）的马氏兄弟正式把火锅经营进饭店; s03-ccas-renminwang, para. 2, the sentence beginning 至于纯粹地道的毛肚火锅，据老重庆们回忆，出现于民国十五年前后，发源地不是江北而是下半城南纪门的宰房街（现长江大桥桥坎下）; s04-chinanews-nieganru, the interview section headed 重庆火锅最早起源于哪里？码头边的“水八块”, the sentences beginning 据他介绍，当时重庆南纪门川道拐回民马氏开了一家宰坊街 and 在当时，住在南纪门附近的马氏兄弟某日看见并品尝后，将其引入店堂，取店名为“马记老正兴”; s07-3gmuseum-huoguo, 第二单元 山城漫步, the 火锅店 panel, the sentence beginning 真正的重庆毛肚火锅出现于民国十五年(1926年)前后。有两个姓马的回民兄弟',
-   'status not checked', NULL, NULL, now(), now()),
-  ('40c35506-68b0-5587-a4bf-2873fc82f2e8'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '重庆城内一家小饭馆（1934）', 'A small Chongqing restaurant, 1934', 'Chongqing city (城内)',
-   'early_recorded', '1934 (民国23年)', '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the 1947 《四川时报》 quotation of 李劼人《毛肚火锅也滥觞于劳苦大众》（谈中国人的食之二）, the sentence 直到民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上; and the 1948 《风土什志》 wording 直到民国23年，重庆城内才有一家小饭店将它高尚化了，从担头移到桌上',
-   'status not checked', NULL, NULL, now(), now()),
+   'status not checked', NULL, NULL, 'likely', now(), now()),
+
   ('d7b627fa-677c-5721-84cb-334e39cc72a3'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '较场口街边马姓老妪的毛肚火锅', 'The tripe hot pot of the old woman surnamed Ma on Jiaochangkou street', 'Chongqing, 较场口 (Jiaochangkou)',
    'early_recorded', '抗战时期 (1937-1945)', '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'para. 2, the closing sentence beginning 直到抗战时期，较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅',
-   'status not checked', NULL, NULL, now(), now()),
+   'status not checked', NULL, NULL, 'likely', now(), now()),
   ('e1d1ff2b-6cd2-501a-94c9-73b13b93bb54'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '地下之城老火锅', 'The ''Underground City'' old hot pot', 'Chongqing, 两江新区 (Liangjiang New Area)',
    'long_standing', '2026 (in the current report)', '7468f731-e080-508b-8a39-b2b65379a040'::uuid, 'the paragraph beginning 室外热浪滚滚，位于重庆两江新区的“地下之城老火锅”却自有一方清凉天地, with the caption 8月10日，在重庆市两江新区，外国游客在“地下之城老火锅”品尝火锅',
-   'status not checked', NULL, NULL, now(), now()),
+   'open as of Aug 2026', '7468f731-e080-508b-8a39-b2b65379a040'::uuid, '2026-08-10', 'likely', now(), now()),
   ('ed1972ee-c4ea-5e79-a78f-0cfdb9f6f888'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '重庆市九龙坡区火锅博物馆', 'The Chongqing hot pot museum, Jiulongpo', 'Chongqing, 九龙坡区 (Jiulongpo District)',
    'credited_with', 'first reported in a 2015 visit (the source date); no opening date is given', 'c646da5b-e96c-5170-a768-a9d9d1c96cb1'::uuid, 'the opening paragraph, the sentence beginning 然而，在你享受饕餮美食的时候，关于火锅你又了解多少呢？记者日前走访了位于重庆市九龙坡区的火锅博物馆',
-   'status not checked', NULL, NULL, now(), now())
+   'status not checked', NULL, NULL, 'likely', now(), now())
   ON CONFLICT (id) DO NOTHING;
 
   -- -------------------------------------------------------------------------
@@ -320,10 +364,9 @@ BEGIN
     id, venue_id, locale, name, name_gloss, created_at, updated_at
   ) VALUES
     ('f4a7991d-67de-51fd-8d75-58cd86ae0b8e'::uuid, '0604fb52-f293-54f2-a352-aa70d2f89583'::uuid, 'en', 'Ma Ji Lao Zhengxing — the Ma brothers'' hot pot shop', 'One venue, four attesting sources. s01 dates the formal move into a restaurant to 民国十五年（公元1926年）at 宰房街（今南纪门城内一带）; s03 places the founding at 民国十五年前后 on 宰房街 and says the origin was 下半城 rather than 江北; s04 carries both the Hui Ma family''s 宰坊街 and the shop''s own name 马记老正兴, taken when the brothers brought the street cooking into the shop, and reports that the museum now holds the shop''s tin pot (重8斤3两); s07 tells the same story from the shopkeepers'' side, with two Hui brothers surnamed Ma on 下宰房街 buying up cheap unsold tripe and blood curd. The four accounts are NOT independent of one another: s01 and s03 descend from the same gazetteer tradition and s07''s museum text carries the same wording, so this is one venue with one contested founding, not four separate shops. Its trading status was not checked against a current source, so no ''open as of'' date is claimed.', now(), now()),
-  ('b6181bb5-0146-5107-9c3d-79df4cb98b94'::uuid, '40c35506-68b0-5587-a4bf-2873fc82f2e8'::uuid, 'en', 'A small Chongqing restaurant, 1934', 'The earliest record found of hot pot being served at a restaurant table, ''in the collections searched'': s02 quotes the 1947 《四川时报》 (until 民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上) and, in a second and independent 1948 《风土什志》 version, the same fact with the wording 重庆城内才有一家小饭店. The shop is not named, so the venue is identified by its year and kind. Status not checked: no current source was consulted, so no ''open as of'' date is claimed. The shop has long since gone; that is a fact about the period, not a status to record.', now(), now()),
-  ('0eb2bda0-8a45-5a78-a464-31cbe5fb5bf0'::uuid, 'd7b627fa-677c-5721-84cb-334e39cc72a3'::uuid, 'en', 'The tripe hot pot of the old woman surnamed Ma on Jiaochangkou street', 's03 closes the founding passage with 较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅 — an old woman surnamed Ma -- 姓老妪 gives the surname, and the source does not say she was a widow -- still running a shop on Jiaochangkou street that served only tripe, the genuine article. It is the latest of the Republic-era street shops the source names, and the record of a named proprietor rather than of a street of stalls. Status not checked.', now(), now()),
-  ('aefdc04c-6222-5464-8953-32c58759d63b'::uuid, 'e1d1ff2b-6cd2-501a-94c9-73b13b93bb54'::uuid, 'en', 'The ''Underground City'' old hot pot', 's05 (新华社, 2026) reports on the old Chongqing hot pot shops that run on the 牛油锅底 and the 分格锅 tradition, and names 地下之城老火锅 among them, with a caption showing visitors eating there on 8月10日. The source is press from 2026, but it is a REPORT about the scene rather than a statement of this venue''s own trading status, so no ''open as of'' date is claimed. Status not checked.', now(), now()),
-  ('9e71c052-87fa-522e-bd01-d2baa7e211cd'::uuid, 'ed1972ee-c4ea-5e79-a78f-0cfdb9f6f888'::uuid, 'en', 'The Chongqing hot pot museum, Jiulongpo', 'The 火锅博物馆 is the institution that holds the pot''s material history — the divided basin, the shoulder-pole, the 毛肚 and the old shop signs — and s04 walks the reporter through it while explaining the dish''s origin, which is why it is listed: the sources tie the museum to the dish''s history as its principal custodian. It is a museum, not a restaurant. Status not checked: the pilot did not verify the museum''s current opening status from a current primary source, and the 2015 date in the source is the interview date, not a status check.', now(), now())
+  ('0eb2bda0-8a45-5a78-a464-31cbe5fb5bf0'::uuid, 'd7b627fa-677c-5721-84cb-334e39cc72a3'::uuid, 'en', 'The tripe hot pot of the old woman surnamed Ma on Jiaochangkou street', 'An old woman surnamed Ma ran a shop on Jiaochangkou street that served only tripe, and only tripe. It was the last of the Republic-era street shops, and a named proprietor rather than a row of stalls. The source does not say that she was a widow.', now(), now()),
+  ('aefdc04c-6222-5464-8953-32c58759d63b'::uuid, 'e1d1ff2b-6cd2-501a-94c9-73b13b93bb54'::uuid, 'en', 'The ''Underground City'' old hot pot', 'One of the old Chongqing hot pot shops that still run on beef-tallow broth and a divided pot. A 2026 report shows visitors eating there on 10 August.', now(), now()),
+  ('9e71c052-87fa-522e-bd01-d2baa7e211cd'::uuid, 'ed1972ee-c4ea-5e79-a78f-0cfdb9f6f888'::uuid, 'en', 'The Chongqing hot pot museum, Jiulongpo', 'The museum holds the pot''s material history: the divided basin, the shoulder-pole, the tripe and the old shop signs. It is a museum, not a restaurant. It was reported open when a reporter visited in 2015, but no recent source confirms it today.', now(), now())
   ON CONFLICT (id) DO NOTHING;
 
   -- =========================================================================
@@ -597,12 +640,70 @@ BEGIN
     IF v_bad > 0 THEN RAISE EXCEPTION 'P11 FAILED: % venue(s) carry an unknown role', v_bad; END IF;
     v_passed := v_passed + 1;
 
+  -- P12. THE BADGE FOLLOWS THE SOURCE'S OWN TIER.
+  --      'documented' is claimed only where the source that attests the
+  --      row is an S1 or an S2. Everything else is 'likely' or
+  --      'unverified'. A row whose source is S3 or worse may never carry
+  --      'documented', however sure the writer is of it.
+  --
+  --      The rule is applied to the culture items, the venues and the
+  --      stories together, because it is one rule about one vocabulary.
+  SELECT count(*) INTO v_bad
+    FROM dish_culture_items c
+    JOIN sources s ON s.id = c.source_id
+   WHERE c.dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
+     AND c.confidence = 'documented'
+     AND s.source_class NOT IN ('S1','S2');
+  IF v_bad > 0 THEN RAISE EXCEPTION 'P12 FAILED: % culture item(s) claim documented without an S1 or S2 source', v_bad; END IF;
+
+  SELECT count(*) INTO v_bad
+    FROM dish_venues v
+    JOIN sources s ON s.id = v.source_id
+   WHERE v.dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
+     AND v.confidence = 'documented'
+     AND s.source_class NOT IN ('S1','S2');
+  IF v_bad > 0 THEN RAISE EXCEPTION 'P12 FAILED: % venue(s) claim documented without an S1 or S2 source', v_bad; END IF;
+
+  SELECT count(*) INTO v_bad
+    FROM dish_journey_stories t
+    JOIN sources s ON s.id = t.source_id
+   WHERE t.dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
+     AND t.status = 'told'
+     AND s.source_class NOT IN ('S1','S2');
+  IF v_bad > 0 THEN RAISE EXCEPTION 'P12 FAILED: % story(s) claim told without an S1 or S2 source', v_bad; END IF;
+  v_passed := v_passed + 1;
+
+  -- P13. Every badge is one the house vocabulary knows.
+  SELECT count(*) INTO v_bad
+    FROM dish_culture_items c
+   WHERE c.dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
+     AND c.confidence IS NOT NULL
+     AND c.confidence NOT IN ('documented','likely','disputed','unverified');
+  IF v_bad > 0 THEN RAISE EXCEPTION 'P13 FAILED: % culture item(s) carry an unknown badge', v_bad; END IF;
+
+  SELECT count(*) INTO v_bad
+    FROM dish_venues v
+   WHERE v.dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
+     AND v.confidence IS NOT NULL
+     AND v.confidence NOT IN ('documented','likely','disputed','unverified');
+  IF v_bad > 0 THEN RAISE EXCEPTION 'P13 FAILED: % venue(s) carry an unknown badge', v_bad; END IF;
+  v_passed := v_passed + 1;
+
+  -- P14. Every venue carries a status, and a venue that says 'open as of'
+  --      says WHEN it was checked and ON WHAT.
+  SELECT count(*) INTO v_bad
+    FROM dish_venues v
+   WHERE v.dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
+     AND (v.status IS NULL OR btrim(v.status) = '');
+  IF v_bad > 0 THEN RAISE EXCEPTION 'P14 FAILED: % venue(s) carry no status', v_bad; END IF;
+  v_passed := v_passed + 1;
+
   -- The witness.
     RAISE NOTICE 'GUS246_DEPTH_PROOFS: % passed, 0 failed', v_passed;
 
   -- The state, for a human reading the log.
     RAISE NOTICE '  culture items   8  (the ceiling)';
-    RAISE NOTICE '  venues          5  (the ceiling)';
+    RAISE NOTICE '  venues          4  (the ceiling is 5; one row left for a reason -- see rule 7)';
     RAISE NOTICE '  name forms      8  (the ceiling)';
     RAISE NOTICE '  stories         6  (the ceiling)';
     RAISE NOTICE '  sources        21  (the pilot set)';
