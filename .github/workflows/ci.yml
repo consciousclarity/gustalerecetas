@@ -1982,6 +1982,33 @@ jobs:
             -f db/migrations/gus-245-dish-duplicate-merges.sql 2>&1 | tee /tmp/mgus245.log
           bash scripts/check-ci-markers.sh "the duplicate-slug merges" "GUS245_MERGE_PROOFS" /tmp/mgus245.log
 
+      # gus-247 is the anatomy: the drawing, its fifteen numbered parts
+      # and their citations.
+      #
+      # It ADDS three columns to dish_anatomy_parts -- label, label_zh
+      # and what_it_does -- and then seeds the rows that carry them.
+      #
+      # ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO.
+      #
+      # The CI database is a FIXTURE and 'chongqing-hot-pot' is not among
+      # its 25 dishes. The migration checks for the dish FIRST and, finding
+      # it absent, writes NOTHING -- not even the ALTER TABLE, which would
+      # otherwise add three columns to a table nobody reads here -- and
+      # exits cleanly. It still REPORTS the skip, so the marker check can
+      # tell a step that did nothing from a step that did not run.
+      #
+      # It also checks the SOURCES the fifteen citations point at, because
+      # a citation to a source that is not there fails the foreign key.
+      # Those sources are written by the depth migration, which is a
+      # SEPARATE PR: so on a database that carries the dish but not yet
+      # the sources, this one skips too rather than half-writing.
+      - name: Apply the anatomy drawing and its parts
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-247-chongqing-hot-pot-anatomy.sql 2>&1 | tee /tmp/mgus247.log
+          bash scripts/check-ci-markers.sh "the anatomy drawing" "GUS247_ANATOMY_PROOFS" /tmp/mgus247.log
+
       - name: Assert the atlas backfill per dish
         run: |
           set -o pipefail

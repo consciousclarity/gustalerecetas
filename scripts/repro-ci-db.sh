@@ -735,6 +735,25 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/gus-245-dish-duplicate-merges.sq
   || { echo "  FAILED: gus-245"; grep -E 'ERROR' /tmp/repro_gus245.log | head -8; fail=1; }
 grep -E 'GUS245_MERGE_PROOFS' /tmp/repro_gus245.log | tail -1 || true
 
+# The anatomy: the drawing, its fifteen numbered parts and their
+# citations.
+#
+# It ADDS three columns to dish_anatomy_parts and seeds the rows that
+# carry them.
+#
+# On this FIXTURE it does nothing, and says so: the dish is not here.
+# The marker check below is satisfied by the skip notice.
+#
+# It also checks the SOURCES the fifteen citations point at, because a
+# citation to a source that is not there fails the foreign key. Those
+# sources are written by the depth migration, which is a SEPARATE PR: so
+# on a database that carries the dish but not yet the sources, this one
+# skips too rather than half-writing.
+step "the anatomy drawing"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-247-chongqing-hot-pot-anatomy.sql" > /tmp/repro_gus247.log 2>&1 \
+  || { echo "  FAILED: gus-247"; grep -E 'ERROR' /tmp/repro_gus247.log | head -8; fail=1; }
+grep -E 'GUS247_ANATOMY_PROOFS' /tmp/repro_gus247.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

@@ -457,6 +457,22 @@ MIGRATION_0072=db/migrations/0072_media_rights_declarations.sql
 # scripts/check-live-ledger.py --live.
 MIGRATION_GUS245=db/migrations/gus-245-dish-duplicate-merges.sql
 
+# The anatomy: the drawing, its fifteen numbered parts and their
+# citations.
+#
+# It ADDS three columns to dish_anatomy_parts -- label, label_zh and
+# what_it_does -- and seeds the rows that carry them.
+#
+# On a database that does not carry the dish it does nothing, and says
+# so: the marker check below is satisfied by the skip notice.
+#
+# It also checks the SOURCES the fifteen citations point at, because a
+# citation to a source that is not there fails the foreign key. Those
+# sources are written by the depth migration, which is a SEPARATE PR: so
+# on a database that carries the dish but not yet the sources, this one
+# skips too rather than half-writing.
+MIGRATION_GUS247=db/migrations/gus-247-chongqing-hot-pot-anatomy.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1296,6 +1312,14 @@ echo "--- the duplicate-slug merges"
 run_pg -f - < "$MIGRATION_GUS245" >/tmp/mgus245.log 2>&1 || { echo "FAILED: gus-245"; grep -E 'ERROR|NOTICE' /tmp/mgus245.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS245_MERGE_PROOFS' /tmp/mgus245.log | tail -1 || true
+
+# The anatomy drawing. It comes after the duplicate-slug merges because
+# those are the LAST thing the chain does to the dishes themselves, and
+# the anatomy's rows hang off a dish.
+echo "--- the anatomy drawing"
+run_pg -f - < "$MIGRATION_GUS247" >/tmp/mgus247.log 2>&1 || { echo "FAILED: gus-247"; grep -E 'ERROR|NOTICE' /tmp/mgus247.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS247_ANATOMY_PROOFS' /tmp/mgus247.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #
