@@ -175,16 +175,16 @@ BEGIN
    'primary', now(), 'Hermes', 'S3'::source_class, now(), 'Hermes'),
   ('9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'web', 'The source of China''s mala hot pot is Chongqing', ARRAY['林文郁']::text[],
    2023, '重庆晨报', 'https://epaper.cqcb.com/html/202304/22/content_411703.html', '[s02-cqcb-linwenyu] 中国麻辣火锅的源头在重庆', 'zh',
-   'secondary', now(), 'Hermes', 'S6'::source_class, now(), 'Hermes'),
+   'secondary', now(), 'Hermes', 'S5'::source_class, now(), 'Hermes'),
   ('574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'web', 'The origin and character of Chongqing hot pot', ARRAY['中国烹饪协会 (text credited to 人民网)']::text[],
    2015, '中国烹饪协会', 'https://m.ccas.com.cn/site/content/102759.html', '[s03-ccas-renminwang] 重庆火锅的起源特色', 'zh',
    'primary', now(), 'Hermes', 'S3'::source_class, now(), 'Hermes'),
   ('c646da5b-e96c-5170-a768-a9d9d1c96cb1'::uuid, 'web', 'The hot pot museum director on N hot pot stories', ARRAY['陈舒; 刘恩黎']::text[],
    2016, '中国新闻网 / 新华网重庆', 'https://www.chinanews.com.cn/m/cul/2016/07-16/7941683.shtml', '[s04-chinanews-nieganru] 火锅博物馆馆主告诉你：关于火锅的N个故事', 'zh',
-   'secondary', now(), 'Hermes', 'S6'::source_class, now(), 'Hermes'),
+   'secondary', now(), 'Hermes', 'S5'::source_class, now(), 'Hermes'),
   ('7468f731-e080-508b-8a39-b2b65379a040'::uuid, 'web', 'Summer food hunt: hot pot is hot in the furnace city', ARRAY['赵佳乐; 杨仕彦']::text[],
    2026, '新华网', 'https://www.news.cn/20260821/a22206d45a3b4cc2a7de234347461e73/c.html', '[s05-xinhua-2026] 夏日寻味记丨“火炉”城里火锅热', 'zh',
-   'secondary', now(), 'Hermes', 'S6'::source_class, now(), 'Hermes'),
+   'secondary', now(), 'Hermes', 'S5'::source_class, now(), 'Hermes'),
   ('3540a885-9ec0-52ff-9f86-20310a5fb002'::uuid, 'web', 'Chongqing: the road of the city', ARRAY['重庆中国三峡博物馆']::text[],
    2014, '重庆中国三峡博物馆', 'https://www.3gmuseum.cn/web/article/1430008527383924736/web/content_1430008527383924736.html', '[s07-3gmuseum-huoguo] 重庆：城市之路', 'zh',
    'primary', now(), 'Hermes', 'S3'::source_class, now(), 'Hermes'),
@@ -202,7 +202,7 @@ BEGIN
    'primary', now(), 'Hermes', 'S2'::source_class, now(), 'Hermes'),
   ('4e11cbca-789f-561e-aef9-7b83dda3db74'::uuid, 'web', 'The taste of the spicy in the Ming and Qing', ARRAY['姚伟钧']::text[],
    2024, '《光明日报》', 'https://news.gmw.cn/2024-05/10/content_37313613.htm', '[s12-gmw-yaoweijun] 明清辣食尚：异域食材与长江饮食文化的融合创新', 'zh',
-   'secondary', now(), 'Hermes', 'S6'::source_class, now(), 'Hermes'),
+   'secondary', now(), 'Hermes', 'S5'::source_class, now(), 'Hermes'),
   ('0dcea1eb-794e-584d-a07c-e5992d917fbb'::uuid, 'web', 'On hot pot: how to eat Sichuan-Chongqing hot pot', NULL,
    NULL, 'meiweisichuan.me (unattributed site)', 'https://meiweisichuan.me/cn/gourmet/huoguo/hg_about_cn.html', '[s16-meiweisichuan] 关于火锅 / 火锅的吃法（四川·重庆火锅）', 'zh',
    'secondary', now(), 'Hermes', 'S6'::source_class, now(), 'Hermes'),
@@ -255,7 +255,7 @@ BEGIN
    'The tripe was washed, scalded in boiling water and cut into fine strips, then dipped briefly into the spiced pot.',
    'It is the earliest newspaper record of the dish, and it says nothing about the form of the pot.',
    'S3', 'likely',
-   '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the passage beginning 早在李劼人先生之前约10年，即有一份移渝报刊于1938年夏以《毛肚子——重庆食品介绍之七》一文, which quotes the 1938 notice describing the tripe as 牛腹内的毛肚, washed and scalded in boiling water then cut into fine strips, and briefly dipped into the spiced pot, 又脆又有味', 'zh', 'the 1938 newspaper notice 《毛肚子——重庆食品介绍之七》, quoted in the source', now(), now()),
+   '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the passage beginning 早在李劼人先生之前约10年，即有一份移渝报刊于1938年夏以《毛肚子——重庆食品介绍之七》一文, which quotes the 1938 notice describing the tripe as 牛腹内的毛肚, washed and scalded in boiling water then cut into fine strips, and briefly dipped into the spiced pot, 又脆又有味', 'zh', 'the 1938 newspaper notice 《毛肚子——重庆食品介绍之七》, quoted in the 1938 newspaper notice', now(), now()),
   ('794cf3ad-cc4f-5a05-9194-e23094caf84d'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'serving',
    'Chongqing, the wharf and the back lanes', 'Republic era',
    'Friends gathered round the pot, and the pot was the reason they stayed.',
@@ -286,7 +286,7 @@ BEGIN
    'An early shared pot: a divided tin pan of eight compartments over a small stove, one diner to a cell.',
    'The 1949 article it quotes does not date the form more precisely than this.',
    'S6', 'likely',
-   '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the 1949 article 《毛肚火锅源流》 quoted in this source: the description of the eight-compartment pan over a small stove, each diner taking one compartment, the price of eight slices of beef for one copper cash, and the counting of the diners by the tokens of string they left', 'zh', '林文郁, 《毛肚火锅源流》, 1949, quoted in the source', now(), now()),
+   '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the 1949 article 《毛肚火锅源流》 quoted in the 1949 article: the description of the eight-compartment pan over a small stove, each diner taking one compartment, the price of eight slices of beef for one copper cash, and the counting of the diners by the tokens of string they left', 'zh', '林文郁, 《毛肚火锅源流》, 1949, quoted in the 1938 newspaper notice', now(), now()),
   ('21db5b6c-b958-5fda-a8b2-7e34c57566ab'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'serving',
    'Chongqing, the wharf and the street stalls', 'late Qing to early Republic',
    'At the stall the diner cooked their own slices and dipped them in sesame paste and garlic.',
@@ -309,12 +309,12 @@ BEGIN
   INSERT INTO dish_culture_item_translations (
     id, culture_item_id, locale, label, scope_note, created_at, updated_at
   ) VALUES
-    ('3d8a83c5-a316-57dd-aaa8-dd1a9382a21a'::uuid, 'def05340-322b-53a5-95c9-27fd67d4f09b'::uuid, 'en', 'The tripe was washed, scalded in boiling water and cut into fine strips, then dipped briefly into the spiced pot.', 'It is the earliest newspaper record of the dish, and it says nothing about the form of the pot.', now(), now()),
+    ('3d8a83c5-a316-57dd-aaa8-dd1a9382a21a'::uuid, 'def05340-322b-53a5-95c9-27fd67d4f09b'::uuid, 'en', 'The tripe was washed, scalded in boiling water and cut into fine strips, then dipped briefly into the spiced pot.', 'It appeared in the summer of 1938, and it says nothing about the form of the pot.', now(), now()),
   ('98bda6dc-68c4-517f-a51e-ad06efe394d8'::uuid, '794cf3ad-cc4f-5a05-9194-e23094caf84d'::uuid, 'en', 'Friends gathered round the pot, and the pot was the reason they stayed.', 'It describes the practice across the Republic era and does not date it more precisely.', now(), now()),
   ('c30c71c1-2bf6-56d1-abb5-cbcb20ef25ae'::uuid, '986d0762-6219-5296-b3b8-2c416801a57b'::uuid, 'en', 'At the table the diner mixed the broth and the dip to their own taste.', 'The change is attributed to the war years and does not say when the divided basin was abandoned.', now(), now()),
   ('e21934cb-2bd6-5196-831c-6e145b385ce6'::uuid, '6fcc81ee-9e07-510a-ae75-7f356a424ada'::uuid, 'en', 'The condiments were many, and each diner mixed their own.', 'It lists the components and does not establish a fixed recipe or a standard number.', now(), now()),
   ('64208a76-823d-5e5d-91de-c370fd5da0ce'::uuid, '4713cf77-cdb4-57e9-b6b1-7312a19cdeda'::uuid, 'en', 'In 1934 the dish moved from the shoulder-pole to the table, and the first restaurant served it.', 'No shop and no street are named for this first restaurant.', now(), now()),
-  ('d668ba0f-dd0a-5f93-9d58-bb1a9479ab66'::uuid, '9ade8226-5db0-5fe3-84c4-6378ec89e52f'::uuid, 'en', 'The war years were the dish''s first golden age, and whole streets of shops opened.', 'A museum account; it does not say which shops were open, nor how many people ate there.', now(), now()),
+  ('d668ba0f-dd0a-5f93-9d58-bb1a9479ab66'::uuid, '9ade8226-5db0-5fe3-84c4-6378ec89e52f'::uuid, 'en', 'The war years were the dish''s first golden age, and whole streets of shops opened.', 'A museum''s account; it does not say which shops were open, nor how many people ate there.', now(), now()),
   ('1387f2a5-3904-5251-a23d-c38beb1556c9'::uuid, '66005db3-e395-5611-a4f6-c5ff3434d90f'::uuid, 'en', 'An early shared pot: a divided tin pan of eight compartments over a small stove, one diner to a cell.', 'The 1949 article it quotes does not date the form more precisely than this.', now(), now()),
   ('0b0ef0b4-20e0-5a49-8eea-dbfb8892c3f4'::uuid, '21db5b6c-b958-5fda-a8b2-7e34c57566ab'::uuid, 'en', 'At the stall the diner cooked their own slices and dipped them in sesame paste and garlic.', 'It does not establish that the street form preceded the shop form.', now(), now())
   ON CONFLICT (id) DO NOTHING;
@@ -366,7 +366,7 @@ BEGIN
     ('f4a7991d-67de-51fd-8d75-58cd86ae0b8e'::uuid, '0604fb52-f293-54f2-a352-aa70d2f89583'::uuid, 'en', 'Ma Ji Lao Zhengxing — the Ma brothers'' hot pot shop', 'The Ma brothers'' shop, on 宰房街 in the lower city, opened in 1926. Two Hui brothers surnamed Ma bought up cheap unsold tripe and blood curd and cooked it in the street, then took the name 马记老正兴 when they moved the cooking indoors. Their tin pot is in the museum now. Where exactly the shop stood is contested, and the accounts of its founding do not agree; the competing versions are set out under Stories.', now(), now()),
   ('0eb2bda0-8a45-5a78-a464-31cbe5fb5bf0'::uuid, 'd7b627fa-677c-5721-84cb-334e39cc72a3'::uuid, 'en', 'The tripe hot pot of the old woman surnamed Ma on Jiaochangkou street', 'An old woman surnamed Ma ran a shop on Jiaochangkou street that served only tripe, and only tripe. It was the last of the Republic-era street shops, and a named proprietor rather than a row of stalls. She is not described as a widow.', now(), now()),
   ('aefdc04c-6222-5464-8953-32c58759d63b'::uuid, 'e1d1ff2b-6cd2-501a-94c9-73b13b93bb54'::uuid, 'en', 'The ''Underground City'' old hot pot', 'One of the old Chongqing hot pot shops that still run on beef-tallow broth and a divided pot. A 2026 report shows visitors eating there on 10 August.', now(), now()),
-  ('9e71c052-87fa-522e-bd01-d2baa7e211cd'::uuid, 'ed1972ee-c4ea-5e79-a78f-0cfdb9f6f888'::uuid, 'en', 'The Chongqing hot pot museum, Jiulongpo', 'The museum holds the pot''s material history: the divided basin, the shoulder-pole, the tripe and the old shop signs. It is a museum, not a restaurant. It was reported open when a reporter visited in 2015, but no recent source confirms it today.', now(), now())
+  ('9e71c052-87fa-522e-bd01-d2baa7e211cd'::uuid, 'ed1972ee-c4ea-5e79-a78f-0cfdb9f6f888'::uuid, 'en', 'The Chongqing hot pot museum, Jiulongpo', 'The museum keeps the pot''s own things: the divided basin, the shoulder-pole, the tripe and the old shop signs. A reporter found it open in 2015, but no recent source confirms it today.', now(), now())
   ON CONFLICT (id) DO NOTHING;
 
   -- =========================================================================
@@ -696,6 +696,65 @@ BEGIN
    WHERE v.dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
      AND (v.status IS NULL OR btrim(v.status) = '');
   IF v_bad > 0 THEN RAISE EXCEPTION 'P14 FAILED: % venue(s) carry no status', v_bad; END IF;
+  v_passed := v_passed + 1;
+
+  -- P15. THE STORED TIER IS THE TIER THE SOURCE CLASS IMPLIES.
+  --
+  --      P12 checks one direction: a row may not claim 'documented'
+  --      without an S1 or an S2. This proof checks the WHOLE rule, in
+  --      both directions, because a tier can be wrong in two ways:
+  --
+  --        - it can claim MORE than the source supports (P12 catches
+  --          the documented case; this catches the rest);
+  --        - it can claim LESS than the source supports, which is
+  --          just as wrong -- a row resting on a scholarly article is
+  --          not 'unverified'.
+  --
+  --      The rule, in one place:
+  --
+  --        S1, S2          -> 'documented'
+  --        S3, S4, S5      -> 'likely'
+  --        S6, S7, unknown -> 'unverified'
+  --
+  --      The reader's badge is COMPUTED from the class by the API
+  --      (apps/api/src/lib/depth-tier.ts). This proof makes the
+  --      stored column agree with that computation, so the data
+  --      carries its own justification and a stale class -- or a
+  --      stale confidence -- cannot hide.
+  --
+  --      A DISPUTED story is exempt: a dispute is a fact about
+  --      sources CONFLICTING, not about their tier, and it wins
+  --      over the tier on the page.
+  SELECT count(*) INTO v_bad
+    FROM dish_culture_items c
+    JOIN sources s ON s.id = c.source_id
+   WHERE c.dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
+     AND c.confidence IS NOT NULL
+     AND c.confidence <> CASE
+           WHEN s.source_class IN ('S1','S2') THEN 'documented'
+           WHEN s.source_class IN ('S3','S4','S5') THEN 'likely'
+           ELSE 'unverified'
+         END;
+  IF v_bad > 0 THEN RAISE EXCEPTION 'P15 FAILED: % culture item(s) carry a tier their source class does not support', v_bad; END IF;
+
+  SELECT count(*) INTO v_bad
+    FROM dish_venues v
+    JOIN sources s ON s.id = v.source_id
+   WHERE v.dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
+     AND v.confidence IS NOT NULL
+     AND v.confidence <> CASE
+           WHEN s.source_class IN ('S1','S2') THEN 'documented'
+           WHEN s.source_class IN ('S3','S4','S5') THEN 'likely'
+           ELSE 'unverified'
+         END;
+  IF v_bad > 0 THEN RAISE EXCEPTION 'P15 FAILED: % venue(s) carry a tier their source class does not support', v_bad; END IF;
+
+  SELECT count(*) INTO v_bad
+    FROM dish_journey_stories t
+   WHERE t.dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
+     AND t.status = 'told'
+     AND (t.attributed_to IS NULL OR btrim(t.attributed_to) = '');
+  IF v_bad > 0 THEN RAISE EXCEPTION 'P15 FAILED: % story(s) carry no attribution', v_bad; END IF;
   v_passed := v_passed + 1;
 
   -- The witness.
