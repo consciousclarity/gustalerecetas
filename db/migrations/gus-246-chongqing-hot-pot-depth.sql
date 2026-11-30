@@ -180,7 +180,7 @@ BEGIN
    2015, '中国烹饪协会', 'https://m.ccas.com.cn/site/content/102759.html', '[s03-ccas-renminwang] 重庆火锅的起源特色', 'zh',
    'primary', now(), 'Hermes', 'S3'::source_class, now(), 'Hermes'),
   ('c646da5b-e96c-5170-a768-a9d9d1c96cb1'::uuid, 'web', 'The hot pot museum director on N hot pot stories', ARRAY['陈舒; 刘恩黎']::text[],
-   2016, '中国新闻网 / 新华网重庆', 'https://www.chinanews.com.cn/m/cul/2016/07-16/7941683.shtml', '[s04-chinanews-nieganru] 火锅博物馆馆主告诉你：关于火锅的N个故事', 'zh',
+   2016, '中国新闻网', 'https://www.chinanews.com.cn/m/cul/2016/07-16/7941683.shtml', '[s04-chinanews-nieganru] 火锅博物馆馆主告诉你：关于火锅的N个故事', 'zh',
    'secondary', now(), 'Hermes', 'S5'::source_class, now(), 'Hermes'),
   ('7468f731-e080-508b-8a39-b2b65379a040'::uuid, 'web', 'Summer food hunt: hot pot is hot in the furnace city', ARRAY['赵佳乐; 杨仕彦']::text[],
    2026, '新华网', 'https://www.news.cn/20260821/a22206d45a3b4cc2a7de234347461e73/c.html', '[s05-xinhua-2026] 夏日寻味记丨“火炉”城里火锅热', 'zh',
@@ -228,10 +228,10 @@ BEGIN
    2020, 'Asian Anthropology 20(1):77–92', 'https://doi.org/10.1080/1683478x.2020.1779970', '[s24-asian-anthro-mcdougall] Globalization of Sichuan hot pot in the new era', 'en',
    'primary', now(), 'Hermes', 'S2'::source_class, now(), 'Hermes'),
   ('6932dc94-9152-50ab-b507-949ab15b0ca9'::uuid, 'web', '“九宫格” hot pot boom: many names, confused diners', ARRAY['舜网/济南日报 (鲁网)']::text[],
-   2017, '舜网/济南日报 via 鲁网 (sdnews.com.cn)', 'http://f.sdnews.com.cn/sdcj/201702/t20170224_2204609.htm', '[s39-sdnews-jiugongge] “九宫格”火锅井喷疑云：名称各异在济蔓延 食客不解', 'zh',
+   2017, '舜网·济南日报', 'http://f.sdnews.com.cn/sdcj/201702/t20170224_2204609.htm', '[s39-sdnews-jiugongge] “九宫格”火锅井喷疑云：名称各异在济蔓延 食客不解', 'zh',
    'secondary', now(), 'Hermes', 'S5'::source_class, now(), 'Hermes'),
   ('25aff435-47da-5e2e-8731-ef28c3390cb1'::uuid, 'web', 'A regular''s map of Chongqing hot pot', ARRAY['界面·财经号 (小飞君)']::text[],
-   2018, '界面·财经号 (jiemian.com)', 'https://m.jiemian.com/article/1884905.html', '[s41-jiemian-jiugongge] 奉上资深老饕私藏的重庆火锅地图，寒冬也要翻山越岭搓一顿', 'zh',
+   2018, '界面·财经号', 'https://m.jiemian.com/article/1884905.html', '[s41-jiemian-jiugongge] 奉上资深老饕私藏的重庆火锅地图，寒冬也要翻山越岭搓一顿', 'zh',
    'secondary', now(), 'Hermes', 'S6'::source_class, now(), 'Hermes')
   ON CONFLICT (id) DO NOTHING;
 

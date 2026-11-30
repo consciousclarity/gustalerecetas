@@ -75,6 +75,32 @@ export const DISH_SECTION_IDS = {
   /** "Sources" — the numbered source list. */
   sources: "sources-heading",
   /*
+   * THE DEPTH SECTIONS.
+   *
+   * Five sections that hang off the depth tables. They are a separate
+   * group from the mockup's eight: the mockup's order is the dish's
+   * ATLAS shape (what it is, where it belongs, how it travelled), and
+   * the depth sections are the researched detail of the same dish.
+   *
+   * They come AFTER the mockup's eight, and before nothing, because
+   * the reader has finished the overview and wants the depth last.
+   *
+   * `whereToEat` is ONE anchor for the section, and the section itself
+   * has two parts inside it -- "Eat it today" and "In its history" --
+   * because they are two halves of one question and the owner asked
+   * for them as one: "Where to eat it: two parts."
+   */
+  /** "Culture" — how the dish is eaten and served. */
+  culture: "culture-heading",
+  /** "Where to eat it" — the venues, in two parts. */
+  whereToEat: "where-to-eat-heading",
+  /** "Name trail" — what the dish has been called, and when. */
+  nameTrail: "name-trail-heading",
+  /** "Stories" — the accounts of how it came to be. */
+  stories: "stories-heading",
+  /** "Anatomy" — the parts of the dish, drawn. */
+  anatomy: "anatomy-heading",
+  /*
    * There is deliberately NO "places" anchor any more.
 
    * The map and the association list are ONE section -- "Where it
@@ -111,6 +137,28 @@ export interface DishSectionAvailability {
   hasRecipes: boolean;
   /** The "Sources" section. */
   hasSources: boolean;
+  /*
+   * THE DEPTH SECTIONS' FLAGS.
+   *
+   * They are OPTIONAL, and that is deliberate. The eight mockup flags
+   * are required, because every caller has always known them. These
+   * five are newer, and an optional flag means an existing caller
+   * that knows nothing about the depth reader keeps compiling -- and
+   * keeps rendering a nav with no depth links, which is exactly what
+   * a dish with no depth rows should get.
+   *
+   * `buildSectionLinks` treats a missing flag as false.
+   */
+  /** The "Culture" section. */
+  hasCulture?: boolean;
+  /** The "Where to eat it" section. */
+  hasWhereToEat?: boolean;
+  /** The "Name trail" section. */
+  hasNameTrail?: boolean;
+  /** The "Stories" section. */
+  hasStories?: boolean;
+  /** The "Anatomy" section. */
+  hasAnatomy?: boolean;
 }
 
 /**
@@ -131,6 +179,16 @@ export const DISH_SECTION_ORDER: ReadonlyArray<{
   { id: DISH_SECTION_IDS.ingredients, label: "Ingredients" },
   { id: DISH_SECTION_IDS.recipes, label: "Recipes" },
   { id: DISH_SECTION_IDS.sources, label: "Sources" },
+  /*
+   * The depth sections, in the order the depth page sets out: how the
+   * dish is eaten, where to eat it, what it has been called, the
+   * accounts of how it came to be, and the drawing.
+   */
+  { id: DISH_SECTION_IDS.culture, label: "Culture" },
+  { id: DISH_SECTION_IDS.whereToEat, label: "Where to eat it" },
+  { id: DISH_SECTION_IDS.nameTrail, label: "Name trail" },
+  { id: DISH_SECTION_IDS.stories, label: "Stories" },
+  { id: DISH_SECTION_IDS.anatomy, label: "Anatomy" },
 ] as const;
 
 /**
@@ -150,6 +208,11 @@ const SECTION_REQUIREMENT: Partial<
   [DISH_SECTION_IDS.ingredients]: "hasIngredients",
   [DISH_SECTION_IDS.recipes]: "hasRecipes",
   [DISH_SECTION_IDS.sources]: "hasSources",
+  [DISH_SECTION_IDS.culture]: "hasCulture",
+  [DISH_SECTION_IDS.whereToEat]: "hasWhereToEat",
+  [DISH_SECTION_IDS.nameTrail]: "hasNameTrail",
+  [DISH_SECTION_IDS.stories]: "hasStories",
+  [DISH_SECTION_IDS.anatomy]: "hasAnatomy",
 };
 
 /**

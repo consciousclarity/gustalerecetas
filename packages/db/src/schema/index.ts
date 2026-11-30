@@ -2308,6 +2308,16 @@ export const dishVenues = pgTable(
       onDelete: "set null",
     }),
     statusCheckedAt: timestamp("status_checked_at", { withTimezone: true }),
+    // The evidence tier of the venue row itself.
+    //
+    // The rule the owner set: 'documented' only where an S1 or an S2
+    // source attests the row. The tier is stored rather than derived
+    // because it is a JUDGEMENT about the row's sources, and a reader
+    // asking "why is this Likely?" deserves the same answer every time.
+    //
+    // It mirrors dish_culture_items.confidence, so the reader has one
+    // rule to apply rather than two.
+    confidence: text("confidence"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -2320,6 +2330,10 @@ export const dishVenues = pgTable(
     roleCheck: check(
       "dish_venues_role_check",
       sql`${t.role} IN ('credited_with','early_recorded','long_standing')`,
+    ),
+    confidenceCheck: check(
+      "dish_venues_confidence_check",
+      sql`${t.confidence} IS NULL OR ${t.confidence} IN ('documented','likely','unverified')`,
     ),
   }),
 );

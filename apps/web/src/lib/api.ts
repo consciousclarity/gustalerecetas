@@ -24,6 +24,7 @@ import type {
   FeaturedDishResponse,
   TagListItem,
 } from "../types/dish";
+import type { DishDepthResponse } from "./dishDepth";
 import type {
   LineageDetailResponse,
   LineageListResponse,
@@ -534,6 +535,29 @@ export async function getDishJourney(
   );
   assertJourneyShape(body);
   return body;
+}
+
+// ─── The depth reader (GET /api/dishes/:slug/depth) ───────────────────────
+
+/**
+ * Fetch the five depth sections for a dish.
+ *
+ * The API resolves the things the reader must not compute: the venue
+ * split into "Eat it today" and "In its history", the evidence badge on
+ * every row, and the citation's display fields. The web side renders
+ * what it is given.
+ *
+ * A dish with no depth rows gets a response with empty sections rather
+ * than a 404 -- the page decides whether to render anything, so a
+ * missing depth section is not an error.
+ */
+export async function getDishDepth(
+  slug: string,
+): Promise<DishDepthResponse> {
+  const body = await request<unknown>(
+    `/api/dishes/${encodeURIComponent(slug)}/depth`,
+  );
+  return body as DishDepthResponse;
 }
 
 // ─── Health (GET /api/health) ─────────────────────────────────────────────
