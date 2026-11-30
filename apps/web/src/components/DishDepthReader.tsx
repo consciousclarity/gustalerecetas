@@ -264,7 +264,7 @@ function CultureSection({ items }: { items: DepthCultureItem[] }) {
           ))}
         </div>
       ) : null}
-      <div className="depth-cards">
+      <div className="depth-cards depth-cards--culture">
         {items.map((item) => (
           <article className="depth-card" key={item.id}>
             <h3 className="depth-card__label">{item.label}</h3>

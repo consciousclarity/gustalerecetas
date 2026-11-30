@@ -521,6 +521,29 @@ MIGRATION_GUS247=db/migrations/gus-247-chongqing-hot-pot-anatomy.sql
 # scripts/check-live-ledger.py --live.
 MIGRATION_GUS248=db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql
 
+# gus-249 is the Chongqing pilot's PLACES: the three the record researched
+# and cited -- Chongqing, Sichuan and China -- written as reviewed place
+# associations, with their citations, so the page stops saying 'Associated
+# with: No evidence' and the 'Where it belongs' section has something to
+# show.
+#
+# It comes AFTER gus-246, because it CITES the 21 sources gus-246 seeds,
+# and after gus-248, because it lands the same dish's rows in the same
+# go-live.
+#
+# The entities are resolved by their ISO CODE and never by uuid: the live
+# CN row and the chain fixture's CN row are different rows with different
+# ids and different names.
+#
+# ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO, for the same reason:
+# the dish is not there, so the migration writes NOTHING and exits
+# cleanly, and still REPORTS the skip.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS249=db/migrations/gus-249-chongqing-hot-pot-places.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1394,6 +1417,14 @@ bash scripts/check-ci-markers.sh "the Chongqing pilot's record" "GUS248_PILOT_PR
   || { echo "FAILED: the gus-248 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS248_PILOT_PROOFS' /tmp/mgus248.log | tail -1 || true
+
+echo "--- the Chongqing pilot's places"
+run_pg -f - < "$MIGRATION_GUS249" >/tmp/mgus249.log 2>&1 || { echo "FAILED: gus-249"; grep -E 'ERROR|NOTICE' /tmp/mgus249.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PROOFS" /tmp/mgus249.log \
+  || { echo "FAILED: the gus-249 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS249_PLACE_PROOFS' /tmp/mgus249.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

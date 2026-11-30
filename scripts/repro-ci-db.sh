@@ -782,6 +782,24 @@ bash scripts/check-ci-markers.sh "the Chongqing pilot's record" "GUS248_PILOT_PR
   || { echo "  FAILED: the gus-248 marker check"; fail=1; }
 grep -E 'GUS248_PILOT_PROOFS' /tmp/repro_gus248.log | tail -1 || true
 
+# The Chongqing pilot's PLACES: the three the record researched and cited
+# -- Chongqing, Sichuan and China -- written as reviewed place
+# associations with their citations, so the page stops saying
+# 'Associated with: No evidence'.
+#
+# It comes after gus-246 (it cites the 21 sources) and after gus-248 (it
+# lands the same dish's rows in the same go-live). The entities are
+# resolved by their ISO CODE and never by uuid, because the live CN row
+# and the chain fixture's CN row are different rows with different ids.
+#
+# On this FIXTURE it does nothing, and says so, for the same reason.
+step "the Chongqing pilot's places"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-249-chongqing-hot-pot-places.sql" > /tmp/repro_gus249.log 2>&1 \
+  || { echo "  FAILED: gus-249"; grep -E 'ERROR' /tmp/repro_gus249.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PROOFS" /tmp/repro_gus249.log \
+  || { echo "  FAILED: the gus-249 marker check"; fail=1; }
+grep -E 'GUS249_PLACE_PROOFS' /tmp/repro_gus249.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

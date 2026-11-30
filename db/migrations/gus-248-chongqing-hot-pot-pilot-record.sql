@@ -197,6 +197,27 @@ UPDATE dish_names
  WHERE dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
    AND language = 'en' AND script = 'Latn' AND name = 'mala hot pot';
 
+-- The SAME demotion for a 'mala hot pot' row that carries NO SCRIPT.
+--
+-- The legacy import left one English name row on the dish. It has
+-- script 'Latn' on live today, and the UPDATE above demotes that one.
+-- But the demotion above is written to match the script EXACTLY, so a
+-- row with a NULL script -- which the import also produced for some
+-- dishes -- would keep is_primary = true and keep outranking the name
+-- this migration makes primary. The H1 would then still read the old
+-- name.
+--
+-- The row is matched BY NAME here, not by script, so it does not matter
+-- which script it carries. It is still an English 'mala hot pot' row on
+-- this dish, and the dish's English primary name is 'Chongqing hot pot'
+-- (D21-13).
+UPDATE dish_names
+   SET is_primary = false
+ WHERE dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
+   AND language = 'en'
+   AND name = 'mala hot pot'
+   AND name <> 'Chongqing hot pot';
+
 -- ===========================================================================
 -- 3. THE INTRO AND THE ABOUT
 -- ===========================================================================
@@ -215,7 +236,7 @@ UPDATE dish_names
 -- the sources the 21 already carry.
 
 UPDATE dishes
-   SET short_description = 'A red broth of beef tallow, chilli and Sichuan pepper keeps a divided pot at a simmer while the diners cook tripe and other offal in their own section of it. The pieces are lifted out and dipped in a bowl the diner mixes for themselves -- the condiments ran from sesame oil and minced garlic to stock and egg white. The dish is written 重庆火锅, 麻辣火锅 and 毛肚火锅, the last of them because tripe is the item it cannot do without.',
+   SET short_description = 'A red broth of beef tallow, chilli and Sichuan pepper keeps a divided pot at a simmer while the diners cook tripe and other offal in their own section of it. The pieces are lifted out and dipped in a bowl the diner mixes for themselves — the condiments ran from sesame oil and minced garlic to stock and egg white. The dish is written 重庆火锅, 麻辣火锅 and 毛肚火锅, the last of them because tripe is the item it cannot do without.',
        long_description = 'The broth is the dish. Chilli and Sichuan pepper are built into a base of beef tallow with fermented broad-bean chilli paste, and the pot''s shape follows from that rather than the other way round. One recorded broth names its parts by origin: ciba chilli paste, Yongchuan fermented beans, Ganzi beef tallow and Hanyuan pepper, the paste fried in the melted fat until the oil turns sauce-red before the stock goes in. The proportions and the fry are measured, and they are set out in the recipe for this base rather than on this page.
 
 The two halves of the taste arrived by different routes. Sichuan pepper was already growing in the Ba-Shu hills, which is where the numbing taste is thought to have taken hold, while the chilli is a New World crop that reached China by the late Ming. The crop''s commercialisation in the late Qing and Republic period was concentrated in the south-west, the middle Yangtze and the north.

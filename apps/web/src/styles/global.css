@@ -8285,6 +8285,24 @@ h3.depth-subsection:first-of-type {
 }
 
 /*
+ * THE CULTURE CARDS ARE TWO COLUMNS.
+ *
+ * The owner asked for this by name, after seeing seven cards in one row at
+ * 1440px. `repeat(auto-fit, minmax(0, 1fr))` on the grid above fits as many
+ * columns as the width allows, and at 1440px that is one column per card --
+ * so the seven Culture items read as a single wide stack, one card per line,
+ * and the section takes the whole screen to say seven short things.
+ *
+ * Two columns is the fix: the Culture items are siblings and they read as a
+ * set in two columns, and the section is half the height it was. The mobile
+ * rule below already collapses the grid to one column, so this only ever
+ * applies where there is room for two.
+ */
+.depth-cards--culture {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/*
  * THE VENUE CARDS STRETCH.
  *
  * Every venue card carries the same five things -- a title, a gloss, a

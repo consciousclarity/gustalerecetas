@@ -175,7 +175,7 @@ export const DISH_SECTION_ORDER: ReadonlyArray<{
   label: string;
 }> = [
   { id: DISH_SECTION_IDS.overview, label: "Overview" },
-  { id: DISH_SECTION_IDS.where, label: "Where" },
+  { id: DISH_SECTION_IDS.where, label: "Where it belongs" },
   /*
    * THE ORDER THE OWNER SET.
    *

@@ -49,7 +49,7 @@ describe("the dish page section order", () => {
       [...DISH_SECTION_ORDER].map((s) => s.label),
       [
         "Overview",
-        "Where",
+        "Where it belongs",
         "Anatomy",
         "Culture",
         "Where to eat it",

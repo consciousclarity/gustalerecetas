@@ -66,7 +66,7 @@ test("the section order is the owner's", () => {
     DISH_SECTION_ORDER.map((entry) => entry.label),
     [
       "Overview",
-      "Where",
+      "Where it belongs",
       "Anatomy",
       "Culture",
       "Where to eat it",
@@ -219,7 +219,7 @@ test("the nav offers every section the page renders", () => {
     links.map((link) => link.label),
     [
       "Overview",
-      "Where",
+      "Where it belongs",
       "History",
       "Connections",
       "Variants",

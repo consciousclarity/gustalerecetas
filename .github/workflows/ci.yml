@@ -2080,6 +2080,37 @@ jobs:
             -f db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql 2>&1 | tee /tmp/mgus248.log
           bash scripts/check-ci-markers.sh "the Chongqing pilot's record" "GUS248_PILOT_PROOFS" /tmp/mgus248.log
 
+      # gus-249 lands the Chongqing pilot's PLACES: the three the record
+      # researched and cited -- Chongqing, Sichuan and China -- written as
+      # reviewed place associations with their citations, so the page stops
+      # saying 'Associated with: No evidence' and the 'Where it belongs'
+      # section has something to show.
+      #
+      # It comes after gus-246 (it cites the 21 sources) and after gus-248
+      # (it lands the same dish's rows in the same go-live). The entities
+      # are resolved by their ISO CODE and never by uuid, because the live
+      # CN row and the chain fixture's CN row are different rows with
+      # different ids and different names.
+      #
+      # ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO, for the same
+      # reason: the dish is not there, so the migration writes NOTHING
+      # and exits cleanly, and still REPORTS the skip.
+      #
+      # The WRITE path is proven separately, on a database that DOES carry
+      # the dish: the migration writes three reviewed place associations,
+      # six citations and three review-log rows, all 15 assertions pass,
+      # and a second apply is a no-op.
+      #
+      # It writes NO ledger row (docs/RULES.md Rule 1a). The apply
+      # procedure writes that row, with the file's SHA-256, and then runs
+      # scripts/check-live-ledger.py --live.
+      - name: Seed the Chongqing hot pot pilot's places
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-249-chongqing-hot-pot-places.sql 2>&1 | tee /tmp/mgus249.log
+          bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PROOFS" /tmp/mgus249.log
+
       - name: Assert the atlas backfill per dish
         run: |
           set -o pipefail
