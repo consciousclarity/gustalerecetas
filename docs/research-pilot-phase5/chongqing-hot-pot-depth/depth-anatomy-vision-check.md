@@ -195,7 +195,7 @@ The owner's item 4 asks for one divider drawn as welded and hole-free, as the vi
 The sources place the welded frame in a **different vessel family** and give it the **opposite purpose**:
 
 - `s49-sichuan-shiqing-huoguo`: 火锅结构也由分食火锅、单体火锅发展到鸳鸯锅、三味锅、四格火锅、多味火锅，分割的框架与锅底焊死，达到互不串味的效果，满足食客的多种要求。 — the welded frame's stated purpose is 互不串味, *preventing* flavours from mixing.
-- `s27-cqcb-yuanyanghuoguo-mingming` and `s35-cqcb-yuanyang-mingming`: 在锅中间焊一道隔板，将锅一分为二，一边是麻辣的红汤，另一边是鲜醇的清汤 — the welded divider belongs to the 鸳鸯 / 太极 pot, whose whole point is holding two broths apart.
+- `s27-cqcb-yuanyanghuoguo-mingming` and `s79-cqcb-yuanyang-mingming`: 在锅中间焊一道隔板，将锅一分为二，一边是麻辣的红汤，另一边是鲜醇的清汤 — the welded divider belongs to the 鸳鸯 / 太极 pot, whose whole point is holding two broths apart.
 
 All three captures are corpus-only, and **no pilot-record source contains 焊 at all** (checked across all 19 ids).
 
