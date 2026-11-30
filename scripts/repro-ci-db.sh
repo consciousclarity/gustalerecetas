@@ -716,6 +716,25 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/0072_media_rights_declarations.s
   || { echo "  FAILED: 0072"; grep -E 'ERROR' /tmp/repro_0072.log | head -8; fail=1; }
 grep -E 'MEDIA_RIGHTS_DECLARATIONS_PROOFS' /tmp/repro_0072.log | tail -1 || true
 
+# The three duplicate-slug merges: shakshouka into shakshuka,
+# manti-food into manti, menemen-food into menemen.
+#
+# It runs LAST, after 0072, because it is a DATA migration over rows
+# every earlier migration has already touched -- the sentences, the
+# names, the dimensions and the claims model all have to be in place
+# before it moves anything.
+#
+# On this FIXTURE it does nothing, and says so. The fixture holds 25
+# dishes and none of the six slugs; the migration recognises that and
+# exits cleanly without asserting, because asserting a merge on a
+# database that has never heard of these dishes asserts a falsehood.
+# It still REPORTS the skip, so the marker check below is satisfied and
+# a step that did nothing is not mistaken for a step that did not run.
+step "the duplicate-slug merges"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-245-dish-duplicate-merges.sql" > /tmp/repro_gus245.log 2>&1 \
+  || { echo "  FAILED: gus-245"; grep -E 'ERROR' /tmp/repro_gus245.log | head -8; fail=1; }
+grep -E 'GUS245_MERGE_PROOFS' /tmp/repro_gus245.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.
