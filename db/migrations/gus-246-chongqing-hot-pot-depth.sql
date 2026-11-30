@@ -206,11 +206,11 @@ BEGIN
     attributed_to, created_at, updated_at
   ) VALUES
     ('def05340-322b-53a5-95c9-27fd67d4f09b'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'serving',
-   'Chongqing city', '民国初年 to 1926',
-   'The pot travelled from the shoulder-pole to the stall and then to the table.',
-   'A gazetteer account; it does not date the start of the dish more precisely.',
-   'S3', 'HIGH',
-   '1c8032bc-a727-50d1-b00e-ecabfd53b7a7'::uuid, 'the sentence beginning 民国十五年（公元1926年），宰房街（今南纪门城内一带）的马氏兄弟正式把火锅经营进饭店, which gives the three stages 担上, 摊上 and 桌上 and dates the table stage to 1926', 'zh', '重庆市地方志办公室, 摘编自 重庆市文化和旅游研究院《渝味》', now(), now()),
+   'Chongqing city, a wartime newspaper for people relocated from the lower Yangtze', '1938 (summer)',
+   'The tripe was washed, scalded in boiling water and cut into fine strips, then dipped briefly into the spiced pot.',
+   'It is the earliest newspaper record of the dish, and it says nothing about the form of the pot.',
+   'S3', 'MEDIUM',
+   '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the passage beginning 早在李劼人先生之前约10年，即有一份移渝报刊于1938年夏以《毛肚子——重庆食品介绍之七》一文, which quotes the 1938 notice describing the tripe as 牛腹内的毛肚, washed and scalded in boiling water then cut into fine strips, and briefly dipped into the spiced pot, 又脆又有味', 'zh', 'the 1938 newspaper notice 《毛肚子——重庆食品介绍之七》, quoted in the source', now(), now()),
   ('794cf3ad-cc4f-5a05-9194-e23094caf84d'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'serving',
    'Chongqing, the wharf and the back lanes', 'Republic era',
    'Friends gathered round the pot, and the pot was the reason they stayed.',
@@ -263,7 +263,7 @@ BEGIN
   INSERT INTO dish_culture_item_translations (
     id, culture_item_id, locale, label, scope_note, created_at, updated_at
   ) VALUES
-    ('3d8a83c5-a316-57dd-aaa8-dd1a9382a21a'::uuid, 'def05340-322b-53a5-95c9-27fd67d4f09b'::uuid, 'en', 'The pot travelled from the shoulder-pole to the stall and then to the table.', 'A gazetteer account; it does not date the start of the dish more precisely.', now(), now()),
+    ('3d8a83c5-a316-57dd-aaa8-dd1a9382a21a'::uuid, 'def05340-322b-53a5-95c9-27fd67d4f09b'::uuid, 'en', 'The tripe was washed, scalded in boiling water and cut into fine strips, then dipped briefly into the spiced pot.', 'It is the earliest newspaper record of the dish, and it says nothing about the form of the pot.', now(), now()),
   ('98bda6dc-68c4-517f-a51e-ad06efe394d8'::uuid, '794cf3ad-cc4f-5a05-9194-e23094caf84d'::uuid, 'en', 'Friends gathered round the pot, and the pot was the reason they stayed.', 'It describes the practice across the Republic era and does not date it more precisely.', now(), now()),
   ('c30c71c1-2bf6-56d1-abb5-cbcb20ef25ae'::uuid, '986d0762-6219-5296-b3b8-2c416801a57b'::uuid, 'en', 'At the table the diner mixed the broth and the dip to their own taste.', 'The source attributes the change to the war years and does not say when the divided basin was abandoned.', now(), now()),
   ('e21934cb-2bd6-5196-831c-6e145b385ce6'::uuid, '6fcc81ee-9e07-510a-ae75-7f356a424ada'::uuid, 'en', 'The condiments were many, and each diner mixed their own.', 'It lists the components and does not establish a fixed recipe or a standard number.', now(), now()),
