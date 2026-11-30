@@ -316,3 +316,27 @@ export function evidenceLabelText(input: EvidenceInput): string {
 export function evidenceLabelClass(input: EvidenceInput): string {
   return EVIDENCE_LABEL_CLASSES[evidenceLabel(input)];
 }
+
+/**
+ * The label for a journey beat — a thread page's claim.
+ *
+ * A beat carries its confidence AND its source, and the label needs
+ * both: a `documented` beat with no source attached is Likely, and a
+ * `likely` one is Unverified. The thread page used to pass the
+ * confidence alone, so the source tie-breaker never ran and an
+ * unsourced beat showed one label too high (NUS-8: tagine's Morocco
+ * beat read "Documented" beside "No source attached yet").
+ *
+ * The confidence goes in as `confidenceLevel`: the lineage scale is a
+ * superset of the journey's, and `ThreadClaim.confidence` is typed to
+ * it.
+ */
+export function beatEvidenceLabel(beat: {
+  confidence: string | null;
+  source: unknown;
+}): EvidenceLabel {
+  return evidenceLabel({
+    confidenceLevel: beat.confidence,
+    hasSource: beat.source != null,
+  });
+}

@@ -504,8 +504,11 @@ export function registerLineageRoutes(app: FastifyInstance): void {
       //
       // So a thread's claims ARE its dishes' journey beats, and each
       // beat carries its own evidence label and its own source. A beat
-      // WITHOUT a source renders the empty state ("No dated history
-      // yet"), never a claim with nothing behind it.
+      // WITHOUT a source is still a claim: the page says "No source
+      // attached yet" and its label drops a level (Documented -> Likely,
+      // Likely -> Unverified; see beatEvidenceLabel in the web app).
+      // The empty state ("No dated history yet") is for a thread with
+      // no beats at all.
       const claimRows = await db
         .select({
           beat: dishJourneyBeats,

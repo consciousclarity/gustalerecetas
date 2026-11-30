@@ -104,8 +104,9 @@ export interface LineageDishInGroup {
  * The live `statements` table holds 1,354 rows that are ALL
  * `research_pending`, and NONE of them are about a lineage. A thread's
  * claims are therefore its dishes' journey beats: a dated, placed,
- * sourced chapter. A claim with no source renders the empty state
- * rather than an assertion with nothing behind it.
+ * sourced chapter. A claim with no source is still shown, marked "No
+ * source attached yet", and its label drops a level
+ * (`beatEvidenceLabel`).
  */
 export interface ThreadClaim {
   id: string;

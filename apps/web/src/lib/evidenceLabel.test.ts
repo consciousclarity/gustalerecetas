@@ -5,6 +5,7 @@ import {
   EVIDENCE_LABEL_MEANINGS,
   EVIDENCE_LABELS,
   type EvidenceLabel,
+  beatEvidenceLabel,
   evidenceLabel,
   evidenceLabelClass,
   evidenceLabelText,
@@ -285,5 +286,39 @@ describe("evidenceLabel — the live data maps the way it should", () => {
     // Verified against live on 2026-11-15: every row in statements
     // has evidence_status = 'provisional'.
     assert.equal(evidenceLabel({ evidenceStatus: "provisional" }), "likely");
+  });
+});
+
+describe("beatEvidenceLabel — a thread page's claim", () => {
+  // NUS-8: the thread page passed a beat's confidence without its
+  // source, so tagine's unsourced Morocco beat read "Documented".
+  const tagineMorocco = {
+    confidence: "documented",
+    source: null,
+  };
+
+  it("tagine's documented Morocco beat with no source is Likely", () => {
+    assert.equal(beatEvidenceLabel(tagineMorocco), "likely");
+  });
+
+  it("a likely beat with no source is Unverified", () => {
+    assert.equal(
+      beatEvidenceLabel({ ...tagineMorocco, confidence: "likely" }),
+      "unverified",
+    );
+  });
+
+  it("a documented beat WITH a source stays Documented", () => {
+    assert.equal(
+      beatEvidenceLabel({ ...tagineMorocco, source: { id: "s1" } }),
+      "documented",
+    );
+  });
+
+  it("a probable beat with a source is Likely", () => {
+    assert.equal(
+      beatEvidenceLabel({ confidence: "probable", source: { id: "s1" } }),
+      "likely",
+    );
   });
 });
