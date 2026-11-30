@@ -634,6 +634,69 @@ something the previous one did not:
 That is the version-sensitivity the skill warns about, arriving from a direction nobody planned:
 the gate moved because the branch moved, not because the checker moved.
 
+### 5.13 The three research agents numbered their captures independently
+
+**Found by auditing the source-id scheme, not by any checker.** The three depth research
+agents — culture, venues/names, anatomy — each numbered their own captures starting at
+`s24`, without coordination. The result: **20 source ids were each claimed by two different
+files**, so a bare `sNN` citation meant different things in different documents.
+
+The clearest case:
+
+| id | in `depth-culture.md` / `depth-venues-names.md` | in `depth-anatomy.md` |
+|---|---|---|
+| `s29` | the 团年饭 feature (`s29-cqnews-tuannianfan-weilu-2024`) | the 渝中区 gazetteer (`s29-yuzhongqu-huoguo`) |
+| `s39` | the 九宫格 feature (`s39-sdnews-jiugongge`) | the 上游新闻 interview (`s39-sina-dongshuimeng-xiangzheng`) |
+| `s41` | the 九宫格 feature (`s41-jiemian-jiugongge`) | a different capture again |
+
+This matters because `s39` and `s41` are exactly the two captures the anatomy brief asks to
+have **added to the pilot record's source list**. Had that step been taken by bare number, it
+would have cited the wrong document.
+
+**What was wrong with the depth rows themselves: nothing.** All 99 rows cite a full slug
+(`sNN-slug`), never a bare number, and every one cites only the pilot's own 19 sources
+(`s01`–`s23`). No shipped row was corrupted, and the pilot's 19 were never touched.
+
+**What was fixed:**
+
+- The 20 colliding captures are renumbered into `s69`–`s88`. There are now **86 unique source
+  ids across 92 captures**, with no number claimed twice.
+- Every bare `sNN` citation in the three research reports is expanded to its full slug —
+  **251 mentions** across the culture and venues/names reports — so each citation now names
+  exactly one capture.
+- `check_source_ids.py` is a new guard. It fails if two captures claim one id, if a report or
+  row references a capture that does not exist, or if a row's `source_id` points at nothing.
+  It is the check that would have caught this, and it is the check to run before adding a
+  capture or adding a source id to the record.
+
+### 5.14 One locator misquoted a character of its own source
+
+The journey-stories row for the 江北 origin claim quoted the 1947 《四川时报》 wording as
+`不过是重庆一江之隔的江北`. The capture reads:
+
+```
+不过与重庆一江之隔的江北，则出卖水牛肉的极多
+```
+
+The claim was right and the locator named the right essay, but the quoted string was wrong by
+one character (`是` for `与`). The corrected locator now reads:
+
+```
+the 1948 《风土什志》 quotation, the sentence beginning 而吃水牛之毛肚火锅，则发源于重庆对岸之江北; with the 1947 《四川时报》 wording 不过与重庆一江之隔的江北，则出卖水牛肉的极多
+```
+
+### 5.15 Three claims checked and found correct
+
+Auditing the record's own citations turned up three places where the citation *looked*
+wrong and was not. Recording them, because a report that lists only its own defects reads
+as a list of everything that was checked.
+
+| Checked | Finding |
+|---|---|
+| `st-communal-grid` cites "the 1942 水八块 report … the eight compartments" | **Correct.** The capture reads `在1942年夏的一篇文章《水八块》中是这样说的：在街头巷尾，小火炉上放着一个铁锅子，分做八格` and `周围坐着三五个人，各人占有一格地方`. The 1949 《毛肚火锅源流》 article is a *different* article the same capture also quotes — the two were initially conflated. |
+| `depth-name-forms.json` row 5 assigns `又称麻辣火锅或毛肚火锅` to `s08-cq-whlyw` | **Correct.** The capture contains that wording verbatim. |
+| `s02` is truncated mid-sentence | **True, and harmless.** It ends at `同时介绍了重庆毛肚火锅最`; `s63-cqcb-linwenyu-full.txt` carries the full article, including the 魏仲云 1988 account and the "多家之言" first-shop dispute. All 116 quoted passages from the `s02`-sourced rows are present in **both** captures — zero mismatches — so the rows' citations are sound against either. |
+
 ---
 
 ## 6. Facts verified against the captures
@@ -733,6 +796,11 @@ archival or explicitly accepted as reported.
   — the heat division and the phrase 底同火不同，汤通油不通. Until they are in the list, that
   claim cannot be cited with a locator, so it is held as gap **G4**. **Adding them is the single
   highest-value edit available** and it is yours to make.
+  **They are now safe to add**: the source-id collision that made `s39` and `s41` ambiguous
+  (two different captures under each number) is fixed — they are renumbered, every citation
+  names its capture by full slug, and `check_source_ids.py` guards the scheme. The two captures
+  to add are `s39-sdnews-jiugongge` and `s41-jiemian-jiugongge`; confirm against
+  `depth-anatomy.md` §2 before adding, because the anatomy report cites them by full slug.
 - **The `sources/` folder is kept.** The record stops at review, so the captures stay: they are
   what the originality check needs if the record comes back with changes (skill step 5).
 - **No vocabulary was created.** `heat_level` and `street_form` are *proposed* in
@@ -759,6 +827,11 @@ archival or explicitly accepted as reported.
    SVG under `media/`, `depth-anatomy-parts.json`, `depth-anatomy-vision-check.md`.
 4. The recipe candidate: `docs/research-pilot-phase5/chongqing-hot-pot-depth/chongqing-hot-pot-broth-base.json`
    and `recipe-source-sheet.md`.
+5. **The three research reports** — `depth-culture.md`, `depth-venues-names.md` and
+   `depth-anatomy.md` in the same folder. They carry the quoted source wording, the tier, the
+   place-and-period scope and the negative findings behind every row. They were previously only
+   in the git-excluded working set; they are now in the review package so the rows can be
+   checked against their own evidence without leaving the repo.
 
 **Decisions only you can make:**
 
@@ -808,6 +881,17 @@ abstract-only capture) and `agent.gaps[10]` (said the 明末清初 date was not 
 now names it). Every chapter, statement, intro sentence, About sentence and place explanation was
 re-read term-by-term against its cited captures; the rest verify.
 
+**Round 3 — what this pass fixed.** A cold audit of the source-id scheme found that the three
+depth research agents had numbered their captures independently, so **20 source ids were each
+claimed by two different files** and a bare `sNN` citation meant different things in different
+documents. `s39` and `s41` — the two captures the anatomy brief asks to have added to the
+pilot's source list — were among the ambiguous ones. The colliding captures are renumbered into
+`s69`–`s88` (86 unique ids across 92 captures), **251 bare citations across the reports are
+expanded to full slugs**, one locator that misquoted a single character of its own source is
+corrected, and `check_source_ids.py` is added as a permanent guard. **The 99 depth rows were
+unaffected** — they cite full slugs throughout and only the pilot's own 19 sources. Three other
+citations that looked wrong were checked and found correct; §5.15 records them.
+
 **No live write has been made.** This is the first record of its kind, so it stops at review
 even if the gates are green. To approve: reply **APPROVED** on the card, and the record is
 applied through the existing write paths and the English sentences are queued for translation.
@@ -827,16 +911,19 @@ W=.work/atlas/dish-chongqing-hot-pot
 CK=tools/hermes-skills/gustale-atlas-writer/scripts/check_atlas.py
 R=docs/research-pilot-phase5/chongqing-hot-pot-record.json
 
-# the record: schema, sources, references, catalogue
-python3 $CK $R --sources-dir $W/sources/         # G1–G5 + schema
-python3 $CK $R --reference-dir $W/reference/      # G6
-python3 $CK $R --catalogue $W/catalogue.jsonl     # sameness
+# the record: schema + sources, then the reference originality check
+python3 $CK $R --sources-dir $W/sources/                      # G1–G5 + schema
+python3 $CK $R --reference-dir $W/reference/                   # G6
+python3 $CK $R --sources-dir $W/sources/ --catalogue $W/catalogue.jsonl   # + sameness
 
 # the depth rows against the real gus-243 schema
 python3 $W/validate_depth.py
 
 # the assembled artifact
 python3 $W/assemble_depth.py
+
+# the source-id scheme: one id, one file
+python3 $W/check_source_ids.py
 
 # the recipe candidate
 cd $W && python3 /home/alex/.hermes/skills/gustale/gustale-recipe-writer/scripts/check_recipe.py \
@@ -846,14 +933,20 @@ cd $W && python3 /home/alex/.hermes/skills/gustale/gustale-recipe-writer/scripts
 cd $W && python3 check_anatomy_svg.py
 
 # formatting
-cd /home/alex/projects/gustale.com && npx biome check docs/research-pilot-phase5/chongqing-hot-pot-record.json
+cd /home/alex/projects/gustale.com && npx biome check docs/research-pilot-phase5/chongqing-hot-pot-depth/
 ```
 
-Results on the current tree: `PASS: 0 error(s), 0 warning(s)` (sources + catalogue) ·
+> The **repo's** checker (`tools/hermes-skills/…`) takes `--catalogue` and is the stricter gate.
+> The copy installed under `~/.hermes/skills/` does not have that flag — use the repo's copy, and
+> run the installed one too when the skill's own view of the gate is what you want checked.
+
+Results on the current tree: `PASS: 0 error(s), 0 warning(s)` (sources + sameness) ·
 `PASS (reference originality only): 0 error(s), 0 warning(s)` · `PASS: 0 error(s)` for
 `validate_depth.py` · `PASS: 0 error(s), 15 warning(s), confidence proposed MEDIUM` for
-`check_recipe.py` · 11 checks pass for `check_anatomy_svg.py`. The record also validates against
-the repo's schema (`atlas-record.schema.json`, 0 errors) and Biome's formatter exits 0 on it.
+`check_recipe.py` · `PASS: 0 error(s) — 86 unique source ids, 92 captures` for
+`check_source_ids.py` · `PASS: anatomy SVG verified against the parts JSON and the sources` for
+`check_anatomy_svg.py`. The record also validates against the repo's schema
+(`atlas-record.schema.json`, 0 errors) and Biome's formatter exits 0 on it.
 
 **The negative test.** A 12-word run planted verbatim from s23 into an intro sentence was
 rejected by the checker (`copies wording from source 's23'`), and the record was then restored and
