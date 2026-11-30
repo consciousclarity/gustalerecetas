@@ -361,11 +361,24 @@ prose is original English composition about Chinese sources, not translation of 
 
 ---
 
-## 5. What changed in the MEDIUM stage
+## 5. What was found and corrected, round by round
 
-Three citation defects were found and corrected. All three were cases where the record claimed a
-support the source does not give — the opposite error to a missing citation, and the one the
-checker cannot catch.
+This section grew over four rounds, each of which found defects the checker did not. It is
+kept in full rather than summarised, because the pattern is the point: **a green checker is a
+statement about the record's shape, not about its truth.**
+
+**Round 1 (§5.1–§5.12) — the MEDIUM stage.** Three citation defects were found and corrected.
+All three were cases where the record claimed a support the source does not give — the
+opposite error to a missing citation, and the one the checker cannot catch. Nine more of the
+same class were found by sweeping the record for it.
+
+**Round 2 (§5.13–§5.15) — the source-id scheme.** The three research agents numbered their
+captures independently, so twenty ids were each claimed by two files. Fixed by renumbering,
+expanding every bare citation to a full slug, and adding `check_source_ids.py` as a guard.
+
+**Round 3 (§5.16) — the anatomy's own recommendation.** The two sources the anatomy brief
+asked to have added were added, gap G4 was closed, and four anatomy parts moved MEDIUM →
+HIGH.
 
 ### 5.1 `st-communal-grid` cited a source that does not discuss the pot
 
@@ -699,6 +712,46 @@ as a list of everything that was checked.
 
 ---
 
+### 5.16 The two sources the anatomy asked for are now in the record
+
+**Found by reading the anatomy brief's own recommendation, not by any checker.** The brief
+asked for one thing: *add `s39` and `s41` to the pilot record's source list*. Until they were
+in the list, the anatomy's central claim could not be cited with a locator — it was gap **G4**,
+and parts 4, 7, 13 and 14 sat at MEDIUM with a note saying they were corpus-only extensions.
+
+The step was safe only because of §5.13. Those two numbers had each been claimed by two
+different captures; adding them by bare number would have cited the wrong document. With the
+renumbering and `check_source_ids.py` in place, the addition is unambiguous.
+
+| | | |
+|---|---|---|
+| `s39-sdnews-jiugongge` | S5, 2017, 舜网/济南日报 via 鲁网 | 九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候 |
+| `s41-jiemian-jiugongge` | S6, 2018, 界面·财经号 | 其实九宫格下面是相通的，但实际上“底同火不同，汤通油不通” |
+
+Neither is cited by either Wikipedia article, so both carry `in_wikipedia_refs: false` and
+satisfy G3. `s41` is S6, so it corroborates `s39` rather than standing alone — the record's
+`st-communal-grid` cites them as a pair.
+
+**What changed.** The record's source list went from 19 ids to 21. `st-communal-grid` gained
+both as supporting citations; `intro` i1 gained both in its `source_ids`; history `ch8` gained
+the corroboration, and a scope note that records the 2017 and 2018 accounts as **later press**
+rather than as evidence for the 1949 article — the 1949 text is still quoted at length in a 2023
+piece, not read in the 1949 printing. That scope note was cut to 27 words to sit inside the
+checker's 30-word limit.
+
+In the anatomy, parts 4, 7, 13 and 14 moved MEDIUM → **HIGH** and now cite `s39` or `s41`
+directly with a locator. Gap G4 is closed and removed; the gaps array went from seven entries to
+six. The brief's §3 and §5, and the vision check's per-marker table, were updated to match.
+
+**Two things deliberately did not move.** The welded divider is still not drawn and still is not
+claimed: no pilot-record source contains 焊, and the evidence places welded separation in the
+鸳鸯 pot, whose purpose is the opposite — `互不串味`. And long chopsticks stay a gap, because
+夹菜的筷子也会长许多 describes a length rather than naming an implement.
+
+**The verifier's own check.** Every CJK term in every locator was re-read against its capture.
+No new unresolved term was introduced. The eleven pre-existing ones are locators that name a
+work whose title straddles a digit boundary (`1938年《毛肚子》`), and they are unchanged.
+
 ## 6. Facts verified against the captures
 
 Each of these was read in the retained text during this stage.
@@ -852,13 +905,13 @@ archival or explicitly accepted as reported.
 
 1. **Two live claims are removed**, both for want of a source: the malatang comparison and the
    mala xiang guo comparison — the latter is the *entire* live long description. Neither
-   麻辣烫 nor 麻辣香锅 appears in any of the 19 sources. The record's position is silence, not
+   麻辣烫 nor 麻辣香锅 appears in any of the 21 sources. The record's position is silence, not
    denial.
 2. **The origin is not settled.** The sources support the Qing as the most reasonable origin
    period, and support 1926 (宰房街, the Ma brothers) and 1934 (Li Jieren) as two *reported* dates
    for the move into a restaurant. The record carries both and asserts neither.
 3. **The live dish has one statement and zero verified ones.** The record proposes nine
-   statements, all source-backed, and 19 source rows.
+   statements, all source-backed, and 21 source rows.
 4. **Two proposed vocabulary values** — `heat_level` (微辣/中辣/特辣) and `street_form` (水八块).
    Neither exists in the model; both are proposed, not created.
 5. **The origin is reported at second hand in part.** The 1926 and 1934 dates are reported
@@ -967,6 +1020,11 @@ Results on the current tree: `PASS: 0 error(s), 0 warning(s)` (sources + samenes
 `check_source_ids.py` · `PASS: anatomy SVG verified against the parts JSON and the sources` for
 `check_anatomy_svg.py`. The record also validates against the repo's schema
 (`atlas-record.schema.json`, 0 errors) and Biome's formatter exits 0 on it.
+
+> The **sources-only** run prints `0 error(s), 1 warning(s)`. That warning is the checker's own
+> advisory — *run with `--catalogue` to check this page against the published pages for
+> sameness* — and not a finding. The run that includes `--catalogue` is the real gate and
+> reports `0 error(s), 0 warning(s)`.
 
 **The negative test.** A 12-word run planted verbatim from s23 into an intro sentence was
 rejected by the checker (`copies wording from source 's23'`), and the record was then restored and
