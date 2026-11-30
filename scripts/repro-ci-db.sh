@@ -735,6 +735,25 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/gus-245-dish-duplicate-merges.sq
   || { echo "  FAILED: gus-245"; grep -E 'ERROR' /tmp/repro_gus245.log | head -8; fail=1; }
 grep -E 'GUS245_MERGE_PROOFS' /tmp/repro_gus245.log | tail -1 || true
 
+# The Chongqing full-depth pilot: the 21 canonical sources and the
+# curated depth rows for one dish. It runs LAST, after gus-245, because
+# it is a DATA migration over rows that every earlier migration has
+# already touched, and because it needs the depth tables that
+# gus-243 creates.
+#
+# On this FIXTURE it does nothing, and says so. The fixture holds 25
+# dishes and 'chongqing-hot-pot' is not among them, so the migration
+# finds the dish absent, writes NOTHING, and exits cleanly without
+# asserting. It still REPORTS the skip, so the marker check below is
+# satisfied and a step that did nothing is not mistaken for a step that
+# did not run.
+step "the Chongqing depth pilot"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-246-chongqing-hot-pot-depth.sql" > /tmp/repro_gus246.log 2>&1 \
+  || { echo "  FAILED: gus-246"; grep -E 'ERROR' /tmp/repro_gus246.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the Chongqing depth pilot" "GUS246_DEPTH_PROOFS" /tmp/repro_gus246.log \
+  || { echo "  FAILED: the gus-246 marker check"; fail=1; }
+grep -E 'GUS246_DEPTH_PROOFS' /tmp/repro_gus246.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.
