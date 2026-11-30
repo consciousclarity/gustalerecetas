@@ -275,14 +275,14 @@ BEGIN
   ('40c35506-68b0-5587-a4bf-2873fc82f2e8'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '重庆城内一家小饭馆（1934）', 'A small Chongqing restaurant, 1934', 'Chongqing city (城内)',
    'early_recorded', '1934 (民国23年)', '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the 1947 《四川时报》 quotation of 李劼人《毛肚火锅也滥觞于劳苦大众》（谈中国人的食之二）, the sentence 直到民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上; and the 1948 《风土什志》 wording 直到民国23年，重庆城内才有一家小饭店将它高尚化了，从担头移到桌上',
    'status not checked', NULL, NULL, now(), now()),
-  ('d7b627fa-677c-5721-84cb-334e39cc72a3'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '较场口街边马姓老妪的毛肚火锅', 'The Ma-widow''s tripe hot pot on Jiaochangkou street', 'Chongqing, 较场口 (Jiaochangkou)',
+  ('d7b627fa-677c-5721-84cb-334e39cc72a3'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '较场口街边马姓老妪的毛肚火锅', 'The tripe hot pot of the old woman surnamed Ma on Jiaochangkou street', 'Chongqing, 较场口 (Jiaochangkou)',
    'early_recorded', '抗战时期 (1937-1945)', '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'para. 2, the closing sentence beginning 直到抗战时期，较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅',
    'status not checked', NULL, NULL, now(), now()),
   ('e1d1ff2b-6cd2-501a-94c9-73b13b93bb54'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '地下之城老火锅', 'The ''Underground City'' old hot pot', 'Chongqing, 两江新区 (Liangjiang New Area)',
    'long_standing', '2026 (in the current report)', '7468f731-e080-508b-8a39-b2b65379a040'::uuid, 'the paragraph beginning 室外热浪滚滚，位于重庆两江新区的“地下之城老火锅”却自有一方清凉天地, with the caption 8月10日，在重庆市两江新区，外国游客在“地下之城老火锅”品尝火锅',
    'status not checked', NULL, NULL, now(), now()),
   ('ed1972ee-c4ea-5e79-a78f-0cfdb9f6f888'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '重庆市九龙坡区火锅博物馆', 'The Chongqing hot pot museum, Jiulongpo', 'Chongqing, 九龙坡区 (Jiulongpo District)',
-   'credited_with', '2015 to present', 'c646da5b-e96c-5170-a768-a9d9d1c96cb1'::uuid, 'the opening paragraph, the sentence beginning 然而，在你享受饕餮美食的时候，关于火锅你又了解多少呢？记者日前走访了位于重庆市九龙坡区的火锅博物馆',
+   'credited_with', 'first reported in a 2015 visit (the source date); no opening date is given', 'c646da5b-e96c-5170-a768-a9d9d1c96cb1'::uuid, 'the opening paragraph, the sentence beginning 然而，在你享受饕餮美食的时候，关于火锅你又了解多少呢？记者日前走访了位于重庆市九龙坡区的火锅博物馆',
    'status not checked', NULL, NULL, now(), now())
   ON CONFLICT (id) DO NOTHING;
 
@@ -297,7 +297,7 @@ BEGIN
   ) VALUES
     ('f4a7991d-67de-51fd-8d75-58cd86ae0b8e'::uuid, '0604fb52-f293-54f2-a352-aa70d2f89583'::uuid, 'en', 'Ma Ji Lao Zhengxing — the Ma brothers'' hot pot shop', 'One venue, four attesting sources. s01 dates the formal move into a restaurant to 民国十五年（公元1926年）at 宰房街（今南纪门城内一带）; s03 places the founding at 民国十五年前后 on 宰房街 and says the origin was 下半城 rather than 江北; s04 carries both the Hui Ma family''s 宰坊街 and the shop''s own name 马记老正兴, taken when the brothers brought the street cooking into the shop, and reports that the museum now holds the shop''s tin pot (重8斤3两); s07 tells the same story from the shopkeepers'' side, with two Hui brothers surnamed Ma on 下宰房街 buying up cheap unsold tripe and blood curd. The four accounts are NOT independent of one another: s01 and s03 descend from the same gazetteer tradition and s07''s museum text carries the same wording, so this is one venue with one contested founding, not four separate shops. Its trading status was not checked against a current source, so no ''open as of'' date is claimed.', now(), now()),
   ('b6181bb5-0146-5107-9c3d-79df4cb98b94'::uuid, '40c35506-68b0-5587-a4bf-2873fc82f2e8'::uuid, 'en', 'A small Chongqing restaurant, 1934', 'The earliest record found of hot pot being served at a restaurant table, ''in the collections searched'': s02 quotes the 1947 《四川时报》 (until 民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上) and, in a second and independent 1948 《风土什志》 version, the same fact with the wording 重庆城内才有一家小饭店. The shop is not named, so the venue is identified by its year and kind. Status not checked: no current source was consulted, so no ''open as of'' date is claimed. The shop has long since gone; that is a fact about the period, not a status to record.', now(), now()),
-  ('0eb2bda0-8a45-5a78-a464-31cbe5fb5bf0'::uuid, 'd7b627fa-677c-5721-84cb-334e39cc72a3'::uuid, 'en', 'The Ma-widow''s tripe hot pot on Jiaochangkou street', 's03 closes the founding passage with 较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅 — an old woman of the Ma family still running a shop on Jiaochangkou street that served only tripe, the genuine article. It is the latest of the Republic-era street shops the source names, and the record of a named proprietor rather than of a street of stalls. Status not checked.', now(), now()),
+  ('0eb2bda0-8a45-5a78-a464-31cbe5fb5bf0'::uuid, 'd7b627fa-677c-5721-84cb-334e39cc72a3'::uuid, 'en', 'The tripe hot pot of the old woman surnamed Ma on Jiaochangkou street', 's03 closes the founding passage with 较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅 — an old woman surnamed Ma -- 姓老妪 gives the surname, and the source does not say she was a widow -- still running a shop on Jiaochangkou street that served only tripe, the genuine article. It is the latest of the Republic-era street shops the source names, and the record of a named proprietor rather than of a street of stalls. Status not checked.', now(), now()),
   ('aefdc04c-6222-5464-8953-32c58759d63b'::uuid, 'e1d1ff2b-6cd2-501a-94c9-73b13b93bb54'::uuid, 'en', 'The ''Underground City'' old hot pot', 's05 (新华社, 2026) reports on the old Chongqing hot pot shops that run on the 牛油锅底 and the 分格锅 tradition, and names 地下之城老火锅 among them, with a caption showing visitors eating there on 8月10日. The source is press from 2026, but it is a REPORT about the scene rather than a statement of this venue''s own trading status, so no ''open as of'' date is claimed. Status not checked.', now(), now()),
   ('9e71c052-87fa-522e-bd01-d2baa7e211cd'::uuid, 'ed1972ee-c4ea-5e79-a78f-0cfdb9f6f888'::uuid, 'en', 'The Chongqing hot pot museum, Jiulongpo', 'The 火锅博物馆 is the institution that holds the pot''s material history — the divided basin, the shoulder-pole, the 毛肚 and the old shop signs — and s04 walks the reporter through it while explaining the dish''s origin, which is why it is listed: the sources tie the museum to the dish''s history as its principal custodian. It is a museum, not a restaurant. Status not checked: the pilot did not verify the museum''s current opening status from a current primary source, and the 2015 date in the source is the interview date, not a status check.', now(), now())
   ON CONFLICT (id) DO NOTHING;
@@ -312,7 +312,7 @@ BEGIN
   --   毛肚子     the 1938 article title
   --   九宫格     the pot form
   --   红汤火锅   the 1926-era name
-  --   火炉子     the street form
+  --   连锅闹     the wharf form
   --   Chongqing hotpot / Sichuan-Chongqing hot pot   the English names
   --
   -- date_precision is 'year' where the source dates the attestation and
@@ -329,11 +329,11 @@ BEGIN
   ('f8ac6575-d572-55da-93ec-68ff358504d4'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, NULL, '毛肚子', 'zh', 'Hans',
    '1938年夏（the article 《毛肚子》）', 'year', '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the quotation of the 1938 summer article 《毛肚子——重庆食品介绍之七》, the sentence 老实说，“毛肚子”在本地成为一种特殊的食品，至今还不过十年的历史', 'The 下江人 name for the dish, as the 1938 article puts it: 毛肚子是下江人的说法，即毛肚火锅. The article dates the local form of the food at not much more than ten years, i.e. the late 1920s, and describes the blanching of the tripe and the dip.', now(), now()),
   ('8ac5968e-6f3b-58a0-be7b-9b63dead963f'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, NULL, '九宫格', 'zh', 'Hans',
-   '1949年后（later than the eight-section pot）', 'unknown', '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the sentence beginning 后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道', 'The name of the pot''s later grid, given in the source as the present form of the earlier 井字格: the eight sections were replaced because the new grid was easier to make and to seat more guests. The row records the name and its stated relative date — the source says only that it came later than the eight-grid pot, not when.', now(), now()),
+   '后期（later than the eight-section pot; the source gives no date）', 'unknown', '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the sentence beginning 后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道', 'The name of the pot''s later grid, given in the source as the present form of the earlier 井字格: the eight sections were replaced because the new grid was easier to make and to seat more guests. The row records the name and its stated relative date — the source says only that it came later than the eight-grid pot, not when.', now(), now()),
   ('5dd16c94-b523-5f84-960c-6b9077f079fd'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, NULL, '红汤火锅', 'zh', 'Hans',
    '民国十五年前后（约1926年）', 'unknown', '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'para. 2, the sentence beginning 有马氏兄弟廉价收购不易售出的牛毛肚和血旺，在下宰房街开了一家以毛肚为主要菜品仿市井“水八块”的制作和吃法的红汤毛肚火锅馆', 'The kind of pot the Ma brothers'' shop was said to run: a 红汤毛肚火锅馆. The colour term 红汤 is the source''s own, not the modern split into 红汤锅 and 清汤锅 that s01-difangzhi lists. The pilot''s dispute about the 1926 date is carried in depth-stories.json.', now(), now()),
-  ('939546a3-2a79-5b76-b0dc-7c2dbfbe2ac5'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, NULL, '火炉子', 'zh', 'Hans',
-   '清末民初至民国（street form）', 'unknown', '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'para. 2, the sentence beginning 食摊泥炉上砂锅里煮起麻辣牛油的卤汁，食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃', 'The name the street pot itself went by, from the clay stove it was cooked on: 食摊泥炉上砂锅里煮起麻辣牛油的卤汁. The same source records the pot being called 连锅闹 in the wharf version and the divided tin box on the shoulder pole as 分格的洋铁盒.', now(), now()),
+  ('939546a3-2a79-5b76-b0dc-7c2dbfbe2ac5'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, NULL, '连锅闹', 'zh', 'Hans',
+   '清末民初至民国（wharf form）', 'unknown', '1c8032bc-a727-50d1-b00e-ecabfd53b7a7'::uuid, 's01-difangzhi.txt, line 9, the sentence beginning 这种"连锅闹"的饮食既可祛寒除湿', 'The name the wharf version of the pot went by, as the gazetteer records it: 这种"连锅闹"的饮食既可祛寒除湿，也能满足生活在社会底层的船工和纤夫... The pot was an iron pot of beef tallow and stock carried by boatmen and porters on the riverbank, and 连锅闹 is the name the source gives that form.', now(), now()),
   ('aa7c6855-7309-5247-85ad-61af462c7d1e'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, NULL, 'Chongqing hotpot', 'en', 'Latin',
    '2022（the study''s publication）', 'year', 'd7793e66-5a02-58e0-9cac-4587f6d1d229'::uuid, 'the article title A Discussion on Chongqing Hotpot and Thumb Fight, and the running text throughout, e.g. the sentence Another theory is that the Chongqing hotpot originated from a cattle slaughterhouse in the city center', 'The English form the 2022 Technium study uses throughout, with the compound written as one word (hotpot) rather than two. The pilot record filed ''Chongqing hot pot'' as an exonym with sources s18/s22/s23; this capture attests the one-word spelling, so the two-word spelling of the pilot''s name row is not separately attested by it. s18-nongyekaogu-wangmeng carries no Chongqing hot pot string at all — the exact-string count for ''chongqing'' in that capture is 0.', now(), now()),
   ('2ed9ef22-ba93-5e4b-906e-db99f223cf22'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, NULL, 'Sichuan-Chongqing hot pot', 'en', 'Latin',
@@ -358,11 +358,11 @@ BEGIN
   ) VALUES
     ('24d906de-6405-592f-9adb-dbc14d996e2f'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'The dish''s true home is 重庆江北, on the far bank from the walled city, where the water-buffalo offal that the pot was built on was sold.', '李劼人 (pen name 夌乐), 《毛肚火锅也滥觞于劳苦大众》, 1947, and 《漫谈中国人之衣食住行》, 1948', 'published',
    'disputed', '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'the 1948 《风土什志》 quotation, the sentence beginning 而吃水牛之毛肚火锅，则发源于重庆对岸之江北; with the 1947 《四川时报》 wording 不过与重庆一江之隔的江北，则出卖水牛肉的极多', NULL, now(), now()),
-  ('26433520-b983-5481-bb5f-63120bfa29b6'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'The dish''s birthplace is the slaughterhouse street in the city centre: in the late Qing the area at 川道拐 (later 南纪门) had a slaughterhouse supplying beef for the Hui, by 1936 there were 16 cattle and 3 sheep slaughterhouses, and discerning stall owners set up the first simple hot-pot restaurants there for coolies and the poor.', 'Wan Yuhang and Dechsubha Temjen, A Discussion on Chongqing Hotpot and Thumb Fight, Technium Social Sciences Journal 32 (2022), citing Deng, X. (2009), ''Chongqing hotpot and the municipality''s urban culture'', 重庆社会科学, 06, 94-98, as cited by Wan Yuhang and Dechsubha Temjen', 'published',
+  ('26433520-b983-5481-bb5f-63120bfa29b6'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'The dish''s birthplace is the slaughterhouse street in the city centre: in the late Qing the area at 川道拐 (later 南纪门) had a slaughterhouse supplying beef for the Hui, by 1936 there were 16 cattle and 3 sheep slaughterhouses, and discerning stall owners set up the first simple hot-pot restaurants there for coolies and the poor.', 'Yao Wan and Thawascha Dechsubha, A Discussion on Chongqing Hotpot and Thumb Fight, Technium Social Sciences Journal 32 (2022), citing Deng, X. (2009), ''Chongqing hotpot and the municipality''s urban culture'', 重庆社会科学, 06, 94-98, as cited by Yao Wan and Thawascha Dechsubha', 'published',
    'disputed', 'd7793e66-5a02-58e0-9cac-4587f6d1d229'::uuid, 'the paragraph Another theory is that the Chongqing hotpot originated from a cattle slaughterhouse in the city center (the capture breaks this sentence across lines)', NULL, now(), now()),
   ('4491f564-80e4-5c1a-9955-98a8fb7a23dc'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'The dish''s origin is the wharf workers'' pot, and the dish reached its shop form in 1926 at the 宰房街 slaughterhouse street where the Ma brothers turned discarded tripe and blood curd into a red-broth pot; the account of the wharf origin and of the 1926 shop are told together as the dish''s beginning.', '聂赣如, founder and curator of the 九龙坡区火锅博物馆, interviewed by 新华网 (陈舒, 刘恩黎)', 'oral',
    'disputed', 'c646da5b-e96c-5170-a768-a9d9d1c96cb1'::uuid, 'the interview section headed 重庆火锅最早起源于哪里？码头边的“水八块”, the quoted line “水八块”由拉船的纤夫捡起后洗净，投到用鹅卵石架起的铜锅里混煮; and the sentence 在当时，住在南纪门附近的马氏兄弟某日看见并品尝后，将其引入店堂，取店名为“马记老正兴”', NULL, now(), now()),
-  ('0587fda1-c2f9-5fa7-b383-989a2cfad8db'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'The dish began with the wharf labour of the late Qing and early Republic: boatmen and porters on the Chongqing riverbank gathered around a stove with an iron pot of marinade and boiling mixed vegetables, which is the original form of the pot.', '郭同耀《重庆民俗概观》, as reported by Wan Yuhang and Dechsubha Temjen in the 2022 Technium study', 'secondary',
+  ('0587fda1-c2f9-5fa7-b383-989a2cfad8db'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'The dish began with the wharf labour of the late Qing and early Republic: boatmen and porters on the Chongqing riverbank gathered around a stove with an iron pot of marinade and boiling mixed vegetables, which is the original form of the pot.', '郭同耀《重庆民俗概观》, as reported by Yao Wan and Thawascha Dechsubha in the 2022 Technium study', 'secondary',
    'disputed', 'd7793e66-5a02-58e0-9cac-4587f6d1d229'::uuid, 'the passage In his book, An Overview of Chongqing Folk Customs(重庆民俗概观), Guo Tongyao(郭同耀) pointed out that the dockworkers on the Chongqing Riverside, in the late Qing Dynasty and the early Republic of China, gathered around a stove (the capture breaks this across lines)', NULL, now(), now()),
   ('0a025c28-5525-5dc1-a200-3cd57b2b146d'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, 'The dish''s first restaurant came in 民国十五年（公元1926年）, when the Ma brothers of 宰房街 (今南纪门城内一带) formally took the pot into a restaurant, so that the form of the dish moved 经由担上、摊上进而到了桌上.', '重庆市文化和旅游发展委员会, 《地方志》 entry 【重庆非遗】重庆火锅, 2024-12-19', 'published',
    'disputed', '1c8032bc-a727-50d1-b00e-ecabfd53b7a7'::uuid, 'para. 2, the sentence beginning 民国十五年（公元1926年），宰房街（今南纪门城内一带）的马氏兄弟正式把火锅经营进饭店', NULL, now(), now()),
@@ -504,8 +504,23 @@ BEGIN
     v_passed := v_passed + 1;
 
   -- P8. The source set is the pilot's 21 and no more.
+  --     The 21 KEYS are listed explicitly, not matched by a shape. Other
+  --     research in the repository uses the same '[sNN-' key shape, so a
+  --     shape match would count -- and then judge -- rows that are not
+  --     this pilot's.
     SELECT count(*) INTO v_count
-      FROM sources WHERE citation_text ~ '^\[s[0-9]{2}-';
+      FROM sources
+     WHERE position(']' in citation_text) > 0
+       AND substring(citation_text from 2 for position(']' in citation_text) - 2) = ANY (ARRAY[
+       's01-difangzhi','s02-cqcb-linwenyu','s03-ccas-renminwang',
+       's04-chinanews-nieganru','s05-xinhua-2026','s07-3gmuseum-huoguo',
+       's08-cq-whlyw','s09-cng-lanyong','s10-cass-zhangjian',
+       's11-nongyekaogu-yushuai','s12-gmw-yaoweijun','s16-meiweisichuan',
+       's18-nongyekaogu-wangmeng','s19-minzuxuekan-xiaokunbing',
+       's20-nanningzhiye-liaoxinyue','s21-zhongguotiaowei-ningjing',
+       's22-hsscom-tang-ma','s23-technium-wan-dechsubha',
+       's24-asian-anthro-mcdougall','s39-sdnews-jiugongge',
+       's41-jiemian-jiugongge']);
     IF v_count <> 21 THEN RAISE EXCEPTION 'P8 FAILED: % pilot sources, expected exactly 21', v_count; END IF;
     v_passed := v_passed + 1;
 
@@ -529,12 +544,24 @@ BEGIN
     v_passed := v_passed + 1;
 
   -- P10. The source set is reproducible: the ids are the derived ones.
+  --      Restricted to the pilot's own 21 KEYS, for the same reason as P8:
+  --      another dish's sources are not this pilot's business.
     SELECT count(*) INTO v_count
       FROM sources
-     WHERE citation_text ~ '^\[s[0-9]{2}-'
+     WHERE position(']' in citation_text) > 0
+       AND substring(citation_text from 2 for position(']' in citation_text) - 2) = ANY (ARRAY[
+       's01-difangzhi','s02-cqcb-linwenyu','s03-ccas-renminwang',
+       's04-chinanews-nieganru','s05-xinhua-2026','s07-3gmuseum-huoguo',
+       's08-cq-whlyw','s09-cng-lanyong','s10-cass-zhangjian',
+       's11-nongyekaogu-yushuai','s12-gmw-yaoweijun','s16-meiweisichuan',
+       's18-nongyekaogu-wangmeng','s19-minzuxuekan-xiaokunbing',
+       's20-nanningzhiye-liaoxinyue','s21-zhongguotiaowei-ningjing',
+       's22-hsscom-tang-ma','s23-technium-wan-dechsubha',
+       's24-asian-anthro-mcdougall','s39-sdnews-jiugongge',
+       's41-jiemian-jiugongge'])
        AND id <> uuid_generate_v5(
              '6f2a1b9c-4d3e-5f60-8a71-b2c3d4e5f607'::uuid,
-             substring(citation_text from '^\[([^\]]+)\]'));
+             substring(citation_text from 2 for position(']' in citation_text) - 2));
     IF v_count > 0 THEN RAISE EXCEPTION 'P10 FAILED: % source row(s) carry an id that is not the derived one', v_count; END IF;
     v_passed := v_passed + 1;
 
