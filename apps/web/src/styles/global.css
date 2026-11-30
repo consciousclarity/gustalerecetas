@@ -8555,6 +8555,21 @@ body.nav-panel-open {
   gap: 0;
 }
 
+/*
+ * THE NAME TRAIL SECTION IS NOT A GRID EITHER.
+ *
+ * The same mistake as the anatomy, and it is worth keeping the note
+ * in both places: the section and the list used to share a class
+ * name, so the list's grid made the SECTION a grid, and the heading
+ * went into the first column while the names went into the second.
+ *
+ * So the section is `depth-section--names` and the list inside it is
+ * `depth-names`.
+ */
+.depth-section--names {
+  display: block;
+}
+
 .depth-name {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -8612,6 +8627,28 @@ body.nav-panel-open {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: var(--space-7);
   align-items: start;
+}
+
+/*
+ * THE ANATOMY SECTION IS NOT A GRID.
+ *
+ * The section itself carries the heading and the two columns, so the
+ * heading belongs ABOVE both of them, across the full width.
+ *
+ * It was not, and the reason is worth writing down. The section and
+ * the two-column grid used to carry the SAME class name, so the rule
+ * that made the grid a grid also made the SECTION a grid -- and a
+ * grid puts the heading in the first column and the drawing in the
+ * second. The heading sat alone on the left, the drawing was squeezed
+ * into a third of the width, and the numbered parts were unreadable
+ * because the drawing they point at was too small to read.
+ *
+ * So the two names are different now: the section is
+ * `depth-section--anatomy`, and the grid inside it is
+ * `depth-anatomy`.
+ */
+.depth-section--anatomy {
+  display: block;
 }
 
 .depth-anatomy__figure {

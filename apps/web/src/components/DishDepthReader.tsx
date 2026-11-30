@@ -397,7 +397,7 @@ function NameTrailSection({ names }: { names: DepthNameForm[] }) {
   if (names.length === 0) return null;
   return (
     <section
-      className="dish-content__section depth-section depth-names"
+      className="dish-content__section depth-section depth-section--names"
       aria-labelledby={DISH_SECTION_IDS.nameTrail}
     >
       <h2 id={DISH_SECTION_IDS.nameTrail}>Name trail</h2>
@@ -465,7 +465,7 @@ function AnatomySection({ anatomy }: { anatomy: DepthAnatomy }) {
   if (!anatomy.media && anatomy.parts.length === 0) return null;
   return (
     <section
-      className="dish-content__section depth-section depth-anatomy"
+      className="dish-content__section depth-section depth-section--anatomy"
       aria-labelledby={DISH_SECTION_IDS.anatomy}
     >
       <h2 id={DISH_SECTION_IDS.anatomy}>Anatomy</h2>
