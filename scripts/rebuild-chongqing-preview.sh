@@ -33,6 +33,28 @@ DB="${1:-gustale_preview_chongqing}"
 CHAIN_DB="${2:-gustale_cichain_final2}"
 DISH_ID="a0967733-3c52-42c4-ad3f-dc1d06b5958e"
 
+# THIS SCRIPT DROPS A DATABASE, so it must resolve its target through
+# the guard. `DROP DATABASE` is CLUSTER-SCOPED: `bash
+# scripts/rebuild-chongqing-preview.sh gustale` would DROP THE LIVE
+# DATABASE and recreate it empty. The name-based scan in
+# scripts/check-no-live-db-defaults.py sees only `$DB` and passes it --
+# the danger is in the ARGUMENT, not in the text. So the guard vets the
+# name before anything is dropped, exactly as
+# scripts/ci-migration-chain.sh does.
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+command -v "$PYTHON_BIN" >/dev/null 2>&1 || {
+  echo "::error::no python3 on PATH; cannot vet the preview's target database."
+  exit 1
+}
+
+GUSTALE_PREVIEW_DB="$("$PYTHON_BIN" scripts/lib/db_guard.py rebuild-chongqing-preview.sh "$DB")" || {
+  echo "::error::the preview builder refuses to target the live database."
+  echo "::error::It DROPs and recreates its target, so live must never be one."
+  echo "::error::Use a throwaway database."
+  exit 1
+}
+DB="$GUSTALE_PREVIEW_DB"
+
 PSQL=(docker exec -i gustale-test-postgres psql -U postgres)
 
 echo "--- the clone"
