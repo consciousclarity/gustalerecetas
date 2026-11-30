@@ -322,6 +322,10 @@ writes to, not the mock):
 | a second apply | unchanged — the migration is idempotent |
 | the teeth | 16/16 cases fired as expected |
 
+The ordinary CI run on the branch head is green on all seven checks
+(`CI` run **1245**, at `f95d3a9`). The `Live approval gate` fails by design: the
+`approved-live` label is yours, and it is not applied here.
+
 The teeth harness now finds the field it mutates **by position, not by its text**,
 so it no longer breaks every time a sentence is rewritten — which is what
 happened when the third Ma row was replaced.
