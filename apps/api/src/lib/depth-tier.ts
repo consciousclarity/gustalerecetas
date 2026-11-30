@@ -147,18 +147,14 @@ export function depthEvidenceLabel(input: DepthTierInput): DepthEvidenceLabel {
 /**
  * The badge TEXT for a claim.
  */
-export function depthEvidenceLabelText(
-  input: DepthTierInput,
-): string {
+export function depthEvidenceLabelText(input: DepthTierInput): string {
   return DEPTH_EVIDENCE_LABELS[depthEvidenceLabel(input)];
 }
 
 /**
  * The badge CSS class, so the web side uses the house vocabulary.
  */
-export function depthEvidenceLabelClass(
-  input: DepthTierInput,
-): string {
+export function depthEvidenceLabelClass(input: DepthTierInput): string {
   return `evidence-label--${depthEvidenceLabel(input)}`;
 }
 

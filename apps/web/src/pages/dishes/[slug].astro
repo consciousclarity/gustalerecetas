@@ -22,6 +22,7 @@ import {
   type RelatedDish,
 } from "../../lib/api";
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
+import type { DishDepthResponse } from "../../lib/dishDepth";
 import { isGeoDomain } from "../../lib/domain";
 import {
   dishUrl,
@@ -31,7 +32,6 @@ import {
 } from "../../lib/locales";
 import { getHubDishSummaries, getHubRecipes } from "../../lib/recipeHubData";
 import type { RecipeSummary } from "../../lib/recipes";
-import type { DishDepthResponse } from "../../lib/dishDepth";
 import type { DishDetailResponse } from "../../types/dish";
 
 // MapLibre control + popup CSS — required by <DishMap> and journey path map.

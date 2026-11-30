@@ -24,12 +24,12 @@ import type {
   FeaturedDishResponse,
   TagListItem,
 } from "../types/dish";
-import type { DishDepthResponse } from "./dishDepth";
 import type {
   LineageDetailResponse,
   LineageListResponse,
 } from "../types/lineage";
 import type { SourceDetailResponse, SourceListResponse } from "../types/source";
+import type { DishDepthResponse } from "./dishDepth";
 
 // Build-time API host — used only during SSR. In the browser we always
 // use a relative /api path so same-origin proxying handles the routing.
@@ -551,9 +551,7 @@ export async function getDishJourney(
  * than a 404 -- the page decides whether to render anything, so a
  * missing depth section is not an error.
  */
-export async function getDishDepth(
-  slug: string,
-): Promise<DishDepthResponse> {
+export async function getDishDepth(slug: string): Promise<DishDepthResponse> {
   const body = await request<unknown>(
     `/api/dishes/${encodeURIComponent(slug)}/depth`,
   );

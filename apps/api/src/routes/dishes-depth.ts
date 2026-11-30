@@ -62,13 +62,13 @@ import {
   citations,
   db,
   dishAnatomyParts,
-  dishCultureItemTranslations,
   dishCultureItems,
+  dishCultureItemTranslations,
+  dishes,
   dishJourneyNameForms,
   dishJourneyStories,
   dishVenues,
   dishVenueTranslations,
-  dishes,
   media,
   sources,
 } from "@gustale/db";
@@ -141,9 +141,7 @@ export function venueIsOpenToday(
     if (monthYear) {
       const month = monthYearNameToIndex(monthYear[1] ?? "");
       if (month !== null) {
-        when = new Date(
-          Date.UTC(Number(monthYear[2]), month, 1),
-        );
+        when = new Date(Date.UTC(Number(monthYear[2]), month, 1));
       }
     }
     if (!when) {
@@ -222,14 +220,12 @@ export interface ReaderCitation {
  * The label is the publisher, the title, or -- when the source has
  * neither -- the source's own type. Never the URL.
  */
-function readerCitation(
-  src: {
-    title: string | null;
-    publisher: string | null;
-    year: number | null;
-    url: string | null;
-  },
-): ReaderCitation {
+function readerCitation(src: {
+  title: string | null;
+  publisher: string | null;
+  year: number | null;
+  url: string | null;
+}): ReaderCitation {
   const title = src.title ?? "";
   const publisher = src.publisher?.trim() ? src.publisher.trim() : null;
   const label = publisher ?? title;
@@ -300,7 +296,11 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
       .from(dishes)
       .where(eq(dishes.slug, slug))
       .limit(1);
-    if (dishRows.length === 0 || !dishRows[0] || dishRows[0].status !== "published") {
+    if (
+      dishRows.length === 0 ||
+      !dishRows[0] ||
+      dishRows[0].status !== "published"
+    ) {
       throw httpError(404, "not_found", "Dish not found");
     }
     const dishId = dishRows[0].id;
@@ -450,11 +450,13 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
     });
 
     const venuesToday = venues.filter((v) =>
-      venueIsOpenToday(v.status, v.statusCheckedAt ? new Date(v.statusCheckedAt) : null, now),
+      venueIsOpenToday(
+        v.status,
+        v.statusCheckedAt ? new Date(v.statusCheckedAt) : null,
+        now,
+      ),
     );
-    const venuesHistory = venues.filter(
-      (v) => !venuesToday.includes(v),
-    );
+    const venuesHistory = venues.filter((v) => !venuesToday.includes(v));
 
     // ── Name trail ───────────────────────────────────────────────────────
     //

@@ -139,39 +139,6 @@ function CiteLine({ citation }: { citation: DepthCitation | null }) {
  */
 
 /**
- * The lead's two claims, and the rows that carry them.
- *
- * A row leads the section when it is about the SHARED POT or about the
- * DIP -- the two things the owner named. That is decided by the row's
- * KIND and by what its LABEL says, and not by a hand-written sentence
- * beside the list.
- *
- * Why it is derived rather than written:
- *
- *   - the owner's rule is "built only from the items", and a hand-
- *     written lead is a SECOND claim. It can disagree with the list
- *     it introduces, and then the page makes two assertions where it
- *     should make one.
- *   - the items change. When a row is added, dropped or reworded, the
- *     lead follows, because there is no second copy to fall out of
- *     step.
- *
- * The matching is on the row's OWN words -- "shared pot" for the pot,
- * "dip" for the dip -- and it looks at the TRANSLATED label, which is
- * what the reader sees. A row whose English label does not mention the
- * pot does not go into a sentence about the pot.
- */
-function leadsTheSection(item: DepthCultureItem): boolean {
-  const label = item.label?.toLowerCase() ?? "";
-  return (
-    label.includes("shared pot") ||
-    label.includes("the dip") ||
-    label.includes("dipped") ||
-    label.includes("condiments")
-  );
-}
-
-/**
  * THE SHARED POT, AND THE DIP.
  *
  * Two sentences, and the order is the order the meal happens in: the
@@ -187,7 +154,9 @@ function leadsTheSection(item: DepthCultureItem): boolean {
 
 /** The rows that state the shared pot. */
 function potRows(items: DepthCultureItem[]): DepthCultureItem[] {
-  return items.filter((i) => (i.label?.toLowerCase() ?? "").includes("shared pot"));
+  return items.filter((i) =>
+    (i.label?.toLowerCase() ?? "").includes("shared pot"),
+  );
 }
 
 /** The rows that state the dip. */
@@ -256,11 +225,7 @@ function cultureLead(items: DepthCultureItem[]): string[] {
 
 /* ── THE SECTIONS ──────────────────────────────────────────────────────── */
 
-function CultureSection({
-  items,
-}: {
-  items: DepthCultureItem[];
-}) {
+function CultureSection({ items }: { items: DepthCultureItem[] }) {
   if (items.length === 0) return null;
   const lead = cultureLead(items);
   return (
@@ -357,8 +322,7 @@ function VenueCard({ venue }: { venue: DepthVenue }) {
         {venue.statusCheckedAt ? (
           <span className="depth-card__status-checked">
             {" "}
-            checked{" "}
-            {new Date(venue.statusCheckedAt).toISOString().slice(0, 10)}
+            checked {new Date(venue.statusCheckedAt).toISOString().slice(0, 10)}
           </span>
         ) : null}
       </p>
@@ -519,9 +483,7 @@ function AnatomySection({ anatomy }: { anatomy: DepthAnatomy }) {
             {anatomy.media.credit ? (
               <figcaption className="depth-anatomy__credit">
                 {anatomy.media.credit}
-                {anatomy.media.license
-                  ? ` · ${anatomy.media.license}`
-                  : null}
+                {anatomy.media.license ? ` · ${anatomy.media.license}` : null}
               </figcaption>
             ) : null}
           </figure>
@@ -559,7 +521,8 @@ export function DishDepthReader({ depth, dishName }: DishDepthReaderProps) {
     depth.venues.today.length > 0 || depth.venues.history.length > 0;
   const hasNames = depth.nameTrail.length > 0;
   const hasStories = depth.stories.length > 0;
-  const hasAnatomy = depth.anatomy.parts.length > 0 || depth.anatomy.media !== null;
+  const hasAnatomy =
+    depth.anatomy.parts.length > 0 || depth.anatomy.media !== null;
 
   if (!hasCulture && !hasVenues && !hasNames && !hasStories && !hasAnatomy) {
     return null;
@@ -569,7 +532,10 @@ export function DishDepthReader({ depth, dishName }: DishDepthReaderProps) {
     <div className="depth-reader" data-dish={dishName}>
       {hasCulture ? <CultureSection items={depth.culture} /> : null}
       {hasVenues ? (
-        <VenuesSection today={depth.venues.today} history={depth.venues.history} />
+        <VenuesSection
+          today={depth.venues.today}
+          history={depth.venues.history}
+        />
       ) : null}
       {hasNames ? <NameTrailSection names={depth.nameTrail} /> : null}
       {hasStories ? <StoriesSection stories={depth.stories} /> : null}
