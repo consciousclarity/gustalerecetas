@@ -7986,9 +7986,18 @@ body.nav-panel-open {
   text-transform: uppercase;
   white-space: nowrap;
   vertical-align: baseline;
+  /* The badge is the longest word in the reader and the container it
+   * sits in can be narrow, so it must never be the thing that makes the
+   * page wider than the screen. The dot is fixed; the word wraps. */
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
 }
+
 .evidence-label__text {
   font-weight: 600;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .evidence-label__dot {
   flex: none;
@@ -8247,8 +8256,36 @@ body.nav-panel-open {
   align-items: start;
 }
 
+/*
+ * THE VENUE CARDS STRETCH.
+ *
+ * Every venue card carries the same five things -- a title, a gloss, a
+ * place, a status and a citation -- so their foots belong on the same
+ * line. `align-items: start` on the grid above is right for the
+ * Culture items, whose bodies are of very different lengths; for the
+ * venues it leaves three cards ending at three different heights.
+ *
+ * So the venue rows stretch, and the foot pins to the bottom.
+ */
+.depth-cards--venues {
+  align-items: stretch;
+}
+
 .depth-card {
-  display: block;
+  /* A FLEX COLUMN, so the foot can pin to the bottom.
+   *
+   * The foot has `margin-top: auto`, which is the flex idiom for "push
+   * me to the bottom of the card". On a block box it does nothing at
+   * all -- so the foot sat directly under the text, and a card with
+   * three lines of body had its badge and citation halfway up the
+   * card while a card with eight lines had them at the bottom.
+   *
+   * With the card as a flex column and the grid stretching the cards
+   * to a common height, every card in a row ends at the same line: the
+   * badges and citations line up, and the row reads as a row.
+   */
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   padding: var(--space-5);
   border: 1px solid var(--line);
@@ -8339,10 +8376,40 @@ body.nav-panel-open {
   color: var(--sub);
 }
 
+/*
+ * THE SEPARATOR BETWEEN THE PLACE AND THE PERIOD.
+ *
+ * It used to be a ::before on the period with a middot and a margin.
+ * Two things were wrong with that.
+ *
+ * One: when the place was long enough to wrap, the period moved to
+ * the next line and the middot went with it, so a bullet STARTED a
+ * line and read as a stray mark rather than as a separator.
+ *
+ * Two: the obvious fix -- white-space: nowrap on the period -- made
+ * things worse, because one of the periods reads "first reported in a
+ * 2015 visit (the source date); no opening date is given", and with
+ * nowrap on the whole span that text ran off the right edge of the
+ * page and gave the page a horizontal scrollbar.
+ *
+ * So the middot is NOT a pseudo-element. It is a real character in
+ * the markup, placed by the component inside the period's own span,
+ * joined to the first word by a NO-BREAK SPACE. A no-break space
+ * offers no break opportunity, so the middot can never end a line and
+ * the word after it can never start one without the middot; and
+ * because it is a space rather than a word-joiner, the period's own
+ * words still wrap normally.
+ *
+ * The class carries the colour and the spacing; the character itself
+ * is in the component.
+ */
 .depth-card__period::before {
-  content: "·";
-  margin-right: 0.6rem;
+  content: none;
+}
+
+.depth-card__sep {
   color: var(--line-strong);
+  margin-right: 0.6rem;
 }
 
 /* THE STATUS LINE.
@@ -8465,13 +8532,26 @@ body.nav-panel-open {
  *
  * A list, not a grid: the names are a sequence in time, and a grid
  * would lose that.
+ *
+ * ONE COLUMN, AT EVERY WIDTH.
+ *
+ * The rule above says "a list, not a grid", and the rule below used to
+ * be a grid anyway: repeat(auto-fit, minmax(0, 1fr)). On a wide screen
+ * that puts the names side by side, which is a grid, and on a 390px
+ * phone it put them in two columns of 175px -- which is worse than a
+ * grid, because a 175px column cannot hold a name, a date and a badge,
+ * so the badge ran off the right edge of the page and the page grew a
+ * horizontal scrollbar.
+ *
+ * A sequence in time is read DOWN the page. So it is one column, and
+ * the names follow each other.
  */
 .depth-names {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
 }
 

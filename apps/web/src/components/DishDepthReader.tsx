@@ -227,13 +227,26 @@ function cultureLead(items: DepthCultureItem[]): string[] {
     );
   }
 
-  // A third sentence, when there is a row that says the meal is a
-  // reason to sit together -- the occasion rows. It is there because
-  // the items are there, and not otherwise.
-  const occasion = items.filter((i) => i.kind === "occasion");
-  if (occasion.length > 0) {
+  // A third sentence, when a row says the meal brought people together.
+  //
+  // The sentence is NOT the row's own line. The row says it once, in
+  // the row, and the lead says it in the lead's own register -- a lead
+  // that repeats a row verbatim reads as a summary that was pasted in
+  // rather than written, and it puts the same sentence on the page
+  // twice, a few lines apart.
+  //
+  // The row it must be carried by is the one about COMPANY -- the
+  // friends round the pot. It is not the 'occasion' rows: an occasion
+  // row here is about WHEN the dish was eaten in quantity, and saying
+  // "it is a reason to sit together" about that would be a claim no
+  // row makes.
+  const company = items.filter((i) => {
+    const l = i.label?.toLowerCase() ?? "";
+    return l.includes("gathered") || l.includes("gather round");
+  });
+  if (company.length > 0) {
     sentences.push(
-      "It is also a reason to sit together, and the pot is why they stayed.",
+      "It is also a reason to sit together, and the pot is what keeps them there.",
     );
   }
 
@@ -316,7 +329,26 @@ function VenueCard({ venue }: { venue: DepthVenue }) {
           <span className="depth-card__place">{venue.placeLabel}</span>
         ) : null}
         {venue.yearsLabel ? (
-          <span className="depth-card__period">{venue.yearsLabel}</span>
+          <span className="depth-card__period">
+            {/*
+              THE SEPARATOR IS A REAL CHARACTER, NOT A ::before.
+
+              A pseudo-element put the middot on the period's own line,
+              so when the place wrapped, the period moved to the next
+              line and the middot STARTED it -- a bullet at the
+              beginning of a line, reading as a stray mark.
+
+              Here the middot is a real character joined to the first
+              word by a NO-BREAK SPACE (\u00a0). A no-break space
+              offers no break opportunity, so the middot can never be
+              left at the end of a line and the first word can never
+              be separated from it. The period's own words still wrap
+              normally, because every break inside it is at one of its
+              own ordinary spaces.
+            */}
+            <span className="depth-card__sep">{"\u00a0·"}</span>
+            {venue.yearsLabel}
+          </span>
         ) : null}
       </p>
       <p className="depth-card__status">
@@ -367,7 +399,7 @@ function VenuesSection({
       {today.length > 0 ? (
         <>
           <h3 className="depth-subsection">Eat it today</h3>
-          <div className="depth-cards">
+          <div className="depth-cards depth-cards--venues">
             {today.map((venue) => (
               <VenueCard key={venue.id} venue={venue} />
             ))}
@@ -378,7 +410,7 @@ function VenuesSection({
       {history.length > 0 ? (
         <>
           <h3 className="depth-subsection">In its history</h3>
-          <div className="depth-cards">
+          <div className="depth-cards depth-cards--venues">
             {history.map((venue) => (
               <VenueCard key={venue.id} venue={venue} />
             ))}
