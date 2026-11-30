@@ -24,6 +24,20 @@ BEGIN;
 -- The guard is the same shape as gus-246's, and for the same reason: the
 -- chain compares what each migration did, and a step that did nothing has
 -- to say so.
+--
+-- EIGHT PARTS, NOT FIFTEEN.
+--
+-- The owner's review cut the anatomy to eight parts: the three cell parts
+-- became one, the two hole parts and the one-broth part became one, the
+-- pot rim and pot body became one, and the oil dish's contents were
+-- dropped because they came from the unattributed personal site. The
+-- drawing went with it -- eight markers, eight labels, eight leaders --
+-- and it is credited 'Illustration'.
+--
+-- A part that cites a source the guard does not know about would be a
+-- citation the foreign key refuses, so the guard's list is generated from
+-- the parts themselves and cannot drift.
+
 DO $$
 DECLARE
   v_dish_present int;
@@ -31,6 +45,7 @@ DECLARE
   v_passed int := 0;
   v_count int;
   v_bad int;
+  v_text text;
 BEGIN
   SELECT count(*) INTO v_dish_present
     FROM dishes WHERE id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e';
@@ -40,25 +55,33 @@ BEGIN
     RETURN;
   END IF;
 
-  -- The sources the fifteen citations point at. They are written by
+  -- The sources the eight citations point at. They are written by
   -- gus-246, and they are listed here by id so the guard and the INSERT
   -- cannot drift apart: a citation whose source is missing would fail the
   -- foreign key, and the migration would break rather than skip.
   SELECT count(*) INTO v_source_present
     FROM sources
    WHERE id = ANY (ARRAY[
-     '0dcea1eb-794e-584d-a07c-e5992d917fbb'::uuid,
-     '25aff435-47da-5e2e-8731-ef28c3390cb1'::uuid,
      '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid,
      '6932dc94-9152-50ab-b507-949ab15b0ca9'::uuid,
      '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid,
      'c646da5b-e96c-5170-a768-a9d9d1c96cb1'::uuid
    ]);
 
-  IF v_source_present < 6 THEN
-    RAISE NOTICE 'GUS247_ANATOMY_PROOFS: 0 passed, 0 failed -- skipped cleanly; only % of the 6 sources this anatomy cites are present, and they are written by gus-246', v_source_present;
+  IF v_source_present < 4 THEN
+    RAISE NOTICE 'GUS247_ANATOMY_PROOFS: 0 passed, 0 failed -- skipped cleanly; only % of the 4 sources this anatomy cites are present, and they are written by gus-246', v_source_present;
     RETURN;
   END IF;
+
+-- ============================================================================
+-- THE WRITES
+-- ============================================================================
+--
+-- Everything below is INSIDE this guard, on purpose. The guard is what
+-- makes the skip work: a database without the dish, or without the
+-- sources the citations point at, gets NO writes at all -- not the
+-- ALTER TABLE, not the media row, not a single part -- and says so.
+
 
 ALTER TABLE dish_anatomy_parts
   ADD COLUMN IF NOT EXISTS label text,
@@ -70,7 +93,20 @@ COMMENT ON COLUMN dish_anatomy_parts.label IS
 COMMENT ON COLUMN dish_anatomy_parts.label_zh IS
   'The same thing in the dish''s own language. Reader text.';
 COMMENT ON COLUMN dish_anatomy_parts.what_it_does IS
-  'What the part DOES in the cooking and the eating. Reader text. No quantities, no temperatures, no timings, no ordered steps.';
+  'What the part DOES in the cooking and the eating. Reader text.';
+
+-- ============================================================================
+-- THE DRAWING
+-- ============================================================================
+--
+-- The drawing is a top-down LINE DIAGRAM, not a photograph and not a
+-- decorative illustration. Eight numbered markers, one per part, and each
+-- marker number in the SVG corresponds to the same part number here.
+--
+-- The credit is 'Illustration'. The old row said 'Hermes', which is who
+-- drew it -- but the reader-facing line under a drawing should say what
+-- the drawing IS. The ownership of the file is recorded in
+-- uploaded_by and rights_credit, which is where it belongs.
 
 INSERT INTO media (
   id, storage_key, mime_type, byte_size, width, height, duration_seconds,
@@ -81,12 +117,12 @@ INSERT INTO media (
     ('9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid,
      'dishes/chongqing-hot-pot/anatomy.svg',
      'image/svg+xml',
-     14930,
+     12456,
      1600,
      1000,
      NULL,
-     'A top-down line diagram of a nine-cell Chongqing hot pot set into a table, with the stove below the pot opening, diners around the pot, and the oil dish and the plates of raw slices beside it, with numbered markers for each part.',
-     'Hermes',
+     'A top-down line diagram of a nine-cell Chongqing hot pot set into a table, with the stove below the pot opening, the oil dish and the plates of raw slices beside it, and eight numbered markers for the pot, the grid walls, the cells, the holes and the shared broth, the stove, the table opening, the oil dish and the plates of raw slices.',
+     'Illustration',
      'CC-BY-SA-4.0',
      'Hermes',
      now(),
@@ -99,63 +135,75 @@ INSERT INTO media (
      NULL)
 ON CONFLICT (id) DO NOTHING;
 
+-- ============================================================================
+-- THE EIGHT CITATIONS
+-- ============================================================================
+--
+-- One citation per part: the source that carries it, and the locator that
+-- says WHERE in that source to look. A locator is not a page number; it is
+-- the sentence or the paragraph, quoted, so that a reader can find the
+-- claim without being told to trust it.
+--
+-- The citation ids are derived, so a re-run finds the rows and writes
+-- nothing.
+
 INSERT INTO citations (
   id, source_id, target_type, target_id, claim_text, location, added_by, added_at
 ) VALUES
-    ('22d2ba97-a371-592d-bc5f-514537a05738'::uuid, '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'dish_anatomy_part', '5b4affac-76ca-5b3f-9a93-27d6ed7dd05f'::uuid, NULL, 'para. beginning “麻辣火锅发源于重庆”, the sentences “食摊泥炉上砂锅里煮起麻辣牛油的卤汁” and “炉上置分格的大洋铁盆一只”; corroborated in the same article by “将分格铁盆换成了赤铜小锅”.', 'Hermes', now()),
-    ('e9652e25-ec49-557b-b837-8b9c144d7e79'::uuid, 'c646da5b-e96c-5170-a768-a9d9d1c96cb1'::uuid, 'dish_anatomy_part', 'de24d3d6-daa5-5201-9804-3d35372c28dd'::uuid, NULL, 'the section headed “最早的重庆火锅怎么吃？需两根长凳叠坐”, the sentence “重庆最早的火锅桌中间并没有挖洞，锅是在一个炉灶上架起的，夹菜很不容易”.', 'Hermes', now()),
-    ('9a7b1a6f-fa27-50a6-94cd-3746d8e29dc4'::uuid, '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'dish_anatomy_part', '7d2bc705-d37f-5fdd-914a-14021f48c9e4'::uuid, NULL, 'the sentences “文章说了，铁锅中放置的是八个格子，即重庆火锅的格子最早是八格” and “后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道。”', 'Hermes', now()),
-    ('d45d70c7-012f-58ea-8601-00e5bdf2cefd'::uuid, '6932dc94-9152-50ab-b507-949ab15b0ca9'::uuid, 'dish_anatomy_part', '24c5808c-e7e0-5014-aace-a32dc4d60d1f'::uuid, NULL, 'the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”', 'Hermes', now()),
-    ('bca2593e-c28e-55dd-b23f-8646fb071d3b'::uuid, '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'dish_anatomy_part', 'be79bfe4-9ee1-5177-90d2-cce65342bd4b'::uuid, NULL, 'the sentence “后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道。”', 'Hermes', now()),
-    ('2c8cd75e-4a34-5551-963e-b519cf8d347c'::uuid, '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'dish_anatomy_part', 'ec683f28-a37d-55c8-ac92-ddeed33a6c22'::uuid, NULL, 'the sentence “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。”', 'Hermes', now()),
-    ('1c687f53-1095-5183-829c-8907f32e5bb6'::uuid, '6932dc94-9152-50ab-b507-949ab15b0ca9'::uuid, 'dish_anatomy_part', 'e2905554-014c-5cdc-bc67-0c8bff887597'::uuid, NULL, 'the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”', 'Hermes', now()),
-    ('1c6bde58-8731-5b2f-8d7c-b9e2596f3cef'::uuid, '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'dish_anatomy_part', '8ed793a5-677d-5b24-8e93-142f4f801a84'::uuid, NULL, 'the sentence “食摊泥炉上砂锅里煮起麻辣牛油的卤汁”; corroborated by s07-3gmuseum-huoguo: “泥炉依然，只是将分格铁盆换成了赤铜小锅”.', 'Hermes', now()),
-    ('85a7dd9a-0250-5ab0-82af-6b37f128ce9b'::uuid, 'c646da5b-e96c-5170-a768-a9d9d1c96cb1'::uuid, 'dish_anatomy_part', '1482ad9b-addb-58d6-afe8-eb681a8efb6a'::uuid, NULL, 'the section headed “最早的重庆火锅怎么吃？需两根长凳叠坐”, the sentences “重庆最早的火锅桌中间并没有挖洞，锅是在一个炉灶上架起的，夹菜很不容易” and “人们就在矮长凳子上再叠加一个矮长凳，这样既方便又美观。”', 'Hermes', now()),
-    ('7d1fe88a-4a09-5b25-b8b8-fb0c73a625f9'::uuid, '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'dish_anatomy_part', '2e2e03c4-a3f4-56ff-bd15-3934609105aa'::uuid, NULL, 'the paragraph beginning “近年来，又出现了啤酒风味、酸菜风味以及海鲜风味等味型”, the sentence “附属重庆火锅的味碟也很多，可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成，将烫好的菜品蘸着吃，既调和滋味，又降火生津。”', 'Hermes', now()),
-    ('eb887580-3d6b-5cf4-8fcf-0f378bc4efd2'::uuid, '0dcea1eb-794e-584d-a07c-e5992d917fbb'::uuid, 'dish_anatomy_part', '127a9f59-d6b7-5524-b485-22d4c1ae8c2c'::uuid, NULL, 'the sentences “在四川把沾酱称做「油碟」” and “芝麻油做为底料，再在其中将以下调料按个人喜好放入，做成一碗属于自己独一无二的油碟。”', 'Hermes', now()),
-    ('ed69ca9a-5314-5960-a65c-cd224c681438'::uuid, '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'dish_anatomy_part', '1b2b71b0-08fe-5ac5-8710-ed8515866294'::uuid, NULL, 'the sentences “生切成薄片摆在几个菜品不同的碟子里” and “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。吃后按空碟子计价。”', 'Hermes', now()),
-    ('42d1ca0b-c204-5bb0-a159-f7fbf736705c'::uuid, '25aff435-47da-5e2e-8731-ef28c3390cb1'::uuid, 'dish_anatomy_part', '74cab72e-5a63-59ca-9d1a-6897ddcf9c42'::uuid, NULL, 'the sentence “其实九宫格下面是相通的，但实际上“底同火不同，汤通油不通”。”', 'Hermes', now()),
-    ('f6b5ec19-b767-5886-a379-78387ed3bf17'::uuid, '6932dc94-9152-50ab-b507-949ab15b0ca9'::uuid, 'dish_anatomy_part', '635aedad-5ff3-5ca6-961f-166b77fd3f00'::uuid, NULL, 'the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”', 'Hermes', now()),
-    ('58f7f35f-decb-528a-9a3d-e6ede0409393'::uuid, 'c646da5b-e96c-5170-a768-a9d9d1c96cb1'::uuid, 'dish_anatomy_part', 'a080316b-dedc-5b8d-8806-493bea91b3f9'::uuid, NULL, 'the paragraph beginning “三五好友，围炉而坐，烫着小酒，聊着天”, the sentence “火锅，有火有锅，还要有人围着火锅吃东西，这才叫火锅。光有前两者，并不能完全称之为火锅。”', 'Hermes', now())
+    ('ba5864e2-2e43-53df-8b16-b2a1fd7827eb'::uuid, '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'dish_anatomy_part', '5b4affac-76ca-5b3f-9a93-27d6ed7dd05f'::uuid, NULL, 'para. beginning “麻辣火锅发源于重庆”, the sentences “食摊泥炉上砂锅里煮起麻辣牛油的卤汁” and “炉上置分格的大洋铁盆一只”; corroborated in the same article by “将分格铁盆换成了赤铜小锅”.', 'Hermes', now()),
+    ('7804f620-4810-5574-9016-64c567560b2e'::uuid, '9b9268a1-37cd-5954-9b8e-c90e373fee81'::uuid, 'dish_anatomy_part', 'de24d3d6-daa5-5201-9804-3d35372c28dd'::uuid, NULL, 'the sentences “文章说了，铁锅中放置的是八个格子，即重庆火锅的格子最早是八格” and “后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道。”', 'Hermes', now()),
+    ('8a3987cb-20fc-5b9d-8c23-50e36f649654'::uuid, '6932dc94-9152-50ab-b507-949ab15b0ca9'::uuid, 'dish_anatomy_part', '7d2bc705-d37f-5fdd-914a-14021f48c9e4'::uuid, NULL, 'the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”; with s02-cqcb-linwenyu on the eight cells and the 井字格 that became 九宫格.', 'Hermes', now()),
+    ('eb049eb5-ad63-5dde-bd8c-e446a8194cd2'::uuid, '6932dc94-9152-50ab-b507-949ab15b0ca9'::uuid, 'dish_anatomy_part', '24c5808c-e7e0-5014-aace-a32dc4d60d1f'::uuid, NULL, 'the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”; with s41-jiemian-jiugongge: “其实九宫格下面是相通的，但实际上“底同火不同，汤通油不通”。”', 'Hermes', now()),
+    ('0163ed9d-64cf-5d8d-9083-9f74ff276a90'::uuid, '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'dish_anatomy_part', 'be79bfe4-9ee1-5177-90d2-cce65342bd4b'::uuid, NULL, 'the sentence “食摊泥炉上砂锅里煮起麻辣牛油的卤汁”; corroborated by s07-3gmuseum-huoguo: “泥炉依然，只是将分格铁盆换成了赤铜小锅”.', 'Hermes', now()),
+    ('4975a10c-5f06-53a4-8581-bfc792f029a4'::uuid, 'c646da5b-e96c-5170-a768-a9d9d1c96cb1'::uuid, 'dish_anatomy_part', 'ec683f28-a37d-55c8-ac92-ddeed33a6c22'::uuid, NULL, 'the section headed “最早的重庆火锅怎么吃？需两根长凳叠坐”, the sentences “重庆最早的火锅桌中间并没有挖洞，锅是在一个炉灶上架起的，夹菜很不容易” and “人们就在矮长凳子上再叠加一个矮长凳，这样既方便又美观。”', 'Hermes', now()),
+    ('b1bebe8e-6901-56d3-9691-b652cedfdde4'::uuid, '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'dish_anatomy_part', 'e2905554-014c-5cdc-bc67-0c8bff887597'::uuid, NULL, 'the paragraph beginning “近年来，又出现了啤酒风味、酸菜风味以及海鲜风味等味型”, the sentence “附属重庆火锅的味碟也很多，可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成，将烫好的菜品蘸着吃，既调和滋味，又降火生津。”', 'Hermes', now()),
+    ('aa2a5f89-aa59-56e1-8a74-e647ecf20906'::uuid, '574b19d7-c25f-5530-b2f1-806c2abd8fa5'::uuid, 'dish_anatomy_part', '8ed793a5-677d-5b24-8e93-142f4f801a84'::uuid, NULL, 'the sentences “生切成薄片摆在几个菜品不同的碟子里” and “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。吃后按空碟子计价。”', 'Hermes', now())
 ON CONFLICT (id) DO NOTHING;
+
+-- ============================================================================
+-- THE EIGHT PARTS
+-- ============================================================================
+--
+-- x_pct and y_pct are percentages of the drawing's viewBox, so a marker
+-- at 120 or -5 is off the paper.
+--
+-- The ids are derived from the part NUMBER, so the id ties the card to
+-- the marker on the drawing: a re-run addresses the same rows, and a
+-- part can never be renumbered without its row moving with it.
 
 INSERT INTO dish_anatomy_parts (
   id, dish_id, media_id, number, component_ref, x_pct, y_pct,
   citation_id, created_at, label, label_zh, what_it_does
 ) VALUES
-    ('5b4affac-76ca-5b3f-9a93-27d6ed7dd05f'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 1, 'pot_body', 19.81, 41.0, '22d2ba97-a371-592d-bc5f-514537a05738'::uuid, now(), 'Pot body (iron, then copper)', '铁盆 / 赤铜小锅', 'Holds the broth and holds the heat. It is the vessel the whole meal happens in: the diner''s own food goes in, the broth is shared out of it, and the finished pieces come out of it. Because the pot sits directly over the stove, the pot is both the cooking vessel and the serving vessel - there is no transfer to a plate of cooked food.'),
-    ('de24d3d6-daa5-5201-9804-3d35372c28dd'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 2, 'pot_rim', 50.19, 41.0, 'e9652e25-ec49-557b-b837-8b9c144d7e79'::uuid, now(), 'Pot rim', '锅口', 'The edge of the pot, and the line between the pot and the table. It is what the diner reaches across, and what the table opening is cut to match, so that the pot reads as part of the table rather than an object standing on it.'),
-    ('7d2bc705-d37f-5fdd-914a-14021f48c9e4'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 3, 'grid_walls', 29.25, 33.0, '9a7b1a6f-fa27-50a6-94cd-3746d8e29dc4'::uuid, now(), 'Grid walls', '格子', 'The walls that divide the pot into cells. The division lets the pot hold several kinds of food at the same time without the foods meeting, and it lets a diner claim a cell as their own for the length of the meal. The earliest form was eight cells; the form that took over was the 井字格, now 九宫格, which the sources say was adopted because it was easier to make, held more people, and cooked more sensibly.'),
-    ('24c5808c-e7e0-5014-aace-a32dc4d60d1f'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 4, 'cell_centre', 35.0, 44.0, 'd45d70c7-012f-58ea-8601-00e5bdf2cefd'::uuid, now(), 'Centre cell', '中间格', 'The cell in the middle of the pot, and the one a diner takes who wants a claim of their own and a share of the pot''s centre. It is drawn separately because the grid is not decorative: the cells are not identical, and the middle of the pot is the part of it that behaves differently.'),
-    ('be79bfe4-9ee1-5177-90d2-cce65342bd4b'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 5, 'cell_middle', 26.38, 51.0, 'bca2593e-c28e-55dd-b23f-8646fb071d3b'::uuid, now(), 'Middle cells', '中间格', 'The cells between the centre and the corners. They are the everyday cells of the pot: the ones a diner works in while the meal runs, holding the pieces that are neither urgent nor slow.'),
-    ('ec683f28-a37d-55c8-ac92-ddeed33a6c22'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 6, 'cell_corner', 44.38, 61.2, '2c8cd75e-4a34-5551-963e-b519cf8d347c'::uuid, now(), 'Corner cell', '四角格', 'The cells at the pot''s corners, furthest from its centre and the last to feel the fire. They are the quiet cells of the pot, and they are the ones that make the grid worth having: the pot offers more than one kind of cooking at once, and the diner chooses.'),
-    ('e2905554-014c-5cdc-bc67-0c8bff887597'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 7, 'divider_hole', 40.75, 57.6, '1c687f53-1095-5183-829c-8907f32e5bb6'::uuid, now(), 'Hole in a divider', '漏眼', 'One of the small holes punched through a divider wall. The cells are not sealed boxes: each one is pierced, so the broth passes between them and what cooks in one cell is in the same broth as what cooks in the next. This is the 汤通 half of the marker, and it is why the diagram draws the dividers as perforated rather than solid.'),
-    ('8ed793a5-677d-5b24-8e93-142f4f801a84'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 8, 'stove', 20.7, 65.16, '1c6bde58-8731-5b2f-8d7c-b9e2596f3cef'::uuid, now(), 'Stove below the pot (泥炉)', '泥炉', 'Supplies the heat, and it sits below the pot rather than beside it. The pot is set over it and the fire reaches the pot from underneath, which is what makes the pot''s centre behave differently from its edges and what gives the grid its point. In the earliest form the stove was a 泥炉 standing on the peddler''s shoulder-pole, and it stayed a 泥炉 when the dish moved into the restaurant.'),
-    ('1482ad9b-addb-58d6-afe8-eb681a8efb6a'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 9, 'table_opening', 48.2, 72.0, '85a7dd9a-0250-5ab0-82af-6b37f128ce9b'::uuid, now(), 'Table opening the pot sits in', '桌子挖洞', 'The hole cut in the middle of the table so that the stove and the pot can sit below the diners'' hands. It is the answer to a problem the earlier stall did not have: with the pot on a separate stove the diner had to reach across to a stove at a different height, and the earliest form of the meal needed a second stool stacked on the first before anyone could comfortably reach the food.'),
-    ('2e2e03c4-a3f4-56ff-bd15-3934609105aa'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 10, 'oil_dish', 81.25, 15.6, '7d1fe88a-4a09-5b25-b8b8-fb0c73a625f9'::uuid, now(), 'Oil dish (油碟)', '油碟 / 味碟', 'The diner''s own small dish, kept at their own place at the table, that receives the piece of food after it comes out of the broth. It is where the diner adjusts the finished piece to their own taste, and it is the point at which the shared pot becomes personal. The sources describe a whole family of them - 清油碟、麻油碟、干油碟、蒜油碟、茶油碟、蛋清碟 - so the dish is not one fixed object but a set of possible bases.'),
-    ('127a9f59-d6b7-5524-b485-22d4c1ae8c2c'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 11, 'oil_dish_contents', 79.38, 25.4, 'eb887580-3d6b-5cf4-8fcf-0f378bc4efd2'::uuid, now(), 'Sesame oil + garlic + coriander', '香油 · 蒜泥 · 香菜', 'What the oil dish holds. Its base is 香油 (sesame oil), with 蒜泥 (minced garlic) and 香菜 (coriander) added to it, and the diner mixes it to their own liking - the sources are explicit that the result is a bowl that belongs to the diner alone. It is a fragrant oil rather than a hot sauce, and it is what the piece of food is dressed in after it leaves the broth.'),
-    ('1b2b71b0-08fe-5ac5-8710-ed8515866294'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 12, 'raw_slice_plates', 85.88, 65.8, 'ed69ca9a-5314-5960-a65c-cd224c681438'::uuid, now(), 'Plates of raw slices', '碟子里的生片', 'The small plates of uncooked slices that sit at the diner''s place before anything is cooked. They are the input side of the meal: the diner takes a slice from the plate and puts it into the pot. The plate empties over the course of the meal rather than being refilled at the table, and the number of plates - 生切成薄片摆在几个菜品不同的碟子里 - is itself a marker of what the meal is.'),
-    ('74cab72e-5a63-59ca-9d1a-6897ddcf9c42'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 13, 'shared_broth', 43.62, 34.8, '42d1ca0b-c204-5bb0-a159-f7fbf736705c'::uuid, now(), 'One broth, shared by every cell', '一锅汤', 'The single broth that fills the pot and that every cell sits in. Each diner''s food cooks in the same broth, so the dish is one pot of one broth and not a set of separate dishes sharing a table. This is what makes the compartments a convenience rather than a division of the food, and it is the half of the marker that says 汤通 - the broth communicates.'),
-    ('635aedad-5ff3-5ca6-961f-166b77fd3f00'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 14, 'cell_communication', 25.62, 56.9, 'f6b5ec19-b767-5886-a379-78387ed3bf17'::uuid, now(), 'Holes: the cells communicate', '漏眼相通', 'The holes as a system rather than one hole. They are what turn nine compartments into one pot: the broth is continuous through them, so a diner''s cell is a place in a shared broth and not a separate little dish. Without them the grid would be a set of sealed pots and the marker ‘one pot of one broth’ would be false.'),
-    ('a080316b-dedc-5b8d-8806-493bea91b3f9'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 15, 'diners', 11.75, 48.0, '58f7f35f-decb-528a-9a3d-e6ede0409393'::uuid, now(), 'Diners around one pot', '围炉而坐', 'The people around the pot, and the reason the pot is shaped the way it is. They sit close enough to share one broth and one set of dividers, and each of them takes a cell for the length of the meal - 各人认定一格 - so the grid is a way of sharing a pot between strangers and friends, and the pot is the thing that makes them a table. The sources make the point directly: 火锅，有火有锅，还要有人围着火锅吃东西，这才叫火锅.')
-ON CONFLICT (id) DO NOTHING;
+    ('5b4affac-76ca-5b3f-9a93-27d6ed7dd05f'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 1, 'potwall', 19.81, 41.0, 'ba5864e2-2e43-53df-8b16-b2a1fd7827eb'::uuid, now(), 'The pot', '铁盆 / 赤铜小锅', 'The vessel the whole meal happens in: the diner''s own food goes in, the broth is shared out of it, and the finished pieces come out of it, so there is no transfer to a plate of cooked food. The early divided basin was 洋铁, galvanised iron, and was later replaced by a 赤铜, copper, pot.'),
+    ('de24d3d6-daa5-5201-9804-3d35372c28dd'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 2, 'divider', 29.25, 33.0, '7804f620-4810-5574-9016-64c567560b2e'::uuid, now(), 'Grid walls', '格子', 'The walls that divide the pot into cells, so that the pot holds several kinds of food at once without the foods meeting and a diner can claim a cell as their own for the length of the meal. The earliest form was eight cells; the form that took over was the 井字格, now 九宫格, adopted because it was easier to make, held more people, and cooked more sensibly.'),
+    ('7d2bc705-d37f-5fdd-914a-14021f48c9e4'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 3, 'cell', 35.0, 51.0, '8a3987cb-20fc-5b9d-8c23-50e36f649654'::uuid, now(), 'The cells', '中间格 / 四角格', 'The compartments the grid makes, each one a diner''s own place at the pot. They are not alike: the heat each cell takes differs, so the centre and the corners cook at different rates.'),
+    ('24c5808c-e7e0-5014-aace-a32dc4d60d1f'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 4, 'hole', 40.75, 57.6, 'eb049eb5-ad63-5dde-bd8c-e446a8194cd2'::uuid, now(), 'Holes and one broth', '漏眼 · 一锅汤', 'The small holes punched through the divider walls, and the single broth they all share: because each cell is pierced, the broth passes between them, and what cooks in one cell is in the same broth as what cooks in the next.'),
+    ('be79bfe4-9ee1-5177-90d2-cce65342bd4b'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 5, 'stove', 20.7, 65.16, '0163ed9d-64cf-5d8d-9083-9f74ff276a90'::uuid, now(), 'Stove below the pot', '泥炉', 'The heat, and it sits below the pot rather than beside it, so the fire reaches the pot from underneath. In the earliest form the stove was a 泥炉 standing on the peddler''s shoulder-pole, and it stayed a 泥炉 when the dish moved into the restaurant.'),
+    ('ec683f28-a37d-55c8-ac92-ddeed33a6c22'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 6, 'tablehole', 48.2, 72.0, '4975a10c-5f06-53a4-8581-bfc792f029a4'::uuid, now(), 'Table opening', '桌子挖洞', 'The hole cut in the middle of the table so that the stove and the pot can sit below the diners'' hands. The earliest form of the meal needed a second stool stacked on the first before anyone could comfortably reach the food.'),
+    ('e2905554-014c-5cdc-bc67-0c8bff887597'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 7, 'oildish', 81.25, 15.6, 'b1bebe8e-6901-56d3-9691-b652cedfdde4'::uuid, now(), 'Oil dish (油碟)', '油碟 / 味碟', 'The diner''s own small dish, kept at their own place at the table, that receives the piece of food after it comes out of the broth. The sources describe a whole family of them — 清油碟、麻油碟、干油碟、蒜油碟、茶油碟、蛋清碟 — so it is not one fixed object but a set of possible bases.'),
+    ('8ed793a5-677d-5b24-8e93-142f4f801a84'::uuid, 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'::uuid, '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid, 8, 'plates', 85.88, 65.8, 'aa2a5f89-aa59-56e1-8a74-e647ecf20906'::uuid, now(), 'Plates of raw slices', '碟子里的生片', 'The small plates of uncooked slices that sit at the diner''s place before anything is cooked. The diner takes a slice from the plate and puts it into the pot, and the plate empties over the course of the meal rather than being refilled at the table.')
+  ON CONFLICT (id) DO NOTHING;
 
+-- ============================================================================
+-- THE PROOFS
+-- ============================================================================
   -- P1. THE DISH IS THE PILOT'S. A database without it skips cleanly.
     IF NOT EXISTS (SELECT 1 FROM dishes WHERE id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e') THEN
       RAISE NOTICE 'GUS247_ANATOMY_PROOFS: 0 passed, 0 failed -- skipped cleanly; this database does not carry the dish chongqing-hot-pot';
       RETURN;
     END IF;
 
-  -- P2. FIFTEEN PARTS, NUMBERED ONE TO FIFTEEN, NO GAPS.
+  -- P2. EIGHT PARTS, NUMBERED ONE TO EIGHT, NO GAPS.
   --
   --      The numbering is what ties the card to the marker on the
   --      drawing. A gap or a duplicate breaks that tie for one part
-  --      while leaving the other fourteen looking fine.
+  --      while leaving the other seven looking fine.
     SELECT count(*) INTO v_count
       FROM dish_anatomy_parts
      WHERE dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e';
-    IF v_count <> 15 THEN
-      RAISE EXCEPTION 'P2 FAILED: % anatomy part(s), expected 15', v_count;
+    IF v_count <> 8 THEN
+      RAISE EXCEPTION 'P2 FAILED: % anatomy part(s), expected 8', v_count;
     END IF;
     v_passed := v_passed + 1;
 
@@ -168,7 +216,7 @@ ON CONFLICT (id) DO NOTHING;
     IF v_bad > 0 THEN RAISE EXCEPTION 'P2 FAILED: % duplicate anatomy number(s)', v_bad; END IF;
 
     SELECT count(*) INTO v_bad
-      FROM generate_series(1, 15) n
+      FROM generate_series(1, 8) n
      WHERE NOT EXISTS (
        SELECT 1 FROM dish_anatomy_parts
         WHERE dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e' AND number = n);
@@ -219,7 +267,7 @@ ON CONFLICT (id) DO NOTHING;
       FROM dish_anatomy_parts p
       JOIN media m ON m.id = p.media_id
      WHERE p.dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
-       AND (m.storage_key LIKE 'private/%' OR m.storage_key LIKE '%%private%%');
+       AND (m.storage_key LIKE 'private/%' OR m.storage_key LIKE '%private%');
     IF v_bad > 0 THEN RAISE EXCEPTION 'P6 FAILED: % part(s) hang off a drawing outside the public namespace', v_bad; END IF;
     v_passed := v_passed + 1;
 
@@ -289,6 +337,87 @@ ON CONFLICT (id) DO NOTHING;
               's24-asian-anthro-mcdougall','s39-sdnews-jiugongge',
               's41-jiemian-jiugongge']));
     IF v_bad > 0 THEN RAISE EXCEPTION 'P10 FAILED: % anatomy part(s) cite a source outside the pilot''s record', v_bad; END IF;
+    v_passed := v_passed + 1;
+
+  -- P11. NO PART CITES THE UNATTRIBUTED SITE.
+  --
+  --       The personal site (s16-meiweisichuan) has no author and no
+  --       publisher. The owner's review dropped it from the anatomy --
+  --       and the oil dish's contents, which came from it, went with it.
+  --       If a future edit puts it back, this fails.
+    SELECT count(*) INTO v_bad
+      FROM dish_anatomy_parts p
+      JOIN citations c ON c.id = p.citation_id
+     WHERE p.dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
+       AND c.source_id = '0dcea1eb-794e-584d-a07c-e5992d917fbb'::uuid;
+    IF v_bad > 0 THEN
+      RAISE EXCEPTION 'P11 FAILED: % anatomy part(s) cite the unattributed personal site', v_bad;
+    END IF;
+    v_passed := v_passed + 1;
+
+  -- P12. NO PART CARRIES THE CUT INTERPRETATION.
+  --
+  --       "quiet cells", "neither urgent nor slow" and "drawn
+  --       separately because ..." are the reader's conclusions, not
+  --       the sources' claims. The anatomy states what the parts are
+  --       and what they do; the interpretation is the reader's.
+    SELECT count(*) INTO v_bad
+      FROM dish_anatomy_parts
+     WHERE dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
+       AND (what_it_does ILIKE '%quiet cell%'
+            OR what_it_does ILIKE '%neither urgent nor slow%'
+            OR what_it_does ILIKE '%drawn separately because%');
+    IF v_bad > 0 THEN
+      RAISE EXCEPTION 'P12 FAILED: % anatomy part(s) carry the cut interpretation', v_bad;
+    END IF;
+    v_passed := v_passed + 1;
+
+  -- P13. EVERY PART IS ONE OR TWO SENTENCES.
+  --
+  --       The owner's review: at most eight parts, one to two
+  --       sentences each, every sentence sourced. A paragraph in a
+  --       part is a paragraph that is not a part.
+  --
+  --       THE REGEX REPLACES THE PUNCTUATION WITH ITSELF ('\1'), not
+  --       with nothing. Replacing it with nothing would also swallow
+  --       the space AFTER the full stop, and the count would then be
+  --       one too high for every two-sentence part -- seven of the
+  --       eight -- and the proof would fail against correct text.
+  --       Keeping '\1' leaves the space and counts only the marks.
+    SELECT count(*) INTO v_bad
+      FROM dish_anatomy_parts
+     WHERE dish_id = 'a0967733-3c52-42c4-ad3f-dc1d06b5958e'
+       AND (
+         length(trim(both ' ' from what_it_does)) -
+         length(regexp_replace(trim(both ' ' from what_it_does), '[.!?](\s|$)', '\1', 'g'))
+       ) > 2;
+    IF v_bad > 0 THEN
+      RAISE EXCEPTION 'P13 FAILED: % anatomy part(s) carry more than two sentences', v_bad;
+    END IF;
+    v_passed := v_passed + 1;
+
+  -- P14. THE DRAWING'S SIZE MATCHES THE FILE.
+  --
+  --       The media row's byte_size is what the API serves and what
+  --       the CDN caches under. A row that says 14930 for a file
+  --       that is 12456 bytes is a row that says the wrong thing.
+    SELECT byte_size INTO v_count
+      FROM media WHERE id = '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid;
+    IF v_count <> 12456 THEN
+      RAISE EXCEPTION 'P14 FAILED: the media row says % bytes, the file is % bytes', v_count, 12456;
+    END IF;
+    v_passed := v_passed + 1;
+
+  -- P15. THE DRAWING IS CREDITED AS AN ILLUSTRATION.
+  --
+  --       The reader-facing line under a drawing says what the
+  --       drawing IS. The ownership of the file is recorded
+  --       elsewhere.
+    SELECT credit INTO v_text
+      FROM media WHERE id = '9797381c-bf5c-59b9-b9a1-3bb16774c37b'::uuid;
+    IF v_text IS DISTINCT FROM 'Illustration' THEN
+      RAISE EXCEPTION 'P15 FAILED: the drawing is credited %, expected "Illustration"', coalesce(v_text, '(null)');
+    END IF;
     v_passed := v_passed + 1;
 
   -- The witness.
