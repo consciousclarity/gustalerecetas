@@ -108,9 +108,13 @@ for name in ("Lint + typecheck", "Tests (vitest + postgis)"):
 # This is the case that matters most: on a code PR a skipped work job
 # did not run at all, and a gate that accepts "did not run" as a pass
 # is the empty shell this gate exists to prevent.
-for name in ("Lint + typecheck", "Tests (vitest + postgis)",
-             "Accessibility gate (axe)", "Docker build (gustale-api)",
-             "Docker build (gustale-web-geo)"):
+#
+# ── HORIZON 0, CUTS A + B + E ──
+# Only the two PULL REQUEST jobs are listed. The axe gate, the API
+# image and the web image are push-only: on a pull request they are
+# correctly SKIPPED, and a skipped push-only job does not fail the
+# gate (see the block further down, which proves both halves).
+for name in ("Lint + typecheck", "Tests (vitest + postgis)"):
     failed = judge_jobs(with_conclusion(name, "skipped"))
     check(
         f"a SKIPPED {name!r} fails the gate",
@@ -164,11 +168,61 @@ for name in PUSH_ONLY:
         f"a FAILED {name!r} still fails the gate",
         len(failed) == 1 and name in failed[0],
     )
-    failed = judge_jobs(with_conclusion(name, "skipped"))
+    failed = judge_jobs(with_conclusion(name, "cancelled"))
     check(
-        f"a SKIPPED {name!r} still fails the gate",
+        f"a CANCELLED {name!r} still fails the gate",
         len(failed) == 1 and name in failed[0],
     )
+
+# ── HORIZON 0: a push-only job that is SKIPPED is correct. ────────
+#
+# GitHub reports a job whose `if:` was false with the conclusion
+# `skipped`, and it lists the job. So on a pull request the three
+# push-only jobs normally appear as `skipped`, not as absent.
+#
+# The FIRST GitHub Actions run of this pipeline proved it: the cuts
+# worked exactly as designed -- the three jobs were skipped, lint and
+# the tests passed -- and the CI gate still FAILED, because it read
+# `skipped` as a failure.
+#
+# So `skipped` must be correct for a push-only job. `failed` and
+# `cancelled` must not.
+for name in PUSH_ONLY:
+    failed = judge_jobs(with_conclusion(name, "skipped"))
+    check(
+        f"a SKIPPED {name!r} does NOT fail the gate"
+        " (it is correct on a pull request)",
+        failed == [],
+    )
+
+# The whole shape GitHub actually reports: the three push-only jobs
+# present with `skipped`, and the two pull-request jobs green.
+REAL_PR_SHAPE = [
+    {"name": "Detect changed paths", "conclusion": "success"},
+    {"name": "Lint + typecheck", "conclusion": "success"},
+    {"name": "Tests (vitest + postgis)", "conclusion": "success"},
+    {"name": "CI gate", "conclusion": "success"},
+    {"name": "Docker build (gustale-api)", "conclusion": "skipped"},
+    {"name": "Docker build (gustale-web-geo)", "conclusion": "skipped"},
+    {"name": "Accessibility gate (axe)", "conclusion": "skipped"},
+    {"name": "Deploy to Hostinger", "conclusion": "skipped"},
+]
+check(
+    "the REAL shape of a pull request run passes the gate",
+    judge_jobs(REAL_PR_SHAPE) == [],
+)
+
+# And the same shape with one push-only job FAILING must not pass.
+REAL_PR_SHAPE_BAD = [
+    j if j["name"] != "Accessibility gate (axe)"
+    else {"name": "Accessibility gate (axe)", "conclusion": "failure"}
+    for j in REAL_PR_SHAPE
+]
+failed = judge_jobs(REAL_PR_SHAPE_BAD)
+check(
+    "the REAL shape with a FAILED axe gate does NOT pass the gate",
+    len(failed) == 1 and "Accessibility gate (axe)" in failed[0],
+)
 
 # ── HORIZON 0: a second web variant is also exempt when absent. ────
 # The web build is a matrix. Cut B moved the whole matrix off the pull

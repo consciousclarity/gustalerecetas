@@ -387,15 +387,37 @@ def judge_jobs(jobs: list[dict]) -> list[str]:
         if conclusion not in ("success", "neutral"):
             failed.append(f"{name} ({conclusion or job.get('status')})")
 
-    # The push-only jobs. They are EXPECTED to be absent on a pull
-    # request. If one IS present, it must have passed -- the same rule
-    # as every other job.
+    # ── HORIZON 0: the push-only jobs ────────────────────────────────
+    #
+    # These three jobs do not run on a pull request, so a pull
+    # request's run does not contain them -- or contains them with the
+    # conclusion `skipped`.
+    #
+    # BOTH shapes are correct and neither is a failure:
+    #
+    #   * ABSENT: GitHub did not list the job at all. This happens
+    #     when the job's own `if:` never matched, so the runner never
+    #     created it.
+    #   * SKIPPED: GitHub listed the job and marked it `skipped`. This
+    #     is what GitHub reports for a job whose `if:` was false at
+    #     run time.
+    #
+    # (The first GitHub Actions run of this pipeline reported them
+    # SKIPPED, which is how this distinction was found -- the gate
+    # failed a pull request whose cuts were working exactly as
+    # designed.)
+    #
+    # A push-only job that FAILED or was CANCELLED is still a failure:
+    # it ran, and it did not pass.
     for name in CI_PUSH_ONLY_JOBS:
         job = by_name.get(name)
         if job is None:
             # Correctly absent: this job does not run on a pull request.
             continue
         conclusion = job.get("conclusion")
+        if conclusion == "skipped":
+            # Correctly skipped: the job's own condition excluded it.
+            continue
         if conclusion not in ("success", "neutral"):
             failed.append(f"{name} ({conclusion or job.get('status')})")
 
@@ -412,11 +434,15 @@ def judge_jobs(jobs: list[dict]) -> list[str]:
 
     # ── HORIZON 0: the push-only PREFIX jobs (the web build matrix) ──
     #
-    # The web build does not run on a pull request either, so its
-    # absence is correct. If it IS present, it must have passed.
+    # The web build does not run on a pull request either, so it is
+    # absent or skipped there -- both correct. If it IS present and
+    # it FAILED, that is still a failure.
     for prefix in CI_PUSH_ONLY_JOB_PREFIXES:
         for name in [n for n in by_name if n.startswith(prefix)]:
             conclusion = by_name[name].get("conclusion")
+            if conclusion == "skipped":
+                # Correctly skipped on a pull request.
+                continue
             if conclusion not in ("success", "neutral"):
                 failed.append(f"{name} ({conclusion or by_name[name].get('status')})")
 
