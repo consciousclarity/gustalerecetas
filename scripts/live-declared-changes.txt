@@ -1,0 +1,75 @@
+# The DECLARED CHANGES — what a migration is allowed to do to the live
+# database.
+#
+# `scripts/apply-migration-live.sh` runs a migration and the count check
+# in ONE transaction, so a failed check rolls the migration back and
+# live is unchanged. The check compares the counts taken inside that
+# transaction, before and after the migration's body, against what is
+# declared HERE.
+#
+# THE RULE
+# -------
+#   * A table with NO declaration here must not change count AT ALL.
+#   * A declared table must change by EXACTLY the declared delta.
+#     `+0` is allowed, and means "this table may not change count".
+#   * A declaration is bound to the sha256 of the migration file. If
+#     the migration's bytes change, the declaration no longer applies,
+#     and the gate refuses the migration until it is re-declared.
+#     The sha is the key, so renaming the migration file does not
+#     break the binding.
+#
+# So a migration that changes a table's row count must declare that
+# change here, with the exact delta, bound to its own bytes. Anything
+# else -- an undeclared change, or a delta that does not match -- is
+# refused, and the refusal rolls the migration back.
+#
+# FORMAT
+# ------
+#   <sha256> <table> <delta>
+#
+# one declaration per line. `#` starts a comment. A table name must be
+# a bare identifier and a delta must be a SIGNED integer (`+21`, `-1`,
+# `+0`). There is no "from A to B" form and no range: both weaken the
+# check, and an absolute drifts as the database grows.
+#
+# Every field is validated BEFORE it reaches SQL, so this file cannot
+# smuggle in anything but a table name, a sha256 and a signed integer.
+#
+# WHY THIS FILE REPLACED `scripts/live-expected-counts.txt`
+# -------------------------------------------------------
+# The old file listed ABSOLUTE counts and asserted they were identical
+# before and after a migration. That is the right idea -- a migration
+# that changes a legacy row count should say so -- but it could not
+# express a LEGITIMATE change, so the pilot's additive migrations
+# (sources +21, dish_names +2) could not be applied at all.
+#
+# An absolute count is also a value that drifts: the old file's
+# `sources=1493` had to be re-read by hand every time a source was
+# added, and a stale value made the gate abort every apply for a
+# reason that had nothing to do with the migration.
+#
+# A DELTA does not drift. It is relative to the counts the gate takes
+# at the start of the transaction, so a sequence of applies never has
+# to advance a shared expectation, and each migration's declaration
+# stands on its own.
+#
+# The old file also had a hard-coded EXEMPTION for `relation_types`,
+# which checked nothing: the gate's BEFORE query counted the table and
+# its AFTER query did not, so the "expected change" was an echo, not an
+# assertion. There is no exception here. `relation_types` is declared
+# like any other table.
+#
+# TO DECLARE A NEW MIGRATION
+# ---------------------------
+#   1. apply the migration to a COPY of live, on the test Postgres,
+#      and read the counts before and after;
+#   2. write the deltas here, bound to the migration's sha256:
+#
+#        sha256sum db/migrations/gus-250-something.sql
+#
+#   3. commit both together, so the declaration and the migration it
+#      describes are never out of step.
+#
+# The proof that the gate can fail -- an undeclared change, a wrong
+# delta, and a migration that would commit before the check -- is in
+# `scripts/test-live-declared-changes.py`.

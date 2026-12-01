@@ -117,8 +117,35 @@ A live write goes through:
 1. the live-approval gate (`scripts/check-live-approval.sh`) — the owner's
    `approved-live` label on the specific PR;
 2. `scripts/apply-migration-live.sh` — the only sanctioned path to a live
-   schema change, which takes a backup, snapshots, dry-runs on a copy, asserts
-   counts, applies, and verifies independently;
+   schema change, which reads the declared changes, snapshots, makes a copy,
+   dry-runs the migration **and** the count check on that copy, applies both
+   in **one transaction** to live, and verifies independently afterwards;
+
+   ### The declared changes
+
+   The gate does not compare live against a fixed list of counts. It compares
+   live against **what the migration says it will change**, declared in
+   [`scripts/live-declared-changes.txt`](../scripts/live-declared-changes.txt):
+
+   ```
+   <the migration file's sha256>  <table>  <expected delta>
+   ```
+
+   One line per migration, per table, per expected delta, bound to the
+   migration file's sha256. **An undeclared change fails, and a delta that
+   does not match fails.** The check runs **before** the commit: the
+   migration's body and the count assertion run in one transaction, so a
+   failed check means `ROLLBACK` and live stays unchanged.
+
+   The gate owns the transaction. A migration's own `BEGIN;`/`COMMIT;` is
+   spliced out and the gate wraps the body itself — otherwise the migration
+   would commit before the check could run. A migration that carries
+   transaction control the gate cannot control is **refused**.
+
+   There is **no environment variable** that points the gate at a different
+   declarations file. A variable naming it could widen the permission, and
+   §2 says no variable widens the guard. The file lives in the repo, so the
+   declarations travel with the code that is reviewed.
 3. the guard's three-signal opt-in — the calling script must be on the
    guard's allowed-writers list, `GUSTALE_LIVE_DB_ALLOW=1` must be set for that
    invocation, and `GUSTALE_LIVE_PURPOSE` must name the operation.
@@ -136,6 +163,11 @@ A live write goes through:
 | …and that gate can fail | `scripts/test-check-no-live-db-defaults.py` |
 | Every new migration is transactional | `scripts/check-migrations-are-transactional.py` |
 | …and that gate can fail | `scripts/test-check-migrations-are-transactional.py` |
+| A live change must be declared, and the declaration must match | `scripts/live-declared-changes.txt` → `scripts/lib/live_declared_changes.py` |
+| …and that gate can fail | `scripts/test-live-declared-changes.py` (76 checks) and `scripts/test-apply-migration-live-copy.sh` (the refusal cases) |
+| The gate runs its copy on the TEST Postgres, never on production | `scripts/test-apply-migration-live-copy.sh` |
+| The declarations and the rule module are gated too | `scripts/check-live-approval.sh` (`GATED_PATHS`) |
+| …and that gate can fail | `scripts/test-live-approval-gate.sh` |
 
 All of these run in CI. A gate that cannot fail is not a gate, so each scanner
 has a test that drives it with the cases it must catch.

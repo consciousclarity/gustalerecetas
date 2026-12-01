@@ -59,6 +59,12 @@ cleanup() {
   docker rm -f "$STANDIN_CONTAINER" >/dev/null 2>&1 || true
   test_pg_drop "$SRC_DB" >/dev/null 2>&1 || true
   test_pg_drop "$COPY_DB" >/dev/null 2>&1 || true
+  # The declarations file is swapped for the refusal cases; it must be
+  # restored even if the test is interrupted, or the repo is left with
+  # a test declaration in it.
+  if [ -f /tmp/gate_test_decl_backup.txt ]; then
+    cp /tmp/gate_test_decl_backup.txt scripts/live-declared-changes.txt 2>/dev/null || true
+  fi
 }
 trap cleanup EXIT
 
@@ -114,29 +120,40 @@ docker exec -u postgres -i "$STANDIN_CONTAINER" psql -U postgres -d "$STANDIN_DB
   >/dev/null 2>&1 || true
 
 echo ""
-echo "=== 3. the expected counts, read from the stand-in ==="
-COUNTS_FILE=/tmp/gate_test_counts.txt
-: > "$COUNTS_FILE"
-for t in statements claim_citations dish_relations dish_families dishes sources \
-         geo_entities dish_traditions users media dish_names vocabulary_labels; do
-  n=$(docker exec -u postgres -i "$STANDIN_CONTAINER" psql -U postgres -d "$STANDIN_DB" \
-        -tAc "SELECT count(*) FROM ${t};" 2>/dev/null | tr -d ' ')
-  [ -z "$n" ] && n=0
-  echo "${t}=${n}" >> "$COUNTS_FILE"
-done
-echo "  $(wc -l < "$COUNTS_FILE") counts recorded"
+echo "=== 3. the DECLARATIONS for the migration under test ==="
+#
+# The old gate took its expected counts from an ABSOLUTE-count file,
+# which had to be overridden for the sandbox to work at all -- and an
+# override that points the gate at a different file is a way to make
+# the gate accept more, which `docs/DATABASE-SAFETY.md` §2 forbids.
+#
+# The gate now takes its DELTAS from `scripts/live-declared-changes.txt`,
+# bound to the migration's sha256, and the check is self-contained: it
+# compares the counts taken inside the transaction, before and after
+# the migration's body. So the sandbox needs NO override at all -- the
+# stand-in runs against the same declarations production does.
+#
+# The migration under test here changes no table's count, so it needs no
+# declaration: a migration with no declarations may change nothing, and
+# that is exactly what `0052_recipes_schema.sql` does.
+MIGRATION_UNDER_TEST="db/migrations/0052_recipes_schema.sql"
+MIGRATION_SHA=$(sha256sum "$MIGRATION_UNDER_TEST" | awk '{print $1}')
+DECLARED_FOR_TEST=$(grep -c "^${MIGRATION_SHA} " scripts/live-declared-changes.txt || true)
+echo "  the migration under test: $MIGRATION_UNDER_TEST"
+echo "  its sha256: ${MIGRATION_SHA}"
+echo "  declarations for it: ${DECLARED_FOR_TEST} (expected 0 -- it changes no count)"
 
 echo ""
 echo "=== 4. the gate, run against the stand-in ==="
-# The production container and the expected counts are overridden. The
-# OVERRIDE IS THE POINT: it is what lets the gate be exercised at all.
+# ONLY the production container is overridden. The OVERRIDE IS THE
+# POINT: it is what lets the gate be exercised at all -- and it names
+# a CONTAINER, so it cannot change what the gate checks.
 #
 # `set +e` around the gate: a non-zero exit is a RESULT to be
 # asserted, not a reason to abort the test before the assertions run.
 set +e
 GUSTALE_PROD_PG_CONTAINER="$STANDIN_CONTAINER" \
-GUSTALE_LIVE_EXPECTED_COUNTS="$COUNTS_FILE" \
-  bash scripts/apply-migration-live.sh db/migrations/0052_recipes_schema.sql \
+  bash scripts/apply-migration-live.sh "$MIGRATION_UNDER_TEST" \
   > /tmp/gate_test_run.log 2>&1
 GATE_RC=$?
 set -e
@@ -182,6 +199,194 @@ SCANNER_RC=$?
 set -e
 check "$([ "$SCANNER_RC" -eq 0 ] && echo 1 || echo 0)" \
   "the production-drop scanner still passes with the gate NOT exempt"
+
+
+# ---------------------------------------------------------------------------
+echo ""
+echo "=== 6. the gate REFUSES an UNDECLARED change, and live is unchanged ==="
+#
+# This is the case the whole mechanism exists for. A migration that
+# changes a table's count without DECLARING it must be refused, and --
+# this is the part that matters -- the change must be ROLLED BACK, so
+# the stand-in is left exactly as it was.
+#
+# The test migration is written with its own `BEGIN;`/`COMMIT;` on
+# purpose: that is how the repository's migrations are written, and it
+# is exactly the shape that used to commit before the check could run.
+cat > /tmp/gate_test_undeclared.sql <<'SQL'
+BEGIN;
+-- A migration that changes a count WITHOUT declaring it.
+INSERT INTO dish_place_associations (dish_id, place_id, relation_type_id, provenance)
+SELECT d.id, g.id, (SELECT id FROM relation_types LIMIT 1), 'gate_test'
+FROM dishes d, geo_entities g
+WHERE d.slug = 'hamburger' AND g.code = 'CN-CQ'
+LIMIT 1;
+COMMIT;
+SQL
+UNDECLARED_SHA=$(sha256sum /tmp/gate_test_undeclared.sql | awk '{print $1}')
+
+# Its counts BEFORE the gate runs.
+BEFORE_ASSOC=$(docker exec -u postgres -i "$STANDIN_CONTAINER" psql -U postgres -d "$STANDIN_DB" \
+  -tAc "SELECT count(*) FROM dish_place_associations;" 2>/dev/null | tr -d ' ')
+
+set +e
+GUSTALE_PROD_PG_CONTAINER="$STANDIN_CONTAINER" \
+  bash scripts/apply-migration-live.sh /tmp/gate_test_undeclared.sql \
+  > /tmp/gate_test_undeclared.log 2>&1
+UNDECLARED_RC=$?
+set -e
+echo "  the gate exited $UNDECLARED_RC"
+
+check "$([ "$UNDECLARED_RC" -ne 0 ] && echo 1 || echo 0)" \
+  "the gate REFUSES a migration with an undeclared change"
+
+# AND THE STAND-IN MUST BE UNCHANGED. This is the assertion that
+# proves the check happens BEFORE the commit: if the count moved, the
+# migration committed before the check ran.
+AFTER_ASSOC=$(docker exec -u postgres -i "$STANDIN_CONTAINER" psql -U postgres -d "$STANDIN_DB" \
+  -tAc "SELECT count(*) FROM dish_place_associations;" 2>/dev/null | tr -d ' ')
+check "$([ "$BEFORE_ASSOC" = "$AFTER_ASSOC" ] && echo 1 || echo 0)" \
+  "the undeclared change was ROLLED BACK (the count is unchanged: ${BEFORE_ASSOC} -> ${AFTER_ASSOC})"
+
+check "$(grep -qiE 'undeclared|not declared|no declaration' /tmp/gate_test_undeclared.log && echo 1 || echo 0)" \
+  "the gate says WHY it refused"
+
+# ---------------------------------------------------------------------------
+echo ""
+echo "=== 7. the gate REFUSES a commit-before-check migration ==="
+#
+# The old hole: a migration that carries its own `COMMIT;` commits its
+# changes before the gate's check can run, so the check sees a
+# committed database and reports success.
+#
+# The gate must REFUSE such a migration, or splice its transaction
+# control out and wrap it itself. Either way the change must not
+# survive.
+cat > /tmp/gate_test_commit_first.sql <<'SQL'
+BEGIN;
+CREATE TABLE IF NOT EXISTS gate_test_commit_first (id int);
+COMMIT;
+-- The migration's own COMMIT already committed the table above.
+BEGIN;
+INSERT INTO gate_test_commit_first (id) VALUES (1);
+COMMIT;
+SQL
+COMMITFIRST_SHA=$(sha256sum /tmp/gate_test_commit_first.sql | awk '{print $1}')
+
+BEFORE_TABLE=$(docker exec -u postgres -i "$STANDIN_CONTAINER" psql -U postgres -d "$STANDIN_DB" \
+  -tAc "SELECT count(*) FROM pg_class WHERE relname='gate_test_commit_first';" 2>/dev/null | tr -d ' ')
+
+set +e
+GUSTALE_PROD_PG_CONTAINER="$STANDIN_CONTAINER" \
+  bash scripts/apply-migration-live.sh /tmp/gate_test_commit_first.sql \
+  > /tmp/gate_test_commit_first.log 2>&1
+COMMITFIRST_RC=$?
+set -e
+echo "  the gate exited $COMMITFIRST_RC"
+
+AFTER_TABLE=$(docker exec -u postgres -i "$STANDIN_CONTAINER" psql -U postgres -d "$STANDIN_DB" \
+  -tAc "SELECT count(*) FROM pg_class WHERE relname='gate_test_commit_first';" 2>/dev/null | tr -d ' ')
+check "$([ "$BEFORE_TABLE" = "$AFTER_TABLE" ] && echo 1 || echo 0)" \
+  "the commit-before-check migration left NO table behind (${BEFORE_TABLE} -> ${AFTER_TABLE})"
+
+# The table's count is also a change, so it must be caught as an
+# undeclared change even if the transaction control were stripped.
+check "$([ "$COMMITFIRST_RC" -ne 0 ] && echo 1 || echo 0)" \
+  "the gate REFUSES the commit-before-check migration"
+
+# ---------------------------------------------------------------------------
+echo ""
+echo "=== 8. the gate REFUSES a delta that does not match ==="
+#
+# The declaration is present, but it says the wrong number. The check
+# is EXACT: a migration that does more, or less, than it declared is
+# refused.
+cat > /tmp/gate_test_wrong_delta.sql <<'SQL'
+BEGIN;
+INSERT INTO dish_place_associations (dish_id, place_id, relation_type_id, provenance)
+SELECT d.id, g.id, (SELECT id FROM relation_types LIMIT 1), 'gate_test'
+FROM dishes d, geo_entities g
+WHERE d.slug = 'hamburger' AND g.code = 'CN-CQ'
+LIMIT 1;
+COMMIT;
+SQL
+WRONG_SHA=$(sha256sum /tmp/gate_test_wrong_delta.sql | awk '{print $1}')
+
+# A declarations file that declares the WRONG delta for it.
+# The gate reads the repo's OWN declarations file -- there is no
+# variable that points it elsewhere (see DATABASE-SAFETY §2) -- so
+# the file is swapped for the duration of this case and restored after.
+cp scripts/live-declared-changes.txt /tmp/gate_test_decl_backup.txt
+printf '%s  dish_place_associations +99\n' "$WRONG_SHA" >> scripts/live-declared-changes.txt
+
+BEFORE_ASSOC2=$(docker exec -u postgres -i "$STANDIN_CONTAINER" psql -U postgres -d "$STANDIN_DB" \
+  -tAc "SELECT count(*) FROM dish_place_associations;" 2>/dev/null | tr -d ' ')
+
+set +e
+GUSTALE_PROD_PG_CONTAINER="$STANDIN_CONTAINER" \
+  bash scripts/apply-migration-live.sh /tmp/gate_test_wrong_delta.sql \
+  > /tmp/gate_test_wrong_delta.log 2>&1
+WRONG_RC=$?
+set -e
+cp /tmp/gate_test_decl_backup.txt scripts/live-declared-changes.txt
+echo "  the gate exited $WRONG_RC"
+
+AFTER_ASSOC2=$(docker exec -u postgres -i "$STANDIN_CONTAINER" psql -U postgres -d "$STANDIN_DB" \
+  -tAc "SELECT count(*) FROM dish_place_associations;" 2>/dev/null | tr -d ' ')
+check "$([ "$WRONG_RC" -ne 0 ] && echo 1 || echo 0)" \
+  "the gate REFUSES a delta that does not match"
+check "$([ "$BEFORE_ASSOC2" = "$AFTER_ASSOC2" ] && echo 1 || echo 0)" \
+  "the mismatched delta was ROLLED BACK (the count is unchanged: ${BEFORE_ASSOC2} -> ${AFTER_ASSOC2})"
+
+# ---------------------------------------------------------------------------
+echo ""
+echo "=== 9. the gate REFUSES a migration whose sha256 is not bound ==="
+#
+# The declarations are bound to the migration file's sha256. If the
+# file changes, the declarations no longer apply to it, and the gate
+# must notice -- otherwise anyone could edit a migration after its
+# declaration was written.
+# A declaration bound to a DIFFERENT sha256 must not apply to this
+# migration. The migration under test changes no count, so it needs no
+# declaration -- and it must not be given one by a declaration that
+# belongs to a different file.
+#
+# The test is a declaration for the SAME table and delta the migration
+# would produce, but bound to the WRONG sha. If the gate honoured it,
+# the migration would be accepted. If the gate correctly ignores it,
+# the migration is accepted too -- but for the right reason: no
+# declaration applies, so it may change nothing, and it changes
+# nothing.
+#
+# So the decisive test is the negative: a declaration bound to the
+# WRONG sha must NOT make an undeclared change acceptable. That is
+# what case 9 checks: the same undeclared-change migration, with a
+# declaration for the right table and delta but the WRONG sha. The
+# gate must still refuse it.
+cp /tmp/gate_test_undeclared.sql /tmp/gate_test_undeclared_wrongsha.sql
+WRONGSHA_DECL_SHA=$(sha256sum /tmp/gate_test_undeclared_wrongsha.sql | awk '{print $1}')
+# The declaration names the REAL sha of a DIFFERENT file, so it does
+# not bind to the migration under test.
+printf '%s  dish_place_associations +1\n' "$MIGRATION_SHA" >> scripts/live-declared-changes.txt
+
+BEFORE_ASSOC3=$(docker exec -u postgres -i "$STANDIN_CONTAINER" psql -U postgres -d "$STANDIN_DB" \
+  -tAc "SELECT count(*) FROM dish_place_associations;" 2>/dev/null | tr -d ' ')
+
+set +e
+GUSTALE_PROD_PG_CONTAINER="$STANDIN_CONTAINER" \
+  bash scripts/apply-migration-live.sh /tmp/gate_test_undeclared_wrongsha.sql \
+  > /tmp/gate_test_stale.log 2>&1
+STALE_RC=$?
+set -e
+cp /tmp/gate_test_decl_backup.txt scripts/live-declared-changes.txt
+echo "  the gate exited $STALE_RC"
+
+AFTER_ASSOC3=$(docker exec -u postgres -i "$STANDIN_CONTAINER" psql -U postgres -d "$STANDIN_DB" \
+  -tAc "SELECT count(*) FROM dish_place_associations;" 2>/dev/null | tr -d ' ')
+check "$([ "$STALE_RC" -ne 0 ] && echo 1 || echo 0)" \
+  "a declaration bound to a DIFFERENT sha256 does NOT license the change"
+check "$([ "$BEFORE_ASSOC3" = "$AFTER_ASSOC3" ] && echo 1 || echo 0)" \
+  "the change was still ROLLED BACK (${BEFORE_ASSOC3} -> ${AFTER_ASSOC3})"
 
 echo ""
 if [ "$failures" -ne 0 ]; then

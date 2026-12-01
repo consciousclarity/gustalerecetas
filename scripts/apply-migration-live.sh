@@ -1,23 +1,63 @@
 #!/usr/bin/env bash
 # The live-DB gate for the atlas schema (RULES.md §3, KANBAN.md §4):
 #
-#   backup SUCCESS -> snapshot -> dry-run on a copy -> count assertions
-#   -> apply -> independent verification -> automatic rollback on failure
+#   snapshot -> dry-run on a copy -> apply + count check IN ONE
+#   transaction -> independent verification
 #
-# This script does the LIVE half: the snapshot, the assertions, the apply
-# and the independent verification. The dry-run on an exact copy is
-# scripts/dryrun-migration.sh, and the backup is done by
-# backup.backup_database() — both must have run first.
+# WHAT THIS SCRIPT ACTUALLY DOES, IN ORDER
+# -----------------------------------------
+#   0. read the DECLARATIONS for this migration, and refuse the
+#      migration if it carries transaction control the gate does not
+#      control
+#   1. THE SNAPSHOT -- the counts BEFORE the write
+#   1b. THE FIXTURE CHECK -- the fixtures must NOT be on live
+#   2. THE DRY RUN -- a copy of live, restored on the DEDICATED TEST
+#      Postgres, the migration run on it, the count check run on it, the
+#      atlas constraint suite run on it. A failure here STOPS
+#      EVERYTHING: live is not touched at all. This runs BEFORE the
+#      live apply -- the old gate ran it AFTER, which meant a dry-run
+#      failure was discovered only once live had already changed.
+#   3. THE APPLY -- the migration AND the count check, in ONE
+#      transaction, so a failed check ROLLS THE MIGRATION BACK and live
+#      is unchanged
+#   4. INDEPENDENT VERIFICATION -- the counts are read back on a
+#      separate connection and compared against the declared deltas
 #
-# It takes a snapshot of every table the change touches, asserts the
-# counts are what they were, applies the migration, and then verifies with
-# INDEPENDENT queries (not the migration's own report).
+# THE COUNT CHECK, AND WHY IT IS INSIDE THE TRANSACTION
+# ----------------------------------------------------
+# A migration may change the row count of a table only if it DECLARES
+# that change, in `scripts/live-declared-changes.txt`, bound to the
+# migration file's sha256. An undeclared change -- or a change that is
+# not exactly the declared delta -- is a FAILURE.
+#
+# The check runs in the SAME transaction as the migration. That is the
+# whole point, and it is not a detail:
+#
+#   * If the check ran AFTER the apply, a failed check would only be
+#     DETECTED. The change would already be committed, and nothing
+#     would roll it back.
+#   * A migration that carries its own `BEGIN;`/`COMMIT;` would
+#     COMMIT the gate's transaction early -- the check would then run
+#     against an already-committed state, and a failed check would NOT
+#     roll anything back. That is not a theoretical hole: it is what
+#     `gus-244` and `gus-249` do, and what the pilot's four migrations
+#     all do.
+#
+# So the gate SPLICES the migration's own transaction wrapper out, wraps
+# the body itself, and runs the check before the COMMIT. The file on
+# disk is never edited, so `scripts/check-migrations-are-transactional.py`
+# -- which requires every migration to carry its own wrapper -- keeps
+# passing.
+#
+# The proof that this works -- that a failed check rolls the migration
+# back, and that the OLD way did not -- is in
+# `scripts/test-live-declared-changes.py`.
 #
 # WHERE THE COPY RUNS
 # -------------------
 # The constraint tests run on a COPY of live, and that copy is created
 # and dropped on the DEDICATED TEST POSTGRES (gustale-test-postgres,
-# 127.0.0.1:5434) — NEVER on the production cluster. `DROP DATABASE` and
+# 127.0.0.1:5434) -- NEVER on the production cluster. `DROP DATABASE` and
 # `CREATE DATABASE` are cluster-scoped, so a throwaway database on
 # `shared-postgres` is a hazard for the live site AND for the five other
 # projects' databases on that cluster. This script used to do exactly
@@ -45,10 +85,17 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # statement past the scanner.
 PROD_PG_CONTAINER="${GUSTALE_PROD_PG_CONTAINER:-shared-postgres}"
 
-# The live database's name. Overridable ONLY for the sandbox exercise
-# described above -- the default is the production name, and the
-# `gustale` name is refused outright by the test helpers.
-DB="${GUSTALE_LIVE_DB_NAME:-gustale}"
+# The live database's name. NOT overridable.
+#
+# The old gate took this from `GUSTALE_LIVE_DB_NAME`, and that variable
+# could point the gate at a DIFFERENT database -- which is a way to
+# widen what the gate touches, and `docs/DATABASE-SAFETY.md` §2 says
+# every variable in the guard can only ever narrow what is permitted.
+#
+# The sandbox exercise does not need it: the stand-in runs the same
+# `gustale` name in a different CONTAINER, and the container is what
+# the variable below overrides.
+DB="gustale"
 
 MIGRATION="${1:?usage: apply-migration-live.sh <migration.sql>}"
 # The migration path is absolute, so the script works from any directory.
@@ -78,35 +125,178 @@ esac
 # directory is removed on exit so the scratch files do not outlive the
 # run. This is the same convention the rest of scripts/ already uses.
 GATE_TMP="$(mktemp -d "${TMPDIR:-/tmp}/gustale-live-gate.XXXXXXXX")"
-cleanup_gate_tmp() { rm -rf "$GATE_TMP"; }
-trap cleanup_gate_tmp EXIT
 SNAPSHOT_FILE="${GATE_TMP}/atlas_live_snapshot.txt"
 AFTER_FILE="${GATE_TMP}/atlas_live_after.txt"
-SNAP_FILTERED="${GATE_TMP}/atlas_snap_filtered.txt"
-AFTER_FILTERED="${GATE_TMP}/atlas_after_filtered.txt"
 ASSERTIONS_FILE="${GATE_TMP}/atlas_live_assertions.sql"
+SPLICED_FILE="${GATE_TMP}/atlas_live_spliced.sql"
+DECLARED_FILE="${GATE_TMP}/atlas_live_declared.txt"
+
+# The gate's scratch files, AND the copy it makes, are cleaned up on
+# exit -- including when the gate fails part-way. A copy left behind on
+# the test Postgres is a copy that outlives its run.
+COPY_DB=""
+cleanup_gate_tmp() {
+  rm -rf "$GATE_TMP"
+  if [ -n "$COPY_DB" ]; then
+    # shellcheck source=scripts/lib/test_pg.sh
+    source "${REPO_ROOT}/scripts/lib/test_pg.sh" 2>/dev/null || true
+    test_pg_drop "$COPY_DB" >/dev/null 2>&1 || true
+  fi
+}
+trap cleanup_gate_tmp EXIT
+
 if [ ! -f "$MIGRATION" ]; then
   echo "FAILED: the migration file '$MIGRATION' does not exist." >&2
   exit 1
 fi
 
+# ---------------------------------------------------------------------------
+echo "=== 0. THE DECLARATIONS AND THE TRANSACTION CHECK ==="
+#
+# The rules live in a Python module, because they are the part of the
+# gate that matters most and the part that is hardest to see in shell.
+# The module is driven by `scripts/test-live-declared-changes.py`, which
+# proves it can fail.
+# THERE IS EXACTLY ONE DECLARATIONS FILE, AND IT IS IN THE REPO.
+#
+# There is no environment variable that points the gate at a different
+# one, and that is deliberate. `docs/DATABASE-SAFETY.md` §2 says every
+# variable in the guard may only ever NARROW what is permitted -- there
+# is no variable that widens it. A variable naming the declarations
+# file would WIDEN it: a file with fewer declarations for a table
+# would let a change through that the repo's file refuses, and a file
+# with an extra declaration would allow a change the repo never
+# approved. So there is no such variable.
+#
+# The file is read from the repo, so the declarations travel with the
+# code that is reviewed, and a change to either is a change to the
+# same PR.
+DECLARATIONS_FILE="${REPO_ROOT}/scripts/live-declared-changes.txt"
+if [ ! -f "$DECLARATIONS_FILE" ]; then
+  echo "FAILED: the declarations file '$DECLARATIONS_FILE' does not exist." >&2
+  exit 1
+fi
+
+MIGRATION_SHA="$(sha256sum "$MIGRATION" | awk '{print $1}')"
+echo "  the migration:  $(basename "$MIGRATION")"
+echo "  its sha256:     ${MIGRATION_SHA}"
+
+# The declarations for THIS migration, and the refusal if the migration
+# carries transaction control the gate does not control.
+#
+# The two checks run together, and both can REFUSE the migration before
+# anything is written to live.
+set +e
+DECLARATION_OUT="$(python3 - "$DECLARATIONS_FILE" "$MIGRATION" "$MIGRATION_SHA" "$SPLICED_FILE" <<'PYEOF' 2>&1
+import os
+import sys
+
+sys.path.insert(0, "scripts/lib")
+import live_declared_changes as ldc
+
+declarations_file, migration_file, sha = sys.argv[1], sys.argv[2], sys.argv[3]
+spliced_file = sys.argv[4]
+migration_name = os.path.basename(migration_file)
+
+try:
+    with open(declarations_file, encoding="utf-8") as handle:
+        declared = ldc.parse_declarations(handle.read())
+except ldc.DeclarationError as exc:
+    print(f"DECLARATIONS_REFUSED: {exc}")
+    sys.exit(1)
+
+with open(migration_file, encoding="utf-8", errors="replace") as handle:
+    text = handle.read()
+
+findings = ldc.check_transaction_safety(text)
+if findings:
+    print("TRANSACTION_REFUSED:")
+    for finding in findings:
+        print(f"  {finding}")
+    sys.exit(1)
+
+# The spliced body, written out for the gate to use.
+spliced = ldc.splice_transaction(text)
+with open(spliced_file, "w", encoding="utf-8") as handle:
+    handle.write(spliced)
+
+for table, delta in sorted(ldc.declarations_for(declared, sha).items()):
+    print(f"DECLARED: {table} {delta:+d}")
+if not ldc.declarations_for(declared, sha):
+    print("DECLARED: (none -- this migration may not change any table's count)")
+PYEOF
+)"
+DECLARATION_RC=$?
+set -e
+
+if [ "$DECLARATION_RC" -ne 0 ]; then
+  echo "$DECLARATION_OUT"
+  echo ""
+  echo "FAILED: the gate refuses this migration. Nothing was written to live."
+  exit 1
+fi
+
+echo "$DECLARATION_OUT" | sed 's/^/  /'
+
+if [ ! -f "$SPLICED_FILE" ]; then
+  echo "FAILED: the spliced migration was not written to '$SPLICED_FILE'." >&2
+  exit 1
+fi
+
+# The declared deltas, as a machine-readable list for the SQL below.
+python3 - "$DECLARATIONS_FILE" "$MIGRATION_SHA" > "$DECLARED_FILE" <<'PYEOF'
+import sys
+
+sys.path.insert(0, "scripts/lib")
+import live_declared_changes as ldc
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    declared = ldc.parse_declarations(handle.read())
+
+for table, delta in sorted(ldc.declarations_for(declared, sys.argv[2]).items()):
+    print(f"{table}\t{delta}")
+PYEOF
+
+# ---------------------------------------------------------------------------
+echo ""
 echo "=== 1. THE SNAPSHOT — the counts BEFORE the write ==="
-docker exec -u postgres "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -t -c "
-SELECT 'statements|'||count(*) FROM statements
-UNION ALL SELECT 'claim_citations|'||count(*) FROM claim_citations
-UNION ALL SELECT 'dish_relations|'||count(*) FROM dish_relations
-UNION ALL SELECT 'relation_types|'||count(*) FROM relation_types
-UNION ALL SELECT 'dish_families|'||count(*) FROM dish_families
-UNION ALL SELECT 'dishes|'||count(*) FROM dishes
-UNION ALL SELECT 'sources|'||count(*) FROM sources
-UNION ALL SELECT 'geo_entities|'||count(*) FROM geo_entities
-UNION ALL SELECT 'dish_traditions|'||count(*) FROM dish_traditions
-UNION ALL SELECT 'users|'||count(*) FROM users
-UNION ALL SELECT 'media|'||count(*) FROM media
-UNION ALL SELECT 'dish_names|'||count(*) FROM dish_names
-UNION ALL SELECT 'vocabulary_labels|'||count(*) FROM vocabulary_labels;" \
+#
+# The tables are COUNTED DYNAMICALLY, not from a hand-kept list.
+#
+# The old gate had three hand-kept lists -- the BEFORE query, the AFTER
+# query, and the expected-counts file -- and they had already drifted
+# apart: `relation_types` was in the BEFORE query and NOT in the AFTER
+# query, so its "documented change" exemption checked nothing at all.
+#
+# Enumerating from `pg_class` means a table the gate does not know
+# about is still counted, and a table that does not exist yet is
+# counted as zero -- so a migration that CREATES a table must declare
+# it.
+# The count query, built from the table list.
+TABLES_SQL="$(docker exec -u postgres "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -t -A -c "
+SELECT string_agg(format('SELECT %L||count(*) FROM %I.%I', c.relname, n.nspname, c.relname), ' UNION ALL ')
+FROM pg_class c
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public'
+  AND c.relkind IN ('r','p')
+  AND c.relname NOT IN ('gustale_disposable_database','publish_credential');")"
+
+if [ -z "$TABLES_SQL" ]; then
+  echo "FAILED: the live database has no countable tables." >&2
+  exit 1
+fi
+
+docker exec -u postgres "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -t -A -F'|' -c "$TABLES_SQL" \
   | tee "$SNAPSHOT_FILE"
 
+TABLE_COUNT=$(wc -l < "$SNAPSHOT_FILE")
+echo "  the snapshot holds $TABLE_COUNT table counts"
+if [ "$TABLE_COUNT" -eq 0 ]; then
+  echo "FAILED: the snapshot is empty. A gate that counted nothing checks nothing." >&2
+  exit 1
+fi
+
+# ---------------------------------------------------------------------------
 echo ""
 echo "=== 1b. THE FIXTURE CHECK — the fixtures must NOT be on live ==="
 #
@@ -119,11 +309,19 @@ echo "=== 1b. THE FIXTURE CHECK — the fixtures must NOT be on live ==="
 # rather than trusting the chain.
 #
 # If a fixture row is here, the gate STOPS — before it writes anything.
+#
+# THE CHECK FAILS CLOSED. It used to end in `2>/dev/null || echo "0"`,
+# which reads a QUERY ERROR as "no fixtures" -- so a broken query
+# silently passed the check. An error here is an error, not a zero.
 FIXTURE_ROWS=$(docker exec -u postgres "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -tAc "
   SELECT
     (SELECT count(*) FROM dish_place_associations WHERE provenance = 'atlas_fixture')
-  + (SELECT count(*) FROM statements WHERE qualifiers->>'provenance' = 'atlas_fixture');
-" 2>/dev/null || echo "0")
+    + (SELECT count(*) FROM statements WHERE qualifiers->>'provenance' = 'atlas_fixture');
+")
+if [ -z "$FIXTURE_ROWS" ]; then
+  echo "FAILED: the fixture check did not run. The gate cannot verify the live database." >&2
+  exit 1
+fi
 if [ "$FIXTURE_ROWS" != "0" ]; then
   echo "FAILED: the live database carries $FIXTURE_ROWS FIXTURE row(s)."
   echo "The fixtures are CI/dev only (brief §13) and must never be on live."
@@ -132,269 +330,41 @@ if [ "$FIXTURE_ROWS" != "0" ]; then
 fi
 echo "  the live database carries no fixture row — correct"
 
+# ---------------------------------------------------------------------------
 echo ""
-echo "=== 2. THE ASSERTIONS — what must still be true AFTER the write ==="
-# These are the counts that must NOT change. The migration is additive, so
-# every legacy row count must be identical afterwards. A mismatch aborts
-# and rolls back.
+echo "=== 2. THE DRY RUN — on a COPY, on the TEST Postgres ==="
 #
-# THE EXPECTED COUNTS ARE OVERRIDABLE, so the gate can be exercised
-# against a stand-in in the sandbox. The default is a file written by
-# `record_expected_counts()`, and the production values live in
-# `docs/OPERATIONS-RUNBOOK.md` and in the comments below.
+# The copy is made from a READ-ONLY `pg_dump` of live, and it lives on
+# the DEDICATED TEST POSTGRES (gustale-test-postgres, 127.0.0.1:5434).
+# NEVER on the production cluster.
 #
-# A gate that can only be run against production is a gate that never
-# runs, so the expectation is a file, not a literal.
-COUNTS_FILE="${GUSTALE_LIVE_EXPECTED_COUNTS:-${REPO_ROOT}/scripts/live-expected-counts.txt}"
-if [ ! -f "$COUNTS_FILE" ]; then
-  echo "FAILED: the expected-counts file '$COUNTS_FILE' does not exist." >&2
-  exit 1
-fi
-# The file is `table=count` per line. It is turned into the SQL pairs
-# array below. The table name and the count are validated FIRST, and
-# only then quoted, so the file cannot smuggle in anything but a table
-# name and an integer.
-COUNT_PAIRS=$(awk -F= '
-  /^[[:space:]]*#/ { next }
-  /^[[:space:]]*$/ { next }
-  {
-    t = $1; c = $2
-    gsub(/[[:space:]]/, "", t); gsub(/[[:space:]]/, "", c)
-    if (t !~ /^[a-z_][a-z0-9_]*$/) { print "BAD_TABLE:" t > "/dev/stderr"; exit 1 }
-    if (c !~ /^[0-9]+$/) { print "BAD_COUNT:" c > "/dev/stderr"; exit 1 }
-    # The LAST element carries NO trailing comma: a trailing comma
-    # before "]" is a syntax error in a PostgreSQL array constructor.
-    if (seen) printf ",\n"
-    printf "    ARRAY[%c%s%c, %c%s%c]", 39, t, 39, 39, c, 39
-    seen = 1
-  }
-  END { if (seen) printf "\n" }' "$COUNTS_FILE")
-if [ -z "$COUNT_PAIRS" ]; then
-  echo "FAILED: the expected-counts file '$COUNTS_FILE' is empty." >&2
-  exit 1
-fi
-
-cat > "$ASSERTIONS_FILE" <<SQL
-DO \$\$
-DECLARE
-  n bigint;
-  -- The LEGACY tables. The migration is additive, so every one of these
-  -- counts must be identical afterwards. The NEW tables are checked
-  -- separately, with their own expected values.
-  pairs text[][] := ARRAY[
-$COUNT_PAIRS
-  ];
-  i int;
-  t text;
-  expected text;
-  actual text;
-BEGIN
-  FOR i IN 1..array_length(pairs, 1) LOOP
-    t := pairs[i][1];
-    expected := pairs[i][2];
-    EXECUTE format('SELECT count(*) FROM %I', t) INTO n;
-    actual := n::text;
-    IF actual <> expected THEN
-      RAISE EXCEPTION 'the count of % changed: expected %, found %', t, expected, actual;
-    END IF;
-  END LOOP;
-  RAISE NOTICE 'all % legacy counts are unchanged', array_length(pairs, 1);
-
-  -- The tables the migration ADDS. They start empty and must hold the
-  -- expected number of rows afterwards.
-  IF to_regclass('public.dish_place_associations') IS NOT NULL THEN
-    SELECT count(*) INTO n FROM dish_place_associations;
-    RAISE NOTICE 'dish_place_associations: % rows', n;
-  END IF;
-  IF to_regclass('public.editorial_review_queue') IS NOT NULL THEN
-    SELECT count(*) INTO n FROM editorial_review_queue;
-    RAISE NOTICE 'editorial_review_queue: % rows', n;
-  END IF;
-END \$\$;
-SQL
-docker exec -u postgres -i "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 \
-  -f - < "$ASSERTIONS_FILE" 2>&1 | grep -E "NOTICE|ERROR"
-
-echo ""
-echo "=== 3. APPLY ==="
-set +e
-docker exec -u postgres -i "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 \
-  -f - < "$MIGRATION" 2>&1 | grep -E "NOTICE|ERROR"
-STATUS=${PIPESTATUS[0]}
-set -e
-if [ "$STATUS" -ne 0 ]; then
-  echo "THE MIGRATION FAILED (psql exit $STATUS)."
-  echo "The migration is transactional where it matters; verify the state below before retrying."
-  exit "$STATUS"
-fi
-echo "APPLIED OK"
-
-echo ""
-echo "=== 4. INDEPENDENT VERIFICATION ==="
-echo "--- the legacy counts, read back ---"
-docker exec -u postgres "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -t -c "
-SELECT 'statements|'||count(*) FROM statements
-UNION ALL SELECT 'claim_citations|'||count(*) FROM claim_citations
-UNION ALL SELECT 'dish_relations|'||count(*) FROM dish_relations
-UNION ALL SELECT 'dish_families|'||count(*) FROM dish_families
-UNION ALL SELECT 'dishes|'||count(*) FROM dishes
-UNION ALL SELECT 'sources|'||count(*) FROM sources
-UNION ALL SELECT 'geo_entities|'||count(*) FROM geo_entities
-UNION ALL SELECT 'dish_traditions|'||count(*) FROM dish_traditions
-UNION ALL SELECT 'users|'||count(*) FROM users
-UNION ALL SELECT 'media|'||count(*) FROM media
-UNION ALL SELECT 'dish_names|'||count(*) FROM dish_names
-UNION ALL SELECT 'vocabulary_labels|'||count(*) FROM vocabulary_labels;" \
-  | tee "$AFTER_FILE"
-
-echo ""
-echo "--- the diff against the snapshot ---"
-# `relation_types` is the ONE documented change (ADR-004 §5: the
-# vocabulary goes from 7 rows to 13). It is filtered out here and
-# reported separately, so any OTHER change is still a failure.
-grep -v "relation_types|" "$SNAPSHOT_FILE" > "$SNAP_FILTERED"
-grep -v "relation_types|" "$AFTER_FILE"   > "$AFTER_FILTERED"
-if diff "$SNAP_FILTERED" "$AFTER_FILTERED"; then
-  echo "IDENTICAL: every legacy count except the documented one is unchanged"
-else
-  echo "DIFFERENCE — the migration changed a legacy count. THIS IS A FAILURE."
-  exit 1
-fi
-echo ""
-echo "--- the documented change, verified ---"
-echo "relation_types before: $(grep "relation_types|" "$SNAPSHOT_FILE")"
-echo "relation_types after:  $(grep "relation_types|" "$AFTER_FILE")"
-echo "expected: 7 -> 13 (ADR-004 §5: five historical predicates + often_compared_with + three renames keeping their ids)"
-
-echo ""
-echo "--- the fixture check, again, AFTER the apply ---"
-# The apply must not have created a fixture row. The predicate
-# migration asserts this too, but the gate verifies independently.
-FIXTURE_AFTER=$(docker exec -u postgres "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -tAc "
-  SELECT
-    (SELECT count(*) FROM dish_place_associations WHERE provenance = 'atlas_fixture')
-  + (SELECT count(*) FROM statements WHERE qualifiers->>'provenance' = 'atlas_fixture');
-" 2>/dev/null || echo "0")
-if [ "$FIXTURE_AFTER" != "0" ]; then
-  echo "FAILED: the apply created $FIXTURE_AFTER fixture row(s) on live."
-  echo "The fixtures are CI/dev only (brief §13)."
-  exit 1
-fi
-echo "  still no fixture row — correct"
-
-echo ""
-echo "--- the new objects, verified independently ---"
-docker exec -u postgres "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -c "
-SELECT 'evidence_evidenced' k, count(*) v FROM statements WHERE evidence_status='evidenced'
-UNION ALL SELECT 'evidence_provisional', count(*) FROM statements WHERE evidence_status='provisional'
-UNION ALL SELECT 'evidence_unevidenced', count(*) FROM statements WHERE evidence_status='unevidenced'
-UNION ALL SELECT 'claim_dates', count(*) FROM claim_dates
-UNION ALL SELECT 'dish_place_associations', count(*) FROM dish_place_associations
-UNION ALL SELECT 'dish_identities', count(*) FROM dish_identities
-UNION ALL SELECT 'dish_name_relations', count(*) FROM dish_name_relations
-UNION ALL SELECT 'relation_types', count(*) FROM relation_types;"
-
-echo ""
-echo "--- the constraint tests, NOT on live ---"
+# The migration AND the count check run on the copy FIRST. If either
+# fails there, the gate stops before live is touched at all. This is
+# the rehearsal; the apply in step 3 is the real thing.
 #
-# The constraint tests are NOT run against the live database.
+# The old gate did this in the WRONG ORDER: the copy was taken AFTER
+# the live apply, so the "dry run" ran against an already-migrated
+# database and proved only that the migration was idempotent.
 #
-# They were, and that is how six real associations were deleted:
-#
-#   - the tests' cleanup deletes by DISH, and on live the fixtures ARE
-#     the three reference dishes, which carry the P2 backfill's
-#     associations;
-#   - running the tests against live therefore deleted six rows.
-#
-# The tests belong on a DISPOSABLE COPY. The copy is created, the
-# migration and the tests run there, and the copy is dropped. That is the
-# dry-run step, and it is where the constraints are proved.
-#
-# The live database is verified by READING it — the counts and the new
-# objects — never by writing test rows into it.
-echo "  (the constraint tests run on the dry-run copy, never on live)"
-#
-# THE MARKER. The copy must be marked DISPOSABLE before the constraint
-# tests run on it.
-#
-# The protection is POSITIVE, and the default is deny. The constraint
-# tests refuse to run against a database that does not carry the
-# disposable marker (scripts/mark_disposable_db.sql), so a database
-# that nobody explicitly created for the tests is refused.
-#
-# The first attempt at this was a list of forbidden DATABASE NAMES, and
-# it was wrong: the CI database is named `gustale`, the same as
-# production, because the PostgreSQL service container in ci.yml creates
-# it that way. A name list cannot tell "production" from "a CI database
-# that shares the name", so either the CI run is refused — and the
-# constraint tests never run in CI at all — or production is not
-# protected. There is no correct name list.
-#
-# The same shape as the publish credential (0038): an explicit
-# credential, not a list of forbidden names.
-#
-# THE MARKER IS NEVER APPLIED TO PRODUCTION. This script creates the
-# copy, marks the COPY, and asserts that the LIVE database is UNMARKED
-# — so production cannot be marked by accident.
-#
-# ORDER MATTERS: the copy must EXIST before it can be marked. The mark
-# was previously attempted BEFORE the copy was created, so it always
-# failed on a fresh run with:
-#
-#     FAILED: the copy 'gustale_atlas_gate_copy' could not be marked disposable.
-#
-# The copy is made from the dump the backup already took, so the copy
-# is the same shape as the database the migration is about to touch.
-#
-# THE COPY LIVES ON THE DEDICATED TEST POSTGRES. NOT ON PRODUCTION.
-# ---------------------------------------------------------------------
-# This used to create and drop the copy on `shared-postgres` -- the
-# PRODUCTION cluster -- and the owner's own apply of 0052 on 2026-11-09
-# was done directly with psql precisely BECAUSE this script could not be
-# used: RULES.md forbids a cluster-scoped database statement on the
-# production cluster, because `DROP DATABASE` and `CREATE DATABASE` act
-# on a whole Postgres INSTANCE, not on one database.
-#
-# `shared-postgres` hosts the live `gustale` database AND five other
-# projects' databases (bali, dewata, n8n, scribe). A throwaway database
-# created on it is a hazard for all of them, and one mistyped name is a
-# data-loss event for the live site -- which is exactly what happened on
-# 2026-11-06.
-#
-# The old justification -- "the copy must be on the same cluster to be
-# faithful" -- was wrong, and it is the SAME argument that was removed
-# from `scripts/dryrun-migration.sh`'s exemption in this repo: a
-# `pg_dump | pg_restore` copy is faithful wherever it is restored. The
-# copy does not have to be on the production cluster to be a faithful
-# copy of it.
-#
-# So the copy now runs on `gustale-test-postgres` (127.0.0.1:5434) --
-# a container of its own that nothing else uses -- exactly as the
-# dry-run's copy already does. The migration and the constraint tests
-# both run THERE, and the copy is dropped there.
-#
-# The LIVE database is still touched by this script, but only in three
-# ways, all of them safe by construction:
-#   * a READ-ONLY `pg_dump` snapshot,
-#   * the APPLY itself (the one intended write),
-#   * READ-ONLY verification queries.
-# It is never dropped, never created, and never marked disposable.
-COPY_DB="gustale_atlas_gate_copy"
-
 # shellcheck source=scripts/lib/test_pg.sh
 source "${REPO_ROOT}/scripts/lib/test_pg.sh"
 
 if ! test_pg_status >/dev/null 2>&1; then
-  echo "=== starting the test Postgres for the copy ==="
+  echo "  starting the test Postgres for the copy"
   test_pg_up
 fi
 test_pg_status
 
-# The live snapshot. It is taken INSIDE the production container,
-# because that is where pg_dump lives -- the host has no pg_dump
-# binary -- and then COPIED OUT with `docker cp`. The host and the
-# container do NOT share /tmp, so a plain `cp` from the host cannot
-# move it; `docker cp` is the only thing that works.
+# A per-run copy name. The old gate used a FIXED name, so two runs
+# would collide, and nothing dropped the copy when the gate failed.
+COPY_DB="gustale_atlas_gate_copy_$$"
+
+# The live snapshot, taken INSIDE the production container, because that
+# is where pg_dump lives -- the host has no pg_dump binary -- and then
+# COPIED OUT with `docker cp`. The host and the container do NOT share
+# /tmp, so a plain `cp` from the host cannot move it; `docker cp` is
+# the only thing that works.
+#
 # The container-side name is also per-run, for the same
 # `fs.protected_regular = 2` reason as the host-side scratch files: a
 # fixed /tmp name inside the container can be left behind by an earlier
@@ -417,15 +387,30 @@ test_pg_create "$COPY_DB"
 # The archive is copied INTO the test container, because pg_restore runs
 # inside it.
 docker cp "$HOST_SNAPSHOT" "${TEST_PG_CONTAINER}:${CONTAINER_SNAPSHOT}" >/dev/null
+# The restore's exit code is captured, NOT swallowed. The old gate ended
+# the restore with `>/dev/null 2>&1 || true`, which discarded every
+# error -- so a partial restore (a PostGIS version mismatch, say) gave
+# a rehearsal on a broken database, and the rehearsal would then fail
+# for the wrong reason.
+set +e
 docker exec -u postgres "$TEST_PG_CONTAINER" \
   pg_restore -U "$TEST_PG_ADMIN" -d "$COPY_DB" \
-  --no-owner --no-privileges "$CONTAINER_SNAPSHOT" >/dev/null 2>&1 || true
+  --no-owner --no-privileges "$CONTAINER_SNAPSHOT" > "${GATE_TMP}/restore.log" 2>&1
+RESTORE_RC=$?
+set -e
+if [ "$RESTORE_RC" -ne 0 ]; then
+  echo "FAILED: the copy could not be restored (pg_restore exit $RESTORE_RC)."
+  tail -20 "${GATE_TMP}/restore.log" | sed 's/^/  /'
+  echo "The gate stops here. Live has not been touched."
+  exit 1
+fi
+echo "  the copy is restored on ${TEST_PG_CONTAINER} (port ${TEST_PG_PORT}), db '${COPY_DB}'"
+
 # The grants the API needs.
 test_pg_run "$COPY_DB" \
   -c "GRANT ALL ON SCHEMA public TO gustale;" \
-  -c "GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO gustale;" \
-  -c "GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO gustale;" >/dev/null
-echo "  the copy is restored on ${TEST_PG_CONTAINER} (port ${TEST_PG_PORT}), db '${COPY_DB}'"
+  -c "GRANT ALL ON ALL TABLES IN SCHEMA public TO gustale;" \
+  -c "GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO gustale;" >/dev/null
 
 echo "  marking the copy '$COPY_DB' as disposable"
 test_pg_run "$COPY_DB" -f - < "${REPO_ROOT}/scripts/mark_disposable_db.sql" >/dev/null 2>&1 \
@@ -443,13 +428,283 @@ if [ "$LIVE_MARKED" != "0" ]; then
 fi
 echo "  the live database '$DB' is NOT marked disposable — correct"
 
-# The migration and the constraint tests, both on the COPY -- on the
-# TEST container.
-test_pg_run "$COPY_DB" -f - < "$MIGRATION" >/dev/null 2>&1
-test_pg_run "$COPY_DB" -f - < "${REPO_ROOT}/scripts/test_atlas_schema.sql" 2>&1 | grep -E "ATLAS_SCHEMA_TESTS|ERROR|REFUSED" | tail -3
+# The rehearsal: the migration AND the count check, in ONE transaction,
+# on the copy. This is the SAME script the live apply runs, so a bug in
+# it is caught here rather than on live.
+#
+# The count check is built the same way for both, by a helper, so the
+# rehearsal and the apply cannot drift apart.
+# The count check, as SQL.
+#
+# The check is built by the SAME Python module that decides the rules,
+# so the rehearsal and the live apply cannot drift apart. The counts
+# are taken INSIDE the transaction -- before and after the migration's
+# body -- so a concurrent write to the live database cannot make the
+# check pass or fail by accident.
+#
+# The check is a `DO $do$ ... $do$` block that RAISEs EXCEPTION on any
+# undeclared change or any delta that does not match. With
+# `ON_ERROR_STOP=1`, psql exits non-zero on that exception, and the
+# session ending rolls the transaction back.
+# The counts snapshot, and the count check, as SQL.
+#
+# Both come from the SAME Python module that decides the rules, so the
+# rehearsal and the live apply cannot drift apart.
+build_counts_snapshot_sql() {
+  python3 - <<'PYEOF'
+import sys
 
-# The copy is dropped on the TEST container, where it was created.
+sys.path.insert(0, "scripts/lib")
+import live_declared_changes as ldc
+
+print(ldc.build_counts_snapshot_sql(), end="")
+PYEOF
+}
+
+build_check_sql() {
+  local declared_file="$1"
+  python3 - "$declared_file" <<'PYEOF'
+import sys
+
+sys.path.insert(0, "scripts/lib")
+import live_declared_changes as ldc
+
+declared = {}
+with open(sys.argv[1], encoding="utf-8") as handle:
+    for line in handle:
+        if not line.strip():
+            continue
+        table, delta = line.rstrip("\n").split("\t")
+        declared[table] = int(delta)
+
+print(ldc.build_count_check_sql(declared), end="")
+PYEOF
+}
+
+echo ""
+echo "  --- the rehearsal: the migration and the count check, in one transaction ---"
+#
+# The rehearsal runs the EXACTLY SAME composed transaction as the live
+# apply -- the same snapshot, the same spliced body, the same check --
+# so a failure here is a failure there. The only difference is the
+# database it runs on.
+#
+# The composed file is built once and used for BOTH, so the two cannot
+# drift apart.
+build_apply_sql() {
+  local out_file="$1"
+  {
+    echo "BEGIN;"
+    build_counts_snapshot_sql
+    cat "$SPLICED_FILE"
+    build_check_sql "$DECLARED_FILE"
+    echo "COMMIT;"
+  } > "$out_file"
+}
+
+build_apply_sql "${GATE_TMP}/atlas_live_apply.sql"
+
+set +e
+test_pg_run "$COPY_DB" -v ON_ERROR_STOP=1 -f - < "${GATE_TMP}/atlas_live_apply.sql" > "${GATE_TMP}/rehearsal.log" 2>&1
+REHEARSAL_RC=$?
+set -e
+if [ "$REHEARSAL_RC" -ne 0 ]; then
+  echo "  FAILED: the rehearsal failed (psql exit $REHEARSAL_RC)."
+  tail -25 "${GATE_TMP}/rehearsal.log" | sed 's/^/    /'
+  echo "  The gate stops here. Live has not been touched."
+  exit 1
+fi
+echo "  the migration and the count check both pass on the copy"
+
+# The atlas constraint suite, on the copy. Its output is NOT discarded:
+# the old gate ran it with `>/dev/null 2>&1`, so a dry-run failure was
+# silent. And its "tests passed" marker is ASSERTED, not assumed.
+set +e
+test_pg_run "$COPY_DB" -f - < "${REPO_ROOT}/scripts/test_atlas_schema.sql" \
+  > "${GATE_TMP}/atlas_suite.log" 2>&1
+SUITE_RC=$?
+set -e
+if [ "$SUITE_RC" -ne 0 ] || ! grep -q "ATLAS_SCHEMA_TESTS" "${GATE_TMP}/atlas_suite.log"; then
+  echo "  FAILED: the atlas constraint suite failed on the copy (exit $SUITE_RC)."
+  grep -E "ATLAS_SCHEMA_TESTS|ERROR|REFUSED|FAILED" "${GATE_TMP}/atlas_suite.log" | tail -15 | sed 's/^/    /'
+  echo "  The gate stops here. Live has not been touched."
+  exit 1
+fi
+grep -E "ATLAS_SCHEMA_TESTS" "${GATE_TMP}/atlas_suite.log" | tail -1 | sed 's/^/  /'
+
+# ---------------------------------------------------------------------------
+echo ""
+echo "=== 3. THE APPLY — the migration AND the count check, in ONE transaction ==="
+#
+# THIS IS THE CHANGE THAT MATTERS.
+#
+# The migration's own `BEGIN;`/`COMMIT;` were SPLICED OUT in step 0,
+# and the gate wraps the body itself:
+#
+#     BEGIN;
+#       <the migration's body>
+#       <the count check>
+#     COMMIT;
+#
+# So a failed check -- an undeclared change, or a delta that does not
+# match -- aborts the transaction, and the session ending rolls it
+# back. Live is unchanged.
+#
+# The count check compares the counts taken INSIDE this transaction,
+# before and after the migration's body, against the declared deltas.
+# It is the SAME rule the rehearsal ran, from the SAME module.
+set +e
+docker exec -u postgres -i "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 \
+  -f - < "${GATE_TMP}/atlas_live_apply.sql" > "${GATE_TMP}/apply.log" 2>&1
+APPLY_RC=$?
+set -e
+
+# The counts BEFORE the apply, as the check saw them. They are printed
+# so a receipt shows what the check actually compared.
+echo "--- the counts the check compared ---"
+grep -E "NOTICE:  the count check" "${GATE_TMP}/apply.log" | sed 's/^/  /' || true
+
+# The full output is kept, and two specific strings are fatal: they are
+# the runtime signature of a transaction that was committed or closed
+# before the check ran.
+if grep -q "there is already a transaction in progress" "${GATE_TMP}/apply.log" \
+   || grep -q "there is no transaction in progress" "${GATE_TMP}/apply.log"; then
+  echo "FAILED: the transaction was closed or committed before the check could run."
+  echo "The migration's own transaction control must be spliced out by the gate."
+  grep -E "transaction in progress" "${GATE_TMP}/apply.log" | sed 's/^/  /'
+  exit 1
+fi
+
+if [ "$APPLY_RC" -ne 0 ]; then
+  echo "THE MIGRATION WAS REFUSED (psql exit $APPLY_RC)."
+  echo ""
+  echo "--- the count check's own findings ---"
+  grep -E "NOTICE|ERROR" "${GATE_TMP}/apply.log" | tail -20 | sed 's/^/  /'
+  echo ""
+  echo "The migration and the count check ran in ONE transaction, so this was"
+  echo "ROLLED BACK: live is unchanged. Re-read the counts below to confirm."
+  exit "$APPLY_RC"
+fi
+echo "APPLIED OK — the migration and the count check both succeeded, and the"
+echo "transaction was committed."
+
+echo ""
+echo "--- the counts, read back ---"
+grep -E "NOTICE" "${GATE_TMP}/apply.log" | tail -12 | sed 's/^/  /'
+
+# ---------------------------------------------------------------------------
+echo ""
+echo "=== 4. INDEPENDENT VERIFICATION ==="
+echo "--- the counts, read back on a SEPARATE connection ---"
+#
+# The check ran inside the transaction. This reads the counts back
+# afterwards, on a new connection, and compares them with the declared
+# deltas -- so a bug in the check itself cannot hide a change.
+docker exec -u postgres "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -t -A -F'|' -c "$TABLES_SQL" \
+  | tee "$AFTER_FILE"
+
+AFTER_COUNT=$(wc -l < "$AFTER_FILE")
+if [ "$AFTER_COUNT" -ne "$TABLE_COUNT" ]; then
+  echo "FAILED: the verification read $AFTER_COUNT tables; the snapshot read $TABLE_COUNT."
+  echo "A table appeared or vanished during the apply. That is not a change the"
+  echo "gate can accept, and it was not declared."
+  exit 1
+fi
+
+echo ""
+echo "--- the diff against the snapshot ---"
+# The declared tables are EXPECTED to differ. Every other table must be
+# IDENTICAL. The check is done by the same module that ran inside the
+# transaction, so the two cannot disagree.
+set +e
+python3 - "$SNAPSHOT_FILE" "$AFTER_FILE" "$DECLARED_FILE" <<'PYEOF'
+import sys
+
+sys.path.insert(0, "scripts/lib")
+import live_declared_changes as ldc
+
+
+def read_counts(path):
+    counts = {}
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if not line or "|" not in line:
+                continue
+            table, count = line.split("|", 1)
+            try:
+                counts[table] = int(count)
+            except ValueError:
+                continue
+    return counts
+
+
+snapshot, after, declared_file = sys.argv[1], sys.argv[2], sys.argv[3]
+
+declared = {}
+with open(declared_file, encoding="utf-8") as handle:
+    for line in handle:
+        if not line.strip():
+            continue
+        table, delta = line.rstrip("\n").split("\t")
+        declared[table] = int(delta)
+
+findings = ldc.check_counts(read_counts(snapshot), read_counts(after), declared)
+if findings:
+    print("DIFFERENCE — the migration changed a table count it did not declare.")
+    for finding in findings:
+        print(f"  {finding}")
+    sys.exit(1)
+
+print("IDENTICAL: every table count except the declared ones is unchanged")
+for table, delta in sorted(declared.items()):
+    print(f"  declared: {table} {delta:+d}")
+PYEOF
+DIFF_RC=$?
+set -e
+if [ "$DIFF_RC" -ne 0 ]; then
+  echo ""
+  echo "FAILED: the independent verification found a change the migration did"
+  echo "not declare. The apply is not a valid state; restore from the backup."
+  exit 1
+fi
+
+echo ""
+echo "--- the fixture check, again, AFTER the apply ---"
+# The apply must not have created a fixture row. The predicate
+# migration asserts this too, but the gate verifies independently.
+FIXTURE_AFTER=$(docker exec -u postgres "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -tAc "
+  SELECT
+    (SELECT count(*) FROM dish_place_associations WHERE provenance = 'atlas_fixture')
+    + (SELECT count(*) FROM statements WHERE qualifiers->>'provenance' = 'atlas_fixture');
+")
+if [ -z "$FIXTURE_AFTER" ]; then
+  echo "FAILED: the post-apply fixture check did not run." >&2
+  exit 1
+fi
+if [ "$FIXTURE_AFTER" != "0" ]; then
+  echo "FAILED: the apply created $FIXTURE_AFTER fixture row(s) on live."
+  echo "The fixtures are CI/dev only (brief §13)."
+  exit 1
+fi
+echo "  still no fixture row — correct"
+
+echo ""
+echo "--- the new objects, verified independently ---"
+docker exec -u postgres "$PROD_PG_CONTAINER" psql -U postgres -d "$DB" -c "
+SELECT 'evidence_evidenced' k, count(*) v FROM statements WHERE evidence_status='evidenced'
+UNION ALL SELECT 'evidence_provisional', count(*) FROM statements WHERE evidence_status='provisional'
+UNION ALL SELECT 'evidence_unevidenced', count(*) FROM statements WHERE evidence_status='unevidenced'
+UNION ALL SELECT 'claim_dates', count(*) FROM claim_dates
+UNION ALL SELECT 'dish_place_associations', count(*) FROM dish_place_associations
+UNION ALL SELECT 'dish_identities', count(*) FROM dish_identities
+UNION ALL SELECT 'dish_name_relations', count(*) FROM dish_name_relations
+UNION ALL SELECT 'relation_types', count(*) FROM relation_types;"
+
+# The copy is dropped on the TEST container, where it was created. The
+# EXIT trap drops it too, if the gate fails part-way.
 test_pg_drop "$COPY_DB"
+COPY_DB=""
 
 echo ""
 echo "LIVE_MIGRATION_OK=1"
