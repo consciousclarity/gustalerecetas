@@ -496,17 +496,22 @@ jobs:
         # DO NOT add `continue-on-error: true` here; that flag is what
         # made the previous stub gate silently invisible for months.
 
-      # The migration list is written down twice — once in this workflow
-      # and once in scripts/ci-migration-chain.sh — and the Nightly runs
-      # the script. Two copies of one thing drift, and they HAD drifted:
-      # 0034 was in the script and missing here, and 0035 was in
-      # neither. A migration that is not applied is a schema that does
-      # not exist, and the route that reads it returns 500.
+      # The migration list is written down ONCE, in
+      # db/migrations/MANIFEST.toml, and this workflow, the Nightly and
+      # the local reproduction all read it. They used to be written down
+      # three times and they HAD drifted: 0034 was in the chain script
+      # and missing here, and 0035 was in neither. A migration that is
+      # not applied is a schema that does not exist, and the route that
+      # reads it returns 500.
       #
-      # This check makes the two lists agree, so the next migration
-      # cannot be added to one and forgotten in the other.
-      - name: Validate the CI migration chain
-        run: python3 scripts/validate-ci-migration-chain.py
+      # With one list there is nothing to drift. These two checks make
+      # sure the one list is COMPLETE — that every migration file on
+      # disk is in it — and that the checker can still fail when it
+      # should.
+      - name: Validate the migration manifest
+        run: |
+          python3 scripts/validate-migration-manifest.py
+          python3 scripts/test-validate-migration-manifest.py
 
       # The live database must be reachable ONLY by an explicit,
       # per-invocation opt-in. This check fails the build if any
@@ -1135,22 +1140,21 @@ jobs:
           #
           # The GUS-242 data migrations (0015-0019) run AFTER the seed
           # steps below, because they act on the seeded catalog.
-          gus_files=(
-            db/migrations/gus-014-pilot-dimensions.sql
-            db/migrations/gus-014-technique-fallback.sql
-            db/migrations/gus-224-relations-option-b.sql
-            db/migrations/gus-227-preparation-method-names.sql
-            db/migrations/gus-238-journey-editorial-fields.sql
-            db/migrations/gus-243-dish-depth-tables.sql
-            db/migrations/gus-244-journey-sources-required.sql
-            db/migrations/gus-242-seed-countries.sql
-            db/migrations/gus-242-seed-country-names.sql
-            db/migrations/gus-242-seed-cuisines.sql
-            db/migrations/gus-242-seed-regions.sql
-            db/migrations/gus-014-118-dimensions.sql
-            db/migrations/gus-014-broadened-families.sql
-            db/migrations/gus-014-broadened-family-corrections.sql
-          )
+          # The GUS-xxx chain, in dependency order. The list comes from
+          # db/migrations/MANIFEST.toml -- the ONE list, shared with
+          # scripts/ci-migration-chain.sh and scripts/repro-ci-db.sh. They
+          # used to be written down here AND in those two, and the three
+          # drifted: 0034 was in the chain script and missing here, and
+          # 0035 was in neither.
+          #
+          # The GUS-242 data migrations (0015-0019) run AFTER the seed
+          # steps below, because they act on the seeded catalog.
+          mapfile -t gus_files < <(python3 scripts/read-migration-manifest.py --phase schema)
+          if [ "${#gus_files[@]}" -eq 0 ]; then
+            echo "The migration manifest produced an empty schema list" >&2
+            exit 1
+          fi
+
           for f in "${gus_files[@]}"; do
             if ! git ls-files --error-unmatch "$f" >/dev/null 2>&1; then
               echo "Missing committed migration $f" >&2
@@ -1254,27 +1258,30 @@ jobs:
           # schema-prep adds the `definition`/`source` columns on
           # dish_traditions that the 0016 and 0019 migrations write.
           set -euo pipefail
-          data_migrations=(
-            db/migrations/gus-241-taxonomy-and-unset-dimensions.sql
-            db/migrations/gus-242-schema-prep.sql
-            db/migrations/0015_gus242_resync.sql
-            db/migrations/0016_gus242_cuisines.sql
-            db/migrations/0017_gus242_cuisine_corrections.sql
-            db/migrations/0018_gus242_vocab_1f.sql
-            db/migrations/0019_gus242_traditions_1e.sql
-            db/migrations/0020_gus242_ingredient_categories.sql
-            db/migrations/0021_adr003_vocabulary_labels.sql
-            db/migrations/0022_adr003_vocabulary_labels.sql
-            db/migrations/0023_adr003_dish_names.sql
-            db/migrations/0024_adr003_dish_names_data.sql
-            db/migrations/0025_adr002_description_sentences.sql
-            db/migrations/0026_adr003_sentence_translations.sql
-            db/migrations/0027_adr002_claims_model.sql
-            db/migrations/0028_adr003_translation_cleanup.sql
-            db/migrations/0029_adr003_cjk_script_cleanup.sql
-            db/migrations/0030_adr003_clear_test_residue.sql
-            db/migrations/0031_pool_a_review_sample.sql
-          )
+          # The GUS-242 data migrations come from
+          # db/migrations/MANIFEST.toml -- the ONE list, shared with
+          # scripts/ci-migration-chain.sh and scripts/repro-ci-db.sh. They
+          # used to be written down here AND in those two, and the three
+          # drifted: 0034 was in the chain script and missing here, and
+          # 0035 was in neither.
+          #
+          # These act on the seeded catalog, so they run AFTER the seed.
+          # Each one guards itself on the presence of the data it acts on
+          # and skips cleanly when that data is absent — which is the
+          # case for the smaller ephemeral seed CI builds. See the CI
+          # GUARD block at the top of each file.
+          #
+          # gus-241 and gus-242-schema-prep come first here: 241 adds the
+          # `provenance` column that schema-prep's check reads, and
+          # schema-prep adds the `definition`/`source` columns on
+          # dish_traditions that the 0016 and 0019 migrations write.
+          set -euo pipefail
+          mapfile -t data_migrations < <(python3 scripts/read-migration-manifest.py --phase data)
+          if [ "${#data_migrations[@]}" -eq 0 ]; then
+            echo "The migration manifest produced an empty data list" >&2
+            exit 1
+          fi
+
           # 0032 is NOT in this list. It asserts that every published
           # dish has a 'short' description sentence, which is only true
           # once the sentences exist — so it runs after the sentence
@@ -1881,6 +1888,25 @@ jobs:
             -f db/migrations/0063_record_0061_in_the_ledger.sql 2>&1 | tee /tmp/m0063.log
           bash scripts/check-ci-markers.sh "the 0063 ledger row" "GUS_LEDGER_0061_OK" /tmp/m0063.log
 
+      # ── 0064: reconcile the ledger ─────────────────────────────────────
+      #
+      # It repairs the ledger rows that 0061, 0062 and 0063 could not
+      # write themselves, renames the row whose name does not match its
+      # file, and removes the row for the migration number that no longer
+      # exists. It writes ONLY `public.gus_migrations_applied` -- no
+      # domain row -- so nothing else can move.
+      #
+      # It was merged into main by PR #277 but was never added to the
+      # migration lists, so no CI database, no nightly database and no
+      # local database ran it. It runs here, right after 0063, which is
+      # the migration whose row it repairs. It is idempotent: every
+      # insert is guarded and the renames are conditional.
+      - name: Apply the 0064 ledger reconciliation
+        run: |
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/0064_reconcile_the_ledger.sql 2>&1 | tee /tmp/m0064.log
+          bash scripts/check-ci-markers.sh "the 0064 ledger reconciliation" "GUS_LEDGER_0064_OK" /tmp/m0064.log
+
       # ── 0065: D4, the recipe content model ─────────────────────────────
       #
       # Widens the `recipe_sentences.field` CHECK with six more values and
@@ -1889,9 +1915,9 @@ jobs:
       # until the writer fills it -- so a recipe written before this
       # migration keeps rendering from the scalar columns alone.
       #
-      # It is numbered 0065, not 0064: 0064 is the ledger reconciliation
-      # on the branch `db/0064-reconcile-the-ledger`, which is not merged
-      # yet. Two migrations must never share a number.
+      # It is numbered 0065, not 0064: 0064 is the ledger reconciliation,
+      # which runs just above it. Two migrations must never share a
+      # number.
       #
       # It is HERE, and not further down, because it has to run after 0063
       # and before the per-dish backfill assertions: the backfill gate
@@ -2077,10 +2103,10 @@ jobs:
       # sentences (0025 and the population), the names (0023/0024), the
       # dimensions (gus-241) and the claims model (0027) all have to be
       # in place before it moves anything, and the merged result has to
-      # survive the whole chain. The same order is in
-      # scripts/ci-migration-chain.sh and scripts/repro-ci-db.sh; the
-      # three lists have to agree or scripts/validate-ci-migration-chain.py
-      # fails.
+      # survive the whole chain. The order comes from
+      # db/migrations/MANIFEST.toml, which this workflow, the Nightly
+      # and scripts/repro-ci-db.sh all read; there is one list, so there
+      # is nothing to drift.
       #
       # ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO.
       #
@@ -2112,9 +2138,9 @@ jobs:
       # It comes LAST, after gus-245, because it is a DATA migration over
       # one dish: the pilot's dish and the sources it cites have to be in
       # place, and the depth tables have to exist, before it can write.
-      # The same order is in scripts/ci-migration-chain.sh and
-      # scripts/repro-ci-db.sh; the three lists have to agree or
-      # scripts/validate-ci-migration-chain.py fails.
+      # The order comes from db/migrations/MANIFEST.toml, which this
+      # workflow, the Nightly and scripts/repro-ci-db.sh all read; there
+      # is one list, so there is nothing to drift.
       #
       # ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO.
       #
@@ -2429,7 +2455,7 @@ jobs:
     # DUPLICATE build on the pull request, not the build that ships.
     # That is the whole point: the PR's build was a preview of the
     # image the push was going to build anyway.
-    if: needs.changes.outputs.docs_only != 'true' && (github.event_name == 'push' || needs.changes.outputs.needs_api_image == 'true')
+    if: needs.changes.outputs.docs_only != 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.changes.outputs.needs_api_image == 'true')
     steps:
       - uses: actions/checkout@v4
 
