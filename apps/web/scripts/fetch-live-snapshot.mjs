@@ -42,10 +42,25 @@
  *   GET /api/dishes/<slug>                every dish detail
  *   GET /api/dishes/<slug>/journey        every dish's journey
  *   GET /api/dishes/<slug>/atlas          every dish's associations
+ *   GET /api/dishes/<slug>/depth          every dish's depth sections
  *
  * The per-dish fetches are the only remaining fan-out. They run with a
  * bounded concurrency so they finish in seconds instead of minutes, and
  * detail and journey responses are cached against the dish's `updatedAt`.
+ *
+ * THE DEPTH FETCH FAILS CLOSED
+ * ------------------------------
+ * `/api/dishes/<slug>/depth` is NOT optional. It is the five depth
+ * sections -- culture, venues, the name trail, the stories and the
+ * anatomy -- and the dish page renders them from it. The mock had no
+ * route for it, so every dish's depth fetch 404'd, the page logged "the
+ * depth sections will not render", and the build SUCCEEDED with every
+ * depth section silently missing from every dish.
+ *
+ * A missing depth section is not an error the page can detect: the page
+ * cannot tell "this dish has no depth" from "the fetch failed". So the
+ * fetcher must not turn a failed depth fetch into an empty one. A depth
+ * fetch that fails stops the run.
  *
  * USAGE
  * -----
@@ -508,6 +523,49 @@ const atlas = Object.fromEntries(
 );
 log(`  ${Object.keys(atlas).length} atlases captured out of ${targets.length}`);
 
+// ── 5b. the per-dish DEPTH ────────────────────────────────────────────────
+//
+// The five depth sections: culture, venues, the name trail, the stories
+// and the anatomy. The dish page renders them, and it renders NOTHING
+// when this fetch is missing -- the page logs "the depth sections will
+// not render" and carries on.
+//
+// That is why this fetch FAILS CLOSED. The page cannot tell "this dish
+// has no depth" from "the fetch failed", so an empty depth section is
+// indistinguishable from a broken one. If the API's depth route is
+// broken -- the `b44983c` deploy returned HTTP 500 on every dish with a
+// venue row, because the live `dish_venues` table had no `confidence`
+// column -- then a fetch that swallowed the error would bake a site
+// with every depth section missing and report success.
+//
+// So a depth fetch that fails STOPS THE RUN.
+//
+// Note the difference from the atlas fetch above, which tolerates a
+// failure: the atlas is a set of concepts that a dish may genuinely not
+// have, and the mock answers 404 for a dish with no atlas row. The depth
+// route answers 200 with EMPTY sections for a dish that has no depth --
+// so a 404 or a 5xx from it is a broken API, not an empty dish.
+log(`fetching ${targets.length} dish depths (concurrency ${CONCURRENCY})`);
+const depthRows = await pool(targets, CONCURRENCY, async (slug) => {
+  try {
+    return await get(`/api/dishes/${encodeURIComponent(slug)}/depth`);
+  } catch (err) {
+    throw new Error(
+      `[snapshot] the depth fetch for "${slug}" failed: ${err.message}\n` +
+        `[snapshot] the depth sections -- culture, venues, the name trail, ` +
+        `the stories, the anatomy -- are NOT optional, and the page cannot ` +
+        `tell a missing depth section from a failed fetch. The API's depth ` +
+        `route is broken, so baking this site would ship every dish with ` +
+        `every depth section silently missing. Stopping here instead.`,
+      { cause: err },
+    );
+  }
+});
+const depth = Object.fromEntries(
+  targets.map((slug, i) => [slug, depthRows[i]]).filter(([, row]) => row),
+);
+log(`  ${Object.keys(depth).length} depths captured out of ${targets.length}`);
+
 // ── 6. write it in the mock's shape ────────────────────────────────────────
 const snapshot = {
   generatedFrom: `${API} (live snapshot, ${list.length} published dishes, captured ${new Date().toISOString()})`,
@@ -515,6 +573,10 @@ const snapshot = {
   map: blobs.map ?? { dishes: [], count: 0 },
   details,
   atlas,
+  // The five depth sections per dish. The mock serves them at
+  // /api/dishes/<slug>/depth. The dish page renders them, and it renders
+  // nothing at all when they are missing -- so this is NOT optional.
+  depth,
   counts: blobs.counts ?? {},
   places: blobs.places ?? { places: [], count: 0 },
   connections: blobs.connections ?? { list: null, details: {} },

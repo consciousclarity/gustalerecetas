@@ -596,6 +596,31 @@ jobs:
       - name: The snapshot fetcher fails closed on a broken API
         run: node apps/web/scripts/test-fetch-live-snapshot-fail-closed.mjs
 
+      # The DEPTH sections, and the depth route's failure mode.
+      #
+      # `/api/dishes/<slug>/depth` is the five depth sections: culture,
+      # venues, the name trail, the stories and the anatomy. The dish
+      # page renders them -- and renders NOTHING when the fetch fails,
+      # so the page cannot tell "this dish has no depth" from "the
+      # fetch failed".
+      #
+      # The fetcher never fetched the depth, and the mock never served
+      # it. So every dish's depth fetch 404'd, the page logged "the
+      # depth sections will not render", and the build SUCCEEDED: the
+      # b44983c deploy baked 16,349 pages with every depth section
+      # missing from every dish, and reported success.
+      #
+      # Two tests. The first: the fetcher captures the depth sections
+      # into the snapshot, and FAILS CLOSED when the depth route is
+      # broken -- a 5xx or a 404 -- instead of baking a site with no
+      # depth and calling it green. The second: the mock serves the
+      # depth from the snapshot, and its route does not shadow the
+      # dish detail route.
+      - name: The snapshot fetcher captures the depth sections, and fails closed on them
+        run: node apps/web/scripts/test-snapshot-depth.mjs
+      - name: The mock serves the depth sections from the snapshot
+        run: node --test apps/web/scripts/test-mock-depth-route.mjs
+
       # The `live` build path must fail closed too.
       #
       # The snapshot fetcher's guard (above) covers the snapshot path.
