@@ -361,6 +361,18 @@ const DETAILS = DATA.details ?? {};
 // alongside the dish details. The atlas route is a DIFFERENT path from
 // the dish detail, so it needs its own capture and its own store.
 const ATLAS = DATA.atlas ?? {};
+// The DEPTH data — the five depth sections per dish: culture, venues,
+// the name trail, the stories and the anatomy.
+//
+// It needs its own capture and its own store for the same reason the
+// atlas does: the depth route is a DIFFERENT path from the dish detail.
+//
+// The depth sections are NOT optional. The dish page renders them, and
+// when the fetch fails it renders NOTHING and carries on -- so a missing
+// depth block is indistinguishable from a dish that has no depth. The
+// fetcher therefore fails closed on a broken depth route, and the mock
+// serves what the snapshot carries.
+const DEPTH = DATA.depth ?? {};
 // The DEFINED COUNTS — the site-wide numbers, each with its definition.
 //
 // THE COUNTS ARE DERIVED, NOT COPIED.
@@ -1050,6 +1062,33 @@ const server = http.createServer((req, res) => {
     };
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(journey));
+    return;
+  }
+
+  // GET /api/dishes/:slug/depth — the five depth sections.
+  //
+  // culture, venues, the name trail, the stories and the anatomy. The
+  // dish page renders these and renders NOTHING when the fetch fails,
+  // so the snapshot carries them per dish and this route serves them.
+  //
+  // The route is registered BEFORE the /api/dishes/:slug route, which
+  // matches /api/dishes/<slug> exactly and would otherwise shadow it.
+  const depthMatch = url.pathname.match(/^\/api\/dishes\/([^/]+)\/depth$/);
+  if (depthMatch && req.method === "GET") {
+    const slug = decodeURIComponent(depthMatch[1]);
+    const body = DEPTH[slug];
+    if (!body) {
+      res.writeHead(404, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          error: "Not found",
+          message: `No depth data for "${slug}"`,
+        }),
+      );
+      return;
+    }
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify(body));
     return;
   }
 
