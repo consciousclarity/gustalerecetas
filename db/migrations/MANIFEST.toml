@@ -1,0 +1,383 @@
+# The canonical order in which the database migrations are applied.
+#
+# ONE list. `.github/workflows/ci.yml`, `scripts/ci-migration-chain.sh` and
+# `scripts/repro-ci-db.sh` all read this file instead of each carrying its
+# own copy of the list.
+#
+# WHY
+#
+# The list used to be written down three times -- 78 paths in ci.yml, 78 in
+# the chain script, 78 in the repro script -- and the three were kept in
+# sync by a person editing all three in the same commit. `scripts/
+# validate-ci-migration-chain.py` existed only to catch the drift, and it
+# HAD to: `0034_gus242_fix_corrupted_tradition.sql` was in the chain script
+# and missing from ci.yml, and `0035_categories_kind.sql` was in neither.
+#
+# A migration that is not applied is a schema that does not exist, and the
+# route that reads it returns 500 -- which is exactly what happened to
+# `GET /api/dishes` with `categories.kind`.
+#
+# With one list there is nothing to drift, and the validator becomes a
+# manifest checker instead of a three-way comparator.
+#
+# THE ORDER IS THE POINT
+#
+# The order below is the order the migrations are applied in, and it is not
+# interchangeable: 0040 creates the publication predicate that gus-238b
+# replaces, 0037 creates the rows that 0044 queues, and the GUS-242 data
+# migrations run after the seed they read. A migration added to the wrong
+# place fails in a way that looks like a schema bug.
+#
+# `scripts/read-migration-manifest.py` prints the paths in this order.
+#
+# HOW TO ADD A MIGRATION
+#
+# 1. Write `db/migrations/<name>.sql`.
+# 2. Add one `[[migration]]` block here, in the position it must run.
+# 3. Run `python3 scripts/validate-migration-manifest.py`.
+#
+# The validator refuses a migration file that is not in this manifest, a
+# manifest entry with no file, and an entry listed twice.
+
+# The schema and taxonomy migrations that run before anything else. These
+# create the tables the later migrations read and write.
+[[migration]]
+file = "db/migrations/gus-014-pilot-dimensions.sql"
+phase = "schema"
+
+[[migration]]
+file = "db/migrations/gus-014-technique-fallback.sql"
+phase = "schema"
+
+[[migration]]
+file = "db/migrations/gus-224-relations-option-b.sql"
+phase = "schema"
+
+[[migration]]
+file = "db/migrations/gus-227-preparation-method-names.sql"
+phase = "schema"
+
+[[migration]]
+file = "db/migrations/gus-238-journey-editorial-fields.sql"
+phase = "schema"
+
+[[migration]]
+file = "db/migrations/gus-243-dish-depth-tables.sql"
+phase = "schema"
+
+[[migration]]
+file = "db/migrations/gus-244-journey-sources-required.sql"
+phase = "schema"
+
+[[migration]]
+file = "db/migrations/gus-242-seed-countries.sql"
+phase = "schema"
+
+[[migration]]
+file = "db/migrations/gus-242-seed-country-names.sql"
+phase = "schema"
+
+[[migration]]
+file = "db/migrations/gus-242-seed-cuisines.sql"
+phase = "schema"
+
+[[migration]]
+file = "db/migrations/gus-242-seed-regions.sql"
+phase = "schema"
+
+[[migration]]
+file = "db/migrations/gus-014-118-dimensions.sql"
+phase = "schema"
+
+[[migration]]
+file = "db/migrations/gus-014-broadened-families.sql"
+phase = "schema"
+
+[[migration]]
+file = "db/migrations/gus-014-broadened-family-corrections.sql"
+phase = "schema"
+
+# The GUS-242 data migrations. These run AFTER the seed above, because they
+# read it -- a taxonomy that is not seeded yet has nothing to resync.
+[[migration]]
+file = "db/migrations/gus-241-taxonomy-and-unset-dimensions.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/gus-242-schema-prep.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0015_gus242_resync.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0016_gus242_cuisines.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0017_gus242_cuisine_corrections.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0018_gus242_vocab_1f.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0019_gus242_traditions_1e.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0020_gus242_ingredient_categories.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0021_adr003_vocabulary_labels.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0022_adr003_vocabulary_labels.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0023_adr003_dish_names.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0024_adr003_dish_names_data.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0025_adr002_description_sentences.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0026_adr003_sentence_translations.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0027_adr002_claims_model.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0028_adr003_translation_cleanup.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0029_adr003_cjk_script_cleanup.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0030_adr003_clear_test_residue.sql"
+phase = "data"
+
+[[migration]]
+file = "db/migrations/0031_pool_a_review_sample.sql"
+phase = "data"
+
+# The numbered chain. Each of these runs on its own, in this order.
+#
+# 0032 runs on its own because it asserts that every published dish has a
+# 'short' description sentence, which is only true once the sentences
+# exist. Inside the list above it failed in CI with "3 published dishes
+# have no short description sentence": correct behaviour, wrong moment.
+[[migration]]
+file = "db/migrations/0032_gus239_archive_dish_translations.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0033_gus239_english_names.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0034_gus242_fix_corrupted_tradition.sql"
+phase = "chain"
+
+# 0035 restores `categories.kind` -- a column that was in the LIVE database
+# since 2026-06-25 but in no committed migration. Without it,
+# `GET /api/dishes` returns 500 on a database built from the committed
+# chain, because the query reads `c.kind`.
+[[migration]]
+file = "db/migrations/0035_categories_kind.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0036_atlas_schema.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0037_atlas_backfill.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0038_publish_credential.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0039_journey_place_queue.sql"
+phase = "chain"
+
+# 0040 creates the publication predicate. gus-238b REPLACES it, so it comes
+# after -- and 238b/238c are not in the schema phase above.
+[[migration]]
+file = "db/migrations/0040_atlas_publication_predicate.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-238b-association-review-visibility.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-238c-constraint-idempotence-and-ledger.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0041_credential_role_separation.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0042_credential_trigger_revocation.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0043_taxonomy_canonicalisation.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0044_not_a_dish_queue.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0045_credential_guard_comment.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0046_source_candidates.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0047_publish_credential_session_binding.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0048_bot_credential_guard.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0049_content_type.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0050_association_review_ledger.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0051_family_classification.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0052_recipes_schema.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0053_recipes_published_view.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0054_ingredient_category_fk.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0055_sourcing_availability.sql"
+phase = "chain"
+
+# 0059 runs before 0058 -- the descriptions are written first, and 0058
+# marks the families as listed. The order looks like a typo and is not.
+[[migration]]
+file = "db/migrations/0059_dish_families_descriptions.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0058_dish_families_listed.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0060_legacy_associations_published.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0061_ingredient_aliases.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0062_ingredients_sourcing_vocabulary.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0063_record_0061_in_the_ledger.sql"
+phase = "chain"
+
+# 0064 RECONCILES THE LEDGER. It writes ONLY `public.gus_migrations_applied`
+# -- it reads the domain tables to count rows, and writes no domain row.
+#
+# It was merged into main by PR #277 but was never added to the migration
+# lists, so no CI database, no nightly database and no local database ever
+# ran it. The lists' own comments said "0064 is on a branch that is not
+# merged yet", which stopped being true when #277 merged.
+#
+# It runs after 0063, which is the migration whose row it repairs.
+[[migration]]
+file = "db/migrations/0064_reconcile_the_ledger.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0065_recipe_layout_and_sentence_fields.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0066_c2_content_batch.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0067_relation_slug_normalisation.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0068_original_wording_content_batch.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0069_rename_the_0067_ledger_row.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0070_media_rights_fields.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0071_atlas_publication_batch.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/0072_media_rights_declarations.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-245-dish-duplicate-merges.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-246-chongqing-hot-pot-depth.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-247-chongqing-hot-pot-anatomy.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-249-chongqing-hot-pot-places.sql"
+phase = "chain"

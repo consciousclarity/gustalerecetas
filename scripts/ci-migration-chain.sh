@@ -60,44 +60,35 @@ while IFS= read -r f; do DRIZZLE_FILES+=("$f"); done < <(
   git ls-files 'packages/db/drizzle/*.sql' | sort
 )
 
-GUS_FILES=(
-  db/migrations/gus-014-pilot-dimensions.sql
-  db/migrations/gus-014-technique-fallback.sql
-  db/migrations/gus-224-relations-option-b.sql
-  db/migrations/gus-227-preparation-method-names.sql
-  db/migrations/gus-238-journey-editorial-fields.sql
-  db/migrations/gus-243-dish-depth-tables.sql
-  db/migrations/gus-244-journey-sources-required.sql
-  db/migrations/gus-242-seed-countries.sql
-  db/migrations/gus-242-seed-country-names.sql
-  db/migrations/gus-242-seed-cuisines.sql
-  db/migrations/gus-242-seed-regions.sql
-  db/migrations/gus-014-118-dimensions.sql
-  db/migrations/gus-014-broadened-families.sql
-  db/migrations/gus-014-broadened-family-corrections.sql
+# The migration lists come from db/migrations/MANIFEST.toml -- the ONE
+# list. They used to be written down here AND in ci.yml AND in
+# scripts/repro-ci-db.sh, and the three drifted: 0034 was in this script
+# and missing from ci.yml, and 0035 was in neither.
+#
+# Read them from the manifest:
+#
+#   schema  -- the tables the later migrations read and write
+#   data    -- the GUS-242 data migrations, which run AFTER the seed
+#              because they read it
+#
+# The `chain` phase is applied one migration at a time further down, with
+# its own proofs between them, so it is not read here.
+MANIFEST_READER=scripts/read-migration-manifest.py
+
+GUS_FILES=()
+while IFS= read -r f; do GUS_FILES+=("$f"); done < <(
+  python3 "$MANIFEST_READER" --phase schema
 )
 
-DATA_MIGRATIONS=(
-  db/migrations/gus-241-taxonomy-and-unset-dimensions.sql
-  db/migrations/gus-242-schema-prep.sql
-  db/migrations/0015_gus242_resync.sql
-  db/migrations/0016_gus242_cuisines.sql
-  db/migrations/0017_gus242_cuisine_corrections.sql
-  db/migrations/0018_gus242_vocab_1f.sql
-  db/migrations/0019_gus242_traditions_1e.sql
-  db/migrations/0020_gus242_ingredient_categories.sql
-  db/migrations/0021_adr003_vocabulary_labels.sql
-  db/migrations/0022_adr003_vocabulary_labels.sql
-  db/migrations/0023_adr003_dish_names.sql
-  db/migrations/0024_adr003_dish_names_data.sql
-  db/migrations/0025_adr002_description_sentences.sql
-  db/migrations/0026_adr003_sentence_translations.sql
-  db/migrations/0027_adr002_claims_model.sql
-  db/migrations/0028_adr003_translation_cleanup.sql
-  db/migrations/0029_adr003_cjk_script_cleanup.sql
-  db/migrations/0030_adr003_clear_test_residue.sql
-  db/migrations/0031_pool_a_review_sample.sql
+DATA_MIGRATIONS=()
+while IFS= read -r f; do DATA_MIGRATIONS+=("$f"); done < <(
+  python3 "$MANIFEST_READER" --phase data
 )
+
+if [ ${#GUS_FILES[@]} -eq 0 ] || [ ${#DATA_MIGRATIONS[@]} -eq 0 ]; then
+  echo "FAILED: the migration manifest produced an empty list"
+  exit 1
+fi
 
 # 0032 is run SEPARATELY, after the sentence population below, because
 # it asserts that every published dish has a 'short' description
@@ -323,6 +314,19 @@ MIGRATION_0060=db/migrations/0060_legacy_associations_published.sql
 # chain (and 0063 creates it with IF NOT EXISTS so it is also
 # self-contained).
 MIGRATION_0063=db/migrations/0063_record_0061_in_the_ledger.sql
+
+# 0064 RECONCILES THE LEDGER. It writes ONLY `public.gus_migrations_applied`
+# -- it reads the domain tables to count rows, and writes no domain row.
+#
+# It was merged into main by PR #277 but was never added to the migration
+# lists, so no CI database, no nightly database and no local database ran
+# it. The lists' own comments said "0064 is on a branch that is not merged
+# yet", which stopped being true when #277 merged.
+#
+# It runs here, right after 0063, which is the migration whose row it
+# repairs. It is idempotent: every insert is guarded and the renames are
+# conditional.
+MIGRATION_0064=db/migrations/0064_reconcile_the_ledger.sql
 
 # 0065 is D4 — the recipe content model. It widens the
 # `recipe_sentences.field` CHECK with six more values (precondition,
@@ -1256,6 +1260,17 @@ run_pg -f - < "$MIGRATION_0063" >/tmp/m0063.log 2>&1 || { echo "FAILED: 0063"; g
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS_LEDGER_0061_OK' /tmp/m0063.log | tail -1 || true
 
+# 0064: reconcile the ledger.
+#
+# It repairs the ledger rows that 0061, 0062 and 0063 could not write
+# themselves, renames the row whose name does not match its file, and
+# removes the row for the migration number that no longer exists. It
+# writes no domain row, so nothing else can move.
+echo "--- reconcile the ledger"
+run_pg -f - < "$MIGRATION_0064" >/tmp/m0064.log 2>&1 || { echo "FAILED: 0064"; grep -E 'ERROR|NOTICE' /tmp/m0064.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS_LEDGER_0064_OK' /tmp/m0064.log | tail -1 || true
+
 # ── 0065: D4, the recipe content model ─────────────────────────────────
 #
 # Widens the `recipe_sentences.field` CHECK with six more values and adds
@@ -1264,9 +1279,8 @@ grep -E 'GUS_LEDGER_0061_OK' /tmp/m0063.log | tail -1 || true
 # fills it -- so a recipe written before this migration keeps rendering
 # from the scalar columns alone.
 #
-# It is numbered 0065, not 0064: 0064 is the ledger reconciliation on
-# the branch `db/0064-reconcile-the-ledger`, which is not merged yet.
-# Two migrations must never share a number.
+# It is numbered 0065, not 0064: 0064 is the ledger reconciliation, which
+# runs just above it. Two migrations must never share a number.
 echo "--- the recipe content model (D4)"
 run_pg -f - < "$MIGRATION_0065" >/tmp/m0065.log 2>&1 || { echo "FAILED: 0065"; grep -E 'ERROR|NOTICE' /tmp/m0065.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
