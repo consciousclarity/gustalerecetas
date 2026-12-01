@@ -74,6 +74,14 @@ set -euo pipefail
 # The repo root, so the script works from any directory.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# The rule module's directory, ABSOLUTE. The Python blocks below import
+# `live_declared_changes` from it. It is absolute on purpose: a
+# relative "scripts/lib" only resolves when the current directory
+# happens to be the repo root, and a gate that silently imports a
+# DIFFERENT copy of its own rules is a gate that can pass with rules
+# nobody is reading.
+export GUSTALE_SCRIPT_LIB="${REPO_ROOT}/scripts/lib"
+
 # The PRODUCTION container. It is the live `gustale` database's
 # Postgres, and it is shared with five other projects' databases.
 #
@@ -191,7 +199,7 @@ DECLARATION_OUT="$(python3 - "$DECLARATIONS_FILE" "$MIGRATION" "$MIGRATION_SHA" 
 import os
 import sys
 
-sys.path.insert(0, "scripts/lib")
+sys.path.insert(0, os.environ["GUSTALE_SCRIPT_LIB"])
 import live_declared_changes as ldc
 
 declarations_file, migration_file, sha = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -245,9 +253,10 @@ fi
 
 # The declared deltas, as a machine-readable list for the SQL below.
 python3 - "$DECLARATIONS_FILE" "$MIGRATION_SHA" > "$DECLARED_FILE" <<'PYEOF'
+import os
 import sys
 
-sys.path.insert(0, "scripts/lib")
+sys.path.insert(0, os.environ["GUSTALE_SCRIPT_LIB"])
 import live_declared_changes as ldc
 
 with open(sys.argv[1], encoding="utf-8") as handle:
@@ -452,9 +461,10 @@ echo "  the live database '$DB' is NOT marked disposable — correct"
 # rehearsal and the live apply cannot drift apart.
 build_counts_snapshot_sql() {
   python3 - <<'PYEOF'
+import os
 import sys
 
-sys.path.insert(0, "scripts/lib")
+sys.path.insert(0, os.environ["GUSTALE_SCRIPT_LIB"])
 import live_declared_changes as ldc
 
 print(ldc.build_counts_snapshot_sql(), end="")
@@ -464,9 +474,10 @@ PYEOF
 build_check_sql() {
   local declared_file="$1"
   python3 - "$declared_file" <<'PYEOF'
+import os
 import sys
 
-sys.path.insert(0, "scripts/lib")
+sys.path.insert(0, os.environ["GUSTALE_SCRIPT_LIB"])
 import live_declared_changes as ldc
 
 declared = {}
@@ -618,9 +629,10 @@ echo "--- the diff against the snapshot ---"
 # transaction, so the two cannot disagree.
 set +e
 python3 - "$SNAPSHOT_FILE" "$AFTER_FILE" "$DECLARED_FILE" <<'PYEOF'
+import os
 import sys
 
-sys.path.insert(0, "scripts/lib")
+sys.path.insert(0, os.environ["GUSTALE_SCRIPT_LIB"])
 import live_declared_changes as ldc
 
 

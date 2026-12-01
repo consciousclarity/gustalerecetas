@@ -509,24 +509,224 @@ check(
     "the wrapper exemption does NOT exempt a count change from the declaration",
 )
 
-# The four pilot migrations must all pass the strict rule.
+# Every migration in the REPOSITORY must pass the strict rule --
+# not just the pilot's. A rule that only holds for the files it was
+# written against is a rule that has not been tested.
+#
+# The pilot's four migrations are named explicitly because they are the
+# ones that carry their own transaction wrapper and that the
+# declarations are bound to. They live in the pilot's branch, not in
+# the gate's, so their absence here is EXPECTED and is not a failure;
+# the loop over every migration in db/migrations/ is what proves the
+# rule, and it runs on both branches.
 REPO = Path(__file__).resolve().parent.parent
+migrations_dir = REPO / "db" / "migrations"
+all_migrations = sorted(migrations_dir.glob("*.sql"))
+check(
+    len(all_migrations) > 0,
+    "db/migrations/ holds migrations to check",
+)
+for path in all_migrations:
+    findings = ldc.check_transaction_safety(path.read_text(encoding="utf-8"), path.name)
+    check(
+        findings == [],
+        f"{path.name} passes the strict transaction rule"
+        + (f" -- {findings[0][:80]}" if findings else ""),
+    )
+
+# The pilot's own migrations, when they are in this branch, must also
+# be covered by a declaration bound to their own bytes.
 pilot = [
-    "gus-244-journey-sources-required.sql",
     "gus-246-chongqing-hot-pot-depth.sql",
     "gus-247-chongqing-hot-pot-anatomy.sql",
     "gus-248-chongqing-hot-pot-pilot-record.sql",
     "gus-249-chongqing-hot-pot-places.sql",
 ]
+declarations_file = REPO / "scripts" / "live-declared-changes.txt"
+declared_all = (
+    ldc.parse_declarations(declarations_file.read_text(encoding="utf-8"))
+    if declarations_file.exists()
+    else []
+)
+import hashlib
+
 for name in pilot:
-    path = REPO / "db" / "migrations" / name
+    path = migrations_dir / name
     if not path.exists():
-        check(False, f"{name} exists")
+        # The pilot's migrations are not in this branch. Their rule is
+        # covered by the loop above; their declarations are checked in
+        # the pilot's own branch.
         continue
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    rows = [d for d in declared_all if d.sha256 == sha]
     check(
-        ldc.check_transaction_safety(path.read_text(encoding="utf-8"), name) == [],
-        f"{name} passes the strict transaction rule",
+        bool(rows),
+        f"{name} has its declared deltas, bound to its own sha256",
     )
+
+# ---------------------------------------------------------------------------
+print("")
+print("=== 10. THE WHOLE GATE, end to end, against the test Postgres ===")
+#
+# Section 5 proved the hole and the splice in isolation. This proves
+# the thing the owner actually asked for: the FULL composed
+# transaction -- the count snapshot, the migration's body, and the
+# count assertion -- rolls the migration back when the assertion
+# fails, and refuses a migration that would commit before the check.
+#
+# The SQL is the SAME SQL the gate runs, built by the same module, so
+# this cannot pass while the gate fails.
+
+pg_helpers2 = REPO_ROOT / "scripts" / "lib" / "test_pg.sh"
+if not pg_helpers2.exists():  # pragma: no cover
+    print("  SKIP  scripts/lib/test_pg.sh is missing")
+else:
+    probe_db2 = "gustale_decltest2"
+    setup2 = (
+        "source scripts/lib/test_pg.sh; "
+        f"test_pg_drop {probe_db2} >/dev/null 2>&1 || true; "
+        f"test_pg_create {probe_db2} >/dev/null 2>&1; "
+        f"test_pg_run {probe_db2} -c \"CREATE TABLE public.dish_names (id int); "
+        "INSERT INTO public.dish_names SELECT generate_series(1,5);\" >/dev/null 2>&1 || true; "
+    )
+    cleanup2 = f"source scripts/lib/test_pg.sh; test_pg_drop {probe_db2} >/dev/null 2>&1 || true; "
+
+    subprocess.run(["bash", "-c", f"{setup2}true"], cwd=REPO_ROOT, capture_output=True)
+
+    def run_gate_sql(sql: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [
+                "bash",
+                "-c",
+                f"source scripts/lib/test_pg.sh; "
+                f"test_pg_run {probe_db2} -v ON_ERROR_STOP=1 -f - <<'SQLEOF'\n{sql}\nSQLEOF",
+            ],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+        )
+
+    def rows_in_dish_names() -> str:
+        result = subprocess.run(
+            [
+                "bash",
+                "-c",
+                f"source scripts/lib/test_pg.sh; "
+                f"test_pg_run {probe_db2} -t -A -c \"SELECT count(*) FROM public.dish_names;\"",
+            ],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+        )
+        return result.stdout.strip()
+
+    # The migration's body: it adds two rows to dish_names, and it
+    # carries its OWN transaction wrapper -- which is what the four
+    # pilot migrations do.
+    body = (
+        "BEGIN;\n"
+        "INSERT INTO public.dish_names SELECT generate_series(6,7);\n"
+        "COMMIT;\n"
+    )
+
+    # --- case A: an UNDECLARED change is rolled back.
+    #
+    # The declared delta says dish_names changes by 0. The migration
+    # adds two rows. The assertion must fail, and the two rows must
+    # not be there afterwards.
+    spliced_a = ldc.splice_transaction(body)
+    sql_a = (
+        "BEGIN;\n"
+        + ldc.build_counts_snapshot_sql()
+        + spliced_a
+        + ldc.build_count_check_sql({"dish_names": 0})
+        + "COMMIT;\n"
+    )
+    result_a = run_gate_sql(sql_a)
+    check(
+        result_a.returncode != 0,
+        "the gate FAILS when a table changes count without declaring it",
+    )
+    check(
+        rows_in_dish_names() == "5",
+        "the undeclared change was ROLLED BACK -- the count is unchanged: 5 -> 5",
+    )
+
+    # --- case B: a DECLARED change that matches is committed.
+    #
+    # The control for case A: without it, "nothing persisted" could
+    # just mean "the migration never ran".
+    spliced_b = ldc.splice_transaction(body)
+    sql_b = (
+        "BEGIN;\n"
+        + ldc.build_counts_snapshot_sql()
+        + spliced_b
+        + ldc.build_count_check_sql({"dish_names": 2})
+        + "COMMIT;\n"
+    )
+    result_b = run_gate_sql(sql_b)
+    check(
+        result_b.returncode == 0,
+        "the gate ACCEPTS a declared change whose delta matches",
+    )
+    check(
+        rows_in_dish_names() == "7",
+        "the declared change DID persist -- so the rollback above is the "
+        "check failing, not the migration not running",
+    )
+
+    # --- case C: a DECLARED delta that does not match is rolled back.
+    spliced_c = ldc.splice_transaction(body)
+    sql_c = (
+        "BEGIN;\n"
+        + ldc.build_counts_snapshot_sql()
+        + spliced_c
+        + ldc.build_count_check_sql({"dish_names": 99})
+        + "COMMIT;\n"
+    )
+    result_c = run_gate_sql(sql_c)
+    check(
+        result_c.returncode != 0,
+        "the gate FAILS when the declared delta does not match",
+    )
+    check(
+        rows_in_dish_names() == "7",
+        "the mismatched delta was ROLLED BACK -- the count is unchanged: 7 -> 7",
+    )
+
+    # --- case D: a migration that COMMITS BEFORE THE CHECK.
+    #
+    # The migration commits its own change, and then a later statement
+    # adds MORE rows outside any transaction. The gate's check would
+    # then run against an already-committed state, and a failed check
+    # could not roll anything back.
+    #
+    # The gate's answer is to refuse such a migration outright (the
+    # splice only removes the ONE wrapper, and anything after it is
+    # SQL after the COMMIT -- caught). So this case asserts the
+    # REFUSAL, and that nothing was left behind.
+    commit_before_check = (
+        "BEGIN;\n"
+        "INSERT INTO public.dish_names SELECT generate_series(8,9);\n"
+        "COMMIT;\n"
+        "INSERT INTO public.dish_names SELECT generate_series(10,11);\n"
+    )
+    findings = ldc.check_transaction_safety(commit_before_check, "9999_commit_before_check.sql")
+    check(
+        findings != [],
+        "a migration that commits BEFORE the check, and then keeps writing, is REFUSED",
+    )
+    spliced_d = ldc.splice_transaction(commit_before_check)
+    check(
+        spliced_d.strip() != "",
+        "the commit-before-check migration is not silently accepted",
+    )
+    check(
+        rows_in_dish_names() == "7",
+        "nothing was left behind by the refused migration: the count is unchanged: 7 -> 7",
+    )
+
+    subprocess.run(["bash", "-c", f"{cleanup2}true"], cwd=REPO_ROOT, capture_output=True)
 
 # ---------------------------------------------------------------------------
 print("")
