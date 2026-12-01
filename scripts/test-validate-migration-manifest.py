@@ -239,6 +239,120 @@ def main() -> int:
         f"the message was {msg!r}",
     )
 
+    # ── 11. a chain migration that no consumer applies ──────────────────
+    #
+    # THIS IS THE 0064 BUG, IN THE FORM IT COULD RECUR.
+    #
+    # `0064_reconcile_the_ledger.sql` was merged into main and was in
+    # NEITHER the old lists NOR any consumer, so no environment ever ran
+    # it. A migration that is in the manifest but that no consumer
+    # applies passes every other check and never runs. The consumer
+    # check is what catches it.
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+        repo = build_repo(
+            tmp,
+            manifest='[[migration]]\nfile = "db/migrations/orphan.sql"\nphase = "chain"\n',
+            migrations={"orphan.sql": "-- orphan\n"},
+        )
+        # The consumers exist but none of them applies `orphan.sql`.
+        _write(
+            repo,
+            "scripts/ci-migration-chain.sh",
+            "MIGRATION_A=db/migrations/a.sql\nrun_pg -f - < \"$MIGRATION_A\"\n",
+        )
+        _write(repo, "scripts/repro-ci-db.sh", "true\n")
+        _write(repo, ".github/workflows/ci.yml", "name: ci\n")
+        entries = validator.parse_manifest(repo.joinpath("db/migrations/MANIFEST.toml").read_text())
+        problems = validator.collect_problems(repo, entries, chain=None)
+        check(
+            "a chain migration that no consumer applies is caught",
+            any("orphan.sql" in p and "never applies" in p for p in problems),
+            f"problems were {problems}",
+        )
+
+    # ── 12. a chain migration dropped from ONE consumer only ────────────
+    #
+    # The same bug, one consumer at a time. This is the drift the old
+    # three-lists check was built to catch, and it is the check that was
+    # missing when 0064 slipped through.
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+        repo = build_repo(
+            tmp,
+            manifest='[[migration]]\nfile = "db/migrations/shared.sql"\nphase = "chain"\n',
+            migrations={"shared.sql": "-- shared\n"},
+        )
+        for name in (
+            "scripts/ci-migration-chain.sh",
+            "scripts/repro-ci-db.sh",
+            ".github/workflows/ci.yml",
+        ):
+            _write(repo, name, "MIGRATION_X=db/migrations/shared.sql\n")
+        # One consumer loses it.
+        _write(repo, "scripts/repro-ci-db.sh", "true\n")
+        entries = validator.parse_manifest(repo.joinpath("db/migrations/MANIFEST.toml").read_text())
+        problems = validator.collect_problems(repo, entries, chain=None)
+        check(
+            "a chain migration dropped from one consumer is caught",
+            any("shared.sql" in p and "never applies" in p for p in problems),
+            f"problems were {problems}",
+        )
+
+    # ── 13. an entry that is not a migration file ───────────────────────
+    #
+    # A non-.sql file listed as a migration would be applied by nobody,
+    # and it would satisfy the "every migration on disk is listed" check
+    # while meaning nothing.
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+        problems = problems_for(
+            tmp,
+            manifest='[[migration]]\nfile = "db/migrations/NOTES.md"\nphase = "chain"\n',
+            migrations={"NOTES.md": "notes\n"},
+        )
+        check(
+            "an entry that is not a .sql file is caught",
+            any("NOTES.md" in p and ".sql" in p for p in problems),
+            f"problems were {problems}",
+        )
+
+    # ── 14. phases that interleave on a LATER entry ────────────────────
+    #
+    # The order check must look at EVERY entry, not only at the first
+    # appearance of each phase. `schema -> data -> schema` is an
+    # interleaving, and the runners regroup the entries by phase, so the
+    # order the manifest declares is not the order they apply.
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+        problems = problems_for(
+            tmp,
+            manifest=(
+                '[[migration]]\nfile = "db/migrations/a.sql"\nphase = "schema"\n'
+                '[[migration]]\nfile = "db/migrations/b.sql"\nphase = "data"\n'
+                '[[migration]]\nfile = "db/migrations/c.sql"\nphase = "schema"\n'
+            ),
+            migrations={"a.sql": "-- a\n", "b.sql": "-- b\n", "c.sql": "-- c\n"},
+        )
+        check(
+            "phases that interleave on a later entry are caught",
+            any("interleav" in p for p in problems),
+            f"problems were {problems}",
+        )
+
+    # ── 15. a truncated table header ────────────────────────────────────
+    #
+    # `[[migration` is not a closed table header. A parser that accepts
+    # it would read a list that is not the list that was written.
+    msg = parse_error(
+        '[[migration\nfile = "db/migrations/a.sql"\nphase = "schema"\n'
+    )
+    check(
+        "a truncated table header is caught",
+        "closed" in msg or "parse" in msg.lower(),
+        f"the message was {msg!r}",
+    )
+
     # ── the real repository's manifest must pass ────────────────────────
     entries = validator.parse_manifest(validator.MANIFEST.read_text())
     check(
