@@ -31,6 +31,7 @@
  * origin.
  */
 
+import type { ReactNode } from "react";
 import type { DishJourneyBeat } from "../lib/api";
 import {
   claimRowLabel,
@@ -61,6 +62,19 @@ export interface DishHistoryProps {
    * dish has no history".
    */
   withheld?: number;
+  /**
+   * The section's own subsections, rendered under its chapters.
+   *
+   * The Name trail and the Stories are about the dish's history -- what
+   * it was called and when, and the accounts of how it came to be -- so
+   * they sit INSIDE this section rather than beside it.
+   *
+   * Rendering them here is what keeps the page's rule: a deep section
+   * never hangs under an empty top. When there are no chapters the
+   * section still shows its honest absence, and the subsections follow
+   * under that heading -- not under a blank box.
+   */
+  children?: ReactNode;
 }
 
 export function DishHistory({
@@ -68,6 +82,7 @@ export function DishHistory({
   beats,
   empty,
   withheld = 0,
+  children,
 }: DishHistoryProps) {
   return (
     <section className="dish-history">
@@ -112,6 +127,8 @@ export function DishHistory({
           ))}
         </ol>
       )}
+
+      {children}
     </section>
   );
 }

@@ -735,6 +735,71 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/gus-245-dish-duplicate-merges.sq
   || { echo "  FAILED: gus-245"; grep -E 'ERROR' /tmp/repro_gus245.log | head -8; fail=1; }
 grep -E 'GUS245_MERGE_PROOFS' /tmp/repro_gus245.log | tail -1 || true
 
+# The Chongqing full-depth pilot: the 21 canonical sources and the
+# curated depth rows for one dish. It runs LAST, after gus-245, because
+# it is a DATA migration over rows that every earlier migration has
+# already touched, and because it needs the depth tables that
+# gus-243 creates.
+#
+# On this FIXTURE it does nothing, and says so. The fixture holds 25
+# dishes and 'chongqing-hot-pot' is not among them, so the migration
+# finds the dish absent, writes NOTHING, and exits cleanly without
+# asserting. It still REPORTS the skip, so the marker check below is
+# satisfied and a step that did nothing is not mistaken for a step that
+# did not run.
+step "the Chongqing depth pilot"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-246-chongqing-hot-pot-depth.sql" > /tmp/repro_gus246.log 2>&1 \
+  || { echo "  FAILED: gus-246"; grep -E 'ERROR' /tmp/repro_gus246.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the Chongqing depth pilot" "GUS246_DEPTH_PROOFS" /tmp/repro_gus246.log \
+  || { echo "  FAILED: the gus-246 marker check"; fail=1; }
+grep -E 'GUS246_DEPTH_PROOFS' /tmp/repro_gus246.log | tail -1 || true
+
+# The Chongqing pilot's ANATOMY: the media row for the drawing and the
+# eight parts with their citations. It runs after gus-246, because it
+# needs the depth tables gus-243 creates and it lands the same dish's
+# rows in the same go-live.
+#
+# On this FIXTURE it does nothing, and says so, for the same reason:
+# 'chongqing-hot-pot' is not among the 25 fixture dishes.
+step "the Chongqing pilot's anatomy"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-247-chongqing-hot-pot-anatomy.sql" > /tmp/repro_gus247.log 2>&1 \
+  || { echo "  FAILED: gus-247"; grep -E 'ERROR' /tmp/repro_gus247.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the Chongqing pilot's anatomy" "GUS247_ANATOMY_PROOFS" /tmp/repro_gus247.log \
+  || { echo "  FAILED: the gus-247 marker check"; fail=1; }
+grep -E 'GUS247_ANATOMY_PROOFS' /tmp/repro_gus247.log | tail -1 || true
+
+# The Chongqing pilot's RECORD: the title and the names, the intro and
+# the About, the nine history chapters and the two movements between
+# them, and the move into the 'chinese-hot-pot' family. It runs LAST,
+# because it cites the 21 sources gus-246 seeds and it lands the same
+# dish's rows in the same go-live.
+#
+# On this FIXTURE it does nothing, and says so, for the same reason.
+step "the Chongqing pilot's record"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql" > /tmp/repro_gus248.log 2>&1 \
+  || { echo "  FAILED: gus-248"; grep -E 'ERROR' /tmp/repro_gus248.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the Chongqing pilot's record" "GUS248_PILOT_PROOFS" /tmp/repro_gus248.log \
+  || { echo "  FAILED: the gus-248 marker check"; fail=1; }
+grep -E 'GUS248_PILOT_PROOFS' /tmp/repro_gus248.log | tail -1 || true
+
+# The Chongqing pilot's PLACES: the three the record researched and cited
+# -- Chongqing, Sichuan and China -- written as reviewed place
+# associations with their citations, so the page stops saying
+# 'Associated with: No evidence'.
+#
+# It comes after gus-246 (it cites the 21 sources) and after gus-248 (it
+# lands the same dish's rows in the same go-live). The entities are
+# resolved by their ISO CODE and never by uuid, because the live CN row
+# and the chain fixture's CN row are different rows with different ids.
+#
+# On this FIXTURE it does nothing, and says so, for the same reason.
+step "the Chongqing pilot's places"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-249-chongqing-hot-pot-places.sql" > /tmp/repro_gus249.log 2>&1 \
+  || { echo "  FAILED: gus-249"; grep -E 'ERROR' /tmp/repro_gus249.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PROOFS" /tmp/repro_gus249.log \
+  || { echo "  FAILED: the gus-249 marker check"; fail=1; }
+grep -E 'GUS249_PLACE_PROOFS' /tmp/repro_gus249.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

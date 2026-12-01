@@ -4,239 +4,119 @@
     "kind": "dish_anatomy_parts",
     "prepared": "2026-11-30",
     "schema": "db/migrations/gus-243-dish-depth-tables.sql (dish_anatomy_parts): id, dish_id, media_id, number, component_ref, x_pct, y_pct, citation_id",
-    "media": "media/chongqing-hot-pot-anatomy.svg - a top-down LINE DIAGRAM, not a photograph and not a decorative illustration. Each marker number in the SVG corresponds to one row in the parts array; the marker dot centre in SVG user units, converted to a percentage of the viewBox (1500 x 1000), is the x_pct/y_pct recorded here. Verified by check_anatomy_svg.py, which re-derives the positions from the SVG rather than trusting this file.",
-    "source_id_authority": "Every source_id in the parts array is a source id that already exists in docs/research-pilot-phase5/chongqing-hot-pot-record.json (19 sources). No new source id was created. Capture files under sources/ that have no pilot id (s25-s68) are NOT cited as a source_id anywhere in this file; where the anatomy depends on them, the claim is carried in the gaps array with its corpus id named, or in the part's note field marked 'corpus-only extension, not yet citable'.",
-    "anatomy_rule": "This is a decomposition, not a recipe. Every what_it_does describes what a part IS and WHAT IT DOES in the cooking and the eating. It contains no quantities, no temperatures, no timings and no ordered cooking steps. The broth formula is deliberately out of scope: it is moving to a Recipes candidate.",
-    "the_qualifier": "The pilot brief's 'a pot of one broth cooked at the table, not a plated dish' needs one qualifier, which the captured corpus carries and the pilot record's source list does not: 底同火不同，汤通油不通 - same base, different fire; the broth communicates, the oil does not. The compartments divide HEAT, not flavour. The phrase appears on the diagram and is recorded in the gaps array under 'heat division and the 底同火不同 qualifier', because the two captures that carry it (s39-sdnews-jiugongge, s41-jiemian-jiugongge) are outside the pilot record's source list and therefore cannot be cited as a source_id here.",
-    "not_drawn": "漏勺 (perforated ladle), the 长筷 (the longer chopsticks the deeper 九宫格 pot needs) and the welded divider were asked for as parts. None is asserted here and none is drawn. On the welded divider, see the gaps array: the sources place the welded frame in a DIFFERENT vessel family - the 鸳鸯 / 太极 / 三味 / 四格 / 多味 pots, whose welded frame exists precisely to stop the flavours mixing (互不串味). Drawing a hole-free welded divider inside this 九宫格 would both contradict the one-broth claim the diagram is making and put an unsourced second vessel into the anatomy of the one-pot dish. The one hole-free distinction the drawing does carry is the pot WALL: the broth passes between the cells through the 漏眼, but it does not leave the pot. That is a real boundary in the geometry and it is what marker 2 marks.",
-    "confidence_legend": "HIGH = the source says the part exists and says what it does, in the source's own words. MEDIUM = the source establishes the part's existence and its role, but the function written here is a reading of the source rather than a statement in it. LOW = the part is visible in the drawing and supported, but the function is inferred."
+    "media": "media/chongqing-hot-pot-anatomy.svg - a top-down LINE DIAGRAM, not a photograph and not a decorative illustration. Eight numbered markers, one per part, and each marker number in the SVG corresponds to the same part number here. The drawing is credited 'Illustration'.",
+    "review": "2026-11-30: cut from 15 parts to 8 on the owner's review. The three cell parts (centre, middle, corner) became one 'The cells'; the two hole parts and the one-broth part became one 'Holes and one broth'; the pot rim and pot body became one 'The pot'. Part 11 (the oil dish's contents, from the undated personal site) was dropped. The interpretive lines were cut: 'quiet cells', 'neither urgent nor slow', and 'drawn separately because...'. Each part is now one or two sentences, and every sentence is carried by the cited locator."
   },
   "parts": [
     {
       "number": 1,
-      "component_ref": "pot_body",
-      "label": "Pot body (iron, then copper)",
+      "component_ref": "potwall",
+      "label": "The pot",
       "label_zh": "铁盆 / 赤铜小锅",
       "x_pct": 19.81,
       "y_pct": 41.0,
-      "what_it_does": "Holds the broth and holds the heat. It is the vessel the whole meal happens in: the diner's own food goes in, the broth is shared out of it, and the finished pieces come out of it. Because the pot sits directly over the stove, the pot is both the cooking vessel and the serving vessel - there is no transfer to a plate of cooked food.",
+      "what_it_does": "The vessel the whole meal happens in: the diner's own food goes in, the broth is shared out of it, and the finished pieces come out of it, so there is no transfer to a plate of cooked food. The early divided basin was 洋铁, galvanised iron, and was later replaced by a 赤铜, copper, pot.",
       "source_id": "s03-ccas-renminwang",
       "source_locator": "para. beginning “麻辣火锅发源于重庆”, the sentences “食摊泥炉上砂锅里煮起麻辣牛油的卤汁” and “炉上置分格的大洋铁盆一只”; corroborated in the same article by “将分格铁盆换成了赤铜小锅”.",
       "confidence": "HIGH",
-      "note": "The material changed over the dish's life and the sources carry both forms: the early divided basin was 洋铁 (galvanised iron) and was later replaced by a 赤铜 (copper) pot. The drawing shows a plain iron body."
+      "note": "The material changed over the dish's life and the sources carry both forms: the early divided basin was 洋铁 (galvanised iron) and was later replaced by a 赤铜 (copper) pot.",
+      "sentence_count": 2
     },
     {
       "number": 2,
-      "component_ref": "pot_rim",
-      "label": "Pot rim",
-      "label_zh": "锅口",
-      "x_pct": 50.19,
-      "y_pct": 41.0,
-      "what_it_does": "The edge of the pot, and the line between the pot and the table. It is what the diner reaches across, and what the table opening is cut to match, so that the pot reads as part of the table rather than an object standing on it.",
-      "source_id": "s04-chinanews-nieganru",
-      "source_locator": "the section headed “最早的重庆火锅怎么吃？需两根长凳叠坐”, the sentence “重庆最早的火锅桌中间并没有挖洞，锅是在一个炉灶上架起的，夹菜很不容易”.",
-      "confidence": "MEDIUM",
-      "note": "The rim's relationship to the table surface - level with it, or a little proud of it - is stated in s43-qiyi-taoling-xiaohuoguo, which is outside the pilot record's source list and so is not citable here. The pilot source list establishes the rim's role only as the edge the diner reaches across and that the table had to be cut for. corpus-only extension, not yet citable."
-    },
-    {
-      "number": 3,
-      "component_ref": "grid_walls",
+      "component_ref": "divider",
       "label": "Grid walls",
       "label_zh": "格子",
       "x_pct": 29.25,
       "y_pct": 33.0,
-      "what_it_does": "The walls that divide the pot into cells. The division lets the pot hold several kinds of food at the same time without the foods meeting, and it lets a diner claim a cell as their own for the length of the meal. The earliest form was eight cells; the form that took over was the 井字格, now 九宫格, which the sources say was adopted because it was easier to make, held more people, and cooked more sensibly.",
+      "what_it_does": "The walls that divide the pot into cells, so that the pot holds several kinds of food at once without the foods meeting and a diner can claim a cell as their own for the length of the meal. The earliest form was eight cells; the form that took over was the 井字格, now 九宫格, adopted because it was easier to make, held more people, and cooked more sensibly.",
       "source_id": "s02-cqcb-linwenyu",
       "source_locator": "the sentences “文章说了，铁锅中放置的是八个格子，即重庆火锅的格子最早是八格” and “后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道。”",
       "confidence": "HIGH",
-      "note": "What the cells divide - heat rather than flavour - is the corpus-only part, recorded in the gaps array."
+      "note": "The earliest form was the eight-cell basin; the 井字格 that became the 九宫格 was adopted later.",
+      "sentence_count": 2
+    },
+    {
+      "number": 3,
+      "component_ref": "cell",
+      "label": "The cells",
+      "label_zh": "中间格 / 四角格",
+      "x_pct": 35.0,
+      "y_pct": 51.0,
+      "what_it_does": "The compartments the grid makes, each one a diner's own place at the pot. They are not alike: the heat each cell takes differs, so the centre and the corners cook at different rates.",
+      "source_id": "s39-sdnews-jiugongge",
+      "source_locator": "the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”; with s02-cqcb-linwenyu on the eight cells and the 井字格 that became 九宫格.",
+      "confidence": "HIGH",
+      "sentence_count": 2
     },
     {
       "number": 4,
-      "component_ref": "cell_centre",
-      "label": "Centre cell",
-      "label_zh": "中间格",
-      "x_pct": 35.0,
-      "y_pct": 44.0,
-      "what_it_does": "The cell in the middle of the pot, and the one a diner takes who wants a claim of their own and a share of the pot's centre. It is drawn separately because the grid is not decorative: the cells are not identical, and the middle of the pot is the part of it that behaves differently.",
+      "component_ref": "hole",
+      "label": "Holes and one broth",
+      "label_zh": "漏眼 · 一锅汤",
+      "x_pct": 40.75,
+      "y_pct": 57.6,
+      "what_it_does": "The small holes punched through the divider walls, and the single broth they all share: because each cell is pierced, the broth passes between them, and what cooks in one cell is in the same broth as what cooks in the next.",
       "source_id": "s39-sdnews-jiugongge",
-      "source_locator": "the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”",
+      "source_locator": "the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”; with s41-jiemian-jiugongge: “其实九宫格下面是相通的，但实际上“底同火不同，汤通油不通”。”",
       "confidence": "HIGH",
-      "note": "That the centre cell is the hottest and the corners the coolest, and that this is why the grid is divided that way, is stated in s39-sdnews-jiugongge, which is now in the pilot record's source list. The pilot source list establishes that a diner 自选一格 and that the cells differ; the heat gradient is now citable."
+      "sentence_count": 1
     },
     {
       "number": 5,
-      "component_ref": "cell_middle",
-      "label": "Middle cells",
-      "label_zh": "中间格",
-      "x_pct": 26.38,
-      "y_pct": 51.0,
-      "what_it_does": "The cells between the centre and the corners. They are the everyday cells of the pot: the ones a diner works in while the meal runs, holding the pieces that are neither urgent nor slow.",
-      "source_id": "s02-cqcb-linwenyu",
-      "source_locator": "the sentence “后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道。”",
-      "confidence": "MEDIUM",
-      "note": "The heat ranking of the cells - centre, cross, corners - is corpus-only (s39-sdnews-jiugongge). The pilot source list establishes the grid and that it was adopted for being easier to make and to hold more people; the ranking of the cells is a corpus-only extension, not yet citable."
-    },
-    {
-      "number": 6,
-      "component_ref": "cell_corner",
-      "label": "Corner cell",
-      "label_zh": "四角格",
-      "x_pct": 44.38,
-      "y_pct": 61.2,
-      "what_it_does": "The cells at the pot's corners, furthest from its centre and the last to feel the fire. They are the quiet cells of the pot, and they are the ones that make the grid worth having: the pot offers more than one kind of cooking at once, and the diner chooses.",
-      "source_id": "s03-ccas-renminwang",
-      "source_locator": "the sentence “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。”",
-      "confidence": "MEDIUM",
-      "note": "The corner cell's gentleness with the fire is corpus-only (s39-sdnews-jiugongge). The pilot source list establishes the grid, the diner's choice of a cell, and that the diner counts what they ate; the heat ranking is a corpus-only extension, not yet citable."
-    },
-    {
-      "number": 7,
-      "component_ref": "divider_hole",
-      "label": "Hole in a divider",
-      "label_zh": "漏眼",
-      "x_pct": 40.75,
-      "y_pct": 57.6,
-      "what_it_does": "One of the small holes punched through a divider wall. The cells are not sealed boxes: each one is pierced, so the broth passes between them and what cooks in one cell is in the same broth as what cooks in the next. This is the 汤通 half of the marker, and it is why the diagram draws the dividers as perforated rather than solid.",
-      "source_id": "s39-sdnews-jiugongge",
-      "source_locator": "the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”",
-      "confidence": "HIGH",
-      "note": "The pilot source list establishes that the pot is divided into cells and that a diner works in one of them. The holes - 漏眼相通 - are stated in s39-sdnews-jiugongge, now in the pilot record's source list, and are cited directly."
-    },
-    {
-      "number": 8,
       "component_ref": "stove",
-      "label": "Stove below the pot (泥炉)",
+      "label": "Stove below the pot",
       "label_zh": "泥炉",
       "x_pct": 20.7,
       "y_pct": 65.16,
-      "what_it_does": "Supplies the heat, and it sits below the pot rather than beside it. The pot is set over it and the fire reaches the pot from underneath, which is what makes the pot's centre behave differently from its edges and what gives the grid its point. In the earliest form the stove was a 泥炉 standing on the peddler's shoulder-pole, and it stayed a 泥炉 when the dish moved into the restaurant.",
+      "what_it_does": "The heat, and it sits below the pot rather than beside it, so the fire reaches the pot from underneath. In the earliest form the stove was a 泥炉 standing on the peddler's shoulder-pole, and it stayed a 泥炉 when the dish moved into the restaurant.",
       "source_id": "s03-ccas-renminwang",
       "source_locator": "the sentence “食摊泥炉上砂锅里煮起麻辣牛油的卤汁”; corroborated by s07-3gmuseum-huoguo: “泥炉依然，只是将分格铁盆换成了赤铜小锅”.",
       "confidence": "HIGH",
-      "note": "The fuels the stove ran on, and the move to a table with the stove in a hole under it, are corpus-only (s43-qiyi-taoling-xiaohuoguo). The pilot source list establishes the 泥炉 and the 炉 the divided basin sat on. corpus-only extension, not yet citable."
+      "sentence_count": 2
     },
     {
-      "number": 9,
-      "component_ref": "table_opening",
-      "label": "Table opening the pot sits in",
+      "number": 6,
+      "component_ref": "tablehole",
+      "label": "Table opening",
       "label_zh": "桌子挖洞",
       "x_pct": 48.2,
       "y_pct": 72.0,
-      "what_it_does": "The hole cut in the middle of the table so that the stove and the pot can sit below the diners' hands. It is the answer to a problem the earlier stall did not have: with the pot on a separate stove the diner had to reach across to a stove at a different height, and the earliest form of the meal needed a second stool stacked on the first before anyone could comfortably reach the food.",
+      "what_it_does": "The hole cut in the middle of the table so that the stove and the pot can sit below the diners' hands. The earliest form of the meal needed a second stool stacked on the first before anyone could comfortably reach the food.",
       "source_id": "s04-chinanews-nieganru",
       "source_locator": "the section headed “最早的重庆火锅怎么吃？需两根长凳叠坐”, the sentences “重庆最早的火锅桌中间并没有挖洞，锅是在一个炉灶上架起的，夹菜很不容易” and “人们就在矮长凳子上再叠加一个矮长凳，这样既方便又美观。”",
-      "confidence": "HIGH"
+      "confidence": "HIGH",
+      "sentence_count": 2
     },
     {
-      "number": 10,
-      "component_ref": "oil_dish",
+      "number": 7,
+      "component_ref": "oildish",
       "label": "Oil dish (油碟)",
       "label_zh": "油碟 / 味碟",
       "x_pct": 81.25,
       "y_pct": 15.6,
-      "what_it_does": "The diner's own small dish, kept at their own place at the table, that receives the piece of food after it comes out of the broth. It is where the diner adjusts the finished piece to their own taste, and it is the point at which the shared pot becomes personal. The sources describe a whole family of them - 清油碟、麻油碟、干油碟、蒜油碟、茶油碟、蛋清碟 - so the dish is not one fixed object but a set of possible bases.",
+      "what_it_does": "The diner's own small dish, kept at their own place at the table, that receives the piece of food after it comes out of the broth. The sources describe a whole family of them — 清油碟、麻油碟、干油碟、蒜油碟、茶油碟、蛋清碟 — so it is not one fixed object but a set of possible bases.",
       "source_id": "s03-ccas-renminwang",
       "source_locator": "the paragraph beginning “近年来，又出现了啤酒风味、酸菜风味以及海鲜风味等味型”, the sentence “附属重庆火锅的味碟也很多，可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成，将烫好的菜品蘸着吃，既调和滋味，又降火生津。”",
       "confidence": "HIGH",
-      "note": "Corroborated by s01-difangzhi: 调味则出现了清油碟、麻油碟、干油碟、蒜油碟、茶油碟、蛋清碟等; and by s16-meiweisichuan: 在四川把沾酱称做「油碟」. The word 油碟 is the Sichuan name for the dipping sauce and the sources say so directly, so the label keeps it."
+      "sentence_count": 2
     },
     {
-      "number": 11,
-      "component_ref": "oil_dish_contents",
-      "label": "Sesame oil + garlic + coriander",
-      "label_zh": "香油 · 蒜泥 · 香菜",
-      "x_pct": 79.38,
-      "y_pct": 25.4,
-      "what_it_does": "What the oil dish holds. Its base is 香油 (sesame oil), with 蒜泥 (minced garlic) and 香菜 (coriander) added to it, and the diner mixes it to their own liking - the sources are explicit that the result is a bowl that belongs to the diner alone. It is a fragrant oil rather than a hot sauce, and it is what the piece of food is dressed in after it leaves the broth.",
-      "source_id": "s16-meiweisichuan",
-      "source_locator": "the sentences “在四川把沾酱称做「油碟」” and “芝麻油做为底料，再在其中将以下调料按个人喜好放入，做成一碗属于自己独一无二的油碟。”",
-      "confidence": "MEDIUM",
-      "note": "The 成语-level claim that the classic Chongqing oil dish is 香油 and not 芝麻酱 rests on s16 (sesame oil as the base) and on s61-qiyi-huoguo-nianwei (金黄的香油、雪白的蒜泥), which is outside the pilot record's source list. The pilot source list carries the sesame-oil base in s16, and a sesame-paste-and-garlic mix in s03 and s07 (一碟只是芝麻酱和蒜泥的调和) - so both dips are attested in the pilot sources, as different forms of the same dish rather than as one fixed recipe. The drawing shows the 香油 form. corpus-only extension, not yet citable."
-    },
-    {
-      "number": 12,
-      "component_ref": "raw_slice_plates",
+      "number": 8,
+      "component_ref": "plates",
       "label": "Plates of raw slices",
       "label_zh": "碟子里的生片",
       "x_pct": 85.88,
       "y_pct": 65.8,
-      "what_it_does": "The small plates of uncooked slices that sit at the diner's place before anything is cooked. They are the input side of the meal: the diner takes a slice from the plate and puts it into the pot. The plate empties over the course of the meal rather than being refilled at the table, and the number of plates - 生切成薄片摆在几个菜品不同的碟子里 - is itself a marker of what the meal is.",
+      "what_it_does": "The small plates of uncooked slices that sit at the diner's place before anything is cooked. The diner takes a slice from the plate and puts it into the pot, and the plate empties over the course of the meal rather than being refilled at the table.",
       "source_id": "s03-ccas-renminwang",
       "source_locator": "the sentences “生切成薄片摆在几个菜品不同的碟子里” and “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。吃后按空碟子计价。”",
       "confidence": "HIGH",
-      "note": "Corroborated by s02-cqcb-linwenyu: 将碟子里的一块块生牛肉片. The sources describe plates, not a basket: 菜篮 appears in the corpus only in restaurant-service contexts, never as a table object of this dish, so no basket is drawn."
-    },
-    {
-      "number": 13,
-      "component_ref": "shared_broth",
-      "label": "One broth, shared by every cell",
-      "label_zh": "一锅汤",
-      "x_pct": 43.62,
-      "y_pct": 34.8,
-      "what_it_does": "The single broth that fills the pot and that every cell sits in. Each diner's food cooks in the same broth, so the dish is one pot of one broth and not a set of separate dishes sharing a table. This is what makes the compartments a convenience rather than a division of the food, and it is the half of the marker that says 汤通 - the broth communicates.",
-      "source_id": "s41-jiemian-jiugongge",
-      "source_locator": "the sentence “其实九宫格下面是相通的，但实际上“底同火不同，汤通油不通”。”",
-      "confidence": "HIGH",
-      "note": "The pilot source list establishes the one broth - 一锅汤, and the single 卤汁 in the divided basin in s03. That the broth passes between the cells - 漏眼相通, 底同火不同，汤通油不通 - is stated in s41-jiemian-jiugongge, now in the pilot record's source list."
-    },
-    {
-      "number": 14,
-      "component_ref": "cell_communication",
-      "label": "Holes: the cells communicate",
-      "label_zh": "漏眼相通",
-      "x_pct": 25.62,
-      "y_pct": 56.9,
-      "what_it_does": "The holes as a system rather than one hole. They are what turn nine compartments into one pot: the broth is continuous through them, so a diner's cell is a place in a shared broth and not a separate little dish. Without them the grid would be a set of sealed pots and the marker ‘one pot of one broth’ would be false.",
-      "source_id": "s39-sdnews-jiugongge",
-      "source_locator": "the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”",
-      "confidence": "HIGH",
-      "note": "The pilot source list establishes that the pot is divided into cells, that a diner works in one of them, and that there is one broth (s07). 漏眼相通 is stated in s39-sdnews-jiugongge, now in the pilot record's source list, and is cited directly."
-    },
-    {
-      "number": 15,
-      "component_ref": "diners",
-      "label": "Diners around one pot",
-      "label_zh": "围炉而坐",
-      "x_pct": 11.75,
-      "y_pct": 48.0,
-      "what_it_does": "The people around the pot, and the reason the pot is shaped the way it is. They sit close enough to share one broth and one set of dividers, and each of them takes a cell for the length of the meal - 各人认定一格 - so the grid is a way of sharing a pot between strangers and friends, and the pot is the thing that makes them a table. The sources make the point directly: 火锅，有火有锅，还要有人围着火锅吃东西，这才叫火锅.",
-      "source_id": "s04-chinanews-nieganru",
-      "source_locator": "the paragraph beginning “三五好友，围炉而坐，烫着小酒，聊着天”, the sentence “火锅，有火有锅，还要有人围着火锅吃东西，这才叫火锅。光有前两者，并不能完全称之为火锅。”",
-      "confidence": "HIGH",
-      "note": "Corroborated by s01-difangzhi: “亲朋好友可以围炉而坐，在热辣的气氛中开怀畅叙，其乐融融。” and by s02-cqcb-linwenyu: “周围坐着三五个人，各人占有一格地方”."
+      "sentence_count": 2
     }
   ],
   "gaps": [
-    {
-      "part": "漏勺 (perforated ladle)",
-      "why": "Asked for as a part of the anatomy. It cannot be asserted. The word 漏勺 occurs exactly once in the whole captured corpus - in s61-qiyi-huoguo-nianwei, in the sentence “脑花需用漏勺小心托着” - and that capture is outside the pilot record's source list, so no source_id here could point at it. One mention, of one ingredient, in one article is not enough to draw a utensil as part of the dish's anatomy. It is not drawn and not claimed.",
-      "wanted": "A pilot-list source that describes the 漏勺 as a standing part of the dish's table setting - not a single mention of it handling one ingredient."
-    },
-    {
-      "part": "长筷 (the longer chopsticks the deeper 九宫格 pot needs)",
-      "why": "Asked for as a part of the anatomy. It cannot be asserted. The term 长筷 does not occur anywhere in the captured corpus; the concept survives only in s39-sdnews-jiugongge, in the sentence “九宫格的锅特别深，夹菜的筷子也会长许多”, which is again outside the pilot record's source list. One sentence, in one article, describing a length rather than naming an implement, is not a citable part. It is not drawn and not claimed.",
-      "wanted": "A pilot-list source that names the implement and says what it is for."
-    },
-    {
-      "part": "The welded divider (在锅中间焊一道隔板) as a hole-free exception",
-      "why": "Asked for as a part of the anatomy: one divider welded shut, with no holes, so the pot would show both cases at once. The sources do not support it for THIS pot, and they go further than merely failing to support it - they place the welded frame in a different vessel family whose whole purpose is the opposite of this pot's. s49-sichuan-shiqing-huoguo: “火锅结构也由分食火锅、单体火锅发展到鸳鸯锅、三味锅、四格火锅、多味火锅，分割的框架与锅底焊死，达到互不串味的效果，满足食客的多种要求。” The welded frame belongs to the 鸳鸯 / 太极 pot - deliberately holding two broths apart - and not to the 九宫格, whose cells are meant to communicate. s27 and s35 both describe the welded 太极 divider of that other pot: “想到在锅中间焊一道隔板，将锅一分为二，一边是麻辣的红汤，另一边是鲜醇的清汤”. All three captures are corpus-only; no pilot-record source mentions 焊 at all. Drawing a hole-free welded divider inside the nine-cell pot would assert a structure the sources attribute to a rival vessel, and would put a second vessel into the anatomy of the one-pot dish. No welded divider is drawn; every divider in the drawing is perforated, and the only solid boundary shown is the pot wall itself.",
-      "wanted": "Nothing for this pot. If the owner wants the 鸳鸯 shown as the exception to the one-broth rule, it needs its own diagram and its own parts list - it is a different vessel, not a part of this one. The anatomy already marks the one solid boundary the sources support: the pot wall."
-    },
-    {
-      "part": "The raw-food basket (菜篮)",
-      "why": "Asked for as a part of the anatomy. The sources do not support it. 菜篮 appears in the captured corpus only in restaurant-service contexts, never as a table object of this dish, and the pilot-list sources describe the raw slices as 碟子里的生片 - on small plates. The plates are drawn; no basket is.",
-      "wanted": "A pilot-list source that describes a basket or tray of raw food as part of the table setting."
-    },
-    {
-      "part": "The pot rim's level with the table surface",
-      "why": "The pilot list establishes the table opening (s04) but not the rim's height against the table. “锅口正好与桌面齐平，或稍冒出一点也无妨” is in s43-qiyi-taoling-xiaohuoguo, outside the pilot record's source list. The part is drawn at the rim and its role is stated from s04; the level detail is not claimed.",
-      "wanted": "s43-qiyi-taoling-xiaohuoguo added to the pilot record's source list."
-    },
-    {
-      "part": "The 鸳鸯 pot as an anatomy part",
-      "why": "The 鸳鸯 pot - a pot split into two halves carrying two broths - is a deliberate exception to the one-broth rule and the sources attest it (s01: “火锅汤底也由传统的麻辣火锅发展到清汤火锅、鸳鸯火锅”; s16: “有两者都具备的鸳鸯火锅”). But it is a second vessel form, not a part of the one pot this anatomy draws, and no pilot-list source describes the divider itself. It belongs in the prose, not as a marker on this diagram.",
-      "wanted": "Nothing - this is a deliberate editorial choice, not a missing source. If the owner wants the 鸳鸯 shown, it needs its own diagram."
-    }
+    "The drawing shows one nine-cell grid. The sources also describe an earlier eight-cell basin (s02-cqcb-linwenyu) and the 鸳鸯 pot, which is a different vessel with a different purpose and is not drawn here.",
+    "The oil dish's own contents are not described here. The only source for them was an undated personal site, and the owner's review removed it."
   ]
 }

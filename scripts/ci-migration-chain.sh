@@ -457,6 +457,93 @@ MIGRATION_0072=db/migrations/0072_media_rights_declarations.sql
 # scripts/check-live-ledger.py --live.
 MIGRATION_GUS245=db/migrations/gus-245-dish-duplicate-merges.sql
 
+# gus-246 is the Chongqing full-depth pilot: the 21 canonical sources and
+# the curated depth rows for one dish (8 culture items, 5 venues, 8 name
+# forms, 6 stories).
+#
+# It comes LAST, after gus-245, because it is a DATA migration over rows
+# that every earlier migration has already touched, and because it needs
+# the depth tables that gus-243 creates.
+#
+# ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO.
+#
+# The chain builds a FIXTURE database -- 25 dishes -- and
+# 'chongqing-hot-pot' is not among them. The migration checks for the
+# dish FIRST and, finding it absent, writes NOTHING -- not even the 21
+# sources, which belong to this pilot -- and exits cleanly. It must not
+# assert a depth row on a database that has never heard of this dish:
+# that would assert a falsehood. It still REPORTS the skip, so the
+# marker check can tell a step that did nothing from a step that did not
+# run.
+#
+# The WRITE path is proven separately, on a database that DOES carry the
+# dish: the migration writes 21 sources, 8 culture items, 8 culture
+# translations, 5 venues, 5 venue translations, 8 name forms and 6
+# stories, all 21 assertions pass, and a second apply is a no-op.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with this file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS246=db/migrations/gus-246-chongqing-hot-pot-depth.sql
+
+# gus-247 is the Chongqing pilot's ANATOMY: the media row for the drawing
+# and the eight parts with their citations.
+#
+# It comes after gus-246 because it needs the depth tables gus-243 creates
+# and it lands the same dish's rows in the same go-live.
+#
+# ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO. The chain builds a
+# FIXTURE database -- 25 dishes -- and 'chongqing-hot-pot' is not among
+# them. The migration checks for the dish FIRST and, finding it absent,
+# writes NOTHING and exits cleanly. It still REPORTS the skip, so the
+# marker check can tell a step that did nothing from a step that did not
+# run.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS247=db/migrations/gus-247-chongqing-hot-pot-anatomy.sql
+
+# gus-248 is the Chongqing pilot's RECORD: the title and the names, the
+# intro and the About, the nine history chapters and the two movements
+# between them, and the move into the 'chinese-hot-pot' family.
+#
+# It comes LAST, after gus-246 and gus-247, because it cites the 21
+# sources gus-246 seeds and it lands the same dish's rows in the same
+# go-live.
+#
+# ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO, for the same reason:
+# the dish is not there, so the migration writes NOTHING and exits
+# cleanly, and still REPORTS the skip.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS248=db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql
+
+# gus-249 is the Chongqing pilot's PLACES: the three the record researched
+# and cited -- Chongqing, Sichuan and China -- written as reviewed place
+# associations, with their citations, so the page stops saying 'Associated
+# with: No evidence' and the 'Where it belongs' section has something to
+# show.
+#
+# It comes AFTER gus-246, because it CITES the 21 sources gus-246 seeds,
+# and after gus-248, because it lands the same dish's rows in the same
+# go-live.
+#
+# The entities are resolved by their ISO CODE and never by uuid: the live
+# CN row and the chain fixture's CN row are different rows with different
+# ids and different names.
+#
+# ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO, for the same reason:
+# the dish is not there, so the migration writes NOTHING and exits
+# cleanly, and still REPORTS the skip.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS249=db/migrations/gus-249-chongqing-hot-pot-places.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1296,6 +1383,48 @@ echo "--- the duplicate-slug merges"
 run_pg -f - < "$MIGRATION_GUS245" >/tmp/mgus245.log 2>&1 || { echo "FAILED: gus-245"; grep -E 'ERROR|NOTICE' /tmp/mgus245.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS245_MERGE_PROOFS' /tmp/mgus245.log | tail -1 || true
+
+# The Chongqing depth pilot. LAST, for the reasons in the
+# MIGRATION_GUS246 comment above.
+#
+# The marker check is what makes this step mean something: a migration
+# that skipped cleanly still has to REPORT that it skipped, or
+# scripts/check-ci-markers.sh would treat a step that did nothing as a
+# step that did not run.
+echo "--- the Chongqing depth pilot"
+run_pg -f - < "$MIGRATION_GUS246" >/tmp/mgus246.log 2>&1 || { echo "FAILED: gus-246"; grep -E 'ERROR|NOTICE' /tmp/mgus246.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+# The marker must be PRESENT and must not report a failure. A migration
+# whose assertion bodies were removed still exits 0, and a gate that ran
+# but did not report is a gate that did not run.
+bash scripts/check-ci-markers.sh "the Chongqing depth pilot" "GUS246_DEPTH_PROOFS" /tmp/mgus246.log \
+  || { echo "FAILED: the gus-246 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS246_DEPTH_PROOFS' /tmp/mgus246.log | tail -1 || true
+
+echo "--- the Chongqing pilot's anatomy"
+run_pg -f - < "$MIGRATION_GUS247" >/tmp/mgus247.log 2>&1 || { echo "FAILED: gus-247"; grep -E 'ERROR|NOTICE' /tmp/mgus247.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the Chongqing pilot's anatomy" "GUS247_ANATOMY_PROOFS" /tmp/mgus247.log \
+  || { echo "FAILED: the gus-247 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS247_ANATOMY_PROOFS' /tmp/mgus247.log | tail -1 || true
+
+echo "--- the Chongqing pilot's record"
+run_pg -f - < "$MIGRATION_GUS248" >/tmp/mgus248.log 2>&1 || { echo "FAILED: gus-248"; grep -E 'ERROR|NOTICE' /tmp/mgus248.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the Chongqing pilot's record" "GUS248_PILOT_PROOFS" /tmp/mgus248.log \
+  || { echo "FAILED: the gus-248 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS248_PILOT_PROOFS' /tmp/mgus248.log | tail -1 || true
+
+echo "--- the Chongqing pilot's places"
+run_pg -f - < "$MIGRATION_GUS249" >/tmp/mgus249.log 2>&1 || { echo "FAILED: gus-249"; grep -E 'ERROR|NOTICE' /tmp/mgus249.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PROOFS" /tmp/mgus249.log \
+  || { echo "FAILED: the gus-249 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS249_PLACE_PROOFS' /tmp/mgus249.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

@@ -38,6 +38,24 @@ export interface DishDetailProps {
    */
   unevidenced?: boolean;
   /**
+   * Whether the depth reader's five sections are on the page.
+   *
+   * The flags are passed in rather than derived here, because the
+   * depth sections are rendered by `DishDepthReader` further down the
+   * page -- this island does not hold them. The nav lives HERE, so
+   * this island has to know whether the depth sections exist.
+   *
+   * A nav link to a section the page does not render would point at
+   * an anchor that is not there. That is the one thing the nav must
+   * never do, so the flags are the page's own statement about what it
+   * rendered.
+   */
+  hasCulture?: boolean;
+  hasWhereToEat?: boolean;
+  hasNameTrail?: boolean;
+  hasStories?: boolean;
+  hasAnatomy?: boolean;
+  /**
    * The journey's state.
    *
    * It distinguishes the three states the brief requires: a dish with
@@ -150,6 +168,11 @@ export function DishDetail({
   hasIngredients = false,
   hasRecipes = false,
   hasSources = false,
+  hasCulture = false,
+  hasWhereToEat = false,
+  hasNameTrail = false,
+  hasStories = false,
+  hasAnatomy = false,
 }: DishDetailProps) {
   const primaryCategory =
     categories.find((c) => c.isPrimary) ?? categories[0] ?? null;
@@ -365,6 +388,11 @@ export function DishDetail({
     hasIngredients,
     hasRecipes,
     hasSources,
+    hasCulture,
+    hasWhereToEat,
+    hasNameTrail,
+    hasStories,
+    hasAnatomy,
   });
 
   return (

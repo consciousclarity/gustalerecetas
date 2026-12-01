@@ -2308,6 +2308,16 @@ export const dishVenues = pgTable(
       onDelete: "set null",
     }),
     statusCheckedAt: timestamp("status_checked_at", { withTimezone: true }),
+    // The evidence tier of the venue row itself.
+    //
+    // The rule the owner set: 'documented' only where an S1 or an S2
+    // source attests the row. The tier is stored rather than derived
+    // because it is a JUDGEMENT about the row's sources, and a reader
+    // asking "why is this Likely?" deserves the same answer every time.
+    //
+    // It mirrors dish_culture_items.confidence, so the reader has one
+    // rule to apply rather than two.
+    confidence: text("confidence"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -2320,6 +2330,10 @@ export const dishVenues = pgTable(
     roleCheck: check(
       "dish_venues_role_check",
       sql`${t.role} IN ('credited_with','early_recorded','long_standing')`,
+    ),
+    confidenceCheck: check(
+      "dish_venues_confidence_check",
+      sql`${t.confidence} IS NULL OR ${t.confidence} IN ('documented','likely','unverified')`,
     ),
   }),
 );
@@ -2365,6 +2379,23 @@ export const dishAnatomyParts = pgTable(
     // The component. Only components from the record's sourced
     // ingredients and prepared components.
     componentRef: text("component_ref").notNull(),
+    // The marker as the reader sees it: the English name, the Chinese
+    // term it carries in the drawing, and one line on what the part
+    // does. A numbered marker with no name is a diagram, not a
+    // diagram that can be read.
+    //
+    // They are NULLABLE on purpose. The columns are added by a
+    // migration that may not have been applied on every database yet,
+    // and a NOT NULL column would make the ALTER TABLE fail on a
+    // database that already has anatomy rows.
+    //
+    // The reader reads them ONLY when the columns are actually there:
+    // it asks information_schema first, because the migration that
+    // adds them may not have been applied yet, and a query that names
+    // a missing column takes the WHOLE route down with it.
+    label: text("label"),
+    labelZh: text("label_zh"),
+    whatItDoes: text("what_it_does"),
     // Percentage coordinates, so the marker is placed the same way at any
     // image size.
     xPct: numeric("x_pct", { precision: 5, scale: 2 }).notNull(),
