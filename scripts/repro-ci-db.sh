@@ -118,10 +118,19 @@ for f in "${drizzle_files[@]}"; do
 done
 
 step "the GUS-xxx chain"
-# The schema migrations: the tables the later migrations read and write.
-# They come from db/migrations/MANIFEST.toml -- the ONE list.
+# The migration lists come from db/migrations/MANIFEST.toml -- the ONE
+# list, shared with ci.yml and scripts/ci-migration-chain.sh. They used to
+# be written down here AND in those two, and the three drifted.
+#
+#   schema  -- the tables the later migrations read and write
+#   data    -- the GUS-242 data migrations, which run AFTER the seed
+#              because they read it
+#
+# The `chain` phase is applied one migration at a time further down, with
+# its own proofs between them, so it is not read here.
 MANIFEST_READER="$(dirname "$0")/read-migration-manifest.py"
 
+# The schema migrations: the tables the later migrations read and write.
 gus_files=()
 while IFS= read -r f; do gus_files+=("$f"); done < <(
   python3 "$MANIFEST_READER" --phase schema
@@ -140,18 +149,6 @@ run_pg -f - < "$(dirname "$0")/../packages/db/seed-moussaka.sql" >/dev/null 2>&1
 run_pg -f - < "$(dirname "$0")/../packages/db/seed-journey.sql" >/dev/null 2>&1 || { echo "  FAILED: seed-journey"; fail=1; }
 
 step "the GUS-242 data migrations"
-# The migration lists come from db/migrations/MANIFEST.toml -- the ONE
-# list, shared with ci.yml and scripts/ci-migration-chain.sh. They used to
-# be written down here AND in those two, and the three drifted.
-#
-#   schema  -- the tables the later migrations read and write
-#   data    -- the GUS-242 data migrations, which run AFTER the seed
-#              because they read it
-#
-# The `chain` phase is applied one migration at a time further down, with
-# its own proofs between them, so it is not read here.
-MANIFEST_READER="$(dirname "$0")/read-migration-manifest.py"
-
 data_migrations=()
 while IFS= read -r f; do data_migrations+=("$f"); done < <(
   python3 "$MANIFEST_READER" --phase data

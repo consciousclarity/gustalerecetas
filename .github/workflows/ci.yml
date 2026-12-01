@@ -1135,11 +1135,6 @@ jobs:
             PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 -f "$f"
           done
 
-          # The GUS-xxx chain, in dependency order. See the list in
-          # scripts/find_migration_order.py — it is the same order.
-          #
-          # The GUS-242 data migrations (0015-0019) run AFTER the seed
-          # steps below, because they act on the seeded catalog.
           # The GUS-xxx chain, in dependency order. The list comes from
           # db/migrations/MANIFEST.toml -- the ONE list, shared with
           # scripts/ci-migration-chain.sh and scripts/repro-ci-db.sh. They
@@ -1247,17 +1242,6 @@ jobs:
 
       - name: Apply the GUS-242 data migrations
         run: |
-          # These act on the seeded catalog, so they run AFTER the seed.
-          # Each one guards itself on the presence of the data it acts on
-          # and skips cleanly when that data is absent — which is the
-          # case for the smaller ephemeral seed CI builds. See the CI
-          # GUARD block at the top of each file.
-          #
-          # gus-241 and gus-242-schema-prep come first here: 241 adds the
-          # `provenance` column that schema-prep's check reads, and
-          # schema-prep adds the `definition`/`source` columns on
-          # dish_traditions that the 0016 and 0019 migrations write.
-          set -euo pipefail
           # The GUS-242 data migrations come from
           # db/migrations/MANIFEST.toml -- the ONE list, shared with
           # scripts/ci-migration-chain.sh and scripts/repro-ci-db.sh. They
@@ -1267,7 +1251,7 @@ jobs:
           #
           # These act on the seeded catalog, so they run AFTER the seed.
           # Each one guards itself on the presence of the data it acts on
-          # and skips cleanly when that data is absent — which is the
+          # and skips cleanly when that data is absent -- which is the
           # case for the smaller ephemeral seed CI builds. See the CI
           # GUARD block at the top of each file.
           #
