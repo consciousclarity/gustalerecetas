@@ -207,6 +207,45 @@ else
   echo "$OUT" | sed 's/^/      /'
 fi
 
+# ── 6c. the DECLARATIONS and the RULE MODULE are gated ─────────────────
+# These two files decide WHAT MAY BE APPLIED TO LIVE. The apply script
+# was gated, but the files that tell it what to allow were not -- so a
+# PR could add a declaration line, or soften the rule module, and the
+# gate would wave the change through. That is the same class of gap as
+# the ledger scripts.
+OUT=$(run_gate "" "scripts/live-declared-changes.txt")
+if echo "$OUT" | grep -q "EXIT=1"; then
+  ok "a change to the declarations file is blocked without the label"
+else
+  bad "a change to the declarations file is blocked without the label"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+OUT=$(run_gate "" "scripts/lib/live_declared_changes.py")
+if echo "$OUT" | grep -q "EXIT=1"; then
+  ok "a change to the rule module is blocked without the label"
+else
+  bad "a change to the rule module is blocked without the label"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+# And with the owner's label they pass, like any other gated path.
+OUT=$(run_gate "$OWNER_APPLIED" "scripts/live-declared-changes.txt")
+if echo "$OUT" | grep -q "EXIT=0" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=approved"; then
+  ok "the declarations file with the owner's label passes"
+else
+  bad "the declarations file with the owner's label passes"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+OUT=$(run_gate "$OWNER_APPLIED" "scripts/lib/live_declared_changes.py")
+if echo "$OUT" | grep -q "EXIT=0" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=approved"; then
+  ok "the rule module with the owner's label passes"
+else
+  bad "the rule module with the owner's label passes"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
 # ── 6b. the LIVE-LEDGER scripts are gated ──────────────────────────────
 # The ledger scripts write to the live ledger -- the receipt table that
 # records which migrations reached production. A PR that edits one of
