@@ -34,6 +34,7 @@
  */
 
 import type { DishFactRow } from "../lib/dishSections";
+import { evidenceLabelClass } from "../lib/evidenceLabel";
 
 export interface DishFactsTableProps {
   /** The rows, in the order they should read. */
@@ -61,11 +62,11 @@ export function DishFactsTable({ rows, dishName }: DishFactsTableProps) {
             <td className="dish-facts__value">
               {row.href ? (
                 <a className="dish-facts__link" href={row.href}>
-                  {row.value}
+                  {markEvidenceWord(row)}
                 </a>
               ) : (
                 <span className={row.note ? "dish-facts__note" : undefined}>
-                  {row.value}
+                  {markEvidenceWord(row)}
                 </span>
               )}
               {row.evidence ? (
@@ -76,6 +77,56 @@ export function DishFactsTable({ rows, dishName }: DishFactsTableProps) {
         ))}
       </tbody>
     </table>
+  );
+}
+
+/**
+ * The row's value, with the evidence word marked.
+ *
+ * "Greece · Unverified" is one string, and a reader cannot see from
+ * it that "Greece" is the place and "Unverified" is the state of the
+ * record. They are different kinds of thing and they are set in the
+ * same face, at the same weight, at the same size.
+ *
+ * So the evidence word is wrapped in a span that carries the site's
+ * own evidence mark -- the same hollow, ring, split or solid dot, and
+ * the same colour, that the site's evidence badges use -- so the eye
+ * separates the place from its state.
+ *
+ * THE TEXT IS NOT CHANGED. The brief fixes "Greece · Unverified"
+ * exactly; this marks a word inside it and writes nothing new.
+ *
+ * The word is only marked when it IS the last thing in the value.
+ * "Greece · established tradition" ends in a claim about the record,
+ * not an evidence state, and marking that would mark the wrong word.
+ *
+ * The colour and the dot come from `evidenceLabelClass()` -- the
+ * site's ONE mapping from a stored status to a public label. A mark
+ * that hardcoded unverified's colour would tell the reader something
+ * false about a documented place.
+ */
+function markEvidenceWord(row: DishFactRow) {
+  const word = row.evidenceWord;
+  if (!word || !row.value.endsWith(word)) return row.value;
+
+  const head = row.value.slice(0, row.value.length - word.length);
+  const labelClass = row.evidenceStatus
+    ? evidenceLabelClass({ evidenceStatus: row.evidenceStatus })
+    : undefined;
+
+  return (
+    <>
+      {head}
+      <span className="dish-facts__state">
+        <span
+          className={`dish-facts__state-dot${
+            labelClass ? ` ${labelClass}` : ""
+          }`}
+          aria-hidden="true"
+        />
+        {word}
+      </span>
+    </>
   );
 }
 

@@ -375,19 +375,42 @@ export function DishDetail({
     >
       <div className="dish-page-inner">
         {/* ─── Breadcrumb ────────────────────────────────────────────────── */}
-        <div className="crumb">
-          <a href="/dishes">Dishes</a>
-          {primaryCategory && (
-            <>
-              <span className="sep">›</span>
-              <a href={filterHref(pathPages, "category", primaryCategory.slug)}>
-                {primaryCategory.name}
-              </a>
-            </>
-          )}
-          <span className="sep">›</span>
-          <span style={{ color: "var(--ink)" }}>{dish.name}</span>
-        </div>
+        {/*
+            THE CRUMB IS NAVIGATION, SO IT IS NAVIGATION MARKUP.
+
+            It used to be a flat run of <a> and <span> elements. Two
+            things were wrong with that.
+
+            The separator was a typed "›" character, so a screen reader
+            announced "chevron" between every crumb. It is now drawn by
+            CSS (`::before`), which is invisible to the accessibility
+            tree.
+
+            The current page was a plain <span>, so a screen reader
+            could not tell that it was the current page rather than
+            another crumb. It is now `aria-current="page"`.
+          */}
+        <nav className="crumb" aria-label="Breadcrumb">
+          <ol className="crumb__list">
+            <li className="crumb__item">
+              <a href="/dishes">Dishes</a>
+            </li>
+            {primaryCategory && (
+              <li className="crumb__item">
+                <a
+                  href={filterHref(pathPages, "category", primaryCategory.slug)}
+                >
+                  {primaryCategory.name}
+                </a>
+              </li>
+            )}
+            <li className="crumb__item">
+              <span className="crumb__current" aria-current="page">
+                {dish.name}
+              </span>
+            </li>
+          </ol>
+        </nav>
 
         {/* ─── Title block and cover, side by side ────────────────────── */}
         {/*

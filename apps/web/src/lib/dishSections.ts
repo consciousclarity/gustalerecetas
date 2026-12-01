@@ -224,6 +224,33 @@ export interface DishFactRow {
   href?: string;
   /** The evidence status chip, when the row carries one. */
   evidence?: string;
+  /**
+   * The evidence word, when it is PART OF THE VALUE.
+   *
+   * "Greece · Unverified" is one string, so nothing in it tells the
+   * reader that "Unverified" is the state of the RECORD and "Greece"
+   * is the place. They are different kinds of thing and they are set
+   * in the same face, at the same weight, at the same size.
+   *
+   * This is the word to MARK -- the last word of the value, when the
+   * value ends in the evidence word. The renderer wraps it so the
+   * reader can see the difference without having to read it twice.
+   *
+   * The TEXT is unchanged. The brief fixes "Greece · Unverified"
+   * exactly, and this marks a word inside it; it does not rewrite
+   * it.
+   */
+  evidenceWord?: string;
+  /**
+   * The stored evidence status, so the mark can be coloured by it.
+   *
+   * The site already has one colour per status -- documented green,
+   * likely the ink, disputed amber, unverified the muted ink -- and
+   * the mark wears the same one. Without this the mark would be
+   * unverified's colour on every row, which would tell the reader
+   * something false about a documented place.
+   */
+  evidenceStatus?: string;
   /** True when the value is a note rather than a claim. */
   note?: boolean;
 }

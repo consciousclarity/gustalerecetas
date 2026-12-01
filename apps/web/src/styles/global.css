@@ -2811,10 +2811,11 @@ h4 {
   flex-direction: column;
   gap: 2px;
   margin-top: var(--space-2);
-  font-family: var(--mono);
-  font-size: 10.5px;
+  font-family: var(--body);
+  font-size: 12.5px;
   line-height: 1.45;
   color: var(--sub, #6b6052);
+  max-width: 56ch;
 }
 .dish-cover__cap-meta {
   display: flex;
@@ -2823,13 +2824,25 @@ h4 {
   align-items: baseline;
 }
 .dish-cover__cap > span {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 .dish-cover__cap-meta em {
   font-style: normal;
 }
+/* The licence tag keeps the mono face.
+ *
+ * The CAPTION was mono too, and that is why it ran to four and five
+ * lines under the 456px photograph: mono at 10.5px is about 6.3px per
+ * glyph, and `overflow-wrap: anywhere` split words mid-word to fit.
+ * In the body face at 12.5px the same credit is one or two lines.
+ *
+ * The licence STAYS mono: it is a tag, not prose, and the mono face
+ * is what makes it read as a tag. */
 .dish-cover__license {
   font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
   letter-spacing: 0.04em;
   /* NO opacity here.
    *
@@ -2896,22 +2909,137 @@ h4 {
   align-items: start;
 }
 
-/* THE RAIL, ON A WIDE SCREEN.
+/* THE RAIL, ON A WIDE SCREEN — as a full-width section bar.
  *
- * The rail is the THIRD child of the grid: the title block is first,
- * the photograph second, the rail third. On a wide screen it must
- * span BOTH columns -- it is a row of section links across the whole
- * content column, not a narrow list squeezed beside the photograph.
+ * The rail is a row of section links. It was the THIRD child of the
+ * grid's title block, so on a wide screen it sat in the FIRST column
+ * only -- a 516px list beside the photograph -- and wrapped to two
+ * rows with "Recipes" and "Sources" orphaned on the second.
  *
- * Without this it sat in the first column only, and the review's
- * complaint -- that the rail was "off the content column", at x=0 --
- * was a symptom of the same thing: the rail was a direct child of
- * `<main>`, which carries none of the content's padding, so it began
- * at the screen's left edge instead of at the text's left edge.
+ * The rule `.dish-overview-head > .dsn { grid-column: 1 / -1 }` said
+ * the rail should span the whole content column, but it never matched:
+ * the rail is not a child of `.dish-overview-head`, it is a child of
+ * `.dish-first`, which is a child of the header. A comment that
+ * describes an intent the DOM cannot satisfy is worse than no comment.
  *
- * It is inside the content column now, and it spans it. */
-.dish-overview-head > .dsn {
-  grid-column: 1 / -1;
+ * So the rail is now REALLY a child of the grid. The header and the
+ * first screen are flattened with `display: contents`, which puts their
+ * children directly in the grid, and every one of them is placed
+ * explicitly -- an auto-placed grid item would land wherever it
+ * happened to fit.
+ *
+ * The rows are explicit, and the fourth row is `1fr`, so the
+ * photograph's height does not stretch the rows above it. The rows the
+ * rail needs are its own: it spans BOTH columns and sits BELOW the
+ * title block and the photograph, which is where a section bar
+ * belongs.
+ *
+ * The flattening costs two things, and both are paid back here:
+ *
+ *   1. `.dish-first`'s `max-width: var(--measure)` -- the reading
+ *      measure of the description. It moves onto the description
+ *      itself, which already had it.
+ *   2. `header.rec-hero--text`'s `padding-bottom: var(--space-7)` --
+ *      the gap between the title block and the facts table. It moves
+ *      onto the last thing the header holds.
+ *
+ * The phone is untouched: it has its own flattening, its own rows,
+ * and its own sticky rail.
+ */
+@media (min-width: 861px) {
+  .dish-page .rec-hero.rec-hero--text,
+  .dish-page .dish-first {
+    display: contents;
+  }
+  .dish-overview-head {
+    /* Seven rows, one per piece of the title block, plus the rail's
+     * own row. Every row is OCCUPIED, and that matters: the grid
+     * hands a spanning item's leftover height to the emptiest row it
+     * spans, and an empty row turned the photograph's extra 100px
+     * into a hole between the title and the description.
+     *
+     * The lead -- the native-script name and the description -- is ONE
+     * row for exactly this reason. A dish with no native-script name
+     * used to leave that row empty, and the hole appeared there. */
+    grid-template-rows: auto auto auto auto auto auto auto;
+    row-gap: 0;
+  }
+  .dish-page .rec-eyebrow {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .dish-page .rec-title {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .dish-page .dish-first__lead {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .dish-page .dish-first__ingredients {
+    grid-column: 1;
+    grid-row: 4;
+    max-width: var(--measure);
+  }
+  /* The grid's own copy of the photograph.
+   *
+   * IT SPANS FOUR ROWS, and the rail is in the fifth.
+   *
+   * A grid item's height feeds the rows it spans, and the rows it
+   * spans are the rows the text is in. The photograph is 409px tall
+   * and the title block -- eyebrow, title, description, ingredients
+   * -- is 383px tall, so the photograph's leftover 26px has to go
+   * somewhere, and the grid gives it to the emptiest row it spans.
+   * Every row it spans is occupied, so the leftover lands inside the
+   * ingredients' row, under the chips, where 26px of air is
+   * invisible. An empty row turned that leftover into a 71px hole
+   * between the title and the description.
+   *
+   * So the rail sits in the row BELOW the photograph's last row. It
+   * spans the whole content width, and it lands exactly where the
+   * photograph ends -- so the section bar reads as the bottom edge
+   * of the title block, and never crosses the picture. */
+  .dish-overview-head > .dish-cover {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+  }
+  /* The rail spans BOTH columns: a section bar across the content.
+   *
+   * `align-self: end` puts it at the bottom of its row, which is
+   * below the photograph. */
+  .dish-page .dsn {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    align-self: end;
+    margin: var(--space-6) 0 0;
+    border-block: 1px solid var(--line);
+    padding-block: var(--space-3);
+  }
+  /* The facts table. It is a child of the header, so the flattening
+   * makes it a grid item, and it has to be placed -- an auto-placed
+   * item lands wherever it fits, which put it directly under the
+   * title. */
+  .dish-page .dish-facts {
+    grid-column: 1;
+    grid-row: 6;
+    max-width: var(--measure);
+  }
+  .dish-page .dish-first__evidence {
+    grid-column: 1;
+    grid-row: 7;
+  }
+  /* The header's bottom gap, kept. It had `padding-bottom` on a box
+   * that no longer exists. */
+  .dish-page .rec-hero--text .dish-first__evidence {
+    margin-bottom: var(--space-7);
+  }
+  /* The title block's own measure. `.dish-first` carried it and the
+   * header carried `max-width: var(--measure-narrow)`. */
+  .dish-page .rec-hero.rec-hero--text,
+  .dish-page .rec-eyebrow,
+  .dish-page .rec-title {
+    max-width: none;
+  }
 }
 @media (max-width: 860px) {
   .dish-overview-head {
@@ -3054,9 +3182,12 @@ h4 {
  * is where the mockup puts it and where it reads best.
  *
  * The phone copy is `display: none` above the breakpoint, so it is never
- * painted and never measured -- and `aria-hidden` keeps it out of the
- * accessibility tree, so a screen reader does not hear the photograph
- * twice. */
+ * painted and never measured -- and `display: none` already takes it out
+ * of the accessibility tree, so no `aria-hidden` is needed on it. (It
+ * carried one until 2026-11-28, and it was on the WRONG copy: the
+ * phone's, which is the one that IS painted at 390px. The photograph,
+ * its alt text and its credit were all invisible to a screen reader on
+ * a phone.) */
 .dish-first__cover {
   display: none;
 }
@@ -3228,14 +3359,54 @@ h4 {
   margin: 0 0 var(--space-3);
 }
 
+/* THE BREADCRUMB.
+ *
+ * It used to be set in the mono face -- the links, the separators and
+ * the dish's name alike -- so the trail read as a stack of code tokens
+ * sitting directly above the mono eyebrow. Two monospace lines in a
+ * row is the single clearest signal that a page has a "developer
+ * console" section on it.
+ *
+ * The crumb is navigation, so it is prose: the body face, 13px, in the
+ * muted ink. The last crumb is the CURRENT PAGE, so it is marked with
+ * `aria-current="page"` and set in the primary ink at medium weight,
+ * which is what makes it read as "you are here" rather than as another
+ * link. */
 .dish-page .crumb {
+  padding: var(--space-6) 0 var(--space-5);
+}
+.dish-page .crumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--body);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--sub);
+}
+.dish-page .crumb__item {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--mono);
-  font-size: 12px;
+}
+/* The separator is drawn, not typed.
+ *
+ * It used to be a "›" character in the markup, which a screen reader
+ * announced as "chevron" or "greater than" between every crumb. It is
+ * now a CSS `::before`, so it is invisible to the accessibility tree
+ * and cannot drift out of alignment with the list. */
+.dish-page .crumb__item + .crumb__item::before {
+  content: "›";
+  opacity: 0.45;
   color: var(--sub);
-  padding: var(--space-6) 0 var(--space-5);
+}
+.dish-page .crumb__current {
+  color: var(--ink);
+  font-weight: 500;
 }
 /* The breadcrumb directly under the RAIL.
  *
@@ -3252,7 +3423,9 @@ h4 {
 }
 .dish-page .crumb a {
   color: var(--sub);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 .dish-page .crumb a:hover {
   color: var(--accent);
@@ -6853,6 +7026,86 @@ body.nav-panel-open {
 .dish-facts__note {
   color: var(--sub);
   font-style: italic;
+}
+
+/* The evidence STATE, marked inside a value.
+ *
+ * The place row reads "Greece · Unverified". The brief fixes those
+ * words, so the word stays -- what this adds is the MARK, so that a
+ * reader can see "Unverified" is a state of the record rather than
+ * the tail of a place name.
+ *
+ * The dot is the SAME hollow dashed dot the site's evidence labels
+ * use for the unverified state, in the same muted ink. The shape
+ * carries the meaning without colour (WCAG 1.4.1), and it is
+ * `aria-hidden`, so it adds a shape to the page without adding a
+ * word to what a screen reader says.
+ *
+ * The word is set in the body face at the value's own size, not in
+ * the small caps of the full badge. The brief's string is the
+ * reader's string, and a table value set in 9px uppercase mono
+ * reads as a label stapled onto a sentence. */
+.dish-facts__state {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  color: var(--evidence-unverified);
+  white-space: nowrap;
+}
+.dish-facts__state-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px dashed currentColor;
+  transform: translateY(-1px);
+}
+
+/* THE MARK WEARS THE STATE'S OWN COLOUR AND DOT.
+ *
+ * The dot above is unverified's hollow dashed circle, and the word
+ * above it is unverified's muted ink. That is right for an
+ * unverified place and wrong for every other state -- a documented
+ * place marked with an unverified dot would tell the reader the
+ * opposite of the truth.
+ *
+ * So the row carries the site's own evidence class
+ * (`evidence-label--documented`, `--likely`, `--disputed`,
+ * `--unverified`) and those rules set the colour and the dot shape:
+ * solid for documented, ring for likely, split for disputed, hollow
+ * for unverified.
+ *
+ * The mark is `aria-hidden`, so it adds a shape to the page without
+ * adding a word to what a screen reader says. The word next to it
+ * already says which state it is.
+ */
+.dish-facts__state-dot.evidence-label--documented {
+  background: currentColor;
+  border-style: solid;
+}
+.dish-facts__state-dot.evidence-label--likely {
+  background: transparent;
+  border-style: solid;
+}
+.dish-facts__state-dot.evidence-label--disputed {
+  background: linear-gradient(to right, currentColor 50%, transparent 50%);
+  border-style: solid;
+}
+.dish-facts__state-dot.evidence-label--unverified {
+  background: transparent;
+  border-style: dashed;
+}
+.dish-facts__state:has(.evidence-label--documented) {
+  color: var(--evidence-documented);
+}
+.dish-facts__state:has(.evidence-label--likely) {
+  color: var(--evidence-likely);
+}
+.dish-facts__state:has(.evidence-label--disputed) {
+  color: var(--evidence-disputed);
+}
+.dish-facts__state:has(.evidence-label--unverified) {
+  color: var(--evidence-unverified);
 }
 
 /* The "UNVERIFIED" badge: a tiny outlined label, uppercase, mono. */

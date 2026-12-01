@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { stripUrls } from "./creditText.ts";
+import { creditAlreadyNamesLicence, stripUrls } from "./creditText.ts";
 
 describe("stripUrls — the credit as text", () => {
   it("drops a parenthesised URL and keeps the name", () => {
@@ -53,5 +53,57 @@ describe("stripUrls — the credit as text", () => {
     const out = stripUrls(credit);
     assert.ok(out.length < 100, `the credit is ${out.length} characters`);
     assert.ok(out.length < credit.length / 2);
+  });
+});
+
+describe("creditAlreadyNamesLicence — the licence is said ONCE", () => {
+  it("sees the same licence written two ways", () => {
+    // The real case: the caption read
+    //   "Dieter Mueller via Wikimedia Commons, CC BY-SA 3.0  CC-BY-SA-3.0"
+    assert.equal(
+      creditAlreadyNamesLicence(
+        "Dieter Mueller via Wikimedia Commons, CC BY-SA 3.0",
+        "CC-BY-SA-3.0",
+      ),
+      true,
+    );
+  });
+
+  it("does NOT treat a version-less credit as naming a versioned licence", () => {
+    // "CC BY-SA" is not "CC BY-SA 3.0". A credit that names the
+    // licence but not its VERSION has not named this licence, so the
+    // licence field still has something to say.
+    assert.equal(
+      creditAlreadyNamesLicence("Photograph, CC BY-SA", "CC BY-SA 3.0"),
+      false,
+    );
+  });
+
+  it("does NOT confuse two different licences", () => {
+    assert.equal(
+      creditAlreadyNamesLicence("Photograph, CC BY 4.0", "CC-BY-SA-3.0"),
+      false,
+    );
+    assert.equal(
+      creditAlreadyNamesLicence("Photograph, CC BY-SA 4.0", "CC-BY-SA-3.0"),
+      false,
+    );
+  });
+
+  it("does not mistake one licence for a longer one", () => {
+    // "ccby" is a prefix of "ccbysa30" -- but "CC BY" is not
+    // "CC BY-SA", so a substring test on the raw text would be wrong
+    // in the other direction.
+    assert.equal(
+      creditAlreadyNamesLicence("Photograph, CC BY", "CC-BY-SA-3.0"),
+      false,
+    );
+  });
+
+  it("is empty-safe", () => {
+    assert.equal(creditAlreadyNamesLicence(null, "CC-BY-SA-3.0"), false);
+    assert.equal(creditAlreadyNamesLicence("Some credit", null), false);
+    assert.equal(creditAlreadyNamesLicence(null, null), false);
+    assert.equal(creditAlreadyNamesLicence("", ""), false);
   });
 });

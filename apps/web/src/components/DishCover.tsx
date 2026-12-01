@@ -40,7 +40,7 @@
  * hero.
  */
 
-import { stripUrls } from "../lib/creditText";
+import { creditAlreadyNamesLicence, stripUrls } from "../lib/creditText";
 import { selectDishHeroMedia } from "../lib/dishMedia";
 import { licenceCreditFor } from "../lib/licenceCredit";
 import type { DishMediaAttachment, DishOrigin } from "../types/dish";
@@ -130,11 +130,26 @@ export function DishCover({ dishName, origin, media }: DishCoverProps) {
       </div>
 
       <figcaption className="dish-cover__cap">
-        <span>
-          {cover
-            ? cover.altText || creditText || "Cover photograph"
-            : "Cover pending — the dish's place mark is shown until a photo is attached"}
-        </span>
+        {/* THE CAPTION IS NOT THE ALT TEXT.
+         *
+         * The alt text is the image's accessible name, and it is
+         * already on the <img>. Repeating it here made a screen
+         * reader announce the same sentence twice, and it pushed the
+         * credit line down the page for a reader whose eyes are not
+         * using a screen reader either.
+         *
+         * What a caption is FOR is the credit: who took the picture,
+         * and under what licence. So that is all this carries.
+         *
+         * The exception is a dish with no photograph: the place mark
+         * stands in for the picture, and it needs saying.
+         */}
+        {!cover ? (
+          <span>
+            Cover pending — the dish's place mark is shown until a photo is
+            attached
+          </span>
+        ) : null}
         <span className="dish-cover__cap-meta">
           {licence ? (
             // A scan: the credit line, then the licence as a LINK. The link is
@@ -184,9 +199,25 @@ export function DishCover({ dishName, origin, media }: DishCoverProps) {
           ) : (
             <>
               {creditText && <em>{creditText}</em>}
-              {cover?.license && (
-                <span className="dish-cover__license">{cover.license}</span>
-              )}
+              {/* THE LICENCE IS SAID ONCE.
+               *
+               * The credit line very often carries the licence in its
+               * own words -- "Dieter Mueller via Wikimedia Commons, CC
+               * BY-SA 3.0" -- and the licence field carries the same
+               * fact in the identifier's spelling, "CC-BY-SA-3.0".
+               *
+               * Printing both puts the same licence on the page twice,
+               * in two spellings, and leaves the reader working out
+               * which is the name and which is the identifier.
+               *
+               * So the licence field is shown only when the credit
+               * does not already name it. When it IS shown, it is the
+               * licence's own spelling, and it stands alone.
+               */}
+              {cover?.license &&
+                !creditAlreadyNamesLicence(creditText, cover.license) && (
+                  <span className="dish-cover__license">{cover.license}</span>
+                )}
             </>
           )}
           {!cover && <span className="dish-cover__license">{placeCode}</span>}

@@ -53,3 +53,47 @@ export function stripUrls(credit: string): string {
       .trim()
   );
 }
+
+/**
+ * Does the credit line ALREADY name the licence?
+ *
+ * A credit line and a licence field are two different records of the
+ * same fact, and the credit line very often carries the licence in
+ * its own words:
+ *
+ *   credit: "Dieter Mueller via Wikimedia Commons, CC BY-SA 3.0"
+ *   licence: "CC-BY-SA-3.0"
+ *
+ * Printing both puts the same licence on the page twice, in two
+ * spellings, and the reader has to work out which one is the
+ * identifier and which one is the name. The caption should say it
+ * once.
+ *
+ * The comparison ignores case, punctuation and whitespace, because
+ * "CC BY-SA 3.0" and "CC-BY-SA-3.0" are the same licence written two
+ * ways -- the digits are the same, the letters are the same, and the
+ * only difference is the punctuation between them.
+ *
+ * @param credit The credit line, as it will be shown.
+ * @param licence The licence field, as it would be shown.
+ * @returns True when the licence field adds nothing to the credit line.
+ */
+export function creditAlreadyNamesLicence(
+  credit: string | null | undefined,
+  licence: string | null | undefined,
+): boolean {
+  const c = normaliseLicenceName(credit);
+  const l = normaliseLicenceName(licence);
+  if (!c || !l) return false;
+  return c.includes(l);
+}
+
+/**
+ * A licence name reduced to its letters and digits, in lower case.
+ *
+ * "CC BY-SA 3.0" and "CC-BY-SA-3.0" both become "ccbysa30".
+ */
+function normaliseLicenceName(value: string | null | undefined): string {
+  if (!value) return "";
+  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+}

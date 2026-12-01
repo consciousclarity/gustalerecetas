@@ -631,10 +631,31 @@ export function buildDishFacts(input: {
         parts.push(evidence);
       }
 
+      // THE EVIDENCE WORD IS MARKED, NOT REWRITTEN.
+      //
+      // "Greece · Unverified" is one string, so the reader cannot see
+      // that one half is a place and the other half is the state of
+      // the record. They are different kinds of thing.
+      //
+      // The word is marked where it sits -- inside the value, at the
+      // end, exactly as the brief fixes it -- and the renderer gives
+      // it the site's own evidence mark so the eye separates the
+      // place from its state without the text changing.
+      //
+      // The word is marked only when it IS the last thing in the
+      // value. "Greece · established tradition" ends in a claim
+      // about the record, not an evidence state, and marking that
+      // would be marking the wrong word.
+      const value = parts.join(" · ");
+      const evidenceWord =
+        evidence && value.endsWith(evidence) ? evidence : undefined;
+
       rows.push({
         key,
         label,
-        value: parts.join(" · "),
+        value,
+        evidenceWord,
+        evidenceStatus: place.status ?? undefined,
         href: place.slug ? `/place/${place.slug}` : undefined,
         // THE BADGE USES THE SITE'S OWN VOCABULARY.
         //

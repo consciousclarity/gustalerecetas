@@ -129,61 +129,80 @@ export function DishFirstScreen({
         It is rendered ONLY when the record supports it. A transliteration
         printed under the title reads as the authoritative name, and a
         guess is worse than a gap. */}
-      {nativeName ? (
-        <p
-          className="dish-first__native"
-          lang={nativeLanguage ?? undefined}
-          dir={nativeRtl ? "rtl" : undefined}
-        >
-          {nativeName}
-        </p>
-      ) : null}
+      {/* THE LEAD: the native-script name and the description, together.
+       *
+       * They are one thing to a reader -- "what this is called, and
+       * what it is" -- and they are grouped here for a LAYOUT
+       * reason as well as a reading one.
+       *
+       * On a wide screen the title block is a grid, and the grid
+       * gives the photograph four rows to span. A grid row that has
+       * nothing in it is not free: the grid hands the photograph's
+       * leftover height to the emptiest row, so a dish with no
+       * native-script name left a 100px hole between the title and
+       * the description -- the photograph's height was pushed into
+       * the gap.
+       *
+       * One row, always with something in it, and the leftover has
+       * nowhere to go but the rows that already have content.
+       */}
+      <div className="dish-first__lead">
+        {nativeName ? (
+          <p
+            className="dish-first__native"
+            lang={nativeLanguage ?? undefined}
+            dir={nativeRtl ? "rtl" : undefined}
+          >
+            {nativeName}
+          </p>
+        ) : null}
 
-      {/* THE COVER, ON A PHONE (the second review).
+        {/* THE COVER, ON A PHONE (the second review).
 
-        The brief: "Mobile first screen: a compact cover (about 4:3, full
-        width) right after the dish name and native name, then the
-        description, key ingredients and place. A visitor must see the
-        food without scrolling."
+          The brief: "Mobile first screen: a compact cover (about 4:3,
+          full width) right after the dish name and native name, then
+          the description, key ingredients and place. A visitor must see
+          the food without scrolling."
 
-        So on a phone the photograph comes THIRD -- after the name and
-        the native-script name -- and before the description. It is the
-        same 4:3 frame the desktop uses, at the full content width, so a
-        390px screen gets a 350x263px photograph.
+          So on a phone the photograph comes THIRD -- after the name
+          and the native-script name -- and before the description. It
+          is the same 4:3 frame the desktop uses, at the full content
+          width, so a 390px screen gets a 350x263px photograph.
 
-        On a wide screen the photograph stays BESIDE the title, where the
-        mockup puts it and where it reads best. The cover is therefore
-        rendered TWICE in the markup -- once here for the phone and once
-        in the overview grid for the desktop -- and exactly one of them is
-        visible at any width. The duplication is deliberate and is what
-        keeps the DOM ORDER correct for both: the phone order is
-        name, native name, cover, description; the desktop order is
-        title block beside cover.
+          On a wide screen the photograph stays BESIDE the title, where
+          the mockup puts it and where it reads best. The cover is
+          therefore rendered TWICE in the markup -- once here for the
+          phone and once in the overview grid for the desktop -- and
+          exactly one of them is visible at any width. The
+          duplication is deliberate and is what keeps the DOM ORDER
+          correct for both: the phone order is name, native name,
+          cover, description; the desktop order is title block beside
+          cover.
 
-        The hidden copy is `display: none`, so it is never painted and
-        never measured -- and `display: none` already takes an element
-        out of the accessibility tree, which is why NEITHER copy needs
-        `aria-hidden`.
+          The hidden copy is `display: none`, so it is never painted
+          and never measured -- and `display: none` already takes an
+          element out of the accessibility tree, which is why NEITHER
+          copy needs `aria-hidden`.
 
-        This copy used to carry `aria-hidden="true"`, on the reasoning
-        that it was "the hidden copy". It was the opposite: this is the
-        PHONE's copy, and it is the one that is painted at 390px. The
-        photograph, its alt text and its credit and licence were all
-        invisible to a screen reader on a phone, and axe could not see
-        it, because `aria-hidden` on an image is not a violation. */}
-      <div className="dish-first__cover">
-        <DishCover
-          dishName={dishName}
-          origin={coverOrigin ?? null}
-          media={media ?? []}
-        />
+          This copy used to carry `aria-hidden="true"`, on the
+          reasoning that it was "the hidden copy". It was the
+          opposite: this is the PHONE's copy, and it is the one that is
+          painted at 390px. The photograph, its alt text and its credit
+          and licence were all invisible to a screen reader on a phone. */}
+        <div className="dish-first__cover">
+          <DishCover
+            dishName={dishName}
+            origin={coverOrigin ?? null}
+            media={media ?? []}
+          />
+        </div>
+
+        {description ? <p className="dish-first__desc">{description}</p> : null}
       </div>
 
       {/* The one-line description. Plain words, no classification
         vocabulary — it says what the dish IS, not what kind of thing
         the site's database thinks it is. */}
-      {description ? <p className="dish-first__desc">{description}</p> : null}
-
       {/* THE RAIL, INSIDE THE FIRST SCREEN (the second review).
 
         "Rail, mobile: directly after the title block (name, native
