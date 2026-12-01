@@ -162,3 +162,83 @@ git cherry origin/main feature/ledger-row-0039   # no '+'
 The removed worktrees' directories are gone. The commits they held are
 in `main`, on their branches (locally and, for 6 of 7, on the remote),
 or tagged.
+
+---
+
+# ADDENDUM — the second preservation pass (2026-12-01, later the same day)
+
+The first pass took the registry from **37 to 28**. This pass took it from
+**28 to 18**. Nothing was discarded: every removed worktree's content is on
+`origin` at an exact SHA, verified before removal.
+
+## A. Five detached worktrees -> `backup/detached-<name>-<sha>` branch AND tag
+
+Each was detached (no branch), so there was no branch name to preserve it
+under. Each got a branch **and** a matching tag, both pushed, both verified
+by exact SHA on `origin`:
+
+| worktree | branch | tag |
+|---|---|---|
+| `wt-311` | `backup/detached-wt-311-54fdcdfe9e27` | `54fdcdfe9e27` |
+| `wt-315` | `backup/detached-wt-315-ba2c3ce36ed0` | `ba2c3ce36ed0` |
+| `wt-319` | `backup/detached-wt-319-3885d706e289` | `3885d706e289` |
+| `wt-355` | `backup/detached-wt-355-66e6a7a2a1c4` | `66e6a7a2a1c4` |
+| `wt-basecmp` | `backup/detached-wt-basecmp-8d694fd16b04` | `8d694fd16b04` |
+
+## B. `/tmp/wt-main` -> `backup/detached-wt-main-4541f44f578d`
+
+Its only content was a biome schema bump, preserved as commit
+`1516c9c515da` (*"chore(config): bump the biome schema to 2.6.8"*) on that
+branch and tag. The worktree was then removed.
+
+## C. Four dirty worktrees -> `wip/<branch>-2026-12-01`
+
+None of this work was local-only after this pass. Each dirty tree was
+committed to a dated WIP branch, pushed, and verified by exact SHA:
+
+| worktree | branch | SHA |
+|---|---|---|
+| `wt-laneB4` | `wip/feat/wp-c4-history-threads-2026-12-01` | `767d5fd` |
+| `/home/alex/work/dish-page` | `wip/feature/dish-page-phase1b-preview-2026-12-01` | verified |
+| `wt-a1` | `wip/fix/recipes-section-destination-2026-12-01` | verified |
+| `wt-sitemap-sources` | `wip/fix/sitemap-check-sources-2026-12-01` | verified |
+
+### `wt-laneB4` needed a recovery, not a commit
+
+`git stash push -u` did **not** create a new stash, so the dirty state had to
+be recovered from Git's unreachable objects:
+
+```bash
+git fsck --no-progress --unreachable
+```
+
+The authoritative trees were the unreachable tracked tree
+`b5f0d44dcb087ca04c187e4967b843dded0f72cc` and the unreachable untracked
+tree `2e3475db8f0af2edfa60466e24ffb84a05616212` (owner `4ca7495f...`).
+
+The original head was `2d4bc7fbca0f`; the remote head had since moved to
+`7b9a896`. The 135-path difference against the ORIGINAL head was **69 stale
+-checkout deletions** (a checked-out-but-deleted artifact) plus **66 genuine
+changes**. Only the 66 were materialised. The 69 deletions were left out.
+
+**A stale checkout deletion is not a change.** A worktree whose files were
+deleted from disk but not committed is an artifact of the checkout, not
+work the author did.
+
+## D. `wt-gus245` — PARKED, UNTOUCHED
+
+`wt-gus245` stays exactly as it was, at `f8da1ce`
+(`fix/ci-migration-chain-gus-245-clean`). It is the parked `gus-245` merge
+migration; it stays parked until Horizon 0 core is complete.
+
+## E. The registry now holds 18 worktrees
+
+```
+gustale.com                 gustale-d4            gustale-docsrule
+gustale-prod-provenance     gustale-writing-skills
+.worktrees/t_4dc80a38       wt-350                wt-353
+wt-355b                     wt-362                wt-gus245
+wt-laneA1                   wt-laneA3             wt-laneB1
+wt-laneB2                   wt-laneB3             wt-laneD2
+wt-main
+```
