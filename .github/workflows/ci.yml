@@ -12,6 +12,22 @@ on:
       - '**/*.md'
   pull_request:
     branches: [main]
+    # ── HORIZON 0, CUT D: the pull_request types are the DRAFT GATE ──
+    #
+    # `ready_for_review` is in the list because it is the event that
+    # says "this branch is finished". Without it, a PR that was opened
+    # as a draft and then marked ready would never start a CI run --
+    # `opened` already fired (while it was a draft), and `synchronize`
+    # only fires on a NEW COMMIT.
+    #
+    # `converted_to_draft` is NOT here on purpose: it is the event that
+    # says "keep going, this is WIP". If it fired a run, a draft would
+    # build images again, which is exactly the waste cut D removes.
+    #
+    # `labeled`/`unlabeled`/`edited` are NOT here for the same reason:
+    # they fire on every PR that gets a label or a typo fix, and none of
+    # them say anything about whether the code is ready.
+    types: [opened, synchronize, reopened, ready_for_review]
     # NO paths-ignore here, and that is the point of the rebuild.
     #
     # `ci.yml` used to skip itself for markdown-only changes, so a
@@ -147,6 +163,24 @@ jobs:
     timeout-minutes: 5
     outputs:
       docs_only: ${{ steps.classify.outputs.docs_only }}
+      # ── HORIZON 0, CUT E: does this change need an API image at all? ──
+      #
+      # The API image is only useful if the API's own code, its
+      # dependencies or the lockfile changed. A PR that touches only
+      # `apps/web/`, only `packages/ui/`, only the database migrations or
+      # only the docs cannot change the served API bytes, so building
+      # and pushing an API image for it is pure cost.
+      #
+      # The list below is the INVERSE of `docs_only`: it names the
+      # paths that can change the API image. A path that is in NEITHER
+      # list (a docs-only PR) means no API image.
+      needs_api_image: ${{ steps.classify.outputs.needs_api_image }}
+      # ── HORIZON 0, CUT B: does this change need a web image? ──
+      #
+      # The web image is built from `apps/web/`, the shared packages it
+      # imports, the lockfile and the Dockerfiles. A PR that touches
+      # none of those cannot change the served site bytes.
+      needs_web_image: ${{ steps.classify.outputs.needs_web_image }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -191,6 +225,44 @@ jobs:
           echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
           echo "=> docs_only=$docs_only"
 
+          # ── HORIZON 0, CUTS B + E: which IMAGES does this change need? ──
+          #
+          # These two flags decide whether the API and web Docker builds
+          # run at all. They are computed from the same changed-file
+          # list, and they are STRICTLY NARROWER than `docs_only`:
+          # a flag is only ever set when a path that can change that
+          # image's bytes was touched.
+          #
+          # The API image contains: the API source, the packages it
+          # imports, the lockfile and the API's own Dockerfile. A
+          # change to `apps/web/` alone cannot change the API's bytes.
+          #
+          # The web image contains: the web source, the packages it
+          # imports, the lockfile and the web Dockerfile. A change to
+          # `apps/api/` alone cannot change the site's bytes.
+          #
+          # NOTE: `db/` is deliberately in NEITHER list. A migration
+          # changes the DATABASE, not the image bytes. The images are
+          # rebuilt on merge to main by the push trigger anyway, and a
+          # migration PR does not change what the API binary contains.
+          needs_api_image=false
+          needs_web_image=false
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              apps/api/*|packages/db/*|packages/sourcing/*|packages/ui/*|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|tsconfig.json|apps/api/Dockerfile|Dockerfile)
+                needs_api_image=true ;;
+            esac
+            case "$file" in
+              apps/web/*|packages/ui/*|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|tsconfig.json|playwright.config.ts|apps/web/Dockerfile|Dockerfile)
+                needs_web_image=true ;;
+            esac
+          done <<< "$changed"
+
+          echo "needs_api_image=$needs_api_image" >> "$GITHUB_OUTPUT"
+          echo "needs_web_image=$needs_web_image" >> "$GITHUB_OUTPUT"
+          echo "=> needs_api_image=$needs_api_image needs_web_image=$needs_web_image"
+
       # The CI gate's own tests run HERE, in the one job that always
       # runs.
       #
@@ -212,7 +284,29 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     needs: [changes]
-    if: needs.changes.outputs.docs_only != 'true'
+    # ── HORIZON 0, CUT D: a DRAFT pull request does not run the work
+    # jobs at all. ──
+    #
+    # This is where cut D's savings actually come from. Cut D was
+    # measured as 760.5 minutes: the minutes spent on pull request runs
+    # that were later SUPERSEDED by a newer commit on the same branch.
+    #
+    # The draft gate is how those minutes stop being spent. A branch
+    # that is still being worked on is a DRAFT, so its pushes do not
+    # start a CI run at all. The run starts when the author says the
+    # branch is done (`ready_for_review`), and then it runs ONCE, on the
+    # final commit.
+    #
+    # `github.event.pull_request.draft` is the flag that says "this is
+    # WIP". It is only meaningful on a pull_request event, so the
+    # condition is written as "not a draft" -- which is TRUE on a push
+    # (where the expression is null), so the push to main always runs
+    # these jobs.
+    #
+    # The `changes` job still runs on a draft: it is the job that
+    # decides what is worth running, and the CI gate reads its verdict.
+    # It costs about a minute.
+    if: needs.changes.outputs.docs_only != 'true' && !github.event.pull_request.draft
     steps:
       - uses: actions/checkout@v4
 
@@ -830,7 +924,9 @@ jobs:
     name: Tests (vitest + postgis)
     runs-on: ubuntu-24.04
     needs: [changes]
-    if: needs.changes.outputs.docs_only != 'true'
+    # ── HORIZON 0, CUT D: a DRAFT pull request does not run the work
+    # jobs. See the `lint` job above for the full reasoning.
+    if: needs.changes.outputs.docs_only != 'true' && !github.event.pull_request.draft
     timeout-minutes: 15
 
     services:
@@ -2205,7 +2301,29 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     needs: [changes, lint]
-    if: needs.changes.outputs.docs_only != 'true'
+    # ── HORIZON 0, CUT A: the axe gate runs on PUSH TO MAIN, not on
+    # every pull request. ──
+    #
+    # It is the most expensive job in the pipeline: it installs
+    # Chromium WITH its system dependencies and then builds the whole
+    # geo site from scratch to scan it. Measured over the 2026-11-24
+    # .. 2026-12-01 window it costs 149.8 minutes, 7.0% of all CI
+    # runner minutes.
+    #
+    # What it PROVED on a pull request: that the pages the PR touched
+    # are accessible. What it did NOT prove: that the merge is safe.
+    # The same axe gate runs on the push to main, on the merged result,
+    # for the SAME minutes -- so running it on the pull request too was
+    # paying twice for one answer.
+    #
+    # The rule is a gate on the MERGE, not on the DRAFT: the gate is
+    # the merge gate, so the check that matters is the one on what
+    # actually gets merged.
+    #
+    # It is not a safety hole: `main` is protected, so a change that
+    # breaks accessibility still cannot reach production without this
+    # job having run on the merge.
+    if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'push'
     steps:
       - uses: actions/checkout@v4
 
@@ -2285,7 +2403,33 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     needs: [changes, lint, test]  # only build once code passes
-    if: needs.changes.outputs.docs_only != 'true'
+    # ── HORIZON 0, CUT E: on a PULL REQUEST the API image is built only
+    # when the change can actually change the API's bytes. ──
+    #
+    # `needs_api_image` is computed by the `changes` job from the
+    # changed-file list: it is true only when `apps/api/`, one of the
+    # packages the API imports, the lockfile, the root package.json or
+    # the API's own Dockerfile was touched.
+    #
+    # A pull request that changes only `apps/web/`, only `db/` or only
+    # the docs cannot change a byte of the served API, so building and
+    # pushing an API image for it buys nothing. Measured over the
+    # 2026-11-24 .. 2026-12-01 window this cut is worth 125.9 minutes,
+    # 5.9% of all CI runner minutes.
+    #
+    # ── WHY THE PUSH TO MAIN IS EXEMPT ──
+    #
+    # The deploy job pulls `gustale-api:${DEPLOY_SHA}` -- the image
+    # tagged with the EXACT commit being deployed -- and refuses to
+    # swap any container if that image is not present. If the push to
+    # main skipped the API build, the deploy would find no image at
+    # that SHA and fail the release.
+    #
+    # So on a push the API image is ALWAYS built. The cut removes the
+    # DUPLICATE build on the pull request, not the build that ships.
+    # That is the whole point: the PR's build was a preview of the
+    # image the push was going to build anyway.
+    if: needs.changes.outputs.docs_only != 'true' && (github.event_name == 'push' || needs.changes.outputs.needs_api_image == 'true')
     steps:
       - uses: actions/checkout@v4
 
@@ -2364,7 +2508,32 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     needs: [changes, lint, test]  # only build once code passes
-    if: needs.changes.outputs.docs_only != 'true'
+    # ── HORIZON 0, CUT B: the web image is built ONCE, on the push to
+    # main -- not on every pull request. ──
+    #
+    # This job builds the whole static site (every published dish page)
+    # and pushes it to the registry. It is the single most expensive job
+    # in the pipeline: 182.0 minutes over the 2026-11-24 ..
+    # 2026-12-01 window, 8.5% of all CI runner minutes.
+    #
+    # ── WHAT THE DEPLOY ACTUALLY USES ──
+    #
+    # The web image the deploy SHIPS is built ON THE VPS by
+    # `scripts/hermes/build-web-live.sh` (the deploy runs it with
+    # GUSTALE_NO_PUSH=1 and reads the resulting tag out of the per-run
+    # tag file). The deploy NEVER pulls `gustale-web-geo:<sha>` from
+    # the registry.
+    #
+    # So this job's artifact is a PREVIEW of a build that the deploy
+    # was going to make anyway, from the same source, on the target
+    # machine. Running it on every pull request bought a preview and
+    # cost 182 minutes.
+    #
+    # On the push to main it still runs: it is the registry's copy of
+    # the site, and it is what `gustale-web-geo:latest` points at.
+    # Cutting it from pull requests removes the DUPLICATE, not the
+    # build that ships.
+    if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'push' && needs.changes.outputs.needs_web_image == 'true'
     strategy:
       fail-fast: false  # let the other domain's build finish even if one fails
       matrix:
@@ -2444,7 +2613,21 @@ jobs:
       # the two builds alone take ~30. The SSH step's limit (below) is 60
       # minutes; this job limit leaves room for it plus the verify.
       timeout-minutes: 75
-      needs: [build, build-web]  # api + both web variants must be built and pushed first
+      # ── HORIZON 0, CUT B: `build-web` is NO LONGER in `needs`. ──
+      #
+      # It used to be, and it was a LIE: the deploy never used the CI
+      # web image. The web image the deploy ships is built ON THE VPS
+      # by `scripts/hermes/build-web-live.sh` (Step 4 of the deploy
+      # script, with GUSTALE_NO_PUSH=1), and the deploy reads its tag
+      # out of the per-run tag file that script writes. The CI
+      # `build-web` job pushed `gustale-web-geo:<sha>` to the registry
+      # and the deploy never pulled it.
+      #
+      # So the dependency bought nothing but a 15-minute wait for a
+      # second, redundant build of the same site. The API image is
+      # different: the deploy DOES pull `gustale-api:${DEPLOY_SHA}`
+      # from the registry, so `build` stays in `needs`.
+      needs: [build]  # the API image is pulled from the registry by SHA
       # A push to main deploys. A MANUAL run deploys too, when the
       # operator asked for it (workflow_dispatch's `deploy` input) and
       # the ref is the branch that is supposed to be live.
@@ -3478,6 +3661,20 @@ jobs:
     # `deploy` is deliberately NOT in `needs`: it only runs on a push to
     # main, and on a pull request it is skipped. Including it would make
     # the gate wait for a job that will never run.
+    #
+    # HORIZON 0, CUTS A + B + E: `a11y`, `build` and `build-web` no
+    # longer run on a pull request -- they run on the push to main.
+    # They STAY in `needs` on purpose:
+    #
+    #   - A skipped job still reaches a terminal conclusion
+    #     immediately, so the gate is not delayed by them.
+    #   - The list documents the whole pipeline: if a future job is
+    #     added and forgotten here, the gate could judge a run before
+    #     that job finished.
+    #
+    # The gate's own list of which jobs it judges lives in
+    # scripts/check-ci-gate.py (CI_WORK_JOBS and the push-only lists),
+    # and scripts/test-ci-gate-paths.py proves the two agree.
     needs: [changes, lint, test, a11y, build, build-web]
     #
     # `always()` so the gate still runs (and still reports a verdict)

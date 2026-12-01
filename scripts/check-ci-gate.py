@@ -20,15 +20,26 @@ GitHub reports as "Expected -- Waiting for status to be reported". If
 anything in the repo ever reports a check run by that name without
 doing the work, the gate is satisfied by an empty shell.
 
-SO: ONE GATE, TWO RULES
-------------------------
-The gate passes if EITHER:
+SO: ONE GATE, THREE RULES
+-------------------------
+The gate passes if ANY of:
 
   1. Every CI job that RAN on the pull request's head commit PASSED,
      and no work job was SKIPPED; OR
 
   2. The pull request touches NOTHING that CI builds -- so CI was
-     correctly skipped and there is nothing to wait for.
+     correctly skipped and there is nothing to wait for; OR
+
+  3. The pull request is a DRAFT -- so it is WIP, it cannot be merged,
+     and the work jobs are deliberately not run on it (HORIZON 0, cut
+     D). When it is marked ready for review, CI runs on the final
+     commit and rule 1 judges that run.
+
+Rule 3 was added by HORIZON 0 (cut D). The draft gate in `ci.yml`
+means a draft pull request has no lint and no test job, so rules 1
+and 2 alone would fail every draft -- which would make the draft
+gate unusable and push authors back into running full CI on every
+commit. Rule 3 is safe because a draft cannot be merged.
 
 The gate deliberately does NOT require the individual jobs
 (`Lint + typecheck`, `Tests (vitest + postgis)`, ...). A docs-only pull
@@ -143,11 +154,50 @@ CI_BUILT_FILES = (
 CI_WORK_JOBS = (
     "Lint + typecheck",
     "Tests (vitest + postgis)",
+)
+
+# ── HORIZON 0: the jobs that do NOT run on a pull request ──
+#
+# Cuts A, B and E moved three jobs off the pull request and onto the
+# push to main:
+#
+#   "Accessibility gate (axe)"   cut A -- it builds the whole site and
+#                                scans it with a browser. 149.8 min.
+#   "Docker build (gustale-api)" cut E -- the deploy pulls this image
+#                                by SHA from the registry, so the PUSH
+#                                must build it. 125.9 min.
+#   "Docker build (gustale-web-*)" cut B -- the deploy builds the web
+#                                image on the VPS itself, so the CI web
+#                                build was a duplicate preview.
+#                                182.0 min.
+#
+# They are still judged on a PUSH (the merge gate), but on a PULL
+# REQUEST their absence is CORRECT and must not fail the gate.
+#
+# This is the SAME reasoning rule 2 already uses: a job that was
+# correctly skipped is not a failure. The difference is that rule 2
+# covers "the whole pipeline was skipped because the PR touched
+# nothing"; this covers "these THREE jobs are skipped on every PR by
+# design".
+#
+# The list is EXACT job names and EXACT prefixes. A job whose name
+# merely CONTAINS one of these strings is not excused.
+CI_PUSH_ONLY_JOBS = (
     "Accessibility gate (axe)",
     "Docker build (gustale-api)",
 )
 
+CI_PUSH_ONLY_JOB_PREFIXES = (
+    "Docker build (gustale-web-",
+)
+
 # Job names that are matched by PREFIX rather than exactly.
+#
+# ── HORIZON 0, CUT B: this list is now EMPTY ──
+#
+# It used to hold the web build matrix prefix:
+#
+#     "Docker build (gustale-web-"
 #
 # The web build is a matrix job: `name: Docker build
 # (gustale-web-${{ matrix.image }})`. GitHub RENDERS the matrix value,
@@ -156,11 +206,16 @@ CI_WORK_JOBS = (
 # prefix means the gate judges every web variant without having to be
 # edited when the matrix grows.
 #
-# A prefix match only counts a job that actually ran: a job that is
-# absent from the run is a failure, not a pass.
-CI_WORK_JOB_PREFIXES = (
-    "Docker build (gustale-web-",
-)
+# Cut B moved the web build off the pull request entirely (it runs on
+# the push to main), so the prefix no longer needs to be matched here
+# at all -- there is no web job in a pull request's run to match.
+# The prefix matcher MOVED to CI_PUSH_ONLY_JOB_PREFIXES, where an
+# absent web job is correct but a FAILING one is still a failure.
+#
+# The list is kept (rather than deleted) so the shape of the gate stays
+# obvious: if a future job needs prefix matching on a pull request, it
+# goes here; if it is a push-only job, it goes in the other list.
+CI_WORK_JOB_PREFIXES: tuple[str, ...] = ()
 
 
 def touches_ci_built(files: list[str]) -> tuple[bool, list[str]]:
@@ -199,6 +254,35 @@ def head_sha_of(pr_number: int) -> str:
         return json.loads(raw).get("headRefOid", "")
     except RuntimeError:
         return ""
+
+
+def is_draft(pr_number: int) -> bool | None:
+    """Whether the pull request is a DRAFT, or None if it cannot be read.
+
+    ── HORIZON 0, CUT D ──
+    A draft pull request is WIP by definition: the author has said so.
+    Cut D's draft gate means the work jobs (lint, tests) do not run on
+    a draft, so there is no CI result to judge -- and that is CORRECT,
+    not a hole.
+
+    A draft pull request also cannot be merged: GitHub's own merge
+    button is disabled for it. So a failing (or absent) gate on a
+    draft blocks nothing that was ever mergeable.
+
+    `None` means "could not tell". That is NOT the same as "is a
+    draft": the gate must not excuse a pull request it could not
+    read, because that would turn an API failure into a free pass.
+    """
+    try:
+        raw = gh("pr", "view", str(pr_number), "--json", "isDraft")
+    except RuntimeError:
+        return None
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        return None
+    value = payload.get("isDraft")
+    return value if isinstance(value, bool) else None
 
 
 def ci_run_for_head(head_sha: str) -> dict | None:
@@ -270,6 +354,17 @@ def judge_jobs(jobs: list[dict]) -> list[str]:
     and an ABSENT job each fail the gate -- and that a failed DEPLOY
     job does not, because the deploy job is skipped on every pull
     request and is not one of the jobs the gate judges.
+
+    ── HORIZON 0 ──
+    The three jobs in CI_PUSH_ONLY_JOBS / CI_PUSH_ONLY_JOB_PREFIXES do
+    not run on a pull request at all: they run on the push to main,
+    which is the merge gate. Their ABSENCE from a pull request's run
+    is correct, so it is not a failure.
+
+    But their PRESENCE is still judged: if such a job DID run on a
+    pull request (because the workflow was edited to bring it back)
+    and it FAILED, the gate must still fail. A job that is excused
+    from being absent is NOT excused from failing.
     """
     by_name: dict[str, dict] = {job.get("name", ""): job for job in jobs}
 
@@ -292,6 +387,40 @@ def judge_jobs(jobs: list[dict]) -> list[str]:
         if conclusion not in ("success", "neutral"):
             failed.append(f"{name} ({conclusion or job.get('status')})")
 
+    # ── HORIZON 0: the push-only jobs ────────────────────────────────
+    #
+    # These three jobs do not run on a pull request, so a pull
+    # request's run does not contain them -- or contains them with the
+    # conclusion `skipped`.
+    #
+    # BOTH shapes are correct and neither is a failure:
+    #
+    #   * ABSENT: GitHub did not list the job at all. This happens
+    #     when the job's own `if:` never matched, so the runner never
+    #     created it.
+    #   * SKIPPED: GitHub listed the job and marked it `skipped`. This
+    #     is what GitHub reports for a job whose `if:` was false at
+    #     run time.
+    #
+    # (The first GitHub Actions run of this pipeline reported them
+    # SKIPPED, which is how this distinction was found -- the gate
+    # failed a pull request whose cuts were working exactly as
+    # designed.)
+    #
+    # A push-only job that FAILED or was CANCELLED is still a failure:
+    # it ran, and it did not pass.
+    for name in CI_PUSH_ONLY_JOBS:
+        job = by_name.get(name)
+        if job is None:
+            # Correctly absent: this job does not run on a pull request.
+            continue
+        conclusion = job.get("conclusion")
+        if conclusion == "skipped":
+            # Correctly skipped: the job's own condition excluded it.
+            continue
+        if conclusion not in ("success", "neutral"):
+            failed.append(f"{name} ({conclusion or job.get('status')})")
+
     # The prefix-matched jobs (the web build matrix).
     for prefix in CI_WORK_JOB_PREFIXES:
         matching = [n for n in by_name if n.startswith(prefix)]
@@ -300,6 +429,20 @@ def judge_jobs(jobs: list[dict]) -> list[str]:
             continue
         for name in matching:
             conclusion = by_name[name].get("conclusion")
+            if conclusion not in ("success", "neutral"):
+                failed.append(f"{name} ({conclusion or by_name[name].get('status')})")
+
+    # ── HORIZON 0: the push-only PREFIX jobs (the web build matrix) ──
+    #
+    # The web build does not run on a pull request either, so it is
+    # absent or skipped there -- both correct. If it IS present and
+    # it FAILED, that is still a failure.
+    for prefix in CI_PUSH_ONLY_JOB_PREFIXES:
+        for name in [n for n in by_name if n.startswith(prefix)]:
+            conclusion = by_name[name].get("conclusion")
+            if conclusion == "skipped":
+                # Correctly skipped on a pull request.
+                continue
             if conclusion not in ("success", "neutral"):
                 failed.append(f"{name} ({conclusion or by_name[name].get('status')})")
 
@@ -363,6 +506,35 @@ def main() -> int:
         print("PASS (rule 2): the pull request touches nothing CI builds,")
         print("     so CI correctly skipped it and there is nothing to wait for.")
         print("     The individual CI jobs were not required and are not waited on.")
+        return 0
+
+    # ── RULE 3: the pull request is a DRAFT ───────────────────────────
+    #
+    # HORIZON 0, CUT D. A draft pull request is WIP by definition, and
+    # the draft gate means the work jobs (lint, tests) do not run on
+    # it, so there is no CI result to judge.
+    #
+    # That is not a hole, for two reasons:
+    #
+    #   1. A draft cannot be merged. GitHub's merge button is disabled
+    #      for it, and the branch protection rule counts it as
+    #      unmergeable. So a failing gate on a draft blocks nothing
+    #      that was ever mergeable.
+    #   2. When the author marks the draft ready, the `ready_for_review`
+    #      event fires, the work jobs run on the final commit, and this
+    #      gate judges THAT run. The draft's verdict is irrelevant by
+    #      the time the PR is mergeable.
+    #
+    # If the draft state cannot be READ, this rule does NOT apply: an
+    # unreadable pull request must not become a free pass.
+    draft = is_draft(pr_number)
+    if draft is True:
+        print()
+        print("PASS (rule 3): the pull request is a DRAFT.")
+        print("     A draft is WIP: it cannot be merged, and the work jobs")
+        print("     are deliberately not run on it (cut D). When it is marked")
+        print("     ready for review, CI runs on the final commit and this")
+        print("     gate judges that run.")
         return 0
 
     # ── RULE 1: CI ran, and every job in it passed ───────────────────
