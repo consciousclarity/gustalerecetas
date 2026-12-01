@@ -164,7 +164,7 @@ A live write goes through:
 | Every new migration is transactional | `scripts/check-migrations-are-transactional.py` |
 | …and that gate can fail | `scripts/test-check-migrations-are-transactional.py` |
 | A live change must be declared, and the declaration must match | `scripts/live-declared-changes.txt` → `scripts/lib/live_declared_changes.py` |
-| …and that gate can fail | `scripts/test-live-declared-changes.py` (76 checks) and `scripts/test-apply-migration-live-copy.sh` (the refusal cases) |
+| …and that gate can fail | `scripts/test-live-declared-changes.py` (156 checks) and `scripts/test-apply-migration-live-copy.sh` (the refusal cases) |
 | The gate runs its copy on the TEST Postgres, never on production | `scripts/test-apply-migration-live-copy.sh` |
 | The declarations and the rule module are gated too | `scripts/check-live-approval.sh` (`GATED_PATHS`) |
 | …and that gate can fail | `scripts/test-live-approval-gate.sh` |
