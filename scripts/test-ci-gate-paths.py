@@ -124,18 +124,59 @@ check("a CANCELLED job fails the gate", len(failed) == 1)
 # ── An ABSENT job fails the gate. ──────────────────────────────────
 # A job that is not in the run at all is a hole in the pipeline, not a
 # pass.
-for absent in ("Lint + typecheck", "Tests (vitest + postgis)",
-                "Accessibility gate (axe)", "Docker build (gustale-api)"):
+#
+# ── HORIZON 0, CUTS A + B + E ──
+# The axe gate, the API image and the web image do NOT run on a pull
+# request any more: they run on the push to main. Their ABSENCE from
+# a pull request's run is therefore CORRECT, and the gate must not
+# fail a pull request for it. That is why only the two pull-request
+# jobs are listed here.
+for absent in ("Lint + typecheck", "Tests (vitest + postgis)"):
     failed = judge_jobs([j for j in ALL_GREEN if j["name"] != absent])
     check(
         f"an absent {absent!r} fails the gate",
         len(failed) == 1 and absent in failed[0],
     )
 
-# ── An absent web build fails the gate. ───────────────────────────
+# ── HORIZON 0: the push-only jobs are EXEMPT from being absent. ───
+# These three jobs do not run on a pull request, so a pull request's
+# run does not contain them. The gate must accept that.
+PUSH_ONLY = (
+    "Accessibility gate (axe)",
+    "Docker build (gustale-api)",
+    "Docker build (gustale-web-geo)",
+)
+
+without_push_only = [j for j in ALL_GREEN if j["name"] not in PUSH_ONLY]
+failed = judge_jobs(without_push_only)
+check(
+    "a pull request run WITHOUT the push-only jobs passes the gate",
+    failed == [],
+)
+
+# ── HORIZON 0: exempt from being ABSENT is NOT exempt from FAILING. ──
+# If a push-only job DID run on a pull request (because someone edited
+# the workflow to bring it back) and it failed, the gate must still
+# fail. This is the safety property that makes the exemption safe.
+for name in PUSH_ONLY:
+    failed = judge_jobs(with_conclusion(name, "failure"))
+    check(
+        f"a FAILED {name!r} still fails the gate",
+        len(failed) == 1 and name in failed[0],
+    )
+    failed = judge_jobs(with_conclusion(name, "skipped"))
+    check(
+        f"a SKIPPED {name!r} still fails the gate",
+        len(failed) == 1 and name in failed[0],
+    )
+
+# ── HORIZON 0: a second web variant is also exempt when absent. ────
+# The web build is a matrix. Cut B moved the whole matrix off the pull
+# request, so NO web variant is present there -- and a web variant
+# that IS present and failing is still a failure.
 failed = judge_jobs([j for j in ALL_GREEN
                      if not j["name"].startswith("Docker build (gustale-web-")])
-check("an absent web build fails the gate", len(failed) == 1)
+check("an absent web build does NOT fail the gate", failed == [])
 
 # ── A second web build variant is judged too. ─────────────────────
 # The web build is a matrix. A second domain adds a second job, and the
@@ -313,6 +354,213 @@ for prefix in _mod.CI_WORK_JOB_PREFIXES:
                     f"matrix entry renders to {rendered!r}, which the gate's prefix matches",
                     rendered.startswith(prefix),
                 )
+
+print()
+print("=== HORIZON 0: the gate and ci.yml must AGREE on the push-only jobs ===")
+#
+# This is the drift guard for cuts A, B and E.
+#
+# The gate exempts three jobs from being absent on a pull request. The
+# workflow is what actually makes them absent. If the two disagree --
+# if someone re-enables the axe gate on pull requests but the gate
+# still treats its absence as correct -- then a FAILING axe gate would
+# be silently ignored by the merge gate.
+#
+# So this section reads the workflow's own `if:` conditions and proves
+# they say what the gate assumes.
+#
+# The check is deliberately TIGHT: it requires the job's condition to
+# mention `github.event_name == 'push'` (or the double-quoted form).
+# A job that says nothing about the event runs on pull requests too,
+# and the gate's exemption would be a hole.
+
+def job_condition(job_name: str) -> str:
+    """The `if:` condition of the ci.yml job with the given `name:`.
+
+    The match is on the job's own `name:` KEY, not on the name appearing
+    anywhere in the block: the section comments above each job repeat
+    the job's name, so a loose match would find the wrong block.
+    """
+    for m in re.finditer(r"^  ([a-z0-9_-]+):\n(.*?)(?=^  [a-z0-9_-]+:\n|\Z)",
+                         yml, re.MULTILINE | re.DOTALL):
+        body = m.group(2)
+        # The job's own `name:` line: it is the first `name:` that is
+        # NOT inside a comment and is at the job's indentation level.
+        nm = re.search(r"^    name:[ \t]*(.+?)[ \t]*$", body, re.MULTILINE)
+        if not nm:
+            continue
+        if nm.group(1).strip() != job_name:
+            continue
+        cm = re.search(r"^    if:[ \t]*(.+?)[ \t]*$", body, re.MULTILINE)
+        if cm:
+            return cm.group(1)
+        # A multi-line `if: >` block: take the following indented lines.
+        mif = re.search(r"^    if:[ \t]*>[ \t]*\n((?:^ {6,}.*\n?)+)", body,
+                        re.MULTILINE)
+        if mif:
+            return " ".join(line.strip() for line in mif.group(1).splitlines())
+        return ""
+    return ""
+
+# The exact job names, and the workflow job key they live under.
+PUSH_ONLY_JOB_KEYS = (
+    ("a11y", "Accessibility gate (axe)"),
+    ("build", "Docker build (gustale-api)"),
+)
+
+for job_key, job_name in PUSH_ONLY_JOB_KEYS:
+    cond = job_condition(job_name)
+    check(
+        f"ci.yml's {job_name!r} has an `if:` condition",
+        cond != "",
+    )
+    check(
+        f"ci.yml's {job_name!r} runs only on a push (the gate assumes this)",
+        "github.event_name == 'push'" in cond
+        or 'github.event_name == "push"' in cond,
+    )
+    check(
+        f"ci.yml's {job_name!r} does NOT run on a pull request",
+        "github.event_name == 'pull_request'" not in cond,
+    )
+
+# The web build's name carries a `${{ }}` expression, so it is matched
+# by its job key instead.
+web_cond = job_condition("Docker build (gustale-web-${{ matrix.image }})")
+check("ci.yml's web build has an `if:` condition", web_cond != "")
+check(
+    "ci.yml's web build runs only on a push (the gate assumes this)",
+    "github.event_name == 'push'" in web_cond
+    or 'github.event_name == "push"' in web_cond,
+)
+
+# The gate's own lists must cover exactly the workflow's push-only jobs.
+# If someone adds a fourth push-only job to ci.yml and forgets the
+# gate, the gate would fail every pull request that lacks it.
+check(
+    "the gate exempts the axe gate and the API image from being absent",
+    set(_mod.CI_PUSH_ONLY_JOBS) == {"Accessibility gate (axe)",
+                                    "Docker build (gustale-api)"},
+)
+check(
+    "the gate exempts the web build matrix from being absent",
+    _mod.CI_PUSH_ONLY_JOB_PREFIXES == ("Docker build (gustale-web-",),
+)
+
+# ── The deploy must still get the API image. ──────────────────────
+# The deploy pulls `gustale-api:${DEPLOY_SHA}` from the registry and
+# refuses to swap any container if that image is missing. So the API
+# build MUST run on a push, and the deploy MUST still need it.
+deploy_block = re.search(r"^  deploy:\n(.*?)(?=^  [a-z0-9_-]+:\n|\Z)",
+                          yml, re.MULTILINE | re.DOTALL)
+check("ci.yml has a `deploy` job", deploy_block is not None)
+if deploy_block:
+    dbody = deploy_block.group(1)
+    dneeds = re.search(r"needs:\s*\[([^\]]*)\]", dbody)
+    dlist = dneeds.group(1) if dneeds else ""
+    check(
+        "the deploy still needs the API build (it pulls the image by SHA)",
+        "build" in dlist,
+    )
+    check(
+        "the deploy does NOT need the web build (it builds the web image on the VPS)",
+        "build-web" not in dlist,
+    )
+
+# ── The API image is built on EVERY push. ──────────────────────────
+# If the push to main could skip the API build, the deploy would look
+# for `gustale-api:<sha>` and find nothing.
+api_cond = job_condition("Docker build (gustale-api)")
+check(
+    "the API image is built on every push to main",
+    "github.event_name == 'push'" in api_cond
+    or 'github.event_name == "push"' in api_cond,
+)
+
+print()
+print("=== HORIZON 0, CUT D: the draft gate ===")
+#
+# The draft gate is what makes cut D's savings real. A draft pull
+# request must NOT run the work jobs, and the workflow must trigger on
+# `ready_for_review` so that the FINAL commit is the one that gets
+# judged.
+
+# The pull_request trigger must include ready_for_review, or a PR that
+# was opened as a draft and later marked ready would never run CI.
+pr_block = re.search(r"^  pull_request:\n(.*?)(?=^  [a-z0-9_-]+:\n|\Z)",
+                      yml, re.MULTILINE | re.DOTALL)
+check("ci.yml has a `pull_request` trigger", pr_block is not None)
+if pr_block:
+    pr_body = pr_block.group(1)
+    check(
+        "the pull_request trigger includes `ready_for_review`",
+        "ready_for_review" in pr_body,
+    )
+    # NOTE: only the `types:` LIST is checked for this -- the string
+    # appears in the comment above the trigger, and a comment is not a
+    # trigger. The list check below is the real one.
+    # The `types:` list must be EXPLICIT. GitHub's default for
+    # pull_request is [opened, synchronize, reopened] -- which does NOT
+    # include ready_for_review. So the types MUST be spelled out.
+    types_m = re.search(r"^\s+types:\s*\[([^\]]*)\]", pr_body, re.MULTILINE)
+    check(
+        "the pull_request trigger has an EXPLICIT `types:` list",
+        types_m is not None,
+    )
+    if types_m:
+        types = [t.strip() for t in types_m.group(1).split(",") if t.strip()]
+        check(
+            f"the types list includes ready_for_review (types={types})",
+            "ready_for_review" in types,
+        )
+        check(
+            f"the types list includes synchronize (types={types})",
+            "synchronize" in types,
+        )
+        check(
+            f"the types list does NOT include converted_to_draft (types={types})",
+            "converted_to_draft" not in types,
+        )
+
+# The work jobs must be gated on the draft flag.
+for job_name in ("Lint + typecheck", "Tests (vitest + postgis)"):
+    cond = job_condition(job_name)
+    check(
+        f"ci.yml's {job_name!r} is gated on the draft flag",
+        "!github.event.pull_request.draft" in cond,
+    )
+
+# The `changes` job must NOT be gated on the draft flag: it is the
+# job that decides what is worth running, and the CI gate reads its
+# verdict. It costs about a minute.
+changes_cond = job_condition("Detect changed paths")
+check(
+    "ci.yml's `changes` job is NOT gated on the draft flag"
+    " (it must always run: the gate reads its verdict)",
+    "!github.event.pull_request.draft" not in changes_cond,
+)
+
+# The gate must have a rule for drafts, or a draft PR would fail.
+check(
+    "the gate has an `is_draft` helper",
+    hasattr(_mod, "is_draft"),
+)
+check(
+    "the gate's module docstring mentions rule 3",
+    "THREE RULES" in (_mod.__doc__ or ""),
+)
+
+# And the concurrency group must still cancel superseded runs: that is
+# the other half of cut D (the minutes of the run that was in flight
+# when the new commit landed).
+conc = re.search(r"^concurrency:\n(.*?)(?=^\S|\Z)", yml, re.MULTILINE | re.DOTALL)
+check("ci.yml has a `concurrency` block", conc is not None)
+if conc:
+    cbody = conc.group(1)
+    check(
+        "the concurrency group still cancels superseded runs",
+        "cancel-in-progress: true" in cbody,
+    )
 
 print()
 print("=== the gate is a job of ci.yml, and it is last ===")
