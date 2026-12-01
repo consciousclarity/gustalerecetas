@@ -117,7 +117,7 @@ const showAddDish = isGeo;
       <div class="gst-navlinks" id="nav-links">
         {sections.map((section) => {
           const href = sectionHref(section);
-          const on = !section.external && isSectionActive(section.path, pathname);
+          const on = !section.external && isSectionActive(section.label, pathname);
           return (
             <a
               href={href}
@@ -216,7 +216,7 @@ const showAddDish = isGeo;
         <div role="group" aria-labelledby="nav-mobile-primary-label">
           {sections.map((section) => {
             const href = sectionHref(section);
-            const on = !section.external && isSectionActive(section.path, pathname);
+            const on = !section.external && isSectionActive(section.label, pathname);
             return (
               <a
                 href={href}

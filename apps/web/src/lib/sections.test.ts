@@ -5,6 +5,7 @@ import {
   RECIPES_HOST_SECTIONS,
   SECTION_LABELS,
   SECTION_PATHS,
+  type SectionLabel,
   siteSections,
 } from "./sections.ts";
 
@@ -92,33 +93,90 @@ describe("SECTION_PATHS", () => {
   });
 });
 
+describe("the Recipes section's destination", () => {
+  // THE DEFECT PRODUCTION FOUND.
+  //
+  // The section's path was `/recipes`, and the recipes host has NO
+  // `/recipes` page -- the recipes image has `/dishes`,
+  // `/ingredients` and `/contribute`, and no `/recipes` directory at
+  // all. So the header's Recipes link was a 404:
+  //
+  //     https://gustale.recipes/recipes   -> 404
+  //
+  // The recipes live on the recipes host's DISHES page until WP-D1
+  // gives `/recipes` a page of its own.
+
+  it("points at the recipes host's dishes page, not at a 404", () => {
+    const atlas = siteSections(false).find((s) => s.label === "Recipes");
+    assert.ok(atlas, "the Recipes section exists");
+    assert.equal(atlas.path, "/dishes");
+    assert.equal(atlas.external, true);
+  });
+
+  it("is the same on the recipes host, where it is not external", () => {
+    const recipes = siteSections(true).find((s) => s.label === "Recipes");
+    assert.ok(recipes, "the Recipes section exists");
+    assert.equal(recipes.path, "/dishes");
+    assert.equal(recipes.external, false);
+  });
+
+  it("keeps the Ingredients section on its own path", () => {
+    // The Ingredients index DOES exist on the recipes host, so that
+    // section keeps `/ingredients`.
+    const ingredients = siteSections(false).find(
+      (s) => s.label === "Ingredients",
+    );
+    assert.ok(ingredients);
+    assert.equal(ingredients.path, "/ingredients");
+  });
+
+  it("gives every section a distinct path", () => {
+    // Two sections sharing a path is what broke the active-state
+    // matcher, so it is asserted rather than assumed.
+    const paths = siteSections(false).map((s) => s.path);
+    assert.equal(new Set(paths).size, paths.length);
+  });
+});
+
 describe("isSectionActive", () => {
-  const cases: Array<[string, string, boolean, string]> = [
-    ["/", "/", true, "the Atlas home"],
-    ["/", "/dishes/empanada", false, "a dish page is not the Atlas home"],
-    ["/dishes", "/dishes", true, "the dish index"],
-    ["/dishes", "/dishes/empanada", true, "a dish page"],
-    ["/dishes", "/dishes/", true, "the dish index with a trailing slash"],
-    ["/families", "/families", true, "the family index"],
-    ["/families", "/families/curry", true, "a family page"],
+  // The LABEL, not the path -- because the Recipes section's path is
+  // `/dishes` until WP-D1, and two sections cannot share a path.
+  const cases: Array<
+    [SectionLabel, string, boolean, string]
+  > = [
+    ["Atlas", "/", true, "the Atlas home"],
+    ["Atlas", "/dishes/empanada", false, "a dish page is not the Atlas home"],
+    ["Dishes", "/dishes", true, "the dish index"],
+    ["Dishes", "/dishes/empanada", true, "a dish page"],
+    ["Dishes", "/dishes/", true, "the dish index with a trailing slash"],
+    ["Families", "/families", true, "the family index"],
+    ["Families", "/families/curry", true, "a family page"],
     [
-      "/families",
+      "Families",
       "/family/curry",
       true,
       "the SINGULAR family path still counts",
     ],
-    ["/families", "/family/", true, "the singular family path, trailing slash"],
-    ["/lineages", "/lineages", true, "the thread index"],
-    ["/lineages", "/lineages/threads", true, "a thread page"],
-    ["/about", "/about/evidence", true, "a sub-page of About"],
-    ["/about", "/about", true, "About itself"],
-    ["/dishes", "/families/curry", false, "a family page is not a dish"],
-    ["/", "/families", false, "a family page is not the Atlas home"],
+    ["Families", "/family/", true, "the singular family path, trailing slash"],
+    ["History", "/lineages", true, "the thread index"],
+    ["History", "/lineages/threads", true, "a thread page"],
+    ["Ingredients", "/ingredients", true, "the ingredients index"],
+    ["Dishes", "/families/curry", false, "a family page is not a dish"],
+    ["Atlas", "/families", false, "a family page is not the Atlas home"],
+    // THE RECIPES SECTION IS NOT ACTIVE ON THE DISHES PAGES.
+    //
+    // Its path is `/dishes` until WP-D1, so a path-keyed matcher
+    // would light up BOTH the Dishes section and the Recipes section
+    // on the same page. Keying on the label keeps them apart.
+    ["Recipes", "/dishes", false, "the recipes section does not own the dish index"],
+    ["Recipes", "/dishes/empanada", false, "nor a dish page"],
+    ["Recipes", "/recipes", true, "but it owns /recipes once that page exists"],
+    ["Recipes", "/recipes/x", true, "and its sub-pages"],
   ];
 
-  for (const [path, pathname, expected, why] of cases) {
-    it(`${path} is ${expected ? "active" : "not active"} on ${pathname} — ${why}`, () => {
-      assert.equal(isSectionActive(path, pathname), expected);
+  for (const [label, pathname, expected, why] of cases) {
+    it(`${label} is ${expected ? "active" : "not active"} on ${pathname} — ${why}`, () => {
+      assert.equal(isSectionActive(label, pathname), expected);
     });
   }
 });

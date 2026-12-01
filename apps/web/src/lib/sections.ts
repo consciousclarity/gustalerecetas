@@ -76,6 +76,35 @@ export const SECTION_PATHS: Record<SectionLabel, string> = {
 };
 
 /**
+ * The Recipes section's path, on the RECIPES host -- until WP-D1.
+ *
+ * WHY IT IS NOT "/recipes" YET
+ * ---------------------------
+ * The blueprint's WP-D1 moves the recipe hubs to `/recipes`, on one
+ * unified build. Until that lands, the Recipes section points at the
+ * recipes host, and there IS NO `/recipes` PAGE on it: the recipes
+ * image has `/dishes`, `/ingredients`, `/contribute` and no `/recipes`
+ * directory at all.
+ *
+ * So a link to `/recipes` is a 404 -- and it WAS one. The production
+ * check of WP-A3 found it:
+ *
+ *     https://gustale.recipes/recipes   -> 404
+ *
+ * The recipes live on the recipes host's DISHES page: a recipe is a
+ * dish with a preparation attached, and `/dishes` is where they are
+ * listed. So that is where the section points until WP-D1 gives
+ * `/recipes` a page.
+ *
+ * The atlas build's own `/recipes` is also a 404 today, for the same
+ * reason -- there are 0 published recipes (the blueprint's own
+ * measure). But the ATLAS build does not link to its own `/recipes`:
+ * the section is external there, so it always crosses to the recipes
+ * host, and there it lands on `/dishes`.
+ */
+export const RECIPES_SECTION_PATH_UNTIL_WP_D1 = "/dishes";
+
+/**
  * Which sections live on the RECIPES host until WP-D1 ships.
  *
  * The ingredients index and the recipes pages are built into the
@@ -124,7 +153,14 @@ export interface SectionLink {
 export function siteSections(onRecipesHost: boolean): SectionLink[] {
   return SECTION_LABELS.map((label) => ({
     label,
-    path: SECTION_PATHS[label],
+    // The Recipes section points at the recipes host's DISHES page
+    // until WP-D1 gives `/recipes` a page. On the atlas build the
+    // section is external anyway, so the path is only ever used to
+    // build the cross-host URL.
+    path:
+      label === "Recipes"
+        ? RECIPES_SECTION_PATH_UNTIL_WP_D1
+        : SECTION_PATHS[label],
     description: SECTION_DESCRIPTIONS[label],
     external: !onRecipesHost && RECIPES_HOST_SECTIONS.includes(label),
   }));
@@ -138,12 +174,31 @@ export function siteSections(onRecipesHost: boolean): SectionLink[] {
  * marks "Dishes" active, and a family page at `/family/...` (the
  * singular form) marks "Families" active.
  */
-export function isSectionActive(path: string, pathname: string): boolean {
+export function isSectionActive(label: SectionLabel, pathname: string): boolean {
   const p =
     pathname.endsWith("/") && pathname.length > 1
       ? pathname.slice(0, -1)
       : pathname;
 
+  // THE LABEL, NOT THE PATH.
+  //
+  // The Recipes section's path is `/dishes` until WP-D1, because the
+  // recipes host has no `/recipes` page. That makes the path ambiguous
+  // between two sections, so the matcher keys on the LABEL, which is
+  // not ambiguous.
+  //
+  // The Recipes section is only ever marked active on the recipes
+  // host, and there the Dishes section is the one that owns `/dishes`
+  // -- so the Recipes section is never marked active at all until
+  // WP-D1 gives it its own path.
+  if (label === "Recipes") {
+    return (
+      pathname === "/recipes" ||
+      pathname.startsWith("/recipes/")
+    );
+  }
+
+  const path = SECTION_PATHS[label];
   if (path === "/") return p === "/" || p === "";
   if (path === "/dishes") return p === "/dishes" || p.startsWith("/dishes/");
   if (path === "/families") {
@@ -161,9 +216,6 @@ export function isSectionActive(path: string, pathname: string): boolean {
   }
   if (path === "/ingredients") {
     return p === "/ingredients" || p.startsWith("/ingredients/");
-  }
-  if (path === "/recipes") {
-    return p === "/recipes" || p.startsWith("/recipes/");
   }
   return p === path || p.startsWith(`${path}/`);
 }
