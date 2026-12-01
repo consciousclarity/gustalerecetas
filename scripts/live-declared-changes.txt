@@ -73,3 +73,52 @@
 # The proof that the gate can fail -- an undeclared change, a wrong
 # delta, and a migration that would commit before the check -- is in
 # `scripts/test-live-declared-changes.py`.
+
+# ---------------------------------------------------------------------------
+# THE CHONGQING PILOT
+#
+# These four migrations were MEASURED, not guessed: each was applied to
+# a COPY of the live database on the test Postgres, and the counts were
+# read before and after. The deltas below are those measurements.
+#
+# The pilot's own words were 'sources +21, dish_names +2 and so on' --
+# `sources +21` and `dish_names +2` are exactly what the measurement
+# found. The rest are the tables the pilot adds its depth, anatomy,
+# record and place rows to.
+#
+# `gus-249` also RENAMES two geo entities (`Chongqing Shi` ->
+# `Chongqing`, `Sichuan Sheng` -> `Sichuan`). A rename changes no
+# count, so it declares nothing: the gate's check is on COUNTS, and a
+# rename that changed a count would be caught.
+#
+# `relation_types` is NOT here, and NOT excepted: it changed no count,
+# so it needs no declaration. If a future migration changes it, it is
+# declared like any other table.
+
+# gus-246: the depth content -- the culture items, the journey stories,
+# the venues, and the 21 sources they cite.
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  sources +21
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  dish_culture_items +7
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  dish_culture_item_translations +7
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  dish_journey_stories +6
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  dish_journey_name_forms +8
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  dish_venues +4
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  dish_venue_translations +4
+
+# gus-247: the anatomy -- the eight parts, their citations, and the
+# one diagram.
+df8233b69d9d2903bf85ea0d22e7148d18d30f957cb2a8391c55ae84d3e5c6e6  dish_anatomy_parts +8
+df8233b69d9d2903bf85ea0d22e7148d18d30f957cb2a8391c55ae84d3e5c6e6  citations +8
+df8233b69d9d2903bf85ea0d22e7148d18d30f957cb2a8391c55ae84d3e5c6e6  media +1
+
+# gus-248: the pilot record itself -- the dish, its two names, the
+# beats of its journey, and its movements.
+a27c1bc862f2cd93e5851bcaa891488d4a9037d9fe0acd003a3125c2eebd953a  dish_names +2
+a27c1bc862f2cd93e5851bcaa891488d4a9037d9fe0acd003a3125c2eebd953a  dish_journey_beats +9
+a27c1bc862f2cd93e5851bcaa891488d4a9037d9fe0acd003a3125c2eebd953a  dish_journey_movements +2
+
+# gus-249: the places -- three reviewed place associations, the six
+# citations behind them, and the three review-log rows.
+0010fb73b2394b5bff714cb53503c7d6a463a86a8d6a0f2f3bbc02fc3ba3ac60  dish_place_associations +3
+0010fb73b2394b5bff714cb53503c7d6a463a86a8d6a0f2f3bbc02fc3ba3ac60  association_sources +6
+0010fb73b2394b5bff714cb53503c7d6a463a86a8d6a0f2f3bbc02fc3ba3ac60  association_review_log +3
