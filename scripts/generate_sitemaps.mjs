@@ -275,12 +275,20 @@ async function collectDishSlugs(dist) {
 
   for (const entry of entries) {
     if (entry.isDirectory()) {
-      if (!(await isReserved(entry.name))) slugs.add(entry.name);
+      if (await isReserved(entry.name)) continue;
+      // A WITHDRAWN dish page (D21-14) exists in the build output so it
+      // can answer 410 Gone, but it must NOT be listed: the sitemap
+      // would be advertising the URL it is retiring.
+      const htmlPath = join(dishes, entry.name, "index.html");
+      if (await isGoneDishPage(htmlPath)) continue;
+      slugs.add(entry.name);
     } else if (entry.name.endsWith(".html") && entry.name !== "index.html") {
       // Node's Dirent has no `.stem` — that is Python's pathlib API.
       // Strip the extension by hand.
       const slug = entry.name.slice(0, -".html".length);
-      if (!RESERVED.has(slug)) slugs.add(slug);
+      if (RESERVED.has(slug)) continue;
+      if (await isGoneDishPage(join(dishes, entry.name))) continue;
+      slugs.add(slug);
     }
   }
   return [...slugs].sort();
@@ -335,6 +343,34 @@ async function pageLinksToDish(htmlPath) {
   return dishAnchors.some(
     (anchor) => !/href="\/dishes\/(new|edit|create|search)"/.test(anchor),
   );
+}
+
+/**
+ * Is this built page a WITHDRAWN dish page?
+ *
+ * D21-14 unpublishes out-of-scope records: the record stays, the page
+ * leaves the sitemap, and its URL answers 410 Gone. The page therefore
+ * EXISTS in the build output — it has to, or nginx would answer 404
+ * and there would be nothing to carry the 410 — which means a plain
+ * directory scan would list the very URL being retired.
+ *
+ * The test is the page's own robots meta: a gone page is marked
+ * `noindex, follow`, and a live dish page is not. That is a property
+ * of the built HTML, so the sitemap and the page cannot disagree —
+ * the same rule the content-bearing test follows.
+ *
+ * The status code is not used because the static build has no status
+ * code: `Astro.response.status` is honoured by the SSR adapter, not
+ * by the exported HTML. The `noindex` meta is what the build actually
+ * writes, so it is what the sitemap reads.
+ */
+async function isGoneDishPage(htmlPath) {
+  try {
+    const html = await readFile(htmlPath, "utf-8");
+    return /<meta\s+name="robots"\s+content="noindex/.test(html);
+  } catch {
+    return false;
+  }
 }
 
 /**

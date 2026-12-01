@@ -338,6 +338,14 @@ const DETAILS = DATA.details ?? {};
 // alongside the dish details. The atlas route is a DIFFERENT path from
 // the dish detail, so it needs its own capture and its own store.
 const ATLAS = DATA.atlas ?? {};
+// The WITHDRAWN dishes — the records D21-14 unpublished.
+//
+// A withdrawn record still exists, and its URL must answer 410 Gone.
+// The mock carries the archived list so the static build emits a page
+// for each of them (a page is what carries the 410), and the detail
+// route answers 410 for those slugs — the same answer the live API
+// gives.
+const ARCHIVED = DATA.archived ?? [];
 // The DEFINED COUNTS — the site-wide numbers, each with its definition.
 //
 // THE COUNTS ARE DERIVED, NOT COPIED.
@@ -487,6 +495,25 @@ const COUNTS = deriveCounts();
 // Ingredient encyclopedia stubs derived from dish detail payloads so
 // /ingredients and /ingredients/:slug SSG work offline in CI.
 const INGREDIENTS = (() => {
+  // The CAPTURED list — the published ingredients, exactly as the live
+  // API reports them.
+  //
+  // The fallback below derives the list from the dish details, and that
+  // derivation is WRONG on its own: it has no notion of an ingredient's
+  // own status, so every ingredient that appeared in any published
+  // dish got a page. The live API filters on
+  // `ingredients.status = 'published'`, so the build and production
+  // disagreed — 19 DRAFT ingredients were built, served and listed in
+  // the sitemap.
+  //
+  // The capture is the source of truth. The derived list is only used
+  // when the capture has no ingredient list at all (an older capture),
+  // and it is marked so the build can say so out loud.
+  const captured = DATA.ingredients;
+  if (Array.isArray(captured)) {
+    return captured;
+  }
+
   const bySlug = new Map();
   for (const detail of Object.values(DETAILS)) {
     const list = detail?.ingredients ?? [];
@@ -509,6 +536,9 @@ const INGREDIENTS = (() => {
       dishCount: 1,
     });
   }
+  process.stderr.write(
+    `[mock-api] WARNING: the capture carries no ingredient list — deriving it from the dish details, which cannot see an ingredient's own status. Refresh the capture before trusting the ingredient pages.\n`,
+  );
   return [...bySlug.values()].sort((a, b) =>
     a.canonicalName.localeCompare(b.canonicalName),
   );
@@ -746,13 +776,16 @@ const server = http.createServer((req, res) => {
     // THE DISHES THAT USE IT.
     //
     // The real API returns the dishes an ingredient appears in, as
-    // { dishSlug, dishName, isOptional, position }. The home page reads
-    // `dishName`, so the mock must return the same shape — otherwise the
-    // ingredient card builds in CI with no names in it, and the build
-    // cannot catch a broken shape.
+    // { dishSlug, dishName, isOptional, position, originName,
+    // originIsoCode }. The home page reads `dishName`, and the
+    // ingredient page groups the dishes by their origin, so the mock
+    // must return the same shape — otherwise the ingredient card builds
+    // in CI with no names in it, and the build cannot catch a broken
+    // shape.
     const dishes = [];
     for (const dish of LIST) {
-      const list = DETAILS[dish.slug]?.ingredients ?? [];
+      const detail = DETAILS[dish.slug];
+      const list = detail?.ingredients ?? [];
       const position = list.findIndex((i) => i?.slug === ing.slug);
       if (position < 0) continue;
       dishes.push({
@@ -760,6 +793,8 @@ const server = http.createServer((req, res) => {
         dishName: dish.canonicalName,
         isOptional: list[position]?.isOptional ?? false,
         position,
+        originName: detail?.origin?.name ?? null,
+        originIsoCode: detail?.origin?.isoCode ?? null,
       });
     }
     res.setHeader("Content-Type", "application/json");
@@ -770,10 +805,18 @@ const server = http.createServer((req, res) => {
           canonicalName: ing.canonicalName,
           scientificName: null,
           category: ing.category,
-          shortDescription: null,
-          longDescription: null,
+          // The category's DISPLAY NAME, not its slug. The real API
+          // joins `ingredient_categories` for it; the capture carries
+          // the name on the ingredient itself, so the mock reads it from
+          // there.
+          categoryName: ing.categoryName ?? null,
+          shortDescription: ing.shortDescription ?? null,
+          longDescription: ing.longDescription ?? null,
         },
         dishes,
+        // The retired slugs that still resolve to this ingredient. The
+        // capture carries them per ingredient.
+        alsoCalled: ing.alsoCalled ?? [],
       }),
     );
     return;
@@ -793,6 +836,23 @@ const server = http.createServer((req, res) => {
     const useFixture =
       (req.headers["x-gustale-fixture"] ?? "") === "pagination";
     let dishes = useFixture ? LIST_PAGINATION_FIXTURE : LIST;
+    // The STATUS filter. The live API exposes the withdrawn records
+    // under `status=archived` — they still exist, they are just not
+    // published. The build needs them: a withdrawn dish's URL has to
+    // answer 410 Gone, and only a page that EXISTS can carry that
+    // status.
+    //
+    // `status=published` is the default because that is what the site
+    // itself asks for.
+    const statusFilter = (url.searchParams.get("status") ?? "published").trim();
+    if (statusFilter === "archived") {
+      dishes = ARCHIVED;
+    } else if (statusFilter !== "published" && statusFilter !== "all") {
+      // Any other status is a filter the live API does not have. The
+      // mock answers with nothing rather than silently ignoring it, so
+      // a wrong query shows up as an empty build instead of a wrong one.
+      dishes = [];
+    }
     if (filterSlug) {
       dishes = dishes.filter((d) => d.familySlug === filterSlug);
     }
@@ -1185,6 +1245,24 @@ const server = http.createServer((req, res) => {
     if (detail) {
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify(detail));
+      return;
+    }
+    // A WITHDRAWN dish: the record exists, its URL answers 410 Gone.
+    //
+    // 410, not 404. A 404 says "no such page, ask again later", which
+    // asks a crawler to keep coming back. A 410 says "this existed and
+    // was withdrawn — stop". That is the whole point of unpublishing
+    // reversibly: the URL retires from the index now, and
+    // re-publishing the record brings the live page back.
+    if (ARCHIVED.some((d) => d.slug === slugMatch[1])) {
+      res.writeHead(410, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          error: "gone",
+          code: "gone",
+          message: "This dish has been removed from the Atlas",
+        }),
+      );
       return;
     }
     res.writeHead(404, { "Content-Type": "application/json" });

@@ -141,11 +141,11 @@ const localeUrls = Object.fromEntries(
         places={[]}
         hasWhere={data.origin !== null}
         hasHistory={true}
-        hasConnections={true}
-        hasVariants={true}
+        hasConnections={relations !== null && relations.length > 0}
+        hasVariants={data.variants.length > 0}
         hasIngredients={data.ingredients.length > 0}
         hasRecipes={true}
-        hasSources={true}
+        hasSources={data.sources.length > 0}
         pathPages={pathPages}
         client:load
       />

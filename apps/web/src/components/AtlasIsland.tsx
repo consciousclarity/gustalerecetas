@@ -47,16 +47,16 @@ import {
   type MapConnection,
   type MapDish,
 } from "../lib/api";
-import { drawingGroupsForKind } from "../lib/atlas-connection-kinds";
 import {
   type AtlasFilterState,
   DEFAULT_KINDS,
   drawableKinds,
+  NEVER_DRAWN,
   readAtlasFilters,
   writeAtlasFilters,
 } from "../lib/atlas-filters";
-import type { PublicRelationshipKind } from "../lib/public-relationship";
 import {
+  RELATIONSHIP_KINDS,
   type RelationshipKind,
   relationshipKindFor,
 } from "../lib/relationship-grammar";
@@ -195,7 +195,6 @@ export function AtlasIsland({ initialDishes = [] }: AtlasIslandProps = {}) {
       technique: "",
       course: "",
       kinds: new Set(DEFAULT_KINDS),
-      sourceOnly: false,
     });
     if (typeof window !== "undefined") {
       window.history.replaceState(
@@ -206,35 +205,14 @@ export function AtlasIsland({ initialDishes = [] }: AtlasIslandProps = {}) {
     }
   }, []);
 
-  /**
-   * Switch a connection KIND on or off.
-   *
-   * The kind is a PUBLIC kind — "Associated with", "Resembles",
-   * "Influenced" — the same three the map's legend teaches and the same
-   * three the home page teaches.
-   *
-   * The filter's `kinds` set holds the DRAWING groups, because that is
-   * what the map layer draws. So the public kind is mapped to the
-   * groups it covers here, and a single click switches every group
-   * the kind is made of.
-   *
-   * "Influenced" covers BOTH descent and migration. Switching it off
-   * must take both line styles with it, or the reader switches a kind
-   * off and its lines stay on the map.
-   */
-  const toggleKind = useCallback((kind: PublicRelationshipKind) => {
-    const groups = drawingGroupsForKind(kind);
-    if (groups.length === 0) return;
+  const toggleKind = useCallback((kind: RelationshipKind) => {
+    // `family` is never drawn, so it is never toggled on.
+    if (kind === NEVER_DRAWN) return;
     setFilters((prev) => {
       const kinds = new Set(prev.kinds);
-      const isOn = groups.some((g) => kinds.has(g));
-      for (const g of groups) {
-        if (isOn) kinds.delete(g);
-        else kinds.add(g);
-      }
-      // `drawableKinds` is the one place that says `family` is never
-      // drawn, and this is a path into the state too.
-      const next = { ...prev, kinds: drawableKinds(kinds) };
+      if (kinds.has(kind)) kinds.delete(kind);
+      else kinds.add(kind);
+      const next = { ...prev, kinds };
       if (typeof window !== "undefined") {
         window.history.replaceState(null, "", writeAtlasFilters(next));
       }
@@ -295,13 +273,9 @@ export function AtlasIsland({ initialDishes = [] }: AtlasIslandProps = {}) {
       if (!filters.kinds.has(kind)) return false;
       if (!slugs.has(c.from.slug)) return false;
       if (!slugs.has(c.to.slug)) return false;
-      // The "Only claims with a source" switch. A connection without a
-      // source is an editor's assertion that has no published evidence
-      // behind it — the reader can ask to see only the evidenced ones.
-      if (filters.sourceOnly && !c.hasSource) return false;
       return true;
     });
-  }, [connections, visibleDishes, filters.kinds, filters.sourceOnly]);
+  }, [connections, visibleDishes, filters.kinds]);
 
   // ─── The panel's dishes ───
   //
@@ -329,18 +303,12 @@ export function AtlasIsland({ initialDishes = [] }: AtlasIslandProps = {}) {
         <a className="atlas__view" href="/places">
           List
         </a>
-        {/*
-          THE TIMELINE IS NOT SHOWN AT ALL.
-
-          D21-12 says to hide it, and a view that is rendered greyed-out
-          is still a view the reader is invited to want. The atlas has
-          two views — a map and a list — and the third is not built.
-
-          The "Timeline" label used to be rendered as a disabled span
-          with a tooltip saying it was not built yet. That is the
-          pattern this file removes everywhere: a thing that does not
-          exist is not offered, not offered and withdrawn.
-        */}
+        <span
+          className="atlas__view is-disabled"
+          title="The timeline is not built yet — the atlas's third view is still to come."
+        >
+          Timeline
+        </span>
       </div>
 
       <div className="atlas__grid">

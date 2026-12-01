@@ -58,9 +58,8 @@
  */
 
 import type { FacetOption, MapDish } from "../lib/api";
-import { drawingGroupsForKind } from "../lib/atlas-connection-kinds";
 import type { AtlasFilterState } from "../lib/atlas-filters";
-import type { PublicRelationshipKind } from "../lib/public-relationship";
+import type { RelationshipKind } from "../lib/relationship-grammar";
 
 export interface AtlasFiltersProps {
   filters: AtlasFilterState;
@@ -75,14 +74,7 @@ export interface AtlasFiltersProps {
   /** How many connections the current filter leaves on the map. */
   connectionCount: number;
   onChange: (patch: Partial<AtlasFilterState>) => void;
-  /**
-   * Switch a connection KIND on or off.
-   *
-   * The kind is a PUBLIC kind — the same three the legend teaches.
-   * The island maps it to the drawing groups it covers, so one
-   * checkbox switches every group the kind is made of.
-   */
-  onToggleKind: (kind: PublicRelationshipKind) => void;
+  onToggleKind: (kind: RelationshipKind) => void;
   onReset: () => void;
   /** Set when the connections could not be loaded. */
   connectionError: string | null;
@@ -91,55 +83,27 @@ export interface AtlasFiltersProps {
 /**
  * The rail's checkbox for each connection kind.
  *
- * These are the SAME THREE kinds the map's legend teaches and the same
- * three the home page teaches — Associated with, Resembles, Influenced
- * — because a reader who has read one key must not meet a second
- * vocabulary on the same page.
- *
- * The rail used to offer the mockup's four words — "Associated
- * places", "Documented influence", "Resemblance" — which mapped to
- * the drawing groups, and the map's legend taught four others. Two
- * vocabularies for one set of edges is a reader trap.
- *
- * The rail's checkbox is now a PUBLIC kind, and the map owns the
- * mapping from a public kind to the drawing groups it covers. So one
- * checkbox here switches every group the kind is made of, and the
- * checkbox's state always matches what the map is drawing.
+ * The LABEL is the reader's; the KIND is the grammar's.
  */
 const KIND_CHECKBOXES: {
-  kind: PublicRelationshipKind;
+  kind: RelationshipKind;
   label: string;
   hint: string;
-  /**
-   * Whether the atlas's map draws this kind.
-   *
-   * "Associated with" is the family's public name, and the atlas does
-   * NOT draw family edges: the blueprint dropped them, and the map's
-   * filter refuses to draw them whatever the URL asks for.
-   *
-   * So the checkbox is shown — a reader may still want to know the
-   * connection exists — but it says so, rather than offering a switch
-   * that silently does nothing.
-   */
-  drawn: boolean;
 }[] = [
   {
-    kind: "associated",
-    label: "Associated with",
-    hint: "Two dishes are part of food life together — the same tradition or the same food world. The atlas does not draw these as lines.",
-    drawn: false,
+    kind: "descent",
+    label: "Documented influence",
+    hint: "One dish descends from another — an ancestor, a development, an adaptation.",
   },
   {
-    kind: "resembles",
-    label: "Resembles",
-    hint: "Two dishes look or taste alike — same form, technique, serving or ingredient.",
-    drawn: true,
+    kind: "migration",
+    label: "Associated places",
+    hint: "A dish travelled: a diaspora, a regional variant.",
   },
   {
-    kind: "influenced",
-    label: "Influenced",
-    hint: "One dish influenced the other. The direction is part of the claim.",
-    drawn: true,
+    kind: "likeness",
+    label: "Resemblance",
+    hint: "Two dishes resemble each other — same form, technique, serving or ingredient.",
   },
 ];
 
@@ -269,33 +233,18 @@ export function AtlasFilters({
       <fieldset className="atlas-filters__group">
         <legend className="atlas-filters__legend">Show on map</legend>
 
-        {KIND_CHECKBOXES.map(({ kind, label, hint, drawn }) => {
+        {KIND_CHECKBOXES.map(({ kind, label, hint }) => {
           const id = `atlas-kind-${kind}`;
-          // The filter's `kinds` set holds the DRAWING groups; the
-          // checkbox is a PUBLIC kind. A kind is on when at least one
-          // of the groups it covers is on — which is exactly what the
-          // legend's "is this kind on" test does, so the rail and the
-          // legend can never disagree.
-          const groups = drawingGroupsForKind(kind);
-          const on = groups.length
-            ? groups.some((g) => filters.kinds.has(g))
-            : false;
           return (
             <div className="atlas-filters__check" key={kind}>
               <input
                 id={id}
                 type="checkbox"
-                checked={on}
+                checked={filters.kinds.has(kind)}
                 onChange={() => onToggleKind(kind)}
               />
               <label htmlFor={id} title={hint}>
                 {label}
-                {!drawn && (
-                  <span className="atlas-filters__notdrawn">
-                    {" "}
-                    (not drawn as lines)
-                  </span>
-                )}
               </label>
             </div>
           );
@@ -308,79 +257,15 @@ export function AtlasFilters({
         </p>
       </fieldset>
 
-      {/* ── Only claims with a source ──────────────────────────────────
-       *
-       * A connection without a source is an editor's assertion that has
-       * no published evidence behind it yet. That is a normal state, not
-       * a wrong one, so the switch is OFF by default: the atlas shows
-       * everything it has, and the reader narrows it.
-       *
-       * WHAT "WITH A SOURCE" ACTUALLY MEANS — READ THIS BEFORE TRUSTING
-       * THE LABEL
-       *
-       * The relation table cannot carry a source. It has no source
-       * column, and a claim cannot be attached to a relation either:
-       * `statements.subject_type` is CHECK-constrained to dish, place
-       * and recipe, so a relation is not a thing a citation can point
-       * at.
-       *
-       * So the API answers "does a source back this connection?" by
-       * looking at the two DISHES the connection joins: a connection
-       * counts as sourced when at least one of its two dishes has
-       * published evidence — a cited claim, or a journey chapter that
-       * names a source.
-       *
-       * That is NOT the same as a source stating THIS transmission. On
-       * the live data 11 of the 12 sourced connections have the source
-       * on ONE side only. The source backs the dish; the link between
-       * the two dishes is still the site's own assertion.
-       *
-       * So the label says "with a source", not "evidenced". The hint
-       * says which dish the source is on, so a reader who wants the
-       * difference can get it — and a reader who does not is not told
-       * something the data does not support.
-       */}
-      <fieldset className="atlas-filters__group">
-        <legend className="atlas-filters__legend">Evidence</legend>
-
-        <div className="atlas-filters__check">
-          <input
-            id="atlas-source-only"
-            type="checkbox"
-            checked={filters.sourceOnly}
-            onChange={(e) => onChange({ sourceOnly: e.target.checked })}
-          />
-          <label
-            htmlFor="atlas-source-only"
-            title="Show only the connections where at least one of the two dishes has a published source behind it. The source backs the dish, not necessarily the link between the two."
-          >
-            Only claims with a source
-          </label>
-        </div>
-
-        <p className="atlas-filters__hint">
-          Shows the connections where at least one of the two dishes has a
-          published source. The source backs the dish — it does not necessarily
-          state the link between them.
-        </p>
-      </fieldset>
-
-      {/* The reset is ALWAYS visible.
-       *
-       * It used to appear only once a filter was set, which meant a
-       * reader who wanted to start over had to find a hidden control.
-       * A reset you cannot see is a reset you do not use. It is
-       * disabled when there is nothing to reset, so it never looks
-       * broken — it looks ready.
-       */}
-      <button
-        type="button"
-        className="atlas-filters__reset"
-        onClick={onReset}
-        disabled={!isDirty}
-      >
-        Reset filters
-      </button>
+      {isDirty && (
+        <button
+          type="button"
+          className="atlas-filters__reset"
+          onClick={onReset}
+        >
+          Reset filters
+        </button>
+      )}
     </div>
   );
 }

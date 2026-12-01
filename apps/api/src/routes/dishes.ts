@@ -807,6 +807,26 @@ export function registerDishRoutes(app: FastifyInstance): void {
 
     // A1: drafts (and archived) are not visible to anonymous reads.
     // Authenticated moderators+ would query a different route; out of scope here.
+    //
+    // ARCHIVED IS NOT THE SAME AS MISSING
+    // -------------------------------------
+    // D21-14 unpublishes out-of-scope records ("unpublish, don't delete"):
+    // the row stays, it leaves the sitemap, and its URL serves **410
+    // Gone**. That status tells a crawler the page existed and was
+    // deliberately withdrawn — so it should be dropped from the index —
+    // which is a different instruction from 404 ("no such page"), which
+    // says "try again later".
+    //
+    // A DRAFT is a work in progress: it may well be published later, so
+    // it keeps the 404 like any other unknown slug. An ARCHIVED record
+    // is a finished decision to take the page down, so it gets the 410.
+    //
+    // Before this, the archived dish answered exactly like a nonexistent
+    // one, and D21-14's "their URLs serve 410" had no mechanism behind
+    // it at all.
+    if (dishRow.status === "archived") {
+      throw httpError(410, "gone", "This dish has been removed from the Atlas");
+    }
     if (dishRow.status !== "published") {
       throw httpError(404, "not_found", "Dish not found");
     }
@@ -947,11 +967,6 @@ export function registerDishRoutes(app: FastifyInstance): void {
         addedAt: citations.addedAt,
         sourceId: citations.sourceId,
         sourceType: sources.sourceType,
-        // The source CLASS is the tier -- S1 (primary historical) ...
-        // S7 (unverified). The public page shows it in public words
-        // ("Reference", "Primary source"), so it has to travel with
-        // the citation. D21-12.
-        sourceClass: sources.sourceClass,
         title: sources.title,
         authors: sources.authors,
         year: sources.year,

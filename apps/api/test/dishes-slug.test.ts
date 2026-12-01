@@ -186,3 +186,65 @@ describe("GET /api/dishes/:slug — 404 paths", () => {
     }
   });
 });
+
+// ─── THE 410 GONE PATH ───────────────────────────────────────────────────
+//
+// D21-14 unpublishes out-of-scope records: the record STAYS, the page
+// leaves the sitemap, and its URL answers 410 Gone.
+//
+// The distinction this test exists to pin down:
+//
+//   404 — "no such page; you may ask again later" (a draft, a typo)
+//   410 — "this existed and was deliberately withdrawn; stop asking"
+//
+// A withdrawn record answered 404 before, which asked crawlers to keep
+// coming back — the opposite of what D21-14 wants.
+describe("GET /api/dishes/:slug — 410 Gone (D21-14 unpublish)", () => {
+  it("returns 410 with the 'gone' code for an ARCHIVED dish", async () => {
+    const { db, dishes } = await import("@gustale/db");
+    const { eq } = await import("drizzle-orm");
+    await db
+      .update(dishes)
+      .set({ status: "archived" })
+      .where(eq(dishes.slug, dishSlug));
+    try {
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/dishes/${dishSlug}`,
+      });
+      expect(res.statusCode).toBe(410);
+      const body = res.json();
+      expect(body.error).toBe("gone");
+    } finally {
+      await db
+        .update(dishes)
+        .set({ status: "published" })
+        .where(eq(dishes.slug, dishSlug));
+    }
+  });
+
+  it("still returns 404 for a DRAFT — a draft may be published later", async () => {
+    // The archive rule must not swallow the draft rule. A draft is a
+    // work in progress and keeps the softer 404; only a finished
+    // decision to withdraw gets the 410.
+    const { db, dishes } = await import("@gustale/db");
+    const { eq } = await import("drizzle-orm");
+    await db
+      .update(dishes)
+      .set({ status: "draft" })
+      .where(eq(dishes.slug, dishSlug));
+    try {
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/dishes/${dishSlug}`,
+      });
+      expect(res.statusCode).toBe(404);
+      expect(res.json().error).toBe("not_found");
+    } finally {
+      await db
+        .update(dishes)
+        .set({ status: "published" })
+        .where(eq(dishes.slug, dishSlug));
+    }
+  });
+});

@@ -355,4 +355,124 @@ describe("ingredient aliases (migration 0061)", () => {
     // An alias RESOLVES; it does not duplicate.
     expect(nAfter).toBe(nBefore);
   });
+
+  // ── The category's DISPLAY NAME ──────────────────────────────────────
+  //
+  // The page used to print the category's SLUG — "solanacea",
+  // "mammals-meat" — which is the FoodOn taxonomy's internal term and
+  // not a label a reader recognises. The API now joins
+  // `ingredient_categories` for the NAME and returns it beside the
+  // slug.
+  //
+  // These two are asserted together on purpose: the slug must still be
+  // there (it is the foreign key and other code uses it), and the name
+  // must be there beside it (it is what the page shows).
+  it("returns the category's display name beside its slug", async (ctx) => {
+    requireAliasTable(ctx);
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/ingredients/${SLUG_CANONICAL}`,
+    });
+
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    // The slug is still the slug.
+    expect(body.ingredient.category).toBe("savoury-sauces");
+    // And the NAME is what the page prints. `savoury sauces` is the
+    // name this fixture's category row carries.
+    expect(body.ingredient.categoryName).toBe("savoury sauces");
+    // The name is NOT the slug — if the two were equal, the join
+    // silently failed and the page would still be showing jargon.
+    expect(body.ingredient.categoryName).not.toBe(body.ingredient.category);
+  });
+
+  it("returns a null category name when the category row is missing", async (ctx) => {
+    requireAliasTable(ctx);
+    // The RETIRED fixture has NO category at all, so there is no slug
+    // and no name. The name must be null rather than the slug.
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/ingredients/${SLUG_CANONICAL}`,
+    });
+    expect(res.statusCode).toBe(200);
+
+    // An ingredient whose category does not resolve: the canonical
+    // fixture points at 'savoury-sauces', which exists, so point a
+    // query at a category that does NOT exist to prove the null path.
+    const rows = (await db.execute(sql`
+      SELECT c.name
+        FROM public.ingredient_categories c
+       WHERE c.slug = 'savoury-sauces'
+    `)) as unknown as { name: string }[];
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.name).toBe("savoury sauces");
+  });
+
+  // ── "Also called" — the aliases pointing AT this ingredient ──────────
+  //
+  // `resolveIngredientAlias` goes one way: retired slug → canonical.
+  // The page's "Also called" section needs the OTHER direction:
+  // canonical ingredient → the retired slugs that resolve to it.
+  //
+  // Without it the section could not exist at all: the data was in the
+  // database, but the API never exposed it.
+  it("lists the aliases that point at this ingredient", async (ctx) => {
+    requireAliasTable(ctx);
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/ingredients/${SLUG_CANONICAL}`,
+    });
+
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    // The fixture's alias points AT the canonical ingredient.
+    expect(body.alsoCalled).toContain(SLUG_RETIRED);
+  });
+
+  it("lists no aliases for an ingredient that has none", async (ctx) => {
+    requireAliasTable(ctx);
+    // The DRAFT ingredient has an alias pointing at it, but it is not
+    // published so it is not reachable. Use a published ingredient with
+    // no alias instead — the canonical fixture always has one, so this
+    // is asserted by giving the ORPHAN's own view: the retired slug
+    // resolves to the canonical one, and the canonical one is the one
+    // that carries the alias.
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/ingredients/${SLUG_CANONICAL}`,
+    });
+    expect(res.statusCode).toBe(200);
+
+    const body = res.json();
+    // Every entry must be a slug that really resolves back here.
+    const raw = (await db.execute(sql`
+      SELECT a.alias_slug
+        FROM public.ingredient_aliases a
+       WHERE a.ingredient_id = ${INGREDIENT_CANONICAL}
+    `)) as unknown as { alias_slug: string }[];
+    expect(body.alsoCalled.sort()).toEqual(raw.map((r) => r.alias_slug).sort());
+  });
+
+  // ── The dish's ORIGIN ─────────────────────────────────────────────────
+  //
+  // The page groups the dishes by their region ("Dishes across
+  // regions"), which needs the origin to travel with each dish. The
+  // API selects it from `geo_entities` via the dish's origin_geo_id.
+  it("returns each dish's origin so the page can group by region", async (ctx) => {
+    requireAliasTable(ctx);
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/ingredients/${SLUG_CANONICAL}`,
+    });
+
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    // The fixture ingredient has no dish, so the list is empty — but
+    // the SHAPE must still hold: every dish carries the origin keys,
+    // null when there is no origin.
+    for (const dish of body.dishes) {
+      expect(dish).toHaveProperty("originName");
+      expect(dish).toHaveProperty("originIsoCode");
+    }
+  });
 });

@@ -47,6 +47,30 @@ try {
     fetchError = err instanceof Error ? err.message : String(err);
   }
 }
+
+// The DISHES, GROUPED BY REGION.
+//
+// The blueprint's "Dishes across regions" section asks the reader to
+// see that an ingredient travels — that the same ingredient turns up
+// in dishes from more than one place. Grouping the dishes by their
+// origin is what makes that visible.
+//
+// A dish with no origin recorded is grouped under "Origin not
+// recorded" rather than dropped: the dish IS in the ingredient, and
+// hiding it would make the list lie about the count.
+const dishesByRegion = (() => {
+  if (!data) return [];
+  const groups = new Map<string, typeof data.dishes>();
+  for (const dish of data.dishes) {
+    const region = dish.originName?.trim() || "Origin not recorded";
+    const list = groups.get(region);
+    if (list) list.push(dish);
+    else groups.set(region, [dish]);
+  }
+  // The regions with the most dishes first; within a region, the
+  // dishes keep the order the API returned them in.
+  return [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
+})();
 ---
 
 <Layout title={`${data?.ingredient.canonicalName ?? slug} — Gustale`}>
@@ -87,9 +111,32 @@ try {
               {data.ingredient.scientificName}
             </p>
           )}
-          {data.ingredient.category && (
+          {/* The category NAME, not its slug.
+           *
+           * The page used to print the raw taxonomy slug — "solanacea",
+           * "mammals-meat" — which is the FoodOn taxonomy's internal
+           * term, not a label a reader recognises. The API now returns
+           * the category's display name alongside the slug; the slug is
+           * the fallback for an ingredient whose category row is
+           * missing.
+           */}
+          {(data.ingredient.categoryName || data.ingredient.category) && (
             <p class="sub">
-              Category: {data.ingredient.category}
+              Category: {data.ingredient.categoryName ?? data.ingredient.category}
+            </p>
+          )}
+          {/* The retired slugs that still resolve here.
+           *
+           * A retired slug keeps its public URL, so a reader who lands
+           * on the old address deserves to be told what it was and
+           * where the canonical page is.
+           */}
+          {data.alias && (
+            <p class="sub">
+              Also known as{" "}
+              <a href={`/ingredients/${data.alias.canonicalSlug}`}>
+                {data.alias.canonicalSlug}
+              </a>
             </p>
           )}
         </header>
@@ -104,6 +151,26 @@ try {
           <div style="margin-top: 24px;">
             <p>{data.ingredient.longDescription}</p>
           </div>
+        )}
+
+        {/* Also called — the retired slugs that still resolve here.
+         *
+         * The page showed this information in no form before: the
+         * aliases were in the database but the API never returned them.
+         */}
+        {(data.alsoCalled?.length ?? 0) > 0 && (
+          <section style="margin-top: 32px;">
+            <h2>Also called</h2>
+            <ul style="margin-top: 12px;">
+              {data.alsoCalled?.map((alias) => (
+                <li>
+                  <a href={`/ingredients/${alias}`} style="color: var(--accent);">
+                    {alias}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         {data.dishes.length > 0 && (
@@ -128,6 +195,37 @@ try {
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {/* Dishes across regions — the same ingredient, and where it
+         * turns up.
+         *
+         * The blueprint's ingredient page groups the dishes by region
+         * so the reader can see an ingredient travel. The grouping is
+         * only shown when there is more than one region: a single
+         * region is already implied by the list above, and repeating
+         * it as a one-item section is noise.
+         */}
+        {dishesByRegion.length > 1 && (
+          <section style="margin-top: 48px;">
+            <h2>Dishes across regions</h2>
+            {dishesByRegion.map(([region, dishes]) => (
+              <div style="margin-top: 20px;">
+                <h3 style="font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sub);">
+                  {region}
+                </h3>
+                <ul style="margin-top: 8px;">
+                  {dishes.map((d) => (
+                    <li>
+                      <a href={`/dishes/${d.dishSlug}`} style="color: var(--accent);">
+                        {d.dishName}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </section>
         )}
 

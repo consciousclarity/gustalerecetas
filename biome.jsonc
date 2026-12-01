@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.7/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.5.5/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -29,30 +29,6 @@
     "enabled": true,
     "indentStyle": "space",
     "indentWidth": 2
-  },
-  // Biome 2.6 added a MARKDOWN FORMATTER. Every markdown file in this
-  // repository was written before it existed, and its rules (table
-  // padding, list indentation, prose wrapping) differ from what the
-  // files contain -- so `biome check .` reported 143 formatting errors
-  // on files nobody had touched.
-  //
-  // The markdown formatter is disabled. The markdown files are prose and
-  // documentation, not source, and reformatting 143 of them would bury
-  // the change that matters in the diff. The markdown LINTER stays on:
-  // it still catches the things that are actually wrong.
-  "markdown": {
-    "formatter": {
-      "enabled": false
-    }
-  },
-  // Biome 2.6 also added a YAML FORMATTER. It did not exist in 2.5.15,
-  // so the four YAML files in this repository have never been through
-  // it. The same reasoning applies: they are configuration, not source,
-  // and reformatting them would bury the real change.
-  "yaml": {
-    "formatter": {
-      "enabled": false
-    }
   },
   "linter": {
     "enabled": true,

@@ -16,7 +16,9 @@ import {
   db,
   dishes,
   dishIngredients,
+  geoEntities,
   ingredientAliases,
+  ingredientCategories,
   ingredients,
 } from "@gustale/db";
 import { eq, sql } from "drizzle-orm";
@@ -42,28 +44,35 @@ const slugParamSchema = z.object({
  * (the second lookup refuses the draft), so the behaviour is only
  * observable through this function.
  */
-export async function resolveIngredientAlias(
-  slug: string,
-): Promise<{ canonicalSlug: string; canonicalId: string }[]> {
-  // The alias table is migration 0061. A database that has not applied
-  // it yet has no such table, and the lookup would raise "relation
-  // does not exist" -- turning every ingredient page into a 500. So
-  // the table's presence is checked first, and its ABSENCE means
-  // "there are no aliases", which is exactly the truth.
-  //
-  // This is not a workaround for a missing migration: 0061 is applied
-  // by the CI chain and the live apply. It is so that a deployment
-  // whose database is one migration behind degrades to the pre-alias
-  // behaviour -- serving the ingredient by its own slug -- instead of
-  // failing every request.
+/**
+ * Does the `ingredient_aliases` table exist?
+ *
+ * The alias table is migration 0061. A database that has not applied it
+ * yet has no such table, and any lookup against it would raise
+ * "relation does not exist" -- turning every ingredient page into a
+ * 500. So the table's presence is checked first, and its ABSENCE means
+ * "there are no aliases", which is exactly the truth.
+ *
+ * This is not a workaround for a missing migration: 0061 is applied by
+ * the CI chain and the live apply. It is so that a deployment whose
+ * database is one migration behind degrades to the pre-alias behaviour
+ * -- serving the ingredient by its own slug -- instead of failing every
+ * request.
+ */
+async function aliasTableExists(): Promise<boolean> {
   const present = (await db.execute(sql`
     SELECT count(*)::int AS n
       FROM information_schema.tables
      WHERE table_schema = 'public'
        AND table_name = 'ingredient_aliases'
   `)) as unknown as { n: number }[];
+  return (present[0]?.n ?? 0) > 0;
+}
 
-  if ((present[0]?.n ?? 0) === 0) {
+export async function resolveIngredientAlias(
+  slug: string,
+): Promise<{ canonicalSlug: string; canonicalId: string }[]> {
+  if (!(await aliasTableExists())) {
     return [];
   }
 
@@ -170,19 +179,67 @@ export const registerIngredientRoutes: FastifyPluginAsync = async (app) => {
 
     // Get dishes that use this ingredient — only published, joined to dishes
     // for slug/name/origin so the page can link to them.
+    //
+    // The ORIGIN travels with each dish so the page can group the dishes
+    // by region ("Dishes across regions"). Without it the page could
+    // only list the dishes, and the reader would have to open each one
+    // to learn where it comes from.
     const usedIn = await db
       .select({
         dishSlug: dishes.slug,
         dishName: dishes.canonicalName,
         isOptional: dishIngredients.isOptional,
         position: dishIngredients.position,
+        originName: geoEntities.name,
+        originIsoCode: geoEntities.isoCode,
       })
       .from(dishIngredients)
       .innerJoin(dishes, eq(dishes.id, dishIngredients.dishId))
+      .leftJoin(geoEntities, eq(geoEntities.id, dishes.originGeoId))
       .where(
         sql`${dishIngredients.ingredientId} = ${ingredient.id} AND ${dishes.status} = 'published'`,
       )
       .orderBy(dishIngredients.position);
+
+    // The CATEGORY, as a display name and not as a slug.
+    //
+    // The page used to print the raw category slug — "solanacea",
+    // "mammals-meat" — which is the FoodOn taxonomy's internal term,
+    // not something a reader recognises. The `ingredient_categories`
+    // table carries a `name` for exactly this, and the page shows it.
+    //
+    // The lookup is by slug and is allowed to miss: an ingredient whose
+    // category row is absent simply has no category NAME, and the page
+    // omits the line rather than printing the slug.
+    let categoryName: string | null = null;
+    if (ingredient.category) {
+      const cat = await db
+        .select({ name: ingredientCategories.name })
+        .from(ingredientCategories)
+        .where(eq(ingredientCategories.slug, ingredient.category))
+        .limit(1);
+      categoryName = cat[0]?.name ?? null;
+    }
+
+    // The OTHER NAMES — the aliases pointing AT this ingredient.
+    //
+    // `resolveIngredientAlias` goes the OTHER way: it takes a retired
+    // slug and finds the canonical one. This goes the other direction —
+    // it takes the canonical ingredient and lists the retired slugs that
+    // still resolve to it, so the page can say "also called X, Y".
+    //
+    // Without this the page cannot show an "Also called" section at
+    // all: the information exists in the database, but the API never
+    // exposed it.
+    let alsoCalled: string[] = [];
+    if (await aliasTableExists()) {
+      const aliases = await db
+        .select({ aliasSlug: ingredientAliases.aliasSlug })
+        .from(ingredientAliases)
+        .where(eq(ingredientAliases.ingredientId, ingredient.id))
+        .orderBy(ingredientAliases.aliasSlug);
+      alsoCalled = aliases.map((a) => a.aliasSlug);
+    }
 
     return {
       ingredient: {
@@ -190,10 +247,12 @@ export const registerIngredientRoutes: FastifyPluginAsync = async (app) => {
         canonicalName: ingredient.canonicalName,
         scientificName: ingredient.scientificName,
         category: ingredient.category,
+        categoryName,
         shortDescription: ingredient.shortDescription,
         longDescription: ingredient.longDescription,
       },
       dishes: usedIn,
+      alsoCalled,
       // Set ONLY when the requested slug was a retired alias. It tells
       // the client the canonical slug, so a page can link forward
       // instead of stranding the visitor on the old URL.

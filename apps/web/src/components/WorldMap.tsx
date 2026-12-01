@@ -25,8 +25,7 @@ import {
   type MapConnection,
   type MapDish,
 } from "../lib/api";
-import { drawingGroupsForKind } from "../lib/atlas-connection-kinds";
-import { drawableKinds, NEVER_DRAWN } from "../lib/atlas-filters";
+import { NEVER_DRAWN } from "../lib/atlas-filters";
 import {
   basemapTransformRequest,
   CARTO_VECTOR_STYLE_URL,
@@ -38,7 +37,6 @@ import {
   dedupeDishesBySlug,
   expandToCoincidentStack,
 } from "../lib/mapCoincident";
-import type { PublicRelationshipKind } from "../lib/public-relationship";
 import {
   RELATIONSHIP_KINDS,
   type RelationshipKind,
@@ -880,62 +878,27 @@ export function WorldMap({
     };
   }, [showConnections, connectionsProp]);
 
-  /**
-   * Switch a legend KIND on or off.
-   *
-   * The legend teaches three kinds; the map draws four groups. The
-   * kind is mapped to the groups it covers HERE, so a single click on
-   * "Influenced" takes BOTH the descent lines and the migration lines
-   * with it. Switching a kind off and leaving part of its lines on the
-   * map would be a legend that lies about what is drawn.
-   *
-   * When the caller owns the kind filter, the legend's toggle must not
-   * write to the map's own set — the two would disagree and the legend
-   * would show a filter the map is not applying.
-   */
   const toggleKind = useCallback(
-    (kind: PublicRelationshipKind) => {
-      const groups = drawingGroupsForKind(kind);
-      if (groups.length === 0) return;
-
+    (kind: RelationshipKind) => {
+      // When the caller owns the kind filter, the legend's toggle must
+      // not write to the map's own set — the two would disagree and the
+      // legend would show a filter the map is not applying.
       if (enabledKindsProp) {
-        // The caller owns the filter. A kind is ON when at least one of
-        // its groups is on; switching it OFF removes every group, and
-        // switching it ON restores every group.
-        const isOn = groups.some((g) => enabledKindsProp.has(g));
         const next = new Set(enabledKindsProp);
-        for (const g of groups) {
-          if (isOn) next.delete(g);
-          else next.add(g);
-        }
-        onToggleKindProp?.(drawableKinds(next));
+        if (next.has(kind)) next.delete(kind);
+        else next.add(kind);
+        onToggleKindProp?.(next);
         return;
       }
-
-      // The map owns the filter. The updater receives the CURRENT set,
-      // so the "is it on" test reads the state as it is at the moment
-      // of the click — never a stale copy captured when the callback
-      // was built.
       setInternalKinds((prev: Set<RelationshipKind>) => {
-        const isOn = groups.some((g) => prev.has(g));
         const next = new Set(prev);
-        for (const kind of groups) {
-          if (isOn) {
-            next.delete(kind);
-          } else {
-            // A kind the atlas never draws stays never drawn -- the
-            // legend's toggle is a path into the state too.
-            //
-            // This guard is deliberately here AND in the mapping that
-            // produced `groups`. Two rules, two places: the map does
-            // not depend on the legend having been careful, and the
-            // mapping does not depend on the map checking. Either one
-            // alone would do; both together mean a retired
-            // relationship type cannot come back through a path
-            // somebody forgot.
-            if (kind === NEVER_DRAWN) continue;
-            next.add(kind);
-          }
+        if (next.has(kind)) {
+          next.delete(kind);
+        } else {
+          // A kind the atlas never draws stays never drawn -- the
+          // legend's toggle is a path into the state too.
+          if (kind === NEVER_DRAWN) return next;
+          next.add(kind);
         }
         return next;
       });
@@ -1052,7 +1015,8 @@ export function WorldMap({
         {!isLoading && effectiveDishes.length === 0 && !mapError && (
           <div className="wm-status">
             <p>
-              No dishes are placed on the map yet. Add a dish to see it there.
+              No dishes with origin coordinates yet. Add a dish to see it on the
+              map.
             </p>
           </div>
         )}
@@ -1122,8 +1086,7 @@ export function WorldMap({
       </div>
       <p className="text-sm text-slate-500" data-testid="worldmap-count">
         Showing {effectiveDishes.length} dish
-        {effectiveDishes.length === 1 ? "" : "es"} placed on the map through a
-        place association.
+        {effectiveDishes.length === 1 ? "" : "es"} with origin coordinates.
         <a
           href="/dishes"
           className="ml-2 font-medium text-emerald-700 hover:text-emerald-800"

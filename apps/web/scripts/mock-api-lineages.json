@@ -649,6 +649,71 @@
         "relationCount": 1
       },
       {
+        "id": "77fa6af3-ac8e-4bfe-b101-6b0a44f9addf",
+        "slug": "preserved-fish",
+        "name": "Preserved Fish and Fermented Seafood",
+        "shortDescription": "Salt, fermentation, and time transform fish and shellfish into umami-dense condiments and pastes — a coastal foodway that links the Mediterranean to Southeast Asia.",
+        "conceptSummary": "Fish + salt + fermentation time = a concentrated source of salt and umami. Used as a condiment, a cooking base, or a finishing note.",
+        "originSummary": "Fish fermentation is documented in ancient Mediterranean (garum), Southeast Asia (fish sauces of the Austronesian world), and East Asia. The technique appears independently in coastal cultures with abundant fish stocks and salt.",
+        "originRegions": [
+          "Mediterranean",
+          "Southeast Asia",
+          "East Asia"
+        ],
+        "relatedRegions": [
+          "Italy",
+          "Vietnam",
+          "Thailand",
+          "Philippines",
+          "Japan",
+          "Korea",
+          "Rome"
+        ],
+        "historicalForces": [
+          "trade_route",
+          "cultural_exchange",
+          "parallel_evolution"
+        ],
+        "primaryTechnique": "salt-fermentation",
+        "techniques": [
+          "salt curing",
+          "liquid fermentation",
+          "paste fermentation",
+          "long aging"
+        ],
+        "baseIngredients": [
+          "small fish",
+          "shrimp",
+          "salt",
+          "water"
+        ],
+        "courseGroups": [
+          "condiment",
+          "side"
+        ],
+        "relatedFamilies": [
+          "sauce",
+          "fermented"
+        ],
+        "representativeDishes": [
+          "Garum",
+          "Fish Sauce (Nuoc Mam)",
+          "Shrimp Paste (Belacan)",
+          "Pla Ra",
+          "Bagoong",
+          "Cincalok",
+          "Anchovy Paste",
+          "Colatura di Alici"
+        ],
+        "confidenceLevel": "documented",
+        "uncertaintyNote": "The parallel between Roman garum and Southeast Asian fish sauces is well documented as parallel invention rather than direct transmission. Korean salted shrimp (saeu-jeot) and Japanese shiokara are part of the same coastal-fermentation family.",
+        "culturalPracticeNote": "In Vietnam, nuoc mam is a daily condiment and a marker of family identity — every family has its preferred brand and source. Garum was so central to Roman cooking that it was a major industry in Pompeii and salted-fish factories dotted the Mediterranean coast.",
+        "sourceNotes": "Wikipedia: Garum, Fish sauce, Shrimp paste, Pla ra; Eric C. Barrett, \"The Shape of Roman Fishing Economy\" (2019); Penny Van Esterik, \"Fish Sauce in Southeast Asian Foodways\" (1992).",
+        "displayOrder": 100,
+        "dishCount": 0,
+        "relationCount": 0
+      },
+      {
         "id": "b19479f1-0e0c-42c9-9db1-5caa517f7b86",
         "slug": "chili-condiment",
         "name": "Chili Sauces and Condiments",
@@ -717,6 +782,78 @@
         "displayOrder": 110,
         "dishCount": 2,
         "relationCount": 2
+      },
+      {
+        "id": "d04297d0-ee0c-47ee-a6e0-ac2297130606",
+        "slug": "wrapped-leaf",
+        "name": "Wrapped Leaf and Packet Cooking",
+        "shortDescription": "Food wrapped in leaves for steaming, grilling, carrying, preserving, or ritual — banana leaves, corn husks, palm leaves, lotus leaves, bamboo leaves.",
+        "conceptSummary": "Food wrapped in leaves, then steamed, grilled, or boiled. The leaf contributes flavor, structure, and ritual meaning.",
+        "originSummary": "Leaf-wrapping appears independently in Mesoamerica (corn-husk tamales), East Asia (bamboo-leaf zongzi), and Southeast Asia (banana-leaf pepes). Each tradition is tied to local grain agriculture and ritual cycles.",
+        "originRegions": [
+          "Mesoamerica",
+          "East Asia",
+          "Southeast Asia"
+        ],
+        "relatedRegions": [
+          "Mexico",
+          "China",
+          "Vietnam",
+          "Indonesia",
+          "Caribbean",
+          "Singapore"
+        ],
+        "historicalForces": [
+          "religious_exchange",
+          "agricultural_spread",
+          "parallel_evolution",
+          "war_and_displacement"
+        ],
+        "primaryTechnique": "leaf-wrapping-and-steaming",
+        "techniques": [
+          "steaming in leaves",
+          "grilling in leaves",
+          "boiling in leaves",
+          "long steaming"
+        ],
+        "baseIngredients": [
+          "corn husks",
+          "banana leaves",
+          "bamboo leaves",
+          "lotus leaves",
+          "palm leaves",
+          "rice",
+          "meat",
+          "fish",
+          "coconut"
+        ],
+        "courseGroups": [
+          "main-course",
+          "snack",
+          "festival-food"
+        ],
+        "relatedFamilies": [
+          "casserole",
+          "steamed-and-custard"
+        ],
+        "representativeDishes": [
+          "Tamales",
+          "Pepes",
+          "Otak-Otak",
+          "Zongzi",
+          "Pasteles",
+          "Lemper",
+          "Bánh Chưng",
+          "Pamonha",
+          "Hallaca"
+        ],
+        "confidenceLevel": "documented",
+        "uncertaintyNote": "All leaf-wrapped foods share the 'leaf as vessel' logic but emerged independently in multiple continents. The Mesoamerican tamal tradition predates European contact by thousands of years; Chinese zongzi dates back at least to the Warring States period. They are parallel inventions, not transmissions.",
+        "culturalPracticeNote": "Bánh chưng is the symbolic dish of Vietnamese Lunar New Year (Tết): the square shape represents the Earth, the filling represents prosperity. Tamales are central to Mesoamerican Day of the Dead (Día de los Muertos) celebrations, with families gathering to make them together.",
+        "sourceNotes": "Wikipedia: Tamale, Zongzi, Otak-Otak, Bánh chưng; Rachel Laudan, Cuisine and Empire (2013); Jeffrey Pilcher, ¡Que vivan los tamales! (1998).",
+        "displayOrder": 120,
+        "dishCount": 0,
+        "relationCount": 0
       },
       {
         "id": "5184049b-d160-4528-b2b9-b8a848cad610",
@@ -858,7 +995,7 @@
         "relationCount": 2
       }
     ],
-    "totalLineages": 12,
+    "totalLineages": 14,
     "totalDishes": 30,
     "totalRelations": 34,
     "uncertainOrParallelCount": 13,
@@ -1101,12 +1238,7 @@
                 "cooking_method"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 10,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Wheat-flour wrapper folded around pork or vegetable filling, then boiled or pan-fried. The Han-dynasty reference (c. 200 CE) is one of the earliest documented filled doughs in East Asia."
-              }
+              "sortOrder": 10
             }
           ]
         },
@@ -1129,12 +1261,7 @@
                 "serving_context"
               ],
               "confidenceLevel": "likely",
-              "sortOrder": 9,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Thin wheat wrapper, finely ground meat or vegetable filling, steamed. Likely transmitted from Chinese jiaozi along Himalayan trade routes, then adapted to local ingredients (yak, buffalo, Tibetan herbs). The 'likely related' link to jiaozi is widely accepted; the specifics of transmission are debated."
-              }
+              "sortOrder": 9
             },
             {
               "id": "b2ada13a-ad8c-42b6-8a31-876078a106f5",
@@ -1150,12 +1277,7 @@
                 "serving_context"
               ],
               "confidenceLevel": "possible",
-              "sortOrder": 7,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Wheat-flour wrapper folded over a savory filling (potato, cheese, sauerkraut, mushroom, meat), then boiled and often pan-fried with onions. Eastern European adaptation with influences from Italian and Ottoman cuisine — direct line is debated."
-              }
+              "sortOrder": 7
             },
             {
               "id": "3ff7bd06-8c52-5d00-82c9-ae416e111690",
@@ -1171,17 +1293,11 @@
                 "filling"
               ],
               "confidenceLevel": "possible",
-              "sortOrder": 6,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Wheat or corn dough folded around a meat or vegetable filling, then baked or fried. Iberian in origin (likely from the Arabic influence on medieval Spain), then carried to the Americas. Shares the 'folded filled dough' idea with Eurasian dumplings but the historical connection is indirect."
-              }
+              "sortOrder": 6
             }
           ]
         }
-      ],
-      "claims": []
+      ]
     },
     "flatbread": {
       "lineage": {
@@ -1280,12 +1396,7 @@
                 "serving_context"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 9,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Italian flatbread topped with tomato, cheese, and oil. The flatbread lineage is ancient; pizza-as-topped-flatbread emerged in Naples in the 18th–19th century after tomato arrived from the Americas."
-              }
+              "sortOrder": 9
             }
           ]
         },
@@ -1307,176 +1418,9 @@
                 "shape"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 8,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Vietnamese baguette sandwich. The baguette itself is a French colonial import; the sandwich is a fusion of French bread with Vietnamese fillings (pâté, pickled vegetables, cilantro, chili). A clear case of colonial-era transmission."
-              }
+              "sortOrder": 8
             }
           ]
-        }
-      ],
-      "claims": [
-        {
-          "id": "c6046111-0327-4214-8ea5-fe2fb47cf3ee",
-          "sequence": 1,
-          "title": "French baguette and pâté techniques enter Indochina with colonial administration and bakeries.",
-          "label": "French baguette and pâté techniques enter Indochina with colonial administration and bakeries.",
-          "dateLabel": null,
-          "yearApprox": 1850,
-          "placeName": "France",
-          "lat": 48.8566,
-          "lng": 2.3522,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "banh-mi",
-            "canonicalName": "Bánh mì"
-          },
-          "source": {
-            "id": "2d9bfd43-28c3-4d2f-a6a8-f0d5401b76ab",
-            "title": "Bánh mì",
-            "url": "https://en.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Bánh mì. https://en.wikipedia.org/wiki/Bánh_mì"
-          }
-        },
-        {
-          "id": "2174124f-77e9-4723-94a9-ae8e85375fc3",
-          "sequence": 2,
-          "title": "Vietnamese bakers adapt the baguette with local fillings — coriander, pickled veg, chilli, cold cuts — as bánh mì.",
-          "label": "Vietnamese bakers adapt the baguette with local fillings — coriander, pickled veg, chilli, cold cuts — as bánh mì.",
-          "dateLabel": null,
-          "yearApprox": 1950,
-          "placeName": "Vietnam",
-          "lat": 10.8231,
-          "lng": 106.6297,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "banh-mi",
-            "canonicalName": "Bánh mì"
-          },
-          "source": {
-            "id": "89791ec9-4e73-4c92-b1dc-715aaf160525",
-            "title": "Bánh mì",
-            "url": "https://en.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Bánh mì. https://en.wikipedia.org/wiki/Bánh_mì"
-          }
-        },
-        {
-          "id": "98cb2d12-ed17-4e11-8daf-590060760426",
-          "sequence": 3,
-          "title": "Refugee and migrant communities carry bánh mì worldwide as a signature Vietnamese street sandwich.",
-          "label": "Refugee and migrant communities carry bánh mì worldwide as a signature Vietnamese street sandwich.",
-          "dateLabel": null,
-          "yearApprox": 1990,
-          "placeName": "Global diaspora",
-          "lat": 34.0522,
-          "lng": -118.2437,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "banh-mi",
-            "canonicalName": "Bánh mì"
-          },
-          "source": null
-        },
-        {
-          "id": "873f9750-0130-4f2f-98c6-04fa1721ed16",
-          "sequence": 1,
-          "title": "Neapolitan flatbreads baked in wood ovens are everyday street food long before the Margherita name.",
-          "label": "Neapolitan flatbreads baked in wood ovens are everyday street food long before the Margherita name.",
-          "dateLabel": null,
-          "yearApprox": 1700,
-          "placeName": "Naples",
-          "lat": 40.8518,
-          "lng": 14.2681,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "pizza-margherita",
-            "canonicalName": "Pizza Margherita"
-          },
-          "source": {
-            "id": "638675a6-7002-4fd3-a748-f96463342d7b",
-            "title": "Pizza Margherita",
-            "url": "https://en.wikipedia.org/wiki/Pizza_Margherita",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Pizza Margherita. https://en.wikipedia.org/wiki/Pizza_Margherita"
-          }
-        },
-        {
-          "id": "1560284a-ea00-4081-a974-5d48d13886da",
-          "sequence": 2,
-          "title": "New World tomato arrives in Europe and, after initial suspicion, becomes the red sauce of Neapolitan pizza.",
-          "label": "New World tomato arrives in Europe and, after initial suspicion, becomes the red sauce of Neapolitan pizza.",
-          "dateLabel": null,
-          "yearApprox": 1600,
-          "placeName": "Americas → Naples",
-          "lat": 19.4326,
-          "lng": -99.1332,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "pizza-margherita",
-            "canonicalName": "Pizza Margherita"
-          },
-          "source": null
-        },
-        {
-          "id": "c2651f06-22b5-4f1f-a62f-e061908c53a6",
-          "sequence": 3,
-          "title": "Tomato, mozzarella, and basil — colours of the Italian flag — are linked to Queen Margherita’s 1889 visit (a popular origin story).",
-          "label": "Tomato, mozzarella, and basil — colours of the Italian flag — are linked to Queen Margherita’s 1889 visit (a popular origin story).",
-          "dateLabel": null,
-          "yearApprox": 1889,
-          "placeName": "Naples",
-          "lat": 40.8518,
-          "lng": 14.2681,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "pizza-margherita",
-            "canonicalName": "Pizza Margherita"
-          },
-          "source": {
-            "id": "3a4e5722-06b6-4da0-a430-6bace643126e",
-            "title": "Pizza Margherita",
-            "url": "https://en.wikipedia.org/wiki/Pizza_Margherita",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Pizza Margherita. https://en.wikipedia.org/wiki/Pizza_Margherita"
-          }
         }
       ]
     },
@@ -1574,12 +1518,7 @@
                 "serving_context"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 10,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Hyderabadi biryani: basmati rice layered with marinated meat, fried onions, saffron, and aromatics, then slow-cooked sealed (dum). A clear descendant of Persian pilaf via Mughal influence, adapted with local spice profiles."
-              }
+              "sortOrder": 10
             },
             {
               "id": "8c143316-666b-4c9a-99ee-3cc9864a80d3",
@@ -1595,12 +1534,7 @@
                 "serving_context"
               ],
               "confidenceLevel": "likely",
-              "sortOrder": 9,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Valencia's rice-as-carrier: short-grain bomba rice, saffron, olive oil, seafood or rabbit, cooked uncovered over an open fire. Shares the 'toasted rice + broth' technique with Persian polo but evolved independently in Spain."
-              }
+              "sortOrder": 9
             }
           ]
         },
@@ -1622,12 +1556,7 @@
                 "serving_context"
               ],
               "confidenceLevel": "likely",
-              "sortOrder": 6,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Indonesian fried rice: leftover rice stir-fried with kecap manis, garlic, shallots, and toppings. Carries Indian and Chinese rice-cooking influence via trade; uses local sweet soy and sambal."
-              }
+              "sortOrder": 6
             },
             {
               "id": "49291b0c-b8f8-54c0-bcae-7142704715a5",
@@ -1643,12 +1572,7 @@
                 "spice_profile"
               ],
               "confidenceLevel": "parallel_evolution",
-              "sortOrder": 6,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Italian rice cooked by gradually adding hot broth, with saffron and beef-bone-marrow fat. Shares 'rice cooked in flavorful liquid' with pilaf but uses a different technique (stirred addition vs. absorption)."
-              }
+              "sortOrder": 6
             },
             {
               "id": "5aad5862-56e9-43e4-998d-e6ebc7e86fbb",
@@ -1664,12 +1588,7 @@
                 "cooking_method"
               ],
               "confidenceLevel": "parallel_evolution",
-              "sortOrder": 4,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Korean rice bowl with seasoned vegetables, meat, egg, and gochujang. A 'rice-as-base' dish with local toppings; the technique is closer to fried rice than to pilaf but shares the carrier-grain idea."
-              }
+              "sortOrder": 4
             }
           ]
         },
@@ -1691,96 +1610,9 @@
                 "cooking_method"
               ],
               "confidenceLevel": "parallel_evolution",
-              "sortOrder": 7,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "West African rice cooked in a tomato-pepper base with onions, scotch bonnets, and thyme. The tomato-pepper base is post-Columbian; the rice-cooking technique has local roots. The relationship to pilaf is 'same logic, different ingredients, different history.'"
-              }
+              "sortOrder": 7
             }
           ]
-        }
-      ],
-      "claims": [
-        {
-          "id": "440bf3c9-9f45-471d-a60f-a5cdd84e5079",
-          "sequence": 1,
-          "title": "Wolof thieboudienne / thieb — one-pot rice with tomato and fish or meat — is widely cited as an ancestor of jollof.",
-          "label": "Wolof thieboudienne / thieb — one-pot rice with tomato and fish or meat — is widely cited as an ancestor of jollof.",
-          "dateLabel": null,
-          "yearApprox": 1800,
-          "placeName": "Senegambia (Wolof)",
-          "lat": 14.4974,
-          "lng": -14.4524,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "jollof-rice",
-            "canonicalName": "Jollof Rice"
-          },
-          "source": {
-            "id": "1cda4251-1271-42ff-b0bd-5a36453a4566",
-            "title": "Jollof rice",
-            "url": "https://en.wikipedia.org/wiki/Jollof_rice",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Jollof rice. https://en.wikipedia.org/wiki/Jollof_rice"
-          }
-        },
-        {
-          "id": "083dc6a6-6000-486e-be44-547a056de8ff",
-          "sequence": 2,
-          "title": "Regional jollof styles diverge across Ghana, Nigeria, Senegal, and neighbours — the friendly “jollof wars.”",
-          "label": "Regional jollof styles diverge across Ghana, Nigeria, Senegal, and neighbours — the friendly “jollof wars.”",
-          "dateLabel": null,
-          "yearApprox": 1950,
-          "placeName": "West Africa",
-          "lat": 6.5244,
-          "lng": 3.3792,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "jollof-rice",
-            "canonicalName": "Jollof Rice"
-          },
-          "source": {
-            "id": "f88e5ce8-6d5a-411f-a1e3-9ded3fd44c1f",
-            "title": "Jollof rice",
-            "url": "https://en.wikipedia.org/wiki/Jollof_rice",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Jollof rice. https://en.wikipedia.org/wiki/Jollof_rice"
-          }
-        },
-        {
-          "id": "ad5b2698-f245-47e0-84fd-0aa3dd69ac9f",
-          "sequence": 3,
-          "title": "West African communities abroad make jollof a party and restaurant staple from London to New York.",
-          "label": "West African communities abroad make jollof a party and restaurant staple from London to New York.",
-          "dateLabel": null,
-          "yearApprox": 1990,
-          "placeName": "Diaspora",
-          "lat": 51.5074,
-          "lng": -0.1278,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "jollof-rice",
-            "canonicalName": "Jollof Rice"
-          },
-          "source": null
         }
       ]
     },
@@ -1873,12 +1705,7 @@
                 "ingredient"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 10,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Wheat noodles in a meat or fish broth with tare (seasoning base) and toppings. Adapted from Chinese lamian by immigrants in late-19th-century Japan; evolved into a fully Japanese dish with dashi and shoyu."
-              }
+              "sortOrder": 10
             },
             {
               "id": "eddd86af-b937-42dc-8906-faaec1681496",
@@ -1894,12 +1721,7 @@
                 "serving_context"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 7,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Stir-fried rice noodles with tamarind, fish sauce, peanuts, and lime. A 20th-century Thai nationalist dish that incorporates Chinese noodle technique with local Southeast Asian flavors."
-              }
+              "sortOrder": 7
             }
           ]
         },
@@ -1920,12 +1742,7 @@
                 "spice_profile"
               ],
               "confidenceLevel": "possible",
-              "sortOrder": 5,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Hot-and-sour Thai soup, often served with rice or noodles. Shares 'broth + aromatics' with noodle soups but the dish itself is soup-with-optional-noodles, not noodles-in-broth."
-              }
+              "sortOrder": 5
             }
           ]
         },
@@ -1947,96 +1764,9 @@
                 "cooking_method"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 9,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Rice noodles in beef or chicken broth with star anise, cinnamon, and charred onion. Combines Chinese noodle technique with Vietnamese broth traditions; emerged in northern Vietnam in the early 20th century."
-              }
+              "sortOrder": 9
             }
           ]
-        }
-      ],
-      "claims": [
-        {
-          "id": "5c2bb045-ca5c-4ad8-b257-97806ab9c0c3",
-          "sequence": 1,
-          "title": "Phở emerges in the early 20th century around Hanoi — beef broth, rice noodles — with debated French and Chinese influences.",
-          "label": "Phở emerges in the early 20th century around Hanoi — beef broth, rice noodles — with debated French and Chinese influences.",
-          "dateLabel": null,
-          "yearApprox": 1910,
-          "placeName": "Northern Vietnam",
-          "lat": 21.0278,
-          "lng": 105.8342,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "pho-vietnamese",
-            "canonicalName": "Phở"
-          },
-          "source": {
-            "id": "e876a514-25a6-4d3e-8eb7-c72feb15e784",
-            "title": "Pho",
-            "url": "https://en.wikipedia.org/wiki/Pho",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Pho. https://en.wikipedia.org/wiki/Pho"
-          }
-        },
-        {
-          "id": "2f5b686d-cda2-4c7b-89b6-41726cd7488f",
-          "sequence": 2,
-          "title": "After partition, southern phở grows sweeter and more herb-heavy; street stalls proliferate in Saigon.",
-          "label": "After partition, southern phở grows sweeter and more herb-heavy; street stalls proliferate in Saigon.",
-          "dateLabel": null,
-          "yearApprox": 1954,
-          "placeName": "Southern Vietnam",
-          "lat": 10.8231,
-          "lng": 106.6297,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "pho-vietnamese",
-            "canonicalName": "Phở"
-          },
-          "source": {
-            "id": "5ce113c2-0874-45b4-bcd8-f3bda17f545d",
-            "title": "Pho",
-            "url": "https://en.wikipedia.org/wiki/Pho",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Pho. https://en.wikipedia.org/wiki/Pho"
-          }
-        },
-        {
-          "id": "7c2c0aec-d080-4722-9c11-357dec594876",
-          "sequence": 3,
-          "title": "Refugee communities after 1975 plant phở restaurants across the US, France, and Australia.",
-          "label": "Refugee communities after 1975 plant phở restaurants across the US, France, and Australia.",
-          "dateLabel": null,
-          "yearApprox": 1975,
-          "placeName": "Diaspora",
-          "lat": 33.6846,
-          "lng": -117.8265,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "pho-vietnamese",
-            "canonicalName": "Phở"
-          },
-          "source": null
         }
       ]
     },
@@ -2132,12 +1862,7 @@
                 "serving_context"
               ],
               "confidenceLevel": "possible",
-              "sortOrder": 4,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Greek moussaka is a layered casserole (eggplant, meat, béchamel) rather than a stuffed-leaf dish, but it shares the 'assembled-and-baked vegetable' logic with gemista and is part of the broader Ottoman-influenced Greek repertoire."
-              }
+              "sortOrder": 4
             }
           ]
         },
@@ -2157,17 +1882,11 @@
                 "serving_context"
               ],
               "confidenceLevel": "uncertain",
-              "sortOrder": 2,
-              "relation": {
-                "kind": "tentative",
-                "label": "Possibly related",
-                "reason": "Chickpea-tahini spread, a Levantine staple. Listed here as 'uncertain' because hummus is not stuffed but the dish is a frequent partner to stuffed leaves in the same meal context."
-              }
+              "sortOrder": 2
             }
           ]
         }
-      ],
-      "claims": []
+      ]
     },
     "skewered-grilled-meat": {
       "lineage": {
@@ -2265,12 +1984,7 @@
                 "serving_context"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 9,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Levantine spit-roasted meat, shaved and served in flatbread. Related to doner kebab (Ottoman/Turkish) and döner (modern Turkish). Shares the grilled-meat-as-meal idea with kebab but uses vertical spit roasting."
-              }
+              "sortOrder": 9
             },
             {
               "id": "10779b56-148d-4c5c-9c54-b90c113c4608",
@@ -2287,17 +2001,11 @@
                 "spice_profile"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 8,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Mexican pork tacos cooked on a vertical spit (trompo), served on small tortillas with pineapple, onion, and cilantro. The spit-roasting technique is Lebanese-immigrant influence (shawarma arrived in Mexico via Lebanese diaspora in the 19th–20th century); the tortilla, pineapple, and chili are local Mexican elements."
-              }
+              "sortOrder": 8
             }
           ]
         }
-      ],
-      "claims": []
+      ]
     },
     "curry-spiced-stew": {
       "lineage": {
@@ -2390,12 +2098,7 @@
                 "spice_profile"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 9,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Minangkabau slow-cooked dry curry: beef simmered in coconut milk and spice paste for hours until dry and deeply caramelized. A distinct Indonesian curry tradition."
-              }
+              "sortOrder": 9
             },
             {
               "id": "e6b44561-1a88-460f-98dc-020ad7613143",
@@ -2411,12 +2114,7 @@
                 "cooking_method"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 8,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Roasted chicken chunks in a creamy tomato-onion sauce with garam masala. Often called a British-Indian dish — likely invented in the UK by Bangladeshi chefs in the 1960s. A diaspora adaptation of Indian murgh makhani."
-              }
+              "sortOrder": 8
             },
             {
               "id": "485cd99a-9019-5a63-8e33-73f0b68cbec6",
@@ -2432,12 +2130,7 @@
                 "cooking_method"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 7,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Goan Portuguese-influenced curry: meat marinated in vinegar, garlic, and chili. Reflects Portuguese colonial influence on Indian cooking; the name derives from Portuguese 'carne de vinha d'alhos' (meat in wine vinegar and garlic)."
-              }
+              "sortOrder": 7
             }
           ]
         },
@@ -2459,12 +2152,7 @@
                 "serving_context"
               ],
               "confidenceLevel": "parallel_evolution",
-              "sortOrder": 5,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Hungarian beef stew with paprika, onion, and sometimes peppers and potatoes. A Central European spiced stew — shares 'spiced braised meat' with curry but uses Hungarian paprika as the signature spice."
-              }
+              "sortOrder": 5
             },
             {
               "id": "3b521d38-14e7-41e4-8a67-269941745dd5",
@@ -2480,12 +2168,7 @@
                 "serving_context"
               ],
               "confidenceLevel": "parallel_evolution",
-              "sortOrder": 5,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Moroccan slow-cooked stew named after the clay pot. Spiced with ras el hanout and preserved lemon. Shares 'slow-cooked spiced stew' with curry but uses North African spice traditions."
-              }
+              "sortOrder": 5
             }
           ]
         },
@@ -2507,249 +2190,9 @@
                 "cooking_method"
               ],
               "confidenceLevel": "parallel_evolution",
-              "sortOrder": 4,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Korean kimchi stew: fermented kimchi simmered with pork or tuna. A spiced stew with a fermented base — shares the 'spice-forward slow-cooked stew' idea with curry but the spice profile and base are entirely distinct."
-              }
+              "sortOrder": 4
             }
           ]
-        }
-      ],
-      "claims": [
-        {
-          "id": "ed01770f-5e66-4757-beac-e12a18991d6b",
-          "sequence": 1,
-          "title": "Chicken tikka — yoghurt-and-spice marinated pieces cooked in a tandoor — is established across North India and Pakistan.",
-          "label": "Chicken tikka — yoghurt-and-spice marinated pieces cooked in a tandoor — is established across North India and Pakistan.",
-          "dateLabel": null,
-          "yearApprox": 1900,
-          "placeName": "South Asia",
-          "lat": 28.6139,
-          "lng": 77.209,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "chicken-tikka-masala",
-            "canonicalName": "Chicken Tikka Masala"
-          },
-          "source": {
-            "id": "5dd62dbe-53d1-4035-a03d-473417f79ac4",
-            "title": "Chicken tikka masala",
-            "url": "https://en.wikipedia.org/wiki/Chicken_tikka_masala",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Chicken tikka masala. https://en.wikipedia.org/wiki/Chicken_tikka_masala"
-          }
-        },
-        {
-          "id": "d9329b97-ff5a-45ec-b814-7543895ef754",
-          "sequence": 2,
-          "title": "A creamy tomato-masala sauce is added to tikka in British-Indian restaurants; Glasgow is the best-known origin claim.",
-          "label": "A creamy tomato-masala sauce is added to tikka in British-Indian restaurants; Glasgow is the best-known origin claim.",
-          "dateLabel": null,
-          "yearApprox": 1970,
-          "placeName": "Glasgow",
-          "lat": 55.8642,
-          "lng": -4.2518,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "chicken-tikka-masala",
-            "canonicalName": "Chicken Tikka Masala"
-          },
-          "source": {
-            "id": "21163d89-ea96-43d1-9e36-d0b5c8d9a248",
-            "title": "Chicken tikka masala",
-            "url": "https://en.wikipedia.org/wiki/Chicken_tikka_masala",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Chicken tikka masala. https://en.wikipedia.org/wiki/Chicken_tikka_masala"
-          }
-        },
-        {
-          "id": "dc88b575-3344-48c6-97e0-00605c58554e",
-          "sequence": 3,
-          "title": "Widely called a British national dish — a diaspora hybrid that outgrew any single restaurant claim.",
-          "label": "Widely called a British national dish — a diaspora hybrid that outgrew any single restaurant claim.",
-          "dateLabel": null,
-          "yearApprox": 2001,
-          "placeName": "United Kingdom",
-          "lat": 51.5074,
-          "lng": -0.1278,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "chicken-tikka-masala",
-            "canonicalName": "Chicken Tikka Masala"
-          },
-          "source": null
-        },
-        {
-          "id": "4069bb0f-8909-4671-83ae-680a1c78f237",
-          "sequence": 1,
-          "title": "Earthenware conical-lid stewpots and slow braises are long associated with Amazigh (Berber) cooking.",
-          "label": "Earthenware conical-lid stewpots and slow braises are long associated with Amazigh (Berber) cooking.",
-          "dateLabel": null,
-          "yearApprox": -500,
-          "placeName": "Berber North Africa",
-          "lat": 31.7917,
-          "lng": -7.0926,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "tagine-moroccan",
-            "canonicalName": "Tagine"
-          },
-          "source": {
-            "id": "4c9f4047-e38d-4b7c-9321-beb8040a250a",
-            "title": "Tajine",
-            "url": "https://en.wikipedia.org/wiki/Tajine",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Tajine. https://en.wikipedia.org/wiki/Tajine"
-          }
-        },
-        {
-          "id": "28781f35-4f1e-4975-87c9-bba61df55a8e",
-          "sequence": 2,
-          "title": "Arab and trans-Saharan trade deepen spice, dried-fruit, and sweet–savoury profiles in Maghrebi tagines.",
-          "label": "Arab and trans-Saharan trade deepen spice, dried-fruit, and sweet–savoury profiles in Maghrebi tagines.",
-          "dateLabel": null,
-          "yearApprox": 800,
-          "placeName": "Maghreb spice routes",
-          "lat": 34.0209,
-          "lng": -6.8416,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "tagine-moroccan",
-            "canonicalName": "Tagine"
-          },
-          "source": null
-        },
-        {
-          "id": "153bea02-fe0d-4d0f-a8fb-8011712d4fa0",
-          "sequence": 3,
-          "title": "Moroccan tagine — lamb with prunes, chicken with preserved lemon — becomes the internationally known form.",
-          "label": "Moroccan tagine — lamb with prunes, chicken with preserved lemon — becomes the internationally known form.",
-          "dateLabel": null,
-          "yearApprox": 1900,
-          "placeName": "Morocco",
-          "lat": 31.6295,
-          "lng": -7.9811,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "tagine-moroccan",
-            "canonicalName": "Tagine"
-          },
-          "source": null
-        },
-        {
-          "id": "dd98ddae-aa89-4bb3-b71c-3f1f5c0b7d70",
-          "sequence": 1,
-          "title": "Carne de vinha d'alhos — meat marinated in wine vinegar and garlic — travels with Portuguese sailors.",
-          "label": "Carne de vinha d'alhos — meat marinated in wine vinegar and garlic — travels with Portuguese sailors.",
-          "dateLabel": null,
-          "yearApprox": 1500,
-          "placeName": "Portugal",
-          "lat": 38.7223,
-          "lng": -9.1393,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "vindaloo",
-            "canonicalName": "Vindaloo"
-          },
-          "source": {
-            "id": "a8092f09-64ad-4478-a40f-4b6f9304d034",
-            "title": "Vindaloo",
-            "url": "https://en.wikipedia.org/wiki/Vindaloo",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Vindaloo. https://en.wikipedia.org/wiki/Vindaloo"
-          }
-        },
-        {
-          "id": "ae91ae78-c62e-4921-937a-875c7b3abc1d",
-          "sequence": 2,
-          "title": "In Portuguese Goa the marinade meets Kashmiri chilli and local spice; vinha d'alhos becomes vindaloo.",
-          "label": "In Portuguese Goa the marinade meets Kashmiri chilli and local spice; vinha d'alhos becomes vindaloo.",
-          "dateLabel": null,
-          "yearApprox": 1600,
-          "placeName": "Goa",
-          "lat": 15.4909,
-          "lng": 73.8278,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "vindaloo",
-            "canonicalName": "Vindaloo"
-          },
-          "source": {
-            "id": "535f367d-0a3f-4217-9144-efd53717683b",
-            "title": "Vindaloo",
-            "url": "https://en.wikipedia.org/wiki/Vindaloo",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Vindaloo. https://en.wikipedia.org/wiki/Vindaloo"
-          }
-        },
-        {
-          "id": "2dd4af70-a422-4914-bd6c-efca4960dd3c",
-          "sequence": 3,
-          "title": "British curry-house vindaloo becomes a hotter, tomato-forward take — often far from the Goan original.",
-          "label": "British curry-house vindaloo becomes a hotter, tomato-forward take — often far from the Goan original.",
-          "dateLabel": null,
-          "yearApprox": 1970,
-          "placeName": "United Kingdom",
-          "lat": 51.5074,
-          "lng": -0.1278,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "vindaloo",
-            "canonicalName": "Vindaloo"
-          },
-          "source": null
         }
       ]
     },
@@ -2841,12 +2284,7 @@
                 "cooking_method"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 8,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Sichuan tofu in a fermented bean paste and doubanjiang sauce with chili and sichuan pepper. A direct descendant of the Chinese fermented-bean lineage, served as a tofu dish."
-              }
+              "sortOrder": 8
             }
           ]
         },
@@ -2867,17 +2305,11 @@
                 "serving_context"
               ],
               "confidenceLevel": "likely",
-              "sortOrder": 5,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Korean stew using aged kimchi and often doenjang. Shares the 'fermented base + slow-cooked stew' idea with Chinese fermented bean pastes but the kimchi fermentation is distinct."
-              }
+              "sortOrder": 5
             }
           ]
         }
-      ],
-      "claims": []
+      ]
     },
     "fried-dough-pastry": {
       "lineage": {
@@ -2965,17 +2397,80 @@
               "explanation": "Italian coffee-flavored dessert with mascarpone and soaked ladyfingers. Not fried — included to flag a known gap in Gustale's coverage of fried-dough and pastry forms.",
               "changedElements": [],
               "confidenceLevel": "uncertain",
-              "sortOrder": 1,
-              "relation": {
-                "kind": "tentative",
-                "label": "Possibly related",
-                "reason": "Italian coffee-flavored dessert with mascarpone and soaked ladyfingers. Not fried — included to flag a known gap in Gustale's coverage of fried-dough and pastry forms."
-              }
+              "sortOrder": 1
             }
           ]
         }
-      ],
-      "claims": []
+      ]
+    },
+    "preserved-fish": {
+      "lineage": {
+        "id": "77fa6af3-ac8e-4bfe-b101-6b0a44f9addf",
+        "slug": "preserved-fish",
+        "name": "Preserved Fish and Fermented Seafood",
+        "shortDescription": "Salt, fermentation, and time transform fish and shellfish into umami-dense condiments and pastes — a coastal foodway that links the Mediterranean to Southeast Asia.",
+        "conceptSummary": "Fish + salt + fermentation time = a concentrated source of salt and umami. Used as a condiment, a cooking base, or a finishing note.",
+        "originSummary": "Fish fermentation is documented in ancient Mediterranean (garum), Southeast Asia (fish sauces of the Austronesian world), and East Asia. The technique appears independently in coastal cultures with abundant fish stocks and salt.",
+        "originRegions": [
+          "Mediterranean",
+          "Southeast Asia",
+          "East Asia"
+        ],
+        "relatedRegions": [
+          "Italy",
+          "Vietnam",
+          "Thailand",
+          "Philippines",
+          "Japan",
+          "Korea",
+          "Rome"
+        ],
+        "historicalForces": [
+          "trade_route",
+          "cultural_exchange",
+          "parallel_evolution"
+        ],
+        "primaryTechnique": "salt-fermentation",
+        "techniques": [
+          "salt curing",
+          "liquid fermentation",
+          "paste fermentation",
+          "long aging"
+        ],
+        "baseIngredients": [
+          "small fish",
+          "shrimp",
+          "salt",
+          "water"
+        ],
+        "courseGroups": [
+          "condiment",
+          "side"
+        ],
+        "relatedFamilies": [
+          "sauce",
+          "fermented"
+        ],
+        "representativeDishes": [
+          "Garum",
+          "Fish Sauce (Nuoc Mam)",
+          "Shrimp Paste (Belacan)",
+          "Pla Ra",
+          "Bagoong",
+          "Cincalok",
+          "Anchovy Paste",
+          "Colatura di Alici"
+        ],
+        "confidenceLevel": "documented",
+        "uncertaintyNote": "The parallel between Roman garum and Southeast Asian fish sauces is well documented as parallel invention rather than direct transmission. Korean salted shrimp (saeu-jeot) and Japanese shiokara are part of the same coastal-fermentation family.",
+        "culturalPracticeNote": "In Vietnam, nuoc mam is a daily condiment and a marker of family identity — every family has its preferred brand and source. Garum was so central to Roman cooking that it was a major industry in Pompeii and salted-fish factories dotted the Mediterranean coast.",
+        "sourceNotes": "Wikipedia: Garum, Fish sauce, Shrimp paste, Pla ra; Eric C. Barrett, \"The Shape of Roman Fishing Economy\" (2019); Penny Van Esterik, \"Fish Sauce in Southeast Asian Foodways\" (1992).",
+        "displayOrder": 100,
+        "dishCount": 0,
+        "relationCount": 0
+      },
+      "longDescription": "Fermented fish sauce is one of the oldest condiments in the world: Roman garum (made from fish guts and salt) was a Mediterranean staple for centuries, and nuoc mam (Vietnamese), patis (Filipino), nam pla (Thai), and shottsuru (Japanese) all derive from the same basic process — salt + fish + time = liquid umami. Anchovy paste, shrimp paste (terasi/belacan), and aged fish pastes like Thai pla ra represent different ends of the same logic.",
+      "groupedDishes": []
     },
     "chili-condiment": {
       "lineage": {
@@ -3066,12 +2561,7 @@
                 "serving_context"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 3,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Korean stew often seasoned with gochujang or served with kimchi. The chili-condiment backbone of Korean cuisine."
-              }
+              "sortOrder": 3
             },
             {
               "id": "ba0f4361-a550-5865-b954-974e77a9ba6f",
@@ -3085,17 +2575,87 @@
                 "serving_context"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 3,
-              "relation": {
-                "kind": "resembles",
-                "label": "Resembles",
-                "reason": "Indonesian chicken soup with sambal and lime. Sambal is the chili condiment backbone of Indonesian cuisine; soto-ayam is one of many dishes built around it."
-              }
+              "sortOrder": 3
             }
           ]
         }
-      ],
-      "claims": []
+      ]
+    },
+    "wrapped-leaf": {
+      "lineage": {
+        "id": "d04297d0-ee0c-47ee-a6e0-ac2297130606",
+        "slug": "wrapped-leaf",
+        "name": "Wrapped Leaf and Packet Cooking",
+        "shortDescription": "Food wrapped in leaves for steaming, grilling, carrying, preserving, or ritual — banana leaves, corn husks, palm leaves, lotus leaves, bamboo leaves.",
+        "conceptSummary": "Food wrapped in leaves, then steamed, grilled, or boiled. The leaf contributes flavor, structure, and ritual meaning.",
+        "originSummary": "Leaf-wrapping appears independently in Mesoamerica (corn-husk tamales), East Asia (bamboo-leaf zongzi), and Southeast Asia (banana-leaf pepes). Each tradition is tied to local grain agriculture and ritual cycles.",
+        "originRegions": [
+          "Mesoamerica",
+          "East Asia",
+          "Southeast Asia"
+        ],
+        "relatedRegions": [
+          "Mexico",
+          "China",
+          "Vietnam",
+          "Indonesia",
+          "Caribbean",
+          "Singapore"
+        ],
+        "historicalForces": [
+          "religious_exchange",
+          "agricultural_spread",
+          "parallel_evolution",
+          "war_and_displacement"
+        ],
+        "primaryTechnique": "leaf-wrapping-and-steaming",
+        "techniques": [
+          "steaming in leaves",
+          "grilling in leaves",
+          "boiling in leaves",
+          "long steaming"
+        ],
+        "baseIngredients": [
+          "corn husks",
+          "banana leaves",
+          "bamboo leaves",
+          "lotus leaves",
+          "palm leaves",
+          "rice",
+          "meat",
+          "fish",
+          "coconut"
+        ],
+        "courseGroups": [
+          "main-course",
+          "snack",
+          "festival-food"
+        ],
+        "relatedFamilies": [
+          "casserole",
+          "steamed-and-custard"
+        ],
+        "representativeDishes": [
+          "Tamales",
+          "Pepes",
+          "Otak-Otak",
+          "Zongzi",
+          "Pasteles",
+          "Lemper",
+          "Bánh Chưng",
+          "Pamonha",
+          "Hallaca"
+        ],
+        "confidenceLevel": "documented",
+        "uncertaintyNote": "All leaf-wrapped foods share the 'leaf as vessel' logic but emerged independently in multiple continents. The Mesoamerican tamal tradition predates European contact by thousands of years; Chinese zongzi dates back at least to the Warring States period. They are parallel inventions, not transmissions.",
+        "culturalPracticeNote": "Bánh chưng is the symbolic dish of Vietnamese Lunar New Year (Tết): the square shape represents the Earth, the filling represents prosperity. Tamales are central to Mesoamerican Day of the Dead (Día de los Muertos) celebrations, with families gathering to make them together.",
+        "sourceNotes": "Wikipedia: Tamale, Zongzi, Otak-Otak, Bánh chưng; Rachel Laudan, Cuisine and Empire (2013); Jeffrey Pilcher, ¡Que vivan los tamales! (1998).",
+        "displayOrder": 120,
+        "dishCount": 0,
+        "relationCount": 0
+      },
+      "longDescription": "Leaf-wrapped cooking is one of the oldest portable-food techniques: tamales in Mesoamerica, zongzi in China, pepes in Indonesia, otak-otak in Singapore, pasteles in the Caribbean, bánh chưng in Vietnam, lemper in Java, bacalhau com natas in Portugal. The shared idea is the leaf as a cooking vessel, flavoring agent, and preservation wrap. The technique is ritual-heavy: tamales for Day of the Dead, zongzi for Dragon Boat Festival, bánh chưng for Lunar New Year.",
+      "groupedDishes": []
     },
     "fermented-batter": {
       "lineage": {
@@ -3185,17 +2745,11 @@
                 "shape"
               ],
               "confidenceLevel": "documented",
-              "sortOrder": 10,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "South Indian dosa: fermented rice and lentil batter cooked thin on a griddle. A canonical example of the fermented-batter lineage. Often served with coconut chutney and sambar."
-              }
+              "sortOrder": 10
             }
           ]
         }
-      ],
-      "claims": []
+      ]
     },
     "stuffed-pasta": {
       "lineage": {
@@ -3289,12 +2843,7 @@
                 "serving_context"
               ],
               "confidenceLevel": "likely",
-              "sortOrder": 8,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Polish filled dumplings: wheat-flour dough folded over potato-and-cheese, sauerkraut, mushroom, or meat filling, then boiled and often pan-fried. A Slavic regional variant of the broader filled-dough lineage."
-              }
+              "sortOrder": 8
             }
           ]
         },
@@ -3312,17 +2861,11 @@
               "explanation": "Italian saffron risotto. Listed here as uncertain because risotto is not a stuffed pasta but the Lombardy region also has stuffed pasta traditions (agnolotti) — overlap with the lineage.",
               "changedElements": [],
               "confidenceLevel": "uncertain",
-              "sortOrder": 1,
-              "relation": {
-                "kind": "tentative",
-                "label": "Possibly related",
-                "reason": "Italian saffron risotto. Listed here as uncertain because risotto is not a stuffed pasta but the Lombardy region also has stuffed pasta traditions (agnolotti) — overlap with the lineage."
-              }
+              "sortOrder": 1
             }
           ]
         }
-      ],
-      "claims": []
+      ]
     }
   }
 }

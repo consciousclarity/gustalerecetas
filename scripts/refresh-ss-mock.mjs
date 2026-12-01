@@ -251,9 +251,94 @@ async function main() {
     );
   }
 
+  // 3e. The WITHDRAWN dishes — the ones D21-14 unpublished.
+  //
+  // A withdrawn record still EXISTS, and its URL still has to answer
+  // 410 Gone. For the static build to emit a page that can carry that
+  // status, the build needs to know the slug exists. So the capture
+  // takes the ARCHIVED list too, and the mock serves it the same way
+  // the live API will once the 410 code is deployed.
+  //
+  // The detail fetch for an archived dish returns 410, which is NOT an
+  // error here — it is the answer. The capture records the slug and
+  // the status, and the mock reproduces the 410 from that.
+  //
+  // This is OPTIONAL: an API that does not expose `status=archived`
+  // simply yields no withdrawn dishes, which is the correct state for
+  // a catalogue with nothing withdrawn.
+  const archivedList = [];
+  try {
+    const archPage = await getJson("/api/dishes?status=archived&limit=100");
+    const archItems = archPage.dishes || [];
+    archivedList.push(...archItems);
+    console.log(`+ archived list: ${archivedList.length} withdrawn dish(es)`);
+  } catch (err) {
+    process.stderr.write(
+      `! the archived list is not available (${err.message}) — the mock will carry no withdrawn dishes\n`,
+    );
+  }
+
+  // 3f. The PUBLISHED INGREDIENTS.
+  //
+  // The ingredient list is NOT derivable from the dish details. The
+  // mock used to build it that way, and that was wrong: it meant every
+  // ingredient that appeared in any published dish got a page, even
+  // the ones whose own record is a DRAFT. The live API filters on
+  // `ingredients.status = 'published'`, so the build and production
+  // disagreed — 19 draft ingredients were live and in the sitemap.
+  //
+  // The list is captured, so the build asks the same question the API
+  // answers.
+  let ingredients = null;
+  try {
+    const ingPage = await getJson("/api/ingredients?limit=200");
+    const ingRows = ingPage.ingredients || [];
+    // The list endpoint carries only slug/name/category/dishCount. The
+    // page needs more: the category's DISPLAY NAME (not its slug), the
+    // descriptions, and the retired slugs ("Also called"). Each one is
+    // a detail fetch.
+    //
+    // A failure here is recorded, not fatal: an ingredient without its
+    // enrichment still builds a page, just a thinner one.
+    const enriched = [];
+    let ingIndex = 0;
+    for (const row of ingRows) {
+      ingIndex += 1;
+      try {
+        const detail = await getJson(
+          `/api/ingredients/${encodeURIComponent(row.slug)}`,
+        );
+        enriched.push({
+          ...row,
+          categoryName: detail?.ingredient?.categoryName ?? null,
+          shortDescription: detail?.ingredient?.shortDescription ?? null,
+          longDescription: detail?.ingredient?.longDescription ?? null,
+          alsoCalled: detail?.alsoCalled ?? [],
+        });
+      } catch (err) {
+        process.stderr.write(`! ingredient ${row.slug}: ${err.message}\n`);
+        enriched.push({
+          ...row,
+          categoryName: null,
+          shortDescription: null,
+          longDescription: null,
+          alsoCalled: [],
+        });
+      }
+      if (ingIndex % 25 === 0)
+        console.log(`  ingredients ${ingIndex}/${ingRows.length}`);
+    }
+    ingredients = enriched;
+    console.log(`+ ingredients: ${ingredients.length} published`);
+  } catch (err) {
+    process.stderr.write(
+      `! the ingredients endpoint is not available (${err.message})\n`,
+    );
+  }
+
   // 4. Compose mock-api-data.json
   const mockData = {
-    generatedFrom: `${API_BASE} (live, ${listSlugs.length} published dishes, ${mapResp.dishes.length} of them with geometry, captured ${new Date().toISOString()})`,
+    generatedFrom: `${API_BASE} (live, ${listSlugs.length} published dishes, ${mapResp.dishes.length} of them with geometry, ${archivedList.length} withdrawn, captured ${new Date().toISOString()})`,
     list,
     map: mapResp.dishes,
     details,
@@ -261,6 +346,8 @@ async function main() {
     counts,
     places,
     connections,
+    archived: archivedList,
+    ingredients,
   };
   writeFileSync(MOCK_DATA_PATH, `${JSON.stringify(mockData, null, 2)}\n`);
   console.log(

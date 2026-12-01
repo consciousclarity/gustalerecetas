@@ -16,8 +16,8 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { threadRelationFor } from "../src/routes/lineages.js";
 import { buildServer } from "../src/server.js";
+import { threadRelationFor } from "../src/routes/lineages.js";
 
 /**
  * The relation rule is a pure function, so it is tested directly.
@@ -117,10 +117,9 @@ describe("WP-C4 thread contracts", () => {
     // EVERY thread the list returns has at least one dish in it. A
     // reader never lands on an empty page.
     for (const l of body.lineages) {
-      expect(
-        l.dishCount,
-        `${l.slug} is listed but has no dishes`,
-      ).toBeGreaterThan(0);
+      expect(l.dishCount, `${l.slug} is listed but has no dishes`).toBeGreaterThan(
+        0,
+      );
     }
 
     // The count the API reports is the count the list actually holds.
@@ -132,9 +131,9 @@ describe("WP-C4 thread contracts", () => {
   it("gives every claim either a source or no source at all — never a dangling one", async () => {
     const app = await buildServer();
     const list = await app.inject({ method: "GET", url: "/api/lineages" });
-    const slugs = list
-      .json()
-      .lineages.map((l: { slug: string }) => l.slug) as string[];
+    const slugs = list.json().lineages.map(
+      (l: { slug: string }) => l.slug,
+    ) as string[];
 
     let claimsSeen = 0;
     let claimsWithSource = 0;
@@ -177,9 +176,9 @@ describe("WP-C4 thread contracts", () => {
   it("never renders a Resembles link without a reason", async () => {
     const app = await buildServer();
     const list = await app.inject({ method: "GET", url: "/api/lineages" });
-    const slugs = list
-      .json()
-      .lineages.map((l: { slug: string }) => l.slug) as string[];
+    const slugs = list.json().lineages.map(
+      (l: { slug: string }) => l.slug,
+    ) as string[];
 
     for (const slug of slugs) {
       const res = await app.inject({
@@ -196,10 +195,8 @@ describe("WP-C4 thread contracts", () => {
           // Section 5: "Resembles" with a one-line reason. A Resembles
           // link without a reason is not a link.
           if (rel.kind === "resembles") {
-            expect(
-              rel.reason,
-              `${slug}/${d.slug} is Resembles with no reason`,
-            ).toBeTruthy();
+            expect(rel.reason, `${slug}/${d.slug} is Resembles with no reason`)
+              .toBeTruthy();
           }
         }
       }
@@ -224,9 +221,9 @@ describe("the source leg of Journey 4", () => {
   it("every claim's source id resolves to a source page", async () => {
     const app = await buildServer();
     const list = await app.inject({ method: "GET", url: "/api/lineages" });
-    const slugs = list
-      .json()
-      .lineages.map((l: { slug: string }) => l.slug) as string[];
+    const slugs = list.json().lineages.map(
+      (l: { slug: string }) => l.slug,
+    ) as string[];
 
     let checked = 0;
 
@@ -327,9 +324,9 @@ describe("the source leg of Journey 4", () => {
   it("a source that supports nothing published yet is a 200 with an empty list, not a 404", async () => {
     const app = await buildServer();
     const list = await app.inject({ method: "GET", url: "/api/sources" });
-    const ids = list
-      .json()
-      .sources.map((s: { id: string }) => s.id) as string[];
+    const ids = list.json().sources.map(
+      (s: { id: string }) => s.id,
+    ) as string[];
 
     for (const id of ids) {
       const res = await app.inject({

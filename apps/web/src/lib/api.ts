@@ -685,6 +685,15 @@ export interface IngredientDetailResponse {
     canonicalName: string;
     scientificName: string | null;
     category: string | null;
+    /**
+     * The category's display name, when the category row exists.
+     *
+     * `category` is the taxonomy SLUG ("solanacea"); this is the name a
+     * reader recognises ("solanacea" is the FoodOn term, which is a
+     * scientific name, not a label). Null when the ingredient has no
+     * category or the category row is missing.
+     */
+    categoryName: string | null;
     shortDescription: string | null;
     longDescription: string | null;
   };
@@ -693,7 +702,31 @@ export interface IngredientDetailResponse {
     dishName: string;
     isOptional: boolean;
     position: number;
+    /**
+     * The dish's origin — the region the dish comes from.
+     *
+     * Null when the dish has no origin recorded. The page groups the
+     * dishes by it ("Dishes across regions").
+     */
+    originName?: string | null;
+    originIsoCode?: string | null;
   }>;
+  /**
+   * The retired slugs that still resolve to this ingredient.
+   *
+   * These are what the page's "Also called" section lists. Empty when
+   * the ingredient has no aliases.
+   */
+  alsoCalled?: string[];
+  /**
+   * Set when the requested slug was a retired alias — it names the
+   * canonical slug, so the page can link forward instead of stranding
+   * the visitor on the old URL.
+   */
+  alias?: {
+    requestedSlug: string;
+    canonicalSlug: string;
+  };
 }
 
 /**
@@ -929,14 +962,6 @@ export interface MapConnection {
   directionKnown: boolean;
   reason: string | null;
   strength: number;
-  /**
-   * Whether a source backs this connection.
-   *
-   * FALSE does not mean the connection is false. It means it is an
-   * editor's assertion that has no published evidence behind it yet --
-   * a normal state, and one the reader can filter on.
-   */
-  hasSource: boolean;
   from: MapConnectionEndpoint;
   to: MapConnectionEndpoint;
 }
@@ -948,23 +973,8 @@ export interface MapConnectionsResponse {
   byRelationship: Record<string, number>;
 }
 
-/**
- * The map's connections.
- *
- * `sourceOnly` asks the API for the connections a source backs. It is
- * a SERVER-side filter, so the count that comes back is the count of
- * what the reader will actually see -- the legend never has to
- * subtract anything itself.
- */
-export function getAtlasConnections(
-  options: { sourceOnly?: boolean } = {},
-): Promise<MapConnectionsResponse> {
-  const params = new URLSearchParams();
-  if (options.sourceOnly) params.set("sourceOnly", "true");
-  const qs = params.toString();
-  return request<MapConnectionsResponse>(
-    `/api/atlas/connections${qs ? `?${qs}` : ""}`,
-  );
+export function getAtlasConnections(): Promise<MapConnectionsResponse> {
+  return request<MapConnectionsResponse>("/api/atlas/connections");
 }
 
 // ─── The place (GET /api/places/:slug) ──────────────────────────────────

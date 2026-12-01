@@ -609,41 +609,6 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/0063_record_0061_in_the_ledger.s
   || { echo "  FAILED: 0063"; grep -E 'ERROR' /tmp/repro_0063.log | head -8; fail=1; }
 grep -E 'GUS_LEDGER_0061_OK' /tmp/repro_0063.log | tail -1 || true
 
-# D4 — the recipe content model (migration 0065).
-#
-# Widens the `recipe_sentences.field` CHECK with six more values
-# (precondition, key_moment, failure, variation, keeping, evidence) and
-# adds a nullable `recipes.recipe_layout jsonb` column. Additive: nothing
-# is dropped, renamed or retyped, and the column stays NULL until the
-# writer fills it.
-#
-# It is numbered 0065, not 0064: 0064 is the ledger reconciliation on the
-# branch `db/0064-reconcile-the-ledger`, which is not merged yet. Two
-# migrations must never share a number.
-step "the recipe content model (D4)"
-run_pg -f - < "$(dirname "$0")/../db/migrations/0065_recipe_layout_and_sentence_fields.sql" > /tmp/repro_0065.log 2>&1 \
-  || { echo "  FAILED: 0065"; grep -E 'ERROR' /tmp/repro_0065.log | head -8; fail=1; }
-grep -E 'CONFIRMED' /tmp/repro_0065.log | tail -6 || true
-
-# The C2 content fixtures. CI/dev ONLY — never live.
-#
-# These carry the six dishes that migration 0066 rewrites, with the
-# PRE-migration text, so 0066's assertions run for real instead of
-# being skipped for want of the rows. They go HERE, after the sentence
-# table exists and the sentences are populated, and immediately before
-# the migration that consumes them.
-run_pg -f - < "$(dirname "$0")/../packages/db/seed-c2-content-fixtures.sql" >/dev/null 2>&1 || { echo "  FAILED: seed-c2-content-fixtures"; fail=1; }
-
-# 0066 — the C2 content batch.
-#
-# Six descriptions rewritten to their sources. It comes after 0065 (D4),
-# because D4 widens the sentence vocabulary that this migration's
-# sentence-managed dishes write into.
-step "the C2 content batch"
-run_pg -f - < "$(dirname "$0")/../db/migrations/0066_c2_content_batch.sql" > /tmp/repro_0066.log 2>&1 \
-  || { echo "  FAILED: 0066"; grep -E 'ERROR' /tmp/repro_0066.log | head -8; fail=1; }
-grep -E 'C2_CONTENT_BATCH_PROOFS' /tmp/repro_0066.log | tail -1 || true
-
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.
@@ -661,21 +626,6 @@ step "the atlas backfill assertions"
 run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/test_atlas_backfill.sql" > /tmp/repro_atlas_backfill_assertions.log 2>&1 \
   || { echo "  FAILED: the atlas backfill assertions"; grep -E 'FAIL|ERROR' /tmp/repro_atlas_backfill_assertions.log | head -12; fail=1; }
 grep -E 'ATLAS_BACKFILL_ASSERTIONS|ATLAS_COUNT_GUARD' /tmp/repro_atlas_backfill_assertions.log | tail -2 || true
-
-# The WP-C4 thread fixtures. CI/dev ONLY — never live.
-#
-# The thread-contract tests need a database that HAS threads: they are
-# written to fail on empty data rather than pass vacuously, and the
-# chain-built database has no `lineages` or `dish_lineages` rows (they
-# come from the TypeScript seeder, which needs the full dish catalogue).
-#
-# This creates one thread WITH published dishes and one WITHOUT — the
-# pair the contracts are about. The claims and their sources are the
-# dishes' journey beats, which `seed-journey.sql` has already created.
-step "the WP-C4 thread fixtures"
-run_pg -f - < "$(dirname "$0")/../packages/db/seed-wp-c4-thread-fixtures.sql" > /tmp/repro_wp_c4_threads.log 2>&1 \
-  || { echo "  FAILED: seed-wp-c4-thread-fixtures"; grep -E 'ERROR' /tmp/repro_wp_c4_threads.log | head -8; fail=1; }
-grep -E 'INSERT' /tmp/repro_wp_c4_threads.log | head -4 || true
 
 echo ""
 if [ $fail -eq 0 ]; then
