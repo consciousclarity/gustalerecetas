@@ -811,6 +811,24 @@ bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PR
   || { echo "  FAILED: the gus-249 marker check"; fail=1; }
 grep -E 'GUS249_PLACE_PROOFS' /tmp/repro_gus249.log | tail -1 || true
 
+# The BUNDLE LEDGER: public.gus_bundles_applied, the audit trail of the
+# DISH DEPTH BUNDLES that scripts/gustale-import applies as one
+# transaction.
+#
+# It is its OWN table and NOT a row in public.gus_migrations_applied:
+# that ledger is one row per SQL FILE, and a bundle is DATA -- it has
+# no file in db/migrations/ and must not be counted among the
+# migrations.
+#
+# It runs after the pilot's places, because it is the last migration in
+# the chain.
+step "the bundle ledger"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0073_bundles_applied_ledger.sql" > /tmp/repro_0073.log 2>&1 \
+  || { echo "  FAILED: 0073"; grep -E 'ERROR' /tmp/repro_0073.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the bundle ledger" "BUNDLES_APPLIED_PROOFS" /tmp/repro_0073.log \
+  || { echo "  FAILED: the 0073 marker check"; fail=1; }
+grep -E 'BUNDLES_APPLIED_PROOFS' /tmp/repro_0073.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

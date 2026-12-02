@@ -2803,6 +2803,115 @@ export const editHistory = pgTable(
 );
 
 // =====================================================================
+// BUNDLE LEDGER
+// =====================================================================
+//
+// The audit trail of DISH DEPTH BUNDLES that have been applied.
+//
+// A bundle is a declarative file (YAML) carrying the whole depth record
+// of one dish: its sources, its journey, its anatomy, its venues, its
+// places. `scripts/gustale-import` applies a bundle as ONE transaction,
+// and this table records that it happened.
+//
+// It is deliberately NOT a row in `public.gus_migrations_applied`. That
+// ledger is the index of the MIGRATION chain -- one row per SQL file,
+// written by the apply procedure, with the file's checksum, and checked
+// bidirectionally by `scripts/check-live-ledger.py`. A bundle is DATA,
+// not a migration: it is applied many times over a dish's life, each
+// time with its own content. Putting bundle rows in the migration
+// ledger would break that check, because the ledger's rule is exactly
+// one row per FILE and a bundle has no file in `db/migrations/`.
+//
+// ONE ROW PER APPLY, NOT ONE ROW PER CONTENT
+// -----------------------------------------
+// The obvious design -- `bundle_sha256` as the primary key -- is wrong,
+// and it is worth recording why, because it looks right.
+//
+// With the hash as the key, "has this exact content ever been applied?"
+// is one lookup. But the importer needs "IS THE DATABASE CURRENTLY AT
+// THIS CONTENT?", and those are different questions. Content A applied,
+// then edited to B and applied, then reverted to A: a hash-keyed ledger
+// says "already applied, no-op" while the database is actually at B,
+// and the revert silently never happens. And after a fix to the
+// importer, the same bytes SHOULD be able to re-apply and produce
+// different rows -- a hash primary key refuses to record that at all.
+//
+// So the key is a surrogate `id`: one row per APPLY. `bundleSha256` is
+// an ordinary indexed column, and `bundleKey` is the bundle's identity
+// ACROSS EDITS (it does not change when the content does). "The current
+// state of this bundle" is the latest non-superseded successful apply
+// for its `bundleKey`.
+//
+// The importer decides "is this a no-op?" by computing the dry-run
+// delta against the CURRENT state and checking that every count is
+// zero. `rowDeltas` is a SUMMARY of what an apply did; it is NOT that
+// test.
+//
+// `dishSlug` and `dishId` are plain values with NO foreign key on
+// purpose. A bundle can be applied before the dish row exists (the
+// importer creates the dish if the bundle declares it), and
+// `dishes.slug` is a MUTABLE column, so a renamed or merged dish must
+// not stop the audit trail recording history.
+
+export const bundlesApplied = pgTable(
+  "gus_bundles_applied",
+  {
+    // ONE ROW PER APPLY. The surrogate key, deliberately NOT the content
+    // hash: the same content may legitimately be applied again after an
+    // intervening change (A -> B -> A), or after a fix to the importer.
+    // A hash primary key would refuse to record the second apply.
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    // The content hash of the bundle file's bytes, lower-case hex. It is
+    // indexed, because "has this exact content been applied?" is a
+    // common question.
+    bundleSha256: text("bundle_sha256").notNull(),
+    // The bundle's identity ACROSS EDITS. It does not change when the
+    // content does.
+    bundleKey: text("bundle_key").notNull(),
+    // The dish the bundle was applied to. The slug is the one the bundle
+    // DECLARED; the id is the dish's uuid if it could be resolved.
+    // NEITHER IS A FOREIGN KEY: the importer may create the dish in the
+    // same transaction, and `dishes.slug` is a mutable column, so a
+    // renamed or merged dish must not stop the audit trail recording.
+    dishSlug: text("dish_slug").notNull(),
+    dishId: uuid("dish_id"),
+    // Where the bundle file was when it was applied. Informational only:
+    // the same content is the same bundle wherever the file lives.
+    bundlePath: text("bundle_path").notNull(),
+    // The version of `scripts/gustale-import` that applied it.
+    importerVersion: text("importer_version").notNull(),
+    // When it was applied.
+    appliedAt: timestamp("applied_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    // Who applied it.
+    appliedBy: text("applied_by").notNull(),
+    // The PR that carried the bundle, when it was applied through one.
+    prNumber: integer("pr_number"),
+    // What the apply DID, as JSON: one entry per table, with
+    // inserted/updated/deleted counts. This is a SUMMARY and it is NOT
+    // the idempotence test -- a correct re-apply produces zero deltas,
+    // which would not match the first apply's counts. The importer
+    // decides "is this a no-op?" by computing the dry-run delta against
+    // the CURRENT state.
+    rowDeltas: jsonb("row_deltas").notNull().default(sql`'{}'::jsonb`),
+    // The apply this one superseded, when a later apply of the same
+    // `bundle_key` replaced it. NULL for the latest apply.
+    supersededBy: uuid("superseded_by"),
+  },
+  (t) => ({
+    sha256Idx: index("gus_bundles_applied_sha256_idx").on(t.bundleSha256),
+    bundleKeyIdx: index("gus_bundles_applied_bundle_key_idx").on(t.bundleKey),
+    dishSlugIdx: index("gus_bundles_applied_dish_slug_idx").on(t.dishSlug),
+    // The bundle's CURRENT state: the latest non-superseded apply for a
+    // given bundle_key. A partial index, so it stays small.
+    currentIdx: index("gus_bundles_applied_current_idx")
+      .on(t.bundleKey)
+      .where(sql`${t.supersededBy} is null`),
+  }),
+);
+
+// =====================================================================
 // COMMUNITY
 // =====================================================================
 

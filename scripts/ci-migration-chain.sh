@@ -548,6 +548,23 @@ MIGRATION_GUS248=db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql
 # scripts/check-live-ledger.py --live.
 MIGRATION_GUS249=db/migrations/gus-249-chongqing-hot-pot-places.sql
 
+# 0073 CREATES THE BUNDLE LEDGER: `public.gus_bundles_applied`, the
+# audit trail of the DISH DEPTH BUNDLES that scripts/gustale-import
+# applies as one transaction.
+#
+# It is its OWN table and NOT a row in public.gus_migrations_applied:
+# that ledger is one row per SQL FILE, and a bundle is DATA -- it has
+# no file in db/migrations/ and must not be counted among the
+# migrations.
+#
+# It runs LAST, because the importer writes its first row and the table
+# must exist before that can happen.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_0073=db/migrations/0073_bundles_applied_ledger.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1439,6 +1456,14 @@ bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PR
   || { echo "FAILED: the gus-249 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS249_PLACE_PROOFS' /tmp/mgus249.log | tail -1 || true
+
+echo "--- the bundle ledger"
+run_pg -f - < "$MIGRATION_0073" >/tmp/m0073.log 2>&1 || { echo "FAILED: 0073"; grep -E 'ERROR|NOTICE' /tmp/m0073.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the bundle ledger" "BUNDLES_APPLIED_PROOFS" /tmp/m0073.log \
+  || { echo "FAILED: the 0073 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'BUNDLES_APPLIED_PROOFS' /tmp/m0073.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #
