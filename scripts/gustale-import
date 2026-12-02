@@ -1042,13 +1042,28 @@ def main(argv: list[str] | None = None) -> int:
 
     # The database NAME goes through the guard.
     #
-    # `resolve` and not `resolve_target`: `resolve_target` would let a
-    # live target through when the three live signals are present.
-    # The importer does not need that. A live import is done by hand,
-    # with the owner present, and the guard's refusal is the thing
-    # that makes an accidental live apply impossible.
+    # `resolve_target` and not `resolve`: `resolve` would refuse the
+    # live name outright, which was the right default while the
+    # importer was a local tool. A bundle apply to live is a REAL
+    # operation now, so the importer asks the guard for a target that
+    # MAY be live -- and the guard decides, from three independent
+    # signals, whether it is:
+    #
+    #   1. this script is on the guard's allowlist (it is, and it is
+    #      on BOTH lists -- a dry run is a READ, an --apply is a
+    #      WRITE);
+    #   2. GUSTALE_LIVE_DB_ALLOW=1 is set for this invocation;
+    #   3. GUSTALE_LIVE_PURPOSE names this exact operation.
+    #
+    # Behind all three stands the live-approval gate
+    # (scripts/check-live-approval.sh), which records the owner's go.
+    #
+    # A dry run therefore needs only the READ signals, and an --apply
+    # needs the WRITE ones. Neither can widen the other's permission.
     try:
-        db_name = db_guard.resolve(args.db, purpose="scripts/gustale-import")
+        db_name = db_guard.resolve_target(
+            args.db, purpose="scripts/gustale-import", write=bool(args.apply)
+        )
     except Exception as exc:
         die(f"the target database was refused: {exc}")
         return 2
