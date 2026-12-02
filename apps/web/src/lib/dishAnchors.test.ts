@@ -302,11 +302,7 @@ test("the overview island does not receive the data of sections it does not rend
     source.indexOf("client:load", source.indexOf("<DishDetail")),
   );
 
-  for (const prop of [
-    "variants=",
-    "sources=",
-    "journeyBeats=",
-  ]) {
+  for (const prop of ["variants=", "sources=", "journeyBeats="]) {
     assert.ok(
       !island.includes(prop),
       `the overview island receives ${prop} but does not render that section`,
