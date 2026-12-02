@@ -54,14 +54,31 @@
 -- So the key is a surrogate `id`, one row per APPLY, and the content
 -- hash is an ordinary indexed column. The importer decides "is this a
 -- no-op?" by computing the dry-run delta against the CURRENT state and
--- checking that every count is zero -- which is the only sound test,
+-- checking that the KEYED diff is empty -- which is the only sound test,
 -- and which needs no ledger at all.
+--
+-- "KEYED DIFF", NOT "COUNTS". A row COUNT is not the test. An apply can
+-- change rows without changing any count: `gus-248` updates a dish's
+-- fields, names and family link, and `gus-249` updates geography and
+-- withdraws associations -- and NEITHER adds or removes a row. A
+-- `updated_at` bump alone is the same shape. So the dry run computes,
+-- for every table the bundle touches, the set of NATURAL KEYS it intends
+-- to insert, update or delete, with the before and after values of the
+-- MANAGED columns. The counts are kept only as a human-readable SUMMARY
+-- in `row_deltas`; they are never the assertion.
 --
 -- `bundle_key` is the bundle's identity across edits: it does not
 -- change when the content does. The importer uses it to find the
 -- bundle's previous applies, and `superseded_by` records that a later
 -- apply replaced this one. "The current state of this bundle" is the
 -- latest non-superseded successful apply for its `bundle_key`.
+--
+-- THE DIRECTION OF `superseded_by` IS OLD -> NEW. The OLDER row's
+-- `superseded_by` holds the NEWER row's `id`; the newer row's is NULL.
+-- That is what makes `WHERE superseded_by IS NULL` mean "the current
+-- apply", which is the index this table ships with. The older row
+-- points FORWARD at its replacement; it does not name the apply it
+-- replaced.
 --
 -- THE DISH
 -- --------
@@ -120,12 +137,28 @@ BEGIN;
 -- So it is captured HERE, before the CREATE, and passed into the proof
 -- block through a temporary setting.
 CREATE TEMP TABLE IF NOT EXISTS _gus_0073_context (
-  table_existed boolean NOT NULL
+  table_existed boolean NOT NULL,
+  -- The migration ledger's row count BEFORE this migration ran. Proof 9
+  -- compares it with the count after, because that is the only signal
+  -- that can tell "this migration wrote a ledger row" from "the apply
+  -- procedure wrote this migration's ledger row a moment ago" -- see
+  -- proof 9 for the whole argument.
+  --
+  -- -1 means "there is no migration ledger on this database at all",
+  -- which is a legitimate state (a database built from the committed
+  -- chain before the ledger existed).
+  ledger_before integer NOT NULL
 ) ON COMMIT DROP;
 
 TRUNCATE _gus_0073_context;
-INSERT INTO _gus_0073_context (table_existed)
-  VALUES (to_regclass('public.gus_bundles_applied') IS NOT NULL);
+INSERT INTO _gus_0073_context (table_existed, ledger_before)
+  VALUES (
+    to_regclass('public.gus_bundles_applied') IS NOT NULL,
+    CASE WHEN to_regclass('public.gus_migrations_applied') IS NULL
+         THEN -1
+         ELSE (SELECT count(*) FROM public.gus_migrations_applied)
+    END
+  );
 
 -- ── 1. The table ─────────────────────────────────────────────────────────
 --
@@ -233,12 +266,15 @@ CREATE TABLE IF NOT EXISTS public.gus_bundles_applied (
   -- updated and deleted rows. This is a SUMMARY, and it is NOT the
   -- idempotence test -- a correct re-apply produces zero deltas, which
   -- would not match the first apply's counts. The importer decides
-  -- "is this a no-op?" by computing the dry-run delta against the
-  -- CURRENT state, not by comparing this column.
+  -- "is this a no-op?" by computing the KEYED dry-run diff against the
+  -- CURRENT state, not by comparing this column. A COUNT is not enough:
+  -- an apply can rewrite rows without changing any count.
   row_deltas jsonb NOT NULL DEFAULT '{}'::jsonb,
 
-  -- The apply this one superseded, when a later apply of the same
-  -- `bundle_key` replaced it. NULL for the latest apply.
+  -- The apply that REPLACED this one, when a later apply of the same
+  -- `bundle_key` took over. The pointer runs OLD -> NEW: this row holds
+  -- the newer apply's `id`, and the newest apply holds NULL. NULL for
+  -- the latest apply.
   superseded_by uuid
 );
 
@@ -309,10 +345,14 @@ DECLARE
   -- "it is empty" proof is only meaningful when we created it.
   v_table_existed boolean := false;
   v_table_oid oid := 0;
+  -- The migration ledger's row count BEFORE this migration ran. -1 means
+  -- there was no ledger at all. See proof 9.
+  v_ledger_before integer := -1;
 BEGIN
   -- Was the table already there BEFORE this migration ran? The answer
   -- was captured before the CREATE, in _gus_0073_context.
   SELECT table_existed INTO v_table_existed FROM _gus_0073_context;
+  SELECT ledger_before INTO v_ledger_before FROM _gus_0073_context;
   SELECT 'public.gus_bundles_applied'::regclass::oid INTO v_table_oid;
 
   -- 1. THE TABLE EXISTS.
@@ -559,20 +599,47 @@ BEGIN
   --    ledger row -- the apply procedure does that (Rule 1a) -- and it
   --    writes no domain row at all.
   --
-  -- The check has to be guarded on the ledger's EXISTENCE, not just
-  -- short-circuited with an OR: a subquery that names a missing table
-  -- is still PLANNED, and the plan fails before the OR is evaluated.
-  -- So the table's presence is tested first, in its own statement.
+  --    HOW THIS IS CHECKED, AND WHY IT IS NOT A TIME WINDOW
+  --    -----------------------------------------------------
+  --    The obvious check is "is there a ledger row for me, applied in
+  --    the last minute?" -- but that is WRONG, and it WAS wrong here.
+  --
+  --    The apply procedure writes this migration's ledger row right
+  --    after the migration commits. So a re-run of this migration a
+  --    few seconds later finds that row, falls inside the window, and
+  --    FAILS -- even though the migration wrote nothing. The window
+  --    cannot tell "I wrote this row" from "the apply procedure wrote
+  --    it a moment ago", and telling those apart is exactly what this
+  --    check has to do.
+  --
+  --    The signal that CAN tell them apart is the LEDGER ROW COUNT.
+  --    It was captured BEFORE this migration ran (in the temp context
+  --    table) and is compared here. If this migration wrote a ledger
+  --    row of its own, the count grew. If the apply procedure wrote one
+  --    earlier, the count is UNCHANGED by this run -- and the row's
+  --    presence is then reported, not treated as a failure.
+  --
+  --    So the migration is re-apply safe, which it has to be: it is
+  --    idempotent by design, and the gate's dry run and the real apply
+  --    are separate steps that may run close together.
+  --
+  --    The check has to be guarded on the ledger's EXISTENCE, not just
+  --    short-circuited with an OR: a subquery that names a missing table
+  --    is still PLANNED, and the plan fails before the OR is evaluated.
+  --    So the table's presence is tested first, in its own statement.
   IF to_regclass('public.gus_migrations_applied') IS NULL THEN
     v_pass := v_pass + 1;
     RAISE NOTICE 'CONFIRMED: there is no migration ledger on this database, and this migration wrote none';
+  ELSIF v_ledger_before >= 0
+        AND (SELECT count(*) FROM public.gus_migrations_applied) > v_ledger_before THEN
+    v_fail := v_fail + 1;
+    RAISE NOTICE 'FAILED: this migration wrote a ledger row -- Rule 1a forbids it';
   ELSIF EXISTS (
           SELECT 1 FROM public.gus_migrations_applied
            WHERE name = '0073_bundles_applied_ledger'
-             AND applied_at > now() - interval '1 minute'
        ) THEN
-    v_fail := v_fail + 1;
-    RAISE NOTICE 'FAILED: this migration wrote a ledger row -- Rule 1a forbids it';
+    v_pass := v_pass + 1;
+    RAISE NOTICE 'CONFIRMED: the ledger already holds a row for this migration (written by the apply procedure); this run added none';
   ELSE
     v_pass := v_pass + 1;
     RAISE NOTICE 'CONFIRMED: this migration wrote no ledger row of its own';
