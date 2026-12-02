@@ -191,6 +191,15 @@ ALLOWED_LIVE_WRITERS: dict[str, str] = {
         "live-approval gate. It REFUSES to write to live by itself "
         "(see its own --apply check) and is here only for its reads."
     ),
+    "scripts/gustale-import": (
+        "Applies a dish depth bundle to live THROUGH the live-approval "
+        "gate. Its DRY RUN is a READ and its --apply is a WRITE, so the "
+        "script is on BOTH lists: the dry run may be run freely to see "
+        "the diff, and the apply needs the gate. The bundle's own "
+        "binding in scripts/live-declared-changes.txt carries the "
+        "deltas the apply is allowed to make, and the importer refuses "
+        "any other delta."
+    ),
 }
 
 #: The scripts that may READ the live database.
@@ -215,6 +224,12 @@ ALLOWED_LIVE_READERS: dict[str, str] = {
         "A READ-ONLY regression test. It compares the generated mapping "
         "against the live database to prove nothing was silently lost. "
         "It never writes to live."
+    ),
+    "scripts/gustale-import": (
+        "The bundle importer's DRY RUN: it computes the diff the bundle "
+        "would make and writes nothing. READ-ONLY by construction -- "
+        "without --apply it never issues a write. It is on the writers "
+        "list too, because --apply IS a write and the gate must see it."
     ),
 }
 
