@@ -1,0 +1,277 @@
+# The canonical Chongqing hot pot bundle.
+#
+# This is the pilot's own content, re-expressed as a bundle: the seven
+# culture items, the four venues, their translations and the six sources,
+# EXACTLY as the live pilot rows carry them.
+#
+# It exists to be the acceptance fixture. Applying it to a database that
+# already holds the pilot's rows must produce ZERO deltas, and applying it
+# to a database that does not must reproduce the live state exactly --
+# same rows, same values, same ids.
+#
+# The source ids are DERIVED (uuidv5 of the source key under the bundle's
+# namespace), so they are reproducible from this file alone. The culture
+# item and venue ids are NOT in this file at all: they are derived from the
+# database's natural keys, which is what makes the importer idempotent
+# against a database that already holds these rows.
+
+format_version: 1
+bundle_key: chongqing-hot-pot.depth
+
+dish:
+  slug: chongqing-hot-pot
+  name: Chongqing hot pot
+
+# ── the sources ────────────────────────────────────────────────────
+#
+# The six sources the pilot cites. The `id` is the derived uuidv5, and
+# the parser REFUSES a bundle whose declared id is not the derived one.
+sources:
+  - key: s01-difangzhi
+    id: 1c8032bc-a727-50d1-b00e-ecabfd53b7a7
+    source_type: web
+    title: "Chongqing intangible heritage: Chongqing hot pot"
+    url: "https://dfz.cq.gov.cn/zqlswh/rwby_417819/202412/t20241219_13907530.html"
+    year: 2024
+    language: zh
+    citation_text: "[s01-difangzhi] 【重庆非遗】重庆火锅"
+    source_class: S3
+  - key: s02-cqcb-linwenyu
+    id: 9b9268a1-37cd-5954-9b8e-c90e373fee81
+    source_type: web
+    title: "The source of China's mala hot pot is Chongqing"
+    url: "https://epaper.cqcb.com/html/202304/22/content_411703.html"
+    year: 2023
+    language: zh
+    citation_text: "[s02-cqcb-linwenyu] 中国麻辣火锅的源头在重庆"
+    source_class: S5
+  - key: s03-ccas-renminwang
+    id: 574b19d7-c25f-5530-b2f1-806c2abd8fa5
+    source_type: web
+    title: "The origin and character of Chongqing hot pot"
+    url: "https://m.ccas.com.cn/site/content/102759.html"
+    year: 2015
+    language: zh
+    citation_text: "[s03-ccas-renminwang] 重庆火锅的起源特色"
+    source_class: S3
+  - key: s04-chinanews-nieganru
+    id: c646da5b-e96c-5170-a768-a9d9d1c96cb1
+    source_type: web
+    title: "The hot pot museum director on N hot pot stories"
+    url: "https://www.chinanews.com.cn/m/cul/2016/07-16/7941683.shtml"
+    year: 2016
+    language: zh
+    citation_text: "[s04-chinanews-nieganru] 火锅博物馆馆主告诉你：关于火锅的N个故事"
+    source_class: S5
+  - key: s05-xinhua-2026
+    id: 7468f731-e080-508b-8a39-b2b65379a040
+    source_type: web
+    title: "Summer food hunt: hot pot is hot in the furnace city"
+    url: "https://www.news.cn/20260821/a22206d45a3b4cc2a7de234347461e73/c.html"
+    year: 2026
+    language: zh
+    citation_text: "[s05-xinhua-2026] 夏日寻味记丨“火炉”城里火锅热"
+    source_class: S5
+  - key: s07-3gmuseum-huoguo
+    id: 3540a885-9ec0-52ff-9f86-20310a5fb002
+    source_type: web
+    title: "Chongqing: the road of the city"
+    url: "https://www.3gmuseum.cn/web/article/1430008527383924736/web/content_1430008527383924736.html"
+    year: 2014
+    language: zh
+    citation_text: "[s07-3gmuseum-huoguo] 重庆：城市之路"
+    source_class: S3
+
+# ── the culture items ─────────────────────────────────────────────
+#
+# Seven items. Each cites ONE source and gives the locator -- the exact
+# passage -- so a reader can find the claim where it was made.
+culture_items:
+  - key: ci-01-occasion-chongqing-city-1937-1945
+    canonical_key: culture:5
+    kind: occasion
+    label: "The war years were the dish's first golden period."
+    source: s07-3gmuseum-huoguo
+    locator: "the passage beginning 抗战时期，国府西迁，火锅迎来了第一个黄金时段, which names the old brands 云龙火锅、一四一、夜光杯"
+    place_label: "Chongqing city"
+    period_label: "抗战时期 (1937-1945)"
+    scope_note: "A museum account; it names three old brands and says nothing about how many people ate there."
+    evidence_kind: "S3"
+    source_language: "zh"
+    attributed_to: "重庆中国三峡博物馆"
+    confidence: likely
+    translations:
+      - locale: en
+        label: "The war years were the dish's first golden period."
+        scope_note: "A museum's account; it names three old brands and says nothing about how many people ate there."
+  - key: ci-02-serving-chongqing-city-2015-source-pub
+    canonical_key: culture:3
+    kind: serving
+    label: "The condiments were many, and each diner mixed their own."
+    source: s03-ccas-renminwang
+    locator: "the sentence beginning 附属重庆火锅的味碟也很多，可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成，将烫好的菜品蘸着吃"
+    place_label: "Chongqing city"
+    period_label: "2015 (source publication)"
+    scope_note: "It lists the components and does not establish a fixed recipe or a standard number."
+    evidence_kind: "S3"
+    source_language: "zh"
+    attributed_to: "中国烹饪协会 page, text credited to 人民网"
+    confidence: likely
+    translations:
+      - locale: en
+        label: "The condiments were many, and each diner mixed their own."
+        scope_note: "It lists the components and does not establish a fixed recipe or a standard number."
+  - key: ci-03-serving-chongqing-city-a-wartime-newsp
+    canonical_key: culture:0
+    kind: serving
+    label: "The tripe was washed, scalded in boiling water and cut into fine strips, then dipped briefly into the spiced pot."
+    source: s02-cqcb-linwenyu
+    locator: "the passage beginning 早在李劼人先生之前约10年，即有一份移渝报刊于1938年夏以《毛肚子——重庆食品介绍之七》一文, which quotes the 1938 notice describing the tripe as 牛腹内的毛肚, washed and scalded in boiling water then cut into fine strips, and briefly dipped into the spiced pot, 又脆又有味"
+    place_label: "Chongqing city, a wartime newspaper for people relocated from the lower Yangtze"
+    period_label: "1938 (summer)"
+    scope_note: "It is the earliest newspaper record of the dish, and it says nothing about the form of the pot."
+    evidence_kind: "S3"
+    source_language: "zh"
+    attributed_to: "the 1938 newspaper notice 《毛肚子——重庆食品介绍之七》, quoted by 林文郁 in 重庆晨报"
+    confidence: likely
+    translations:
+      - locale: en
+        label: "The tripe was washed, scalded in boiling water and cut into fine strips, then dipped briefly into the spiced pot."
+        scope_note: "It appeared in the summer of 1938, and it says nothing about the form of the pot."
+  - key: ci-04-serving-chongqing-city-the-stall-and-t
+    canonical_key: culture:2
+    kind: serving
+    label: "At the table the diner mixed the broth and the dip to their own taste."
+    source: s07-3gmuseum-huoguo
+    locator: "the passage beginning 抗战时期，国府西迁，火锅迎来了第一个黄金时段, which records 泥炉依然，只是将分格铁盆换成了赤铜小锅，卤汁、蘸汁，也改由食客自行配合"
+    place_label: "Chongqing city, the stall and the table"
+    period_label: "民国23年 (1934) to 抗战时期"
+    scope_note: "It describes the practice; it does not date the change."
+    evidence_kind: "S3"
+    source_language: "zh"
+    attributed_to: "重庆中国三峡博物馆"
+    confidence: likely
+    translations:
+      - locale: en
+        label: "At the table the diner mixed the broth and the dip to their own taste."
+        scope_note: "It describes the practice; it does not date the change."
+  - key: ci-05-serving-chongqing-the-wharf-and-the-ba
+    canonical_key: culture:1
+    kind: serving
+    label: "Friends gathered round the pot, and the pot was the reason they stayed."
+    source: s01-difangzhi
+    locator: "the sentence beginning 火锅得以从码头、陋巷登上大雅之堂的原因主要是味美实惠，用料讲究，氛围和谐, which records 亲朋好友可以围炉而坐"
+    place_label: "Chongqing, the wharf and the back lanes"
+    period_label: "Republic era"
+    scope_note: "It describes the practice across the Republic era and does not date it more precisely."
+    evidence_kind: "S3"
+    source_language: "zh"
+    attributed_to: "重庆市地方志办公室, 摘编自 重庆市文化和旅游研究院《渝味》"
+    confidence: likely
+    translations:
+      - locale: en
+        label: "Friends gathered round the pot, and the pot was the reason they stayed."
+        scope_note: "It describes the practice across the Republic era and does not date it more precisely."
+  - key: ci-06-serving-chongqing-the-wharf-and-the-st
+    canonical_key: culture:7
+    kind: serving
+    label: "At the stall the diner cooked their own slices and dipped them in sesame paste and garlic."
+    source: s03-ccas-renminwang
+    locator: "the paragraph beginning 毛肚火锅起源于清末民初, which describes the raw sliced offal on dishes, the clay stove and the boiling broth, the diner choosing a compartment and cooking their own slices, the sesame paste and garlic served with the tripe, and the price"
+    place_label: "Chongqing, the wharf and the street stalls"
+    period_label: "late Qing to early Republic"
+    scope_note: "It does not establish that the street form preceded the shop form."
+    evidence_kind: "S3"
+    source_language: "zh"
+    attributed_to: "中国烹饪协会 page, text credited to 人民网"
+    confidence: likely
+    translations:
+      - locale: en
+        label: "At the stall the diner cooked their own slices and dipped them in sesame paste and garlic."
+        scope_note: "It does not establish that the street form preceded the shop form."
+  - key: ci-07-serving-chongqing-jiaochangba-open-gro
+    canonical_key: culture:6
+    kind: serving
+    label: "An early shared pot: a divided tin pan of eight compartments over a small stove, one diner to a cell."
+    source: s02-cqcb-linwenyu
+    locator: "the 1949 article 《毛肚火锅源流》 quoted in the 1949 article: the description of the eight-compartment pan over a small stove, each diner taking one compartment, the price of eight slices of beef for one copper cash, and the counting of the diners by the tokens of string they left"
+    place_label: "Chongqing, 较场坝 (Jiaochangba open ground)"
+    period_label: "before 1921, and after"
+    scope_note: "The 1949 article it quotes does not date the form more precisely than this."
+    evidence_kind: "S6"
+    source_language: "zh"
+    attributed_to: "林文郁, 《毛肚火锅源流》, 1949, quoted in the 1938 newspaper notice"
+    confidence: likely
+    translations:
+      - locale: en
+        label: "An early shared pot: a divided tin pan of eight compartments over a small stove, one diner to a cell."
+        scope_note: "The 1949 article it quotes does not date the form more precisely than this."
+
+# ── the venues ────────────────────────────────────────────────────
+#
+# Four venues. The role is the vocabulary the page reads. A venue's
+# translation carries `name` (not `label`): the venue table's own column
+# is `name`, and the bundle's key follows the table's column.
+venues:
+  - key: v-01-long-standing
+    canonical_key: venue:3
+    name: "地下之城老火锅"
+    place_label: "Chongqing, 两江新区 (Liangjiang New Area)"
+    role: long_standing
+    source: s05-xinhua-2026
+    locator: "the paragraph beginning 室外热浪滚滚，位于重庆两江新区的“地下之城老火锅”却自有一方清凉天地, with the caption 8月10日，在重庆市两江新区，外国游客在“地下之城老火锅”品尝火锅"
+    name_gloss: "The 'Underground City' old hot pot"
+    years_label: "2026 (in the current report)"
+    status: "open as of Aug 2026"
+    confidence: likely
+    status_source: s05-xinhua-2026
+    status_checked_at: "2026-08-10T00:00:00+00:00"
+    translations:
+      - locale: en
+        name: "The 'Underground City' old hot pot"
+        name_gloss: "One of the old Chongqing hot pot shops that still run on beef-tallow broth and a divided pot. A 2026 report shows visitors eating there on 10 August."
+  - key: v-02-early-recorded
+    canonical_key: venue:2
+    name: "较场口街边马姓老妪的毛肚火锅"
+    place_label: "Chongqing, 较场口 (Jiaochangkou)"
+    role: early_recorded
+    source: s03-ccas-renminwang
+    locator: "para. 2, the closing sentence beginning 直到抗战时期，较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅"
+    name_gloss: "The tripe hot pot of the old woman surnamed Ma on Jiaochangkou street"
+    years_label: "抗战时期 (1937-1945)"
+    status: "status not checked"
+    confidence: likely
+    translations:
+      - locale: en
+        name: "The tripe hot pot of the old woman surnamed Ma on Jiaochangkou street"
+        name_gloss: "An old woman surnamed Ma ran a shop on Jiaochangkou street that served only tripe, and only tripe. It was the last of the Republic-era street shops, and a named proprietor rather than a row of stalls. She is not described as a widow."
+  - key: v-03-credited-with
+    canonical_key: venue:4
+    name: "重庆市九龙坡区火锅博物馆"
+    place_label: "Chongqing, 九龙坡区 (Jiulongpo District)"
+    role: credited_with
+    source: s04-chinanews-nieganru
+    locator: "the opening paragraph, the sentence beginning 然而，在你享受饕餮美食的时候，关于火锅你又了解多少呢？记者日前走访了位于重庆市九龙坡区的火锅博物馆"
+    name_gloss: "The Chongqing hot pot museum, Jiulongpo"
+    years_label: "first reported in a 2015 visit (the source date); no opening date is given"
+    status: "status not checked"
+    confidence: likely
+    translations:
+      - locale: en
+        name: "The Chongqing hot pot museum, Jiulongpo"
+        name_gloss: "The museum keeps the pot's own things: the divided basin, the shoulder-pole, the tripe and the old shop signs. A reporter found it open in 2015, but no recent source confirms it today."
+  - key: v-04-credited-with
+    canonical_key: venue:0
+    name: "马记老正兴（马氏兄弟火锅店）"
+    place_label: "Chongqing, 宰房街 / 下宰房街, 南纪门 (now under the Yangtze River Bridge)"
+    role: credited_with
+    source: s01-difangzhi
+    locator: "s01-difangzhi, para. 2, the sentence beginning 民国十五年（公元1926年）, 宰房街（今南纪门城内一带）的马氏兄弟正式把火锅经营进饭店; s03-ccas-renminwang, para. 2, the sentence beginning 至于纯粹地道的毛肚火锅，据老重庆们回忆，出现于民国十五年前后，发源地不是江北而是下半城南纪门的宰房街（现长江大桥桥坎下）; s04-chinanews-nieganru, the interview section headed 重庆火锅最早起源于哪里？码头边的“水八块”, the sentences beginning 据他介绍，当时重庆南纪门川道拐回民马氏开了一家宰坊街 and 在当时，住在南纪门附近的马氏兄弟某日看见并品尝后，将其引入店堂，取店名为“马记老正兴”; s07-3gmuseum-huoguo, 第二单元 山城漫步, the 火锅店 panel, the sentence beginning 真正的重庆毛肚火锅出现于民国十五年(1926年)前后。有两个姓马的回民兄弟"
+    name_gloss: "Ma Ji Lao Zhengxing — the Ma brothers' hot pot shop"
+    years_label: "1926 (民国十五年)"
+    status: "status not checked"
+    confidence: likely
+    translations:
+      - locale: en
+        name: "Ma Ji Lao Zhengxing — the Ma brothers' hot pot shop"
+        name_gloss: "The Ma brothers' shop, on 宰房街 in the lower city, opened in 1926. Two Hui brothers surnamed Ma bought up cheap unsold tripe and blood curd and cooked it in the street, then took the name 马记老正兴 when they moved the cooking indoors. Their tin pot is in the museum now. Where exactly the shop stood is contested, and the accounts of its founding do not agree; the competing versions are set out under Stories."

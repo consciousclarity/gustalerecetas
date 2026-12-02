@@ -1,0 +1,1149 @@
+#!/usr/bin/env python3
+"""
+gustale-import -- apply a DISH DEPTH BUNDLE.
+
+WHAT IT DOES
+
+    scripts/gustale-import <bundle.yaml>            # the DRY RUN
+    scripts/gustale-import <bundle.yaml> --apply    # write it
+
+The dry run is the default, and it is not a courtesy: it is the
+default because the dry run is where every refusal happens. It
+connects to the target database, computes the KEYED diff against the
+CURRENT state, and prints exactly what an apply would do -- every
+insert, every update with the columns that would change, every
+delete. Without `--apply` it writes NOTHING.
+
+With `--apply` it does the same diff inside ONE transaction and, only
+if the diff is clean, writes the rows and the ledger row.
+
+THE ORDER OF THE CHECKS
+
+The checks run in the order that gives the most useful refusal
+first, because each one that passes makes the next one cheaper to
+explain:
+
+  1. The file parses and validates.      -> "the bundle says X"
+  2. The source tiers are usable.        -> "the evidence is not good enough"
+  3. The editorial sameness check passes. -> "this text collides with another page"
+  4. The keyed diff is computed.          -> "here is what would change"
+  5. The out-of-scope check passes.      -> "this bundle would write a column it may not"
+  6. The ledger's `bundle:<sha256>` binding agrees. -> "this bundle is not the one that was reviewed"
+
+THE DATABASE IS NEVER TOUCHED BY THE DRY RUN
+
+The dry run opens a transaction, reads, and ROLLS BACK. It is a
+read-only operation on the target in every sense that matters.
+
+THE TARGET DATABASE
+
+`--db` names the database. It is resolved through
+`scripts/lib/db_guard.py`, which REFUSES the live name. So a dry run
+against live is impossible by construction, and an apply against live
+needs the guard to be bypassed on purpose -- which is the point.
+
+THE EDITS ARE ONE TRANSACTION
+
+Everything -- the rows, the edit_history row, the ledger row -- is
+written in ONE transaction. If any part fails, nothing is written.
+There is no partial apply and there is no way to leave the database
+with the rows but not the ledger, or the ledger but not the rows.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
+
+import db_guard  # noqa: E402
+
+from bundle import BundleError, DepthBundle, load_bundle, uuid5, SOURCE_UUID_NAMESPACE  # noqa: E402
+from bundle_plan import PlanError, diff_table, summarise  # noqa: E402
+from bundle_diff import (  # noqa: E402
+    CULTURE_ITEM_TRANSLATIONS,
+    CULTURE_ITEMS,
+    SOURCES,
+    VENUE_TRANSLATIONS,
+    VENUES,
+    Diff,
+)
+
+#: The source tiers that may CARRY a claim on their own.
+USABLE_TIERS = ("S1", "S2", "S3", "S4", "S5")
+
+#: The source tiers that may only CORROBORATE.
+CORROBORATING_TIERS = ("S6", "S7")
+
+
+def die(message: str, code: int = 2) -> None:
+    """Refuse, with a sentence that says why."""
+    print(f"REFUSED: {message}", file=sys.stderr)
+    sys.exit(code)
+
+
+def ok(message: str) -> None:
+    print(message)
+
+
+# ── the database ────────────────────────────────────────────────────────
+
+
+def connect(db_name: str) -> Any:
+    """Open a session against the target database.
+
+    The session is a `psql` process driven by subprocess -- the
+    repository's established way of talking to Postgres from Python,
+    and the one that needs no new dependency.
+
+    The session is a TRANSACTION: the dry run rolls back, the apply
+    commits. So a failure can never leave a half-written apply.
+    """
+    from bundle_db import Connection
+
+    return Connection(db_name)
+
+
+# ── the checks ──────────────────────────────────────────────────────────
+
+
+def check_schema_agreement(conn: Any) -> None:
+    """The importer's table specs must match the database's schema.
+
+    The specs name the columns they manage. If the database's schema
+    does not have one of those columns, the importer would fail part
+    way through an apply -- with the transaction open and a rollback
+    pending. This check moves that failure to the front, where it
+    costs nothing.
+    """
+    from bundle_diff import (
+        CULTURE_ITEMS, CULTURE_ITEM_TRANSLATIONS, SOURCES, VENUES,
+        VENUE_TRANSLATIONS, check_specs_against_catalog,
+    )
+
+    tables = [CULTURE_ITEMS, VENUES, CULTURE_ITEM_TRANSLATIONS,
+              VENUE_TRANSLATIONS, SOURCES]
+    catalog: dict[str, set[str]] = {}
+    for spec in tables:
+        rows = conn.query(
+            """
+            SELECT column_name FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = %s
+            """,
+            [spec.table],
+        )
+        if not rows:
+            die(
+                f"the table public.{spec.table} does not exist on the target "
+                f"database. The importer will not guess a schema."
+            )
+        catalog[spec.table] = {r["column_name"] for r in rows}
+
+    problems = check_specs_against_catalog(catalog)
+    if problems:
+        die(
+            "the importer's table specs do not match the database's schema:\n"
+            + "\n".join(f"  - {p}" for p in problems)
+            + "\nThe importer will not write rows it cannot describe."
+        )
+
+
+def check_source_tiers(bundle: DepthBundle, conn: Any) -> None:
+    """A claim may only cite a source of a USABLE tier.
+
+    S6 is Wikipedia and S7 is unverified. They may CORROBORATE: a
+    bundle may list them among its sources. They may not CARRY a
+    claim on their own.
+
+    So a bundle whose culture item cites an S6 or S7 source is
+    REFUSED. And a bundle may not SET a tier on a source it claims
+    from -- the tier is a property of the source, established
+    elsewhere, and a bundle that could set it could promote its own
+    evidence.
+    """
+    for item in bundle.culture_items:
+        src = bundle.source_by_key(item.source)
+        if src is None:
+            continue
+        tier = _existing_tier(conn, src.id)
+        if tier is None and src.source_class is not None:
+            tier = src.source_class
+        if tier in CORROBORATING_TIERS:
+            die(
+                f"the culture item {item.key!r} cites the source {item.source!r}, "
+                f"whose tier is {tier}. A tier of {tier} may corroborate a claim "
+                f"but may not carry one on its own. Find a better source, or "
+                f"record this claim as a corroboration of another source's claim."
+            )
+
+    for venue in bundle.venues:
+        src = bundle.source_by_key(venue.source)
+        if src is None:
+            continue
+        tier = _existing_tier(conn, src.id)
+        if tier is None and src.source_class is not None:
+            tier = src.source_class
+        if tier in CORROBORATING_TIERS:
+            die(
+                f"the venue {venue.key!r} cites the source {venue.source!r}, "
+                f"whose tier is {tier}. A tier of {tier} may corroborate a claim "
+                f"but may not carry one on its own."
+            )
+
+
+def _existing_tier(conn: Any, source_id: str) -> str | None:
+    """The tier a source already has in the database, if it has one."""
+    rows = conn.query(
+        "SELECT source_class::text AS tier FROM public.sources WHERE id = %s",
+        [source_id],
+    )
+    if rows and rows[0].get("tier"):
+        return rows[0]["tier"]
+    return None
+
+
+def check_bundle_sameness(bundle: DepthBundle) -> None:
+    """Two claims on the same dish may not say the SAME thing.
+
+    This is the EDITORIAL sameness check, and it is about the bundle
+    ITSELF rather than about the published catalogue. A dish page
+    that carries two headings whose text is identical reads as if the
+    editor had said the same thing twice -- the defect the catalogue
+    comparison exists to catch, caught one step earlier and more
+    cheaply, on the bundle that would create it.
+
+    So the importer refuses a bundle in which two culture items carry
+    the same label, or two venues carry the same name. The comparison
+    is on the NORMALISED text, so a difference in punctuation or
+    spacing is not a collision. The comparison is across the whole
+    dish, not per kind: a page that carries two headings whose text
+    is identical says the same thing twice whatever those headings
+    are called, and the kind is the author's classification of the
+    claim, not a licence to repeat it.
+
+    The catalogue comparison still runs. It answers a different
+    question: "does this text collide with ANOTHER PAGE's text?"
+    This one answers "does this bundle say the same thing twice?".
+    """
+    groups: dict[str, list[str]] = {}
+    for item in bundle.culture_items:
+        groups.setdefault("culture_item", []).append(item.key)
+    for venue in bundle.venues:
+        groups.setdefault("venue", []).append(venue.key)
+
+    def texts_for(kind: str, key: str) -> str:
+        if kind == "culture_item":
+            for item in bundle.culture_items:
+                if item.key == key:
+                    return item.label or ""
+        for venue in bundle.venues:
+            if venue.key == key:
+                return venue.name or ""
+        return ""
+
+    for kind, keys in sorted(groups.items()):
+        seen: dict[str, str] = {}
+        for key in keys:
+            normalised = " ".join(texts_for(kind, key).split()).casefold()
+            if not normalised:
+                continue
+            other = seen.get(normalised)
+            if other is not None:
+                die(
+                    f"the {kind} {key!r} and {other!r} say the SAME thing: "
+                    f"{texts_for(kind, key)!r}. Two claims on the same dish may not "
+                    f"carry the same {kind.replace('_', ' ')} text -- the page would "
+                    f"say it twice. Give one of them a different label."
+                )
+            seen[normalised] = key
+
+
+def check_editorial_sameness(bundle: DepthBundle, conn: Any) -> None:
+    """The EDITORIAL sameness check.
+
+    This is a DIFFERENT check from the keyed diff, and both are
+    needed:
+
+      * the sameness check asks "does this TEXT collide with another
+        page's text?" -- a question about EDITORIAL quality;
+      * the keyed diff asks "does this bundle change the DATABASE?" --
+        a question about STATE.
+
+    A bundle can be a perfect no-op on the database and still be
+    editorially wrong: it would write the same sentence onto a page
+    that already says it. So the sameness check runs too.
+
+    The check is `tools/hermes-skills/gustale-atlas-writer/scripts/
+    sameness_check.py`. It is a FRAME check, and it reads the
+    catalogue as a FILE, not from the database. If it does not run --
+    because the catalogue is missing, or the script is missing -- the
+    importer REFUSES. "Did not run" is not "passed".
+    """
+    sameness = REPO / "tools" / "hermes-skills" / "gustale-atlas-writer" / "scripts" / "sameness_check.py"
+    if not sameness.exists():
+        die(
+            f"the editorial sameness check is not available at {sameness}. The "
+            f"importer will not apply a bundle it cannot check for an "
+            f"editorial collision."
+        )
+
+    import subprocess
+
+    # The sameness check works on atlas-1.0 records. A bundle is
+    # adapted into that shape: one record per claim, with the intro
+    # sentences the check reads.
+    records = _bundle_to_sameness_records(bundle)
+    if not records:
+        return
+
+    # The catalogue is a SNAPSHOT of the published pages. The check
+    # reads it as a FILE, and it must be the same snapshot every time
+    # or two runs would give two answers for one bundle.
+    catalogue = _sameness_catalogue()
+    if catalogue is None:
+        die(
+            "the editorial sameness catalogue is not available. The importer "
+            "will not apply a bundle it cannot check for an editorial "
+            "collision. Build the catalogue with:\n"
+            "  python3 tools/hermes-skills/gustale-atlas-writer/scripts/"
+            "build_atlas_catalogue.py --origin https://gustale.com "
+            "--out .hermes/catalogue.jsonl"
+        )
+
+    # The check takes ONE record at a time, so the bundle's records are
+    # checked one by one. A bundle of eleven claims is eleven runs.
+    for record in records:
+        tmp = Path(os.environ.get("TMPDIR", "/tmp")) / f"gustale-sameness-{os.getpid()}.json"
+        try:
+            tmp.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(sameness),
+                 "--record", str(tmp),
+                 "--catalogue", str(catalogue)],
+                capture_output=True,
+                text=True,
+            )
+        finally:
+            tmp.unlink(missing_ok=True)
+
+        output = (result.stdout or "") + (result.stderr or "")
+        # The check reports a FRAME collision as an ERROR and exits
+        # non-zero. A WARNING is advisory and does not block.
+        if result.returncode != 0:
+            die(
+                f"the editorial sameness check refused this bundle "
+                f"(claim '{record.get('slug', '?')}'):\n{output.strip()}\n"
+                f"(the check is {sameness.relative_to(REPO)})"
+            )
+
+
+def _sameness_catalogue() -> Path | None:
+    """The catalogue the sameness check compares against.
+
+    `GUSTALE_SAMENESS_CATALOGUE` names it. Otherwise the repository's
+    own catalogue is used, and the writer's working snapshot is the
+    fallback. The first one that exists wins, and its path is printed
+    by the importer so a report can say WHICH snapshot was checked.
+    """
+    candidates = [
+        os.environ.get("GUSTALE_SAMENESS_CATALOGUE"),
+        str(REPO / ".hermes" / "catalogue.jsonl"),
+        str(REPO / ".work" / "atlas" / "dish-chongqing-hot-pot" / "catalogue.jsonl"),
+    ]
+    for candidate in candidates:
+        if candidate and Path(candidate).exists():
+            return Path(candidate)
+    return None
+
+
+def _bundle_to_sameness_records(bundle: DepthBundle) -> list[dict[str, Any]]:
+    """Adapt a bundle into the atlas-1.0 record shape the check reads.
+
+    The check reads `intro`: a list of `{text}` sentences, and it
+    compares the record's frames against a catalogue. So each claim
+    becomes one record whose intro carries the claim's sentence.
+    """
+    records: list[dict[str, Any]] = []
+    for item in bundle.culture_items:
+        records.append(_sameness_record(bundle, item.key, item.label))
+    for venue in bundle.venues:
+        records.append(_sameness_record(bundle, venue.key, venue.name))
+    return records
+
+
+def _sameness_record(bundle: DepthBundle, key: str, text: str) -> dict[str, Any]:
+    """One atlas-1.0 record carrying one claim's sentence.
+
+    The check reads the WHOLE record shape -- it walks `places`,
+    `history`, `connections` and `variants` as well as `intro` -- so a
+    record that omits them fails with a KeyError rather than a
+    verdict. The record is therefore built with the FULL skeleton: the
+    parts a bundle does not carry are empty collections, which the
+    check reads as "this page has none of those".
+    """
+    return {
+        "schema_version": "atlas-1.0",
+        "kind": "dish",
+        "slug": f"{bundle.dish_slug}--{key}",
+        "name": text,
+        "locale": "en",
+        "content_type": "depth",
+        "sources": [],
+        "statements": [],
+        "intro": [{"key": "1", "text": text, "source_ids": [], "claims": [], "specific": True}],
+        "about": [],
+        "names": [],
+        "places": [],
+        "facts": {
+            "associated_with": [],
+            "family": "",
+            "served_as": [],
+            "technique": [],
+            "also_called": [],
+        },
+        "history": {"chapters": [], "movements": []},
+        "connections": [],
+        "variants": [],
+        "images": [],
+        "agent": {"confidence": "", "gaps": [], "disputes": [], "proposed_vocabulary": []},
+    }
+
+
+def check_bundle_binding(bundle: DepthBundle, diff: "Diff | None" = None) -> None:
+    """The `bundle:<sha256>` binding must agree with the bundle.
+
+    `scripts/live-declared-changes.txt` binds a bundle's sha256 to
+    the ledger. That binding is what says "THIS bundle, with THESE
+    exact bytes, is the one that was reviewed and approved". An
+    importer that applied a bundle whose bytes differ from the
+    approved ones would defeat the review.
+
+    So the importer recomputes the bundle's sha256 -- from the SAME
+    bytes it parsed -- and compares it with the binding. A mismatch
+    is a refusal.
+
+    A bundle with NO binding is allowed: the binding is what a
+    REVIEWED bundle carries, and the first bundle of a new dish has
+    nothing to bind against yet.
+
+    When the bundle IS bound, the binding also carries the DELTA it
+    is allowed to make: which tables it may add rows to, and by how
+    many. That is the second half of the binding -- the first half
+    says which BYTES were approved, the second says what they are
+    allowed to DO -- and it is what makes an in-place edit of an
+    existing row an UNDECLARED delta rather than a quiet rewrite.
+    """
+    declared = _declared_bundle_bindings()
+    if not declared:
+        return
+    mine = bundle.sha256
+    if mine not in declared:
+        known = ", ".join(sorted(declared)[:3])
+        die(
+            f"this bundle's sha256 is {mine}, which is not a `bundle:<sha256>` "
+            f"binding in scripts/live-declared-changes.txt. The bound bundles are: "
+            f"{known}{' ...' if len(declared) > 3 else ''}. Either the bundle's bytes "
+            f"changed after the review, or this bundle was never reviewed."
+        )
+
+    if diff is None:
+        return
+
+    # The bound bundle's declared deltas, per table.
+    allowed = _declared_bundle_deltas(mine)
+    if not allowed:
+        return
+
+    # What the apply would actually do.
+    actual: dict[str, int] = {}
+    for change in diff.changes:
+        if change.action == "insert":
+            actual[change.table] = actual.get(change.table, 0) + 1
+        elif change.action == "delete":
+            actual[change.table] = actual.get(change.table, 0) - 1
+
+    # A ZERO diff is the idempotent case: the database already holds
+    # this bundle's state, so the bundle has nothing left to do. The
+    # declared delta describes what the bundle does to a database that
+    # does NOT hold it yet, so it says nothing about this run -- and
+    # refusing it here would make the second apply of a bundle an
+    # error, when the whole point of the second apply is that it does
+    # nothing and succeeds.
+    if not actual:
+        return
+
+    for table, count in sorted(actual.items()):
+        declared_delta = allowed.get(table)
+        if declared_delta is None:
+            die(
+                f"this bundle would change the row count of {table} by {count:+d}, "
+                f"and scripts/live-declared-changes.txt declares no change for "
+                f"{table} in this bundle's binding. A bundle may only change the "
+                f"tables its binding declares. Either the bundle's binding is "
+                f"missing a line for {table}, or the bundle is wrong."
+            )
+        if declared_delta != count:
+            die(
+                f"this bundle would change the row count of {table} by {count:+d}, "
+                f"but its binding declares {declared_delta:+d}. The declared delta "
+                f"is what the review approved, so the importer applies the "
+                f"bundle's bytes only if they do what was approved."
+            )
+    for table, delta in sorted(allowed.items()):
+        if table not in actual and delta != 0:
+            die(
+                f"this bundle's binding declares {table} {delta:+d}, but the bundle "
+                f"would not change {table} at all. The declared delta and the "
+                f"bundle's bytes disagree."
+            )
+
+
+def _declared_bundle_bindings() -> set[str]:
+    """The sha256s bound in `scripts/live-declared-changes.txt`.
+
+    The file holds two kinds of binding -- a SQL migration's digest
+    and a bundle's -- and only the bundle's binds a bundle. So the
+    file is read with the library's own parser, which keeps the two
+    kinds apart: a SQL digest can never satisfy a bundle's binding,
+    whatever the bytes.
+    """
+    path = REPO / "scripts" / "live-declared-changes.txt"
+    if not path.exists():
+        return set()
+    sys.path.insert(0, str(REPO / "scripts" / "lib"))
+    try:
+        from live_declared_changes import BundleDeclaration, parse_all_declarations
+    except ImportError:
+        return _declared_bundle_bindings_fallback()
+    declarations = parse_all_declarations(path.read_text(encoding="utf-8"))
+    return {
+        d.bundle_sha256 for d in declarations if isinstance(d, BundleDeclaration)
+    }
+
+
+def _declared_bundle_deltas(bundle_sha256: str) -> dict[str, int]:
+    """The declared deltas of one bundle's binding, keyed by table."""
+    path = REPO / "scripts" / "live-declared-changes.txt"
+    if not path.exists():
+        return {}
+    sys.path.insert(0, str(REPO / "scripts" / "lib"))
+    try:
+        from live_declared_changes import bundle_declarations_for, parse_all_declarations
+    except ImportError:
+        return {}
+    declarations = parse_all_declarations(path.read_text(encoding="utf-8"))
+    return bundle_declarations_for(declarations, bundle_sha256)
+
+
+def _declared_bundle_bindings_fallback() -> set[str]:
+    """The bundle digests, read without the library.
+
+    The library is the authority; this is only here so a checkout
+    without it still refuses an unbound bundle rather than applying
+    one.
+    """
+    path = REPO / "scripts" / "live-declared-changes.txt"
+    if not path.exists():
+        return set()
+    out: set[str] = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if parts and parts[0].startswith("bundle:"):
+            digest = parts[0].split(":", 1)[1].strip()
+            if len(digest) == 64:
+                out.add(digest)
+    return out
+
+
+# ── the plan ────────────────────────────────────────────────────────────
+
+
+def build_plan(bundle: DepthBundle, conn: Any) -> Diff:
+    """The keyed diff for the whole bundle."""
+    dish = conn.query("SELECT id::text AS id FROM public.dishes WHERE slug = %s", [bundle.dish_slug])
+    if not dish:
+        die(
+            f"the dish {bundle.dish_slug!r} does not exist on the target database. "
+            f"A bundle deepens a dish; it does not create one."
+        )
+    dish_id = dish[0]["id"]
+
+    diff = Diff()
+
+    # ── the sources ─────────────────────────────────────────────────
+    #
+    # A source's id is DERIVED from its key, so a source the bundle
+    # declares and a source the database already has are the SAME
+    # source exactly when their ids agree. The scope is the bundle's
+    # own ids, so a source the bundle does not declare is never a
+    # candidate delete.
+    source_rows = []
+    source_keys: dict[str, str] = {}
+    for src in bundle.sources:
+        row = {
+            "id": src.id,
+            "source_type": src.source_type,
+            "title": src.title,
+            "url": src.url,
+            "year": src.year,
+            "language": src.language,
+            "citation_text": src.citation_text,
+        }
+        if src.source_class is not None:
+            row["source_class"] = src.source_class
+        source_rows.append(row)
+        source_keys[src.id] = src.key
+
+    if source_rows:
+        for change in _diff_sources(
+            conn, source_rows, list(source_keys), source_keys
+        ).changes:
+            diff.add(change)
+
+    # ── the culture items ───────────────────────────────────────────
+    item_rows = []
+    item_keys: dict[tuple, str] = {}
+    for item in bundle.culture_items:
+        src = bundle.source_by_key(item.source)
+        row = {
+            "dish_id": dish_id,
+            "kind": item.kind,
+            "place_label": item.place_label,
+            "period_label": item.period_label,
+            "source_id": src.id if src else item.source,
+            "source_locator": item.locator,
+            "label": item.label,
+            "scope_note": item.scope_note,
+            "evidence_kind": item.evidence_kind,
+            "confidence": item.confidence,
+            "source_language": item.source_language,
+            "attributed_to": item.attributed_to,
+        }
+        item_rows.append(row)
+        item_keys[_nat_key(CULTURE_ITEMS, row)] = item.key
+
+    if item_rows:
+        for change in diff_table(
+            conn, CULTURE_ITEMS, {"dish_id": dish_id}, item_rows,
+            bundle_keys=item_keys,
+        ).changes:
+            diff.add(change)
+
+    # ── the venues ──────────────────────────────────────────────────
+    venue_rows = []
+    venue_keys: dict[tuple, str] = {}
+    for venue in bundle.venues:
+        src = bundle.source_by_key(venue.source)
+        status_src = bundle.source_by_key(venue.status_source) if venue.status_source else None
+        row = {
+            "dish_id": dish_id,
+            "name": venue.name,
+            "place_label": venue.place_label,
+            "role": venue.role,
+            "source_id": src.id if src else venue.source,
+            "source_locator": venue.locator,
+            "name_gloss": venue.name_gloss,
+            "years_label": venue.years_label,
+            "status": venue.status,
+            "confidence": venue.confidence,
+            "status_source_id": status_src.id if status_src else None,
+            "status_checked_at": venue.status_checked_at_iso,
+        }
+        venue_rows.append(row)
+        venue_keys[_nat_key(VENUES, row)] = venue.key
+
+    if venue_rows:
+        for change in diff_table(
+            conn, VENUES, {"dish_id": dish_id}, venue_rows,
+            bundle_keys=venue_keys,
+        ).changes:
+            diff.add(change)
+
+    # ── the translations ────────────────────────────────────────────
+    #
+    # A translation's natural key is (parent_id, locale). The parent
+    # is resolved from the parent's natural key, so the translation's
+    # scope is the PARENT's id -- which means a translation the bundle
+    # omits is a delete of that one translation, not of every
+    # translation on the dish.
+    _diff_translations(conn, bundle, diff, dish_id, item_keys, venue_keys)
+
+    return diff
+
+
+def _nat_key(spec: Any, row: dict[str, Any]) -> tuple:
+    """The natural key of a wanted row, as the diff computes it."""
+    from bundle_plan import _key_tuple
+
+    return _key_tuple(spec, row)
+
+
+def _diff_translations(
+    conn: Any,
+    bundle: Any,
+    diff: Diff,
+    dish_id: str,
+    item_keys: dict[tuple, str],
+    venue_keys: dict[tuple, str],
+) -> None:
+    """The diff for the translations.
+
+    A translation's natural key is (parent_id, locale). The parent is
+    resolved from the parent's own natural key, so:
+
+      * a translation whose parent is in the bundle is diffed against
+        that parent's translations only -- a translation the bundle
+        omits is a delete of that ONE translation;
+      * a translation whose parent is NOT in the bundle is diffed
+        against NOTHING, because the bundle says nothing about that
+        parent's translations. The bundle is not allowed to delete a
+        claim it does not make.
+    """
+    from bundle_diff import RowChange
+    from bundle_plan import _key_tuple, _column_types
+
+    # The culture items' translations.
+    #
+    # The parent is resolved from the DATABASE -- but a parent the
+    # bundle is about to INSERT is not in the database yet. So the
+    # resolution falls back to the diff's own inserts: the parent's
+    # id is the one the writer will give it.
+    #
+    # Without that fallback a bundle against a database that does not
+    # yet hold the parents would diff NOTHING for the translations,
+    # and the apply would write parents without their translations.
+    # A diff that silently drops a third of the bundle's content is
+    # worse than a refusal, so this is not optional.
+    #
+    # The parent's ID is not knowable at diff time: a parent the
+    # bundle is about to INSERT does not have one yet, and the
+    # pilot's ids are random v4s that no formula reproduces. So the
+    # diff does NOT carry the parent's id.
+    #
+    # Instead the diff carries the parent's BUNDLE KEY -- which IS
+    # knowable -- and the writer resolves the parent's id AFTER the
+    # parents are written. The writer already resolves the id from
+    # the database by the parent's natural key, which is the
+    # identity the design settled on.
+    #
+    # So the diff asks a different question: "does this PARENT have
+    # this translation?" -- and it looks the parent up by its
+    # natural key, which is true whether the parent exists yet or
+    # not.
+    for item in bundle.culture_items:
+        src = bundle.source_by_key(item.source)
+        _diff_one_translation_set(
+            conn, diff, "dish_culture_items", "dish_culture_item_translations",
+            "culture_item_id",
+            [(tr.locale, "label", tr.label, tr.scope_note, None) for tr in item.translations],
+            item.key,
+            parent_natural=(
+                "kind", item.kind,
+                "place_label", item.place_label,
+                "period_label", item.period_label,
+                "source_id", src.id if src else item.source,
+                "source_locator", item.locator,
+            ),
+        )
+
+    # The venues' translations.
+    for venue in bundle.venues:
+        src = bundle.source_by_key(venue.source)
+        _diff_one_translation_set(
+            conn, diff, "dish_venues", "dish_venue_translations",
+            "venue_id",
+            [(tr.locale, "name", tr.label, None, tr.name_gloss) for tr in venue.translations],
+            venue.key,
+            parent_natural=(
+                "name", venue.name,
+                "place_label", venue.place_label,
+                "role", venue.role,
+                "source_id", src.id if src else venue.source,
+                "source_locator", venue.locator,
+            ),
+        )
+
+
+def _diff_one_translation_set(
+    conn: Any,
+    diff: Diff,
+    parent_table: str,
+    table: str,
+    parent_col: str,
+    wanted: list[tuple[str, str, str, str | None, str | None]],
+    bundle_key: str,
+    parent_natural: tuple,
+) -> None:
+    """The diff for one parent's translation set.
+
+    `wanted` is a list of (locale, label_column, label, scope_note,
+    name_gloss).
+    The label column's NAME differs between the two tables: a
+    culture item's translation has `label`, a venue's has `name`. So
+    the column name travels with the value rather than being assumed.
+
+    The parent is found by its NATURAL KEY, not by an id: a parent
+    the bundle is about to insert has no id yet, and the pilot's ids
+    are not reproducible by any formula. The natural key is the
+    identity the database itself uses.
+    """
+    from bundle_diff import RowChange
+
+    parent = _resolve_parent_by_natural_key(conn, parent_table, parent_natural)
+    if parent is None:
+        # The parent does not exist and is not in the database yet.
+        # Every translation of a parent that does not exist is an
+        # INSERT -- there is nothing to compare against.
+        for locale, label_col, label, scope_note, name_gloss in wanted:
+            diff.add(
+                RowChange(
+                    table=table,
+                    key={"parent_bundle_key": bundle_key, "locale": locale},
+                    action="insert",
+                    bundle_key=bundle_key,
+                )
+            )
+        return
+
+    if table == "dish_culture_item_translations":
+        existing = conn.query(
+            f"SELECT locale, label, scope_note FROM public.{table} WHERE {parent_col} = %s",
+            [parent],
+        )
+    else:
+        existing = conn.query(
+            f"SELECT locale, name, name_gloss FROM public.{table} WHERE {parent_col} = %s",
+            [parent],
+        )
+    by_locale = {r["locale"]: r for r in existing}
+
+    for locale, label_col, label, scope_note, name_gloss in wanted:
+        current = by_locale.get(locale)
+        if current is None:
+            diff.add(
+                RowChange(
+                    table=table,
+                    key={"parent_bundle_key": bundle_key, "locale": locale},
+                    action="insert",
+                    bundle_key=bundle_key,
+                )
+            )
+            continue
+        changed = {}
+        if current.get(label_col) != label:
+            changed[label_col] = label
+        if scope_note is not None and current.get("scope_note") != scope_note:
+            changed["scope_note"] = scope_note
+        if name_gloss is not None and current.get("name_gloss") != name_gloss:
+            changed["name_gloss"] = name_gloss
+        if changed:
+            diff.add(
+                RowChange(
+                    table=table,
+                    key={"parent_bundle_key": bundle_key, "locale": locale},
+                    action="update",
+                    changed_columns=changed,
+                    bundle_key=bundle_key,
+                )
+            )
+
+
+def _resolve_parent_by_natural_key(
+    conn: Any, table: str, natural: tuple
+) -> str | None:
+    """The id of the row with this natural key, if it is there.
+
+    `natural` is a flat (column, value, column, value, ...) tuple. The
+    comparison uses `IS NOT DISTINCT FROM` so a NULL component matches
+    a NULL component -- a NULL is a value here, not a wildcard.
+    """
+    pairs = [(natural[i], natural[i + 1]) for i in range(0, len(natural), 2)]
+    conditions = " AND ".join(f"{col} IS NOT DISTINCT FROM %s" for col, _ in pairs)
+    rows = conn.query(
+        f"SELECT id::text AS id FROM public.{table} WHERE {conditions} LIMIT 1",
+        [value for _, value in pairs],
+    )
+    if rows:
+        return rows[0]["id"]
+    return None
+
+
+def _resolve_culture_item(conn: Any, dish_id: str, item: Any, src: Any) -> str | None:
+    """The id of the culture item with this natural key, if it is there."""
+    rows = conn.query(
+        "SELECT id::text AS id FROM public.dish_culture_items "
+        "WHERE dish_id = %s AND kind = %s "
+        "AND place_label IS NOT DISTINCT FROM %s "
+        "AND period_label IS NOT DISTINCT FROM %s "
+        "AND source_id = %s AND source_locator = %s LIMIT 1",
+        [
+            dish_id, item.kind, item.place_label, item.period_label,
+            (src.id if src else item.source), item.locator,
+        ],
+    )
+    return rows[0]["id"] if rows else None
+
+
+def _resolve_venue(conn: Any, dish_id: str, venue: Any, src: Any) -> str | None:
+    """The id of the venue with this natural key, if it is there."""
+    rows = conn.query(
+        "SELECT id::text AS id FROM public.dish_venues "
+        "WHERE dish_id = %s AND name = %s AND place_label = %s AND role = %s "
+        "AND source_id = %s AND source_locator = %s LIMIT 1",
+        [
+            dish_id, venue.name, venue.place_label, venue.role,
+            (src.id if src else venue.source), venue.locator,
+        ],
+    )
+    return rows[0]["id"] if rows else None
+
+
+def _diff_sources(
+    conn: Any, source_rows: list[dict], ids: list[str], source_keys: dict[str, str] | None = None
+) -> Diff:
+    """The keyed diff for the bundle's sources.
+
+    The scope is the bundle's OWN source ids, so a source the bundle
+    does not declare is never a candidate delete.
+    """
+    from bundle_diff import RowChange
+
+    diff = Diff()
+    existing = conn.query(
+        "SELECT id::text AS id, source_type, title, url, year, language, citation_text, source_class::text AS source_class "
+        "FROM public.sources WHERE id = ANY(%s)",
+        [ids],
+    )
+    by_id = {r["id"]: r for r in existing}
+
+    for row in source_rows:
+        sid = row["id"]
+        if sid not in by_id:
+            diff.add(
+                RowChange(
+                    table="sources",
+                    key={"id": sid},
+                    action="insert",
+                    bundle_key=source_keys.get(sid),
+                )
+            )
+            continue
+        before = by_id[sid]
+        changed = {}
+        for col, value in row.items():
+            if col == "id":
+                continue
+            if col not in before:
+                continue
+            # A bundle may GIVE a source its tier when it creates the
+            # source. It may never CHANGE a tier that is already in
+            # the database: the tier is a property of the source,
+            # established elsewhere, and a bundle that could re-tier
+            # an existing source could promote its own evidence.
+            if col == "source_class":
+                continue
+            old = before[col]
+            if old is None and value is None:
+                continue
+            # The comparison is in SQL, for the same reason the rest
+            # of the diff is: a NUMERIC column's scale and a JSONB
+            # column's value are Postgres's business, not Python's.
+            #
+            # The FROM is REQUIRED, not decoration. `query()` wraps
+            # the statement in a subquery, so a comparison with no
+            # FROM has no table to resolve the column against and
+            # Postgres refuses it with "column does not exist".
+            equal = conn.query(
+                f"SELECT ({col} IS NOT DISTINCT FROM %s) AS __eq "
+                f"FROM public.sources WHERE id = %s",
+                [value, sid],
+            )
+            if not equal or equal[0].get("__eq") is not True:
+                changed[col] = value
+        if changed:
+            diff.add(
+                RowChange(
+                    table="sources",
+                    key={"id": sid},
+                    action="update",
+                    changed_columns=changed,
+                    before=before,
+                    bundle_key=source_keys.get(sid),
+                )
+            )
+    return diff
+
+
+# ── the apply ───────────────────────────────────────────────────────────
+
+
+def apply_bundle(bundle: DepthBundle, conn: Any, diff: Diff) -> None:
+    """Write the bundle, in ONE transaction, with the ledger row.
+
+    The order inside the transaction is fixed:
+
+      1. the rows, in dependency order (sources, culture items,
+         venues, then the translations);
+      2. the `edit_history` row, so the write is attributable;
+      3. the `gus_bundles_applied` row, with the bundle's sha256 and
+         the diff's SUMMARY.
+
+    And the ledger row's `superseded_by` points FORWARD: the row it
+    replaces has its `superseded_by` set to the NEW row's id, and the
+    new row's is NULL. That is what makes
+    `WHERE superseded_by IS NULL` mean "the current apply".
+    """
+    from bundle_apply import write_bundle
+
+    write_bundle(bundle, conn, diff)
+
+
+# ── main ────────────────────────────────────────────────────────────────
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="gustale-import",
+        description="Apply a dish depth bundle. The dry run is the default.",
+    )
+    parser.add_argument("bundle", help="the bundle file (YAML)")
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="write the bundle. Without this, nothing is written.",
+    )
+    parser.add_argument(
+        "--db",
+        default=os.environ.get("GUSTALE_IMPORT_DB", "gustale_import_test"),
+        help="the target database name",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="print the diff as JSON",
+    )
+    args = parser.parse_args(argv)
+
+    # 1. The file.
+    try:
+        bundle = load_bundle(args.bundle)
+    except BundleError as exc:
+        die(f"the bundle is not valid: {exc}")
+        return 2
+
+    # The database NAME goes through the guard.
+    #
+    # `resolve` and not `resolve_target`: `resolve_target` would let a
+    # live target through when the three live signals are present.
+    # The importer does not need that. A live import is done by hand,
+    # with the owner present, and the guard's refusal is the thing
+    # that makes an accidental live apply impossible.
+    try:
+        db_name = db_guard.resolve(args.db, purpose="scripts/gustale-import")
+    except Exception as exc:
+        die(f"the target database was refused: {exc}")
+        return 2
+
+    conn = connect(db_name)
+    with conn:
+        # 1b. The specs must match the schema. A spec that names a
+        # column the table does not have would fail in the middle of
+        # an apply; here it is a refusal at the door.
+        check_schema_agreement(conn)
+
+        # 2. The evidence.
+        check_source_tiers(bundle, conn)
+
+        # 3. The editorial checks. The bundle's own text first -- it
+        # is cheap and it needs no snapshot -- and then the text
+        # against the published catalogue, which is the comparison
+        # that needs a file.
+        check_bundle_sameness(bundle)
+        check_editorial_sameness(bundle, conn)
+
+        # 4. The state.
+        diff = build_plan(bundle, conn)
+
+        # 5. The out-of-scope check.
+        out_of_scope = diff.out_of_scope()
+        if out_of_scope:
+            for change in out_of_scope:
+                print(f"OUT OF SCOPE: {change.describe()}", file=sys.stderr)
+            die(
+                f"the bundle would write {len(out_of_scope)} column(s) it is not "
+                f"allowed to write. The rows are the same shape the importer "
+                f"manages, but a value differs in a column the bundle does not "
+                f"carry. Either the bundle is wrong, or the row was changed by "
+                f"something else and must be reconciled by hand."
+            )
+
+        # 6. The binding. The binding carries the deltas the bundle
+        # is allowed to make, so it is checked against the diff.
+        check_bundle_binding(bundle, diff)
+
+        if args.json:
+            print(json.dumps({
+                "bundle_key": bundle.bundle_key,
+                "sha256": bundle.sha256,
+                "counts": diff.counts,
+                "changes": [
+                    {
+                        "table": c.table,
+                        "action": c.action,
+                        "key": c.key,
+                        "changed_columns": sorted(c.changed_columns),
+                    }
+                    for c in diff.changes
+                ],
+            }, indent=2, ensure_ascii=False, default=str))
+        else:
+            ok(f"bundle:   {bundle.bundle_key}")
+            ok(f"sha256:   {bundle.sha256}")
+            ok(f"database: {db_name}")
+            ok(f"diff:     {diff.summary()}  ({diff.total} change(s))")
+            for change in diff.changes:
+                ok(f"  {change.describe()}")
+
+        if not args.apply:
+            ok("")
+            ok("DRY RUN: nothing was written. Re-run with --apply to write it.")
+            return 0
+
+        # An apply with NOTHING to do is a true no-op. It must not
+        # write an edit_history row or a ledger row either: a second
+        # ledger row for the same bundle, with no change behind it,
+        # would make the ledger a record of attempts rather than of
+        # state -- and a reader would have to diff two ledger rows to
+        # discover that nothing happened.
+        if diff.total == 0:
+            ok("")
+            ok(
+                "NO-OP: the database already holds this bundle's state, so "
+                "nothing was written -- no rows, no edit_history row and no "
+                "ledger row."
+            )
+            return 0
+
+        # The apply. Everything is one transaction: the rows, the
+        # edit_history row and the ledger row, or none of them.
+        apply_bundle(bundle, conn, diff)
+        conn.commit()
+        ok("")
+        ok(
+            f"APPLIED: {diff.total} change(s) in one transaction, and the "
+            f"ledger row was written."
+        )
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
