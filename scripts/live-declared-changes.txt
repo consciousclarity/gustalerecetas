@@ -109,4 +109,28 @@ a27c1bc862f2cd93e5851bcaa891488d4a9037d9fe0acd003a3125c2eebd953a  dish_journey_m
 # copy of live on the dedicated test Postgres, and the counts were read
 # before and after. Before: the table did not exist. After: it exists,
 # with 0 rows. Every other table was unchanged.
-81c03db19bb2a46bed10767a0c72fbdd4864b242eca10abe7f710fb815101c45  gus_bundles_applied +0
+2047743a409068781ada25fd872aa89fb19d3aa3e83379dc205f9044bc3c20e0  gus_bundles_applied +0
+
+# The Chongqing hot pot bundle -- the canonical bundle for the pilot
+# dish, and the first bundle to be applied through `scripts/gustale-import`.
+#
+# A bundle binding is `bundle:<sha256> <table> <delta>`: the first
+# field carries the `bundle:` prefix, so a bundle's digest can never
+# be mistaken for a SQL migration's, and the two kinds of binding
+# cannot satisfy each other.
+#
+# The delta lines are what the bundle is ALLOWED to do. The importer
+# computes the diff first and refuses the apply if the diff does not
+# match these numbers -- so a bundle whose bytes changed after the
+# review, or that would change a table this line does not name, is
+# refused rather than applied.
+#
+# The deltas were MEASURED, not guessed: the bundle was applied to a
+# copy of the pre-pilot database, and the row counts were read before
+# and after. The six sources the bundle cites already existed, so
+# `sources` is not named at all: a table that is not declared may not
+# change count.
+bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_culture_items +7
+bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_culture_item_translations +7
+bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_venues +4
+bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_venue_translations +4
