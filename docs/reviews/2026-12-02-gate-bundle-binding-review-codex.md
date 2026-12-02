@@ -184,6 +184,38 @@ is refused clearly and is NOT an opaque syntax error; a database with
 tables still passes and reports the table count; and an undeclared
 change is still caught.
 
+## An eighth finding, found by running the gate for real
+
+Rehearsing this PR's gate against a copy of live found a defect that no
+unit test could see, because the two halves of the gate disagreed with
+each other.
+
+The gate writes the declared deltas to a file, and then checks that
+file's SHAPE with awk, before the count check reads it. The writer
+required a SIGNED delta (`+0`, `-3`); the writer emitted a BARE one
+(`0`, `3`). So every migration with a declaration was refused with
+
+```
+FAILED: the declared deltas in '.../atlas_live_declared.txt' are
+malformed.
+```
+
+which named neither the writer nor the checker -- the gate looked
+broken rather than the two pieces of code looking broken.
+
+The fix: the writer now emits the signed form, which is also the form
+the gate already PRINTS (`DECLARED: dish_names +2`). One rule drives all
+three -- the sign, then the digits.
+
+The test that proves it (section 13, 2 checks) runs the REAL gate
+script, end to end, against the REAL test Postgres, with a REAL SQL
+declaration. The bug survived the earlier suite because section 11
+re-implemented the declaration reading in Python instead of RUNNING THE
+GATE, so the writer was never exercised.
+
+The test's teeth were verified: with the writer fix reverted, section
+13 fails with exactly the right message; with it restored, it passes.
+
 ## What this PR does NOT do
 
 It does not authorize any bundle. There is no `bundle:<sha256>` line in

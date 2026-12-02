@@ -183,8 +183,10 @@ A live write goes through:
 | Every new migration is transactional | `scripts/check-migrations-are-transactional.py` |
 | …and that gate can fail | `scripts/test-check-migrations-are-transactional.py` |
 | A live change must be declared, and the declaration must match | `scripts/live-declared-changes.txt` → `scripts/lib/live_declared_changes.py` |
-| …and that gate can fail | `scripts/test-live-declared-changes.py` (170 checks) and `scripts/test-apply-migration-live-copy.sh` (the refusal cases) |
+| …and that gate can fail | `scripts/test-live-declared-changes.py` (184 checks) and `scripts/test-apply-migration-live-copy.sh` (the refusal cases) |
 | A bundle declaration can never authorize a SQL migration, and the reverse | `scripts/lib/live_declared_changes.py` (the separate `BundleDeclaration` type) → `scripts/test-bundle-declarations.py` (70 checks) |
+| The count check can never be a DEAD check (one that passes everything) | `scripts/lib/live_declared_changes.py` (the snapshot COALESCES, and the check REFUSES an empty before-map) → `scripts/test-live-declared-changes.py` §12 |
+| The gate's WRITER and its SHAPE CHECK cannot disagree | `scripts/apply-migration-live.sh` (the writer emits a signed delta) → `scripts/test-live-declared-changes.py` §13 (runs the REAL gate) |
 | The gate runs its copy on the TEST Postgres, never on production | `scripts/test-apply-migration-live-copy.sh` |
 | The declarations and the rule module are gated too | `scripts/check-live-approval.sh` (`GATED_PATHS`) |
 | …and that gate can fail | `scripts/test-live-approval-gate.sh` |
