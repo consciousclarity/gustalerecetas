@@ -246,9 +246,17 @@ with open(spliced_file, "w", encoding="utf-8") as handle:
 deltas = ldc.declarations_for(declared, sha)
 
 # The machine-readable list, written ONCE, from the parse above.
+#
+# The delta is written SIGNED -- '+0', '-3' -- not '0' and '3'. The
+# shape check in the shell (awk) requires the signed form, because a
+# signed delta says what the change IS: a deletion reads '-3' and an
+# addition reads '+3', where the bare number '3' says only how much.
+#
+# The writer and the check must agree on the shape, so they are both
+# driven by the same rule: a sign, then the digits.
 with open(declared_file, "w", encoding="utf-8") as handle:
     for table, delta in sorted(deltas.items()):
-        handle.write(f"{table}\t{delta}\n")
+        handle.write(f"{table}\t{delta:+d}\n")
 
 for table, delta in sorted(deltas.items()):
     print(f"DECLARED: {table} {delta:+d}")

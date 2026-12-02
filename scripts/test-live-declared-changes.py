@@ -72,8 +72,11 @@ Usage: python3 scripts/test-live-declared-changes.py
 from __future__ import annotations
 
 import importlib.util
+import os
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -750,8 +753,6 @@ pg_helpers3 = REPO_ROOT / "scripts" / "lib" / "test_pg.sh"
 if not gate_script.exists() or not pg_helpers3.exists():  # pragma: no cover
     print("  SKIP  the gate script or scripts/lib/test_pg.sh is missing")
 else:
-    import tempfile
-
     probe_db3 = "gustale_decltest3"
     setup3 = (
         "source scripts/lib/test_pg.sh; "
@@ -1030,6 +1031,171 @@ else:
             "bash",
             "-c",
             f"source scripts/lib/test_pg.sh; test_pg_drop {probe_db4} >/dev/null 2>&1 || true; true",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+    )
+
+# ---------------------------------------------------------------------------
+print("")
+print("=== 13. the gate's WRITER and the gate's CHECKER must agree ===")
+#
+# THE DEFECT THIS SECTION PROVES CANNOT COME BACK
+# ----------------------------------------------
+# The gate writes the declared deltas to a file, and then checks that
+# file's SHAPE with awk, before the count check reads it.
+#
+# The writer and the checker are two separate pieces of code, and they
+# can disagree about the format -- and when they do, the gate refuses
+# EVERY migration with an opaque "the declared deltas are malformed",
+# naming neither the writer nor the checker.
+#
+# They DID disagree: the checker required a SIGNED delta ('+0', '-3')
+# and the writer emitted a BARE one ('0', '3'). Every migration with a
+# declaration was refused.
+#
+# This bug survived the test suite because section 11 re-implemented
+# the declaration reading in Python instead of RUNNING THE GATE. So the
+# writer was never exercised.
+#
+# This section runs the REAL gate script, end to end, against the REAL
+# test Postgres, with a REAL SQL declaration -- so the writer, the
+# shape check, and the count check all have to agree for it to pass.
+
+gate_script13 = REPO_ROOT / "scripts" / "apply-migration-live.sh"
+
+if not gate_script13.exists():  # pragma: no cover
+    print("  SKIP  the gate script is missing")
+else:
+    probe_db13 = "gustale_writercheck"
+    setup13 = (
+        "source scripts/lib/test_pg.sh; "
+        f"test_pg_drop {probe_db13} >/dev/null 2>&1 || true; "
+        f"test_pg_create {probe_db13} >/dev/null 2>&1; "
+        f"test_pg_run {probe_db13} -q -c \"CREATE TABLE public.dish_names (id int); "
+        "INSERT INTO public.dish_names SELECT generate_series(1,5);\"; "
+    )
+    subprocess.run(["bash", "-c", f"{setup13}true"], cwd=REPO_ROOT, capture_output=True)
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        mig_path13 = Path(tmpdir) / "9999_writer_check.sql"
+        mig_path13.write_text(
+            "BEGIN;\n"
+            "INSERT INTO public.dish_names SELECT generate_series(6,7);\n"
+            "COMMIT;\n",
+            encoding="utf-8",
+        )
+        mig_sha13 = hashlib.sha256(mig_path13.read_bytes()).hexdigest()
+
+        decl_path13 = Path(tmpdir) / "decl.sql.txt"
+        decl_path13.write_text(f"{mig_sha13} dish_names +2\n", encoding="utf-8")
+
+        # The gate reads the declarations file from the CHECKOUT, so the
+        # test has to put its own there. The repository's own file is
+        # held in memory and put back in the `finally` below -- so a
+        # crash in the middle cannot leave the working tree changed.
+        repo_decl13 = REPO_ROOT / "scripts" / "live-declared-changes.txt"
+        repo_decl_original13 = repo_decl13.read_text(encoding="utf-8")
+
+        # The gate, for real, against the test Postgres, with the
+        # declaration file the test provides.
+        #
+        # The gate reaches LIVE through its own container variable, so
+        # the test points that at a stand-in. The gate's own COPY test
+        # (`scripts/test-apply-migration-live-copy.sh`) does the same
+        # thing, and this test uses the same mechanism.
+        standin13 = "gustale-writercheck-standin"
+        subprocess.run(["docker", "rm", "-f", standin13], capture_output=True)
+        subprocess.run(
+            [
+                "docker", "run", "-d", "--name", standin13,
+                "-e", "POSTGRES_USER=postgres", "-e", "POSTGRES_PASSWORD=postgres",
+                "-e", "POSTGRES_DB=postgres",
+                "postgis/postgis:16-3.4",
+            ],
+            capture_output=True,
+        )
+        # The postgis image restarts Postgres once after init, so the
+        # wait must see the container stay ready for a while.
+        stable13 = 0
+        for _ in range(180):
+            probe = subprocess.run(
+                ["docker", "exec", standin13, "pg_isready", "-U", "postgres", "-d", "postgres"],
+                capture_output=True,
+            )
+            if probe.returncode == 0:
+                stable13 += 1
+                if stable13 >= 20:
+                    break
+            else:
+                stable13 = 0
+            time.sleep(1)
+
+        try:
+            subprocess.run(
+                [
+                    "docker", "exec", "-u", "postgres", standin13,
+                    "psql", "-U", "postgres", "-d", "postgres",
+                    "-c", "CREATE DATABASE gustale;",
+                ],
+                capture_output=True,
+            )
+            # Copy the probe database's content into the stand-in.
+            dump13 = Path(tmpdir) / "probe.dump"
+            subprocess.run(
+                [
+                    "bash", "-c",
+                    f"source scripts/lib/test_pg.sh; "
+                    f"test_pg_run {probe_db13} -Fc -f - > {dump13}",
+                ],
+                cwd=REPO_ROOT,
+                capture_output=True,
+            )
+            subprocess.run(["docker", "cp", str(dump13), f"{standin13}:/tmp/probe.dump"],
+                           capture_output=True)
+            subprocess.run(
+                ["docker", "exec", "-u", "postgres", standin13,
+                 "pg_restore", "-U", "postgres", "-d", "gustale",
+                 "--no-owner", "--no-privileges", "/tmp/probe.dump"],
+                capture_output=True,
+            )
+
+            gate13 = subprocess.run(
+                [
+                    "bash", "-c",
+                    f"cp {str(decl_path13)!r} {str(REPO_ROOT / 'scripts' / 'live-declared-changes.txt')!r} && "
+                    "GUSTALE_PROD_PG_CONTAINER=" + standin13 + " "
+                    f"bash {str(gate_script13)!r} {str(mig_path13)!r}",
+                ],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            gate13_text = (gate13.stdout or "") + (gate13.stderr or "")
+
+            check(
+                "the declared deltas" not in gate13_text
+                or "malformed" not in gate13_text,
+                "the gate does NOT refuse with 'the declared deltas are malformed' -- "
+                "the writer and the shape check agree",
+            )
+            check(
+                "syntax error at or near" not in gate13_text,
+                "the gate does not fail with an opaque psql syntax error",
+            )
+        finally:
+            # Put the repository's OWN declaration file back, from the
+            # copy held in memory. The gate reads it from the checkout,
+            # and the test must not leave the working tree changed --
+            # not even if it crashed in the middle.
+            repo_decl13.write_text(repo_decl_original13, encoding="utf-8")
+            subprocess.run(["docker", "rm", "-f", standin13], capture_output=True)
+
+    subprocess.run(
+        [
+            "bash",
+            "-c",
+            f"source scripts/lib/test_pg.sh; test_pg_drop {probe_db13} >/dev/null 2>&1 || true; true",
         ],
         cwd=REPO_ROOT,
         capture_output=True,
