@@ -137,13 +137,42 @@ async function startApi(
     }
 
     if (url.startsWith("/api/dishes/")) {
-      // Any other DISH detail. Three kinds of path start with
-      // `/api/dishes/` but are NOT dish details -- `/journey` and
-      // `/atlas` are sub-resources of a dish, and `/map` and
-      // `/featured` are list endpoints. Counting them would make this
-      // counter mean several things at once, so this counter means
-      // exactly one thing: how many times a DISH DETAIL was fetched.
-      const isDetail = !/\/(journey|atlas|map|featured)$/.test(url);
+      // Any other DISH detail -- but only if it really IS one.
+      //
+      // Several kinds of path start with `/api/dishes/` but are NOT dish
+      // details: `/journey`, `/atlas` and `/depth` are SUB-RESOURCES of
+      // a dish, and `/map` and `/featured` are list endpoints. Counting
+      // them would make this counter mean several things at once, so
+      // this counter means exactly one thing: how many times a DISH
+      // DETAIL was fetched.
+      //
+      // `/depth` WAS IN THIS LIST ONCE AND SHOULD NOT HAVE BEEN. The
+      // filter below was written when the fetcher asked for four
+      // sub-resources -- `/journey`, `/atlas`, `/map`, `/featured` --
+      // and the exclusion list named all four. Then #379 (c640e94)
+      // added a FIFTH sub-resource, `/depth`, and the filter was not
+      // updated with it.
+      //
+      // The effect was that every run counted the depth fetch as a
+      // second dish-detail fetch, and the two cache tests that assert
+      // the exact number of detail requests started failing:
+      //
+      //   "REUSES the cache when the API's shape has not changed" --
+      //     expected 1 detail request, counted 2
+      //   "INVALIDATES the cache when the API's shape changes" --
+      //     expected 1 detail request, counted 2
+      //
+      // The CACHE WAS NEVER WRONG. The probe fetches the dish, and the
+      // worker reuses that payload rather than asking for it again --
+      // one detail request, exactly as the test intends to assert. The
+      // extra count was the depth fetch, which the cache never claimed
+      // to avoid.
+      //
+      // So the fix is to name every sub-resource that the fetcher
+      // actually requests. A NEW sub-resource must be added here, or
+      // this counter will mean several things at once again.
+      const SUB_RESOURCES = /\/(journey|atlas|depth|map|featured)$/;
+      const isDetail = !SUB_RESOURCES.test(url);
       if (isDetail) state.detailRequests++;
       send(dish(url.replace("/api/dishes/", "")));
       return;
@@ -280,6 +309,37 @@ describe("the snapshot cache and the API's response shape", () => {
         api.state.detailRequests - afterFirst,
         1,
         "only the shape probe may hit the API when the shape is unchanged",
+      );
+
+      // THE REQUEST COUNT ALONE IS NOT THE PROOF.
+      //
+      // A count of one is satisfied by two different behaviours:
+      //
+      //   a) the worker served the dish from the CACHE, which is what
+      //      this test is for; and
+      //   b) the worker served the dish from the probe's fresh payload,
+      //      and the count is one because the probe response was
+      //      reused for the dish instead of being fetched twice.
+      //
+      // (b) also makes exactly one detail request, and (b) is NOT a
+      // cache hit: the whole point of the cache is to serve the OLD
+      // detail without asking the API for a new one.
+      //
+      // So the cached detail is RENAMED after the first run, and the
+      // snapshot must carry the renamed value. If the second run
+      // fetched fresh, the snapshot would carry the server's name.
+      const cached: Cache = JSON.parse(readFileSync(cacheFile, "utf-8"));
+      cached.dishes["moussaka-greek"].detail.name = "the CACHED moussaka";
+      writeFileSync(cacheFile, JSON.stringify(cached));
+
+      const third = await runFetch(api.port, out, cacheFile);
+      assert.equal(third.code, 0, third.stderr);
+
+      const snapshot: Snapshot = JSON.parse(readFileSync(out, "utf-8"));
+      assert.equal(
+        snapshot.details["moussaka-greek"].name,
+        "the CACHED moussaka",
+        "the second run must serve the dish from the CACHE, not from a fresh fetch",
       );
     } finally {
       await api.close();

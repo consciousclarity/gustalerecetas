@@ -471,9 +471,30 @@ describe("buildDishFacts", () => {
     assert.equal(by.associatedWith?.evidence, "Documented");
   });
 
-  it("says No evidence rather than printing a place it cannot state", () => {
-    // An unevidenced place is a gap. The row says so about the RECORD
-    // rather than printing the place as an association.
+  it("states an unevidenced place WITH its badge, rather than hiding it", () => {
+    // This row used to print "No evidence" for an unevidenced place.
+    //
+    // That was two different statements, and the second one was wrong.
+    // "No evidence" means the RECORD HOLDS NO PLACE for this dish -- it
+    // is what the row says when there is no place to name at all. An
+    // unevidenced place is a different thing: the record DOES hold the
+    // place, and what it does not hold is a source for it.
+    //
+    // Printing "No evidence" there made the page say "we know nothing
+    // about where this dish belongs" when the truth was "we know where
+    // it belongs, and no source supports it yet" -- and it threw the
+    // place away, so the reader could not even see WHICH place the
+    // claim was about.
+    //
+    // The shipped design states the place WITH its evidence badge:
+    // "Greece · Established tradition", badged "Unverified". The badge
+    // is a claim ABOUT THE RECORD, not a sentence asserting a fact, so
+    // naming the place alongside it is honest.
+    //
+    // The kind is kept here because "Established tradition" says
+    // something the badge does not: it is the KIND of association.
+    // "Unverified association" would have said only what the badge
+    // already says.
     const places: DishPlaceAssociation[] = [
       {
         slug: "greece",
@@ -489,7 +510,25 @@ describe("buildDishFacts", () => {
       places,
     });
     const by = Object.fromEntries(rows.map((r) => [r.key, r]));
+    assert.equal(by.associatedWith?.value, "Greece · Established tradition");
+    // And the badge says the record is not sourced.
+    assert.equal(by.associatedWith?.evidence, "Unverified");
+    assert.equal(by.associatedWith?.href, "/place/greece");
+  });
+
+  it("says No evidence when the record holds NO place at all", () => {
+    // This is what "No evidence" is FOR: the row has nothing to name.
+    // The place row above is the other case -- a place the record
+    // holds, but cannot source.
+    const rows = buildDishFacts({
+      canonicalName: "Moussaka",
+      dimensions: [],
+      names: [],
+      places: [],
+    });
+    const by = Object.fromEntries(rows.map((r) => [r.key, r]));
     assert.equal(by.associatedWith?.value, DISH_FACT_MISSING);
+    assert.equal(by.associatedWith?.evidence, undefined);
   });
 
   it("skips a place that cannot be stated and takes the next one", () => {
@@ -609,6 +648,16 @@ describe("buildDishFacts", () => {
       // "legacy_unreviewed" is NOT a relationship kind. It means the row
       // came from the old places & traditions list and no source supports
       // it. Printing the raw key would put a sentinel on the page.
+      //
+      // The shipped design goes one step further. It does not print
+      // "Unverified association" either: that phrase says exactly what
+      // the evidence badge already says, so the row said "unverified"
+      // twice, in two vocabularies, in two styles.
+      //
+      // So for THIS kind the badge word moves into the VALUE and the
+      // badge itself is dropped -- one account of the evidence, not two.
+      // The value carries the evidence word; the badge is absent
+      // because the value already carries it.
       const rows = buildDishFacts({
         canonicalName: "Moussaka",
         dimensions: [],
@@ -623,11 +672,14 @@ describe("buildDishFacts", () => {
         ],
       });
       const by = Object.fromEntries(rows.map((r) => [r.key, r]));
-      assert.equal(by.associatedWith?.value, "Greece · Unverified association");
+      assert.equal(by.associatedWith?.value, "Greece · Documented");
       assert.ok(
         !by.associatedWith?.value.includes("legacy_unreviewed"),
         "the machine sentinel leaked onto the page",
       );
+      // The evidence word is in the value, so it is not in the badge
+      // too: the page says "Documented" once.
+      assert.equal(by.associatedWith?.evidence, undefined);
     });
 
     it("shows an unknown kind rather than hiding it", () => {

@@ -2309,6 +2309,59 @@ jobs:
         working-directory: packages/sourcing
         run: pnpm test -- --reporter=verbose
 
+      # ─── THE WEB APP'S OWN TESTS ───
+      #
+      # WHY THIS STEP EXISTS
+      # -------------------
+      # apps/web has 38 test files and 525 tests. Until this step, NONE
+      # of them ran in CI. The `test` job ran vitest in apps/api and
+      # packages/sourcing and stopped there, so the web app's suite was
+      # invisible -- and it had been failing.
+      #
+      # It had been failing since #379 (c640e94), which added the depth
+      # fetch to the snapshot fetcher without updating the fixture that
+      # counts API requests. Two cache tests went red and stayed red.
+      # Nobody saw it, because nothing ran them.
+      #
+      # That is the defect this step fixes, and it is worth being precise
+      # about WHICH defect it fixes. The five stale assertions this PR
+      # also repairs were pre-existing failures too -- the facts and
+      # anchors tests were written against the design BEFORE #344 and
+      # #373 changed it. Both sets of failures were invisible for the
+      # same reason.
+      #
+      # A stale test is not a small problem. These tests are the ones
+      # that hold the dish page's copy to its design. A test that has
+      # been red for a month is a test nobody reads, and a test nobody
+      # reads cannot tell you the design broke. This step is what makes
+      # them readable again.
+      #
+      # IT IS `node --test`, NOT VITEST.
+      # ---------------------------
+      # The web app does not use vitest. Its `test` script is
+      # `node --test --experimental-strip-types "src/**/*.test.ts"` --
+      # Node's own test runner, with TypeScript stripped by Node
+      # itself. Calling vitest here would run a DIFFERENT runner over
+      # the same files, and a test that passes under one runner and
+      # fails under the other is a test nobody can reason about. So this
+      # step calls the app's own `pnpm test`, exactly as a developer
+      # runs it locally.
+      #
+      # IT NEEDS NO DATABASE AND NO NETWORK.
+      # ---------------------------------
+      # The suite is pure: the facts and anchors tests are functions over
+      # plain objects, and the snapshot-cache tests spawn the fetcher
+      # against a stand-in HTTP server the test itself starts on
+      # 127.0.0.1. There is no Postgres connection and no call to the
+      # live API, so this step cannot fail because the API is down and
+      # it cannot read anything from production. That is what makes it
+      # safe to put in the same job as the API's own tests.
+      #
+      # It is also fast: about two and a half seconds for 525 tests.
+      - name: Run the web app's tests
+        working-directory: apps/web
+        run: pnpm test
+
   # ─── Job 2b: Accessibility gate (axe-core) ─────────────────────────
   #
   # WHY THIS JOB EXISTS
