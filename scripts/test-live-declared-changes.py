@@ -890,6 +890,153 @@ else:
 
 # ---------------------------------------------------------------------------
 print("")
+print("=== 12. the BEFORE snapshot must never be a DEAD check ===")
+#
+# THE DEFECT THIS SECTION PROVES CANNOT COME BACK
+# ----------------------------------------------
+# `jsonb_object_agg` over ZERO tables returns NULL, not an empty object.
+# `\gset` stores whatever the value is -- so the psql variable `gus_counts`
+# would hold the four characters `NULL`, and the check's call
+#
+#     SELECT pg_temp.gus_count_check(:'gus_counts');
+#
+# would substitute an UNQUOTED `NULL` into the statement. That is a
+# SYNTAX ERROR, not a count check -- and the gate would fail with an
+# opaque message that named neither the database nor the cause.
+#
+# The fix is two-sided:
+#
+#   1. the snapshot COALESCES the aggregate to an empty JSON object, so
+#      the variable always holds a JSON object;
+#   2. the check REFUSES an empty before-map, with the reason named,
+#      because a comparison against nothing passes everything.
+#
+# Before the fix, an empty database produced:
+#     ERROR:  syntax error at or near ":"
+# After the fix it produces:
+#     ERROR:  the count check has no BEFORE counts: ...
+#
+# This section asserts BOTH halves, against the REAL test Postgres.
+
+gate_module = REPO_ROOT / "scripts" / "lib" / "live_declared_changes.py"
+
+if not gate_module.exists():  # pragma: no cover
+    print("  SKIP  scripts/lib/live_declared_changes.py is missing")
+else:
+    snapshot_sql = ldc.build_counts_snapshot_sql()
+    check_sql = ldc.build_count_check_sql({"dish_names": 0})
+
+    check(
+        "coalesce(" in snapshot_sql.lower(),
+        "the snapshot COALESCES the aggregate, so the variable is never the string NULL",
+    )
+    check(
+        "jsonb_typeof(p_before)" in check_sql,
+        "the check tests the before-map's TYPE, so an empty map is caught",
+    )
+    check(
+        "jsonb_object_keys(p_before)" in check_sql,
+        "the check tests the before-map's KEY COUNT, so an empty map is caught",
+    )
+    check(
+        "has no BEFORE counts" in check_sql,
+        "the refusal names the reason: the check had no BEFORE counts",
+    )
+
+    # Now prove it on the database, with the REAL psql.
+    probe_db4 = "gustale_deadsnapshot"
+    setup4 = (
+        "source scripts/lib/test_pg.sh; "
+        f"test_pg_drop {probe_db4} >/dev/null 2>&1 || true; "
+        f"test_pg_create {probe_db4} >/dev/null 2>&1; "
+    )
+    subprocess.run(["bash", "-c", f"{setup4}true"], cwd=REPO_ROOT, capture_output=True)
+
+    def run_composed4(sql: str) -> tuple[int, str]:
+        result = subprocess.run(
+            [
+                "bash",
+                "-c",
+                f"source scripts/lib/test_pg.sh; "
+                f"test_pg_run {probe_db4} -v ON_ERROR_STOP=1 -f - <<'SQLEOF'\n"
+                f"{sql}"
+                f"SQLEOF",
+            ],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+        )
+        return result.returncode, (result.stdout or "") + (result.stderr or "")
+
+    # (a) An EMPTY database: the check must REFUSE, clearly.
+    empty_sql = "BEGIN;\n" + snapshot_sql + "\n" + check_sql + "\nCOMMIT;\n"
+    rc_empty, text_empty = run_composed4(empty_sql)
+    check(rc_empty != 0, "an EMPTY database makes the check REFUSE")
+    check(
+        "has no BEFORE counts" in text_empty,
+        "the refusal names the reason: the check had no BEFORE counts",
+    )
+    check(
+        "syntax error" not in text_empty.lower(),
+        "the refusal is NOT an opaque psql syntax error",
+    )
+
+    # (b) A database WITH tables: the check must still work.
+    subprocess.run(
+        [
+            "bash",
+            "-c",
+            f"source scripts/lib/test_pg.sh; "
+            f"test_pg_run {probe_db4} -q -c \"CREATE TABLE public.dish_names (id int); "
+            "INSERT INTO public.dish_names SELECT generate_series(1,5);\"; true",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+    )
+    full_sql = "BEGIN;\n" + snapshot_sql + "\n" + check_sql + "\nCOMMIT;\n"
+    rc_full, text_full = run_composed4(full_sql)
+    check(rc_full == 0, "a database WITH tables still passes the check")
+    check(
+        "the count check passed" in text_full,
+        "the check reports that it passed",
+    )
+    check(
+        "1 table(s) checked" in text_full,
+        "the check counted exactly ONE table -- so the before-map was alive",
+    )
+
+    # (c) An UNDECLARED change is still caught.
+    #
+    # Here the migration declares NOTHING, so the refusal must be the
+    # "declares no change for it" one -- the strongest form, because it
+    # says the migration touched a table it never mentioned.
+    undeclared_check_sql = ldc.build_count_check_sql({})
+    change_sql = (
+        "BEGIN;\n"
+        + snapshot_sql
+        + "\nINSERT INTO public.dish_names SELECT generate_series(100,102);\n"
+        + undeclared_check_sql
+        + "\nCOMMIT;\n"
+    )
+    rc_change, text_change = run_composed4(change_sql)
+    check(rc_change != 0, "an UNDECLARED change is still REFUSED")
+    check(
+        "the migration declares no change for it" in text_change,
+        "the refusal names the reason: the table changed and no declaration covers it",
+    )
+
+    subprocess.run(
+        [
+            "bash",
+            "-c",
+            f"source scripts/lib/test_pg.sh; test_pg_drop {probe_db4} >/dev/null 2>&1 || true; true",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+    )
+
+# ---------------------------------------------------------------------------
+print("")
 if failures:
     print(f"  FAIL  {len(failures)} check(s) failed")
     for f in failures:

@@ -135,6 +135,55 @@ The claims they prove:
    declaration, the count check **refuses** the migration with the reason
    named, and the rows are rolled back.
 
+## A seventh finding, found while verifying this PR
+
+While proving the claims above against the real test Postgres, the
+BEFORE-count snapshot turned out to be able to die in a way that made the
+gate's count check a check that could not fail.
+
+`jsonb_object_agg` over ZERO tables returns NULL, not an empty object.
+`\gset` stores whatever the value is -- so the psql variable
+`gus_counts` would hold the four characters `NULL`, and the check's call
+
+```sql
+SELECT pg_temp.gus_count_check(:'gus_counts');
+```
+
+would substitute an UNQUOTED `NULL` into the statement. That is a
+**syntax error**, not a count check, and the gate failed with
+
+```
+ERROR:  syntax error at or near ":"
+```
+
+which named neither the database nor the cause.
+
+The fix is two-sided:
+
+1. the snapshot **COALESCES** the aggregate to an empty JSON object, so
+   the variable always holds a JSON object; and
+2. the check **REFUSES** an empty before-map, with the reason named --
+   because a comparison against nothing passes everything.
+
+After the fix the same case says:
+
+```
+ERROR:  the count check has no BEFORE counts: the database had no
+countable public tables when the migration began. A check that counted
+nothing checks nothing, so this is refused rather than passed.
+```
+
+This was reachable: the gate's OUTER snapshot already refuses an empty
+database, but that refusal happens after the inner snapshot has been
+composed -- so without the COALESCE the two disagreed about what an
+empty database means, and the inner one won by crashing.
+
+Section 12 of `scripts/test-live-declared-changes.py` (12 new checks)
+proves all three cases against the real test Postgres: an empty database
+is refused clearly and is NOT an opaque syntax error; a database with
+tables still passes and reports the table count; and an undeclared
+change is still caught.
+
 ## What this PR does NOT do
 
 It does not authorize any bundle. There is no `bundle:<sha256>` line in

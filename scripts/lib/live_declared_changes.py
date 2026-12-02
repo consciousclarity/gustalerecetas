@@ -1008,8 +1008,35 @@ def build_counts_snapshot_sql() -> str:
 
     The result is ONE row, ONE jsonb column, so `\\gset` puts it in a
     psql variable named `gus_counts`.
+
+    WHY THE COALESCE IS NOT OPTIONAL
+    --------------------------------
+    `jsonb_object_agg` over ZERO rows returns NULL, not `{}`. And
+    `\\gset` stores whatever the value is -- so the psql variable would
+    hold the four characters `NULL`, and the check's call
+
+        SELECT pg_temp.gus_count_check(:'gus_counts');
+
+    would substitute an UNQUOTED `NULL` into the statement, which is a
+    syntax error, not a count check. The gate would fail with an
+    opaque `syntax error at or near ":"` that names neither the
+    database nor the cause.
+
+    The COALESCE turns the empty case into `{}`, so the variable always
+    holds a JSON object. The check then sees an empty before-map, and
+    the check's OWN guard (see `build_count_check_sql`) refuses it with
+    a message that says what is actually wrong.
+
+    This is not a theoretical case: the gate's OUTER snapshot already
+    refuses an empty database ("A gate that counted nothing checks
+    nothing"), but that refusal happens AFTER this snapshot has already
+    been composed -- so without the COALESCE the two disagree about
+    what an empty database means, and the inner one wins by crashing.
     """
-    return "SELECT " + _COUNTS_EXPR + " AS gus_counts\n\\gset\n"
+    return (
+        "SELECT coalesce(" + _COUNTS_EXPR + ", '{}'::jsonb) AS gus_counts\n"
+        "\\gset\n"
+    )
 
 
 def build_count_check_sql(declared: dict[str, int]) -> str:
@@ -1081,6 +1108,25 @@ DECLARE
 BEGIN
   -- The counts AFTER the migration's body.
   v_after := {_COUNTS_EXPR};
+
+  -- THE BEFORE COUNTS MUST NOT BE EMPTY.
+  --
+  -- An empty before-map means the snapshot captured nothing, so the
+  -- check has nothing to compare against -- and a comparison against
+  -- nothing passes everything. That is a check that always says yes.
+  --
+  -- This is reachable: `jsonb_object_agg` over zero tables is NULL,
+  -- and the snapshot's COALESCE turns that into an empty JSON object.
+  -- So an empty before-map means the database had no countable public
+  -- tables when the migration began. That is refused here, with the
+  -- reason named, rather than being allowed to pass as "nothing
+  -- changed".
+  IF p_before IS NULL
+     OR jsonb_typeof(p_before) <> 'object'
+     OR (SELECT count(*) FROM jsonb_object_keys(p_before)) = 0 THEN
+    RAISE EXCEPTION
+      'the count check has no BEFORE counts: the database had no countable public tables when the migration began. A check that counted nothing checks nothing, so this is refused rather than passed.';
+  END IF;
 
   FOR v_table IN
     SELECT DISTINCT k
