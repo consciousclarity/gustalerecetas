@@ -182,7 +182,7 @@ in the pilot; the proposal says exactly where it moves to.
 | **Idempotence** | proven by applying four times and comparing a fingerprint | the importer keys every write on a natural key (`dish_id` + `section` + `n` + `source.id`), so a second apply updates the same rows. The fingerprint after apply #2 must equal the fingerprint after apply #1 — asserted, not assumed |
 | **Sameness check** | the bundle must describe *exactly* the state it claims to describe | before any write, the importer computes a **fingerprint of the bundle** (canonical serialisation + sha256) and compares it against the fingerprint recorded in `gus_bundles_applied`. If the bundle is byte-identical to one already applied, the importer is a **no-op** and exits 0. If it differs, it must be declared as an update. Separately, a **row-level sameness check** compares the bundle's intended end-state against the live rows it is about to touch: any row the bundle does not mention is left alone, and any row it mentions that already matches the target value is not rewritten. A bundle may therefore never silently "fix" a row it did not describe. |
 | **Bundle vs. migration separation** | content is not schema | bundles are recorded in `gus_bundles_applied` (fingerprint + applied_at + actor), **not** in `gus_migrations_applied`. Only a bundle that changes schema needs a `gus-2xx` migration and a declaration. |
-| **Migration ledger** | the apply procedure writes `public.gus_migrations_applied` | the importer writes a **bundle ledger**: `public.gus_bundles_applied (bundle_sha256 PK, dish_slug, applied_at, applied_by, pr)`. A bundle is content, not schema — it does not belong in the migration ledger, and putting it there would make `check-live-ledger.py` (a schema-ledger tool) the wrong owner |
+| **Migration ledger** | the apply procedure writes `public.gus_migrations_applied` | the importer writes a **bundle ledger**: `public.gus_bundles_applied`. A bundle is content, not schema — it does not belong in the migration ledger, and putting it there would make `check-live-ledger.py` (a schema-ledger tool) the wrong owner. **The shape changed from the sketch below — see A.8.9** |
 
 **One important consequence.** The declaration file stays the gate's
 input, but the *bundle's* sha256 is bound in it:
@@ -241,6 +241,237 @@ unchanged and still applies to SQL migrations.
    a database that already has the data. That is the acceptance test:
    the importer must be able to *re-apply* the pilot's own content
    with zero delta.
+
+### A.8 What the adversarial review changed (2026-12-02)
+
+The importer design was put to Codex and to Claude. Codex was asked to be
+adversarial — *where does this break?* — and its findings were each
+reproduced locally before any of them was accepted. The full transcript is
+in `docs/reviews/2026-12-02-bundle-importer-review-codex.md`.
+
+Three findings **block `--apply`** as it was sketched. Each changes the
+design, so each is recorded here with what was verified and how.
+
+#### 1. The live gate cannot authorize a bundle today — VERIFIED
+
+The proposal (A.4) said the declaration file gains one binding kind:
+
+```
+bundle:<sha256>  <table>  <delta>
+```
+
+That does not work yet, and the failure is worse than "not supported".
+`parse_declarations` in `scripts/lib/live_declared_changes.py` requires
+the sha field to match `^[0-9a-f]{64}$`. A `bundle:` line therefore does
+not parse as "an unknown kind" — it **raises**, and because the parser
+reads the *whole* file before selecting entries, one bundle line poisons
+the SQL gate for every other migration.
+
+Reproduced locally:
+
+```
+bundle:aaaa...  sources +1              -> DeclarationError: is not a sha256
+<sha> sources +1  (alone)                -> accepted
+<sha> sources +1  +  a bundle: line      -> DeclarationError on the bundle line
+```
+
+So the extension is not optional garnish on the importer; it is a change
+to the gate, with its own tests, and it must land **before** the importer
+can be trusted. The design keeps the binding **typed** — a SQL declaration
+must not be able to authorize a bundle, and a bundle declaration must not
+be able to authorize a SQL migration — because a single flat
+`<sha> <table> <delta>` grammar cannot tell them apart.
+
+#### 2. A net row count can hide a changed database — VERIFIED
+
+The proposal's delta check is per-table row counts. That is not enough,
+and the pilot itself proves why: `gus-248` updates the dish's own fields
+and its names and replaces a family link, and `gus-249` updates the
+geography rows and withdraws legacy associations. **None of those change
+a row count.** A replay of the pilot's own SQL against a database that
+already has the pilot's rows can therefore produce a zero net delta and a
+*different* database.
+
+`gus-249` is the sharper case: its place upsert bumps `updated_at` even
+when every business field already matches, because its conflict target is
+the id and the `WHERE` clause is true for the conflicting row.
+
+So the importer's delta assertion becomes **keyed before/after**, not
+counted: for every table the bundle declares, the importer computes the
+set of keys it intends to insert, update and delete, with before and after
+values, and compares the database's actual change against that set. A
+count-only check is kept as a summary in `row_deltas`, never as the
+assertion.
+
+This also decides what `row_deltas` contains: separate insert, update and
+delete counts, plus a versioned digest of the canonical keyed diff. The
+counts are the summary a reviewer reads; the keyed diff is the evidence.
+
+#### 3. The pilot's rows are keyed by natural keys, not by uuid — VERIFIED
+
+This is the finding that decided the importer's shape.
+
+The pilot's rows are not identified by their uuid. Their real
+constraints are:
+
+| table | the key that actually decides |
+|---|---|
+| culture / venue translations | `(culture_item_id, locale)`, `(venue_id, locale)` |
+| anatomy parts | `(media_id, number)` |
+| journey name forms | `(dish_id, name, date_label)` |
+| journey beats | `(dish_id, sequence)` |
+| dish names / families | `(dish_id, language, script, name)`, family `slug` |
+| association evidence | `(association_id, source_id, locator)` + partial unique on `(association_id) WHERE is_primary` |
+
+So an importer that derives a *different* uuid for a row the pilot
+already has does not silently duplicate it — it **hits a secondary unique
+constraint**. And `ON CONFLICT (id) DO NOTHING` would be the wrong
+answer twice over: it conceals a row whose contents disagree, and an
+untargeted `DO NOTHING` conceals the wrong collision.
+
+The importer therefore resolves the **actual identity** of every row it
+touches — a table-by-table identity map — and distinguishes three cases
+that are otherwise all "the row already exists":
+
+* the row is **equivalent** (same content) — leave it, do not rewrite;
+* the row is an **approved change** — update it, and record the update;
+* the row **conflicts** (same key, different content, not declared) —
+  refuse, and roll back.
+
+#### 4. The pilot's source ids ARE reproducible — VERIFIED BY COMPUTATION
+
+This is the finding that makes the whole exercise possible, and it was
+found by reverse-engineering rather than by reading.
+
+The pilot's source uuids are:
+
+```sql
+uuid_generate_v5('6f2a1b9c-4d3e-5f60-8a71-b2c3d4e5f607'::uuid, <bare source key>)
+```
+
+The namespace is written in the migration's own **P10 proof**
+(`db/migrations/gus-246-chongqing-hot-pot-depth.sql:580`), which asserts
+that every source row carries the derived id. The name is the bare key —
+`s01-difangzhi`, not `source:s01-difangzhi` and not the slug.
+
+Independently recomputed for all 21 pilot sources: **21/21 match** the
+literals in the migration. Codex had checked the same 21 by the same
+route and reached the same formula; the common namespaces (DNS, NIL, URL,
+OID) and eight alternative name forms were all tested and all failed.
+
+This is what lets a bundle regenerate the pilot's **exact** ids instead of
+creating a parallel set — and therefore what makes acceptance proof 2
+("the same row counts as gus-246..249") a statement about *identity*, not
+just about counts.
+
+#### 5. The pilot writes no `edit_history` rows — VERIFIED
+
+The proposal (A.4) says the importer writes one `edit_history` row per
+bundle apply. That is a **new** behaviour: `edit_history` has **no
+trigger**, and all four pilot migrations contain **zero** mentions of it.
+The table is written explicitly, by hand, by the migrations that choose
+to.
+
+So the importer's audit row is not "what the pilot did" — it is a new
+guarantee, and that is a good reason to be explicit about it. The row's
+shape is fixed by the table: `id`, `user_id` (nullable), `target_type`
+(not null), `target_id` (not null), `action` (not null), `diff` (jsonb,
+nullable), `comment`, `created_at`. The `action` vocabulary is fixed and
+small: `create`, `update`, `archive`, `restore`, `flag`, `review`.
+
+A bundle apply is `create` or `update` against the dish; the bundle's
+path, sha256, importer version, per-table deltas and approving PR belong
+in `diff` and `comment`.
+
+One caveat the pilot does not have to worry about: `edit_history.id` has
+a `uuid_generate_v4()` default, and **sequences and uuid defaults do not
+roll back cleanly** — a rolled-back import leaves a gap in the id space.
+That is harmless for uuids (they are not sequential), and it is recorded
+here so it is a decision rather than a surprise.
+
+#### 6. One transaction — but only over PostgreSQL
+
+The importer owns one transaction, and nothing inside it may commit early.
+The pilot's four migrations each end with an explicit `COMMIT`, so
+**the importer must not replay those files inside its own transaction**:
+a top-level `COMMIT` inside the importer's transaction would end it
+before the delta assertion ran. The bundle carries *data*; the schema
+changes stay in the migration chain.
+
+Checked and clean: no `CREATE INDEX CONCURRENTLY` (which cannot run inside
+a transaction), no `ALTER TYPE ... ADD VALUE`, no advisory lock, no
+`SET SESSION` in `gus-246`..`gus-249`. The importer will use
+transaction-scoped locks (`pg_advisory_xact_lock`) and `SET LOCAL` where
+it needs them, because **session**-scoped advisory locks survive a
+rollback and **session** settings can persist on a pooled connection.
+
+And the honest limit: the anatomy SVG is an object-store asset.
+PostgreSQL rollback cannot undo an object-store write, so the importer
+requires the asset to be **already present under an immutable key** and
+verifies it, rather than uploading inside the transaction. The atomicity
+claim is over the database.
+
+#### 7. The ledger's key changed — `bundle_sha256` is NOT the primary key
+
+The sketch above proposed `bundle_sha256` as the PK. That is wrong, and it
+looks right, which is why it was worth changing.
+
+With the hash as the key, "has this exact content ever been applied?" is
+one lookup. But the importer needs a different question: **is the
+database currently at this content?** Those are not the same question, and
+the hash-keyed ledger answers the wrong one:
+
+* **A → B → A.** Apply A, edit to B and apply, revert to A. A hash-keyed
+  ledger says "already applied, no-op" while the database is at B — and
+  the revert silently never happens. This is the case that matters most,
+  because it is exactly what the acceptance proofs are about.
+* **The same bytes, a different result.** After a fix to the importer, the
+  same file should re-apply and produce *different* rows. A hash primary
+  key refuses to record that second apply at all: the INSERT fails on the
+  duplicate key.
+
+So the shipped ledger has a **surrogate `id uuid` primary key** — one row
+per APPLY — with `bundle_sha256` as an ordinary indexed column, plus:
+
+* `bundle_key` — the bundle's identity **across edits**; it does not
+  change when the content does. This is what "current state" is keyed on.
+* `superseded_by` — links an older apply to its replacement, without
+  deleting anything and without a cascade.
+* a partial index on `bundle_key WHERE superseded_by IS NULL` — the
+  current apply for a bundle key.
+* `dish_id` — nullable, and deliberately **not** a foreign key.
+  `dishes.slug` is mutable and a renamed or merged dish must not stop the
+  audit trail from recording history.
+
+The importer's own decision procedure follows from this: "is this a
+no-op?" is decided by computing the **dry-run delta against the current
+state** and checking that every count is zero — not by looking up the
+hash. `row_deltas` records what an apply *did*; it is not that test.
+
+This is shipped in PR #384 (`db/migrations/0073_bundles_applied_ledger.sql`).
+
+#### 8. What is still open
+
+* **The Chongqing fixture is not yet a bundle.** The pilot directory holds
+  174 files in several shapes, and they disagree with each other: the
+  builder output has 20 sources and 5 chapters, the verified record has
+  19 sources and 9 chapters, the review assembly has 28 culture items,
+  and the *curated* rows hold 8 culture rows and 5 venues where the
+  applied pilot has **7** and **4**. Taking the curated rows at face value
+  already breaks parity. A **conversion** step is needed, and it must be
+  deterministic: run twice from the same inputs, byte-identical, same
+  sha256.
+* **The `edit_history` actor.** `user_id` is nullable and the current
+  Drizzle model carries no foreign key, but the historical baseline
+  added one. A synthetic actor must not violate whatever the live catalog
+  actually enforces. This is a catalog check, not a guess.
+* **Bundle identity through a slug rename.** `bundle_key` is stable across
+  edits; `dish_slug` is not. A renamed dish must not orphan its history.
+* **Omission semantics.** "The bundle describes the whole depth record"
+  and "a row the bundle does not mention is left alone" are in tension:
+  if omissions leave rows untouched, replaying A cannot undo rows
+  introduced by B. Ownership and retirement must be defined before the
+  importer can claim to be idempotent in the A → B → A case.
 
 ---
 
