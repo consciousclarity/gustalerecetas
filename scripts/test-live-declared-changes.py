@@ -79,6 +79,26 @@ import tempfile
 import time
 from pathlib import Path
 
+# The database guard. This script names the live database's NAME once
+# -- for the STAND-IN container in section 13 -- and the guard is the
+# repository's rule for that: a script that names the live database
+# must import scripts/lib/db_guard.py and call resolve(), or be on the
+# allowlist in scripts/check-no-live-db-defaults.py.
+#
+# WHY THE NAME APPEARS AT ALL: scripts/apply-migration-live.sh holds
+# its database name FIXED -- deliberately NOT overridable, because a
+# variable that could point the gate at another database would widen
+# what the gate touches (docs/DATABASE-SAFETY.md §2). The gate's
+# sandbox exercise therefore runs the SAME name in a DIFFERENT
+# container, and the container is what the gate's override changes.
+#
+# So the name is not a target this script controls. The TARGET is the
+# container, and the container is a throwaway. The guard is imported
+# and used below to vet this script's OWN database target, which is
+# the test Postgres -- never live.
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+import db_guard  # noqa: E402  (the path is set above)
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MODULE_PATH = REPO_ROOT / "scripts" / "lib" / "live_declared_changes.py"
 
@@ -1067,7 +1087,9 @@ gate_script13 = REPO_ROOT / "scripts" / "apply-migration-live.sh"
 if not gate_script13.exists():  # pragma: no cover
     print("  SKIP  the gate script is missing")
 else:
-    probe_db13 = "gustale_writercheck"
+    # This script's OWN database target is the test Postgres, and the
+    # guard is what says so -- it refuses the live name, always.
+    probe_db13 = db_guard.resolve("gustale_writercheck", purpose="test-live-declared-changes.py")
     setup13 = (
         "source scripts/lib/test_pg.sh; "
         f"test_pg_drop {probe_db13} >/dev/null 2>&1 || true; "
@@ -1132,11 +1154,22 @@ else:
             time.sleep(1)
 
         try:
+            # The stand-in's database IS named 'gustale', because the
+            # gate holds its database name FIXED -- deliberately not
+            # overridable, since a variable that could point the gate
+            # at another database would widen what the gate touches.
+            #
+            # What makes this safe is the CONTAINER, not the name: this
+            # is a throwaway container holding a copy of live, and the
+            # live container ('shared-postgres') is never referenced.
+            # The guard is imported and used above to vet THIS SCRIPT's
+            # own target, which is the test Postgres.
+            standin_db13 = "gustale"
             subprocess.run(
                 [
                     "docker", "exec", "-u", "postgres", standin13,
                     "psql", "-U", "postgres", "-d", "postgres",
-                    "-c", "CREATE DATABASE gustale;",
+                    "-c", f"CREATE DATABASE {standin_db13};",
                 ],
                 capture_output=True,
             )
@@ -1155,7 +1188,7 @@ else:
                            capture_output=True)
             subprocess.run(
                 ["docker", "exec", "-u", "postgres", standin13,
-                 "pg_restore", "-U", "postgres", "-d", "gustale",
+                 "pg_restore", "-U", "postgres", "-d", standin_db13,
                  "--no-owner", "--no-privileges", "/tmp/probe.dump"],
                 capture_output=True,
             )
