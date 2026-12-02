@@ -80,10 +80,21 @@ def migrations_on_disk(migrations_dir: Path | None = None) -> set[str]:
 
 
 def check_order(entries: list[tuple[str, str]]) -> list[str]:
-    """The phases must run in order and not interleave."""
+    """The phases must run in order and not interleave.
+
+    Interleaving is checked on EVERY entry, not on the first appearance
+    of each phase. `schema -> data -> schema` is an interleaving: the
+    runners regroup the entries by phase, so the order the manifest
+    declares is not the order the runners apply.
+    """
     problems: list[str] = []
     seen: list[str] = []
-    for _, phase in entries:
+    for file, phase in entries:
+        if seen and seen[-1] != phase and phase in seen:
+            problems.append(
+                f"  {file} is phase {phase}, but the manifest already left "
+                f"the {phase} phase for {seen[-1]} -- the phases interleave"
+            )
         if not seen or seen[-1] != phase:
             if phase not in seen:
                 seen.append(phase)
@@ -159,6 +170,102 @@ def check_against_chain(
     return problems
 
 
+def scan_consumer(text: str) -> set[str]:
+    """Every migration path a consumer actually applies.
+
+    A consumer names a migration in one of two ways:
+
+      - a literal:  `psql -f db/migrations/0064_....sql`
+      - a variable: `MIGRATION_0064=db/migrations/0064_....sql` and
+                     later `run_pg -f - < "$MIGRATION_0064"`
+
+    Both are collected. The variable form is resolved first so that the
+    `run_pg` line can be read as the file it names.
+    """
+    var_paths: dict[str, str] = {}
+    for match in re.finditer(
+        r'([A-Z0-9_]+)=["\']?(db/migrations/[A-Za-z0-9_.-]+\.sql)["\']?\s*$', text, re.M
+    ):
+        var_paths[match.group(1)] = match.group(2)
+
+    found: set[str] = set()
+
+    # Literal paths, however they are spelled: `psql -f <path>`,
+    # `run_pg -f - < <path>`, `run_pg -f <path>`.
+    for match in re.finditer(r"db/migrations/[A-Za-z0-9_.-]+\.sql", text):
+        found.add(match.group(0))
+
+    # Variables that are defined but never used are still "applied by
+    # this consumer" -- the definition IS the consumer's promise.
+    for path in var_paths.values():
+        found.add(path)
+
+    return found
+
+
+def check_consumers(
+    entries: list[tuple[str, str]], repo: Path | None = None
+) -> list[str]:
+    """Every migration must be applied by EVERY consumer.
+
+    THIS IS THE CHECK THAT MATTERS.
+
+    The `schema` and `data` phases are applied BY THE MANIFEST: each
+    consumer reads them out of it and applies them as a batch. Their
+    paths therefore do not appear literally in the consumer files, and
+    there is nothing to check for them.
+
+    The `chain` phase is different. Those migrations are applied one at
+    a time with their own proofs between them, so each consumer names
+    them explicitly. That is the one place where the list still exists
+    in more than one place -- and it is exactly the place where the
+    original bug lived: `0064_reconcile_the_ledger.sql` was merged into
+    main and was in NEITHER the old lists NOR any consumer, so it was
+    never applied anywhere.
+
+    So a chain migration that no consumer applies is a migration that
+    passes every other check and never runs. That is the hole this
+    check closes.
+    """
+    problems: list[str] = []
+    base = repo if repo is not None else REPO
+
+    consumers = {
+        "the CI workflow": base / ".github" / "workflows" / "ci.yml",
+        "the nightly chain script": base / "scripts" / "ci-migration-chain.sh",
+        "the local reproduction": base / "scripts" / "repro-ci-db.sh",
+    }
+
+    # Only the chain phase is named in the consumer files.
+    chain_files = {file for file, phase in entries if phase == "chain"}
+    all_files = {file for file, _ in entries}
+
+    for label, path in consumers.items():
+        if not path.exists():
+            problems.append(f"  {label} is missing ({path}) -- cannot check it")
+            continue
+
+        applied = scan_consumer(path.read_text())
+
+        # A chain migration in the manifest that this consumer never
+        # applies. This is the check that would have caught 0064.
+        for file in sorted(chain_files - applied):
+            problems.append(
+                f"  {file} is in the manifest but {label} never applies it "
+                f"-- it would never run"
+            )
+
+        # A migration this consumer applies that the manifest does not
+        # list at all.
+        for file in sorted(applied - all_files):
+            if file.endswith(".sql"):
+                problems.append(
+                    f"  {label} applies {file}, which is NOT in the manifest"
+                )
+
+    return problems
+
+
 def collect_problems(
     repo: Path, entries: list[tuple[str, str]], chain: Path | None = None
 ) -> list[str]:
@@ -169,6 +276,15 @@ def collect_problems(
     missing = [file for file, _ in entries if not (repo / file).exists()]
     for file in missing:
         problems.append(f"  the manifest names {file}, which does not exist")
+
+    # 1b. every entry names a MIGRATION: a .sql file under db/migrations/
+    for file, _ in entries:
+        if not file.startswith("db/migrations/"):
+            problems.append(
+                f"  {file} is not a migration -- it must be under db/migrations/"
+            )
+        elif not file.endswith(".sql"):
+            problems.append(f"  {file} is not a .sql file")
 
     # 2. every migration on disk is in the manifest
     on_disk = migrations_on_disk(repo / "db" / "migrations")
@@ -191,6 +307,9 @@ def collect_problems(
 
     # 5. the order is the chain script's order
     problems += check_against_chain(entries, chain)
+
+    # 6. every consumer applies every migration
+    problems += check_consumers(entries, repo)
 
     return problems
 

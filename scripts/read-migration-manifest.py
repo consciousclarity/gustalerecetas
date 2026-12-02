@@ -76,7 +76,15 @@ def parse_manifest(text: str) -> list[tuple[str, str]]:
 
         if line.startswith("[["):
             close()
-            name = line[2:].strip().rstrip("]").strip()
+            # The table header must be EXACTLY `[[migration]]`. A
+            # truncated `[[migration` is a malformed manifest, and a
+            # parser that accepts it would silently read a list that is
+            # not the list that was written.
+            if not line.endswith("]]"):
+                raise ManifestError(
+                    f"line {lineno}: '{line}' is not a closed [[...]] table header"
+                )
+            name = line[2:-2].strip()
             if name != "migration":
                 raise ManifestError(
                     f"line {lineno}: unknown table [[{name}]]; "
