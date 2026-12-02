@@ -90,3 +90,23 @@ a27c1bc862f2cd93e5851bcaa891488d4a9037d9fe0acd003a3125c2eebd953a  dish_journey_m
 0010fb73b2394b5bff714cb53503c7d6a463a86a8d6a0f2f3bbc02fc3ba3ac60  dish_place_associations +3
 0010fb73b2394b5bff714cb53503c7d6a463a86a8d6a0f2f3bbc02fc3ba3ac60  association_sources +6
 0010fb73b2394b5bff714cb53503c7d6a463a86a8d6a0f2f3bbc02fc3ba3ac60  association_review_log +3
+
+# 0073 -- the bundle ledger, `public.gus_bundles_applied`.
+#
+# The delta is +0, and that is the whole point of the line. The
+# migration CREATES the table, so the table does not exist in the
+# BEFORE snapshot and counts as ZERO; after the migration it exists and
+# still holds ZERO rows. So the count does not change, and the delta is
+# zero.
+#
+# It still has to be DECLARED. A table that is not declared may not
+# change count at all -- and a table that did not exist before is not
+# "unchanged", it is a table that appeared. The gate's rule is that a
+# migration which CREATES a table declares it, with the number of rows
+# it creates; here that number is zero.
+#
+# The counts were MEASURED, not guessed: the migration was applied to a
+# copy of live on the dedicated test Postgres, and the counts were read
+# before and after. Before: the table did not exist. After: it exists,
+# with 0 rows. Every other table was unchanged.
+6fc174eb95e968ac55b1cfc3eba415af90053791c747f4da4f948fe463ee9d43  gus_bundles_applied +0
