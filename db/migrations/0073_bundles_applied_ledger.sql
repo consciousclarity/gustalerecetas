@@ -54,14 +54,31 @@
 -- So the key is a surrogate `id`, one row per APPLY, and the content
 -- hash is an ordinary indexed column. The importer decides "is this a
 -- no-op?" by computing the dry-run delta against the CURRENT state and
--- checking that every count is zero -- which is the only sound test,
+-- checking that the KEYED diff is empty -- which is the only sound test,
 -- and which needs no ledger at all.
+--
+-- "KEYED DIFF", NOT "COUNTS". A row COUNT is not the test. An apply can
+-- change rows without changing any count: `gus-248` updates a dish's
+-- fields, names and family link, and `gus-249` updates geography and
+-- withdraws associations -- and NEITHER adds or removes a row. A
+-- `updated_at` bump alone is the same shape. So the dry run computes,
+-- for every table the bundle touches, the set of NATURAL KEYS it intends
+-- to insert, update or delete, with the before and after values of the
+-- MANAGED columns. The counts are kept only as a human-readable SUMMARY
+-- in `row_deltas`; they are never the assertion.
 --
 -- `bundle_key` is the bundle's identity across edits: it does not
 -- change when the content does. The importer uses it to find the
 -- bundle's previous applies, and `superseded_by` records that a later
 -- apply replaced this one. "The current state of this bundle" is the
 -- latest non-superseded successful apply for its `bundle_key`.
+--
+-- THE DIRECTION OF `superseded_by` IS OLD -> NEW. The OLDER row's
+-- `superseded_by` holds the NEWER row's `id`; the newer row's is NULL.
+-- That is what makes `WHERE superseded_by IS NULL` mean "the current
+-- apply", which is the index this table ships with. The older row
+-- points FORWARD at its replacement; it does not name the apply it
+-- replaced.
 --
 -- THE DISH
 -- --------
@@ -249,12 +266,15 @@ CREATE TABLE IF NOT EXISTS public.gus_bundles_applied (
   -- updated and deleted rows. This is a SUMMARY, and it is NOT the
   -- idempotence test -- a correct re-apply produces zero deltas, which
   -- would not match the first apply's counts. The importer decides
-  -- "is this a no-op?" by computing the dry-run delta against the
-  -- CURRENT state, not by comparing this column.
+  -- "is this a no-op?" by computing the KEYED dry-run diff against the
+  -- CURRENT state, not by comparing this column. A COUNT is not enough:
+  -- an apply can rewrite rows without changing any count.
   row_deltas jsonb NOT NULL DEFAULT '{}'::jsonb,
 
-  -- The apply this one superseded, when a later apply of the same
-  -- `bundle_key` replaced it. NULL for the latest apply.
+  -- The apply that REPLACED this one, when a later apply of the same
+  -- `bundle_key` took over. The pointer runs OLD -> NEW: this row holds
+  -- the newer apply's `id`, and the newest apply holds NULL. NULL for
+  -- the latest apply.
   superseded_by uuid
 );
 

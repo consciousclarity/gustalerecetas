@@ -2892,11 +2892,14 @@ export const bundlesApplied = pgTable(
     // inserted/updated/deleted counts. This is a SUMMARY and it is NOT
     // the idempotence test -- a correct re-apply produces zero deltas,
     // which would not match the first apply's counts. The importer
-    // decides "is this a no-op?" by computing the dry-run delta against
-    // the CURRENT state.
+    // decides "is this a no-op?" by computing the KEYED dry-run diff
+    // against the CURRENT state. A COUNT is not enough: an apply can
+    // rewrite rows without changing any count.
     rowDeltas: jsonb("row_deltas").notNull().default(sql`'{}'::jsonb`),
-    // The apply this one superseded, when a later apply of the same
-    // `bundle_key` replaced it. NULL for the latest apply.
+    // The apply that REPLACED this one, when a later apply of the same
+    // `bundle_key` took over. The pointer runs OLD -> NEW: this row
+    // holds the newer apply's `id`, and the newest apply holds NULL.
+    // NULL for the latest apply.
     supersededBy: uuid("superseded_by"),
   },
   (t) => ({

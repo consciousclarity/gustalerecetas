@@ -28,7 +28,7 @@
 -- APPLIED. The file was applied on 2026-12-02 and has not been edited
 -- since, so the applied file and the repository's file are the same bytes:
 --
---   81c03db19bb2a46bed10767a0c72fbdd4864b242eca10abe7f710fb815101c45
+--   2047743a409068781ada25fd872aa89fb19d3aa3e83379dc205f9044bc3c20e0
 --
 -- The same digest is what `scripts/live-declared-changes.txt` binds to
 -- the migration, and what the live gate printed as "its sha256" when it
@@ -42,7 +42,7 @@ INSERT INTO public.gus_migrations_applied (name, applied_at, applied_by, sha256,
 VALUES
   ('0073_bundles_applied_ledger',
    now(), 'Hermes',
-   '81c03db19bb2a46bed10767a0c72fbdd4864b242eca10abe7f710fb815101c45',
+   '2047743a409068781ada25fd872aa89fb19d3aa3e83379dc205f9044bc3c20e0',
    'LEDGER ROW for the applied migration 0073_bundles_applied_ledger; the migration itself writes no ledger row (docs/RULES.md Rule 1a); sha256 is the file as applied; receipt docs/MIGRATION-RECEIPT-0073.md')
 ON CONFLICT (name) DO NOTHING;
 
@@ -60,7 +60,7 @@ BEGIN
   SELECT count(*) INTO v_ledger FROM public.gus_migrations_applied;
   SELECT count(*) INTO v_row FROM public.gus_migrations_applied
    WHERE name = '0073_bundles_applied_ledger'
-     AND sha256 = '81c03db19bb2a46bed10767a0c72fbdd4864b242eca10abe7f710fb815101c45';
+     AND sha256 = '2047743a409068781ada25fd872aa89fb19d3aa3e83379dc205f9044bc3c20e0';
   SELECT sha256 INTO v_sha FROM public.gus_migrations_applied
    WHERE name = '0073_bundles_applied_ledger';
 
