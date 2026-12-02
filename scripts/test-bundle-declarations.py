@@ -256,17 +256,44 @@ declarations_file = REPO_ROOT / "scripts" / "live-declared-changes.txt"
 if declarations_file.exists():
     text = declarations_file.read_text(encoding="utf-8")
 
-    # The SQL-only parser must still parse the checked-in file with no
-    # complaint: it holds no bundle lines.
-    sql_decls = ldc.parse_declarations(text)
+    # The checked-in file now holds BUNDLE lines, because the importer
+    # has shipped and the canonical Chongqing bundle is bound. So the
+    # SQL-only parser must REFUSE the file -- a bundle line cannot
+    # authorize a migration -- and that refusal must name the line.
+    sql_refused = False
+    sql_refusal = ""
+    try:
+        ldc.parse_declarations(text)
+    except ldc.DeclarationError as exc:
+        sql_refused = True
+        sql_refusal = str(exc)
     check(
-        len(sql_decls) > 0,
-        "the checked-in declaration file still parses as SQL declarations",
+        sql_refused,
+        "the SQL-only parser REFUSES the checked-in file, because it now "
+        "holds a bundle line",
+    )
+    check(
+        "bundle" in sql_refusal.lower(),
+        "the refusal names the bundle line that caused it",
     )
 
     # The whole-file parser must give the SAME SQL declarations, in the
-    # same order, with the same values.
+    # same order, with the same values -- the bundle lines must not
+    # disturb the SQL ones.
     all_decls = ldc.parse_all_declarations(text)
+
+    # The SQL declarations are the ones the file holds WITHOUT the
+    # bundle lines, so they are read from the file with the bundle
+    # lines removed.
+    sql_only_text = "\n".join(
+        line for line in text.splitlines() if not line.startswith("bundle:")
+    )
+    sql_decls = ldc.parse_declarations(sql_only_text)
+    check(
+        len(sql_decls) > 0,
+        "the file's SQL declarations still parse as SQL declarations",
+    )
+
     sql_from_all = [d for d in all_decls if isinstance(d, ldc.Declaration)]
     check(
         sql_from_all == sql_decls,
@@ -295,11 +322,31 @@ if declarations_file.exists():
         "0073's declaration is present: gus_bundles_applied +0",
     )
 
-    # The file must hold NO bundle lines yet -- the importer has not
-    # shipped, and a bundle line would authorize nothing.
+    # The importer has shipped, so the file MAY hold bundle lines --
+    # and the canonical bundle IS bound. The bundle declarations must
+    # be found by their own digest, and the SQL declarations must not
+    # be reachable through a bundle's digest.
+    bundle_decls = [d for d in all_decls if isinstance(d, ldc.BundleDeclaration)]
     check(
-        not [d for d in all_decls if isinstance(d, ldc.BundleDeclaration)],
-        "the checked-in file holds no bundle declarations yet",
+        len(bundle_decls) > 0,
+        "the checked-in file holds the canonical bundle's binding",
+    )
+    for decl in bundle_decls:
+        check(
+            len(decl.bundle_sha256) == 64,
+            f"the bundle binding's digest is 64 characters: {decl.bundle_sha256[:12]}...",
+        )
+        found = ldc.bundle_declarations_for(all_decls, decl.bundle_sha256)
+        check(
+            found.get(decl.table) == decl.delta,
+            f"the bundle binding for {decl.table} is found by its own digest",
+        )
+
+    # A bundle's digest must NOT resolve to a SQL declaration: the two
+    # kinds must not satisfy each other in the checked-in file either.
+    check(
+        not ldc.declarations_for(all_decls, bundle_decls[0].bundle_sha256),
+        "a bundle's digest resolves to NO SQL declaration",
     )
 else:  # pragma: no cover
     print("  SKIP  scripts/live-declared-changes.txt is missing")
