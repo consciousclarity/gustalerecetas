@@ -289,7 +289,7 @@ if declarations_file.exists():
 
     # The 0073 declaration must be present -- it is the one that lets
     # the bundle-ledger migration be applied to live.
-    LEDGER_SHA = "6fc174eb95e968ac55b1cfc3eba415af90053791c747f4da4f948fe463ee9d43"
+    LEDGER_SHA = "81c03db19bb2a46bed10767a0c72fbdd4864b242eca10abe7f710fb815101c45"
     check(
         ldc.declarations_for(all_decls, LEDGER_SHA) == {"gus_bundles_applied": 0},
         "0073's declaration is present: gus_bundles_applied +0",

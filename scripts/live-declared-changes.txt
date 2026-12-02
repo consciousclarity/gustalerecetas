@@ -109,4 +109,4 @@ a27c1bc862f2cd93e5851bcaa891488d4a9037d9fe0acd003a3125c2eebd953a  dish_journey_m
 # copy of live on the dedicated test Postgres, and the counts were read
 # before and after. Before: the table did not exist. After: it exists,
 # with 0 rows. Every other table was unchanged.
-6fc174eb95e968ac55b1cfc3eba415af90053791c747f4da4f948fe463ee9d43  gus_bundles_applied +0
+81c03db19bb2a46bed10767a0c72fbdd4864b242eca10abe7f710fb815101c45  gus_bundles_applied +0
