@@ -21,6 +21,19 @@ Three questions, all answered WITHOUT a database:
      the sha256 of the migration file that is allowed to make that
      change. A migration with no declarations may change NOTHING.
 
+     The file holds TWO KINDS of binding, and they are kept apart by
+     TYPE, not by convention:
+
+       <64 hex>          <table> <delta>   # a SQL MIGRATION
+       bundle:<64 hex>   <table> <delta>   # a data BUNDLE
+
+     `parse_declarations` reads the MIGRATION kind and REFUSES a bundle
+     line; `parse_all_declarations` reads either. The lookups filter on
+     the type, so a bundle declaration can never authorize a SQL
+     migration and a SQL declaration can never authorize a bundle --
+     not even when the two digests are byte-for-byte identical. See
+     `docs/reviews/2026-12-02-gate-bundle-binding-review-codex.md`.
+
   2. `splice_transaction` -- may the gate wrap this migration in its
      own transaction?
      The gate must run the migration AND the count check in ONE
@@ -96,8 +109,48 @@ _TABLE_RE = re.compile(r"^[a-z_][a-z0-9_]*$")
 #: A sha256: 64 lowercase hex characters.
 _SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 
+#: The BUNDLE binding prefix.
+#:
+#: A bundle is DATA -- a YAML file -- and not a SQL migration file. It is
+#: authorized by a declaration of its own, bound to the sha256 of its
+#: bytes, and that binding is a DIFFERENT KIND of binding from the one
+#: that authorizes a migration.
+#:
+#: The two kinds must not be able to satisfy each other. A bundle
+#: declaration must never authorize a SQL migration, and a SQL
+#: declaration must never authorize a bundle.
+#:
+#: The prefix is sound because the two grammars are DISJOINT. A sha256
+#: is 64 characters drawn from [0-9a-f]; the prefix contains a colon,
+#: which is not in that alphabet. No sequence of bytes can hash to a
+#: digest that begins with "bundle:", so a migration's digest can never
+#: be mistaken for a bundle's -- not even when the two digests are
+#: byte-for-byte identical.
+_BUNDLE_PREFIX = "bundle:"
+
+#: A bundle's sha256: the prefix, then 64 lowercase hex characters.
+#:
+#: The WHOLE first field is matched, so "bundle:" followed by junk,
+#: or "bundle:bundle:<hex>", or "bundle: <hex>" with a space, are all
+#: refused.
+_BUNDLE_SHA_RE = re.compile(r"^bundle:[0-9a-f]{64}$")
+
 #: A delta: a SIGNED integer. The sign is mandatory.
 _DELTA_RE = re.compile(r"^[+-][0-9]+$")
+
+#: The largest delta the parser will accept.
+#:
+#: The gate's count check narrows `bigint` counts to `integer` when it
+#: compares them, so a delta that cannot fit in an `integer` is a
+#: delta that cannot be checked. It is refused at the parse, which is
+#: where every other field is refused, rather than at the comparison,
+#: where it would be a surprise.
+#:
+#: It also keeps `int()` inside Python's integer-string conversion
+#: limit, so an oversized digit string raises `DeclarationError` here
+#: instead of a bare `ValueError` that would escape the gate's
+#: `DECLARATIONS_REFUSED` handling.
+_MAX_DELTA = 2**31 - 1
 
 #: A REAL transaction BEGIN: the word alone on a line, optionally
 #: `TRANSACTION`, optionally with a semicolon.
@@ -183,6 +236,48 @@ class Declaration:
         return f"{self.sha256} {self.table} {self.delta:+d}"
 
 
+@dataclass(frozen=True)
+class BundleDeclaration:
+    """One declared change: a table, a delta, and the BUNDLE it binds to.
+
+    This is a SEPARATE type from `Declaration`, and it does not inherit
+    from it. That is deliberate, and it is the strongest guarantee the
+    module offers that the two kinds of binding cannot satisfy each
+    other:
+
+      * a lookup that asks for a migration's declarations filters on
+        `isinstance(d, Declaration)`, so a `BundleDeclaration` is not
+        returned, whatever its digest;
+      * a lookup that asks for a bundle's declarations filters on
+        `isinstance(d, BundleDeclaration)`, so a `Declaration` is not
+        returned.
+
+    The digest attribute is named `bundle_sha256`, NOT `sha256`. A
+    leftover `declaration.sha256` on a bundle object raises
+    `AttributeError` instead of quietly returning the wrong thing --
+    and `declaration.bundle_sha256` on a SQL declaration raises the same
+    way. The two attribute names do not overlap, so no code can read
+    one kind's digest off the other kind's object.
+
+    `sha256` (the bare digest) is kept as a derived, read-only property
+    so that code which only wants to compare digests does not have to
+    care which kind it is holding -- but the LOOKUPS never use it.
+    """
+
+    bundle_sha256: str
+    table: str
+    delta: int
+
+    @property
+    def sha256(self) -> str:
+        """The bare digest. NOT for lookups -- see the class docstring."""
+        return self.bundle_sha256
+
+    def line(self) -> str:
+        """The declaration as it is written in the file, prefix intact."""
+        return f"{_BUNDLE_PREFIX}{self.bundle_sha256} {self.table} {self.delta:+d}"
+
+
 def file_sha256(path: Path) -> str:
     """The sha256 of a file's raw bytes."""
     digest = hashlib.sha256()
@@ -228,7 +323,7 @@ def strip_sql_comments(text: str) -> str:
 
 
 def parse_declarations(text: str) -> list[Declaration]:
-    """Parse the declaration file's text into declarations.
+    """Parse the declaration file's text into MIGRATION declarations.
 
     Every field is validated here, before any of it reaches SQL. The
     table name must be a bare identifier, the sha must be 64 hex
@@ -236,6 +331,13 @@ def parse_declarations(text: str) -> list[Declaration]:
     (sha, table) pair may not appear twice.
 
     Raises `DeclarationError` with a message naming the offending line.
+
+    A line that declares a BUNDLE (`bundle:<sha256> <table> <delta>`)
+    is NOT a migration declaration, and this function REFUSES it. That
+    refusal is what keeps the two kinds of binding apart: the SQL gate
+    asks this function for a migration's declarations, and a bundle
+    line is not one of them. Use `parse_all_declarations` to read a
+    file that may hold either kind.
     """
     declarations: list[Declaration] = []
     seen: set[tuple[str, str]] = set()
@@ -252,6 +354,13 @@ def parse_declarations(text: str) -> list[Declaration]:
             )
         sha, table, delta_text = fields
 
+        if sha.startswith(_BUNDLE_PREFIX):
+            raise DeclarationError(
+                f"line {number}: {sha!r} declares a BUNDLE, not a SQL "
+                f"migration. A bundle declaration cannot authorize a "
+                f"migration. This gate applies SQL migrations only; use "
+                f"scripts/gustale-import for bundles."
+            )
         if not _SHA_RE.match(sha):
             raise DeclarationError(
                 f"line {number}: {sha!r} is not a sha256 (64 hex characters)."
@@ -261,12 +370,7 @@ def parse_declarations(text: str) -> list[Declaration]:
                 f"line {number}: {table!r} is not a table name "
                 f"(lowercase letters, digits and underscore, starting with a letter)."
             )
-        if not _DELTA_RE.match(delta_text):
-            raise DeclarationError(
-                f"line {number}: {delta_text!r} is not a delta. A delta is a "
-                f"SIGNED integer -- '+21', '-1', '+0'. There is no "
-                f"'from A to B' form and no range: both weaken the check."
-            )
+        delta = _parse_delta(delta_text, number)
 
         key = (sha, table)
         if key in seen:
@@ -276,19 +380,151 @@ def parse_declarations(text: str) -> list[Declaration]:
             )
         seen.add(key)
 
-        declarations.append(Declaration(sha256=sha, table=table, delta=int(delta_text)))
+        declarations.append(Declaration(sha256=sha, table=table, delta=delta))
 
     return declarations
+
+
+def parse_all_declarations(text: str) -> list[Declaration | BundleDeclaration]:
+    """Parse the declaration file's text into declarations of EITHER kind.
+
+    The file holds two kinds of binding:
+
+        <64 hex>          <table> <delta>   # a SQL migration
+        bundle:<64 hex>   <table> <delta>   # a data bundle
+
+    Both are validated here, before any of it reaches SQL. A malformed
+    line of EITHER kind is refused loudly -- it is never skipped --
+    because the parser reads the whole file: one bad line would
+    otherwise poison the SQL gate for every other migration.
+
+    The returned objects are returned in FILE ORDER, and their types
+    distinguish the two kinds. A caller that wants only one kind must
+    filter on the type; `declarations_for` and
+    `bundle_declarations_for` do exactly that.
+
+    Raises `DeclarationError` with a message naming the offending line.
+    """
+    declarations: list[Declaration | BundleDeclaration] = []
+    seen: set[tuple[str, str, str]] = set()
+
+    for number, raw in enumerate(text.splitlines(), start=1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        fields = line.split()
+        if len(fields) != 3:
+            raise DeclarationError(
+                f"line {number}: a declaration is 'sha256 table delta' (or "
+                f"'bundle:sha256 table delta'), and this line has "
+                f"{len(fields)} field(s): {raw!r}"
+            )
+        sha, table, delta_text = fields
+
+        if sha.startswith(_BUNDLE_PREFIX):
+            if not _BUNDLE_SHA_RE.match(sha):
+                raise DeclarationError(
+                    f"line {number}: {sha!r} is not a bundle digest. A "
+                    f"bundle digest is 'bundle:' followed by exactly 64 "
+                    f"lowercase hex characters."
+                )
+            if not _TABLE_RE.match(table):
+                raise DeclarationError(
+                    f"line {number}: {table!r} is not a table name "
+                    f"(lowercase letters, digits and underscore, starting with a letter)."
+                )
+            delta = _parse_delta(delta_text, number)
+            digest = sha[len(_BUNDLE_PREFIX):]
+            key = ("bundle", digest, table)
+            if key in seen:
+                raise DeclarationError(
+                    f"line {number}: {table} is declared twice for the same "
+                    f"bundle. A bundle may declare each table once."
+                )
+            seen.add(key)
+            declarations.append(
+                BundleDeclaration(bundle_sha256=digest, table=table, delta=delta)
+            )
+            continue
+
+        if not _SHA_RE.match(sha):
+            raise DeclarationError(
+                f"line {number}: {sha!r} is not a sha256 (64 hex characters)."
+            )
+        if not _TABLE_RE.match(table):
+            raise DeclarationError(
+                f"line {number}: {table!r} is not a table name "
+                f"(lowercase letters, digits and underscore, starting with a letter)."
+            )
+        delta = _parse_delta(delta_text, number)
+
+        key = ("migration", sha, table)
+        if key in seen:
+            raise DeclarationError(
+                f"line {number}: {table} is declared twice for the same "
+                f"migration. A migration may declare each table once."
+            )
+        seen.add(key)
+
+        declarations.append(Declaration(sha256=sha, table=table, delta=delta))
+
+    return declarations
+
+
+def _parse_delta(delta_text: str, number: int) -> int:
+    """Parse one delta field, or raise `DeclarationError` naming the line."""
+    if not _DELTA_RE.match(delta_text):
+        raise DeclarationError(
+            f"line {number}: {delta_text!r} is not a delta. A delta is a "
+            f"SIGNED integer -- '+21', '-1', '+0'. There is no "
+            f"'from A to B' form and no range: both weaken the check."
+        )
+    delta = int(delta_text)
+    if abs(delta) > _MAX_DELTA:
+        raise DeclarationError(
+            f"line {number}: {delta_text!r} is out of range. A delta must fit "
+            f"in a 32-bit signed integer, because the gate's count check "
+            f"compares it against a row count read as an integer."
+        )
+    return delta
 
 
 def declarations_for(
     declarations: list[Declaration], sha: str
 ) -> dict[str, int]:
-    """The declared deltas for one migration, keyed by table.
+    """The declared deltas for one MIGRATION, keyed by table.
 
     A table that is NOT declared here may not change count at all.
+
+    Only `Declaration` objects are considered. A `BundleDeclaration` is
+    a different KIND of binding and is never returned here, so a bundle
+    declaration cannot authorize a migration -- not even when the two
+    digests are byte-for-byte identical.
     """
-    return {d.table: d.delta for d in declarations if d.sha256 == sha}
+    return {
+        d.table: d.delta
+        for d in declarations
+        if isinstance(d, Declaration) and d.sha256 == sha
+    }
+
+
+def bundle_declarations_for(
+    declarations: list[Declaration | BundleDeclaration], bundle_sha256: str
+) -> dict[str, int]:
+    """The declared deltas for one BUNDLE, keyed by table.
+
+    The mirror image of `declarations_for`. Only `BundleDeclaration`
+    objects are considered, so a SQL migration's declaration cannot
+    authorize a bundle -- not even when the two digests are
+    byte-for-byte identical.
+
+    The digest is the BARE hex digest, without the `bundle:` prefix.
+    """
+    return {
+        d.table: d.delta
+        for d in declarations
+        if isinstance(d, BundleDeclaration) and d.bundle_sha256 == bundle_sha256
+    }
 
 
 def _transaction_control_lines(code: str) -> list[tuple[int, str]]:
@@ -772,8 +1008,35 @@ def build_counts_snapshot_sql() -> str:
 
     The result is ONE row, ONE jsonb column, so `\\gset` puts it in a
     psql variable named `gus_counts`.
+
+    WHY THE COALESCE IS NOT OPTIONAL
+    --------------------------------
+    `jsonb_object_agg` over ZERO rows returns NULL, not `{}`. And
+    `\\gset` stores whatever the value is -- so the psql variable would
+    hold the four characters `NULL`, and the check's call
+
+        SELECT pg_temp.gus_count_check(:'gus_counts');
+
+    would substitute an UNQUOTED `NULL` into the statement, which is a
+    syntax error, not a count check. The gate would fail with an
+    opaque `syntax error at or near ":"` that names neither the
+    database nor the cause.
+
+    The COALESCE turns the empty case into `{}`, so the variable always
+    holds a JSON object. The check then sees an empty before-map, and
+    the check's OWN guard (see `build_count_check_sql`) refuses it with
+    a message that says what is actually wrong.
+
+    This is not a theoretical case: the gate's OUTER snapshot already
+    refuses an empty database ("A gate that counted nothing checks
+    nothing"), but that refusal happens AFTER this snapshot has already
+    been composed -- so without the COALESCE the two disagree about
+    what an empty database means, and the inner one wins by crashing.
     """
-    return "SELECT " + _COUNTS_EXPR + " AS gus_counts\n\\gset\n"
+    return (
+        "SELECT coalesce(" + _COUNTS_EXPR + ", '{}'::jsonb) AS gus_counts\n"
+        "\\gset\n"
+    )
 
 
 def build_count_check_sql(declared: dict[str, int]) -> str:
@@ -845,6 +1108,25 @@ DECLARE
 BEGIN
   -- The counts AFTER the migration's body.
   v_after := {_COUNTS_EXPR};
+
+  -- THE BEFORE COUNTS MUST NOT BE EMPTY.
+  --
+  -- An empty before-map means the snapshot captured nothing, so the
+  -- check has nothing to compare against -- and a comparison against
+  -- nothing passes everything. That is a check that always says yes.
+  --
+  -- This is reachable: `jsonb_object_agg` over zero tables is NULL,
+  -- and the snapshot's COALESCE turns that into an empty JSON object.
+  -- So an empty before-map means the database had no countable public
+  -- tables when the migration began. That is refused here, with the
+  -- reason named, rather than being allowed to pass as "nothing
+  -- changed".
+  IF p_before IS NULL
+     OR jsonb_typeof(p_before) <> 'object'
+     OR (SELECT count(*) FROM jsonb_object_keys(p_before)) = 0 THEN
+    RAISE EXCEPTION
+      'the count check has no BEFORE counts: the database had no countable public tables when the migration began. A check that counted nothing checks nothing, so this is refused rather than passed.';
+  END IF;
 
   FOR v_table IN
     SELECT DISTINCT k

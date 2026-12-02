@@ -194,8 +194,17 @@ echo "  its sha256:     ${MIGRATION_SHA}"
 #
 # The two checks run together, and both can REFUSE the migration before
 # anything is written to live.
+#
+# THE DECLARATIONS FILE IS PARSED EXACTLY ONCE.
+#
+# The parsed deltas are written to $DECLARED_FILE, and the SQL count
+# check below reads THAT FILE -- it does not re-parse the
+# declarations. A second parse would be a second chance for the file
+# to disagree with itself: the deltas the gate PRINTS and the deltas
+# the gate ENFORCES would come from two different reads, and the
+# printed ones are what a reviewer reads.
 set +e
-DECLARATION_OUT="$(python3 - "$DECLARATIONS_FILE" "$MIGRATION" "$MIGRATION_SHA" "$SPLICED_FILE" <<'PYEOF' 2>&1
+DECLARATION_OUT="$(python3 - "$DECLARATIONS_FILE" "$MIGRATION" "$MIGRATION_SHA" "$SPLICED_FILE" "$DECLARED_FILE" <<'PYEOF' 2>&1
 import os
 import sys
 
@@ -203,12 +212,12 @@ sys.path.insert(0, os.environ["GUSTALE_SCRIPT_LIB"])
 import live_declared_changes as ldc
 
 declarations_file, migration_file, sha = sys.argv[1], sys.argv[2], sys.argv[3]
-spliced_file = sys.argv[4]
+spliced_file, declared_file = sys.argv[4], sys.argv[5]
 migration_name = os.path.basename(migration_file)
 
 try:
     with open(declarations_file, encoding="utf-8") as handle:
-        declared = ldc.parse_declarations(handle.read())
+        declared = ldc.parse_all_declarations(handle.read())
 except ldc.DeclarationError as exc:
     print(f"DECLARATIONS_REFUSED: {exc}")
     sys.exit(1)
@@ -228,9 +237,30 @@ spliced = ldc.splice_transaction(text)
 with open(spliced_file, "w", encoding="utf-8") as handle:
     handle.write(spliced)
 
-for table, delta in sorted(ldc.declarations_for(declared, sha).items()):
+# The deltas this migration declares, keyed by table.
+#
+# `declarations_for` filters on the TYPE of the declaration, so a
+# BUNDLE declaration in the file -- which is a different kind of
+# binding, and is authorized by a different gate -- can never
+# contribute a delta here.
+deltas = ldc.declarations_for(declared, sha)
+
+# The machine-readable list, written ONCE, from the parse above.
+#
+# The delta is written SIGNED -- '+0', '-3' -- not '0' and '3'. The
+# shape check in the shell (awk) requires the signed form, because a
+# signed delta says what the change IS: a deletion reads '-3' and an
+# addition reads '+3', where the bare number '3' says only how much.
+#
+# The writer and the check must agree on the shape, so they are both
+# driven by the same rule: a sign, then the digits.
+with open(declared_file, "w", encoding="utf-8") as handle:
+    for table, delta in sorted(deltas.items()):
+        handle.write(f"{table}\t{delta:+d}\n")
+
+for table, delta in sorted(deltas.items()):
     print(f"DECLARED: {table} {delta:+d}")
-if not ldc.declarations_for(declared, sha):
+if not deltas:
     print("DECLARED: (none -- this migration may not change any table's count)")
 PYEOF
 )"
@@ -251,20 +281,31 @@ if [ ! -f "$SPLICED_FILE" ]; then
   exit 1
 fi
 
-# The declared deltas, as a machine-readable list for the SQL below.
-python3 - "$DECLARATIONS_FILE" "$MIGRATION_SHA" > "$DECLARED_FILE" <<'PYEOF'
-import os
-import sys
+if [ ! -f "$DECLARED_FILE" ]; then
+  echo "FAILED: the declared deltas were not written to '$DECLARED_FILE'." >&2
+  exit 1
+fi
 
-sys.path.insert(0, os.environ["GUSTALE_SCRIPT_LIB"])
-import live_declared_changes as ldc
-
-with open(sys.argv[1], encoding="utf-8") as handle:
-    declared = ldc.parse_declarations(handle.read())
-
-for table, delta in sorted(ldc.declarations_for(declared, sys.argv[2]).items()):
-    print(f"{table}\t{delta}")
-PYEOF
+# The declared deltas were written to $DECLARED_FILE by the parse above.
+#
+# This block does NOT re-parse the declarations file. It used to, and
+# that was a real hazard: the deltas the gate PRINTS and the deltas
+# the gate ENFORCES came from two separate reads of the same file, so
+# the two could disagree -- and the printed ones are the ones a
+# reviewer reads. One parse, one set of deltas, printed and enforced
+# from the same source.
+#
+# The file is checked for shape instead. It must exist, and every line
+# must be 'table<TAB>delta'. A malformed line here would mean the
+# writer and the reader disagree, which is exactly the hazard this
+# change removes, so it is refused loudly rather than ignored.
+if [ -s "$DECLARED_FILE" ]; then
+  if ! awk -F'\t' 'NF != 2 || $1 !~ /^[a-z_][a-z0-9_]*$/ || $2 !~ /^[+-][0-9]+$/ { exit 1 }' "$DECLARED_FILE"; then
+    echo "FAILED: the declared deltas in '$DECLARED_FILE' are malformed." >&2
+    cat "$DECLARED_FILE" >&2
+    exit 1
+  fi
+fi
 
 # ---------------------------------------------------------------------------
 echo ""

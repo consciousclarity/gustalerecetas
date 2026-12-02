@@ -558,6 +558,25 @@ jobs:
         run: |
           bash scripts/test-apply-migration-live-copy.sh
 
+      # The gate's RULES must RUN, and they must be able to FAIL.
+      #
+      # `scripts/lib/live_declared_changes.py` holds the part of the
+      # live gate that is hardest to see in shell: what a declaration
+      # may say, and which tables a migration may touch. A gate that is
+      # never exercised is not a gate.
+      #
+      # These two suites cover the two kinds of binding in the
+      # declarations file -- a SQL MIGRATION's, and a data BUNDLE's --
+      # and the central claim of the second: a bundle declaration can
+      # NEVER authorize a SQL migration, and a SQL declaration can never
+      # authorize a bundle. The second suite proves it with the SAME
+      # digest on both sides, because if the two kinds could be
+      # confused there, they could be confused in an attack too.
+      - name: The live gate's declaration rules, and the bundle binding kind
+        run: |
+          python3 scripts/test-live-declared-changes.py
+          python3 scripts/test-bundle-declarations.py
+
       # The archival-scan rights gate must RUN, and it must be able to FAIL.
       #
       # The owner ruled on 2026-11-24 that an archival scan may be attached under
