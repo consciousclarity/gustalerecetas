@@ -20,7 +20,8 @@
     "seed": "tsx src/seed.ts",
     "validate": "tsx src/seed-data/validate.ts",
     "typecheck": "tsc --noEmit",
-    "build": "tsc"
+    "build": "tsc",
+    "test": "vitest run"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
@@ -30,6 +31,7 @@
   "devDependencies": {
     "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.15",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "vitest": "^4.1.11"
   }
 }
