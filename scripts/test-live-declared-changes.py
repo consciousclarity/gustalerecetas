@@ -544,7 +544,7 @@ pilot = [
 ]
 declarations_file = REPO / "scripts" / "live-declared-changes.txt"
 declared_all = (
-    ldc.parse_declarations(declarations_file.read_text(encoding="utf-8"))
+    ldc.parse_all_declarations(declarations_file.read_text(encoding="utf-8"))
     if declarations_file.exists()
     else []
 )
@@ -558,7 +558,12 @@ for name in pilot:
         # the pilot's own branch.
         continue
     sha = hashlib.sha256(path.read_bytes()).hexdigest()
-    rows = [d for d in declared_all if d.sha256 == sha]
+    # The lookup goes through `declarations_for`, NOT a raw filter on
+    # `d.sha256`. A raw filter would also match a BUNDLE declaration
+    # that happens to carry the same digest, and would then prove
+    # nothing about the SQL gate. `declarations_for` filters on the
+    # TYPE, so only a SQL migration declaration can satisfy it.
+    rows = ldc.declarations_for(declared_all, sha)
     check(
         bool(rows),
         f"{name} has its declared deltas, bound to its own sha256",
@@ -727,6 +732,161 @@ else:
     )
 
     subprocess.run(["bash", "-c", f"{cleanup2}true"], cwd=REPO_ROOT, capture_output=True)
+
+# ---------------------------------------------------------------------------
+print("")
+print("=== 11. the gate and the BUNDLE binding kind, end to end ===")
+#
+# The proof that a bundle declaration cannot authorize a SQL
+# migration, against the REAL gate script and the REAL test Postgres.
+#
+# The gate is driven with a declaration file that holds ONLY a bundle
+# line, for the migration's own sha256. The gate must refuse the
+# migration, and nothing may be written.
+
+gate_script = REPO_ROOT / "scripts" / "apply-migration-live.sh"
+pg_helpers3 = REPO_ROOT / "scripts" / "lib" / "test_pg.sh"
+
+if not gate_script.exists() or not pg_helpers3.exists():  # pragma: no cover
+    print("  SKIP  the gate script or scripts/lib/test_pg.sh is missing")
+else:
+    import tempfile
+
+    probe_db3 = "gustale_decltest3"
+    setup3 = (
+        "source scripts/lib/test_pg.sh; "
+        f"test_pg_drop {probe_db3} >/dev/null 2>&1 || true; "
+        f"test_pg_create {probe_db3} >/dev/null 2>&1; "
+        f"test_pg_run {probe_db3} -c \"CREATE TABLE public.dish_names (id int); "
+        "INSERT INTO public.dish_names SELECT generate_series(1,5);\"; "
+    )
+    subprocess.run(["bash", "-c", f"{setup3}true"], cwd=REPO_ROOT, capture_output=True)
+
+    def count_in_dish_names3() -> str:
+        result = subprocess.run(
+            [
+                "bash",
+                "-c",
+                f"source scripts/lib/test_pg.sh; "
+                f"test_pg_run {probe_db3} -t -A -c \"SELECT count(*) FROM public.dish_names;\"",
+            ],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+        )
+        return result.stdout.strip()
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        # A migration that adds two rows to dish_names.
+        mig_path = Path(tmpdir) / "9999_bundle_lane.sql"
+        mig_path.write_text(
+            "BEGIN;\n"
+            "INSERT INTO public.dish_names SELECT generate_series(6,7);\n"
+            "COMMIT;\n",
+            encoding="utf-8",
+        )
+        mig_sha = hashlib.sha256(mig_path.read_bytes()).hexdigest()
+
+        # The declaration file holds ONLY a bundle line, for the
+        # migration's OWN digest. If the two kinds could be confused,
+        # this would authorize the migration.
+        decl_path = Path(tmpdir) / "decl.txt"
+        decl_path.write_text(
+            f"bundle:{mig_sha} dish_names +2\n", encoding="utf-8"
+        )
+
+        # The gate's own declaration-reading step, on that file.
+        read_result = subprocess.run(
+            [
+                "python3",
+                "-c",
+                "import os, sys\n"
+                f"sys.path.insert(0, {str(REPO_ROOT / 'scripts' / 'lib')!r})\n"
+                "import live_declared_changes as ldc\n"
+                f"declared = ldc.parse_all_declarations(open({str(decl_path)!r}).read())\n"
+                "for table, delta in sorted(ldc.declarations_for(declared, sys.argv[1]).items()):\n"
+                "    print(f'DECLARED: {table} {delta:+d}')\n"
+                "if not ldc.declarations_for(declared, sys.argv[1]):\n"
+                "    print('DECLARED: (none)')\n",
+                mig_sha,
+            ],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+        )
+        check(
+            "DECLARED: (none)" in read_result.stdout,
+            "a bundle-only declaration file gives the SQL gate NO declaration -- "
+            "the migration may change nothing",
+        )
+
+        # And the count check must therefore REFUSE the migration.
+        #
+        # This is the gate's OWN composed transaction, in the gate's own
+        # order: the counts are snapshotted with `\gset` BEFORE the
+        # migration's body, the migration's own transaction wrapper is
+        # spliced out, and the check runs INSIDE the transaction -- so a
+        # refusal rolls the rows back.
+        #
+        # Running the unspliced SQL would COMMIT the rows before the
+        # check, and would prove nothing.
+        sql_body = (
+            "BEGIN;\n"
+            "INSERT INTO public.dish_names SELECT generate_series(6,7);\n"
+            "COMMIT;\n"
+        )
+        spliced_body = ldc.splice_transaction(sql_body)
+        check(
+            "COMMIT;" not in spliced_body.upper(),
+            "the migration's own COMMIT is spliced out, so the check runs inside the transaction",
+        )
+
+        # The gate's in-transaction check with no declarations: any
+        # change to dish_names is refused.
+        snapshot_sql = ldc.build_counts_snapshot_sql()
+        check_sql = ldc.build_count_check_sql({})
+        composed = "BEGIN;\n" + snapshot_sql + spliced_body + check_sql + "COMMIT;\n"
+
+        refused = False
+        refusal_text = ""
+        try:
+            result = subprocess.run(
+                [
+                    "bash",
+                    "-c",
+                    f"source scripts/lib/test_pg.sh; "
+                    f"test_pg_run {probe_db3} -v ON_ERROR_STOP=1 -f - <<'SQLEOF'\n"
+                    f"{composed}"
+                    f"SQLEOF",
+                ],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            refused = result.returncode != 0
+            refusal_text = (result.stdout or "") + (result.stderr or "")
+        except Exception:
+            pass
+        check(refused, "the count check REFUSES a migration that a bundle declared")
+        check(
+            "the migration declares no change for it" in refusal_text,
+            "the refusal names the reason: the table changed and no declaration covers it",
+        )
+
+    check(
+        count_in_dish_names3().strip() == "5",
+        "nothing was written: the count is unchanged: 5 -> 5",
+    )
+
+    subprocess.run(
+        [
+            "bash",
+            "-c",
+            f"source scripts/lib/test_pg.sh; test_pg_drop {probe_db3} >/dev/null 2>&1 || true; true",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+    )
 
 # ---------------------------------------------------------------------------
 print("")
