@@ -1,0 +1,252 @@
+{
+  "_comment": "Horizon 1 graph data for tom-yum: the rows that make /compare and the Diffusion Map work. Every slug here was RESOLVED against the live catalogue -- an ingredient or category slug that does not exist is a refusal, not a row to invent. The 9 confirmed catalogue matches are the ones that exist; tom yum's core aromatics (shrimp, galangal, lemongrass) are NOT in the live ingredient table yet, so they are represented by their CATEGORY rows and by the reader-facing culture card, not by an invented ingredient row.",
+  "_catalogue_resolution": {
+    "checked_against": "live ingredients + ingredient_categories, 2026-12-03",
+    "ingredient_catalogue_size": 45,
+    "ingredient_category_catalogue_size": 435,
+    "resolved_ingredients": [
+      "fish-sauce",
+      "makrut-lime-leaves",
+      "garlic",
+      "tamarind",
+      "coconut-milk",
+      "onion"
+    ],
+    "unresolved_and_therefore_absent": {
+      "shrimp": "no 'shrimp' ingredient row in the catalogue -- covered by the 'shrimp' CATEGORY",
+      "galangal": "no 'galangal' ingredient row -- covered by the 'root-and-rhizome-spices' CATEGORY",
+      "lemongrass": "no 'lemongrass' ingredient row -- covered by the 'aromatic-herbs' CATEGORY",
+      "palm-sugar": "no 'palm-sugar' ingredient row -- covered by the 'sugar' CATEGORY",
+      "chili": "no 'chili' ingredient row -- covered by the 'chili' CATEGORY"
+    }
+  },
+  "lineages": [
+    {
+      "key": "tom-yum-noodle-soup",
+      "lineage": "noodle-soup",
+      "role": "cousin",
+      "confidence_level": "possible",
+      "changed_elements": ["serving_context", "spice_profile"],
+      "explanation": "Hot-and-sour Thai soup, often served with rice or noodles. Shares 'broth + aromatics' with noodle soups but the dish itself is soup-with-optional-noodles, not noodles-in-broth.",
+      "sort_order": 5
+    },
+    {
+      "key": "tom-yum-curry-spiced-stew",
+      "lineage": "curry-spiced-stew",
+      "role": "cousin",
+      "confidence_level": "parallel",
+      "changed_elements": ["ingredient", "spice_profile"],
+      "explanation": "Tom yum is a hot-and-sour herb soup rather than a curry: it carries no ground spice paste and no coconut fat in its clear form, and its acidity comes from lime rather than from tamarind.",
+      "sort_order": 1
+    }
+  ],
+  "ingredients": [
+    {
+      "key": "tom-yum-fish-sauce",
+      "ingredient": "fish-sauce",
+      "position": 1,
+      "quantity": "to taste",
+      "is_optional": false,
+      "preparation_note": "น้ำปลา is one of the three seasonings the Department of Cultural Promotion names as the heart of the dish's seasoning, alongside lime and bird's eye chilli."
+    },
+    {
+      "key": "tom-yum-makrut-lime-leaves",
+      "ingredient": "makrut-lime-leaves",
+      "position": 2,
+      "quantity": "a few torn leaves",
+      "is_optional": false,
+      "preparation_note": "ใบมะกรูด are torn into pieces rather than chopped, and the Department of Cultural Promotion lists them among the herbs the broth is built with."
+    },
+    {
+      "key": "tom-yum-garlic",
+      "ingredient": "garlic",
+      "position": 3,
+      "quantity": "to taste",
+      "is_optional": false,
+      "preparation_note": "กระเทียม belongs to the เครื่องเผา -- the toasted aromatics -- rather than to the fresh herb bundle."
+    },
+    {
+      "key": "tom-yum-tamarind",
+      "ingredient": "tamarind",
+      "position": 4,
+      "quantity": "to taste",
+      "is_optional": true,
+      "preparation_note": "มะขามเปียก can stand in for lime to supply the sour note, which is what makes the same seasoning work in a version made without citrus."
+    },
+    {
+      "key": "tom-yum-coconut-milk",
+      "ingredient": "coconut-milk",
+      "position": 5,
+      "quantity": "to taste",
+      "is_optional": true,
+      "preparation_note": "กะทิ belongs only to the น้ำข้น form. The Department of Cultural Promotion calls the clear form ต้มยำกุ้งไม่ใส่กะทิ and ต้นตำรับของต้มยำ -- the original of the dish -- so the coconut-milk version is the later branch."
+    },
+    {
+      "key": "tom-yum-onion",
+      "ingredient": "onion",
+      "position": 6,
+      "quantity": "a few",
+      "is_optional": false,
+      "preparation_note": "หอมแดง is the shallot the Akkee kitchen fries into the prawn stock and the tom yum paste. It is a shop-level choice rather than a part of the classical seasoning."
+    }
+  ],
+  "ingredient_categories": [
+    {
+      "key": "tom-yum-cat-shrimp",
+      "category": "shrimp",
+      "provenance": "preparation",
+      "status": "active"
+    },
+    {
+      "key": "tom-yum-cat-shellfish",
+      "category": "shellfish",
+      "provenance": "preparation",
+      "status": "active"
+    },
+    {
+      "key": "tom-yum-cat-aromatic-herbs",
+      "category": "aromatic-herbs",
+      "provenance": "preparation",
+      "status": "active"
+    },
+    {
+      "key": "tom-yum-cat-aromatic-base",
+      "category": "aromatic-base",
+      "provenance": "preparation",
+      "status": "active"
+    },
+    {
+      "key": "tom-yum-cat-chili",
+      "category": "chili",
+      "provenance": "preparation",
+      "status": "active"
+    },
+    {
+      "key": "tom-yum-cat-garlic-and-similar",
+      "category": "garlic-and-similar",
+      "provenance": "preparation",
+      "status": "active"
+    },
+    {
+      "key": "tom-yum-cat-shallots-and-similar",
+      "category": "shallots-and-similar",
+      "provenance": "preparation",
+      "status": "active"
+    },
+    {
+      "key": "tom-yum-cat-root-and-rhizome-spices",
+      "category": "root-and-rhizome-spices",
+      "provenance": "preparation",
+      "status": "active"
+    },
+    {
+      "key": "tom-yum-cat-citrus",
+      "category": "citrus",
+      "provenance": "preparation",
+      "status": "active"
+    },
+    {
+      "key": "tom-yum-cat-paste",
+      "category": "paste",
+      "provenance": "preparation",
+      "status": "active"
+    },
+    {
+      "key": "tom-yum-cat-fish",
+      "category": "fish",
+      "provenance": "preparation",
+      "status": "active"
+    },
+    {
+      "key": "tom-yum-cat-spice",
+      "category": "spice",
+      "provenance": "preparation",
+      "status": "active"
+    }
+  ],
+  "journey_beats": [
+    {
+      "key": "rm5-cookbooks-fish-tomyum",
+      "place_name": "ประเทศไทย",
+      "year_approx": 1900,
+      "label": "The oldest cookbooks give only fish tom yum",
+      "title": "ตำรากับข้าว records tom yum ปลา only",
+      "confidence": "documented",
+      "source": "s01-ich-thailand-tomyum-kung",
+      "locator": "ตำรากับข้าวที่เก่าแก่ที่สุดสมัยรัชกาลที่ 5 ระบุไว้แต่ต้มยำปลา (ปลาหมอ ปลาช่อน ปลากระเบน) เท่านั้น",
+      "date_precision": "century",
+      "date_label": "สมัยรัชกาลที่ 5",
+      "evidence_kind": "primary_record",
+      "place_role": "attestation",
+      "scope_note": "The oldest cookbooks of the reign list only fish tom yum -- ปลาหมอ, ปลาช่อน and ปลากระเบน. Tom yum kung is not yet among them."
+    },
+    {
+      "key": "khongsuan-1964-first-tomyum-kung",
+      "place_name": "วังไกลกังวล หัวหิน จังหวัดประจวบคีรีขันธ์",
+      "lat": 12.5754,
+      "lng": 99.945,
+      "year_approx": 1962,
+      "label": "The first record of tom yum kung",
+      "title": "หนังสือเสวย calls it ต้มยำกุ้งสด",
+      "confidence": "documented",
+      "source": "s01-ich-thailand-tomyum-kung",
+      "locator": "ส่วนหลักฐานเก่าสุดที่บันทึกถึงต้มยำกุ้ง คือ หนังสือเสวย (2507) ของ ม.ร.ว.กิตินัดดา กิติยากร เรียกอาหารนี้ว่า “ต้มยำกุ้งสด” พร้อมเล่าที่มาว่าเป็นผู้คิดดัดแปลงใช้กุ้งทะเลแทนกุ้งแม่น้ำเพื่อจัดทำเป็นของเสวย ในพระกระยาอาหารค่ำเมื่อวันที่ 2 เมษายน 2505 ที่วังไกลกังวล หัวหิน",
+      "date_precision": "exact",
+      "date_label": "2 เมษายน 2505",
+      "evidence_kind": "primary_record",
+      "place_role": "attestation",
+      "scope_note": "The earliest evidence yet traced for tom yum kung. The book calls the dish ต้มยำกุ้งสด and says it was a sea-prawn adaptation of a river-prawn dish. The source places it in a royal-household dinner at วังไกลกังวล หัวหิน."
+    },
+    {
+      "key": "unesco-2024-inscription",
+      "place_name": "Asunción, Paraguay",
+      "lat": -25.2637,
+      "lng": -57.5759,
+      "year_approx": 2024,
+      "label": "UNESCO lists tom yum kung",
+      "title": "ต้มยำกุ้ง enters the Representative List",
+      "confidence": "documented",
+      "source": "s20-mfa-th-unesco-tomyum",
+      "locator": "เมื่อวันที่ 3 ธันวาคม 2567 ที่ประชุมคณะกรรมการระหว่างรัฐบาลว่าด้วยการสงวนรักษามรดกทางวัฒนธรรมที่จับต้องไม่ได้ (Intergovernmental Committee for the Safeguarding of the Intangible Cultural Heritage: ICS-ICH) ครั้งที่ 19 ณ กรุงอาซุนซิออน สาธารณรัฐปารากวัย",
+      "date_precision": "exact",
+      "date_label": "3 ธันวาคม 2567",
+      "evidence_kind": "primary_record",
+      "place_role": "circulation"
+    },
+    {
+      "key": "bangkok-banglamphu-today",
+      "place_name": "บางลำพู กรุงเทพมหานคร",
+      "lat": 13.7395,
+      "lng": 100.5081,
+      "year_approx": 2019,
+      "label": "Bang Lamphu, where tom yum kung is eaten today",
+      "title": "ต้มยำกุ้งบางลำพู in Talat Yod",
+      "confidence": "documented",
+      "source": "s24-timeout-tomyum-goong-banglamphu",
+      "locator": "ร้านตั้งอยู่บนฟุตปาธซอยไกรสีห์ หน้าอาคารจอดรถ กทม.",
+      "date_precision": "exact",
+      "date_label": "22 ตุลาคม 2562",
+      "evidence_kind": "reported_account",
+      "place_role": "regional_identity",
+      "scope_note": "A Bangkok restaurant named after the dish, described in a Time Out Bangkok article of 22 October 2019. The source gives its address and opening hours but no founding year and does not confirm whether it still trades."
+    }
+  ],
+  "journey_movements": [
+    {
+      "key": "tom-yum-river-prawn-to-sea-prawn",
+      "from": "rm5-cookbooks-fish-tomyum",
+      "to": "khongsuan-1964-first-tomyum-kung",
+      "label": "River prawns give way to sea prawns",
+      "confidence": "documented",
+      "source": "s01-ich-thailand-tomyum-kung"
+    },
+    {
+      "key": "tom-yum-kitchen-to-global-table",
+      "from": "khongsuan-1964-first-tomyum-kung",
+      "to": "unesco-2024-inscription",
+      "label": "From a royal household dish to a listed world heritage",
+      "confidence": "documented",
+      "source": "s01-ich-thailand-tomyum-kung"
+    }
+  ]
+}

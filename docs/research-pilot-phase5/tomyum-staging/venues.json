@@ -1,0 +1,112 @@
+[
+  {
+    "key": "tom-yum-kung-banglamphu",
+    "name": "ต้มยำกุ้งบางลำพู",
+    "name_gloss": "Tom Yum Kung Bang Lamphu",
+    "place_label": "85 ซอยไกรสีห์ แขวงตลาดยอด เขตพระนคร กรุงเทพมหานคร",
+    "role": "early_recorded",
+    "years_label": "บทความของนิตยสาร Time Out Bangkok ฉบับวันที่ 22 ตุลาคม 2562 ระบุที่อยู่และเวลาเปิดบริการ โดยไม่ได้ให้ปีก่อตั้งและไม่ยืนยันสถานะการเปิดในปัจจุบัน",
+    "status": "status not checked",
+    "confidence": "documented",
+    "source": "s24-timeout-tomyum-goong-banglamphu",
+    "locator": "ร้านตั้งอยู่บนฟุตปาธซอยไกรสีห์ หน้าอาคารจอดรถ กทม."
+  },
+  {
+    "key": "mitr-koyuan",
+    "name": "ร้านมิตรโกยัน",
+    "name_gloss": "Mitr Koyuan",
+    "place_label": "เสาชิงช้า พระนคร กรุงเทพมหานคร",
+    "role": "long_standing",
+    "years_label": "เปิดมานานถึงสามรุ่น ตั้งแต่รุ่นคุณปู่ นายฮง แซ่ห่าน รุ่นคุณพ่อ โกหย่วน หาญจีระปัญญา จนถึงรุ่นที่สาม เจี๊ยบ-เสกสรร หาญจีระปัญญา โดยไม่ได้ให้ปีก่อตั้งที่ชัดเจน",
+    "status": "status not checked",
+    "confidence": "documented",
+    "source": "v02-mitr-koyuan",
+    "locator": "ปิดมานานถึง 3 รุ่นตั้งแต่รุ่นคุณปู่ (นายฮง แซ่ห่าน) มาสู่รุ่นคุณพ่อ (โกหย่วน ห"
+  },
+  {
+    "key": "phuak-ki-yentafo",
+    "name": "ผัวกี๊เย็นตาโฟ",
+    "name_gloss": "Phuak Ki Yentafo",
+    "place_label": "ชนะสงคราม สัมพันธวงศ์ กรุงเทพมหานคร",
+    "role": "long_standing",
+    "years_label": "เปิดมานาน 70 ปีเมื่อ พ.ศ. 2568 เดิมเป็นร้านเบเกอรี่ บดีโดย ยี่คง แซ่พัว ปัจจุบันเจ้าของคือ วาสนา บูรณนัติ โดยไม่ได้ระบุปีที่เริ่มขายต้มยำ",
+    "status": "status not checked",
+    "confidence": "documented",
+    "source": "v03-phuak-ki-yentafo",
+    "locator": "ร้านนี้มีมานาน 70 ปี"
+  },
+  {
+    "key": "kuea-tiew-tomyum-khun-na",
+    "name": "ก๋วยเตี๋ยวต้มยำซี่โครงหมูไข่ต้มยางมะตูม (จตุจักร)",
+    "name_gloss": "Kuea Tiew Tomyum Khun Na, Chatuchak",
+    "place_label": "จตุจักร กรุงเทพมหานคร",
+    "role": "long_standing",
+    "years_label": "มีอายุมากกว่า 30 ปีเมื่อ พ.ศ. 2568 ผู้ค้ารุ่นปัจจุบันคือ ภาวนา สกุณา โดยไม่ได้ให้ปีก่อตั้งที่แน่นอน",
+    "status": "status not checked",
+    "confidence": "documented",
+    "source": "v04-kuea-tiew-phitsanulok-khun-na",
+    "locator": "หลังการบินไทย ถนนวิภาวดี ซอย 22 แขวงจตุจักร กรุงเทพฯ"
+  },
+  {
+    "key": "kuea-tiew-su-lo-het-lao",
+    "name": "ก๋วยเตี๋ยวต้มยำสุโล (หลังสี่)",
+    "name_gloss": "Kuea Tiew Tomyum Su Lo, Het Lao",
+    "place_label": "ตลาดขวัญ เมือง นนทบุรี",
+    "role": "long_standing",
+    "years_label": "พนักงานขายอ้างว่าอายุของร้านนานกว่า 50 ปี โดยไม่มีปีรองรับและไม่มีการยืนยันสถานะการเปิดในปัจจุบัน",
+    "status": "status not checked",
+    "confidence": "likely",
+    "source": "v05-kuea-tiew-su-lo-het-lao",
+    "locator": "เลขที่ 8/2 ซอยเรวดี 17 ถ.ติวานนท์ ต.ตลาดขวัญ อ.เมือง จ.นนทบุรี"
+  },
+  {
+    "key": "jay-fai",
+    "name": "เจ๊ไฝ",
+    "name_gloss": "Jay Fai",
+    "place_label": "มหาไชย สำราญราษฎร์ พระนคร กรุงเทพมหานคร",
+    "role": "long_standing",
+    "years_label": "แมกกินให้อายุมากกว่า 30 ปีขณะที่คมชัดลึกระบุว่าธุรกิจของครอบครัวสืบทอดกันมากว่า 80 ปี ตัวเลขขัดแย้งกันระหว่างแหล่งและยังไม่มีการยืนยันสถานะหลังเดือนตุลาคม 2567",
+    "status": "operating",
+    "confidence": "documented",
+    "source": "v22-thairath-jayfai-retraction",
+    "locator": "ยังขายต่อยังไม่เลิก",
+    "status_source": "v22-thairath-jayfai-retraction",
+    "status_checked_at": "2024-10-29T00:00:00+00:00"
+  },
+  {
+    "key": "akkee",
+    "name": "อัคกี้",
+    "name_gloss": "AKKEE",
+    "place_label": "บางตลาด ปากเกร็ด นนทบุรี",
+    "role": "long_standing",
+    "years_label": "แหล่งที่ตรวจไม่ระบุปีก่อตั้งและไม่ยืนยันสถานะการเปิดในปัจจุบัน",
+    "status": "status not checked",
+    "confidence": "likely",
+    "source": "v10-michelin-akkee-tomyum",
+    "locator": "จนแตกหน่อออกมามีทั้งน้ำใส น้ำข้น ต้มยำแห้ง"
+  },
+  {
+    "key": "blue-elephant",
+    "name": "บลูเอเลเฟนต์",
+    "name_gloss": "Blue Elephant",
+    "place_label": "สาทร กรุงเทพมหานคร",
+    "role": "long_standing",
+    "years_label": "ร้านบลูเอเลเฟนต์แห่งแรกเปิดที่กรุงบรัสเซลส์ พ.ศ. 2523 ร้านและโรงเรียนทำอาหารสาขากรุงเทพมหานครเปิด พ.ศ. 2545 โดยไม่ได้ระบุเลขที่ถนนของสาขาสาทร",
+    "status": "status not checked",
+    "confidence": "documented",
+    "source": "v25-blueelephant-aboutus",
+    "locator": "The Blue Elephant Restaurant and Cooking School opened in Bangkok in 2002"
+  },
+  {
+    "key": "wat-phriawas-tomyum-stall",
+    "name": "แผงก๋วยเตี๋ยวต้มยำวัดปริวาส (ไม่มีชื่อร้าน)",
+    "name_gloss": "Wat Phriawas Tomyum Noodle Stall (unnamed)",
+    "place_label": "วัดปริวาส ท่าพระจันทร์ ธนบุรี กรุงเทพมหานคร",
+    "role": "long_standing",
+    "years_label": "คุณแดงขายก๋วยเตี๋ยวต้มยำมานานเกือบ 30 ปีเมื่อ พ.ศ. 2561 เดิมขายริมแม่น้ำเจ้าพระยาแล้วย้ายเข้าวัดหลังก่อสร้างเขื่อนกั้นน้ำ แผงนี้ไม่มีชื่อร้านตามที่แหล่งระบุและไม่มีเลขที่ถนนแน่นอน",
+    "status": "relocated",
+    "confidence": "documented",
+    "source": "v14-watphriawas",
+    "locator": "คุณแดงขายก๋วยเตี๋ยวต้มยำมานานเกือบ 30 ปี"
+  }
+]

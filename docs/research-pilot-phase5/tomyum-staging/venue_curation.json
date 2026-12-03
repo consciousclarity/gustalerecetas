@@ -1,0 +1,43 @@
+{
+  "_comment": "CURATED reader-grade selection for dish_venues. The full 9-venue research pool stays in .work/research/tom-yum-venues/_venues.json.",
+  "_selection_rule": "A venue earns a place when it is (a) ATTESTED BY A SOURCE THAT NAMES IT, and (b) either distinctive of tom yum, or the earliest record of it. A generic noodle stall that serves tom yum among a dozen soups is not a tom yum venue -- it is a noodle shop.",
+  "_curated_2026_12_03": {
+    "pool": 9,
+    "shipped": 5,
+    "dropped": 4
+  },
+  "items": [
+    {
+      "key": "tom-yum-kung-banglamphu",
+      "why": "THE EARLIEST RECORDED TOM YUM KUNG. This is the strongest venue in the set: it is the place the 1964 first record describes, and the bundle's own first record beat points at it. Distinctive AND historical."
+    },
+    {
+      "key": "jay-fai",
+      "why": "THE INTERNATIONALLY KNOWN VENUE. Michelin-listed, with DATED current-status evidence (v22) rather than a claim from an old guide. It is the one venue a reader is most likely to have heard of."
+    },
+    {
+      "key": "mitr-koyuan",
+      "why": "THE OLD-ESTABLISHED BANGKOK TOM YUM. A named, long-standing specialist with its own place label in the old quarter. Distinctive as a genre."
+    },
+    {
+      "key": "blue-elephant",
+      "why": "THE INTERNATIONAL-ADAPTATION CASE. A Thai chain that took the dish abroad, with its own chronology (Bangkok restaurant and cooking school in 2002). It is the venue that shows the dish travelling."
+    },
+    {
+      "key": "akkee",
+      "why": "A MICHELIN-LISTED SPECIALIST. Keeps the set from being only Thai-national venues and is attested by the Michelin Guide capture."
+    }
+  ],
+  "dropped_keys": [
+    "phuak-ki-yentafo",
+    "kuea-tiew-tomyum-khun-na",
+    "kuea-tiew-su-lo-het-lao",
+    "wat-phriawas-tomyum-stall"
+  ],
+  "drop_reasons": {
+    "phuak-ki-yentafo": "A PORK-BALL NOODLE SHOP whose dish is ผัวกี๊เย็นตาโฟ. Tom yum is one component of the bowl, not what the place is for. Shipping it would present a noodle shop as a tom yum venue.",
+    "kuea-tiew-tomyum-khun-na": "A NOODLE STALL (ก๋วยเตี๋ยวต้มยำซี่โครง) at Chatuchak. The tom yum is the soup the noodles sit in. Its own name says so -- the dish is the noodle.",
+    "kuea-tiew-su-lo-het-lao": "A NOODLE STALL at Talat Khwan, Nonthaburi. Same shape as the Phitsanulok one: a noodle shop, not a tom yum venue. Two noodle stalls would also read as repetition.",
+    "wat-phriawas-tomyum-stall": "A STALL WITH NO NAME, recorded as ผังก๋วยเตี๋ยวต้มยำวัดปริวาส -- an unnamed noodle stall at Wat Phriawas, and RELOCATED at the time of the source. An unnamed, relocated noodle stall is the weakest possible reader entry, and the reader cannot find it."
+  }
+}

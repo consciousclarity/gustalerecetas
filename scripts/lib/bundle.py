@@ -269,6 +269,23 @@ PROVENANCES = ("preparation", "description-derived", "article-derived")
 #: `dish_dish_ingredient_categories.status`
 CATEGORY_STATUSES = ("active", "provisional")
 
+#: The reader-grade ceilings.
+#:
+#: A dish page is an encyclopedia entry, not a research record. Past
+#: these counts the page stops being readable and becomes a
+#: bibliography: a reader who wants to know what tom yum IS should not
+#: have to scroll past thirty culture items to find out.
+#:
+#: The counts are checked HERE, at parse time, so the refusal happens
+#: before anything is applied -- and names the number, rather than
+#: letting the page ship and failing later.
+#:
+#: A bundle that legitimately needs more raises these deliberately, in
+#: review. They are not meant to be widened silently by whoever is
+#: building the next dish.
+MAX_CULTURE_ITEMS = 12
+MAX_VENUES = 6
+
 
 @dataclass(frozen=True)
 class BundleLineage:
@@ -1341,6 +1358,27 @@ def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
             "the bundle declares no culture item, no venue, no lineage, no "
             "ingredient, no ingredient category, no journey beat and no "
             "journey movement, so it has nothing to apply."
+        )
+
+    # ── the reader-grade ceilings ─────────────────────────────────────
+    # Checked here, before the bundle applies anything, so the refusal
+    # is a sentence about the bundle rather than a page that shipped
+    # unreadable. The message names the count and the ceiling, because
+    # the fix is to CURATE, not to retry.
+    if len(culture_items) > MAX_CULTURE_ITEMS:
+        raise BundleError(
+            f"the bundle declares {len(culture_items)} culture items, which is "
+            f"more than the reader-grade ceiling of {MAX_CULTURE_ITEMS}. A dish "
+            "page is an encyclopedia entry, not a research record: pick the "
+            "items that carry the most signal and keep the rest in the "
+            "research pool, where the reader can still find them."
+        )
+    if len(venues) > MAX_VENUES:
+        raise BundleError(
+            f"the bundle declares {len(venues)} venues, which is more than the "
+            f"reader-grade ceiling of {MAX_VENUES}. Keep the venues a reader "
+            "could actually find and that are distinct of this dish; keep the "
+            "rest in the research pool."
         )
 
     # ── the cross-references ─────────────────────────────────────────

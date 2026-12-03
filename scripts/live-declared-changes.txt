@@ -188,3 +188,59 @@ bundle:7c533055d6509edcc40327bc4fdfe8c7ac97ee388df4327e9fefefe08c009db3  sources
 # would have to be reviewed again, and the refusal for a delete is
 # absolute.
 
+# The tom yum bundle. The third depth bundle, and the first one whose
+# research layer is Thai-first: the primary sources are Thai-language
+# and Thai-publisher material, and the English sources appear only
+# where the Thai ones do not cover the claim.
+#
+# The deltas were MEASURED against a COPY of the live database, not
+# guessed. The bundle was planned against the copy and the per-action
+# counts were read off the plan, so an insert cannot hide as an update
+# and a delete can be seen at all.
+#
+#   dish_culture_items                    10 inserts
+#   dish_venues                            5 inserts
+#   dish_lineages                          1 insert
+#   dish_ingredients                       6 inserts
+#   dish_dish_ingredient_categories       12 inserts
+#   dish_journey_beats                     4 inserts
+#   dish_journey_movements                 2 inserts
+#   sources                               11 inserts
+#
+# The culture count is TEN because the research found THIRTY-TWO
+# candidates and a reader cannot use them all: a dish page is an
+# encyclopedia entry, not a research record. The curated rows ship; the
+# full research margin stays committed beside the bundle at
+# docs/research-pilot-phase5/tomyum-depth/, and every drop carries its
+# reason in the curation files.
+#
+# The graph rows carry the Horizon 1 data that `/compare` and the
+# Diffusion Map draw on.
+#
+# `dish_lineages` is ONE because the bundle carries TWO lineage rows
+# but one of them -- the noodle-soup cousin -- already exists in live
+# with the same content, so it is a no-op. A bundle that did not carry
+# it would have shown up as a DELETE, and the importer refuses a
+# delete. Every ingredient and category slug was
+# RESOLVED against the live catalogue; tom yum's signature aromatics
+# have no ingredient row in the catalogue yet and are represented by
+# their category rows instead, rather than by an invented slug.
+#
+# `sources` is ELEVEN because the bundle declares only the sources its
+# shipped rows actually cite. An uncited source would create a live row
+# that no page references.
+#
+# No translations in this bundle: the claims are written in their
+# source's own language.
+#
+# No deletes and no updates. A bundle that removed or rewrote a row
+# would have to be reviewed again, and the refusal for a delete is
+# absolute.
+bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 dish_culture_items +10 +0 +0
+bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 dish_venues +5 +0 +0
+bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 dish_lineages +1 +0 +0
+bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 dish_ingredients +6 +0 +0
+bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 dish_dish_ingredient_categories +12 +0 +0
+bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 dish_journey_beats +4 +0 +0
+bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 dish_journey_movements +2 +0 +0
+bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 sources +11 +0 +0
