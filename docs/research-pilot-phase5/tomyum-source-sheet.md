@@ -6,14 +6,14 @@ only where the Thai sources do not cover the claim.
 
 ## What shipped
 
-- Rows in the bundle: **31** culture items, **9** venues, **25** sources.
+- Rows in the bundle: **32** culture items, **9** venues, **25** sources.
 
 - Sources in this sheet: **27**. The bundle declares **25** of
   them -- the ones its shipped rows actually cite. The other two are kept here
   because they were read and weighed; shipping them would create live rows no
   page references.
 
-- Quotes in the ledger: **40**. Every one
+- Quotes in the ledger: **41**. Every one
   of them resolves as verbatim text in the capture of the source it names.
 
 ## Tiers
@@ -48,7 +48,7 @@ only where the Thai sources do not cover the claim.
 | 16 | [ต้มยำกุ้ง : ความอร่อยจากสำรับถึงวัฒนธรรม](http://qrcode.culture.go.th/pdfbook/eBook_tomyam.pdf) | กรมส่งเสริมวัฒนธรรม กระทรวงวัฒนธรรม (Department of Cultural Promotion, Ministry of Culture of Thailand) | S1 | th | 5 |
 | 17 | [ต้มยำกุ้งบางลำภู \| Restaurants in รัถนาโกสินทร์, กรุงเทพฯ](https://www.timeout.com/bangkok/th/restaurants/%E0%B8%95%E0%B9%89%E0%B8%A1%E0%B8%A2%E0%B8%B3%E0%B8%81%E0%B8%B8%E0%B9%89%E0%B8%87%E0%B8%9A%E0%B8%B2%E0%B8%87%E0%B8%A5%E0%B8%B3%E0%B8%9E%E0%B8%B9) | Time Out Bangkok (timeout.com) | S3 | th | 1 |
 | 18 | [อาหารไทยและอาหารท้องถิ่น (เอกสารประกอบการอบรมครู)](https://ssrudlp.ssru.ac.th/data-file/teacher_work/file/1158f807bec41a5ef3dad1107258af09.pdf) | มหาวิทยาลัยรามคำแหง (Suan Sunandha Ramkhamhaeng University, SSRU) — สำนักงานคณะกรรมการจัดการครู | S5 | th | 0 |
-| 19 | [ต้มยำกุ้ง (Tomyum kung) — หนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมต้มยำกุ้ง (Intangible Cultural Heritage Knowledge Book), 27 pp.](https://ich-thailand.org/api/v1/uploads/unsorted/20241111102615_aw_tomyumkung_170x215_mm.pdf) | กรมส่งเสริมวัฒนธรรม (Department of Cultural Promotion), Ministry of Culture, Thailand | S1 | th | 2 |
+| 19 | [ต้มยำกุ้ง (Tomyum kung) — หนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมต้มยำกุ้ง (Intangible Cultural Heritage Knowledge Book), 27 pp.](https://ich-thailand.org/api/v1/uploads/unsorted/20241111102615_aw_tomyumkung_170x215_mm.pdf) | กรมส่งเสริมวัฒนธรรม (Department of Cultural Promotion), Ministry of Culture, Thailand | S1 | th |3 |
 | 20 | [‘สตูลิ้นวัว’ ที่ร้าน ‘มิตรโกหย่วน’ อร่อยมากว่า 80 ปี](https://www.bangkokbiznews.com/news/detail/928156) | กรุงเทพธุรกิจ (Krungthep Turakij) — established Thai business newspaper | S3 | th | 1 |
 | 21 | [“พัวกี่” ตำนาน 70 ปี วันนี้ “เย็นตาโฟ” เด็ดที่ “น้ำซอส”](https://www.bangkokbiznews.com/lifestyle/986602) | กรุงเทพธุรกิจ (Krungthep Turakij) — established Thai business newspaper | S3 | th | 1 |
 | 22 | [“ก๋วยเตี๋ยวต้มยำ” พิษณุโลก(คุณนา) แซ่บจี๊ด ไม่ต้องปรุง](https://bangkokbiznews.com/lifestyle/lifestyle_food/1024582) | กรุงเทพธุรกิจ (Krungthep Turakij) — established Thai business newspaper | S3 | th | 1 |

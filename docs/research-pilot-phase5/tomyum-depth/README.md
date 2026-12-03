@@ -9,13 +9,13 @@ Thai source does not cover the claim.
 
 | row type | shipped | in the bundle |
 |---|---|---|
-| culture items | **31** | 31 |
+| culture items | **32** | 32 |
 | venues | **9** | 9 |
 | sources | **25** | 25 of 27 read |
 
 Culture items by kind:
 
-- `meaning` — 11
+- `meaning` — 12
 - `serving` — 7
 - `occasion` — 5
 - `making` — 4
@@ -24,7 +24,7 @@ Culture items by kind:
 
 Confidence:
 
-- `documented` — 23
+- `documented` — 24
 - `likely` — 7
 - `possible` — 1
 
