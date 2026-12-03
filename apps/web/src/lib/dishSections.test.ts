@@ -16,6 +16,9 @@ import {
 
 const ALL_ON: DishSectionAvailability = {
   hasWhere: true,
+  hasAnatomy: true,
+  hasCulture: true,
+  hasWhereToEat: true,
   hasHistory: true,
   hasConnections: true,
   hasVariants: true,
@@ -26,6 +29,9 @@ const ALL_ON: DishSectionAvailability = {
 
 const ALL_OFF: DishSectionAvailability = {
   hasWhere: false,
+  hasAnatomy: false,
+  hasCulture: false,
+  hasWhereToEat: false,
   hasHistory: false,
   hasConnections: false,
   hasVariants: false,
@@ -35,12 +41,18 @@ const ALL_OFF: DishSectionAvailability = {
 };
 
 describe("the dish page section order", () => {
-  it("is the mockup's order, exactly", () => {
+  it("is the owner's order, exactly", () => {
+    // The researched depth sits BETWEEN Overview and History, and
+    // Sources stays last. The Name trail and the Stories are
+    // headings INSIDE History, not sections of their own.
     assert.deepEqual(
       [...DISH_SECTION_ORDER].map((s) => s.label),
       [
         "Overview",
-        "Where",
+        "Where it belongs",
+        "Anatomy",
+        "Culture",
+        "Where to eat it",
         "History",
         "Connections",
         "Variants",
@@ -102,7 +114,7 @@ describe("buildSectionLinks — every link reaches real content", () => {
     }
   });
 
-  it("keeps the mockup's order when sections drop out", () => {
+  it("keeps the owner's order when sections drop out", () => {
     // Order is the order, not the set — dropping the middle sections
     // must not reorder the survivors.
     const links = buildSectionLinks({
@@ -113,7 +125,16 @@ describe("buildSectionLinks — every link reaches real content", () => {
     });
     assert.deepEqual(
       links.map((l) => l.label),
-      ["Overview", "History", "Connections", "Ingredients", "Sources"],
+      [
+        "Overview",
+        "Anatomy",
+        "Culture",
+        "Where to eat it",
+        "History",
+        "Connections",
+        "Ingredients",
+        "Sources",
+      ],
     );
   });
 

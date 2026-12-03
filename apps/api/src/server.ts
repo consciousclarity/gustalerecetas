@@ -21,6 +21,7 @@ import { registerAtlasConnectionsRoute } from "./routes/atlas-connections.js";
 import { registerAtlasCountRoutes } from "./routes/atlas-counts.js";
 import { registerDashboardRoutes } from "./routes/dashboard.js";
 import { registerDishRoutes } from "./routes/dishes.js";
+import { registerDishDepthRoutes } from "./routes/dishes-depth.js";
 import { registerDishMediaRoutes } from "./routes/dishes-media.js";
 import { registerDishWriteRoutes } from "./routes/dishes-write.js";
 import { registerHealthRoutes } from "./routes/health.js";
@@ -113,6 +114,7 @@ export async function buildServer(): Promise<FastifyInstance> {
   // Routes — register static-before-parametric (P27).
   registerHealthRoutes(app);
   registerDishRoutes(app);
+  registerDishDepthRoutes(app);
   registerDishWriteRoutes(app);
   // The atlas view: the THREE CONCEPTS, separately (ADR-004). It is
   // ADDITIVE — `GET /api/dishes/:slug` keeps its shape, because the

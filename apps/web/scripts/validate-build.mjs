@@ -149,6 +149,26 @@ async function read(path) {
   }
 }
 
+/**
+ * The names of the DIRECTORIES inside a directory.
+ *
+ * Returns an empty list when the directory does not exist -- a missing
+ * directory is a missing page, and the caller's own check says so. It
+ * is not an error here: this helper is only ever asked "what is in
+ * there".
+ *
+ * Only directories are returned: the caller asks for each name's
+ * `index.html`, and a stray file in the directory is not a page.
+ */
+async function readDir(path) {
+  try {
+    const entries = await readdir(path, { withFileTypes: true });
+    return entries.filter((e) => e.isDirectory()).map((e) => e.name);
+  } catch {
+    return [];
+  }
+}
+
 /** Distinct values of a given data-* attribute, excluding control values. */
 function distinctAttr(html, attr, exclude = []) {
   if (!html) return [];
@@ -540,16 +560,45 @@ check(
 // claim's source title links to /sources/<id>. This is checked on a
 // THREAD PAGE, not on the thread index: the index lists threads and
 // never shows their claims, so the link cannot be there.
-const aThreadHtml = await read(`${DIST}history/curry-spiced-stew/index.html`);
+//
+// THE THREAD IS NOT HARD-CODED.
+//
+// It used to be: the check read `history/curry-spiced-stew/index.html`
+// and asked whether THAT page carried a source link. That made the
+// check depend on one specific thread having at least one claim that
+// survives the API's visibility filter (a claim needs a source AND a
+// locator AND a source class that is not S6 or S7).
+//
+// On 2026-12-01 that thread had none: its beats carried sources but no
+// locators, so every claim was filtered out and the thread page
+// rendered no source link -- while OTHER threads did carry them. The
+// build failed on a page that was perfectly correct, and the failure
+// said nothing about which page it was actually about.
+//
+// So the check now asks the question it MEANT to ask: is there at least
+// one thread page, and does at least one thread page carry a source
+// link? If NO thread page anywhere carries one, that is a real defect
+// and the check fails -- which is the whole point of the check.
+const threadPages = await readDir(`${DIST}history/`);
+const threadHtmls = await Promise.all(
+  threadPages.map((name) => read(`${DIST}history/${name}/index.html`)),
+);
+const threadHtmlsWithContent = threadHtmls.filter((html) => html !== null);
+const threadsWithASourceLink = threadHtmlsWithContent.filter((html) =>
+  SOURCE_LINK_RE.test(html),
+);
+
 check(
   "a thread detail page exists",
-  await exists(`${DIST}history/curry-spiced-stew/index.html`),
-  `${DIST}history/curry-spiced-stew/index.html`,
+  threadHtmlsWithContent.length > 0,
+  `no thread pages were generated under ${DIST}history/`,
 );
 check(
   "a thread claim links to its source page",
-  SOURCE_LINK_RE.test(aThreadHtml ?? ""),
-  "no thread claim links to /sources/<id>",
+  threadsWithASourceLink.length > 0,
+  threadsWithASourceLink.length === 0
+    ? `no thread page out of ${threadHtmlsWithContent.length} carries a /sources/<id> link`
+    : "",
 );
 
 // The source INDEX must not be an empty shell: it needs the page

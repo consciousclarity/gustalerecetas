@@ -1,0 +1,122 @@
+{
+  "_meta": {
+    "dish_id": "chongqing-hot-pot",
+    "kind": "dish_anatomy_parts",
+    "prepared": "2026-11-30",
+    "schema": "db/migrations/gus-243-dish-depth-tables.sql (dish_anatomy_parts): id, dish_id, media_id, number, component_ref, x_pct, y_pct, citation_id",
+    "media": "media/chongqing-hot-pot-anatomy.svg - a top-down LINE DIAGRAM, not a photograph and not a decorative illustration. Eight numbered markers, one per part, and each marker number in the SVG corresponds to the same part number here. The drawing is credited 'Illustration'.",
+    "review": "2026-11-30: cut from 15 parts to 8 on the owner's review. The three cell parts (centre, middle, corner) became one 'The cells'; the two hole parts and the one-broth part became one 'Holes and one broth'; the pot rim and pot body became one 'The pot'. Part 11 (the oil dish's contents, from the undated personal site) was dropped. The interpretive lines were cut: 'quiet cells', 'neither urgent nor slow', and 'drawn separately because...'. Each part is now one or two sentences, and every sentence is carried by the cited locator."
+  },
+  "parts": [
+    {
+      "number": 1,
+      "component_ref": "potwall",
+      "label": "The pot",
+      "label_zh": "铁盆 / 赤铜小锅",
+      "x_pct": 19.81,
+      "y_pct": 41.0,
+      "what_it_does": "The vessel the whole meal happens in: the diner's own food goes in, the broth is shared out of it, and the finished pieces come out of it, so there is no transfer to a plate of cooked food. The early divided basin was 洋铁, galvanised iron, and was later replaced by a 赤铜, copper, pot.",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "para. beginning “麻辣火锅发源于重庆”, the sentences “食摊泥炉上砂锅里煮起麻辣牛油的卤汁” and “炉上置分格的大洋铁盆一只”; corroborated in the same article by “将分格铁盆换成了赤铜小锅”.",
+      "confidence": "HIGH",
+      "note": "The material changed over the dish's life and the sources carry both forms: the early divided basin was 洋铁 (galvanised iron) and was later replaced by a 赤铜 (copper) pot.",
+      "sentence_count": 2
+    },
+    {
+      "number": 2,
+      "component_ref": "divider",
+      "label": "Grid walls",
+      "label_zh": "格子",
+      "x_pct": 29.25,
+      "y_pct": 33.0,
+      "what_it_does": "The walls that divide the pot into cells, so that the pot holds several kinds of food at once without the foods meeting and a diner can claim a cell as their own for the length of the meal. The earliest form was eight cells; the form that took over was the 井字格, now 九宫格, adopted because it was easier to make, held more people, and cooked more sensibly.",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "the sentences “文章说了，铁锅中放置的是八个格子，即重庆火锅的格子最早是八格” and “后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道。”",
+      "confidence": "HIGH",
+      "note": "The earliest form was the eight-cell basin; the 井字格 that became the 九宫格 was adopted later.",
+      "sentence_count": 2
+    },
+    {
+      "number": 3,
+      "component_ref": "cell",
+      "label": "The cells",
+      "label_zh": "中间格 / 四角格",
+      "x_pct": 35.0,
+      "y_pct": 51.0,
+      "what_it_does": "The compartments the grid makes, each one a diner's own place at the pot. They are not alike: the heat each cell takes differs, so the centre and the corners cook at different rates.",
+      "source_id": "s39-sdnews-jiugongge",
+      "source_locator": "the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”; with s02-cqcb-linwenyu on the eight cells and the 井字格 that became 九宫格.",
+      "confidence": "HIGH",
+      "sentence_count": 2
+    },
+    {
+      "number": 4,
+      "component_ref": "hole",
+      "label": "Holes and one broth",
+      "label_zh": "漏眼 · 一锅汤",
+      "x_pct": 40.75,
+      "y_pct": 57.6,
+      "what_it_does": "The small holes punched through the divider walls, and the single broth they all share: because each cell is pierced, the broth passes between them, and what cooks in one cell is in the same broth as what cooks in the next.",
+      "source_id": "s39-sdnews-jiugongge",
+      "source_locator": "the sentence “九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候。”; with s41-jiemian-jiugongge: “其实九宫格下面是相通的，但实际上“底同火不同，汤通油不通”。”",
+      "confidence": "HIGH",
+      "sentence_count": 1
+    },
+    {
+      "number": 5,
+      "component_ref": "stove",
+      "label": "Stove below the pot",
+      "label_zh": "泥炉",
+      "x_pct": 20.7,
+      "y_pct": 65.16,
+      "what_it_does": "The heat, and it sits below the pot rather than beside it, so the fire reaches the pot from underneath. In the earliest form the stove was a 泥炉 standing on the peddler's shoulder-pole, and it stayed a 泥炉 when the dish moved into the restaurant.",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "the sentence “食摊泥炉上砂锅里煮起麻辣牛油的卤汁”; corroborated by s07-3gmuseum-huoguo: “泥炉依然，只是将分格铁盆换成了赤铜小锅”.",
+      "confidence": "HIGH",
+      "sentence_count": 2
+    },
+    {
+      "number": 6,
+      "component_ref": "tablehole",
+      "label": "Table opening",
+      "label_zh": "桌子挖洞",
+      "x_pct": 48.2,
+      "y_pct": 72.0,
+      "what_it_does": "The hole cut in the middle of the table so that the stove and the pot can sit below the diners' hands. The earliest form of the meal needed a second stool stacked on the first before anyone could comfortably reach the food.",
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "the section headed “最早的重庆火锅怎么吃？需两根长凳叠坐”, the sentences “重庆最早的火锅桌中间并没有挖洞，锅是在一个炉灶上架起的，夹菜很不容易” and “人们就在矮长凳子上再叠加一个矮长凳，这样既方便又美观。”",
+      "confidence": "HIGH",
+      "sentence_count": 2
+    },
+    {
+      "number": 7,
+      "component_ref": "oildish",
+      "label": "Oil dish (油碟)",
+      "label_zh": "油碟 / 味碟",
+      "x_pct": 81.25,
+      "y_pct": 15.6,
+      "what_it_does": "The diner's own small dish, kept at their own place at the table, that receives the piece of food after it comes out of the broth. The sources describe a whole family of them — 清油碟、麻油碟、干油碟、蒜油碟、茶油碟、蛋清碟 — so it is not one fixed object but a set of possible bases.",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "the paragraph beginning “近年来，又出现了啤酒风味、酸菜风味以及海鲜风味等味型”, the sentence “附属重庆火锅的味碟也很多，可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成，将烫好的菜品蘸着吃，既调和滋味，又降火生津。”",
+      "confidence": "HIGH",
+      "sentence_count": 2
+    },
+    {
+      "number": 8,
+      "component_ref": "plates",
+      "label": "Plates of raw slices",
+      "label_zh": "碟子里的生片",
+      "x_pct": 85.88,
+      "y_pct": 65.8,
+      "what_it_does": "The small plates of uncooked slices that sit at the diner's place before anything is cooked. The diner takes a slice from the plate and puts it into the pot, and the plate empties over the course of the meal rather than being refilled at the table.",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "the sentences “生切成薄片摆在几个菜品不同的碟子里” and “食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。吃后按空碟子计价。”",
+      "confidence": "HIGH",
+      "sentence_count": 2
+    }
+  ],
+  "gaps": [
+    "The drawing shows one nine-cell grid. The sources also describe an earlier eight-cell basin (s02-cqcb-linwenyu) and the 鸳鸯 pot, which is a different vessel with a different purpose and is not drawn here.",
+    "The oil dish's own contents are not described here. The only source for them was an undated personal site, and the owner's review removed it."
+  ]
+}

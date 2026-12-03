@@ -118,22 +118,28 @@ for f in "${drizzle_files[@]}"; do
 done
 
 step "the GUS-xxx chain"
-gus_files=(
-  db/migrations/gus-014-pilot-dimensions.sql
-  db/migrations/gus-014-technique-fallback.sql
-  db/migrations/gus-224-relations-option-b.sql
-  db/migrations/gus-227-preparation-method-names.sql
-  db/migrations/gus-238-journey-editorial-fields.sql
-  db/migrations/gus-243-dish-depth-tables.sql
-  db/migrations/gus-244-journey-sources-required.sql
-  db/migrations/gus-242-seed-countries.sql
-  db/migrations/gus-242-seed-country-names.sql
-  db/migrations/gus-242-seed-cuisines.sql
-  db/migrations/gus-242-seed-regions.sql
-  db/migrations/gus-014-118-dimensions.sql
-  db/migrations/gus-014-broadened-families.sql
-  db/migrations/gus-014-broadened-family-corrections.sql
+# The migration lists come from db/migrations/MANIFEST.toml -- the ONE
+# list, shared with ci.yml and scripts/ci-migration-chain.sh. They used to
+# be written down here AND in those two, and the three drifted.
+#
+#   schema  -- the tables the later migrations read and write
+#   data    -- the GUS-242 data migrations, which run AFTER the seed
+#              because they read it
+#
+# The `chain` phase is applied one migration at a time further down, with
+# its own proofs between them, so it is not read here.
+MANIFEST_READER="$(dirname "$0")/read-migration-manifest.py"
+
+# The schema migrations: the tables the later migrations read and write.
+gus_files=()
+while IFS= read -r f; do gus_files+=("$f"); done < <(
+  python3 "$MANIFEST_READER" --phase schema
 )
+
+if [ ${#gus_files[@]} -eq 0 ]; then
+  echo "  FAILED: the migration manifest produced an empty schema list"
+  fail=1
+fi
 for f in "${gus_files[@]}"; do
   run_pg -f - < "$(dirname "$0")/../$f" >/dev/null 2>&1 || { echo "  FAILED: $f"; fail=1; break; }
 done
@@ -143,27 +149,15 @@ run_pg -f - < "$(dirname "$0")/../packages/db/seed-moussaka.sql" >/dev/null 2>&1
 run_pg -f - < "$(dirname "$0")/../packages/db/seed-journey.sql" >/dev/null 2>&1 || { echo "  FAILED: seed-journey"; fail=1; }
 
 step "the GUS-242 data migrations"
-data_migrations=(
-  db/migrations/gus-241-taxonomy-and-unset-dimensions.sql
-  db/migrations/gus-242-schema-prep.sql
-  db/migrations/0015_gus242_resync.sql
-  db/migrations/0016_gus242_cuisines.sql
-  db/migrations/0017_gus242_cuisine_corrections.sql
-  db/migrations/0018_gus242_vocab_1f.sql
-  db/migrations/0019_gus242_traditions_1e.sql
-  db/migrations/0020_gus242_ingredient_categories.sql
-  db/migrations/0021_adr003_vocabulary_labels.sql
-  db/migrations/0022_adr003_vocabulary_labels.sql
-  db/migrations/0023_adr003_dish_names.sql
-  db/migrations/0024_adr003_dish_names_data.sql
-  db/migrations/0025_adr002_description_sentences.sql
-  db/migrations/0026_adr003_sentence_translations.sql
-  db/migrations/0027_adr002_claims_model.sql
-  db/migrations/0028_adr003_translation_cleanup.sql
-  db/migrations/0029_adr003_cjk_script_cleanup.sql
-  db/migrations/0030_adr003_clear_test_residue.sql
-  db/migrations/0031_pool_a_review_sample.sql
+data_migrations=()
+while IFS= read -r f; do data_migrations+=("$f"); done < <(
+  python3 "$MANIFEST_READER" --phase data
 )
+
+if [ ${#data_migrations[@]} -eq 0 ]; then
+  echo "  FAILED: the migration manifest produced an empty data list"
+  fail=1
+fi
 for f in "${data_migrations[@]}"; do
   if ! run_pg -f - < "$(dirname "$0")/../$f" >/dev/null 2>&1; then
     echo "  FAILED: $f"
@@ -611,6 +605,23 @@ run_pg -f - < "$(dirname "$0")/../db/migrations/0063_record_0061_in_the_ledger.s
   || { echo "  FAILED: 0063"; grep -E 'ERROR' /tmp/repro_0063.log | head -8; fail=1; }
 grep -E 'GUS_LEDGER_0061_OK' /tmp/repro_0063.log | tail -1 || true
 
+# Reconcile the ledger (migration 0064).
+#
+# It repairs the ledger rows that 0061, 0062 and 0063 could not write
+# themselves, renames the row whose name does not match its file, and
+# removes the row for the migration number that no longer exists. It writes
+# ONLY `public.gus_migrations_applied` -- no domain row -- so nothing else
+# can move.
+#
+# It was merged into main by PR #277 but was never added to the migration
+# lists, so no CI database, no nightly database and no local database ran
+# it. It is idempotent: every insert is guarded and the renames are
+# conditional.
+step "reconcile the ledger"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0064_reconcile_the_ledger.sql" > /tmp/repro_0064.log 2>&1 \
+  || { echo "  FAILED: 0064"; grep -E 'ERROR' /tmp/repro_0064.log | head -8; fail=1; }
+grep -E 'GUS_LEDGER_0064_OK' /tmp/repro_0064.log | tail -1 || true
+
 # D4 — the recipe content model (migration 0065).
 #
 # Widens the `recipe_sentences.field` CHECK with six more values
@@ -715,6 +726,108 @@ step "the archival scan declarations"
 run_pg -f - < "$(dirname "$0")/../db/migrations/0072_media_rights_declarations.sql" > /tmp/repro_0072.log 2>&1 \
   || { echo "  FAILED: 0072"; grep -E 'ERROR' /tmp/repro_0072.log | head -8; fail=1; }
 grep -E 'MEDIA_RIGHTS_DECLARATIONS_PROOFS' /tmp/repro_0072.log | tail -1 || true
+
+# The three duplicate-slug merges: shakshouka into shakshuka,
+# manti-food into manti, menemen-food into menemen.
+#
+# It runs LAST, after 0072, because it is a DATA migration over rows
+# every earlier migration has already touched -- the sentences, the
+# names, the dimensions and the claims model all have to be in place
+# before it moves anything.
+#
+# On this FIXTURE it does nothing, and says so. The fixture holds 25
+# dishes and none of the six slugs; the migration recognises that and
+# exits cleanly without asserting, because asserting a merge on a
+# database that has never heard of these dishes asserts a falsehood.
+# It still REPORTS the skip, so the marker check below is satisfied and
+# a step that did nothing is not mistaken for a step that did not run.
+step "the duplicate-slug merges"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-245-dish-duplicate-merges.sql" > /tmp/repro_gus245.log 2>&1 \
+  || { echo "  FAILED: gus-245"; grep -E 'ERROR' /tmp/repro_gus245.log | head -8; fail=1; }
+grep -E 'GUS245_MERGE_PROOFS' /tmp/repro_gus245.log | tail -1 || true
+
+# The Chongqing full-depth pilot: the 21 canonical sources and the
+# curated depth rows for one dish. It runs LAST, after gus-245, because
+# it is a DATA migration over rows that every earlier migration has
+# already touched, and because it needs the depth tables that
+# gus-243 creates.
+#
+# On this FIXTURE it does nothing, and says so. The fixture holds 25
+# dishes and 'chongqing-hot-pot' is not among them, so the migration
+# finds the dish absent, writes NOTHING, and exits cleanly without
+# asserting. It still REPORTS the skip, so the marker check below is
+# satisfied and a step that did nothing is not mistaken for a step that
+# did not run.
+step "the Chongqing depth pilot"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-246-chongqing-hot-pot-depth.sql" > /tmp/repro_gus246.log 2>&1 \
+  || { echo "  FAILED: gus-246"; grep -E 'ERROR' /tmp/repro_gus246.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the Chongqing depth pilot" "GUS246_DEPTH_PROOFS" /tmp/repro_gus246.log \
+  || { echo "  FAILED: the gus-246 marker check"; fail=1; }
+grep -E 'GUS246_DEPTH_PROOFS' /tmp/repro_gus246.log | tail -1 || true
+
+# The Chongqing pilot's ANATOMY: the media row for the drawing and the
+# eight parts with their citations. It runs after gus-246, because it
+# needs the depth tables gus-243 creates and it lands the same dish's
+# rows in the same go-live.
+#
+# On this FIXTURE it does nothing, and says so, for the same reason:
+# 'chongqing-hot-pot' is not among the 25 fixture dishes.
+step "the Chongqing pilot's anatomy"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-247-chongqing-hot-pot-anatomy.sql" > /tmp/repro_gus247.log 2>&1 \
+  || { echo "  FAILED: gus-247"; grep -E 'ERROR' /tmp/repro_gus247.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the Chongqing pilot's anatomy" "GUS247_ANATOMY_PROOFS" /tmp/repro_gus247.log \
+  || { echo "  FAILED: the gus-247 marker check"; fail=1; }
+grep -E 'GUS247_ANATOMY_PROOFS' /tmp/repro_gus247.log | tail -1 || true
+
+# The Chongqing pilot's RECORD: the title and the names, the intro and
+# the About, the nine history chapters and the two movements between
+# them, and the move into the 'chinese-hot-pot' family. It runs LAST,
+# because it cites the 21 sources gus-246 seeds and it lands the same
+# dish's rows in the same go-live.
+#
+# On this FIXTURE it does nothing, and says so, for the same reason.
+step "the Chongqing pilot's record"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql" > /tmp/repro_gus248.log 2>&1 \
+  || { echo "  FAILED: gus-248"; grep -E 'ERROR' /tmp/repro_gus248.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the Chongqing pilot's record" "GUS248_PILOT_PROOFS" /tmp/repro_gus248.log \
+  || { echo "  FAILED: the gus-248 marker check"; fail=1; }
+grep -E 'GUS248_PILOT_PROOFS' /tmp/repro_gus248.log | tail -1 || true
+
+# The Chongqing pilot's PLACES: the three the record researched and cited
+# -- Chongqing, Sichuan and China -- written as reviewed place
+# associations with their citations, so the page stops saying
+# 'Associated with: No evidence'.
+#
+# It comes after gus-246 (it cites the 21 sources) and after gus-248 (it
+# lands the same dish's rows in the same go-live). The entities are
+# resolved by their ISO CODE and never by uuid, because the live CN row
+# and the chain fixture's CN row are different rows with different ids.
+#
+# On this FIXTURE it does nothing, and says so, for the same reason.
+step "the Chongqing pilot's places"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-249-chongqing-hot-pot-places.sql" > /tmp/repro_gus249.log 2>&1 \
+  || { echo "  FAILED: gus-249"; grep -E 'ERROR' /tmp/repro_gus249.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PROOFS" /tmp/repro_gus249.log \
+  || { echo "  FAILED: the gus-249 marker check"; fail=1; }
+grep -E 'GUS249_PLACE_PROOFS' /tmp/repro_gus249.log | tail -1 || true
+
+# The BUNDLE LEDGER: public.gus_bundles_applied, the audit trail of the
+# DISH DEPTH BUNDLES that scripts/gustale-import applies as one
+# transaction.
+#
+# It is its OWN table and NOT a row in public.gus_migrations_applied:
+# that ledger is one row per SQL FILE, and a bundle is DATA -- it has
+# no file in db/migrations/ and must not be counted among the
+# migrations.
+#
+# It runs after the pilot's places, because it is the last migration in
+# the chain.
+step "the bundle ledger"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0073_bundles_applied_ledger.sql" > /tmp/repro_0073.log 2>&1 \
+  || { echo "  FAILED: 0073"; grep -E 'ERROR' /tmp/repro_0073.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the bundle ledger" "BUNDLES_APPLIED_PROOFS" /tmp/repro_0073.log \
+  || { echo "  FAILED: the 0073 marker check"; fail=1; }
+grep -E 'BUNDLES_APPLIED_PROOFS' /tmp/repro_0073.log | tail -1 || true
 
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND

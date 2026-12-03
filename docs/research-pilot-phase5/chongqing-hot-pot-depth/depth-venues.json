@@ -1,0 +1,260 @@
+{
+  "_meta": {
+    "dish_id": "chongqing-hot-pot",
+    "kind": "dish_venues",
+    "prepared": "2026-11-30",
+    "schema": "db/migrations/gus-243-dish-depth-tables.sql (dish_venues)",
+    "source_id_authority": "Every source_id below is a source id that already exists in docs/research-pilot-phase5/chongqing-hot-pot-record.json (19 sources). No new source id was created. Capture files under sources/ that have no pilot id (s25–s68) are not cited here.",
+    "status_rule": "status and status_source_id are set only where a pilot source published in 2006 or later shows the place trading at the time of that report. Where the only evidence is a historical account, status is \"unknown\" and status_source_id is null. status_checked_at is the publication date of that current source, not the date this file was written.",
+    "role_vocabulary": "credited_with | early_recorded | long_standing",
+    "note_on_conflicting_1926_accounts": "The 1926 Ma-brothers account is carried as separate rows per source because the sources disagree on detail (s03 places the shop at 下宰房街 in 南纪门 and dates it 民国十五年前后; s07 dates it 民国十五年(1926年)前后 and makes the brothers 回民; s01 states it flatly as 民国十五年（公元1926年）; s04 names the shop 马记老正兴 and is an interview account). The rows are not merged."
+  },
+  "venues": [
+    {
+      "name": "宰房街（今南纪门城内一带）",
+      "name_gloss": "Zai Fang Street (now the Nan Ji Men area inside the city wall)",
+      "place_label": "Chongqing, 南纪门 / 下半城, Yuzhong District",
+      "role": "credited_with",
+      "years_label": "民国十五年（公元1926年）",
+      "source_id": "s01-difangzhi",
+      "source_locator": "para. 2, the sentence beginning 民国十五年（公元1926年）, 宰房街（今南纪门城内一带）的马氏兄弟正式把火锅经营进饭店",
+      "status": "status not checked",
+      "note": "The municipal heritage volume states that the Ma brothers of 宰房街 formally took the dish into a restaurant in 民国十五年（公元1926年）, so that the form of the dish moved 经由担上、摊上进而到了桌上 — from the shoulder pole to the stall to the table. The same sentence gives the street's later name as 南纪门城内一带."
+    },
+    {
+      "name": "下宰房街",
+      "name_gloss": "Lower Zai Fang Street, the slaughterhouse street of 下半城南纪门",
+      "place_label": "Chongqing, 南纪门 / 下半城, Yuzhong District",
+      "role": "credited_with",
+      "years_label": "民国十五年前后（约1926年）",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "para. 2, the sentence beginning 至于纯粹地道的毛肚火锅，据老重庆们回忆，出现于民国十五年前后，发源地不是江北而是下半城南纪门的宰房街（现长江大桥桥坎下）",
+      "status": "status not checked",
+      "note": "The China Cuisine Association article places the origin of the pure 毛肚火锅 not at 江北 but at 下半城南纪门的宰房街, now 现长江大桥桥坎下. Cattle were driven down from the 川黔大路, slept the night on the south bank, and were taken across the river to be slaughtered on 宰房街. The Ma brothers bought unsellable 牛毛肚 and 血旺 and opened a 红汤毛肚火锅馆 imitating the street's 水八块. The article itself says 据说 — it is reported, not documented."
+    },
+    {
+      "name": "南纪门川道拐回民马氏开的一家宰坊街",
+      "name_gloss": "the Zai Fang Street butcher run by the Hui Ma family at Chuandao Guai, Nan Ji Men",
+      "place_label": "Chongqing, 南纪门 / 川道拐, Yuzhong District",
+      "role": "credited_with",
+      "years_label": null,
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "the interview section headed 重庆火锅最早起源于哪里？码头边的“水八块”, the sentence beginning 据他介绍，当时重庆南纪门川道拐回民马氏开了一家宰坊街",
+      "status": "status not checked",
+      "note": "The museum founder 聂赣如 tells it as 当时重庆南纪门川道拐回民马氏开了一家宰坊街 — the Hui Ma family ran a butcher at Chuandao Guai, Nan Ji Men. This capture spells the street 宰坊街, not 宰房街; the source's own wording is kept. The account is an interview (oral), attributed in the row below and in depth-stories.json."
+    },
+    {
+      "name": "下宰房街（两个姓马的回民兄弟所开的小餐馆）",
+      "name_gloss": "Lower Zai Fang Street, the small restaurant opened by two Hui brothers surnamed Ma",
+      "place_label": "Chongqing, 南纪门 / 下半城, Yuzhong District",
+      "role": "credited_with",
+      "years_label": "民国十五年（1926年）前后",
+      "source_id": "s07-3gmuseum-huoguo",
+      "source_locator": "第二单元 山城漫步, the 火锅店 panel, the sentence beginning 真正的重庆毛肚火锅出现于民国十五年(1926年)前后。有两个姓马的回民兄弟",
+      "status": "status not checked",
+      "note": "The Three Gorges Museum dates the real 毛肚火锅 to 民国十五年(1926年)前后 and makes the two founders 回民兄弟 — Hui Muslim brothers — who bought unsellable 牛毛肚 and 血旺 and opened a small restaurant at 下宰房街. The 回民 detail appears in this source only; s01, s03 and s04 say 马氏兄弟 / 马氏 without it, so the two readings are carried rather than merged."
+    },
+    {
+      "name": "马记老正兴",
+      "name_gloss": "Ma Ji Lao Zheng Xing",
+      "place_label": "Chongqing, 南纪门 / 下半城, Yuzhong District",
+      "role": "credited_with",
+      "years_label": null,
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "the interview section headed 重庆火锅最早起源于哪里？码头边的“水八块”, the sentence beginning 在当时，住在南纪门附近的马氏兄弟某日看见并品尝后，将其引入店堂，取店名为“马记老正兴”",
+      "status": "status not checked",
+      "note": "This is the only pilot source that names the 1926 shop. The museum founder's account: the Ma brothers living near 南纪门 tasted the street cooking and brought it into a shop, taking the name 马记老正兴, which in 聂赣如's view is 把重庆火锅从街边小摊搬进店堂的第一家. The same article reports that the museum now holds the shop's tin hot pot (重8斤3两). The source gives no date for the shop and no evidence that it still trades."
+    },
+    {
+      "name": "重庆城内一家小饭馆（小饭店）",
+      "name_gloss": "a small restaurant in the Chongqing walled city",
+      "place_label": "Chongqing, walled city (重庆城内), Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "民国23年（1934年）",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "the 1947 《四川时报》 quotation of 李劼人《毛肚火锅也滥觞于劳苦大众》（谈中国人的食之二）, the sentence 直到民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上; and the 1948 《风土什志》 wording 直到民国23年，重庆城内才有一家小饭店将它高尚化了，从担头移到桌上",
+      "status": "status not checked",
+      "note": "The 1947 essay (李劼人, pen name 夌乐) and the 1948 《风土什志》 version of it say the shoulder-pole stall became respectable in a small restaurant in the walled city in 民国23年: the 担头 moved to the 桌上, the divided 洋铁盒 became a 生铁/赤铜 small pot, and the 卤汁 moved to the table. The source names no shop and no street for this restaurant, so the venue is a type of establishment, not an address. This row records the 1934 restaurant date; the 1926 date is recorded in the rows above, and the two are not reconciled."
+    },
+    {
+      "name": "较场坝（露天空地上的“水八块”摊）",
+      "name_gloss": "Jiao Chang Ba, the open ground where shui ba kuai pots were set up",
+      "place_label": "Chongqing, 较场坝, Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "民国10年前（1920年代）",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "the quotation of the pre-war article, the sentence beginning 民国10年前是没有“毛肚火锅”这个名字的，只有较场坝……空地的露天摊子上有卖“水八块”的",
+      "status": "status not checked",
+      "note": "The article quoted says that before 民国10年 there was no name 毛肚火锅, only 较场坝 open-air stalls selling 水八块 from a tin pot of eight sections over a small stove, each diner taking one section, the price about one copper coin for eight slices of beef, hence 打钱. The customers are described as 苦力、流氓、江湖客. The report ties 水八块 to the 毛肚火锅 雏形."
+    },
+    {
+      "name": "较场口街边（马姓老妪的正宗毛肚火锅）",
+      "name_gloss": "the street of Jiao Chang Kou, a proper tripe hot pot run by a Ma-surname old woman",
+      "place_label": "Chongqing, 较场口, Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "抗战时期",
+      "source_id": "s03-ccas-renminwang",
+      "source_locator": "para. 2, the closing sentence beginning 直到抗战时期，较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅",
+      "status": "status not checked",
+      "note": "The China Cuisine Association article carries a street-survival detail: through the 抗战时期 a Ma-surname old woman still ran a 专供应毛肚的正宗毛肚火锅 on the street at 较场口, selling 牛毛肚 by the 匹 at two 分 a strip. It is the later survival of the 宰房街 Ma line, and it is stated as 仍 — still."
+    },
+    {
+      "name": "八一路",
+      "name_gloss": "Bayi Road",
+      "place_label": "Chongqing, 八一路, Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "1946年",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "the sub-head 1946年的八一路 是重庆毛肚火锅的“大本营”, and the paragraph beginning 抗战胜利后的重庆，毛肚火锅更是司空见惯，不仅区域扩大，出现了炒房街、较场口、保安路、临江路等毛肚火锅“一条街”或“大本营”",
+      "status": "status not checked",
+      "note": "The 2023 newspaper article heads one section 1946年的八一路 是重庆毛肚火锅的“大本营” and says that after the war the 毛肚火锅 spread into street-long rows or strongholds — 炒房街、较场口、保安路、临江路 — with 炒房街 appearing in this source's spelling. The source documents the streets as 1940s hot-pot rows; it gives no evidence that any of them still trades."
+    },
+    {
+      "name": "炒房街、较场口、保安路、临江路（毛肚火锅“一条街”或“大本营”）",
+      "name_gloss": "the hot-pot street rows: Chao Fang Street, Jiao Chang Kou, Bao An Road, Lin Jiang Road",
+      "place_label": "Chongqing, Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "1946年（抗战胜利后）",
+      "source_id": "s02-cqcb-linwenyu",
+      "source_locator": "the paragraph beginning 抗战胜利后的重庆，毛肚火锅更是司空见惯",
+      "status": "status not checked",
+      "note": "The same sentence names four streets that carried 毛肚火锅 rows after the war, and in the same passage lists the varieties then sold — 猪肉火锅、田鸡火锅、墨鱼火锅、香菌火锅、鲫鱼火锅、鱼生火锅、什锦火锅、菊花火锅以及羊肉火锅（涮羊肉）— with 1940s newspaper advertisements for 汉宫火锅、璇宫火锅、四五六火锅、夜光杯火锅及不醉无归火锅. The row records the streets as historical rows of shops, not as venues now."
+    },
+    {
+      "name": "朝天门等码头（船工、纤夫的“连锅闹”）",
+      "name_gloss": "the Chaotian Men and Jialing riverbank wharves, where boatmen cooked 连锅闹",
+      "place_label": "Chongqing, 朝天门 and the Jialing riverbank wharves",
+      "role": "early_recorded",
+      "years_label": "清末民初",
+      "source_id": "s01-difangzhi",
+      "source_locator": "para. 1, the sentence beginning 嘉陵江畔、朝天门等码头上的船工、纤夫以木船为家 and the closing 这即是重庆火锅的雏形",
+      "status": "status not checked",
+      "note": "The heritage volume places the prototype at the wharves: 船工、纤夫 living on wooden boats, cooking 垫舱菜 with 葱、姜、辣椒、花椒 in one pot — the 连锅闹 — which it calls 这即是重庆火锅的雏形. It is a wharf-labour community on the late-Qing/early-Republic river, and the pilot record carries this as a disputed origin account, not a proved birthplace."
+    },
+    {
+      "name": "嘉陵江和长江的交汇处（南岸过夜，翌日过江宰杀）",
+      "name_gloss": "the confluence of the Jialing and Yangtze, where cattle slept on the south bank and were driven across to be slaughtered",
+      "place_label": "Chongqing, the Jialing–Yangtze confluence, south bank and 下半城",
+      "role": "early_recorded",
+      "years_label": "1920年代",
+      "source_id": "s05-xinhua-2026",
+      "source_locator": "the paragraph beginning 重庆市火锅产业协会行业专家委员会委员林文郁介绍，重庆火锅起源于清末民初",
+      "status": "status not checked",
+      "note": "The 2026 Xinhua report quotes 林文郁 of the Chongqing Hot Pot Industry Association on the wharf community: with the Yangtze and Jialing busy, cattle and sheep came by water and were slaughtered, and 牛下水、牛油渣 became the cheap food of 码头工人、挑夫, who added 花椒、辣椒 to cover the smell. This states the origin as 清末民初 and is a told account by a named association expert, not a documentary date."
+    },
+    {
+      "name": "地下之城老火锅",
+      "name_gloss": "Underground City Old Hot Pot",
+      "place_label": "Chongqing, 两江新区 (air-raid shelter premises)",
+      "role": "long_standing",
+      "years_label": "2026年8月（in the current report）",
+      "source_id": "s05-xinhua-2026",
+      "source_locator": "the paragraph beginning 室外热浪滚滚，位于重庆两江新区的“地下之城老火锅”却自有一方清凉天地, with the caption 8月10日，在重庆市两江新区，外国游客在“地下之城老火锅”品尝火锅",
+      "status": "open as of 2026-08-21",
+      "status_source_id": "s05-xinhua-2026",
+      "status_checked_at": "2026-08-21",
+      "note": "A shop in a converted air-raid shelter: 开设于防空洞内, no air conditioning needed, the shelter holding about 25 °C, with 周末每天可接待食客超300桌. The Xinhua report of 2026-08-21 has a photographer's caption of foreign customers eating there on 8月10日, so the shop was trading in August 2026."
+    },
+    {
+      "name": "巴倒烫火锅",
+      "name_gloss": "Ba Dao Tang Hot Pot",
+      "place_label": "Chongqing, 南山 (mountain forest terraces)",
+      "role": "long_standing",
+      "years_label": "2026年8月（in the current report）",
+      "source_id": "s05-xinhua-2026",
+      "source_locator": "the paragraph beginning 在重庆南山，多家火锅店依山而建，以山林作为天然的纳凉屏障",
+      "status": "open as of 2026-08-21",
+      "status_source_id": "s05-xinhua-2026",
+      "status_checked_at": "2026-08-21",
+      "note": "A 山林火锅 — a shop built into the hillside with 梯坎沿山势向上延伸 and 火锅桌错落分布在山林间. The reporter walks into it, so it was trading when the Xinhua piece of 2026-08-21 was filed."
+    },
+    {
+      "name": "重庆市九龙坡区火锅博物馆（聂老博物馆）",
+      "name_gloss": "the Hot Pot Museum at Jiulongpo, Chongqing (Nie Lao's museum)",
+      "place_label": "Chongqing, 九龙坡区",
+      "role": "long_standing",
+      "years_label": "2015年11月（interview date）",
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "the opening paragraph, the sentence beginning 然而，在你享受饕餮美食的时候，关于火锅你又了解多少呢？记者日前走访了位于重庆市九龙坡区的火锅博物馆",
+      "status": "open as of 2016-07-16",
+      "status_source_id": "s04-chinanews-nieganru",
+      "status_checked_at": "2016-07-16",
+      "note": "A private museum of hot-pot vessels whose second floor is an exhibition on the origin and development of Chongqing hot pot, founded by 聂赣如, who had studied the culture for over 30 years; the article reports 馆内共收藏有火锅器皿600多件 and a 马记老正兴 tin pot among them. The visit is reported by Xinhua on 2016-07-16, which is the latest date this capture evidences; it is a current-evidence status only in the sense that a 2006-or-later source shows the museum open, and no later source in the pilot list confirms it still trades."
+    },
+    {
+      "name": "重庆幸勇原味老火锅店",
+      "name_gloss": "Xing Yong Yuan Wei Lao Hot Pot, Chongqing",
+      "place_label": "Chongqing, 幸勇原味老火锅店内",
+      "role": "long_standing",
+      "years_label": "2019年8月5日（field visit date）",
+      "source_id": "s19-minzuxuekan-xiaokunbing",
+      "source_locator": "footnote 4, the sentence beginning 根据田野访谈录音整理所得；访谈人：笔者，被访谈者：幸勇(重庆幸勇原味老火锅老板、厨师)，时间：2019年8月5日，地点：重庆幸勇原味老火锅店内",
+      "status": "open as of 2022-04-15",
+      "status_source_id": "s19-minzuxuekan-xiaokunbing",
+      "status_checked_at": "2022-04-15",
+      "note": "A named shop and its owner-chef: the 民族学刊 article's field interview with 幸勇, owner and chef of 幸勇原味老火锅, was conducted inside the shop on 2019年8月5日. The shop is cited as the place where the 麻 taste and its local attachment were discussed at first hand. The 2022 publication is later than the visit, so the evidence of it trading is at least as late as 2019."
+    },
+    {
+      "name": "川道拐（现长江大桥北桥头东侧下方）",
+      "name_gloss": "Chuandao Guai, now under the east side of the north bridgehead of the present Yangtze River Bridge",
+      "place_label": "Chongqing, 南纪门, under the Yangtze River Bridge north bridgehead",
+      "role": "early_recorded",
+      "years_label": "清末（至1936年）",
+      "source_id": "s23-technium-wan-dechsubha",
+      "source_locator": "the paragraph Another theory is that the Chongqing hotpot originated from a cattle slaughterhouse in the city center (the capture breaks this sentence across lines), with the clauses It is said that in the late Qing Dynasty, Chuandao Guai (川道拐), (later South Gate南纪门) in the urban area, had a slaughterhouse supplying beef for the Hui people(回民); To 1936, it developed into 16 cattle slaughterhouses and 3 sheep slaughterhouses; and Its specific location is under the east side of the north bridgehead of the present Yangtze River Bridge (长江大桥), and it no longer exists now due to the extension of the upper and lower roads (Deng 2009: 95)",
+      "status": "closed 1936",
+      "status_source_id": "s23-technium-wan-dechsubha",
+      "status_checked_at": "2022-01-01",
+      "note": "The English-language account of the slaughterhouse theory. It places a Hui beef slaughterhouse at 川道拐 (later 南纪门) in the late Qing, counts 16 cattle and 3 sheep slaughterhouses by 1936, and says the street's specific location is under the east side of the north bridgehead of the present Yangtze River Bridge and that it no longer exists now because of the extension of the upper and lower roads (Deng 2009: 95). The street is therefore recorded as closed, and the closure is stated by the source itself."
+    },
+    {
+      "name": "南纪门一带的回民宰坊街（牛、羊宰杀地）",
+      "name_gloss": "the Hui butchers' street at Nan Ji Men, where cattle and sheep were killed",
+      "place_label": "Chongqing, 南纪门 / 川道拐, Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "清末民初",
+      "source_id": "s04-chinanews-nieganru",
+      "source_locator": "the interview section headed 重庆火锅最早起源于哪里？码头边的“水八块”, the sentences 由于重庆是嘉陵江和长江的交汇处，许多来自四川、贵州的牛羊大都顺江贩运到此并将牛羊赶至江边宰杀; and the quoted line “水八块”由拉船的纤夫捡起后洗净，投到用鹅卵石架起的铜锅里混煮",
+      "status": "status not checked",
+      "note": "The slaughterhouse row itself, told as the museum founder's account: cattle and sheep came down the river from Sichuan and Guizhou to the Jialing–Yangtze confluence and were killed at the river's edge; the traders took the meat, bone and hide, and what they discarded was the legendary 水八块. The fibresmen picked it up and boiled it in a copper pot set on 鹅卵石, adding 辣椒、花椒 against the damp. This capture spells the street 宰坊街; it gives no date for the street."
+    },
+    {
+      "name": "民国10年前只有较场坝……空地的露天摊子（“水八块”的最早记名场所）",
+      "name_gloss": "the open-air stalls of Jiao Chang Ba, the only place 水八块 was named before 民国10年",
+      "place_label": "Chongqing, 较场坝, Yuzhong District",
+      "role": "early_recorded",
+      "years_label": "民国10年前",
+      "source_id": "s23-technium-wan-dechsubha",
+      "source_locator": "the passage There is a saying that Chongqing hotpot originated from “Eight Pieces of Water”(水八块) (the capture breaks this across lines), and the sentence In the streets of Chongqing, there is still a hotpot called Shuibakuai(The Chinese pronunciation of 水八块)",
+      "status": "status not checked",
+      "note": "The English account explains the two senses of 八块 — the form (a tin pot of eight grids, one for each diner, still seen in today's hot-pot restaurants) and the price (one copper coin for eight pieces) — and says that in Chongqing's streets there is still a hot pot called Shuibakuai, the Chinese pronunciation of 水八块. That 'still' is the source's own claim about a name surviving in use; it is recorded as the source's assertion, not as a verified present-day venue."
+    }
+  ],
+  "unsupported": [
+    {
+      "claim": "晓宇火锅 at 枇杷山正街 as a current place to eat the dish",
+      "reason": "Named in the owner's instruction, but no pilot-source capture under sources/ carries it, and no pilot source id could be cited. The report's newer captures (s25–s68) are outside the pilot source list and cannot be used for a row-level source_id here.",
+      "wanted": "A capture with a pilot source id that states the shop's name and address and shows it trading."
+    },
+    {
+      "claim": "桥头火锅 with an address and a founding year of 1908",
+      "reason": "s01-difangzhi lists 桥头 among the shops whose names were current 抗日战争时期至1949年前, which is a historical mention, not a current status and not an address. The 1908 founding story and the 商务部中华老字号 registry sit in the report's newer captures (s45–s68), which have no pilot source id, so no row can be written without inventing a source id.",
+      "wanted": "A capture with a pilot source id giving the address and a current-evidence status."
+    },
+    {
+      "claim": "鹿氏夫妇三五火锅馆 as a venue",
+      "reason": "The capture s07-3gmuseum-huoguo contains no 三五火锅馆 or 鹿氏夫妇 (exact-string counts are 0 for both). The 鹿氏夫妇 attribution belongs to the report's newer captures only.",
+      "wanted": "A capture with a pilot source id naming the shop and tying it to the dish."
+    },
+    {
+      "claim": "A current status for the 1926 马记老正兴, the 宰房街 rows, or the 1946 八一路 大本营",
+      "reason": "Every capture that names them is a historical account (s01, s02, s03, s04, s07) or a 2026 report that does not mention them. No pilot source published in 2006 or later states that any of them still trades, so status stays \"unknown\" and status_source_id stays null.",
+      "wanted": "A 2006-or-later source naming any of these as a shop that trades today."
+    },
+    {
+      "claim": "A current status for 幸勇原味老火锅 beyond the 2019 field visit",
+      "reason": "The status carried rests on the 2019年8月5日 visit recorded in s19 and on the article's 2022 publication date. No later pilot source confirms the shop still trades, so status_checked_at is the publication date rather than a fresh check.",
+      "wanted": "A 2006-or-later source reporting the shop trading after 2019."
+    }
+  ]
+}

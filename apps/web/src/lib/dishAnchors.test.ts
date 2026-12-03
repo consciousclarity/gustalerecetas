@@ -58,12 +58,18 @@ test("the section ids are unique", () => {
   );
 });
 
-test("the section order is the mockup's", () => {
+test("the section order is the owner's", () => {
+  // The researched depth sits between Overview and History, and the
+  // History section's own subsections -- the Name trail and the
+  // Stories -- are headings INSIDE it, not sections of their own.
   assert.deepEqual(
     DISH_SECTION_ORDER.map((entry) => entry.label),
     [
       "Overview",
-      "Where",
+      "Where it belongs",
+      "Anatomy",
+      "Culture",
+      "Where to eat it",
       "History",
       "Connections",
       "Variants",
@@ -213,7 +219,7 @@ test("the nav offers every section the page renders", () => {
     links.map((link) => link.label),
     [
       "Overview",
-      "Where",
+      "Where it belongs",
       "History",
       "Connections",
       "Variants",
@@ -296,19 +302,14 @@ test("the overview island does not receive the data of sections it does not rend
     source.indexOf("client:load", source.indexOf("<DishDetail")),
   );
 
-  for (const prop of [
-    "variants=",
-    "ingredients=",
-    "sources=",
-    "journeyBeats=",
-  ]) {
+  for (const prop of ["variants=", "sources=", "journeyBeats="]) {
     assert.ok(
       !island.includes(prop),
       `the overview island receives ${prop} but does not render that section`,
     );
   }
 
-  // `preparations=` IS passed, and it is the one exception.
+  // `preparations=` IS passed, and it is one of two exceptions.
   //
   // The overview island renders the FACTS TABLE, and the Technique row
   // of the facts table carries the preparation METHOD -- "Fried &
@@ -323,6 +324,51 @@ test("the overview island does not receive the data of sections it does not rend
   assert.ok(
     island.includes("preparations="),
     "the overview island does not receive preparations, so the Technique row cannot carry the method",
+  );
+
+  // `ingredients=` IS passed too, and for the same kind of reason.
+  //
+  // This test used to BAN `ingredients=`, because at the time the
+  // ingredients belonged to the "Prepared components" section -- a
+  // section BELOW the map, rendered by `DishContentSections`, not by the
+  // overview island. Passing them would have pulled the whole list into
+  // the island's JavaScript bundle for nothing.
+  //
+  // But the design moved. The first screen now leads with a KEY
+  // INGREDIENT STRIP -- the handful of ingredients a reader would NAME
+  // to identify the dish -- and that strip is rendered by the overview
+  // island (`DishFirstScreen`, inside `DishDetail`). So the overview
+  // island now genuinely renders ingredients, and passing them is
+  // correct.
+  //
+  // The point of this test is not "no data ever reaches the island". It
+  // is "the island receives the data of the sections it RENDERS, and no
+  // more". `ingredients=` is now one of the sections it renders, so it
+  // belongs in the exception list -- and the assertion that matters is
+  // that the KEY INGREDIENTS, not the whole list, are what crosses.
+  assert.ok(
+    island.includes("ingredients="),
+    "the overview island does not receive ingredients, so it cannot render the key-ingredient strip",
+  );
+
+  // And the island is handed the KEY ingredients, not the full list.
+  //
+  // This is the part that can rot. If the page ever passes the whole
+  // ingredient list -- 23 rows for a moussaka -- the island's bundle
+  // grows with every ingredient of every dish on the page, which is
+  // exactly the waste this test was written to prevent.
+  const dishDetail = read(COMPONENTS, "DishDetail.tsx");
+  assert.match(
+    dishDetail,
+    /ingredients=\{keyIngredients\}/,
+    "the island must receive the KEY ingredients, not the whole ingredient list",
+  );
+
+  // The strip itself must be rendered by the island's first screen.
+  assert.match(
+    dishDetail,
+    /<DishFirstScreen/,
+    "the overview island no longer renders a first screen",
   );
 });
 

@@ -1,0 +1,136 @@
+# The DECLARED CHANGES — what a migration is allowed to do to the live
+# database.
+#
+# `scripts/apply-migration-live.sh` runs a migration and the count check
+# in ONE transaction, so a failed check rolls the migration back and
+# live is unchanged. The check compares the counts taken inside that
+# transaction, before and after the migration's body, against what is
+# declared HERE.
+#
+# THE RULE
+# -------
+#   * A table with NO declaration here must not change count AT ALL.
+#   * A declared table must change by EXACTLY the declared delta.
+#     `+0` is allowed, and means "this table may not change count".
+#   * A declaration is bound to the sha256 of the migration file. If
+#     the migration's bytes change, the declaration no longer applies,
+#     and the gate refuses the migration until it is re-declared.
+#     The sha is the key, so renaming the migration file does not
+#     break the binding.
+#
+# So a migration that changes a table's row count must declare that
+# change here, with the exact delta, bound to its own bytes. Anything
+# else -- an undeclared change, or a delta that does not match -- is
+# refused, and the refusal rolls the migration back.
+#
+# FORMAT
+# ------
+#   <sha256> <table> <delta>
+#
+# one declaration per line. `#` starts a comment. A table name must be
+# a bare identifier and a delta must be a SIGNED integer (`+21`, `-1`,
+# `+0`). There is no "from A to B" form and no range: both weaken the
+# check, and an absolute drifts as the database grows.
+#
+# Every field is validated BEFORE it reaches SQL, so this file cannot
+# smuggle in anything but a table name, a sha256 and a signed integer.
+#
+# WHY THIS FILE REPLACED `scripts/live-expected-counts.txt`
+# -------------------------------------------------------
+# The old file listed ABSOLUTE counts and asserted they were identical
+# before and after a migration. That is the right idea -- a migration
+# that changes a legacy row count should say so -- but it could not
+# express a LEGITIMATE change, so the pilot's additive migrations
+# (sources +21, dish_names +2) could not be applied at all.
+#
+# An absolute count is also a value that drifts: the old file's
+# `sources=1493` had to be re-read by hand every time a source was
+# added, and a stale value made the gate abort every apply for a
+# reason that had nothing to do with the migration.
+#
+# A DELTA does not drift. It is relative to the counts the gate takes
+# at the start of the transaction, so a sequence of applies never has
+# to advance a shared expectation, and each migration's declaration
+# stands on its own.
+#
+# The old file also had a hard-coded EXEMPTION for `relation_types`,
+# which checked nothing: the gate's BEFORE query counted the table and
+# its AFTER query did not, so the "expected change" was an echo, not an
+# assertion. There is no exception here. `relation_types` is declared
+# like any other table.
+#
+# TO DECLARE A NEW MIGRATION
+# ---------------------------
+#   1. apply the migration to a COPY of live, on the test Postgres,
+#      and read the counts before and after;
+#   2. write the deltas here, bound to the migration's sha256:
+#
+#        sha256sum db/migrations/gus-250-something.sql
+#
+#   3. commit both together, so the declaration and the migration it
+#      describes are never out of step.
+#
+# The proof that the gate can fail -- an undeclared change, a wrong
+# delta, and a migration that would commit before the check -- is in
+# `scripts/test-live-declared-changes.py`.
+
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  sources +21
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  dish_culture_items +7
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  dish_culture_item_translations +7
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  dish_journey_stories +6
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  dish_journey_name_forms +8
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  dish_venues +4
+27d8a015af2ce5368e1dfd71fa1cfb97d55adbb278f5596144752db563d0ddcb  dish_venue_translations +4
+df8233b69d9d2903bf85ea0d22e7148d18d30f957cb2a8391c55ae84d3e5c6e6  dish_anatomy_parts +8
+df8233b69d9d2903bf85ea0d22e7148d18d30f957cb2a8391c55ae84d3e5c6e6  citations +8
+df8233b69d9d2903bf85ea0d22e7148d18d30f957cb2a8391c55ae84d3e5c6e6  media +1
+a27c1bc862f2cd93e5851bcaa891488d4a9037d9fe0acd003a3125c2eebd953a  dish_names +2
+a27c1bc862f2cd93e5851bcaa891488d4a9037d9fe0acd003a3125c2eebd953a  dish_journey_beats +9
+a27c1bc862f2cd93e5851bcaa891488d4a9037d9fe0acd003a3125c2eebd953a  dish_journey_movements +2
+0010fb73b2394b5bff714cb53503c7d6a463a86a8d6a0f2f3bbc02fc3ba3ac60  dish_place_associations +3
+0010fb73b2394b5bff714cb53503c7d6a463a86a8d6a0f2f3bbc02fc3ba3ac60  association_sources +6
+0010fb73b2394b5bff714cb53503c7d6a463a86a8d6a0f2f3bbc02fc3ba3ac60  association_review_log +3
+
+# 0073 -- the bundle ledger, `public.gus_bundles_applied`.
+#
+# The delta is +0, and that is the whole point of the line. The
+# migration CREATES the table, so the table does not exist in the
+# BEFORE snapshot and counts as ZERO; after the migration it exists and
+# still holds ZERO rows. So the count does not change, and the delta is
+# zero.
+#
+# It still has to be DECLARED. A table that is not declared may not
+# change count at all -- and a table that did not exist before is not
+# "unchanged", it is a table that appeared. The gate's rule is that a
+# migration which CREATES a table declares it, with the number of rows
+# it creates; here that number is zero.
+#
+# The counts were MEASURED, not guessed: the migration was applied to a
+# copy of live on the dedicated test Postgres, and the counts were read
+# before and after. Before: the table did not exist. After: it exists,
+# with 0 rows. Every other table was unchanged.
+2047743a409068781ada25fd872aa89fb19d3aa3e83379dc205f9044bc3c20e0  gus_bundles_applied +0
+
+# The Chongqing hot pot bundle -- the canonical bundle for the pilot
+# dish, and the first bundle to be applied through `scripts/gustale-import`.
+#
+# A bundle binding is `bundle:<sha256> <table> <delta>`: the first
+# field carries the `bundle:` prefix, so a bundle's digest can never
+# be mistaken for a SQL migration's, and the two kinds of binding
+# cannot satisfy each other.
+#
+# The delta lines are what the bundle is ALLOWED to do. The importer
+# computes the diff first and refuses the apply if the diff does not
+# match these numbers -- so a bundle whose bytes changed after the
+# review, or that would change a table this line does not name, is
+# refused rather than applied.
+#
+# The deltas were MEASURED, not guessed: the bundle was applied to a
+# copy of the pre-pilot database, and the row counts were read before
+# and after. The six sources the bundle cites already existed, so
+# `sources` is not named at all: a table that is not declared may not
+# change count.
+bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_culture_items +7
+bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_culture_item_translations +7
+bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_venues +4
+bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_venue_translations +4

@@ -1,0 +1,607 @@
+{
+  "schema_version": "2.0",
+  "dish_slug": "chongqing-hot-pot",
+  "recipe_slug": "chongqing-hot-pot-broth-base",
+  "source_language": "zh",
+  "base_source_id": "s21-zhongguotiaowei-ningjing",
+  "difficulty": "demanding",
+  "yield": {
+    "servings": 1,
+    "pieces_approx": false
+  },
+  "times": {
+    "active_min": 50,
+    "cook_min": 120,
+    "total_min": 230
+  },
+  "timeline": [
+    {
+      "key": "t-melt",
+      "minutes": 10,
+      "mode": "active"
+    },
+    {
+      "key": "t-chilli",
+      "minutes": 120,
+      "mode": "waiting"
+    },
+    {
+      "key": "t-paste",
+      "minutes": 25,
+      "mode": "active"
+    },
+    {
+      "key": "t-stock",
+      "minutes": 60,
+      "mode": "waiting"
+    },
+    {
+      "key": "t-finish",
+      "minutes": 15,
+      "mode": "active"
+    }
+  ],
+  "sections": [
+    {
+      "key": "base"
+    },
+    {
+      "key": "chilli"
+    },
+    {
+      "key": "finish"
+    }
+  ],
+  "ingredients": [
+    {
+      "key": "beef-tallow",
+      "section": "base",
+      "ingredient_id": "atlas:beef-tallow",
+      "quantity": 200,
+      "unit": "g",
+      "is_optional": false,
+      "is_key": true,
+      "cost_weight": "major",
+      "accepted_forms": null,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "salt",
+      "section": "base",
+      "ingredient_id": "atlas:table-salt",
+      "quantity": 70,
+      "unit": "g",
+      "is_optional": false,
+      "is_key": false,
+      "cost_weight": "minor",
+      "accepted_forms": null,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "garlic",
+      "section": "base",
+      "ingredient_id": "atlas:garlic",
+      "quantity": 6,
+      "unit": "g",
+      "is_optional": false,
+      "is_key": false,
+      "cost_weight": "minor",
+      "accepted_forms": null,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "msg",
+      "section": "base",
+      "ingredient_id": "atlas:msg",
+      "quantity": 6,
+      "unit": "g",
+      "is_optional": false,
+      "is_key": false,
+      "cost_weight": "minor",
+      "accepted_forms": null,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "sugar",
+      "section": "base",
+      "ingredient_id": "atlas:sugar",
+      "quantity": 2,
+      "unit": "g",
+      "is_optional": false,
+      "is_key": false,
+      "cost_weight": "minor",
+      "accepted_forms": null,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "beef-powder",
+      "section": "base",
+      "ingredient_id": "atlas:beef-powder",
+      "quantity": 9,
+      "unit": "g",
+      "is_optional": false,
+      "is_key": false,
+      "cost_weight": "minor",
+      "accepted_forms": null,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "chilli",
+      "section": "chilli",
+      "ingredient_id": "atlas:dried-chilli",
+      "quantity": 14,
+      "unit": "g",
+      "is_optional": false,
+      "is_key": true,
+      "cost_weight": "major",
+      "accepted_forms": ["dried"],
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "sichuan-pepper",
+      "section": "chilli",
+      "ingredient_id": "atlas:sichuan-pepper",
+      "quantity": 9,
+      "unit": "g",
+      "is_optional": false,
+      "is_key": true,
+      "cost_weight": "major",
+      "accepted_forms": ["dried"],
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "doubanjiang",
+      "section": "base",
+      "ingredient_id": "atlas:doubanjiang",
+      "quantity": 45,
+      "unit": "g",
+      "is_optional": false,
+      "is_key": true,
+      "cost_weight": "major",
+      "accepted_forms": ["paste_or_concentrate"],
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "compound-spice",
+      "section": "base",
+      "ingredient_id": "atlas:compound-spice",
+      "quantity": 3.6,
+      "unit": "g",
+      "is_optional": false,
+      "is_key": false,
+      "cost_weight": "minor",
+      "accepted_forms": null,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    }
+  ],
+  "substitutes": [],
+  "equipment": [
+    {
+      "key": "eq-wok"
+    },
+    {
+      "key": "eq-mixer"
+    },
+    {
+      "key": "eq-thermometer"
+    },
+    {
+      "key": "eq-scale"
+    }
+  ],
+  "steps": [
+    {
+      "key": "s1",
+      "section": "base",
+      "key_moment": false,
+      "cue_missing": false,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "s2",
+      "section": "chilli",
+      "key_moment": false,
+      "cue_missing": false,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "s3",
+      "section": "base",
+      "key_moment": true,
+      "cue_missing": false,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "s4",
+      "section": "chilli",
+      "key_moment": false,
+      "cue_missing": false,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "s5",
+      "section": "chilli",
+      "key_moment": true,
+      "cue_missing": false,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"],
+      "image": "img-chilli"
+    },
+    {
+      "key": "s6",
+      "section": "base",
+      "key_moment": true,
+      "cue_missing": false,
+      "source_ids": ["s03-ccas-renminwang", "s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "s7",
+      "section": "base",
+      "key_moment": false,
+      "cue_missing": false,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "s8",
+      "section": "base",
+      "key_moment": false,
+      "cue_missing": false,
+      "source_ids": ["s03-ccas-renminwang"]
+    },
+    {
+      "key": "s9",
+      "section": "finish",
+      "key_moment": false,
+      "cue_missing": false,
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    }
+  ],
+  "failures": [
+    {
+      "key": "f-burnt",
+      "step": "s5",
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    },
+    {
+      "key": "f-raw",
+      "step": "s5",
+      "source_ids": ["s21-zhongguotiaowei-ningjing"]
+    }
+  ],
+  "variations": [
+    {
+      "key": "v-none",
+      "kind": "none_recorded",
+      "source_ids": ["s21-zhongguotiaowei-ningjing", "s03-ccas-renminwang"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "s21-zhongguotiaowei-ningjing",
+      "title": "牛油麻辣味火锅底料的制作",
+      "publisher": "中国调味品 2019, 44(6), 150-153",
+      "accessed": "2026-11-30",
+      "role": "base",
+      "independent": true,
+      "url": "http://www.knowcat.cn/p/20250814/2618859.html"
+    },
+    {
+      "id": "s03-ccas-renminwang",
+      "title": "重庆火锅的起源与特色",
+      "publisher": "中国烹饪协会",
+      "accessed": "2026-11-30",
+      "role": "confirming",
+      "independent": true,
+      "url": "https://m.ccas.com.cn/site/content/102759.html"
+    }
+  ],
+  "images": [
+    {
+      "key": "img-hero",
+      "role": "hero",
+      "kind": "photo",
+      "reuse_atlas_image": true,
+      "prompt": null
+    },
+    {
+      "key": "img-chilli",
+      "role": "step",
+      "kind": "photo",
+      "reuse_atlas_image": false,
+      "prompt": "An overhead view of dark red chilli paste frying in melted beef tallow in a black wok, the oil at the point where it has turned deep red, a metal thermometer standing in the pan. Plain worktop, no hands, no text.",
+      "step": "s5"
+    }
+  ],
+  "locales": {
+    "zh": {
+      "title": "重庆火锅底料 · 牛油麻辣锅底",
+      "summary": "牛油为底，郫县豆瓣酱与糍粑辣椒在油里炒到酱红，再以花椒、高汤和调味料收尾。",
+      "record": "这一锅底不是先把汤熬好再调味，而是油、辣、香料和汤在锅里一步步逼出来的东西。做的是火锅店的底料，不是家常汤底；分量按同样比例缩放即可。",
+      "preconditions": [
+        "一口能测到 110 ℃ 的温度计：糍粑辣椒的炒制温度全靠它，差一点就发苦。",
+        "一台能称到 0.1 g 的秤：复合香辛料是 3.6 g，差一点也不一样。"
+      ],
+      "key_moments": {
+        "s3": "油温到 120 ℃ 左右时下蒜，再下糍粑辣椒。",
+        "s5": "糍粑辣椒在 110 ℃ 炒 2 h，油色转暗红。",
+        "s6": "豆瓣酱炒到水汽干、油色红亮时，才算到火候。"
+      },
+      "timeline": {
+        "t-melt": "化牛油",
+        "t-chilli": "炒糍粑辣椒",
+        "t-paste": "下豆瓣酱",
+        "t-stock": "加高汤",
+        "t-finish": "下调味料"
+      },
+      "sections": {
+        "base": "备料",
+        "chilli": "炒糍粑辣椒",
+        "finish": "收尾"
+      },
+      "ingredients": {
+        "beef-tallow": {
+          "name": "牛油",
+          "prep_note": ""
+        },
+        "salt": {
+          "name": "食用盐",
+          "prep_note": ""
+        },
+        "garlic": {
+          "name": "蒜",
+          "prep_note": ""
+        },
+        "msg": {
+          "name": "味精",
+          "prep_note": ""
+        },
+        "sugar": {
+          "name": "白糖",
+          "prep_note": ""
+        },
+        "beef-powder": {
+          "name": "牛肉粉",
+          "prep_note": ""
+        },
+        "chilli": {
+          "name": "辣椒",
+          "prep_note": "干辣椒"
+        },
+        "sichuan-pepper": {
+          "name": "花椒",
+          "prep_note": "粉碎至颗粒细度 6 mm"
+        },
+        "doubanjiang": {
+          "name": "郫县豆瓣酱",
+          "prep_note": "剁碎"
+        },
+        "compound-spice": {
+          "name": "复合香辛料",
+          "prep_note": "粉碎至颗粒细度 10 mm"
+        }
+      },
+      "substitutes": {},
+      "equipment": {
+        "eq-wok": "炒锅",
+        "eq-mixer": "绞肉机（1.5 cm 孔径）",
+        "eq-thermometer": "温度计",
+        "eq-scale": "电子秤"
+      },
+      "steps": {
+        "s1": {
+          "text": "称好牛油、食用盐、蒜、味精、白糖、牛肉粉、辣椒、花椒、郫县豆瓣酱和复合香辛料，分别装开备用。",
+          "cue": null
+        },
+        "s2": {
+          "text": "干辣椒下沸水没过，煮 3～5 min，捞出沥干，用 1.5 cm 孔径的绞肉机绞碎成糍粑辣椒。",
+          "cue": "煮 3～5 min"
+        },
+        "s3": {
+          "text": "锅中下牛油，加热到油温 120 ℃ 左右，下蒜。",
+          "cue": "油温 120 ℃ 左右"
+        },
+        "s4": {
+          "text": "下糍粑辣椒，保持 110 ℃ 慢炒 2 h。",
+          "cue": "保持 110 ℃ 慢炒 2 h"
+        },
+        "s5": {
+          "text": "炒到辣椒素和辣椒红素充分溶进油脂、油色转暗红时停手。",
+          "cue": "油色转暗红时",
+          "failure": "油温高了辣椒素还没溶出来就发黑生焦，味道发苦；油温低了炒不出香气，还会拖长工时。"
+        },
+        "s6": {
+          "text": "下郫县豆瓣酱，炒到水汽干、油色红亮。",
+          "cue": "水汽干、油色红亮"
+        },
+        "s7": {
+          "text": "转小火，下复合香辛料，炒到香气四溢。",
+          "cue": "香气四溢"
+        },
+        "s8": {
+          "text": "加入食用盐、味精、白砂糖和牛肉粉。",
+          "cue": null
+        },
+        "s9": {
+          "text": "灌装，冷却成型，检验后即为成品。",
+          "cue": null
+        }
+      },
+      "failures": {
+        "f-burnt": "糍粑辣椒炒过头会发黑生焦，吃起来发苦。油温要压在 110 ℃ 上下，不能再高。",
+        "f-raw": "炒制时间不够，辣椒的生味留在锅里，成品带生辣味。"
+      },
+      "variations": {
+        "v-none": "两个来源都没有记下别的配法。"
+      },
+      "evidence": {
+        "sources": {
+          "s21-zhongguotiaowei-ningjing": "底料的最佳工艺配方，糍粑辣椒的制备与炒制温度和时间。",
+          "s03-ccas-renminwang": "先熬化牛油、下豆瓣酱至酱红油、后炒花椒、掺牛肉原汤的顺序。"
+        },
+        "note": "两个来源对花椒与豆瓣酱的先后次序说法不同：生产研究的工序是先炒糍粑辣椒、再下豆瓣、后下复合香辛料；餐饮的记法是油熬化后先下豆瓣酱炒成酱红油，再下花椒以免焦糊。此处按来源并列保留。"
+      },
+      "images": {
+        "img-hero": {
+          "alt": "一只深色炒锅，锅里的牛油正把郫县豆瓣酱炒成红亮的一层。",
+          "caption": "示意图"
+        },
+        "img-chilli": {
+          "alt": "锅里的糍粑辣椒在牛油中慢慢变成暗红色。",
+          "caption": "示意图"
+        }
+      }
+    },
+    "en": {
+      "title": "Chongqing hot pot base — the beef-tallow mala base",
+      "summary": "Beef tallow underneath, doubanjiang and pounded chilli fried in it until the oil turns red, then the pepper, the stock and the seasonings.",
+      "record": "This base is not a stock that is seasoned afterwards. The oil, the chilli, the spices and the stock are driven out of the pan one stage at a time. What follows is a shop base rather than a household soup: scale every quantity by the same factor and the balance holds.",
+      "preconditions": [
+        "A thermometer that reads 110 °C: the fry turns on it, and a few degrees either way turns the base bitter.",
+        "A scale that reads 0.1 g: the compound spice goes in at 3.6 g.",
+        "A mincer with a 1.5 cm plate, or a processor that leaves the same grain."
+      ],
+      "key_moments": {
+        "s3": "The oil goes in at about 120 °C, and the garlic goes in with it.",
+        "s5": "The pounded chilli fries at 110 °C for two hours, until the oil turns dark red.",
+        "s6": "The bean paste is done when the water has gone and the oil has gone red."
+      },
+      "timeline": {
+        "t-melt": "Melt the tallow",
+        "t-chilli": "Fry the pounded chilli",
+        "t-paste": "Add the bean paste",
+        "t-stock": "Add the stock",
+        "t-finish": "Add the seasonings"
+      },
+      "sections": {
+        "base": "The base",
+        "chilli": "The pounded chilli",
+        "finish": "Closing the base"
+      },
+      "ingredients": {
+        "beef-tallow": {
+          "name": "beef tallow",
+          "prep_note": ""
+        },
+        "salt": {
+          "name": "salt",
+          "prep_note": ""
+        },
+        "garlic": {
+          "name": "garlic",
+          "prep_note": ""
+        },
+        "msg": {
+          "name": "MSG",
+          "prep_note": ""
+        },
+        "sugar": {
+          "name": "sugar",
+          "prep_note": ""
+        },
+        "beef-powder": {
+          "name": "beef powder",
+          "prep_note": ""
+        },
+        "chilli": {
+          "name": "dried chilli",
+          "prep_note": ""
+        },
+        "sichuan-pepper": {
+          "name": "Sichuan pepper",
+          "prep_note": "ground to a 6 mm particle"
+        },
+        "doubanjiang": {
+          "name": "doubanjiang (chilli bean paste)",
+          "prep_note": "chopped"
+        },
+        "compound-spice": {
+          "name": "compound spice",
+          "prep_note": "ground to a 10 mm particle"
+        }
+      },
+      "substitutes": {},
+      "equipment": {
+        "eq-wok": "a wok",
+        "eq-mixer": "a mincer with a 1.5 cm plate",
+        "eq-thermometer": "a thermometer",
+        "eq-scale": "a scale"
+      },
+      "steps": {
+        "s1": {
+          "text": "Weigh the tallow, salt, garlic, MSG, sugar, beef powder, chilli, Sichuan pepper, doubanjiang and compound spice, and keep them apart.",
+          "cue": null
+        },
+        "s2": {
+          "text": "Cover the dried chilli with boiling water and boil it for 3 to 5 minutes, drain it, and mince it to a 1.5 cm paste.",
+          "cue": "boil it for 3 to 5 minutes"
+        },
+        "s3": {
+          "text": "Put the tallow in the wok and bring it to about 120 °C, then add the garlic.",
+          "cue": "about 120 °C"
+        },
+        "s4": {
+          "text": "Add the pounded chilli and hold it at 110 °C for two hours.",
+          "cue": "hold it at 110 °C for two hours"
+        },
+        "s5": {
+          "text": "Stop when the capsaicin and the red colour have dissolved into the fat and the oil has gone dark red.",
+          "cue": "the oil has gone dark red",
+          "failure": "Too hot and the chilli scorches and turns bitter; too cool and no fragrance develops."
+        },
+        "s6": {
+          "text": "Add the doubanjiang and fry it until the water has gone and the oil is red and glossy.",
+          "cue": "the water has gone and the oil is red and glossy"
+        },
+        "s7": {
+          "text": "Turn the heat down, add the compound spice, and fry until the fragrance comes off.",
+          "cue": "until the fragrance comes off"
+        },
+        "s8": {
+          "text": "Add the salt, the MSG, the sugar and the beef powder.",
+          "cue": null
+        },
+        "s9": {
+          "text": "Fill, cool to set, and test the base.",
+          "cue": null
+        }
+      },
+      "failures": {
+        "f-burnt": "If the chilli fry runs hot, the colour that has not come out yet goes black and the base turns bitter. Hold the oil at 110 °C and no higher, and keep the fry to the two hours the source gives.",
+        "f-raw": "If the fry is cut short, the raw chilli taste stays in the base and it eats hot. The oil has to reach the dark red that says the colour has come out, not a paler red that only looks done."
+      },
+      "variations": {
+        "v-none": "Neither source records another formulation of the base. The culinary account goes on to list the dozen or more other broths the Chongqing trade runs, from the clear-broth pot to the beer duck and the sour pickle pots, and none of them is given here as a way of making this base. The production study varies the four key amounts and the fry temperature and reports which combination scored highest, and that search is what the record follows."
+      },
+      "evidence": {
+        "sources": {
+          "s21-zhongguotiaowei-ningjing": "The formulation of the base, and the preparation, temperature and time of the pounded chilli.",
+          "s03-ccas-renminwang": "The order of the tallow, the bean paste fried to a red oil, the pepper after it, and the stock at the end."
+        },
+        "note": "The two sources order the pepper and the bean paste differently, and both are kept as they stand."
+      },
+      "images": {
+        "img-hero": {
+          "alt": "A dark wok in which the beef tallow is turning the doubanjiang a bright red.",
+          "caption": "Illustration"
+        },
+        "img-chilli": {
+          "alt": "The pounded chilli darkening to red in the beef tallow in the wok.",
+          "caption": "Illustration"
+        }
+      }
+    }
+  },
+  "agent": {
+    "confidence": "MEDIUM",
+    "gaps": [
+      "The base source is an industrial-production study, not a household recipe. It works in a 5 L self-dumping electric wok with a packaging line, and its sensory panel scored a 150 g sample boiled in 1.4 kg of water. A home pot is not the apparatus these quantities were optimised for.",
+      "The quantities for the chilli, the pepper, the doubanjiang and the compound spice are the winning cell of a four-factor, three-level orthogonal experiment, not a household measure. Three levels were tested and the best cell chosen.",
+      "The Atlas ingredient catalogue has no row for beef tallow, dried chilli, Sichuan pepper, beef powder, MSG or compound spice; only doubanjiang, garlic and salt exist. Those six ingredient_ids are placeholders of the form atlas:<slug> and do not resolve.",
+      "The source gives the oil temperature and the length of the chilli fry but no temperature or time for the stock, the salt or the MSG stage.",
+      "The dipping sauce is not part of this record. It is a separate item, and the source for it is weak.",
+      "The source describes filling and cooling the base in a packing operation. Those stages are kept as written because they are what the source records, but they are not a home method."
+    ],
+    "disputes": [
+      "The two sources order the paste and the pepper differently in effect: the production study fries the pounded chilli in the oil first and adds the compound spice after the bean paste, while the culinary account adds the pepper quickly after the oil has turned red so that it does not scorch."
+    ]
+  }
+}

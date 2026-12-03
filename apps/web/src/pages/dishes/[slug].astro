@@ -1,6 +1,7 @@
 ---
 import AtlasPlaces from "../../components/AtlasPlaces";
 import { DishContentSections } from "../../components/DishContentSections";
+import { DishDepthReader } from "../../components/DishDepthReader";
 import { DishDetail } from "../../components/DishDetail";
 import type {
   JourneyBeat,
@@ -14,12 +15,14 @@ import Layout from "../../layouts/Layout.astro";
 import {
   type AtlasResponse,
   getDishAtlas,
+  getDishDepth,
   getDishDetail,
   getDishJourney,
   getDishRelations,
   type RelatedDish,
 } from "../../lib/api";
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
+import type { DishDepthResponse } from "../../lib/dishDepth";
 import { isGeoDomain } from "../../lib/domain";
 import {
   dishUrl,
@@ -254,6 +257,14 @@ let journeyStatus: "history" | "gap" | "unavailable" = "gap";
 // source. The count lets the History section say "this history is still
 // being researched" rather than implying the dish had none.
 let journeyWithheld = 0;
+// The depth reader's five sections.
+//
+// `null` means "not fetched"; an empty payload means "fetched, and
+// this dish has no depth rows". The reader renders nothing for
+// either, but the difference matters to the BUILD: a failed fetch is
+// a broken API and is logged, while a dish with no rows is a fact
+// about the content.
+let depth: DishDepthResponse | null = null;
 // The published recipes for this dish, for the Recipes block.
 //
 // The recipe FEED is fetched once for the whole build and grouped by
@@ -287,12 +298,26 @@ if (isGeo) {
 
   if (data) {
     // Fetch the optional sections together so associations are readable before hydration.
-    const [atlas, journey, rel] = await Promise.allSettled([
+    const [atlas, journey, rel, depthResult] = await Promise.allSettled([
       getDishAtlas(data.dish.slug),
       getDishJourney(slug as string),
       getDishRelations(data.dish.slug),
+      getDishDepth(slug as string),
     ]);
     if (atlas.status === "fulfilled") atlasData = atlas.value;
+    // A dish with no depth rows is NOT a failure. The endpoint
+    // answers 200 with empty sections, and the reader then renders
+    // nothing. A FAILED fetch is logged and leaves `depth` null,
+    // which renders the same thing -- but the log is how a broken
+    // endpoint is told apart from a dish that has no depth yet.
+    if (depthResult.status === "fulfilled") {
+      depth = depthResult.value;
+    } else {
+      console.error(
+        "[dishes/:slug] the depth fetch failed -- the depth sections will not render:",
+        depthResult.reason,
+      );
+    }
     if (journey.status === "fulfilled") {
       journeyBeats = journey.value?.beats ?? [];
       journeyLineages = journey.value?.lineages ?? [];
@@ -364,6 +389,22 @@ if (hubNotFound) {
  * place, and the row is labelled "Associated with", which means a
  * place.
  */
+/*
+ * THE DEPTH SECTIONS' AVAILABILITY.
+ *
+ * Computed from the SAME payload the reader renders from, so the nav
+ * and the page cannot disagree. A dish with no depth rows gets all
+ * five flags false, and the nav offers none of the depth links.
+ */
+const depthCulture = (depth?.culture.length ?? 0) > 0;
+const depthVenues =
+  (depth?.venues.today.length ?? 0) > 0 ||
+  (depth?.venues.history.length ?? 0) > 0;
+const depthNames = (depth?.nameTrail.length ?? 0) > 0;
+const depthStories = (depth?.stories.length ?? 0) > 0;
+const depthAnatomy =
+  (depth?.anatomy.parts.length ?? 0) > 0 || depth?.anatomy.media != null;
+
 const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
   .filter((a) => a.entityKind === "place" && a.name)
   .map((a) => ({
@@ -500,6 +541,17 @@ const servedEnglish =
             hasIngredients={data.ingredients.length > 0}
             hasRecipes={true}
             hasSources={true}
+            /* THE DEPTH SECTIONS' FLAGS.
+               These describe what the page RENDERED, which is the only
+               thing the nav may link to. The depth reader is rendered
+               further down this same page, from the same `depth`
+               payload, so the two can never disagree about which
+               sections exist. */
+            hasCulture={depthCulture}
+            hasWhereToEat={depthVenues}
+            hasNameTrail={depthNames}
+            hasStories={depthStories}
+            hasAnatomy={depthAnatomy}
             client:load
           />
 
@@ -581,6 +633,32 @@ const servedEnglish =
             </section>
           </div>
 
+          {/* ─── THE DEPTH READER, PART ONE ───────────────────────────────
+          The three researched sections that come BEFORE the History
+          section: Anatomy, Culture, Where to eat it.
+
+          They render to STATIC HTML, like the sections above them: no
+          `client:` directive, so they ship no JavaScript at all. A
+          section that claims something has to be the same for every
+          reader.
+
+          THEY GO HERE because the owner set the order of the page:
+          Overview, Anatomy, Culture, Where to eat it, History,
+          Connections, Variants, Recipes, Sources. The History section
+          is rendered by the content sections below, and it carries the
+          Name trail and the Stories as its own subsections, so those
+          two are NOT rendered here -- see `DishDepthHistorySubsections`
+          below.
+
+          A dish with no depth rows renders nothing here, and the
+          section nav does not offer the depth links for it. */}
+
+          {depth ? (
+            <div class="wrap">
+              <DishDepthReader depth={depth} dishName={data.dish.name} />
+            </div>
+          ) : null}
+
           {/* THE CONTENT SECTIONS (WP-C2) — History, Connections, Variants,
           Ingredients + Recipes, Sources. In the blueprint's order.
 
@@ -605,6 +683,7 @@ const servedEnglish =
               journeyStatus={journeyStatus}
               journeyWithheld={journeyWithheld}
               unevidenced={data.unevidenced}
+              depth={depth}
             />
           </div>
 

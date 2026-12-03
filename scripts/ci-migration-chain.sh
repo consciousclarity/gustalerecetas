@@ -60,44 +60,35 @@ while IFS= read -r f; do DRIZZLE_FILES+=("$f"); done < <(
   git ls-files 'packages/db/drizzle/*.sql' | sort
 )
 
-GUS_FILES=(
-  db/migrations/gus-014-pilot-dimensions.sql
-  db/migrations/gus-014-technique-fallback.sql
-  db/migrations/gus-224-relations-option-b.sql
-  db/migrations/gus-227-preparation-method-names.sql
-  db/migrations/gus-238-journey-editorial-fields.sql
-  db/migrations/gus-243-dish-depth-tables.sql
-  db/migrations/gus-244-journey-sources-required.sql
-  db/migrations/gus-242-seed-countries.sql
-  db/migrations/gus-242-seed-country-names.sql
-  db/migrations/gus-242-seed-cuisines.sql
-  db/migrations/gus-242-seed-regions.sql
-  db/migrations/gus-014-118-dimensions.sql
-  db/migrations/gus-014-broadened-families.sql
-  db/migrations/gus-014-broadened-family-corrections.sql
+# The migration lists come from db/migrations/MANIFEST.toml -- the ONE
+# list. They used to be written down here AND in ci.yml AND in
+# scripts/repro-ci-db.sh, and the three drifted: 0034 was in this script
+# and missing from ci.yml, and 0035 was in neither.
+#
+# Read them from the manifest:
+#
+#   schema  -- the tables the later migrations read and write
+#   data    -- the GUS-242 data migrations, which run AFTER the seed
+#              because they read it
+#
+# The `chain` phase is applied one migration at a time further down, with
+# its own proofs between them, so it is not read here.
+MANIFEST_READER=scripts/read-migration-manifest.py
+
+GUS_FILES=()
+while IFS= read -r f; do GUS_FILES+=("$f"); done < <(
+  python3 "$MANIFEST_READER" --phase schema
 )
 
-DATA_MIGRATIONS=(
-  db/migrations/gus-241-taxonomy-and-unset-dimensions.sql
-  db/migrations/gus-242-schema-prep.sql
-  db/migrations/0015_gus242_resync.sql
-  db/migrations/0016_gus242_cuisines.sql
-  db/migrations/0017_gus242_cuisine_corrections.sql
-  db/migrations/0018_gus242_vocab_1f.sql
-  db/migrations/0019_gus242_traditions_1e.sql
-  db/migrations/0020_gus242_ingredient_categories.sql
-  db/migrations/0021_adr003_vocabulary_labels.sql
-  db/migrations/0022_adr003_vocabulary_labels.sql
-  db/migrations/0023_adr003_dish_names.sql
-  db/migrations/0024_adr003_dish_names_data.sql
-  db/migrations/0025_adr002_description_sentences.sql
-  db/migrations/0026_adr003_sentence_translations.sql
-  db/migrations/0027_adr002_claims_model.sql
-  db/migrations/0028_adr003_translation_cleanup.sql
-  db/migrations/0029_adr003_cjk_script_cleanup.sql
-  db/migrations/0030_adr003_clear_test_residue.sql
-  db/migrations/0031_pool_a_review_sample.sql
+DATA_MIGRATIONS=()
+while IFS= read -r f; do DATA_MIGRATIONS+=("$f"); done < <(
+  python3 "$MANIFEST_READER" --phase data
 )
+
+if [ ${#GUS_FILES[@]} -eq 0 ] || [ ${#DATA_MIGRATIONS[@]} -eq 0 ]; then
+  echo "FAILED: the migration manifest produced an empty list"
+  exit 1
+fi
 
 # 0032 is run SEPARATELY, after the sentence population below, because
 # it asserts that every published dish has a 'short' description
@@ -324,6 +315,19 @@ MIGRATION_0060=db/migrations/0060_legacy_associations_published.sql
 # self-contained).
 MIGRATION_0063=db/migrations/0063_record_0061_in_the_ledger.sql
 
+# 0064 RECONCILES THE LEDGER. It writes ONLY `public.gus_migrations_applied`
+# -- it reads the domain tables to count rows, and writes no domain row.
+#
+# It was merged into main by PR #277 but was never added to the migration
+# lists, so no CI database, no nightly database and no local database ran
+# it. The lists' own comments said "0064 is on a branch that is not merged
+# yet", which stopped being true when #277 merged.
+#
+# It runs here, right after 0063, which is the migration whose row it
+# repairs. It is idempotent: every insert is guarded and the renames are
+# conditional.
+MIGRATION_0064=db/migrations/0064_reconcile_the_ledger.sql
+
 # 0065 is D4 — the recipe content model. It widens the
 # `recipe_sentences.field` CHECK with six more values (precondition,
 # key_moment, failure, variation, keeping, evidence) and adds a nullable
@@ -427,6 +431,139 @@ MIGRATION_0071=db/migrations/0071_atlas_publication_batch.sql
 # writes that row, with this file's SHA-256, and then runs
 # scripts/check-live-ledger.py --live.
 MIGRATION_0072=db/migrations/0072_media_rights_declarations.sql
+
+# gus-245 merges the three DUPLICATE dish slugs the identity audit
+# found (docs/IDENTITY-AUDIT-2026-11-29.md): shakshouka into
+# shakshuka, manti-food into manti, and menemen-food into menemen.
+#
+# It comes LAST, after 0072, because it is a DATA migration over rows
+# that every earlier migration has already touched: the sentences
+# (0025 and the population), the names (0023/0024), the dimensions
+# (gus-241) and the claims model (0027) all have to be in place
+# before it moves anything, and the merged result has to survive the
+# whole chain.
+#
+# ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO.
+#
+# The chain builds a FIXTURE database -- 25 dishes -- and none of the
+# six slugs this migration merges is in it. The chain exists to prove
+# the migrations APPLY in order against a schema; it is not a copy of
+# live and it is not supposed to be. So the migration recognises three
+# states: the six dishes are present (merge, and assert the result);
+# none of them are present (say so and exit cleanly, WITHOUT
+# asserting, because asserting a merge on a database that has never
+# heard of these dishes asserts a falsehood); or SOME of them are
+# present (refuse -- a half-applied merge is a state to stop on, not
+# to continue from).
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with this file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS245=db/migrations/gus-245-dish-duplicate-merges.sql
+
+# gus-246 is the Chongqing full-depth pilot: the 21 canonical sources and
+# the curated depth rows for one dish (8 culture items, 5 venues, 8 name
+# forms, 6 stories).
+#
+# It comes LAST, after gus-245, because it is a DATA migration over rows
+# that every earlier migration has already touched, and because it needs
+# the depth tables that gus-243 creates.
+#
+# ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO.
+#
+# The chain builds a FIXTURE database -- 25 dishes -- and
+# 'chongqing-hot-pot' is not among them. The migration checks for the
+# dish FIRST and, finding it absent, writes NOTHING -- not even the 21
+# sources, which belong to this pilot -- and exits cleanly. It must not
+# assert a depth row on a database that has never heard of this dish:
+# that would assert a falsehood. It still REPORTS the skip, so the
+# marker check can tell a step that did nothing from a step that did not
+# run.
+#
+# The WRITE path is proven separately, on a database that DOES carry the
+# dish: the migration writes 21 sources, 8 culture items, 8 culture
+# translations, 5 venues, 5 venue translations, 8 name forms and 6
+# stories, all 21 assertions pass, and a second apply is a no-op.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with this file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS246=db/migrations/gus-246-chongqing-hot-pot-depth.sql
+
+# gus-247 is the Chongqing pilot's ANATOMY: the media row for the drawing
+# and the eight parts with their citations.
+#
+# It comes after gus-246 because it needs the depth tables gus-243 creates
+# and it lands the same dish's rows in the same go-live.
+#
+# ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO. The chain builds a
+# FIXTURE database -- 25 dishes -- and 'chongqing-hot-pot' is not among
+# them. The migration checks for the dish FIRST and, finding it absent,
+# writes NOTHING and exits cleanly. It still REPORTS the skip, so the
+# marker check can tell a step that did nothing from a step that did not
+# run.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS247=db/migrations/gus-247-chongqing-hot-pot-anatomy.sql
+
+# gus-248 is the Chongqing pilot's RECORD: the title and the names, the
+# intro and the About, the nine history chapters and the two movements
+# between them, and the move into the 'chinese-hot-pot' family.
+#
+# It comes LAST, after gus-246 and gus-247, because it cites the 21
+# sources gus-246 seeds and it lands the same dish's rows in the same
+# go-live.
+#
+# ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO, for the same reason:
+# the dish is not there, so the migration writes NOTHING and exits
+# cleanly, and still REPORTS the skip.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS248=db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql
+
+# gus-249 is the Chongqing pilot's PLACES: the three the record researched
+# and cited -- Chongqing, Sichuan and China -- written as reviewed place
+# associations, with their citations, so the page stops saying 'Associated
+# with: No evidence' and the 'Where it belongs' section has something to
+# show.
+#
+# It comes AFTER gus-246, because it CITES the 21 sources gus-246 seeds,
+# and after gus-248, because it lands the same dish's rows in the same
+# go-live.
+#
+# The entities are resolved by their ISO CODE and never by uuid: the live
+# CN row and the chain fixture's CN row are different rows with different
+# ids and different names.
+#
+# ON THE CI FIXTURE, IT DOES NOTHING, AND SAYS SO, for the same reason:
+# the dish is not there, so the migration writes NOTHING and exits
+# cleanly, and still REPORTS the skip.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS249=db/migrations/gus-249-chongqing-hot-pot-places.sql
+
+# 0073 CREATES THE BUNDLE LEDGER: `public.gus_bundles_applied`, the
+# audit trail of the DISH DEPTH BUNDLES that scripts/gustale-import
+# applies as one transaction.
+#
+# It is its OWN table and NOT a row in public.gus_migrations_applied:
+# that ledger is one row per SQL FILE, and a bundle is DATA -- it has
+# no file in db/migrations/ and must not be counted among the
+# migrations.
+#
+# It runs LAST, because the importer writes its first row and the table
+# must exist before that can happen.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_0073=db/migrations/0073_bundles_applied_ledger.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -1140,6 +1277,17 @@ run_pg -f - < "$MIGRATION_0063" >/tmp/m0063.log 2>&1 || { echo "FAILED: 0063"; g
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS_LEDGER_0061_OK' /tmp/m0063.log | tail -1 || true
 
+# 0064: reconcile the ledger.
+#
+# It repairs the ledger rows that 0061, 0062 and 0063 could not write
+# themselves, renames the row whose name does not match its file, and
+# removes the row for the migration number that no longer exists. It
+# writes no domain row, so nothing else can move.
+echo "--- reconcile the ledger"
+run_pg -f - < "$MIGRATION_0064" >/tmp/m0064.log 2>&1 || { echo "FAILED: 0064"; grep -E 'ERROR|NOTICE' /tmp/m0064.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS_LEDGER_0064_OK' /tmp/m0064.log | tail -1 || true
+
 # ── 0065: D4, the recipe content model ─────────────────────────────────
 #
 # Widens the `recipe_sentences.field` CHECK with six more values and adds
@@ -1148,9 +1296,8 @@ grep -E 'GUS_LEDGER_0061_OK' /tmp/m0063.log | tail -1 || true
 # fills it -- so a recipe written before this migration keeps rendering
 # from the scalar columns alone.
 #
-# It is numbered 0065, not 0064: 0064 is the ledger reconciliation on
-# the branch `db/0064-reconcile-the-ledger`, which is not merged yet.
-# Two migrations must never share a number.
+# It is numbered 0065, not 0064: 0064 is the ledger reconciliation, which
+# runs just above it. Two migrations must never share a number.
 echo "--- the recipe content model (D4)"
 run_pg -f - < "$MIGRATION_0065" >/tmp/m0065.log 2>&1 || { echo "FAILED: 0065"; grep -E 'ERROR|NOTICE' /tmp/m0065.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
@@ -1255,6 +1402,68 @@ echo "--- the archival scan declarations"
 run_pg -f - < "$MIGRATION_0072" >/tmp/m0072.log 2>&1 || { echo "FAILED: 0072"; grep -E 'ERROR|NOTICE' /tmp/m0072.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'MEDIA_RIGHTS_DECLARATIONS_PROOFS' /tmp/m0072.log | tail -1 || true
+
+# The three duplicate-slug merges. LAST, for the reasons in the
+# MIGRATION_GUS245 comment above.
+#
+# The marker check is what makes this step mean something: a migration
+# that skipped cleanly still has to REPORT that it skipped, or
+# scripts/check-ci-markers.sh would treat a step that did nothing as a
+# step that did not run.
+echo "--- the duplicate-slug merges"
+run_pg -f - < "$MIGRATION_GUS245" >/tmp/mgus245.log 2>&1 || { echo "FAILED: gus-245"; grep -E 'ERROR|NOTICE' /tmp/mgus245.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS245_MERGE_PROOFS' /tmp/mgus245.log | tail -1 || true
+
+# The Chongqing depth pilot. LAST, for the reasons in the
+# MIGRATION_GUS246 comment above.
+#
+# The marker check is what makes this step mean something: a migration
+# that skipped cleanly still has to REPORT that it skipped, or
+# scripts/check-ci-markers.sh would treat a step that did nothing as a
+# step that did not run.
+echo "--- the Chongqing depth pilot"
+run_pg -f - < "$MIGRATION_GUS246" >/tmp/mgus246.log 2>&1 || { echo "FAILED: gus-246"; grep -E 'ERROR|NOTICE' /tmp/mgus246.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+# The marker must be PRESENT and must not report a failure. A migration
+# whose assertion bodies were removed still exits 0, and a gate that ran
+# but did not report is a gate that did not run.
+bash scripts/check-ci-markers.sh "the Chongqing depth pilot" "GUS246_DEPTH_PROOFS" /tmp/mgus246.log \
+  || { echo "FAILED: the gus-246 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS246_DEPTH_PROOFS' /tmp/mgus246.log | tail -1 || true
+
+echo "--- the Chongqing pilot's anatomy"
+run_pg -f - < "$MIGRATION_GUS247" >/tmp/mgus247.log 2>&1 || { echo "FAILED: gus-247"; grep -E 'ERROR|NOTICE' /tmp/mgus247.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the Chongqing pilot's anatomy" "GUS247_ANATOMY_PROOFS" /tmp/mgus247.log \
+  || { echo "FAILED: the gus-247 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS247_ANATOMY_PROOFS' /tmp/mgus247.log | tail -1 || true
+
+echo "--- the Chongqing pilot's record"
+run_pg -f - < "$MIGRATION_GUS248" >/tmp/mgus248.log 2>&1 || { echo "FAILED: gus-248"; grep -E 'ERROR|NOTICE' /tmp/mgus248.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the Chongqing pilot's record" "GUS248_PILOT_PROOFS" /tmp/mgus248.log \
+  || { echo "FAILED: the gus-248 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS248_PILOT_PROOFS' /tmp/mgus248.log | tail -1 || true
+
+echo "--- the Chongqing pilot's places"
+run_pg -f - < "$MIGRATION_GUS249" >/tmp/mgus249.log 2>&1 || { echo "FAILED: gus-249"; grep -E 'ERROR|NOTICE' /tmp/mgus249.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PROOFS" /tmp/mgus249.log \
+  || { echo "FAILED: the gus-249 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS249_PLACE_PROOFS' /tmp/mgus249.log | tail -1 || true
+
+echo "--- the bundle ledger"
+run_pg -f - < "$MIGRATION_0073" >/tmp/m0073.log 2>&1 || { echo "FAILED: 0073"; grep -E 'ERROR|NOTICE' /tmp/m0073.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the bundle ledger" "BUNDLES_APPLIED_PROOFS" /tmp/m0073.log \
+  || { echo "FAILED: the 0073 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'BUNDLES_APPLIED_PROOFS' /tmp/m0073.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

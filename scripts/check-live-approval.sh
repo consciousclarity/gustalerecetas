@@ -98,12 +98,28 @@ fi
 #
 # The ledger scripts are the SANCTIONED way to write a receipt (Rule 1a
 # forbids a migration from writing its own row), so they must be gated.
+#
+# The declaration file and the rule module are gated for the same
+# reason as the apply script itself: they decide WHAT MAY BE APPLIED TO
+# LIVE. The apply script was gated, but the two files that tell it what
+# to allow were not -- so a PR could add a declaration line, or soften
+# the rule module, and the gate would wave it through. That was the
+# same class of gap the ledger scripts were.
 GATED_PATHS=(
   "db/migrations"
   "scripts/apply-migration-live.sh"
   "scripts/dryrun-migration.sh"
   "scripts/mark_disposable_db.sql"
   "scripts/gus-*ledger*.sql"
+  # The declaration file says WHAT the gate permits: one line per
+  # migration, per table, per expected delta, bound to the migration
+  # file's sha256. Adding a line to it licenses a change to live that
+  # the gate would otherwise refuse, so it is part of the gate.
+  "scripts/live-declared-changes.txt"
+  # The rule module IS the gate's logic: it decides what counts as
+  # transaction control, what a delta is, and what fails. Weakening it
+  # widens live's safety envelope exactly as weakening the shell does.
+  "scripts/lib/live_declared_changes.py"
 )
 
 # Does the changed file fall inside the gated path $1?

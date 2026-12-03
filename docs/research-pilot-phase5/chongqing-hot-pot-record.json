@@ -325,6 +325,40 @@
       "lane": "D",
       "access": "abstract_only",
       "in_wikipedia_refs": false
+    },
+    {
+      "id": "s39-sdnews-jiugongge",
+      "title": "“九宫格” hot pot boom: many names, confused diners",
+      "publisher": "舜网/济南日报 via 鲁网 (sdnews.com.cn)",
+      "tier": "S5",
+      "source_type": "web",
+      "accessed": "2026-11-30",
+      "independent": true,
+      "author": "舜网/济南日报 (鲁网)",
+      "year": 2017,
+      "url": "http://f.sdnews.com.cn/sdcj/201702/t20170224_2204609.htm",
+      "language": "zh",
+      "title_original": "“九宫格”火锅井喷疑云：名称各异在济蔓延 食客不解",
+      "lane": "E",
+      "access": "full_text",
+      "in_wikipedia_refs": false
+    },
+    {
+      "id": "s41-jiemian-jiugongge",
+      "title": "A regular's map of Chongqing hot pot",
+      "publisher": "界面·财经号 (jiemian.com)",
+      "tier": "S6",
+      "source_type": "web",
+      "accessed": "2026-11-30",
+      "independent": true,
+      "author": "界面·财经号 (小飞君)",
+      "year": 2018,
+      "url": "https://m.jiemian.com/article/1884905.html",
+      "language": "zh",
+      "title_original": "奉上资深老饕私藏的重庆火锅地图，寒冬也要翻山越岭搓一顿",
+      "lane": "E",
+      "access": "full_text",
+      "in_wikipedia_refs": false
     }
   ],
   "statements": [
@@ -460,6 +494,16 @@
           "source": "s02-cqcb-linwenyu",
           "stance": "supports",
           "locator": "the 1942 水八块 report, on the eight compartments and the diners they served"
+        },
+        {
+          "source": "s39-sdnews-jiugongge",
+          "stance": "supports",
+          "locator": "the 九宫格 explanation: 九宫格每个格子有漏眼相通，汤底辣度一致，不同的是每个格子的受热面积和火候"
+        },
+        {
+          "source": "s41-jiemian-jiugongge",
+          "stance": "supports",
+          "locator": "the 鸳鸯锅 contrast: 其实九宫格下面是相通的，但实际上“底同火不同，汤通油不通”"
         }
       ]
     },
@@ -529,10 +573,10 @@
       "predicate": "contains_ingredient",
       "value": {
         "kind": "literal",
-        "literal": "a tested base of 200 g beef tallow with salt, garlic, MSG, sugar, beef powder, chilli, Sichuan pepper and fermented broad-bean chilli paste"
+        "literal": "a tested base of beef tallow with salt, garlic, MSG, sugar, beef powder, chilli, Sichuan pepper and fermented broad-bean chilli paste"
       },
       "qualifiers": {
-        "aspect": "a measured formulation"
+        "aspect": "a formulated base, whose measured proportions are in the recipe for this base"
       },
       "claim_class": "documented",
       "citations": [
@@ -552,7 +596,7 @@
       "predicate": "cooked_by",
       "value": {
         "kind": "literal",
-        "literal": "frying the fermented chilli paste in fat at 110 °C for two hours"
+        "literal": "frying the fermented chilli paste in fat until the oil turns dark red"
       },
       "qualifiers": {
         "aspect": "the base's own production method"
@@ -562,7 +606,7 @@
         {
           "source": "s21-zhongguotiaowei-ningjing",
           "stance": "supports",
-          "locator": "conclusion p.153, the 110 °C two-hour optimum"
+          "locator": "section 2.3, the frying of the fermented chilli paste to colour and aroma"
         }
       ]
     }
@@ -571,7 +615,12 @@
     {
       "key": "i1",
       "text": "A red broth of beef tallow, chilli and Sichuan pepper keeps a divided pot at a simmer while diners cook tripe and other offal in their own section of it.",
-      "source_ids": ["s21-zhongguotiaowei-ningjing", "s03-ccas-renminwang"],
+      "source_ids": [
+        "s21-zhongguotiaowei-ningjing",
+        "s03-ccas-renminwang",
+        "s39-sdnews-jiugongge",
+        "s41-jiemian-jiugongge"
+      ],
       "claims": ["st-tallow-base", "st-communal-grid", "st-offal"],
       "specific": true
     },
@@ -593,7 +642,7 @@
   "about": [
     {
       "key": "a1",
-      "text": "The broth is the dish. Chilli and Sichuan pepper are built into a base of beef tallow with fermented broad-bean chilli paste, and the pot's shape follows from that rather than the other way round. One recorded broth names its parts by origin: ciba chilli paste, Yongchuan fermented beans, Ganzi beef tallow and Hanyuan pepper, the paste fried in the melted fat until the oil turns sauce-red before the stock goes in. A measured formulation gives 200 g of tallow with 14 g of chilli, 9 g of pepper and 45 g of the paste, fried at 110 °C for two hours to bring out the fragrance and colour the base needs.",
+      "text": "The broth is the dish. Chilli and Sichuan pepper are built into a base of beef tallow with fermented broad-bean chilli paste, and the pot's shape follows from that rather than the other way round. One recorded broth names its parts by origin: ciba chilli paste, Yongchuan fermented beans, Ganzi beef tallow and Hanyuan pepper, the paste fried in the melted fat until the oil turns sauce-red before the stock goes in. The proportions and the fry are measured, and they are set out in the recipe for this base rather than on this page.",
       "source_ids": ["s21-zhongguotiaowei-ningjing", "s03-ccas-renminwang"],
       "claims": ["st-tallow-base", "st-brine-formula", "st-chilli-frying"],
       "specific": true
@@ -847,11 +896,11 @@
         "place_name": "较场坝, Chongqing",
         "place_role": "circulation",
         "label": "The nine-compartment grid is described as later than the eight-section pot, and easier to make and to seat.",
-        "scope_note": "The 1949 article is quoted at length in a 2023 newspaper piece rather than read in the 1949 printing.",
+        "scope_note": "Quoted at length in a 2023 newspaper piece, not read in the 1949 printing. Later press adds that the cells share one broth but differ in heat.",
         "evidence_kind": "reported_account",
         "confidence": "likely",
         "source": "s02-cqcb-linwenyu",
-        "locator": "the 井字格（现九宫格） sentence",
+        "locator": "the 井字格（现九宫格） sentence in s02-cqcb-linwenyu. The cell-sharing claim is corroborated separately by s39-sdnews-jiugongge, which reports the cells share one broth but differ in heat, and by s41-jiemian-jiugongge, which puts it as the broth being shared while the fire differs.",
         "specific": false
       },
       {
@@ -915,7 +964,9 @@
       "The modern trade figures (32,000 businesses, a 330 billion yuan full-chain value) are carried by one 2026 news report and are not properties of the dish, so they are left out of the record.",
       "The three heat grades (微辣, 中辣, 特辣) are recorded by s08 and by s03 but the record model has no field for them, so they are not written as prose.",
       "s08, the Chongqing Culture and Tourism Commission entry, dates the dish to 起源明末清初. That is S3 reporting of a summary, not a sourced history, and it is not carried as an origin statement; it is named in chapter 3's scope note as one of the competing dates, attributed to s08.",
-      "The climate explanation for the dish's taste (s01, with s19 as context) is scholarly interpretation in the sources and is not written as prose here."
+      "The climate explanation for the dish's taste (s01, with s19 as context) is scholarly interpretation in the sources and is not written as prose here.",
+      "The measured formulation of the base — the weights, the fry temperature and the fry time — has been moved out of this record and into the Recipes lane, as the candidate record `chongqing-hot-pot-broth-base`. The Atlas page carries no quantities: the About section now names the base's parts and the process and points the reader to the recipe, and the two statements keep the ingredient list and the fry without their figures.",
+      "The full-depth sections — culture items, venues, anatomy parts, the name trail and the competing origin stories — are held as their own rows against the gus-243 depth tables, not as fields on this record, because the record schema has no field for them. The rows are prepared and validated in .work/atlas/dish-chongqing-hot-pot/ (depth-culture-rows.json, depth-venues.json, depth-anatomy-parts.json, depth-name-forms.json, depth-stories.json), each row carrying its own source id, locator, place and period. They are not in the database: this pilot's 19 sources are JSON-only, so no depth row can be written until the sources are seeded and the rows carry live source_id values."
     ],
     "disputes": [
       "The origin of the dish is disputed: wharf labourer, Luzhou, Zigong and slaughterhouse accounts all appear in the literature, and a fifth date, the late Ming and early Qing, is given for the dish's beginning. The record states the period the evidence supports and names the competing accounts.",

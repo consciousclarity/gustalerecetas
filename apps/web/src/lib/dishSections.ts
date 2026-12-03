@@ -75,6 +75,35 @@ export const DISH_SECTION_IDS = {
   /** "Sources" — the numbered source list. */
   sources: "sources-heading",
   /*
+   * THE DEPTH SECTIONS.
+   *
+   * Five sections that hang off the depth tables. They are a separate
+   * group from the mockup's eight: the mockup's order is the dish's
+   * ATLAS shape (what it is, where it belongs, how it travelled), and
+   * the depth sections are the researched detail of the same dish.
+   *
+   * They do NOT come after the mockup's eight. The owner set the order
+   * of the page: Overview, Anatomy, Culture, Where to eat it, History,
+   * Connections, Variants, Recipes, Sources -- so the Anatomy, the
+   * Culture and the venues are interleaved with the ordinary
+   * sections, not parked at the end.
+   *
+   * `whereToEat` is ONE anchor for the section, and the section itself
+   * has two parts inside it -- "Eat it today" and "In its history" --
+   * because they are two halves of one question and the owner asked
+   * for them as one: "Where to eat it: two parts."
+   */
+  /** "Culture" — how the dish is eaten and served. */
+  culture: "culture-heading",
+  /** "Where to eat it" — the venues, in two parts. */
+  whereToEat: "where-to-eat-heading",
+  /** "Name trail" — what the dish has been called, and when. */
+  nameTrail: "name-trail-heading",
+  /** "Stories" — the accounts of how it came to be. */
+  stories: "stories-heading",
+  /** "Anatomy" — the parts of the dish, drawn. */
+  anatomy: "anatomy-heading",
+  /*
    * There is deliberately NO "places" anchor any more.
 
    * The map and the association list are ONE section -- "Where it
@@ -111,6 +140,28 @@ export interface DishSectionAvailability {
   hasRecipes: boolean;
   /** The "Sources" section. */
   hasSources: boolean;
+  /*
+   * THE DEPTH SECTIONS' FLAGS.
+   *
+   * They are OPTIONAL, and that is deliberate. The eight mockup flags
+   * are required, because every caller has always known them. These
+   * five are newer, and an optional flag means an existing caller
+   * that knows nothing about the depth reader keeps compiling -- and
+   * keeps rendering a nav with no depth links, which is exactly what
+   * a dish with no depth rows should get.
+   *
+   * `buildSectionLinks` treats a missing flag as false.
+   */
+  /** The "Culture" section. */
+  hasCulture?: boolean;
+  /** The "Where to eat it" section. */
+  hasWhereToEat?: boolean;
+  /** The "Name trail" section. */
+  hasNameTrail?: boolean;
+  /** The "Stories" section. */
+  hasStories?: boolean;
+  /** The "Anatomy" section. */
+  hasAnatomy?: boolean;
 }
 
 /**
@@ -124,7 +175,28 @@ export const DISH_SECTION_ORDER: ReadonlyArray<{
   label: string;
 }> = [
   { id: DISH_SECTION_IDS.overview, label: "Overview" },
-  { id: DISH_SECTION_IDS.where, label: "Where" },
+  { id: DISH_SECTION_IDS.where, label: "Where it belongs" },
+  /*
+   * THE ORDER THE OWNER SET.
+   *
+   * Overview, Anatomy, Culture, Where to eat it, History, Connections,
+   * Variants, Recipes, Sources. The depth sections are NOT a block at
+   * the end any more: the Anatomy, the Culture and the venues sit
+   * BEFORE the History section, where they belong in the reading
+   * order, and they are interleaved with the ordinary sections.
+   *
+   * THE NAME TRAIL AND THE STORIES ARE NOT IN THIS LIST.
+   *
+   * They are the History section's own subsections now -- what the
+   * dish has been called and when, and the accounts of how it came to
+   * be -- so they render under the History heading. A nav entry for
+   * each would offer the reader two ways to reach the same content
+   * and would put a link on the page that jumps into the middle of
+   * another section.
+   */
+  { id: DISH_SECTION_IDS.anatomy, label: "Anatomy" },
+  { id: DISH_SECTION_IDS.culture, label: "Culture" },
+  { id: DISH_SECTION_IDS.whereToEat, label: "Where to eat it" },
   { id: DISH_SECTION_IDS.history, label: "History" },
   { id: DISH_SECTION_IDS.connections, label: "Connections" },
   { id: DISH_SECTION_IDS.variants, label: "Variants" },
@@ -150,6 +222,9 @@ const SECTION_REQUIREMENT: Partial<
   [DISH_SECTION_IDS.ingredients]: "hasIngredients",
   [DISH_SECTION_IDS.recipes]: "hasRecipes",
   [DISH_SECTION_IDS.sources]: "hasSources",
+  [DISH_SECTION_IDS.culture]: "hasCulture",
+  [DISH_SECTION_IDS.whereToEat]: "hasWhereToEat",
+  [DISH_SECTION_IDS.anatomy]: "hasAnatomy",
 };
 
 /**
