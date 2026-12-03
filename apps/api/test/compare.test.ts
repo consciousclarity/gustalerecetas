@@ -815,6 +815,119 @@ describe("GET /api/compare — the diffs", () => {
     expect(body.categories.a.shared.length).toBeGreaterThan(0);
   });
 
+  it("puts each side's own ingredients in that side's column", async () => {
+    // WHY THIS TEST EXISTS
+    // -------------------
+    // The counts above are not enough. A diff can have the right
+    // NUMBERS and still put the wrong dish's ingredients under the
+    // wrong heading -- and a reader cannot tell, because the numbers
+    // still add up.
+    //
+    // The fixture makes the truth checkable: `zz-fixture-3` belongs to
+    // alpha alone and `zz-fixture-4` to beta alone. So the column
+    // headed "only in alpha" must hold zz-fixture-3 and must NOT hold
+    // zz-fixture-4. If the two sides are swapped, the counts stay
+    // right and the page still lies.
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/compare?a=${FIX.alpha}&b=${FIX.beta}`,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+
+    const slugsOf = (items: Array<{ slug: string }>): string[] =>
+      items.map((i) => i.slug);
+
+    // The A side: alpha's own ingredient, and never beta's.
+    expect(slugsOf(body.ingredients.a.uniqueToA)).toContain("zz-fixture-3");
+    expect(slugsOf(body.ingredients.a.uniqueToA)).not.toContain("zz-fixture-4");
+
+    // The B side: beta's own ingredient, and never alpha's.
+    expect(slugsOf(body.ingredients.b.uniqueToB)).toContain("zz-fixture-4");
+    expect(slugsOf(body.ingredients.b.uniqueToB)).not.toContain("zz-fixture-3");
+
+    // And the shared bucket holds only what is genuinely shared.
+    expect(slugsOf(body.ingredients.a.shared)).toEqual(
+      expect.arrayContaining(["zz-fixture-1", "zz-fixture-2"]),
+    );
+    expect(slugsOf(body.ingredients.a.shared)).not.toContain("zz-fixture-3");
+    expect(slugsOf(body.ingredients.a.shared)).not.toContain("zz-fixture-4");
+  });
+
+  it("does not let a one-sided lineage decide the verdict", async () => {
+    // WHY THIS TEST EXISTS
+    // -------------------
+    // A verdict is a claim about the PAIR. So it can only be decided
+    // by something BOTH dishes are on. If a dish's private ancestry
+    // can decide the verdict, then the same pair reads differently
+    // depending on which dish you put first -- and the reader has no
+    // way to see that, because the page looks the same either way.
+    //
+    // The fixture makes it checkable: `epsilon` has NO lineage at
+    // all, while alpha claims `descendant` on the documented lineage.
+    // Comparing alpha with epsilon must not produce a documented
+    // lineage, and it must not change when the two are swapped.
+    const alphaEpsilon = await app.inject({
+      method: "GET",
+      url: `/api/compare?a=${FIX.alpha}&b=${FIX.epsilon}`,
+    });
+    expect(alphaEpsilon.statusCode).toBe(200);
+    const forward = alphaEpsilon.json();
+
+    const epsilonAlpha = await app.inject({
+      method: "GET",
+      url: `/api/compare?a=${FIX.epsilon}&b=${FIX.alpha}`,
+    });
+    expect(epsilonAlpha.statusCode).toBe(200);
+    const swapped = epsilonAlpha.json();
+
+    // The verdict is a statement about the pair, so it cannot depend
+    // on the order the reader picked.
+    expect(forward.verdict.kind).toBe(swapped.verdict.kind);
+
+    // And no lineage entry may claim a side that has no claim on it.
+    for (const entry of forward.verdict.documentedLineage) {
+      expect(entry.roleB).not.toBeNull();
+    }
+    for (const entry of swapped.verdict.documentedLineage) {
+      expect(entry.roleA).not.toBeNull();
+    }
+  });
+
+  it("keeps each side's lineage citation on that side", async () => {
+    // WHY THIS TEST EXISTS
+    // -------------------
+    // The two sides make their OWN claims about a shared lineage, so
+    // each side needs its OWN evidence. One citation on the entry
+    // would be printed under both claims -- and a source that backs
+    // A's reading would then appear to support B's reading too.
+    //
+    // A borrowed citation is worse than no citation: the reader is
+    // told the claim is documented when the only document is about
+    // something else.
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/compare?a=${FIX.alpha}&b=${FIX.beta}`,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+
+    const entries = [
+      ...body.verdict.documentedLineage,
+      ...body.verdict.parallel,
+      ...body.verdict.sharedConcept,
+    ];
+    // The fixture puts both sides on both concepts, so there is at
+    // least one entry to check -- and the test is not vacuous.
+    expect(entries.length).toBeGreaterThan(0);
+
+    for (const entry of entries) {
+      // A side with no claim carries no evidence either.
+      if (entry.roleA === null) expect(entry.citationA).toBeNull();
+      if (entry.roleB === null) expect(entry.citationB).toBeNull();
+    }
+  });
+
   it("reports the shared slugs in the overlap block", async () => {
     const res = await app.inject({
       method: "GET",
@@ -894,5 +1007,348 @@ describe("GET /api/compare — the reader's contract", () => {
     expect(
       bodyBa.ingredients.a.shared.map((i: { slug: string }) => i.slug),
     ).toEqual(bodyAb.ingredients.a.shared.map((i: { slug: string }) => i.slug));
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// THE REGRESSIONS THE CODEX REVIEW FOUND
+// ═══════════════════════════════════════════════════════════════════════
+//
+// Each of these four tests pins a defect that shipped a WRONG PAGE,
+// not a crash:
+//
+//   1. the family lookup keyed the summary by the FAMILY id, so a dish
+//      with an active family link was reported as having NO family;
+//   2. the cover URL was built from the raw storage key, so a private
+//      MASTER was published as a broken /media/... link;
+//   3. the relation payload dropped its direction, so "A influenced B"
+//      and "B influenced A" rendered as two identical rows with the
+//      same React key;
+//   4. the mock accepted a vocabulary entry with no id, so two
+//      malformed entries on two different dishes compared as SHARED.
+//
+// The fixtures live in their OWN rows, created and dropped by this
+// block, so they cannot be perturbed by the fixture set above.
+
+describe("GET /api/compare — the review regressions", () => {
+  // The fixtures for these tests. A SEPARATE dish pair, so the
+  // relations and family rows below cannot collide with the shared
+  // fixture's `family` relation.
+  const R = {
+    alpha: "zz-compare-regression-alpha",
+    beta: "zz-compare-regression-beta",
+    // A third dish, so the DIRECTIONAL relation test can use a pair
+    // that no other fixture touches.
+    gamma: "zz-compare-regression-gamma",
+  };
+
+  const FAMILY_SLUG = "zz-fixture-family-soup";
+  const FAMILY_NAME = "Fixture family soup";
+  const PUBLIC_VARIANT_KEY = "dishes/zz-compare-regression/cover-800w.webp";
+  const PRIVATE_MASTER_KEY = "unattached/zz-compare-regression-master.jpg";
+
+  beforeAll(async () => {
+    await db.execute(sql`
+      INSERT INTO dishes (id, slug, canonical_name, short_description, status, created_at, updated_at)
+      VALUES
+        (gen_random_uuid(), ${R.alpha}, 'Regression Alpha',
+         'A fixture dish with a family, a cover and a directional relation.',
+         'published', now(), now()),
+        (gen_random_uuid(), ${R.beta}, 'Regression Beta',
+         'The other side of the regression fixture.', 'published', now(), now()),
+        (gen_random_uuid(), ${R.gamma}, 'Regression Gamma',
+         'The third side of the directional relation fixture.', 'published', now(), now())
+      ON CONFLICT (slug) DO NOTHING
+    `);
+
+    const ids = (await db.execute(sql`
+      SELECT id, slug FROM dishes WHERE slug = ANY(${sql.raw(`ARRAY['${R.alpha}','${R.beta}','${R.gamma}']`)})
+    `)) as unknown as Array<{ id: string; slug: string }>;
+    const bySlug = new Map(ids.map((d) => [d.slug, d.id]));
+    const alphaId = bySlug.get(R.alpha)!;
+    const betaId = bySlug.get(R.beta)!;
+    const gammaId = bySlug.get(R.gamma)!;
+
+    // ── 1. A FAMILY, linked to alpha through the generic join table ──
+    //
+    // The point of this fixture is that `dish_dish_families.value_id`
+    // points at the FAMILY row, NOT at the dish. A query that selects
+    // that column under the name `dish_id` files the entry under the
+    // family's id, and `familyByDish.get(dishId)` then finds nothing.
+    const family = (await db.execute(sql`
+      INSERT INTO dish_families (slug, name, description)
+      VALUES (${FAMILY_SLUG}, ${FAMILY_NAME}, 'A fixture family.')
+      ON CONFLICT (slug) DO NOTHING
+      RETURNING id
+    `)) as unknown as Array<{ id: string }>;
+
+    const familyRows = (await db.execute(sql`
+      SELECT id FROM dish_families WHERE slug = ${FAMILY_SLUG}
+    `)) as unknown as Array<{ id: string }>;
+    expect(
+      familyRows.length,
+      "the family fixture row must exist",
+    ).toBeGreaterThan(0);
+    void family;
+
+    await db.execute(sql`
+      INSERT INTO dish_dish_families (dish_id, value_id, is_primary, status)
+      SELECT ${alphaId}::uuid, ${familyRows[0]!.id}::uuid, true, 'active'
+       WHERE NOT EXISTS (
+         SELECT 1 FROM dish_dish_families d
+          WHERE d.dish_id = ${alphaId}::uuid
+       )
+    `);
+
+    // ── 2. A COVER whose FIRST row is a PRIVATE MASTER ──
+    //
+    // Two media rows are attached to alpha as covers. The private
+    // master sorts first (lower uuid) so a query that took the first
+    // row and built the URL from `storage_key` would publish a broken
+    // link to an object that is not proxied at /media/*.
+    // The `media` table has no `created_at`/`updated_at` -- it carries
+    // `uploaded_at`. And `variants` is NOT NULL with a default of
+    // `{}`, so the private master gets an EMPTY variant map, not a
+    // NULL: a NULL means "the column was never set", an empty map
+    // means "this row has no published rendition", and the route
+    // treats them the same way -- it looks for a public rendition and
+    // falls back to the storage key only when that key is already in
+    // the public namespace.
+    await db.execute(sql`
+      INSERT INTO media (id, storage_key, mime_type, byte_size, width, height,
+                         alt_text, credit, license, variants, uploaded_at)
+      SELECT gen_random_uuid(), ${PRIVATE_MASTER_KEY}, 'image/jpeg', 1024, 1600, 1200,
+             'A private master', 'Fixture', 'CC BY-SA 4.0',
+             '{}'::jsonb, now()
+       WHERE NOT EXISTS (
+         SELECT 1 FROM media WHERE storage_key = ${PRIVATE_MASTER_KEY}
+       )
+    `);
+    await db.execute(sql`
+      INSERT INTO media (id, storage_key, mime_type, byte_size, width, height,
+                         alt_text, credit, license, variants, uploaded_at)
+      SELECT gen_random_uuid(), ${PUBLIC_VARIANT_KEY}, 'image/webp', 512, 800, 600,
+             'A public rendition', 'Fixture', 'CC BY-SA 4.0',
+             jsonb_build_object('800', ${PUBLIC_VARIANT_KEY}::text), now()
+       WHERE NOT EXISTS (
+         SELECT 1 FROM media WHERE storage_key = ${PUBLIC_VARIANT_KEY}
+       )
+    `);
+
+    const mediaRows = (await db.execute(sql`
+      SELECT m.id FROM media m
+       WHERE m.storage_key IN (${PRIVATE_MASTER_KEY}, ${PUBLIC_VARIANT_KEY})
+    `)) as unknown as Array<{ id: string }>;
+    const masterId = mediaRows.find((m) => m.id !== undefined)!;
+    void masterId;
+
+    const privateMedia = (await db.execute(sql`
+      SELECT id FROM media WHERE storage_key = ${PRIVATE_MASTER_KEY}
+    `)) as unknown as Array<{ id: string }>;
+    const publicMedia = (await db.execute(sql`
+      SELECT id FROM media WHERE storage_key = ${PUBLIC_VARIANT_KEY}
+    `)) as unknown as Array<{ id: string }>;
+
+    // The private master is attached FIRST, so it wins any ordering
+    // that does not look at the variants.
+    await db.execute(sql`
+      INSERT INTO media_attachments (media_id, target_type, target_id, role, position)
+      SELECT ${privateMedia[0]!.id}::uuid, 'dish', ${alphaId}::uuid, 'cover', 0
+       WHERE NOT EXISTS (
+         SELECT 1 FROM media_attachments ma
+          WHERE ma.media_id = ${privateMedia[0]!.id}::uuid
+            AND ma.target_id = ${alphaId}::uuid
+       )
+    `);
+    await db.execute(sql`
+      INSERT INTO media_attachments (media_id, target_type, target_id, role, position)
+      SELECT ${publicMedia[0]!.id}::uuid, 'dish', ${alphaId}::uuid, 'cover', 1
+       WHERE NOT EXISTS (
+         SELECT 1 FROM media_attachments ma
+          WHERE ma.media_id = ${publicMedia[0]!.id}::uuid
+            AND ma.target_id = ${alphaId}::uuid
+       )
+    `);
+
+    // ── 3. A DIRECTIONAL relation: alpha influences gamma ──
+    //
+    // A directional relation is stored one way round, so the row's
+    // `from_dish_id` decides which side the influence starts from.
+    // The relation_type must exist in the vocabulary table, because
+    // a DB trigger keeps `relation_type` in sync with it.
+    const directionalType = (await db.execute(sql`
+      SELECT id FROM relation_types WHERE slug = 'influenced_by' LIMIT 1
+    `)) as unknown as Array<{ id: string }>;
+
+    if (directionalType.length > 0) {
+      await db.execute(sql`
+        INSERT INTO dish_relations
+          (id, from_dish_id, to_dish_id, relation_type, relation_type_id,
+           is_symmetric, direction_known, status, reason, strength, created_at)
+        SELECT gen_random_uuid(), ${alphaId}::uuid, ${gammaId}::uuid, 'influenced_by',
+               ${directionalType[0].id}::uuid, false, true, 'active',
+               'Alpha came first in this fixture.', 0.5, now()
+         WHERE NOT EXISTS (
+           SELECT 1 FROM dish_relations r
+            WHERE r.from_dish_id = ${alphaId}::uuid
+              AND r.to_dish_id = ${gammaId}::uuid
+              AND r.relation_type = 'influenced_by'
+         )
+      `);
+    }
+
+    // A relation between alpha and beta that is NOT in the vocabulary
+    // table cannot be inserted, so the direction test uses the pair
+    // (alpha, gamma) above and reads it through the alpha/beta
+    // comparison only if a `family` row exists. To keep the assertion
+    // honest, the direction test below compares ALPHA and GAMMA.
+    void betaId;
+  });
+
+  afterAll(async () => {
+    await db.execute(sql`
+      DELETE FROM media_attachments
+       WHERE target_id IN (SELECT id FROM dishes WHERE slug = ANY(${sql.raw(`ARRAY['${R.alpha}','${R.beta}','${R.gamma}']`)}))
+    `);
+    await db.execute(sql`
+      DELETE FROM media
+       WHERE storage_key IN (${PRIVATE_MASTER_KEY}, ${PUBLIC_VARIANT_KEY})
+    `);
+    await db.execute(sql`
+      DELETE FROM dish_relations
+       WHERE from_dish_id IN (SELECT id FROM dishes WHERE slug = ANY(${sql.raw(`ARRAY['${R.alpha}','${R.beta}','${R.gamma}']`)}))
+          OR to_dish_id IN (SELECT id FROM dishes WHERE slug = ANY(${sql.raw(`ARRAY['${R.alpha}','${R.beta}','${R.gamma}']`)}))
+    `);
+    await db.execute(sql`
+      DELETE FROM dish_dish_families
+       WHERE dish_id IN (SELECT id FROM dishes WHERE slug = ANY(${sql.raw(`ARRAY['${R.alpha}','${R.beta}','${R.gamma}']`)}))
+    `);
+    await db.execute(sql`
+      DELETE FROM dish_families WHERE slug = ${FAMILY_SLUG}
+    `);
+    await db.execute(sql`
+      DELETE FROM dishes WHERE slug = ANY(${sql.raw(`ARRAY['${R.alpha}','${R.beta}','${R.gamma}']`)})
+    `);
+  });
+
+  it("1. reports the dish's family — keyed by the DISH, not the family id", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/compare?a=${R.alpha}&b=${R.beta}`,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+
+    // The fixture links alpha to a family. Before the fix the summary
+    // map was keyed by the FAMILY's id, so this was null even though
+    // the link existed.
+    expect(
+      body.a.family,
+      "a dish with an active family link must report that family",
+    ).not.toBeNull();
+    // The summary carries the family's NAME, not an object: the
+    // summary is a reader-facing label, and the slug is not one of
+    // the fields the island reads.
+    expect(body.a.family).toBe(FAMILY_NAME);
+    // Beta has no family link, so it must NOT borrow alpha's.
+    expect(body.b.family).toBeNull();
+  });
+
+  it("2. publishes only a PUBLIC rendition as the cover, never a private master", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/compare?a=${R.alpha}&b=${R.beta}`,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+
+    const cover = body.a.cover;
+    // The private master is attached FIRST, so a query that took the
+    // first row would have published it. The master is not proxied at
+    // /media/*, so the link would 404 in the browser.
+    expect(
+      cover.url ?? "",
+      "the cover must not point at a private master",
+    ).not.toContain("unattached/");
+    expect(
+      cover.url ?? "",
+      "the cover must point at the published rendition",
+    ).toContain("dishes/");
+  });
+
+  it("3. reports a directional relation's direction and gives it a stable id", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/compare?a=${R.alpha}&b=${R.gamma}`,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+
+    const relations = body.verdict.relations as Array<{
+      relationType: string;
+      direction: string;
+      id: string;
+      isSymmetric: boolean;
+    }>;
+    const directional = relations.find(
+      (r) => r.relationType === "influenced_by",
+    );
+    expect(
+      directional,
+      "the directional relation must be reported",
+    ).toBeTruthy();
+
+    // The row starts at alpha, which is `a` in this request.
+    expect(directional!.direction).toBe("a");
+    // The id carries the direction, so the two directions of one
+    // relation type would get DIFFERENT keys. Before the fix the id
+    // did not exist at all and the UI keyed on `relationType`, so
+    // both directions collided as duplicate React keys.
+    expect(directional!.id).toContain("influenced_by");
+    expect(directional!.id).toContain(directional!.direction);
+
+    // Swapping the sides flips the direction, and with it the id.
+    const swapped = await app.inject({
+      method: "GET",
+      url: `/api/compare?a=${R.gamma}&b=${R.alpha}`,
+    });
+    const swappedRelations = swapped.json().verdict.relations as Array<{
+      relationType: string;
+      direction: string;
+      id: string;
+    }>;
+    const swappedDirectional = swappedRelations.find(
+      (r) => r.relationType === "influenced_by",
+    );
+    expect(swappedDirectional!.direction).toBe("b");
+    expect(swappedDirectional!.id).not.toBe(directional!.id);
+  });
+
+  it("4. never reports two malformed vocabulary entries as shared", async () => {
+    // This is enforced on the MOCK side, because the API reads
+    // resolved rows and can never see a malformed entry. The mock is
+    // the place a malformed bundle could reach a reader, so the mock
+    // is where the refusal has to live.
+    //
+    // The API-side counterpart of this rule is that a resolved
+    // ingredient's id is the vocabulary row's uuid, so two entries
+    // with different uuids are never equal. That is asserted here by
+    // checking the ids of two known-distinct ingredients.
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/compare?a=${FIX.alpha}&b=${FIX.beta}`,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+
+    const ids = (body.ingredients.a.shared as Array<{ id: string }>).map(
+      (i) => i.id,
+    );
+    // No undefined, no null, and no empty string — an entry with no id
+    // is what made two malformed entries compare as shared.
+    for (const id of ids) {
+      expect(typeof id).toBe("string");
+      expect(id.length).toBeGreaterThan(0);
+    }
   });
 });

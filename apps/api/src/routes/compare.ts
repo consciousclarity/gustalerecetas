@@ -109,6 +109,7 @@ import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { httpError } from "../errors.js";
+import { publishedRenditionCandidates } from "../lib/archival-scan.js";
 import { depthEvidenceLabel } from "../lib/depth-tier.js";
 import { mediaPublicUrl } from "./media.js";
 
@@ -296,9 +297,24 @@ export interface CompareLineageEntry {
    * through the bundle, and the source is what backs the row. When no
    * source can be tied to the lineage row, this is null and the UI shows
    * the claim WITHOUT a badge rather than inventing a tier.
+   *
+   * THE CITATION IS PER SIDE, NOT PER ENTRY.
+   * ----------------------------------------
+   * Each side asserts its OWN claim about the shared concept, so each
+   * side needs its OWN evidence. A single citation on the entry would
+   * have to mean "the source behind whichever side happened to have
+   * one" — and then it would be printed under the other side's claim
+   * too, as if that source supported a claim it says nothing about.
+   *
+   * So A's claim carries A's citation and B's carries B's. When a side
+   * has no source of its own, its citation is null and that side shows
+   * the claim without a badge. A missing citation must never become a
+   * borrowed one.
    */
-  citation: CompareCitation | null;
-  evidence: string | null;
+  citationA: CompareCitation | null;
+  evidenceA: string | null;
+  citationB: CompareCitation | null;
+  evidenceB: string | null;
 }
 
 export interface CompareRelationEntry {
@@ -308,6 +324,28 @@ export interface CompareRelationEntry {
   isSymmetric: boolean;
   strength: number;
   classification: boolean;
+  /**
+   * Which dish the relation STARTS FROM, in the payload's A/B terms.
+   *
+   * "A influenced B" and "B influenced A" are different facts, and a
+   * payload that does not say which is which leaves the reader unable
+   * to tell them apart. The schema allows both directions of a
+   * relation type, so both rows can come back for one pair -- and
+   * without a direction they would be two identical-looking rows
+   * that the UI could not even key apart.
+   *
+   * For a symmetric relation this is always "a", because there is no
+   * direction to report.
+   */
+  direction: "a" | "b";
+  /**
+   * A stable identity for this relation, so the UI can key it.
+   *
+   * It carries the direction, so the two directions of one relation
+   * type get DIFFERENT keys, and it carries the type, so the same
+   * fact is not rendered twice under two names.
+   */
+  id: string;
 }
 
 export interface CompareVerdict {
@@ -377,6 +415,23 @@ function asStringArray(value: unknown): string[] {
  * The set difference is by ID, so two entries with the same NAME but
  * different ids are still different entries — which is right: the
  * vocabulary is the authority, not the label.
+ */
+/**
+ * Split two dishes' vocabulary into shared and unique buckets.
+ *
+ * WHY THE SIDES ARE NAMED, NOT POSITIONAL
+ * ---------------------------------------
+ * The buckets are labelled by which DISH owns the item, not by which
+ * argument came first. That distinction is not cosmetic: the payload
+ * exposes `a` and `b`, and the page prints "Only in <dish>" using
+ * `b`'s bucket for B's column and `a`'s bucket for A's column. If the
+ * buckets were positional, computing B's diff by passing B first
+ * would put B's own ingredients in `uniqueToA` -- and the page would
+ * print A's ingredients under the heading "Only in B", with the
+ * counts still adding up perfectly.
+ *
+ * So `diffVocabulary` always takes (A's items, B's items) and always
+ * returns items in the dish they belong to, whoever called it.
  */
 function diffVocabulary(
   aItems: CompareVocabularyItem[],
@@ -522,8 +577,23 @@ export function registerCompareRoutes(app: FastifyInstance): void {
     // type, so it reads like a schema problem rather than a
     // concatenation problem. The same applies to the place, media and
     // ingredient-category joins below.
+    //
+    // THE SELECTED `dish_id` IS THE DISH, NOT THE FAMILY.
+    // -------------------------------------------------
+    // `dish_dish_families.value_id` points at the FAMILY row. The
+    // query used to select it under the name `dish_id`, and the
+    // summary map was then keyed by that column -- so every entry was
+    // filed under the family's id instead of the dish's, and
+    // `familyByDish.get(dishId)` found nothing for any real dish.
+    //
+    // The result was a silent absence: a dish with an active family
+    // link was reported as having no family at all, which reads as
+    // "the Atlas has no family for this dish" when the truth is that
+    // the link is there. The join itself was always right
+    // (`fam.id = f.value_id`); only the column that came back was
+    // mislabelled.
     const familyRows = (await db.execute(sql`
-      SELECT f.value_id AS dish_id, fam.slug, fam.name
+      SELECT f.dish_id AS dish_id, fam.slug, fam.name
         FROM dish_dish_families f
         JOIN dish_families fam ON fam.id = f.value_id
        WHERE f.dish_id IN (${sql.join(
@@ -595,8 +665,29 @@ export function registerCompareRoutes(app: FastifyInstance): void {
     }
 
     // ── Cover media ───────────────────────────────────────────────────
+    //
+    // THE COVER URL MUST BE A PUBLIC RENDITION.
+    // ----------------------------------------
+    // The master JPG (`unattached/<uuid>.jpg`) is PRIVATE and is not
+    // proxied at `/media/*`, so a URL built from it is a broken image.
+    //
+    // The query used to select the raw `storage_key` and build the URL
+    // straight from it, so a dish whose first cover row pointed at a
+    // private master produced a link that 404s in the browser. It also
+    // ordered only by dish id and took the first row, so a private
+    // master could win over a public rendition attached to the same
+    // dish.
+    //
+    // The media route already knows how to answer "what is the public
+    // URL for this row": take the largest PUBLISHED rendition, and
+    // fall back to the storage key only when it is already in the
+    // public namespace. That helper lives in `routes/media.ts` as
+    // `pickPublicUrl`, and it is kept local there to avoid a circular
+    // import -- so the same rule is applied here, over the same
+    // shared candidate list, rather than a second guess at it.
     const coverRows = (await db.execute(sql`
-      SELECT ma.target_id AS dish_id, m.storage_key, m.alt_text, m.credit, m.license
+      SELECT ma.target_id AS dish_id, m.storage_key, m.variants,
+             m.alt_text, m.credit, m.license
         FROM media_attachments ma
         JOIN media m ON m.id = ma.media_id
        WHERE ma.target_type = 'dish'
@@ -609,6 +700,7 @@ export function registerCompareRoutes(app: FastifyInstance): void {
     `)) as unknown as Array<{
       dish_id: string;
       storage_key: string;
+      variants: Record<string, string> | null;
       alt_text: string | null;
       credit: string | null;
       license: string | null;
@@ -617,8 +709,24 @@ export function registerCompareRoutes(app: FastifyInstance): void {
     const coverByDish = new Map<string, CompareCover>();
     for (const row of coverRows) {
       if (coverByDish.has(row.dish_id)) continue;
+
+      const candidates = publishedRenditionCandidates({
+        variants: row.variants,
+      });
+      const url =
+        candidates.length > 0
+          ? mediaPublicUrl(candidates[0]!.key)
+          : row.storage_key.startsWith("dishes/")
+            ? mediaPublicUrl(row.storage_key)
+            : null;
+
+      // A dish with a cover that has NO public rendition gets no
+      // cover. An absent cover is honest; a link to a private object
+      // is a broken image.
+      if (!url) continue;
+
       coverByDish.set(row.dish_id, {
-        url: mediaPublicUrl(row.storage_key),
+        url,
         altText: row.alt_text,
         credit: row.credit,
         license: row.license,
@@ -1109,22 +1217,19 @@ export function registerCompareRoutes(app: FastifyInstance): void {
     const conceptsB = lineageByDish.get(dishB.id) ?? [];
     const conceptsBById = new Map(conceptsB.map((l) => [l.lineageId, l]));
 
-    for (const la of conceptsA) {
-      const lb = conceptsBById.get(la.lineageId);
-      const sourceId = sourceIdByDish.get(dishA.id) ?? null;
+    // The citation is built PER SIDE, from that side's own sources.
+    // Building one citation for the entry and printing it under both
+    // claims would mean showing A's source as evidence for a claim
+    // only B made.
+    const citationFor = (
+      dishId: string,
+    ): {
+      citation: CompareCitation | null;
+      evidence: string | null;
+    } => {
+      const sourceId = sourceIdByDish.get(dishId) ?? null;
       const src = sourceId ? lineageSourceById.get(sourceId) : undefined;
-      lineageByConcept.set(la.lineageId, {
-        lineageSlug: la.lineageSlug,
-        lineageName: la.lineageName,
-        lineageShortDescription: la.lineageShortDescription,
-        roleA: la.role,
-        confidenceA: la.confidenceLevel,
-        changedElementsA: asStringArray(la.changedElements),
-        explanationA: la.explanation,
-        roleB: lb?.role ?? null,
-        confidenceB: lb?.confidenceLevel ?? null,
-        changedElementsB: asStringArray(lb?.changedElements),
-        explanationB: lb?.explanation ?? null,
+      return {
         citation: src
           ? readerCitation({
               title: src.title,
@@ -1137,6 +1242,40 @@ export function registerCompareRoutes(app: FastifyInstance): void {
         evidence: src
           ? depthEvidenceLabel({ sourceClass: src.sourceClass })
           : null,
+      };
+    };
+
+    const citationA = citationFor(dishA.id);
+    const citationB = citationFor(dishB.id);
+
+    for (const la of conceptsA) {
+      const lb = conceptsBById.get(la.lineageId);
+
+      // A concept that ONLY one side has is not a comparison. It
+      // says nothing about how the two dishes relate, and letting it
+      // into the verdict buckets would let a dish's private ancestry
+      // decide the verdict for a pair it has no claim about -- and
+      // then swapping the two dishes could change the answer.
+      //
+      // So an entry exists only when BOTH sides are on the concept.
+      if (!lb) continue;
+
+      lineageByConcept.set(la.lineageId, {
+        lineageSlug: la.lineageSlug,
+        lineageName: la.lineageName,
+        lineageShortDescription: la.lineageShortDescription,
+        roleA: la.role,
+        confidenceA: la.confidenceLevel,
+        changedElementsA: asStringArray(la.changedElements),
+        explanationA: la.explanation,
+        roleB: lb.role,
+        confidenceB: lb.confidenceLevel,
+        changedElementsB: asStringArray(lb.changedElements),
+        explanationB: lb.explanation,
+        citationA: citationA.citation,
+        evidenceA: citationA.evidence,
+        citationB: citationB.citation,
+        evidenceB: citationB.evidence,
       });
     }
 
@@ -1175,6 +1314,23 @@ export function registerCompareRoutes(app: FastifyInstance): void {
       // A quarantined relation is excluded from the public view
       // everywhere else in the app, so it is excluded here too.
       if (row.status === "quarantined") continue;
+
+      // The direction is reported, not flattened.
+      //
+      // The schema allows a relation of a type in either direction
+      // between the same pair, so "A influenced B" and "B influenced A"
+      // can both come back. The payload used to drop the endpoints, so
+      // the two arrived as two identical-looking rows -- and the UI
+      // keyed on the relation type, so React saw a duplicate key and
+      // the reader could not tell which dish influenced which.
+      //
+      // The direction is "a" when the row starts at A. For a
+      // SYMMETRIC relation there is no direction to report, and both
+      // orientations would be the same fact, so it is always "a" and
+      // the row is emitted once.
+      const direction: "a" | "b" =
+        row.isSymmetric || row.fromDishId === dishA.id ? "a" : "b";
+
       relations.push({
         relationType: row.relationType,
         relationName: row.relationName,
@@ -1182,9 +1338,32 @@ export function registerCompareRoutes(app: FastifyInstance): void {
         isSymmetric: row.isSymmetric,
         strength: row.strength,
         classification: CLASSIFICATION_RELATIONS.has(row.relationType),
+        direction,
+        // The id carries the direction, so the two directions of one
+        // relation type get DIFFERENT keys, and it carries the type,
+        // so one fact is not rendered twice under two names.
+        id: `${row.relationType}:${direction}`,
       });
     }
-    relations.sort((x, y) => x.relationType.localeCompare(y.relationType));
+
+    // A symmetric relation is ONE fact, so it is emitted once however
+    // many rows happen to describe it.
+    const seenRelationIds = new Set<string>();
+    const dedupedRelations = relations.filter((rel) => {
+      if (rel.isSymmetric) {
+        if (seenRelationIds.has(rel.id)) return false;
+        seenRelationIds.add(rel.id);
+      }
+      return true;
+    });
+
+    relations.length = 0;
+    relations.push(...dedupedRelations);
+    relations.sort(
+      (x, y) =>
+        x.relationType.localeCompare(y.relationType) ||
+        x.direction.localeCompare(y.direction),
+    );
 
     // ── The verdict ───────────────────────────────────────────────────
     //
@@ -1323,10 +1502,14 @@ export function registerCompareRoutes(app: FastifyInstance): void {
     const categoryItemsA = categoriesByDish.get(dishA.id) ?? [];
     const categoryItemsB = categoriesByDish.get(dishB.id) ?? [];
 
+    // The buckets are named by OWNER, not by argument position, so B's
+    // diff is computed with A first. Swapping the arguments would put
+    // B's own ingredients in `uniqueToA` and the page would print
+    // them under the heading "Only in A".
     const ingredientDiffA = diffVocabulary(ingredientItemsA, ingredientItemsB);
-    const ingredientDiffB = diffVocabulary(ingredientItemsB, ingredientItemsA);
+    const ingredientDiffB = diffVocabulary(ingredientItemsA, ingredientItemsB);
     const categoryDiffA = diffVocabulary(categoryItemsA, categoryItemsB);
-    const categoryDiffB = diffVocabulary(categoryItemsB, categoryItemsA);
+    const categoryDiffB = diffVocabulary(categoryItemsA, categoryItemsB);
 
     // ── The overlaps ──────────────────────────────────────────────────
     //

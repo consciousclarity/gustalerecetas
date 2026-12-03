@@ -130,11 +130,78 @@ export const PARALLEL_ROLES = new Set([
  * from a stored column -- the stored column is the editor's word, the
  * computed tier is the reader's checkable fact.
  */
+/**
+ * One vocabulary item, built from a bundle entry.
+ *
+ * WHY THIS REFUSES A MISSING SLUG
+ * --------------------------------
+ * The bundle's vocabulary entries are foreign-key-backed: the real
+ * resolver (`scripts/lib/bundle_plan.py`) looks every slug up in the
+ * vocabulary table and raises a `PlanError` for one it cannot find.
+ * An unknown slug is a BUNDLE ERROR, not something to render.
+ *
+ * The mock used to take `id: item.categoryId ?? item.slug` and carry
+ * on. With both missing, the id was `undefined` -- and `undefined`
+ * matched `undefined` in the diff, so two malformed entries on two
+ * DIFFERENT dishes were reported as SHARED. The mock published a
+ * comparison the real API could never produce, and it published it
+ * from a bundle that should have failed to build at all.
+ *
+ * So the mock refuses the same input the resolver refuses. It is
+ * better for a build to fail loudly on a bad vocabulary entry than to
+ * publish a comparison whose "shared" column is an artefact of two
+ * undefined ids.
+ *
+ * @param {unknown} item   the bundle entry
+ * @param {"category"|"ingredient"} kind  which vocabulary it is
+ * @param {string} slug    the dish it was attached to, for the message
+ */
+export function vocabularyItem(item, kind, slug) {
+  const source = item ?? {};
+  const id =
+    source.categoryId ?? source.ingredientId ?? source.id ?? source.slug;
+  const itemSlug = source.slug ?? null;
+
+  if (typeof id !== "string" || id.length === 0) {
+    throw new Error(
+      `the ${kind} entry on \`${slug}\` has no id and no slug, so it ` +
+        `cannot be resolved against the ${kind} vocabulary. The bundle ` +
+        `resolver rejects an unknown ${kind} slug, and the mock must ` +
+        `reject an unidentifiable one for the same reason: without an ` +
+        `id, two entries on different dishes would compare as shared.`,
+    );
+  }
+  if (itemSlug !== null && typeof itemSlug !== "string") {
+    throw new Error(`the ${kind} entry on \`${slug}\` has a non-string slug.`);
+  }
+
+  return {
+    id,
+    slug: itemSlug,
+    name: source.name ?? source.canonicalName ?? itemSlug ?? id,
+    // The API's note is the ingredient's PREPARATION note -- the one
+    // optional field in `dish_ingredients`. The bundle and the mock
+    // fixture carry it as `preparationNote`; `note` is the generic
+    // spelling used by other payloads. Reading only `note` would drop
+    // every preparation note the API shows.
+    note: source.preparationNote ?? source.note ?? null,
+  };
+}
+
 export function evidenceLabelFromClass(sourceClass) {
   const cls = String(sourceClass ?? "").toUpperCase();
   if (cls === "S1" || cls === "S2") return "documented";
   if (cls === "S3" || cls === "S4" || cls === "S5") return "likely";
-  if (cls === "S6") return "disputed";
+  // S6 and S7 are NOT "disputed". "Disputed" means credible sources
+  // CONFLICT -- two good sources saying different things. S6 is
+  // Wikipedia and its relatives: reference works, for discovery only,
+  // explicitly not evidence. A claim resting on one has not been
+  // checked against anything, which is a different fact from a
+  // conflict, and the API says "unverified" for it.
+  //
+  // The mock said "disputed", so a claim resting on a reference work
+  // read as a contested one in the mock and as an unverified one in
+  // production.
   return "unverified";
 }
 
@@ -164,6 +231,18 @@ function citationFrom(source) {
 export function diffVocabulary(itemsA, itemsB) {
   const idsB = new Set(itemsB.map((i) => i.id));
   const idsA = new Set(itemsA.map((i) => i.id));
+  // The buckets are labelled by which DISH owns the item, NOT by which
+  // argument came first. The payload exposes `a` and `b`, and the island
+  // prints "Only in <dish>" using `b`'s bucket for B's column. A
+  // positional labelling would put B's own entries in `uniqueToA` and the
+  // page would print A's entries under the heading "Only in B", with the
+  // counts still adding up perfectly.
+  //
+  // This mirrors the API's `diffVocabulary` exactly: it always takes
+  // (A's items, B's items) and always returns items in the dish they
+  // belong to, whoever called it. A caller that swapped the arguments
+  // would get the same buckets back, which is the whole point -- the
+  // labels cannot drift from the owners.
   return {
     shared: itemsA.filter((i) => idsB.has(i.id)),
     uniqueToA: itemsA.filter((i) => !idsB.has(i.id)),
@@ -254,15 +333,38 @@ function lineageMemberships(lineageDetails, slug) {
  * The relations are ALWAYS reported, whether or not a lineage was
  * found: a relation and a lineage are different findings.
  */
-function verdictFor(connections, sharedLineages) {
-  const entries = connections.map((c) => ({
-    relationType: c.relationship ?? "",
-    relationName: c.relationshipName ?? null,
-    reason: c.reason ?? null,
-    isSymmetric: c.isSymmetric !== false,
-    strength: typeof c.strength === "number" ? c.strength : 0.5,
-    classification: true,
-  }));
+// Exported so the fidelity test can EXERCISE the decision rather than
+// read it as text. Reading the source proves the words are there;
+// running it proves the decision is the same. A mock that folds the
+// case of a role, or that calls every relation a classification, is
+// wrong in a way no amount of source-reading can catch.
+export function verdictFor(connections, sharedLineages) {
+  // The classification flag is set the way the API sets it: only a
+  // `family` relation is a CLASSIFICATION. Marking every connection
+  // as one would tell the reader that a directional relation -- "this
+  // dish influenced that one" -- is merely a grouping, which is the
+  // opposite of what it is, and the opposite of what the page says.
+  const entries = connections.map((c) => {
+    const isSymmetric = c.isSymmetric !== false;
+    // The direction says which dish the relation STARTS FROM. "A
+    // influenced B" and "B influenced A" are different facts, so the
+    // payload has to say which is which -- otherwise the reader sees
+    // two identical rows and cannot tell them apart. A symmetric
+    // relation has no direction to report, and is always "a".
+    const direction = isSymmetric ? "a" : c.direction === "b" ? "b" : "a";
+    return {
+      relationType: c.relationship ?? "",
+      relationName: c.relationshipName ?? null,
+      reason: c.reason ?? null,
+      isSymmetric,
+      strength: typeof c.strength === "number" ? c.strength : 0.5,
+      classification: (c.relationship ?? "") === "family",
+      direction,
+      // The id carries the direction, so the two directions of one
+      // relation type get DIFFERENT keys.
+      id: `${c.relationship ?? ""}:${direction}`,
+    };
+  });
 
   const documentedLineage = [];
   const parallel = [];
@@ -292,17 +394,34 @@ function verdictFor(connections, sharedLineages) {
       confidenceB: shared.confidenceB ?? null,
       changedElementsB: shared.changedElementsB ?? [],
       explanationB: shared.explanationB ?? null,
-      citation: shared.citation ?? null,
-      evidence: shared.evidence ?? null,
+      // The citation is PER SIDE, exactly as the API returns it: the
+      // source behind A's claim goes with A's claim, and the source
+      // behind B's claim goes with B's. A single shared citation
+      // would be printed under both claims and would vouch for a
+      // claim it says nothing about.
+      citationA: shared.citationA ?? shared.citation ?? null,
+      evidenceA: shared.evidenceA ?? shared.evidence ?? null,
+      citationB: shared.citationB ?? shared.citation ?? null,
+      evidenceB: shared.evidenceB ?? shared.evidence ?? null,
     };
     // The API's order: if EITHER side asserts a descent role the
     // concept is a documented lineage, even though the other side's
     // own view of it is parallel. A concept where A says `descendant`
     // and B says `cousin` is still a documented lineage -- the descent
     // is attested.
-    const roles = [shared.roleA, shared.roleB]
-      .filter((r) => typeof r === "string" && r.length > 0)
-      .map((r) => r.toLowerCase());
+    // The roles are compared EXACTLY, as the API compares them. The
+    // API's role vocabulary is a set of lowercase slugs and it does
+    // no case folding, so a role of "ANCESTOR" is NOT a descent role
+    // there -- it is an unrecognised role, and the concept falls
+    // through to the shared bucket.
+    //
+    // Lowercasing here would make the mock MORE permissive than the
+    // API, so a bundle carrying a mis-cased role would look right in
+    // the mock and wrong in production. The mock has to be the
+    // stricter one: it must not bless a value the API rejects.
+    const roles = [shared.roleA, shared.roleB].filter(
+      (r) => typeof r === "string" && r.length > 0,
+    );
     const hasDescent = roles.some((r) => DESCENT_ROLES.has(r));
     const hasParallel = roles.some((r) => PARALLEL_ROLES.has(r));
 
@@ -596,35 +715,28 @@ export function buildComparison({
 
   const verdict = verdictFor(connections, sharedLineages);
 
-  const categoriesA = (detailA?.categories ?? []).map((c) => ({
-    id: c.categoryId ?? c.slug,
-    slug: c.slug,
-    name: c.name,
-    note: null,
-  }));
-  const categoriesB = (detailB?.categories ?? []).map((c) => ({
-    id: c.categoryId ?? c.slug,
-    slug: c.slug,
-    name: c.name,
-    note: null,
-  }));
+  const categoriesA = (detailA?.categories ?? []).map((c) =>
+    vocabularyItem(c, "category", slugA),
+  );
+  const categoriesB = (detailB?.categories ?? []).map((c) =>
+    vocabularyItem(c, "category", slugB),
+  );
 
-  const ingredientsA = (detailA?.ingredients ?? []).map((i) => ({
-    id: i.ingredientId ?? i.slug,
-    slug: i.slug,
-    name: i.name ?? i.canonicalName ?? i.slug,
-    note: i.note ?? null,
-  }));
-  const ingredientsB = (detailB?.ingredients ?? []).map((i) => ({
-    id: i.ingredientId ?? i.slug,
-    slug: i.slug,
-    name: i.name ?? i.canonicalName ?? i.slug,
-    note: i.note ?? null,
-  }));
+  const ingredientsA = (detailA?.ingredients ?? []).map((i) =>
+    vocabularyItem(i, "ingredient", slugA),
+  );
+  const ingredientsB = (detailB?.ingredients ?? []).map((i) =>
+    vocabularyItem(i, "ingredient", slugB),
+  );
 
+  // The buckets are named by OWNER, not by argument position, so B's
+  // diff is computed with A first. Swapping the arguments would put
+  // B's own entries in `uniqueToA` and the page would print them
+  // under the heading "Only in A".
   const ingredientDiffA = diffVocabulary(ingredientsA, ingredientsB);
+  const ingredientDiffB = diffVocabulary(ingredientsA, ingredientsB);
   const categoryDiffA = diffVocabulary(categoriesA, categoriesB);
-  const categoryDiffB = diffVocabulary(categoriesB, categoriesA);
+  const categoryDiffB = diffVocabulary(categoriesA, categoriesB);
 
   const depthA = depthFor(slugA, DEPTH);
   const depthB = depthFor(slugB, DEPTH);
@@ -633,10 +745,12 @@ export function buildComparison({
     a: summaryFor(dishA, dishA, atlasA, detailA, depthA),
     b: summaryFor(dishB, dishB, atlasB, detailB, depthB),
     verdict,
-    ingredients: {
-      a: ingredientDiffA,
-      b: diffVocabulary(ingredientsB, ingredientsA),
-    },
+    // Both payloads are computed with A first, exactly as the API does.
+    // `diffVocabulary` labels its buckets by OWNER, so `b`'s payload
+    // still carries B's own entries in `uniqueToB`. Swapping the
+    // arguments here would put A's ingredients in `uniqueToB` -- and the
+    // page would print them under the heading "Only in B".
+    ingredients: { a: ingredientDiffA, b: ingredientDiffB },
     categories: { a: categoryDiffA, b: categoryDiffB },
     depth: { a: depthA, b: depthB },
     overlap: {

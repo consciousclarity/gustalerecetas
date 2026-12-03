@@ -176,8 +176,14 @@ export interface CompareLineageEntry {
   confidenceB: string | null;
   changedElementsB: string[];
   explanationB: string | null;
-  citation: CompareCitation | null;
-  evidence: string | null;
+  // The citation is PER SIDE: each side makes its own claim about the
+  // shared lineage, so each side carries its own evidence. A single
+  // citation on the entry would be printed under both claims, and
+  // would vouch for a claim it says nothing about.
+  citationA: CompareCitation | null;
+  evidenceA: string | null;
+  citationB: CompareCitation | null;
+  evidenceB: string | null;
 }
 
 export interface CompareRelationEntry {
@@ -187,6 +193,10 @@ export interface CompareRelationEntry {
   isSymmetric: boolean;
   strength: number;
   classification: boolean;
+  /** Which dish the relation starts from, in the payload's A/B terms. */
+  direction: "a" | "b";
+  /** A stable identity for this relation, so the UI can key it. */
+  id: string;
 }
 
 export type CompareVerdictKind =
@@ -296,14 +306,50 @@ function roleWords(role: string | null): string {
   return ROLE_WORDS[role] ?? "related to";
 }
 
-/** A reader-facing evidence badge, fed the API's tier. */
+/**
+ * A reader-facing evidence badge for a LINEAGE CONFIDENCE.
+ *
+ * WHY THE SLOT MATTERS
+ * --------------------
+ * The lineage's `confidenceLevel` has its own vocabulary --
+ * `documented`, `likely`, `probable`, `possible`, `uncertain`,
+ * `parallel_evolution` -- and the shared mapper has a map for exactly
+ * that scale, under `confidenceLevel`.
+ *
+ * It does NOT belong in `evidenceStatus`, which is the
+ * source-of-truth vocabulary (`evidenced`, `provisional`,
+ * `research_pending`, `unevidenced`). Those are different scales
+ * with different words, and a value from one scale means nothing in
+ * the other: `documented` is a lineage confidence, and there is no
+ * `documented` in the evidence-status map, so the badge would fall
+ * through to "Unverified" -- telling the reader that a documented
+ * lineage is unverified.
+ *
+ * So each tier goes in the slot its own scale defines.
+ */
 function TierBadge({ tier }: { tier: string | null }) {
   if (!tier) return null;
-  const input: EvidenceInput = { evidenceStatus: tier } as EvidenceInput;
-  // The API already resolved the tier through the same vocabulary the
-  // site uses, so the badge is fed the tier as an evidence status and
-  // the shared mapper does the rest.
+  const input: EvidenceInput = { confidenceLevel: tier } as EvidenceInput;
   return <EvidenceLabel subject="claim" {...input} />;
+}
+
+/**
+ * A reader-facing evidence badge for a SOURCE-BACKED tier.
+ *
+ * The API already resolved this tier through the site's own source
+ * classes, so it is a final public label -- `documented`, `likely`,
+ * `unverified`, `disputed` -- and not a value from any of the input
+ * scales. Pushing it back through the mapper as an `evidenceStatus`
+ * would look for `evidenced`/`provisional` and find neither, so the
+ * badge would read "Unverified" for a source the API has already
+ * called documented.
+ *
+ * So the resolved tier is rendered directly, with the same words and
+ * the same CSS class the shared mapper would have produced for it.
+ */
+function SourceTierBadge({ tier }: { tier: string | null }) {
+  if (!tier) return null;
+  return <EvidenceLabel subject="claim" resolvedTier={tier} />;
 }
 
 /** The citation line under a claim. */
@@ -552,6 +598,14 @@ export function DishCompareIsland({
   // ── Fetch ──────────────────────────────────────────────────────────
   useEffect(() => {
     if (!slugA || !slugB || slugA === slugB) {
+      // Going idle RELEASES the key. If the key were kept, then
+      // clearing a picker and choosing the SAME pair again would hit
+      // the "already requested" guard below, skip the fetch, and
+      // leave the reader on an empty page -- with the picker
+      // showing a pair that was never loaded. The guard exists to
+      // avoid a duplicate request, not to make a request
+      // unreachable.
+      lastRequest.current = "";
       setState({ status: "idle" });
       return;
     }
@@ -569,6 +623,10 @@ export function DishCompareIsland({
           { signal: controller.signal },
         );
         if (res.status === 404) {
+          // The stale check matters here too: an error from a request
+          // the reader has already moved on from must not overwrite
+          // the newer result.
+          if (lastRequest.current !== key) return;
           setState({
             status: "error",
             message:
@@ -577,6 +635,7 @@ export function DishCompareIsland({
           return;
         }
         if (!res.ok) {
+          if (lastRequest.current !== key) return;
           setState({
             status: "error",
             message: "The comparison could not be loaded. Try again shortly.",
@@ -589,6 +648,7 @@ export function DishCompareIsland({
         }
       } catch (err) {
         if ((err as Error)?.name === "AbortError") return;
+        if (lastRequest.current !== key) return;
         setState({
           status: "error",
           message: "The comparison could not be loaded. Try again shortly.",
@@ -756,8 +816,23 @@ export function DishCompareIsland({
                   </h3>
                   <ul className="compare-relations">
                     {data.verdict.relations.map((rel) => (
-                      <li key={rel.relationType} className="compare-relation">
+                      <li key={rel.id} className="compare-relation">
                         <span className="compare-relation__type">
+                          {/*
+                           * A DIRECTIONAL relation says who starts it.
+                           * "A influenced B" and "B influenced A" are
+                           * different facts, and a list that shows the
+                           * type alone leaves the reader to guess
+                           * which one they are reading -- so the
+                           * starting dish is named.
+                           */}
+                          {!rel.isSymmetric ? (
+                            <span className="compare-relation__direction">
+                              {rel.direction === "a"
+                                ? data.a.name
+                                : data.b.name}
+                            </span>
+                          ) : null}
                           {rel.relationName ?? rel.relationType}
                           {rel.classification ? (
                             <span className="compare-relation__tag">
@@ -929,9 +1004,22 @@ function LineageCard({ entry }: { entry: CompareLineageEntry }) {
           ) : null}
         </li>
       </ul>
+      {/*
+       * The citation sits under the side that MADE the claim, and
+       * under no other. A source that backs A's reading of a lineage
+       * says nothing about B's reading of it, and printing it as if
+       * it did would let the page vouch for a claim it has no
+       * evidence for. When a side has no source of its own, that side
+       * shows the claim with no badge -- a missing citation is never
+       * filled in with the other side's.
+       */}
       <p className="compare-lineage__citation">
-        <CitationLine citation={entry.citation} />
-        {entry.evidence ? <TierBadge tier={entry.evidence} /> : null}
+        <CitationLine citation={entry.citationA} />
+        {entry.evidenceA ? <SourceTierBadge tier={entry.evidenceA} /> : null}
+      </p>
+      <p className="compare-lineage__citation">
+        <CitationLine citation={entry.citationB} />
+        {entry.evidenceB ? <SourceTierBadge tier={entry.evidenceB} /> : null}
       </p>
     </article>
   );
@@ -989,7 +1077,9 @@ function DepthColumn({ depth, name }: { depth: CompareDepth; name: string }) {
                   <p className="compare-culture__scope">{item.scopeNote}</p>
                 ) : null}
                 <p className="compare-culture__meta">
-                  {item.evidence ? <TierBadge tier={item.evidence} /> : null}
+                  {item.evidence ? (
+                    <SourceTierBadge tier={item.evidence} />
+                  ) : null}
                   <CitationLine citation={item.citation} />
                 </p>
               </li>
@@ -1028,7 +1118,9 @@ function DepthColumn({ depth, name }: { depth: CompareDepth; name: string }) {
                       {venue.status}
                     </span>
                   ) : null}
-                  {venue.evidence ? <TierBadge tier={venue.evidence} /> : null}
+                  {venue.evidence ? (
+                    <SourceTierBadge tier={venue.evidence} />
+                  ) : null}
                 </p>
                 <p className="compare-venue__meta">
                   <CitationLine citation={venue.citation} />
@@ -1054,7 +1146,9 @@ function DepthColumn({ depth, name }: { depth: CompareDepth; name: string }) {
                     {beat.scopeNote}
                   </span>
                 ) : null}
-                {beat.evidence ? <TierBadge tier={beat.evidence} /> : null}
+                {beat.evidence ? (
+                  <SourceTierBadge tier={beat.evidence} />
+                ) : null}
               </li>
             ))}
           </ol>

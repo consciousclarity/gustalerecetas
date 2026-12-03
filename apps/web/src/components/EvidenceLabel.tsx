@@ -34,6 +34,7 @@ import {
   EVIDENCE_LABELS,
   type EvidenceInput,
   evidenceLabel,
+  resolvedEvidenceLabel,
 } from "../lib/evidenceLabel";
 
 export interface EvidenceLabelProps extends EvidenceInput {
@@ -49,6 +50,20 @@ export interface EvidenceLabelProps extends EvidenceInput {
   withMeaning?: boolean;
   /** Extra classes for the wrapper. */
   className?: string;
+  /**
+   * A tier the API has ALREADY RESOLVED.
+   *
+   * Some callers receive a final public label -- `documented`,
+   * `likely`, `disputed`, `unverified` -- because the server already
+   * worked out the tier from the source class. There is no input scale
+   * to map such a value through: it IS the answer.
+   *
+   * Passing it as `evidenceStatus` would look for `evidenced` or
+   * `provisional`, find neither, and render "Unverified" for a source
+   * the server has already called documented. So it is accepted here
+   * as what it is, and it wins over the input scales.
+   */
+  resolvedTier?: string | null;
 }
 
 /** The dot shape for each label, so the four are separable without colour. */
@@ -66,9 +81,11 @@ export function EvidenceLabel({
   subject,
   withMeaning = false,
   className,
+  resolvedTier,
   ...input
 }: EvidenceLabelProps) {
-  const label = evidenceLabel(input);
+  // A resolved tier IS the answer, so it wins over the input scales.
+  const label = resolvedEvidenceLabel(resolvedTier) ?? evidenceLabel(input);
   const text = EVIDENCE_LABELS[label];
   const meaning = EVIDENCE_LABEL_MEANINGS[label];
   const what = subject ? `This ${subject}.` : "";

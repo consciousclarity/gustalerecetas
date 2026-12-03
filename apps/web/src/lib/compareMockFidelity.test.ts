@@ -45,7 +45,11 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildComparison } from "../../scripts/mock-compare.mjs";
+import {
+  buildComparison,
+  evidenceLabelFromClass,
+  verdictFor,
+} from "../../scripts/mock-compare.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /** The repo root, from this file at apps/web/src/lib/. */
@@ -83,8 +87,10 @@ type MockLineageEntry = {
   confidenceB: string | null;
   changedElementsB: string[];
   explanationB: string | null;
-  citation: unknown;
-  evidence: string | null;
+  citationA: unknown;
+  evidenceA: string | null;
+  citationB: unknown;
+  evidenceB: string | null;
   [field: string]: unknown;
 };
 
@@ -322,8 +328,14 @@ describe("compare: the mock's nested entries match the island's shapes", () => {
       "confidenceB",
       "changedElementsB",
       "explanationB",
-      "citation",
-      "evidence",
+      // The citation is PER SIDE. Each side makes its own claim and
+      // needs its own evidence, so a single shared `citation` would be
+      // printed under both claims and would vouch for a claim it says
+      // nothing about.
+      "citationA",
+      "evidenceA",
+      "citationB",
+      "evidenceB",
     ];
 
     for (const entry of entries) {
@@ -495,16 +507,31 @@ describe("compare: the mock's nested entries match the island's shapes", () => {
         "have it",
     );
 
-    // The MIRROR: on the second dish's side, the same ingredients are
-    // "unique to B".
+    // THE OWNER, NOT THE POSITION.
+    //
+    // This assertion used to be the mirror -- "the first dish's unique
+    // ingredient is also the second dish's unique ingredient" -- and it
+    // was TRUE only while the mock's `diffVocabulary` labelled its
+    // buckets by ARGUMENT POSITION. Under that labelling the island's
+    // "Only in B" column printed the FIRST dish's ingredients, which is
+    // the defect the API test
+    // `puts each side's own ingredients in that side's column` pins.
+    //
+    // The buckets are labelled by OWNER, exactly as the API labels them:
+    // an ingredient that belongs to the first dish is in the first
+    // dish's `uniqueToA` bucket and in NEITHER of the second dish's
+    // buckets. The API's own test says this in as many words:
+    // `ingredients.b.uniqueToB` holds B's own ingredient and never
+    // A's.
     const bUniqueSlugs = new Set(
       comparison.ingredients.b.uniqueToB.map((i) => i.slug),
     );
     assert.ok(
-      bUniqueSlugs.has(egg.slug),
-      "the second dish's side does not mirror the first: an ingredient " +
-        "that is only in the first dish must be 'unique to the second' " +
-        "when read from the second's side",
+      !bUniqueSlugs.has(egg.slug),
+      "the first dish's own ingredient appeared in the SECOND dish's " +
+        "'Only in B' column. The buckets are labelled by argument " +
+        "position instead of by owner, so the page prints the first " +
+        "dish's ingredients under the second dish's heading.",
     );
   });
 
@@ -588,6 +615,106 @@ describe("compare: the shipped role vocabulary covers the live roles", () => {
     }
   });
 
+  // ─────────────────────────────────────────────────────────────
+  // BEHAVIOURAL FIDELITY
+  //
+  // Everything above reads the two implementations as TEXT. Reading
+  // proves the words are present; it does not prove the DECISION is
+  // the same.
+  //
+  // The bugs that reached review were exactly of this kind: the mock
+  // folded the case of a role (`ANCESTOR` -> `ancestor`), so it
+  // recognised a descent the API would not; and it marked every
+  // connection as a classification, so a directional relation read as
+  // a grouping. Neither bug is visible in the source text -- the
+  // vocabulary sets were identical, the words were all there -- and
+  // neither was caught, because the assertions were about which words
+  // appeared rather than about what the code DID with them.
+  //
+  // So these tests RUN the mock's decision and assert the result.
+  // ─────────────────────────────────────────────────────────────
+
+  it("does not recognise a mis-cased role as a descent", () => {
+    // The API compares roles EXACTLY: `DESCENT_ROLES.has(role)`. Its
+    // vocabulary is lowercase slugs, so `ANCESTOR` is not in it.
+    //
+    // The mock used to lowercase the roles first, which made it
+    // MORE PERMISSIVE than the API: a bundle carrying `ANCESTOR`
+    // would be published as a documented lineage in the preview and
+    // come back as a mere shared concept in production.
+    //
+    // The mock has to be the stricter one. It must not bless a value
+    // the API rejects.
+    const verdict = verdictFor(
+      [],
+      [
+        {
+          lineageSlug: "x",
+          lineageName: "X",
+          lineageShortDescription: null,
+          roleA: "ANCESTOR",
+          roleB: null,
+          confidenceA: null,
+          changedElementsA: [],
+          explanationA: null,
+        },
+      ],
+    );
+
+    assert.equal(
+      verdict.documentedLineage.length,
+      0,
+      "the mock recognised `ANCESTOR` as a descent role, but the API " +
+        "compares roles exactly and would not",
+    );
+    assert.equal(verdict.kind, "shared_concept");
+  });
+
+  it("calls only a `family` relation a classification", () => {
+    // `classification` means "this is a grouping, not a relationship
+    // claim". A directional relation -- "this dish influenced that
+    // one" -- is the opposite: it IS a claim about a relationship.
+    //
+    // The API sets the flag from `CLASSIFICATION_RELATIONS`, which
+    // holds `family` alone. The mock set it to `true` for every
+    // connection, so in the preview every relation read as a
+    // grouping, including the directional ones the page otherwise
+    // takes care to describe.
+    const verdict = verdictFor(
+      [
+        {
+          relationship: "influenced",
+          relationshipName: "influenced",
+          reason: null,
+          isSymmetric: false,
+          strength: 0.6,
+        },
+      ],
+      [],
+    );
+
+    assert.equal(
+      verdict.relations[0].classification,
+      false,
+      "a directional relation was marked as a classification; the API " +
+        "calls only `family` one",
+    );
+  });
+
+  it("resolves a reference-work source to unverified, not disputed", () => {
+    // "Disputed" means credible sources CONFLICT. S6 is Wikipedia and
+    // its relatives -- reference works, for discovery, explicitly not
+    // evidence. A claim resting on one has not been checked against
+    // anything, which is a different fact, and the API says
+    // "unverified" for it.
+    //
+    // The mock said "disputed", so the same claim read as contested
+    // in the preview and as unchecked in production.
+    assert.equal(evidenceLabelFromClass("S6"), "unverified");
+    assert.equal(evidenceLabelFromClass("S1"), "documented");
+    assert.equal(evidenceLabelFromClass("S4"), "likely");
+  });
+
   it("keeps `cousin` out of the descent vocabulary in both files", () => {
     // `cousin` is the case the whole parallel-evolution distinction
     // rests on: two branches of one family, neither the ancestor of the
@@ -604,5 +731,238 @@ describe("compare: the shipped role vocabulary covers the live roles", () => {
         `${label}: \`cousin\` is in the descent vocabulary`,
       );
     }
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// THE REVIEW REGRESSIONS, ON THE MOCK SIDE
+// ═══════════════════════════════════════════════════════════════════════
+
+describe("compare: the mock refuses what the API refuses", () => {
+  const DATA = JSON.parse(
+    readFileSync(
+      join(REPO, "apps", "web", "scripts", "mock-api-data.json"),
+      "utf8",
+    ),
+  );
+  const LINEAGES = JSON.parse(
+    readFileSync(
+      join(REPO, "apps", "web", "scripts", "mock-api-lineages.json"),
+      "utf8",
+    ),
+  );
+
+  function buildWith(slugA: string, slugB: string, details: unknown): unknown {
+    return buildComparison({
+      slugA,
+      slugB,
+      LIST: DATA.list,
+      ATLAS: DATA.atlas,
+      DETAILS: details,
+      DEPTH: DATA.depth ?? {},
+      LINEAGES,
+    });
+  }
+
+  it("4. refuses a vocabulary entry with neither an id nor a slug", () => {
+    // The bundle's vocabulary entries are foreign-key-backed: the
+    // real resolver (`scripts/lib/bundle_plan.py`) looks every slug up
+    // in the vocabulary table and raises a `PlanError` for one it
+    // cannot find.
+    //
+    // The mock used to take `id: item.categoryId ?? item.slug` and
+    // carry on. With both missing, the id was `undefined` -- and
+    // `undefined` matched `undefined` in the diff, so two malformed
+    // entries on two DIFFERENT dishes were reported as SHARED. The
+    // mock published a comparison the real API could never produce,
+    // from a bundle that should have failed to build at all.
+    //
+    // So the mock refuses the same input the resolver refuses.
+    const broken = structuredClone(DATA.details) as Record<
+      string,
+      { ingredients?: unknown[]; categories?: unknown[] }
+    >;
+    const dish = broken["tom-yum"];
+    assert.ok(dish, "the tom-yum fixture is missing");
+
+    // An ingredient with no ingredientId AND no slug.
+    dish.ingredients = [
+      { position: 0, quantity: "1", unit: null, name: "Broken" },
+    ];
+
+    assert.throws(
+      () => buildWith("tom-yum", "laksa", broken),
+      /has no id and no slug/,
+      "the mock must REFUSE an unidentifiable vocabulary entry, exactly " +
+        "as the bundle resolver refuses an unknown slug. Without this, " +
+        "two malformed entries on two dishes compare as shared.",
+    );
+  });
+
+  it("4b. refuses a vocabulary entry with an empty-string id", () => {
+    const broken = structuredClone(DATA.details) as Record<
+      string,
+      { ingredients?: unknown[] }
+    >;
+    const dish = broken["tom-yum"];
+    assert.ok(dish, "the tom-yum fixture is missing");
+    dish.ingredients = [
+      { ingredientId: "", slug: "", name: "Broken", position: 0 },
+    ];
+
+    assert.throws(
+      () => buildWith("tom-yum", "laksa", broken),
+      /has no id and no slug/,
+      "an empty id is not an id",
+    );
+  });
+
+  it("4c. accepts a well-formed entry and keeps its preparation note", () => {
+    // The API's note is the ingredient's PREPARATION note, read from
+    // `dish_ingredients.preparation_note`. The mock read only `note`,
+    // so it dropped every preparation note the API shows.
+    const shaped = structuredClone(DATA.details) as Record<
+      string,
+      { ingredients?: unknown[] }
+    >;
+    const dish = shaped["tom-yum"];
+    assert.ok(dish, "the tom-yum fixture is missing");
+    dish.ingredients = [
+      {
+        ingredientId: "11111111-1111-1111-1111-111111111111",
+        slug: "zz-fixture-ingredient",
+        name: "A fixture ingredient",
+        preparationNote: "chopped fine",
+        position: 0,
+      },
+    ];
+
+    const comparison = buildWith("tom-yum", "laksa", shaped) as {
+      ingredients: { a: { uniqueToA: Array<{ note: string | null }> } };
+    };
+    assert.ok(comparison, "the mock produced no comparison");
+    const item = comparison.ingredients.a.uniqueToA.find(
+      (i) => i.note === "chopped fine",
+    );
+    assert.ok(item, "the mock must carry the preparation note the API carries");
+  });
+});
+
+describe("compare: the diff buckets are labelled by OWNER", () => {
+  const DATA = JSON.parse(
+    readFileSync(
+      join(REPO, "apps", "web", "scripts", "mock-api-data.json"),
+      "utf8",
+    ),
+  );
+  const LINEAGES = JSON.parse(
+    readFileSync(
+      join(REPO, "apps", "web", "scripts", "mock-api-lineages.json"),
+      "utf8",
+    ),
+  );
+
+  it("puts each side's own ingredients in that side's column", () => {
+    // THE DEFECT THIS PINS.
+    //
+    // The mock's `diffVocabulary` labelled its buckets by ARGUMENT
+    // POSITION, so `diffVocabulary(ingredientsB, ingredientsA)` filled
+    // `uniqueToB` with A's ingredients -- and the island prints
+    // `data.ingredients.b.uniqueToB` under the heading "Only in B".
+    // The counts still added up perfectly, so nothing looked broken.
+    //
+    // The API's version labels the buckets by OWNER: it always takes
+    // (A's items, B's items) and returns items in the dish they belong
+    // to, whoever called it. The mock must do the same, or the built
+    // page disagrees with the live page about whose ingredient is whose.
+    const details = structuredClone(DATA.details) as Record<
+      string,
+      { ingredients?: unknown[] }
+    >;
+
+    // Give tom-yum an ingredient that laksa does not have.
+    const tom = details["tom-yum"];
+    const laksa = details["laksa"];
+    assert.ok(tom && laksa, "the fixture slugs are wrong");
+
+    const onlyTom = {
+      ingredientId: "22222222-2222-2222-2222-222222222222",
+      slug: "zz-only-in-tom",
+      name: "Only in tom",
+      position: 0,
+    };
+    tom.ingredients = [...(tom.ingredients ?? []), onlyTom];
+
+    const comparison = buildComparison({
+      slugA: "tom-yum",
+      slugB: "laksa",
+      LIST: DATA.list,
+      ATLAS: DATA.atlas,
+      DETAILS: details,
+      DEPTH: DATA.depth ?? {},
+      LINEAGES,
+    }) as {
+      ingredients: {
+        a: { uniqueToA: Array<{ slug: string }> };
+        b: { uniqueToB: Array<{ slug: string }> };
+      };
+    };
+    assert.ok(comparison, "the mock produced no comparison");
+
+    const aSide = comparison.ingredients.a.uniqueToA.map((i) => i.slug);
+    const bSide = comparison.ingredients.b.uniqueToB.map((i) => i.slug);
+
+    // The ingredient is ONLY in tom, so it must be in A's column and
+    // must NOT be in B's.
+    assert.ok(
+      aSide.includes("zz-only-in-tom"),
+      "an ingredient only in the first dish must be in the first " +
+        "dish's 'unique' column",
+    );
+    assert.ok(
+      !bSide.includes("zz-only-in-tom"),
+      "the first dish's own ingredient appeared in the SECOND dish's " +
+        "'Only in B' column -- the buckets are labelled by argument " +
+        "position instead of by owner",
+    );
+  });
+
+  it("gives both sides' payloads the same shared bucket", () => {
+    // The API computes `ingredientDiffA` and `ingredientDiffB` from the
+    // SAME owner-labelled call, so the shared bucket is identical on
+    // both sides. If the mock computed B's by swapping the arguments,
+    // the two would still agree here -- but the moment the function is
+    // owner-labelled they must agree EXACTLY, or the island's shared
+    // row count and its "Only in" counts would not add up.
+    const comparison = buildComparison({
+      slugA: "tom-yum",
+      slugB: "laksa",
+      LIST: DATA.list,
+      ATLAS: DATA.atlas,
+      DETAILS: DATA.details,
+      DEPTH: DATA.depth ?? {},
+      LINEAGES,
+    }) as {
+      ingredients: {
+        a: { shared: Array<{ id: string }> };
+        b: { shared: Array<{ id: string }> };
+      };
+      categories: {
+        a: { shared: Array<{ id: string }> };
+        b: { shared: Array<{ id: string }> };
+      };
+    };
+    assert.ok(comparison, "the mock produced no comparison");
+
+    assert.deepEqual(
+      comparison.ingredients.a.shared.map((i) => i.id),
+      comparison.ingredients.b.shared.map((i) => i.id),
+      "the two sides' shared ingredients must be the same set",
+    );
+    assert.deepEqual(
+      comparison.categories.a.shared.map((i) => i.id),
+      comparison.categories.b.shared.map((i) => i.id),
+      "the two sides' shared categories must be the same set",
+    );
   });
 });
