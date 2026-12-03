@@ -417,6 +417,24 @@ export function DishDetail({
           <span style={{ color: "var(--ink)" }}>{dish.name}</span>
         </div>
 
+        {/* ─── The compare link ───────────────────────────────────────────
+            A SUBTLE offer, not a call to action. A reader who has
+            finished this dish and wonders "and what is it like next
+            to that one?" should find the way there without the page
+            shouting about it.
+
+            It prefills `?a=` with THIS dish, so the reader arrives at
+            the comparison already holding this side of it and only has
+            to choose the other. The link is a plain anchor — no
+            JavaScript, no island — because it is a navigation, and a
+            navigation that needed hydration would be a navigation that
+            breaks when hydration fails. */}
+        <p className="dish-compare-link">
+          <a href={`/compare?a=${encodeURIComponent(dish.slug)}`}>
+            Compare with another dish
+          </a>
+        </p>
+
         {/* ─── Title block and cover, side by side ────────────────────── */}
         {/*
             THE COVER SITS BESIDE THE TITLE.

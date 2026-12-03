@@ -33,6 +33,7 @@
  *   GET /api/dishes/:slug        → full dish detail
  *   GET /api/categories          → { categories } (derived from list familySlug)
  *   GET /api/lineages …          → optional lineages blob
+ *   GET /api/compare?a=&b=      → the comparison of two dishes
  *
  * Usage:
  *   node scripts/mock-api.mjs [--port 8742]
@@ -42,6 +43,8 @@ import { existsSync, readFileSync } from "node:fs";
 import http from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
+
+import { buildComparison } from "./mock-compare.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -692,6 +695,75 @@ const server = http.createServer((req, res) => {
   if (url.pathname === "/api/categories" && req.method === "GET") {
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({ categories: CATEGORIES }));
+    return;
+  }
+
+  // GET /api/compare?a=<slug>&b=<slug> — the comparison of two dishes.
+  //
+  // The comparison island fetches this at RUNTIME, in the browser, so
+  // the static build never exercises it. The mock is what makes the
+  // contract testable: a build can be green while the island asks for
+  // something the API does not serve. The mock derives its answer from
+  // the same fixtures the mock already serves -- see mock-compare.mjs
+  // for what it can and cannot know.
+  //
+  // The error cases MIRROR THE API, because an island that handles the
+  // API's errors must handle the mock's:
+  //   - a missing parameter      → 400
+  //   - the same dish twice      → 400
+  //   - a slug the catalogue does not carry → 404
+  if (url.pathname === "/api/compare" && req.method === "GET") {
+    const slugA = url.searchParams.get("a");
+    const slugB = url.searchParams.get("b");
+
+    if (!slugA || !slugB) {
+      res.statusCode = 400;
+      res.setHeader("Content-Type", "application/json");
+      res.end(
+        JSON.stringify({
+          error: "Bad request",
+          message: "Give two dish slugs: /api/compare?a=<slug>&b=<slug>",
+        }),
+      );
+      return;
+    }
+
+    if (slugA === slugB) {
+      res.statusCode = 400;
+      res.setHeader("Content-Type", "application/json");
+      res.end(
+        JSON.stringify({
+          error: "Bad request",
+          message: "Pick two different dishes to compare",
+        }),
+      );
+      return;
+    }
+
+    const comparison = buildComparison({
+      slugA,
+      slugB,
+      LIST,
+      ATLAS,
+      DETAILS,
+      DEPTH,
+      LINEAGES: LINEAGES_DATA,
+    });
+
+    if (!comparison) {
+      res.statusCode = 404;
+      res.setHeader("Content-Type", "application/json");
+      res.end(
+        JSON.stringify({
+          error: "Not found",
+          message: "No dish with that name",
+        }),
+      );
+      return;
+    }
+
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify(comparison));
     return;
   }
 

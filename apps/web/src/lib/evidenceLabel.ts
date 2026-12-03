@@ -318,6 +318,32 @@ export function evidenceLabelClass(input: EvidenceInput): string {
 }
 
 /**
+ * The label for a tier that has ALREADY been resolved.
+ *
+ * The API resolves a source's tier from its source class before it
+ * sends it, and the result is already one of the four public labels:
+ * `documented`, `likely`, `disputed`, `unverified`. There is no
+ * input scale to map it through -- it IS the answer.
+ *
+ * Pushing it back through `evidenceLabel()` would look for
+ * `evidenced`/`provisional`/`research_pending`/`unevidenced` in the
+ * evidence-status map, find none of them, and return "unverified" for
+ * a source the API has already called documented. That is the wrong
+ * answer, and it is wrong in the direction that makes the catalogue
+ * look less complete than it is.
+ *
+ * So a resolved tier is looked up directly, and an unrecognised
+ * value returns null rather than a guess.
+ */
+export function resolvedEvidenceLabel(
+  tier: string | null | undefined,
+): EvidenceLabel | null {
+  if (!tier) return null;
+  const label = tier.trim().toLowerCase() as EvidenceLabel;
+  return label in EVIDENCE_LABELS ? label : null;
+}
+
+/**
  * The label for a journey beat — a thread page's claim.
  *
  * A beat carries its confidence AND its source, and the label needs

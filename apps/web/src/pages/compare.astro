@@ -1,0 +1,152 @@
+---
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import { DishCompareIsland } from "../components/DishCompareIsland.tsx";
+import ErrorBoundary from "../components/ErrorBoundary.tsx";
+import Layout from "../layouts/Layout.astro";
+import { listAllDishes } from "../lib/browse";
+import { buildAbort } from "../lib/buildFailure";
+
+// The comparison's own stylesheet. It is imported HERE rather than in
+// the layout because every rule in it is scoped to a `.compare-*`
+// class, and only this page uses them. Astro hoists the import, so
+// the CSS lands in the page's own bundle rather than the site's.
+import "../styles/compare.css";
+
+/**
+ * THE COMPARISON PAGE.
+ *
+ * A static page, because the app is static. The COMPARISON itself is
+ * addressed by a query string and resolved in the browser — there are
+ * far too many dish PAIRS to build statically, and a pair is not a
+ * page a reader could reach by browsing.
+ *
+ * The catalogue of dish names is baked in, because the SELECTORS need
+ * them and a selector with no options is useless. That is a build-time
+ * read of the whole published list — the same read `listAllDishes`
+ * gives the family and country directories.
+ */
+
+let catalogue: Array<{ slug: string; name: string }> = [];
+
+try {
+  const dishes = await listAllDishes({ status: "published" });
+  catalogue = dishes
+    .map((d) => ({ slug: d.slug, name: d.canonicalName }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+} catch (err: unknown) {
+  // A catalogue that failed to load must not bake an EMPTY selector
+  // list into the site: the page would render, the comparison would
+  // work for the quick-picks, and the "choose your own" selectors
+  // would be silently useless. See lib/buildFailure.ts.
+  throw buildAbort("GET /api/dishes?status=published", err);
+}
+
+/**
+ * THE THREE FLAGSHIP PAIRINGS.
+ *
+ * These are the comparisons that show the VERDICT doing its job:
+ *
+ *   - Laksa vs. Tom yum — the documented case. Two tom-yum-derived
+ *     broths, one Thai and one Peranakan, that share a lineage
+ *     vocabulary and a rempah base but are not the same dish.
+ *   - Chongqing hot pot vs. Laksa — the unrelated case. A Chinese
+ *     hot pot and a Peranakan noodle soup, with no lineage and no
+ *     relation between them. The page must SAY that, not dress the
+ *     difference up.
+ *   - Chongqing hot pot vs. Tom yum — the mixed case. A Chinese hot
+ *     pot and a Thai sour-spicy broth: they share ingredients and a
+ *     category, and that is exactly as much as the data says.
+ */
+const quickPicks = [
+  {
+    a: "chongqing-hot-pot",
+    b: "laksa",
+    label: "Chongqing hot pot vs. Laksa",
+  },
+  { a: "laksa", b: "tom-yum", label: "Laksa vs. Tom yum" },
+  {
+    a: "chongqing-hot-pot",
+    b: "tom-yum",
+    label: "Chongqing hot pot vs. Tom yum",
+  },
+];
+
+// A quick-pick whose slugs are not both published would offer the
+// reader a dead comparison. The build refuses instead of shipping a
+// button that leads to a 404.
+const published = new Set(catalogue.map((c) => c.slug));
+for (const pick of quickPicks) {
+  if (!published.has(pick.a) || !published.has(pick.b)) {
+    throw buildAbort(
+      "GET /api/dishes?status=published",
+      new Error(
+        `quick-pick "${pick.label}" names a dish that is not published (${pick.a}, ${pick.b})`,
+      ),
+    );
+  }
+}
+---
+
+<Layout
+  title="Compare two dishes — Gustale"
+  description="Put two dishes side by side: their lineage, their ingredients, their categories and their published depth."
+>
+  <Breadcrumbs crumbs={[{ href: "/", label: "Home" }, { label: "Compare" }]} />
+
+  <header class="wrap compare-header">
+    <p class="compare-header__eyebrow">The atlas, side by side</p>
+    <h1 class="compare-header__title">Compare two dishes</h1>
+    <p class="compare-header__lede">
+      Two dishes, put next to each other: where their lineages meet, the
+      ingredients they share and the ones they do not, and the depth each
+      one has published.
+    </p>
+  </header>
+
+  <section class="wrap compare-page">
+    <ErrorBoundary name="Comparison">
+      <DishCompareIsland
+        client:load
+        catalogue={catalogue}
+        quickPicks={quickPicks}
+      />
+    </ErrorBoundary>
+  </section>
+</Layout>
+
+<style>
+  /* The comparison's own styles live here, in the page, because they
+     are the page's design rather than a component's: the island is a
+     body of content inside the page's editorial frame. The evidence
+     badge, the type scale and the colour tokens are all the site's
+     own, so this block only lays out what the page owns. */
+  .compare-header {
+    padding-block: var(--space-2xl, 3rem) var(--space-lg, 2rem);
+    max-width: 46rem;
+  }
+  .compare-header__eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 0.5rem;
+  }
+  .compare-header__title {
+    font-family: var(--display);
+    font-size: clamp(2rem, 5vw, 3.1rem);
+    line-height: 1.08;
+    margin: 0 0 0.75rem;
+    color: var(--ink);
+  }
+  .compare-header__lede {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--sub);
+    margin: 0;
+    max-width: 40rem;
+  }
+  .compare-page {
+    padding-bottom: var(--space-2xl, 4rem);
+  }
+</style>

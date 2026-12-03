@@ -3261,6 +3261,61 @@ h4 {
   opacity: 0.5;
 }
 
+/* THE COMPARE LINK — a quiet offer under the breadcrumb.
+ *
+ * "Compare with another dish" is an invitation, not a headline. It
+ * sits directly under the breadcrumb because that is where a reader
+ * who has finished the overview and wants a second dish would look,
+ * and it is set in the small mono the site uses for navigation
+ * furniture so it reads as a link in the margin rather than as a
+ * section.
+ *
+ * It is deliberately quiet: no border, no background, no arrow. The
+ * page already has a dozen emphatic elements above it. */
+.dish-page .dish-compare-link {
+  /*
+   * The link's target padding (6px top / 5px bottom) is inside the <p>'s
+   * box, so the negative top margin has to grow by the same amount to
+   * keep the underline exactly where it was under the breadcrumb.
+   */
+  margin: calc(-1 * var(--space-3) - 6px) 0 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.dish-page .dish-compare-link a {
+  color: var(--sub);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-strong);
+  /*
+   * WCAG 2.2 SC 2.5.8 TARGET SIZE (MINIMUM): the anchor's own box must be
+   * at least 24x24 CSS pixels, or have 24px of spacing to the nearest
+   * neighbour. A 12px link with 1px of padding is a ~15px target, and the
+   * axe gate rejects it as "serious" on every dish page.
+   *
+   * The fix keeps the VISUAL weight (12px type, one underline) and grows
+   * only the TARGET: vertical padding on the inline box, and inline-block
+   * so the padding is actually part of the hit area rather than
+   * overlapping the line box.
+   *
+   * The negative margin on the <p> below pulls the extra padding back so
+   * the link still sits tight under the breadcrumb.
+   */
+  display: inline-block;
+  padding: 6px 0 5px;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+.dish-page .dish-compare-link a:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.dish-page .dish-compare-link a:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
 /* Text-only hero under the cover — more measure, more air */
 .dish-page .rec-hero,
 .dish-page .rec-hero--text {
