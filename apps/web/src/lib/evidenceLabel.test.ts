@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  beatEvidenceLabel,
   EVIDENCE_LABEL_CLASSES,
   EVIDENCE_LABEL_MEANINGS,
   EVIDENCE_LABELS,
   type EvidenceLabel,
-  beatEvidenceLabel,
   evidenceLabel,
   evidenceLabelClass,
   evidenceLabelText,

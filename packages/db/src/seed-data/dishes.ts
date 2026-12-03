@@ -717,17 +717,37 @@ export const DISHES: SeedDish[] = [
     wikipediaSlug: "Couscous",
   },
   {
+    // The origin is the Maghreb, and the scholarship names Tunisia: Noam
+    // Sienna's chapter "Shakshūka for All Seasons: Tunisian Jewish Foodways
+    // at the Turn of the Twentieth Century" (Making Levantine Cuisine, Univ.
+    // of Texas Press, 2021) is the chapter the reference literature on the
+    // dish rests on, and it places the dish in Tunisian Jewish cooking.
+    // Anthony Buccini and Sienna (2023) put shakshuka in the wider family of
+    // western Mediterranean vegetable stews, alongside menemen, piperade
+    // and ratatouille.
+    //
+    // Israel was the SEED's origin, which the sources do not support: it is
+    // where the dish arrived. The migration of Maghrebi Jews in the 1950s
+    // brought it to Israel, where it was adopted in the 1990s, and it was
+    // not previously a Palestinian or Levantine dish. So Israel is a LATER
+    // INTRODUCTION, recorded as such and not as the origin.
+    //
+    // Tunisia is the pin because it is the country the sources name. The
+    // Maghreb is the region, and the dish is eaten across Tunisia, Libya,
+    // Algeria and Morocco as well.
     slug: "shakshuka",
     canonicalName: "Shakshuka",
     shortDescription:
-      "Eggs poached in a spiced sauce of tomatoes, peppers, onions, garlic, and chili. Origin disputed between North African and Levantine kitchens; eaten across Israel, Tunisia, Libya, and the Maghreb.",
-    lat: 32.0853,
-    lng: 34.7818,
-    countryName: "Israel",
-    isoCode: "IL",
-    cuisineSlug: "israeli-cuisine",
+      "Eggs poached in a spiced sauce of tomatoes, peppers, onions, garlic, and chili. A Maghrebi dish of Tunisian Jewish cooking, now eaten across North Africa and the Levant.",
+    lat: 36.8065,
+    lng: 10.1815,
+    countryName: "Tunisia",
+    isoCode: "TN",
+    cuisineSlug: "maghrebi-cuisine",
     dishTypes: ["main-course"],
-    wikipediaSlug: "Shakshuka",
+    wikipediaSlug: "Shakshouka",
+    originDateEarliest: 1900,
+    originDateLatest: 1930,
   },
   {
     slug: "mansaf",
