@@ -37,11 +37,11 @@ src = open(p, encoding="utf-8").read()
 # so the two never overlap: match the digest on a line that names one
 # of the laksa-only tables, and let the rest of the block follow it
 # because every line of a bundle's binding carries the same digest.
-LAKSA_TABLES = ("dish_culture_items +41 +0 +0", "dish_venues +2 +0 +0",
+LAKSA_TABLES = ("dish_culture_items +10 +0 +0", "dish_venues +2 +0 +0",
                  "dish_lineages +2 +0 +0", "dish_ingredients +4 +0 +0",
                  "dish_dish_ingredient_categories +8 +0 +0",
                  "dish_journey_beats +6 +0 +0",
-                 "dish_journey_movements +1 +0 +0", "sources +21 +0 +0")
+                 "dish_journey_movements +1 +0 +0", "sources +10 +0 +0")
 for table in LAKSA_TABLES:
     src = re.sub(r"bundle:[0-9a-f]{64}(?=\s+" + re.escape(table) + r"\b)",
                  f"bundle:{sha}", src)
