@@ -1,0 +1,571 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": 1,
+      "url": "https://pemetaanbudaya.jkkn.gov.my/en/senibudaya/detail/910",
+      "title": "JKKN Pemetaan Budaya — LAKSA PENANG",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "Laksa is a type of noodle soup that is delicious and healthy, as it is rich in protein.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "It is believed to have been brought to Malaya by traders around the 15th century, and the dish began to adapt to Malay society through the intermarriage of Chinese men and Malay women.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "The name \"laksa\" itself is derived from the Sanskrit word meaning \"ten thousand.\"",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Uniquely, Penang Laksa uses noodles made from either wheat flour or rice flour.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Boil the fish with salt and tamarind slices.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "uniquely, Penang Laksa uses noodles made from either wheat flour or rice flour",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "English Wikipedia cites JKKN for Kedah, Perlis, Kuala Kangsar and Sarang Burung laksa — not the Penang entry (detail/910) read here.",
+      "tier": "S1",
+      "access": "full text",
+      "slug": "s01-jkkn-laksa-penang"
+    },
+    {
+      "id": 2,
+      "url": "https://pemetaanbudaya.jkkn.gov.my/senibudaya/detail/1028",
+      "title": "JKKN Pemetaan Budaya — LAKSA JOHOR",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "Laksa Johor merupakan hidangan tradisional dari negeri Johor, Malaysia, yang unik kerana menggunakan spageti sebagai mi",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Semasa lawatan baginda ke Eropah, khususnya Itali, pada tahun 1885",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Ikan: Biasanya ikan parang atau tenggiri, direbus dan diambil isinya.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Santan: Dari kelapa segar untuk kepekatan dan kelembutan kuah.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited. English Wikipedia cites JKKN for Kedah/Perlis/Kuala Kangsar/Sarang Burung only; Johor (detail/1028) is absent.",
+      "tier": "S1",
+      "access": "full text",
+      "slug": "s02-jkkn-laksa-johor"
+    },
+    {
+      "id": 3,
+      "url": "https://pemetaanbudaya.jkkn.gov.my/senibudaya/detail/1065",
+      "title": "JKKN Pemetaan Budaya — LAKSA SARAWAK",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "The broth is made from a mixture of sambal belacan, coconut milk, tamarind juice, garlic, galangal, and lemongrass.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited as this entry. English Wikipedia's Sarawak laksa cite is 'Best Sarawak Laksa in Kuching' (The Malaysian Insider, 2015); the JKKN Sarawak entry (detail/1065) is absent.",
+      "tier": "S1",
+      "access": "full text",
+      "slug": "s03-jkkn-laksa-sarawak"
+    },
+    {
+      "id": 4,
+      "url": "https://www.roots.gov.sg/ich-landing/ich/laksa",
+      "title": "Roots.gov.sg — Laksa (ICH-070)",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "This broth is served with thick rice noodles or, more infrequently, rice vermicelli.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Chinese immigrants, who arrived in Malacca in the 15 th century",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "The name of this dish stems from lakshah , a Hindi term for a type of noodle.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "At its core, laksa is a spicy soup comprising the base ingredients of coconut milk, dried shrimp, fishcake, and prawns.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited. English Wikipedia cites NLB 'Laksa Origins' (2004), a different NLB article; the Roots ICH-070 entry is absent.",
+      "tier": "S1",
+      "access": "full text",
+      "slug": "s04-roots-ich-070-laksa"
+    },
+    {
+      "id": 5,
+      "url": "https://www.roots.gov.sg/ich-landing/ich/peranakan-cuisine-in-singapore",
+      "title": "Roots.gov.sg — Peranakan Cuisine in Singapore (ICH-048)",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "In Singapore and Southern Malaysia, the curry is lemak (creamy) as it contains santan (coconut milk), while the curry in Penang and Northern Malaysia is prepared with fish stock, tamarind and pineapple instead, giving it a sour taste.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited under this title in the English, Malay or Indonesian reference lists.",
+      "tier": "S1",
+      "access": "full text",
+      "slug": "s05-roots-ich-048-peranakan"
+    },
+    {
+      "id": 6,
+      "url": "https://www.roots.gov.sg/stories-landing/stories/street-hawkers-of-singapores-past/story",
+      "title": "Roots.gov.sg — Street Hawkers of Singapore's Past",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "On January 23, 1931, twenty-five year old Ng Chen committed suicide. He was a laksa hawker living in Duxton Road.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited under this title in the English, Malay or Indonesian reference lists.",
+      "tier": "S1",
+      "access": "full text",
+      "slug": "s06-roots-street-hawkers"
+    },
+    {
+      "id": 7,
+      "url": "https://www.roots.gov.sg/stories-landing/stories/fire-ice-and-social-change/story",
+      "title": "Roots.gov.sg — Fire, Ice and Social Change",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "Laksa became a staple menu item at pre-independence fundraising events in Singapore",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited under this title in the English, Malay or Indonesian reference lists.",
+      "tier": "S1",
+      "access": "full text",
+      "slug": "s07-roots-fire-ice-social-change"
+    },
+    {
+      "id": 8,
+      "url": "https://repositori.kemendikdasmen.go.id/8306/1/ENSIKLOPEDI%20MAKANAN%20TRADISIONAL%20INDONESIA%20-%20SUMATERA.pdf",
+      "title": "Ensiklopedia Makanan Tradisional Indonesia - Sumatera",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "jenis makanan tradisional masya",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "tidak diketahui dengan",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited. Indonesian Wikipedia's references include 'Indonesia Magazine' (1995), not theEnsiklopedia Makanan Tradisional Indonesia - Sumatera.",
+      "tier": "S1",
+      "access": "page image",
+      "slug": "s08-ensiklopedia-makanan-sumatera"
+    },
+    {
+      "id": 9,
+      "url": "https://prpm.dbp.gov.my/cari1?keyword=laksa",
+      "title": "PRPM DBP — Carian Umum: laksa",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "sepuluh ribu; empat ~ empat puluh ribu; berlaksa-laksa berpuluh-puluh ribu.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "adunan tepung beras yg bentuknya spt mi tetapi berwarna putih",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "jenis-jenisnya: ~ asam; ~ Kedah; ~ Johor; ~ lemak.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": true,
+      "wp_note": "Cited in the English Wikipedia article on Laksa as 'Carian Umum - Laksa', Pusat Rujukan Persuratan Melayu - PRPM, Dewan Bahasa dan Pustaka - DBP (retrieved 12 October 2025).",
+      "tier": "S1",
+      "access": "full text",
+      "slug": "s09-prpm-dbp-kamus-laksa"
+    },
+    {
+      "id": 10,
+      "url": "https://scholarhub.ui.ac.id/irhs/vol7/iss2/18",
+      "title": "Nugroho — Acculturation of Peranakan Culture in the Diversity of Laksa Menu in Southeast Asia (IRHS 7(2))",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "It cannot be said which region in Southeast Asia is where Laksa first appeared because each Laksa has its own characteristics.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Laksa Bogor is probably the most famous variant of Laksa in Indonesia, originating from Bogor, West Java.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Palembang Laksan (Laksan Palembang) is a typical food from the city of Palembang in Indonesia.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "In Indonesia, the most common variant of Laksa is Laksa with coconut milk-based soup.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Types of Laksa are generally classified based on the soup used in the recipe",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": true,
+      "wp_note": "Cited in the English Wikipedia article (Nugroho, 'Acculturation of Peranakan Culture in the Diversity of Laksa Menu in Southeast Asia', International Review of Humanities Studies) and in the Malay Wikipedia article (with DOI 10.7454/irhs.v7i2.475).",
+      "tier": "S1",
+      "access": "full text",
+      "slug": "s10-irhs-laksa-peranakan"
+    },
+    {
+      "id": 11,
+      "url": "https://www.iseas.edu.sg/wp-content/uploads/2021/02/NHB-HRG-024-Culinary-Biographies-Final-Report-20201018a.pdf",
+      "title": "Pakiam et al. — Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "Laksa is produced by another out of vermicelli, roti babi out of bread, eggs, mackerel and tamarind and minced beef,",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "A dish called laksa—which includes vermicelli and black fungus—is first mentioned in local",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "The Malaya Tribune describes laksa as a “Malay concoction”.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited under this title in the English, Malay or Indonesian reference lists.",
+      "tier": "S1",
+      "access": "full text",
+      "slug": "s11-iseas-nhb-culinary-biographies"
+    },
+    {
+      "id": 12,
+      "url": "https://interaktif.kompas.id/baca/sluuurps-nikmatnya-mi-nusantara",
+      "title": "Kompas — Sluuurps.. Nikmatnya Mi Nusantara",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "Berawal dari kata hanglaksa yang ditemukan di Piagam Biluluk pada 1391. Hanglaksa artinya pembuat bihun.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "di Pulau Jawa diduga sudah ada sejak zaman Majapahit.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": true,
+      "wp_note": "Cited in the English Wikipedia article (Melati Mewangi, 'Sluuurps.. Nikmatnya Mi Nusantara', Kompas.id) and in the Malay Wikipedia article.",
+      "tier": "S3",
+      "access": "full text",
+      "slug": "s12-kompas-mi-nusantara"
+    },
+    {
+      "id": 13,
+      "url": "https://kumparan.com/ffinariyah/laksa-dan-teori-penamaannya-2326GIsAtc7",
+      "title": "Kumparan — Laksa dan Teori Penamaannya",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "a kata “ lakshah ” yang memiliki arti bihun. Namun nama laksa juga dimungkinkan berasal dari bahasa Sanskerta",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited. The Indonesian and English reference lists cite a different Kompas article, 'Sejarah Laksa, Berawal dari Pernikahan Peranakan di Asia Tenggara' (Kompas Cyber, 23 May 2020).",
+      "tier": "S3",
+      "access": "full text",
+      "slug": "s13-kumparan-laksa-penamaan"
+    },
+    {
+      "id": 14,
+      "url": "https://www.thestar.com.my/news/nation/2016/09/30/johor-to-gazette-laksa-and-asam-pedas-as-heritage-dishes",
+      "title": "The Star — Johor To Gazette Laksa And Asam Pedas As Heritage Dishes",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "State Youth, Sports, Culture and Heritage committee chairman Datuk Zulkurnain Kamisan said the state government had agreed to gazette the two dishes.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "the dish used only spaghetti instead of laksa noodles. He believed that it began being used after the late Sultan Abu Bakar visited Italy and introduced it to the Johor royal household.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited. English Wikipedia cites The Star articles by Teh Eng Hock from 2009, not this 2016 gazettement report.",
+      "tier": "S3",
+      "access": "full text",
+      "slug": "s14-thestar-johor-gazette"
+    },
+    {
+      "id": 15,
+      "url": "https://www.kosmo.com.my/2021/07/04/keenakan-terangkat-laksa-johor-idea-dari-istana",
+      "title": "Kosmo — Keenakan 'terangkat' laksa Johor idea dari istana",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "Tuanku Sultan Abu Bakar berangkat ke Itali dan menemukan makanan yang menggunakan spageti iaitu spageti bolognese.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "LAKSA Johor menggunakan spageti bagi laksanya sementara ikan parang, kembung serta isi udang pula digunakan sebagai bahan utama membuat kuah.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited. English Wikipedia cites a different Kosmo article: Mohd Sharkawi Loding, 'Laksa goreng resipi dari Beijing', Kosmo, 26 November 2020.",
+      "tier": "S3",
+      "access": "full text",
+      "slug": "s15-kosmo-laksa-johor"
+    },
+    {
+      "id": 16,
+      "url": "https://rri.co.id/bogor/kuliner/2913020/laksa-bogor-resmi-menjadi-warisan-budaya-nasional",
+      "title": "RRI — Laksa Bogor Resmi Menjadi Warisan Budaya Nasional",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "Laksa Bogor Resmi Menjadi Warisan Budaya Nasional",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Kementerian Kebudayaan Republik Indonesia mengumumkan hasil penetapan WBTb Indonesia termin ketiga",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited under this title in the English, Malay or Indonesian reference lists.",
+      "tier": "S3",
+      "access": "full text",
+      "slug": "s16-rri-laksa-bogor-wbtb"
+    },
+    {
+      "id": 17,
+      "url": "https://en.ahaan-thai.de/encyclopedia/k/khanom-jeen-nam-ya-phak-dai",
+      "title": "Ahaan Thai Food Encyclopedia — Khanom Jeen Nam Ya Phak Dai",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "Khanom Jeen Nam Ya Phak Dai",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "is a southern Thai dish of rice noodles served with a spicy fish curry sauce. The sauce is",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "based on the southern Thai curry paste Krueang Gaeng Pak Dai with turmeric, lemongrass, galangal, and chilis, and contains pounded fish.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited under this title in the English, Malay or Indonesian reference lists.",
+      "tier": "S5",
+      "access": "full text",
+      "slug": "s17-thai-khanom-jeen-nam-ya-phak-dai"
+    },
+    {
+      "id": 18,
+      "url": "https://en.ahaan-thai.de/encyclopedia/k/khanom-jeen-nam-ya",
+      "title": "Ahaan Thai Food Encyclopedia — Khanom Jeen Nam Ya",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "Khanom Jeen Nam Ya",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited under this title in the English, Malay or Indonesian reference lists.",
+      "tier": "S5",
+      "access": "full text",
+      "slug": "s18-thai-khanom-jeen-nam-ya"
+    },
+    {
+      "id": 19,
+      "url": "https://city.trx.my/laksa-malaysias-diverse-distinctive-and-delicious-dish",
+      "title": "TRX City — Laksa: Malaysia's Diverse, Distinctive and Delicious Dish",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "The origin of the name ‘laksa’ is unclear. One theory traces it back to the Hindi or Persian word lakhshah , which refers to the type of noodles used in the soup.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "To date, there is no consensus on its origins or whether the word ‘laksa’ refers to the noodle or its soup or sauce.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "the Penang asam laksa and laksa varieties from Perlis and Kedah all have a fish broth base. They all also use rice noodles.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "The traditional Penang laksa uses lemongrass, galangal and fresh chilies in its broth. It also employs a lot of tamarind juice and shrimp paste (petis udang), giving it a distinctive sweet, sour and spicy taste.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "It is also served with cucumbers, pineapples, sliced torch ginger ( bunga kantan) and mint leaves.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "The Perlis laksa is more interesting; featuring a fish and eel-based broth, and eaten with charred glutinous rice with spicy coconut and shrimp filling (pulut udang ) in addition to the conventional rice noodles.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "In Terengganu, the laksa kuah mentah (literally, laksa in uncooked sauce) is considered a Hari Raya delicacy.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Kelantan’s laksam (a portmanteau of laksa and asam , indicating its tangy taste)",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "In East Malaysia, the soupier Sarawak laksa features a unique confluence of Malay, Chinese and native Sarawakian flavours.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Instead of the thicker rice noodles, the Sarawak laksa is eaten with thin vermicelli noodles, or bihun, together with shredded omelette, shredded chicken, blanched prawns, and lime.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Meanwhile, laksa Johor is a unique fusion of East meets West, nowadays using spaghetti as opposed to the traditional Asian noodles.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "It may have also been derived from the Cantonese word lɐ̀t sá which literally means ‘spicy sand’, due to the sandy and gritty texture of the broth.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited under this title in the English, Malay or Indonesian reference lists.",
+      "tier": "S4",
+      "access": "full text",
+      "slug": "s19-trx-laksa-malaysia"
+    },
+    {
+      "id": 20,
+      "url": "https://www.freemalaysiatoday.com/category/highlight/2020/11/06/culinary-curiosities-where-did-laksa-come-from",
+      "title": "Free Malaysia Today — Culinary Curiosities: Where Did Laksa Come From?",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "According to National Geographic, the name, “laksa”, originates from an ancient Persian word that means “noodles”.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited under this title in the English, Malay or Indonesian reference lists.",
+      "tier": "S3",
+      "access": "full text",
+      "slug": "s20-fmt-culinary-curiosities"
+    },
+    {
+      "id": 21,
+      "url": "https://culturepaedia.singaporeccc.org.sg/popular-culture/singaporean-food-that-spans-dialect-groups",
+      "title": "Culturepaedia — Singaporean food that spans dialect groups",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "Few dishes are as beloved in Singapore as laksa, a noodle soup whose very name might derive from the Sanskrit laksha (“hundred thousand”), referring to its multitude of ingredients.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "In Singapore, laksa is the default shorthand for the variant known as curry laksa, whose broth is enriched with coconut milk and, occasionally, dried earthworms.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "A popular subset of curry laksa in Singapore is the Peranakan-inspired Katong laksa, named after the residential neighbourhood where its Hokkien progenitor Ng Juat Swee (nicknamed “Janggut”, Malay for “beard”), lived and plied his trade in the 1940s.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Janggut later taught his brother Ng Chwee Seng how to make laksa. The duo set up Marine Parade Laksa at 49 East Coast Road in 1963; Chwee Seng and his family continued the business after Janggut died in 1986.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "the earliest laksa variants may have been introduced as early as the 15th century, when a wave of mainland Chinese traders settled down in the Malay Peninsula",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited under this title in the English, Malay or Indonesian reference lists.",
+      "tier": "S2",
+      "access": "full text",
+      "slug": "s21-culturepaedia-dialect-groups"
+    },
+    {
+      "id": 22,
+      "url": "https://www.nlb.gov.sg/main/article-detail?cmsuuid=6d5b6967-a680-4449-b3cc-91d03ab44dfd",
+      "title": "NLB Singapore Infopedia — Laksa (Joanna Tan)",
+      "accessed": "2026-12-03",
+      "quotes": [
+        {
+          "text": "Laksa is a dish of rice noodles in curry or hot soup. In Singapore, the gravy of this rice noodle dish typically contains coconut milk",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "The base of the laksa gravy is the spice paste, which is made from the essential ingredient laksa leaves (*Persicaria odorata (Lour.) Sojak or Polygonum odoratum Lour.*), lemongrass, galangal, candlenuts, turmeric, shallots, [chillies](https://www.nlb.gov.sg/main/article-detail?cmsuuid=9fd93d87-dc99-44b4-8b2d-336ab917c0a1), garlic and [belacan](https://www.nlb.gov.sg/main/article-detail?cmsuuid=146f9837-0235-4f66-a847-2a6e2178b9df) (dried prawn paste and dried shrimps).",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Regional variations of laksa include the Penang assam laksa, which has a tangy taste because of its use of tamarind (assam).",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Some states in Malaysia have their own version of laksa, such as Kuala Perlis laksa, Johor laksa, Pahang laksa, Sarawak laksa, etc.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "one that reportedly started along Sungei Road in 1956 was founded by Wong Yew Hwa",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "There are differing opinions about the origin of the name \"laksa\". Some believed it comes from the Hindi word *lakshah*, which means \"hundred thousand\", because of the many ingredients that goes into the dish.",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "Besides coconut cream, a key ingredient in making the broth is fish meat, specifically the *ikan parang* (wolf herring) and *ikan kembong* (mackerel) as well as the bones of ikan kurau (threadfin).11",
+          "added": "2026-12-03"
+        },
+        {
+          "text": "The origin of this noodle dish as is known in Singapore is uncertain. It might possibly be a creation by the [Peranakans](https://www.nlb.gov.sg/main/article-detail?cmsuuid=1138ea9d-9dbe-4f09-9fef-ba2c7105eb91) or Straits Chinese, who have mixed Chinese and Malay/Indonesian heritage, given the inclusion of rice noodles, which is used by the Chinese, and spice paste by the Malays.",
+          "added": "2026-12-03"
+        }
+      ],
+      "in_wikipedia_refs": false,
+      "wp_note": "Not cited. English Wikipedia cites NLB 'Laksa Origins' (eresources.nlb.gov.sg/infopedia/articles/SIP_884_2004-12-27.html, 2004), a different NLB article from this Joanna Tan article (cmsuuid 6d5b6967...).",
+      "tier": "S2",
+      "access": "full text",
+      "slug": "s22-nlb-infopedia-laksa"
+    }
+  ]
+}

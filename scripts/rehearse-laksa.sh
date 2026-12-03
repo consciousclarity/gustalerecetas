@@ -14,6 +14,16 @@ BUNDLE=docs/bundles/laksa.depth.yaml
 COPY=gustale_laksa_copy
 DUMP=/tmp/live-laksa-copy.sql
 CONTAINER=gustale-test-postgres
+CAPTURES=docs/research-pilot-phase5/laksa-captures
+
+# 0. every locator resolves in its own capture
+#
+# A locator is a POINTER into a source.  Before any database is touched,
+# the pointer must point at something real: the claim's quoted text must
+# be found in the capture of the source it names.  The captures are
+# committed under docs/research-pilot-phase5/ so this check does not
+# depend on the git-excluded .work/ tree.
+python3 scripts/check-bundle-locators.py --bundle "$BUNDLE" --research "$CAPTURES"
 
 # 1. the binding follows the bytes
 SHA=$(sha256sum "$BUNDLE" | cut -d' ' -f1)
