@@ -32,6 +32,12 @@ Nothing here writes.
 
     python3 scripts/check-reader-text-leaks.py --db-url ...
     python3 scripts/check-reader-text-leaks.py --live
+    python3 scripts/check-reader-text-leaks.py --container gustale-test-postgres \
+        --database gustale_ci_local
+
+It defaults to NEITHER live nor any database: it requires one of the
+three, and says so if none is given. The live read is READ-ONLY -- it
+issues SELECTs and never writes to the database it reads.
 
 The exit code is what the CI workflow reads: 0 for clean, 1 for a
 leak. The marker GUS_READER_TEXT_LEAK_PROOFS is printed for the
@@ -114,19 +120,28 @@ TABLES: list[tuple[str, str, list[str]]] = [
     ("dish_dish_ingredient_categories", "dish_id", ["name", "note"]),
 ]
 
-SSH = [
-    "ssh",
-    "-i",
-    os.path.expanduser("~/.ssh/gustale-cd/id_ed25519"),
-    "root@62.72.7.218",
-]
+# The live read. It uses GUSTALE_LIVE_SSH_KEY and GUSTALE_LIVE_HOST,
+# the same names scripts/check-live-ledger.py uses, so a caller that
+# points one script at a host points this one at it too.
+#
+# The live read is READ-ONLY. This script issues SELECTs and never
+# writes to the database it reads.
+SSH_KEY = os.environ.get(
+    "GUSTALE_LIVE_SSH_KEY",
+    os.path.join(os.path.expanduser("~"), ".ssh", "gustale-cd", "id_ed25519"),
+)
+SSH_HOST = os.environ.get("GUSTALE_LIVE_HOST", "root@62.72.7.218")
 
 
 def _ssh_psql(sql: str) -> str:
     """Run a read-only query against live and return stdout."""
-    cmd = SSH + [
+    cmd = [
+        "ssh",
+        "-i",
+        SSH_KEY,
+        SSH_HOST,
         f'docker exec -u postgres shared-postgres psql -U postgres -d gustale '
-        f'-t -A -c "{sql}"'
+        f'-t -A -c "{sql}"',
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
     if proc.returncode != 0:

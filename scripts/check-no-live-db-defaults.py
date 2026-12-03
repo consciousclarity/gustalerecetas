@@ -167,6 +167,16 @@ ALLOWLIST: dict[str, str] = {
         "scripts/lib/db_guard.py because that module is Python and this "
         "file is TypeScript."
     ),
+    "scripts/check-reader-text-leaks.py": (
+        "The reader-text leak gate. Its WHOLE PURPOSE is to sweep the "
+        "READER-FACING rows of a database for research furniture -- a "
+        "capture key, a research key, an internal identifier -- so it "
+        "must be able to read the live database, or it cannot prove that "
+        "live is clean. It is READ-ONLY: it runs SELECTs and never "
+        "writes to the database it reads. It defaults to NEITHER live "
+        "nor any database -- it requires an explicit --live, "
+        "--container or --db-url, and says so if none is given."
+    ),
 }
 
 #: Where to look for scripts.
