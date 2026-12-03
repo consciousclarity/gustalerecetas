@@ -28,11 +28,47 @@ import uuid
 import yaml
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-CULTURE = REPO / ".work/research/tom-yum/_culture_items.json"
-CULTURE_SOURCES = REPO / ".work/research/tom-yum/_sources.json"
-VENUES = REPO / ".work/research/tom-yum-venues/_venues.json"
-VENUE_SOURCES = REPO / ".work/research/tom-yum-venues/_venue_sources.json"
+
+#: Where the staged research lives.
+#:
+#: The tracked copy under `docs/research-pilot-phase5/tomyum-staging/`
+#: is the one that makes the bundle reproducible: a fresh checkout can
+#: regenerate the bundle from it, byte for byte. The `.work/` tree is
+#: the working record where research is edited, and it wins when it
+#: is present -- so an edit in progress does not need to be committed
+#: before the bundle can be rebuilt.
+#:
+#: The tracked copy is refreshed from `.work/` whenever the staged
+#: research changes; `scripts/sync-tomyum-staging.py` does that copy
+#: and refuses to leave the two out of step.
+STAGING = REPO / "docs/research-pilot-phase5/tomyum-staging"
+WORK = REPO / ".work/research"
+
+
+def _staged(name: str, work_sub: str) -> pathlib.Path:
+    """The tracked copy of a staged file, or the working copy if newer."""
+    tracked = STAGING / name
+    working = WORK / work_sub / name
+    if working.exists() and (not tracked.exists() or working.stat().st_mtime > tracked.stat().st_mtime):
+        return working
+    return tracked
+
+
+CULTURE = _staged("culture_items.json", "tom-yum")
+CULTURE_SOURCES = _staged("sources.json", "tom-yum")
+CULTURE_CURATION = _staged("culture_curation.json", "tom-yum")
+VENUES = _staged("venues.json", "tom-yum-venues")
+VENUE_SOURCES = _staged("venue_sources.json", "tom-yum-venues")
+VENUE_CURATION = _staged("venue_curation.json", "tom-yum-venues")
+GRAPH = _staged("graph.json", "tom-yum")
 OUT = REPO / "docs/bundles/tom-yum.depth.yaml"
+
+#: The reader-grade ceilings. A dish page is an encyclopedia entry, not
+#: a research record: past these counts the page stops being readable
+#: and starts being a bibliography. The validator enforces the same
+#: numbers, so a later dish cannot quietly ship 30 culture items.
+MAX_CULTURE_ITEMS = 12
+MAX_VENUES = 6
 
 # The namespace the bundle's source ids are derived under. Source ids are
 # uuid5(NAMESPACE, key) and must never be hand-edited: an id that does
@@ -63,6 +99,24 @@ SOURCE_KEYS = {
     "key", "id", "source_type", "title", "url", "year", "language",
     "citation_text", "source_class",
 }
+# The graph sections' allowed key sets, copied from scripts/lib/bundle.py
+# for the same reason as the sets above.
+LINEAGE_KEYS = {
+    "key", "lineage", "role", "confidence_level", "changed_elements",
+    "explanation", "sort_order",
+}
+INGREDIENT_KEYS = {
+    "key", "ingredient", "position", "quantity", "unit", "is_optional",
+    "preparation_note",
+}
+CATEGORY_KEYS = {"key", "category", "provenance", "status"}
+JOURNEY_BEAT_KEYS = {
+    "key", "place_name", "label", "confidence", "source", "locator", "lat",
+    "lng", "year_approx", "title", "authors", "date_precision", "date_label",
+    "evidence_kind", "place_role", "scope_note", "changed_element",
+    "changed_from", "changed_to", "bounds", "regions",
+}
+JOURNEY_MOVEMENT_KEYS = {"key", "from", "to", "label", "confidence", "source"}
 
 HEADER = """# Tom Yum — depth bundle.
 # Thai-first: the primary research layer is Thai-language and Thai-publisher
@@ -78,7 +132,15 @@ HEADER = """# Tom Yum — depth bundle.
 
 def load(path: pathlib.Path) -> list[dict]:
     with path.open(encoding="utf-8") as fh:
-        return json.load(fh)
+        data: list[dict] = json.load(fh)
+        return data
+
+
+def load_obj(path: pathlib.Path) -> dict:
+    """Load a JSON object (the curation files, the graph file)."""
+    with path.open(encoding="utf-8") as fh:
+        data: dict = json.load(fh)
+        return data
 
 
 def check_keys(rows: list[dict], allowed: set[str], kind: str) -> None:
@@ -101,17 +163,100 @@ def main() -> int:
     culture_sources = load(CULTURE_SOURCES)
     venues = load(VENUES)
     venue_sources = load(VENUE_SOURCES)
+    graph = load_obj(GRAPH)
+
+    # ── the curation ─────────────────────────────────────────────────
+    # The staged pools are the research record; the bundle ships the
+    # curated subset. The curation file names WHICH rows ship and says
+    # why each one was kept, so a reviewer can check the editorial
+    # judgement rather than guess at it.
+    culture_curation = load_obj(CULTURE_CURATION)
+    venue_curation = load_obj(VENUE_CURATION)
+
+    keep_culture = {i["key"] for i in culture_curation["items"]}
+    drop_culture = set(culture_curation["dropped_keys"])
+    by_key = {c["key"]: c for c in culture}
+    if keep_culture & drop_culture:
+        raise SystemExit(f"a culture item is both kept and dropped: {sorted(keep_culture & drop_culture)}")
+    unaccounted = set(by_key) - keep_culture - drop_culture
+    if unaccounted:
+        raise SystemExit(
+            f"culture item(s) neither kept nor dropped: {sorted(unaccounted)}. "
+            "Every staged item must be accounted for, so the curation cannot "
+            "silently lose one."
+        )
+    missing = keep_culture - set(by_key)
+    if missing:
+        raise SystemExit(f"the curation keeps culture item(s) that do not exist: {sorted(missing)}")
+    # The ORDER of the shipped rows is the order of the staged pool, not
+    # the order of a set.
+    #
+    # A set of keys has no order, and Python's hash randomization means
+    # the order of a set of strings differs between processes. Iterating
+    # one gave a different bundle -- and therefore a different sha256 --
+    # on every run, which broke the declaration's binding for no reason
+    # and made the bundle impossible to reproduce. The staged pool's
+    # order is the editor's order, and it is the order that ships.
+    culture = [by_key[k] for k in by_key if k in keep_culture]
+
+    keep_venues = {i["key"] for i in venue_curation["items"]}
+    drop_venues = set(venue_curation["dropped_keys"])
+    v_by_key = {v["key"]: v for v in venues}
+    if keep_venues & drop_venues:
+        raise SystemExit(f"a venue is both kept and dropped: {sorted(keep_venues & drop_venues)}")
+    v_unaccounted = set(v_by_key) - keep_venues - drop_venues
+    if v_unaccounted:
+        raise SystemExit(
+            f"venue(s) neither kept nor dropped: {sorted(v_unaccounted)}. "
+            "Every staged venue must be accounted for."
+        )
+    v_missing = keep_venues - set(v_by_key)
+    if v_missing:
+        raise SystemExit(f"the curation keeps venue(s) that do not exist: {sorted(v_missing)}")
+    venues = [v_by_key[k] for k in v_by_key if k in keep_venues]
+
+    if len(culture) > MAX_CULTURE_ITEMS:
+        raise SystemExit(
+            f"{len(culture)} culture items exceeds the reader-grade ceiling of "
+            f"{MAX_CULTURE_ITEMS}. Curate further, or raise the ceiling "
+            f"deliberately -- do not let the page become a bibliography."
+        )
+    if len(venues) > MAX_VENUES:
+        raise SystemExit(
+            f"{len(venues)} venues exceeds the reader-grade ceiling of "
+            f"{MAX_VENUES}. Curate further, or raise the ceiling deliberately."
+        )
 
     check_keys(culture, CULTURE_KEYS, "culture item")
     check_keys(venues, VENUE_KEYS, "venue")
     check_keys(culture_sources, SOURCE_KEYS, "culture source")
     check_keys(venue_sources, SOURCE_KEYS, "venue source")
+    check_keys(graph["lineages"], LINEAGE_KEYS, "lineage link")
+    check_keys(graph["ingredients"], INGREDIENT_KEYS, "ingredient link")
+    check_keys(graph["ingredient_categories"], CATEGORY_KEYS, "ingredient category link")
+    check_keys(graph["journey_beats"], JOURNEY_BEAT_KEYS, "journey beat")
+    check_keys(graph["journey_movements"], JOURNEY_MOVEMENT_KEYS, "journey movement")
 
     # Every source the bundle ships must be cited by a shipped row, and
     # every row must cite a source the bundle ships. A source nobody
     # cites is research furniture; a row citing an absent source is a
     # dangling reference the reader cannot follow.
-    cited = {r["source"] for r in culture} | {r["source"] for r in venues}
+    #
+    # The graph rows cite too: a journey beat names the source that
+    # dates and places it, and a movement names the source that says
+    # so.
+    cited = (
+        {r["source"] for r in culture}
+        | {r["source"] for r in venues}
+        | {r["source"] for r in graph["journey_beats"]}
+        | {r["source"] for r in graph["journey_movements"]}
+    )
+    # Curation drops rows, and a dropped row's source is cited by
+    # nothing else. The bundle ships only the sources its curated rows
+    # still cite: the dropped sources stay in the research pool, where
+    # the reader can find them if they want the long version.
+    culture_sources = [s for s in culture_sources if s["key"] in cited]
+    venue_sources = [s for s in venue_sources if s["key"] in cited]
     shipped = [s["key"] for s in culture_sources] + [s["key"] for s in venue_sources]
     dangling = cited - set(shipped)
     if dangling:
@@ -120,6 +265,18 @@ def main() -> int:
     if uncited:
         raise SystemExit(f"source(s) shipped but cited by no row: {sorted(uncited)}")
 
+    # A journey movement points at two beats. If a beat is curated away
+    # the movement would dangle, so the check is here rather than at
+    # apply time.
+    beat_keys = {b["key"] for b in graph["journey_beats"]}
+    for m in graph["journey_movements"]:
+        for end in (m["from"], m["to"]):
+            if end not in beat_keys:
+                raise SystemExit(
+                    f"journey movement {m['key']!r} points at beat {end!r}, "
+                    "which the bundle does not ship."
+                )
+
     bundle = {
         "format_version": 1,
         "bundle_key": "tom-yum.depth",
@@ -127,11 +284,11 @@ def main() -> int:
         "sources": culture_sources + venue_sources,
         "culture_items": culture,
         "venues": venues,
-        "lineages": [],
-        "ingredients": [],
-        "ingredient_categories": [],
-        "journey_beats": [],
-        "journey_movements": [],
+        "lineages": graph["lineages"],
+        "ingredients": graph["ingredients"],
+        "ingredient_categories": graph["ingredient_categories"],
+        "journey_beats": graph["journey_beats"],
+        "journey_movements": graph["journey_movements"],
     }
 
     # Every source id must be the one its key derives to.
@@ -192,6 +349,13 @@ def main() -> int:
     digest = hashlib.sha256(OUT.read_bytes()).hexdigest()
     print(f"wrote {OUT.relative_to(REPO)}")
     print(f"  sources: {len(bundle['sources'])} | culture items: {len(culture)} | venues: {len(venues)}")
+    print(
+        f"  graph: {len(bundle['lineages'])} lineage(s) | "
+        f"{len(bundle['ingredients'])} ingredient(s) | "
+        f"{len(bundle['ingredient_categories'])} categor(ies) | "
+        f"{len(bundle['journey_beats'])} beat(s) | "
+        f"{len(bundle['journey_movements'])} movement(s)"
+    )
     print(f"  sha256: {digest}")
     print(f"  bind this in scripts/live-declared-changes.txt as: bundle:{digest}")
     return 0

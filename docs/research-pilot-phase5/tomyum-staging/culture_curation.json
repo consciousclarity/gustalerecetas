@@ -1,0 +1,100 @@
+{
+  "_comment": "CURATED reader-grade selection for docs/bundles/tom-yum.depth.yaml. The full 32-item research pool stays in .work/research/tom-yum/_culture_items.json and is preserved in docs/research-pilot-phase5/tomyum-depth/. This file selects which of those the page ships.",
+  "_selection_rule": "Pick the items that a reader needs to understand WHAT tom yum is, HOW it is made, WHERE it comes from, and WHY it matters -- one per editorial axis, no two items saying the same thing. Drop the near-duplicates (several items assert the same fact from a different source), the pure press-release items, and the items whose claim is a report about a report.",
+  "_curated_2026_12_03": {
+    "pool": 32,
+    "shipped": 10,
+    "dropped": 22,
+    "reason_for_curation": "reader-grade ceiling. 32 culture items on one page is research furniture, not an encyclopedia entry. The deleted items stay in the research pool and the research record."
+  },
+  "items": [
+    {
+      "key": "tom-yum-name-three-morphemes",
+      "why": "The NAME: how three Thai morphemes make the dish. This is the one item that explains the word itself, and the platform's naming axis has no other entry for it."
+    },
+    {
+      "key": "tom-yum-two-types",
+      "why": "THE TWO TYPES (clear and thick). This is the single most useful thing to know about tom yum, and it is the pivot the whole page turns on -- the historic-single-type item is its qualification, not a duplicate of it."
+    },
+    {
+      "key": "tom-yum-historic-single-type",
+      "why": "HISTORICAL QUALIFIER to the two-types item: the split into clear and thick is modern. Shipped together with the two-types item, or the page states the present without its correction."
+    },
+    {
+      "key": "tom-yum-ingredients-and-seasoning",
+      "why": "THE HERBS AND THE SEASONING. The ingredient list a reader actually wants, from the Department of Cultural Promotion. Backs the dish_ingredients rows."
+    },
+    {
+      "key": "tom-yum-fresh-vs-toasted-seasoning",
+      "why": "THE TOASTED-AROMATIC TECHNIQUE -- the thing that distinguishes Thai tom yum from the generic hot-and-sour soup it resembles. This is the technique no other cuisine has."
+    },
+    {
+      "key": "tom-yum-michelin-four-flavours",
+      "why": "THE FLAVOUR LOGIC: sour, sweet, hot, salty in balance, and which ingredient supplies each. Makes the dish legible to a reader who has only had the restaurant version."
+    },
+    {
+      "key": "tom-yum-two-cooking-methods",
+      "why": "THE COOKING METHOD: pounded versus blender, and the oil-bloom versus no-oil split. A making-axis item that the ingredients item does not cover."
+    },
+    {
+      "key": "tom-yum-19th-century-recipes-were-fish",
+      "why": "THE ORIGIN PERIOD. The oldest cookbooks give only FISH tom yum -- tom yum kung is not yet in them. This is the strongest single claim about the dish's age and it corrects the folk belief that it is ancient."
+    },
+    {
+      "key": "tom-yum-khongsuan-1964-first-record",
+      "why": "THE FIRST RECORDED TOM YUM KUNG. Dated and place-specific, so it can power a journey beat with a coordinate and a year."
+    },
+    {
+      "key": "tom-yum-unesco-inscription-date",
+      "why": "THE UNESCO LISTING, with its exact date and place. The most recent dated event on the page and the one that makes the global-soft-power claim concrete."
+    }
+  ],
+  "dropped_keys": [
+    "tom-yum-no-recorded-inventor",
+    "tom-yum-word-in-19th-century-literature",
+    "tom-yum-unesco-inscription-2024",
+    "tom-yum-central-thai-origin",
+    "tom-yum-prawn-season",
+    "tom-yum-clear-vs-thick-chef",
+    "tom-yum-three-flavour-logic",
+    "tom-yum-1949-khrueang-som-phat",
+    "tom-yum-khrueang-som-phat-different-dish",
+    "tom-yum-khmer-chinese-influence-claim",
+    "tom-yum-global-soft-power",
+    "tom-yum-malaysia-restaurant-network",
+    "tom-yum-thai-national-favourite",
+    "tom-yum-unesco-herb-profile",
+    "tom-yum-gov-portal-community-herb-description",
+    "tom-yum-unesco-hh-knowledge-nature",
+    "tom-yum-oldest-evidence-rm5",
+    "tom-yum-tat-amazing-thai-taste",
+    "tom-yum-no-evidence-of-inventor-prachachat",
+    "tom-yum-global-spread-film",
+    "tom-yum-banglamphu-spicy-practitioner",
+    "tom-yum-banglamphu-practitioner-method"
+  ],
+  "drop_reasons": {
+    "tom-yum-no-recorded-inventor": "DUPLICATE of tom-yum-no-evidence-of-inventor-prachachat (both say 'no recorded inventor'), and its '70 years' figure is the same claim as the 50-year one. Kept neither: the absence of an inventor is a caveat, not an encyclopedia item.",
+    "tom-yum-word-in-19th-century-literature": "OVERLAPS with tom-yum-19th-century-recipes-were-fish, which carries the stronger claim (the cookbooks give only fish). The word-in-literature point is about the WORD, which the naming item already covers.",
+    "tom-yum-unesco-inscription-2024": "DUPLICATE of tom-yum-unesco-inscription-date, which carries the exact date and the committee. Shipped the dated one.",
+    "tom-yum-central-thai-origin": "Geographic speculation (conf=likely) with a long parenthetical list of prawn species. It reads as research furniture, and the origin period is already carried by the 19th-century item.",
+    "tom-yum-prawn-season": "A seasonal aside about the monsoon. Nice, but not an item a reader needs to understand the dish.",
+    "tom-yum-clear-vs-thick-chef": "DUPLICATE of tom-yum-two-types from a chef's mouth. Same claim, weaker source.",
+    "tom-yum-three-flavour-logic": "DUPLICATE of tom-yum-michelin-four-flavours (the same four-flavour analysis, from a different source). Shipped the clearer one.",
+    "tom-yum-1949-khrueang-som-phat": "SUPERSEDED by tom-yum-19th-century-recipes-were-fish for the RM5 claim, and its own dish (ต้มยำเขมร / แกงนอกหม้อ) is a DIFFERENT DISH -- shipping it here would confuse two dishes.",
+    "tom-yum-khrueang-som-phat-different-dish": "Explicitly a different dish (ต้มยำเขมร = แกงนอกหม้อ). Not about tom yum kung. Shipped neither half.",
+    "tom-yum-khmer-chinese-influence-claim": "A contested etymology asserted by one historian (conf=likely). Shipping a disputed influence claim risks overstating what the source actually establishes.",
+    "tom-yum-global-soft-power": "A government press release. The UNESCO listing (shipped) carries the same point with a date and a committee.",
+    "tom-yum-malaysia-restaurant-network": "A restaurant-network statistic about Malaysia. True and interesting, but it is about the diaspora's business, not about the dish.",
+    "tom-yum-thai-national-favourite": "A superlative ('the most popular'). Superlatives are what the sameness gate and the editorial style rules exist to keep off the page.",
+    "tom-yum-unesco-herb-profile": "Its herb list is superseded by tom-yum-ingredients-and-seasoning (Thai, Department of Cultural Promotion). Kept as the SOURCE for the ingredient rows; not shipped as its own card.",
+    "tom-yum-gov-portal-community-herb-description": "A government portal's general description of Thai agricultural life. Not a claim about the dish.",
+    "tom-yum-unesco-hh-knowledge-nature": "Describes UNESCO's INSCRIPTION CATEGORY, which the date item already implies. Reader-interest is low.",
+    "tom-yum-oldest-evidence-rm5": "DUPLICATE of tom-yum-19th-century-recipes-were-fish (both date the oldest evidence to RM5) and it points at the 1949 book, whose dish is the OTHER dish above.",
+    "tom-yum-tat-amazing-thai-taste": "A tourism-board 'Amazing Thai Taste' selection. An award, not a fact about the dish.",
+    "tom-yum-no-evidence-of-inventor-prachachat": "DUPLICATE of tom-yum-no-recorded-inventor. Dropped with it.",
+    "tom-yum-global-spread-film": "A box-office figure used to explain global popularity. Speculative causal claim (conf=possible) about a film's effect.",
+    "tom-yum-banglamphu-spicy-practitioner": "A first-person practitioner account. Valuable, but the practitioner is captured in the VENUE (บางลำพู) and the 1964 first-record beat; the card would repeat them.",
+    "tom-yum-banglamphu-practitioner-method": "Same practitioner, same venue. Its method detail is covered by the cooking-methods item."
+  }
+}

@@ -36,16 +36,64 @@ import re, sys
 sha = sys.argv[1]
 p = "scripts/live-declared-changes.txt"
 src = open(p, encoding="utf-8").read()
-# The tom yum binding block is the one that names the tom yum tables.
-# The laksa block names `dish_lineages +2 +0 +0` and the Chongqing
-# block names `dish_culture_items +7`, so matching on a table only the
-# tom yum block names keeps the three apart.
-TOMYUM_TABLES = ("dish_culture_items +31 +0 +0", "dish_venues +9 +0 +0",
-                 "sources +25 +0 +0")
-for table in TOMYUM_TABLES:
-    src = re.sub(r"bundle:[0-9a-f]{64}(?=\s+" + re.escape(table) + r"\b)",
-                 f"bundle:{sha}", src)
+# The tom yum binding block is identified by its table AND delta pairs,
+# not by the table names alone: the laksa block names the SAME eight
+# tables, so a match on names alone is ambiguous and would let the
+# re-stamp overwrite the laksa binding -- silently re-pointing an
+# already-applied bundle at bytes it never had.
+#
+# So the block is located by the table/delta pairs it declares, and the
+# whole block is rewritten together. If the block's lines do not agree
+# on one digest, the script stops rather than guessing.
+TOMYUM_TABLES = (
+    "dish_culture_items +10",
+    "dish_venues +5",
+    "dish_lineages +1",
+    "dish_ingredients +6",
+    "dish_dish_ingredient_categories +12",
+    "dish_journey_beats +4",
+    "dish_journey_movements +2",
+    "sources +11",
+)
+lines = src.split("\n")
+hits = []
+for i, line in enumerate(lines):
+    if not line.startswith("bundle:"):
+        continue
+    block = []
+    j = i
+    while j < len(lines) and lines[j].startswith("bundle:"):
+        block.append(lines[j])
+        j += 1
+    block_tables = set()
+    for ln in block:
+        parts = ln.split()
+        if len(parts) >= 4:
+            block_tables.add(f"{parts[1]} {parts[2]}")
+    if set(TOMYUM_TABLES) == block_tables:
+        hits.append((i, j))
+if len(hits) != 1:
+    raise SystemExit(
+        f"expected exactly one tom yum binding block, found {len(hits)}; "
+        "refusing to guess which one to re-stamp."
+    )
+start, end = hits[0]
+block = lines[start:end]
+digests = {ln.split()[0] for ln in block}
+if len(digests) != 1:
+    raise SystemExit(
+        f"the tom yum binding block names {len(digests)} digests; "
+        "refusing to re-stamp a block whose lines disagree."
+    )
+old = digests.pop()
+for j, ln in enumerate(block):
+    parts = ln.split()
+    parts[0] = f"bundle:{sha}"
+    block[j] = " ".join(parts)
+lines[start:end] = block
+src = "\n".join(lines)
 open(p, "w", encoding="utf-8").write(src)
+print(f"re-stamped the tom yum block ({len(block)} lines), was {old}")
 PY
 echo "BUNDLE SHA: $SHA"
 
