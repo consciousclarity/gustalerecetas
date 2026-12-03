@@ -1,4 +1,4 @@
-SOURCE ID: s01
+SOURCE ID: v01-ich-tomyum-knowledgebook
 TITLE: ต้มยำกุ้ง (Tomyum kung) — หนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมต้มยำกุ้ง (Intangible Cultural Heritage Knowledge Book), 27 pp.
 PUBLISHER: กรมส่งเสริมวัฒนธรรม (Department of Cultural Promotion), Ministry of Culture, Thailand
 SOURCE CLASS: S1 institutional publication / official government knowledge book (primary for the DCP's own compilation)

@@ -1,4 +1,4 @@
-SOURCE ID: s02-mitr-koyuan
+SOURCE ID: v02-mitr-koyuan
 TITLE: ‘สตูลิ้นวัว’ ที่ร้าน ‘มิตรโกหย่วน’ อร่อยมากว่า 80 ปี
 PUBLISHER: กรุงเทพธุรกิจ (Krungthep Turakij) — established Thai business newspaper
 SOURCE CLASS: S3 established newspaper, food-feature interview

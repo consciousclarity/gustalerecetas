@@ -1,4 +1,4 @@
-SOURCE ID: s10-michelin-akkee-tomyum
+SOURCE ID: v10-michelin-akkee-tomyum
 TITLE: How to make tom yum kung like a Michelin-star restaurant: AKKEE
 PUBLISHER: Michelin Guide (Thailand)
 URL: https://guide.michelin.com/th/th/article/dining-in/how-to-make-tom-yum-kung-like-a-michelin-star-restaurant-akkee

@@ -1,4 +1,4 @@
-SOURCE ID: s03-phuak-ki-yentafo
+SOURCE ID: v03-phuak-ki-yentafo
 TITLE: “พัวกี่” ตำนาน 70 ปี วันนี้ “เย็นตาโฟ” เด็ดที่ “น้ำซอส”
 PUBLISHER: กรุงเทพธุรกิจ (Krungthep Turakij) — established Thai business newspaper
 SOURCE CLASS: S3 established newspaper, food-feature interview
