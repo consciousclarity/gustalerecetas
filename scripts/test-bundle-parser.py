@@ -101,7 +101,7 @@ venues:
   - key: v
     name: N
     place_label: P
-    role: R
+    role: credited_with
     source: s
     locator: p
     status_checked_at: 2015-01-01T00:00:00Z
