@@ -50,6 +50,17 @@ PY
 echo "BUNDLE SHA: $SHA"
 
 # 2. a clean copy of live
+#
+# The copy is DROPPED and re-created every run, so the target has to be
+# vetted before the DROP, not after. `db_guard.resolve` refuses the live
+# database by NAME and unconditionally -- no environment variable can
+# override it -- so the script cannot be pointed at production by
+# accident, which is the failure the guard was written for.
+COPY=$(python3 scripts/lib/db_guard.py "the laksa rehearsal" "$COPY" 2>&1) || {
+  echo "$COPY" >&2
+  exit 1
+}
+echo "REHEARSAL COPY: $COPY"
 if [ ! -f "$DUMP" ]; then
   echo "MISSING DUMP $DUMP" >&2
   exit 1
