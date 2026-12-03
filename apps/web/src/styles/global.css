@@ -5491,6 +5491,11 @@ h4 {
   background: rgba(33, 28, 22, 0.06);
   color: var(--sub);
 }
+.ld-conf--unverified {
+  background: rgba(33, 28, 22, 0.04);
+  color: var(--sub);
+  opacity: 0.75;
+}
 .ld-conf--parallel_evolution {
   font-style: italic;
 }
@@ -6727,6 +6732,10 @@ body.nav-panel-open {
   background: transparent;
   color: var(--accent-dark);
   border: 1px solid rgba(176, 78, 41, 0.45);
+}
+.dj .ld-conf--unverified {
+  background: rgba(33, 28, 22, 0.06);
+  color: var(--sub);
 }
 .dj .ld-conf--parallel_evolution {
   background: rgba(33, 28, 22, 0.06);
