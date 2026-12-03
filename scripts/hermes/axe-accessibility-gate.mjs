@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 /**
@@ -75,6 +76,16 @@ const PATHS = [
   // The place page server-renders its dish list, so its markup is real
   // HTML now and worth gating.
   { path: "/place/greece", slug: "place" },
+  // The comparison page renders its verdict, its two dish columns and
+  // its diff lists entirely client-side, so its real content only
+  // exists once the island has hydrated. The gate has to WAIT for
+  // that content: a scan taken at first paint would read an empty
+  // page as a passing page.
+  {
+    path: "/compare/?a=tom-yum&b=laksa",
+    slug: "compare",
+    waitFor: ".compare-verdict",
+  },
 ];
 
 /**
@@ -128,10 +139,106 @@ const MIME = {
   ".xml": "application/xml; charset=utf-8",
 };
 
-/** Serve `dist/` as a static site, mirroring the nginx config's SPA fallback. */
-function startServer(root) {
+/**
+ * Start the repo's mock API and wait until it answers.
+ *
+ * The mock is the SAME one the site is built against (`apps/web/scripts/
+ * mock-api.mjs`), so the gate audits the pages a reader would actually
+ * get from a mock build. The gate starts it itself so that auditing a
+ * page which needs the API never depends on the caller having left
+ * something running.
+ */
+async function startMockApi() {
+  const script = join(REPO, "apps", "web", "scripts", "mock-api.mjs");
+  if (!existsSync(script)) {
+    throw new Error(`the mock API is missing: ${script}`);
+  }
+
+  // The mock refuses `--port 0` (it falls back to its default), so the
+  // gate picks a free port itself and hands it over. A fixed port
+  // would collide with a developer's own mock.
+  const port = await findFreePort();
+  const child = spawn(process.execPath, [script, "--port", String(port)], {
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+
+  // The mock prints the port it bound to; read it rather than trusting
+  // the one we asked for.
+  const origin = await new Promise((resolve, reject) => {
+    let buffered = "";
+    const timer = setTimeout(
+      () => reject(new Error("the mock API did not report a port in time")),
+      20000,
+    );
+    child.stdout.on("data", (chunk) => {
+      buffered += chunk.toString();
+      const match = buffered.match(/listening on http:\/\/[^:]+:(\d+)/);
+      if (match) {
+        clearTimeout(timer);
+        resolve(`http://127.0.0.1:${match[1]}`);
+      }
+    });
+    child.on("error", reject);
+    child.on("exit", (code) =>
+      reject(new Error(`the mock API exited with code ${code}`)),
+    );
+  });
+
+  // The gate must not leave a process behind.
+  const stop = () => {
+    if (!child.killed) child.kill("SIGTERM");
+  };
+  process.once("exit", stop);
+
+  return { origin, stop };
+}
+
+/** Ask the OS for a free TCP port. */
+function findFreePort() {
+  return new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.unref();
+    probe.on("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+}
+
+/**
+ * Serve `dist/` as a static site, mirroring the nginx config's SPA fallback.
+ *
+ * `/api/*` IS PROXIED to `apiOrigin`, because a page whose content
+ * arrives from the API has nothing to audit until the API answers.
+ * The comparison page is exactly that: its verdict, its two dish
+ * columns and its diff lists are all rendered from `/api/compare`.
+ * Without the proxy, the SPA fallback would answer `/api/compare` with
+ * `index.html`, the island would never render, and the gate would
+ * scan an empty page -- which passes for the wrong reason.
+ */
+function startServer(root, apiOrigin) {
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
+
+    // ── Proxy `/api/*` to the mock API ──────────────────────────
+    if (apiOrigin && url.pathname.startsWith("/api/")) {
+      try {
+        const upstream = await fetch(
+          `${apiOrigin}${url.pathname}${url.search}`,
+        );
+        const body = Buffer.from(await upstream.arrayBuffer());
+        res.writeHead(upstream.status, {
+          "content-type":
+            upstream.headers.get("content-type") ?? "application/json",
+        });
+        res.end(body);
+      } catch (err) {
+        res.writeHead(502).end(`api proxy failed: ${err.message}`);
+      }
+      return;
+    }
+
     let file = join(root, decodeURIComponent(url.pathname));
     if (!file.startsWith(root)) {
       res.writeHead(403).end("forbidden");
@@ -201,6 +308,7 @@ async function main() {
   const base = process.env.BASE_URL;
   let server = null;
   let origin = base;
+  let mock = null;
 
   if (!base) {
     if (!existsSync(DIST)) {
@@ -211,11 +319,23 @@ async function main() {
       );
       process.exit(2);
     }
-    const started = await startServer(DIST);
+
+    // ── Start the mock API ───────────────────────────────────────
+    //
+    // The gate needs it for the pages whose content comes from the
+    // API. It is started HERE, by the gate, rather than by the CI
+    // job: the CI job's mock is killed by its EXIT trap before this
+    // gate runs, and a gate that depends on something the caller
+    // remembered to leave running is a gate that fails for the wrong
+    // reason on someone else's machine.
+    mock = await startMockApi();
+
+    const started = await startServer(DIST, mock.origin);
     server = started.server;
     origin = started.base;
   }
   console.log(`axe gate: ${origin}`);
+  if (mock) console.log(`axe gate api: ${mock.origin}`);
 
   await mkdir(OUTPUT_DIR, { recursive: true });
 
@@ -291,6 +411,29 @@ async function main() {
       // Let the islands hydrate: the Atlas island renders its filters
       // client-side, and an unhydrated page would hide real violations.
       await page.waitForTimeout(1200);
+
+      // Some pages fetch their content after hydration and only THEN
+      // have anything to audit -- the comparison page's verdict, its
+      // two dish columns and its diff lists are all rendered from an
+      // API response. A fixed wait is a race: on a slow runner the
+      // scan can land before the answer arrives, and an empty page
+      // passes the gate for the wrong reason.
+      //
+      // So when a target declares a `waitFor` selector, WAIT FOR IT.
+      // If it never appears, that is a FAILURE -- the page is broken
+      // and the gate must say so rather than report a clean scan of
+      // an empty document.
+      if (target.waitFor) {
+        try {
+          await page.waitForSelector(target.waitFor, { timeout: 20000 });
+        } catch {
+          console.error(
+            `  FAIL ${vp.name} ${target.path}: never rendered ${target.waitFor}`,
+          );
+          violationCount += 1;
+          continue;
+        }
+      }
 
       // axe-core is injected into the page as a script tag, the way a
       // real page-load audit does it. `addScriptTag` with a file:// URL
@@ -430,6 +573,9 @@ async function main() {
 
   await browser.close();
   if (server) server.close();
+  // The mock API is the gate's own child process: stop it, so the gate
+  // leaves nothing running behind it.
+  if (mock) mock.stop();
 
   await writeFile(
     join(OUTPUT_DIR, "report.json"),
