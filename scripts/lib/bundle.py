@@ -182,6 +182,227 @@ class BundleVenue:
         return uuid5(SOURCE_UUID_NAMESPACE, self.canonical_key)
 
 
+#: The LINEAGE ROLE vocabulary.
+#:
+#: `dish_lineages.role` has NO SQL CHECK constraint -- the database
+#: accepts any text. So this list, which mirrors the TypeScript
+#: `dishLineageRole`, is the only enforcement, and the importer checks
+#: against it here, where a mistake is a sentence about the bundle
+#: rather than a row nobody can explain later.
+LINEAGE_ROLES = (
+    "ancestor",
+    "descendant",
+    "cousin",
+    "regional_variant",
+    "adaptation",
+    "fusion",
+    "diaspora_adaptation",
+    "trade_route_spread",
+    "colonial_spread",
+    "technique_relative",
+    "ingredient_relative",
+    "possible_influence",
+    "parallel_evolution",
+    "uncertain",
+)
+
+#: The confidence vocabulary, for lineages and for the journey tables.
+#:
+#: The journey tables enforce it in SQL; `dish_lineages.confidence_level`
+#: does not. One list, checked in one place.
+CONFIDENCE_LEVELS = ("documented", "likely", "possible", "parallel")
+
+#: `dish_journey_beats.date_precision`
+JOURNEY_DATE_PRECISIONS = (
+    "exact", "circa", "range", "century", "decade", "bce", "ce", "unknown",
+)
+
+#: `dish_journey_beats.evidence_kind`
+JOURNEY_EVIDENCE_KINDS = (
+    "primary_record",
+    "scholarly_interpretation",
+    "reported_account",
+    "reference_work",
+    "archival_record",
+    "comparison",
+)
+
+#: `dish_journey_beats.place_role`
+JOURNEY_PLACE_ROLES = (
+    "attestation",
+    "preparation_context",
+    "adaptation",
+    "reception",
+    "circulation",
+    "regional_identity",
+)
+
+#: `dish_journey_beats.changed_element`
+#:
+#: This is the axis the Diffusion Map filters on: a beat that records a
+#: change to the `ingredient` is a claim that the INGREDIENT travelled,
+#: with a place, a date and a source -- not a claim that the dish
+#: contains that ingredient.
+JOURNEY_CHANGED_ELEMENTS = (
+    "ingredient",
+    "spice_profile",
+    "cooking_method",
+    "shape",
+    "filling",
+    "dough",
+    "grain",
+    "preservation_method",
+    "serving_context",
+    "religious_rule",
+    "local_availability",
+    "cooking_fat",
+    "wrapper",
+    "fermentation_time",
+)
+
+#: `dish_dish_ingredient_categories.provenance`
+PROVENANCES = ("preparation", "description-derived", "article-derived")
+
+#: `dish_dish_ingredient_categories.status`
+CATEGORY_STATUSES = ("active", "provisional")
+
+
+@dataclass(frozen=True)
+class BundleLineage:
+    """The dish's relation to a shared food lineage.
+
+    The lineage is named by its SLUG. The importer resolves it against
+    the `lineages` vocabulary and refuses the bundle if the slug is not
+    there -- creating a shared vocabulary row is a global editorial act
+    and does not belong inside one dish's bundle.
+    """
+
+    key: str
+    lineage: str
+    role: str
+    confidence_level: str | None = None
+    changed_elements: tuple[str, ...] = ()
+    explanation: str | None = None
+    sort_order: int | None = None
+
+
+@dataclass(frozen=True)
+class BundleIngredient:
+    """The dish and one ingredient from the catalogue.
+
+    The ingredient is named by its SLUG, for the same reason a lineage
+    is: the slug is the vocabulary's identity.
+    """
+
+    key: str
+    ingredient: str
+    position: int | None = None
+    quantity: str | None = None
+    unit: str | None = None
+    is_optional: bool | None = None
+    preparation_note: str | None = None
+
+
+@dataclass(frozen=True)
+class BundleIngredientCategory:
+    """The dish and one leaf ingredient category."""
+
+    key: str
+    category: str
+    provenance: str | None = None
+    status: str | None = None
+
+
+@dataclass(frozen=True)
+class BundleJourneyBeat:
+    """One attested moment in the dish's story.
+
+    The row's id is DERIVED from `key`, the same way a source's id is
+    derived from its source key. That is what makes the beat's
+    identity stable while its POSITION (the sequence) is data: the
+    database's own unique constraint is (dish_id, sequence), and
+    `sequence` is positional, so keying on it would make re-ordering
+    the story rewrite every beat.
+    """
+
+    key: str
+    place_name: str
+    label: str
+    confidence: str
+    source: str
+    locator: str
+    lat: float | None = None
+    lng: float | None = None
+    year_approx: int | None = None
+    title: str | None = None
+    authors: str | None = None
+    date_precision: str | None = None
+    date_label: str | None = None
+    evidence_kind: str | None = None
+    place_role: str | None = None
+    scope_note: str | None = None
+    changed_element: str | None = None
+    changed_from: str | None = None
+    changed_to: str | None = None
+    bounds: tuple[float, ...] = ()
+    regions: tuple[str, ...] = ()
+
+    def derived_id(self, dish_slug: str) -> str:
+        """The row's id, derived from the beat's key.
+
+        The derivation includes the dish slug, so two dishes may
+        carry beats with the same key without colliding -- and the
+        beat's id is the same on every machine, which is what makes
+        a second apply a no-op rather than a duplicate.
+
+        The dish slug is a PARAMETER rather than a field because the
+        beat does not know its dish: the bundle does, and the bundle
+        is what resolves the beat.
+        """
+        return uuid5(
+            SOURCE_UUID_NAMESPACE, f"journey-beat:{dish_slug}:{self.key}"
+        )
+
+
+@dataclass(frozen=True)
+class BundleJourneyMovement:
+    """The move from one beat to the next.
+
+    The endpoints are named by BEAT KEY, not by beat id, so a movement
+    can be written in the same file as the beats it joins.
+    """
+
+    key: str
+    from_beat: str
+    to_beat: str
+    label: str
+    confidence: str
+    source: str
+    source_language: str | None = None
+
+    def derived_id(self, dish_slug: str) -> str:
+        """The row's id, derived from the movement's key.
+
+        `dish_journey_movements` has NO unique constraint on
+        (dish_id, from_beat_id, to_beat_id) -- only a primary key on
+        `id`. So the row's identity cannot be the database's: it has
+        to be the movement's KEY, derived the same way a beat's is.
+
+        Without this, the insert's conflict clause names a
+        constraint that does not exist and the apply fails; and
+        without a stable id, a second apply would write a SECOND row
+        for the same move, because the diff -- which keys on
+        (dish_id, from_beat_id, to_beat_id) -- would see no difference
+        in the endpoints and no row to update.
+
+        The derivation includes the dish slug, so two dishes may
+        carry movements with the same key without colliding.
+        """
+        return uuid5(
+            SOURCE_UUID_NAMESPACE, f"journey-movement:{dish_slug}:{self.key}"
+        )
+
+
 @dataclass(frozen=True)
 class DepthBundle:
     """A validated bundle."""
@@ -192,6 +413,11 @@ class DepthBundle:
     sources: tuple[BundleSource, ...]
     culture_items: tuple[BundleCultureItem, ...]
     venues: tuple[BundleVenue, ...]
+    lineages: tuple[BundleLineage, ...]
+    ingredients: tuple[BundleIngredient, ...]
+    ingredient_categories: tuple[BundleIngredientCategory, ...]
+    journey_beats: tuple[BundleJourneyBeat, ...]
+    journey_movements: tuple[BundleJourneyMovement, ...]
     sha256: str
     path: str
 
@@ -200,6 +426,49 @@ class DepthBundle:
             if s.key == key:
                 return s
         return None
+
+    def beat_by_key(self, key: str) -> BundleJourneyBeat | None:
+        for b in self.journey_beats:
+            if b.key == key:
+                return b
+        return None
+
+    def beat_id(self, key: str) -> str:
+        """The DERIVED id of the beat with this key.
+
+        The derivation needs the dish, so it cannot live on the beat
+        itself -- the beat does not know which dish it belongs to.
+        Here the bundle knows both, and the id is a function of the
+        bundle's own inputs.
+        """
+        beat = self.beat_by_key(key)
+        if beat is None:
+            raise BundleError(
+                f"the journey beat {key!r} is not declared by this bundle."
+            )
+        return beat.derived_id(self.dish_slug)
+
+    def movement_by_key(self, key: str) -> BundleJourneyMovement | None:
+        """The movement with this key, if the bundle declares one."""
+        for m in self.journey_movements:
+            if m.key == key:
+                return m
+        return None
+
+    def movement_id(self, key: str) -> str:
+        """The DERIVED id of the movement with this key.
+
+        The derivation needs the dish, so it cannot live on the
+        movement itself -- the movement does not know which dish it
+        belongs to. Here the bundle knows both, and the id is a
+        function of the bundle's own inputs.
+        """
+        movement = self.movement_by_key(key)
+        if movement is None:
+            raise BundleError(
+                f"the journey movement {key!r} is not declared by this bundle."
+            )
+        return movement.derived_id(self.dish_slug)
 
 
 def _construct_mapping_strict(loader: Any, node: Any) -> dict[str, Any]:
@@ -384,6 +653,458 @@ def _parse_translations(
     return tuple(out)
 
 
+#: `dish_culture_items.kind` -- the CLOSED vocabulary the DATABASE
+#: enforces with a CHECK constraint. A bundle may not add to it.
+CULTURE_ITEM_KINDS: tuple[str, ...] = (
+    "occasion", "serving", "eating", "making", "meaning", "naming",
+    "community_account",
+)
+
+#: `dish_venues.role` -- the CLOSED vocabulary the DATABASE enforces.
+VENUE_ROLES: tuple[str, ...] = (
+    "credited_with", "early_recorded", "long_standing",
+)
+
+#: `dish_lineages.role` -- the vocabulary the CORPUS uses.
+#: The column has NO CHECK constraint, so the database would accept
+#: any text. The platform also RECOGNISES five wider values
+#: (`diaspora_adaptation`, `trade_route_spread`, `colonial_spread`,
+#: `ingredient_relative`, `possible_influence`), but those live in the
+#: SEED vocabulary, where they describe a lineage's spread rather
+#: than a dish's relation to it -- and no corpus row uses them.
+#: A bundle's `role` says how the dish relates to the lineage, so it
+#: is held to the nine the corpus actually contains.
+LINEAGE_ROLES: tuple[str, ...] = (
+    "ancestor", "descendant", "cousin", "regional_variant", "adaptation",
+    "fusion", "technique_relative", "parallel_evolution", "uncertain",
+)
+
+
+def _enum(value: Any, where: str, *, field_name: str, allowed: tuple[str, ...]) -> str:
+    """A value from a closed vocabulary.
+
+    These vocabularies have NO SQL CHECK constraint -- the database
+    accepts any text. So the importer is the only place a mistake is
+    caught, and it is caught here, where the message can name the
+    field and list the values that would have worked.
+    """
+    text = _non_empty(value, where, field_name=field_name)
+    if text not in allowed:
+        raise BundleError(
+            f"{where} {field_name!r} is {text!r}, which is not one of: "
+            f"{', '.join(repr(a) for a in allowed)}."
+        )
+    return text
+
+
+def _optional_enum(
+    value: Any, where: str, *, field_name: str, allowed: tuple[str, ...]
+) -> str | None:
+    if value is None:
+        return None
+    return _enum(value, where, field_name=field_name, allowed=allowed)
+
+
+def _int(value: Any, where: str, *, field_name: str) -> int:
+    """A whole number.
+
+    `bool` is a subclass of `int` in Python, so `isinstance(True, int)`
+    is True. A YAML `true` in an integer field would therefore sail
+    through and become the number 1 -- so booleans are refused
+    explicitly.
+    """
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise BundleError(f"{where} {field_name!r} must be a whole number.")
+    return value
+
+
+def _optional_int(value: Any, where: str, *, field_name: str) -> int | None:
+    if value is None:
+        return None
+    return _int(value, where, field_name=field_name)
+
+
+def _number(value: Any, where: str, *, field_name: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise BundleError(f"{where} {field_name!r} must be a number.")
+    return float(value)
+
+
+def _optional_number(value: Any, where: str, *, field_name: str) -> float | None:
+    if value is None:
+        return None
+    return _number(value, where, field_name=field_name)
+
+
+def _bool(value: Any, where: str, *, field_name: str) -> bool:
+    if not isinstance(value, bool):
+        raise BundleError(f"{where} {field_name!r} must be true or false.")
+    return value
+
+
+def _optional_bool(value: Any, where: str, *, field_name: str) -> bool | None:
+    if value is None:
+        return None
+    return _bool(value, where, field_name=field_name)
+
+
+def _string_list(value: Any, where: str, *, field_name: str) -> tuple[str, ...]:
+    """A list of short strings.
+
+    It becomes a JSONB array in the database, so the shape matters:
+    a list of strings, not a list of anything.
+    """
+    if value is None:
+        return ()
+    if not isinstance(value, list):
+        raise BundleError(f"{where} {field_name!r} must be a list.")
+    out: list[str] = []
+    for i, item in enumerate(value):
+        w = f"{where} {field_name!r}[{i}]"
+        out.append(_non_empty(item, w, field_name=field_name))
+    return tuple(out)
+
+
+def _number_list(value: Any, where: str, *, field_name: str) -> tuple[float, ...]:
+    """A list of numbers -- the bounding box."""
+    if value is None:
+        return ()
+    if not isinstance(value, list):
+        raise BundleError(f"{where} {field_name!r} must be a list.")
+    out: list[float] = []
+    for i, item in enumerate(value):
+        w = f"{where} {field_name!r}[{i}]"
+        out.append(_number(item, w, field_name=field_name))
+    return tuple(out)
+
+
+def _parse_lineages(raw: Any) -> tuple[BundleLineage, ...]:
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        raise BundleError("'lineages' must be a list.")
+    out: list[BundleLineage] = []
+    seen: set[str] = set()
+    for i, item in enumerate(raw):
+        w = f"lineage link {i}"
+        if not isinstance(item, dict):
+            raise BundleError(f"{w} must be a mapping.")
+        _reject_unknown(
+            item,
+            {"key", "lineage", "role", "confidence_level", "changed_elements",
+             "explanation", "sort_order"},
+            w,
+        )
+        key = _non_empty(_require(item, "key", w), w, field_name="key")
+        if not _KEY_RE.match(key):
+            raise BundleError(f"{w} has the key {key!r}, which is not usable.")
+        if key in seen:
+            raise BundleError(f"two lineage links have the key {key!r}.")
+        seen.add(key)
+
+        lineage = _non_empty(_require(item, "lineage", w), w, field_name="lineage")
+        if not _KEY_RE.match(lineage):
+            raise BundleError(
+                f"{w} has the lineage {lineage!r}, which is not a usable slug."
+            )
+
+        out.append(
+            BundleLineage(
+                key=key,
+                lineage=lineage,
+                role=_enum(
+                    _require(item, "role", w), w, field_name="role",
+                    allowed=LINEAGE_ROLES,
+                ),
+                confidence_level=_optional_enum(
+                    item.get("confidence_level"), w, field_name="confidence_level",
+                    allowed=CONFIDENCE_LEVELS,
+                ),
+                changed_elements=_string_list(
+                    item.get("changed_elements"), w, field_name="changed_elements"
+                ),
+                explanation=_optional_text(
+                    item.get("explanation"), w, field_name="explanation"
+                ),
+                sort_order=_optional_int(item.get("sort_order"), w, field_name="sort_order"),
+            )
+        )
+    return tuple(out)
+
+
+def _parse_ingredients(raw: Any) -> tuple[BundleIngredient, ...]:
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        raise BundleError("'ingredients' must be a list.")
+    out: list[BundleIngredient] = []
+    seen: set[str] = set()
+    for i, item in enumerate(raw):
+        w = f"ingredient link {i}"
+        if not isinstance(item, dict):
+            raise BundleError(f"{w} must be a mapping.")
+        _reject_unknown(
+            item,
+            {"key", "ingredient", "position", "quantity", "unit", "is_optional",
+             "preparation_note"},
+            w,
+        )
+        key = _non_empty(_require(item, "key", w), w, field_name="key")
+        if not _KEY_RE.match(key):
+            raise BundleError(f"{w} has the key {key!r}, which is not usable.")
+        if key in seen:
+            raise BundleError(f"two ingredient links have the key {key!r}.")
+        seen.add(key)
+
+        ingredient = _non_empty(_require(item, "ingredient", w), w, field_name="ingredient")
+        if not _KEY_RE.match(ingredient):
+            raise BundleError(
+                f"{w} has the ingredient {ingredient!r}, which is not a usable slug."
+            )
+
+        out.append(
+            BundleIngredient(
+                key=key,
+                ingredient=ingredient,
+                position=_optional_int(item.get("position"), w, field_name="position"),
+                quantity=_optional_text(item.get("quantity"), w, field_name="quantity"),
+                unit=_optional_text(item.get("unit"), w, field_name="unit"),
+                is_optional=_optional_bool(item.get("is_optional"), w, field_name="is_optional"),
+                preparation_note=_optional_text(
+                    item.get("preparation_note"), w, field_name="preparation_note"
+                ),
+            )
+        )
+    return tuple(out)
+
+
+def _parse_ingredient_categories(raw: Any) -> tuple[BundleIngredientCategory, ...]:
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        raise BundleError("'ingredient_categories' must be a list.")
+    out: list[BundleIngredientCategory] = []
+    seen: set[str] = set()
+    for i, item in enumerate(raw):
+        w = f"ingredient category link {i}"
+        if not isinstance(item, dict):
+            raise BundleError(f"{w} must be a mapping.")
+        _reject_unknown(item, {"key", "category", "provenance", "status"}, w)
+        key = _non_empty(_require(item, "key", w), w, field_name="key")
+        if not _KEY_RE.match(key):
+            raise BundleError(f"{w} has the key {key!r}, which is not usable.")
+        if key in seen:
+            raise BundleError(f"two ingredient category links have the key {key!r}.")
+        seen.add(key)
+
+        category = _non_empty(_require(item, "category", w), w, field_name="category")
+        if not _KEY_RE.match(category):
+            raise BundleError(
+                f"{w} has the category {category!r}, which is not a usable slug."
+            )
+
+        provenance = _optional_enum(
+            item.get("provenance"), w, field_name="provenance",
+            allowed=PROVENANCES,
+        )
+        status = _optional_enum(
+            item.get("status"), w, field_name="status",
+            allowed=CATEGORY_STATUSES,
+        )
+
+        # The database enforces this pairing with a BEFORE INSERT OR
+        # UPDATE trigger: `article-derived` requires `provisional`. The
+        # rule is checked HERE as well, because a trigger error at
+        # apply time reads like a database defect and names no field
+        # of the bundle -- whereas this message names the link and
+        # the field.
+        if provenance == "article-derived" and status != "provisional":
+            raise BundleError(
+                f"{w} has the provenance 'article-derived', which requires "
+                f"the status 'provisional' -- the database enforces that "
+                f"pairing, and a bundle that breaks it would be refused at "
+                f"apply time. It carries the status {status!r}."
+            )
+
+        out.append(
+            BundleIngredientCategory(
+                key=key,
+                category=category,
+                provenance=provenance,
+                status=status,
+            )
+        )
+    return tuple(out)
+
+
+def _parse_journey_beats(raw: Any) -> tuple[BundleJourneyBeat, ...]:
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        raise BundleError("'journey_beats' must be a list.")
+    out: list[BundleJourneyBeat] = []
+    seen: set[str] = set()
+    for i, item in enumerate(raw):
+        w = f"journey beat {i}"
+        if not isinstance(item, dict):
+            raise BundleError(f"{w} must be a mapping.")
+        _reject_unknown(
+            item,
+            # `dish_journey_beats` has no `source_language` column: its
+            # columns are the coordinates, the dates, the text of the
+            # claim, its evidence and its place role. So a bundle may
+            # not carry one: it would look like evidence and be
+            # dropped on the floor, which is worse than refusing it.
+            #
+            # The SOURCE carries the language instead -- a source says
+            # what language it is in, and a beat says which source it
+            # cites.
+            {"key", "place_name", "lat", "lng", "year_approx", "label", "title",
+             "confidence", "source", "locator", "authors",
+             "date_precision", "date_label", "evidence_kind", "place_role",
+             "scope_note", "changed_element", "changed_from", "changed_to",
+             "bounds", "regions"},
+            w,
+        )
+        key = _non_empty(_require(item, "key", w), w, field_name="key")
+        if not _KEY_RE.match(key):
+            raise BundleError(f"{w} has the key {key!r}, which is not usable.")
+        if key in seen:
+            raise BundleError(f"two journey beats have the key {key!r}.")
+        seen.add(key)
+
+        # The database's CHECK is on the PAIR: both coordinates or
+        # neither. A beat with only a latitude cannot be drawn, and
+        # the database would happily take it.
+        lat = _optional_number(item.get("lat"), w, field_name="lat")
+        lng = _optional_number(item.get("lng"), w, field_name="lng")
+        if (lat is None) != (lng is None):
+            raise BundleError(
+                f"{w} carries {'lat' if lat is not None else 'lng'} but not both. "
+                f"A journey beat must have both coordinates or neither, because "
+                f"a single coordinate cannot be placed on a map."
+            )
+
+        # The same rule for the changed pair.
+        changed_from = _optional_text(item.get("changed_from"), w, field_name="changed_from")
+        changed_to = _optional_text(item.get("changed_to"), w, field_name="changed_to")
+        if (changed_from is None) != (changed_to is None):
+            raise BundleError(
+                f"{w} sets changed_from without changed_to, or the other way "
+                f"round. The database requires both or neither."
+            )
+
+        out.append(
+            BundleJourneyBeat(
+                key=key,
+                place_name=_non_empty(
+                    _require(item, "place_name", w), w, field_name="place_name"
+                ),
+                label=_non_empty(_require(item, "label", w), w, field_name="label"),
+                confidence=_enum(
+                    _require(item, "confidence", w), w, field_name="confidence",
+                    allowed=CONFIDENCE_LEVELS,
+                ),
+                source=_non_empty(_require(item, "source", w), w, field_name="source"),
+                locator=_non_empty(_require(item, "locator", w), w, field_name="locator"),
+                lat=lat,
+                lng=lng,
+                year_approx=_optional_int(item.get("year_approx"), w, field_name="year_approx"),
+                title=_optional_text(item.get("title"), w, field_name="title"),
+                authors=_optional_text(item.get("authors"), w, field_name="authors"),
+                date_precision=_optional_enum(
+                    item.get("date_precision"), w, field_name="date_precision",
+                    allowed=JOURNEY_DATE_PRECISIONS,
+                ),
+                date_label=_optional_text(item.get("date_label"), w, field_name="date_label"),
+                evidence_kind=_optional_enum(
+                    item.get("evidence_kind"), w, field_name="evidence_kind",
+                    allowed=JOURNEY_EVIDENCE_KINDS,
+                ),
+                place_role=_optional_enum(
+                    item.get("place_role"), w, field_name="place_role",
+                    allowed=JOURNEY_PLACE_ROLES,
+                ),
+                scope_note=_optional_text(item.get("scope_note"), w, field_name="scope_note"),
+                changed_element=_optional_enum(
+                    item.get("changed_element"), w, field_name="changed_element",
+                    allowed=JOURNEY_CHANGED_ELEMENTS,
+                ),
+                changed_from=changed_from,
+                changed_to=changed_to,
+                bounds=_number_list(item.get("bounds"), w, field_name="bounds"),
+                regions=_string_list(item.get("regions"), w, field_name="regions"),
+            )
+        )
+    return tuple(out)
+
+
+def _parse_journey_movements(raw: Any) -> tuple[BundleJourneyMovement, ...]:
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        raise BundleError("'journey_movements' must be a list.")
+    out: list[BundleJourneyMovement] = []
+    seen: set[str] = set()
+    pairs: set[tuple[str, str]] = set()
+    for i, item in enumerate(raw):
+        w = f"journey movement {i}"
+        if not isinstance(item, dict):
+            raise BundleError(f"{w} must be a mapping.")
+        _reject_unknown(
+            item,
+            # `dish_journey_movements` has no `source_language` column,
+            # and no `locator` either -- its columns are `id`,
+            # `dish_id`, the two endpoints, `label`, `confidence` and
+            # `source_id`. So a bundle may not carry a `locator` for a
+            # movement: it would look like evidence and be dropped on
+            # the floor, which is worse than refusing it.
+            #
+            # The SOURCE carries the locator instead: a movement cites
+            # a source, and the source says where the claim is.
+            {"key", "from", "to", "label", "confidence", "source"},
+            w,
+        )
+        key = _non_empty(_require(item, "key", w), w, field_name="key")
+        if not _KEY_RE.match(key):
+            raise BundleError(f"{w} has the key {key!r}, which is not usable.")
+        if key in seen:
+            raise BundleError(f"two journey movements have the key {key!r}.")
+        seen.add(key)
+
+        from_beat = _non_empty(_require(item, "from", w), w, field_name="from")
+        to_beat = _non_empty(_require(item, "to", w), w, field_name="to")
+        if from_beat == to_beat:
+            raise BundleError(
+                f"{w} goes from {from_beat!r} to {to_beat!r}. A movement is a "
+                f"move between two different beats; the database refuses "
+                f"from_beat_id = to_beat_id."
+            )
+        pair = (from_beat, to_beat)
+        if pair in pairs:
+            raise BundleError(
+                f"{w} has the same from/to pair as another movement. The pair "
+                f"is part of the row's natural key, so two of them have no "
+                f"identity."
+            )
+        pairs.add(pair)
+
+        out.append(
+            BundleJourneyMovement(
+                key=key,
+                from_beat=from_beat,
+                to_beat=to_beat,
+                label=_non_empty(_require(item, "label", w), w, field_name="label"),
+                confidence=_enum(
+                    _require(item, "confidence", w), w, field_name="confidence",
+                    allowed=CONFIDENCE_LEVELS,
+                ),
+                source=_non_empty(_require(item, "source", w), w, field_name="source"),
+            )
+        )
+    return tuple(out)
+
+
 def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
     """Parse and validate bundle BYTES.
 
@@ -399,7 +1120,9 @@ def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
 
     _reject_unknown(
         doc,
-        {"format_version", "bundle_key", "dish", "sources", "culture_items", "venues"},
+        {"format_version", "bundle_key", "dish", "sources", "culture_items",
+         "venues", "lineages", "ingredients", "ingredient_categories",
+         "journey_beats", "journey_movements"},
         "the bundle",
     )
 
@@ -510,7 +1233,10 @@ def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
         culture_items.append(
             BundleCultureItem(
                 key=key,
-                kind=_non_empty(_require(item, "kind", w), w, field_name="kind"),
+                kind=_enum(
+                    _require(item, "kind", w), w, field_name="kind",
+                    allowed=CULTURE_ITEM_KINDS,
+                ),
                 label=_non_empty(_require(item, "label", w), w, field_name="label"),
                 source=_non_empty(_require(item, "source", w), w, field_name="source"),
                 locator=_non_empty(_require(item, "locator", w), w, field_name="locator"),
@@ -557,7 +1283,10 @@ def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
                 key=key,
                 name=_non_empty(_require(item, "name", w), w, field_name="name"),
                 place_label=_non_empty(_require(item, "place_label", w), w, field_name="place_label"),
-                role=_non_empty(_require(item, "role", w), w, field_name="role"),
+                role=_enum(
+                    _require(item, "role", w), w, field_name="role",
+                    allowed=VENUE_ROLES,
+                ),
                 source=_non_empty(_require(item, "source", w), w, field_name="source"),
                 locator=_non_empty(_require(item, "locator", w), w, field_name="locator"),
                 name_gloss=_optional_text(item.get("name_gloss"), w, field_name="name_gloss"),
@@ -584,10 +1313,31 @@ def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
             )
         )
 
-    if not culture_items and not venues:
+    # ── the depth blocks ─────────────────────────────────────────────
+    #
+    # These carry the dish's depth BEYOND its culture items and
+    # venues: its place in a shared food lineage, what it is made of,
+    # how it travelled. They exist so the Diffusion Map and the
+    # compare view have real data to draw on.
+    #
+    # Each names a REFERENCE row by SLUG -- a lineage, an ingredient,
+    # an ingredient category -- and the importer resolves the slug
+    # against the platform's own vocabulary. A bundle never creates a
+    # vocabulary row: that is a global editorial act, and hiding it
+    # inside one dish's bundle would make it invisible to review.
+
+    lineages = _parse_lineages(doc.get("lineages"))
+    ingredients = _parse_ingredients(doc.get("ingredients"))
+    ingredient_categories = _parse_ingredient_categories(doc.get("ingredient_categories"))
+    journey_beats = _parse_journey_beats(doc.get("journey_beats"))
+    journey_movements = _parse_journey_movements(doc.get("journey_movements"))
+
+    if not culture_items and not venues and not lineages and not ingredients \
+            and not ingredient_categories and not journey_beats and not journey_movements:
         raise BundleError(
-            "the bundle declares no culture item and no venue, so it has "
-            "nothing to apply."
+            "the bundle declares no culture item, no venue, no lineage, no "
+            "ingredient, no ingredient category, no journey beat and no "
+            "journey movement, so it has nothing to apply."
         )
 
     # ── the cross-references ─────────────────────────────────────────
@@ -612,6 +1362,36 @@ def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
                 f"{venue.status_source!r}, which the bundle does not declare."
             )
 
+    # A journey beat and a movement are CLAIMS, so they are held to the
+    # same source rule as a culture item: a claim may only cite a
+    # source the bundle declares or one that already exists on the
+    # database.
+    for beat in journey_beats:
+        if beat.source not in source_keys:
+            raise BundleError(
+                f"the journey beat {beat.key!r} cites the source "
+                f"{beat.source!r}, which the bundle does not declare."
+            )
+    for movement in journey_movements:
+        if movement.source not in source_keys:
+            raise BundleError(
+                f"the journey movement {movement.key!r} cites the source "
+                f"{movement.source!r}, which the bundle does not declare."
+            )
+
+    # A movement names its endpoints by BEAT KEY, so the bundle must
+    # declare those beats. A movement that points at a beat nobody
+    # wrote is a claim with no anchor.
+    beat_keys = {b.key for b in journey_beats}
+    for movement in journey_movements:
+        for endpoint, name in ((movement.from_beat, "from"), (movement.to_beat, "to")):
+            if endpoint not in beat_keys:
+                raise BundleError(
+                    f"the journey movement {movement.key!r} names the {name} "
+                    f"beat {endpoint!r}, which the bundle does not declare. "
+                    f"A movement joins two beats of this dish's story."
+                )
+
     return DepthBundle(
         bundle_key=bundle_key,
         dish_slug=dish_slug,
@@ -619,6 +1399,11 @@ def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
         sources=tuple(sources),
         culture_items=tuple(culture_items),
         venues=tuple(venues),
+        lineages=lineages,
+        ingredients=ingredients,
+        ingredient_categories=ingredient_categories,
+        journey_beats=journey_beats,
+        journey_movements=journey_movements,
         sha256=sha256,
         path=path,
     )

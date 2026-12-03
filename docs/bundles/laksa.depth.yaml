@@ -1,0 +1,866 @@
+# ── laksa ───────────────────────────────────────────────────────────
+#
+# The second depth bundle, and the first one that is a real DELTA: the
+# live laksa row has no culture items, no venues, no lineages, no
+# ingredients, no journey beats and no movements. Everything below is
+# new.
+#
+# Every claim carries ONE source and the exact passage it comes from.
+# The locators are quoted verbatim from the captured source text and
+# were checked against the captures by grep before this file was
+# written.
+#
+# The origin question is left open on purpose. Four sources each state
+# a different origin claim and no source read here names a birthplace
+# (see the Gaps section of .work/research/laksa/source-sheet.md). A
+# bundle that picked one would be making an editorial finding that the
+# evidence does not make. What the sources DO support is the VARIANT
+# geography and the dated record, and that is what is written down.
+#
+# The sources are declared once here, in tier order. A claim may cite
+# only a source declared in this file or one already on the target
+# database.
+
+format_version: 1
+bundle_key: laksa.depth
+dish:
+  slug: laksa
+  name: Laksa
+
+sources:
+  - key: s01-jkkn-laksa-penang
+    id: 200b1e4c-5a69-5bf4-84a8-2ce656fe4a78
+    source_type: web
+    title: "JKKN Pemetaan Budaya — LAKSA PENANG"
+    url: "https://pemetaanbudaya.jkkn.gov.my/en/senibudaya/detail/910"
+    language: en
+    citation_text: "[s01-jkkn-laksa-penang] JKKN Pemetaan Budaya — LAKSA PENANG"
+    source_class: S1
+  - key: s02-jkkn-laksa-johor
+    id: 507095f3-de64-524f-b074-be68d7808a2f
+    source_type: web
+    title: "JKKN Pemetaan Budaya — LAKSA JOHOR"
+    url: "https://pemetaanbudaya.jkkn.gov.my/senibudaya/detail/1028"
+    language: ms
+    citation_text: "[s02-jkkn-laksa-johor] JKKN Pemetaan Budaya — LAKSA JOHOR"
+    source_class: S1
+  - key: s03-jkkn-laksa-sarawak
+    id: c7cfcd68-68e2-5d89-94ab-4353754688f1
+    source_type: web
+    title: "JKKN Pemetaan Budaya — LAKSA SARAWAK"
+    url: "https://pemetaanbudaya.jkkn.gov.my/senibudaya/detail/1065"
+    language: en
+    citation_text: "[s03-jkkn-laksa-sarawak] JKKN Pemetaan Budaya — LAKSA SARAWAK"
+    source_class: S1
+  - key: s04-roots-ich-070-laksa
+    id: 07e5f849-d489-5f28-b94a-81d2c7f8966b
+    source_type: web
+    title: "Laksa (ICH-070), National Heritage Board, Singapore"
+    url: "https://www.roots.gov.sg/ich-landing/ich/laksa"
+    language: en
+    citation_text: "[s04-roots-ich-070-laksa] Laksa (ICH-070), National Heritage Board, Singapore"
+    source_class: S1
+  - key: s05-roots-ich-048-peranakan
+    id: 57e983e5-2698-5379-a1f0-1c01b35f2298
+    source_type: web
+    title: "Peranakan Cuisine in Singapore (ICH-048), National Heritage Board, Singapore"
+    url: "https://www.roots.gov.sg/ich-landing/ich/peranakan-cuisine-in-singapore"
+    language: en
+    citation_text: "[s05-roots-ich-048-peranakan] Peranakan Cuisine in Singapore (ICH-048), National Heritage Board, Singapore"
+    source_class: S1
+  - key: s06-roots-street-hawkers
+    id: 063b1f59-b5a5-59a5-9797-abaecd8c797d
+    source_type: web
+    title: "Street Hawkers of Singapore's Past, National Heritage Board, Singapore"
+    url: "https://www.roots.gov.sg/stories-landing/stories/street-hawkers-of-singapores-past/story"
+    language: en
+    citation_text: "[s06-roots-street-hawkers] Street Hawkers of Singapore's Past, National Heritage Board, Singapore"
+    source_class: S1
+  - key: s08-ensiklopedia-makanan-sumatera
+    id: 8ca63858-522c-5726-87f6-1486b1b73252
+    source_type: web
+    title: "Ensiklopedia Makanan Tradisional Indonesia — Sumatera"
+    url: "https://repositori.kemendikdasmen.go.id/8306/1/ENSIKLOPEDI%20MAKANAN%20TRADISIONAL%20INDONESIA%20-%20SUMATERA.pdf"
+    language: id
+    citation_text: "[s08-ensiklopedia-makanan-sumatera] Ensiklopedia Makanan Tradisional Indonesia — Sumatera"
+    source_class: S1
+  - key: s09-prpm-dbp-kamus-laksa
+    id: 982eaa36-b5c9-511a-87c2-e7d75ae8c80e
+    source_type: web
+    title: "Carian Umum: laksa — Kamus Dewan / Kamus Pelajar, Dewan Bahasa dan Pustaka"
+    url: "https://prpm.dbp.gov.my/cari1?keyword=laksa"
+    language: ms
+    citation_text: "[s09-prpm-dbp-kamus-laksa] Carian Umum: laksa — Kamus Dewan / Kamus Pelajar"
+    source_class: S1
+  - key: s10-irhs-laksa-peranakan
+    id: 98c1551b-2a45-59e6-b499-a0dde0b160a8
+    source_type: web
+    title: "Acculturation of Peranakan Culture in the Diversity of Laksa Menu in Southeast Asia"
+    url: "https://scholarhub.ui.ac.id/irhs/vol7/iss2/18"
+    year: 2022
+    language: en
+    citation_text: "[s10-irhs-laksa-peranakan] Acculturation of Peranakan Culture in the Diversity of Laksa Menu in Southeast Asia"
+    source_class: S1
+  - key: s11-iseas-nhb-culinary-biographies
+    id: c0cfdd54-2e7f-5462-8701-abd7f0667407
+    source_type: web
+    title: "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)"
+    url: "https://www.iseas.edu.sg/wp-content/uploads/2021/02/NHB-HRG-024-Culinary-Biographies-Final-Report-20201018a.pdf"
+    year: 2020
+    language: en
+    citation_text: "[s11-iseas-nhb-culinary-biographies] Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)"
+    source_class: S1
+  - key: s12-kompas-mi-nusantara
+    id: 86769d0c-29d1-5c8e-bed6-db419261895c
+    source_type: web
+    title: "Sluuurps.. Nikmatnya Mi Nusantara"
+    url: "https://interaktif.kompas.id/baca/sluuurps-nikmatnya-mi-nusantara"
+    year: 2021
+    language: id
+    citation_text: "[s12-kompas-mi-nusantara] Sluuurps.. Nikmatnya Mi Nusantara"
+    source_class: S3
+  - key: s13-kumparan-laksa-penamaan
+    id: 0ec7d48c-6827-5223-a262-942c3cc7882b
+    source_type: web
+    title: "Laksa dan Teori Penamaannya"
+    url: "https://kumparan.com/ffinariyah/laksa-dan-teori-penamaannya-2326GIsAtc7"
+    language: id
+    citation_text: "[s13-kumparan-laksa-penamaan] Laksa dan Teori Penamaannya"
+    source_class: S3
+  - key: s14-thestar-johor-gazette
+    id: 4fd4148c-e495-5a0c-9417-a006233aafc6
+    source_type: web
+    title: "Johor To Gazette Laksa And Asam Pedas As Heritage Dishes"
+    url: "https://www.thestar.com.my/news/nation/2016/09/30/johor-to-gazette-laksa-and-asam-pedas-as-heritage-dishes"
+    year: 2016
+    language: en
+    citation_text: "[s14-thestar-johor-gazette] Johor To Gazette Laksa And Asam Pedas As Heritage Dishes"
+    source_class: S3
+  - key: s15-kosmo-laksa-johor
+    id: 4966faeb-d7b2-59cc-bcd6-e94819b5cbfb
+    source_type: web
+    title: "Keenakan 'terangkat' laksa Johor idea dari istana"
+    url: "https://www.kosmo.com.my/2021/07/04/keenakan-terangkat-laksa-johor-idea-dari-istana/"
+    year: 2021
+    language: ms
+    citation_text: "[s15-kosmo-laksa-johor] Keenakan 'terangkat' laksa Johor idea dari istana"
+    source_class: S3
+  - key: s16-rri-laksa-bogor-wbtb
+    id: 484f38e0-1325-56af-aadf-664e9e9ac597
+    source_type: web
+    title: "Laksa Bogor Resmi Menjadi Warisan Budaya Nasional"
+    url: "https://rri.co.id/bogor/kuliner/2913020/laksa-bogor-resmi-menjadi-warisan-budaya-nasional"
+    language: id
+    citation_text: "[s16-rri-laksa-bogor-wbtb] Laksa Bogor Resmi Menjadi Warisan Budaya Nasional"
+    source_class: S3
+  - key: s17-thai-khanom-jeen-nam-ya-phak-dai
+    id: d5f06833-6562-539b-b643-f36c7c07f356
+    source_type: web
+    title: "Khanom Jeen Nam Ya Phak Dai — Spicy Fish Curry with Rice Noodles from Southern Thailand"
+    url: "https://en.ahaan-thai.de/encyclopedia/k/khanom-jeen-nam-ya-phak-dai/"
+    language: en
+    citation_text: "[s17-thai-khanom-jeen-nam-ya-phak-dai] Khanom Jeen Nam Ya Phak Dai"
+    source_class: S5
+  - key: s18-thai-khanom-jeen-nam-ya
+    id: c293e153-0285-50f6-9ad1-9d94ceb9ba62
+    source_type: web
+    title: "Khanom Jeen Nam Ya"
+    url: "https://en.ahaan-thai.de/encyclopedia/k/khanom-jeen-nam-ya/"
+    language: en
+    citation_text: "[s18-thai-khanom-jeen-nam-ya] Khanom Jeen Nam Ya"
+    source_class: S5
+  - key: s19-trx-laksa-malaysia
+    id: 9ddf86cc-c4ce-5227-af7d-3d09315eb518
+    source_type: web
+    title: "Laksa: Malaysia's Diverse, Distinctive and Delicious Dish"
+    url: "https://city.trx.my/laksa-malaysias-diverse-distinctive-and-delicious-dish"
+    year: 2021
+    language: en
+    citation_text: "[s19-trx-laksa-malaysia] Laksa: Malaysia's Diverse, Distinctive and Delicious Dish"
+    source_class: S4
+  - key: s20-fmt-culinary-curiosities
+    id: b687f763-59bc-5f55-bdb2-2744f4db4412
+    source_type: web
+    title: "Culinary Curiosities: Where Did Laksa Come From?"
+    url: "https://www.freemalaysiatoday.com/category/highlight/2020/11/06/culinary-curiosities-where-did-laksa-come-from"
+    year: 2020
+    language: en
+    citation_text: "[s20-fmt-culinary-curiosities] Culinary Curiosities: Where Did Laksa Come From?"
+    source_class: S3
+  - key: s21-culturepaedia-dialect-groups
+    id: 02f683fd-3ffe-5c68-899e-4babd1abe49a
+    source_type: web
+    title: "Singaporean food that spans dialect groups, Culturepaedia"
+    url: "https://culturepaedia.singaporeccc.org.sg/popular-culture/singaporean-food-that-spans-dialect-groups"
+    language: en
+    citation_text: "[s21-culturepaedia-dialect-groups] Singaporean food that spans dialect groups"
+    source_class: S2
+  - key: s22-nlb-infopedia-laksa
+    id: dc06d102-5538-5d2f-8a6b-7580f5a6f4be
+    source_type: web
+    title: "Laksa, Infopedia, National Library Board, Singapore"
+    url: "https://www.nlb.gov.sg/main/article-detail?cmsuuid=6d5b6967-a680-4449-b3cc-91d03ab44dfd"
+    year: 2022
+    language: en
+    citation_text: "[s22-nlb-infopedia-laksa] Laksa, Infopedia, National Library Board, Singapore"
+    source_class: S2
+
+# ── the culture items ──────────────────────────────────────────────
+#
+# Each cites ONE source and gives the locator -- the exact passage --
+# so a reader can find the claim where it was made.
+#
+# The origin is NOT among them. Four sources state four different
+# origin claims, and the one item that would carry an origin would
+# have to pick one. The variant geography is documented, so that is
+# what the items carry.
+
+culture_items:
+  - key: laksa-singapore-lemah
+    kind: serving
+    place_label: "Singapore and southern Malaysia"
+    label: "The southern broth is lemak: coconut milk, not fish stock."
+    scope_note: "The northern fish-stock form is a different dish by the same name; this item does not claim the south is older."
+    evidence_kind: documented
+    confidence: documented
+    source: s05-roots-ich-048-peranakan
+    locator: "In Singapore and Southern Malaysia, the curry is lemak (creamy) as it contains santan (coconut milk), while the curry in Penang and Northern Malaysia is prepared with fish stock, tamarind and pineapple instead, giving it a sour taste."
+    source_language: en
+  - key: laksa-penang-noodle-choice
+    kind: serving
+    place_label: "Penang"
+    label: "Penang laksa's noodles may be wheat flour or rice flour."
+    scope_note: "The register does not say which is the older choice or when the other began."
+    evidence_kind: documented
+    confidence: documented
+    source: s01-jkkn-laksa-penang
+    locator: "Uniquely, Penang Laksa uses noodles made from either wheat flour or rice flour."
+    source_language: en
+  - key: laksa-penang-broth
+    kind: serving
+    place_label: "Penang"
+    label: "The Penang broth is built by boiling fish with salt and tamarind."
+    scope_note: "No quantities are given, and the form of the tamarind is not stated."
+    evidence_kind: documented
+    confidence: documented
+    source: s01-jkkn-laksa-penang
+    locator: "Boil the fish with salt and tamarind"
+    source_language: en
+  - key: laksa-johor-spaghetti
+    kind: serving
+    place_label: "Johor"
+    label: "Johor laksa is the variant that uses spaghetti."
+    scope_note: "The register does not date the change; its own account of the Italian visit conflicts with the date in s19."
+    evidence_kind: documented
+    confidence: documented
+    source: s02-jkkn-laksa-johor
+    locator: "Laksa Johor merupakan hidangan tradisional dari negeri Johor, Malaysia, yang unik kerana menggunakan spageti sebagai mi"
+    source_language: ms
+  - key: laksa-johor-abu-bakar-1885
+    kind: naming
+    place_label: "Johor"
+    label: "The Johor register dates the palace's Italian visit to 1885."
+    scope_note: "The register cites no primary document for the date, and s19 gives 1866 for the same visit."
+    evidence_kind: reported_account
+    confidence: possible
+    source: s02-jkkn-laksa-johor
+    locator: "Semasa lawatan baginda ke Eropah, khususnya Itali, pada tahun 1885"
+    source_language: ms
+  - key: laksa-sarawak-vermicelli
+    kind: serving
+    place_label: "Sarawak"
+    label: "Sarawak laksa is eaten with thin vermicelli rather than the thick noodle."
+    scope_note: "The source does not explain the shift from thick rice noodles to bihun."
+    evidence_kind: documented
+    confidence: documented
+    source: s19-trx-laksa-malaysia
+    locator: "Instead of the thicker rice noodles, the Sarawak laksa is eaten with thin vermicelli noodles, or bihun, together with shredded omelette, shredded chicken, blanched prawns, and lime."
+    source_language: en
+  - key: laksa-sarawak-broth
+    kind: serving
+    place_label: "Sarawak"
+    label: "The Sarawak broth mixes sambal belacan, coconut milk and tamarind juice."
+    scope_note: "The source does not say whether the tamarind is juice or extract."
+    evidence_kind: documented
+    confidence: documented
+    source: s03-jkkn-laksa-sarawak
+    locator: "The broth is made from a mixture of sambal belacan, coconut milk, tamarind juice, garlic, galangal, and lemongrass."
+    source_language: en
+  - key: laksa-perlis-eel-broth
+    kind: serving
+    place_label: "Perlis"
+    label: "Perlis laksa has a fish and eel broth, eaten with charred glutinous rice."
+    scope_note: "No eel species is named."
+    evidence_kind: documented
+    confidence: documented
+    source: s19-trx-laksa-malaysia
+    locator: "The Perlis laksa is more interesting; featuring a fish and eel-based broth, and eaten with charred glutinous rice with spicy coconut and shrimp filling (pulut udang ) in addition to the conventional rice noodles."
+    source_language: en
+  - key: laksa-terengganu-kuah-mentah
+    kind: serving
+    place_label: "Terengganu"
+    label: "Terengganu's kuah mentah laksa is a Hari Raya dish."
+    scope_note: "The name means laksa in uncooked sauce; the composition is given in the same paragraph."
+    evidence_kind: documented
+    confidence: documented
+    source: s19-trx-laksa-malaysia
+    locator: "In Terengganu, the laksa kuah mentah (literally, laksa in uncooked sauce) is considered a Hari Raya delicacy."
+    source_language: en
+  - key: laksa-kelantan-laksam
+    kind: naming
+    place_label: "Kelantan"
+    label: "Kelantan calls its variant laksam, a blend of laksa and asam."
+    scope_note: "The portmanteau is not dated."
+    evidence_kind: documented
+    confidence: documented
+    source: s19-trx-laksa-malaysia
+    locator: "Kelantan’s laksam (a portmanteau of laksa and asam , indicating its tangy taste)"
+    source_language: en
+  - key: laksa-name-no-consensus
+    kind: naming
+    label: "No consensus exists on the origin of the name."
+    scope_note: "A single publication's summary of a dispute, not an adjudication of it."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s19-trx-laksa-malaysia
+    locator: "To date, there is no consensus on its origins or whether the word ‘laksa’ refers to the noodle or its soup or sauce."
+    source_language: en
+  - key: laksa-name-dictionary
+    kind: naming
+    label: "The Malay dictionary gives laksa both as the numeral ten thousand and as a rice-flour noodle."
+    scope_note: "The lexical record does not connect the numeral sense to the dish."
+    evidence_kind: documented
+    confidence: documented
+    source: s09-prpm-dbp-kamus-laksa
+    locator: "Definisi : 1. adunan tepung beras yg bentuknya spt mi tetapi berwarna putih;"
+    source_language: ms
+  - key: laksa-name-dictionary-variants
+    kind: naming
+    label: "The dictionary lists the recognised variants as asam, Kedah, Johor and lemak."
+    scope_note: "A list of labels; it does not define each one."
+    evidence_kind: documented
+    confidence: documented
+    source: s09-prpm-dbp-kamus-laksa
+    locator: "jenis-jenisnya: ~ asam; ~ Kedah; ~ Johor; ~ lemak."
+    source_language: ms
+  - key: laksa-singapore-gravy-paste
+    kind: serving
+    place_label: "Singapore"
+    label: "The Singapore gravy rests on a spice paste of laksa leaves, lemongrass and candlenuts."
+    scope_note: "The source does not distinguish which component is optional in practice."
+    evidence_kind: documented
+    confidence: documented
+    source: s22-nlb-infopedia-laksa
+    locator: "The base of the laksa gravy is the spice paste, which is made from the essential ingredient laksa leaves (*Persicaria odorata (Lour.) Sojak or Polygonum odoratum Lour.*), lemongrass, galangal, candlenuts, turmeric, shallots, [chillies](https://www.nlb.gov.sg/main/article-detail?cmsuuid=9fd93d87-dc99-44b4-8b2d-336ab917c0a1), garlic and [belacan](https://www.nlb.gov.sg/main/article-detail?cmsuuid=146f9837-0235-4f66-a847-2a6e2178b9df) (dried prawn paste and dried shrimps)."
+    source_language: en
+  - key: laksa-siglap-toppings
+    kind: serving
+    place_label: "Siglap, Singapore"
+    label: "Siglap laksa is served with cucumber and beansprouts, not the prawns and fishcake of the mainstream."
+    scope_note: "The article cites a blog recipe for this variant."
+    evidence_kind: documented
+    confidence: documented
+    source: s22-nlb-infopedia-laksa
+    locator: "Siglap laksa is accompanied by cucumber and beansprouts, rather than the prawns, cockles or fishcakes common in Singapore laksa."
+    source_language: en
+  - key: laksa-singapore-core
+    kind: meaning
+    place_label: "Singapore"
+    label: "The Singapore core is coconut milk, dried shrimp, fishcake and prawns."
+    scope_note: "The register describes Singapore only, and does not enumerate the other regions."
+    evidence_kind: documented
+    confidence: documented
+    source: s04-roots-ich-070-laksa
+    locator: "At its core, laksa is a spicy soup comprising the base ingredients of coconut milk, dried shrimp, fishcake, and prawns."
+    source_language: en
+  - key: laksa-no-single-origin
+    kind: meaning
+    label: "No single region of Southeast Asia can be named as where laksa first appeared."
+    scope_note: "A scholarly position of irreconcilable plurality, not an origin finding."
+    evidence_kind: scholarly_interpretation
+    confidence: documented
+    source: s10-irhs-laksa-peranakan
+    locator: "It cannot be said which region in Southeast Asia is where Laksa first appeared because each Laksa has its own characteristics."
+    source_language: en
+  - key: laksa-classified-by-soup
+    kind: meaning
+    label: "Laksa types are classified by the soup used in the recipe."
+    scope_note: "The study does not use Gustale's own lineage vocabulary."
+    evidence_kind: scholarly_interpretation
+    confidence: documented
+    source: s10-irhs-laksa-peranakan
+    locator: "Types of Laksa are generally classified based on the soup used in the recipe"
+    source_language: en
+  - key: laksa-indonesia-coconut-commonest
+    kind: meaning
+    place_label: "Indonesia"
+    label: "In Indonesia the commonest laksa uses a coconut-milk soup."
+    scope_note: "A generalisation over Indonesia; regional exceptions are given in the same article."
+    evidence_kind: scholarly_interpretation
+    confidence: documented
+    source: s10-irhs-laksa-peranakan
+    locator: "In Indonesia, the most common variant of Laksa is Laksa with coconut milk-based soup."
+    source_language: en
+  - key: laksa-riau-penyengat
+    kind: meaning
+    place_label: "Pulau Penyengat, Riau"
+    label: "The Indonesian heritage inventory records laksa as an inherited Malay food of Pulau Penyengat."
+    scope_note: "The entry's start date is unknown; only the Riau entry of a 344-page inventory was read."
+    evidence_kind: documented
+    confidence: documented
+    source: s08-ensiklopedia-makanan-sumatera
+    locator: "melayu yang tinggal di Pulau (Oesa) Penyengat"
+    source_language: id
+  - key: laksa-bogor-national-heritage
+    kind: occasion
+    place_label: "Bogor, West Java"
+    label: "Laksa Bogor was gazetted as Indonesian national intangible cultural heritage."
+    scope_note: "The WBTb legal record itself was not read; this is the announcement."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s16-rri-laksa-bogor-wbtb
+    locator: "Kementerian Kebudayaan Republik Indonesia mengumumkan hasil penetapan WBTb Indonesia termin ketiga"
+    source_language: id
+  - key: laksa-johor-gazette-intent
+    kind: occasion
+    place_label: "Johor"
+    label: "Johor's heritage committee said the state would gazette laksa and asam pedas."
+    scope_note: "The intention as reported; the gazette itself was not retrieved."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s14-thestar-johor-gazette
+    locator: "State Youth, Sports, Culture and Heritage committee chairman Datuk Zulkurnain Kamisan said the state government had agreed to gazette the two dishes."
+    source_language: en
+  - key: laksa-johor-origin-unresolved
+    kind: meaning
+    place_label: "Johor"
+    label: "Johor's heritage foundation says the origin of Johor laksa is unresolved."
+    scope_note: "Several theories exist and none is adjudicated; the palace story is one of them."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s15-kosmo-laksa-johor
+    locator: "Menjelaskan mengenai sejarah laksa Johor itu, Pengarah Yayasan Warisan Johor, Sharil Nizam Abdul Rahim berkata"
+    source_language: ms
+  - key: laksa-johor-palace-story
+    kind: making
+    place_label: "Johor"
+    label: "The palace story has the Sultan finding spaghetti bolognese in Italy."
+    scope_note: "A legend as told by a heritage foundation; no year is given, and the date conflicts across sources."
+    evidence_kind: reported_account
+    confidence: possible
+    source: s15-kosmo-laksa-johor
+    locator: "Tuanku Sultan Abu Bakar berangkat ke Itali dan menemukan makanan yang menggunakan spageti iaitu spageti bolognese."
+    source_language: ms
+  - key: laksa-1912-first-mention
+    kind: occasion
+    place_label: "Singapore"
+    label: "A 1912 newspaper first mentions laksa as a street-hawker dish of vermicelli and black fungus."
+    scope_note: "The report's framing of its own newspaper search, not proof of the dish's first appearance."
+    evidence_kind: primary_record
+    confidence: documented
+    source: s11-iseas-nhb-culinary-biographies
+    locator: "A dish called laksa—which includes vermicelli and black fungus—is first mentioned in local newspapers as a “familiar” street hawker dish beloved by Chinese coolies and Straits schoolboys alike."
+    source_language: en
+  - key: laksa-1920s-noodle-sense
+    kind: occasion
+    place_label: "Singapore"
+    label: "By the 1920s laksa also denoted a Chinese-manufactured rice-flour noodle."
+    scope_note: "The report notes the word's shifting referent, so a 1912 mention need not be the soup."
+    evidence_kind: primary_record
+    confidence: documented
+    source: s11-iseas-nhb-culinary-biographies
+    locator: "The name “laksa” is also widely referred to a type of rice-flour noodles, typically manufactured by Chinese people. Western observers likened it to macaroni or Italian pasta."
+    source_language: en
+  - key: laksa-1926-lim-boon-keng
+    kind: naming
+    place_label: "Singapore"
+    label: "Lim Boon Keng called laksa a famous Chinese dish in a 1926 lecture."
+    scope_note: "A quoted public characterisation used as a metaphor, not an origin claim."
+    evidence_kind: primary_record
+    confidence: documented
+    source: s11-iseas-nhb-culinary-biographies
+    locator: "While delivering a lecture to the Chinese Christian Association, Lim Boon Keng uses laksa as a metaphor to describe how “mixed” the social life of Singapore was. He also describes laksa as a “famous Chinese dish”."
+    source_language: en
+  - key: laksa-1948-malay-concoction
+    kind: naming
+    place_label: "Singapore"
+    label: "The Malaya Tribune described laksa as a Malay concoction in 1948."
+    scope_note: "Shows how the dish's national label shifted; it does not settle origin."
+    evidence_kind: primary_record
+    confidence: documented
+    source: s11-iseas-nhb-culinary-biographies
+    locator: "The Malaya Tribune describes laksa as a “Malay concoction”."
+    source_language: en
+  - key: laksa-1950s-penang-rivalry
+    kind: occasion
+    place_label: "Penang and Singapore"
+    label: "By the 1950s Malayan newspapers began pitting Penang laksa against Singapore laksa."
+    scope_note: "The report names neither the papers nor the dates within the decade."
+    evidence_kind: primary_record
+    confidence: documented
+    source: s11-iseas-nhb-culinary-biographies
+    locator: "Newspaper journalists in Malaya begin to make comparisons between laksa in Penang and Singapore, sparking a decades-long rivalry."
+    source_language: en
+  - key: laksa-1951-london-students
+    kind: occasion
+    place_label: "London"
+    label: "A 1951 Straits Times item lists laksa among Malayan students' foods."
+    scope_note: "A London-student context, not a recipe and not an origin."
+    evidence_kind: primary_record
+    confidence: documented
+    source: s11-iseas-nhb-culinary-biographies
+    locator: "Laksa is produced by another out of vermicelli, roti babi out of bread, eggs, mackerel and tamarind and minced beef, onions and garlic. (ST, 16 Dec 1951)"
+    source_language: en
+  - key: laksa-1931-hawker-death
+    kind: occasion
+    place_label: "Duxton Road, Singapore"
+    label: "A laksa hawker named Ng Chen died on 23 January 1931."
+    scope_note: "The article relies on the official 1931 hawker committee report, which was not retrieved."
+    evidence_kind: archival_record
+    confidence: documented
+    source: s06-roots-street-hawkers
+    locator: "On January 23, 1931, twenty-five year old Ng Chen committed suicide. He was a laksa hawker living in Duxton Road."
+    source_language: en
+  - key: laksa-janggut-teaches-chwee-seng
+    kind: making
+    place_label: "Singapore"
+    label: "Ng Juat Swee taught his brother Ng Chwee Seng to make laksa."
+    scope_note: "A transmission inside Singapore; the source does not say where Janggut learned the dish."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s21-culturepaedia-dialect-groups
+    locator: "Janggut later taught his brother Ng Chwee Seng how to make laksa."
+    source_language: en
+  - key: laksa-katong-short-noodles
+    kind: serving
+    place_label: "Katong, Singapore"
+    label: "Katong laksa cuts its noodles short so they can be eaten with a spoon."
+    scope_note: "The source hedges the account itself with 'supposedly'."
+    evidence_kind: reported_account
+    confidence: possible
+    source: s21-culturepaedia-dialect-groups
+    locator: "As an unlicensed hawker, Janggut supposedly started this practice “so that customers could eat quickly in the event that the enforcement officer came along”."
+    source_language: en
+  - key: laksa-sungei-road-1956
+    kind: occasion
+    place_label: "Sungei Road, Singapore"
+    label: "A Sungei Road laksa stall founded in 1956 used fresh coconut milk without condensed milk."
+    scope_note: "The origin date is reported; the article cites a 2010 Business Times piece."
+    evidence_kind: reported_account
+    confidence: possible
+    source: s22-nlb-infopedia-laksa
+    locator: "one that reportedly started along Sungei Road in 1956 was founded by Wong Yew Hwa, whose stall eventually relocated to the junction of Jalan Berseh and Townsend Road. Unlike other hawkers in the area, Wong uses fresh coconut milk without any condensed milk to create a lighter gravy."
+    source_language: en
+  - key: laksa-singapore-uncertain-origin
+    kind: meaning
+    place_label: "Singapore"
+    label: "Singapore's national register gives the origin as uncertain, possibly Peranakan or Straits Chinese."
+    scope_note: "Explicitly uncertain; no date, place or cook is named."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s22-nlb-infopedia-laksa
+    locator: "The origin of this noodle dish as is known in Singapore is uncertain. It might possibly be a creation by the [Peranakans](https://www.nlb.gov.sg/main/article-detail?cmsuuid=1138ea9d-9dbe-4f09-9fef-ba2c7105eb91) or Straits Chinese, who have mixed Chinese and Malay/Indonesian heritage, given the inclusion of rice noodles, which is used by the Chinese, and spice paste by the Malays."
+    source_language: en
+  - key: laksa-penang-15th-century
+    kind: making
+    place_label: "Malaya"
+    label: "The Penang register believes traders brought laksa to Malaya around the 15th century."
+    scope_note: "The register's own belief, in a 'it is believed to have been' framing; it cites no primary record."
+    evidence_kind: reported_account
+    confidence: possible
+    source: s01-jkkn-laksa-penang
+    locator: "It is believed to have been brought to Malaya by traders around the 15th century, and the dish began to adapt to Malay society through the intermarriage of Chinese men and Malay women."
+    source_language: en
+  - key: laksa-plain-broth-then-adapted
+    kind: making
+    place_label: "Malaya"
+    label: "The register says the noodles were first eaten with plain broth, then adapted after Chinese traders married Malay women."
+    scope_note: "The register's own account; it presumes a prior dish and names no cook or date."
+    evidence_kind: reported_account
+    confidence: possible
+    source: s01-jkkn-laksa-penang
+    locator: "however, when Chinese traders first introduced this dish, laksa noodles were eaten with plain broth. It was when Malay women became the wives of these traders that laksa was modified to suit local tastes."
+    source_language: en
+  - key: laksa-malacca-15th-century
+    kind: making
+    place_label: "Malacca"
+    label: "The Singapore register links laksa to Chinese immigrants arriving in Malacca in the 15th century."
+    scope_note: "It dates the migration, not the dish."
+    evidence_kind: reported_account
+    confidence: possible
+    source: s04-roots-ich-070-laksa
+    locator: "Chinese immigrants, who arrived in Malacca in the 15 th century"
+    source_language: en
+  - key: laksa-biluluk-1391
+    kind: occasion
+    label: "A 1391 charter is reported to contain the word hanglaksa."
+    scope_note: "The inscription itself was not read, and the reported gloss points to a vermicelli maker, not the soup."
+    evidence_kind: reported_account
+    confidence: possible
+    source: s12-kompas-mi-nusantara
+    locator: "Berawal dari kata hanglaksa yang ditemukan di Piagam Biluluk pada 1391. Hanglaksa artinya pembuat bihun."
+    source_language: id
+  - key: laksa-thai-analogue-pak-dai
+    kind: meaning
+    place_label: "Southern Thailand"
+    label: "Khanom jeen nam ya phak dai is a rice-noodle fish curry on a turmeric and lemongrass paste."
+    scope_note: "An analogue only: the source makes no claim of descent from, or identity with, laksa."
+    evidence_kind: documented
+    confidence: possible
+    source: s17-thai-khanom-jeen-nam-ya-phak-dai
+    locator: "based on the southern Thai curry paste Krueang Gaeng Pak Dai with turmeric, lemongrass, galangal, and chilis, and contains pounded fish."
+    source_language: en
+  - key: laksa-thai-analogue-nam-ya
+    kind: meaning
+    place_label: "Southern Thailand"
+    label: "A second southern Thai form, khanom jeen nam ya, exists without coconut milk."
+    scope_note: "A food-blog encyclopedia; it supports the analogue's existence, not a lineage claim."
+    evidence_kind: documented
+    confidence: possible
+    source: s18-thai-khanom-jeen-nam-ya
+    locator: "Khanom Jeen Nam Ya"
+    source_language: en
+
+# ── the venues ─────────────────────────────────────────────────────
+#
+# Two places where the dish is documented as eaten and sold. Both are
+# Singapore hawker stalls whose dates come from the sources themselves.
+
+venues:
+  - key: laksa-marine-parade-1963
+    name: "Marine Parade Laksa"
+    place_label: "49 East Coast Road, Singapore"
+    role: early_recorded
+    years_label: "from 1963, the earliest documented laksa stall"
+    status: "operating"
+    status_source: s21-culturepaedia-dialect-groups
+    source: s21-culturepaedia-dialect-groups
+    locator: "The duo set up Marine Parade Laksa at 49 East Coast Road in 1963; Chwee Seng and his family continued the business after Janggut died in 1986."
+  - key: laksa-sungei-road-1956
+    name: "Wong Yew Hwa's laksa stall"
+    place_label: "Sungei Road, Singapore"
+    role: long_standing
+    years_label: "from 1956, a long-standing stall later relocated"
+    status: "relocated"
+    status_source: s22-nlb-infopedia-laksa
+    source: s22-nlb-infopedia-laksa
+    locator: "one that reportedly started along Sungei Road in 1956 was founded by Wong Yew Hwa, whose stall eventually relocated to the junction of Jalan Berseh and Townsend Road."
+
+# ── the lineages ───────────────────────────────────────────────────
+#
+# The `noodle-soup` link is documented: a scholarly source classifies
+# laksa types by the soup used in the recipe, and the Singapore and
+# Malaysian registers both call the dish a noodle soup.
+#
+# `curry-spiced-stew` is NOT claimed. The coconut-milk forms are
+# curry-based, but the northern fish-stock and tamarind forms are not,
+# and no source read here classifies laksa against that family. A
+# bundle that claimed it would be making an editorial finding.
+
+lineages:
+  - key: laksa-noodle-soup
+    lineage: noodle-soup
+    role: cousin
+    confidence_level: documented
+    sort_order: 1
+    changed_elements:
+      - "ingredient"
+      - "spice_profile"
+    explanation: "Laksa is a noodle dish whose types are distinguished by the soup they carry, and the coconut-milk and fish-stock forms sit in different regional traditions."
+  - key: laksa-peranakan-cuisine
+    lineage: curry-spiced-stew
+    role: uncertain
+    confidence_level: possible
+    sort_order: 2
+    changed_elements:
+      - "spice_profile"
+    explanation: "The Singapore and Malaysian registers describe the southern laksa as a curry containing coconut milk and a spice paste, which is the shape a curry-spiced stew takes. The northern fish-stock forms are not curry-based, so this is recorded as a possible influence rather than a classification."
+
+# ── the ingredients ────────────────────────────────────────────────
+#
+# Only ingredients already in the platform's catalogue. The catalogue
+# is closed, so a material with no slug cannot be linked here.
+
+ingredients:
+  - key: laksa-coconut-milk
+    ingredient: coconut-milk
+    position: 1
+    quantity: "a coconut's worth"
+    is_optional: false
+    preparation_note: "Fresh coconut milk gives the southern gravy its body; the Singapore forms differ over whether condensed milk is added."
+  - key: laksa-tamarind
+    ingredient: tamarind
+    position: 2
+    is_optional: false
+    preparation_note: "Tamarind juice or paste gives the northern and Sarawak broths their sourness."
+  - key: laksa-fish-sauce
+    ingredient: fish-sauce
+    position: 3
+    is_optional: true
+    preparation_note: "Seasoning rather than a defining component; the sources name salt instead in the Penang broth."
+  - key: laksa-tomato-paste
+    ingredient: tomato-paste
+    position: 4
+    is_optional: true
+    preparation_note: "Appears in the curry-based gravies as a colouring; the Penang register does not name it."
+
+# ── the ingredient categories ──────────────────────────────────────
+#
+# Only LEAF categories, and only ones the catalogue already holds. A
+# parent category would be a row the reader cannot place.
+
+ingredient_categories:
+  - key: laksa-cat-noodle
+    category: noodle
+    provenance: preparation
+    status: active
+  - key: laksa-cat-herb
+    category: herb
+    provenance: preparation
+    status: active
+  - key: laksa-cat-aromatic-base
+    category: aromatic-base
+    provenance: preparation
+    status: active
+  - key: laksa-cat-shrimp
+    category: shrimp
+    provenance: preparation
+    status: active
+  - key: laksa-cat-paste
+    category: paste
+    provenance: preparation
+    status: active
+  - key: laksa-cat-fish
+    category: fish
+    provenance: preparation
+    status: active
+  - key: laksa-cat-chili
+    category: chili
+    provenance: preparation
+    status: active
+  - key: laksa-cat-spice
+    category: spice
+    provenance: preparation
+    status: active
+
+# ── the journey beats ──────────────────────────────────────────────
+#
+# The dated spine. Every beat is a place and a moment, with the
+# evidence kind that says what kind of thing it is -- a newspaper
+# record, an archival record, a reported account, a scholarly reading.
+#
+# There is no beat for the dish's ORIGIN, because no source read here
+# names one. The 15th-century and 1391 claims are recorded as
+# culture items with their hedging intact, not as a beat on a map,
+# because a beat asserts that something happened HERE.
+
+journey_beats:
+  - key: sg-first-mention
+    place_name: "Singapore"
+    lat: 1.3521
+    lng: 103.8198
+    year_approx: 1912
+    label: "First newspaper mention"
+    title: "Laksa appears in the Singapore press"
+    confidence: documented
+    source: s11-iseas-nhb-culinary-biographies
+    locator: "A dish called laksa—which includes vermicelli and black fungus—is first mentioned in local newspapers as a “familiar” street hawker dish beloved by Chinese coolies and Straits schoolboys alike."
+    date_precision: exact
+    date_label: "1912"
+    evidence_kind: primary_record
+    place_role: attestation
+    scope_note: "The report's framing of its own newspaper search, not proof of the dish's first appearance."
+  - key: sg-malay-concoction
+    place_name: "Singapore"
+    lat: 1.3521
+    lng: 103.8198
+    year_approx: 1948
+    label: "Called a Malay concoction"
+    title: "The Malaya Tribune names the dish"
+    confidence: documented
+    source: s11-iseas-nhb-culinary-biographies
+    locator: "The Malaya Tribune describes laksa as a “Malay concoction”."
+    date_precision: exact
+    date_label: "1948"
+    evidence_kind: primary_record
+    place_role: circulation
+    scope_note: "Shows how the dish's national label shifted; it does not settle origin."
+  - key: sg-penang-rivalry
+    place_name: "Singapore"
+    lat: 1.3521
+    lng: 103.8198
+    year_approx: 1950
+    label: "Penang against Singapore"
+    title: "The rivalry begins in the press"
+    confidence: documented
+    source: s11-iseas-nhb-culinary-biographies
+    locator: "Newspaper journalists in Malaya begin to make comparisons between laksa in Penang and Singapore, sparking a decades-long rivalry."
+    date_precision: decade
+    date_label: "1950s"
+    evidence_kind: primary_record
+    place_role: regional_identity
+    scope_note: "The report names neither the papers nor the dates within the decade."
+  - key: sg-janggut-teaches
+    place_name: "Singapore"
+    lat: 1.3521
+    lng: 103.8198
+    year_approx: 1940
+    label: "Janggut teaches his brother"
+    title: "A recipe taught within a family"
+    confidence: documented
+    source: s21-culturepaedia-dialect-groups
+    locator: "Janggut later taught his brother Ng Chwee Seng how to make laksa."
+    date_precision: decade
+    date_label: "1940s"
+    evidence_kind: reported_account
+    place_role: circulation
+    scope_note: "The source does not say where Janggut learned the dish himself."
+  - key: sg-marine-parade-1963
+    place_name: "Marine Parade, Singapore"
+    lat: 1.3007
+    lng: 103.9014
+    year_approx: 1963
+    label: "Marine Parade Laksa opens"
+    title: "49 East Coast Road"
+    confidence: documented
+    source: s21-culturepaedia-dialect-groups
+    locator: "The duo set up Marine Parade Laksa at 49 East Coast Road in 1963; Chwee Seng and his family continued the business after Janggut died in 1986."
+    date_precision: exact
+    date_label: "1963"
+    evidence_kind: reported_account
+    place_role: reception
+    scope_note: "The stall's own record; the source does not date the recipe's arrival."
+  - key: sg-sungei-road-1956
+    place_name: "Sungei Road, Singapore"
+    lat: 1.2804
+    lng: 103.8439
+    year_approx: 1956
+    label: "A stall on Sungei Road"
+    title: "Wong Yew Hwa's laksa"
+    confidence: possible
+    source: s22-nlb-infopedia-laksa
+    locator: "one that reportedly started along Sungei Road in 1956 was founded by Wong Yew Hwa, whose stall eventually relocated to the junction of Jalan Berseh and Townsend Road. Unlike other hawkers in the area, Wong uses fresh coconut milk without any condensed milk to create a lighter gravy."
+    date_precision: exact
+    date_label: "1956"
+    evidence_kind: reported_account
+    place_role: reception
+    scope_note: "The origin date is reported, not independently verified here."
+
+# ── the journey movements ──────────────────────────────────────────
+#
+# A movement joins two beats. There is ONE, and it is a transmission
+# that a source actually states: a man teaching his brother, who then
+# opened a stall.
+#
+# There is NO movement for the dish's spread across Southeast Asia.
+# The 15th-century and 1391 claims are origin STORIES, and no source
+# read here states a movement of laksa from one place to another --
+# so a movement between places would be invented.
+
+journey_movements:
+  - key: sg-janggut-to-chwee-seng
+    from: sg-janggut-teaches
+    to: sg-marine-parade-1963
+    label: "The recipe passes to a brother, who opens a stall"
+    confidence: documented
+    source: s21-culturepaedia-dialect-groups

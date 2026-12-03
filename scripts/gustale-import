@@ -63,16 +63,24 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
 
 import db_guard  # noqa: E402
+import bundle_duplication  # noqa: E402
 
 from bundle import BundleError, DepthBundle, load_bundle, uuid5, SOURCE_UUID_NAMESPACE  # noqa: E402
 from bundle_plan import PlanError, diff_table, summarise  # noqa: E402
 from bundle_diff import (  # noqa: E402
     CULTURE_ITEM_TRANSLATIONS,
     CULTURE_ITEMS,
+    INGREDIENT_CATEGORIES,
+    INGREDIENTS,
+    JOURNEY_BEATS,
+    JOURNEY_MOVEMENTS,
+    LINEAGES,
     SOURCES,
     VENUE_TRANSLATIONS,
     VENUES,
     Diff,
+    DEFAULT_NONE,
+    default_for,
 )
 
 #: The source tiers that may CARRY a claim on their own.
@@ -122,15 +130,20 @@ def check_schema_agreement(conn: Any) -> None:
     pending. This check moves that failure to the front, where it
     costs nothing.
     """
-    from bundle_diff import (
-        CULTURE_ITEMS, CULTURE_ITEM_TRANSLATIONS, SOURCES, VENUES,
-        VENUE_TRANSLATIONS, check_specs_against_catalog,
-    )
+    from bundle_diff import ALL_SPECS, check_specs_against_catalog
 
-    tables = [CULTURE_ITEMS, VENUES, CULTURE_ITEM_TRANSLATIONS,
-              VENUE_TRANSLATIONS, SOURCES]
+    #
+    # The catalog is built from the SAME registry the check reads, so
+    # a table that is a spec is a table the catalog covers. When the
+    # two lists were separate -- the catalog naming five tables and
+    # the check reading ten -- every spec outside the catalog was
+    # reported as "not in the catalog", and the importer refused every
+    # bundle over a mismatch that was in ITS OWN code.
+    #
+    # A table the spec needs but the database does not have is a real
+    # problem, and it is reported below.
     catalog: dict[str, set[str]] = {}
-    for spec in tables:
+    for spec in ALL_SPECS:
         rows = conn.query(
             """
             SELECT column_name FROM information_schema.columns
@@ -154,6 +167,26 @@ def check_schema_agreement(conn: Any) -> None:
         )
 
 
+def _claims_with_sources(bundle: DepthBundle) -> list[tuple[str, list[tuple[str, str]]]]:
+    """Every claim in the bundle, with the source key it cites.
+
+    Each entry is a KIND -- "culture item", "venue", "journey beat"
+    -- and the (key, source key) pairs of that kind's claims.
+
+    The kinds are read off the bundle's own blocks, so a block that
+    is added later is covered without this list being edited: a
+    block that carries claims is one whose rows name a source.
+    """
+    out: list[tuple[str, list[tuple[str, str]]]] = []
+    out.append(("culture item", [(c.key, c.source) for c in bundle.culture_items]))
+    out.append(("venue", [(v.key, v.source) for v in bundle.venues]))
+    out.append(("journey beat", [(b.key, b.source) for b in bundle.journey_beats]))
+    out.append(
+        ("journey movement", [(m.key, m.source) for m in bundle.journey_movements])
+    )
+    return out
+
+
 def check_source_tiers(bundle: DepthBundle, conn: Any) -> None:
     """A claim may only cite a source of a USABLE tier.
 
@@ -167,34 +200,30 @@ def check_source_tiers(bundle: DepthBundle, conn: Any) -> None:
     elsewhere, and a bundle that could set it could promote its own
     evidence.
     """
-    for item in bundle.culture_items:
-        src = bundle.source_by_key(item.source)
-        if src is None:
-            continue
-        tier = _existing_tier(conn, src.id)
-        if tier is None and src.source_class is not None:
-            tier = src.source_class
-        if tier in CORROBORATING_TIERS:
-            die(
-                f"the culture item {item.key!r} cites the source {item.source!r}, "
-                f"whose tier is {tier}. A tier of {tier} may corroborate a claim "
-                f"but may not carry one on its own. Find a better source, or "
-                f"record this claim as a corroboration of another source's claim."
-            )
-
-    for venue in bundle.venues:
-        src = bundle.source_by_key(venue.source)
-        if src is None:
-            continue
-        tier = _existing_tier(conn, src.id)
-        if tier is None and src.source_class is not None:
-            tier = src.source_class
-        if tier in CORROBORATING_TIERS:
-            die(
-                f"the venue {venue.key!r} cites the source {venue.source!r}, "
-                f"whose tier is {tier}. A tier of {tier} may corroborate a claim "
-                f"but may not carry one on its own."
-            )
+    # Every claim in the bundle is checked, not only the first two
+    # kinds of it.
+    #
+    # The rule is about CLAIMS, not about tables: a journey beat, a
+    # movement, a lineage and an ingredient are all claims, and all
+    # of them are held to the same rule. Checking only the culture
+    # items and the venues would let an S6 -- Wikipedia -- carry a
+    # journey claim on its own, which is exactly what the rule
+    # exists to prevent.
+    for kind, claims in _claims_with_sources(bundle):
+        for key, source_key in claims:
+            src = bundle.source_by_key(source_key)
+            if src is None:
+                continue
+            tier = _existing_tier(conn, src.id)
+            if tier is None and src.source_class is not None:
+                tier = src.source_class
+            if tier in CORROBORATING_TIERS:
+                die(
+                    f"the {kind} {key!r} cites the source {source_key!r}, "
+                    f"whose tier is {tier}. A tier of {tier} may corroborate a claim "
+                    f"but may not carry one on its own. Find a better source, or "
+                    f"record this claim as a corroboration of another source's claim."
+                )
 
 
 def _existing_tier(conn: Any, source_id: str) -> str | None:
@@ -228,8 +257,9 @@ def check_bundle_sameness(bundle: DepthBundle) -> None:
     claim, not a licence to repeat it.
 
     The catalogue comparison still runs. It answers a different
-    question: "does this text collide with ANOTHER PAGE's text?"
-    This one answers "does this bundle say the same thing twice?".
+    question: "does this text follow the SAME TEMPLATE as the other
+    pages?". This one answers "does this bundle say the same thing
+    twice?".
     """
     groups: dict[str, list[str]] = {}
     for item in bundle.culture_items:
@@ -343,6 +373,96 @@ def check_editorial_sameness(bundle: DepthBundle, conn: Any) -> None:
             )
 
 
+def check_text_duplication(bundle: DepthBundle) -> None:
+    """A claim may not COPY a published page's text.
+
+    This is a DIFFERENT question from the sameness check, and the
+    sameness check cannot answer it. The sameness check finds pages
+    that follow ONE TEMPLATE: it compares sentence SHAPES and errors
+    when a frame recurs across three or more dishes. A claim that
+    copies ONE published page's text produces a frame identical to
+    that page's own frame -- but that frame lives on exactly ONE
+    dish, and the threshold is THREE. So the copy passes.
+
+    Reproduced: the published `laksa` intro placed verbatim in a bundle
+    label, the sameness check reports "PASS (sameness): 0 error(s), 0
+    warning(s), against 1438 published pages".
+
+    The sameness check's contract is documented and shared with the
+    page-writing pipeline, so it is not changed. This check belongs to
+    the importer, and it answers the DUPLICATION question: "does this
+    text copy ANOTHER PAGE's text?".
+
+    A claim that copies a published page is a page that will say
+    something a reader has already read, on a dish they came to read
+    about. That is the defect.
+
+    The refusal names the claim, the field it is in, and the page it
+    collides with, so the author can rewrite it.
+    """
+    catalogue = _sameness_catalogue()
+    if catalogue is None:
+        die(
+            "the editorial sameness catalogue is not available. The importer "
+            "will not apply a bundle it cannot check for a copied claim. "
+            "Build the catalogue with:\n"
+            "  python3 scripts/build-sameness-catalogue.py --slugs <file> "
+            "--out .work/catalogue/catalogue.jsonl"
+        )
+
+    pages = bundle_duplication.load_pages(catalogue)
+    checker = bundle_duplication.DuplicationChecker(pages)
+    if checker.usable_pages == 0:
+        die(
+            f"the editorial sameness catalogue at {catalogue} holds no page "
+            f"with an intro. An empty catalogue makes every duplication "
+            f"check pass vacuously, so the importer refuses rather than "
+            f"claiming a check it did not run."
+        )
+
+    claims: list[tuple[str, str, str]] = []
+    for item in bundle.culture_items:
+        claims.append((item.key, "culture_item label", item.label))
+    for venue in bundle.venues:
+        claims.append((venue.key, "venue name", venue.name))
+    for beat in bundle.journey_beats:
+        claims.append((beat.key, "journey beat label", beat.label))
+        claims.append((beat.key, "journey beat title", beat.title))
+    for movement in bundle.journey_movements:
+        claims.append((movement.key, "journey movement label", movement.label))
+
+    errors: list[bundle_duplication.DuplicateHit] = []
+    warnings: list[bundle_duplication.DuplicateHit] = []
+    for key, field, text in claims:
+        for hit in checker.check(key, field, text, own_slug=bundle.dish_slug):
+            if hit.score >= bundle_duplication.DUPLICATION_ERROR:
+                errors.append(hit)
+            else:
+                warnings.append(hit)
+
+    for hit in warnings:
+        print(
+            f"DUPLICATION WARNING: {hit.describe()} -- "
+            f"rewrite the claim in its own words.",
+            file=sys.stderr,
+        )
+
+    if errors:
+        detail = "\n".join(f"  - {hit.describe()}" for hit in errors)
+        die(
+            f"this bundle copies the text of an already-published page "
+            f"({len(errors)} claim(s)):\n{detail}\n"
+            f"A page that repeats another page's words says nothing new. "
+            f"Rewrite the claim from its own source."
+        )
+
+    print(
+        f"DUPLICATION CHECK: {len(claims)} claim(s) against "
+        f"{checker.usable_pages} published intros; body prose not checked.",
+        file=sys.stderr,
+    )
+
+
 def _sameness_catalogue() -> Path | None:
     """The catalogue the sameness check compares against.
 
@@ -386,12 +506,25 @@ def _sameness_record(bundle: DepthBundle, key: str, text: str) -> dict[str, Any]
     verdict. The record is therefore built with the FULL skeleton: the
     parts a bundle does not carry are empty collections, which the
     check reads as "this page has none of those".
+
+    `name` is the DISH's name, not the claim's text. The check removes
+    `name` from the first sentence before comparing shapes -- so a
+    record whose `name` IS the claim removes its own first sentence,
+    the shape comes out empty, and the check returns before the frame
+    comparison. The claim's text goes in `intro[].text`, where it is
+    meant to be read.
+
+    `slug` is the dish's real slug, so the checker's own-page
+    exclusion -- which compares the record's slug with the catalogue's
+    -- still excludes the dish's own published page. The claim's key
+    travels separately, for the refusal message.
     """
     return {
         "schema_version": "atlas-1.0",
         "kind": "dish",
-        "slug": f"{bundle.dish_slug}--{key}",
-        "name": text,
+        "slug": bundle.dish_slug,
+        "name": bundle.dish_name or bundle.dish_slug,
+        "claim_key": key,
         "locale": "en",
         "content_type": "depth",
         "sources": [],
@@ -460,13 +593,43 @@ def check_bundle_binding(bundle: DepthBundle, diff: "Diff | None" = None) -> Non
     if not allowed:
         return
 
-    # What the apply would actually do.
-    actual: dict[str, int] = {}
+    # What the apply would actually do, counted BY ACTION.
+    #
+    # The counts are kept separate because a NET count cannot say what
+    # the bundle does. A net of +1 is "+1 insert" and also "+2 insert,
+    # -1 delete", and a net says NOTHING about an UPDATE -- which
+    # rewrites a row's content without changing any row count. So a
+    # bundle that quietly rewrites rows is invisible to a net-count
+    # binding, and the binding cannot tell a reviewed edit from an
+    # unreviewed one.
+    actual: dict[str, dict[str, int]] = {}
     for change in diff.changes:
-        if change.action == "insert":
-            actual[change.table] = actual.get(change.table, 0) + 1
-        elif change.action == "delete":
-            actual[change.table] = actual.get(change.table, 0) - 1
+        counts = actual.setdefault(
+            change.table, {"insert": 0, "delete": 0, "update": 0}
+        )
+        counts[change.action] = counts.get(change.action, 0) + 1
+
+    # A DELETE is refused outright.
+    #
+    # A bundle that removes a row is removing something a person
+    # reviewed and approved -- a culture item, a venue, a journey
+    # beat -- and the platform has no way to say "this row was
+    # removed on purpose, and here is the approval". So the importer
+    # does not do it: the row stays, and the bundle's author is told
+    # to say what the row should BECOME instead.
+    #
+    # The refusal is a refusal, not a silent skip: a bundle that
+    # asked for a delete and got none would look applied.
+    for table, counts in sorted(actual.items()):
+        if counts.get("delete"):
+            die(
+                f"this bundle would DELETE {counts['delete']} row(s) from {table}. "
+                f"The importer does not delete rows: a bundle that a person "
+                f"reviewed is not removed by a later bundle without an "
+                f"explicit approval of the removal, and the platform has no "
+                f"way to record that approval. Change the row instead -- edit "
+                f"its managed columns -- and leave the row in place."
+            )
 
     # A ZERO diff is the idempotent case: the database already holds
     # this bundle's state, so the bundle has nothing left to do. The
@@ -478,34 +641,148 @@ def check_bundle_binding(bundle: DepthBundle, diff: "Diff | None" = None) -> Non
     if not actual:
         return
 
-    for table, count in sorted(actual.items()):
-        declared_delta = allowed.get(table)
-        if declared_delta is None:
+    for table, counts in sorted(actual.items()):
+        declared = allowed.get(table)
+        if declared is None:
             die(
-                f"this bundle would change the row count of {table} by {count:+d}, "
+                f"this bundle would change {table} ({_describe_counts(counts)}), "
                 f"and scripts/live-declared-changes.txt declares no change for "
                 f"{table} in this bundle's binding. A bundle may only change the "
                 f"tables its binding declares. Either the bundle's binding is "
                 f"missing a line for {table}, or the bundle is wrong."
             )
-        if declared_delta != count:
+
+        if declared.is_explicit:
+            # The EXPLICIT binding: the three counts must match one
+            # for one. This is the form that catches an unreviewed
+            # rewrite, because an update is a count of its own.
+            for action, key in (
+                ("insert", "inserts"),
+                ("delete", "deletes"),
+                ("update", "updates"),
+            ):
+                want = getattr(declared, key)
+                got = counts.get(action, 0)
+                if want != got:
+                    die(
+                        f"this bundle would {action} {got} row(s) in {table}, "
+                        f"but its binding declares {want}. The declared counts "
+                        f"are what the review approved, so the importer applies "
+                        f"the bundle's bytes only if they do what was approved."
+                    )
+            continue
+
+        # The LEGACY binding: a net delta only. It is compared against
+        # the net row-count change, and -- because it cannot say
+        # anything about an update -- it is honest about that: a
+        # legacy binding cannot approve a rewrite, so a rewrite under
+        # a legacy binding is refused rather than waved through.
+        if counts.get("update"):
             die(
-                f"this bundle would change the row count of {table} by {count:+d}, "
-                f"but its binding declares {declared_delta:+d}. The declared delta "
+                f"this bundle would UPDATE {counts['update']} row(s) in {table}, "
+                f"and its binding is in the legacy form -- a net row-count "
+                f"delta, which cannot express an update. A binding that "
+                f"approves a rewrite has to say so: declare the table in the "
+                f"explicit form 'bundle:<sha256> {table} <inserts> <deletes> "
+                f"<updates>'."
+            )
+        net = counts.get("insert", 0) - counts.get("delete", 0)
+        if declared.delta != net:
+            die(
+                f"this bundle would change the row count of {table} by {net:+d}, "
+                f"but its binding declares {declared.delta:+d}. The declared delta "
                 f"is what the review approved, so the importer applies the "
                 f"bundle's bytes only if they do what was approved."
             )
-    for table, delta in sorted(allowed.items()):
-        if table not in actual and delta != 0:
-            die(
-                f"this bundle's binding declares {table} {delta:+d}, but the bundle "
-                f"would not change {table} at all. The declared delta and the "
-                f"bundle's bytes disagree."
-            )
+    # A table the binding declares but the bundle does NOT touch.
+    #
+    # The declared counts describe what the bundle does to a database
+    # that does NOT hold its rows yet. So on the SECOND apply -- when
+    # the rows are already there and the diff is empty for that
+    # table -- the declared count is not matched by the diff, and
+    # that is the IDEMPOTENCE case, not a disagreement.
+    #
+    # The one case that IS a disagreement: the bundle touches the
+    # table at all -- so the table is in `actual` -- but with a
+    # different mix of actions than the binding approved. That is
+    # caught above, per action.
+    #
+    # So there is nothing to check here, and adding a check would
+    # break the second apply of every bundle.
+
+
+def _describe_counts(counts: dict[str, int]) -> str:
+    """A human phrase for a table's per-action counts."""
+    parts = []
+    for action in ("insert", "delete", "update"):
+        n = counts.get(action, 0)
+        if n:
+            parts.append(f"{n} {action}{'s' if n != 1 else ''}")
+    if not parts:
+        return "no rows"
+    if len(parts) == 1:
+        return parts[0]
+    return ", ".join(parts[:-1]) + " and " + parts[-1]
+
+
+def _declaration_file() -> "Path":
+    """The declaration file the importer reads.
+
+    `GUSTALE_DECLARATION_FILE` overrides the path. The override
+    exists so a test can bind its own bundle without touching the
+    checked-in file -- which is the LIVE gate's file, and a test that
+    writes to it would be a test that can leave the gate changed.
+
+    The override is a path, and it is read from the environment
+    rather than from a flag, so a script that runs the importer
+    cannot set it by accident: it has to be set on purpose, in the
+    environment.
+
+    And it is REFUSED for the live database, which is the point of
+    the file. A binding that names different bytes is how a reviewed
+    bundle is kept honest, so on live the file is the checked-in
+    one, always. An override there would let an apply read a
+    binding that no review ever saw -- which is exactly what the
+    gate exists to prevent. `_assert_declaration_file_is_the_gate`
+    does the refusing, at the door, before anything is read.
+    """
+    override = os.environ.get("GUSTALE_DECLARATION_FILE")
+    if override:
+        return Path(override)
+    return REPO / "scripts" / "live-declared-changes.txt"
+
+
+def _assert_declaration_file_is_the_gate(db_name: str) -> None:
+    """Refuse a declaration-file override on the live database.
+
+    The checked-in `scripts/live-declared-changes.txt` IS the gate:
+    the owner's review is recorded there, and it is reviewed by the
+    same people who review the bundle's bytes. So on live the file
+    cannot be moved -- an override would let an apply satisfy its
+    binding check against a file that no review ever saw, which
+    defeats the check entirely.
+
+    The override stays available for a TEST, which is the only
+    reason it exists: a test needs to bind its own bundle, and the
+    checked-in file is not the test's to write.
+    """
+    override = os.environ.get("GUSTALE_DECLARATION_FILE")
+    if not override:
+        return
+    live = db_guard.is_live(db_name)
+    if live:
+        die(
+            f"GUSTALE_DECLARATION_FILE is set to {override}, but the target "
+            f"database {db_name!r} is the LIVE database. The live gate's "
+            f"declaration file is scripts/live-declared-changes.txt, and it "
+            f"cannot be moved for a live apply: a binding is what keeps a "
+            f"reviewed bundle honest, so it has to be the file the review "
+            f"was recorded in."
+        )
 
 
 def _declared_bundle_bindings() -> set[str]:
-    """The sha256s bound in `scripts/live-declared-changes.txt`.
+    """The sha256s bound in the declaration file.
 
     The file holds two kinds of binding -- a SQL migration's digest
     and a bundle's -- and only the bundle's binds a bundle. So the
@@ -513,7 +790,7 @@ def _declared_bundle_bindings() -> set[str]:
     kinds apart: a SQL digest can never satisfy a bundle's binding,
     whatever the bytes.
     """
-    path = REPO / "scripts" / "live-declared-changes.txt"
+    path = _declaration_file()
     if not path.exists():
         return set()
     sys.path.insert(0, str(REPO / "scripts" / "lib"))
@@ -527,9 +804,15 @@ def _declared_bundle_bindings() -> set[str]:
     }
 
 
-def _declared_bundle_deltas(bundle_sha256: str) -> dict[str, int]:
-    """The declared deltas of one bundle's binding, keyed by table."""
-    path = REPO / "scripts" / "live-declared-changes.txt"
+def _declared_bundle_deltas(bundle_sha256: str) -> dict[str, Any]:
+    """The declared deltas of one bundle's binding, keyed by table.
+
+    The VALUE is the `BundleDeclaration` itself, not a bare integer,
+    because the binding may be in the explicit form -- carrying the
+    insert, delete and update counts separately -- and a bare integer
+    would throw that away.
+    """
+    path = _declaration_file()
     if not path.exists():
         return {}
     sys.path.insert(0, str(REPO / "scripts" / "lib"))
@@ -548,7 +831,7 @@ def _declared_bundle_bindings_fallback() -> set[str]:
     without it still refuses an unbound bundle rather than applying
     one.
     """
-    path = REPO / "scripts" / "live-declared-changes.txt"
+    path = _declaration_file()
     if not path.exists():
         return set()
     out: set[str] = set()
@@ -677,7 +960,220 @@ def build_plan(bundle: DepthBundle, conn: Any) -> Diff:
     # translation on the dish.
     _diff_translations(conn, bundle, diff, dish_id, item_keys, venue_keys)
 
+    # ── the depth blocks ────────────────────────────────────────────
+    #
+    # The five blocks below carry the dish's depth BEYOND its culture
+    # items and venues. Each one names a REFERENCE row by SLUG, and
+    # the slug is resolved to the row's id HERE -- before the diff --
+    # so the diff's natural keys are the ids the database itself uses.
+    #
+    # Resolving here rather than at write time means a bundle that
+    # names a lineage the platform does not have is REFUSED during
+    # the plan, with a message that lists the vocabulary. A refusal
+    # at write time would be a foreign-key violation, which reads
+    # like a database problem and not like a bundle that says
+    # something the platform cannot hold.
+
+    _diff_depth_blocks(conn, bundle, diff, dish_id)
+
     return diff
+
+
+def _with_default(table: str, column: str, value: Any) -> Any:
+    """The value to plan for a managed column the bundle may omit.
+
+    A bundle may leave a managed column out, and then the column's
+    own DEFAULT is the right value -- that is what the database would
+    hold for the row anyway.
+
+    So the plan applies the default, rather than planning an
+    explicit NULL. That matters because six of the depth columns are
+    NOT NULL with a default: an explicit NULL is not merely
+    different from the default, it is a constraint violation, and the
+    apply would fail on a bundle that was perfectly valid.
+
+    The default comes from `bundle_diff.DEFAULTS`, which the schema
+    check keeps in step with the database.
+    """
+    if value is not None:
+        return value
+    default = default_for(table, column)
+    if default is DEFAULT_NONE:
+        return None
+    return default
+
+
+def _diff_depth_blocks(
+    conn: Any, bundle: DepthBundle, diff: Diff, dish_id: str
+) -> None:
+    """The diff for the lineages, ingredients and journey blocks."""
+    from bundle_plan import resolve_vocabulary_slugs
+
+    # ── the lineages ────────────────────────────────────────────────
+    #
+    # The natural key is (dish_id, lineage_id) -- the database's own
+    # unique constraint -- and the bundle names the lineage by slug.
+    if bundle.lineages:
+        lineage_ids = resolve_vocabulary_slugs(
+            conn, "lineages", sorted({ln.lineage for ln in bundle.lineages})
+        )
+        rows = []
+        keys: dict[tuple, str] = {}
+        for ln in bundle.lineages:
+            row = {
+                "dish_id": dish_id,
+                "lineage_id": lineage_ids[ln.lineage],
+                "role": ln.role,
+                "explanation": ln.explanation,
+                "changed_elements": list(ln.changed_elements),
+                "confidence_level": _with_default(
+                    LINEAGES.table, "confidence_level", ln.confidence_level
+                ),
+                "sort_order": _with_default(
+                    LINEAGES.table, "sort_order", ln.sort_order
+                ),
+            }
+            rows.append(row)
+            keys[_nat_key(LINEAGES, row)] = ln.key
+        for change in diff_table(
+            conn, LINEAGES, {"dish_id": dish_id}, rows, bundle_keys=keys
+        ).changes:
+            diff.add(change)
+
+    # ── the ingredients ─────────────────────────────────────────────
+    #
+    # The natural key is (dish_id, ingredient_id, variant_id) -- the
+    # database's own UNIQUE NULLS NOT DISTINCT constraint. A bundle
+    # does not name a variant, so the variant is NULL and the
+    # diff's NULL_KEY sentinel keeps it distinguishable from a real
+    # one.
+    if bundle.ingredients:
+        ingredient_ids = resolve_vocabulary_slugs(
+            conn, "ingredients", sorted({i.ingredient for i in bundle.ingredients})
+        )
+        rows = []
+        keys = {}
+        for ing in bundle.ingredients:
+            row = {
+                "dish_id": dish_id,
+                "ingredient_id": ingredient_ids[ing.ingredient],
+                "variant_id": None,
+                "position": _with_default(
+                    INGREDIENTS.table, "position", ing.position
+                ),
+                "quantity": ing.quantity,
+                "unit": ing.unit,
+                "is_optional": _with_default(
+                    INGREDIENTS.table, "is_optional", ing.is_optional
+                ),
+                "preparation_note": ing.preparation_note,
+            }
+            rows.append(row)
+            keys[_nat_key(INGREDIENTS, row)] = ing.key
+        for change in diff_table(
+            conn, INGREDIENTS, {"dish_id": dish_id}, rows, bundle_keys=keys
+        ).changes:
+            diff.add(change)
+
+    # ── the ingredient categories ───────────────────────────────────
+    if bundle.ingredient_categories:
+        category_ids = resolve_vocabulary_slugs(
+            conn,
+            "ingredient_categories",
+            sorted({c.category for c in bundle.ingredient_categories}),
+        )
+        rows = []
+        keys = {}
+        for cat in bundle.ingredient_categories:
+            row = {
+                "dish_id": dish_id,
+                "value_id": category_ids[cat.category],
+                "provenance": _with_default(
+                    INGREDIENT_CATEGORIES.table, "provenance", cat.provenance
+                ),
+                "status": _with_default(
+                    INGREDIENT_CATEGORIES.table, "status", cat.status
+                ),
+            }
+            rows.append(row)
+            keys[_nat_key(INGREDIENT_CATEGORIES, row)] = cat.key
+        for change in diff_table(
+            conn, INGREDIENT_CATEGORIES, {"dish_id": dish_id}, rows,
+            bundle_keys=keys,
+        ).changes:
+            diff.add(change)
+
+    # ── the journey beats ───────────────────────────────────────────
+    #
+    # The beat's id is DERIVED from its key, so the natural key is
+    # knowable before the row exists -- and the id is the same on
+    # every machine, which is what makes a second apply a no-op.
+    #
+    # `sequence` is the beat's 1-based POSITION in the bundle's list.
+    # It is managed, not keyed: re-ordering the story is then an
+    # update of `sequence` on rows whose identity did not move.
+    if bundle.journey_beats:
+        rows = []
+        keys = {}
+        for i, beat in enumerate(bundle.journey_beats, start=1):
+            src = bundle.source_by_key(beat.source)
+            row = {
+                "id": bundle.beat_id(beat.key),
+                "dish_id": dish_id,
+                "sequence": i,
+                "place_name": beat.place_name,
+                "lat": beat.lat,
+                "lng": beat.lng,
+                "year_approx": beat.year_approx,
+                "label": beat.label,
+                "confidence": beat.confidence,
+                "source_id": src.id if src else beat.source,
+                "title": beat.title,
+                "date_label": beat.date_label,
+                "date_precision": beat.date_precision,
+                "evidence_kind": beat.evidence_kind,
+                "locator": beat.locator,
+                "authors": beat.authors,
+                "place_role": beat.place_role,
+                "scope_note": beat.scope_note,
+                "bounds": list(beat.bounds),
+                "regions": list(beat.regions),
+                "changed_element": beat.changed_element,
+                "changed_from": beat.changed_from,
+                "changed_to": beat.changed_to,
+            }
+            rows.append(row)
+            keys[_nat_key(JOURNEY_BEATS, row)] = beat.key
+        for change in diff_table(
+            conn, JOURNEY_BEATS, {"dish_id": dish_id}, rows, bundle_keys=keys
+        ).changes:
+            diff.add(change)
+
+    # ── the journey movements ───────────────────────────────────────
+    #
+    # The endpoints are the DERIVED ids of the beats the bundle
+    # declares, so the movement can be planned before the beats are
+    # written.
+    if bundle.journey_movements:
+        rows = []
+        keys = {}
+        for mv in bundle.journey_movements:
+            src = bundle.source_by_key(mv.source)
+            row = {
+                "id": bundle.movement_id(mv.key),
+                "dish_id": dish_id,
+                "from_beat_id": bundle.beat_id(mv.from_beat),
+                "to_beat_id": bundle.beat_id(mv.to_beat),
+                "label": mv.label,
+                "confidence": mv.confidence,
+                "source_id": src.id if src else mv.source,
+            }
+            rows.append(row)
+            keys[_nat_key(JOURNEY_MOVEMENTS, row)] = mv.key
+        for change in diff_table(
+            conn, JOURNEY_MOVEMENTS, {"dish_id": dish_id}, rows, bundle_keys=keys
+        ).changes:
+            diff.add(change)
 
 
 def _nat_key(spec: Any, row: dict[str, Any]) -> tuple:
@@ -1068,6 +1564,15 @@ def main(argv: list[str] | None = None) -> int:
         die(f"the target database was refused: {exc}")
         return 2
 
+    # 1a. The declaration file cannot be moved for a live apply.
+    #
+    # The checked-in `scripts/live-declared-changes.txt` IS the gate:
+    # the owner's review of a bundle's bytes is recorded there. So on
+    # live the file is the checked-in one, always -- and an override
+    # is refused HERE, at the door, before a byte of the database is
+    # touched.
+    _assert_declaration_file_is_the_gate(db_name)
+
     conn = connect(db_name)
     with conn:
         # 1b. The specs must match the schema. A spec that names a
@@ -1079,11 +1584,17 @@ def main(argv: list[str] | None = None) -> int:
         check_source_tiers(bundle, conn)
 
         # 3. The editorial checks. The bundle's own text first -- it
-        # is cheap and it needs no snapshot -- and then the text
-        # against the published catalogue, which is the comparison
-        # that needs a file.
+        # is cheap and it needs no snapshot -- then the text against
+        # the published catalogue, which is the comparison that needs a
+        # file. The catalogue comparison is TWO checks: the sameness
+        # check asks "does this text follow the same TEMPLATE as the
+        # other pages?", and the duplication check asks "does this text
+        # COPY another page's text?". The sameness check cannot see a
+        # copy of one page, because a copied sentence's frame lives on
+        # that one dish and the frame threshold is three.
         check_bundle_sameness(bundle)
         check_editorial_sameness(bundle, conn)
+        check_text_duplication(bundle)
 
         # 4. The state.
         diff = build_plan(bundle, conn)

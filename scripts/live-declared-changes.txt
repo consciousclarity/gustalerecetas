@@ -134,3 +134,44 @@ bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_cu
 bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_culture_item_translations +7
 bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_venues +4
 bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_venue_translations +4
+#
+# The laksa bundle. The second depth bundle, and the first that is a
+# real DELTA: the live laksa row had no culture items, no venues, no
+# lineages, no ingredients, no journey beats and no movements.
+#
+# The counts are the EXPLICIT form -- inserts, deletes, updates -- so
+# a net count cannot hide an insert that is really an update, and a
+# delete can be seen at all. The legacy lines above keep the older
+# net form, which the parser still reads.
+#
+# The deltas were MEASURED against a COPY of the live database, not
+# guessed: the bundle was planned against a snapshot taken from live,
+# and the per-action counts were read off the plan. Every table the
+# bundle touches is named; `sources` is named too, because this
+# bundle carries twenty-one sources the platform does not have yet.
+#
+#   dish_culture_items                    41 inserts
+#   dish_venues                           2 inserts
+#   dish_lineages                         2 inserts
+#   dish_ingredients                      4 inserts
+#   dish_dish_ingredient_categories       8 inserts
+#   dish_journey_beats                    6 inserts
+#   dish_journey_movements                1 insert
+#   sources                              21 inserts
+#
+# There are NO translations in this bundle: the claims are written in
+# their source's own language, and the platform's translation rows are
+# a separate question.
+#
+# No deletes and no updates. A bundle that removed or rewrote a row
+# would have to be reviewed again, and the refusal for a delete is
+# absolute.
+bundle:66f068829711b8f3041c684433746f604a917e9e4b9f19d80c31dd66fab54cca  dish_culture_items +41 +0 +0
+bundle:66f068829711b8f3041c684433746f604a917e9e4b9f19d80c31dd66fab54cca  dish_venues +2 +0 +0
+bundle:66f068829711b8f3041c684433746f604a917e9e4b9f19d80c31dd66fab54cca  dish_lineages +2 +0 +0
+bundle:66f068829711b8f3041c684433746f604a917e9e4b9f19d80c31dd66fab54cca  dish_ingredients +4 +0 +0
+bundle:66f068829711b8f3041c684433746f604a917e9e4b9f19d80c31dd66fab54cca  dish_dish_ingredient_categories +8 +0 +0
+bundle:66f068829711b8f3041c684433746f604a917e9e4b9f19d80c31dd66fab54cca  dish_journey_beats +6 +0 +0
+bundle:66f068829711b8f3041c684433746f604a917e9e4b9f19d80c31dd66fab54cca  dish_journey_movements +1 +0 +0
+bundle:66f068829711b8f3041c684433746f604a917e9e4b9f19d80c31dd66fab54cca  sources +21 +0 +0
+

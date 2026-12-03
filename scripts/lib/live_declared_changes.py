@@ -268,13 +268,39 @@ class BundleDeclaration:
     table: str
     delta: int
 
+    #: The explicit per-action counts, when the declaration carries
+    #: them. `None` means the declaration is in the LEGACY form -- a
+    #: net delta only -- and the importer falls back to comparing the
+    #: net row-count change.
+    #:
+    #: The explicit form exists because a NET delta cannot say what a
+    #: bundle actually does. A net of +1 is "+1 insert" and also
+    #: "+2 insert, -1 delete", and a net says NOTHING at all about an
+    #: UPDATE -- which rewrites a row's content without changing any
+    #: row count. So a bundle that quietly rewrites rows is invisible
+    #: to a net-count binding, and the binding cannot tell the
+    #: difference between a reviewed edit and an unreviewed one.
+    inserts: int | None = None
+    deletes: int | None = None
+    updates: int | None = None
+
     @property
     def sha256(self) -> str:
         """The bare digest. NOT for lookups -- see the class docstring."""
         return self.bundle_sha256
 
+    @property
+    def is_explicit(self) -> bool:
+        """Whether the declaration carries explicit per-action counts."""
+        return self.inserts is not None
+
     def line(self) -> str:
         """The declaration as it is written in the file, prefix intact."""
+        if self.is_explicit:
+            return (
+                f"{_BUNDLE_PREFIX}{self.bundle_sha256} {self.table} "
+                f"{self.inserts:+d} {self.deletes:+d} {self.updates:+d}"
+            )
         return f"{_BUNDLE_PREFIX}{self.bundle_sha256} {self.table} {self.delta:+d}"
 
 
@@ -413,13 +439,13 @@ def parse_all_declarations(text: str) -> list[Declaration | BundleDeclaration]:
         if not line or line.startswith("#"):
             continue
         fields = line.split()
-        if len(fields) != 3:
+        if len(fields) not in (3, 5):
             raise DeclarationError(
                 f"line {number}: a declaration is 'sha256 table delta' (or "
                 f"'bundle:sha256 table delta'), and this line has "
                 f"{len(fields)} field(s): {raw!r}"
             )
-        sha, table, delta_text = fields
+        sha, table = fields[0], fields[1]
 
         if sha.startswith(_BUNDLE_PREFIX):
             if not _BUNDLE_SHA_RE.match(sha):
@@ -433,7 +459,6 @@ def parse_all_declarations(text: str) -> list[Declaration | BundleDeclaration]:
                     f"line {number}: {table!r} is not a table name "
                     f"(lowercase letters, digits and underscore, starting with a letter)."
                 )
-            delta = _parse_delta(delta_text, number)
             digest = sha[len(_BUNDLE_PREFIX):]
             key = ("bundle", digest, table)
             if key in seen:
@@ -442,6 +467,42 @@ def parse_all_declarations(text: str) -> list[Declaration | BundleDeclaration]:
                     f"bundle. A bundle may declare each table once."
                 )
             seen.add(key)
+
+            if len(fields) == 5:
+                # The EXPLICIT form: inserts, deletes, updates.
+                #
+                # The counts are stored as SIGNED numbers so that a
+                # negative count is a parse error rather than a
+                # silently-swapped pair of numbers -- the position of
+                # each field is what gives it its meaning, and a
+                # count can never be negative.
+                counts = []
+                for label, text in zip(("insert", "delete", "update"), fields[2:]):
+                    count = _parse_delta(text, number)
+                    if count < 0:
+                        raise DeclarationError(
+                            f"line {number}: the {label} count is {count}, "
+                            f"which is negative. The explicit bundle form is "
+                            f"'bundle:<sha256> <table> <inserts> <deletes> "
+                            f"<updates>', and each count is how many rows "
+                            f"that action touches -- never a negative "
+                            f"number."
+                        )
+                    counts.append(count)
+                inserts, deletes, updates = counts
+                declarations.append(
+                    BundleDeclaration(
+                        bundle_sha256=digest,
+                        table=table,
+                        delta=inserts - deletes,
+                        inserts=inserts,
+                        deletes=deletes,
+                        updates=updates,
+                    )
+                )
+                continue
+
+            delta = _parse_delta(fields[2], number)
             declarations.append(
                 BundleDeclaration(bundle_sha256=digest, table=table, delta=delta)
             )
@@ -456,7 +517,7 @@ def parse_all_declarations(text: str) -> list[Declaration | BundleDeclaration]:
                 f"line {number}: {table!r} is not a table name "
                 f"(lowercase letters, digits and underscore, starting with a letter)."
             )
-        delta = _parse_delta(delta_text, number)
+        delta = _parse_delta(fields[2], number)
 
         key = ("migration", sha, table)
         if key in seen:
@@ -510,7 +571,7 @@ def declarations_for(
 
 def bundle_declarations_for(
     declarations: list[Declaration | BundleDeclaration], bundle_sha256: str
-) -> dict[str, int]:
+) -> dict[str, BundleDeclaration]:
     """The declared deltas for one BUNDLE, keyed by table.
 
     The mirror image of `declarations_for`. Only `BundleDeclaration`
@@ -519,9 +580,15 @@ def bundle_declarations_for(
     byte-for-byte identical.
 
     The digest is the BARE hex digest, without the `bundle:` prefix.
+
+    The VALUE is the `BundleDeclaration` itself rather than a bare
+    integer, because a bundle binding may be in the explicit form --
+    carrying the insert, delete and update counts separately -- and a
+    bare integer would throw that away. The caller decides which form
+    it is holding, by reading `is_explicit`.
     """
     return {
-        d.table: d.delta
+        d.table: d
         for d in declarations
         if isinstance(d, BundleDeclaration) and d.bundle_sha256 == bundle_sha256
     }

@@ -95,7 +95,7 @@ check(
     "with the SAME digest as both kinds, the SQL lookup sees only the SQL delta (+21)",
 )
 check(
-    ldc.bundle_declarations_for(all_decls, SHA) == {"sources": 99},
+    {t: d.delta for t, d in ldc.bundle_declarations_for(all_decls, SHA).items()} == {"sources": 99},
     "with the SAME digest as both kinds, the bundle lookup sees only the bundle delta (+99)",
 )
 
@@ -107,7 +107,7 @@ check(
     "the same, with the bundle line FIRST -- file order does not matter",
 )
 check(
-    ldc.bundle_declarations_for(all_decls_reversed, SHA) == {"sources": 99},
+    {t: d.delta for t, d in ldc.bundle_declarations_for(all_decls_reversed, SHA).items()} == {"sources": 99},
     "the same, with the bundle line FIRST -- file order does not matter",
 )
 
@@ -118,7 +118,7 @@ check(
     "a bundle-only declaration file authorizes NO migration -- the SQL gate sees nothing",
 )
 check(
-    ldc.bundle_declarations_for(bundle_only, SHA) == {"sources": 21},
+    {t: d.delta for t, d in ldc.bundle_declarations_for(bundle_only, SHA).items()} == {"sources": 21},
     "a bundle-only declaration file authorizes the bundle",
 )
 
@@ -338,7 +338,8 @@ if declarations_file.exists():
         )
         found = ldc.bundle_declarations_for(all_decls, decl.bundle_sha256)
         check(
-            found.get(decl.table) == decl.delta,
+            found.get(decl.table) is not None
+            and found[decl.table].delta == decl.delta,
             f"the bundle binding for {decl.table} is found by its own digest",
         )
 
@@ -369,6 +370,106 @@ sql_round_trip = ldc.parse_all_declarations(f"{SHA} sources +21\n")
 check(
     sql_round_trip[0].line() == f"{SHA} sources +21",
     "a SQL declaration serializes back unchanged",
+)
+
+# ---------------------------------------------------------------------------
+print("")
+print("=== H. the EXPLICIT bundle form carries the three counts ===")
+
+# The net form cannot say what a bundle does. A net of +1 is "+1
+# insert" and also "+2 insert, -1 delete", and a net says NOTHING
+# about an UPDATE -- which rewrites a row's content without changing
+# any row count.
+#
+# The explicit form is 'bundle:<sha256> <table> <inserts> <deletes>
+# <updates>'. The three counts are separate, so a binding can
+# approve a rewrite, and can approve an insert and a delete that
+# cancel out in the net.
+
+explicit = ldc.parse_all_declarations(
+    f"bundle:{BUNDLE_SHA} dish_culture_items +3 +1 +2\n"
+)
+decl = ldc.bundle_declarations_for(explicit, BUNDLE_SHA).get("dish_culture_items")
+check(decl is not None, "the explicit bundle line is parsed")
+check(decl is not None and decl.is_explicit, "the explicit line is marked explicit")
+check(
+    decl is not None and decl.inserts == 3,
+    "the explicit line carries its insert count (3)",
+)
+check(
+    decl is not None and decl.deletes == 1,
+    "the explicit line carries its delete count (1)",
+)
+check(
+    decl is not None and decl.updates == 2,
+    "the explicit line carries its update count (2)",
+)
+check(
+    decl is not None and decl.delta == 2,
+    "the explicit line's net delta is still available: +3 - +1 = +2",
+)
+
+# The legacy form is NOT explicit, and carries no per-action counts.
+legacy = ldc.parse_all_declarations(f"bundle:{BUNDLE_SHA} sources +21\n")
+legacy_decl = ldc.bundle_declarations_for(legacy, BUNDLE_SHA).get("sources")
+check(
+    legacy_decl is not None and not legacy_decl.is_explicit,
+    "the legacy net form is NOT explicit -- it says nothing about an update",
+)
+check(
+    legacy_decl is not None and legacy_decl.inserts is None,
+    "the legacy net form carries no insert count",
+)
+
+# A negative count is a parse error, not a silently-swapped pair.
+check(
+    parse_raises(f"bundle:{BUNDLE_SHA} dish_culture_items +3 -1 +2\n"),
+    "a negative count is REFUSED -- a count is how many rows, never negative",
+)
+check(
+    parse_raises(f"bundle:{BUNDLE_SHA} dish_culture_items +3 +1\n"),
+    "a 4-field bundle line is REFUSED -- the explicit form is 5 fields",
+)
+check(
+    parse_raises(f"bundle:{BUNDLE_SHA} dish_culture_items +3 +1 +2 +4\n"),
+    "a 6-field bundle line is REFUSED -- the explicit form is 5 fields",
+)
+
+# The SQL gate must not see the explicit form either: the SQL-only
+# parser refuses a bundle line, whatever its shape.
+check(
+    parse_raises(
+        f"bundle:{BUNDLE_SHA} dish_culture_items +3 +1 +2\n",
+        ldc.parse_declarations,
+    ),
+    "the SQL-only parser REFUSES the explicit bundle line too",
+)
+
+# The two kinds are still disjoint in the explicit form.
+mixed = (
+    f"{SHA} sources +21\n"
+    f"bundle:{SHA} sources +3 +1 +2\n"
+)
+mixed_all = ldc.parse_all_declarations(mixed)
+check(
+    ldc.declarations_for(mixed_all, SHA) == {"sources": 21},
+    "with the SAME digest as both kinds, the SQL lookup still sees only the SQL delta",
+)
+mixed_bundle = ldc.bundle_declarations_for(mixed_all, SHA).get("sources")
+check(
+    mixed_bundle is not None and mixed_bundle.is_explicit,
+    "with the SAME digest as both kinds, the bundle lookup still sees only the bundle's counts",
+)
+
+# The explicit form survives the round trip.
+explicit_line = decl.line() if decl is not None else ""
+check(
+    explicit_line == f"bundle:{BUNDLE_SHA} dish_culture_items +3 +1 +2",
+    "an explicit bundle declaration serializes back with all three counts",
+)
+check(
+    ldc.parse_all_declarations(explicit_line)[0].line() == explicit_line,
+    "an explicit bundle declaration survives the round trip unchanged",
 )
 
 # ---------------------------------------------------------------------------

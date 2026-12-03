@@ -136,11 +136,41 @@ class Connection:
             text=True,
             encoding="utf-8",
         )
+        # The transaction starts HERE, not implicitly.
+        #
+        # `psql` runs in AUTOCOMMIT by default: every statement is its
+        # own transaction and commits the moment it succeeds. So a
+        # `ROLLBACK` at exit rolls back nothing, and a failed apply
+        # would leave the rows it had already written committed --
+        # content with no ledger row and no edit_history, which is the
+        # worst state this importer can leave behind.
+        #
+        # An explicit `BEGIN` makes the exit's `ROLLBACK` mean what
+        # the class docstring says it means: a failure leaves
+        # nothing behind.
+        #
+        # The `BEGIN` is issued with `ON_ERROR_STOP=1` already set, so
+        # if it fails -- which it will not, but -- the session is dead
+        # and the caller sees it.
+        self._send("BEGIN;")
         return self
 
     def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
         if self.proc is None:
             return
+        # The final transaction command's OWN error is not swallowed.
+        #
+        # If the `ROLLBACK` fails, then the transaction's fate is
+        # unknown: the session may have committed some of the writes
+        # after all. That is not a detail to lose -- it is the one
+        # thing the caller most needs to hear about -- so it is
+        # recorded and raised, rather than passed over.
+        #
+        # The `ROLLBACK` is sent even when the body raised, because
+        # that is exactly when it matters most: the body failed
+        # halfway through, and the rollback is what takes the
+        # half-written work back.
+        failure: Exception | None = None
         try:
             if self._committed:
                 self._send("COMMIT;")
@@ -148,8 +178,8 @@ class Connection:
                 # The rollback is what makes the dry run a dry run, and
                 # what makes a failed apply leave nothing behind.
                 self._send("ROLLBACK;")
-        except Exception:
-            pass
+        except Exception as exc:
+            failure = exc
         try:
             if self.proc.stdin:
                 self.proc.stdin.close()
@@ -158,6 +188,11 @@ class Connection:
             self.proc.kill()
         finally:
             self.proc = None
+        if failure is not None and exc_type is None:
+            # The body did not fail, so this failure is the only
+            # thing that went wrong, and it is the one the caller
+            # needs to see.
+            raise failure
 
     def commit(self) -> None:
         """Commit the transaction. After this, the exit rolls nothing back."""

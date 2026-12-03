@@ -70,6 +70,14 @@ def _q(value: Any) -> str:
     its number, and everything else becomes a quoted string with the
     quotes doubled. Nothing is ever interpolated into a string that
     is not quoted, so a value cannot become SQL.
+
+    A LIST or a DICT becomes a JSON literal, because the columns they
+    go into are `jsonb`. Without this branch, Python's `repr` of a
+    list -- `['a', 'b']` -- would be quoted as a string, and the
+    `::jsonb` cast would fail with a syntax error at apply time. The
+    failure would read like a database problem, and it would happen
+    on the FIRST bundle that carries a JSONB column -- which is this
+    one.
     """
     if value is None:
         return "NULL"
@@ -77,6 +85,13 @@ def _q(value: Any) -> str:
         return "TRUE" if value else "FALSE"
     if isinstance(value, (int, float)):
         return repr(value)
+    if isinstance(value, (list, tuple, dict)):
+        # `json.dumps` produces the JSON TEXT; it is quoted as a
+        # string and cast by the `::jsonb` in the comparison. The
+        # `'` doubling is still applied, so a JSON string containing
+        # an apostrophe cannot break out of the literal.
+        text = json.dumps(list(value) if isinstance(value, tuple) else value)
+        return "'" + text.replace("'", "''") + "'"
     return "'" + str(value).replace("'", "''") + "'"
 
 
@@ -135,6 +150,20 @@ def fetch_current(conn: Any, spec: TableSpec, where: dict[str, Any]) -> dict[tup
     out: dict[tuple, dict] = {}
     for row in rows:
         key = tuple(_key_part(row.get(col)) for col in spec.natural_key)
+        if key in out:
+            # Two rows with one natural key. The database's own unique
+            # constraint says that cannot happen -- and when it does,
+            # the constraint was dropped, or the table is not the one
+            # this spec describes. Either way, silently keeping the
+            # LAST row would make the diff plan against a row that
+            # may not be the one the operator is looking at.
+            raise PlanError(
+                f"the table public.{spec.table} has two rows with the same "
+                f"natural key {dict(zip(spec.natural_key, key))}. The "
+                f"database's unique constraint on that key should make this "
+                f"impossible, so the table is not in the shape the importer "
+                f"expects."
+            )
         out[key] = {col: row.get(col) for col in spec.full_projection}
     return out
 
@@ -154,6 +183,95 @@ def _key_part(value: Any) -> Any:
 
 def _key_tuple(spec: TableSpec, values: dict[str, Any]) -> tuple:
     return tuple(_key_part(values.get(col)) for col in spec.natural_key)
+
+
+#: The REFERENCE vocabularies a bundle may name by slug.
+#:
+#: These are platform-wide tables: a lineage, an ingredient, an
+#: ingredient category. A bundle refers to them by SLUG -- the
+#: vocabulary's own identity, which a research agent can read and
+#: check -- and the importer resolves the slug to the row's id.
+#:
+#: A bundle NEVER creates one of these rows. Creating a shared
+#: vocabulary entry is a global editorial act, and hiding it inside
+#: one dish's bundle would make it invisible to review: the bundle's
+#: diff would show a row appearing in a table that no bundle is
+#: supposed to write.
+#:
+#: The slug is looked up in a `slug` column, and the natural key is
+#: the slug's uniqueness. `lineages.slug` and `ingredients.slug` are
+#: UNIQUE in the catalogue; `ingredient_categories.slug` is the
+#: vocabulary's own identity as well.
+REFERENCE_VOCABULARIES: dict[str, str] = {
+    "lineages": "lineage",
+    "ingredients": "ingredient",
+    "ingredient_categories": "ingredient category",
+}
+
+
+def resolve_vocabulary_slugs(
+    conn: Any, table: str, slugs: list[str]
+) -> dict[str, str]:
+    """Resolve slugs to ids in a reference vocabulary.
+
+    Every slug is resolved. A slug that is NOT in the vocabulary is a
+    refusal, not a row that is quietly skipped: a bundle that names
+    a lineage the platform does not have is a bundle whose claim
+    cannot be written, and the operator needs to hear that before
+    the apply, not after.
+
+    The message names the vocabulary, the slug, and the slugs that
+    ARE there -- so the fix is usually visible in the error itself.
+    """
+    label = REFERENCE_VOCABULARIES.get(table, table)
+    if not slugs:
+        return {}
+
+    rows = conn.query(
+        f"""
+        SELECT slug, id
+        FROM public.{table}
+        WHERE slug = ANY(%s)
+        """,
+        [list(slugs)],
+    )
+    found = {r["slug"]: r["id"] for r in rows}
+
+    missing = [s for s in slugs if s not in found]
+    if missing:
+        available = conn.query(
+            f"SELECT slug FROM public.{table} ORDER BY slug",
+            [],
+        )
+        names = [r["slug"] for r in available]
+        close = _close_matches(missing, names)
+        hint = ""
+        if close:
+            hint = (
+                f" Did you mean {', '.join(repr(c) for c in close)}?"
+            )
+        raise PlanError(
+            f"the {label} slug(s) {', '.join(repr(m) for m in missing)} are not "
+            f"in the {table} vocabulary.{hint} The vocabulary holds: "
+            f"{', '.join(names)}."
+        )
+    return found
+
+
+def _close_matches(wanted: list[str], available: list[str]) -> list[str]:
+    """The available slugs that are CLOSE to the wanted ones.
+
+    A near-miss is almost always a typo or a singular/plural slip, and
+    naming the near-miss turns a 15-minute search into a one-line
+    fix.
+    """
+    import difflib
+
+    out: list[str] = []
+    for w in wanted:
+        matches = difflib.get_close_matches(w, available, n=2, cutoff=0.7)
+        out.extend(m for m in matches if m not in out)
+    return out
 
 
 def _equality_sql(

@@ -72,6 +72,28 @@ from dataclasses import dataclass, field
 from typing import Any
 
 
+class _DefaultNone:
+    """The marker for "this column has no default".
+
+    It is a distinct object rather than `None` because `None` is a
+    VALUE here: a column's default can legitimately be NULL. So
+    "no default recorded" and "the default is NULL" have to be
+    different answers, and a sentinel is the only way to say so.
+    """
+
+    __slots__ = ()
+
+    def __repr__(self) -> str:
+        return "DEFAULT_NONE"
+
+    def __bool__(self) -> bool:
+        return False
+
+
+#: The marker for a column with no recorded default.
+DEFAULT_NONE = _DefaultNone()
+
+
 @dataclass(frozen=True)
 class Column:
     """One column of one table."""
@@ -244,6 +266,249 @@ SOURCES = TableSpec(
 )
 
 
+# ── The DEPTH tables: lineages, ingredients, journey ───────────────────
+#
+# The five tables below carry a dish's depth BEYOND its culture items
+# and venues. They exist so that the Diffusion Map and the compare
+# view have real data to draw on -- a dish with no journey and no
+# ingredients is a dot on a map, not an entry in an atlas.
+#
+# Every one of them names a REFERENCE table that the bundle does not
+# write: `lineages`, `ingredients` and `ingredient_categories` are
+# platform-wide vocabularies. A bundle refers to them by SLUG and the
+# importer resolves the slug to the id that already exists. It never
+# creates one -- creating a shared vocabulary row is a global
+# editorial act, and smuggling it inside one dish's bundle would make
+# it invisible to review.
+
+#: `dish_lineages`
+#
+# The natural key is (dish_id, lineage_id): the database's own unique
+# constraint. The bundle names the lineage by its SLUG, and the
+# importer resolves it.
+#
+# `role` and `confidence_level` are MANAGED, not keyed. They are the
+# editorial judgement -- "this is an ancestor" and "this is only
+# probably related" -- and a judgement is exactly what a later bundle
+# may correct. Keying on them would turn every correction into a
+# replacement of the row rather than an update of it, and the
+# confidence distinction that /compare renders would be lost from the
+# history the moment it was revised.
+#
+# The role vocabulary has NO SQL CHECK: it is enforced in TypeScript
+# (`dishLineageRole`). So the importer validates it too, at parse
+# time, where a mistake is a sentence about the bundle rather than a
+# row nobody can explain later.
+
+LINEAGES = TableSpec(
+    table="dish_lineages",
+    natural_key=("dish_id", "lineage_id"),
+    managed=(
+        "role",
+        "explanation",
+        "changed_elements",
+        "confidence_level",
+        "sort_order",
+    ),
+)
+
+#: The DEFAULT the database uses for a managed column, per table.
+#:
+#: A bundle may OMIT a managed column, and the column's own default
+#: is then the right value -- that is what the database would do
+#: with the row anyway.
+#:
+#: So the importer must apply the default itself, rather than writing
+#: an explicit NULL. Six of the depth columns are NOT NULL with a
+#: default, so an explicit NULL is not merely different from the
+#: default: it is a constraint violation, and the apply would fail
+#: on a bundle that was perfectly valid.
+#:
+#: The default is spelled out here rather than read from the
+#: database, because the plan and the writer must agree on it, and
+#: both read it from here. `check_specs_against_catalog` is what
+#: keeps this list honest against the schema -- a default that
+#: drifts from the database's is a refusal at the door, not a
+#: surprise at the end of an apply.
+#:
+#: The value is what the database would hold, expressed in Python.
+#: `DEFAULT_NONE` marks a column whose default is NULL.
+
+DEFAULTS: dict[str, dict[str, Any]] = {
+    "dish_lineages": {
+        "confidence_level": "likely",
+        "sort_order": 5,
+    },
+    "dish_ingredients": {
+        "position": 0,
+        "is_optional": False,
+    },
+    "dish_dish_ingredient_categories": {
+        "provenance": "preparation",
+        "status": "active",
+    },
+}
+
+
+def default_for(table: str, column: str) -> Any:
+    """The default value of a managed column, or `DEFAULT_NONE`.
+
+    `DEFAULT_NONE` means the column has no default recorded here --
+    either it is nullable and NULL is right, or the column is not in
+    the table's managed set.
+    """
+    return DEFAULTS.get(table, {}).get(column, DEFAULT_NONE)
+
+#: `dish_ingredients`
+#
+# The natural key is (dish_id, ingredient_id, variant_id) -- the
+# database's own UNIQUE NULLS NOT DISTINCT constraint. The variant is
+# nullable, and the diff's NULL_KEY sentinel keeps a NULL variant
+# distinguishable from a real one.
+#
+# The bundle names the ingredient by its SLUG; the importer resolves
+# it against the `ingredients` catalogue, which has a UNIQUE slug.
+#
+# `quantity` and `unit` are TEXT by design, the same reason the recipe
+# table's are: "2½" and "a handful" are real quantities, and a
+# numeric column would throw the meaning away.
+
+INGREDIENTS = TableSpec(
+    table="dish_ingredients",
+    natural_key=("dish_id", "ingredient_id", "variant_id"),
+    managed=(
+        "position",
+        "quantity",
+        "unit",
+        "is_optional",
+        "preparation_note",
+    ),
+)
+
+#: `dish_dish_ingredient_categories`
+#
+# The natural key is (dish_id, value_id) -- the database's own unique
+# constraint. The bundle names the category by its SLUG.
+#
+# `provenance` and `status` are managed: they say how the link was
+# established and whether it is live, and the database's trigger
+# enforces the pair's combination.
+
+INGREDIENT_CATEGORIES = TableSpec(
+    table="dish_dish_ingredient_categories",
+    natural_key=("dish_id", "value_id"),
+    managed=("provenance", "status"),
+)
+
+#: `dish_journey_beats`
+#
+# The natural key is the DERIVED id -- uuidv5 over the beat's bundle
+# key. This is the same trick `sources` uses, and it is the right one
+# here for a specific reason: the database's own unique constraint is
+# (dish_id, sequence), and `sequence` is POSITIONAL. A positional key
+# would make re-ordering the story rewrite every beat, and would make
+# the beat's identity depend on an accident of the list.
+#
+# So the beat has an author-chosen key ("melaka-peranakan"), the id
+# is derived from it, and `sequence` is MANAGED: it is the beat's
+# 1-based position in the bundle's list. Re-ordering the story is then
+# a visible update of `sequence` on rows whose identity did not move.
+#
+# The derived id also lets a MOVEMENT name its endpoints at parse
+# time, before the beats exist.
+
+JOURNEY_BEATS = TableSpec(
+    table="dish_journey_beats",
+    natural_key=("id",),
+    managed=(
+        "sequence",
+        "place_name",
+        "lat",
+        "lng",
+        "year_approx",
+        "label",
+        "confidence",
+        "source_id",
+        "title",
+        "date_label",
+        "date_precision",
+        "evidence_kind",
+        "locator",
+        "authors",
+        "place_role",
+        "scope_note",
+        "bounds",
+        "regions",
+        "changed_element",
+        "changed_from",
+        "changed_to",
+    ),
+)
+
+#: `dish_journey_movements`
+#
+# The natural key is (dish_id, from_beat_id, to_beat_id) -- the
+# identity of a move, which the database does not enforce with a
+# unique constraint but which is unambiguous. The bundle names its
+# endpoints by BEAT KEY, and the importer resolves them to the derived
+# beat ids.
+#
+# A movement is directional: "the broth travelled from A to B" is not
+# the same claim as "from B to A", and the bundle's key preserves that
+# distinction.
+
+JOURNEY_MOVEMENTS = TableSpec(
+    table="dish_journey_movements",
+    # The natural key is the DERIVED id, not the endpoints.
+    #
+    # `dish_journey_movements` has NO unique constraint on
+    # (dish_id, from_beat_id, to_beat_id) -- only a primary key on
+    # `id`. So the endpoints are not the row's identity in the
+    # database's terms, and keying the diff on them would make a
+    # second apply write a SECOND row for the same move.
+    natural_key=("id",),
+    # The ENDPOINTS are managed, so a movement whose endpoints change
+    # is a visible change rather than a silent one.
+    #
+    # They are not in the natural key -- the derived id is -- but they
+    # are still columns the bundle writes, and a managed column the
+    # diff does not watch is a column that can change without anyone
+    # being told.
+    managed=("label", "confidence", "source_id", "from_beat_id", "to_beat_id"),
+)
+
+
+#: EVERY table the importer is allowed to write.
+#:
+#: This is the single list. The schema check, the out-of-scope check
+#: and the write guard all read it, so a table that is not here is a
+#: table the importer cannot write -- by construction rather than by
+#: convention.
+#:
+#: `lineages`, `ingredients` and `ingredient_categories` are NOT in
+#: this list. They are REFERENCE vocabularies: a bundle resolves them
+#: by slug and reads them, but never writes them.
+
+ALL_SPECS: tuple[TableSpec, ...] = (
+    SOURCES,
+    CULTURE_ITEMS,
+    CULTURE_ITEM_TRANSLATIONS,
+    VENUES,
+    VENUE_TRANSLATIONS,
+    LINEAGES,
+    INGREDIENTS,
+    INGREDIENT_CATEGORIES,
+    JOURNEY_BEATS,
+    JOURNEY_MOVEMENTS,
+)
+
+#: The tables whose natural key includes `dish_id`, and which are
+#: therefore scoped to ONE dish. Used by the scope check.
+DISH_SCOPED_SPECS: tuple[TableSpec, ...] = tuple(
+    s for s in ALL_SPECS if "dish_id" in s.natural_key
+)
+
+
 def check_specs_against_catalog(catalog: dict[str, set[str]]) -> list[str]:
     """The specs must name only columns the tables really have.
 
@@ -257,8 +522,7 @@ def check_specs_against_catalog(catalog: dict[str, set[str]]) -> list[str]:
     agrees with the catalog.
     """
     problems: list[str] = []
-    for spec in (CULTURE_ITEMS, VENUES, CULTURE_ITEM_TRANSLATIONS,
-                 VENUE_TRANSLATIONS, SOURCES):
+    for spec in ALL_SPECS:
         columns = catalog.get(spec.table)
         if columns is None:
             problems.append(f"the table {spec.table} is not in the catalog")
@@ -347,13 +611,14 @@ class Diff:
         table's managed set is OUT OF SCOPE, and the importer refuses
         it. This is the check that a trigger or a default cannot slip
         a change past the managed-column set.
+
+        The changed columns are computed from the MANAGED set only, so
+        this check can only fire if a producer adds a column to
+        `changed_columns` that the spec does not manage. That is
+        exactly the case it is here to catch: a writer that sets a
+        column it was not given permission to set.
         """
-        specs = {
-            s.table: s for s in (
-                CULTURE_ITEMS, VENUES, CULTURE_ITEM_TRANSLATIONS,
-                VENUE_TRANSLATIONS, SOURCES,
-            )
-        }
+        specs = {s.table: s for s in ALL_SPECS}
         out = []
         for change in self.changes:
             spec = specs.get(change.table)

@@ -343,6 +343,21 @@ def _is_live(dbname: str | None) -> bool:
     return dbname == LIVE_DB
 
 
+def is_live(dbname: str | None) -> bool:
+    """Is this the live database? A PUBLIC form of :func:`_is_live`.
+
+    A caller that needs to ask -- "is this target live?" -- asks
+    here rather than reaching into the private name. The answer is
+    the same: the dbname is exactly the live name, and nothing else.
+
+    It is exposed so that a script can REFUSE something because the
+    target is live. The importer uses it to refuse a declaration-file
+    override on live: the checked-in declaration file IS the gate,
+    and it cannot be moved for a live apply.
+    """
+    return _is_live(dbname)
+
+
 def live_allowed() -> bool:
     """Is live access permitted in THIS process?
 
