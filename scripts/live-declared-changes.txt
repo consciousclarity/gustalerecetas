@@ -198,11 +198,11 @@ bundle:7c533055d6509edcc40327bc4fdfe8c7ac97ee388df4327e9fefefe08c009db3  sources
 # counts were read off the plan, so an insert cannot hide as an update
 # and a delete can be seen at all.
 #
-#   dish_culture_items                    31 inserts
+#   dish_culture_items                    32 inserts
 #   dish_venues                           9 inserts
 #   sources                              25 inserts
 #
-# The culture count is THIRTY-ONE because the research found more
+# The culture count is THIRTY-TWO because the research found more
 # candidates than a reader can use; the shipped rows are the curated
 # ones and the full research margin stays committed beside the bundle
 # at docs/research-pilot-phase5/tomyum-depth/.
@@ -217,6 +217,6 @@ bundle:7c533055d6509edcc40327bc4fdfe8c7ac97ee388df4327e9fefefe08c009db3  sources
 # No deletes and no updates. A bundle that removed or rewrote a row
 # would have to be reviewed again, and the refusal for a delete is
 # absolute.
-bundle:ad6ddba8fcfd285909591bc04a22463781a5c50bf7f64d0e5e9f2c58e025ab4e  dish_culture_items +31 +0 +0
-bundle:ad6ddba8fcfd285909591bc04a22463781a5c50bf7f64d0e5e9f2c58e025ab4e  dish_venues +9 +0 +0
-bundle:ad6ddba8fcfd285909591bc04a22463781a5c50bf7f64d0e5e9f2c58e025ab4e  sources +25 +0 +0
+bundle:9d7449652507be2c61a08f2fa7b2589b9fc6f5989518a40b2095e1eeabe7ca3a  dish_culture_items +32 +0 +0
+bundle:9d7449652507be2c61a08f2fa7b2589b9fc6f5989518a40b2095e1eeabe7ca3a  dish_venues +9 +0 +0
+bundle:9d7449652507be2c61a08f2fa7b2589b9fc6f5989518a40b2095e1eeabe7ca3a  sources +25 +0 +0

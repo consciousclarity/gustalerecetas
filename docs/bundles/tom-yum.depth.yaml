@@ -573,6 +573,14 @@ culture_items:
   locator: "We season the dish off the heat to maintain a clear broth and ensure the prawn fat floating on top, adding to the visual appeal and deliciousness of the dish."
   source_language: en
   attributed_to: คุณวริน เปี่ยมเทพ
+- key: tom-yum-historic-single-type
+  kind: meaning
+  label: ในอดีตต้มยำกุ้งยังไม่ได้แบ่งเป็นน้ำใสกับน้ำข้น กรมส่งเสริมวัฒนธรรมระบุว่ามีต้มยำกุ้งเพียงประเภทเดียว คือไม่ใส่น้ำพริกเผาและไม่ใส่นมข้นจืด การแยกเป็นสองประเภทนั้นเกิดขึ้นภายหลัง
+  scope_note: หนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมของกรมส่งเสริมวัฒนธรรมกล่าวถึงต้มยำกุ้งในอดีต ซึ่งต่างจากคำอธิบายปัจจุบันของหนังสือเล่มเดียวกันที่แยกต้มยำกุ้งเป็นน้ำใสและน้ำข้น
+  confidence: documented
+  source: v01-ich-tomyum-knowledgebook
+  locator: "During that time, tomyum kung was not categorized into creamy or clear soup variations, as there existed only one type of tomyum soup without the addition of chili paste or evaporated milk, unlike the modern versions."
+  source_language: en
 venues:
 - key: tom-yum-kung-banglamphu
   name: ต้มยำกุ้งบางลำพู
