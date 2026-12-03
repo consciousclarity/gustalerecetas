@@ -105,7 +105,6 @@ export const venueRoleSchema = z.enum([
   "long_standing",
 ]);
 
-
 /**
  * A locator: WHERE in the source the claim is.
  *
@@ -708,7 +707,10 @@ export const bundleJourneyBeatSchema = z
   // both set or both null.
   .refine(
     (b) => (b.changed_from === undefined) === (b.changed_to === undefined),
-    { message: "a journey beat sets both changed_from and changed_to, or neither" },
+    {
+      message:
+        "a journey beat sets both changed_from and changed_to, or neither",
+    },
   );
 
 /**
@@ -879,7 +881,8 @@ export const depthBundleSchema = z
     { message: "the lineage link keys are not unique" },
   )
   .refine(
-    (b) => new Set(b.ingredients.map((i) => i.key)).size === b.ingredients.length,
+    (b) =>
+      new Set(b.ingredients.map((i) => i.key)).size === b.ingredients.length,
     { message: "the ingredient link keys are not unique" },
   )
   .refine(

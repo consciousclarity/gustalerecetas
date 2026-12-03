@@ -464,9 +464,9 @@ describe("the depth bundle schema", () => {
   it("derives the journey beat id from the dish and the key", () => {
     // The derivation is what makes the second apply a no-op rather
     // than a duplicate row.
-    expect(
-      uuidv5(SOURCE_UUID_NAMESPACE, "journey-beat:laksa:b01-first"),
-    ).toBe("facf8d61-e9e1-5b93-92f4-57b12f3a11d5");
+    expect(uuidv5(SOURCE_UUID_NAMESPACE, "journey-beat:laksa:b01-first")).toBe(
+      "facf8d61-e9e1-5b93-92f4-57b12f3a11d5",
+    );
     expect(
       uuidv5(SOURCE_UUID_NAMESPACE, "journey-movement:laksa:m01-movement"),
     ).toBe("d528499f-bdae-585d-92e6-0db87f2ee3ea");
