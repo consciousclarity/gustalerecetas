@@ -3273,7 +3273,12 @@ h4 {
  * It is deliberately quiet: no border, no background, no arrow. The
  * page already has a dozen emphatic elements above it. */
 .dish-page .dish-compare-link {
-  margin: calc(-1 * var(--space-3)) 0 0;
+  /*
+   * The link's target padding (6px top / 5px bottom) is inside the <p>'s
+   * box, so the negative top margin has to grow by the same amount to
+   * keep the underline exactly where it was under the breadcrumb.
+   */
+  margin: calc(-1 * var(--space-3) - 6px) 0 0;
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.04em;
@@ -3282,7 +3287,22 @@ h4 {
   color: var(--sub);
   text-decoration: none;
   border-bottom: 1px solid var(--line-strong);
-  padding-bottom: 1px;
+  /*
+   * WCAG 2.2 SC 2.5.8 TARGET SIZE (MINIMUM): the anchor's own box must be
+   * at least 24x24 CSS pixels, or have 24px of spacing to the nearest
+   * neighbour. A 12px link with 1px of padding is a ~15px target, and the
+   * axe gate rejects it as "serious" on every dish page.
+   *
+   * The fix keeps the VISUAL weight (12px type, one underline) and grows
+   * only the TARGET: vertical padding on the inline box, and inline-block
+   * so the padding is actually part of the hit area rather than
+   * overlapping the line box.
+   *
+   * The negative margin on the <p> below pulls the extra padding back so
+   * the link still sits tight under the breadcrumb.
+   */
+  display: inline-block;
+  padding: 6px 0 5px;
   transition:
     color 0.15s ease,
     border-color 0.15s ease;
