@@ -769,7 +769,25 @@ lineages:
         )
         check("a committed write does survive the session",
               there[0]["n"] == 1, str(there))
-        conn4.execute("DROP TABLE IF EXISTS zz_depth_tx_probe")
+
+    # The probe table is dropped in its OWN COMMITTED transaction.
+    #
+    # The DROP cannot live inside the `with` block above: that block
+    # rolls back unless `commit()` was called, so a DROP there would
+    # be rolled back with everything else and the table would SURVIVE.
+    #
+    # And a surviving probe table breaks the NEXT run of this suite:
+    # the first check here asks whether an uncommitted table is visible
+    # to a second session, and it would see the table the PREVIOUS run
+    # committed -- so the suite passed once and failed on every run
+    # after it. The proof was measuring the previous run's leftovers.
+    #
+    # The table is the suite's own scratch object, named `zz_` so it
+    # cannot collide with a real one.
+    cleanup = Connection(DB)
+    with cleanup:
+        cleanup.execute("DROP TABLE IF EXISTS zz_depth_tx_probe")
+        cleanup.commit()
 
     print()
     print("--- proof 9: a claim that COPIES a published page is refused")
