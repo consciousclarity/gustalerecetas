@@ -43,6 +43,11 @@ import re
 import sys
 import unicodedata
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+
+from lib.bundle import load_bundle  # noqa: E402
+from lib.bundle_reader_text import find_reader_leaks  # noqa: E402
+
 
 def normalise(text: str) -> str:
     """Fold away the four capture artefacts."""
@@ -195,7 +200,21 @@ def main() -> int:
     if failures:
         print(f"\nFAIL: {len(failures)} locator(s) do not resolve")
         return 1
-    print("\nPASS: every locator resolves in its own capture")
+
+    # ── the reader-facing text ──────────────────────────────────────
+    # A locator that resolves is not enough: the reader must never see
+    # a research key or a note about how a row was derived. This stage
+    # is the same check the importer runs at parse time, so a bundle
+    # that passes here cannot leak onto the live page.
+    reader_findings = find_reader_leaks(load_bundle(args.bundle))
+    if reader_findings:
+        print(f"\nFAIL: {len(reader_findings)} reader-facing field(s) carry research furniture")
+        for finding in reader_findings:
+            print(f"  - {finding}")
+        return 1
+    print("  reader-facing text carries no research key or derivation note")
+
+    print("\nPASS: every locator resolves in its own capture, and no reader-facing text leaks")
     return 0
 
 

@@ -214,6 +214,41 @@ b2 = parse_bundle(raw)
 check("the sha256 is stable", b1.sha256 == b2.sha256)
 check("it is the sha of the raw bytes", b1.sha256 == __import__("hashlib").sha256(raw).hexdigest())
 
+print("=== 12. reader-facing text may not carry research furniture ===")
+# The depth reader renders `scope_note`, so a research key or a note about
+# how a row was derived would reach the live page.  Each of these must be
+# REFUSED at parse time.
+LEAKS = [
+    ("a research key in a scope note", {"scope_note": "the date in s19"}, "research key"),
+    ("an internal identifier in a scope note", {"scope_note": "added in gus-243"}, "internal identifier"),
+    ("a file extension in a scope note", {"scope_note": "see the .sql file"}, "file extension"),
+    ("a derivation note in a scope note", {"scope_note": "in the same paragraph the register says"}, "meta-commentary"),
+    ("a research key in a label", {"label": "The s19 account"}, "research key"),
+    ("a derivation note in a label", {"label": "What the record says"}, "meta-commentary"),
+    ("a derivation note in a place label", {"place_label": "the source's own framing"}, "meta-commentary"),
+]
+for name, item_over, expected in LEAKS:
+    raw = good(culture_items=[{"key": "ci-01", "kind": "serving", "label": "L",
+                                "source": "s01-difangzhi", "locator": "para 2", **item_over}])
+    try:
+        parse_bundle(raw)
+        check(name, False, "it parsed")
+    except BundleError as e:
+        check(name, expected in str(e), str(e)[:160])
+
+print("=== 13. the reader-text check is not over-eager ===")
+# The locator and the source KEY are research furniture, but they are NOT
+# reader text: the API omits the locator from the payload, and the source
+# key IS the citation.  A bundle must still be able to use them.
+raw = good()
+try:
+    b = parse_bundle(raw)
+    check("a locator is still allowed", b.culture_items[0].locator is not None)
+    check("a source key is still allowed", b.culture_items[0].source is not None)
+except BundleError as e:
+    check("a locator is still allowed", False, str(e)[:160])
+    check("a source key is still allowed", False, str(e)[:160])
+
 print()
 if FAILS:
     print(f"FAILED: {len(FAILS)} -> {FAILS}")

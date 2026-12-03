@@ -57,9 +57,12 @@ import hashlib
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import yaml
+
+from lib.bundle_reader_text import find_reader_leaks
 
 # The UUIDv5 namespace for SOURCE ids. It is FIXED and must never be
 # regenerated: every source row's id is derived from it, so changing
@@ -1391,6 +1394,31 @@ def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
                     f"beat {endpoint!r}, which the bundle does not declare. "
                     f"A movement joins two beats of this dish's story."
                 )
+
+    # ── the reader-facing text ──────────────────────────────────────
+    # A reader-facing field must not carry research furniture: a
+    # research key, an internal identifier, a file extension, or a note
+    # about how the row was derived. `scope_note` is returned by the
+    # API and rendered by the depth reader, so a leak here reaches the
+    # live page. The check runs at PARSE time, so a leaking bundle is
+    # refused before the importer plans anything.
+    reader_findings = find_reader_leaks(
+        SimpleNamespace(
+            culture_items=culture_items,
+            venues=venues,
+            lineages=lineages,
+            ingredients=ingredients,
+            ingredient_categories=ingredient_categories,
+            journey_beats=journey_beats,
+            journey_movements=journey_movements,
+        )
+    )
+    if reader_findings:
+        raise BundleError(
+            "reader-facing text carries research furniture, which must never "
+            "reach the page:\n"
+            + "\n".join(f"  - {f}" for f in reader_findings)
+        )
 
     return DepthBundle(
         bundle_key=bundle_key,
