@@ -1,0 +1,19 @@
+=== SOURCE CAPTURE ===
+source_id: s05-unesco-tomyum-kung-rl
+url: https://ich.unesco.org/en/RL/tomyum-kung-01879
+title: Tomyum Kung - UNESCO Intangible Cultural Heritage (Representative List, element 01879)
+publisher: UNESCO Intangible Cultural Heritage (ich.unesco.org); description credited © Department of Cultural Promotion, Ministry of Culture, Thailand, 2021
+date: Inscribed 2024 (19.COM session, Asuncion, Paraguay, 3 December 2024)
+language: en
+tier: S1
+access: full_text
+retrieved: 2026-12-03
+extraction: web_extract (markdown) 2026-12-03
+note: ข้อความด้านล่างคือเนื้อหาที่ดึงมาจริง (verbatim)
+=== END HEADER ===
+
+Inscribed in 2024 ([19.COM](https://ich.unesco.org/en/19com)) on the Representative List of the Intangible Cultural Heritage of Humanity
+
+[![](https://img.youtube.com/vi/AWmj9NsP_mo/0.jpg)](https://ich.unesco.org/en/video/78825?include=film_inc.php&id=78825&width=700&call=film)**© Department of Cultural Promotion, Ministry of Culture, Thailand, 2021**
+
+Tomyum Kung is a traditional prawn soup from Thailand. The prawns are boiled with herbs, including lemongrass, kaffir lime leaves, galangal root and shallots, then seasoned with local condiments. It has a recognizable aroma and vibrant colours, and combines many tastes, including sweet, sour, savoury, spicy, creamy and slightly bitter. The dish originated among the Buddhist riverside communities in the Central Plains of Thailand, a plentiful region that for centuries has been the main production area of the nation’s food. These communities traditionally avoided killing large animals, preferring to eat the naturally abundant freshwater prawns. This preference, combined with their local knowledge about medicinal herbs, led to the development of the dish, which is believed to promote energy and wellness, particularly during the monsoon season. The related knowledge and skills – including the cooking, the selection of herbs and other ingredients, and the conservation of the environment – are transmitted orally, within families and at social and cultural gatherings. As the dish’s popularity has grown nationally and internationally, it is now also transmitted through restaurants, organizations, schools and universities. Tomyum Kung is a reflection of Thai Buddhist values and the embodiment of traditional knowledge of the local environment and resources.

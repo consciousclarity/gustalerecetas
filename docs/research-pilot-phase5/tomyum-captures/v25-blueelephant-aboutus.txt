@@ -1,0 +1,140 @@
+SOURCE ID: s25-blueelephant-aboutus
+TITLE: Blue Elephant — About Us / Master Chef Nooror (company story)
+PUBLISHER: Blue Elephant Restaurants (official corporate website)
+URL: https://blueelephant.com/about-us/
+DATE FETCHED: 2026-12-03
+METHOD: web_extract (browser-backend scrape)
+LOCATOR: Sections 'Since 1980 / A STORY OF LOVE & PASSION' and 'Chef Nooror Lands Home / Thai Mothership'
+NOTES: Company's own institutional site (S4). Establishes: first restaurant opened 1980 in Brussels with Karl Steppe and Thai partners Khun Chai Wayno and Somboon Insusri; Bangkok restaurant and cooking school opened 2002; Phuket branch 2010. Founder = Master Chef Nooror Somany Steppe.
+====================================================================================================
+The Lady Chef Behind The Concept
+
+# Master Chef Nooror
+
+Nooror Somany Steppe is the inspiration and central person behind the success of Blue Elephant. Thai Heritage Cuisine is her passion and creativity her driving force.
+
+For more than 4 decades, Master Chef Nooror has been striving as an ambassador advocating Thai cuisine and culture worldwide. Her motto? “You cannot make good Thai food without good Thai ingredients!”
+
+[ ![](https://blueelephant.com/wp-content/uploads/2025/01/our-story-1-584x403.webp) ](https://blueelephant.com/wp-content/uploads/2025/01/our-story-1.webp)
+
+[ ![](https://blueelephant.com/wp-content/uploads/2025/01/our-story-Cooking-Class-Phuket-600x403.webp) ](https://blueelephant.com/wp-content/uploads/2025/01/our-story-Cooking-Class-Phuket.webp)
+
+[ ![](https://blueelephant.com/wp-content/uploads/2025/01/our-story-Blue-Elephant-Restaurant-600x403.webp) ](https://blueelephant.com/wp-content/uploads/2025/01/our-story-Blue-Elephant-Restaurant.webp)
+
+## Since 1980
+
+## A STORY OF LOVE & PASSION
+
+The fairytale story of Blue Elephant family started in the 70’s when Master Chef Nooror met Karl Steppe, Belgian Art Dealer and visionary businessman, while she was studying in Belgium. After getting married, they opened the very first Blue Elephant in 1980 in Brussels together with Thai partners Khun Chai Wayno and Somboon Insusri, the same year as they had their first child, Khun Sandra.
+
+## Chef Nooror Lands Home
+
+### Thai Mothership
+
+Our Master Chef finally returned to her homeland to pilot the expansion of the group’s activities, while also acting as Personal Assistant to Ajarn Sisamon, the legendary Guru of Thai Heritage Cuisine. The Blue Elephant Restaurant and Cooking School opened in Bangkok in 2002, followed by a Phuket branch in 2010. North of Bangkok, Blue Spice, the manufacturing arm of the Blue Elephant group, opened in 2006.
+
+![Blue Elephant Sathorn](https://blueelephant.com/wp-content/uploads/2025/01/our-story-blue-elephant-sathorn.webp)
+
+![Blue Spice factory building north of Bangkok](https://blueelephant.com/wp-content/uploads/2026/11/blue-spice-building-front.jpg) ![Blue Spice team checking sealed curry paste packs on the conveyor](https://blueelephant.com/wp-content/uploads/2026/11/blue-spice-curry-paste-packs-conveyor-v3.jpg)
+
+## Meet Blue Spice
+
+### From Our Kitchen to Yours
+
+Every Blue Elephant curry paste, sauce and spice is made at Blue Spice, to Master Chef Nooror’s original recipes. More than 150 products, produced to internationally certified food-safety standards and trusted by home cooks, chefs and private-label partners around the world.
+
+## Blue Elephant Around The World
+
+## BROADER, WIDER
+
+Chef Nooror always thrived to share her knowledge and passion for Thai Cuisine and ingredients worldwide. Throughout the years Blue Elephant branched out, developing a wide range of products and services offering a 360º Thai culinary expertise. From catering to consulting, from manufacturing to export… Blue Elephant continues to promote the wonders of Thai gastronomy. Chef Nooror’s Thai premium ingredients and recipes are now available in 45 countries, on 5 continents!
+
+![](https://blueelephant.com/wp-content/uploads/2025/01/our-story-2.webp)
+
+## Thai Culinary Heritage
+
+## Born to be a chef
+
+Born in Chachoengsao province in Thailand, Master Chef Nooror Somany Steppe ingrained her deep connection with the culinary world since childhood by her mother, renown in making the best, fresh, fragrant curries such as her famous heirloom Massaman curry paste.
+
+## The Heart & Soul of Blue Elephant
+ Master Chef Nooror
+
+“I am proud of my Thai Heritage. Each dish has its own history and I love creating as much as exploring the King’s Palace recipes of different eras or delving into the regional culinary heritage gems!”
+
+## World Class Chef
+
+## Committed Ambassador
+
+In promoting Thai Kitchen to the World for almost 40 years, Master Chef Nooror was awarded an honorary Master of Arts degree from Kasetsart University and a Prime Minister Exporter Award. She continuously aims to provide the pinnacle of Thai cuisine exclusively from fresh and local ingredients. Since more than 30 years, she has been recognized as one of Thailand’s Top Chefs.
+
+![Award](https://blueelephant.com/wp-content/uploads/2025/01/our-story-Blue-Elephant-Our-Chef.webp)
+
+Our Milestone
+
+## Our Memorable Journey
+
+Since 1980, Blue Elephant has embarked on a remarkable journey, celebrating excellence and authentic Thai cuisine.
+
+![](https://blueelephant.com/wp-content/uploads/2025/01/Blue_Elephant_Journey_1980-500x500.webp)
+
+### 1980
+
+Opening of the first Blue Elephant restaurant in Brussels
+
+![](https://blueelephant.com/wp-content/uploads/2025/01/Blue_Elephant_Journey_1984-500x500.webp)
+
+### 1984
+
+Opening of a Trade office in Bangkok to ship fresh Thai products to our restaurants in Europe for more authenticity
+
+![](https://blueelephant.com/wp-content/uploads/2025/01/Blue_Elephant_Journey_1986-500x500.webp)
+
+### 1986
+
+Opening of the first Blue Elephant franchise in London
+
+![](https://blueelephant.com/wp-content/uploads/2025/01/Blue_Elephant_Journey_1996-500x500.webp)
+
+### 1996
+
+Opening of the first production premises in Belgium (central kitchen for the network and ready meals for the European market)
+
+![](https://blueelephant.com/wp-content/uploads/2025/01/Blue_Elephant_Journey_2002-500x500.webp)
+
+### 2002
+
+Opening of Blue Elephant Cooking School and Restaurant Bangkok in Thailand
+
+![](https://blueelephant.com/wp-content/uploads/2025/01/Blue_Elephant_Journey_2006-500x500.webp)
+
+### 2006
+
+Opening of the Blue Elephant Grocery line products factory (Blue Spice Co., Ltd.) in Pathumthani, Thailand
+
+![](https://blueelephant.com/wp-content/uploads/2025/01/Blue_Elephant_Journey_2010-500x500.webp)
+
+### 2010
+
+Opening of the Blue Elephant Cooking School and Restaurant Phuket in Thailand
+
+![](https://blueelephant.com/wp-content/uploads/2025/01/Blue_Elephant_Journey_2024-500x500.webp)
+
+### 2024
+
+Opening of the Blue Elephant Bangkok Sukhumvit Restaurant
+
+## Hand picked
+
+## Fresh ingredients only
+
+At Blue Elephant, each ingredient we use are premium, fresh and handled with care. We select what Thailand has best to offer and collaborate with local initiative such as the Royal Thai Projects and its organic crops.
+
+## Awards
+
+![Blue Elephant Awards 2025](https://blueelephant.com/wp-content/uploads/2025/01/Award_Logo_2024.webp)
+
+## Discover
+ Blue Elephant Restaurant
+
+## Join the Ultimate Thai Cooking Experience

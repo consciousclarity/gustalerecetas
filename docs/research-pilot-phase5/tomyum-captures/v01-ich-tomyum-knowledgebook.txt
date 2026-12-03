@@ -1,0 +1,1169 @@
+SOURCE ID: s01
+TITLE: ต้มยำกุ้ง (Tomyum kung) — หนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมต้มยำกุ้ง (Intangible Cultural Heritage Knowledge Book), 27 pp.
+PUBLISHER: กรมส่งเสริมวัฒนธรรม (Department of Cultural Promotion), Ministry of Culture, Thailand
+SOURCE CLASS: S1 institutional publication / official government knowledge book (primary for the DCP's own compilation)
+URL: https://ich-thailand.org/api/v1/uploads/unsorted/20241111102615_aw_tomyumkung_170x215_mm.pdf
+LOCAL COPY: captures/s01-ich-tomyum-knowledgebook.pdf (47,998,920 bytes, PDF 1.4)
+FETCHED: 2026-12-03
+FETCH METHOD: HTTP GET (curl); text extracted with pypdf (PdfReader.extract_text) per page
+LOCATOR: PDF pages 5-8 (history/chronology), 8 (name etymology + ingredients), 11-14 (Elements of Tomyum Kung), 19-20 (memory chapters, quoted practitioners), 21-22 (recipe + ingredient table)
+NOTES: Primary inspected for the DCP compilation itself. The book's printed pagination differs from the PDF page index; locators below give PDF page numbers. The chronology on PDF pages 6-7 (Rama V cookbooks, 2505 banquet, 2507 'ของเสวย', 2554 registration) is DCP's own account; the older books it names were not themselves inspected here. NOTE: extracted Thai text carries a recurring PDF encoding artifact where vowel/tone-mark ordering renders as e.g. 'ต้มยำกุ้ง'; the English parallel text on facing pages is clean and is quoted below for accuracy.
+
+=== PAGE 1 ===
+ต้้ มยำำ �กุ้้้ ง
+TOMYUM KUNG
+=== PAGE 2 ===
+Tomyum kung, a dish beloved not only for its rich flavors but also for 
+its deep cultural significance, is a true embodiment of Thai cultural 
+heritage. This culinary masterpiece has been a part of our nation’s 
+identity for generations, reflecting the Thai way of life, customs, 
+and the collective wisdom passed down through the ages. In 2011, 
+tomyum kung was recognized as a National Intangible Cultural 
+Heritage, a testament to its importance in our cultural landscape. 
+Today, we stand on the brink of another significant milestone as this 
+iconic dish is nominated for inscription on UNESCO’s Representative 
+List of Intangible Cultural Heritage of Humanity under the 2003 
+Convention for the Safeguarding of the Intangible Cultural Heritage. 
+This catalogue is a celebration of tomyum kung’s journey from the 
+kitchens of Thailand to the world stage. It reflects our ongoing efforts 
+to safeguard and promote this treasure, ensuring that its value is 
+recognized and appreciated by future generations.The Department of 
+Cultural Promotion has worked with great effort to foster a deeper 
+understanding and appreciation of tomyum kung, not just as a dish, 
+but as a cultural phenomenon.
+The Department of Cultural Promotion invites you to discover 
+the rich history, artistry, and cultural significance that make tomyum 
+kung a symbol of our nation’s intangible cultural heritage by 
+exploring this catalogue. It is our hope that this publication will 
+inspire greater admiration and a renewed commitment to promoting 
+and safeguarding the cultural treasures that define us.
+In doing so, we celebrate not only the nomination of tomyum kung 
+but also the enduring legacy of Thai culture, which continues to 
+obviously enrich lives across the globe.
+ต้้มยำำ�กุ้้้งไม่เพีียำงแต้่เป็็นอ�ห�รที่ี�ได้้รับคว�มนิยำมอยำ่�งแพีร่หล�ยำเพีร�ะรสช�ต้ิ 
+ที่ี�อร่อยำลำ�� แต้่ยำังมีคว�มหม�ยำลึกุ้ซึ้ึ�งในฐ�นะที่ี�เป็็นหนึ�งในมรด้กุ้ภููมิป็ัญญ� 
+ที่�งวัฒนธรรมที่ี�สำ�คัญของไที่ยำ อ�ห�รจ�นนี�เป็็นต้ัวแที่นของภููมิป็ัญญ�และ 
+วิถีีชีวิต้แบบไที่ยำที่ี�สืบที่อด้กุ้ันม�เป็็นเวล�หล�ยำชั�วอ�ยำ้คน ในป็ี พี.ศ. ๒๕๕๔ 
+ต้้มยำำ�กุ้้้งได้้รับกุ้�รขึ�นที่ะเบียำนเป็็นมรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรมของช�ต้ิ 
+ซึ้ึ�งเป็็นกุ้�รยำืนยำันถีึงคว�มสำ�คัญของต้้มยำำ�กุ้้้งในบริบที่ของวัฒนธรรมไที่ยำ และในวันนี� 
+เร�กุ้ำ�ลังกุ้้�วเข้�สู่ว�ระสำ�คัญอีกุ้ครั�งเมื�อเมนูอ�ห�รที่ี�เป็็นเอกุ้ลักุ้ษณ์์นี�ได้้รับ 
+กุ้�รเสนอชื�อต้่อองค์กุ้�รยำูเนสโกุ้เพีื�อขึ�นที่ะเบียำนเป็็นร�ยำกุ้�รต้ัวแที่นมรด้กุ้ 
+ที่�งวัฒนธรรมที่ี�จับต้้องไม่ได้้ของมน้ษยำช�ต้ิในป็ี พี.ศ. ๒๕๖๗ ภู�ยำใต้้อน้สัญญ�
+ว่�ด้้วยำกุ้�รสงวนรักุ้ษ�มรด้กุ้วัฒนธรรมที่ี�จับต้้องไม่ได้้ ค.ศ. ๒๐๐๓
+สูจิบัต้รฉบับนี�เป็็นกุ้�รเฉลิมฉลองกุ้�รเด้ินที่�งของต้้มยำำ�กุ้้้งจ�กุ้ครัวของคนไที่ยำสู่
+เวที่ีโลกุ้ สะที่้อนถีึงคว�มพียำ�ยำ�มอยำ่�งต้่อเนื�องในกุ้�รอน้รักุ้ษ์และส่งเสริมสมบัต้ิ
+ที่�งวัฒนธรรมอันลำ��ค่�นี� เพีื�อให้ค้ณ์ค่�ของต้้มยำำ�กุ้้้งเป็็นที่ี�ป็ระจักุ้ษ์และชื�นชมจ�กุ้
+คนร้่นหลัง กุ้รมส่งเสริมวัฒนธรรมได้้ที่้่มเที่ที่ำ�ง�นอยำ่�งไม่หยำ้ด้ยำั�ง โด้ยำมีเป็้�หม�ยำ
+เพีื�อเสริมสร้�งคว�มเข้�ใจและคว�มชื�นชมในต้้มยำำ�กุ้้้ง ไม่เพีียำงแต้่ในฐ�นะอ�ห�ร
+จ�นเด้็ด้เที่่�นั�น แต้่ยำังเป็็นป็ร�กุ้ฏกุ้�รณ์์ที่�งวัฒนธรรมที่ี�ที่รงค้ณ์ค่�อีกุ้ด้้วยำ
+กุ้รมส่งเสริมวัฒนธรรมขอเชิญชวนที่่�นค้นพีบป็ระวัต้ิศ�สต้ร์อันยำ�วน�น ศิลป็ะ 
+กุ้�รป็ร้งอ�ห�ร และคว�มหม�ยำที่�งวัฒนธรรมที่ี�ที่ำ�ให้ต้้มยำำ�กุ้้้งเป็็นสัญลักุ้ษณ์์ของ
+มรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรมของไที่ยำ และหวังเป็็นอยำ่�งยำิ�งว่�สูจิบัต้รฉบับนี� 
+จะสร้�งแรงบันด้�ลใจและกุ้ระต้้้นให้เกุ้ิด้คว�มชื�นชม และกุ้�รส่งเสริมรักุ้ษ� 
+มรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรมที่ี�สำ�คัญของเร�ให้คงอยำู่สืบไป็
+ในโอกุ้�สนี� เร�ไม่ได้้เฉลิมฉลองเพีียำงแค่กุ้�รเสนอชื�อต้้มยำำ�กุ้้้งเป็็นร�ยำกุ้�รต้ัวแที่น
+มรด้กุ้ที่�งวัฒนธรรมที่ี�จับต้้องไม่ได้้ของมน้ษยำช�ต้ิเที่่�นั�น แต้่ยำังเฉลิมฉลองให้กุ้ับ
+มรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรมของไที่ยำที่ี�ด้ำ�รงอยำู่ม�อยำ่�งยำ�วน�น และยำังคงสร้�ง
+คว�มส้ขและคว�มงด้ง�มอันเป็็นที่ี�ป็ระจักุ้ษ์ให้กุ้ับผูู้้คนที่ั�วโลกุ้อีกุ้ด้้วยำ 
+=== PAGE 3 ===
+01
+ประวััต้ิศ�สต้ร์
+ของต้้มยำำ�กุ้้้ง
+History of Tomyum Kung
+
+=== PAGE 4 ===
+| 7 |
+is one of the most iconic dishes in 
+Central Thailand, especially prevalent 
+in the Chao Phraya River basin, which 
+has traditionally been the hub of rice 
+production. This region spans 
+20,523.42 km2 and includes 
+10 provinces such as Nakhon Sawan, 
+Uthai Thani, Chai Nat, Sing Buri, 
+Ang Thong, Ayutthaya, Pathum Thani, 
+Nonthaburi, Bangkok, and Samut 
+Prakan. These provinces are historically 
+and culturally significant towns and 
+ports. Often known as “the land of 
+fish and rice,” this area was once 
+abundant in river prawns, and 
+consuming freshwater prawns is a 
+traditional part of the region’s cuisine.
+เป็็นหนึ�งในอ�ห�รที่ี�พีบได้้ที่ั�วไป็ในภู�คกุ้ล�ง
+ของป็ระเที่ศไที่ยำ โด้ยำเฉพี�ะในล้่มนำ��
+เจ้�พีระยำ�ซึ้ึ�งแต้่เด้ิมเป็็นศูนยำ์กุ้ล�งกุ้�รผู้ลิต้ข้�ว 
+ภููมิภู�คนี�ครอบคล้มพีื�นที่ี� ๒๐,๕๒๓.๔๒ 
+ต้�ร�งกุ้ิโลเมต้ร และรวมถีึง ๑๐ จังหวัด้ ได้้แกุ้่ 
+นครสวรรค์ อ้ที่ัยำธ�นี ชัยำน�ที่ สิงห์บ้รี 
+อ่�งที่อง อยำ้ธยำ� ป็ที่้มธ�นี นนที่บ้รี กุ้ร้งเที่พีฯ 
+และสม้ที่รป็ร�กุ้�ร จังหวัด้เหล่�นี�เป็็นเมือง
+และที่่�เรือที่ี�มีคว�มสำ�คัญที่�งป็ระวัต้ิศ�สต้ร์
+และวัฒนธรรม มักุ้เรียำกุ้กุ้ันว่�เป็็นด้ินแด้นที่ี� 
+“ในนำ��มีป็ล� ในน�มีข้�ว” บริเวณ์นี�ครั�งหนึ�ง
+เคยำมีกุ้้้งแม่นำ��อ้ด้มสมบูรณ์์ และกุ้�รบริโภูค
+กุ้้้งแม่นำ��ถีือเป็็นอ�ห�รพีื�นเมืองของผูู้้คน 
+ในภููมิภู�คนี�
+ต้้ มยำำ �กุ้้้ ง
+Tomyum
+   kung 
+จ�กุ้กุ้�รสืบค้นป็ระวัต้ิเกุ้ี�ยำวกุ้ับต้้มยำำ�กุ้้้ง 
+พีบว่�ไม่ได้้มีกุ้�รบันที่ึกุ้ไว้ว่�ต้้มยำำ�กุ้้้งมีที่ี�ม�
+อยำ่�งไร เนื�องจ�กุ้ต้้มยำำ�กุ้้้งมีต้้นกุ้ำ�เนิด้ม�จ�กุ้
+สูต้รอ�ห�รที่้องถีิ�นที่ี�สืบที่อด้กุ้ันม�จ�กุ้ร้่นสู่ร้่น 
+ภู�ยำในครอบครัว จนกุ้ระที่ั�งได้้รับกุ้�รยำอมรับ
+อยำ่�งแพีร่หล�ยำที่ั�งในป็ระเที่ศและต้่�งป็ระเที่ศ 
+ป็ัจจ้บันอ�ห�รจ�นนี�ถีือเป็็นหนึ�งในอ�ห�ร
+ป็ระจำ�ช�ต้ิที่ี�โด้ด้เด้่นที่ี�ส้ด้จ�นหนึ�งของไที่ยำ 
+โด้ยำสร้�งแรงบันด้�ลใจให้เกุ้ิด้กุ้�รป็รับเป็ลี�ยำน 
+และสร้�งสรรค์นวัต้กุ้รรมม�กุ้ม�ยำ 
+เพีื�อต้อบสนองต้่อภููมิที่ัศน์ด้้�นกุ้�รที่ำ�อ�ห�ร 
+ส่วนผู้สม และรสนิยำมของผูู้้บริโภูค 
+ที่ี�เป็ลี�ยำนแป็ลงไป็ 
+The dish had no documented history 
+or standardized recipes until recent 
+times. It originated as a local recipe 
+that was passed down orally through 
+generations within families before 
+gaining widespread recognition 
+both nationally and internationally. 
+Today, it stands as one of Thailand’s 
+most iconic national dishes, inspiring 
+a multitude of adaptations and 
+innovations in response to evolving 
+culinary landscapes, ingredient 
+availability, and taste preferences.
+=== PAGE 5 ===
+| 9 |
+| 8 |
+พีบว่�มีหลักุ้ฐ�นที่ี�บันที่ึกุ้ถีึง ต้้มยำำ�กุ้้้ง ซึ้ึ�งมีหน้�ต้�และรสช�ต้ิใกุ้ล้เคียำง
+ต้้มยำำ�กุ้้้งนำ��ใสในป็ัจจ้บัน คือ “ต้้มยำำ�กุ้้้ง” ในหนังสือ ของเสวยำ (พี.ศ. ๒๕๐๗) 
+โด้ยำ ม.ร.ว.กุ้ิต้ินัด้ด้� กุ้ิต้ิยำ�กุ้ร อด้ีต้เลข�ธิกุ้�รคณ์ะองคมนต้รีและพีระญ�ต้ิ
+ของสมเด้็จพีระน�งเจ้�สิริกุ้ิต้ิ� พีระบรมร�ชินีน�ถี พีระบรมร�ชชนนีพีันป็ีหลวง 
+ได้้เล่�ถีึงกุ้�รที่ำ�ต้้มยำำ�กุ้้้งสด้เพีื�อถีว�ยำพีระบ�ที่สมเด้็จพีระบรมชนกุ้�ธิเบศร 
+มห�ภููมิพีลอด้้ลยำเด้ชมห�ร�ช บรมน�ถีบพีิต้ร และสมเด้็จพีระน�งเจ้�สิริกุ้ิต้ิ� 
+พีระบรมร�ชินีน�ถี พีระบรมร�ชชนนีพีันป็ีหลวง ที่ี�วังไกุ้ลกุ้ังวล จังหวัด้
+ป็ระจวบคีรีขันธ์ เมื�อป็ี พี.ศ. ๒๕๐๕ สร้ป็คว�มว่�
+...ปอกเปลืือกก้�งทะเลืลื�างให้�สะอาด ผ่่าห้ลืัง ชัักเส�นดำาออก นำาเปลืือก
+แลืะห้ัวก้�งไปต้�มทำานำาซุ้ป เมื�อจะรัับปรัะทานจึงลืวกก้�งด�วยนำารั�อน 
+จัดใส่ชัาม ต้ักนำาซุ้ปใส่ ปรั้งรัสด�วยมะนาว พรัิกขี้้�ห้นูต้ำาแลืะนำาปลืา...
+ป็ัจจ้บัน ต้้มยำำ�กุ้้้ง มี ๒ ป็ระเภูที่ คือ ต้้มยำำ�กุ้้้งนำ��ใส เป็็นต้้นต้ำ�รับของ 
+ต้้มยำำ�กุ้้้ง ซึ้ึ�งไม่ใส่กุ้ะที่ิหรือนมสด้ และต้้มยำำ�กุ้้้งนำ��ข้น เป็็นต้้มยำำ�ที่ี�เพีิ�ม 
+คว�มเข้มข้นของนำ��ซึ้้ป็ด้้วยำกุ้ะที่ิ (หรือนมสด้) ที่ั�งยำังป็ร้งรสและด้ัด้แป็ลง
+วัต้ถี้ด้ิบต้�มคว�มเหม�ะสม คว�มชอบของผูู้้บริโภูค จึงเป็็นที่ี�นิยำมที่ั�ง 
+ช�วไที่ยำและช�วต้่�งช�ต้ิ
+กุ้็ ต้�มอยำ่�งไร
+there is evidence documenting the existence of tomyum kung 
+in the book titled Khong Sawoey by M.R. Kitinadda Kitiyakon, 
+the former secretary of the privy council and royal relative to 
+Her Majesty Queen Sirikit The Queen Mother, produces the 
+most similarity in appearance and taste to the clear tomyum 
+kung broth known today. M.R. Kitinadda described the making 
+of “tomyum kung sod” for His Majesty King Bhumibol Adulyadej 
+and Her Majesty Queen Sirikit The Queen Mother in 1962 
+at Klai Kangwon Palace in Prachuap Kiri Khan province as follows:
+…Peel the prawn shells. Thoroughly rinse them. Cut along the 
+back to devein. Prawn shells and heads are used to make the 
+broth. Parboil the prawns before serving. Ladle the broth onto 
+a plate. Season with lime juice, smashed bird’s eye chilis, and 
+fish sauce… 
+Today, there are two versions of tomyum kung: clear broth – the 
+original tomyum kung made without coconut or fresh milk – and 
+creamy broth, with coconut milk (or fresh milk) added to thicken 
+the broth. Seasoning and ingredients can vary according to 
+personal preference, making it a popular dish among Thais and 
+foreigners alike.
+However,
+=== PAGE 6 ===
+พี.ศ. ๒๓๒๕-๒๓๖๗
+ 
+ข้�วเจ้� และ ข้�วเหนียำว เป็็นอ�ห�ร
+หลักุ้ ส่วนกุ้ับข้�วในสำ�รับไที่ยำ 
+คือ นำ��พีริกุ้  แกุ้งเผู้็ด้ 
+พี.ศ. ๒๓๕๒-๒๓๖๗ 
+สมัยำรัชกุ้�ลที่ี� ๒ เริ�มมีบันที่ึกุ้ร�ยำกุ้�ร
+อ�ห�รแที่รกุ้ไว้ในบที่ละคร วรรณ์คด้ี
+ต้่�ง ๆ มีคำ�ว่� “ต้้มยำำ�” ในวรรณ์คด้ีไที่ยำ 
+เรื�องเสภู�ข้นช้�งข้นแผู้น, พีระอภูัยำมณ์ี 
+และ คำ�ว่� “แกุ้งต้้มยำำ�” ในบที่ละครเรื�อง
+ร�มเกุ้ียำรต้ิ� พีระร�ชนิพีนธ์ในรัชกุ้�ลที่ี� ๒ 
+ต้อนพีิธีร�ช�ภูิเษกุ้พีระร�ม 
+พี.ศ. ๒๓๙๗
+ 
+สังฆร�ช ป็�ลเลกุ้ัวซึ้์ เขียำนในหนังสือ Description de 
+Royaume Thai ou Siam (เล่�เรื�องกุ้ร้งสยำ�ม) ว่� 
+“...กุ้้้งกุ้้�มกุ้ร�ม...มีช้มในแม่นำ��และเป็็นอ�ห�รป็ระจำ�
+ของพีลเมือง...” 
+พี.ศ. ๒๔๔๑ 
+ป็ร�กุ้ฏสูต้ร “ต้้มยำำ�กุ้้้งที่รงเครื�อง” 
+“ต้้มกุ้้้งกุ้ับเห็ด้โคน” ในต้ำ�ร�ป็ะที่�น้กุ้รม 
+กุ้�รที่ำ�ของค�วของหว�น อยำ่�งฝรั�งแลสยำ�ม
+พี.ศ. ๒๔๕๑ 
+ป็ร�กุ้ฏสูต้ร “แกุ้งนอกุ้หม้อ” และ 
+“ต้้มยำำ�เขมร” ในต้ำ�ร�แม่ครัวหัวป็่�กุ้์ 
+ของที่่�นผูู้้หญิงเป็ลี�ยำน ภู�สกุ้รวงศ์
+พี.ศ. ๒๑๑๒
+ร�วช่วงเสียำกุ้ร้งครั�งที่ี� ๑ ช�วสเป็นและ
+โป็รต้้เกุ้ส นำ�พีันธ้์พีริกุ้ม�ป็ลูกุ้ที่ี�อินเด้ียำ
+และป็ระเที่ศใกุ้ล้เคียำง จนถีึงอ้ษ�คเนยำ์
+และสยำ�ม 
+พี.ศ. ๒๕๐๕ 
+ม.ร.ว. กุ้ิต้ินัด้ด้� กุ้ิต้ิยำ�กุ้ร ป็ร้ง “ต้้มยำำ�กุ้้้ง” เป็็นเครื�องเสวยำ
+ทีู่ลเกุ้ล้�ถีว�ยำพีระบ�ที่สมเด้็จพีระบรมชนกุ้�ธิเบศร 
+มห�ภููมิพีลอด้้ลยำเด้ชมห�ร�ช บรมน�ถีบพีิต้ร และสมเด้็จ
+พีระน�งเจ้�สิริกุ้ิต้ิ� พีระบรมร�ชินีน�ถี พีระบรมร�ชชนนีพีันป็ีหลวง 
+และสมเด้็จพีระเจ้�ลูกุ้เธอที่ั�ง ๔ พีระองค์
+พี.ศ. ๒๕๐๗
+ชื�อ “ต้้มยำำ�กุ้้้ง” ถีูกุ้บันที่ึกุ้เป็็น 
+ล�ยำลักุ้ษณ์์อักุ้ษร ในหนังสือ “ของเสวยำ” 
+เขียำนโด้ยำ ม.ร.ว. กุ้ิต้ินัด้ด้� กุ้ิต้ิยำ�กุ้ร 
+อด้ีต้เลข�ธิกุ้�รคณ์ะองคมนต้รี
+พี.ศ. ๒๕๔๐
+คำ�ว่� “ต้้มยำำ�กุ้้้ง” ถีูกุ้นำ�ไป็ใช้ในวิกุ้ฤต้ิกุ้�รณ์์
+ที่�งกุ้�รเงิน เรียำกุ้ว่� “วิกุ้ฤต้ิต้้มยำำ�กุ้้้ง”
+พี.ศ. ๒๕๔๘ 
+ภู�พียำนต้ร์เรื�อง “ต้้มยำำ�กุ้้้ง”ออกุ้ฉ�ยำใน
+ป็ระเที่ศไที่ยำ และหล�ยำป็ระเที่ศที่ั�วโลกุ้ ที่ำ�ร�ยำได้้ 
+ไป็กุ้ว่� ๒๗ ล้�นเหรียำญด้อลล่�ร์สหรัฐ และ
+มีภู�ค ๒ ออกุ้ฉ�ยำในป็ีพี.ศ. ๒๕๕๖
+พี.ศ. ๒๕๕๔ 
+“ต้้มยำำ�กุ้้้ง” ได้้รับกุ้�รขึ�นที่ะเบียำนเป็็นมรด้กุ้ภููมิป็ัญญ�
+ที่�งวัฒนธรรมของช�ต้ิ ส�ข�คว�มรู้และกุ้�รป็ฏิบัต้ิเกุ้ี�ยำว
+กุ้ับธรรมช�ต้ิและจักุ้รว�ล ป็ระเภูที่อ�ห�รและโภูชน�กุ้�ร
+พี.ศ. ๒๕๖๓ 
+เว็บไซึ้ต้์ CNN travel จัด้อันด้ับให้ ต้้มยำำ�กุ้้้ง 
+เป็็นอันด้ับ ๘ ของอ�ห�รที่ี�อร่อยำที่ี�ส้ด้ในโลกุ้
+ป็ระจำ�ป็ี ค.ศ. ๒๐๒๐
+พี.ศ. ๒๕๖๔
+คณ์ะกุ้รรมกุ้�รส่งเสริมและรักุ้ษ�มรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรม 
+โด้ยำกุ้รมส่งเสริมวัฒนธรรม เสนอต้้มยำำ�กุ้้้งเข้�สู่กุ้�รพีิจ�รณ์�ของ 
+คณ์ะรัฐมนต้รี เพีื�อให้คว�มเห็นชอบขอขึ�นที่ะเบียำนเป็็นร�ยำกุ้�รต้ัวแที่น
+มรด้กุ้วัฒนธรรมที่ี�จับต้้องไม่ได้้ของมน้ษยำช�ต้ิต้่อยำูเนสโกุ้
+พี.ศ. ๒๕๖๗
+ต้้มยำำ�กุ้้้ง ได้้รับกุ้�รเสนอต้่อยำูเนสโกุ้เพีื�อพีิจ�รณ์�ขึ�นที่ะเบียำน 
+เป็็นร�ยำกุ้�รต้ัวแที่นมรด้กุ้ที่�งวัฒนธรรมที่ี�จับต้้องไม่ได้้ของมน้ษยำช�ต้ิ
+
+=== PAGE 7 ===
+1782 – 1824 A.D. 
+Both white and glutinous 
+rice were the main components 
+of Thai cuisine, eaten with chili 
+paste and curry. 
+1809 - 1824 A.D. 
+During the reign of King Rama II, 
+the term “tomyum” appeared in the 
+Thai epic Khun Chang Khun Phaen 
+and Phra Aphai Manee, while 
+“kaeng tomyum” was noted in the 
+Ramakien during Rama’s marriage 
+ceremony, all composed during his 
+reign.
+1854 A.D. 
+The vicar Jean-Baptiste Pallegoix wrote in his book, 
+Description de Royaume Thai ou Siam, “...Giant 
+freshwater prawns... abounded in the river and were 
+regularly eaten by the citizens...”. 
+1898 A.D. 
+Recipes for “tomyum kung song khrueng” 
+and “tomyum kung hed khon” appeared 
+in the book, Tam Ra Patanukrom: Kan 
+Tham Khong Khao Khong Wan.
+1908 A.D. 
+Recipes for “kaeng nok mhor” and “tomyum Khmer” 
+appeared in Mae Krua Hua Bpak, a cookbook written 
+by Lady Prien Pasakorn-Rawong.
+1569 A.D.
+Around the time of the First Fall 
+of Ayutthaya The Spanish and 
+Portuguese brought species of chili 
+to transplant in India and nearby 
+countries, including those in 
+Southeast Asia and Siam.
+1962 A.D. 
+M.R. Kitinadda Kitiyakon made “tomyum kung” 
+for His Majesty King Bhumibol Adulyadej, 
+Her Majesty Queen Sirikit The Queen Mother, 
+and their 4 children.
+1964 A.D.
+The name “tomyum kung” was officially 
+recorded in the book Khong Sawoey 
+by M.R. Kitinadda Kitiyakon, the former secretary 
+of the privy council.
+1997 A.D.
+The words “tomyum kung” were used to label that 
+year’s financial crisis the “Tomyum Kung Crisis.”
+2005 A.D. 
+The film “Tom-Yum-Goong” (The 
+Protector) was released in Thailand 
+and many other countries around 
+the world, grossing 27 million 
+US dollars. In 2013, its sequel was 
+released.
+2011 A.D. 
+Tomyum kung was registered as a National 
+Cultural Heritage, under the domain of knowledge 
+and practices concerning nature and the universe, 
+in the food and consumption category.
+2020 A.D. 
+CNN travel website listed tomyum kung 
+as the 8th most delicious food in the world 
+in 2020.
+2022 A.D.
+The Board of Cultural Promotion and Preservation of Intangible 
+Cultural Heritage, the Department of Cultural Promotion, is 
+currently nominating tomyum kung for the cabinet’s approval 
+of its inscription on UNESCO’s Representative List of the 
+Intangible Cultural Heritage of Humanity.
+2024 A.D.
+Tomyum kung is nominated for inscription on UNESCO’s 
+Representative List of the Intangible Cultural Heritage of Humanity. 
+
+=== PAGE 8 ===
+| 15 |
+“ต้้มยำำ�กุ้้้ง” คือ กุ้�รนำ�คำ�มูล (คำ�โด้ด้) ๓ คำ� ม�รวมกุ้ันให้เกุ้ิด้คว�มหม�ยำใหม่ 
+มีคว�มหม�ยำถีึงกุ้ระบวนกุ้�รที่ำ�อ�ห�รด้้วยำกุ้�ร “ต้้ม” นำ��กุ้ับสม้นไพีรได้้แกุ้่ ต้ะไคร้ 
+ใบมะกุ้รูด้ ข่� และหอมแด้ง  ให้เด้ือด้แล้วใส่เนื�อ “กุ้้้ง” และป็ร้งรสจัด้แบบ “ยำำ�” 
+ด้้วยำนำ��มะน�ว นำ��ป็ล� และพีริกุ้ ให้มีรสเป็รี�ยำวนำ� ต้�มด้้วยำเค็ม เผู้็ด้ หว�น 
+และขมเล็กุ้น้อยำจ�กุ้สม้นไพีร สิ�งที่ี�ได้้จ�กุ้กุ้ระบวนกุ้�รป็ร้งอ�ห�รนี�คือนำ��ซึ้้ป็ 
+ที่ี�น่�รับป็ระที่�น ซึ้ึ�งโด้ด้เด้่นด้้วยำกุ้ลิ�นหอมที่ี�น่�ด้ึงดู้ด้ สีสันจัด้จ้�น และกุ้�รผู้สมผู้ส�น 
+ที่ี�ลงต้ัวของรสช�ต้ิที่ี�ต้ัด้กุ้ันแต้่ที่ว่�เสริมกุ้ัน
+The name “tomyum kung” is derived from three key Thai words: “tom” 
+(referring to the act of boiling soup), “yum” (which involves mixing 
+vegetables, fresh herbs, and a spicy sauce typically made with chilies, 
+lime juice, and fish sauce), and “kung” (which signifies prawn or shrimp 
+as the primary ingredient). To prepare tomyum kung, prawns are boiled 
+with a variety of herbs such as lemongrass, kaffir lime leaves, galangal, 
+and shallots, and then seasoned with local condiments. 
+The result of this cooking process is a delightful soup that is 
+characterized by its enticing aromas, vibrant colors, and harmonious 
+blend of contrasting yet complementary flavors: sour, salty, spicy, 
+sweet, light-creamy, and subtly bitter. 
+02
+ต้้ มยำำ �กุ้้้ ง
+กุ้ับคุ้ณคุ่�ท�งวััฒนธรรม
+Tomyum Kung and
+Cultural Significance
+=== PAGE 9 ===
+| 16 |
+| 17 |
+ต้้มยำำ�กุ้้้งเป็็นภููมิป็ัญญ�ด้้�นกุ้�รที่ำ�อ�ห�รของช้มชนริมแม่นำ��ในที่ี�ร�บภู�คกุ้ล�งของ
+ป็ระเที่ศไที่ยำ ซึ้ึ�งเป็็นภููมิภู�คที่ี�อ้ด้มสมบูรณ์์และเป็็นแหล่งผู้ลิต้อ�ห�รของป็ระเที่ศไที่ยำ 
+ม�เป็็นเวล�หล�ยำศต้วรรษ ช้มชนเหล่�นี� ส่วนใหญ่เป็็นเกุ้ษต้รกุ้รและนับถีือศ�สน�พี้ที่ธ 
+มีวิถีีชีวิต้ที่ี�หลีกุ้เลี�ยำงกุ้�รฆ่�สัต้ว์ใหญ่ และนิยำมบริโภูคกุ้้้งนำ��จืด้ที่ี�มีคว�มอ้ด้มสมบูรณ์์ต้�ม
+ธรรมช�ต้ิ ซึ้ึ�งส�ม�รถีนำ�ม�เต้รียำมป็ระกุ้อบอ�ห�รได้้โด้ยำป็ร�ศจ�กุ้ภู�พีที่ี�น่�กุ้ลัวด้ังเช่น 
+เมื�อต้้องเต้รียำมสัต้ว์ขน�ด้ใหญ่กุ้ว่� วิถีีกุ้�รถีือป็ฏิบัต้ินี�เมื�อรวมกุ้ับคว�มรู้ในที่้องถีิ�นเกุ้ี�ยำวกุ้ับ 
+สม้นไพีร ได้้นำ�ไป็สู่อ�ห�รจ�นอร่อยำและด้ีต้่อส้ขภู�พี ซึ้ึ�งช่วยำเพีิ�มกุ้�รบริโภูคข้�วเพีื�อเป็็น
+พีลังง�นที่ี�จำ�เป็็น และส่งเสริมส้ขภู�พีที่ี�ด้ีของผูู้้คนโด้ยำเฉพี�ะในช่วงฤดู้มรส้ม
+ภููมิป็ัญญ�กุ้�รที่ำ�ต้้มยำำ�กุ้้้งได้้รับกุ้�รสืบที่อด้จ�กุ้ร้่นสู่ร้่นอยำ่�งต้่อเนื�อง โด้ยำแพีร่กุ้ระจ�ยำ
+จ�กุ้ช้มชนริมแม่นำ��ในภู�คกุ้ล�งไป็ยำังภููมิภู�คอื�น ๆ อยำ่�งกุ้ว้�งขว�ง กุ้่อให้เกุ้ิด้กุ้�ร
+สร้�งสรรค์สูต้รต้้มยำำ�กุ้้้งที่ี�แป็ลกุ้ใหม่ม�กุ้ม�ยำ เพีื�อต้อบสนองต้่อสภู�พีที่�งภููมิศ�สต้ร์ 
+วิถีีชีวิต้ และรสนิยำมที่�งอ�ห�รที่ี�แต้กุ้ต้่�งกุ้ันไป็ของคนกุ้ล้่มต้่�ง ๆ 
+The culinary tradition of tomyum kung originates from the riverside 
+communities in the Central Plains of Thailand, a region known for its 
+abundant agricultural produce that has sustained the nation for centuries. 
+These communities, predominantly agricultural and adhering to Buddhist 
+principles, have historically refrained from hunting large animals and instead 
+favored the use of naturally abundant freshwater prawns, which can be 
+prepared without causing harm. This practice, coupled with their deep 
+understanding of medicinal herbs, has given rise to a flavorful and nutritious 
+dish that not only complements rice consumption for essential energy but 
+also contributes to the well-being of individuals, particularly during 
+the monsoon season.
+The wisdom of preparing tomyum kung has been consistently transmitted 
+from one generation to the next, spreading extensively from riverside 
+communities in the central region to various other regions. This has led to 
+the creation of many new and innovative Tomyum kung  recipes to cater to 
+the different geography, lifestyles, and food preferences of various groups 
+of people.
+
+=== PAGE 10 ===
+| 18 |
+| 19 |
+ต้้มยำำ�กุ้้้งกุ้ับข้�วสวยำร้อน ๆ เป็็นภู�พีสะที่้อนถีึงวิถีีชีวิต้ของคนไที่ยำที่ี�สม�ชิกุ้ 
+ในครอบครัวมักุ้จะรวมกุ้ล้่มช่วยำกุ้ันป็ระกุ้อบอ�ห�รและรับป็ระที่�นอ�ห�ร 
+ร่วมกุ้ันภู�ยำในครอบครัว สำ�รับอ�ห�รมื�อหลักุ้ของคนไที่ยำมักุ้เป็็นอ�ห�รช้ด้ใหญ่
+ป็ระกุ้อบด้้วยำ ข้�วและกุ้ับข้�วหล�ยำอยำ่�ง มีรสช�ต้ิหล�กุ้หล�ยำ จัด้รวมม� 
+ในภู�ชนะ ซึ้ึ�งในภู�คกุ้ล�งเรียำกุ้ว่� “สำ�รับ” โด้ยำที่ั�วไป็ “สำ�รับ”อยำ่�งธรรมด้�ช้ด้หนึ�ง 
+ป็ระกุ้อบด้้วยำ ของยำ่�ง ของป็้�ง หรือของที่อด้ ๑ อยำ่�ง, ยำำ� หรือผู้ัด้ ๑ อยำ่�ง, 
+แกุ้งจืด้หรือแกุ้งเผู้็ด้ ๑ อยำ่�ง, และ เครื�องจิ�ม ๑ อยำ่�ง ได้้แกุ้่ นำ��พีริกุ้ ผู้ักุ้ต้้มกุ้ะที่ิ
+หรือผู้ักุ้สด้ต้�มฤดู้กุ้�ล จัด้ใส่ช�มว�งลงในถี�ด้ใหญ่ ๑ ถี�ด้พีร้อมข้�วสวยำ ๑ โถี 
+�รรับประท�นก
+“สำ�รับ” อ�ห�รไที่ยำนั�นมีค้ณ์ค่�ครบถี้วนที่�งโภูชน�กุ้�ร เพีร�ะส่วนใหญ่ 
+มีผู้ักุ้ป็ระกุ้อบหล�กุ้หล�ยำ ใช้เนื�อสัต้ว์น้อยำ ใช้ไขมันน้อยำ จึงเป็็นอ�ห�ร
+ที่ี�มีเส้นใยำสูง ไขมันต้ำ�� เครื�องป็ร้งรสช�ต้ิที่ี�เป็็นส่วนป็ระกุ้อบของอ�ห�ร
+ส่วนใหญ่เป็็นสม้นไพีรที่ี�มีสรรพีค้ณ์ที่�งยำ� เช่น กุ้ระเที่ียำม ช่วยำลด้ 
+คว�มด้ัน ต้ะไคร้แกุ้้ที่้องอืด้ ใบกุ้ะเพีร�ช่วยำแกุ้้หวัด้ ฯลฯ 
+ค้ณ์ค่�สำ�คัญของ “สำ�รับ” อ�ห�รไที่ยำและครัวไที่ยำคือกุ้�รส�นสัมพีันธ์ 
+จ�กุ้ร้่นสู่ร้่น ที่ั�งจ�กุ้กุ้�รร่วมแรงร่วมใจลงครัวที่ำ�กุ้ับข้�ว จนถีึง 
+กุ้�รจัด้ “สำ�รับ” เลี�ยำงในง�นบ้ญและล้อมวงกุ้ินข้�วด้้วยำกุ้ัน สะที่้อนให้
+เห็นวิถีีชีวิต้แบบไที่ยำ
+The practice of enjoying tomyum kung with steamed rice reflects 
+the Thai way of life, where family members often gather to cook and 
+eat together. The main meal for Thai peoples typically consists of rice 
+and various side dishes with diverse flavors. These dishes are usually 
+arranged together in a container known as “sam rab” in the central 
+region. Typically, a basic set includes one grilled, roasted, or fried dish, 
+one spicy salad or stir-fry, one clear soup, curry or spicy soup, and one 
+dip like chili paste, vegetables boiled in coconut milk, or seasonal fresh 
+vegetables. These dishes are served in bowls and placed on a large tray 
+along with a bowl of rice.
+Thai meals are nutritionally beneficial as they are primarilycomposed 
+of a variety of vegetables. These meals are low in fat and high in fiber 
+as they contain minimal meat. Moreover, the seasonings used in 
+Thai cuisine often consist of herbs with medicinal properties. 
+For example, garlic can help lower blood pressure, lemongrass is 
+effective in reducing bloating, and holy basil is known for its cold-fighting 
+properties, among other health benefits.
+An important aspect of Thai meals or sam rab and the Thai kitchen is 
+the cultivation of relationships across generations. This is demonstrated 
+through collaborative cooking in the kitchen, organizing receptions 
+for merit-making ceremonies, and coming together to share meals. 
+These practices reflect the essence of the Thai way of life.
+=== PAGE 11 ===
+03
+องคุ์ประกุ้อบ
+ของต้้มยำำ�กุ้้้ง
+Elements of Tomyum Kung
+เป็็นอ�ห�รไที่ยำภู�คกุ้ล�งของจังหวัด้ที่ี�มีพีื�นที่ี�ล้่มนำ��เชื�อมต้่อกุ้ับที่ะเล 
+เนื�องจ�กุ้ส่วนป็ระกุ้อบสำ�คัญ คือ กุ้้้งแม่นำ�� และมีกุ้�รป็รับเป็ลี�ยำน 
+ต้�มคว�มเหม�ะสมในแต้่ละที่้องถีิ�น ที่ั�งกุ้้้งแชบ๊วยำ กุ้้้งล�ยำเสือ 
+กุ้้้งกุ้้ล� กุ้้้งข�ว ซึ้ึ�งสะที่้อนให้เห็นคว�มหล�กุ้หล�ยำที่�งที่รัพียำ�กุ้ร
+และคว�มอ้ด้มสมบูรณ์์ของป็ระเที่ศไที่ยำต้ั�งแต้่อด้ีต้เรื�อยำม�จนถีึง
+ป็ัจจ้บัน
+Since freshwater prawns are the major ingredient in 
+tomyum kung, it is most likely to have originated in the 
+river-based communities of Thailand’s central region. 
+Depending on the area, freshwater prawns can be 
+substituted for by other species ranging from banana 
+prawns to tiger prawns, giant tiger prawns, and white 
+leg prawns; the dish demonstrates the diversity and 
+abundance of Thailand’s natural resources from the past 
+to the present.
+ต้้ มยำำ �กุ้้้ ง
+ค�ดกุ้ันว่่� 
+=== PAGE 12 ===
+| 22 |
+องค์์ประกอบสำำ�ค์ัญของต้้มยำำ�ก้้ง ได้้แก่ ก้้ง สำม้นไพร
+และเค์ร่�องปร้งรสำ 
+ 
+ก้้ง = กุ้้้งกุ้้�มกุ้ร�มหรือกุ้้้งแม่นำ�� เป็็นกุ้้้งที่ี�นิยำมนำ�ม�ใช้ป็ร้ง 
+ในต้้มยำำ�กุ้้้ง ซึ้ึ�งพีบได้้ที่ั�วไป็ในแม่นำ��ลำ�คลองที่ี�ต้ิด้ต้่อกุ้ับที่ะเล 
+เช่น แม่นำ��เจ้�พีระยำ� แม่นำ��ที่่�จีน แม่นำ��แม่กุ้ลอง และแม่นำ��บ�งป็ะกุ้ง 
+เนื�องจ�กุ้วงจรชีวิต้ของกุ้้้งกุ้้�มกุ้ร�มนั�น แม่กุ้้้งที่ี�ผู้สมพีันธ้์แล้ว 
+จะว่�ยำออกุ้ไป็ว�งไข่ที่ี�บริเวณ์ใกุ้ล้ป็�กุ้แม่นำ�� หรือบริเวณ์นำ��กุ้ร่อยำ 
+ต้ัวอ่อนจะอ�ศัยำอยำู่ในนำ��กุ้ร่อยำระยำะหนึ�งกุ้่อนจะว่�ยำกุ้ลับเข้�ม� 
+ในบริเวณ์นำ��จืด้จนกุ้ล�ยำเป็็นต้ัวโต้เต้็มวัยำ ลักุ้ษณ์ะของกุ้้้งกุ้้�มกุ้ร�ม 
+จะมีขน�ด้ใหญ่ เนื�อหว�น ส่วนหัวมีมันม�กุ้ เมื�อนำ�ม�ที่ำ�ต้้มยำำ�กุ้้้ง 
+มันที่ี�หัวกุ้้้งจะแต้กุ้ออกุ้ม�ช่วยำเพีิ�มรสช�ต้ิให้มีคว�มหว�นมัน 
+และมีสีสันที่ี�สวยำง�ม  
+The main ingredients of tomyum kung consist of prawn, 
+herbs, and seasonings.
+Prawns = Giant prawns or freshwater prawns, are commonly 
+used in tomyum kung. They are typically found in rivers 
+and canals that are connected to the sea, such as 
+the Chao Phraya River, Tha Chin River, Mae Klong River, 
+and Bang Pakong River. About the life cycle of freshwater 
+prawns, after breeding, the mother prawn will swim out 
+to lay eggs near the river mouth or in brackish water areas. 
+The larvae will reside in brackish water for a period before 
+transitioning back to fresh water to mature into adults. 
+Freshwater prawns are known for their large size, sweet 
+flesh, and oily head. When used in tomyum kung, the fat 
+from the prawn heads bursts, enhancing the flavor 
+and giving the dish a sweet, oily, and vibrant color.
+กุ้้�งนานาชนิดทั้้�งกุ้้�งขาว กุ้้�งแม่่นำ�า กุ้้�งลายเสืือ
+และกุ้้�งแชบ๊๊วย ล�วนสืะทั้�อนความ่หลากุ้หลาย
+และความ่อ้ดม่สืม่บู๊รณ์์ทั้างทั้ร้พยากุ้รธรรม่ชาติิ
+ของประเทั้ศไทั้ย
+The variety of prawn species,
+ranging from banana prawns
+to tiger prawns, giant tiger prawns,
+and whiteleg prawns,
+reflects the diversity and abundance
+of Thailand’s natural resources.
+=== PAGE 13 ===
+| 24 |
+| 25 |
+สำม้นไพร = ต้ะไคร้ ใบมะกุ้รูด้ พีริกุ้ มะน�ว 
+เป็็นสม้นไพีรที่ี�มีสรรพีค้ณ์ช่วยำให้เลือด้
+หม้นเวียำนด้ี ป็รับสมด้้ลร่�งกุ้�ยำ ช่วยำยำ่อยำ
+อ�ห�ร แกุ้้ที่้องอืด้ ที่้องเฟ้้อ ขับลม จึงเหม�ะ
+ในกุ้�รรับป็ระที่�นช่วงเป็ลี�ยำนฤดู้กุ้�ล 
+โด้ยำเฉพี�ะช่วงป็ล�ยำฝนต้้นหน�ว
+Herbs = lemongrass, kaffir lime leaves, 
+chilis, and lime. These herbs improve 
+circulation, balance the body, aid 
+digestion, alleviate constipation and 
+indigestion, and are carminative. This 
+dish is perfect to eat during the change 
+of seasons, particularly at the end of 
+the wet season, just as the cold season 
+is about to begin.  
+เค์ร่�องปร้งรสำ = มี ๓ รสหลักุ้ คือ รสเป็รี�ยำว
+จ�กุ้มะน�ว เค็มด้้วยำนำ��ป็ล� และเผู้็ด้จ�กุ้พีริกุ้ 
+ซึ้ึ�งแต้่เด้ิมใช้พีริกุ้ชี�ฟ้้� ไม่ใช่พีริกุ้ขี�หนู และไม่มี
+รสหว�นด้้วยำนำ��ต้�ล แต้่หว�นจ�กุ้นำ��ต้้มกุ้้้ง
+เที่่�นั�น
+Seasoning = There are 3 main flavors: 
+sour, from lime; salty, from fish sauce; 
+and spicy, from chilis. Originally red 
+chilis were used rather than bird’s eye 
+chilis. The sweet taste is derived from 
+the prawn broth alone and not from 
+the addition of sugar.
+
+=== PAGE 14 ===
+พริก : สินค้�นำ�เข้�จ�กุ้กุ้�รค้นพีบโลกุ้ใหม่
+เด้ิมช�วสยำ�มบริโภูครสเผู้็ด้จ�กุ้พีริกุ้ไที่ยำ 
+และด้ีป็ลี กุ้ระที่ั�งพีริกุ้ถีูกุ้นำ�เข้�ม�ใน 
+ร�ชอ�ณ์�จักุ้รกุ้ร้งศรีอยำ้ธยำ�โด้ยำช�วต้่�งช�ต้ิ 
+ในสมัยำสมเด้็จพีระมห�ธรรมร�ช�ธิร�ช
+Chilis : Import Goods from the New 
+World
+Before chilis were imported by foreign-
+ers during King Maha Thammaracha-
+thirat’s reign in the Ayutthaya King-
+dom, Siamese people enjoyed spicy 
+tastes from pepper and long pepper.
+
+=== PAGE 15 ===
+| 29 |
+04
+ต้้มยำำ�กุ้้้งในเวัที โลกุ้
+Tomyum Kung Around the World
+ป็ัจจ้บัน ต้้มยำำ�กุ้้้งไม่เพีียำงเป็็นอ�ห�รยำอด้นิยำม 
+ที่ว่�ยำังเป็็นต้ัวแที่นภู�พีลักุ้ษณ์์ที่ี�บ่งบอกุ้ถีึง
+คว�มเป็็นไที่ยำในส�ยำต้�ช�วโลกุ้ ต้้มยำำ�กุ้้้ง 
+ได้้บอกุ้เล่�มิต้ิที่�งวัฒนธรรมซึ้ึ�งมีคว�มเชื�อมโยำง 
+กุ้ับมิต้ิที่�งสังคม ภููมิศ�สต้ร์ และสิ�งแวด้ล้อม 
+จ�กุ้กุ้ับข้�วกุ้้นครัวในครอบครัวไที่ยำ ต้้มยำำ�กุ้้้ง
+ได้้กุ้ล�ยำเป็็นแรงบันด้�ลใจของอ�ห�รฟ้้วชั�น
+หล�กุ้หล�ยำเมนู อ�ที่ิ ข้�วผู้ัด้ต้้มยำำ�กุ้้้ง อูด้้ง
+ต้้มยำำ�กุ้้้ง พี�สต้้�ต้้มยำำ�กุ้้้ง จนถีึงเครื�องด้ื�ม 
+รสซึ้�บซึ้่�อยำ่�งต้้มยำำ�โซึ้ด้� และค็อกุ้เที่ลต้้มยำำ� 
+เหล่�นี�ล้วนเกุ้ิด้จ�กุ้จินต้น�กุ้�รใหม่ที่ี�ได้้ 
+แรงบันด้�ลใจจ�กุ้อ�ห�รไที่ยำอยำ่�งต้้มยำำ�กุ้้้ง
+ที่ั�งสิ�น
+In today’s world, tomyum kung is not 
+only a popular dish but also a symbol 
+that embodies the essence of Thai 
+culture on a global scale. This iconic 
+dish reflects a cultural dimension 
+that is interconnected with social, 
+geographical, and environmental 
+aspects.
+ 
+From a humble dish, tomyum kung has 
+served as the inspiration for 
+numerous fusion creations, including 
+tomyum kung fried rice, tomyum kung 
+udon, tomyum kung pasta, and zesty 
+beverages like tomyum soda and 
+tomyum cocktail. These innovative 
+dishes and drinks are all born from the 
+traditional Thai dish of tomyum kung.
+ติ�ม่ยำาค็อกุ้เทั้ล
+Tomyum Cocktail
+=== PAGE 16 ===
+| 31 |
+| 30 |
+อูด�งติ�ม่ยำากุ้้�ง
+Tomyum Kung Udon
+สำ�หรับเส้นที่�งของต้้มยำำ�กุ้้้งในฐ�นะที่ี�เป็็นมรด้กุ้ภููมิป็ัญญ�
+ที่�งวัฒนธรรม ในป็ี พี.ศ. ๒๕๕๔ ต้้มยำำ�กุ้้้งได้้รับกุ้�รขึ�นบัญชี
+เป็็นมรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรมของช�ต้ิ โด้ยำสถี�นะ
+ล่�ส้ด้ของต้้มยำำ�กุ้้้งในป็ี พี.ศ. ๒๕๖๗ คือกุ้ำ�ลังกุ้้�วสู่กุ้�รเป็็น
+ต้ัวแที่นมรด้กุ้วัฒนธรรมที่ี�จับต้้องไม่ได้้ของมน้ษยำช�ต้ิ 
+เป็็นอีกุ้หนึ�งคว�มภู�คภููมิใจและเกุ้ียำรต้ิป็ระวัต้ิของอ�ห�รไที่ยำ
+บนเวที่ีโลกุ้ ส�ระของต้้มยำำ�กุ้้้งนั�นเกุ้ี�ยำวข้องกุ้ับมรด้กุ้
+ภููมิป็ัญญ�ที่�งวัฒนธรรมใน ๓ ส�ข� คือ ๑) ส�ข�ภู�ษ� 
+และม้ขป็�ฐะ  ๒) ส�ข�แนวป็ฏิบัต้ิที่�งสังคม พีิธีกุ้รรม 
+และง�นเที่ศกุ้�ล และ ๓) ส�ข�คว�มรู้เกุ้ี�ยำวกุ้ับธรรมช�ต้ิ 
+และจักุ้รว�ล
+Regarding the journey of tomyum kung as an 
+intangible cultural heritage, in 2011, it was inscribed 
+as a national intangible cultural heritage. As of 
+2024, tomyum kung is progressing towards being 
+recognized as a representative of the intangible 
+cultural heritage of humanity. This achievement 
+stands as another source of pride and honor for 
+Thai cuisine on the global platform. The essence of 
+tomyum kung is intertwined with intangible 
+cultural heritage across three domains: 1) oral 
+traditions and expressions, 2) social practices, 
+rituals and festive events, and 3) knowledge and 
+practices concerning nature and universe.
+=== PAGE 17 ===
+| 32 |
+| 33 |
+กุ้�รเสนอชื�อต้้มยำำ�กุ้้้งเพีื�อขึ�นที่ะเบียำนใน
+ร�ยำกุ้�รต้ัวแที่นมรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรม 
+ที่ี�จับต้้องไม่ได้้ของมน้ษยำช�ต้ิขององค์กุ้�ร 
+ยำูเนสโกุ้ ไม่เพีียำงแต้่ม้่งเน้นไป็ที่ี�ต้ัวอ�ห�ร
+เพีียำงอยำ่�งเด้ียำว แต้่ยำังให้คว�มสำ�คัญกุ้ับ 
+วิถีีชีวิต้และภููมิป็ัญญ�อื�น ๆ ที่ี�เกุ้ี�ยำวข้องด้้วยำ 
+นับเป็็นคว�มภู�คภููมิใจของคนในช้มชน 
+ที่ี�มีต้่ออ�ห�รที่้องถีิ�นต้ลอด้จนภููมิป็ัญญ�
+ด้้�นกุ้�รที่ำ�อ�ห�รที่ี�สืบที่อด้กุ้ันม�จ�กุ้ร้่นสู่ร้่น 
+และมีส่วนช่วยำให้ช้มชนได้้รับรู้ว่�อ�ห�ร 
+ที่้องถีิ�นเป็็นส่วนสำ�คัญของวิถีีชีวิต้และ
+วัฒนธรรมของพีวกุ้เข� นำ�ม�ซึ้ึ�งคว�มเข้�ใจ
+ที่ี�ลึกุ้ซึ้ึ�งยำิ�งขึ�นเกุ้ี�ยำวกุ้ับมรด้กุ้และอัต้ลักุ้ษณ์์
+ของต้นเอง
+นอกุ้จ�กุ้นี� ช้มชนโด้ยำรวมจะต้ระหนักุ้ถีึงคว�ม
+สำ�คัญของกุ้�รบริโภูคอ�ห�รที่้องถีิ�นและ
+อ�ห�รต้�มฤดู้กุ้�ลม�กุ้ขึ�น นอกุ้เหนือจ�กุ้
+ผู้ลกุ้ระที่บที่�งวัฒนธรรมแล้ว กุ้�รรับป็ระที่�น
+อ�ห�รที่้องถีิ�นยำังส�ม�รถีช่วยำส่งเสริมส้ขภู�พี 
+คว�มเป็็นอยำู่ และคว�มมั�นคงที่�งเศรษฐกุ้ิจ
+ภู�ยำในครอบครัว ขณ์ะเด้ียำวกุ้ันยำังเป็็น 
+กุ้�รสนับสน้นเศรษฐกุ้ิจในที่้องถีิ�นและส่ง
+เสริมคว�มยำั�งยำืนด้้�นสิ�งแวด้ล้อม
+The nomination of tomyum kung to 
+the UNESCO’s Representative List is 
+not solely focused on the food itself, 
+but rather on the traditions and 
+expertise associated with it. This 
+inscription would instill pride and deep 
+appreciation within its communities 
+for their local cuisine and culinary 
+knowledge passed down through 
+generations. This recognition would 
+help them recognize that local food 
+is an integral part of their way of life 
+and culture, enabling them to gain 
+a deeper understanding of their own 
+heritage and identity.
+Furthermore, the communities at large 
+will become more conscious of the 
+significance of consuming local and 
+seasonal food. Beyond the cultural 
+implications, embracing local cuisine 
+can also contribute to promoting 
+health, well-being, and economic 
+stability within families, while 
+bolstering the local economy and 
+upholding environmental sustainability.
+
+=== PAGE 18 ===
+05
+ต้้มยำำ�กุ้้้ง: อ�ห�ร
+ในคุวั�มทรงจำำ�
+Tomyum Kung: A Culinary 
+Journey Through Memories 
+
+=== PAGE 19 ===
+| 36 |
+| 37 |
+“ต้้มยำำ�สมัยำโบร�ณ์วิธีกุ้�รที่ำ�ไม่ยำ�กุ้ 
+มีเครื�องป็ร้งมะน�ว พีริกุ้ นำ��ป็ล� ต้ะไคร้ 
+ที่้บหั�น ๆ เวล�ต้้มใส่นำ��ป็ล� ต้ะไคร้ กุ้้้ง 
+พีอกุ้้้งสะด้้้งไฟ้กุ้็ยำกุ้ลงจ�กุ้เต้� แล้วบีบมะน�ว 
+ใส่พีริกุ้ขี�หนูบ้ คนโบร�ณ์ใส่พีริกุ้แค่ให้มีกุ้ลิ�น 
+แต้่ไม่เผู้็ด้ เพีร�ะต้้มยำำ�กุ้้้งเป็็นอ�ห�รของ
+ครอบครัว กุ้ินได้้ที่้กุ้วัยำ และไม่ใส่ข่�เพีร�ะข่� 
+จะที่ำ�ให้กุ้ลิ�นหอมของกุ้้้งห�ยำไป็”
+ผู้ศ.ศรีสมร คงพีันธ้์ผู้ศ.ศรีสมร คงพีันธ้์ Assistant ProfessorAssistant Professor
+Srisamorn KongpanSrisamorn Kongpan
+“สมัยำเด้็กุ้ ต้้มยำำ�กุ้้้งของผู้ม เป็็นต้้มยำำ�กุ้้้ง
+นำ��ใส พี่อ (หม่อมหลวงถีนัด้ศรี สวัสด้ิวัฒน์) 
+จะบอกุ้ว่�สม้นไพีรที่ี�ใส่จะมีต้ะไคร้ กุ้ับใบมะกุ้รูด้ 
+แต้่ถี้�เป็็นต้้มยำำ�ป็ล�ที่ี�ค�ว ให้ใส่ข่�ลงไป็ 
+ในสมัยำกุ้่อนใส่ข่�เพีื�อให้ด้ับค�วป็ล� ส่วนกุ้้้ง
+เป็็นกุ้้้งแม่นำ�� ต้้มยำำ�กุ้้้ง เป็็นอ�ห�รพีื�นบ้�น
+จริง ๆ เพีร�ะสมัยำนั�นกุ้้้งจับต้�มเส�บ้�นได้้เลยำ 
+เวล�นำ��หล�กุ้กุ้้้งจะเม�นำ�� ลอยำขึ�นม�ให้จับ
+ง่�ยำ ๆ
+อีกุ้อยำ่�ง ต้้มยำำ�ในสมัยำเด้็กุ้ของผู้ม 
+พี่อสอนอยำู่เสมอว่� ที่ำ�ให้อร่อยำที่ี�ส้ด้คือ 
+เวล�ที่ี�ที่ำ�...เร�ที่ำ�นำ��แกุ้งแล้ว เวล�ป็ร้งให้ป็ร้ง
+ในช�ม บีบมะน�ว ใส่นำ��ป็ล� พีริกุ้ขี�หนู 
+ไว้ที่ี�กุ้้นช�ม แล้วต้ักุ้นำ��แกุ้งใส่ มันถีึงจะหอม 
+ไม่ใช่ป็ร้ง ๆ และคนอยำู่ในหม้อ กุ้�รป็ร้งรส
+อ�ห�รนอกุ้เต้�ไฟ้ คือหลักุ้พีื�นฐ�นที่ี�คน 
+ลืมไป็ วิธีนี�จะช่วยำให้นำ��ป็ล�ไม่ค�ว กุ้ลิ�นหอม 
+นำ��มะน�ว พีริกุ้กุ้็หอมที่ี�ส้ด้เลยำ ไม่ใช่โด้น 
+คว�มร้อนอยำู่ต้ลอด้เวล�” 
+มล. ภู�สันต้์ สวัสด้ิวัฒน์มล. ภู�สันต้์ สวัสด้ิวัฒน์ M.L. Parsan SvastiM.L. Parsan Svasti
+“It isn’t difficult to make tomyum 
+the old way. There’s lime, chilis, fish 
+sauce, and lemongrass that are 
+smashed and chopped. Once you put it 
+on the heat, add fish sauce, lemongrass, 
+and prawns. Remove the prawns once 
+they are cooked, then squeeze in some 
+lime juice and toss in crushed bird-eye 
+chilis. People in the old days used chilis 
+for the aroma rather than the heat, 
+as tomyum kung is a family dish that 
+can be eaten by people of all ages. 
+Don’t add galangal because it will 
+overpower the smell of the prawns.”
+“When I was younger, my tomyum 
+kung’s broth was clear. Dad 
+(M.L. Thanadsri Svasti) would tell me 
+that the herbs were lemongrass and 
+kaffir lime leaves. Galangal is used in 
+fish tomyum to cut the fishiness, as it 
+was done in the old days. If it was 
+tomyum kung, river prawns were used 
+because prawns were abundant. When 
+the river floods, the prawns get seasick 
+and float up for an easy catch.
+In my childhood, Dad would always 
+teach me how to make the best 
+tomyum. We season the broth in the 
+bowl: squeeze in some lime juice, add 
+some fish sauce and chilis at the 
+bottom of the bowl, then ladle the 
+broth over them for the aroma. Never 
+season and stir everything in the pot 
+while it’s on the heat.” 
+
+=== PAGE 20 ===
+| 38 |
+| 39 |
+“ต้้มยำำ�กุ้้้ง เด้่นกุ้ว่�อ�ห�รอื�นต้รงที่ี�รสจัด้ 
+คนไที่ยำเร�ชอบอ�ห�รรสจัด้อยำู่แล้ว แถีวนี� 
+(บ�งลำ�พีู) กุ้่อนโควิด้ช�วต้่�งช�ต้ิม�เยำอะม�กุ้ 
+เร�มีลูกุ้ค้�ป็ระจำ�ที่ี�ม�ที่้กุ้ป็ี เมนูที่ี�เข�ชอบ 
+กุ้็เช่น ต้้มยำำ�กุ้้้ง กุ้้้งกุ้ระเที่ียำม ผู้ัด้ผู้ักุ้บ้้งหมูกุ้รอบ 
+ป็กุ้ต้ิต้อนแรกุ้เร�คิด้ว่�ช�วต้่�งช�ต้ิชอบ 
+รสอ่อน ๆ แต้่ฝรั�งบอกุ้เร�ว่�เอ�ต้้มยำำ�กุ้้้ง 
+รสเผู้็ด้ ๆ เลยำ very good ม�กุ้ ซึ้ึ�งจ้ด้เด้่น 
+ของต้้มยำำ�กุ้้้งร้�นเร� คือ เร�จะใส่แค่มันกุ้้้ง 
+ยำอด้มะพีร้�วอ่อน ไม่ใส่นำ��พีริกุ้เผู้�ไม่ใส่
+นมสด้” 
+“Tomyum kung stands out from 
+other dishes due to its spiciness, 
+a preference that resonates with Thai 
+people who enjoy spicy food. In the 
+Bang Lamphu area, before the Covid 
+pandemic, there used to be a significant 
+number of foreign visitors. We have 
+regular customers who return every 
+year. Among their favorite dishes are 
+tomyum kung, stir- fried shrimp with 
+garlic, and stir-fried morning glory with 
+crispy pork. Initially, we assumed that 
+foreigners preferred milder flavors. 
+However, they expressed their desire 
+for a spicy tomyum kung, which they 
+found to be excellent. The unique 
+feature of our restaurant’s tomyum 
+kung is the exclusive use of shrimp 
+fat and young coconut shoots, without 
+chili paste or fresh milk.” 
+ค้ณ์ว�ริน เพีิ�มเที่พีค้ณ์ว�ริน เพีิ�มเที่พี
+หล�นเจ้�ของร้�นต้้มยำำ�กุ้้้งบ�งลำ�พีูหล�นเจ้�ของร้�นต้้มยำำ�กุ้้้งบ�งลำ�พีู
+Warin PoemthepWarin Poemthep
+granddaughter of the owner ofgranddaughter of the owner of
+Tomyum Kung RestaurantTomyum Kung Restaurant
+in Bang Lamphuin Bang Lamphu
+“ต้้มยำำ�กุ้้้งเป็็นอ�ห�รที่ี�อร่อยำม�กุ้ ป็้�เรียำนรู้ 
+กุ้�รที่ำ�ต้้มยำำ�กุ้้้งจ�กุ้พี่อจ�กุ้แม่ ช่วยำแม่ที่ำ�
+กุ้ับข้�วและที่ำ�เลี�ยำงคนในครอบครัว ที่ำ�เลี�ยำงพีระ 
+สมัยำกุ้่อนเร�ลงนำ��ไป็จับกุ้้้งเองได้้เลยำ 
+ช่วงเด้ือน ๖ - ๗ นำ��แห้ง กุ้้้งจะลอยำ จับง่�ยำ 
+ต้ะไคร้ มะกุ้รูด้กุ้็ไป็เอ�ในสวน เวล�ป็ร้งต้้อง
+ป็ร้งนอกุ้หม้อ นำ��ไม่เหม็นต้ะไคร้ ใบมะกุ้รูด้ 
+นำ��จะใส มันกุ้้้งลอยำน่�กุ้ิน ถีึงจะอร่อยำ”
+“Tomyum kung is incredibly 
+delicious. I acquired the skill of 
+preparing tomyum kung from my 
+parents. I assisted them in cooking 
+for our family and when we made 
+offerings to the monks. Back in the 
+day, we used to catch the prawns 
+ourselves. During the low tide months 
+of June and July, the prawns would 
+surface, making them easy to catch. 
+We could pluck lemongrass and kaffir 
+lime directly from our garden. We 
+season the dish off the heat to 
+maintain a clear broth and ensure the 
+prawn fat floating on top, adding to 
+the visual appeal and deliciousness 
+of the dish.”
+ค้ณ์เล็กุ้ ใยำด้ีค้ณ์เล็กุ้ ใยำด้ี
+แม่ค้�ข�ยำข้�วเกุ้รียำบป็�กุ้หม้อแม่ค้�ข�ยำข้�วเกุ้รียำบป็�กุ้หม้อ
+ช�วช้มชนวัด้จำ�ป็� เขต้ต้ลิ�งชัน ช�วช้มชนวัด้จำ�ป็� เขต้ต้ลิ�งชัน 
+กุ้ร้งเที่พีมห�นครกุ้ร้งเที่พีมห�นคร
+Lek YaideeLek Yaidee
+A street vendor who sellsA street vendor who sells
+khao kriab pak mhor in the Wat Jampakhao kriab pak mhor in the Wat Jampa
+community, Talingchan district,community, Talingchan district,
+Bangkok.Bangkok.
+
+=== PAGE 21 ===
+| 41 |
+06
+ชวันม�ทำ�ต้้มยำำ�กุ้้้ง
+How to Cook Tomyum Kung:
+A Taste of Thailand at Home
+While tomyum kung has gained widespread popularity as a main 
+dish in modern times, the steps, methods, and ingredients used 
+in its preparation can vary from region to region or even from 
+one family to another. These differences often stem from 
+individual circumstances and personal preferences. 
+In the past, freshwater prawns were traditionally utilized as the 
+primary ingredient in making tomyum kung. The distinctive 
+richness of the tomyum broth was derived solely from the oil of 
+these freshwater prawns. During that time, tomyum kung was 
+not categorized into creamy or clear soup variations, as there 
+existed only one type of tomyum soup without the addition of 
+chili paste or evaporated milk, unlike the modern versions. The 
+current popular ingredients and steps for preparing tomyum 
+kung are as follows:
+แม้ต้้มยำำ�กุ้้้งจะกุ้ล�ยำเป็็นอ�ห�รจ�นหลักุ้ที่ี�ได้้รับคว�มนิยำมอยำ่�งแพีร่หล�ยำ
+ในป็ัจจ้บัน ที่ว่�ขั�นต้อน วิธีกุ้�รที่ำ� ต้ลอด้จนส่วนผู้สมของต้้มยำำ�กุ้้้ง อ�จมี
+คว�มแต้กุ้ต้่�งกุ้ันในแต้่ละพีื�นที่ี�หรือแม้แต้่ในแต้่ละครอบครัว ชึ�งมักุ้ขึ�นอยำู่
+กุ้ับสภู�พีแวด้ล้อมและคว�มชอบส่วนบ้คคล 
+ในอด้ีต้ กุ้�รที่ำ�ต้้มยำำ�กุ้้้งจะใช้กุ้้้งแม่นำ��เป็็นส่วนป็ระกุ้อบหลักุ้ คว�มเข้มข้น
+ของนำ��ต้้มยำำ�ได้้ม�จ�กุ้มันของกุ้้้งแม่นำ��เที่่�นั�น ต้้มยำำ�กุ้้้งในอด้ีต้จึงไม่มีกุ้�ร
+แบ่งว่�เป็็นนำ��ข้นหรือนำ��ใส เพีร�ะมีนำ��ต้้มยำำ�เพีียำงแบบเด้ียำว และไม่มีกุ้�ร
+เต้ิมนำ��พีริกุ้เผู้�หรือนมข้นจืด้อยำ่�งเช่นในป็ัจจ้บัน ที่ั�งนี� กุ้�รที่ำ�ต้้มยำำ�กุ้้้ง 
+ส่วนที่ี�นิยำมที่ำ�ในป็ัจจ้บันมีส่วนผู้สมและขั�นต้อนกุ้�รที่ำ�ด้ังนี�
+=== PAGE 22 ===
+| 42 |
+| 43 |
+ส่่วนผส่ม
+• กุ้้้งแม่นำ��
+• เห็ด้ฟ้�ง
+• ข่�หั�นบ�ง
+• ต้ะไคร้หั�นที่่อนบ้บ
+• ร�กุ้ผู้ักุ้ชี
+• ใบมะกุ้รูด้ฉีกุ้
+• นำ��ต้้มกุ้ระดู้กุ้
+• พีริกุ้ขี�หนูสวนบ้บ
+• นำ��ป็ล�
+• นำ��มะน�ว 
+• นมข้นจืด้
+• นำ��พีริกุ้เผู้�
+• ผู้ักุ้ชีสำ�หรับต้กุ้แต้่ง
+๓
+๑๐๐
+๑๐
+๑๖
+๒
+๓
+๓๐๐
+๑๐
+๓ 
+๓
+๑๒๐
+๒ 
+ต้ัว
+กุ้รัม
+กุ้รัม
+กุ้รัม
+กุ้รัม
+ใบ
+กุ้รัม
+กุ้รัม
+ช้อนโต้๊ะ
+ช้อนโต้๊ะ
+กุ้รัม
+ช้อนโต้๊ะ
+วิธีีการทำำา
+เคล็็ดล็ับ
+ต้้มนำ��ต้้มกุ้ระดู้กุ้โด้ยำใส่เป็ลือกุ้กุ้้้ง ต้ะไคร้หั�นที่่อน 
+และร�กุ้ผู้ักุ้ชี เมื�อเด้ือด้แล้วค่อยำยำกุ้ลง
+กุ้รองเอ�แต้่นำ��เป็็นนำ��สต้็อกุ้
+นำ�นำ��สต้็อกุ้ต้ั�งไฟ้ ใส่ต้ะไคร้ ข่� และเห็ด้ฟ้�ง
+พีอนำ��เด้ือด้ใส่กุ้้้ง รอจนเด้ือด้แล้วใส่นำ��ป็ล�
+ฉีกุ้ใบมะกุ้รูด้ใส่ลงไป็
+ละล�ยำนำ��พีริกุ้เผู้�กุ้ับนมข้นจืด้ในช�มเสิร์ฟ้
+คนให้เข้�กุ้ัน เต้ิมนำ��มะน�ว พีริกุ้ขี�หนูบ้บ
+ต้ักุ้ต้้มยำำ�ใส่ช�มเสิร์ฟ้ โรยำหน้�ด้้วยำผู้ักุ้ชี
+ควรใส่นำ��ป็ล�ขณ์ะที่ี�นำ��เด้ือด้ จะที่ำ�ให้มีกุ้ลิ�นหอมและไม่ค�ว
+ควรใส่นำ��มะน�วเมื�อป็้ด้ไฟ้และยำกุ้ลงจ�กุ้เต้�แล้ว จะที่ำ�ให้มีกุ้ลิ�นหอมและไม่มีรสป็ร่� ขม
+ควรเลือกุ้ใช้ข่�แกุ้่สักุ้หน่อยำ ป็อกุ้เป็ลือกุ้ และซึ้อยำบ�ง ๆ จะได้้ที่ั�งกุ้ลิ�นหอม
+และกุ้ินเข้�ไป็ได้้เลยำโด้ยำไม่ต้้องเขี�ยำที่ิ�ง
+ต้ะไคร้และพีริกุ้ขี�หนูสวน ให้ใช้ส�กุ้กุ้ะเบือบ้บเสียำหน่อยำให้นำ��มันหอมระเหยำออกุ้ม�
+ต้้องไม่บ้บจนละเอียำด้เกุ้ินไป็ 
+ที่ี�ม�: http://www.thaifoodheritage.com/home  
+๑.
+๒.
+๓.
+๔.
+๑.
+๒.
+๓.
+๔.
+Boil the stock, and add the prawn 
+shells, lightly crushed lemongrass 
+and coriander root. Continue 
+boiling for a few minutes, and then 
+sieve the ingredients out.
+Bring the stock back to a boil and 
+add the sliced lemongrass, galangal 
+and straw mushrooms. Once it 
+returns to a full boil, add the 
+prawns, fish sauce and shredded 
+kaffir leaves.
+Mix chili paste and evaporated 
+milk in a serving bowl. Add the 
+lime juice and lightly crushed 
+chilies. 
+Spoon the tomyum kung into 
+serving bowl and then garnish 
+with coriander.
+• 3 giant freshwater prawns 
+• prawn shells
+• straw mushrooms
+• sliced galangal   
+• lemongrass
+   (cut into pieces and lightly crushed)       
+• coriander roots    
+• kaffir lime leaves 
+(shredded)       
+• stock    
+• bird eye chilies 
+(lightly crushed)
+• fish sauce     
+• lime juice         
+• evaporated milk 
+• chili paste 
+• coriander leaves for garnish
+300
+100
+10
+16
+2
+3
+300 
+10
+3
+3
+120
+2
+grams
+grams
+grams
+grams
+roots
+leaves
+grams
+grams
+tbsp.
+tbsp.
+grams
+tbsp.
+Ingredients How to Make
+Tips
+1.
+2.
+3.
+4.
+1.
+2.
+3.
+4.
+Fish sauce should be added when the water is boiling. This will enhance the 
+aroma and prevent any fishy smell.
+The lemon juice should be added after turning off the heat and removing the 
+pot from the stove. This will impart a pleasant aroma and prevent any bitter 
+taste.
+It is recommended to use slightly older galangal. Peel the skin and thinly slice 
+it. You can then smell and taste it immediately without needing to discard any 
+parts.
+Slightly crush the lemongrass and bird’s eye chili with a pestle to release the 
+essential oils. Be careful not to crush it too finely.
+Source: http://www.thaifoodheritage.com/home 
+=== PAGE 23 ===
+07
+คุวั�มสำ�คุัญของกุ้�ร
+ข้�นบัญชีมรดกุ้ภููมิปั ญญ�
+ท�งวััฒนธรรม
+The Significance of Being
+Listed on the National Inventory 
+หนังใหญ่ ศิิลปะก�รแสำด้งเก่�แก่ของไทยำ
+ท่�ใช้้ห้่นขน�ด้ใหญ่เช้ิด้ให้เกิด้เง�บนจอ
+Nang Yai, an ancient Thai performance, uses the shadows 
+of large puppets to create a visual spectacle on screen.
+=== PAGE 24 ===
+| 46 |
+| 47 |
+ในยำ้คที่ี�โลกุ้กุ้ำ�ลังเป็ลี�ยำนแป็ลงอยำ่�งรวด้เร็วเช่นป็ัจจ้บัน สิ�งที่ี�เป็็นภููมิป็ัญญ�ของมน้ษยำช�ต้ิกุ้ำ�ลัง
+ถีูกุ้ค้กุ้ค�มจ�กุ้อันต้ร�ยำต้่�ง ๆ ที่ั�งด้้วยำกุ้�รถีูกุ้ร้กุ้ร�นจ�กุ้วัฒนธรรมต้่�งช�ต้ิ กุ้�รฉกุ้ฉวยำ 
+ผู้ลป็ระโยำชน์จ�กุ้ผูู้้ที่ี�มีเที่คโนโลยำีที่ี�เหนือกุ้ว่� หรือกุ้�รนำ�ภููมิป็ัญญ�ของกุ้ล้่มชนหนึ�ง ๆ ไป็ใช้ 
+อยำ่�งไม่เหม�ะสม ไม่มีกุ้�รแบ่งป็ันผู้ลป็ระโยำชน์ ซึ้ึ�งป็ัจจัยำต้่�ง ๆ เหล่�นี� ส่งผู้ลให้กุ้ล้่มชนที่ี�ได้้รับ 
+ผู้ลกุ้ระที่บถีูกุ้ครอบงำ�จนเกุ้ิด้กุ้�รสูญเสียำอัต้ลักุ้ษณ์์ และสูญเสียำภููมิป็ัญญ�ที่ี�เป็็นองค์คว�มรู้ 
+ของต้นไป็อยำ่�งรู้เที่่�ไม่ถีึงกุ้�รณ์์
+ด้้วยำเหต้้ด้ังกุ้ล่�ว ป็ระเที่ศไที่ยำจึงได้้เข้�เป็็นภู�คีภู�ยำใต้้อน้สัญญ�ว่�ด้้วยำกุ้�รสงวนรักุ้ษ�มรด้กุ้
+วัฒนธรรมที่ี�จับต้้องไม่ได้้ ค.ศ. ๒๐๐๓ ขององค์กุ้�รยำูเนสโกุ้ เมื�อป็ี พี.ศ. ๒๕๕๙ ซึ้ึ�งอน้สัญญ�ฯ 
+ฉบับนี�ม้่งเน้นถีึงกุ้�รป็กุ้ป็้องค้้มครองมรด้กุ้ของบรรพีบ้ร้ษที่ี�ได้้สร้�งสรรค์และป็ฏิบัต้ิสืบที่อด้ 
+กุ้ันม�ต้ั�งแต้่อด้ีต้และส่งต้่อผู้่�นลูกุ้หล�นร้่นสู่ร้่น จนกุ้ล�ยำเป็็นอัต้ลักุ้ษณ์์ (Identity) ของช้มชน
+หรือกุ้ล้่มชนที่ี�ยำึด้ถีือป็ฏิบัต้ิกุ้ันจนถีึงที่้กุ้วันนี� อยำ่�งไรกุ้็ต้�ม ป็ระเที่ศไที่ยำยำังคงด้ำ�เนินกุ้�รป็กุ้ป็้อง
+ค้้มครอง “มรด้กุ้วัฒนธรรมที่ี�จับต้้องไม่ได้้” ซึ้ึ�งได้้มีกุ้�รบัญญัต้ิศัพีที่์ใหม่เพีื�อให้เข้�ใจง่�ยำขึ�นว่� 
+“มรด้กภููมิปัญญ�ท�งวััฒนธรรม” ม�ต้ั�งแต้่ป็ี พี.ศ. ๒๕๕๒ จนกุ้ระที่ั�งนำ�ม�สู่กุ้�รป็ระกุ้�ศใช้ 
+พีระร�ชบัญญัต้ิส่งเสริมและรักุ้ษ�มรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรม พี.ศ. ๒๕๕๙ ภู�ยำในป็ระเที่ศ
+เช่นเด้ียำวกุ้ัน
+In today’s ever-changing world, the wisdom of humanity is under threat from 
+various sources of danger. These include invasion by alien cultures, exploitation 
+of one’s culture by those with superior technology, and cultural appropriation 
+for personal gain without sharing any benefits. These factors impact communities 
+dominated by their culture, leading to detribalization and the loss of local wisdom 
+without awareness.
+For this reason, Thailand has been a member of the 2003 Convention for the 
+Safeguarding of the Intangible Cultural Heritage under UNESCO since 2016. This 
+convention aims to protect cultural heritage that has been passed down from 
+ancestors to present-day communities and individuals, forming their cultural 
+identities. Thailand has made efforts to safeguard “intangible cultural heritage,” 
+which has been renamed for clarity in Thai as “mor ra dok phum punya thang 
+wattanatham,” translated into English as “cultural heritage,” since 2009. This 
+initiative culminated in the passing of the Promotion and Preservation of 
+Intangible Cultural Heritage Act B.E. 2559 (2016) in the country.
+เด้็กช้�ยำแสำด้งค์วั�มเค์�รพต้่อหน้�ก�กพร�นบ้ญ
+ต้ัวัละค์รท่�สำำ�ค์ัญในก�รแสำด้งโนร�
+A young boy honors the Phran Boon mask
+from the traditional Nora performance.
+เทศิก�ลผี่ต้�โขนในง�นประเพณี่บ้ญหลวัง จังหวััด้เลยำ
+The Phi Ta Khon Festival in the Bun Luang 
+Tradition, Loei Province.
+=== PAGE 25 ===
+| 48 |
+กุ้รมส่งเสริมวัฒนธรรม กุ้ระที่รวงวัฒนธรรม 
+เป็็นหน่วยำง�นหลักุ้ที่ี�รับผู้ิด้ชอบในกุ้�รป็กุ้ป็้อง 
+ค้้มครองมรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรม 
+โด้ยำมีกุ้ิจกุ้รรมสำ�คัญป็ระกุ้�รหนึ�ง คือ 
+กุ้�รขึ�นบัญชีมรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรม 
+ซึ้ึ�งเป็็นหนที่�งหนึ�งในกุ้�รป็กุ้ป็้องค้้มครอง
+และป็ระกุ้�ศคว�มเป็็นเจ้�ของมรด้กุ้ภููมิป็ัญญ� 
+ที่�งวัฒนธรรม รวมที่ั�งยำังเป็็นกุ้�รบันที่ึกุ้ 
+ถีึงป็ระวัต้ิคว�มเป็็นม�และอัต้ลักุ้ษณ์์ของ
+ภููมิป็ัญญ� ส�ม�รถีใช้เป็็นฐ�นข้อมูล 
+องค์คว�มรู้ที่ี�สำ�คัญเกุ้ี�ยำวกุ้ับมรด้กุ้ภููมิป็ัญญ�
+ที่�งวัฒนธรรมที่ี�อยำู่ในอ�ณ์�เขต้ของป็ระเที่ศ 
+ต้ลอด้จนช่วยำสนับสน้นและพีัฒน�สิที่ธิ
+ช้มชนในกุ้�รส่งเสริมและรักุ้ษ�มรด้กุ้
+ภููมิป็ัญญ�ที่�งวัฒนธรรมของที่้องถีิ�นและ
+ของช�ต้ิ
+กุ้รมส่งเสริมวัฒนธรรม ได้้กุ้ำ�หนด้ลักุ้ษณ์ะ
+ของมรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรมเพีื�อกุ้�ร
+ขึ�นบัญชี รวม ๖ ส�ข� ได้้แกุ้่ ๑) ส�ข�
+วรรณ์กุ้รรมพีื�นบ้�นและภู�ษ�  ๒) ส�ข�ศิลป็ะ
+กุ้�รแสด้ง  ๓) ส�ข�แนวป็ฏิบัต้ิที่�งสังคม 
+พีิธีกุ้รรม ป็ระเพีณ์ี และเที่ศกุ้�ล  ๔) ส�ข�
+คว�มรู้และกุ้�รป็ฏิบัต้ิเกุ้ี�ยำวกุ้ับธรรมช�ต้ิ 
+และจักุ้รว�ล ๕) ส�ข�ง�นช่�งฝีมือด้ั�งเด้ิม 
+และ ๖) ส�ข�กุ้�รเล่นพีื�นบ้�น กุ้ีฬ�พีื�นบ้�น 
+และศิลป็ะกุ้�รต้่อสู้ป็้องกุ้ันต้ัว
+The Department of Cultural Promotion, 
+under the Ministry of Culture, plays 
+a key role in safeguarding intangible 
+cultural heritage. As part of this 
+mission, one crucial operation involves 
+listing intangible cultural heritage on 
+the preliminary list and the national 
+inventory. This serves as an effective 
+strategy for safeguarding and asserting 
+the nation’s ownership of intangible 
+cultural heritage, while also 
+documenting the origins, background, 
+history, and identity of these valuable 
+cultural assets. This process not only 
+establishes a primary database for all 
+intangible cultural heritage within 
+Thailand’s borders but also aids in 
+supporting and enhancing community 
+rights for the safeguard of these 
+intangible cultural heritages at both 
+local and national levels.
+The Department of Cultural 
+Promotion identifies 6 domains for 
+the listing of intangible cultural heritage 
+in Thailand: 1) folk literature and 
+language, 2) performing arts, 3) social 
+practices, rituals, customs, and festive 
+events, 4) knowledge and practices 
+concerning the nature and the 
+universe, 5) traditional craftsmanship, 
+and 6) folk plays, folk sports, and 
+martial arts.
+ข้�วัหล�ม - ภููม่ิปัญญากุ้ารทั้ำาอาหารและกุ้ารถนอม่อาหาร
+The traditional knowledge of cooking and 
+preserving food in the form of sticky rice
+in bamboo (khao lam).
+ภููม่ิปัญญากุ้ารทั้อผ้�าไหม่แพรวาของชาวผู้�ไทั้
+The traditional wisdom of Phrae Wa silk weaving
+by Phu Tai community.
+=== PAGE 26 ===
+| 50 |
+| 51 |
+จะเห็นได้้ว่�กุ้�รขึ�นบัญชีมรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรมนั�น จำ�เป็็นที่ี�จะต้้องมีกุ้�รเสนอ
+ร�ยำกุ้�รมรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรมจ�กุ้พีื�นที่ี�ช้มชนแหล่งป็ฏิบัต้ิที่ี�มีป็ระวัต้ิศ�สต้ร์ของ
+กุ้�รสืบที่อด้ม�อยำ่�งต้่อเนื�อง โด้ยำต้ั�งแต้่ป็ี พี.ศ. ๒๕๕๒ จนกุ้ระที่ั�งถีึงป็ัจจ้บัน มีร�ยำกุ้�รที่ี�ได้้
+รับกุ้�รป็ระกุ้�ศขึ�นบัญชีมรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรมของช�ต้ิแล้ว จำ�นวน ๓๘๖ ร�ยำกุ้�ร 
+ซึ้ึ�งป็ระโยำชน์ที่ี�ป็ระช�ชนและสังคมจะได้้รับ คือ
+ • มรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรมจะได้้รับกุ้�รอน้รักุ้ษ์ ฟ้้�นฟู้ ป็กุ้ป็้องและค้้มครอง 
+และส่งเสริมเพีื�อให้เกุ้ิด้กุ้�รป็ฏิบัต้ิและกุ้�รด้ำ�เนินกุ้�รอยำ่�งมีป็ระสิที่ธิภู�พี
+ • เพีื�อรักุ้ษ�และสืบที่อด้องค์คว�มรู้ภููมิป็ัญญ�ที่ี�เป็็นมรด้กุ้ที่�งวัฒนธรรมให้ยำังคง
+อยำู่ในวิถีีชีวิต้ของคนไที่ยำ 
+ • เป็็นกุ้�รส่งเสริมให้มีกุ้�รสืบที่อด้ไป็ยำังชนร้่นหลัง เพีื�อนำ�ไป็ใช้ป็ระโยำชน์ในกุ้�ร 
+ส่งเสริมกุ้�รที่่องเที่ี�ยำวของช้มชนที่้องถีิ�น สร้�งร�ยำได้้และมีผู้ลด้ีต้่อเศรษฐกุ้ิจของป็ระเที่ศ
+ • เป็็นกุ้�รยำืนยำันบที่บ�ที่ของป็ระเที่ศไที่ยำในเวที่ีโลกุ้ต้่อกุ้�รด้ำ�เนินง�นสงวนรักุ้ษ�
+มรด้กุ้ที่�งวัฒนธรรมที่ี�จับต้้องไม่ได้้ต้�มอน้สัญญ�ฯ รวมถีึงสิที่ธิในกุ้�รเสนอร�ยำกุ้�รเพีื�อ
+ป็ระกุ้�ศเป็็นต้ัวแที่นของ มรด้กุ้ที่�งวัฒนธรรมที่ี�จำ�เป็็นต้้องได้้รับกุ้�รรักุ้ษ�อยำ่�งเร่งด้่วน 
+และส�ม�รถีเสนอแผู้นง�น โครงกุ้�ร และกุ้ิจกุ้รรมต้่�ง ๆ เพีื�อขอคว�มช่วยำเหลือจ�กุ้องค์กุ้�ร
+ยำูเนสโกุ้ได้้อีกุ้ด้้วยำ
+Based on the information provided, it is crucial to recommend that the 
+cultural heritage elements should be proposed by the communities themselves 
+where these intangible cultural heritages are actively practiced, preserved, and 
+passed down. Since 2009, having 386 elements included in the national 
+inventory would be advantageous for the Thai people and society in general.
+ • This ensures that all heritage is preserved, revitalized, safeguarded, 
+and effectively promoted.
+ • This not only ensures the sustainable existence and long-lasting 
+transmission of heritage in our society but also promotes its use in local 
+tourism, generating personal income and contributing to the nation’s economic 
+prosperity.
+ • It underscores Thailand’s capacity to safeguard ICH globally, as per 
+the 2003 Convention. It also grants the authority to nominate cultural elements 
+for the Representative List or Urgent Safeguarding List, along with operational 
+plans and projects to seek assistance from UNESCO.
+Design Concept
+“Imprint of Thailand: A symbol reflecting the safegaurding
+of the intangible cultural heritage.
+Symbol of Heritage: Unvieling the Thai ICH Logo
+“Dawn and Dusk” 
+in orange and purple hues, symbolize
+the morning and evening sky, representing
+ the continuity of time and the lasting
+legacy of Thai heritage, safegurded and
+transmitted by the Thai people to future
+ generations.
+เผียำท่�ม�ต้ร�สำัญลักษณี์มรด้กภููมิปัญญ�ท�งวััฒนธรรมของไทยำ
+สััญลัักษณ์์แห่่งมรดกภููมิปััญญา: สััญลัักษณ์์แห่่งมรดกภููมิปััญญา: 
+=== PAGE 27 ===
+CREDIT
+ทำี�ปรึกษา / Consultants 
+ป็ระสพี เรียำงเงิน   อธิบด้ีกุ้รมส่งเสริมวัฒนธรรม
+Prasop Riangngoen  Director - General, Department of Cultural Promotion
+ลิป็้กุ้�ร์ กุ้ำ�ลังชัยำ   รองอธิบด้ีกุ้รมส่งเสริมวัฒนธรรม
+Lipikar Kamlungchai  Deputy Director-General, Department of Cultural Promotion
+วร�พีรรณ์  ชัยำชนะศิริ  รองอธิบด้ีกุ้รมส่งเสริมวัฒนธรรม
+Waraphan Chaichanasiri  Deputy Director-General, Department of Cultural Promotion
+มงคลที่ิพียำ์ ร้่งง�มฤกุ้ษ์  ผูู้้อำ�นวยำกุ้�รสถี�บันวัฒนธรรมศึกุ้ษ�
+Mogkolthip Rung-ngamrerg Director of the Institute of Cultural Studies
+กองบรรณาธีิการ / Editorial Team
+สมภูพี ป็ู่ไที่ยำ  Somphop Putai  
+ภูัที่นี ส้ธรรมพีร  Pattanee Suthamporn
+ณ์้พีิณ์ นันที่เกุ้ียำรต้ิ    Nupin Nantakiat 
+สรวิศ เชียำงที่อง    Sorravit Chiangthong
+ณ์ัฏฐ� เขียำนที่องกุ้้ล  Nutta kiantongkul 
+  
+ผ้�รับผิดชอบ / Project Manager
+กุ้ล้่มศูนยำ์ข้อมูลมรด้กุ้ภููมิป็ัญญ�ที่�งวัฒนธรรม สถี�บันวัฒนธรรมศึกุ้ษ� กุ้รมส่งเสริมวัฒนธรรม
+Intangible Cultural Heritage Data Centre, Institute of Cultural Studies,
+Department of Cultural Promotion
+โที่ร. ๐ ๒๒๔๗  ๐๐๑๓ ต้่อ ๑๓๑๕, ๑๓๑๙ โที่รส�ร ๐ ๒๖๔๕ ๓๐๖๑
+Tel. +662 247 0013 ext. 1315, 1319 Fax +662 645 3061
+เว็บไซึ้ต้์ / Website  https://ich-thailand.org/
+เฟ้ซึ้บ้๊ค / Facebook  www.facebook.com/ichthailand
+อีเมล / E - mail: thaiichdata@gmail.com
+พิิมพิ์ทำี� / Printed by
+สำ�นักุ้ง�นกุ้ิจกุ้�รโรงพีิมพี์ องค์กุ้�รสงเคร�ะห์ที่ห�รผู้่�นศึกุ้ ในพีระบรมร�ชูป็ถีัมภู์
+The War Veterans Organization of Thailand. Under Royal Patronage of His Majesty the King 
+(Office of Printing Mill)

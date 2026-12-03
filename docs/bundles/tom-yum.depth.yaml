@@ -1,0 +1,669 @@
+# Tom Yum — depth bundle.
+# Thai-first: the primary research layer is Thai-language and Thai-publisher
+# material. English material is used only where the Thai sources do not
+# cover the claim. Every locator resolves as verbatim text in the capture
+# of the source it names.
+format_version: 1
+bundle_key: tom-yum.depth
+dish:
+  slug: tom-yum
+  name: Tom Yum
+sources:
+- key: s01-ich-thailand-tomyum-kung
+  id: 03474d90-38ed-5492-9fe6-a5f26b7dd1e4
+  source_type: web
+  title: ต้มยำกุ้ง | กรมส่งเสริมวัฒนธรรม
+  url: https://www.ich-thailand.org/heritage/detail/6291e5b7978f238e61f77d3a/
+  year: null
+  language: th
+  citation_text: กรมส่งเสริมวัฒนธรรม กระทรวงวัฒนธรรม (Department of Cultural Promotion, Ministry of Culture, Thailand)
+  source_class: S1
+- key: s02-senate-tomyum-kung-unesco
+  id: ef362dde-00be-5446-b3ed-8cddd4b5ee70
+  source_type: web
+  title: “ต้มยำกุ้ง” มรดกวัฒนธรรมที่จับต้องไม่ได้ของมนุษยชาติ
+  url: https://www.senate.go.th/view/386/News/Latest/249/TH-TH
+  year: 2024
+  language: th
+  citation_text: สำนักงานประชาสัมพันธ์ สภาผู้แทนราษฎร (Senate of Thailand, Office of Public Relations)
+  source_class: S1
+- key: s03-thaijo-100-years-tomyum-recipe
+  id: 5e446b7c-62a9-56e8-8d39-e42d16b2c9b0
+  source_type: article
+  title: '100 ปีตำรับต้มยำกุ้ง : พ.ศ. 2433 – 2533'
+  url: https://so18.tci-thaijo.org/index.php/Art_and_Culture_BSRU/article/view/2442
+  year: null
+  language: th
+  citation_text: วารสารทีทัศน์วัฒนธรรม (Art and Culture BSRU), มหาวิทยาลัยรามคำแหง; ผู้แต่ง ภูชิษย์ สว่างสุข, คณะศึกษาศาสตร์ มหาวิทยาลัยรามคำแหง — hosted on TCI ThaiJO
+  source_class: S2
+- key: s05-unesco-tomyum-kung-rl
+  id: df7eef23-3ae6-5c41-ae98-0b5b9a3ebf2f
+  source_type: web
+  title: Tomyum Kung - UNESCO Intangible Cultural Heritage (Representative List, element 01879)
+  url: https://ich.unesco.org/en/RL/tomyum-kung-01879
+  year: 2024
+  language: en
+  citation_text: UNESCO Intangible Cultural Heritage (ich.unesco.org); description credited © Department of Cultural Promotion, Ministry of Culture, Thailand, 2021
+  source_class: S1
+- key: s06-chula-car-tomyum-rm5-vs-now
+  id: 7e1ab865-4061-548b-b171-d6fec7506393
+  source_type: article
+  title: ต้มยำกุ้งสูตรสมัยรัชกาลที่ 5 กับต้มยำกุ้งในปัจจุบัน เหมือน? ต่าง? อย่างไร รู้จัก“ต้มยำกุ้ง” มรดกทางวัฒนธรรมที่จับต้องไม่ได้ของไทยที่ยูเนสโกขึ้นทะเบียนล่าสุด
+  url: https://www.car.chula.ac.th/archives/16850
+  year: 2024
+  language: th
+  citation_text: วิทยาลัยศิลปศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย (Chulalongkorn University, Faculty of Arts)
+  source_class: S2
+- key: s11-prachachat-tomyum-journey
+  id: ace8c5c4-70ef-579c-988d-ac3dee09918a
+  source_type: web
+  title: การเดินทางของ ‘ต้มยำกุ้ง’ จากตำราอาหาร-หนังดังพันล้าน สู่มรดกโลก
+  url: https://www.prachachat.net/thailand-life/food-and-travel/109641/
+  year: 2024
+  language: th
+  citation_text: ประชาไท (Prachachat)
+  source_class: S3
+- key: s12-khaosod-decha-siriapath-tomyum
+  id: 8b3c44fe-f0b9-5d7d-a7fa-f55f9b4dc3b2
+  source_type: web
+  title: อาจารย์เดชา ศิริภัทร เล่าที่มาของ “ต้มยำกุ้ง” มรดกภูมิปัญญาทางวัฒนธรรมของชาติ
+  url: https://www.khaosod.co.th/technologychaoban/featured/article_151372
+  year: 2020
+  language: th
+  citation_text: ข่าวสด (Khaosod) — คอลัมน์เทคโนโลยีชาวบ้าน; ผู้เขียน ธาวิดา ศิริสัมพันธ์; ผู้ให้สัมภาษณ์ อาจารย์เดชา ศิริภัทร
+  source_class: S3
+- key: s13-komchadluek-tomyum-origin
+  id: db193225-9768-5e19-bcae-dc712495c2d9
+  source_type: web
+  title: เปิดที่มา "ต้มยำกุ้ง" เมนูที่ได้ขึ้นทะเบียนมรดกวัฒนธรรมที่จับต้องไม่ได้
+  url: https://www.komchadluek.com/detail/109541
+  year: 2024
+  language: th
+  citation_text: คมชัดลึก (KomChadLuek), บรรณาธิการ/ผู้ประกอบการ ธนภัทร โกมารกุล (ผู้เขียนบทความ)
+  source_class: S3
+- key: s15-thaipbs-malaysia-tomyum-restaurants
+  id: 1d63a148-d374-5255-bf0c-d79d0e8c2068
+  source_type: web
+  title: '"ร้านต้มยำ" โอกาสแรงงานไทย ในมาเลเซีย'
+  url: https://news.thaipbs.or.th/content/30572
+  year: null
+  language: th
+  citation_text: ไทยพีบีเอส (Thai PBS)
+  source_class: S4
+- key: s17-prd-kitchen-thai-to-world-tomyum
+  id: 98a482f3-745f-58f1-943c-567e157b9440
+  source_type: web
+  title: 'ครัวไทยสู่ครัวโลก: ''ต้มยำกุ้ง'' และเรื่องเล่าของซอฟต์พาวเวอร์ผ่านรสชาติและวัตถุดิบ'
+  url: https://prd.go.th/th/content/category/detail/id/31/iid/430064
+  year: 2025
+  language: th
+  citation_text: สำนักงานประธานรัฐมนตรี / กรมส่งเสริมวัฒนธรรม (Prime Minister's Office — Public Relations Department, PRD)
+  source_class: S1
+- key: s19-michelin-thai-soups-explained-tom-yum
+  id: e6d7376d-fa3d-5e3b-ad92-8f3bc0e0b2d0
+  source_type: web
+  title: มารู้จักกับความแตกต่างระหว่างต้มข่า ต้มยำ ต้มโคล้ง และต้มส้ม
+  url: https://guide.michelin.com/th/th/article/features/thai-soups-explained-tom-kha-tom-yum-tom-klong-and-tom-som
+  year: 2019
+  language: th
+  citation_text: MICHELIN Guide Thailand (มิชลิน ไกด์ ประเทศไทย)
+  source_class: S4
+- key: s20-mfa-th-unesco-tomyum
+  id: 105f18d5-c3e4-5608-87a7-4d8518515cd9
+  source_type: web
+  title: “ต้มยำกุ้ง” ได้รับการขึ้นทะเบียนเป็นมรดกวัฒนธรรมที่จับต้องไม่ได้ขององค์การ UNESCO
+  url: https://www.mfa.go.th/th/content/embassy/other/244632
+  year: 2024
+  language: th
+  citation_text: กระทรวงการต่างประเทศ (Ministry of Foreign Affairs, Thailand)
+  source_class: S1
+- key: s21-thailand-go-th-tomyum-unesco
+  id: 37e0ae36-cb22-5516-8bef-f3403e4b03e7
+  source_type: web
+  title: Tom Yum Kung inscribed as UNESCO’s Intangible Cultural Heritage of Humanity
+  url: https://thailand.go.th/issue-focus-detail/001_01_153
+  year: 2024
+  language: th
+  citation_text: สำนักงานถือไท (Government Public Relations Department — Thailand.go.th)
+  source_class: S1
+- key: s22-tat-local-thai-food-25-menus
+  id: b6915b5b-7455-5232-a514-8010dbe4847e
+  source_type: web
+  title: ททท. ชูอาหารไทยในท้องถิ่น หวังเสริมกระแสการเดินทางท่องเที่ยวในประเทศ
+  url: https://www.tatnewstai.org/article-infos/4341
+  year: null
+  language: th
+  citation_text: การท่องเที่ยวแห่งประเทศไทย (Tourism Authority of Thailand, TAT)
+  source_class: S1
+- key: s23-ich-thailand-ebook-tomyam
+  id: f8b649ca-688f-5b9b-a6c6-67e12ea89235
+  source_type: web
+  title: 'ต้มยำกุ้ง : ความอร่อยจากสำรับถึงวัฒนธรรม'
+  url: http://qrcode.culture.go.th/pdfbook/eBook_tomyam.pdf
+  year: 2021
+  language: th
+  citation_text: กรมส่งเสริมวัฒนธรรม กระทรวงวัฒนธรรม (Department of Cultural Promotion, Ministry of Culture of Thailand)
+  source_class: S1
+- key: s24-timeout-tomyum-goong-banglamphu
+  id: a1454bb8-6289-550d-8194-4d0401b3131f
+  source_type: web
+  title: ต้มยำกุ้งบางลำภู | Restaurants in รัถนาโกสินทร์, กรุงเทพฯ
+  url: https://www.timeout.com/bangkok/th/restaurants/%E0%B8%95%E0%B9%89%E0%B8%A1%E0%B8%A2%E0%B8%B3%E0%B8%81%E0%B8%B8%E0%B9%89%E0%B8%87%E0%B8%9A%E0%B8%B2%E0%B8%87%E0%B8%A5%E0%B8%B3%E0%B8%9E%E0%B8%B9
+  year: null
+  language: th
+  citation_text: Time Out Bangkok (timeout.com)
+  source_class: S3
+- key: v01-ich-tomyum-knowledgebook
+  id: ed3e64c7-b9f4-5e99-8558-9366973d94a3
+  source_type: article
+  title: ต้มยำกุ้ง (Tomyum kung) — หนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมต้มยำกุ้ง (Intangible Cultural Heritage Knowledge Book), 27 pp.
+  url: https://ich-thailand.org/api/v1/uploads/unsorted/20241111102615_aw_tomyumkung_170x215_mm.pdf
+  language: th
+  citation_text: '[s01-ich-tomyum-knowledgebook] ต้มยำกุ้ง (Tomyum kung) — หนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมต้มยำกุ้ง (Intangible Cultural Heritage Knowledge Book), 27 pp.'
+  source_class: S1
+- key: v02-mitr-koyuan
+  id: a95bbf37-1dde-51c2-a948-8c173ca3ae95
+  source_type: article
+  title: ‘สตูลิ้นวัว’ ที่ร้าน ‘มิตรโกหย่วน’ อร่อยมากว่า 80 ปี
+  url: https://www.bangkokbiznews.com/news/detail/928156
+  language: th
+  citation_text: '[s02-mitr-koyuan] ‘สตูลิ้นวัว’ ที่ร้าน ‘มิตรโกหย่วน’ อร่อยมากว่า 80 ปี'
+  source_class: S3
+- key: v03-phuak-ki-yentafo
+  id: 4effc632-d830-5d52-8550-aad73d7021b9
+  source_type: article
+  title: “พัวกี่” ตำนาน 70 ปี วันนี้ “เย็นตาโฟ” เด็ดที่ “น้ำซอส”
+  url: https://www.bangkokbiznews.com/lifestyle/986602
+  language: th
+  citation_text: '[s03-phuak-ki-yentafo] “พัวกี่” ตำนาน 70 ปี วันนี้ “เย็นตาโฟ” เด็ดที่ “น้ำซอส”'
+  source_class: S3
+- key: v04-kuea-tiew-phitsanulok-khun-na
+  id: 62d636ac-f87b-5f7c-9b0f-95631a82057d
+  source_type: article
+  title: “ก๋วยเตี๋ยวต้มยำ” พิษณุโลก(คุณนา) แซ่บจี๊ด ไม่ต้องปรุง
+  url: https://bangkokbiznews.com/lifestyle/lifestyle_food/1024582
+  language: th
+  citation_text: '[s04-kuea-tiew-phitsanulok-khun-na] “ก๋วยเตี๋ยวต้มยำ” พิษณุโลก(คุณนา) แซ่บจี๊ด ไม่ต้องปรุง'
+  source_class: S3
+- key: v05-kuea-tiew-su-lo-het-lao
+  id: db142640-a2f4-5144-8371-dae456fc4d35
+  source_type: article
+  title: เตี๋ยวต้มยำเสือเหลียวหลัง...จัดจ้านย่านเมืองนนท์
+  url: https://bangkokbiznews.com/lifestyle/945880
+  language: th
+  citation_text: '[s05-kuea-tiew-su-lo-het-lao] เตี๋ยวต้มยำเสือเหลียวหลัง...จัดจ้านย่านเมืองนนท์'
+  source_class: S3
+- key: v10-michelin-akkee-tomyum
+  id: 83c75954-acd1-5213-a5e6-685f2da4cdc4
+  source_type: web
+  title: 'How to make tom yum kung like a Michelin-star restaurant: AKKEE'
+  url: https://guide.michelin.com/th/th/article/dining-in/how-to-make-tom-yum-kung-like-a-michelin-star-restaurant-akkee
+  language: th
+  citation_text: '[s10-michelin-akkee-tomyum] How to make tom yum kung like a Michelin-star restaurant: AKKEE'
+  source_class: S4
+- key: v14-watphriawas
+  id: f6d70dda-d727-5196-a324-02134d750c5e
+  source_type: article
+  title: '''ก๋วยเตี๋ยวหมูวัดปริวาส'' เมนูต้มยำรสเด็ดอร่อยสะท้านลิ้น'
+  url: https://thaipost.net/main/detail/9657
+  language: th
+  citation_text: '[s14-watphriawas] ''ก๋วยเตี๋ยวหมูวัดปริวาส'' เมนูต้มยำรสเด็ดอร่อยสะท้านลิ้น'
+  source_class: S3
+- key: v22-thairath-jayfai-retraction
+  id: fd0ebf85-f6e8-58ce-af02-0a4affe06d91
+  source_type: article
+  title: เปิดใจ “เจ๊ไฝ” ปมเลิกกิจการ ยืนยันยังขายต่อ มีโครงการที่ตั้งเป้าไว้แล้ว (คลิป)
+  url: https://www.thairath.co.th/news/society/2822612
+  language: th
+  citation_text: '[s22-thairath-jayfai-retraction] เปิดใจ “เจ๊ไฝ” ปมเลิกกิจการ ยืนยันยังขายต่อ มีโครงการที่ตั้งเป้าไว้แล้ว (คลิป)'
+  source_class: S3
+- key: v25-blueelephant-aboutus
+  id: c1246ab4-ee5b-54c7-8e08-17063c5e6ad8
+  source_type: web
+  title: Blue Elephant — About Us / Master Chef Nooror (company story)
+  url: https://blueelephant.com/about-us/
+  language: en
+  citation_text: '[s25-blueelephant-aboutus] Blue Elephant — About Us / Master Chef Nooror (company story)'
+  source_class: S4
+culture_items:
+- key: tom-yum-name-three-morphemes
+  kind: naming
+  label: 'ต้มยำกุ้ง คือการนำคำมูลสามคำมาประกอบกัน: ต้ม น้ำกับสมุนไพรให้เดือดแล้วใส่เนื้อกุ้ง แล้วปรุงรสจัดแบบยำ ด้วยน้ำมะนาว น้ำปลา และพริก'
+  source: s23-ich-thailand-ebook-tomyam
+  locator: "“ต้มยำกุ้ง” คือ การนำคำมูล (คำโดด) 3 คำ มารวมกันให้ เกิดความหมายใหม่ มีความหมายถึงกระบวนการทำอาหารด้วย การ “ต้ม” น้ำกับสมุนไพรให้เดือดแล้วใส่เนื้อ “กุ้ง” และปรุงรส จัดแบบ “ยำ” ด้วยน้ำมะนาว น้ำปลา และพริก"
+  place_label: ประเทศไทย
+  period_label: ปัจจุบัน
+  scope_note: กรมส่งเสริมวัฒนธรรมอธิบายชื่อเมนูนี้ว่าเป็นการรวมคำมูลสามคำ ซึ่งอธิบายกระบวนการทำอาหารไม่ใช่ที่มาของเมนู
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-no-recorded-inventor
+  kind: meaning
+  label: ไม่มีหลักฐานที่บันทึกไว้ว่าใครเป็นผู้คิดค้นสูตรต้มยำกุ้ง ชื่อเมนูนี้อาจเกิดขึ้นไม่เกินราวยี่สิบปีก่อนหน้า และยังไม่มีการบันทึกไว้เลยว่าต้มยำกุ้งมีที่มาอย่างไร
+  source: s23-ich-thailand-ebook-tomyam
+  locator: "ชื่อต้มยำกุ้งแทบไม่เป็นที่รู้จัก และชื่อนี้อาจ เกิดขึ้นไม่เกิน 70 ปีที่ผ่านมา ทั้งยังไม่มีการ บันทึกไว้เลยว่า ต้มยำกุ้ง มีที่มาอย่างไร ใครเป็นผู้คิดค้นสูตรขึ้น..."
+  place_label: ประเทศไทย
+  period_label: ปัจจุบัน
+  scope_note: กรมส่งเสริมวัฒนธรรมระบุว่าไม่มีบันทึกว่าใครคิดค้นสูตร จึงไม่ควรระบุผู้ประดิษั�
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-two-types
+  kind: serving
+  label: ต้มยำกุ้งแบ่งเป็นสองประเภท คือต้มยำกุ้งน้ำใส ซึ่งเป็นต้นตำรับและไม่ใส่กะทิหรือนมสด กับต้มยำกุ้งน้ำข้น ซึ่งเพิ่มความเข้มข้นของน้ำซุปด้วยกะทิหรือนมสด
+  source: s23-ich-thailand-ebook-tomyam
+  locator: "ปัจจุบัน ต้มยำกุ้ง มี 2 ประเภท คือ ต้มยำกุ้งน้ำใส เป็นต้นตำรับของต้มยำกุ้ง ซึ่งไม่ใส่กะทิหรือนมสด และต้มยำกุ้งน้ำข้น เป็นต้มยำที่เพิ่มความเข้มข้นของน้ำซุป ด้วยกะทิ (หรือนมสด) ทั้งยังปรุงรสและดัดแปลงวัตถุดิบตามความเหมาะสม ความชอบ ของผู้บริโภค จึงเป็นที่นิยมทั้งชาวไทยและชาวต่างชาติ"
+  place_label: ประเทศไทย
+  period_label: ปัจจุบัน
+  scope_note: กรมส่งเสริมวัฒนธรรมแยกต้มยำกุ้งออกเป็นน้ำใสและน้ำข้น
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-word-in-19th-century-literature
+  kind: meaning
+  label: คำว่าต้มยำปรากฏในวรรณคดีไทยสมัยรัชกาลที่ 2 ในบทละครเรื่องเสภาขุนช้างขุนแผน พระอภัยมณี และคำว่าแกงต้มยำในบทละครเรื่องรามเกียรติ์
+  source: s23-ich-thailand-ebook-tomyam
+  locator: "พ.ศ. 2352-2367 สมัยรัชกาลที่ 2 เริ่มมีบันทึกรายการอาหารแทรกไว้ใน บทละคร วรรณคดีต่างๆ มีคำว่า “ต้มยำ” ในวรรณคดี ไทย เรื่องเสภาขุนช้างขุนแผน, พระอภัยมณี และ คำว่า “แกงต้มยำ” ในบทละครเรื่องรามเกียรติ์ พระราชนิพนธ์ ในรัชกาลที่ 2 ตอนพิธีราชาภิเษกพระราม"
+  place_label: ประเทศไทย
+  period_label: พ.ศ. 2352–2367
+  scope_note: หลักฐานนี้กล่าวถึงคำว่าต้มยำในเชิงวรรณคดี ไม่ใช่การบันทึกสูตรต้มยำกุ้งที่กินอยู่ในปัจจุบัน
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-19th-century-recipes-were-fish
+  kind: occasion
+  label: ตำรากับข้าวที่เก่าแก่ที่สุดสมัยรัชกาลที่ 5 ระบุไว้แต่ต้มยำปลา ได้แก่ต้มยำปลาหมอ ต้มยำปลาช่อน และต้มยำปลากระเบน โดยยังไม่มีบันทึกถึงต้มยำกุ้ง
+  source: s01-ich-thailand-tomyum-kung
+  locator: "ต้มยำกุ้งเป็นอาหารไทยภาคกลางที่เพิ่งนิยมไม่นานเกิน 50 ปี ตำรากับข้าวที่เก่าแก่ที่สุดสมัยรัชกาลที่ 5 ระบุไว้แต่ต้มยำปลา (ปลาหมอ ปลาช่อน ปลากระเบน) เท่านั้น ส่วนหลักฐานเก่าสุดที่บันทึกถึงต้มยำกุ้ง คือ หนังสือเสวย (2507) ของ ม.ร.ว.กิตินัดดา กิติยากร เรียกอาหารนี้ว่า “ต้มยำกุ้งสด” พร้อมเล่าที่มาว่าเป็นผู้คิดดัดแปลงใช้กุ้งทะเลแทนกุ้งแม่น้ำเพื่อจัดทำเป็นของเสวย ในพระกระยาอาหารค่ำเมื่อวันที่ 2 เมษายน 2505 ที่วังไกลกังวล หัวหิน"
+  place_label: ประเทศไทย
+  period_label: สมัยรัชกาลที่ 5
+  scope_note: กรมส่งเสริมวัฒนธรรมชี้ว่าหลักฐานเก่าสุดที่บันทึกถึงต้มยำกุ้งคือหนังสือเสวย พ.ศ. 2507
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-khongsuan-1964-first-record
+  kind: occasion
+  label: หลักฐานที่บันทึกถึงต้มยำกุ้งซึ่งหน้าตาและรสชาติใกล้เคียงต้มยำกุ้งน้ำใสในปัจจุบัน คือต้มยำกุ้งในหนังสือของเสวย พ.ศ. 2507 โดยม.ร.ว.กิตินัดดา กิติยากร ซึ่งเล่าว่าตนดัดแปลงใช้กุ้งทะเลแทนกุ้งแม่น้ำเพื่อจัดทำเป็นของเสวย
+  source: s01-ich-thailand-tomyum-kung
+  locator: "ส่วนหลักฐานเก่าสุดที่บันทึกถึงต้มยำกุ้ง คือ หนังสือเสวย (2507) ของ ม.ร.ว.กิตินัดดา กิติยากร เรียกอาหารนี้ว่า “ต้มยำกุ้งสด” พร้อมเล่าที่มาว่าเป็นผู้คิดดัดแปลงใช้กุ้งทะเลแทนกุ้งแม่น้ำเพื่อจัดทำเป็นของเสวย"
+  place_label: วังไกลกังวล จังหวัดประจวบคีรีขันธ์
+  period_label: พ.ศ. 2505
+  scope_note: หนังสือของเสวยเป็นหลักฐานเก่าสุดที่บันทึกถึงต้มยำกุ้งที่มีหน้าตาใกล้เคียงเมนูในปัจจุบัน
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-unesco-inscription-2024
+  kind: occasion
+  label: ต้มยำกุ้งได้รับการขึ้นทะเบียนเป็นมรดกภูมิปัญญาทางวัฒนธรรมของชาติในปี พ.ศ. 2554 และได้รับการขึ้นทะเบียนเป็นรายการตัวแทนมรดกทางวัฒนธรรมที่จับต้องไม่ได้ของมนุษยชาติขององค์การยูเนสโกในปี พ.ศ. 2567
+  source: s01-ich-thailand-tomyum-kung
+  locator: "ต้มยำกุ้ง ได้รับการขึ้นทะเบียนเป็นมรดกภูมิปัญญาทางวัฒนธรรมของชาติประจำปีพุทธศักราช 2554 และได้รับการขึ้นทะเบียนเป็นรายการตัวแทนมรดกทางวัฒนธรรมที่จับต้องไม่ได้ของมนุษยชาติในปีพุทธศักราช 2567"
+  place_label: ประเทศไทย
+  period_label: พ.ศ. 2554 และ พ.ศ. 2567
+  scope_note: กรมส่งเสริมวัฒนธรรมระบุวันที่ขึ้นทะเบียนทั้งสองครั้ง
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-central-thai-origin
+  kind: meaning
+  label: ต้มยำกุ้งคาดว่าเป็นอาหารไทยภาคกลางของจังหวัดที่มีพื้นที่ลุ่มน้ำเชื่อมต่อกับทะเล เนื่องจากส่วนประกอบสำคัญคือกุ้งแม่น้ำ จึงมีการปรับเปลี่ยนตามความเหมาะสมในแต่ละท้องถิ่น ทั้งกุ้งแชบ๊วย กุ้งลายเสือ กุ้งกุลา และกุ้งขาว
+  source: s02-senate-tomyum-kung-unesco
+  locator: "► กุ้ง คาดกันว่า ต้มยำกุ้ง เป็นอาหารไทยภาคกลางในจังหวัดที่มีพื้นที่ลุ่มน้ำเชื่อมต่อกับทะเล เนื่องจากส่วนประกอบสำคัญ คือ กุ้งแม่น้ำ และมีการปรับเปลี่ยนตามความเหมาะสมในแต่ละท้องถิ่น ทั้งกุ้งแชบ๊วย กุ้งล"
+  place_label: ภาคกลางของประเทศไทย
+  period_label: ปัจจุบัน
+  scope_note: สำนักงานประชาสัมพันธ์สภาผู้แทนราษฎรระบุว่าเป็นการคาดกัน จึงไม่ใช่หลักฐานยืนยันที่มาชัดเจน
+  evidence_kind: documented
+  confidence: likely
+  source_language: th
+- key: tom-yum-prawn-season
+  kind: serving
+  label: ชาวบ้านเล่าว่าช่วงเดือนหกถึงเจ็ด น้ำแห้ง กุ้งจะลอยจับง่าย ตะไคร้และใบมะกรูดก็ไปเก็บในสวนได้ ช่วงนี้จึงเป็นฤดูกาลที่คนไทยทำต้มยำกุ้ง
+  source: s23-ich-thailand-ebook-tomyam
+  locator: "ช่วงเดือน 6-7 น้ำแห้ง กุ้งจะลอย จับง่าย ตะไคร้ มะกรูดก็ไปเอาในสวน เวลาปรุงต้องปรุงนอกหม้อ น้ำไม่ เหม็นตะไคร้ ใบมะกรูด น้ำจะใส มันกุ้งลอยน่ากิน ถึงจะอร่อย"
+  place_label: ชุมชนวัดจำปา เขตตลิ่งชัน กรุงเทพมหานคร
+  period_label: ฤดูแล้ง เดือน 6–7
+  scope_note: เป็นคำบอกเล่าของแม่ค้าขายข้าวเกรียบปากหม้อ ไม่ใช่ตำราที่กำหนดเวลาไว้อย่างเป็นทางการ
+  evidence_kind: documented
+  confidence: likely
+  source_language: th
+- key: tom-yum-ingredients-and-seasoning
+  kind: serving
+  label: ต้มยำกุ้งเป็นแกงร้อนที่ใช้น้ำเดือดจัดปรุงกับเครื่อง ซึ่งได้แก่รากผักชีทุบ ตะไคร้หั่นเป็นท่อนทุบ ใบมะกรูดฉีกเป็นใบ และเนื้อสัตว์ เช่นกุ้ง ปลา หรือไก่ โดยมีเครื่องปรุงแต่งรสที่สำคัญคือมะนาว น้ำปลา และพริกชี้หนูสวน
+  source: s01-ich-thailand-tomyum-kung
+  locator: "ต้มยำกุ้ง เป็นแกงร้อนประเภทหนึ่ง ใช้น้ำเดือดจัดปรุงกับเครื่อง ซึ่งได้แก่ รากผักชีทุบ ตะไคร้หั่นเป็นท่อนทุบ ใบมะกรูดฉีกเป็นใบๆ และเนื้อสัตว์ เช่น กุ้ง ปลา ไก่ เป็นต้น โดยมีเครื่องปรุงแต่งรสที่สำคัญ คือ มะนาว น้ำปลา และพริกชี้หนูสวน"
+  place_label: ประเทศไทย
+  period_label: ปัจจุบัน
+  scope_note: กรมส่งเสริมวัฒนธรรมระบุเครื่องและเครื่องปรุงหลักของต้มยำ
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-fresh-vs-toasted-seasoning
+  kind: serving
+  label: เครื่องปรุงต้มยำแบ่งเป็นเครื่องสด กับเครื่องเผา คือน้ำหอม กระเทียมและพริกแห้งที่นำไปเผาก่อนนำมาปรุงรส
+  source: s01-ich-thailand-tomyum-kung
+  locator: "นอกจากนี้เครื่องปรุงต้มยำยังแบ่งได้เป็น เครื่องสด (ดังกล่าวมาแล้วข้างต้น) กับ เครื่องเผา คือ น้ำหอม กระเทียมและพริกแห้งไปเผาก่อน"
+  place_label: ประเทศไทย
+  period_label: ปัจจุบัน
+  scope_note: กรมส่งเสริมวัฒนธรรมแยกเครื่องปรุงต้มยำเป็นเครื่องสดและเครื่องเผา
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-michelin-four-flavours
+  kind: serving
+  label: มิชลินไกด์อธิบายว่าต้มยำปรุงให้ได้รสชาติครบทั้งเปรี้ยว หวาน เผ็ด เค็ม โดยใช้น้ำมะนาวหรือมะขามเปียกให้ความเปรี้ยว น้ำตาลปี๊บให้ความหวาน พริกให้ความเผ็ด และน้ำปลาให้ความเค็ม โดยข่า ตะไคร้ และใบมะกรูดให้กลิ่นหอมสดชื่น
+  source: s19-michelin-thai-soups-explained-tom-yum
+  locator: "“ต้ม” คือการทำให้น้ำเดือด และ “ยำ” คือการผสมวัตถุดิบเข้ากัน พร้อมปรุงให้ได้รสชาติครบทั้งเปรี้ยว หวาน เผ็ด เค็ม เมื่อนำมารวมกันจึงกลายเป็นเมนูน้ำซุปรสจัดจ้านเสิร์ฟขณะเดือด วัตถุดิบหลักที่ใช้ทำต้มยำประกอบด้วยข่า ตะไคร้ และใบมะกรูดเพื่อกลิ่นหอมสดชื่น พริกเพิ่มรสเผ็ด น้ำมะนาวหรือมะขามเปียกเพื่อรสเปรี้ยว น้ำตาลปี๊บเพิ่มรสหวาน และน้ำปลาเพื่อรสเค็ม คุณสามารถเสริมโปรตีนด้วยกุ้ง กลายเป็นต้มยำกุ้งที่โด่งดังไปทั่วโลก"
+  place_label: ประเทศไทย
+  period_label: ปัจจุบัน
+  scope_note: มิชลินไกด์แยกรสชาติและวัตถุดิบที่ให้กลิ่นหอมในต้มยำอย่างชัดเจน
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-clear-vs-thick-chef
+  kind: serving
+  label: เชฟชุมพล แจ้งไพรจากร้าน R Haan ระบุว่าต้มยำแบบดั้งเดิมเป็นต้มยำน้ำใส โดยเนื้อและมันจากหัวกุ้งช่วยเพิ่มความเข้มข้น ส่วนต้มยำน้ำข้นที่นิยมในปัจจุบันทำโดยเพิ่มน้ำพริกเผาและนมข้นจืดหรือหัวกะทิลงไป
+  source: s19-michelin-thai-soups-explained-tom-yum
+  locator: "เชฟชุมพล แจ้งไพรจากร้าน **[R.Haan (รางวัล 1 ดาวมิชลิน)](https://guide.michelin.com/th/bangkok/r-haan/restaurant)** กล่าวว่า *“ต้มยำแบบดั้งเดิมจะเป็นต้มยำน้ำใสครับ พอใส่กุ้งลงไปแล้ว เนื้อและมันจากหัวกุ้งจะช่วยเพิ่มความเข้มข้น ส่วนต้มยำน้ำข้นที่เราคุ้นเคยกันในปัจจุบันทำโดยเพิ่มน้ำพริกเผา และนมข้นจืดหรือหัวกะทิลงไป”"
+  place_label: กรุงเทพมหานคร
+  period_label: พ.ศ. 2562
+  scope_note: คำอธิบายนี้เป็นความเห็นของเชฟร้านมิชลินหนึ่งดาว ฉายกับคำอธิบายของกรมส่งเสริมวัฒนธรรมเรื่องต้มยำน้ำใสและน้ำข้น
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-three-flavour-logic
+  kind: meaning
+  label: วิทยาลัยรามคำแหงวิเคราะห์ตำรับต้มยำกุ้งจากหนังสือตำราอาหารระหว่าง พ.ศ. 2433 ถึง 2533 และพบข้อสังเกตว่าคำว่าต้มหรือต้มแกงหมายถึงแกงมีน้ำมาก คำว่ายำหมายถึงมีตำรับคล้ายยำ และคำว่ากุ้งคือส่วนประกอบหลัก
+  source: s03-thaijo-100-years-tomyum-recipe
+  locator: "ต้มยำกุ้งจากตำราอาหาร พ.ศ. 2433 - 2533 มีข้อสังเกต 5 ประการ ดังนี้ 1. คำว่าต้มหรือต้มแกง หมายถึง แกงมีน้ำมาก คำว่ายำ หมายถึง มีตำรับคล้ายยำ คำว่ากุ้ง คือ ส่วนประกอบหลักที่เกิดจากความอุดมสมบูรณ์ของแหล่งน้ำที่มีกุ้งก้ามกรามที่มีเปลือกหนาและมีมันสีส้มแดง 2. น้ำข้นของต้มยำกุ้งเกิดจากน้ำข้าว 3. น้ำพริกเผาใช้น้ำพริกเผาเครื่องเผา 4. ใส่ผลไม้รสเปรี้ยวและน้ำส้มมะขามเปียก และ 5. วิธีการปรุงต้มยำกุ้งมี 2 วิธี ได้แก่ วิธีการปรุงแบบตีน้ำมัน และวิธีการปรุงแบบไม่ตีน้ำมัน"
+  place_label: ประเทศไทย
+  period_label: พ.ศ. 2433–2533
+  scope_note: บทความวิชาการจากวารสารทีทัศน์วัฒนธรรม มหาวิทยาลัยรามคำแหง วิเคราะห์ตำราอาหารเป็นหลัก
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-two-cooking-methods
+  kind: making
+  label: ตามการวิเคราะห์ของวิทยาลัยรามคำแหง ต้มยำกุ้งมีวิธีปรุงสองแบบ คือแบบตีน้ำมัน และแบบไม่ตีน้ำมัน โดยน้ำข้นเกิดจากน้ำข้าว และน้ำพริกเผาใช้น้ำพริกเผาเครื่องเผา
+  source: s03-thaijo-100-years-tomyum-recipe
+  locator: "2. น้ำข้นของต้มยำกุ้งเกิดจากน้ำข้าว 3. น้ำพริกเผาใช้น้ำพริกเผาเครื่องเผา 4. ใส่ผลไม้รสเปรี้ยวและน้ำส้มมะขามเปียก และ 5. วิธีการปรุงต้มยำกุ้งมี 2 วิธี ได้แก่ วิธีการปรุงแบบตีน้ำมัน และวิธีการปรุงแบบไม่ตีน้ำมัน"
+  place_label: ประเทศไทย
+  period_label: พ.ศ. 2433–2533
+  scope_note: บทความวิชาการระบุวิธีการปรุงสองแบบและที่มาของน้ำข้นกับน้ำพริกเผา
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-1949-khrueang-som-phat
+  kind: occasion
+  label: หนังสือประทานุกรมการทำของคาวของหวานอย่างฝรั่งแลสยาม พ.ศ. 2441 บันทึกสูตรต้มยำกุ้งทรงเครื่องและต้มกุ้งกับเห็ดโคน โดยสูตรแรกเขียนด้วยภาษาอังกฤษ
+  source: s12-khaosod-decha-siriapath-tomyum
+  locator: "ครั้นปี พ.ศ. 2441ได้มีหนังสือ ปะทานุกรม การทำของคาวของหวาน อย่างฝรั่งแลสยาม บันทึกสูตร “ต้มยำกุ้งทรงเครื่อง” เขียนโดยครูอเมริกันเป็นภาษาอังกฤษ แล้วเแปลและเรียบเรียงโดย “นักเรียนดรุณีโรงเรียนกูลสัตรีวังหลัง”"
+  place_label: ประเทศไทย
+  period_label: พ.ศ. 2441
+  scope_note: สูตรต้มยำกุ้งทรงเครื่องในตำราประทานุกรมมีหน้าตาไม่เหมือนต้มยำกุ้งที่กินอยู่ในปัจจุบัน
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-khrueang-som-phat-different-dish
+  kind: meaning
+  label: ตำราแม่ครัวหัวป่าก์ พ.ศ. 2451 ซึ่งเป็นตำราอาหารอย่างเป็นทางการเล่มแรกของไทย มีชื่อเมนูต้มยำเขมร หรือแกงนอกหม้อ แต่หน้าตาไม่เหมือนต้มยำกุ้งที่กินอยู่ในปัจจุบัน
+  source: s13-komchadluek-tomyum-origin
+  locator: "ส่วนในตําราแม่ครัวหัวป่าก์ (พ.ศ. 2451) โดยท่านผู้หญิงเปลี่ยน ภาสกรวงศ์ ซึ่งเป็นตําราอาหารอย่างเป็นทางการของไทยเล่มแรกได้ปรากฏชื่อเมนูต้มยําเขมร หรือแกงนอกหม้อ แต่ก็หน้าตาไม่เหมือนต้มยํากุ้งที่เรากินอยู่ในปัจจุบัน"
+  place_label: ประเทศไทย
+  period_label: พ.ศ. 2451
+  scope_note: ตำราแม่ครัวหัวป่าก์มีเมนูที่คล้ายต้มยำกุ้ง แต่หน้าตาไม่ตรงกับเมนูในปัจจุบัน
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-khmer-chinese-influence-claim
+  kind: meaning
+  label: คมชัดลึกอ้างอิงสุจิตต์ วงษ์เทศ นักประวัติศาสตร์และโบราณคดี ระบุว่าเป็นอาหารที่ได้อิทธิพลในการปรุงมาจากอินเดียและจีน ทั้งนี้ที่มาของต้มยำกุ้งยังไม่ปรากฏหลักฐานแน่ชัดว่าใครเป็นผู้คิดค้น
+  source: s13-komchadluek-tomyum-origin
+  locator: "เมนูต้มยำกุ้งจริงๆแล้วไม่มีหลักฐานว่ามีจุดกำเนิดมาจากที่ใด ทว่าจากคำอ้างอิงของ สุจิตต์ วงษ์เทศ นักประวัติศาสตร์และโบราณคดี ระบุว่าเป็นอาหารที่ได้อิทธิพลในการปรุงมาจากอินเดีย (กะทิ) และจีน (น้ำแกง) ที่มาของต้มยำกุ้งนั้นไม่ปรากฏหลักฐานแน่ชัดว่าใครเป็นผู้คิดค้น"
+  place_label: ประเทศไทย
+  period_label: ปัจจุบัน
+  scope_note: เป็นการอ้างอิงทัศนะของนักประวัติศาสตร์ที่คมชัดลึกนำมาเสนอ ไม่ใช่หลักฐานยืนยันที่มาของเมนู
+  evidence_kind: documented
+  confidence: likely
+  source_language: th
+- key: tom-yum-unesco-inscription-date
+  kind: occasion
+  label: เมื่อวันที่ 3 ธันวาคม 2567 คณะกรรมการระหว่างรัฐบาลว่าด้วยการสงวนรักษามรดกทางวัฒนธรรมที่จับต้องไม่ได้ ครั้งที่ 19 ณ กรุงอาซุนซิออน สาธารณรัฐปารากวัย มีมติให้ขึ้นทะเบียนต้มยำกุ้งในบัญชีรายการตัวแทนมรดกทางวัฒนธรรมที่จับต้องไม่ได้ของมนุษยชาติ ภายใต้อนุสัญญาว่าด้วยการสงวนรักษามรดกทางวัฒนธรรมที่จับต้องไม่ได้ ค.ศ. 2003 ของยูเนสโก
+  source: s20-mfa-th-unesco-tomyum
+  locator: "เมื่อวันที่ 3 ธันวาคม 2567 ที่ประชุมคณะกรรมการระหว่างรัฐบาลว่าด้วยการสงวนรักษามรดกทางวัฒนธรรมที่จับต้องไม่ได้ (Intergovernmental Committee for the Safeguarding of the Intangible Cultural Heritage: ICS-ICH) ครั้งที่ 19 ณ กรุงอาซุนซิออน สาธารณรัฐปารากวัย มีมติให้ขึ้นทะเบียน “ต้มยำกุ้ง” หรือ “Tomyum Kung” ในบัญชีรายการตัวแทนมรดกทางวัฒนธรรมที่จับต้องไม่ได้ของมนุษยชาติ (Representative List of the Intangible Cultural Heritage of Humanity – บัญชี RL) ภายใต้อนุสัญญาว่าด้วยการสงวนรักษามรดกทางวัฒนธรรมที่จับต้องไม่ได้ ค.ศ. 2003 (2003 Convention for the Safeguarding of the Intangible Cultural Heritage) ขององค์การการศึกษา วิทยาศาสตรี และวัฒนธรรมแห่งสหประชาชาติ หรือยูเนสโก (UNESCO)"
+  place_label: อาซุนซิออน สาธารณรัฐปารากวัย
+  period_label: 3 ธันวาคม 2567
+  scope_note: กระทรวงการต่างประเทศระบุวันที่และสถานที่ประชุมที่มีมติขึ้นทะเบียน
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-global-soft-power
+  kind: meaning
+  label: สำนักงานประธานรัฐมนตรีเรียกต้มยำกุ้งเป็นตัวอย่างที่ชัดเจนที่สุดของการนำพาครัวไทยให้ก้าวสู่ครัวโลก และเป็นเรื่องเล่าของซอฟต์พาวเวอร์ที่ทรงอิทธิพลผ่านรสชาติและวัตถุดิบ
+  source: s17-prd-kitchen-thai-to-world-tomyum
+  locator: "อาหารไทยได้รับการยอมรับในระดับสากล ไม่ใช่เพียงเพราะรสชาติที่จัดจ้านเป็นเอกลักษณ์ แต่ยังเป็นมรดกทางภูมิปัญญาที่สะท้อนวัฒนธรรม ความคิดสร้างสรรค์ และความอุดมสมบูรณ์ของประเทศไทย \"ต้มยำกุ้ง\" เมนูที่โด่งดังไปทั่วโลก เป็นตัวอย่างที่ชัดเจนที่สุดของการนำพา \"ครัวไทย\" ให้ก้าวสู่ \"ครัวโลก\" และเป็นเรื่องเล่าของ \"ซอฟต์พาวเวอร์\" (Soft Power) ที่ทรงอิทธิพลผ่านรสชาติและวัตถุดิบ"
+  place_label: ประเทศไทย
+  period_label: พ.ศ. 2568
+  scope_note: สำนักงานประธานรัฐมนตรีนำเสนอต้มยำกุ้งเป็นกรณีของซอฟต์พาวเวอร์ด้านอาหาร
+  evidence_kind: documented
+  confidence: likely
+  source_language: th
+- key: tom-yum-malaysia-restaurant-network
+  kind: community_account
+  label: ไทยพีบีเอสรายงานว่าข้อมูลปี 2565 พบเครือข่ายร้านต้มยำกุ้งในประเทศมาเลเซียกว่า 5,000 ร้าน ซึ่งสร้างยอดขายรวมได้กว่าปีละ 200,000 ล้านบาท
+  source: s15-thaipbs-malaysia-tomyum-restaurants
+  locator: "ข้อมูลปี 2565 พบว่ามีเครือข่ายร้านต้มยำกุ้งในประเทศมาเลเซีย จำนวนกว่า 5,000 ร้าน และสามารถสร้างยอดขายโดยรวมได้กว่าปีละกว่า 200,000 ล้านบาท"
+  place_label: ประเทศมาเลเซีย
+  period_label: พ.ศ. 2565
+  scope_note: ตัวเลขมาจากข้อมูลของไทยพีบีเอสในปี 2565 และเป็นข้อมูลของร้านต้มยำที่เป็นเครือข่ายของชาวไทยในมาเลเซีย
+  evidence_kind: documented
+  confidence: likely
+  source_language: th
+- key: tom-yum-thai-national-favourite
+  kind: community_account
+  label: ปัจจุบันต้มยำกุ้งเป็นอาหารประเภทแกงประจำชาติไทยที่ชาวต่างชาตินิยมมากที่สุด เพราะมีคุณค่าทางอาหารสูง มีรสเผ็ดไม่มาก แต่มีกลิ่นหอมจากพืชผักสมุนไพร
+  source: s01-ich-thailand-tomyum-kung
+  locator: "ปัจจุบันต้มยำกุ้งเป็นอาหารประเภทแกงประจำชาติไทย ที่ชาวต่างชาตินิยมมากที่สุด เพราะมีคุณค่าทางอาหารสูง มีรสเผ็ดไม่มาก แต่มีกลิ่นหอมจากพืชผักสมุนไพร ที่ช่วยขับเลือดลมให้เดินสะดวก ทำให้มีสุขภาพแข็งแรง"
+  place_label: ประเทศไทย
+  period_label: ปัจจุบัน
+  scope_note: กรมส่งเสริมวัฒนธรรมระบุว่าต้มยำกุ้งเป็นอาหารประเภทแกงประจำชาติไทยที่ชาวต่างชาตินิยมมากที่สุด
+  evidence_kind: documented
+  confidence: documented
+  source_language: th
+- key: tom-yum-unesco-herb-profile
+  kind: serving
+  label: รายการตัวแทนมรดกทางวัฒนธรรมที่จับต้องไม่ได้ของยูเนสโกอธิบายว่าต้มยำกุ้งเป็นซุปกุ้งแบบไทยที่ต้มกุ้งกับสมุนไพร ได้แก่ตะไคร้ ใบมะกรูด รากข่า และหอมเล็ก ก่อนปรุงรสด้วยเครื่องปรุงท้องถิ่น
+  source: s05-unesco-tomyum-kung-rl
+  locator: "Tomyum Kung is a traditional prawn soup from Thailand. The prawns are boiled with herbs, including lemongrass, kaffir lime leaves, galangal root and shallots, then seasoned with local condiments. It h"
+  place_label: ประเทศไทย
+  period_label: พ.ศ. 2567
+  scope_note: คำบรรยายของยูเนสโกระบุสมุนไพรที่ใช้ในการต้มกุ้ง ได้แก่ตะไคร้ ใบมะกรูด รากข่า และหอมเล็ก
+  evidence_kind: documented
+  confidence: documented
+  source_language: en
+- key: tom-yum-gov-portal-community-herb-description
+  kind: meaning
+  place_label: ชุมชนริมน้ำและคลอง ภาคกลางของไทย
+  period_label: ไม่ระบุปีในแหล่ง
+  label: เว็บไซต์ทางการของรัฐบาลไทยอธิบายว่าต้มยำกุ้งสะท้อนความเรียบง่ายและวิถีชีวิตของคนไทยในชุมชนเกษตรกรรม โดยเฉพาะชุมชนริมน้ำและคลอง และมีสมุนไพรผสม เช่น ตะไคร้ รากผักชี และใบมะกรูด
+  scope_note: แหล่งนี้เป็นคำอธิบายของเว็บไซต์ทางการ ไม่ใช่ข้อความตั้งต้นของยูเนสโก
+  evidence_kind: primary_record
+  confidence: documented
+  source: s21-thailand-go-th-tomyum-unesco
+  locator: "It is said to reflect the simplicity and the way of life of Thai people in farming communities, especially those along rivers and canals. The dish is also good for health, as it contains a mixture of herbs, such as lemon grass, galangal root, and kaffir lime leaves."
+  source_language: en
+- key: tom-yum-unesco-hh-knowledge-nature
+  kind: meaning
+  place_label: ภาคกลางของไทย
+  period_label: 3 ธันวาคม 2567
+  label: ยูเนสโกจัดต้มยำกุ้งอยู่ในสาขาความรู้และการปฏิบัติเกี่ยวกับธรรมชาติและเอกภพ ในฐานะภูมิปัญญาทางวัฒนธรรมของชาติด้านอาหารและโภชนาการ โดยยูเนสโกกล่าวถึงต้มยำกุ้งว่าเป็นอาหารดั้งเดิมในครัวเรือน เกิดจากภูมิปัญญาท้องถิ่นของชุมชนริมน้ำภาคกลางของไทย และสืบทอดจากรุ่นสู่รุ่นทั้งในครอบครัว ชุมชน โรงเรียน งานบุญ และร้านอาหาร
+  scope_note: บทความวิชาการของจุฬาลงกรณ์ฯ อ้างคำอธิบายของยูเนสโกตามที่ยกความ ไม่ได้ยืนยันข้อความฉบับภาษาอังกฤษของยูเนสโกในที่นี้
+  evidence_kind: reported_account
+  confidence: documented
+  source: s06-chula-car-tomyum-rm5-vs-now
+  locator: "ยูเนสโกกล่าวถึงต้มยำกุ้งว่าเป็นอาหารดั้งเดิมในครัวเรือน เกิดจากภูมิปัญญาท้องถิ่นของชุมชนริมน้ำภาคกลางของไทย สืบทอดจากรุ่นสู่รุ่นในทุกหน่วยของสังคม ไม่ว่าจะเป็นครอบครัว ชุมชน โรงเรียน งานบุญ ตลอดจนร้านอาหาร"
+  source_language: th
+- key: tom-yum-oldest-evidence-rm5
+  kind: meaning
+  place_label: ไทย สมัยรัชกาลที่ 5
+  period_label: พ.ศ. 2441
+  label: บทความวิชาการของจุฬาลงกรณ์ฯ ระบุว่าหลักฐานที่กล่าวถึงต้มยำกุ้งเก่าแก่ที่สุดอยู่ในสมัยรัชกาลที่ 5 โดยปรากฏในหนังสือปะทานุกรมการทำของคาวของหวานอย่างฝรั่งแลสยาม ของนักเรียนดรุณีโรงเรียนกุลสตรีวังหลัง เมื่อ พ.ศ. 2441
+  scope_note: เป็นข้อสรุปของผู้เขียนบทความ ซึ่งอ้างว่าได้สำรวจกลับไปในประวัติศาสตร์ ไม่ใช่ข้อความจากหนังสือต้มต้นฉบับ ซึ่งไม่ได้ตรวจที่นี่
+  evidence_kind: scholarly_interpretation
+  confidence: likely
+  source: s06-chula-car-tomyum-rm5-vs-now
+  locator: "พบหลักฐานที่กล่าวถึงต้มยำกุ้งเก่าแก่ที่สุดในสมัยรัชกาลที่ 5 ปรากฏในหนังสือ"
+  source_language: th
+- key: tom-yum-tat-amazing-thai-taste
+  kind: making
+  place_label: ไทย
+  period_label: ไม่ระบุปีในแหล่ง
+  label: การท่องเที่ยวแห่งประเทศไทยคัดเลือกต้มยำกุ้งไว้ในกลุ่มเมนูอาหารไทยยอดนิยมหกเมนูจากโครงการอะเมสซิ่งไทยเทสต์ ร่วมกับผัดไทย ต้มข่าไก่ แกงมัสมั่น ส้มตา และแกงเขียวหวาน
+  scope_note: เป็นการคัดเลือกของหน่วยงานรัฐเรื่องการท่องเที่ยว เพื่อส่งเสริมอาหารท้องถิ่นในประเทศ ไม่ใช่เกณฑ์การจัดอันดับอาหาร
+  evidence_kind: primary_record
+  confidence: documented
+  source: s22-tat-local-thai-food-25-menus
+  locator: "ยังได้คัดเลือกอีก 6 เมนู ซึ่งเป็นเมนูอาหารไทยยอดนิยมจากโครงการ อะเมสซิ่งไทย เทสต์(Amazing Thai Taste) ได้แก่ ผัดไทย ต้มข่าไก่ ต้มย ากุ้ง แกงมัสมั่น ส้มต า และแกงเขียวหวาน"
+  source_language: th
+- key: tom-yum-no-evidence-of-inventor-prachachat
+  kind: meaning
+  place_label: ไทย
+  period_label: สมัยรัชกาลที่ 5
+  label: ประชาไทระบุว่ายังไม่มีหลักฐานแน่ชัดว่าใครเป็นผู้คิดค้นต้มยำกุ้ง มีเพียงหลักฐานบนหนังสือเกี่ยวกับตำรับอาหารสมัยรัชกาลที่ 5
+  scope_note: เป็นข้อสรุปของสำนักข่าวที่ยังไม่พบผู้คิดค้น ไม่ใช่หลักฐานว่าไม่มีผู้คิดค้น
+  evidence_kind: reported_account
+  confidence: likely
+  source: s11-prachachat-tomyum-journey
+  locator: "แม้ว่าเมนู ‘ต้มยำกุ้ง’ จะไม่ได้ปรากฏหลักฐานแน่ชัดว่า ใครเป็นผู้คิดค้น มีเพียงหลักฐานบนหนังสือเกี่ยวกับตำรับอาหาร"
+  source_language: th
+- key: tom-yum-global-spread-film
+  kind: making
+  place_label: ไทยและต่างประเทศ
+  period_label: พ.ศ. 2567
+  label: ประชาไทเชื่อมโยงความนิยมทั่วโลกของต้มยำกุ้งกับชื่อภาพยนตร์ดังที่ทำรายได้กว่า 1,300 ล้านบาท
+  scope_note: เป็นการเชื่อมโยงของสำนักข่าวระหว่างความนิยมของเมนูกับภาพยนตร์ มิใช่หลักฐานเชิงสาเหตุว่าภาพยนตร์ทำให้ต้มยำกุ้งเป็นที่นิยม
+  evidence_kind: reported_account
+  confidence: possible
+  source: s11-prachachat-tomyum-journey
+  locator: "ชื่อภาพยนตร์ดังที่กวาดรายได้กว่า 1,300 ล้านบาท"
+  source_language: th
+- key: tom-yum-banglamphu-spicy-practitioner
+  kind: community_account
+  place_label: บางลำพู กรุงเทพมหานคร
+  period_label: ก่อนการระบาดของโควิด-19
+  label: คุณวริน เปี่ยมเทพ หลานสาวของเจ้าของร้านต้มยำกุ้งบางลำพู เล่าว่าในย่านบางลำพูมีชาวต่างชาติมาเยือนร้านจำนวนมากก่อนการระบาดของโควิด-19 และแม้จะเข้ามาด้วยความคิดว่าต่างชาติชอบรสไม่เผ็ด แต่กลับอยากได้ต้มยำกุ้งรสเผ็ด ร้านจึงใช้มันกุ้งและหน่อยใบมะกรูดอ่อนเป็นเฉพาะ ไม่ใส่พริกแกงและไม่ใส่นมสด
+  scope_note: เป็นคำเล่าของผู้ประกอบการในหนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมของกรมส่งเสริมวัฒนธรรม เป็นความทรงจำของวันวานที่ปรากฏในหนังสือ
+  evidence_kind: reported_account
+  confidence: documented
+  source: v01-ich-tomyum-knowledgebook
+  locator: "Tomyum kung stands out from other dishes due to its spiciness, a preference that resonates with Thai people who enjoy spicy food. In the Bang Lamphu area, before the Covid pandemic, there used to be a significant number of foreign visitors."
+  source_language: en
+  attributed_to: คุณวริน เปี่ยมเทพ
+- key: tom-yum-banglamphu-practitioner-method
+  kind: making
+  place_label: บางลำพู กรุงเทพมหานคร
+  period_label: ไม่ระบุปีในแหล่ง
+  label: คุณวริน เปี่ยมเทพ หลานสาวของเจ้าของร้านต้มยำกุ้งบางลำพู เล่าว่าได้รับฝีมือการทำต้มยำกุ้งจากบิดามารดา ใช้กุ้งที่จับได้เองในช่วงน้ำลดเดือนหกและเจ็ด และเก็บตะไคร้กับใบมะกรูดจากสวนของตัวเอง โดยปรุงรสนอกเตาเพื่อให้น้ำซุปใสและให้มันกุ้งลอยอยู่บนผิว
+  scope_note: เป็นคำเล่าของผู้ประกอบการเกี่ยวกับวิธีทำของร้านในบางลำพู ไม่ใช่สูตรของต้มยำกุ้งโดยทั่วไป
+  evidence_kind: reported_account
+  confidence: documented
+  source: v01-ich-tomyum-knowledgebook
+  locator: "We season the dish off the heat to maintain a clear broth and ensure the prawn fat floating on top, adding to the visual appeal and deliciousness of the dish."
+  source_language: en
+  attributed_to: คุณวริน เปี่ยมเทพ
+venues:
+- key: tom-yum-kung-banglamphu
+  name: ต้มยำกุ้งบางลำพู
+  name_gloss: Tom Yum Kung Bang Lamphu
+  place_label: 85 ซอยไกรสีห์ แขวงตลาดยอด เขตพระนคร กรุงเทพมหานคร
+  role: early_recorded
+  years_label: บทความของนิตยสาร Time Out Bangkok ฉบับวันที่ 22 ตุลาคม 2562 ระบุที่อยู่และเวลาเปิดบริการ โดยไม่ได้ให้ปีก่อตั้งและไม่ยืนยันสถานะการเปิดในปัจจุบัน
+  status: status not checked
+  confidence: documented
+  source: s24-timeout-tomyum-goong-banglamphu
+  locator: "ร้านตั้งอยู่บนฟุตปาธซอยไกรสีห์ หน้าอาคารจอดรถ กทม."
+- key: mitr-koyuan
+  name: ร้านมิตรโกยัน
+  name_gloss: Mitr Koyuan
+  place_label: เสาชิงช้า พระนคร กรุงเทพมหานคร
+  role: long_standing
+  years_label: เปิดมานานถึงสามรุ่น ตั้งแต่รุ่นคุณปู่ นายฮง แซ่ห่าน รุ่นคุณพ่อ โกหย่วน หาญจีระปัญญา จนถึงรุ่นที่สาม เจี๊ยบ-เสกสรร หาญจีระปัญญา โดยไม่ได้ให้ปีก่อตั้งที่ชัดเจน
+  status: status not checked
+  confidence: documented
+  source: v02-mitr-koyuan
+  locator: "ปิดมานานถึง 3 รุ่นตั้งแต่รุ่นคุณปู่ (นายฮง แซ่ห่าน) มาสู่รุ่นคุณพ่อ (โกหย่วน ห"
+- key: phuak-ki-yentafo
+  name: ผัวกี๊เย็นตาโฟ
+  name_gloss: Phuak Ki Yentafo
+  place_label: ชนะสงคราม สัมพันธวงศ์ กรุงเทพมหานคร
+  role: long_standing
+  years_label: เปิดมานาน 70 ปีเมื่อ พ.ศ. 2568 เดิมเป็นร้านเบเกอรี่ บดีโดย ยี่คง แซ่พัว ปัจจุบันเจ้าของคือ วาสนา บูรณนัติ โดยไม่ได้ระบุปีที่เริ่มขายต้มยำ
+  status: status not checked
+  confidence: documented
+  source: v03-phuak-ki-yentafo
+  locator: "ร้านนี้มีมานาน 70 ปี"
+- key: kuea-tiew-tomyum-khun-na
+  name: ก๋วยเตี๋ยวต้มยำซี่โครงหมูไข่ต้มยางมะตูม (จตุจักร)
+  name_gloss: Kuea Tiew Tomyum Khun Na, Chatuchak
+  place_label: จตุจักร กรุงเทพมหานคร
+  role: long_standing
+  years_label: มีอายุมากกว่า 30 ปีเมื่อ พ.ศ. 2568 ผู้ค้ารุ่นปัจจุบันคือ ภาวนา สกุณา โดยไม่ได้ให้ปีก่อตั้งที่แน่นอน
+  status: status not checked
+  confidence: documented
+  source: v04-kuea-tiew-phitsanulok-khun-na
+  locator: "หลังการบินไทย ถนนวิภาวดี ซอย 22 แขวงจตุจักร กรุงเทพฯ"
+- key: kuea-tiew-su-lo-het-lao
+  name: ก๋วยเตี๋ยวต้มยำสุโล (หลังสี่)
+  name_gloss: Kuea Tiew Tomyum Su Lo, Het Lao
+  place_label: ตลาดขวัญ เมือง นนทบุรี
+  role: long_standing
+  years_label: พนักงานขายอ้างว่าอายุของร้านนานกว่า 50 ปี โดยไม่มีปีรองรับและไม่มีการยืนยันสถานะการเปิดในปัจจุบัน
+  status: status not checked
+  confidence: likely
+  source: v05-kuea-tiew-su-lo-het-lao
+  locator: "เลขที่ 8/2 ซอยเรวดี 17 ถ.ติวานนท์ ต.ตลาดขวัญ อ.เมือง จ.นนทบุรี"
+- key: jay-fai
+  name: เจ๊ไฝ
+  name_gloss: Jay Fai
+  place_label: มหาไชย สำราญราษฎร์ พระนคร กรุงเทพมหานคร
+  role: long_standing
+  years_label: แมกกินให้อายุมากกว่า 30 ปีขณะที่คมชัดลึกระบุว่าธุรกิจของครอบครัวสืบทอดกันมากว่า 80 ปี ตัวเลขขัดแย้งกันระหว่างแหล่งและยังไม่มีการยืนยันสถานะหลังเดือนตุลาคม 2567
+  status: operating
+  confidence: documented
+  source: v22-thairath-jayfai-retraction
+  locator: "ยังขายต่อยังไม่เลิก"
+  status_source: v22-thairath-jayfai-retraction
+  status_checked_at: '2024-10-29T00:00:00+00:00'
+- key: akkee
+  name: อัคกี้
+  name_gloss: AKKEE
+  place_label: บางตลาด ปากเกร็ด นนทบุรี
+  role: long_standing
+  years_label: แหล่งที่ตรวจไม่ระบุปีก่อตั้งและไม่ยืนยันสถานะการเปิดในปัจจุบัน
+  status: status not checked
+  confidence: likely
+  source: v10-michelin-akkee-tomyum
+  locator: "จนแตกหน่อออกมามีทั้งน้ำใส น้ำข้น ต้มยำแห้ง"
+- key: blue-elephant
+  name: บลูเอเลเฟนต์
+  name_gloss: Blue Elephant
+  place_label: สาทร กรุงเทพมหานคร
+  role: long_standing
+  years_label: กลุ่มบริษัทก่อตั้ง พ.ศ. 2522 ร้านแห่งแรกเปิดในกรุงบรัสเซลส์ พ.ศ. 2523 สาขากรุงเทพมหานครเปิด พ.ศ. 2545 โดยไม่ได้ระบุเลขที่ถนนของสาขาสาทร
+  status: status not checked
+  confidence: documented
+  source: v25-blueelephant-aboutus
+  locator: "The Blue Elephant Restaurant and Cooking School opened in Bangkok in 2002"
+- key: wat-phriawas-tomyum-stall
+  name: แผงก๋วยเตี๋ยวต้มยำวัดปริวาส (ไม่มีชื่อร้าน)
+  name_gloss: Wat Phriawas Tomyum Noodle Stall (unnamed)
+  place_label: วัดปริวาส ท่าพระจันทร์ ธนบุรี กรุงเทพมหานคร
+  role: long_standing
+  years_label: คุณแดงขายก๋วยเตี๋ยวต้มยำมานานเกือบ 30 ปีเมื่อ พ.ศ. 2561 เดิมขายริมแม่น้ำเจ้าพระยาแล้วย้ายเข้าวัดหลังก่อสร้างเขื่อนกั้นน้ำ แผงนี้ไม่มีชื่อร้านตามที่แหล่งระบุและไม่มีเลขที่ถนนแน่นอน
+  status: relocated
+  confidence: documented
+  source: v14-watphriawas
+  locator: "คุณแดงขายก๋วยเตี๋ยวต้มยำมานานเกือบ 30 ปี"
+lineages: []
+ingredients: []
+ingredient_categories: []
+journey_beats: []
+journey_movements: []

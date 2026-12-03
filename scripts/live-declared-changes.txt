@@ -188,3 +188,35 @@ bundle:7c533055d6509edcc40327bc4fdfe8c7ac97ee388df4327e9fefefe08c009db3  sources
 # would have to be reviewed again, and the refusal for a delete is
 # absolute.
 
+# The tom yum bundle. The third depth bundle, and the first one whose
+# research layer is Thai-first: the primary sources are Thai-language
+# and Thai-publisher material, and the English sources appear only
+# where the Thai ones do not cover the claim.
+#
+# The deltas were MEASURED against a COPY of the live database, not
+# guessed. The bundle was planned against the copy and the per-action
+# counts were read off the plan, so an insert cannot hide as an update
+# and a delete can be seen at all.
+#
+#   dish_culture_items                    31 inserts
+#   dish_venues                           9 inserts
+#   sources                              25 inserts
+#
+# The culture count is THIRTY-ONE because the research found more
+# candidates than a reader can use; the shipped rows are the curated
+# ones and the full research margin stays committed beside the bundle
+# at docs/research-pilot-phase5/tomyum-depth/.
+#
+# `sources` is TWENTY-FIVE because the bundle declares only the
+# sources its shipped rows actually cite. An uncited source would
+# create a live row that no page references.
+#
+# No translations in this bundle: the claims are written in their
+# source's own language.
+#
+# No deletes and no updates. A bundle that removed or rewrote a row
+# would have to be reviewed again, and the refusal for a delete is
+# absolute.
+bundle:770293d8836566eb7930029cf0f592d6627d115d37c894b043dcbeb65b4a9ec5  dish_culture_items +31 +0 +0
+bundle:770293d8836566eb7930029cf0f592d6627d115d37c894b043dcbeb65b4a9ec5  dish_venues +9 +0 +0
+bundle:770293d8836566eb7930029cf0f592d6627d115d37c894b043dcbeb65b4a9ec5  sources +25 +0 +0
