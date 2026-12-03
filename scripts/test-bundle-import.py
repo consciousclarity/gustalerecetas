@@ -148,6 +148,16 @@ def reset_to_prepilot() -> None:
 
     The pilot's rows are removed and the dish row is left in place, so
     the proofs start from a known state each time.
+
+    The `edit_history` rows are removed too.  A bundle apply writes one
+    history row per apply, and the proofs assert there is exactly ONE --
+    so without this, the suite passed on a fresh database and FAILED on
+    the second run, because its own first run had left a row behind.
+
+    The delete is scoped to THIS dish's own history rows (`target_type`
+    is 'dish' and `target_id` is the pilot's id), so it can never touch
+    another bundle's history.  It is a test database, but the scoping
+    costs nothing and means the reset means what it says.
     """
     psql("""
     BEGIN;
@@ -163,6 +173,9 @@ def reset_to_prepilot() -> None:
       WHERE dish_id IN (SELECT id FROM public.dishes WHERE slug = 'chongqing-hot-pot');
     DELETE FROM public.dish_venues
       WHERE dish_id IN (SELECT id FROM public.dishes WHERE slug = 'chongqing-hot-pot');
+    DELETE FROM public.edit_history
+      WHERE target_type = 'dish'
+        AND target_id IN (SELECT id FROM public.dishes WHERE slug = 'chongqing-hot-pot');
     DELETE FROM public.gus_bundles_applied;
     COMMIT;
     """)

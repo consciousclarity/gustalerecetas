@@ -1764,6 +1764,22 @@ export const lineages = pgTable(
 // one row per (dish, lineage). If two roles apply, curators pick the
 // most informative one and explain in `explanation`.
 
+/**
+ * The lineage roles the platform RECOGNISES.
+ *
+ * `dish_lineages.role` has NO SQL CHECK constraint, so the database
+ * accepts any text, and this list is wider than what the corpus
+ * contains: the five extra values (`diaspora_adaptation`,
+ * `trade_route_spread`, `colonial_spread`, `ingredient_relative`,
+ * `possible_influence`) are in the SEED vocabulary, where they are
+ * used to describe a lineage's SPREAD rather than a dish's relation
+ * to it.
+ *
+ * A BUNDLE is held to the narrower list -- the nine the corpus
+ * contains -- because a bundle's `role` says how the dish relates to
+ * the lineage, and that is what the table's own rows use. See
+ * `packages/db/src/schemas/depth-bundle.ts` -- `dishLineageRoleSchema`.
+ */
 export const dishLineageRole = [
   "ancestor",
   "descendant",

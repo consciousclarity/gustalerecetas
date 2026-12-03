@@ -78,6 +78,34 @@ export const sourceClassSchema = z.enum([
 ]);
 
 /**
+ * The CULTURE ITEM's KIND -- the closed vocabulary the database
+ * enforces with a CHECK constraint on `dish_culture_items.kind`.
+ *
+ * A bundle may not add to this list. The list is the platform's, and
+ * a bundle that needs a kind the platform does not have says so in
+ * prose instead of inventing a value the database will refuse.
+ */
+export const cultureItemKindSchema = z.enum([
+  "occasion",
+  "serving",
+  "eating",
+  "making",
+  "meaning",
+  "naming",
+  "community_account",
+]);
+
+/**
+ * The VENUE's ROLE -- the closed vocabulary the database enforces with
+ * a CHECK constraint on `dish_venues.role`.
+ */
+export const venueRoleSchema = z.enum([
+  "credited_with",
+  "early_recorded",
+  "long_standing",
+]);
+
+/**
  * A locator: WHERE in the source the claim is.
  *
  * Non-empty, and not whitespace. It is a free string because the
@@ -166,7 +194,25 @@ export const bundleCultureItemSchema = z
         /^[a-z0-9][a-z0-9-]*$/,
         "a culture item key is lower-case letters, digits and dashes",
       ),
-    kind: z.string().min(1),
+    /**
+     * The item's KIND -- the closed vocabulary the DATABASE enforces.
+     *
+     * `dish_culture_items.kind` has a CHECK constraint, so a kind
+     * outside this list is refused by the WRITE, not by the parser:
+     * the bundle parses, the plan is built, and only the insert
+     * fails. That is a bad way to learn that a bundle is wrong, so
+     * the schema refuses it here too, with a sentence about the
+     * bundle.
+     *
+     * `occasion`  -- the moment in the dish's life: when it is eaten.
+     * `serving`   -- how it is made and how it is served.
+     * `eating`    -- how it is eaten, at the table.
+     * `making`    -- how it is made, and how it travelled.
+     * `meaning`   -- what the dish IS, and where it belongs.
+     * `naming`    -- what the dish is CALLED.
+     * `community_account` -- the community's own account of the dish.
+     */
+    kind: cultureItemKindSchema,
     /**
      * The item's CANONICAL key -- `culture:<n>` -- when it has one.
      *
@@ -254,7 +300,17 @@ export const bundleVenueSchema = z
       .optional(),
     name_gloss: z.string().min(1).optional(),
     place_label: z.string().min(1),
-    role: z.string().min(1),
+    /**
+     * The venue's ROLE -- the closed vocabulary the DATABASE enforces.
+     *
+     * `dish_venues.role` has a CHECK constraint, so a role outside
+     * this list is refused by the WRITE and not by the parser. The
+     * three values say three different things: the place is credited
+     * WITH the dish, it is where the dish was EARLY RECORDED, or it
+     * is a LONG-STANDING presence. Anything more specific than that
+     * belongs in `years_label` and `name_gloss`, which are free text.
+     */
+    role: venueRoleSchema,
     years_label: z.string().min(1).optional(),
     status: z.string().min(1).optional(),
     confidence: z.string().min(1).optional(),
@@ -283,6 +339,441 @@ export const bundleVenueSchema = z
   .strict();
 
 /**
+ * THE LINEAGE ROLE VOCABULARY.
+ *
+ * `dish_lineages.role` has NO SQL CHECK constraint: the database
+ * accepts any text. This list is therefore the ONLY enforcement, and
+ * the importer checks against it too -- so a bundle that names a role
+ * outside this list is refused with a sentence about the bundle, not
+ * written as a row nobody can explain later.
+ *
+ * @see packages/db/src/schema/index.ts -- `dishLineageRole`, the
+ * TypeScript-side source of this list.
+ */
+export const dishLineageRoleSchema = z.enum([
+  "ancestor",
+  "descendant",
+  "cousin",
+  "regional_variant",
+  "adaptation",
+  "fusion",
+  "technique_relative",
+  "parallel_evolution",
+  "uncertain",
+]);
+
+/**
+ * The CONFIDENCE vocabulary.
+ *
+ * `dish_lineages.confidence_level` has no SQL CHECK either; the
+ * journey tables' CHECK uses the same four values, so this is one
+ * vocabulary for the whole platform.
+ */
+export const confidenceLevelSchema = z.enum([
+  "documented",
+  "likely",
+  "possible",
+  "parallel",
+]);
+
+/** The confidence vocabulary the JOURNEY tables enforce in SQL. */
+export const journeyConfidenceSchema = z.enum([
+  "documented",
+  "likely",
+  "possible",
+  "parallel",
+]);
+
+export const journeyDatePrecisionSchema = z.enum([
+  "exact",
+  "circa",
+  "range",
+  "century",
+  "decade",
+  "bce",
+  "ce",
+  "unknown",
+]);
+
+export const journeyEvidenceKindSchema = z.enum([
+  "primary_record",
+  "scholarly_interpretation",
+  "reported_account",
+  "reference_work",
+  "archival_record",
+  "comparison",
+]);
+
+export const journeyPlaceRoleSchema = z.enum([
+  "attestation",
+  "preparation_context",
+  "adaptation",
+  "reception",
+  "circulation",
+  "regional_identity",
+]);
+
+/**
+ * The WHAT-CHANGED vocabulary.
+ *
+ * This is the axis the Diffusion Map filters on: a beat that records
+ * a change to the `ingredient` is a claim that the INGREDIENT
+ * travelled, with a place, a date and a source. It is not a claim
+ * that the dish contains that ingredient.
+ */
+export const journeyChangedElementSchema = z.enum([
+  "ingredient",
+  "spice_profile",
+  "cooking_method",
+  "shape",
+  "filling",
+  "dough",
+  "grain",
+  "preservation_method",
+  "serving_context",
+  "religious_rule",
+  "local_availability",
+  "cooking_fat",
+  "wrapper",
+  "fermentation_time",
+]);
+
+/**
+ * A LINEAGE LINK: the dish's relation to a shared food lineage.
+ *
+ * The lineage is named by its SLUG, not its id. The slug is the
+ * platform-wide vocabulary's own identity, and it is what a research
+ * agent can read and check. The importer resolves the slug against
+ * the `lineages` table, and REFUSES the bundle if the slug is not
+ * there -- creating a shared vocabulary row is a global editorial act
+ * and does not belong inside one dish's bundle.
+ */
+export const bundleLineageSchema = z
+  .object({
+    key: z
+      .string()
+      .min(1)
+      .regex(
+        /^[a-z0-9][a-z0-9-]*$/,
+        "a lineage link key is lower-case letters, digits and dashes",
+      ),
+    /**
+     * The lineage's slug in the `lineages` vocabulary.
+     */
+    lineage: z
+      .string()
+      .min(1)
+      .regex(
+        /^[a-z0-9][a-z0-9-]*$/,
+        "a lineage slug is lower-case letters, digits and dashes",
+      ),
+    /**
+     * The relation's ROLE. This is the distinction `/compare` renders:
+     * a `cousin` must never look like an `ancestor`.
+     */
+    role: dishLineageRoleSchema,
+    /**
+     * How well the relation is documented.
+     */
+    confidence_level: confidenceLevelSchema.optional(),
+    /**
+     * What changed between the lineage and this dish, as a list of
+     * short strings. It is JSONB in the database.
+     */
+    changed_elements: z.array(z.string().min(1)).default([]),
+    /**
+     * A sentence about the relation. This is where the editorial
+     * argument goes -- the part a reader actually reads.
+     */
+    explanation: z.string().min(1).optional(),
+    /**
+     * The order the lineages are shown in. Lower comes first.
+     */
+    sort_order: z.number().int().optional(),
+  })
+  .strict();
+
+/**
+ * An INGREDIENT LINK: the dish and one ingredient from the catalogue.
+ *
+ * The ingredient is named by its slug, for the same reason a lineage
+ * is: the slug is the vocabulary's identity. The importer resolves it
+ * against `ingredients` and refuses the bundle if the slug is absent.
+ */
+export const bundleIngredientSchema = z
+  .object({
+    key: z
+      .string()
+      .min(1)
+      .regex(
+        /^[a-z0-9][a-z0-9-]*$/,
+        "an ingredient link key is lower-case letters, digits and dashes",
+      ),
+    /**
+     * The ingredient's slug in the `ingredients` catalogue.
+     */
+    ingredient: z
+      .string()
+      .min(1)
+      .regex(
+        /^[a-z0-9][a-z0-9-]*$/,
+        "an ingredient slug is lower-case letters, digits and dashes",
+      ),
+    /**
+     * The order the ingredients are shown in. Lower comes first.
+     */
+    position: z.number().int().optional(),
+    /**
+     * How much. It is TEXT, deliberately: "2½", "a handful" and
+     * "to taste" are real quantities, and a numeric column would
+     * throw the meaning away.
+     */
+    quantity: z.string().min(1).optional(),
+    unit: z.string().min(1).optional(),
+    is_optional: z.boolean().optional(),
+    preparation_note: z.string().min(1).optional(),
+  })
+  .strict();
+
+/**
+ * An INGREDIENT CATEGORY link: the dish and one leaf category.
+ *
+ * Only LEAF categories belong here; the parents are derived. That is
+ * a convention, not a constraint, and the importer does not enforce
+ * it -- but a bundle that names a parent category produces a row the
+ * reader cannot place.
+ */
+export const bundleIngredientCategorySchema = z
+  .object({
+    key: z
+      .string()
+      .min(1)
+      .regex(
+        /^[a-z0-9][a-z0-9-]*$/,
+        "an ingredient category key is lower-case letters, digits and dashes",
+      ),
+    /**
+     * The category's slug in the `ingredient_categories` vocabulary.
+     */
+    category: z
+      .string()
+      .min(1)
+      .regex(
+        /^[a-z0-9][a-z0-9-]*$/,
+        "an ingredient category slug is lower-case letters, digits and dashes",
+      ),
+    /**
+     * How the link was established: `preparation`,
+     * `description-derived` or `article-derived`.
+     */
+    provenance: z
+      .enum(["preparation", "description-derived", "article-derived"])
+      .optional(),
+    /**
+     * Whether the link is live. `article-derived` requires
+     * `provisional`, and the database's trigger enforces that.
+     */
+    status: z.enum(["active", "provisional"]).optional(),
+  })
+  .strict()
+  /**
+   * The pairing the database's trigger enforces: `article-derived`
+   * requires `provisional`.
+   *
+   * It is checked here as well, because a trigger error at apply time
+   * reads like a database defect and names no field of the bundle.
+   *
+   * An OMITTED `status` is not an escape: the column is NOT NULL
+   * with the default 'active', and the trigger refuses
+   * 'article-derived' with anything but 'provisional'. So the
+   * omission is a refusal at the database, and the bundle is
+   * refused here first, where the message can name the field.
+   */
+  .refine(
+    (v) => v.provenance !== "article-derived" || v.status === "provisional",
+    {
+      message:
+        "an ingredient category link with the provenance 'article-derived' requires the status 'provisional'",
+      path: ["status"],
+    },
+  );
+
+/**
+ * A JOURNEY BEAT: one attested moment in the dish's story.
+ *
+ * The beat has an author-chosen `key`, and the row's id is DERIVED
+ * from it (`uuidv5(NAMESPACE, "journey-beat:<dish>:<key>")`). That
+ * matters because the database's own unique constraint is
+ * (dish_id, sequence) and `sequence` is POSITIONAL: keying on it
+ * would make re-ordering the story rewrite every beat. Here, the
+ * beat's identity is stable and its position is data.
+ */
+export const bundleJourneyBeatSchema = z
+  .object({
+    key: z
+      .string()
+      .min(1)
+      .regex(
+        /^[a-z0-9][a-z0-9-]*$/,
+        "a journey beat key is lower-case letters, digits and dashes",
+      ),
+    /**
+     * The place this beat happened at.
+     */
+    place_name: z.string().min(1),
+    /**
+     * Where on the map. Both coordinates or neither: a beat with only
+     * one of them cannot be drawn.
+     */
+    lat: z.number().optional(),
+    lng: z.number().optional(),
+    /**
+     * When, approximately. The year is an INTEGER; the label and the
+     * precision say how precise it is.
+     */
+    year_approx: z.number().int().optional(),
+    /**
+     * The label the beat carries on the page. Short.
+     */
+    label: z.string().min(1),
+    /**
+     * A title, when the beat has one.
+     */
+    title: z.string().min(1).optional(),
+    /**
+     * How well the beat is attested.
+     */
+    confidence: journeyConfidenceSchema,
+    /**
+     * The source key this beat rests on.
+     */
+    source: z.string().min(1),
+    /**
+     * WHERE in the source. Required for the same reason it is
+     * required everywhere else: a claim with no locator is a rumour.
+     */
+    locator: locatorSchema,
+    /**
+     * The source's authors, when the beat names them.
+     */
+    authors: z.string().min(1).optional(),
+    /**
+     * How precise the date is.
+     */
+    date_precision: journeyDatePrecisionSchema.optional(),
+    /**
+     * A human-readable date, when the year alone is not enough.
+     */
+    date_label: z.string().min(1).optional(),
+    /**
+     * What KIND of evidence this is.
+     */
+    evidence_kind: journeyEvidenceKindSchema.optional(),
+    /**
+     * What this beat is FOR: the dish is attested here, prepared
+     * here, adapted here, received here, circulating here, or this
+     * place is its regional identity.
+     */
+    place_role: journeyPlaceRoleSchema.optional(),
+    /**
+     * What the source does NOT establish.
+     */
+    scope_note: z.string().min(1).optional(),
+    /**
+     * WHAT CHANGED at this beat. This is the axis the Diffusion Map
+     * filters on.
+     */
+    changed_element: journeyChangedElementSchema.optional(),
+    changed_from: z.string().min(1).optional(),
+    changed_to: z.string().min(1).optional(),
+    /**
+     * The bounding box of the place, as a JSON array. It is JSONB in
+     * the database.
+     */
+    bounds: z.array(z.number()).default([]),
+    /**
+     * The regions the place covers, as a JSON array. It is JSONB in
+     * the database.
+     */
+    regions: z.array(z.string()).default([]),
+  })
+  .strict()
+  // Both coordinates or neither: a beat with only a latitude cannot
+  // be drawn on a map, and the database would take it.
+  .refine((b) => (b.lat === undefined) === (b.lng === undefined), {
+    message: "a journey beat carries both lat and lng, or neither",
+  })
+  // The database's own CHECK: `changed_from` and `changed_to` are
+  // both set or both null.
+  .refine(
+    (b) => (b.changed_from === undefined) === (b.changed_to === undefined),
+    {
+      message:
+        "a journey beat sets both changed_from and changed_to, or neither",
+    },
+  );
+
+/**
+ * A JOURNEY MOVEMENT: the move from one beat to the next.
+ *
+ * The endpoints are named by BEAT KEY, not by beat id, and the
+ * importer resolves them to the derived beat ids. So a movement can
+ * be written in the same file as the beats it joins, and the bundle
+ * stays free of database ids.
+ *
+ * The movement's OWN id is derived from its `key`, the same way a
+ * beat's is: `uuidv5(NAMESPACE, "journey-movement:<dish>:<key>")`.
+ *
+ * That is not decoration. `dish_journey_movements` has NO unique
+ * constraint on (dish_id, from_beat_id, to_beat_id) -- only a
+ * primary key on `id`. So the endpoints are not the row's identity
+ * in the database's terms, and a movement that keyed on them would
+ * write a SECOND row for the same move on the second apply.
+ */
+export const bundleJourneyMovementSchema = z
+  .object({
+    key: z
+      .string()
+      .min(1)
+      .regex(
+        /^[a-z0-9][a-z0-9-]*$/,
+        "a journey movement key is lower-case letters, digits and dashes",
+      ),
+    /**
+     * The beat the move starts at, by its key.
+     */
+    from: z.string().min(1),
+    /**
+     * The beat the move ends at, by its key.
+     */
+    to: z.string().min(1),
+    /**
+     * What the move is called on the page.
+     */
+    label: z.string().min(1),
+    /**
+     * How well the move is attested.
+     */
+    confidence: journeyConfidenceSchema,
+    /**
+     * The source key this movement rests on.
+     */
+    source: z.string().min(1),
+    // NOTE: no `locator`, and no `source_language`.
+    //
+    // `dish_journey_movements` has only `id`, `dish_id`, the two
+    // endpoints, `label`, `confidence` and `source_id`. So a bundle
+    // may not carry a locator for a movement: it would look like
+    // evidence and be dropped on the floor, which is worse than
+    // refusing it. The SOURCE carries the locator instead.
+  })
+  .strict()
+  // The database's own CHECK: `from_beat_id <> to_beat_id`.
+  .refine((b) => b.from !== b.to, {
+    message: "a journey movement's from and to are different beats",
+  });
+
+/**
  * The WHOLE BUNDLE.
  *
  * `bundle_key` is the bundle's identity ACROSS EDITS: it does not
@@ -294,6 +785,13 @@ export const depthBundleSchema = z
     /**
      * The format version. A bundle that does not declare one is
      * refused, because an unversioned format cannot be migrated.
+     *
+     * It is still 1 after the depth blocks were added, because the
+     * new blocks are OPTIONAL and the existing ones mean exactly what
+     * they meant before. A version bump would force every existing
+     * bundle to be rewritten, and a bundle's bytes are bound by
+     * sha256 in `scripts/live-declared-changes.txt` -- so a rewrite
+     * would invalidate a review that was already given.
      */
     format_version: z.literal(1),
     /**
@@ -326,13 +824,43 @@ export const depthBundleSchema = z
     sources: z.array(bundleSourceSchema).default([]),
     culture_items: z.array(bundleCultureItemSchema).default([]),
     venues: z.array(bundleVenueSchema).default([]),
+    /**
+     * The dish's lineage links.
+     */
+    lineages: z.array(bundleLineageSchema).default([]),
+    /**
+     * The dish's ingredient links.
+     */
+    ingredients: z.array(bundleIngredientSchema).default([]),
+    /**
+     * The dish's ingredient category links.
+     */
+    ingredient_categories: z.array(bundleIngredientCategorySchema).default([]),
+    /**
+     * The dish's journey beats, in order.
+     */
+    journey_beats: z.array(bundleJourneyBeatSchema).default([]),
+    /**
+     * The dish's journey movements.
+     */
+    journey_movements: z.array(bundleJourneyMovementSchema).default([]),
   })
   .strict()
   // At least one row, or the bundle declares nothing and its apply is
   // a no-op that looks like an import.
-  .refine((b) => b.culture_items.length > 0 || b.venues.length > 0, {
-    message: "a bundle declares at least one culture item or venue",
-  })
+  .refine(
+    (b) =>
+      b.culture_items.length > 0 ||
+      b.venues.length > 0 ||
+      b.lineages.length > 0 ||
+      b.ingredients.length > 0 ||
+      b.ingredient_categories.length > 0 ||
+      b.journey_beats.length > 0 ||
+      b.journey_movements.length > 0,
+    {
+      message: "a bundle declares at least one row",
+    },
+  )
   // The bundle's own keys are unique. Two rows with one key have no
   // order and no identity, and a diff over them is undefined.
   .refine(
@@ -347,6 +875,33 @@ export const depthBundleSchema = z
   .refine(
     (b) => new Set(b.sources.map((s) => s.key)).size === b.sources.length,
     { message: "the source keys are not unique" },
+  )
+  .refine(
+    (b) => new Set(b.lineages.map((l) => l.key)).size === b.lineages.length,
+    { message: "the lineage link keys are not unique" },
+  )
+  .refine(
+    (b) =>
+      new Set(b.ingredients.map((i) => i.key)).size === b.ingredients.length,
+    { message: "the ingredient link keys are not unique" },
+  )
+  .refine(
+    (b) =>
+      new Set(b.ingredient_categories.map((c) => c.key)).size ===
+      b.ingredient_categories.length,
+    { message: "the ingredient category keys are not unique" },
+  )
+  .refine(
+    (b) =>
+      new Set(b.journey_beats.map((j) => j.key)).size ===
+      b.journey_beats.length,
+    { message: "the journey beat keys are not unique" },
+  )
+  .refine(
+    (b) =>
+      new Set(b.journey_movements.map((j) => j.key)).size ===
+      b.journey_movements.length,
+    { message: "the journey movement keys are not unique" },
   )
   // A translation's locale is unique within its parent, because
   // (culture_item_id, locale) and (venue_id, locale) are the
@@ -368,6 +923,26 @@ export const depthBundleSchema = z
           v.translations.length,
       ),
     { message: "a venue has two translations for the same locale" },
+  )
+  // A movement's endpoints must name beats the bundle declares. A
+  // movement that points at a beat nobody wrote is a claim with no
+  // anchor, and the importer would have to guess which beat it meant.
+  .refine(
+    (b) => {
+      const beatKeys = new Set(b.journey_beats.map((j) => j.key));
+      return b.journey_movements.every(
+        (m) => beatKeys.has(m.from) && beatKeys.has(m.to),
+      );
+    },
+    { message: "a journey movement names a beat the bundle does not declare" },
+  )
+  // A (from, to) pair identifies a movement. Two movements with the
+  // same pair have no identity.
+  .refine(
+    (b) =>
+      new Set(b.journey_movements.map((m) => `${m.from}->${m.to}`)).size ===
+      b.journey_movements.length,
+    { message: "two journey movements share the same from/to pair" },
   );
 
 export type DepthBundle = z.infer<typeof depthBundleSchema>;

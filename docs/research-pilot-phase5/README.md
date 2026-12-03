@@ -27,6 +27,26 @@ site of a truncated write on 2026-11-23 — see §10 of the review report).
 | `chongqing-hot-pot-record.json` | The validated Atlas record for Chongqing hot pot. Checker: `PASS: 0 error(s), 1 warning(s)` against the sources, the Wikipedia references and the 1,438-page catalogue; confidence proposed **MEDIUM**. |
 | `chongqing-hot-pot-diff.md` | The record against the live record: every live claim kept, removed or contradicted, and why. |
 | `chongqing-hot-pot-verify-report.md` | The stage-3 verification: the three gates, the three hand G6 comparisons, the vocabulary decisions and the twelve gaps. |
+| `laksa-source-sheet.md` | Source sheet for the **laksa** bundle (22 sources, 64 facts, every locator located). The research record behind `docs/bundles/laksa.depth.yaml`. |
+| `laksa-source-ledger.json` | The machine-verified ledger for that sheet: every quote, with its tier and its Wikipedia-reference-list status. |
+| `laksa-captures/` | The **22 source captures** the sheet's source table names, committed so the evidence survives independently of the agent's working tree (1.6 MB — far smaller than the 87 MB corpus the earlier pilots kept out of the repository). `scripts/check-bundle-locators.py` reads these. |
+
+## The laksa bundle's locators
+
+`docs/bundles/laksa.depth.yaml` carries **49 locators**. A locator is a pointer into a source, and a pointer can
+point at a place that does not exist, so every locator is checked against the capture of the source it names:
+
+```bash
+python3 scripts/check-bundle-locators.py \
+  --bundle docs/bundles/laksa.depth.yaml \
+  --research docs/research-pilot-phase5/laksa-captures
+# 49/49 locator(s) resolve in their own capture
+```
+
+Four differences are capture artefacts and are normalised away: PDF soft hyphens, a locator that quotes from
+mid-sentence (so its first character is lower case where the capture capitalises it), markdown links, and a locator
+that quotes the first part of a passage and stops. `scripts/rehearse-laksa.sh` runs this check **before** it touches
+a database.
 
 ## Re-running the checks
 

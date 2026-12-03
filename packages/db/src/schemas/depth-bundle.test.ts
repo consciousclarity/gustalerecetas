@@ -78,6 +78,67 @@ describe("the depth bundle schema", () => {
     expect(r.success).toBe(true);
   });
 
+  it("REJECTS a culture item's kind outside the DATABASE's vocabulary", () => {
+    // `dish_culture_items.kind` has a CHECK constraint, so a kind
+    // outside the list is refused by the WRITE -- after the bundle
+    // parsed, the plan was built, and the diff was printed. The
+    // schema refuses it here instead, where the message can name the
+    // field.
+    const b = baseBundle();
+    firstItem(b).kind = "record" as never;
+    expect(depthBundleSchema.safeParse(b).success).toBe(false);
+  });
+
+  it("ACCEPTS every kind the database allows", () => {
+    for (const kind of [
+      "occasion",
+      "serving",
+      "eating",
+      "making",
+      "meaning",
+      "naming",
+      "community_account",
+    ]) {
+      const b = baseBundle();
+      firstItem(b).kind = kind as never;
+      expect(depthBundleSchema.safeParse(b).success).toBe(true);
+    }
+  });
+
+  it("REJECTS a venue's role outside the DATABASE's vocabulary", () => {
+    const b = baseBundle({
+      venues: [
+        {
+          key: "v-01",
+          name: "Marine Parade Laksa",
+          place_label: "Marine Parade, Singapore",
+          role: "hawker stall where laksa was sold",
+          source: "s01-difangzhi",
+          locator: "the paragraph about the 1963 stall",
+        },
+      ],
+    });
+    expect(depthBundleSchema.safeParse(b).success).toBe(false);
+  });
+
+  it("ACCEPTS every venue role the database allows", () => {
+    for (const role of ["credited_with", "early_recorded", "long_standing"]) {
+      const b = baseBundle({
+        venues: [
+          {
+            key: "v-01",
+            name: "Marine Parade Laksa",
+            place_label: "Marine Parade, Singapore",
+            role,
+            source: "s01-difangzhi",
+            locator: "the paragraph about the 1963 stall",
+          },
+        ],
+      });
+      expect(depthBundleSchema.safeParse(b).success).toBe(true);
+    }
+  });
+
   it("REJECTS an unknown key -- a typo must not be ignored", () => {
     const r = depthBundleSchema.safeParse(
       baseBundle({ dish: { slug: "x", name_lable: "typo" } }),
@@ -185,5 +246,229 @@ describe("the depth bundle schema", () => {
     expect(uuidv5(SOURCE_UUID_NAMESPACE, "s01-difangzhi")).toBe(
       "1c8032bc-a727-50d1-b00e-ecabfd53b7a7",
     );
+  });
+
+  // ── the DEPTH blocks ──────────────────────────────────────────────
+  //
+  // The five blocks a bundle carries from Dish #2 onward: the
+  // lineage, the ingredients, the ingredient categories, the journey
+  // beats and the journey movements.
+
+  it("accepts a bundle carrying all five depth blocks", () => {
+    const b = baseBundle({
+      lineages: [
+        {
+          key: "l01-lineage",
+          lineage: "noodle-soup",
+          role: "regional_variant",
+          explanation: "A regional variant of the noodle soup lineage.",
+          changed_elements: ["spice_profile"],
+          confidence_level: "likely",
+          sort_order: 1,
+        },
+      ],
+      ingredients: [
+        {
+          key: "i01-ingredient",
+          ingredient: "coconut-milk",
+          position: 1,
+          quantity: "200",
+          unit: "g",
+          is_optional: false,
+          preparation_note: "Chopped.",
+        },
+      ],
+      ingredient_categories: [
+        {
+          key: "c01-category",
+          category: "noodle-soup",
+          provenance: "preparation",
+          status: "active",
+        },
+      ],
+      journey_beats: [
+        {
+          key: "b01-first",
+          place_name: "The first place",
+          lat: 1.5,
+          lng: 103.5,
+          year_approx: 1900,
+          label: "The first attested moment",
+          confidence: "likely",
+          source: "s01-difangzhi",
+          locator: "the first paragraph",
+          title: "A probe title",
+          date_label: "c. 1900",
+          date_precision: "circa",
+          evidence_kind: "reference_work",
+          place_role: "attestation",
+          bounds: [1, 2, 103, 104],
+          regions: ["SG"],
+        },
+      ],
+      journey_movements: [
+        {
+          key: "m01-movement",
+          from: "b01-first",
+          to: "b01-second",
+          label: "The move",
+          confidence: "likely",
+          source: "s01-difangzhi",
+        },
+      ],
+    });
+    const r = depthBundleSchema.safeParse(b);
+    // The movement names a beat the bundle does not declare, so the
+    // BUNDLE refuses it -- the check is a bundle-level refine, so
+    // the issue's path is the bundle's, not the movement's.
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.message).toMatch(
+      /a journey movement names a beat the bundle does not declare/,
+    );
+  });
+
+  it("ACCEPTS all five depth blocks when the movement's beats exist", () => {
+    const b = baseBundle({
+      lineages: [
+        {
+          key: "l01-lineage",
+          lineage: "noodle-soup",
+          role: "regional_variant",
+          explanation: "A regional variant of the noodle soup lineage.",
+          changed_elements: ["spice_profile"],
+          confidence_level: "likely",
+          sort_order: 1,
+        },
+      ],
+      ingredients: [
+        {
+          key: "i01-ingredient",
+          ingredient: "coconut-milk",
+          position: 1,
+          quantity: "200",
+          unit: "g",
+          is_optional: false,
+          preparation_note: "Chopped.",
+        },
+      ],
+      ingredient_categories: [
+        {
+          key: "c01-category",
+          category: "noodle-soup",
+          provenance: "preparation",
+          status: "active",
+        },
+      ],
+      journey_beats: [
+        {
+          key: "b01-first",
+          place_name: "The first place",
+          lat: 1.5,
+          lng: 103.5,
+          year_approx: 1900,
+          label: "The first attested moment",
+          confidence: "likely",
+          source: "s01-difangzhi",
+          locator: "the first paragraph",
+          title: "A probe title",
+          date_label: "c. 1900",
+          date_precision: "circa",
+          evidence_kind: "reference_work",
+          place_role: "attestation",
+          bounds: [1, 2, 103, 104],
+          regions: ["SG"],
+        },
+        {
+          key: "b02-second",
+          place_name: "The second place",
+          label: "The second attested moment",
+          confidence: "possible",
+          source: "s01-difangzhi",
+          locator: "the second paragraph",
+        },
+      ],
+      journey_movements: [
+        {
+          key: "m01-movement",
+          from: "b01-first",
+          to: "b02-second",
+          label: "The move",
+          confidence: "likely",
+          source: "s01-difangzhi",
+        },
+      ],
+    });
+    const r = depthBundleSchema.safeParse(b);
+    expect(r.success).toBe(true);
+  });
+
+  it("REJECTS a journey movement whose from and to are the same beat", () => {
+    const b = baseBundle({
+      journey_beats: [
+        {
+          key: "b01-first",
+          place_name: "The first place",
+          label: "A moment",
+          confidence: "likely",
+          source: "s01-difangzhi",
+          locator: "the first paragraph",
+        },
+      ],
+      journey_movements: [
+        {
+          key: "m01-movement",
+          from: "b01-first",
+          to: "b01-first",
+          label: "The move",
+          confidence: "likely",
+          source: "s01-difangzhi",
+        },
+      ],
+    });
+    expect(depthBundleSchema.safeParse(b).success).toBe(false);
+  });
+
+  it("REJECTS an 'article-derived' category link with no status", () => {
+    // The column is NOT NULL with the default 'active', and the
+    // trigger refuses 'article-derived' with anything but
+    // 'provisional'. An OMITTED status is therefore a refusal -- so
+    // the schema refuses it here, where the message names the field.
+    const b = baseBundle({
+      ingredient_categories: [
+        {
+          key: "c01-category",
+          category: "noodle-soup",
+          provenance: "article-derived",
+        },
+      ],
+    });
+    const r = depthBundleSchema.safeParse(b);
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.message).toMatch(/provisional/);
+  });
+
+  it("ACCEPTS an 'article-derived' category link WITH 'provisional'", () => {
+    const b = baseBundle({
+      ingredient_categories: [
+        {
+          key: "c01-category",
+          category: "noodle-soup",
+          provenance: "article-derived",
+          status: "provisional",
+        },
+      ],
+    });
+    expect(depthBundleSchema.safeParse(b).success).toBe(true);
+  });
+
+  it("derives the journey beat id from the dish and the key", () => {
+    // The derivation is what makes the second apply a no-op rather
+    // than a duplicate row.
+    expect(uuidv5(SOURCE_UUID_NAMESPACE, "journey-beat:laksa:b01-first")).toBe(
+      "facf8d61-e9e1-5b93-92f4-57b12f3a11d5",
+    );
+    expect(
+      uuidv5(SOURCE_UUID_NAMESPACE, "journey-movement:laksa:m01-movement"),
+    ).toBe("d528499f-bdae-585d-92e6-0db87f2ee3ea");
   });
 });
