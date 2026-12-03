@@ -3,7 +3,11 @@ import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import Layout from "../../layouts/Layout.astro";
 import { getLineage } from "../../lib/api";
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
-import { EVIDENCE_LABELS, evidenceLabel } from "../../lib/evidenceLabel";
+import {
+  beatEvidenceLabel,
+  EVIDENCE_LABELS,
+  evidenceLabel,
+} from "../../lib/evidenceLabel";
 import type { LineageDetailResponse, LineageRole } from "../../types/lineage";
 
 export async function getStaticPaths() {
@@ -298,8 +302,11 @@ const totalMapped = data.groupedDishes.reduce(
                   · {c.dateLabel ?? c.yearApprox}
                 </span>
               )}
-              <span class={`ld-dish__conf ld-conf--${c.confidence}`}>
-                · {confidenceLabel(c.confidence)}
+              {/* A beat's label needs its source: Documented with
+                  none attached is Likely, Likely is Unverified. The
+                  tint follows the label, not the raw confidence. */}
+              <span class={`ld-dish__conf ld-conf--${beatEvidenceLabel(c)}`}>
+                · {EVIDENCE_LABELS[beatEvidenceLabel(c)]}
               </span>
             </p>
             {c.label && c.label !== c.title && (
