@@ -19,6 +19,7 @@ import { registerAdminDishRoutes } from "./routes/admin-dishes.js";
 import { registerAtlasRoutes } from "./routes/atlas.js";
 import { registerAtlasConnectionsRoute } from "./routes/atlas-connections.js";
 import { registerAtlasCountRoutes } from "./routes/atlas-counts.js";
+import { registerCompareRoutes } from "./routes/compare.js";
 import { registerDashboardRoutes } from "./routes/dashboard.js";
 import { registerDishRoutes } from "./routes/dishes.js";
 import { registerDishDepthRoutes } from "./routes/dishes-depth.js";
@@ -115,6 +116,10 @@ export async function buildServer(): Promise<FastifyInstance> {
   registerHealthRoutes(app);
   registerDishRoutes(app);
   registerDishDepthRoutes(app);
+  // The comparison route: one payload for both dishes, so the reader
+  // can put two of them side by side. Registered next to the depth
+  // route because it reads the same depth tables.
+  registerCompareRoutes(app);
   registerDishWriteRoutes(app);
   // The atlas view: the THREE CONCEPTS, separately (ADR-004). It is
   // ADDITIVE — `GET /api/dishes/:slug` keeps its shape, because the
