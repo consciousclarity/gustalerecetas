@@ -548,6 +548,29 @@ MIGRATION_GUS248=db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql
 # scripts/check-live-ledger.py --live.
 MIGRATION_GUS249=db/migrations/gus-249-chongqing-hot-pot-places.sql
 
+# gus-250 removes the RESEARCH KEYS from one reader-facing scope_note.
+#
+# gus-248 wrote the Chongqing pilot's journey beats, and beat 3's
+# scope_note named the capture that carries each claim as a bare key --
+# "(s23)", "(s09)", "s08". The intent was honest attribution; the form
+# was unreadable, because a reader has no way to resolve a capture key.
+#
+# The site's own reader-text guard (scripts/lib/bundle_reader_text.py)
+# refuses a research key in any reader-facing field. It is wired into
+# the DEPTH-BUNDLE path; the pilot's beats came through the MIGRATION
+# path, which has no such guard. So one row reached production carrying
+# the furniture. It is the only such row in the live database.
+#
+# The fix keeps the attribution and loses only the ids: the same three
+# claims, each next to a source a reader can look up.
+#
+# It comes AFTER gus-248, because it UPDATES a row gus-248 wrote.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS250=db/migrations/gus-250-chongqing-hot-pot-scope-note-reader-text.sql
+
 # 0073 CREATES THE BUNDLE LEDGER: `public.gus_bundles_applied`, the
 # audit trail of the DISH DEPTH BUNDLES that scripts/gustale-import
 # applies as one transaction.
@@ -1456,6 +1479,37 @@ bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PR
   || { echo "FAILED: the gus-249 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS249_PLACE_PROOFS' /tmp/mgus249.log | tail -1 || true
+
+echo "--- the Chongqing pilot's scope note"
+run_pg -f - < "$MIGRATION_GUS250" >/tmp/mgus250.log 2>&1 || { echo "FAILED: gus-250"; grep -E 'ERROR|NOTICE' /tmp/mgus250.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the Chongqing pilot's scope note" "GUS250_SCOPE_NOTE_PROOFS" /tmp/mgus250.log \
+  || { echo "FAILED: the gus-250 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS250_SCOPE_NOTE_PROOFS' /tmp/mgus250.log | tail -1 || true
+
+echo "--- the reader-text leak gate"
+# The reader-text guard (scripts/lib/bundle_reader_text.py) is wired
+# into the DEPTH-BUNDLE path. The MIGRATION path had no guard, so a
+# migration could write reader prose carrying a bare capture key and
+# nothing would stop it. That is exactly what happened: gus-248 wrote
+# the Chongqing pilot's beat 3 scope_note with "(s23)", "(s09)" and
+# "s08" in it. gus-250 fixed that row; this gate stops the next one.
+#
+# It runs AFTER the migrations, because the migrations are what write
+# the reader-facing rows.
+# The password comes from PGPASSWORD, as every other connection in this
+# repo does -- so it is not in the command line and not in this file.
+if [ "${CHAIN_MODE:-}" = "ci" ]; then
+  PGPASSWORD="${PGPASSWORD:-gustale}" python3 scripts/check-reader-text-leaks.py \
+    --db-url "postgresql://postgres@$PG_HOST:$PG_PORT/$DB" \
+    >/tmp/reader_text_leaks.log 2>&1 || { echo "FAILED: the reader-text leak gate"; tail -12 /tmp/reader_text_leaks.log; fail=1; }
+else
+  python3 scripts/check-reader-text-leaks.py --container "$TEST_PG_CONTAINER" --database "$DB" \
+    >/tmp/reader_text_leaks.log 2>&1 || { echo "FAILED: the reader-text leak gate"; tail -12 /tmp/reader_text_leaks.log; fail=1; }
+fi
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS_READER_TEXT_LEAK_PROOFS' /tmp/reader_text_leaks.log | tail -1 || true
 
 echo "--- the bundle ledger"
 run_pg -f - < "$MIGRATION_0073" >/tmp/m0073.log 2>&1 || { echo "FAILED: 0073"; grep -E 'ERROR|NOTICE' /tmp/m0073.log | tail -12; fail=1; }

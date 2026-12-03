@@ -383,5 +383,9 @@ file = "db/migrations/gus-249-chongqing-hot-pot-places.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-250-chongqing-hot-pot-scope-note-reader-text.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/0073_bundles_applied_ledger.sql"
 phase = "chain"
