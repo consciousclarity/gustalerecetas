@@ -43,6 +43,11 @@
 -- fixture that already carried the FIXED text would let the migration
 -- skip and prove nothing.
 --
+-- The row's shape is the SHAPE of the row on live: `place_name`,
+-- `label`, `confidence`, `bounds` and `regions` are all NOT NULL, so
+-- every one of them is set here. The values are the live ones, except
+-- the scope_note, which is the keyed original.
+--
 -- The ids are FIXED here, because a fixture needs a fixed id. They are
 -- NOT the ids the migration meets on live, and that is the point: the
 -- migration finds its row by DISH, SEQUENCE and TITLE, so it has to work
@@ -92,7 +97,7 @@ BEGIN
       'chongqing-hot-pot',
       'Chongqing hot pot',
       'A Sichuanese hot pot whose roots are contested.',
-      'CI fixture dish for the research-keyed journey beat that gus-251 rewrites.',
+      'CI fixture dish for the research-keyed journey beat that the reader-text migration rewrites.',
       'draft',
       'ci-fixture',
       'ci-fixture'
@@ -108,16 +113,23 @@ BEGIN
     -- The other two beats are not needed: the migration keys on
     -- `sequence = 3` AND the title, and it only counts beats whose
     -- scope_note carries a key. A single beat is the whole shape.
+    --
+    -- `bounds` and `regions` are NOT NULL jsonb columns, and the live
+    -- row carries the empty arrays, so this does too.
     INSERT INTO dish_journey_beats (
-      id, dish_id, sequence, title, label, confidence, scope_note
+      id, dish_id, sequence, title, label, place_name, confidence,
+      bounds, regions, scope_note
     )
     VALUES (
       '00000000-0000-0000-0000-000000000326'::uuid,
       chq_id,
       3,
       'The wharf pots of the late Qing',
-      'The wharf pots of the late Qing',
-      'uncertain',
+      'Boatmen and porters are recorded cooking at the wharves, and a street pot sold thin offal by the emptied dish.',
+      'Chongqing wharves',
+      'possible',
+      '[]'::jsonb,
+      '[]'::jsonb,
       'The start is disputed: other accounts name Luzhou, Zigong and a slaughterhouse (s23); the Daoguang date lacks documentary support (s09); s08 gives a fifth date.'
     )
     ON CONFLICT (id) DO NOTHING;
