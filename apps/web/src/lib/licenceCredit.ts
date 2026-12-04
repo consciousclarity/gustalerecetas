@@ -459,7 +459,7 @@ function creditsAPerson(credit: string): boolean {
   // noun). A bare "photograph" does NOT attribute to a person -- "Photograph
   // from the Tropenmuseum collection" names the ARCHIVE -- so "photograph"
   // appears only in the "photograph by" form.
-  return /\b(?:by|photograph\s+by|photo\s+by|photographer|photography|author|authored\s+by|artist|creator|designed\s+by)\s*[:\-]?\s+[\p{Lu}]/u.test(
+  return /\b(?:by|photograph\s+by|photo\s+by|photographer|photography|author|authored\s+by|artist|creator|designed\s+by)\s*[:-]?\s+[\p{Lu}]/u.test(
     credit,
   );
 }

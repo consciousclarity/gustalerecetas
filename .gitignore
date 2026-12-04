@@ -120,6 +120,17 @@ docs/session-handoff.md
 # scripts/fetch_noto_fonts.py.
 apps/web/public/fonts/noto/
 
+# The preview's media cache.
+#
+# The local Phase A preview proxies /media to the live site, and the
+# live edge rate-limits the repeated requests a gate makes. So the
+# media the gate needs is cached here, once, and served from disk.
+#
+# These are NOT site assets: the production media lives in the object
+# store and is served by Caddy. This cache is a preview convenience
+# and must never be committed.
+apps/web/public/media/
+
 # Python bytecode
 __pycache__/
 *.pyc

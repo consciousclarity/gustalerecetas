@@ -21,6 +21,7 @@ import type { JourneyBeat } from "./DishJourney";
 import { DishSectionNav } from "./DishSectionNav";
 import { EditDishButton } from "./EditDishButton";
 import { RelatedDishes } from "./RelatedDishes";
+import "../styles/field-guide.css";
 
 export interface Props {
   slug: string;
@@ -213,6 +214,7 @@ const localeUrls = Object.fromEntries(
         categories={data.categories}
         tags={data.tags}
         media={data.media}
+        shareUrl={localeUrls[locale]}
         unevidenced={data.unevidenced}
         dimensions={data.dimensions}
         names={data.names}

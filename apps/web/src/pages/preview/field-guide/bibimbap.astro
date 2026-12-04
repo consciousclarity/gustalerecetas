@@ -1,0 +1,135 @@
+---
+/**
+ * THE FIELD GUIDE'S PREVIEW FIXTURE PAGE.
+ *
+ * WHAT THIS IS
+ * ------------
+ * A preview of the anatomy explorer on a SECOND drawing. Bibimbap is
+ * not a dish in this encyclopedia, so this page is not a dish page and
+ * it is not published content: it is a labelled fixture, and it says
+ * so at the top.
+ *
+ * WHY IT EXISTS
+ * -------------
+ * The explorer was built against one drawing — the Chongqing anatomy,
+ * 1600x1000, eight parts, with the markers clustered in the left
+ * half. A component proved on one drawing is a component that has
+ * been proved on one drawing.
+ *
+ * This one is different in every way that matters: a different image
+ * (1536x1024), a different aspect ratio, a different spread of marker
+ * positions (the markers reach the right-hand edge, and one sits at
+ * 84% down), and different part names. If the explorer's geometry
+ * works here too, it is not fitted to the Chongqing case.
+ *
+ * WHAT IT IS NOT
+ * --------------
+ * It is not a published claim about bibimbap. The copy and the
+ * geometry come from the reference pack, which the brief says to treat
+ * as a DESIGN REFERENCE only. Nothing here says anything about the
+ * dish in the sense a reader would take away.
+ *
+ * THE URL
+ * -------
+ * `/preview/field-guide/bibimbap` — under `preview/`, not `dishes/`,
+ * so it can never be mistaken for a dish and never collides with a
+ * dish slug.
+ */
+import { DishAnatomyExplorer } from "../../../components/DishAnatomyExplorer";
+import { BIBIMBAP_PREVIEW } from "../../../data/fieldGuideFixtures";
+import Layout from "../../../layouts/Layout.astro";
+import type { DepthAnatomy, DepthAnatomyPart } from "../../../lib/dishDepth";
+import "../../../styles/field-guide.css";
+
+/**
+ * THE FIXTURE, AS THE EXPLORER'S CONTRACT.
+ *
+ * The explorer speaks `DepthAnatomy` — the depth endpoint's own shape.
+ * The fixture is mapped onto that shape here, rather than the explorer
+ * growing a second shape to understand. One contract, two sources.
+ */
+const anatomy: DepthAnatomy = {
+  media: {
+    url: BIBIMBAP_PREVIEW.image.url,
+    mimeType: "image/jpeg",
+    width: BIBIMBAP_PREVIEW.image.width,
+    height: BIBIMBAP_PREVIEW.image.height,
+    altText: BIBIMBAP_PREVIEW.image.alt,
+    credit: "The reference pack's own asset.",
+    license: "Preview only.",
+  },
+  parts: BIBIMBAP_PREVIEW.parts.map(
+    (p): DepthAnatomyPart => ({
+      id: p.id,
+      number: p.number,
+      componentRef: "preview",
+      label: p.label,
+      labelZh: p.labelNative,
+      whatItDoes: p.whatItDoes,
+      xPct: p.xPct,
+      yPct: p.yPct,
+      // The fixture has no citations, and the explorer renders a
+      // missing citation as nothing rather than as a broken reference.
+      citation: null,
+      // The evidence badge says what this is: a preview fixture, with
+      // nothing behind it. "unverified" is the honest one.
+      evidence: "unverified",
+    }),
+  ),
+};
+---
+
+<Layout
+  title="Preview fixture — the Field Guide's anatomy explorer"
+  description="A labelled preview fixture, not a Gustale dish."
+>
+  <div class="wrap field-guide-preview">
+      <div class="field-guide-preview__banner" role="note">
+        <p class="field-guide-preview__eyebrow">
+          {BIBIMBAP_PREVIEW.eyebrow}
+        </p>
+        <h1 class="field-guide-preview__heading">
+          {BIBIMBAP_PREVIEW.dishName}
+        </h1>
+        <p class="field-guide-preview__note">
+          This is a <strong>preview fixture</strong>, not a Gustale
+          dish. Bibimbap is not in this encyclopedia, and nothing on this
+          page is a published claim about it. The page exists to prove
+          the anatomy explorer works on a second drawing — a different
+          image, a different shape, and a different spread of marker
+          positions — so it is not accidentally fitted to the one
+          Chongqing drawing.
+        </p>
+      </div>
+
+      <DishAnatomyExplorer
+        anatomy={anatomy}
+        dishName={BIBIMBAP_PREVIEW.dishName}
+        sectionLabel="Inside this bowl"
+        description={BIBIMBAP_PREVIEW.intro}
+        ingredientNames={BIBIMBAP_PREVIEW.parts.flatMap((p) => p.ingredients)}
+        client:load
+      />
+
+      <section class="field-guide-preview__notes">
+        <h2>What this proves</h2>
+        <ul>
+          <li>
+            The markers are positioned against the image's own box, so
+            they hold their place on a drawing with a different aspect
+            ratio from the Chongqing one.
+          </li>
+          <li>
+            The legend, the detail panel and the markers stay in step
+            across all eight parts, including the one that sits at 84%
+            down and the two that sit near the right-hand edge.
+          </li>
+          <li>
+            The separation and the responsive target decide themselves
+            from this drawing's geometry — not from the Chongqing
+            drawing's.
+          </li>
+        </ul>
+      </section>
+  </div>
+</Layout>

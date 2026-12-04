@@ -19,6 +19,7 @@ import type {
 } from "../types/dish";
 import { DishCover } from "./DishCover";
 import { DishFactsTable } from "./DishFactsTable";
+import { DishFieldGuideActions } from "./DishFieldGuideActions";
 import { DishFirstScreen } from "./DishFirstScreen";
 import { DishGallery } from "./DishGallery";
 import { DishSectionNav } from "./DishSectionNav";
@@ -32,6 +33,16 @@ export interface DishDetailProps {
   media: DishMediaAttachment[];
   /** Filtered lists that have a static path page (no-JS links). */
   pathPages?: PathPageSlugs | null;
+  /**
+   * The canonical, LOCALIZED URL of this dish page — the one the Share
+   * control copies. It is the page's own URL in the locale the reader
+   * is reading it in, so the person they send it to gets the page in
+   * the same language.
+   *
+   * It is passed in rather than rebuilt from the slug, because a URL
+   * built by hand gets the locale wrong.
+   */
+  shareUrl?: string;
   /**
    * The Pool A publication badge. When true, the page shows a visible
    * notice that the dish's claims are not yet evidenced.
@@ -155,6 +166,7 @@ export function DishDetail({
   tags,
   media,
   pathPages = null,
+  shareUrl = "",
   unevidenced = false,
   dimensions = [],
   names = [],
@@ -559,7 +571,17 @@ export function DishDetail({
               ingredients={keyIngredients}
               media={media}
               rail={
-                <DishSectionNav dishName={dish.name} links={sectionLinks} />
+                <>
+                  {/* THE FIELD GUIDE ACTIONS.
+                      Save and Share sit above the section navigation,
+                      because both are about THIS dish, while the nav is
+                      about the page. */}
+                  <DishFieldGuideActions
+                    dishName={dish.name}
+                    shareUrl={shareUrl}
+                  />
+                  <DishSectionNav dishName={dish.name} links={sectionLinks} />
+                </>
               }
               coverOrigin={origin}
               unevidenced={unevidenced}

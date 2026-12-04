@@ -1,8 +1,11 @@
 ---
 import AtlasPlaces from "../../components/AtlasPlaces";
+import { DishAnatomyExplorer } from "../../components/DishAnatomyExplorer";
 import { DishContentSections } from "../../components/DishContentSections";
 import { DishDepthReader } from "../../components/DishDepthReader";
 import { DishDetail } from "../../components/DishDetail";
+import type { DishFindItNameOption } from "../../components/DishFindIt";
+import { DishFindIt } from "../../components/DishFindIt";
 import type {
   JourneyBeat,
   JourneyLineageLink,
@@ -24,6 +27,7 @@ import {
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
 import type { DishDepthResponse } from "../../lib/dishDepth";
 import { isGeoDomain } from "../../lib/domain";
+import { buildFindItNames } from "../../lib/fieldGuide";
 import {
   dishUrl,
   hreflangAlternates,
@@ -37,6 +41,15 @@ import type { DishDetailResponse } from "../../types/dish";
 // MapLibre control + popup CSS — required by <DishMap> and journey path map.
 // Not loaded globally (see global.css); this per-route import is paired
 // with the matching one in pages/map.astro for <WorldMap>. P2-7.
+/* THE FIELD GUIDE STYLES.
+ *
+ * The anatomy explorer, the hero actions and the "find it" block.
+ * They are imported HERE rather than in global.css because they belong
+ * to the dish page, and the site already pays the same care about what
+ * a route loads and what it does not -- see the MapLibre import below.
+ */
+import "../../styles/field-guide.css";
+
 import "maplibre-gl/dist/maplibre-gl.css";
 
 // ONE ROUTE, TWO VARIANTS — item 5.
@@ -402,8 +415,45 @@ const depthVenues =
   (depth?.venues.history.length ?? 0) > 0;
 const depthNames = (depth?.nameTrail.length ?? 0) > 0;
 const depthStories = (depth?.stories.length ?? 0) > 0;
+/* THE ANATOMY FLAG.
+ *
+ * The depth API returns an anatomy OBJECT for every dish --
+ * { media: null, parts: [] } for the ones that have no anatomy.
+ * So the object existing is not the signal; a drawing with parts
+ * on it is.
+ *
+ * Both are needed. A drawing with no parts has nothing to mark,
+ * and parts with no drawing have nothing to mark them ON. */
 const depthAnatomy =
-  (depth?.anatomy.parts.length ?? 0) > 0 || depth?.anatomy.media != null;
+  (depth?.anatomy.parts.length ?? 0) > 0 && depth?.anatomy.media != null;
+
+/* THE NAMES THE READER MAY SEARCH FOR.
+ *
+ * Three kinds, and the reader is told which is which: the dish's
+ * own name, a documented alias, and a variant. Every name keeps
+ * its own script and its accents -- a search for "Cafe de Hoi"
+ * when the record says "Café de Hội" finds nothing.
+ *
+ * The native name is the one the dish carries at home, and it is
+ * what the copy control offers, because that is the name the
+ * reader will have to say at the table.
+ */
+const findItNames: DishFindItNameOption[] = buildFindItNames(
+  data?.dish?.name ?? "",
+  data?.names ?? [],
+  data?.variants ?? [],
+);
+
+/* THE TABLE QUESTIONS.
+ *
+ * These are AUTHORED per dish -- a question that nobody checked is
+ * a claim about how the dish is made, and the site does not make
+ * unchecked claims. The depth record carries them when they
+ * exist; when it does not, the block renders no question block at
+ * all, which is the honest state for the ~1,430 dishes that have
+ * no authored questions yet.
+ */
+const findItQuestions: string[] = [];
 
 const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
   .filter((a) => a.entityKind === "place" && a.name)
@@ -528,6 +578,7 @@ const servedEnglish =
             categories={data.categories}
             tags={data.tags}
             media={data.media}
+            shareUrl={localeUrls["en"]}
             unevidenced={data.unevidenced}
                         dimensions={data.dimensions}
             names={data.names}
@@ -653,11 +704,133 @@ const servedEnglish =
           A dish with no depth rows renders nothing here, and the
           section nav does not offer the depth links for it. */}
 
+          {/* THE ANATOMY EXPLORER — ITS OWN ISLAND.
+
+          It sits BEFORE the depth reader, because the owner's order is
+          Overview, Anatomy, Culture, Where to eat it, History — and
+          the depth reader carries Culture and Where to eat it.
+
+          It is a separate island, not a part of the depth reader,
+          because the depth reader ships NO JavaScript at all. That is
+          deliberate: a section that makes claims has to be the same
+          for every reader, and a section that needs no script cannot
+          be half-loaded when a reader arrives. The explorer DOES need
+          a script — it is a selection — so it is mounted here, on its
+          own, and the depth reader is left alone.
+
+          `client:load`, not `client:visible`: the anatomy is near the
+          top of the page, and a reader who chooses a marker should
+          not wait for the island to hydrate. */}
+
+          {depthAnatomy ? (
+            <div class="wrap">
+              <DishAnatomyExplorer
+                anatomy={depth.anatomy}
+                dishName={data?.dish?.name ?? ""}
+                description={data?.dish?.shortDescription ?? null}
+                ingredientNames={(data?.ingredients ?? []).map(
+                  (i) => i.name,
+                )}
+                client:load
+              />
+            </div>
+          ) : (
+            /* THE BASELINE.
+             *
+             * A dish with no anatomy yet gets NO empty frame: an
+             * illustration box with nothing in it is worse than no
+             * box, because it promises an explanation it does not
+             * have.
+             *
+             * Instead it gets what it actually has -- the ingredient
+             * list, and an honest note about what the Field Guide is
+             * waiting for. There is no slug-specific branch anywhere:
+             * the note says what the dish has and what is coming, and
+             * the SAME element serves the 1,400+ dishes that have no
+             * anatomy at all.
+             *
+             * Two cases, told apart by what the dish actually has, not
+             * by which dish it is:
+             *
+             *   - it has a depth bundle, so it has history, culture
+             *     and sources. The note says so, and points at them.
+             *   - it has no depth bundle at all. The note says the
+             *     Field Guide has only the ingredients so far, which
+             *     is the honest description of laksa. */
+            <div class="wrap">
+              <section
+                class="field-guide-baseline"
+                aria-labelledby="field-guide-baseline-heading"
+              >
+                <h2
+                  id="field-guide-baseline-heading"
+                  class="field-guide-baseline__heading"
+                >
+                  Inside this {data?.dish?.name ?? "dish"}
+                </h2>
+                <p class="field-guide-baseline__note">
+                  {depth ? (
+                    <>
+                      The illustrated anatomy for this dish is not
+                      drawn yet. Its history, culture and sources are
+                      below.
+                    </>
+                  ) : (
+                    <>
+                      The illustrated anatomy for this dish is not
+                      drawn yet, and the Field Guide has only the
+                      ingredients for it so far. That is where it
+                      starts.
+                    </>
+                  )}
+                </p>
+                {(data?.ingredients ?? []).length > 0 ? (
+                  <div class="field-guide-baseline__ingredients">
+                    <h3 class="field-guide-baseline__subheading">
+                      What it is made of
+                    </h3>
+                    <ul class="field-guide-baseline__list">
+                      {(data?.ingredients ?? []).map((i) => (
+                        <li key={i.ingredientId}>{i.name}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </section>
+            </div>
+          )}
+
           {depth ? (
             <div class="wrap">
-              <DishDepthReader depth={depth} dishName={data.dish.name} />
+              <DishDepthReader
+                depth={depth}
+                dishName={data?.dish?.name ?? ""}
+              />
             </div>
           ) : null}
+
+          {/* THE FIELD GUIDE'S "FIND THE DISH" BLOCK.
+
+          It sits AFTER the depth reader and BEFORE the content
+          sections, because it is a different kind of thing from
+          both: the depth reader and the content sections make
+          claims the site can support, and this block is a search
+          that leaves the site. Putting it after the claims and
+          before the map keeps it visually distinct from the
+          historical journey, which is what the brief asks for.
+
+          It is an island because it needs a script for the
+          clipboard and the map hand-off. The page around it is
+          static. */}
+          <div class="wrap">
+            <DishFindIt
+              dishName={data?.dish?.name ?? ""}
+              names={findItNames}
+              tableQuestions={findItQuestions}
+              shareUrl={localeUrls["en"]}
+              client:visible
+            />
+          </div>
 
           {/* THE CONTENT SECTIONS (WP-C2) — History, Connections, Variants,
           Ingredients + Recipes, Sources. In the blueprint's order.

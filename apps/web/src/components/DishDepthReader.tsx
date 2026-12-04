@@ -61,6 +61,7 @@ import type {
 } from "../lib/dishDepth";
 import { DEPTH_EVIDENCE_TEXT, languageLabel } from "../lib/dishDepth";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
+import { Badge, CiteLine } from "./depthCitation";
 
 export interface DishDepthReaderProps {
   depth: DishDepthResponse;
@@ -77,64 +78,17 @@ export interface DishDepthReaderProps {
  * The dot shape is the house's: solid for documented, ring for likely,
  * split for disputed, hollow for unverified.
  */
-const BADGE_DOT: Record<DepthEvidence, string> = {
-  documented: "evidence-label__dot--solid",
-  likely: "evidence-label__dot--ring",
-  disputed: "evidence-label__dot--split",
-  unverified: "evidence-label__dot--hollow",
-};
-
-function Badge({ evidence }: { evidence: DepthEvidence }) {
-  return (
-    <span className={`evidence-label evidence-label--${evidence}`}>
-      <span className={`evidence-label__dot ${BADGE_DOT[evidence]}`} />
-      <span className="evidence-label__text">
-        {DEPTH_EVIDENCE_TEXT[evidence]}
-      </span>
-    </span>
-  );
-}
-
-/* ── THE CITATION ─────────────────────────────────────────────────────────
+/* ── THE BADGE AND THE CITATION ─────────────────────────────────────────
  *
- * THE LINK SHOWS THE PUBLISHER OR THE TITLE. NEVER THE URL.
+ * These two pieces were local to this file. The Field Guide's anatomy
+ * explorer needs the same badge and the same citation line, and a
+ * second copy would be a copy that drifts -- so they live in
+ * `./depthCitation` now, and this file imports them. The behaviour is
+ * unchanged; only the location moved.
  *
- * The owner asked for this by name, and it is the right rule for a
- * reader: a line of text that reads "https://epaper.cqcb.com/html/..."
- * tells the reader nothing they can use, and it breaks the page's
- * typography on a phone. The URL is still the href — a reader who
- * wants to check the claim can follow the link — but the text they
- * read is the name of the thing they are being sent to.
- *
- * A citation with no link is still shown, as plain text: the claim
- * still has a source, and a reader should know which one.
+ * The dot shape is the house's: solid for documented, ring for likely,
+ * split for disputed, hollow for unverified.
  */
-function Citation({ citation }: { citation: DepthCitation | null }) {
-  if (!citation) return null;
-  const label = citation.label?.trim();
-  if (!label) return null;
-  if (!citation.href) {
-    return <span className="depth-cite__text">{label}</span>;
-  }
-  return (
-    <a className="depth-cite__link" href={citation.href}>
-      {label}
-    </a>
-  );
-}
-
-/** The citation line under a card, with the source's own words of date. */
-function CiteLine({ citation }: { citation: DepthCitation | null }) {
-  if (!citation) return null;
-  const year = citation.year ?? null;
-  const when = year === null ? null : String(year);
-  return (
-    <p className="depth-cite">
-      <Citation citation={citation} />
-      {when ? <span className="depth-cite__year">{when}</span> : null}
-    </p>
-  );
-}
 
 /* ── THE CULTURE LEAD ─────────────────────────────────────────────────────
  *
@@ -442,10 +396,15 @@ function NameTrailSubsection({ names }: { names: DepthNameForm[] }) {
             {name.dateLabel ? (
               <span className="depth-name__period">{name.dateLabel}</span>
             ) : null}
-            <span className="depth-name__foot">
+            {/* A DIV, not a span: `CiteLine` renders a <p> of its own,
+                and a <p> inside a <span> is invalid HTML. The browser
+                silently repairs it, and React then reports a hydration
+                mismatch. This was on main before the Field Guide; the
+                Phase A axe gate found it. */}
+            <div className="depth-name__foot">
               <Badge evidence={name.evidence} />
               <CiteLine citation={name.citation} />
-            </span>
+            </div>
           </li>
         ))}
       </ol>
@@ -491,64 +450,6 @@ function StoriesSubsection({ stories }: { stories: DepthStory[] }) {
   );
 }
 
-/**
- * THE ANATOMY.
- *
- * The drawing, with its numbered parts listed beside it. The number on
- * the drawing is the number on the card, so a reader can match them.
- */
-function AnatomySection({ anatomy }: { anatomy: DepthAnatomy }) {
-  if (!anatomy.media && anatomy.parts.length === 0) return null;
-  return (
-    <section
-      className="dish-content__section depth-section depth-section--anatomy"
-      aria-labelledby={DISH_SECTION_IDS.anatomy}
-    >
-      <h2 id={DISH_SECTION_IDS.anatomy}>Anatomy</h2>
-      <div className="depth-anatomy">
-        {anatomy.media ? (
-          <figure className="depth-anatomy__figure">
-            <img
-              className="depth-anatomy__image"
-              src={anatomy.media.url}
-              alt={anatomy.media.altText ?? `The parts of the dish`}
-              width={anatomy.media.width ?? undefined}
-              height={anatomy.media.height ?? undefined}
-              loading="lazy"
-            />
-            {anatomy.media.credit ? (
-              <figcaption className="depth-anatomy__credit">
-                {anatomy.media.credit}
-                {anatomy.media.license ? ` · ${anatomy.media.license}` : null}
-              </figcaption>
-            ) : null}
-          </figure>
-        ) : null}
-        <ol className="depth-parts">
-          {anatomy.parts.map((part) => (
-            <li className="depth-part" key={part.id}>
-              <span className="depth-part__number">{part.number}</span>
-              <span className="depth-part__label">{part.label}</span>
-              {part.labelZh ? (
-                <span className="depth-part__label-zh">{part.labelZh}</span>
-              ) : null}
-              {part.whatItDoes ? (
-                <span className="depth-part__what">{part.whatItDoes}</span>
-              ) : null}
-              {part.citation ? (
-                <span className="depth-part__foot">
-                  <Badge evidence={part.evidence} />
-                  <CiteLine citation={part.citation} />
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
 /* ── THE TWO HALVES ─────────────────────────────────────────────────────── */
 
 /**
@@ -572,7 +473,19 @@ export function DishDepthReader({ depth, dishName }: DishDepthReaderProps) {
 
   return (
     <div className="depth-reader" data-dish={dishName}>
-      {hasAnatomy ? <AnatomySection anatomy={depth.anatomy} /> : null}
+      {/* THE ANATOMY IS NOT HERE.
+
+          It is a separate island, mounted by the PAGE, and this
+          component does not render it -- because this component
+          ships NO JavaScript at all. A `client:` directive here
+          would take that away from every section in this file, and
+          the whole point of this file is that a section which makes
+          claims is the same for every reader.
+
+          The anatomy explorer needs a script, so it is an island.
+          The island renders its own static HTML on the server too,
+          so a reader with scripting off still gets the numbered
+          legend and the first part's text. */}
       {hasCulture ? <CultureSection items={depth.culture} /> : null}
       {hasVenues ? (
         <VenuesSection
