@@ -570,6 +570,29 @@ MIGRATION_GUS249=db/migrations/gus-249-chongqing-hot-pot-places.sql
 # writes that row, with the file's SHA-256.
 MIGRATION_GUS250=db/migrations/gus-250-pho-vietnamese-seeded-journey-beats.sql
 
+# gus-251 removes the RESEARCH KEYS from one reader-facing scope_note.
+#
+# gus-248 wrote the Chongqing pilot's journey beats, and beat 3's
+# scope_note named the capture that carries each claim as a bare key --
+# "(s23)", "(s09)", "s08". The intent was honest attribution; the form
+# was unreadable, because a reader has no way to resolve a capture key.
+#
+# The site's own reader-text guard (scripts/lib/bundle_reader_text.py)
+# refuses a research key in any reader-facing field. It is wired into
+# the DEPTH-BUNDLE path; the pilot's beats came through the MIGRATION
+# path, which has no such guard. So one row reached production carrying
+# the furniture. It is the only such row in the live database.
+#
+# The fix keeps the attribution and loses only the ids: the same three
+# claims, each next to a source a reader can look up.
+#
+# It comes AFTER gus-248, because it UPDATES a row gus-248 wrote.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256, and then runs
+# scripts/check-live-ledger.py --live.
+MIGRATION_GUS251=db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql
+
 # 0073 CREATES THE BUNDLE LEDGER: `public.gus_bundles_applied`, the
 # audit trail of the DISH DEPTH BUNDLES that scripts/gustale-import
 # applies as one transaction.
@@ -1524,6 +1547,48 @@ if ! grep -qE 'GUS250_PROOFS: [1-9][0-9]* passed' "$LOG"; then
   exit 1
 fi
 grep -E 'GUS250_PROOFS' "$LOG" | tail -1 || true
+
+# The Chongqing journey fixture -- the research-KEYED beat that gus-251
+# rewrites. The CI database is a FIXTURE of 25 dishes and
+# 'chongqing-hot-pot' is not among them, so without this the migration
+# would find no dish, report "skipped cleanly", and
+# `scripts/check-ci-markers.sh` would ACCEPT that line -- it only rejects
+# a NON-ZERO failed count. The run would be GREEN while the rewrite
+# went untested.
+echo "--- the Chongqing journey fixture"
+run_pg -f - < packages/db/seed-chongqing-journey.sql >/dev/null 2>&1 || { echo "FAILED: seed-chongqing-journey"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+echo "--- the Chongqing pilot's scope note"
+run_pg -f - < "$MIGRATION_GUS251" >/tmp/mgus251.log 2>&1 || { echo "FAILED: gus-251"; grep -E 'ERROR|NOTICE' /tmp/mgus251.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the Chongqing pilot's scope note" "GUS251_SCOPE_NOTE_PROOFS" /tmp/mgus251.log \
+  || { echo "FAILED: the gus-251 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS251_SCOPE_NOTE_PROOFS' /tmp/mgus251.log | tail -1 || true
+
+echo "--- the reader-text leak gate"
+# The reader-text guard (scripts/lib/bundle_reader_text.py) is wired
+# into the DEPTH-BUNDLE path. The MIGRATION path had no guard, so a
+# migration could write reader prose carrying a bare capture key and
+# nothing would stop it. That is exactly what happened: gus-248 wrote
+# the Chongqing pilot's beat 3 scope_note with "(s23)", "(s09)" and
+# "s08" in it. gus-251 fixed that row; this gate stops the next one.
+#
+# It runs AFTER the migrations, because the migrations are what write
+# the reader-facing rows.
+# The password comes from PGPASSWORD, as every other connection in this
+# repo does -- so it is not in the command line and not in this file.
+if [ "${CHAIN_MODE:-}" = "ci" ]; then
+  PGPASSWORD="${PGPASSWORD:-gustale}" python3 scripts/check-reader-text-leaks.py \
+    --db-url "postgresql://postgres@$PG_HOST:$PG_PORT/$DB" \
+    >/tmp/reader_text_leaks.log 2>&1 || { echo "FAILED: the reader-text leak gate"; tail -12 /tmp/reader_text_leaks.log; fail=1; }
+else
+  python3 scripts/check-reader-text-leaks.py --container "$TEST_PG_CONTAINER" --database "$DB" \
+    >/tmp/reader_text_leaks.log 2>&1 || { echo "FAILED: the reader-text leak gate"; tail -12 /tmp/reader_text_leaks.log; fail=1; }
+fi
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS_READER_TEXT_LEAK_PROOFS' /tmp/reader_text_leaks.log | tail -1 || true
 
 echo "--- the bundle ledger"
 run_pg -f - < "$MIGRATION_0073" >/tmp/m0073.log 2>&1 || { echo "FAILED: 0073"; grep -E 'ERROR|NOTICE' /tmp/m0073.log | tail -12; fail=1; }

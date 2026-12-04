@@ -1,0 +1,33 @@
+# SOURCE: Étymologie de BOUILLABAISSE | Portail lexical
+# URL: https://www.cnrtl.fr/etymologie/bouillabaisse/nom
+# PUBLISHER: CNRS — Centre National de la Recherche Scientifique (CNRTL: Centre National de Ressources Lexicales et Computationnelles)
+# LANGUAGE: fr
+# SOURCE_CLASS: S1
+# CAPTURED: 2026-12-04
+
+---
+
+# bouillabaisse
+[\bu.ja.bɛs\](https://fr.wiktionary.org/wiki/Annexe:Prononciation/fran%C3%A7ais) nom féminin
+A+ A-
+Voir l'onglet:
+Morphologie Lexicographie Étymologie Synonymie Antonymie Collocations Proverbes Proxémie Concordance Traductions Famille de mots Historique
+* Morphologie
+* Lexicographie
+* Étymologie
+* Synonymie
+* Antonymie
+* Collocations
+* Proverbes
+* Proxémie
+* Concordance
+* Traductions
+* Famille de mots
+* Historique
+Étymologie du Trésor de la Langue Française (1960-1990)
+Vers 1835-40 masc. bouille baïsse ( Pons de L'Hérault , Mémoires dans Quem. ); 1840 fém. bouille-abaisse ( Mérimée , Colomba, p. 7); 1845 id. bouillabaisse ( Flaubert , L'Éducation sentimentale, p. 216). Empr. au prov. mod. boui-abaisso ( boulh-abaisso, boulh-abais ) attesté chez Chailan (ds Mistral ), composé pour le 1 er élément soit de la 2 e pers. du sing. de l'impératif, soit de la 3 e pers. du sing. de l'ind. prés.
+du verbe bouie « bouillir », pour le 2 e élément de la 2 e pers. du sing. de l'impér. du verbe abaissa « abaisser » (ou bien : bouie-abaissa, littéralement « bous et abaisse [adressé au mets cuisant dans la marmite] », ou bien : boui-abaissa « elle [la marmite] bout, abaisse-là », parce qu'il ne faut qu'un bouillon pour cuire ce mets); cf. également le titre d'un journal hebdomadaire Lou Boui-abaisso publié à Marseille de 1841 à 1846. Bouille-baisse est empr.
+à la forme languedocienne boulhobasso ( Mistral ), composée pour le 2 e élément du verbe baissa « baisser ».
+[ATILF](https://www.atilf.fr/)
+
+CAPTURE NOTE: The CNRTL etymology sheet for the word, retrieved verbatim. The CNRTL's own heading, its pronunciation link, its "A+ A-" controls, its "Voir l'onglet:" menu and the list of the sheet's other tabs (Morphologie, Lexicographie, Étymologie, Synonymie, Antonymie, Collocations, Proverbes, Proxémie, Concordance, Traductions, Famille de mots, Historique) are reproduced as they appear on the page. The etymology paragraph is the sheet's own text and is attributed in it to the Trésor de la Langue Française (1960-1990).

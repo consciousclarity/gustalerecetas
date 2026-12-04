@@ -2332,6 +2332,57 @@ jobs:
             exit 1
           fi
 
+      # The CI database is a FIXTURE of 25 dishes, and
+      # 'chongqing-hot-pot' is not among them. Without this fixture the
+      # migration would find no dish, report "skipped cleanly", and
+      # `scripts/check-ci-markers.sh` would ACCEPT that line -- it only
+      # rejects a NON-ZERO failed count. The run would be GREEN while
+      # the rewrite -- the whole point of the migration -- went untested.
+      #
+      # It runs HERE, immediately before gus-251, and AFTER the data
+      # migrations -- `packages/db/seed-journey.sql` cannot carry it, because
+      # that file's transaction rolls back before the `dish_translations`
+      # table exists, so everything it writes after that point is discarded.
+      # See packages/db/seed-chongqing-journey.sql.
+      - name: Apply the Chongqing journey fixture
+        run: |
+          set -euo pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f packages/db/seed-chongqing-journey.sql 2>&1 | tee /tmp/seedchq.log
+
+      # The reader-text leak gate has its OWN test, so the gate cannot
+      # rot into a gate that fires on nothing.
+      #
+      # The test pins the NARROW set the gate uses -- a research key, a
+      # capture id, an internal identifier -- and pins the two exclusions
+      # that keep it off ordinary live prose (".The" as a file
+      # extension, "the articles" as a possessive research noun). A gate
+      # that fires on those is a gate that gets switched off, and a
+      # switched-off gate protects nothing.
+      - name: Test the reader-text leak gate
+        run: |
+          python3 scripts/test-check-reader-text-leaks.py
+
+      - name: Remove the research keys from the Chongqing pilot's scope note
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql 2>&1 | tee /tmp/mgus251.log
+          bash scripts/check-ci-markers.sh "the Chongqing pilot's scope note" "GUS251_SCOPE_NOTE_PROOFS" /tmp/mgus251.log
+
+          # A "0 passed" marker means the migration did NOT exercise
+          # the rewrite -- the dish was not on this database.
+          # `check-ci-markers.sh` only rejects a NON-ZERO failed count, so
+          # on its own it would accept "0 passed, 0 failed" and the run
+          # would be GREEN while proving nothing about the rewrite. The
+          # pass count is checked here instead.
+          if ! grep -qE 'GUS251_SCOPE_NOTE_PROOFS: [1-9][0-9]* passed' /tmp/mgus251.log; then
+            echo "::error::the gus-251 marker reports no passing proof; the rewrite was not exercised."
+            grep -E 'GUS251_SCOPE_NOTE_PROOFS|GUS251_SKIPPED' /tmp/mgus251.log || true
+            exit 1
+          fi
+          grep -E 'GUS251_SCOPE_NOTE_PROOFS' /tmp/mgus251.log | tail -1 || true
+
       # ── 0073: the bundle ledger ───────────────────────────────────────
       #
       # `public.gus_bundles_applied` is the audit trail of DISH DEPTH

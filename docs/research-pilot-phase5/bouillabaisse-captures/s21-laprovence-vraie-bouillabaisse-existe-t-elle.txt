@@ -1,0 +1,28 @@
+# SOURCE: Marseille : la "vraie" bouillabaisse existe-t-elle ?
+# URL: https://www.laprovence.com/article/papier/5312333/la-vraie-bouillabaisse-existe-t-elle.html
+# PUBLISHER: La Provence (daily regional newspaper of Provence)
+# LANGUAGE: fr
+# SOURCE_CLASS: S3
+# CAPTURED: 2026-12-04
+
+---
+
+# Marseille : la "vraie" bouillabaisse existe-t-elle ?
+
+Par La Provence
+
+L.P.
+
+À Marseille, l'année 2019 sera dédiée à la gastronomie locale. Dans ce contexte, il semble opportun de réfléchir sur le plat emblématique de notre région, à savoir la bouillabaisse. Cette dernière fait l'objet, depuis la fin du XIXe siècle, de débats passionnés, portant notamment sur la possibilité de définir ce qu'est la "vraie" bouillabaisse. Cette référence à une norme de vérité ne peut que retenir l'attention du philosophe. En effet, l'expression "vraie bouillabaisse" incite à réfléchir plus globalement sur la nature des concepts, sur leur extension, et sur leur histoire. Depuis l'Antiquité, les philosophes se partagent, pour simplifier, en deux catégories. Certains pensent que les mots renvoient à des idées existant par elles-mêmes, de façon autonome et durable, autrement dit à des essences : cette conception est donc dite "essentialiste". D'autres considèrent que le sens d'un concept est une construction culturelle, par conséquent contingente et susceptible d'évoluer selon les formes de vie en société. Ainsi, pour Ludwig Wittgenstein, le sens d'un mot est à chercher dans ses usages davantage que dans une définition figée renvoyant à des critères immuables.
+
+Pour savoir si le mot "bouillabaisse" doit plutôt relever de l'une ou l'autre de ces approches, un détour par l'histoire s'avère utile. Dans leur ouvrage *La bouillabaisse Un plat, un emblème, un art de vivre*, Dominique Samani et Brigitte Poli nous apprennent qu'il s'agit à l'origine d'un plat sans recette précise, confectionné par les pêcheurs avec les poissons invendables car abîmés par les mailles des filets ou par le coup de dents d'un congre. Au départ, donc, c'est le hasard qui domine. Pas de dogmes, pas de codes, mais un art consommé d'accommoder les restes. Plat emblématique de l'hétérogène et de l'imprévisible, il est associé au XIXe siècle au carnaval, fête du mélange et de la transgression. Le terme bouillabaisse apparaît autour de 1840 et, vers la fin du siècle, la manière d'en parler évolue. Sont alors rédigés un grand nombre de textes à la fois normatifs (la question de la "vraie" bouillabaisse apparaît donc à ce moment-là) et identitaires, ce plat étant alors associé à une certaine façon de penser le fait d'être (ou pas) un "vrai Provençal".
+
+## Chaque semaine un(e) philosophe d'ici prend la plume autour d'une actualité qui se passe à Marseille ou d'une problématique qui touche la ville
+
+Cette tendance à la codification va se poursuivre pendant le XXe siècle, avec la publication de chartes et d'articles jetant l'anathème sur telles ou telles versions jugées blasphématoires ou schismatiques. Ce phénomène interroge d'autant plus qu'à l'origine, comme on l'a vu, il s'agit d'une préparation relevant des aléas de la pêche et du talent d'improvisation des cuisinières et cuisiniers.
+
+Ces crispations autour de la "vraie" ou de la "fausse" bouillabaisse nous incitent, plus globalement, à nous méfier du processus d'essentialisation. Historiquement, on sait qu'il s'accompagne souvent d'une cristallisation de l'arbitraire, ainsi que de processus de normalisation excessive, voire de "purification". Lorsqu'il s'agit d'une recette de cuisine, les enjeux peuvent sembler négligeables, voire dérisoires. Si des cuisiniers se disputent pour savoir si la rouille doit être élaborée à partir d'oeufs, de mie de pain, ou de pommes de terre, on peut hausser les épaules et se contenter de sourire. Mais les choses sont beaucoup plus inquiétantes lorsque certains prétendent définir de manière autoritaire ce qu'est un "vrai juif", un "vrai musulman", un "vrai communiste" ou un "vrai Français". Il est je crois inutile de montrer en quoi ces entreprises essentialisantes sont porteuses de violences diverses.
+
+Méfions-nous donc de l'adjectif "vrai" lorsqu'il est appliqué à des inventions humaines (à des recettes de cuisine par exemple) ou à des groupes sociaux. Et s'il existe un "esprit de la bouillabaisse", il relève au contraire de l'imprécision des frontières et des définitions. Comme l'écrit Henri Deluy (p. 8) dans *Manger la mer Lieux, soupes et bouillabaisses autour du monde* : *"De cette richesse, de cette véhémence dans la diversité, nous faisons nos délices et notre bonheur."*
+
+CAPTURE NOTE: The opinion column's own text, retrieved verbatim; published 06/01/19 and signed "L.P." (the paper's paper edition rubric). The lead photograph, the "Sur le même thème" blocks, the comment prompt and the "En continu" ticker have been omitted. The column cites two books: Dominique Samani and Brigitte Poli, La bouillabaisse — Un plat, un emblème, un art de vivre; and Henri Deluy, Manger la mer — Lieux, soupes et bouillabaisses autour du monde.

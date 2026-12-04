@@ -128,6 +128,27 @@ a27c1bc862f2cd93e5851bcaa891488d4a9037d9fe0acd003a3125c2eebd953a  dish_journey_m
 # the SQL declarations come first in this file, in file order.
 e78c4bfa153fd8142b2b638b035480afaea70a017cbbc4ffee49666cc9028f2d  dish_journey_beats -3
 
+# The Chongqing reader-text migration --
+# `db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql`.
+#
+# It removes the RESEARCH KEYS from one reader-facing scope_note. The
+# Chongqing pilot's beat 3 named the capture that carries each claim
+# as a bare key -- "(s23)", "(s09)", "s08". The intent was honest
+# attribution; the form was unreadable, because a reader has no way to
+# resolve a capture key. The fix keeps the attribution and loses only
+# the ids: the same three claims, each next to a source a reader can
+# look up.
+#
+# It UPDATES one row and inserts nothing, so the row COUNT does not
+# move: the declared delta is +0, which means "this table may not
+# change count". The count was MEASURED, not guessed: the migration
+# was applied to a copy of live on the dedicated test Postgres, and
+# the counts were read before and after. Every table was unchanged.
+#
+# It is a SQL declaration, not a bundle one, so it sits in this block --
+# the SQL declarations come first in this file, in file order.
+5c713008388fbb8e8c7e7817cc6c9b4637cc45fef019987bf5a89fa526b3c80d  dish_journey_beats +0
+
 # The Chongqing hot pot bundle -- the canonical bundle for the pilot
 # dish, and the first bundle to be applied through `scripts/gustale-import`.
 #
@@ -355,3 +376,36 @@ bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_dis
 bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_journey_beats +6 +0 +0
 bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_journey_movements +2 +0 +0
 bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 sources +13 +0 +0
+
+# ── the bouillabaisse bundle ─────────────────────────────────
+# `docs/bundles/bouillabaisse.depth.yaml`.
+#
+# The live bouillabaisse row is a CATALOGUE entry: a name, a one-line
+# description, and nothing else. This bundle writes the researched
+# depth on top of it -- ten culture items, six houses, ten ingredients
+# and their twenty kinds, one lineage, seven dated beats and the three
+# movements between them, and the twelve sources those rows cite.
+#
+# Every row it writes is NEW: seventy inserts, zero updates, zero
+# deletes. There is no seeded journey to clear first, because the
+# dish was never seeded -- so unlike the pho bundle, this one needs
+# NO migration ahead of it.
+#
+# The counts were MEASURED, not estimated. The importer's own plan
+# was built against a restore of the live database, so these are the
+# numbers an apply would make, not a prediction.
+#
+# The reader-facing text carries no research key: every locator
+# resolves byte-exactly in its own capture, and the reader-text leak
+# gate is clean. The name's etymology and the charter's year are
+# both left contested in the prose, with the disagreement attributed
+# rather than resolved.
+
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_culture_items +10 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_venues +6 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_lineages +1 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_ingredients +10 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_dish_ingredient_categories +20 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_journey_beats +7 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_journey_movements +3 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f sources +13 +0 +0
