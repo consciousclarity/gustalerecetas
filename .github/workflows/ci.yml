@@ -2339,6 +2339,19 @@ jobs:
             -f db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql 2>&1 | tee /tmp/mgus251.log
           bash scripts/check-ci-markers.sh "the Chongqing pilot's scope note" "GUS251_SCOPE_NOTE_PROOFS" /tmp/mgus251.log
 
+          # A "0 passed" marker means the migration did NOT exercise
+          # the rewrite -- the dish was not on this database.
+          # `check-ci-markers.sh` only rejects a NON-ZERO failed count, so
+          # on its own it would accept "0 passed, 0 failed" and the run
+          # would be GREEN while proving nothing about the rewrite. The
+          # pass count is checked here instead.
+          if ! grep -qE 'GUS251_SCOPE_NOTE_PROOFS: [1-9][0-9]* passed' /tmp/mgus251.log; then
+            echo "::error::the gus-251 marker reports no passing proof; the rewrite was not exercised."
+            grep -E 'GUS251_SCOPE_NOTE_PROOFS|GUS251_SKIPPED' /tmp/mgus251.log || true
+            exit 1
+          fi
+          grep -E 'GUS251_SCOPE_NOTE_PROOFS' /tmp/mgus251.log | tail -1 || true
+
       # ── 0073: the bundle ledger ───────────────────────────────────────
       #
       # `public.gus_bundles_applied` is the audit trail of DISH DEPTH
