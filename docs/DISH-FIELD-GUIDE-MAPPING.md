@@ -157,6 +157,66 @@ eye, so it is the one piece with tests.
 pixels.** A burned-in marker cannot be selected, cannot be read by a
 screen reader, and cannot be restyled.
 
+### 4.1b THE DRAWING'S OWN MARKERS WIN OVER THE STORED ONES
+
+**THE DEFECT.** The Chongqing anatomy showed the number **3 twice**: once on
+the drawing, and once on a marker 70 pixels above it. It looked like a
+rendering bug and it was not. It was two sources of truth about the same
+thing, disagreeing.
+
+Seven of the anatomy's eight markers sit on the drawing's own numbered dots
+**to the pixel**. The eighth does not:
+
+| The part | The drawing's dot | The stored `yPct` | The drift |
+|---|---|---|---|
+| 1 The pot | 317, 410 | 19.81%, 41.0% | 0px |
+| 2 Grid walls | 468, 330 | 29.25%, 33.0% | 0px |
+| **3 The cells** | **560, 440** | **35%, 51.0%** | **70px** |
+| 4 Holes and one broth | 652, 576 | 40.75%, 57.6% | 0px |
+| 5 Stove below the pot | 331.2, 651.6 | 20.7%, 65.16% | 0px |
+| 6 Table opening | 771.2, 720 | 48.2%, 72.0% | 0px |
+| 7 Oil dish | 1300, 156 | 81.25%, 15.6% | 1px |
+| 8 Plates of raw slices | 1374, 658 | 85.88%, 65.8% | 1px |
+
+The stored value was right about the **feature** -- "the cells" really is the
+3x3 grid in the middle of the pot -- but it pointed at the middle of the
+grid rather than at the dot the drawing has always printed there.
+
+**WHY THE DRAWING WINS.** The drawing is what the reader is looking AT. A
+marker that points at the wrong feature is not a stale coordinate; it is a
+wrong answer to the reader's question.
+
+And the drawing is not opaque. This one **publishes its own markers**, in
+machine-readable attributes on each marker group:
+
+```html
+<g class="marker" data-number="3" data-x="560" data-y="440">
+```
+
+It was authored to be read by a program. So when a drawing publishes its
+markers, those are the authoritative list; the stored percentages are the
+fallback for the drawings that publish nothing. A photograph, or an SVG
+without markers, behaves exactly as before.
+
+**WHAT IT DOES NOT DO.** It changes no stored data and rewrites no drawing.
+It reads the drawing the browser has already loaded and prefers the
+drawing's own numbers.
+
+**WHY IT IS READ AT RUNTIME.** The drawing is served from the object store
+and can be replaced without a deploy. A baked position would need the page
+rebuilt and redeployed for every redraw, and the page and the drawing could
+then disagree for longer than one page load.
+
+**THE MEASUREMENT.** All eight markers now land on the drawing's own dots,
+with a drift of 0 to 1 pixels. Before, part 3 was 70 pixels out. The
+duplicate number is gone, and every marker sits on the feature it names.
+
+**THE FOLLOW-UP.** The stored `y_pct` for part 3 is still 51% in the
+database. The page no longer uses it, but the data should still be
+corrected -- a fix to `dish_anatomy_parts` for `chongqing-hot-pot`, part 3,
+`y_pct` 51 -> 44. It is a live write and Phase A does not make one, so it is
+queued.
+
 ### 4.2 The anatomy explorer is a React island; the page is not
 
 The dish page is an Astro page. The explorer is stateful — a
