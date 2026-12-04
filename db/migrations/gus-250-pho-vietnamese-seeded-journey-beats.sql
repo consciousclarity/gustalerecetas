@@ -178,7 +178,34 @@ BEGIN
                  WHERE b.dish_id = v_dish_id
                    AND b.title IS NULL AND b.locator IS NULL)
      ) THEN
-    RAISE EXCEPTION 'gus-250 FAILED: a journey quote points at a seeded pho beat; clearing it would orphan the quote.';
+    RAISE EXCEPTION 'gus-250 FAILED: a journey quote points at a seeded pho beat; clearing it would drop the quote.';
+  END IF;
+
+  -- `dish_journey_continues` is the table a first pass over the FKs
+  -- misses, and it is the one with the worst consequence:
+  --
+  --   from_beat_id  ON DELETE CASCADE   -- the row is DELETED
+  --   to_beat_id    ON DELETE SET NULL  -- the link is silently broken
+  --
+  -- A "this chapter continues in another dish" link is a reader-facing
+  -- statement about how two dishes relate. Losing one of its ends
+  -- leaves a sentence that no longer says what it said, and the row
+  -- count check in `scripts/live-declared-changes.txt` would not notice:
+  -- `dish_journey_continues` is not a declared table, so a change
+  -- there is undeclared and the gate would refuse it -- but only if
+  -- the gate runs, and the gate counts ROWS, not links.
+  IF EXISTS (
+       SELECT 1 FROM public.dish_journey_continues c
+        WHERE c.from_beat_id IN (
+                SELECT b.id FROM public.dish_journey_beats b
+                 WHERE b.dish_id = v_dish_id
+                   AND b.title IS NULL AND b.locator IS NULL)
+           OR c.to_beat_id IN (
+                SELECT b.id FROM public.dish_journey_beats b
+                 WHERE b.dish_id = v_dish_id
+                   AND b.title IS NULL AND b.locator IS NULL)
+     ) THEN
+    RAISE EXCEPTION 'gus-250 FAILED: a journey continues-link points at a seeded pho beat; clearing it would drop or break the link.';
   END IF;
 
   -- THE DELETE.
@@ -210,7 +237,27 @@ BEGIN
    WHERE slug = 'pho-vietnamese';
 
   IF v_dish_id IS NULL THEN
-    RAISE NOTICE 'GUS250_PROOFS: 0 passed, 0 failed -- skipped cleanly; this database does not carry the dish pho-vietnamese';
+    -- The marker line says 0 passed, 0 failed, and that is a PASS as
+    -- far as `scripts/check-ci-markers.sh` is concerned -- it only
+    -- rejects a NON-ZERO failed count.
+    --
+    -- That is a trap. On a CI fixture that does not carry the dish, the
+    -- migration would report this line, the marker check would accept
+    -- it, and the CI run would be GREEN while proving nothing about
+    -- the delete -- which is the entire point of the migration.
+    --
+    -- So the skip is announced with a marker of its OWN, and the CI
+    -- steps assert on the REAL marker. `check-ci-markers.sh` reads the
+    -- marker line and the failed count; the CI step additionally
+    -- requires the pass count to be at least 1, which is what makes
+    -- "skipped cleanly" a FAILURE in CI rather than a silent pass.
+    --
+    -- A migration may still skip cleanly on a database that genuinely
+    -- does not carry the dish -- that is a correct no-op, and the
+    -- ledger row records that the migration ran. What it may NOT do is
+    -- let that no-op masquerade as a proof.
+    RAISE NOTICE 'GUS250_PROOFS: 0 passed, 0 failed -- SKIPPED, this database does not carry the dish pho-vietnamese';
+    RAISE NOTICE 'GUS250_SKIPPED: the dish pho-vietnamese is not on this database; the delete was not exercised.';
     RETURN;
   END IF;
 
@@ -220,6 +267,20 @@ BEGIN
   -- left must be one that carries its own evidence -- which today can
   -- only be a bundle-written beat. So this is the proof that the
   -- delete did exactly what it was supposed to do and nothing more.
+  --
+  -- The LOCATOR is the column that makes this sound. A bundle beat
+  -- REQUIRES a locator: `scripts/lib/bundle.py` parses a beat with
+  -- `locator=_non_empty(_require(item, "locator", w), ...)`, so a
+  -- bundle cannot write a beat without one. The TITLE is NOT
+  -- required -- it is `_optional_text(item.get("title"), ...)` -- so a
+  -- bundle CAN write a beat with a NULL title.
+  --
+  -- That asymmetry is why P1 checks the locator and P2 checks
+  -- something else. An earlier draft of this migration asserted "no
+  -- beat lacks a title", and that assertion was WRONG: it would have
+  -- failed on a future bundle that legitimately ships a titleless
+  -- beat, and it would have rolled back a migration that had done
+  -- nothing wrong.
   SELECT count(*) INTO v_n
     FROM public.dish_journey_beats b
    WHERE b.dish_id = v_dish_id
@@ -229,17 +290,23 @@ BEGIN
   END IF;
   RAISE NOTICE 'GUS250_PROOFS: P1 passed -- no seed-shaped beat remains on pho-vietnamese.';
 
-  -- P2. No beat on this dish is left WITHOUT a title.
+  -- P2. No beat on this dish is left that the delete should have taken.
   --
-  -- The same property, on the other column the seeder leaves NULL.
+  -- This is the delete's OWN predicate, re-applied after the delete.
+  -- If it finds anything, the delete did not do its job. It is the
+  -- property the migration actually cares about, and -- unlike an
+  -- assertion about the TITLE -- it cannot be violated by a bundle
+  -- that legitimately ships a titleless beat, because a bundle beat
+  -- always carries a locator and so never matches this predicate.
   SELECT count(*) INTO v_n
     FROM public.dish_journey_beats b
    WHERE b.dish_id = v_dish_id
-     AND b.title IS NULL;
+     AND b.title IS NULL
+     AND b.locator IS NULL;
   IF v_n <> 0 THEN
-    RAISE EXCEPTION 'GUS250 PROOF P2 FAILED: % beat(s) on pho-vietnamese still carry no title.', v_n;
+    RAISE EXCEPTION 'GUS250 PROOF P2 FAILED: % seed-shaped beat(s) remain on pho-vietnamese.', v_n;
   END IF;
-  RAISE NOTICE 'GUS250_PROOFS: P2 passed -- every beat on pho-vietnamese carries a title.';
+  RAISE NOTICE 'GUS250_PROOFS: P2 passed -- no seed-shaped beat remains on pho-vietnamese.';
 
   -- P3. The dish still exists.
   IF v_dish_id IS NULL THEN

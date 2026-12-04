@@ -823,11 +823,45 @@ grep -E 'GUS249_PLACE_PROOFS' /tmp/repro_gus249.log | tail -1 || true
 # live. A bundle-written beat always carries a locator, so the
 # predicate can never touch one.
 step "the seeded pho journey beats"
+# The SEEDED pho journey beats, so the gus-250 migration has something
+# to clear.
+#
+# It runs HERE, immediately before gus-250, and NOT earlier:
+#
+#   * AFTER the data migrations, because
+#     `packages/db/seed-journey.sql` cannot carry it -- that file's
+#     transaction rolls back before the `dish_translations` table exists,
+#     so everything it writes after that point is discarded. A fixture in
+#     a rolled-back transaction is a fixture that does not exist. See
+#     packages/db/seed-pho-journey.sql.
+#
+#   * AFTER 0071, because 0071 asserts the total dish count is exactly
+#     25 or 1475, and the fixture adds a dish. 0071 is already live and
+#     already applied, so its assertion describes the database as it was
+#     when it was written -- and the fixture is not part of that.
+#
+# WITHOUT this fixture the migration proves NOTHING here: the dish would
+# be absent, the migration would report "skipped cleanly", and
+# `scripts/check-ci-markers.sh` would accept that line -- it only
+# rejects a NON-ZERO failed count. The run would be GREEN while the
+# delete -- the whole point of the migration -- went untested.
+run_pg -f - < "$(dirname "$0")/../packages/db/seed-pho-journey.sql" >/dev/null 2>&1 || { echo "  FAILED: seed-pho-journey"; fail=1; }
 run_pg -f - < "$(dirname "$0")/../db/migrations/gus-250-pho-vietnamese-seeded-journey-beats.sql" > /tmp/repro_gus250.log 2>&1 \
   || { echo "  FAILED: gus-250"; grep -E 'ERROR' /tmp/repro_gus250.log | head -8; fail=1; }
 bash scripts/check-ci-markers.sh "the seeded pho journey beats" "GUS250_PROOFS" /tmp/repro_gus250.log \
   || { echo "  FAILED: the gus-250 marker check"; fail=1; }
-grep -E 'GUS250_PROOFS' /tmp/repro_gus250.log | tail -1 || true
+LOG=/tmp/repro_gus250.log
+# A "0 passed" marker means the migration did NOT exercise the
+# delete -- the dish was not on this database. `check-ci-markers.sh`
+# only rejects a NON-ZERO failed count, so on its own it would accept
+# "0 passed, 0 failed" and the run would be GREEN while proving
+# nothing about the delete. The pass count is checked here instead.
+if ! grep -qE 'GUS250_PROOFS: [1-9][0-9]* passed' "$LOG"; then
+  echo "  FAILED: the gus-250 marker reports no passing proof; the delete was not exercised."
+  grep -E 'GUS250_PROOFS|GUS250_SKIPPED' "$LOG" || true
+  fail=1
+fi
+grep -E 'GUS250_PROOFS' "$LOG" | tail -1 || true
 
 # The BUNDLE LEDGER: public.gus_bundles_applied, the audit trail of the
 # DISH DEPTH BUNDLES that scripts/gustale-import applies as one
