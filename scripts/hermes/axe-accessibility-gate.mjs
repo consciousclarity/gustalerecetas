@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 /**
@@ -185,12 +186,43 @@ async function startMockApi() {
   });
 
   // The gate must not leave a process behind.
+  //
+  // `child.kill("SIGTERM")` SENDS the signal; it does not wait for the
+  // child to die. The mock holds its port until it actually exits, so
+  // a gate that returns without waiting can leave the port bound for
+  // as long as the child takes to shut down -- measured at about a
+  // second and a half. The gate therefore waits for the exit, and
+  // says so if the child will not go.
+  //
+  // The wait is bounded: a child that ignores SIGTERM must not hang
+  // the gate, so SIGKILL follows and the wait is capped.
   const stop = () => {
     if (!child.killed) child.kill("SIGTERM");
   };
   process.once("exit", stop);
 
-  return { origin, stop };
+  const waitForExit = async () => {
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    const exited = once(child, "exit");
+    stop();
+    const timer = new Promise((resolve) =>
+      setTimeout(resolve, 5000, "timeout"),
+    );
+    const result = await Promise.race([exited.then(() => "exited"), timer]);
+    if (result === "timeout") {
+      // The child ignored SIGTERM. Take it down the hard way, then
+      // wait again -- briefly -- so the port is actually released.
+      child.kill("SIGKILL");
+      await Promise.race([
+        once(child, "exit").catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, 2000)),
+      ]);
+      return "killed";
+    }
+    return "exited";
+  };
+
+  return { origin, stop, waitForExit };
 }
 
 /** Ask the OS for a free TCP port. */
@@ -309,6 +341,9 @@ async function main() {
   let server = null;
   let origin = base;
   let mock = null;
+  // The browser handle lives OUTSIDE the try, so the finally block can
+  // close it even when the scan threw. See the teardown note below.
+  let browser = null;
 
   if (!base) {
     if (!existsSync(DIST)) {
@@ -339,271 +374,332 @@ async function main() {
 
   await mkdir(OUTPUT_DIR, { recursive: true });
 
-  let axeSource;
-  try {
-    axeSource = await loadAxeSource();
-  } catch (err) {
-    console.error(
-      `axe-core could not be loaded: ${err.message}\n` +
-        "  Install it:  pnpm add -Dw axe-core\n" +
-        "  (it is a workspace devDependency, next to playwright)",
-    );
-    process.exit(2);
-  }
-
-  const browser = await chromium.launch({
-    headless: true,
-    args: ["--no-sandbox"],
-    ...(process.env.CHROMIUM_PATH
-      ? { executablePath: process.env.CHROMIUM_PATH }
-      : {}),
-  });
-
   const report = [];
   let violationCount = 0;
 
-  for (const vp of VIEWPORTS) {
-    const ctx = await browser.newContext({
-      viewport: { width: vp.width, height: vp.height },
-      deviceScaleFactor: 1,
+  // THE TEARDOWN ALWAYS RUNS.
+  //
+  // The scan is inside the try and the teardown is in the finally.
+  // Before this change the teardown was on the happy path only: if
+  // the scan threw -- an axe-core that would not inject, an evaluate
+  // that rejected, a browser crash -- the catch handler called
+  // `process.exit(2)` and the browser was NEVER closed.
+  //
+  // That matters because Playwright's browser is a SEPARATE OS
+  // PROCESS. Node exiting does not reap it by itself; Playwright
+  // registers its own cleanup, so the browser does not in fact
+  // survive today -- MEASURED, on the crash path, with the mock
+  // running and the browser open: the gate exited and left zero
+  // Chromium processes.
+  //
+  // So this is a ROBUSTNESS change, not a bug fix. The teardown
+  // used to depend on an exit handler and on Playwright's
+  // cooperation; it now depends on the code in this file.
+  //
+  // The two lines that were unprotected are `await
+  // page.addScriptTag(...)` and `await page.evaluate(...)`: neither
+  // is wrapped in a try/catch, and either can throw.
+  try {
+    let axeSource;
+    try {
+      axeSource = await loadAxeSource();
+    } catch (err) {
+      console.error(
+        `axe-core could not be loaded: ${err.message}\n` +
+          "  Install it:  pnpm add -Dw axe-core\n" +
+          "  (it is a workspace devDependency, next to playwright)",
+      );
+      // Set the exit code and RETURN, rather than exit()ing here: an
+      // exit() would skip the finally block below, and the mock API
+      // is already running by this point. Returning lets the teardown
+      // stop it.
+      process.exitCode = 2;
+      return;
+    }
+
+    browser = await chromium.launch({
+      headless: true,
+      args: ["--no-sandbox"],
+      ...(process.env.CHROMIUM_PATH
+        ? { executablePath: process.env.CHROMIUM_PATH }
+        : {}),
     });
-    const page = await ctx.newPage();
 
-    for (const target of PATHS) {
-      const url = `${origin}${target.path}`;
-      let response;
-      try {
-        // WAIT FOR THE DOM, NOT FOR THE NETWORK.
-        //
-        // `networkidle` was the wrong condition. The pages fetch from
-        // the API at run time — in the browser `API_BASE` is empty, so
-        // those requests go to the SAME ORIGIN as the page. When the
-        // gate serves the build from its own static server there is no
-        // API behind it, so those requests hang, the network is never
-        // idle, and the navigation times out.
-        //
-        // The failure looked random — one run timed out on `/`, the
-        // next on `/about` and `/families` — because it was a race
-        // between the timeout and the requests settling, not a
-        // property of any particular page.
-        //
-        // Every page this gate audits is server-rendered by Astro, so
-        // its content is in the HTML that `domcontentloaded`
-        // guarantees. The islands are then given their own explicit
-        // wait, below, which is what the audit actually needs.
-        response = await page.goto(url, {
-          waitUntil: "domcontentloaded",
-          timeout: 45000,
-        });
-      } catch (err) {
-        console.error(`  FAIL ${vp.name} ${target.path}: ${err.message}`);
-        violationCount += 1;
-        continue;
-      }
-      if (response && response.status() >= 400) {
-        console.error(
-          `  FAIL ${vp.name} ${target.path}: HTTP ${response.status()}`,
-        );
-        violationCount += 1;
-        continue;
-      }
+    for (const vp of VIEWPORTS) {
+      const ctx = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        deviceScaleFactor: 1,
+      });
+      const page = await ctx.newPage();
 
-      // Let the islands hydrate: the Atlas island renders its filters
-      // client-side, and an unhydrated page would hide real violations.
-      await page.waitForTimeout(1200);
-
-      // Some pages fetch their content after hydration and only THEN
-      // have anything to audit -- the comparison page's verdict, its
-      // two dish columns and its diff lists are all rendered from an
-      // API response. A fixed wait is a race: on a slow runner the
-      // scan can land before the answer arrives, and an empty page
-      // passes the gate for the wrong reason.
-      //
-      // So when a target declares a `waitFor` selector, WAIT FOR IT.
-      // If it never appears, that is a FAILURE -- the page is broken
-      // and the gate must say so rather than report a clean scan of
-      // an empty document.
-      if (target.waitFor) {
+      for (const target of PATHS) {
+        const url = `${origin}${target.path}`;
+        let response;
         try {
-          await page.waitForSelector(target.waitFor, { timeout: 20000 });
-        } catch {
+          // WAIT FOR THE DOM, NOT FOR THE NETWORK.
+          //
+          // `networkidle` was the wrong condition. The pages fetch from
+          // the API at run time — in the browser `API_BASE` is empty, so
+          // those requests go to the SAME ORIGIN as the page. When the
+          // gate serves the build from its own static server there is no
+          // API behind it, so those requests hang, the network is never
+          // idle, and the navigation times out.
+          //
+          // The failure looked random — one run timed out on `/`, the
+          // next on `/about` and `/families` — because it was a race
+          // between the timeout and the requests settling, not a
+          // property of any particular page.
+          //
+          // Every page this gate audits is server-rendered by Astro, so
+          // its content is in the HTML that `domcontentloaded`
+          // guarantees. The islands are then given their own explicit
+          // wait, below, which is what the audit actually needs.
+          response = await page.goto(url, {
+            waitUntil: "domcontentloaded",
+            timeout: 45000,
+          });
+        } catch (err) {
+          console.error(`  FAIL ${vp.name} ${target.path}: ${err.message}`);
+          violationCount += 1;
+          continue;
+        }
+        if (response && response.status() >= 400) {
           console.error(
-            `  FAIL ${vp.name} ${target.path}: never rendered ${target.waitFor}`,
+            `  FAIL ${vp.name} ${target.path}: HTTP ${response.status()}`,
           );
           violationCount += 1;
           continue;
         }
-      }
 
-      // axe-core is injected into the page as a script tag, the way a
-      // real page-load audit does it. `addScriptTag` with a file:// URL
-      // is not supported, so the source is read and injected inline.
-      await page.addScriptTag({ content: axeSource });
+        // Let the islands hydrate: the Atlas island renders its filters
+        // client-side, and an unhydrated page would hide real violations.
+        await page.waitForTimeout(1200);
 
-      const results = await page.evaluate(
-        async ([tags, rules]) => {
-          const axe = window.axe;
-          if (!axe) throw new Error("axe-core did not load");
-          const run = await axe.run(document, {
-            runOnly: { type: "tag", values: tags },
-            rules,
-          });
-          return {
-            violations: run.violations.map((v) => ({
-              id: v.id,
-              impact: v.impact,
-              help: v.help,
-              helpUrl: v.helpUrl,
-              tags: v.tags,
-              nodes: v.nodes.slice(0, 5).map((n) => ({
-                target: n.target,
-                html: (n.html ?? "").slice(0, 240),
-                failureSummary: (n.failureSummary ?? "").slice(0, 400),
-              })),
-              nodeCount: v.nodes.length,
-            })),
-            passes: run.passes.length,
-            incomplete: run.incomplete.map((v) => v.id),
-          };
-        },
-        [TAGS, buildRuleOptions()],
-      );
-
-      const pageViolations = results.violations.filter((v) => v.nodeCount > 0);
-
-      // axe-core 4.10.2 has NO rule for a visible focus indicator
-      // (verified: its 104 rules include none matching /focus|outline/).
-      // SC 2.4.7 Focus Visible is therefore checked here, separately.
-      //
-      // The check walks every focusable element, focuses it, and asks
-      // whether the element itself paints an outline or a box-shadow.
-      // `:focus-visible` is honoured, so a mouse click on a control does
-      // not count as a failure — only a keyboard-reachable control with
-      // no indicator does.
-      const focusFailures = await page.evaluate(() => {
-        const SEL = [
-          "a[href]",
-          "button:not([disabled])",
-          "input:not([disabled]):not([type=hidden])",
-          "select:not([disabled])",
-          "textarea:not([disabled])",
-          '[tabindex]:not([tabindex="-1"])',
-        ].join(",");
-        const bad = [];
-        for (const el of Array.from(document.querySelectorAll(SEL))) {
-          if (
-            el.offsetParent === null &&
-            getComputedStyle(el).position !== "fixed"
-          )
+        // Some pages fetch their content after hydration and only THEN
+        // have anything to audit -- the comparison page's verdict, its
+        // two dish columns and its diff lists are all rendered from an
+        // API response. A fixed wait is a race: on a slow runner the
+        // scan can land before the answer arrives, and an empty page
+        // passes the gate for the wrong reason.
+        //
+        // So when a target declares a `waitFor` selector, WAIT FOR IT.
+        // If it never appears, that is a FAILURE -- the page is broken
+        // and the gate must say so rather than report a clean scan of
+        // an empty document.
+        if (target.waitFor) {
+          try {
+            await page.waitForSelector(target.waitFor, { timeout: 20000 });
+          } catch {
+            console.error(
+              `  FAIL ${vp.name} ${target.path}: never rendered ${target.waitFor}`,
+            );
+            violationCount += 1;
             continue;
-          el.focus();
-          if (!el.matches(":focus-visible")) continue;
-          const cs = getComputedStyle(el);
-          const outlined =
-            cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0;
-          const shadowed = cs.boxShadow && cs.boxShadow !== "none";
-          if (outlined || shadowed) continue;
-          const r = el.getBoundingClientRect();
-          bad.push({
-            tag: el.tagName.toLowerCase(),
-            cls: el.getAttribute("class") || "",
-            id: el.id || "",
-            w: Math.round(r.width),
-            h: Math.round(r.height),
-            label: (
-              el.getAttribute("aria-label") ||
-              el.getAttribute("placeholder") ||
-              el.textContent ||
-              ""
+          }
+        }
+
+        // axe-core is injected into the page as a script tag, the way a
+        // real page-load audit does it. `addScriptTag` with a file:// URL
+        // is not supported, so the source is read and injected inline.
+        await page.addScriptTag({ content: axeSource });
+
+        const results = await page.evaluate(
+          async ([tags, rules]) => {
+            const axe = window.axe;
+            if (!axe) throw new Error("axe-core did not load");
+            const run = await axe.run(document, {
+              runOnly: { type: "tag", values: tags },
+              rules,
+            });
+            return {
+              violations: run.violations.map((v) => ({
+                id: v.id,
+                impact: v.impact,
+                help: v.help,
+                helpUrl: v.helpUrl,
+                tags: v.tags,
+                nodes: v.nodes.slice(0, 5).map((n) => ({
+                  target: n.target,
+                  html: (n.html ?? "").slice(0, 240),
+                  failureSummary: (n.failureSummary ?? "").slice(0, 400),
+                })),
+                nodeCount: v.nodes.length,
+              })),
+              passes: run.passes.length,
+              incomplete: run.incomplete.map((v) => v.id),
+            };
+          },
+          [TAGS, buildRuleOptions()],
+        );
+
+        const pageViolations = results.violations.filter(
+          (v) => v.nodeCount > 0,
+        );
+
+        // axe-core 4.10.2 has NO rule for a visible focus indicator
+        // (verified: its 104 rules include none matching /focus|outline/).
+        // SC 2.4.7 Focus Visible is therefore checked here, separately.
+        //
+        // The check walks every focusable element, focuses it, and asks
+        // whether the element itself paints an outline or a box-shadow.
+        // `:focus-visible` is honoured, so a mouse click on a control does
+        // not count as a failure — only a keyboard-reachable control with
+        // no indicator does.
+        const focusFailures = await page.evaluate(() => {
+          const SEL = [
+            "a[href]",
+            "button:not([disabled])",
+            "input:not([disabled]):not([type=hidden])",
+            "select:not([disabled])",
+            "textarea:not([disabled])",
+            '[tabindex]:not([tabindex="-1"])',
+          ].join(",");
+          const bad = [];
+          for (const el of Array.from(document.querySelectorAll(SEL))) {
+            if (
+              el.offsetParent === null &&
+              getComputedStyle(el).position !== "fixed"
             )
-              .trim()
-              .slice(0, 40),
-          });
-        }
-        return bad;
-      });
+              continue;
+            el.focus();
+            if (!el.matches(":focus-visible")) continue;
+            const cs = getComputedStyle(el);
+            const outlined =
+              cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0;
+            const shadowed = cs.boxShadow && cs.boxShadow !== "none";
+            if (outlined || shadowed) continue;
+            const r = el.getBoundingClientRect();
+            bad.push({
+              tag: el.tagName.toLowerCase(),
+              cls: el.getAttribute("class") || "",
+              id: el.id || "",
+              w: Math.round(r.width),
+              h: Math.round(r.height),
+              label: (
+                el.getAttribute("aria-label") ||
+                el.getAttribute("placeholder") ||
+                el.textContent ||
+                ""
+              )
+                .trim()
+                .slice(0, 40),
+            });
+          }
+          return bad;
+        });
 
-      if (focusFailures.length > 0) {
-        console.error(
-          `  VIOLATION ${vp.name} ${target.path} [focus-visible] (serious) x${focusFailures.length}\n` +
-            "      Elements that are keyboard-focusable but paint no focus indicator",
-        );
-        for (const f of focusFailures) {
-          const sel = `${f.tag}${f.id ? `#${f.id}` : ""}${f.cls ? `.${f.cls.split(/\s+/).join(".")}` : ""}`;
-          console.error(`      target: ${sel} (${f.w}x${f.h}) "${f.label}"`);
-        }
-        violationCount += 1;
-      }
-
-      const shot = join(OUTPUT_DIR, `${target.slug}-${vp.name}.png`);
-      await page.screenshot({ path: shot });
-
-      if (pageViolations.length === 0 && focusFailures.length === 0) {
-        console.log(
-          `  ok   ${vp.name} ${target.path} (${results.passes} rules passed)`,
-        );
-      } else {
-        for (const v of pageViolations) {
+        if (focusFailures.length > 0) {
           console.error(
-            `  VIOLATION ${vp.name} ${target.path} [${v.id}] (${v.impact}) x${v.nodeCount}\n` +
-              `      ${v.help}\n` +
-              v.nodes
-                .map(
-                  (n) =>
-                    `      target: ${JSON.stringify(n.target)}\n        ${n.html}`,
-                )
-                .join("\n"),
+            `  VIOLATION ${vp.name} ${target.path} [focus-visible] (serious) x${focusFailures.length}\n` +
+              "      Elements that are keyboard-focusable but paint no focus indicator",
           );
+          for (const f of focusFailures) {
+            const sel = `${f.tag}${f.id ? `#${f.id}` : ""}${f.cls ? `.${f.cls.split(/\s+/).join(".")}` : ""}`;
+            console.error(`      target: ${sel} (${f.w}x${f.h}) "${f.label}"`);
+          }
+          violationCount += 1;
         }
-        violationCount += pageViolations.length;
+
+        const shot = join(OUTPUT_DIR, `${target.slug}-${vp.name}.png`);
+        await page.screenshot({ path: shot });
+
+        if (pageViolations.length === 0 && focusFailures.length === 0) {
+          console.log(
+            `  ok   ${vp.name} ${target.path} (${results.passes} rules passed)`,
+          );
+        } else {
+          for (const v of pageViolations) {
+            console.error(
+              `  VIOLATION ${vp.name} ${target.path} [${v.id}] (${v.impact}) x${v.nodeCount}\n` +
+                `      ${v.help}\n` +
+                v.nodes
+                  .map(
+                    (n) =>
+                      `      target: ${JSON.stringify(n.target)}\n        ${n.html}`,
+                  )
+                  .join("\n"),
+            );
+          }
+          violationCount += pageViolations.length;
+        }
+
+        report.push({
+          viewport: vp.name,
+          path: target.path,
+          violations: pageViolations,
+          focusFailures,
+          passes: results.passes,
+          incomplete: results.incomplete,
+          screenshot: shot,
+        });
       }
-
-      report.push({
-        viewport: vp.name,
-        path: target.path,
-        violations: pageViolations,
-        focusFailures,
-        passes: results.passes,
-        incomplete: results.incomplete,
-        screenshot: shot,
-      });
+      await ctx.close();
     }
-    await ctx.close();
-  }
 
-  await browser.close();
-  if (server) server.close();
-  // The mock API is the gate's own child process: stop it, so the gate
-  // leaves nothing running behind it.
-  if (mock) mock.stop();
-
-  await writeFile(
-    join(OUTPUT_DIR, "report.json"),
-    JSON.stringify({ base: origin, report, violationCount }, null, 2),
-  );
-
-  // A rule excluded without a reason is a silent regression: the next
-  // person to read this file cannot tell why the rule was dropped.
-  const unreasoned = Object.entries(RULE_EXCLUSIONS).filter(
-    ([, reason]) => !reason?.trim(),
-  );
-  if (unreasoned.length > 0) {
-    console.error(
-      `axe gate: ${unreasoned.length} rule exclusion(s) have no reason: ` +
-        unreasoned.map(([id]) => id).join(", "),
+    await writeFile(
+      join(OUTPUT_DIR, "report.json"),
+      JSON.stringify({ base: origin, report, violationCount }, null, 2),
     );
-    violationCount += unreasoned.length;
-  }
 
-  if (violationCount > 0) {
-    console.error(`\naxe gate: FAILED — ${violationCount} violation group(s).`);
-    console.error(`  report: ${join(OUTPUT_DIR, "report.json")}`);
-    process.exit(1);
+    // A rule excluded without a reason is a silent regression: the next
+    // person to read this file cannot tell why the rule was dropped.
+    const unreasoned = Object.entries(RULE_EXCLUSIONS).filter(
+      ([, reason]) => !reason?.trim(),
+    );
+    if (unreasoned.length > 0) {
+      console.error(
+        `axe gate: ${unreasoned.length} rule exclusion(s) have no reason: ` +
+          unreasoned.map(([id]) => id).join(", "),
+      );
+      violationCount += unreasoned.length;
+    }
+
+    if (violationCount > 0) {
+      console.error(
+        `\naxe gate: FAILED — ${violationCount} violation group(s).`,
+      );
+      console.error(`  report: ${join(OUTPUT_DIR, "report.json")}`);
+      // Do NOT exit here. `process.exit()` skips the finally block, and
+      // the finally block is the teardown. The exit code is set here
+      // and the process ends after the finally has run.
+      process.exitCode = 1;
+    } else {
+      console.log(
+        `\naxe gate: PASSED — 0 violations across ${PATHS.length} pages x ${VIEWPORTS.length} viewports.`,
+      );
+      console.log(`  report: ${join(OUTPUT_DIR, "report.json")}`);
+    }
+  } finally {
+    // THE TEARDOWN. It runs on the happy path AND on the crash path.
+    //
+    // The order matters: the browser first (it is talking to the
+    // mock), then the static server, then the mock -- and the mock's
+    // exit is WAITED FOR, because it holds a port until it actually
+    // dies. `child.kill()` sends a signal; it does not wait.
+    if (browser) {
+      try {
+        await browser.close();
+      } catch (err) {
+        // A browser that will not close must not stop the rest of the
+        // teardown. Say so, and carry on.
+        console.error(
+          `axe gate: the browser did not close cleanly: ${err.message}`,
+        );
+      }
+    }
+    if (server) server.close();
+    // The mock API is the gate's own child process: stop it, so the
+    // gate leaves nothing running behind it.
+    if (mock) {
+      try {
+        await mock.waitForExit();
+      } catch (err) {
+        console.error(
+          `axe gate: the mock API did not stop cleanly: ${err.message}`,
+        );
+      }
+    }
   }
-  console.log(
-    `\naxe gate: PASSED — 0 violations across ${PATHS.length} pages x ${VIEWPORTS.length} viewports.`,
-  );
-  console.log(`  report: ${join(OUTPUT_DIR, "report.json")}`);
 }
 
 main().catch((err) => {
