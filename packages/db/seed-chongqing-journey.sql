@@ -140,6 +140,47 @@ BEGIN
        AND sequence = 3
        AND title = 'The wharf pots of the late Qing'
      LIMIT 1;
+
+    -- THE EDITORIAL QUEUE ROW.
+    --
+    -- A journey beat names a place, and 'Chongqing wharves' is not a
+    -- `geo_entities` row, so no association covers it. Migration 0039
+    -- queues every such place for a reviewer -- and 0039 runs BEFORE
+    -- this fixture, so it cannot queue a beat that does not exist yet.
+    -- The pho fixture does not need this: its beats come from
+    -- `packages/db/seed-journey.sql`, which runs before 0039.
+    --
+    -- Without the queue row, `scripts/test_atlas_backfill.sql` fails
+    -- with "a journey place that produced no association is NOT in the
+    -- editorial queue -- a silent drop". A fixture that trips the
+    -- guard is a fixture in the wrong place.
+    IF chq_beat IS NOT NULL THEN
+      INSERT INTO editorial_review_queue (
+        category, subject_type, subject_id, subject_value, reason, detail
+      )
+      SELECT
+        'journey_place_without_association',
+        'dish',
+        chq_id,
+        b.place_name,
+        'This dish''s journey names a place that no association covers.',
+        jsonb_build_object(
+          'placeName', b.place_name,
+          'firstSequence', b.sequence,
+          'sequences', jsonb_build_array(b.sequence),
+          'journeyLabels', jsonb_build_array(b.label),
+          'resolvesToGeoEntity', false
+        )
+        FROM dish_journey_beats b
+       WHERE b.id = chq_beat
+        AND NOT EXISTS (
+          SELECT 1 FROM editorial_review_queue q
+           WHERE q.category = 'journey_place_without_association'
+             AND q.subject_id = chq_id
+             AND q.subject_value = b.place_name
+             AND q.status = 'open'
+        );
+    END IF;
   END IF;
 
   IF chq_beat IS NULL THEN

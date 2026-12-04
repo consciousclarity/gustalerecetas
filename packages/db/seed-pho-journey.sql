@@ -91,7 +91,7 @@ BEGIN
       'pho-vietnamese',
       'Phở',
       'A Vietnamese beef noodle soup.',
-      'CI fixture dish for the seeded journey beats that gus-250 clears.',
+      'CI fixture dish for the seeded journey beats that the reader-text migration clears.',
       'draft',
       'ci-fixture',
       'ci-fixture'

@@ -128,27 +128,6 @@ a27c1bc862f2cd93e5851bcaa891488d4a9037d9fe0acd003a3125c2eebd953a  dish_journey_m
 # the SQL declarations come first in this file, in file order.
 e78c4bfa153fd8142b2b638b035480afaea70a017cbbc4ffee49666cc9028f2d  dish_journey_beats -3
 
-# The Chongqing reader-text migration --
-# `db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql`.
-#
-# It removes the RESEARCH KEYS from one reader-facing scope_note. The
-# Chongqing pilot's beat 3 named the capture that carries each claim
-# as a bare key -- "(s23)", "(s09)", "s08". The intent was honest
-# attribution; the form was unreadable, because a reader has no way to
-# resolve a capture key. The fix keeps the attribution and loses only
-# the ids: the same three claims, each next to a source a reader can
-# look up.
-#
-# It UPDATES one row and inserts nothing, so the row COUNT does not
-# move: the declared delta is +0, which means "this table may not
-# change count". The count was MEASURED, not guessed: the migration
-# was applied to a copy of live on the dedicated test Postgres, and
-# the counts were read before and after. Every table was unchanged.
-#
-# It is a SQL declaration, not a bundle one, so it sits in this block --
-# the SQL declarations come first in this file, in file order.
-5c713008388fbb8e8c7e7817cc6c9b4637cc45fef019987bf5a89fa526b3c80d  dish_journey_beats +0
-
 # The Chongqing hot pot bundle -- the canonical bundle for the pilot
 # dish, and the first bundle to be applied through `scripts/gustale-import`.
 #
@@ -296,7 +275,7 @@ bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 sources 
 #   dish_dish_ingredient_categories       16 inserts
 #   dish_journey_beats                     6 inserts
 #   dish_journey_movements                 2 inserts
-#   sources                               13 inserts
+#   sources                               11 inserts
 #
 # The culture count is TEN and the venue count is SIX because those are
 # the reader-grade ceilings, and the research found more than that:
@@ -335,18 +314,11 @@ bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 sources 
 # rows (`bark-spices`, `seed-spices`, `fruit-spices`, `noodle`, `rice`,
 # `beef`) rather than by an invented slug.
 #
-# `sources` is THIRTEEN because the bundle declares only the sources its
+# `sources` is ELEVEN because the bundle declares only the sources its
 # shipped rows actually cite. The research read TWENTY-ONE sources; the
-# other eight either supported a claim that did not ship or supported
+# other ten either supported a claim that did not ship or supported
 # surplus material, and an uncited source would create a live row that
 # no page references.
-#
-# The thirteen are the eleven the bundle shipped first, plus two more
-# for the phở Bắc / phở Nam geography: the Tuổi Trẻ report of the
-# Michelin Guide's account of the two styles, and the Government
-# Newspaper's account of the Saigon shops, which is where the southern
-# condiment set and the permeable line between the two styles come
-# from.
 #
 # No translations in this bundle: the claims are written in their
 # source's own language.
@@ -368,11 +340,11 @@ bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 sources 
 # The migration's own count declaration is in the SQL block above, bound
 # to its own bytes -- the SQL declarations come first in this file, so
 # the migration's line cannot sit after the bundle lines.
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_culture_items +10 +0 +0
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_venues +6 +0 +0
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_lineages +0 +0 +1
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_ingredients +6 +0 +0
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_dish_ingredient_categories +16 +0 +0
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_journey_beats +6 +0 +0
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_journey_movements +2 +0 +0
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 sources +13 +0 +0
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_culture_items +10 +0 +0
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_venues +6 +0 +0
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_lineages +0 +0 +1
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_ingredients +6 +0 +0
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_dish_ingredient_categories +16 +0 +0
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_journey_beats +6 +0 +0
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_journey_movements +2 +0 +0
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d sources +11 +0 +0
