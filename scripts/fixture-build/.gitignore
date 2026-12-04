@@ -8,3 +8,8 @@ public/
 dist/
 node_modules/
 .astro/
+
+# The node_modules here is a SYMLINK to the site's, and a symlink is
+# not a directory -- so `node_modules/` above does not match it, and
+# git would offer to track the link itself.
+node_modules
