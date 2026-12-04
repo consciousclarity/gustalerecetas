@@ -128,6 +128,27 @@ a27c1bc862f2cd93e5851bcaa891488d4a9037d9fe0acd003a3125c2eebd953a  dish_journey_m
 # the SQL declarations come first in this file, in file order.
 e78c4bfa153fd8142b2b638b035480afaea70a017cbbc4ffee49666cc9028f2d  dish_journey_beats -3
 
+# The Chongqing reader-text migration --
+# `db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql`.
+#
+# It removes the RESEARCH KEYS from one reader-facing scope_note. The
+# Chongqing pilot's beat 3 named the capture that carries each claim
+# as a bare key -- "(s23)", "(s09)", "s08". The intent was honest
+# attribution; the form was unreadable, because a reader has no way to
+# resolve a capture key. The fix keeps the attribution and loses only
+# the ids: the same three claims, each next to a source a reader can
+# look up.
+#
+# It UPDATES one row and inserts nothing, so the row COUNT does not
+# move: the declared delta is +0, which means "this table may not
+# change count". The count was MEASURED, not guessed: the migration
+# was applied to a copy of live on the dedicated test Postgres, and
+# the counts were read before and after. Every table was unchanged.
+#
+# It is a SQL declaration, not a bundle one, so it sits in this block --
+# the SQL declarations come first in this file, in file order.
+5c713008388fbb8e8c7e7817cc6c9b4637cc45fef019987bf5a89fa526b3c80d  dish_journey_beats +0
+
 # The Chongqing hot pot bundle -- the canonical bundle for the pilot
 # dish, and the first bundle to be applied through `scripts/gustale-import`.
 #

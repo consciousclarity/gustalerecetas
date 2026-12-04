@@ -2332,6 +2332,13 @@ jobs:
             exit 1
           fi
 
+      - name: Remove the research keys from the Chongqing pilot's scope note
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql 2>&1 | tee /tmp/mgus251.log
+          bash scripts/check-ci-markers.sh "the Chongqing pilot's scope note" "GUS251_SCOPE_NOTE_PROOFS" /tmp/mgus251.log
+
       # ── 0073: the bundle ledger ───────────────────────────────────────
       #
       # `public.gus_bundles_applied` is the audit trail of DISH DEPTH

@@ -863,6 +863,52 @@ if ! grep -qE 'GUS250_PROOFS: [1-9][0-9]* passed' "$LOG"; then
 fi
 grep -E 'GUS250_PROOFS' "$LOG" | tail -1 || true
 
+# gus-251 removes the RESEARCH KEYS from one reader-facing scope_note.
+#
+# gus-248 wrote the Chongqing pilot's journey beats, and beat 3's
+# scope_note named the capture that carries each claim as a bare key --
+# "(s23)", "(s09)", "s08". The intent was honest attribution; the form
+# was unreadable, because a reader has no way to resolve a capture key.
+#
+# The site's own reader-text guard (scripts/lib/bundle_reader_text.py)
+# refuses a research key in any reader-facing field. It is wired into
+# the DEPTH-BUNDLE path; the pilot's beats came through the MIGRATION
+# path, which has no such guard. So one row reached production carrying
+# the furniture. It is the only such row in the live database.
+#
+# The fix keeps the attribution and loses only the ids: the same three
+# claims, each next to a source a reader can look up.
+#
+# It comes after gus-248, because it UPDATES a row gus-248 wrote.
+#
+# On this FIXTURE it does nothing, and says so, for the same reason: the
+# dish is not there.
+step "the Chongqing pilot's scope note"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql" > /tmp/repro_gus251.log 2>&1 \
+  || { echo "  FAILED: gus-251"; grep -E 'ERROR' /tmp/repro_gus251.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the Chongqing pilot's scope note" "GUS251_SCOPE_NOTE_PROOFS" /tmp/repro_gus251.log \
+  || { echo "  FAILED: the gus-251 marker check"; fail=1; }
+grep -E 'GUS251_SCOPE_NOTE_PROOFS' /tmp/repro_gus251.log | tail -1 || true
+
+# The READER-TEXT LEAK GATE.
+#
+# The reader-text guard (scripts/lib/bundle_reader_text.py) is wired
+# into the DEPTH-BUNDLE path. The MIGRATION path had no guard, so a
+# migration could write reader prose carrying a bare capture key and
+# nothing would stop it. That is exactly what happened: gus-248 wrote
+# the Chongqing pilot's beat 3 scope_note with "(s23)", "(s09)" and
+# "s08" in it. gus-251 fixed that row; this gate stops the next one.
+#
+# It runs AFTER the migrations, because the migrations are what write
+# the reader-facing rows.
+step "the reader-text leak gate"
+python3 scripts/check-reader-text-leaks.py --container "$CONTAINER" --database "$DB" \
+  > /tmp/repro_reader_text_leaks.log 2>&1 \
+  || { echo "  FAILED: the reader-text leak gate"; tail -12 /tmp/repro_reader_text_leaks.log; fail=1; }
+bash scripts/check-ci-markers.sh "the reader-text leak gate" "GUS_READER_TEXT_LEAK_PROOFS" /tmp/repro_reader_text_leaks.log \
+  || { echo "  FAILED: the reader-text leak gate marker check"; fail=1; }
+grep -E 'GUS_READER_TEXT_LEAK_PROOFS' /tmp/repro_reader_text_leaks.log | tail -1 || true
+
 # The BUNDLE LEDGER: public.gus_bundles_applied, the audit trail of the
 # DISH DEPTH BUNDLES that scripts/gustale-import applies as one
 # transaction.
