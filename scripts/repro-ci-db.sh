@@ -883,6 +883,15 @@ grep -E 'GUS250_PROOFS' "$LOG" | tail -1 || true
 #
 # On this FIXTURE it does nothing, and says so, for the same reason: the
 # dish is not there.
+# The Chongqing journey fixture -- the research-KEYED beat that gus-251
+# rewrites. The CI database is a FIXTURE of 25 dishes and
+# 'chongqing-hot-pot' is not among them, so without this the migration
+# would find no dish, report "skipped cleanly", and the marker check
+# would ACCEPT that line -- it only rejects a NON-ZERO failed count.
+step "the Chongqing journey fixture"
+run_pg -f - < "$(dirname "$0")/../packages/db/seed-chongqing-journey.sql" > /dev/null 2>&1 \
+  || { echo "  FAILED: seed-chongqing-journey"; fail=1; }
+
 step "the Chongqing pilot's scope note"
 run_pg -f - < "$(dirname "$0")/../db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql" > /tmp/repro_gus251.log 2>&1 \
   || { echo "  FAILED: gus-251"; grep -E 'ERROR' /tmp/repro_gus251.log | head -8; fail=1; }

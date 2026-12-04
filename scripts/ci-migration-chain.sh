@@ -1548,6 +1548,17 @@ if ! grep -qE 'GUS250_PROOFS: [1-9][0-9]* passed' "$LOG"; then
 fi
 grep -E 'GUS250_PROOFS' "$LOG" | tail -1 || true
 
+# The Chongqing journey fixture -- the research-KEYED beat that gus-251
+# rewrites. The CI database is a FIXTURE of 25 dishes and
+# 'chongqing-hot-pot' is not among them, so without this the migration
+# would find no dish, report "skipped cleanly", and
+# `scripts/check-ci-markers.sh` would ACCEPT that line -- it only rejects
+# a NON-ZERO failed count. The run would be GREEN while the rewrite
+# went untested.
+echo "--- the Chongqing journey fixture"
+run_pg -f - < packages/db/seed-chongqing-journey.sql >/dev/null 2>&1 || { echo "FAILED: seed-chongqing-journey"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
 echo "--- the Chongqing pilot's scope note"
 run_pg -f - < "$MIGRATION_GUS251" >/tmp/mgus251.log 2>&1 || { echo "FAILED: gus-251"; grep -E 'ERROR|NOTICE' /tmp/mgus251.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
