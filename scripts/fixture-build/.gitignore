@@ -1,0 +1,6 @@
+# This project is STAGED by scripts/hermes/fixture-build.sh from
+# the site's own source, and its output is a build artefact.
+src/
+public/
+dist/
+node_modules/
