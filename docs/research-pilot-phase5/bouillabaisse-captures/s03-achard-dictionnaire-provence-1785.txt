@@ -1,0 +1,13 @@
+# SOURCE: Dictionnaire de la Provence et du Comté-Venaissin, tome premier, contenant le Vocabulaire françois-provençal (1785) — entry "BOUILHe-Baisse"
+# URL: https://archive.org/details/dictionnairedel01achgoog
+# PUBLISHER: Claude-François Achard; text digitised by Google Books and held by the Internet Archive
+# LANGUAGE: fr
+# SOURCE_CLASS: S2
+# CAPTURED: 2026-12-04
+
+---
+
+Bouilhc - Bai£b , terme de pêcheur , forte de ragoût qui confifte à faire bouillir du poiflbn dans featt dé la mer. Von dit bouilhe - baifjo , parce ijue dès que le pot bout ,..on le tiftt* du - feu ^ oti rabaîffe.
+
+
+CAPTURE NOTE: This is the 1785 printed entry for the word, transcribed from the Internet Archive's DjVu OCR of the Google Books scan of Achard's Dictionnaire de la Provence et du Comté-Venaissin, tome premier (Vocabulaire françois-provençal), 1785 — the running head at the foot of the entry reads "BOU 109", i.e. the entry stands at pp. 108–109. The only operations applied are the removal of the printed page number and the rejoining of words split across the line ends; the OCR's own misreadings are left as the OCR gives them, and are the principal reason this text is hard to read. They are: "Bouilhc" for "Bouille"; "Bai£b" for "Baisse" (the long-s and the ligature); "forte" for "sorte"; "confifte" for "consiste"; "poiflbn" for "poisson"; "featt" for "l'eau"; "dé la mer" for "de la mer"; "Von dit" for "On dit"; "baifjo" for "baisso"; "ijue" for "que"; "tifft*" for "tire"; "oti" for "et"; "rabaîffe" for "rabaisse". The reading the entry conveys is: "Bouille-Baisse, terme de pêcheur, sorte de ragoût qui consiste à faire bouillir du poisson dans l'eau de la mer. On dit bouilhe-baisso, parce que dès que le pot bout, on le tire du feu, et on rabaisse." The DjVu text file was downloaded from https://archive.org/stream/dictionnairedel01achgoog/dictionnairedel01achgoog_djvu.txt and the entry located by string search; the string "bouillabaisse" does not occur in the OCR of this volume. The page image itself was not separately retrieved, so the OCR form above is the only form of this entry obtained.

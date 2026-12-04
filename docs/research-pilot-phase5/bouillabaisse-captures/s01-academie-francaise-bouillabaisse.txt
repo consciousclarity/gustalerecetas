@@ -1,0 +1,17 @@
+# SOURCE: bouillabaisse | Dictionnaire de l'Académie française | 9e édition
+# URL: https://www.dictionnaire-academie.fr/article/A9B1728
+# PUBLISHER: Académie française
+# LANGUAGE: fr
+# SOURCE_CLASS: S1
+# CAPTURED: 2026-12-04
+
+---
+
+## BOUILLABAISSE
+
+nom féminin
+Étymologie : xixe siècle, bouille baïsse, masculin. Emprunté du provençalboui-abaisso, « bous et abaisse ».
+
+Marque de domaine : cuisine.Mets provençal composé de poissons de roche tels que rougets, rascasses, etc., cuits dans de l’eau ou du vin blanc, et relevé d’huile d’olive, de tomate, d’épices et d’aromates.La bouillabaisse est souvent présentée avec des croûtons et une sauce aillée, appelée rouille, qu’on peut y diluer.
+
+CAPTURE NOTE: The Académie française's own entry for the word, retrieved verbatim from the ninth edition of its dictionary. The page's breadcrumb, the "VOISINAGE ALPHABÉTIQUE" cross-reference list, the "HISTOIRE DU MOT" edition links, the navigation prompt and the site furniture have been omitted; the headword, the etymology line and the definition are the dictionary's own.

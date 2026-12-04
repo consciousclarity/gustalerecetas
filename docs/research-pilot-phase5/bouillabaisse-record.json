@@ -1,0 +1,379 @@
+{
+  "schema_version": "atlas-1.0",
+  "kind": "dish",
+  "slug": "bouillabaisse",
+  "locale": "en",
+  "content_type": "dish",
+  "sources": [
+    {
+      "key": "s06-marseille-tourisme-zoom-vraie-bouillabaisse",
+      "id": "eb264927-4363-5588-bae4-97268162d1e2",
+      "title": "Tout ce que vous devez savoir sur la Bouillabaisse (la vraie !)",
+      "url": "https://marseilletourisme.fr/en/blog/zoom-on/vraie-bouillabaisse-marseille/",
+      "year": null,
+      "language": "fr",
+      "source_class": "S1"
+    },
+    {
+      "key": "s07-marseille-tourisme-zoom-histoire-bouillabaisse",
+      "id": "ffbe9708-ccf9-5f5e-bea2-afe9028dc6bd",
+      "title": "La bouillabaisse de Marseille",
+      "url": "https://www.marseilletourisme.fr/fr/blog/zoom-sur/la-bouillabaisse-de-marseille",
+      "year": null,
+      "language": "fr",
+      "source_class": "S1"
+    },
+    {
+      "key": "s17-marignane-carnet-bouil-a-baisse-1789",
+      "id": "7305988c-7769-5b85-b785-7293b53316be",
+      "title": "Carnet du patrimoine : la bouillabaisse — un « bouil-à baisse » pour les fêtes de Notre-Dame",
+      "url": "https://www.tourisme-marignane.com/app/uploads/marignane/2022/06/carnet-gourmand-01-bouillabaisse.pdf",
+      "year": 2019,
+      "language": "fr",
+      "source_class": "S1"
+    },
+    {
+      "key": "s03-achard-dictionnaire-provence-1785",
+      "id": "9a37344c-4333-5207-8418-7059e3f59d52",
+      "title": "Dictionnaire de la Provence et du Comté-Venaissin, tome I (1785), entry « BOUILHe-Baisse »",
+      "url": "https://archive.org/details/dictionnairedel01achgoog",
+      "year": 1785,
+      "language": "fr",
+      "source_class": "S2"
+    },
+    {
+      "key": "s04-rebol-cuisiniere-provencale-1900",
+      "id": "044c0835-1126-5e4d-b989-46760e757d7a",
+      "title": "La cuisinière Provençale, 3e éd. (1900), recipes 40–44",
+      "url": "https://archive.org/stream/CuisiniereProvencaleReboul1900",
+      "year": 1900,
+      "language": "fr",
+      "source_class": "S2"
+    },
+    {
+      "key": "s19-ina-bouillabaisse-gault-millau-1967",
+      "id": "bb8663b6-3bb0-59b2-85fa-9bf4b9e7d5dd",
+      "title": "La bouillabaisse, l’émission de télévision — 1967",
+      "url": "https://www.ina.fr/ina-eclaire-actu/video/caf9405560201/bouillabaisse",
+      "year": 1967,
+      "language": "fr",
+      "source_class": "S2"
+    },
+    {
+      "key": "s16-rtl-recette-bouillabaisse-calanque-bleue",
+      "id": "96f72dd6-4bc2-5bdd-a9ca-387dfce4aac2",
+      "title": "La recette de la bouillabaisse, façon « La Calanque Bleue »",
+      "url": "https://www.rtl.fr/actu/food/recette-de-la-bouillabaisse-facon-la-calanque-bleue-7900236853",
+      "year": 2021,
+      "language": "fr",
+      "source_class": "S3"
+    },
+    {
+      "key": "s25-actu-fr-charte-bouillabaisse-gallignali",
+      "id": "49a78188-17ad-53d2-aa4e-e6127ea074e1",
+      "title": "Marseille. Pourquoi la vraie bouillabaisse est si chère",
+      "url": "https://actu.fr/provence-alpes-cote-d-azur/marseille_13055/marseille-pourquoi-la-vraie-bouillabaisse-est-si-chere_58940360.html",
+      "year": null,
+      "language": "fr",
+      "source_class": "S3"
+    },
+    {
+      "key": "s13-miramar-charte-bouillabaisse",
+      "id": "6ece187c-13a5-5a80-85e1-398bdc1d73ad",
+      "title": "La Bouillabaisse — La Charte",
+      "url": "https://lemiramar.fr/la-bouillabaisse/",
+      "year": null,
+      "language": "fr",
+      "source_class": "S4"
+    },
+    {
+      "key": "s14-gault-millau-bouillabaisse-marseille",
+      "id": "1e2caf41-8049-595f-8208-c4a0e7b6f802",
+      "title": "Where can you eat a good bouillabaisse in Marseille?",
+      "url": "https://fr.gaultmillau.com/en/news/ou-manger-une-bonne-bouillabaisse-a-marseille",
+      "year": 2026,
+      "language": "en",
+      "source_class": "S4"
+    },
+    {
+      "key": "s15-michelin-bouillabaisse-ludovic-turac",
+      "id": "c5b32628-fdf1-5310-9e8b-4e61fd2a122d",
+      "title": "La bouillabaisse vue par Ludovic Turac",
+      "url": "https://guide.michelin.com/fr/fr/article/dining-in/la-bouillabaisse-vue-par-ludovic-turac",
+      "year": null,
+      "language": "fr",
+      "source_class": "S4"
+    },
+    {
+      "key": "s22-grand-bar-des-goudes-bouillabaisse",
+      "id": "fbb6c454-f260-590c-9954-0263cf661e35",
+      "title": "L'Esplaï du Grand Bar des Goudes",
+      "url": "https://www.grandbardesgoudes.com/",
+      "year": null,
+      "language": "fr",
+      "source_class": "S4"
+    }
+  ],
+  "statements": [],
+  "intro": [
+    {
+      "key": "i1",
+      "text": "The fisherfolk's saying gave the dish its name: when the pot boils, lower the heat.",
+      "source_ids": [
+        "eb264927-4363-5588-bae4-97268162d1e2"
+      ],
+      "claims": [],
+      "specific": true
+    },
+    {
+      "key": "i2",
+      "text": "The broth is brought to a hard boil for ten minutes, and the fish goes in at the five-minute mark.",
+      "source_ids": [
+        "044c0835-1126-5e4d-b989-46760e757d7a"
+      ],
+      "claims": [],
+      "specific": true
+    },
+    {
+      "key": "i3",
+      "text": "The oil is not a flavouring; it is what makes the broth a sauce.",
+      "source_ids": [
+        "044c0835-1126-5e4d-b989-46760e757d7a"
+      ],
+      "claims": [],
+      "specific": true
+    }
+  ],
+  "about": [
+    {
+      "key": "a1",
+      "text": "Two cloves of garlic and two Spanish red peppers are pounded fine, a walnut of bread soaked and squeezed out is worked in, and the paste is loosened with olive oil and a little of the bouillabaisse itself. It reaches the table in a sauce boat at the same moment as the fish.",
+      "source_ids": [
+        "044c0835-1126-5e4d-b989-46760e757d7a"
+      ],
+      "claims": [],
+      "specific": true
+    },
+    {
+      "key": "a2",
+      "text": "The cold cure is the longest step in the method and the one that cannot be hurried: the fish is marinated in a cold saffron stock for twelve hours, using conger, weever with its dorsal bones, rascasse, red gurnard and a John Dory.",
+      "source_ids": [
+        "96f72dd6-4bc2-5bdd-a9ca-387dfce4aac2"
+      ],
+      "claims": [],
+      "specific": true
+    },
+    {
+      "key": "a3",
+      "text": "The charter leaves the service to the restaurateur's judgement — the fish and the broth may be served in two dishes and mixed at the table, or served apart — but the filleting is not optional. The Guardian's own visit saw the bowl of raw fish paraded before the cooked one.",
+      "source_ids": [
+        "6ece187c-13a5-5a80-85e1-398bdc1d73ad"
+      ],
+      "claims": [],
+      "specific": true
+    },
+    {
+      "key": "a4",
+      "text": "At the edge of the water the fishermen heated a cauldron of sea water and threw in everything at the bottom of their basket: unsold fish, crushed and bruised. The broth was eaten with croûtons rubbed with garlic, and the fish separately with rouille or aïoli.",
+      "source_ids": [
+        "ffbe9708-ccf9-5f5e-bea2-afe9028dc6bd"
+      ],
+      "claims": [],
+      "specific": true
+    },
+    {
+      "key": "a5",
+      "text": "Reboul's list divides the catch into two groups. Firm — lobster, rascasse, live crab, conger, monkfish, crabs — goes into the pot first. Tender — sea wolf, gurnard, John Dory, whiting — follows after the boiling has begun. The charter's own list runs to the same set, from rascasse and monkfish to langoustine.",
+      "source_ids": [
+        "044c0835-1126-5e4d-b989-46760e757d7a"
+      ],
+      "claims": [],
+      "specific": true
+    },
+    {
+      "key": "a6",
+      "text": "The charter of the bouillabaisse fixes the dish: the fish, the broth, the saffron, the oil and the rule that the fish is filleted at the table. Its signatories treat it as binding — and a restaurant that claims to make a bouillabaisse is judged against it. The year is disputed: one account dates the charter to 1979, five to 1980.",
+      "source_ids": [
+        "6ece187c-13a5-5a80-85e1-398bdc1d73ad"
+      ],
+      "claims": [],
+      "specific": true
+    },
+    {
+      "key": "a7",
+      "text": "A charter signatory puts a floor under the dish for a reason: with the price of fish rising, and the spices and the service on top, a bouillabaisse at twenty or thirty euros does not exist. It is a practitioner's judgment about price rather than an objective threshold, and it is reported here as such.",
+      "source_ids": [
+        "49a78188-17ad-53d2-aa4e-e6127ea074e1"
+      ],
+      "claims": [],
+      "specific": true
+    }
+  ],
+  "names": [
+    {
+      "name": "Bouillabaisse",
+      "locale": "en"
+    }
+  ],
+  "places": [
+    {
+      "key": "pl-le-miramar",
+      "relationship_type": "associated_with",
+      "entity_kind": "place",
+      "entity": "12 quai du Port, 13002 Marseille",
+      "explanation": "On the Vieux Port, and a charter signatory",
+      "source_ids": [
+        "1e2caf41-8049-595f-8208-c4a0e7b6f802"
+      ],
+      "specific": true
+    },
+    {
+      "key": "pl-chez-fonfon",
+      "relationship_type": "associated_with",
+      "entity_kind": "place",
+      "entity": "140 rue du vallon des Auffes, 13007 Marseille",
+      "explanation": "Four generations, and a charter signatory",
+      "source_ids": [
+        "1e2caf41-8049-595f-8208-c4a0e7b6f802"
+      ],
+      "specific": true
+    },
+    {
+      "key": "pl-le-rhul",
+      "relationship_type": "associated_with",
+      "entity_kind": "place",
+      "entity": "269 Corniche Président John Fitzgerald Kennedy, 13007 Marseille",
+      "explanation": "A charter signatory, run by a founder's granddaughter",
+      "source_ids": [
+        "49a78188-17ad-53d2-aa4e-e6127ea074e1"
+      ],
+      "specific": true
+    },
+    {
+      "key": "pl-chez-michel",
+      "relationship_type": "associated_with",
+      "entity_kind": "place",
+      "entity": "Across from Catalans Beach, Marseille",
+      "explanation": "A charter signatory, serving since 1946",
+      "source_ids": [
+        "49a78188-17ad-53d2-aa4e-e6127ea074e1"
+      ],
+      "specific": true
+    },
+    {
+      "key": "pl-grand-bar-des-goudes",
+      "relationship_type": "associated_with",
+      "entity_kind": "place",
+      "entity": "29 avenue Désiré Pellaprat, 13008 Marseille",
+      "explanation": "On the water at the Goudes since 1920",
+      "source_ids": [
+        "fbb6c454-f260-590c-9954-0263cf661e35"
+      ],
+      "specific": true
+    },
+    {
+      "key": "pl-une-table-au-sud",
+      "relationship_type": "associated_with",
+      "entity_kind": "place",
+      "entity": "On the quays of the Vieux Port, Marseille",
+      "explanation": "One Michelin star on the Vieux Port",
+      "source_ids": [
+        "c5b32628-fdf1-5310-9e8b-4e61fd2a122d"
+      ],
+      "specific": true
+    }
+  ],
+  "history": {
+    "chapters": [
+      {
+        "key": "ch-marseille-1785-dictionary",
+        "title": "Achard's dictionary of Provence gives the name its first printed form",
+        "label": "The word enters print",
+        "scope_note": "Achard's Dictionnaire de la Provence gives the dish its first printed form. The entry treats it as a regional term for a boiled fish pot rather than as a Marseille speciality, and records the Provençal form alongside the French one. The capture is an optical-character reading of the 1785 printing, so its misreadings are left uncorrected; a reader-facing claim rests on the wording the capture actually holds.",
+        "source_ids": [
+          "9a37344c-4333-5207-8418-7059e3f59d52"
+        ]
+      },
+      {
+        "key": "ch-marseille-1768-manuscript",
+        "title": "A recipe of 1768 survives in the printer's archives at Aix",
+        "label": "A manuscript recipe, never published",
+        "scope_note": "Two manuscript recipes of 1768 and 1809 survive in the archives of the maison David, printer to the King at Aix-en-Provence. They have never been published. A recipe that opens in 1768 would precede Achard's dictionary by seventeen years, which is why the printed attestation and the manuscript tradition are reported as two different things rather than as one date.",
+        "source_ids": [
+          "7305988c-7769-5b85-b785-7293b53316be"
+        ]
+      },
+      {
+        "key": "ch-marseille-1900-reboul",
+        "title": "Reboul's 1900 recipe fixes the ten-minute boil and the oil",
+        "label": "The method is written down",
+        "scope_note": "Reboul's La cuisinière Provençale is the earliest full recipe the research found: it names the fish, splits them by firmness, times the boil, and explains why the oil is in the pot. The capture is an optical-character reading of the 1900 printing.",
+        "source_ids": [
+          "044c0835-1126-5e4d-b989-46760e757d7a"
+        ]
+      },
+      {
+        "key": "ch-marseille-1920-goudes",
+        "title": "A fishing tavern opens at the last village of fishermen on the calanque road",
+        "label": "The Goudes opens by the water",
+        "scope_note": "The Goudes was the last fishing village of Marseille, at the entrance to the calanques, and the tavern opened there in 1920. Its own account of why the bouillabaisse must be ordered a day ahead is a practical one: the rock fish are landed the same morning, and the pot needs the fish it will actually cook.",
+        "source_ids": [
+          "fbb6c454-f260-590c-9954-0263cf661e35"
+        ]
+      },
+      {
+        "key": "ch-marseille-1967-broadcast",
+        "title": "A 1967 broadcast takes the bouillabaisse out of the port and into the national imagination",
+        "label": "The dish on television",
+        "scope_note": "The INA archive holds a 1967 television broadcast on the bouillabaisse. Its significance is chronological rather than culinary: it marks the point at which a fisherfolk's pot had become something a national audience was shown.",
+        "source_ids": [
+          "bb8663b6-3bb0-59b2-85fa-9bf4b9e7d5dd"
+        ]
+      },
+      {
+        "key": "ch-marseille-1980-charter",
+        "title": "Seventeen restaurateurs fix the dish in a contract they keep",
+        "label": "The charter is signed",
+        "scope_note": "The charter was signed by seventeen restaurateurs from Marseille, Cassis and Martigues, and its signatories treat it as binding: it commits them to serve a dish matching the tradition, and it is the instrument against which a restaurant claiming to make a bouillabaisse is judged. The year is disputed — one account dates it to 1979, five to 1980 — and the disagreement is itself recorded rather than resolved.",
+        "source_ids": [
+          "49a78188-17ad-53d2-aa4e-e6127ea074e1"
+        ]
+      },
+      {
+        "key": "ch-marseille-2026-world-champion",
+        "title": "The Goudes takes the world championship after the French title of 2025",
+        "label": "A world title on the Corniche",
+        "scope_note": "Benjamin Mathieu of the Goudes won the French championship in December 2025 at Sausset-les-Pins, and the world title followed in 2026. The championship is the dish's modern competitive form: a fixed recipe judged against other versions of it, which is a different order of thing from the charter, which fixes the dish instead of ranking the cooks.",
+        "source_ids": [
+          "fbb6c454-f260-590c-9954-0263cf661e35"
+        ]
+      }
+    ],
+    "movements": [
+      {
+        "key": "mv-move-dictionary-to-recipe",
+        "label": "The manuscript recipe becomes a printed one",
+        "source_ids": [
+          "7305988c-7769-5b85-b785-7293b53316be"
+        ]
+      },
+      {
+        "key": "mv-move-recipe-to-charter",
+        "label": "A household method becomes a contract the signatories keep",
+        "source_ids": [
+          "49a78188-17ad-53d2-aa4e-e6127ea074e1"
+        ]
+      },
+      {
+        "key": "mv-move-charter-to-championship",
+        "label": "The charter's fixed dish becomes a competition",
+        "source_ids": [
+          "fbb6c454-f260-590c-9954-0263cf661e35"
+        ]
+      }
+    ]
+  },
+  "connections": [],
+  "variants": [],
+  "facts": []
+}

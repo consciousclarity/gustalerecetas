@@ -1,0 +1,549 @@
+# ── bouillabaisse ────────────────────────────────────────────
+#
+# The live bouillabaisse row is a catalogue entry: a name, a one-line
+# description and nothing else. This bundle adds the researched depth —
+# the kitchen and table practices of Marseille, six houses that still
+# cook it, the ingredients and their kinds, and a dated journey from
+# the fishermen's cauldron at the water's edge to the charter and the
+# world championship.
+#
+# The name's origin is left contested, and so is the fish. The earliest
+# PRINTED attestation is Achard's dictionary of 1785, but manuscript
+# recipes of 1768 and 1804 survive in the archives of the maison David,
+# printer to the King at Aix-en-Provence — and they have never been
+# published. The charter's own year is disputed too: 1979 in one
+# account, 1980 in five.
+#
+# Sources are declared once, in tier order. Locators quote the captures.
+
+format_version: 1
+bundle_key: bouillabaisse.depth
+dish:
+  slug: bouillabaisse
+  name: Bouillabaisse
+
+sources:
+  - key: s06-marseille-tourisme-zoom-vraie-bouillabaisse
+    id: eb264927-4363-5588-bae4-97268162d1e2
+    source_type: web
+    title: "Tout ce que vous devez savoir sur la Bouillabaisse (la vraie !)"
+    url: "https://marseilletourisme.fr/en/blog/zoom-on/vraie-bouillabaisse-marseille/"
+    language: fr
+    citation_text: "[s06-marseille-tourisme-zoom-vraie-bouillabaisse] Tout ce que vous devez savoir sur la Bouillabaisse (la vraie !)"
+    source_class: S1
+  - key: s07-marseille-tourisme-zoom-histoire-bouillabaisse
+    id: ffbe9708-ccf9-5f5e-bea2-afe9028dc6bd
+    source_type: web
+    title: "La bouillabaisse de Marseille"
+    url: "https://www.marseilletourisme.fr/fr/blog/zoom-sur/la-bouillabaisse-de-marseille"
+    language: fr
+    citation_text: "[s07-marseille-tourisme-zoom-histoire-bouillabaisse] La bouillabaisse de Marseille"
+    source_class: S1
+  - key: s17-marignane-carnet-bouil-a-baisse-1789
+    id: 7305988c-7769-5b85-b785-7293b53316be
+    source_type: web
+    title: "Carnet du patrimoine : la bouillabaisse — un « bouil-à baisse » pour les fêtes de Notre-Dame"
+    url: "https://www.tourisme-marignane.com/app/uploads/marignane/2022/06/carnet-gourmand-01-bouillabaisse.pdf"
+    year: 2019
+    language: fr
+    citation_text: "[s17-marignane-carnet-bouil-a-baisse-1789] Carnet du patrimoine : la bouillabaisse — un « bouil-à baisse » pour les fêtes de Notre-Dame"
+    source_class: S1
+  - key: s03-achard-dictionnaire-provence-1785
+    id: 9a37344c-4333-5207-8418-7059e3f59d52
+    source_type: web
+    title: "Dictionnaire de la Provence et du Comté-Venaissin, tome I (1785), entry « BOUILHe-Baisse »"
+    url: "https://archive.org/details/dictionnairedel01achgoog"
+    year: 1785
+    language: fr
+    citation_text: "[s03-achard-dictionnaire-provence-1785] Dictionnaire de la Provence et du Comté-Venaissin, tome I (1785), entry « BOUILHe-Baisse »"
+    source_class: S2
+  - key: s04-rebol-cuisiniere-provencale-1900
+    id: 044c0835-1126-5e4d-b989-46760e757d7a
+    source_type: web
+    title: "La cuisinière Provençale, 3e éd. (1900), recipes 40–44"
+    url: "https://archive.org/stream/CuisiniereProvencaleReboul1900"
+    year: 1900
+    language: fr
+    citation_text: "[s04-rebol-cuisiniere-provencale-1900] La cuisinière Provençale, 3e éd. (1900), recipes 40–44"
+    source_class: S2
+  - key: s19-ina-bouillabaisse-gault-millau-1967
+    id: bb8663b6-3bb0-59b2-85fa-9bf4b9e7d5dd
+    source_type: web
+    title: "La bouillabaisse, l’émission de télévision — 1967"
+    url: "https://www.ina.fr/ina-eclaire-actu/video/caf9405560201/bouillabaisse"
+    year: 1967
+    language: fr
+    citation_text: "[s19-ina-bouillabaisse-gault-millau-1967] La bouillabaisse, l’émission de télévision — 1967"
+    source_class: S2
+  - key: s16-rtl-recette-bouillabaisse-calanque-bleue
+    id: 96f72dd6-4bc2-5bdd-a9ca-387dfce4aac2
+    source_type: web
+    title: "La recette de la bouillabaisse, façon « La Calanque Bleue »"
+    url: "https://www.rtl.fr/actu/food/recette-de-la-bouillabaisse-facon-la-calanque-bleue-7900236853"
+    year: 2021
+    language: fr
+    citation_text: "[s16-rtl-recette-bouillabaisse-calanque-bleue] La recette de la bouillabaisse, façon « La Calanque Bleue »"
+    source_class: S3
+  - key: s25-actu-fr-charte-bouillabaisse-gallignali
+    id: 49a78188-17ad-53d2-aa4e-e6127ea074e1
+    source_type: web
+    title: "Marseille. Pourquoi la vraie bouillabaisse est si chère"
+    url: "https://actu.fr/provence-alpes-cote-d-azur/marseille_13055/marseille-pourquoi-la-vraie-bouillabaisse-est-si-chere_58940360.html"
+    language: fr
+    citation_text: "[s25-actu-fr-charte-bouillabaisse-gallignali] Marseille. Pourquoi la vraie bouillabaisse est si chère"
+    source_class: S3
+  - key: s13-miramar-charte-bouillabaisse
+    id: 6ece187c-13a5-5a80-85e1-398bdc1d73ad
+    source_type: web
+    title: "La Bouillabaisse — La Charte"
+    url: "https://lemiramar.fr/la-bouillabaisse/"
+    language: fr
+    citation_text: "[s13-miramar-charte-bouillabaisse] La Bouillabaisse — La Charte"
+    source_class: S4
+  - key: s14-gault-millau-bouillabaisse-marseille
+    id: 1e2caf41-8049-595f-8208-c4a0e7b6f802
+    source_type: web
+    title: "Where can you eat a good bouillabaisse in Marseille?"
+    url: "https://fr.gaultmillau.com/en/news/ou-manger-une-bonne-bouillabaisse-a-marseille"
+    year: 2026
+    language: en
+    citation_text: "[s14-gault-millau-bouillabaisse-marseille] Where can you eat a good bouillabaisse in Marseille?"
+    source_class: S4
+  - key: s15-michelin-bouillabaisse-ludovic-turac
+    id: c5b32628-fdf1-5310-9e8b-4e61fd2a122d
+    source_type: web
+    title: "La bouillabaisse vue par Ludovic Turac"
+    url: "https://guide.michelin.com/fr/fr/article/dining-in/la-bouillabaisse-vue-par-ludovic-turac"
+    language: fr
+    citation_text: "[s15-michelin-bouillabaisse-ludovic-turac] La bouillabaisse vue par Ludovic Turac"
+    source_class: S4
+  - key: s22-grand-bar-des-goudes-bouillabaisse
+    id: fbb6c454-f260-590c-9954-0263cf661e35
+    source_type: web
+    title: "L'Esplaï du Grand Bar des Goudes"
+    url: "https://www.grandbardesgoudes.com/"
+    language: fr
+    citation_text: "[s22-grand-bar-des-goudes-bouillabaisse] L'Esplaï du Grand Bar des Goudes"
+    source_class: S4
+culture_items:
+  - key: bouillabaisse-the-sanjanen-saying
+    kind: naming
+    place_label: "Saint-Jean, Marseille"
+    label: "The fisherfolk's saying gave the dish its name: when the pot boils, lower the heat."
+    scope_note: "The fishermen of Saint-Jean spoke the Sanjanen dialect, and their saying is the most direct account of where the word comes from. It names the method rather than the soup: the fire is dropped when the liquid boils."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s06-marseille-tourisme-zoom-vraie-bouillabaisse
+    locator: "« Doou beou que bouie, abaisso ! ». Quand la marmite bout, baisse le feu ! Cette façon de faire a donné le nom au plat"
+    source_language: fr
+  - key: bouillabaisse-the-ten-minute-roll
+    kind: making
+    place_label: "Marseille"
+    label: "The broth is brought to a hard boil for ten minutes, and the fish goes in at the five-minute mark."
+    scope_note: "Reboul's 1900 recipe puts the pan half in the fire and half surrounded by flames, and adds the tender fish only after five minutes of boiling. The heat is what makes the oil emulsify with the broth, which is what gives the soup its body."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s04-rebol-cuisiniere-provencale-1900
+    locator: "faites partir le liquide en ébullition à feu très vif. La casserole doit entrer à moitié dans le fourneau, c'est-à-dire qu'elle doit être à moitié environnée de flammes. Après 5 minutes d'ébullition, ajoutez le poisson tendre"
+    source_language: fr
+  - key: bouillabaisse-the-oil-emulsifies
+    kind: making
+    place_label: "Marseille"
+    label: "The oil is not a flavouring; it is what makes the broth a sauce."
+    scope_note: "Reboul pours in half a glass of oil, and his reason is mechanical rather than culinary: the oil amalgamates with the broth and gives a perfectly bound juice. National Geographic records the dispute over this plainly — one camp says never put oil in a bouillabaisse because it destroys the fish, the other says the emulsion is an essential stage."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s04-rebol-cuisiniere-provencale-1900
+    locator: "par ce fait, l'amalgame de l'huile avec le bouillon a lieu et donne un jus parfaitement lié"
+    source_language: fr
+  - key: bouillabaisse-the-rouille-in-the-mortar
+    kind: making
+    place_label: "Marseille"
+    label: "The rouille is pounded in a mortar, and thinned with the broth it will accompany."
+    scope_note: "Two cloves of garlic and two Spanish red peppers are pounded fine, a walnut of bread soaked and squeezed out is worked in, and the paste is loosened with olive oil and a little of the bouillabaisse itself. It reaches the table in a sauce boat at the same moment as the fish."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s04-rebol-cuisiniere-provencale-1900
+    locator: "Pilez finement au mortier 2 pousses d’ail et 2 piments routes d’Kspagne ; ajoutez gros comme une noix de mie de pain trempée et exprimée ensuite; le tout bien broyé, ajoutez 2 cuillerées d’huile d’olive, et délayez cette piommade avec 2 décilitres environ du bouillon de la bouillabaisse."
+    source_language: fr
+  - key: bouillabaisse-the-twelve-hour-cure
+    kind: making
+    place_label: "Sausset-les-Pins"
+    label: "The fish is left twelve hours in a cold saffron broth before it is cooked."
+    scope_note: "The cold cure is the longest step in the method and the one that cannot be hurried: the fish is marinated in a cold saffron stock for twelve hours, using conger, weever with its dorsal bones, rascasse, red gurnard and a John Dory."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s16-rtl-recette-bouillabaisse-calanque-bleue
+    locator: "Laissez mariner les poissons 12h dans un bouillon froid à base de safran. Les 5 poissons à avoir : congre, vive avec ses arrêtes dorsales, rascasse, rouget grondin (que l'on appelle ici la galinette) et un St Pierre."
+    source_language: fr
+  - key: bouillabaisse-the-fish-is-filleted-at-the-table
+    kind: serving
+    place_label: "Marseille"
+    label: "One rule is obligatory: the fish is filleted in front of the diners."
+    scope_note: "The charter leaves the service to the restaurateur's judgement — the fish and the broth may be served in two dishes and mixed at the table, or served apart — but the filleting is not optional. The Guardian's own visit saw the bowl of raw fish paraded before the cooked one."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s13-miramar-charte-bouillabaisse
+    locator: "une règle obligatoire est le découpage du poisson devant les convives"
+    source_language: fr
+  - key: bouillabaisse-the-cauldron-at-the-water-edge
+    kind: making
+    place_label: "Marseille"
+    label: "It began at the water's edge, in a cauldron of sea water."
+    scope_note: "At the edge of the water the fishermen heated a cauldron of sea water and threw in everything at the bottom of their basket: unsold fish, crushed and bruised. The broth was eaten with croûtons rubbed with garlic, and the fish separately with rouille or aïoli."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s07-marseille-tourisme-zoom-histoire-bouillabaisse
+    locator: "Au bord de l’eau, ils faisaient chauffer un chaudron rempli d’eau de mer dans lequel ils jetaient tout ce qui se trouvait au fond de leur panier : poissons invendus, écrasés, abîmés … Le bouillon ainsi obtenu était consommé accompagné de croutons frottés à l’ail. Le poisson était mangé séparément avec la rouille ou bien de l’aïoli."
+    source_language: fr
+  - key: bouillabaisse-the-rope-fish-split-by-firmness
+    kind: making
+    place_label: "Marseille"
+    label: "The fish is split by firmness, not by species: the firm ones go in first, the tender ones five minutes later."
+    scope_note: "Reboul's list divides the catch into two groups. Firm — lobster, rascasse, live crab, conger, monkfish, crabs — goes into the pot first. Tender — sea wolf, gurnard, John Dory, whiting — follows after the boiling has begun. The charter's own list runs to the same set, from rascasse and monkfish to langoustine."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s04-rebol-cuisiniere-provencale-1900
+    locator: "sur l'un le poisson ferme : langouste, rascasse, vive, grondin, fiélas, baudroie, crabes ; sur l'autre, le poisson tendre : loup, roucaou, saint-pierre, merlan"
+    source_language: fr
+  - key: bouillabaisse-the-charter-of-1980
+    kind: community_account
+    place_label: "Marseille"
+    label: "The name was written into a charter, and the charter is a contract its signatories keep."
+    scope_note: "The charter of the bouillabaisse fixes the dish: the fish, the broth, the saffron, the oil and the rule that the fish is filleted at the table. Its signatories treat it as binding — and a restaurant that claims to make a bouillabaisse is judged against it. The year is disputed: one account dates the charter to 1979, five to 1980."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s13-miramar-charte-bouillabaisse
+    locator: "Cependant, la Bouillabaisse, spécialité marseillaise par excellence, comporte des ingrédients bien précis qu’il importe d’utiliser, si l’on veut respecter la tradition et ne pas tromper le client."
+    source_language: fr
+  - key: bouillabaisse-the-price-of-the-saffron
+    kind: community_account
+    place_label: "Marseille"
+    label: "The saffron alone costs thirty to forty-five thousand euros the kilogramme."
+    scope_note: "A charter signatory puts a floor under the dish for a reason: with the price of fish rising, and the spices and the service on top, a bouillabaisse at twenty or thirty euros does not exist. It is a practitioner's judgment about price rather than an objective threshold, and it is reported here as such."
+    evidence_kind: reported_account
+    confidence: likely
+    source: s25-actu-fr-charte-bouillabaisse-gallignali
+    locator: "coûte entre** 30 000€** et **45 000€** le kilo"
+    source_language: fr
+
+venues:
+  - key: bouillabaisse-le-miramar
+    name: "Le Miramar"
+    place_label: "12 quai du Port, 13002 Marseille"
+    role: long_standing
+    years_label: "On the Vieux Port, and a charter signatory"
+    source: s14-gault-millau-bouillabaisse-marseille
+    locator: "Chef Christian Buffa is none other than the vice president of the Bouillabaisse Charter"
+  - key: bouillabaisse-chez-fonfon
+    name: "Chez Fonfon"
+    place_label: "140 rue du vallon des Auffes, 13007 Marseille"
+    role: long_standing
+    years_label: "Four generations, and a charter signatory"
+    source: s14-gault-millau-bouillabaisse-marseille
+    locator: "the family recipe passed down by Alphonse Mounier has remained unchanged since the restaurant opened"
+  - key: bouillabaisse-le-rhul
+    name: "Le Rhul"
+    place_label: "269 Corniche Président John Fitzgerald Kennedy, 13007 Marseille"
+    role: long_standing
+    years_label: "A charter signatory, run by a founder's granddaughter"
+    source: s25-actu-fr-charte-bouillabaisse-gallignali
+    locator: "« Aujourd’hui, les anciens restaurants ont été rachetés et les **jeunes cuisiniers** veulent faire leurs propres recettes »"
+  - key: bouillabaisse-chez-michel
+    name: "Chez Michel"
+    place_label: "Across from Catalans Beach, Marseille"
+    role: long_standing
+    years_label: "A charter signatory, serving since 1946"
+    source: s25-actu-fr-charte-bouillabaisse-gallignali
+    locator: "Aujourd’hui, « Chez Michel » du côté des Catalans, « Chez Fonfon » aux Vallon des Auffes, ou « Le Rhul », sur la Corniche Kennedy, font partie des derniers signataires"
+  - key: bouillabaisse-grand-bar-des-goudes
+    name: "L'Esplaï du Grand Bar des Goudes"
+    place_label: "29 avenue Désiré Pellaprat, 13008 Marseille"
+    role: long_standing
+    years_label: "On the water at the Goudes since 1920"
+    source: s22-grand-bar-des-goudes-bouillabaisse
+    locator: "Le restaurant a ouvert en 1920 ; la famille l’a repris en 2000."
+  - key: bouillabaisse-une-table-au-sud
+    name: "Une Table, au Sud"
+    place_label: "On the quays of the Vieux Port, Marseille"
+    role: long_standing
+    years_label: "One Michelin star on the Vieux Port"
+    source: s15-michelin-bouillabaisse-ludovic-turac
+    locator: "Installé au cœur de Marseille, le chef profite de la position phare de son restaurant étoilé Une Table, au Sud, sur les quais du Vieux Port"
+
+# ── the journey ──────────────────────────────────────────
+journey_beats:
+  - key: bouillabaisse-marseille-1785-dictionary
+    place_name: "Marseille"
+    lat: 43.2965
+    lng: 5.3698
+    year_approx: 1785
+    label: "The word enters print"
+    title: "Achard's dictionary of Provence gives the name its first printed form"
+    confidence: documented
+    source: s03-achard-dictionnaire-provence-1785
+    locator: "terme de pêcheur , forte de ragoût qui confifte à faire bouillir du poiflbn dans featt dé la mer."
+    date_precision: exact
+    date_label: "1785"
+    evidence_kind: primary_record
+    place_role: attestation
+    scope_note: "Achard's Dictionnaire de la Provence gives the dish its first printed form. The entry treats it as a regional term for a boiled fish pot rather than as a Marseille speciality, and records the Provençal form alongside the French one. The capture is an optical-character reading of the 1785 printing, so its misreadings are left uncorrected; a reader-facing claim rests on the wording the capture actually holds."
+  - key: bouillabaisse-marseille-1768-manuscript
+    place_name: "Marseille"
+    lat: 43.2965
+    lng: 5.3698
+    year_approx: 1768
+    label: "A manuscript recipe, never published"
+    title: "A recipe of 1768 survives in the printer's archives at Aix"
+    confidence: likely
+    source: s17-marignane-carnet-bouil-a-baisse-1789
+    locator: "Seul connaisseur du plus ancien manuscrit"
+    date_precision: exact
+    date_label: "1768"
+    evidence_kind: archival_record
+    place_role: attestation
+    scope_note: "Two manuscript recipes of 1768 and 1809 survive in the archives of the maison David, printer to the King at Aix-en-Provence. They have never been published. A recipe that opens in 1768 would precede Achard's dictionary by seventeen years, which is why the printed attestation and the manuscript tradition are reported as two different things rather than as one date."
+  - key: bouillabaisse-marseille-1900-reboul
+    place_name: "Marseille"
+    lat: 43.2965
+    lng: 5.3698
+    year_approx: 1900
+    label: "The method is written down"
+    title: "Reboul's 1900 recipe fixes the ten-minute boil and the oil"
+    confidence: documented
+    source: s04-rebol-cuisiniere-provencale-1900
+    locator: "faites partir le liquide en ébullition à feu très vif"
+    date_precision: exact
+    date_label: "1900"
+    evidence_kind: primary_record
+    place_role: preparation_context
+    scope_note: "Reboul's La cuisinière Provençale is the earliest full recipe the research found: it names the fish, splits them by firmness, times the boil, and explains why the oil is in the pot. The capture is an optical-character reading of the 1900 printing."
+  - key: bouillabaisse-marseille-1920-goudes
+    place_name: "Marseille"
+    lat: 43.2965
+    lng: 5.3698
+    year_approx: 1920
+    label: "The Goudes opens by the water"
+    title: "A fishing tavern opens at the last village of fishermen on the calanque road"
+    confidence: likely
+    source: s22-grand-bar-des-goudes-bouillabaisse
+    locator: "Le restaurant a ouvert en 1920 ; la famille l’a repris en 2000."
+    date_precision: exact
+    date_label: "1920"
+    evidence_kind: reported_account
+    place_role: preparation_context
+    scope_note: "The Goudes was the last fishing village of Marseille, at the entrance to the calanques, and the tavern opened there in 1920. Its own account of why the bouillabaisse must be ordered a day ahead is a practical one: the rock fish are landed the same morning, and the pot needs the fish it will actually cook."
+  - key: bouillabaisse-marseille-1967-broadcast
+    place_name: "Marseille"
+    lat: 43.2965
+    lng: 5.3698
+    year_approx: 1967
+    label: "The dish on television"
+    title: "A 1967 broadcast takes the bouillabaisse out of the port and into the national imagination"
+    confidence: likely
+    source: s19-ina-bouillabaisse-gault-millau-1967
+    locator: "1967"
+    date_precision: exact
+    date_label: "1967"
+    evidence_kind: primary_record
+    place_role: preparation_context
+    scope_note: "The INA archive holds a 1967 television broadcast on the bouillabaisse. Its significance is chronological rather than culinary: it marks the point at which a fisherfolk's pot had become something a national audience was shown."
+  - key: bouillabaisse-marseille-1980-charter
+    place_name: "Marseille"
+    lat: 43.2965
+    lng: 5.3698
+    year_approx: 1980
+    label: "The charter is signed"
+    title: "Seventeen restaurateurs fix the dish in a contract they keep"
+    confidence: documented
+    source: s25-actu-fr-charte-bouillabaisse-gallignali
+    locator: "Dès sa mise en œuvre, elle est signée par **17** restaurateurs de Marseille, Cassis et Martigues"
+    date_precision: exact
+    date_label: "1980"
+    evidence_kind: primary_record
+    place_role: attestation
+    scope_note: "The charter was signed by seventeen restaurateurs from Marseille, Cassis and Martigues, and its signatories treat it as binding: it commits them to serve a dish matching the tradition, and it is the instrument against which a restaurant claiming to make a bouillabaisse is judged. The year is disputed — one account dates it to 1979, five to 1980 — and the disagreement is itself recorded rather than resolved."
+  - key: bouillabaisse-marseille-2026-world-champion
+    place_name: "Marseille"
+    lat: 43.2965
+    lng: 5.3698
+    year_approx: 2026
+    label: "A world title on the Corniche"
+    title: "The Goudes takes the world championship after the French title of 2025"
+    confidence: documented
+    source: s22-grand-bar-des-goudes-bouillabaisse
+    locator: "En décembre 2025, le chef Benjamin Mathieu remporte le Championnat de France de la Bouillabaisse à Sausset-les-Pins. Le titre mondial suit en 2026."
+    date_precision: exact
+    date_label: "2026"
+    evidence_kind: reported_account
+    place_role: preparation_context
+    scope_note: "Benjamin Mathieu of the Goudes won the French championship in December 2025 at Sausset-les-Pins, and the world title followed in 2026. The championship is the dish's modern competitive form: a fixed recipe judged against other versions of it, which is a different order of thing from the charter, which fixes the dish instead of ranking the cooks."
+
+# ── the lineages ─────────────────────────────────────────
+lineages:
+  - key: bouillabaisse-preserved-fish
+    lineage: preserved-fish
+    role: cousin
+    confidence_level: possible
+    sort_order: 1
+    changed_elements:
+      - "ingredient"
+    explanation: "The lineage is uncertain, and it is recorded as a cousin rather than a parent. The fish of a bouillabaisse is not preserved: the rock fish go into the pot fresh, and the lineage slug is used here for the older Mediterranean practice of cooking fish down hard with aromatics to keep it, which is the family the dish sits closest to. The Guardian's report places a Greek fish stew, kakavia, as the probable ancestor, baked in an earthenware pot and brought to Marseille with the Phocaean Greeks. That is an account rather than a demonstrated descent, so the connection is filed as possible and as a cousin."
+
+# ── the ingredients ──────────────────────────────────────
+ingredients:
+  - key: bouillabaisse-saffron
+    ingredient: saffron
+    position: 1
+    is_optional: false
+    preparation_note: "Two doses of saffron go into the broth and a little more into the rouille. A charter signatory puts the price at thirty to forty-five thousand euros the kilogramme."
+  - key: bouillabaisse-olive-oil
+    ingredient: olive-oil
+    position: 2
+    is_optional: false
+    preparation_note: "Olive oil is poured in, and it is the emulsification with the broth that gives the soup its body. The charter also calls for a little pastis in the pot at the last moment."
+  - key: bouillabaisse-garlic
+    ingredient: garlic
+    position: 3
+    is_optional: false
+    preparation_note: "Garlic is crushed into the rouille and rubbed on the croûtons."
+  - key: bouillabaisse-onion
+    ingredient: onion
+    position: 4
+    is_optional: false
+    preparation_note: "Onions are sliced and sweeted with the garlic before the fish goes in."
+  - key: bouillabaisse-tomato
+    ingredient: tomato
+    position: 5
+    is_optional: false
+    preparation_note: "Fresh tomatoes are cut into quarters and cooked in the base, with a spoon of concentrate."
+  - key: bouillabaisse-parsley
+    ingredient: parsley
+    position: 6
+    is_optional: false
+    preparation_note: "Parsley is in the aromatics, and the charter's list names it among the required ingredients."
+  - key: bouillabaisse-bay-leaf
+    ingredient: bay-leaf
+    position: 7
+    is_optional: true
+    preparation_note: "Bay is not in the charter's list. It appears in the modern house recipes, so it is listed here as optional."
+  - key: bouillabaisse-black-pepper
+    ingredient: black-pepper
+    position: 8
+    is_optional: true
+    preparation_note: "Pepper is in the charter's list, but a good deal of it is ground into the fish paste."
+  - key: bouillabaisse-table-salt
+    ingredient: table-salt
+    position: 9
+    is_optional: true
+    preparation_note: "The pot is salted before the fish goes in, which is a technique rather than a quantity."
+  - key: bouillabaisse-whole-egg
+    ingredient: whole-egg
+    position: 10
+    is_optional: true
+    preparation_note: "Three egg yolks mount the rouille as though it were an aioli. The eggs are optional in the sense that a rouille can be made without them."
+
+# ── the ingredient categories ────────────────────────────
+ingredient_categories:
+  - key: bouillabaisse-cat-marine-fish
+    category: marine-fish
+    provenance: description-derived
+    status: active
+  - key: bouillabaisse-cat-seafood
+    category: seafood
+    provenance: description-derived
+    status: active
+  - key: bouillabaisse-cat-shrimp
+    category: shrimp
+    provenance: description-derived
+    status: active
+  - key: bouillabaisse-cat-shellfish
+    category: shellfish
+    provenance: description-derived
+    status: active
+  - key: bouillabaisse-cat-fish
+    category: fish
+    provenance: description-derived
+    status: active
+  - key: bouillabaisse-cat-stock
+    category: stock
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-broth
+    category: savoury
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-oil
+    category: oil
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-allium
+    category: allium
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-garlic-and-similar
+    category: garlic-and-similar
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-spice
+    category: spice
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-seed-spices
+    category: seed-spices
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-aromatic-herbs
+    category: aromatic-herbs
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-herb
+    category: herb
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-citrus
+    category: citrus
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-sauce
+    category: sauce
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-bread
+    category: bread
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-leavened-bread-and-similar
+    category: leavened-bread-and-similar
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-vinegar
+    category: vinegar
+    provenance: preparation
+    status: active
+  - key: bouillabaisse-cat-processed-tomato-products
+    category: processed-tomato-products
+    provenance: preparation
+    status: active
+
+# ── the movements between the beats ──────────────────────
+journey_movements:
+  - key: bouillabaisse-move-dictionary-to-recipe
+    from: bouillabaisse-marseille-1768-manuscript
+    to: bouillabaisse-marseille-1900-reboul
+    label: "The manuscript recipe becomes a printed one"
+    confidence: documented
+    source: s17-marignane-carnet-bouil-a-baisse-1789
+  - key: bouillabaisse-move-recipe-to-charter
+    from: bouillabaisse-marseille-1900-reboul
+    to: bouillabaisse-marseille-1980-charter
+    label: "A household method becomes a contract the signatories keep"
+    confidence: likely
+    source: s25-actu-fr-charte-bouillabaisse-gallignali
+  - key: bouillabaisse-move-charter-to-championship
+    from: bouillabaisse-marseille-1980-charter
+    to: bouillabaisse-marseille-2026-world-champion
+    label: "The charter's fixed dish becomes a competition"
+    confidence: documented
+    source: s22-grand-bar-des-goudes-bouillabaisse
+
