@@ -811,6 +811,24 @@ bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PR
   || { echo "  FAILED: the gus-249 marker check"; fail=1; }
 grep -E 'GUS249_PLACE_PROOFS' /tmp/repro_gus249.log | tail -1 || true
 
+# The SEEDED pho journey beats. The seed gave `pho-vietnamese` three
+# unsourced Wikipedia summaries; the researched bundle carries six dated,
+# sourced beats. The importer refuses a bundle that deletes a row, and it
+# cannot match the seeded rows (a bundle beat's id is derived; the
+# seeded rows carry random ids), so the migration clears them and the
+# bundle writes the researched ones.
+#
+# The delete predicate is a PROPERTY -- the beat carries no locator and
+# no title -- never an id, so it does the same work on every copy of
+# live. A bundle-written beat always carries a locator, so the
+# predicate can never touch one.
+step "the seeded pho journey beats"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-250-pho-vietnamese-seeded-journey-beats.sql" > /tmp/repro_gus250.log 2>&1 \
+  || { echo "  FAILED: gus-250"; grep -E 'ERROR' /tmp/repro_gus250.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the seeded pho journey beats" "GUS250_PROOFS" /tmp/repro_gus250.log \
+  || { echo "  FAILED: the gus-250 marker check"; fail=1; }
+grep -E 'GUS250_PROOFS' /tmp/repro_gus250.log | tail -1 || true
+
 # The BUNDLE LEDGER: public.gus_bundles_applied, the audit trail of the
 # DISH DEPTH BUNDLES that scripts/gustale-import applies as one
 # transaction.

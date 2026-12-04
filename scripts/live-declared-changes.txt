@@ -244,3 +244,89 @@ bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 dish_dis
 bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 dish_journey_beats +4 +0 +0
 bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 dish_journey_movements +2 +0 +0
 bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 sources +11 +0 +0
+
+#
+# The pho bundle. Dish #4, and the first one whose research is in
+# VIETNAMESE rather than English, Malay or Indonesian.
+#
+# The counts are what the bundle ships:
+#
+#   dish_culture_items                    10 inserts
+#   dish_venues                            6 inserts
+#   dish_lineages                          1 insert
+#   dish_ingredients                       6 inserts
+#   dish_dish_ingredient_categories       16 inserts
+#   dish_journey_beats                     6 inserts
+#   dish_journey_movements                 2 inserts
+#   sources                               11 inserts
+#
+# The culture count is TEN and the venue count is SIX because those are
+# the reader-grade ceilings, and the research found more than that:
+# the venue list alone had several documented alternatives that did not
+# earn their place. The surplus stays committed beside the bundle at
+# docs/research-pilot-phase5/, and every drop carries its reason in the
+# research notes.
+#
+# `dish_lineages` is ONE because the platform has exactly one lineage
+# slug that applies to pho: `noodle-soup`. It is an UPDATE, not an
+# insert -- the live row already carries a `noodle-soup` lineage whose
+# explanation asserted the Chinese-noodle origin as `documented`. The
+# bundle replaces that explanation with one that names the four rival
+# accounts and picks none of them, and drops the confidence to
+# `possible` with the role `uncertain`.
+#
+# That is the whole point of the bundle: the live explanation over
+# claimed. The origin of the name pho is contested between a Cantonese
+# beef-noodle dish, a French pot-au-feu, a folk Vietnamese beef dish
+# and a nineteenth-century Hanoi street-vendor origin, and the
+# researched verdict is that none of them is closed.
+#
+# `dish_journey_beats` is SIX and `dish_journey_movements` is TWO. The
+# live row already carries three generic beats ("Phở emerges in the
+# early 20th century around Hanoi", "After partition, southern phở
+# grows sweeter", "Refugee communities after 1975") with no source and
+# no date precision. The bundle's beats replace them with dated,
+# sourced beats that follow the evidence: 1907, 1912-1915, the 1930s,
+# 1954, 1975, and the 2024 heritage listing.
+#
+# `dish_ingredients` is SIX and `dish_dish_ingredient_categories` is
+# SIXTEEN. Every slug was RESOLVED against the live vocabulary. Pho's
+# defining materials -- star anise, ginger, the rice noodles
+# themselves, the beef cuts -- have no ingredient row in the platform's
+# catalogue, so they are carried in the prose and by their CATEGORY
+# rows (`bark-spices`, `seed-spices`, `fruit-spices`, `noodle`, `rice`,
+# `beef`) rather than by an invented slug.
+#
+# `sources` is ELEVEN because the bundle declares only the sources its
+# shipped rows actually cite. The research read TWENTY-ONE sources; the
+# other ten either supported a claim that did not ship or supported
+# surplus material, and an uncited source would create a live row that
+# no page references.
+#
+# No translations in this bundle: the claims are written in their
+# source's own language.
+#
+# No deletes. One update -- the lineage explanation -- is declared as an
+# UPDATE (`+0 +0 +1`), because `dish_lineages` keys on
+# `(dish_id, lineage_id)`: the row already exists on live and the bundle
+# revises its managed columns, so the row count does not change.
+#
+# The three SEEDED beats are cleared by the migration
+# `db/migrations/gus-250-pho-vietnamese-seeded-journey-beats.sql`, not
+# by this bundle. The importer refuses a bundle that deletes a row, and
+# it cannot match the seeded rows either: a bundle beat's id is DERIVED
+# (uuid5 over `journey-beat:<slug>:<key>`) while the seeded rows carry
+# RANDOM ids the seeder let Postgres generate. So the migration clears
+# them first, and the bundle's SIX beats land on an empty table. That is
+# why this bundle declares SIX inserts and ZERO deletes.
+#
+# The migration's own count declaration follows, bound to its own bytes.
+e78c4bfa153fd8142b2b638b035480afaea70a017cbbc4ffee49666cc9028f2d  dish_journey_beats -3
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_culture_items +10 +0 +0
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_venues +6 +0 +0
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_lineages +0 +0 +1
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_ingredients +6 +0 +0
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_dish_ingredient_categories +16 +0 +0
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_journey_beats +6 +0 +0
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d dish_journey_movements +2 +0 +0
+bundle:e637dcf188667dbf77a951a699e3c713accf37f2a9395a4da6860c4c9f764a4d sources +11 +0 +0

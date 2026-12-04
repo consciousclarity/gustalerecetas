@@ -1,0 +1,379 @@
+format_version: 1
+bundle_key: pho.depth
+dish:
+  slug: pho-vietnamese
+  name: Phở
+sources:
+  - key: s01-tuoitre-pho-viet-ky1-khoi-nguon-cua-pho
+    id: 8a96c576-f304-5bcd-baea-993b267a2d80
+    source_type: web
+    title: "Phở Việt - Kỳ 1: Khởi nguồn của phở"
+    url: https://tuoitre.vn/pho-viet-ky-1-khoi-nguon-cua-pho-20171208100925196.htm
+    year: 2017
+    language: vi
+    citation_text: "Tuổi Trẻ Online (báo Tuổi Trẻ) — Vietnamese national newspaper (English-language edition of the youth daily). Trịnh Quang Dũng. 08/12/2017 13:54 GMT+7."
+    source_class: S3
+  - key: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    id: 938da7ac-f7d5-5bf6-b77c-bd5625045e2b
+    source_type: web
+    title: "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online"
+    url: https://tuoitre.vn/pho-viet-ky-3-pho-hanh-phuong-nam-20171210115212598.htm
+    year: 2017
+    language: vi
+    citation_text: "Tuổi Trẻ Online (báo Tuổi Trẻ) — Vietnam's English-language daily youth newspaper; here the Vietnamese edition. Trịnh Quang Dũng. 10/12/2017 12:37 GMT+7."
+    source_class: S3
+  - key: s03-tuoitre-pho-viet-ky2-tu-pho-bo-den-pho-ga
+    id: c49f9fab-d70c-5318-bf9f-4834c2f91f02
+    source_type: web
+    title: "Phở Việt - Kỳ 2: Từ phở bò đến phở gà"
+    url: https://tuoitre.vn/pho-viet-ky-2-tu-pho-bo-den-pho-ga-20171209101144932.htm
+    year: 2017
+    language: vi
+    citation_text: "Tuổi Trẻ Online (báo Tuổi Trẻ) — Vietnamese national newspaper (English-language edition of the youth daily). Trịnh Quang Dũng. 09/12/2017 12:16 GMT+7."
+    source_class: S3
+  - key: s04-tuoitre-pho-viet-ky4-o-dau-co-nguoi-viet-o-do-co-pho
+    id: 8ed993d0-90ff-5e61-a324-2d57ac7d8952
+    source_type: web
+    title: "Phở Việt - Kỳ 4: Ở đâu có người Việt, ở đó có phở"
+    url: https://tuoitre.vn/pho-viet-ky-4-o-dau-co-nguoi-viet-o-do-co-pho-2017121109552972.htm
+    year: 2017
+    language: vi
+    citation_text: "Tuổi Trẻ Online (báo Tuổi Trẻ) — Vietnamese national newspaper (English-language edition of the youth daily). Trịnh Quang Dũng. 11/12/2017 10:20 GMT+7."
+    source_class: S3
+  - key: s05-chinhphu-pho-ha-noi-di-san-van-hoa-phi-vat-the-quoc-gia
+    id: fb4d25d7-2c2b-576b-b9cb-ee5b28adfed8
+    source_type: web
+    title: "Phở Hà Nội trở thành Di sản văn hóa phi vật thể quốc gia"
+    url: https://thanglong.chinhphu.vn/pho-ha-noi-tro-thanh-di-san-van-hoa-phi-vat-the-quoc-gia-10324081311131811.htm
+    year: 2024
+    language: vi
+    citation_text: "Báo Điện tử Chính phủ (chinhphu.vn) — the Government's official electronic newspaper (Thang Long channel of the Government News Agency, Cục Thông tin và Truyền thông Chính phủ). Minh Thúy. 13/08/2024 11:37 AM."
+    source_class: S1
+  - key: s06-vietnamplus-hanoi-pho-lotus-tea-national-cultural-heritage
+    id: e638881a-e4cf-5029-8bce-8a0c3c00ca40
+    source_type: web
+    title: "Hanoi’s Pho, lotus tea-making recognised as national cultural heritage"
+    url: https://en.vietnamplus.vn/hanois-pho-lotus-tea-making-recognised-as-national-cultural-heritage-post291827.vnp
+    year: 2024
+    language: en
+    citation_text: "Vietnam News Agency (VNA) via VietnamPlus (the VNA's English-language news service) 2024 (article on the Ministry of Culture, Sports and Tourism decision adding Hanoi Pho to the national intangible cultural heritage list; VNA dateline)."
+    source_class: S1
+  - key: s07-ncpt-hue-nguyen-xuan-hien-pho-thuoc-ban-dau
+    id: 8f1347df-60e6-5d9d-90a5-709e5ca1b0b3
+    source_type: web
+    title: "PHỞ THUỞ BAN ĐẦU"
+    url: https://vjol.info.vn/index.php/ncpt-hue/article/download/24962/22141
+    year: 2016
+    language: en
+    citation_text: "Trường Đại học Huế / Hội Khoa học và Công nghệ Huế (the journal is hosted on VJOL, the Vietnam Open Journal Library, at vjol.info.vn). Nguyễn Xuân Hiển (Neuilly-sur-Seine, France). 2016."
+    source_class: S2
+  - key: s08-vta-biet-them-ve-pho-bo
+    id: 4809f454-722c-5d8b-a0cf-deb61526751d
+    source_type: web
+    title: "Biết thêm về Phở bò"
+    url: https://vietnamtourism.gov.vn/post/22765
+    year: 2017
+    language: vi
+    citation_text: "Cục Du lịch Quốc gia (Vietnam National Administration of Tourism, VTA) — Vietnam Tourism Administration, under the Ministry of Culture, Sports and Tourism; the page carries the VNAT (Vietnam News Agency Tourism) byline. Hà Hải Ánh Dương (sưu tầm — \"compiled/collected\"). 16/02/2017 22:53:55."
+    source_class: S1
+  - key: s09-tuoitre-michelin-pho-bac-pho-nam
+    id: 61579f63-5fa1-5bcf-a249-2a3153613e3f
+    source_type: web
+    title: "Michelin Guide viết về sự khác nhau của phở Bắc và phở Nam"
+    url: https://tuoitre.vn/michelin-guide-viet-ve-su-khac-nhau-cua-pho-bac-va-pho-nam-20230727000922309.htm
+    year: 2023
+    language: vi
+    citation_text: "Tuổi Trẻ Online (báo Tuổi Trẻ) — Vietnamese national newspaper. Nhã Xuân. 27/07/2023 10:24 GMT+7."
+    source_class: S3
+  - key: s10-tphcm-chinhphu-pho-sai-gon-truong-phai-vi-bac-nam-hoa
+    id: e97323d5-6198-58f4-a186-d738e2c69d5b
+    source_type: web
+    title: "Phở Sài Gòn đủ trường phái: Vị Bắc, vị Nam, vị Hoa"
+    url: https://tphcm.chinhphu.vn/pho-sai-gon-du-truong-phai-vi-bac-vi-nam-vi-hoa-101220114014158214.htm
+    year: 2022
+    language: vi
+    citation_text: "Báo Điện tử Chính phủ — chuyên trang Thành phố Hồ Chí Minh (tpchcm.chinhphu.vn), the Government News Agency's official electronic newspaper. Giang Vũ. 14/01/2022 9:03 AM."
+    source_class: S1
+  - key: s11-cuoituan-khong-gian-pho-ha-noi-bien-nien-su-pho-phuong
+    id: 11ca1aec-1e6d-511b-9171-18f73f0fcf7c
+    source_type: web
+    title: "Không gian phở Hà Nội: <>Biên niên sử phố phường"
+    url: https://cuoituan.tuoitre.vn/khong-gian-pho-ha-noi-bien-nien-su-pho-phuong-1549110.htm
+    year: 2019
+    language: vi
+    citation_text: "Tuổi Trẻ Cuối Tuần (the weekend edition of báo Tuổi Trẻ) via tuoitre.vn. PHẠM GIA HIỀN. 07/12/2019 00:12 GMT+7."
+    source_class: S3
+  - key: s12-ndwdc-vuong-trung-hieu-nguon-goc-mon-an-pho
+    id: 4d5ea06b-28dd-5b51-aeb0-0400500566da
+    source_type: web
+    title: "NGUỒN GỐC MÓN ĂN PHỞ"
+    url: https://nhayduwdc.org/gc/pho/2017/ndwdc_gc_pho_2017_nguongocPHO_2017APR02.htm
+    year: 2017
+    language: vi
+    citation_text: ". Vương Trung Hiếu (born 1959, An Giang; fluent in English, French and Chinese; PhD in History) — with an introduction by Trần Vũ. Đăng ngày Chúa Nhật, April 2, 2017 (the page's own dateline; the underlying essay is older and the page records a later refresh on 23/10/2026)."
+    source_class: S3
+  - key: s13-nguoiduatin-vi-sao-goi-la-pho
+    id: 7f38ee17-df2e-5687-a5f1-effc5278e35f
+    source_type: web
+    title: "Vì sao gọi là phở?"
+    url: https://doisongphapluat.nguoiduatin.vn/vi-sao-goi-la-pho-a652911.html
+    year: 2026
+    language: vi
+    citation_text: "Đời sống pháp luật (nguoiduatin.vn) — a Vietnamese general-interest online newspaper. NGỌC ÁNH. Chủ nhật, 26/07/2026 14:50."
+    source_class: S3
+  - key: s14-luatvietnam-quyet-dinh-2328-bvhttdl-pho-ha-noi
+    id: dc7bffdf-28f8-5573-a2e7-ec5fe0f5b12d
+    source_type: web
+    title: "Quyết định 2328/QÐ-BVHTTDL 2024 Danh mục di sản văn hóa phi vật thể quốc gia Phở Hà Nội"
+    url: https://luatvietnam.vn/van-hoa/quyet-dinh-2328-q-bvhttdl-2024-danh-muc-di-san-van-hoa-phi-vat-the-quoc-gia-pho-ha-noi-363104-d1.html
+    language: vi
+    citation_text: "LuatVietnam.vn (Thư viện pháp luật — a Vietnamese legal database publishing the text of Vietnamese legal instruments) ."
+    source_class: S1
+  - key: s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi
+    id: 177e2797-b53b-5644-8eee-2513692b86c3
+    source_type: web
+    title: "Bảo tồn và phát triển di sản Phở Hà Nội"
+    url: https://vietnamtourism.gov.vn/post/59867
+    year: 2024
+    language: vi
+    citation_text: "vietnamtourism.gov.vn — the Vietnam National Administration of Tourism (Cục Du lịch Quốc gia Việt Nam), Ministry of Culture, Sports and Tourism. The article itself is credited at its foot to \"Báo điện tử Tổ Quốc - toquoc.vn - Đăng ngày 25/11/2024\" and signed \"Hồng Hà\", i.e. it is an official-government-site republication of a Tổ Quốc article.. Hồng Hà (byline); republished by VTA. 25/11/2024 16:28:08."
+    source_class: S1
+  - key: s16-vta-en-hanoi-leads-national-effort-seek-unesco-recognition-pho
+    id: 3bf42698-0c0d-587a-8634-00312049f08e
+    source_type: web
+    title: "Hanoi leads national effort to seek UNESCO recognition for pho, water puppetry"
+    url: https://vietnamtourism.gov.vn/en/post/21490
+    year: 2026
+    language: en
+    citation_text: "vietnamtourism.gov.vn (English edition) — Vietnam National Administration of Tourism, Ministry of Culture, Sports and Tourism. The article's own source line reads: \"Source: Hanoi Times - hanoitimes.vn - Jan 06, 2026\". Jan 06, 2026 17:18:28."
+    source_class: S1
+  - key: s17-vnanet-en-pho-water-puppetry-proposed-unesco-ich-listing
+    id: 93b3d7bb-c160-5418-acff-fccaaca22fc7
+    source_type: web
+    title: "Pho, water puppetry to be proposed for UNESCO intangible cultural heritage listing"
+    url: https://vietnam.vnanet.vn/english/tin-tuc/pho-water-puppetry-to-be-proposed-for-unesco-intangible-cultural-heritage-listing-420285.html
+    year: 2026
+    language: en
+    citation_text: "Vietnam News (VNA / Vietnam News Agency) English service, vnanet.vn 06/01/2026 (as displayed: the story carries the date 2026/01/06 in its photo path and the article's own dateline 06/01/2026)."
+    source_class: S1
+  - key: s18-tuoitre-pho-thin-ho-so-gia-dinh-bui-thanh-loan
+    id: 72397dae-dc97-5a29-98de-5256098ecd59
+    source_type: web
+    title: "Phở là cội nguồn và linh hồn của đại gia đình Phở Thìn tôi"
+    url: https://tuoitre.vn/pho-la-coi-nguon-va-linh-hon-cua-dai-gia-dinh-pho-thin-toi-20221124091817507.htm
+    year: 2022
+    language: vi
+    citation_text: "Tuổi Trẻ Online (báo Tuổi Trẻ). BÙI THANH LOAN. 24/11/2022 16:26 GMT+7."
+    source_class: S5
+  - key: s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon
+    id: 844f26c2-a425-53c1-a1f0-9af7b0f46754
+    source_type: web
+    title: "Những quán phở đậm chất Bắc, nổi đình nổi đám ở Sài Gòn"
+    url: https://24h.com.vn/am-thuc/nhung-quan-pho-dam-chat-bac-noi-dinh-noi-dam-o-sai-gon-c460a1056741.html
+    year: 2019
+    language: vi
+    citation_text: "24H (24h.com.vn), a Vietnamese general-interest news portal. The byline reads \"Theo Hoài Thanh (Dân Việt)\" — i.e. reported from Dân Việt. Thứ Bảy, ngày 08/06/2019 10:00 AM (GMT+7)."
+    source_class: S3
+  - key: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
+    id: 56f0f77b-3320-53d3-88f3-8daee7e7e65e
+    source_type: web
+    title: "Bí quyết Phở Cụ Chiêu: công phu người đứng thớt"
+    url: https://tuoitre.vn/bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot-20191113174133779.htm
+    year: 2019
+    language: vi
+    citation_text: "Tuổi Trẻ Online (báo Tuổi Trẻ). LÊ VÂN. 19/11/2019 15:13 GMT+7."
+    source_class: S3
+  - key: s21-tuoitre-de-xuat-xac-lap-ngay-cua-pho-viet-nam-la-12-12
+    id: 9a6a9aa7-34d0-5984-9b6f-4f41166c780f
+    source_type: web
+    title: "Đề xuất xác lập 'Ngày của Phở Việt Nam' là 12-12"
+    url: https://tuoitre.vn/de-xuat-xac-lap-ngay-cua-pho-viet-nam-la-12-12-20171212134933647.htm
+    year: 2017
+    language: vi
+    citation_text: "Tuổi Trẻ Online (báo Tuổi Trẻ). NHƯ BÌNH - PHẠM VŨ. 12/12/2017 14:19 GMT+7."
+    source_class: S3
+culture_items:
+  - key: broth-rolling-boil
+    kind: making
+    label: "The broth is ladled out at a rolling boil"
+    source: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
+    locator: "bảo đảm nước canh phở luôn sôi trên bếp trước khi chan vào tô phở."
+  - key: broth-clarity-standard
+    kind: making
+    label: "A clear broth is the house standard"
+    source: s13-nguoiduatin-vi-sao-goi-la-pho
+    locator: "Nước dùng phải trong. Đó là thước đo tay nghề, là bản ngã của người nấu và là điểm cộng để thực khách chấm điểm mỗi sáng."
+  - key: beef-sliced-to-order
+    kind: making
+    label: "The beef is sliced to order in front of you"
+    source: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
+    locator: "Thịt bò ở đây luôn được thái tươi, khách ăn tới đâu, thái tới đó."
+  - key: eaten-at-dawn-and-night
+    kind: occasion
+    label: "Phở is eaten at dawn and in the small hours"
+    source: s11-cuoituan-khong-gian-pho-ha-noi-bien-nien-su-pho-phuong
+    locator: "Phở để ăn sáng, và ăn đêm... Thật kỳ lạ, mặc dù rất đủ chất và có thể ăn no, nhưng người Hà Nội vẫn xem đó là thức quà. Mà quà thì để ăn chơi, ăn thêm, ăn lót dạ."
+  - key: morning-queue-pay-first
+    kind: community_account
+    label: "The morning queue, and paying before you sit"
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Ăn phở Thìn phải xếp hàng, trả tiền trước (phở mậu dịch cũng vậy) và tự bưng bê phục vụ"
+  - key: condiments-at-the-table
+    kind: serving
+    label: "Condiments and raw herbs go on at the table"
+    source: s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi
+    locator: "ăn kèm với quẩy, nêm nếm dấm tỏi, tương ớt, chanh, hạt tiêu…tuỳ theo sở thích."
+  - key: southern-two-soy-sauces
+    kind: serving
+    label: "In the south, two soy sauces replace fish sauce at the table"
+    source: s10-tphcm-chinhphu-pho-sai-gon-truong-phai-vi-bac-nam-hoa
+    locator: "Ban đầu, tiệm phở Minh cũng không có rau giá ăn kèm, nhưng rồi khách hàng yêu cầu nên phải nêm đường, thêm rau giá, tương đen, tương đỏ cho phù hợp gu của thực khách."
+  - key: pho-as-ration-currency
+    kind: meaning
+    label: "In the ration years a bowl of phở was a unit of currency"
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Lương kỹ sư mới ra trường tương đương 30 bát phở (5 hào/bát); chầu bia vỉa hè kèm gói lạc rang: 1,5 bát phở; vá xe máy: 1 bát phở"
+  - key: pho-khong-nguoi-lai
+    kind: occasion
+    label: "“Phở không người lái” — broth without meat, born of the war"
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Một ”phát kiến vĩ đại” của thời kỳ này là bản ”hợp tấu” phở ”không người lái” ăn với bánh mì hoặc cơm nguội."
+  - key: day-of-pho-december-12
+    kind: occasion
+    label: "12 December is observed as the Day of Pho"
+    source: s21-tuoitre-de-xuat-xac-lap-ngay-cua-pho-viet-nam-la-12-12
+    locator: "đã công bố báo Tuổi Trẻ đã chọn ngày 12-12 là ”Ngày của phở Việt Nam”"
+venues:
+  - key: pho-thin-dinh-tien-hoang
+    name: "Phở Thìn Bờ Hồ"
+    name_gloss: "Phở Thìn, Bờ Hồ"
+    place_label: "61 Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội"
+    role: long_standing
+    years_label: "từ 1955"
+    status: open
+    source: s18-tuoitre-pho-thin-ho-so-gia-dinh-bui-thanh-loan
+    locator: "từ năm 1955 tại ngõ nhỏ 61 Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội"
+  - key: pho-cu-chieu-bat-dan
+    name: "Phở Cụ Chiêu"
+    name_gloss: "Phở Cụ Chiêu"
+    place_label: "49 Bát Đàn và 48 Hàng Đồng, Hoàn Kiếm, Hà Nội"
+    role: long_standing
+    years_label: "4 đời"
+    status: open
+    source: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
+    locator: "đến nay dòng Phở Cụ Chiêu đã qua 4 đời, và hiện chỉ có hai quán là 49 Bát Đàn và 48 Hàng Đồng."
+  - key: pho-hoa-pasteur
+    name: "Phở Hòa"
+    name_gloss: "Phở Hòa, Pasteur"
+    place_label: "Pasteur, Quận 3, TP. Hồ Chí Minh"
+    role: long_standing
+    years_label: "từ khoảng năm 1960"
+    status: open
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Ban đầu, lúc khởi nghiệp khoảng năm 1960, tiệm mang tên Hòa Lộc, sau thực khách truyền miệng nhau"
+  - key: pho-dau-cong-ly
+    name: "Phở Dậu"
+    name_gloss: "Phở Dậu"
+    place_label: "hẻm 288 Công Lý (nay là Nam Kỳ Khởi Nghĩa), Quận 1, TP. Hồ Chí Minh"
+    role: long_standing
+    years_label: "từ 1958"
+    status: open
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Tọa lạc trong con hẻm 288 khiêm tốn trên đường Công Lý (nay là Nam Kỳ Khởi Nghĩa)"
+  - key: pho-cao-van-mac-dinh-chi
+    name: "Phở Cao Vân"
+    name_gloss: "Phở Cao Vân"
+    place_label: "25 Mạc Đĩnh Chi, phường Đa Kao, Quận 1, TP. Hồ Chí Minh"
+    role: long_standing
+    years_label: "khoảng 70 năm"
+    status: open
+    source: s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon
+    locator: "Quán phở Cao Vân (25 Mạc Ðĩnh Chi, phường Ða Kao, quận 1) có tuổi đời khoảng 70 năm ở Sài Gòn."
+  - key: pho-ong-dao-hang-giay
+    name: "Phở Ông Đào"
+    name_gloss: "Phở Ông Đào"
+    place_label: "33 phố Hàng Giấy, quận Hoàn Kiếm, Hà Nội"
+    role: long_standing
+    years_label: "từ những năm 50 của thế kỷ XX"
+    status: open
+    source: s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi
+    locator: "Phở Ông Đào tại 33 phố Hàng Giấy, quận Hoàn Kiếm, Hà Nội do ông Vũ Văn Tâm ban đầu khởi nghiệp bán phở gánh ở khu vực phố Nguyễn Thiện Thuật và Trần Nhật Duật vào những năm 50 của thế kỷ XX."
+journey_beats:
+  - key: hanoi-1907-ngu-nhuc-phan
+    place_name: "Hà Nội"
+    lat: 21.0278
+    lng: 105.8342
+    year_approx: 1907
+    label: "A Cantonese beef-noodle cart in Hanoi, photographed"
+    confidence: possible
+    source: s07-ncpt-hue-nguyen-xuan-hien-pho-thuoc-ban-dau
+    locator: "ngưu nhục phấn"
+    date_precision: exact
+    date_label: "1907"
+    evidence_kind: archival_record
+    place_role: attestation
+  - key: hanoi-1912-ha-noi-hoa
+    place_name: "Hà Nội"
+    lat: 21.0278
+    lng: 105.8342
+    year_approx: 1912
+    label: "The dish is renamed, and “Hà Nội hóa” into phở"
+    confidence: possible
+    source: s07-ncpt-hue-nguyen-xuan-hien-pho-thuoc-ban-dau
+    locator: "ngưu nhục phấn"
+    date_precision: range
+    date_label: "1912–1915"
+    evidence_kind: scholarly_interpretation
+    place_role: adaptation
+  - key: hanoi-1939-pho-ga
+    place_name: "Hà Nội"
+    lat: 21.0278
+    lng: 105.8342
+    year_approx: 1939
+    label: "Phở gà appears, born of the slaughter-day prohibition"
+    confidence: documented
+    source: s03-tuoitre-pho-viet-ky2-tu-pho-bo-den-pho-ga
+    locator: "Năm 1939, phở gà xuất hiện, bởi khi ấy một tuần có hai ngày: thứ hai và thứ sáu không có thịt bò bán"
+    date_precision: exact
+    date_label: "1939"
+    evidence_kind: reported_account
+    place_role: preparation_context
+  - key: saigon-1954-nam-tien
+    place_name: "Sài Gòn"
+    lat: 10.7769
+    lng: 106.7009
+    year_approx: 1954
+    label: "The first “Nam tiến”: the phở shops move south"
+    confidence: documented
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Nếu gọi năm 1954 là cuộc Nam tiến lần thứ nhất của phở, thì năm 1975 phở lại hăm hở lên đường mở cuộc Nam tiến thứ hai"
+    date_precision: exact
+    date_label: "1954"
+    evidence_kind: reported_account
+    place_role: circulation
+  - key: saigon-1975-nam-tien-2
+    place_name: "Sài Gòn"
+    lat: 10.7769
+    lng: 106.7009
+    year_approx: 1975
+    label: "The second “Nam tiến”, after the fall of Saigon"
+    confidence: documented
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Nếu gọi năm 1954 là cuộc Nam tiến lần thứ nhất của phở, thì năm 1975 phở lại hăm hở lên đường mở cuộc Nam tiến thứ hai"
+    date_precision: exact
+    date_label: "1975"
+    evidence_kind: reported_account
+    place_role: circulation
+  - key: diaspora-2024-heritage
+    place_name: "Paris and the Vietnamese diaspora"
+    lat: 48.8566
+    lng: 2.3522
+    year_approx: 2024
+    label: "Phở goes with the diaspora; Vietnam lists phở as national heritage"
+    confidence: documented
+    source: s17-vnanet-en-pho-water-puppetry-proposed-unesco-ich-listing
+    locator: "pho of Nam Dinh and Hanoi were officially recognised as national intangible cultural heritage"
+    date_precision: exact
+    date_label: "2024"
+    evidence_kind: reported_account
+    place_role: reception

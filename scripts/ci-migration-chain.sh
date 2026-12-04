@@ -548,6 +548,28 @@ MIGRATION_GUS248=db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql
 # scripts/check-live-ledger.py --live.
 MIGRATION_GUS249=db/migrations/gus-249-chongqing-hot-pot-places.sql
 
+# gus-250 clears the SEEDED journey beats on `pho-vietnamese`, so the
+# researched bundle `docs/bundles/pho-vietnamese.depth.yaml` can carry
+# the dish's real history.
+#
+# The seed gave the dish three unsourced Wikipedia summaries. The
+# bundle carries six dated, sourced beats -- but the importer REFUSES a
+# bundle that deletes a row, and it cannot match the seeded rows either,
+# because a bundle beat's id is DERIVED (uuid5 over
+# `journey-beat:<slug>:<key>`) while the seeded rows carry RANDOM ids
+# the seeder let Postgres generate. So the migration clears them and the
+# bundle writes the researched ones.
+#
+# The delete predicate is a PROPERTY, never an id: the beat belongs to
+# the dish AND carries no locator AND carries no title. A bundle-written
+# beat always carries a locator, so the predicate can never touch one,
+# and the ids differ on every copy of live -- so the migration does the
+# same work in CI as on live.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256.
+MIGRATION_GUS250=db/migrations/gus-250-pho-vietnamese-seeded-journey-beats.sql
+
 # 0073 CREATES THE BUNDLE LEDGER: `public.gus_bundles_applied`, the
 # audit trail of the DISH DEPTH BUNDLES that scripts/gustale-import
 # applies as one transaction.
@@ -1456,6 +1478,14 @@ bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PR
   || { echo "FAILED: the gus-249 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS249_PLACE_PROOFS' /tmp/mgus249.log | tail -1 || true
+
+echo "--- the seeded pho journey beats"
+run_pg -f - < "$MIGRATION_GUS250" >/tmp/mgus250.log 2>&1 || { echo "FAILED: gus-250"; grep -E 'ERROR|NOTICE' /tmp/mgus250.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the seeded pho journey beats" "GUS250_PROOFS" /tmp/mgus250.log \
+  || { echo "FAILED: the gus-250 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS250_PROOFS' /tmp/mgus250.log | tail -1 || true
 
 echo "--- the bundle ledger"
 run_pg -f - < "$MIGRATION_0073" >/tmp/m0073.log 2>&1 || { echo "FAILED: 0073"; grep -E 'ERROR|NOTICE' /tmp/m0073.log | tail -12; fail=1; }
