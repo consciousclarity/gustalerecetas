@@ -722,7 +722,7 @@ const servedEnglish =
           top of the page, and a reader who chooses a marker should
           not wait for the island to hydrate. */}
 
-          {depthAnatomy ? (
+          {depth && depthAnatomy ? (
             <div class="wrap">
               <DishAnatomyExplorer
                 anatomy={depth.anatomy}
@@ -791,7 +791,7 @@ const servedEnglish =
                     </h3>
                     <ul class="field-guide-baseline__list">
                       {(data?.ingredients ?? []).map((i) => (
-                        <li key={i.ingredientId}>{i.name}</li>
+                        <li>{i.name}</li>
                       ))}
                     </ul>
                   </div>
