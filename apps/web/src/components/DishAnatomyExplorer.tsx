@@ -95,6 +95,7 @@ import {
 import { anatomyHeading } from "../lib/anatomyHeading";
 import type { DepthAnatomy, DepthAnatomyPart } from "../lib/dishDepth";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
+import { readDrawingMarkerPercents } from "../lib/drawingMarkers";
 import {
   computeImageBox,
   type ImageBox,
@@ -203,6 +204,28 @@ function AnatomyInteractive({
 }) {
   const [selected, setSelected] = useState<string | null>(parts[0]?.id ?? null);
   const [box, setBox] = useState<ImageBox | null>(null);
+
+  // THE DRAWING'S OWN MARKER POSITIONS.
+  //
+  // Some drawings publish their markers -- the Chongqing anatomy does,
+  // in `data-x`/`data-y` attributes on each marker group. When one
+  // does, its numbers are the authoritative ones: the drawing is what
+  // the reader is looking at, and a marker that points at the wrong
+  // feature is a wrong answer rather than a stale coordinate.
+  //
+  // The Chongqing anatomy found this out. Seven of its eight markers
+  // agree with the stored percentages to the pixel, and the eighth is
+  // 70 pixels away -- so the reader saw the number 3 twice, once on
+  // the drawing and once on a marker in the wrong place.
+  //
+  // The drawing is read at runtime rather than baked into the page,
+  // because it is served from the object store and can be replaced
+  // without a deploy. A drawing that publishes nothing -- a
+  // photograph, an SVG without markers -- leaves this empty and the
+  // stored percentages are used exactly as before.
+  const [drawingPercents, setDrawingPercents] = useState<
+    { number: number; xPct: number; yPct: number }[]
+  >([]);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -212,6 +235,39 @@ function AnatomyInteractive({
   const dialogTitleId = useId();
 
   const active = parts.find((p) => p.id === selected) ?? parts[0];
+
+  // ── The drawing's own markers, if it publishes any ────────────────
+  //
+  // Read once per drawing. The fetch is for an SVG -- a photograph
+  // has nothing to read -- and a failure is not an error: the stored
+  // percentages are the fallback, and the page works with them.
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!media.url || media.mimeType !== "image/svg+xml") {
+      return;
+    }
+
+    fetch(media.url)
+      .then((r) => (r.ok ? r.text() : ""))
+      .then((text) => {
+        if (cancelled || !text) {
+          return;
+        }
+        const percents = readDrawingMarkerPercents(text);
+        if (percents.length > 0) {
+          setDrawingPercents(percents);
+        }
+      })
+      .catch(() => {
+        // A drawing that cannot be read is a drawing whose stored
+        // positions are used. Nothing to do, and nothing to say.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [media.url, media.mimeType]);
 
   // ── Where the markers go ───────────────────────────────────────────
   //
@@ -242,8 +298,21 @@ function AnatomyInteractive({
     const stageHeight = box.stageHeight ?? 0;
     const drawingWidthPx = box.width * stageWidth;
 
+    // THE PART'S POSITION.
+    //
+    // The drawing's own position when it publishes one for this
+    // part; the stored position otherwise.
+    //
+    // The two are matched by NUMBER, because the number is what the
+    // drawing prints on the drawing and what the record carries, and
+    // the two agree on it by construction.
+    const percentsByNumber = new Map(drawingPercents.map((d) => [d.number, d]));
+
     const raw = parts.map((part) => {
-      const at = markerPosition(box, part.xPct, part.yPct);
+      const own = percentsByNumber.get(part.number);
+      const xPct = own ? own.xPct : part.xPct;
+      const yPct = own ? own.yPct : part.yPct;
+      const at = markerPosition(box, xPct, yPct);
       return {
         part,
         at,
@@ -297,7 +366,7 @@ function AnatomyInteractive({
         };
       }),
     };
-  }, [box, parts]);
+  }, [box, parts, drawingPercents]);
 
   // ── Measure the image's own box ───────────────────────────────────
   //
