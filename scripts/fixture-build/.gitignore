@@ -1,6 +1,10 @@
 # This project is STAGED by scripts/hermes/fixture-build.sh from
 # the site's own source, and its output is a build artefact.
+#
+# The staged tree is a COPY of source that already lints, and the
+# build writes its own types. Neither belongs in the repository.
 src/
 public/
 dist/
 node_modules/
+.astro/
