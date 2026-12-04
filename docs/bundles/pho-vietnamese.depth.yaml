@@ -81,6 +81,24 @@ sources:
     language: vi
     citation_text: "[s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon] Những quán phở đậm chất Bắc, nổi đình nổi đám ở Sài Gòn"
     source_class: S3
+  - key: s09-tuoitre-michelin-pho-bac-pho-nam
+    id: 61579f63-5fa1-5bcf-a249-2a3153613e3f
+    source_type: web
+    title: "Michelin Guide viết về sự khác nhau của phở Bắc và phở Nam"
+    url: "https://tuoitre.vn/michelin-guide-viet-ve-su-khac-nhau-cua-pho-bac-va-pho-nam-20230727000922309.htm"
+    year: 2023
+    language: vi
+    citation_text: "Tuổi Trẻ Online (báo Tuổi Trẻ) — Vietnamese national newspaper. Nhã Xuân. 27/07/2023 10:24 GMT+7."
+    source_class: S3
+  - key: s10-tphcm-chinhphu-pho-sai-gon-truong-phai-vi-bac-nam-hoa
+    id: e97323d5-6198-58f4-a186-d738e2c69d5b
+    source_type: web
+    title: "Phở Sài Gòn đủ trường phái: Vị Bắc, vị Nam, vị Hoa"
+    url: "https://tphcm.chinhphu.vn/pho-sai-gon-du-truong-phai-vi-bac-vi-nam-vi-hoa-101220114014158214.htm"
+    year: 2022
+    language: vi
+    citation_text: "Báo Điện tử Chính phủ — chuyên trang Thành phố Hồ Chí Minh (tpchcm.chinhphu.vn), the Government News Agency's official electronic newspaper. Giang Vũ. 14/01/2022 9:03 AM."
+    source_class: S1
   - key: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
     id: 56f0f77b-3320-53d3-88f3-8daee7e7e65e
     source_type: web
@@ -123,21 +141,21 @@ culture_items:
     kind: making
     place_label: "Hà Nội"
     label: "The cooks judge the simmer by the broth’s sweetness and clarity."
-    scope_note: "At Phở Cụ Chiêu, the bones simmer overnight. Too little time leaves the broth thin, and too much can make it cloudy."
+    scope_note: "At Phở Cụ Chiêu, the bones simmer overnight. Too little time leaves the broth thin, and too much can make it cloudy. The tay dao, or knife hand, then adjusts the cut for each kind of beef and keeps the slices even from bowl to bowl."
     evidence_kind: reported_account
     confidence: documented
     source: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
     locator: "hay xương thì chỉ ninh ngần ấy thôi, nhừ quá thì đục nước, non quá thì nồi nước canh mất ngọt…"
     source_language: vi
-  - key: pho-vietnamese-slicing-to-order
-    kind: making
-    place_label: "Hà Nội"
-    label: "At Phở Cụ Chiêu, the beef is sliced to order."
-    scope_note: "The tay dao, or knife hand, adjusts the cut for each kind of beef and keeps the slices even from bowl to bowl."
+  - key: pho-vietnamese-north-and-south
+    kind: serving
+    place_label: "Northern Vietnam and Sài Gòn"
+    label: "Phở Bắc and phở Nam differ less in the broth than in what comes to the table."
+    scope_note: "A Hà Nội bowl is served with bánh phở dẹt, a clear broth, and either chicken or thinly sliced beef, never both, with spring onion and coriander, and a diner adds only lime or vinegar, garlic in vinegar, and fresh chili. In Sài Gòn the same dish carries beef balls and herbs, and the broth is thicker and sweeter, served with bean sprouts, Thai basil, ngò gai, and the sweet and dark soy sauces of the Chinese shop trade. The southern noodle is also finer and denser, closer in look to bún."
     evidence_kind: reported_account
     confidence: documented
-    source: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
-    locator: "Thịt bò ở đây luôn được thái tươi, khách ăn tới đâu, thái tới đó."
+    source: s09-tuoitre-michelin-pho-bac-pho-nam
+    locator: "Ngược lại ở TP.HCM ngoài những thành phần thiết yếu của phở Hà Nội, phở Nam có thêm bò viên và rau ăn kèm."
     source_language: vi
   - key: pho-vietnamese-dawn-and-night
     kind: occasion
@@ -163,11 +181,11 @@ culture_items:
     kind: serving
     place_label: "Hà Nội and Sài Gòn"
     label: "Diners season the broth at the table."
-    scope_note: "In Hà Nội that can mean garlic vinegar, chili sauce, lime or pepper. Tuổi Trẻ describes Sài Gòn bowls with bean sprouts and herbs alongside dark and red sauces."
+    scope_note: "In Hà Nội that can mean garlic vinegar, chili sauce, lime or pepper. In Sài Gòn a southern bowl carries bean sprouts, Thai basil and ngò gai alongside the sweet and dark soy sauces. The two styles are seasoning conventions rather than separate recipes, and the line between them is permeable: of the old northern Saigon shops, some still serve without bean sprouts and some added them to please southern customers, and all of them share the same clear beef-bone broth."
     evidence_kind: reported_account
     confidence: documented
-    source: s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi
-    locator: "ăn kèm với quẩy, nêm nếm dấm tỏi, tương ớt, chanh, hạt tiêu…tuỳ theo sở thích."
+    source: s10-tphcm-chinhphu-pho-sai-gon-truong-phai-vi-bac-nam-hoa
+    locator: "Một số tiệm thì không rau giá, một số tiệm vẫn chiều lòng thực khách miền Nam có rau giá, tuy nhiên điểm chung là hầm xương ống bò cho ra nước dùng thanh ngọt"
     source_language: vi
   - key: pho-vietnamese-bowls-as-currency
     kind: meaning

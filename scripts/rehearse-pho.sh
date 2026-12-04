@@ -90,7 +90,13 @@ PHO_TABLES = (
     "dish_dish_ingredient_categories +16 +0 +0",
     "dish_journey_beats +6 +0 +0",
     "dish_journey_movements +2 +0 +0",
-    "sources +11 +0 +0",
+    # 13 sources, not 11: the phở Bắc / phở Nam geography needs two
+    # more -- the Tuổi Trẻ report of the Michelin Guide's contrast
+    # between the two styles, and the Government Newspaper's account of
+    # the Saigon shops. Both are cited by a row that ships; a declared
+    # source that no row cites would create a live row no page
+    # references.
+    "sources +13 +0 +0",
 )
 # `dish_venues +6 +0 +0` appears only in the pho block: tom-yum has
 # +5, laksa +2, and the chongqing bundle +4.
