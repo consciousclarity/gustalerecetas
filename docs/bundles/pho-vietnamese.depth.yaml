@@ -1,0 +1,499 @@
+# ── pho-vietnamese ──────────────────────────────────────────────────
+#
+# The live phở row already has three generic journey beats and one
+# noodle-soup lineage. This bundle adds the researched depth: kitchen
+# and table practices, six shops, and a dated journey from Hà Nội's
+# street vendors to the preparation of a UNESCO nomination.
+#
+# The lineage is deliberately left contested. The early street trade
+# can be placed in time, and the origin of the name remains open.
+#
+# Sources are declared once, in tier order. Locators quote the captures.
+
+format_version: 1
+bundle_key: pho-vietnamese.depth
+dish:
+  slug: pho-vietnamese
+  name: Phở
+
+sources:
+  - key: s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi
+    id: 177e2797-b53b-5644-8eee-2513692b86c3
+    source_type: web
+    title: "Bảo tồn và phát triển di sản Phở Hà Nội"
+    url: "https://vietnamtourism.gov.vn/post/59867"
+    language: vi
+    citation_text: "[s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi] Bảo tồn và phát triển di sản Phở Hà Nội"
+    source_class: S1
+  - key: s17-vnanet-en-pho-water-puppetry-proposed-unesco-ich-listing
+    id: 93b3d7bb-c160-5418-acff-fccaaca22fc7
+    source_type: web
+    title: "Pho, water puppetry to be proposed for UNESCO intangible cultural heritage listing"
+    url: "https://vietnam.vnanet.vn/english/tin-tuc/pho-water-puppetry-to-be-proposed-for-unesco-intangible-cultural-heritage-listing-420285.html"
+    language: en
+    citation_text: "[s17-vnanet-en-pho-water-puppetry-proposed-unesco-ich-listing] Pho, water puppetry to be proposed for UNESCO intangible cultural heritage listing"
+    source_class: S1
+  - key: s07-ncpt-hue-nguyen-xuan-hien-pho-thuoc-ban-dau
+    id: 8f1347df-60e6-5d9d-90a5-709e5ca1b0b3
+    source_type: web
+    title: "PHỞ THUỞ BAN ĐẦU"
+    url: "https://vjol.info.vn/index.php/ncpt-hue/article/download/24962/22141"
+    language: vi
+    citation_text: "[s07-ncpt-hue-nguyen-xuan-hien-pho-thuoc-ban-dau] PHỞ THUỞ BAN ĐẦU"
+    source_class: S2
+  - key: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    id: 938da7ac-f7d5-5bf6-b77c-bd5625045e2b
+    source_type: web
+    title: "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online"
+    url: "https://tuoitre.vn/pho-viet-ky-3-pho-hanh-phuong-nam-20171210115212598.htm"
+    language: vi
+    citation_text: "[s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam] Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online"
+    source_class: S3
+  - key: s03-tuoitre-pho-viet-ky2-tu-pho-bo-den-pho-ga
+    id: c49f9fab-d70c-5318-bf9f-4834c2f91f02
+    source_type: web
+    title: "Phở Việt - Kỳ 2: Từ phở bò đến phở gà"
+    url: "https://tuoitre.vn/pho-viet-ky-2-tu-pho-bo-den-pho-ga-20171209101144932.htm"
+    language: vi
+    citation_text: "[s03-tuoitre-pho-viet-ky2-tu-pho-bo-den-pho-ga] Phở Việt - Kỳ 2: Từ phở bò đến phở gà"
+    source_class: S3
+  - key: s11-cuoituan-khong-gian-pho-ha-noi-bien-nien-su-pho-phuong
+    id: 11ca1aec-1e6d-511b-9171-18f73f0fcf7c
+    source_type: web
+    title: "Không gian phở Hà Nội: <>Biên niên sử phố phường"
+    url: "https://cuoituan.tuoitre.vn/khong-gian-pho-ha-noi-bien-nien-su-pho-phuong-1549110.htm"
+    language: vi
+    citation_text: "[s11-cuoituan-khong-gian-pho-ha-noi-bien-nien-su-pho-phuong] Không gian phở Hà Nội: <>Biên niên sử phố phường"
+    source_class: S3
+  - key: s13-nguoiduatin-vi-sao-goi-la-pho
+    id: 7f38ee17-df2e-5687-a5f1-effc5278e35f
+    source_type: web
+    title: "Vì sao gọi là phở?"
+    url: "https://doisongphapluat.nguoiduatin.vn/vi-sao-goi-la-pho-a652911.html"
+    language: vi
+    citation_text: "[s13-nguoiduatin-vi-sao-goi-la-pho] Vì sao gọi là phở?"
+    source_class: S3
+  - key: s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon
+    id: 844f26c2-a425-53c1-a1f0-9af7b0f46754
+    source_type: web
+    title: "Những quán phở đậm chất Bắc, nổi đình nổi đám ở Sài Gòn"
+    url: "https://24h.com.vn/am-thuc/nhung-quan-pho-dam-chat-bac-noi-dinh-noi-dam-o-sai-gon-c460a1056741.html"
+    language: vi
+    citation_text: "[s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon] Những quán phở đậm chất Bắc, nổi đình nổi đám ở Sài Gòn"
+    source_class: S3
+  - key: s09-tuoitre-michelin-pho-bac-pho-nam
+    id: 61579f63-5fa1-5bcf-a249-2a3153613e3f
+    source_type: web
+    title: "Michelin Guide viết về sự khác nhau của phở Bắc và phở Nam"
+    url: "https://tuoitre.vn/michelin-guide-viet-ve-su-khac-nhau-cua-pho-bac-va-pho-nam-20230727000922309.htm"
+    year: 2023
+    language: vi
+    citation_text: "Tuổi Trẻ Online (báo Tuổi Trẻ) — Vietnamese national newspaper. Nhã Xuân. 27/07/2023 10:24 GMT+7."
+    source_class: S3
+  - key: s10-tphcm-chinhphu-pho-sai-gon-truong-phai-vi-bac-nam-hoa
+    id: e97323d5-6198-58f4-a186-d738e2c69d5b
+    source_type: web
+    title: "Phở Sài Gòn đủ trường phái: Vị Bắc, vị Nam, vị Hoa"
+    url: "https://tphcm.chinhphu.vn/pho-sai-gon-du-truong-phai-vi-bac-vi-nam-vi-hoa-101220114014158214.htm"
+    year: 2022
+    language: vi
+    citation_text: "Báo Điện tử Chính phủ — chuyên trang Thành phố Hồ Chí Minh (tpchcm.chinhphu.vn), the Government News Agency's official electronic newspaper. Giang Vũ. 14/01/2022 9:03 AM."
+    source_class: S1
+  - key: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
+    id: 56f0f77b-3320-53d3-88f3-8daee7e7e65e
+    source_type: web
+    title: "Bí quyết Phở Cụ Chiêu: công phu người đứng thớt"
+    url: "https://tuoitre.vn/bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot-20191113174133779.htm"
+    language: vi
+    citation_text: "[s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot] Bí quyết Phở Cụ Chiêu: công phu người đứng thớt"
+    source_class: S3
+  - key: s21-tuoitre-de-xuat-xac-lap-ngay-cua-pho-viet-nam-la-12-12
+    id: 9a6a9aa7-34d0-5984-9b6f-4f41166c780f
+    source_type: web
+    title: "Đề xuất xác lập 'Ngày của Phở Việt Nam' là 12-12"
+    url: "https://tuoitre.vn/de-xuat-xac-lap-ngay-cua-pho-viet-nam-la-12-12-20171212134933647.htm"
+    language: vi
+    citation_text: "[s21-tuoitre-de-xuat-xac-lap-ngay-cua-pho-viet-nam-la-12-12] Đề xuất xác lập 'Ngày của Phở Việt Nam' là 12-12"
+    source_class: S3
+  - key: s18-tuoitre-pho-thin-ho-so-gia-dinh-bui-thanh-loan
+    id: 72397dae-dc97-5a29-98de-5256098ecd59
+    source_type: web
+    title: "Phở là cội nguồn và linh hồn của đại gia đình Phở Thìn tôi"
+    url: "https://tuoitre.vn/pho-la-coi-nguon-va-linh-hon-cua-dai-gia-dinh-pho-thin-toi-20221124091817507.htm"
+    language: vi
+    citation_text: "[s18-tuoitre-pho-thin-ho-so-gia-dinh-bui-thanh-loan] Phở là cội nguồn và linh hồn của đại gia đình Phở Thìn tôi"
+    source_class: S5
+
+# ── the culture items ─────────────────────────────────────────────
+
+culture_items:
+  - key: pho-vietnamese-boiling-at-the-counter
+    kind: serving
+    place_label: "Hà Nội"
+    label: "At Phở Cụ Chiêu, the broth is still boiling when it is ladled."
+    scope_note: "A small pot stays on a burner at the counter. The cooks refill it from a larger pot as they serve."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
+    locator: "Từ nồi nước lớn này, nước canh phở lại được san qua một nồi nhỏ hơn để trên quầy hàng để chan vào từng tô phở, bảo đảm nước canh phở luôn sôi trên bếp trước khi chan vào tô phở."
+    source_language: vi
+  - key: pho-vietnamese-clear-broth
+    kind: making
+    place_label: "Hà Nội"
+    label: "The cooks judge the simmer by the broth’s sweetness and clarity."
+    scope_note: "At Phở Cụ Chiêu, the bones simmer overnight. Too little time leaves the broth thin, and too much can make it cloudy. The tay dao, or knife hand, then adjusts the cut for each kind of beef and keeps the slices even from bowl to bowl."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
+    locator: "hay xương thì chỉ ninh ngần ấy thôi, nhừ quá thì đục nước, non quá thì nồi nước canh mất ngọt…"
+    source_language: vi
+  - key: pho-vietnamese-north-and-south
+    kind: serving
+    place_label: "Northern Vietnam and Sài Gòn"
+    label: "Phở Bắc and phở Nam differ less in the broth than in what comes to the table."
+    scope_note: "A Hà Nội bowl is served with bánh phở dẹt, a clear broth, and either chicken or thinly sliced beef, never both, with spring onion and coriander, and a diner adds only lime or vinegar, garlic in vinegar, and fresh chili. In Sài Gòn the same dish carries beef balls and herbs, and the broth is thicker and sweeter, served with bean sprouts, Thai basil, ngò gai, and the sweet and dark soy sauces of the Chinese shop trade. The southern noodle is also finer and denser, closer in look to bún."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s09-tuoitre-michelin-pho-bac-pho-nam
+    locator: "Ngược lại ở TP.HCM ngoài những thành phần thiết yếu của phở Hà Nội, phở Nam có thêm bò viên và rau ăn kèm."
+    source_language: vi
+  - key: pho-vietnamese-dawn-and-night
+    kind: occasion
+    place_label: "Hà Nội"
+    label: "In Hà Nội, phở is eaten late at night and before dawn."
+    scope_note: "Tuổi Trẻ Cuối Tuần describes late bowls on Gầm Cầu and vendors with shoulder poles on Hàng Bạc and Hàng Đào from as early as three or four in the morning."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s11-cuoituan-khong-gian-pho-ha-noi-bien-nien-su-pho-phuong
+    locator: "Đêm muộn, đã có phở mặn phố Gầm Cầu, hay phở đường tàu góc Trần Phú. Mà rạng sáng, chính xác là từ 3-4h cho đến 7h, thì ra Hàng Bạc, Hàng Đào mà ăn phở gánh."
+    source_language: vi
+  - key: pho-vietnamese-pay-first
+    kind: serving
+    place_label: "Hà Nội"
+    label: "At Phở Thìn, diners queued, paid first and carried their own bowls."
+    scope_note: "Tuổi Trẻ recalls the proprietor talking through the news of the day as customers waited."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Ăn phở Thìn phải xếp hàng, trả tiền trước (phở mậu dịch cũng vậy) và tự bưng bê phục vụ... Bù lại, ông chủ luôn miệng kể chuyện thời sự như một chương trình radio miễn phí."
+    source_language: vi
+  - key: pho-vietnamese-seasoning-at-the-table
+    kind: serving
+    place_label: "Hà Nội and Sài Gòn"
+    label: "Diners season the broth at the table."
+    scope_note: "In Hà Nội that can mean garlic vinegar, chili sauce, lime or pepper. In Sài Gòn a southern bowl carries bean sprouts, Thai basil and ngò gai alongside the sweet and dark soy sauces. The two styles are seasoning conventions rather than separate recipes, and the line between them is permeable: of the old northern Saigon shops, some still serve without bean sprouts and some added them to please southern customers, and all of them share the same clear beef-bone broth."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s10-tphcm-chinhphu-pho-sai-gon-truong-phai-vi-bac-nam-hoa
+    locator: "Một số tiệm thì không rau giá, một số tiệm vẫn chiều lòng thực khách miền Nam có rau giá, tuy nhiên điểm chung là hầm xương ống bò cho ra nước dùng thanh ngọt"
+    source_language: vi
+  - key: pho-vietnamese-bowls-as-currency
+    kind: meaning
+    place_label: "Northern Vietnam"
+    label: "During the subsidy years, people reckoned prices in bowls of phở."
+    scope_note: "In Tuổi Trẻ’s examples, a newly graduated engineer’s salary bought thirty bowls, and patching a motorbike tire cost one."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Lương kỹ sư mới ra trường tương đương 30 bát phở (5 hào/bát); chầu bia vỉa hè kèm gói lạc rang: 1,5 bát phở; vá xe máy: 1 bát phở"
+    source_language: vi
+  - key: pho-vietnamese-pilotless-pho
+    kind: naming
+    place_label: "Northern Vietnam"
+    label: "Phở không người lái, or pilotless phở, was served without meat."
+    scope_note: "Tuổi Trẻ traces the nickname to wartime shortages in the north from 1964. People sometimes stretched the meal with bread or cold rice."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "(loại phở chỉ chan nước dùng, không có thịt)."
+    source_language: vi
+  - key: pho-vietnamese-chicken-on-beefless-days
+    kind: making
+    place_label: "Hà Nội"
+    label: "Chicken phở offered a bowl on days when beef was unavailable."
+    scope_note: "Tuổi Trẻ dates the rise of phở gà, or chicken phở, to 1939, when shops could get no beef on Mondays and Fridays."
+    evidence_kind: reported_account
+    confidence: documented
+    source: s03-tuoitre-pho-viet-ky2-tu-pho-bo-den-pho-ga
+    locator: "Năm 1939, phở gà xuất hiện, bởi khi ấy một tuần có hai ngày: thứ hai và thứ sáu không có thịt bò bán"
+    source_language: vi
+  - key: pho-vietnamese-day-of-pho
+    kind: occasion
+    place_label: "Ho Chi Minh City"
+    label: "The Day of Pho falls on 12 December."
+    scope_note: "Tuổi Trẻ launched the observance in Ho Chi Minh City in 2017 with the Vietnam Cuisine Culture Association and Acecook. The launch included a noodle-making demonstration."
+    evidence_kind: primary_record
+    confidence: documented
+    source: s21-tuoitre-de-xuat-xac-lap-ngay-cua-pho-viet-nam-la-12-12
+    locator: "Ông Lê Thế Chữ đã công bố báo Tuổi Trẻ đã chọn ngày 12-12 là"
+    source_language: vi
+
+# ── the venues ────────────────────────────────────────────────────
+
+venues:
+  - key: pho-vietnamese-thin-bo-ho
+    name: "Phở Thìn Bờ Hồ"
+    place_label: "61 Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội"
+    role: long_standing
+    years_label: "At Đinh Tiên Hoàng from 1955"
+    source: s18-tuoitre-pho-thin-ho-so-gia-dinh-bui-thanh-loan
+    locator: "Ông nội tôi là ông Bùi Chí Thìn, người sáng lập ra thương hiệu Phở Thìn (hay còn được người dân tại thủ đô gọi với cái tên quen thuộc bao năm qua Phở Thìn Bờ Hồ) từ năm 1955 tại ngõ nhỏ 61 Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội."
+  - key: pho-vietnamese-cu-chieu
+    name: "Phở Cụ Chiêu"
+    place_label: "48 Hàng Đồng and 49 Bát Đàn, Hoàn Kiếm, Hà Nội"
+    role: long_standing
+    years_label: "Four generations by 2019"
+    source: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
+    locator: "Chủ quán là ông Cồ Như Việt cho biết đến nay dòng Phở Cụ Chiêu đã qua 4 đời, và hiện chỉ có hai quán là 49 Bát Đàn và 48 Hàng Đồng."
+  - key: pho-vietnamese-hoa-pasteur
+    name: "Phở Hòa"
+    place_label: "Pasteur Street, District 3, Ho Chi Minh City"
+    role: long_standing
+    years_label: "Known as Hòa Lộc around 1960"
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Ban đầu, lúc khởi nghiệp khoảng năm 1960, tiệm mang tên Hòa Lộc"
+  - key: pho-vietnamese-dau
+    name: "Phở Dậu"
+    place_label: "Alley 288, Nam Kỳ Khởi Nghĩa (formerly Công Lý), District 1, Ho Chi Minh City"
+    role: long_standing
+    years_label: "From 1958, following the family’s move from Nam Định"
+    source: s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon
+    locator: "Ông chủ quán phở, khoảng trên 70 tuổi, người kế nghiệp quán phở từ người mẹ kể, gia đình ông di cư từ Nam Định vào Sài Gòn từ năm 1958. Và thời điểm đó, mẹ ông đã mở quán phở để làm ăn sinh sống, mang cả bí quyết nấu phở ở Nam Định vào."
+  - key: pho-vietnamese-cao-van
+    name: "Phở Cao Vân"
+    place_label: "25 Mạc Đĩnh Chi, Đa Kao, District 1, Ho Chi Minh City"
+    role: long_standing
+    years_label: "In Sài Gòn by the late 1940s"
+    source: s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon
+    locator: "Quán phở Cao Vân (25 Mạc Ðĩnh Chi, phường Ða Kao, quận 1) có tuổi đời khoảng 70 năm ở Sài Gòn."
+  - key: pho-vietnamese-ong-dao
+    name: "Phở Ông Đào"
+    place_label: "33 Hàng Giấy, Hoàn Kiếm, Hà Nội"
+    role: long_standing
+    years_label: "The founder began selling from a shoulder pole in the 1950s"
+    source: s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi
+    locator: "Phở Ông Đào tại 33 phố Hàng Giấy, quận Hoàn Kiếm, Hà Nội do ông Vũ Văn Tâm ban đầu khởi nghiệp bán phở gánh ở khu vực phố Nguyễn Thiện Thuật và Trần Nhật Duật vào những năm 50 của thế kỷ XX."
+
+# ── the lineages ──────────────────────────────────────────────────
+
+lineages:
+  - key: pho-vietnamese-noodle-soup
+    lineage: noodle-soup
+    role: uncertain
+    confidence_level: possible
+    sort_order: 1
+    changed_elements:
+      - "ingredient"
+    explanation: "The origin of the name phở is contested, as is the dish’s early lineage. One account links the name to Cantonese ngưu nhục phấn, a beef-and-rice-noodle soup. Another hears the French feu, meaning fire, in pot-au-feu, a beef stew. A Vietnamese folk account traces the dish to xáo trâu, a water-buffalo stew. A fourth account places its beginnings among Hà Nội street vendors and links the name to their calls. Early twentieth-century street trade is attested, and all four origin accounts remain open."
+
+# ── the ingredients ───────────────────────────────────────────────
+
+ingredients:
+  - key: pho-vietnamese-onion
+    ingredient: onion
+    position: 1
+    is_optional: false
+    preparation_note: "Charred onion and ginger can go into the broth. Some shops serve thin slices of raw onion."
+  - key: pho-vietnamese-cinnamon
+    ingredient: cinnamon
+    position: 2
+    is_optional: true
+    preparation_note: "Some shops toast cinnamon with star anise and cardamom before simmering the spices in the broth."
+  - key: pho-vietnamese-table-salt
+    ingredient: table-salt
+    position: 3
+    is_optional: true
+    preparation_note: "Cooks can season the broth with salt and adjust it again before service."
+  - key: pho-vietnamese-fish-sauce
+    ingredient: fish-sauce
+    position: 4
+    is_optional: true
+    preparation_note: "Phở Dậu seasons the beef broth with fish sauce. Diners can also add it at the table."
+  - key: pho-vietnamese-garlic
+    ingredient: garlic
+    position: 5
+    is_optional: true
+    preparation_note: "In Hà Nội, garlic steeped in vinegar can be set out for diners to spoon into the broth."
+  - key: pho-vietnamese-black-pepper
+    ingredient: black-pepper
+    position: 6
+    is_optional: true
+    preparation_note: "Diners can scatter ground pepper over the bowl just before eating."
+
+# ── the ingredient categories ─────────────────────────────────────
+
+ingredient_categories:
+  - key: pho-vietnamese-cat-beef
+    category: beef
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-broth
+    category: broth
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-noodle
+    category: noodle
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-rice
+    category: rice
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-allium
+    category: allium
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-aromatic-herbs
+    category: aromatic-herbs
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-chili
+    category: chili
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-citrus
+    category: citrus
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-garlic-and-similar
+    category: garlic-and-similar
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-fruit-spices
+    category: fruit-spices
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-bark-spices
+    category: bark-spices
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-fermented
+    category: fermented
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-seed-spices
+    category: seed-spices
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-vinegar
+    category: vinegar
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-sauce
+    category: sauce
+    provenance: preparation
+    status: active
+  - key: pho-vietnamese-cat-aromatic-base
+    category: aromatic-base
+    provenance: preparation
+    status: active
+
+# ── the journey beats ─────────────────────────────────────────────
+
+journey_beats:
+  - key: pho-vietnamese-hanoi-1907
+    place_name: "Hà Nội"
+    lat: 21.0278
+    lng: 105.8342
+    year_approx: 1907
+    label: "A vendor on a 1907 postcard"
+    title: "Beef noodles at the Red River landing"
+    confidence: likely
+    source: s07-ncpt-hue-nguyen-xuan-hien-pho-thuoc-ban-dau
+    locator: "Bưu ảnh với nhật ấn 9 giờ, 02/01/1907 1907 Hà Nội Du nhập ngưu nhục phấn (NNP)."
+    date_precision: exact
+    date_label: "2 January 1907"
+    evidence_kind: scholarly_interpretation
+    place_role: attestation
+    scope_note: "Nguyễn Xuân Hiển identifies the seller with the broth vessel and shoulder pole as a probable vendor of ngưu nhục phấn, Cantonese beef-and-rice-noodle soup. Hà Nội woodcuts from 1908–1909 also depict beef-noodle vendors."
+  - key: pho-vietnamese-hanoi-1912-1915
+    place_name: "Hà Nội"
+    lat: 21.0278
+    lng: 105.8342
+    year_approx: 1913
+    label: "Phở in the streets of Hà Nội"
+    title: "A two-xu bowl from a street vendor"
+    confidence: likely
+    source: s13-nguoiduatin-vi-sao-goi-la-pho
+    locator: "vào năm 1913, ông thỉnh thoảng được ăn phở của hàng phở rong, mỗi bát giá chỉ hai xu"
+    date_precision: range
+    date_label: "1912–1915"
+    evidence_kind: reported_account
+    place_role: attestation
+    scope_note: "The writer Nguyễn Công Hoan recalled paying two xu for a bowl in 1913. Nguyễn Xuân Hiển places the emergence of a distinct Hà Nội phở around 1912–1915."
+  - key: pho-vietnamese-hanoi-1930s
+    place_name: "Hà Nội"
+    lat: 21.0278
+    lng: 105.8342
+    year_approx: 1930
+    label: "Phở spreads through Hà Nội"
+    title: "The shops multiply and chicken phở takes hold"
+    confidence: likely
+    source: s03-tuoitre-pho-viet-ky2-tu-pho-bo-den-pho-ga
+    locator: "đến năm 1930, phở đã lan tràn khắp nẻo phố phường Hà Nội."
+    date_precision: range
+    date_label: "1930s"
+    evidence_kind: reported_account
+    place_role: circulation
+    scope_note: "Việt-Nam tự điển included phở in 1931, and Tú Mỡ published a poem in its praise in 1933. Tuổi Trẻ dates the rise of chicken phở to 1939."
+  - key: pho-vietnamese-saigon-1954
+    place_name: "Sài Gòn (Ho Chi Minh City)"
+    lat: 10.8231
+    lng: 106.6297
+    year_approx: 1954
+    label: "Northern sellers move south"
+    title: "Phở shops follow the 1954 migration"
+    confidence: documented
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Thời cuộc xoay vần, năm 1954 cả gia đình ông Tàu Bay hối hả di cư vào Nam và tiếp tục sự nghiệp phở Tàu Bay trên đường Lý Thái Tổ (Q.10, Sài Gòn)."
+    date_precision: exact
+    date_label: "1954"
+    evidence_kind: reported_account
+    place_role: circulation
+    scope_note: "The Tàu Bay family resumed selling phở on Lý Thái Tổ Street. Phở Dậu brought a Nam Định recipe to Sài Gòn four years later and kept its fish-sauce seasoning and sparse herb garnish."
+  - key: pho-vietnamese-saigon-1975
+    place_name: "Sài Gòn (Ho Chi Minh City)"
+    lat: 10.8231
+    lng: 106.6297
+    year_approx: 1975
+    label: "A second move south"
+    title: "More northern phở families head south"
+    confidence: likely
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Nếu gọi năm 1954 là cuộc Nam tiến lần thứ nhất của phở, thì năm 1975 phở lại hăm hở lên đường mở cuộc Nam tiến thứ hai. Cuộc Nam tiến lần này có quy mô và bình diện rộng lớn khắp các tỉnh thành phía Nam."
+    date_precision: range
+    date_label: "1975 and after"
+    evidence_kind: reported_account
+    place_role: circulation
+    scope_note: "Tuổi Trẻ traces another wave of northern phở sellers into Sài Gòn and across southern Vietnam after 1975."
+  - key: pho-vietnamese-hanoi-heritage
+    place_name: "Hà Nội"
+    lat: 21.0278
+    lng: 105.8342
+    year_approx: 2024
+    label: "From diaspora bowls to heritage recognition"
+    title: "Hà Nội takes the lead on a UNESCO dossier"
+    confidence: documented
+    source: s17-vnanet-en-pho-water-puppetry-proposed-unesco-ich-listing
+    locator: "the Deputy PM approved the policy of preparing a dossier on pho for submission to UNESCO. The People’s Committee of Hanoi has been assigned to take the lead"
+    date_precision: range
+    date_label: "2005–2026"
+    evidence_kind: reported_account
+    place_role: reception
+    scope_note: "Vietnamese communities carried phở overseas. Vietnam recognised Hà Nội and Nam Định phở as national intangible cultural heritage in 2024. In early 2026, Hà Nội was asked to lead preparation of a UNESCO nomination."
+
+# ── the journey movements ─────────────────────────────────────────
+
+journey_movements:
+  - key: pho-vietnamese-tau-bay-south
+    from: pho-vietnamese-hanoi-1930s
+    to: pho-vietnamese-saigon-1954
+    label: "The Tàu Bay family takes its Hà Nội phở trade to Sài Gòn"
+    confidence: documented
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+  - key: pho-vietnamese-second-southern-migration
+    from: pho-vietnamese-saigon-1954
+    to: pho-vietnamese-saigon-1975
+    label: "A second wave of northern phở sellers follows the 1954 migration"
+    confidence: likely
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam

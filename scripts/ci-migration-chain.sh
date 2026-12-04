@@ -548,6 +548,28 @@ MIGRATION_GUS248=db/migrations/gus-248-chongqing-hot-pot-pilot-record.sql
 # scripts/check-live-ledger.py --live.
 MIGRATION_GUS249=db/migrations/gus-249-chongqing-hot-pot-places.sql
 
+# gus-250 clears the SEEDED journey beats on `pho-vietnamese`, so the
+# researched bundle `docs/bundles/pho-vietnamese.depth.yaml` can carry
+# the dish's real history.
+#
+# The seed gave the dish three unsourced Wikipedia summaries. The
+# bundle carries six dated, sourced beats -- but the importer REFUSES a
+# bundle that deletes a row, and it cannot match the seeded rows either,
+# because a bundle beat's id is DERIVED (uuid5 over
+# `journey-beat:<slug>:<key>`) while the seeded rows carry RANDOM ids
+# the seeder let Postgres generate. So the migration clears them and the
+# bundle writes the researched ones.
+#
+# The delete predicate is a PROPERTY, never an id: the beat belongs to
+# the dish AND carries no locator AND carries no title. A bundle-written
+# beat always carries a locator, so the predicate can never touch one,
+# and the ids differ on every copy of live -- so the migration does the
+# same work in CI as on live.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256.
+MIGRATION_GUS250=db/migrations/gus-250-pho-vietnamese-seeded-journey-beats.sql
+
 # 0073 CREATES THE BUNDLE LEDGER: `public.gus_bundles_applied`, the
 # audit trail of the DISH DEPTH BUNDLES that scripts/gustale-import
 # applies as one transaction.
@@ -812,6 +834,7 @@ for f in "${DATA_MIGRATIONS[@]}"; do
   echo "$out" | grep -E '^GUS-242:' | head -1 || true
 done
 [ $fail -eq 0 ] || exit 1
+
 
 
 # The database is a DISPOSABLE copy, and it says so.
@@ -1456,6 +1479,51 @@ bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PR
   || { echo "FAILED: the gus-249 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS249_PLACE_PROOFS' /tmp/mgus249.log | tail -1 || true
+
+# The SEEDED pho journey beats, so the gus-250 migration has something
+# to clear.
+#
+# It runs HERE, immediately before gus-250, and NOT earlier:
+#
+#   * AFTER the data migrations, because
+#     `packages/db/seed-journey.sql` cannot carry it -- that file's
+#     transaction rolls back before the `dish_translations` table exists,
+#     so everything it writes after that point is discarded. A fixture in
+#     a rolled-back transaction is a fixture that does not exist. See
+#     packages/db/seed-pho-journey.sql.
+#
+#   * AFTER 0071, because 0071 asserts the total dish count is exactly
+#     25 or 1475, and the fixture adds a dish. 0071 is already live and
+#     already applied, so its assertion describes the database as it was
+#     when it was written -- and the fixture is not part of that.
+#
+# WITHOUT this fixture the migration proves NOTHING here: the dish would
+# be absent, the migration would report "skipped cleanly", and
+# `scripts/check-ci-markers.sh` would accept that line -- it only
+# rejects a NON-ZERO failed count. The run would be GREEN while the
+# delete -- the whole point of the migration -- went untested.
+echo "--- the pho journey fixture"
+run_pg -f - < packages/db/seed-pho-journey.sql >/dev/null 2>&1 || { echo "FAILED: seed-pho-journey"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+echo "--- the seeded pho journey beats"
+run_pg -f - < "$MIGRATION_GUS250" >/tmp/mgus250.log 2>&1 || { echo "FAILED: gus-250"; grep -E 'ERROR|NOTICE' /tmp/mgus250.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the seeded pho journey beats" "GUS250_PROOFS" /tmp/mgus250.log \
+  || { echo "FAILED: the gus-250 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+LOG=/tmp/mgus250.log
+# A "0 passed" marker means the migration did NOT exercise the
+# delete -- the dish was not on this database. `check-ci-markers.sh`
+# only rejects a NON-ZERO failed count, so on its own it would accept
+# "0 passed, 0 failed" and the run would be GREEN while proving
+# nothing about the delete. The pass count is checked here instead.
+if ! grep -qE 'GUS250_PROOFS: [1-9][0-9]* passed' "$LOG"; then
+  echo "FAILED: the gus-250 marker reports no passing proof; the delete was not exercised." >&2
+  grep -E 'GUS250_PROOFS|GUS250_SKIPPED' "$LOG" >&2 || true
+  exit 1
+fi
+grep -E 'GUS250_PROOFS' "$LOG" | tail -1 || true
 
 echo "--- the bundle ledger"
 run_pg -f - < "$MIGRATION_0073" >/tmp/m0073.log 2>&1 || { echo "FAILED: 0073"; grep -E 'ERROR|NOTICE' /tmp/m0073.log | tail -12; fail=1; }

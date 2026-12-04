@@ -180,4 +180,18 @@ WHERE d.slug = 'vindaloo'
   )
 ON CONFLICT (id) DO NOTHING;
 
+-- ── `pho-vietnamese`: the SEEDED shape that gus-250 clears ──────────────
+--
+-- MOVED to `packages/db/seed-pho-journey.sql`.
+--
+-- It cannot live here. This file's transaction rolls back at the
+-- `dish_translations` insert below -- that table is created by the DATA
+-- phase migration `0026_adr003_sentence_translations.sql`, and this
+-- file runs BEFORE the data phase -- so everything this file writes
+-- after that point is discarded. A fixture that lives in a rolled-back
+-- transaction is a fixture that does not exist.
+--
+-- The pho fixture has to be applied after the data migrations, in its
+-- own file with its own transaction, so it survives.
+
 COMMIT;

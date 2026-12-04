@@ -1,0 +1,290 @@
+SOURCE KEY: s07-ncpt-hue-nguyen-xuan-hien-pho-thuoc-ban-dau
+TITLE: PHỞ THUỞ BAN ĐẦU
+URL: https://vjol.info.vn/index.php/ncpt-hue/article/download/24962/22141
+JOURNAL: Tạp chí Nghiên cứu và Phát triển (Journal of Research and Development), số 3 (129), 2016, pp. 23-49
+AUTHOR: Nguyễn Xuân Hiển (Neuilly-sur-Seine, France)
+PUBLISHER: Trường Đại học Huế / Hội Khoa học và Công nghệ Huế (the journal is hosted on VJOL, the Vietnam Open Journal Library, at vjol.info.vn)
+PUBLISHED: 2016
+LANGUAGE: Vietnamese (with an English abstract)
+SOURCE CLASS: S2 (peer-reviewed / scholarly publication)
+RETRIEVED: 2026-12-04
+RETRIEVAL NOTE: The article is a 27-page PDF. The capture below is a `pypdf` text extraction of the whole document, from which SELECTED sections are reproduced verbatim. Page-header/footer running titles ("Tạp chí Nghiên cứu và Phát triển, số 3 (129). 2016" and its page numbers) and the footnote block are interleaved with the body text by the extractor; line breaks follow the PDF text layer, not the printed layout. Section markers in [square brackets] were added by the researcher to mark the boundaries of the excerpts; they are NOT part of the source. No word of the reproduced passages has been altered.
+ACCESS NOTE: Full text is open-access on VJOL.
+
+--- VERBATIM SOURCE TEXT (selected sections) ---
+
+[TIÊU ĐỀ / TITLE]
+PHỞ THUỞ BAN ĐẦU
+  Nguyễn Xuân Hiển*
+
+[INTRODUCTION — first paragraphs]
+23Tạp chí Nghiên cứu và Phát triển, số 3 (129) . 2016
+PHỞ THUỞ BAN ĐẦU
+  Nguyễn Xuân Hiển*
+Hiện nay, phở (nước) đang là miếng ngon của tuyệt đại đa số người Việt 
+chúng ta, dù ở quê nhà hay nơi đất khách quê người. Một số người nước ngoài, 
+nhất là người Pháp và người Mỹ – hai dân tộc có nhiều liên hệ lịch sử với Việt 
+Nam – cùng chia sẻ cảm xúc ăn uống trên với chúng ta. 
+“Nói về bếp Hà Nội thì trước hết phải nói về phở, người ta ăn món này suốt 
+ngày nhưng nhất là vào sáng sớm hay vào chiều tối. Món ăn này làm ấm người, 
+làm no bụng nhưng còn thực sự là một nghi thức phải làm hằng ngày của người 
+Hà Nội.” (Tạm trích dịch từ bài “Hà Nội, những miếng ngon nhớ đời” của Jean-
+Claude Lamontagne, tạp chí Saveurs, tháng 7-8, năm 1994, tr. 40).
+Và “Có danh sách nào về các món ăn của bếp Việt lại không có món phở? 
+Hầu như không thể đi qua một dãy nhà ở những thành phố chính của Việt Nam 
+mà không gặp những đám đông ‘háu đói’ đang xì xụp nuốt bánh phở ở một quán 
+phở dựng tạm.” (Tạm trích dịch từ bài “40 món ăn ngon của Việt Nam” của Helen 
+Clark và Karryn Miller, trong đó phở được xếp đầu tiên, đăng ngày 03/10/2011 
+trên travel.cnn.com).
+Nhưng cũng có người cho phở ‘cũng thường thường thôi!’. Người Trung 
+Quốc ở Bắc Kinh xếp phở đứng thứ 3 trong Top 10 những món ăn Việt ngon nhất, 
+sau chả giò và nộm đu đủ (xem Bếp Việt tại Bắc Kinh, Trung Quốc, 2015, thông 
+tin từ 見世君 [Kiến Thế Quân] Thư viện Bắc Kinh, trao đổi riêng, tháng 11 năm 
+2015). Ở nhiều nước Tây Âu và Bắc Âu, chả giò cũng đứng trước phở trong chọn 
+lựa của những người đi ăn tiệm (quan sát tại chỗ trong những năm 1990~2010). 
+Nhiều dân tộc khác, nhất là dân Cận Đông và Trung Đông cũng không cảm thấy 
+ngon khi ăn phở, dù là phở gà hay phở bò với thịt giết theo kiểu allah (mổ không 
+cắt tiết) hay phở chay nhưng họ vẫn thấy ngon khi ăn chả giò (quan sát tại chỗ 
+trong các năm 2008-2016).
+
+[ABSTRACT]
+chủ yếu là ở Hà Nội. Từ 1912-1915, món ngưu nhục phấn bị “Hà Nội hóa” để trở thành món phở. 
+Đến thập niên 1920, phở đã thay thế hoàn toàn, trở thành món ăn phổ biến của người Hà Nội, rồi 
+từ đây lan tỏa vào Sài Gòn và nhiều vùng miền khác. Ở những cột mốc lịch sử tiếp theo (1945, 
+1954, 1975…), dù ở hoàn cảnh nào, phở cũng có sự điều chỉnh về cách thức chế biến, mở rộng 
+địa bàn và đều thành công trong mọi môi trường mới.
+ABSTRACT
+"PHỞ" IN THE EARLY TIMES
+Based on sources of pictures and books, the author identify landmarks of time associated 
+with the development of “phở” in the early stages. Accordingly, in the early years of the 20th 
+century, the Cantonese Chinese introduced the “ngưu nhục phấn” (beef noodles) to Vietnam, 
+chiefly Hanoi. From 1912-1915, the “ngưu nhục phấn” (beef noodles) became the “special food 
+of Hanoi” called “phở”. Since the 1920s, “phở” has completely become a popular dish of the 
+Hanoi people, and from there, it spread to Saigon and other regions. In the next landmarks of 
+time (1945, 1954, 1975 ...), in any circumstances, “phở” was always adjusted, expanded and 
+successful in every new environment.
+
+[I.1. POSTCARD OF 2 JANUARY 1907 — a Chinese vendor of ngưu nhục phấn on the Red River quay]
+[Paul] Doumer (nay là cầu Long Biên) bên Bến Nứa. Người bán hàng đội mũ cũ (sau 
+này thường gọi là ‘mũ phở’) cao lớn khỏe mạnh hơn hẳn những người đứng xem 
+(7 người tất cả, 2 đàn ông [1 người thò đầu sau vai người bán hàng], 3 đàn bà [nhìn 
+thấy váy của 1 bà đứng khuất sau người bán hàng], 1 bé trai và 1 bé gái), người ăn 
+là nam, ngồi xổm ngay xuống đất. Gánh hàng rất điển hình (2 thùng gỗ thanh, thùng 
+sắt tây đựng nước dùng, nhất là đòn ống gỗ tròn). Nhiều khả năng đây là người Tàu 
+bán ngưu nhục phấn*, buổi ban đầu (nên lạ lẫm, được nhiều người chú ý).   
+I.2. Hai hình khắc trong bộ Kỹ thuật của dân Nam (Technique du peuple annamite). 
+Bộ Kỹ thuật của dân Nam được vẽ, khắc ván và in mộc bản trên giấy dó ở Hà 
+Nội trong thời gian từ mùa xuân năm 1908 đến hết hè năm 1909.(2) Hình khắc 
+TPA_026_1A ghi cảnh một chú chệt (tóc tết đuôi sam) bán hàng rong khi trời đổ 
+tối. Đằng trước gánh hàng của chú là một thùng gỗ thanh với một mặt bằng bằng
+
+[I.2. WOODCUTS FROM Technique du peuple annamite (1908-1909) — 行肉粉 read 'Hàng nhục phấn']
+26 Tạp chí Nghiên cứu và Phát triển, số 3 (129) . 2016
+phía dưới, củi lửa đang cháy. Hình khắc này gợi đến một gánh hàng 牛肉粉 ([ngưu 
+nhục phấn] theo âm Hán-Việt, [niú ròufěn] theo âm Bắc Kinh, [jìu dủphơơn], theo 
+âm Hakka - Khách Gia). 
+TPA_026_1A - Chú Khách bán hàng rong 
+khi đêm xuống.
+TPA_157_1A - Liên quan đến 
+ngưu nhục phấn.
+ Trong hình TPA_157_1A chúng ta thấy ba chữ 行肉粉 (âm Việt: Hàng nhục 
+phấn - hàng rong bán món ăn có tên là nhục phấn). Xin chú ý, vào thời điểm này, 
+tên gọi món ăn đã chỉ còn là nhục phấn, nói cách khác, phải chăng đây là bước đầu 
+của quá trình hình thành chữ phở từ ba chữ ngưu nhục phấn? Tên Quảng Đông đầy 
+đủ gồm ba chữ ngưu nhục phấn, nay bị rơi rụng chữ thứ nhất còn nhục phấn rồi chữ 
+cuối phấn bị biến âm thành phơ (nhục phơ), và sau đó nhục phơ lại bị rụng thêm
+
+[I.3. POSTCARD OF PHỐ HÀNG NÓN, HÀ NỘI, c.1910]
+Couadou, phot., Toulon-sur-Mer
+78 - BẮC KỲ - HÀ NỘI - Phố Hàng Nón P. 
+Couadou, nhiếp ảnh gia, Toulon-sur-Mer
+ 
+ Gánh hàng với hai bên gánh đều là ‘tủ’ gỗ thanh, bên gánh đằng sau thấy rõ 
+thùng nước dùng ám khói đen; người bán đội nón ê nên nghĩ rằng đó là một người 
+Tàu bán ngưu nhục phấn. Nhiếp ảnh gia P. Couadou, Toulon-sur-Mer (quận Toulon, 
+tỉnh Var, Pháp). Bưu ảnh không mang nhật ấn bưu điện. Bà J. Versmedon, chuyên 
+nghiên cứu về bưu ảnh Đông Dương từ trên 50 năm nay cho biết, qua cách in ấn 
+và trình bày, đánh số,… có thể nghĩ: bưu ảnh in ở Hà Nội những năm đầu 1910; 
+Toulon-sur-Mer chỉ là nơi ở của người chụp hình (trao đổi riêng, tháng 4 năm 2016).
+Hình 2. Hai hình khắc trong Kỹ thuật của dân Nam (1908-1909, Hà Nội).
+Hình 3. Bưu ảnh hàng bán ngưu nhục phấn.
+
+[II. VĂN CHƯƠNG PHỞ… — the written record: the character phở and the dictionary entries]
+Chữ phở đã xuất hiện khá sớm, cuối thế kỷ XIX trong tự điển Dictionnaire 
+annamite-français (langue officielle et langue vulgaire) do Jean Bonet(8) soạn, xuất 
+bản ở Paris năm 1899-1900; ở cột trái trang 127 tập II chúng ta đã thấy chữ Phở 
+với tư cách là biến âm của chữ Nho 頗, thường chữ đó ngày nay được đọc là phả 
+nhưng cũng có khi bị đọc chệch là phổ hoặc phở.
+Những tự điển song ngữ Việt-X hay đa ngữ Việt-X-Y… của Alexandre de 
+Rhodes (Rome, 1651), J. L. Taberd (Serampore, 1838 [do P.J. Pigneaux khởi thảo, 
+J. L. Taberd biên tập nên cũng có người Việt ghi là Tự điển Việt-La Pigneaux]), 
+Huỳnh Tịnh Paulus Của (tập 2 [M-X], Saigon, 1896), J. F. M. Génibrel (Saigon, 
+1898) và J. Bonet (Paris, 1899) đều chưa có chữ phở với nghĩa là món ăn.
+31Tạp chí Nghiên cứu và Phát triển, số 3 (129) . 2016
+Chữ phở này xuất hiện muộn hơn, khoảng 1915~1916, trong văn của thi sĩ 
+Tản Đà Nguyễn Khắc Hiếu (1889-1939). Có lẽ ông đã viết, năm 1915, nhục-phơ 
+hay nhục-phở hoặc nhục phơ hay nhục phở trong bài “Đánh bạc”, in ở Khối tình 
+con I, năm 1916. 
+Đến năm 1931 từ phở (món ăn) chính thức bước vào tự điển: trang 443 Việt-
+Nam tự-điển(9) ghi rõ phở: món đồ ăn bằng bánh thái nhỏ nấu với thịt bò.
+Sau đó hai năm, Tú Mỡ Hồ Trọng Hiếu (1900-1976) in bài “Phở đức tụng” 
+trong chuyên mục Giòng nước ngược(10) trên trang 4, tuần báo Phong hóa, số 75 
+ra ngày 01/12/1933 (Hình 9).(11) Trong Hồi ký công bố sau năm 1976, Tú Mỡ nhớ: 
+‘Ðối với tòa soạn, tôi tiếng là chân trong nhưng vẫn làm việc ở nhà. Tối thứ bảy, 
+tôi đến họp với anh em. Cuộc họp rất “gia đình”. Trên căn gác ấm cúng nhà số 80 
+đường Quan Thánh [Hà Nội], chúng tôi quây quần, thân mật như hồi ở Ấp Thái 
+Hà: ăn phở, phở của bác phở rong phố QuanThánh rất ngon, đã khiến tôi làm bài 
+thơ thú vị Phở đức tụng; uống cà phê của chị Khái Hưng pha tuyệt khéo…’ (gạch 
+dưới của NXH). 
+Tuy là thơ trào phúng nhằm ‘ca tụng những cái hay cái tốt [= công đức] của 
+phở’ nhưng “Phở đức tụng” cũng cho biết một cách khá chính xác:
+Hình 7. Định nghĩa chữ Phở (biến âm) trong Dictionnaire annamite-français (langue officielle et 
+langue vulgaire), tome II (N-Z), tr. 127.
+
+32 Tạp chí Nghiên cứu và Phát triển, số 3 (129) . 2016
+1. Phở những năm 1930 ở quanh Quan Thánh - Cửa Bắc, Hà Nội gồm: 
+(1) Bánh cuốn,(2) thịt bò, (3) nước dùng sao nhánh mỡ.
+(4) [Ngọn] rau thơm, (5) hành củ [hành tây?] thái trên.
+(6) Nước mắm,(7) hồ tiêu cùng (8) dấm,(9) ớt điểm thêm, 
+PHỞ ĐỨC TỤNG
+1.Trong các món đồ ăn ‘quân tử vị’ 
+   Phở là quà đáng quí trên đời.
+   Một vài xu, nào đắt đỏ mấy mươi,
+   Mà đủ vị : ngọt, bùi, thơm, béo, bổ.
+5.Bánh cuốn, thịt bò, nước dùng sao 
+   nhánh mỡ.
+
+[THE PHỞ BIÊN NIÊN SỬ TABLE — chronological table of evidence (Bảng 1)]
+Bảng 1. Tóm tắt so sánh một số bằng chứng địa lý-lịch sử về nguồn gốc phở.
+TT Loại bằng chứng/sự kiện Thời điểm Địa điểm Nhận xét gợi ý (theo chủ quan của NXH)
+1 Bưu ảnh với nhật ấn 9 giờ, 02/01/1907 1907 Hà Nội Du nhập ngưu nhục phấn (NNP). [Hàng rong bán NNP là điều lạ với 
+người chụp hình, nhà sản xuất 
+bưu ảnh (đều là người Pháp) và 
+nhiều người dân Việt].
+2 Bộ sách Kỹ thuật của dân Nam 1908~1909 Hà Nội
+3 Bưu ảnh Phố Hàng Nón, Hà Nội # 1910 Hà Nội Bán rong NNP ở Hà Nội.
+4 Bưu ảnh với chữ viết tay 24/02/1912 1912 Hà Nội NNP bắt đầu bị ‘Hà Nội hóa’ để thành phở. Người Việt học bán 
+NNP ở Hà Nội và làm mất dần 
+‘tính Tiều’ của NNP.
+Quá trình chữ phở hình thành 
+từ ba chữ ngưu nhục phấn (giả 
+thuyết).
+5 Hồi ức của Nguyễn Công Hoan 1913 Hà Nội
+6 Ảnh chụp đồ chơi Hàng Thiếc 5-1915 Hà Nội
+7 Bài “Đánh bạc” của Tản Đà 1915 (?) ?
+8 Hồi ức của Vũ Ngọc Phan 1918/1919 Hà Nội Phở thắng thế, hầu như không còn NNP.
+9 Ghi chép của Michel My 1921 Hà Nội Người dân chỉ còn biết có phở !
+
+[BIÊN NIÊN SỮ (continued, full 22-row chronology) + N X H sign-off]
+PHỞ BIÊN NIÊN SỬ
+Từ khởi thủy đến ngày nay (2015) (Sơ thảo)
+TT Loại bằng chứng/sự kiện Thời điểm Địa điểm Nhận xét gợi ý (theo chủ quan của NXH)
+1 2 3 4 5
+1 Bưu ảnh với nhật ấn 9 giờ, 02/01/1907 1907 Hà Nội Du nhập ngưu nhục phấn (NNP). [Hàng rong bán NNP là điều lạ 
+với người chụp hình, nhà sản 
+xuất bưu ảnh (đều là người 
+Pháp) và nhiều người dân Việt.]
+2 Bộ sách Kỹ thuật của dân Nam 1908~1909 Hà Nội
+3 Bưu ảnh Phố Hàng Nón, Hà Nội # 1910 Hà Nội Bán rong NNP ở Hà Nội.
+4 Bưu ảnh với chữ viết tay 24/02/1912 1912 Hà Nội NNP bắt đầu bị ‘Hà Nội hóa’ để thành phở. Người Việt học bán 
+NNP ở Hà Nội và làm mất dần 
+‘tính Tiều’ vốn có của NNP.
+Quá trình chữ phở hình thành 
+từ ba chữ ngưu nhục phấn 
+(giả thuyết).
+5 Hồi ức của Nguyễn Công Hoan 1913 Hà Nội
+6 Ảnh chụp đồ chơi Hàng Thiếc 5/1915 Hà Nội
+7 Bài ‘Đánh bạc’ của Tản Đà 1915 (?) ?
+8 Hồi ức của Vũ Ngọc Phan 1918/1919 Hà Nội Phở thắng thế, hầu như không còn NNP.
+9 Ghi chép của Michel My 1921 Hà Nội Người dân chỉ còn biết có phở!10 Hồi ức của Vũ Bằng 1922 Hà Nội
+11 Kể lại về Tản Đà 1924~1925 Sài Gòn Phở xuất hiện ở Sài Gòn. Ba văn sĩ Bắc nhớ phở [phở đã khá phổ biến và được hâm mộ ở Hà Nội].
+44 Tạp chí Nghiên cứu và Phát triển, số 3 (129) . 2016
+1 2 3 4 5
+12 Thông tin từ Thạch Lam 1926 Hà Nội Ở Hà Nội, phở đang được tiếp tục tìm tòi/cải tiến.
+13 Tú Mỡ. ‘Phở đức tụng’ 1933 Hà Nội Phở rất phổ biến ở Hà Nội trong giới công chức và thợ thuyền.
+14 P. Gourou. Les paysans du Delta Tonkinois 1936 Hà Nội - Làng phở Di Trạch (= Canh Diễn). - Làng phở Giao Cù (= ‘Gia truyền Nam Định’).
+15 4 ghi chép về phở trong Thạch Lam. Hà Nội 36 phố phường 4/1940~ 8/1940 Hà Nội Phở cổ điển định hình.
+16 Hạn chế giết trâu bò 1939~1945 Hà Nội Phở gà hưng khởi.
+17 Hiệp định Genève: Đình chiến Đông Dương 20/7/1954 Sài Gòn Dòng phở Sài Gòn hình thành.
+18 Vượt biên ồ ạt ra nước ngoài sau 30/4/1975 - Phở dần dần phổ biến khắp thế giới theo đà vượt biên.
+19 Ồ ạt xây dựng ‘chủ nghĩa xã hội’ # 1980 - Phở mậu dịch - nốt cực trầm của phở Việt ở trong nước. 
+20 Thời Cởi trói/Đổi mới # 1990 - - Phở bung ra khắp nước. - Phở phân hóa mạnh về chất.
+21 Thời Hội nhập # 2000 -
+- Dòng phở Sài Gòn trở nên 
+hùng hậu.
+- Phở nặng nề về chất ở các đô thị.
+22 Ngày nay 2015  -
+Phở-aholism, Phở-manie. 
+(Người Việt ghiền phở, phát 
+‘cuồng’ vì phở. Theo cách nhìn
+
+[NAM ĐỊNH / GIAO CÙ BRANCH, phở Thìn, broth practice, and the Hà Nội vs 'gia truyền Nam Định' split]
+đậu khô và bột ngọt.
+Cùng thời với Tú Mỡ và Thạch Lam còn có một người Pháp cũng có nói 
+đến phở - Pierre Gourou (1900-1999), ông nghiên cứu địa lý nhân văn của nông 
+dân đồng bằng Bắc Kỳ để hoàn thành luận án tiến sĩ. Về phở, Gourou viết (1936 
+[1965: 482, 551], tạm dịch): ‘Có cả những làng [ở đồng bằng Bắc Kỳ] mà người 
+làng chuyên bán phở [như] làng Di Trạch (tổng Kim Thìa, huyện Đan Phượng, 
+tỉnh Hà Đông) và làng Giao Cù (tổng Sa Lung, huyện Nam Trực, tỉnh Nam Định). 
+Nhưng không phải mọi người bán phở đều là người thuộc hai làng ấy [in nghiêng 
+42 Tạp chí Nghiên cứu và Phát triển, số 3 (129) . 2016
+trong nguyên bản]. Họ là người bán rong, gánh hàng bằng đòn gánh, một bên là 
+thùng nước dùng bò luôn sôi liu diu – thùng này làm từ một thùng dầu lửa cũ, bên 
+kia đầu đòn gánh là một tủ nhỏ để thìa, bánh phở, nước mắm, [in nghiêng trong 
+nguyên bản] ớt và củi… Làng Di Trạch (tổng Kim Thìa, huyện Đan Phượng, tỉnh 
+Hà Đông) có khá nhiều người bán phở, họ lên tận Yên Bái để hành nghề.’
+Với thời gian và sau nhiều biến động lịch sử, tên và địa giới của hai làng trên 
+đã thay đổi nhiều nhưng nghề chính của dân làng vẫn là bán phở, tất nhiên không 
+ở tại làng họ mà chủ yếu ở Hà Nội và các khu đông dân. Làng Di Trạch (tổng Kim 
+Thìa, huyện Đan Phượng, tỉnh Hà Đông) trở thành vùng Canh Diễn thuộc Hà Nội 
+còn làng Giao Cù (tổng Sa Lung, huyện Nam Trực, tỉnh Nam Định) - vùng Giao 
+Cù-Vân Cù thuộc Nam Định. Cũng từ hai vùng địa lý trên hình thành hai nhánh 
+của dòng phở Hà Nội: 
+- Nhánh phở Canh Diễn với những hiệu lâu đời như phở Thìn, phở Tư Lùn,… 
+mà đặc điểm là nước dùng đục, ít vị húng lìu (ngũ vị hương), âm thầm tập trung 
+trong trung tâm Hà Nội cũ.
+- Nhánh phở Giao Cù-Vân Cù/ ‘gia truyền Nam Định’ mới tự tách biệt từ 
+dòng phở Hà Nội vào cuối thế kỷ XX, họ thường rất mạnh miệng nói về những 
+‘huy hoàng’ tưởng tượng trong quá khứ!(24) Nhánh này chỉ có những hiệu ở rải rác 
+trong các đường phố Hà Nội mới… Đặc điểm phở của nhánh này là nước dùng (họ 
+gọi là ‘nước canh’) trong, vị đậm hơn (do họ là dân miền biển?), dùng nước mắm 
+(nhiều người cho nước mắm làm chua nước phở), phảng phất mùi hồi, quế (ngũ vị 
+hương) và mỗi nhà có bí kíp (thay cho bí quyết) riêng. Một số người bán phở thuộc 
+nhánh này tự nhận họ là người gốc Hoa (như phở Quảng Nguyên,(25) Hàng Thao, 
+Nam Định). Chúng tôi thấy những người Hakka bán quà rong dạng nước hiện nay 
+ở Sài Gòn cũng gọi nước lèo là nước canh, cũng dùng bí kíp thay cho bí quyết,… 
+Giữa họ có liên hệ huyết thống chăng?
+Nhưng như Gourou đã nhấn mạnh không phải mọi người bán phở đều là người 
+thuộc hai làng ấy, Đào Hùng (2008: bản mềm trên mạng) cũng thấy ‘những người
+
+[THẠCH LAM 1940 ON PHỞ IMPROVEMENTS — phở gà, húng lìu, phở chay]
+2) Cung cấp thông tin về những cải tiến phở trong những năm 1920~1930: 
+a) thay thịt bò bằng thịt gà, Thạch Lam nghi ngờ ‘Nhưng sự cải cách ấy chừng 
+như không được hoan nghênh’. Nếu như tác giả Hà Nội 36 phố phường còn ở lại 
+chừng mươi năm nữa thì ông sẽ thấy phở gà hùng hậu biết bao, rồi ngày nay còn 
+sẽ được nhìn những bát phở với cả hai miếng lườn gà trắng nõn, to bằng bàn tay 
+cùng hai cái tỏi (đùi) gà chềnh ềnh trên bát. b) gia vị phở được thêm húng lìu đã 
+thành sự thật ở nhiều hàng phở ‘gia truyền Nam Định’ nhưng việc thêm dầu vừng 
+và đậu phụ thì lại chuyển thành phở chay với nước dùng nấu bằng su hào, váng 
+đậu khô và bột ngọt.
+Cùng thời với Tú Mỡ và Thạch Lam còn có một người Pháp cũng có nói
+
+[PHỞ GÀ RISE AND THE RESTRICTED SLAUGHTER OF BUFFALO AND CATTLE, 1939-1945]
+họ Đào ở làng Khúc Thủy, Hà Đông cũ cũng là những người nấu phở có tiếng.’
+Phở ‘là thứ quà suốt ngày của tất các hạng người, nhất là công chức và thợ 
+thuyền’ mà số lượng công chức và thợ thuyền cũng không biến động nhiều trong 
+những năm chiến tranh 1939~1945 vì vậy phở bò giậm chân tại chỗ, phở gà được 
+chú ý nâng cao chất lượng nhờ tác động của các biện pháp bảo vệ đàn trâu bò cày 
+kéo (không giết mổ trâu bò vào các ngày thứ hai và thứ sáu hàng tuần). 
+Trong những năm tháng toàn dân chống Pháp (1946-1954) và ở những 
+vùng đông dân, có an ninh phở mới thay đổi nhiều, cả về chất lượng và số lượng, 
+định hình thành phở ‘cổ điển’. Còn ở những vùng kháng chiến có hình thành vài 
+43Tạp chí Nghiên cứu và Phát triển, số 3 (129) . 2016
+‘ốc đảo’ với một vài ‘quán phở nghệ sĩ’ như quán Thăng Long ở Chợ Đại-Cống 
+Thần: ‘Ở đây có đủ ba món phở xào, phở áp chảo, phở nước… Có anh nghệ sĩ 
+đã xung phong vào bếp để phụ giúp trong việc thái thịt bò và bánh phở’ (Phạm 
+Duy 1989: 172). 
+Có thể coi năm 1954 là năm ‘sang trang’ của phở. Không giống những hàng 
+ăn bán rong quen thuộc khác như bún, miến, bánh cuốn,… phở có cách đi riêng của 
+mình: luôn luôn bám sát những biến động quân sự-chính trị-kinh tế để thích ứng về 
+nội dung, thay đổi về hình thức tiến đến mở rộng địa bàn và thành công trong mọi[END OF SELECTED EXCERPTS]

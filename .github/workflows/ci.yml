@@ -2259,7 +2259,78 @@ jobs:
           set -o pipefail
           PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
             -f db/migrations/gus-249-chongqing-hot-pot-places.sql 2>&1 | tee /tmp/mgus249.log
-          bash scripts/check-ci-markers.sh "the Chongqing pilot's places" "GUS249_PLACE_PROOFS" /tmp/mgus249.log
+          bash scripts/check-ci-markers.sh "the Chongqing hot pot pilot's places" "GUS249_PLACE_PROOFS" /tmp/mgus249.log
+
+      # The SEEDED pho journey beats, so the gus-250 migration has
+      # something to clear.
+      #
+      # It runs HERE, immediately before gus-250, and NOT earlier:
+      #
+      #   * AFTER the data migrations, because
+      #     `packages/db/seed-journey.sql` cannot carry it -- that
+      #     file's transaction rolls back before the `dish_translations`
+      #     table exists, so everything it writes after that point is
+      #     discarded. A fixture in a rolled-back transaction is a
+      #     fixture that does not exist. See
+      #     packages/db/seed-pho-journey.sql.
+      #
+      #   * AFTER 0071, because 0071 asserts the total dish count is
+      #     exactly 25 or 1475, and the fixture adds a dish. 0071 is
+      #     already live and already applied, so its assertion describes
+      #     the database as it was when it was written -- and the fixture
+      #     is not part of that.
+      #
+      # WITHOUT this fixture the migration proves NOTHING here: the dish
+      # would be absent, the migration would report "skipped cleanly",
+      # and `scripts/check-ci-markers.sh` would accept that line -- it
+      # only rejects a NON-ZERO failed count. The run would be GREEN
+      # while the delete -- the whole point of the migration -- went
+      # untested.
+      - name: Apply the pho journey fixture
+        run: |
+          set -euo pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f packages/db/seed-pho-journey.sql
+
+      # gus-250 clears the SEEDED journey beats on `pho-vietnamese`.
+      #
+      # The seed gave the dish three unsourced Wikipedia summaries
+      # ("Northern Vietnam 1910", "Southern Vietnam 1954", "Diaspora
+      # 1975"). The researched bundle `docs/bundles/pho-vietnamese.depth.yaml`
+      # carries six dated, sourced beats that replace them.
+      #
+      # The importer REFUSES a bundle that deletes a row, and it cannot
+      # match the seeded rows either: a bundle beat's id is DERIVED
+      # (uuid5 over `journey-beat:<slug>:<key>`) while the seeded rows
+      # carry RANDOM ids the seeder let Postgres generate. So the
+      # migration clears them and the bundle writes the researched ones.
+      #
+      # The delete predicate is a PROPERTY -- the beat carries no locator
+      # and no title -- never an id. The ids differ on every copy of
+      # live, so an id-based predicate would delete three rows on live
+      # and NOTHING in CI. A bundle-written beat always carries a
+      # locator, so the predicate can never touch one.
+      #
+      # It writes NO ledger row (docs/RULES.md Rule 1a). The apply
+      # procedure writes that row, with the file's SHA-256.
+      - name: Clear the seeded pho journey beats
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-250-pho-vietnamese-seeded-journey-beats.sql 2>&1 | tee /tmp/mgus250.log
+          bash scripts/check-ci-markers.sh "the seeded pho journey beats" "GUS250_PROOFS" /tmp/mgus250.log
+
+          # A "0 passed" marker means the migration did NOT exercise the
+          # delete -- the dish was not on this database.
+          # `check-ci-markers.sh` only rejects a NON-ZERO failed count, so
+          # on its own it would accept "0 passed, 0 failed" and the run
+          # would be GREEN while proving nothing about the delete. The
+          # pass count is checked here instead.
+          if ! grep -qE 'GUS250_PROOFS: [1-9][0-9]* passed' /tmp/mgus250.log; then
+            echo "::error::the gus-250 marker reports no passing proof; the delete was not exercised."
+            grep -E 'GUS250_PROOFS|GUS250_SKIPPED' /tmp/mgus250.log || true
+            exit 1
+          fi
 
       # ── 0073: the bundle ledger ───────────────────────────────────────
       #
