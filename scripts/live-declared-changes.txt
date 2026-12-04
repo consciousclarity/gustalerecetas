@@ -275,7 +275,7 @@ bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 sources 
 #   dish_dish_ingredient_categories       16 inserts
 #   dish_journey_beats                     6 inserts
 #   dish_journey_movements                 2 inserts
-#   sources                               11 inserts
+#   sources                               13 inserts
 #
 # The culture count is TEN and the venue count is SIX because those are
 # the reader-grade ceilings, and the research found more than that:
