@@ -14,6 +14,22 @@
  * The image is the pack's own asset, copied into
  * `public/preview/field-guide/bibimbap-preview/`. It is a preview, so it
  * never reaches the production build's published pages.
+ *
+ * THE IMAGE IS NOT INTERCHANGEABLE
+ * ----------------------------------
+ * The pack ships TWO bibimbap photographs: `bibimbap-hero.jpg` (an
+ * overhead bowl) and `dolsot-bibimbap.jpg` (an angled stone bowl).
+ *
+ * The marker coordinates below are the pack's, and they were measured
+ * against the OVERHEAD one. Swapped onto the angled bowl, four of the
+ * eight markers land on the outside of the stone pot -- on the rim,
+ * the fabric and the shadow -- and the reader is told the egg is in
+ * the bowl when the marker is pointing at the tablecloth.
+ *
+ * So the coordinates and the image are ONE thing. The check that
+ * guards it is in scripts/hermes/phase-a-axe-gate.mjs, which reads the
+ * built fixture's own markers against its own image and refuses to
+ * pass if a marker has left the bowl.
  */
 
 export interface FixtureAnatomyPart {

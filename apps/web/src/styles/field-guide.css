@@ -264,25 +264,71 @@
   margin: 0 0 var(--space-3);
 }
 
+/* THE INGREDIENTS.
+ *
+ * A wrapping row of chips, not a grid of columns.
+ *
+ * The grid was `repeat(auto-fill, minmax(180px, 1fr))`, and at 390px
+ * that is TWO columns of 180px inside a 350px text column -- which
+ * does not fit. The second column started past the right edge of the
+ * viewport, so "Tamarind" ran off the screen and the ingredients
+ * after it were not visible at all. The reader was told the dish was
+ * made of four things and could see two of them.
+ *
+ * A grid with a fixed minimum column width is the wrong tool for a
+ * list of short words of UNKNOWN length: "Coconut milk" is twice
+ * "Salt", and "Fish sauce" is longer than the column it was given.
+ *
+ * So the chips WRAP. Each one is as wide as its own name, the row
+ * packs as many as fit and the rest go to the next line, and nothing
+ * can overflow because nothing has a width of its own.
+ *
+ * The chips carry their own border and padding so that a wrapped row
+ * still reads as a row of things rather than as a paragraph. */
 .field-guide-baseline__list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--space-2) var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   max-width: 900px;
 }
 
 .field-guide-baseline__list li {
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--rule);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
   color: var(--ink);
   font-size: 0.98rem;
+  /* A chip must never be the thing that breaks the layout, so it is
+   * allowed to shrink but never to overflow its own box. */
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .field-guide-preview {
-  padding: var(--space-6) 0 var(--space-9);
+  /* THE TOP PADDING IS THE STICKY HEADER'S HEIGHT.
+   *
+   * The header is sticky at top:0 and 68px tall. When a reader
+   * scrolls -- or when a screenshot scrolls to an anchor -- the
+   * content moves UP behind it. The heading's own scroll-margin-top
+   * protects a DEEP LINK, but it does nothing for the ordinary case
+   * where the reader has simply scrolled a little and the heading
+   * passes under the bar.
+   *
+   * That is what was happening to "Inside this bowl": it was half
+   * behind the header, with its upper strokes cut off.
+   *
+   * So the page starts BELOW the header, by the header's height.
+   * Nothing can slide under the bar until the reader has scrolled
+   * past the header's own height, which is exactly when the heading
+   * is already in view.
+   *
+   * --nav-h is the repo's own token for the header's height, and it
+   * is the same one the section rail's scroll-margin-top uses. */
+  padding-top: calc(var(--nav-h) + var(--space-6));
+  padding-bottom: var(--space-9);
 }
 
 .field-guide-preview__banner {

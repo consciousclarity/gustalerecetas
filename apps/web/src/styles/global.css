@@ -436,8 +436,22 @@ h4 {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(12px);
+  /* OPAQUE.
+   *
+   * The header was a translucent panel with a blur behind it, and so
+   * was the section rail below it. On a phone that is two translucent
+   * bars stacked over the content: the reader scrolls, the text slides
+   * under both, and you read it through them.
+   *
+   * A blur cannot rescue that. With content moving underneath, a
+   * backdrop-filter reads as a rendering fault rather than as depth:
+   * the ghosted words move at a different rate from the panel, so the
+   * eye sees a lag, not a glass.
+   *
+   * The header is the same warm paper as the page. It is what a
+   * reader expects a sticky bar to be -- solid, and separate from what
+   * scrolls under it. */
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
 .gst-nav-in {
@@ -2634,40 +2648,99 @@ h4 {
        by the fade mask below instead, which is a better cue: it says
        "this fades out, so keep going" rather than "this is cut off". */
     margin: 0 0 var(--space-4);
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
-    backdrop-filter: blur(12px);
+    /* OPAQUE, not a translucent panel with a blur behind it.
+     *
+     * The rail is sticky and the site header above it is sticky too,
+     * so on a phone there are TWO translucent bars stacked over the
+     * content. The reader scrolls, the content slides under both, and
+     * you can read the text through them -- two layers of ghosted
+     * words under two layers of ghosted bars.
+     *
+     * The blur was there to make a translucent panel look intentional.
+     * It cannot: with content moving underneath, a blur reads as a
+     * rendering fault rather than as depth.
+     *
+     * So the rail is OPAQUE. It is the same warm paper as the page,
+     * which is what the reader expects a sticky bar to be: solid, and
+     * separate from what scrolls under it. */
+    background: var(--bg);
     border-bottom: 1px solid var(--line);
   }
   .dsn__list {
-    /* THE RAIL WRAPS TO TWO ROWS (the second review).
+    /* THE RAIL IS ONE SCROLLING ROW (the third review).
      *
-     * It used to be a single row that scrolled sideways, with a fade
-     * at the right edge as the cue. The review called that out: at
-     * 390px the row showed "Varia…" -- half a word, cut off -- and
-     * four sections were off-screen with no cue that they were there.
+     * The history here matters, because this has been changed twice.
      *
-     * A fade says "this fades out, so keep going", which is not the
-     * same as "there are four more of these". A HALF WORD says
-     * "something is broken". Both readings are wrong, and the second
-     * one is the one a reader takes.
+     * FIRST: a single row that scrolled sideways, with a fade at the
+     * right edge as the cue. The review called that out: at 390px the
+     * row showed "Varia..." -- half a word, cut off -- and four
+     * sections were off-screen with no cue that they were there.
      *
-     * So the rail WRAPS. Every label is on screen, none of them is
-     * cut off, and the reader can see that "Ingredients" and "Recipes"
-     * and "Sources" exist before deciding whether to scroll.
+     * THEN: the rail WRAPPED, to two rows, so every label was on
+     * screen and none of them was cut off. That solved the half-word
+     * problem. It created a different one.
      *
-     * The wrap is two rows, not three: the eight labels are short, and
-     * at the rail's own type size two rows of four fit the width with
-     * room to spare. */
-    flex-wrap: wrap;
-    overflow-x: visible;
+     * The labels are short, but there are TEN of them, and the rail's
+     * own type size is not the reader's. Measured on a real phone:
+     *
+     *     320px   FOUR rows   101px tall
+     *     390px   THREE rows   76px tall
+     *     768px   TWO rows     51px tall
+     *
+     * A 101px band of navigation is a second screen of text standing
+     * between the reader and the story, and it is sticky, so it
+     * follows them all the way down. It is worse on the SECOND
+     * screen than on the first, because by then the reader has
+     * scrolled past the thing the rail was offering to help them
+     * reach.
+     *
+     * So it goes back to one scrolling row -- and it keeps the thing
+     * the wrap was invented to protect, which is that a HALF WORD
+     * reads as broken.
+     *
+     * The answer is a hard edge, not a fade. The rail scrolls, and
+     * the edge of the row is a real edge: the next label starts
+     * cleanly past it. A reader who sees "Variat" at the edge knows
+     * the word continues, because the rail MOVES -- the half word
+     * shifts left as they scroll, and a label that visibly slides
+     * under the edge is not a broken word, it is a word in a strip.
+     *
+     * The strip also scrolls by NATIVE means, so it is reachable by
+     * keyboard (the links take focus and the browser scrolls them
+     * into view), and it keeps the row exactly one row tall, which
+     * is what --rail-h has always assumed. */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
     gap: 0 var(--space-4);
     row-gap: 0;
+    /* The strip needs to be a scroll container that does not also
+       scroll the page, and it must not be a scroll TRAP: the content
+       ends, so there is nothing to scroll back to. */
+    overscroll-behavior-x: contain;
+    /* The fade that used to be here is gone -- a mask on a row whose
+       content now scrolls under it dims the label that is arriving,
+       which is exactly the label the reader is looking for. */
+    -webkit-mask-image: none;
+    mask-image: none;
+    /* The rail's own bleed to the edge is what gives the row its
+       run-out, and the run-out is the cue. Without it the strip
+       ends flush with the text column and looks like a list rather
+       than a strip. */
+    margin-inline: calc(var(--space-4) * -1);
+    padding-inline: var(--space-4);
   }
   .dsn__list::-webkit-scrollbar {
     display: none;
   }
   .dsn__link {
     flex: 0 0 auto;
+    /* The strip is ONE row now, so the link's own height IS the
+     * strip's height. At 24px that is compliant but tight for a
+     * thumb -- and these are the only way to reach the sections on a
+     * phone. The rail grows by 10px and every target is comfortable. */
+    min-height: 34px;
+    line-height: 34px;
   }
 }
 
@@ -2712,7 +2785,19 @@ h4 {
  * is a token because it is measured in one place and used in two. */
 :root {
   --nav-h: 68px;
-  --rail-h: 52px;
+  /* THE RAIL IS ONE ROW ON A PHONE.
+   *
+   * It used to wrap to two, then three, then four rows, and this token
+   * was set for the two-row case. The rail is now a single scrolling
+   * strip, so its height is one link's height plus the rail's own
+   * padding and border.
+   *
+   * It is a token because it is measured in ONE place and used in
+   * TWO -- the rail's sticky `top`, and the `scroll-margin-top` on the
+   * headings it links to. If the two ever disagree, a deep link lands
+   * its heading underneath the rail, which is the bug this offset
+   * exists to prevent. */
+  --rail-h: 36px;
 }
 @media (max-width: 860px) {
   .dish-section[id],
