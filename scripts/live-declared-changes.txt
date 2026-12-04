@@ -386,7 +386,7 @@ bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 sources 
 # and their twenty kinds, one lineage, seven dated beats and the three
 # movements between them, and the twelve sources those rows cite.
 #
-# Every row it writes is NEW: sixty-nine inserts, zero updates, zero
+# Every row it writes is NEW: seventy inserts, zero updates, zero
 # deletes. There is no seeded journey to clear first, because the
 # dish was never seeded -- so unlike the pho bundle, this one needs
 # NO migration ahead of it.
@@ -401,11 +401,11 @@ bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 sources 
 # both left contested in the prose, with the disagreement attributed
 # rather than resolved.
 
-bundle:ce79e82d12c34d7a56b95e2b7edf73034153cf9e6675aadbc49b789629ec9ed5 dish_culture_items +10 +0 +0
-bundle:ce79e82d12c34d7a56b95e2b7edf73034153cf9e6675aadbc49b789629ec9ed5 dish_venues +6 +0 +0
-bundle:ce79e82d12c34d7a56b95e2b7edf73034153cf9e6675aadbc49b789629ec9ed5 dish_lineages +1 +0 +0
-bundle:ce79e82d12c34d7a56b95e2b7edf73034153cf9e6675aadbc49b789629ec9ed5 dish_ingredients +10 +0 +0
-bundle:ce79e82d12c34d7a56b95e2b7edf73034153cf9e6675aadbc49b789629ec9ed5 dish_dish_ingredient_categories +20 +0 +0
-bundle:ce79e82d12c34d7a56b95e2b7edf73034153cf9e6675aadbc49b789629ec9ed5 dish_journey_beats +7 +0 +0
-bundle:ce79e82d12c34d7a56b95e2b7edf73034153cf9e6675aadbc49b789629ec9ed5 dish_journey_movements +3 +0 +0
-bundle:ce79e82d12c34d7a56b95e2b7edf73034153cf9e6675aadbc49b789629ec9ed5 sources +12 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_culture_items +10 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_venues +6 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_lineages +1 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_ingredients +10 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_dish_ingredient_categories +20 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_journey_beats +7 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_journey_movements +3 +0 +0
+bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f sources +13 +0 +0

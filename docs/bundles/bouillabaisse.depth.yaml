@@ -48,6 +48,15 @@ sources:
     language: fr
     citation_text: "[s17-marignane-carnet-bouil-a-baisse-1789] Carnet du patrimoine : la bouillabaisse — un « bouil-à baisse » pour les fêtes de Notre-Dame"
     source_class: S1
+  - key: s02-cnrtl-etymologie-bouillabaisse
+    id: 70bd53c4-b442-53b3-b595-446d48d46bc5
+    source_type: web
+    title: "Étymologie de BOUILLABAISSE — Portail lexical"
+    url: "https://www.cnrtl.fr/etymologie/bouillabaisse/nom"
+    year: 1994
+    language: fr
+    citation_text: "[s02-cnrtl-etymologie-bouillabaisse] Étymologie de BOUILLABAISSE — Portail lexical"
+    source_class: S1
   - key: s03-achard-dictionnaire-provence-1785
     id: 9a37344c-4333-5207-8418-7059e3f59d52
     source_type: web
@@ -216,17 +225,16 @@ culture_items:
     source: s13-miramar-charte-bouillabaisse
     locator: "Cependant, la Bouillabaisse, spécialité marseillaise par excellence, comporte des ingrédients bien précis qu’il importe d’utiliser, si l’on veut respecter la tradition et ne pas tromper le client."
     source_language: fr
-  - key: bouillabaisse-the-price-of-the-saffron
-    kind: community_account
-    place_label: "Marseille"
-    label: "The saffron alone costs thirty to forty-five thousand euros the kilogramme."
-    scope_note: "A charter signatory puts a floor under the dish for a reason: with the price of fish rising, and the spices and the service on top, a bouillabaisse at twenty or thirty euros does not exist. It is a practitioner's judgment about price rather than an objective threshold, and it is reported here as such."
-    evidence_kind: reported_account
-    confidence: likely
-    source: s25-actu-fr-charte-bouillabaisse-gallignali
-    locator: "coûte entre** 30 000€** et **45 000€** le kilo"
+  - key: bouillabaisse-the-name-in-the-literature
+    kind: naming
+    place_label: "Provence and Marseille"
+    label: "The name appears in French literature between 1835 and 1845, and its etymology is not settled."
+    scope_note: "The word is recorded three times in the nineteenth century: as bouille baïsse in Pons de L'Hérault's Mémoires around 1835-40, as bouille-abaisse in Mérimée's Colomba in 1840, and as bouillabaisse in Flaubert's L'Éducation sentimentale in 1845. Its derivation is likewise given more than one way. It is borrowed from the Provençal, and the CNRTL reads it as bouie, to boil, with the second person singular of the imperative of abaisser, to lower; but it also records bouie-abaissa, literally « it boils and lower it », addressed to the cooking dish in the pot, and Mistral's Languedocian boulhobasso. The Sanjanen fisherfolk's saying and the lexicographers' readings are the same observation arriving from two directions, and which of them the name actually follows is not something the lexicographers agree on."
+    evidence_kind: reference_work
+    confidence: documented
+    source: s02-cnrtl-etymologie-bouillabaisse
+    locator: "Vers 1835-40 masc. bouille baïsse ( Pons de L'Hérault , Mémoires dans Quem. ); 1840 fém. bouille-abaisse ( Mérimée , Colomba, p. 7); 1845 id. bouillabaisse"
     source_language: fr
-
 venues:
   - key: bouillabaisse-le-miramar
     name: "Le Miramar"

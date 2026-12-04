@@ -33,6 +33,15 @@
       "source_class": "S1"
     },
     {
+      "key": "s02-cnrtl-etymologie-bouillabaisse",
+      "id": "70bd53c4-b442-53b3-b595-446d48d46bc5",
+      "title": "Étymologie de BOUILLABAISSE — Portail lexical",
+      "url": "https://www.cnrtl.fr/etymologie/bouillabaisse/nom",
+      "year": 1994,
+      "language": "fr",
+      "source_class": "S1"
+    },
+    {
       "key": "s03-achard-dictionnaire-provence-1785",
       "id": "9a37344c-4333-5207-8418-7059e3f59d52",
       "title": "Dictionnaire de la Provence et du Comté-Venaissin, tome I (1785), entry « BOUILHe-Baisse »",
@@ -183,8 +192,8 @@
     },
     {
       "key": "a7",
-      "text": "A charter signatory puts a floor under the dish for a reason: with the price of fish rising, and the spices and the service on top, a bouillabaisse at twenty or thirty euros does not exist. It is a practitioner's judgment about price rather than an objective threshold, and it is reported here as such.",
-      "source_ids": ["49a78188-17ad-53d2-aa4e-e6127ea074e1"],
+      "text": "The word is recorded three times in the nineteenth century: as bouille baïsse in Pons de L'Hérault's Mémoires around 1835-40, as bouille-abaisse in Mérimée's Colomba in 1840, and as bouillabaisse in Flaubert's L'Éducation sentimentale in 1845. Its derivation is likewise given more than one way. It is borrowed from the Provençal, and the CNRTL reads it as bouie, to boil, with the second person singular of the imperative of abaisser, to lower; but it also records bouie-abaissa, literally « it boils and lower it », addressed to the cooking dish in the pot, and Mistral's Languedocian boulhobasso. The Sanjanen fisherfolk's saying and the lexicographers' readings are the same observation arriving from two directions, and which of them the name actually follows is not something the lexicographers agree on.",
+      "source_ids": ["70bd53c4-b442-53b3-b595-446d48d46bc5"],
       "claims": [],
       "specific": true
     }
