@@ -1,0 +1,15 @@
+# This project is STAGED by scripts/hermes/fixture-build.sh from
+# the site's own source, and its output is a build artefact.
+#
+# The staged tree is a COPY of source that already lints, and the
+# build writes its own types. Neither belongs in the repository.
+src/
+public/
+dist/
+node_modules/
+.astro/
+
+# The node_modules here is a SYMLINK to the site's, and a symlink is
+# not a directory -- so `node_modules/` above does not match it, and
+# git would offer to track the link itself.
+node_modules

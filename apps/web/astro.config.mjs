@@ -29,6 +29,31 @@ export default defineConfig({
           target: process.env.DEV_API_URL ?? "http://127.0.0.1:4000",
           changeOrigin: true,
         },
+        // THE MEDIA.
+        //
+        // In production, Caddy serves /media from the object store. In
+        // local `astro dev` there is no Caddy and no object store, so
+        // every dish's cover and every anatomy drawing 404s — and an
+        // anatomy drawing that 404s has no shape, so the explorer
+        // correctly holds its markers back and the page looks broken
+        // for a reason that has nothing to do with the code.
+        //
+        // So the media is proxied to the live site, read-only, and the
+        // local preview sees the real drawings.
+        "/media": {
+          target: process.env.DEV_MEDIA_URL ?? "https://gustale.com",
+          changeOrigin: true,
+        },
+        // THE NOTO FONTS.
+        //
+        // The same story as the media: production serves them from the
+        // edge, and the local build has hashed copies under different
+        // names. So the local preview asks for them by their
+        // production names and gets them from the live site.
+        "/fonts": {
+          target: process.env.DEV_MEDIA_URL ?? "https://gustale.com",
+          changeOrigin: true,
+        },
       },
     },
   },

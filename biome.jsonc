@@ -22,7 +22,14 @@
       // against them, and apps/api/test/mock-data.test.ts is what
       // actually validates them — a stronger check than a formatter.
       "!apps/web/scripts/mock-api-data.json",
-      "!apps/web/scripts/mock-api-lineages.json"
+      "!apps/web/scripts/mock-api-lineages.json",
+      // The Field Guide's FIXTURE BUILD PROJECT. scripts/fixture-build
+      // is a throwaway Astro project that scripts/hermes/fixture-build.sh
+      // stages from the site's OWN source, so it can prerender one page
+      // in seconds instead of seven hours. The staged tree is a copy of
+      // source that already lints -- linting the copy reports the copy's
+      // formatting, not the site's.
+      "!scripts/fixture-build"
     ]
   },
   "formatter": {

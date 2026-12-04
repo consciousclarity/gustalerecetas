@@ -892,6 +892,21 @@ jobs:
       - name: Test the post-build section floors
         run: node apps/web/scripts/test-post-build-section-floors.mjs
 
+      - name: Test that the preview fixtures never reach a build
+        # The Field Guide's demo page (src/pages/preview/) and its images
+        # (public/preview/) are development aids. A demo page on the
+        # live site is a page about a dish that is NOT in the
+        # encyclopedia, published under the site's own origin, carrying
+        # content that was never verified.
+        #
+        # So post-build.mjs strips dist/preview/ on every build. This
+        # test runs the REAL post-build.mjs and asserts that a normal
+        # build emits ZERO preview files -- including the IMAGES, which
+        # is the part a page-level "prerender = false" would have
+        # missed -- and that GUSTALE_KEEP_PREVIEW=1 keeps them for the
+        # local build that wants to look at them.
+        run: node apps/web/scripts/test-post-build-preview-strip.mjs
+
       - name: Test the sitemap's dish-slug collection
         # WP-01b added the static filtered pages at /dishes/<kind>/<slug>/,
         # so dist/dishes/ now contains category/, region/ and technique/ as

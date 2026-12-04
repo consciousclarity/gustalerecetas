@@ -39,6 +39,28 @@
  *   - Empty parent directories left behind after pruning are also
  *     removed, so requests to e.g. /dishes/new/ in the geo variant get
  *     a clean 404 from nginx rather than a 403 from autoindex.
+ *   - The PREVIEW FIXTURES are stripped, always, unless the build
+ *     explicitly asks to keep them. See below.
+ *
+ * THE PREVIEW FIXTURES
+ * --------------------
+ * `src/pages/preview/` holds DEMO pages -- a labelled fixture that
+ * proves the anatomy explorer works on a second drawing -- and
+ * `public/preview/` holds their images.
+ *
+ * They are development aids and they MUST NOT reach production. A
+ * demo page on the live site is a page about a dish that is not in the
+ * encyclopedia, published under the site's own origin, carrying
+ * content that was never verified.
+ *
+ * So they are stripped here, in the same place the rest of the build's
+ * output is decided -- rather than by a `prerender = false` in the
+ * page, which would only remove the PAGE and leave its IMAGES in
+ * dist/ as orphan files, and rather than by not having them in the
+ * repository at all, because then they could not be run locally.
+ *
+ * GUSTALE_KEEP_PREVIEW=1 keeps them, for the local build that wants
+ * to look at them.
  */
 import {
   readdir,
@@ -54,7 +76,11 @@ import { fileURLToPath } from "node:url";
 const DIST = fileURLToPath(new URL("../dist/", import.meta.url));
 // The repo root, so the sitemap generator can be run from the build.
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
-const DOMAIN = process.env.PUBLIC_DOMAIN ?? "recipes";
+// The domain defaults to GEO, not to the retired "recipes" variant.
+// The same silent-fallback trap as resolveGustaleDomain(): a build
+// with PUBLIC_DOMAIN unset would filter the dist for a site that is
+// being retired and is not even deployed.
+const DOMAIN = process.env.PUBLIC_DOMAIN ?? "geo";
 
 // Floor: we have 31 seeded dishes. Anything <20 is almost certainly
 // a partial build (stale cache, flaky incremental, etc.). Bump this
@@ -322,6 +348,71 @@ async function pruneEmptyParents(dir, stop) {
 // count of <slug> directories under dist/dishes/ against the floor.
 // If the build is partial, the floor catches it BEFORE we delete the
 // few surviving pages and end up with a near-empty dist.
+// ─── Strip the preview fixtures ───────────────────────────────────────────
+//
+// The demo pages under dist/preview/ and their images. See the header.
+//
+// THIS RUNS FIRST, before the completeness floor, and that is the
+// point.
+//
+// The floor below REFUSES to prune a partial dist and exits non-zero.
+// If the fixtures were stripped after it, a failed build would exit
+// with the fixtures still in dist/ -- and a failed build's dist is
+// exactly the dist that some deployment step might pick up.
+//
+// The fixtures are not the site's content. Their presence or absence
+// says nothing about whether the build is complete, so they are not
+// the floor's business and they must not be behind it.
+//
+// The removal is a REMOVAL, not a skip: Astro has already written
+// them, and there is no per-directory exclusion that would leave the
+// IMAGES behind as orphans.
+const keepPreview = process.env.GUSTALE_KEEP_PREVIEW === "1";
+const previewDir = join(DIST, "preview");
+
+if (keepPreview) {
+  console.log(
+    "[post-build] GUSTALE_KEEP_PREVIEW=1 -- keeping the preview fixtures",
+  );
+} else {
+  let previewRemoved = false;
+  // rm() with force:true does NOT throw for a directory that is not
+  // there, so the removal is guarded by asking whether there was
+  // anything to remove FIRST. Otherwise the flag is always true and
+  // the log line lies.
+  try {
+    await stat(previewDir);
+    await rm(previewDir, { recursive: true, force: true });
+    previewRemoved = true;
+  } catch {
+    // Not there. The normal case for a build without the fixtures.
+  }
+
+  // Some Astro configurations copy a public/ directory's contents to
+  // the dist root, so check for a stray copy of the fixture image.
+  //
+  // The SAME `stat`-then-`rm` shape as above, for the same reason:
+  // rm() with force:true succeeds silently on a path that is not
+  // there, so removing it without looking first would set the flag
+  // and make the log claim a removal that never happened.
+  for (const rel of ["preview/field-guide/bibimbap-preview/anatomy.jpg"]) {
+    const stray = join(DIST, rel);
+    try {
+      await stat(stray);
+      await rm(stray, { force: true });
+      previewRemoved = true;
+    } catch {
+      // Not there. Fine.
+    }
+  }
+
+  console.log(
+    previewRemoved
+      ? "[post-build] stripped the preview fixtures from dist/"
+      : "[post-build] no preview fixtures in dist/ to strip",
+  );
+}
+
 const dishDirs = await listDirs(join(DIST, "dishes"));
 
 // The effective floor.

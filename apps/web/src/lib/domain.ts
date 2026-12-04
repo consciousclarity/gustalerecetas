@@ -64,15 +64,47 @@ export const STAGING_ORIGIN = "https://staging.gustale.com";
 
 /**
  * Pure domain resolver — safe to unit-test without Vite.
- * Only the exact string `geo` selects the geo variant; anything else
- * (including unset / empty) is the recipes variant.
+ *
+ * UNSET MEANS GEO.
+ *
+ * This used to be the other way round: anything that was not the exact
+ * string "geo" resolved to the recipes variant, INCLUDING an unset
+ * variable. That is a default that fails silently, and it did.
+ *
+ * The Field Guide's local preview is the case that found it. The
+ * preview was started without PUBLIC_DOMAIN, so it served the RECIPES
+ * variant, where the dish page has no anatomy, no depth reader and no
+ * baseline -- and every check against it PASSED, because the checks
+ * were "no console errors" and "0 axe violations" and a page that
+ * renders nothing satisfies both. The only tell was the page title.
+ *
+ * That is the worst shape of default: it does not fail, it just
+ * quietly renders the wrong site.
+ *
+ * And the recipes variant is on its way out. Rule 12 is ONE site:
+ * gustale.com. The deploy builds ONE image, `gustale-web-geo`, and
+ * the recipes image is not built at all. So "geo" is the site that
+ * exists, and "recipes" is the variant that is being retired.
+ *
+ * So:
+ *
+ *   - unset or empty  -> geo. The site that exists.
+ *   - "geo"           -> geo.
+ *   - "staging"       -> staging.
+ *   - "recipes"       -> recipes, EXPLICITLY, for the build that
+ *                        still asks for it.
+ *   - anything else   -> geo, with the default again doing the safe
+ *                        thing rather than the surprising one.
  */
 export function resolveGustaleDomain(
   raw: string | undefined | null,
 ): GustaleDomain {
-  if (raw === "geo") return "geo";
   if (raw === "staging") return "staging";
-  return "recipes";
+  // The retired variant is still selectable, but only BY NAME.
+  if (raw === "recipes") return "recipes";
+  if (raw === "geo") return "geo";
+  // Unset, empty, or a typo: the site that exists.
+  return "geo";
 }
 
 export function currentDomain(): GustaleDomain {
