@@ -2350,6 +2350,19 @@ jobs:
           PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
             -f packages/db/seed-chongqing-journey.sql 2>&1 | tee /tmp/seedchq.log
 
+      # The reader-text leak gate has its OWN test, so the gate cannot
+      # rot into a gate that fires on nothing.
+      #
+      # The test pins the NARROW set the gate uses -- a research key, a
+      # capture id, an internal identifier -- and pins the two exclusions
+      # that keep it off ordinary live prose (".The" as a file
+      # extension, "the articles" as a possessive research noun). A gate
+      # that fires on those is a gate that gets switched off, and a
+      # switched-off gate protects nothing.
+      - name: Test the reader-text leak gate
+        run: |
+          python3 scripts/test-check-reader-text-leaks.py
+
       - name: Remove the research keys from the Chongqing pilot's scope note
         run: |
           set -o pipefail
