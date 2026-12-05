@@ -87,9 +87,62 @@ permissions:
 # Cancel in-progress runs for the same branch/PR. Keyed by event and PR
 # number so a PR's runs can never share a group with main's push runs
 # (which would cancel main's build and deploy).
+#
+# `cancel-in-progress` IS AN EXPRESSION, and for a PUSH it is FALSE.
+#
+# WHY
+# ---
+# It was `true` unconditionally, and that cancelled a DEPLOY.
+#
+# On 2026-12-05, PR #408 was merged (3820a18) and its push run began
+# deploying. Thirteen minutes later PR #410 was merged (9d594a05) and
+# its push run joined the SAME concurrency group
+# (`ci-push-refs/heads/main`). The new run cancelled the old one, and
+# the annotation said exactly why:
+#
+#     Canceling since a higher priority waiting request for
+#     ci-push-refs/heads/main exists
+#
+# The deploy job died mid-flight. Its own job-level group
+# (`deploy-hostinger`, `cancel-in-progress: false`) did NOT protect it,
+# because a WORKFLOW-level group cancels the whole RUN -- and the run
+# contains the deploy job. A job-level group is a floor under the
+# job, not a roof over the run.
+#
+# So the workflow-level group took the deploy down with it. What the
+# annotations then reported was a SECOND failure, which is the one
+# that reads like a real defect but is not:
+#
+#     gustale-web-geo is serving ...:live-data-0819563-geo
+#       -- expected a live-data-3820a18-* image
+#     gustale-web-geo expected tag: live-data-3820a18-*
+#     Deploy did not report DEPLOY_EXIT_CODE=0
+#
+# That is the deploy having been INTERRUPTED, not a bad image: the
+# API container was already swapped to the new SHA while the web
+# container was not, which is the exact half-swapped state the
+# comment on the deploy job warns about.
+#
+# THE FIX
+# -------
+# A newer push to `main` QUEUES behind the running one instead of
+# cancelling it. Two pushes in quick succession are normal -- a
+# hotfix, then a merge -- and the second must not destroy the first's
+# deploy.
+#
+# PR runs keep `cancel-in-progress: true`: a superseded PR run costs
+# nothing, and cancelling them is where the CI minutes are saved.
+#
+# Note that `cancel-in-progress: false` still lets a NEWER PENDING run
+# replace an OLDER PENDING one -- that is the default for a group with
+# no `queue` setting. So three pushes in quick succession would still
+# collapse to the newest. The deploy itself is unaffected: only a
+# RUNNING deploy is protected, which is the case that does damage.
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # A PR run is superseded and worthless: cancel it. A PUSH to main is
+  # a deploy in flight: NEVER cancel it.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # Pin pnpm via Corepack (matches packageManager field in package.json).
@@ -737,6 +790,43 @@ jobs:
       # up with no TC font and a green deploy.
       - name: The font fetch retries, and fails loudly
         run: node scripts/hermes/test-fetch-noto-fonts-retry.mjs
+
+      # A PUSH TO MAIN MUST NEVER CANCEL A RUNNING DEPLOY.
+      #
+      # On 2026-12-05 the main push run 47498663228 was CANCELLED
+      # mid-deploy by a newer push, thirteen minutes later. The
+      # annotation said:
+      #
+      #     Canceling since a higher priority waiting request for
+      #     ci-push-refs/heads/main exists
+      #
+      # The workflow-level concurrency group was
+      # `ci-push-refs/heads/main` with `cancel-in-progress: true`, so
+      # the newer push cancelled the running one -- INCLUDING the
+      # deploy job. The deploy job's OWN group
+      # (`deploy-hostinger`, `cancel-in-progress: false`) did not
+      # protect it: a job-level group is a floor under the job, but a
+      # workflow-level group cancels the whole RUN, and the run
+      # contains the deploy job.
+      #
+      # The result was a half-swapped VPS -- the API container on the
+      # new SHA, the web container on the old one -- which the "Real
+      # verify" step then reported as a bad image:
+      #
+      #     gustale-web-geo is serving ...:live-data-0819563-geo
+      #       -- expected a live-data-3820a18-* image
+      #
+      # which reads like a broken build and is actually an interrupted
+      # one. The site stayed up throughout, because the old containers
+      # keep serving -- but the deploy was lost.
+      #
+      # So the fix is at the WORKFLOW level, where the cancel came
+      # from: `cancel-in-progress` is now an EXPRESSION that is false
+      # for a push, so a newer push QUEUES behind a running deploy.
+      # PR runs still cancel -- that is where the CI minutes are
+      # saved.
+      - name: A push to main cannot cancel a running deploy
+        run: python3 scripts/hermes/test-deploy-concurrency.py
 
       # The DEPTH sections, and the depth route's failure mode.
       #
@@ -2918,26 +3008,42 @@ jobs:
         (github.event_name == 'workflow_dispatch' &&
          github.ref == 'refs/heads/main' &&
          inputs.deploy == true)
-      # The workflow-level concurrency uses cancel-in-progress: true, which
-      # is right for the build/test jobs — a cancelled run costs nothing.
+      # THE DEPLOY GETS ITS OWN CONCURRENCY GROUP -- AND the workflow-
+      # level group above is what actually protects it.
       #
-      # It is WRONG for the deploy. Cancelling the GitHub job does NOT stop
-      # the VPS-side script: appleboy/ssh-action has already handed the
-      # script to a remote shell, and that shell keeps going. So a cancelled
-      # deploy leaves the VPS mid-swap — API replaced, web containers not —
-      # while the NEXT run starts a second, concurrent deploy against the
-      # same three containers.
+      # The job-level group below does NOT protect the deploy on its own,
+      # and for a long time it was believed to. It is a FLOOR under the
+      # job: it stops a SECOND deploy job from starting while this one
+      # runs. It is not a ROOF over the run.
       #
-      # The two interleaved swaps are what "Real verify" check 2 catches
-      # (a container left on the previous SHA). The deploy log comment in
-      # this file already warned about the same hazard for the shared
-      # /tmp log.
+      # On 2026-12-05 the roof fell in. PR #408 was merged (3820a18) and
+      # its push run began deploying. Thirteen minutes later PR #410 was
+      # merged (9d594a05), its push run joined the WORKFLOW-level group
+      # `ci-push-refs/heads/main`, and the new run cancelled the old one:
       #
-      # So: the deploy gets its OWN concurrency group, with
-      # cancel-in-progress: false. A new push QUEUES behind the running
-      # deploy rather than cancelling it. The deploy is idempotent and
-      # quick, and a queued deploy is strictly better than two interleaved
-      # ones.
+      #     Canceling since a higher priority waiting request for
+      #     ci-push-refs/heads/main exists
+      #
+      # The deploy died mid-flight. This job's own group never got a
+      # chance to matter, because a workflow-level group cancels the
+      # whole RUN, and the run contains this job.
+      #
+      # The half-swap is visible in the failure that followed, and it
+      # reads like a bad image when it is not:
+      #
+      #     gustale-web-geo is serving ...:live-data-0819563-geo
+      #       -- expected a live-data-3820a18-* image
+      #
+      # The API container was already on the new SHA and the web
+      # container was not -- the exact interleaved state this job's
+      # group was supposed to prevent.
+      #
+      # So the fix is at the WORKFLOW level, where the cancel actually
+      # came from: `cancel-in-progress` is now FALSE for a push, so a
+      # newer push queues behind a running deploy instead of killing it.
+      # This job's group stays, and it is still worth having -- it is
+      # what stops two deploy JOBS running at once when two runs are
+      # both past the build.
       concurrency:
         group: deploy-hostinger
         cancel-in-progress: false

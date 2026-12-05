@@ -604,16 +604,46 @@ check(
     "THREE RULES" in (_mod.__doc__ or ""),
 )
 
-# And the concurrency group must still cancel superseded runs: that is
+# And the concurrency group must still cancel superseded RUNS: that is
 # the other half of cut D (the minutes of the run that was in flight
 # when the new commit landed).
+#
+# BUT NOT A DEPLOY.
+#
+# `cancel-in-progress: true` used to be the literal, and on 2026-12-05
+# it cancelled a DEPLOY mid-flight: PR #408's push run was killed by
+# PR #410's push run joining the same group, and the annotation said
+#
+#     Canceling since a higher priority waiting request for
+#     ci-push-refs/heads/main exists
+#
+# The VPS was left half-swapped and the deploy was lost.
+#
+# So `cancel-in-progress` is now an EXPRESSION: true for a pull
+# request (a superseded PR run is worthless -- that is where cut D's
+# minutes are saved), and FALSE for a push (a push is a deploy in
+# flight, and a newer push must QUEUE behind it rather than kill it).
+#
+# The assertion is therefore about the PULL REQUEST case. A literal
+# `true` is a FAILURE now, not a pass: it is the bug.
 conc = re.search(r"^concurrency:\n(.*?)(?=^\S|\Z)", yml, re.MULTILINE | re.DOTALL)
 check("ci.yml has a `concurrency` block", conc is not None)
 if conc:
     cbody = conc.group(1)
+    cancel = re.search(r"cancel-in-progress:\s*(.+)", cbody)
     check(
-        "the concurrency group still cancels superseded runs",
-        "cancel-in-progress: true" in cbody,
+        "the concurrency group has a `cancel-in-progress`",
+        cancel is not None,
+    )
+    value = cancel.group(1).strip() if cancel else ""
+    check(
+        "the concurrency group still cancels superseded PULL REQUEST runs",
+        "pull_request" in value,
+    )
+    check(
+        "the concurrency group does NOT cancel a PUSH (a deploy in flight)",
+        value != "true"
+        and not re.search(r"event_name\s*==\s*'push'", value),
     )
 
 print()
