@@ -113,11 +113,37 @@ in so the map is actually in the picture.
 ## The verification
 
 ```
-scripts/hermes/phase-b-gate.mjs     41 checks, 0 failures
-apps/web  pnpm test                  678/678
+scripts/hermes/phase-b-gate.mjs     44 checks, 0 failures
+                                       (four consecutive runs)
+apps/web  pnpm test                  681/681
+apps/api  scripts/run-api-tests-local.sh
+                                       424 passed | 8 skipped, exit 0
 scripts/check-web-typecheck-baseline.py   0 errors
-pnpm exec biome check <the files>    0 errors
+pnpm lint                            exit 0
 ```
+
+### THE GATE WAS FLAKY, AND THAT MATTERED MORE THAN IT LOOKED
+
+Two runs in a row disagreed — **43/43, then 41/43** — because the gate
+**slept** for the map (2500 ms) and **slept** for the smooth scroll
+(1400 ms). Both are races, and *a gate that is sometimes wrong is not a
+gate*.
+
+It now waits for the thing it actually measures: the map's marker to exist
+**and be inside its frame**, and the scroll position to **stop changing**.
+
+Four consecutive runs: **44/44, 44/44, 44/44, 44/44**.
+
+### THE GATE ALSO GREW TWO CHECKS
+
+It reads the whole rendered text of the section — not one element, because
+a leak in any one of them is a leak — and fails on:
+
+- a **bracketed** capture key, `[s18-nongyekaogu-wangmeng]`;
+- a **bare** capture key, `s09-cng-lanyong`, which is the deeper one: a
+  locator sometimes names the sources that corroborate it, and those
+  names are keys;
+- raw Markdown emphasis, `**17**`.
 
 The gate covers: the cards render; the rail is present and contained; the
 maps are real canvases; the marker, the attribution and the scale bar are
@@ -157,3 +183,75 @@ The server resolves the lazy import immediately; the client's first render
 suspends. The two trees differ, and React says so. The maps render nothing
 until the client has taken over — which costs nothing, because WebGL is
 client-only anyway.
+
+---
+
+## What a review found, and what it would have done
+
+A review of the branch found three real defects. Two of them would have
+shown the reader **something untrue**, which is worth recording in full.
+
+### 1. A failed fetch looked like a research gap
+
+`journeyStatus` started as `"gap"`, so a **rejected** journey fetch left
+the page saying *"No dated history is available for this dish yet"*.
+
+That is a claim about the **research**, and a failed fetch cannot support
+it. We do not know that the dish has no history; we know that we could
+not fetch it.
+
+It now starts as `"unavailable"`, and `"gap"` is set only after a fetch
+that **succeeded** and reported no beats.
+
+### 2. A capture key was reaching the reader — in three places
+
+The live Chongqing journey carries its capture key inside the source's own
+citation text, and the card printed it verbatim. Stripping it there was
+**not enough**:
+
+1. **The citation text** — `[s18-nongyekaogu-wangmeng] …`.
+2. **The locator, with the key inside the prose**, which is **visible**:
+
+   > pp.63–65, citing the 1949 primary record. Corroborated by
+   > s09-cng-lanyong and, for the wharf labour, s23-technium-wan-dechsubha p.713.
+
+   The keys go, and the **connective** that had only a key as its object
+   goes with them — "Corroborated by s09 and," becomes "Corroborated by
+   and," if you only take the key, and that reads as a mistake. The
+   sentence now reads *"pp.63–65, citing the 1949 primary record, for the
+   wharf labour, p.713."*
+
+   The **words** are untouched. A quotation is not ours to edit.
+3. **The dish's own source list** — pre-existing on main, and the same
+   defect in a second place.
+
+**One rule, at the boundary.** The page now hands the islands beats whose
+citation text and locator have already been cleaned, so the key is not in
+the props, not in the serialised JSON, and not on the screen. And there is
+**one** rule rather than one rule per rendering site — because a source
+that is clean in the bibliography and dirty in the card is a source that
+leaks in one of the two places. That is exactly the bug.
+
+### 3. The rail stole the vertical arrow keys
+
+`ArrowUp` and `ArrowDown` were mapped to "previous/next chapter" and their
+default prevented, so a reader whose focus was on a card **could not scroll
+the page**. The rail is horizontal; the vertical keys belong to the page.
+
+---
+
+## The mock data, and a contract test that was right
+
+`apps/web/scripts/mock-api-data.json` was captured before the journey
+bundles landed, so the local preview rendered **nothing** for the gate to
+check.
+
+The first patch gave **six** dishes a `journey` key and left 1,468 without
+one — and `apps/api/test/mock-data.test.ts` failed it, correctly:
+*"gives every detail the same key set as the first"*. A capture like that
+bakes pages with and without a section, **and the build passes**.
+
+So the key goes on **every** detail, and the dishes with no chronology
+carry an empty journey — which is what the live API does too
+(`status: "gap"`, no beats). The script now **checks the key set itself**
+before writing, so it cannot produce a mock that fails the contract.
