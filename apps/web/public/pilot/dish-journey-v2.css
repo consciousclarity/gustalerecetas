@@ -473,6 +473,28 @@
   text-transform: uppercase;
   color: var(--ink);
 }
+
+/*
+ * THE MESSAGE INSIDE THE FALLBACK IS IN FLOW, NOT ABSOLUTE.
+ *
+ * `.jmc__status` is `position: absolute; inset: 0` -- it covers the
+ * whole panel, because on its own it IS the panel's message ("Preparing
+ * this map...").
+ *
+ * But inside `.jmc__fallback` it was still absolute, so it covered
+ * the fallback's own grid while the place name sat inside it. The
+ * two OVERLAPPED: the screenshot showed "MARSEILLE" printed across
+ * the sentence "This map needs WebGL, which this browser has
+ * disabled."
+ *
+ * A note that says why the map is missing must be readable, and it
+ * must not be written on top of itself.
+ */
+.jmc__fallback .jmc__status {
+  position: static;
+  inset: auto;
+  display: block;
+}
 .jmc__caption {
   margin: 8px 0 0;
   font-size: 0.78rem;

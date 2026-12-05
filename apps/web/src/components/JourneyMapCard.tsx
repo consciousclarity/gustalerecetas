@@ -197,6 +197,31 @@ export function JourneyMapCard({
         });
         map = instance;
 
+        /*
+         * THE CANVAS NEEDS A NAME OF ITS OWN.
+         *
+         * MapLibre gives its canvas `role="region"` and
+         * `aria-label="Map"`. On a page with SEVEN of them, that is
+         * seven landmarks called the same thing -- and axe calls that
+         * `landmark-unique`, which is a real failure: a screen reader
+         * offers the reader seven identical entries in the landmark
+         * list and no way to tell them apart.
+         *
+         * So each canvas is named for the chapter it draws. The name
+         * is the chapter's own place and date, which is what the
+         * reader would call it: "Map of Marseille, 1785".
+         *
+         * The canvas is set, not the container, because the canvas is
+         * what MapLibre made the region.
+         */
+        const canvas = instance.getCanvas();
+        if (canvas) {
+          canvas.setAttribute(
+            "aria-label",
+            `Map of ${beat.placeName}, ${beat.dateLabel ?? beat.yearApprox ?? "undated"}`,
+          );
+        }
+
         instance.addControl(
           new maplibregl.ScaleControl({ unit: "metric" }),
           "bottom-left",

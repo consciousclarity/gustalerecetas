@@ -646,6 +646,39 @@ async function openPage(context, path, width, height) {
     const externalLinks = document.querySelectorAll(
       '.djc a[href^="http"]',
     ).length;
+    /*
+     * THE FALLBACK'S TWO LINES MUST NOT OVERLAP.
+     *
+     * `.jmc__status` is `position: absolute; inset: 0` -- on its own
+     * it IS the panel's message. Inside the fallback it was still
+     * absolute, so it covered the fallback's own grid while the
+     * place name sat inside it, and the two were printed ON TOP OF
+     * EACH OTHER:
+     *
+     *   "This map needs WebGL, which this browser has disabled."
+     *                     MARSEILLE
+     *
+     * A note that says why the map is missing must be readable, and it
+     * must not be written on top of itself. So the two boxes are
+     * compared: if they intersect, the state is broken.
+     */
+    const fallback = document.querySelector(".jmc__fallback");
+    const message = fallback?.querySelector(".jmc__status");
+    const place = fallback?.querySelector(".jmc__fallback-place");
+    const box = (el) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+    };
+    const a = box(message);
+    const b = box(place);
+    const overlaps =
+      a !== null &&
+      b !== null &&
+      a.top < b.bottom &&
+      b.top < a.bottom &&
+      a.left < b.right &&
+      b.left < a.right;
     return {
       cards,
       bib,
@@ -653,8 +686,26 @@ async function openPage(context, path, width, height) {
       externalLinks,
       hasDates: /\d{3,4}/.test(text),
       hasPlace: /Marseille|Provence/i.test(text),
+      fallbackOverlaps: overlaps,
+      fallbackHasMessage: Boolean(message?.textContent?.trim()),
+      fallbackHasPlace: Boolean(place?.textContent?.trim()),
     };
   });
+  check(
+    "the fallback's message and place name do not overlap",
+    degraded.fallbackOverlaps === false,
+    degraded.fallbackOverlaps
+      ? "the two are printed on top of each other"
+      : "clean",
+  );
+  check(
+    "the fallback says why the map is missing",
+    degraded.fallbackHasMessage === true,
+  );
+  check(
+    "the fallback still names the place",
+    degraded.fallbackHasPlace === true,
+  );
   check(
     "the cards survive a WebGL failure",
     degraded.cards >= 3,
