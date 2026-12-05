@@ -227,6 +227,41 @@ describe("buildFindItNames", () => {
     assert.equal(options[0].kind, "primary");
   });
 
+  it("copies the NATIVE name by default, not the English one", () => {
+    // THE POINT OF THE POLISH.
+    //
+    // The copy button exists so the reader can put the dish's name
+    // into their phone -- to show at the table, or to say to the
+    // waiter. At a table in Chongqing, "Chongqing hot pot" is not
+    // what anyone says. "重庆火锅" is.
+    //
+    // So the primary option's `native` is the dish's own name in its
+    // own script when the record carries one.
+    const options = buildFindItNames("Chongqing hot pot", [], [], "重庆火锅");
+    assert.equal(options[0].label, "Chongqing hot pot");
+    assert.equal(options[0].native, "重庆火锅");
+  });
+
+  it("falls back to the canonical name when there is no native name", () => {
+    // A dish whose record carries no name in its own language. The
+    // copy button still has to copy SOMETHING.
+    const options = buildFindItNames("laksa", [], [], null);
+    assert.equal(options[0].native, "laksa");
+  });
+
+  it("falls back when the native name is blank", () => {
+    const options = buildFindItNames("laksa", [], [], "   ");
+    assert.equal(options[0].native, "laksa");
+  });
+
+  it("keeps the LABEL in the name the map search wants", () => {
+    // The label is what goes into the map's search box. It stays the
+    // English name, because that is the name the reader can read out
+    // and the one the map indexes.
+    const options = buildFindItNames("Chongqing hot pot", [], [], "重庆火锅");
+    assert.equal(options[0].label, "Chongqing hot pot");
+  });
+
   it("keeps every name's own script and accents", () => {
     const options = buildFindItNames("Phở", NAMES, VARIANTS);
     const labels = options.map((o) => o.label);

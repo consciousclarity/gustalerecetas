@@ -20,6 +20,7 @@ import { registerAtlasRoutes } from "./routes/atlas.js";
 import { registerAtlasConnectionsRoute } from "./routes/atlas-connections.js";
 import { registerAtlasCountRoutes } from "./routes/atlas-counts.js";
 import { registerCompareRoutes } from "./routes/compare.js";
+import { registerContentVersionRoutes } from "./routes/content-version.js";
 import { registerDashboardRoutes } from "./routes/dashboard.js";
 import { registerDishRoutes } from "./routes/dishes.js";
 import { registerDishDepthRoutes } from "./routes/dishes-depth.js";
@@ -114,6 +115,9 @@ export async function buildServer(): Promise<FastifyInstance> {
 
   // Routes — register static-before-parametric (P27).
   registerHealthRoutes(app);
+  // THE CONTENT VERSION. The rebuild timer and the snapshot fetcher
+  // both ask the API what changed. This is that answer.
+  registerContentVersionRoutes(app);
   registerDishRoutes(app);
   registerDishDepthRoutes(app);
   // The comparison route: one payload for both dishes, so the reader

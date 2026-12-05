@@ -186,18 +186,44 @@ export function buildFindItNames(
   canonicalName: string,
   names: FindItRawName[],
   variants: FindItRawVariant[],
+  /**
+   * THE DISH'S OWN NAME IN ITS OWN SCRIPT.
+   *
+   * "重庆火锅" for Chongqing hot pot. Null when the record
+   * does not carry one.
+   */
+  ownNativeName?: string | null,
 ): FindItNameOption[] {
   // A dish whose record carries no name has no primary option. The
   // page renders the block only when there is something to search
   // for, and an empty option in the select would be a blank row the
   // reader has to notice and skip.
   const trimmed = canonicalName.trim();
+
+  // THE COPY CONTROL COPIES THE NATIVE NAME.
+  //
+  // The option's LABEL is what the reader searches the map with, and
+  // it stays the English name -- the map's search box wants the name
+  // the reader can read out. But the COPY button is a different
+  // thing: it is there so the reader can put the dish's name into
+  // their phone, to show at the table or to say to the waiter.
+  //
+  // At a table in Chongqing, "Chongqing hot pot" is not what anyone
+  // says. "重庆火锅" is. So the primary option copies the native
+  // name when the record carries one.
+  //
+  // It is a DEFAULT, not a rule: the reader picks the name they want
+  // from the select, and the copy button copies THAT name's own
+  // script. The native name is simply the right default for the
+  // option that is already the default.
+  const native = ownNativeName?.trim() || canonicalName;
+
   const primary: FindItNameOption | null = trimmed
     ? {
         id: "primary",
         label: canonicalName,
         kind: "primary",
-        native: canonicalName,
+        native,
       }
     : null;
 
