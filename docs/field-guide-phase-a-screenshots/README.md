@@ -92,3 +92,45 @@ Swapped onto the angled stone bowl, four of the eight markers land on
 the outside of the pot -- on the rim, the fabric and the shadow -- and
 the reader is told the egg is in the bowl when the marker is pointing
 at the tablecloth. The coordinates and the image are one thing.
+
+## Two markers were on the wrong thing, and nothing caught it
+
+The image was fixed, and the photograph was the right one -- but two
+of the eight markers were still pointing at the wrong thing, and
+**no check in the build could tell**:
+
+* **Marker 5, "Mushrooms"** was at `79.0/35.0`. That is the bowl's
+  dark inner rim, in shadow. The pixel under it is RGB (20, 13, 7),
+  luminance 14 -- the darkest thing in the frame, and not food. The
+  reader was told "mushrooms" and shown a patch of shadow.
+* **Marker 2, "Spinach"** was at `30.0/13.0`. That is the TOASTED
+  EDGE of the greens: its neighbourhood was 62% warm brown and 38%
+  green. A marker on the boundary is a marker the reader cannot read.
+
+They went unnoticed because every check that existed looked at the
+DOM, and the DOM is perfectly happy with a marker in the wrong place.
+The axe gate checks accessibility, and a marker on the rim is exactly
+as accessible as a marker on a mushroom slice.
+
+So the markers are now MEASURED against the photograph itself:
+
+```bash
+export LD_LIBRARY_PATH="$HOME/.local/chromium-libs:$LD_LIBRARY_PATH"
+node --experimental-strip-types scripts/hermes/measure-fixture-markers.mjs
+```
+
+It reads the JPEG's real pixels through a canvas and reports, for each
+marker, the fraction of a 37x37 neighbourhood that matches the colour
+of the ingredient the marker names.
+
+| The marker | Before | After |
+|---|---|---|
+| 2 Spinach | 37.3% green -- the toasted edge | **84.6%** -- the leaves |
+| 5 Mushrooms | 0.6% mushroom -- the bowl's rim | **85.8%** -- a slice |
+
+`apps/web/src/lib/fieldGuideFixtureMarkers.test.ts` pins the
+positions, so a marker cannot drift off the food without the test
+noticing, and
+`apps/web/src/lib/fieldGuideFixtureMarkers.ts` holds the colour rules
+that the tool and the test SHARE -- so the two cannot disagree about
+what "on the mushroom" means.
