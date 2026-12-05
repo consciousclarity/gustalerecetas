@@ -594,10 +594,35 @@ await pool(targets, CONCURRENCY, async (slug) => {
   // The probe above already fetched the FIRST target's detail. Reuse it
   // rather than asking for it again -- the probe is not free, and a
   // second request for the same dish would be waste.
-  const detail =
-    probeDetail && slug === targets[0]
-      ? probeDetail
-      : await get(`/api/dishes/${encodeURIComponent(slug)}`);
+  //
+  // A failed detail fetch stops the run, and it says WHICH DISH.
+  //
+  // The bare `get()` threw with only the URL -- "HTTP 500 for
+  // /api/dishes/d2" -- which is the API's error, not the fetcher's. An
+  // operator reading a failed build log had to work out that the
+  // fetcher was fetching a dish's DETAIL, and why it stopped.
+  //
+  // It stopped because a dish with no detail is a PAGE WITH NO CONTENT,
+  // and the page cannot tell "this dish has no detail" from "the fetch
+  // failed". Serving the previous run's dish instead is how a green
+  // deploy shipped the wrong content.
+  let detail;
+  try {
+    detail =
+      probeDetail && slug === targets[0]
+        ? probeDetail
+        : await get(`/api/dishes/${encodeURIComponent(slug)}`);
+  } catch (err) {
+    throw new Error(
+      `[snapshot] the detail for "${slug}" failed: ${err.message}\n` +
+        `[snapshot] A dish with no detail is a page with no content, and the ` +
+        `page cannot tell "this dish has no detail" from "the fetch failed".\n` +
+        `[snapshot] Not falling back to stale content -- there is no cached ` +
+        `detail to fall back to, and serving the previous run's dish is how ` +
+        `a green deploy shipped the wrong content.`,
+      { cause: err },
+    );
+  }
   let journey = null;
   try {
     journey = await get(`/api/dishes/${encodeURIComponent(slug)}/journey`);
