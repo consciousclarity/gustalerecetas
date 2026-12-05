@@ -48747,7 +48747,261 @@
         "zh"
       ],
       "locale": "en",
-      "requestedLocale": "en"
+      "requestedLocale": "en",
+      "journey": {
+        "slug": "pho-vietnamese",
+        "status": "history",
+        "withheld": 0,
+        "beats": [
+          {
+            "id": "2672d278-92fe-5ca8-9560-a9554053cfb8",
+            "sequence": 1,
+            "placeName": "Hà Nội",
+            "lat": 21.0278,
+            "lng": 105.8342,
+            "yearApprox": 1907,
+            "label": "A vendor on a 1907 postcard",
+            "confidence": "likely",
+            "title": "Beef noodles at the Red River landing",
+            "dateLabel": "2 January 1907",
+            "datePrecision": "exact",
+            "evidenceKind": "scholarly_interpretation",
+            "locator": "Bưu ảnh với nhật ấn 9 giờ, 02/01/1907 1907 Hà Nội Du nhập ngưu nhục phấn (NNP).",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "Nguyễn Xuân Hiển identifies the seller with the broth vessel and shoulder pole as a probable vendor of ngưu nhục phấn, Cantonese beef-and-rice-noodle soup. Hà Nội woodcuts from 1908–1909 also depict beef-noodle vendors.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "8f1347df-60e6-5d9d-90a5-709e5ca1b0b3",
+              "title": "PHỞ THUỞ BAN ĐẦU",
+              "url": "https://vjol.info.vn/index.php/ncpt-hue/article/download/24962/22141",
+              "citationText": "[s07-ncpt-hue-nguyen-xuan-hien-pho-thuoc-ban-dau] PHỞ THUỞ BAN ĐẦU",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S2"
+            }
+          },
+          {
+            "id": "dc9c3ff3-0ab6-5a2d-b97b-843efb3e1eaf",
+            "sequence": 2,
+            "placeName": "Hà Nội",
+            "lat": 21.0278,
+            "lng": 105.8342,
+            "yearApprox": 1913,
+            "label": "Phở in the streets of Hà Nội",
+            "confidence": "likely",
+            "title": "A two-xu bowl from a street vendor",
+            "dateLabel": "1912–1915",
+            "datePrecision": "range",
+            "evidenceKind": "reported_account",
+            "locator": "vào năm 1913, ông thỉnh thoảng được ăn phở của hàng phở rong, mỗi bát giá chỉ hai xu",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "The writer Nguyễn Công Hoan recalled paying two xu for a bowl in 1913. Nguyễn Xuân Hiển places the emergence of a distinct Hà Nội phở around 1912–1915.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "7f38ee17-df2e-5687-a5f1-effc5278e35f",
+              "title": "Vì sao gọi là phở?",
+              "url": "https://doisongphapluat.nguoiduatin.vn/vi-sao-goi-la-pho-a652911.html",
+              "citationText": "[s13-nguoiduatin-vi-sao-goi-la-pho] Vì sao gọi là phở?",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S3"
+            }
+          },
+          {
+            "id": "16b26ac2-c0bd-514c-9234-d7e4e355592a",
+            "sequence": 3,
+            "placeName": "Hà Nội",
+            "lat": 21.0278,
+            "lng": 105.8342,
+            "yearApprox": 1930,
+            "label": "Phở spreads through Hà Nội",
+            "confidence": "likely",
+            "title": "The shops multiply and chicken phở takes hold",
+            "dateLabel": "1930s",
+            "datePrecision": "range",
+            "evidenceKind": "reported_account",
+            "locator": "đến năm 1930, phở đã lan tràn khắp nẻo phố phường Hà Nội.",
+            "authors": null,
+            "placeRole": "circulation",
+            "scopeNote": "Việt-Nam tự điển included phở in 1931, and Tú Mỡ published a poem in its praise in 1933. Tuổi Trẻ dates the rise of chicken phở to 1939.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "c49f9fab-d70c-5318-bf9f-4834c2f91f02",
+              "title": "Phở Việt - Kỳ 2: Từ phở bò đến phở gà",
+              "url": "https://tuoitre.vn/pho-viet-ky-2-tu-pho-bo-den-pho-ga-20171209101144932.htm",
+              "citationText": "[s03-tuoitre-pho-viet-ky2-tu-pho-bo-den-pho-ga] Phở Việt - Kỳ 2: Từ phở bò đến phở gà",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S3"
+            }
+          },
+          {
+            "id": "5727c9c6-bee4-53e2-b052-d5ca43b34503",
+            "sequence": 4,
+            "placeName": "Sài Gòn (Ho Chi Minh City)",
+            "lat": 10.8231,
+            "lng": 106.6297,
+            "yearApprox": 1954,
+            "label": "Northern sellers move south",
+            "confidence": "documented",
+            "title": "Phở shops follow the 1954 migration",
+            "dateLabel": "1954",
+            "datePrecision": "exact",
+            "evidenceKind": "reported_account",
+            "locator": "Thời cuộc xoay vần, năm 1954 cả gia đình ông Tàu Bay hối hả di cư vào Nam và tiếp tục sự nghiệp phở Tàu Bay trên đường Lý Thái Tổ (Q.10, Sài Gòn).",
+            "authors": null,
+            "placeRole": "circulation",
+            "scopeNote": "The Tàu Bay family resumed selling phở on Lý Thái Tổ Street. Phở Dậu brought a Nam Định recipe to Sài Gòn four years later and kept its fish-sauce seasoning and sparse herb garnish.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "938da7ac-f7d5-5bf6-b77c-bd5625045e2b",
+              "title": "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online",
+              "url": "https://tuoitre.vn/pho-viet-ky-3-pho-hanh-phuong-nam-20171210115212598.htm",
+              "citationText": "[s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam] Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S3"
+            }
+          },
+          {
+            "id": "5b212838-ac86-537d-a887-db8f378c95de",
+            "sequence": 5,
+            "placeName": "Sài Gòn (Ho Chi Minh City)",
+            "lat": 10.8231,
+            "lng": 106.6297,
+            "yearApprox": 1975,
+            "label": "A second move south",
+            "confidence": "likely",
+            "title": "More northern phở families head south",
+            "dateLabel": "1975 and after",
+            "datePrecision": "range",
+            "evidenceKind": "reported_account",
+            "locator": "Nếu gọi năm 1954 là cuộc Nam tiến lần thứ nhất của phở, thì năm 1975 phở lại hăm hở lên đường mở cuộc Nam tiến thứ hai. Cuộc Nam tiến lần này có quy mô và bình diện rộng lớn khắp các tỉnh thành phía Nam.",
+            "authors": null,
+            "placeRole": "circulation",
+            "scopeNote": "Tuổi Trẻ traces another wave of northern phở sellers into Sài Gòn and across southern Vietnam after 1975.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "938da7ac-f7d5-5bf6-b77c-bd5625045e2b",
+              "title": "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online",
+              "url": "https://tuoitre.vn/pho-viet-ky-3-pho-hanh-phuong-nam-20171210115212598.htm",
+              "citationText": "[s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam] Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S3"
+            }
+          },
+          {
+            "id": "b0aa15f0-7ae4-54bb-aa2f-d29cccbc8bef",
+            "sequence": 6,
+            "placeName": "Hà Nội",
+            "lat": 21.0278,
+            "lng": 105.8342,
+            "yearApprox": 2024,
+            "label": "From diaspora bowls to heritage recognition",
+            "confidence": "documented",
+            "title": "Hà Nội takes the lead on a UNESCO dossier",
+            "dateLabel": "2005–2026",
+            "datePrecision": "range",
+            "evidenceKind": "reported_account",
+            "locator": "the Deputy PM approved the policy of preparing a dossier on pho for submission to UNESCO. The People’s Committee of Hanoi has been assigned to take the lead",
+            "authors": null,
+            "placeRole": "reception",
+            "scopeNote": "Vietnamese communities carried phở overseas. Vietnam recognised Hà Nội and Nam Định phở as national intangible cultural heritage in 2024. In early 2026, Hà Nội was asked to lead preparation of a UNESCO nomination.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "93b3d7bb-c160-5418-acff-fccaaca22fc7",
+              "title": "Pho, water puppetry to be proposed for UNESCO intangible cultural heritage listing",
+              "url": "https://vietnam.vnanet.vn/english/tin-tuc/pho-water-puppetry-to-be-proposed-for-unesco-intangible-cultural-heritage-listing-420285.html",
+              "citationText": "[s17-vnanet-en-pho-water-puppetry-proposed-unesco-ich-listing] Pho, water puppetry to be proposed for UNESCO intangible cultural heritage listing",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S1"
+            }
+          }
+        ],
+        "movements": [
+          {
+            "id": "15eead86-fb74-50db-a301-208ccee93030",
+            "fromBeatId": "16b26ac2-c0bd-514c-9234-d7e4e355592a",
+            "toBeatId": "5727c9c6-bee4-53e2-b052-d5ca43b34503",
+            "label": "The Tàu Bay family takes its Hà Nội phở trade to Sài Gòn",
+            "confidence": "documented",
+            "source": {
+              "id": "938da7ac-f7d5-5bf6-b77c-bd5625045e2b",
+              "title": "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online",
+              "url": "https://tuoitre.vn/pho-viet-ky-3-pho-hanh-phuong-nam-20171210115212598.htm",
+              "citationText": "[s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam] Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online",
+              "year": null,
+              "reliability": null
+            }
+          },
+          {
+            "id": "ae7a2021-39f9-510e-b146-aff6118c4e81",
+            "fromBeatId": "5727c9c6-bee4-53e2-b052-d5ca43b34503",
+            "toBeatId": "5b212838-ac86-537d-a887-db8f378c95de",
+            "label": "A second wave of northern phở sellers follows the 1954 migration",
+            "confidence": "likely",
+            "source": {
+              "id": "938da7ac-f7d5-5bf6-b77c-bd5625045e2b",
+              "title": "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online",
+              "url": "https://tuoitre.vn/pho-viet-ky-3-pho-hanh-phuong-nam-20171210115212598.htm",
+              "citationText": "[s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam] Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online",
+              "year": null,
+              "reliability": null
+            }
+          }
+        ],
+        "lineages": [
+          {
+            "slug": "noodle-soup",
+            "name": "Noodle Soup Across Asia and Beyond",
+            "shortDescription": "Wheat or rice noodles served in broth, transformed by stock base, spice paste, toppings, and migration — one of the most traveled broth-and-noodle traditions.",
+            "longDescription": "Noodle soup is the convergence of two ideas: noodle-making (which spread along the Silk Road and via Arab trade) and broth-based soup (which is universal). Each region then layered its own logic: dashi in Japan, beef broth in Vietnam, coconut and spice paste in Malaysia, beef bone and marrow in China. Colonial migration carried these forms to new countries and created fusion traditions like Vietnamese phở in diaspora or Laksa in port cities.",
+            "conceptSummary": "Noodles + broth + toppings, with the broth being the most culturally specific part.",
+            "originSummary": "Noodles likely originated in northern China during the Han dynasty (c. 200 BCE). Wheat noodles spread west through the Silk Road; rice noodles developed in southern China and Southeast Asia. Each region built its own broth tradition on top of the imported noodle.",
+            "confidenceLevel": "documented",
+            "uncertaintyNote": "The transmission from Chinese lamian to Japanese ramen is well documented (Chinese immigrants in Yokohama, late 19th century). The link between Asian noodle soups and Italian pasta is more contested — both derive from noodle-making traditions that may share ancient Central Asian roots, but the parallel-evolution hypothesis is also strong.",
+            "culturalPracticeNote": "Slurping noodles is the polite way to eat ramen in Japan (it cools the noodles and shows appreciation). Pho is a breakfast food in Vietnam. Khao Soi is a regional specialty of northern Thailand with Burmese-Muslim influences.",
+            "role": "uncertain",
+            "roleExplanation": "The origin of the name phở is contested, as is the dish’s early lineage. One account links the name to Cantonese ngưu nhục phấn, a beef-and-rice-noodle soup. Another hears the French feu, meaning fire, in pot-au-feu, a beef stew. A Vietnamese folk account traces the dish to xáo trâu, a water-buffalo stew. A fourth account places its beginnings among Hà Nội street vendors and links the name to their calls. Early twentieth-century street trade is attested, and all four origin accounts remain open.",
+            "changedElements": [
+              "ingredient"
+            ],
+            "sortOrder": 1,
+            "relatedDishes": [
+              {
+                "slug": "ramen-japanese",
+                "name": "Ramen",
+                "isCurrent": false
+              },
+              {
+                "slug": "pad-thai",
+                "name": "Pad Thai",
+                "isCurrent": false
+              },
+              {
+                "slug": "tom-yum",
+                "name": "Tom Yum",
+                "isCurrent": false
+              },
+              {
+                "slug": "laksa",
+                "name": "Laksa",
+                "isCurrent": false
+              }
+            ]
+          }
+        ]
+      }
     },
     "tarte-tatin": {
       "dish": {
@@ -50836,7 +51090,259 @@
         "zh"
       ],
       "locale": "en",
-      "requestedLocale": "en"
+      "requestedLocale": "en",
+      "journey": {
+        "slug": "tom-yum",
+        "status": "history",
+        "withheld": 0,
+        "beats": [
+          {
+            "id": "c0787acc-d655-51d6-ab7d-f9526d799bb5",
+            "sequence": 1,
+            "placeName": "ประเทศไทย",
+            "lat": null,
+            "lng": null,
+            "yearApprox": 1900,
+            "label": "The oldest cookbooks give only fish tom yum",
+            "confidence": "documented",
+            "title": "ตำรากับข้าว records tom yum ปลา only",
+            "dateLabel": "สมัยรัชกาลที่ 5",
+            "datePrecision": "century",
+            "evidenceKind": "primary_record",
+            "locator": "ตำรากับข้าวที่เก่าแก่ที่สุดสมัยรัชกาลที่ 5 ระบุไว้แต่ต้มยำปลา (ปลาหมอ ปลาช่อน ปลากระเบน) เท่านั้น",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "The oldest cookbooks of the reign list only fish tom yum -- ปลาหมอ, ปลาช่อน and ปลากระเบน. Tom yum kung is not yet among them.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "03474d90-38ed-5492-9fe6-a5f26b7dd1e4",
+              "title": "ต้มยำกุ้ง | กรมส่งเสริมวัฒนธรรม",
+              "url": "https://www.ich-thailand.org/heritage/detail/6291e5b7978f238e61f77d3a/",
+              "citationText": "กรมส่งเสริมวัฒนธรรม กระทรวงวัฒนธรรม (Department of Cultural Promotion, Ministry of Culture, Thailand)",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S1"
+            }
+          },
+          {
+            "id": "55dcf11f-cc09-5073-9054-42acd62ed90d",
+            "sequence": 2,
+            "placeName": "วังไกลกังวล หัวหิน จังหวัดประจวบคีรีขันธ์",
+            "lat": 12.5754,
+            "lng": 99.945,
+            "yearApprox": 1962,
+            "label": "The first record of tom yum kung",
+            "confidence": "documented",
+            "title": "หนังสือเสวย calls it ต้มยำกุ้งสด",
+            "dateLabel": "2 เมษายน 2505",
+            "datePrecision": "exact",
+            "evidenceKind": "primary_record",
+            "locator": "ส่วนหลักฐานเก่าสุดที่บันทึกถึงต้มยำกุ้ง คือ หนังสือเสวย (2507) ของ ม.ร.ว.กิตินัดดา กิติยากร เรียกอาหารนี้ว่า “ต้มยำกุ้งสด” พร้อมเล่าที่มาว่าเป็นผู้คิดดัดแปลงใช้กุ้งทะเลแทนกุ้งแม่น้ำเพื่อจัดทำเป็นของเสวย ในพระกระยาอาหารค่ำเมื่อวันที่ 2 เมษายน 2505 ที่วังไกลกังวล หัวหิน",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "The earliest evidence yet traced for tom yum kung. The book calls the dish ต้มยำกุ้งสด and says it was a sea-prawn adaptation of a river-prawn dish. The source places it in a royal-household dinner at วังไกลกังวล หัวหิน.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "03474d90-38ed-5492-9fe6-a5f26b7dd1e4",
+              "title": "ต้มยำกุ้ง | กรมส่งเสริมวัฒนธรรม",
+              "url": "https://www.ich-thailand.org/heritage/detail/6291e5b7978f238e61f77d3a/",
+              "citationText": "กรมส่งเสริมวัฒนธรรม กระทรวงวัฒนธรรม (Department of Cultural Promotion, Ministry of Culture, Thailand)",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S1"
+            }
+          },
+          {
+            "id": "624e2240-df9e-59f2-8f2f-fdbacacb8ec3",
+            "sequence": 3,
+            "placeName": "Asunción, Paraguay",
+            "lat": -25.2637,
+            "lng": -57.5759,
+            "yearApprox": 2024,
+            "label": "UNESCO lists tom yum kung",
+            "confidence": "documented",
+            "title": "ต้มยำกุ้ง enters the Representative List",
+            "dateLabel": "3 ธันวาคม 2567",
+            "datePrecision": "exact",
+            "evidenceKind": "primary_record",
+            "locator": "เมื่อวันที่ 3 ธันวาคม 2567 ที่ประชุมคณะกรรมการระหว่างรัฐบาลว่าด้วยการสงวนรักษามรดกทางวัฒนธรรมที่จับต้องไม่ได้ (Intergovernmental Committee for the Safeguarding of the Intangible Cultural Heritage: ICS-ICH) ครั้งที่ 19 ณ กรุงอาซุนซิออน สาธารณรัฐปารากวัย",
+            "authors": null,
+            "placeRole": "circulation",
+            "scopeNote": null,
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "105f18d5-c3e4-5608-87a7-4d8518515cd9",
+              "title": "“ต้มยำกุ้ง” ได้รับการขึ้นทะเบียนเป็นมรดกวัฒนธรรมที่จับต้องไม่ได้ขององค์การ UNESCO",
+              "url": "https://www.mfa.go.th/th/content/embassy/other/244632",
+              "citationText": "กระทรวงการต่างประเทศ (Ministry of Foreign Affairs, Thailand)",
+              "year": 2024,
+              "reliability": null,
+              "sourceClass": "S1"
+            }
+          },
+          {
+            "id": "459b205f-64f7-50d4-a70d-58fe41e34df4",
+            "sequence": 4,
+            "placeName": "บางลำพู กรุงเทพมหานคร",
+            "lat": 13.7395,
+            "lng": 100.5081,
+            "yearApprox": 2019,
+            "label": "Bang Lamphu, where tom yum kung is eaten today",
+            "confidence": "documented",
+            "title": "ต้มยำกุ้งบางลำพู in Talat Yod",
+            "dateLabel": "22 ตุลาคม 2562",
+            "datePrecision": "exact",
+            "evidenceKind": "reported_account",
+            "locator": "ร้านตั้งอยู่บนฟุตปาธซอยไกรสีห์ หน้าอาคารจอดรถ กทม.",
+            "authors": null,
+            "placeRole": "regional_identity",
+            "scopeNote": "A Bangkok restaurant named after the dish, described in a Time Out Bangkok article of 22 October 2019. The source gives its address and opening hours but no founding year and does not confirm whether it still trades.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "a1454bb8-6289-550d-8194-4d0401b3131f",
+              "title": "ต้มยำกุ้งบางลำภู | Restaurants in รัถนาโกสินทร์, กรุงเทพฯ",
+              "url": "https://www.timeout.com/bangkok/th/restaurants/%E0%B8%95%E0%B9%89%E0%B8%A1%E0%B8%A2%E0%B8%B3%E0%B8%81%E0%B8%B8%E0%B9%89%E0%B8%87%E0%B8%9A%E0%B8%B2%E0%B8%87%E0%B8%A5%E0%B8%B3%E0%B8%9E%E0%B8%B9",
+              "citationText": "Time Out Bangkok (timeout.com)",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S3"
+            }
+          }
+        ],
+        "movements": [
+          {
+            "id": "1cfd3a4c-3531-5bca-a6b5-fb4b01311854",
+            "fromBeatId": "c0787acc-d655-51d6-ab7d-f9526d799bb5",
+            "toBeatId": "55dcf11f-cc09-5073-9054-42acd62ed90d",
+            "label": "River prawns give way to sea prawns",
+            "confidence": "documented",
+            "source": {
+              "id": "03474d90-38ed-5492-9fe6-a5f26b7dd1e4",
+              "title": "ต้มยำกุ้ง | กรมส่งเสริมวัฒนธรรม",
+              "url": "https://www.ich-thailand.org/heritage/detail/6291e5b7978f238e61f77d3a/",
+              "citationText": "กรมส่งเสริมวัฒนธรรม กระทรวงวัฒนธรรม (Department of Cultural Promotion, Ministry of Culture, Thailand)",
+              "year": null,
+              "reliability": null
+            }
+          },
+          {
+            "id": "af606d69-49d2-59ab-a786-356241457e1f",
+            "fromBeatId": "55dcf11f-cc09-5073-9054-42acd62ed90d",
+            "toBeatId": "624e2240-df9e-59f2-8f2f-fdbacacb8ec3",
+            "label": "From a royal household dish to a listed world heritage",
+            "confidence": "documented",
+            "source": {
+              "id": "03474d90-38ed-5492-9fe6-a5f26b7dd1e4",
+              "title": "ต้มยำกุ้ง | กรมส่งเสริมวัฒนธรรม",
+              "url": "https://www.ich-thailand.org/heritage/detail/6291e5b7978f238e61f77d3a/",
+              "citationText": "กรมส่งเสริมวัฒนธรรม กระทรวงวัฒนธรรม (Department of Cultural Promotion, Ministry of Culture, Thailand)",
+              "year": null,
+              "reliability": null
+            }
+          }
+        ],
+        "lineages": [
+          {
+            "slug": "noodle-soup",
+            "name": "Noodle Soup Across Asia and Beyond",
+            "shortDescription": "Wheat or rice noodles served in broth, transformed by stock base, spice paste, toppings, and migration — one of the most traveled broth-and-noodle traditions.",
+            "longDescription": "Noodle soup is the convergence of two ideas: noodle-making (which spread along the Silk Road and via Arab trade) and broth-based soup (which is universal). Each region then layered its own logic: dashi in Japan, beef broth in Vietnam, coconut and spice paste in Malaysia, beef bone and marrow in China. Colonial migration carried these forms to new countries and created fusion traditions like Vietnamese phở in diaspora or Laksa in port cities.",
+            "conceptSummary": "Noodles + broth + toppings, with the broth being the most culturally specific part.",
+            "originSummary": "Noodles likely originated in northern China during the Han dynasty (c. 200 BCE). Wheat noodles spread west through the Silk Road; rice noodles developed in southern China and Southeast Asia. Each region built its own broth tradition on top of the imported noodle.",
+            "confidenceLevel": "documented",
+            "uncertaintyNote": "The transmission from Chinese lamian to Japanese ramen is well documented (Chinese immigrants in Yokohama, late 19th century). The link between Asian noodle soups and Italian pasta is more contested — both derive from noodle-making traditions that may share ancient Central Asian roots, but the parallel-evolution hypothesis is also strong.",
+            "culturalPracticeNote": "Slurping noodles is the polite way to eat ramen in Japan (it cools the noodles and shows appreciation). Pho is a breakfast food in Vietnam. Khao Soi is a regional specialty of northern Thailand with Burmese-Muslim influences.",
+            "role": "cousin",
+            "roleExplanation": "Hot-and-sour Thai soup, often served with rice or noodles. Shares 'broth + aromatics' with noodle soups but the dish itself is soup-with-optional-noodles, not noodles-in-broth.",
+            "changedElements": [
+              "serving_context",
+              "spice_profile"
+            ],
+            "sortOrder": 5,
+            "relatedDishes": [
+              {
+                "slug": "ramen-japanese",
+                "name": "Ramen",
+                "isCurrent": false
+              },
+              {
+                "slug": "pad-thai",
+                "name": "Pad Thai",
+                "isCurrent": false
+              },
+              {
+                "slug": "laksa",
+                "name": "Laksa",
+                "isCurrent": false
+              },
+              {
+                "slug": "pho-vietnamese",
+                "name": "Phở",
+                "isCurrent": false
+              }
+            ]
+          },
+          {
+            "slug": "curry-spiced-stew",
+            "name": "Curry and Spiced Stew",
+            "shortDescription": "Spiced sauce/stew systems — but not one thing. Local names, local spice logic, local techniques. A lineage of related ideas rather than a single dish.",
+            "longDescription": "The word 'curry' is a European colonial-era label for an enormous range of spiced dishes across South Asia, Southeast Asia, Japan, and the Caribbean. Indian curry traditions are anchored by regional spice blends (garam masala, sambar powder, vindaloo masala). Thai, Japanese, and Malaysian curry traditions are related through trade and Buddhist-Muslim exchange but developed distinct spice profiles. Caribbean curry reflects Indian indentured-labour diaspora. Rendang is a dry-spiced slow-cooked meat from Minangkabau cuisine, related to curry but distinct.",
+            "conceptSummary": "A spiced sauce or stew where the spice blend is the cultural signature, not the protein.",
+            "originSummary": "Spiced stews are ancient in the Indian subcontinent (sambar, kuzhambu). Trade carried curry traditions to Southeast Asia (Thai massaman, Malay laksa paste, Indonesian rendang), East Asia (Japanese curry via British colonial influence), and the Caribbean (via Indian indentured labour in the 19th century).",
+            "confidenceLevel": "likely",
+            "uncertaintyNote": "The link between Indian curry and Thai massaman is documented (massaman derives from the Malay word 'masam' meaning sour, and the spice profile reflects Persian/Indian trade). The link between Indian curry and Japanese curry is more recent — late-19th-century British colonial influence. Caribbean curry reflects 19th-century Indian diaspora.",
+            "culturalPracticeNote": "Rendang is cooked for hours until the coconut milk is fully absorbed and the spices caramelize on the meat — it's a Minangkabau ceremonial dish. Japanese curry is a weekly staple and is often considered a 'homestyle' dish.",
+            "role": "cousin",
+            "roleExplanation": "Tom yum is a hot-and-sour herb soup rather than a curry: it carries no ground spice paste and no coconut fat in its clear form, and its acidity comes from lime rather than from tamarind.",
+            "changedElements": [
+              "ingredient",
+              "spice_profile"
+            ],
+            "sortOrder": 1,
+            "relatedDishes": [
+              {
+                "slug": "chicken-tikka-masala",
+                "name": "Chicken Tikka Masala",
+                "isCurrent": false
+              },
+              {
+                "slug": "rendang",
+                "name": "Rendang",
+                "isCurrent": false
+              },
+              {
+                "slug": "kimchi-jjigae",
+                "name": "Kimchi Jjigae",
+                "isCurrent": false
+              },
+              {
+                "slug": "tagine-moroccan",
+                "name": "Tagine",
+                "isCurrent": false
+              },
+              {
+                "slug": "goulash-hungarian",
+                "name": "Goulash",
+                "isCurrent": false
+              },
+              {
+                "slug": "vindaloo",
+                "name": "Vindaloo",
+                "isCurrent": false
+              },
+              {
+                "slug": "laksa",
+                "name": "Laksa",
+                "isCurrent": false
+              }
+            ]
+          }
+        ]
+      }
     },
     "bakso": {
       "dish": {
@@ -58940,7 +59446,301 @@
         "zh"
       ],
       "locale": "en",
-      "requestedLocale": "en"
+      "requestedLocale": "en",
+      "journey": {
+        "slug": "laksa",
+        "status": "history",
+        "withheld": 0,
+        "beats": [
+          {
+            "id": "74ce4d70-5d6b-59e7-b25a-09252ed84969",
+            "sequence": 1,
+            "placeName": "Singapore",
+            "lat": 1.3521,
+            "lng": 103.8198,
+            "yearApprox": 1912,
+            "label": "First newspaper mention",
+            "confidence": "documented",
+            "title": "Laksa appears in the Singapore press",
+            "dateLabel": "1912",
+            "datePrecision": "exact",
+            "evidenceKind": "primary_record",
+            "locator": "A dish called laksa—which includes vermicelli and black fungus—is first mentioned in local newspapers as a “familiar” street hawker dish beloved by Chinese coolies and Straits schoolboys alike.",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "The earliest mention the newspaper search found. It does not show the dish was new, only that the paper had not printed it earlier.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "c0cfdd54-2e7f-5462-8701-abd7f0667407",
+              "title": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)",
+              "url": "https://www.iseas.edu.sg/wp-content/uploads/2021/02/NHB-HRG-024-Culinary-Biographies-Final-Report-20201018a.pdf",
+              "citationText": "[s11-iseas-nhb-culinary-biographies] Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)",
+              "year": 2020,
+              "reliability": null,
+              "sourceClass": "S1"
+            }
+          },
+          {
+            "id": "ec85ec84-b1dd-51e5-a76b-a2d4ba2dc222",
+            "sequence": 2,
+            "placeName": "Singapore",
+            "lat": 1.3521,
+            "lng": 103.8198,
+            "yearApprox": 1948,
+            "label": "Called a Malay concoction",
+            "confidence": "documented",
+            "title": "The Malaya Tribune names the dish",
+            "dateLabel": "1948",
+            "datePrecision": "exact",
+            "evidenceKind": "primary_record",
+            "locator": "The Malaya Tribune describes laksa as a “Malay concoction”.",
+            "authors": null,
+            "placeRole": "circulation",
+            "scopeNote": "It shows how the dish's national label shifted; it does not settle where it began.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "c0cfdd54-2e7f-5462-8701-abd7f0667407",
+              "title": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)",
+              "url": "https://www.iseas.edu.sg/wp-content/uploads/2021/02/NHB-HRG-024-Culinary-Biographies-Final-Report-20201018a.pdf",
+              "citationText": "[s11-iseas-nhb-culinary-biographies] Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)",
+              "year": 2020,
+              "reliability": null,
+              "sourceClass": "S1"
+            }
+          },
+          {
+            "id": "0100ba9a-231c-57c8-881c-221854ce024e",
+            "sequence": 3,
+            "placeName": "Singapore",
+            "lat": 1.3521,
+            "lng": 103.8198,
+            "yearApprox": 1950,
+            "label": "Penang against Singapore",
+            "confidence": "documented",
+            "title": "The rivalry begins in the press",
+            "dateLabel": "1950s",
+            "datePrecision": "decade",
+            "evidenceKind": "primary_record",
+            "locator": "Newspaper journalists in Malaya begin to make comparisons between laksa in Penang and Singapore, sparking a decades-long rivalry.",
+            "authors": null,
+            "placeRole": "regional_identity",
+            "scopeNote": "The comparison is dated only to the decade; neither the papers nor the individual articles are named.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "c0cfdd54-2e7f-5462-8701-abd7f0667407",
+              "title": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)",
+              "url": "https://www.iseas.edu.sg/wp-content/uploads/2021/02/NHB-HRG-024-Culinary-Biographies-Final-Report-20201018a.pdf",
+              "citationText": "[s11-iseas-nhb-culinary-biographies] Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)",
+              "year": 2020,
+              "reliability": null,
+              "sourceClass": "S1"
+            }
+          },
+          {
+            "id": "5af90f44-d208-5a80-902d-2df7a9df3af5",
+            "sequence": 4,
+            "placeName": "Singapore",
+            "lat": 1.3521,
+            "lng": 103.8198,
+            "yearApprox": 1940,
+            "label": "Janggut teaches his brother",
+            "confidence": "documented",
+            "title": "A recipe taught within a family",
+            "dateLabel": "1940s",
+            "datePrecision": "decade",
+            "evidenceKind": "reported_account",
+            "locator": "Janggut later taught his brother Ng Chwee Seng how to make laksa.",
+            "authors": null,
+            "placeRole": "circulation",
+            "scopeNote": "A transmission within Singapore. Where the elder brother learned the dish is not stated.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "02f683fd-3ffe-5c68-899e-4babd1abe49a",
+              "title": "Singaporean food that spans dialect groups, Culturepaedia",
+              "url": "https://culturepaedia.singaporeccc.org.sg/popular-culture/singaporean-food-that-spans-dialect-groups",
+              "citationText": "[s21-culturepaedia-dialect-groups] Singaporean food that spans dialect groups",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S2"
+            }
+          },
+          {
+            "id": "b7383795-5e18-5888-be29-945c030fee91",
+            "sequence": 5,
+            "placeName": "Marine Parade, Singapore",
+            "lat": 1.3007,
+            "lng": 103.9014,
+            "yearApprox": 1963,
+            "label": "Marine Parade Laksa opens",
+            "confidence": "documented",
+            "title": "49 East Coast Road",
+            "dateLabel": "1963",
+            "datePrecision": "exact",
+            "evidenceKind": "reported_account",
+            "locator": "The duo set up Marine Parade Laksa at 49 East Coast Road in 1963; Chwee Seng and his family continued the business after Janggut died in 1986.",
+            "authors": null,
+            "placeRole": "reception",
+            "scopeNote": "The stall's own account; it does not date the recipe's arrival in Singapore.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "02f683fd-3ffe-5c68-899e-4babd1abe49a",
+              "title": "Singaporean food that spans dialect groups, Culturepaedia",
+              "url": "https://culturepaedia.singaporeccc.org.sg/popular-culture/singaporean-food-that-spans-dialect-groups",
+              "citationText": "[s21-culturepaedia-dialect-groups] Singaporean food that spans dialect groups",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S2"
+            }
+          },
+          {
+            "id": "d77eff0f-07b7-50f3-8573-9f14ceb7b799",
+            "sequence": 6,
+            "placeName": "Sungei Road, Singapore",
+            "lat": 1.2804,
+            "lng": 103.8439,
+            "yearApprox": 1956,
+            "label": "A stall on Sungei Road",
+            "confidence": "possible",
+            "title": "Wong Yew Hwa's laksa",
+            "dateLabel": "1956",
+            "datePrecision": "exact",
+            "evidenceKind": "reported_account",
+            "locator": "one that reportedly started along Sungei Road in 1956 was founded by Wong Yew Hwa, whose stall eventually relocated to the junction of Jalan Berseh and Townsend Road. Unlike other hawkers in the area, Wong uses fresh coconut milk without any condensed milk to create a lighter gravy.",
+            "authors": null,
+            "placeRole": "reception",
+            "scopeNote": "The origin date is reported rather than independently verified.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "dc06d102-5538-5d2f-8a6b-7580f5a6f4be",
+              "title": "Laksa, Infopedia, National Library Board, Singapore",
+              "url": "https://www.nlb.gov.sg/main/article-detail?cmsuuid=6d5b6967-a680-4449-b3cc-91d03ab44dfd",
+              "citationText": "[s22-nlb-infopedia-laksa] Laksa, Infopedia, National Library Board, Singapore",
+              "year": 2022,
+              "reliability": null,
+              "sourceClass": "S2"
+            }
+          }
+        ],
+        "movements": [
+          {
+            "id": "d3e9e549-988d-5863-b970-fe86dae08123",
+            "fromBeatId": "5af90f44-d208-5a80-902d-2df7a9df3af5",
+            "toBeatId": "b7383795-5e18-5888-be29-945c030fee91",
+            "label": "The recipe passes to a brother, who opens a stall",
+            "confidence": "documented",
+            "source": {
+              "id": "02f683fd-3ffe-5c68-899e-4babd1abe49a",
+              "title": "Singaporean food that spans dialect groups, Culturepaedia",
+              "url": "https://culturepaedia.singaporeccc.org.sg/popular-culture/singaporean-food-that-spans-dialect-groups",
+              "citationText": "[s21-culturepaedia-dialect-groups] Singaporean food that spans dialect groups",
+              "year": null,
+              "reliability": null
+            }
+          }
+        ],
+        "lineages": [
+          {
+            "slug": "curry-spiced-stew",
+            "name": "Curry and Spiced Stew",
+            "shortDescription": "Spiced sauce/stew systems — but not one thing. Local names, local spice logic, local techniques. A lineage of related ideas rather than a single dish.",
+            "longDescription": "The word 'curry' is a European colonial-era label for an enormous range of spiced dishes across South Asia, Southeast Asia, Japan, and the Caribbean. Indian curry traditions are anchored by regional spice blends (garam masala, sambar powder, vindaloo masala). Thai, Japanese, and Malaysian curry traditions are related through trade and Buddhist-Muslim exchange but developed distinct spice profiles. Caribbean curry reflects Indian indentured-labour diaspora. Rendang is a dry-spiced slow-cooked meat from Minangkabau cuisine, related to curry but distinct.",
+            "conceptSummary": "A spiced sauce or stew where the spice blend is the cultural signature, not the protein.",
+            "originSummary": "Spiced stews are ancient in the Indian subcontinent (sambar, kuzhambu). Trade carried curry traditions to Southeast Asia (Thai massaman, Malay laksa paste, Indonesian rendang), East Asia (Japanese curry via British colonial influence), and the Caribbean (via Indian indentured labour in the 19th century).",
+            "confidenceLevel": "likely",
+            "uncertaintyNote": "The link between Indian curry and Thai massaman is documented (massaman derives from the Malay word 'masam' meaning sour, and the spice profile reflects Persian/Indian trade). The link between Indian curry and Japanese curry is more recent — late-19th-century British colonial influence. Caribbean curry reflects 19th-century Indian diaspora.",
+            "culturalPracticeNote": "Rendang is cooked for hours until the coconut milk is fully absorbed and the spices caramelize on the meat — it's a Minangkabau ceremonial dish. Japanese curry is a weekly staple and is often considered a 'homestyle' dish.",
+            "role": "uncertain",
+            "roleExplanation": "The Singapore and Malaysian registers describe the southern laksa as a curry containing coconut milk and a spice paste, which is the shape a curry-spiced stew takes. The northern fish-stock forms are not curry-based, so this is recorded as a possible influence rather than a classification.",
+            "changedElements": [
+              "spice_profile"
+            ],
+            "sortOrder": 2,
+            "relatedDishes": [
+              {
+                "slug": "chicken-tikka-masala",
+                "name": "Chicken Tikka Masala",
+                "isCurrent": false
+              },
+              {
+                "slug": "rendang",
+                "name": "Rendang",
+                "isCurrent": false
+              },
+              {
+                "slug": "kimchi-jjigae",
+                "name": "Kimchi Jjigae",
+                "isCurrent": false
+              },
+              {
+                "slug": "tagine-moroccan",
+                "name": "Tagine",
+                "isCurrent": false
+              },
+              {
+                "slug": "goulash-hungarian",
+                "name": "Goulash",
+                "isCurrent": false
+              },
+              {
+                "slug": "vindaloo",
+                "name": "Vindaloo",
+                "isCurrent": false
+              },
+              {
+                "slug": "tom-yum",
+                "name": "Tom Yum",
+                "isCurrent": false
+              }
+            ]
+          },
+          {
+            "slug": "noodle-soup",
+            "name": "Noodle Soup Across Asia and Beyond",
+            "shortDescription": "Wheat or rice noodles served in broth, transformed by stock base, spice paste, toppings, and migration — one of the most traveled broth-and-noodle traditions.",
+            "longDescription": "Noodle soup is the convergence of two ideas: noodle-making (which spread along the Silk Road and via Arab trade) and broth-based soup (which is universal). Each region then layered its own logic: dashi in Japan, beef broth in Vietnam, coconut and spice paste in Malaysia, beef bone and marrow in China. Colonial migration carried these forms to new countries and created fusion traditions like Vietnamese phở in diaspora or Laksa in port cities.",
+            "conceptSummary": "Noodles + broth + toppings, with the broth being the most culturally specific part.",
+            "originSummary": "Noodles likely originated in northern China during the Han dynasty (c. 200 BCE). Wheat noodles spread west through the Silk Road; rice noodles developed in southern China and Southeast Asia. Each region built its own broth tradition on top of the imported noodle.",
+            "confidenceLevel": "documented",
+            "uncertaintyNote": "The transmission from Chinese lamian to Japanese ramen is well documented (Chinese immigrants in Yokohama, late 19th century). The link between Asian noodle soups and Italian pasta is more contested — both derive from noodle-making traditions that may share ancient Central Asian roots, but the parallel-evolution hypothesis is also strong.",
+            "culturalPracticeNote": "Slurping noodles is the polite way to eat ramen in Japan (it cools the noodles and shows appreciation). Pho is a breakfast food in Vietnam. Khao Soi is a regional specialty of northern Thailand with Burmese-Muslim influences.",
+            "role": "cousin",
+            "roleExplanation": "Laksa is a noodle dish whose types are distinguished by the soup they carry, and the coconut-milk and fish-stock forms sit in different regional traditions.",
+            "changedElements": [
+              "ingredient",
+              "spice_profile"
+            ],
+            "sortOrder": 1,
+            "relatedDishes": [
+              {
+                "slug": "ramen-japanese",
+                "name": "Ramen",
+                "isCurrent": false
+              },
+              {
+                "slug": "pad-thai",
+                "name": "Pad Thai",
+                "isCurrent": false
+              },
+              {
+                "slug": "tom-yum",
+                "name": "Tom Yum",
+                "isCurrent": false
+              },
+              {
+                "slug": "pho-vietnamese",
+                "name": "Phở",
+                "isCurrent": false
+              }
+            ]
+          }
+        ]
+      }
     },
     "mapo-tofu": {
       "dish": {
@@ -102816,7 +103616,284 @@
         "en"
       ],
       "locale": "en",
-      "requestedLocale": "en"
+      "requestedLocale": "en",
+      "journey": {
+        "slug": "bouillabaisse",
+        "status": "history",
+        "withheld": 0,
+        "beats": [
+          {
+            "id": "83227cc8-a6fa-5a51-9839-758565cf98d5",
+            "sequence": 1,
+            "placeName": "Marseille",
+            "lat": 43.2965,
+            "lng": 5.3698,
+            "yearApprox": 1785,
+            "label": "The word enters print",
+            "confidence": "documented",
+            "title": "Achard's dictionary of Provence gives the name its first printed form",
+            "dateLabel": "1785",
+            "datePrecision": "exact",
+            "evidenceKind": "primary_record",
+            "locator": "terme de pêcheur , forte de ragoût qui confifte à faire bouillir du poiflbn dans featt dé la mer.",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "Achard's Dictionnaire de la Provence gives the dish its first printed form. The entry treats it as a regional term for a boiled fish pot rather than as a Marseille speciality, and records the Provençal form alongside the French one. The capture is an optical-character reading of the 1785 printing, so its misreadings are left uncorrected; a reader-facing claim rests on the wording the capture actually holds.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "9a37344c-4333-5207-8418-7059e3f59d52",
+              "title": "Dictionnaire de la Provence et du Comté-Venaissin, tome I (1785), entry « BOUILHe-Baisse »",
+              "url": "https://archive.org/details/dictionnairedel01achgoog",
+              "citationText": "[s03-achard-dictionnaire-provence-1785] Dictionnaire de la Provence et du Comté-Venaissin, tome I (1785), entry « BOUILHe-Baisse »",
+              "year": 1785,
+              "reliability": null,
+              "sourceClass": "S2"
+            }
+          },
+          {
+            "id": "7aeca14b-1a87-5b6c-9e6c-6c5edd1644c3",
+            "sequence": 2,
+            "placeName": "Marseille",
+            "lat": 43.2965,
+            "lng": 5.3698,
+            "yearApprox": 1768,
+            "label": "A manuscript recipe, never published",
+            "confidence": "likely",
+            "title": "A recipe of 1768 survives in the printer's archives at Aix",
+            "dateLabel": "1768",
+            "datePrecision": "exact",
+            "evidenceKind": "archival_record",
+            "locator": "Seul connaisseur du plus ancien manuscrit",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "Two manuscript recipes of 1768 and 1809 survive in the archives of the maison David, printer to the King at Aix-en-Provence. They have never been published. A recipe that opens in 1768 would precede Achard's dictionary by seventeen years, which is why the printed attestation and the manuscript tradition are reported as two different things rather than as one date.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "7305988c-7769-5b85-b785-7293b53316be",
+              "title": "Carnet du patrimoine : la bouillabaisse — un « bouil-à baisse » pour les fêtes de Notre-Dame",
+              "url": "https://www.tourisme-marignane.com/app/uploads/marignane/2022/06/carnet-gourmand-01-bouillabaisse.pdf",
+              "citationText": "[s17-marignane-carnet-bouil-a-baisse-1789] Carnet du patrimoine : la bouillabaisse — un « bouil-à baisse » pour les fêtes de Notre-Dame",
+              "year": 2019,
+              "reliability": null,
+              "sourceClass": "S1"
+            }
+          },
+          {
+            "id": "45316d35-8087-5de1-b9f1-e11b7dc2fcaf",
+            "sequence": 3,
+            "placeName": "Marseille",
+            "lat": 43.2965,
+            "lng": 5.3698,
+            "yearApprox": 1900,
+            "label": "The method is written down",
+            "confidence": "documented",
+            "title": "Reboul's 1900 recipe fixes the ten-minute boil and the oil",
+            "dateLabel": "1900",
+            "datePrecision": "exact",
+            "evidenceKind": "primary_record",
+            "locator": "faites partir le liquide en ébullition à feu très vif",
+            "authors": null,
+            "placeRole": "preparation_context",
+            "scopeNote": "Reboul's La cuisinière Provençale is the earliest full recipe the research found: it names the fish, splits them by firmness, times the boil, and explains why the oil is in the pot. The capture is an optical-character reading of the 1900 printing.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "044c0835-1126-5e4d-b989-46760e757d7a",
+              "title": "La cuisinière Provençale, 3e éd. (1900), recipes 40–44",
+              "url": "https://archive.org/stream/CuisiniereProvencaleReboul1900",
+              "citationText": "[s04-rebol-cuisiniere-provencale-1900] La cuisinière Provençale, 3e éd. (1900), recipes 40–44",
+              "year": 1900,
+              "reliability": null,
+              "sourceClass": "S2"
+            }
+          },
+          {
+            "id": "be3ec871-77df-55b6-b320-4398e5ea4d1d",
+            "sequence": 4,
+            "placeName": "Marseille",
+            "lat": 43.2965,
+            "lng": 5.3698,
+            "yearApprox": 1920,
+            "label": "The Goudes opens by the water",
+            "confidence": "likely",
+            "title": "A fishing tavern opens at the last village of fishermen on the calanque road",
+            "dateLabel": "1920",
+            "datePrecision": "exact",
+            "evidenceKind": "reported_account",
+            "locator": "Le restaurant a ouvert en 1920 ; la famille l’a repris en 2000.",
+            "authors": null,
+            "placeRole": "preparation_context",
+            "scopeNote": "The Goudes was the last fishing village of Marseille, at the entrance to the calanques, and the tavern opened there in 1920. Its own account of why the bouillabaisse must be ordered a day ahead is a practical one: the rock fish are landed the same morning, and the pot needs the fish it will actually cook.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "fbb6c454-f260-590c-9954-0263cf661e35",
+              "title": "L'Esplaï du Grand Bar des Goudes",
+              "url": "https://www.grandbardesgoudes.com/",
+              "citationText": "[s22-grand-bar-des-goudes-bouillabaisse] L'Esplaï du Grand Bar des Goudes",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S4"
+            }
+          },
+          {
+            "id": "c15c6ddc-df95-5220-b835-aa7292dd06bf",
+            "sequence": 5,
+            "placeName": "Marseille",
+            "lat": 43.2965,
+            "lng": 5.3698,
+            "yearApprox": 1967,
+            "label": "The dish on television",
+            "confidence": "likely",
+            "title": "A 1967 broadcast takes the bouillabaisse out of the port and into the national imagination",
+            "dateLabel": "1967",
+            "datePrecision": "exact",
+            "evidenceKind": "primary_record",
+            "locator": "1967",
+            "authors": null,
+            "placeRole": "preparation_context",
+            "scopeNote": "The INA archive holds a 1967 television broadcast on the bouillabaisse. Its significance is chronological rather than culinary: it marks the point at which a fisherfolk's pot had become something a national audience was shown.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "bb8663b6-3bb0-59b2-85fa-9bf4b9e7d5dd",
+              "title": "La bouillabaisse, l’émission de télévision — 1967",
+              "url": "https://www.ina.fr/ina-eclaire-actu/video/caf9405560201/bouillabaisse",
+              "citationText": "[s19-ina-bouillabaisse-gault-millau-1967] La bouillabaisse, l’émission de télévision — 1967",
+              "year": 1967,
+              "reliability": null,
+              "sourceClass": "S2"
+            }
+          },
+          {
+            "id": "d9eded5e-deb6-5317-bb59-3838635257ec",
+            "sequence": 6,
+            "placeName": "Marseille",
+            "lat": 43.2965,
+            "lng": 5.3698,
+            "yearApprox": 1980,
+            "label": "The charter is signed",
+            "confidence": "documented",
+            "title": "Seventeen restaurateurs fix the dish in a contract they keep",
+            "dateLabel": "1980",
+            "datePrecision": "exact",
+            "evidenceKind": "primary_record",
+            "locator": "Dès sa mise en œuvre, elle est signée par **17** restaurateurs de Marseille, Cassis et Martigues",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "The charter was signed by seventeen restaurateurs from Marseille, Cassis and Martigues, and its signatories treat it as binding: it commits them to serve a dish matching the tradition, and it is the instrument against which a restaurant claiming to make a bouillabaisse is judged. The year is disputed — one account dates it to 1979, five to 1980 — and the disagreement is itself recorded rather than resolved.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "49a78188-17ad-53d2-aa4e-e6127ea074e1",
+              "title": "Marseille. Pourquoi la vraie bouillabaisse est si chère",
+              "url": "https://actu.fr/provence-alpes-cote-d-azur/marseille_13055/marseille-pourquoi-la-vraie-bouillabaisse-est-si-chere_58940360.html",
+              "citationText": "[s25-actu-fr-charte-bouillabaisse-gallignali] Marseille. Pourquoi la vraie bouillabaisse est si chère",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S3"
+            }
+          },
+          {
+            "id": "772e5058-92dc-52f2-a493-7c388d423a32",
+            "sequence": 7,
+            "placeName": "Marseille",
+            "lat": 43.2965,
+            "lng": 5.3698,
+            "yearApprox": 2026,
+            "label": "A world title on the Corniche",
+            "confidence": "documented",
+            "title": "The Goudes takes the world championship after the French title of 2025",
+            "dateLabel": "2026",
+            "datePrecision": "exact",
+            "evidenceKind": "reported_account",
+            "locator": "En décembre 2025, le chef Benjamin Mathieu remporte le Championnat de France de la Bouillabaisse à Sausset-les-Pins. Le titre mondial suit en 2026.",
+            "authors": null,
+            "placeRole": "preparation_context",
+            "scopeNote": "Benjamin Mathieu of the Goudes won the French championship in December 2025 at Sausset-les-Pins, and the world title followed in 2026. The championship is the dish's modern competitive form: a fixed recipe judged against other versions of it, which is a different order of thing from the charter, which fixes the dish instead of ranking the cooks.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "fbb6c454-f260-590c-9954-0263cf661e35",
+              "title": "L'Esplaï du Grand Bar des Goudes",
+              "url": "https://www.grandbardesgoudes.com/",
+              "citationText": "[s22-grand-bar-des-goudes-bouillabaisse] L'Esplaï du Grand Bar des Goudes",
+              "year": null,
+              "reliability": null,
+              "sourceClass": "S4"
+            }
+          }
+        ],
+        "movements": [
+          {
+            "id": "622e2d08-c856-5df1-9e88-d102f52e345d",
+            "fromBeatId": "7aeca14b-1a87-5b6c-9e6c-6c5edd1644c3",
+            "toBeatId": "45316d35-8087-5de1-b9f1-e11b7dc2fcaf",
+            "label": "The manuscript recipe becomes a printed one",
+            "confidence": "documented",
+            "source": {
+              "id": "7305988c-7769-5b85-b785-7293b53316be",
+              "title": "Carnet du patrimoine : la bouillabaisse — un « bouil-à baisse » pour les fêtes de Notre-Dame",
+              "url": "https://www.tourisme-marignane.com/app/uploads/marignane/2022/06/carnet-gourmand-01-bouillabaisse.pdf",
+              "citationText": "[s17-marignane-carnet-bouil-a-baisse-1789] Carnet du patrimoine : la bouillabaisse — un « bouil-à baisse » pour les fêtes de Notre-Dame",
+              "year": 2019,
+              "reliability": null
+            }
+          },
+          {
+            "id": "cf490bc5-068f-51e3-b7aa-5b5dbe71b1e6",
+            "fromBeatId": "45316d35-8087-5de1-b9f1-e11b7dc2fcaf",
+            "toBeatId": "d9eded5e-deb6-5317-bb59-3838635257ec",
+            "label": "A household method becomes a contract the signatories keep",
+            "confidence": "likely",
+            "source": {
+              "id": "49a78188-17ad-53d2-aa4e-e6127ea074e1",
+              "title": "Marseille. Pourquoi la vraie bouillabaisse est si chère",
+              "url": "https://actu.fr/provence-alpes-cote-d-azur/marseille_13055/marseille-pourquoi-la-vraie-bouillabaisse-est-si-chere_58940360.html",
+              "citationText": "[s25-actu-fr-charte-bouillabaisse-gallignali] Marseille. Pourquoi la vraie bouillabaisse est si chère",
+              "year": null,
+              "reliability": null
+            }
+          },
+          {
+            "id": "63190933-ec28-5d36-b7c4-d4166ab2a721",
+            "fromBeatId": "d9eded5e-deb6-5317-bb59-3838635257ec",
+            "toBeatId": "772e5058-92dc-52f2-a493-7c388d423a32",
+            "label": "The charter's fixed dish becomes a competition",
+            "confidence": "documented",
+            "source": {
+              "id": "fbb6c454-f260-590c-9954-0263cf661e35",
+              "title": "L'Esplaï du Grand Bar des Goudes",
+              "url": "https://www.grandbardesgoudes.com/",
+              "citationText": "[s22-grand-bar-des-goudes-bouillabaisse] L'Esplaï du Grand Bar des Goudes",
+              "year": null,
+              "reliability": null
+            }
+          }
+        ],
+        "lineages": [
+          {
+            "slug": "preserved-fish",
+            "name": "Preserved Fish and Fermented Seafood",
+            "shortDescription": "Salt, fermentation, and time transform fish and shellfish into umami-dense condiments and pastes — a coastal foodway that links the Mediterranean to Southeast Asia.",
+            "longDescription": "Fermented fish sauce is one of the oldest condiments in the world: Roman garum (made from fish guts and salt) was a Mediterranean staple for centuries, and nuoc mam (Vietnamese), patis (Filipino), nam pla (Thai), and shottsuru (Japanese) all derive from the same basic process — salt + fish + time = liquid umami. Anchovy paste, shrimp paste (terasi/belacan), and aged fish pastes like Thai pla ra represent different ends of the same logic.",
+            "conceptSummary": "Fish + salt + fermentation time = a concentrated source of salt and umami. Used as a condiment, a cooking base, or a finishing note.",
+            "originSummary": "Fish fermentation is documented in ancient Mediterranean (garum), Southeast Asia (fish sauces of the Austronesian world), and East Asia. The technique appears independently in coastal cultures with abundant fish stocks and salt.",
+            "confidenceLevel": "documented",
+            "uncertaintyNote": "The parallel between Roman garum and Southeast Asian fish sauces is well documented as parallel invention rather than direct transmission. Korean salted shrimp (saeu-jeot) and Japanese shiokara are part of the same coastal-fermentation family.",
+            "culturalPracticeNote": "In Vietnam, nuoc mam is a daily condiment and a marker of family identity — every family has its preferred brand and source. Garum was so central to Roman cooking that it was a major industry in Pompeii and salted-fish factories dotted the Mediterranean coast.",
+            "role": "cousin",
+            "roleExplanation": "The lineage is uncertain, and it is recorded as a cousin rather than a parent. The fish of a bouillabaisse is not preserved: the rock fish go into the pot fresh, and the lineage slug is used here for the older Mediterranean practice of cooking fish down hard with aromatics to keep it, which is the family the dish sits closest to. The Guardian's report places a Greek fish stew, kakavia, as the probable ancestor, baked in an earthenware pot and brought to Marseille with the Phocaean Greeks. That is an account rather than a demonstrated descent, so the connection is filed as possible and as a cousin.",
+            "changedElements": [
+              "ingredient"
+            ],
+            "sortOrder": 1,
+            "relatedDishes": []
+          }
+        ]
+      }
     },
     "bourek-algerian-cuisine": {
       "dish": {
@@ -141138,7 +142215,308 @@
         "en"
       ],
       "locale": "en",
-      "requestedLocale": "en"
+      "requestedLocale": "en",
+      "journey": {
+        "slug": "chongqing-hot-pot",
+        "status": "history",
+        "withheld": 0,
+        "beats": [
+          {
+            "id": "7421e6fa-9f8a-5495-83af-998621732a83",
+            "sequence": 1,
+            "placeName": "China",
+            "lat": null,
+            "lng": null,
+            "yearApprox": null,
+            "label": "The word 火锅 is first recorded in Du You's 通典, in a military list; the substantive records of it as a cooking vessel run from the Ming to the Republic.",
+            "confidence": "likely",
+            "title": "A name with other uses",
+            "dateLabel": "Tang name, Ming to Republic records",
+            "datePrecision": "range",
+            "evidenceKind": "archival_record",
+            "locator": "sections 1–2: 杜佑《通典》卷148《兵一》; 朱橚《普济方》卷315《膏药门》; 唐顺之《武编》卷1《前集》; 丁宝桢《四川盐法志》卷5《井厂五》",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "Across 107 mentions in 48 books the term also covers a medical pan, an army issue and a salt boiler.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "8b6b23b9-6245-5c21-99cb-9f68e7ad0af6",
+              "title": "The historical sources and course of the Chinese hot pot",
+              "url": "http://hrczh.cass.cn/lszg/lszg_sgwx/202502/t20250218_5846942.shtml",
+              "citationText": "[s18-nongyekaogu-wangmeng] 我国火锅的历史源流",
+              "year": 2022,
+              "reliability": "primary",
+              "sourceClass": "S2"
+            }
+          },
+          {
+            "id": "c92ff679-73d3-5a76-836a-1ed36757615c",
+            "sequence": 2,
+            "placeName": "China",
+            "lat": null,
+            "lng": null,
+            "yearApprox": null,
+            "label": "袁枚《随园食单》 lists raw pheasant sliced thin and put into the pot to be eaten the moment it is cooked, the same quick-cook method the dish still uses.",
+            "confidence": "likely",
+            "title": "Thin slices, eaten at once",
+            "dateLabel": "Jiaqing",
+            "datePrecision": "decade",
+            "evidenceKind": "archival_record",
+            "locator": "section 2, quoting 袁枚《随园食单》卷2《野鸡五法》",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "The passage is 《野鸡五法》, one of five ways with pheasant; the pot is a northern cooking vessel here and the red broth of Chongqing is not described.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "8b6b23b9-6245-5c21-99cb-9f68e7ad0af6",
+              "title": "The historical sources and course of the Chinese hot pot",
+              "url": "http://hrczh.cass.cn/lszg/lszg_sgwx/202502/t20250218_5846942.shtml",
+              "citationText": "[s18-nongyekaogu-wangmeng] 我国火锅的历史源流",
+              "year": 2022,
+              "reliability": "primary",
+              "sourceClass": "S2"
+            }
+          },
+          {
+            "id": "86555a72-5714-5aaa-bf6b-dcb4502035eb",
+            "sequence": 3,
+            "placeName": "Chongqing wharves",
+            "lat": null,
+            "lng": null,
+            "yearApprox": null,
+            "label": "Boatmen and porters are recorded cooking at the wharves, and a street pot called 水八块 sold thin offal by the emptied dish.",
+            "confidence": "possible",
+            "title": "The wharf pots of the late Qing",
+            "dateLabel": "late 19th century",
+            "datePrecision": "century",
+            "evidenceKind": "reported_account",
+            "locator": "pp.63–65, citing the 1949 primary record. Corroborated by s09-cng-lanyong and, for the wharf labour, s23-technium-wan-dechsubha p.713.",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "The start is disputed: accounts name Luzhou, Zigong and a slaughterhouse (Technium, 2022); the Daoguang date lacks support (National Geography, 2014); a fifth date comes from Chongqing's culture commission (2024).",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "94bdd763-99da-5669-8112-4c3f7623c9ac",
+              "title": "The transformation of Chongqing hot pot seen through food-culture strata",
+              "url": "https://nnzd.cbpt.cnki.net/portal/journal/portal/client/paper/4e914a2a4eac3131bfc6314fec18615f",
+              "citationText": "[s20-nanningzhiye-liaoxinyue] 从饮食文化层视角看重庆火锅之流变",
+              "year": 2023,
+              "reliability": "primary",
+              "sourceClass": "S2"
+            }
+          },
+          {
+            "id": "eaf8e375-d4f7-5a8a-aa7d-26e933f75c14",
+            "sequence": 4,
+            "placeName": "宰房街, 重庆",
+            "lat": null,
+            "lng": null,
+            "yearApprox": null,
+            "label": "Cattle were driven down from the Sichuan-Guizhou road and slaughtered on Zai Fang Street, where the Ma brothers bought unsellable tripe and blood curd and opened a red-broth pot copying the street's shui ba kuai.",
+            "confidence": "possible",
+            "title": "A shop at the slaughterhouse street",
+            "dateLabel": "1926",
+            "datePrecision": "exact",
+            "evidenceKind": "reported_account",
+            "locator": "para. 2, the 宰房街 and 马氏兄弟 passage. Corroborated by s07-3gmuseum-huoguo and s09-cng-lanyong.",
+            "authors": null,
+            "placeRole": "adaptation",
+            "scopeNote": "The date is an account; the 1947 essay puts the move to a restaurant table in 1934, and the two are not reconciled.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "1c8032bc-a727-50d1-b00e-ecabfd53b7a7",
+              "title": "Chongqing intangible heritage: Chongqing hot pot",
+              "url": "https://dfz.cq.gov.cn/zqlswh/rwby_417819/202412/t20241219_13907530.html",
+              "citationText": "[s01-difangzhi] 【重庆非遗】重庆火锅",
+              "year": 2024,
+              "reliability": "primary",
+              "sourceClass": "S3"
+            }
+          },
+          {
+            "id": "790e399c-0309-5d97-b05d-2e96e2ad9b83",
+            "sequence": 5,
+            "placeName": "Chongqing",
+            "lat": null,
+            "lng": null,
+            "yearApprox": null,
+            "label": "An article titled 《毛肚子》 describes the pot, the blanching of tripe and the chopstick dip.",
+            "confidence": "likely",
+            "title": "The first newspaper notice",
+            "dateLabel": "1938",
+            "datePrecision": "exact",
+            "evidenceKind": "reported_account",
+            "locator": "the 1938 年《毛肚子》 quotation",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "The earliest newspaper record found; it does not claim to be the first dish.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "9b9268a1-37cd-5954-9b8e-c90e373fee81",
+              "title": "The source of China's mala hot pot is Chongqing",
+              "url": "https://epaper.cqcb.com/html/202304/22/content_411703.html",
+              "citationText": "[s02-cqcb-linwenyu] 中国麻辣火锅的源头在重庆",
+              "year": 2023,
+              "reliability": "secondary",
+              "sourceClass": "S5"
+            }
+          },
+          {
+            "id": "17544be5-7231-5a33-b4bd-16d740955e53",
+            "sequence": 6,
+            "placeName": "Chongqing",
+            "lat": null,
+            "lng": null,
+            "yearApprox": null,
+            "label": "An article titled 《水八块》 records a divided iron pot of eight sections, each shared by three to five diners.",
+            "confidence": "likely",
+            "title": "Eight sections, one copper coin",
+            "dateLabel": "1942",
+            "datePrecision": "exact",
+            "evidenceKind": "reported_account",
+            "locator": "the 1942 年《水八块》 quotation",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "Read through the 2023 newspaper article, which quotes the 1942 text in full.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "9b9268a1-37cd-5954-9b8e-c90e373fee81",
+              "title": "The source of China's mala hot pot is Chongqing",
+              "url": "https://epaper.cqcb.com/html/202304/22/content_411703.html",
+              "citationText": "[s02-cqcb-linwenyu] 中国麻辣火锅的源头在重庆",
+              "year": 2023,
+              "reliability": "secondary",
+              "sourceClass": "S5"
+            }
+          },
+          {
+            "id": "52277ee6-9d92-51f7-a2bc-7d144999b260",
+            "sequence": 7,
+            "placeName": "Chongqing",
+            "lat": null,
+            "lng": null,
+            "yearApprox": null,
+            "label": "The pot was carried on a shoulder pole with a divided basin over a clay stove, each diner taking one section. A 1947 account puts the move to a restaurant table, and a copper pot in place of the basin, in 1934; another account puts it in 1926, and the two are not reconciled.",
+            "confidence": "likely",
+            "title": "A shoulder-pole stall and a restaurant",
+            "dateLabel": "1947",
+            "datePrecision": "exact",
+            "evidenceKind": "reported_account",
+            "locator": "the 1947 年《四川时报》 quotation of 《毛肚火锅也滥觞于劳苦大众》, and the 李劼人《风土什志》 passage it quotes",
+            "authors": null,
+            "placeRole": "adaptation",
+            "scopeNote": "Both dates are accounts rather than records. The 1947 essay is quoted here, not read in the 1947 printing, and the 1926 date comes from a later account.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "9b9268a1-37cd-5954-9b8e-c90e373fee81",
+              "title": "The source of China's mala hot pot is Chongqing",
+              "url": "https://epaper.cqcb.com/html/202304/22/content_411703.html",
+              "citationText": "[s02-cqcb-linwenyu] 中国麻辣火锅的源头在重庆",
+              "year": 2023,
+              "reliability": "secondary",
+              "sourceClass": "S5"
+            }
+          },
+          {
+            "id": "14ce6acd-f500-5400-9f28-6ef4769bedda",
+            "sequence": 8,
+            "placeName": "较场坝, Chongqing",
+            "lat": null,
+            "lng": null,
+            "yearApprox": null,
+            "label": "The nine-compartment grid is described as later than the eight-section pot, and easier to make and to seat.",
+            "confidence": "likely",
+            "title": "The grid replaces the eight sections",
+            "dateLabel": "1949",
+            "datePrecision": "exact",
+            "evidenceKind": "reported_account",
+            "locator": "the 井字格（现九宫格） sentence in s02-cqcb-linwenyu. The cell-sharing claim is corroborated separately by s39-sdnews-jiugongge, which reports the cells share one broth but differ in heat, and by s41-jiemian-jiugongge, which puts it as the broth being shared while the fire differs.",
+            "authors": null,
+            "placeRole": "circulation",
+            "scopeNote": "Quoted at length in a 2023 newspaper piece, not read in the 1949 printing. Later press adds that the cells share one broth but differ in heat.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "9b9268a1-37cd-5954-9b8e-c90e373fee81",
+              "title": "The source of China's mala hot pot is Chongqing",
+              "url": "https://epaper.cqcb.com/html/202304/22/content_411703.html",
+              "citationText": "[s02-cqcb-linwenyu] 中国麻辣火锅的源头在重庆",
+              "year": 2023,
+              "reliability": "secondary",
+              "sourceClass": "S5"
+            }
+          },
+          {
+            "id": "2011d6d3-b7d6-57bf-8fd6-e4fa60b6666d",
+            "sequence": 9,
+            "placeName": "China",
+            "lat": null,
+            "lng": null,
+            "yearApprox": null,
+            "label": "A survey of 107 hot-pot mentions across 48 books names the Qing as the most reasonable origin period.",
+            "confidence": "documented",
+            "title": "A survey sets a period",
+            "dateLabel": "2022",
+            "datePrecision": "exact",
+            "evidenceKind": "scholarly_interpretation",
+            "locator": "the 中国基本古籍库 retrieval paragraph, the closing paragraph of 一、火锅的起源与流传 (the precise origin cannot be fixed), and the 总而言之 paragraph that closes the survey",
+            "authors": null,
+            "placeRole": "attestation",
+            "scopeNote": "The survey finds the precise origin cannot be fixed, and lists the competing accounts beside its own.",
+            "bounds": [],
+            "regions": [],
+            "source": {
+              "id": "8b6b23b9-6245-5c21-99cb-9f68e7ad0af6",
+              "title": "The historical sources and course of the Chinese hot pot",
+              "url": "http://hrczh.cass.cn/lszg/lszg_sgwx/202502/t20250218_5846942.shtml",
+              "citationText": "[s18-nongyekaogu-wangmeng] 我国火锅的历史源流",
+              "year": 2022,
+              "reliability": "primary",
+              "sourceClass": "S2"
+            }
+          }
+        ],
+        "movements": [
+          {
+            "id": "a86c023a-e378-5c7a-a20a-3a0c1e7dcbaf",
+            "fromBeatId": "86555a72-5714-5aaa-bf6b-dcb4502035eb",
+            "toBeatId": "52277ee6-9d92-51f7-a2bc-7d144999b260",
+            "label": "From the wharf to a shoulder-pole stall and then a restaurant table.",
+            "confidence": "likely",
+            "source": {
+              "id": "94bdd763-99da-5669-8112-4c3f7623c9ac",
+              "title": "The transformation of Chongqing hot pot seen through food-culture strata",
+              "url": "https://nnzd.cbpt.cnki.net/portal/journal/portal/client/paper/4e914a2a4eac3131bfc6314fec18615f",
+              "citationText": "[s20-nanningzhiye-liaoxinyue] 从饮食文化层视角看重庆火锅之流变",
+              "year": 2023,
+              "reliability": "primary"
+            }
+          },
+          {
+            "id": "7b81a6fa-220b-563c-8699-276773f20e1d",
+            "fromBeatId": "52277ee6-9d92-51f7-a2bc-7d144999b260",
+            "toBeatId": "14ce6acd-f500-5400-9f28-6ef4769bedda",
+            "label": "From the eight-section pot to the nine-compartment grid.",
+            "confidence": "likely",
+            "source": {
+              "id": "9b9268a1-37cd-5954-9b8e-c90e373fee81",
+              "title": "The source of China's mala hot pot is Chongqing",
+              "url": "https://epaper.cqcb.com/html/202304/22/content_411703.html",
+              "citationText": "[s02-cqcb-linwenyu] 中国麻辣火锅的源头在重庆",
+              "year": 2023,
+              "reliability": "secondary"
+            }
+          }
+        ],
+        "lineages": []
+      }
     },
     "chocolate-salami": {
       "dish": {
@@ -196534,7 +197912,15 @@
         "en"
       ],
       "locale": "en",
-      "requestedLocale": "en"
+      "requestedLocale": "en",
+      "journey": {
+        "slug": "moussaka",
+        "status": "gap",
+        "withheld": 0,
+        "beats": [],
+        "movements": [],
+        "lineages": []
+      }
     },
     "tajine-mtewem": {
       "dish": {

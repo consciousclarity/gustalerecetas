@@ -34,7 +34,9 @@ console.log(`the copy button says: ${JSON.stringify(label)}`);
 if (label && label.includes("重庆火锅")) {
   console.log("PASS  the copy button defaults to the own-language name");
 } else {
-  console.log("FAIL  the copy button does not default to the own-language name");
+  console.log(
+    "FAIL  the copy button does not default to the own-language name",
+  );
   process.exitCode = 1;
 }
 

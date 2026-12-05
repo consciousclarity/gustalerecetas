@@ -123,11 +123,18 @@ export function railKeyTarget(
   const safe = clampIndex(index, total);
 
   switch (key) {
+    /*
+     * ONLY THE HORIZONTAL KEYS.
+     *
+     * The rail is horizontal, so ArrowLeft and ArrowRight belong to
+     * it. ArrowUp and ArrowDown do NOT: they are the page's keys, and
+     * a reader whose focus is on a card must still be able to scroll
+     * the page up and down with them. Taking them would trap the
+     * keyboard in the rail.
+     */
     case "ArrowRight":
-    case "ArrowDown":
       return Math.min(safe + 1, total - 1);
     case "ArrowLeft":
-    case "ArrowUp":
       return Math.max(safe - 1, 0);
     case "Home":
       return 0;

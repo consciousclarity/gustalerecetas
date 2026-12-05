@@ -21,6 +21,8 @@ import {
 import {
   type Bibliography,
   buildBibliography,
+  plainLocator,
+  stripCaptureKey,
 } from "../lib/journeyBibliography";
 import {
   EVIDENCE_LEVEL_LABELS,
@@ -387,6 +389,24 @@ function Chapter({
   const hasDate = hasJourneyDate(beat);
   const chapterEvidence = evidenceForBeat(beat, evidence);
 
+  /*
+   * THE SOURCE'S LABEL, WITH THE BOOKKEEPING TAKEN OUT.
+   *
+   * The citation text is preferred, because it is the most specific
+   * thing the record has. The title comes next. The capture key is
+   * stripped from whichever is used, and if what remains is nothing
+   * then the source is named by its host, so the reader always sees
+   * SOMETHING they can act on.
+   *
+   * `stripCaptureKey` removes a leading "[s18-...]" and keeps the rest.
+   * When the citation text is nothing BUT a key, what remains is
+   * empty, and the title is used instead -- a key on its own names
+   * nothing.
+   */
+  const citationText = stripCaptureKey(beat.source?.citationText);
+  const sourceTitle = stripCaptureKey(beat.source?.title);
+  const sourceLabel = citationText || sourceTitle || "Source";
+
   return (
     <article
       className="djc"
@@ -470,6 +490,22 @@ function Chapter({
         {beat.source && (
           <p className="djc__cite">
             <JourneyCitation bibliography={bibliography} beat={beat} />
+            {/*
+             * THE SOURCE LABEL.
+             *
+             * `citationText` is the source's own text, and it often
+             * CARRIES THE CAPTURE KEY with it -- the live Chongqing
+             * journey reads "[s18-nongyekaogu-wangmeng] 我国火锅的历史源流".
+             *
+             * A capture key is internal bookkeeping. It says nothing a
+             * reader can use, and it is not a title. So the key is
+             * stripped, and the reader gets the words that remain.
+             *
+             * This is the same rule the bibliography follows, and it
+             * has to be the same rule: a source that is clean in the
+             * bibliography and dirty in the card is a source that
+             * leaks in one of the two places.
+             */}
             {beat.source.url ? (
               <a
                 href={beat.source.url}
@@ -477,15 +513,16 @@ function Chapter({
                 rel="noopener noreferrer"
                 className="djc__citesource"
               >
-                {beat.source.citationText ?? beat.source.title ?? "Source"}
+                {sourceLabel}
               </a>
             ) : (
-              <span className="djc__citesource">
-                {beat.source.citationText ?? beat.source.title}
-              </span>
+              <span className="djc__citesource">{sourceLabel}</span>
             )}
             {beat.locator && (
-              <span className="djc__locator"> · {beat.locator}</span>
+              <span className="djc__locator">
+                {" "}
+                · {plainLocator(beat.locator)}
+              </span>
             )}
             {beat.authors && (
               <span className="djc__authors"> · {beat.authors}</span>

@@ -9,7 +9,8 @@ import { chromium } from "playwright";
  */
 
 const BASE = process.env.BASE_URL ?? "http://127.0.0.1:4321";
-const OUT = process.env.OUT_DIR ?? "/home/alex/.hermes/cache/scratch/phase-b-shots";
+const OUT =
+  process.env.OUT_DIR ?? "/home/alex/.hermes/cache/scratch/phase-b-shots";
 
 await mkdir(OUT, { recursive: true });
 
@@ -116,7 +117,8 @@ async function shot(page, path, width, height, name, anchor) {
         // are polled by pixel.
         return Array.from(maps).every((canvas) => {
           try {
-            const ctx = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+            const ctx =
+              canvas.getContext("webgl2") ?? canvas.getContext("webgl");
             if (!ctx) return false;
             const pixels = new Uint8Array(4);
             ctx.readPixels(2, 2, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, pixels);

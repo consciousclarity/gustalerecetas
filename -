@@ -1,0 +1,13 @@
+## Findings
+
+1. **High — journey fetch failures are shown as a research gap.** [`[slug].astro`](/home/alex/projects/gustale.com/apps/web/src/pages/dishes/[slug].astro:308) initializes `journeyStatus` to `"gap"` and only changes it when the fetch succeeds. If `getDishJourney` rejects, the page still mounts the island, which displays “No historical journey is available” instead of saying the journey could not be loaded. Initialize the status as `"unavailable"` and set `"gap"` only after a successful response confirms it.
+
+2. **High — internal source keys can appear in the reader-facing citations and locators.** [`DishJourney.tsx`](/home/alex/projects/gustale.com/apps/web/src/components/DishJourney.tsx:480) renders `citationText` directly; its locator is also rendered directly at line 488. The bibliography has helpers to strip capture keys and Markdown emphasis, but this inline path bypasses them. For example, the Chongqing hot-pot journey seed includes source keys in citation text and locators. Use the sanitized citation label and plain-text locator here too; audit scope notes and evidence fields for the same issue before rendering.
+
+3. **Medium — ArrowUp and ArrowDown are intercepted inside the rail.** [`journeyRail.ts`](/home/alex/projects/gustale.com/apps/web/src/lib/journeyRail.ts:125) maps those keys to chapter navigation, and [`JourneyRail.tsx`](/home/alex/projects/gustale.com/apps/web/src/components/JourneyRail.tsx:130) prevents their default behavior. That prevents normal vertical scrolling when focus is on a card. Handle only the requested ArrowLeft/ArrowRight/Home/End keys.
+
+## Checks with no findings
+
+The rail position/clamping logic and bibliography number-to-anchor mapping showed no correctness defect on the reviewed paths. I found no evidence that routes are inferred between consecutive beats: [`JourneyMapCard.tsx`](/home/alex/projects/gustale.com/apps/web/src/components/JourneyMapCard.tsx:444) draws only movement rows with a source. Broad bounds use `fitBounds`, and a beat without a point does not get a marker. The fetch is awaited before `visibleJourneyBeats` is computed and passed to the island.
+
+I did not find a React state-update loop, per-render effect resubscription, or `lazy()` inside Suspense that differs between the server and initial client render. The review did not identify a missing-card-key or duplicate journey endpoint/table in the specified diff.

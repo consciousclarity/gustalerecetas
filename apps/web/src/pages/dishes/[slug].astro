@@ -6,18 +6,17 @@ import { DishDepthReader } from "../../components/DishDepthReader";
 import { DishDetail } from "../../components/DishDetail";
 import type { DishFindItNameOption } from "../../components/DishFindIt";
 import { DishFindIt } from "../../components/DishFindIt";
-import { DishJourneyIsland } from "../../components/DishJourneyIsland";
-import type { DishJourneyLineage } from "../../lib/api";
-import { visibleBeats } from "../../lib/journeyVisibility";
 import type {
   JourneyBeat,
   JourneyMovement,
 } from "../../components/DishJourney";
+import { DishJourneyIsland } from "../../components/DishJourneyIsland";
 import { DishMap } from "../../components/DishMap";
 import { EditDishButton } from "../../components/EditDishButton";
 import RecipeHub from "../../components/RecipeHub.astro";
 import { RelatedDishes } from "../../components/RelatedDishes";
 import Layout from "../../layouts/Layout.astro";
+import type { DishJourneyLineage } from "../../lib/api";
 import {
   type AtlasResponse,
   getDishAtlas,
@@ -32,7 +31,7 @@ import type { DishDepthResponse } from "../../lib/dishDepth";
 import { ownLanguageName } from "../../lib/dishFacts";
 import { isGeoDomain } from "../../lib/domain";
 import { buildFindItNames } from "../../lib/fieldGuide";
-import { ownLanguageName } from "../../lib/dishFacts";
+import { visibleBeats } from "../../lib/journeyVisibility";
 import {
   dishUrl,
   hreflangAlternates,
@@ -306,7 +305,23 @@ let relations: RelatedDish[] | null = null;
 // The journey's state: `history`, `gap` or `unavailable`. The History
 // section reads it, because "no journey records" and "the journey could
 // not be fetched" are different statements.
-let journeyStatus: "history" | "gap" | "unavailable" = "gap";
+/*
+ * THE JOURNEY'S STATE.
+ *
+ * THREE states, and the difference between them matters:
+ *
+ *   "history"      the API answered and there are beats.
+ *   "gap"          the API answered and there are NO BEATS. This is a
+ *                  statement about the RESEARCH: nobody has verified
+ *                  a chronology for this dish.
+ *   "unavailable"  we do not know. The fetch failed, or the section is
+ *                  switched off.
+ *
+ * It starts as "unavailable", NOT as "gap". A rejected fetch used to
+ * leave the page claiming there was no dated history -- a claim about
+ * the research that the failed fetch could not possibly support.
+ */
+let journeyStatus: "history" | "gap" | "unavailable" = "unavailable";
 // How many journey chapters exist but are not published (GUS-243). The
 // legacy-chapter filter withholds a beat with no located, non-Wikipedia
 // source. The count lets the History section say "this history is still
@@ -378,8 +393,30 @@ if (isGeo) {
       journeyLineages = journey.value?.lineages ?? [];
       journeyMovements = journey.value?.movements ?? [];
       visibleJourneyBeats = visibleBeats(journeyBeats);
-      journeyStatus = journey.value?.status ?? "gap";
       journeyWithheld = journey.value?.withheld ?? 0;
+      /*
+       * ONLY A SUCCESSFUL FETCH MAY SAY "gap".
+       *
+       * The API's own status is used when it gives one. When it does
+       * not, the state is DERIVED from the beats: no beats means the
+       * research has no chronology, which is a gap. But that
+       * conclusion is only available once the fetch has succeeded.
+       */
+      journeyStatus =
+        journey.value?.status ?? (journeyBeats.length > 0 ? "history" : "gap");
+    } else {
+      /*
+       * THE FETCH FAILED.
+       *
+       * So we say so. The section is not rendered, and the page does
+       * not claim that the dish has no history -- because we do not
+       * know that.
+       */
+      journeyStatus = "unavailable";
+      console.error(
+        "[dishes/:slug] the journey fetch failed -- the History section will not render:",
+        journey.reason,
+      );
     }
     // A failed relations fetch leaves `relations` null, and the
     // Connections block is then not rendered at all. An empty page is

@@ -9,10 +9,7 @@ import { chromium } from "playwright";
  * HTML, and evaluating that fails with "Unexpected token '<'".
  */
 const axeSource = await readFile(
-  new URL(
-    "../../node_modules/axe-core/axe.min.js",
-    import.meta.url,
-  ),
+  new URL("../../node_modules/axe-core/axe.min.js", import.meta.url),
   "utf8",
 );
 
@@ -61,7 +58,9 @@ const checks = [];
 function check(name, ok, detail = "") {
   checks.push({ name, ok, detail });
   if (!ok) failures += 1;
-  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
+  console.log(
+    `${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`,
+  );
 }
 
 /**
@@ -72,15 +71,40 @@ function check(name, ok, detail = "") {
  * is "the journey island has hydrated", which is a DOM fact.
  */
 async function waitForJourney(page) {
-  await page.waitForFunction(
-    () => {
-      const rail = document.querySelector("[data-journey-rail]");
-      return rail !== null && rail.getAttribute("data-hydrated") !== null;
-    },
-    { timeout: 20000 },
-  ).catch(() => {});
-  // Give the maps a moment to create their canvases.
-  await page.waitForTimeout(2500);
+  await page
+    .waitForFunction(
+      () => {
+        const rail = document.querySelector("[data-journey-rail]");
+        return rail !== null && rail.getAttribute("data-hydrated") !== null;
+      },
+      { timeout: 20000 },
+    )
+    .catch(() => {});
+  /*
+   * WAIT FOR THE MAP, DO NOT SLEEP FOR IT.
+   *
+   * A fixed delay is a race: on a loaded machine the map had not
+   * created its canvas yet, and the gate failed on a map that was
+   * perfectly good two seconds later. The gate has to be
+   * REPRODUCIBLE, or it is not a gate.
+   *
+   * The marker is the last thing the map puts on the canvas, so its
+   * presence means the map is ready. The wait is bounded, and a map
+   * that never arrives is a failure we want to SEE rather than a
+   * timeout we swallow.
+   */
+  await page
+    .waitForFunction(
+      () => {
+        const marker = document.querySelector(".jmc__marker");
+        const canvas = document.querySelector(".jmc__canvas canvas");
+        return marker !== null && canvas !== null;
+      },
+      { timeout: 25000 },
+    )
+    .catch(() => {});
+  // One frame, so the marker has been laid out before it is measured.
+  await page.waitForTimeout(400);
 }
 
 async function openPage(context, path, width, height) {
@@ -107,16 +131,67 @@ async function openPage(context, path, width, height) {
   await waitForJourney(page);
 
   const cards = await page.locator("[data-journey-card]").count();
-  check("the populated dish renders its chapter cards", cards >= 3, `${cards} cards`);
+  check(
+    "the populated dish renders its chapter cards",
+    cards >= 3,
+    `${cards} cards`,
+  );
 
   const rail = await page.locator("[data-journey-rail]").count();
   check("the rail is present", rail === 1);
 
   const bibItems = await page.locator(".djb__item").count();
-  check("the grouped bibliography is present", bibItems >= 3, `${bibItems} items`);
+  check(
+    "the grouped bibliography is present",
+    bibItems >= 3,
+    `${bibItems} items`,
+  );
 
   const citations = await page.locator(".djc__citation").count();
-  check("the inline citations are present", citations >= 1, `${citations} citations`);
+  check(
+    "the inline citations are present",
+    citations >= 1,
+    `${citations} citations`,
+  );
+
+  /*
+   * NO INTERNAL RESEARCH BOOKKEEPING REACHES THE READER.
+   *
+   * A capture key -- "[s18-nongyekaogu-wangmeng]" -- is the site's own
+   * name for a source. It is useful to the site and it says NOTHING a
+   * reader can use, so it must never be rendered.
+   *
+   * The live Chongqing journey carries the key inside the source's own
+   * citation text, so this is a live defect, not a hypothetical one:
+   * the citation text and the locator are both sanitised before they
+   * are printed.
+   *
+   * The check reads the WHOLE rendered text of the section, not one
+   * element, because a leak in any one of them is a leak.
+   */
+  const leaks = await page.evaluate(() => {
+    const section = document.querySelector(".dj") ?? document.body;
+    const text = section.innerText ?? "";
+    // A capture key: a bracketed slug of lowercase words and digits.
+    const key = /\[[a-z0-9]+(?:-[a-z0-9]+){2,}\]/;
+    // Raw Markdown emphasis that reached the screen.
+    const markdown = /\*\*[^*]+\*\*/;
+    return {
+      key: key.test(text),
+      markdown: markdown.test(text),
+      sample: (text.match(key) ?? [""])[0],
+    };
+  });
+  check(
+    "no capture key reaches the reader",
+    leaks.key === false,
+    leaks.sample ? `found ${leaks.sample}` : "clean",
+  );
+  check(
+    "no raw Markdown emphasis reaches the reader",
+    leaks.markdown === false,
+    leaks.markdown ? "found **...**" : "clean",
+  );
 
   // THE RAIL IS CONTAINED.
   const containment = await page.evaluate(() => {
@@ -132,12 +207,18 @@ async function openPage(context, path, width, height) {
   check(
     "the page does not scroll sideways",
     containment && containment.documentOverflows === false,
-    containment ? `document overflow: ${containment.documentOverflows}` : "no rail",
+    containment
+      ? `document overflow: ${containment.documentOverflows}`
+      : "no rail",
   );
 
   // THE MAPS.
   const canvases = await page.locator("[data-journey-rail] canvas").count();
-  check("the maps created their canvases", canvases >= 1, `${canvases} canvases`);
+  check(
+    "the maps created their canvases",
+    canvases >= 1,
+    `${canvases} canvases`,
+  );
 
   /*
    * THE MAPS ARE REAL, AND THEIR CONTROLS ARE INSIDE THE FRAME.
@@ -229,14 +310,23 @@ async function openPage(context, path, width, height) {
   );
 
   // THE AXE GATE.
-  const axe = await page.evaluate(async (axeSource) => {
-    // The axe bundle is INJECTED, not fetched: the dev server answers
-    // an unknown path with the page's HTML, and evaluating that fails
-    // with "Unexpected token '<'".
-    // eslint-disable-next-line no-eval
-    eval(axeSource);
+  //
+  // The axe bundle is INJECTED, not fetched: the dev server answers an
+  // unknown path with the page's HTML, and evaluating that fails with
+  // "Unexpected token '<'".
+  //
+  // It is injected as a SCRIPT TAG, so it runs the way the browser
+  // intends it to run -- as a script, in the page's own world. That is
+  // also why there is no `eval` here: an `eval` would run the bundle
+  // in a scope of its own, and `window.axe` would be a different
+  // thing from the one the page sees.
+  await page.addScriptTag({ content: axeSource });
+  const axe = await page.evaluate(async () => {
     const results = await window.axe.run(document, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+      runOnly: {
+        type: "tag",
+        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+      },
     });
     return results.violations.map((v) => ({
       id: v.id,
@@ -276,7 +366,11 @@ async function openPage(context, path, width, height) {
         target?.classList.contains("djb__itemtarget--highlighted") === true,
     };
   });
-  check("the citation link points at a bibliography item", jump.targetExists === true, jump.href);
+  check(
+    "the citation link points at a bibliography item",
+    jump.targetExists === true,
+    jump.href,
+  );
   check("the citation jump moves the focus", jump.activeIsTarget === true);
   check("the citation jump opens the group", jump.groupOpen === true);
   check("the citation jump highlights the item", jump.highlighted === true);
@@ -317,17 +411,33 @@ async function openPage(context, path, width, height) {
         document.querySelector('[aria-label="Previous chapter"]')?.disabled ??
         null,
       nextDisabled:
-        document.querySelector('[aria-label="Next chapter"]')?.disabled ??
-        null,
+        document.querySelector('[aria-label="Next chapter"]')?.disabled ?? null,
     };
   });
   check("the phone's rail scrolls sideways", phone.trackScrolls === true);
-  check("the phone's rail is the scroller", phone.trackOverflowX === "auto" || phone.trackOverflowX === "scroll", phone.trackOverflowX);
-  check("the phone's page does not scroll sideways", phone.documentOverflows === false);
+  check(
+    "the phone's rail is the scroller",
+    phone.trackOverflowX === "auto" || phone.trackOverflowX === "scroll",
+    phone.trackOverflowX,
+  );
+  check(
+    "the phone's page does not scroll sideways",
+    phone.documentOverflows === false,
+  );
   check("the phone's rail has the controls", phone.hasControls === true);
-  check("the phone's rail shows the position", /of \d+/.test(phone.positionText ?? ""), phone.positionText);
-  check("the phone's previous is disabled at the start", phone.prevDisabled === true);
-  check("the phone's next is enabled at the start", phone.nextDisabled === false);
+  check(
+    "the phone's rail shows the position",
+    /of \d+/.test(phone.positionText ?? ""),
+    phone.positionText,
+  );
+  check(
+    "the phone's previous is disabled at the start",
+    phone.prevDisabled === true,
+  );
+  check(
+    "the phone's next is enabled at the start",
+    phone.nextDisabled === false,
+  );
 
   // ── THE NEXT BUTTON MOVES THE RAIL ────────────────────────────────
   const advanced = await page.evaluate(async () => {
@@ -337,9 +447,32 @@ async function openPage(context, path, width, height) {
     const track = document.querySelector("[data-journey-rail]");
     const scrollBefore = track?.scrollLeft ?? 0;
     document.querySelector('[aria-label="Next chapter"]')?.click();
-    // The scroll is SMOOTH, so it takes a moment. Waiting for the
-    // scroll to settle rather than guessing a delay.
-    await new Promise((r) => setTimeout(r, 1400));
+    /*
+     * WAIT FOR THE SCROLL TO SETTLE.
+     *
+     * The scroll is SMOOTH, so it takes a moment -- but how long
+     * depends on the machine, and a fixed delay is a race. The gate
+     * has to be REPRODUCIBLE, or it is not a gate.
+     *
+     * So: wait until the track's scroll position stops changing. The
+     * bound is generous, because a scroll that never settles is a
+     * defect we want to see reported.
+     */
+    let previous = track?.scrollLeft ?? 0;
+    let settled = false;
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      await new Promise((r) => setTimeout(r, 100));
+      const now = track?.scrollLeft ?? 0;
+      if (Math.abs(now - previous) < 0.5 && now !== scrollBefore) {
+        settled = true;
+        previous = now;
+        break;
+      }
+      previous = now;
+    }
+    if (!settled) {
+      await new Promise((r) => setTimeout(r, 400));
+    }
     const after = document
       .querySelector(".dj-rail__position")
       ?.textContent?.trim();
@@ -348,7 +481,7 @@ async function openPage(context, path, width, height) {
       after,
       scrollBefore,
       scrollAfter: track?.scrollLeft ?? 0,
-      scrolled: (track?.scrollLeft ?? 0) > (scrollBefore + 1),
+      scrolled: (track?.scrollLeft ?? 0) > scrollBefore + 1,
       focusedCard:
         document.activeElement?.getAttribute?.("data-journey-card") ?? null,
     };
@@ -385,7 +518,8 @@ async function openPage(context, path, width, height) {
     await new Promise((r) => setTimeout(r, 500));
     return {
       position:
-        document.querySelector(".dj-rail__position")?.textContent?.trim() ?? null,
+        document.querySelector(".dj-rail__position")?.textContent?.trim() ??
+        null,
       focusedCard:
         document.activeElement?.getAttribute?.("data-journey-card") ?? null,
     };
@@ -439,7 +573,10 @@ async function openPage(context, path, width, height) {
   });
   check("the zero-chapter dish has no cards", gap.cards === 0);
   check("the zero-chapter dish says so", gap.hasGapState === true);
-  check("the zero-chapter dish explains itself", gap.mentionsStandBehind === true);
+  check(
+    "the zero-chapter dish explains itself",
+    gap.mentionsStandBehind === true,
+  );
   check(
     "the zero-chapter dish logs no console errors",
     errors.length === 0,
@@ -484,25 +621,41 @@ async function openPage(context, path, width, height) {
       hasPlace: /Marseille|Provence/i.test(text),
     };
   });
-  check("the cards survive a WebGL failure", degraded.cards >= 3, `${degraded.cards} cards`);
+  check(
+    "the cards survive a WebGL failure",
+    degraded.cards >= 3,
+    `${degraded.cards} cards`,
+  );
   check("the dates survive a WebGL failure", degraded.hasDates === true);
   check("the place labels survive a WebGL failure", degraded.hasPlace === true);
-  check("the sources survive a WebGL failure", degraded.citations >= 1, `${degraded.citations} citations`);
-  check("the bibliography survives a WebGL failure", degraded.bib >= 3, `${degraded.bib} items`);
+  check(
+    "the sources survive a WebGL failure",
+    degraded.citations >= 1,
+    `${degraded.citations} citations`,
+  );
+  check(
+    "the bibliography survives a WebGL failure",
+    degraded.bib >= 3,
+    `${degraded.bib} items`,
+  );
   check(
     "the external source links survive a WebGL failure",
     degraded.externalLinks >= 1,
     `${degraded.externalLinks} links`,
   );
 
-  await page.screenshot({ path: `${OUT}/bouillabaisse-1280-webgl-failure.png` });
+  await page.screenshot({
+    path: `${OUT}/bouillabaisse-1280-webgl-failure.png`,
+  });
   await context.close();
 }
 
 await browser.close();
 
 console.log("");
-console.log(`PHASE B GATE: ${checks.length - failures}/${checks.length} passed`);
+console.log(
+  `PHASE B GATE: ${checks.length - failures}/${checks.length} passed`,
+);
 if (failures > 0) {
   console.log(`PHASE B GATE: ${failures} FAILED`);
   process.exit(1);

@@ -90,9 +90,20 @@ describe("the journey's rail", () => {
       assert.equal(railKeyTarget("ArrowLeft", 3, 7), 2);
     });
 
-    it("moves up and down too", () => {
-      assert.equal(railKeyTarget("ArrowDown", 0, 7), 1);
-      assert.equal(railKeyTarget("ArrowUp", 3, 7), 2);
+    it("leaves the vertical arrow keys to the page", () => {
+      /*
+       * THE VERTICAL KEYS BELONG TO THE PAGE.
+       *
+       * The rail is HORIZONTAL. A reader whose focus is on a card must
+       * still be able to scroll the page up and down with the arrow
+       * keys -- that is what the arrow keys do everywhere else on a
+       * page. Taking them would trap the keyboard in the rail.
+       *
+       * `null` means "not a key the rail handles", and the component
+       * then does not call `preventDefault`, so the page scrolls.
+       */
+      assert.equal(railKeyTarget("ArrowDown", 0, 7), null);
+      assert.equal(railKeyTarget("ArrowUp", 3, 7), null);
     });
 
     it("jumps to the ends with Home and End", () => {
