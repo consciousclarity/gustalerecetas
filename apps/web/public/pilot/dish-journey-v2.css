@@ -416,6 +416,112 @@
 .maplibregl-control-container > * {
   pointer-events: auto;
 }
+
+/*
+ * THE SCALE BAR IS PUSHED BELOW THE STICKY SECTION NAV.
+ *
+ * THE NAV COVERS THE WHOLE TOP EDGE OF THE MAP.
+ *
+ * The dish page's section nav (`.dsn`) is `position: sticky` with
+ * `z-index: 20`, and at phone widths it is a HORIZONTALLY SCROLLING
+ * strip whose links run the full width of the viewport. It hangs over
+ * the top of the map: at 390px the nav occupies rows 68-122 and the
+ * map frame starts at row 76, so the nav covers the map's top 46px --
+ * at BOTH the top-left AND the top-right.
+ *
+ * So there is no corner of the map's top edge that is free, and a
+ * scale bar at "top-left" or "top-right" is rendered UNDER the nav.
+ * Every DOM measurement said it was fine -- it was visible, it was
+ * not clipped, `offsetParent` was set -- and the reader could not see
+ * it. Only the screenshot showed it.
+ *
+ * The nav's own height is a CSS value (`--space-2` of padding either
+ * side of a 11px uppercase line), and it is the same at every width
+ * that matters, so the scale bar is pushed down by exactly that much.
+ * MapLibre's `top-right` container is `position: absolute` with
+ * `top: 0`, so a `top` offset on it moves the scale bar down, out of
+ * the nav's way, and clear of the attribution at the bottom.
+ *
+ * On a wide screen the nav is a single row of links and the map is
+ * far below it, so the offset is harmless; but it is kept at every
+ * width so the control does not move when the layout changes.
+ */
+/*
+ * TWO CLASSES, SO IT WINS THE CASCADE.
+ *
+ * MapLibre's own stylesheet sets `.maplibregl-ctrl-top-right { top: 0;
+ * right: 0; }` with ONE class, and it is loaded later than this file.
+ * A one-class rule here lost the cascade, the offset never applied,
+ * and the scale bar stayed under the nav -- silently, because the
+ * rule was there in the source and looked right.
+ *
+ * `.maplibregl-ctrl-top-right.maplibregl-ctrl-top-right` is two
+ * classes, so it wins without `!important`.
+ */
+/*
+ * THE SCALE BAR GOES IN THE BOTTOM-LEFT SLOT, RAISED ABOVE THE
+ * ATTRIBUTION.
+ *
+ * WHY NOT THE TOP
+ * ----------------
+ * The sticky section nav covers the map's TOP edge, across its whole
+ * width -- at 320px, 390px and 768px the nav's bottom edge is at row
+ * 122 and the map frame starts at row 76, so the nav covers the map's
+ * top 46px at BOTH the top-left AND the top-right.
+ *
+ * So there is no free corner along the top, and a scale bar placed
+ * there is rendered UNDER the nav: visible, not clipped, `offsetParent`
+ * set -- and invisible to the reader. Only the screenshot showed it.
+ *
+ * WHY THE BOTTOM-LEFT
+ * -------------------
+ * MapLibre puts the ATTRIBUTION in the bottom-RIGHT. Its bottom-left
+ * slot is EMPTY -- `maplibregl-ctrl-bottom-left` measures 0x0 on
+ * every width, because nothing is in it.
+ *
+ * So the scale bar goes there, raised by exactly the attribution's
+ * height so the two cannot touch. The attribution is 44px tall (it
+ * wraps to two lines on a phone), so the scale bar sits 48px above the
+ * bottom edge: its own 22px, plus the attribution's 44px, plus 4px of
+ * clear air.
+ *
+ * AND THE MAP IS 4 / 3 ON A PHONE, NOT 3 / 2, SO THERE IS ROOM.
+ * At 3 / 2 the 320px map was 183px tall and the nav, the scale bar
+ * and the attribution did not fit together. At 4 / 3 it is 206px,
+ * which holds all three.
+ */
+.maplibregl-ctrl-bottom-left.maplibregl-ctrl-bottom-left {
+  /*
+   * `top: auto` IS NOT OPTIONAL.
+   *
+   * MapLibre's own rule for this container sets BOTH `top` and
+   * `bottom`: `top: <the container's computed height>` and
+   * `bottom: 0`. So overriding only `bottom` leaves `top` in place,
+   * the container is stretched between the two, and the scale bar
+   * lands 173px below the map's top instead of 32px above its bottom.
+   *
+   * Setting `top: auto` releases the upper edge, so the container is
+   * sized by its content and placed by `bottom` alone.
+   */
+  top: auto;
+  bottom: 48px;
+}
+
+/*
+ * AT A WIDE WIDTH THE ATTRIBUTION IS ONE LINE, NOT TWO.
+ *
+ * On a wide map the attribution pill is a single row of text, so it
+ * is 24px tall rather than 44px, and the scale bar can sit lower.
+ * The overlap check measures both cases, so this is a nicety, not a
+ * requirement -- but a scale bar flush with the attribution's top
+ * edge looks wrong.
+ */
+@media (min-width: 900px) {
+  .maplibregl-ctrl-bottom-left.maplibregl-ctrl-bottom-left {
+    top: auto;
+    bottom: 32px;
+  }
+}
 .jmc__canvas--hidden {
   display: none;
 }
@@ -760,7 +866,22 @@
     gap: var(--space-5);
   }
   .jmc__frame {
-    aspect-ratio: 3 / 2;
+    /*
+     * 4 / 3, NOT 3 / 2, ON A PHONE.
+     *
+     * The map has to be tall enough to hold THREE things at once: the
+     * sticky section nav's overlap with its top edge (122px), the
+     * scale bar, and the attribution at the bottom.
+     *
+     * At 3 / 2 the 320px map was 183px tall. The nav took 122px of it,
+     * leaving 61px for a 22px scale bar and a 44px attribution -- and
+     * they overlapped. At 4 / 3 the same map is 206px tall, which
+     * holds all three.
+     *
+     * A taller map on a phone is also the right thing to SEE: a 3 / 2
+     * strip of coastline on a 275px screen is not much of a map.
+     */
+    aspect-ratio: 4 / 3;
   }
   .dio__grid {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));

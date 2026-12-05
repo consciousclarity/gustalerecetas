@@ -95,8 +95,26 @@ export function DishJourneyBibliography({
   return (
     <section className="djb" aria-labelledby="djb-heading" id="djb">
       <div className="djb__intro">
+        {/* THE HEADING IS "JOURNEY SOURCES", NOT "SOURCES".
+         *
+         * The dish page has TWO source landmarks: this one, and the
+         * page's own "Sources" section (DishContentSections.tsx, the
+         * <h2 id={DISH_SECTION_IDS.sources}>Sources</h2>).
+         *
+         * Both are <section> elements, and a <section> with an
+         * accessible name is a LANDMARK. Two landmarks with the SAME
+         * accessible name is axe's `landmark-unique` violation -- and
+         * the rule is in the `best-practice` tag, which the
+         * accessibility gate runs.
+         *
+         * It is also a real reader problem, not only a lint problem:
+         * a screen reader user who navigates by landmark hears
+         * "Sources" twice and cannot tell the journey's bibliography
+         * from the dish's own citations. "Journey sources" says which
+         * is which.
+         */}
         <h3 className="djb__heading" id="djb-heading">
-          Sources
+          Journey sources
         </h3>
         <p className="djb__lede">
           Every claim above rests on one of these. The number next to a claim is

@@ -6,6 +6,7 @@ import type {
   DishJourneyMovement,
 } from "../lib/api";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
+import { dishNameInProse } from "../lib/dishNameInProse";
 import {
   CONFIDENCE_LABELS,
   EVIDENCE_KIND_LABELS,
@@ -147,6 +148,20 @@ export function DishJourney({
   headingId = DISH_SECTION_IDS.history,
 }: DishJourneyProps) {
   /**
+   * THE NAME AS IT READS IN A SENTENCE.
+   *
+   * "moussaka" is the dish's own name, and the `<h1>` renders it that
+   * way. But "No historical journey is available for moussaka yet"
+   * reads wrong: a lowercase word in the middle of an English
+   * sentence.
+   *
+   * The stored name is left alone -- 548 published dishes have a
+   * lowercase name, and most of those are right ("agnolotti",
+   * "appam"). Only the SENTENCE capitalises the first letter.
+   */
+  const dishNameInSentence = dishNameInProse(dishName);
+
+  /**
    * THE MOUNTED GATE.
    *
    * `lazy()` inside `Suspense` is a hydration trap. The server
@@ -195,7 +210,8 @@ export function DishJourney({
           <h2 id={headingId}>History</h2>
         </div>
         <p className="dj__state dj__state--unavailable">
-          The historical journey for {dishName} is temporarily unavailable. This
+          The historical journey for {dishNameInSentence} is temporarily
+          unavailable. This
           is a loading problem, not a statement about the dish&rsquo;s history.
         </p>
         {children}
@@ -210,14 +226,14 @@ export function DishJourney({
           <p className="dj__eyebrow">How this dish moved</p>
           <h2 id={headingId}>History</h2>
           <p className="dj__lede">
-            A dated history of {dishName} is not available yet.
+            A dated history of {dishNameInSentence} is not available yet.
           </p>
         </div>
         <div className="dj__state dj__state--gap">
           <p>
-            No historical journey is available for {dishName} yet. There are no
-            dated chapters for it at present, so this section stays empty rather
-            than showing a history that cannot be stood behind.
+            No historical journey is available for {dishNameInSentence} yet.
+            There are no dated chapters for it at present, so this section stays
+            empty rather than showing a history that cannot be stood behind.
           </p>
           <p className="dj__state-note">
             A chapter appears here only when a traceable historical record
@@ -226,7 +242,7 @@ export function DishJourney({
           {withheld > 0 ? (
             <p className="dj__state-note dj__state-note--withheld">
               {withheld} {withheld === 1 ? "chapter is" : "chapters are"} still
-              being researched for {dishName}.
+              being researched for {dishNameInSentence}.
             </p>
           ) : null}
         </div>
@@ -280,7 +296,8 @@ export function DishJourney({
         <p className="dj__eyebrow">How this dish moved</p>
         <h2 id={headingId}>History</h2>
         <p className="dj__lede">
-          Key records in the story of {dishName} — places, dates as precisely as
+          Key records in the story of {dishNameInSentence} — places, dates as
+          precisely as
           the source allows, and what each record does and does not establish.
           The earliest surviving record is not treated as the moment of
           invention.

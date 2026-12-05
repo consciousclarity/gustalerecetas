@@ -9,6 +9,7 @@ import {
 import { DISH_SECTION_IDS } from "../lib/dishSections";
 import type { JourneyConfidence } from "../lib/journey";
 import { loadMapLibre } from "../lib/maplibreLoader";
+import { dishNameInProse } from "../lib/dishNameInProse";
 
 export interface LegacyJourneyProps {
   /**
@@ -45,6 +46,14 @@ export function LegacyJourney({
   beats,
   lineages,
 }: LegacyJourneyProps) {
+  /**
+   * THE NAME AS IT READS IN A SENTENCE.
+   *
+   * See `dishNameInProse`: the dish's own name is lowercase for most
+   * dishes, and only the SENTENCE capitalises its first letter.
+   */
+  const dishNameInSentence = dishNameInProse(dishName);
+
   if (!beats.length) {
     return (
       <section className="dj" aria-labelledby={headingId}>
@@ -54,7 +63,8 @@ export function LegacyJourney({
         </div>
         <div className="dj__state dj__state--gap">
           <p>
-            The history of {dishName} is still being researched. A dated chapter
+            The history of {dishNameInSentence} is still being researched. A
+            dated chapter
             appears here only when a traceable historical record supports it.
           </p>
           <p className="dj__state-note">
@@ -74,7 +84,7 @@ export function LegacyJourney({
         <p className="dj__eyebrow">How this dish moved</p>
         <h2 id={headingId}>History</h2>
         <p className="dj__lede">
-          Key beats in the story of {dishName} — places, approximate dates, and
+          Key beats in the story of {dishNameInSentence} — places, approximate dates, and
           how confident we are in each claim.
         </p>
       </div>
