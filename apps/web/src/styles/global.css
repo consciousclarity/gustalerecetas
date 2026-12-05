@@ -2745,22 +2745,28 @@ h4 {
 }
 
 /* THE RAIL'S SCROLL CUE.
- /* THE FADE IS GONE.
+ /* THE FADE IS GONE -- AND THE RAIL DOES NOT WRAP.
 
   * The rail used to be one row that scrolled sideways, and the cue was
   * a fade at the right edge of the visible box: the last letter of
   * "Variations" faded out, so the reader understood that the rail
   * continued rather than that the word was broken.
   *
-  * The rail now WRAPS to two rows, so nothing is cut off and nothing
-  * needs a cue. The mask is removed rather than left in place: a mask
-  * on a box whose content now fits would fade the last label of the
-  * second row for no reason, and the reader would again see a word
-  * that looks broken.
+  * It then WRAPPED to two rows, and the fade was removed with the
+  * wrap: a mask on a box whose content fits would fade the last
+  * label of the second row for no reason.
   *
-  * The mask was also the reason the rail could not bleed to the screen
-  * edge, and the bleed was what gave the row its run-out. The wrap
-  * gives the row its room instead. */
+  * It is now ONE SCROLLING ROW again -- and the fade is STILL gone.
+  * That is deliberate, and the reason is in the rule above: the rail
+  * runs out past the edge of its own box, so the edge of the row IS
+  * the cue. A label that visibly slides under the edge is a word in a
+  * strip, not a broken word.
+  *
+  * (This comment used to say the rail wrapped to two rows. It does
+  * not: `flex-wrap: nowrap` is set above, and it was measured at one
+  * row, 35px tall, at 320px, 390px and 768px. A comment that
+  * contradicts the rule it documents is worse than no comment,
+  * because the next person reads the comment and believes it.) */
 @media (max-width: 860px) {
   .dsn {
     -webkit-mask-image: none;
