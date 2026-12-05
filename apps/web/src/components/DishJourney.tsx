@@ -5,8 +5,8 @@ import type {
   DishJourneyLineage,
   DishJourneyMovement,
 } from "../lib/api";
-import { DISH_SECTION_IDS } from "../lib/dishSections";
 import { dishNameInProse } from "../lib/dishNameInProse";
+import { DISH_SECTION_IDS } from "../lib/dishSections";
 import {
   CONFIDENCE_LABELS,
   EVIDENCE_KIND_LABELS,
@@ -211,8 +211,8 @@ export function DishJourney({
         </div>
         <p className="dj__state dj__state--unavailable">
           The historical journey for {dishNameInSentence} is temporarily
-          unavailable. This
-          is a loading problem, not a statement about the dish&rsquo;s history.
+          unavailable. This is a loading problem, not a statement about the
+          dish&rsquo;s history.
         </p>
         {children}
       </section>
@@ -297,10 +297,9 @@ export function DishJourney({
         <h2 id={headingId}>History</h2>
         <p className="dj__lede">
           Key records in the story of {dishNameInSentence} — places, dates as
-          precisely as
-          the source allows, and what each record does and does not establish.
-          The earliest surviving record is not treated as the moment of
-          invention.
+          precisely as the source allows, and what each record does and does not
+          establish. The earliest surviving record is not treated as the moment
+          of invention.
         </p>
       </div>
 

@@ -6,10 +6,10 @@ import {
   basemapTransformRequest,
   CARTO_VECTOR_STYLE_URL,
 } from "../lib/basemap";
+import { dishNameInProse } from "../lib/dishNameInProse";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
 import type { JourneyConfidence } from "../lib/journey";
 import { loadMapLibre } from "../lib/maplibreLoader";
-import { dishNameInProse } from "../lib/dishNameInProse";
 
 export interface LegacyJourneyProps {
   /**
@@ -64,8 +64,8 @@ export function LegacyJourney({
         <div className="dj__state dj__state--gap">
           <p>
             The history of {dishNameInSentence} is still being researched. A
-            dated chapter
-            appears here only when a traceable historical record supports it.
+            dated chapter appears here only when a traceable historical record
+            supports it.
           </p>
           <p className="dj__state-note">
             This is a research gap, not a claim that the dish is new.
@@ -84,8 +84,8 @@ export function LegacyJourney({
         <p className="dj__eyebrow">How this dish moved</p>
         <h2 id={headingId}>History</h2>
         <p className="dj__lede">
-          Key beats in the story of {dishNameInSentence} — places, approximate dates, and
-          how confident we are in each claim.
+          Key beats in the story of {dishNameInSentence} — places, approximate
+          dates, and how confident we are in each claim.
         </p>
       </div>
 

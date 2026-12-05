@@ -32,8 +32,8 @@
  * wording is the model: "No recipe yet."
  */
 
-import type { RecipeSummary } from "../lib/recipes";
 import { dishNameInProse } from "../lib/dishNameInProse";
+import type { RecipeSummary } from "../lib/recipes";
 
 export interface DishRecipesBlockProps {
   /** The dish's recipes. Empty today. */

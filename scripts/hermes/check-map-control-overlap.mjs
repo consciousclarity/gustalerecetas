@@ -47,7 +47,10 @@ const WIDTHS = (process.env.WIDTHS ?? "320,390,768,1280")
   .map((w) => Number(w.trim()))
   .filter((w) => Number.isFinite(w));
 
-const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+const browser = await chromium.launch({
+  headless: true,
+  args: ["--no-sandbox"],
+});
 
 let failures = 0;
 
@@ -221,15 +224,17 @@ for (const width of WIDTHS) {
 
       // The bottom of the sticky chrome.
       const chromeBottom = Math.max(
-        ...[navRect, headerRect]
-          .filter(Boolean)
-          .map((c) => c.bottom),
+        ...[navRect, headerRect].filter(Boolean).map((c) => c.bottom),
       );
 
       const belowChrome = scaleAbs ? scaleAbs.top >= chromeBottom : false;
 
-      const cx = Math.round(scaleAbs.left + (scaleAbs.right - scaleAbs.left) / 2);
-      const cy = Math.round(scaleAbs.top + (scaleAbs.bottom - scaleAbs.top) / 2);
+      const cx = Math.round(
+        scaleAbs.left + (scaleAbs.right - scaleAbs.left) / 2,
+      );
+      const cy = Math.round(
+        scaleAbs.top + (scaleAbs.bottom - scaleAbs.top) / 2,
+      );
       const painted = inViewport ? document.elementFromPoint(cx, cy) : null;
       const paintedCls = painted
         ? String(painted.className || painted.tagName)
@@ -310,8 +315,7 @@ for (const width of WIDTHS) {
     0,
   );
   const visible = frames.filter((f) => f.inViewport && f.belowChrome);
-  const painted =
-    visible.length > 0 && visible.every((f) => f.scaleIsPainted);
+  const painted = visible.length > 0 && visible.every((f) => f.scaleIsPainted);
 
   /*
    * A CHECK THAT JUDGES NOTHING IS NOT A PASS.
