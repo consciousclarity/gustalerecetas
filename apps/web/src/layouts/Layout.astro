@@ -368,6 +368,21 @@ const jsonLd = [
        */
       noindex && <meta name="robots" content="noindex, follow" />
     }
+
+    {/*
+      THE PAGE'S OWN HEAD EXTRA.
+
+      A stylesheet or a script that only ONE page needs. It is a named
+      slot rather than a prop because a prop would be a string, and a
+      stylesheet link is markup.
+
+      It is used by the dish page for the journey's stylesheet, which
+      lives at a PUBLIC path on purpose: a CSS `import` in a module
+      makes the bundler hoist the stylesheet into the page's CSS
+      bundle, so every dish page would download it -- even the ones
+      that do not render the journey. See `DishJourneyPilot.tsx`.
+    */}
+    <slot name="head-extra" />
   </head>
   {/*
    * `data-domain` FOLLOWS THE PAGE'S THEME.

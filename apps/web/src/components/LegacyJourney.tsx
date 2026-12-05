@@ -6,10 +6,20 @@ import {
   basemapTransformRequest,
   CARTO_VECTOR_STYLE_URL,
 } from "../lib/basemap";
+import { DISH_SECTION_IDS } from "../lib/dishSections";
 import type { JourneyConfidence } from "../lib/journey";
 import { loadMapLibre } from "../lib/maplibreLoader";
 
 export interface LegacyJourneyProps {
+  /**
+   * The heading's id.
+   *
+   * The section nav links to `DISH_SECTION_IDS.history`, so the
+   * heading must carry that id -- here and in the v2 presentation.
+   * A literal in this file would put "History" in the nav and jump
+   * nowhere.
+   */
+  headingId?: string;
   dishName: string;
   beats: DishJourneyBeat[];
   lineages: DishJourneyLineage[];
@@ -30,16 +40,17 @@ export interface LegacyJourneyProps {
  * and it is a strict improvement for every dish, pilot or not.
  */
 export function LegacyJourney({
+  headingId = DISH_SECTION_IDS.history,
   dishName,
   beats,
   lineages,
 }: LegacyJourneyProps) {
   if (!beats.length) {
     return (
-      <section className="dj" aria-labelledby="journey-heading">
+      <section className="dj" aria-labelledby={headingId}>
         <div className="dj__intro">
           <p className="dj__eyebrow">How this dish moved</p>
-          <h2 id="journey-heading">Journey</h2>
+          <h2 id={headingId}>History</h2>
         </div>
         <div className="dj__state dj__state--gap">
           <p>
@@ -58,10 +69,10 @@ export function LegacyJourney({
   const primaryLineage = lineages[0] ?? null;
 
   return (
-    <section className="dj" aria-labelledby="journey-heading">
+    <section className="dj" aria-labelledby={headingId}>
       <div className="dj__intro">
         <p className="dj__eyebrow">How this dish moved</p>
-        <h2 id="journey-heading">Journey</h2>
+        <h2 id={headingId}>History</h2>
         <p className="dj__lede">
           Key beats in the story of {dishName} — places, approximate dates, and
           how confident we are in each claim.

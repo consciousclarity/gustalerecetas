@@ -238,6 +238,7 @@ describe("buildFindItNames", () => {
     // So the primary option's `native` is the dish's own name in its
     // own script when the record carries one.
     const options = buildFindItNames("Chongqing hot pot", [], [], "重庆火锅");
+    assert.equal(options[0].id, "primary");
     assert.equal(options[0].label, "Chongqing hot pot");
     assert.equal(options[0].native, "重庆火锅");
   });
@@ -252,6 +253,13 @@ describe("buildFindItNames", () => {
   it("falls back when the native name is blank", () => {
     const options = buildFindItNames("laksa", [], [], "   ");
     assert.equal(options[0].native, "laksa");
+  });
+
+  it("falls back when the native name IS the canonical name", () => {
+    // A name that differs only by case or spacing is not a script,
+    // and using it would change nothing.
+    const options = buildFindItNames("Phở", [], [], "phở");
+    assert.equal(options[0].native, "Phở");
   });
 
   it("keeps the LABEL in the name the map search wants", () => {

@@ -6,9 +6,12 @@ import { DishDepthReader } from "../../components/DishDepthReader";
 import { DishDetail } from "../../components/DishDetail";
 import type { DishFindItNameOption } from "../../components/DishFindIt";
 import { DishFindIt } from "../../components/DishFindIt";
+import { DishJourneyIsland } from "../../components/DishJourneyIsland";
+import type { DishJourneyLineage } from "../../lib/api";
+import { visibleBeats } from "../../lib/journeyVisibility";
 import type {
   JourneyBeat,
-  JourneyLineageLink,
+  JourneyMovement,
 } from "../../components/DishJourney";
 import { DishMap } from "../../components/DishMap";
 import { EditDishButton } from "../../components/EditDishButton";
@@ -29,6 +32,7 @@ import type { DishDepthResponse } from "../../lib/dishDepth";
 import { ownLanguageName } from "../../lib/dishFacts";
 import { isGeoDomain } from "../../lib/domain";
 import { buildFindItNames } from "../../lib/fieldGuide";
+import { ownLanguageName } from "../../lib/dishFacts";
 import {
   dishUrl,
   hreflangAlternates,
@@ -257,7 +261,44 @@ let data: DishDetailResponse | null = null;
 let atlasData: AtlasResponse | null = null;
 let notFound = false;
 let journeyBeats: JourneyBeat[] = [];
-let journeyLineages: JourneyLineageLink[] = [];
+/**
+ * THE LINEAGE RECORDS.
+ *
+ * The API returns the FULL record -- the role, the explanation, the
+ * confidence level, the uncertainty note -- because the journey's
+ * lineage block needs all of it: the blueprint asks for "real, linked
+ * Gustale lineage and family records" that "preserve direction,
+ * uncertainty and citations".
+ */
+let journeyLineages: DishJourneyLineage[] = [];
+/**
+ * THE MOVEMENTS.
+ *
+ * They are claimed transmissions between two chapters, and each one
+ * exists ONLY because a historical record supports it. A movement is
+ * never inferred from chapter order, map proximity, a shared name, a
+ * shared ingredient or a lineage link.
+ *
+ * They were fetched by the API all along and simply not read here.
+ */
+let journeyMovements: JourneyMovement[] = [];
+
+/**
+ * THE BEATS THE READER MAY SEE.
+ *
+ * The same rule the API applies, applied on the web side so the mock
+ * and snapshot builds cannot show what the live site hides: a beat is
+ * public only when it has a source AND a locator AND its source is
+ * not a discovery-only reference work (G2 -- Wikipedia and Wikidata
+ * are never a source).
+ *
+ * It is computed HERE, at the page level, because BOTH the journey
+ * island and the static claim list need the same list. A second copy
+ * of the rule would be a second answer to the same question.
+ *
+ * It is computed AFTER the fetch, because the beats arrive with it.
+ */
+let visibleJourneyBeats: JourneyBeat[] = [];
 // The relations, for the Connections block. `null` means "not fetched",
 // which is DIFFERENT from `[]` — an empty array claims the dish has no
 // relations, and that is a claim.
@@ -335,6 +376,8 @@ if (isGeo) {
     if (journey.status === "fulfilled") {
       journeyBeats = journey.value?.beats ?? [];
       journeyLineages = journey.value?.lineages ?? [];
+      journeyMovements = journey.value?.movements ?? [];
+      visibleJourneyBeats = visibleBeats(journeyBeats);
       journeyStatus = journey.value?.status ?? "gap";
       journeyWithheld = journey.value?.withheld ?? 0;
     }
@@ -578,6 +621,25 @@ const servedEnglish =
       localeUrls={localeUrls}
       canonicalUrl={localeUrls["en"]}
     >
+      {/*
+        THE JOURNEY'S STYLESHEET.
+
+        It lives at a PUBLIC path on purpose. A CSS `import` in a
+        module makes the bundler hoist the stylesheet into the page's
+        CSS bundle, so every dish page would download it -- even the
+        ones that do not render the journey. See `DishJourneyPilot.tsx`.
+
+        It is linked here, in the HEAD, so the server-rendered cards
+        are styled from the first paint. The pilot loaded it from a
+        client effect, which was fine for a pilot and would be a flash
+        of unstyled content for a live page.
+      */}
+      <link
+        rel="stylesheet"
+        href="/pilot/dish-journey-v2.css"
+        slot="head-extra"
+      />
+
       {data ? (
         <>
           {/* ─── THE OVERVIEW ISLAND ───────────────────────────────────────
@@ -865,6 +927,73 @@ const servedEnglish =
           The order is the mockup's: Where it belongs (the map above) →
           History → Connections → Variants → Ingredients + Recipes →
           Sources. */}
+          {/*
+            THE JOURNEY CARDS, AS THEIR OWN ISLAND.
+
+            They have to hydrate: they hold a MapLibre map per chapter
+            and the rail's controls. And they cannot live inside the
+            static `DishContentSections` tree -- a static React tree
+            cannot hold a hydrating island, and the History section
+            must stay static so a section that makes claims is the
+            same for every reader.
+
+            So the island is rendered here and passed down as an
+            ELEMENT. The boundary between Astro and React carries
+            values and elements; it does not carry state.
+          */}
+          {/* ─── THE JOURNEY — ITS OWN ISLAND ────────────────────────
+          The History section, presented as the journey's dated map
+          cards.
+
+          IT IS AN ISLAND because the cards hold a MapLibre map per
+          chapter and the rail's controls. It has to hydrate.
+
+          IT IS NOT INSIDE `DishContentSections` because that component
+          renders to STATIC HTML -- `renderToStaticMarkup` cannot
+          serialise a React element passed in as a prop, and the page
+          fails to render with "Objects are not valid as a React
+          child". So the History section is a SIBLING of the static
+          sections, in the owner's order: ... Where to eat it, History,
+          Connections, Variants, Recipes, Sources.
+
+          `client:load`, NOT `client:visible`. The cards are below the
+          fold, but `client:visible` hydrates them only when the reader
+          scrolls near -- and the RAIL's position indicator, the
+          previous/next controls and the citation jumps must work for
+          a reader who never scrolls the page at all. A rail whose
+          controls are dead until the reader scrolls to it is a rail
+          that does not work.
+
+          The claim list -- the pre-Phase-B presentation -- is the
+          fallback and renders in the static sections when this island
+          is not mounted.
+
+          The beats are ALREADY FILTERED: `visibleBeats()` runs on the
+          page below, so the island never filters again. */}
+          {/*
+            THE ISLAND IS MOUNTED WHENEVER THE JOURNEY HAS A STATE --
+            including the GAP. The gap state -- "no historical journey
+            is available for this dish yet" -- is the reader's most
+            important answer on a dish with no chronology, and it must
+            come from ONE place. If the gap lived in the static
+            `DishHistory` and the cards lived in the island, the two
+            presentations would drift, and one of them would claim a
+            research gap the other had quietly filled.
+          */}
+          {journeyStatus === "unavailable" ? null : (
+            <div class="wrap">
+              <DishJourneyIsland
+                dishName={data.dish.name}
+                beats={visibleJourneyBeats}
+                movements={journeyMovements}
+                lineages={journeyLineages}
+                status={journeyStatus}
+                withheld={journeyWithheld}
+                client:load
+              />
+            </div>
+          )}
+
           <div class="wrap">
             <DishContentSections
               dish={data.dish}
@@ -874,10 +1003,13 @@ const servedEnglish =
               sources={data.sources}
               recipes={hubRecipesForThisDish}
               journeyBeats={journeyBeats}
+              journeyMovements={journeyMovements}
+              journeyLineages={journeyLineages}
               journeyStatus={journeyStatus}
               journeyWithheld={journeyWithheld}
               unevidenced={data.unevidenced}
               depth={depth}
+              journeyAsCards={journeyStatus !== "unavailable"}
             />
           </div>
 

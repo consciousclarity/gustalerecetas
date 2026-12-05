@@ -191,6 +191,16 @@ export function buildFindItNames(
    *
    * "重庆火锅" for Chongqing hot pot. Null when the record
    * does not carry one.
+   *
+   * It is the name the COPY button copies by default, because the
+   * copy button exists so a reader can show the dish to somebody. At
+   * a table, in a market, in a country where the dish is the dish's
+   * own, what a reader says and shows is the NATIVE name. Copying
+   * "Chongqing hot pot" to a Chinese speaker shows them the English
+   * name of a dish they already know by another name.
+   *
+   * It is a DEFAULT, not a rule: the reader can still pick any other
+   * name from the select, and the button copies that one.
    */
   ownNativeName?: string | null,
 ): FindItNameOption[] {
@@ -216,7 +226,15 @@ export function buildFindItNames(
   // from the select, and the copy button copies THAT name's own
   // script. The native name is simply the right default for the
   // option that is already the default.
-  const native = ownNativeName?.trim() || canonicalName;
+  //
+  // An own-language name that is the SAME as the canonical name is
+  // not used: it would change nothing, and a name that only differs
+  // by case or spacing is not a script.
+  const ownNative = ownNativeName?.trim() ?? "";
+  const native =
+    ownNative.length > 0 && ownNative.toLowerCase() !== trimmed.toLowerCase()
+      ? ownNative
+      : canonicalName;
 
   const primary: FindItNameOption | null = trimmed
     ? {

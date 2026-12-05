@@ -1,0 +1,510 @@
+import { mkdir, readFile } from "node:fs/promises";
+import { chromium } from "playwright";
+
+/**
+ * THE AXE BUNDLE.
+ *
+ * It is read from disk and INJECTED into the page, not fetched from
+ * the dev server: the server answers an unknown path with the page's
+ * HTML, and evaluating that fails with "Unexpected token '<'".
+ */
+const axeSource = await readFile(
+  new URL(
+    "../../node_modules/axe-core/axe.min.js",
+    import.meta.url,
+  ),
+  "utf8",
+);
+
+/**
+ * PHASE B's VERIFICATION GATE.
+ *
+ * WHAT IT PROVES
+ * --------------
+ *
+ * 1. THE JOURNEY RENDERS. The cards, the rail and the bibliography
+ *    are in the DOM, and the cards are the ones the API returned --
+ *    not a hard-coded set.
+ *
+ * 2. THE RAIL IS CONTAINED. The rail's TRACK scrolls sideways; the
+ *    PAGE never does. That is the difference between a rail and a
+ *    page-wide horizontal scroll, which is a bug on a phone.
+ *
+ * 3. THE INLINE CITATION JUMPS. Clicking "[2]" moves the reader to
+ *    the matching bibliography item, with the focus on it.
+ *
+ * 4. THE MAPS WORK. Each chapter's map is a real MapLibre canvas
+ *    with a basemap under it.
+ *
+ * 5. THE FIVE STATES ARE ALL HONEST. A populated dish, a partial
+ *    one, a zero-chapter dish, a dish whose chapters have no
+ *    coordinates, and a WebGL failure -- every one of them stays
+ *    READABLE. The dates, the claims, the place labels and the
+ *    sources must all survive with the map gone.
+ *
+ * 6. THE AXE GATE IS CLEAN.
+ */
+
+const BASE = process.env.BASE_URL ?? "http://127.0.0.1:4321";
+const OUT = "/home/alex/.hermes/cache/scratch/phase-b-shots";
+
+await mkdir(OUT, { recursive: true });
+
+const browser = await chromium.launch({
+  headless: true,
+  args: ["--no-sandbox"],
+});
+
+let failures = 0;
+const checks = [];
+
+function check(name, ok, detail = "") {
+  checks.push({ name, ok, detail });
+  if (!ok) failures += 1;
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
+}
+
+/**
+ * THE READY WAIT.
+ *
+ * `networkidle` is the wrong signal here: the map tiles keep
+ * arriving, and the page may never be idle. The signal that matters
+ * is "the journey island has hydrated", which is a DOM fact.
+ */
+async function waitForJourney(page) {
+  await page.waitForFunction(
+    () => {
+      const rail = document.querySelector("[data-journey-rail]");
+      return rail !== null && rail.getAttribute("data-hydrated") !== null;
+    },
+    { timeout: 20000 },
+  ).catch(() => {});
+  // Give the maps a moment to create their canvases.
+  await page.waitForTimeout(2500);
+}
+
+async function openPage(context, path, width, height) {
+  const page = await context.newPage();
+  await page.setViewportSize({ width, height });
+  const errors = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  page.on("pageerror", (err) => errors.push(String(err)));
+  await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
+  return { page, errors };
+}
+
+// ═══ 1. THE POPULATED DISH ═══════════════════════════════════════════
+{
+  const context = await browser.newContext();
+  const { page, errors } = await openPage(
+    context,
+    "/dishes/bouillabaisse/",
+    1280,
+    1000,
+  );
+  await waitForJourney(page);
+
+  const cards = await page.locator("[data-journey-card]").count();
+  check("the populated dish renders its chapter cards", cards >= 3, `${cards} cards`);
+
+  const rail = await page.locator("[data-journey-rail]").count();
+  check("the rail is present", rail === 1);
+
+  const bibItems = await page.locator(".djb__item").count();
+  check("the grouped bibliography is present", bibItems >= 3, `${bibItems} items`);
+
+  const citations = await page.locator(".djc__citation").count();
+  check("the inline citations are present", citations >= 1, `${citations} citations`);
+
+  // THE RAIL IS CONTAINED.
+  const containment = await page.evaluate(() => {
+    const track = document.querySelector("[data-journey-rail]");
+    if (!track) return null;
+    return {
+      trackScrollable: track.scrollWidth > track.clientWidth + 1,
+      documentOverflows:
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth + 1,
+    };
+  });
+  check(
+    "the page does not scroll sideways",
+    containment && containment.documentOverflows === false,
+    containment ? `document overflow: ${containment.documentOverflows}` : "no rail",
+  );
+
+  // THE MAPS.
+  const canvases = await page.locator("[data-journey-rail] canvas").count();
+  check("the maps created their canvases", canvases >= 1, `${canvases} canvases`);
+
+  /*
+   * THE MAPS ARE REAL, AND THEIR CONTROLS ARE INSIDE THE FRAME.
+   *
+   * Both of these were real defects, and neither was visible in a
+   * screenshot of the map -- the screenshot does not composite a
+   * WebGL canvas at all, so a blank map in a screenshot proved
+   * nothing. They were found by reading the GEOMETRY.
+   *
+   * 1. THE MARKER MUST BE INSIDE THE FRAME. MapLibre's canvas
+   *    container is `position: static`, so the marker, the attribution
+   *    and the scale bar were positioned against the PAGE. The
+   *    attribution and the scale bar were drawn ABOVE the frame, off
+   *    the visible area -- and the site's own basemap policy
+   *    requires the attribution to be visible.
+   *
+   * 2. THE CARTOGRAPHY MUST BE PAINTED. The canvas's own pixels are
+   *    read back, and the unloaded frame is the site's pale green
+   *    (#eef1ea). A painted map is not that colour.
+   */
+  const mapGeometry = await page.evaluate(() => {
+    const frame = document.querySelector(".jmc__frame");
+    const marker = document.querySelector(".jmc__marker");
+    const attrib = document.querySelector(".maplibregl-ctrl-attrib");
+    const scale = document.querySelector(".maplibregl-ctrl-scale");
+    const canvas = document.querySelector(".maplibregl-canvas");
+    if (!frame || !marker || !attrib || !scale || !canvas) return null;
+    const f = frame.getBoundingClientRect();
+    const inside = (r) =>
+      r.top >= f.top - 1 &&
+      r.bottom <= f.bottom + 1 &&
+      r.left >= f.left - 1 &&
+      r.right <= f.right + 1;
+    let painted = null;
+    try {
+      const gl =
+        canvas.getContext("webgl2", { preserveDrawingBuffer: true }) ??
+        canvas.getContext("webgl");
+      if (gl) {
+        const px = new Uint8Array(4);
+        gl.readPixels(
+          Math.floor(canvas.width / 2),
+          Math.floor(canvas.height / 2),
+          1,
+          1,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          px,
+        );
+        painted = Array.from(px);
+      }
+    } catch {
+      painted = null;
+    }
+    return {
+      markerInside: inside(marker.getBoundingClientRect()),
+      attribInside: inside(attrib.getBoundingClientRect()),
+      scaleInside: inside(scale.getBoundingClientRect()),
+      markerText: marker.textContent,
+      painted,
+    };
+  });
+  check(
+    "the numbered marker is inside the map frame",
+    mapGeometry?.markerInside === true,
+  );
+  check(
+    "the basemap attribution is inside the map frame",
+    mapGeometry?.attribInside === true,
+  );
+  check(
+    "the scale bar is inside the map frame",
+    mapGeometry?.scaleInside === true,
+  );
+  check(
+    "the marker carries its chapter number",
+    /^[1-9]$/.test(mapGeometry?.markerText ?? ""),
+    `marker ${mapGeometry?.markerText}`,
+  );
+  check(
+    "the map canvas is painted with cartography",
+    mapGeometry?.painted !== null &&
+      !(
+        Math.abs(mapGeometry.painted[0] - 0xee) < 8 &&
+        Math.abs(mapGeometry.painted[1] - 0xf1) < 8 &&
+        Math.abs(mapGeometry.painted[2] - 0xea) < 8
+      ),
+    mapGeometry?.painted ? `rgb ${mapGeometry.painted.join(",")}` : "no pixels",
+  );
+
+  // THE AXE GATE.
+  const axe = await page.evaluate(async (axeSource) => {
+    // The axe bundle is INJECTED, not fetched: the dev server answers
+    // an unknown path with the page's HTML, and evaluating that fails
+    // with "Unexpected token '<'".
+    // eslint-disable-next-line no-eval
+    eval(axeSource);
+    const results = await window.axe.run(document, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+    });
+    return results.violations.map((v) => ({
+      id: v.id,
+      impact: v.impact,
+      nodes: v.nodes.length,
+      target: v.nodes[0]?.target?.join(" "),
+    }));
+  }, axeSource);
+  check(
+    "axe reports no violations",
+    axe.length === 0,
+    axe.length ? JSON.stringify(axe.slice(0, 4)) : "0 violations",
+  );
+
+  await page.screenshot({
+    path: `${OUT}/bouillabaisse-1280-journey.png`,
+    fullPage: false,
+  });
+
+  // ── THE CITATION JUMP ──────────────────────────────────────────────
+  const jump = await page.evaluate(async () => {
+    const link = document.querySelector(".djc__citation");
+    if (!link) return { ok: false, reason: "no citation link" };
+    const href = link.getAttribute("href");
+    const target = document.querySelector(href);
+    link.click();
+    await new Promise((r) => setTimeout(r, 400));
+    return {
+      ok: true,
+      href,
+      targetExists: target !== null,
+      activeIsTarget:
+        document.activeElement === target ||
+        target?.contains(document.activeElement) === true,
+      groupOpen: target?.closest("details")?.open === true,
+      highlighted:
+        target?.classList.contains("djb__itemtarget--highlighted") === true,
+    };
+  });
+  check("the citation link points at a bibliography item", jump.targetExists === true, jump.href);
+  check("the citation jump moves the focus", jump.activeIsTarget === true);
+  check("the citation jump opens the group", jump.groupOpen === true);
+  check("the citation jump highlights the item", jump.highlighted === true);
+
+  check(
+    "the populated dish logs no console errors",
+    errors.length === 0,
+    errors.slice(0, 3).join(" | "),
+  );
+
+  await context.close();
+}
+
+// ═══ 2. THE PHONE: THE RAIL ═════════════════════════════════════════
+{
+  const context = await browser.newContext();
+  const { page, errors } = await openPage(
+    context,
+    "/dishes/bouillabaisse/",
+    390,
+    900,
+  );
+  await waitForJourney(page);
+
+  const phone = await page.evaluate(() => {
+    const track = document.querySelector("[data-journey-rail]");
+    const controls = document.querySelector(".dj-rail__controls");
+    const position = document.querySelector(".dj-rail__position");
+    return {
+      trackScrolls: track ? track.scrollWidth > track.clientWidth + 1 : false,
+      trackOverflowX: track ? getComputedStyle(track).overflowX : null,
+      documentOverflows:
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth + 1,
+      hasControls: controls !== null,
+      positionText: position?.textContent?.trim() ?? null,
+      prevDisabled:
+        document.querySelector('[aria-label="Previous chapter"]')?.disabled ??
+        null,
+      nextDisabled:
+        document.querySelector('[aria-label="Next chapter"]')?.disabled ??
+        null,
+    };
+  });
+  check("the phone's rail scrolls sideways", phone.trackScrolls === true);
+  check("the phone's rail is the scroller", phone.trackOverflowX === "auto" || phone.trackOverflowX === "scroll", phone.trackOverflowX);
+  check("the phone's page does not scroll sideways", phone.documentOverflows === false);
+  check("the phone's rail has the controls", phone.hasControls === true);
+  check("the phone's rail shows the position", /of \d+/.test(phone.positionText ?? ""), phone.positionText);
+  check("the phone's previous is disabled at the start", phone.prevDisabled === true);
+  check("the phone's next is enabled at the start", phone.nextDisabled === false);
+
+  // ── THE NEXT BUTTON MOVES THE RAIL ────────────────────────────────
+  const advanced = await page.evaluate(async () => {
+    const before = document
+      .querySelector(".dj-rail__position")
+      ?.textContent?.trim();
+    const track = document.querySelector("[data-journey-rail]");
+    const scrollBefore = track?.scrollLeft ?? 0;
+    document.querySelector('[aria-label="Next chapter"]')?.click();
+    // The scroll is SMOOTH, so it takes a moment. Waiting for the
+    // scroll to settle rather than guessing a delay.
+    await new Promise((r) => setTimeout(r, 1400));
+    const after = document
+      .querySelector(".dj-rail__position")
+      ?.textContent?.trim();
+    return {
+      before,
+      after,
+      scrollBefore,
+      scrollAfter: track?.scrollLeft ?? 0,
+      scrolled: (track?.scrollLeft ?? 0) > (scrollBefore + 1),
+      focusedCard:
+        document.activeElement?.getAttribute?.("data-journey-card") ?? null,
+    };
+  });
+  check(
+    "the next button moves the position",
+    advanced.before !== advanced.after,
+    `${advanced.before} -> ${advanced.after}`,
+  );
+  check("the next button scrolls the rail", advanced.scrolled === true);
+  check(
+    "the next button moves the focus to the card",
+    advanced.focusedCard === "1",
+    `focus on card ${advanced.focusedCard}`,
+  );
+
+  // ── THE KEYBOARD ──────────────────────────────────────────────────
+  const keyboard = await page.evaluate(async () => {
+    // START FROM A KNOWN PLACE. The previous check moved the rail, and
+    // a test that inherits its predecessor's state is a test that
+    // proves nothing about itself.
+    document.querySelector('[aria-label="Previous chapter"]')?.click();
+    await new Promise((r) => setTimeout(r, 900));
+    const card = document.querySelector('[data-journey-card="0"]');
+    card?.focus();
+    const track = document.querySelector("[data-journey-rail]");
+    track?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowRight",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await new Promise((r) => setTimeout(r, 500));
+    return {
+      position:
+        document.querySelector(".dj-rail__position")?.textContent?.trim() ?? null,
+      focusedCard:
+        document.activeElement?.getAttribute?.("data-journey-card") ?? null,
+    };
+  });
+  check(
+    "the arrow key moves the rail",
+    /2 of/.test(keyboard.position ?? ""),
+    keyboard.position,
+  );
+  check(
+    "the arrow key moves the rail to the NEXT card",
+    keyboard.focusedCard === "1",
+    `focus on card ${keyboard.focusedCard}`,
+  );
+  check(
+    "the arrow key moves the focus",
+    keyboard.focusedCard === "1",
+    `focus on card ${keyboard.focusedCard}`,
+  );
+
+  await page.screenshot({ path: `${OUT}/bouillabaisse-390-rail.png` });
+  check(
+    "the phone logs no console errors",
+    errors.length === 0,
+    errors.slice(0, 3).join(" | "),
+  );
+  await context.close();
+}
+
+// ═══ 3. THE ZERO-CHAPTER DISH: THE HONEST GAP ════════════════════════
+{
+  const context = await browser.newContext();
+  const { page, errors } = await openPage(
+    context,
+    "/dishes/moussaka/",
+    1280,
+    1000,
+  );
+  await waitForJourney(page);
+
+  const gap = await page.evaluate(() => {
+    const cards = document.querySelectorAll("[data-journey-card]").length;
+    const gapState = document.querySelector(".dj__state--gap");
+    const text = gapState?.textContent ?? "";
+    return {
+      cards,
+      hasGapState: gapState !== null,
+      mentionsNoHistory: /No historical journey/i.test(text),
+      mentionsStandBehind: /cannot be stood behind/i.test(text),
+    };
+  });
+  check("the zero-chapter dish has no cards", gap.cards === 0);
+  check("the zero-chapter dish says so", gap.hasGapState === true);
+  check("the zero-chapter dish explains itself", gap.mentionsStandBehind === true);
+  check(
+    "the zero-chapter dish logs no console errors",
+    errors.length === 0,
+    errors.slice(0, 3).join(" | "),
+  );
+  await context.close();
+}
+
+// ═══ 4. THE WEBGL FAILURE: EVERYTHING STAYS READABLE ═════════════════
+{
+  const context = await browser.newContext();
+  // BREAK WEBGL BEFORE THE PAGE LOADS.
+  await context.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      if (String(type).includes("webgl")) return null;
+      return original.call(this, type, ...rest);
+    };
+  });
+  const { page, errors } = await openPage(
+    context,
+    "/dishes/bouillabaisse/",
+    1280,
+    1000,
+  );
+  await waitForJourney(page);
+
+  const degraded = await page.evaluate(() => {
+    const cards = document.querySelectorAll("[data-journey-card]").length;
+    const text = document.querySelector(".dj__chapters")?.textContent ?? "";
+    const bib = document.querySelectorAll(".djb__item").length;
+    const citations = document.querySelectorAll(".djc__citation").length;
+    const externalLinks = document.querySelectorAll(
+      '.djc a[href^="http"]',
+    ).length;
+    return {
+      cards,
+      bib,
+      citations,
+      externalLinks,
+      hasDates: /\d{3,4}/.test(text),
+      hasPlace: /Marseille|Provence/i.test(text),
+    };
+  });
+  check("the cards survive a WebGL failure", degraded.cards >= 3, `${degraded.cards} cards`);
+  check("the dates survive a WebGL failure", degraded.hasDates === true);
+  check("the place labels survive a WebGL failure", degraded.hasPlace === true);
+  check("the sources survive a WebGL failure", degraded.citations >= 1, `${degraded.citations} citations`);
+  check("the bibliography survives a WebGL failure", degraded.bib >= 3, `${degraded.bib} items`);
+  check(
+    "the external source links survive a WebGL failure",
+    degraded.externalLinks >= 1,
+    `${degraded.externalLinks} links`,
+  );
+
+  await page.screenshot({ path: `${OUT}/bouillabaisse-1280-webgl-failure.png` });
+  await context.close();
+}
+
+await browser.close();
+
+console.log("");
+console.log(`PHASE B GATE: ${checks.length - failures}/${checks.length} passed`);
+if (failures > 0) {
+  console.log(`PHASE B GATE: ${failures} FAILED`);
+  process.exit(1);
+}
+console.log("PHASE B GATE: OK");

@@ -153,6 +153,25 @@ export function JourneyMapCard({
         const instance = new maplibregl.Map({
           container,
           style: vectorTilesUsable ? CARTO_VECTOR_STYLE_URL : rasterOnlyStyle(),
+          /*
+           * KEEP THE DRAWING BUFFER.
+           *
+           * Without this the drawing buffer is CLEARED once the browser
+           * has composited it, and anything that reads the canvas
+           * afterwards -- a screenshot, a `toDataURL`, a print -- gets
+           * an empty canvas. The map is drawn and correct; it is only
+           * the COPY that is blank.
+           *
+           * This is not a screenshot-only concern: it is also what
+           * lets the site's own visual checks read a pixel out of the
+           * map to tell a painted map from an unpainted one.
+           *
+           * It is `canvasContextAttributes`, not a top-level option:
+           * MapLibre passes the object straight to `getContext`.
+           */
+          canvasContextAttributes: {
+            preserveDrawingBuffer: true,
+          },
           center: frame.center,
           zoom: frame.zoom,
           minZoom: 0.5,

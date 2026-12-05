@@ -82,40 +82,105 @@
  * into three columns and six texts into three columns, and the cells
  * overflowed their columns and overlapped.
  */
-.dj__chapters {
-  display: grid;
-  grid-template-columns: repeat(var(--djc-columns, 3), minmax(0, 1fr));
-  grid-auto-rows: auto;
-  gap: var(--space-5) var(--space-4);
-  align-items: start;
-}
-
-.djc {
-  display: contents;
-}
-
 /*
- * The map cell and its text cell share a column. `--djc-col` is the
- * chapter's index within its row of chapters, and `--djc-row` is which
- * row of chapters it belongs to. The component sets both inline.
- */
-/*
- * The map cell and its text cell share a column, and the chapter row
- * decides which pair of grid rows they occupy: row 0 -> map in row 1,
- * text in row 2; row 1 -> map in row 3, text in row 4; and so on.
+ * THE HEADING IS NOT HIDDEN BY THE STICKY HEADER.
  *
- * The values are CSS custom properties written as a single stable
- * style STRING by the component, so the server-rendered and the
- * client-rendered markup are identical and React's hydration check is
- * satisfied.
+ * The header is sticky, so an element that is scrolled to -- by an
+ * anchor link, or by the section nav -- goes UNDER it. The chapter's
+ * title was invisible: the reader landed on the section and saw the
+ * map, with the title hidden behind the header.
+ *
+ * `scroll-margin-top` is the fix, and it is set on the heading
+ * itself rather than on the section, because the section's top is
+ * the map's top -- the heading is BELOW the map in the visual order.
+ */
+.dj__heading,
+.djc__title {
+  scroll-margin-top: calc(var(--nav-h) + var(--rail-h) + var(--space-4));
+}
+
+/*
+ * THE CHAPTERS' CONTAINER.
+ *
+ * It is NOT a grid any more. In the pilot it was, because the chapters
+ * dissolved into it (`display: contents`) and their map and text cells
+ * were placed in its rows.
+ *
+ * In Phase B the RAIL'S TRACK is the grid, and the chapters are its
+ * items. So this container must be a plain block: if it stayed a grid,
+ * the rail would be ONE item in a three-column grid, and the rail --
+ * which is the thing that must be the full width of the page -- would
+ * get a third of it. On a 390px phone the rail's scroller came out
+ * 101px wide, with cards of zero width.
+ *
+ * The column count is still set here, as a custom property, because
+ * the TRACK reads it. The property is inherited, so the track sees it
+ * without the container being a grid.
+ */
+.dj__chapters {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/*
+ * THE CHAPTER IS A GRID ITEM.
+ *
+ * It was `display: contents` in the pilot, which dissolved the chapter
+ * into the parent grid so that the map and the text could each be
+ * placed in their own grid ROW -- map in row 1, text in row 2, map in
+ * row 3, text in row 4. That produced the pilot's interleaved band.
+ *
+ * In Phase B the chapter is a REAL item and the map and the text are
+ * stacked INSIDE it. Two reasons:
+ *
+ * 1. THE RAIL NEEDS IT. The rail's track is a grid, and a card that
+ *    dissolves is not a card -- the track had no items, so it
+ *    collapsed to nothing and the rail had a 101px-wide scroller on a
+ *    390px phone.
+ *
+ * 2. THE BLUEPRINT ASKS FOR ADJACENCY. "Render each supported
+ *    historical chapter as an adjacent dated map card" -- the map
+ *    belongs to ITS chapter, travels with it through the rail, and
+ *    stays above its own text. A card that dissolves into a shared
+ *    grid cannot travel.
+ *
+ * The column and row custom properties are still set by the component,
+ * and they still mean the same thing -- they now place the chapter
+ * within the TRACK rather than placing its two cells in the track's
+ * rows.
+ */
+.djc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/*
+ * THE MAP LEADS.
+ *
+ * The blueprint asks for "adjacent dated map cards" -- the map is the
+ * card's HEADLINE, the place and the date are on it, and the chapter's
+ * story is under it. A reader scanning the history sees WHERE and
+ * WHEN first, and reads the claim second.
+ *
+ * It is done with `order` and not by moving the markup, because the
+ * markup order and the visual order must stay the same for a screen
+ * reader: the DOM order is what a screen reader reads, and moving the
+ * map above the heading in the DOM would make a reader hear the map
+ * before the chapter's title. The visual order and the reading order
+ * differ here -- the map is decorative, the title is not -- and
+ * `order` is the tool that expresses that without lying to either.
  */
 .djc__map {
-  grid-column: var(--djc-col, auto);
-  grid-row: calc((var(--djc-row, 0) * 2) + 1);
+  order: -1;
 }
+
+.djc__map,
 .djc__text {
   grid-column: var(--djc-col, auto);
-  grid-row: calc((var(--djc-row, 0) * 2) + 2);
+  grid-row: var(--djc-row, auto);
 }
 
 /*
@@ -278,9 +343,78 @@
   background: #eef1ea;
   aspect-ratio: 4 / 3;
 }
-.jmc__canvas {
+/*
+ * THE MAP'S WRAPPER FILLS THE FRAME.
+ *
+ * The specificity is deliberate. MapLibre's own stylesheet sets
+ * `.maplibregl-map { position: relative; overflow: hidden; }`, and
+ * the element carries BOTH classes -- `jmc__canvas maplibregl-map`.
+ *
+ * With a single class each, MapLibre's rule won (it is loaded
+ * later), so the wrapper was `position: relative` and IN FLOW with a
+ * height of zero: its only child, the canvas container, is absolutely
+ * positioned. The frame had the box; the map had none.
+ *
+ * That is what put the attribution and the scale bar ABOVE the frame,
+ * off the visible area, and left the reader with a map that had no
+ * attribution on it -- which the site's basemap policy requires to be
+ * visible.
+ *
+ * `.jmc__canvas.jmc__canvas` is two classes, so it wins the cascade
+ * without `!important`.
+ */
+.jmc__canvas.jmc__canvas {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * THE MAP'S OWN CONTAINER IS POSITIONED.
+ *
+ * MapLibre puts the canvas, the markers, the attribution and the
+ * scale bar inside a `.maplibregl-canvas-container`. Its stylesheet
+ * makes that container `position: static`, so every absolutely
+ * positioned child inside it -- the NUMBERED MARKER, the context
+ * dots, the ATTRIBUTION, the SCALE BAR -- is positioned against the
+ * nearest positioned ancestor, which is the PAGE.
+ *
+ * The visible result: the marker sat at the right place by luck
+ * (MapLibre writes the transform relative to the map), but the
+ * attribution and the scale bar were drawn ABOVE the map frame, off
+ * the top of the visible area, and the frame's own background was
+ * painted over the marker.
+ *
+ * This is a REAL defect, not a capture artefact: a reader saw a map
+ * with no scale bar and no attribution on it, and the attribution --
+ * which the site's own basemap policy requires to be VISIBLE -- was
+ * off the map entirely.
+ *
+ * Making the container `position: relative` puts every one of them
+ * back inside the frame, which is where they belong.
+ */
+.maplibregl-canvas-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * THE CONTROLS' CONTAINER IS POSITIONED TOO.
+ *
+ * MapLibre's `.maplibregl-control-container` is also `position:
+ * static`, so the attribution and the scale bar -- which are
+ * absolutely positioned inside it -- escape to the page as well.
+ */
+.maplibregl-control-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.maplibregl-control-container > * {
+  pointer-events: auto;
 }
 .jmc__canvas--hidden {
   display: none;
@@ -319,6 +453,17 @@
   padding: var(--space-4);
   text-align: center;
   background: #eef1ea;
+  /*
+   * ABOVE THE LOADING NOTE.
+   *
+   * The note says "Preparing this map…" and is hidden once the map's
+   * canvas appears. With WebGL disabled there IS no canvas, so the
+   * note never hides -- and it sat UNDER the fallback, showing
+   * through as a stray "MARSEILLE" line across the explanation.
+   *
+   * The fallback is the honest answer, so it is on top.
+   */
+  z-index: 2;
 }
 .jmc__fallback-place {
   margin: 0;
@@ -589,7 +734,7 @@
 /* Phone: the maps become a contained sideways rail with a visible
    next-card preview, so the page itself never overflows sideways. */
 @media (max-width: 720px) {
-  .dj__chapters {
+  .dj-rail__track {
     gap: var(--space-5);
   }
   .jmc__frame {
@@ -699,4 +844,293 @@
   border-left: 2px solid var(--accent);
   padding-left: 8px;
   margin-top: 8px;
+}
+
+/* ═══ Phase B: the rail, and the grouped bibliography ═══════════════ */
+
+/*
+ * THE RAIL.
+ *
+ * It replaces the grid on a phone. The GRID is still there for the
+ * wide screens -- the rail's track IS the grid's container, and the
+ * cards are the grid's items.
+ *
+ * THE CONTAINED RULE. The track scrolls; the PAGE never does. The
+ * track's width is 100% of its parent, and the parent is inside the
+ * page's `.wrap`, so the page never grows sideways.
+ *
+ * `scroll-snap-type` is what makes the rail feel like a rail rather
+ * than a scrollable box: each card snaps to the centre.
+ */
+.dj-rail {
+  width: 100%;
+  max-width: 100%;
+}
+
+.dj-rail__track {
+  /*
+   * THE TRACK IS THE GRID.
+   *
+   * It carries the column count from the component, so the WIDE layout
+   * (three columns on a desktop, two on a tablet) and the PHONE layout
+   * (one column, sideways scroll) are the SAME element with two
+   * different `grid-template-columns`.
+   *
+   * Each chapter is ONE grid item. The map and the text are INSIDE it,
+   * stacked -- which is what the blueprint asks for: the map is
+   * ADJACENT to the chapter it belongs to, not in a separate row
+   * above a row of texts.
+   */
+  display: grid;
+  grid-template-columns: repeat(var(--djc-columns, 3), minmax(0, 1fr));
+  gap: var(--space-5) var(--space-4);
+  align-items: start;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.dj-rail__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.dj-rail__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm, 0.9rem);
+  cursor: pointer;
+}
+
+.dj-rail__button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dj-rail__button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dj-rail__position {
+  margin: 0;
+  min-width: 5.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm, 0.9rem);
+  color: var(--ink-muted, var(--ink));
+}
+
+/*
+ * THE PHONE.
+ *
+ * The grid becomes ONE card wide, and the track scrolls sideways with
+ * a snap. The cards are `min-width: 0` so a long place name cannot
+ * force the track wider than the screen.
+ */
+/*
+ * THE TABLET: TWO COLUMNS.
+ *
+ * Three cards side by side on a tablet means each map is about a third
+ * of a 768px screen -- too small to read a place label on. Two
+ * columns, and the third card wraps.
+ */
+@media (max-width: 1000px) {
+  .dj-rail__track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/*
+ * THE PHONE: THE RAIL.
+ */
+@media (max-width: 719px) {
+  .dj-rail__track {
+    /*
+     * ONE CARD AT A TIME, SIDEWAYS.
+     *
+     * `grid-auto-flow: column` plus `grid-auto-columns` makes the
+     * cards flow along a row instead of down a column, and the track
+     * scrolls sideways.
+     *
+     * `overscroll-behavior-x: contain` is the CONTAINED rule: the
+     * reader swiping sideways inside the rail does not scroll the
+     * page, and the page swiping does not chain to the rail.
+     */
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    /*
+     * THE CARD'S WIDTH.
+     *
+     * `86%` was the wrong unit here. A percentage in `grid-auto-
+     * columns` resolves against the grid CONTAINER's content box --
+     * and in a scrolling grid the container's width is the SCROLL
+     * width, which grows as the cards are added. The card therefore
+     * resolved against a width that was itself derived from the card,
+     * and came out at 34px on a 390px phone.
+     *
+     * `min(86vw, 420px)` resolves against the VIEWPORT, which does
+     * not move. The card is now 86% of the screen, which is what a
+     * reader swiping through chapters expects: the next card is
+     * visible at the edge, so they know there is one.
+     */
+    grid-auto-columns: min(86vw, 420px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* The gutter so the last card is not flush against the edge. */
+    padding-inline-end: var(--space-4);
+  }
+
+  .dj-rail__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /*
+   * THE CARD IS ONE COLUMN, AND IT SNAPS.
+   *
+   * The map and the text are already stacked inside the card, so
+   * there is nothing to reset here -- the card is one column whether
+   * the phone is wide or narrow.
+   */
+  .djc {
+    scroll-snap-align: center;
+    min-width: 0;
+  }
+}
+
+/* ═══ The grouped bibliography ═══════════════════════════════════════ */
+
+.djb {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.djb__heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg, 1.15rem);
+}
+
+.djb__lede {
+  margin: 0 0 var(--space-4);
+  color: var(--ink-muted, var(--ink));
+  font-size: var(--text-sm, 0.9rem);
+}
+
+.djb__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.djb__group {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 4px);
+  padding: var(--space-3) var(--space-4);
+}
+
+.djb__summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.djb__groupcount {
+  font-weight: 400;
+  font-size: var(--text-sm, 0.9rem);
+  color: var(--ink-muted, var(--ink));
+}
+
+.djb__items {
+  margin: var(--space-3) 0 0;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.djb__item {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  /*
+   * THE HIGHLIGHT. It is a BACKGROUND, a RULE and a MARKER -- never
+   * colour alone, because the site's rule is that nothing is
+   * distinguished by colour on its own.
+   */
+  border-left: 3px solid transparent;
+  padding-left: var(--space-2);
+  transition: background-color 160ms ease;
+}
+
+.djb__item--highlighted,
+.djb__itemtarget--highlighted {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.djb__itemnumber {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted, var(--ink));
+  flex: 0 0 auto;
+}
+
+.djb__itembody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.djb__itemtarget:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.djb__itemtitle,
+.djb__itemauthors,
+.djb__itemlocator {
+  font-size: var(--text-sm, 0.9rem);
+  color: var(--ink-muted, var(--ink));
+}
+
+/*
+ * THE TITLE IS NOT TRUNCATED.
+ *
+ * The link was clipped with an ellipsis at a fixed width, and a
+ * source's name is the one thing in the bibliography a reader needs
+ * in full -- "L'Esp..." tells them nothing. The name wraps instead.
+ */
+.djb__itemlink,
+.djb__itemtext {
+  overflow-wrap: anywhere;
+}
+
+/* The inline citation link, next to a chapter's claim. */
+.djc__citation {
+  margin-right: var(--space-2);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.djc__citation:hover,
+.djc__citation:focus-visible {
+  text-decoration: underline;
 }
