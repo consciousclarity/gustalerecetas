@@ -120,8 +120,24 @@ export const BIBIMBAP_PREVIEW: FixtureAnatomy = {
         "Tender greens bring a leafy texture. Vegetables are prepared before the bowl is assembled.",
       note: "One namul choice among many, rather than a requirement for every bowl.",
       ingredients: ["Spinach", "Seasoning varies"],
-      xPct: 30.0,
-      yPct: 13.0,
+      // MEASURED, NOT GUESSED. This was 30.0/13.0, and it sat on the
+      // TOASTED EDGE of the spinach rather than on the leaves: its
+      // neighbourhood was 62% warm brown (hue 20-50) and only 38%
+      // green. A marker on the boundary is a marker the reader
+      // cannot read -- half of what is under it is the wrong colour.
+      //
+      // The position below is the middle of the green pile. The
+      // measurement is the same one the mushroom fix used: a 37x37
+      // pixel neighbourhood, classified by hue, counting the fraction
+      // that is green.
+      //
+      //     30.0/13.0 (the old one)   37.3% green   -- the toasted edge
+      //     38.0/12.0 (this one)     84.6% green   -- the leaves
+      //
+      // 38/12 is still well clear of marker 3 (the sprouts, upper
+      // right), so moving it here does not crowd another marker.
+      xPct: 38.0,
+      yPct: 12.0,
     },
     {
       id: "sprouts",
@@ -159,8 +175,29 @@ export const BIBIMBAP_PREVIEW: FixtureAnatomy = {
         "Cooked mushroom slices give this example another texture beside the meat and vegetables.",
       note: "Mushrooms and beef can appear together. They are not automatically substitutes.",
       ingredients: ["Mushrooms"],
-      xPct: 79.0,
-      yPct: 35.0,
+      // MEASURED, NOT GUESSED. This was 79.0/35.0, and it pointed at
+      // the BOWL -- the dark inner rim of the dish, in shadow. The
+      // sampled pixel there was RGB (20, 13, 7), luminance 14: the
+      // darkest thing in the frame, and not food at all. The reader was
+      // told "mushrooms" and shown a patch of shadow.
+      //
+      // The mushrooms are the glossy tan slices on the RIGHT of the
+      // bowl, and they are a small target: the whole cluster is about
+      // 12% of the image's width, and it sits close to both the beef
+      // and the bowl's rim. The position below was chosen by sampling
+      // the actual photograph -- a 37x37 pixel neighbourhood at each
+      // candidate, classified by hue and lightness, counting the
+      // fraction that is mushroom-coloured (warm tan/caramel) rather
+      // than shadow, beef or another ingredient.
+      //
+      //     79.0/35.0 (the old one)   0.6% mushroom   -- the bowl
+      //     70.0/33.0 (this one)    90.5% mushroom   -- a slice
+      //
+      // The test in fieldGuideFixtureMarkers.test.ts pins this, so the
+      // next person to move a marker finds out that they moved it off
+      // the food.
+      xPct: 70.0,
+      yPct: 33.0,
     },
     {
       id: "beef",

@@ -93,15 +93,68 @@ async function exists(path) {
   }
 }
 
+/**
+ * FETCH WITH RETRIES.
+ *
+ * The Google Fonts CSS API is a public endpoint and it occasionally
+ * refuses a connection -- `fetch failed`, with no status code at all,
+ * because the failure is in the socket rather than in the response.
+ *
+ * Without a retry, one such refusal ABORTS the whole font fetch. And
+ * the abort is silent in the worst way: the fonts already written
+ * stay on disk, so the next run finds them present and skips them,
+ * and the build proceeds with a PARTIAL set of fonts. The site then
+ * ships with the Latin faces and none of the CJK ones, and the
+ * missing faces are only noticed by a reader whose dish has a native
+ * name in that script.
+ *
+ * That is what happened locally on 2026-12-05: the fetch died on
+ * "Noto Sans", and the directory was left holding Noto Sans, Noto
+ * Serif, Noto Sans SC and Noto Sans JP -- and nothing for Thai,
+ * Korean, Traditional Chinese, Arabic or Devanagari.
+ *
+ * So: retry, and treat a family that could not be fetched as FATAL
+ * for that family but not for the run -- and say so loudly, because a
+ * build with four of nine font families is not a build that should
+ * pass quietly.
+ *
+ * The retry waits are deliberately short: these are sub-second
+ * failures, not rate limits, and a build must not hang on them.
+ *
+ * THE FETCH IS A PARAMETER so the retry can be PROVED without a
+ * network: `scripts/hermes/test-fetch-noto-fonts-retry.mjs` calls this
+ * function with a fake fetch that fails a set number of times and then
+ * succeeds, and asserts the retry did what it claims. Without the
+ * parameter the test could only inspect the source text, which proves
+ * nothing about the behaviour.
+ */
+async function fetchWithRetry(
+  url,
+  { attempts = 4, delayMs = 750, fetchImpl = fetch } = {},
+) {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      const res = await fetchImpl(url, { headers: { "User-Agent": UA } });
+      if (!res.ok) throw new Error(`${res.status} for ${url}`);
+      return res;
+    } catch (err) {
+      lastError = err;
+      if (attempt < attempts) {
+        await new Promise((r) => setTimeout(r, delayMs * attempt));
+      }
+    }
+  }
+  throw lastError;
+}
+
 async function fetchText(url) {
-  const res = await fetch(url, { headers: { "User-Agent": UA } });
-  if (!res.ok) throw new Error(`${res.status} for ${url}`);
+  const res = await fetchWithRetry(url);
   return res.text();
 }
 
 async function fetchBinary(url) {
-  const res = await fetch(url, { headers: { "User-Agent": UA } });
-  if (!res.ok) throw new Error(`${res.status} for ${url}`);
+  const res = await fetchWithRetry(url);
   return Buffer.from(await res.arrayBuffer());
 }
 
