@@ -114,6 +114,22 @@ async function startApi(
       res.end(JSON.stringify(body));
     };
 
+    // THE CONTENT VERSION.
+    //
+    // The fetcher's cache stamp carries it, and when it is UNKNOWN
+    // the cache MISSES -- "I do not know what changed" is not
+    // "nothing changed". So a stub that answers 404 here would make
+    // every cache test miss, and this suite is about the cache
+    // HITTING when nothing changed.
+    //
+    // The stub answers a STABLE version, so the cache hits. The
+    // version's MOVING is proved by
+    // `scripts/test-fetch-live-snapshot-content-version.mjs`.
+    if (url === "/api/content-version") {
+      send({ version: "the-shape-suite-version", parts: {}, timestamp: "" });
+      return;
+    }
+
     if (url === "/api/dishes") {
       send({
         dishes: [

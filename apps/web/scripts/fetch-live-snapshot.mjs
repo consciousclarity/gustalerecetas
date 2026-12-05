@@ -252,7 +252,8 @@ if (existsSync(CACHE) && !NO_CACHE) {
 // unknown version cannot vouch for a detail. The build then re-fetches
 // everything, which is the cost the `--no-cache` flag already pays.
 const cacheVersion = cache.contentVersion ?? null;
-const versionMatches = contentVersion !== null && cacheVersion === contentVersion;
+const versionMatches =
+  contentVersion !== null && cacheVersion === contentVersion;
 if (!versionMatches) {
   if (contentVersion === null) {
     log(

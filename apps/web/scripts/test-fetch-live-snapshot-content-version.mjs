@@ -55,10 +55,16 @@
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:http";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -129,7 +135,13 @@ function makeStub(root) {
       const updatedAt = readFileSync(updatedAtFile, "utf-8").trim();
       send(200, {
         dishes: [
-          { id: "d1", slug: "test-dish", name: "Test dish", status: "published", updatedAt },
+          {
+            id: "d1",
+            slug: "test-dish",
+            name: "Test dish",
+            status: "published",
+            updatedAt,
+          },
         ],
         total: 1,
       });
@@ -196,7 +208,12 @@ function makeStub(root) {
       return;
     }
     if (url.startsWith("/api/lineages")) {
-      send(200, { lineages: [], totalLineages: 0, regions: [], techniques: [] });
+      send(200, {
+        lineages: [],
+        totalLineages: 0,
+        regions: [],
+        techniques: [],
+      });
       return;
     }
     // ANY OTHER GET: an empty but SHAPED answer.
@@ -294,7 +311,9 @@ try {
     // The assertion is on the DELTA, which is the thing the cache
     // actually controls.
     if (stub.detailHits.length === 2) {
-      ok("an unchanged version HITS the cache (one probe per run, no extra fetch)");
+      ok(
+        "an unchanged version HITS the cache (one probe per run, no extra fetch)",
+      );
     } else {
       bad(
         "an unchanged version HITS the cache",
