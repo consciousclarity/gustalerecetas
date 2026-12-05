@@ -714,6 +714,30 @@ jobs:
       - name: The snapshot fetcher fails closed on a broken API
         run: node apps/web/scripts/test-fetch-live-snapshot-fail-closed.mjs
 
+      # THE FONT FETCH MUST NOT HALF-BUILD THE SITE.
+      #
+      # `scripts/fetch_noto_fonts.mjs` fetches the Noto families from
+      # Google Fonts at Docker BUILD time, and the Dockerfile caches the
+      # result in a layer. So a transient Google Fonts failure -- one
+      # family's CSS request failing -- used to abort the whole fetch,
+      # which is fine -- but the version before the fix aborted on the
+      # FIRST family and left the PREVIOUS families' output in place,
+      # which is not fine: the build shipped a site with SOME of its
+      # fonts and the missing ones 404'd.
+      #
+      # It did. The live site served `/fonts/noto/noto-sans-tc-400-59.woff2`
+      # as a 404 -- the Noto Sans TC family was missing entirely,
+      # because the deploy stopped before reaching it -- and the
+      # production build's font set was silently incomplete.
+      #
+      # The fix makes the fetch per-family and retryable. This test
+      # proves the retry is there, that it is BOUNDED, and that a fetch
+      # which never succeeds FAILS rather than passing quietly --
+      # because a font fetch that fails quietly is how the site ends
+      # up with no TC font and a green deploy.
+      - name: The font fetch retries, and fails loudly
+        run: node scripts/hermes/test-fetch-noto-fonts-retry.mjs
+
       # The DEPTH sections, and the depth route's failure mode.
       #
       # `/api/dishes/<slug>/depth` is the five depth sections: culture,
