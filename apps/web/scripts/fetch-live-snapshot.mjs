@@ -125,6 +125,65 @@ const CACHE = arg("cache", join(__dirname, ".live-snapshot-cache.json"));
 // for. It costs one full fetch (the same cost the shape-change
 // invalidation already accepts).
 const NO_CACHE = arg("no-cache", null) !== null;
+
+/**
+ * THE SITE'S CONTENT VERSION, as ONE opaque string.
+ *
+ * It is the API's answer to "what changed since last time", and it is
+ * the ONLY stamp that can see a DEPTH write.
+ *
+ * WHY THE DISH'S updatedAt IS NOT ENOUGH
+ * ---------------------------------------
+ *
+ * The cache's per-dish stamp is the dish's `updatedAt`. That moves
+ * when the dish ROW moves -- and a depth write does not move the dish
+ * row.
+ *
+ * The concrete case: the `bouillabaisse` bundle wrote 70 rows into
+ * the depth tables. The dish's `updatedAt` did not move, so the
+ * cache said "this dish has not changed" and kept serving the dish
+ * with `journey: { status: "gap", beats: 0 }`. The live page said
+ * "No dated history is available for bouillabaisse yet" while the API
+ * returned seven dated beats -- and the snapshot was the reason, not
+ * the API.
+ *
+ * The depth write is invisible to `updatedAt` by construction: the
+ * depth tables are separate tables with their own rows.
+ *
+ * WHAT THIS IS
+ * ------------
+ *
+ * `GET /api/content-version` hashes the CONTENT of the tables the
+ * pages render -- the depth tables, the dishes, the names, the
+ * ingredients. A count would not do: a count does not move when a
+ * row's text changes. A timestamp would not do either: most of those
+ * tables have no `updated_at` column at all.
+ *
+ * So it is a hash, and it is part of the cache's stamp.
+ *
+ * WHEN IT IS UNAVAILABLE
+ * ----------------------
+ *
+ * An API that predates the endpoint answers 404. Then the version is
+ * UNKNOWN, and the cache must MISS -- never silently serve the old
+ * detail on the strength of an unknown version. "I do not know what
+ * changed" is not "nothing changed".
+ */
+async function fetchContentVersion() {
+  try {
+    const body = await get("/api/content-version");
+    return body?.version ?? null;
+  } catch (err) {
+    // The version is unknown. The caller decides what to do with
+    // that, and it must be the CONSERVATIVE thing.
+    log(
+      `  the content version could not be read (${err.message}); the cache ` +
+        "will MISS rather than serve a detail it cannot vouch for",
+    );
+    return null;
+  }
+}
+
 const LIMIT = Number(arg("limit", "100"));
 const DISH_LIMIT = Number(arg("dishes", "0")); // 0 = every published dish
 
@@ -159,7 +218,18 @@ async function get(path, tries = 3) {
 // ...OR WHEN `--no-cache` IS PASSED. See the flag's comment above: the
 // stamp cannot see a VALUE-level change, and the caller has to be able
 // to say "the API's values moved; re-fetch everything".
-let cache = { dishes: {} };
+// THE CONTENT VERSION, read ONCE, before the cache is consulted.
+//
+// It is part of every dish's stamp, so a single read answers the
+// question for all 1,438 dishes.
+const contentVersion = await fetchContentVersion();
+log(
+  contentVersion
+    ? `  the content version: ${contentVersion.length} chars`
+    : "  the content version is UNKNOWN -- every cache entry will MISS",
+);
+
+let cache = { dishes: {}, contentVersion: null };
 if (existsSync(CACHE) && !NO_CACHE) {
   try {
     cache = JSON.parse(readFileSync(CACHE, "utf-8"));
@@ -169,6 +239,35 @@ if (existsSync(CACHE) && !NO_CACHE) {
   }
 } else if (NO_CACHE) {
   log("  --no-cache: ignoring the snapshot cache; re-fetching everything");
+}
+
+// THE CACHE'S OWN VERSION.
+//
+// The cache file records the content version it was written against.
+// When the version moves, every dish is re-fetched -- because the
+// version says the CONTENT moved, and the content is what the pages
+// render.
+//
+// When the version is UNKNOWN, the cache is NOT trusted at all: an
+// unknown version cannot vouch for a detail. The build then re-fetches
+// everything, which is the cost the `--no-cache` flag already pays.
+const cacheVersion = cache.contentVersion ?? null;
+const versionMatches =
+  contentVersion !== null && cacheVersion === contentVersion;
+if (!versionMatches) {
+  if (contentVersion === null) {
+    log(
+      "  the content version is unknown, so the cache cannot be trusted; " +
+        "re-fetching every dish",
+    );
+  } else if (cacheVersion === null) {
+    log(
+      "  the cache was written before the content version existed; " +
+        "re-fetching every dish",
+    );
+  } else {
+    log("  the content version moved; re-fetching every dish");
+  }
 }
 
 // ── a bounded-concurrency pool ─────────────────────────────────────────────
@@ -477,6 +576,13 @@ await pool(targets, CONCURRENCY, async (slug) => {
     cached.detail &&
     shape &&
     cachedShape === shape &&
+    // THE CONTENT VERSION MUST MATCH TOO.
+    //
+    // The dish's `updatedAt` cannot see a depth write. The bundle
+    // wrote 70 rows into the depth tables and the dish row did not
+    // move, so the cache served the dish with an empty journey. The
+    // content version IS the stamp that sees it.
+    versionMatches &&
     // A cache written when the probe did NOT succeed is not trusted.
     cached.probeOk !== false
   ) {
@@ -504,6 +610,10 @@ await pool(targets, CONCURRENCY, async (slug) => {
   details[slug] = merged;
   nextCache.dishes[slug] = { stamp, shape, probeOk, detail: merged };
 });
+
+// The cache file carries the content version it was written against,
+// so the NEXT build can tell whether the content moved since.
+nextCache.contentVersion = contentVersion;
 
 log(`  ${Object.keys(details).length} details`);
 

@@ -26,6 +26,7 @@ import {
 } from "../../lib/api";
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
 import type { DishDepthResponse } from "../../lib/dishDepth";
+import { ownLanguageName } from "../../lib/dishFacts";
 import { isGeoDomain } from "../../lib/domain";
 import { buildFindItNames } from "../../lib/fieldGuide";
 import {
@@ -438,10 +439,30 @@ const depthAnatomy =
  * what the copy control offers, because that is the name the
  * reader will have to say at the table.
  */
+/* THE DISH'S OWN NAME IN ITS OWN SCRIPT.
+ *
+ * "重庆火锅" for Chongqing hot pot. This is what the copy control
+ * offers, because that is the name a diner shows at the table -- at a
+ * table in Chongqing, "Chongqing hot pot" is not what anyone says.
+ *
+ * It comes from the SHARED helper, not from a second copy of the
+ * rules: the origin's language has to be established, and the name
+ * has to be shown to be a name at home rather than an exonym. Both
+ * of those decisions already exist, and a second copy of them would
+ * be a second answer to the same question.
+ */
+const findItOwnNativeName =
+  ownLanguageName(
+    data?.names ?? [],
+    data?.dish?.name ?? "",
+    data?.origin?.isoCode ?? null,
+  )?.name ?? null;
+
 const findItNames: DishFindItNameOption[] = buildFindItNames(
   data?.dish?.name ?? "",
   data?.names ?? [],
   data?.variants ?? [],
+  findItOwnNativeName,
 );
 
 /* THE TABLE QUESTIONS.
