@@ -512,7 +512,31 @@ const nextCache = { dishes: {} };
 const changed = [];
 
 await pool(targets, CONCURRENCY, async (slug) => {
-  const detail = await get(`/api/dishes/${encodeURIComponent(slug)}`);
+  // A FAILED DETAIL FETCH STOPS THE RUN, and says why.
+  //
+  // The proof is in docs/PROPOSAL-warm-cache-staleness.md: with a warm
+  // cache and a 500 on /api/dishes/:slug, the fetcher exited 0 and the
+  // snapshot carried the previous run's content.
+  //
+  // There is no cache now, so there is nothing to fall back to -- but
+  // the failure still has to be LOUD. A raw "HTTP 500 for
+  // /api/dishes/d2" does not say what the fetcher was doing or why it
+  // stopped, and an operator reading a failed build log should not
+  // have to work that out.
+  let detail;
+  try {
+    detail = await get(`/api/dishes/${encodeURIComponent(slug)}`);
+  } catch (err) {
+    throw new Error(
+      `[snapshot] the detail for "${slug}" failed: ${err.message}\n` +
+        `[snapshot] A dish with no detail is a page with no content, and the ` +
+        `page cannot tell "this dish has no detail" from "the fetch failed".\n` +
+        `[snapshot] Not falling back to stale content -- there is no cached ` +
+        `detail to fall back to, and serving the previous run's dish is how ` +
+        `a green deploy shipped the wrong content.`,
+      { cause: err },
+    );
+  }
 
   let journey;
   try {

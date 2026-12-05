@@ -262,7 +262,19 @@ export function localeUrlsForPath(
 export function siteOrigin(): string {
   const explicit = import.meta.env.PUBLIC_SITE_ORIGIN;
   if (explicit) return explicit;
-  const domain = import.meta.env.PUBLIC_DOMAIN ?? "recipes";
+  // The DEFAULT is the site that exists.
+  //
+  // This used to default to "recipes" -- the retired variant -- which
+  // was the worst kind of stale default: it did not break, because
+  // BOTH variants answer "https://gustale.com" further down. It just
+  // said the wrong thing, and the next person to read it would assume
+  // the recipes variant was still the default.
+  //
+  // `resolveGustaleDomain` already defaults unset -> geo, and this
+  // function's only use of the domain is to pick between "staging" and
+  // "gustale.com". So the honest default is the one the rest of the
+  // build uses.
+  const domain = import.meta.env.PUBLIC_DOMAIN ?? "geo";
   // The staging origin (WP-00b). A staging build is the SAME site on
   // its own host, with its own canonical URLs -- pointing them at
   // gustale.com would tell a crawler that the staging copy is the

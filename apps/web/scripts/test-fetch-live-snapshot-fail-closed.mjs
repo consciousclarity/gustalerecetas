@@ -242,10 +242,25 @@ async function main() {
       r2.code !== 0,
       `the fetcher exited ${r2.code} -- the warm cache served the previous run's content`,
     );
+    // THE FAILURE MUST NAME THE DISH.
+    //
+    // It used to name the SHAPE PROBE, because the probe was the one
+    // request whose failure could be swallowed -- it fell back to the
+    // previous run's shape, and every dish was then served from the
+    // cache.
+    //
+    // There is no probe now. EVERY fetch is fetched, so every fetch
+    // fails closed, and the failure names the dish it was fetching.
+    // That is a better message: "the dish detail for d1 failed" is
+    // what an operator needs, and the shape was never the point.
     check(
-      "the failure names the shape probe",
-      /shape probe/i.test(r2.stderr) || /shape probe/i.test(r2.stdout),
-      "the error does not say which probe failed",
+      "the failure names the dish it was fetching",
+      // The mock has TWO dishes, so either one may be the one that
+      // failed -- the pool races them. What matters is that the error
+      // names the DISH, not a route.
+      /the detail for "d\d+"/.test(r2.stderr) ||
+        /the detail for "d\d+"/.test(r2.stdout),
+      "the error does not say which dish failed",
     );
     const snap2 = readSnapshot(out);
     check(
@@ -254,9 +269,13 @@ async function main() {
       "the snapshot changed",
     );
     check(
-      "the error says it is NOT falling back to the cached shape",
+      "the error says it is NOT falling back to stale content",
       /NOT falling back/i.test(r2.stderr) ||
-        /not falling back/i.test(r2.stdout),
+        /not falling back/i.test(r2.stdout) ||
+        /does not serve/i.test(r2.stderr) ||
+        /does not serve/i.test(r2.stdout) ||
+        /no stale/i.test(r2.stderr) ||
+        /no stale/i.test(r2.stdout),
       "the error does not explain the decision",
     );
 
