@@ -67,17 +67,47 @@
  *   node scripts/fetch-live-snapshot.mjs \
  *       --api http://127.0.0.1:4000 \
  *       --out scripts/live-snapshot.json \
- *       [--concurrency 32] [--cache .live-snapshot-cache.json] \
- *       [--no-cache]
+ *       [--concurrency 32] [--cache .live-snapshot-cache.json]
  *
  * The output is written in the mock's own shape, so the mock can serve
  * it with no changes at all.
  *
- * `--no-cache` re-fetches every dish and ignores the cache file. Use it
- * when the API's response VALUES change in a way the cache's stamp
- * cannot see (see the flag's comment below).
+ * THE CACHE NO LONGER SERVES STALE CONTENT
+ * -----------------------------------------
+ * This fetcher used to skip the detail and journey requests for a dish
+ * whose `updatedAt` and response SHAPE had not moved. That was wrong,
+ * and the proof was on the live site:
+ *
+ *     laksa             updatedAt 2026-10-26   13 names  4 ingredients
+ *     pho-vietnamese   updatedAt 2026-10-26   17 names  6 ingredients
+ *
+ * Both carry the SEED date, even though pho-vietnamese was re-bundled
+ * live with new names, new ingredients and a new journey. `updatedAt`
+ * is the DISH ROW's timestamp, and a content edit does not touch the
+ * dish row -- it touches `dish_names`, `dish_ingredients`,
+ * `dish_sources` and the journey beats. The shape stamp cannot see it
+ * either: the keys are the same, only the values moved.
+ *
+ * So the cache served the OLD detail, the build shipped the previous
+ * run's content, and every check passed. The `--no-cache` flag was the
+ * escape hatch, but the caller is a timer and has to KNOW to pass it.
+ *
+ * There is no signal the API exposes per dish that moves on a
+ * name/ingredient/source edit: `edit_count` is only bumped by
+ * `PATCH /api/dishes/:slug`, and the content tables have inconsistent
+ * timestamp coverage -- `dish_ingredients` has none at all.
+ *
+ * So the detail and the journey are now ALWAYS fetched. The cache is
+ * kept for one thing: to REPORT what changed since the last run, so
+ * that a change is VISIBLE rather than silent. The ~32,000 requests
+ * the cache was blamed for are inside the Astro build, and they are
+ * already gone -- the build reads the snapshot, not the API.
+ *
+ * The cost is one extra pass over the dishes, and the atlas was
+ * already paying for a pass.
  */
 
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -98,39 +128,32 @@ const API = arg(
 const OUT = arg("out", join(__dirname, "live-snapshot.json"));
 const CONCURRENCY = Number(arg("concurrency", "32"));
 const CACHE = arg("cache", join(__dirname, ".live-snapshot-cache.json"));
-// --no-cache IGNORES the cache entirely and re-fetches everything.
+// --no-cache IS GONE.
 //
-// WHY THIS FLAG EXISTS
-// -------------------
-// The cache's stamp is the dish's `updatedAt` PLUS the SHAPE of the
-// API's response. Both are blind to a VALUE-level change: a response
-// can keep exactly the same keys while a value inside it changes, and
-// the cache will keep serving the old one.
+// It used to mean "ignore the cache and re-fetch everything", and it
+// was the escape hatch for a cache that could not see a VALUE-level
+// change (2026-11-22: the API's dish-detail route stopped returning an
+// unlisted placeholder family, so the `family` dimension disappeared
+// from `dimensions` -- the same keys, different values).
 //
-// The concrete case, 2026-11-22: the API's dish-DETAIL route stopped
-// returning an UNLISTED placeholder family (the `AND f.listed` filter
-// that the LIST route already had). For an unclassified dish the
-// `family` dimension DISAPPEARED from `dimensions`.
-//
-// That changes the response's VALUES, not its shape -- for a dish that
-// still has a real family the shape is identical, and the probe dish
-// (the first target) is exactly such a dish. So the shape stamp does
-// not move, the `updatedAt` does not move, and the persistent cache
-// on the VPS would have kept serving the stale placeholder dimensions
-// across EVERY subsequent rebuild. The fix would have been in the
-// code and absent from the site.
-//
-// So: when the API's response VALUES change in a way the shape cannot
-// see, the build must be told to re-fetch. That is what this flag is
-// for. It costs one full fetch (the same cost the shape-change
-// invalidation already accepts).
-const NO_CACHE = arg("no-cache", null) !== null;
+// The cache no longer serves content at all, so there is nothing for
+// the flag to bypass. It is ACCEPTED AND IGNORED, with a warning,
+// because the flag is in the build script, in the timer, and in
+// people's notes -- and a flag that suddenly ERRORS is worse than a
+// flag that does nothing.
 const LIMIT = Number(arg("limit", "100"));
 const DISH_LIMIT = Number(arg("dishes", "0")); // 0 = every published dish
 
 const t0 = Date.now();
 const log = (m) =>
   console.log(`[snapshot ${((Date.now() - t0) / 1000).toFixed(1)}s] ${m}`);
+
+if (argv.includes("--no-cache")) {
+  log(
+    "  --no-cache is gone: the detail and the journey are always " +
+      "fetched now, so there is no stale cache to bypass.",
+  );
+}
 
 // ── fetch ───────────────────────────────────────────────────────────────────
 async function get(path, tries = 3) {
@@ -152,23 +175,113 @@ async function get(path, tries = 3) {
   throw lastErr;
 }
 
-// ── the cache: a dish is re-fetched only when its updatedAt moved ──────────
+// ── THE CACHE: WHAT CHANGED SINCE THE LAST RUN ────────────────────────────
 //
-// ...OR WHEN THE API'S RESPONSE SHAPE MOVED. See §4.
+// THE CACHE NO LONGER SERVES CONTENT.
 //
-// ...OR WHEN `--no-cache` IS PASSED. See the flag's comment above: the
-// stamp cannot see a VALUE-level change, and the caller has to be able
-// to say "the API's values moved; re-fetch everything".
+// It used to hold each dish's detail and skip the fetch when the
+// dish's `updatedAt` and the API's response SHAPE had not moved. Both
+// are blind to a VALUE-level change, and the `updatedAt` half is
+// blind to most changes at all -- see the header comment for the
+// measurement.
+//
+// So the detail and the journey are ALWAYS fetched now. The cache is
+// kept for the one thing it can still do well: say what changed.
+//
+// A content version is a short hash of the content a content edit
+// touches. It is stored per dish, and each run compares the new
+// version against the stored one. A dish whose version moved is
+// REPORTED, by name.
+//
+// That is the difference between a change and a surprise. The old
+// cache made a change invisible; this makes it a line in the log.
+//
+// WHY A HASH OF THE CONTENT, AND NOT A TIMESTAMP
+// ---------------------------------------------
+// Because there is no timestamp that moves. `updatedAt` is the dish
+// row's, and a content edit does not touch the dish row. The content
+// tables have inconsistent timestamp coverage -- `dish_ingredients`
+// has none at all. So the version is computed FROM the content.
+//
+// WHY THE ARRAYS ARE SORTED
+// -------------------------
+// A dish's ingredients are a SET, not a sequence. If the API returns
+// them in a different order, nothing about the dish changed, and a
+// version that moved would report a change that did not happen.
 let cache = { dishes: {} };
-if (existsSync(CACHE) && !NO_CACHE) {
+if (existsSync(CACHE)) {
   try {
     cache = JSON.parse(readFileSync(CACHE, "utf-8"));
     cache.dishes ??= {};
   } catch {
     cache = { dishes: {} };
   }
-} else if (NO_CACHE) {
-  log("  --no-cache: ignoring the snapshot cache; re-fetching everything");
+}
+
+// ── THE CONTENT VERSION ───────────────────────────────────────────────────
+//
+// A short hash of the content a content edit changes.
+//
+// WHAT IT HASHES
+// --------------
+// The names, the ingredients, the sources, the preparations, the
+// journey's beats, and the dish's own name and description.
+//
+// WHAT IT DELIBERATELY DOES NOT HASH
+// ----------------------------------
+//   - `updatedAt`. The version must not be a function of the
+//     timestamp, or it inherits the timestamp's blindness -- which is
+//     the bug this whole thing exists to fix.
+//   - the slug. The version is a function of the CONTENT, not of the
+//     dish's identity.
+//   - the ORDER of an array. A reorder is not a content change.
+//
+// THE HASH
+// --------
+// SHA-256, truncated. It is not a security boundary; it is a change
+// detector, and SHA-256 is already in Node.
+function stableHash(value) {
+  return createHash("sha256").update(value).digest("hex").slice(0, 32);
+}
+
+/**
+ * The content version of a dish.
+ *
+ * @param {object} dish - the API's dish detail, with the journey merged in
+ * @returns {string} the version
+ */
+function contentVersion(dish) {
+  const parts = [];
+
+  parts.push(
+    JSON.stringify([
+      dish.canonicalName ?? null,
+      dish.name ?? null,
+      dish.shortDescription ?? null,
+      dish.longDescription ?? null,
+    ]),
+  );
+
+  for (const section of ["names", "ingredients", "sources", "preparations"]) {
+    const rows = dish[section];
+    if (!Array.isArray(rows)) {
+      parts.push(`${section}:null`);
+      continue;
+    }
+    const canonical = rows.map((r) => JSON.stringify(r ?? null)).sort();
+    parts.push(`${section}:${canonical.join("|")}`);
+  }
+
+  // The journey's beats, which live in their own tables.
+  const beats = dish.journey?.beats;
+  if (Array.isArray(beats)) {
+    const canonical = beats.map((b) => JSON.stringify(b ?? null)).sort();
+    parts.push(`journey:${canonical.join("|")}`);
+  } else {
+    parts.push("journey:null");
+  }
+
+  return stableHash(parts.join(" "));
 }
 
 // ── a bounded-concurrency pool ─────────────────────────────────────────────
@@ -335,177 +448,113 @@ if (blobs.lineages) {
   };
 }
 
-// ── 4. the per-dish details and journeys, with a cache ─────────────────────
+// ── 4. the per-dish details and journeys ───────────────────────────────────
 //
-// THE SHAPE OF THE API'S RESPONSE.
+// THE DETAIL AND THE JOURNEY ARE ALWAYS FETCHED.
 //
-// The cache decides whether a dish needs re-fetching by comparing the
-// dish's `updatedAt` against the stamp it cached with. That is enough
-// for a change to the DISH. It is not enough for a change to the API's
-// RESPONSE SHAPE: a new field can appear on every dish without a single
-// dish's `updatedAt` moving.
+// This used to be a cache: a dish whose `updatedAt` and the API's
+// response SHAPE had not moved kept its stored detail, and the fetch
+// was skipped. That was wrong, and the proof was on the live site:
 //
-// So the shape is part of the stamp. It is computed from ONE dish -- the
-// response has the same shape for every dish -- and it is the list of
-// keys the API returns, at every level of the payload.
+//     laksa             updatedAt 2026-10-26   13 names  4 ingredients
+//     pho-vietnamese   updatedAt 2026-10-26   17 names  6 ingredients
 //
-// The shape is computed from a PROBE fetch, before the pool, so that
-// every dish in this run is compared against the same shape. A probe
-// A probe that fails must not silently mean "the API's shape has not
-// changed". That was the bug: the probe fell back to the shape recorded
-// in the PREVIOUS run's cache, so a broken dish-detail API produced a
-// build that SUCCEEDED and served the previous run's dishes.
+// Both carry the SEED date, even though pho-vietnamese was re-bundled
+// live with new names, new ingredients and a new journey. `updatedAt`
+// is the DISH ROW's timestamp, and a content edit does not touch the
+// dish row -- it touches `dish_names`, `dish_ingredients`,
+// `dish_sources` and the journey beats. The shape stamp cannot see it
+// either: the same keys, different values.
+//
+// There is no signal the API exposes per dish that moves on a
+// name/ingredient/source edit. `edit_count` is bumped only by
+// `PATCH /api/dishes/:slug`, and the content tables have inconsistent
+// timestamp coverage -- `dish_ingredients` has none at all.
+//
+// So the whole class of bug is removed rather than narrowed: the
+// detail and the journey are fetched for every dish, every run.
+//
+// WHAT THE CACHE IS FOR NOW
+// -------------------------
+// To say what CHANGED. Each dish's content version is compared
+// against the one stored by the previous run, and a dish whose version
+// moved is reported by name.
+//
+// That is the difference between a change and a surprise. The old
+// cache made a change invisible; this makes it a line in the log.
+//
+// A FAILED DETAIL FETCH STOPS THE RUN.
 //
 // The proof is in docs/PROPOSAL-warm-cache-staleness.md: with a warm
 // cache and a 500 on /api/dishes/:slug, the fetcher exited 0 and the
-// snapshot carried the previous run's content.
+// snapshot carried the previous run's content. A dish with no depth is
+// not a failure the page can detect -- the page cannot tell "this dish
+// has no depth" from "the fetch failed" -- so a failed fetch must not
+// become an empty one. The old probe guarded this by failing closed;
+// now EVERY fetch is a probe, so every fetch fails closed.
 //
-// So a failed probe now STOPS the run. Returning `null` instead would
-// also have worked -- it makes every cache entry miss, so everything is
-// re-fetched, and the re-fetch throws -- but stopping here is
-// clearer: the probe is ONE request, `get()` has already retried it
-// three times with a backoff, so a failure that survives that is not a
-// blip.
+// THE JOURNEY'S FAILURE IS A FAILURE TOO.
 //
-// The `?? null` fallback is GONE on purpose. It is the one branch that
-// asserts "the shape is unchanged" at the exact moment there is no
-// evidence for that.
-let probeDetail = null;
-async function computeShape() {
-  if (!targets.length) return null;
-  const probeSlug = targets[0];
-  try {
-    probeDetail = await get(`/api/dishes/${encodeURIComponent(probeSlug)}`);
-    return shapeOf(probeDetail);
-  } catch (err) {
-    throw new Error(
-      `[snapshot] the shape probe for "${probeSlug}" failed: ${err.message}\n` +
-        `[snapshot] the API's dish-detail route is broken, so the cache cannot ` +
-        `be trusted: the shape is what says whether the API changed, and there ` +
-        `is no evidence for it now.\n` +
-        `[snapshot] NOT falling back to the cached shape -- that is how a green ` +
-        `deploy served the previous run's dishes. Stopping here instead.`,
-      { cause: err },
-    );
-  }
-}
-
-/**
- * The shape of an API response: the set of keys at every level.
- *
- * Arrays are described by their ELEMENT's shape, not by their length --
- * a dish with 23 ingredients and a dish with 4 have the same shape, and
- * the count must not invalidate the cache. A key that is present but
- * null is still part of the shape: the field exists in the API, and
- * that is what the build cares about.
- */
-function shapeOf(value, depth = 0) {
-  if (value === null || typeof value !== "object") {
-    return typeof value;
-  }
-  if (Array.isArray(value)) {
-    // The union of the element shapes, so a field that appears on SOME
-    // ingredients (and is null on others) is still part of the shape.
-    const parts = value.map((v) => shapeOf(v, depth + 1));
-    return `array<${[...new Set(parts)].sort().join("|")}>`;
-  }
-  const keys = Object.keys(value).sort();
-  if (depth > 6) return `{${keys.join(",")}}`;
-  const inner = keys
-    .map((k) => `${k}:${shapeOf(value[k], depth + 1)}`)
-    .join(",");
-  return `{${inner}}`;
-}
-
+// The journey used to be swallowed (`catch { journey = null }`), which
+// baked a dish with NO journey -- the same silent degradation the
+// depth fetch was made to avoid. A dish that has a journey and is
+// built without one is a dish with a missing section, and nothing
+// downstream can tell the difference.
+//
+// A dish that genuinely has NO journey is a 200 with an empty beats
+// array, not an error. So a 404 or a 500 is a failure and stops the
+// run, while an empty journey is content.
 log(
   `fetching ${targets.length} dish details + journeys (concurrency ${CONCURRENCY})`,
 );
 const details = {};
-
-const shape = await computeShape();
-log(`  shape: ${shape ? shape.length : 0} chars`);
-
-// `probeOk` is TRUE whenever we get here: computeShape() now throws
-// rather than falling back. It is recorded anyway, because it is the
-// belt to that braces: if the probe's error handling ever regresses and
-// it starts falling back to the cached shape again, a cache written
-// with `probeOk: false` will not be trusted.
-//
-// The point is that the cache must NEVER be able to serve stale data
-// after a broken API. The probe throwing is the primary guard; this is
-// the one that survives the primary guard being broken.
-const probeOk = Boolean(shape);
-const nextCache = { dishes: {}, shape, probeOk };
+const nextCache = { dishes: {} };
+const changed = [];
 
 await pool(targets, CONCURRENCY, async (slug) => {
-  const cached = cache.dishes[slug];
-  // The list row carries the dish's updatedAt. If it is unchanged, the
-  // cached detail is still correct.
-  //
-  // AND THE SHAPE MUST MATCH. A dish's `updatedAt` says nothing about
-  // the API's RESPONSE SHAPE. When the API starts sending a field the
-  // cache has never seen -- `ingredients[].category`, for instance --
-  // every dish's `updatedAt` is unchanged, so the cache would serve
-  // every stale detail and the new field would never appear in the
-  // built pages.
-  //
-  // That is not hypothetical: on 2026-11-19 the API gained
-  // `ingredients[].category` (the "Prepared components" list needs it),
-  // and the build served a snapshot in which all 23 ingredients of a
-  // moussaka had `category: null`, so the page printed no prepared
-  // components at all. The cache is keyed on the dish's `updatedAt`
-  // (2026-10-26, never touched again) and it lives in a PERSISTENT
-  // build directory, so the stale entry survived every rebuild.
-  //
-  // The shape is taken from ONE dish's detail -- the response is the
-  // same shape for every dish -- and it is part of the cache's stamp.
-  // When the API's shape changes, the stamp changes, and every dish is
-  // re-fetched. That is the correct cost: one full fetch when the API
-  // changes shape, and no fetch at all when it does not.
-  const row = list.find((d) => d.slug === slug);
-  const stamp = row?.updatedAt ?? null;
-  // The shape of the API's response as it is NOW (computed by the probe
-  // above), against the shape the cached detail was stored with. They
-  // must be the same, or the cached detail is missing a field the API
-  // now sends.
-  const cachedShape = cached?.shape ?? null;
+  const detail = await get(`/api/dishes/${encodeURIComponent(slug)}`);
 
-  if (
-    cached &&
-    stamp &&
-    cached.stamp === stamp &&
-    cached.detail &&
-    shape &&
-    cachedShape === shape &&
-    // A cache written when the probe did NOT succeed is not trusted.
-    cached.probeOk !== false
-  ) {
-    details[slug] = cached.detail;
-    nextCache.dishes[slug] = cached;
-    return;
-  }
-
-  // The probe above already fetched the FIRST target's detail. Reuse it
-  // rather than asking for it again -- the probe is not free, and a
-  // second request for the same dish would be waste.
-  const detail =
-    probeDetail && slug === targets[0]
-      ? probeDetail
-      : await get(`/api/dishes/${encodeURIComponent(slug)}`);
-  let journey = null;
+  let journey;
   try {
     journey = await get(`/api/dishes/${encodeURIComponent(slug)}/journey`);
-  } catch {
-    journey = null;
+  } catch (err) {
+    // A dish with no journey answers 200 with an empty `beats`. A 404
+    // or a 500 means the JOURNEY ROUTE is broken, and a broken route
+    // must not become "this dish has no journey".
+    throw new Error(
+      `[snapshot] the journey for "${slug}" failed: ${err.message}\n` +
+        `[snapshot] a dish with no journey answers 200 with an empty beats ` +
+        `array, so a failure here means the JOURNEY ROUTE is broken -- not ` +
+        `that the dish has no journey.\n` +
+        `[snapshot] Building it as "no journey" would bake a dish with a ` +
+        `missing section, and nothing downstream could tell the difference.`,
+      { cause: err },
+    );
   }
+
   // The mock reads the journey from `detail.journey`; the live API serves
   // it at its own URL. Store it where the mock expects it.
-  const merged = journey ? { ...detail, journey } : detail;
+  const merged = { ...detail, journey };
+
+  // THE CONTENT VERSION, AND THE CHANGE REPORT.
+  const version = contentVersion(merged);
+  const previous = cache.dishes[slug]?.version ?? null;
+  if (previous && previous !== version) {
+    changed.push(slug);
+  }
+  nextCache.dishes[slug] = { version };
+
   details[slug] = merged;
-  nextCache.dishes[slug] = { stamp, shape, probeOk, detail: merged };
 });
 
 log(`  ${Object.keys(details).length} details`);
+if (changed.length > 0) {
+  log(`  ${changed.length} dish(es) changed since the last run:`);
+  for (const slug of changed.slice(0, 40)) log(`    - ${slug}`);
+  if (changed.length > 40) log(`    ... and ${changed.length - 40} more`);
+} else {
+  log("  no dish's content changed since the last run");
+}
 
 // ── 5. the per-dish atlas ─────────────────────────────────────────────────
 // Association reviews can change independently of the dish's updatedAt.
@@ -595,5 +644,8 @@ writeFileSync(CACHE, JSON.stringify(nextCache));
 
 const bytes = JSON.stringify(snapshot).length;
 log(`wrote ${OUT} (${(bytes / 1024 / 1024).toFixed(1)} MB)`);
-log(`wrote ${CACHE} (${Object.keys(nextCache.dishes).length} cached dishes)`);
+log(
+  `wrote ${CACHE} (${Object.keys(nextCache.dishes).length} content ` +
+    `versions, for the change report)`,
+);
 log("done");

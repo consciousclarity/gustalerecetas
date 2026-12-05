@@ -1,8 +1,47 @@
-# Warm-cache staleness — the proposal
+# Warm-cache staleness — the proposal, and how it was closed
 
-**Status: a proposal. Nothing is built.** This is the analysis and the
-recommended fix, for Alejandro to accept, amend or reject before any code
-is written.
+**Status: BUILT. 2026-12-05.** The analysis below is kept as written,
+because the reasoning is what the fix rests on. What changed is the
+fix, and it is a bigger one than the one proposed here.
+
+**What was proposed here:** widen the cache's stamp — make the shape
+probe fail closed, make the blob endpoints fail the build, add a health
+signal. The cache would still SERVE content.
+
+**What was built instead:** the cache no longer serves content at all.
+The detail and the journey are fetched for every dish on every run. The
+cache is kept for one thing: to REPORT which dishes changed since the
+last run.
+
+**Why the proposed fix was not enough:** the stamp was widened in the
+right places, but the stamp was never the real problem. The stamp was
+the dish's `updatedAt` — the DISH ROW's timestamp — and a content edit
+does not touch the dish row. It touches `dish_names`,
+`dish_ingredients`, `dish_sources` and the journey beats. So:
+
+    laksa             updatedAt 2026-10-26   13 names  4 ingredients
+    pho-vietnamese   updatedAt 2026-10-26   17 names  6 ingredients
+
+Both carry the SEED date, even though pho-vietnamese was re-bundled
+live with new names, new ingredients and a new journey.
+
+There is no signal the API exposes per dish that moves on a
+name/ingredient/source edit. `edit_count` is bumped only by
+`PATCH /api/dishes/:slug`, and the content tables have inconsistent
+timestamp coverage — `dish_ingredients` has none at all. So no stamp
+built from timestamps can work, and a content hash in the fetcher cannot
+work either, because the cache-hit path returns BEFORE the detail is
+fetched — the fetch the cache exists to avoid.
+
+The only way to see a value-level change is to fetch the value. So the
+fetch happens, always, and the cache reports instead of serves.
+
+**What is proved:** `scripts/hermes/test-fetch-live-snapshot-content-version.mjs`
+(22 checks). It asserts that the fetcher has no branch that serves a
+cached detail, that the shape stamp is gone, that a failed journey
+fetch STOPS the run, and that the content version moves on a changed
+name, ingredient, source, journey beat or description — and does NOT
+move on a reorder, nor on `updatedAt` alone.
 
 ---
 

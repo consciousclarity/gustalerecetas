@@ -282,18 +282,27 @@ fetch_snapshot() {
   # The fetcher is a plain node script; it needs no install because it
   # uses only node built-ins (fetch, fs).
   #
-  # GUSTALE_SNAPSHOT_NO_CACHE=1 re-fetches every dish, ignoring the
-  # snapshot cache. The cache's stamp is the dish's `updatedAt` plus the
-  # SHAPE of the API's response, and neither can see a VALUE-level
-  # change. So when the API's values change in a way the shape cannot
-  # see -- the 2026-11-22 case being the dish-DETAIL route dropping an
-  # UNLISTED placeholder family -- the build MUST be told, or the
-  # persistent cache on the VPS keeps serving the stale values across
-  # every rebuild and the fix never reaches the site.
+  # GUSTALE_SNAPSHOT_NO_CACHE IS NO LONGER NEEDED.
+  #
+  # It used to re-fetch every dish, ignoring the snapshot cache. That
+  # was the escape hatch for a cache that could not see a VALUE-level
+  # change: the cache's stamp was the dish's `updatedAt` plus the SHAPE
+  # of the API's response, and neither could see a value move -- the
+  # 2026-11-22 case being the dish-DETAIL route dropping an UNLISTED
+  # placeholder family.
+  #
+  # The fetcher no longer serves content from a cache at all. The
+  # detail and the journey are fetched for every dish on every run, and
+  # the cache is kept only to REPORT which dishes changed. So there is
+  # nothing left to bypass, and the flag is accepted and ignored.
+  #
+  # It is kept here because it is in the build script, in the timer and
+  # in people's notes -- and a flag that suddenly ERRORS is worse than
+  # a flag that does nothing.
   local snapshot_cache_args=()
   if [ "${GUSTALE_SNAPSHOT_NO_CACHE:-0}" = "1" ]; then
-    echo "  GUSTALE_SNAPSHOT_NO_CACHE=1 -- re-fetching every dish"
-    snapshot_cache_args=(--no-cache)
+    echo "  GUSTALE_SNAPSHOT_NO_CACHE=1 is no longer needed: every dish is re-fetched now."
+    echo "  (the flag is accepted and ignored; the fetcher warns about it)"
   fi
   # The fetcher's output is TEED TO A FILE, not just the console.
   #

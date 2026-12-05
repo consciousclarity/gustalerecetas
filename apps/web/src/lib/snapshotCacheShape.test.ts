@@ -8,17 +8,18 @@ import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 /**
- * THE SNAPSHOT CACHE MUST NOT OUTLIVE THE API'S SCHEMA.
+ * THE SNAPSHOT MUST NEVER SERVE A STALE DISH.
  *
  * WHY THIS TEST EXISTS
  * --------------------
- * `apps/web/scripts/fetch-live-snapshot.mjs` caches each dish's detail
- * and decides whether to re-fetch it by comparing the dish's
- * `updatedAt` against the stamp it cached with.
+ * `apps/web/scripts/fetch-live-snapshot.mjs` used to cache each dish's
+ * detail and decide whether to re-fetch it by comparing the dish's
+ * `updatedAt` against the stamp it cached with, PLUS the SHAPE of the
+ * API's response.
  *
- * That is enough for a change to the DISH. It is NOT enough for a
- * change to the API's RESPONSE SHAPE: a new field can appear on every
- * dish without a single dish's `updatedAt` moving.
+ * That was enough for a change to the DISH ROW. It was not enough for
+ * a change to the API's RESPONSE SHAPE, and it was not enough at all
+ * for a change to the CONTENT.
  *
  * WHAT WENT WRONG ON 2026-11-19
  * -----------------------------
@@ -36,15 +37,36 @@ import { fileURLToPath } from "node:url";
  * while the API -- queried directly -- returned the category
  * correctly. The deployed page had 23 ingredients and 0 categories.
  *
+ * WHAT WENT WRONG AGAIN, LATER, AND WORSE
+ * ----------------------------------------
+ * Widening the stamp fixed THAT case, because a new field changes the
+ * shape. It did not fix the case that matters more: a VALUE moving
+ * inside a field that already existed.
+ *
+ * `updatedAt` is the DISH ROW's timestamp, and a content edit does not
+ * touch the dish row -- it touches `dish_names`, `dish_ingredients`,
+ * `dish_sources` and the journey beats. Measured on the live API,
+ * 2026-12-05:
+ *
+ *     laksa             updatedAt 2026-10-26   13 names  4 ingredients
+ *     pho-vietnamese   updatedAt 2026-10-26   17 names  6 ingredients
+ *
+ * Both carry the SEED date, even though pho-vietnamese was re-bundled
+ * live with new names, new ingredients and a new journey. So the cache
+ * said "unchanged", served the old detail, and the build shipped the
+ * previous run's content -- with every check passing.
+ *
  * THE FIX
  * -------
- * The shape of the API's response is part of the cache's stamp. It is
- * computed from ONE dish (the response has the same shape for every
- * dish) and compared against the shape the cached detail was stored
- * with. When they differ, every dish is re-fetched.
+ * The cache no longer SERVES content. The detail and the journey are
+ * fetched for every dish on every run, and the cache is kept only to
+ * REPORT which dishes changed since the last run.
  *
- * One full re-fetch when the API's shape changes is the right cost.
- * The alternative is a page that silently loses a field.
+ * So the class of bug is closed rather than narrowed, and THIS file
+ * now proves it. The old assertions -- "the cache records the shape",
+ * "the second run serves the dish from the CACHE" -- are gone,
+ * because the behaviour they described is the behaviour that was
+ * wrong.
  */
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -66,6 +88,7 @@ interface Detail {
 
 interface ServerState {
   detailRequests: number;
+  journeyRequests: number;
 }
 
 interface ServerHandle {
@@ -80,21 +103,29 @@ interface ServerHandle {
  * `withCategory` is the switch that models the API's SHAPE: when it is
  * false, the ingredients carry no `category` field at all -- which is
  * exactly what the API returned before PR #271.
+ *
+ * `ingredientName` is the switch that models a VALUE moving: the
+ * ingredient is named differently on the second run, with the dish's
+ * `updatedAt` UNCHANGED -- which is exactly what a content edit does.
  */
 async function startApi(
-  opts: { withCategory: boolean; ingredientCount?: number } = {
-    withCategory: true,
-  },
+  opts: {
+    withCategory?: boolean;
+    ingredientCount?: number;
+    ingredientName?: string;
+  } = {},
 ): Promise<ServerHandle> {
+  const withCategory = opts.withCategory ?? true;
   const ingredientCount = opts.ingredientCount ?? 4;
-  const state: ServerState = { detailRequests: 0 };
+  const ingredientName = opts.ingredientName ?? "ingredient";
+  const state: ServerState = { detailRequests: 0, journeyRequests: 0 };
 
   const dish = (slug: string): Detail => {
     const ingredients: Ingredient[] = [];
     for (let i = 0; i < ingredientCount; i++) {
-      const base = { slug: `ing-${i}`, name: `ingredient ${i}` };
+      const base = { slug: `ing-${i}`, name: `${ingredientName} ${i}` };
       ingredients.push(
-        opts.withCategory
+        withCategory
           ? { ...base, category: i === 0 ? "savoury-sauces" : null }
           : (base as Ingredient),
       );
@@ -133,6 +164,12 @@ async function startApi(
     if (url === "/api/dishes/moussaka-greek") {
       state.detailRequests++;
       send(dish("moussaka-greek"));
+      return;
+    }
+
+    if (url === "/api/dishes/moussaka-greek/journey") {
+      state.journeyRequests++;
+      send({ slug: "moussaka-greek", status: "published", beats: [] });
       return;
     }
 
@@ -244,11 +281,10 @@ interface Snapshot {
 }
 
 interface Cache {
-  shape?: string;
-  dishes: Record<string, { stamp: string; shape?: string; detail: Detail }>;
+  dishes: Record<string, { version?: string; detail?: Detail }>;
 }
 
-describe("the snapshot cache and the API's response shape", () => {
+describe("the snapshot fetches every dish, every run", () => {
   let dir: string;
 
   before(() => {
@@ -259,23 +295,39 @@ describe("the snapshot cache and the API's response shape", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  it("records the API's response shape in the cache", async () => {
+  it("fetches the dish's detail, and the journey, on EVERY run", async () => {
     const api = await startApi({ withCategory: true });
     try {
       const out = join(dir, "s1.json");
       const cacheFile = join(dir, "c1.json");
-      const result = await runFetch(api.port, out, cacheFile);
-      assert.equal(result.code, 0, result.stderr);
 
-      const cache: Cache = JSON.parse(readFileSync(cacheFile, "utf-8"));
-      const shape = cache.shape;
-      assert.ok(
-        typeof shape === "string" && shape.length > 0,
-        "the cache must record the API's response shape",
+      const first = await runFetch(api.port, out, cacheFile);
+      assert.equal(first.code, 0, first.stderr);
+      assert.equal(
+        api.state.detailRequests,
+        1,
+        "the first run fetches the dish",
       );
-      assert.ok(
-        shape.includes("category"),
-        `the shape must include the category field, got: ${shape}`,
+      assert.equal(
+        api.state.journeyRequests,
+        1,
+        "the first run fetches the journey",
+      );
+
+      // The SECOND run, against the SAME API, must fetch the dish
+      // AGAIN. There is no cache hit: the cache does not serve
+      // content, and a value-level change cannot be seen by a stamp.
+      const second = await runFetch(api.port, out, cacheFile);
+      assert.equal(second.code, 0, second.stderr);
+      assert.equal(
+        api.state.detailRequests,
+        2,
+        "the second run must fetch the dish again -- the cache does not serve content",
+      );
+      assert.equal(
+        api.state.journeyRequests,
+        2,
+        "the second run must fetch the journey again",
       );
 
       const snapshot: Snapshot = JSON.parse(readFileSync(out, "utf-8"));
@@ -291,7 +343,7 @@ describe("the snapshot cache and the API's response shape", () => {
     }
   });
 
-  it("REUSES the cache when the API's shape has not changed", async () => {
+  it("does NOT serve the dish from the cache, even when the cache holds one", async () => {
     const api = await startApi({ withCategory: true });
     try {
       const out = join(dir, "s2.json");
@@ -299,76 +351,134 @@ describe("the snapshot cache and the API's response shape", () => {
 
       const first = await runFetch(api.port, out, cacheFile);
       assert.equal(first.code, 0, first.stderr);
-      const afterFirst = api.state.detailRequests;
 
-      // A SECOND run against an API of the SAME shape must not re-fetch
-      // the dish. The shape probe costs exactly one request.
+      // THE CACHED DETAIL IS RENAMED, so a fetcher that served from the
+      // cache would put "the CACHED moussaka" into the snapshot.
+      //
+      // This is the proof that the value came from the API and not
+      // from the cache. A request COUNT would not be a proof: a count
+      // of one is satisfied by two different behaviours, and only one
+      // of them is a cache hit.
+      const cache: Cache = JSON.parse(readFileSync(cacheFile, "utf-8"));
+      cache.dishes["moussaka-greek"] = {
+        ...cache.dishes["moussaka-greek"],
+        detail: {
+          slug: "moussaka-greek",
+          name: "the CACHED moussaka",
+          updatedAt: "2026-10-26T00:00:00.000Z",
+          ingredients: [
+            { slug: "ing-0", name: "CACHED ingredient 0", category: null },
+          ],
+        },
+      };
+      writeFileSync(cacheFile, JSON.stringify(cache));
+
       const second = await runFetch(api.port, out, cacheFile);
       assert.equal(second.code, 0, second.stderr);
-      assert.equal(
-        api.state.detailRequests - afterFirst,
-        1,
-        "only the shape probe may hit the API when the shape is unchanged",
-      );
-
-      // THE REQUEST COUNT ALONE IS NOT THE PROOF.
-      //
-      // A count of one is satisfied by two different behaviours:
-      //
-      //   a) the worker served the dish from the CACHE, which is what
-      //      this test is for; and
-      //   b) the worker served the dish from the probe's fresh payload,
-      //      and the count is one because the probe response was
-      //      reused for the dish instead of being fetched twice.
-      //
-      // (b) also makes exactly one detail request, and (b) is NOT a
-      // cache hit: the whole point of the cache is to serve the OLD
-      // detail without asking the API for a new one.
-      //
-      // So the cached detail is RENAMED after the first run, and the
-      // snapshot must carry the renamed value. If the second run
-      // fetched fresh, the snapshot would carry the server's name.
-      const cached: Cache = JSON.parse(readFileSync(cacheFile, "utf-8"));
-      cached.dishes["moussaka-greek"].detail.name = "the CACHED moussaka";
-      writeFileSync(cacheFile, JSON.stringify(cached));
-
-      const third = await runFetch(api.port, out, cacheFile);
-      assert.equal(third.code, 0, third.stderr);
 
       const snapshot: Snapshot = JSON.parse(readFileSync(out, "utf-8"));
       assert.equal(
         snapshot.details["moussaka-greek"].name,
-        "the CACHED moussaka",
-        "the second run must serve the dish from the CACHE, not from a fresh fetch",
+        "the moussaka-greek",
+        "the snapshot must carry the FETCHED name, not the cached one",
+      );
+      assert.equal(
+        snapshot.details["moussaka-greek"].ingredients[0].name,
+        "ingredient 0",
+        "the snapshot must carry the FETCHED ingredient, not the cached one",
       );
     } finally {
       await api.close();
     }
   });
 
-  it("INVALIDATES the cache when the API's shape changes", async () => {
+  it("sees a VALUE-level change, with the dish's updatedAt UNCHANGED", async () => {
+    const out = join(dir, "s3.json");
+    const cacheFile = join(dir, "c3.json");
+
+    // First run: the ingredient is called "ingredient".
+    const first = await startApi({
+      withCategory: true,
+      ingredientName: "ingredient",
+    });
+    try {
+      const result = await runFetch(first.port, out, cacheFile);
+      assert.equal(result.code, 0, result.stderr);
+    } finally {
+      await first.close();
+    }
+
+    // Second run: the ingredient is RENAMED, and the dish's
+    // `updatedAt` is EXACTLY the same -- because a content edit does
+    // not touch the dish row.
+    const second = await startApi({
+      withCategory: true,
+      ingredientName: "RENAMED ingredient",
+    });
+    try {
+      const result = await runFetch(second.port, out, cacheFile);
+      assert.equal(result.code, 0, result.stderr);
+
+      const snapshot: Snapshot = JSON.parse(readFileSync(out, "utf-8"));
+      assert.equal(
+        snapshot.details["moussaka-greek"].ingredients[0].name,
+        "RENAMED ingredient 0",
+        "the snapshot must carry the NEW value -- a stamp on updatedAt could not see this",
+      );
+
+      // AND THE CHANGE IS REPORTED, by name.
+      assert.match(
+        result.stdout,
+        /moussaka-greek/,
+        "the changed dish must be named in the log",
+      );
+      assert.match(
+        result.stdout,
+        /changed since the last run/i,
+        "the log must say that a dish changed",
+      );
+    } finally {
+      await second.close();
+    }
+  });
+
+  it("reports NO change when nothing changed", async () => {
     const api = await startApi({ withCategory: true });
     try {
-      const out = join(dir, "s3.json");
-      const cacheFile = join(dir, "c3.json");
+      const out = join(dir, "s4.json");
+      const cacheFile = join(dir, "c4.json");
 
       const first = await runFetch(api.port, out, cacheFile);
       assert.equal(first.code, 0, first.stderr);
-      const afterFirst = api.state.detailRequests;
+
+      const second = await runFetch(api.port, out, cacheFile);
+      assert.equal(second.code, 0, second.stderr);
+      assert.match(
+        second.stdout,
+        /no dish's content changed since the last run/i,
+        "an unchanged run must say so, so the report is trustworthy",
+      );
+    } finally {
+      await api.close();
+    }
+  });
+
+  it("carries the NEW shape when the API's shape changes", async () => {
+    const api = await startApi({ withCategory: true });
+    try {
+      const out = join(dir, "s5.json");
+      const cacheFile = join(dir, "c5.json");
+
+      const first = await runFetch(api.port, out, cacheFile);
+      assert.equal(first.code, 0, first.stderr);
 
       // Now the API changes shape: it stops sending `category`. The
       // dish's `updatedAt` has NOT moved -- this is the exact condition
       // that let the stale cache survive on the VPS.
-      api.state.detailRequests = 0;
       const changed = await startApi({ withCategory: false });
       try {
         const second = await runFetch(changed.port, out, cacheFile);
         assert.equal(second.code, 0, second.stderr);
-        assert.equal(
-          changed.state.detailRequests,
-          1,
-          "the dish must be re-fetched: the probe IS the dish's fetch",
-        );
 
         const snapshot: Snapshot = JSON.parse(readFileSync(out, "utf-8"));
         const moussaka = snapshot.details["moussaka-greek"];
@@ -380,29 +490,28 @@ describe("the snapshot cache and the API's response shape", () => {
       } finally {
         await changed.close();
       }
-      assert.equal(afterFirst, 1, "the first run fetched the dish once");
     } finally {
       await api.close();
     }
   });
 
-  it("INVALIDATES a cache written before the shape was known", async () => {
+  it("does not trust a cache written before the shape was known", async () => {
     const api = await startApi({ withCategory: true });
     try {
-      const out = join(dir, "s4.json");
-      const cacheFile = join(dir, "c4.json");
+      const out = join(dir, "s6.json");
+      const cacheFile = join(dir, "c6.json");
 
-      // A cache written by the OLD code: no `shape` anywhere.
+      // A cache written by the OLD code: a `stamp` and a `detail`, and
+      // no `version`.
       const cache: Cache = {
         dishes: {
           "moussaka-greek": {
-            stamp: "2026-10-26T00:00:00.000Z",
             detail: {
               slug: "moussaka-greek",
-              name: "moussaka",
+              name: "the CACHED moussaka",
               updatedAt: "2026-10-26T00:00:00.000Z",
               ingredients: [
-                { slug: "ing-0", name: "ingredient 0", category: null },
+                { slug: "ing-0", name: "CACHED ingredient 0", category: null },
               ],
             },
           },
@@ -417,33 +526,47 @@ describe("the snapshot cache and the API's response shape", () => {
       assert.equal(
         snapshot.details["moussaka-greek"].ingredients[0].category,
         "savoury-sauces",
-        "a cache with no recorded shape must be re-fetched, not trusted",
+        "an old cache must not be trusted for content",
+      );
+      assert.equal(
+        snapshot.details["moussaka-greek"].name,
+        "the moussaka-greek",
+        "an old cache must not be trusted for content",
       );
     } finally {
       await api.close();
     }
   });
 
-  it("describes the RESPONSE, not the dish: the ingredient COUNT does not change the shape", async () => {
+  it("gives two dishes with DIFFERENT ingredients different versions", async () => {
+    // The old shape stamp described the RESPONSE -- the set of keys --
+    // so a dish with 4 ingredients and one with 23 had the same shape.
+    // That was the right idea for a shape and the WRONG idea for a
+    // content version: 4 ingredients and 23 ingredients ARE different
+    // content, and a version that did not move would report a change
+    // that did not happen.
+    //
+    // So the version moves. What must NOT move is the version of a
+    // dish whose content did not change -- which is the next test.
     const few = await startApi({ withCategory: true, ingredientCount: 4 });
     const many = await startApi({ withCategory: true, ingredientCount: 23 });
     try {
-      const outA = join(dir, "s5a.json");
-      const outB = join(dir, "s5b.json");
-      const cacheA = join(dir, "c5a.json");
-      const cacheB = join(dir, "c5b.json");
+      const outA = join(dir, "s7a.json");
+      const outB = join(dir, "s7b.json");
+      const cacheA = join(dir, "c7a.json");
+      const cacheB = join(dir, "c7b.json");
 
       const a = await runFetch(few.port, outA, cacheA);
       const b = await runFetch(many.port, outB, cacheB);
       assert.equal(a.code, 0, a.stderr);
       assert.equal(b.code, 0, b.stderr);
 
-      const shapeA: Cache = JSON.parse(readFileSync(cacheA, "utf-8"));
-      const shapeB: Cache = JSON.parse(readFileSync(cacheB, "utf-8"));
-      assert.equal(
-        shapeA.shape,
-        shapeB.shape,
-        "a dish with 4 ingredients and one with 23 have the SAME shape",
+      const fewCache: Cache = JSON.parse(readFileSync(cacheA, "utf-8"));
+      const manyCache: Cache = JSON.parse(readFileSync(cacheB, "utf-8"));
+      assert.notEqual(
+        fewCache.dishes["moussaka-greek"].version,
+        manyCache.dishes["moussaka-greek"].version,
+        "4 ingredients and 23 ingredients are different CONTENT",
       );
     } finally {
       await few.close();
