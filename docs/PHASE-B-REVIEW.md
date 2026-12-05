@@ -76,6 +76,60 @@ default:
 ArrowUp and ArrowDown fall through to `null`, which leaves them to the
 page.
 
+
+## Finding 4 — the map's scale bar was unreadable on a phone
+
+**Medium.** The journey maps put the scale bar at MapLibre's
+`"bottom-left"` — which is where the attribution lives. On a wide map
+the two sit side by side. At 390px the map frame is 335px wide and the
+compact attribution is 283px of it, so the attribution covered 49px of
+the 80px scale bar: the reader saw `00 km`, not `100 km`.
+
+**Fixed.** The scale bar goes in MapLibre's **bottom-left slot** — which
+is *empty*, because MapLibre puts the attribution in the bottom-*right*
+— and the CSS raises it clear of the attribution.
+
+Two things about that fix were only discoverable by measuring:
+
+- **The obvious alternative was worse.** Moving the scale bar to the
+  map's top-left (and then its top-right) put it **under the sticky
+  section nav**, which at 320px, 390px and 768px hangs over the map's
+  top edge across its whole width. Every DOM measurement said the
+  control was visible and un-clipped. Only the screenshot showed it,
+  and `document.elementFromPoint` at the control's centre named the
+  culprit.
+- **The map on a phone had to get taller.** At `3 / 2` the 320px map
+  was 183px tall, which cannot hold the nav's overlap, the scale bar
+  and the attribution at once. It is `4 / 3` now — 206px.
+
+Two CSS details that each silently did nothing until measured:
+
+- MapLibre's own rule sets **both** `top` and `bottom` on the control
+  container, so overriding `bottom` alone leaves the container
+  stretched. `top: auto` is not optional.
+- MapLibre's rule has **one** class and is loaded later, so a
+  one-class rule here loses the cascade. It needs two.
+
+**The check that proves it** is
+`scripts/hermes/check-map-control-overlap.mjs`. It checks the scale bar
+against the attribution, against the sticky nav, and against the *pixel
+at its own centre* — so a control that is positioned correctly but
+painted over is a failure. It also fails if it judges nothing, so it
+cannot pass by checking nothing. Reverting the fix makes it fail with
+23 errors, so it has teeth.
+
+## Finding 5 — the dish name read as a lowercase word in a sentence
+
+**Low.** The gap state said *"No historical journey is available for
+moussaka yet"* — a lowercase word in the middle of an English
+sentence.
+
+**Fixed, narrowly.** The stored name is left alone: 548 published
+dishes have a lowercase name and most of those are right (`agnolotti`,
+`appam`), and capitalising them would change how the dish is named
+everywhere to fix one sentence. Only the *sentence* capitalises the
+first letter, via `dishNameInProse()`.
+
 ## Checks with no findings
 
 The rail's position/clamping logic and the bibliography's
@@ -90,3 +144,16 @@ No React state-update loop, no per-render effect resubscription, and no
 `lazy()` inside `Suspense` differing between the server and the initial
 client render. No missing card key, and no duplicate journey endpoint or
 table in the reviewed diff.
+
+## The final state
+
+| Check | Result |
+| --- | --- |
+| axe gate | 0 violations, 11 pages x 2 viewports |
+| Phase B gate | 47/47 |
+| web tests | 700 pass, 0 fail |
+| typecheck | 0 errors |
+| Lint + typecheck job | every step passes |
+
+The five screenshots under `docs/field-guide-phase-b-screenshots/` are
+regenerated from this build.
