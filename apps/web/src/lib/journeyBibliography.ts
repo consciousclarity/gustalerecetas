@@ -359,6 +359,18 @@ export function stripCaptureKey(text: string | null | undefined): string {
  */
 const BOLD_SOURCE = "\\*\\*([^*]+)\\*\\*";
 const ITALIC_SOURCE = "(?<!\\*)\\*([^*\\r\\n]+)\\*(?!\\*)";
+/**
+ * A BARE CAPTURE KEY INSIDE A SENTENCE.
+ *
+ * The bracketed form ("[s09-cng-lanyong]") is a key with a boundary.
+ * This one is the key on its own inside prose, which is how a locator
+ * names the sources that corroborate it.
+ *
+ * The key is a lowercase slug of words and digits: "s" or "src",
+ * then two digits, then hyphen-separated words.
+ */
+const BARE_CAPTURE_KEY = /\b(?:s|src)\d{2}-[a-z0-9]+(?:-[a-z0-9]+)+\b/g;
+
 const CODE_SOURCE = "`([^`]+)`";
 
 export function plainLocator(text: string | null | undefined): string {
@@ -368,11 +380,76 @@ export function plainLocator(text: string | null | undefined): string {
   const code = new RegExp(CODE_SOURCE, "g");
   // The captured text is what replaces the markers.
   const REPLACEMENT = "$1";
-  return text
-    .replace(bold, REPLACEMENT)
-    .replace(italic, REPLACEMENT)
-    .replace(code, REPLACEMENT)
-    .trim();
+  return (
+    text
+      .replace(bold, REPLACEMENT)
+      .replace(italic, REPLACEMENT)
+      .replace(code, REPLACEMENT)
+      /*
+       * THE BARE CAPTURE KEYS INSIDE A LOCATOR.
+       *
+       * A locator is a pointer into a source, and it sometimes NAMES
+       * the other sources that corroborate it. The live Chongqing
+       * locator reads:
+       *
+       *   "pp.63-65, citing the 1949 primary record. Corroborated by
+       *    s09-cng-lanyong and, for the wharf labour,
+       *    s23-technium-wan-dechsubha p.713."
+       *
+       * Those are capture keys -- the site's internal names for the
+       * other sources. They say NOTHING to a reader, who has no way to
+       * look them up, and they are the kind of thing that makes a
+       * citation look broken rather than careful.
+       *
+       * So a BARE key is removed, with the punctuation around it tidied
+       * so the sentence still reads.
+       */
+      .replace(BARE_CAPTURE_KEY, "")
+      /*
+       * TIDY THE SENTENCE THE KEY WAS IN.
+       *
+       * Removing a key from the middle of a sentence leaves the
+       * connective with nothing to connect: "Corroborated by s09 and,
+       * for the wharf labour, s23 p.713" becomes "Corroborated by and,
+       * for the wharf labour, p.713", which reads as a mistake.
+       *
+       * So the connective that had only the key as its object goes
+       * too, and the sentence is left as what it actually is: a
+       * statement about the primary record, with the corroborating
+       * sources named in the bibliography rather than in a locator a
+       * reader cannot follow.
+       */
+      .replace(
+        /\b(?:corroborated|supported|confirmed|corroborating)\s+by\s*(?:and\s*)?(?=[,.;]|$)/gi,
+        "",
+      )
+      /*
+       * AND THE COMMA THE CONNECTIVE LEFT BEHIND.
+       *
+       * "... the 1949 primary record. Corroborated by s09 and, for
+       * the wharf labour, s23 p.713." loses its connective and leaves
+       * "record., for the wharf labour, p.713." -- a full stop followed
+       * by a comma, which is not a sentence.
+       *
+       * So a full stop that is now followed by a comma becomes a
+       * comma, and the fragment it headed is dropped with it.
+       */
+      /*
+       * THE WHITESPACE FIRST.
+       *
+       * Removing the key leaves a space where it was, so the
+       * connective goes as "... by  and, ..." -- a space, the
+       * connective, then the comma. The punctuation rule below
+       * needs the comma ADJACENT to the full stop to see the
+       * damage, so the spaces are tidied first.
+       */
+      .replace(/\s+([,.;:])/g, "$1")
+      .replace(/[ \t]{2,}/g, " ")
+      .replace(/\.(?=,[^,]*?[,.;])/g, "")
+      .replace(/,\s*,\s*/g, ", ")
+      .replace(/\^,\s*/g, "")
+      .trim()
+  );
 }
 
 /**

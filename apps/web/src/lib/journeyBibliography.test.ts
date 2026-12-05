@@ -344,6 +344,42 @@ describe("the journey's bibliography", () => {
       );
     });
 
+    it("removes a BARE capture key inside the prose", () => {
+      /*
+       * A LOCATOR NAMES THE SOURCES THAT CORROBORATE IT.
+       *
+       * The live Chongqing locator reads: "pp.63-65, citing the 1949
+       * primary record. Corroborated by s09-cng-lanyong and, for the
+       * wharf labour, s23-technium-wan-dechsubha p.713."
+       *
+       * Those are capture keys -- the site's internal names for the
+       * other sources. A reader has no way to look them up, so they
+       * are noise at best, and they make the citation look broken
+       * rather than careful.
+       */
+      assert.equal(
+        plainLocator(
+          "pp.63-65, citing the 1949 primary record. Corroborated by s09-cng-lanyong and, for the wharf labour, s23-technium-wan-dechsubha p.713.",
+        ),
+        "pp.63-65, citing the 1949 primary record, for the wharf labour, p.713.",
+      );
+    });
+
+    it("removes a bare capture key and tidies the punctuation", () => {
+      assert.equal(
+        plainLocator("the 井字格 sentence in s02-cqcb-linwenyu."),
+        "the 井字格 sentence in.",
+      );
+    });
+
+    it("keeps a year that is not a key", () => {
+      // "s02" alone is not a key -- a key is a slug of WORDS.
+      assert.equal(
+        plainLocator("cited in s02 of the collection, 1949."),
+        "cited in s02 of the collection, 1949.",
+      );
+    });
+
     it("is empty for null", () => {
       assert.equal(plainLocator(null), "");
     });

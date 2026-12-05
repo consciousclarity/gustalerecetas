@@ -31,6 +31,7 @@ import type { DishDepthResponse } from "../../lib/dishDepth";
 import { ownLanguageName } from "../../lib/dishFacts";
 import { isGeoDomain } from "../../lib/domain";
 import { buildFindItNames } from "../../lib/fieldGuide";
+import { plainLocator, stripCaptureKey } from "../../lib/journeyBibliography";
 import { visibleBeats } from "../../lib/journeyVisibility";
 import {
   dishUrl,
@@ -322,6 +323,50 @@ let relations: RelatedDish[] | null = null;
  * the research that the failed fetch could not possibly support.
  */
 let journeyStatus: "history" | "gap" | "unavailable" = "unavailable";
+
+/**
+ * THE BEATS AS THE READER'S ISLAND GETS THEM.
+ *
+ * The capture key is the site's internal name for a source. It is
+ * useful to the site and it says NOTHING to a reader, so it is taken
+ * out HERE, at the boundary, rather than at each place that prints a
+ * source.
+ *
+ * Two reasons this is the right place:
+ *
+ * 1. The island's props are serialised into the page as JSON, so a
+ *    key that was only hidden at the point of printing would still be
+ *    in the page source. Cleaning it here means it is nowhere.
+ *
+ * 2. There is ONE rule, not one rule per rendering site. A source
+ *    that is clean in the bibliography and dirty in the card is a
+ *    source that leaks in one of the two places -- and that is exactly
+ *    the bug this fixes.
+ *
+ * The LOCATOR keeps its words. Only the key goes: a locator is a
+ * pointer into a source, and a quotation is not ours to edit.
+ */
+function beatsForTheReader(beats: JourneyBeat[]): JourneyBeat[] {
+  return beats.map((beat) => {
+    const source = beat.source;
+    const locator = plainLocator(beat.locator);
+    const citationText = stripCaptureKey(source?.citationText);
+    const title = stripCaptureKey(source?.title);
+    return {
+      ...beat,
+      ...(locator ? { locator } : {}),
+      ...(source
+        ? {
+            source: {
+              ...source,
+              ...(citationText ? { citationText } : {}),
+              ...(title ? { title } : {}),
+            },
+          }
+        : {}),
+    };
+  });
+}
 // How many journey chapters exist but are not published (GUS-243). The
 // legacy-chapter filter withholds a beat with no located, non-Wikipedia
 // source. The count lets the History section say "this history is still
@@ -1021,7 +1066,7 @@ const servedEnglish =
             <div class="wrap">
               <DishJourneyIsland
                 dishName={data.dish.name}
-                beats={visibleJourneyBeats}
+                beats={beatsForTheReader(visibleJourneyBeats)}
                 movements={journeyMovements}
                 lineages={journeyLineages}
                 status={journeyStatus}
@@ -1039,7 +1084,7 @@ const servedEnglish =
               ingredients={data.ingredients}
               sources={data.sources}
               recipes={hubRecipesForThisDish}
-              journeyBeats={journeyBeats}
+              journeyBeats={beatsForTheReader(journeyBeats)}
               journeyMovements={journeyMovements}
               journeyLineages={journeyLineages}
               journeyStatus={journeyStatus}

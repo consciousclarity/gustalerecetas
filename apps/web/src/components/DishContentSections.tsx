@@ -41,6 +41,7 @@ import type { RelationLike } from "../lib/dishConnections";
 import { allColumns, buildConnectionColumns } from "../lib/dishConnections";
 import type { DishDepthResponse } from "../lib/dishDepth";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
+import { stripCaptureKey } from "../lib/journeyBibliography";
 import { visibleBeats } from "../lib/journeyVisibility";
 import { preparedComponents } from "../lib/preparedComponents";
 import type { RecipeSummary } from "../lib/recipes";
@@ -508,8 +509,24 @@ export function DishContentSections({
                   <span className="src__tier">
                     {sourceTierWords(s.sourceClass)}
                   </span>
+                  {/*
+                   * THE SOURCE'S NAME.
+                   *
+                   * The title is preferred, then the citation text.
+                   *
+                   * Whichever is used, the CAPTURE KEY is taken out
+                   * first: it is the site's internal name for the
+                   * source, it says nothing to a reader, and on the
+                   * live Chongqing dish the citation text CARRIES IT
+                   * -- so it was being printed.
+                   *
+                   * The title is null for those sources, which is
+                   * exactly why the citation text was reached at all.
+                   */}
                   <span className="src__title">
-                    {s.title ?? s.citationText ?? s.sourceType}
+                    {stripCaptureKey(s.title) ||
+                      stripCaptureKey(s.citationText) ||
+                      s.sourceType}
                   </span>
                   {s.url && (
                     <a className="src__link" href={s.url}>

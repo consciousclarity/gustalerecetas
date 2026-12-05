@@ -98,7 +98,29 @@ async function waitForJourney(page) {
       () => {
         const marker = document.querySelector(".jmc__marker");
         const canvas = document.querySelector(".jmc__canvas canvas");
-        return marker !== null && canvas !== null;
+        if (marker === null || canvas === null) return false;
+        /*
+         * AND THE MARKER MUST BE INSIDE ITS FRAME.
+         *
+         * Waiting only for the marker's EXISTENCE was not enough: the
+         * element exists before the map has laid it out, and the
+         * check that follows measures its position. So the wait is for
+         * the thing the check actually measures.
+         *
+         * Without this the gate was flaky -- 43/43, then 42/43, then
+         * 43/43 -- and a gate that is sometimes wrong is not a gate.
+         */
+        const frame = document.querySelector(".jmc__frame");
+        if (!frame) return false;
+        const f = frame.getBoundingClientRect();
+        const r = marker.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return false;
+        return (
+          r.top >= f.top - 1 &&
+          r.bottom <= f.bottom + 1 &&
+          r.left >= f.left - 1 &&
+          r.right <= f.right + 1
+        );
       },
       { timeout: 25000 },
     )
@@ -172,20 +194,32 @@ async function openPage(context, path, width, height) {
   const leaks = await page.evaluate(() => {
     const section = document.querySelector(".dj") ?? document.body;
     const text = section.innerText ?? "";
-    // A capture key: a bracketed slug of lowercase words and digits.
+    // A capture key in brackets: "[s09-cng-lanyong]".
     const key = /\[[a-z0-9]+(?:-[a-z0-9]+){2,}\]/;
+    /*
+     * A BARE capture key inside a sentence: "Corroborated by
+     * s09-cng-lanyong". This is the deeper leak, and it is the one the
+     * live Chongqing locator carries.
+     */
+    const bare = /\b(?:s|src)\d{2}-[a-z0-9]+(?:-[a-z0-9]+)+\b/;
     // Raw Markdown emphasis that reached the screen.
     const markdown = /\*\*[^*]+\*\*/;
     return {
       key: key.test(text),
+      bare: bare.test(text),
       markdown: markdown.test(text),
-      sample: (text.match(key) ?? [""])[0],
+      sample: (text.match(key) ?? text.match(bare) ?? [""])[0],
     };
   });
   check(
     "no capture key reaches the reader",
     leaks.key === false,
     leaks.sample ? `found ${leaks.sample}` : "clean",
+  );
+  check(
+    "no BARE capture key reaches the reader",
+    leaks.bare === false,
+    leaks.bare ? `found ${leaks.sample}` : "clean",
   );
   check(
     "no raw Markdown emphasis reaches the reader",
