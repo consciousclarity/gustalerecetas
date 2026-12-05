@@ -153,6 +153,25 @@ export function JourneyMapCard({
         const instance = new maplibregl.Map({
           container,
           style: vectorTilesUsable ? CARTO_VECTOR_STYLE_URL : rasterOnlyStyle(),
+          /*
+           * KEEP THE DRAWING BUFFER.
+           *
+           * Without this the drawing buffer is CLEARED once the browser
+           * has composited it, and anything that reads the canvas
+           * afterwards -- a screenshot, a `toDataURL`, a print -- gets
+           * an empty canvas. The map is drawn and correct; it is only
+           * the COPY that is blank.
+           *
+           * This is not a screenshot-only concern: it is also what
+           * lets the site's own visual checks read a pixel out of the
+           * map to tell a painted map from an unpainted one.
+           *
+           * It is `canvasContextAttributes`, not a top-level option:
+           * MapLibre passes the object straight to `getContext`.
+           */
+          canvasContextAttributes: {
+            preserveDrawingBuffer: true,
+          },
           center: frame.center,
           zoom: frame.zoom,
           minZoom: 0.5,
@@ -178,6 +197,70 @@ export function JourneyMapCard({
         });
         map = instance;
 
+        /*
+         * THE CANVAS NEEDS A NAME OF ITS OWN.
+         *
+         * MapLibre gives its canvas `role="region"` and
+         * `aria-label="Map"`. On a page with SEVEN of them, that is
+         * seven landmarks called the same thing -- and axe calls that
+         * `landmark-unique`, which is a real failure: a screen reader
+         * offers the reader seven identical entries in the landmark
+         * list and no way to tell them apart.
+         *
+         * So each canvas is named for the chapter it draws. The name
+         * is the chapter's own place and date, which is what the
+         * reader would call it: "Map of Marseille, 1785".
+         *
+         * The canvas is set, not the container, because the canvas is
+         * what MapLibre made the region.
+         */
+        const canvas = instance.getCanvas();
+        if (canvas) {
+          canvas.setAttribute(
+            "aria-label",
+            `Map of ${beat.placeName}, ${beat.dateLabel ?? beat.yearApprox ?? "undated"}`,
+          );
+        }
+
+        /*
+         * THE SCALE BAR GOES IN THE BOTTOM-LEFT SLOT.
+         *
+         * IT USED TO BE AT "bottom-left", which is where MapLibre puts
+         * the attribution. On a WIDE map the two sit side by side and
+         * do not touch -- the scale bar is 80px wide and the
+         * attribution starts after it.
+         *
+         * On a PHONE they do not fit. At 390px the map frame is 335px
+         * wide, the compact attribution is 283px of it, and the two
+         * overlap by 50 pixels -- the attribution covers the right
+         * half of the scale bar, so "100 km" reads as "00 km" and the
+         * reader cannot see the scale at all.
+         *
+         * AND NOT AT THE TOP, WHERE IT LOOKED OBVIOUS.
+         *
+         * The obvious fix -- "top-left", then "top-right" -- was
+         * wrong both times, for a reason that only a screenshot could
+         * show. The dish page's SECTION NAV is `position: sticky`
+         * with a `z-index` of 20, and at 320px, 390px and 768px it
+         * hangs OVER the top of the map across its whole width: the
+         * nav's bottom edge is at row 122 and the map frame starts at
+         * row 76. So a scale bar at the map's top sat UNDER the nav,
+         * and the reader could not see it at all -- while every DOM
+         * measurement said it was visible and un-clipped.
+         *
+         * SO IT GOES BACK TO "bottom-left" -- THE SLOT, NOT THE
+         * POSITION.
+         *
+         * MapLibre puts the ATTRIBUTION in the bottom-right. Its
+         * bottom-left slot is EMPTY (it measures 0x0 on every width),
+         * because nothing is in it. The scale bar goes in that slot,
+         * and the CSS raises it clear of the attribution.
+         *
+         * Measured, not assumed (scripts/hermes/check-map-control-overlap.mjs):
+         * at 390px the attribution overlap was 49x22px. It is now
+         * zero, at every width -- and the check also proves the scale
+         * bar is actually PAINTED, not just positioned.
+         */
         instance.addControl(
           new maplibregl.ScaleControl({ unit: "metric" }),
           "bottom-left",

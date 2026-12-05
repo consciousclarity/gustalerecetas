@@ -32,11 +32,16 @@
  * data the build already fetched.
  */
 
-import type { DishJourneyBeat, DishJourneyMovement } from "../lib/api";
+import type {
+  DishJourneyBeat,
+  DishJourneyLineage,
+  DishJourneyMovement,
+} from "../lib/api";
 import type { RelationLike } from "../lib/dishConnections";
 import { allColumns, buildConnectionColumns } from "../lib/dishConnections";
 import type { DishDepthResponse } from "../lib/dishDepth";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
+import { stripCaptureKey } from "../lib/journeyBibliography";
 import { visibleBeats } from "../lib/journeyVisibility";
 import { preparedComponents } from "../lib/preparedComponents";
 import type { RecipeSummary } from "../lib/recipes";
@@ -64,6 +69,15 @@ export interface DishContentSectionsProps {
   recipes?: RecipeSummary[];
   journeyBeats?: DishJourneyBeat[];
   journeyMovements?: DishJourneyMovement[];
+  /**
+   * The lineage records the journey's map cards link to.
+   *
+   * They are the dish's REAL, published lineage entities, and they
+   * belong immediately after the journey's maps -- the blueprint asks
+   * for "real, linked Gustale lineage and family records" below the
+   * cards.
+   */
+  journeyLineages?: DishJourneyLineage[];
   /** The journey's state: `history`, `gap` or `unavailable`. */
   journeyStatus?: "history" | "gap" | "unavailable";
   /**
@@ -97,6 +111,25 @@ export interface DishContentSectionsProps {
    * values, never components.
    */
   depth?: DishDepthResponse | null;
+  /**
+   * WHETHER THE JOURNEY IS PRESENTED AS MAP CARDS.
+   *
+   * It is a BOOLEAN, not an element, because the cards have to
+   * hydrate and a static React tree cannot hold a hydrating island.
+   *
+   * The History section is therefore rendered by the Astro page as its
+   * OWN island -- `DishJourneyIsland` -- and this component renders
+   * only the sections around it. This component's claim list is the
+   * FALLBACK: it renders when the journey island is not mounted, so
+   * the section is never empty.
+   *
+   * The boundary between Astro and React carries values, never
+   * components. That is not a style preference: `renderToStaticMarkup`
+   * cannot serialise a React element passed in as a prop, and the
+   * page fails to render with "Objects are not valid as a React
+   * child".
+   */
+  journeyAsCards?: boolean;
 }
 
 export function DishContentSections({
@@ -107,10 +140,13 @@ export function DishContentSections({
   sources = [],
   recipes = [],
   journeyBeats = [],
+  journeyMovements = [],
+  journeyLineages = [],
   journeyStatus = "gap",
   journeyWithheld = 0,
   unevidenced = false,
   depth = null,
+  journeyAsCards = false,
 }: DishContentSectionsProps) {
   // ── History ─────────────────────────────────────────────────────────────
   //
@@ -199,14 +235,28 @@ export function DishContentSections({
     <>
       {/* ─── History ──────────────────────────────────────────────────── */}
       <section className="dish-content__section dish-history-block">
-        <DishHistory
-          dishName={dish.name}
-          beats={visibleJourneyBeats}
-          empty={!hasHistory}
-          withheld={journeyWithheld}
-        >
-          {depth ? <DishDepthHistorySubsections depth={depth} /> : null}
-        </DishHistory>
+        {/*
+          THE HISTORY SECTION.
+
+          When the journey is presented as MAP CARDS, the section is
+          rendered by the Astro page as its OWN island -- so the cards
+          can hydrate -- and this component renders NOTHING here. The
+          island owns the heading, the id and the empty state.
+
+          When it is not, this component renders the claim list, which
+          is the pre-Phase-B presentation and the fallback for a dish
+          whose journey the page could not supply.
+        */}
+        {journeyAsCards ? null : (
+          <DishHistory
+            dishName={dish.name}
+            beats={visibleJourneyBeats}
+            empty={!hasHistory}
+            withheld={journeyWithheld}
+          >
+            {depth ? <DishDepthHistorySubsections depth={depth} /> : null}
+          </DishHistory>
+        )}
       </section>
 
       {/* ─── Connections ──────────────────────────────────────────────── */}
@@ -459,8 +509,24 @@ export function DishContentSections({
                   <span className="src__tier">
                     {sourceTierWords(s.sourceClass)}
                   </span>
+                  {/*
+                   * THE SOURCE'S NAME.
+                   *
+                   * The title is preferred, then the citation text.
+                   *
+                   * Whichever is used, the CAPTURE KEY is taken out
+                   * first: it is the site's internal name for the
+                   * source, it says nothing to a reader, and on the
+                   * live Chongqing dish the citation text CARRIES IT
+                   * -- so it was being printed.
+                   *
+                   * The title is null for those sources, which is
+                   * exactly why the citation text was reached at all.
+                   */}
                   <span className="src__title">
-                    {s.title ?? s.citationText ?? s.sourceType}
+                    {stripCaptureKey(s.title) ||
+                      stripCaptureKey(s.citationText) ||
+                      s.sourceType}
                   </span>
                   {s.url && (
                     <a className="src__link" href={s.url}>

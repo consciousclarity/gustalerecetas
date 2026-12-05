@@ -6,10 +6,21 @@ import {
   basemapTransformRequest,
   CARTO_VECTOR_STYLE_URL,
 } from "../lib/basemap";
+import { dishNameInProse } from "../lib/dishNameInProse";
+import { DISH_SECTION_IDS } from "../lib/dishSections";
 import type { JourneyConfidence } from "../lib/journey";
 import { loadMapLibre } from "../lib/maplibreLoader";
 
 export interface LegacyJourneyProps {
+  /**
+   * The heading's id.
+   *
+   * The section nav links to `DISH_SECTION_IDS.history`, so the
+   * heading must carry that id -- here and in the v2 presentation.
+   * A literal in this file would put "History" in the nav and jump
+   * nowhere.
+   */
+  headingId?: string;
   dishName: string;
   beats: DishJourneyBeat[];
   lineages: DishJourneyLineage[];
@@ -30,21 +41,31 @@ export interface LegacyJourneyProps {
  * and it is a strict improvement for every dish, pilot or not.
  */
 export function LegacyJourney({
+  headingId = DISH_SECTION_IDS.history,
   dishName,
   beats,
   lineages,
 }: LegacyJourneyProps) {
+  /**
+   * THE NAME AS IT READS IN A SENTENCE.
+   *
+   * See `dishNameInProse`: the dish's own name is lowercase for most
+   * dishes, and only the SENTENCE capitalises its first letter.
+   */
+  const dishNameInSentence = dishNameInProse(dishName);
+
   if (!beats.length) {
     return (
-      <section className="dj" aria-labelledby="journey-heading">
+      <section className="dj" aria-labelledby={headingId}>
         <div className="dj__intro">
           <p className="dj__eyebrow">How this dish moved</p>
-          <h2 id="journey-heading">Journey</h2>
+          <h2 id={headingId}>History</h2>
         </div>
         <div className="dj__state dj__state--gap">
           <p>
-            The history of {dishName} is still being researched. A dated chapter
-            appears here only when a traceable historical record supports it.
+            The history of {dishNameInSentence} is still being researched. A
+            dated chapter appears here only when a traceable historical record
+            supports it.
           </p>
           <p className="dj__state-note">
             This is a research gap, not a claim that the dish is new.
@@ -58,13 +79,13 @@ export function LegacyJourney({
   const primaryLineage = lineages[0] ?? null;
 
   return (
-    <section className="dj" aria-labelledby="journey-heading">
+    <section className="dj" aria-labelledby={headingId}>
       <div className="dj__intro">
         <p className="dj__eyebrow">How this dish moved</p>
-        <h2 id="journey-heading">Journey</h2>
+        <h2 id={headingId}>History</h2>
         <p className="dj__lede">
-          Key beats in the story of {dishName} — places, approximate dates, and
-          how confident we are in each claim.
+          Key beats in the story of {dishNameInSentence} — places, approximate
+          dates, and how confident we are in each claim.
         </p>
       </div>
 

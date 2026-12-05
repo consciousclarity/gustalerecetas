@@ -32,6 +32,7 @@
  * wording is the model: "No recipe yet."
  */
 
+import { dishNameInProse } from "../lib/dishNameInProse";
 import type { RecipeSummary } from "../lib/recipes";
 
 export interface DishRecipesBlockProps {
@@ -52,6 +53,8 @@ export function recipeTiming(recipe: RecipeSummary): string | null {
 }
 
 export function DishRecipesBlock({ recipes, dishName }: DishRecipesBlockProps) {
+  // The name as it reads in a sentence -- see `dishNameInProse`.
+  const dishNameInSentence = dishNameInProse(dishName);
   if (recipes.length === 0) {
     /*
      * THE RECIPES EMPTY STATE (D21-2).
@@ -78,7 +81,7 @@ export function DishRecipesBlock({ recipes, dishName }: DishRecipesBlockProps) {
       <div className="dish-recipes__empty" role="status">
         <p className="dish-recipes__emptytitle">No recipe yet.</p>
         <p className="dish-recipes__emptybody">
-          Nobody has written a recipe for {dishName} yet.
+          Nobody has written a recipe for {dishNameInSentence} yet.
         </p>
       </div>
     );

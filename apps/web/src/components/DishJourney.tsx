@@ -1,10 +1,12 @@
-import type { CSSProperties } from "react";
-import { lazy, Suspense } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type {
   DishJourneyBeat,
   DishJourneyLineage,
   DishJourneyMovement,
 } from "../lib/api";
+import { dishNameInProse } from "../lib/dishNameInProse";
+import { DISH_SECTION_IDS } from "../lib/dishSections";
 import {
   CONFIDENCE_LABELS,
   EVIDENCE_KIND_LABELS,
@@ -18,15 +20,28 @@ import {
   PLACE_ROLE_LABELS,
 } from "../lib/journey";
 import {
+  type Bibliography,
+  buildBibliography,
+  plainLocator,
+  stripCaptureKey,
+} from "../lib/journeyBibliography";
+import {
   EVIDENCE_LEVEL_LABELS,
   EVIDENCE_LEVEL_NOTES,
   evidenceForBeat,
   type JourneyEvidenceBySequence,
   publishableChapters,
 } from "../lib/journeyEvidence";
+import { sourceTierWords } from "../lib/sourceTier";
+import {
+  DishJourneyBibliography,
+  JourneyCitation,
+} from "./DishJourneyBibliography";
 import { EvidenceLabel } from "./EvidenceLabel";
+import { JourneyRail } from "./JourneyRail";
 import { LegacyJourney } from "./LegacyJourney";
 
+export type { DishJourneyMovement as JourneyMovement } from "../lib/api";
 export type {
   JourneyBeat,
   JourneyLineageLink,
@@ -63,6 +78,34 @@ export interface DishJourneyProps {
    * site; present for the review fixtures.
    */
   evidence?: JourneyEvidenceBySequence;
+  /**
+   * The chapters that exist but are NOT published yet.
+   *
+   * The live section has always said this, and it is the honest thing
+   * to say: "N chapters are still being researched." Without it a
+   * reader sees a short list and cannot tell whether the dish has a
+   * short history or an unfinished one.
+   */
+  withheld?: number;
+  /**
+   * The section's other content -- the depth subsections (the name
+   * trail and the stories).
+   *
+   * `lib/dishSections.ts` calls them History subsections, so they
+   * belong INSIDE this section. They are rendered in every state,
+   * including the gap: a dish can have no dated chapters and still
+   * have a documented name trail.
+   */
+  children?: ReactNode;
+  /**
+   * The heading's id.
+   *
+   * It is the section's ANCHOR, and the section nav links to it
+   * (`DISH_SECTION_IDS.history`). So it must be the shared constant
+   * and not a literal here: a literal here would put "History" in the
+   * nav and jump nowhere.
+   */
+  headingId?: string;
 }
 
 /**
@@ -100,7 +143,60 @@ export function DishJourney({
   lineages = [],
   presentation = false,
   evidence,
+  withheld = 0,
+  children,
+  headingId = DISH_SECTION_IDS.history,
 }: DishJourneyProps) {
+  /**
+   * THE NAME AS IT READS IN A SENTENCE.
+   *
+   * "moussaka" is the dish's own name, and the `<h1>` renders it that
+   * way. But "No historical journey is available for moussaka yet"
+   * reads wrong: a lowercase word in the middle of an English
+   * sentence.
+   *
+   * The stored name is left alone -- 548 published dishes have a
+   * lowercase name, and most of those are right ("agnolotti",
+   * "appam"). Only the SENTENCE capitalises the first letter.
+   */
+  const dishNameInSentence = dishNameInProse(dishName);
+
+  /**
+   * THE MOUNTED GATE.
+   *
+   * `lazy()` inside `Suspense` is a hydration trap. The server
+   * resolves the lazy import immediately, but the client's FIRST
+   * render suspends -- so the two trees differ and React complains
+   * (#419). The pilot never hit it because the v2 presentation was
+   * never mounted on a real page.
+   *
+   * The fix is to render NOTHING on the first pass, on both sides.
+   * The map is WebGL, which is client-only anyway, so nothing is
+   * lost by waiting for the client.
+   */
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  /**
+   * THE RAIL'S CURRENT CARD.
+   *
+   * The rail is a controlled element: the chapter decides which one is
+   * current (it knows when it has been scrolled into view), and the
+   * rail reflects it.
+   */
+  const [railCurrent, setRailCurrent] = useState(0);
+
+  /**
+   * THE BIBLIOGRAPHY.
+   *
+   * It is built from the SAME beats the chapters render -- the ones
+   * that passed the visibility rule -- so a chapter can never cite a
+   * source the bibliography does not list.
+   */
+  const bibliography = useMemo(
+    () => buildBibliography(beats, sourceTierWords),
+    [beats],
+  );
   // The existing P1-1 presentation is preserved exactly. The new one
   // (separate map cards, per-chapter evidence, visible lineage) is
   // additive and scoped by the `dj--v2` class.
@@ -108,40 +204,49 @@ export function DishJourney({
 
   if (status === "unavailable") {
     return (
-      <section className={sectionClass} aria-labelledby="journey-heading">
+      <section className={sectionClass} aria-labelledby={headingId}>
         <div className="dj__intro">
           <p className="dj__eyebrow">How this dish moved</p>
-          <h2 id="journey-heading">Journey</h2>
+          <h2 id={headingId}>History</h2>
         </div>
         <p className="dj__state dj__state--unavailable">
-          The historical journey for {dishName} is temporarily unavailable. This
-          is a loading problem, not a statement about the dish&rsquo;s history.
+          The historical journey for {dishNameInSentence} is temporarily
+          unavailable. This is a loading problem, not a statement about the
+          dish&rsquo;s history.
         </p>
+        {children}
       </section>
     );
   }
 
   if (status === "gap" || beats.length === 0) {
     return (
-      <section className={sectionClass} aria-labelledby="journey-heading">
+      <section className={sectionClass} aria-labelledby={headingId}>
         <div className="dj__intro">
           <p className="dj__eyebrow">How this dish moved</p>
-          <h2 id="journey-heading">Journey</h2>
+          <h2 id={headingId}>History</h2>
           <p className="dj__lede">
-            A dated history of {dishName} is not available yet.
+            A dated history of {dishNameInSentence} is not available yet.
           </p>
         </div>
         <div className="dj__state dj__state--gap">
           <p>
-            No historical journey is available for {dishName} yet. There are no
-            dated chapters for it at present, so this section stays empty rather
-            than showing a history that cannot be stood behind.
+            No historical journey is available for {dishNameInSentence} yet.
+            There are no dated chapters for it at present, so this section stays
+            empty rather than showing a history that cannot be stood behind.
           </p>
           <p className="dj__state-note">
             A chapter appears here only when a traceable historical record
             supports it.
           </p>
+          {withheld > 0 ? (
+            <p className="dj__state-note dj__state-note--withheld">
+              {withheld} {withheld === 1 ? "chapter is" : "chapters are"} still
+              being researched for {dishNameInSentence}.
+            </p>
+          ) : null}
         </div>
+        {children}
       </section>
     );
   }
@@ -176,18 +281,25 @@ export function DishJourney({
   // Unchanged, so no dish outside the pilot is affected.
   if (!presentation) {
     return (
-      <LegacyJourney dishName={dishName} beats={sorted} lineages={lineages} />
+      <LegacyJourney
+        dishName={dishName}
+        beats={sorted}
+        lineages={lineages}
+        headingId={headingId}
+      />
     );
   }
 
   return (
-    <section className={sectionClass} aria-labelledby="journey-heading">
+    <section className={sectionClass} aria-labelledby={headingId}>
       <div className="dj__intro">
         <p className="dj__eyebrow">How this dish moved</p>
-        <h2 id="journey-heading">Journey</h2>
+        <h2 id={headingId}>History</h2>
         <p className="dj__lede">
-          Key records in the story of {dishName} — places, dates as precisely as
-          the source allows, and what each record does and does not establish.
+          Key records in the story of {dishNameInSentence} — places, dates as
+          precisely as the source allows, and what each record does and does not
+          establish. The earliest surviving record is not treated as the moment
+          of invention.
         </p>
       </div>
 
@@ -197,23 +309,45 @@ export function DishJourney({
         is in, so its map and its text land in the same column, directly
         above one another.
       */}
+      {/*
+        THE CHAPTERS.
+
+        On a wide screen they are a GRID: three columns on a desktop,
+        two on a tablet, with the map above its own text.
+
+        On a phone they are a RAIL: one contained horizontal track, with
+        previous/next controls, a position indicator and arrow-key
+        navigation. The rail is CONTAINED -- the track scrolls, the
+        page does not.
+      */}
       <div
         className="dj__chapters"
         style={{ "--djc-columns": String(columns) } as CSSProperties}
+        data-journey-chapters
       >
-        {sorted.map((beat, index) => (
-          <Chapter
-            key={beat.id}
-            beat={beat}
-            number={index + 1}
-            total={sorted.length}
-            column={(index % columns) + 1}
-            row={Math.floor(index / columns)}
-            coordinateBeats={coordinateBeats}
-            movements={movements}
-            evidence={evidence}
-          />
-        ))}
+        <JourneyRail
+          total={sorted.length}
+          current={railCurrent}
+          onMove={setRailCurrent}
+          label={`${dishName} — ${sorted.length} historical chapters`}
+        >
+          {sorted.map((beat, index) => (
+            <Chapter
+              key={beat.id}
+              beat={beat}
+              number={index + 1}
+              total={sorted.length}
+              column={(index % columns) + 1}
+              row={Math.floor(index / columns)}
+              coordinateBeats={coordinateBeats}
+              movements={movements}
+              evidence={evidence}
+              index={index}
+              bibliography={bibliography}
+              mounted={mounted}
+            />
+          ))}
+        </JourneyRail>
       </div>
 
       {lineages.length > 0 && (
@@ -223,6 +357,16 @@ export function DishJourney({
           ))}
         </div>
       )}
+
+      {/*
+        THE BIBLIOGRAPHY.
+
+        It comes AFTER the maps and the lineages, because it is the
+        reader's way BACK from a claim to the source that supports it.
+      */}
+      <DishJourneyBibliography beats={beats} />
+
+      {children}
     </section>
   );
 }
@@ -236,6 +380,9 @@ function Chapter({
   coordinateBeats,
   movements,
   evidence,
+  index,
+  bibliography,
+  mounted,
 }: {
   beat: DishJourneyBeat;
   number: number;
@@ -247,13 +394,45 @@ function Chapter({
   coordinateBeats: DishJourneyBeat[];
   movements: DishJourneyMovement[];
   evidence?: JourneyEvidenceBySequence;
+  /** The chapter's index in the rail. */
+  index: number;
+  /** The bibliography the chapter's citation points into. */
+  bibliography: Bibliography;
+  /** Whether the client has taken over. */
+  mounted: boolean;
 }) {
   const date = formatJourneyDate(beat);
   const hasDate = hasJourneyDate(beat);
   const chapterEvidence = evidenceForBeat(beat, evidence);
 
+  /*
+   * THE SOURCE'S LABEL, WITH THE BOOKKEEPING TAKEN OUT.
+   *
+   * The citation text is preferred, because it is the most specific
+   * thing the record has. The title comes next. The capture key is
+   * stripped from whichever is used, and if what remains is nothing
+   * then the source is named by its host, so the reader always sees
+   * SOMETHING they can act on.
+   *
+   * `stripCaptureKey` removes a leading "[s18-...]" and keeps the rest.
+   * When the citation text is nothing BUT a key, what remains is
+   * empty, and the title is used instead -- a key on its own names
+   * nothing.
+   */
+  const citationText = stripCaptureKey(beat.source?.citationText);
+  const sourceTitle = stripCaptureKey(beat.source?.title);
+  const sourceLabel = citationText || sourceTitle || "Source";
+
   return (
-    <article className="djc" aria-labelledby={`dj-chapter-${beat.id}`}>
+    <article
+      className="djc"
+      aria-labelledby={`dj-chapter-${beat.id}`}
+      // THE CARD IS FOCUSABLE. The rail's arrow keys move between the
+      // cards, and a card that cannot be reached by keyboard is a
+      // card a keyboard reader cannot read.
+      tabIndex={-1}
+      data-journey-card={index}
+    >
       <div
         className="djc__text"
         style={
@@ -313,21 +492,53 @@ function Chapter({
           />
         </div>
 
+        {/*
+          THE CITATION.
+
+          The `[2]` is a LINK to the bibliography item, so a claim the
+          reader cannot check is not a claim -- and the reader can come
+          back the same way.
+
+          The source's own name and its link to the source stay here
+          too, because the reader should not have to open the
+          bibliography to follow the source itself.
+        */}
         {beat.source && (
           <p className="djc__cite">
+            <JourneyCitation bibliography={bibliography} beat={beat} />
+            {/*
+             * THE SOURCE LABEL.
+             *
+             * `citationText` is the source's own text, and it often
+             * CARRIES THE CAPTURE KEY with it -- the live Chongqing
+             * journey reads "[s18-nongyekaogu-wangmeng] 我国火锅的历史源流".
+             *
+             * A capture key is internal bookkeeping. It says nothing a
+             * reader can use, and it is not a title. So the key is
+             * stripped, and the reader gets the words that remain.
+             *
+             * This is the same rule the bibliography follows, and it
+             * has to be the same rule: a source that is clean in the
+             * bibliography and dirty in the card is a source that
+             * leaks in one of the two places.
+             */}
             {beat.source.url ? (
               <a
                 href={beat.source.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="djc__citesource"
               >
-                {beat.source.citationText ?? beat.source.title ?? "Source"}
+                {sourceLabel}
               </a>
             ) : (
-              (beat.source.citationText ?? beat.source.title)
+              <span className="djc__citesource">{sourceLabel}</span>
             )}
             {beat.locator && (
-              <span className="djc__locator"> · {beat.locator}</span>
+              <span className="djc__locator">
+                {" "}
+                · {plainLocator(beat.locator)}
+              </span>
             )}
             {beat.authors && (
               <span className="djc__authors"> · {beat.authors}</span>
@@ -391,14 +602,26 @@ function Chapter({
           } as CSSProperties
         }
       >
-        <Suspense fallback={null}>
-          <LazyJourneyMapCard
-            beat={beat}
-            coordinateBeats={coordinateBeats}
-            movements={movements}
-            markerNumber={number}
-          />
-        </Suspense>
+        {/*
+          THE MAP IS GATED ON `mounted`.
+
+          `lazy()` inside `Suspense` is a hydration trap: the server
+          resolves the lazy import immediately but the client's first
+          render suspends, so the two trees differ. Rendering NOTHING
+          until the client has taken over makes the two trees the same
+          on the first pass -- and the map is WebGL, which is
+          client-only anyway, so nothing is lost by waiting.
+        */}
+        {mounted ? (
+          <Suspense fallback={null}>
+            <LazyJourneyMapCard
+              beat={beat}
+              coordinateBeats={coordinateBeats}
+              movements={movements}
+              markerNumber={number}
+            />
+          </Suspense>
+        ) : null}
       </div>
     </article>
   );

@@ -74,6 +74,43 @@ const PATHS = [
   // WP-C4: the source index is Journey 4's last leg's landing page.
   { path: "/sources", slug: "sources" },
   { path: "/dishes/empanada", slug: "dish" },
+  /*
+   * THE DISHES WITH A JOURNEY.
+   *
+   * Phase B puts the journey on the dish page: the map cards, the
+   * rail, the position indicator, the inline citations and the
+   * grouped bibliography. All of it is a set of NEW elements on a
+   * page that the gate already checked -- but `empanada` has NO
+   * journey, so it exercises none of them.
+   *
+   * So the journey dishes are gated too. The wait is for the rail's
+   * `data-hydrated` marker, because the journey is an island: a scan
+   * taken at first paint would read the SERVER's markup, which has
+   * the section's shell and none of its content.
+   *
+   * `moussaka` is the zero-chapter dish. It has no cards, and that
+   * is a state of its own: the gap wording has to be as accessible
+   * as the cards are.
+   */
+  {
+    path: "/dishes/bouillabaisse",
+    slug: "dish-journey",
+    waitFor: "[data-journey-rail][data-hydrated]",
+  },
+  {
+    path: "/dishes/moussaka",
+    slug: "dish-journey-gap",
+    /*
+     * THE ZERO-CHAPTER DISH HAS NO RAIL.
+     *
+     * A dish with no verified chronology renders the GAP state, not
+     * the cards -- so there is no rail to hydrate. What it has is the
+     * gap wording, and THAT is what has to be on the page before the
+     * scan: an island that has not taken over renders the server's
+     * shell, and a scan of the shell proves nothing.
+     */
+    waitFor: ".dj__state--gap",
+  },
   // The place page server-renders its dish list, so its markup is real
   // HTML now and worth gating.
   { path: "/place/greece", slug: "place" },
