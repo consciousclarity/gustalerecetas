@@ -225,7 +225,40 @@ CATEGORY_COUNT=$(read_json "$CATEGORIES_BODY" '.categories | length')
 }
 log "  category count: $CATEGORY_COUNT"
 
-CURRENT_VERSION="$NEWEST_DISH_UPDATED_AT|categories=$CATEGORY_COUNT"
+# THE CONTENT VERSION.
+#
+# THE OLD VERSION, WHICH IS BLIND:
+#
+#   $NEWEST_DISH_UPDATED_AT|categories=$CATEGORY_COUNT
+#
+# It cannot see a DEPTH write. The `bouillabaisse` bundle wrote 70
+# rows into the depth tables; the dish row did not move, so this
+# version did not move, so the timer said "no content change" and the
+# site kept serving a page whose History section said "No dated
+# history is available for bouillabaisse yet" while the API had seven
+# dated beats. The operational answer was GUSTALE_SNAPSHOT_NO_CACHE=1,
+# applied BY HAND after every bundle.
+#
+# THE NEW VERSION:
+#
+# `GET /api/content-version` hashes the CONTENT of the tables the
+# pages render -- the depth tables among them. A count would not do
+# (a count does not move when a row's text changes) and a timestamp
+# would not do either (most of those tables have no updated_at column
+# at all, and created_at does not move when a row is edited).
+#
+# So the content version is the primary one, and the dish version is
+# the FALLBACK for an API that predates the endpoint.
+CONTENT_VERSION_BODY=$(curl -fsS --max-time 20 "$API_BASE/api/content-version" 2>/dev/null || echo "")
+CONTENT_VERSION=$(read_json "$CONTENT_VERSION_BODY" '.version' 2>/dev/null || echo "")
+
+if [ -n "$CONTENT_VERSION" ]; then
+  CURRENT_VERSION="$CONTENT_VERSION"
+  log "  the content version: ${#CURRENT_VERSION} chars (it sees the depth tables)"
+else
+  CURRENT_VERSION="$NEWEST_DISH_UPDATED_AT|categories=$CATEGORY_COUNT"
+  log "  the content version is UNAVAILABLE; using the dish version (blind to depth writes)"
+fi
 
 # --- Step 3: compare to last successful run ---
 mkdir -p "$(dirname "$STATE_FILE")" 2>/dev/null || true

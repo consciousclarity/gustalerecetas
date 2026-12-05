@@ -263,7 +263,7 @@ else
   sed 's/^/          /' "$LOG3" | head -20
 fi
 
-if grep -qi "not available\|no content-version endpoint" "$LOG3"; then
+if grep -qi "the content version is UNAVAILABLE" "$LOG3"; then
   ok "the log says the endpoint is missing"
 else
   bad "the log does not say the endpoint is missing"
