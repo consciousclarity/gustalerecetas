@@ -948,6 +948,28 @@ jobs:
       - name: Test the deploy tag-file and exit-code contract
         run: bash scripts/test-deploy-tag-file.sh
 
+      # The dish-page check's REDIRECT handling.
+      #
+      # Three published dishes were retired by the slug merges, and the
+      # retired slug answers with a 301 to the survivor:
+      #
+      #     shakshouka   -> shakshuka
+      #     manti-food   -> manti
+      #     menemen-food -> menemen
+      #
+      # The check used `curl` WITHOUT `-L`, so it read the 301 as "not a
+      # real dish page" and failed the deploy with "LIVE DISH PAGES ARE
+      # BROKEN" while the site was perfectly healthy. It did that on run
+      # 47700578222 (SHA 618697e6) on 2026-12-06.
+      #
+      # The sample is spread across the list with a seed-derived jitter,
+      # so the failure is LATENT -- the next green run does not fix it,
+      # and whichever deploy's sample lands on one of the three retired
+      # slugs fails. This test runs the REAL check against a local server
+      # with one healthy redirect and one broken one.
+      - name: Test the dish-page check's redirect handling
+        run: bash scripts/hermes/test-check-live-dish-pages-redirect.sh
+
       # The lint wrapper's own test.
       #
       # `biome check --no-errors-on-unmatched` can exit 0 while having
