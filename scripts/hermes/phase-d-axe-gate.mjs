@@ -89,6 +89,9 @@ const PAGES = [
   "century-egg-tofu",
   "beyaynetu",
   "nasi-padang",
+  "moussaka",
+  "chongqing-hot-pot",
+  "tacos-al-pastor",
 ];
 
 let failures = 0;

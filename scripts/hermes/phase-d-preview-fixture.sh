@@ -40,20 +40,59 @@ REPO="$(pwd)"
 
 DB="${1:-gustale_preview_phased}"
 
-# THE GUARD. `DROP DATABASE` is CLUSTER-SCOPED, so the target is vetted
-# by NAME before anything is dropped.
+# THE GUARD.
+#
+# `DROP DATABASE` and `CREATE DATABASE` are CLUSTER-SCOPED, so the
+# target is vetted before anything is dropped. The repo's own guard
+# does the vetting -- `scripts/lib/db_guard.py` -- which refuses the
+# live name for EVERY script that is not on its allow-list, and this
+# one is not on it.
+#
+# So the guard is the protection, and it is unconditional: there is no
+# environment variable that turns it off, and no flag that talks past
+# it. The hand-rolled name check that used to be here was weaker --
+# it matched a NAME, and the live name can be reached through a DSN.
+#
+# The guard also refuses the PRODUCTION CONTAINER by name, so a
+# throwaway database can never be created on the cluster that hosts
+# live.
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+command -v "$PYTHON_BIN" >/dev/null 2>&1 || {
+  echo "::error::no python3 on PATH; cannot vet the fixture's target database."
+  exit 1
+}
+
+GUSTALE_PREVIEW_DB="$("$PYTHON_BIN" scripts/lib/db_guard.py phase-d-preview-fixture.sh "$DB")" || {
+  echo "::error::the fixture's target database was refused by the guard."
+  exit 1
+}
+DB="$GUSTALE_PREVIEW_DB"
+
+# AND THE NAME MUST LOOK LIKE A PREVIEW DATABASE.
+#
+# The guard refuses the LIVE name. This refuses everything else that is
+# not a preview name -- so a typo cannot turn a preview run into a
+# run against some other database on the shared test cluster.
 case "$DB" in
-  gustale|gustale_preview_phased) : ;;
   gustale_preview_*) : ;;
   *)
-    echo "REFUSED: '$DB' is not a preview database name." >&2
+    echo "::error::REFUSED: '$DB' is not a preview database name." >&2
+    echo "::error::a preview database's name begins with 'gustale_preview_'." >&2
     exit 1
     ;;
 esac
-if [ "$DB" = "gustale" ]; then
-  echo "REFUSED: this fixture will not touch the live database." >&2
-  exit 1
-fi
+
+# And the container is vetted too: this fixture creates a database, and
+# a database created on the production cluster is a hazard for every
+# project that shares it.
+"$PYTHON_BIN" - <<'PY'
+import sys
+
+sys.path.insert(0, "scripts/lib")
+from db_guard import refuse_production_container
+
+refuse_production_container("gustale-test-postgres", purpose="the Phase D preview fixture")
+PY
 
 echo "=== the Phase D preview fixture ($DB) ==="
 
@@ -94,8 +133,27 @@ VALUES
   ('Ramen', 'ramen', 'published', 'dish', 0, 0, 0, true),
   ('Nasi Padang', 'nasi-padang', 'published', 'dish', 0, 0, 0, true),
   ('Tacos al pastor', 'tacos-al-pastor', 'published', 'dish', 0, 0, 0, true),
-  ('Shakshuka', 'shakshuka', 'published', 'dish', 0, 0, 0, true)
+  ('Shakshuka', 'shakshuka', 'published', 'dish', 0, 0, 0, true),
+  ('Chongqing hot pot', 'chongqing-hot-pot', 'published', 'dish', 0, 0, 0, true)
 ON CONFLICT (slug) DO NOTHING;
+
+-- AND THEY ARE ALL PUBLISHED.
+--
+-- `ON CONFLICT DO NOTHING` leaves an existing row exactly as it was --
+-- and the chain's seed data creates `chongqing-hot-pot` as a DRAFT,
+-- because that is how the seeded dish has always been. A draft dish
+-- is not served by the API, so its practice notes would exist in the
+-- database and never reach a page: the axe gate reported "the page did
+-- not load" for a dish that was really there.
+--
+-- So the status is set explicitly, for every dish the fixture gives
+-- practice notes to. This is a PREVIEW database -- it is not the
+-- encyclopedia, and a dish that is draft in the seed data is draft
+-- only because nothing has reviewed it yet.
+UPDATE public.dishes SET status = 'published' WHERE slug IN (
+  'bibimbap', 'moussaka', 'century-egg-tofu', 'beyaynetu', 'ramen',
+  'nasi-padang', 'tacos-al-pastor', 'shakshuka', 'chongqing-hot-pot'
+);
 SQL
 echo "  ok  the nine dishes are seeded"
 
