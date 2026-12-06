@@ -24,6 +24,7 @@ import {
   type VerdictKind,
 } from "../../lib/a2ui/protocol";
 import { EvidenceLabel } from "../EvidenceLabel";
+import { AtlasMapCard } from "./AtlasMapCard";
 
 export interface A2UIRenderContext {
   dataModel: Record<string, unknown>;
@@ -348,44 +349,65 @@ export const GUSTALE_A2UI_REGISTRY: Record<
       | undefined;
     if (!viewport) return null;
 
+    const isGlobeSync = props.mode === "sync_atlas_globe";
+
     return (
       <section
         className="a2ui-card"
         aria-label="Geographic coordinates summary"
       >
         <p className="a2ui-eyebrow">GEOGRAPHIC FOOTPRINT</p>
-        {viewport.pins.length > 0 ? (
-          <ul className="a2ui-pin-list">
-            {viewport.pins.map((pin) => (
-              <li key={pin.dishSlug} className="a2ui-pin-item">
-                <div>
-                  <strong>
-                    <a href={`/dishes/${encodeURIComponent(pin.dishSlug)}`}>
-                      {pin.dishName}
-                    </a>
-                  </strong>
-                  <span className="a2ui-pin-item__place">
-                    {" "}
-                    — {pin.placeLabel}
-                  </span>
-                </div>
-                <code className="a2ui-pin-item__coords">
-                  {pin.lat.toFixed(2)}°, {pin.lng.toFixed(2)}°
-                </code>
-              </li>
-            ))}
-          </ul>
+        {isGlobeSync ? (
+          <>
+            {viewport.pins.length > 0 ? (
+              <ul className="a2ui-pin-list">
+                {viewport.pins.map((pin) => (
+                  <li key={pin.dishSlug} className="a2ui-pin-item">
+                    <div>
+                      <strong>
+                        <a href={`/dishes/${encodeURIComponent(pin.dishSlug)}`}>
+                          {pin.dishName}
+                        </a>
+                      </strong>
+                      <span className="a2ui-pin-item__place">
+                        {" "}
+                        — {pin.placeLabel}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="a2ui-link-btn"
+                      onClick={() =>
+                        ctx.onAction({
+                          name: "focus_map_place",
+                          payload: {
+                            dishSlug: pin.dishSlug,
+                            placeLabel: pin.placeLabel,
+                            lat: pin.lat,
+                            lng: pin.lng,
+                          },
+                        })
+                      }
+                    >
+                      Focus on map
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="a2ui-muted">
+                None of the selected dishes carry published coordinates yet.
+              </p>
+            )}
+            {viewport.unmappedDishes.length > 0 && (
+              <p className="a2ui-muted a2ui-pin-unmapped">
+                Not yet pinned on the map:{" "}
+                {viewport.unmappedDishes.map((d) => d.name).join(", ")}.
+              </p>
+            )}
+          </>
         ) : (
-          <p className="a2ui-muted">
-            None of the selected dishes carry published coordinates yet.
-          </p>
-        )}
-
-        {viewport.unmappedDishes.length > 0 && (
-          <p className="a2ui-muted a2ui-pin-unmapped">
-            Not yet pinned on the map:{" "}
-            {viewport.unmappedDishes.map((d) => d.name).join(", ")}.
-          </p>
+          <AtlasMapCard viewport={viewport} />
         )}
       </section>
     );

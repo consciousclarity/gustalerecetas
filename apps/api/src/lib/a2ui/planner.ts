@@ -1,20 +1,24 @@
 /**
- * Hybrid A2UI Surface Planner.
+ * Hybrid A2UI Surface Planner (Stage 1 deterministic + Stage 2 opt-in MiniMax).
  *
  * Stage 1 (default, $0 LLM cost):
  *   Composes deterministic, catalog-validated A2UI v1.0 component trees
- *   directly from the PostgreSQL/PostGIS data model. Only mounts sections
- *   that hold real data (omitting empty connection/journey strips rather
- *   than showing dead boxes).
+ *   directly from the PostgreSQL/PostGIS data model.
  *
- * Stage 2 (opt-in via `GUSTALE_A2UI_LLM_ENABLED=true` + `MINIMAX_API_KEY`):
- *   Plugs into the `A2UIPlannerProvider` interface below to reorder layout
- *   sections or write a visually quarantined `SynthesisNote` citing ONLY
- *   verified `dataModel.sources` IDs. Every LLM-proposed node is validated
- *   against `a2uiComponentNodeSchema` and `assertNoResearchFurniture`, with
- *   automatic fail-safe fallback to the deterministic planner.
+ * Stage 2 (opt-in via `A2UI_LIVE_PLANNER=true` + `MINIMAX_API_KEY`):
+ *   Calls MiniMax ONLY when an open-ended natural-language `query` is present
+ *   (structured button/filter actions stay deterministic at $0 cost). Every
+ *   MiniMax output is strictly validated against `catalog.v1.json`,
+ *   `citedSourceIds ⊆ dataModel.sources`, and `assertNoResearchFurniture`,
+ *   falling back cleanly to the deterministic surface on any error.
  */
 
+import {
+  applyMiniMaxPlanToSurface,
+  DEFAULT_MINIMAX_TEXT_MODEL,
+  type MiniMaxPlannerCallOptions,
+  requestMiniMaxPlan,
+} from "./minimax-planner.js";
 import {
   type A2UIComponentNode,
   type A2UIExplorationDataModel,
@@ -28,13 +32,13 @@ export interface PlannedSurfaceBatch {
   plannerMode: "deterministic" | "llm";
 }
 
-export interface A2UIPlannerProvider {
-  readonly mode: "deterministic" | "llm";
-  compose(
-    input: A2UIStreamRequest,
-    model: A2UIExplorationDataModel,
-    signal?: AbortSignal,
-  ): Promise<PlannedSurfaceBatch>;
+export interface PlanSurfaceOptions {
+  livePlanner?: boolean;
+  apiKey?: string;
+  model?: string;
+  fetchImpl?: MiniMaxPlannerCallOptions["fetchImpl"];
+  timeoutMs?: number;
+  onFallback?: (reason: string) => void;
 }
 
 function buildDeterministicSynthesisText(
@@ -60,7 +64,7 @@ function buildDeterministicSynthesisText(
   }
   if (model.journey.beats.length > 0) {
     parts.push(
-      `${model.journey.beats.length} dated historical chapter${model.journey.beats.length === 1 ? "" : "s"} ${model.onlySourced ? "(sourced filter active) " : ""}are recorded across these dishes.`,
+      `${model.journey.beats.length} dated historical chapter${model.journey.beats.length === 1 ? "" : "s"} ${model.onlySourced ? "(sourced filter active) " : ""}${model.journey.beats.length === 1 ? "is" : "are"} recorded across these dishes.`,
     );
   }
   return parts.join(" ").slice(0, 680);
@@ -72,6 +76,7 @@ function buildDeterministicSynthesisText(
  */
 export function buildDeterministicSurface(
   model: A2UIExplorationDataModel,
+  mode: A2UIStreamRequest["mode"] = "explore",
 ): PlannedSurfaceBatch {
   const children: string[] = [];
   const components: A2UIComponentNode[] = [];
@@ -80,7 +85,6 @@ export function buildDeterministicSurface(
     .map((slug) => model.dishes[slug]?.name ?? slug)
     .join(" · ");
 
-  // 1. SectionHeader with interactive evidence filter & /compare pivot
   const actions: Array<{
     label: string;
     active?: boolean;
@@ -125,7 +129,6 @@ export function buildDeterministicSurface(
     },
   });
 
-  // 2. Dish cards grid
   const cardIds: string[] = [];
   for (const slug of model.selectedSlugs) {
     const cardId = `dish-${slug}`;
@@ -150,12 +153,12 @@ export function buildDeterministicSurface(
     id: "dish-grid",
     type: "Grid",
     props: {
-      columns: Math.min(4, Math.max(2, cardIds.length)),
+      columns:
+        mode === "atlas_lens" ? 2 : Math.min(4, Math.max(2, cardIds.length)),
       children: cardIds,
     },
   });
 
-  // 3. Pairwise relationship verdict banner (when 2+ dishes selected)
   if (model.verdict.pairs.length > 0) {
     children.push("verdict");
     components.push({
@@ -168,7 +171,6 @@ export function buildDeterministicSurface(
     });
   }
 
-  // 4. Recorded relation edges (omitted cleanly when empty)
   if (model.edges.length > 0) {
     children.push("connections");
     components.push({
@@ -182,19 +184,17 @@ export function buildDeterministicSurface(
     });
   }
 
-  // 5. Geographic pin summary + honest unmapped dish disclosure
   children.push("geo-pins");
   components.push({
     id: "geo-pins",
     type: "AtlasMapSync",
     props: {
       viewportRef: { "@path": "/viewport" },
-      mode: "summary_pins",
-      onPlaceSelect: { name: "open_dish_page" },
+      mode: mode === "atlas_lens" ? "sync_atlas_globe" : "summary_pins",
+      onPlaceSelect: { name: "focus_map_place" },
     },
   });
 
-  // 6. Ingredient & migratory category overlap matrix (when populated)
   if (
     model.matrix.ingredients.length > 0 ||
     model.matrix.categories.length > 0
@@ -210,7 +210,6 @@ export function buildDeterministicSurface(
     });
   }
 
-  // 7. Dated historical journey strip (when at least one beat exists)
   if (model.journey.beats.length > 0) {
     children.push("journey-beats");
     components.push({
@@ -223,7 +222,6 @@ export function buildDeterministicSurface(
     });
   }
 
-  // 8. Grounded deterministic synthesis + honest gap callout
   children.push("synthesis");
   components.push({
     id: "synthesis",
@@ -236,7 +234,6 @@ export function buildDeterministicSurface(
     },
   });
 
-  // 9. Deduplicated bibliography (uses unique landmark heading "Exploration sources")
   if (model.sources.length > 0) {
     children.push("sources");
     components.push({
@@ -260,7 +257,6 @@ export function buildDeterministicSurface(
     },
   });
 
-  // Validate every component node against the strict Zod protocol contract
   const validated = components.map((node) =>
     a2uiComponentNodeSchema.parse(node),
   );
@@ -272,21 +268,52 @@ export function buildDeterministicSurface(
 }
 
 /**
- * Stage 2 placeholder hook for MiniMax (`MINIMAX_API_KEY`).
- *
- * Intentionally inactive in Stage 1 unless `GUSTALE_A2UI_LLM_ENABLED=true`.
- * When enabled in Stage 2, it should call MiniMax with `catalog.v1.json`
- * and ONLY the grounded `dataModel` summary, parse through
- * `a2uiComponentNodeSchema`, verify every `citedSourceIds` entry exists in
- * `model.sources`, and fall back to `buildDeterministicSurface` on any error.
+ * Hybrid Stage 2 planner:
+ *   - Runs deterministic surface composition first (always valid).
+ *   - If `livePlanner` is enabled, `apiKey` is present, and the user submitted
+ *     an open-ended text `query` (not just clicking a filter chip), invokes
+ *     MiniMax to produce a grounded `SynthesisNote` + section emphasis.
+ *   - On any error or timeout, falls back cleanly to the deterministic surface.
  */
 export async function planA2UISurface(
-  _input: A2UIStreamRequest,
+  input: A2UIStreamRequest,
   model: A2UIExplorationDataModel,
-  _signal?: AbortSignal,
+  signal?: AbortSignal,
+  options?: PlanSurfaceOptions,
 ): Promise<PlannedSurfaceBatch> {
-  // Stage 1 always returns the deterministic, zero-token-cost surface.
-  // Stage 2 will branch here when `process.env.GUSTALE_A2UI_LLM_ENABLED === "true"`
-  // and `process.env.MINIMAX_API_KEY` is configured.
-  return buildDeterministicSurface(model);
+  const base = buildDeterministicSurface(model, input.mode);
+
+  const liveEnabled =
+    options?.livePlanner ?? process.env.A2UI_LIVE_PLANNER === "true";
+  const apiKey = options?.apiKey ?? process.env.MINIMAX_API_KEY ?? "";
+  const hasFreeTextQuery = Boolean(input.query?.trim());
+  const isPureFilterAction =
+    input.action?.name === "filter_evidence" ||
+    input.action?.name === "remove_dish" ||
+    input.action?.name === "add_dish";
+
+  if (!liveEnabled || !apiKey || !hasFreeTextQuery || isPureFilterAction) {
+    return base;
+  }
+
+  try {
+    const plan = await requestMiniMaxPlan(input, model, {
+      apiKey,
+      model:
+        options?.model ??
+        process.env.MINIMAX_TEXT_MODEL ??
+        DEFAULT_MINIMAX_TEXT_MODEL,
+      fetchImpl: options?.fetchImpl,
+      timeoutMs: options?.timeoutMs,
+      signal,
+    });
+    return {
+      rootId: base.rootId,
+      components: applyMiniMaxPlanToSurface(base.components, plan),
+      plannerMode: "llm",
+    };
+  } catch (err) {
+    options?.onFallback?.(err instanceof Error ? err.message : String(err));
+    return base;
+  }
 }

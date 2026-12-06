@@ -379,7 +379,7 @@ export function A2UISurfaceIsland({
               className="a2ui-input"
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
-              placeholder="e.g. Laksa, Tom Yum, and Chongqing hot pot"
+              placeholder="e.g. sour soups with lime, Thailand dishes, or Laksa and Tom Yum"
             />
             <button
               type="submit"

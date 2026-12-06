@@ -52,6 +52,14 @@ const envSchema = z.object({
     .default("false")
     .transform((v) => v === "true"),
 
+  // Opt-in Stage 2 A2UI natural-language synthesis via MiniMax text API.
+  // Defaults to FALSE so CI and dev stay deterministic at $0 LLM spend.
+  A2UI_LIVE_PLANNER: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  MINIMAX_TEXT_MODEL: z.string().default("MiniMax-Text-01"),
+
   // Better-auth
   // Production: https://gustale.com. Dev: http://localhost:4000. Must NOT have a trailing slash.
   BETTER_AUTH_URL: z.string().url().default("http://localhost:4000"),
