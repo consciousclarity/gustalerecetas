@@ -52,6 +52,7 @@ import {
   buildPracticeSection,
   contextPlace,
   hasPracticeContent,
+  type PracticeComparison,
   type PracticeNote,
   type PracticeSection,
 } from "../lib/practiceNotes";
@@ -76,7 +77,14 @@ export default function DishPractice({ notes, dishName }: DishPracticeProps) {
 
   return (
     <section className="field-guide-practice" aria-label={`How ${dishName} is prepared and eaten`}>
-      <PracticeComparison section={section} dishName={dishName} />
+      {section.comparisons.map((comparison, i) => (
+        <PracticeComparison
+          key={comparison.dimension}
+          comparison={comparison}
+          dishName={dishName}
+          headingLevel={i === 0 ? "h3" : "h3"}
+        />
+      ))}
       <PlainPreparations section={section} />
       <AtTheTable section={section} />
       <PresentDayContexts section={section} />
@@ -94,18 +102,17 @@ export default function DishPractice({ notes, dishName }: DishPracticeProps) {
  * and because a reader must be able to see WHAT is being compared.
  */
 function PracticeComparison({
-  section,
+  comparison,
   dishName,
 }: {
-  section: PracticeSection;
+  comparison: PracticeComparison;
   dishName: string;
+  headingLevel?: "h3" | "h4";
 }) {
-  const comparison = section.comparison;
   const [selected, setSelected] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const headingId = useId();
 
-  if (!comparison) return null;
   const notes = comparison.notes;
   const active = notes[selected] ?? notes[0];
   if (!active) return null;

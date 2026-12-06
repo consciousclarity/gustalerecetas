@@ -317,3 +317,69 @@ describe("the practice notes -- the present-day contexts", () => {
     assert.equal(contextPlace(note({ region: "North-east England" })), "North-east England");
   });
 });
+
+// ── §9.5: A DISH CAN DIFFER ON MORE THAN ONE AXIS ────────────────────
+//
+// "Express regional styles, cooking techniques, vessels/serving
+// methods, ordering methods, modern adaptations, component dishes,
+// and related uses DISTINCTLY."
+//
+// Bibimbap really does differ on two axes at once -- the VESSEL (the
+// dolsot) and the REGIONAL STYLE (Jeonju, Jinju, Tongyeong) -- and
+// showing only one would hide half of what the dish is.
+it("a dish that differs on two axes gets TWO comparisons", () => {
+  const notes = [
+    note({ kind: "preparation", whatChanges: "Something changes", id: "a", dimension: "vessel", sequence: 1, label: "Dolsot" }),
+    note({ kind: "preparation", whatChanges: "Something changes", id: "a2", dimension: "vessel", sequence: 2, label: "Brass bowl" }),
+    note({ kind: "preparation", whatChanges: "Something changes", id: "b", dimension: "regional_style", sequence: 1, label: "Jeonju" }),
+    note({ kind: "preparation", whatChanges: "Something changes", id: "c", dimension: "regional_style", sequence: 2, label: "Jinju" }),
+  ];
+  const section = buildPracticeSection(notes);
+  assert.equal(section.comparisons.length, 2);
+  assert.deepEqual(
+    section.comparisons.map((c) => c.dimension),
+    ["vessel", "regional_style"],
+  );
+  // The FIRST comparison is still the one the module heads with.
+  assert.equal(section.comparison?.dimension, "vessel");
+});
+
+it("the order of the comparisons follows the notes, not a hidden rule", () => {
+  const notes = [
+    note({ kind: "preparation", whatChanges: "Something changes", id: "a", dimension: "regional_style", sequence: 1 }),
+    note({ kind: "preparation", whatChanges: "Something changes", id: "b", dimension: "regional_style", sequence: 2 }),
+    note({ kind: "preparation", whatChanges: "Something changes", id: "c", dimension: "vessel", sequence: 1 }),
+    note({ kind: "preparation", whatChanges: "Something changes", id: "d", dimension: "vessel", sequence: 2 }),
+  ];
+  const section = buildPracticeSection(notes);
+  assert.deepEqual(
+    section.comparisons.map((c) => c.dimension),
+    ["regional_style", "vessel"],
+  );
+});
+
+it("a note on an axis with NO sibling is a plain preparation, not a comparison", () => {
+  const notes = [
+    note({ kind: "preparation", whatChanges: "Something changes", id: "a", dimension: "regional_style", sequence: 1 }),
+    note({ kind: "preparation", whatChanges: "Something changes", id: "b", dimension: "regional_style", sequence: 2 }),
+    note({ kind: "preparation", whatChanges: "Something changes", id: "c", dimension: "vessel", sequence: 1, label: "A lone vessel" }),
+  ];
+  const section = buildPracticeSection(notes);
+  assert.equal(section.comparisons.length, 1);
+  assert.deepEqual(
+    section.plainPreparations.map((n) => n.id),
+    ["c"],
+  );
+});
+
+it("a preparation WITHOUT what_changes is not comparable", () => {
+  const notes = [
+    note({ kind: "preparation", whatChanges: "Something changes", id: "a", dimension: "vessel", sequence: 1 }),
+    note({ kind: "preparation", whatChanges: "Something changes", id: "b", dimension: "vessel", sequence: 2, whatChanges: null }),
+  ];
+  const section = buildPracticeSection(notes);
+  assert.equal(section.comparisons.length, 0);
+  // It is not a comparison -- but it is still a preparation, so it is
+  // still shown as a plain list.
+  assert.equal(section.plainPreparations.length, 2);
+});

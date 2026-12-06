@@ -226,7 +226,7 @@ INSERT INTO public.dish_practice_notes
 SELECT d.id, 'preparation', 1, 'related_use', 'Century egg and congee',
   'The century egg is cut into the congee as it is served, so the diner decides how much of the dense, dark yolk goes in.',
   'The congee is ladled out first and the egg is cut over the top at the table.',
-  'A soft porridge with the egg\'s jelly-like white and its crumbly yolk softening in the heat.',
+  'A soft porridge with the egg''s jelly-like white and its crumbly yolk softening in the heat.',
   '11111111-1111-4111-8111-111111111111', 'the related uses section'
 FROM public.dishes d WHERE d.slug = 'century-egg-tofu';
 
@@ -397,7 +397,7 @@ INSERT INTO public.dish_practice_notes
 SELECT d.id, 'preparation', 2, 'cooking_technique', 'Eggs alongside the sauce',
   'The eggs are fried or boiled separately and set on the plate beside the sauce, not in it.',
   'The eggs are cooked apart from the stew and plated alongside it.',
-  'A firmer white and a yolk that is cooked to the diner\'s liking, and the sauce kept smooth.',
+  'A firmer white and a yolk that is cooked to the diner''s liking, and the sauce kept smooth.',
   '11111111-1111-4111-8111-111111111111', 'the preparation section'
 FROM public.dishes d WHERE d.slug = 'shakshuka';
 
@@ -438,6 +438,30 @@ SELECT d.id, 'present_day', 2, 'adoption', 'Israel',
 FROM public.dishes d WHERE d.slug = 'shakshuka';
 SQL
 echo "  ok  the practice notes are seeded"
+
+# ── 4. THE REUSE DISH, THROUGH THE REAL IMPORTER ────────────────────
+#
+# Shakshuka is NOT written by hand here. It goes through
+# `scripts/gustale-import` -- the same entry point an editor uses --
+# from `docs/bundles/shakshuka.depth.yaml`.
+#
+# That is the §9.6 acceptance test in the strongest form available: the
+# dish reaches the database through the DOCUMENTED WORKFLOW, with no
+# script that knows its name and no SQL written by hand for it.
+#
+# The bundle declares one culture item, so the importer has something
+# to write; and its seven practice notes.
+echo "  -- the reuse dish, through the real importer"
+export DATABASE_URL="postgres://postgres@localhost:5432/${DB}"
+export GUSTALE_SAMENESS_CATALOGUE="${REPO}/.work/catalogue/catalogue.jsonl"
+if [ ! -f "$GUSTALE_SAMENESS_CATALOGUE" ]; then
+  echo "  note  no sameness catalogue at $GUSTALE_SAMENESS_CATALOGUE -- skipping the importer rehearsal"
+else
+  bash scripts/rehearse-shakshuka.sh || {
+    echo "  FAIL the importer rehearsal" >&2
+    exit 1
+  }
+fi
 
 # ── 4. THE COUNTS ───────────────────────────────────────────────────
 COUNTS=$(docker exec -u postgres gustale-test-postgres psql -U postgres -d "$DB" -t -A -c \

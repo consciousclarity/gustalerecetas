@@ -101,6 +101,19 @@ def main() -> int:
 
     bundles = sorted(glob.glob(os.path.join(REPO, "docs", "bundles", "*.depth.yaml")))
 
+    # THE PUBLISHED BUNDLES ARE THE ONES THE DECLARATION BINDS.
+    #
+    # The guarantee is about bundles whose BYTES were reviewed and
+    # bound by sha256. A bundle that is not bound has not been
+    # published, so it cannot break a review that was granted about
+    # different bytes -- and the shakshuka bundle, which is the reuse
+    # dish's authoring, is deliberately NOT published.
+    #
+    # So the test proves the guarantee about the BOUND bundles, and it
+    # separately PROVES that an unbound bundle is genuinely unbound,
+    # rather than quietly excluding it.
+    declared = declared_digests()
+
     # PROOF 0: there ARE published bundles. A guarantee about zero
     # bundles is not a guarantee.
     check(
@@ -133,7 +146,6 @@ def main() -> int:
     # The schema lives in TypeScript. It is exercised through the
     # package's own test runner, which is where the schema's rules are
     # proved. What this script proves is about the FILES.
-    declared = declared_digests()
     declared_bundles: list[str] = []
 
     for bundle in bundles:
@@ -151,31 +163,44 @@ def main() -> int:
 
         check(isinstance(data, dict), f"{name} parses as a mapping")
 
-        # PROOF 2: the bundle declares NO practice note.
-        notes = data.get("practice_notes")
-        check(
-            notes is None or notes == [],
-            f"{name} still declares NO practice note",
-            f"found {notes!r}",
-        )
-
         # PROOF 3: the file's bytes are what the declaration names.
         #
         # The declaration binds a BUNDLE'S DIGEST. So the question is
         # not "is this bundle declared" but "if this bundle was
         # reviewed, are the reviewed bytes still the bytes on disk".
         digest = sha256_of(bundle)
-        if digest in declared:
-            check(
-                True,
-                f"{name}'s sha256 is the one the live declaration binds to",
-            )
-            declared_bundles.append(name)
-        else:
+        if digest not in declared:
             # Not every bundle is declared -- only the ones that were
-            # reviewed. That is not a failure of the guarantee, so it
-            # is reported as such rather than asserted either way.
+            # reviewed. An UNDECLARED bundle is not published, so the
+            # 0-delta guarantee does not apply to it. It is reported
+            # rather than quietly skipped, so the reader can see that
+            # it was considered and why it was excluded.
             print(f"  --   {name} has no live declaration (never applied to live)")
+            continue
+
+        check(
+            True,
+            f"{name}'s sha256 is the one the live declaration binds to",
+        )
+        declared_bundles.append(name)
+
+        # PROOF 2: THE PUBLISHED BUNDLE DECLARES NO PRACTICE NOTE.
+        #
+        # This is the guarantee the whole test exists for: Phase D
+        # added an optional `practice_notes` section to the schema, and
+        # a published bundle that gained a row would no longer be the
+        # bytes that were reviewed.
+        #
+        # It applies to the PUBLISHED bundles only. The shakshuka
+        # bundle -- the reuse dish's authoring -- declares practice
+        # notes on purpose, and it is deliberately not published, so it
+        # is not bound by a declaration and is not covered here.
+        notes = data.get("practice_notes")
+        check(
+            notes is None or notes == [],
+            f"{name} still declares NO practice note",
+            f"found {notes!r}",
+        )
 
     # PROOF 4: the declared digests still correspond to files on disk.
     #

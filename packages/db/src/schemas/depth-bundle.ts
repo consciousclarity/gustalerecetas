@@ -1146,14 +1146,25 @@ export const depthBundleSchema = z
       b.practice_notes.length,
     { message: "the practice note keys are not unique" },
   )
-  // The (kind, sequence) pair orders the notes and is unique in the
-  // database. Two notes claiming the same place have no defined order,
-  // so the bundle refuses to declare them.
+  // The (kind, dimension, sequence) triple orders the notes and is
+  // unique in the database. Two notes claiming the same place have no
+  // defined order, so the bundle refuses to declare them.
+  //
+  // THE DIMENSION IS PART OF THE PLACE because the comparison orders
+  // the notes WITHIN a dimension. A dish may hold a vessel number 1
+  // AND a regional-style number 1 at the same time -- bibimbap does
+  // exactly that -- so a place of (kind, sequence) would refuse two
+  // notes that are perfectly distinct, and the comparison would be
+  // impossible to author.
   .refine(
     (b) =>
-      new Set(b.practice_notes.map((n) => `${n.kind}:${n.sequence}`)).size ===
-      b.practice_notes.length,
-    { message: "two practice notes claim the same place in the same kind" },
+      new Set(
+        b.practice_notes.map((n) => `${n.kind}:${n.dimension ?? ""}:${n.sequence}`),
+      ).size === b.practice_notes.length,
+    {
+      message:
+        "two practice notes claim the same place in the same kind on the same dimension",
+    },
   )
   .refine(
     (b) =>

@@ -1294,23 +1294,33 @@ def _parse_practice_notes(raw: Any) -> tuple[BundlePracticeNote, ...]:
                     f"order is a position, and positions start at 1."
                 )
 
-        # The (kind, sequence) pair is the note's PLACE in its group,
-        # and the database's unique constraint is (dish_id, kind,
-        # sequence). Two notes claiming the same place have no defined
-        # order, so the bundle refuses to declare them.
-        place = (kind, sequence)
-        if place in places:
-            raise BundleError(
-                f"{w} claims the same place in the {kind!r} group as another "
-                f"note. Two notes cannot both be number {sequence} of the "
-                f"{kind!r} group -- their order would be undefined."
-            )
-        places.add(place)
-
         dimension = _optional_enum(
             item.get("dimension"), w, field_name="dimension",
             allowed=PRACTICE_DIMENSIONS,
         )
+
+        # The (kind, dimension, sequence) triple is the note's PLACE in
+        # its group, and the database's unique constraint is
+        # (dish_id, kind, dimension, sequence). Two notes claiming the
+        # same place have no defined order, so the bundle refuses to
+        # declare them.
+        #
+        # THE DIMENSION IS PART OF THE PLACE because the comparison
+        # orders the notes WITHIN a dimension. A dish may hold a vessel
+        # number 1 AND a regional-style number 1 at the same time --
+        # bibimbap does exactly that -- so a place of (kind, sequence)
+        # would refuse two notes that are perfectly distinct, and the
+        # comparison would be impossible to author.
+        place = (kind, dimension, sequence)
+        if place in places:
+            raise BundleError(
+                f"{w} claims the same place in the {kind!r} group as another "
+                f"note. Two notes cannot both be number {sequence} of the "
+                f"{kind!r} group on the same dimension -- their order would "
+                f"be undefined."
+            )
+        places.add(place)
+
         context_kind = _optional_enum(
             item.get("context_kind"), w, field_name="context_kind",
             allowed=PRACTICE_CONTEXT_KINDS,

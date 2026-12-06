@@ -272,4 +272,77 @@ describe("the depth bundle schema -- the practice notes", () => {
     expect(r.success).toBe(false);
   });
 
+  it("ALLOWS the same place in the same kind on a DIFFERENT dimension", () => {
+    //
+    // THE DIMENSION IS PART OF A NOTE'S PLACE.
+    //
+    // The comparison orders the notes WITHIN a dimension, so a dish
+    // may hold a vessel number 1 AND a regional-style number 1 at the
+    // same time -- bibimbap does exactly that, with its dolsot and its
+    // Jeonju style. A schema that refused this would make the
+    // comparison impossible to author.
+    const r = depthBundleSchema.safeParse({
+      format_version: 1,
+      bundle_key: "dish.bibimbap",
+      dish: { slug: "bibimbap", name: "Bibimbap" },
+      sources: [
+        {
+          key: "s01",
+          id: "11111111-1111-4111-8111-111111111111",
+          source_type: "web",
+          title: "A source",
+        },
+      ],
+      culture_items: [
+        {
+          key: "ci-01",
+          kind: "serving",
+          label: "A culture item.",
+          source: "s01",
+          locator: "a locator",
+        },
+      ],
+      practice_notes: [
+        { ...baseNote, key: "p-vessel", dimension: "vessel", sequence: 1 },
+        {
+          ...baseNote,
+          key: "p-style",
+          dimension: "regional_style",
+          sequence: 1,
+        },
+      ],
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it("REJECTS the same place in the same kind on the SAME dimension", () => {
+    const r = depthBundleSchema.safeParse({
+      format_version: 1,
+      bundle_key: "dish.bibimbap",
+      dish: { slug: "bibimbap", name: "Bibimbap" },
+      sources: [
+        {
+          key: "s01",
+          id: "11111111-1111-4111-8111-111111111111",
+          source_type: "web",
+          title: "A source",
+        },
+      ],
+      culture_items: [
+        {
+          key: "ci-01",
+          kind: "serving",
+          label: "A culture item.",
+          source: "s01",
+          locator: "a locator",
+        },
+      ],
+      practice_notes: [
+        { ...baseNote, key: "p-a", dimension: "vessel", sequence: 1 },
+        { ...baseNote, key: "p-b", dimension: "vessel", sequence: 1 },
+      ],
+    });
+    expect(r.success).toBe(false);
+  });
+
 });

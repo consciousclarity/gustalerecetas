@@ -116,7 +116,24 @@ export interface PracticeComparison {
  * THE WHOLE PRACTICE SECTION, as the reader will render it.
  */
 export interface PracticeSection {
-  /** The comparison, when one has earned its place. */
+  /**
+   * THE COMPARISONS, one per axis that earned its place.
+   *
+   * There is more than one because a dish can differ on more than one
+   * axis at once -- bibimbap has a VESSEL (the dolsot) and a REGIONAL
+   * STYLE (Jeonju, Jinju, Tongyeong), and both are real comparisons.
+   * Showing only one would hide half of what the dish is.
+   *
+   * They are in the order the axes were first used by the notes, so
+   * the order follows the dish rather than a hidden rule.
+   */
+  comparisons: PracticeComparison[];
+  /**
+   * The FIRST comparison -- the one the module heads with.
+   *
+   * Kept because a reader that renders only one comparison is a
+   * reader that hides half the dish.
+   */
   comparison: PracticeComparison | null;
   /**
    * The preparations that did NOT make a comparison -- a single
@@ -170,6 +187,17 @@ export function isComparablePreparation(note: PracticeNote): boolean {
 export function buildComparison(
   notes: PracticeNote[],
 ): PracticeComparison | null {
+  return buildComparisons(notes)[0] ?? null;
+}
+
+/**
+ * BUILD EVERY COMPARISON THE DISH EARNS.
+ *
+ * One comparison per axis that has at least two documented
+ * differences. The order follows the notes, so the order follows the
+ * dish.
+ */
+export function buildComparisons(notes: PracticeNote[]): PracticeComparison[] {
   const byDimension = new Map<string, PracticeNote[]>();
   for (const note of notes) {
     if (!isComparablePreparation(note)) continue;
@@ -179,17 +207,16 @@ export function buildComparison(
     else byDimension.set(dimension, [note]);
   }
 
-  let best: PracticeComparison | null = null;
+  const out: PracticeComparison[] = [];
   for (const [dimension, group] of byDimension) {
     if (group.length < 2) continue;
-    if (best !== null) continue; // the FIRST group with two wins.
-    best = {
+    out.push({
       dimension,
       dimensionLabel: PRACTICE_DIMENSION_LABELS[dimension] ?? dimension,
       notes: [...group].sort((a, b) => a.sequence - b.sequence),
-    };
+    });
   }
-  return best;
+  return out;
 }
 
 /**
@@ -254,9 +281,10 @@ export function buildPracticeSection(
   const byKind = (kind: string): PracticeNote[] =>
     all.filter((n) => n.kind === kind).sort((a, b) => a.sequence - b.sequence);
 
-  const comparison = buildComparison(all);
+  const comparisons = buildComparisons(all);
+  const comparison = comparisons[0] ?? null;
   const compared = new Set(
-    comparison ? comparison.notes.map((n) => n.id) : ([] as string[]),
+    comparisons.flatMap((c) => c.notes.map((n) => n.id)),
   );
 
   // The preparations that did NOT make the comparison. A single
@@ -271,6 +299,7 @@ export function buildPracticeSection(
   const studies = byKind("study").filter(isOperableStudy);
 
   return {
+    comparisons,
     comparison,
     plainPreparations,
     // Only the FIRST sensory portrait is used: a dish has one taste,
@@ -294,7 +323,7 @@ export function buildPracticeSection(
  */
 export function hasPracticeContent(section: PracticeSection): boolean {
   return (
-    section.comparison !== null ||
+    section.comparisons.length > 0 ||
     section.plainPreparations.length > 0 ||
     section.sensory !== null ||
     section.atTheTable.length > 0 ||
