@@ -81,7 +81,7 @@ export default function DishPractice({ notes, dishName }: DishPracticeProps) {
       aria-label={`How ${dishName} is prepared and eaten`}
     >
       {section.comparisons.map((comparison, i) => (
-        <PracticeComparison
+        <PracticeComparisonTabs
           key={comparison.dimension}
           comparison={comparison}
           dishName={dishName}
@@ -104,7 +104,7 @@ export default function DishPractice({ notes, dishName }: DishPracticeProps) {
  * the reader less than "Vessel: Dolsot | Regional style: Jeonju" --
  * and because a reader must be able to see WHAT is being compared.
  */
-function PracticeComparison({
+function PracticeComparisonTabs({
   comparison,
   dishName,
 }: {
@@ -225,6 +225,29 @@ function PracticeComparison({
             role="tabpanel"
             aria-labelledby={`${headingId}-tab-${i}`}
             hidden={i !== selected}
+            // THE PANEL IS FOCUSABLE, AND THE SPEC SAYS SO.
+            //
+            // Biome's `noNoninteractiveTabindex` says a non-interactive
+            // element should not be in the tab sequence. This one is,
+            // and the WAI-ARIA Authoring Practices say to put it
+            // there:
+            //
+            //   "When the tabpanel does not contain any focusable
+            //    elements or the first element with content is not
+            //    focusable, the tabpanel should set tabindex="0" to
+            //    include it in the tab sequence of the page."
+            //
+            // (https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)
+            //
+            // The condition holds: a panel holds a heading and
+            // paragraphs -- no links, no buttons, nothing focusable.
+            // Without tabIndex="0" the keyboard user tabs straight
+            // past the panel and never reaches the comparison they
+            // just chose from the tab list.
+            //
+            // So the attribute stays and the rule is silenced HERE,
+            // for THIS element, with the reason written down.
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: the ARIA tabs pattern requires tabindex="0" on a panel with no focusable content
             tabIndex={0}
             className="field-guide-practice__panel"
           >
@@ -442,9 +465,19 @@ function BeforeAfterStudy({ payload }: { payload: Record<string, unknown> }) {
 
 /** The first-bite chooser. */
 function FirstBiteChooser({ payload }: { payload: Record<string, unknown> }) {
+  // THE HOOK COMES FIRST, ALWAYS.
+  //
+  // This used to return early -- before the useState -- when the
+  // payload had no options. That is a rules-of-hooks violation: the
+  // number of hooks must be the same on every render, so a study
+  // whose options appeared or disappeared between renders mismatched
+  // its state.
+  //
+  // So the hook is unconditional and the RENDER decides whether there
+  // is anything to show.
+  const [chosen, setChosen] = useState<number | null>(null);
   const options = payload.options as unknown[] | undefined;
   if (!Array.isArray(options) || options.length < 2) return null;
-  const [chosen, setChosen] = useState<number | null>(null);
 
   return (
     <div className="field-guide-study__chooser">

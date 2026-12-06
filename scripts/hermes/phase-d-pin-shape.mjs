@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from "node:fs";
 /**
  * ARE THE ADMIN PINS CIRCLES?
  *
@@ -17,7 +18,6 @@
  *   node scripts/hermes/phase-d-pin-shape.mjs <admin-url> <cookie-file>
  */
 import { chromium } from "playwright";
-import { readFileSync } from "node:fs";
 
 const url = process.argv[2];
 const cookieFile = process.argv[3];
@@ -32,7 +32,9 @@ function readCookies(file) {
   return readFileSync(file, "utf8")
     .split("\n")
     .map((line) => line.replace(/^#HttpOnly_/, ""))
-    .filter((line) => line && !line.startsWith("#") && line.split("\t").length >= 7)
+    .filter(
+      (line) => line && !line.startsWith("#") && line.split("\t").length >= 7,
+    )
     .map((line) => {
       const p = line.split("\t");
       return {
@@ -45,7 +47,9 @@ function readCookies(file) {
 }
 
 const browser = await chromium.launch({ args: ["--no-sandbox"] });
-const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
+const context = await browser.newContext({
+  viewport: { width: 1280, height: 1000 },
+});
 await context.addCookies(readCookies(cookieFile));
 
 const page = await context.newPage();

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * PHASE D -- THE PRACTICE MODULES' VISUAL GATE.
  *
@@ -32,8 +33,8 @@
  *   BASE_URL=http://127.0.0.1:4321 node scripts/hermes/phase-d-practice-gate.mjs
  */
 
-import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
+import { chromium } from "playwright";
 
 const BASE_URL = process.env.BASE_URL ?? "http://127.0.0.1:4321";
 const OUT = process.env.SHOT_DIR ?? "/tmp/phase-d-shots";
@@ -48,7 +49,8 @@ function check(ok, label, detail = "") {
   } else {
     console.log(`  FAIL ${label}`);
     if (detail) {
-      for (const line of String(detail).split("\n")) console.log(`       ${line}`);
+      for (const line of String(detail).split("\n"))
+        console.log(`       ${line}`);
     }
     failures.push(label);
   }
@@ -75,7 +77,8 @@ const STRIP_TOOLBAR = () => {
   const toolbar = document.querySelector("astro-dev-toolbar");
   if (toolbar) toolbar.remove();
   const style = document.createElement("style");
-  style.textContent = "astro-dev-toolbar, astro-dev-overlay { display: none !important; }";
+  style.textContent =
+    "astro-dev-toolbar, astro-dev-overlay { display: none !important; }";
   document.head.appendChild(style);
 };
 
@@ -91,12 +94,18 @@ async function main() {
 
   for (const page of PAGES) {
     console.log(`\n  -- ${page.label}`);
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 900 },
+    });
     const p = await context.newPage();
 
     const url = `${BASE_URL}/dishes/${page.slug}/`;
     const res = await p.goto(url, { waitUntil: "domcontentloaded" });
-    check(res?.status() === 200, `${page.label}: the page loads`, `status ${res?.status()}`);
+    check(
+      res?.status() === 200,
+      `${page.label}: the page loads`,
+      `status ${res?.status()}`,
+    );
 
     // WAIT FOR THE ISLAND TO HYDRATE.
     //
@@ -145,11 +154,18 @@ async function main() {
     } catch {
       hydrated = false;
     }
-    check(hydrated, `${page.label}: the island HYDRATES (the tabs respond to a click)`);
+    check(
+      hydrated,
+      `${page.label}: the island HYDRATES (the tabs respond to a click)`,
+    );
 
     // Put the selection back on the first tab for the checks below.
     if (hydrated) {
-      await p.locator('[role="tab"]').nth(0).click({ timeout: 5000 }).catch(() => {});
+      await p
+        .locator('[role="tab"]')
+        .nth(0)
+        .click({ timeout: 5000 })
+        .catch(() => {});
       await p.waitForTimeout(150);
     }
 
@@ -159,7 +175,11 @@ async function main() {
     // The practice block itself.
     const block = p.locator(".field-guide-practice");
     const count = await block.count();
-    check(count >= 1, `${page.label}: the practice block is rendered`, `found ${count}`);
+    check(
+      count >= 1,
+      `${page.label}: the practice block is rendered`,
+      `found ${count}`,
+    );
 
     if (count === 0) {
       await context.close();
@@ -168,11 +188,19 @@ async function main() {
 
     // ── 1. THE TABLIST ───────────────────────────────────────────────
     const tablists = await p.locator('[role="tablist"]').count();
-    check(tablists >= 1, `${page.label}: there is a tablist`, `found ${tablists}`);
+    check(
+      tablists >= 1,
+      `${page.label}: there is a tablist`,
+      `found ${tablists}`,
+    );
 
     const tabs = p.locator('[role="tab"]');
     const tabCount = await tabs.count();
-    check(tabCount >= 2, `${page.label}: the tablist has at least TWO tabs`, `found ${tabCount}`);
+    check(
+      tabCount >= 2,
+      `${page.label}: the tablist has at least TWO tabs`,
+      `found ${tabCount}`,
+    );
 
     const selected = await tabs.evaluateAll((els) =>
       els.map((e) => ({
@@ -255,9 +283,15 @@ async function main() {
     // ── 3. THE POLITE ANNOUNCEMENT ───────────────────────────────────
     const live = p.locator('[role="status"][aria-live="polite"]');
     const liveCount = await live.count();
-    check(liveCount >= 1, `${page.label}: there is a polite live region`, `found ${liveCount}`);
+    check(
+      liveCount >= 1,
+      `${page.label}: there is a polite live region`,
+      `found ${liveCount}`,
+    );
 
-    const liveText = liveCount ? ((await live.first().textContent()) ?? "").trim() : "";
+    const liveText = liveCount
+      ? ((await live.first().textContent()) ?? "").trim()
+      : "";
     check(
       liveText.length > 0,
       `${page.label}: the live region NAMES the shown form`,

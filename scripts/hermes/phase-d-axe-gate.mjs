@@ -75,7 +75,8 @@ const STRIP_TOOLBAR = () => {
   const toolbar = document.querySelector("astro-dev-toolbar");
   if (toolbar) toolbar.remove();
   const style = document.createElement("style");
-  style.textContent = "astro-dev-toolbar, astro-dev-overlay { display: none !important; }";
+  style.textContent =
+    "astro-dev-toolbar, astro-dev-overlay { display: none !important; }";
   document.head.appendChild(style);
 };
 
@@ -133,8 +134,12 @@ async function main() {
         const tabs = block.querySelectorAll('[role="tab"]');
         const panels = block.querySelectorAll('[role="tabpanel"]');
         const live = block.querySelector('[role="status"]');
-        const selected = block.querySelector('[role="tab"][aria-selected="true"]');
-        const studies = block.querySelectorAll(".field-guide-study__pair, .field-guide-study__chooser, .field-guide-study__steps");
+        const selected = block.querySelector(
+          '[role="tab"][aria-selected="true"]',
+        );
+        const studies = block.querySelectorAll(
+          ".field-guide-study__pair, .field-guide-study__chooser, .field-guide-study__steps",
+        );
         return {
           present: true,
           tabs: tabs.length,
@@ -148,7 +153,9 @@ async function main() {
       });
 
       if (!rendered.present) {
-        console.log(`  FAIL -- the practice block did not render at ${width}px`);
+        console.log(
+          `  FAIL -- the practice block did not render at ${width}px`,
+        );
         failures += 1;
         await context.close();
         continue;
@@ -182,7 +189,9 @@ async function main() {
           failures += 1;
         }
         if (!rendered.liveText) {
-          console.log(`  FAIL -- the live region announces nothing at ${width}px`);
+          console.log(
+            `  FAIL -- the live region announces nothing at ${width}px`,
+          );
           failures += 1;
         }
         if (!rendered.selectedText) {
@@ -222,13 +231,16 @@ async function main() {
                 ).every((el) => (el.textContent ?? "").trim().length > 0)
               : true,
             options: chooser
-              ? chooser.querySelectorAll(".field-guide-study__option-button").length
+              ? chooser.querySelectorAll(".field-guide-study__option-button")
+                  .length
               : 0,
-            steps: steps ? steps.querySelectorAll(".field-guide-study__step").length : 0,
+            steps: steps
+              ? steps.querySelectorAll(".field-guide-study__step").length
+              : 0,
             stepsHaveText: steps
-              ? Array.from(steps.querySelectorAll(".field-guide-study__step")).every(
-                  (el) => (el.textContent ?? "").trim().length > 0,
-                )
+              ? Array.from(
+                  steps.querySelectorAll(".field-guide-study__step"),
+                ).every((el) => (el.textContent ?? "").trim().length > 0)
               : true,
           };
         });
@@ -237,18 +249,24 @@ async function main() {
           failures += 1;
         } else {
           if (study.sides === 2 && !study.sidesHaveText) {
-            console.log(`  FAIL -- the before-and-after study at ${width}px has an empty half`);
+            console.log(
+              `  FAIL -- the before-and-after study at ${width}px has an empty half`,
+            );
             failures += 1;
           }
           // A study must show SOMETHING. The before-and-after shows
           // its two halves, the chooser its options, the guide its
           // steps. Which one it is, the study's own class says.
           if (study.sides === 0 && study.options === 0 && study.steps === 0) {
-            console.log(`  FAIL -- the study at ${width}px shows nothing to read or operate`);
+            console.log(
+              `  FAIL -- the study at ${width}px shows nothing to read or operate`,
+            );
             failures += 1;
           }
           if (study.steps > 0 && !study.stepsHaveText) {
-            console.log(`  FAIL -- the ordering study at ${width}px has an empty step`);
+            console.log(
+              `  FAIL -- the ordering study at ${width}px has an empty step`,
+            );
             failures += 1;
           }
         }
@@ -290,7 +308,9 @@ async function main() {
   if (allViolations.length > 0) {
     console.log(`THE AXE GATE FOUND ${allViolations.length} VIOLATION(S)`);
     for (const { slug, width, violation } of allViolations) {
-      console.log(`\n  ${slug} at ${width}px -- ${violation.id}: ${violation.help}`);
+      console.log(
+        `\n  ${slug} at ${width}px -- ${violation.id}: ${violation.help}`,
+      );
       console.log(`     ${violation.description ?? ""}`);
       for (const node of (violation.nodes ?? []).slice(0, 3)) {
         console.log(`     ${node.html?.slice(0, 160)}`);

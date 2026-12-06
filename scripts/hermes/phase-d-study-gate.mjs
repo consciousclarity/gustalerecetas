@@ -70,12 +70,18 @@ async function main() {
 
   for (const study of STUDIES) {
     console.log(`\n  -- ${study.label}`);
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 900 },
+    });
     const p = await context.newPage();
 
     const url = `${BASE_URL}/dishes/${study.slug}/`;
     const res = await p.goto(url, { waitUntil: "domcontentloaded" });
-    check(res?.status() === 200, `${study.label}: the page loads`, `status ${res?.status()}`);
+    check(
+      res?.status() === 200,
+      `${study.label}: the page loads`,
+      `status ${res?.status()}`,
+    );
 
     await p.waitForTimeout(1500);
 
@@ -87,15 +93,19 @@ async function main() {
       return {
         present: true,
         heading: (heading?.textContent ?? "").trim(),
-        hasKind: kind === "before_after_preservation"
-          ? !!block.querySelector(".field-guide-study__pair")
-          : kind === "first_bite_chooser"
-            ? !!block.querySelector(".field-guide-study__chooser")
-            : !!block.querySelector(".field-guide-study__steps"),
+        hasKind:
+          kind === "before_after_preservation"
+            ? !!block.querySelector(".field-guide-study__pair")
+            : kind === "first_bite_chooser"
+              ? !!block.querySelector(".field-guide-study__chooser")
+              : !!block.querySelector(".field-guide-study__steps"),
       };
     }, study.kind);
 
-    check(found?.present === true, `${study.label}: the study module is on the page`);
+    check(
+      found?.present === true,
+      `${study.label}: the study module is on the page`,
+    );
     check(
       found?.hasKind === true,
       `${study.label}: the study is the ${study.kind}`,
@@ -165,7 +175,9 @@ async function main() {
             document.querySelectorAll(".field-guide-study__option-button"),
           );
           return {
-            pressed: buttons.filter((b) => b.getAttribute("aria-pressed") === "true").length,
+            pressed: buttons.filter(
+              (b) => b.getAttribute("aria-pressed") === "true",
+            ).length,
             pressedIsTheSecond:
               buttons[1]?.getAttribute("aria-pressed") === "true",
           };
@@ -203,7 +215,9 @@ async function main() {
 
   console.log("");
   if (failures) {
-    console.log(`THE PHASE D STUDY GATE FAILED -- ${failures} failure(s) of ${checks}`);
+    console.log(
+      `THE PHASE D STUDY GATE FAILED -- ${failures} failure(s) of ${checks}`,
+    );
     process.exit(1);
   }
   console.log(`THE PHASE D STUDY GATE PASSED -- ${checks} checks passed`);

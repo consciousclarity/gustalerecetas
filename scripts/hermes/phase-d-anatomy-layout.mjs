@@ -41,9 +41,12 @@ const browser = await chromium.launch({ args: ["--no-sandbox"] });
 const page = await browser.newPage({ viewport: { width, height: 1000 } });
 
 // The dev toolbar must never be in a measurement.
-await page.addStyleTag({
-  content: "astro-dev-toolbar, astro-dev-overlay { display: none !important; }",
-}).catch(() => {});
+await page
+  .addStyleTag({
+    content:
+      "astro-dev-toolbar, astro-dev-overlay { display: none !important; }",
+  })
+  .catch(() => {});
 
 await page.goto(url, { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(1500);
@@ -104,9 +107,7 @@ const result = await page.evaluate(() => {
           ratio: (im.width / im.height).toFixed(3),
         }
       : null,
-    detail: d
-      ? { top: Math.round(d.top), width: Math.round(d.width) }
-      : null,
+    detail: d ? { top: Math.round(d.top), width: Math.round(d.width) } : null,
   };
 });
 
@@ -124,9 +125,13 @@ console.log(JSON.stringify(result, null, 2));
 console.log("");
 console.log(`grid columns      : ${grid.columns}`);
 console.log(`grid align-items  : ${grid.alignItems}`);
-console.log(`image ratio       : ${image ? image.ratio : "?"} (${image ? `${image.width}x${image.height}` : "?"})`);
+console.log(
+  `image ratio       : ${image ? image.ratio : "?"} (${image ? `${image.width}x${image.height}` : "?"})`,
+);
 console.log(`stage box         : top ${stage.top} height ${stage.height}`);
-console.log(`legend box        : top ${legend.top} height ${legend.height} width ${legend.width}`);
+console.log(
+  `legend box        : top ${legend.top} height ${legend.height} width ${legend.width}`,
+);
 console.log(`legend columns    : ${legend.columns} over ${legend.items} items`);
 console.log(`legend vs stage   : top delta ${topDelta}px`);
 console.log("");

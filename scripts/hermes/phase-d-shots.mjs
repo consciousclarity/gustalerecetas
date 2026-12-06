@@ -45,7 +45,9 @@ const OUT = process.env.SHOT_DIR ?? "/tmp/phase-d-shots";
 
 // The toolbar, and the overlay it mounts. Both are removed.
 const STRIP_TOOLBAR = () => {
-  for (const el of document.querySelectorAll("astro-dev-toolbar, astro-dev-overlay")) {
+  for (const el of document.querySelectorAll(
+    "astro-dev-toolbar, astro-dev-overlay",
+  )) {
     el.remove();
   }
 };
@@ -90,14 +92,9 @@ const scrollTo = ({ sel, pad }) => {
   const el = document.querySelector(sel);
   if (!el) return;
   const header = document.querySelector("header");
-  const headerHeight = header
-    ? header.getBoundingClientRect().height
-    : 0;
+  const headerHeight = header ? header.getBoundingClientRect().height : 0;
   const r = el.getBoundingClientRect();
-  window.scrollTo(
-    0,
-    Math.max(0, r.top + window.scrollY - pad - headerHeight),
-  );
+  window.scrollTo(0, Math.max(0, r.top + window.scrollY - pad - headerHeight));
 };
 
 let failures = 0;
@@ -123,9 +120,7 @@ for (const shot of SHOTS) {
 
   // Let the islands hydrate: the practice modules are interactive, and
   // the page's height changes as they do.
-  await page
-    .waitForSelector(shot.focus, { timeout: 15000 })
-    .catch(() => {});
+  await page.waitForSelector(shot.focus, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(1200);
 
   // Take the scroll, settle, take it AGAIN: the page may have grown
@@ -148,9 +143,7 @@ for (const shot of SHOTS) {
     const r = el.getBoundingClientRect();
     const vh = window.innerHeight;
     const header = document.querySelector("header");
-    const headerHeight = header
-      ? header.getBoundingClientRect().height
-      : 0;
+    const headerHeight = header ? header.getBoundingClientRect().height : 0;
     if (r.bottom < 0 || r.top > vh) {
       return { ok: false, why: `it is off screen (top ${Math.round(r.top)})` };
     }
