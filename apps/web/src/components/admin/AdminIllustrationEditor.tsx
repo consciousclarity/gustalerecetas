@@ -678,8 +678,25 @@ export function AdminIllustrationEditor({ slug }: Props) {
                   left: `${a.xPct}%`,
                   top: `${a.yPct}%`,
                   transform: "translate(-50%, -50%)",
+                  // THE PIN IS A CIRCLE.
+                  //
+                  // `aspect-ratio: 1` with a fixed width makes it a
+                  // circle whatever the font, the border or the
+                  // content does -- and `minHeight: 0` is what makes
+                  // that stick. The editor's own button rule carries
+                  // `min-height: 44px` (the WCAG 2.2 touch-target
+                  // floor), and `min-height` BEATS the inline `height`.
+                  // So the pin was being stretched to 44px tall on a
+                  // 28px width: a vertical oval, not a dot.
+                  //
+                  // The 44px target still matters for the READER: the
+                  // public explorer draws its own markers at the
+                  // compliant size. These pins are for the editor,
+                  // who aims with a mouse and reads the number.
                   width: 28,
                   height: 28,
+                  minHeight: 0,
+                  aspectRatio: "1 / 1",
                   borderRadius: "50%",
                   display: "grid",
                   placeItems: "center",

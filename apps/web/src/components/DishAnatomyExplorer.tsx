@@ -465,122 +465,140 @@ function AnatomyInteractive({
       <h2 id={DISH_SECTION_IDS.anatomy}>{heading}</h2>
 
       <div className="field-guide-anatomy">
-        <div className="field-guide-anatomy__stage" ref={stageRef}>
-          <img
-            className="field-guide-anatomy__image"
-            ref={imageRef}
-            src={media.url}
-            alt={media.altText ?? `The parts of ${dishName}`}
-            width={media.width ?? undefined}
-            height={media.height ?? undefined}
-            loading="lazy"
-          />
+        {/*
+          THE DRAWING CELL.
 
-          {/* The markers. They are positioned inside the IMAGE's box,
-              not the element's, so letterboxing cannot move them.
+          The picture and the AI caption are ONE grid cell. They were
+          two siblings, and that was the bug: the caption occupied a
+          cell of its own, which pushed the legend out of the first
+          row and dropped it to the BOTTOM of the drawing -- most
+          visibly with a 1:1 illustration, where the picture is as tall
+          as the row and the legend fell a whole image-height down.
 
-              And whether they are BUTTONS or INDICATORS is decided by
-              the geometry, not by a guess. On a phone the drawing is
-              too small for eight compliant touch targets, and a 20px
-              dot that looks like a button but is not one is worse than
-              no dot at all -- so there the markers are indicators and
-              the LEGEND beside the drawing carries the interaction.
+          So the picture and its caption share a cell, and the caption
+          sits UNDER the picture inside it. The legend is in the
+          second column of the FIRST row, level with the top of the
+          drawing.
+        */}
+        <div className="field-guide-anatomy__cell">
+          <div className="field-guide-anatomy__stage" ref={stageRef}>
+            <img
+              className="field-guide-anatomy__image"
+              ref={imageRef}
+              src={media.url}
+              alt={media.altText ?? `The parts of ${dishName}`}
+              width={media.width ?? undefined}
+              height={media.height ?? undefined}
+              loading="lazy"
+            />
 
-              See ../lib/markerSeparation.ts. */}
-          {box && placed.markers ? (
-            <div
-              className="field-guide-anatomy__markers"
-              data-interactive={placed.interactive ? "true" : "false"}
-              style={
-                {
-                  "--marker-target": `${placed.target ?? 24}px`,
-                } as React.CSSProperties
-              }
-            >
-              {placed.markers.map(({ part, at }) =>
-                placed.interactive ? (
-                  <button
-                    key={part.id}
-                    type="button"
-                    className="field-guide-marker"
-                    data-selected={part.id === active?.id ? "true" : undefined}
-                    style={
-                      {
-                        "--marker-left": `${at.left * 100}%`,
-                        "--marker-top": `${at.top * 100}%`,
-                      } as React.CSSProperties
-                    }
-                    aria-label={`${part.number}. ${part.label}`}
-                    aria-pressed={part.id === active?.id}
-                    aria-controls={panelId}
-                    onClick={() => select(part.id)}
-                  >
-                    <span
-                      className="field-guide-marker__number"
-                      aria-hidden="true"
+            {/* The markers. They are positioned inside the IMAGE's box,
+                not the element's, so letterboxing cannot move them.
+
+                And whether they are BUTTONS or INDICATORS is decided by
+                the geometry, not by a guess. On a phone the drawing is
+                too small for eight compliant touch targets, and a 20px
+                dot that looks like a button but is not one is worse than
+                no dot at all -- so there the markers are indicators and
+                the LEGEND beside the drawing carries the interaction.
+
+                See ../lib/markerSeparation.ts. */}
+            {box && placed.markers ? (
+              <div
+                className="field-guide-anatomy__markers"
+                data-interactive={placed.interactive ? "true" : "false"}
+                style={
+                  {
+                    "--marker-target": `${placed.target ?? 24}px`,
+                  } as React.CSSProperties
+                }
+              >
+                {placed.markers.map(({ part, at }) =>
+                  placed.interactive ? (
+                    <button
+                      key={part.id}
+                      type="button"
+                      className="field-guide-marker"
+                      data-selected={
+                        part.id === active?.id ? "true" : undefined
+                      }
+                      style={
+                        {
+                          "--marker-left": `${at.left * 100}%`,
+                          "--marker-top": `${at.top * 100}%`,
+                        } as React.CSSProperties
+                      }
+                      aria-label={`${part.number}. ${part.label}`}
+                      aria-pressed={part.id === active?.id}
+                      aria-controls={panelId}
+                      onClick={() => select(part.id)}
                     >
-                      {part.number}
-                    </span>
-                  </button>
-                ) : (
-                  /* NOT A BUTTON.
-                   *
-                   * The drawing is too small here for the markers to be
-                   * compliant touch targets. The marker still shows
-                   * where the part is, and it still carries the part's
-                   * name for a screen reader -- but it is not a
-                   * control, so it is a span and not a button, and the
-                   * legend beside the drawing is what a reader
-                   * operates. */
-                  <span
-                    key={part.id}
-                    className="field-guide-marker field-guide-marker--static"
-                    style={
-                      {
-                        "--marker-left": `${at.left * 100}%`,
-                        "--marker-top": `${at.top * 100}%`,
-                      } as React.CSSProperties
-                    }
-                    role="img"
-                    aria-label={`${part.number}. ${part.label}`}
-                  >
+                      <span
+                        className="field-guide-marker__number"
+                        aria-hidden="true"
+                      >
+                        {part.number}
+                      </span>
+                    </button>
+                  ) : (
+                    /* NOT A BUTTON.
+                     *
+                     * The drawing is too small here for the markers to be
+                     * compliant touch targets. The marker still shows
+                     * where the part is, and it still carries the part's
+                     * name for a screen reader -- but it is not a
+                     * control, so it is a span and not a button, and the
+                     * legend beside the drawing is what a reader
+                     * operates. */
                     <span
-                      className="field-guide-marker__number"
-                      aria-hidden="true"
+                      key={part.id}
+                      className="field-guide-marker field-guide-marker--static"
+                      style={
+                        {
+                          "--marker-left": `${at.left * 100}%`,
+                          "--marker-top": `${at.top * 100}%`,
+                        } as React.CSSProperties
+                      }
+                      role="img"
+                      aria-label={`${part.number}. ${part.label}`}
                     >
-                      {part.number}
+                      <span
+                        className="field-guide-marker__number"
+                        aria-hidden="true"
+                      >
+                        {part.number}
+                      </span>
                     </span>
-                  </span>
-                ),
-              )}
-            </div>
+                  ),
+                )}
+              </div>
+            ) : null}
+          </div>
+
+          {/*
+            THE VISIBLE AI CAPTION.
+
+            It sits DIRECTLY UNDER THE PICTURE, not only inside the scope
+            dialog. The dialog is where the reader goes looking for the
+            detail; this is the thing they see without going looking for
+            anything, and it is the first thing they read about the
+            picture.
+
+            It is a short line, not a paragraph: the reader needs to know
+            the picture is an illustration, and the detail belongs in the
+            dialog.
+
+            It is ABSENT for a picture that is not an AI illustration. The
+            hand-authored drawing and the photograph get no such line,
+            because saying "this is not an AI illustration" on every dish
+            would be noise.
+          */}
+          {media.aiIllustration ? (
+            <p className="field-guide-anatomy__ai-note">
+              An AI-generated illustration of {dishName}, not a photograph.
+            </p>
           ) : null}
         </div>
-
-        {/*
-          THE VISIBLE AI CAPTION.
-
-          It sits DIRECTLY UNDER THE PICTURE, not only inside the scope
-          dialog. The dialog is where the reader goes looking for the
-          detail; this is the thing they see without going looking for
-          anything, and it is the first thing they read about the
-          picture.
-
-          It is a short line, not a paragraph: the reader needs to know
-          the picture is an illustration, and the detail belongs in the
-          dialog.
-
-          It is ABSENT for a picture that is not an AI illustration. The
-          hand-authored drawing and the photograph get no such line,
-          because saying "this is not an AI illustration" on every dish
-          would be noise.
-        */}
-        {media.aiIllustration ? (
-          <p className="field-guide-anatomy__ai-note">
-            An AI-generated illustration of {dishName}, not a photograph.
-          </p>
-        ) : null}
-
         {/* The legend. It is the no-JS-readable half of the feature:
             it carries every part, with its number and its name, in
             static HTML, whatever the script does. */}

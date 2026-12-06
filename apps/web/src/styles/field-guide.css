@@ -40,10 +40,52 @@
  * The marker is centred on its point, which is why it carries a
  * negative margin of half its own size.
  */
-.field-guide-anatomy__stage {
-  position: relative;
+/*
+ * THE DRAWING CELL.
+ *
+ * The picture and the AI caption are ONE grid cell.
+ *
+ * They were two siblings, and that was the bug: the caption occupied a
+ * cell of its own, which pushed the legend out of the first row, so
+ * the legend dropped to the BOTTOM of the drawing -- most visibly with
+ * a 1:1 illustration, where the picture is as tall as the row and the
+ * legend fell a whole image-height down.
+ *
+ * The cell holds both, and the caption sits under the picture inside
+ * it. The legend is in the second column of the FIRST row, level with
+ * the top of the drawing.
+ */
+.field-guide-anatomy__cell {
   min-width: 0;
+}
+
+/*
+ * THE LEGEND, IN THE FIRST ROW.
+ *
+ * The drawing is in column 1 and the legend in column 2, both in row
+ * 1. `align-items: start` then lifts the legend to the TOP of that
+ * row, level with the top of the picture -- which is the whole point.
+ *
+ * The detail panel spans both columns in row 2, below the pair.
+ */
+.field-guide-anatomy__stage {
+  /* The markers are positioned INSIDE the stage, so it must be the
+     containing block. `line-height: 0` removes the inline-image gap
+     that would otherwise sit under the picture. */
+  position: relative;
   line-height: 0;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.field-guide-anatomy__legend {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.field-guide-anatomy__detail {
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 .field-guide-anatomy__image {
@@ -458,7 +500,8 @@
 }
 
 .field-guide-anatomy__detail {
-  grid-column: 1 / -1;
+  /* The grid placement is declared with the layout rules above; this
+     block is the panel's own appearance. */
   border-top: 1px solid var(--line);
   padding-top: var(--space-5);
 }
@@ -525,8 +568,12 @@
  * is where nobody looks.
  */
 .field-guide-anatomy__ai-note {
-  /* The first column, under the drawing. */
-  grid-column: 1;
+  /* Under the drawing, INSIDE the drawing cell.
+   *
+   * It is no longer a grid item of its own: it used to be, and that
+   * cell pushed the legend out of the first row. Now it belongs to
+   * the cell that holds the picture, so it simply follows the
+   * picture in the flow. */
   margin: var(--space-3) 0 0;
   font-family: var(--body);
   font-size: 14px;
