@@ -16,6 +16,7 @@ import { ensureBuckets, MediaStorageError } from "./lib/minio.js";
 import betterAuthPlugin from "./plugins/auth.js";
 import authContextPlugin from "./plugins/auth-context.js";
 import { registerA2UIRoutes } from "./routes/a2ui.js";
+import { registerA2UIDraftRoutes } from "./routes/a2ui-draft.js";
 import { registerAdminDishRoutes } from "./routes/admin-dishes.js";
 import { registerAdminIllustrationRoutes } from "./routes/admin-illustrations.js";
 import { registerAtlasRoutes } from "./routes/atlas.js";
@@ -129,6 +130,7 @@ export async function buildServer(): Promise<FastifyInstance> {
   // A2UI v1.0 explorer routes (static-before-parametric): GET /api/a2ui/catalog
   // and POST /api/a2ui/stream. Additive Stage 1 deterministic composer.
   registerA2UIRoutes(app);
+  registerA2UIDraftRoutes(app);
   registerDishWriteRoutes(app);
   // The atlas view: the THREE CONCEPTS, separately (ADR-004). It is
   // ADDITIVE — `GET /api/dishes/:slug` keeps its shape, because the

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ApiError } from "../lib/api";
 import { getClientSession, type SessionUser } from "../lib/session";
+import { DraftCopilotPanel } from "./a2ui/DraftCopilotPanel";
 
 export interface NewDishFormProps {
   /**
@@ -175,6 +176,30 @@ export function NewDishForm(_props: NewDishFormProps = {}) {
           {error}
         </div>
       )}
+
+      <DraftCopilotPanel
+        currentDishName={canonicalName}
+        onApplyDraft={(fields) => {
+          setCanonicalName(fields.canonicalName);
+          setSlug(fields.slug);
+          setShortDescription(fields.shortDescription);
+          setLongDescription(fields.longDescription);
+          if (fields.origin) {
+            setOriginLat(String(fields.origin.lat));
+            setOriginLng(String(fields.origin.lng));
+          }
+          if (fields.originDateEarliest !== null) {
+            setOriginDateEarliest(String(fields.originDateEarliest));
+          }
+          if (fields.originDateLatest !== null) {
+            setOriginDateLatest(String(fields.originDateLatest));
+          }
+        }}
+        onApplyGeo={(geo) => {
+          setOriginLat(String(geo.lat));
+          setOriginLng(String(geo.lng));
+        }}
+      />
 
       <div className="rounded-md border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-900">The basics</h2>
