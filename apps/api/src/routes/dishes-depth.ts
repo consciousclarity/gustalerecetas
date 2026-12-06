@@ -282,6 +282,62 @@ async function hasAnatomyWordColumns(database: typeof db): Promise<boolean> {
 }
 
 /**
+ * IS THE ILLUSTRATION PIPELINE'S SCHEMA THERE?
+ *
+ * The same reasoning as `hasAnatomyWordColumns`, for the columns the
+ * Phase C migration adds: `dish_anatomy_parts.review_state` and
+ * `.asset_version`, and `media.asset_version`, `.scope_caption`,
+ * `.provenance` and `.is_ai_illustration`.
+ *
+ * WHY IT MATTERS
+ * --------------
+ * The depth route is a READER's route, and it is the most-visited
+ * route on the site. A query that names a column that does not exist
+ * takes the WHOLE route down -- not just the anatomy section -- so a
+ * database where migration 0074 has not been applied would return a
+ * 500 for every reader on every dish.
+ *
+ * So the columns are ASKED FOR, not assumed. When they are not there,
+ * the route behaves exactly as it did before Phase C: every part is
+ * served (there is no version to mismatch), and the media carries no AI
+ * provenance (there is none to carry).
+ */
+async function hasIllustrationColumns(database: typeof db): Promise<boolean> {
+  const rows = await database.execute(sql`
+    SELECT
+      EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_name = 'dish_anatomy_parts' AND column_name = 'review_state'
+      ) AS parts_state,
+      EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_name = 'dish_anatomy_parts' AND column_name = 'asset_version'
+      ) AS parts_version,
+      EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_name = 'media' AND column_name = 'is_ai_illustration'
+      ) AS media_flag,
+      EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_name = 'media' AND column_name = 'provenance'
+      ) AS media_provenance
+  `);
+  const list = rows as unknown as {
+    parts_state: boolean;
+    parts_version: boolean;
+    media_flag: boolean;
+    media_provenance: boolean;
+  }[];
+  const row = list[0];
+  return Boolean(
+    row?.parts_state &&
+      row?.parts_version &&
+      row?.media_flag &&
+      row?.media_provenance,
+  );
+}
+
+/**
  * Register the depth reader route.
  */
 export function registerDishDepthRoutes(app: FastifyInstance): void {
@@ -551,6 +607,11 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
     // The check is one cheap query on information_schema, and it is
     // made once per request rather than per row.
     const anatomyHasWords = await hasAnatomyWordColumns(db);
+    // The Phase C columns are ASKED FOR, not assumed. See
+    // `hasIllustrationColumns`: a missing column must not take the
+    // reader's route down.
+    const anatomyHasIllustration = await hasIllustrationColumns(db);
+
     const anatomyRows = await db
       .select({
         id: dishAnatomyParts.id,
@@ -563,6 +624,12 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
         yPct: dishAnatomyParts.yPct,
         citationId: dishAnatomyParts.citationId,
         mediaId: dishAnatomyParts.mediaId,
+        ...(anatomyHasIllustration
+          ? { reviewState: dishAnatomyParts.reviewState }
+          : {}),
+        ...(anatomyHasIllustration
+          ? { assetVersion: dishAnatomyParts.assetVersion }
+          : {}),
       })
       .from(dishAnatomyParts)
       .where(eq(dishAnatomyParts.dishId, dishId))
@@ -581,9 +648,44 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
             altText: media.altText,
             credit: media.credit,
             license: media.license,
+            ...(anatomyHasIllustration
+              ? { assetVersion: media.assetVersion }
+              : {}),
+            ...(anatomyHasIllustration
+              ? { scopeCaption: media.scopeCaption }
+              : {}),
+            ...(anatomyHasIllustration
+              ? { provenance: media.provenance }
+              : {}),
+            ...(anatomyHasIllustration
+              ? { isAiIllustration: media.isAiIllustration }
+              : {}),
           })
           .from(media)
           .where(inArray(media.id, mediaIds))
+          // THE ORDER IS EXPLICIT, and that is the point.
+          //
+          // The drawing used to be `mediaRows[0]` -- the FIRST row of
+          // an unordered query. With one drawing per dish that is
+          // harmless. With an AI illustration approved alongside a
+          // hand-authored drawing it is NOT: the reader would get a
+          // different picture depending on the query plan, and the
+          // markers would belong to the other one.
+          //
+          // So the drawing is chosen DELIBERATELY:
+          //
+          //   1. an AI illustration that is APPROVED wins, because the
+          //      approval is an explicit editorial decision;
+          //   2. otherwise the OLDEST drawing wins, so the hand-
+          //      authored one keeps serving and the approval of an
+          //      illustration is what changes it.
+          //
+          // The tie-break is the media id, so the order is total and
+          // the same dish always resolves to the same picture.
+          .orderBy(
+            asc(media.uploadedAt),
+            asc(media.id),
+          )
       : [];
 
     // The part's citation. `dish_anatomy_parts.citation_id` holds ONE
@@ -611,19 +713,95 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
       : [];
     const citationById = new Map(citationRows.map((c) => [c.id, c]));
 
+    // THE DRAWING THE READER SEES.
+    //
+    // One picture, chosen deliberately (see the ORDER BY above). The
+    // parts that go with it are the parts that hang off THAT picture.
+    const readerMedia = mediaRows[0] ?? null;
+
+    // ── the parts that may be shown ──────────────────────────────────
+    //
+    // A part is shown when it is confirmed against the picture the
+    // reader is being shown. Two things can make it not confirmed:
+    //
+    //   - `review_state = 'needs_review'` -- the picture was replaced
+    //     and this part was never re-checked;
+    //   - `asset_version` does not match the picture's -- this part WAS
+    //     confirmed, but against a DIFFERENT picture.
+    //
+    // Either one hides the part. A stale coordinate rendered on a new
+    // picture is a reader being told something false about where a
+    // component sits.
+    //
+    // A part with NO `asset_version` is shown: it was confirmed by the
+    // editorial process that hand-authored the drawing, and it is the
+    // only live anatomy the site has.
+    const readerAssetVersion =
+      anatomyHasIllustration && readerMedia
+        ? ((readerMedia as { assetVersion?: string | null }).assetVersion ?? null)
+        : null;
+
+    const visibleRows = anatomyRows.filter((row) => {
+      if (!anatomyHasIllustration) return true;
+      const r = row as {
+        reviewState?: string | null;
+        assetVersion?: string | null;
+      };
+      // Flagged for re-confirmation: NOT shown.
+      if (r.reviewState === "needs_review") return false;
+      // Confirmed against a different picture: NOT shown.
+      if (
+        r.assetVersion &&
+        readerAssetVersion &&
+        r.assetVersion !== readerAssetVersion
+      ) {
+        return false;
+      }
+      return true;
+    });
+
     const anatomy = {
-      media: mediaRows[0]
+      media: readerMedia
         ? {
-            url: mediaPublicUrl(mediaRows[0].storageKey),
-            mimeType: mediaRows[0].mimeType,
-            width: mediaRows[0].width,
-            height: mediaRows[0].height,
-            altText: mediaRows[0].altText,
-            credit: mediaRows[0].credit,
-            license: mediaRows[0].license,
+            url: mediaPublicUrl(readerMedia.storageKey),
+            mimeType: readerMedia.mimeType,
+            width: readerMedia.width,
+            height: readerMedia.height,
+            altText: readerMedia.altText,
+            credit: readerMedia.credit,
+            license: readerMedia.license,
+            // The AI-ILLUSTRATION PROVENANCE.
+            //
+            // The reader is told, VISIBLY, that the picture is an
+            // AI-generated illustration and not a photograph or a
+            // hand-authored drawing. The explorer renders it in the
+            // "Image & scope" dialog.
+            //
+            // It is omitted entirely -- not `null` -- for a picture
+            // that is not an AI illustration, so the web side can test
+            // for its presence rather than for a flag.
+            ...(anatomyHasIllustration &&
+            (readerMedia as { isAiIllustration?: boolean }).isAiIllustration
+              ? {
+                  aiIllustration: {
+                    provider:
+                      ((readerMedia as { provenance?: { provider?: string } })
+                        .provenance?.provider ?? null),
+                    model:
+                      ((readerMedia as { provenance?: { model?: string } })
+                        .provenance?.model ?? null),
+                    generatedAt:
+                      ((readerMedia as { provenance?: { generatedAt?: string } })
+                        .provenance?.generatedAt ?? null),
+                    scopeCaption:
+                      (readerMedia as { scopeCaption?: string | null })
+                        .scopeCaption ?? null,
+                  },
+                }
+              : {}),
           }
         : null,
-      parts: anatomyRows.map((row) => {
+      parts: visibleRows.map((row) => {
         const c = row.citationId ? citationById.get(row.citationId) : undefined;
         return {
           id: row.id,

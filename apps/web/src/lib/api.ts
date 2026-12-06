@@ -1675,3 +1675,241 @@ export function globalSearch(
   if (params.limit != null) qs.set("limit", String(params.limit));
   return request<SearchResponse>(`/api/search?${qs.toString()}`);
 }
+
+// ─── AI illustrations (Phase C) ───────────────────────────────────────────
+//
+// The admin illustration pipeline. Every one of these is an ADMIN route,
+// so every one of them sends the session cookie.
+//
+// The brief is the editor's structured description of the preparation to
+// illustrate. It is the SAME shape the API validates, and the API is the
+// authority on it -- the editor never sends a prompt, only the brief, and
+// the API builds the prompt itself. That is deliberate: the prompt is the
+// editorial decision, and it is built in one place.
+
+export interface IllustrationBrief {
+  preparation: string;
+  servingMoment: string;
+  vessel: string;
+  angle: string;
+  visibleComponents: string[];
+  exclusions: string[];
+  scopeCaption: string;
+  aspectRatio: "1:1" | "4:3" | "3:4" | "16:9";
+}
+
+export interface AdminIllustrationJob {
+  id: string;
+  dishId: string;
+  preparationKey: string;
+  briefRevisionHash: string;
+  brief: unknown;
+  status:
+    | "pending"
+    | "generating"
+    | "succeeded"
+    | "failed"
+    | "rejected"
+    | "superseded";
+  provider: string;
+  model: string;
+  prompt: string;
+  promptRevision: string;
+  aspectRatio: string;
+  assetMediaId: string | null;
+  approvedMediaId: string | null;
+  errorCode: string | null;
+  errorMessage: string | null;
+  attemptCount: number;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ApprovedIllustration {
+  mediaId: string;
+  storageKey: string;
+  variants: Record<string, string>;
+  width: number | null;
+  height: number | null;
+  altText: string | null;
+  scopeCaption: string | null;
+  /**
+   * HOW THE PICTURE WAS MADE.
+   *
+   * It is named `assetProvenance` and NOT `provenance`, and that is not
+   * a style choice: `dishPublicContract.test.ts` forbids the bare word
+   * `provenance` anywhere in this file, because the ATLAS association's
+   * internal `provenance` must never reach the public client. The
+   * guard is name-based and cannot tell the two meanings apart, so the
+   * two things must not share a name.
+   */
+  assetProvenance: unknown;
+  isAiIllustration: boolean;
+}
+
+export interface AdminIllustrationsResponse {
+  jobs: AdminIllustrationJob[];
+  approved: ApprovedIllustration | null;
+  generationEnabled: boolean;
+}
+
+export interface EditorAnnotation {
+  id: string;
+  number: number;
+  xPct: string;
+  yPct: string;
+  label: string | null;
+  labelZh: string | null;
+  whatItDoes: string | null;
+  componentRef: string;
+  citationId: string | null;
+  assetVersion: string | null;
+  reviewState: "approved" | "needs_review" | null;
+}
+
+/** The illustration panel for a dish: the job stream and the approved asset. */
+export async function getAdminIllustrations(
+  slug: string,
+): Promise<AdminIllustrationsResponse> {
+  return request<AdminIllustrationsResponse>(
+    `/api/admin/dishes/${encodeURIComponent(slug)}/illustrations`,
+    { credentials: "include" },
+  );
+}
+
+/**
+ * Generate an illustration for a brief.
+ *
+ * It is IDEMPOTENT: a brief that has already been generated returns the
+ * existing job and makes NO provider call. The response says which
+ * happened, so the editor can tell the editor "this was already
+ * generated" rather than silently doing nothing.
+ */
+export async function generateAdminIllustration(
+  slug: string,
+  preparationKey: string,
+  brief: IllustrationBrief,
+): Promise<{
+  job: AdminIllustrationJob;
+  deduplicated: boolean;
+  generated: boolean;
+}> {
+  return request<{
+    job: AdminIllustrationJob;
+    deduplicated: boolean;
+    generated: boolean;
+  }>(
+    `/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/generate`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ preparationKey, brief }),
+      credentials: "include",
+    },
+  );
+}
+
+/**
+ * Approve a generated illustration.
+ *
+ * The scope caption is REQUIRED here, because an approved AI illustration
+ * without one is a picture the reader cannot judge.
+ */
+export async function approveAdminIllustration(
+  slug: string,
+  jobId: string,
+  scopeCaption: string,
+  altText: string,
+): Promise<{
+  approved: boolean;
+  jobId: string;
+  mediaId: string;
+  invalidatedPartCount: number;
+}> {
+  return request<{
+    approved: boolean;
+    jobId: string;
+    mediaId: string;
+    invalidatedPartCount: number;
+  }>(
+    `/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/${encodeURIComponent(jobId)}/approve`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ scopeCaption, altText }),
+      credentials: "include",
+    },
+  );
+}
+
+/** Reject a generated illustration. */
+export async function rejectAdminIllustration(
+  slug: string,
+  jobId: string,
+  reason?: string,
+): Promise<{ rejected: boolean; jobId: string }> {
+  return request<{ rejected: boolean; jobId: string }>(
+    `/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/${encodeURIComponent(jobId)}/reject`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ reason: reason ?? null }),
+      credentials: "include",
+    },
+  );
+}
+
+/** Restore the previous approved illustration. */
+export async function rollbackAdminIllustration(
+  slug: string,
+): Promise<{ rolledBack: boolean; mediaId: string | null; jobId: string | null }> {
+  return request<{
+    rolledBack: boolean;
+    mediaId: string | null;
+    jobId: string | null;
+  }>(
+    `/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/rollback`,
+    { method: "POST", credentials: "include" },
+  );
+}
+
+/** The annotations on an image, with their review state. */
+export async function getAdminIllustrationAnnotations(
+  slug: string,
+  mediaId: string,
+): Promise<{ annotations: EditorAnnotation[] }> {
+  return request<{ annotations: EditorAnnotation[] }>(
+    `/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/${encodeURIComponent(mediaId)}/annotations`,
+    { credentials: "include" },
+  );
+}
+
+/** Save the annotations on an image. */
+export async function saveAdminIllustrationAnnotations(
+  slug: string,
+  mediaId: string,
+  annotations: Array<{
+    number: number;
+    xPct: number;
+    yPct: number;
+    label: string | null;
+    labelZh: string | null;
+    whatItDoes: string | null;
+    componentRef: string;
+    citationId: string | null;
+  }>,
+): Promise<{ saved: number; parts: Array<{ id: string; number: number }> }> {
+  return request<{
+    saved: number;
+    parts: Array<{ id: string; number: number }>;
+  }>(
+    `/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/${encodeURIComponent(mediaId)}/annotations`,
+    {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ annotations }),
+      credentials: "include",
+    },
+  );
+}

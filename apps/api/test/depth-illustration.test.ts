@@ -1,0 +1,443 @@
+/**
+ * THE READER'S VIEW OF AN AI ILLUSTRATION.
+ *
+ * The depth route is the most-visited route on the site, and it is the
+ * one that must never take a reader to a stale marker or to a picture
+ * without saying what the picture is.
+ *
+ * These tests prove the three reader-facing contracts:
+ *
+ *   1. A part that was measured against a DIFFERENT picture is NOT
+ *      served. A reader is never told something false about where a
+ *      component sits.
+ *   2. A part flagged `needs_review` is NOT served.
+ *   3. An AI illustration SAYS SO -- the reader is told the provider,
+ *      the model, the date and the scope.
+ *
+ * And the fourth, which is the important one:
+ *
+ *   4. A picture that is NOT an AI illustration is EXACTLY as it was
+ *      before Phase C. The hand-authored Chongqing drawing must not
+ *      change shape because a new kind of picture exists.
+ */
+
+import { randomUUID } from "node:crypto";
+import { db, dishAnatomyParts, dishes, media } from "@gustale/db";
+import { eq, inArray } from "drizzle-orm";
+import type { FastifyInstance } from "fastify";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildServer } from "../src/server.js";
+
+let app: FastifyInstance;
+const cleanupDishIds: string[] = [];
+const cleanupMediaIds: string[] = [];
+
+beforeAll(async () => {
+  app = await buildServer();
+});
+
+afterAll(async () => {
+  if (cleanupMediaIds.length > 0) {
+    await db
+      .delete(dishAnatomyParts)
+      .where(inArray(dishAnatomyParts.mediaId, cleanupMediaIds));
+    await db.delete(media).where(inArray(media.id, cleanupMediaIds));
+  }
+  if (cleanupDishIds.length > 0) {
+    await db.delete(dishes).where(inArray(dishes.id, cleanupDishIds));
+  }
+  await app.close();
+});
+
+async function makeDish(): Promise<{ id: string; slug: string }> {
+  const slug = `phasec-depth-${randomUUID().slice(0, 8)}`;
+  const inserted = await db
+    .insert(dishes)
+    .values({ canonicalName: "Phase C Depth Dish", slug, status: "published" })
+    .returning({ id: dishes.id, slug: dishes.slug });
+  const dish = inserted[0];
+  if (!dish) throw new Error("could not create the test dish");
+  cleanupDishIds.push(dish.id);
+  return dish;
+}
+
+interface DepthBody {
+  anatomy: {
+    media: null | {
+      url: string;
+      altText: string | null;
+      credit: string | null;
+      aiIllustration?: {
+        provider: string | null;
+        model: string | null;
+        generatedAt: string | null;
+        scopeCaption: string | null;
+      };
+    };
+    parts: Array<{ id: string; number: number; label: string | null }>;
+  };
+}
+
+describe("the depth route and the AI illustration", () => {
+  it("does NOT serve a part that was confirmed against a different picture", async () => {
+    const dish = await makeDish();
+
+    // Two pictures for one dish: an OLD one and the CURRENT one.
+    const oldMedia = (
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/old.webp`,
+          mimeType: "image/webp",
+          byteSize: 10,
+          width: 1024,
+          height: 1024,
+          variants: {},
+          assetVersion: "a".repeat(64),
+        })
+        .returning({ id: media.id })
+    )[0]!;
+    const newMedia = (
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/new.webp`,
+          mimeType: "image/webp",
+          byteSize: 10,
+          width: 1024,
+          height: 1024,
+          variants: {},
+          assetVersion: "b".repeat(64),
+        })
+        .returning({ id: media.id })
+    )[0]!;
+    cleanupMediaIds.push(oldMedia.id, newMedia.id);
+
+    // A part on the picture that is SERVED, but confirmed against a
+    // DIFFERENT version of it.
+    //
+    // This is the state a replaced picture leaves behind: the
+    // coordinates are the old ones, and the `asset_version` says which
+    // picture they were measured on. The reader is looking at picture
+    // "a" and this part was measured on picture "z" -- so its
+    // coordinates are not true of what the reader can see, and it is
+    // not served.
+    await db.insert(dishAnatomyParts).values({
+      dishId: dish.id,
+      mediaId: oldMedia.id,
+      number: 1,
+      componentRef: "broth",
+      label: "Stale part",
+      xPct: "25.00",
+      yPct: "30.00",
+      assetVersion: "z".repeat(64),
+      reviewState: "approved",
+    });
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/dishes/${dish.slug}/depth`,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as DepthBody;
+
+    // THE POINT: the stale part is not in the reader's response.
+    expect(body.anatomy.parts.some((p) => p.label === "Stale part")).toBe(false);
+  });
+
+  it("does NOT serve a part flagged for re-confirmation", async () => {
+    const dish = await makeDish();
+
+    const currentMedia = (
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/current.webp`,
+          mimeType: "image/webp",
+          byteSize: 10,
+          width: 1024,
+          height: 1024,
+          variants: {},
+          assetVersion: "c".repeat(64),
+        })
+        .returning({ id: media.id })
+    )[0]!;
+    cleanupMediaIds.push(currentMedia.id);
+
+    await db.insert(dishAnatomyParts).values({
+      dishId: dish.id,
+      mediaId: currentMedia.id,
+      number: 1,
+      componentRef: "broth",
+      label: "Needs review",
+      xPct: "25.00",
+      yPct: "30.00",
+      assetVersion: "c".repeat(64),
+      reviewState: "needs_review",
+    });
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/dishes/${dish.slug}/depth`,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as DepthBody;
+
+    expect(
+      body.anatomy.parts.some((p) => p.label === "Needs review"),
+    ).toBe(false);
+  });
+
+  it("DOES serve a part confirmed against the current picture", async () => {
+    const dish = await makeDish();
+
+    const currentMedia = (
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/ok.webp`,
+          mimeType: "image/webp",
+          byteSize: 10,
+          width: 1024,
+          height: 1024,
+          variants: {},
+          assetVersion: "d".repeat(64),
+        })
+        .returning({ id: media.id })
+    )[0]!;
+    cleanupMediaIds.push(currentMedia.id);
+
+    await db.insert(dishAnatomyParts).values({
+      dishId: dish.id,
+      mediaId: currentMedia.id,
+      number: 1,
+      componentRef: "broth",
+      label: "Good part",
+      xPct: "25.00",
+      yPct: "30.00",
+      assetVersion: "d".repeat(64),
+      reviewState: "approved",
+    });
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/dishes/${dish.slug}/depth`,
+    });
+    const body = res.json() as DepthBody;
+
+    expect(body.anatomy.parts.some((p) => p.label === "Good part")).toBe(true);
+  });
+
+  it("serves a part with NO review state -- it is the hand-authored drawing", async () => {
+    const dish = await makeDish();
+
+    const handDrawn = (
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/hand.svg`,
+          mimeType: "image/svg+xml",
+          byteSize: 10,
+          width: 1600,
+          height: 1000,
+          variants: {},
+        })
+        .returning({ id: media.id })
+    )[0]!;
+    cleanupMediaIds.push(handDrawn.id);
+
+    await db.insert(dishAnatomyParts).values({
+      dishId: dish.id,
+      mediaId: handDrawn.id,
+      number: 1,
+      componentRef: "broth",
+      label: "Hand drawn part",
+      xPct: "25.00",
+      yPct: "30.00",
+    });
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/dishes/${dish.slug}/depth`,
+    });
+    const body = res.json() as DepthBody;
+
+    expect(body.anatomy.parts.some((p) => p.label === "Hand drawn part")).toBe(
+      true,
+    );
+  });
+
+  it("carries the AI provenance for an AI illustration", async () => {
+    const dish = await makeDish();
+
+    const illustrated = (
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/illustration-1024.webp`,
+          mimeType: "image/webp",
+          byteSize: 10,
+          width: 1024,
+          height: 1024,
+          variants: {},
+          assetVersion: "e".repeat(64),
+          scopeCaption:
+            "An illustration of the dish as it is served. It shows the parts, not the history.",
+          credit: "AI-generated illustration (image-01)",
+          provenance: {
+            provider: "minimax",
+            model: "image-01",
+            generatedAt: "2026-12-06T00:00:00.000Z",
+          },
+          isAiIllustration: true,
+        })
+        .returning({ id: media.id })
+    )[0]!;
+    cleanupMediaIds.push(illustrated.id);
+
+    await db.insert(dishAnatomyParts).values({
+      dishId: dish.id,
+      mediaId: illustrated.id,
+      number: 1,
+      componentRef: "broth",
+      label: "Illustrated part",
+      xPct: "25.00",
+      yPct: "30.00",
+      assetVersion: "e".repeat(64),
+      reviewState: "approved",
+    });
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/dishes/${dish.slug}/depth`,
+    });
+    const body = res.json() as DepthBody;
+
+    expect(body.anatomy.media).not.toBeNull();
+    expect(body.anatomy.media!.aiIllustration).toBeDefined();
+    expect(body.anatomy.media!.aiIllustration!.provider).toBe("minimax");
+    expect(body.anatomy.media!.aiIllustration!.model).toBe("image-01");
+    expect(body.anatomy.media!.aiIllustration!.scopeCaption).toContain(
+      "shows the parts, not the history",
+    );
+  });
+
+  it("carries NO AI provenance for a picture that is not an AI illustration", async () => {
+    const dish = await makeDish();
+
+    const photo = (
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/photo.jpg`,
+          mimeType: "image/jpeg",
+          byteSize: 10,
+          width: 800,
+          height: 600,
+          variants: {},
+          credit: "A photographer",
+        })
+        .returning({ id: media.id })
+    )[0]!;
+    cleanupMediaIds.push(photo.id);
+
+    await db.insert(dishAnatomyParts).values({
+      dishId: dish.id,
+      mediaId: photo.id,
+      number: 1,
+      componentRef: "broth",
+      label: "Photographed part",
+      xPct: "25.00",
+      yPct: "30.00",
+    });
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/dishes/${dish.slug}/depth`,
+    });
+    const body = res.json() as DepthBody;
+
+    expect(body.anatomy.media).not.toBeNull();
+    // The key is ABSENT, not null, so the web side tests for presence.
+    expect(body.anatomy.media!.aiIllustration).toBeUndefined();
+    // And the ordinary credit is untouched.
+    expect(body.anatomy.media!.credit).toBe("A photographer");
+  });
+
+  it("picks the SAME picture every time, whatever the query plan", async () => {
+    const dish = await makeDish();
+
+    // Two pictures, uploaded in one order. The reader must always get
+    // the same one.
+    const first = (
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/first.webp`,
+          mimeType: "image/webp",
+          byteSize: 10,
+          width: 1024,
+          height: 1024,
+          variants: {},
+          assetVersion: "f".repeat(64),
+        })
+        .returning({ id: media.id })
+    )[0]!;
+    const second = (
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/second.webp`,
+          mimeType: "image/webp",
+          byteSize: 10,
+          width: 1024,
+          height: 1024,
+          variants: {},
+          assetVersion: "g".repeat(64),
+        })
+        .returning({ id: media.id })
+    )[0]!;
+    cleanupMediaIds.push(first.id, second.id);
+
+    await db.insert(dishAnatomyParts).values({
+      dishId: dish.id,
+      mediaId: first.id,
+      number: 1,
+      componentRef: "broth",
+      label: "First part",
+      xPct: "25.00",
+      yPct: "30.00",
+      assetVersion: "f".repeat(64),
+      reviewState: "approved",
+    });
+    await db.insert(dishAnatomyParts).values({
+      dishId: dish.id,
+      mediaId: second.id,
+      number: 2,
+      componentRef: "noodles",
+      label: "Second part",
+      xPct: "60.00",
+      yPct: "60.00",
+      assetVersion: "g".repeat(64),
+      reviewState: "approved",
+    });
+
+    const urls = new Set<string>();
+    const partSets = new Set<string>();
+    for (let i = 0; i < 5; i += 1) {
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/dishes/${dish.slug}/depth`,
+      });
+      const body = res.json() as DepthBody;
+      urls.add(body.anatomy.media!.url);
+      partSets.add(
+        body.anatomy.parts.map((p) => p.label).sort().join(","),
+      );
+    }
+
+    // ONE picture, every time.
+    expect(urls.size).toBe(1);
+    expect(partSets.size).toBe(1);
+  });
+});

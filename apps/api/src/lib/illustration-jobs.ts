@@ -1,0 +1,1040 @@
+/**
+ * THE ILLUSTRATION JOB SERVICE.
+ *
+ * It is the one place that knows how to turn a brief into an approved
+ * illustration, and it is written so that the four safety properties hold
+ * BY CONSTRUCTION rather than by care:
+ *
+ *   1. A COMPLETED GENERATION IS NEVER REPEATED. The job ledger's UNIQUE
+ *      constraint on (dish_id, preparation_key, brief_revision_hash) is
+ *      the idempotency key. A second request for the same brief FINDS
+ *      the existing job; it does not make a second call.
+ *
+ *   2. A FAILED GENERATION RETAINS THE LAST APPROVED ASSET. The reader's
+ *      asset is `approved_media_id`, and the failure path NEVER writes
+ *      it. So the reader keeps seeing the last good picture without this
+ *      module having to remember to restore it.
+ *
+ *   3. A REPLACEMENT INVALIDATES THE OLD ANNOTATIONS. When a new
+ *      illustration is APPROVED, the parts that pointed at the previous
+ *      image are marked `needs_review` and their `asset_version` is
+ *      cleared, so a stale coordinate cannot render on a new picture.
+ *
+ *   4. NOTHING HAPPENS ON A READER'S PATH. Every function here is called
+ *      from an admin route. There is no background worker that runs on
+ *      a schedule, and no reader request reaches any of it.
+ *
+ * THE STORAGE LAYOUT
+ * ------------------
+ *   PRIVATE: dishes/<slug>/illustration/<version>/master.<ext>
+ *   PUBLIC:  dishes/<slug>/illustration/<version>/illustration-<w>.webp
+ *
+ * The MASTER lives in the private bucket: it is the authoritative
+ * artefact, and `asset_version` is ITS digest. The DERIVATIVES live in
+ * the public bucket, because the reader path serves them directly.
+ *
+ * `media.storage_key` is the widest PUBLIC derivative, because the
+ * reader route builds its URL from that column and a private-bucket key
+ * there would 404 for every reader. The master is reachable only through
+ * `provenance.masterKey`.
+ */
+
+import { Readable } from "node:stream";
+import {
+  anatomyIllustrationJobs,
+  db,
+  dishAnatomyParts,
+  type EditAction,
+  editHistory,
+  media,
+} from "@gustale/db";
+import { and, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
+import { z } from "zod";
+import { httpError } from "../errors.js";
+import {
+  buildEditorialPrompt,
+  hashBrief,
+  hashPrompt,
+  type IllustrationBrief,
+} from "./illustration-prompt.js";
+import {
+  deriveIllustrationVariants,
+  ILLUSTRATION_MIME_TYPE,
+} from "./illustration-variant.js";
+import {
+  type AspectRatio,
+  fetchImageBytes,
+  IllustrationError,
+  MINIMAX_IMAGE_MODEL,
+  requestIllustration,
+} from "./minimax-illustration.js";
+import { PRIVATE_BUCKET, PUBLIC_BUCKET, uploadStream } from "./minio.js";
+
+// =====================================================================
+// THE STORAGE SEAM
+// =====================================================================
+//
+// The service writes to object storage, and the STORAGE IS INJECTED.
+//
+// The reason is the same as the transport's: a test must not depend on a
+// running MinIO. The default implementation is MinIO; a test supplies an
+// in-memory one and the suite proves the SERVICE's behaviour -- the
+// idempotency, the invalidation, the audit trail -- rather than
+// re-proving that S3 works.
+//
+// The interface is deliberately small: put a buffer at a key in a bucket.
+export interface IllustrationStorage {
+  put(
+    bucket: string,
+    key: string,
+    bytes: Buffer,
+    mimeType: string,
+  ): Promise<void>;
+}
+
+/** THE REAL STORAGE: MinIO. */
+export const minioIllustrationStorage: IllustrationStorage = {
+  async put(bucket, key, bytes, mimeType) {
+    await uploadStream(
+      bucket,
+      key,
+      Readable.from(bytes),
+      bytes.byteLength,
+      mimeType,
+    );
+  },
+};
+
+// =====================================================================
+// THE BRIEF, VALIDATED
+// =====================================================================
+
+/**
+ * THE BRIEF SCHEMA.
+ *
+ * The list fields have a MINIMUM LENGTH OF ONE for the components: a
+ * brief with no visible components produces a picture with nothing to
+ * point at, and the editor would find that out only after paying for a
+ * generation.
+ *
+ * The `scopeCaption` may be EMPTY -- it is a caption for the reader,
+ * and it does not change the image. An empty caption is caught later,
+ * at APPROVAL, where the editor can see what they are publishing.
+ */
+export const illustrationBriefSchema = z.object({
+  preparation: z.string().trim().min(1).max(400),
+  servingMoment: z.string().trim().min(1).max(400),
+  vessel: z.string().trim().min(1).max(400),
+  angle: z.string().trim().min(1).max(200),
+  visibleComponents: z.array(z.string().trim().min(1).max(120)).min(1).max(30),
+  exclusions: z.array(z.string().trim().min(1).max(120)).max(30),
+  scopeCaption: z.string().trim().max(600),
+  aspectRatio: z.enum(["1:1", "4:3", "3:4", "16:9"]),
+});
+
+/** The brief, parsed. */
+export type ParsedBrief = z.infer<typeof illustrationBriefSchema>;
+
+// =====================================================================
+// THE JOB'S STATE, AS THE API SEES IT
+// =====================================================================
+
+export interface IllustrationJobView {
+  id: string;
+  dishId: string;
+  preparationKey: string;
+  briefRevisionHash: string;
+  brief: unknown;
+  status: string;
+  provider: string;
+  model: string;
+  prompt: string;
+  promptRevision: string;
+  aspectRatio: string;
+  assetMediaId: string | null;
+  approvedMediaId: string | null;
+  errorCode: string | null;
+  errorMessage: string | null;
+  attemptCount: number;
+  createdBy: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// =====================================================================
+// READING
+// =====================================================================
+
+/**
+ * READ THE JOB FOR ONE BRIEF.
+ *
+ * This is the idempotency lookup. The generate route calls it FIRST,
+ * before it does anything else.
+ */
+export async function findJobForBrief(
+  dishId: string,
+  preparationKey: string,
+  briefRevisionHash: string,
+): Promise<IllustrationJobView | null> {
+  const rows = await db
+    .select()
+    .from(anatomyIllustrationJobs)
+    .where(
+      and(
+        eq(anatomyIllustrationJobs.dishId, dishId),
+        eq(anatomyIllustrationJobs.preparationKey, preparationKey),
+        eq(anatomyIllustrationJobs.briefRevisionHash, briefRevisionHash),
+      ),
+    )
+    .limit(1);
+  const row = rows[0];
+  return row ? (row as unknown as IllustrationJobView) : null;
+}
+
+/** THE JOB LIST FOR ONE DISH, NEWEST FIRST. */
+export async function listJobsForDish(
+  dishId: string,
+): Promise<IllustrationJobView[]> {
+  const rows = await db
+    .select()
+    .from(anatomyIllustrationJobs)
+    .where(eq(anatomyIllustrationJobs.dishId, dishId))
+    .orderBy(desc(anatomyIllustrationJobs.createdAt));
+  return rows as unknown as IllustrationJobView[];
+}
+
+/**
+ * THE APPROVED ASSET FOR A DISH, OR NULL.
+ *
+ * The reader path calls this. It is a single indexed lookup.
+ */
+export async function findApprovedMedia(dishId: string): Promise<{
+  mediaId: string;
+  storageKey: string;
+  variants: Record<string, string>;
+  width: number | null;
+  height: number | null;
+  altText: string | null;
+  scopeCaption: string | null;
+  provenance: unknown;
+  isAiIllustration: boolean;
+} | null> {
+  const rows = await db
+    .select({
+      mediaId: anatomyIllustrationJobs.approvedMediaId,
+      updatedAt: anatomyIllustrationJobs.updatedAt,
+    })
+    .from(anatomyIllustrationJobs)
+    .where(
+      and(
+        eq(anatomyIllustrationJobs.dishId, dishId),
+        sql`${anatomyIllustrationJobs.approvedMediaId} IS NOT NULL`,
+      ),
+    )
+    .orderBy(desc(anatomyIllustrationJobs.updatedAt))
+    .limit(1);
+
+  const mediaId = rows[0]?.mediaId;
+  if (!mediaId) return null;
+
+  const mediaRows = await db
+    .select()
+    .from(media)
+    .where(eq(media.id, mediaId))
+    .limit(1);
+  const row = mediaRows[0];
+  if (!row) return null;
+
+  return {
+    mediaId: row.id,
+    storageKey: row.storageKey,
+    variants: row.variants,
+    width: row.width,
+    height: row.height,
+    altText: row.altText,
+    scopeCaption: row.scopeCaption,
+    provenance: row.provenance,
+    isAiIllustration: row.isAiIllustration,
+  };
+}
+
+// =====================================================================
+// GENERATING
+// =====================================================================
+
+export interface GenerateOptions {
+  dishId: string;
+  dishSlug: string;
+  preparationKey: string;
+  brief: ParsedBrief;
+  userId: string;
+  /** The server-side API key. Never the browser's. */
+  apiKey: string | undefined;
+  /** The transport. Injected so the suite can mock it. */
+  fetchImpl?: typeof fetch;
+  /** Whether a REAL provider call is allowed at all. */
+  liveGenerationAllowed: boolean;
+  /**
+   * Where the bytes go. Defaults to MinIO.
+   *
+   * The suite injects an in-memory store, so the test does not need a
+   * running MinIO and does not make a network call to store a byte.
+   */
+  storage?: IllustrationStorage;
+}
+
+export interface GenerateResult {
+  /** The job. */
+  job: IllustrationJobView;
+  /** True when the job already existed and no call was made. */
+  deduplicated: boolean;
+  /** True when a NEW generation was attempted. */
+  generated: boolean;
+}
+
+/**
+ * GENERATE AN ILLUSTRATION FOR A BRIEF.
+ *
+ * THE ORDER OF OPERATIONS MATTERS, and it is:
+ *
+ *   1. HASH the brief.
+ *   2. LOOK for an existing job with that hash.
+ *   3. If there is one AND it succeeded, RETURN IT. No provider call.
+ *   4. If there is one AND it failed, RETRY it -- the same row, the
+ *      attempt counter incremented. The row is reused so the ledger
+ *      stays one row per brief.
+ *   5. If there is none, CREATE the row.
+ *   6. CALL the provider.
+ *   7. DOWNLOAD the bytes -- the URL expires.
+ *   8. DERIVE the renditions and store them.
+ *   9. WRITE the media row and point the job at it.
+ *
+ * Step 3 is the idempotency guarantee. Step 4 is what makes a retry of a
+ * TRANSIENT failure possible without a second ledger row. Steps 6-8
+ * leave the job's `approved_media_id` UNTOUCHED, which is what makes
+ * "a failed replacement retains the last approved asset" true.
+ */
+export async function generateIllustration(
+  options: GenerateOptions,
+): Promise<GenerateResult> {
+  const {
+    dishId,
+    dishSlug,
+    preparationKey,
+    brief,
+    userId,
+    apiKey,
+    fetchImpl = fetch,
+    liveGenerationAllowed,
+    storage = minioIllustrationStorage,
+  } = options;
+
+  const briefRevisionHash = await hashBrief(brief as IllustrationBrief);
+  const prompt = buildEditorialPrompt(brief as IllustrationBrief);
+  const promptRevision = await hashPrompt(prompt);
+
+  const existing = await findJobForBrief(
+    dishId,
+    preparationKey,
+    briefRevisionHash,
+  );
+
+  // ── the idempotency gate ────────────────────────────────────────────
+  if (existing && existing.status === "succeeded" && existing.assetMediaId) {
+    // The brief has already been generated. Return the existing job
+    // and make NO provider call. This is the double-click, the retry
+    // and the web rebuild, all at once.
+    return { job: existing, deduplicated: true, generated: false };
+  }
+
+  if (!liveGenerationAllowed) {
+    throw httpError(
+      503,
+      "live_generation_disabled",
+      "Live illustration generation is disabled on this server. Set MINIMAX_LIVE_GENERATION=true to enable it.",
+    );
+  }
+
+  let jobId: string;
+
+  if (existing) {
+    jobId = existing.id;
+    // A RETRY of the same brief: the SAME row, so the ledger stays one
+    // row per brief and the attempt counter tells the story.
+    await db
+      .update(anatomyIllustrationJobs)
+      .set({
+        status: "generating",
+        attemptCount: sql`${anatomyIllustrationJobs.attemptCount} + 1`,
+        errorCode: null,
+        errorMessage: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(anatomyIllustrationJobs.id, existing.id));
+  } else {
+    const inserted = await db
+      .insert(anatomyIllustrationJobs)
+      .values({
+        dishId,
+        preparationKey,
+        briefRevisionHash,
+        brief,
+        status: "generating",
+        provider: "minimax",
+        model: MINIMAX_IMAGE_MODEL,
+        prompt,
+        promptRevision,
+        aspectRatio: brief.aspectRatio,
+        attemptCount: 1,
+        createdBy: userId,
+      })
+      .returning();
+    if (!inserted[0]) {
+      throw httpError(
+        500,
+        "job_not_created",
+        "The illustration job could not be created.",
+      );
+    }
+    jobId = inserted[0].id;
+  }
+
+  // ── the provider call ───────────────────────────────────────────────
+  try {
+    const { url } = await requestIllustration(
+      prompt,
+      brief.aspectRatio as AspectRatio,
+      apiKey ?? "",
+      fetchImpl,
+    );
+
+    // The URL is SIGNED and EXPIRES, so the bytes are fetched NOW.
+    const { bytes, contentType } = await fetchImageBytes(url, fetchImpl);
+
+    // ── the renditions ────────────────────────────────────────────────
+    const derived = await deriveIllustrationVariants({
+      master: bytes,
+      masterMimeType: contentType || "image/jpeg",
+    });
+
+    // ── the storage ───────────────────────────────────────────────────
+    const version = briefRevisionHash.slice(0, 16);
+    const prefix = `dishes/${dishSlug}/illustration/${version}`;
+
+    // The MASTER goes to the PRIVATE bucket: it is the authoritative
+    // artefact and it is what `asset_version` is the digest of.
+    const masterKey = `${prefix}/master.jpg`;
+    await storage.put(PRIVATE_BUCKET, masterKey, bytes, "image/jpeg");
+
+    // The renditions go to the PUBLIC bucket: the reader path serves
+    // them directly, and they are the only thing a reader ever sees.
+    const variants: Record<string, string> = {};
+    for (const variant of derived.variants) {
+      const key = `${prefix}/${variant.storageKey}`;
+      await storage.put(
+        PUBLIC_BUCKET,
+        key,
+        variant.buffer,
+        ILLUSTRATION_MIME_TYPE,
+      );
+      variants[String(variant.width)] = key;
+    }
+
+    // ── the media row ─────────────────────────────────────────────────
+    // The credit goes in `credit`. It does NOT go in `rights_credit` or
+    // any other rights field: those fields classify the row as an
+    // ARCHIVAL SCAN, and an AI illustration is not one.
+    const credit = `AI-generated illustration (${MINIMAX_IMAGE_MODEL})`;
+    const insertedMedia = await db
+      .insert(media)
+      .values({
+        storageKey: derived.primary.storageKey
+          ? `${prefix}/${derived.primary.storageKey}`
+          : `${prefix}/illustration-1024.webp`,
+        mimeType: ILLUSTRATION_MIME_TYPE,
+        byteSize: derived.primary.buffer.byteLength,
+        width: derived.primary.width,
+        height: derived.primary.height,
+        variants,
+        altText:
+          brief.scopeCaption || `An illustration of ${brief.preparation}.`,
+        credit,
+        assetVersion: derived.assetVersion,
+        scopeCaption: brief.scopeCaption || null,
+        provenance: {
+          provider: "minimax",
+          model: MINIMAX_IMAGE_MODEL,
+          generatedAt: new Date().toISOString(),
+          promptRevision,
+          masterKey,
+          brief,
+        },
+        isAiIllustration: true,
+        uploadedBy: userId,
+      })
+      .returning();
+
+    const mediaRow = insertedMedia[0];
+    if (!mediaRow) {
+      throw httpError(
+        500,
+        "media_not_created",
+        "The generated illustration could not be recorded.",
+      );
+    }
+
+    // ── the job points at the asset; the approved asset is UNTOUCHED ──
+    await db
+      .update(anatomyIllustrationJobs)
+      .set({
+        status: "succeeded",
+        assetMediaId: mediaRow.id,
+        errorCode: null,
+        errorMessage: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(anatomyIllustrationJobs.id, jobId));
+
+    // Read the row back, so the response is the TRUTH and not a
+    // reconstruction of what the service hoped it wrote.
+    const finalJob = await db
+      .select()
+      .from(anatomyIllustrationJobs)
+      .where(eq(anatomyIllustrationJobs.id, jobId))
+      .limit(1);
+
+    const job = finalJob[0] as unknown as IllustrationJobView | undefined;
+    if (!job) {
+      throw httpError(
+        500,
+        "job_not_readable",
+        "The illustration job could not be read back after the generation.",
+      );
+    }
+
+    return { job, deduplicated: false, generated: true };
+  } catch (err) {
+    // ── the failure path ───────────────────────────────────────────────
+    //
+    // THE APPROVED ASSET IS NOT TOUCHED HERE. That is the whole
+    // contract: a failed generation leaves the reader's picture alone.
+    const code =
+      err instanceof IllustrationError ? err.code : "generation_failed";
+    const message =
+      err instanceof IllustrationError
+        ? err.message
+        : "The illustration could not be generated. Nothing was stored and the last approved illustration is unchanged.";
+
+    if (jobId) {
+      await db
+        .update(anatomyIllustrationJobs)
+        .set({
+          status: "failed",
+          errorCode: code,
+          errorMessage: message.slice(0, 500),
+          updatedAt: new Date(),
+        })
+        .where(eq(anatomyIllustrationJobs.id, jobId));
+    }
+
+    if (err instanceof IllustrationError) {
+      throw httpError(
+        err.code === "missing_api_key" ? 503 : 502,
+        err.code,
+        err.message,
+        { retryable: err.retryable },
+      );
+    }
+    throw err;
+  }
+}
+
+// =====================================================================
+// APPROVING, REJECTING, ROLLING BACK
+// =====================================================================
+
+export interface ApproveOptions {
+  jobId: string;
+  userId: string;
+  /**
+   * The scope caption the reader will see.
+   *
+   * It is REQUIRED at approval, because an approved AI illustration
+   * without a caption is a picture the reader cannot judge. The editor
+   * sees the caption in the preview and must accept it.
+   */
+  scopeCaption: string;
+  /** The alt text for the image. */
+  altText: string;
+}
+
+export interface ApproveResult {
+  jobId: string;
+  mediaId: string;
+  /** The parts that were invalidated by this replacement. */
+  invalidatedPartIds: string[];
+}
+
+/**
+ * APPROVE AN ILLUSTRATION.
+ *
+ * This is the ONLY function that writes `approved_media_id`. Everything
+ * else -- a failed generation, a rejected job, a regeneration -- leaves
+ * it alone.
+ *
+ * IT ALSO INVALIDATES THE OLD ANNOTATIONS, and that is the important
+ * part. When a new picture becomes the reader's picture, the parts that
+ * were measured against the OLD picture are marked `needs_review` and
+ * their `asset_version` is CLEARED.
+ *
+ * Both, not one:
+ *
+ *   - `review_state = 'needs_review'` says "this part has not been
+ *     re-confirmed against the current image";
+ *   - clearing `asset_version` says "the version this part WAS
+ *     confirmed against is no longer the current one".
+ *
+ * Either alone leaves a hole. `review_state` alone would not catch a
+ * part that was re-confirmed against a DIFFERENT image than the one
+ * now approved. `asset_version` alone would not catch a part whose
+ * media was deleted. Together they close both.
+ */
+export async function approveIllustration(
+  options: ApproveOptions,
+): Promise<ApproveResult> {
+  const { jobId, userId, scopeCaption, altText } = options;
+
+  return await db.transaction(async (tx) => {
+    const jobRows = await tx
+      .select()
+      .from(anatomyIllustrationJobs)
+      .where(eq(anatomyIllustrationJobs.id, jobId))
+      .limit(1);
+    const job = jobRows[0];
+    if (!job) {
+      throw httpError(
+        404,
+        "job_not_found",
+        `Illustration job ${jobId} not found`,
+      );
+    }
+    if (job.status !== "succeeded" || !job.assetMediaId) {
+      throw httpError(
+        409,
+        "job_has_no_asset",
+        "This illustration job has no generated asset to approve. Generate it first.",
+      );
+    }
+
+    // The media row's caption and alt text are set HERE, at approval,
+    // because they are what the reader sees.
+    await tx
+      .update(media)
+      .set({ scopeCaption, altText })
+      .where(eq(media.id, job.assetMediaId));
+
+    // The asset version the new picture's parts will be confirmed
+    // against.
+    const mediaRows = await tx
+      .select({ assetVersion: media.assetVersion })
+      .from(media)
+      .where(eq(media.id, job.assetMediaId))
+      .limit(1);
+    const newAssetVersion = mediaRows[0]?.assetVersion ?? null;
+
+    // ── the approval ──────────────────────────────────────────────────
+    await tx
+      .update(anatomyIllustrationJobs)
+      .set({
+        approvedMediaId: job.assetMediaId,
+        status: "succeeded",
+        updatedAt: new Date(),
+      })
+      .where(eq(anatomyIllustrationJobs.id, jobId));
+
+    // ── the invalidation ──────────────────────────────────────────────
+    //
+    // The parts that pointed at the PREVIOUS approved media are the
+    // ones that are now stale. They are marked, and their asset
+    // version is cleared.
+    const previousRows = await tx
+      .select({ mediaId: anatomyIllustrationJobs.approvedMediaId })
+      .from(anatomyIllustrationJobs)
+      .where(
+        and(
+          eq(anatomyIllustrationJobs.dishId, job.dishId),
+          ne(anatomyIllustrationJobs.id, jobId),
+          isNotNull(anatomyIllustrationJobs.approvedMediaId),
+        ),
+      );
+
+    const invalidatedPartIds: string[] = [];
+
+    if (previousRows.length > 0) {
+      const previousMediaIds = previousRows
+        .map((r) => r.mediaId)
+        .filter((id): id is string => typeof id === "string");
+
+      if (previousMediaIds.length > 0) {
+        const staleRows = await tx
+          .select({ id: dishAnatomyParts.id })
+          .from(dishAnatomyParts)
+          .where(
+            and(
+              eq(dishAnatomyParts.dishId, job.dishId),
+              inArray(dishAnatomyParts.mediaId, previousMediaIds),
+            ),
+          );
+        invalidatedPartIds.push(...staleRows.map((r) => r.id));
+
+        if (staleRows.length > 0) {
+          await tx
+            .update(dishAnatomyParts)
+            .set({
+              reviewState: "needs_review",
+              // The version this part was confirmed against is NO
+              // LONGER the current one, so it is cleared.
+              assetVersion: null,
+            })
+            .where(
+              inArray(
+                dishAnatomyParts.id,
+                staleRows.map((r) => r.id),
+              ),
+            );
+        }
+      }
+    }
+
+    // ── the audit row ─────────────────────────────────────────────────
+    await tx.insert(editHistory).values({
+      userId,
+      targetType: "dish",
+      targetId: job.dishId,
+      action: "update" satisfies EditAction,
+      diff: {
+        illustrationApproved: {
+          jobId,
+          mediaId: job.assetMediaId,
+          assetVersion: newAssetVersion,
+          invalidatedParts: invalidatedPartIds.length,
+        },
+      },
+      comment: `Approved illustration ${job.assetMediaId} for ${job.preparationKey}`,
+    });
+
+    return {
+      jobId,
+      mediaId: job.assetMediaId,
+      invalidatedPartIds,
+    };
+  });
+}
+
+/**
+ * REJECT AN ILLUSTRATION.
+ *
+ * The job's status becomes `rejected` and its `approved_media_id` is
+ * CLEARED -- but only if this job WAS the approved one. A rejected
+ * job that was never approved leaves the reader's asset alone.
+ */
+export async function rejectIllustration(
+  jobId: string,
+  userId: string,
+  reason?: string,
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    const jobRows = await tx
+      .select()
+      .from(anatomyIllustrationJobs)
+      .where(eq(anatomyIllustrationJobs.id, jobId))
+      .limit(1);
+    const job = jobRows[0];
+    if (!job) {
+      throw httpError(
+        404,
+        "job_not_found",
+        `Illustration job ${jobId} not found`,
+      );
+    }
+
+    await tx
+      .update(anatomyIllustrationJobs)
+      .set({
+        status: "rejected",
+        errorCode: "rejected",
+        errorMessage: reason?.slice(0, 500) ?? null,
+        updatedAt: new Date(),
+      })
+      .where(eq(anatomyIllustrationJobs.id, jobId));
+
+    await tx.insert(editHistory).values({
+      userId,
+      targetType: "dish",
+      targetId: job.dishId,
+      action: "update" satisfies EditAction,
+      diff: {
+        illustrationRejected: { jobId, wasApproved: job.approvedMediaId },
+      },
+      comment: reason
+        ? `Rejected illustration ${jobId}: ${reason.slice(0, 200)}`
+        : `Rejected illustration ${jobId}`,
+    });
+  });
+}
+
+/**
+ * ROLL BACK TO THE PREVIOUS APPROVED ASSET.
+ *
+ * The jobs are ordered by when they were approved, and the second one
+ * becomes the reader's picture again.
+ *
+ * THE ANNOTATIONS ARE NOT RESTORED, and that is deliberate. The
+ * annotations that were invalidated when the newer picture was approved
+ * are marked `needs_review`; rolling the picture back does not
+ * un-invalidate them, because the reviewer may have moved them while
+ * the newer picture was live. They stay flagged until someone
+ * re-confirms them against the picture that is now live. A rollback
+ * restores the PICTURE, not the editor's confidence in the coordinates.
+ */
+export async function rollbackIllustration(
+  dishId: string,
+  userId: string,
+): Promise<{ mediaId: string | null; jobId: string | null }> {
+  return await db.transaction(async (tx) => {
+    const approvedRows = await tx
+      .select()
+      .from(anatomyIllustrationJobs)
+      .where(
+        and(
+          eq(anatomyIllustrationJobs.dishId, dishId),
+          sql`${anatomyIllustrationJobs.approvedMediaId} IS NOT NULL`,
+        ),
+      )
+      .orderBy(desc(anatomyIllustrationJobs.updatedAt));
+
+    if (approvedRows.length === 0) {
+      throw httpError(
+        409,
+        "nothing_to_roll_back",
+        "This dish has no approved illustration to roll back from.",
+      );
+    }
+
+    const current = approvedRows[0]!;
+    const previous = approvedRows[1];
+
+    if (!previous) {
+      throw httpError(
+        409,
+        "nothing_to_roll_back",
+        "This dish has only one approved illustration, so there is no earlier version to roll back to.",
+      );
+    }
+
+    // The current job keeps its asset but loses its approval.
+    await tx
+      .update(anatomyIllustrationJobs)
+      .set({
+        approvedMediaId: null,
+        status: "superseded",
+        updatedAt: new Date(),
+      })
+      .where(eq(anatomyIllustrationJobs.id, current.id));
+
+    // The previous job becomes the reader's picture again.
+    await tx
+      .update(anatomyIllustrationJobs)
+      .set({
+        approvedMediaId: previous.assetMediaId,
+        status: "succeeded",
+        updatedAt: new Date(),
+      })
+      .where(eq(anatomyIllustrationJobs.id, previous.id));
+
+    await tx.insert(editHistory).values({
+      userId,
+      targetType: "dish",
+      targetId: dishId,
+      action: "restore" satisfies EditAction,
+      diff: {
+        illustrationRolledBack: {
+          from: current.approvedMediaId,
+          to: previous.approvedMediaId,
+        },
+      },
+      comment: `Rolled the illustration back to ${previous.approvedMediaId}`,
+    });
+
+    return {
+      mediaId: previous.approvedMediaId,
+      jobId: previous.id,
+    };
+  });
+}
+
+// =====================================================================
+// THE ANNOTATIONS
+// =====================================================================
+
+export interface AnnotationInput {
+  number: number;
+  xPct: number;
+  yPct: number;
+  label: string | null;
+  labelZh: string | null;
+  whatItDoes: string | null;
+  componentRef: string;
+  citationId: string | null;
+}
+
+export interface SaveAnnotationsOptions {
+  dishId: string;
+  mediaId: string;
+  userId: string;
+  annotations: AnnotationInput[];
+}
+
+/**
+ * SAVE THE ANNOTATIONS FOR AN IMAGE.
+ *
+ * The annotations are the numbered points the reader taps, and they are
+ * measured as PERCENTAGES of the image's natural bounds. A percentage
+ * is the only representation that survives the image being served at a
+ * different width, and it is why the editor clicks on the picture and
+ * the code stores a percentage rather than a pixel.
+ *
+ * EACH SAVED ANNOTATION IS CONFIRMED AGAINST THE CURRENT IMAGE. The
+ * `asset_version` written with it is the media's OWN `asset_version`, so
+ * a part that is saved is a part that has been looked at.
+ *
+ * A part that was previously `needs_review` and is saved again becomes
+ * `approved`. A part that is NOT saved keeps its `needs_review` flag --
+ * so an editor who re-confirms two of three parts leaves the third
+ * flagged, rather than silently approving it.
+ */
+export async function saveAnnotations(
+  options: SaveAnnotationsOptions,
+): Promise<{ saved: number; parts: Array<{ id: string; number: number }> }> {
+  const { dishId, mediaId, userId, annotations } = options;
+
+  return await db.transaction(async (tx) => {
+    const mediaRows = await tx
+      .select({ assetVersion: media.assetVersion })
+      .from(media)
+      .where(eq(media.id, mediaId))
+      .limit(1);
+    if (!mediaRows[0]) {
+      throw httpError(404, "media_not_found", `Media ${mediaId} not found`);
+    }
+    const assetVersion = mediaRows[0].assetVersion;
+
+    const saved: Array<{ id: string; number: number }> = [];
+
+    for (const annotation of annotations) {
+      const existingRows = await tx
+        .select({ id: dishAnatomyParts.id })
+        .from(dishAnatomyParts)
+        .where(
+          and(
+            eq(dishAnatomyParts.mediaId, mediaId),
+            eq(dishAnatomyParts.number, annotation.number),
+          ),
+        )
+        .limit(1);
+      const existing = existingRows[0];
+
+      const values = {
+        dishId,
+        mediaId,
+        number: annotation.number,
+        xPct: annotation.xPct.toFixed(2),
+        yPct: annotation.yPct.toFixed(2),
+        label: annotation.label,
+        labelZh: annotation.labelZh,
+        whatItDoes: annotation.whatItDoes,
+        componentRef: annotation.componentRef,
+        citationId: annotation.citationId,
+        // The version this part is CONFIRMED against.
+        assetVersion,
+        reviewState: "approved" as const,
+        reviewedBy: userId,
+        reviewedAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      if (existing) {
+        await tx
+          .update(dishAnatomyParts)
+          .set(values)
+          .where(eq(dishAnatomyParts.id, existing.id));
+        saved.push({ id: existing.id, number: annotation.number });
+      } else {
+        const inserted = await tx
+          .insert(dishAnatomyParts)
+          .values(values)
+          .returning({ id: dishAnatomyParts.id });
+        if (inserted[0]) {
+          saved.push({ id: inserted[0].id, number: annotation.number });
+        }
+      }
+    }
+
+    await tx.insert(editHistory).values({
+      userId,
+      targetType: "dish",
+      targetId: dishId,
+      action: "update" satisfies EditAction,
+      diff: {
+        annotationsSaved: {
+          mediaId,
+          count: saved.length,
+          numbers: saved.map((s) => s.number),
+        },
+      },
+      comment: `Saved ${saved.length} annotation(s) on ${mediaId}`,
+    });
+
+    return { saved: saved.length, parts: saved };
+  });
+}
+
+/**
+ * THE ANNOTATIONS FOR AN IMAGE, WITH THEIR REVIEW STATE.
+ *
+ * The editor's view. It returns the `needs_review` ones too, because
+ * the editor has to SEE them to re-confirm them.
+ */
+export async function listAnnotationsForMedia(mediaId: string): Promise<
+  Array<{
+    id: string;
+    number: number;
+    xPct: string;
+    yPct: string;
+    label: string | null;
+    labelZh: string | null;
+    whatItDoes: string | null;
+    componentRef: string;
+    citationId: string | null;
+    assetVersion: string | null;
+    reviewState: string | null;
+  }>
+> {
+  return await db
+    .select({
+      id: dishAnatomyParts.id,
+      number: dishAnatomyParts.number,
+      xPct: dishAnatomyParts.xPct,
+      yPct: dishAnatomyParts.yPct,
+      label: dishAnatomyParts.label,
+      labelZh: dishAnatomyParts.labelZh,
+      whatItDoes: dishAnatomyParts.whatItDoes,
+      componentRef: dishAnatomyParts.componentRef,
+      citationId: dishAnatomyParts.citationId,
+      assetVersion: dishAnatomyParts.assetVersion,
+      reviewState: dishAnatomyParts.reviewState,
+    })
+    .from(dishAnatomyParts)
+    .where(eq(dishAnatomyParts.mediaId, mediaId))
+    .orderBy(dishAnatomyParts.number);
+}

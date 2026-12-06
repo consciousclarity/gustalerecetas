@@ -501,6 +501,55 @@
   max-width: var(--measure);
 }
 
+/*
+ * THE AI-ILLUSTRATION NOTE.
+ *
+ * The line that sits beside the picture and says the picture is an
+ * AI-generated illustration. It is deliberately SHORT: the reader needs
+ * to know the fact, and the detail belongs in the scope dialog.
+ *
+ * The colour is the site's MUTED ink rather than a warning colour. An
+ * AI illustration is not an error -- it is an editorial decision the
+ * site made and is standing behind -- so it is not dressed as a
+ * problem. It is dressed as a fact.
+ */
+/*
+ * THE AI-ILLUSTRATION NOTE, under the picture.
+ *
+ * It is in the FIRST grid column, under the drawing, because that is
+ * where the reader's eye already is: they have just read the drawing,
+ * and this is the sentence that tells them what the drawing is.
+ *
+ * Without the explicit `grid-column` it would land in the SECOND
+ * column -- beside the legend, under the drawing's neighbour -- which
+ * is where nobody looks.
+ */
+.field-guide-anatomy__ai-note {
+  /* The first column, under the drawing. */
+  grid-column: 1;
+  margin: var(--space-3) 0 0;
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-muted, var(--ink));
+}
+
+/*
+ * THE AI-ILLUSTRATION PARAGRAPH, in the scope dialog.
+ *
+ * The first thing in the dialog when the picture is an AI illustration:
+ * it is the fact that changes how the reader reads everything else.
+ */
+.field-guide-scope__ai {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  border-left: 3px solid var(--line-strong);
+  background: var(--accent-soft);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
 .field-guide-anatomy__scope {
   margin-top: var(--space-4);
   min-height: 44px;

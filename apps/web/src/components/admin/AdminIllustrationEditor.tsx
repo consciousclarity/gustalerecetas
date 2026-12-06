@@ -1,0 +1,823 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  clickToPercent,
+  conflictingPairs,
+  type EditorAnnotation,
+  findSeparationWarnings,
+  invalidatedAnnotations,
+  placeAnnotation,
+  removeAnnotation,
+  renumberAnnotations,
+  updateAnnotation,
+  warningWidths,
+} from "../../lib/annotationEditor";
+import {
+  type AdminIllustrationsResponse,
+  type ApprovedIllustration,
+  approveAdminIllustration,
+  generateAdminIllustration,
+  getAdminIllustrationAnnotations,
+  getAdminIllustrations,
+  type IllustrationBrief,
+  rejectAdminIllustration,
+  rollbackAdminIllustration,
+  saveAdminIllustrationAnnotations,
+} from "../../lib/api";
+import { computeImageBox } from "../../lib/fieldGuide";
+
+/**
+ * AdminIllustrationEditor — the AI ILLUSTRATION panel for a dish.
+ *
+ * It is the editor's side of Phase C:
+ *
+ *   1. write a brief,
+ *   2. generate the illustration,
+ *   3. LOOK at it, full size,
+ *   4. approve it, reject it, regenerate it, or roll back to the
+ *      previous one,
+ *   5. click on the picture to place the numbered markers.
+ *
+ * WHY THE EDITING IS A SEPARATE PANEL
+ * ----------------------------------
+ * The dish editor already has a lot in it, and the illustration work is
+ * a different activity: it is about a picture, not about the record's
+ * text. So this is its own island, loaded from the same page.
+ *
+ * WHY THE MARKERS ARE HTML, NOT PIXELS
+ * ------------------------------------
+ * The markers are positioned OVER the image, as percentages of the
+ * image's natural bounds. They are never drawn into the image itself,
+ * because a marker drawn into the pixels would be fixed to one width
+ * and would be unreadable at every other width.
+ *
+ * WHY THE EDITOR WARNS ABOUT THE PHONE
+ * -------------------------------------
+ * An editor placing markers on a wide desktop is not placing them for
+ * the desktop. The reader will have the phone, and the phone is where
+ * two markers end up too close together to tap. So the warning is
+ * computed at 320px and 390px, and at the width the editor happens to
+ * be looking at.
+ *
+ * WHY A REPLACED PICTURE FLAGS ITS MARKERS
+ * ------------------------------------------
+ * When a new picture is approved, the markers that were measured
+ * against the OLD picture are flagged `needs_review`. They stay on the
+ * picture -- the editor can see them and move them -- but they are
+ * marked, and the editor is told to re-confirm them. A coordinate
+ * that was measured against a different picture is a coordinate that
+ * cannot be trusted, and it must not silently look confirmed.
+ */
+
+type Phase = "loading" | "ready" | "error";
+
+interface Props {
+  slug: string;
+}
+
+/** The brief, as the editor's form holds it. */
+const EMPTY_BRIEF: IllustrationBrief = {
+  preparation: "",
+  servingMoment: "",
+  vessel: "",
+  angle: "directly overhead",
+  visibleComponents: [],
+  exclusions: [],
+  scopeCaption: "",
+  aspectRatio: "1:1",
+};
+
+/** The image's own aspect ratio, for the stage's height. */
+function aspectRatioOf(media: ApprovedIllustration | null): number {
+  if (!media?.width || !media.height) return 1;
+  return media.width / media.height;
+}
+
+export function AdminIllustrationEditor({ slug }: Props) {
+  const [phase, setPhase] = useState<Phase>("loading");
+  const [error, setError] = useState<string | null>(null);
+  const [panel, setPanel] = useState<AdminIllustrationsResponse | null>(null);
+
+  // The brief form.
+  const [preparationKey, setPreparationKey] = useState("default");
+  const [brief, setBrief] = useState<IllustrationBrief>(EMPTY_BRIEF);
+  const [componentText, setComponentText] = useState("");
+  const [exclusionText, setExclusionText] = useState("");
+
+  // The generation state.
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [messageKind, setMessageKind] = useState<"ok" | "error">("ok");
+
+  // The annotations.
+  const [annotations, setAnnotations] = useState<EditorAnnotation[]>([]);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [stageWidth, setStageWidth] = useState(0);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const imageRef = useRef<HTMLImageElement | null>(null);
+
+  // ── the load ────────────────────────────────────────────────────────
+  const load = useCallback(async () => {
+    try {
+      const data = await getAdminIllustrations(slug);
+      setPanel(data);
+      setPhase("ready");
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setPhase("error");
+    }
+  }, [slug]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // ── the stage's width, measured ─────────────────────────────────────
+  //
+  // The separation warning is in CSS pixels, so it needs the stage's
+  // real width. A ResizeObserver is the honest way to get it: the
+  // editor's window can be resized, and the warning has to follow.
+  // A CALLBACK REF, so the observer is attached to the stage WHENEVER
+  // the stage changes -- which is when the approved picture changes --
+  // and there is no dependency array to get wrong.
+  const attachStage = useCallback((node: HTMLDivElement | null) => {
+    stageRef.current = node;
+    if (!node) return;
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width ?? 0;
+      setStageWidth(width);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  // ── the annotations of the currently approved picture ───────────────
+  const approvedMediaId = panel?.approved?.mediaId ?? null;
+
+  const loadAnnotations = useCallback(async () => {
+    if (!approvedMediaId) {
+      setAnnotations([]);
+      return;
+    }
+    try {
+      const data = await getAdminIllustrationAnnotations(slug, approvedMediaId);
+      setAnnotations(
+        data.annotations.map((a) => ({
+          number: a.number,
+          xPct: Number(a.xPct),
+          yPct: Number(a.yPct),
+          label: a.label,
+          labelZh: a.labelZh,
+          whatItDoes: a.whatItDoes,
+          componentRef: a.componentRef,
+          citationId: a.citationId,
+          reviewState: a.reviewState,
+        })),
+      );
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : String(err));
+      setMessageKind("error");
+    }
+  }, [slug, approvedMediaId]);
+
+  useEffect(() => {
+    void loadAnnotations();
+  }, [loadAnnotations]);
+
+  // ── the warnings ────────────────────────────────────────────────────
+  const aspect = aspectRatioOf(panel?.approved ?? null);
+
+  const warnings = useMemo(
+    () =>
+      findSeparationWarnings(
+        annotations,
+        stageWidth || 390,
+        aspect,
+        warningWidths(stageWidth || 390),
+      ),
+    [annotations, stageWidth, aspect],
+  );
+
+  const conflicting = useMemo(() => conflictingPairs(warnings), [warnings]);
+
+  const invalidated = useMemo(
+    () => invalidatedAnnotations(annotations),
+    [annotations],
+  );
+
+  /** Whether a marker is in a conflicting pair. */
+  const isConflicting = useCallback(
+    (number: number) =>
+      conflicting.some(([a, b]) => a === number || b === number),
+    [conflicting],
+  );
+
+  // ── the actions ─────────────────────────────────────────────────────
+  function say(text: string, kind: "ok" | "error" = "ok") {
+    setMessage(text);
+    setMessageKind(kind);
+  }
+
+  async function generate() {
+    setBusy(true);
+    try {
+      const nextBrief: IllustrationBrief = {
+        ...brief,
+        visibleComponents: splitList(componentText),
+        exclusions: splitList(exclusionText),
+      };
+      const result = await generateAdminIllustration(
+        slug,
+        preparationKey,
+        nextBrief,
+      );
+      setBrief(nextBrief);
+      if (result.deduplicated) {
+        say(
+          "That brief has already been generated — nothing was charged and no new image was made.",
+        );
+      } else {
+        say("Generated. Look at it below before you approve it.");
+      }
+      await load();
+    } catch (err) {
+      say(err instanceof Error ? err.message : String(err), "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function approve(jobId: string) {
+    setBusy(true);
+    try {
+      const result = await approveAdminIllustration(
+        slug,
+        jobId,
+        brief.scopeCaption ||
+          `An illustration of ${brief.preparation || "this dish"}.`,
+        brief.scopeCaption ||
+          `An illustration of ${brief.preparation || "this dish"}.`,
+      );
+      say(
+        result.invalidatedPartCount > 0
+          ? `Approved. ${result.invalidatedPartCount} marker(s) on the previous picture now need re-confirming.`
+          : "Approved. This is now the picture the reader sees.",
+      );
+      await load();
+      await loadAnnotations();
+    } catch (err) {
+      say(err instanceof Error ? err.message : String(err), "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reject(jobId: string) {
+    setBusy(true);
+    try {
+      await rejectAdminIllustration(slug, jobId, "Rejected in the editor.");
+      say("Rejected. The reader's picture is unchanged.");
+      await load();
+    } catch (err) {
+      say(err instanceof Error ? err.message : String(err), "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function rollback() {
+    setBusy(true);
+    try {
+      await rollbackAdminIllustration(slug);
+      say(
+        "Rolled back to the previous picture. Its markers are still flagged — check them before the reader sees them.",
+      );
+      await load();
+      await loadAnnotations();
+    } catch (err) {
+      say(err instanceof Error ? err.message : String(err), "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function save() {
+    if (!approvedMediaId) return;
+    setBusy(true);
+    try {
+      const result = await saveAdminIllustrationAnnotations(
+        slug,
+        approvedMediaId,
+        annotations.map((a) => ({
+          number: a.number,
+          xPct: a.xPct,
+          yPct: a.yPct,
+          label: a.label,
+          labelZh: a.labelZh,
+          whatItDoes: a.whatItDoes,
+          componentRef: a.componentRef,
+          citationId: a.citationId,
+        })),
+      );
+      say(`Saved ${result.saved} marker(s).`);
+      await loadAnnotations();
+    } catch (err) {
+      say(err instanceof Error ? err.message : String(err), "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // ── the click on the picture ────────────────────────────────────────
+  function onStageClick(event: React.MouseEvent<HTMLDivElement>) {
+    const stage = stageRef.current;
+    const image = imageRef.current;
+    if (!stage || !image) return;
+
+    const stageRect = stage.getBoundingClientRect();
+    if (stageRect.width === 0 || stageRect.height === 0) return;
+
+    const box = computeImageBox(
+      image.naturalWidth || panel?.approved?.width || 1,
+      image.naturalHeight || panel?.approved?.height || 1,
+      stageRect.width,
+      stageRect.height,
+    );
+    if (!box) return;
+
+    const click = {
+      x: (event.clientX - stageRect.left) / stageRect.width,
+      y: (event.clientY - stageRect.top) / stageRect.height,
+    };
+    const percent = clickToPercent(box, click);
+
+    // A click ON a marker moves that marker; a click on empty space
+    // places a new one.
+    const hit = annotations.find(
+      (a) =>
+        Math.abs(a.xPct - percent.xPct) < 4 &&
+        Math.abs(a.yPct - percent.yPct) < 4,
+    );
+
+    setAnnotations((prev) => placeAnnotation(prev, percent, hit?.number));
+    setSelected(hit?.number ?? null);
+  }
+
+  /**
+   * THE KEYBOARD PATH.
+   *
+   * A keyboard cannot point at a pixel, so the keyboard path places a
+   * marker at the picture's CENTRE -- and then the editor moves it with
+   * the marker button's fields, or with the arrow keys once it is
+   * selected.
+   *
+   * It is not a full substitute for the mouse, and it is not claimed to
+   * be one. It is a way in, so the editor is not locked out of the
+   * tool by not using a mouse.
+   */
+  function onStageKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    const stage = stageRef.current;
+    const image = imageRef.current;
+    if (!stage || !image) return;
+    const rect = stage.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const box = computeImageBox(
+      image.naturalWidth || panel?.approved?.width || 1,
+      image.naturalHeight || panel?.approved?.height || 1,
+      rect.width,
+      rect.height,
+    );
+    if (!box) return;
+    const percent = clickToPercent(box, { x: 0.5, y: 0.5 });
+    setAnnotations((prev) => placeAnnotation(prev, percent));
+  }
+
+  // ── the render ──────────────────────────────────────────────────────
+  if (phase === "loading") {
+    return <p className="admin-note">Loading the illustration panel…</p>;
+  }
+
+  if (phase === "error") {
+    return (
+      <p className="admin-note" role="alert">
+        {error ?? "The illustration panel could not be loaded."}
+      </p>
+    );
+  }
+
+  const approved = panel?.approved ?? null;
+  const jobs = panel?.jobs ?? [];
+
+  return (
+    <div className="admin-illustration-editor">
+      <h2>Illustration</h2>
+
+      {!panel?.generationEnabled && (
+        <p className="admin-note" role="status">
+          Live generation is <strong>off</strong> on this server. You can still
+          write a brief and see the existing illustrations, but Generate will
+          not call the provider.
+        </p>
+      )}
+
+      {/* ── the brief ─────────────────────────────────────────────── */}
+      <fieldset className="admin-fieldset">
+        <legend>Brief</legend>
+
+        <label>
+          Preparation key
+          <input
+            type="text"
+            value={preparationKey}
+            onChange={(e) => setPreparationKey(e.target.value)}
+            placeholder="default"
+          />
+        </label>
+
+        <label>
+          The preparation and its locality
+          <input
+            type="text"
+            value={brief.preparation}
+            onChange={(e) =>
+              setBrief({ ...brief, preparation: e.target.value })
+            }
+            placeholder="Hainanese chicken rice, Singapore"
+          />
+        </label>
+
+        <label>
+          The serving moment
+          <input
+            type="text"
+            value={brief.servingMoment}
+            onChange={(e) =>
+              setBrief({ ...brief, servingMoment: e.target.value })
+            }
+            placeholder="At the table, before the first spoonful"
+          />
+        </label>
+
+        <label>
+          The vessel
+          <input
+            type="text"
+            value={brief.vessel}
+            onChange={(e) => setBrief({ ...brief, vessel: e.target.value })}
+            placeholder="A shallow white ceramic plate"
+          />
+        </label>
+
+        <label>
+          The viewpoint
+          <input
+            type="text"
+            value={brief.angle}
+            onChange={(e) => setBrief({ ...brief, angle: e.target.value })}
+            placeholder="Directly overhead, flat lay"
+          />
+        </label>
+
+        <label>
+          What the reader can point at (one per line)
+          <textarea
+            rows={5}
+            value={componentText}
+            onChange={(e) => setComponentText(e.target.value)}
+            placeholder={"poached chicken\nfragrant rice\nchilli"}
+          />
+        </label>
+
+        <label>
+          What must NOT appear (one per line)
+          <textarea
+            rows={3}
+            value={exclusionText}
+            onChange={(e) => setExclusionText(e.target.value)}
+            placeholder={"chopsticks\nhands\na restaurant interior"}
+          />
+        </label>
+
+        <label>
+          The scope caption the reader sees
+          <textarea
+            rows={2}
+            value={brief.scopeCaption}
+            onChange={(e) =>
+              setBrief({ ...brief, scopeCaption: e.target.value })
+            }
+            placeholder="An illustration of chicken rice as it is served in Singapore. It shows the parts of the dish, not its history."
+          />
+        </label>
+
+        <label>
+          Aspect ratio
+          <select
+            value={brief.aspectRatio}
+            onChange={(e) =>
+              setBrief({
+                ...brief,
+                aspectRatio: e.target.value as IllustrationBrief["aspectRatio"],
+              })
+            }
+          >
+            <option value="1:1">1:1</option>
+            <option value="4:3">4:3</option>
+            <option value="3:4">3:4</option>
+            <option value="16:9">16:9</option>
+          </select>
+        </label>
+
+        <button type="button" onClick={() => void generate()} disabled={busy}>
+          {busy ? "Working…" : "Generate"}
+        </button>
+      </fieldset>
+
+      {message && (
+        <p
+          className={messageKind === "error" ? "admin-note" : "admin-note"}
+          role="status"
+          style={
+            messageKind === "error"
+              ? { color: "var(--error, #b3261e)" }
+              : undefined
+          }
+        >
+          {message}
+        </p>
+      )}
+
+      {/* ── the job stream ───────────────────────────────────────── */}
+      {jobs.length > 0 && (
+        <fieldset className="admin-fieldset">
+          <legend>Generations</legend>
+          <ul className="admin-illustration-jobs">
+            {jobs.map((job) => (
+              <li key={job.id}>
+                <code>{job.status}</code>{" "}
+                <span>
+                  {job.preparationKey} · {job.aspectRatio} · {job.attemptCount}{" "}
+                  attempt
+                  {job.attemptCount === 1 ? "" : "s"}
+                </span>
+                {job.errorMessage && (
+                  <span style={{ color: "var(--error, #b3261e)" }}>
+                    {" "}
+                    — {job.errorMessage}
+                  </span>
+                )}
+                {job.status === "succeeded" && job.assetMediaId && (
+                  <span>
+                    {" "}
+                    <button
+                      type="button"
+                      onClick={() => void approve(job.id)}
+                      disabled={busy}
+                    >
+                      Approve
+                    </button>{" "}
+                    <button
+                      type="button"
+                      onClick={() => void reject(job.id)}
+                      disabled={busy}
+                    >
+                      Reject
+                    </button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          {jobs.filter((j) => j.approvedMediaId).length > 1 && (
+            <button
+              type="button"
+              onClick={() => void rollback()}
+              disabled={busy}
+            >
+              Roll back to the previous picture
+            </button>
+          )}
+        </fieldset>
+      )}
+
+      {/* ── the picture, and the markers on it ───────────────────── */}
+      {approved && (
+        <fieldset className="admin-fieldset">
+          <legend>Markers</legend>
+
+          {invalidated.length > 0 && (
+            <p role="status" style={{ color: "var(--error, #b3261e)" }}>
+              {invalidated.length} marker(s) on this picture were measured
+              against a DIFFERENT picture and have not been re-confirmed. Check
+              each one, then save.
+            </p>
+          )}
+
+          {conflicting.length > 0 && (
+            <p role="status">
+              These markers are too close together on a phone:{" "}
+              {conflicting.map(([a, b]) => `${a} and ${b}`).join(", ")}. Move
+              them apart — the reader has to be able to tap them.
+            </p>
+          )}
+
+          {/*
+            THE STAGE.
+
+            It is a CLICK SURFACE, not a control: clicking on it places
+            a marker at that point. The markers themselves are buttons
+            (below), so the keyboard path for MOVING a marker is to
+            focus the marker button and use the fields beside it.
+
+            It is a `<figure>` with a label, so a screen reader does
+            not read it as an anonymous group. The stage has no
+            keyboard equivalent for "place a marker at this exact
+            pixel", because there IS no such thing as a pixel to a
+            keyboard. The keyboard path is the marker BUTTONS and the
+            percentage fields, and they are the ones that matter for
+            accessibility -- the click is a convenience for the mouse.
+          */}
+          <figure
+            ref={attachStage}
+            onClick={onStageClick}
+            onKeyDown={onStageKeyDown}
+            aria-label="The illustration. Click to place a marker."
+            style={{
+              position: "relative",
+              width: "100%",
+              aspectRatio: String(aspect),
+              background: "#f3f0ea",
+              cursor: "crosshair",
+              overflow: "hidden",
+            }}
+          >
+            <img
+              ref={imageRef}
+              src={`/media/${approved.storageKey}`}
+              alt={approved.altText ?? ""}
+              style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              draggable={false}
+            />
+            {annotations.map((a) => (
+              <button
+                key={a.number}
+                type="button"
+                aria-label={`Marker ${a.number}${a.label ? `: ${a.label}` : ""}${
+                  a.reviewState === "needs_review"
+                    ? " — needs re-confirming"
+                    : ""
+                }`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelected(a.number);
+                }}
+                style={{
+                  position: "absolute",
+                  left: `${a.xPct}%`,
+                  top: `${a.yPct}%`,
+                  transform: "translate(-50%, -50%)",
+                  width: 28,
+                  height: 28,
+                  borderRadius: "50%",
+                  display: "grid",
+                  placeItems: "center",
+                  padding: 0,
+                  cursor: "pointer",
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: "#fff",
+                  background:
+                    a.reviewState === "needs_review"
+                      ? "#b3261e"
+                      : isConflicting(a.number)
+                        ? "#b26a00"
+                        : "#1b4d3e",
+                  border:
+                    selected === a.number
+                      ? "3px solid #fff"
+                      : "2px solid rgba(0,0,0,0.35)",
+                  boxShadow: "0 1px 4px rgba(0,0,0,0.4)",
+                }}
+              >
+                {a.number}
+              </button>
+            ))}
+          </figure>
+
+          <p className="admin-note">
+            Click the picture to place a marker; click a marker to select it,
+            then click again to move it.
+          </p>
+
+          {selected !== null && (
+            <div className="admin-illustration-fields">
+              {annotations
+                .filter((a) => a.number === selected)
+                .map((a) => (
+                  <div key={a.number}>
+                    <h3>Marker {a.number}</h3>
+                    <label>
+                      Name
+                      <input
+                        type="text"
+                        value={a.label ?? ""}
+                        onChange={(e) =>
+                          setAnnotations((prev) =>
+                            updateAnnotation(prev, a.number, {
+                              label: e.target.value || null,
+                            }),
+                          )
+                        }
+                      />
+                    </label>
+                    <label>
+                      Name in the dish's own language
+                      <input
+                        type="text"
+                        value={a.labelZh ?? ""}
+                        onChange={(e) =>
+                          setAnnotations((prev) =>
+                            updateAnnotation(prev, a.number, {
+                              labelZh: e.target.value || null,
+                            }),
+                          )
+                        }
+                      />
+                    </label>
+                    <label>
+                      What it does
+                      <textarea
+                        rows={2}
+                        value={a.whatItDoes ?? ""}
+                        onChange={(e) =>
+                          setAnnotations((prev) =>
+                            updateAnnotation(prev, a.number, {
+                              whatItDoes: e.target.value || null,
+                            }),
+                          )
+                        }
+                      />
+                    </label>
+                    <label>
+                      Component
+                      <input
+                        type="text"
+                        value={a.componentRef}
+                        onChange={(e) =>
+                          setAnnotations((prev) =>
+                            updateAnnotation(prev, a.number, {
+                              componentRef: e.target.value,
+                            }),
+                          )
+                        }
+                      />
+                    </label>
+                    <p className="admin-note">
+                      At {a.xPct.toFixed(2)}% across, {a.yPct.toFixed(2)}% down.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAnnotations((prev) =>
+                          removeAnnotation(prev, a.number),
+                        );
+                        setSelected(null);
+                      }}
+                    >
+                      Remove this marker
+                    </button>
+                  </div>
+                ))}
+            </div>
+          )}
+
+          <div className="admin-illustration-actions">
+            <button type="button" onClick={() => void save()} disabled={busy}>
+              {busy ? "Saving…" : "Save the markers"}
+            </button>{" "}
+            <button
+              type="button"
+              onClick={() =>
+                setAnnotations((prev) => renumberAnnotations(prev))
+              }
+            >
+              Renumber 1, 2, 3…
+            </button>
+          </div>
+        </fieldset>
+      )}
+    </div>
+  );
+}
+
+/** Split a textarea into a list of non-empty, trimmed lines. */
+function splitList(text: string): string[] {
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}
+
+export default AdminIllustrationEditor;
