@@ -185,6 +185,67 @@ function mockProvider(): { fetchImpl: typeof fetch; calls: () => number } {
 }
 
 /**
+ * A MOCKED MINIMAX WHOSE FIRST CALL BLOCKS.
+ *
+ * The ordinary mock returns instantly, so the first request finishes
+ * before the second one starts -- and the race never happens. This one
+ * holds the first generation call open until the test releases it, so
+ * the second request genuinely arrives while the first is mid-flight.
+ *
+ * THAT IS THE ONLY WAY TO TEST THE RACE. A test that fires two
+ * requests at a mock that answers immediately proves nothing: the
+ * second request just sees a finished job and dedupes.
+ */
+function mockBlockingProvider(): {
+  fetchImpl: typeof fetch;
+  calls: () => number;
+  release: () => void;
+  reached: () => Promise<void>;
+} {
+  let calls = 0;
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let signal!: () => void;
+  const arrived = new Promise<void>((resolve) => {
+    signal = resolve;
+  });
+
+  const fetchImpl = (async (url: string | URL | Request) => {
+    const href = typeof url === "string" ? url : url.toString();
+    if (href.includes("image_generation")) {
+      calls += 1;
+      if (calls === 1) {
+        // The FIRST call waits. The second request runs while this is
+        // still open.
+        signal();
+        await gate;
+      }
+      return new Response(
+        JSON.stringify({
+          id: "img_mock",
+          data: { image_urls: ["https://example.invalid/signed.png"] },
+          base_resp: { status_code: 0, status_msg: "success" },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    return new Response(TINY_PNG, {
+      status: 200,
+      headers: { "content-type": "image/png" },
+    });
+  }) as unknown as typeof fetch;
+
+  return {
+    fetchImpl,
+    calls: () => calls,
+    release,
+    reached: () => arrived,
+  };
+}
+
+/**
  * AN IN-MEMORY OBJECT STORE.
  *
  * The suite must not need a running MinIO: the proofs here are about
@@ -307,6 +368,85 @@ describe("the illustration job service", () => {
     expect(second.job.assetMediaId).toBe(first.job.assetMediaId);
     cleanupJobIds.push(first.job.id);
     if (first.job.assetMediaId) cleanupMediaIds.push(first.job.assetMediaId);
+  });
+
+  // ── 1b. THE CONCURRENT CASE ─────────────────────────────────────────
+  //
+  // The sequential dedupe above is the easy half. The hard half is two
+  // editors hitting "Generate" at the SAME moment, or one editor
+  // double-clicking fast enough that the second request is still in
+  // flight when the first one has created the job row.
+  //
+  // The window is real: between "look for the job" and "insert the
+  // job" there is a round trip to the database, and between that and
+  // "call MiniMax" there is another. Two requests in that window both
+  // find nothing.
+  //
+  // What MUST be true afterwards:
+  //
+  //   1. There is ONE job row. The ledger is one row per brief, and
+  //      the UNIQUE constraint is what enforces it -- but a constraint
+  //      that raises an error is not the same as a constraint that
+  //      DEDUPLICATES. The loser of the race must get the winner's
+  //      row, not a 500.
+  //
+  //   2. The provider was called ONCE. Two calls means the reader's
+  //      money was spent twice for one picture.
+  it("TWO CONCURRENT requests make ONE provider call and ONE job row", async () => {
+    const dish = await makeDish("Concurrency");
+    const provider = mockBlockingProvider();
+
+    // The FIRST request starts and BLOCKS inside the provider call.
+    const first = generateIllustration({
+      dishId: dish.id,
+      dishSlug: dish.slug,
+      preparationKey: "default",
+      brief: BRIEF,
+      userId: ADMIN.id,
+      apiKey: "test-key",
+      fetchImpl: provider.fetchImpl,
+      liveGenerationAllowed: true,
+      storage: memoryStorage,
+    });
+
+    // Wait until the first request is genuinely inside the provider
+    // call -- that is the moment the race window is open.
+    await provider.reached();
+
+    // Now the SECOND request, while the first is still in flight.
+    const second = generateIllustration({
+      dishId: dish.id,
+      dishSlug: dish.slug,
+      preparationKey: "default",
+      brief: BRIEF,
+      userId: ADMIN.id,
+      apiKey: "test-key",
+      fetchImpl: provider.fetchImpl,
+      liveGenerationAllowed: true,
+      storage: memoryStorage,
+    });
+
+    // Let the first call finish.
+    provider.release();
+
+    const [a, b] = await Promise.all([first, second]);
+
+    // BOTH resolve. Neither throws -- a duplicate click is not an
+    // error the editor should have to understand.
+    expect(a.job.id).toBe(b.job.id);
+
+    // THE POINT: ONE provider call, not two. Two calls means the
+    // reader's money was spent twice for one picture.
+    expect(provider.calls()).toBe(1);
+
+    // And ONE row in the ledger.
+    const rows = await db
+      .select({ id: anatomyIllustrationJobs.id })
+      .from(anatomyIllustrationJobs)
+      .where(eq(anatomyIllustrationJobs.dishId, dish.id));
+    expect(rows).toHaveLength(1);
+    cleanupJobIds.push(a.job.id);
+    if (a.job.assetMediaId) cleanupMediaIds.push(a.job.assetMediaId);
   });
 
   it("makes a NEW call when the brief actually changes", async () => {

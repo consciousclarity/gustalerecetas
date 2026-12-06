@@ -191,6 +191,57 @@ export async function findJobForBrief(
   return row ? (row as unknown as IllustrationJobView) : null;
 }
 
+/**
+ * WAIT FOR A JOB TO LEAVE THE `generating` STATE.
+ *
+ * The other request that won the claim is calling MiniMax right now.
+ * The only way to honour "never duplicate a completed MiniMax call" is
+ * to WAIT for their call rather than start a second one -- the call may
+ * yet succeed, and a second would be a second bill for one picture.
+ *
+ * The wait is bounded: a provider call that has not finished in two
+ * minutes is not coming back, and the editor should be told rather than
+ * left hanging.
+ */
+async function waitForJobToSettle(
+  jobId: string,
+  timeoutMs = 120_000,
+): Promise<IllustrationJobView> {
+  const deadline = Date.now() + timeoutMs;
+  // 250ms between reads: fast enough that a normal generation is
+  // picked up almost immediately, slow enough not to hammer the
+  // database.
+  const POLL_MS = 250;
+  while (Date.now() < deadline) {
+    const row = await db
+      .select()
+      .from(anatomyIllustrationJobs)
+      .where(eq(anatomyIllustrationJobs.id, jobId))
+      .limit(1);
+    const current = row[0] as unknown as IllustrationJobView | undefined;
+    if (current && current.status !== "generating") {
+      return current;
+    }
+    await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+  }
+  // The timeout. The job is still `generating`; hand back what we
+  // know and let the caller report it honestly.
+  const rows = await db
+    .select()
+    .from(anatomyIllustrationJobs)
+    .where(eq(anatomyIllustrationJobs.id, jobId))
+    .limit(1);
+  const current = rows[0] as unknown as IllustrationJobView | undefined;
+  if (!current) {
+    throw httpError(
+      409,
+      "job_claim_lost",
+      "The illustration job could not be read back. Please try again.",
+    );
+  }
+  return current;
+}
+
 /** THE JOB LIST FOR ONE DISH, NEWEST FIRST. */
 export async function listJobsForDish(
   dishId: string,
@@ -333,7 +384,9 @@ export async function generateIllustration(
   const prompt = buildEditorialPrompt(brief as IllustrationBrief);
   const promptRevision = await hashPrompt(prompt);
 
-  const existing = await findJobForBrief(
+  // `let`, because a job that was `generating` when we looked is
+  // re-read below once the other call settles.
+  let existing = await findJobForBrief(
     dishId,
     preparationKey,
     briefRevisionHash,
@@ -345,6 +398,23 @@ export async function generateIllustration(
     // and make NO provider call. This is the double-click, the retry
     // and the web rebuild, all at once.
     return { job: existing, deduplicated: true, generated: false };
+  }
+
+  if (existing && existing.status === "generating") {
+    // A CALL IS ALREADY IN FLIGHT for this brief.
+    //
+    // This is the second half of the concurrency contract. The first
+    // half is the atomic claim below; this is what happens when the
+    // loser of the race RE-READS and finds the row already claimed.
+    //
+    // The call may yet succeed, and starting a second one would be a
+    // second bill for one picture. So we WAIT for the other call.
+    const settled = await waitForJobToSettle(existing.id);
+    if (settled.status === "succeeded" && settled.assetMediaId) {
+      return { job: settled, deduplicated: true, generated: false };
+    }
+    // It failed. A retry is legitimate, and it happens below.
+    existing = settled;
   }
 
   if (!liveGenerationAllowed) {
@@ -372,6 +442,20 @@ export async function generateIllustration(
       })
       .where(eq(anatomyIllustrationJobs.id, existing.id));
   } else {
+    // ── THE CLAIM ──────────────────────────────────────────────────────
+    //
+    // This INSERT is the moment the job is claimed, and it has to be
+    // ATOMIC. A lookup followed by an insert is check-then-act: two
+    // requests in that window both find nothing, and both go on to
+    // call MiniMax. Two paid calls for one picture.
+    //
+    // `ON CONFLICT DO NOTHING` makes the UNIQUE index the arbiter.
+    // Exactly one request inserts the row; the other inserts nothing
+    // and is told so by the empty RETURNING.
+    //
+    // This is what the migration's own comment says the runner does
+    // ("ON CONFLICT DO NOTHING, then SELECT"), and until now the
+    // runner did not do it.
     const inserted = await db
       .insert(anatomyIllustrationJobs)
       .values({
@@ -388,15 +472,78 @@ export async function generateIllustration(
         attemptCount: 1,
         createdBy: userId,
       })
+      .onConflictDoNothing({
+        target: [
+          anatomyIllustrationJobs.dishId,
+          anatomyIllustrationJobs.preparationKey,
+          anatomyIllustrationJobs.briefRevisionHash,
+        ],
+      })
       .returning();
-    if (!inserted[0]) {
-      throw httpError(
-        500,
-        "job_not_created",
-        "The illustration job could not be created.",
+
+    if (inserted[0]) {
+      // WE WON THE CLAIM.
+      jobId = inserted[0].id;
+    } else {
+      // SOMEONE ELSE GOT THERE FIRST.
+      //
+      // Their row is the job. We do NOT make a provider call: a call
+      // here would be a second paid generation for one brief, which is
+      // exactly what the ledger exists to prevent.
+      //
+      // If their row is already `succeeded`, this is the ordinary
+      // dedupe and we hand back their picture. If it is still
+      // `generating`, their call is in flight and the honest answer is
+      // that the picture is being made -- so we wait for it rather
+      // than spending a second one.
+      const winner = await findJobForBrief(
+        dishId,
+        preparationKey,
+        briefRevisionHash,
       );
+      if (!winner) {
+        // The row vanished between the conflict and the read. That is
+        // not supposed to happen, and there is nothing to dedupe
+        // against.
+        throw httpError(
+          409,
+          "job_claim_lost",
+          "Another request claimed this illustration job and it could not be read back. Please try again.",
+        );
+      }
+      if (winner.status === "succeeded" && winner.assetMediaId) {
+        return { job: winner, deduplicated: true, generated: false };
+      }
+      if (winner.status === "generating") {
+        // THE OTHER CALL IS IN FLIGHT.
+        //
+        // Waiting for it is the only way to honour "never duplicate a
+        // completed MiniMax call": the call may yet succeed, and a
+        // second one would be a second bill for one picture.
+        const settled = await waitForJobToSettle(winner.id);
+        if (settled.status === "succeeded" && settled.assetMediaId) {
+          return { job: settled, deduplicated: true, generated: false };
+        }
+        throw httpError(
+          409,
+          "generation_in_progress",
+          "This illustration is already being generated. Wait for it to finish, then try again.",
+        );
+      }
+      // Their attempt FAILED. A retry is legitimate: the ledger keeps
+      // ONE row per brief and the attempt counter tells the story.
+      jobId = winner.id;
+      await db
+        .update(anatomyIllustrationJobs)
+        .set({
+          status: "generating",
+          attemptCount: sql`${anatomyIllustrationJobs.attemptCount} + 1`,
+          errorCode: null,
+          errorMessage: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(anatomyIllustrationJobs.id, winner.id));
     }
-    jobId = inserted[0].id;
   }
 
   // ── the provider call ───────────────────────────────────────────────
