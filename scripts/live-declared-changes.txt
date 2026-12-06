@@ -166,7 +166,7 @@ a66bf7aeae756e6bf5e26bc4335b7a328474830c2cf8cd9d0536f01ea9ca372c  dish_journey_b
 # The count was MEASURED, not guessed: the migration was applied to a
 # copy of live on the dedicated test Postgres and the counts were read
 # before and after. Every existing table was unchanged.
-71c5a22ec7e6a86e0b463e82bd80c97e37228c0dab4a6395b4aae3390f0aec1b  dish_practice_notes +0
+6e91f0b96fdd667eea281928a9a2c766571b1bb11ae7ce3b6dd9b4ad8fb97821  dish_practice_notes +0
 
 # The Chongqing hot pot bundle -- the canonical bundle for the pilot
 # dish, and the first bundle to be applied through `scripts/gustale-import`.
