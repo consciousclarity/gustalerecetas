@@ -374,24 +374,77 @@ SELECT d.id, 'preparation', 4, 'cooking_technique', 'Guisado',
   '11111111-1111-4111-8111-111111111111', 'the technique comparison section'
 FROM public.dishes d WHERE d.slug = 'tacos-al-pastor';
 
-SQL
-echo "  ok  the practice notes are seeded"
+-- ══ THE THREE STUDIES ═══════════════════════════════════════════
+--
+-- The optional study is rendered ONLY when it is authored and it is
+-- genuinely instructive -- so at least one has to be authored, or the
+-- module would never be seen at all.
+--
+-- Each of the three kinds goes on the dish the blueprint names for it:
+-- the before/after on century egg and tofu, the first-bite chooser on
+-- beyaynetu, the ordering guide on nasi padang.
+--
+-- The payload is what the study OPERATES on, so it carries the real
+-- content -- not a placeholder.
 
-# ── 4. THE REUSE DISH, THROUGH THE REAL IMPORTER ────────────────────
-#
-# Shakshuka is NOT written by hand here. It goes through
-# `scripts/gustale-import` -- the same entry point an editor uses --
-# from `docs/bundles/shakshuka.depth.yaml`.
-#
-# That is the §9.6 acceptance test in the strongest form available: the
-# dish reaches the database through the DOCUMENTED WORKFLOW, with no
-# script that knows its name and no SQL written by hand for it.
-#
-# The bundle declares one culture item, so the importer has something
-# to write; and its seven practice notes.
+-- THE BEFORE AND AFTER -- century egg and tofu.
+--
+-- The point of the study is that preservation CHANGES the egg, and the
+-- reader can compare the two states side by side.
+INSERT INTO public.dish_practice_notes
+  (dish_id, kind, sequence, label, sensory_text, study_kind, study_payload,
+   source_id, locator)
+SELECT d.id, 'study', 1, 'What preservation does to an egg',
+  'A fresh egg and a preserved one, side by side.',
+  'before_after_preservation',
+  '{"before": {"label": "A fresh egg", "text": "The white is opaque and firm, the yolk is a soft yellow, and it holds its shape when you cut it."}, "after": {"label": "A century egg", "text": "The white has turned dark and jelly-firm, and the yolk has become a firm green-grey cream that crumbles."}}'::jsonb,
+  '11111111-1111-4111-8111-111111111111', 'the preservation study section'
+FROM public.dishes d WHERE d.slug = 'century-egg-tofu';
+
+-- THE FIRST-BITE CHOOSER -- beyaynetu.
+--
+-- The reader has to choose, because the order of the bites changes
+-- the meal -- so the study is only instructive if it makes the
+-- choice.
+INSERT INTO public.dish_practice_notes
+  (dish_id, kind, sequence, label, sensory_text, study_kind, study_payload,
+   source_id, locator)
+SELECT d.id, 'study', 1, 'Where would you start?',
+  'Beyaynetu is eaten with the hands, and the order changes what you taste.',
+  'first_bite_chooser',
+  '{"prompt": "Which would you start with?", "options": [{"label": "The injera alone", "text": "The bread is warm and faintly sour, and it soaks up the first sauce you touch it with."}, {"label": "The tibs", "text": "The stew is the richest thing on the tray, and the bread is there to carry it."}, {"label": "The vegetables", "text": "The cabbage and salad are sharp and cold against everything warm."}]}'::jsonb,
+  '11111111-1111-4111-8111-111111111111', 'the first-bite study section'
+FROM public.dishes d WHERE d.slug = 'beyaynetu';
+
+-- THE ORDERING GUIDE -- nasi padang.
+--
+-- Nasi Padang is ordered by the DISH, not the diner, so the guide is
+-- how the order itself works -- what hidang, pesan and bungkus mean,
+-- and what happens when the plate is brought.
+INSERT INTO public.dish_practice_notes
+  (dish_id, kind, sequence, label, sensory_text, study_kind, study_payload,
+   source_id, locator)
+SELECT d.id, 'study', 1, 'How the order works',
+  'At a Padang restaurant the food is chosen for you, and the order is
+how it is served.',
+  'ordering_guide',
+  '{"steps": [{"label": "Hidang -- the display", "text": "The dishes are laid out in a row at the front, and you point at the ones you want."}, {"label": "Pesan -- the ordered plate", "text": "What you point at is cooked to order and brought to the table on a plate."}, {"label": "Bungkus -- the takeaway", "text": "The same food is packed into a box, with the gravy in separate pots so it does not soak the rice."}]}'::jsonb,
+  '11111111-1111-4111-8111-111111111111', 'the ordering study section'
+FROM public.dishes d WHERE d.slug = 'nasi-padang';
+
+SQL
 echo "  -- the reuse dish, through the real importer"
 export DATABASE_URL="postgres://postgres@localhost:5432/${DB}"
-export GUSTALE_SAMENESS_CATALOGUE="${REPO}/.work/catalogue/catalogue.jsonl"
+export GUSTALE_SAMENESS_CATALOGUE="${GUSTALE_SAMENESS_CATALOGUE:-${REPO}/.work/catalogue/catalogue.jsonl}"
+# The catalogue is a WORKING FILE, not a committed one -- it lives in
+# the main checkout. So a worktree has no catalogue of its own, and
+# the rehearsal must be pointed at the main checkout's copy rather
+# than skipped: skipping would leave the reuse dish out of the
+# preview, which is the whole point of the fixture.
+if [ ! -f "$GUSTALE_SAMENESS_CATALOGUE" ] && [ -f "/home/alex/projects/gustale.com/.work/catalogue/catalogue.jsonl" ]; then
+  GUSTALE_SAMENESS_CATALOGUE="/home/alex/projects/gustale.com/.work/catalogue/catalogue.jsonl"
+  export GUSTALE_SAMENESS_CATALOGUE
+fi
 if [ ! -f "$GUSTALE_SAMENESS_CATALOGUE" ]; then
   echo "  note  no sameness catalogue at $GUSTALE_SAMENESS_CATALOGUE -- skipping the importer rehearsal"
 else

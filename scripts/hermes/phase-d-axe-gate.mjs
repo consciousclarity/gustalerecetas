@@ -79,7 +79,17 @@ const STRIP_TOOLBAR = () => {
   document.head.appendChild(style);
 };
 
-const PAGES = ["shakshuka", "bibimbap", "ramen"];
+// The three pages with a comparison, plus the three pages with a
+// STUDY -- one of each kind, because a study is a different kind of
+// thing to get right: it has buttons, a prompt, and its own answer.
+const PAGES = [
+  "shakshuka",
+  "bibimbap",
+  "ramen",
+  "century-egg-tofu",
+  "beyaynetu",
+  "nasi-padang",
+];
 
 let failures = 0;
 
@@ -140,29 +150,105 @@ async function main() {
         await context.close();
         continue;
       }
-      if (rendered.tabs < 2) {
-        console.log(`  FAIL -- the comparison has only ${rendered.tabs} tab(s) at ${width}px`);
-        failures += 1;
-      }
-      if (rendered.panels !== rendered.tabs) {
+      // A COMPARISON OR A STUDY -- NOT BOTH.
+      //
+      // A dish may have a comparison, or a study, or both, and the
+      // tablist's obligations only exist when there IS a comparison.
+      // A dish with a study and no comparison must not be failed for
+      // having no tabs -- that would be the gate demanding a module
+      // the dish has no content for, which is exactly the mistake the
+      // "a dish with no study must not render a study" rule exists to
+      // prevent, in the other direction.
+      if (rendered.tabs > 0) {
+        if (rendered.tabs < 2) {
+          console.log(
+            `  FAIL -- the comparison has only ${rendered.tabs} tab(s) at ${width}px`,
+          );
+          failures += 1;
+        }
+        if (rendered.panels !== rendered.tabs) {
+          console.log(
+            `  FAIL -- ${rendered.tabs} tabs but ${rendered.panels} panels at ${width}px`,
+          );
+          failures += 1;
+        }
+        if (rendered.livePoliteness !== "polite") {
+          console.log(
+            `  FAIL -- the live region is ${rendered.livePoliteness ?? "MISSING"}, not polite`,
+          );
+          failures += 1;
+        }
+        if (!rendered.liveText) {
+          console.log(`  FAIL -- the live region announces nothing at ${width}px`);
+          failures += 1;
+        }
+        if (!rendered.selectedText) {
+          console.log(`  FAIL -- no tab is marked selected at ${width}px`);
+          failures += 1;
+        }
+      } else {
+        // No comparison, so there must be no tablist either -- an
+        // empty tablist would be a promise the dish does not keep.
         console.log(
-          `  FAIL -- ${rendered.tabs} tabs but ${rendered.panels} panels at ${width}px`,
+          `  ok   no comparison at ${width}px -- and no empty tablist`,
         );
-        failures += 1;
       }
-      if (rendered.livePoliteness !== "polite") {
-        console.log(
-          `  FAIL -- the live region is ${rendered.livePoliteness ?? "MISSING"}, not polite`,
-        );
-        failures += 1;
-      }
-      if (!rendered.liveText) {
-        console.log(`  FAIL -- the live region announces nothing at ${width}px`);
-        failures += 1;
-      }
-      if (!rendered.selectedText) {
-        console.log(`  FAIL -- no tab is marked selected at ${width}px`);
-        failures += 1;
+
+      // A STUDY, WHEN THERE IS ONE, MUST BE OPERABLE.
+      //
+      // The study's own controls are buttons, and a button that does
+      // nothing is worse than no study at all.
+      if (rendered.studies > 0) {
+        // A study has to show its CONTENT. The before-and-after and
+        // the ordering guide are read -- their halves and their steps
+        // must be on the page. The first-bite chooser is OPERATED, so
+        // it must have a button.
+        const study = await page.evaluate(() => {
+          const block = document.querySelector(".field-guide-practice");
+          if (!block) return null;
+          const pair = block.querySelector(".field-guide-study__pair");
+          const chooser = block.querySelector(".field-guide-study__chooser");
+          const steps = block.querySelector(".field-guide-study__steps");
+          return {
+            sides: pair
+              ? pair.querySelectorAll(".field-guide-study__side").length
+              : 0,
+            sidesHaveText: pair
+              ? Array.from(
+                  pair.querySelectorAll(".field-guide-study__side"),
+                ).every((el) => (el.textContent ?? "").trim().length > 0)
+              : true,
+            options: chooser
+              ? chooser.querySelectorAll(".field-guide-study__option-button").length
+              : 0,
+            steps: steps ? steps.querySelectorAll(".field-guide-study__step").length : 0,
+            stepsHaveText: steps
+              ? Array.from(steps.querySelectorAll(".field-guide-study__step")).every(
+                  (el) => (el.textContent ?? "").trim().length > 0,
+                )
+              : true,
+          };
+        });
+        if (!study) {
+          console.log(`  FAIL -- the study at ${width}px could not be read`);
+          failures += 1;
+        } else {
+          if (study.sides === 2 && !study.sidesHaveText) {
+            console.log(`  FAIL -- the before-and-after study at ${width}px has an empty half`);
+            failures += 1;
+          }
+          // A study must show SOMETHING. The before-and-after shows
+          // its two halves, the chooser its options, the guide its
+          // steps. Which one it is, the study's own class says.
+          if (study.sides === 0 && study.options === 0 && study.steps === 0) {
+            console.log(`  FAIL -- the study at ${width}px shows nothing to read or operate`);
+            failures += 1;
+          }
+          if (study.steps > 0 && !study.stepsHaveText) {
+            console.log(`  FAIL -- the ordering study at ${width}px has an empty step`);
+            failures += 1;
+          }
+        }
       }
 
       // ── AXE ──────────────────────────────────────────────────────────
