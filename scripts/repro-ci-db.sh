@@ -961,6 +961,42 @@ grep -qE 'ANATOMY_ILLUSTRATION_JOBS_PROOFS: [1-9][0-9]* passed' /tmp/repro_0074.
   || { echo "  FAILED: 0074 reported no passing proof"; grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/repro_0074.log | tail -3; fail=1; }
 grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/repro_0074.log | tail -1 || true
 
+# 0075 -- the PRACTICE NOTES.
+#
+# The Phase D table: the dish's preparations, its sensory portrait, its
+# "at the table" instructions, its kitchen questions, its present-day
+# contexts and its optional interactive study.
+#
+# It creates ONE table and touches no existing row. It writes NO ledger
+# row (docs/RULES.md Rule 1a).
+step "the practice notes"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0075_dish_practice_notes.sql" > /tmp/repro_0075.log 2>&1 \
+  || { echo "  FAILED: 0075"; grep -E 'ERROR' /tmp/repro_0075.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the practice notes" "DISH_PRACTICE_NOTES_PROOFS" /tmp/repro_0075.log \
+  || { echo "  FAILED: the 0075 marker check"; fail=1; }
+# The marker check only rejects a NON-ZERO FAILED count, so a migration
+# whose proofs all SKIPPED would pass it. This migration always has
+# proofs to run -- it creates the table it proves -- so a non-zero PASS
+# count is asserted too.
+grep -qE 'DISH_PRACTICE_NOTES_PROOFS: [1-9][0-9]* passed' /tmp/repro_0075.log \
+  || { echo "  FAILED: 0075 reported no passing proof"; grep -E 'DISH_PRACTICE_NOTES_PROOFS' /tmp/repro_0075.log | tail -3; fail=1; }
+# THE TABLE MUST ACTUALLY EXIST AFTER THE MIGRATION.
+#
+# A marker check cannot see this. Every proof in 0075 runs INSIDE the
+# migration's transaction, so a migration whose COMMIT was missing
+# still reports "12 passed, 0 failed" -- and then Postgres rolls the
+# transaction back and the table is not there. The marker is emitted
+# from inside the very transaction whose loss it should have detected.
+#
+# So the existence is asserted HERE, from a fresh connection, after the
+# migration has ended.
+run_pg -t -A -c "SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='dish_practice_notes';" >/tmp/repro_0075_cols.txt 2>&1
+if [ "$(tr -d ' \n' </tmp/repro_0075_cols.txt)" != "28" ]; then
+  echo "  FAILED: 0075 left no practice-notes table behind ($(tr -d ' \n' </tmp/repro_0075_cols.txt) columns, expected 28)"
+  fail=1
+fi
+grep -E 'DISH_PRACTICE_NOTES_PROOFS' /tmp/repro_0075.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

@@ -152,6 +152,22 @@ a66bf7aeae756e6bf5e26bc4335b7a328474830c2cf8cd9d0536f01ea9ca372c  dish_journey_b
 0391f7146da31e0d0c63272c0ef05746d314576282b16bc268bf809bd797bfa0  dish_anatomy_parts +0
 0391f7146da31e0d0c63272c0ef05746d314576282b16bc268bf809bd797bfa0  dish_venues +0
 
+# ── 0075_dish_practice_notes.sql ─────────────────────────────────────────
+#
+# The Phase D table: the dish's preparations, its sensory portrait, its
+# "at the table" instructions, its kitchen questions, its present-day
+# contexts and its optional interactive study.
+#
+# It CREATES a table and touches no existing one. So the only table it
+# may change count on is the table it creates, and the delta is +0: the
+# table must EXIST after the apply and hold no rows, because the
+# migration writes none.
+#
+# The count was MEASURED, not guessed: the migration was applied to a
+# copy of live on the dedicated test Postgres and the counts were read
+# before and after. Every existing table was unchanged.
+71c5a22ec7e6a86e0b463e82bd80c97e37228c0dab4a6395b4aae3390f0aec1b  dish_practice_notes +0
+
 # The Chongqing hot pot bundle -- the canonical bundle for the pilot
 # dish, and the first bundle to be applied through `scripts/gustale-import`.
 #

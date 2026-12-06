@@ -397,3 +397,7 @@ phase = "chain"
 [[migration]]
 file = "db/migrations/0074_anatomy_illustration_jobs.sql"
 phase = "chain"
+
+[[migration]]
+file = "db/migrations/0075_dish_practice_notes.sql"
+phase = "chain"
