@@ -1,0 +1,90 @@
+---
+import { A2UISurfaceIsland } from "../components/a2ui/A2UISurfaceIsland.tsx";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import ErrorBoundary from "../components/ErrorBoundary.tsx";
+import Layout from "../layouts/Layout.astro";
+import { listAllDishes } from "../lib/browse";
+import { buildAbort } from "../lib/buildFailure";
+
+import "../styles/a2ui-explore.css";
+
+/**
+ * THE ATLAS EXPLORER (`/explore` — A2UI v1.0 Stage 1).
+ *
+ * Follows the exact static-page architecture of `/compare`:
+ *   - `apps/web` stays `output: 'static'` (adds 1 route, ~0s to build time).
+ *   - Published dish names are baked at build time for the 2-4 dish picker.
+ *   - Every interactive surface is streamed live from `POST /api/a2ui/stream`
+ *     and rendered strictly from `catalog.v1.json`.
+ *   - Excluded from sitemap in Stage 1 (`noindex` can be added via Layout head
+ *     if desired while incubating).
+ */
+
+let catalogue: Array<{ slug: string; name: string }> = [];
+
+try {
+  const dishes = await listAllDishes({ status: "published" });
+  catalogue = dishes
+    .map((d) => ({ slug: d.slug, name: d.canonicalName }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+} catch (err: unknown) {
+  throw buildAbort("GET /api/dishes?status=published", err);
+}
+
+const published = new Set(catalogue.map((c) => c.slug));
+
+// Candidate flagship multi-dish sets across Gustale's live deep dishes.
+// Filtered against `published` so mock/minimal fixtures never abort builds
+// while real builds expose all flagship combinations.
+const candidateQuickPicks = [
+  {
+    label: "Chongqing hot pot · Laksa · Tom yum",
+    slugs: ["chongqing-hot-pot", "laksa", "tom-yum"],
+    description:
+      "Compare three aromatic spiced-broth traditions across parallel lineages and shared migratory categories.",
+  },
+  {
+    label: "Laksa · Tom yum · Phở",
+    slugs: ["laksa", "tom-yum", "pho-vietnamese"],
+    description:
+      "Southeast Asian aromatic broths and noodle soups side by side.",
+  },
+  {
+    label: "Bouillabaisse · Laksa · Tom yum",
+    slugs: ["bouillabaisse", "laksa", "tom-yum"],
+    description:
+      "Cross-continental coastal fish stew alongside Southeast Asian spiced soups.",
+  },
+];
+
+const quickPicks = candidateQuickPicks.filter((pick) =>
+  pick.slugs.every((slug) => published.has(slug)),
+);
+---
+
+<Layout
+  title="Explore the Atlas — Gustale"
+  description="Compare 2 to 4 dishes together: inspect lineage verdicts, shared ingredients, geographic coordinates, and sourced historical chapters."
+>
+  <Breadcrumbs crumbs={[{ href: "/", label: "Home" }, { label: "Explore" }]} />
+
+  <header class="wrap explore-header">
+    <p class="a2ui-eyebrow">Interactive Atlas Explorer</p>
+    <h1 class="explore-header__title">Explore dishes together</h1>
+    <p class="explore-header__lede">
+      Select two to four dishes—or name them directly—to inspect how Gustale's
+      recorded lineages, ingredients, coordinates, and sourced historical
+      chapters connect or diverge.
+    </p>
+  </header>
+
+  <section class="wrap explore-page">
+    <ErrorBoundary name="Atlas Explorer">
+      <A2UISurfaceIsland
+        client:load
+        catalogue={catalogue}
+        quickPicks={quickPicks}
+      />
+    </ErrorBoundary>
+  </section>
+</Layout>
