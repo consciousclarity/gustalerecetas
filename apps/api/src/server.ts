@@ -15,6 +15,7 @@ import { registerErrorHandler } from "./errors.js";
 import { ensureBuckets, MediaStorageError } from "./lib/minio.js";
 import betterAuthPlugin from "./plugins/auth.js";
 import authContextPlugin from "./plugins/auth-context.js";
+import { registerA2UIRoutes } from "./routes/a2ui.js";
 import { registerAdminDishRoutes } from "./routes/admin-dishes.js";
 import { registerAtlasRoutes } from "./routes/atlas.js";
 import { registerAtlasConnectionsRoute } from "./routes/atlas-connections.js";
@@ -124,6 +125,9 @@ export async function buildServer(): Promise<FastifyInstance> {
   // can put two of them side by side. Registered next to the depth
   // route because it reads the same depth tables.
   registerCompareRoutes(app);
+  // A2UI v1.0 explorer routes (static-before-parametric): GET /api/a2ui/catalog
+  // and POST /api/a2ui/stream. Additive Stage 1 deterministic composer.
+  registerA2UIRoutes(app);
   registerDishWriteRoutes(app);
   // The atlas view: the THREE CONCEPTS, separately (ADR-004). It is
   // ADDITIVE — `GET /api/dishes/:slug` keeps its shape, because the
