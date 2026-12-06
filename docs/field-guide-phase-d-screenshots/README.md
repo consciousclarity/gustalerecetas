@@ -34,6 +34,25 @@ padding, and it FAILS if the module starts under it.
 
 ---
 
+## `beyaynetu-study-1280.png` — the interactive study
+
+![The beyaynetu first-bite chooser](beyaynetu-study-1280.png)
+
+The interactive one, and the one that had to be shot: **"Where would you
+start?"** — *the injera alone*, *the tibs*, *the vegetables*.
+
+This is the only study shape that RESPONDS, and a screenshot of a static
+page cannot show that. So the shot script focuses on the study CARD rather
+than on the chooser inside it: the chooser's own prompt sits BELOW the
+card's first line, and focusing on the chooser alone scrolls that line up
+under the sticky header. The study gate proves the behaviour — 22 checks,
+including that clicking an option marks exactly that one, that clicking it
+again takes the answer back, and that no answer is shown before the reader
+chooses — but the shot has to SHOW the widget, because the widget is the
+point.
+
+---
+
 ## `century-egg-tofu-study-1280.png` — the study
 
 ![The century egg and tofu study](century-egg-tofu-study-1280.png)

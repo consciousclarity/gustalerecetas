@@ -54,6 +54,22 @@ const STRIP_TOOLBAR = () => {
 
 const SHOTS = [
   {
+    // The INTERACTIVE study. This is the one that has to be shown, because
+    // it is the only study shape that RESPONDS -- and a screenshot of a
+    // static page cannot show that. The chooser is the whole point of
+    // the optional study, so it gets a shot of its own.
+    slug: "beyaynetu",
+    file: "beyaynetu-study-1280.png",
+    width: 1280,
+    // The STUDY CARD, not just the chooser inside it. The chooser's own
+    // prompt line sits BELOW the card's first line ("Beyaynetu is eaten
+    // with the hands..."), and focusing on the chooser alone scrolls that
+    // first line up under the sticky header. Focusing on the card keeps
+    // the whole study in frame.
+    focus: ".field-guide-practice__study",
+    pad: 24,
+  },
+  {
     slug: "century-egg-tofu",
     file: "century-egg-tofu-study-1280.png",
     width: 1280,
