@@ -630,6 +630,29 @@ jobs:
           python3 scripts/test-live-declared-changes.py
           python3 scripts/test-bundle-declarations.py
 
+      # Every SQL declaration must bind to a MIGRATION FILE THAT EXISTS.
+      #
+      # Nothing checked this, and a stale binding sat on `main` for
+      # days: the pho declaration named sha256 e78c4bfa..., which is
+      # the sha256 of no file in db/migrations/. The migration it meant
+      # to name -- gus-250-pho-vietnamese-seeded-journey-beats.sql --
+      # hashes to a66bf7ae..., and the migration's own receipt recorded
+      # that sha. The line was written before the migration was
+      # hardened, the hardening changed the bytes, and nothing said so.
+      #
+      # The consequence is a live gate that refuses an apply for a
+      # reason that has nothing to do with the change:
+      #
+      #     the table dish_journey_beats changed count from 62 to 59
+      #       (a delta of -3), and the migration declares no change for it
+      #
+      # which reads as "the migration is wrong" and is actually "the
+      # declaration names a file that does not exist".
+      #
+      # So the sha is re-stamped AND the class of bug gets a check.
+      - name: Every declared migration binds to a file that exists
+        run: python3 scripts/check-declared-changes-bind-to-files.py
+
       # The archival-scan rights gate must RUN, and it must be able to FAIL.
       #
       # The owner ruled on 2026-11-24 that an archival scan may be attached under

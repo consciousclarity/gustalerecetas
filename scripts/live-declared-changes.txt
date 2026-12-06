@@ -126,7 +126,7 @@ a27c1bc862f2cd93e5851bcaa891488d4a9037d9fe0acd003a3125c2eebd953a  dish_journey_m
 #
 # It is a SQL declaration, not a bundle one, so it sits in this block --
 # the SQL declarations come first in this file, in file order.
-e78c4bfa153fd8142b2b638b035480afaea70a017cbbc4ffee49666cc9028f2d  dish_journey_beats -3
+a66bf7aeae756e6bf5e26bc4335b7a328474830c2cf8cd9d0536f01ea9ca372c  dish_journey_beats -3
 
 # The Chongqing reader-text migration --
 # `db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql`.
