@@ -375,7 +375,7 @@ it("a note on an axis with NO sibling is a plain preparation, not a comparison",
 it("a preparation WITHOUT what_changes is not comparable", () => {
   const notes = [
     note({ kind: "preparation", whatChanges: "Something changes", id: "a", dimension: "vessel", sequence: 1 }),
-    note({ kind: "preparation", whatChanges: "Something changes", id: "b", dimension: "vessel", sequence: 2, whatChanges: null }),
+    note({ kind: "preparation", id: "b", dimension: "vessel", sequence: 2, whatChanges: null }),
   ];
   const section = buildPracticeSection(notes);
   assert.equal(section.comparisons.length, 0);

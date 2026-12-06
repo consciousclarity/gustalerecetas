@@ -191,7 +191,15 @@ SECOND=$("$PYTHON_BIN" scripts/gustale-import "$BUNDLE" --db "$DB" --apply 2>&1)
   echo "FAILED: the second apply refused" >&2
   exit 1
 }
-if echo "$SECOND" | grep -qiE '^[0-9]+ insert|^[0-9]+ update|^[0-9]+ delete|no changes'; then
+#
+# THE NO-OP IS THE SUCCESS.
+#
+# The second apply must report that there is NOTHING to do -- and the
+# importer says so in its own words: "diff: no changes (0 change(s))".
+# So the check is for that sentence, not for the absence of a number:
+# an earlier version of this script looked for "no changes" as a
+# FAILURE word, and refused a perfectly correct no-op.
+if ! echo "$SECOND" | grep -qiE 'no changes.*\(0 change\(s\)\)|0 change\(s\)'; then
   echo "$SECOND" | tail -20 >&2
   echo "FAILED: the second apply was not 0-delta" >&2
   exit 1

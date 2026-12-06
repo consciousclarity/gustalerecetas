@@ -1034,9 +1034,20 @@ const servedEnglish =
            *
            * It is an island because the COMPARISON is a selection: the
            * chosen form is state, and it must be shared by the tabs and
-           * the panel. `client:visible` -- it is below the fold, and a
-           * reader who scrolls to it is ready for the script.
+           * the panel.
            *
+           * `client:load`, NOT `client:visible`. The comparison IS the
+           * module's core interaction, and a keyboard reader can reach
+           * a button with the TAB key long before it scrolls into
+           * view -- so `client:visible` would leave the buttons
+           * focusable and DEAD. The visual gate caught exactly that:
+           * focusing a tab and pressing ArrowRight changed nothing,
+           * because the island had not hydrated.
+           *
+           * Every panel is in the document either way, so the CONTENT
+           * is readable without the script; only the selection needs
+           * it. But a focusable button that does nothing is worse
+           * than no button, so the script loads with the page.
            * It renders NOTHING when the dish has no practice notes, so
            * the ~1,400 dishes that have none get no empty heading
            * promising something they do not have.
@@ -1050,7 +1061,7 @@ const servedEnglish =
               <DishPractice
                 notes={depth?.practice?.notes ?? []}
                 dishName={data?.dish?.name ?? ""}
-                client:visible
+                client:load
               />
             </div>
           ) : null}

@@ -187,19 +187,22 @@ function PracticeComparison({
         {comparison.dimensionLabel ? ` — ${comparison.dimensionLabel.toLowerCase()}` : ""}
       </p>
 
-      <div
-        className="field-guide-practice__panel"
-        role="tabpanel"
-        id={`${headingId}-panel-${selected}`}
-        aria-labelledby={`${headingId}-tab-${selected}`}
-        tabIndex={0}
-      >
-        {/*
-          EVERY PANEL IS RENDERED. The island only decides which one
-          is VISIBLE. So the content is in the document for a reader
-          without JavaScript, and for a search engine, and for a
-          reader who copies the page.
-        */}
+      {/*
+        EVERY PANEL IS RENDERED. The island only decides which one is
+        VISIBLE. So the content is in the document for a reader
+        without JavaScript, and for a search engine, and for a reader
+        who copies the page.
+
+        THE WRAPPER IS NOT A PANEL. An earlier version made the
+        wrapper `role="tabpanel"` and gave it the SAME id as the
+        panel inside it -- so the document held two elements with the
+        same id, three tabpanels where there should have been two, and
+        a wrapper that was always visible next to the visible panel.
+        The gate caught it: "exactly ONE panel is visible" reported
+        two. The wrapper is now a plain div, and each panel owns its
+        own id.
+      */}
+      <div className="field-guide-practice__panels">
         {notes.map((n, i) => (
           <div
             key={n.id}
@@ -207,7 +210,8 @@ function PracticeComparison({
             role="tabpanel"
             aria-labelledby={`${headingId}-tab-${i}`}
             hidden={i !== selected}
-            className="field-guide-practice__panel-body"
+            tabIndex={0}
+            className="field-guide-practice__panel"
           >
             <ComparisonBody note={n} />
           </div>
