@@ -63,6 +63,22 @@ function check(ok, label, detail = "") {
  * the table" instruction and two present-day contexts, and NO study.
  * `ramen` has one axis with four forms.
  */
+/**
+ * STRIP THE ASTRO DEV TOOLBAR.
+ *
+ * A toolbar in a review screenshot is a distraction and it covers the
+ * content at the bottom of a narrow viewport. So it is removed from
+ * the page before the shot is taken -- exactly as the Phase C
+ * screenshots do.
+ */
+const STRIP_TOOLBAR = () => {
+  const toolbar = document.querySelector("astro-dev-toolbar");
+  if (toolbar) toolbar.remove();
+  const style = document.createElement("style");
+  style.textContent = "astro-dev-toolbar, astro-dev-overlay { display: none !important; }";
+  document.head.appendChild(style);
+};
+
 const PAGES = [
   { slug: "bibimbap", label: "bibimbap" },
   { slug: "shakshuka", label: "shakshuka" },
@@ -136,6 +152,9 @@ async function main() {
       await p.locator('[role="tab"]').nth(0).click({ timeout: 5000 }).catch(() => {});
       await p.waitForTimeout(150);
     }
+
+    // NO DEV TOOLBAR in the review screenshot.
+    await p.evaluate(STRIP_TOOLBAR).catch(() => {});
 
     // The practice block itself.
     const block = p.locator(".field-guide-practice");

@@ -1,0 +1,226 @@
+#!/usr/bin/env node
+/**
+ * THE PHASE D AXE GATE.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The practice modules introduce a real tablist, a live region and
+ * a set of headings, and those are exactly the things axe checks. So
+ * this runs axe-core over the practice block, at the same four widths
+ * the repo's CI gate uses, and it FAILS on any violation.
+ *
+ * It also checks the things axe CANNOT:
+ *
+ *   - that the practice block actually RENDERED -- a page that renders
+ *     nothing has no violations, and a gate that passes on an empty
+ *     page proves nothing;
+ *   - that the live region is POLITE, not assertive -- an assertive
+ *     region interrupts whatever the reader is doing;
+ *   - that the selected tab is announced;
+ *   - that the tabs are a REAL tablist and not a row of buttons.
+ *
+ * THE PAGES
+ * ---------
+ *   - shakshuka: the reuse dish. It has a comparison, a sensory
+ *     portrait, an "at the table" instruction and two present-day
+ *     contexts, and NO study -- so the study module must not appear.
+ *   - bibimbap: TWO axes, so two comparisons.
+ *   - ramen: four forms on one axis.
+ *
+ * Usage:
+ *   BASE_URL=http://127.0.0.1:4321 node scripts/hermes/phase-d-axe-gate.mjs
+ */
+
+import { mkdir, readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+async function loadAxeSource() {
+  const pkgPath = fileURLToPath(import.meta.resolve("axe-core/package.json"));
+  const pkg = JSON.parse(await readFile(pkgPath, "utf8"));
+  const main = pkg.main ?? "axe.js";
+  const file = join(dirname(pkgPath), main);
+  return readFile(file, "utf8");
+}
+
+const BASE_URL = process.env.BASE_URL ?? "http://127.0.0.1:4321";
+const OUT = process.env.SHOT_DIR ?? "/tmp/phase-d-shots";
+const WIDTHS = [320, 390, 768, 1280];
+
+/** The rules the repo has committed to holding. The same set as the CI gate. */
+const AXE_OPTIONS = {
+  runOnly: {
+    type: "tag",
+    values: [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa",
+      "wcag22aa",
+      "best-practice",
+    ],
+  },
+};
+
+/**
+ * STRIP THE ASTRO DEV TOOLBAR.
+ *
+ * A toolbar in a review screenshot is a distraction and it covers the
+ * content at the bottom of a narrow viewport. So it is removed from
+ * the page before the shot is taken -- exactly as the Phase C
+ * screenshots do.
+ */
+const STRIP_TOOLBAR = () => {
+  const toolbar = document.querySelector("astro-dev-toolbar");
+  if (toolbar) toolbar.remove();
+  const style = document.createElement("style");
+  style.textContent = "astro-dev-toolbar, astro-dev-overlay { display: none !important; }";
+  document.head.appendChild(style);
+};
+
+const PAGES = ["shakshuka", "bibimbap", "ramen"];
+
+let failures = 0;
+
+async function main() {
+  await mkdir(OUT, { recursive: true });
+  const axeSource = await loadAxeSource();
+  const browser = await chromium.launch();
+  const allViolations = [];
+
+  for (const slug of PAGES) {
+    console.log(`\n  -- ${slug}`);
+    for (const width of WIDTHS) {
+      const context = await browser.newContext({
+        viewport: { width, height: 900 },
+      });
+      const page = await context.newPage();
+      await page.addInitScript({ content: axeSource });
+
+      const res = await page.goto(`${BASE_URL}/dishes/${slug}/`, {
+        waitUntil: "domcontentloaded",
+      });
+      if (!res || res.status() !== 200) {
+        console.log(`  FAIL -- the page did not load at ${width}px`);
+        failures += 1;
+        await context.close();
+        continue;
+      }
+      await page.waitForLoadState("load").catch(() => {});
+      await page.waitForTimeout(2000);
+      await page.evaluate(STRIP_TOOLBAR);
+
+      // ── THE BLOCK MUST HAVE RENDERED ────────────────────────────────
+      const rendered = await page.evaluate(() => {
+        const block = document.querySelector(".field-guide-practice");
+        if (!block) {
+          return { present: false };
+        }
+        const tabs = block.querySelectorAll('[role="tab"]');
+        const panels = block.querySelectorAll('[role="tabpanel"]');
+        const live = block.querySelector('[role="status"]');
+        const selected = block.querySelector('[role="tab"][aria-selected="true"]');
+        const studies = block.querySelectorAll(".field-guide-study__pair, .field-guide-study__chooser, .field-guide-study__steps");
+        return {
+          present: true,
+          tabs: tabs.length,
+          panels: panels.length,
+          livePoliteness: live?.getAttribute("aria-live") ?? null,
+          liveText: (live?.textContent ?? "").trim(),
+          selectedText: (selected?.textContent ?? "").trim(),
+          studies: studies.length,
+          headings: block.querySelectorAll("h3, h4").length,
+        };
+      });
+
+      if (!rendered.present) {
+        console.log(`  FAIL -- the practice block did not render at ${width}px`);
+        failures += 1;
+        await context.close();
+        continue;
+      }
+      if (rendered.tabs < 2) {
+        console.log(`  FAIL -- the comparison has only ${rendered.tabs} tab(s) at ${width}px`);
+        failures += 1;
+      }
+      if (rendered.panels !== rendered.tabs) {
+        console.log(
+          `  FAIL -- ${rendered.tabs} tabs but ${rendered.panels} panels at ${width}px`,
+        );
+        failures += 1;
+      }
+      if (rendered.livePoliteness !== "polite") {
+        console.log(
+          `  FAIL -- the live region is ${rendered.livePoliteness ?? "MISSING"}, not polite`,
+        );
+        failures += 1;
+      }
+      if (!rendered.liveText) {
+        console.log(`  FAIL -- the live region announces nothing at ${width}px`);
+        failures += 1;
+      }
+      if (!rendered.selectedText) {
+        console.log(`  FAIL -- no tab is marked selected at ${width}px`);
+        failures += 1;
+      }
+
+      // ── AXE ──────────────────────────────────────────────────────────
+      const results = await page.evaluate(async (options) => {
+        // @ts-expect-error -- axe is injected, not imported.
+        return await window.axe.run(document, options);
+      }, AXE_OPTIONS);
+
+      for (const violation of results.violations) {
+        allViolations.push({ slug, width, violation });
+      }
+      console.log(
+        `  ${width}px: ${results.violations.length} violations, ` +
+          `${rendered.tabs} tabs, ${rendered.panels} panels, ` +
+          `${rendered.headings} headings, ${rendered.studies} studies`,
+      );
+
+      // The screenshot, at the widths the blueprint asks for.
+      if (width === 320 || width === 768 || width === 1280) {
+        await page
+          .locator(".field-guide-practice")
+          .first()
+          .scrollIntoViewIfNeeded()
+          .catch(() => {});
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${OUT}/${slug}-practice-${width}.png` });
+      }
+
+      await context.close();
+    }
+  }
+
+  await browser.close();
+
+  console.log("");
+  if (allViolations.length > 0) {
+    console.log(`THE AXE GATE FOUND ${allViolations.length} VIOLATION(S)`);
+    for (const { slug, width, violation } of allViolations) {
+      console.log(`\n  ${slug} at ${width}px -- ${violation.id}: ${violation.help}`);
+      console.log(`     ${violation.description ?? ""}`);
+      for (const node of (violation.nodes ?? []).slice(0, 3)) {
+        console.log(`     ${node.html?.slice(0, 160)}`);
+      }
+    }
+    failures += allViolations.length;
+  }
+
+  if (failures > 0) {
+    console.log(`\nTHE PHASE D AXE GATE FAILED -- ${failures} failure(s)`);
+    process.exit(1);
+  }
+  console.log(
+    `THE PHASE D AXE GATE PASSED -- 0 violations across ${PAGES.length} pages and ${WIDTHS.length} widths`,
+  );
+}
+
+main().catch((err) => {
+  console.error("THE PHASE D AXE GATE CRASHED");
+  console.error(err);
+  process.exit(1);
+});
