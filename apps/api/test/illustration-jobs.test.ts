@@ -49,6 +49,40 @@ import {
 } from "../src/lib/illustration-jobs.js";
 import { buildServer } from "../src/server.js";
 
+/**
+ * THE `defined()` HELPER.
+ *
+ * `expect(row).toBeDefined()` followed by `row!.field` promises the
+ * row is there -- but the `!` makes TypeScript believe it, so when
+ * the promise is broken the test dies with `Cannot read properties
+ * of undefined` instead of saying which assertion failed.
+ *
+ * `defined()` makes the promise CHECKED.
+ */
+function defined<T>(value: T | null | undefined, what = "value"): T {
+  expect(value, `expected ${what} to be defined`).toBeDefined();
+  expect(value, `expected ${what} to be defined`).not.toBeNull();
+  return value as T;
+}
+
+/**
+ * THE `oneRow()` HELPER.
+ *
+ * A test that reads `rows[0]!.status` promises there is a first row.
+ * If there is not, TypeScript believes the promise and the test fails
+ * with `Cannot read properties of undefined` -- a message that says
+ * nothing about what was actually wrong.
+ *
+ * `oneRow()` makes the promise CHECKED, so the failure names the thing
+ * that was missing.
+ */
+function oneRow<T>(rows: T[]): T {
+  expect(rows.length, "expected at least one row").toBeGreaterThan(0);
+  const row = rows[0];
+  expect(row, "expected a first row").toBeDefined();
+  return row as T;
+}
+
 const mockGetSession = vi.spyOn(authModule.auth.api, "getSession");
 
 const ADMIN = {
@@ -343,7 +377,7 @@ describe("the illustration job service", () => {
       .from(anatomyIllustrationJobs)
       .where(eq(anatomyIllustrationJobs.dishId, dish.id));
     expect(rows.length).toBe(1);
-    cleanupJobIds.push(rows[0]!.id);
+    cleanupJobIds.push(oneRow(rows).id);
     const mediaRows = await db
       .select({ id: media.id })
       .from(media)
@@ -409,8 +443,8 @@ describe("the illustration job service", () => {
       .where(eq(anatomyIllustrationJobs.dishId, dish.id));
     const failed = failedRows.find((r) => r.status === "failed");
     expect(failed).toBeDefined();
-    expect(failed!.errorCode).toBe("quota_exceeded");
-    cleanupJobIds.push(failed!.id);
+    expect(defined(failed, "the failed job").errorCode).toBe("quota_exceeded");
+    cleanupJobIds.push(defined(failed, "the failed job").id);
   });
 
   it("a failed job never points at an approved asset", async () => {
@@ -436,10 +470,10 @@ describe("the illustration job service", () => {
       .from(anatomyIllustrationJobs)
       .where(eq(anatomyIllustrationJobs.dishId, dish.id));
     expect(rows.length).toBe(1);
-    expect(rows[0]!.status).toBe("failed");
-    expect(rows[0]!.approvedMediaId).toBeNull();
-    expect(rows[0]!.assetMediaId).toBeNull();
-    cleanupJobIds.push(rows[0]!.id);
+    expect(oneRow(rows).status).toBe("failed");
+    expect(oneRow(rows).approvedMediaId).toBeNull();
+    expect(oneRow(rows).assetMediaId).toBeNull();
+    cleanupJobIds.push(oneRow(rows).id);
   });
 
   it("refuses to generate when live generation is disabled", async () => {
@@ -493,7 +527,7 @@ describe("the illustration job service", () => {
     // Two annotations on the approved picture.
     await saveAnnotations({
       dishId: dish.id,
-      mediaId: first.job.assetMediaId!,
+      mediaId: defined(first.job.assetMediaId, "the asset media id"),
       userId: ADMIN.id,
       annotations: [
         {
@@ -519,7 +553,9 @@ describe("the illustration job service", () => {
       ],
     });
 
-    const before = await listAnnotationsForMedia(first.job.assetMediaId!);
+    const before = await listAnnotationsForMedia(
+      defined(first.job.assetMediaId, "the asset media id"),
+    );
     expect(before.length).toBe(2);
     expect(before.every((a) => a.reviewState === "approved")).toBe(true);
 
@@ -548,7 +584,9 @@ describe("the illustration job service", () => {
     // THE POINT: the old parts are invalidated.
     expect(approval.invalidatedPartIds.length).toBe(2);
 
-    const after = await listAnnotationsForMedia(first.job.assetMediaId!);
+    const after = await listAnnotationsForMedia(
+      defined(first.job.assetMediaId, "the asset media id"),
+    );
     expect(after.length).toBe(2);
     expect(after.every((a) => a.reviewState === "needs_review")).toBe(true);
     // And their asset version is CLEARED, so a version comparison can
@@ -581,7 +619,7 @@ describe("the illustration job service", () => {
     });
     await saveAnnotations({
       dishId: dish.id,
-      mediaId: first.job.assetMediaId!,
+      mediaId: defined(first.job.assetMediaId, "the asset media id"),
       userId: ADMIN.id,
       annotations: [
         {
@@ -617,14 +655,16 @@ describe("the illustration job service", () => {
       altText: "x",
     });
 
-    const stale = await listAnnotationsForMedia(first.job.assetMediaId!);
-    expect(stale[0]!.reviewState).toBe("needs_review");
+    const stale = await listAnnotationsForMedia(
+      defined(first.job.assetMediaId, "the asset media id"),
+    );
+    expect(stale[0]?.reviewState).toBe("needs_review");
 
     // Re-confirming against the CURRENT picture approves it again, and
     // stamps the current asset version.
     await saveAnnotations({
       dishId: dish.id,
-      mediaId: second.job.assetMediaId!,
+      mediaId: defined(second.job.assetMediaId, "the asset media id"),
       userId: ADMIN.id,
       annotations: [
         {
@@ -640,9 +680,11 @@ describe("the illustration job service", () => {
       ],
     });
 
-    const fresh = await listAnnotationsForMedia(second.job.assetMediaId!);
-    expect(fresh[0]!.reviewState).toBe("approved");
-    expect(fresh[0]!.assetVersion).toBeTruthy();
+    const fresh = await listAnnotationsForMedia(
+      defined(second.job.assetMediaId, "the asset media id"),
+    );
+    expect(oneRow(fresh).reviewState).toBe("approved");
+    expect(oneRow(fresh).assetVersion).toBeTruthy();
   });
 
   // ── 4. THE ROLLBACK CONTRACT ────────────────────────────────────────
@@ -730,7 +772,7 @@ describe("the illustration job service", () => {
     });
     await saveAnnotations({
       dishId: dish.id,
-      mediaId: first.job.assetMediaId!,
+      mediaId: defined(first.job.assetMediaId, "the asset media id"),
       userId: ADMIN.id,
       annotations: [
         {
@@ -768,8 +810,10 @@ describe("the illustration job service", () => {
 
     await rollbackIllustration(dish.id, ADMIN.id);
 
-    const parts = await listAnnotationsForMedia(first.job.assetMediaId!);
-    expect(parts[0]!.reviewState).toBe("needs_review");
+    const parts = await listAnnotationsForMedia(
+      defined(first.job.assetMediaId, "the asset media id"),
+    );
+    expect(parts[0]?.reviewState).toBe("needs_review");
   });
 
   // ── 5. THE AUDIT CONTRACT ────────────────────────────────────────────
@@ -811,7 +855,7 @@ describe("the illustration job service", () => {
       JSON.stringify(r.diff ?? {}).includes("illustrationApproved"),
     );
     expect(approval).toBeDefined();
-    expect(approval!.userId).toBe(ADMIN.id);
+    expect(defined(approval, "the approval audit row").userId).toBe(ADMIN.id);
   });
 
   it("saving annotations writes an edit_history row", async () => {
@@ -834,7 +878,7 @@ describe("the illustration job service", () => {
 
     await saveAnnotations({
       dishId: dish.id,
-      mediaId: job.job.assetMediaId!,
+      mediaId: defined(job.job.assetMediaId, "the asset media id"),
       userId: ADMIN.id,
       annotations: [
         {
@@ -1037,9 +1081,9 @@ describe("the illustration job service", () => {
     const rows = await db
       .select()
       .from(media)
-      .where(eq(media.id, job.job.assetMediaId!))
+      .where(eq(media.id, defined(job.job.assetMediaId, "the asset media id")))
       .limit(1);
-    const row = rows[0]!;
+    const row = oneRow(rows);
 
     expect(row.isAiIllustration).toBe(true);
     expect(row.assetVersion).toMatch(/^[0-9a-f]{64}$/);
@@ -1149,8 +1193,8 @@ describe("the illustration job service", () => {
       .from(anatomyIllustrationJobs)
       .where(eq(anatomyIllustrationJobs.id, job.job.id))
       .limit(1);
-    expect(rows[0]!.status).toBe("rejected");
-    expect(rows[0]!.approvedMediaId).toBeNull();
+    expect(oneRow(rows).status).toBe("rejected");
+    expect(oneRow(rows).approvedMediaId).toBeNull();
     expect(await findApprovedMedia(dish.id)).toBeNull();
   });
 
@@ -1177,11 +1221,11 @@ describe("the illustration job service", () => {
       .from(anatomyIllustrationJobs)
       .where(eq(anatomyIllustrationJobs.dishId, dish.id))
       .limit(1);
-    cleanupJobIds.push(rows[0]!.id);
+    cleanupJobIds.push(oneRow(rows).id);
 
     await expect(
       approveIllustration({
-        jobId: rows[0]!.id,
+        jobId: oneRow(rows).id,
         userId: ADMIN.id,
         scopeCaption: "x",
         altText: "x",

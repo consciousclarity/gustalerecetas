@@ -23,10 +23,46 @@
 
 import { randomUUID } from "node:crypto";
 import { db, dishAnatomyParts, dishes, media } from "@gustale/db";
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildServer } from "../src/server.js";
+
+/**
+ * THE `mediaOf()` HELPER.
+ *
+ * `expect(body.anatomy.media).not.toBeNull()` followed by
+ * `mediaOf(body).url` promises the media is there -- but the `!`
+ * makes TypeScript believe it, so if it is not, the test dies with
+ * `Cannot read properties of undefined` instead of saying which
+ * assertion failed.
+ *
+ * `mediaOf()` makes the promise CHECKED.
+ */
+function mediaOf(body: DepthBody): NonNullable<DepthBody["anatomy"]["media"]> {
+  const media = body.anatomy.media;
+  expect(media, "expected the depth route to serve a picture").not.toBeNull();
+  expect(media, "expected the depth route to serve a picture").toBeDefined();
+  return media as NonNullable<DepthBody["anatomy"]["media"]>;
+}
+
+/**
+ * THE `oneRow()` HELPER.
+ *
+ * Inserting a media row and reading `rows[0]!` promises there is
+ * exactly one. If there is not, TypeScript believes the promise and
+ * the test dies with `Cannot read properties of undefined` -- a
+ * message that says nothing about what was wrong.
+ *
+ * `oneRow()` makes the promise CHECKED, so the failure says what was
+ * missing.
+ */
+function oneRow<T>(rows: T[]): T {
+  expect(rows.length, "expected exactly one inserted row").toBe(1);
+  const row = rows[0];
+  expect(row, "expected an inserted row").toBeDefined();
+  return row as T;
+}
 
 let app: FastifyInstance;
 const cleanupDishIds: string[] = [];
@@ -83,7 +119,7 @@ describe("the depth route and the AI illustration", () => {
     const dish = await makeDish();
 
     // Two pictures for one dish: an OLD one and the CURRENT one.
-    const oldMedia = (
+    const oldMedia = oneRow(
       await db
         .insert(media)
         .values({
@@ -95,9 +131,9 @@ describe("the depth route and the AI illustration", () => {
           variants: {},
           assetVersion: "a".repeat(64),
         })
-        .returning({ id: media.id })
-    )[0]!;
-    const newMedia = (
+        .returning({ id: media.id }),
+    );
+    const newMedia = oneRow(
       await db
         .insert(media)
         .values({
@@ -109,8 +145,8 @@ describe("the depth route and the AI illustration", () => {
           variants: {},
           assetVersion: "b".repeat(64),
         })
-        .returning({ id: media.id })
-    )[0]!;
+        .returning({ id: media.id }),
+    );
     cleanupMediaIds.push(oldMedia.id, newMedia.id);
 
     // A part on the picture that is SERVED, but confirmed against a
@@ -142,13 +178,15 @@ describe("the depth route and the AI illustration", () => {
     const body = res.json() as DepthBody;
 
     // THE POINT: the stale part is not in the reader's response.
-    expect(body.anatomy.parts.some((p) => p.label === "Stale part")).toBe(false);
+    expect(body.anatomy.parts.some((p) => p.label === "Stale part")).toBe(
+      false,
+    );
   });
 
   it("does NOT serve a part flagged for re-confirmation", async () => {
     const dish = await makeDish();
 
-    const currentMedia = (
+    const currentMedia = oneRow(
       await db
         .insert(media)
         .values({
@@ -160,8 +198,8 @@ describe("the depth route and the AI illustration", () => {
           variants: {},
           assetVersion: "c".repeat(64),
         })
-        .returning({ id: media.id })
-    )[0]!;
+        .returning({ id: media.id }),
+    );
     cleanupMediaIds.push(currentMedia.id);
 
     await db.insert(dishAnatomyParts).values({
@@ -183,15 +221,15 @@ describe("the depth route and the AI illustration", () => {
     expect(res.statusCode).toBe(200);
     const body = res.json() as DepthBody;
 
-    expect(
-      body.anatomy.parts.some((p) => p.label === "Needs review"),
-    ).toBe(false);
+    expect(body.anatomy.parts.some((p) => p.label === "Needs review")).toBe(
+      false,
+    );
   });
 
   it("DOES serve a part confirmed against the current picture", async () => {
     const dish = await makeDish();
 
-    const currentMedia = (
+    const currentMedia = oneRow(
       await db
         .insert(media)
         .values({
@@ -203,8 +241,8 @@ describe("the depth route and the AI illustration", () => {
           variants: {},
           assetVersion: "d".repeat(64),
         })
-        .returning({ id: media.id })
-    )[0]!;
+        .returning({ id: media.id }),
+    );
     cleanupMediaIds.push(currentMedia.id);
 
     await db.insert(dishAnatomyParts).values({
@@ -231,7 +269,7 @@ describe("the depth route and the AI illustration", () => {
   it("serves a part with NO review state -- it is the hand-authored drawing", async () => {
     const dish = await makeDish();
 
-    const handDrawn = (
+    const handDrawn = oneRow(
       await db
         .insert(media)
         .values({
@@ -242,8 +280,8 @@ describe("the depth route and the AI illustration", () => {
           height: 1000,
           variants: {},
         })
-        .returning({ id: media.id })
-    )[0]!;
+        .returning({ id: media.id }),
+    );
     cleanupMediaIds.push(handDrawn.id);
 
     await db.insert(dishAnatomyParts).values({
@@ -270,7 +308,7 @@ describe("the depth route and the AI illustration", () => {
   it("carries the AI provenance for an AI illustration", async () => {
     const dish = await makeDish();
 
-    const illustrated = (
+    const illustrated = oneRow(
       await db
         .insert(media)
         .values({
@@ -291,8 +329,8 @@ describe("the depth route and the AI illustration", () => {
           },
           isAiIllustration: true,
         })
-        .returning({ id: media.id })
-    )[0]!;
+        .returning({ id: media.id }),
+    );
     cleanupMediaIds.push(illustrated.id);
 
     await db.insert(dishAnatomyParts).values({
@@ -313,19 +351,17 @@ describe("the depth route and the AI illustration", () => {
     });
     const body = res.json() as DepthBody;
 
-    expect(body.anatomy.media).not.toBeNull();
-    expect(body.anatomy.media!.aiIllustration).toBeDefined();
-    expect(body.anatomy.media!.aiIllustration!.provider).toBe("minimax");
-    expect(body.anatomy.media!.aiIllustration!.model).toBe("image-01");
-    expect(body.anatomy.media!.aiIllustration!.scopeCaption).toContain(
-      "shows the parts, not the history",
-    );
+    const ai = mediaOf(body).aiIllustration;
+    expect(ai).toBeDefined();
+    expect(ai?.provider).toBe("minimax");
+    expect(ai?.model).toBe("image-01");
+    expect(ai?.scopeCaption).toContain("shows the parts, not the history");
   });
 
   it("carries NO AI provenance for a picture that is not an AI illustration", async () => {
     const dish = await makeDish();
 
-    const photo = (
+    const photo = oneRow(
       await db
         .insert(media)
         .values({
@@ -337,8 +373,8 @@ describe("the depth route and the AI illustration", () => {
           variants: {},
           credit: "A photographer",
         })
-        .returning({ id: media.id })
-    )[0]!;
+        .returning({ id: media.id }),
+    );
     cleanupMediaIds.push(photo.id);
 
     await db.insert(dishAnatomyParts).values({
@@ -359,9 +395,9 @@ describe("the depth route and the AI illustration", () => {
 
     expect(body.anatomy.media).not.toBeNull();
     // The key is ABSENT, not null, so the web side tests for presence.
-    expect(body.anatomy.media!.aiIllustration).toBeUndefined();
+    expect(mediaOf(body).aiIllustration).toBeUndefined();
     // And the ordinary credit is untouched.
-    expect(body.anatomy.media!.credit).toBe("A photographer");
+    expect(mediaOf(body).credit).toBe("A photographer");
   });
 
   it("picks the SAME picture every time, whatever the query plan", async () => {
@@ -369,7 +405,7 @@ describe("the depth route and the AI illustration", () => {
 
     // Two pictures, uploaded in one order. The reader must always get
     // the same one.
-    const first = (
+    const first = oneRow(
       await db
         .insert(media)
         .values({
@@ -381,9 +417,9 @@ describe("the depth route and the AI illustration", () => {
           variants: {},
           assetVersion: "f".repeat(64),
         })
-        .returning({ id: media.id })
-    )[0]!;
-    const second = (
+        .returning({ id: media.id }),
+    );
+    const second = oneRow(
       await db
         .insert(media)
         .values({
@@ -395,8 +431,8 @@ describe("the depth route and the AI illustration", () => {
           variants: {},
           assetVersion: "g".repeat(64),
         })
-        .returning({ id: media.id })
-    )[0]!;
+        .returning({ id: media.id }),
+    );
     cleanupMediaIds.push(first.id, second.id);
 
     await db.insert(dishAnatomyParts).values({
@@ -430,9 +466,12 @@ describe("the depth route and the AI illustration", () => {
         url: `/api/dishes/${dish.slug}/depth`,
       });
       const body = res.json() as DepthBody;
-      urls.add(body.anatomy.media!.url);
+      urls.add(mediaOf(body).url);
       partSets.add(
-        body.anatomy.parts.map((p) => p.label).sort().join(","),
+        body.anatomy.parts
+          .map((p) => p.label)
+          .sort()
+          .join(","),
       );
     }
 

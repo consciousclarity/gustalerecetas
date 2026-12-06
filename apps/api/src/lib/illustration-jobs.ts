@@ -821,8 +821,15 @@ export async function rollbackIllustration(
       );
     }
 
-    const current = approvedRows[0]!;
+    const current = approvedRows[0];
     const previous = approvedRows[1];
+    if (!current) {
+      throw httpError(
+        409,
+        "nothing_to_roll_back",
+        "This dish has no approved illustration to roll back from.",
+      );
+    }
 
     if (!previous) {
       throw httpError(

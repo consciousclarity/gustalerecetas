@@ -282,7 +282,7 @@ export const MIN_TARGET_PX = 24;
  */
 export function findSeparationWarnings(
   annotations: EditorAnnotation[],
-  elementWidth: number,
+  _elementWidth: number,
   imageAspectRatio: number,
   widths: number[],
   targetPx: number = HOUSE_TARGET_PX,
@@ -293,14 +293,18 @@ export function findSeparationWarnings(
   for (const width of widths) {
     const points = markerPixelsAtWidth(annotations, width, imageAspectRatio);
     for (let i = 0; i < points.length; i += 1) {
+      // The loop bounds guarantee these, but the compiler does not
+      // know that -- and a `!` here would be a promise the compiler
+      // believes without checking.
+      const left = points[i];
+      if (!left) continue;
       for (let j = i + 1; j < points.length; j += 1) {
-        const distance = Math.hypot(
-          points[j]!.x - points[i]!.x,
-          points[j]!.y - points[i]!.y,
-        );
+        const right = points[j];
+        if (!right) continue;
+        const distance = Math.hypot(right.x - left.x, right.y - left.y);
         if (distance < needed) {
           warnings.push({
-            numbers: [points[i]!.number, points[j]!.number],
+            numbers: [left.number, right.number],
             atWidth: width,
             distance: Math.round(distance * 10) / 10,
             needed,

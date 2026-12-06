@@ -654,9 +654,7 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
             ...(anatomyHasIllustration
               ? { scopeCaption: media.scopeCaption }
               : {}),
-            ...(anatomyHasIllustration
-              ? { provenance: media.provenance }
-              : {}),
+            ...(anatomyHasIllustration ? { provenance: media.provenance } : {}),
             ...(anatomyHasIllustration
               ? { isAiIllustration: media.isAiIllustration }
               : {}),
@@ -682,10 +680,7 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
           //
           // The tie-break is the media id, so the order is total and
           // the same dish always resolves to the same picture.
-          .orderBy(
-            asc(media.uploadedAt),
-            asc(media.id),
-          )
+          .orderBy(asc(media.uploadedAt), asc(media.id))
       : [];
 
     // The part's citation. `dish_anatomy_parts.citation_id` holds ONE
@@ -738,7 +733,8 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
     // only live anatomy the site has.
     const readerAssetVersion =
       anatomyHasIllustration && readerMedia
-        ? ((readerMedia as { assetVersion?: string | null }).assetVersion ?? null)
+        ? ((readerMedia as { assetVersion?: string | null }).assetVersion ??
+          null)
         : null;
 
     const visibleRows = anatomyRows.filter((row) => {
@@ -785,14 +781,14 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
               ? {
                   aiIllustration: {
                     provider:
-                      ((readerMedia as { provenance?: { provider?: string } })
-                        .provenance?.provider ?? null),
+                      (readerMedia as { provenance?: { provider?: string } })
+                        .provenance?.provider ?? null,
                     model:
-                      ((readerMedia as { provenance?: { model?: string } })
-                        .provenance?.model ?? null),
+                      (readerMedia as { provenance?: { model?: string } })
+                        .provenance?.model ?? null,
                     generatedAt:
-                      ((readerMedia as { provenance?: { generatedAt?: string } })
-                        .provenance?.generatedAt ?? null),
+                      (readerMedia as { provenance?: { generatedAt?: string } })
+                        .provenance?.generatedAt ?? null,
                     scopeCaption:
                       (readerMedia as { scopeCaption?: string | null })
                         .scopeCaption ?? null,

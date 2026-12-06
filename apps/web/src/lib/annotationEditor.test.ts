@@ -21,6 +21,53 @@ import {
 } from "./annotationEditor.ts";
 import { computeImageBox } from "./fieldGuide.ts";
 
+/**
+ * THE `imageBox()` HELPER.
+ *
+ * `computeImageBox(...)!` promises the picture has a box -- but the
+ * `!` makes TypeScript believe it, so when the promise is broken the
+ * test dies with `Cannot read properties of null` instead of saying
+ * which measurement failed.
+ *
+ * `imageBox()` makes the promise CHECKED.
+ */
+function imageBox(
+  naturalWidth: number,
+  naturalHeight: number,
+  boxWidth: number,
+  boxHeight: number,
+) {
+  const computed = computeImageBox(
+    naturalWidth,
+    naturalHeight,
+    boxWidth,
+    boxHeight,
+  );
+  assert.ok(computed, "expected the picture to have a box");
+  return computed;
+}
+
+/**
+ * THE `at()` HELPER.
+ *
+ * A test that reads `at(out, 0).number` says "I promise there is an
+ * element zero" -- and if there is not, TypeScript believes the
+ * promise and the test crashes with `undefined` instead of a message
+ * that says what was wrong.
+ *
+ * `at()` makes the promise CHECKED. If the array is empty the test
+ * fails with "expected one marker, got 0" -- which is a failure a
+ * reader can act on.
+ */
+function at<T>(items: T[], index: number): T {
+  const item = items[index];
+  assert.ok(
+    item !== undefined,
+    `expected an element at index ${index}, got ${items.length} element(s)`,
+  );
+  return item;
+}
+
 /* ── THE CLICK -> PERCENTAGE CONVERSION ──────────────────────────────────
  *
  * The editor clicks on a picture and the marker lands on what was
@@ -31,21 +78,21 @@ import { computeImageBox } from "./fieldGuide.ts";
  */
 describe("clickToPercent", () => {
   it("maps a click on the picture's own corner to 0,0", () => {
-    const box = computeImageBox(1000, 1000, 1000, 1000)!;
+    const box = imageBox(1000, 1000, 1000, 1000);
     const out = clickToPercent(box, { x: 0, y: 0 });
     assert.equal(out.xPct, 0);
     assert.equal(out.yPct, 0);
   });
 
   it("maps a click on the picture's opposite corner to 100,100", () => {
-    const box = computeImageBox(1000, 1000, 1000, 1000)!;
+    const box = imageBox(1000, 1000, 1000, 1000);
     const out = clickToPercent(box, { x: 1, y: 1 });
     assert.equal(out.xPct, 100);
     assert.equal(out.yPct, 100);
   });
 
   it("maps the picture's CENTRE to 50,50", () => {
-    const box = computeImageBox(1000, 1000, 1000, 1000)!;
+    const box = imageBox(1000, 1000, 1000, 1000);
     const out = clickToPercent(box, { x: 0.5, y: 0.5 });
     assert.equal(out.xPct, 50);
     assert.equal(out.yPct, 50);
@@ -60,7 +107,7 @@ describe("clickToPercent", () => {
     // the element's three-quarter-width is its RIGHT EDGE. Measured
     // against the element instead, the same click would land at 25%
     // and 75% -- which is the bug this test exists to catch.
-    const box = computeImageBox(1000, 1000, 1000, 500)!;
+    const box = imageBox(1000, 1000, 1000, 500);
     assert.equal(box.left, 0.25);
     assert.equal(box.width, 0.5);
 
@@ -78,7 +125,7 @@ describe("clickToPercent", () => {
     // A 1000x500 picture in a 1000x1000 element: the picture is
     // 1000x500, centred vertically. A click at the element's top-left
     // is in the letterbox ABOVE the picture.
-    const box = computeImageBox(1000, 500, 1000, 1000)!;
+    const box = imageBox(1000, 500, 1000, 1000);
     const out = clickToPercent(box, { x: 0.5, y: 0.25 });
     // y=0.25 is the top of the picture, so 0%.
     assert.equal(out.yPct, 0);
@@ -87,7 +134,7 @@ describe("clickToPercent", () => {
   });
 
   it("CLAMPS a click in the letterbox to the picture's edge", () => {
-    const box = computeImageBox(1000, 500, 1000, 1000)!;
+    const box = imageBox(1000, 500, 1000, 1000);
     const out = clickToPercent(box, { x: 0.5, y: 0 });
     // The click is above the picture, so it clamps to the top edge.
     assert.equal(out.yPct, 0);
@@ -95,7 +142,7 @@ describe("clickToPercent", () => {
   });
 
   it("never returns a percentage outside 0-100", () => {
-    const box = computeImageBox(1000, 500, 1000, 1000)!;
+    const box = imageBox(1000, 500, 1000, 1000);
     for (const click of [
       { x: -1, y: -1 },
       { x: 2, y: 2 },
@@ -145,17 +192,17 @@ describe("placeAnnotation", () => {
   it("places a new marker with the next free number", () => {
     const out = placeAnnotation(base, { xPct: 25, yPct: 30 });
     assert.equal(out.length, 1);
-    assert.equal(out[0]!.number, 1);
-    assert.equal(out[0]!.xPct, 25);
-    assert.equal(out[0]!.yPct, 30);
+    assert.equal(at(out, 0).number, 1);
+    assert.equal(at(out, 0).xPct, 25);
+    assert.equal(at(out, 0).yPct, 30);
   });
 
   it("MOVES an existing marker when one is clicked", () => {
     const one = placeAnnotation(base, { xPct: 25, yPct: 30 });
     const out = placeAnnotation(one, { xPct: 60, yPct: 70 }, 1);
     assert.equal(out.length, 1);
-    assert.equal(out[0]!.xPct, 60);
-    assert.equal(out[0]!.yPct, 70);
+    assert.equal(at(out, 0).xPct, 60);
+    assert.equal(at(out, 0).yPct, 70);
   });
 
   it("does not change the other markers when one is moved", () => {
@@ -164,8 +211,8 @@ describe("placeAnnotation", () => {
       yPct: 80,
     });
     const out = placeAnnotation(two, { xPct: 60, yPct: 70 }, 1);
-    assert.equal(out[0]!.xPct, 60);
-    assert.equal(out[1]!.xPct, 80);
+    assert.equal(at(out, 0).xPct, 60);
+    assert.equal(at(out, 1).xPct, 80);
   });
 
   it("re-uses a number that was freed", () => {
@@ -175,18 +222,18 @@ describe("placeAnnotation", () => {
     });
     const withoutTwo = removeAnnotation(two, 2);
     const out = placeAnnotation(withoutTwo, { xPct: 50, yPct: 50 });
-    assert.equal(out[out.length - 1]!.number, 2);
+    assert.equal(at(out, out.length - 1).number, 2);
   });
 
   it("rounds the placed percentage", () => {
     const out = placeAnnotation(base, { xPct: 33.333333, yPct: 66.666666 });
-    assert.equal(out[0]!.xPct, 33.33);
-    assert.equal(out[0]!.yPct, 66.67);
+    assert.equal(at(out, 0).xPct, 33.33);
+    assert.equal(at(out, 0).yPct, 66.67);
   });
 
   it("starts a new marker with NO review state -- it is not confirmed yet", () => {
     const out = placeAnnotation(base, { xPct: 25, yPct: 30 });
-    assert.equal(out[0]!.reviewState, null);
+    assert.equal(at(out, 0).reviewState, null);
   });
 });
 
@@ -198,7 +245,7 @@ describe("removeAnnotation", () => {
     });
     const out = removeAnnotation(two, 1);
     assert.equal(out.length, 1);
-    assert.equal(out[0]!.number, 2);
+    assert.equal(at(out, 0).number, 2);
   });
 
   it("leaves the list alone for an unknown number", () => {
@@ -211,7 +258,7 @@ describe("updateAnnotation", () => {
   it("changes one field of one marker", () => {
     const one = placeAnnotation([], { xPct: 10, yPct: 10 });
     const out = updateAnnotation(one, 1, { label: "Coconut broth" });
-    assert.equal(out[0]!.label, "Coconut broth");
+    assert.equal(at(out, 0).label, "Coconut broth");
   });
 
   it("leaves the other markers alone", () => {
@@ -220,16 +267,16 @@ describe("updateAnnotation", () => {
       yPct: 80,
     });
     const out = updateAnnotation(two, 1, { label: "Broth" });
-    assert.equal(out[1]!.label, null);
+    assert.equal(at(out, 1).label, null);
   });
 });
 
 describe("renumberAnnotations", () => {
   it("closes the holes", () => {
     const withHole: EditorAnnotation[] = [
-      { ...placeAnnotation([], { xPct: 1, yPct: 1 })[0]!, number: 1 },
-      { ...placeAnnotation([], { xPct: 2, yPct: 2 })[0]!, number: 3 },
-      { ...placeAnnotation([], { xPct: 3, yPct: 3 })[0]!, number: 5 },
+      { ...at(placeAnnotation([], { xPct: 1, yPct: 1 }), 0), number: 1 },
+      { ...at(placeAnnotation([], { xPct: 2, yPct: 2 }), 0), number: 3 },
+      { ...at(placeAnnotation([], { xPct: 3, yPct: 3 }), 0), number: 5 },
     ];
     const out = renumberAnnotations(withHole);
     assert.deepEqual(
@@ -240,8 +287,8 @@ describe("renumberAnnotations", () => {
 
   it("keeps the markers in order", () => {
     const out = renumberAnnotations([
-      { ...placeAnnotation([], { xPct: 1, yPct: 1 })[0]!, number: 9 },
-      { ...placeAnnotation([], { xPct: 2, yPct: 2 })[0]!, number: 4 },
+      { ...at(placeAnnotation([], { xPct: 1, yPct: 1 }), 0), number: 9 },
+      { ...at(placeAnnotation([], { xPct: 2, yPct: 2 }), 0), number: 4 },
     ]);
     assert.deepEqual(
       out.map((a) => a.number),
@@ -258,8 +305,8 @@ describe("renumberAnnotations", () => {
  */
 describe("findSeparationWarnings", () => {
   const twoClose: EditorAnnotation[] = [
-    { ...placeAnnotation([], { xPct: 10, yPct: 50 })[0]!, number: 1 },
-    { ...placeAnnotation([], { xPct: 15, yPct: 50 })[0]!, number: 2 },
+    { ...at(placeAnnotation([], { xPct: 10, yPct: 50 }), 0), number: 1 },
+    { ...at(placeAnnotation([], { xPct: 15, yPct: 50 }), 0), number: 2 },
   ];
 
   it("warns about two markers that are too close on a phone", () => {
@@ -269,8 +316,8 @@ describe("findSeparationWarnings", () => {
 
   it("does NOT warn about two markers that are far apart", () => {
     const far: EditorAnnotation[] = [
-      { ...placeAnnotation([], { xPct: 5, yPct: 50 })[0]!, number: 1 },
-      { ...placeAnnotation([], { xPct: 95, yPct: 50 })[0]!, number: 2 },
+      { ...at(placeAnnotation([], { xPct: 5, yPct: 50 }), 0), number: 1 },
+      { ...at(placeAnnotation([], { xPct: 95, yPct: 50 }), 0), number: 2 },
     ];
     const warnings = findSeparationWarnings(far, 390, 1, [390]);
     assert.equal(warnings.length, 0);
@@ -289,14 +336,14 @@ describe("findSeparationWarnings", () => {
   it("states how far apart the markers need to be", () => {
     const warnings = findSeparationWarnings(twoClose, 390, 1, [390]);
     assert.equal(
-      warnings[0]!.needed,
+      at(warnings, 0).needed,
       HOUSE_TARGET_PX + REQUIRED_CLEAR_SPACE_PX,
     );
   });
 
   it("names the two markers", () => {
     const warnings = findSeparationWarnings(twoClose, 390, 1, [390]);
-    assert.deepEqual(warnings[0]!.numbers, [1, 2]);
+    assert.deepEqual(at(warnings, 0).numbers, [1, 2]);
   });
 
   it("warns about nothing when there is one marker", () => {
@@ -309,8 +356,8 @@ describe("markerPixelsAtWidth", () => {
   it("scales the percentages to the element's pixels", () => {
     const one = placeAnnotation([], { xPct: 50, yPct: 50 });
     const out = markerPixelsAtWidth(one, 390, 1);
-    assert.equal(out[0]!.x, 195);
-    assert.equal(out[0]!.y, 195);
+    assert.equal(at(out, 0).x, 195);
+    assert.equal(at(out, 0).y, 195);
   });
 
   it("returns nothing for a zero width", () => {
@@ -344,8 +391,8 @@ describe("conflictingPairs", () => {
   it("lists each pair ONCE, however many widths it warns at", () => {
     const warnings = findSeparationWarnings(
       [
-        { ...placeAnnotation([], { xPct: 10, yPct: 50 })[0]!, number: 1 },
-        { ...placeAnnotation([], { xPct: 15, yPct: 50 })[0]!, number: 2 },
+        { ...at(placeAnnotation([], { xPct: 10, yPct: 50 }), 0), number: 1 },
+        { ...at(placeAnnotation([], { xPct: 15, yPct: 50 }), 0), number: 2 },
       ],
       390,
       1,
@@ -363,14 +410,14 @@ describe("conflictingPairs", () => {
 describe("the invalidated state", () => {
   const mixed: EditorAnnotation[] = [
     {
-      ...placeAnnotation([], { xPct: 1, yPct: 1 })[0]!,
+      ...at(placeAnnotation([], { xPct: 1, yPct: 1 }), 0),
       reviewState: "approved",
     },
     {
-      ...placeAnnotation([], { xPct: 2, yPct: 2 })[0]!,
+      ...at(placeAnnotation([], { xPct: 2, yPct: 2 }), 0),
       reviewState: "needs_review",
     },
-    { ...placeAnnotation([], { xPct: 3, yPct: 3 })[0]!, reviewState: null },
+    { ...at(placeAnnotation([], { xPct: 3, yPct: 3 }), 0), reviewState: null },
   ];
 
   it("finds the markers that need re-confirming", () => {
@@ -380,14 +427,14 @@ describe("the invalidated state", () => {
   it("treats a marker with NO review state as CONFIRMED", () => {
     // The eight existing chongqing-hot-pot parts were confirmed by
     // the editorial process that hand-authored the drawing.
-    assert.equal(isConfirmed(mixed[2]!), true);
+    assert.equal(isConfirmed(at(mixed, 2)), true);
   });
 
   it("treats a needs_review marker as NOT confirmed", () => {
-    assert.equal(isConfirmed(mixed[1]!), false);
+    assert.equal(isConfirmed(at(mixed, 1)), false);
   });
 
   it("treats an approved marker as confirmed", () => {
-    assert.equal(isConfirmed(mixed[0]!), true);
+    assert.equal(isConfirmed(at(mixed, 0)), true);
   });
 });

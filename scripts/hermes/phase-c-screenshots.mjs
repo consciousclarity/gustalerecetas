@@ -101,7 +101,9 @@ async function main() {
       // there is a second picture: the anatomy section, whole.
       const section = page.locator(".field-guide-anatomy").first();
       if (await section.count()) {
-        await section.screenshot({ path: `${OUT}/public-anatomy-section-${label}.png` });
+        await section.screenshot({
+          path: `${OUT}/public-anatomy-section-${label}.png`,
+        });
         console.log(`  wrote ${OUT}/public-anatomy-section-${label}.png`);
       }
 
@@ -268,9 +270,7 @@ async function main() {
         await shoot(page, "admin-invalidated");
         console.log(`  wrote ${OUT}/admin-invalidated.png`);
       } else {
-        console.log(
-          "  NOTE: no invalidated-annotation warning is showing",
-        );
+        console.log("  NOTE: no invalidated-annotation warning is showing");
       }
 
       // THE PICTURE, ON ITS OWN.

@@ -63,13 +63,24 @@ const PREDICATES = {
   "Fried tofu": (r, g, b) =>
     // The darker fried piece, MEASURED at rgb(212, 151, 68): golden-
     // brown, DARKER and more orange than the fish cake.
-    r > 145 && g > 85 && g < 190 && b > 20 && b < 100 &&
-    r - b > 70 && g - b > 25 && (r - g) < 95,
+    r > 145 &&
+    g > 85 &&
+    g < 190 &&
+    b > 20 &&
+    b < 100 &&
+    r - b > 70 &&
+    g - b > 25 &&
+    r - g < 95,
   "Bean sprouts": (r, g, b) =>
     // The sprouts, MEASURED at rgb(227, 206, 174): pale, warm and low
     // in saturation -- red, green and blue all high and close together.
-    r > 185 && g > 150 && b > 105 && r - b > 25 && r - b < 100 &&
-    g - b > 10 && r - g < 60,
+    r > 185 &&
+    g > 150 &&
+    b > 105 &&
+    r - b > 25 &&
+    r - b < 100 &&
+    g - b > 10 &&
+    r - g < 60,
   "Mint and lime": (r, g, b) =>
     // The lime wedge, MEASURED at rgb(213, 203, 121): a yellow-green,
     // so green is nearly as high as red and blue is well below.
@@ -120,9 +131,7 @@ async function main() {
       const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
 
       const out = [];
-      for (const marker of document.querySelectorAll(
-        ".field-guide-marker",
-      )) {
+      for (const marker of document.querySelectorAll(".field-guide-marker")) {
         const label = marker.getAttribute("aria-label") ?? "";
         const rect = marker.getBoundingClientRect();
         const imageRect = image.getBoundingClientRect();

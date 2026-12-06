@@ -41,7 +41,6 @@ async function loadAxeSource() {
 
 const BASE_URL = process.env.BASE_URL ?? "http://127.0.0.1:4321";
 const DISH = process.env.PREVIEW_DISH ?? "laksa";
-const OUTPUT_DIR = process.env.OUTPUT_DIR ?? "/tmp/phase-c-axe";
 const ADMIN_COOKIE_FILE = process.env.ADMIN_COOKIE_FILE;
 
 const WIDTHS = [320, 390, 768, 1280];
@@ -50,7 +49,14 @@ const WIDTHS = [320, 390, 768, 1280];
 const AXE_OPTIONS = {
   runOnly: {
     type: "tag",
-    values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
+    values: [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa",
+      "wcag22aa",
+      "best-practice",
+    ],
   },
   rules: {
     // WCAG 2.2's target-size rule is gated behind a flag in axe.
@@ -101,7 +107,7 @@ try {
       const image = document.querySelector(".field-guide-anatomy__image");
       return {
         markers,
-        caption: caption ? caption.textContent?.trim() ?? "" : null,
+        caption: caption ? (caption.textContent?.trim() ?? "") : null,
         legend,
         imageLoaded: image ? image.complete && image.naturalWidth > 0 : false,
       };
@@ -183,9 +189,7 @@ try {
 
     const rendered = await page.evaluate(() => {
       const editor = document.querySelector(".admin-illustration-editor");
-      const buttons = editor
-        ? editor.querySelectorAll("button").length
-        : 0;
+      const buttons = editor ? editor.querySelectorAll("button").length : 0;
       const inputs = editor
         ? editor.querySelectorAll("input, textarea, select").length
         : 0;
@@ -200,11 +204,15 @@ try {
     });
 
     if (rendered.buttons === 0) {
-      console.log("  FAIL -- the admin editor has NO buttons, so the gate judged NOTHING");
+      console.log(
+        "  FAIL -- the admin editor has NO buttons, so the gate judged NOTHING",
+      );
       failures += 1;
     }
     if (rendered.inputs === 0) {
-      console.log("  FAIL -- the admin editor has NO fields, so the gate judged NOTHING");
+      console.log(
+        "  FAIL -- the admin editor has NO fields, so the gate judged NOTHING",
+      );
       failures += 1;
     }
 
@@ -247,11 +255,13 @@ try {
 const PRE_EXISTING = [
   {
     id: "aria-allowed-role",
-    because: "AdminDishEditor.tsx -- the identity form carries role=tabpanel. On main.",
+    because:
+      "AdminDishEditor.tsx -- the identity form carries role=tabpanel. On main.",
   },
   {
     id: "aria-valid-attr-value",
-    because: "AdminDishEditor.tsx -- the identity form's aria-labelledby. On main.",
+    because:
+      "AdminDishEditor.tsx -- the identity form's aria-labelledby. On main.",
   },
   {
     id: "color-contrast",
@@ -292,7 +302,9 @@ if (preExisting.length > 0) {
 }
 
 if (failures > 0) {
-  console.log(`\n${failures} CHECK(S) FAILED -- the gate judged nothing it promised to judge.`);
+  console.log(
+    `\n${failures} CHECK(S) FAILED -- the gate judged nothing it promised to judge.`,
+  );
   process.exit(1);
 }
 

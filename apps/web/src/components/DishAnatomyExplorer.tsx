@@ -656,9 +656,9 @@ function AnatomyInteractive({
               {media.aiIllustration.provider && media.aiIllustration.model
                 ? `, made with ${media.aiIllustration.provider} ${media.aiIllustration.model}`
                 : ""}
-              . It is an illustration of the dish as described, not a
-              photograph of any one plate, and it is not evidence for a
-              historical or venue claim.
+              . It is an illustration of the dish as described, not a photograph
+              of any one plate, and it is not evidence for a historical or venue
+              claim.
             </p>
             {media.aiIllustration.scopeCaption ? (
               <p>{media.aiIllustration.scopeCaption}</p>

@@ -1799,15 +1799,12 @@ export async function generateAdminIllustration(
     job: AdminIllustrationJob;
     deduplicated: boolean;
     generated: boolean;
-  }>(
-    `/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/generate`,
-    {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ preparationKey, brief }),
-      credentials: "include",
-    },
-  );
+  }>(`/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/generate`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ preparationKey, brief }),
+    credentials: "include",
+  });
 }
 
 /**
@@ -1861,17 +1858,19 @@ export async function rejectAdminIllustration(
 }
 
 /** Restore the previous approved illustration. */
-export async function rollbackAdminIllustration(
-  slug: string,
-): Promise<{ rolledBack: boolean; mediaId: string | null; jobId: string | null }> {
+export async function rollbackAdminIllustration(slug: string): Promise<{
+  rolledBack: boolean;
+  mediaId: string | null;
+  jobId: string | null;
+}> {
   return request<{
     rolledBack: boolean;
     mediaId: string | null;
     jobId: string | null;
-  }>(
-    `/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/rollback`,
-    { method: "POST", credentials: "include" },
-  );
+  }>(`/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/rollback`, {
+    method: "POST",
+    credentials: "include",
+  });
 }
 
 /** The annotations on an image, with their review state. */
