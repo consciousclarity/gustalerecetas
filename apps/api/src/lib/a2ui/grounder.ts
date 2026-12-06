@@ -34,6 +34,8 @@ import {
   buildVocabularyMatrix,
   CLASSIFICATION_RELATIONS,
   classifyPairVerdict,
+  extractQueryTokens,
+  selectAuthenticNativeName,
   toEvidenceTier,
   VERDICT_RANK,
 } from "./logic.js";
@@ -44,6 +46,7 @@ import type {
   A2UIExplorationDataModel,
   A2UIJourneyBeatItem,
   A2UIJourneyMovementItem,
+  A2UIMapArc,
   A2UIMapPin,
   A2UIPairLineageClaim,
   A2UIPairVerdict,
@@ -61,22 +64,106 @@ async function resolveDishSlugsFromQuery(query: string): Promise<string[]> {
   const trimmed = query.trim().toLowerCase();
   if (!trimmed) return [];
 
-  // Fetch published dishes + primary/endonym names to find exact mentions
-  // inside free-text prompts like "Compare Laksa, Tom Yum and Chongqing hot pot".
-  const candidates = (await db.execute(sql`
-    SELECT d.slug, d.canonical_name
+  // Pass 1: Direct dish mention matching across slug, canonical name, and
+  // localized/native `dish_names` (e.g. "Compare Laksa, Tom Yum and 重庆火锅").
+  const directMatches = (await db.execute(sql`
+    SELECT DISTINCT d.slug, length(d.canonical_name) AS name_len, d.canonical_name
       FROM dishes d
+      LEFT JOIN dish_names dn ON dn.dish_id = d.id
      WHERE d.status = 'published'
        AND (
          ${trimmed} LIKE '%' || lower(d.slug) || '%'
          OR ${trimmed} LIKE '%' || lower(d.canonical_name) || '%'
          OR lower(d.canonical_name) LIKE '%' || ${trimmed} || '%'
+         OR (
+           length(dn.name) >= 2
+           AND (
+             ${trimmed} LIKE '%' || lower(dn.name) || '%'
+             OR lower(dn.name) LIKE '%' || ${trimmed} || '%'
+           )
+         )
        )
-     ORDER BY length(d.canonical_name) DESC, d.canonical_name ASC
+     ORDER BY name_len DESC, d.canonical_name ASC
      LIMIT 4
   `)) as unknown as Array<{ slug: string; canonical_name: string }>;
 
-  return [...new Set(candidates.map((row) => row.slug))].slice(0, 4);
+  const resolved = [...new Set(directMatches.map((row) => row.slug))];
+  if (resolved.length >= 2) {
+    return resolved.slice(0, 4);
+  }
+
+  // Pass 2: Multi-signal attribute grounding across families, ingredients,
+  // ingredient categories, places, lineages, and short descriptions
+  // (e.g. "sour soups with tamarind or lime", "dishes in Thailand and Singapore").
+  const tokens = extractQueryTokens(query);
+  if (tokens.length === 0) {
+    return resolved.slice(0, 4);
+  }
+
+  const likePatterns = tokens.map((t) => `%${t}%`);
+  const patternList = sql.join(
+    likePatterns.map((p) => sql`${p}`),
+    sql`, `,
+  );
+
+  const scoredRows = (await db.execute(sql`
+    WITH matches AS (
+      SELECT d.id, d.slug, d.canonical_name,
+        (
+          CASE WHEN lower(d.canonical_name) LIKE ANY (ARRAY[${patternList}]) THEN 5 ELSE 0 END +
+          CASE WHEN lower(COALESCE(d.short_description, '')) LIKE ANY (ARRAY[${patternList}]) THEN 2 ELSE 0 END +
+          COALESCE((
+            SELECT COUNT(DISTINCT fam.id)::int * 4
+              FROM dish_dish_families df
+              JOIN dish_families fam ON fam.id = df.value_id
+             WHERE df.dish_id = d.id AND df.status = 'active'
+               AND (lower(fam.name) LIKE ANY (ARRAY[${patternList}]) OR lower(fam.slug) LIKE ANY (ARRAY[${patternList}]))
+          ), 0) +
+          COALESCE((
+            SELECT COUNT(DISTINCT i.id)::int * 4
+              FROM dish_ingredients di
+              JOIN ingredients i ON i.id = di.ingredient_id
+             WHERE di.dish_id = d.id
+               AND (lower(i.canonical_name) LIKE ANY (ARRAY[${patternList}]) OR lower(i.slug) LIKE ANY (ARRAY[${patternList}]))
+          ), 0) +
+          COALESCE((
+            SELECT COUNT(DISTINCT c.id)::int * 3
+              FROM dish_dish_ingredient_categories dc
+              JOIN ingredient_categories c ON c.id = dc.value_id
+             WHERE dc.dish_id = d.id AND dc.status = 'active'
+               AND (lower(c.name) LIKE ANY (ARRAY[${patternList}]) OR lower(c.slug) LIKE ANY (ARRAY[${patternList}]))
+          ), 0) +
+          COALESCE((
+            SELECT COUNT(DISTINCT g.id)::int * 4
+              FROM dish_place_associations p
+              JOIN geo_entities g ON g.id = p.entity_id
+             WHERE p.dish_id = d.id AND p.publication_state = 'published'
+               AND (lower(g.name) LIKE ANY (ARRAY[${patternList}]) OR lower(COALESCE(g.iso_code, '')) LIKE ANY (ARRAY[${patternList}]))
+          ), 0) +
+          COALESCE((
+            SELECT COUNT(DISTINCT l.id)::int * 3
+              FROM dish_lineages dl
+              JOIN lineages l ON l.id = dl.lineage_id
+             WHERE dl.dish_id = d.id
+               AND (lower(l.name) LIKE ANY (ARRAY[${patternList}]) OR lower(l.slug) LIKE ANY (ARRAY[${patternList}]))
+          ), 0)
+        ) AS match_score,
+        (CASE WHEN d.origin_location IS NOT NULL THEN 1 ELSE 0 END) AS has_geo
+      FROM dishes d
+     WHERE d.status = 'published'
+    )
+    SELECT slug
+      FROM matches
+     WHERE match_score > 0
+     ORDER BY match_score DESC, has_geo DESC, canonical_name ASC
+     LIMIT 4
+  `)) as unknown as Array<{ slug: string }>;
+
+  for (const row of scoredRows) {
+    if (!resolved.includes(row.slug)) resolved.push(row.slug);
+    if (resolved.length >= 4) break;
+  }
+  return resolved.slice(0, 4);
 }
 
 // ─── Main DB grounder ──────────────────────────────────────────────────
@@ -169,11 +256,13 @@ export async function buildGroundedExploration(
   const dishIds = orderedDishes.map((d) => d.id);
   const slugById = new Map(orderedDishes.map((d) => [d.id, d.slug]));
 
-  // 2. Display & native names
+  // 2. Display & native names (keep `language` so authentic origin-script
+  // endonyms win over bulk-imported translations in unrelated scripts)
   const nameRows = await db
     .select({
       dishId: dishNames.dishId,
       name: dishNames.name,
+      language: dishNames.language,
       script: dishNames.script,
       kind: dishNames.kind,
       isPrimary: dishNames.isPrimary,
@@ -183,21 +272,14 @@ export async function buildGroundedExploration(
     .orderBy(asc(dishNames.isPrimary));
 
   const displayNameById = new Map<string, string>();
-  const nativeNameById = new Map<string, string | null>();
+  const nameRowsByDishId = new Map<string, typeof nameRows>();
   for (const row of nameRows) {
     if (!displayNameById.has(row.dishId) || row.isPrimary) {
       displayNameById.set(row.dishId, row.name);
     }
-    if (!nativeNameById.has(row.dishId)) {
-      const script = (row.script ?? "").toLowerCase();
-      const isLatin =
-        script === "" ||
-        script === "latin" ||
-        script === "latn" ||
-        row.kind !== "endonym" ||
-        /^[a-z0-9 .,'’\-()&/]+$/i.test(row.name);
-      if (!isLatin) nativeNameById.set(row.dishId, row.name);
-    }
+    const list = nameRowsByDishId.get(row.dishId) ?? [];
+    list.push(row);
+    nameRowsByDishId.set(row.dishId, list);
   }
 
   // 3. Families (`dish_dish_families`)
@@ -606,7 +688,10 @@ export async function buildGroundedExploration(
     dishRecord[d.slug] = {
       slug: d.slug,
       name,
-      nativeName: nativeNameById.get(d.id) ?? null,
+      nativeName: selectAuthenticNativeName(
+        nameRowsByDishId.get(d.id) ?? [],
+        places.map((p) => p.isoCode),
+      ),
       shortDescription: d.short_description,
       family: familyById.get(d.id) ?? null,
       originDateEarliest: d.origin_date_earliest,
@@ -747,6 +832,33 @@ export async function buildGroundedExploration(
     },
     viewport: {
       pins,
+      arcs: edges.reduce<A2UIMapArc[]>((acc, edge) => {
+        if (edge.classification) return acc;
+        const fromDish = dishRecord[edge.fromSlug];
+        const toDish = dishRecord[edge.toSlug];
+        if (
+          typeof fromDish?.lat === "number" &&
+          typeof fromDish?.lng === "number" &&
+          typeof toDish?.lat === "number" &&
+          typeof toDish?.lng === "number"
+        ) {
+          acc.push({
+            id: edge.id,
+            fromSlug: edge.fromSlug,
+            fromName: edge.fromName,
+            fromLat: fromDish.lat,
+            fromLng: fromDish.lng,
+            toSlug: edge.toSlug,
+            toName: edge.toName,
+            toLat: toDish.lat,
+            toLng: toDish.lng,
+            relationType: edge.relationType,
+            relationName: edge.relationName,
+            hasSource: edge.hasSource,
+          });
+        }
+        return acc;
+      }, []),
       unmappedDishes,
     },
     sources: [...citationMap.values()],

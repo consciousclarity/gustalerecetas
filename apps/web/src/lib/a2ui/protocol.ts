@@ -162,8 +162,24 @@ export interface A2UIMapPin {
   depthAvailable: boolean;
 }
 
+export interface A2UIMapArc {
+  id: string;
+  fromSlug: string;
+  fromName: string;
+  fromLat: number;
+  fromLng: number;
+  toSlug: string;
+  toName: string;
+  toLat: number;
+  toLng: number;
+  relationType: string;
+  relationName: string | null;
+  hasSource: boolean;
+}
+
 export interface A2UIViewportModel {
   pins: A2UIMapPin[];
+  arcs?: A2UIMapArc[];
   unmappedDishes: Array<{ slug: string; name: string }>;
 }
 
