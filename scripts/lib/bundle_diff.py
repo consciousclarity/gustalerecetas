@@ -489,6 +489,59 @@ JOURNEY_MOVEMENTS = TableSpec(
 #: this list. They are REFERENCE vocabularies: a bundle resolves them
 #: by slug and reads them, but never writes them.
 
+#: `dish_practice_notes` -- PHASE D.
+#
+# The natural key is the DERIVED id -- uuidv5 over the note's bundle
+# key, exactly as `dish_journey_beats` does. The same reasoning
+# applies: the database's own unique constraint is
+# (dish_id, kind, sequence), and `sequence` is POSITIONAL. Keying the
+# diff on it would make re-ordering the notes rewrite every row, and
+# would make a note's identity depend on an accident of the list.
+#
+# So the note has an author-chosen key ("p-dolsot"), the id is derived
+# from it, and `sequence` is MANAGED: it is the note's position within
+# its own kind. Two notes of DIFFERENT kinds may both be number 1 --
+# the comparison is ordered within its dimension, and the contexts are
+# ordered among themselves.
+#
+# `kind` is MANAGED too: it is what makes a note a preparation or a
+# context, and it is the discriminator the whole table is shaped
+# around. A bundle that changes a note's kind has changed what the
+# note IS, so it is an update, not a new row.
+
+PRACTICE_NOTES = TableSpec(
+    table="dish_practice_notes",
+    natural_key=("id",),
+    managed=(
+        "dish_id",
+        "kind",
+        "sequence",
+        "dimension",
+        "label",
+        "label_local",
+        "what_changes",
+        "how_achieved",
+        "what_is_perceived",
+        "sensory_text",
+        "instruction_text",
+        "question_text",
+        "answer_text",
+        "country",
+        "region",
+        "context_kind",
+        "difference",
+        "study_kind",
+        "study_payload",
+        "media_id",
+        "scope_caption",
+        "alt_text",
+        "source_id",
+        "locator",
+        "scope_note",
+    ),
+)
+
+
 ALL_SPECS: tuple[TableSpec, ...] = (
     SOURCES,
     CULTURE_ITEMS,
@@ -500,6 +553,7 @@ ALL_SPECS: tuple[TableSpec, ...] = (
     INGREDIENT_CATEGORIES,
     JOURNEY_BEATS,
     JOURNEY_MOVEMENTS,
+    PRACTICE_NOTES,
 )
 
 #: The tables whose natural key includes `dish_id`, and which are

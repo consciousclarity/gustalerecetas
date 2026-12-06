@@ -73,6 +73,7 @@ from bundle_diff import (  # noqa: E402
     INGREDIENT_CATEGORIES,
     INGREDIENTS,
     JOURNEY_BEATS,
+    PRACTICE_NOTES,
     JOURNEY_MOVEMENTS,
     LINEAGES,
     SOURCES,
@@ -1146,6 +1147,60 @@ def _diff_depth_blocks(
             keys[_nat_key(JOURNEY_BEATS, row)] = beat.key
         for change in diff_table(
             conn, JOURNEY_BEATS, {"dish_id": dish_id}, rows, bundle_keys=keys
+        ).changes:
+            diff.add(change)
+
+    # ── the practice notes (PHASE D) ────────────────────────────────
+    #
+    # The note's id is DERIVED from its key, so the natural key is
+    # knowable before the row exists -- and the id is the same on
+    # every machine, which is what makes a second apply a no-op.
+    #
+    # `sequence` is the note's POSITION WITHIN ITS OWN KIND. It is
+    # managed, not keyed: re-ordering the comparisons is then an
+    # update of `sequence` on rows whose identity did not move.
+    #
+    # The whole block is guarded by `if bundle.practice_notes:` -- so a
+    # bundle that declares NO practice note produces NO diff for the
+    # table at all. That is what keeps every existing bundle
+    # 0-delta idempotent.
+    if bundle.practice_notes:
+        rows = []
+        keys = {}
+        for note in bundle.practice_notes:
+            src = bundle.source_by_key(note.source) if note.source else None
+            row = {
+                "id": note.derived_id(bundle.dish_slug),
+                "dish_id": dish_id,
+                "kind": note.kind,
+                "sequence": note.sequence,
+                "dimension": note.dimension,
+                "label": note.label,
+                "label_local": note.label_local,
+                "what_changes": note.what_changes,
+                "how_achieved": note.how_achieved,
+                "what_is_perceived": note.what_is_perceived,
+                "sensory_text": note.sensory_text,
+                "instruction_text": note.instruction_text,
+                "question_text": note.question_text,
+                "answer_text": note.answer_text,
+                "country": note.country,
+                "region": note.region,
+                "context_kind": note.context_kind,
+                "difference": note.difference,
+                "study_kind": note.study_kind,
+                "study_payload": json.dumps(note.study_payload or {}),
+                "media_id": None,
+                "scope_caption": note.scope_caption,
+                "alt_text": note.alt_text,
+                "source_id": src.id if src else note.source,
+                "locator": note.locator,
+                "scope_note": note.scope_note,
+            }
+            rows.append(row)
+            keys[_nat_key(PRACTICE_NOTES, row)] = note.key
+        for change in diff_table(
+            conn, PRACTICE_NOTES, {"dish_id": dish_id}, rows, bundle_keys=keys
         ).changes:
             diff.add(change)
 

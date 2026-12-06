@@ -55,7 +55,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -214,6 +214,54 @@ LINEAGE_ROLES = (
 #: The journey tables enforce it in SQL; `dish_lineages.confidence_level`
 #: does not. One list, checked in one place.
 CONFIDENCE_LEVELS = ("documented", "likely", "possible", "parallel")
+
+#: PHASE D -- the kinds of practice note.
+#:
+#: The database's `dish_practice_notes_kind_check` constrains the same
+#: seven values, so an import can never write a kind the reader path
+#: cannot render.
+PRACTICE_NOTE_KINDS = (
+    "preparation",
+    "sensory",
+    "at_the_table",
+    "question",
+    "present_day",
+    "study",
+    "component_link",
+)
+
+#: PHASE D -- the comparison dimensions.
+#:
+#: These are not invented: they are the axes the eight reference guides
+#: actually use. Dolsot is a VESSEL; Jeonju/Jinju/Tongyeong bibimbap are
+#: REGIONAL STYLES; shoyu/shio/miso/tonkotsu are COOKING TECHNIQUES;
+#: hidang/pesan/bungkus are ORDERING METHODS; the lentil moussaka is a
+#: MODERN ADAPTATION; pídàn is a COMPONENT DISH; pepper and congee are
+#: RELATED USES of the century egg.
+PRACTICE_DIMENSIONS = (
+    "regional_style",
+    "cooking_technique",
+    "vessel",
+    "ordering_method",
+    "modern_adaptation",
+    "component_dish",
+    "related_use",
+)
+
+#: PHASE D -- how far a present-day context is from the local tradition.
+PRACTICE_CONTEXT_KINDS = (
+    "local_tradition",
+    "adoption",
+    "documented_reception",
+    "individual_interpretation",
+)
+
+#: PHASE D -- the optional interactive studies.
+PRACTICE_STUDY_KINDS = (
+    "before_after_preservation",
+    "first_bite_chooser",
+    "ordering_guide",
+)
 
 #: `dish_journey_beats.date_precision`
 JOURNEY_DATE_PRECISIONS = (
@@ -424,6 +472,73 @@ class BundleJourneyMovement:
 
 
 @dataclass(frozen=True)
+class BundlePracticeNote:
+    """PHASE D -- one note about how the dish is prepared, eaten or read.
+
+    ONE KIND, MANY SHAPES.
+
+    The content is heterogeneous but has one shape: a named thing, what
+    it changes, how the cook achieves it, what the diner perceives, and
+    where it is evidenced. That is true of a regional style, of a
+    vessel, of an ordering method and of a present-day context alike --
+    so it is one note type with a `kind` discriminator, the same
+    pattern `BundleJourneyBeat` uses for the journey's vocabularies.
+
+    THE COMPARISON'S HONESTY RULE.
+
+    A `preparation` note MUST name the dimension it differs on and MUST
+    say what changes. The blueprint's rule is that "a comparison earns
+    its place if at least two documented examples differ on a named
+    dimension" -- and a note that names no dimension cannot be compared
+    with anything, and a note that does not say what changes says
+    nothing at all. Both are refused here, at AUTHORING time, so the
+    reader is never handed a comparison that compares nothing.
+    """
+
+    key: str
+    kind: str
+    label: str
+    sequence: int = 1
+    dimension: str | None = None
+    label_local: str | None = None
+    what_changes: str | None = None
+    how_achieved: str | None = None
+    what_is_perceived: str | None = None
+    sensory_text: str | None = None
+    instruction_text: str | None = None
+    question_text: str | None = None
+    answer_text: str | None = None
+    country: str | None = None
+    region: str | None = None
+    context_kind: str | None = None
+    difference: str | None = None
+    study_kind: str | None = None
+    study_payload: dict[str, Any] = field(default_factory=dict)
+    media_key: str | None = None
+    scope_caption: str | None = None
+    alt_text: str | None = None
+    source: str | None = None
+    locator: str | None = None
+    scope_note: str | None = None
+
+    def derived_id(self, dish_slug: str) -> str:
+        """The row's id, derived from the note's key.
+
+        The derivation includes the dish slug, so two dishes may carry
+        notes with the same key without colliding -- and the note's id
+        is the same on every machine, which is what makes a second
+        apply a no-op rather than a duplicate.
+
+        The slug is a PARAMETER rather than a field because the note
+        does not know its dish: the bundle does, and the bundle is what
+        resolves the note.
+        """
+        return uuid5(
+            SOURCE_UUID_NAMESPACE, f"practice-note:{dish_slug}:{self.key}"
+        )
+
+
+@dataclass(frozen=True)
 class DepthBundle:
     """A validated bundle."""
 
@@ -438,6 +553,7 @@ class DepthBundle:
     ingredient_categories: tuple[BundleIngredientCategory, ...]
     journey_beats: tuple[BundleJourneyBeat, ...]
     journey_movements: tuple[BundleJourneyMovement, ...]
+    practice_notes: tuple[BundlePracticeNote, ...]
     sha256: str
     path: str
 
@@ -1125,6 +1241,189 @@ def _parse_journey_movements(raw: Any) -> tuple[BundleJourneyMovement, ...]:
     return tuple(out)
 
 
+def _parse_practice_notes(raw: Any) -> tuple[BundlePracticeNote, ...]:
+    """PHASE D -- the bundle's practice notes.
+
+    The section is OPTIONAL and defaults to empty. That is what keeps
+    every existing bundle 0-delta idempotent: a bundle that declares no
+    practice note produces no diff for the table, because the diff is
+    computed from the bundle's own keys.
+    """
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        raise BundleError("'practice_notes' must be a list.")
+    out: list[BundlePracticeNote] = []
+    seen: set[str] = set()
+    places: set[tuple[str, int]] = set()
+    for i, item in enumerate(raw):
+        w = f"practice note {i}"
+        if not isinstance(item, dict):
+            raise BundleError(f"{w} must be a mapping.")
+        _reject_unknown(
+            item,
+            {
+                "key", "kind", "sequence", "dimension", "label", "label_local",
+                "what_changes", "how_achieved", "what_is_perceived",
+                "sensory_text", "instruction_text", "question_text",
+                "answer_text", "country", "region", "context_kind",
+                "difference", "study_kind", "study_payload", "media_key",
+                "scope_caption", "alt_text", "source", "locator", "scope_note",
+            },
+            w,
+        )
+        key = _non_empty(_require(item, "key", w), w, field_name="key")
+        if not _KEY_RE.match(key):
+            raise BundleError(f"{w} has the key {key!r}, which is not usable.")
+        if key in seen:
+            raise BundleError(f"two practice notes have the key {key!r}.")
+        seen.add(key)
+
+        kind = _enum(
+            _require(item, "kind", w), w, field_name="kind",
+            allowed=PRACTICE_NOTE_KINDS,
+        )
+        label = _non_empty(_require(item, "label", w), w, field_name="label")
+
+        sequence = 1
+        if "sequence" in item and item["sequence"] is not None:
+            sequence = _int(item["sequence"], w, field_name="sequence")
+            if sequence < 1:
+                raise BundleError(
+                    f"{w} has the sequence {sequence}. A note's place in the "
+                    f"order is a position, and positions start at 1."
+                )
+
+        # The (kind, sequence) pair is the note's PLACE in its group,
+        # and the database's unique constraint is (dish_id, kind,
+        # sequence). Two notes claiming the same place have no defined
+        # order, so the bundle refuses to declare them.
+        place = (kind, sequence)
+        if place in places:
+            raise BundleError(
+                f"{w} claims the same place in the {kind!r} group as another "
+                f"note. Two notes cannot both be number {sequence} of the "
+                f"{kind!r} group -- their order would be undefined."
+            )
+        places.add(place)
+
+        dimension = _optional_enum(
+            item.get("dimension"), w, field_name="dimension",
+            allowed=PRACTICE_DIMENSIONS,
+        )
+        context_kind = _optional_enum(
+            item.get("context_kind"), w, field_name="context_kind",
+            allowed=PRACTICE_CONTEXT_KINDS,
+        )
+        study_kind = _optional_enum(
+            item.get("study_kind"), w, field_name="study_kind",
+            allowed=PRACTICE_STUDY_KINDS,
+        )
+
+        # THE COMPARISON'S HONESTY RULE.
+        if kind == "preparation":
+            if dimension is None:
+                raise BundleError(
+                    f"{w} is a preparation with no dimension. A comparison with "
+                    f"no axis is a list of facts pretending to be a comparison "
+                    f"-- say what it differs on."
+                )
+            if item.get("what_changes") is None:
+                raise BundleError(
+                    f"{w} is a preparation that does not say what changes. That "
+                    f"is the whole point of the module."
+                )
+        # A PRESENT-DAY CONTEXT HAS A KIND AND A PLACE.
+        if kind == "present_day":
+            if context_kind is None:
+                raise BundleError(
+                    f"{w} is a present-day context that does not say how far it "
+                    f"is from the local tradition."
+                )
+            if item.get("country") is None and item.get("region") is None:
+                raise BundleError(
+                    f"{w} is a present-day context with no place. A context with "
+                    f"no place is a generalisation."
+                )
+        # A STUDY HAS A KIND.
+        if kind == "study" and study_kind is None:
+            raise BundleError(f"{w} is a study that does not name its kind.")
+        # A QUESTION IS A QUESTION.
+        if kind == "question" and item.get("question_text") is None:
+            raise BundleError(f"{w} is a question that carries no question.")
+        # A SENSORY NOTE SAYS SOMETHING.
+        if kind == "sensory" and item.get("sensory_text") is None:
+            raise BundleError(f"{w} is a sensory note that carries no portrait.")
+        # AN AT-THE-TABLE NOTE INSTRUCTS.
+        if kind == "at_the_table" and item.get("instruction_text") is None:
+            raise BundleError(
+                f"{w} is an at-the-table note that carries no instruction."
+            )
+
+        payload = item.get("study_payload")
+        if payload is None:
+            payload = {}
+        if not isinstance(payload, dict):
+            raise BundleError(f"{w} has a study payload that is not a mapping.")
+
+        out.append(
+            BundlePracticeNote(
+                key=key,
+                kind=kind,
+                label=label,
+                sequence=sequence,
+                dimension=dimension,
+                label_local=_optional_text(
+                    item.get("label_local"), w, field_name="label_local"
+                ),
+                what_changes=_optional_text(
+                    item.get("what_changes"), w, field_name="what_changes"
+                ),
+                how_achieved=_optional_text(
+                    item.get("how_achieved"), w, field_name="how_achieved"
+                ),
+                what_is_perceived=_optional_text(
+                    item.get("what_is_perceived"), w, field_name="what_is_perceived"
+                ),
+                sensory_text=_optional_text(
+                    item.get("sensory_text"), w, field_name="sensory_text"
+                ),
+                instruction_text=_optional_text(
+                    item.get("instruction_text"), w, field_name="instruction_text"
+                ),
+                question_text=_optional_text(
+                    item.get("question_text"), w, field_name="question_text"
+                ),
+                answer_text=_optional_text(
+                    item.get("answer_text"), w, field_name="answer_text"
+                ),
+                country=_optional_text(
+                    item.get("country"), w, field_name="country"
+                ),
+                region=_optional_text(item.get("region"), w, field_name="region"),
+                context_kind=context_kind,
+                difference=_optional_text(
+                    item.get("difference"), w, field_name="difference"
+                ),
+                study_kind=study_kind,
+                study_payload=payload,
+                media_key=_optional_text(
+                    item.get("media_key"), w, field_name="media_key"
+                ),
+                scope_caption=_optional_text(
+                    item.get("scope_caption"), w, field_name="scope_caption"
+                ),
+                alt_text=_optional_text(item.get("alt_text"), w, field_name="alt_text"),
+                source=_optional_text(item.get("source"), w, field_name="source"),
+                locator=_optional_text(item.get("locator"), w, field_name="locator"),
+                scope_note=_optional_text(
+                    item.get("scope_note"), w, field_name="scope_note"
+                ),
+            )
+        )
+    return tuple(out)
+
+
 def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
     """Parse and validate bundle BYTES.
 
@@ -1142,7 +1441,7 @@ def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
         doc,
         {"format_version", "bundle_key", "dish", "sources", "culture_items",
          "venues", "lineages", "ingredients", "ingredient_categories",
-         "journey_beats", "journey_movements"},
+         "journey_beats", "journey_movements", "practice_notes"},
         "the bundle",
     )
 
@@ -1351,9 +1650,11 @@ def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
     ingredient_categories = _parse_ingredient_categories(doc.get("ingredient_categories"))
     journey_beats = _parse_journey_beats(doc.get("journey_beats"))
     journey_movements = _parse_journey_movements(doc.get("journey_movements"))
+    practice_notes = _parse_practice_notes(doc.get("practice_notes"))
 
     if not culture_items and not venues and not lineages and not ingredients \
-            and not ingredient_categories and not journey_beats and not journey_movements:
+            and not ingredient_categories and not journey_beats and not journey_movements \
+            and not practice_notes:
         raise BundleError(
             "the bundle declares no culture item, no venue, no lineage, no "
             "ingredient, no ingredient category, no journey beat and no "
@@ -1448,6 +1749,7 @@ def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
             ingredients=ingredients,
             ingredient_categories=ingredient_categories,
             journey_beats=journey_beats,
+            practice_notes=practice_notes,
             journey_movements=journey_movements,
         )
     )
@@ -1470,6 +1772,7 @@ def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
         ingredient_categories=ingredient_categories,
         journey_beats=journey_beats,
         journey_movements=journey_movements,
+        practice_notes=practice_notes,
         sha256=sha256,
         path=path,
     )
