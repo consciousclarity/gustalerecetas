@@ -232,7 +232,7 @@ async function main() {
     );
 
     const focusedIndex = await tabs.evaluateAll((els) =>
-      els.findIndex((e) => e === document.activeElement),
+      els.indexOf(document.activeElement),
     );
     check(
       focusedIndex === 1,

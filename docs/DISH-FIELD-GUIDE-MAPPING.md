@@ -696,7 +696,49 @@ cd apps/web && node --test --experimental-strip-types src/lib/practiceNotes.test
 # the preview fixture and the rehearsal
 bash scripts/hermes/phase-d-preview-fixture.sh
 bash scripts/rehearse-shakshuka.sh
+
+# the visual gates, against the local preview
+BASE_URL=http://127.0.0.1:4321 node scripts/hermes/phase-d-practice-gate.mjs
+BASE_URL=http://127.0.0.1:4321 node scripts/hermes/phase-d-axe-gate.mjs
 ```
+
+### 8.4.1 WHAT THE GATES PROVE
+
+`phase-d-practice-gate.mjs` — **54 checks**, on three pages:
+
+| The check | What it proves |
+|---|---|
+| the comparison is a real tablist | the role is `tablist`, the buttons are `tab`s, the chosen one carries `aria-selected="true"`, and `aria-controls` names the panel |
+| only the selected tab is in the tab order | the other tabs carry `tabindex="-1"`, so the arrow keys are the way through |
+| every tab has its panel in the document | the content is readable without the script |
+| exactly ONE panel is visible | there is no duplicate panel |
+| ArrowRight and ArrowLeft move the selection AND the focus | the WAI-ARIA tabs pattern actually works |
+| there is a polite live region, it names the shown form, and it CHANGES | a screen-reader user is told what is now on screen |
+| switching tabs does NOT relabel the main illustration | the dish's own picture is untouched |
+| the island hydrates | the buttons are not focusable-and-dead |
+
+`phase-d-axe-gate.mjs` — **0 violations** across 3 pages × 4 widths
+(320, 390, 768, 1280px), with the repo's own axe rule set. It also
+checks what axe cannot: that the block RENDERED (a page that renders
+nothing has no violations), that the live region is POLITE rather than
+assertive, that the tabs and the panels are the same number, and that
+a tab is marked selected.
+
+### 8.4.2 THE TWO BUGS THE GATES FOUND
+
+Both were invisible to the unit tests, because both only exist in a
+real browser.
+
+**THE DUPLICATE PANEL.** The comparison rendered a wrapper div *and*
+the panels inside it, and the wrapper had `role="tabpanel"` and the
+SAME id as the panel within it — so the document held two elements
+with one id, three tabpanels where there should have been two, and a
+wrapper that was always visible next to the visible panel.
+
+**THE ISLAND THAT DID NOT ANSWER THE KEYBOARD.** `client:visible`
+was wrong: a keyboard reader can reach a button with the TAB key long
+before it scrolls into view, so the buttons were focusable and DEAD.
+`client:load` is the fix.
 
 ### 8.5 WHAT THE RULES REFUSE, AND WHY
 
@@ -719,3 +761,76 @@ The reader refuses, with a reason:
   dimension;
 - two notes with the same key;
 - a kind, dimension, context kind or study kind outside the vocabulary.
+
+
+## 9. THE VERIFIED OUTCOMES
+
+Everything below was measured, not intended.
+
+### 9.1 THE GATES, AND WHAT THEY REPORTED
+
+| The gate | The result |
+|---|---|
+| `scripts/test-phase-d-reuse.py` | **18 checks passed** — and it FAILS when a slug branch is injected |
+| `scripts/test-bundle-practice-notes.py` | **16 checks passed** — the five published bundles are unaffected |
+| `scripts/test-bundle-practice-reader.py` | **17 checks passed** — the reader refuses every dishonest note |
+| `packages/db/src/schemas/depth-bundle.practice.test.ts` | **10 tests passed** — including the two-axis case |
+| `apps/web/src/lib/practiceNotes.test.ts` | **27 tests passed** — the reader-side rules |
+| `scripts/hermes/phase-d-practice-gate.mjs` | **54 checks passed** — the tablist, the keyboard, the live region |
+| `scripts/hermes/phase-d-axe-gate.mjs` | **0 violations** across 3 pages × 4 widths |
+| `scripts/rehearse-shakshuka.sh` | the dry run was clean, the apply was 9 changes, and the second apply was **0 changes** |
+| `scripts/repro-ci-db.sh` | `CI_DB_REPRO_OK=1`, with `DISH_PRACTICE_NOTES_PROOFS: 12 passed, 0 failed` |
+
+### 9.2 THE EIGHT REFERENCE FORMS, AND WHAT EACH ONE PROVED
+
+Every one of the eight renders through the same components. What each
+one proves is in §7.2. The **counts** in the preview fixture:
+
+| The dish | The notes |
+|---|---|
+| shakshuka | 7 — the reuse dish, and it came in through the importer |
+| bibimbap | 4 — two axes at once |
+| ramen | 4 — the four broths |
+| tacos al pastor | 4 |
+| chongqing-hot-pot | 3 |
+| moussaka | 3 |
+| nasi-padang | 3 |
+| beyaynetu | 2 |
+| century-egg-tofu | 2 |
+
+### 9.3 THE AXES, AS THE BLUEPRINT NAMES THEM
+
+The blueprint's vocabulary, and where each one is carried:
+
+| The blueprint's term | The `dimension` |
+|---|---|
+| regional styles | `regional_style` |
+| cooking techniques | `cooking_technique` |
+| vessels / serving methods | `vessel` |
+| ordering methods | `ordering_method` |
+| modern adaptations | `modern_adaptation` |
+| component dishes | `component_dish` |
+| related uses | `related_use` |
+
+The blueprint's own examples all fit: dolsot against Jeonju, Jinju
+and Tongyeong; the Greek baked against Afyon and the lentil; the red,
+split and nine-grid pots; shoyu, shio, miso and tonkotsu; hidang,
+pesan and bungkus; al pastor, carnitas, pescado and guisado.
+
+### 9.4 WHAT IS STILL BLOCKED, AND WHY
+
+- **The per-note image.** The data model carries `media_id`,
+  `scope_caption` and `alt_text`, and the authoring rules enforce
+  them, but the rendering of a note's OWN image is not in this slice.
+  The comparison panels are text. The MAIN illustration is never
+  relabelled when a tab changes — that is checked — but a note's own
+  picture is a separate piece of work.
+- **The recipe-route pairing.** A note carries its source, but drawing
+  the link to the published Gustale Recipes route — and keeping the
+  Atlas Field Guide visibly distinct from an individual recipe — is
+  not in this slice.
+- **The live database.** Nothing in Phase D has been applied to live.
+  The migration `0075_dish_practice_notes.sql` is **strictly
+  additive** (`dish_practice_notes +0`): one new table, no row
+  written, no existing row touched. Applying it is a separate
+  decision.

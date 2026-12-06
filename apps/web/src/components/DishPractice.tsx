@@ -48,10 +48,10 @@
 
 import { useId, useRef, useState } from "react";
 import {
-  PRACTICE_CONTEXT_LABELS,
   buildPracticeSection,
   contextPlace,
   hasPracticeContent,
+  PRACTICE_CONTEXT_LABELS,
   type PracticeComparison,
   type PracticeNote,
   type PracticeSection,
@@ -76,7 +76,10 @@ export default function DishPractice({ notes, dishName }: DishPracticeProps) {
   if (!hasPracticeContent(section)) return null;
 
   return (
-    <section className="field-guide-practice" aria-label={`How ${dishName} is prepared and eaten`}>
+    <section
+      className="field-guide-practice"
+      aria-label={`How ${dishName} is prepared and eaten`}
+    >
       {section.comparisons.map((comparison, i) => (
         <PracticeComparison
           key={comparison.dimension}
@@ -133,7 +136,11 @@ function PracticeComparison({
         Compared by <strong>{comparison.dimensionLabel.toLowerCase()}</strong>.
       </p>
 
-      <div className="field-guide-practice__tabs" role="tablist" aria-label={`${comparison.dimensionLabel} of ${dishName}`}>
+      <div
+        className="field-guide-practice__tabs"
+        role="tablist"
+        aria-label={`${comparison.dimensionLabel} of ${dishName}`}
+      >
         {notes.map((n, i) => (
           <button
             key={n.id}
@@ -168,7 +175,9 @@ function PracticeComparison({
           >
             {n.label}
             {n.labelLocal ? (
-              <span className="field-guide-practice__tab-local">{n.labelLocal}</span>
+              <span className="field-guide-practice__tab-local">
+                {n.labelLocal}
+              </span>
             ) : null}
           </button>
         ))}
@@ -182,9 +191,15 @@ function PracticeComparison({
         told what is now shown -- `aria-live="polite"` so it does not
         interrupt, and `role="status"` so it is a status message.
       */}
-      <p className="field-guide-practice__announce" role="status" aria-live="polite">
+      <p
+        className="field-guide-practice__announce"
+        role="status"
+        aria-live="polite"
+      >
         {active.label}
-        {comparison.dimensionLabel ? ` — ${comparison.dimensionLabel.toLowerCase()}` : ""}
+        {comparison.dimensionLabel
+          ? ` — ${comparison.dimensionLabel.toLowerCase()}`
+          : ""}
       </p>
 
       {/*
@@ -474,7 +489,11 @@ function OrderingGuide({ payload }: { payload: Record<string, unknown> }) {
             <span className="field-guide-study__step-label">
               {String(s.label ?? `Step ${i + 1}`)}
             </span>
-            {s.text ? <span className="field-guide-study__step-text">{String(s.text)}</span> : null}
+            {s.text ? (
+              <span className="field-guide-study__step-text">
+                {String(s.text)}
+              </span>
+            ) : null}
           </li>
         );
       })}

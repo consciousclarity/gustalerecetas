@@ -40,6 +40,16 @@ CONTAINER = "gustale-test-postgres"
 DB = os.environ.get("GUSTALE_IMPORT_TEST_DB", "gustale_cichain_test")
 PORT = "5434"
 
+# THE TEST'S OWN DECLARATION FILE.
+#
+# The importer refuses a bundle whose bytes are not bound by a
+# declaration. The checked-in `scripts/live-declared-changes.txt` binds
+# the REVIEWED bundles -- and a test's bundle is not one of them. So
+# the test writes its own file and points the importer at it. The
+# override is refused on the live database, and this test never goes
+# near live.
+DECLARATIONS = "/tmp/practice-declarations.txt"
+
 _failures: list[str] = []
 _checks = 0
 
@@ -87,8 +97,14 @@ def import_bundle(path: str, *args: str) -> subprocess.CompletedProcess:
     # and the checked-in file is not the test's to write -- which is
     # exactly why `GUSTALE_DECLARATION_FILE` exists, and why the
     # importer REFUSES the override on the live database.
-    if os.environ.get("GUSTALE_DECLARATION_FILE"):
-        env["GUSTALE_DECLARATION_FILE"] = os.environ["GUSTALE_DECLARATION_FILE"]
+    #
+    # The test WRITES its own declaration file (see `bind_bundle`), so
+    # the importer must be pointed at THAT file. Previously the test
+    # only passed the override through if the ambient environment
+    # already had it -- which meant the test passed on a machine whose
+    # shell happened to export it, and failed on one that did not. The
+    # test's own file is always the right one, so it is always used.
+    env["GUSTALE_DECLARATION_FILE"] = DECLARATIONS
     return subprocess.run(
         [sys.executable, os.path.join(REPO, "scripts", "gustale-import"), path, *args],
         capture_output=True, text=True, env=env, timeout=300,
@@ -269,7 +285,7 @@ def main() -> int:
     # The bundle must be BOUND before it may be applied: the binding
     # is what keeps a reviewed bundle honest. The test binds its own
     # bundle, in its own declaration file.
-    bind_bundle(path, "/tmp/practice-declarations.txt",
+    bind_bundle(path, DECLARATIONS,
                 {"dish_culture_items": "+1", "dish_practice_notes": "+6"})
 
     # ── PROOF 1: the first apply LANDS the rows ──────────────────────────
@@ -353,7 +369,7 @@ def main() -> int:
     # An empty section, written as a YAML list under the key -- a bare
     # `[]` on its own line is not valid there.
     empty = write_bundle("/tmp/practice-empty.depth.yaml", "  []\n", slug="practice-empty")
-    bind_bundle(empty, "/tmp/practice-declarations.txt",
+    bind_bundle(empty, DECLARATIONS,
                 {"dish_culture_items": "+1", "dish_practice_notes": "+0"})
     # The empty bundle names a dish that exists too.
     try:
@@ -385,7 +401,7 @@ def main() -> int:
     # The EXPLICIT form, because this bundle UPDATES a row. The legacy
     # form is a net row-count delta, which cannot express an update --
     # so a binding that approves a rewrite has to say so.
-    bind_bundle(path2, "/tmp/practice-declarations.txt",
+    bind_bundle(path2, DECLARATIONS,
                 {"dish_culture_items": "+1", "dish_practice_notes": "+0 +0 +1"})
     d4 = diff_of(path2)
     text4 = json.dumps(d4)
@@ -436,7 +452,7 @@ def main() -> int:
         "    dimension: regional_style\n    sequence: 1\n    label: Jeonju bibimbap",
     )
     path3 = write_bundle("/tmp/practice-test-3.depth.yaml", notes_v3)
-    bind_bundle(path3, "/tmp/practice-declarations.txt",
+    bind_bundle(path3, DECLARATIONS,
                 {"dish_culture_items": "+1", "dish_practice_notes": "+0 +0 +2"})
     d5 = diff_of(path3)
     check(

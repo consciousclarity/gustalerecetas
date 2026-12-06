@@ -1,5 +1,5 @@
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import {
   buildComparison,
   buildPracticeSection,
@@ -7,8 +7,8 @@ import {
   hasPracticeContent,
   isComparablePreparation,
   isOperableStudy,
-  practiceQuestionsForFindIt,
   type PracticeNote,
+  practiceQuestionsForFindIt,
 } from "./practiceNotes.ts";
 
 /**
@@ -174,9 +174,19 @@ describe("the practice notes -- the section", () => {
 
   it("the questions, the instructions and the contexts keep their order", () => {
     const section = buildPracticeSection([
-      note({ id: "q-2", kind: "question", sequence: 2, questionText: "Second" }),
+      note({
+        id: "q-2",
+        kind: "question",
+        sequence: 2,
+        questionText: "Second",
+      }),
       note({ id: "q-1", kind: "question", sequence: 1, questionText: "First" }),
-      note({ id: "t-1", kind: "at_the_table", sequence: 1, instructionText: "Mix" }),
+      note({
+        id: "t-1",
+        kind: "at_the_table",
+        sequence: 1,
+        instructionText: "Mix",
+      }),
       note({
         id: "c-1",
         kind: "present_day",
@@ -197,7 +207,12 @@ describe("the practice notes -- the section", () => {
 describe("the practice notes -- the optional study", () => {
   it("a study with an EMPTY payload renders NOTHING", () => {
     const section = buildPracticeSection([
-      note({ id: "st-1", kind: "study", studyKind: "first_bite_chooser", studyPayload: {} }),
+      note({
+        id: "st-1",
+        kind: "study",
+        studyKind: "first_bite_chooser",
+        studyPayload: {},
+      }),
     ]);
     assert.equal(section.study, null);
     assert.equal(hasPracticeContent(section), false);
@@ -205,14 +220,24 @@ describe("the practice notes -- the optional study", () => {
 
   it("a study with NO KIND renders NOTHING", () => {
     const section = buildPracticeSection([
-      note({ id: "st-1", kind: "study", studyKind: null, studyPayload: { options: [1, 2] } }),
+      note({
+        id: "st-1",
+        kind: "study",
+        studyKind: null,
+        studyPayload: { options: [1, 2] },
+      }),
     ]);
     assert.equal(section.study, null);
   });
 
   it("a study with an UNKNOWN kind renders NOTHING -- the reader cannot draw it", () => {
     const section = buildPracticeSection([
-      note({ id: "st-1", kind: "study", studyKind: "invention", studyPayload: { options: [1, 2] } }),
+      note({
+        id: "st-1",
+        kind: "study",
+        studyKind: "invention",
+        studyPayload: { options: [1, 2] },
+      }),
     ]);
     assert.equal(section.study, null);
   });
@@ -248,7 +273,10 @@ describe("the practice notes -- the optional study", () => {
       id: "st-2",
       kind: "study",
       studyKind: "before_after_preservation",
-      studyPayload: { before: { label: "Fresh" }, after: { label: "Centured" } },
+      studyPayload: {
+        before: { label: "Fresh" },
+        after: { label: "Centured" },
+      },
     });
     assert.equal(isOperableStudy(both), true);
   });
@@ -298,7 +326,9 @@ describe("the practice notes -- DishFindIt", () => {
       note({ id: "q-1", kind: "question", questionText: "Is the oil sesame?" }),
       note({ id: "q-2", kind: "question", questionText: "  " }),
     ]);
-    assert.deepEqual(practiceQuestionsForFindIt(section), ["Is the oil sesame?"]);
+    assert.deepEqual(practiceQuestionsForFindIt(section), [
+      "Is the oil sesame?",
+    ]);
   });
 
   it("no questions means no strings -- DishFindIt omits the block", () => {
@@ -314,7 +344,10 @@ describe("the practice notes -- the present-day contexts", () => {
       "Japan, Osaka",
     );
     assert.equal(contextPlace(note({ country: "Japan" })), "Japan");
-    assert.equal(contextPlace(note({ region: "North-east England" })), "North-east England");
+    assert.equal(
+      contextPlace(note({ region: "North-east England" })),
+      "North-east England",
+    );
   });
 });
 
@@ -329,10 +362,38 @@ describe("the practice notes -- the present-day contexts", () => {
 // showing only one would hide half of what the dish is.
 it("a dish that differs on two axes gets TWO comparisons", () => {
   const notes = [
-    note({ kind: "preparation", whatChanges: "Something changes", id: "a", dimension: "vessel", sequence: 1, label: "Dolsot" }),
-    note({ kind: "preparation", whatChanges: "Something changes", id: "a2", dimension: "vessel", sequence: 2, label: "Brass bowl" }),
-    note({ kind: "preparation", whatChanges: "Something changes", id: "b", dimension: "regional_style", sequence: 1, label: "Jeonju" }),
-    note({ kind: "preparation", whatChanges: "Something changes", id: "c", dimension: "regional_style", sequence: 2, label: "Jinju" }),
+    note({
+      kind: "preparation",
+      whatChanges: "Something changes",
+      id: "a",
+      dimension: "vessel",
+      sequence: 1,
+      label: "Dolsot",
+    }),
+    note({
+      kind: "preparation",
+      whatChanges: "Something changes",
+      id: "a2",
+      dimension: "vessel",
+      sequence: 2,
+      label: "Brass bowl",
+    }),
+    note({
+      kind: "preparation",
+      whatChanges: "Something changes",
+      id: "b",
+      dimension: "regional_style",
+      sequence: 1,
+      label: "Jeonju",
+    }),
+    note({
+      kind: "preparation",
+      whatChanges: "Something changes",
+      id: "c",
+      dimension: "regional_style",
+      sequence: 2,
+      label: "Jinju",
+    }),
   ];
   const section = buildPracticeSection(notes);
   assert.equal(section.comparisons.length, 2);
@@ -346,10 +407,34 @@ it("a dish that differs on two axes gets TWO comparisons", () => {
 
 it("the order of the comparisons follows the notes, not a hidden rule", () => {
   const notes = [
-    note({ kind: "preparation", whatChanges: "Something changes", id: "a", dimension: "regional_style", sequence: 1 }),
-    note({ kind: "preparation", whatChanges: "Something changes", id: "b", dimension: "regional_style", sequence: 2 }),
-    note({ kind: "preparation", whatChanges: "Something changes", id: "c", dimension: "vessel", sequence: 1 }),
-    note({ kind: "preparation", whatChanges: "Something changes", id: "d", dimension: "vessel", sequence: 2 }),
+    note({
+      kind: "preparation",
+      whatChanges: "Something changes",
+      id: "a",
+      dimension: "regional_style",
+      sequence: 1,
+    }),
+    note({
+      kind: "preparation",
+      whatChanges: "Something changes",
+      id: "b",
+      dimension: "regional_style",
+      sequence: 2,
+    }),
+    note({
+      kind: "preparation",
+      whatChanges: "Something changes",
+      id: "c",
+      dimension: "vessel",
+      sequence: 1,
+    }),
+    note({
+      kind: "preparation",
+      whatChanges: "Something changes",
+      id: "d",
+      dimension: "vessel",
+      sequence: 2,
+    }),
   ];
   const section = buildPracticeSection(notes);
   assert.deepEqual(
@@ -360,9 +445,28 @@ it("the order of the comparisons follows the notes, not a hidden rule", () => {
 
 it("a note on an axis with NO sibling is a plain preparation, not a comparison", () => {
   const notes = [
-    note({ kind: "preparation", whatChanges: "Something changes", id: "a", dimension: "regional_style", sequence: 1 }),
-    note({ kind: "preparation", whatChanges: "Something changes", id: "b", dimension: "regional_style", sequence: 2 }),
-    note({ kind: "preparation", whatChanges: "Something changes", id: "c", dimension: "vessel", sequence: 1, label: "A lone vessel" }),
+    note({
+      kind: "preparation",
+      whatChanges: "Something changes",
+      id: "a",
+      dimension: "regional_style",
+      sequence: 1,
+    }),
+    note({
+      kind: "preparation",
+      whatChanges: "Something changes",
+      id: "b",
+      dimension: "regional_style",
+      sequence: 2,
+    }),
+    note({
+      kind: "preparation",
+      whatChanges: "Something changes",
+      id: "c",
+      dimension: "vessel",
+      sequence: 1,
+      label: "A lone vessel",
+    }),
   ];
   const section = buildPracticeSection(notes);
   assert.equal(section.comparisons.length, 1);
@@ -374,8 +478,20 @@ it("a note on an axis with NO sibling is a plain preparation, not a comparison",
 
 it("a preparation WITHOUT what_changes is not comparable", () => {
   const notes = [
-    note({ kind: "preparation", whatChanges: "Something changes", id: "a", dimension: "vessel", sequence: 1 }),
-    note({ kind: "preparation", id: "b", dimension: "vessel", sequence: 2, whatChanges: null }),
+    note({
+      kind: "preparation",
+      whatChanges: "Something changes",
+      id: "a",
+      dimension: "vessel",
+      sequence: 1,
+    }),
+    note({
+      kind: "preparation",
+      id: "b",
+      dimension: "vessel",
+      sequence: 2,
+      whatChanges: null,
+    }),
   ];
   const section = buildPracticeSection(notes);
   assert.equal(section.comparisons.length, 0);

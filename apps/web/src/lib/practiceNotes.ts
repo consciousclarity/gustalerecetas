@@ -342,9 +342,7 @@ export function hasPracticeContent(section: PracticeSection): boolean {
  * the dish's preparation, asked of a kitchen. So they are handed over
  * to DishFindIt rather than rendered in a second place.
  */
-export function practiceQuestionsForFindIt(
-  section: PracticeSection,
-): string[] {
+export function practiceQuestionsForFindIt(section: PracticeSection): string[] {
   return section.questions
     .map((n) => n.questionText)
     .filter((t): t is string => typeof t === "string" && t.trim().length > 0);

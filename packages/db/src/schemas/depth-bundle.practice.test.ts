@@ -237,10 +237,7 @@ describe("the depth bundle schema -- the practice notes", () => {
           locator: "a locator",
         },
       ],
-      practice_notes: [
-        baseNote,
-        { ...baseNote, key: "p-other" },
-      ],
+      practice_notes: [baseNote, { ...baseNote, key: "p-other" }],
     });
     expect(r.success).toBe(false);
   });
@@ -344,5 +341,4 @@ describe("the depth bundle schema -- the practice notes", () => {
     });
     expect(r.success).toBe(false);
   });
-
 });

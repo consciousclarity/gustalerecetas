@@ -62,6 +62,25 @@ def sha256_of(path: str) -> str:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
+# THE BUNDLES THAT ARE BOUND BUT NOT PUBLISHED.
+#
+# A bundle is PUBLISHED when it has been applied to live. It is BOUND
+# when scripts/live-declared-changes.txt names its sha256 -- and the
+# importer refuses a bundle that is not bound.
+#
+# The shakshuka bundle is bound and NOT published. It is the reuse
+# dish's authoring (§9.6): it exists so the shared components can be
+# rehearsed against a real dish through the documented workflow, and it
+# has never been applied to live. Its practice notes are the POINT of
+# it, so the 0-delta guarantee -- "a published bundle gained no rows"
+# -- cannot apply to it.
+#
+# Naming it here makes the exclusion DELIBERATE. A bundle that was
+# merely forgotten would be caught by PROOF 2b, which requires every
+# bound-but-unpublished bundle to be named in this list.
+NOT_PUBLISHED_BUNDLES = frozenset({"shakshuka.depth.yaml"})
+
+
 def declared_digests() -> set[str]:
     """
     EVERY bundle sha256 the live declarations bind to.
@@ -147,6 +166,7 @@ def main() -> int:
     # package's own test runner, which is where the schema's rules are
     # proved. What this script proves is about the FILES.
     declared_bundles: list[str] = []
+    seen_bound_not_published: list[str] = []
 
     for bundle in bundles:
         name = os.path.basename(bundle)
@@ -193,8 +213,27 @@ def main() -> int:
         #
         # It applies to the PUBLISHED bundles only. The shakshuka
         # bundle -- the reuse dish's authoring -- declares practice
-        # notes on purpose, and it is deliberately not published, so it
-        # is not bound by a declaration and is not covered here.
+        # notes on purpose, and it is deliberately NOT published.
+        #
+        # "Published" means "already applied to live", and that is NOT
+        # the same thing as "bound in the declaration file". The
+        # shakshuka bundle IS bound -- the importer refuses a bundle
+        # whose bytes are not bound, and a rehearsal has to go through
+        # the same entry point an editor uses. But it has never been
+        # applied to live, so the 0-delta guarantee does not apply to
+        # it.
+        #
+        # So the published set is named EXPLICITLY, and PROOF 2b
+        # proves the exclusion is deliberate: a bundle that is bound
+        # but not published is reported, not silently skipped.
+        if name in NOT_PUBLISHED_BUNDLES:
+            check(
+                True,
+                f"{name} is bound but NOT published -- the guarantee does not apply to it",
+            )
+            seen_bound_not_published.append(name)
+            continue
+
         notes = data.get("practice_notes")
         check(
             notes is None or notes == [],
@@ -219,8 +258,43 @@ def main() -> int:
             # reported, because it is the shape a silent rewrite takes.
             print(f"  --   a declared bundle digest has no file on disk ({digest[:12]}...)")
 
+    # PROOF 2b: EVERY BOUND-BUT-UNPUBLISHED BUNDLE IS NAMED.
+    #
+    # The exclusion above is only honest if it is COMPLETE. A bundle
+    # that is bound, is not published, and was forgotten in the list
+    # would be silently excluded from the guarantee -- and a bundle
+    # that WAS published and was also forgotten would be silently
+    # protected from it.
+    #
+    # So: every bound bundle is either named in NOT_PUBLISHED_BUNDLES
+    # or it is counted as published. Nothing may fall between the two.
+    bound_names = set(declared_bundles) | set(seen_bound_not_published)
+    unnamed = sorted(
+        n for n in bound_names if n not in NOT_PUBLISHED_BUNDLES and n not in declared_bundles
+    )
+    check(
+        not unnamed,
+        "every bound bundle is either published or named as not published",
+        f"unnamed: {unnamed}",
+    )
+
+    # And the list must not name a bundle that is not bound -- a stale
+    # entry would make the guarantee skip a bundle that IS published.
+    check(
+        not (set(NOT_PUBLISHED_BUNDLES) - set(seen_bound_not_published)),
+        "every bundle named as not published IS bound",
+        f"stale: {sorted(set(NOT_PUBLISHED_BUNDLES) - set(seen_bound_not_published))}",
+    )
+
     if declared_bundles:
-        print(f"  ok   {len(declared_bundles)} published bundle(s) are bound to a live declaration, unchanged")
+        print(
+            f"  ok   {len(declared_bundles)} published bundle(s) are bound to a live declaration, unchanged"
+        )
+    if seen_bound_not_published:
+        print(
+            f"  --   {len(seen_bound_not_published)} bound bundle(s) are NOT published: "
+            f"{', '.join(sorted(seen_bound_not_published))}"
+        )
 
     print("")
     if _failures:

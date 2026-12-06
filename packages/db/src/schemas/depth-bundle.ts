@@ -1159,7 +1159,9 @@ export const depthBundleSchema = z
   .refine(
     (b) =>
       new Set(
-        b.practice_notes.map((n) => `${n.kind}:${n.dimension ?? ""}:${n.sequence}`),
+        b.practice_notes.map(
+          (n) => `${n.kind}:${n.dimension ?? ""}:${n.sequence}`,
+        ),
       ).size === b.practice_notes.length,
     {
       message:

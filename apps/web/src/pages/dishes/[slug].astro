@@ -6,18 +6,13 @@ import { DishDepthReader } from "../../components/DishDepthReader";
 import { DishDetail } from "../../components/DishDetail";
 import type { DishFindItNameOption } from "../../components/DishFindIt";
 import { DishFindIt } from "../../components/DishFindIt";
-import DishPractice from "../../components/DishPractice";
-import {
-  buildPracticeSection,
-  hasPracticeContent,
-  practiceQuestionsForFindIt,
-} from "../../lib/practiceNotes";
 import type {
   JourneyBeat,
   JourneyMovement,
 } from "../../components/DishJourney";
 import { DishJourneyIsland } from "../../components/DishJourneyIsland";
 import { DishMap } from "../../components/DishMap";
+import DishPractice from "../../components/DishPractice";
 import { EditDishButton } from "../../components/EditDishButton";
 import RecipeHub from "../../components/RecipeHub.astro";
 import { RelatedDishes } from "../../components/RelatedDishes";
@@ -45,6 +40,11 @@ import {
   SITE_LOCALES,
   siteOrigin as siteOriginFor,
 } from "../../lib/locales";
+import {
+  buildPracticeSection,
+  hasPracticeContent,
+  practiceQuestionsForFindIt,
+} from "../../lib/practiceNotes";
 import { getHubDishSummaries, getHubRecipes } from "../../lib/recipeHubData";
 import type { RecipeSummary } from "../../lib/recipes";
 import type { DishDetailResponse } from "../../types/dish";
