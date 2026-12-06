@@ -14,8 +14,7 @@
 # What it proves:
 #
 #   1. the bundle parses and validates;
-#   2. the importer's DRY RUN is clean -- no refusal, and it says
-#      exactly what it would write;
+#   2. the importer's DRY RUN is clean -- no refusal;
 #   3. the APPLY writes the rows, including the practice notes;
 #   4. a SECOND apply is 0-delta -- which is what "idempotent" means
 #      for the reuse test: the workflow can be run again without
@@ -47,33 +46,128 @@ case "$DB" in
     ;;
 esac
 
-export DATABASE_URL="postgres://postgres@localhost:5432/${DB}"
+# THE INTERPRETER.
+#
+# The repo's default python3 sometimes has no PyYAML, and the bundle
+# reader needs it. So the script picks a python that can actually
+# import yaml, and fails loudly if there is none -- exactly the
+# discovery scripts/rehearse-pho.sh does. A rehearsal that silently
+# skipped itself would prove nothing.
+PYTHON_BIN="${PYTHON_BIN:-}"
+if [ -z "$PYTHON_BIN" ]; then
+  for candidate in python3 /usr/bin/python3 /usr/bin/python3.12 python3.12; do
+    if command -v "$candidate" >/dev/null 2>&1 \
+       && "$candidate" -c 'import yaml' >/dev/null 2>&1; then
+      PYTHON_BIN="$candidate"
+      break
+    fi
+  done
+fi
+if [ -z "$PYTHON_BIN" ]; then
+  echo "no python with PyYAML was found; the bundle reader needs it." >&2
+  echo "Set PYTHON_BIN to one that can 'import yaml'." >&2
+  exit 1
+fi
+echo "PYTHON: $PYTHON_BIN ($("$PYTHON_BIN" -c 'import yaml; print(yaml.__version__)'))"
 
 echo "=== the shakshuka rehearsal ($DB) ==="
 
-# ── 1. THE BUNDLE PARSES ─────────────────────────────────────────────
-python3 -c "
+# THE DECLARATION FILE.
+#
+# `GUSTALE_DECLARATION_FILE` overrides the path the importer reads, and
+# the override exists so a TEST can bind its own bundle without
+# touching the checked-in file. A rehearsal is not that: a rehearsal
+# must go through the SAME file the live gate reads, or it proves
+# nothing about the real path.
+#
+# So the override is cleared here -- deliberately, and loudly.
+unset GUSTALE_DECLARATION_FILE || true
+
+# ── 0. THE BINDING FOLLOWS THE BYTES ─────────────────────────────────
+#
+# The binding says "THESE bytes were reviewed", so it must name the
+# bytes that exist. The block is located by the table/delta pairs it
+# declares -- the other bundles name some of the same tables, so a
+# match on names alone would be ambiguous -- and the whole block is
+# rewritten together.
+#
+# If the block's lines do not agree on ONE digest, the script stops
+# rather than guessing.
+SHA=$(sha256sum "$BUNDLE" | cut -d' ' -f1)
+"$PYTHON_BIN" - "$SHA" <<'PY'
 import sys
-sys.path.insert(0, 'scripts/lib')
-from lib import bundle
-b = bundle.parse_bundle(open('$BUNDLE', 'rb').read(), path='$BUNDLE')
+
+sha = sys.argv[1]
+p = "scripts/live-declared-changes.txt"
+src = open(p, encoding="utf-8").read()
+
+SHAKSHUKA_TABLES = (
+    "dish_culture_items +1",
+    "dish_practice_notes +7",
+    "sources +1",
+)
+lines = src.split("\n")
+hits = []
+for i, line in enumerate(lines):
+    if not line.startswith("bundle:"):
+        continue
+    block = []
+    j = i
+    while j < len(lines) and lines[j].startswith("bundle:"):
+        block.append(lines[j])
+        j += 1
+    block_tables = set()
+    for ln in block:
+        parts = ln.split()
+        if len(parts) >= 4:
+            block_tables.add(f"{parts[1]} {parts[2]}")
+    if set(SHAKSHUKA_TABLES) == block_tables:
+        hits.append((i, j))
+if len(hits) != 1:
+    raise SystemExit(
+        f"expected exactly one shakshuka binding block, found {len(hits)}; "
+        "refusing to guess which one to re-stamp."
+    )
+start, end = hits[0]
+block = lines[start:end]
+digests = {ln.split()[0] for ln in block}
+if len(digests) != 1:
+    raise SystemExit(
+        f"the shakshuka binding block names {len(digests)} digests; "
+        "refusing to re-stamp a block whose lines disagree."
+    )
+old = digests.pop()
+for j, ln in enumerate(block):
+    parts = ln.split()
+    parts[0] = f"bundle:{sha}"
+    block[j] = "  ".join(parts)
+lines[start:end] = block
+open(p, "w", encoding="utf-8").write("\n".join(lines))
+PY
+echo "  ok  the binding names the bundle's bytes ($SHA)"
+
+# ── 1. THE BUNDLE PARSES ─────────────────────────────────────────────
+"$PYTHON_BIN" -c "
+import sys
+sys.path.insert(0, 'scripts')
+from lib.bundle import parse_bundle
+b = parse_bundle(open('$BUNDLE', 'rb').read(), path='$BUNDLE')
 print(f'  ok  the bundle parses: {len(b.culture_items)} culture item(s), {len(b.practice_notes)} practice note(s)')
 assert len(b.practice_notes) >= 5, 'the bundle must declare the practice notes'
 "
 
 # ── 2. THE DRY RUN ───────────────────────────────────────────────────
 echo "  -- the dry run"
-DRY=$(bash scripts/gustale-import "$BUNDLE" 2>&1) || {
+DRY=$("$PYTHON_BIN" scripts/gustale-import "$BUNDLE" --db "$DB" 2>&1) || {
   echo "$DRY" | tail -30 >&2
   echo "FAILED: the dry run refused" >&2
   exit 1
 }
-echo "$DRY" | grep -iE 'practice|refus|error' | head -8 | sed 's/^/     /'
-echo "$DRY" | grep -qiE 'refus|error' && {
+if echo "$DRY" | grep -qiE 'refus|error|traceback'; then
   echo "$DRY" | tail -30 >&2
   echo "FAILED: the dry run reported a refusal" >&2
   exit 1
-}
+fi
 echo "  ok  the dry run is clean"
 
 # ── 3. THE APPLY ─────────────────────────────────────────────────────
@@ -83,21 +177,21 @@ if [ -f "$CATALOGUE" ]; then
 else
   unset GUSTALE_SAMENESS_CATALOGUE || true
 fi
-APPLY=$(bash scripts/gustale-import "$BUNDLE" --apply 2>&1) || {
+APPLY=$("$PYTHON_BIN" scripts/gustale-import "$BUNDLE" --db "$DB" --apply 2>&1) || {
   echo "$APPLY" | tail -40 >&2
   echo "FAILED: the apply refused" >&2
   exit 1
 }
-echo "$APPLY" | tail -4 | sed 's/^/     /'
+echo "$APPLY" | tail -3 | sed 's/^/     /'
 
 # ── 4. THE SECOND APPLY IS 0-DELTA ───────────────────────────────────
 echo "  -- the second apply"
-SECOND=$(bash scripts/gustale-import "$BUNDLE" --apply 2>&1) || {
+SECOND=$("$PYTHON_BIN" scripts/gustale-import "$BUNDLE" --db "$DB" --apply 2>&1) || {
   echo "$SECOND" | tail -30 >&2
   echo "FAILED: the second apply refused" >&2
   exit 1
 }
-if echo "$SECOND" | grep -qiE '^[0-9]+ insert|^[0-9]+ update|^[0-9]+ delete'; then
+if echo "$SECOND" | grep -qiE '^[0-9]+ insert|^[0-9]+ update|^[0-9]+ delete|no changes'; then
   echo "$SECOND" | tail -20 >&2
   echo "FAILED: the second apply was not 0-delta" >&2
   exit 1

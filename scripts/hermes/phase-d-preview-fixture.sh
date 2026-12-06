@@ -374,68 +374,6 @@ SELECT d.id, 'preparation', 4, 'cooking_technique', 'Guisado',
   '11111111-1111-4111-8111-111111111111', 'the technique comparison section'
 FROM public.dishes d WHERE d.slug = 'tacos-al-pastor';
 
--- ══ SHAKSHUKA -- THE REUSE DISH (§9.6) ══
---
--- It needs the COMPARISON (the eggs set in the sauce against the
--- eggs alongside it) and the TABLE (how it is eaten with bread), and
--- NOTHING else. That is the point: the components are generic, so a
--- dish nobody has modelled gets the modules it needs from the same
--- code.
-INSERT INTO public.dish_practice_notes
-  (dish_id, kind, sequence, dimension, label, what_changes, how_achieved,
-   what_is_perceived, source_id, locator)
-SELECT d.id, 'preparation', 1, 'cooking_technique', 'Eggs set in the sauce',
-  'The eggs are cracked into the sauce and poached in it, so the whites set in the tomato and the yolks sit in the middle of the pan.',
-  'The tomato and pepper stew is reduced until it is thick enough to hold a dent, then the eggs are cracked in and covered.',
-  'The yolk is still liquid in the middle, and it runs into the sauce when the pan is broken up.',
-  '11111111-1111-4111-8111-111111111111', 'the preparation section'
-FROM public.dishes d WHERE d.slug = 'shakshuka';
-
-INSERT INTO public.dish_practice_notes
-  (dish_id, kind, sequence, dimension, label, what_changes, how_achieved,
-   what_is_perceived, source_id, locator)
-SELECT d.id, 'preparation', 2, 'cooking_technique', 'Eggs alongside the sauce',
-  'The eggs are fried or boiled separately and set on the plate beside the sauce, not in it.',
-  'The eggs are cooked apart from the stew and plated alongside it.',
-  'A firmer white and a yolk that is cooked to the diner''s liking, and the sauce kept smooth.',
-  '11111111-1111-4111-8111-111111111111', 'the preparation section'
-FROM public.dishes d WHERE d.slug = 'shakshuka';
-
-INSERT INTO public.dish_practice_notes
-  (dish_id, kind, sequence, label, sensory_text, source_id, locator)
-SELECT d.id, 'sensory', 1, 'The sensory portrait',
-  'Sweet-sour tomato, smoky pepper and heat that arrives late; the eggs are rich and soft against it.',
-  '11111111-1111-4111-8111-111111111111', 'the sensory section'
-FROM public.dishes d WHERE d.slug = 'shakshuka';
-
-INSERT INTO public.dish_practice_notes
-  (dish_id, kind, sequence, label, instruction_text, source_id, locator)
-SELECT d.id, 'at_the_table', 1, 'At the table',
-  'Eat it from the pan: tear off a piece of bread, scoop up some sauce and egg with it, and dip. The sauce is looser than it looks, so the bread is the utensil.',
-  '11111111-1111-4111-8111-111111111111', 'the eating section'
-FROM public.dishes d WHERE d.slug = 'shakshuka';
-
-INSERT INTO public.dish_practice_notes
-  (dish_id, kind, sequence, label, question_text, answer_text, source_id, locator)
-SELECT d.id, 'question', 1, 'Is the egg cooked in the sauce or beside it?',
-  'Are the eggs poached in the sauce, or served alongside it?',
-  'Both exist. The eggs-in-the-sauce version is the one usually meant by shakshuka.',
-  '11111111-1111-4111-8111-111111111111', 'the preparation section'
-FROM public.dishes d WHERE d.slug = 'shakshuka';
-
-INSERT INTO public.dish_practice_notes
-  (dish_id, kind, sequence, context_kind, country, label, difference, source_id, locator)
-SELECT d.id, 'present_day', 1, 'local_tradition', 'Morocco',
-  'In Morocco', 'The eggs are set in the sauce, and the dish is eaten with bread as the utensil.',
-  '11111111-1111-4111-8111-111111111111', 'the present-day section'
-FROM public.dishes d WHERE d.slug = 'shakshuka';
-
-INSERT INTO public.dish_practice_notes
-  (dish_id, kind, sequence, context_kind, country, label, difference, source_id, locator)
-SELECT d.id, 'present_day', 2, 'adoption', 'Israel',
-  'In Israel', 'The dish is served in a small individual pan, and it is eaten at breakfast rather than as a main course.',
-  '11111111-1111-4111-8111-111111111111', 'the present-day section'
-FROM public.dishes d WHERE d.slug = 'shakshuka';
 SQL
 echo "  ok  the practice notes are seeded"
 
