@@ -2605,6 +2605,41 @@ jobs:
             -f scripts/test_atlas_backfill.sql 2>&1 | tee /tmp/atlas_backfill.log
           bash scripts/check-ci-markers.sh "the backfill gate" "ATLAS_COUNT_GUARD" /tmp/atlas_backfill.log
 
+      # ── 0075: the practice notes ─────────────────────────────────────
+      #
+      # `public.dish_practice_notes` is Phase D's ONE table for what a
+      # dish is PREPARED like and how it is EATEN: the regional styles,
+      # the cooking techniques, the vessels, the ordering methods, the
+      # modern adaptations, the sensory notes, the at-the-table context
+      # and the optional studies.
+      #
+      # It is ONE table with a constrained `kind` discriminator rather
+      # than seven tables, and it carries a constrained `dimension` so a
+      # dish can hold TWO comparison axes at once -- bibimbap's dolsot
+      # is a vessel number 1 and its Jeonju style is a regional-style
+      # number 1.
+      #
+      # It is STRICTLY ADDITIVE: a new table, no column added to another
+      # table, no trigger, no row-level security, and no row written.
+      #
+      # It writes NO ledger row (docs/RULES.md Rule 1a). The apply
+      # procedure writes that row, with the file's SHA-256.
+      - name: Create the practice notes
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/0075_dish_practice_notes.sql 2>&1 | tee /tmp/m0075.log
+          bash scripts/check-ci-markers.sh "the practice notes" "DISH_PRACTICE_NOTES_PROOFS" /tmp/m0075.log
+          # The marker check only rejects a NON-ZERO FAILED count, so a
+          # migration whose proofs all SKIPPED would pass it. This
+          # migration always has proofs to run -- it creates the table it
+          # proves -- so a non-zero PASS count is asserted too.
+          if ! grep -qE 'DISH_PRACTICE_NOTES_PROOFS: [1-9][0-9]* passed' /tmp/m0075.log; then
+            echo "::error::the 0075 marker reports no passing proof; the migration was not exercised."
+            grep -E 'DISH_PRACTICE_NOTES_PROOFS' /tmp/m0075.log || true
+            exit 1
+          fi
+
       # The WP-C4 thread fixtures. CI/dev ONLY — never live.
       #
       # The thread-contract tests assert that a thread with no published dish
