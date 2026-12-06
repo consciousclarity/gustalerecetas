@@ -18,6 +18,40 @@ const envSchema = z.object({
   MINIO_BUCKET_PUBLIC: z.string().default("gustale-public"),
   MINIO_BUCKET_PRIVATE: z.string().default("gustale-media"),
 
+  // ===================================================================
+  // THE AI ILLUSTRATION PIPELINE (Phase C)
+  // ===================================================================
+  //
+  // MiniMax `image-01`, used to generate editorial illustrations of a
+  // dish's preparation.
+  //
+  // The key is OPTIONAL, and that is deliberate. The API must start, and
+  // every non-illustration route must work, on a machine that has no
+  // MiniMax key at all -- the illustration feature is one feature, and a
+  // missing key must not take the site down.
+  //
+  // So the key is read where it is used, and a missing key becomes a
+  // CLEAN error the editor can read, rather than a crash at boot. The
+  // admin route that generates an illustration is the only thing that
+  // ever looks at it.
+  //
+  // It is SERVER-SIDE ONLY. It is never sent to the browser, never
+  // echoed in a response, and never written to the database.
+  MINIMAX_API_KEY: z.string().optional(),
+
+  // Whether the illustration pipeline may call a REAL provider.
+  //
+  // It defaults to FALSE, so a developer machine -- and CI -- can never
+  // spend money by accident. The CI suite mocks the transport entirely,
+  // and this flag is the second lock on the same door: even if a test
+  // reached the real adapter, it would refuse.
+  //
+  // It is set to TRUE only where a real generation is intended.
+  MINIMAX_LIVE_GENERATION: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+
   // Better-auth
   // Production: https://gustale.com. Dev: http://localhost:4000. Must NOT have a trailing slash.
   BETTER_AUTH_URL: z.string().url().default("http://localhost:4000"),

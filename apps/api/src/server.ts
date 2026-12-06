@@ -17,6 +17,7 @@ import betterAuthPlugin from "./plugins/auth.js";
 import authContextPlugin from "./plugins/auth-context.js";
 import { registerA2UIRoutes } from "./routes/a2ui.js";
 import { registerAdminDishRoutes } from "./routes/admin-dishes.js";
+import { registerAdminIllustrationRoutes } from "./routes/admin-illustrations.js";
 import { registerAtlasRoutes } from "./routes/atlas.js";
 import { registerAtlasConnectionsRoute } from "./routes/atlas-connections.js";
 import { registerAtlasCountRoutes } from "./routes/atlas-counts.js";
@@ -147,6 +148,10 @@ export async function buildServer(): Promise<FastifyInstance> {
   registerTaxonomyFamilyRoutes(app);
   registerTranslationReviewRoutes(app);
   registerAdminDishRoutes(app);
+  // The AI ILLUSTRATION PIPELINE (Phase C). Admin-only: a contributor
+  // cannot generate, approve, reject, roll back or annotate an
+  // illustration. None of it is on a reader's path.
+  await app.register(registerAdminIllustrationRoutes);
   registerTaxonomyRoutes(app);
   registerLineageRoutes(app);
   await app.register(registerIngredientRoutes);

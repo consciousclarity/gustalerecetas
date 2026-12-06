@@ -230,6 +230,21 @@ export interface DepthAnatomyMedia {
   credit: string | null;
   /** The licence it is under. */
   license: string | null;
+  /**
+   * THE AI-ILLUSTRATION PROVENANCE.
+   *
+   * Present ONLY when the picture is an AI-generated illustration. It
+   * is ABSENT -- not null -- for a hand-authored drawing or a
+   * photograph, so the web side tests for its presence rather than for
+   * a flag.
+   */
+  aiIllustration?: {
+    provider: string | null;
+    model: string | null;
+    generatedAt: string | null;
+    /** The plain-language scope sentence. */
+    scopeCaption: string | null;
+  };
 }
 
 /** The anatomy section: the drawing and its numbered parts. */

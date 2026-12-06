@@ -1,5 +1,6 @@
 ---
 import { AdminDishEditorLoader } from "../../../components/admin/AdminDishEditorLoader";
+import { AdminIllustrationEditor } from "../../../components/admin/AdminIllustrationEditor";
 /**
  * /admin/dishes/[slug] — Admin dish editor (Phase 4 — Admin Dish Editor redo)
  *
@@ -110,5 +111,22 @@ const dishSlug =
 >
   <div style="max-width: 880px;">
     <AdminDishEditorLoader client:load slug={dishSlug} apiBase="" />
+  </div>
+
+  <!--
+    THE AI ILLUSTRATION PANEL (Phase C).
+
+    It is a SEPARATE island from the dish editor, and it is loaded on
+    its own. The two do different things: the dish editor is about the
+    record's text, and the illustration panel is about a picture and the
+    markers on it. Loading them together would put one failure (a
+    failed illustration fetch) in the middle of the text editor.
+
+    It fetches in the BROWSER, for the same reason the dish editor
+    does: this is a static build with no server-side session, and the
+    admin cookie exists only in the browser.
+  -->
+  <div style="max-width: 880px; margin-top: 2rem;">
+    <AdminIllustrationEditor client:load slug={dishSlug} />
   </div>
 </AdminLayout>

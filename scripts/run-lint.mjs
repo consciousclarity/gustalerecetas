@@ -62,6 +62,30 @@ try {
 // The floor: biome must have examined at least this many files.
 const MIN_FILES = 1;
 
+// ── THE BUFFER ──────────────────────────────────────────────────────────
+//
+// `spawnSync`'s DEFAULT maxBuffer is 1 MiB. Biome writes its whole
+// report to STDERR, and the report grows with the tree: this repo's
+// lint output is already ~860 KB, and every parked warning adds to it.
+//
+// When the output crosses 1 MiB, `spawnSync` does not fail loudly.
+// It SIGTERMs the child, `result.stdout` comes back EMPTY, and the
+// wrapper's own assertion fires:
+//
+//     ::error::the lint produced no file count -- it did not run, or
+//     it failed before it started.
+//
+// which reads like "the lint gate is broken" when the truth is "the
+// lint PASSED and its report did not fit in the pipe". It is the
+// worst possible failure mode for a gate: it reports a broken gate
+// instead of a clean tree.
+//
+// So the buffer is raised well past the current output (which is
+// ~978 KB) with room for the tree to grow for a long while. 64 MiB
+// costs nothing -- it is a ceiling, not an allocation -- and it makes
+// the gate's failure message mean what it says again.
+const LINT_MAX_BUFFER = 64 * 1024 * 1024;
+
 console.log("=== the lint ===");
 
 // The paths to check. The default is the whole tree; the test hook
@@ -81,7 +105,7 @@ if (biomeBin) {
       "--no-errors-on-unmatched",
       ...targets,
     ],
-    { cwd: lintCwd, encoding: "utf8" },
+    { cwd: lintCwd, encoding: "utf8", maxBuffer: LINT_MAX_BUFFER },
   );
 } else {
   console.error(
