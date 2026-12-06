@@ -135,6 +135,31 @@ run_pg <<'SQL' >/tmp/build_importer_dish.log 2>&1 || { echo "  FAILED: the pilot
 \set pilot_slug 'chongqing-hot-pot'
 \set pilot_name 'Chongqing hot pot'
 
+-- THE SEEDED ROW IS REPLACED, NOT DUPLICATED.
+--
+-- The CI build seeds the pilot dish too -- `seed-chongqing-journey.sql`
+-- creates it with the CI's own id. So by the time this script runs,
+-- the SLUG is already taken, by a row with a different id.
+--
+-- A plain INSERT would then violate `dishes_slug_unique` (the
+-- `ON CONFLICT (id)` does not cover a slug conflict), and the build
+-- would stop. And simply skipping the insert would be worse: the
+-- pilot migrations hard-code the LIVE id, so the fixture has to carry
+-- that id or they would write to a dish that does not exist.
+--
+-- So the seeded row goes, and the live-id row takes its place. The
+-- seeded row's own rows go with it -- they are the CI fixture's
+-- journey beat, which the importer test does not use, and the pilot
+-- migrations write their own.
+--
+-- The FK is immediate, so the dependents are removed BEFORE the dish.
+DELETE FROM dish_journey_beats WHERE dish_id IN (
+  SELECT id FROM dishes WHERE slug = :'pilot_slug' AND id <> :'pilot_id'
+);
+DELETE FROM dishes
+ WHERE slug = :'pilot_slug'
+   AND id <> :'pilot_id';
+
 INSERT INTO dishes (
   id, slug, canonical_name, status, origin_geo_id, created_at, updated_at
 )
@@ -186,6 +211,21 @@ step "the bundle ledger (0073)"
 run_pg -f - < db/migrations/0073_bundles_applied_ledger.sql > /tmp/build_importer_0073.log 2>&1 \
   || { echo "  FAILED: 0073"; log /tmp/build_importer_0073.log; fail=1; }
 grep -E 'BUNDLES_APPLIED_PROOFS' /tmp/build_importer_0073.log | tail -1 || true
+
+# THE PRACTICE NOTES (0075).
+#
+# Phase D's importer writes the practice notes, and it refuses to
+# guess: if the table is not there, the apply is REFUSED rather than
+# half-done. So the importer's own test database has to have the
+# table, or every importer proof would be measuring the refusal
+# instead of the apply.
+#
+# The migration is strictly additive -- one table, no rows -- so it
+# cannot change what the earlier proofs see.
+step "the practice notes (0075)"
+run_pg -f - < db/migrations/0075_dish_practice_notes.sql > /tmp/build_importer_0075.log 2>&1 \
+  || { echo "  FAILED: 0075"; log /tmp/build_importer_0075.log; fail=1; }
+grep -E 'DISH_PRACTICE_NOTES_PROOFS' /tmp/build_importer_0075.log | tail -1 || true
 
 #
 # The dish's `content_type` is NOT changed. On live the pilot's dish

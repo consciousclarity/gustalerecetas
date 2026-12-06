@@ -152,6 +152,42 @@ a66bf7aeae756e6bf5e26bc4335b7a328474830c2cf8cd9d0536f01ea9ca372c  dish_journey_b
 0391f7146da31e0d0c63272c0ef05746d314576282b16bc268bf809bd797bfa0  dish_anatomy_parts +0
 0391f7146da31e0d0c63272c0ef05746d314576282b16bc268bf809bd797bfa0  dish_venues +0
 
+# ── 0075_dish_practice_notes.sql ─────────────────────────────────────────
+#
+# The Phase D table: the dish's preparations, its sensory portrait, its
+# "at the table" instructions, its kitchen questions, its present-day
+# contexts and its optional interactive study.
+#
+# It CREATES a table and touches no existing one. So the only table it
+# may change count on is the table it creates, and the delta is +0: the
+# table must EXIST after the apply and hold no rows, because the
+# migration writes none.
+#
+# The count was MEASURED, not guessed: the migration was applied to a
+# copy of live on the dedicated test Postgres and the counts were read
+# before and after. Every existing table was unchanged.
+6e91f0b96fdd667eea281928a9a2c766571b1bb11ae7ce3b6dd9b4ad8fb97821  dish_practice_notes +0
+
+# The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
+#
+# This bundle is NOT published to live. It is bound here because the
+# importer refuses a bundle whose bytes are not bound, and because a
+# rehearsal has to go through the SAME entry point an editor uses.
+#
+# THE DELTAS ARE THE BUNDLE'S, MEASURED ON A SCRATCH DATABASE:
+# one culture item, seven practice notes, one source, and nothing
+# else. The bundle writes no venue, no lineage, no ingredient and no
+# journey beat, so it declares none -- a binding that named tables the
+# bundle does not touch would be a wider permission than the bytes
+# need.
+#
+# `scripts/rehearse-shakshuka.sh` re-stamps the digest each time the
+# bundle's bytes change, so the binding always names the bytes that
+# exist.
+bundle:c95c7e94e7af7a3ef52ccc0774be7522d1e8e16fcb885c52d2706609867216a8  dish_culture_items  +1  +0  +0
+bundle:c95c7e94e7af7a3ef52ccc0774be7522d1e8e16fcb885c52d2706609867216a8  dish_practice_notes  +7  +0  +0
+bundle:c95c7e94e7af7a3ef52ccc0774be7522d1e8e16fcb885c52d2706609867216a8  sources  +1  +0  +0
+
 # The Chongqing hot pot bundle -- the canonical bundle for the pilot
 # dish, and the first bundle to be applied through `scripts/gustale-import`.
 #

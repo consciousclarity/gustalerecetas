@@ -1137,6 +1137,23 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // THE ALWAYS-PRESENT PRACTICE SECTION.
+  //
+  // The API returns `practice: { notes: [...] }` on EVERY depth
+  // response -- empty on a database that has not run migration 0075,
+  // but PRESENT. The mock serves a captured snapshot, and a capture
+  // taken before Phase D has no practice section at all.
+  //
+  // So the mock adds it, the way the API does. That keeps the mock's
+  // contract identical to the API's, so a web change that assumes the
+  // section is present is exercised by the mock build rather than
+  // only by the live API.
+  const withPracticeSection = (body) => {
+    if (!body || typeof body !== "object") return body;
+    if (body.practice && typeof body.practice === "object") return body;
+    return { ...body, practice: { notes: [] } };
+  };
+
   // GET /api/dishes/:slug/depth — the five depth sections.
   //
   // culture, venues, the name trail, the stories and the anatomy. The
@@ -1160,7 +1177,7 @@ const server = http.createServer((req, res) => {
       return;
     }
     res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify(body));
+    res.end(JSON.stringify(withPracticeSection(body)));
     return;
   }
 

@@ -32,6 +32,7 @@ So an edit is an UPDATE, and the diff says which columns changed.
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from bundle_diff import (
@@ -155,6 +156,18 @@ def write_rows(bundle: Any, conn: Any, diff: Diff) -> None:
     _write_journey_movements(
         bundle, conn, diff, dish_id, _column_types(conn, "dish_journey_movements")
     )
+    # PHASE D. The practice notes -- the dish's preparations, its
+    # sensory portrait, its at-the-table instructions, its questions,
+    # its present-day contexts and its optional study.
+    #
+    # It is guarded by the same `if bundle.practice_notes:` the diff
+    # used, so a bundle with no practice note writes nothing at all --
+    # which is what keeps every existing bundle 0-delta idempotent.
+    if bundle.practice_notes:
+        _write_practice_notes(
+            bundle, conn, diff, dish_id,
+            _column_types(conn, "dish_practice_notes"),
+        )
 
 
 def _changes_for(diff: Diff, table: str, action: str) -> list:
@@ -923,6 +936,156 @@ def _write_journey_beats(
             types,
             where=f"id = '{bundle.beat_id(beat.key)}'::uuid",
         )
+
+
+def _write_practice_notes(
+    bundle: Any, conn: Any, diff: Diff, dish_id: str, types: dict[str, str]
+) -> None:
+    """PHASE D -- the bundle's practice notes.
+
+    The note's id is DERIVED from its key, so the insert is safe to
+    retry and a second apply is a no-op rather than a duplicate.
+
+    `sequence` is the note's POSITION WITHIN ITS OWN KIND, and the
+    database's unique constraint is (dish_id, kind, sequence). So two
+    notes of DIFFERENT kinds may both be number 1 -- the comparison is
+    ordered within its dimension, and the contexts are ordered among
+    themselves -- and the constraint is per KIND.
+
+    That makes the re-ordering problem slightly different from the
+    journey beats': there, the constraint is (dish_id, sequence) and
+    every beat shares one sequence space. Here, each kind has its own.
+
+    So the notes are written in TWO PHASES, exactly like the beats:
+    first every note that changes its sequence is moved OUT of the
+    way, to a slot above the current maximum FOR ITS KIND, and only
+    then are the new sequences set. The moves are applied in
+    DESCENDING order of the current slot, so a note is never moved
+    into a slot another note is still holding.
+    """
+    by_key = {n.key: n for n in bundle.practice_notes}
+    if not by_key:
+        return
+
+    def _note_row(note: Any) -> dict[str, Any]:
+        src = bundle.source_by_key(note.source) if note.source else None
+        return {
+            "id": note.derived_id(bundle.dish_slug),
+            "dish_id": dish_id,
+            "kind": note.kind,
+            "sequence": note.sequence,
+            "dimension": note.dimension,
+            "label": note.label,
+            "label_local": note.label_local,
+            "what_changes": note.what_changes,
+            "how_achieved": note.how_achieved,
+            "what_is_perceived": note.what_is_perceived,
+            "sensory_text": note.sensory_text,
+            "instruction_text": note.instruction_text,
+            "question_text": note.question_text,
+            "answer_text": note.answer_text,
+            "country": note.country,
+            "region": note.region,
+            "context_kind": note.context_kind,
+            "difference": note.difference,
+            "study_kind": note.study_kind,
+            "study_payload": json.dumps(note.study_payload or {}),
+            "media_id": None,
+            "scope_caption": note.scope_caption,
+            "alt_text": note.alt_text,
+            "source_id": src.id if src else note.source,
+            "locator": note.locator,
+            "scope_note": note.scope_note,
+        }
+
+    # ── phase one: free the slots ──────────────────────────────────
+    #
+    # Every note that changes its sequence is first moved to a
+    # sequence number no other row of ITS KIND holds. The slot is
+    # chosen from a range ABOVE the current maximum for that kind, so
+    # it cannot collide with a note that has not been moved yet, and
+    # it is always >= 1 so the CHECK holds.
+    moved: list[tuple[Any, int, str, int]] = []
+    for change in _changes_for(diff, "dish_practice_notes", "update"):
+        note = by_key.get(change.bundle_key)
+        if note is None:
+            continue
+        if "sequence" not in change.changed_columns:
+            continue
+        current = _current_note_sequence(
+            conn, note, dish_id, bundle.dish_slug
+        )
+        if current is None:
+            continue
+        moved.append((note, current, note.kind, note.sequence))
+
+    # The free slot for each kind starts above that kind's maximum.
+    free_by_kind: dict[str, int] = {}
+    for note, current, kind, _new in moved:
+        if kind not in free_by_kind:
+            free_by_kind[kind] = _max_note_sequence(conn, dish_id, kind) + 1
+
+    # The moves are applied in DESCENDING order of the current slot, so
+    # a note is never moved into a slot another note is still holding.
+    for note, current, kind, _new in sorted(moved, key=lambda t: (-t[1], t[2])):
+        conn.execute(
+            "UPDATE public.dish_practice_notes SET sequence = %s WHERE id = %s",
+            [free_by_kind[kind], note.derived_id(bundle.dish_slug)],
+        )
+        free_by_kind[kind] += 1
+
+    # ── phase two: write the notes ─────────────────────────────────
+    inserts = _changes_for(diff, "dish_practice_notes", "insert")
+    updates = _changes_for(diff, "dish_practice_notes", "update")
+
+    for change in inserts:
+        note = by_key.get(change.bundle_key)
+        if note is None:
+            continue
+        cols = _note_row(note)
+        _insert_row(conn, "dish_practice_notes", cols, types, conflict="(id)")
+
+    # The updates are applied in ASCENDING order of the new sequence, so
+    # the slot a note wants is always free by the time it is written.
+    ordered_updates = []
+    for change in updates:
+        note = by_key.get(change.bundle_key)
+        if note is None:
+            continue
+        ordered_updates.append((note.sequence, change, note))
+    for _sequence, change, note in sorted(ordered_updates, key=lambda t: t[0]):
+        managed = _note_row(note)
+        managed.pop("id", None)
+        managed.pop("dish_id", None)
+        _update_row(
+            conn,
+            "dish_practice_notes",
+            managed,
+            types,
+            where=f"id = '{note.derived_id(bundle.dish_slug)}'::uuid",
+        )
+
+
+def _current_note_sequence(
+    conn: Any, note: Any, dish_id: str, dish_slug: str
+) -> int | None:
+    """The note's CURRENT sequence in the database, if it is there."""
+    rows = conn.query(
+        "SELECT sequence FROM public.dish_practice_notes "
+        "WHERE id = %s AND dish_id = %s",
+        [note.derived_id(dish_slug), dish_id],
+    )
+    return int(rows[0]["sequence"]) if rows else None
+
+
+def _max_note_sequence(conn: Any, dish_id: str, kind: str) -> int:
+    """The highest sequence a note of THIS KIND currently holds."""
+    rows = conn.query(
+        "SELECT COALESCE(MAX(sequence), 0) AS m FROM public.dish_practice_notes "
+        "WHERE dish_id = %s AND kind = %s",
+        [dish_id, kind],
+    )
+    return int(rows[0]["m"]) if rows else 0
 
 
 def _sequence_of(beat: Any, bundle: Any) -> int:

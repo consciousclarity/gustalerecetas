@@ -2876,12 +2876,27 @@ h4 {
   background: var(--paper-2, #f1ece4);
   color: var(--ink, #211c16);
 }
+/* THE COUNTRY CODE.
+ *
+ * It was faded with `opacity: 0.6`, which blends the ink towards the
+ * paper behind it. That measured a contrast ratio of 4.236 against the
+ * cover's paper -- just under the 4.5 that WCAG AA requires for text
+ * this small -- so every dish WITHOUT a photograph failed axe on this
+ * one line, at every width.
+ *
+ * The fade is now an explicit colour instead: `var(--sub)` on the
+ * cover's paper measures 5.222, and it stays a colour rather than a
+ * blend, so a change to the paper behind it cannot silently change
+ * the contrast.
+ *
+ * The sibling `.dish-cover__place` already used 0.75 for the same
+ * reason, and it was never a violation. */
 .dish-cover__code {
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  opacity: 0.6;
+  color: var(--sub);
 }
 .dish-cover__place {
   font-family: var(--mono);

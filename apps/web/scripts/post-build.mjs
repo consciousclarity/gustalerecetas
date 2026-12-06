@@ -388,21 +388,49 @@ if (keepPreview) {
     // Not there. The normal case for a build without the fixtures.
   }
 
-  // Some Astro configurations copy a public/ directory's contents to
-  // the dist root, so check for a stray copy of the fixture image.
+  // A STRAY fixture, anywhere in the dist tree.
   //
-  // The SAME `stat`-then-`rm` shape as above, for the same reason:
-  // rm() with force:true succeeds silently on a path that is not
-  // there, so removing it without looking first would set the flag
-  // and make the log claim a removal that never happened.
-  for (const rel of ["preview/field-guide/bibimbap-preview/anatomy.jpg"]) {
-    const stray = join(DIST, rel);
+  // Astro copies `public/` into the dist root, so a file under
+  // `public/preview/` lands in `dist/preview/` and is removed with the
+  // directory above. But a build can also copy a fixture somewhere
+  // ELSE -- a public/ subdirectory mounted at a path, a plugin that
+  // writes into dist/, a stray left by an earlier build -- and then the
+  // fixture ships to production.
+  //
+  // The stray set is found by SCANNING for a directory named
+  // `preview`, not by listing file names. A hardcoded list is a list
+  // that goes stale: every fixture added later is a fixture that could
+  // be published because nobody remembered to add its name. And the
+  // old list was DEAD CODE in the common case anyway -- it named a
+  // path under `dist/preview/`, which the removal above had already
+  // taken.
+  //
+  // The scan is shallow (the dist tree is wide, not deep) and skips
+  // the directories the build itself owns, so it cannot walk into a
+  // 16,000-page dist.
+  const scanRoots = [DIST];
+  for (const sub of ["media", "assets", "_astro"]) {
+    scanRoots.push(join(DIST, sub));
+  }
+  for (const root of scanRoots) {
+    let entries;
     try {
-      await stat(stray);
-      await rm(stray, { force: true });
-      previewRemoved = true;
+      entries = await readdir(root, { withFileTypes: true });
     } catch {
       // Not there. Fine.
+      continue;
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory() || entry.name !== "preview") continue;
+      const stray = join(root, entry.name);
+      try {
+        await stat(stray);
+        await rm(stray, { recursive: true, force: true });
+        previewRemoved = true;
+        console.log(`[post-build] removed a stray preview fixture: ${stray}`);
+      } catch {
+        // Not there. Fine.
+      }
     }
   }
 

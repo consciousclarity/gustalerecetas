@@ -780,6 +780,243 @@ export const bundleJourneyMovementSchema = z
  * change when the content does. The slug is mutable, so the key is
  * not derived from it.
  */
+/**
+ * PHASE D -- THE PRACTICE NOTES.
+ *
+ * What the dish is PREPARED like, what it tastes like, what you do AT
+ * THE TABLE, what you ASK a kitchen, and where it sits in the world
+ * today.
+ *
+ * ONE SECTION, SEVEN KINDS. The content is heterogeneous but has one
+ * shape: a named thing, what it changes, how the cook achieves it, what
+ * the diner perceives, and where it is evidenced. That is true of a
+ * regional style, of a vessel, of an ordering method and of a
+ * present-day context alike -- so it is one keyed list with a `kind`
+ * discriminator, the same pattern `journey_beats` uses.
+ *
+ * THE COMPARISON'S HONESTY RULE. The blueprint's own rule is that "a
+ * comparison earns its place if at least two documented examples
+ * differ on a named dimension". So a `preparation` note MUST carry a
+ * `dimension` and MUST say what changes -- and the reader renders the
+ * comparison only when two notes share one dimension. A comparison of
+ * two forms that differ in nothing is a list of facts pretending to be
+ * a comparison, and this schema refuses to author one.
+ *
+ * THE OPTIONAL STUDY. A study is used "only if a reader can learn
+ * something by operating it", so it carries its own payload and the
+ * component refuses to render a study whose payload does not have the
+ * shape its kind needs.
+ */
+export const bundlePracticeNoteSchema = z
+  .object({
+    /**
+     * The note's stable identity. The importer keys on it, so a note
+     * keeps its row when the bundle is re-imported.
+     */
+    key: z
+      .string()
+      .min(1)
+      .regex(
+        /^[a-z0-9][a-z0-9-]*$/,
+        "a practice note key is lower-case letters, digits and dashes",
+      ),
+    /**
+     * WHICH KIND OF NOTE THIS IS.
+     */
+    kind: z.enum([
+      "preparation",
+      "sensory",
+      "at_the_table",
+      "question",
+      "present_day",
+      "study",
+      "component_link",
+    ]),
+    /**
+     * The order among notes of the SAME kind.
+     */
+    sequence: z.number().int().positive().default(1),
+    /**
+     * THE COMPARISON AXIS. Required for `preparation`.
+     */
+    dimension: z
+      .enum([
+        "regional_style",
+        "cooking_technique",
+        "vessel",
+        "ordering_method",
+        "modern_adaptation",
+        "component_dish",
+        "related_use",
+      ])
+      .optional(),
+    /**
+     * The note's own name.
+     */
+    label: z.string().min(1),
+    /**
+     * The name as the local language writes it, when it differs.
+     */
+    label_local: z.string().min(1).optional(),
+    /**
+     * WHAT CHANGES: the concrete difference, in the reader's terms.
+     */
+    what_changes: z.string().min(1).optional(),
+    /**
+     * HOW THE COOK ACHIEVES IT.
+     */
+    how_achieved: z.string().min(1).optional(),
+    /**
+     * WHAT THE DINER PERCEIVES.
+     */
+    what_is_perceived: z.string().min(1).optional(),
+    /**
+     * THE SENSORY PORTRAIT (kind='sensory').
+     */
+    sensory_text: z.string().min(1).optional(),
+    /**
+     * THE "AT THE TABLE" INSTRUCTIONS (kind='at_the_table').
+     */
+    instruction_text: z.string().min(1).optional(),
+    /**
+     * A PRACTICAL QUESTION FOR A KITCHEN (kind='question').
+     */
+    question_text: z.string().min(1).optional(),
+    /**
+     * What the question establishes, or the answer.
+     */
+    answer_text: z.string().min(1).optional(),
+    /**
+     * PRESENT-DAY CONTEXT (kind='present_day').
+     */
+    country: z.string().min(1).optional(),
+    region: z.string().min(1).optional(),
+    /**
+     * HOW FAR THIS CONTEXT IS FROM THE LOCAL TRADITION.
+     */
+    context_kind: z
+      .enum([
+        "local_tradition",
+        "adoption",
+        "documented_reception",
+        "individual_interpretation",
+      ])
+      .optional(),
+    /**
+     * What actually differs, for THIS context.
+     */
+    difference: z.string().min(1).optional(),
+    /**
+     * AN OPTIONAL INTERACTIVE STUDY (kind='study').
+     */
+    study_kind: z
+      .enum([
+        "before_after_preservation",
+        "first_bite_chooser",
+        "ordering_guide",
+      ])
+      .optional(),
+    /**
+     * The study's own payload: the options, the steps, the answers.
+     */
+    study_payload: z.record(z.string(), z.unknown()).default({}),
+    /**
+     * THE OPTIONAL IMAGE FOR THIS NOTE, with its own scope and
+     * provenance. It is NOT the dish's main illustration.
+     */
+    media_key: z.string().min(1).optional(),
+    /**
+     * The plain-language scope sentence for THIS image.
+     */
+    scope_caption: z.string().min(1).optional(),
+    /**
+     * This image's own alt text.
+     */
+    alt_text: z.string().min(1).optional(),
+    /**
+     * The source key this note rests on.
+     */
+    source: z.string().min(1).optional(),
+    /**
+     * WHERE in the source. A claim with no locator is a rumour.
+     */
+    locator: locatorSchema.optional(),
+    /**
+     * What the source does NOT establish.
+     */
+    scope_note: z.string().min(1).optional(),
+  })
+  .strict()
+  .superRefine((n, ctx) => {
+    // A COMPARISON HAS A DIMENSION. Without one it cannot be compared.
+    if (n.kind === "preparation" && !n.dimension) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["dimension"],
+        message:
+          "a preparation note must name the dimension it differs on -- a comparison with no axis is a list of facts",
+      });
+    }
+    // A COMPARISON SAYS WHAT CHANGES.
+    if (n.kind === "preparation" && !n.what_changes) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["what_changes"],
+        message:
+          "a preparation note must say what changes -- that is the whole point of the module",
+      });
+    }
+    // A PRESENT-DAY CONTEXT HAS A KIND AND A PLACE.
+    if (n.kind === "present_day" && !n.context_kind) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["context_kind"],
+        message:
+          "a present-day context must say how far it is from the local tradition",
+      });
+    }
+    if (n.kind === "present_day" && !n.country && !n.region) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["country"],
+        message:
+          "a present-day context must have a place -- a context with no place is a generalisation",
+      });
+    }
+    // A STUDY HAS A KIND.
+    if (n.kind === "study" && !n.study_kind) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["study_kind"],
+        message: "a study must name the kind of study it is",
+      });
+    }
+    // A QUESTION IS A QUESTION.
+    if (n.kind === "question" && !n.question_text) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["question_text"],
+        message: "a question note must carry the question",
+      });
+    }
+    // A SENSORY NOTE SAYS SOMETHING.
+    if (n.kind === "sensory" && !n.sensory_text) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["sensory_text"],
+        message: "a sensory note must carry the portrait",
+      });
+    }
+    // AN AT-THE-TABLE NOTE INSTRUCTS.
+    if (n.kind === "at_the_table" && !n.instruction_text) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["instruction_text"],
+        message: "an at-the-table note must carry the instruction",
+      });
+    }
+  });
+
 export const depthBundleSchema = z
   .object({
     /**
@@ -844,6 +1081,17 @@ export const depthBundleSchema = z
      * The dish's journey movements.
      */
     journey_movements: z.array(bundleJourneyMovementSchema).default([]),
+    /**
+     * PHASE D. The dish's preparations, its sensory portrait, its "at
+     * the table" instructions, its kitchen questions, its present-day
+     * contexts and its optional interactive study.
+     *
+     * It DEFAULTS TO EMPTY, which is what keeps every existing bundle
+     * 0-delta idempotent: a bundle that declares no practice note
+     * produces no diff for the table, because the diff is computed
+     * from the bundle's own keys.
+     */
+    practice_notes: z.array(bundlePracticeNoteSchema).default([]),
   })
   .strict()
   // At least one row, or the bundle declares nothing and its apply is
@@ -856,7 +1104,8 @@ export const depthBundleSchema = z
       b.ingredients.length > 0 ||
       b.ingredient_categories.length > 0 ||
       b.journey_beats.length > 0 ||
-      b.journey_movements.length > 0,
+      b.journey_movements.length > 0 ||
+      b.practice_notes.length > 0,
     {
       message: "a bundle declares at least one row",
     },
@@ -890,6 +1139,34 @@ export const depthBundleSchema = z
       new Set(b.ingredient_categories.map((c) => c.key)).size ===
       b.ingredient_categories.length,
     { message: "the ingredient category keys are not unique" },
+  )
+  .refine(
+    (b) =>
+      new Set(b.practice_notes.map((n) => n.key)).size ===
+      b.practice_notes.length,
+    { message: "the practice note keys are not unique" },
+  )
+  // The (kind, dimension, sequence) triple orders the notes and is
+  // unique in the database. Two notes claiming the same place have no
+  // defined order, so the bundle refuses to declare them.
+  //
+  // THE DIMENSION IS PART OF THE PLACE because the comparison orders
+  // the notes WITHIN a dimension. A dish may hold a vessel number 1
+  // AND a regional-style number 1 at the same time -- bibimbap does
+  // exactly that -- so a place of (kind, sequence) would refuse two
+  // notes that are perfectly distinct, and the comparison would be
+  // impossible to author.
+  .refine(
+    (b) =>
+      new Set(
+        b.practice_notes.map(
+          (n) => `${n.kind}:${n.dimension ?? ""}:${n.sequence}`,
+        ),
+      ).size === b.practice_notes.length,
+    {
+      message:
+        "two practice notes claim the same place in the same kind on the same dimension",
+    },
   )
   .refine(
     (b) =>

@@ -1,0 +1,141 @@
+# ── shakshuka ───────────────────────────────────────────────────────
+#
+# THE REUSE ACCEPTANCE TEST (§9.6).
+#
+# "Choose one previously unmodelled dish from the actual Atlas. Have
+# an editor add that dish using the documented workflow without
+# editing page components or adding a slug-specific branch."
+#
+# SHAKSHUKA is in the Atlas, and no Field Guide has modelled it. This
+# file is the whole of the authoring: a depth bundle, in the SAME
+# format as the other five, using the SAME components.
+#
+# There is no slug branch anywhere. There is no component edit. The
+# practice notes below are read by the shared `DishPractice`
+# component, which knows nothing about shakshuka and never will.
+#
+# WHY SHAKSHUKA IS THE RIGHT CHOICE
+# ---------------------------------
+# It is a dish with no journey history worth a dated map, so it does
+# NOT need the journey module. It has no culture items to deepen yet.
+# What it DOES have is a real preparation axis -- the eggs set in the
+# sauce against the eggs served alongside -- and a real "at the table"
+# story, because the dish is eaten with bread.
+#
+# So it exercises EXACTLY the modules it needs, and the ones it does
+# not need are simply absent. That is the test: a component that
+# renders a module the dish has no content for would show an empty
+# heading, and an empty heading is a promise the dish does not keep.
+#
+# The sources are declared once here, and every claim carries one
+# source and the exact passage it comes from.
+
+format_version: 1
+bundle_key: shakshuka.depth
+dish:
+  slug: shakshuka
+  name: Shakshuka
+
+sources:
+  - key: s01-shakshuka-field-guide
+    id: f8897d29-55a3-581b-880d-5a193fb8a194
+    source_type: web
+    title: "The Field Guide reference pack: preparation and practice — shakshuka"
+    url: "https://gustale.com/dishes/shakshuka"
+    language: en
+    citation_text: "[s01-shakshuka-field-guide] The Field Guide reference pack: preparation and practice — shakshuka"
+    source_class: S2
+
+# The dish needs at least one row for the bundle to be a bundle. The
+# culture item below is the only thing the dish has in the Atlas
+# today: how it is served.
+culture_items:
+  - key: ci-shakshuka-served-in-pan
+    kind: serving
+    label: "The dish is served in the pan it was cooked in, and the bread is the utensil."
+    place_label: "North Africa and the Middle East"
+    source: s01-shakshuka-field-guide
+    locator: "the serving section"
+    confidence: documented
+    source_language: en
+
+# ── THE PRACTICE NOTES ──────────────────────────────────────────────
+#
+# PHASE D. The comparison, the sensory portrait, the table, the
+# question and the present-day contexts.
+#
+# The comparison's two notes share ONE axis -- cooking technique --
+# and both say what changes. That is what earns it the place of a
+# comparison rather than a list.
+practice_notes:
+  # ── THE COMPARISON ───────────────────────────────────────────────
+  - key: p-eggs-in-sauce
+    kind: preparation
+    dimension: cooking_technique
+    sequence: 1
+    label: "Eggs set in the sauce"
+    what_changes: "The eggs are cracked into the sauce and poached in it, so the whites set in the tomato and the yolks sit in the middle of the pan."
+    how_achieved: "The tomato and pepper stew is reduced until it is thick enough to hold a dent, then the eggs are cracked in and the pan is covered."
+    what_is_perceived: "The yolk is still liquid in the middle, and it runs into the sauce when the pan is broken up."
+    source: s01-shakshuka-field-guide
+    locator: "the preparation section"
+
+  - key: p-eggs-alongside
+    kind: preparation
+    dimension: cooking_technique
+    sequence: 2
+    label: "Eggs served alongside"
+    what_changes: "The eggs are cooked separately and set on the plate beside the sauce, not in it."
+    how_achieved: "The eggs are fried or boiled apart from the stew and plated alongside it."
+    what_is_perceived: "A firmer white and a yolk cooked to the diner's liking, and the sauce left smooth."
+    source: s01-shakshuka-field-guide
+    locator: "the preparation section"
+
+  # ── THE SENSORY PORTRAIT ─────────────────────────────────────────
+  - key: s-portrait
+    kind: sensory
+    sequence: 1
+    label: "The sensory portrait"
+    sensory_text: "Sweet-sour tomato, smoky pepper, and heat that arrives late. The eggs are rich and soft against it."
+    source: s01-shakshuka-field-guide
+    locator: "the sensory section"
+
+  # ── AT THE TABLE ─────────────────────────────────────────────────
+  - key: t-eat
+    kind: at_the_table
+    sequence: 1
+    label: "At the table"
+    instruction_text: "Eat it from the pan. Tear off a piece of bread, scoop up some sauce and egg with it, and dip. The sauce is looser than it looks, so the bread is the utensil."
+    source: s01-shakshuka-field-guide
+    locator: "the eating section"
+
+  # ── THE QUESTION ─────────────────────────────────────────────────
+  - key: q-eggs
+    kind: question
+    sequence: 1
+    label: "Are the eggs cooked in the sauce or beside it?"
+    question_text: "Are the eggs poached in the sauce, or served alongside it?"
+    answer_text: "Both exist. The eggs-in-the-sauce version is the one usually meant by shakshuka."
+    source: s01-shakshuka-field-guide
+    locator: "the preparation section"
+
+  # ── THE PRESENT-DAY CONTEXTS ─────────────────────────────────────
+  - key: ctx-morocco
+    kind: present_day
+    context_kind: local_tradition
+    country: Morocco
+    sequence: 1
+    label: "In Morocco"
+    difference: "The eggs are set in the sauce, and the dish is eaten with bread as the utensil."
+    source: s01-shakshuka-field-guide
+    locator: "the present-day section"
+
+  - key: ctx-israel
+    kind: present_day
+    context_kind: adoption
+    country: Israel
+    sequence: 2
+    label: "In Israel"
+    difference: "The dish is served in a small individual pan, and it is eaten at breakfast rather than as a main course."
+    source: s01-shakshuka-field-guide
+    locator: "the present-day section"

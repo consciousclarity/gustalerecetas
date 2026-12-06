@@ -40,10 +40,52 @@
  * The marker is centred on its point, which is why it carries a
  * negative margin of half its own size.
  */
-.field-guide-anatomy__stage {
-  position: relative;
+/*
+ * THE DRAWING CELL.
+ *
+ * The picture and the AI caption are ONE grid cell.
+ *
+ * They were two siblings, and that was the bug: the caption occupied a
+ * cell of its own, which pushed the legend out of the first row, so
+ * the legend dropped to the BOTTOM of the drawing -- most visibly with
+ * a 1:1 illustration, where the picture is as tall as the row and the
+ * legend fell a whole image-height down.
+ *
+ * The cell holds both, and the caption sits under the picture inside
+ * it. The legend is in the second column of the FIRST row, level with
+ * the top of the drawing.
+ */
+.field-guide-anatomy__cell {
   min-width: 0;
+}
+
+/*
+ * THE LEGEND, IN THE FIRST ROW.
+ *
+ * The drawing is in column 1 and the legend in column 2, both in row
+ * 1. `align-items: start` then lifts the legend to the TOP of that
+ * row, level with the top of the picture -- which is the whole point.
+ *
+ * The detail panel spans both columns in row 2, below the pair.
+ */
+.field-guide-anatomy__stage {
+  /* The markers are positioned INSIDE the stage, so it must be the
+     containing block. `line-height: 0` removes the inline-image gap
+     that would otherwise sit under the picture. */
+  position: relative;
   line-height: 0;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.field-guide-anatomy__legend {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.field-guide-anatomy__detail {
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 .field-guide-anatomy__image {
@@ -458,7 +500,8 @@
 }
 
 .field-guide-anatomy__detail {
-  grid-column: 1 / -1;
+  /* The grid placement is declared with the layout rules above; this
+     block is the panel's own appearance. */
   border-top: 1px solid var(--line);
   padding-top: var(--space-5);
 }
@@ -525,8 +568,12 @@
  * is where nobody looks.
  */
 .field-guide-anatomy__ai-note {
-  /* The first column, under the drawing. */
-  grid-column: 1;
+  /* Under the drawing, INSIDE the drawing cell.
+   *
+   * It is no longer a grid item of its own: it used to be, and that
+   * cell pushed the legend out of the first row. Now it belongs to
+   * the cell that holds the picture, so it simply follows the
+   * picture in the flow. */
   margin: var(--space-3) 0 0;
   font-family: var(--body);
   font-size: 14px;
@@ -897,4 +944,327 @@
   .field-guide-marker[data-selected="true"] .field-guide-marker__number {
     transform: none;
   }
+}
+
+/* ============================================================
+   PHASE D -- THE PRACTICE MODULES
+
+   The comparison, the plain list, the sensory portrait, the "at the
+   table" instructions, the present-day contexts and the optional
+   interactive study.
+
+   NO NEW COLOUR AND NO NEW TYPEFACE. The site's tokens are the
+   blueprint's tokens: warm paper, dark ink, terracotta, olive. This
+   file composes the existing ones.
+
+   THE COMPARISON'S TABS ARE A REAL TABLIST, so they are styled like
+   one: a row of choices with the chosen one marked by the site's own
+   accent, not by a new colour.
+   ============================================================ */
+
+.field-guide-practice {
+  margin-block: 3rem;
+}
+
+/* ── THE HEADINGS ─────────────────────────────────────────────────── */
+
+.field-guide-practice__heading {
+  font-family: var(--display);
+  font-size: 1.35rem;
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+}
+
+/* ── THE AXIS ───────────────────────────────────────────────────────
+ *
+ * The comparison says WHAT it is comparing along. "Compared by
+ * vessel" tells the reader more than two names side by side, and it
+ * is the difference between a comparison and a list.
+ */
+.field-guide-practice__axis {
+  margin: 0 0 1rem;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+.field-guide-practice__axis strong {
+  font-weight: 600;
+}
+
+/* ── THE TABS ─────────────────────────────────────────────────────── */
+
+.field-guide-practice__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid rgb(33 28 22 / 0.18);
+  padding-bottom: 0.75rem;
+}
+
+.field-guide-practice__tab {
+  appearance: none;
+  background: transparent;
+  border: 1px solid rgb(33 28 22 / 0.28);
+  border-radius: 2px;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--body);
+  font-size: 0.9rem;
+  line-height: 1.3;
+  padding: 0.45rem 0.8rem;
+  text-align: left;
+}
+.field-guide-practice__tab:hover {
+  border-color: var(--accent);
+}
+/*
+ * THE CHOSEN TAB.
+ *
+ * It is marked with the site's terracotta -- and with a WEIGHT, so the
+ * state is not carried by colour alone. A reader who cannot see the
+ * accent still sees which tab is chosen.
+ */
+.field-guide-practice__tab[aria-selected="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+/* The focus ring must be visible on both states. */
+.field-guide-practice__tab:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.field-guide-practice__tab-local {
+  display: block;
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+/* ── THE POLITE ANNOUNCEMENT ────────────────────────────────────────
+ *
+ * It is visually quiet -- a screen reader announces it, a sighted
+ * reader does not need it. It is NOT `display: none`, because a
+ * hidden live region is not announced.
+ */
+.field-guide-practice__announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── THE PANEL ────────────────────────────────────────────────────── */
+
+.field-guide-practice__panels {
+  padding-top: 1rem;
+}
+.field-guide-practice__panel:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.field-guide-practice__name {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  margin: 0 0 0.4rem;
+}
+.field-guide-practice__local {
+  display: block;
+  font-family: var(--body);
+  font-size: 0.85rem;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.field-guide-practice__changes,
+.field-guide-practice__how,
+.field-guide-practice__perceived {
+  margin: 0 0 0.6rem;
+  line-height: 1.55;
+}
+
+/*
+ * THE LABEL.
+ *
+ * "What changes", "How it is done", "What you notice" -- the reader
+ * is told which question each paragraph answers, because a wall of
+ * prose about a dish is hard to read and a list of facts is hard to
+ * understand.
+ */
+.field-guide-practice__label {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.field-guide-practice__scope {
+  font-size: 0.85rem;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+/* ── THE PLAIN LIST ───────────────────────────────────────────────── */
+
+.field-guide-practice__plain {
+  margin-block: 2rem;
+}
+.field-guide-practice__plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.field-guide-practice__plain-item {
+  border-left: 2px solid rgb(33 28 22 / 0.18);
+  padding-left: 0.9rem;
+}
+.field-guide-practice__plain-item p {
+  margin: 0 0 0.4rem;
+  line-height: 1.55;
+}
+
+/* ── AT THE TABLE ─────────────────────────────────────────────────── */
+
+.field-guide-practice__table {
+  margin-block: 2rem;
+}
+.field-guide-practice__sensory {
+  font-family: var(--display);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin: 0 0 1.25rem;
+  max-width: 42rem;
+}
+.field-guide-practice__instructions {
+  margin: 0;
+  padding-left: 1.2rem;
+  max-width: 42rem;
+}
+.field-guide-practice__instruction {
+  margin-bottom: 0.5rem;
+  line-height: 1.55;
+}
+
+/* ── THE PRESENT-DAY CONTEXTS ─────────────────────────────────────── */
+
+.field-guide-practice__contexts {
+  margin-block: 2rem;
+}
+.field-guide-practice__context-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.25rem;
+}
+.field-guide-practice__context p {
+  margin: 0 0 0.4rem;
+  line-height: 1.55;
+}
+.field-guide-practice__context-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.field-guide-practice__context-kind {
+  color: var(--evidence-documented);
+  font-weight: 600;
+}
+.field-guide-practice__context-place {
+  opacity: 0.7;
+}
+
+/* ── THE OPTIONAL STUDY ───────────────────────────────────────────── */
+
+.field-guide-practice__study {
+  margin-block: 2rem;
+  border: 1px solid rgb(33 28 22 / 0.18);
+  border-radius: 3px;
+  padding: 1.25rem;
+}
+.field-guide-study__pair {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 40rem) {
+  .field-guide-study__pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.field-guide-study__side-heading {
+  font-family: var(--display);
+  font-size: 1rem;
+  margin: 0 0 0.3rem;
+}
+.field-guide-study__side p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.field-guide-study__prompt {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+}
+.field-guide-study__options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.field-guide-study__option-button {
+  appearance: none;
+  background: transparent;
+  border: 1px solid rgb(33 28 22 / 0.28);
+  border-radius: 2px;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--body);
+  font-size: 0.92rem;
+  padding: 0.5rem 0.85rem;
+  text-align: left;
+  width: 100%;
+}
+.field-guide-study__option-button:hover {
+  border-color: var(--accent);
+}
+.field-guide-study__option-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  border-width: 2px;
+  font-weight: 600;
+}
+.field-guide-study__option-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.field-guide-study__answer {
+  margin: 0.5rem 0 0;
+  line-height: 1.55;
+}
+
+.field-guide-study__steps {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.field-guide-study__step {
+  margin-bottom: 0.6rem;
+  line-height: 1.55;
+}
+.field-guide-study__step-label {
+  display: block;
+  font-weight: 600;
 }

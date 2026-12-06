@@ -1,0 +1,229 @@
+/**
+ * THE PHASE D STUDY GATE.
+ *
+ * The optional interactive study is the one module in Phase D that a
+ * reader OPERATES rather than reads. So it needs its own gate: the
+ * axe gate proves it is accessible and it shows something, and the
+ * practice gate proves the tablist works -- but neither proves that
+ * the study's own control actually DOES something.
+ *
+ * A study that renders but does nothing is worse than no study at
+ * all. So the gate clicks the chooser's option and checks that the
+ * answer APPEARS.
+ *
+ *   node scripts/hermes/phase-d-study-gate.mjs
+ *
+ * The base URL comes from BASE_URL, default http://127.0.0.1:4321.
+ */
+
+import { mkdirSync } from "node:fs";
+import { chromium } from "playwright";
+
+const BASE_URL = process.env.BASE_URL ?? "http://127.0.0.1:4321";
+const OUT = process.env.SHOT_DIR ?? "/tmp/phase-d-shots";
+
+let checks = 0;
+let failures = 0;
+
+function check(ok, label, detail = "") {
+  checks += 1;
+  if (ok) {
+    console.log(`  ok   ${label}`);
+  } else {
+    failures += 1;
+    console.log(`  FAIL ${label}${detail ? ` -- ${detail}` : ""}`);
+  }
+}
+
+/**
+ * THE THREE STUDIES, AND WHAT EACH ONE MUST DO.
+ *
+ * The before-and-after is READ: both halves must be on the page, and
+ * both must have their own text. The ordering guide is READ: its
+ * steps must be there. The first-bite chooser is OPERATED: clicking
+ * an option must reveal that option's answer.
+ */
+const STUDIES = [
+  {
+    slug: "century-egg-tofu",
+    label: "century egg and tofu",
+    kind: "before_after_preservation",
+    read: { selector: ".field-guide-study__side", minimum: 2 },
+  },
+  {
+    slug: "nasi-padang",
+    label: "nasi padang",
+    kind: "ordering_guide",
+    read: { selector: ".field-guide-study__step", minimum: 2 },
+  },
+  {
+    slug: "beyaynetu",
+    label: "beyaynetu",
+    kind: "first_bite_chooser",
+    operated: { selector: ".field-guide-study__option-button" },
+  },
+];
+
+async function main() {
+  mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch();
+
+  for (const study of STUDIES) {
+    console.log(`\n  -- ${study.label}`);
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 900 },
+    });
+    const p = await context.newPage();
+
+    const url = `${BASE_URL}/dishes/${study.slug}/`;
+    const res = await p.goto(url, { waitUntil: "domcontentloaded" });
+    check(
+      res?.status() === 200,
+      `${study.label}: the page loads`,
+      `status ${res?.status()}`,
+    );
+
+    await p.waitForTimeout(1500);
+
+    // THE STUDY IS THERE, AND IT IS THE RIGHT KIND.
+    const found = await p.evaluate((kind) => {
+      const block = document.querySelector(".field-guide-practice");
+      if (!block) return null;
+      const heading = block.querySelector(".field-guide-practice__study h3");
+      return {
+        present: true,
+        heading: (heading?.textContent ?? "").trim(),
+        hasKind:
+          kind === "before_after_preservation"
+            ? !!block.querySelector(".field-guide-study__pair")
+            : kind === "first_bite_chooser"
+              ? !!block.querySelector(".field-guide-study__chooser")
+              : !!block.querySelector(".field-guide-study__steps"),
+      };
+    }, study.kind);
+
+    check(
+      found?.present === true,
+      `${study.label}: the study module is on the page`,
+    );
+    check(
+      found?.hasKind === true,
+      `${study.label}: the study is the ${study.kind}`,
+      found ? "the wrong study kind" : "the module is missing",
+    );
+    check(
+      (found?.heading ?? "").length > 0,
+      `${study.label}: the study has a heading`,
+      "an unnamed study is a module nobody can find",
+    );
+
+    // A READ STUDY: its content must be there.
+    if (study.read) {
+      const read = await p.evaluate((sel) => {
+        const nodes = document.querySelectorAll(`.field-guide-practice ${sel}`);
+        return {
+          count: nodes.length,
+          allHaveText: Array.from(nodes).every(
+            (el) => (el.textContent ?? "").trim().length > 0,
+          ),
+        };
+      }, study.read.selector);
+
+      check(
+        read.count >= study.read.minimum,
+        `${study.label}: the study shows ${study.read.minimum} or more parts`,
+        `found ${read.count}`,
+      );
+      check(
+        read.allHaveText,
+        `${study.label}: every part of the study has its own text`,
+        "an empty half teaches nothing",
+      );
+    }
+
+    // AN OPERATED STUDY: clicking must REVEAL.
+    if (study.operated) {
+      const before = await p.locator(".field-guide-study__answer").count();
+      check(
+        before === 0,
+        `${study.label}: no answer is shown before the reader chooses`,
+        `found ${before} answer(s)`,
+      );
+
+      const options = p.locator(study.operated.selector);
+      const optionCount = await options.count();
+      check(
+        optionCount >= 2,
+        `${study.label}: the chooser offers at least two options`,
+        `found ${optionCount}`,
+      );
+
+      if (optionCount >= 2) {
+        await options.nth(1).click();
+        await p.waitForTimeout(400);
+
+        const after = await p.locator(".field-guide-study__answer").count();
+        check(
+          after === 1,
+          `${study.label}: choosing an option reveals its answer`,
+          `found ${after} answer(s)`,
+        );
+
+        // The chosen option is marked, and the others are not.
+        const pressed = await p.evaluate(() => {
+          const buttons = Array.from(
+            document.querySelectorAll(".field-guide-study__option-button"),
+          );
+          return {
+            pressed: buttons.filter(
+              (b) => b.getAttribute("aria-pressed") === "true",
+            ).length,
+            pressedIsTheSecond:
+              buttons[1]?.getAttribute("aria-pressed") === "true",
+          };
+        });
+        check(
+          pressed.pressed === 1,
+          `${study.label}: exactly one option is marked chosen`,
+          `found ${pressed.pressed}`,
+        );
+        check(
+          pressed.pressedIsTheSecond,
+          `${study.label}: the option that was clicked is the one marked`,
+        );
+
+        // AND CLICKING AGAIN TAKES IT BACK.
+        await options.nth(1).click();
+        await p.waitForTimeout(300);
+        const cleared = await p.locator(".field-guide-study__answer").count();
+        check(
+          cleared === 0,
+          `${study.label}: clicking the same option again takes the answer back`,
+          `found ${cleared} answer(s)`,
+        );
+      }
+    }
+
+    await p.screenshot({
+      path: `${OUT}/${study.slug}-study-1280.png`,
+      fullPage: false,
+    });
+    await context.close();
+  }
+
+  await browser.close();
+
+  console.log("");
+  if (failures) {
+    console.log(
+      `THE PHASE D STUDY GATE FAILED -- ${failures} failure(s) of ${checks}`,
+    );
+    process.exit(1);
+  }
+  console.log(`THE PHASE D STUDY GATE PASSED -- ${checks} checks passed`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

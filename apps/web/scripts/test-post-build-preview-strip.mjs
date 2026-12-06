@@ -54,7 +54,11 @@ const scriptDir = dirname(fileURLToPath(import.meta.url));
  * A workspace with a dist that contains the preview fixtures, plus
  * enough dish pages to pass the completeness floor.
  */
-function makeWorkspace({ dishCount = 25, withPreview = true } = {}) {
+function makeWorkspace({
+  dishCount = 25,
+  withPreview = true,
+  strayPreview = null,
+} = {}) {
   const ws = mkdtempSync(join(tmpdir(), "post-build-preview-"));
   const webDir = join(ws, "apps", "web");
   mkdirSync(join(webDir, "scripts"), { recursive: true });
@@ -98,6 +102,18 @@ function makeWorkspace({ dishCount = 25, withPreview = true } = {}) {
     );
     mkdirSync(asset, { recursive: true });
     writeFileSync(join(asset, "anatomy.jpg"), "not really a jpeg");
+  }
+
+  // A STRAY fixture -- a `preview` directory somewhere OTHER than
+  // dist/preview/, which is where it really lands when a build copies
+  // a public/ subdirectory into a path of its own.
+  //
+  // It is named by the caller, so the test can prove the strip does
+  // not depend on a hardcoded list of names.
+  if (strayPreview) {
+    const stray = join(webDir, "dist", strayPreview);
+    mkdirSync(stray, { recursive: true });
+    writeFileSync(join(stray, "fixture.bin"), "not really anything");
   }
 
   return { ws, webDir };
@@ -181,6 +197,46 @@ function check(name, fn) {
   });
   check("a normal build says it stripped them", () => {
     assert.match(out, /stripped the preview fixtures/);
+  });
+  rmSync(ws, { recursive: true, force: true });
+}
+
+// ── 1b. A STRAY fixture with ANY name is stripped ───────────────────────
+//
+// Some Astro configurations copy a public/ directory's contents to the
+// dist root, so a fixture can survive the removal of dist/preview/ --
+// as a stray somewhere under it.
+//
+// The strip used to remove a HARDCODED list of file names, so a
+// fixture added later could be shipped to production because nobody
+// remembered to add its name to the list. This case uses a name that
+// has never been in any list, which is the point.
+{
+  const { ws, webDir } = makeWorkspace({
+    strayPreview: join("media", "preview", "phase-d-a-fixture-nobody-listed"),
+  });
+  const { code, out } = await runPostBuild(ws, { PUBLIC_DOMAIN: "geo" });
+  const strayDir = join(
+    webDir,
+    "dist",
+    "media",
+    "preview",
+    "phase-d-a-fixture-nobody-listed",
+  );
+
+  check("a build with a stray fixture exits 0", () => {
+    assert.equal(code, 0, `exit ${code}\n${out}`);
+  });
+  check("a stray fixture with an unlisted name is stripped", () => {
+    const files = filesUnder(strayDir);
+    assert.deepEqual(
+      files,
+      [],
+      `a stray preview file survived: ${files.join(", ")}`,
+    );
+  });
+  check("the strip says it removed the stray", () => {
+    assert.match(out, /removed a stray preview fixture/);
   });
   rmSync(ws, { recursive: true, force: true });
 }

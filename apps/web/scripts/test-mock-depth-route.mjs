@@ -36,6 +36,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 8792;
 const BASE = `http://127.0.0.1:${PORT}`;
 
+// THE DEPTH BODY THE MOCK SERVES.
+//
+// It mirrors the API's own shape exactly, including the sections that
+// are ALWAYS present but may be EMPTY -- the anatomy has no media for
+// a dish without a picture, and the practice section has no notes for
+// a dish that has not been given any.
+//
+// The practice section is here because the API always returns it: it
+// is empty on a database that has not run migration 0075, not absent.
+// A mock that omitted the section would prove the web code tolerates
+// a MISSING section, which is not the contract -- the contract is
+// that the section is present and empty.
 const DEPTH_BODY = {
   dish: { slug: "d1" },
   culture: [{ id: "c1", name: "A custom" }],
@@ -43,6 +55,7 @@ const DEPTH_BODY = {
   nameTrail: [{ id: "n1", name: "A name" }],
   stories: [{ id: "s1", headline: "A story" }],
   anatomy: { media: [], parts: [{ id: "p1", name: "A part" }] },
+  practice: { notes: [] },
 };
 
 let server;
@@ -110,7 +123,7 @@ describe("the mock serves the depth sections from the snapshot", () => {
     );
   });
 
-  it("carries all five sections", async () => {
+  it("carries every section, including the practice notes", async () => {
     const r = await fetch(`${BASE}/api/dishes/d1/depth`);
     const body = await r.json();
     for (const section of [
@@ -119,12 +132,30 @@ describe("the mock serves the depth sections from the snapshot", () => {
       "nameTrail",
       "stories",
       "anatomy",
+      "practice",
     ]) {
       assert.ok(
         section in body,
         `the depth payload has no "${section}" section -- the page would render nothing for it`,
       );
     }
+  });
+
+  it("always carries the practice section, even when it is empty", async () => {
+    // The API returns `practice: { notes: [...] }` on EVERY depth
+    // response -- empty on a database that has not run migration 0075,
+    // but PRESENT. So the mock must add it to a captured body that
+    // predates Phase D, rather than leaving the section out.
+    //
+    // A missing section and an empty one are DIFFERENT contracts, and
+    // the web code should only ever have to handle the second.
+    const r = await fetch(`${BASE}/api/dishes/d1/depth`);
+    const body = await r.json();
+    assert.deepEqual(
+      body.practice,
+      { notes: [] },
+      "the practice section is not present and empty",
+    );
   });
 
   it("does not shadow the dish detail route", async () => {

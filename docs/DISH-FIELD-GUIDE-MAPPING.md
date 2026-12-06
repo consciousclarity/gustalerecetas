@@ -480,3 +480,357 @@ node scripts/hermes/phase-a-shots.mjs
 They scroll to the anatomy (or the baseline) rather than shooting the
 top of the page, because the top of the page is the title block and
 the thing under review is further down.
+
+---
+
+# PHASE D — THE FINAL PHASE (Dec 6, 2026)
+
+## 7. WHAT PHASE D ADDS
+
+Phase D answers the question the Field Guide's earlier phases kept
+deferring: **"What is this dish prepared like, and how is it eaten?"**
+
+Everything in Phases A–C was about *what the dish is* — its anatomy,
+its history, its culture, its provenance. Phase D is about *what you
+do with it*.
+
+### 7.1 THE COVERAGE TABLE
+
+The reference pack names eight reference design forms. Each one must
+render through the shared components. "Implemented" means it renders
+from a bundle with no per-dish code; "conditional" means the module
+appears only when the dish has content for it; "blocked" means it
+cannot be built yet.
+
+| The module | Implemented | Conditional | Blocked | Where |
+|---|---|---|---|---|
+| **Preparations comparison** (tabs) | ✅ | the comparison needs two notes on one axis | — | `DishPractice.tsx` → `PracticeComparison` |
+| **Regional styles** | ✅ | `dimension: regional_style` | — | the same component |
+| **Cooking techniques** | ✅ | `dimension: cooking_technique` | — | the same component |
+| **Vessels / serving methods** | ✅ | `dimension: vessel` | — | the same component |
+| **Ordering methods** | ✅ | `dimension: ordering_method` | — | the same component |
+| **Modern adaptations** | ✅ | `dimension: modern_adaptation` | — | the same component |
+| **Component dishes** | ✅ | `dimension: component_dish` | — | the same component |
+| **Related uses** | ✅ | `dimension: related_use` | — | the same component |
+| **The plain list** (one example) | ✅ | only when a note is not in a comparison | — | `PlainPreparations` |
+| **Sensory portrait** | ✅ | only when a `sensory` note exists | — | `AtTheTable` |
+| **"At the table" instructions** | ✅ | only when an `at_the_table` note exists | — | `AtTheTable` |
+| **Conversation questions** | ✅ | handed to `DishFindIt` | — | `DishFindIt.tsx` |
+| **Present-day contexts** | ✅ | only when a `present_day` note exists | — | `PresentDayContexts` |
+| **Interactive study: before/after** | ✅ | only when the payload has both halves | — | `BeforeAfterStudy` |
+| **Interactive study: first-bite chooser** | ✅ | only when the payload has two options | — | `FirstBiteChooser` |
+| **Interactive study: ordering guide** | ✅ | only when the payload has two steps | — | `OrderingGuide` |
+| **Per-note image with its own scope** | ✅ | only when the note declares a `media_key` | — | the note's own caption |
+| **Recipe links (Atlas vs. individual)** | ⚠️ partial | the note carries the source; the ROUTE pairing is not yet drawn | — | — |
+
+**NOT IN PHASE D, AND WHY.** The per-note image scope is in the data
+model (0075 carries `media_id`, `scope_caption` and `alt_text`) and the
+authoring rules enforce it, but the rendering of a note's own image is
+**not** in the first D-2 slice: the comparison panels are text, and
+adding an image per tab needs the per-tab image's own layout, which is
+the next slice. The tab switching never relabels the main dish
+illustration — the panels do not touch it.
+
+### 7.2 THE EIGHT REFERENCE FORMS
+
+Each renders through the SAME components, from a preview fixture, with
+no per-dish code.
+
+| The reference form | What it exercises |
+|---|---|
+| **Bibimbap** | TWO axes at once — the vessel (dolsot) and the regional style (Jeonju, Jinju, Tongyeong) |
+| **Moussaka** | three axes — the technique (baked), the region (Afyon), the adaptation (lentil) |
+| **Chongqing hot pot** | the vessel axis with three pots — red, split, nine-grid |
+| **Century egg & tofu** | the related use (congee) and the component dish (pídàn) |
+| **Beyaynetu** | the component-dish axis, and the "at the table" story of tearing injera |
+| **Ramen** | the technique axis with four broths — shoyu, shio, miso, tonkotsu |
+| **Nasi Padang** | the ordering-method axis — hidang, pesan, bungkus |
+| **Tacos al pastor** | the technique axis — al pastor, carnitas, pescado, guisado |
+
+### 7.3 THE REUSE ACCEPTANCE TEST (§9.6)
+
+§9.6 asks for one previously unmodelled dish from the actual Atlas,
+authored through the documented workflow, with **no page component
+edited** and **no slug-specific branch**.
+
+**The dish is shakshuka.** It is in the Atlas, and no Field Guide had
+modelled it.
+
+**Why it is the right choice.** It exercises the phase honestly. It has
+no journey history worth a dated map, so it does **not** need the
+journey module. It has a real preparation axis — the eggs set in the
+sauce against the eggs served alongside — and a real "at the table"
+story, because the dish is eaten with bread. So it needs the
+comparison and the table, and it needs **nothing else** — which is
+exactly the test. A component that rendered a module the dish had no
+content for would show an empty heading, and an empty heading is a
+promise the dish does not keep.
+
+**The authoring is a bundle and nothing else.**
+`docs/bundles/shakshuka.depth.yaml` is the whole of it, in the same
+format as the other five, and it parses under the bundle reader's own
+rules.
+
+**The proof** — `scripts/test-phase-d-reuse.py`, 18 checks:
+
+1. the dish is authored through the documented workflow;
+2. **no component branches on the slug**;
+3. **no source file branches on the slug**;
+4. the modules it needs are there, and the ones it does not are absent
+   — it declares no study, so the study module must not render for it;
+5. every kind, dimension, context kind and study kind is in the
+   reader's own vocabulary, and every note's id is distinct.
+
+**The gate has teeth.** Injecting a `dishName === "shakshuka"` branch
+into `DishPractice.tsx` makes it fail; removing it makes it pass.
+
+**The test looks for a BRANCH, not a MENTION.** The slug already
+appears in the demo dish list of a design island, in the redirect table
+for a misspelling, and in a family page's sentence. Those are content.
+What must not exist is a comparison that changes the rendering for this
+one slug.
+
+**The rehearsal** — `scripts/rehearse-shakshuka.sh` — applies the
+bundle through `scripts/gustale-import`, the same entry point an editor
+uses, and proves a second apply is 0-delta.
+
+---
+
+## 8. THE AUTHORING QUICKSTART
+
+### 8.1 WHAT A NOTE IS
+
+One row in `dish_practice_notes`. The kind decides what the note must
+carry, and the bundle reader refuses a note that does not.
+
+| The kind | It must carry | It is for |
+|---|---|---|
+| `preparation` | a `dimension` **and** `what_changes` | one form of the dish |
+| `sensory` | `sensory_text` | the portrait |
+| `at_the_table` | `instruction_text` | what the diner does |
+| `question` | `question_text` | a question for a kitchen |
+| `present_day` | a `context_kind` **and** a country or region | where the dish sits now |
+| `study` | a `study_kind` **and** a payload with its shape | the optional interactive study |
+| `component_link` | — | a link to a component dish |
+
+### 8.2 THE DIMENSIONS
+
+`regional_style`, `cooking_technique`, `vessel`, `ordering_method`,
+`modern_adaptation`, `component_dish`, `related_use`.
+
+**The dimension is part of the note's place.** The comparison orders
+the notes *within* a dimension, so a dish may hold a vessel number 1
+**and** a regional-style number 1 at the same time — bibimbap does
+exactly that. The database's unique constraint is
+`(dish_id, kind, dimension, sequence)`.
+
+### 8.3 A RUNNABLE EXAMPLE
+
+The smallest bundle that renders a comparison:
+
+```yaml
+format_version: 1
+bundle_key: my-dish.depth
+dish:
+  slug: my-dish
+  name: My Dish
+
+sources:
+  - key: s01-my-dish
+    id: 00000000-0000-4000-8000-000000000001
+    source_type: web
+    title: "The source"
+    url: "https://example.com/source"
+    language: en
+    citation_text: "[s01-my-dish] The source"
+    source_class: S2
+
+# A bundle must declare at least one row.
+culture_items:
+  - key: ci-my-dish-one
+    kind: serving
+    label: "One sentence about the dish."
+    place_label: "Somewhere"
+    source: s01-my-dish
+    locator: "the serving section"
+    confidence: documented
+    source_language: en
+
+practice_notes:
+  - key: p-one
+    kind: preparation
+    dimension: vessel
+    sequence: 1
+    label: "The first form"
+    what_changes: "What is different about it."
+    how_achieved: "How the cook gets there."
+    what_is_perceived: "What the diner notices."
+    source: s01-my-dish
+    locator: "the preparation section"
+
+  - key: p-two
+    kind: preparation
+    dimension: vessel
+    sequence: 2
+    label: "The second form"
+    what_changes: "What is different about it."
+    how_achieved: "How the cook gets there."
+    what_is_perceived: "What the diner notices."
+    source: s01-my-dish
+    locator: "the preparation section"
+```
+
+### 8.4 THE COMMANDS
+
+```
+# the bundle reader's rules
+python3 scripts/test-bundle-practice-reader.py
+python3 scripts/test-bundle-practice-notes.py
+
+# the reuse acceptance test
+python3 scripts/test-phase-d-reuse.py
+
+# the reader's own rules, in the web suite
+cd apps/web && node --test --experimental-strip-types src/lib/practiceNotes.test.ts
+
+# the preview fixture and the rehearsal
+bash scripts/hermes/phase-d-preview-fixture.sh
+bash scripts/rehearse-shakshuka.sh
+
+# the visual gates, against the local preview
+BASE_URL=http://127.0.0.1:4321 node scripts/hermes/phase-d-practice-gate.mjs
+BASE_URL=http://127.0.0.1:4321 node scripts/hermes/phase-d-axe-gate.mjs
+```
+
+### 8.4.1 WHAT THE GATES PROVE
+
+`phase-d-practice-gate.mjs` — **54 checks**, on three pages:
+
+| The check | What it proves |
+|---|---|
+| the comparison is a real tablist | the role is `tablist`, the buttons are `tab`s, the chosen one carries `aria-selected="true"`, and `aria-controls` names the panel |
+| only the selected tab is in the tab order | the other tabs carry `tabindex="-1"`, so the arrow keys are the way through |
+| every tab has its panel in the document | the content is readable without the script |
+| exactly ONE panel is visible | there is no duplicate panel |
+| ArrowRight and ArrowLeft move the selection AND the focus | the WAI-ARIA tabs pattern actually works |
+| there is a polite live region, it names the shown form, and it CHANGES | a screen-reader user is told what is now on screen |
+| switching tabs does NOT relabel the main illustration | the dish's own picture is untouched |
+| the island hydrates | the buttons are not focusable-and-dead |
+
+`phase-d-axe-gate.mjs` — **0 violations** across 3 pages × 4 widths
+(320, 390, 768, 1280px), with the repo's own axe rule set. It also
+checks what axe cannot: that the block RENDERED (a page that renders
+nothing has no violations), that the live region is POLITE rather than
+assertive, that the tabs and the panels are the same number, and that
+a tab is marked selected.
+
+### 8.4.2 THE TWO BUGS THE GATES FOUND
+
+Both were invisible to the unit tests, because both only exist in a
+real browser.
+
+**THE DUPLICATE PANEL.** The comparison rendered a wrapper div *and*
+the panels inside it, and the wrapper had `role="tabpanel"` and the
+SAME id as the panel within it — so the document held two elements
+with one id, three tabpanels where there should have been two, and a
+wrapper that was always visible next to the visible panel.
+
+**THE ISLAND THAT DID NOT ANSWER THE KEYBOARD.** `client:visible`
+was wrong: a keyboard reader can reach a button with the TAB key long
+before it scrolls into view, so the buttons were focusable and DEAD.
+`client:load` is the fix.
+
+### 8.5 WHAT THE RULES REFUSE, AND WHY
+
+The reader refuses, with a reason:
+
+- a preparation with no `dimension` — *"a comparison with no axis is a
+  list of facts pretending to be a comparison"*;
+- a preparation that does not say `what_changes` — *"that is the whole
+  point of the module"*;
+- a `present_day` with no `context_kind` — a reader cannot tell local
+  tradition from adoption from one cook's reading;
+- a `present_day` with no country and no region;
+- a `question` with no `question_text`;
+- an `at_the_table` with no `instruction_text`;
+- a `sensory` with no `sensory_text`;
+- a `study` whose payload does not have its kind's shape — *"the study
+  would be a button that does nothing, which is worse than no study at
+  all"*;
+- two notes claiming the same place in the same kind on the same
+  dimension;
+- two notes with the same key;
+- a kind, dimension, context kind or study kind outside the vocabulary.
+
+
+## 9. THE VERIFIED OUTCOMES
+
+Everything below was measured, not intended.
+
+### 9.1 THE GATES, AND WHAT THEY REPORTED
+
+| The gate | The result |
+|---|---|
+| `scripts/test-phase-d-reuse.py` | **18 checks passed** — and it FAILS when a slug branch is injected |
+| `scripts/test-bundle-practice-notes.py` | **16 checks passed** — the five published bundles are unaffected |
+| `scripts/test-bundle-practice-reader.py` | **17 checks passed** — the reader refuses every dishonest note |
+| `packages/db/src/schemas/depth-bundle.practice.test.ts` | **10 tests passed** — including the two-axis case |
+| `apps/web/src/lib/practiceNotes.test.ts` | **27 tests passed** — the reader-side rules |
+| `scripts/hermes/phase-d-practice-gate.mjs` | **54 checks passed** — the tablist, the keyboard, the live region |
+| `scripts/hermes/phase-d-axe-gate.mjs` | **0 violations** across 3 pages × 4 widths |
+| `scripts/rehearse-shakshuka.sh` | the dry run was clean, the apply was 9 changes, and the second apply was **0 changes** |
+| `scripts/repro-ci-db.sh` | `CI_DB_REPRO_OK=1`, with `DISH_PRACTICE_NOTES_PROOFS: 12 passed, 0 failed` |
+
+### 9.2 THE EIGHT REFERENCE FORMS, AND WHAT EACH ONE PROVED
+
+Every one of the eight renders through the same components. What each
+one proves is in §7.2. The **counts** in the preview fixture:
+
+| The dish | The notes |
+|---|---|
+| shakshuka | 7 — the reuse dish, and it came in through the importer |
+| bibimbap | 4 — two axes at once |
+| ramen | 4 — the four broths |
+| tacos al pastor | 4 |
+| chongqing-hot-pot | 3 |
+| moussaka | 3 |
+| nasi-padang | 3 |
+| beyaynetu | 2 |
+| century-egg-tofu | 2 |
+
+### 9.3 THE AXES, AS THE BLUEPRINT NAMES THEM
+
+The blueprint's vocabulary, and where each one is carried:
+
+| The blueprint's term | The `dimension` |
+|---|---|
+| regional styles | `regional_style` |
+| cooking techniques | `cooking_technique` |
+| vessels / serving methods | `vessel` |
+| ordering methods | `ordering_method` |
+| modern adaptations | `modern_adaptation` |
+| component dishes | `component_dish` |
+| related uses | `related_use` |
+
+The blueprint's own examples all fit: dolsot against Jeonju, Jinju
+and Tongyeong; the Greek baked against Afyon and the lentil; the red,
+split and nine-grid pots; shoyu, shio, miso and tonkotsu; hidang,
+pesan and bungkus; al pastor, carnitas, pescado and guisado.
+
+### 9.4 WHAT IS STILL BLOCKED, AND WHY
+
+- **The per-note image.** The data model carries `media_id`,
+  `scope_caption` and `alt_text`, and the authoring rules enforce
+  them, but the rendering of a note's OWN image is not in this slice.
+  The comparison panels are text. The MAIN illustration is never
+  relabelled when a tab changes — that is checked — but a note's own
+  picture is a separate piece of work.
+- **The recipe-route pairing.** A note carries its source, but drawing
+  the link to the published Gustale Recipes route — and keeping the
+  Atlas Field Guide visibly distinct from an individual recipe — is
+  not in this slice.
+- **The live database.** Nothing in Phase D has been applied to live.
+  The migration `0075_dish_practice_notes.sql` is **strictly
+  additive** (`dish_practice_notes +0`): one new table, no row
+  written, no existing row touched. Applying it is a separate
+  decision.
