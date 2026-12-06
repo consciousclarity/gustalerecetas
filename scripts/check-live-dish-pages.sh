@@ -185,6 +185,12 @@ for SLUG in "${SELECTED[@]}"; do
     break
   fi
   CODE="000"; PAGE=""
+  # WHY is per-SLUG. It was cleared at the top of the block once, but the
+  # block runs once per slug, so the PREVIOUS slug's verdict leaked into
+  # the next one -- and a slug that PASSED was then reported with the
+  # previous slug's reason. It has to be cleared HERE, next to the code
+  # and the page, because that is the state this loop carries forward.
+  WHY=""
   # One retry: a static file is either there or it is not, but a single
   # dropped connection on a busy deploy host should not fail the deploy.
   for ATTEMPT in 1 2; do
@@ -196,11 +202,71 @@ for SLUG in "${SELECTED[@]}"; do
   done
   CHECKED=$((CHECKED + 1))
 
+  # ── A REDIRECT IS NOT A BROKEN PAGE ───────────────────────────────────
+  #
+  # Three published dishes were RETIRED by the slug merges, and their
+  # retired slug answers with a 301 to the survivor:
+  #
+  #     shakshouka   -> shakshuka
+  #     manti-food   -> manti
+  #     menemen-food -> menemen
+  #
+  # The redirect is the CORRECT behaviour -- the retired row is
+  # archived, not deleted, so the redirect is the only way in. The site
+  # is healthy. But this check used `curl` WITHOUT `-L`, so it read the
+  # 301 as "not a real dish page" and failed the deploy.
+  #
+  # It failed run 47700578222 (SHA 618697e6) on 2026-12-06 with:
+  #
+  #     /dishes/menemen-food/ is not a real dish page: http 301
+  #
+  # and it will fail again on whichever deploy's jittered sample lands
+  # on one of the three. The sample is spread across the list with a
+  # seed-derived jitter, so the failure is LATENT, not fixed by the next
+  # green run.
+  #
+  # So: a 301 is FOLLOWED, and the TARGET is what gets checked. The
+  # redirect has to land on a real dish page -- if it lands on a
+  # not-found page, that IS a broken page and it still fails.
+  if [ "$CODE" = "301" ] || [ "$CODE" = "308" ]; then
+    # The target is in the `Location:` HEADER, not the body -- nginx and
+    # Caddy both answer a 301 with a 169-byte HTML stub that carries no
+    # href at all. So the header has to be captured, and `-D -` writes it
+    # into the body stream.
+    HEADERS="$(curl -sSI --max-time 8 "${ORIGIN}/dishes/${SLUG}/" 2>/dev/null || true)"
+    REDIRECT_TO="$(printf '%s' "$HEADERS" | grep -i '^location:' | head -1 | sed 's/^[Ll]ocation:[[:space:]]*//' | tr -d '\r')"
+    # A body-carried href is the fallback for a server that answers with a
+    # meta-refresh instead of a Location header.
+    if [ -z "$REDIRECT_TO" ]; then
+      REDIRECT_TO="$(printf '%s' "$PAGE" | grep -oE 'href="[^"]*"' | head -1 | sed 's/^href="//; s/"$//')"
+    fi
+    if [ -n "$REDIRECT_TO" ]; then
+      case "$REDIRECT_TO" in
+        http://*|https://*) TARGET_URL="$REDIRECT_TO" ;;
+        /*)                  TARGET_URL="${ORIGIN}${REDIRECT_TO}" ;;
+        *)                  TARGET_URL="${ORIGIN}/dishes/${REDIRECT_TO}/" ;;
+      esac
+      OUT2="$(curl -sSL --max-time 8 -w '%{http_code}' "$TARGET_URL" 2>/dev/null || true)"
+      CODE2="${OUT2: -3}"
+      PAGE2="${OUT2%???}"
+      if [ "$CODE2" = "200" ]; then
+        PAGE="$PAGE2"
+        CODE="200"
+        echo "  /dishes/${SLUG}/ redirects to ${TARGET_URL} -- OK"
+      else
+        WHY="the redirect to ${TARGET_URL} answered http ${CODE2}"
+        CODE="000"
+      fi
+    else
+      WHY="the page is a ${CODE} redirect that names no target"
+      CODE="000"
+    fi
+  fi
+
   # `case` / glob, never `echo | grep -q`: under `set -o pipefail` a
   # `grep -q` that exits on first match kills `echo` with SIGPIPE (141)
   # and the pipeline's status becomes 141. See the comment on Check 3 in
   # ci.yml for the measured failure rate of that form.
-  WHY=""
   [ "$CODE" = "200" ] || WHY="http ${CODE}"
   if [ -z "$WHY" ]; then
     for M in "${NOT_FOUND_MARKERS[@]}"; do
