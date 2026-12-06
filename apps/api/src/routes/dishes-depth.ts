@@ -338,6 +338,122 @@ async function hasIllustrationColumns(database: typeof db): Promise<boolean> {
 }
 
 /**
+ * IS THE PHASE D SCHEMA THERE?
+ *
+ * The same reasoning as `hasIllustrationColumns`, for the table
+ * migration 0075 creates: `dish_practice_notes`.
+ *
+ * WHY IT MATTERS
+ * --------------
+ * The depth route is a READER's route, and it is the most-visited
+ * route on the site. A query that names a table that does not exist
+ * takes the WHOLE route down -- not just the practice section -- so a
+ * database where migration 0075 has not been applied would return a
+ * 500 for every reader on every dish.
+ *
+ * So the table is ASKED FOR, not assumed. When it is not there, the
+ * route behaves exactly as it did before Phase D: the `practice`
+ * section is present and EMPTY, and every other section is untouched.
+ *
+ * This is what lets the application be merged and deployed BEFORE the
+ * migration is applied, and what makes a rollback safe.
+ */
+async function hasPracticeNotesTable(database: typeof db): Promise<boolean> {
+  const rows = await database.execute(sql`
+    SELECT EXISTS (
+      SELECT 1
+        FROM information_schema.tables
+       WHERE table_schema = 'public'
+         AND table_name = 'dish_practice_notes'
+    ) AS present
+  `);
+  const list = rows as unknown as { present: boolean }[];
+  return Boolean(list[0]?.present);
+}
+
+/**
+ * THE PRACTICE NOTES -- PHASE D.
+ *
+ * The dish's preparations, its sensory portrait, its "at the table"
+ * instructions, its kitchen questions, its present-day contexts and
+ * its optional interactive study.
+ *
+ * They come back in ONE list, in the database's own order, because
+ * they are one table. The READER groups them by kind -- the
+ * comparison wants the preparations, the at-the-table block wants the
+ * instructions -- and the reader is where the honest rules live:
+ * whether a comparison has earned its place, whether a study has a
+ * payload worth operating.
+ *
+ * The optional IMAGE of a note carries its own scope and provenance.
+ * It is NOT the dish's main illustration: switching a comparison tab
+ * must never relabel the main picture.
+ */
+type PracticeNoteRow = {
+  id: string;
+  kind: string;
+  sequence: number;
+  dimension: string | null;
+  label: string;
+  labelLocal: string | null;
+  whatChanges: string | null;
+  howAchieved: string | null;
+  whatIsPerceived: string | null;
+  sensoryText: string | null;
+  instructionText: string | null;
+  questionText: string | null;
+  answerText: string | null;
+  country: string | null;
+  region: string | null;
+  contextKind: string | null;
+  difference: string | null;
+  studyKind: string | null;
+  studyPayload: unknown;
+  scopeCaption: string | null;
+  altText: string | null;
+  sourceId: string | null;
+  locator: string | null;
+  scopeNote: string | null;
+};
+
+async function readPracticeNotes(
+  database: typeof db,
+  dishId: string,
+): Promise<PracticeNoteRow[]> {
+  const rows = await database.execute(sql`
+    SELECT
+      n.id::text AS id,
+      n.kind,
+      n.sequence,
+      n.dimension,
+      n.label,
+      n.label_local AS "labelLocal",
+      n.what_changes AS "whatChanges",
+      n.how_achieved AS "howAchieved",
+      n.what_is_perceived AS "whatIsPerceived",
+      n.sensory_text AS "sensoryText",
+      n.instruction_text AS "instructionText",
+      n.question_text AS "questionText",
+      n.answer_text AS "answerText",
+      n.country,
+      n.region,
+      n.context_kind AS "contextKind",
+      n.difference,
+      n.study_kind AS "studyKind",
+      n.study_payload AS "studyPayload",
+      n.scope_caption AS "scopeCaption",
+      n.alt_text AS "altText",
+      n.source_id::text AS "sourceId",
+      n.locator,
+      n.scope_note AS "scopeNote"
+    FROM public.dish_practice_notes n
+    WHERE n.dish_id = ${dishId}::uuid
+    ORDER BY n.kind, n.sequence
+  `);
+  return rows as unknown as PracticeNoteRow[];
+}
+
+/**
  * Register the depth reader route.
  */
 export function registerDishDepthRoutes(app: FastifyInstance): void {
@@ -611,6 +727,9 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
     // `hasIllustrationColumns`: a missing column must not take the
     // reader's route down.
     const anatomyHasIllustration = await hasIllustrationColumns(db);
+    // PHASE D. The same reasoning: on a database where migration 0075
+    // has not been applied, the practice section is simply empty.
+    const practiceTableExists = await hasPracticeNotesTable(db);
 
     const anatomyRows = await db
       .select({
@@ -827,6 +946,15 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
       }),
     };
 
+    // PHASE D. The practice notes.
+    //
+    // They come back EMPTY when the table is not there -- which is
+    // what the route did before Phase D, so a database that has not
+    // run migration 0075 yet serves every reader exactly as it did.
+    const practiceNotes = practiceTableExists
+      ? await readPracticeNotes(db, dishId)
+      : [];
+
     return {
       dish: { id: dishId, slug },
       culture,
@@ -834,6 +962,9 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
       nameTrail,
       stories,
       anatomy,
+      practice: {
+        notes: practiceNotes,
+      },
     };
   });
 }

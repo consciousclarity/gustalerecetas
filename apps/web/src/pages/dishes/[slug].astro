@@ -6,6 +6,12 @@ import { DishDepthReader } from "../../components/DishDepthReader";
 import { DishDetail } from "../../components/DishDetail";
 import type { DishFindItNameOption } from "../../components/DishFindIt";
 import { DishFindIt } from "../../components/DishFindIt";
+import DishPractice from "../../components/DishPractice";
+import {
+  buildPracticeSection,
+  hasPracticeContent,
+  practiceQuestionsForFindIt,
+} from "../../lib/practiceNotes";
 import type {
   JourneyBeat,
   JourneyMovement,
@@ -601,6 +607,31 @@ const findItNames: DishFindItNameOption[] = buildFindItNames(
  */
 const findItQuestions: string[] = [];
 
+/* PHASE D -- THE PRACTICE NOTES.
+ *
+ * The depth record carries the dish's preparations, its sensory
+ * portrait, its "at the table" instructions, its kitchen questions,
+ * its present-day contexts and its optional interactive study.
+ *
+ * The QUESTIONS go to DishFindIt's "Start a conversation" -- they are
+ * exactly the kind of question that block exists for: a question about
+ * how the dish is made, asked of a kitchen. The rest get their own
+ * module further down the page.
+ *
+ * The section is built by `buildPracticeSection`, which decides what
+ * has earned its place. It is the SAME function the component uses, so
+ * the page and the island cannot disagree about whether a comparison
+ * exists. */
+const practiceSection = buildPracticeSection(depth?.practice?.notes);
+const practiceQuestions = practiceQuestionsForFindIt(practiceSection);
+
+/* The questions DishFindIt shows are the practice notes' questions,
+ * with the authored ones first. A dish may have both. */
+const findItQuestionList: string[] = [
+  ...findItQuestions,
+  ...practiceQuestions.filter((q) => !findItQuestions.includes(q)),
+];
+
 const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
   .filter((a) => a.entityKind === "place" && a.name)
   .map((a) => ({
@@ -991,11 +1022,38 @@ const servedEnglish =
             <DishFindIt
               dishName={data?.dish?.name ?? ""}
               names={findItNames}
-              tableQuestions={findItQuestions}
+              tableQuestions={findItQuestionList}
               shareUrl={localeUrls["en"]}
               client:visible
             />
           </div>
+
+          {/* PHASE D -- THE PRACTICE MODULES.
+           *
+           * "What is this dish prepared like, and how is it eaten?"
+           *
+           * It is an island because the COMPARISON is a selection: the
+           * chosen form is state, and it must be shared by the tabs and
+           * the panel. `client:visible` -- it is below the fold, and a
+           * reader who scrolls to it is ready for the script.
+           *
+           * It renders NOTHING when the dish has no practice notes, so
+           * the ~1,400 dishes that have none get no empty heading
+           * promising something they do not have.
+           *
+           * The section is placed AFTER the anatomy and BEFORE the
+           * content sections: the reader has just learned what is IN
+           * the dish, and now learns what it is PREPARED like and how
+           * it is eaten. */}
+          {practiceSection && hasPracticeContent(practiceSection) ? (
+            <div class="wrap">
+              <DishPractice
+                notes={depth?.practice?.notes ?? []}
+                dishName={data?.dish?.name ?? ""}
+                client:visible
+              />
+            </div>
+          ) : null}
 
           {/* THE CONTENT SECTIONS (WP-C2) — History, Connections, Variants,
           Ingredients + Recipes, Sources. In the blueprint's order.

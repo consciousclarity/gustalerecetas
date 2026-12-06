@@ -253,6 +253,64 @@ export interface DepthAnatomy {
   parts: DepthAnatomyPart[];
 }
 
+/**
+ * PHASE D -- ONE PRACTICE NOTE.
+ *
+ * The shape comes from the API's `dish_practice_notes` table. The
+ * fields that are always there are the ones every kind of note has;
+ * the rest are present only for the kinds that use them, and the
+ * reader decides which to draw.
+ */
+export interface DepthPracticeNote {
+  id: string;
+  /** Which kind of note this is. */
+  kind: string;
+  /** The note's position within its kind. */
+  sequence: number;
+  /** The comparison axis, for a preparation. */
+  dimension: string | null;
+  /** The note's own name. */
+  label: string;
+  /** The name as the local language writes it. */
+  labelLocal: string | null;
+  /** WHAT CHANGES -- the concrete difference, for a preparation. */
+  whatChanges: string | null;
+  /** HOW THE COOK ACHIEVES IT. */
+  howAchieved: string | null;
+  /** WHAT THE DINER PERCEIVES. */
+  whatIsPerceived: string | null;
+  /** The sensory portrait. */
+  sensoryText: string | null;
+  /** The "at the table" instructions. */
+  instructionText: string | null;
+  /** A practical question for a kitchen. */
+  questionText: string | null;
+  /** What the question establishes, or the answer. */
+  answerText: string | null;
+  /** The country, for a present-day context. */
+  country: string | null;
+  /** The region, for a present-day context. */
+  region: string | null;
+  /** How far the context is from the local tradition. */
+  contextKind: string | null;
+  /** What actually differs, for this context. */
+  difference: string | null;
+  /** Which kind of interactive study this is. */
+  studyKind: string | null;
+  /** The study's own payload. */
+  studyPayload: unknown;
+  /** The plain-language scope sentence for this note's image. */
+  scopeCaption: string | null;
+  /** This note's own image alt text. */
+  altText: string | null;
+  /** The source this note rests on. */
+  sourceId: string | null;
+  /** Where in the source. */
+  locator: string | null;
+  /** What the source does NOT establish. */
+  scopeNote: string | null;
+}
+
 /** The whole depth response. */
 export interface DishDepthResponse {
   dish: { id: string; slug: string };
@@ -266,6 +324,19 @@ export interface DishDepthResponse {
   nameTrail: DepthNameForm[];
   stories: DepthStory[];
   anatomy: DepthAnatomy;
+  /**
+   * PHASE D -- the practice notes.
+   *
+   * The dish's preparations, its sensory portrait, its "at the table"
+   * instructions, its kitchen questions, its present-day contexts and
+   * its optional interactive study.
+   *
+   * It is ALWAYS present, and it is EMPTY on a database where
+   * migration 0075 has not been applied -- the route asks for the
+   * table rather than assuming it. So the web code never has to ask
+   * whether the section exists, only whether it has anything in it.
+   */
+  practice: { notes: DepthPracticeNote[] };
 }
 
 /**
