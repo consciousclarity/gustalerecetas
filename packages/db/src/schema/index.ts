@@ -4929,13 +4929,17 @@ export const dishPracticeNotes = pgTable(
       "dish_practice_notes_sequence_positive_check",
       sql`${t.sequence} >= 1`,
     ),
-    // The order among notes of the same kind is unique, so an import
-    // cannot write two notes that claim the same place in the
-    // comparison.
-    dishKindSequenceKey: unique("dish_practice_notes_dish_kind_sequence_key").on(
-      t.dishId,
-      t.kind,
-      t.sequence,
-    ),
+    // The order among notes of the same kind AND the same dimension is
+    // unique, so an import cannot write two notes that claim the same
+    // place in the comparison.
+    //
+    // THE DIMENSION IS PART OF THE KEY because the comparison orders
+    // the notes WITHIN a dimension. A dish may hold a vessel number 1
+    // AND a regional-style number 1 at the same time -- bibimbap does
+    // exactly that -- so a key without the dimension would refuse two
+    // notes that are perfectly distinct.
+    dishKindDimensionSequenceKey: unique(
+      "dish_practice_notes_dish_kind_dimension_sequence_key",
+    ).on(t.dishId, t.kind, t.dimension, t.sequence),
   }),
 );

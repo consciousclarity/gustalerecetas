@@ -299,17 +299,31 @@ CREATE TABLE IF NOT EXISTS public.dish_practice_notes (
   CONSTRAINT dish_practice_notes_sequence_positive_check
     CHECK (sequence >= 1),
 
-  -- The order among notes of the same kind is unique, so an import
-  -- cannot write two notes that claim the same place in the comparison.
-  CONSTRAINT dish_practice_notes_dish_kind_sequence_key
-    UNIQUE (dish_id, kind, sequence)
+  -- The order among notes of the same kind AND the same dimension is
+  -- unique, so an import cannot write two notes that claim the same
+  -- place in the comparison.
+  --
+  -- THE DIMENSION IS PART OF THE KEY, and that is not decoration. The
+  -- comparison orders the notes WITHIN a dimension -- the two forms of
+  -- a dish that differ on the VESSEL are numbered 1 and 2 among the
+  -- vessels, and the two that differ on the REGIONAL STYLE are
+  -- numbered 1 and 2 among the styles. So a dish may hold a vessel
+  -- number 1 AND a regional-style number 1 at the same time, and a
+  -- key of (dish_id, kind, sequence) would refuse them.
+  --
+  -- The constraint was wrong on the first run, and the preview fixture
+  -- caught it: bibimbap's dolsot is a vessel number 1 and its Jeonju
+  -- style is a regional-style number 1, and the database said no.
+  CONSTRAINT dish_practice_notes_dish_kind_dimension_sequence_key
+    UNIQUE (dish_id, kind, dimension, sequence)
 );
 
 -- ── 2. The indexes ────────────────────────────────────────────────────────
 
--- The comparison reads a dish's notes of one kind, in order.
-CREATE INDEX IF NOT EXISTS dish_practice_notes_dish_kind_idx
-  ON public.dish_practice_notes (dish_id, kind, sequence);
+-- The comparison reads a dish's notes of one kind and one dimension,
+-- in order -- so the index carries the dimension too.
+CREATE INDEX IF NOT EXISTS dish_practice_notes_dish_kind_dimension_idx
+  ON public.dish_practice_notes (dish_id, kind, dimension, sequence);
 
 -- The present-day contexts are read by place.
 CREATE INDEX IF NOT EXISTS dish_practice_notes_context_idx
@@ -472,19 +486,25 @@ BEGIN
     RAISE NOTICE 'CONFIRMED: the seven semantic rules are enforced';
   END IF;
 
-  -- 6. THE UNIQUE KEY EXISTS ON (dish_id, kind, sequence).
+  -- 6. THE UNIQUE KEY EXISTS ON (dish_id, kind, dimension, sequence).
+  --
+  --    THE DIMENSION IS PART OF IT because the comparison orders the
+  --    notes WITHIN a dimension. A dish may hold a vessel number 1 AND
+  --    a regional-style number 1 at the same time -- bibimbap does
+  --    exactly that -- so a key without the dimension would refuse two
+  --    notes that are perfectly distinct.
   SELECT count(*) INTO v_count
     FROM pg_constraint
    WHERE conrelid = 'public.dish_practice_notes'::regclass
      AND contype = 'u'
-     AND conname = 'dish_practice_notes_dish_kind_sequence_key';
+     AND conname = 'dish_practice_notes_dish_kind_dimension_sequence_key';
 
   IF v_count <> 1 THEN
     v_fail := v_fail + 1;
-    RAISE NOTICE 'FAILED: the UNIQUE (dish_id, kind, sequence) constraint is missing';
+    RAISE NOTICE 'FAILED: the UNIQUE (dish_id, kind, dimension, sequence) constraint is missing';
   ELSE
     v_pass := v_pass + 1;
-    RAISE NOTICE 'CONFIRMED: the order among notes of one kind is unique';
+    RAISE NOTICE 'CONFIRMED: the order among notes of one kind AND one dimension is unique';
   END IF;
 
   -- 7. THE FOREIGN KEYS ARE EXACTLY THE THREE DECLARED -- the dish,
