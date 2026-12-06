@@ -2562,6 +2562,42 @@ jobs:
             -f db/migrations/0073_bundles_applied_ledger.sql 2>&1 | tee /tmp/m0073.log
           bash scripts/check-ci-markers.sh "the bundle ledger" "BUNDLES_APPLIED_PROOFS" /tmp/m0073.log
 
+      # ── 0074: the anatomy illustration jobs ────────────────────────────
+      #
+      # `public.anatomy_illustration_jobs` is the LEDGER OF ANATOMY
+      # ILLUSTRATION GENERATION ATTEMPTS. One row per (dish, preparation,
+      # brief revision), and the UNIQUE constraint on that triple IS the
+      # idempotency key: a retry of a transient failure, a double-click
+      # and a web rebuild all resolve to the SAME row, so a completed
+      # MiniMax call is never paid for twice.
+      #
+      # It is MECHANISM, not a record: the runner READS it to decide
+      # whether a brief has already been generated. It is deliberately
+      # NOT a row in `public.gus_migrations_applied`, which is the
+      # MIGRATION chain's index.
+      #
+      # It also adds four nullable columns to `media` and four to
+      # `dish_anatomy_parts`. Every existing row is untouched.
+      #
+      # It writes NO ledger row (docs/RULES.md Rule 1a). The apply
+      # procedure writes that row, with the file's SHA-256.
+      - name: Create the anatomy illustration jobs
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/0074_anatomy_illustration_jobs.sql 2>&1 | tee /tmp/m0074.log
+          bash scripts/check-ci-markers.sh "the anatomy illustration jobs" "ANATOMY_ILLUSTRATION_JOBS_PROOFS" /tmp/m0074.log
+          # The marker check only rejects a NON-ZERO FAILED count, so a
+          # migration whose proofs all SKIPPED would pass it. This
+          # migration always has proofs to run -- it creates the table it
+          # proves -- so a non-zero PASS count is asserted too.
+          if ! grep -qE 'ANATOMY_ILLUSTRATION_JOBS_PROOFS: [1-9][0-9]* passed' /tmp/m0074.log; then
+            echo "::error::the 0074 marker reports no passing proof; the migration was not exercised."
+            grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/m0074.log || true
+            exit 1
+          fi
+          grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/m0074.log | tail -1 || true
+
       - name: Assert the atlas backfill per dish
         run: |
           set -o pipefail

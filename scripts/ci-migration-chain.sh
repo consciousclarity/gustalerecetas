@@ -610,6 +610,20 @@ MIGRATION_GUS251=db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.
 # scripts/check-live-ledger.py --live.
 MIGRATION_0073=db/migrations/0073_bundles_applied_ledger.sql
 
+# 0074 -- the ANATOMY ILLUSTRATION JOBS.
+#
+# It creates ONE table and adds four nullable columns to `media` and four
+# to `dish_anatomy_parts`. It writes no rows and touches no existing row.
+#
+# It runs AFTER 0073, because 0073 is the bundle ledger and the importer
+# writes its first row there; the illustration job table is independent of
+# it, so the only ordering requirement is that both are in place before
+# the application code that reads them.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
+# writes that row, with the file's SHA-256.
+MIGRATION_0074=db/migrations/0074_anatomy_illustration_jobs.sql
+
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
 # the client lives under /usr/lib/postgresql/<version>/bin — and a script
@@ -1597,6 +1611,26 @@ bash scripts/check-ci-markers.sh "the bundle ledger" "BUNDLES_APPLIED_PROOFS" /t
   || { echo "FAILED: the 0073 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'BUNDLES_APPLIED_PROOFS' /tmp/m0073.log | tail -1 || true
+
+echo "--- the anatomy illustration jobs"
+run_pg -f - < "$MIGRATION_0074" >/tmp/m0074.log 2>&1 || { echo "FAILED: 0074"; grep -E 'ERROR|NOTICE' /tmp/m0074.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the anatomy illustration jobs" "ANATOMY_ILLUSTRATION_JOBS_PROOFS" /tmp/m0074.log \
+  || { echo "FAILED: the 0074 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/m0074.log | tail -1 || true
+
+# The marker check only rejects a NON-ZERO FAILED count. A migration whose
+# proofs all SKIPPED would pass it -- "0 passed, 0 failed -- skipped
+# cleanly" is a pass for the marker check. So the PASS count is asserted
+# too: this migration always has proofs to run, because it creates the
+# table it proves.
+#
+# The pattern is the one the repo already uses: grep for a line that says
+# how many PASSED, and require it to be a non-zero number.
+grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS: [1-9][0-9]* passed' /tmp/m0074.log >/dev/null \
+  || { echo "FAILED: 0074 did not report a non-zero PASS count"; grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/m0074.log | tail -3; fail=1; }
+[ $fail -eq 0 ] || exit 1
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

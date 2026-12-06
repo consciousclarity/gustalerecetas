@@ -2419,6 +2419,38 @@ export const dishAnatomyParts = pgTable(
     citationId: uuid("citation_id").references(() => citations.id, {
       onDelete: "set null",
     }),
+    /**
+     * THE MEDIA'S `asset_version` AT THE MOMENT THIS PART WAS CONFIRMED.
+     *
+     * NULL on every part written before the illustration pipeline -- and
+     * NULL MEANS APPROVED, because those parts were approved by the
+     * editorial process that hand-authored the drawing. The alternative
+     * is hiding the only live anatomy on the site.
+     *
+     * When it is set and it does NOT match its media's `asset_version`,
+     * the part is STALE: it was confirmed against a DIFFERENT image and
+     * must not be served.
+     */
+    assetVersion: text("asset_version"),
+    /**
+     * Has a reviewer confirmed this part against the CURRENT image?
+     *
+     *   NULL        -- approved (legacy; see above)
+     *   'approved'  -- confirmed against this part's media
+     *   'needs_review' -- the image was replaced, and this part's
+     *                     coordinates have NOT been re-checked
+     *
+     * `needs_review` is set on the OLD parts when a new illustration is
+     * approved. It is what stops a stale coordinate from rendering on
+     * a new image.
+     */
+    reviewState: text("review_state").$type<
+      "approved" | "needs_review" | null
+    >(),
+    /** Who re-confirmed this part. `text`, matching `edit_history.user_id`. */
+    reviewedBy: text("reviewed_by"),
+    /** When this part was last re-confirmed. */
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -2429,6 +2461,21 @@ export const dishAnatomyParts = pgTable(
     mediaNumberUnique: unique("dish_anatomy_parts_media_id_number_key").on(
       t.mediaId,
       t.number,
+    ),
+    // The depth route asks "which parts of this dish are still approved
+    // for this image?" on every request, and the editor asks the same
+    // question for the needs-review ones. The index covers it.
+    reviewStateIdx: index("dish_anatomy_parts_review_state_idx").on(
+      t.dishId,
+      t.reviewState,
+    ),
+    // The review vocabulary is enforced by the DATABASE, not only by the
+    // application. A typo in a review state is a part that the reader
+    // path's filter would silently treat as "not approved" -- the part
+    // would vanish with no error anywhere.
+    reviewStateCheck: check(
+      "dish_anatomy_parts_review_state_check",
+      sql`${t.reviewState} IS NULL OR ${t.reviewState} IN ('approved','needs_review')`,
     ),
   }),
 );
@@ -2784,6 +2831,157 @@ export const dishJourneyQuotes = pgTable(
 );
 
 // =====================================================================
+// THE ANATOMY ILLUSTRATION JOBS (Phase C)
+// =====================================================================
+//
+// ONE ROW PER GENERATION ATTEMPT for one (dish, preparation, brief
+// revision). The row IS the idempotency key: the UNIQUE constraint on
+// (dish_id, preparation_key, brief_revision_hash) is what stops a retry,
+// a double-click or a web rebuild from paying for a second identical
+// MiniMax call.
+//
+// WHY A JOB GETS ITS OWN TABLE
+// -----------------------------
+// A failed generation has NO media row to hang state on, and the states
+// that matter most to an editor are exactly the ones with no asset:
+// "the quota was exhausted", "the API refused", "the editor rejected
+// it". Putting the job on `media` would mean a failed attempt could not
+// be recorded at all.
+//
+// IT IS NOT A ROW IN `gus_migrations_applied`
+// ------------------------------------------
+// That table is the index of the MIGRATION chain: one row per SQL file,
+// written by the apply procedure. It is a RECORD, not a mechanism. This
+// table is the opposite -- it is MECHANISM: the runner reads it to
+// decide whether a brief has already been generated.
+//
+// `approved_media_id` IS THE READER'S ASSET
+// ------------------------------------------
+// It is changed ONLY by an explicit approval, never by a generation. That
+// is what makes "a failed replacement retains the last approved asset"
+// true BY CONSTRUCTION rather than by a careful code path.
+
+export const anatomyIllustrationJobStatus = [
+  "pending",
+  "generating",
+  "succeeded",
+  "failed",
+  "rejected",
+  "superseded",
+] as const;
+export type AnatomyIllustrationJobStatus =
+  (typeof anatomyIllustrationJobStatus)[number];
+
+/** The seven editorial fields of an illustration brief. */
+export interface AnatomyIllustrationBrief {
+  /** The precise preparation and locality. */
+  preparation: string;
+  /** The moment the dish is served. */
+  servingMoment: string;
+  /** The bowl, plate, basket or pan it is in. */
+  vessel: string;
+  /** The viewpoint -- overhead, three-quarter, from the side. */
+  angle: string;
+  /** What the reader can point at. */
+  visibleComponents: string[];
+  /** What must NOT appear. */
+  exclusions: string[];
+  /**
+   * The plain-language scope sentence.
+   *
+   * It is NOT part of the brief's HASH: it is a caption, not an image
+   * input, so re-captioning must not cost a regeneration.
+   */
+  scopeCaption: string;
+  /** The aspect ratio MiniMax was asked for. */
+  aspectRatio: string;
+}
+
+export const anatomyIllustrationJobs = pgTable(
+  "anatomy_illustration_jobs",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    // The dish the illustration is FOR.
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    // WHICH preparation is being illustrated. A dish may have more than
+    // one preparation illustrated over time, and each is its own stream.
+    preparationKey: text("preparation_key").notNull(),
+    // THE IDEMPOTENCY KEY. The sha256 of the canonical brief -- the
+    // fields that change the IMAGE.
+    briefRevisionHash: text("brief_revision_hash").notNull(),
+    // THE BRIEF AS SUBMITTED. This is where an unsaved, not-yet-
+    // generated brief lives: the job row is created by the brief save
+    // with status 'pending', so the brief has a home from the moment
+    // the editor types it.
+    brief: jsonb("brief").$type<AnatomyIllustrationBrief>().notNull(),
+    // The job's state. 'succeeded' is the only state that means there
+    // is an asset.
+    status: text("status").$type<AnatomyIllustrationJobStatus>().notNull(),
+    // The generation facts, recorded so a reader (and a future auditor)
+    // can see exactly how the image was made.
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+    // The EXACT prompt that was sent. It is the editorial decision, and
+    // it must be reproducible and reviewable.
+    prompt: text("prompt").notNull(),
+    // The sha256 of the prompt, kept next to the prompt itself.
+    promptRevision: text("prompt_revision").notNull(),
+    // The aspect ratio MiniMax was asked for. It is part of the brief,
+    // so it is part of the idempotency key.
+    aspectRatio: text("aspect_ratio").notNull(),
+    // The asset this job PRODUCED. NULL until the call succeeds.
+    assetMediaId: uuid("asset_media_id").references(() => media.id, {
+      onDelete: "set null",
+    }),
+    // The asset the READER SEES. Changed ONLY by an explicit approval.
+    approvedMediaId: uuid("approved_media_id").references(() => media.id, {
+      onDelete: "set null",
+    }),
+    // Why the last attempt failed. NULL on success.
+    errorCode: text("error_code"),
+    errorMessage: text("error_message"),
+    // How many times a generation was ATTEMPTED for this brief.
+    attemptCount: integer("attempt_count").notNull().default(0),
+    // Who started the job.
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    // THE IDEMPOTENCY KEY. One job per (dish, preparation, brief
+    // revision). This is a UNIQUE constraint and not a plain index,
+    // because the runner RELIES on it: a second request for the same
+    // brief must find the existing row rather than create a second one.
+    idempotencyIdx: uniqueIndex("anatomy_illustration_jobs_idempotency_idx").on(
+      t.dishId,
+      t.preparationKey,
+      t.briefRevisionHash,
+    ),
+    // The job's stream for one dish.
+    dishIdx: index("anatomy_illustration_jobs_dish_idx").on(t.dishId),
+    // The job's stream for one dish and preparation, newest first.
+    streamIdx: index("anatomy_illustration_jobs_stream_idx").on(
+      t.dishId,
+      t.preparationKey,
+      t.createdAt.desc(),
+    ),
+    // NO separate index on `approved_media_id`. The reader path looks an
+    // approved asset up by `dish_id` and then filters on
+    // `approved_media_id IS NOT NULL`, and `anatomy_illustration_jobs_dish_idx`
+    // already covers that lookup. A second index over the same rows
+    // would be a second thing the migration has to create and the schema
+    // has to declare -- and a drift between the two is exactly the kind
+    // of thing that only shows up in production.
+  }),
+);
+
+// =====================================================================
 // EDIT HISTORY
 // =====================================================================
 
@@ -3080,6 +3278,61 @@ export const media = pgTable("media", {
     .$type<Record<string, string>>()
     .notNull()
     .default(sql`'{}'::jsonb`),
+  /**
+   * The DIGEST OF THE MASTER BYTES.
+   *
+   * For a normal asset this is NULL. For an AI ILLUSTRATION it is the
+   * sha256 of the master file, and EVERY responsive derivative of that
+   * master shares it -- so an annotation's `asset_version` names the
+   * image it was measured against regardless of which width it was
+   * measured on.
+   *
+   * It is what makes "this annotation was confirmed against a DIFFERENT
+   * image" detectable. See `dish_anatomy_parts.asset_version`.
+   */
+  assetVersion: text("asset_version"),
+  /**
+   * The PLAIN-LANGUAGE SCOPE SENTENCE -- what this image shows and what
+   * it does NOT establish.
+   *
+   * NULL for every asset that is not an AI illustration. For one, it is
+   * the sentence the reader sees beside the picture, and it must say
+   * that the picture is an illustration and not evidence for a
+   * historical or venue claim.
+   */
+  scopeCaption: text("scope_caption"),
+  /**
+   * HOW AN AI ILLUSTRATION WAS MADE.
+   *
+   * NULL for every asset that is not an AI illustration -- so its
+   * presence IS the "is this an AI illustration?" answer.
+   *
+   * Shape:
+   *   {"provider":"minimax","model":"image-01","generatedAt":"2026-…",
+   *    "promptRevision":"<sha256>","masterKey":"<minio key>","brief":{…}}
+   *
+   * `masterKey` is the PRIVATE-bucket key of the master. The master is
+   * NOT the row's `storage_key`: that points at the largest PUBLIC
+   * derivative, because the reader route builds `/media/<storage_key>`
+   * and a private-bucket key there would 404 for every reader.
+   */
+  provenance: jsonb("provenance").$type<{
+    provider: string;
+    model: string;
+    generatedAt: string;
+    promptRevision: string;
+    masterKey: string;
+    brief?: Record<string, unknown>;
+  } | null>(),
+  /**
+   * Is this asset an AI-GENERATED ILLUSTRATION?
+   *
+   * NOT the same as `credit` mentioning an AI, and NOT the same as
+   * `provenance` being present -- this is the explicit flag the reader
+   * path branches on. It defaults to false so every existing row is
+   * false without being touched.
+   */
+  isAiIllustration: boolean("is_ai_illustration").notNull().default(false),
   uploadedBy: text("uploaded_by"),
   uploadedAt: timestamp("uploaded_at", { withTimezone: true })
     .notNull()

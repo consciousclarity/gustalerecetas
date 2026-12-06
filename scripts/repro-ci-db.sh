@@ -936,6 +936,31 @@ bash scripts/check-ci-markers.sh "the bundle ledger" "BUNDLES_APPLIED_PROOFS" /t
   || { echo "  FAILED: the 0073 marker check"; fail=1; }
 grep -E 'BUNDLES_APPLIED_PROOFS' /tmp/repro_0073.log | tail -1 || true
 
+# The ANATOMY ILLUSTRATION JOBS.
+#
+# `public.anatomy_illustration_jobs` is the ledger of illustration
+# generation attempts. One row per (dish, preparation, brief revision),
+# and the UNIQUE constraint on that triple IS the idempotency key: a
+# retry, a double-click and a web rebuild all resolve to the SAME row,
+# so a completed MiniMax call is never paid for twice.
+#
+# It also adds four nullable columns to `media` and four to
+# `dish_anatomy_parts`. Every existing row is untouched.
+#
+# It writes NO ledger row (docs/RULES.md Rule 1a).
+step "the anatomy illustration jobs"
+run_pg -f - < "$(dirname "$0")/../db/migrations/0074_anatomy_illustration_jobs.sql" > /tmp/repro_0074.log 2>&1 \
+  || { echo "  FAILED: 0074"; grep -E 'ERROR' /tmp/repro_0074.log | head -8; fail=1; }
+bash scripts/check-ci-markers.sh "the anatomy illustration jobs" "ANATOMY_ILLUSTRATION_JOBS_PROOFS" /tmp/repro_0074.log \
+  || { echo "  FAILED: the 0074 marker check"; fail=1; }
+# The marker check only rejects a NON-ZERO FAILED count, so a migration
+# whose proofs all SKIPPED would pass it. This migration always has
+# proofs to run -- it creates the table it proves -- so a non-zero PASS
+# count is asserted too.
+grep -qE 'ANATOMY_ILLUSTRATION_JOBS_PROOFS: [1-9][0-9]* passed' /tmp/repro_0074.log \
+  || { echo "  FAILED: 0074 reported no passing proof"; grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/repro_0074.log | tail -3; fail=1; }
+grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/repro_0074.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.
