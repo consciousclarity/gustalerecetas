@@ -4726,3 +4726,216 @@ export const recipePublished = pgView("recipe_published", {
   // 'published'.
   publishedAt: timestamp("published_at", { withTimezone: true }),
 }).existing();
+
+// =====================================================================
+// DISH PRACTICE NOTES (Phase D)
+// =====================================================================
+//
+// WHAT THE DISH IS PREPARED LIKE, WHAT IT TASTES LIKE, WHAT YOU DO AT
+// THE TABLE, WHAT YOU ASK A KITCHEN, AND WHERE IT SITS TODAY.
+//
+// ONE TABLE, NOT SEVEN. Phase D's content is heterogeneous but has one
+// shape: a named thing, what it changes, how the cook achieves it, what
+// the diner perceives, and where it is evidenced. That is true of a
+// regional style, of a vessel, of an ordering method and of a
+// present-day context alike -- so it is one table with a `kind`
+// discriminator, the same pattern `dish_journey_beats` uses for its
+// editorial vocabularies.
+//
+// Seven tables would mean seven importers, seven diffs, seven ledger
+// lines and seven places for the reader path to go wrong. One table
+// with a CONSTRAINED `kind` means the comparison is a query rather
+// than a join, and adding a kind later is a CHECK change rather than a
+// migration.
+//
+// The shape is in db/migrations/0075_dish_practice_notes.sql; the
+// design is in
+// docs/superpowers/specs/2026-12-06-dish-field-guide-phase-d-design.md.
+
+// THE SEVEN KINDS OF NOTE.
+export const dishPracticeNoteKind = [
+  "preparation",
+  "sensory",
+  "at_the_table",
+  "question",
+  "present_day",
+  "study",
+  "component_link",
+] as const;
+export type DishPracticeNoteKind = (typeof dishPracticeNoteKind)[number];
+
+// THE SEVEN COMPARISON DIMENSIONS.
+//
+// These are not invented: they are the axes the eight reference guides
+// actually use. Dolsot is a VESSEL; Jeonju/Jinju/Tongyeong bibimbap are
+// REGIONAL STYLES; shoyu/shio/miso/tonkotsu are COOKING TECHNIQUES;
+// hidang/pesan/bungkus are ORDERING METHODS; the lentil moussaka is a
+// MODERN ADAPTATION; pídàn is a COMPONENT DISH; pepper and congee are
+// RELATED USES of the century egg.
+export const dishPracticeDimension = [
+  "regional_style",
+  "cooking_technique",
+  "vessel",
+  "ordering_method",
+  "modern_adaptation",
+  "component_dish",
+  "related_use",
+] as const;
+export type DishPracticeDimension = (typeof dishPracticeDimension)[number];
+
+// HOW FAR A PRESENT-DAY CONTEXT IS FROM THE LOCAL TRADITION.
+//
+// The reader must be able to tell "this is how it is done here" from
+// "this is how it was adopted here" from "this is what one cook does".
+export const dishPracticeContextKind = [
+  "local_tradition",
+  "adoption",
+  "documented_reception",
+  "individual_interpretation",
+] as const;
+export type DishPracticeContextKind = (typeof dishPracticeContextKind)[number];
+
+// THE OPTIONAL INTERACTIVE STUDIES.
+//
+// The reference pack's rule is that a study is used "only if a reader
+// can learn something by operating it", so each of these is an
+// operation, not a decoration.
+export const dishPracticeStudyKind = [
+  "before_after_preservation",
+  "first_bite_chooser",
+  "ordering_guide",
+] as const;
+export type DishPracticeStudyKind = (typeof dishPracticeStudyKind)[number];
+
+export const dishPracticeNotes = pgTable(
+  "dish_practice_notes",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<DishPracticeNoteKind>().notNull(),
+    // The order among notes of the SAME kind.
+    sequence: integer("sequence").notNull().default(1),
+    // THE COMPARISON AXIS. NULL for the kinds that are not comparisons.
+    dimension: text("dimension").$type<DishPracticeDimension>(),
+    label: text("label").notNull(),
+    // The name as the local language writes it, when it differs.
+    labelLocal: text("label_local"),
+    // WHAT CHANGES: the concrete difference, in the reader's terms.
+    whatChanges: text("what_changes"),
+    // HOW THE COOK ACHIEVES IT.
+    howAchieved: text("how_achieved"),
+    // WHAT THE DINER PERCEIVES.
+    whatIsPerceived: text("what_is_perceived"),
+    // THE SENSORY PORTRAIT.
+    sensoryText: text("sensory_text"),
+    // THE "AT THE TABLE" INSTRUCTIONS.
+    instructionText: text("instruction_text"),
+    // A PRACTICAL QUESTION FOR A KITCHEN.
+    questionText: text("question_text"),
+    // What the question establishes, or the answer.
+    answerText: text("answer_text"),
+    // PRESENT-DAY CONTEXT.
+    country: text("country"),
+    region: text("region"),
+    contextKind: text("context_kind").$type<DishPracticeContextKind>(),
+    // What actually differs, for THIS context.
+    difference: text("difference"),
+    // AN OPTIONAL INTERACTIVE STUDY.
+    studyKind: text("study_kind").$type<DishPracticeStudyKind>(),
+    // The study's own payload: the options, the steps, the answers. The
+    // component refuses to render a study whose payload does not have
+    // the shape its kind needs.
+    studyPayload: jsonb("study_payload")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    // THE OPTIONAL IMAGE FOR THIS NOTE.
+    //
+    // It is NOT the dish's main illustration: switching a comparison
+    // tab must never relabel the main picture.
+    mediaId: uuid("media_id").references(() => media.id, {
+      onDelete: "set null",
+    }),
+    // The plain-language scope sentence for THIS image.
+    scopeCaption: text("scope_caption"),
+    // This image's own alt text.
+    altText: text("alt_text"),
+    // THE EVIDENCE.
+    sourceId: uuid("source_id").references(() => sources.id, {
+      onDelete: "set null",
+    }),
+    // Page / recipe number / section of the cited work.
+    locator: text("locator"),
+    // What the record establishes -- and what it does not.
+    scopeNote: text("scope_note"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    // The comparison reads a dish's notes of one kind, in order.
+    dishKindIdx: index("dish_practice_notes_dish_kind_idx").on(
+      t.dishId,
+      t.kind,
+      t.sequence,
+    ),
+    // The present-day contexts are read by place.
+    contextIdx: index("dish_practice_notes_context_idx")
+      .on(t.dishId, t.contextKind)
+      .where(sql`${t.contextKind} IS NOT NULL`),
+    // The optional studies are rare; a partial index keeps the index
+    // small for the dishes that have none.
+    studyIdx: index("dish_practice_notes_study_idx")
+      .on(t.dishId)
+      .where(sql`${t.kind} = 'study'`),
+    // A COMPARISON HAS A DIMENSION. Without one it cannot be compared,
+    // and a comparison with no axis is a list of facts pretending to be
+    // a comparison.
+    preparationNeedsDimensionCheck: check(
+      "dish_practice_notes_preparation_needs_dimension_check",
+      sql`${t.kind} <> 'preparation' OR ${t.dimension} IS NOT NULL`,
+    ),
+    // A COMPARISON SAYS WHAT CHANGES.
+    preparationNeedsChangeCheck: check(
+      "dish_practice_notes_preparation_needs_change_check",
+      sql`${t.kind} <> 'preparation' OR ${t.whatChanges} IS NOT NULL`,
+    ),
+    // A PRESENT-DAY CONTEXT HAS A KIND AND A PLACE.
+    presentDayNeedsKindCheck: check(
+      "dish_practice_notes_present_day_needs_kind_check",
+      sql`${t.kind} <> 'present_day' OR ${t.contextKind} IS NOT NULL`,
+    ),
+    presentDayNeedsPlaceCheck: check(
+      "dish_practice_notes_present_day_needs_place_check",
+      sql`${t.kind} <> 'present_day' OR (${t.country} IS NOT NULL OR ${t.region} IS NOT NULL)`,
+    ),
+    // A STUDY HAS A KIND.
+    studyNeedsKindCheck: check(
+      "dish_practice_notes_study_needs_kind_check",
+      sql`${t.kind} <> 'study' OR ${t.studyKind} IS NOT NULL`,
+    ),
+    // A QUESTION IS A QUESTION.
+    questionNeedsTextCheck: check(
+      "dish_practice_notes_question_needs_text_check",
+      sql`${t.kind} <> 'question' OR ${t.questionText} IS NOT NULL`,
+    ),
+    // The sequence is a position, not a negative number.
+    sequencePositiveCheck: check(
+      "dish_practice_notes_sequence_positive_check",
+      sql`${t.sequence} >= 1`,
+    ),
+    // The order among notes of the same kind is unique, so an import
+    // cannot write two notes that claim the same place in the
+    // comparison.
+    dishKindSequenceKey: unique("dish_practice_notes_dish_kind_sequence_key").on(
+      t.dishId,
+      t.kind,
+      t.sequence,
+    ),
+  }),
+);

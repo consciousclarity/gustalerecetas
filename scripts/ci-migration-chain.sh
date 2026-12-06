@@ -623,6 +623,7 @@ MIGRATION_0073=db/migrations/0073_bundles_applied_ledger.sql
 # It writes NO ledger row (docs/RULES.md Rule 1a). The apply procedure
 # writes that row, with the file's SHA-256.
 MIGRATION_0074=db/migrations/0074_anatomy_illustration_jobs.sql
+MIGRATION_0075=db/migrations/0075_dish_practice_notes.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -1630,6 +1631,38 @@ grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/m0074.log | tail -1 || true
 # how many PASSED, and require it to be a non-zero number.
 grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS: [1-9][0-9]* passed' /tmp/m0074.log >/dev/null \
   || { echo "FAILED: 0074 did not report a non-zero PASS count"; grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/m0074.log | tail -3; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+echo "--- the practice notes"
+run_pg -f - < "$MIGRATION_0075" >/tmp/m0075.log 2>&1 || { echo "FAILED: 0075"; grep -E 'ERROR|NOTICE' /tmp/m0075.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the practice notes" "DISH_PRACTICE_NOTES_PROOFS" /tmp/m0075.log \
+  || { echo "FAILED: the 0075 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'DISH_PRACTICE_NOTES_PROOFS' /tmp/m0075.log | tail -1 || true
+
+# The marker check only rejects a NON-ZERO FAILED count, so the PASS
+# count is asserted too: this migration always has proofs to run,
+# because it creates the table it proves.
+grep -E 'DISH_PRACTICE_NOTES_PROOFS: [1-9][0-9]* passed' /tmp/m0075.log >/dev/null \
+  || { echo "FAILED: 0075 did not report a non-zero PASS count"; grep -E 'DISH_PRACTICE_NOTES_PROOFS' /tmp/m0075.log | tail -3; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# THE TABLE MUST ACTUALLY EXIST AFTER THE MIGRATION.
+#
+# A marker check cannot see this. Every proof in 0075 runs INSIDE the
+# migration's transaction, so a migration whose COMMIT was missing
+# still reports "12 passed, 0 failed" -- and then Postgres rolls the
+# transaction back and the table is not there. The marker is emitted
+# from inside the very transaction whose loss it should have detected.
+#
+# So the existence is asserted HERE, from a fresh connection, after the
+# migration has ended.
+run_pg -t -A -c "SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='dish_practice_notes';" >/tmp/m0075_cols.txt 2>&1
+if [ "$(tr -d ' \n' </tmp/m0075_cols.txt)" != "28" ]; then
+  echo "FAILED: 0075 left no practice-notes table behind ($(tr -d ' \n' </tmp/m0075_cols.txt) columns, expected 28)"
+  fail=1
+fi
 [ $fail -eq 0 ] || exit 1
 
 # The constraint tests a THIRD time — against the FINAL schema.
