@@ -353,6 +353,67 @@ ALTER TABLE public.dish_anatomy_parts
 ALTER TABLE public.dish_anatomy_parts
   ADD COLUMN reviewed_at timestamp with time zone;
 
+-- ── the THREE READER-TEXT COLUMNS, IF THEY ARE NOT ALREADY THERE ──────
+--
+-- `label`, `label_zh` and `what_it_does` are the three columns a part
+-- carries for the reader: what the part is in English, the same thing
+-- in the dish's own language, and what the part DOES.
+--
+-- THEY ARE NOT CREATED BY THE MIGRATION CHAIN. They are added by
+-- `db/migrations/gus-247-chongqing-hot-pot-anatomy.sql` -- and that
+-- migration's ALTER TABLE sits INSIDE its guard, which skips the whole
+-- file on a database that does not carry the `chongqing-hot-pot` dish.
+--
+-- So on any database without that dish, these three columns do NOT
+-- exist, while the Drizzle schema has always declared them. That was a
+-- LATENT gap: nothing wrote them, so nothing noticed.
+--
+-- The illustration pipeline DOES write them -- the click-to-annotate
+-- editor saves a part's name and its native name -- so this migration
+-- makes their existence a guarantee rather than an accident.
+--
+-- They are added IF NOT EXISTS, so a database that DOES have them (the
+-- live one, where gus-247 ran) is untouched: no ALTER, no rewrite, no
+-- lock on a table with live rows.
+ALTER TABLE public.dish_anatomy_parts
+  ADD COLUMN IF NOT EXISTS label text,
+  ADD COLUMN IF NOT EXISTS label_zh text,
+  ADD COLUMN IF NOT EXISTS what_it_does text;
+
+-- ── `dish_venues.confidence`, IF IT IS NOT ALREADY THERE ───────────────
+--
+-- THIS IS A PRE-EXISTING GAP, AND IT IS FIXED HERE BECAUSE THE READER'S
+-- ROUTE DEPENDS ON IT.
+--
+-- The Drizzle schema declares `dish_venues.confidence`, and
+-- `apps/api/src/routes/dishes-depth.ts` SELECTS it -- so the depth
+-- route, the most-visited route on the site, returns a 500 on any
+-- database where the column is missing.
+--
+-- The column is added by `db/migrations/gus-246-chongqing-hot-pot-depth.sql`
+-- -- and that ALTER sits AFTER that file's guard, which returns early
+-- when the database does not carry the dish `chongqing-hot-pot`.
+--
+-- So on any database WITHOUT that dish -- which is every CI database
+-- and every fresh development database -- the column is never added,
+-- and the depth route 500s for every reader.
+--
+-- Live has the column, because it was added out of band. A FRESH
+-- DATABASE BUILT FROM THE MIGRATIONS DOES NOT, and that is the bug.
+--
+-- `ADD COLUMN IF NOT EXISTS` is a no-op on live and on any database
+-- that already has it: no ALTER, no rewrite, no lock.
+ALTER TABLE public.dish_venues
+  ADD COLUMN IF NOT EXISTS confidence text;
+
+-- The vocabulary is the house one. The schema declares the same
+-- constraint, so the two cannot drift.
+ALTER TABLE public.dish_venues
+  DROP CONSTRAINT IF EXISTS dish_venues_confidence_check;
+ALTER TABLE public.dish_venues
+  ADD CONSTRAINT dish_venues_confidence_check
+  CHECK (confidence IS NULL OR confidence IN ('documented','likely','unverified'));
+
 -- The review vocabulary is enforced by the database.
 ALTER TABLE public.dish_anatomy_parts
   DROP CONSTRAINT IF EXISTS dish_anatomy_parts_review_state_check;
@@ -720,6 +781,26 @@ BEGIN
      WHERE table_schema = 'public' AND table_name = 'dish_anatomy_parts'
        AND column_name = 'reviewed_at'
        AND data_type = 'timestamp with time zone' AND is_nullable = 'YES'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'dish_anatomy_parts'
+       AND column_name = 'label' AND data_type = 'text' AND is_nullable = 'YES'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'dish_anatomy_parts'
+       AND column_name = 'label_zh' AND data_type = 'text' AND is_nullable = 'YES'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'dish_anatomy_parts'
+       AND column_name = 'what_it_does' AND data_type = 'text' AND is_nullable = 'YES'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'dish_venues'
+       AND column_name = 'confidence' AND data_type = 'text' AND is_nullable = 'YES'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+     WHERE conname = 'dish_venues_confidence_check'
+       AND conrelid = 'public.dish_venues'::regclass
   ) THEN
     v_fail := v_fail + 1;
     RAISE NOTICE 'FAILED: the annotation review columns do NOT have the expected shape';
@@ -743,7 +824,7 @@ BEGIN
     RAISE NOTICE 'FAILED: the annotation review index is missing or wrong';
   ELSE
     v_pass := v_pass + 1;
-    RAISE NOTICE 'CONFIRMED: the four annotation review columns are present with the expected shape, and the review index is on (dish_id, review_state)';
+    RAISE NOTICE 'CONFIRMED: the four annotation review columns, the three reader-text columns and dish_venues.confidence are present, and the review index is on (dish_id, review_state)';
   END IF;
 
   -- 10. THE EXISTING ROWS ARE UNTOUCHED.

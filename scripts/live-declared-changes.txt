@@ -148,8 +148,9 @@ a66bf7aeae756e6bf5e26bc4335b7a328474830c2cf8cd9d0536f01ea9ca372c  dish_journey_b
 # It is a SQL declaration, not a bundle one, so it sits in this block --
 # the SQL declarations come first in this file, in file order.
 5c713008388fbb8e8c7e7817cc6c9b4637cc45fef019987bf5a89fa526b3c80d  dish_journey_beats +0
-51401ad4f8077345a00c4bd2845d82089c49387ed8f7e5fc1010aac3bc525fb1  media +0
-51401ad4f8077345a00c4bd2845d82089c49387ed8f7e5fc1010aac3bc525fb1  dish_anatomy_parts +0
+0391f7146da31e0d0c63272c0ef05746d314576282b16bc268bf809bd797bfa0  media +0
+0391f7146da31e0d0c63272c0ef05746d314576282b16bc268bf809bd797bfa0  dish_anatomy_parts +0
+0391f7146da31e0d0c63272c0ef05746d314576282b16bc268bf809bd797bfa0  dish_venues +0
 
 # The Chongqing hot pot bundle -- the canonical bundle for the pilot
 # dish, and the first bundle to be applied through `scripts/gustale-import`.
