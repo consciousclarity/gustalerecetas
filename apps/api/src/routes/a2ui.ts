@@ -12,7 +12,10 @@
 
 import type { FastifyInstance } from "fastify";
 import { GUSTALE_A2UI_CATALOG } from "../lib/a2ui/catalog.js";
-import { planA2UISurface } from "../lib/a2ui/planner.js";
+import {
+  type PlanSurfaceOptions,
+  planA2UISurface,
+} from "../lib/a2ui/planner.js";
 import {
   type A2UIExplorationDataModel,
   type A2UIStreamRequest,
@@ -25,6 +28,7 @@ import { assertNoResearchFurniture } from "../lib/a2ui/sanitize.js";
 
 export interface A2UIRouteOptions {
   grounder?: (input: A2UIStreamRequest) => Promise<A2UIExplorationDataModel>;
+  plannerOptions?: PlanSurfaceOptions;
 }
 
 function writeSseEnvelope(
@@ -76,7 +80,16 @@ export function registerA2UIRoutes(
     const dataModel = await ground(input);
     assertNoResearchFurniture(dataModel);
 
-    const planned = await planA2UISurface(input, dataModel, controller.signal);
+    const planned = await planA2UISurface(input, dataModel, controller.signal, {
+      ...options?.plannerOptions,
+      onFallback: (reason) => {
+        app.log.warn(
+          { surfaceId: input.surfaceId, reason },
+          "a2ui MiniMax planner fell back to deterministic surface",
+        );
+        options?.plannerOptions?.onFallback?.(reason);
+      },
+    });
     assertNoResearchFurniture(planned.components);
 
     // Preserve any headers set by @fastify/cors / @fastify/helmet

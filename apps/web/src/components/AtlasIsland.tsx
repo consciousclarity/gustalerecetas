@@ -61,6 +61,7 @@ import {
   relationshipKindFor,
 } from "../lib/relationship-grammar";
 import { AtlasFilters } from "./AtlasFilters";
+import { AtlasA2UILens } from "./a2ui/AtlasA2UILens";
 import { PlacePanel } from "./PlacePanel";
 import { WorldMap } from "./WorldMap";
 
@@ -116,6 +117,7 @@ export function AtlasIsland({ initialDishes = [] }: AtlasIslandProps = {}) {
   const [connections, setConnections] = useState<MapConnection[]>([]);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [selectedPlace, setSelectedPlace] = useState<string | null>(null);
+  const [panelTab, setPanelTab] = useState<"place" | "a2ui">("place");
   const [loading, setLoading] = useState(initialDishes.length === 0);
   const [error, setError] = useState<string | null>(null);
 
@@ -387,11 +389,45 @@ export function AtlasIsland({ initialDishes = [] }: AtlasIslandProps = {}) {
         </div>
 
         <div className="atlas__panel">
-          <PlacePanel
-            place={selectedPlace}
-            dishes={panelDishes}
-            totalDishes={visibleDishes.length}
-          />
+          <div
+            className="a2ui-panel-tabs"
+            role="tablist"
+            aria-label="Atlas inspector mode"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={panelTab === "place"}
+              className={`a2ui-panel-tab${panelTab === "place" ? " is-active" : ""}`}
+              onClick={() => setPanelTab("place")}
+            >
+              Place
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={panelTab === "a2ui"}
+              className={`a2ui-panel-tab${panelTab === "a2ui" ? " is-active" : ""}`}
+              onClick={() => setPanelTab("a2ui")}
+            >
+              Ask the Atlas
+            </button>
+          </div>
+          {panelTab === "place" ? (
+            <PlacePanel
+              place={selectedPlace}
+              dishes={panelDishes}
+              totalDishes={visibleDishes.length}
+            />
+          ) : (
+            <AtlasA2UILens
+              selectedPlace={selectedPlace}
+              placeDishes={panelDishes}
+              sourceOnly={filters.sourceOnly}
+              onFocusPlace={(placeName) => setSelectedPlace(placeName)}
+              onToggleSourceOnly={(next) => update({ sourceOnly: next })}
+            />
+          )}
         </div>
       </div>
     </div>

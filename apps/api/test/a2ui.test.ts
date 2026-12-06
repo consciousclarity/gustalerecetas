@@ -5,8 +5,14 @@ import { GUSTALE_A2UI_CATALOG } from "../src/lib/a2ui/catalog.js";
 import {
   buildVocabularyMatrix,
   classifyPairVerdict,
+  extractQueryTokens,
+  selectAuthenticNativeName,
 } from "../src/lib/a2ui/logic.js";
-import { buildDeterministicSurface } from "../src/lib/a2ui/planner.js";
+import { redactMiniMaxKey } from "../src/lib/a2ui/minimax-planner.js";
+import {
+  buildDeterministicSurface,
+  planA2UISurface,
+} from "../src/lib/a2ui/planner.js";
 import {
   type A2UIExplorationDataModel,
   allowedComponentTypeSchema,
@@ -107,6 +113,7 @@ function makeFixtureModel(
           depthAvailable: true,
         },
       ],
+      arcs: [],
       unmappedDishes: [],
     },
     sources: [],
@@ -414,5 +421,175 @@ describe("buildDeterministicSurface & Fastify A2UI SSE routes", () => {
     } finally {
       await app.close();
     }
+  });
+});
+
+describe("selectAuthenticNativeName (origin-language endonym filter)", () => {
+  it("picks Thai for Thailand and ignores bulk Arabic/Hindi translations", () => {
+    const picked = selectAuthenticNativeName(
+      [
+        {
+          name: "توم يم",
+          language: "ar",
+          script: "Arab",
+          kind: "endonym",
+          isPrimary: false,
+        },
+        {
+          name: "ต้มยำ",
+          language: "th",
+          script: "Thai",
+          kind: "endonym",
+          isPrimary: false,
+        },
+      ],
+      ["TH"],
+    );
+    expect(picked).toBe("ต้มยำ");
+  });
+
+  it("returns null rather than Hindi for Singaporean Laksa when no origin non-Latin row exists", () => {
+    const picked = selectAuthenticNativeName(
+      [
+        {
+          name: "लक्सा स्टॉक",
+          language: "hi",
+          script: "Deva",
+          kind: "endonym",
+          isPrimary: false,
+        },
+      ],
+      ["SG"],
+    );
+    expect(picked).toBeNull();
+  });
+
+  it("picks Simplified Chinese for Chongqing Hot Pot (CN)", () => {
+    const picked = selectAuthenticNativeName(
+      [
+        {
+          name: "重庆火锅",
+          language: "zh-Hans",
+          script: "Hans",
+          kind: "endonym",
+          isPrimary: true,
+        },
+      ],
+      ["CN"],
+    );
+    expect(picked).toBe("重庆火锅");
+  });
+});
+
+describe("extractQueryTokens", () => {
+  it("strips stop words while keeping meaningful Unicode & Latin terms", () => {
+    expect(
+      extractQueryTokens(
+        "Compare sour soups with tamarind or lime in Thailand!",
+      ),
+    ).toEqual(["sour", "soups", "tamarind", "lime", "thailand"]);
+    expect(extractQueryTokens("重庆火锅 vs ต้มยำ")).toEqual([
+      "重庆火锅",
+      "ต้มยำ",
+    ]);
+  });
+});
+
+describe("Stage 2 MiniMax planner (mocked transport, strict grounding)", () => {
+  it("upgrades SynthesisNote to ai_synthesis, drops hallucinated citations, and reorders allowed sections", async () => {
+    const model = makeFixtureModel({
+      sources: [
+        {
+          id: "src-real-1",
+          title: "Verified Archive",
+          publisher: "NHB",
+          year: 2019,
+          url: null,
+          evidence: "documented",
+        },
+      ],
+    });
+
+    const mockFetch: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  synthesisBody:
+                    "Both soups share aromatic chili profiles while keeping distinct acid and stock traditions.",
+                  citedSourceIds: ["src-real-1", "src-hallucinated-999"],
+                  sectionOrder: ["ingredient-matrix", "geo-pins"],
+                }),
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+
+    const planned = await planA2UISurface(
+      {
+        surfaceId: "explore-main",
+        locale: "en",
+        mode: "explore",
+        query: "How do Laksa and Tom Yum compare on ingredients?",
+        dishSlugs: ["laksa", "tom-yum"],
+        onlySourced: false,
+      },
+      model,
+      undefined,
+      {
+        livePlanner: true,
+        apiKey: "sk-test-secret-key",
+        fetchImpl: mockFetch,
+      },
+    );
+
+    expect(planned.plannerMode).toBe("llm");
+    const synthesis = planned.components.find((c) => c.id === "synthesis");
+    expect(synthesis?.props).toMatchObject({
+      mode: "ai_synthesis",
+      citedSourceIds: ["src-real-1"],
+    });
+    const root = planned.components.find((c) => c.id === "root");
+    const order = root?.props.children as string[];
+    expect(order.indexOf("ingredient-matrix")).toBeLessThan(
+      order.indexOf("geo-pins"),
+    );
+  });
+
+  it("falls back cleanly to deterministic mode on MiniMax HTTP error or research-furniture leak and redacts API key", async () => {
+    const fallbackReasons: string[] = [];
+    const secret = "sk-super-secret-minimax-key";
+
+    const failingFetch: typeof fetch = async () => {
+      throw new Error(`upstream rejected ${secret}`);
+    };
+
+    const planned = await planA2UISurface(
+      {
+        surfaceId: "explore-main",
+        locale: "en",
+        mode: "explore",
+        query: "Compare Laksa and Tom Yum",
+        dishSlugs: ["laksa", "tom-yum"],
+        onlySourced: false,
+      },
+      makeFixtureModel(),
+      undefined,
+      {
+        livePlanner: true,
+        apiKey: secret,
+        fetchImpl: failingFetch,
+        onFallback: (reason) => fallbackReasons.push(reason),
+      },
+    );
+
+    expect(planned.plannerMode).toBe("deterministic");
+    expect(fallbackReasons[0]).not.toContain(secret);
+    expect(fallbackReasons[0]).toContain("[REDACTED]");
+    expect(redactMiniMaxKey(`bad ${secret}`, secret)).toBe("bad [REDACTED]");
   });
 });
