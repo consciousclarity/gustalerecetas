@@ -378,7 +378,7 @@
   margin-bottom: var(--space-7);
   border: 1px solid var(--line);
   border-left: 3px solid var(--accent);
-  border-radius: var(--radius-1, 4px);
+  border-radius: var(--radius);
   background: var(--bg);
   max-width: 72ch;
 }
