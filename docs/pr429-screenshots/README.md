@@ -12,12 +12,18 @@ The desktop view. It shows:
 
 - **The map**, drawn: the OpenStreetMap/CARTO basemap, with the rust-red
   pins for the beats that have coordinates (around Marseille, across
-  Southeast Asia, and at Asunción) and the arcs for the evidenced
-  movements between them.
+  Southeast Asia, and at Asunción) and the arcs for the movements that
+  can be drawn.
 - **The era scrubber**, with the count of beats in each era: *All eras*,
   *Before 1600* (0), *1600–1850* (2), *1850–1950* (9), *1950–present*
   (13). Under it, the honest note: nine beats have no date at all and one
   falls on an era boundary and is counted in both.
+- **The counts row**, which distinguishes the two movement numbers:
+  **32 beats · 5 dishes · 7 arcs drawn · 10 evidenced movements in
+  total · 10 with no place on the map**. Ten movements are evidenced and
+  seven of them can be drawn, because three have an end with no
+  coordinates — they are listed rather than drawn, and the row says so
+  rather than quietly reporting the smaller number.
 - **The ingredient filter**, in its empty state — the committed snapshot
   carries ingredients for one dish only, so it says *"No ingredient
   category is evidenced for the dishes on screen"* rather than inventing
