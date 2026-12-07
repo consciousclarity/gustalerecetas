@@ -391,7 +391,7 @@ change landed in the repo on 2026-12-05; the deployed copy was last written on 2
 the timer kept running the old, blind version. Nothing noticed: the timer reported success
 every time and the only symptom was a page that did not show what it should.
 
-### 16c. The build cache is pruned after every rebuild
+### 16b. The build cache is pruned after every rebuild
 
 `rebuild-web-live.sh` ends with `docker builder prune -f --filter "until=24h"`.
 
@@ -409,7 +409,7 @@ needs to be rebuilt.
 
 `scripts/hermes/test-rebuild-port-and-cache.sh` asserts all of this against the real script.
 
-### 16d. The Open Data build directory is bounded
+### 16c. The Open Data build directory is bounded
 
 `/srv/gustale-open-data/v1/` holds one immutable directory per build, named after the build
 id (the first 12 hex characters of the content fingerprint). Without a bound it grows forever.
@@ -432,7 +432,7 @@ not on a fixed minute). Check before merging:
 systemctl list-timers --all | grep gustale-rebuild-web
 ```
 
-### 16b. An enabled, active timer can still be DEAD — check `NextElapse`
+### 16d. An enabled, active timer can still be DEAD — check `NextElapse`
 
 **This is the failure that cost Gustale 7+ hours of silent staleness on 2026-11-15.**
 
@@ -491,7 +491,7 @@ systemctl show gustale-rebuild-web.timer -p NextElapseUSecMonotonic
 # want a finite duration; "infinity" means dead
 ```
 
-### 16c. The systemd unit files are ROOT-OWNED
+### 16e. The systemd unit files are ROOT-OWNED
 
 `/etc/systemd/system/gustale-rebuild-web.service` and its `.timer` must be owned by
 **`root:root`**. The service still **runs** as `gustale` — that is set by `User=` inside the
@@ -788,3 +788,67 @@ python3 scripts/check-web-typecheck-baseline.py --write-baseline
 `node_modules`, `astro check` cannot resolve the workspace dev-deps, prints an
 interactive prompt and **exits 0 without checking anything** — exit 0 there means
 "prompt dismissed", not "types clean".
+
+---
+
+## 23. The production health watchdog
+
+```bash
+bash scripts/hermes/ops-health-check.sh
+```
+
+ONE command, strictly read-only, runs unprivileged as `hermes`, and exits
+`0` when the host is healthy and `1` on any WARN or FAIL. It never needs root,
+never restarts anything, never writes to the database, and never touches Docker.
+
+### What it checks, and why each one exists
+
+Every check here is about a failure that is **invisible to the normal signals** —
+one that has actually bitten this host at least once.
+
+| # | Check | The failure it catches |
+|---|---|---|
+| 1 | `/` disk usage — WARN at 85%, FAIL at 92% | A full disk does not announce itself. The site keeps serving while the disk fills, and then a write fails at 100%. |
+| 2 | `check-rebuild-script-drift.sh` | The timer runs a **copy**. A stale copy reports success on every run while running eight-day-old code. |
+| 3 | `gustale-open-data.timer` armed, and the last service run exited 0 | `systemctl status` says "enabled" for a timer whose `NextElapse` is `n/a` — and it will never fire again. |
+| 4 | The public Open Data URLs: 200, `Access-Control-Allow-Origin: *`, and the pinned build | The two cache tiers are served by different Caddy rules, so either can break on its own. |
+| 5 | `gustale-backup.service`: the last `SUCCESS` line, and how recent | A backup that stopped finishing still leaves a log file, and its last line is from whenever it last worked. |
+| 6 | hindsight bound to `127.0.0.1:8888` | A service bound to `0.0.0.0` answers the internet. |
+| 7 | Port 4002 published on `127.0.0.1` | The port that was serving the whole site straight past the firewall (§22). |
+
+### The port check reads the LOCAL address, not the peer
+
+`ss -ltn` prints:
+
+```
+State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
+LISTEN 0      4096         127.0.0.1:4002       0.0.0.0:*
+```
+
+The **peer** column of a listening socket is ALWAYS `0.0.0.0:*`. So a check that
+greps the whole line for `0.0.0.0` matches every listening socket on the host
+and reports a healthy loopback bind as exposed. The watchdog reads **field 4**
+only.
+
+The first version of this script did exactly that, and it reported a perfectly
+healthy host as three failures. `scripts/hermes/test-ops-health-check.sh` pins
+the healthy case as loudly as the broken one, because the broken case is the
+one that is obvious.
+
+### It is a script you can point at a test host
+
+Every path and threshold is overridable by environment variable
+(`OPS_HEALTH_DISK_PATH`, `OPS_HEALTH_DRIFT_SCRIPT`, `OPS_HEALTH_BACKUP_LOG`,
+`OPS_HEALTH_OPEN_DATA_BASE`, `OPS_HEALTH_CURL`, …), which is how the unit test
+drives every check against a stubbed host without touching production.
+
+### Where to run it
+
+On the host, as the unprivileged account:
+
+```bash
+bash scripts/hermes/ops-health-check.sh
+```
+
+It is read-only, so running it is always safe. The exit code is the signal —
+`0` healthy, `1` something needs attention.

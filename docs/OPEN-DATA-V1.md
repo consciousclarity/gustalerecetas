@@ -222,6 +222,64 @@ The live suite additionally proves the exported dish set is **exactly**
 the live published set — no archived dish, no published dish missing —
 and runs the leak scan over the real bytes.
 
+#### The live suite needs an interpreter that can reach the database
+
+**The DSN argument is a contract, not a hint.** Passing one asks the
+suite to prove that the export contains exactly the live published
+dish set, and that is the check that catches a published-set regression
+in any future change. So when a DSN is given, the suite **refuses to
+run** rather than quietly skipping that comparison:
+
+```
+A LIVE DSN WAS GIVEN, BUT python3 CANNOT IMPORT psycopg.
+```
+
+It exits `2` (a usage/environment error) with that message and prints
+what to do. The earlier behaviour was worse than a skip: the DSN was
+accepted, everything else ran and passed, and the comparison itself
+died on a missing import — so the run looked like a pass with one
+unexplained line at the end.
+
+The interpreter is chosen in this order:
+
+1. `$PYTHON`, if it is set.
+2. `/home/deploy/gustale-open-data/.venv/bin/python`, if it exists.
+   This is the PRODUCTION venv, and it is the one with `psycopg`
+   installed.
+3. `python3` from `PATH`.
+
+On the production host, `python3` has `sqlite3` but **not** `psycopg`,
+so the default would fail every live comparison. That is why the
+production venv is preferred automatically. On a workstation, point
+`PYTHON` at whichever interpreter has the driver:
+
+```bash
+PYTHON=~/.hermes/cache/scratch/open-data-venv/bin/python \
+  bash scripts/test-export-open-data-live.sh <export-dir> "$DSN"
+```
+
+Omit the DSN argument entirely to run the offline checks only. The
+suite then says so explicitly — `live: no DSN given — the
+published/archived check was SKIPPED` — so a skipped check never reads
+as a passed one.
+
+### The SQLite timestamps are ISO-8601 UTC strings
+
+Python 3.12 deprecated `sqlite3`'s default datetime adapter, and the
+`DeprecationWarning` it emits appeared in the systemd journal on every
+export run. The exporter does not rely on the adapter: it converts each
+timestamp itself and stores the text, so the value in the SQLite file is
+explicit and inspectable:
+
+```
+2026-12-07T09:50:18.200599+00:00
+```
+
+The **Parquet** path is deliberately unchanged — there the column stays
+a real `timestamp[us, tz=UTC]`, because a typed column is worth having.
+Both halves are pinned by the unit suite, so the change cannot leak
+into the Parquet writer.
+
 ### The exporter refuses to run unsafely
 
 The session is opened with `default_transaction_read_only=on`, and the
