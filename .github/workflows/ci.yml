@@ -313,7 +313,7 @@ jobs:
           while IFS= read -r file; do
             [ -z "$file" ] && continue
             case "$file" in
-              apps/api/*|apps/web/*|packages/db/*|packages/ui/*|packages/sourcing/*|scripts/*|db/*|.github/workflows/*)
+              apps/api/*|apps/web/*|packages/db/*|packages/ui/*|packages/sourcing/*|packages/mcp/*|scripts/*|db/*|.github/workflows/*)
                 docs_only=false ;;
               pnpm-lock.yaml|pnpm-workspace.yaml|package.json|tsconfig.json|vitest.config.ts|playwright.config.ts|Dockerfile|apps/api/Dockerfile|apps/web/Dockerfile)
                 docs_only=false ;;
@@ -573,6 +573,20 @@ jobs:
         run: |
           pnpm --filter @gustale/db run typecheck
           pnpm --filter @gustale/api run typecheck
+
+      # ── THE MCP SERVER'S TYPECHECK ──────────────────────────────────
+      #
+      # packages/mcp is TypeScript in strict mode, and it is the
+      # package that talks to a PUBLISHED contract -- the Open Data v1
+      # SQLite. Its types are the ones that decide what a column is
+      # called at runtime, so its typecheck is a real gate and not a
+      # formality.
+      #
+      # It is separate from the api + db step above because those two
+      # are the SERVER's packages and this one is the CLIENT's: it
+      # has no database, and it must not gain one.
+      - name: Typecheck (mcp)
+        run: pnpm --filter @gustale/mcp run typecheck
 
       # ── The WEB frontend's typecheck ───────────────────────────────
       #
@@ -2930,6 +2944,28 @@ jobs:
         working-directory: packages/sourcing
         run: pnpm test -- --reporter=verbose
 
+      # ─── THE MCP SERVER'S OWN TESTS (packages/mcp) ───
+      #
+      # THE OFFICIAL READ-ONLY MCP SERVER.
+      #
+      # It reads ONLY the static Open Data v1 artefacts -- a SQLite
+      # file and a manifest -- so it needs no database, no service and
+      # no network. The fixture is built by the REAL exporter
+      # (scripts/export-open-data.py's own write_sqlite), so the
+      # schema-parity guard asks the published export whether every
+      # table, view and column the queries name is really there.
+      #
+      # The BUILD comes first, because the stdio end-to-end test
+      # spawns the BUILT dist/cli.js -- the thing that ships -- and
+      # not the source.
+      - name: Build the MCP server
+        working-directory: packages/mcp
+        run: pnpm run build
+
+      - name: Run the MCP server's tests
+        working-directory: packages/mcp
+        run: pnpm test -- --reporter=verbose
+
       # ─── THE WEB APP'S OWN TESTS ───
       #
       # WHY THIS STEP EXISTS
@@ -3988,6 +4024,21 @@ jobs:
               # (see docs/CUTOVER-recipes-gustale-com.md section 2).
               # Removing it here would take the old host down before
               # its redirects are in place.
+              # THE WEB PORT IS BOUND ON THE LOOPBACK.
+              #
+              # The BARE port goes here, NOT "127.0.0.1:4002".
+              #
+              # `deploy_container` already supplies the bind address --
+              # it publishes with DOCKER_BIND_ADDR, which is the
+              # loopback -- so passing the address here as well would
+              # ask docker for
+              #
+              #     127.0.0.1:127.0.0.1:4002:4001
+              #
+              # which is an invalid publish. The deploy would die with
+              # the site already stopped.
+              #
+              # The guard for this is scripts/hermes/test-ci-deploy-web-port.py.
               deploy_container "gustale-web-geo" "$WEB_GEO_IMAGE" "4002" "4001"
 
               echo "--- Waiting 10s for containers to boot + healthcheck ---"
