@@ -20,8 +20,8 @@ THE TOKEN
 ---------
 The token is minted by `scripts/hermes/gh_app_auth.py` -- the ONE shared
 mint -- and it covers EVERY repository the App is installed on
-(`gustale.com`, `gustale-state`, `gustale.recipes`). It used to be minted
-here with `{"repositories": ["gustale.com"]}` only, which meant this
+(`gustalerecetas`, `gustale-state`, `gustale.recipes`). It used to be minted
+here with `{"repositories": ["gustalerecetas"]}` only, which meant this
 helper could never see `gustale-state`: an installation token carries NO
 permission on a repository it does not name.
 
@@ -58,7 +58,7 @@ from gh_app_auth import (  # noqa: E402
 )
 
 # The default repository for the `gh` modes.
-REPO = "consciousclarity/gustale.com"
+REPO = "consciousclarity/gustalerecetas"
 
 
 def _run_gh(args: list[str]) -> int:
