@@ -195,6 +195,189 @@ check(
 )
 
 # ---------------------------------------------------------------------
+# 4b. The TWO COVERAGE GAPS THIS CHANGE CLOSED.
+# ---------------------------------------------------------------------
+#
+# Both were found by reading the live site's own HTML, and both made
+# the gate report "reader-facing text is clean" on a database that
+# was NOT clean.
+#
+# ONE. dish_journey_beats.locator -- the column the site renders as
+# the beat's citation. Three of the Chongqing pilot's beats named a
+# corroborating source by its capture key in it.
+#
+# TWO. sources.citation_text -- which the API serves verbatim, and
+# which sixty live sources carried with a bracketed capture key as a
+# PREFIX. The sources table has no dish_id, so it needs its own sweep
+# and could not be swept with the join the other tables use.
+
+BEATS = [c for t, _j, c in gate.TABLES if t == "dish_journey_beats"]
+check(
+    "the sweep covers dish_journey_beats.locator",
+    "locator" in (BEATS[0] if BEATS else []),
+    f"got {BEATS!r}",
+)
+
+check(
+    "the sweep covers sources.citation_text",
+    "citation_text" in gate.SOURCES,
+    f"got {gate.SOURCES!r}",
+)
+
+# The keyed LOCATOR -- the exact shape that reached production.
+KEYED_LOCATOR = (
+    "pp.63\u201365, citing the 1949 primary record. Corroborated by "
+    "s09-cng-lanyong and, for the wharf labour, "
+    "s23-technium-wan-dechsubha p.713."
+)
+check(
+    "the gate fires on a keyed LOCATOR",
+    bool(gate._scan(KEYED_LOCATOR)),
+    f"got {gate._scan(KEYED_LOCATOR)!r}",
+)
+
+# The keyed CITATION_TEXT -- the exact shape that reached production.
+KEYED_CITATION = "[s20-nanningzhiye-liaoxinyue] \u4ece\u996e\u996e\u6587\u5316\u5c42\u89c6\u89d2\u770b\u91cd\u5e86\u706b\u9505\u4e4b\u6d41\u53d8"
+check(
+    "the gate fires on a keyed CITATION_TEXT",
+    bool(gate._scan(KEYED_CITATION)),
+    f"got {gate._scan(KEYED_CITATION)!r}",
+)
+
+# The FIXED forms must NOT fire. A gate that fires on the replacement
+# is a gate that gets switched off.
+FIXED_LOCATOR = (
+    "pp.63\u201365, citing the 1949 primary record. Corroborated by "
+    "National Geography (2014) and, for the wharf labour, Yao Wan and "
+    "Thawascha Dechsubha, Technium Social Sciences Journal (2022), "
+    "p.713."
+)
+check(
+    "the gate does NOT fire on the fixed LOCATOR",
+    not gate._scan(FIXED_LOCATOR),
+    f"got {gate._scan(FIXED_LOCATOR)!r}",
+)
+
+FIXED_CITATION = "\u4ece\u996e\u996e\u6587\u5316\u5c42\u89c6\u89d2\u770b\u91cd\u5e86\u706b\u9505\u4e4b\u6d41\u53d8"
+check(
+    "the gate does NOT fire on the fixed CITATION_TEXT",
+    not gate._scan(FIXED_CITATION),
+    f"got {gate._scan(FIXED_CITATION)!r}",
+)
+
+
+# ---------------------------------------------------------------------
+# 4c. The SOURCES sweep reaches a source through its THREE paths.
+# ---------------------------------------------------------------------
+#
+# A source reaches a reader through a citation, a claim_citation or a
+# journey beat's source_id. The sweep unions the three, so a source
+# cited by a hundred claims is reported ONCE.
+#
+# The fake below answers the sources query with a keyed row and
+# answers everything else with the metadata "1".
+
+def fake_psql_sources(sql: str) -> str:
+    """A keyed source row, in the gate's row format."""
+    if "information_schema" in sql:
+        return "1\n"
+    if "FROM sources s" in sql:
+        return (
+            "00000000-0000-0000-0000-000000000327|"
+            "The source of China's mala hot pot is Chongqing|"
+            "[s02-cqcb-linwenyu] \u4e2d\u56fd\u9ebb\u8fa3\u706b\u9505\u7684\u6e90\u5934\u5728\u91cd\u5e86\n"
+        )
+    return ""
+
+
+source_findings = gate._scan_sources(fake_psql_sources)
+check(
+    "_scan_sources() finds the keyed citation text",
+    bool(source_findings),
+    f"got {source_findings!r}",
+)
+check(
+    "_scan_sources() names the offending column",
+    any("sources.citation_text" in f for f in source_findings),
+    f"got {source_findings!r}",
+)
+check(
+    "_scan_sources() reports the source, not a dish",
+    any("00000000-0000-0000-0000-000000000327" in f for f in source_findings),
+    f"got {source_findings!r}",
+)
+
+# A source whose TITLE carries a pipe must still be parsed correctly.
+# The value is taken from the RIGHT of the LAST separator, because a
+# pipe in the title would otherwise shift the value and hide the leak.
+def fake_psql_sources_piped_title(sql: str) -> str:
+    if "information_schema" in sql:
+        return "1\n"
+    if "FROM sources s" in sql:
+        return (
+            "src-piped|A Title | With A Pipe|"
+            "[s02-cqcb-linwenyu] \u4e2d\u56fd\u9ebb\u8fa3\u706b\u9505\u7684\u6e90\u5934\u5728\u91cd\u5e86\n"
+        )
+    return ""
+
+
+piped_findings = gate._scan_sources(fake_psql_sources_piped_title)
+check(
+    "_scan_sources() finds the leak when the TITLE carries a pipe",
+    bool(piped_findings),
+    f"got {piped_findings!r}",
+)
+
+
+# A source that NOTHING cites is not on a page, so a key in it is not
+# a reader-facing leak -- yet. The sweep must not report it.
+def fake_psql_sources_uncited(sql: str) -> str:
+    if "information_schema" in sql:
+        return "1\n"
+    return ""
+
+
+check(
+    "_scan_sources() reports nothing when no source reaches a reader",
+    not gate._scan_sources(fake_psql_sources_uncited),
+    f"got {gate._scan_sources(fake_psql_sources_uncited)!r}",
+)
+
+
+# AND THE FULL SWEEP MUST ACTUALLY CALL IT.
+#
+# The tests above drive _scan_sources() DIRECTLY, which proves the
+# helper works but NOT that scan() uses it. A sweep whose call to the
+# helper was deleted would pass every one of them -- so this test
+# drives scan() itself, with a fake that answers the OTHER tables
+# cleanly and the sources query with a keyed row.
+#
+# This is the test that failed when the call was removed, and it is
+# the reason the helper is worth having.
+
+
+def fake_psql_full_sweep(sql: str) -> str:
+    """Clean everywhere, except the sources query."""
+    if "information_schema" in sql:
+        return "1\n"
+    if "FROM sources s" in sql:
+        return (
+            "00000000-0000-0000-0000-000000000327|"
+            "The source of China's mala hot pot is Chongqing|"
+            "[s02-cqcb-linwenyu] \u4e2d\u56fd\u9ebb\u8fa3\u706b\u9505\u7684\u6e90\u5934\u5728\u91cd\u5e86\n"
+        )
+    return ""
+
+
+full_findings = gate.scan(fake_psql_full_sweep)
+check(
+    "scan() finds the keyed citation text through the FULL sweep",
+    any("sources.citation_text" in f for f in full_findings),
+    f"got {full_findings!r}",
+)
+
+
+# ---------------------------------------------------------------------
 # 5. The gate defaults to NO database.
 # ---------------------------------------------------------------------
 #

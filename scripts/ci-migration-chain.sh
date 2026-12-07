@@ -592,6 +592,7 @@ MIGRATION_GUS250=db/migrations/gus-250-pho-vietnamese-seeded-journey-beats.sql
 # writes that row, with the file's SHA-256, and then runs
 # scripts/check-live-ledger.py --live.
 MIGRATION_GUS251=db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql
+MIGRATION_GUS252=db/migrations/gus-252-chongqing-locator-and-citation-text-reader-text.sql
 
 # 0073 CREATES THE BUNDLE LEDGER: `public.gus_bundles_applied`, the
 # audit trail of the DISH DEPTH BUNDLES that scripts/gustale-import
@@ -1581,6 +1582,32 @@ bash scripts/check-ci-markers.sh "the Chongqing pilot's scope note" "GUS251_SCOP
   || { echo "FAILED: the gus-251 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS251_SCOPE_NOTE_PROOFS' /tmp/mgus251.log | tail -1 || true
+
+# gus-252 removes the RESEARCH KEYS from the reader-facing LOCATOR of
+# three Chongqing journey beats, and from the leading "[key] " of SIXTY
+# source citation texts.
+#
+# It runs HERE, immediately after gus-251, because the two migrations
+# rewrite the SAME beat -- and the fixture that gives them a keyed
+# beat to rewrite is applied once, above, for both of them.
+echo "--- the Chongqing locators and the citation texts"
+run_pg -f - < "$MIGRATION_GUS252" >/tmp/mgus252.log 2>&1 || { echo "FAILED: gus-252"; grep -E 'ERROR|NOTICE' /tmp/mgus252.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the Chongqing locators and the citation texts" "GUS252_READER_TEXT_PROOFS" /tmp/mgus252.log \
+  || { echo "FAILED: the gus-252 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# A "0 passed" marker means the migration did NOT exercise the rewrite
+# -- the keyed beat was not on this database. `check-ci-markers.sh` only
+# rejects a NON-ZERO failed count, so on its own it would accept "0
+# passed, 0 failed" and the run would be GREEN while proving nothing
+# about the rewrite. The pass count is checked here instead.
+if ! grep -qE 'GUS252_READER_TEXT_PROOFS: [1-9][0-9]* passed' /tmp/mgus252.log; then
+  echo "FAILED: the gus-252 marker reports no passing proof; the rewrite was not exercised." >&2
+  grep -E 'GUS252_READER_TEXT_PROOFS|GUS252_SKIPPED' /tmp/mgus252.log >&2 || true
+  exit 1
+fi
+grep -E 'GUS252_READER_TEXT_PROOFS' /tmp/mgus252.log | tail -1 || true
 
 echo "--- the reader-text leak gate"
 # The reader-text guard (scripts/lib/bundle_reader_text.py) is wired

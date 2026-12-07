@@ -43,6 +43,42 @@ The exit code is what the CI workflow reads: 0 for clean, 1 for a
 leak. The marker GUS_READER_TEXT_LEAK_PROOFS is printed for the
 workflow to grep, because a gate that ran but did not report is
 treated as a gate that did not run.
+
+WHAT IT COVERS NOW, AND WHY IT GREW
+-----------------------------------
+The gate swept eight tables, and two reader-facing columns were
+MISSING from it. Both were found the same way: by reading the live
+site's own HTML.
+
+ONE. dish_journey_beats.locator.
+
+The locator is "where in that source to look", and the site renders
+it as the beat's citation -- so it reaches the reader. The gate read
+the beat's label, title, scope_note and place_name, and NOT its
+locator. Three of the Chongqing pilot's nine beats named a
+corroborating source by its capture key in their locator
+("... Corroborated by s09-cng-lanyong and, for the wharf labour,
+s23-technium-wan-dechsubha p.713."), and the gate could not see it.
+
+TWO. sources.citation_text.
+
+The gate did not read the sources table AT ALL, because a source
+reaches a dish through the citations table and not through a
+dish_id -- so there was no join column to hang the sweep on. But
+citation_text is what the site renders as a source's citation, and
+the API serves it verbatim (apps/api/src/routes/dishes.ts,
+lineages.ts and sources.ts all pass it through). Sixty live sources
+carried the capture key as a PREFIX:
+
+    "[s20-nanningzhiye-liaoxinyue] 从饮食文化层视角看重庆火锅之流变"
+
+and the key reached the served HTML of /dishes/laksa/,
+/dishes/bouillabaisse/, /dishes/pho-vietnamese/ and
+/dishes/chongqing-hot-pot/.
+
+So the gate reported "reader-facing text is clean in LIVE" on a
+database that carried 3 locator leaks and 60 citation_text leaks.
+A gate that cannot see the defect is not a gate.
 """
 from __future__ import annotations
 
@@ -113,12 +149,28 @@ TABLES: list[tuple[str, str, list[str]]] = [
     ("dishes", "id", ["short_description", "long_description"]),
     ("dish_culture_items", "dish_id", ["label", "scope_note", "place_label", "period_label"]),
     ("dish_venues", "dish_id", ["name", "name_gloss", "place_label", "years_label"]),
-    ("dish_journey_beats", "dish_id", ["label", "title", "scope_note", "place_name"]),
+    # `locator` was MISSING here, and it is the column the site renders
+    # as the beat's citation. See the module docstring.
+    ("dish_journey_beats", "dish_id",
+     ["label", "title", "scope_note", "place_name", "locator"]),
     ("dish_journey_movements", "dish_id", ["label", "scope_note"]),
     ("dish_ingredients", "dish_id", ["note"]),
     ("dish_lineages", "dish_id", ["name", "scope_note"]),
     ("dish_dish_ingredient_categories", "dish_id", ["name", "note"]),
 ]
+
+# The SOURCES table, which is swept SEPARATELY because it has no
+# dish_id to join on.
+#
+# A source reaches a reader through the claims that cite it: a
+# citation row, a claim_citation row, or a journey beat's source_id.
+# The sweep therefore reports the source's own TITLE rather than a
+# dish slug -- a source is a reader-facing object in its own right,
+# and the site's /sources/ pages show it without any dish around it.
+#
+# The join is a UNION of the three paths, deduplicated, so a source
+# cited by a hundred claims is reported ONCE.
+SOURCES: tuple[str, ...] = ("citation_text",)
 
 # The live read. It uses GUSTALE_LIVE_SSH_KEY and GUSTALE_LIVE_HOST,
 # the same names scripts/check-live-ledger.py uses, so a caller that
@@ -245,6 +297,104 @@ def scan(psql) -> list[str]:
                         f"[{table}.{column}] {slug.strip()}: "
                         f"{'; '.join(hits)} -- {value[:140]!r}"
                     )
+
+    findings.extend(_scan_sources(psql))
+    return findings
+
+
+def _scan_sources(psql) -> list[str]:
+    """Every reader-facing leak in the SOURCES table.
+
+    The sources table has no dish_id, so it cannot be swept with the
+    join the other tables use. A source reaches a reader three ways:
+    a citation row, a claim_citation row, or a journey beat's
+    source_id.
+
+    Only the sources that actually REACH a reader are swept. A source
+    that nothing cites is not on a page, so a key in it is not a
+    reader-facing leak -- yet -- and sweeping those would report
+    research furniture that no reader can see.
+
+    The sources are reported by their own title, because a source is a
+    reader-facing object in its own right: /sources/ shows it with no
+    dish around it.
+    """
+    findings: list[str] = []
+
+    if not psql(
+        "SELECT count(*) FROM information_schema.columns "
+        "WHERE table_name = 'sources'"
+    ).strip() or psql(
+        "SELECT count(*) FROM information_schema.columns "
+        "WHERE table_name = 'sources'"
+    ).strip() == "0":
+        return findings
+
+    for column in SOURCES:
+        if psql(
+            "SELECT count(*) FROM information_schema.columns "
+            f"WHERE table_name = 'sources' AND column_name = '{column}'"
+        ).strip() == "0":
+            continue
+
+        # The three paths a source reaches a reader by, unioned and
+        # deduplicated so a heavily-cited source is reported once.
+        #
+        # The EXISTS clauses are each guarded on the TABLE existing, so
+        # a database without a claim_citations table still works: the
+        # subquery would raise otherwise, and a gate that raises on a
+        # database it simply does not apply to is a gate that fails for
+        # the wrong reason.
+        select = f"""
+            SELECT s.id, s.title, s.{column}
+              FROM sources s
+             WHERE s.{column} IS NOT NULL
+               AND (
+                    EXISTS (SELECT 1 FROM citations c
+                             WHERE c.source_id = s.id)
+                 OR EXISTS (SELECT 1 FROM claim_citations cc
+                             WHERE cc.source_id = s.id)
+                 OR EXISTS (SELECT 1 FROM dish_journey_beats b
+                             WHERE b.source_id = s.id)
+               )
+             ORDER BY s.id
+        """
+
+        try:
+            rows = psql(select).splitlines()
+        except RuntimeError:
+            # A database without one of the three path tables. The
+            # citation path alone is enough to reach a reader, so the
+            # sweep falls back to it rather than skipping the table.
+            rows = psql(
+                f"""
+                    SELECT s.id, s.title, s.{column}
+                      FROM sources s
+                     WHERE s.{column} IS NOT NULL
+                       AND EXISTS (SELECT 1 FROM citations c
+                                    WHERE c.source_id = s.id)
+                     ORDER BY s.id
+                """
+            ).splitlines()
+
+        for line in rows:
+            # The id, the title and the value are separated by "|".
+            # The TITLE may itself contain a "|", so the value is
+            # taken from the RIGHT: the value is the text after the
+            # LAST separator. A source title with a pipe in it would
+            # otherwise shift the value and hide the leak.
+            if "|" not in line:
+                continue
+            head, _, value = line.rpartition("|")
+            if not head:
+                continue
+            hits = _scan(value)
+            if hits:
+                label = head.split("|", 1)[0]
+                findings.append(
+                    f"[sources.{column}] {label.strip()}: "
+                    f"{'; '.join(hits)} -- {value[:140]!r}"
+                )
     return findings
 
 

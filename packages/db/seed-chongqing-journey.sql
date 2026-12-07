@@ -21,32 +21,70 @@
 -- `db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql`
 -- rewrites that row. It keeps the attribution and loses only the ids.
 --
--- WITHOUT THIS FIXTURE THE MIGRATION PROVES NOTHING IN CI. The CI
+-- THE SAME BEAT CARRIES A SECOND LEAK, AND THE SAME FIXTURE NOW
+-- REPRODUCES IT.
+--
+-- The beat's LOCATOR -- "where in that source to look", which the site
+-- renders as the beat's citation -- ALSO named a capture key, on THREE
+-- of the pilot's nine beats:
+--
+--   beat 3: "... Corroborated by s09-cng-lanyong and, for the wharf
+--            labour, s23-technium-wan-dechsubha p.713."
+--   beat 4: "... Corroborated by s07-3gmuseum-huoguo and s09-cng-lanyong."
+--   beat 8: "the 井字格（现九宫格） sentence in s02-cqcb-linwenyu. ..."
+--
+-- And SIXTY sources carried the same key as a PREFIX on their
+-- `citation_text`, which the API serves verbatim:
+--
+--   "[s20-nanningzhiye-liaoxinyue] 从饮食文化层视角看重庆火锅之流变"
+--
+-- The reader-text guard could see NEITHER: it swept the beat's label,
+-- title, scope_note and place_name -- and NOT its locator -- and it did
+-- not read the sources table at all, because a source reaches a dish
+-- through citations, not through a dish_id. So it reported "reader-facing
+-- text is clean in LIVE" on a database carrying 3 locator leaks and 60
+-- citation_text leaks.
+--
+-- `db/migrations/gus-252-chongqing-locator-and-citation-text-reader-text.sql`
+-- rewrites those. It keeps the attribution and loses only the ids.
+--
+-- SO WHY ONE FIXTURE FILE FOR BOTH?
+--
+-- Because the two migrations rewrite the SAME beat, and a fixture is a
+-- shape, not a per-migration affair. Two fixture files fighting over
+-- one beat's id would be a race: whichever ran second would be skipped
+-- by its own ON CONFLICT clause, and the migration it fed would find
+-- nothing to rewrite and "skip cleanly" -- the exact failure this
+-- fixture exists to prevent.
+--
+-- WITHOUT THIS FIXTURE THE MIGRATIONS PROVE NOTHING IN CI. The CI
 -- database is a FIXTURE of 25 dishes, and 'chongqing-hot-pot' is not
--- among them. The dish would be absent, the migration would report
+-- among them. The dish would be absent, the migrations would report
 -- "skipped cleanly", and `scripts/check-ci-markers.sh` would ACCEPT that
 -- line -- it only rejects a NON-ZERO failed count, so "0 passed, 0 failed"
--- passes. The CI run would be GREEN while the rewrite -- the entire
--- point of the migration -- went untested.
+-- passes. The CI run would be GREEN while the rewrites -- the entire
+-- point of the migrations -- went untested.
 --
 -- THE SHAPE, EXACTLY
 -- ------------------
--- The migration looks for THREE things, in this order:
+-- The migrations look for:
 --
 --   1. a dish whose slug is 'chongqing-hot-pot';
 --   2. a journey beat on that dish with `sequence = 3` and the title
 --      'The wharf pots of the late Qing';
---   3. a `scope_note` on that dish carrying a research key.
+--   3. a `scope_note` on that dish carrying a research key;
+--   4. a `locator` on that beat carrying a research key;
+--   5. a `citation_text` on a source starting with a bracketed key.
 --
--- All three are reproduced below. The beat's `scope_note` is the
+-- All five are reproduced below. The scope_note and the locator are the
 -- ORIGINAL, keyed text -- the text that reached production -- because a
--- fixture that already carried the FIXED text would let the migration
--- skip and prove nothing.
+-- fixture that already carried the FIXED text would let the migrations
+-- skip and prove nothing. The same for the source's citation_text.
 --
 -- The row's shape is the SHAPE of the row on live: `place_name`,
 -- `label`, `confidence`, `bounds` and `regions` are all NOT NULL, so
 -- every one of them is set here. The values are the live ones, except
--- the scope_note, which is the keyed original.
+-- the scope_note and the locator, which are the keyed originals.
 --
 -- The ids are FIXED here, because a fixture needs a fixed id. They are
 -- NOT the ids the migration meets on live, and that is the point: the
@@ -58,8 +96,9 @@ BEGIN;
 
 DO $$
 DECLARE
-  chq_id   uuid;
-  chq_beat uuid;
+  chq_id     uuid;
+  chq_beat   uuid;
+  keyed_src  uuid;
 BEGIN
   -- NO `origin_geo_id`, and that is deliberate.
   --
@@ -106,9 +145,37 @@ BEGIN
     SELECT id INTO chq_id FROM dishes WHERE slug = 'chongqing-hot-pot' LIMIT 1;
   END IF;
 
+  -- THE KEYED SOURCE.
+  --
+  -- Its citation_text carries the leading "[sNN-key] " that 60 live
+  -- rows carry, and the API serves that text verbatim -- so this is the
+  -- shape that put the key into the served HTML of /dishes/laksa/,
+  -- /dishes/bouillabaisse/, /dishes/pho-vietnamese/ and
+  -- /dishes/chongqing-hot-pot/.
+  --
+  -- The id is fixed, and the title and citation are the live ones, so
+  -- the fixture reads like the thing it models.
+  INSERT INTO sources (
+    id, source_type, title, citation_text, language, reliability,
+    created_at, created_by
+  )
+  VALUES (
+    '00000000-0000-0000-0000-000000000327'::uuid,
+    'web',
+    'The source of China''s mala hot pot is Chongqing',
+    '[s02-cqcb-linwenyu] 中国麻辣火锅的源头在重庆',
+    'zh',
+    'secondary',
+    now(),
+    'ci-fixture'
+  )
+  ON CONFLICT (id) DO NOTHING;
+
+  SELECT id INTO keyed_src FROM sources WHERE id = '00000000-0000-0000-0000-000000000327'::uuid;
+
   IF chq_id IS NOT NULL THEN
     -- Beat 3, with the title and the sequence the migration looks for,
-    -- and the ORIGINAL keyed scope_note.
+    -- and the ORIGINAL keyed scope_note AND locator.
     --
     -- The other two beats are not needed: the migration keys on
     -- `sequence = 3` AND the title, and it only counts beats whose
@@ -118,7 +185,7 @@ BEGIN
     -- row carries the empty arrays, so this does too.
     INSERT INTO dish_journey_beats (
       id, dish_id, sequence, title, label, place_name, confidence,
-      bounds, regions, scope_note
+      bounds, regions, scope_note, locator, source_id
     )
     VALUES (
       '00000000-0000-0000-0000-000000000326'::uuid,
@@ -130,7 +197,9 @@ BEGIN
       'possible',
       '[]'::jsonb,
       '[]'::jsonb,
-      'The start is disputed: other accounts name Luzhou, Zigong and a slaughterhouse (s23); the Daoguang date lacks documentary support (s09); s08 gives a fifth date.'
+      'The start is disputed: other accounts name Luzhou, Zigong and a slaughterhouse (s23); the Daoguang date lacks documentary support (s09); s08 gives a fifth date.',
+      'pp.63–65, citing the 1949 primary record. Corroborated by s09-cng-lanyong and, for the wharf labour, s23-technium-wan-dechsubha p.713.',
+      keyed_src
     )
     ON CONFLICT (id) DO NOTHING;
 
@@ -186,6 +255,11 @@ BEGIN
   IF chq_beat IS NULL THEN
     RAISE EXCEPTION
       'the Chongqing fixture did not create its beat 3; gus-251 would skip';
+  END IF;
+
+  IF keyed_src IS NULL THEN
+    RAISE EXCEPTION
+      'the Chongqing fixture did not create its keyed source; gus-252 would not exercise the citation strip';
   END IF;
 END
 $$;
