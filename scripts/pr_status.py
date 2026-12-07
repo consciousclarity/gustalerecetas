@@ -41,7 +41,7 @@ reason a label appeared that the owner never applied.
 USAGE
 -----
   scripts/pr_status.py 266 267 268
-  scripts/pr_status.py --repo gustale.com 266
+  scripts/pr_status.py --repo gustalerecetas 266
   scripts/pr_status.py --watch 266      # re-read every 30s, until the
                                         # checks finish
 
@@ -241,7 +241,7 @@ def report(tok: str, repo: str, pr_number: int) -> tuple[bool, list[str]]:
 
 def main() -> int:
     args = sys.argv[1:]
-    repo = "gustale.com"
+    repo = "gustalerecetas"
     watch = False
     nums: list[int] = []
     i = 0

@@ -86,7 +86,7 @@ STAGING_ENV_FILE="${STAGING_ENV_FILE:-/tmp/gustale-staging-api.env}"
 STAGING_BETTER_AUTH_SECRET="${STAGING_BETTER_AUTH_SECRET:-staging-only-not-a-production-secret}"
 STAGING_WEB_CONTAINER="${STAGING_WEB_CONTAINER:-gustale-web-staging}"
 STAGING_API_CONTAINER="${STAGING_API_CONTAINER:-gustale-api-staging}"
-STAGING_IMAGE_REPO="${GUSTALE_REPO_NAME:-ghcr.io/consciousclarity/gustale.com}"
+STAGING_IMAGE_REPO="${GUSTALE_REPO_NAME:-ghcr.io/consciousclarity/gustalerecetas}"
 STAGING_BUILD_LOCALES="${STAGING_BUILD_LOCALES:-en}"
 STAGING_BUILD_DISH_LIMIT="${STAGING_BUILD_DISH_LIMIT:-50}"
 

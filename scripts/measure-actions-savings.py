@@ -40,7 +40,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "her
 import gh_app_auth as G  # noqa: E402
 
 API = "https://api.github.com"
-REPO = "consciousclarity/gustale.com"
+REPO = "consciousclarity/gustalerecetas"
 
 # The paths whose change can alter an image. A PR touching none of
 # these produces the same image as its base.
@@ -64,7 +64,7 @@ def api(path: str):
     # tens of minutes instead of tens of seconds.
     global _TOKEN
     if _TOKEN is None:
-        _TOKEN = G.installation_token(repos=["gustale.com"])
+        _TOKEN = G.installation_token(repos=["gustalerecetas"])
     out = subprocess.run(
         [
             "curl", "-sS",

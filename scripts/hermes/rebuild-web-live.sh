@@ -298,7 +298,7 @@ cd "$BUILD_DIR"
 # Ensure the build dir is a git checkout
 if [ ! -d "$BUILD_DIR/.git" ]; then
   log "ERROR: $BUILD_DIR is not a git checkout"
-  log "  initialise:  cd $BUILD_DIR && git init && git remote add origin github-gustale-ro:consciousclarity/gustale.com.git && git fetch --depth=50 origin main"
+  log "  initialise:  cd $BUILD_DIR && git init && git remote add origin github-gustale-ro:consciousclarity/gustalerecetas.git && git fetch --depth=50 origin main"
   log "  The repository is PRIVATE: the fetch uses the read-only deploy key (SSH alias)."
   exit 1
 fi
@@ -340,7 +340,7 @@ if [ -z "$REBUILD_ORIGIN_URL" ]; then
     log "  The repository is private and the deploy key is the only route. ABORTING."
     exit 1
   fi
-  REBUILD_ORIGIN_URL="${GUSTALE_REBUILD_SSH_ALIAS}:consciousclarity/gustale.com.git"
+  REBUILD_ORIGIN_URL="${GUSTALE_REBUILD_SSH_ALIAS}:consciousclarity/gustalerecetas.git"
 fi
 if ! git remote get-url origin 2>/dev/null | grep -qxF "$REBUILD_ORIGIN_URL"; then
   log "  switching origin to $REBUILD_ORIGIN_URL"

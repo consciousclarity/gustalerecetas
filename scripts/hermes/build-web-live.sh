@@ -23,7 +23,7 @@
 # Required env:
 #   GITHUB_TOKEN     PAT or workflow token with packages:write on this repo.
 #                    Only required if GUSTALE_NO_PUSH is NOT set to 1.
-#   GITHUB_REPOSITORY  Default: consciousclarity/gustale.com
+#   GITHUB_REPOSITORY  Default: consciousclarity/gustalerecetas
 #   GITHUB_ACTOR       Default: $USER
 #   GUSTALE_NO_PUSH     Set to 1 to skip the docker push. The image is still
 #                       tagged with the ghcr.io/...:live-data-<short-sha>
@@ -35,7 +35,7 @@
 #
 # Output (stdout, line-prefixed with "TAG=" for easy parsing by the deploy):
 #   TAG=live-data-<short-sha>
-#   IMAGE_GEO=ghcr.io/consciousclarity/gustale.com/gustale-web-geo:live-data-<short-sha>
+#   IMAGE_GEO=ghcr.io/consciousclarity/gustalerecetas/gustale-web-geo:live-data-<short-sha>
 # Also writes the lines to /tmp/gustale-web-live-tag.env for the deploy script.
 #
 # ONE IMAGE
@@ -102,7 +102,7 @@ if ! printf '%s' "$BUILD_DATE" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
   exit 1
 fi
 
-REPO="${GITHUB_REPOSITORY:-consciousclarity/gustale.com}"
+REPO="${GITHUB_REPOSITORY:-consciousclarity/gustalerecetas}"
 GITHUB_ACTOR="${GITHUB_ACTOR:-${USER:-hermes}}"
 # THE TAG NAMES THE BUILD.
 #

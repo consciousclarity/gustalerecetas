@@ -9,14 +9,14 @@
 set -uo pipefail
 cd /home/gustale/projects/gustale.com
 
-BASE_SHA="$(gh api repos/consciousclarity/gustale.com/branches/main --jq .commit.sha)"
+BASE_SHA="$(gh api repos/consciousclarity/gustalerecetas/branches/main --jq .commit.sha)"
 BRANCH="tmp/workflow-scope-probe"
 echo "base=${BASE_SHA} branch=${BRANCH}"
 
 cleanup() {
   git checkout -- .github/workflows/ci.yml 2>/dev/null || true
   git reset --hard "$BASE_SHA" 2>/dev/null || true
-  gh api -X DELETE "repos/consciousclarity/gustale.com/git/refs/heads/${BRANCH}" >/dev/null 2>&1 || true
+  gh api -X DELETE "repos/consciousclarity/gustalerecetas/git/refs/heads/${BRANCH}" >/dev/null 2>&1 || true
   echo "probe cleaned up"
 }
 trap cleanup EXIT

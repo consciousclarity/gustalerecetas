@@ -7,14 +7,14 @@ Five scripts used to mint their own installation token, each with its own
 copy of the JWT code, its own private-key lookup, and its own repository
 list. They disagreed:
 
-    gh-app.sh            ["gustale.com"]
-    push_sha_as_app.py   ["gustale.com"]
-    push-with-app.py     ["gustale.com", "gustale-state", "gustale.recipes"]
-    open-pr.py           ["gustale.com", "gustale-state", "gustale.recipes"]
-    attach-to-pr.py      ["gustale.com", "gustale-state", "gustale.recipes"]
+    gh-app.sh            ["gustalerecetas"]
+    push_sha_as_app.py   ["gustalerecetas"]
+    push-with-app.py     ["gustalerecetas", "gustale-state", "gustale.recipes"]
+    open-pr.py           ["gustalerecetas", "gustale-state", "gustale.recipes"]
+    attach-to-pr.py      ["gustalerecetas", "gustale-state", "gustale.recipes"]
 
 An installation token is scoped to the repositories it names. A token
-minted for `["gustale.com"]` therefore carries NO permission on
+minted for `["gustalerecetas"]` therefore carries NO permission on
 `gustale-state`, even though the App is installed there and even though
 the installation grants it. That is why `gustale-state` was unreachable:
 the token could not have reached it, and `GET /installation/repositories`
@@ -87,7 +87,7 @@ OWNER = "consciousclarity"
 # All three were verified present and granted on 2026-11-16:
 #
 #   GET /installation/repositories  -> total_count 3
-#     consciousclarity/gustale.com        (public)
+#     consciousclarity/gustalerecetas     (public)
 #     consciousclarity/gustale-state      (private)
 #     consciousclarity/gustale.recipes    (private)
 #
@@ -96,7 +96,7 @@ OWNER = "consciousclarity"
 # `repositories: []`, which reads like a failure and is easy to
 # misdiagnose. So the list is stated EXPLICITLY and the mint response is
 # checked against it.
-REPOS = ["gustale.com", "gustale-state", "gustale.recipes"]
+REPOS = ["gustalerecetas", "gustale-state", "gustale.recipes"]
 
 # The private key lives under the USER's home, not a fixed account's. The
 # VPS account is "gustale"; the local WSL account is "alex". A hardcoded
