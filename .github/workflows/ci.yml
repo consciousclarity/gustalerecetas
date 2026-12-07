@@ -256,6 +256,19 @@ jobs:
       #
       # The generator's refusal to write an unformatted file is right
       # and stays; the CI job is what has to catch up.
+      #
+      # pnpm FIRST, then Node.
+      #
+      # The order matters and it is not obvious: `setup-node`'s
+      # `cache: pnpm` asks pnpm where its store is, and if pnpm is not
+      # on the PATH YET the setup-node step FAILS -- before it gets to
+      # installing anything. So `pnpm/action-setup` has to come first,
+      # exactly as it does in every other job here.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
