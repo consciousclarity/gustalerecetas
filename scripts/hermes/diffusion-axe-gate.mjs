@@ -77,6 +77,29 @@ if (existsSync(NSS_DIR)) {
 await mkdir(OUT, { recursive: true });
 const axeSource = await loadAxeSource();
 
+// THE GRAPH, for the framing check.
+//
+// The gate needs the plotted beats' own coordinates to ask whether
+// they are all inside the map's frame. The graph is the built
+// artifact the page imported, so it is the right answer to compare
+// against -- not a second copy of the data.
+const GRAPH_PATH =
+  process.env.GRAPH_PATH ??
+  join(
+    dirname(fileURLToPath(import.meta.url)),
+    "..",
+    "..",
+    "apps",
+    "web",
+    "src",
+    "data",
+    "diffusion-graph.json",
+  );
+const graph = JSON.parse(await readFile(GRAPH_PATH, "utf8"));
+const plottedBeats = (graph.beats ?? []).filter(
+  (b) => b.plotted && b.lat != null && b.lng != null,
+);
+
 const browser = await chromium.launch(
   existsSync(CHROME) ? { executablePath: CHROME } : {},
 );
@@ -147,6 +170,21 @@ for (const width of WIDTHS) {
     const mapError = mapErrorEl
       ? (mapErrorEl.textContent?.trim() ?? "the map reported an error")
       : null;
+    // The map's CAMERA -- the bounds it framed to.
+    //
+    // The map publishes these itself (`data-map-bounds`), because the
+    // pins are WebGL and a gate cannot see where they are. With the
+    // bounds and the graph's own coordinates, the gate can ask the
+    // real question: is EVERY plotted beat inside the visible frame?
+    const mapBoundsRaw = mapCanvas?.getAttribute("data-map-bounds") ?? null;
+    const mapBounds = mapBoundsRaw
+      ? {
+          west: Number(mapBoundsRaw.split(",")[0]),
+          south: Number(mapBoundsRaw.split(",")[1]),
+          east: Number(mapBoundsRaw.split(",")[2]),
+          north: Number(mapBoundsRaw.split(",")[3]),
+        }
+      : null;
     return {
       overflow,
       beats,
@@ -157,6 +195,7 @@ for (const width of WIDTHS) {
       hasCanvas,
       mapState,
       mapError,
+      mapBounds,
     };
   });
 
@@ -177,6 +216,40 @@ for (const width of WIDTHS) {
     at.push(
       `the map did not come up (the state is ${facts.mapState ?? "unset"})`,
     );
+  }
+  // THE FRAMING.
+  //
+  // A map that came up is not necessarily a map the reader can use.
+  // The hard-coded centre this replaced showed only Marseille on a
+  // 390px phone -- Southeast Asia and Asuncion were off the frame,
+  // and an arc ran off the bottom-right corner. The map was "ready"
+  // and the gate was green and the map was still hiding most of the
+  // evidence.
+  //
+  // So the gate checks the camera against the graph's OWN
+  // coordinates: every plotted beat must fall inside the bounds the
+  // map framed to. This is the question "is the evidence all
+  // visible?", asked of the map's numbers rather than of a
+  // screenshot's pixels.
+  if (!facts.mapBounds) {
+    at.push("the map did not publish its bounds (data-map-bounds is unset)");
+  } else {
+    const outside = plottedBeats.filter(
+      (b) =>
+        b.lng < facts.mapBounds.west ||
+        b.lng > facts.mapBounds.east ||
+        b.lat < facts.mapBounds.south ||
+        b.lat > facts.mapBounds.north,
+    );
+    if (outside.length > 0) {
+      at.push(
+        `${outside.length} plotted beat(s) are OUTSIDE the map's frame ` +
+          `(e.g. ${outside
+            .slice(0, 3)
+            .map((b) => `${b.dish}: ${b.place ?? "no place"}`)
+            .join("; ")})`,
+      );
+    }
   }
 
   await page.screenshot({

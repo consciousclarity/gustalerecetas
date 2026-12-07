@@ -264,9 +264,13 @@ RUN if [ "$BUILD_DATA_SOURCE" = "live" ]; then \
       trap 'kill $MOCK_PID 2>/dev/null || true; wait $MOCK_PID 2>/dev/null || true' EXIT; \
       node apps/web/scripts/wait-for-api.mjs http://127.0.0.1:8742; \
       if [ "$PUBLIC_DOMAIN" = "geo" ]; then \
-        PUBLIC_API_BASE=http://127.0.0.1:8742 pnpm --filter @gustale/web run build:geo; \
+        PUBLIC_API_BASE=http://127.0.0.1:8742 BUILD_DATA_SOURCE="$BUILD_DATA_SOURCE" \
+          BUILD_SNAPSHOT_PATH="$BUILD_SNAPSHOT_PATH" \
+          pnpm --filter @gustale/web run build:geo; \
       else \
-        PUBLIC_API_BASE=http://127.0.0.1:8742 pnpm --filter @gustale/web run build:recipes; \
+        PUBLIC_API_BASE=http://127.0.0.1:8742 BUILD_DATA_SOURCE="$BUILD_DATA_SOURCE" \
+          BUILD_SNAPSHOT_PATH="$BUILD_SNAPSHOT_PATH" \
+          pnpm --filter @gustale/web run build:recipes; \
       fi; \
     fi
 

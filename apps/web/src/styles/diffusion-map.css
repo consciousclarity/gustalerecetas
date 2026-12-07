@@ -406,7 +406,11 @@
     gap: 0.2rem;
   }
 
-  .dm__card__row {
+  /* The card's rows. The class is `dm-card__row` -- a HYPHEN -- which
+     is what `DiffusionCard.tsx` renders. It was `dm__card__row` here,
+     with two underscores, so this rule matched nothing and the mobile
+     card kept its two-column layout at 390px. */
+  .dm-card__row {
     grid-template-columns: 1fr;
     gap: 0.1rem;
   }

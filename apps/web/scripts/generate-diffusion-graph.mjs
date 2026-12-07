@@ -106,7 +106,28 @@ const WEB_ROOT = join(HERE, "..");
 const OUT = join(WEB_ROOT, "src", "data", "diffusion-graph.json");
 
 // The snapshot, by the same rule the mock uses.
-const SNAPSHOT = process.env.SNAPSHOT_FILE ?? join(HERE, "mock-api-data.json");
+//
+// `mock-api.mjs` resolves its data file with
+// `process.env.SNAPSHOT_FILE || join(__dirname, "mock-api-data.json")` --
+// the `||`, not the `??`, so an EMPTY value falls through to the
+// committed capture rather than pointing at "". This does the same.
+//
+// It ALSO resolves the PRODUCTION build's snapshot, which the mock
+// does not need to: in the Dockerfile's `snapshot` branch the mock is
+// started with `SNAPSHOT_FILE=$BUILD_SNAPSHOT_PATH`, but the BUILD
+// ITSELF was run without that variable -- so the generator silently
+// read the committed CI capture and the live site shipped the stale
+// one. Hence the second rule:
+//
+//   BUILD_DATA_SOURCE=snapshot + BUILD_SNAPSHOT_PATH  ->  that path
+//
+// which is what the production deploy sets. `SNAPSHOT_FILE` still
+// wins, because an explicit file is an explicit file.
+const SNAPSHOT =
+  process.env.SNAPSHOT_FILE ||
+  (process.env.BUILD_DATA_SOURCE === "snapshot" &&
+    process.env.BUILD_SNAPSHOT_PATH) ||
+  join(HERE, "mock-api-data.json");
 
 if (!existsSync(SNAPSHOT)) {
   throw new Error(
@@ -221,8 +242,8 @@ function erasFor(beat) {
  *
  *   "1926"                    -- a year.            -> 1926
  *   "1930s"                   -- a decade.          -> 1930
- *   "19th century"            -- a century.         -> 1900
- *   "late 19th century"       -- a century.         -> 1900
+ *   "19th century"            -- a century.         -> 1901
+ *   "late 19th century"       -- a century.         -> 1901
  *   "c. 1810"                 -- a year, loosely.   -> 1810
  *   "1810-1820"               -- a range.           -> 1810
  *   "Tang name, Ming to ..."  -- no year at all.    -> null

@@ -55,7 +55,13 @@ function evidenceText(kind: string | null): string {
 
 export function DiffusionCard({ beat, graph, onClose }: DiffusionCardProps) {
   const node = graph.nodes.find((n) => n.slug === beat.dish);
-  const era = graph.eras.find((e) => e.id === beat.era);
+  // EVERY era the beat is in, not just the first.
+  //
+  // A beat whose period straddles an era boundary is in SEVERAL eras,
+  // and printing only the first hides the other -- which would claim
+  // more than the record says, in the opposite direction from the
+  // page's other mistake. `eras` holds them all.
+  const beatEras = graph.eras.filter((e) => beat.eras.includes(e.id));
 
   return (
     <div
@@ -81,6 +87,8 @@ export function DiffusionCard({ beat, graph, onClose }: DiffusionCardProps) {
           <dt>Dish</dt>
           <dd>
             <a href={`/dishes/${beat.dish}/`}>{beat.dishName}</a>
+            {" · "}
+            <a href={`/compare?a=${beat.dish}`}>Compare it</a>
           </dd>
         </div>
         <div className="dm-card__row">
@@ -99,7 +107,20 @@ export function DiffusionCard({ beat, graph, onClose }: DiffusionCardProps) {
         <div className="dm-card__row">
           <dt>Era</dt>
           <dd>
-            {era ? era.label : "No chronology — this beat carries no date"}
+            {beatEras.length > 0 ? (
+              <>
+                {beatEras.map((e) => e.label).join(" and ")}
+                {beatEras.length > 1 && (
+                  <>
+                    {" "}
+                    — this beat’s period straddles the boundary, so it is in
+                    both
+                  </>
+                )}
+              </>
+            ) : (
+              "No chronology — this beat carries no date"
+            )}
           </dd>
         </div>
         <div className="dm-card__row">

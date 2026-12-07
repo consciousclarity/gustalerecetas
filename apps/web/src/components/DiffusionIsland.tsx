@@ -59,6 +59,7 @@ import type {
 import { loadMapLibre } from "../lib/maplibreLoader";
 import { DiffusionCard } from "./DiffusionCard";
 import { DiffusionMap } from "./DiffusionMap";
+import { DiffusionMovementCard } from "./DiffusionMovementCard";
 
 export interface DiffusionIslandProps {
   /** The graph, generated at build time. */
@@ -66,6 +67,31 @@ export interface DiffusionIslandProps {
 }
 
 const ERA_ALL = "all";
+
+/**
+ * A CATEGORY SLUG, as a label a reader can read.
+ *
+ * The slugs are the catalogue's own: `fruit-spices`,
+ * `processed-tomato-products`, `vegetable-fats-and-oils-edible`,
+ * `onions-and-similar`, `garlic-and-similar`. Printed raw they read as
+ * a machine name, not as a food group.
+ *
+ * The rule is deliberately simple: the hyphens become spaces, the
+ * words are capitalised, and the trailing "-and-similar" is DROPPED
+ * because "onions" is what the reader is being offered, not "onions
+ * and everything in the same supermarket aisle".
+ *
+ * A slug that is already a plain word (`coconut`, `fish`) comes back
+ * capitalised and otherwise untouched.
+ */
+function categoryLabel(slug: string): string {
+  const trimmed = slug.replace(/-and-similar\b/, "").replace(/-+$/, "");
+  return trimmed
+    .split("-")
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
 
 /**
  * The beats a filter keeps.
@@ -101,6 +127,7 @@ export function DiffusionIsland({ graph }: DiffusionIslandProps) {
   const [era, setEra] = useState<string>(ERA_ALL);
   const [category, setCategory] = useState<string | null>(null);
   const [selected, setSelected] = useState<DiffusionBeat | null>(null);
+  const [selectedEdge, setSelectedEdge] = useState<DiffusionEdge | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
 
@@ -202,12 +229,22 @@ export function DiffusionIsland({ graph }: DiffusionIslandProps) {
 
   const onSelectBeat = useCallback((beat: DiffusionBeat | null) => {
     setSelected(beat);
+    // Opening a beat CLOSES a movement, and the other way about. Two
+    // cards open at once would leave the reader guessing which one
+    // the map is talking about.
+    if (beat) setSelectedEdge(null);
+  }, []);
+
+  const onSelectEdge = useCallback((edge: DiffusionEdge | null) => {
+    setSelectedEdge(edge);
+    if (edge) setSelected(null);
   }, []);
 
   const reset = useCallback(() => {
     setEra(ERA_ALL);
     setCategory(null);
     setSelected(null);
+    setSelectedEdge(null);
   }, []);
 
   return (
@@ -304,7 +341,7 @@ export function DiffusionIsland({ graph }: DiffusionIslandProps) {
                   aria-pressed={category === c.slug}
                   onClick={() => setCategory(c.slug)}
                 >
-                  {c.slug.replace(/-and-similar|-and-cereal-like.*/, "")}{" "}
+                  {categoryLabel(c.slug)}{" "}
                   <span className="dm__cat-count">{c.count}</span>
                 </button>
               ))}
@@ -350,6 +387,7 @@ export function DiffusionIsland({ graph }: DiffusionIslandProps) {
           edges={edges}
           beats={beats}
           onSelect={onSelectBeat}
+          onSelectEdge={onSelectEdge}
           onError={setMapError}
         />
         {mapError && (
@@ -366,6 +404,13 @@ export function DiffusionIsland({ graph }: DiffusionIslandProps) {
           beat={selected}
           graph={graph}
           onClose={() => setSelected(null)}
+        />
+      )}
+      {selectedEdge && (
+        <DiffusionMovementCard
+          edge={selectedEdge}
+          graph={graph}
+          onClose={() => setSelectedEdge(null)}
         />
       )}
 
@@ -419,6 +464,61 @@ export function DiffusionIsland({ graph }: DiffusionIslandProps) {
                 </button>
               </li>
             ))}
+          </ul>
+        )}
+      </div>
+
+      {/* ── THE MOVEMENTS ───────────────────────────────────────── */}
+      {/* The movements are listed in the DOM, ALWAYS.
+
+          The lede promises that "a movement with an end that has no
+          coordinates is still a movement the records support, and it
+          is listed rather than drawn". That promise is only true if
+          the movements are somewhere the reader can reach. An arc on
+          a map is not a list -- and a reader with WebGL turned off
+          has no arcs at all, so the movements have to be here in
+          the text or the lede is a lie for exactly the readers it
+          was promising.
+
+          So this list carries every surviving movement, and the ones
+          with no arc are BADGED "not on the map" rather than being
+          quietly dropped. */}
+      <div className="dm__list dm__list--movements">
+        <h2 className="dm__list-h">The evidenced movements</h2>
+        {movements.length === 0 ? (
+          <p className="dm__note">No movement matches these filters.</p>
+        ) : (
+          <ul className="dm__beats">
+            {movements.map((m) => {
+              const from = graph.beats.find((b) => b.id === m.from);
+              const to = graph.beats.find((b) => b.id === m.to);
+              const node = graph.nodes.find((n) => n.slug === m.dish);
+              return (
+                <li key={m.id} className="dm__beat">
+                  <button
+                    type="button"
+                    className={`dm__beat-btn ${selectedEdge?.id === m.id ? "is-on" : ""}`}
+                    onClick={() => onSelectEdge(m)}
+                    aria-pressed={selectedEdge?.id === m.id}
+                  >
+                    <span className="dm__beat-dish">
+                      {node?.name ?? m.dish}
+                    </span>
+                    <span className="dm__beat-place">
+                      {from?.place ?? "a place with no name"} →{" "}
+                      {to?.place ?? "a place with no name"}
+                    </span>
+                    <span className="dm__beat-date">
+                      {m.label ?? "an evidenced movement"}
+                      {m.confidence ? ` (${m.confidence})` : ""}
+                    </span>
+                    {!m.plotted && (
+                      <span className="dm__beat-flag">not on the map</span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

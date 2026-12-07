@@ -358,6 +358,13 @@ jobs:
       - name: The diffusion graph obeys its rules
         run: node --test apps/web/scripts/test-diffusion-graph.mjs
 
+      # The graph must be built from the snapshot the build points it
+      # at. Without this, a production deploy reads the committed CI
+      # capture and the live site ships a stale map -- and nothing in
+      # the build says so.
+      - name: The diffusion graph reads the build's snapshot
+        run: node --test apps/web/scripts/test-diffusion-snapshot.mjs
+
   # ─── Job 1: Lint + typecheck ───────────────────────────────────────
   lint:
     name: Lint + typecheck
@@ -559,6 +566,13 @@ jobs:
       # a web change that should fail the web's own job.
       - name: The diffusion graph obeys its rules
         run: node --test apps/web/scripts/test-diffusion-graph.mjs
+
+      # The graph must be built from the snapshot the build points it
+      # at. Without this, a production deploy reads the committed CI
+      # capture and the live site ships a stale map -- and nothing in
+      # the build says so.
+      - name: The diffusion graph reads the build's snapshot
+        run: node --test apps/web/scripts/test-diffusion-snapshot.mjs
 
       # The redirect and the BUILT SITE must agree.
       #

@@ -56,6 +56,14 @@ export interface DiffusionMapProps {
   edges: DiffusionEdge[];
   beats: DiffusionBeat[];
   onSelect: (beat: DiffusionBeat | null) => void;
+  /**
+   * Called when the reader clicks an ARC.
+   *
+   * An arc is a movement, and a movement is a claim with a source --
+   * so clicking one opens a card that says which dish moved, from
+   * where to where, on what evidence.
+   */
+  onSelectEdge: (edge: DiffusionEdge | null) => void;
   onError: (message: string) => void;
 }
 
@@ -82,13 +90,118 @@ function createMap(
   return new maplibregl.Map({
     container,
     style,
+    // The centre and zoom here are a PLACEHOLDER. The map is framed by
+    // `fitBounds` over the plotted beats as soon as the data is in --
+    // see `frameTheData` below. A hard-coded centre cannot know where
+    // the evidence is, and the evidence moves: a hard-coded
+    // `center: [0, 20], zoom: 1.4` showed only Marseille on a 390px
+    // phone, with Southeast Asia and Asuncion off the frame and an
+    // arc running off the bottom-right corner.
     center: [0, 20],
     zoom: 1.4,
-    minZoom: 0.5,
+    // The minimum zoom is 0, NOT 0.5.
+    //
+    // `fitBounds` cannot zoom out past `minZoom`, and the evidence
+    // spans 164 degrees of longitude -- from Asuncion to Saigon. At
+    // 320px the canvas is 278x350, so fitting that span needs a zoom
+    // BELOW 0.5, and MapLibre clamped it there: the map framed
+    // -44.58 to 93.64 and cut Saigon off at the right edge. The gate
+    // caught it -- 15 beats outside the frame at 320px while every
+    // other width was fine.
+    //
+    // So the floor is 0, and the map can always fit its own data.
+    // The floor is still not "no limit": the reader can still zoom in
+    // as far as they like, and the basemap is only drawn from zoom 0.
+    minZoom: 0,
     maxZoom: 14,
     attributionControl: { compact: true },
     transformRequest: basemapTransformRequest,
   });
+}
+
+/**
+ * Publish the map's camera on the DOM.
+ *
+ * The gate has to be able to tell whether the map is framed on the
+ * evidence, and it cannot: the pins are WebGL (so they are not in the
+ * DOM) and the map instance lives inside the component (so it is not
+ * reachable from a gate).
+ *
+ * So the component writes the bounds it framed to, as a data
+ * attribute. The gate reads them and checks that every plotted beat
+ * falls inside -- which is the actual question, "is the evidence all
+ * visible?", asked of the map's own numbers rather than of a
+ * screenshot's pixels.
+ */
+function publishCamera(container: HTMLElement, map: MlMap): void {
+  const b = map.getBounds();
+  container.setAttribute(
+    "data-map-bounds",
+    [
+      b.getWest().toFixed(4),
+      b.getSouth().toFixed(4),
+      b.getEast().toFixed(4),
+      b.getNorth().toFixed(4),
+    ].join(","),
+  );
+}
+
+/**
+ * Frame the map over the beats that are actually plotted.
+ *
+ * WHY fitBounds AND NOT A FIXED CENTRE
+ * -----------------------------------
+ * A fixed centre is a claim about where the evidence is, and it is
+ * wrong the moment the data changes. Worse, it is wrong in a way
+ * that only a narrow screen shows: on a 1280px desktop the world fits,
+ * so `center: [0, 20], zoom: 1.4` looks right; at 390px it does not
+ * fit, and the reader sees a corner of the world and a line running
+ * off the edge.
+ *
+ * So the map is framed over its OWN data. The bounds are computed from
+ * the plotted beats, padded so the outermost pins are not sitting on
+ * the frame's edge, and capped at `maxZoom: 6` so a single dish does
+ * not zoom in to a street.
+ *
+ * The call is made with `duration: 0` -- this is the INITIAL frame,
+ * not a move, and an animated fly-in on a page load is a thing the
+ * reader did not ask for.
+ */
+function frameTheData(map: MlMap, beats: DiffusionBeat[]): void {
+  const points = beats
+    .filter((b) => b.plotted && b.lat != null && b.lng != null)
+    .map((b) => [b.lng as number, b.lat as number] as [number, number]);
+
+  // One point is not a bounds -- there is nothing to fit it TO. A
+  // map with a single beat is centred on that beat instead.
+  if (points.length === 0) return;
+  if (points.length === 1) {
+    map.jumpTo({ center: points[0], zoom: 5 });
+    return;
+  }
+
+  let west = points[0][0];
+  let east = points[0][0];
+  let south = points[0][1];
+  let north = points[0][1];
+  for (const [lng, lat] of points) {
+    if (lng < west) west = lng;
+    if (lng > east) east = lng;
+    if (lat < south) south = lat;
+    if (lat > north) north = lat;
+  }
+
+  map.fitBounds(
+    [
+      [west, south],
+      [east, north],
+    ],
+    {
+      padding: { top: 40, right: 40, bottom: 40, left: 40 },
+      maxZoom: 6,
+      duration: 0,
+    },
+  );
 }
 
 /** The radius a beat's pin gets, by how strong its claim is. */
@@ -122,6 +235,7 @@ export function DiffusionMap({
   edges,
   beats,
   onSelect,
+  onSelectEdge,
   onError,
 }: DiffusionMapProps) {
   const mapRef = useRef<MlMap | null>(null);
@@ -130,6 +244,8 @@ export function DiffusionMap({
   // go stale when a filter changes the data.
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const onSelectEdgeRef = useRef(onSelectEdge);
+  onSelectEdgeRef.current = onSelectEdge;
   const dataRef = useRef({ nodes, edges, beats });
   dataRef.current = { nodes, edges, beats };
 
@@ -195,6 +311,22 @@ export function DiffusionMap({
           // `data-map-state="failed"` means it did not.
           container.setAttribute("data-map-state", "ready");
           addLayers(map, dataRef.current);
+          // Frame the map over the data that is actually on it. This
+          // is the INITIAL frame; the reader did not ask for an
+          // animated fly-in, so it is `duration: 0`.
+          frameTheData(map, dataRef.current.beats);
+          // The camera, on the DOM.
+          //
+          // A gate needs to know that the map is actually FRAMED on
+          // the evidence -- that every plotted beat is inside the
+          // visible canvas -- and it cannot get that from the DOM
+          // (the pins are WebGL) or from the map instance (which the
+          // component does not expose).
+          //
+          // So the component publishes the bounds it framed to, and
+          // the gate compares them against the beats' own
+          // coordinates. A map that framed the wrong area says so.
+          publishCamera(container, map);
         });
 
         map.on("click", (e: MapMouseEvent) => {
@@ -204,14 +336,38 @@ export function DiffusionMap({
           // map-level click event does not carry the features under
           // the cursor -- asking the map which layers hold something
           // at that point is the supported way to do it.
-          const features = map.queryRenderedFeatures(e.point, {
-            layers: map.getLayer("dm-beat") ? ["dm-beat"] : [],
-          });
-          const feature = features[0];
-          const beatId = feature?.properties?.beatId as string | undefined;
-          if (!beatId) return;
-          const beat = dataRef.current.beats.find((b) => b.id === beatId);
-          if (beat) onSelectRef.current(beat);
+          //
+          // The PINS are tested first, then the ARCS. A pin is a
+          // point on top of a line, and the reader who clicks a pin
+          // means the pin -- so the pin wins even where an arc passes
+          // underneath it.
+          const layers = [
+            ...(map.getLayer("dm-beat") ? ["dm-beat"] : []),
+            ...(map.getLayer("dm-arc-hit") ? ["dm-arc-hit"] : []),
+          ];
+          const features = map.queryRenderedFeatures(e.point, { layers });
+
+          // The pins first.
+          for (const feature of features) {
+            const beatId = feature.properties?.beatId as string | undefined;
+            if (!beatId) continue;
+            const beat = dataRef.current.beats.find((b) => b.id === beatId);
+            if (beat) {
+              onSelectRef.current(beat);
+              return;
+            }
+          }
+
+          // Then the arcs.
+          for (const feature of features) {
+            const edgeId = feature.properties?.edgeId as string | undefined;
+            if (!edgeId) continue;
+            const edge = dataRef.current.edges.find((x) => x.id === edgeId);
+            if (edge) {
+              onSelectEdgeRef.current(edge);
+              return;
+            }
+          }
         });
 
         // The keyboard path: the pins are reachable by Tab, and the
@@ -221,6 +377,17 @@ export function DiffusionMap({
           map.getCanvas().style.cursor = "pointer";
         });
         map.on("mouseleave", "dm-beat", () => {
+          map.getCanvas().style.cursor = "";
+        });
+
+        // The arcs are clickable too, so they get the same pointer
+        // cursor as the pins. The hover is on the HIT layer, because
+        // that is the layer the click test finds -- hovering the 2px
+        // visible line would feel broken next to a 14px target.
+        map.on("mouseenter", "dm-arc-hit", () => {
+          map.getCanvas().style.cursor = "pointer";
+        });
+        map.on("mouseleave", "dm-arc-hit", () => {
           map.getCanvas().style.cursor = "";
         });
       } catch (err) {
@@ -361,6 +528,28 @@ function addLayers(
       "line-color": "#b04e29",
       "line-width": 2,
       "line-opacity": 0.65,
+    },
+  });
+
+  // The arcs' HIT AREA.
+  //
+  // A 2px line is a very hard thing to click, and an arc the reader
+  // cannot click is an arc that is not interactive -- which would
+  // make the whole "click the movement" idea a lie. So there is a
+  // second, INVISIBLE line layer over the same data, 14px wide,
+  // that is the one the click test finds.
+  //
+  // It is `line-opacity: 0`, not `visibility: hidden`: a hidden
+  // layer is not rendered and so cannot be hit-tested at all.
+  map.addLayer({
+    id: "dm-arc-hit",
+    type: "line",
+    source: "dm-arcs",
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: {
+      "line-color": "#000000",
+      "line-width": 14,
+      "line-opacity": 0,
     },
   });
 
