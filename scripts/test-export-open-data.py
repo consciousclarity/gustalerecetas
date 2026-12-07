@@ -582,6 +582,115 @@ class ArtefactTest(unittest.TestCase):
             self.assertIn("bytes", record)
 
 
+class SqliteTimestampTest(unittest.TestCase):
+    """SQLite timestamps are explicit ISO-8601 UTC strings.
+
+    Python 3.12 deprecated `sqlite3`'s DEFAULT datetime adapter, and the
+    DeprecationWarning it emits landed in the systemd journal on every
+    export run. The exporter now converts the timestamp itself and
+    stores the text, so the adapter is never consulted.
+
+    The Parquet path is deliberately NOT changed: there the column
+    stays a real `timestamp[us, tz=UTC]`. These tests pin both halves,
+    because the point of the change is that only ONE of them moved.
+    """
+
+    def test_the_export_emits_no_datetime_adapter_deprecation(self) -> None:
+        """The warning must be GONE, not merely filtered.
+
+        The exporter must not rely on the deprecated adapter at all, so
+        the test asserts the warning never appears -- rather than
+        suppressing it, which would hide the fact that the adapter was
+        still being used.
+        """
+        import warnings
+
+        data = _fixture_data()
+        with tempfile.TemporaryDirectory() as tmp:
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                exporter.write_sqlite(data, Path(tmp))
+        deprecations = [
+            w
+            for w in caught
+            if issubclass(w.category, DeprecationWarning)
+            and "datetime adapter" in str(w.message)
+        ]
+        self.assertEqual(
+            deprecations,
+            [],
+            "the SQLite write still uses the deprecated datetime adapter",
+        )
+
+    def test_a_ts_column_holds_an_iso_8601_utc_string(self) -> None:
+        """The stored value is TEXT, in the same shape the source had."""
+        data = _fixture_data()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            exporter.write_sqlite(data, out)
+            conn = sqlite3.connect(out / "gustale-open-data-v1.sqlite")
+            try:
+                value = conn.execute(
+                    "SELECT created_at FROM dishes WHERE slug = 'shakshuka'"
+                ).fetchone()[0]
+            finally:
+                conn.close()
+
+        self.assertIsInstance(value, str, "the timestamp was not stored as text")
+        # ISO-8601, 'T' separator, explicit UTC offset.
+        self.assertRegex(value, r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?\+00:00$")
+
+    def test_the_string_round_trips_to_the_same_instant(self) -> None:
+        """text -> datetime -> text must not move the instant."""
+        from datetime import datetime as _dt
+
+        raw = "2026-01-01T00:00:00+00:00"
+        stored = exporter._sqlite_timestamp(raw)
+        self.assertEqual(stored, raw)
+        self.assertEqual(
+            _dt.fromisoformat(stored).astimezone(_dt.fromisoformat(raw).tzinfo),
+            _dt.fromisoformat(raw),
+        )
+
+    def test_a_naive_timestamp_is_read_as_utc(self) -> None:
+        """A value that lost its offset is still a definite instant."""
+        stored = exporter._sqlite_timestamp("2026-01-01T00:00:00")
+        self.assertEqual(stored, "2026-01-01T00:00:00+00:00")
+
+    def test_a_z_suffix_is_accepted(self) -> None:
+        """Postgres renders `Z` for UTC in some configurations."""
+        self.assertEqual(
+            exporter._sqlite_timestamp("2026-01-01T00:00:00Z"),
+            "2026-01-01T00:00:00+00:00",
+        )
+
+    def test_null_and_empty_timestamps_stay_null(self) -> None:
+        self.assertIsNone(exporter._sqlite_timestamp(None))
+        self.assertIsNone(exporter._sqlite_timestamp(""))
+        self.assertIsNone(exporter._sqlite_timestamp("   "))
+
+    def test_an_unparseable_timestamp_is_null_rather_than_an_exception(self) -> None:
+        """One strange row must not fail the whole export."""
+        self.assertIsNone(exporter._sqlite_timestamp("not a timestamp"))
+
+    def test_the_parquet_column_is_still_a_utc_timestamp(self) -> None:
+        """The Parquet path must NOT have moved.
+
+        This is the half that could regress silently: if the change had
+        leaked into the Parquet writer, the column would become a
+        string and every typed consumer would break.
+        """
+        import pyarrow.parquet as pq
+
+        data = _fixture_data()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            exporter.write_parquet(data, out)
+            schema = pq.read_schema(out / "tables" / "dishes.parquet")
+
+        self.assertEqual(str(schema.field("created_at").type), "timestamp[us, tz=UTC]")
+
+
 class DeterminismTest(unittest.TestCase):
     """Two runs over the same data must produce the same bytes."""
 

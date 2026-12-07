@@ -43,7 +43,7 @@ set -euo pipefail
 
 EXPORT_DIR="${1:-}"
 if [ -z "$EXPORT_DIR" ]; then
-  echo "usage: $0 <export-dir>" >&2
+  echo "usage: $0 <export-dir> [live-dsn]" >&2
   exit 2
 fi
 if [ ! -f "$EXPORT_DIR/dataset.json" ]; then
@@ -51,10 +51,61 @@ if [ ! -f "$EXPORT_DIR/dataset.json" ]; then
   exit 2
 fi
 
-PYTHON="${PYTHON:-python3}"
+# THE INTERPRETER
+# ---------------
+# `PYTHON` wins if it is set. Otherwise this prefers the PRODUCTION
+# venv, because that is the interpreter that has the database driver:
+#
+#   /home/deploy/gustale-open-data/.venv/bin/python
+#
+# The default `python3` on the host has `sqlite3` but NOT `psycopg`,
+# so asking it to compare against live fails -- and before this
+# change it failed in the least useful way possible: the DSN was
+# accepted, the comparison was attempted, the driver import blew up
+# inside the try block, and the reader got a failure whose message
+# was about a missing module rather than about what to do next.
+#
+# So: prefer the venv that can actually do the job.
+if [ -n "${PYTHON:-}" ]; then
+  :  # the caller chose; respect it
+elif [ -x /home/deploy/gustale-open-data/.venv/bin/python ]; then
+  PYTHON=/home/deploy/gustale-open-data/.venv/bin/python
+else
+  PYTHON=python3
+fi
+
 if ! "$PYTHON" -c 'import sqlite3' 2>/dev/null; then
-  echo "python3 with sqlite3 is required" >&2
+  echo "$PYTHON with sqlite3 is required" >&2
   exit 2
+fi
+
+# A DSN WAS GIVEN, SO THE LIVE COMPARISON MUST ACTUALLY RUN.
+#
+# This is the check that proves the export contains EXACTLY the live
+# published dish set -- no archived dish leaked in, no published dish
+# missing. It is the most valuable check in this script, and it is the
+# one that was silently unverifiable: the DSN was accepted, the script
+# ran everything else, and the comparison itself quietly never
+# happened.
+#
+# A missing driver must therefore be LOUD. Exit 2 (a usage/environment
+# error) with a message that says what to do, rather than exit 1 with
+# "could not compare against live: No module named 'psycopg'" buried at
+# the end of a long list of passes.
+if [ -n "${2:-}" ]; then
+  if ! "$PYTHON" -c 'import psycopg' 2>/dev/null; then
+    echo "A LIVE DSN WAS GIVEN, BUT $PYTHON CANNOT IMPORT psycopg." >&2
+    echo >&2
+    echo "The published/archived comparison would be SKIPPED, and that is the" >&2
+    echo "one check that proves the export contains exactly the live" >&2
+    echo "published set. Refusing rather than pretending." >&2
+    echo >&2
+    echo "  use the production venv:  PYTHON=/home/deploy/gustale-open-data/.venv/bin/python $0 <export-dir> <live-dsn>" >&2
+    echo "  or any interpreter with psycopg installed." >&2
+    echo >&2
+    echo "To run WITHOUT the live comparison, omit the DSN argument." >&2
+    exit 2
+  fi
 fi
 
 echo "=== verifying $EXPORT_DIR ==="

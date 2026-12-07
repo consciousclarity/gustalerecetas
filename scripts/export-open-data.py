@@ -419,6 +419,67 @@ def _sqlite_type(kind: str) -> str:
     }[kind]
 
 
+def _sqlite_timestamp(value: Any) -> str | None:
+    """Render a timestamp as an explicit ISO-8601 UTC string for SQLite.
+
+    WHY THIS EXISTS
+    ---------------
+    Python 3.12 deprecated `sqlite3`'s DEFAULT datetime adapter. When a
+    `datetime` object is handed to `executemany`, the stdlib used to
+    convert it with `isoformat(sep=" ")`, and it now warns:
+
+        DeprecationWarning: The default datetime adapter is deprecated
+        as of Python 3.12; see the sqlite3 documentation for suggested
+        replacement recipes.
+
+    That warning landed in the systemd journal on every export run. It
+    is noise, but silencing it by registering a replacement adapter
+    would be the wrong fix: the adapter is global to the `sqlite3`
+    module, so it changes behaviour for every other caller in the
+    process, and it still leaves the stored value at the mercy of
+    whatever the adapter decides.
+
+    So the exporter does not rely on an adapter at all. It converts the
+    timestamp ITSELF, once, and stores the resulting TEXT. The value
+    written is explicit and inspectable:
+
+        2026-12-07T09:50:18.200599+00:00
+
+    The column is declared TEXT (see `_sqlite_type`), so this is the
+    honest type for it -- SQLite has no native timestamp type, and a
+    consumer that reads this file wants the same ISO-8601 string the
+    JSON-LD and the Parquet carry.
+
+    The format is also IDENTICAL to what the source database holds: the
+    exporter reads timestamps as text already (`to_jsonb(t)->>'col'`),
+    so the round trip is text -> datetime -> text and the text comes
+    back in the same shape it went in.
+
+    THE PARQUET PATH IS UNCHANGED. There the timestamp stays a real
+    `datetime` and pyarrow types the column `timestamp[us, tz=UTC]`.
+    Only the SQLite snapshot stores the string form.
+    """
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        moment = value
+    else:
+        text = str(value).strip()
+        if not text:
+            return None
+        try:
+            moment = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    # A naive datetime is treated as UTC: the source column is
+    # `timestamptz`, and a value that reached here without an offset
+    # lost it somewhere upstream. Assuming UTC is the honest reading,
+    # and it is what the JSON-LD writer does with the same value.
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(timezone.utc).isoformat()
+
+
 def _coerce(value: Any, kind: str) -> Any:
     """Coerce a Postgres value into the type the schema declares.
 
@@ -539,10 +600,22 @@ def write_sqlite(data: dict[str, list[dict[str, Any]]], out_dir: Path) -> dict[s
         if rows:
             placeholders = ", ".join("?" for _ in spec.columns)
             names = ", ".join(f'"{c.name}"' for c in spec.columns)
+            # A `ts` column is stored as an explicit ISO-8601 UTC
+            # string, not as a `datetime` object. Passing the object
+            # would make sqlite3 use its DEFAULT datetime adapter,
+            # which Python 3.12 deprecated -- and the warning appeared
+            # in the systemd journal on every export run. The Parquet
+            # writer still uses real datetimes; only the SQLite
+            # snapshot uses the string form. See `_sqlite_timestamp`.
             conn.executemany(
                 f'INSERT INTO "{spec.name}" ({names}) VALUES ({placeholders})',
                 [
-                    tuple(_coerce(row.get(c.name), c.kind) for c in spec.columns)
+                    tuple(
+                        _sqlite_timestamp(row.get(c.name))
+                        if c.kind == "ts"
+                        else _coerce(row.get(c.name), c.kind)
+                        for c in spec.columns
+                    )
                     for row in rows
                 ],
             )
