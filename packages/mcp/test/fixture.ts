@@ -19,7 +19,13 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, "..", "..", "..");
 
-/** The python that has pyarrow, if the fixture needs it. */
+/**
+ * The python that runs the fixture generator.
+ *
+ * It has to be a python that can import the exporter, so it needs the
+ * `pyarrow` the exporter uses. `GUSTALE_MCP_TEST_PYTHON` overrides it
+ * for another environment.
+ */
 const PYTHON =
   process.env.GUSTALE_MCP_TEST_PYTHON ??
   "/home/alex/.hermes/tools/python-3.14.9+20261021-linux-x64/bin/python3";
@@ -58,7 +64,18 @@ export function openFixture(): DatabaseSync {
   return new DatabaseSync(fixtureDatabase(), { readOnly: true });
 }
 
-/** The scratch directories this run made, for the cleanup. */
+/**
+ * Remove the fixture this run made.
+ *
+ * WITHOUT THIS, EVERY TEST RUN LEAVES A DIRECTORY BEHIND.
+ *
+ * The fixture is a real SQLite file -- a few hundred kilobytes -- in
+ * a temporary directory. The operating system eventually prunes those,
+ * but a test suite that fills the temporary directory on every run is
+ * a suite that makes the machine slower for everybody, and a
+ * developer who runs the tests a hundred times has a hundred
+ * directories they did not ask for.
+ */
 export function cleanupFixtures(): void {
   if (fixtureDir) {
     rmSync(fixtureDir, { recursive: true, force: true });
