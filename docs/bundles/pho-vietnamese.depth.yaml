@@ -23,7 +23,7 @@ sources:
     title: "Bảo tồn và phát triển di sản Phở Hà Nội"
     url: "https://vietnamtourism.gov.vn/post/59867"
     language: vi
-    citation_text: "[s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi] Bảo tồn và phát triển di sản Phở Hà Nội"
+    citation_text: "Bảo tồn và phát triển di sản Phở Hà Nội"
     source_class: S1
   - key: s17-vnanet-en-pho-water-puppetry-proposed-unesco-ich-listing
     id: 93b3d7bb-c160-5418-acff-fccaaca22fc7
@@ -31,7 +31,7 @@ sources:
     title: "Pho, water puppetry to be proposed for UNESCO intangible cultural heritage listing"
     url: "https://vietnam.vnanet.vn/english/tin-tuc/pho-water-puppetry-to-be-proposed-for-unesco-intangible-cultural-heritage-listing-420285.html"
     language: en
-    citation_text: "[s17-vnanet-en-pho-water-puppetry-proposed-unesco-ich-listing] Pho, water puppetry to be proposed for UNESCO intangible cultural heritage listing"
+    citation_text: "Pho, water puppetry to be proposed for UNESCO intangible cultural heritage listing"
     source_class: S1
   - key: s07-ncpt-hue-nguyen-xuan-hien-pho-thuoc-ban-dau
     id: 8f1347df-60e6-5d9d-90a5-709e5ca1b0b3
@@ -39,7 +39,7 @@ sources:
     title: "PHỞ THUỞ BAN ĐẦU"
     url: "https://vjol.info.vn/index.php/ncpt-hue/article/download/24962/22141"
     language: vi
-    citation_text: "[s07-ncpt-hue-nguyen-xuan-hien-pho-thuoc-ban-dau] PHỞ THUỞ BAN ĐẦU"
+    citation_text: "PHỞ THUỞ BAN ĐẦU"
     source_class: S2
   - key: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
     id: 938da7ac-f7d5-5bf6-b77c-bd5625045e2b
@@ -47,7 +47,7 @@ sources:
     title: "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online"
     url: "https://tuoitre.vn/pho-viet-ky-3-pho-hanh-phuong-nam-20171210115212598.htm"
     language: vi
-    citation_text: "[s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam] Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online"
+    citation_text: "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online"
     source_class: S3
   - key: s03-tuoitre-pho-viet-ky2-tu-pho-bo-den-pho-ga
     id: c49f9fab-d70c-5318-bf9f-4834c2f91f02
@@ -55,7 +55,7 @@ sources:
     title: "Phở Việt - Kỳ 2: Từ phở bò đến phở gà"
     url: "https://tuoitre.vn/pho-viet-ky-2-tu-pho-bo-den-pho-ga-20171209101144932.htm"
     language: vi
-    citation_text: "[s03-tuoitre-pho-viet-ky2-tu-pho-bo-den-pho-ga] Phở Việt - Kỳ 2: Từ phở bò đến phở gà"
+    citation_text: "Phở Việt - Kỳ 2: Từ phở bò đến phở gà"
     source_class: S3
   - key: s11-cuoituan-khong-gian-pho-ha-noi-bien-nien-su-pho-phuong
     id: 11ca1aec-1e6d-511b-9171-18f73f0fcf7c
@@ -63,7 +63,7 @@ sources:
     title: "Không gian phở Hà Nội: <>Biên niên sử phố phường"
     url: "https://cuoituan.tuoitre.vn/khong-gian-pho-ha-noi-bien-nien-su-pho-phuong-1549110.htm"
     language: vi
-    citation_text: "[s11-cuoituan-khong-gian-pho-ha-noi-bien-nien-su-pho-phuong] Không gian phở Hà Nội: <>Biên niên sử phố phường"
+    citation_text: "Không gian phở Hà Nội: <>Biên niên sử phố phường"
     source_class: S3
   - key: s13-nguoiduatin-vi-sao-goi-la-pho
     id: 7f38ee17-df2e-5687-a5f1-effc5278e35f
@@ -71,7 +71,7 @@ sources:
     title: "Vì sao gọi là phở?"
     url: "https://doisongphapluat.nguoiduatin.vn/vi-sao-goi-la-pho-a652911.html"
     language: vi
-    citation_text: "[s13-nguoiduatin-vi-sao-goi-la-pho] Vì sao gọi là phở?"
+    citation_text: "Vì sao gọi là phở?"
     source_class: S3
   - key: s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon
     id: 844f26c2-a425-53c1-a1f0-9af7b0f46754
@@ -79,7 +79,7 @@ sources:
     title: "Những quán phở đậm chất Bắc, nổi đình nổi đám ở Sài Gòn"
     url: "https://24h.com.vn/am-thuc/nhung-quan-pho-dam-chat-bac-noi-dinh-noi-dam-o-sai-gon-c460a1056741.html"
     language: vi
-    citation_text: "[s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon] Những quán phở đậm chất Bắc, nổi đình nổi đám ở Sài Gòn"
+    citation_text: "Những quán phở đậm chất Bắc, nổi đình nổi đám ở Sài Gòn"
     source_class: S3
   - key: s09-tuoitre-michelin-pho-bac-pho-nam
     id: 61579f63-5fa1-5bcf-a249-2a3153613e3f
@@ -105,7 +105,7 @@ sources:
     title: "Bí quyết Phở Cụ Chiêu: công phu người đứng thớt"
     url: "https://tuoitre.vn/bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot-20191113174133779.htm"
     language: vi
-    citation_text: "[s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot] Bí quyết Phở Cụ Chiêu: công phu người đứng thớt"
+    citation_text: "Bí quyết Phở Cụ Chiêu: công phu người đứng thớt"
     source_class: S3
   - key: s21-tuoitre-de-xuat-xac-lap-ngay-cua-pho-viet-nam-la-12-12
     id: 9a6a9aa7-34d0-5984-9b6f-4f41166c780f
@@ -113,7 +113,7 @@ sources:
     title: "Đề xuất xác lập 'Ngày của Phở Việt Nam' là 12-12"
     url: "https://tuoitre.vn/de-xuat-xac-lap-ngay-cua-pho-viet-nam-la-12-12-20171212134933647.htm"
     language: vi
-    citation_text: "[s21-tuoitre-de-xuat-xac-lap-ngay-cua-pho-viet-nam-la-12-12] Đề xuất xác lập 'Ngày của Phở Việt Nam' là 12-12"
+    citation_text: "Đề xuất xác lập 'Ngày của Phở Việt Nam' là 12-12"
     source_class: S3
   - key: s18-tuoitre-pho-thin-ho-so-gia-dinh-bui-thanh-loan
     id: 72397dae-dc97-5a29-98de-5256098ecd59
@@ -121,9 +121,30 @@ sources:
     title: "Phở là cội nguồn và linh hồn của đại gia đình Phở Thìn tôi"
     url: "https://tuoitre.vn/pho-la-coi-nguon-va-linh-hon-cua-dai-gia-dinh-pho-thin-toi-20221124091817507.htm"
     language: vi
-    citation_text: "[s18-tuoitre-pho-thin-ho-so-gia-dinh-bui-thanh-loan] Phở là cội nguồn và linh hồn của đại gia đình Phở Thìn tôi"
+    citation_text: "Phở là cội nguồn và linh hồn của đại gia đình Phở Thìn tôi"
     source_class: S5
 
+  - key: s05-chinhphu-pho-ha-noi-di-san-van-hoa-phi-vat-the-quoc-gia
+    id: fb4d25d7-2c2b-576b-b9cb-ee5b28adfed8
+    source_type: web
+    title: "Phở Hà Nội trở thành Di sản văn hóa phi vật thể quốc gia"
+    url: "https://thanglong.chinhphu.vn/pho-ha-noi-tro-thanh-di-san-van-hoa-phi-vat-the-quoc-gia-10324081311131811.htm"
+    language: vi
+    source_class: S1
+  - key: s04-tuoitre-pho-viet-ky4-o-dau-co-nguoi-viet-o-do-co-pho
+    id: 8ed993d0-90ff-5e61-a324-2d57ac7d8952
+    source_type: web
+    title: "Phở Việt - Kỳ 4: Ở đâu có người Việt, ở đó có phở"
+    url: "https://tuoitre.vn/pho-viet-ky-4-o-dau-co-nguoi-viet-o-do-co-pho-2017121109552972.htm"
+    language: vi
+    source_class: S3
+  - key: s01-tuoitre-pho-viet-ky1-khoi-nguon-cua-pho
+    id: 8a96c576-f304-5bcd-baea-993b267a2d80
+    source_type: web
+    title: "Phở Việt - Kỳ 1: Khởi nguồn của phở"
+    url: "https://tuoitre.vn/pho-viet-ky-1-khoi-nguon-cua-pho-20171208100925196.htm"
+    language: vi
+    source_class: S3
 # ── the culture items ─────────────────────────────────────────────
 
 culture_items:
@@ -497,3 +518,227 @@ journey_movements:
     label: "A second wave of northern phở sellers follows the 1954 migration"
     confidence: likely
     source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+
+# ── the practice notes -- PHASE D ───────────────────────────────────
+#
+# The Field Guide's last phase: what the dish is, what a diner does
+# with it, what to ask about it, and where it sits today.
+#
+# Every note carries ONE source and the exact passage it comes from.
+# The locators were checked against the captured source text before
+# this section was written, and the sources below are the ones the
+# notes cite -- including the three that the sections above did not
+# need, which are declared here so a note never cites a source the
+# bundle has not declared.
+#
+# The comparisons are the notes' reason for existing. A comparison
+# with no axis is a list of facts pretending to be a comparison, so
+# every preparation names the dimension it differs on.
+
+practice_notes:
+  - key: p-pho-southern-toppings-and-seasoning
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Southern toppings and seasoning"
+    what_changes: "Southern phở is served with bean sprouts, herbs including Thai basil and ngò gai, and sweet and savory notes from sugar and two kinds of soy sauce."
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Cái phong thái dễ dãi, dễ thích nghi của vùng đất \"Hợp chủng Nam Kỳ quốc\" thể hiện ngay trong bát phở: thêm giá sống, rau thơm, húng quế, ngò gai cho bỗ bã mát ruột, thêm sắc ngọt của đường và các vị tương đen, tương đỏ của người Hoa."
+  - key: p-pho-southern-noodle-shape
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Southern noodle shape"
+    what_changes: "The cited Saigon comparison describes southern phở noodles as narrower and thicker than noodles at northern-style shops, with an appearance compared to thick hủ tiếu."
+    source: s10-tphcm-chinhphu-pho-sai-gon-truong-phai-vi-bac-nam-hoa
+    locator: "Sợi phở của các tiệm phở Nam cũng khác tiệm phở gốc Bắc, sợi nhỏ hơn và dày hơn, hình thức nhìn như sợi hủ tiếu dai cọng to vậy."
+  - key: p-pho-northern-style-herbs
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Northern-style herbs"
+    what_changes: "One northern-style Saigon shop serves only scallion and coriander, without Thai basil, bean sprouts, or ngò gai."
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Phở Dậu đến nay vẫn không có rau, giá và tương đen dọn kèm như các quán phở khác ở Sài Gòn."
+  - key: p-pho-three-saigon-schools
+    kind: preparation
+    sequence: 4
+    dimension: regional_style
+    label: "Three Saigon schools"
+    what_changes: "A government newspaper describes Saigon phở as having northern, southern, and Chinese-style schools."
+    source: s10-tphcm-chinhphu-pho-sai-gon-truong-phai-vi-bac-nam-hoa
+    locator: "Phở Sài Gòn đủ trường phái: Vị Bắc, vị Nam, vị Hoa"
+  - key: p-pho-two-southern-broth-styles
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Two southern broth styles"
+    what_changes: "In Saigon, some southern phở uses clear broth made from marrow bones, while another style simmers mixed bones until the broth is cloudy and adds rock sugar for a gentle sweetness."
+    source: s10-tphcm-chinhphu-pho-sai-gon-truong-phai-vi-bac-nam-hoa
+    locator: "Phở vị Nam đương nhiên \"made in Sài Gòn\". Người miền Nam sau khi mê phở thì tìm cách mày mò nấu phở theo cách của họ. Phở vị Nam cũng có trường phái chỉ hầm xương ống như phở Bắc, nhưng cũng có trường phái hầm nhiều loại xương, nước đục mà không trong, và chắc chắn phải nêm thêm đường phèn cho vị ngọt thanh."
+  - key: p-pho-southern-aromatic-additions
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "Southern aromatic additions"
+    what_changes: "Southern broth may use more of the northern aromatics, with fennel seed and roasted sugarcane adding a more pronounced aroma."
+    source: s10-tphcm-chinhphu-pho-sai-gon-truong-phai-vi-bac-nam-hoa
+    locator: "Nếu như gia vị ở tiệm phở gốc Bắc chủ yếu là gừng nướng, hành nướng, có nơi thêm hồi, quế, thảo quả, đinh hương (cho rất ít) thì phở Nam cũng gia vị như trên mà nhiều hơn, nồng nàn hơn, có thêm cả hạt mùi già (hạt ngò), hạt tiểu hồi hương (fennel), thậm chí có thêm cả mía nướng."
+  - key: p-pho-northern-accompaniments
+    kind: at_the_table
+    sequence: 1
+    label: "Northern accompaniments"
+    instruction_text: "A Hanoi heritage description lists quẩy alongside the bowl and offers garlic vinegar, chili sauce, lime, and pepper for seasoning to taste."
+    source: s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi
+    locator: "Một bát phở truyền thống Hà Nội hội tụ đầy đủ sự tinh tế: sợi bánh phở làm từ gạo tẻ, thịt (thịt bò đối với phở bò và thịt gà đối với phở gà) chan nước dùng thơm ngọt ninh từ xương (xương bò ninh nước dùng cho phở bò; xương gà, lợn với phở gà) kết hợp các gia vị đặc trưng, thêm hành, rau mùi (có cửa hàng thêm rau húng) và ăn kèm với quẩy, nêm nếm dấm tỏi, tương ớt, chanh, hạt tiêu…tuỳ theo sở thích."
+  - key: p-pho-seasoning-to-taste
+    kind: at_the_table
+    sequence: 2
+    label: "Seasoning to taste"
+    instruction_text: "At one Hanoi shop, a diner adds chili sauce, garlic vinegar, fish sauce, fresh chili, and pepper, mixing the bowl before tasting it."
+    source: s11-cuoituan-khong-gian-pho-ha-noi-bien-nien-su-pho-phuong
+    locator: "Cho ớt tương, dấm tỏi, nước mắm, thêm mấy miếng ớt tươi, ông Tấn trộn đều bát phở, nếm một thìa nước, chép chép miệng vẻ hài lòng, rồi mới rắc hạt tiêu."
+  - key: p-pho-a-saigon-diner-s-additions
+    kind: at_the_table
+    sequence: 3
+    label: "A Saigon diner's additions"
+    instruction_text: "At Phở Dậu, diners may add sliced onion and mix in vinegar, fish sauce, and chili sauce."
+    source: s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon
+    locator: "Có người cho cả chén hành tây vào tô phở, có người thì nêm vào đó chút dấm, chút nước mắm, chút tương ớt rồi trộn đều lên, ăn kèm phở rất ngon."
+  - key: p-pho-a-served-bowl
+    kind: at_the_table
+    sequence: 4
+    label: "A served bowl"
+    instruction_text: "One report describes a full bowl with plenty of noodles and meat, herbs, bean sprouts, soy sauce, and quẩy set out on the table."
+    source: s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon
+    locator: "bát phở đầy đặn, bánh phở nhiều, thịt đầy ắp, rau, giá, tương có đủ, ngoài ra còn có thêm bánh quẩy để sẵn trên bàn"
+  - key: p-pho-serving-broth-hot
+    kind: at_the_table
+    sequence: 5
+    label: "Serving broth hot"
+    instruction_text: "At Phở Cụ Chiêu, broth is kept simmering in a small pot on the counter and ladled into each bowl while still hot."
+    source: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
+    locator: "Từ nồi nước lớn này, nước canh phở lại được san qua một nồi nhỏ hơn để trên quầy hàng để chan vào từng tô phở, bảo đảm nước canh phở luôn sôi trên bếp trước khi chan vào tô phở."
+  - key: p-pho-which-herbs-come-with-it
+    kind: question
+    sequence: 1
+    label: "Which herbs come with it?"
+    question_text: "Which herbs come with it?"
+    answer_text: "The Hanoi description names scallion and coriander, with some shops adding basil."
+    source: s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi
+    locator: "thêm hành, rau mùi (có cửa hàng thêm rau húng)"
+  - key: p-pho-what-can-i-season-it-with
+    kind: question
+    sequence: 2
+    label: "What can I season it with?"
+    question_text: "What can I season it with?"
+    answer_text: "The Hanoi heritage description lists garlic vinegar, chili sauce, lime, and pepper to taste."
+    source: s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi
+    locator: "nêm nếm dấm tỏi, tương ớt, chanh, hạt tiêu…tuỳ theo sở thích."
+  - key: p-pho-is-the-broth-clear-or-cloudy
+    kind: question
+    sequence: 3
+    label: "Is the broth clear or cloudy?"
+    question_text: "Is the broth clear or cloudy?"
+    answer_text: "The latter is described as simmering mixed bones and adding rock sugar."
+    source: s10-tphcm-chinhphu-pho-sai-gon-truong-phai-vi-bac-nam-hoa
+    locator: "Phở vị Nam cũng có trường phái chỉ hầm xương ống như phở Bắc, nhưng cũng có trường phái hầm nhiều loại xương, nước đục mà không trong, và chắc chắn phải nêm thêm đường phèn cho vị ngọt thanh."
+  - key: p-pho-which-cut-of-beef-is-in-the-bowl
+    kind: question
+    sequence: 4
+    label: "Which cut of beef is in the bowl?"
+    question_text: "Which cut of beef is in the bowl?"
+    answer_text: "One Hanoi shop describes using different cutting styles for bắp hoa, gầu, nạm, and vè."
+    source: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
+    locator: "Mỗi loại thịt bò như: bắp hoa, gầu, nạm, vè lại phải có kiểu thái khác nhau nhưng phải đều tay, bát nào như bát nấy."
+  - key: p-pho-hanoi-ph-as-heritage
+    kind: present_day
+    sequence: 1
+    label: "Hanoi phở as heritage"
+    country: "Vietnam"
+    region: "Hanoi"
+    context_kind: "local_tradition"
+    difference: "Phở Hà Nội was added to Vietnam’s national intangible cultural heritage list."
+    source: s05-chinhphu-pho-ha-noi-di-san-van-hoa-phi-vat-the-quoc-gia
+    locator: "Phở Hà Nội trở thành Di sản văn hóa phi vật thể quốc gia"
+  - key: p-pho-unesco-dossier-preparation
+    kind: present_day
+    sequence: 2
+    label: "UNESCO dossier preparation"
+    country: "Vietnam"
+    region: "Hanoi"
+    context_kind: "documented_reception"
+    difference: "Hanoi has been assigned to lead preparation of a phở dossier for submission to UNESCO; the captured report describes preparation, not an inscription."
+    source: s17-vnanet-en-pho-water-puppetry-proposed-unesco-ich-listing
+    locator: "The People’s Committee of Hanoi has been assigned to take the lead, in coordination with the ministry, the People’s Committee of Ninh Binh and other localities with communities practising the heritage, to compile the dossier and carry out all related tasks, procedures and formalities in a rigorous manner and in accordance with the law."
+  - key: p-pho-ph-travels-with-vietnamese-communities
+    kind: present_day
+    sequence: 3
+    label: "Phở travels with Vietnamese communities"
+    country: "Vietnam"
+    context_kind: "adoption"
+    difference: "A Tuổi Trẻ feature describes phở spreading wherever Vietnamese people live."
+    source: s04-tuoitre-pho-viet-ky4-o-dau-co-nguoi-viet-o-do-co-pho
+    locator: "Ở đâu có người Việt, ở đó có phở"
+  - key: p-pho-ph-vendors-in-the-early-street-trade
+    kind: present_day
+    sequence: 4
+    label: "Phở vendors in the early street trade"
+    country: "Vietnam"
+    region: "Hanoi"
+    context_kind: "local_tradition"
+    difference: "The captured account describes phở vendors among the street-food sellers serving demand around Hanoi’s riverfront in the early twentieth century."
+    source: s01-tuoitre-pho-viet-ky1-khoi-nguon-cua-pho
+    locator: "Ở đó đã xuất hiện một nhu cầu ẩm thực bình dân to lớn. Các hàng quà ùn ùn đổ về bến sông, song món xáo trâu được ưa chuộng nhất, vừa rẻ vừa chắc bụng."
+  - key: p-pho-a-hanoi-shop-s-customer-custom
+    kind: present_day
+    sequence: 5
+    label: "A Hanoi shop’s customer custom"
+    country: "Vietnam"
+    region: "Hanoi"
+    context_kind: "local_tradition"
+    difference: "At Phở Cụ Chiêu, regular customers are remembered by their usual order, and some pay as soon as they enter."
+    source: s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot
+    locator: "Ở quán Phở Cụ Chiêu còn có một \"đặc sản\" khác ngoài phở khi chủ quán luôn nhớ bát phở của khách quen có gì, còn khách quen tới mức vừa vào quán là móc tiền ra trả trước khi ăn."
+  - key: p-pho-a-clear-amber-broth
+    kind: sensory
+    sequence: 1
+    label: "A clear, amber broth"
+    sensory_text: "A description of Phở Dậu’s broth calls it clear and light amber in color."
+    source: s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon
+    locator: "trong và cò màu vàng nhẹ như hổ phách"
+  - key: p-pho-a-fragrant-bowl
+    kind: sensory
+    sequence: 2
+    label: "A fragrant bowl"
+    sensory_text: "A Hanoi visitor described the distinctive aroma of phở rising through the event space."
+    source: s21-tuoitre-de-xuat-xac-lap-ngay-cua-pho-viet-nam-la-12-12
+    locator: "\"Từ sáng đến giờ, chúng tôi chỉ đợi đến giờ để đến ngày hội. Vừa bước vào không gian của ngày hội những hương thơm đặc trưng của mùi phở đã bốc lên, chúng tôi rất háo hức\", bà Thanh cho biết."
+  - key: p-pho-the-sound-of-the-knife
+    kind: sensory
+    sequence: 3
+    label: "The sound of the knife"
+    sensory_text: "One account likens a vendor’s knife work to martial-arts movements, with rhythmic chopping of rare beef and onion audible to customers."
+    source: s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam
+    locator: "Ông chủ tiệm người nhỏ thó, tay vung dao làm bát phở như múa võ với những nhịp đập thịt tái, hành củ chan chát vui tai."
+  - key: p-pho-ph-g
+    kind: component_link
+    sequence: 1
+    label: "Phở gà"
+    what_changes: "Phở gà is described as a line that emerged later but came to develop alongside phở bò."
+    source: s03-tuoitre-pho-viet-ky2-tu-pho-bo-den-pho-ga
+    locator: "Phở gà sinh sau đẻ muộn, nhưng đã song hành cùng phở bò"
+  - key: p-pho-b-nh-ph
+    kind: component_link
+    sequence: 2
+    label: "Bánh phở"
+    what_changes: "The Hanoi heritage description identifies bánh phở as rice noodles made from ordinary rice."
+    source: s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi
+    locator: "sợi bánh phở làm từ gạo tẻ"
+  - key: p-pho-qu-y-alongside-ph
+    kind: component_link
+    sequence: 3
+    label: "Quẩy alongside phở"
+    what_changes: "Quẩy is named as an accompaniment to traditional Hanoi phở."
+    source: s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi
+    locator: "ăn kèm với quẩy"

@@ -64,11 +64,35 @@ const STUDIES = [
   },
 ];
 
+// THE STUDIES MAY BE CHOSEN FROM THE ENVIRONMENT.
+//
+// A dish's study is its OWN gate: the axe gate proves it is
+// accessible and that it shows something, and the practice gate proves
+// the tablist works -- but neither proves the study's own control
+// DOES something. So each study needs its own run.
+//
+// The default list is the three reference studies. A dish whose study
+// is new -- one the reference set does not cover -- is checked by
+// naming it here.
+const CHOSEN = process.env.STUDY_GATE_SLUGS
+  ? process.env.STUDY_GATE_SLUGS.split(",")
+      .map((slug) => slug.trim())
+      .filter(Boolean)
+      .map((slug) => ({
+        slug,
+        label: slug,
+        kind: null,
+        read: { selector: ".field-guide-study__step", minimum: 2 },
+      }))
+  : null;
+
+const TO_RUN = CHOSEN ?? STUDIES;
+
 async function main() {
   mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
 
-  for (const study of STUDIES) {
+  for (const study of TO_RUN) {
     console.log(`\n  -- ${study.label}`);
     const context = await browser.newContext({
       viewport: { width: 1280, height: 900 },

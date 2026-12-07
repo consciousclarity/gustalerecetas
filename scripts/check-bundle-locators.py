@@ -73,12 +73,48 @@ def flatten_links(text: str) -> str:
 def read_pairs(bundle_path: str) -> list[tuple[str, str]]:
     """Return the (source key, locator) pairs, in document order.
 
-    A locator belongs to the source named above it.  Both are read
-    textually, because the bundle is YAML and the pair is positional: a
-    ``source:`` line followed by a ``locator:`` line.
+    A locator belongs to the source of ITS OWN ROW.
+
+    THE PAIR IS READ FROM THE PARSED BUNDLE. It used to be read
+    textually, with a regex that took a ``source:`` line and the next
+    ``locator:`` line -- but the regex spanned newlines, so a row
+    whose ``source:`` had no ``locator:`` of its own before the next
+    ``source:`` line was paired with some LATER row's locator. That
+    mispairing is invisible until a bundle has two rows for the same
+    source that are not adjacent, and then it reports a locator as
+    unresolvable against a source that has nothing to do with it.
+
+    So the YAML is parsed and each row is paired with its own
+    ``source``. The textual reading remains as a fallback for a
+    malformed bundle, so a bundle the parser cannot read is still
+    checked rather than silently passing.
     """
+    try:
+        import yaml  # noqa: PLC0415
+
+        with open(bundle_path, encoding="utf-8") as handle:
+            data = yaml.safe_load(handle)
+    except Exception:
+        data = None
+
+    pairs: list[tuple[str, str]] = []
+    if isinstance(data, dict):
+        for rows in data.values():
+            if not isinstance(rows, list):
+                continue
+            for row in rows:
+                if not isinstance(row, dict):
+                    continue
+                source = row.get("source")
+                locator = row.get("locator")
+                if isinstance(source, str) and isinstance(locator, str):
+                    pairs.append((source, locator))
+
+    if pairs:
+        return pairs
+
+    # THE FALLBACK: a bundle the parser cannot read.
     text = open(bundle_path, encoding="utf-8").read()
-    pairs = []
     for match in re.finditer(
         r"^[ \t]*source:[ \t]*(\S+)[ \t]*$.*?^[ \t]*locator:[ \t]*\"(.*?)\"[ \t]*$",
         text,

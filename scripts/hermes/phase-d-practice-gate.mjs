@@ -82,11 +82,16 @@ const STRIP_TOOLBAR = () => {
   document.head.appendChild(style);
 };
 
-const PAGES = [
-  { slug: "bibimbap", label: "bibimbap" },
-  { slug: "shakshuka", label: "shakshuka" },
-  { slug: "ramen", label: "ramen" },
-];
+const PAGES = process.env.PRACTICE_GATE_SLUGS
+  ? process.env.PRACTICE_GATE_SLUGS.split(",")
+      .map((slug) => slug.trim())
+      .filter(Boolean)
+      .map((slug) => ({ slug, label: slug }))
+  : [
+      { slug: "bibimbap", label: "bibimbap" },
+      { slug: "shakshuka", label: "shakshuka" },
+      { slug: "ramen", label: "ramen" },
+    ];
 
 async function main() {
   mkdirSync(OUT, { recursive: true });
@@ -211,20 +216,77 @@ async function main() {
       })),
     );
     check(
-      selected.filter((t) => t.selected === "true").length === 1,
-      `${page.label}: exactly ONE tab is selected`,
-      JSON.stringify(selected),
-    );
-    check(
       selected.every((t) => t.controls && t.controls.length > 0),
       `${page.label}: every tab names its panel with aria-controls`,
       JSON.stringify(selected),
     );
+
+    // THE PER-TABLIST RULES.
+    //
+    // A dish may carry SEVERAL comparison axes, and the component
+    // renders ONE tablist per axis -- which is the correct design,
+    // because each axis is its own comparison and the reader compares
+    // WITHIN an axis.
+    //
+    // So the WAI-ARIA rules are per tablist: each tablist has exactly
+    // one selected tab, that tab is the only one in the tab order,
+    // and each tablist shows exactly one of its panels. Counting the
+    // whole page together would call a correct two-axis page broken.
+    //
+    // The rules are asserted PER TABLIST, and the gate asserts that
+    // it found at least one tablist -- so a page with no tabs fails
+    // rather than passing on nothing.
+    const perTablist = await p.evaluate(() => {
+      const tablists = Array.from(
+        document.querySelectorAll('[role="tablist"]'),
+      );
+      return tablists.map((list) => {
+        const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+        // THE PANELS ARE NOT CHILDREN OF THE TABLIST. They are
+        // siblings, inside the comparison's wrapper -- so they are
+        // found the way a screen reader finds them: through the
+        // tab's own `aria-controls`.
+        const panels = tabs
+          .map((t) => {
+            const id = t.getAttribute("aria-controls");
+            return id ? document.getElementById(id) : null;
+          })
+          .filter(Boolean);
+        return {
+          label: list.getAttribute("aria-label") ?? "(unlabelled)",
+          tabs: tabs.length,
+          selected: tabs.filter(
+            (t) => t.getAttribute("aria-selected") === "true",
+          ).length,
+          inTabOrder: tabs.filter((t) => t.getAttribute("tabindex") === "0")
+            .length,
+          panels: panels.length,
+          visiblePanels: panels.filter((p) => !p.hasAttribute("hidden")).length,
+        };
+      });
+    });
     check(
-      selected.filter((t) => t.tabindex === "0").length === 1,
-      `${page.label}: only the SELECTED tab is in the tab order`,
-      JSON.stringify(selected.map((t) => t.tabindex)),
+      perTablist.length >= 1,
+      `${page.label}: every tablist was checked`,
+      `${perTablist.length} tablists`,
     );
+    for (const group of perTablist) {
+      check(
+        group.selected === 1,
+        `${page.label}: exactly ONE tab is selected in "${group.label}"`,
+        JSON.stringify(group),
+      );
+      check(
+        group.inTabOrder === 1,
+        `${page.label}: only the SELECTED tab is in the tab order of "${group.label}"`,
+        JSON.stringify(group),
+      );
+      check(
+        group.visiblePanels === 1,
+        `${page.label}: exactly ONE panel is visible in "${group.label}"`,
+        JSON.stringify(group),
+      );
+    }
 
     // The panels.
     const panels = p.locator('[role="tabpanel"]');
@@ -233,15 +295,6 @@ async function main() {
       panelCount >= tabCount,
       `${page.label}: EVERY tab has its panel in the document`,
       `${panelCount} panels for ${tabCount} tabs`,
-    );
-
-    const hiddenPanels = await panels.evaluateAll((els) =>
-      els.map((e) => e.hasAttribute("hidden")),
-    );
-    check(
-      hiddenPanels.filter((h) => h === false).length === 1,
-      `${page.label}: exactly ONE panel is visible`,
-      JSON.stringify(hiddenPanels),
     );
 
     // ── 2. THE ARROW KEYS ────────────────────────────────────────────

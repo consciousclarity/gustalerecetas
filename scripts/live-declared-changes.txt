@@ -211,14 +211,15 @@ bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_cu
 bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_culture_item_translations +7
 bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_venues +4
 bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_venue_translations +4
-bundle:7c533055d6509edcc40327bc4fdfe8c7ac97ee388df4327e9fefefe08c009db3  dish_culture_items +10 +0 +0
-bundle:7c533055d6509edcc40327bc4fdfe8c7ac97ee388df4327e9fefefe08c009db3  dish_venues +2 +0 +0
-bundle:7c533055d6509edcc40327bc4fdfe8c7ac97ee388df4327e9fefefe08c009db3  dish_lineages +2 +0 +0
-bundle:7c533055d6509edcc40327bc4fdfe8c7ac97ee388df4327e9fefefe08c009db3  dish_ingredients +4 +0 +0
-bundle:7c533055d6509edcc40327bc4fdfe8c7ac97ee388df4327e9fefefe08c009db3  dish_dish_ingredient_categories +8 +0 +0
-bundle:7c533055d6509edcc40327bc4fdfe8c7ac97ee388df4327e9fefefe08c009db3  dish_journey_beats +6 +0 +0
-bundle:7c533055d6509edcc40327bc4fdfe8c7ac97ee388df4327e9fefefe08c009db3  dish_journey_movements +1 +0 +0
-bundle:7c533055d6509edcc40327bc4fdfe8c7ac97ee388df4327e9fefefe08c009db3  sources +10 +0 +0
+bundle:eb3a44359033639701b7d2e5b9e871e185151a80b1426694283346df447bfd89 dish_culture_items +10 +0 +0
+bundle:eb3a44359033639701b7d2e5b9e871e185151a80b1426694283346df447bfd89 dish_venues +2 +0 +0
+bundle:eb3a44359033639701b7d2e5b9e871e185151a80b1426694283346df447bfd89 dish_lineages +2 +0 +0
+bundle:eb3a44359033639701b7d2e5b9e871e185151a80b1426694283346df447bfd89 dish_ingredients +4 +0 +0
+bundle:eb3a44359033639701b7d2e5b9e871e185151a80b1426694283346df447bfd89 dish_dish_ingredient_categories +8 +0 +0
+bundle:eb3a44359033639701b7d2e5b9e871e185151a80b1426694283346df447bfd89 dish_journey_beats +6 +0 +0
+bundle:eb3a44359033639701b7d2e5b9e871e185151a80b1426694283346df447bfd89 dish_journey_movements +1 +0 +0
+bundle:eb3a44359033639701b7d2e5b9e871e185151a80b1426694283346df447bfd89 sources +5 +0 +10
+bundle:eb3a44359033639701b7d2e5b9e871e185151a80b1426694283346df447bfd89 dish_practice_notes +31 +0 +0
 #
 # The laksa bundle. The second depth bundle, and the first that is a
 # real DELTA: the live laksa row had no culture items, no venues, no
@@ -407,14 +408,15 @@ bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 sources 
 # The migration's own count declaration is in the SQL block above, bound
 # to its own bytes -- the SQL declarations come first in this file, so
 # the migration's line cannot sit after the bundle lines.
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_culture_items +10 +0 +0
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_venues +6 +0 +0
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_lineages +0 +0 +1
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_ingredients +6 +0 +0
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_dish_ingredient_categories +16 +0 +0
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_journey_beats +6 +0 +0
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 dish_journey_movements +2 +0 +0
-bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 sources +13 +0 +0
+bundle:59a87757cbe8fb183e34c9db62f2ee6e4355db11bf3a1de656277a214746fd9f dish_culture_items +10 +0 +0
+bundle:59a87757cbe8fb183e34c9db62f2ee6e4355db11bf3a1de656277a214746fd9f dish_venues +6 +0 +0
+bundle:59a87757cbe8fb183e34c9db62f2ee6e4355db11bf3a1de656277a214746fd9f dish_lineages +0 +0 +1
+bundle:59a87757cbe8fb183e34c9db62f2ee6e4355db11bf3a1de656277a214746fd9f dish_ingredients +6 +0 +0
+bundle:59a87757cbe8fb183e34c9db62f2ee6e4355db11bf3a1de656277a214746fd9f dish_dish_ingredient_categories +16 +0 +0
+bundle:59a87757cbe8fb183e34c9db62f2ee6e4355db11bf3a1de656277a214746fd9f dish_journey_beats +6 +0 +0
+bundle:59a87757cbe8fb183e34c9db62f2ee6e4355db11bf3a1de656277a214746fd9f dish_journey_movements +2 +0 +0
+bundle:59a87757cbe8fb183e34c9db62f2ee6e4355db11bf3a1de656277a214746fd9f sources +3 +0 +11
+bundle:59a87757cbe8fb183e34c9db62f2ee6e4355db11bf3a1de656277a214746fd9f dish_practice_notes +26 +0 +0
 
 # ── the bouillabaisse bundle ─────────────────────────────────
 # `docs/bundles/bouillabaisse.depth.yaml`.
@@ -440,11 +442,12 @@ bundle:3b90f80153006deab8b72f411af9f7df2335855834bd1f2eb0f83ca1416f0e89 sources 
 # both left contested in the prose, with the disagreement attributed
 # rather than resolved.
 
-bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_culture_items +10 +0 +0
-bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_venues +6 +0 +0
-bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_lineages +1 +0 +0
-bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_ingredients +10 +0 +0
-bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_dish_ingredient_categories +20 +0 +0
-bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_journey_beats +7 +0 +0
-bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f dish_journey_movements +3 +0 +0
-bundle:6b163c66c1f749ef238f0576cac215e255db0aa8232e9da974a0264a8e594a7f sources +13 +0 +0
+bundle:ce74cd4109121a6dd5e98c6eb5f9423a4911a3056ef48808479eb8e2d942d00b dish_culture_items +10 +0 +0
+bundle:ce74cd4109121a6dd5e98c6eb5f9423a4911a3056ef48808479eb8e2d942d00b dish_venues +6 +0 +0
+bundle:ce74cd4109121a6dd5e98c6eb5f9423a4911a3056ef48808479eb8e2d942d00b dish_lineages +1 +0 +0
+bundle:ce74cd4109121a6dd5e98c6eb5f9423a4911a3056ef48808479eb8e2d942d00b dish_ingredients +10 +0 +0
+bundle:ce74cd4109121a6dd5e98c6eb5f9423a4911a3056ef48808479eb8e2d942d00b dish_dish_ingredient_categories +20 +0 +0
+bundle:ce74cd4109121a6dd5e98c6eb5f9423a4911a3056ef48808479eb8e2d942d00b dish_journey_beats +7 +0 +0
+bundle:ce74cd4109121a6dd5e98c6eb5f9423a4911a3056ef48808479eb8e2d942d00b dish_journey_movements +3 +0 +0
+bundle:ce74cd4109121a6dd5e98c6eb5f9423a4911a3056ef48808479eb8e2d942d00b sources +3 +0 +13
+bundle:ce74cd4109121a6dd5e98c6eb5f9423a4911a3056ef48808479eb8e2d942d00b dish_practice_notes +30 +0 +0

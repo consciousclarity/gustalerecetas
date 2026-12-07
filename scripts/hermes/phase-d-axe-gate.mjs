@@ -83,17 +83,21 @@ const STRIP_TOOLBAR = () => {
 // The three pages with a comparison, plus the three pages with a
 // STUDY -- one of each kind, because a study is a different kind of
 // thing to get right: it has buttons, a prompt, and its own answer.
-const PAGES = [
-  "shakshuka",
-  "bibimbap",
-  "ramen",
-  "century-egg-tofu",
-  "beyaynetu",
-  "nasi-padang",
-  "moussaka",
-  "chongqing-hot-pot",
-  "tacos-al-pastor",
-];
+const PAGES = process.env.AXE_GATE_SLUGS
+  ? process.env.AXE_GATE_SLUGS.split(",")
+      .map((slug) => slug.trim())
+      .filter(Boolean)
+  : [
+      "shakshuka",
+      "bibimbap",
+      "ramen",
+      "century-egg-tofu",
+      "beyaynetu",
+      "nasi-padang",
+      "moussaka",
+      "chongqing-hot-pot",
+      "tacos-al-pastor",
+    ];
 
 let failures = 0;
 
