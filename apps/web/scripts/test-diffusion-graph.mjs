@@ -49,6 +49,46 @@ const ERAS = [
   { id: "post-1950", from: 1950, to: Infinity },
 ];
 
+// A LABEL that states a year, in any of the shapes the editor writes:
+// "1926", "1930s", "19th century", "late 19th century", "c. 1810",
+// "1810-1820".
+//
+// A label with NO year in it -- "Tang name, Ming to Republic records",
+// "Jiaqing" -- states no date that can be sorted, and its beat stays
+// out of every era.
+const STATES_A_YEAR = /(\d{1,2}(?:st|nd|rd|th)\s+century)|(\d{4})/i;
+
+/**
+ * The year a LABEL states, in the same shapes the generator reads.
+ *
+ *   "1926"              -> 1926
+ *   "1930s"             -> 1930
+ *   "19th century"     -> 1901
+ *   "late 19th century"-> 1901
+ *   "1810-1820"        -> 1810
+ *
+ * @param {string} label
+ * @returns {number | null}
+ */
+function yearStatedBy(label) {
+  const text = (label ?? "").trim();
+  if (!text) return null;
+
+  const century = /(\d{1,2})(?:st|nd|rd|th)\s+century/i.exec(text);
+  if (century) {
+    const n = Number(century[1]);
+    if (n >= 1 && n <= 21) return (n - 1) * 100 + 1;
+  }
+
+  const decade = /(\d{4})s\b/.exec(text);
+  if (decade) return Number(decade[1]);
+
+  const plain = /(\d{4})/.exec(text);
+  if (plain) return Number(plain[1]);
+
+  return null;
+}
+
 test("the graph file exists and is not empty", () => {
   assert.ok(
     existsSync(GRAPH_PATH),
@@ -162,18 +202,85 @@ function expectedEras(beat) {
   return touched;
 }
 
-test("RULE 3: a beat with no year is in no era", () => {
+test("RULE 3: a beat with no date AT ALL is in no era", () => {
+  // A beat is undated when it states no date -- neither a machine
+  // anchor (`year`) nor a year in its own LABEL.
+  //
+  // The label counts, because the site's own rule
+  // (`apps/web/src/lib/journey.ts`, `formatJourneyDate`) gives the
+  // label priority over the anchor: the label is what the editor
+  // wrote. All nine `chongqing-hot-pot` beats have `year_approx` NULL
+  // in the live database, and six of them state a plain year in the
+  // label ("1926", "1938", "1942", "1947", "1949", "2022"). Reading
+  // only the anchor calls those six undated, and the map then says
+  // "9 beats have no date" about a dish with three dated beats.
   for (const beat of graph.beats) {
-    if (beat.year == null) {
-      assert.equal(
-        beat.era,
-        null,
-        `the beat ${beat.id} has no year but was placed in the era ${beat.era}`,
+    const statesADate =
+      beat.year != null || STATES_A_YEAR.test(beat.dateLabel ?? "");
+    if (statesADate) continue;
+    assert.equal(
+      beat.era,
+      null,
+      `the beat ${beat.id} states no date but was placed in the era ${beat.era}`,
+    );
+    assert.deepEqual(
+      beat.eras,
+      [],
+      `the beat ${beat.id} states no date but was placed in the eras ${beat.eras.join(", ")}`,
+    );
+  }
+});
+
+test("RULE 3b: a beat with a year in its LABEL is in an era", () => {
+  // The other half of RULE 3, and the half that catches the bug.
+  //
+  // A beat whose LABEL states a year is NOT undated. The anchor
+  // (`yearApprox`) is NULL for all nine `chongqing-hot-pot` beats in
+  // the live database, and six of them state a plain year in the
+  // label ("1926", "1938", "1942", "1947", "1949", "2022"). Reading
+  // only the anchor calls those six undated, and the map then says
+  // "9 beats have no date" about a dish with three dated beats.
+  //
+  // So a label that states a year MUST put the beat in an era -- the
+  // only excuse is a year that falls outside every era the map
+  // covers, and that has to be shown as such.
+  //
+  // A label with no year in it -- "Tang name, Ming to Republic
+  // records", "Jiaqing" -- states no date, and its beat stays out of
+  // every era.
+  const known = new Set(ERAS.map((e) => e.id));
+
+  for (const beat of graph.beats) {
+    const label = beat.dateLabel ?? "";
+    if (!STATES_A_YEAR.test(label)) continue;
+
+    // The year the label states, and the eras it can land in.
+    const year = yearStatedBy(label);
+    if (year == null) continue;
+
+    const erasThatCoverIt = ERAS.filter(
+      (e) => year < e.to && year >= e.from,
+    ).map((e) => e.id);
+
+    if (erasThatCoverIt.length === 0) {
+      // The year is outside every era the map covers. That is a real
+      // state -- the beat is dated, but the map's eras do not reach
+      // it -- and it must not be counted as UNDATED.
+      assert.ok(
+        !graph.counts.undatedBeats || beat.eras.length === 0,
+        `the beat ${beat.id} states the year ${year}, which no era covers, but the count cannot tell an undated beat from an out-of-era one`,
       );
-      assert.deepEqual(
-        beat.eras,
-        [],
-        `the beat ${beat.id} has no year but was placed in the eras ${beat.eras.join(", ")}`,
+      continue;
+    }
+
+    assert.ok(
+      beat.eras.length > 0,
+      `the beat ${beat.id} states the year ${year} in its label but was counted as undated`,
+    );
+    for (const era of beat.eras) {
+      assert.ok(
+        known.has(era),
+        `the beat ${beat.id} was placed in the unknown era ${era}`,
       );
     }
   }
@@ -334,6 +441,37 @@ test("RULE 6b: the arcs and the movements are counted separately", () => {
     graph.counts.plottedEdges <= graph.counts.edges,
     "there are more plotted edges than edges",
   );
+});
+
+test("RULE 1b: a movement's source class is known and citable", () => {
+  // The API does NOT send `sourceClass` on a MOVEMENT's source -- the
+  // beat query selects it and the movement query does not. So the
+  // generator recovers it from the BEATS' sources by id, and a
+  // movement whose source is S6 or S7 is not drawn.
+  //
+  // A movement whose source class cannot be resolved at all is a
+  // movement the map cannot vouch for: it is kept, and it is NOT
+  // drawn, because "we could not check it" is not "it is fine".
+  //
+  // EVERY edge must carry a class. Today they all do -- the beats'
+  // sources cover every movement's source -- and that is the point:
+  // the rule fails the moment an edge cannot be checked, so the map
+  // cannot quietly start drawing movements nobody vouched for.
+  const unresolved = graph.edges.filter((e) => e.sourceClass == null);
+  assert.equal(
+    unresolved.length,
+    0,
+    `these movements have no resolvable source class: ${unresolved
+      .map((e) => e.id)
+      .join(", ")}`,
+  );
+
+  for (const edge of graph.edges) {
+    assert.ok(
+      !NON_CITABLE_SOURCE_CLASSES.includes(edge.sourceClass ?? ""),
+      `the movement ${edge.id} has the non-citable source class ${edge.sourceClass} but was drawn`,
+    );
+  }
 });
 
 test("RULE 7: no beat the site hides is in the graph", () => {

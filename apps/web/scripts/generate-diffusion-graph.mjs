@@ -148,14 +148,44 @@ const ERAS = [
  * A beat with no date is in NO era, and is counted as undated. It is
  * never assigned one by inference.
  *
- * @param {{ yearApprox?: number | null, datePrecision?: string | null }} beat
+ * THE `dateLabel` FALLBACK
+ * ------------------------
+ * `yearApprox` is the machine anchor -- but it is NULL for some beats
+ * whose date the records state plainly. All nine `chongqing-hot-pot`
+ * beats have `year_approx = NULL` in the live database, and six of
+ * them have `date_precision = 'exact'` with a `date_label` that IS a
+ * year ("1926", "1938", "1942", "1947", "1949", "2022").
+ *
+ * So `yearApprox` alone puts six dated beats into the undated
+ * bucket, and the map says "9 beats have no date" about a dish with
+ * three dated beats. That is a lie caused by reading one column.
+ *
+ * The site's own rule (`apps/web/src/lib/journey.ts`,
+ * `formatJourneyDate`) is that `dateLabel` WINS over `yearApprox`,
+ * because the label is what the editor actually wrote. This
+ * generator now does the same: it takes the year from `yearApprox`
+ * when there is one, and otherwise reads it out of the label.
+ *
+ * A year recovered from a label is marked `approximate`, because the
+ * label is prose: "late 19th century" is a century, not a year, and
+ * the era it lands in is the era the LABEL covers, not a year.
+ *
+ * @param {{ yearApprox?: number | null, datePrecision?: string | null,
+ *           dateLabel?: string | null }} beat
  * @returns {string[]} the era ids the beat falls in -- empty when it
  *   cannot be placed in one
  */
 function erasFor(beat) {
-  const year = beat.yearApprox ?? null;
-  if (year == null || !Number.isFinite(year)) return [];
   const precision = beat.datePrecision ?? null;
+
+  // The year, and whether it came from the machine anchor or had to
+  // be read out of the editor's own words.
+  let year = beat.yearApprox ?? null;
+  if (year == null || !Number.isFinite(year)) {
+    const fromLabel = yearFromLabel(beat.dateLabel ?? null);
+    if (fromLabel == null) return [];
+    year = fromLabel.year;
+  }
 
   // The period the beat covers.
   let span;
@@ -182,6 +212,59 @@ function erasFor(beat) {
     }
   }
   return touched;
+}
+
+/**
+ * The year a LABEL states, and whether it is a real year.
+ *
+ * A label is prose, and the shapes are different:
+ *
+ *   "1926"                    -- a year.            -> 1926
+ *   "1930s"                   -- a decade.          -> 1930
+ *   "19th century"            -- a century.         -> 1900
+ *   "late 19th century"       -- a century.         -> 1900
+ *   "c. 1810"                 -- a year, loosely.   -> 1810
+ *   "1810-1820"               -- a range.           -> 1810
+ *   "Tang name, Ming to ..."  -- no year at all.    -> null
+ *   "Jiaqing"                 -- a reign, no year.  -> null
+ *
+ * A label that states NO year is not undated data -- it is a date
+ * the reader can see and the machine cannot sort, and the beat
+ * stays out of every era rather than being guessed into one.
+ *
+ * @param {string | null} label
+ * @returns {{ year: number } | null}
+ */
+function yearFromLabel(label) {
+  if (!label) return null;
+  const text = label.trim();
+  if (!text) return null;
+
+  // An ordinal century: "19th century", "the 19th century".
+  const century = /(\d{1,2})(?:st|nd|rd|th)\s+century/i.exec(text);
+  if (century) {
+    const n = Number(century[1]);
+    if (n >= 1 && n <= 21) return { year: (n - 1) * 100 + 1 };
+  }
+
+  // A decade: "1930s", "the 1950s".
+  const decade = /(\d{4})s\b/.exec(text);
+  if (decade) return { year: Number(decade[1]) };
+
+  // A plain year, or a range whose first year is the anchor.
+  // The LAST four-digit group is NOT used: a label like "1938-1942"
+  // anchors at its START, and "Tang name, Ming to Republic records"
+  // has no year at all.
+  const plain = /(\d{4})/.exec(text);
+  if (plain) {
+    const y = Number(plain[1]);
+    // A year outside the eras is still a year -- the era loop simply
+    // will not match it, and the beat stays unplaced, which is the
+    // honest outcome for a date the map's eras do not cover.
+    return { year: y };
+  }
+
+  return null;
 }
 
 // The site's own visibility rule: a beat is shown only when it has a
@@ -265,6 +348,31 @@ for (const [slug, detail] of Object.entries(details)) {
 
   const beatIds = new Set();
   const nodeBeats = [];
+
+  // The source classes, resolved by source id.
+  //
+  // The API does NOT send `sourceClass` on a MOVEMENT's source (the
+  // beat query selects it, the movement query does not), so a
+  // movement arrives with a source id and a title and nothing that
+  // says whether the source is citable.
+  //
+  // But the movement's source id is the SAME id the beats use, and
+  // the beats DO carry their class. So the class is recovered from
+  // the beats' own sources, by id.
+  //
+  // Without this, a movement whose source is S6 or S7 -- not
+  // citable, and not shown on the dish page -- would be drawn on the
+  // map as an arc, which is the map showing evidence the site has
+  // decided it cannot show.
+  const sourceClassById = new Map();
+  for (const b of journeyBeats) {
+    const src = b.source ?? null;
+    const id = src?.id ?? null;
+    const cls = src?.sourceClass ?? null;
+    if (id && cls && !sourceClassById.has(id)) {
+      sourceClassById.set(id, cls);
+    }
+  }
 
   for (const b of journeyBeats) {
     // The site's own rule first: a beat the site hides is not on the
@@ -353,6 +461,23 @@ for (const [slug, detail] of Object.entries(details)) {
     const from = nodeBeats.find((b) => b.id === m.fromBeatId);
     const to = nodeBeats.find((b) => b.id === m.toBeatId);
     if (!from || !to) continue;
+
+    // The source class of the movement's own source, recovered from
+    // the beats' sources by id (the API omits it on movements).
+    const movementSourceId = m.source?.id ?? null;
+    const sourceClass = movementSourceId
+      ? (sourceClassById.get(movementSourceId) ?? null)
+      : null;
+
+    // A movement whose source is not citable is NOT drawn. The site
+    // hides such beats; an arc built on one would be the map showing
+    // evidence the dish page has decided it cannot show.
+    //
+    // A movement whose class cannot be resolved at all is also NOT
+    // drawn: "we could not check it" is not "it is fine".
+    const citable =
+      sourceClass != null && !NON_CITABLE_SOURCE_CLASSES.includes(sourceClass);
+
     edges.push({
       id: m.id,
       dish: slug,
@@ -362,7 +487,10 @@ for (const [slug, detail] of Object.entries(details)) {
       confidence: m.confidence ?? null,
       sourceTitle: m.source?.title ?? null,
       sourceUrl: m.source?.url ?? null,
-      plotted: from.plotted && to.plotted,
+      sourceClass,
+      // A movement is drawable only when it is citable AND both its
+      // ends have coordinates.
+      plotted: citable && from.plotted && to.plotted,
     });
   }
 

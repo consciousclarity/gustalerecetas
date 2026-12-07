@@ -99,7 +99,19 @@ export interface DiffusionEdge {
   confidence: string | null;
   sourceTitle: string | null;
   sourceUrl: string | null;
-  /** Whether both endpoints can be drawn. */
+  /**
+   * The source class of the movement's own source (S1..S7).
+   *
+   * The API does not send this on a movement, so the generator
+   * recovers it from the beats' sources by id. It is `null` when it
+   * cannot be recovered -- and a movement whose class cannot be
+   * checked is NOT drawn.
+   */
+  sourceClass: string | null;
+  /**
+   * Whether this movement is drawn as an arc: it must be citable AND
+   * both of its endpoints must have coordinates.
+   */
   plotted: boolean;
 }
 

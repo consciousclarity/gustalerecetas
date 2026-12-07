@@ -686,8 +686,8 @@
       "lat": null,
       "lng": null,
       "year": null,
-      "era": null,
-      "eras": [],
+      "era": "1600-1850",
+      "eras": ["1600-1850", "1850-1950"],
       "precision": "century",
       "dateLabel": "late 19th century",
       "evidence": "reported_account",
@@ -710,8 +710,8 @@
       "lat": null,
       "lng": null,
       "year": null,
-      "era": null,
-      "eras": [],
+      "era": "1850-1950",
+      "eras": ["1850-1950"],
       "precision": "exact",
       "dateLabel": "1926",
       "evidence": "reported_account",
@@ -734,8 +734,8 @@
       "lat": null,
       "lng": null,
       "year": null,
-      "era": null,
-      "eras": [],
+      "era": "1850-1950",
+      "eras": ["1850-1950"],
       "precision": "exact",
       "dateLabel": "1938",
       "evidence": "reported_account",
@@ -758,8 +758,8 @@
       "lat": null,
       "lng": null,
       "year": null,
-      "era": null,
-      "eras": [],
+      "era": "1850-1950",
+      "eras": ["1850-1950"],
       "precision": "exact",
       "dateLabel": "1942",
       "evidence": "reported_account",
@@ -782,8 +782,8 @@
       "lat": null,
       "lng": null,
       "year": null,
-      "era": null,
-      "eras": [],
+      "era": "1850-1950",
+      "eras": ["1850-1950"],
       "precision": "exact",
       "dateLabel": "1947",
       "evidence": "reported_account",
@@ -806,8 +806,8 @@
       "lat": null,
       "lng": null,
       "year": null,
-      "era": null,
-      "eras": [],
+      "era": "1850-1950",
+      "eras": ["1850-1950"],
       "precision": "exact",
       "dateLabel": "1949",
       "evidence": "reported_account",
@@ -830,8 +830,8 @@
       "lat": null,
       "lng": null,
       "year": null,
-      "era": null,
-      "eras": [],
+      "era": "post-1950",
+      "eras": ["post-1950"],
       "precision": "exact",
       "dateLabel": "2022",
       "evidence": "scholarly_interpretation",
@@ -856,6 +856,7 @@
       "confidence": "documented",
       "sourceTitle": "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online",
       "sourceUrl": "https://tuoitre.vn/pho-viet-ky-3-pho-hanh-phuong-nam-20171210115212598.htm",
+      "sourceClass": "S3",
       "plotted": true
     },
     {
@@ -867,6 +868,7 @@
       "confidence": "likely",
       "sourceTitle": "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online",
       "sourceUrl": "https://tuoitre.vn/pho-viet-ky-3-pho-hanh-phuong-nam-20171210115212598.htm",
+      "sourceClass": "S3",
       "plotted": true
     },
     {
@@ -878,6 +880,7 @@
       "confidence": "documented",
       "sourceTitle": "ต้มยำกุ้ง | กรมส่งเสริมวัฒนธรรม",
       "sourceUrl": "https://www.ich-thailand.org/heritage/detail/6291e5b7978f238e61f77d3a/",
+      "sourceClass": "S1",
       "plotted": false
     },
     {
@@ -889,6 +892,7 @@
       "confidence": "documented",
       "sourceTitle": "ต้มยำกุ้ง | กรมส่งเสริมวัฒนธรรม",
       "sourceUrl": "https://www.ich-thailand.org/heritage/detail/6291e5b7978f238e61f77d3a/",
+      "sourceClass": "S1",
       "plotted": true
     },
     {
@@ -900,6 +904,7 @@
       "confidence": "documented",
       "sourceTitle": "Singaporean food that spans dialect groups, Culturepaedia",
       "sourceUrl": "https://culturepaedia.singaporeccc.org.sg/popular-culture/singaporean-food-that-spans-dialect-groups",
+      "sourceClass": "S2",
       "plotted": true
     },
     {
@@ -911,6 +916,7 @@
       "confidence": "documented",
       "sourceTitle": "Carnet du patrimoine : la bouillabaisse — un « bouil-à baisse » pour les fêtes de Notre-Dame",
       "sourceUrl": "https://www.tourisme-marignane.com/app/uploads/marignane/2022/06/carnet-gourmand-01-bouillabaisse.pdf",
+      "sourceClass": "S1",
       "plotted": true
     },
     {
@@ -922,6 +928,7 @@
       "confidence": "likely",
       "sourceTitle": "Marseille. Pourquoi la vraie bouillabaisse est si chère",
       "sourceUrl": "https://actu.fr/provence-alpes-cote-d-azur/marseille_13055/marseille-pourquoi-la-vraie-bouillabaisse-est-si-chere_58940360.html",
+      "sourceClass": "S3",
       "plotted": true
     },
     {
@@ -933,6 +940,7 @@
       "confidence": "documented",
       "sourceTitle": "L'Esplaï du Grand Bar des Goudes",
       "sourceUrl": "https://www.grandbardesgoudes.com/",
+      "sourceClass": "S4",
       "plotted": true
     },
     {
@@ -944,6 +952,7 @@
       "confidence": "likely",
       "sourceTitle": "The transformation of Chongqing hot pot seen through food-culture strata",
       "sourceUrl": "https://nnzd.cbpt.cnki.net/portal/journal/portal/client/paper/4e914a2a4eac3131bfc6314fec18615f",
+      "sourceClass": "S2",
       "plotted": false
     },
     {
@@ -955,6 +964,7 @@
       "confidence": "likely",
       "sourceTitle": "The source of China's mala hot pot is Chongqing",
       "sourceUrl": "https://epaper.cqcb.com/html/202304/22/content_411703.html",
+      "sourceClass": "S5",
       "plotted": false
     }
   ],
@@ -963,15 +973,15 @@
     "beats": 32,
     "edges": 10,
     "plottedEdges": 7,
-    "undatedBeats": 9,
+    "undatedBeats": 2,
     "unplacedBeats": 10,
-    "straddlingBeats": 1,
+    "straddlingBeats": 2,
     "hiddenBeats": 0,
     "eras": {
       "pre-1600": 0,
-      "1600-1850": 2,
-      "1850-1950": 9,
-      "post-1950": 13
+      "1600-1850": 3,
+      "1850-1950": 15,
+      "post-1950": 14
     },
     "categories": {},
     "evidence": {

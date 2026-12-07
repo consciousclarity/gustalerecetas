@@ -117,8 +117,10 @@ const diffusionStraddling = graph.counts.straddlingBeats;
           diffusionStraddling > 0 && (
             <>
               {" "}
-              {diffusionStraddling} falls on an era boundary — a decade that
-              begins in one era and ends in another — so it is counted in
+              {diffusionStraddling} fall
+              {diffusionStraddling === 1 ? "s" : ""} on an era boundary — a
+              decade or a century that begins in one era and ends in another —
+              so {diffusionStraddling === 1 ? "it is" : "they are"} counted in
               both.
             </>
           )
