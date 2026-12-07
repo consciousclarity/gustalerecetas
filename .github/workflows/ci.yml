@@ -213,7 +213,13 @@ jobs:
   changes:
     name: Detect changed paths
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    # The job was 5 minutes. It now ALSO runs the ops health
+    # watchdog's test (about 13s) and the Open Data export's test
+    # (about 1s, plus the pyarrow install), on top of the full
+    # `pnpm install`. Five minutes was tight for the install alone;
+    # with two more suites it was not enough headroom, and a job
+    # killed by its own timeout is a job that stops being run.
+    timeout-minutes: 8
     outputs:
       docs_only: ${{ steps.classify.outputs.docs_only }}
       # ── HORIZON 0, CUT E: does this change need an API image at all? ──
@@ -439,6 +445,76 @@ jobs:
       # It needs no docker, no network and no container.
       - name: The rebuild binds the web port on the loopback and prunes only the cache
         run: bash scripts/hermes/test-rebuild-port-and-cache.sh
+
+      # ─── THE OPS HEALTH WATCHDOG'S OWN TEST ─────────────────────────
+      #
+      # The watchdog reads a PRODUCTION host: it checks the disk, the
+      # systemd units, the listening sockets and the backup log, and it
+      # exits non-zero when it finds something wrong.
+      #
+      # Every one of those checks is a JUDGEMENT, and a judgement can be
+      # wrong in the direction that matters:
+      #
+      #   * A watchdog that reports a HEALTHY host as broken trains the
+      #     reader to ignore it. A watchdog that cries wolf is a
+      #     watchdog that gets deleted.
+      #   * A watchdog that reports a BROKEN host as healthy is worse.
+      #     It is the whole reason the watchdog exists.
+      #
+      # The first version of this watchdog reported a healthy host as
+      # three failures, because `ss -ltn` prints the PEER address of a
+      # listening socket as `0.0.0.0:*` -- ALWAYS -- and a check that
+      # greps the whole line for `0.0.0.0` matches EVERY listening
+      # socket on the host, including the loopback.
+      #
+      # So the watchdog gets a test, and the test drives EVERY check
+      # against a STUBBED host -- a stub `df`, a stub `systemctl`, a
+      # stub `ss`, a stub `curl`, a stub drift script and a stub backup
+      # log. It touches no production host: every command is a stub.
+      #
+      # It is here, in the `changes` job, because that job cannot be
+      # skipped.
+      - name: The ops health watchdog is right about a healthy host and a broken one
+        run: bash scripts/hermes/test-ops-health-check.sh
+
+      # ─── THE OPEN DATA EXPORT'S OWN TEST ───────────────────────────
+      #
+      # The export is what publishes gustale.com/open-data/v1/ -- the
+      # JSON-LD, the Parquet files and the indexed SQLite -- so a leak
+      # in its allowlist is a leak in a PUBLIC artefact.
+      #
+      # This test builds a FAKE database rather than using the live
+      # one: a test that needs the live database cannot run in CI, and
+      # a test that cannot run in CI is a test that stops being run.
+      # The fixture is assembled by the same `build_select` the exporter
+      # uses, so a change to the allowlist changes the fixture too.
+      #
+      # It is here, in the `changes` job, for the reason the watchdog
+      # is here: it used to live in the `test` job, which is SKIPPED on
+      # a draft PR and on a docs-only change -- so the gate that guards
+      # the PUBLIC artefact did not run on every PR.
+      #
+      # It needs no database and no network: the DSNs in the fixture are
+      # MOCKED, and `psycopg` is never imported. pyarrow IS needed,
+      # because the exporter writes Parquet and the tests read it back.
+      #
+      # THE LIVE DRY RUN IS SEPARATE, ON PURPOSE:
+      # scripts/test-export-open-data-live.sh needs the live database,
+      # so it does not belong in CI.
+      #
+      # pyarrow is needed because the exporter writes Parquet, and the
+      # tests read it back. The exporter bootstraps its own virtualenv
+      # for this on the VPS (see export-open-data.py's _require_pg);
+      # in CI the runner's own pip is simpler.
+      - name: Install the export's Python dependencies
+        run: |
+          set -o pipefail
+          python3 -m pip install --quiet --disable-pip-version-check pyarrow
+
+      - name: Test the Open Data export
+        run: |
+          set -o pipefail
+          python3 scripts/test-export-open-data.py
 
   # ─── Job 1: Lint + typecheck ───────────────────────────────────────
   lint:
@@ -2681,40 +2757,21 @@ jobs:
         run: |
           python3 scripts/test-check-reader-text-leaks.py
 
-      # THE OPEN DATA EXPORT'S OWN TESTS.
+      # THE OPEN DATA EXPORT'S OWN TESTS MOVED TO THE `changes` JOB.
       #
-      # The export is what publishes gustale.com/open-data/v1/ -- the
-      # JSON-LD, the Parquet files and the indexed SQLite -- so a leak
-      # in its allowlist is a leak in a PUBLIC artefact. These tests
-      # check both directions: that nothing forbidden is in the
-      # allowlist or in the generated files, and that the things that
-      # must work do work (the JSON-LD parses, the Parquet reads
-      # back, the SQLite opens and its FTS5 index answers a real
-      # search, two runs produce the same checksums).
+      # They used to be here. That was the wrong home: this job is
+      # SKIPPED on a draft pull request and on a docs-only change, so
+      # the gate that guards a PUBLIC artefact -- the export publishes
+      # gustale.com/open-data/v1/, and a leak in its allowlist is a
+      # leak in a public file -- did not run on every PR.
       #
-      # They build a FAKE database rather than using the live one: a
-      # test that needs the live database cannot run in CI, and a test
-      # that cannot run in CI is a test that stops being run. The
-      # fixture is assembled by the same `build_select` the exporter
-      # uses, so a change to the allowlist changes the fixture too.
+      # They now run in the `changes` job, which has no `if:` condition
+      # and cannot be skipped. Search this workflow for
+      # "Test the Open Data export".
       #
       # THE LIVE DRY RUN IS SEPARATE, ON PURPOSE:
       # scripts/test-export-open-data-live.sh needs the live database,
       # so it does not belong in CI.
-      #
-      # pyarrow is needed because the exporter writes Parquet, and the
-      # tests read it back. The exporter bootstraps its own virtualenv
-      # for this on the VPS (see export-open-data.py's _require_pg);
-      # in CI the runner's own pip is simpler.
-      - name: Install the export's Python dependencies
-        run: |
-          set -o pipefail
-          python3 -m pip install --quiet --disable-pip-version-check pyarrow
-
-      - name: Test the Open Data export
-        run: |
-          python3 scripts/test-export-open-data.py
-
       - name: Remove the research keys from the Chongqing pilot's scope note
         run: |
           set -o pipefail
