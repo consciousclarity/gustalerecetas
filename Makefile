@@ -2,7 +2,19 @@
 # Convenience commands for local development.
 # Full guide: docs/DEV_SETUP.md
 
-.PHONY: help dev-up dev-down dev-logs db-migrate db-reset typecheck test build
+.PHONY: help dev-up dev-down dev-logs db-migrate db-reset typecheck test build open-data-test
+
+# ── Open Data v1 ────────────────────────────────────────────────────────────
+#
+# The exporter's unit suite. It needs no database and no network, so it
+# is the one that runs everywhere. The live verification -- which needs
+# a real export -- is run by hand:
+#
+#   bash scripts/test-export-open-data-live.sh <export-dir> "$DSN"
+#
+# See docs/OPEN-DATA-V1.md.
+open-data-test: ## Run the Open Data v1 export test suite
+	python3 scripts/test-export-open-data.py
 
 # ── Dev services (Postgres + MinIO) ────────────────────────────────────────────
 
