@@ -21,12 +21,13 @@
  */
 
 import {
+  type Attribution,
   attribution,
   type Coverage,
   coverage,
   MEDIA_LICENSE_NOTE,
 } from "./attribution.js";
-import { all, ftsQuery, one, scalarText } from "./queries.js";
+import { all, ftsQuery, one, SQL, scalarText } from "./queries.js";
 import type { OpenDataStore } from "./store.js";
 
 /** The default number of search results. */
@@ -92,6 +93,156 @@ function bool(value: unknown): boolean {
   return value === 1 || value === true || value === "1";
 }
 
+/**
+ * An ingredient's quantity, as the export publishes it.
+ *
+ * THE QUANTITY IS TEXT, AND THAT IS THE POINT.
+ *
+ * The export stores a quantity in one text column, and the values in
+ * it are the cook's words:
+ *
+ *     "to taste"              "a coconut's worth"
+ *     "a few torn leaves"     "500"
+ *
+ * Reading that column as a NUMBER erases every one of the words and
+ * leaves only the digits -- so "to taste" became null, and the
+ * reader was told the ingredient had no quantity at all, when the
+ * cook had said exactly how much.
+ *
+ * So the quantity is reported as TEXT, always. A client that wants a
+ * number can parse "500"; a client that wants the cook's words gets
+ * them. What it must not do is lose them.
+ *
+ * The numeric value is ALSO reported, when the text really is a
+ * number, so a client does not have to parse it to know that 500 is
+ * bigger than 4.
+ */
+/**
+ * A beat's YEAR, read from the year column or from its date label.
+ *
+ * THE YEAR IS USUALLY IN THE LABEL, NOT IN THE COLUMN.
+ *
+ * The export's `year_approx` is NULL for the published beats -- the
+ * year lives in the human-readable label ("1926", "late 19th
+ * century"). So a span read from the column alone reports the dish
+ * as UNDATED, and the reader is shown a blank where the history was.
+ *
+ * This is the same rule the site's own diffusion map uses, so the
+ * MCP server and the site agree on what is dated and what is not.
+ *
+ * The LABEL is not trusted blindly: only a plausible YEAR is taken
+ * from it. A label of "19th century" has no year in it, and a label
+ * of "since 1926" is read as 1926. A label that carries no year at
+ * all leaves the beat UNDATED -- and a beat is counted as dated only
+ * when a year was actually found for it.
+ */
+function beatYear(yearApprox: unknown, dateLabel: unknown): number | null {
+  const fromColumn = num(yearApprox);
+  if (fromColumn !== null) return fromColumn;
+
+  const label = text(dateLabel);
+  if (!label) return null;
+
+  // The years in the label, oldest first so the FIRST one is the
+  // earliest -- "1900-1910" is 1900.
+  const matches = label.match(/\b(1[0-9]{3}|20[0-9]{2})\b/g);
+  if (!matches || matches.length === 0) return null;
+
+  const years = matches.map((m) => Number(m)).filter((y) => Number.isFinite(y));
+  if (years.length === 0) return null;
+  return Math.min(...years);
+}
+
+function quantity(value: unknown): {
+  text: string | null;
+  numeric: number | null;
+} {
+  if (value === null || value === undefined) {
+    return { text: null, numeric: null };
+  }
+  const asText = String(value).trim();
+  if (asText === "") {
+    return { text: null, numeric: null };
+  }
+  const asNumber = Number(asText);
+  return {
+    text: asText,
+    numeric: Number.isFinite(asNumber) ? asNumber : null,
+  };
+}
+
+/**
+ * The review statuses that mean a claim has been SETTLED.
+ *
+ * A claim is only settled when its review status is one of these.
+ */
+const SETTLED_REVIEW_STATUSES: ReadonlySet<string> = new Set([
+  "verified",
+  "accepted",
+  "approved",
+  "published",
+  "settled",
+]);
+
+/**
+ * The evidence statuses that mean a claim is NOT settled.
+ *
+ * These are the ones the export uses for work that is still open. A
+ * claim carrying any of them is NOT settled, whatever its review
+ * status says.
+ */
+const UNSETTLED_EVIDENCE_STATUSES: ReadonlySet<string> = new Set([
+  "research_pending",
+  "provisional",
+  "unverified",
+  "pending",
+  "disputed",
+  "rejected",
+]);
+
+/**
+ * Is this claim SETTLED -- established, and safe to present as fact?
+ *
+ * IT FAILS CLOSED. Both conditions must hold:
+ *
+ *   1. the review status is EXPLICITLY one of the settled statuses;
+ *   2. the evidence status is not one of the unsettled ones.
+ *
+ * WHY NOT "NOT UNSETTLED"
+ * -----------------------
+ * The obvious rule is the negative one: a claim is settled unless it
+ * is marked as still being researched. That rule is wrong, and the
+ * live export shows exactly how.
+ *
+ * EVERY one of the 1,317 claims in the published `v_dish_sources` has
+ * `review_status = 'research_pending'` and
+ * `claim_evidence_status = 'provisional'`. A negative rule that only
+ * knew about `research_pending` would see `provisional`, decide it was
+ * fine, and report all 1,317 claims as SETTLED -- which is the exact
+ * opposite of the truth, on every claim, in the shipped data.
+ *
+ * So the rule is positive: only an explicitly settled review status
+ * counts, and ANY unsettled evidence status vetoes it. A claim whose
+ * status is blank, unknown, or a value this code has never seen is
+ * NOT settled -- because a status this code does not recognise is not
+ * a status this code can vouch for.
+ */
+export function isSettledClaim(
+  reviewStatus: string | null | undefined,
+  claimEvidenceStatus: string | null | undefined,
+): boolean {
+  const review = (reviewStatus ?? "").trim().toLowerCase();
+  const evidence = (claimEvidenceStatus ?? "").trim().toLowerCase();
+
+  if (!SETTLED_REVIEW_STATUSES.has(review)) {
+    return false;
+  }
+  if (UNSETTLED_EVIDENCE_STATUSES.has(evidence)) {
+    return false;
+  }
+  return true;
+}
+
 function stringArray(value: unknown): string[] {
   if (Array.isArray(value)) {
     return value.map((v) => String(v));
@@ -113,24 +264,73 @@ function stringArray(value: unknown): string[] {
 
 /** The cuisines of a dish, from the view. */
 function cuisinesOf(store: OpenDataStore, slug: string): string[] {
-  return all(
-    store.db,
-    `SELECT v.cuisine_slug AS slug, v.cuisine_name AS name, v.is_primary AS is_primary
-     FROM v_dish_cuisine v WHERE v.dish_slug = ?
-     ORDER BY v.is_primary DESC, v.cuisine_name`,
-    [slug],
-  ).map((r) => text(r.name) ?? text(r.slug) ?? "");
+  return all(store.db, SQL.get_dish_cuisines.sql, [slug]).map(
+    (r) => text(r.name) ?? text(r.slug) ?? "",
+  );
 }
 
 /** The families of a dish, from the view. */
 function familiesOf(store: OpenDataStore, slug: string): string[] {
-  return all(
-    store.db,
-    `SELECT v.family_slug AS slug, v.family_name AS name, v.is_primary AS is_primary
-     FROM v_dish_family v WHERE v.dish_slug = ?
-     ORDER BY v.is_primary DESC, v.family_name`,
-    [slug],
-  ).map((r) => text(r.name) ?? text(r.slug) ?? "");
+  return all(store.db, SQL.get_dish_families.sql, [slug]).map(
+    (r) => text(r.name) ?? text(r.slug) ?? "",
+  );
+}
+
+/**
+ * Whether a dish has a cuisine that matches, by slug or by name.
+ *
+ * The comparison is case-insensitive, and the slug is compared with
+ * its dashes as dashes -- "noodle-soup" and "Noodle Soup" are the
+ * same thing to a reader, and the export stores the first.
+ */
+function matchesCuisine(
+  store: OpenDataStore,
+  slug: string,
+  wanted: string,
+): boolean {
+  const rows = all(store.db, SQL.search_dishes_cuisine_slugs.sql, [slug]);
+  return rows.some((r) => {
+    const rowSlug = text(r.slug);
+    const rowName = text(r.name);
+    return (
+      (rowSlug !== null && rowSlug.toLowerCase() === wanted) ||
+      (rowName !== null && rowName.toLowerCase() === wanted)
+    );
+  });
+}
+
+/** Whether a dish has a family that matches, by slug or by name. */
+function matchesFamily(
+  store: OpenDataStore,
+  slug: string,
+  wanted: string,
+): boolean {
+  const rows = all(store.db, SQL.search_dishes_family_slugs.sql, [slug]);
+  return rows.some((r) => {
+    const rowSlug = text(r.slug);
+    const rowName = text(r.name);
+    return (
+      (rowSlug !== null && rowSlug.toLowerCase() === wanted) ||
+      (rowName !== null && rowName.toLowerCase() === wanted)
+    );
+  });
+}
+
+/** Whether a dish has a category that matches, by slug or by name. */
+function matchesCategory(
+  store: OpenDataStore,
+  slug: string,
+  wanted: string,
+): boolean {
+  const rows = all(store.db, SQL.search_dishes_categories.sql, [slug]);
+  return rows.some((r) => {
+    const rowSlug = text(r.slug);
+    const rowName = text(r.name);
+    return (
+      (rowSlug !== null && rowSlug.toLowerCase() === wanted) ||
+      (rowName !== null && rowName.toLowerCase() === wanted)
+    );
+  });
 }
 
 /**
@@ -152,6 +352,14 @@ export function searchDishes(
   results: SearchHit[];
   query: string;
   coverage: Coverage;
+  /**
+   * The attribution -- the source, the build and the licences.
+   *
+   * It is on EVERY return path, including the empty one. A search
+   * that found nothing still returns data from Gustale, and the
+   * caller is still owed the licence.
+   */
+  attribution: Attribution;
 } {
   const limit = Math.min(
     Math.max(1, Math.floor(args.limit ?? DEFAULT_LIMIT)),
@@ -167,6 +375,7 @@ export function searchDishes(
         { results: 0 },
         "The query had no searchable term in it. Punctuation and operators are not search terms.",
       ),
+      attribution: attribution(store.buildId),
     };
   }
 
@@ -179,14 +388,7 @@ export function searchDishes(
     // `dish_fts.rowid` is an INTEGER, so joining those matches
     // nothing -- the search returned zero results for every query,
     // including "pho", while the FTS index itself was fine.
-    `SELECT d.slug AS slug, d.canonical_name AS canonical_name,
-            d.short_description AS short_description,
-            bm25(dish_fts) AS rank
-     FROM dish_fts
-     JOIN dishes d ON d.slug = dish_fts.slug
-     WHERE dish_fts MATCH ?
-     ORDER BY rank
-     LIMIT ?`,
+    SQL.search_dishes.sql,
     [match, limit * 10],
   );
 
@@ -202,23 +404,24 @@ export function searchDishes(
     const cuisines = cuisinesOf(store, slug);
     const families = familiesOf(store, slug);
 
-    if (cuisine && !cuisines.some((c) => c.toLowerCase() === cuisine)) {
+    // THE FILTER MATCHES THE SLUG OR THE NAME.
+    //
+    // The tool's own description promises "by its slug or name", and
+    // the promise was not kept: the filter compared against the
+    // cuisine's NAME only, so `cuisine: "noodle-soup"` -- a slug --
+    // matched nothing at all, and a reader was told the export held
+    // no such dish.
+    //
+    // The slug is how the export names things and the name is how a
+    // reader asks for them. Both are honoured.
+    if (cuisine && !matchesCuisine(store, slug, cuisine)) {
       continue;
     }
-    if (family && !families.some((f) => f.toLowerCase() === family)) {
+    if (family && !matchesFamily(store, slug, family)) {
       continue;
     }
-    if (category) {
-      const cats = all(
-        store.db,
-        `SELECT c.slug AS slug, c.name AS name
-         FROM dish_categories dc
-         JOIN dishes d ON d.id = dc.dish_id
-         JOIN categories c ON c.id = dc.category_id
-         WHERE d.slug = ?`,
-        [slug],
-      ).map((r) => (text(r.slug) ?? "").toLowerCase());
-      if (!cats.includes(category)) continue;
+    if (category && !matchesCategory(store, slug, category)) {
+      continue;
     }
 
     results.push({
@@ -242,6 +445,7 @@ export function searchDishes(
         ? "Nothing in the published export matched. The export holds the dishes that have been published, so an unpublished dish is not findable here."
         : "Ranked by BM25 through the FTS5 index, which searches the canonical name, the short and long descriptions and every name the dish goes by -- including endonyms, so 'shakshouka' finds 'shakshuka'.",
     ),
+    attribution: attribution(store.buildId),
   };
 }
 
@@ -255,29 +459,10 @@ export function getDish(
   args: { slug: string },
 ): Record<string, unknown> | null {
   const slug = args.slug.trim();
-  const core = one(
-    store.db,
-    `SELECT d.id AS id, d.slug AS slug, d.canonical_name AS canonical_name,
-            d.short_description AS short_description,
-            d.long_description AS long_description,
-            d.content_type AS content_type,
-            d.origin_geo_id AS origin_geo_id,
-            d.origin_date_earliest AS origin_date_earliest,
-            d.origin_date_latest AS origin_date_latest
-     FROM dishes d WHERE d.slug = ?`,
-    [slug],
-  );
+  const core = one(store.db, SQL.get_dish_core.sql, [slug]);
   if (!core) return null;
 
-  const names = all(
-    store.db,
-    `SELECT n.language AS language, n.script AS script, n.name AS name,
-            n.kind AS kind, n.is_primary AS is_primary, n.source AS source
-     FROM dish_names n JOIN dishes d ON d.id = n.dish_id
-     WHERE d.slug = ?
-     ORDER BY n.is_primary DESC, n.language`,
-    [slug],
-  ).map((r) => ({
+  const names = all(store.db, SQL.get_dish_names.sql, [slug]).map((r) => ({
     language: text(r.language),
     script: text(r.script),
     name: text(r.name),
@@ -286,70 +471,40 @@ export function getDish(
     source: text(r.source),
   }));
 
-  const cuisines = all(
-    store.db,
-    `SELECT v.cuisine_slug AS slug, v.cuisine_name AS name, v.is_primary AS is_primary
-     FROM v_dish_cuisine v WHERE v.dish_slug = ?
-     ORDER BY v.is_primary DESC, v.cuisine_name`,
-    [slug],
-  ).map((r) => ({
-    slug: text(r.slug),
-    name: text(r.name),
-    isPrimary: bool(r.is_primary),
-  }));
+  const cuisines = all(store.db, SQL.get_dish_cuisines.sql, [slug]).map(
+    (r) => ({
+      slug: text(r.slug),
+      name: text(r.name),
+      isPrimary: bool(r.is_primary),
+    }),
+  );
 
-  const families = all(
-    store.db,
-    `SELECT v.family_slug AS slug, v.family_name AS name, v.is_primary AS is_primary
-     FROM v_dish_family v WHERE v.dish_slug = ?
-     ORDER BY v.is_primary DESC, v.family_name`,
-    [slug],
-  ).map((r) => ({
-    slug: text(r.slug),
-    name: text(r.name),
-    isPrimary: bool(r.is_primary),
-  }));
+  const families = all(store.db, SQL.get_dish_families.sql, [slug]).map(
+    (r) => ({
+      slug: text(r.slug),
+      name: text(r.name),
+      isPrimary: bool(r.is_primary),
+    }),
+  );
 
-  const categories = all(
-    store.db,
-    `SELECT c.slug AS slug, c.name AS name, c.kind AS kind, dc.is_primary AS is_primary
-     FROM dish_categories dc
-     JOIN dishes d ON d.id = dc.dish_id
-     JOIN categories c ON c.id = dc.category_id
-     WHERE d.slug = ?
-     ORDER BY dc.is_primary DESC, c.name`,
-    [slug],
-  ).map((r) => ({
-    slug: text(r.slug),
-    name: text(r.name),
-    kind: text(r.kind),
-    isPrimary: bool(r.is_primary),
-  }));
+  const categories = all(store.db, SQL.get_dish_categories.sql, [slug]).map(
+    (r) => ({
+      slug: text(r.slug),
+      name: text(r.name),
+      kind: text(r.kind),
+      isPrimary: bool(r.is_primary),
+    }),
+  );
 
   const ingredientCategories = all(
     store.db,
-    `SELECT ic.slug AS slug, ic.name AS name
-     FROM dish_ingredient_categories dic
-     JOIN dishes d ON d.id = dic.dish_id
-     JOIN ingredient_categories ic ON ic.id = dic.ingredient_category_id
-     WHERE d.slug = ?
-     ORDER BY ic.name`,
+    SQL.get_dish_ingredient_categories.sql,
     [slug],
   ).map((r) => ({ slug: text(r.slug), name: text(r.name) }));
 
-  const placeAssociations = all(
-    store.db,
-    `SELECT pa.relationship_type AS relationship_type, pa.entity_kind AS entity_kind,
-            pa.entity_id AS entity_id, pa.explanation AS explanation,
-            pa.qualifiers AS qualifiers, pa.evidence_status AS evidence_status,
-            pa.dispute_state AS dispute_state, pa.review_state AS review_state,
-            pa.publication_state AS publication_state
-     FROM dish_place_associations pa
-     JOIN dishes d ON d.id = pa.dish_id
-     WHERE d.slug = ?
-     ORDER BY pa.relationship_type`,
-    [slug],
-  ).map((r) => ({
+  const placeAssociations = all(store.db, SQL.get_dish_place_associations.sql, [
+    slug,
+  ]).map((r) => ({
     relationshipType: text(r.relationship_type),
     entityKind: text(r.entity_kind),
     entityId: text(r.entity_id),
@@ -361,61 +516,70 @@ export function getDish(
     publicationState: text(r.publication_state),
   }));
 
-  const ingredients = all(
-    store.db,
-    `SELECT i.canonical_name AS name, i.slug AS ingredient_slug, i.category AS category,
-            i.status AS status, di.quantity AS quantity, di.unit AS unit,
-            di.is_optional AS is_optional, di.preparation_note AS preparation_note
-     FROM dish_ingredients di
-     JOIN dishes d ON d.id = di.dish_id
-     JOIN ingredients i ON i.id = di.ingredient_id
-     WHERE d.slug = ?
-     ORDER BY di.position, i.canonical_name`,
-    [slug],
-  ).map((r) => ({
-    name: text(r.name),
-    slug: text(r.ingredient_slug),
-    category: text(r.category),
-    status: text(r.status),
-    quantity: num(r.quantity),
-    unit: text(r.unit),
-    optional: bool(r.is_optional),
-    preparationNote: text(r.preparation_note),
-  }));
+  const ingredients = all(store.db, SQL.get_dish_ingredients.sql, [slug]).map(
+    (r) => ({
+      name: text(r.name),
+      slug: text(r.ingredient_slug),
+      category: text(r.category),
+      status: text(r.status),
+      quantity: quantity(r.quantity),
+      unit: text(r.unit),
+      optional: bool(r.is_optional),
+      preparationNote: text(r.preparation_note),
+    }),
+  );
 
-  const anatomy = all(
-    store.db,
-    `SELECT a.number AS number, a.component_ref AS component_ref, a.x_pct AS x_pct,
-            a.y_pct AS y_pct, a.label AS label, a.what_it_does AS what_it_does,
-            a.review_state AS review_state
-     FROM dish_anatomy_parts a
-     JOIN dishes d ON d.id = a.dish_id
-     WHERE d.slug = ?
-     ORDER BY a.number`,
-    [slug],
-  ).map((r) => ({
-    number: num(r.number),
-    componentRef: text(r.component_ref),
-    xPct: num(r.x_pct),
-    yPct: num(r.y_pct),
+  // The practice notes: how the dish is actually made at the table.
+  //
+  // The live table is EMPTY, so this comes back empty for every
+  // published dish today. It is still queried, so that a client can
+  // tell "there are no practice notes" from "practice notes were not
+  // looked at".
+  const practiceNotes = all(store.db, SQL.get_dish_practice_notes.sql, [
+    slug,
+  ]).map((r) => ({
+    id: text(r.id),
+    kind: text(r.kind),
+    sequence: num(r.sequence),
+    dimension: text(r.dimension),
     label: text(r.label),
-    whatItDoes: text(r.what_it_does),
-    reviewState: text(r.review_state),
+    labelLocal: text(r.label_local),
+    whatChanges: text(r.what_changes),
+    howAchieved: text(r.how_achieved),
+    whatIsPerceived: text(r.what_is_perceived),
+    sensoryText: text(r.sensory_text),
+    instructionText: text(r.instruction_text),
+    questionText: text(r.question_text),
+    answerText: text(r.answer_text),
+    country: text(r.country),
+    region: text(r.region),
+    contextKind: text(r.context_kind),
+    difference: text(r.difference),
+    studyKind: text(r.study_kind),
+    studyPayload: stringArray(r.study_payload),
+    mediaId: text(r.media_id),
+    scopeCaption: text(r.scope_caption),
+    altText: text(r.alt_text),
+    sourceId: text(r.source_id),
+    locator: text(r.locator),
+    scopeNote: text(r.scope_note),
   }));
 
-  const cultureItems = all(
-    store.db,
-    `SELECT c.kind AS kind, c.place_label AS place_label, c.period_label AS period_label,
-            c.label AS label, c.scope_note AS scope_note, c.evidence_kind AS evidence_kind,
-            c.confidence AS confidence, c.source_id AS source_id,
-            c.source_locator AS source_locator, c.source_language AS source_language,
-            c.attributed_to AS attributed_to
-     FROM dish_culture_items c
-     JOIN dishes d ON d.id = c.dish_id
-     WHERE d.slug = ?
-     ORDER BY c.kind`,
-    [slug],
-  ).map((r) => ({
+  const anatomy = all(store.db, SQL.get_dish_anatomy_parts.sql, [slug]).map(
+    (r) => ({
+      number: num(r.number),
+      componentRef: text(r.component_ref),
+      xPct: num(r.x_pct),
+      yPct: num(r.y_pct),
+      label: text(r.label),
+      whatItDoes: text(r.what_it_does),
+      reviewState: text(r.review_state),
+    }),
+  );
+
+  const cultureItems = all(store.db, SQL.get_dish_culture_items.sql, [
+    slug,
+  ]).map((r) => ({
     kind: text(r.kind),
     placeLabel: text(r.place_label),
     periodLabel: text(r.period_label),
@@ -429,18 +593,7 @@ export function getDish(
     attributedTo: text(r.attributed_to),
   }));
 
-  const venues = all(
-    store.db,
-    `SELECT v.name AS name, v.name_gloss AS name_gloss, v.place_label AS place_label,
-            v.role AS role, v.years_label AS years_label, v.status AS status,
-            v.confidence AS confidence, v.source_id AS source_id,
-            v.source_locator AS source_locator
-     FROM dish_venues v
-     JOIN dishes d ON d.id = v.dish_id
-     WHERE d.slug = ?
-     ORDER BY v.name`,
-    [slug],
-  ).map((r) => ({
+  const venues = all(store.db, SQL.get_dish_venues.sql, [slug]).map((r) => ({
     name: text(r.name),
     nameGloss: text(r.name_gloss),
     placeLabel: text(r.place_label),
@@ -452,50 +605,31 @@ export function getDish(
     sourceLocator: text(r.source_locator),
   }));
 
-  const beats = all(
-    store.db,
-    `SELECT b.id AS id, b.sequence AS sequence, b.place_name AS place_name,
-            b.lat AS lat, b.lng AS lng, b.year_approx AS year_approx,
-            b.label AS label, b.date_label AS date_label,
-            b.date_precision AS date_precision, b.evidence_kind AS evidence_kind,
-            b.confidence AS confidence, b.source_id AS source_id, b.locator AS locator,
-            b.title AS title, b.authors AS authors, b.place_role AS place_role,
-            b.scope_note AS scope_note
-     FROM dish_journey_beats b
-     JOIN dishes d ON d.id = b.dish_id
-     WHERE d.slug = ?
-     ORDER BY b.sequence`,
-    [slug],
-  ).map((r) => ({
-    id: text(r.id),
-    sequence: num(r.sequence),
-    placeName: text(r.place_name),
-    lat: num(r.lat),
-    lng: num(r.lng),
-    yearApprox: num(r.year_approx),
-    label: text(r.label),
-    dateLabel: text(r.date_label),
-    datePrecision: text(r.date_precision),
-    evidenceKind: text(r.evidence_kind),
-    confidence: text(r.confidence),
-    sourceId: text(r.source_id),
-    locator: text(r.locator),
-    title: text(r.title),
-    authors: text(r.authors),
-    placeRole: text(r.place_role),
-    scopeNote: text(r.scope_note),
-  }));
+  const beats = all(store.db, SQL.get_dish_journey_beats.sql, [slug]).map(
+    (r) => ({
+      id: text(r.id),
+      sequence: num(r.sequence),
+      placeName: text(r.place_name),
+      lat: num(r.lat),
+      lng: num(r.lng),
+      yearApprox: num(r.year_approx),
+      label: text(r.label),
+      dateLabel: text(r.date_label),
+      datePrecision: text(r.date_precision),
+      evidenceKind: text(r.evidence_kind),
+      confidence: text(r.confidence),
+      sourceId: text(r.source_id),
+      locator: text(r.locator),
+      title: text(r.title),
+      authors: text(r.authors),
+      placeRole: text(r.place_role),
+      scopeNote: text(r.scope_note),
+    }),
+  );
 
-  const movements = all(
-    store.db,
-    `SELECT m.id AS id, m.from_beat_id AS from_beat_id, m.to_beat_id AS to_beat_id,
-            m.label AS label, m.confidence AS confidence, m.source_id AS source_id
-     FROM dish_journey_movements m
-     JOIN dishes d ON d.id = m.dish_id
-     WHERE d.slug = ?
-     ORDER BY m.id`,
-    [slug],
-  ).map((r) => ({
+  const movements = all(store.db, SQL.get_dish_journey_movements.sql, [
+    slug,
+  ]).map((r) => ({
     id: text(r.id),
     fromBeatId: text(r.from_beat_id),
     toBeatId: text(r.to_beat_id),
@@ -505,28 +639,13 @@ export function getDish(
   }));
 
   // THE MEDIA, with each image's own licence.
-  const media = all(
-    store.db,
-    `SELECT v.media_path AS media_path, v.license AS license,
-            v.normalized_license AS normalized_license, v.credit AS credit,
-            v.alt_text AS alt_text, v.width AS width, v.height AS height,
-            v.mime_type AS mime_type
-     FROM v_dish_media v WHERE v.dish_slug = ?`,
-    [slug],
-  );
+  const media = all(store.db, SQL.get_dish_media.sql, [slug]);
 
   // The AI flag is not in the view, so it comes from the media table.
   const aiFlags = new Map<string, { ai: boolean; rights: string | null }>();
-  for (const row of all(
-    store.db,
-    `SELECT m.media_path AS media_path, m.is_ai_illustration AS is_ai_illustration,
-            m.rights_statement AS rights_statement
-     FROM media_attachments ma
-     JOIN dishes d ON d.id = ma.dish_id
-     JOIN media m ON m.id = ma.media_id
-     WHERE d.slug = ?`,
-    [slug],
-  )) {
+  for (const row of all(store.db, SQL.get_dish_media_ai_statements.sql, [
+    slug,
+  ])) {
     aiFlags.set(text(row.media_path) ?? "", {
       ai: bool(row.is_ai_illustration),
       rights: text(row.rights_statement),
@@ -563,6 +682,7 @@ export function getDish(
     anatomyParts: anatomy.length,
     cultureItems: cultureItems.length,
     venues: venues.length,
+    practiceNotes: practiceNotes.length,
     journeyBeats: beats.length,
     journeyMovements: movements.length,
     media: images.length,
@@ -587,6 +707,7 @@ export function getDish(
     anatomyParts: anatomy,
     cultureItems,
     venues,
+    practiceNotes,
     journeyBeats: beats,
     journeyMovements: movements,
     media: images,
@@ -618,22 +739,16 @@ export function getLineage(
   );
   if (!dish) return null;
 
-  const lineage = all(
-    store.db,
-    `SELECT v.lineage_slug AS lineage_slug, v.lineage_name AS lineage_name,
-            v.role AS role, v.explanation AS explanation,
-            v.changed_elements AS changed_elements, v.confidence_level AS confidence_level
-     FROM v_dish_lineage v WHERE v.dish_slug = ?
-     ORDER BY v.lineage_name`,
-    [slug],
-  ).map((r) => ({
-    lineageSlug: text(r.lineage_slug),
-    lineageName: text(r.lineage_name),
-    role: text(r.role),
-    explanation: text(r.explanation),
-    changedElements: stringArray(r.changed_elements),
-    confidenceLevel: text(r.confidence_level),
-  }));
+  const lineage = all(store.db, SQL.get_lineage_entries.sql, [slug]).map(
+    (r) => ({
+      lineageSlug: text(r.lineage_slug),
+      lineageName: text(r.lineage_name),
+      role: text(r.role),
+      explanation: text(r.explanation),
+      changedElements: stringArray(r.changed_elements),
+      confidenceLevel: text(r.confidence_level),
+    }),
+  );
 
   const dishId = scalarText(
     store.db,
@@ -641,15 +756,17 @@ export function getLineage(
     [slug],
   );
 
-  const relations = all(
-    store.db,
-    `SELECT r.from_dish_id AS from_dish_id, r.to_dish_id AS to_dish_id,
-            r.relation_type AS relation_type, r.is_symmetric AS is_symmetric,
-            r.strength AS strength, r.status AS status
-     FROM dish_relations r
-     WHERE r.from_dish_id = ? OR r.to_dish_id = ?`,
-    [dishId, dishId],
-  ).map((r) => {
+  // THE RELATIONS IN BOTH DIRECTIONS.
+  //
+  // The old code ran the COMPARISON's relation query with the dish's
+  // own id twice. That query asks for a PAIR -- "the relation from
+  // A to B, or the relation from B to A" -- and a dish is not its
+  // own other side, so it matched NOTHING. The lineage reported no
+  // relations at all, for a dish that has one.
+  const relations = all(store.db, SQL.get_lineage_relations_both.sql, [
+    dishId,
+    dishId,
+  ]).map((r) => {
     const from = text(r.from_dish_id);
     const to = text(r.to_dish_id);
     const otherId = from === dishId ? to : from;
@@ -670,44 +787,27 @@ export function getLineage(
     };
   });
 
-  const beats = all(
-    store.db,
-    `SELECT b.id AS id, b.sequence AS sequence, b.place_name AS place_name,
-            b.lat AS lat, b.lng AS lng, b.year_approx AS year_approx,
-            b.label AS label, b.date_label AS date_label,
-            b.date_precision AS date_precision, b.evidence_kind AS evidence_kind,
-            b.confidence AS confidence, b.source_id AS source_id, b.locator AS locator
-     FROM dish_journey_beats b
-     JOIN dishes d ON d.id = b.dish_id
-     WHERE d.slug = ?
-     ORDER BY b.sequence`,
-    [slug],
-  ).map((r) => ({
-    id: text(r.id),
-    sequence: num(r.sequence),
-    placeName: text(r.place_name),
-    lat: num(r.lat),
-    lng: num(r.lng),
-    yearApprox: num(r.year_approx),
-    label: text(r.label),
-    dateLabel: text(r.date_label),
-    datePrecision: text(r.date_precision),
-    evidenceKind: text(r.evidence_kind),
-    confidence: text(r.confidence),
-    sourceId: text(r.source_id),
-    locator: text(r.locator),
-  }));
+  const beats = all(store.db, SQL.get_lineage_journey_beats.sql, [slug]).map(
+    (r) => ({
+      id: text(r.id),
+      sequence: num(r.sequence),
+      placeName: text(r.place_name),
+      lat: num(r.lat),
+      lng: num(r.lng),
+      yearApprox: num(r.year_approx),
+      label: text(r.label),
+      dateLabel: text(r.date_label),
+      datePrecision: text(r.date_precision),
+      evidenceKind: text(r.evidence_kind),
+      confidence: text(r.confidence),
+      sourceId: text(r.source_id),
+      locator: text(r.locator),
+    }),
+  );
 
-  const movements = all(
-    store.db,
-    `SELECT m.id AS id, m.from_beat_id AS from_beat_id, m.to_beat_id AS to_beat_id,
-            m.label AS label, m.confidence AS confidence, m.source_id AS source_id
-     FROM dish_journey_movements m
-     JOIN dishes d ON d.id = m.dish_id
-     WHERE d.slug = ?
-     ORDER BY m.id`,
-    [slug],
-  ).map((r) => ({
+  const movements = all(store.db, SQL.get_dish_journey_movements.sql, [
+    slug,
+  ]).map((r) => ({
     id: text(r.id),
     fromBeatId: text(r.from_beat_id),
     toBeatId: text(r.to_beat_id),
@@ -799,15 +899,7 @@ export function compareDishes(
 
   // ---- the lineage, per side ------------------------------------------
   const lineageRows = (slug: string) =>
-    all(
-      store.db,
-      `SELECT v.lineage_slug AS lineage_slug, v.lineage_name AS lineage_name,
-              v.role AS role, v.explanation AS explanation,
-              v.changed_elements AS changed_elements,
-              v.confidence_level AS confidence_level
-       FROM v_dish_lineage v WHERE v.dish_slug = ?`,
-      [slug],
-    ).map((r) => ({
+    all(store.db, SQL.get_lineage_entries.sql, [slug]).map((r) => ({
       lineageSlug: text(r.lineage_slug),
       lineageName: text(r.lineage_name),
       role: text(r.role),
@@ -855,16 +947,12 @@ export function compareDishes(
   }
 
   // ---- the relations ---------------------------------------------------
-  const relationRows = all(
-    store.db,
-    `SELECT r.from_dish_id AS from_dish_id, r.to_dish_id AS to_dish_id,
-            r.relation_type AS relation_type, r.is_symmetric AS is_symmetric,
-            r.strength AS strength, r.status AS status
-     FROM dish_relations r
-     WHERE (r.from_dish_id = ? AND r.to_dish_id = ?)
-        OR (r.from_dish_id = ? AND r.to_dish_id = ?)`,
-    [idA, idB, idB, idA],
-  );
+  const relationRows = all(store.db, SQL.compare_relations.sql, [
+    idA,
+    idB,
+    idB,
+    idA,
+  ]);
 
   const relations = relationRows.map((r) => {
     const from = text(r.from_dish_id);
@@ -890,40 +978,20 @@ export function compareDishes(
 
   // ---- the ingredients, owner-labelled --------------------------------
   const ingredientCategories = (slug: string) =>
-    all(
-      store.db,
-      `SELECT ic.slug AS slug, ic.name AS name
-       FROM dish_ingredient_categories dic
-       JOIN dishes d ON d.id = dic.dish_id
-       JOIN ingredient_categories ic ON ic.id = dic.ingredient_category_id
-       WHERE d.slug = ?
-       ORDER BY ic.name`,
-      [slug],
-    ).map((r) => ({
-      slug: text(r.slug),
-      name: text(r.name) ?? text(r.slug) ?? "",
-    }));
+    all(store.db, SQL.compare_ingredient_categories_for_dish.sql, [slug]).map(
+      (r) => ({
+        slug: text(r.slug),
+        name: text(r.name) ?? text(r.slug) ?? "",
+      }),
+    );
 
   const ingA = ingredientCategories(slugA);
   const ingB = ingredientCategories(slugB);
   const namesA = new Set(ingA.map((i) => i.slug));
   const namesB = new Set(ingB.map((i) => i.slug));
 
-  const sharedIngredients = ingA.filter((i) => namesB.has(i.slug));
-  const onlyA = ingA.filter((i) => !namesB.has(i.slug));
-  const onlyB = ingB.filter((i) => !namesA.has(i.slug));
-
   const categoriesOf = (slug: string) =>
-    all(
-      store.db,
-      `SELECT c.slug AS slug, c.name AS name
-       FROM dish_categories dc
-       JOIN dishes d ON d.id = dc.dish_id
-       JOIN categories c ON c.id = dc.category_id
-       WHERE d.slug = ?
-       ORDER BY c.name`,
-      [slug],
-    ).map((r) => ({
+    all(store.db, SQL.compare_categories_for_dish.sql, [slug]).map((r) => ({
       slug: text(r.slug),
       name: text(r.name) ?? text(r.slug) ?? "",
     }));
@@ -933,6 +1001,56 @@ export function compareDishes(
   const catNamesA = new Set(catA.map((c) => c.slug));
   const catNamesB = new Set(catB.map((c) => c.slug));
 
+  // ---- the INGREDIENTS, and not only the categories -------------------
+  //
+  // The categories are a summary -- "meat", "noodle" -- and the
+  // ingredients are the thing itself -- "beef", "rice noodles".
+  //
+  // A comparison that reported only the categories would tell a
+  // reader that two dishes share "meat" and never say they share
+  // beef. And it would report a dish of beef and a dish of pork as
+  // DIFFERENT, when the whole question was whether they are the
+  // same.
+  //
+  // So the ingredients are compared too, by their canonical name, and
+  // the categories stay where they are -- alongside, not instead.
+  const ingredientsOf = (slug: string) =>
+    all(store.db, SQL.compare_ingredients.sql, [slug]).map((r) => ({
+      name: text(r.name) ?? text(r.slug) ?? "",
+      slug: text(r.slug),
+      category: text(r.category),
+    }));
+
+  const ingredientsA = ingredientsOf(slugA);
+  const ingredientsB = ingredientsOf(slugB);
+
+  const ingredientNamesA = new Set(
+    ingredientsA.map((i) => i.name.toLowerCase()),
+  );
+  const ingredientNamesB = new Set(
+    ingredientsB.map((i) => i.name.toLowerCase()),
+  );
+
+  const ingredientComparison = {
+    shared: ingredientsA.filter((i) =>
+      ingredientNamesB.has(i.name.toLowerCase()),
+    ),
+    onlyA: ingredientsA.filter(
+      (i) => !ingredientNamesB.has(i.name.toLowerCase()),
+    ),
+    onlyB: ingredientsB.filter(
+      (i) => !ingredientNamesA.has(i.name.toLowerCase()),
+    ),
+  };
+
+  // ---- the evidence on each side --------------------------------------
+  //
+  // A comparison of two dishes says nothing about how WELL EVIDENCED
+  // each side is. The citation count is the honest answer: it is a
+  // count, not a quality score, and it is labelled as such.
+  const citationCount = (slug: string) =>
+    num(scalarText(store.db, SQL.compare_citation_counts.sql, [slug])) ?? 0;
+
   // ---- the cuisines and families --------------------------------------
   const cuisinesA = cuisinesOf(store, slugA);
   const cuisinesB = cuisinesOf(store, slugB);
@@ -941,16 +1059,9 @@ export function compareDishes(
 
   // ---- the chronological span -----------------------------------------
   const span = (slug: string) => {
-    const beats = all(
-      store.db,
-      `SELECT b.year_approx AS year_approx, b.date_label AS date_label
-       FROM dish_journey_beats b
-       JOIN dishes d ON d.id = b.dish_id
-       WHERE d.slug = ?`,
-      [slug],
-    );
+    const beats = all(store.db, SQL.compare_span_beat_years.sql, [slug]);
     const years = beats
-      .map((b) => num(b.year_approx))
+      .map((b) => beatYear(b.year_approx, b.date_label))
       .filter((y): y is number => y !== null);
     return {
       earliest: years.length > 0 ? Math.min(...years) : null,
@@ -1003,7 +1114,12 @@ export function compareDishes(
       families: familiesA,
       categories: catA,
       ingredientCategories: ingA,
+      ingredients: ingredientsA,
       chronologicalSpan: spanA,
+      evidence: {
+        citationCount: citationCount(slugA),
+        note: "The number of CITATIONS in the published export for this dish. It is a count, not a quality score -- it says how much is cited, not how good the citing is.",
+      },
     },
     b: {
       slug: slugB,
@@ -1012,7 +1128,12 @@ export function compareDishes(
       families: familiesB,
       categories: catB,
       ingredientCategories: ingB,
+      ingredients: ingredientsB,
       chronologicalSpan: spanB,
+      evidence: {
+        citationCount: citationCount(slugB),
+        note: "The number of CITATIONS in the published export for this dish. It is a count, not a quality score -- it says how much is cited, not how good the citing is.",
+      },
     },
     verdict: {
       kind,
@@ -1023,9 +1144,29 @@ export function compareDishes(
       relations,
     },
     ingredients: {
-      shared: sharedIngredients,
-      onlyA,
-      onlyB,
+      // THE REAL INGREDIENTS.
+      //
+      // These are the ingredient rows -- beef, rice noodles -- and not
+      // the categories. The categories are reported separately, under
+      // `ingredientCategories`, because they are a summary of the
+      // ingredients and not a substitute for them.
+      shared: ingredientComparison.shared,
+      onlyA: ingredientComparison.onlyA,
+      onlyB: ingredientComparison.onlyB,
+      note: "The INGREDIENT rows themselves, compared by canonical name. The ingredient CATEGORIES are reported separately -- they are a summary, not a substitute: two dishes can share the category 'meat' and share no meat at all.",
+    },
+    ingredientCategories: {
+      // THE INGREDIENT CATEGORIES -- and not the dish categories.
+      //
+      // The two are different things: "soups" says what KIND of dish
+      // this is, and "meat" says what KIND of ingredient it uses. The
+      // old code copied the dish categories into this key, so the
+      // comparison reported "soups" where it should have reported
+      // "meat" -- and the summary of the ingredients was really a
+      // summary of the dish.
+      shared: ingA.filter((c) => namesB.has(c.slug)),
+      onlyA: ingA.filter((c) => !namesB.has(c.slug)),
+      onlyB: ingB.filter((c) => !namesA.has(c.slug)),
     },
     categories: {
       shared: catA.filter((c) => catNamesB.has(c.slug)),
@@ -1063,64 +1204,29 @@ export function getSourcesForDish(
   );
   if (!dish) return null;
 
-  const viewRows = all(
-    store.db,
-    `SELECT v.statement_id AS statement_id, v.review_status AS review_status,
-            v.claim_evidence_status AS claim_evidence_status, v.claim_text AS claim_text,
-            v.source_id AS source_id, v.source_title AS source_title,
-            v.source_authors AS source_authors, v.source_year AS source_year,
-            v.source_publisher AS source_publisher, v.source_url AS source_url,
-            v.source_doi AS source_doi, v.source_type AS source_type,
-            v.stance AS stance, v.locator AS locator, v.excerpt AS excerpt
-     FROM v_dish_sources v WHERE v.dish_slug = ?`,
-    [slug],
+  const viewRows = all(store.db, SQL.get_sources_view.sql, [slug]);
+
+  const citations = all(store.db, SQL.get_sources_citations.sql, [slug]).map(
+    (r) => ({
+      claimText: text(r.claim_text),
+      location: text(r.location),
+      source: {
+        title: text(r.source_title),
+        authors: text(r.source_authors),
+        year: num(r.source_year),
+        publisher: text(r.source_publisher),
+        url: text(r.source_url),
+        doi: text(r.source_doi),
+        type: text(r.source_type),
+        reliability: text(r.reliability),
+        sourceClass: text(r.source_class),
+      },
+    }),
   );
 
-  const citations = all(
-    store.db,
-    `SELECT c.claim_text AS claim_text, c.location AS location,
-            s.title AS source_title, s.authors AS source_authors, s.year AS source_year,
-            s.publisher AS source_publisher, s.url AS source_url, s.doi AS source_doi,
-            s.source_type AS source_type, s.reliability AS reliability,
-            s.source_class AS source_class
-     FROM citations c
-     JOIN dishes d ON d.id = c.dish_id
-     LEFT JOIN sources s ON s.id = c.source_id
-     WHERE d.slug = ?`,
-    [slug],
-  ).map((r) => ({
-    claimText: text(r.claim_text),
-    location: text(r.location),
-    source: {
-      title: text(r.source_title),
-      authors: text(r.source_authors),
-      year: num(r.source_year),
-      publisher: text(r.source_publisher),
-      url: text(r.source_url),
-      doi: text(r.source_doi),
-      type: text(r.source_type),
-      reliability: text(r.reliability),
-      sourceClass: text(r.source_class),
-    },
-  }));
-
-  const beatSources = all(
-    store.db,
-    `SELECT b.sequence AS sequence, b.place_name AS place_name,
-            b.date_label AS date_label, b.date_precision AS date_precision,
-            b.year_approx AS year_approx, b.evidence_kind AS evidence_kind,
-            b.locator AS locator, b.source_id AS source_id,
-            s.title AS source_title, s.authors AS source_authors, s.year AS source_year,
-            s.publisher AS source_publisher, s.url AS source_url, s.doi AS source_doi,
-            s.source_type AS source_type, s.reliability AS reliability,
-            s.source_class AS source_class
-     FROM dish_journey_beats b
-     JOIN dishes d ON d.id = b.dish_id
-     LEFT JOIN sources s ON s.id = b.source_id
-     WHERE d.slug = ?
-     ORDER BY b.sequence`,
-    [slug],
-  ).map((r) => ({
+  const beatSources = all(store.db, SQL.get_sources_beat_sources.sql, [
+    slug,
+  ]).map((r) => ({
     sequence: num(r.sequence),
     placeName: text(r.place_name),
     dateLabel: text(r.date_label),
@@ -1169,19 +1275,11 @@ export function getSourcesForDish(
       },
     };
 
-    const review = (entry.reviewStatus ?? "").toLowerCase();
-    const evidence = (entry.claimEvidenceStatus ?? "").toLowerCase();
-    const isSettled =
-      review === "" ||
-      review === "verified" ||
-      review === "accepted" ||
-      review === "published" ||
-      (evidence !== "research_pending" &&
-        evidence !== "unverified" &&
-        evidence !== "pending");
-
-    if (isSettled) settled.push(entry);
-    else unverified.push(entry);
+    if (isSettledClaim(entry.reviewStatus, entry.claimEvidenceStatus)) {
+      settled.push(entry);
+    } else {
+      unverified.push(entry);
+    }
   }
 
   return {
@@ -1249,15 +1347,7 @@ export function getSourcingDifficulty(
 
   const ingredients = all(
     store.db,
-    `SELECT i.canonical_name AS name, i.slug AS ingredient_slug, i.category AS category,
-            i.status AS status, i.ubiquitous AS ubiquitous,
-            i.origin_geo_id AS origin_geo_id, di.quantity AS quantity, di.unit AS unit,
-            di.is_optional AS is_optional
-     FROM dish_ingredients di
-     JOIN dishes d ON d.id = di.dish_id
-     JOIN ingredients i ON i.id = di.ingredient_id
-     WHERE d.slug = ?
-     ORDER BY di.position`,
+    SQL.get_sourcing_difficulty_ingredient_rows.sql,
     [slug],
   ).map((r) => ({
     name: text(r.name),
@@ -1266,16 +1356,13 @@ export function getSourcingDifficulty(
     status: text(r.status),
     ubiquitous: bool(r.ubiquitous),
     originGeoId: text(r.origin_geo_id),
-    quantity: num(r.quantity),
+    quantity: quantity(r.quantity),
     unit: text(r.unit),
     optional: bool(r.is_optional),
   }));
 
   // The availability rows the engine would need, and their count.
-  const availabilityTable = scalarText(
-    store.db,
-    `SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'ingredient_availability'`,
-  );
+  const availabilityTable = scalarText(store.db, SQL.table_exists.sql);
 
   const categories = new Set(
     ingredients.map((i) => i.category).filter((c): c is string => !!c),

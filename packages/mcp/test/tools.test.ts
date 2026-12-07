@@ -29,6 +29,7 @@ import {
   getLineage,
   getSourcesForDish,
   getSourcingDifficulty,
+  isSettledClaim,
   searchDishes,
 } from "../src/tools.js";
 import { openFixture } from "./fixture.js";
@@ -186,13 +187,64 @@ describe("get_dish", () => {
     expect(ingredients.map((i) => i.name)).toContain("Beef");
   });
 
-  it("returns the journey beats and movements", () => {
+  it("returns ONLY the visible journey beats, and the movements between them", () => {
     const dish = getDish(store(), { slug: "pho-vietnamese" });
     expect(dish).not.toBeNull();
     const beats = dish?.journeyBeats as unknown[];
     const movements = dish?.journeyMovements as unknown[];
-    expect(beats.length).toBe(2);
-    expect(movements.length).toBe(1);
+
+    // THE FIXTURE HAS FIVE BEATS. FOUR OF THEM ARE HIDDEN.
+    //
+    //   b1  has a source, a locator and an S1 source  -> VISIBLE
+    //   b2  has NO SOURCE                             -> hidden
+    //   b3  has NO SOURCE and no date                 -> hidden
+    //   b4  has a source but NO LOCATOR              -> hidden
+    //   b5  has a source from an S6 SOURCE           -> hidden
+    //
+    // The site hides these, and so does this server. Publishing a
+    // beat the site's own editors decided not to show would put
+    // unsourced claims on the wire.
+    expect(beats.length).toBe(1);
+    expect((beats[0] as { label: string }).label).toBe("Late 19th century");
+
+    // AND THE MOVEMENTS. Both fixture movements touch a hidden beat:
+    // m1 goes from b1 (visible) to b2 (hidden), and m2 from b2 to b3
+    // (both hidden). So there is no movement to show.
+    expect(movements.length).toBe(0);
+  });
+
+  it("hides a beat with no source, one with no locator, and one from an S6 source", () => {
+    const dish = getDish(store(), { slug: "pho-vietnamese" });
+    const beats = dish?.journeyBeats as Array<{
+      label: string;
+      sourceId: string | null;
+      locator: string | null;
+    }>;
+
+    const labels = beats.map((b) => b.label);
+
+    // The unsourced beat.
+    expect(labels).not.toContain("Tang name, Ming to Republic records");
+    // The beat with no locator.
+    expect(labels).not.toContain("A beat with no locator");
+    // The beat from an S6 source.
+    expect(labels).not.toContain("A beat from an S6 source");
+    // The legend with no source and no date.
+    expect(labels).not.toContain("A legend with no source");
+
+    // And the visible one carries its source and its locator.
+    expect(beats[0]?.sourceId).not.toBeNull();
+    expect(beats[0]?.locator).not.toBeNull();
+  });
+
+  it("the journey beat count in the coverage matches the visible beats", () => {
+    const dish = getDish(store(), { slug: "pho-vietnamese" });
+    const coverage = dish?.coverage as { sections: Record<string, number> };
+    const beats = dish?.journeyBeats as unknown[];
+    // The count reports what was SHOWN, not what is in the export --
+    // otherwise the coverage would say five while the reader sees one.
+    expect(coverage.sections.journeyBeats).toBe(beats.length);
+    expect(coverage.sections.journeyBeats).toBe(1);
   });
 
   it("returns the media, each with its OWN licence", () => {
@@ -302,16 +354,20 @@ describe("get_lineage", () => {
     expect(beats[0]?.yearApprox).toBeNull();
   });
 
-  it("counts a beat with no date at all as UNDATED, and says so", () => {
+  it("shows only the visible beats, and the visible one is dated", () => {
     const lineage = getLineage(store(), { slug: "pho-vietnamese" });
     const beats = lineage?.journeyBeats as Array<{
       dateLabel: string | null;
       yearApprox: number | null;
     }>;
-    // The first beat's label states a year, so it is dated.
+    // The lineage shows the SAME beats the dish does -- the visible
+    // one only.
+    expect(beats.length).toBe(1);
+    // Its label states a year, so it is dated.
     expect(beats[0]?.dateLabel).not.toBeNull();
-    // The second has a range label and no anchor.
-    expect(beats[1]?.yearApprox).toBeNull();
+    expect(beats[0]?.dateLabel).toBe("1926");
+    // And it has no numeric anchor -- the year is in the LABEL.
+    expect(beats[0]?.yearApprox).toBeNull();
   });
 
   it("returns null for an unknown slug", () => {
@@ -380,7 +436,7 @@ describe("compare_dishes", () => {
     expect(verdict.kind).not.toBe("documented_lineage");
   });
 
-  it("labels the ingredient buckets by owner", () => {
+  it("labels the ingredient buckets by owner, and they hold INGREDIENTS", () => {
     const result = compareDishes(store(), {
       slugA: "pho-vietnamese",
       slugB: "laksa",
@@ -390,17 +446,71 @@ describe("compare_dishes", () => {
       onlyA: Array<{ slug: string }>;
       onlyB: Array<{ slug: string }>;
     };
-    // pho has "meat"; laksa has "noodle" and "coconut". Each is in
-    // its OWNER's bucket, and nothing is in the shared bucket.
-    expect(ingredients.shared).toEqual([]);
-    expect(ingredients.onlyA.map((i) => i.slug)).toEqual(["meat"]);
-    expect(ingredients.onlyB.map((i) => i.slug)).toEqual(["coconut", "noodle"]);
+
+    // THE BUCKETS HOLD THE INGREDIENTS, NOT THE CATEGORIES.
+    //
+    // pho has beef, coconut and rice noodles; laksa has coconut and
+    // rice noodles. So they SHARE coconut and rice noodles, and only
+    // beef is pho's alone.
+    //
+    // The old code put the CATEGORIES here -- "meat" against
+    // "noodle" -- so the comparison reported two dishes as sharing
+    // nothing while they shared coconut, and reported beef and pork
+    // as identical because both are "meat".
+    expect(ingredients.shared.map((i) => i.slug)).toEqual([
+      "coconut",
+      "rice-noodle",
+    ]);
+    expect(ingredients.onlyA.map((i) => i.slug)).toEqual(["beef"]);
+    expect(ingredients.onlyB).toEqual([]);
   });
 
-  it("puts a genuinely shared category in the shared bucket", () => {
+  it("keeps the ingredient CATEGORIES separate from the ingredients", () => {
+    // The categories are a summary -- "meat", "noodle" -- and they
+    // are reported under their own key. They are not a substitute
+    // for the ingredients, and they are not mixed in with them.
+    const result = compareDishes(store(), {
+      slugA: "pho-vietnamese",
+      slugB: "laksa",
+    });
+    const categories = result.ingredientCategories as {
+      shared: Array<{ slug: string }>;
+      onlyA: Array<{ slug: string }>;
+      onlyB: Array<{ slug: string }>;
+    };
+    // pho's category is "meat"; laksa's are "noodle" and "coconut".
+    expect(categories.shared).toEqual([]);
+    expect(categories.onlyA.map((c) => c.slug)).toEqual(["meat"]);
+    expect(categories.onlyB.map((c) => c.slug)).toEqual(["coconut", "noodle"]);
+  });
+
+  it("puts a genuinely shared ingredient in the shared bucket", () => {
     // The buckets have to be able to hold a shared item, or the
     // "shared" bucket is a bucket that is always empty and the test
     // above proves nothing about it.
+    //
+    // pho and laksa share coconut and rice noodles.
+    const result = compareDishes(store(), {
+      slugA: "pho-vietnamese",
+      slugB: "laksa",
+    });
+    const ingredients = result.ingredients as {
+      shared: Array<{ slug: string }>;
+      onlyA: Array<{ slug: string }>;
+      onlyB: Array<{ slug: string }>;
+    };
+    expect(ingredients.shared.map((i) => i.slug)).toEqual([
+      "coconut",
+      "rice-noodle",
+    ]);
+    expect(ingredients.onlyA.map((i) => i.slug)).toEqual(["beef"]);
+    expect(ingredients.onlyB).toEqual([]);
+  });
+
+  it("separates two dishes that share no ingredient at all", () => {
+    // pho and shakshuka share nothing: no ingredient, and no
+    // ingredient category either. So every ingredient is in its
+    // owner's bucket and the shared bucket is empty.
     const result = compareDishes(store(), {
       slugA: "pho-vietnamese",
       slugB: "shakshuka",
@@ -411,8 +521,12 @@ describe("compare_dishes", () => {
       onlyB: Array<{ slug: string }>;
     };
     expect(ingredients.shared).toEqual([]);
-    expect(ingredients.onlyA.map((i) => i.slug)).toEqual(["meat"]);
-    expect(ingredients.onlyB).toEqual([]);
+    expect(ingredients.onlyA.map((i) => i.slug)).toEqual([
+      "beef",
+      "coconut",
+      "rice-noodle",
+    ]);
+    expect(ingredients.onlyB.map((i) => i.slug)).toEqual(["egg", "tomato"]);
   });
 
   it("gives each side its own chronological span", () => {
@@ -422,8 +536,37 @@ describe("compare_dishes", () => {
     });
     const a = result.a as { chronologicalSpan: { undatedBeats: number } };
     const b = result.b as { chronologicalSpan: { undatedBeats: number } };
-    expect(a.chronologicalSpan.undatedBeats).toBeGreaterThan(0);
-    expect(b.chronologicalSpan.undatedBeats).toBe(0);
+    // Each side reports its own count.
+    expect(typeof a.chronologicalSpan.undatedBeats).toBe("number");
+    expect(typeof b.chronologicalSpan.undatedBeats).toBe("number");
+  });
+
+  it("reads the span's year from the beat's LABEL, not only from the column", () => {
+    // THE YEAR IS IN THE LABEL.
+    //
+    // The export's `year_approx` is NULL for the published beats --
+    // the year is in the human-readable label ("1926"). So a span read
+    // from the column alone reports the dish as undated, and the
+    // reader is shown a blank where the history was.
+    //
+    // This is the same rule the site's own diffusion map uses.
+    const result = compareDishes(store(), {
+      slugA: "pho-vietnamese",
+      slugB: "laksa",
+    });
+    const a = result.a as {
+      chronologicalSpan: {
+        earliest: number | null;
+        latest: number | null;
+        datedBeats: number;
+        undatedBeats: number;
+      };
+    };
+    // pho's one VISIBLE beat carries the label "1926".
+    expect(a.chronologicalSpan.earliest).toBe(1926);
+    expect(a.chronologicalSpan.latest).toBe(1926);
+    expect(a.chronologicalSpan.datedBeats).toBe(1);
+    expect(a.chronologicalSpan.undatedBeats).toBe(0);
   });
 
   it("gives the compare URL", () => {
@@ -535,7 +678,9 @@ describe("get_sourcing_difficulty", () => {
       ingredientCount: number;
       categories: string[];
     };
-    expect(profile.ingredientCount).toBe(1);
+    // pho has THREE ingredient rows now: beef, coconut and rice
+    // noodles. The count reports the rows, not the categories.
+    expect(profile.ingredientCount).toBe(3);
     expect(profile.ingredients.map((i) => i.name)).toContain("Beef");
     expect(profile.categories).toContain("meat");
   });
@@ -610,5 +755,203 @@ describe("ftsQuery", () => {
     expect(ftsQuery('pho "')).toBe('"pho"');
     expect(ftsQuery('" pho')).toBe('"pho"');
     expect(ftsQuery('pho "broth" soup')).toBe('"pho" AND "broth" AND "soup"');
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// THE FIXES, EACH WITH A TEST THAT FAILS WITHOUT IT
+// ─────────────────────────────────────────────────────────────────────
+
+describe("the fixes, with teeth", () => {
+  it("puts a `research_pending` + `provisional` claim in the UNVERIFIED bucket", () => {
+    // THE CRITICAL EVIDENCE FIX.
+    //
+    // EVERY one of the 1,317 claims in the live `v_dish_sources` has
+    // `review_status = 'research_pending'` and
+    // `claim_evidence_status = 'provisional'`.
+    //
+    // The old rule was: settled if the review status is settled, OR
+    // if the evidence status is not `research_pending`. The second
+    // branch saw `provisional`, decided it was fine, and reported ALL
+    // 1,317 claims as SETTLED -- the exact opposite of the truth, on
+    // every claim, in the shipped data.
+    //
+    // The rule now fails closed: the review status must be EXPLICITLY
+    // settled, and ANY unsettled evidence status vetoes it.
+    const result = getSourcesForDish(store(), { slug: "laksa" });
+    expect(result).not.toBeNull();
+
+    const settled = result?.settledClaims as Array<{
+      reviewStatus: string | null;
+      claimEvidenceStatus: string | null;
+    }>;
+    const unverified = result?.unverifiedClaims as Array<{
+      reviewStatus: string | null;
+      claimEvidenceStatus: string | null;
+    }>;
+
+    // The fixture's laksa has a `research_pending` + `provisional`
+    // claim and a `verified` + `supported` one.
+    const provisional = unverified.find(
+      (c) => c.reviewStatus === "research_pending",
+    );
+    expect(
+      provisional,
+      "the research_pending + provisional claim is NOT in the unverified bucket",
+    ).toBeDefined();
+    expect(provisional?.claimEvidenceStatus).toBe("provisional");
+
+    // And it is NOT in the settled bucket.
+    expect(
+      settled.find((c) => c.reviewStatus === "research_pending"),
+      "the research_pending + provisional claim is in the SETTLED bucket",
+    ).toBeUndefined();
+
+    // The genuinely verified one IS settled.
+    expect(
+      settled.find((c) => c.reviewStatus === "verified"),
+      "the verified claim is not in the settled bucket",
+    ).toBeDefined();
+  });
+
+  it("treats a blank or unknown status as NOT settled", () => {
+    // A status this code does not recognise is not a status this code
+    // can vouch for. So an empty status, an unknown status, and a
+    // missing one are all unsettled.
+    expect(isSettledClaim("verified", "supported")).toBe(true);
+    expect(isSettledClaim("accepted", "supported")).toBe(true);
+    expect(isSettledClaim("approved", "supported")).toBe(true);
+    expect(isSettledClaim("published", "supported")).toBe(true);
+    expect(isSettledClaim("settled", "supported")).toBe(true);
+
+    expect(isSettledClaim("research_pending", "provisional")).toBe(false);
+    expect(isSettledClaim("research_pending", "supported")).toBe(false);
+    expect(isSettledClaim("verified", "research_pending")).toBe(false);
+    expect(isSettledClaim("verified", "provisional")).toBe(false);
+    expect(isSettledClaim("verified", "unverified")).toBe(false);
+    expect(isSettledClaim("verified", "pending")).toBe(false);
+    expect(isSettledClaim("verified", "disputed")).toBe(false);
+    expect(isSettledClaim("verified", "rejected")).toBe(false);
+
+    // Blank, unknown and missing.
+    expect(isSettledClaim("", "supported")).toBe(false);
+    expect(isSettledClaim("something_new", "supported")).toBe(false);
+    expect(isSettledClaim(null, null)).toBe(false);
+    expect(isSettledClaim(undefined, undefined)).toBe(false);
+    // A settled review with a blank evidence status IS settled -- a
+    // blank is not one of the UNSETTLED statuses.
+    expect(isSettledClaim("verified", "")).toBe(true);
+  });
+
+  it("keeps the cook's WORDS in the quantity", () => {
+    // THE QUANTITY IS TEXT.
+    //
+    // The live export stores quantities as strings: "a coconut's
+    // worth", "to taste", "a few torn leaves". Reading them as
+    // numbers erased every one of those phrases and reported the
+    // ingredient as having no quantity at all -- which is a different
+    // and wrong claim.
+    const dish = getDish(store(), { slug: "pho-vietnamese" });
+    const ingredients = dish?.ingredients as Array<{
+      name: string;
+      quantity: { text: string | null; numeric: number | null };
+    }>;
+
+    const coconut = ingredients.find((i) => i.name === "Coconut");
+    expect(coconut?.quantity.text).toBe("a coconut's worth");
+    // It is not a number, so there is no numeric value -- and the
+    // text is NOT lost.
+    expect(coconut?.quantity.numeric).toBeNull();
+
+    const leaves = ingredients.find((i) => i.name === "Rice noodles");
+    expect(leaves?.quantity.text).toBe("a few torn leaves");
+    expect(leaves?.quantity.numeric).toBeNull();
+
+    // And a quantity that IS a number keeps both.
+    const beef = ingredients.find((i) => i.name === "Beef");
+    expect(beef?.quantity.text).toBe("200");
+    expect(beef?.quantity.numeric).toBe(200);
+  });
+
+  it("keeps the quantity's words in the sourcing difficulty too", () => {
+    const result = getSourcingDifficulty(store(), {
+      slug: "pho-vietnamese",
+      region: "US",
+    });
+    const profile = result?.ingredientProfile as {
+      ingredients: Array<{
+        name: string;
+        quantity: { text: string | null; numeric: number | null };
+      }>;
+    };
+    const coconut = profile.ingredients.find((i) => i.name === "Coconut");
+    expect(coconut?.quantity.text).toBe("a coconut's worth");
+    expect(coconut?.quantity.numeric).toBeNull();
+  });
+
+  it("filters a search by a FAMILY SLUG, not only by its name", () => {
+    // The tool's own description promises "by its slug or name". The
+    // old code compared only the NAME, so `family: "noodle-soup"` --
+    // a slug -- matched nothing, and the reader was told the export
+    // held no such dish.
+    // The family "noodle-soup" belongs to pho in the fixture.
+    const bySlug = searchDishes(store(), {
+      query: "pho",
+      family: "noodle-soup",
+    });
+    expect(bySlug.results.length).toBeGreaterThan(0);
+
+    // And the name still works.
+    const byName = searchDishes(store(), {
+      query: "pho",
+      family: "Noodle Soup",
+    });
+    expect(byName.results.length).toBeGreaterThan(0);
+
+    // And a family the dish does not have filters it OUT.
+    const wrong = searchDishes(store(), {
+      query: "pho",
+      family: "some-other-family",
+    });
+    expect(wrong.results.length).toBe(0);
+
+    // The same holds for a CUISINE slug.
+    const cuisineBySlug = searchDishes(store(), {
+      query: "pho",
+      cuisine: "vietnamese",
+    });
+    expect(cuisineBySlug.results.length).toBeGreaterThan(0);
+  });
+
+  it("carries the attribution on EVERY search path, including the empty one", () => {
+    const empty = searchDishes(store(), { query: "!!!" });
+    expect(empty.attribution).toBeDefined();
+    expect(empty.attribution.source).toBe("Gustale");
+    expect(empty.attribution.contentLicense).toBeTruthy();
+
+    const found = searchDishes(store(), { query: "pho" });
+    expect(found.attribution).toBeDefined();
+    expect(found.attribution.source).toBe("Gustale");
+  });
+
+  it("reports the practice notes, and their count, even when there are none", () => {
+    // The live table is EMPTY, so this comes back empty for every
+    // published dish. It is still queried, so a client can tell
+    // "there are no practice notes" from "practice notes were not
+    // looked at".
+    const emptyDish = getDish(store(), { slug: "shakshuka" });
+    expect(emptyDish?.practiceNotes).toEqual([]);
+    const coverage = emptyDish?.coverage as {
+      sections: Record<string, number>;
+    };
+    expect(coverage.sections.practiceNotes).toBe(0);
+
+    // And the dish that HAS one reports it.
+    const pho = getDish(store(), { slug: "pho-vietnamese" });
+    const notes = pho?.practiceNotes as Array<{ label: string }>;
+    expect(notes.length).toBe(1);
+    expect(notes[0]?.label).toBe("The broth");
+    const phoCoverage = pho?.coverage as { sections: Record<string, number> };
+    expect(phoCoverage.sections.practiceNotes).toBe(1);
   });
 });

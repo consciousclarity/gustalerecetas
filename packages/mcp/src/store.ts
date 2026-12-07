@@ -94,8 +94,15 @@ export interface OpenDataStore {
   readonly db: DatabaseSync;
   /** The manifest, when one is available. */
   readonly manifest: Manifest | undefined;
-  /** Where the artefacts came from, for the attribution block. */
-  readonly origin: "local" | "remote";
+  /**
+   * Where the artefacts came from, for the attribution block.
+   *
+   * "remote-cache" means the network was unreachable and the server
+   * is running from the VERIFIED cached copy. It is reported
+   * separately from "remote" because a client that is told "remote"
+   * will assume it has the current build, and it may not.
+   */
+  readonly origin: "local" | "remote" | "remote-cache";
   /** The build id of the artefacts in use. */
   readonly buildId: string | undefined;
   /** The base URL, when it is known. */
@@ -304,8 +311,41 @@ async function openRemoteStore(options: StoreOptions): Promise<OpenDataStore> {
 
   await mkdir(cacheDir, { recursive: true });
 
-  // ---- 1. the manifest ---------------------------------------------
-  const manifest = await fetchManifest(baseUrl, timeoutMs);
+  const dbPath = join(cacheDir, SQLITE_RELATIVE_PATH);
+
+  // ---- 1. the manifest ----------------------------------------------
+  //
+  // The manifest may come from the network or from the cache. If the
+  // network is down and the cache holds a COMPLETE and VERIFIED copy,
+  // the cache is used and the reader is told, on stderr, that the
+  // server is running from the cache.
+  const fetched = await fetchManifest(baseUrl, timeoutMs).catch(
+    (error: unknown) => {
+      if (error instanceof StoreError && error.code === "http-error") {
+        return undefined;
+      }
+      throw error;
+    },
+  );
+
+  if (!fetched) {
+    // THE OFFLINE PATH.
+    const cached = await openCachedStore(cacheDir, baseUrl);
+    if (cached) {
+      process.stderr.write(
+        `[gustale-mcp] The Open Data v1 manifest could not be fetched from ${baseUrl}; using the verified cached copy (build ${cached.buildId}).\n`,
+      );
+      return cached;
+    }
+    throw new StoreError(
+      "offline-no-cache",
+      `Could not reach ${baseUrl} and there is no usable cached copy of the Open Data v1 artefacts.`,
+      "Run the server once with a network connection to fetch them, or point --db at a local copy of gustale-open-data-v1.sqlite.",
+    );
+  }
+
+  const manifestText = fetched.text;
+  const manifest = fetched.manifest;
   const entry = sqliteEntry(manifest);
   if (!entry) {
     throw new StoreError(
@@ -315,32 +355,32 @@ async function openRemoteStore(options: StoreOptions): Promise<OpenDataStore> {
     );
   }
 
-  const dbPath = join(cacheDir, SQLITE_RELATIVE_PATH);
-
   // ---- 2. is the cached copy current? --------------------------------
   const cached = await cachedState(dbPath, entry, cacheDir, manifest.buildId);
   if (cached === "current") {
+    const db = openReadOnly(dbPath);
     return {
-      db: openReadOnly(dbPath),
+      db,
       manifest,
       origin: "remote",
       buildId: manifest.buildId,
       baseUrl,
-      close: () => undefined,
+      close: () => db.close(),
     };
   }
 
   if (cached === "stale" || cached === "unknown-digest") {
     // The cached file's build id is not the manifest's: the export has
     // moved on. Download the new one.
-    await downloadSqlite(baseUrl, entry, cacheDir, timeoutMs);
+    await downloadSqlite(baseUrl, entry, cacheDir, timeoutMs, manifestText);
+    const db = openReadOnly(dbPath);
     return {
-      db: openReadOnly(dbPath),
+      db,
       manifest,
       origin: "remote",
       buildId: manifest.buildId,
       baseUrl,
-      close: () => undefined,
+      close: () => db.close(),
     };
   }
 
@@ -348,7 +388,7 @@ async function openRemoteStore(options: StoreOptions): Promise<OpenDataStore> {
   // If the download fails, the error says what to do about it, and it
   // does NOT leave a half-written file in the cache.
   try {
-    await downloadSqlite(baseUrl, entry, cacheDir, timeoutMs);
+    await downloadSqlite(baseUrl, entry, cacheDir, timeoutMs, manifestText);
   } catch (error) {
     if (error instanceof StoreError) {
       throw new StoreError(
@@ -361,13 +401,76 @@ async function openRemoteStore(options: StoreOptions): Promise<OpenDataStore> {
     throw error;
   }
 
+  const db = openReadOnly(dbPath);
   return {
-    db: openReadOnly(dbPath),
+    db,
     manifest,
     origin: "remote",
     buildId: manifest.buildId,
     baseUrl,
-    close: () => undefined,
+    close: () => db.close(),
+  };
+}
+
+/**
+ * Open the cached artefacts, if they are complete and VERIFIED.
+ *
+ * THE VERIFICATION IS REAL. The cached SQLite file's digest is
+ * checked against the digest in the CACHED manifest. A cached file
+ * that does not match its own manifest is not used -- a cache that
+ * was tampered with, or half-written, is exactly the thing the digest
+ * exists to catch, and the offline path is the last place to stop
+ * checking.
+ *
+ * It returns undefined when there is no usable cache, so the caller
+ * can say so.
+ */
+async function openCachedStore(
+  cacheDir: string,
+  baseUrl: string,
+): Promise<OpenDataStore | undefined> {
+  const dbPath = join(cacheDir, SQLITE_RELATIVE_PATH);
+  const manifestPath = join(cacheDir, MANIFEST_NAME);
+
+  let manifest: Manifest;
+  try {
+    manifest = await readManifestFile(manifestPath);
+  } catch {
+    return undefined;
+  }
+
+  const entry = sqliteEntry(manifest);
+  if (!entry) return undefined;
+
+  const expected = (entry.sha256 ?? "").trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(expected)) {
+    // Without a digest the cached file cannot be verified, and an
+    // unverifiable file is not used.
+    return undefined;
+  }
+
+  let actual: string;
+  try {
+    actual = await sha256File(dbPath);
+  } catch {
+    return undefined;
+  }
+  if (actual !== expected) return undefined;
+
+  let db: DatabaseSync;
+  try {
+    db = openReadOnly(dbPath);
+  } catch {
+    return undefined;
+  }
+
+  return {
+    db,
+    manifest,
+    origin: "remote-cache",
+    buildId: manifest.buildId,
+    baseUrl,
+    close: () => db.close(),
   };
 }
 
@@ -432,6 +535,7 @@ async function downloadSqlite(
   entry: ManifestFile,
   cacheDir: string,
   timeoutMs: number,
+  manifestText?: string,
 ): Promise<void> {
   const url = sqliteUrl(baseUrl, entry);
   const response = await fetchWithTimeout(url, timeoutMs);
@@ -455,29 +559,47 @@ async function downloadSqlite(
   const { writeFile } = await import("node:fs/promises");
   await writeFile(tempPath, buffer);
 
-  const expected = entry.sha256;
-  if (expected) {
-    const actual = sha256Buffer(buffer);
-    if (actual !== expected) {
-      await rm(tempPath, { force: true });
-      throw new StoreError(
-        "sha256-mismatch",
-        `The Open Data v1 SQLite file did not match its manifest: expected SHA-256 ${expected}, got ${actual}.`,
-        "The download was discarded and the cache was left untouched. This is a failed integrity check, not a bug to work around -- do not use the file.",
-      );
-    }
+  // THE DIGEST IS REQUIRED.
+  //
+  // The old code verified the download only `if (expected)`, so a
+  // manifest without a digest -- or with an empty one -- SKIPPED the
+  // check and the file was renamed into place unchecked.
+  //
+  // A missing digest is not a permission to skip the check. It is the
+  // absence of the thing being checked, so it FAILS CLOSED: the
+  // download is discarded and the cache is left as it was.
+  const expected = (entry.sha256 ?? "").trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(expected)) {
+    await rm(tempPath, { force: true });
+    throw new StoreError(
+      "manifest-unreadable",
+      `The Open Data v1 manifest lists ${entry.path} without a usable SHA-256 digest${
+        entry.sha256 ? ` (it has ${JSON.stringify(entry.sha256)})` : ""
+      }.`,
+      "Without a digest the download cannot be verified, and an unverifiable download is not installed. This is a failure of the published manifest, not something to work around.",
+    );
+  }
+
+  const actual = sha256Buffer(buffer);
+  if (actual !== expected) {
+    await rm(tempPath, { force: true });
+    throw new StoreError(
+      "sha256-mismatch",
+      `The Open Data v1 SQLite file did not match its manifest: expected SHA-256 ${expected}, got ${actual}.`,
+      "The download was discarded and the cache was left untouched. This is a failed integrity check, not a bug to work around -- do not use the file.",
+    );
   }
 
   await rename(tempPath, dbPath);
 
   // The manifest is cached alongside, so the next run can tell whether
   // the cached build is the current one without downloading anything.
-  const manifestUrl = `${baseUrl}/${MANIFEST_NAME}`;
-  const manifestResponse = await fetchWithTimeout(manifestUrl, timeoutMs).catch(
-    () => undefined,
-  );
-  if (manifestResponse?.ok) {
-    const manifestText = await manifestResponse.text();
+  //
+  // It is written from the text that was ALREADY FETCHED -- not from
+  // a second request. A second request could fail, and then the
+  // cache held a SQLite file with no manifest beside it, and the next
+  // run could not tell which build the cached file was.
+  if (manifestText !== undefined) {
     await writeFile(join(cacheDir, MANIFEST_NAME), manifestText, "utf-8").catch(
       () => undefined,
     );
@@ -524,7 +646,7 @@ export function manifestUrl(baseUrl: string): string {
 async function fetchManifest(
   baseUrl: string,
   timeoutMs: number,
-): Promise<Manifest> {
+): Promise<{ manifest: Manifest; text: string }> {
   const url = manifestUrl(baseUrl);
   const response = await fetchWithTimeout(url, timeoutMs);
   if (!response.ok) {
@@ -536,7 +658,7 @@ async function fetchManifest(
   }
   const text = await response.text();
   try {
-    return JSON.parse(text) as Manifest;
+    return { manifest: JSON.parse(text) as Manifest, text };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     throw new StoreError(

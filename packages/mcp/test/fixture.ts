@@ -22,13 +22,19 @@ const REPO_ROOT = join(HERE, "..", "..", "..");
 /**
  * The python that runs the fixture generator.
  *
- * It has to be a python that can import the exporter, so it needs the
- * `pyarrow` the exporter uses. `GUSTALE_MCP_TEST_PYTHON` overrides it
- * for another environment.
+ * IT IS "python3" FROM THE PATH, NOT A HARDCODED PATH.
+ *
+ * The obvious thing is to point it at the interpreter on the machine
+ * that happens to have the exporter's dependencies -- and that
+ * interpreter does not exist on a GitHub Actions runner, so the
+ * fixture generator fails with ENOENT and the whole suite goes red
+ * for a reason that has nothing to do with the code.
+ *
+ * So the default is the PATH's "python3", which is what CI has, and
+ * `GUSTALE_MCP_TEST_PYTHON` overrides it for a local environment
+ * whose "python3" is not the one with `pyarrow`.
  */
-const PYTHON =
-  process.env.GUSTALE_MCP_TEST_PYTHON ??
-  "/home/alex/.hermes/tools/python-3.14.9+20261021-linux-x64/bin/python3";
+const PYTHON = process.env.GUSTALE_MCP_TEST_PYTHON ?? "python3";
 
 let fixtureDir: string | undefined;
 let fixturePath: string | undefined;

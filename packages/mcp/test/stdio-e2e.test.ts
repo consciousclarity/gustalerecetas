@@ -81,6 +81,90 @@ describe("the MCP stdio end-to-end", () => {
     }
   });
 
+  // THE INPUT SCHEMA MUST BE JSON SCHEMA.
+  //
+  // The wire format carries JSON Schema. A zod object is not JSON
+  // Schema -- it serialises to `{def: {shape: {...}}}` -- and a
+  // client that cannot read the schema cannot tell what arguments to
+  // send, so it cannot call the tool at all. Claude Desktop, Cursor
+  // and Antigravity all need `type`, `properties` and `required`.
+  it("every tool's inputSchema is REAL JSON Schema", async () => {
+    const { tools } = await client.listTools();
+    for (const tool of tools) {
+      const schema = tool.inputSchema as unknown as Record<string, unknown>;
+
+      expect(schema["type"], `${tool.name}'s schema has no type`).toBe(
+        "object",
+      );
+
+      const properties = schema["properties"] as
+        | Record<string, unknown>
+        | undefined;
+      expect(
+        properties,
+        `${tool.name}'s schema has no properties`,
+      ).toBeDefined();
+      expect(
+        Object.keys(properties ?? {}).length,
+        `${tool.name}'s schema has no properties`,
+      ).toBeGreaterThan(0);
+
+      // The zod internals must NOT be on the wire.
+      expect(
+        schema["def"],
+        `${tool.name}'s schema carries zod's internals`,
+      ).toBeUndefined();
+      expect(
+        schema["$schema"],
+        `${tool.name}'s schema carries the $schema dialect`,
+      ).toBeUndefined();
+    }
+  });
+
+  it("every tool's required keys are the ones it really needs", async () => {
+    const { tools } = await client.listTools();
+    const byName = new Map(tools.map((t) => [t.name, t]));
+
+    const requiredOf = (name: string): string[] => {
+      const schema = byName.get(name)?.inputSchema as
+        | { required?: string[] }
+        | undefined;
+      return schema?.required ?? [];
+    };
+
+    expect(requiredOf("search_dishes")).toEqual(["query"]);
+    expect(requiredOf("get_dish")).toEqual(["slug"]);
+    expect(requiredOf("get_lineage")).toEqual(["slug"]);
+    expect(requiredOf("compare_dishes")).toEqual(["slugA", "slugB"]);
+    expect(requiredOf("get_sources_for_dish")).toEqual(["slug"]);
+    // The slug is required; the region and the country code are not.
+    expect(requiredOf("get_sourcing_difficulty")).toEqual(["slug"]);
+  });
+
+  it("the optional arguments really are optional", async () => {
+    const { tools } = await client.listTools();
+    const byName = new Map(tools.map((t) => [t.name, t]));
+
+    const propertiesOf = (name: string): Record<string, unknown> => {
+      const schema = byName.get(name)?.inputSchema as
+        | { properties?: Record<string, unknown> }
+        | undefined;
+      return schema?.properties ?? {};
+    };
+
+    const search = propertiesOf("search_dishes");
+    expect(Object.keys(search).sort()).toEqual([
+      "category",
+      "cuisine",
+      "family",
+      "limit",
+      "query",
+    ]);
+
+    const sources = propertiesOf("get_sources_for_dish");
+    expect(Object.keys(sources).sort()).toEqual(["includeUnverified", "slug"]);
+  });
+
   it("lists the manifest resource", async () => {
     const { resources } = await client.listResources();
     const uris = resources.map((r) => r.uri);
@@ -96,6 +180,16 @@ describe("the MCP stdio end-to-end", () => {
     expect(parsed.source).toBe("Gustale");
     expect(parsed.contentLicense).toBe("CC-BY-SA-4.0");
     expect(parsed.buildId).toBeTruthy();
+  });
+
+  it("refuses a resource it does not publish", async () => {
+    // Without the check, ANY uri reads the manifest -- and the server
+    // claims to serve a resource it does not have. A resource server
+    // that answers a request for a resource it does not have is a
+    // server whose answers cannot be trusted.
+    await expect(
+      client.readResource({ uri: "gustale://dataset/anything-else" }),
+    ).rejects.toThrow();
   });
 
   it("calls search_dishes", async () => {

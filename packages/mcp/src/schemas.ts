@@ -78,3 +78,68 @@ export const TOOL_SCHEMAS = {
 
 /** The tool names. */
 export type ToolName = keyof typeof TOOL_SCHEMAS;
+
+/**
+ * A tool's input schema, as JSON Schema.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The MCP wire format carries JSON Schema. A zod object is NOT JSON
+ * Schema: serialising one emits zod's own internals --
+ *
+ *     { "def": { "type": "object", "shape": { "query": { "def": {
+ *       "type": "string", "checks": [{}] } } } } }
+ *
+ * -- which a client cannot read. Claude Desktop, Cursor and Antigravity
+ * all look for `type`, `properties` and `required`, and a tool whose
+ * schema has none of them cannot be called: the client cannot tell
+ * what arguments to send.
+ *
+ * The low-level `Server.setRequestHandler` does NOT convert for you.
+ * `McpServer` does, because it takes the zod schema and converts it
+ * on the way out -- but this server uses the low-level server, so the
+ * conversion has to be explicit.
+ *
+ * So `z.toJSONSchema` does it here, once, and the result is what
+ * goes on the wire.
+ */
+export function toJsonSchema(schema: (typeof TOOL_SCHEMAS)[ToolName]): {
+  type: "object";
+  properties: Record<string, unknown>;
+  required?: string[];
+} {
+  const json = z.toJSONSchema(schema, { io: "input" }) as Record<
+    string,
+    unknown
+  >;
+
+  // The `$schema` key is the DIALECT the schema is written in. It is
+  // legal, but it is noise on a tool definition -- and a client that
+  // does not expect it treats the whole object as unknown. So it goes,
+  // and `type`, `properties` and `required` sit cleanly at the top.
+  const { $schema: _dialect, ...rest } = json;
+
+  const result = rest as {
+    type?: string;
+    properties?: Record<string, unknown>;
+    required?: string[];
+  };
+
+  return {
+    type: "object",
+    properties: result.properties ?? {},
+    ...(result.required && result.required.length > 0
+      ? { required: result.required }
+      : {}),
+  };
+}
+
+/** Every tool's JSON Schema, by name. */
+export const TOOL_JSON_SCHEMAS = {
+  search_dishes: toJsonSchema(searchDishesSchema),
+  get_dish: toJsonSchema(getDishSchema),
+  get_lineage: toJsonSchema(getLineageSchema),
+  compare_dishes: toJsonSchema(compareDishesSchema),
+  get_sources_for_dish: toJsonSchema(getSourcesForDishSchema),
+  get_sourcing_difficulty: toJsonSchema(getSourcingDifficultySchema),
+} as const;

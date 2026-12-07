@@ -80,16 +80,23 @@ def _fixture_data() -> dict[str, list[dict[str, object]]]:
 
     source_ok = u8(10)
     source_pending = u8(11)
+    source_s6 = u8(12)
     media_cc = u8(20)
     media_ai = u8(21)
 
     statement_ok = u8(30)
     statement_pending = u8(31)
+    statement_provisional = u8(32)
+    statement_laksa_ok = u8(33)
     lineage_id = u8(40)
     cuisine_id = u8(50)
     family_id = u8(60)
     category_id = u8(70)
     ingredient_id = u8(80)
+    ingredient_coconut = u8(81)
+    ingredient_noodle = u8(82)
+    ingredient_egg = u8(83)
+    ingredient_tomato = u8(84)
     ingredient_category_id = u8(90)
 
     # ── the dishes ───────────────────────────────────────────────────
@@ -289,6 +296,24 @@ def _fixture_data() -> dict[str, list[dict[str, object]]]:
             "reliability": "low",
             "source_class": "S6",
         },
+        {
+            # AN S6 SOURCE, USED BY A BEAT THAT MUST BE HIDDEN.
+            "id": source_s6,
+            "source_type": "web",
+            "title": "A Weak Web Source",
+            "authors": "C. Commenter",
+            "year": 2021,
+            "publisher": None,
+            "isbn": None,
+            "doi": None,
+            "url": "https://example.org/weak",
+            "archive_name": None,
+            "archive_catalog_id": None,
+            "citation_text": "Commenter, C. (2021). A weak source.",
+            "language": "en",
+            "reliability": "low",
+            "source_class": "S6",
+        },
     ]
 
     # ── the statements: one settled, one PENDING ──────────────────────
@@ -307,6 +332,7 @@ def _fixture_data() -> dict[str, list[dict[str, object]]]:
             "review_status": "verified",
             "independence": None,
             "evidence_status": "supported",
+            # (the settled claim's evidence status is 'supported')
             "dispute_state": None,
             "research_outcome": None,
         },
@@ -324,6 +350,47 @@ def _fixture_data() -> dict[str, list[dict[str, object]]]:
             "review_status": "research_pending",
             "independence": None,
             "evidence_status": "research_pending",
+            "dispute_state": None,
+            "research_outcome": None,
+        },
+        {
+            # THE LIVE SHAPE. Every claim in the published export has
+            # review_status='research_pending' and
+            # claim_evidence_status='provisional'. A rule that only
+            # knew about 'research_pending' would report all 1,317 of
+            # them as settled.
+            "id": statement_provisional,
+            "subject_type": "dish",
+            "dish_id": dish_laksa,
+            "predicate_id": 1,
+            "value_type": "literal",
+            "value_ref": None,
+            "value_literal": "Laksa shares a lineage with the noodle soups.",
+            "value_literal_type": "text",
+            "qualifiers": None,
+            "claim_class": "historical",
+            "review_status": "research_pending",
+            "independence": None,
+            "evidence_status": "provisional",
+            "dispute_state": None,
+            "research_outcome": None,
+        },
+        {
+            # A SETTLED claim on a second dish, so the tool has a
+            # settled claim to find as well as a pending one.
+            "id": statement_laksa_ok,
+            "subject_type": "dish",
+            "dish_id": dish_laksa,
+            "predicate_id": 1,
+            "value_type": "literal",
+            "value_ref": None,
+            "value_literal": "Laksa is a coconut noodle soup.",
+            "value_literal_type": "text",
+            "qualifiers": None,
+            "claim_class": "descriptive",
+            "review_status": "verified",
+            "independence": None,
+            "evidence_status": "supported",
             "dispute_state": None,
             "research_outcome": None,
         },
@@ -428,6 +495,78 @@ def _fixture_data() -> dict[str, list[dict[str, object]]]:
             "ubiquitous": True,
         }
     ]
+    # The ingredient rows.
+    #
+    # The QUANTITIES ARE TEXT, and the text is the cook's words:
+    # "a coconut's worth", "to taste", "a few torn leaves". The live
+    # export stores exactly this -- a quantity is a string column, and
+    # the values in it are phrases.
+    #
+    # A reader that parses the quantity as a number erases every one
+    # of those phrases and reports the ingredient as having no
+    # quantity at all, which is a different and wrong claim.
+    rows["ingredients"] = [
+        {
+            "id": ingredient_id,
+            "slug": "beef",
+            "canonical_name": "Beef",
+            "category": "meat",
+            "short_description": "",
+            "origin_geo_id": None,
+            "domestication_date_earliest": None,
+            "domestication_date_latest": None,
+            "status": "published",
+            "ubiquitous": True,
+        },
+        {
+            "id": ingredient_coconut,
+            "slug": "coconut",
+            "canonical_name": "Coconut",
+            "category": "fruit",
+            "short_description": "",
+            "origin_geo_id": None,
+            "domestication_date_earliest": None,
+            "domestication_date_latest": None,
+            "status": "published",
+            "ubiquitous": True,
+        },
+        {
+            "id": ingredient_noodle,
+            "slug": "rice-noodle",
+            "canonical_name": "Rice noodles",
+            "category": "noodle",
+            "short_description": "",
+            "origin_geo_id": None,
+            "domestication_date_earliest": None,
+            "domestication_date_latest": None,
+            "status": "published",
+            "ubiquitous": True,
+        },
+        {
+            "id": ingredient_egg,
+            "slug": "egg",
+            "canonical_name": "Egg",
+            "category": "egg",
+            "short_description": "",
+            "origin_geo_id": None,
+            "domestication_date_earliest": None,
+            "domestication_date_latest": None,
+            "status": "published",
+            "ubiquitous": True,
+        },
+        {
+            "id": ingredient_tomato,
+            "slug": "tomato",
+            "canonical_name": "Tomato",
+            "category": "vegetable",
+            "short_description": "",
+            "origin_geo_id": None,
+            "domestication_date_earliest": None,
+            "domestication_date_latest": None,
+            "status": "published",
+            "ubiquitous": True,
+        },
+    ]
     rows["dish_ingredients"] = [
         {
             "id": "di1",
@@ -439,7 +578,73 @@ def _fixture_data() -> dict[str, list[dict[str, object]]]:
             "unit": "g",
             "is_optional": False,
             "preparation_note": "Sliced across the top.",
-        }
+        },
+        {
+            "id": "di2",
+            "dish_id": dish_pho,
+            "ingredient_id": ingredient_coconut,
+            "variant_id": None,
+            "position": 2,
+            "quantity": "a coconut's worth",
+            "unit": None,
+            "is_optional": False,
+            "preparation_note": None,
+        },
+        {
+            "id": "di3",
+            "dish_id": dish_pho,
+            "ingredient_id": ingredient_noodle,
+            "variant_id": None,
+            "position": 3,
+            "quantity": "a few torn leaves",
+            "unit": None,
+            "is_optional": True,
+            "preparation_note": "The leaves go in at the end.",
+        },
+        {
+            "id": "di4",
+            "dish_id": dish_laksa,
+            "ingredient_id": ingredient_coconut,
+            "variant_id": None,
+            "position": 1,
+            "quantity": "a coconut's worth",
+            "unit": None,
+            "is_optional": False,
+            "preparation_note": None,
+        },
+        {
+            "id": "di5",
+            "dish_id": dish_laksa,
+            "ingredient_id": ingredient_noodle,
+            "variant_id": None,
+            "position": 2,
+            "quantity": "to taste",
+            "unit": None,
+            "is_optional": True,
+            "preparation_note": None,
+        },
+        {
+            "id": "di6",
+            "dish_id": dish_shak,
+            "ingredient_id": ingredient_egg,
+            "variant_id": None,
+            "position": 1,
+            "quantity": 4,
+            "unit": None,
+            "is_optional": False,
+            "preparation_note": None,
+        },
+        {
+            "id": "di7",
+            "dish_id": dish_shak,
+            "ingredient_id": ingredient_tomato,
+            "variant_id": None,
+            "position": 2,
+            "quantity": "to taste",
+            "unit": None,
+            "is_optional": False,
+            "preparation_note": None,
+        },
     ]
     rows["ingredient_categories"] = [
         {
@@ -607,6 +812,84 @@ def _fixture_data() -> dict[str, list[dict[str, object]]]:
             "changed_from": None,
             "changed_to": None,
         },
+        {
+            # A HIDDEN BEAT: no source at all.
+            "id": "b3",
+            "dish_id": dish_pho,
+            "sequence": 3,
+            "place_name": "Somewhere unlocated",
+            "lat": None,
+            "lng": None,
+            "year_approx": None,
+            "label": "A legend with no source",
+            "title": None,
+            "date_label": None,
+            "date_precision": None,
+            "evidence_kind": "legendary",
+            "locator": None,
+            "authors": None,
+            "confidence": "low",
+            "source_id": None,
+            "place_role": None,
+            "scope_note": None,
+            "bounds": None,
+            "regions": None,
+            "changed_element": None,
+            "changed_from": None,
+            "changed_to": None,
+        },
+        {
+            # A HIDDEN BEAT: a source, but no locator.
+            "id": "b4",
+            "dish_id": dish_pho,
+            "sequence": 4,
+            "place_name": "Elsewhere",
+            "lat": None,
+            "lng": None,
+            "year_approx": None,
+            "label": "A beat with no locator",
+            "title": None,
+            "date_label": None,
+            "date_precision": None,
+            "evidence_kind": "attested",
+            "locator": None,
+            "authors": None,
+            "confidence": "low",
+            "source_id": source_ok,
+            "place_role": None,
+            "scope_note": None,
+            "bounds": None,
+            "regions": None,
+            "changed_element": None,
+            "changed_from": None,
+            "changed_to": None,
+        },
+        {
+            # A HIDDEN BEAT: a source of class S6.
+            "id": "b5",
+            "dish_id": dish_pho,
+            "sequence": 5,
+            "place_name": "A weak source",
+            "lat": None,
+            "lng": None,
+            "year_approx": None,
+            "label": "A beat from an S6 source",
+            "title": None,
+            "date_label": None,
+            "date_precision": None,
+            "evidence_kind": "attested",
+            "locator": "section 1",
+            "authors": None,
+            "confidence": "low",
+            "source_id": source_s6,
+            "place_role": None,
+            "scope_note": None,
+            "bounds": None,
+            "regions": None,
+            "changed_element": None,
+            "changed_from": None,
+            "changed_to": None,
+        },
     ]
     rows["dish_journey_movements"] = [
         {
@@ -617,7 +900,55 @@ def _fixture_data() -> dict[str, list[dict[str, object]]]:
             "label": "Spread south",
             "confidence": "medium",
             "source_id": source_ok,
-        }
+        },
+        {
+            # A MOVEMENT TO A HIDDEN BEAT. It goes too: a movement
+            # whose destination is not shown is not shown.
+            "id": "m2",
+            "dish_id": dish_pho,
+            "from_beat_id": "b2",
+            "to_beat_id": "b3",
+            "label": "Into the legend",
+            "confidence": "low",
+            "source_id": source_ok,
+        },
+    ]
+
+    # ── the practice notes ───────────────────────────────────────────
+    #
+    # The live table is EMPTY (0 rows). The server still queries it,
+    # so a client can tell "there are no practice notes" from
+    # "practice notes were not looked at". The fixture carries one,
+    # so the query is exercised against a real row.
+    rows["dish_practice_notes"] = [
+        {
+            "id": "pn1",
+            "dish_id": dish_pho,
+            "kind": "technique",
+            "sequence": 1,
+            "dimension": "broth",
+            "label": "The broth",
+            "label_local": None,
+            "what_changes": "The broth is clarified overnight.",
+            "how_achieved": "The bones are simmered and skimmed.",
+            "what_is_perceived": None,
+            "sensory_text": "Clear and aromatic.",
+            "instruction_text": "Simmer the bones for six hours.",
+            "question_text": None,
+            "answer_text": None,
+            "country": None,
+            "region": None,
+            "context_kind": None,
+            "difference": None,
+            "study_kind": None,
+            "study_payload": None,
+            "media_id": None,
+            "scope_caption": None,
+            "alt_text": None,
+            "source_id": source_ok,
+            "locator": "p. 44",
+            "scope_note": None,
+        },
     ]
 
     # ── the place associations ───────────────────────────────────────

@@ -18,7 +18,13 @@
  *     stack trace.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -288,6 +294,152 @@ describe("the remote sync", () => {
     } catch (error) {
       expect(error).toBeInstanceOf(StoreError);
       expect((error as StoreError).code).toBe("sqlite-missing");
+    }
+  });
+  // ─────────────────────────────────────────────────────────────────
+  // THE OFFLINE PATH
+  // ─────────────────────────────────────────────────────────────────
+
+  it("being offline WITH A VALID CACHE uses the cache, and says so", async () => {
+    // A reader who has the artefacts cached does not need the
+    // network to read them.
+    //
+    // The old code fetched the manifest FIRST and a network failure
+    // there was FATAL -- even when a complete, verified copy was
+    // sitting in the cache. So a laptop on a train got nothing at
+    // all, from a cache that held exactly the right file.
+    const harness = await makeHarness();
+    const cacheDir = mkdtempSync(join(tmpdir(), "gustale-offline-"));
+
+    try {
+      // First: a successful sync, which fills the cache.
+      const first = await openStore({ baseUrl: harness.baseUrl, cacheDir });
+      expect(first.buildId).toBe("build-one");
+      expect(first.origin).toBe("remote");
+      first.close();
+
+      // Now: the server goes away.
+      await harness.close();
+      const downed = harnesses.pop();
+      void downed;
+
+      // The cache is used, and the origin says it is the cache -- so
+      // a client that is told "remote" will not assume it has the
+      // current build.
+      const offline = await openStore({ baseUrl: harness.baseUrl, cacheDir });
+      expect(offline.origin).toBe("remote-cache");
+      expect(offline.buildId).toBe("build-one");
+
+      // And it really works: the database is open and readable.
+      const row = offline.db
+        .prepare("SELECT COUNT(*) AS n FROM dishes")
+        .get() as { n: number };
+      expect(Number(row.n)).toBeGreaterThan(0);
+      offline.close();
+    } finally {
+      rmSync(cacheDir, { recursive: true, force: true });
+    }
+  });
+
+  it("does NOT use a cache whose file does not match its own manifest", async () => {
+    // THE OFFLINE PATH IS THE LAST PLACE TO STOP CHECKING.
+    //
+    // The cache is verified against the CACHED manifest's digest. A
+    // cached file that does not match is not used -- a cache that was
+    // tampered with, or half-written, is exactly what the digest
+    // exists to catch.
+    const harness = await makeHarness();
+    const cacheDir = mkdtempSync(join(tmpdir(), "gustale-tampered-"));
+
+    try {
+      const first = await openStore({ baseUrl: harness.baseUrl, cacheDir });
+      first.close();
+
+      // The server goes away.
+      await harness.close();
+
+      // The cached file is corrupted.
+      const dbPath = join(cacheDir, "gustale-open-data-v1.sqlite");
+      const original = readFileSync(dbPath);
+      const tampered = Buffer.from(original);
+      tampered[0] = tampered[0] ^ 0xff;
+      writeFileSync(dbPath, tampered);
+
+      // So the cache is refused, and the error is the offline one.
+      await expect(
+        openStore({ baseUrl: harness.baseUrl, cacheDir }),
+      ).rejects.toThrowError(/no usable cached copy|offline/i);
+    } finally {
+      rmSync(cacheDir, { recursive: true, force: true });
+    }
+  });
+
+  it("a manifest with NO digest is REFUSED -- the check never silently skips", async () => {
+    // THE FAIL-CLOSED DIGEST.
+    //
+    // The old code verified the download only `if (expected)`, so a
+    // manifest without a digest -- or with an empty one -- SKIPPED the
+    // check entirely and the file was renamed into place unchecked.
+    //
+    // A missing digest is not a permission to skip the check. It is
+    // the absence of the thing being checked.
+    const sqlite = readFileSync(fixtureDatabase());
+    const server = createServer((req, res) => {
+      const url = req.url ?? "";
+      if (url.endsWith("/dataset.json")) {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(
+          JSON.stringify({
+            schemaVersion: "1.0.0",
+            generatedAt: "2026-01-01T00:00:00+00:00",
+            generator: { name: "test", version: "1.0.0" },
+            sourceFingerprint: "test",
+            license: { content: "CC-BY-SA-4.0", code: "AGPL-3.0" },
+            files: [
+              {
+                path: "gustale-open-data-v1.sqlite",
+                format: "sqlite",
+                bytes: sqlite.length,
+                // NO DIGEST AT ALL.
+                sha256: null,
+                rowCount: null,
+                immutablePath:
+                  "/open-data/v1/build-one/gustale-open-data-v1.sqlite",
+                latestPath: "/open-data/v1/gustale-open-data-v1.sqlite",
+              },
+            ],
+            buildId: "build-one",
+          }),
+        );
+        return;
+      }
+      res.writeHead(200, { "content-type": "application/octet-stream" });
+      res.end(sqlite);
+    });
+
+    await new Promise<void>((resolvePromise) =>
+      server.listen(0, "127.0.0.1", resolvePromise),
+    );
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : 0;
+    const baseUrl = `http://127.0.0.1:${port}`;
+    const cacheDir = mkdtempSync(join(tmpdir(), "gustale-nodigest-"));
+
+    try {
+      await expect(openStore({ baseUrl, cacheDir })).rejects.toThrowError(
+        /without a usable SHA-256 digest/i,
+      );
+
+      // And NOTHING was installed: the cache holds no database.
+      expect(
+        existsSync(join(cacheDir, "gustale-open-data-v1.sqlite")),
+        "the unverified download was installed anyway",
+      ).toBe(false);
+    } finally {
+      rmSync(cacheDir, { recursive: true, force: true });
+      await new Promise<void>((resolvePromise) =>
+        server.close(() => resolvePromise()),
+      );
     }
   });
 });

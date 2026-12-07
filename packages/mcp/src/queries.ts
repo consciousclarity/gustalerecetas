@@ -21,6 +21,55 @@ import type { DatabaseSync } from "node:sqlite";
 /** A row, as SQLite gives it back. */
 export type Row = Record<string, unknown>;
 
+/**
+ * THE JOURNEY-BEAT VISIBILITY RULE.
+ *
+ * A journey beat is SHOWN only when all three hold:
+ *
+ *   1. it has a source (`b.source_id IS NOT NULL`);
+ *   2. that source has a locator (`b.locator` is not empty) -- the
+ *      locator is what a reader can go and check;
+ *   3. the source is not of class S6 or S7.
+ *
+ * This is the SITE'S rule, and the MCP server has to publish the same
+ * beats the site publishes. The live export has 33 hidden beats out of
+ * 72: 19 with no locator, and 14 with no source at all.
+ *
+ * A beat that fails the rule is not "unsourced" -- it is UNPUBLISHED,
+ * and publishing it here would put evidence on the wire that the
+ * site's own editors decided not to show.
+ *
+ * The fragment is used by every query that reads a beat or a movement,
+ * so there is ONE rule and not five copies of it.
+ */
+export const BEAT_VISIBILITY_SQL = `
+  b.source_id IS NOT NULL
+  AND b.locator IS NOT NULL
+  AND TRIM(b.locator) <> ''
+  AND (s.source_class IS NULL OR s.source_class NOT IN ('S6', 'S7'))
+`;
+
+/**
+ * THE MOVEMENT VISIBILITY RULE.
+ *
+ * A movement is shown only when BOTH of its beats are shown. A
+ * movement whose destination is hidden is itself hidden: it would
+ * otherwise point at a beat the reader cannot see.
+ *
+ * So the movement query joins the beats twice, once for the origin and
+ * once for the destination, and applies the visibility rule to each.
+ */
+export const MOVEMENT_VISIBILITY_SQL = `
+  fb.source_id IS NOT NULL
+  AND fb.locator IS NOT NULL
+  AND TRIM(fb.locator) <> ''
+  AND (fs.source_class IS NULL OR fs.source_class NOT IN ('S6', 'S7'))
+  AND tb.source_id IS NOT NULL
+  AND tb.locator IS NOT NULL
+  AND TRIM(tb.locator) <> ''
+  AND (ts.source_class IS NULL OR ts.source_class NOT IN ('S6', 'S7'))
+`;
+
 /** Read every row. */
 export function all(
   db: DatabaseSync,
@@ -142,14 +191,25 @@ export function ftsQuery(raw: string): string {
  * database. A statement that names a table that is not there fails
  * the guard.
  */
-export const SQL_STATEMENTS: ReadonlyArray<{
+export interface SqlStatement {
   readonly id: string;
   readonly sql: string;
   readonly tables: readonly string[];
   readonly views: readonly string[];
   readonly columns: readonly string[];
-}> = [
-  {
+}
+
+/**
+ * EVERY SQL STATEMENT, BY NAME.
+ *
+ * The tools run THESE STRINGS -- not copies of them. That is the
+ * whole point: the schema-parity guard walks this record and asserts
+ * that every table, view and column each statement names exists in a
+ * real exported database. If the tools ran their own copies of the
+ * SQL, the guard would be checking strings nobody runs.
+ */
+export const SQL = {
+  search_dishes: {
     id: "search_dishes",
     // THE JOIN IS ON THE SLUG, NOT ON dish_fts.rowid = dishes.id.
     //
@@ -171,27 +231,12 @@ export const SQL_STATEMENTS: ReadonlyArray<{
           LIMIT ?`,
     tables: ["dish_fts", "dishes"],
     views: [],
-    columns: ["slug", "canonical_name", "short_description"],
+    // `rank` is the BM25 score -- a COMPUTED value, so it is
+    // declared by its alias and the schema check skips it: there is
+    // no `rank` column in the database, and there should not be.
+    columns: ["slug", "canonical_name", "short_description", "rank"],
   },
-  {
-    id: "search_dishes_cuisines",
-    sql: `SELECT DISTINCT v.dish_slug AS slug
-          FROM v_dish_cuisine v
-          WHERE v.cuisine_slug = ?`,
-    tables: [],
-    views: ["v_dish_cuisine"],
-    columns: ["dish_slug", "cuisine_slug"],
-  },
-  {
-    id: "search_dishes_families",
-    sql: `SELECT DISTINCT v.dish_slug AS slug
-          FROM v_dish_family v
-          WHERE v.family_slug = ?`,
-    tables: [],
-    views: ["v_dish_family"],
-    columns: ["dish_slug", "family_slug"],
-  },
-  {
+  get_dish_core: {
     id: "get_dish_core",
     sql: `SELECT d.id AS id, d.slug AS slug, d.canonical_name AS canonical_name,
                  d.short_description AS short_description,
@@ -215,7 +260,7 @@ export const SQL_STATEMENTS: ReadonlyArray<{
       "origin_date_latest",
     ],
   },
-  {
+  get_dish_names: {
     id: "get_dish_names",
     sql: `SELECT n.language AS language, n.script AS script, n.name AS name,
                  n.kind AS kind, n.is_primary AS is_primary, n.source AS source
@@ -226,7 +271,7 @@ export const SQL_STATEMENTS: ReadonlyArray<{
     views: [],
     columns: ["language", "script", "name", "kind", "is_primary", "source"],
   },
-  {
+  get_dish_cuisines: {
     id: "get_dish_cuisines",
     sql: `SELECT v.cuisine_slug AS slug, v.cuisine_name AS name, v.is_primary AS is_primary
           FROM v_dish_cuisine v WHERE v.dish_slug = ?
@@ -235,7 +280,7 @@ export const SQL_STATEMENTS: ReadonlyArray<{
     views: ["v_dish_cuisine"],
     columns: ["cuisine_slug", "cuisine_name", "is_primary"],
   },
-  {
+  get_dish_families: {
     id: "get_dish_families",
     sql: `SELECT v.family_slug AS slug, v.family_name AS name, v.is_primary AS is_primary
           FROM v_dish_family v WHERE v.dish_slug = ?
@@ -244,7 +289,7 @@ export const SQL_STATEMENTS: ReadonlyArray<{
     views: ["v_dish_family"],
     columns: ["family_slug", "family_name", "is_primary"],
   },
-  {
+  get_dish_categories: {
     id: "get_dish_categories",
     sql: `SELECT c.slug AS slug, c.name AS name, c.kind AS kind,
                  dc.is_primary AS is_primary
@@ -257,7 +302,7 @@ export const SQL_STATEMENTS: ReadonlyArray<{
     views: [],
     columns: ["slug", "name", "kind", "is_primary"],
   },
-  {
+  get_dish_ingredient_categories: {
     id: "get_dish_ingredient_categories",
     sql: `SELECT ic.slug AS slug, ic.name AS name
           FROM dish_ingredient_categories dic
@@ -269,7 +314,7 @@ export const SQL_STATEMENTS: ReadonlyArray<{
     views: [],
     columns: ["slug", "name"],
   },
-  {
+  get_dish_place_associations: {
     id: "get_dish_place_associations",
     sql: `SELECT pa.relationship_type AS relationship_type,
                  pa.entity_kind AS entity_kind, pa.entity_id AS entity_id,
@@ -295,7 +340,7 @@ export const SQL_STATEMENTS: ReadonlyArray<{
       "publication_state",
     ],
   },
-  {
+  get_dish_ingredients: {
     id: "get_dish_ingredients",
     sql: `SELECT i.canonical_name AS name, i.slug AS ingredient_slug,
                  i.category AS category, i.status AS status,
@@ -310,8 +355,8 @@ export const SQL_STATEMENTS: ReadonlyArray<{
     tables: ["dish_ingredients", "dishes", "ingredients"],
     views: [],
     columns: [
-      "name",
-      "ingredient_slug",
+      "canonical_name",
+      "slug",
       "category",
       "status",
       "quantity",
@@ -320,7 +365,7 @@ export const SQL_STATEMENTS: ReadonlyArray<{
       "preparation_note",
     ],
   },
-  {
+  get_dish_anatomy_parts: {
     id: "get_dish_anatomy_parts",
     sql: `SELECT a.number AS number, a.component_ref AS component_ref,
                  a.x_pct AS x_pct, a.y_pct AS y_pct,
@@ -342,7 +387,7 @@ export const SQL_STATEMENTS: ReadonlyArray<{
       "review_state",
     ],
   },
-  {
+  get_dish_culture_items: {
     id: "get_dish_culture_items",
     sql: `SELECT c.kind AS kind, c.place_label AS place_label,
                  c.period_label AS period_label, c.label AS label,
@@ -371,7 +416,7 @@ export const SQL_STATEMENTS: ReadonlyArray<{
       "attributed_to",
     ],
   },
-  {
+  get_dish_venues: {
     id: "get_dish_venues",
     sql: `SELECT v.name AS name, v.name_gloss AS name_gloss,
                  v.place_label AS place_label, v.role AS role,
@@ -396,8 +441,12 @@ export const SQL_STATEMENTS: ReadonlyArray<{
       "source_locator",
     ],
   },
-  {
+  get_dish_journey_beats: {
     id: "get_dish_journey_beats",
+    // THE VISIBILITY RULE IS APPLIED HERE.
+    //
+    // The `sources` join is what makes the rule expressible: the
+    // rule needs the source's CLASS, not just its id.
     sql: `SELECT b.id AS id, b.sequence AS sequence, b.place_name AS place_name,
                  b.lat AS lat, b.lng AS lng, b.year_approx AS year_approx,
                  b.label AS label, b.date_label AS date_label,
@@ -408,9 +457,10 @@ export const SQL_STATEMENTS: ReadonlyArray<{
                  b.place_role AS place_role, b.scope_note AS scope_note
           FROM dish_journey_beats b
           JOIN dishes d ON d.id = b.dish_id
-          WHERE d.slug = ?
+          LEFT JOIN sources s ON s.id = b.source_id
+          WHERE d.slug = ? AND ${BEAT_VISIBILITY_SQL}
           ORDER BY b.sequence`,
-    tables: ["dish_journey_beats", "dishes"],
+    tables: ["dish_journey_beats", "dishes", "sources"],
     views: [],
     columns: [
       "id",
@@ -432,16 +482,29 @@ export const SQL_STATEMENTS: ReadonlyArray<{
       "scope_note",
     ],
   },
-  {
+  get_dish_journey_movements: {
     id: "get_dish_journey_movements",
+    // BOTH BEATS MUST BE VISIBLE.
+    //
+    // A movement whose destination is hidden is itself hidden: it
+    // would otherwise point the reader at a beat they cannot see.
     sql: `SELECT m.id AS id, m.from_beat_id AS from_beat_id,
                  m.to_beat_id AS to_beat_id, m.label AS label,
                  m.confidence AS confidence, m.source_id AS source_id
           FROM dish_journey_movements m
           JOIN dishes d ON d.id = m.dish_id
-          WHERE d.slug = ?
+          JOIN dish_journey_beats fb ON fb.id = m.from_beat_id
+          LEFT JOIN sources fs ON fs.id = fb.source_id
+          JOIN dish_journey_beats tb ON tb.id = m.to_beat_id
+          LEFT JOIN sources ts ON ts.id = tb.source_id
+          WHERE d.slug = ? AND ${MOVEMENT_VISIBILITY_SQL}
           ORDER BY m.id`,
-    tables: ["dish_journey_movements", "dishes"],
+    tables: [
+      "dish_journey_movements",
+      "dishes",
+      "dish_journey_beats",
+      "sources",
+    ],
     views: [],
     columns: [
       "id",
@@ -452,7 +515,7 @@ export const SQL_STATEMENTS: ReadonlyArray<{
       "source_id",
     ],
   },
-  {
+  get_dish_media: {
     id: "get_dish_media",
     sql: `SELECT v.media_path AS media_path, v.license AS license,
                  v.normalized_license AS normalized_license,
@@ -472,25 +535,7 @@ export const SQL_STATEMENTS: ReadonlyArray<{
       "mime_type",
     ],
   },
-  {
-    id: "get_dish_media_ai_flags",
-    sql: `SELECT m.is_ai_illustration AS is_ai_illustration,
-                 m.license AS license, m.normalized_license AS normalized_license,
-                 m.rights_statement AS rights_statement
-          FROM media_attachments ma
-          JOIN dishes d ON d.id = ma.dish_id
-          JOIN media m ON m.id = ma.media_id
-          WHERE d.slug = ?`,
-    tables: ["media_attachments", "dishes", "media"],
-    views: [],
-    columns: [
-      "is_ai_illustration",
-      "license",
-      "normalized_license",
-      "rights_statement",
-    ],
-  },
-  {
+  get_lineage_entries: {
     id: "get_lineage_entries",
     sql: `SELECT v.lineage_slug AS lineage_slug, v.lineage_name AS lineage_name,
                  v.role AS role, v.explanation AS explanation,
@@ -509,51 +554,36 @@ export const SQL_STATEMENTS: ReadonlyArray<{
       "confidence_level",
     ],
   },
-  {
-    id: "get_lineage_relations_out",
-    sql: `SELECT r.to_dish_id AS other_dish_id, r.relation_type AS relation_type,
+  get_lineage_relations_both: {
+    id: "get_lineage_relations_both",
+    // EVERY relation of one dish, in BOTH directions.
+    //
+    // A relation has a from-dish and a to-dish, and either end may be
+    // the dish being asked about. So the query matches the dish on
+    // either side and reports which side it was on.
+    //
+    // The old code reused the COMPARISON's query -- which asks for a
+    // PAIR of dishes -- and passed the dish's own id twice. A dish is
+    // not its own other side, so the query matched nothing and the
+    // lineage reported no relations at all.
+    sql: `SELECT r.from_dish_id AS from_dish_id, r.to_dish_id AS to_dish_id,
+                 r.relation_type AS relation_type,
                  r.is_symmetric AS is_symmetric, r.strength AS strength,
                  r.status AS status
           FROM dish_relations r
-          JOIN dishes d ON d.id = r.from_dish_id
-          WHERE d.slug = ?`,
-    tables: ["dish_relations", "dishes"],
+          WHERE r.from_dish_id = ? OR r.to_dish_id = ?`,
+    tables: ["dish_relations"],
     views: [],
     columns: [
-      "other_dish_id",
+      "from_dish_id",
+      "to_dish_id",
       "relation_type",
       "is_symmetric",
       "strength",
       "status",
     ],
   },
-  {
-    id: "get_lineage_relations_in",
-    sql: `SELECT r.from_dish_id AS other_dish_id, r.relation_type AS relation_type,
-                 r.is_symmetric AS is_symmetric, r.strength AS strength,
-                 r.status AS status
-          FROM dish_relations r
-          JOIN dishes d ON d.id = r.to_dish_id
-          WHERE d.slug = ?`,
-    tables: ["dish_relations", "dishes"],
-    views: [],
-    columns: [
-      "other_dish_id",
-      "relation_type",
-      "is_symmetric",
-      "strength",
-      "status",
-    ],
-  },
-  {
-    id: "get_lineage_relation_types",
-    sql: `SELECT rt.slug AS slug, rt.name AS name, rt.is_symmetric AS is_symmetric
-          FROM relation_types rt WHERE rt.slug = ?`,
-    tables: ["relation_types"],
-    views: [],
-    columns: ["slug", "name", "is_symmetric"],
-  },
-  {
+  compare_relations: {
     id: "compare_relations",
     sql: `SELECT r.from_dish_id AS from_dish_id, r.to_dish_id AS to_dish_id,
                  r.relation_type AS relation_type, r.is_symmetric AS is_symmetric,
@@ -572,31 +602,27 @@ export const SQL_STATEMENTS: ReadonlyArray<{
       "status",
     ],
   },
-  {
-    id: "compare_ingredient_categories",
-    sql: `SELECT ic.slug AS slug, ic.name AS name
-          FROM dish_ingredient_categories dic
-          JOIN dishes d ON d.id = dic.dish_id
-          JOIN ingredient_categories ic ON ic.id = dic.ingredient_category_id
+  compare_ingredients: {
+    id: "compare_ingredients",
+    // The dish's INGREDIENTS -- the ingredient rows, not the
+    // categories.
+    //
+    // The categories are a summary ("meat", "noodle"), and the
+    // ingredients are the thing itself ("beef", "rice noodles"). A
+    // comparison that reported only the categories would tell a
+    // reader that two dishes share "meat" and never say they share
+    // beef.
+    sql: `SELECT i.slug AS slug, i.canonical_name AS name, i.category AS category
+          FROM dish_ingredients di
+          JOIN dishes d ON d.id = di.dish_id
+          JOIN ingredients i ON i.id = di.ingredient_id
           WHERE d.slug = ?
-          ORDER BY ic.name`,
-    tables: ["dish_ingredient_categories", "dishes", "ingredient_categories"],
+          ORDER BY di.position, i.canonical_name`,
+    tables: ["dish_ingredients", "dishes", "ingredients"],
     views: [],
-    columns: ["slug", "name"],
+    columns: ["slug", "canonical_name", "category"],
   },
-  {
-    id: "compare_categories",
-    sql: `SELECT c.slug AS slug, c.name AS name
-          FROM dish_categories dc
-          JOIN dishes d ON d.id = dc.dish_id
-          JOIN categories c ON c.id = dc.category_id
-          WHERE d.slug = ?
-          ORDER BY c.name`,
-    tables: ["dish_categories", "dishes", "categories"],
-    views: [],
-    columns: ["slug", "name"],
-  },
-  {
+  get_sources_view: {
     id: "get_sources_view",
     sql: `SELECT v.statement_id AS statement_id, v.review_status AS review_status,
                  v.claim_evidence_status AS claim_evidence_status,
@@ -627,7 +653,7 @@ export const SQL_STATEMENTS: ReadonlyArray<{
       "excerpt",
     ],
   },
-  {
+  get_sources_citations: {
     id: "get_sources_citations",
     sql: `SELECT c.claim_text AS claim_text, c.location AS location,
                  s.title AS source_title, s.authors AS source_authors,
@@ -644,57 +670,218 @@ export const SQL_STATEMENTS: ReadonlyArray<{
     columns: [
       "claim_text",
       "location",
-      "source_title",
-      "source_authors",
-      "source_year",
-      "source_publisher",
-      "source_url",
-      "source_doi",
+      "title",
+      "authors",
+      "year",
+      "publisher",
+      "url",
+      "doi",
       "source_type",
       "reliability",
       "source_class",
     ],
   },
-  {
-    id: "get_sources_beat_sources",
-    sql: `SELECT b.sequence AS sequence, b.place_name AS place_name,
-                 b.date_label AS date_label, b.date_precision AS date_precision,
-                 b.year_approx AS year_approx, b.evidence_kind AS evidence_kind,
-                 b.locator AS locator, b.source_id AS source_id,
-                 s.title AS source_title, s.authors AS source_authors,
-                 s.year AS source_year, s.publisher AS source_publisher,
-                 s.url AS source_url, s.doi AS source_doi,
-                 s.source_type AS source_type, s.reliability AS reliability,
-                 s.source_class AS source_class
+  get_dish_practice_notes: {
+    id: "get_dish_practice_notes",
+    // The practice notes: how the dish is actually made at the table.
+    //
+    // The live table is EMPTY (0 rows), so this query returns nothing
+    // for every published dish today. It is still queried, so that a
+    // client can tell "there are no practice notes" from "practice
+    // notes were not looked at" -- and so the day the table fills,
+    // the answer is already there.
+    sql: `SELECT pn.id AS id, pn.kind AS kind, pn.sequence AS sequence,
+                 pn.dimension AS dimension, pn.label AS label,
+                 pn.label_local AS label_local,
+                 pn.what_changes AS what_changes,
+                 pn.how_achieved AS how_achieved,
+                 pn.what_is_perceived AS what_is_perceived,
+                 pn.sensory_text AS sensory_text,
+                 pn.instruction_text AS instruction_text,
+                 pn.question_text AS question_text,
+                 pn.answer_text AS answer_text,
+                 pn.country AS country, pn.region AS region,
+                 pn.context_kind AS context_kind,
+                 pn.difference AS difference,
+                 pn.study_kind AS study_kind, pn.study_payload AS study_payload,
+                 pn.media_id AS media_id, pn.scope_caption AS scope_caption,
+                 pn.alt_text AS alt_text,
+                 pn.source_id AS source_id, pn.locator AS locator,
+                 pn.scope_note AS scope_note
+          FROM dish_practice_notes pn
+          JOIN dishes d ON d.id = pn.dish_id
+          WHERE d.slug = ?
+          ORDER BY pn.sequence, pn.id`,
+    tables: ["dish_practice_notes", "dishes"],
+    views: [],
+    columns: [
+      "id",
+      "kind",
+      "sequence",
+      "dimension",
+      "label",
+      "label_local",
+      "what_changes",
+      "how_achieved",
+      "what_is_perceived",
+      "sensory_text",
+      "instruction_text",
+      "question_text",
+      "answer_text",
+      "country",
+      "region",
+      "context_kind",
+      "difference",
+      "study_kind",
+      "study_payload",
+      "media_id",
+      "scope_caption",
+      "alt_text",
+      "source_id",
+      "locator",
+      "scope_note",
+    ],
+  },
+  search_dishes_categories: {
+    id: "search_dishes_categories",
+    // The search's category filter. It is not the same statement as
+    // get_dish_categories -- this one has no ORDER BY, because it is
+    // a membership test and not a display.
+    sql: `SELECT c.slug AS slug, c.name AS name
+          FROM dish_categories dc
+          JOIN dishes d ON d.id = dc.dish_id
+          JOIN categories c ON c.id = dc.category_id
+          WHERE d.slug = ?`,
+    tables: ["dish_categories", "dishes", "categories"],
+    views: [],
+    columns: ["slug", "name"],
+  },
+  search_dishes_cuisine_slugs: {
+    id: "search_dishes_cuisine_slugs",
+    // The cuisines AND families of ONE dish, for the search's
+    // results. The filter matches on either the slug or the name,
+    // because a reader asks for "noodle-soup" as readily as for
+    // "Noodle Soup".
+    sql: `SELECT v.cuisine_slug AS slug, v.cuisine_name AS name
+          FROM v_dish_cuisine v WHERE v.dish_slug = ?`,
+    views: ["v_dish_cuisine"],
+    tables: [],
+    columns: ["cuisine_slug", "cuisine_name"],
+  },
+  search_dishes_family_slugs: {
+    id: "search_dishes_family_slugs",
+    sql: `SELECT v.family_slug AS slug, v.family_name AS name
+          FROM v_dish_family v WHERE v.dish_slug = ?`,
+    views: ["v_dish_family"],
+    tables: [],
+    columns: ["family_slug", "family_name"],
+  },
+  compare_citation_counts: {
+    id: "compare_citation_counts",
+    // How many citations each side has.
+    //
+    // A comparison that reported only the shared and the separate
+    // ingredients would say nothing about how WELL EVIDENCED each
+    // side is. The count is the honest answer: it is a count, not a
+    // quality score.
+    sql: `SELECT COUNT(*) AS citation_count
+          FROM claim_citations cc
+          JOIN statements st ON st.id = cc.statement_id
+          JOIN dishes d ON d.id = st.dish_id
+          WHERE d.slug = ?`,
+    tables: ["claim_citations", "statements", "dishes"],
+    views: [],
+    // The statement reads a COUNT, and the alias is `citation_count`.
+    // A count has no source column, so the declaration names the
+    // alias -- which is what the guard's own rule says to do for a
+    // computed value.
+    columns: ["citation_count"],
+  },
+  get_lineage_journey_beats: {
+    id: "get_lineage_journey_beats",
+    // The lineage tool's beats: fewer columns than get_dish's, and
+    // the SAME visibility rule.
+    sql: `SELECT b.id AS id, b.sequence AS sequence, b.place_name AS place_name,
+                 b.lat AS lat, b.lng AS lng, b.year_approx AS year_approx,
+                 b.label AS label, b.date_label AS date_label,
+                 b.date_precision AS date_precision,
+                 b.evidence_kind AS evidence_kind,
+                 b.confidence AS confidence, b.source_id AS source_id,
+                 b.locator AS locator
           FROM dish_journey_beats b
           JOIN dishes d ON d.id = b.dish_id
           LEFT JOIN sources s ON s.id = b.source_id
-          WHERE d.slug = ?
+          WHERE d.slug = ? AND ${BEAT_VISIBILITY_SQL}
           ORDER BY b.sequence`,
     tables: ["dish_journey_beats", "dishes", "sources"],
     views: [],
     columns: [
+      "id",
       "sequence",
       "place_name",
+      "lat",
+      "lng",
+      "year_approx",
+      "label",
       "date_label",
       "date_precision",
-      "year_approx",
       "evidence_kind",
-      "locator",
+      "confidence",
       "source_id",
-      "source_title",
-      "source_authors",
-      "source_year",
-      "source_publisher",
-      "source_url",
-      "source_doi",
-      "source_type",
-      "reliability",
-      "source_class",
+      "locator",
     ],
   },
-  {
-    id: "get_sourcing_difficulty_ingredients",
+  get_dish_media_ai_statements: {
+    id: "get_dish_media_ai_statements",
+    // The rights statement of each image, with its AI flag.
+    sql: `SELECT m.media_path AS media_path,
+                 m.is_ai_illustration AS is_ai_illustration,
+                 m.rights_statement AS rights_statement
+          FROM media_attachments ma
+          JOIN dishes d ON d.id = ma.dish_id
+          JOIN media m ON m.id = ma.media_id
+          WHERE d.slug = ?`,
+    tables: ["media_attachments", "dishes", "media"],
+    views: [],
+    columns: ["media_path", "is_ai_illustration", "rights_statement"],
+  },
+  compare_ingredient_categories_for_dish: {
+    id: "compare_ingredient_categories_for_dish",
+    sql: `SELECT ic.slug AS slug, ic.name AS name
+          FROM dish_ingredient_categories dic
+          JOIN dishes d ON d.id = dic.dish_id
+          JOIN ingredient_categories ic ON ic.id = dic.ingredient_category_id
+          WHERE d.slug = ?
+          ORDER BY ic.name`,
+    tables: ["dish_ingredient_categories", "dishes", "ingredient_categories"],
+    views: [],
+    columns: ["slug", "name"],
+  },
+  compare_categories_for_dish: {
+    id: "compare_categories_for_dish",
+    sql: `SELECT c.slug AS slug, c.name AS name
+          FROM dish_categories dc
+          JOIN dishes d ON d.id = dc.dish_id
+          JOIN categories c ON c.id = dc.category_id
+          WHERE d.slug = ?
+          ORDER BY c.name`,
+    tables: ["dish_categories", "dishes", "categories"],
+    views: [],
+    columns: ["slug", "name"],
+  },
+  compare_span_beat_years: {
+    id: "compare_span_beat_years",
+    sql: `SELECT b.year_approx AS year_approx, b.date_label AS date_label
+          FROM dish_journey_beats b
+          JOIN dishes d ON d.id = b.dish_id
+          LEFT JOIN sources s ON s.id = b.source_id
+          WHERE d.slug = ? AND ${BEAT_VISIBILITY_SQL}`,
+    tables: ["dish_journey_beats", "dishes", "sources"],
+    views: [],
+    columns: ["year_approx", "date_label"],
+  },
+  get_sourcing_difficulty_ingredient_rows: {
+    id: "get_sourcing_difficulty_ingredient_rows",
     sql: `SELECT i.canonical_name AS name, i.slug AS ingredient_slug,
                  i.category AS category, i.status AS status,
                  i.ubiquitous AS ubiquitous, i.origin_geo_id AS origin_geo_id,
@@ -708,8 +895,8 @@ export const SQL_STATEMENTS: ReadonlyArray<{
     tables: ["dish_ingredients", "dishes", "ingredients"],
     views: [],
     columns: [
-      "name",
-      "ingredient_slug",
+      "canonical_name",
+      "slug",
       "category",
       "status",
       "ubiquitous",
@@ -719,4 +906,58 @@ export const SQL_STATEMENTS: ReadonlyArray<{
       "is_optional",
     ],
   },
-];
+  table_exists: {
+    id: "table_exists",
+    // Whether a table is in the export at all.
+    //
+    // The sourcing tool uses it to check for the availability table,
+    // which Open Data v1 does NOT publish. Asking the export
+    // directly is better than assuming: if a later export adds it,
+    // the tool starts using it without a code change.
+    sql: `SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?`,
+    tables: [],
+    views: [],
+    columns: ["name"],
+  },
+  get_sources_beat_sources: {
+    id: "get_sources_beat_sources",
+    sql: `SELECT b.sequence AS sequence, b.place_name AS place_name,
+                 b.date_label AS date_label, b.date_precision AS date_precision,
+                 b.year_approx AS year_approx, b.evidence_kind AS evidence_kind,
+                 b.locator AS locator, b.source_id AS source_id,
+                 s.title AS source_title, s.authors AS source_authors,
+                 s.year AS source_year, s.publisher AS source_publisher,
+                 s.url AS source_url, s.doi AS source_doi,
+                 s.source_type AS source_type, s.reliability AS reliability,
+                 s.source_class AS source_class
+          FROM dish_journey_beats b
+          JOIN dishes d ON d.id = b.dish_id
+          LEFT JOIN sources s ON s.id = b.source_id
+          WHERE d.slug = ? AND ${BEAT_VISIBILITY_SQL}
+          ORDER BY b.sequence`,
+    tables: ["dish_journey_beats", "dishes", "sources"],
+    views: [],
+    columns: [
+      "sequence",
+      "place_name",
+      "date_label",
+      "date_precision",
+      "year_approx",
+      "evidence_kind",
+      "locator",
+      "source_id",
+      "title",
+      "authors",
+      "year",
+      "publisher",
+      "url",
+      "doi",
+      "source_type",
+      "reliability",
+      "source_class",
+    ],
+  },
+};
+
+/** Every statement, as a list. The schema-parity guard walks this. */
+export const SQL_STATEMENTS: readonly SqlStatement[] = Object.values(SQL);

@@ -20,12 +20,14 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
   CallToolRequestSchema,
+  ErrorCode,
   ListResourcesRequestSchema,
   ListToolsRequestSchema,
+  McpError,
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { TOOL_SCHEMAS } from "./schemas.js";
+import { TOOL_JSON_SCHEMAS, TOOL_SCHEMAS } from "./schemas.js";
 import type { OpenDataStore } from "./store.js";
 import {
   compareDishes,
@@ -143,7 +145,13 @@ export function createServer(store: OpenDataStore): Server {
     tools: TOOLS.map((t) => ({
       name: t.name,
       description: t.description,
-      inputSchema: t.inputSchema,
+      // THE JSON SCHEMA, NOT THE ZOD OBJECT.
+      //
+      // The wire format carries JSON Schema. Handing a client a zod
+      // object hands it `{def: {shape: {...}}}` -- zod's internals --
+      // and the client cannot tell what arguments the tool takes, so
+      // it cannot call it. The low-level server does not convert.
+      inputSchema: TOOL_JSON_SCHEMAS[t.name],
     })),
   }));
 
@@ -159,15 +167,31 @@ export function createServer(store: OpenDataStore): Server {
     ],
   }));
 
-  server.setRequestHandler(ReadResourceRequestSchema, async (request) => ({
-    contents: [
-      {
-        uri: request.params.uri,
-        mimeType: "application/json",
-        text: JSON.stringify(datasetManifest(store), null, 2),
-      },
-    ],
-  }));
+  server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+    // THE URI IS CHECKED.
+    //
+    // Without this, ANY uri reads the manifest: a client asking for
+    // "gustale://dataset/anything" gets the manifest back, and the
+    // server claims to serve a resource it does not have. A resource
+    // server that answers a request for a resource it does not have
+    // is a server whose answers cannot be trusted.
+    if (request.params.uri !== MANIFEST_URI) {
+      throw new McpError(
+        ErrorCode.InvalidParams,
+        `No such resource: ${request.params.uri}. This server publishes one resource, ${MANIFEST_URI}.`,
+      );
+    }
+
+    return {
+      contents: [
+        {
+          uri: request.params.uri,
+          mimeType: "application/json",
+          text: JSON.stringify(datasetManifest(store), null, 2),
+        },
+      ],
+    };
+  });
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;

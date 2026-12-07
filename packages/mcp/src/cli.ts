@@ -7,41 +7,28 @@
  * On a stdio transport, stdout IS the protocol channel. So this
  * process:
  *
- *   - sends Node's experimental warnings to STDERR, not stdout;
  *   - never writes to stdout except through the MCP transport;
  *   - writes its own diagnostics (the version, the help, the errors)
  *     to STDERR.
  *
- * The warning suppression is a `process.emitWarning` override rather
- * than `--no-warnings`, because `--no-warnings` is a NODE option and
- * this binary is run by an MCP client that does not pass any.
- *
+ * ON NODE'S EXPERIMENTAL WARNINGS
+ * -------------------------------
  * `node:sqlite` is still experimental in Node 22, and it prints a
- * warning on first use. That warning would land on stdout and break
- * the stream -- so it is redirected to stderr here, before anything
- * imports the store.
+ * warning on first use. That warning does NOT need to be redirected
+ * here: Node's warning handler already writes to STDERR, so the
+ * warning never reaches the frame channel.
+ *
+ * That was verified, not assumed -- a probe that imports `node:sqlite`
+ * and writes a row prints the warning on stderr and NOTHING on
+ * stdout.
+ *
+ * An earlier version of this file overrode `process.emitWarning` to
+ * "redirect" it. The override was a no-op -- it re-emitted the
+ * warning through the original function, which is what Node does
+ * anyway -- so it was removed rather than kept as decoration. What
+ * actually protects the stream is that this process never writes to
+ * stdout itself, and the stdio end-to-end test proves it.
  */
-import { emitWarning } from "node:process";
-
-// The warning arrives BEFORE anything else, so this has to be first.
-const originalEmitWarning = emitWarning;
-process.emitWarning = ((warning: string | Error, ...rest: unknown[]) => {
-  const name =
-    typeof rest[0] === "object" && rest[0] !== null
-      ? (rest[0] as { type?: string }).type
-      : undefined;
-  // The ExperimentalWarning is the one that matters: it is printed on
-  // first use of node:sqlite, which happens inside the store.
-  if (name === "ExperimentalWarning") {
-    originalEmitWarning(warning as string, {
-      type: "ExperimentalWarning",
-      ...(rest[0] as object),
-    });
-    return;
-  }
-  originalEmitWarning(warning as string, ...(rest as []));
-}) as typeof emitWarning;
-
 import { serveStdio } from "./server.js";
 import { type OpenDataStore, openStore, StoreError } from "./store.js";
 
