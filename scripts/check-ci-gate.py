@@ -69,6 +69,7 @@ The paths that make CI do real work, taken from `ci.yml` itself:
     packages/db/**     the database package: typecheck, migrations, seed
     packages/ui/**     the shared UI package
     packages/sourcing/**  the sourcing package
+    packages/mcp/**     the read-only MCP server: typecheck and tests
     scripts/**         every script CI runs, including the gates
     db/**              migrations and schema
     pnpm-lock.yaml     the dependency tree
@@ -124,6 +125,7 @@ CI_BUILT_PATHS = (
     "packages/db/",
     "packages/ui/",
     "packages/sourcing/",
+    "packages/mcp/",
     "scripts/",
     "db/",
     ".github/workflows/",

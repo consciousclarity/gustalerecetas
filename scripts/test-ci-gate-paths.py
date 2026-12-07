@@ -280,6 +280,7 @@ code_cases = [
     ["packages/db/src/schema.ts"],
     ["packages/ui/src/Button.tsx"],
     ["packages/sourcing/src/parse.ts"],
+    ["packages/mcp/src/tools.ts"],
     ["scripts/check-live-approval.sh"],
     ["db/migrations/0073_x.sql"],
     [".github/workflows/ci.yml"],
