@@ -144,6 +144,11 @@ www.gustale.com {
 		root * /srv/gustale-open-data
 		uri strip_prefix /open-data
 		header Cache-Control "public, max-age=31536000, immutable"
+		# The export is PUBLIC DATA, meant to be fetched from anywhere:
+		# a browser-based MCP client, a notebook in a hosted environment,
+		# a CI job on another continent. Without this header the browser
+		# blocks the response before the reader ever sees it.
+		header Access-Control-Allow-Origin "*"
 		file_server
 	}
 	@open_data_latest {
@@ -154,10 +159,24 @@ www.gustale.com {
 		root * /srv/gustale-open-data
 		uri strip_prefix /open-data
 		header Cache-Control "public, max-age=300"
+		header Access-Control-Allow-Origin "*"
 		file_server
 	}
-	# Anything else under /open-data -> 404
-	@open_data_other path /open-data /open-data/
+	# Anything else under /open-data -> 404.
+	#
+	# This catches /open-data, /open-data/ and every /open-data/<x>
+	# that is not under v1 -- /open-data/v2, /open-data/latest, a typo.
+	#
+	# Without this rule those paths would fall through to the catch-all
+	# `reverse_proxy 127.0.0.1:4002` and be answered by the Astro site,
+	# which would return its own 404 page -- an HTML page for a request
+	# that asked for data, and a 404 that looks like the wrong domain
+	# rather than the wrong path. An explicit 404 is the honest answer:
+	# the path does not exist, and it never did.
+	@open_data_other {
+		path /open-data /open-data/*
+		not path_regexp ^/open-data/v1/
+	}
 	handle @open_data_other {
 		respond 404
 	}

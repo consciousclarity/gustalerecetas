@@ -90,6 +90,7 @@ from open_data_allowlist import (  # noqa: E402
     Column,
     TableSpec,
     exported_column_names,
+    grant_statements,
 )
 
 try:  # pragma: no cover - import guard
@@ -143,7 +144,13 @@ def connect_read_only(dsn: str, *, dbname: str | None) -> Any:
         )
         if not resolved:
             raise ExportError("the guard did not resolve a database name.")
-    elif dbname == "gustale":
+    elif (dbname or _dbname_from_dsn(dsn)) == "gustale":
+        # The database name was not passed AND the DSN does not name
+        # one, so the check falls back to the DSN. Without that
+        # fallback a DSN of `postgresql://…@host/gustale` with no
+        # `--db` would slip past this branch entirely -- and this
+        # branch is the last line of defence when db_guard is not
+        # importable. It must not be a hole.
         raise ExportError(
             "refusing to touch the live database name without db_guard: "
             "scripts/lib/db_guard.py is the project's own gate for live "
@@ -513,6 +520,11 @@ def write_sqlite(data: dict[str, list[dict[str, Any]]], out_dir: Path) -> dict[s
     """
     path = out_dir / "gustale-open-data-v1.sqlite"
     if path.exists():
+        # The file is written into a STAGING directory, so this is not
+        # the live copy and nothing is serving it. But the unlink is
+        # still the right thing: a SQLite file that already exists is
+        # opened and appended to, and a leftover file would carry rows
+        # from a previous export into this one.
         path.unlink()
     conn = sqlite3.connect(path)
     conn.execute("PRAGMA journal_mode = OFF")
@@ -948,16 +960,22 @@ def build_manifest(
         for row in data.get("media_attachments", [])
         if row.get("dish_id")
     )
+    # The DEPTH tables, and only the depth tables.
+    #
+    # The earlier version of this metric counted the TAXONOMY tables --
+    # dish_cuisines, dish_families, dish_techniques and the rest -- and
+    # so reported that ALL 1,438 dishes had "depth". That was true of
+    # the taxonomy and false of the depth: a cuisine is a label, and a
+    # journey beat is a dated place the dish passed through. The
+    # metric is now the honest one, and it is much smaller.
     depth_tables = (
-        "dish_cuisines",
-        "dish_families",
-        "dish_techniques",
-        "dish_traditions",
-        "dish_categories",
-        "dish_ingredients",
-        "dish_preparations",
+        "dish_culture_items",
+        "dish_venues",
+        "dish_journey_beats",
+        "dish_anatomy_parts",
+        "dish_practice_notes",
     )
-    coverage = {
+    coverage: dict[str, Any] = {
         "dishes": published,
         "dishesWithCover": with_cover,
         "dishesWithAnyDepth": sum(
@@ -983,6 +1001,9 @@ def build_manifest(
             {r.get("dish_id") for r in data.get("citations", []) if r.get("dish_id")}
         ),
     }
+    # The depth tables the metric is computed over, named so a reader
+    # knows what "depth" means here.
+    coverage["depthTables"] = list(depth_tables)
 
     exclusions = [
         {
@@ -1106,8 +1127,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--out-dir",
-        required=True,
-        help="Where to write the artefacts.",
+        required=False,
+        help="Where to write the artefacts. Not required with --print-grants.",
     )
     parser.add_argument(
         "--db",
@@ -1144,16 +1165,121 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Do not write dishes.jsonld (used by the fast unit tests).",
     )
+    parser.add_argument(
+        "--print-grants",
+        metavar="ROLE",
+        default=None,
+        help=(
+            "Print the least-privilege GRANT statements for ROLE and exit. "
+            "The list is generated from the allowlist, so it cannot drift "
+            "from the queries the exporter actually runs."
+        ),
+    )
     return parser.parse_args(argv)
+
+
+def publish(
+    staging: Path,
+    out_dir: Path,
+    build_id: str,
+    files: list[dict[str, Any]],
+) -> dict[str, str]:
+    """Move a staged export into place, atomically.
+
+    Three steps, in this order, and the order is the whole point.
+
+    1. THE IMMUTABLE BUILD. The staged build directory is renamed into
+       `<out-dir>/<build-id>/`. A rename inside one filesystem is
+       atomic: the directory appears complete or not at all. If that
+       build-id already exists — the same content was exported before —
+       it is left exactly as it is. It is immutable by contract, so
+       overwriting it would break a pinned URL that a consumer is
+       still reading.
+
+    2. THE LATEST ARTEFACTS. Each file is swapped in with
+       `os.replace()`, which is an atomic rename over the old file. A
+       reader fetching one file sees either the old bytes or the new
+       bytes, never a half-written file.
+
+    3. THE MANIFEST, LAST. `dataset.json` names the other files and
+       carries their checksums. Publishing it last means a reader who
+       reads the manifest and then fetches what it names always finds
+       the files the manifest described.
+
+    The staging directory is left for the caller to remove.
+    """
+    versioned_dir = out_dir / build_id
+
+    # 1. The immutable build.
+    if versioned_dir.exists():
+        versioned = "kept (this build already exists)"
+    else:
+        staged_build = staging / build_id
+        staged_build.mkdir(parents=True, exist_ok=True)
+        for record in files:
+            source = staging / record["path"]
+            target = staged_build / record["path"]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+        shutil.copy2(staging / "dataset.json", staged_build / "dataset.json")
+        # The rename is the atomic step.
+        os.replace(staged_build, versioned_dir)
+        versioned = "published"
+
+    # 2. The latest artefacts, dataset.json last.
+    #
+    # The manifest is EXCLUDED from this loop and moved by the explicit
+    # step below, so it is swapped exactly once and exactly last. (The
+    # manifest does not list itself in `files`, but excluding it here
+    # makes that a property of the function rather than a property of
+    # its caller.)
+    ordered = sorted(
+        (record for record in files if record["path"] != "dataset.json"),
+        key=lambda record: record["path"],
+    )
+    for record in ordered:
+        source = staging / record["path"]
+        target = out_dir / record["path"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(source, target)
+    manifest_target = out_dir / "dataset.json"
+    os.replace(staging / "dataset.json", manifest_target)
+
+    return {"versioned": versioned}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
+
+    # --print-grants prints the SQL and exits. It needs no DSN and no
+    # database: the grant list is derived from the allowlist, which is
+    # code.
+    if args.print_grants:
+        role = args.print_grants
+        print(
+            "-- Least-privilege read access for the Open Data v1 export.\n"
+            "-- Generated by scripts/export-open-data.py --print-grants,\n"
+            "-- from scripts/lib/open_data_allowlist.py. Do not edit by\n"
+            "-- hand: regenerate it, or the grants will drift from the\n"
+            "-- queries.\n"
+            "--\n"
+            "-- These are exactly the tables the export READS. No user,\n"
+            "-- session, credential, review-queue or private object\n"
+            "-- table is in this list, and the role cannot see a row of\n"
+            "-- any of them.\n"
+        )
+        for statement in grant_statements(role):
+            print(statement)
+        return 0
+
     if not args.dsn:
         print(
             "no DSN: pass --dsn, or set $OPEN_DATA_DSN / $DATABASE_URL",
             file=sys.stderr,
         )
+        return 2
+    if not args.out_dir:
+        print("no --out-dir: nowhere to write the artefacts", file=sys.stderr)
         return 2
 
     out_dir = Path(args.out_dir).expanduser().resolve()
@@ -1170,6 +1296,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             except (OSError, json.JSONDecodeError):
                 previous = {}
             if previous.get("sourceFingerprint") == fingerprint:
+                # Nothing has changed, so nothing is written -- and no
+                # staging directory is created at all. A no-op run must
+                # leave the output directory exactly as it found it.
                 print(f"unchanged: {fingerprint}")
                 return 0
 
@@ -1180,63 +1309,91 @@ def main(argv: Sequence[str] | None = None) -> int:
     generated_at = args.generated_at or datetime.now(timezone.utc).isoformat()
     build_id = args.build_id or fingerprint[:12]
 
-    file_records = write_parquet(data, out_dir)
-    sqlite_record = write_sqlite(data, out_dir)
-    file_records.append(sqlite_record)
-
-    if not args.skip_jsonld:
-        jsonld_path = out_dir / "dishes.jsonld"
-        jsonld_path.write_text(
-            json.dumps(build_jsonld(data), indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
-        file_records.append(
-            {
-                "path": "dishes.jsonld",
-                "format": "jsonld",
-                "bytes": jsonld_path.stat().st_size,
-                "sha256": sha256_file(jsonld_path),
-                "nodeCount": len(data.get("dishes", [])),
-            }
-        )
-
-    manifest = build_manifest(
-        data=data,
-        file_records=file_records,
-        fingerprint=fingerprint,
-        digests=digests,
-        generated_at=generated_at,
-        generator_version=args.generator_version,
-    )
-    # The immutable URL paths, so a consumer can pin a build.
-    for record in manifest["files"]:
-        record["immutablePath"] = f"{OPEN_DATA_PATH}/{build_id}/{record['path']}"
-        record["latestPath"] = f"{OPEN_DATA_PATH}/{record['path']}"
-    manifest["buildId"] = build_id
-
-    manifest_path = out_dir / "dataset.json"
-    manifest_path.write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
-
-    # THE IMMUTABLE COPY.
+    # THE STAGING DIRECTORY.
     #
-    # The same files, also under <out-dir>/<build-id>/, so a consumer
-    # can pin one build and have its URL never change. The build-id is
-    # the first 12 hex characters of the content fingerprint, so the
-    # same content always lands at the same path and the copy is
-    # byte-identical every time it is written.
-    #
-    # It is written from the files that were just produced, so the two
-    # tiers cannot disagree.
-    versioned_dir = out_dir / build_id
-    versioned_dir.mkdir(parents=True, exist_ok=True)
-    for record in manifest["files"]:
-        source = out_dir / record["path"]
-        target = versioned_dir / record["path"]
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
-    shutil.copy2(manifest_path, versioned_dir / "dataset.json")
+    # Everything is generated here first, and nothing is served from
+    # here. It lives INSIDE --out-dir so that the publish step is a
+    # rename within one filesystem, which is what makes it atomic: a
+    # rename across filesystems is a copy, and a copy is a window in
+    # which a reader can see a half-written file.
+    staging = out_dir / f".staging-{os.getpid()}"
+    if staging.exists():
+        shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir(parents=True)
+
+    try:
+        file_records = write_parquet(data, staging)
+        sqlite_record = write_sqlite(data, staging)
+        file_records.append(sqlite_record)
+
+        if not args.skip_jsonld:
+            jsonld_path = staging / "dishes.jsonld"
+            jsonld_path.write_text(
+                json.dumps(build_jsonld(data), indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            file_records.append(
+                {
+                    "path": "dishes.jsonld",
+                    "format": "jsonld",
+                    "bytes": jsonld_path.stat().st_size,
+                    "sha256": sha256_file(jsonld_path),
+                    "nodeCount": len(data.get("dishes", [])),
+                }
+            )
+
+        manifest = build_manifest(
+            data=data,
+            file_records=file_records,
+            fingerprint=fingerprint,
+            digests=digests,
+            generated_at=generated_at,
+            generator_version=args.generator_version,
+        )
+        # The immutable URL paths, so a consumer can pin a build.
+        for record in manifest["files"]:
+            record["immutablePath"] = f"{OPEN_DATA_PATH}/{build_id}/{record['path']}"
+            record["latestPath"] = f"{OPEN_DATA_PATH}/{record['path']}"
+        manifest["buildId"] = build_id
+
+        manifest_path = staging / "dataset.json"
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+
+        # ── PUBLISH ─────────────────────────────────────────────────────────
+        #
+        # Everything above was written into a STAGING directory that
+        # nobody is serving. This is where the artefacts go live, and
+        # the order matters:
+        #
+        #   1. The immutable build directory is moved into place with a
+        #      single rename. A rename within one filesystem is atomic,
+        #      so the build directory appears COMPLETE or not at all. A
+        #      reader who pins a build never sees a half-written one.
+        #
+        #   2. Each latest artefact is swapped in with os.replace(),
+        #      which is an atomic rename. A reader fetching one file
+        #      never sees a partially written one.
+        #
+        #   3. dataset.json is swapped LAST. The manifest is what a
+        #      reader fetches first, and it carries the checksums of
+        #      everything else. Publishing it last means a reader who
+        #      reads the manifest and then the files it names always
+        #      finds the files it described -- the manifest never
+        #      describes bytes that are not there yet.
+        #
+        # The order in the earlier version was the opposite: the files
+        # were overwritten in place and the manifest last, so a reader
+        # during a refresh could read a manifest describing the NEW
+        # files and then fetch the OLD ones, or fetch a file while it
+        # was being rewritten.
+        published = publish(staging, out_dir, build_id, manifest["files"])
+    finally:
+        # The staging directory goes away whether the publish worked or
+        # not. A failed export must not leave a .staging-* directory
+        # behind for the next run to trip over.
+        shutil.rmtree(staging, ignore_errors=True)
 
     if state_path:
         state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1255,6 +1412,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     print(f"exported {manifest['counts'].get('dishes', 0)} dishes")
     print(f"fingerprint {fingerprint}")
+    print(f"build {build_id} ({published['versioned']})")
     print(f"out {out_dir}")
     return 0
 

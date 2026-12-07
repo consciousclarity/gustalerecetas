@@ -248,40 +248,86 @@ install -d -o gustale -g gustale -m 0755 /var/lib/gustale-open-data
 
 ### 5.2 The exporter and its environment
 
+**The exporter runs from the build checkout, not from a copy.** This is
+a correctness requirement, not a preference, and the reason is
+`scripts/lib/db_guard.py`.
+
+The guard decides whether a process may reach the live database by
+looking at **the calling script's path, resolved relative to the repo
+root** — and it derives the repo root from its own file's location
+(`scripts/lib/db_guard.py` → two levels up → the checkout root). It
+then compares that relative path against the allowlist, **exactly**.
+
+The allowlist key is `scripts/export-open-data.py`. So the script must
+sit at `<root>/scripts/export-open-data.py`.
+
+Installing it **flat**, as `/home/deploy/gustale-open-data/export-open-data.py`,
+makes the relative path `gustale-open-data/export-open-data.py`, which
+matches nothing — and **every single run would be refused with
+`LiveDatabaseRefused`**. The same applies to a copy of `db_guard.py`
+placed beside a flat script.
+
+So the unit runs `/home/deploy/gustale-build/scripts/export-open-data.py`.
+That checkout is kept at the current `main` by the CI deploy, which
+also means there is **no second copy to fall out of date**: the code
+that runs is the code that is on main. The checkout is root-owned but
+world-readable and world-executable (0755 directories, 0644 files), so
+`gustale` can read and run it.
+
+What the root install actually does:
+
 ```bash
 install -d -o gustale -g gustale -m 0755 /home/deploy/gustale-open-data
 
-# The exporter and the allowlist it imports.
-install -o gustale -g gustale -m 0755 \
-    /home/deploy/gustale-build/scripts/export-open-data.py \
-    /home/deploy/gustale-open-data/export-open-data.py
-install -d -o gustale -g gustale -m 0755 /home/deploy/gustale-open-data/lib
-install -o gustale -g gustale -m 0755 \
-    /home/deploy/gustale-build/scripts/lib/open_data_allowlist.py \
-    /home/deploy/gustale-open-data/lib/open_data_allowlist.py
-install -o gustale -g gustale -m 0755 \
-    /home/deploy/gustale-build/scripts/lib/db_guard.py \
-    /home/deploy/gustale-open-data/lib/db_guard.py
-
-# The virtualenv.
+# The virtualenv. It lives OUTSIDE the build checkout, because the
+# checkout must stay clean for the deploy.
 uv venv /home/deploy/gustale-open-data/.venv --python 3.12
 uv pip install --python /home/deploy/gustale-open-data/.venv/bin/python \
     'psycopg[binary]' pyarrow
 ```
 
+That is all. The script itself is not copied anywhere: the service
+points at the build checkout.
+
+**If you want a copy instead**, it must preserve the `scripts/` +
+`scripts/lib/` layout — `/home/deploy/gustale-open-data/scripts/export-open-data.py`
+and `/home/deploy/gustale-open-data/scripts/lib/db_guard.py` — so that
+the relative path still resolves to `scripts/export-open-data.py`. A flat
+copy does not work.
+
 ### 5.3 The DSN — and the role it should use
 
 **Do not use the live superuser.** Create a role that can only read the
-public catalogue:
+tables the export actually reads.
+
+**Do not use `GRANT SELECT ON ALL TABLES IN SCHEMA public`.** That
+would hand the export role the ability to read `users`, `session`,
+`passkey`, `publish_credential` and every other private table — a
+read-only role that can read the password table is not least-privilege,
+it is a smaller blast radius.
+
+The grant list is **generated from the allowlist**, so it cannot drift
+from the queries the exporter runs:
+
+```bash
+python3 scripts/export-open-data.py --print-grants gustale_open_data
+```
+
+That prints the exact statements — 44 tables, none of them private.
+Review the output, then run it as a superuser:
 
 ```sql
 CREATE ROLE gustale_open_data LOGIN PASSWORD '…';
 GRANT CONNECT ON DATABASE gustale TO gustale_open_data;
 GRANT USAGE ON SCHEMA public TO gustale_open_data;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO gustale_open_data;
+GRANT SELECT ON TABLE public.categories, public.citations, … TO gustale_open_data;
 ```
 
-Then:
+(The `…` is the generated list. Copy it from the command, do not type
+it — the list is derived from the SQL, so a hand-typed copy is exactly
+the drift this exists to prevent.)
+
+Then the environment file:
 
 ```bash
 cat > /home/deploy/gustale-open-data/export.env <<'EOF'

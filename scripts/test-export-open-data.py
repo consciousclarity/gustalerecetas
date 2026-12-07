@@ -47,6 +47,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
@@ -607,14 +608,62 @@ class DeterminismTest(unittest.TestCase):
 
 
 class IfChangedTest(unittest.TestCase):
-    """`--if-changed` must be a genuine no-op."""
+    """`--if-changed` must be a genuine no-op.
+
+    These tests drive the exporter's OWN `main()`, with the database
+    mocked out, so they exercise the real code path -- the state-file
+    read, the fingerprint comparison, the early return and the staging
+    directory -- rather than a re-implementation of it.
+    """
+
+    def _run_main(
+        self,
+        out_dir: Path,
+        state_file: Path | None,
+        *,
+        fingerprint: str,
+        data: dict[str, list[dict[str, object]]] | None = None,
+    ) -> int:
+        """Run `exporter.main()` with the database mocked.
+
+        The two database calls are replaced: `connect_read_only` (which
+        would open a real connection) and `compute_fingerprint` (which
+        would run real SQL). Everything else -- the state-file read, the
+        comparison, the early return, the staging directory, the publish
+        -- is the exporter's own code.
+        """
+        from unittest import mock
+
+        fake_conn = mock.MagicMock()
+        with mock.patch.object(
+            exporter, "connect_read_only", return_value=fake_conn
+        ), mock.patch.object(
+            exporter,
+            "compute_fingerprint",
+            return_value=(fingerprint, {"dishes": "deadbeef"}),
+        ), mock.patch.object(
+            exporter, "read_tables", return_value=data if data is not None else {}
+        ):
+            argv = [
+                "--dsn",
+                "postgresql://user:pw@127.0.0.1:5432/scratch",
+                "--db",
+                "scratch",
+                "--out-dir",
+                str(out_dir),
+                "--skip-jsonld",
+                "--if-changed",
+            ]
+            if state_file is not None:
+                argv += ["--state-file", str(state_file)]
+            return exporter.main(argv)
 
     def test_an_unchanged_fingerprint_writes_nothing(self) -> None:
-        """The check is done on the FINGERPRINT, before any write.
+        """The whole point: no artefact, no staging dir, no state change.
 
-        The test drives the exporter's own state-file logic with a
-        fingerprint that matches, and asserts that no artefact file is
-        created.
+        The fingerprint is compared BEFORE anything is generated, so a
+        no-op run leaves the output directory byte-for-byte as it found
+        it -- including not creating a staging directory at all.
         """
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "out"
@@ -625,21 +674,212 @@ class IfChangedTest(unittest.TestCase):
                 json.dumps({"sourceFingerprint": fingerprint}), encoding="utf-8"
             )
 
-            def unchanged() -> bool:
-                previous = json.loads(state.read_text(encoding="utf-8"))
-                return previous.get("sourceFingerprint") == fingerprint
+            before = sorted(p.name for p in out.iterdir())
+            code = self._run_main(
+                out, state, fingerprint=fingerprint, data=_fixture_data()
+            )
+            after = sorted(p.name for p in out.iterdir())
 
-            self.assertTrue(unchanged())
-            self.assertEqual(list(out.iterdir()), [])
+            self.assertEqual(code, 0)
+            self.assertEqual(before, after, "a no-op run wrote something")
+            self.assertEqual(after, [], "the output directory is not empty")
+            # No staging directory was left behind, and none was created.
+            self.assertEqual(
+                [p for p in out.iterdir() if p.name.startswith(".staging-")], []
+            )
 
-    def test_a_changed_fingerprint_is_detected(self) -> None:
+    def test_an_unchanged_fingerprint_does_not_touch_the_state_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            out.mkdir()
+            state = Path(tmp) / "state.json"
+            original = json.dumps({"sourceFingerprint": "abc123"})
+            state.write_text(original, encoding="utf-8")
+            self._run_main(
+                out, state, fingerprint="abc123", data=_fixture_data()
+            )
+            self.assertEqual(state.read_text(encoding="utf-8"), original)
+
+    def test_a_changed_fingerprint_writes_the_export(self) -> None:
+        """The counterpart: a changed fingerprint DOES publish."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            out.mkdir()
             state = Path(tmp) / "state.json"
             state.write_text(
-                json.dumps({"sourceFingerprint": "old"}), encoding="utf-8"
+                json.dumps({"sourceFingerprint": "stale"}), encoding="utf-8"
             )
-            previous = json.loads(state.read_text(encoding="utf-8"))
-            self.assertNotEqual(previous.get("sourceFingerprint"), "new")
+
+            code = self._run_main(
+                out, state, fingerprint="new", data=_fixture_data()
+            )
+            self.assertEqual(code, 0)
+            self.assertTrue((out / "dataset.json").exists())
+            self.assertTrue((out / "gustale-open-data-v1.sqlite").exists())
+            # The state file now records the new fingerprint.
+            updated = json.loads(state.read_text(encoding="utf-8"))
+            self.assertEqual(updated["sourceFingerprint"], "new")
+
+    def test_a_missing_state_file_is_not_a_no_op(self) -> None:
+        """No state file means nothing to compare against, so it writes."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            out.mkdir()
+            state = Path(tmp) / "state.json"
+            code = self._run_main(
+                out, state, fingerprint="abc123", data=_fixture_data()
+            )
+            self.assertEqual(code, 0)
+            self.assertTrue((out / "dataset.json").exists())
+
+
+class AtomicPublishTest(unittest.TestCase):
+    """Publishing must not expose a half-written export.
+
+    A reader can fetch the manifest and then fetch the files it names.
+    If the files were overwritten in place while the manifest was being
+    written, the reader could get a manifest describing the NEW bytes
+    and then fetch the OLD ones.
+    """
+
+    def test_the_staging_directory_is_removed_after_a_run(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            out.mkdir()
+            state = Path(tmp) / "state.json"
+            from unittest import mock
+
+            fake_conn = mock.MagicMock()
+            with mock.patch.object(
+                exporter, "connect_read_only", return_value=fake_conn
+            ), mock.patch.object(
+                exporter,
+                "compute_fingerprint",
+                return_value=("f" * 64, {}),
+            ), mock.patch.object(
+                exporter, "read_tables", return_value=_fixture_data()
+            ):
+                exporter.main(
+                    [
+                        "--dsn",
+                        "postgresql://user:pw@127.0.0.1:5432/scratch",
+                        "--db",
+                        "scratch",
+                        "--out-dir",
+                        str(out),
+                        "--state-file",
+                        str(state),
+                        "--skip-jsonld",
+                    ]
+                )
+            leftovers = [p.name for p in out.iterdir() if p.name.startswith(".staging-")]
+            self.assertEqual(leftovers, [], "a staging directory was left behind")
+
+    def test_the_staging_directory_is_removed_even_when_the_export_fails(self) -> None:
+        """A failed export must not leave a staging directory behind."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            out.mkdir()
+            from unittest import mock
+
+            fake_conn = mock.MagicMock()
+            with mock.patch.object(
+                exporter, "connect_read_only", return_value=fake_conn
+            ), mock.patch.object(
+                exporter,
+                "compute_fingerprint",
+                return_value=("f" * 64, {}),
+            ), mock.patch.object(
+                exporter, "read_tables", return_value=_fixture_data()
+            ), mock.patch.object(
+                exporter, "write_sqlite", side_effect=RuntimeError("boom")
+            ):
+                with self.assertRaises(RuntimeError):
+                    exporter.main(
+                        [
+                            "--dsn",
+                            "postgresql://user:pw@127.0.0.1:5432/scratch",
+                            "--db",
+                            "scratch",
+                            "--out-dir",
+                            str(out),
+                            "--skip-jsonld",
+                        ]
+                    )
+            leftovers = [
+                p.name for p in out.iterdir() if p.name.startswith(".staging-")
+            ]
+            self.assertEqual(leftovers, [], "a staging directory was left behind")
+
+    def test_the_manifest_is_published_last(self) -> None:
+        """The manifest names the other files, so it goes out last.
+
+        A reader that fetches the manifest and then the files it names
+        must find the files the manifest described. If the manifest
+        were swapped in FIRST, a reader could read the new manifest and
+        then fetch an old file.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            staging = Path(tmp) / "staging"
+            staging.mkdir()
+            out = Path(tmp) / "out"
+            out.mkdir()
+
+            records = [
+                {"path": "aaa.parquet", "format": "parquet", "bytes": 1, "sha256": "x"},
+                {"path": "dataset.json", "format": "json", "bytes": 1, "sha256": "y"},
+                {"path": "zzz.parquet", "format": "parquet", "bytes": 1, "sha256": "z"},
+            ]
+            for record in records:
+                (staging / record["path"]).write_text(record["path"])
+            (staging / "dataset.json").write_text("{}")
+
+            published_order: list[str] = []
+            real_replace = os.replace
+
+            def recording_replace(src, dst, *args, **kwargs):
+                published_order.append(os.path.basename(str(dst)))
+                return real_replace(src, dst, *args, **kwargs)
+
+            with mock.patch("os.replace", recording_replace):
+                exporter.publish(staging, out, "buildid", records)
+
+            # The manifest is the LAST thing moved into place. A reader
+            # that fetches the manifest and then the files it names
+            # always finds the files the manifest described.
+            self.assertEqual(published_order[-1], "dataset.json")
+
+            # The immutable build directory is renamed into place FIRST,
+            # so a reader who pins a build sees it appear complete.
+            self.assertEqual(published_order[0], "buildid")
+
+            # And the rest of the latest tier is moved between them.
+            self.assertEqual(
+                sorted(published_order[1:-1]), ["aaa.parquet", "zzz.parquet"]
+            )
+
+    def test_an_existing_immutable_build_is_not_overwritten(self) -> None:
+        """A pinned build must keep serving the bytes it always served."""
+        with tempfile.TemporaryDirectory() as tmp:
+            staging = Path(tmp) / "staging"
+            staging.mkdir()
+            out = Path(tmp) / "out"
+            (out / "buildid").mkdir(parents=True)
+            # A sentinel file proving the existing build is untouched.
+            (out / "buildid" / "sentinel.txt").write_text("original")
+
+            records = [{"path": "aaa.parquet", "format": "parquet", "bytes": 1, "sha256": "x"}]
+            (staging / "aaa.parquet").write_text("new bytes")
+            (staging / "dataset.json").write_text("{}")
+
+            result = exporter.publish(staging, out, "buildid", records)
+
+            self.assertIn("kept", result["versioned"])
+            self.assertEqual(
+                (out / "buildid" / "sentinel.txt").read_text(), "original"
+            )
+            # And the LATEST tier was still refreshed.
+            self.assertEqual((out / "aaa.parquet").read_text(), "new bytes")
 
 
 class CommandLineTest(unittest.TestCase):

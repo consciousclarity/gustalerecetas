@@ -2,10 +2,12 @@
 Description=Gustale: refresh the Open Data v1 export every hour
 
 [Timer]
-# Seed: one hour after the timer starts.
-OnActiveSec=1h
-# Re-arm: one hour after the last run FINISHED. Both are required --
-# neither alone is sufficient.
+# TWO TIMERS, NOT ONE. Both are required -- neither alone is
+# sufficient.
+#
+#   OnActiveSec=1h        the SEED: one hour after the timer starts.
+#   OnUnitInactiveSec=1h  the RE-ARM: one hour after the last run
+#                          FINISHED.
 #
 # WHY NOT OnUnitActiveSec
 # ----------------------
@@ -18,14 +20,20 @@ OnActiveSec=1h
 # active while it will never fire again.
 #
 # This is not hypothetical: it is exactly what happened to
-# gustale-rebuild-web.timer on 2025-11-15 (see
-# scripts/hermes/gustale-rebuild-web.timer for the full account).
+# gustale-rebuild-web.timer (see scripts/hermes/gustale-rebuild-web.timer
+# for the full account).
 #
 # WHY OnBootSec ALONE IS NOT ENOUGH
 # ---------------------------------
 # OnBootSec fires once, one hour after BOOT. The host booted long ago,
 # so that moment has long passed and will never arrive again. On a
 # timer started days later it provides no trigger at all.
+#
+# WHY OnActiveSec ALONE IS NOT ENOUGH
+# ----------------------------------
+# OnActiveSec fires exactly ONCE, one hour after the timer starts, and
+# never again. A timer that runs for a week would refresh the export
+# once and then stop, while looking perfectly healthy.
 OnActiveSec=1h
 OnUnitInactiveSec=1h
 # Catch up after a reboot.

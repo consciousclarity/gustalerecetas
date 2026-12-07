@@ -311,6 +311,38 @@ else:
 if privacy.get("actorColumnsExported") != 0:
     failures.append("MANIFEST: actorColumnsExported is not 0")
 
+# ── 6. Every source reference resolves ─────────────────────────────────────
+# A claim that cites a source the export does not contain is a claim a
+# reader cannot follow. The exporter must not produce one.
+source_ids = {row[0] for row in conn.execute("SELECT id FROM sources")}
+dangling: list[str] = []
+for table, column in (
+    ("citations", "source_id"),
+    ("claim_citations", "source_id"),
+    ("dish_culture_items", "source_id"),
+    ("dish_venues", "source_id"),
+    ("dish_journey_beats", "source_id"),
+    ("dish_journey_movements", "source_id"),
+    ("dish_journey_stories", "source_id"),
+    ("dish_journey_name_forms", "source_id"),
+    ("dish_journey_quotes", "source_id"),
+    ("dish_journey_continues", "source_id"),
+    ("dish_practice_notes", "source_id"),
+):
+    if table not in tables:
+        continue
+    rows = conn.execute(
+        f'SELECT DISTINCT {column} FROM "{table}" WHERE {column} IS NOT NULL'
+    ).fetchall()
+    missing = [row[0] for row in rows if row[0] not in source_ids]
+    if missing:
+        dangling.append(f"{table}.{column}: {len(missing)} unresolved")
+if dangling:
+    for entry in dangling:
+        failures.append(f"DANGLING source reference — {entry}")
+else:
+    print("sqlite: every exported source_id resolves to an exported source")
+
 conn.close()
 
 # ── The verdict ────────────────────────────────────────────────────────────

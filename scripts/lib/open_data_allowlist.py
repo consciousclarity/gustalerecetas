@@ -88,7 +88,8 @@ the same thing on both shapes.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import re
+from dataclasses import dataclass
 
 # ── The shapes ──────────────────────────────────────────────────────────────
 
@@ -972,6 +973,16 @@ TABLES: tuple[TableSpec, ...] = (
             "EXISTS (SELECT 1 FROM citations c JOIN dishes d ON d.id = c.target_id "
             "WHERE c.source_id = s.id AND c.target_type = 'dish' "
             "AND d.status = 'published') "
+            # A citation can point at an ANATOMY PART rather than a dish.
+            # The `citations` table exports those too, so a source
+            # reachable ONLY through one of them must be exported as
+            # well -- otherwise the export contains a claim citing a
+            # source the reader cannot look up.
+            "OR EXISTS (SELECT 1 FROM citations c "
+            "JOIN dish_anatomy_parts ap ON ap.id = c.target_id "
+            "JOIN dishes d ON d.id = ap.dish_id WHERE c.source_id = s.id "
+            "AND c.target_type = 'dish_anatomy_part' "
+            "AND d.status = 'published') "
             "OR EXISTS (SELECT 1 FROM claim_citations cc "
             "JOIN statements st ON st.id = cc.statement_id "
             "JOIN dishes d ON d.id = st.subject_id "
@@ -985,6 +996,30 @@ TABLES: tuple[TableSpec, ...] = (
             "AND d.status = 'published') "
             "OR EXISTS (SELECT 1 FROM dish_journey_beats b "
             "JOIN dishes d ON d.id = b.dish_id WHERE b.source_id = s.id "
+            "AND d.status = 'published') "
+            # The journey's other tables. Each of these carries its own
+            # `source_id`, and a source referenced ONLY from one of them
+            # would otherwise be exported with a dangling reference --
+            # the claim would cite a source the reader cannot look up.
+            "OR EXISTS (SELECT 1 FROM dish_journey_movements jm "
+            "JOIN dishes d ON d.id = jm.dish_id WHERE jm.source_id = s.id "
+            "AND d.status = 'published') "
+            "OR EXISTS (SELECT 1 FROM dish_journey_stories js "
+            "JOIN dishes d ON d.id = js.dish_id WHERE js.source_id = s.id "
+            "AND d.status = 'published') "
+            "OR EXISTS (SELECT 1 FROM dish_journey_name_forms jn "
+            "JOIN dishes d ON d.id = jn.dish_id WHERE jn.source_id = s.id "
+            "AND d.status = 'published') "
+            "OR EXISTS (SELECT 1 FROM dish_journey_quotes jq "
+            "JOIN dish_journey_beats jb ON jb.id = jq.beat_id "
+            "JOIN dishes d ON d.id = jb.dish_id WHERE jq.source_id = s.id "
+            "AND d.status = 'published') "
+            "OR EXISTS (SELECT 1 FROM dish_journey_continues jc "
+            "JOIN dish_journey_beats jb ON jb.id = jc.from_beat_id "
+            "JOIN dishes d ON d.id = jb.dish_id WHERE jc.source_id = s.id "
+            "AND d.status = 'published') "
+            "OR EXISTS (SELECT 1 FROM dish_practice_notes pn "
+            "JOIN dishes d ON d.id = pn.dish_id WHERE pn.source_id = s.id "
             "AND d.status = 'published')"
         ),
         order="s.title",
@@ -1248,3 +1283,51 @@ def exported_column_names() -> set[str]:
         for column in table.columns:
             names.add(column.name)
     return names
+
+
+# ── The source tables ───────────────────────────────────────────────────────
+
+#: A table name in a SQL clause. The exporter's SQL is generated here, so
+#: the shape is known: a lowercase identifier after FROM or JOIN.
+_SOURCE_TABLE_RE = re.compile(r"\b(?:FROM|JOIN)\s+([a-z_][a-z0-9_]*)", re.IGNORECASE)
+
+#: The two ledgers the fingerprint reads. They are not part of any
+#: table's FROM clause, so they are named here.
+LEDGER_TABLES: tuple[str, ...] = ("gus_migrations_applied", "gus_bundles_applied")
+
+
+def source_tables() -> list[str]:
+    """Every SOURCE table the export's SQL reads.
+
+    This is the least-privilege grant list: the tables the export
+    actually touches, and nothing else. It is derived from the SQL the
+    exporter generates, so it cannot drift from the queries.
+
+    It is deliberately NOT "every table in the schema". Granting
+    `SELECT ON ALL TABLES` would hand the export role the ability to
+    read `users`, `session`, `passkey`, `publish_credential` and every
+    other private table -- a read-only role that can read the password
+    table is not least-privilege, it is a smaller blast radius.
+    """
+    names: set[str] = set()
+    for table in TABLES:
+        for clause in (f"FROM {table.from_clause}", table.where):
+            for match in _SOURCE_TABLE_RE.findall(clause):
+                names.add(match)
+    names.update(LEDGER_TABLES)
+    return sorted(names)
+
+
+def grant_statements(role: str) -> list[str]:
+    """The GRANT statements that give `role` exactly read access.
+
+    Generated from :func:`source_tables`, so the grant list is the
+    export's own dependency list and cannot drift from it.
+    """
+    tables = ", ".join(f"public.{name}" for name in source_tables())
+    return [
+        f"CREATE ROLE {role} LOGIN;",
+        f"GRANT CONNECT ON DATABASE gustale TO {role};",
+        f"GRANT USAGE ON SCHEMA public TO {role};",
+        f"GRANT SELECT ON TABLE {tables} TO {role};",
+    ]

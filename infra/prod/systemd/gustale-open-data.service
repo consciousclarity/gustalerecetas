@@ -15,8 +15,37 @@ Type=oneshot
 # loopback and writes to a directory, and nothing else.
 User=gustale
 Group=gustale
-WorkingDirectory=/home/deploy/gustale-open-data
-ExecStart=/home/deploy/gustale-open-data/.venv/bin/python /home/deploy/gustale-open-data/export-open-data.py --out-dir /srv/gustale-open-data/v1 --state-file /var/lib/gustale-open-data/state.json --if-changed
+WorkingDirectory=/home/deploy/gustale-build
+# THE SCRIPT RUNS FROM THE BUILD CHECKOUT, NOT FROM A COPY.
+#
+# This is not a preference; it is a correctness requirement, and the
+# reason is `scripts/lib/db_guard.py`.
+#
+# db_guard decides whether THIS PROCESS may reach the live database by
+# looking at the CALLING SCRIPT's path, resolved RELATIVE TO THE REPO
+# ROOT -- and it derives the repo root from its own file's location:
+# scripts/lib/db_guard.py -> two levels up -> the checkout root. It
+# then compares that relative path against the allowlist, EXACTLY.
+#
+# The allowlist key is "scripts/export-open-data.py". So the script has
+# to sit at <root>/scripts/export-open-data.py for the comparison to
+# succeed.
+#
+# Installing the script FLAT, as /home/deploy/gustale-open-data/
+# export-open-data.py, makes the relative path
+# "gustale-open-data/export-open-data.py", which matches NOTHING --
+# and every single run would be refused with LiveDatabaseRefused. The
+# same applies to a copy of db_guard.py placed beside the flat script.
+#
+# So the exporter runs from the build checkout, which the CI deploy
+# keeps at the current main. That also means there is no second copy
+# to fall out of date: the code that runs is the code that is on main.
+#
+# The checkout is root-owned but world-readable and world-executable
+# (0755 directories, 0644 files), so `gustale` can read and run it.
+#
+# The VENV is separate, because the build checkout must not carry one.
+ExecStart=/home/deploy/gustale-open-data/.venv/bin/python /home/deploy/gustale-build/scripts/export-open-data.py --out-dir /srv/gustale-open-data/v1 --state-file /var/lib/gustale-open-data/state.json --if-changed
 StandardOutput=journal
 StandardError=journal
 # The export is idempotent and cheap when nothing changed, but it does
