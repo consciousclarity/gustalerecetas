@@ -331,6 +331,16 @@ jobs:
       - name: The CI gate's own tests
         run: bash scripts/test-ci-gate.sh
 
+      # The CSS-token gate, in the job that ALWAYS runs.
+      #
+      # The lint job is skipped for a docs-only pull request, and a
+      # skipped job reports no evidence. A stylesheet change is never a
+      # docs-only change, so this one is not strictly needed here -- but
+      # the CI gate's own tests are here for the same reason, and a
+      # gate that only runs sometimes is a gate that rots.
+      - name: No stylesheet uses an undefined token
+        run: node --test apps/web/scripts/test-css-tokens.mjs
+
   # ─── Job 1: Lint + typecheck ───────────────────────────────────────
   lint:
     name: Lint + typecheck
@@ -504,6 +514,25 @@ jobs:
       # The check caught it; this pins the mock so the gap cannot reopen.
       - name: The mock API mirrors the real API's status filter
         run: node --test apps/web/scripts/test-mock-status-filter.mjs
+
+      # NO CSS MAY USE A TOKEN THE SITE DOES NOT DEFINE.
+      #
+      # A custom property that is not defined is not an error. The
+      # browser drops the whole DECLARATION and uses the inherited value
+      # instead, so `border: 1px solid var(--rule)` draws NO BORDER and
+      # `color: var(--ink-soft)` paints NO COLOUR. The CSS is valid, the
+      # build is green, the axe gate is green, and the page looks almost
+      # right -- the borders are simply missing.
+      #
+      # It happened twice: `--rule` and `--ink-soft` in the Field Guide,
+      # and then fourteen more across `global.css` and `admin.css`. The
+      # live damage was real -- the atlas "reset" link had no colour at
+      # all, and the account dropdown had no border.
+      #
+      # This gate now scans EVERY stylesheet and fails closed: one
+      # undefined token, anywhere, fails the pull request.
+      - name: No stylesheet uses an undefined token
+        run: node --test apps/web/scripts/test-css-tokens.mjs
 
       # The redirect and the BUILT SITE must agree.
       #

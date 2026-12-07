@@ -1158,7 +1158,7 @@ h4 {
   background: none;
   border: 0;
   padding: 0;
-  color: var(--link);
+  color: var(--accent);
   font: inherit;
   font-size: 13px;
   text-decoration: underline;
@@ -1659,10 +1659,10 @@ h4 {
   width: 100%;
   height: 190px;
   object-fit: cover;
-  background: var(--bg-2, var(--card));
+  background: var(--card);
 }
 .featured-img-placeholder {
-  background: linear-gradient(135deg, var(--card), var(--bg-2, var(--card)));
+  background: linear-gradient(135deg, var(--card), var(--bg));
 }
 .featured-txt {
   padding: 16px 18px 20px;
@@ -2841,7 +2841,7 @@ h4 {
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: clip;
-  background: var(--paper-2, #f1ece4);
+  background: var(--bg);
   border: 1px solid var(--line, rgba(33, 28, 22, 0.12));
   border-radius: 4px;
 }
@@ -2873,7 +2873,7 @@ h4 {
   justify-content: flex-end;
   gap: var(--space-2);
   padding: var(--space-5);
-  background: var(--paper-2, #f1ece4);
+  background: var(--bg);
   color: var(--ink, #211c16);
 }
 /* THE COUNTRY CODE.
@@ -4082,601 +4082,36 @@ h4 {
 }
 
 /* ============================================================
-   PAGE-SPECIFIC — LINEAGES
-   Visual reference: https://alp-see.biz.id/Lineages.html
-   Two-column hero + origins map, featured lineage, filter
-   toolbar, 3-column card grid, contribute band.
+   THE LINEAGES PAGE -- REMOVED.
+
+   This block styled a `/lineages` page that no longer exists. The
+   page it belonged to was replaced by `/history`, which is styled
+   by the `.lin-*` rules further down this file.
+
+   Nothing renders any of it. Not one `.lx-*` class appears on any
+   element, in any component, page or test -- checked class by class,
+   not by eyeball. The nine `.gst.display-sans .lx-*` rules in here
+   were the only ones that could have been argued for: they belong to
+   the live "display sans" mode. But they are qualified by a `.lx-*`
+   class, so they can only match an element that carries one, and no
+   element does. The live `.gst.display-sans` rules are all outside
+   this block.
+
+   It was not harmless. It used four custom properties the site does
+   not define -- `--feat`, `--cardcol`, `--gap` and `--link` -- so
+   every one of those declarations was being silently dropped by the
+   browser.
+
+   `--cardcol` and `--feat` are why this block was DELETED rather
+   than renamed. They were per-component colour variables: `--cardcol`
+   meant "this card's own colour", and the value was supposed to come
+   from the markup that rendered the card. That markup is gone.
+   Renaming `--cardcol` to `--accent` would have painted every card
+   in the grid the same accent colour, which is a design change
+   dressed up as a bug fix.
+
+   Nothing is lost. The rules matched nothing.
    ============================================================ */
-
-.lx-hero {
-  display: grid;
-  grid-template-columns: 1.55fr 1fr;
-  gap: 48px;
-  align-items: end;
-  padding: 56px 0 30px;
-}
-.lx-eyebrow {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 14px;
-}
-.lx-title {
-  font-family: var(--display);
-  font-size: clamp(46px, 5.8vw, 82px);
-  line-height: 0.92;
-  letter-spacing: -1.5px;
-  margin: 0;
-}
-.gst.display-sans .lx-title {
-  font-weight: 700;
-  letter-spacing: -3px;
-}
-.lx-title em {
-  font-style: italic;
-  color: var(--accent);
-}
-.gst.display-sans .lx-title em {
-  font-style: normal;
-}
-.lx-intro {
-  font-size: 17px;
-  line-height: 1.62;
-  color: var(--sub);
-  margin: 22px 0 22px;
-  max-width: 520px;
-}
-.lx-stats {
-  display: flex;
-  gap: 30px;
-  flex-wrap: wrap;
-}
-.lx-stats .s b {
-  font-family: var(--display);
-  font-size: 32px;
-  display: block;
-  line-height: 1;
-}
-.gst.display-sans .lx-stats .s b {
-  font-weight: 700;
-}
-.lx-stats .s span {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--sub);
-}
-
-/* breadcrumb */
-.lx-crumb {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--sub);
-  padding: 28px 0 4px;
-}
-.lx-crumb a {
-  color: var(--sub);
-  text-decoration: none;
-}
-.lx-crumb a:hover {
-  color: var(--accent);
-}
-.lx-crumb .sep {
-  opacity: 0.5;
-}
-
-/* origins map */
-.lx-mapwrap {
-  margin: 6px 0 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--card);
-  --water: #efe7d5;
-  --land: #e2d2b4;
-  --landstroke: rgba(33, 28, 22, 0.16);
-}
-.lx-map-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px 10px;
-  flex-wrap: wrap;
-}
-.lx-map-head h2 {
-  font-family: var(--display);
-  font-size: 23px;
-  font-weight: 400;
-  margin: 0;
-}
-.gst.display-sans .lx-map-head h2 {
-  font-weight: 700;
-  letter-spacing: -0.4px;
-}
-.lx-map-head .hint {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--sub);
-}
-.lx-map-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.lx-arc {
-  fill: none;
-  stroke-linecap: round;
-  transition:
-    opacity 0.25s,
-    stroke-width 0.2s;
-  opacity: 0.85;
-}
-.lx-arc[data-dim="1"] {
-  opacity: 0.08;
-}
-.lx-onode {
-  cursor: pointer;
-}
-.lx-onode circle.halo {
-  fill: transparent;
-  transition:
-    fill 0.2s,
-    r 0.2s;
-}
-.lx-onode[data-active="1"] circle.halo {
-  fill: color-mix(in srgb, var(--accent) 18%, transparent);
-}
-.lx-onode circle.dot {
-  stroke: var(--card);
-  stroke-width: 2.5;
-  transition: r 0.18s;
-}
-.lx-onode:hover circle.dot {
-  stroke: var(--ink);
-  r: 14;
-}
-.lx-onode text {
-  font-family: var(--mono);
-  font-size: 11px;
-  fill: var(--ink);
-  paint-order: stroke;
-  stroke: var(--card);
-  stroke-width: 3px;
-  opacity: 0;
-  transition: opacity 0.2s;
-  pointer-events: none;
-}
-.lx-onode[data-active="1"] text,
-.lx-onode:hover text {
-  opacity: 1;
-}
-
-/* clickable legend strip */
-.lx-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  padding: 10px 16px 16px;
-}
-.lx-legend .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--sub);
-  font-family: inherit;
-  font-size: 12.5px;
-  padding: 5px 11px 5px 9px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.lx-legend .chip .sw {
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
-  flex: 0 0 auto;
-}
-.lx-legend .chip:hover {
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
-.lx-legend .chip[data-active="1"] {
-  border-color: var(--ink);
-  color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
-}
-
-/* section heading */
-.lx-shead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 40px 0 16px;
-  flex-wrap: wrap;
-}
-.lx-shead h2 {
-  font-family: var(--display);
-  font-size: 30px;
-  font-weight: 400;
-  margin: 0;
-  letter-spacing: -0.5px;
-}
-.gst.display-sans .lx-shead h2 {
-  font-weight: 700;
-}
-.lx-shead .sub {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--sub);
-}
-
-/* featured lineage */
-.lx-feat {
-  display: grid;
-  grid-template-columns: 360px 1fr;
-  gap: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--card);
-}
-.lx-feat-sig {
-  position: relative;
-  background: color-mix(in srgb, var(--feat) 12%, var(--card));
-  border-right: 1px solid var(--line);
-  min-height: 260px;
-}
-.lx-feat-sig svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.lx-feat-body {
-  padding: 30px 34px;
-}
-.lx-feat-tag {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--feat);
-  margin-bottom: 12px;
-}
-.lx-feat-body h3 {
-  font-family: var(--display);
-  font-size: 46px;
-  font-weight: 400;
-  line-height: 0.95;
-  margin: 0 0 4px;
-}
-.gst.display-sans .lx-feat-body h3 {
-  font-weight: 700;
-  letter-spacing: -1px;
-}
-.lx-feat-meta {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--sub);
-  letter-spacing: 0.4px;
-  margin-bottom: 16px;
-}
-.lx-feat-body p {
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--ink);
-  margin: 0 0 18px;
-  max-width: 620px;
-}
-.lx-feat-foot {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  flex-wrap: wrap;
-}
-.lx-feat-stats {
-  display: flex;
-  gap: 22px;
-}
-.lx-feat-stats .s b {
-  font-family: var(--display);
-  font-size: 24px;
-  display: block;
-  line-height: 1;
-}
-.gst.display-sans .lx-feat-stats .s b {
-  font-weight: 700;
-}
-.lx-feat-stats .s span {
-  font-family: var(--mono);
-  font-size: 9.5px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--sub);
-}
-.lx-feat-cta {
-  margin-left: auto;
-}
-
-/* filter toolbar */
-.lx-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
-  margin: 36px 0 22px;
-}
-.lx-filters {
-  display: flex;
-  gap: 4px;
-  background: var(--accent-soft);
-  border-radius: 999px;
-  padding: 4px;
-  flex-wrap: wrap;
-}
-.lx-filters button {
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--sub);
-  padding: 8px 16px;
-  border-radius: 999px;
-  transition: all 0.16s;
-}
-.lx-filters button:hover {
-  color: var(--ink);
-}
-.lx-filters button[data-on="1"] {
-  background: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: 0 2px 8px rgba(33, 28, 22, 0.14);
-}
-.lx-tb-spacer {
-  flex: 1;
-}
-.lx-count {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--sub);
-}
-
-/* card grid */
-.lx-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--gap, 20px);
-}
-.lx-card {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--card);
-  text-decoration: none;
-  color: inherit;
-  transition:
-    transform 0.18s,
-    box-shadow 0.18s,
-    border-color 0.18s;
-  cursor: pointer;
-}
-.lx-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 30px rgba(33, 28, 22, 0.1);
-  border-color: var(--line-strong);
-}
-.lx-card[data-active="1"] {
-  border-color: var(--cardcol);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cardcol) 35%, transparent);
-}
-.lx-card-sig {
-  position: relative;
-  height: 132px;
-  background: color-mix(in srgb, var(--cardcol) 10%, var(--card));
-  border-bottom: 1px solid var(--line);
-}
-.lx-card-sig svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.lx-card-status {
-  position: absolute;
-  top: 11px;
-  right: 11px;
-  font-family: var(--mono);
-  font-size: 9.5px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 999px;
-}
-.lx-card-status[data-tone="solid"] {
-  background: var(--cardcol);
-  color: #fbefe6;
-}
-.lx-card-status[data-tone="open"] {
-  background: color-mix(in srgb, var(--cardcol) 16%, var(--card));
-  color: var(--cardcol);
-  border: 1px solid color-mix(in srgb, var(--cardcol) 40%, transparent);
-}
-.lx-card-status[data-tone="ghost"] {
-  background: transparent;
-  color: var(--sub);
-  border: 1px dashed var(--line-strong);
-}
-.lx-card-body {
-  padding: 16px 18px 18px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-.lx-card-body h3 {
-  font-family: var(--display);
-  font-size: 26px;
-  font-weight: 400;
-  line-height: 1;
-  margin: 0 0 5px;
-}
-.gst.display-sans .lx-card-body h3 {
-  font-weight: 700;
-  letter-spacing: -0.5px;
-}
-.lx-card-meta {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--cardcol);
-  letter-spacing: 0.3px;
-  margin-bottom: 11px;
-}
-.lx-card-body p {
-  font-size: 14px;
-  line-height: 1.52;
-  color: var(--sub);
-  margin: 0 0 14px;
-}
-.lx-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: auto;
-}
-.lx-chips .vchip {
-  font-size: 11.5px;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--cardcol) 9%, transparent);
-  border: 1px solid color-mix(in srgb, var(--cardcol) 22%, transparent);
-  padding: 3px 8px;
-  border-radius: 999px;
-}
-.lx-card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 14px;
-  padding-top: 13px;
-  border-top: 1px solid var(--line);
-}
-.lx-card-foot .nums {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--sub);
-}
-.lx-card-foot .go {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--cardcol);
-}
-
-/* contribute band */
-.lx-cta-band {
-  margin: 44px 0 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--accent) 7%, var(--card)),
-    var(--card)
-  );
-  padding: 30px 34px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-.lx-cta-band h3 {
-  font-family: var(--display);
-  font-size: 30px;
-  font-weight: 400;
-  margin: 0 0 6px;
-  letter-spacing: -0.5px;
-}
-.gst.display-sans .lx-cta-band h3 {
-  font-weight: 700;
-}
-.lx-cta-band p {
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--sub);
-  margin: 0;
-  max-width: 560px;
-}
-.lx-cta-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.lx-cta-ghost {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-  border: 1px solid var(--line-strong);
-  padding: 11px 18px;
-  border-radius: 999px;
-}
-.lx-cta-ghost:hover {
-  border-color: var(--ink);
-}
-
-/* responsive */
-@media (max-width: 1080px) {
-  .lx-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .lx-feat {
-    grid-template-columns: 280px 1fr;
-  }
-}
-@media (max-width: 920px) {
-  .lx-hero {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    align-items: start;
-    padding: 40px 0 24px;
-  }
-  .lx-feat {
-    grid-template-columns: 1fr;
-  }
-  .lx-feat-sig {
-    min-height: 180px;
-    border-right: none;
-    border-bottom: 1px solid var(--line);
-  }
-  .lx-feat-cta {
-    margin-left: 0;
-  }
-}
-@media (max-width: 680px) {
-  .lx-grid {
-    grid-template-columns: 1fr;
-  }
-  .lx-feat-body {
-    padding: 22px;
-  }
-  .lx-cta-band {
-    padding: 24px;
-  }
-}
 
 /* ============================================================
    PAGE-SPECIFIC — RELATED DISHES (the food-genealogy network)
@@ -5060,10 +4495,10 @@ h4 {
   height: 36px;
   border-radius: 50%;
   background: var(--accent);
-  color: var(--accent-text);
+  color: var(--accent-ink);
   font-size: 0.875rem;
   font-weight: 600;
-  font-family: var(--font-sans);
+  font-family: var(--body);
   border: 2px solid var(--bg);
   cursor: pointer;
   transition: background 0.15s;
@@ -5080,7 +4515,7 @@ h4 {
   z-index: 50;
   width: 14rem;
   border-radius: 0.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   background: var(--card);
   padding: 0.375rem;
   box-shadow: 0 4px 16px rgba(33, 28, 22, 0.1);
@@ -5093,7 +4528,7 @@ h4 {
 .auth-dropdown-name {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--text);
+  color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5109,7 +4544,7 @@ h4 {
 
 .auth-dropdown-divider {
   height: 1px;
-  background: var(--border);
+  background: var(--line);
   margin: 0.25rem 0;
 }
 
@@ -5120,12 +4555,12 @@ h4 {
   border-radius: 0.5rem;
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
-  color: var(--text);
+  color: var(--ink);
   width: 100%;
   cursor: pointer;
   background: none;
   border: none;
-  font-family: var(--font-sans);
+  font-family: var(--body);
   text-align: left;
   transition: background 0.12s;
 }
@@ -5147,7 +4582,7 @@ h4 {
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
-  color: var(--text);
+  color: var(--ink);
 }
 .auth-avatar-sm:hover {
   opacity: 0.75;
@@ -5160,10 +4595,10 @@ h4 {
   height: 28px;
   border-radius: 50%;
   background: var(--accent);
-  color: var(--accent-text);
+  color: var(--accent-ink);
   font-size: 0.6875rem;
   font-weight: 600;
-  font-family: var(--font-sans);
+  font-family: var(--body);
   flex-shrink: 0;
 }
 
@@ -5180,7 +4615,7 @@ h4 {
   cursor: pointer;
   background: none;
   border: none;
-  font-family: var(--font-sans);
+  font-family: var(--body);
   font-size: 0.875rem;
   transition: color 0.12s;
 }
@@ -7990,7 +7425,7 @@ body.nav-panel-open {
 .rel-legend {
   margin: 0 0 1.25rem;
   padding: 1rem 1.125rem;
-  background: var(--surface, #fffdf9);
+  background: var(--card);
   border: 1px solid var(--line, #e3ddd2);
   border-radius: 10px;
 }
@@ -8007,7 +7442,7 @@ body.nav-panel-open {
   margin: 0 0 0.85rem;
   font-size: 0.82rem;
   line-height: 1.45;
-  color: var(--muted, #6d6459);
+  color: var(--sub);
   max-width: 72ch;
 }
 
@@ -8040,7 +7475,7 @@ body.nav-panel-open {
 }
 
 .rel-legend__toggle:hover:not(:disabled) {
-  background: var(--surface-alt, #f7f3ea);
+  background: var(--accent-soft);
   border-color: var(--line, #e3ddd2);
 }
 
@@ -8077,12 +7512,12 @@ body.nav-panel-open {
 .rel-legend__meaning {
   font-size: 0.76rem;
   line-height: 1.4;
-  color: var(--muted, #6d6459);
+  color: var(--sub);
 }
 
 .rel-legend__count {
   font-size: 0.74rem;
-  color: var(--muted, #6d6459);
+  color: var(--sub);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -8096,7 +7531,7 @@ body.nav-panel-open {
   border-top: 1px solid var(--line, #e3ddd2);
   font-size: 0.8rem;
   line-height: 1.4;
-  color: var(--muted, #6d6459);
+  color: var(--sub);
   cursor: pointer;
 }
 
@@ -8506,7 +7941,7 @@ h3.depth-subsection:first-of-type {
   padding: var(--space-5);
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--paper, #fffdf9);
+  background: var(--card);
 }
 
 /* THE STORIES ARE MASONRY, NOT A GRID.

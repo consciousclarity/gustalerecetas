@@ -1038,8 +1038,8 @@ a.adm-health__card:hover {
 
 .a-tr {
   --a-tr-gap: 1rem;
-  --a-tr-border: var(--a-line, #e6e3dd);
-  --a-tr-muted: var(--a-muted, #6b6b6b);
+  --a-tr-border: var(--line);
+  --a-tr-muted: var(--sub);
 }
 
 .a-tr__summary {
@@ -1101,7 +1101,7 @@ a.adm-health__card:hover {
   padding: 0 0.35rem;
   border-radius: 999px;
   background: currentColor;
-  color: var(--a-bg, #fff);
+  color: var(--accent-ink);
   font-size: 0.75rem;
   line-height: 1.35rem;
   text-align: center;
@@ -1134,7 +1134,7 @@ a.adm-health__card:hover {
   border: 1px solid var(--a-tr-border);
   border-radius: 8px;
   padding: 0.85rem 1rem 1rem;
-  background: var(--a-panel, #fff);
+  background: var(--card);
 }
 
 .a-tr__head {
