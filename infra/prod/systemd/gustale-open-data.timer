@@ -1,0 +1,35 @@
+[Unit]
+Description=Gustale: refresh the Open Data v1 export every hour
+
+[Timer]
+# Seed: one hour after the timer starts.
+OnActiveSec=1h
+# Re-arm: one hour after the last run FINISHED. Both are required --
+# neither alone is sufficient.
+#
+# WHY NOT OnUnitActiveSec
+# ----------------------
+# OnUnitActiveSec arms only when the TRIGGERED UNIT becomes active. The
+# service is Type=oneshot: it runs, then goes inactive again. If the
+# timer is (re)started without the service having just run, no
+# activation happens and the timer never arms: systemd reports
+# "active (elapsed), Trigger: n/a, NextElapseUSecMonotonic=infinity".
+# That is a silent, permanent stop -- the unit looks enabled and
+# active while it will never fire again.
+#
+# This is not hypothetical: it is exactly what happened to
+# gustale-rebuild-web.timer on 2025-11-15 (see
+# scripts/hermes/gustale-rebuild-web.timer for the full account).
+#
+# WHY OnBootSec ALONE IS NOT ENOUGH
+# ---------------------------------
+# OnBootSec fires once, one hour after BOOT. The host booted long ago,
+# so that moment has long passed and will never arrive again. On a
+# timer started days later it provides no trigger at all.
+OnActiveSec=1h
+OnUnitInactiveSec=1h
+# Catch up after a reboot.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

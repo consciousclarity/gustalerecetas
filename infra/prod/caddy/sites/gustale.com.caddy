@@ -92,6 +92,76 @@ www.gustale.com {
 		reverse_proxy 127.0.0.1:4000
 	}
 
+	# ─── /open-data/* — the public Open Data v1 export ────────────────
+	# Static files written by scripts/export-open-data.py: the manifest,
+	# the JSON-LD graph, one Parquet file per table, and the SQLite
+	# snapshot. Served from disk, not proxied, because they are files
+	# and not a service.
+	#
+	# THE LAYOUT ON DISK
+	# ------------------
+	#     /srv/gustale-open-data/v1/<file>              the current build
+	#     /srv/gustale-open-data/v1/<build-id>/<file>   one immutable build
+	#
+	# and `uri strip_prefix /open-data` maps the URL space onto it:
+	# /open-data/v1/dataset.json is the file /srv/gustale-open-data/v1/
+	# dataset.json. There is no rewrite rule and no alias, so the URL
+	# and the filesystem agree.
+	#
+	# TWO TIERS OF CACHE, because "immutable" is only true of ONE of
+	# them.
+	#
+	#   /open-data/v1/<build-id>/…   the bytes of one build. They never
+	#                                change once written, so they are
+	#                                cacheable forever.
+	#   /open-data/v1/…              the CURRENT build's files. Their
+	#                                bytes change when the content
+	#                                changes, so they get a short
+	#                                max-age. Caddy computes an ETag
+	#                                from the file's size and mtime and
+	#                                answers a matching If-None-Match
+	#                                with a 304, so the short max-age
+	#                                costs a revalidation rather than a
+	#                                download.
+	#
+	# The build-id is the first 12 hex characters of the content
+	# fingerprint, so the two tiers are told apart by the SHAPE of the
+	# path and not by the order the rules happen to be in: the versioned
+	# matcher only matches a 12-hex-character segment, and the only
+	# other directory under v1 is `tables`, which is not 12 hex
+	# characters. A request for /open-data/v1/tables/dishes.parquet is
+	# therefore never mistaken for a versioned path.
+	#
+	# The `not` on the latest matcher is what makes the two rules
+	# DISJOINT rather than merely ordered. Caddy evaluates `handle`
+	# blocks in an order it chooses, so two overlapping matchers would
+	# make the cache header depend on which rule happened to be
+	# considered first. With the exclusion, a versioned path matches
+	# exactly one rule and a latest path matches exactly one rule,
+	# whatever the order.
+	@open_data_versioned path_regexp ^/open-data/v1/[0-9a-f]{12}/
+	handle @open_data_versioned {
+		root * /srv/gustale-open-data
+		uri strip_prefix /open-data
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	@open_data_latest {
+		path_regexp ^/open-data/v1/
+		not path_regexp ^/open-data/v1/[0-9a-f]{12}/
+	}
+	handle @open_data_latest {
+		root * /srv/gustale-open-data
+		uri strip_prefix /open-data
+		header Cache-Control "public, max-age=300"
+		file_server
+	}
+	# Anything else under /open-data -> 404
+	@open_data_other path /open-data /open-data/
+	handle @open_data_other {
+		respond 404
+	}
+
 	reverse_proxy 127.0.0.1:4002
 
 	header {

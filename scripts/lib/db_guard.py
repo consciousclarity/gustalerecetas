@@ -231,6 +231,20 @@ ALLOWED_LIVE_READERS: dict[str, str] = {
         "without --apply it never issues a write. It is on the writers "
         "list too, because --apply IS a write and the gate must see it."
     ),
+    "scripts/export-open-data.py": (
+        "Exports the PUBLIC Open Data v1 dataset from live. READ-ONLY by "
+        "construction, and enforced rather than promised: the session is "
+        "opened with default_transaction_read_only=on, the exporter "
+        "verifies SHOW default_transaction_read_only = 'on' and refuses to "
+        "run if it is not, and every statement it issues is a SELECT. It "
+        "publishes only PUBLISHED dishes, only evidenced place "
+        "associations, and no PII, no actor column, no credential and no "
+        "private object-storage key -- see scripts/lib/open_data_allowlist.py, "
+        "which is the single source of truth for what may leave the "
+        "building, and scripts/test-export-open-data.py, which asserts the "
+        "exclusions hold. A read of the catalogue is what an open-data "
+        "export IS."
+    ),
 }
 
 #: The default scratch database.
