@@ -241,6 +241,32 @@ jobs:
           # just the tip.
           fetch-depth: 0
 
+      # THE DEPENDENCIES.
+      #
+      # This job used to install nothing: the gates it runs are pure
+      # Node -- the CI gate's own tests, the CSS-token gate, and the
+      # diffusion graph's gate, all of which just READ a file.
+      #
+      # The diffusion SNAPSHOT gate is different: it RUNS the
+      # generator, and the generator formats its output with Biome and
+      # REFUSES to write an unformatted file -- so it needs
+      # `@biomejs/biome` on disk. Without this step it failed with
+      # "could not resolve @biomejs/biome -- the graph was not
+      # written", in a job whose name says nothing about the graph.
+      #
+      # The generator's refusal to write an unformatted file is right
+      # and stays; the CI job is what has to catch up.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # PINNED, for the same reason the other jobs pin it: Astro 7
+          # refuses to build on a Node below 22.23.4.
+          node-version: "22.23.4"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Classify the changed paths
         id: classify
         run: |
