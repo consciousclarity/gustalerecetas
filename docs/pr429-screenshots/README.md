@@ -15,9 +15,9 @@ The desktop view. It shows:
   Southeast Asia, and at Asunción) and the arcs for the movements that
   can be drawn.
 - **The era scrubber**, with the count of beats in each era: *All eras*,
-  *Before 1600* (0), *1600–1850* (2), *1850–1950* (9), *1950–present*
-  (13). Under it, the honest note: nine beats have no date at all and one
-  falls on an era boundary and is counted in both.
+  *Before 1600* (0), *1600–1850* (3), *1850–1950* (15), *1950–present*
+  (14). Under it, the honest note: **2** beats have no date at all and
+  **2** fall on an era boundary and are counted in both.
 - **The counts row**, which distinguishes the two movement numbers:
   **32 beats · 5 dishes · 7 arcs drawn · 10 evidenced movements in
   total · 10 with no place on the map**. Ten movements are evidenced and
