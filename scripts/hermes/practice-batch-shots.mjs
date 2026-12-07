@@ -168,12 +168,16 @@ async function main() {
         await shoot(p, `${slug}-questions-${width}`);
       }
 
-      // THE STUDY, where there is one.
-      if ((await p.locator(".field-guide-study").count()) > 0) {
+      // THE STUDY, where there is one. The ordering guide renders its
+      // steps in `.field-guide-study__steps`; the other study kinds
+      // render their own parts, so the study's OWN steps are what a
+      // reviewer needs to see.
+      const studySteps = p.locator(".field-guide-study__steps");
+      if ((await studySteps.count()) > 0) {
         if (
           await scrollTo(
             p,
-            ".field-guide-study",
+            ".field-guide-study__steps",
             `${slug} @${width}: the study`,
           )
         ) {
