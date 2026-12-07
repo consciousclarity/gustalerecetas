@@ -420,8 +420,18 @@ fingerprint moves either way, and the next run writes a new export.
   the rights.
 - **Three credit lines contain an email address.** See §1.
 - **The build-id directory grows.** Each changed export leaves an
-  immutable copy behind. A cron job that keeps the last N builds is
-  worth adding; it is not in this PR.
+  immutable copy behind, so `/srv/gustale-open-data/v1/` would grow
+  without bound. `scripts/export-open-data.py --keep-builds N` bounds
+  it: it keeps the `N` most recent build directories and prunes the
+  rest. The systemd unit runs it with `--keep-builds 10`. The rules
+  the prune obeys: only directories whose name is exactly 12 hex
+  characters are candidates (so `tables/`, `dataset.json`, the SQLite
+  file and the JSON-LD are never at risk); the **active** build is
+  never pruned, because a reader may be following its URL; and a
+  symlink pointing out of the tree is skipped rather than followed.
+  Without the flag every build is kept — the flag is opt-in, so a
+  scheduled export cannot start deleting published builds because a
+  default changed.
 - **The `@gustale/mcp` server is not in this PR.** It is the consumer
   of these artefacts, and it should be built against the files rather
   than the database — that is the whole point of the export. The views

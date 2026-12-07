@@ -1175,6 +1175,19 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             "from the queries the exporter actually runs."
         ),
     )
+    parser.add_argument(
+        "--keep-builds",
+        type=int,
+        default=None,
+        metavar="N",
+        help=(
+            "Keep only the N most recent immutable build directories, and "
+            "prune the rest. Without this flag, every build is kept and "
+            "the directory grows without bound. The ACTIVE build is never "
+            "pruned, and only directories whose name is exactly 12 hex "
+            "characters are ever considered."
+        ),
+    )
     return parser.parse_args(argv)
 
 
@@ -1246,6 +1259,77 @@ def publish(
     os.replace(staging / "dataset.json", manifest_target)
 
     return {"versioned": versioned}
+
+
+def prune_old_builds(
+    out_dir: Path,
+    keep: int,
+    active_build_id: str,
+) -> list[str]:
+    """Delete the oldest immutable build directories, keeping `keep` of them.
+
+    THE RULES, AND WHY EACH ONE IS A RULE
+    --------------------------------------
+
+    * ONLY DIRECTORIES WHOSE NAME IS EXACTLY 12 HEX CHARACTERS. The
+      build-id is the first 12 hex characters of the content
+      fingerprint, so that is exactly what a build directory is named.
+      The output directory also holds `tables/`, the `dataset.json`,
+      the SQLite file and the JSON-LD -- none of which may be touched,
+      and a name filter that only matches 12 hex characters cannot
+      match them.
+
+    * NEVER THE ACTIVE BUILD. The build the export just published is
+      the one a reader is being pointed at, and deleting it would break
+      the URL it was just published under.
+
+    * ONLY DIRECTORIES, AND ONLY INSIDE THE OUTPUT DIRECTORY. The
+      check is on the resolved path, so a symlink pointing elsewhere is
+      not followed into something that gets deleted.
+
+    * NEWEST FIRST. The build-id is derived from the content
+      fingerprint, so its mtime is when the build was published, which
+      is the order a reader would expect.
+
+    The list of what was deleted is returned so the caller can log it.
+    """
+    deleted: list[str] = []
+    if keep < 0:
+        raise ExportError(f"--keep-builds cannot be negative: {keep}")
+
+    # A build directory is EXACTLY twelve hex characters and nothing
+    # else. Anything else in the output directory is not ours to delete.
+    pattern = re.compile(r"^[0-9a-f]{12}$")
+
+    candidates: list[tuple[float, Path]] = []
+    for entry in out_dir.iterdir():
+        if not entry.is_dir() or entry.is_symlink():
+            continue
+        if not pattern.match(entry.name):
+            continue
+        if entry.name == active_build_id:
+            # The active build is never a candidate.
+            continue
+        candidates.append((entry.stat().st_mtime, entry))
+
+    # Newest first, so the tail is the oldest.
+    candidates.sort(key=lambda item: item[0], reverse=True)
+
+    for _mtime, path in candidates[keep:]:
+        try:
+            resolved = path.resolve()
+            # The resolved path must still be inside the output
+            # directory. A symlink pointing out of the tree is not
+            # followed into something that gets deleted.
+            if resolved.parent != out_dir.resolve():
+                continue
+            shutil.rmtree(path)
+            deleted.append(path.name)
+        except OSError:
+            # A build that cannot be removed is not a reason to fail the
+            # export. The bytes are still there and still correct.
+            continue
+    return deleted
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -1409,6 +1493,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             + "\n",
             encoding="utf-8",
         )
+
+    # The retention pass runs LAST, after the new build is published and
+    # the state file is written. Pruning before the publish would be
+    # pruning the build that is about to become the active one.
+    if args.keep_builds is not None:
+        removed = prune_old_builds(out_dir, args.keep_builds, build_id)
+        print(
+            f"pruned {len(removed)} old build(s), keeping {args.keep_builds} "
+            f"plus the active {build_id}"
+        )
+        for name in removed:
+            print(f"  removed {name}")
 
     print(f"exported {manifest['counts'].get('dishes', 0)} dishes")
     print(f"fingerprint {fingerprint}")
