@@ -404,6 +404,42 @@ jobs:
       - name: The diffusion graph reads the build's snapshot
         run: node --test apps/web/scripts/test-diffusion-snapshot.mjs
 
+      # THE DEPLOY'S WEB PORT IS ON THE LOOPBACK.
+      #
+      # Docker's `-p 4002:4001` publishes the container's port on EVERY
+      # interface of the host -- 0.0.0.0:4002 -- and a published
+      # Docker port BYPASSES UFW: UFW's rules sit in the filter table,
+      # but Docker inserts DNAT rules in the nat table, and nat is
+      # evaluated FIRST. So the CI deploy was reopening the whole site
+      # to the internet, with no Caddy in front of it: no HSTS, no
+      # security headers, no compression, no access log.
+      #
+      # This gate reads THIS WORKFLOW and checks the publish. It is
+      # here, in the `changes` job, because that job cannot be skipped:
+      # a gate that only runs on a path is a gate that stops being run.
+      #
+      # It is a SEPARATE file from
+      # scripts/hermes/test-rebuild-port-and-cache.sh because that one
+      # tests the REBUILD script's copy of deploy_container, and this
+      # workflow has its own copy with its own defaults. The rebuild
+      # test never looked at this file, and the hole in this file was
+      # invisible to it.
+      - name: The deploy publishes the web port on the loopback
+        run: python3 scripts/hermes/test-ci-deploy-web-port.py
+
+      # THE REBUILD SCRIPT'S OWN COPY.
+      #
+      # It extracts `deploy_container` and `prune_build_cache` from
+      # scripts/hermes/rebuild-web-live.sh and RUNS them against a
+      # stubbed docker, so it proves what the code DOES rather than
+      # what a string in it says. The build-cache half matters too: a
+      # system-wide prune appearing in a script that runs unattended on
+      # a production host removes the rollback images.
+      #
+      # It needs no docker, no network and no container.
+      - name: The rebuild binds the web port on the loopback and prunes only the cache
+        run: bash scripts/hermes/test-rebuild-port-and-cache.sh
+
   # ─── Job 1: Lint + typecheck ───────────────────────────────────────
   lint:
     name: Lint + typecheck
@@ -2645,6 +2681,40 @@ jobs:
         run: |
           python3 scripts/test-check-reader-text-leaks.py
 
+      # THE OPEN DATA EXPORT'S OWN TESTS.
+      #
+      # The export is what publishes gustale.com/open-data/v1/ -- the
+      # JSON-LD, the Parquet files and the indexed SQLite -- so a leak
+      # in its allowlist is a leak in a PUBLIC artefact. These tests
+      # check both directions: that nothing forbidden is in the
+      # allowlist or in the generated files, and that the things that
+      # must work do work (the JSON-LD parses, the Parquet reads
+      # back, the SQLite opens and its FTS5 index answers a real
+      # search, two runs produce the same checksums).
+      #
+      # They build a FAKE database rather than using the live one: a
+      # test that needs the live database cannot run in CI, and a test
+      # that cannot run in CI is a test that stops being run. The
+      # fixture is assembled by the same `build_select` the exporter
+      # uses, so a change to the allowlist changes the fixture too.
+      #
+      # THE LIVE DRY RUN IS SEPARATE, ON PURPOSE:
+      # scripts/test-export-open-data-live.sh needs the live database,
+      # so it does not belong in CI.
+      #
+      # pyarrow is needed because the exporter writes Parquet, and the
+      # tests read it back. The exporter bootstraps its own virtualenv
+      # for this on the VPS (see export-open-data.py's _require_pg);
+      # in CI the runner's own pip is simpler.
+      - name: Install the export's Python dependencies
+        run: |
+          set -o pipefail
+          python3 -m pip install --quiet --disable-pip-version-check pyarrow
+
+      - name: Test the Open Data export
+        run: |
+          python3 scripts/test-export-open-data.py
+
       - name: Remove the research keys from the Chongqing pilot's scope note
         run: |
           set -o pipefail
@@ -3453,12 +3523,33 @@ jobs:
                 local HOST_PORT="$3"
                 local CONTAINER_PORT="${4:-$3}"
                 local EXTRA_ARGS="${5:-}"
-                echo "--- Deploying $NAME from $IMAGE on ${HOST_PORT}:${CONTAINER_PORT} ---"
+                # THE BIND ADDRESS. The default is the LOOPBACK, so a
+                # future caller that passes a bare port cannot
+                # accidentally reopen the host.
+                #
+                # Docker's `-p 4002:4001` publishes the container's port
+                # on EVERY interface of the host -- 0.0.0.0:4002 -- and a
+                # published Docker port BYPASSES UFW: UFW's rules sit in
+                # the filter table, but Docker inserts DNAT rules in the
+                # nat table, and nat is evaluated FIRST. So the site was
+                # being served straight to the internet, with no Caddy in
+                # front of it: no HSTS, no security headers, no
+                # compression, no access log.
+                #
+                # Caddy proxies gustale.com to 127.0.0.1:4002, so
+                # binding to the loopback changes nothing for Caddy and
+                # closes the hole for everyone else.
+                #
+                # This is the same default as
+                # scripts/hermes/rebuild-web-live.sh -- the two scripts
+                # deploy the SAME container and must agree.
+                local BIND_ADDR="${DOCKER_BIND_ADDR:-127.0.0.1}"
+                echo "--- Deploying $NAME from $IMAGE on ${BIND_ADDR}:${HOST_PORT}:${CONTAINER_PORT} ---"
                 docker stop "$NAME" 2>/dev/null || true
                 docker rm   "$NAME" 2>/dev/null || true
                 # shellcheck disable=SC2086
                 docker run -d --name "$NAME" --restart unless-stopped \
-                  -p "${HOST_PORT}:${CONTAINER_PORT}" $EXTRA_ARGS \
+                  -p "${BIND_ADDR}:${HOST_PORT}:${CONTAINER_PORT}" $EXTRA_ARGS \
                   "$IMAGE"
               }
 
@@ -3474,8 +3565,48 @@ jobs:
               #
               # Port mapping:
               #   gustale-api       → host:4000 → container:4000
-              #   gustale-web-geo   → host:4002 → container:4001
-              # Caddy routes gustale.com → :4002.
+              #   gustale-web-geo   → host:127.0.0.1:4002 → container:4001
+              # Caddy routes gustale.com → 127.0.0.1:4002.
+              #
+              # THE WEB PORT IS ON THE LOOPBACK, and it is not a
+              # cosmetic change. Docker's `-p 4002:4001` publishes the
+              # container's port on EVERY interface -- 0.0.0.0:4002 --
+              # and a published Docker port BYPASSES UFW: UFW's rules sit
+              # in the filter table, but Docker inserts DNAT rules in the
+              # nat table, and nat is evaluated FIRST. So the site was
+              # being served straight to the internet, with no Caddy in
+              # front ofit: no HSTS, no security headers, no
+              # compression, no access log.
+              #
+              # Caddy proxies gustale.com to 127.0.0.1:4002, so binding
+              # it to the loopback changes nothing for Caddy and closes
+              # the hole for everyone else.
+              #
+              # WHERE THE BIND ADDRESS LIVES
+              # ----------------------------
+              # It is the FUNCTION's default -- `BIND_ADDR`, above --
+              # NOT the call site's third argument.
+              #
+              # The two are MUTUALLY EXCLUSIVE, and putting the address
+              # in BOTH produces an invalid publish:
+              #
+              #     -p 127.0.0.1:127.0.0.1:4002:4001
+              #
+              # Docker refuses that, and the deploy dies with the site
+              # already stopped. So the call site keeps the BARE port
+              # and the function supplies the address:
+              #
+              #     -p 127.0.0.1:4002:4001
+              #
+              # The call site also does NOT put the address in a fifth
+              # argument: $5 is EXTRA_ARGS, which goes to the API deploy
+              # (`--network host --env-file /root/.env`) and is spliced
+              # UNQUOTED into the `docker run` line.
+              #
+              # The guards are scripts/hermes/test-ci-deploy-web-port.py,
+              # which reads THIS workflow, and
+              # scripts/hermes/test-rebuild-port-and-cache.sh, which
+              # runs the rebuild script's own copy of the function.
               #
               # The recipes web container (:4001) is NOT redeployed by
               # this workflow any more. It is removed by the owner AFTER
