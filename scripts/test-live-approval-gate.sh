@@ -289,6 +289,97 @@ else
   echo "$OUT" | sed 's/^/      /'
 fi
 
+# ── 6d. the LIVE-WRITING code and the guard are gated ──────────────────
+#
+# THE SAME CLASS OF GAP, THREE MORE TIMES.
+#
+# The gate's "live surface" was the migration chain and the scripts that
+# apply it. But a bundle apply does not go through the migration chain
+# at all -- it goes through `scripts/gustale-import`, which writes to
+# the live depth tables directly. And the code that decides whether
+# that write is allowed is `scripts/lib/db_guard.py`.
+#
+# Each of these four was therefore a way to change what live gets,
+# without the owner's label:
+#
+#   * the importer -- what it writes, how it diffs, whether it commits
+#   * the connection -- which database, and whether it commits
+#   * the guard -- whether a script may write to live AT ALL
+#   * the gate itself -- whether the gate applies at all
+#
+# The rule they share: a file that decides WHETHER or HOW live may be
+# written is part of the gate.
+GATED_NEW_PATHS=(
+  "scripts/gustale-import"
+  "scripts/lib/bundle_db.py"
+  "scripts/lib/db_guard.py"
+  "scripts/check-live-approval.sh"
+)
+
+for gated_path in "${GATED_NEW_PATHS[@]}"; do
+  OUT=$(run_gate "" "$gated_path")
+  if echo "$OUT" | grep -q "EXIT=1" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=missing_label"; then
+    ok "a change to $gated_path is blocked without the label"
+  else
+    bad "a change to $gated_path is blocked without the label"
+    echo "$OUT" | sed 's/^/      /'
+  fi
+done
+
+# And with the owner's label they pass, like any other gated path.
+for gated_path in "${GATED_NEW_PATHS[@]}"; do
+  OUT=$(run_gate "$OWNER_APPLIED" "$gated_path")
+  if echo "$OUT" | grep -q "EXIT=0" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=approved"; then
+    ok "$gated_path with the owner's label passes"
+  else
+    bad "$gated_path with the owner's label passes"
+    echo "$OUT" | sed 's/^/      /'
+  fi
+done
+
+# A label applied by somebody ELSE is still not a go, for these paths
+# too. The importer and the guard are exactly the files where a
+# stranger's label must not be enough.
+for gated_path in "${GATED_NEW_PATHS[@]}"; do
+  OUT=$(run_gate "$STRANGER_APPLIED" "$gated_path")
+  if echo "$OUT" | grep -q "EXIT=1" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=wrong_actor"; then
+    ok "a stranger's label does not unlock $gated_path"
+  else
+    bad "a stranger's label does not unlock $gated_path"
+    echo "$OUT" | sed 's/^/      /'
+  fi
+done
+
+# The gate must be able to gate ITSELF: changing the gate's own source
+# is exactly the change that would otherwise let everything through.
+# The same test asserts the WHOLE FILE is gated, not just a path in it
+# -- so deleting a line from GATED_PATHS is itself a gated change.
+OUT=$(run_gate "" "scripts/check-live-approval.sh")
+if echo "$OUT" | grep -q "EXIT=1"; then
+  ok "editing the gate itself is blocked without the label"
+else
+  bad "editing the gate itself is blocked without the label"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+# A file that merely LOOKS like a gated one is not gated. The patterns
+# are exact, so a sibling in the same directory is ordinary code.
+OUT=$(run_gate "" "scripts/gustale-import-helper.sh")
+if echo "$OUT" | grep -q "EXIT=0" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=not_required"; then
+  ok "a file that only resembles a gated path is not gated"
+else
+  bad "a file that only resembles a gated path is not gated"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+OUT=$(run_gate "" "scripts/lib/bundle_db_helper.py")
+if echo "$OUT" | grep -q "EXIT=0" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=not_required"; then
+  ok "a helper beside a gated module is not gated"
+else
+  bad "a helper beside a gated module is not gated"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
 # ── 7. FAIL CLOSED: the timeline API failing must fail the gate ───────
 OUT=$(run_gate "" "db/migrations/0042_x.sql" fail)
 if echo "$OUT" | grep -q "EXIT=1" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=error"; then

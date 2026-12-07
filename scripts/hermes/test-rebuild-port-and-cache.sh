@@ -98,10 +98,26 @@ case "${1:-}" in
     fi
     ;;
   builder)
+    if [ "${2:-}" = "prune" ] && [ "${3:-}" = "--help" ]; then
+      # The real CLI's help, or whichever variant the test wants. The
+      # script DETECTS the size flag from this, so the stub has to be
+      # able to say "this CLI has it" and "this CLI does not".
+      printf '%s\n' "${DOCKER_PRUNE_HELP:---max-used-space bytes   Maximum amount of disk space allowed to keep for cache
+      --min-free-space bytes   Target amount of free disk space after pruning
+      --reserved-space bytes   Amount of disk space always allowed to keep for cache}"
+      exit 0
+    fi
     # The prune can be made to FAIL, so the test can prove that a
     # failed prune does not fail the rebuild.
     if [ "${DOCKER_PRUNE_FAILS:-0}" = "1" ]; then
       exit 1
+    fi
+    # ...and it can be made to fail ONLY when the size flag is
+    # present, so the test can prove the FALLBACK works.
+    if [ "${DOCKER_PRUNE_FAILS_WITH_SIZE:-0}" = "1" ]; then
+      case " $* " in
+        *" --max-used-space "*|*" --keep-storage "*) exit 1 ;;
+      esac
     fi
     ;;
 esac
@@ -207,11 +223,44 @@ echo "--- prune_build_cache ---"
   prune_build_cache
 )
 
-if grep -qE '^builder prune -f --filter until=24h' "$DOCKER_CALLS"; then
-  ok "the build cache is pruned with -f and --filter until=24h"
+# THE HARD SIZE CEILING.
+#
+# `until=24h` alone has no size ceiling, and on a busy day that is not
+# a slow leak: on 2026-12-07 -- four deploys plus the half-hourly
+# rebuilds -- the root filesystem went from 72% to 85% in seven and a
+# half hours. A time filter only removes what is OLDER than its
+# window, so on a busy day the cache grows faster than the window
+# ever retires it.
+#
+# So the prune must carry a SIZE bound as well as a time bound.
+if grep -qE '^builder prune .*--max-used-space 4GB' "$DOCKER_CALLS"; then
+  ok "the prune carries a hard size ceiling (--max-used-space 4GB)"
 else
-  bad "the build cache is NOT pruned the way it should be. Recorded:"
+  bad "the prune has NO size ceiling -- the cache can still grow without bound. Recorded:"
   sed 's/^/          /' "$DOCKER_CALLS"
+fi
+
+# The flag is DETECTED, not assumed: buildx renamed it, and the older
+# CLIs spell it --keep-storage.
+if grep -qE '^builder prune .*--keep-storage 4GB' "$DOCKER_CALLS"; then
+  bad "the prune used --keep-storage, which THIS CLI does not have (it has --max-used-space)"
+else
+  ok "the prune uses the flag this CLI actually has"
+fi
+
+# The time window is tighter than it was: six hours is four rebuild
+# cycles, which still covers the gap between two runs.
+if grep -qE '^builder prune .*--filter until=6h' "$DOCKER_CALLS"; then
+  ok "the stale-cache window is until=6h, not until=24h"
+else
+  bad "the stale-cache window was not tightened to until=6h"
+fi
+
+# The old, unbounded form must be GONE.
+if grep -qE '^builder prune .*until=24h' "$DOCKER_CALLS"; then
+  bad "the prune still uses the 24h window with no ceiling"
+else
+  ok "the prune does not use the old until=24h form"
 fi
 
 # THE DANGEROUS ONES. The system-wide prune removes images, stopped
@@ -224,6 +273,67 @@ for dangerous in "system prune" "volume prune" "image prune" "container prune"; 
     ok "the script does NOT ask for 'docker $dangerous'"
   fi
 done
+
+# ── the size flag is DETECTED, and there is a FALLBACK ───────────────────
+echo ""
+echo "--- the size flag is detected from the CLI's own help ---"
+
+# A CLI with NO size flag at all: the prune must still happen, with
+# the time filter alone.
+: > "$DOCKER_CALLS"
+(
+  export PATH="$SHIM:$PATH"
+  export DOCKER_PRUNE_HELP="      --filter filter          Provide filter values"
+  # shellcheck disable=SC1090
+  eval "$prune_body"
+  prune_build_cache
+)
+if grep -qE '^builder prune -f --filter until=6h$' "$DOCKER_CALLS"; then
+  ok "a CLI with no size flag still gets the time-filter prune"
+else
+  bad "a CLI with no size flag got no usable prune. Recorded:"
+  sed 's/^/          /' "$DOCKER_CALLS"
+fi
+if grep -qE '^builder prune .*--max-used-space' "$DOCKER_CALLS"; then
+  bad "the prune used --max-used-space on a CLI that does not have it"
+else
+  ok "the prune does not use a flag the CLI does not have"
+fi
+
+# An older CLI that spells it --keep-storage: that spelling is used.
+: > "$DOCKER_CALLS"
+(
+  export PATH="$SHIM:$PATH"
+  export DOCKER_PRUNE_HELP="      --keep-storage bytes   Amount of disk space to keep for cache"
+  # shellcheck disable=SC1090
+  eval "$prune_body"
+  prune_build_cache
+)
+if grep -qE '^builder prune .*--keep-storage 4GB' "$DOCKER_CALLS"; then
+  ok "an older CLI's --keep-storage spelling is detected and used"
+else
+  bad "the older CLI's --keep-storage spelling was not used. Recorded:"
+  sed 's/^/          /' "$DOCKER_CALLS"
+fi
+
+# THE FALLBACK. If the CLI rejects the size flag together with the
+# time filter, the prune would remove NOTHING and the cache would keep
+# growing -- the exact failure this change exists to prevent, and it
+# would be SILENT. So the time filter is tried on its own.
+: > "$DOCKER_CALLS"
+(
+  export PATH="$SHIM:$PATH"
+  export DOCKER_PRUNE_FAILS_WITH_SIZE=1
+  # shellcheck disable=SC1090
+  eval "$prune_body"
+  prune_build_cache
+)
+if grep -qE '^builder prune -f --filter until=6h$' "$DOCKER_CALLS"; then
+  ok "when the size-flag prune fails, it falls back to the time filter"
+else
+  bad "there is NO fallback -- a rejected size flag would prune nothing. Recorded:"
+  sed 's/^/          /' "$DOCKER_CALLS"
+fi
 
 # A prune failure must not fail the rebuild. The function is called from
 # a script that runs under `set -e`, so a non-zero return would abort
