@@ -112,6 +112,60 @@ install -d -o "$SVC_USER" -g "$SVC_GROUP" -m 0755 "$DEPLOY_DIR"
 install -m 0755 -o "$SVC_USER" -g "$SVC_GROUP" "$SRC_DIR/scripts/hermes/rebuild-web-live.sh" "$DEPLOY_DIR/rebuild-web-live.sh"
 install -m 0755 -o "$SVC_USER" -g "$SVC_GROUP" "$SRC_DIR/scripts/hermes/build-web-live.sh"    "$DEPLOY_DIR/build-web-live.sh"
 
+# ---------------------------------------------------------------------------
+# PROVE THE COPY LANDED. A copy that was not made is a silent failure.
+#
+# WHY THIS IS HERE
+# ----------------
+# The install copies the script file by file, and the DEPLOYED copy is
+# the one the timer actually runs -- the timer does not read the source
+# checkout. So "the installer succeeded" is not the same as "the timer
+# is running the new code", and before this check NOTHING said which
+# one was true.
+#
+# That is how the deployed copy ended up eight days older than the
+# source. PR #408 (3820a18, 2026-12-05) gave rebuild-web-live.sh the
+# /api/content-version read, so the timer can see a DEPTH write. The
+# deployed copy was last written on 2026-11-29 -- eight days BEFORE --
+# so the timer kept running the OLD, blind version: it said "no content
+# change" after every depth bundle and the site kept serving a page
+# whose History section said "No dated history is available yet" while
+# the API already had seven dated beats.
+#
+# Nothing noticed. The timer reported success every time.
+#
+# So the installer now VERIFIES each copy against its source, and the
+# check is a byte comparison -- not a timestamp, because a timestamp
+# says when a file was written and not whether it is the right one.
+#
+# A mismatch is FATAL here, on purpose. The installer has just copied
+# the files; if what landed is not what was shipped, the host is now in
+# a state where the operator believes they installed something and the
+# timer is running something else. Stopping is the honest outcome.
+#
+# scripts/hermes/check-rebuild-script-drift.sh runs the same comparison
+# at any time, without installing anything.
+# ---------------------------------------------------------------------------
+verify_copied() {
+  local src="$1" dst="$2" what="$3"
+  if [ ! -f "$dst" ]; then
+    echo "ERROR: $what was not installed at $dst" >&2
+    return 1
+  fi
+  if ! cmp -s "$src" "$dst"; then
+    echo "ERROR: $what at $dst does NOT match its source ($src)." >&2
+    echo "  The rebuild timer runs the DEPLOYED copy, so it is running" >&2
+    echo "  something other than what was just shipped." >&2
+    diff "$src" "$dst" 2>/dev/null | head -5 >&2
+    return 1
+  fi
+  echo "  verified: $what"
+  return 0
+}
+
+verify_copied "$SRC_DIR/scripts/hermes/rebuild-web-live.sh" "$DEPLOY_DIR/rebuild-web-live.sh" "rebuild-web-live.sh" || exit 1
+verify_copied "$SRC_DIR/scripts/hermes/build-web-live.sh"    "$DEPLOY_DIR/build-web-live.sh"    "build-web-live.sh"    || exit 1
+
 # The post-deploy sitemap check (PR #163). The rebuild script looks for
 # it at /home/deploy/gustale-rebuild/scripts/check-live-sitemaps.sh, so
 # it must be installed under $DEPLOY_DIR/scripts/ — NOT next to the

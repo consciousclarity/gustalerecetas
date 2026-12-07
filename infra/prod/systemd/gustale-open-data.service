@@ -1,0 +1,73 @@
+[Unit]
+Description=Gustale: export the public Open Data v1 dataset (read-only)
+# The exporter only READS. It opens a session with
+# default_transaction_read_only=on and refuses to run if the server did
+# not take that option, so this unit cannot write to the database even
+# if the script were changed to try.
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# The service runs as `gustale`, which owns the deploy dir, the state
+# file and the output directory. It does NOT need root and does NOT
+# need the docker group: the exporter talks to Postgres over TCP on
+# loopback and writes to a directory, and nothing else.
+User=gustale
+Group=gustale
+WorkingDirectory=/home/deploy/gustale-build
+# THE SCRIPT RUNS FROM THE BUILD CHECKOUT, NOT FROM A COPY.
+#
+# This is not a preference; it is a correctness requirement, and the
+# reason is `scripts/lib/db_guard.py`.
+#
+# db_guard decides whether THIS PROCESS may reach the live database by
+# looking at the CALLING SCRIPT's path, resolved RELATIVE TO THE REPO
+# ROOT -- and it derives the repo root from its own file's location:
+# scripts/lib/db_guard.py -> two levels up -> the checkout root. It
+# then compares that relative path against the allowlist, EXACTLY.
+#
+# The allowlist key is "scripts/export-open-data.py". So the script has
+# to sit at <root>/scripts/export-open-data.py for the comparison to
+# succeed.
+#
+# Installing the script FLAT, as /home/deploy/gustale-open-data/
+# export-open-data.py, makes the relative path
+# "gustale-open-data/export-open-data.py", which matches NOTHING --
+# and every single run would be refused with LiveDatabaseRefused. The
+# same applies to a copy of db_guard.py placed beside the flat script.
+#
+# So the exporter runs from the build checkout, which the CI deploy
+# keeps at the current main. That also means there is no second copy
+# to fall out of date: the code that runs is the code that is on main.
+#
+# The checkout is root-owned but world-readable and world-executable
+# (0755 directories, 0644 files), so `gustale` can read and run it.
+#
+# The VENV is separate, because the build checkout must not carry one.
+# --keep-builds 10 keeps the ten most recent immutable builds and prunes
+# the rest, so /srv/gustale-open-data/v1/ cannot grow without bound. The
+# ACTIVE build is never pruned, and only directories whose name is
+# exactly twelve hex characters are ever considered -- so the tables/
+# directory, the dataset.json, the SQLite file and the JSON-LD are
+# never at risk.
+ExecStart=/home/deploy/gustale-open-data/.venv/bin/python /home/deploy/gustale-build/scripts/export-open-data.py --out-dir /srv/gustale-open-data/v1 --state-file /var/lib/gustale-open-data/state.json --if-changed --keep-builds 10
+StandardOutput=journal
+StandardError=journal
+# The export is idempotent and cheap when nothing changed, but it does
+# read the whole catalogue. Give it room and a cap.
+TimeoutStartSec=1800
+Nice=10
+# The exporter needs no privileges beyond reading the DSN and writing
+# the output directory.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/srv/gustale-open-data /var/lib/gustale-open-data
+# The DSN. It must point at a role that can SELECT the public
+# catalogue. It is NOT the live superuser: see docs/OPEN-DATA-V1.md.
+EnvironmentFile=/home/deploy/gustale-open-data/export.env
+
+[Install]
+WantedBy=multi-user.target

@@ -492,7 +492,30 @@ FROM public.dishes d WHERE d.slug = 'nasi-padang';
 
 SQL
 echo "  -- the reuse dish, through the real importer"
-export DATABASE_URL="postgres://postgres@localhost:5432/${DB}"
+# THE TEST CONTAINER, NOT PRODUCTION.
+#
+# This used to be `export DATABASE_URL="postgres://postgres@localhost:5432/${DB}"`,
+# and it was wrong in BOTH halves:
+#
+#   * 5432 is where PRODUCTION lives. The dedicated test Postgres is
+#     on 5434, and `scripts/lib/test_pg.sh` is where that number
+#     comes from.
+#
+#   * `DATABASE_URL` is not what the importer reads. `scripts/lib/
+#     bundle_db.py` reads `PGHOST`/`PGPORT`/`PGUSER`/`PGPASSWORD`, or
+#     `GUSTALE_PG_CONTAINER` -- so a `DATABASE_URL` set here was
+#     ignored, the importer fell back to `PGPORT=5432`, and the
+#     rehearsal tried to connect to the PRODUCTION cluster. It failed
+#     on the password, which is the only reason this was ever
+#     noticed; with a matching password it would have written to
+#     production.
+#
+# So the importer is pointed at the TEST CONTAINER, which is how the
+# other rehearsals do it (`rehearse-laksa.sh`, `rehearse-pho.sh`,
+# `rehearse-tomyum.sh` all export `GUSTALE_PG_CONTAINER`). With the
+# container set, `bundle_db.py` runs `psql` INSIDE it, so the host
+# port does not matter at all -- and there is no port to get wrong.
+export GUSTALE_PG_CONTAINER="${GUSTALE_PG_CONTAINER:-gustale-test-postgres}"
 export GUSTALE_SAMENESS_CATALOGUE="${GUSTALE_SAMENESS_CATALOGUE:-${REPO}/.work/catalogue/catalogue.jsonl}"
 # The catalogue is a WORKING FILE, not a committed one -- it lives in
 # the main checkout. So a worktree has no catalogue of its own, and
@@ -506,7 +529,7 @@ fi
 if [ ! -f "$GUSTALE_SAMENESS_CATALOGUE" ]; then
   echo "  note  no sameness catalogue at $GUSTALE_SAMENESS_CATALOGUE -- skipping the importer rehearsal"
 else
-  bash scripts/rehearse-shakshuka.sh || {
+  bash scripts/rehearse-shakshuka.sh "$DB" || {
     echo "  FAIL the importer rehearsal" >&2
     exit 1
   }

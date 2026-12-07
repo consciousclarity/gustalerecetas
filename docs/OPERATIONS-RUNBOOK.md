@@ -371,6 +371,60 @@ sudo GUSTALE_SRC_DIR=/home/gustale/gustale-rebuild-checkout \
   bash scripts/hermes/install-rebuild-timer.sh
 ```
 
+**A merge alone does not install anything, and a stale copy is invisible.**
+The installer copies the scripts file by file and now VERIFIES each copy against its source
+with a byte comparison, so an install that did not land stops the install instead of leaving
+the host running something else. To check the copies at any time, without installing:
+
+```bash
+bash scripts/hermes/check-rebuild-script-drift.sh
+```
+
+Exit `0` = in sync, `1` = drift, `2` = a file was missing so the check could not run.
+
+**This check exists because the drift was invisible for eight days.** PR #408 (`3820a18`,
+2026-12-05) gave `rebuild-web-live.sh` its `/api/content-version` read, so the timer can see a
+DEPTH write — a bundle that adds journey beats to a dish does not move `dishes.updated_at`, so
+the old version said "no content change" and the site kept serving a page whose History section
+said *"No dated history is available yet"* while the API already had seven dated beats. The
+change landed in the repo on 2026-12-05; the deployed copy was last written on 2026-11-29, so
+the timer kept running the old, blind version. Nothing noticed: the timer reported success
+every time and the only symptom was a page that did not show what it should.
+
+### 16c. The build cache is pruned after every rebuild
+
+`rebuild-web-live.sh` ends with `docker builder prune -f --filter "until=24h"`.
+
+Every rebuild runs `docker build` over a 16,000-page Astro site and leaves its intermediate
+layers in the build cache. Nothing reclaimed them, so on a host that rebuilds every thirty
+minutes the cache grew without bound — it was measured at roughly **20 GB** of a root
+filesystem that was already at 93% full.
+
+The **builder** prune removes build cache and nothing else. It cannot touch a running
+container, a tagged image or a volume — those are not cache. The system-wide prune is NOT
+used and must not be: it also removes images, stopped containers and unused volumes, including
+the rollback images the deploy keeps on purpose. The `until=24h` filter means the cache the
+next build would have reused is still there. A prune failure is not fatal — the site still
+needs to be rebuilt.
+
+`scripts/hermes/test-rebuild-port-and-cache.sh` asserts all of this against the real script.
+
+### 16d. The Open Data build directory is bounded
+
+`/srv/gustale-open-data/v1/` holds one immutable directory per build, named after the build
+id (the first 12 hex characters of the content fingerprint). Without a bound it grows forever.
+
+`scripts/export-open-data.py --keep-builds N` keeps the `N` most recent and prunes the rest.
+The systemd unit runs it with `--keep-builds 10`. The rules the prune obeys:
+
+- only directories whose name is **exactly 12 hex characters** are candidates, so `tables/`,
+  `dataset.json`, the SQLite file and the JSON-LD are never at risk;
+- the **active** build is never pruned, because a reader may be following its URL;
+- a symlink pointing out of the tree is skipped, not followed.
+
+Without the flag, **every** build is kept — the flag is opt-in on purpose, so a scheduled
+export can never start deleting published builds because a default changed.
+
 **Do not merge during a timer run.** The timer starts about every 30 minutes (it drifts; it is
 not on a fixed minute). Check before merging:
 
@@ -638,7 +692,18 @@ And there are **TWO** running containers, not three:
 | container | image tag | host port |
 |---|---|---|
 | `gustale-api` | `gustale-api:<full-sha>` | 4000 (host network) |
-| `gustale-web-geo` | `gustale-web-geo:live-data-<short-sha>-geo` | 4002 → 4001 |
+| `gustale-web-geo` | `gustale-web-geo:live-data-<short-sha>-geo` | 127.0.0.1:4002 → 4001 |
+
+> **`gustale-web-geo` is bound to the LOOPBACK, not to `0.0.0.0`.**
+> A Docker-published port bypasses UFW — Docker inserts DNAT rules in
+> the nat table, and nat is evaluated before the filter table where
+> UFW's rules live. So `-p 4002:4001` served the whole site directly
+> to the internet, past the firewall and past Caddy: no HSTS, no
+> security headers, no compression, no access log. Caddy proxies
+> `gustale.com` to `127.0.0.1:4002`, so binding to the loopback
+> changes nothing for Caddy and closes the hole for everyone else.
+> The deploy path in `.github/workflows/ci.yml` must publish the same
+> three-part form, or the next deploy reopens it.
 
 **There is no `gustale-web-recipes` container.** `docker inspect gustale-web-recipes`
 returns MISSING and that is **CORRECT** — it is not a half-deploy, not a split brain, and

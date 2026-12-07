@@ -721,11 +721,34 @@ deploy_container() {
   local IMAGE="$2"
   local HOST_PORT="$3"
   local CONTAINER_PORT="${4:-$3}"
-  log "  redeploying $NAME from $IMAGE on ${HOST_PORT}:${CONTAINER_PORT}"
+  # THE BIND ADDRESS. This is the whole point of the change.
+  #
+  # Docker's `-p 4002:4001` publishes the container's port on EVERY
+  # interface of the host: 0.0.0.0:4002. And a published Docker port
+  # BYPASSES UFW. UFW's rules are applied to the host's INPUT chain,
+  # but Docker inserts its own DNAT rules in the nat table, which are
+  # evaluated BEFORE the filter table -- so a port published by Docker
+  # is reachable from the internet whether or not UFW allows it.
+  #
+  # That is what happened here. Port 4002 was published on 0.0.0.0 and
+  # answered HTTP 200 from the public internet, straight past the
+  # firewall, serving the whole site without Caddy in front of it:
+  # no HSTS, no security headers, no compression, and no access log.
+  #
+  # Caddy proxies gustale.com to 127.0.0.1:4002, so binding the port
+  # to the LOOPBACK changes nothing for Caddy and closes the hole for
+  # everyone else. Nothing else on this host uses 4002: the sitemap
+  # check goes through https://gustale.com, and the smoke tests use
+  # 127.0.0.1.
+  #
+  # `127.0.0.1:4002:4001` is the full three-part form: the address to
+  # bind, the host port, the container port.
+  local BIND_ADDR="${DOCKER_BIND_ADDR:-127.0.0.1}"
+  log "  redeploying $NAME from $IMAGE on ${BIND_ADDR}:${HOST_PORT}:${CONTAINER_PORT}"
   docker stop "$NAME" 2>/dev/null || true
   docker rm   "$NAME" 2>/dev/null || true
   docker run -d --name "$NAME" --restart unless-stopped \
-    -p "${HOST_PORT}:${CONTAINER_PORT}" \
+    -p "${BIND_ADDR}:${HOST_PORT}:${CONTAINER_PORT}" \
     "$IMAGE"
 }
 
@@ -955,6 +978,60 @@ for IMG in $PRUNE_LIST; do
 done
 log "  pruned:  $PRUNE_COUNT"
 log "  skipped (in use): $PRUNE_SKIPPED"
+
+# --- Step 7c: prune the BUILD CACHE ---
+#
+# THE 20 GB PROBLEM
+# ------------------
+# Every rebuild runs `docker build` over a 16,000-page Astro site, and
+# every one of them leaves its intermediate layers in the build cache.
+# The cache is only reclaimed by hand, so on a host that rebuilds every
+# thirty minutes it grows without bound -- it was measured at roughly
+# 20 GB of the root filesystem, on a filesystem that was already at
+# 93% full.
+#
+# WHY THE BUILDER CACHE AND NOT THE WHOLE SYSTEM
+# ----------------------------------------------
+# The system-wide prune removes IMAGES, STOPPED CONTAINERS and unused
+# VOLUMES as well as the cache. That is far too broad a tool to run
+# automatically on a production host: it would delete the rollback
+# images the deploy keeps on purpose, and it would take volumes with
+# it.
+#
+# The builder prune removes BUILD CACHE and nothing else. It cannot
+# touch a running container, a tagged image, or a volume -- those are
+# not cache. The `until=24h` filter means it only removes cache older
+# than a day, so the cache that the NEXT build would have reused is
+# still there, and a build that runs immediately after this one is not
+# slowed down.
+#
+# It is also SAFE TO RUN DURING A DEPLOY, because the running
+# containers' images are not cache: they are images, and they are
+# referenced by the containers.
+#
+# This is a FUNCTION so it can be tested on its own: the test runs it
+# against a stubbed docker and asserts WHICH prune it asked for. A
+# guard that cannot be proven to fail is worse than no guard.
+prune_build_cache() {
+  local before after
+  before=$(docker system df --format '{{.Type}} {{.Size}}' 2>/dev/null \
+    | grep -i 'build cache' | head -1 || true)
+  if docker builder prune -f --filter "until=24h" >/dev/null 2>&1; then
+    after=$(docker system df --format '{{.Type}} {{.Size}}' 2>/dev/null \
+      | grep -i 'build cache' | head -1 || true)
+    log "  build cache: ${before:-unknown} -> ${after:-unknown}"
+    return 0
+  fi
+  # A prune failure must NEVER fail a rebuild. If the cache cannot be
+  # pruned, the site still needs to be rebuilt, and the disk pressure
+  # is a problem the NEXT run will hit again.
+  log "  the build cache could not be pruned (this does NOT fail the rebuild)"
+  return 0
+}
+
+log ""
+log "--- Pruning the build cache (older than 24h) ---"
+prune_build_cache
 
 # --- Step 8: write the new state file ---
 log ""
