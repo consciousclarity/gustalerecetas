@@ -91,8 +91,10 @@ const diffusionStraddling = graph.counts.straddlingBeats;
       <p class="sub atlas-diffusion__lede">
         {diffusionBeats} evidenced beats across {diffusionDishes} dishes, with
         {diffusionArcs} evidenced movements between them. The map draws a pin for
-        every beat that has a place and an arc for every movement the records
-        support — and nothing else.
+        every beat that has a place, and an arc for every movement whose two
+        ends both have one — a movement with an end that has no coordinates is
+        still a movement the records support, and it is listed rather than
+        drawn.
         {
           diffusionUndated > 0 && (
             <>

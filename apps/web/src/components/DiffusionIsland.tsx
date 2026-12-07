@@ -123,6 +123,20 @@ export function DiffusionIsland({ graph }: DiffusionIslandProps) {
     [graph.edges, beatIds],
   );
 
+  // The MOVEMENTS that survive the filter -- an evidenced movement
+  // whose endpoints are both visible, whether or not it can be drawn.
+  //
+  // This is NOT the same number as the arcs. A movement whose end has
+  // no coordinates is still a movement the records support; it is
+  // listed, it is citable, and it is simply not an arc on the map.
+  // Reporting only the arcs would say "7 evidenced movements" on a
+  // page whose own lede says "10" -- two numbers, one map, and no
+  // way for a reader to tell which is which.
+  const movements = useMemo(
+    () => graph.edges.filter((e) => beatIds.has(e.from) && beatIds.has(e.to)),
+    [graph.edges, beatIds],
+  );
+
   // The nodes that survive: a dish with at least one visible beat.
   const nodes = useMemo(() => {
     const byDish = new Map<string, DiffusionBeat[]>();
@@ -164,12 +178,13 @@ export function DiffusionIsland({ graph }: DiffusionIslandProps) {
       beats: beats.length,
       dishes: nodes.length,
       arcs: edges.length,
+      movements: movements.length,
       undated,
       unplaced,
       straddling,
       eraCounts,
     };
-  }, [beats, nodes, edges]);
+  }, [beats, nodes, edges, movements]);
 
   // The ingredient categories, with their counts, from the beats that
   // are on screen. A category with no beat left is not offered.
@@ -305,8 +320,15 @@ export function DiffusionIsland({ graph }: DiffusionIslandProps) {
             <strong>{counts.dishes}</strong> dishes
           </span>
           <span>
-            <strong>{counts.arcs}</strong> evidenced movements
+            <strong>{counts.arcs}</strong> {counts.arcs === 1 ? "arc" : "arcs"}{" "}
+            drawn
           </span>
+          {counts.movements !== counts.arcs && (
+            <span>
+              <strong>{counts.movements}</strong> evidenced{" "}
+              {counts.movements === 1 ? "movement" : "movements"} in total
+            </span>
+          )}
           {counts.unplaced > 0 && (
             <span>
               <strong>{counts.unplaced}</strong> with no place on the map

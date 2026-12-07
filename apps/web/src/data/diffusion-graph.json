@@ -962,6 +962,7 @@
     "dishes": 5,
     "beats": 32,
     "edges": 10,
+    "plottedEdges": 7,
     "undatedBeats": 9,
     "unplacedBeats": 10,
     "straddlingBeats": 1,

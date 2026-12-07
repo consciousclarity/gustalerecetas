@@ -123,7 +123,20 @@ export interface DiffusionNode {
 export interface DiffusionCounts {
   dishes: number;
   beats: number;
+  /**
+   * The evidenced MOVEMENTS: every `dish_journey_movements` row the
+   * graph carries, whether or not it can be drawn.
+   */
   edges: number;
+  /**
+   * The evidenced movements that are actually DRAWN as arcs -- the
+   * ones whose two ends both have coordinates.
+   *
+   * `plottedEdges` is never greater than `edges`. The difference is
+   * the number of movements that are listed and citable but have no
+   * arc, because one of their ends has no coordinates.
+   */
+  plottedEdges: number;
   undatedBeats: number;
   unplacedBeats: number;
   /**

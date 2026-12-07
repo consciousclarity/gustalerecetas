@@ -309,6 +309,33 @@ test("RULE 6: the counts add up", () => {
   );
 });
 
+test("RULE 6b: the arcs and the movements are counted separately", () => {
+  // A MOVEMENT is an evidenced `dish_journey_movements` row: the
+  // records say the dish went from here to there. An ARC is that
+  // movement DRAWN -- which needs both of its ends to have
+  // coordinates.
+  //
+  // These are different numbers, and a page that prints one under
+  // the other's label is lying by accident. The lede says "10
+  // evidenced movements"; the summary once said "7 evidenced
+  // movements" for the same 10 rows. Both were about the same data
+  // and they did not match, because one counted rows and the other
+  // counted rows it could draw.
+  //
+  // So the file has to carry BOTH counts, and they have to be
+  // consistent with the edges.
+  const plotted = graph.edges.filter((e) => e.plotted).length;
+  assert.equal(
+    graph.counts.plottedEdges,
+    plotted,
+    "the plotted-edge count does not match the edges",
+  );
+  assert.ok(
+    graph.counts.plottedEdges <= graph.counts.edges,
+    "there are more plotted edges than edges",
+  );
+});
+
 test("RULE 7: no beat the site hides is in the graph", () => {
   for (const beat of graph.beats) {
     assert.ok(beat.sourceTitle, `the beat ${beat.id} has no source`);

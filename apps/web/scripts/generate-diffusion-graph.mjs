@@ -398,6 +398,10 @@ const graph = {
     dishes: nodes.length,
     beats: beats.length,
     edges: edges.length,
+    // The edges that CAN be drawn: both ends have coordinates. The
+    // difference between this and `edges` is the number of evidenced
+    // movements that are listed but not plotted.
+    plottedEdges: edges.filter((e) => e.plotted).length,
     undatedBeats,
     unplacedBeats,
     straddlingBeats,
