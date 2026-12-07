@@ -45,7 +45,13 @@ WorkingDirectory=/home/deploy/gustale-build
 # (0755 directories, 0644 files), so `gustale` can read and run it.
 #
 # The VENV is separate, because the build checkout must not carry one.
-ExecStart=/home/deploy/gustale-open-data/.venv/bin/python /home/deploy/gustale-build/scripts/export-open-data.py --out-dir /srv/gustale-open-data/v1 --state-file /var/lib/gustale-open-data/state.json --if-changed
+# --keep-builds 10 keeps the ten most recent immutable builds and prunes
+# the rest, so /srv/gustale-open-data/v1/ cannot grow without bound. The
+# ACTIVE build is never pruned, and only directories whose name is
+# exactly twelve hex characters are ever considered -- so the tables/
+# directory, the dataset.json, the SQLite file and the JSON-LD are
+# never at risk.
+ExecStart=/home/deploy/gustale-open-data/.venv/bin/python /home/deploy/gustale-build/scripts/export-open-data.py --out-dir /srv/gustale-open-data/v1 --state-file /var/lib/gustale-open-data/state.json --if-changed --keep-builds 10
 StandardOutput=journal
 StandardError=journal
 # The export is idempotent and cheap when nothing changed, but it does

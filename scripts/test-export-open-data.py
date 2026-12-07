@@ -44,6 +44,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from typing import Any
@@ -898,6 +899,233 @@ class CommandLineTest(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 2)
         self.assertIn("no DSN", result.stderr)
+
+
+class RetentionTest(unittest.TestCase):
+    """`--keep-builds N` must bound the output directory without ever
+    deleting the wrong thing.
+
+    The immutable build directories are the whole point of the
+    versioned `/open-data/v1/<build-id>/` URLs: a reader who fetches a
+    manifest can still fetch the exact bytes it describes. So the
+    retention pass has a narrow job -- delete the OLDEST build
+    directories -- and every rule below is a rule about what it must
+    NOT touch.
+    """
+
+    def _make_build(self, out: Path, name: str, age_days: float = 0.0) -> Path:
+        """Create a build directory that looks like a real one."""
+        build = out / name
+        (build / "tables").mkdir(parents=True)
+        (build / "dataset.json").write_text("{}", encoding="utf-8")
+        when = time.time() - (age_days * 86400)
+        os.utime(build, (when, when))
+        return build
+
+    def test_nothing_is_pruned_without_the_flag(self) -> None:
+        """Without --keep-builds, EVERY build is kept.
+
+        The flag is opt-in on purpose: a scheduled export that suddenly
+        starts deleting published builds because a default changed
+        would be a nasty surprise. The systemd unit passes the flag
+        explicitly.
+
+        The guard lives in main(), not in the helper -- the helper
+        prunes what it is told to prune. So this is asserted through
+        the real export path.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            out.mkdir()
+            old = self._make_build(out, "a" * 12, age_days=99)
+            newer = self._make_build(out, "b" * 12, age_days=1)
+
+            fake_conn = mock.MagicMock()
+            with mock.patch.object(
+                exporter, "connect_read_only", return_value=fake_conn
+            ), mock.patch.object(
+                exporter,
+                "compute_fingerprint",
+                return_value=("f" * 64, {}),
+            ), mock.patch.object(
+                exporter, "read_tables", return_value=_fixture_data()
+            ):
+                exporter.main(
+                    [
+                        "--dsn",
+                        "postgresql://user:***@127.0.0.1:5432/scratch",
+                        "--db",
+                        "scratch",
+                        "--out-dir",
+                        str(out),
+                        "--state-file",
+                        str(Path(tmp) / "state.json"),
+                        "--skip-jsonld",
+                    ]
+                )
+
+            self.assertTrue(old.is_dir(), "a build was pruned without the flag being asked for")
+            self.assertTrue(newer.is_dir(), "a build was pruned without the flag being asked for")
+
+    def test_the_oldest_builds_are_pruned(self) -> None:
+        """With --keep-builds 2, the two NEWEST survive and the rest go."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            out.mkdir()
+            old = self._make_build(out, "a" * 12, age_days=30)
+            middle = self._make_build(out, "b" * 12, age_days=10)
+            new = self._make_build(out, "c" * 12, age_days=1)
+
+            removed = exporter.prune_old_builds(out, keep=2, active_build_id="d" * 12)
+
+            self.assertEqual(removed, ["a" * 12], "the wrong build was pruned")
+            self.assertFalse(old.exists(), "the oldest build should have been pruned")
+            self.assertTrue(middle.is_dir(), "a build inside the retention window was pruned")
+            self.assertTrue(new.is_dir(), "the newest build was pruned")
+
+    def test_the_active_build_is_never_pruned(self) -> None:
+        """The build just published is the one readers are being sent to.
+
+        Deleting it would break the URL it was published under, so the
+        active build is not even a candidate -- no matter how old it
+        looks.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            out.mkdir()
+            active = self._make_build(out, "a" * 12, age_days=365)
+            self._make_build(out, "b" * 12, age_days=1)
+
+            removed = exporter.prune_old_builds(out, keep=0, active_build_id="a" * 12)
+
+            self.assertEqual(removed, ["b" * 12])
+            self.assertTrue(active.is_dir(), "the ACTIVE build was pruned")
+
+    def test_only_twelve_hex_character_directories_are_considered(self) -> None:
+        """The output directory holds other things, and they are not ours.
+
+        `tables/`, the SQLite file, the JSON-LD and the dataset.json all
+        live beside the build directories. A name filter that only
+        matches twelve hex characters cannot match any of them.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            out.mkdir()
+            # Things that are NOT build directories.
+            for name in ("tables", "gustale-open-data-v1.sqlite", "dishes.jsonld"):
+                (out / name).mkdir(exist_ok=True)
+            (out / "dataset.json").write_text("{}", encoding="utf-8")
+
+            # Names that are close to a build id but are not one.
+            too_short = self._make_build(out, "a" * 11, age_days=99)
+            too_long = self._make_build(out, "b" * 13, age_days=99)
+            not_hex = self._make_build(out, "zzzzzzzzzzzz", age_days=99)
+            uppercase = self._make_build(out, "A" * 12, age_days=99)
+            mixed = self._make_build(out, "aA" * 6, age_days=99)
+
+            removed = exporter.prune_old_builds(out, keep=0, active_build_id="c" * 12)
+
+            self.assertEqual(removed, [], "a non-build directory was pruned")
+            for path in (too_short, too_long, not_hex, uppercase, mixed):
+                self.assertTrue(path.is_dir(), f"{path.name} was pruned but is not a build id")
+            self.assertTrue((out / "tables").is_dir())
+            self.assertTrue((out / "dataset.json").exists())
+
+    def test_a_symlink_to_a_build_is_not_followed(self) -> None:
+        """A symlink out of the tree must not become a deletion.
+
+        The prune resolves the candidate and checks that the resolved
+        path is still inside the output directory, so a symlink
+        pointing somewhere else is skipped rather than followed.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "out"
+            out.mkdir()
+            outside = root / "precious"
+            outside.mkdir()
+            (outside / "data.txt").write_text("do not delete me", encoding="utf-8")
+
+            link = out / ("f" * 12)
+            link.symlink_to(outside, target_is_directory=True)
+
+            removed = exporter.prune_old_builds(out, keep=0, active_build_id="c" * 12)
+
+            self.assertEqual(removed, [])
+            self.assertTrue(
+                (outside / "data.txt").exists(),
+                "the prune followed a symlink and deleted something outside the output dir",
+            )
+
+    def test_a_negative_keep_is_refused(self) -> None:
+        """A negative retention is a mistake, and it must be loud."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            out.mkdir()
+            with self.assertRaises(Exception):
+                exporter.prune_old_builds(out, keep=-1, active_build_id="c" * 12)
+
+    def test_the_flag_is_accepted_and_defaults_to_keeping_everything(self) -> None:
+        """--keep-builds defaults to None, meaning 'keep everything'."""
+        args = exporter.parse_args(
+            ["--dsn", "postgresql://u:p@127.0.0.1:5432/scratch", "--out-dir", "/tmp/x"]
+        )
+        self.assertIsNone(args.keep_builds)
+
+        args = exporter.parse_args(
+            [
+                "--dsn",
+                "postgresql://u:p@127.0.0.1:5432/scratch",
+                "--out-dir",
+                "/tmp/x",
+                "--keep-builds",
+                "10",
+            ]
+        )
+        self.assertEqual(args.keep_builds, 10)
+
+    def test_the_end_to_end_run_prunes_and_keeps_the_active_build(self) -> None:
+        """The flag works through the real export path, not just the helper."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            out.mkdir()
+            state = Path(tmp) / "state.json"
+            old = self._make_build(out, "a" * 12, age_days=30)
+            newer = self._make_build(out, "b" * 12, age_days=5)
+
+            fake_conn = mock.MagicMock()
+            with mock.patch.object(
+                exporter, "connect_read_only", return_value=fake_conn
+            ), mock.patch.object(
+                exporter,
+                "compute_fingerprint",
+                return_value=("f" * 64, {}),
+            ), mock.patch.object(
+                exporter, "read_tables", return_value=_fixture_data()
+            ):
+                exporter.main(
+                    [
+                        "--dsn",
+                        "postgresql://user:***@127.0.0.1:5432/scratch",
+                        "--db",
+                        "scratch",
+                        "--out-dir",
+                        str(out),
+                        "--state-file",
+                        str(state),
+                        "--skip-jsonld",
+                        "--keep-builds",
+                        "1",
+                    ]
+                )
+
+            # The active build is the one the export just wrote, named
+            # after the fingerprint's first twelve characters.
+            active = out / ("f" * 12)
+            self.assertTrue(active.is_dir(), "the active build was not published")
+            self.assertTrue(active.is_dir(), "the ACTIVE build was pruned")
+            self.assertFalse(old.exists(), "the oldest build should have been pruned")
+            self.assertTrue(newer.is_dir(), "the newest pre-existing build was pruned")
 
 
 # ── The fixture ─────────────────────────────────────────────────────────────
