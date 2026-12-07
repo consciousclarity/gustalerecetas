@@ -120,6 +120,44 @@ GATED_PATHS=(
   # transaction control, what a delta is, and what fails. Weakening it
   # widens live's safety envelope exactly as weakening the shell does.
   "scripts/lib/live_declared_changes.py"
+  # ── the live-WRITING code, and the guard that stands in front of it ──
+  #
+  # THE SAME CLASS OF GAP, THREE MORE TIMES.
+  #
+  # The gate's rule is that a PR which touches the live surface needs
+  # the owner's `approved-live` label. The "live surface" was defined
+  # as the MIGRATION chain and the scripts that apply it. But a bundle
+  # apply does not go through the migration chain at all -- it goes
+  # through `scripts/gustale-import`, which writes to the live depth
+  # tables directly. And the code that decides whether that write is
+  # allowed at all is `scripts/lib/db_guard.py`.
+  #
+  # So the gate had a hole shaped exactly like the three gaps it had
+  # already been patched for:
+  #
+  #   * `scripts/gustale-import` -- the live bundle IMPORTER. A PR
+  #     could change what it writes, how it computes its diff, or
+  #     whether it commits, and the gate would wave it through.
+  #   * `scripts/lib/bundle_db.py` -- the connection the importer
+  #     writes through. A PR could point it at a different database, or
+  #     make it COMMIT what the importer believes is a rollback.
+  #   * `scripts/lib/db_guard.py` -- the guard that decides whether ANY
+  #     script may touch live, and which ones may WRITE. It is the
+  #     safety envelope itself: a PR could add a script to
+  #     `ALLOWED_LIVE_WRITERS` and that script would then be able to
+  #     write to live without the owner ever approving it.
+  #   * `scripts/check-live-approval.sh` -- the gate ITSELF. A PR
+  #     could delete a path from `GATED_PATHS`, or weaken the label
+  #     check, and the gate would wave THAT through. The gate has to
+  #     be able to gate itself, or it is not a gate.
+  #
+  # The general rule these four share: **a file that decides whether
+  # or how live may be written is part of the gate**, whether it is a
+  # migration, an importer, a connection, a guard, or the gate.
+  "scripts/gustale-import"
+  "scripts/lib/bundle_db.py"
+  "scripts/lib/db_guard.py"
+  "scripts/check-live-approval.sh"
 )
 
 # Does the changed file fall inside the gated path $1?
@@ -210,13 +248,33 @@ printf '%s' "$TOUCHED" | sed 's/^/    /'
 
 # Now the label. The timeline gives both the label's presence and WHO
 # applied it, which a plain label list cannot.
+#
+# `gh`'s stderr goes to a PRIVATE temporary file, never to a fixed
+# path.
+#
+# A fixed path in /tmp is wrong twice over. It COLLIDES: this host's
+# `gustale` account had already created /tmp/live-approval-err, so the
+# redirect failed with "Permission denied" and the gate failed closed
+# for every account that did not own it -- the run could not be
+# verified at all, and the failure looked like a missing approval
+# rather than a missing permission. And a PREDICTABLE name in a
+# world-writable directory is a symlink waiting to be pointed at some
+# other file, which the redirect would then truncate.
+#
+# `mktemp` gives a private file this run alone, and the trap removes
+# it. TMPDIR is honoured, so on an account with a scratch directory the
+# file never touches /tmp at all.
+ERR_FILE=$(mktemp "${TMPDIR:-/tmp}/live-approval-err.XXXXXX")
+cleanup() { rm -f "$ERR_FILE"; }
+trap cleanup EXIT
+
 LABELS_JSON=$(gh api "repos/$REPO/issues/$PR/timeline" \
   --paginate \
-  -H "Accept: application/vnd.github+json" 2>/tmp/live-approval-err || true)
+  -H "Accept: application/vnd.github+json" 2>"$ERR_FILE" || true)
 
 if [ -z "$LABELS_JSON" ]; then
   echo "::error::could not read the PR timeline — the gate fails closed"
-  cat /tmp/live-approval-err 2>/dev/null || true
+  cat "$ERR_FILE" 2>/dev/null || true
   echo "::endgroup::"
   echo "LIVE_APPROVAL_GATE=error"
   exit 1

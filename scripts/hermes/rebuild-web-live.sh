@@ -1016,7 +1016,73 @@ prune_build_cache() {
   local before after
   before=$(docker system df --format '{{.Type}} {{.Size}}' 2>/dev/null \
     | grep -i 'build cache' | head -1 || true)
-  if docker builder prune -f --filter "until=24h" >/dev/null 2>&1; then
+  # ── THE SIZE CEILING ──────────────────────────────────────────────────
+  #
+  # `until=24h` ALONE HAS NO SIZE CEILING, and on a busy day that is
+  # not a slow leak, it is a fast one.
+  #
+  # The rebuild timer runs every thirty minutes, and each run leaves
+  # its intermediate layers in the build cache. On 2026-12-07 -- four
+  # deploys plus the half-hourly rebuilds -- the root filesystem went
+  # from 72% to 85% in SEVEN AND A HALF HOURS. A time filter only
+  # removes what is OLDER than the window, so on a busy day the cache
+  # grows faster than the window ever retires it.
+  #
+  # So there are now TWO filters, and they do different jobs:
+  #
+  #   --filter "until=6h"      removes the STALE cache, so a build
+  #                             that runs right after this one still
+  #                             finds the layers it would have
+  #                             reused. Six hours is four rebuild
+  #                             cycles, which is enough to cover the
+  #                             gap between two runs.
+  #   --max-used-space 4GB     removes EVERYTHING above a hard ceiling,
+  #                             however recent. This is the part that
+  #                             makes the bound a BOUND: the cache
+  #                             cannot exceed 4 GB no matter how many
+  #                             builds happen in a day.
+  #
+  # THE FLAG IS DETECTED, NOT ASSUMED. Docker's buildx has renamed
+  # this flag more than once: the older CLIs spell it `--keep-storage`,
+  # and buildx v0.39 (the one on this host) spells it
+  # `--max-used-space`. `docker builder prune --help` needs no docker
+  # socket, so the script asks it which spelling it has.
+  #
+  # AND THE COMBINATION IS ALLOWED TO FAIL. If the CLI rejects
+  # `--filter` together with the size flag, the prune would remove
+  # NOTHING and the cache would keep growing -- which is the exact
+  # failure this change exists to prevent, and it would be SILENT. So
+  # the size-flag prune is tried first, and if it fails the time
+  # filter is tried on its own, which is known to work.
+  #
+  # Either way it is BUILD CACHE ONLY, exactly like the rest of this
+  # command. It cannot touch a running container, a tagged image or a
+  # volume: those are not cache.
+  local prune_args=(-f --filter "until=6h")
+  local size_args=()
+  local help_text
+  help_text=$(docker builder prune --help 2>&1 || true)
+  if printf '%s\n' "$help_text" | grep -q -- '--max-used-space'; then
+    size_args=(--max-used-space 4GB)
+  elif printf '%s\n' "$help_text" | grep -q -- '--keep-storage'; then
+    size_args=(--keep-storage 4GB)
+  fi
+
+  local pruned=0
+  if [ "${#size_args[@]}" -gt 0 ]; then
+    if docker builder prune "${prune_args[@]}" "${size_args[@]}" >/dev/null 2>&1; then
+      pruned=1
+    fi
+  fi
+  # The fallback: the time filter alone. It is known to work, and it
+  # is better than no prune at all.
+  if [ "$pruned" -eq 0 ]; then
+    if docker builder prune "${prune_args[@]}" >/dev/null 2>&1; then
+      pruned=1
+    fi
+  fi
+
+  if [ "$pruned" -eq 1 ]; then
     after=$(docker system df --format '{{.Type}} {{.Size}}' 2>/dev/null \
       | grep -i 'build cache' | head -1 || true)
     log "  build cache: ${before:-unknown} -> ${after:-unknown}"
