@@ -134,9 +134,23 @@ esac
 STUB
 
 # The stub backup log.
-cat > "$TMP/backup.log" <<'STUB'
-2026-12-07 09:10:38,900 [INFO] SUCCESS: encrypted offsite backup complete: x.dump.gpg
-STUB
+#
+# THE TIMESTAMP IS DYNAMIC, AND IT HAS TO BE.
+#
+# The watchdog's backup check asks "how old is the last SUCCESS line?"
+# against a 36-hour limit. A HARDCODED timestamp would therefore be a
+# time bomb: the stub says the backup finished at a fixed moment, and
+# the moment that moment becomes more than 36 hours old -- which for a
+# timestamp written in 2026 is about a day from now -- the "a fresh
+# backup is healthy" assertion starts failing, and it fails FOREVER,
+# on every run, on every machine, with nothing to do with the code.
+#
+# A test that expires is a test that gets deleted. So the stub claims
+# the backup finished TWO HOURS AGO: comfortably inside the limit,
+# whatever day the suite runs on.
+FRESH_STAMP=$(date -d '2 hours ago' '+%Y-%m-%d %H:%M:%S,000')
+printf '%s [INFO] SUCCESS: encrypted offsite backup complete: x.dump.gpg\n' \
+  "$FRESH_STAMP" > "$TMP/backup.log"
 
 # ── the runner ─────────────────────────────────────────────────────────────
 # Runs the watchdog against the stubs and reports the exit code and the
@@ -282,15 +296,15 @@ assert_rc 1 "a two-day-old backup exits 1"
 assert_says "old" "an old backup is reported"
 
 # A backup log with no SUCCESS line at all.
-printf '2026-12-07 09:10:38,900 [ERROR] something went wrong\n' > "$TMP/backup.log"
+printf '%s [ERROR] something went wrong\n' "$FRESH_STAMP" > "$TMP/backup.log"
 run_watchdog
 assert_rc 1 "a backup log with no SUCCESS exits 1"
 assert_says "no SUCCESS" "a backup log with no SUCCESS is reported"
 
-# Restore the good log.
-cat > "$TMP/backup.log" <<'STUB'
-2026-12-07 09:10:38,900 [INFO] SUCCESS: encrypted offsite backup complete: x.dump.gpg
-STUB
+# Restore the good log -- with the SAME dynamic stamp, for the same
+# reason it is dynamic in the first place.
+printf '%s [INFO] SUCCESS: encrypted offsite backup complete: x.dump.gpg\n' \
+  "$FRESH_STAMP" > "$TMP/backup.log"
 run_watchdog
 assert_rc 0 "a fresh backup is healthy"
 
@@ -307,10 +321,34 @@ assert_rc 1 "a public web port exits 1"
 assert_says "EVERY interface" "a public web port is reported as exposed"
 assert_says "bypasses UFW" "a public web port explains the UFW bypass"
 
-TEST_SS_LINES="LISTEN 0 2048 127.0.0.1:8888 0.0.0.0:*
-LISTEN 0 4096 0.0.0.0:4002 0.0.0.0:*" run_watchdog
+# A PUBLIC HINDSIGHT PORT -- and only that.
+#
+# The web port is deliberately LEFT ON THE LOOPBACK here, so the only
+# thing that can fail is the hindsight bind. The earlier version of
+# this case had 4002 public as well, so the failure it saw could have
+# come from the web port and the case proved nothing about hindsight.
+TEST_SS_LINES="LISTEN 0 2048 0.0.0.0:8888 0.0.0.0:*
+LISTEN 0 4096 127.0.0.1:4002 0.0.0.0:*" run_watchdog
 assert_rc 1 "a public hindsight port exits 1"
-assert_says "EVERY interface" "a public hindsight port is reported as exposed"
+assert_says "hindsight is bound on EVERY interface" "a public hindsight port is reported as exposed"
+assert_not_says "port 4002 is published on EVERY interface" "the web port is NOT blamed for the hindsight failure"
+
+# A DUAL-STACK SOCKET: a loopback IPv4 bind AND a wildcard IPv6 bind.
+#
+# This is the case that a "take the first line" check gets wrong. The
+# first address is `127.0.0.1:4002`, which is perfectly safe, and a
+# check that stops there reports the host as healthy -- while the
+# `[::]:4002` socket beside it accepts a connection from ANY address.
+#
+# (A dual-stack listener on Linux normally shows up as a single
+# `[::]:4002` socket that also serves IPv4. Docker's published ports
+# show up as a `0.0.0.0:`/`[::]:` pair. Either way, the rule is the
+# same: if ANY address on the port is a wildcard, the port is public.)
+TEST_SS_LINES="LISTEN 0 4096 127.0.0.1:4002 0.0.0.0:*
+LISTEN 0 4096 [::]:4002 [::]:*" run_watchdog
+assert_rc 1 "a dual-stack socket with a wildcard v6 bind exits 1"
+assert_says "port 4002 is published on EVERY interface" "a dual-stack socket is reported as exposed"
+assert_not_says "port 4002 is published on the loopback only" "a dual-stack socket is NOT reported as loopback-only"
 
 # Nothing listening on the web port at all.
 TEST_SS_LINES="LISTEN 0 2048 127.0.0.1:8888 0.0.0.0:*" run_watchdog

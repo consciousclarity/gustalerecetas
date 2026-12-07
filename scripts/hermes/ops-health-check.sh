@@ -58,7 +58,7 @@ set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
-# ── the local address of a listening socket ─────────────────────────────────
+# ── the local addresses of a listening socket ───────────────────────────────
 # `ss -ltn` prints: State Recv-Q Send-Q Local Peer
 #
 # The PEER column of a listening socket is ALWAYS `0.0.0.0:*`, so a
@@ -66,22 +66,41 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # socket on the host and reports a healthy loopback bind as exposed.
 # Only the LOCAL address (field 4) says where the socket is bound.
 #
-# This is the whole check, so it is a function rather than a grep.
+# EVERY matching local address is returned, not just the first one.
+# A single port can be bound by more than one socket -- a dual-stack
+# listener shows up as BOTH `127.0.0.1:4002` and `[::]:4002`, and a
+# container-published port can show up as both `0.0.0.0:4002` and
+# `[::]:4002`. Taking only the first line would let a public bind hide
+# behind a loopback one, which is exactly the failure this check
+# exists to catch.
 socket_local_addr() {
-  ss -ltn 2>/dev/null | awk -v port=":$1" '$4 ~ port"$" {print $4; exit}'
+  ss -ltn 2>/dev/null | awk -v port=":$1" '$4 ~ port"$" {print $4}'
 }
 
+# The addresses, on one line, for a message.
+socket_addrs_display() {
+  printf '%s' "$1" | tr '\n' ' ' | sed 's/ *$//'
+}
+
+# Is the port PUBLIC? True if ANY of its local addresses is a wildcard.
+#
+# The wildcards that count:
+#   0.0.0.0:*   the IPv4 wildcard -- every interface
+#   [::]:*      the IPv6 wildcard -- every interface
+#   *:*         the IPv4-or-IPv6 wildcard
+#
+# A loopback bind is `127.0.0.1:PORT` or `[::1]:PORT`, and neither is
+# a wildcard.
 socket_is_public() {
   local addr
-  addr=$(socket_local_addr "$1")
-  [ -n "$addr" ] || return 1
-  case "$addr" in
-    0.0.0.0:*|*":0.0.0.0"|"*:\[::\]"|"[::]:"*) return 0 ;;
-  esac
-  # Any other 0.0.0.0-shaped wildcard is public too.
-  case "$addr" in
-    0.0.0.0:*|\*:*) return 0 ;;
-  esac
+  while IFS= read -r addr; do
+    [ -n "$addr" ] || continue
+    case "$addr" in
+      0.0.0.0:*) return 0 ;;
+      \[::\]:*)   return 0 ;;
+      \*:*)       return 0 ;;
+    esac
+  done < <(socket_local_addr "$1")
   return 1
 }
 
@@ -293,17 +312,18 @@ check_backup() {
 # --user`; the port check is what matters either way.
 check_hindsight_bind() {
   section "6. the hindsight bind (127.0.0.1, not 0.0.0.0)"
-  local addr
-  addr=$(socket_local_addr "$HINDSIGHT_PORT")
-  if [ -z "$addr" ]; then
+  local addrs
+  addrs=$(socket_local_addr "$HINDSIGHT_PORT")
+  if [ -z "$addrs" ]; then
     warn "nothing is listening on port $HINDSIGHT_PORT"
     info "the hindsight API may not be running"
     return
   fi
   if socket_is_public "$HINDSIGHT_PORT"; then
-    fail "hindsight is bound on EVERY interface ($addr) -- it should be on 127.0.0.1"
+    fail "hindsight is bound on EVERY interface -- it should be on 127.0.0.1"
+    info "bound on: $(socket_addrs_display "$addrs")"
   else
-    pass "hindsight is bound to the loopback only ($addr)"
+    pass "hindsight is bound to the loopback only ($(socket_addrs_display "$addrs"))"
   fi
 }
 
@@ -314,21 +334,22 @@ check_hindsight_bind() {
 # quarter.
 check_web_port() {
   section "7. the web port $WEB_PORT (must be on 127.0.0.1)"
-  local addr
-  addr=$(socket_local_addr "$WEB_PORT")
-  if [ -z "$addr" ]; then
+  local addrs
+  addrs=$(socket_local_addr "$WEB_PORT")
+  if [ -z "$addrs" ]; then
     fail "nothing is listening on port $WEB_PORT -- the web container is not serving"
     info "systemctl status gustale-rebuild-web.service"
     return
   fi
   if socket_is_public "$WEB_PORT"; then
-    fail "port $WEB_PORT is published on EVERY interface ($addr) -- it bypasses UFW"
+    fail "port $WEB_PORT is published on EVERY interface -- it bypasses UFW"
+    info "bound on: $(socket_addrs_display "$addrs")"
     info "docker publishes on 0.0.0.0 and its DNAT rules are evaluated"
     info "BEFORE the firewall's filter table -- so the port answers the"
     info "internet whether or not UFW allows it."
     info "fix: the next rebuild or CI deploy must publish 127.0.0.1:$WEB_PORT"
   else
-    pass "port $WEB_PORT is published on the loopback only ($addr)"
+    pass "port $WEB_PORT is published on the loopback only ($(socket_addrs_display "$addrs"))"
   fi
 }
 
