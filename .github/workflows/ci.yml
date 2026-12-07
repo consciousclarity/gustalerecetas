@@ -341,6 +341,23 @@ jobs:
       - name: No stylesheet uses an undefined token
         run: node --test apps/web/scripts/test-css-tokens.mjs
 
+      # THE DIFFUSION GRAPH'S GATE, in the job that ALWAYS runs.
+      #
+      # The graph is a build-time file, and a build-time file is a file
+      # that can drift from the code that makes it. This gate reads the
+      # generated JSON and asserts BOTH its shape AND the honesty rules
+      # the map is built on -- that every edge names two beats of the
+      # same dish, that a beat with no year is in no era, that a
+      # century anchor is never presented as a year, that the counts
+      # add up, and that no beat the site hides on the dish page is on
+      # the map.
+      #
+      # It is here, and not only in the lint job, because the lint job
+      # is skipped for a docs-only pull request -- and a skipped job
+      # proves nothing.
+      - name: The diffusion graph obeys its rules
+        run: node --test apps/web/scripts/test-diffusion-graph.mjs
+
   # ─── Job 1: Lint + typecheck ───────────────────────────────────────
   lint:
     name: Lint + typecheck
@@ -533,6 +550,15 @@ jobs:
       # undefined token, anywhere, fails the pull request.
       - name: No stylesheet uses an undefined token
         run: node --test apps/web/scripts/test-css-tokens.mjs
+
+      # The diffusion graph's gate, here too.
+      #
+      # The graph's honesty rules are checked in the `changes` job as
+      # well -- that job cannot be skipped -- but the lint job is where
+      # the web's own checks live, and a graph that breaks its rules is
+      # a web change that should fail the web's own job.
+      - name: The diffusion graph obeys its rules
+        run: node --test apps/web/scripts/test-diffusion-graph.mjs
 
       # The redirect and the BUILT SITE must agree.
       #

@@ -1,0 +1,131 @@
+---
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { DiffusionIsland } from "../../components/DiffusionIsland";
+import ErrorBoundary from "../../components/ErrorBoundary";
+import graphJson from "../../data/diffusion-graph.json";
+import Layout from "../../layouts/Layout.astro";
+import type { DiffusionGraph } from "../../lib/diffusion-graph";
+
+// MapLibre control + popup CSS — required by <DiffusionMap> and not
+// loaded globally (see global.css). Imported here (not via JS) so it
+// ships with the static HTML for the /atlas route; the bundle's
+// <link rel="stylesheet"> bypasses any FOUC-on-hydration window.
+import "maplibre-gl/dist/maplibre-gl.css";
+import "../../styles/a2ui-explore.css";
+import "../../styles/diffusion-map.css";
+
+// The graph, as the generator wrote it.
+//
+// The JSON import is cast, because TypeScript infers a NARROW type from
+// the file -- `cover: null` rather than `cover: string | null`, and
+// `categories: never[]` rather than `string[]` -- and a file whose
+// every value happens to be null today would infer a type that the
+// generator's own output contradicts tomorrow.
+//
+// The cast is checked by `test-diffusion-graph.mjs`, which reads the
+// generated JSON and asserts the shape field by field. A generator
+// that changed a field name would fail that test rather than break
+// the page quietly.
+const graph = graphJson as unknown as DiffusionGraph;
+
+// The graph's own counts are what the legend reports, and they come
+// from the file -- not from a live call. A count that changes between
+// the build and the reader's visit is a count that describes a
+// different map.
+const diffusionBeats = graph.counts.beats;
+const diffusionDishes = graph.counts.dishes;
+const diffusionArcs = graph.counts.edges;
+const diffusionUndated = graph.counts.undatedBeats;
+const diffusionUnplaced = graph.counts.unplacedBeats;
+const diffusionStraddling = graph.counts.straddlingBeats;
+---
+
+<Layout
+  title="The diffusion map — Gustale"
+  description="Gustale's diffusion map: how dishes travelled, on the evidence — the beats, the dates and the movements between them."
+>
+  <Breadcrumbs
+    crumbs={[
+      { href: '/', label: 'Home' },
+      { href: '/atlas', label: 'Atlas' },
+      { href: '/atlas/diffusion', label: 'Diffusion map' },
+    ]}
+  />
+
+  <section class="atlas-page wrap">
+    <header class="atlas-page__header">
+      <h1 class="atlas-page__h1">
+        The diffusion map
+      </h1>
+      <p class="sub">
+        The atlas says <em>where</em> the dishes are. This map says <em>how they
+        got there</em> — on the evidence, and only on the evidence.
+      </p>
+
+      <!--
+        THE TWO MAPS.
+
+        The atlas answers two questions: WHERE are the dishes, and HOW
+        did they get there. The first is the catalogue map at /atlas/;
+        the second is this one.
+
+        They are separate pages and not two modes of one page, and the
+        reason is the build: the site is a STATIC build, so a page is
+        one file, and a file cannot vary on a query string. A "mode"
+        would have to be read on the client, and then the shell and the
+        island would disagree about which map they are showing until
+        the island mounted -- a page that flashes one map and settles
+        on another.
+
+        Two routes, two files, no flash. The catalogue map keeps
+        /atlas/ exactly as it was; nothing about it changed.
+      -->
+      <nav class="atlas-modes" aria-label="Atlas modes">
+        <a class="atlas-modes__link" href="/atlas/">The catalogue map</a>
+        <span class="atlas-modes__sep" aria-hidden="true">·</span>
+        <span class="atlas-modes__link is-current" aria-current="page">The diffusion map</span>
+      </nav>
+    </header>
+
+    <section class="atlas-diffusion">
+      <p class="sub atlas-diffusion__lede">
+        {diffusionBeats} evidenced beats across {diffusionDishes} dishes, with
+        {diffusionArcs} evidenced movements between them. The map draws a pin for
+        every beat that has a place and an arc for every movement the records
+        support — and nothing else.
+        {
+          diffusionUndated > 0 && (
+            <>
+              {" "}
+              {diffusionUndated} of the beats carry no date at all, and they are
+              counted separately rather than placed in an era.
+            </>
+          )
+        }
+        {
+          diffusionUnplaced > 0 && (
+            <>
+              {" "}
+              {diffusionUnplaced} have no coordinates, so they are counted and
+              listed but not plotted.
+            </>
+          )
+        }
+        {
+          diffusionStraddling > 0 && (
+            <>
+              {" "}
+              {diffusionStraddling} falls on an era boundary — a decade that
+              begins in one era and ends in another — so it is counted in
+              both.
+            </>
+          )
+        }
+      </p>
+
+      <ErrorBoundary name="Diffusion map">
+        <DiffusionIsland graph={graph} client:only="react" />
+      </ErrorBoundary>
+    </section>
+  </section>
+</Layout>
