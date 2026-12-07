@@ -241,6 +241,45 @@ jobs:
           # just the tip.
           fetch-depth: 0
 
+      # THE DEPENDENCIES.
+      #
+      # This job used to install nothing: the gates it runs are pure
+      # Node -- the CI gate's own tests, the CSS-token gate, and the
+      # diffusion graph's gate, all of which just READ a file.
+      #
+      # The diffusion SNAPSHOT gate is different: it RUNS the
+      # generator, and the generator formats its output with Biome and
+      # REFUSES to write an unformatted file -- so it needs
+      # `@biomejs/biome` on disk. Without this step it failed with
+      # "could not resolve @biomejs/biome -- the graph was not
+      # written", in a job whose name says nothing about the graph.
+      #
+      # The generator's refusal to write an unformatted file is right
+      # and stays; the CI job is what has to catch up.
+      #
+      # pnpm FIRST, then Node.
+      #
+      # The order matters and it is not obvious: `setup-node`'s
+      # `cache: pnpm` asks pnpm where its store is, and if pnpm is not
+      # on the PATH YET the setup-node step FAILS -- before it gets to
+      # installing anything. So `pnpm/action-setup` has to come first,
+      # exactly as it does in every other job here.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # PINNED, for the same reason the other jobs pin it: Astro 7
+          # refuses to build on a Node below 22.23.4.
+          node-version: "22.23.4"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Classify the changed paths
         id: classify
         run: |
@@ -340,6 +379,30 @@ jobs:
       # gate that only runs sometimes is a gate that rots.
       - name: No stylesheet uses an undefined token
         run: node --test apps/web/scripts/test-css-tokens.mjs
+
+      # THE DIFFUSION GRAPH'S GATE, in the job that ALWAYS runs.
+      #
+      # The graph is a build-time file, and a build-time file is a file
+      # that can drift from the code that makes it. This gate reads the
+      # generated JSON and asserts BOTH its shape AND the honesty rules
+      # the map is built on -- that every edge names two beats of the
+      # same dish, that a beat with no year is in no era, that a
+      # century anchor is never presented as a year, that the counts
+      # add up, and that no beat the site hides on the dish page is on
+      # the map.
+      #
+      # It is here, and not only in the lint job, because the lint job
+      # is skipped for a docs-only pull request -- and a skipped job
+      # proves nothing.
+      - name: The diffusion graph obeys its rules
+        run: node --test apps/web/scripts/test-diffusion-graph.mjs
+
+      # The graph must be built from the snapshot the build points it
+      # at. Without this, a production deploy reads the committed CI
+      # capture and the live site ships a stale map -- and nothing in
+      # the build says so.
+      - name: The diffusion graph reads the build's snapshot
+        run: node --test apps/web/scripts/test-diffusion-snapshot.mjs
 
   # ─── Job 1: Lint + typecheck ───────────────────────────────────────
   lint:
@@ -533,6 +596,22 @@ jobs:
       # undefined token, anywhere, fails the pull request.
       - name: No stylesheet uses an undefined token
         run: node --test apps/web/scripts/test-css-tokens.mjs
+
+      # The diffusion graph's gate, here too.
+      #
+      # The graph's honesty rules are checked in the `changes` job as
+      # well -- that job cannot be skipped -- but the lint job is where
+      # the web's own checks live, and a graph that breaks its rules is
+      # a web change that should fail the web's own job.
+      - name: The diffusion graph obeys its rules
+        run: node --test apps/web/scripts/test-diffusion-graph.mjs
+
+      # The graph must be built from the snapshot the build points it
+      # at. Without this, a production deploy reads the committed CI
+      # capture and the live site ships a stale map -- and nothing in
+      # the build says so.
+      - name: The diffusion graph reads the build's snapshot
+        run: node --test apps/web/scripts/test-diffusion-snapshot.mjs
 
       # The redirect and the BUILT SITE must agree.
       #

@@ -14,6 +14,7 @@ import { buildAbort } from "../lib/buildFailure";
 // package (5.24.0 in apps/web/package.json). P2-7.
 import "maplibre-gl/dist/maplibre-gl.css";
 import "../styles/a2ui-explore.css";
+import "../styles/diffusion-map.css";
 
 // Server-render the FIRST PAINT with real dish coordinates, so the map
 // has dots from the moment it appears.
@@ -76,6 +77,22 @@ try {
         {" "}
         <a href="/places">See all places as a list</a>.
       </p>
+
+      <!--
+        THE OTHER MAP.
+
+        The atlas answers where the dishes are; the diffusion map
+        answers how they got there. It is a separate route rather than
+        a mode of this one, because the site is a STATIC build: a page
+        is one file, and a file cannot vary on a query string. Two
+        routes, two files, and this page keeps the catalogue map it has
+        always had.
+      -->
+      <nav class="atlas-modes" aria-label="Atlas maps">
+        <span class="atlas-modes__link is-current" aria-current="page">The catalogue map</span>
+        <span class="atlas-modes__sep" aria-hidden="true">·</span>
+        <a class="atlas-modes__link" href="/atlas/diffusion/">The diffusion map</a>
+      </nav>
     </header>
 
     <ErrorBoundary name="Atlas">
