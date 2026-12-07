@@ -895,6 +895,13 @@ run_pg -f - < "$(dirname "$0")/../packages/db/seed-chongqing-journey.sql" > /dev
 step "the Chongqing pilot's scope note"
 run_pg -f - < "$(dirname "$0")/../db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql" > /tmp/repro_gus251.log 2>&1 \
   || { echo "  FAILED: gus-251"; grep -E 'ERROR' /tmp/repro_gus251.log | head -8; fail=1; }
+
+# gus-252 removes the RESEARCH KEYS from the reader-facing LOCATOR of
+# three Chongqing journey beats, and from the leading "[key] " of SIXTY
+# source citation texts. It runs HERE, right after gus-251, because the
+# two rewrite the SAME beat.
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-252-chongqing-locator-and-citation-text-reader-text.sql" > /tmp/repro_gus252.log 2>&1 \
+  || { echo "  FAILED: gus-252"; grep -E 'ERROR' /tmp/repro_gus252.log | head -8; fail=1; }
 bash scripts/check-ci-markers.sh "the Chongqing pilot's scope note" "GUS251_SCOPE_NOTE_PROOFS" /tmp/repro_gus251.log \
   || { echo "  FAILED: the gus-251 marker check"; fail=1; }
 grep -E 'GUS251_SCOPE_NOTE_PROOFS' /tmp/repro_gus251.log | tail -1 || true

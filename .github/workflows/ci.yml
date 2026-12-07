@@ -2806,6 +2806,48 @@ jobs:
           fi
           grep -E 'GUS251_SCOPE_NOTE_PROOFS' /tmp/mgus251.log | tail -1 || true
 
+      # ── gus-252: the Chongqing locators and the citation texts ──────
+      #
+      # gus-252 removes the RESEARCH KEYS from the reader-facing
+      # LOCATOR of three Chongqing journey beats, and from the leading
+      # "[key] " of SIXTY source citation texts.
+      #
+      # It runs HERE, immediately after gus-251, because the two
+      # migrations rewrite the SAME beat -- and the fixture that gives
+      # them a keyed beat to rewrite is applied once, above, for both.
+      #
+      # THE FIXTURE IS WHAT MAKES THIS STEP MEANINGFUL.
+      #
+      # The CI database is a FIXTURE of 25 dishes and
+      # 'chongqing-hot-pot' is not among them, and the fixture's own
+      # sources carry no bracketed key. So without the fixture the
+      # migration would find nothing, report "skipped cleanly", and
+      # `check-ci-markers.sh` would ACCEPT that line -- it only rejects
+      # a NON-ZERO failed count. The run would be GREEN while the
+      # rewrite -- the entire point of the migration -- went untested.
+      #
+      # The fixture is applied just above, in the same job, with the
+      # seed-chongqing-journey.sql step.
+      - name: Remove the research keys from the Chongqing locators and the citation texts
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-252-chongqing-locator-and-citation-text-reader-text.sql 2>&1 | tee /tmp/mgus252.log
+          bash scripts/check-ci-markers.sh "the Chongqing locators and the citation texts" "GUS252_READER_TEXT_PROOFS" /tmp/mgus252.log
+
+          # A "0 passed" marker means the migration did NOT exercise the
+          # rewrite -- the keyed beat was not on this database.
+          # `check-ci-markers.sh` only rejects a NON-ZERO failed count, so
+          # on its own it would accept "0 passed, 0 failed" and the run
+          # would be GREEN while proving nothing about the rewrite. The
+          # pass count is checked here instead.
+          if ! grep -qE 'GUS252_READER_TEXT_PROOFS: [1-9][0-9]* passed' /tmp/mgus252.log; then
+            echo "::error::the gus-252 marker reports no passing proof; the rewrite was not exercised."
+            grep -E 'GUS252_READER_TEXT_PROOFS|GUS252_SKIPPED' /tmp/mgus252.log || true
+            exit 1
+          fi
+          grep -E 'GUS252_READER_TEXT_PROOFS' /tmp/mgus252.log | tail -1 || true
+
       # ── 0073: the bundle ledger ───────────────────────────────────────
       #
       # `public.gus_bundles_applied` is the audit trail of DISH DEPTH
