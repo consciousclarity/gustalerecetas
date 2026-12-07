@@ -14,9 +14,22 @@
  * It also ASSERTS, rather than only photographing. A screenshot
  * script that only writes files is a script that cannot fail: the
  * build would go green with a blank page and a PNG of it. So each
- * shot asserts that the map canvas actually rendered, that the beat
- * list has rows in it, and that the era scrubber is there -- and
- * fails loudly when it is not.
+ * shot asserts that the map really came up, that the beat list has
+ * rows in it, that the era scrubber is there, and that there is no
+ * error banner -- and fails loudly when it is not.
+ *
+ * WHY THE MAP'S STATE, AND NOT ITS PIXELS
+ * ----------------------------------------
+ * A WebGL canvas cannot be read for its pixels. Without
+ * `preserveDrawingBuffer`, drawing one into a 2D canvas yields a
+ * blank -- so a "did the map draw?" test based on pixels reads a
+ * WORKING map as broken. That mistake was made here once: the gate
+ * failed a map that had drawn its tiles perfectly.
+ *
+ * The map's own state is on the DOM instead: the island sets
+ * `data-map-state="ready"` on the container when MapLibre has loaded
+ * the style and rendered, and `"failed"` when it has not. That is a
+ * fact about the map, not an inference from pixels.
  */
 
 import { existsSync, mkdirSync } from "node:fs";
@@ -63,7 +76,27 @@ for (const { w, h, name } of WIDTHS) {
   await page
     .waitForSelector(".dm__beats li", { timeout: 30000 })
     .catch(() => {});
-  await page.waitForTimeout(2500);
+  // And the map draws its tiles AFTER that -- the basemap is a remote
+  // style, so the tiles arrive over the network after the canvas
+  // exists.
+  //
+  // Waiting a fixed 2.5 seconds is how the gate read the canvas while
+  // it was still blank and called a working map broken. So the wait is
+  // on the MAP'S OWN signal: the island sets `data-map-state="ready"`
+  // on the container when MapLibre has loaded the style and rendered.
+  //
+  // The wait is capped, so a map that never comes up does not hang the
+  // gate -- it falls through to the assertions, which are what
+  // actually decide.
+  await page
+    .waitForFunction(
+      () =>
+        document.querySelector(".dm-canvas")?.getAttribute("data-map-state") ===
+        "ready",
+      { timeout: 25000 },
+    )
+    .catch(() => {});
+  await page.waitForTimeout(1500);
 
   // The assertions.
   const facts = await page.evaluate(() => {
@@ -78,7 +111,7 @@ for (const { w, h, name } of WIDTHS) {
       painted = gl.width > 0 && gl.height > 0;
     }
 
-    // THE MAP MUST HAVE DRAWN SOMETHING.
+    // DID THE MAP REALLY COME UP?
     //
     // "The canvas exists" is not "the map works". MapLibre creates
     // the canvas before it has drawn a single tile, and when its
@@ -86,39 +119,15 @@ for (const { w, h, name } of WIDTHS) {
     // rectangle -- with an error banner above it. That is exactly
     // what this gate passed once, and what a reader would have seen.
     //
-    // So the canvas's own pixels are read: a canvas that has drawn
-    // the basemap has many distinct colours, and one that has drawn
-    // nothing has one (or none). The count of distinct sampled
-    // colours is the test.
-    let distinctColours = 0;
-    if (gl) {
-      try {
-        const scratch = document.createElement("canvas");
-        scratch.width = 60;
-        scratch.height = 40;
-        const ctx = scratch.getContext("2d");
-        if (ctx) {
-          ctx.drawImage(gl, 0, 0, scratch.width, scratch.height);
-          const data = ctx.getImageData(
-            0,
-            0,
-            scratch.width,
-            scratch.height,
-          ).data;
-          const seen = new Set();
-          for (let i = 0; i < data.length; i += 4) {
-            seen.add(`${data[i]},${data[i + 1]},${data[i + 2]}`);
-          }
-          distinctColours = seen.size;
-        }
-      } catch {
-        // A tainted canvas (cross-origin tiles) cannot be read. The
-        // basemap is a remote style, so this CAN happen -- and then
-        // the colour test cannot run, so it must not be counted as a
-        // pass. The error banner check below is the backstop.
-        distinctColours = -1;
-      }
-    }
+    // The test is the map's OWN state, which the island puts on the
+    // container: `data-map-state="ready"` when MapLibre has loaded
+    // the style and rendered, and `"failed"` when it has not.
+    //
+    // It is NOT a pixel test, and it cannot be: a WebGL canvas
+    // without `preserveDrawingBuffer` reads as blank when drawn into
+    // a 2D canvas, so a pixel test calls a WORKING map broken. (That
+    // mistake was made here once and then removed.)
+    const mapState = canvas?.getAttribute("data-map-state") ?? null;
 
     // The map's own error banner. If the map failed, the island says
     // so -- and a failed map is a failed gate, not a note.
@@ -133,8 +142,7 @@ for (const { w, h, name } of WIDTHS) {
       eras,
       cats,
       hasCanvas: !!gl,
-      painted,
-      distinctColours,
+      mapState,
       mapError: errorBanner ? (errorBanner.textContent?.trim() ?? "") : null,
       overflow,
     };
@@ -146,12 +154,11 @@ for (const { w, h, name } of WIDTHS) {
   if (!facts.hasCanvas) problems.push("the map canvas did not render");
   if (facts.mapError)
     problems.push(`the map reported an error: ${facts.mapError}`);
-  // A canvas that has drawn the basemap has plenty of colours. One
-  // that has drawn nothing has one. The -1 is the tainted-canvas
-  // case, which the error-banner check covers.
-  if (facts.distinctColours >= 0 && facts.distinctColours < 3) {
+  // The map must say it is ready. Without this the gate passes on an
+  // empty grey rectangle -- which is what it did once.
+  if (facts.mapState !== "ready") {
     problems.push(
-      `the map canvas is blank (only ${facts.distinctColours} distinct colours) -- the basemap did not draw`,
+      `the map did not come up (the state is ${facts.mapState ?? "unset"}) -- the basemap did not draw`,
     );
   }
   if (facts.overflow) problems.push("the page overflows horizontally");
@@ -161,7 +168,7 @@ for (const { w, h, name } of WIDTHS) {
 
   console.log(
     `  -- ${name} -- ${facts.beats} beats, ${facts.eras} eras, ${facts.cats} categories, ` +
-      `the canvas ${facts.hasCanvas ? (facts.painted ? "painted" : "present but unpainted") : "MISSING"}` +
+      `the map ${facts.mapState === "ready" ? "ready" : `NOT READY (${facts.mapState ?? "unset"})`}` +
       (facts.overflow ? ", HORIZONTAL OVERFLOW" : "") +
       (problems.length ? ` -- ${problems.join("; ")}` : " -- OK"),
   );

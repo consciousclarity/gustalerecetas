@@ -172,12 +172,28 @@ export function DiffusionMap({
           // are ours and they still work.
           const message = e?.error?.message ?? "";
           if (/tile|style|source/i.test(message)) return;
+          // The map did NOT come up. The container says so, so a gate
+          // can tell a failed map from a slow one.
+          container.setAttribute("data-map-state", "failed");
           onError(message || "the map could not start");
         });
 
         map.on("load", () => {
           if (cancelled) return;
           readyRef.current = true;
+          // The map's OWN readiness, on the DOM.
+          //
+          // A WebGL canvas cannot be read for its pixels: without
+          // `preserveDrawingBuffer`, drawing one into a 2D canvas
+          // yields a blank, so a "did the map draw?" test based on
+          // pixels reads a WORKING map as blank. The DOM has no such
+          // problem -- and MapLibre fires `load` when the style is
+          // loaded and the first render is done.
+          //
+          // So the container carries the state, and the gates read it:
+          // `data-map-state="ready"` means the map really came up, and
+          // `data-map-state="failed"` means it did not.
+          container.setAttribute("data-map-state", "ready");
           addLayers(map, dataRef.current);
         });
 

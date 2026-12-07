@@ -26,10 +26,13 @@
  * 4. The beat list is not empty. A gate that runs on an empty page
  *    proves nothing.
  * 5. The map canvas exists, so the map has somewhere to draw, AND the
- *    map did not FAIL -- a MapLibre worker that 404s leaves the
- *    canvas empty and the page showing an error banner, and a gate
- *    that passes on that is reporting the absence of a problem as the
- *    presence of a pass.
+ *    map CAME UP -- a MapLibre worker that 404s leaves the canvas
+ *    empty and the page showing an error banner, and a gate that
+ *    passes on that is reporting the absence of a problem as the
+ *    presence of a pass. The map's own state is read from the DOM
+ *    (`data-map-state`), NOT from its pixels: a WebGL canvas without
+ *    `preserveDrawingBuffer` reads as blank when copied, so a pixel
+ *    test calls a working map broken.
  *
  * RUN IT
  * ------
@@ -136,6 +139,10 @@ for (const width of WIDTHS) {
     // island shows an error banner and the map stays empty -- and an
     // a11y gate that passes on a broken map reports the absence of a
     // problem as the presence of a pass.
+    // The map's OWN state -- see the header. `data-map-state="ready"`
+    // means MapLibre loaded the style and rendered.
+    const mapCanvas = document.querySelector(".dm-canvas");
+    const mapState = mapCanvas?.getAttribute("data-map-state") ?? null;
     const mapErrorEl = document.querySelector(".dm__map-error");
     const mapError = mapErrorEl
       ? (mapErrorEl.textContent?.trim() ?? "the map reported an error")
@@ -148,6 +155,7 @@ for (const width of WIDTHS) {
       unannounced,
       notButtons,
       hasCanvas,
+      mapState,
       mapError,
     };
   });
@@ -162,6 +170,14 @@ for (const width of WIDTHS) {
     at.push(`${facts.notButtons} control(s) are not real buttons`);
   if (!facts.hasCanvas) at.push("the map canvas is missing");
   if (facts.mapError) at.push(`the map reported an error: ${facts.mapError}`);
+  // The map must say it came up. A map whose worker 404s leaves the
+  // canvas empty, and an a11y gate that passes on an empty map is
+  // reporting the absence of a problem as the presence of a pass.
+  if (facts.mapState !== "ready") {
+    at.push(
+      `the map did not come up (the state is ${facts.mapState ?? "unset"})`,
+    );
+  }
 
   await page.screenshot({
     path: `${OUT}/diffusion-${width}.png`,
