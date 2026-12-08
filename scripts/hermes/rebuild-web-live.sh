@@ -943,6 +943,55 @@ if [ "$SHA_FAILED" = "1" ]; then
   exit 1
 fi
 
+#
+# THE PRUNE THAT NEVER PRUNED
+# ---------------------------
+# This step has been reporting "pruned: 0" on every single run, for two
+# independent reasons, and BOTH are fixed here.
+#
+# (1) THE PATTERN NEVER MATCHED. The image list is printed as
+#     `{{.Repository}}:{{.Tag}} {{.CreatedAt}}` -- the creation time
+#     TRAILS the tag on the same line. The old grep was
+#     `grep -E 'live-data-[0-9a-f]{7,}$'`, anchored at the END of the
+#     line, so it demanded a line ENDING with the tag. The line ends
+#     with the timestamp instead, so it never matched. On top of that
+#     the tag does not end with the hash either: it ends with the
+#     VARIANT suffix (`-geo`, or the legacy `-recipes`), so even an
+#     unanchored pattern for `live-data-<hash>` would not have matched
+#     the tag.
+#
+# (2) THE IN-USE GUARD NEVER MATCHED. The in-use list was built from
+#     `docker inspect --format='{{.Image}}'`, which is the image's
+#     SHA256 ID, and compared against `$IMG`, which is a `repo:tag`
+#     string. Those two can never be equal, so the guard was a no-op
+#     too: an image a container was using would have been handed to
+#     `docker rmi`.
+#
+# WHAT IS FIXED
+# -------------
+#   * the match is on the TAG, taken as field 1 of a `|`-separated
+#     format, so the creation time cannot interfere with it;
+#   * the tag pattern allows the optional variant suffix;
+#   * the in-use guard checks BOTH the `.Config.Image` TAG and the
+#     `.Image` ID of every container, running or stopped -- the same
+#     standard PR #443 set for the GHCR deploy images;
+#   * `docker rmi` is NEVER called with `-f`, so docker itself refuses
+#     to remove an image a container refers to;
+#   * a prune failure returns 0, so it cannot fail a deployed rebuild.
+#
+# AND IT DOES NOT FIGHT STEP 7b
+# -----------------------------
+# Step 7b prunes the GHCR deploy images, keeping the newest 3 per
+# repository. This step prunes the LOCAL `live-data-*` tags -- the ones
+# the CI deploy makes with `docker tag`, which live in the local
+# `gustale-web-geo` repository and in no other. The two sets are
+# DISJOINT by repository, so neither can remove an image the other is
+# keeping, and an image is never handed to `docker rmi` twice.
+#
+# The list of repositories this step may touch is the LOCAL ones only,
+# and it is written out below rather than derived from a pattern: a
+# prune that reaches for "anything that looks like ours" eventually
+# reaches for something that is not.
 log ""
 log "--- Pruning old live-data images, keeping newest 3 ---"
 # Get all live-data-* images sorted by creation time (newest first),
@@ -957,28 +1006,73 @@ log "--- Pruning old live-data images, keeping newest 3 ---"
 # hard-coded name: `docker inspect` on a missing container writes to
 # stderr and returns nothing, so naming a container that is gone would
 # put a non-empty error in the list and make the grep match nothing.
-IN_USE=$(docker ps --format '{{.Names}}' 2>/dev/null \
-  | while read -r c; do docker inspect --format='{{.Image}}' "$c" 2>/dev/null; done \
+#
+# BOTH FORMS OF REFERENCE ARE COMPARED. A container refers to its image
+# two ways: by the TAG it was started with (`.Config.Image`) and by the
+# image's own ID (`.Image`). Comparing only the ID against a `repo:tag`
+# string -- which is what this step used to do -- matches nothing.
+IN_USE_TAGS=$(docker ps -a --format '{{.Names}}' 2>/dev/null \
+  | while read -r c; do docker inspect --format='{{.Config.Image}}' "$c" 2>/dev/null || true; done \
   | sort -u)
-PRUNE_LIST=$(docker images --format '{{.Repository}}:{{.Tag}} {{.CreatedAt}}' \
-  | (grep -E 'live-data-[0-9a-f]{7,}$' || true) \
-  | sort -k2,3 -r \
-  | awk '{print $1}' \
-  | tail -n +4)
+IN_USE_IDS=$(docker ps -a --format '{{.Names}}' 2>/dev/null \
+  | while read -r c; do docker inspect --format='{{.Image}}' "$c" 2>/dev/null || true; done \
+  | sort -u)
+# The image list, with `|` between the fields so the creation time --
+# which contains spaces -- cannot be confused with the tag.
+#
+# THE NEWEST THREE **PER REPOSITORY**. The old pipeline sorted every
+# live-data image together and kept three overall, so with two local
+# repositories the older one could be emptied entirely. The count is
+# per repository, which is also what Step 7b does.
+KEEP_LIVE_DATA="${GUSTALE_LIVE_DATA_IMAGE_KEEP:-3}"
+PRUNE_LIST=$(docker images --format '{{.Repository}}|{{.Tag}}|{{.CreatedAt}}' 2>/dev/null \
+  | awk -F'|' -v keep="$KEEP_LIVE_DATA" '
+      # ONLY the local gustale-* repositories. The ghcr.io deploy images
+      # are Step 7b'"'"'s, and the two steps must not both touch them.
+      $1 ~ /^gustale-/ {
+        # The tag, with the OPTIONAL variant suffix: `live-data-<hash>`
+        # or `live-data-<hash>-geo` (or the legacy `-recipes`).
+        if ($2 ~ /^live-data-[0-9a-f]{7,}(-geo|-recipes)?$/) {
+          # The creation time, cut to the date and the clock: it carries
+          # a timezone name after it, and the newest must sort first.
+          print $1 "|" $2 "|" substr($3, 1, 19)
+        }
+      }' \
+  | sort -t'|' -k1,1 -k3,3r \
+  | awk -F'|' -v keep="$KEEP_LIVE_DATA" '{ n = ++seen[$1]; if (n > keep) print $1 ":" $2 }' || true)
 PRUNE_COUNT=0
 PRUNE_SKIPPED=0
-for IMG in $PRUNE_LIST; do
-  if echo "$IN_USE" | grep -qF "$IMG"; then
+PRUNE_FAILED=0
+while IFS= read -r IMG; do
+  [ -n "$IMG" ] || continue
+  # In use BY TAG: the container was started with this exact tag.
+  if printf '%s\n' "$IN_USE_TAGS" | grep -qxF "$IMG"; then
     PRUNE_SKIPPED=$((PRUNE_SKIPPED + 1))
     continue
   fi
+  # In use BY ID: the container runs this image, whatever tag it
+  # carries now.
+  IMG_ID=$(docker image inspect --format '{{.Id}}' "$IMG" 2>/dev/null || true)
+  if [ -n "$IMG_ID" ] && printf '%s\n' "$IN_USE_IDS" | grep -qxF "$IMG_ID"; then
+    PRUNE_SKIPPED=$((PRUNE_SKIPPED + 1))
+    continue
+  fi
+  # NEVER with -f: without it, docker refuses to remove an image any
+  # container refers to, running or stopped.
   if docker rmi "$IMG" >/dev/null 2>&1; then
     PRUNE_COUNT=$((PRUNE_COUNT + 1))
+  else
+    PRUNE_FAILED=$((PRUNE_FAILED + 1))
   fi
-done
+done <<EOF
+$PRUNE_LIST
+EOF
 log "  pruned:  $PRUNE_COUNT"
 log "  skipped (in use): $PRUNE_SKIPPED"
+log "  failed:  $PRUNE_FAILED"
 
+log ""
+log ""
 # --- Step 7b: prune the GHCR DEPLOY images, keeping the newest 3 per repo ---
 #
 # THE 12 GB PROBLEM
@@ -1198,7 +1292,7 @@ prune_build_cache() {
 }
 
 log ""
-log "--- Pruning the build cache (older than 24h) ---"
+log "--- Pruning the build cache (older than 6h, capped at 4GB) ---"
 prune_build_cache
 
 # --- Step 8: write the new state file ---

@@ -333,10 +333,51 @@ fetch_snapshot() {
   # The snapshot's own `generatedFrom` field carries the dish count and
   # the capture time, so the summary quotes the snapshot's own record of
   # itself rather than re-deriving it.
+  #
+  # HOW IT IS READ, AND WHY NOT WITH `sed`
+  # ------------------------------------------
+  # The snapshot is ONE line of JSON several megabytes long, and the
+  # field is near its FRONT: `generatedFrom` is the first key the
+  # fetcher writes (see fetch-live-snapshot.mjs). So the value is read
+  # from a bounded PREFIX of the file -- the first few kilobytes -- and
+  # never from the whole thing.
+  #
+  # The old expression was `sed -n 's/.*"generatedFrom":"\\([^"]*\\)".*/\1/p'`,
+  # which failed on every build with
+  #
+  #     sed: -e expression #1, char 40: invalid reference \1 on `s' command's RHS
+  #
+  # Two things were wrong with it. Inside single quotes, `\\(` is a
+  # LITERAL backslash followed by `(` -- not a capture group -- so the
+  # group was never opened and `\1` had nothing to refer to. And the
+  # leading `.*` is a GREEDY match over the whole line, which on a
+  # multi-megabyte single line is the slowest way to find a key that
+  # sits at the front.
+  #
+  # The fix below greps a bounded prefix with a NON-GREEDY pattern and
+  # cuts the value out of it. `grep -m1` stops at the first match, so it
+  # never walks the file.
+  snapshot_generated_from() {
+    local head_bytes="${1:-8192}"
+    local value=""
+    value=$(head -c "$head_bytes" "$SNAPSHOT_REL" 2>/dev/null \
+      | grep -o -m1 '"generatedFrom"[[:space:]]*:[[:space:]]*"[^"]*"' \
+      | head -1 \
+      | sed 's/.*:[[:space:]]*"//; s/"$//') || true
+    # If the field was not in the prefix -- a future writer that puts it
+    # later in the object -- fall back to the whole file, still with a
+    # non-greedy pattern and still stopping at the first match.
+    if [ -z "$value" ]; then
+      value=$(grep -o -m1 '"generatedFrom"[[:space:]]*:[[:space:]]*"[^"]*"' "$SNAPSHOT_REL" 2>/dev/null \
+        | head -1 \
+        | sed 's/.*:[[:space:]]*"//; s/"$//') || true
+    fi
+    printf '%s' "$value"
+  }
   {
     printf 'snapshot: %s bytes | %s | captured %s' \
       "$(wc -c < "$SNAPSHOT_REL" | tr -d ' ')" \
-      "$(sed -n 's/.*"generatedFrom":"\\([^"]*\\)".*/\1/p' "$SNAPSHOT_REL" | head -1)" \
+      "$(snapshot_generated_from 8192)" \
       "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     if grep -q 'WARN' "$snapshot_log"; then
       printf ' -- THE FETCHER WARNED: %s warning(s), see %s' \
