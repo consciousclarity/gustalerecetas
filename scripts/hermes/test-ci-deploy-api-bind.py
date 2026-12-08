@@ -157,6 +157,28 @@ def main() -> int:
             "CI does not run scripts/test-live-approval-gate.sh, so a gate "
             "that fails open would never be noticed"
         )
+    # ---- 3. the STAGING API binds the loopback too ------------------
+    #
+    # Same mechanism, same reason. Staging sits behind Caddy's
+    # basic_auth, and the raw socket on its port served the API
+    # directly -- so the auth was a lock on one door to a building
+    # with another door open.
+    staging = REPO_ROOT / "scripts" / "deploy-staging.sh"
+    if not staging.exists():
+        bad(f"{staging} not found")
+    else:
+        staging_text = staging.read_text(encoding="utf-8")
+        if re.search(r"-e\s+HOST=127\.0\.0\.1", staging_text):
+            ok("the staging API binds the host's loopback (HOST=127.0.0.1)")
+        else:
+            bad(
+                "the staging API does NOT pin HOST=127.0.0.1. With "
+                "--network host Docker discards the -p publish, so the "
+                "staging API is reachable on the host's public address, "
+                "which bypasses the basic_auth that protects the staging "
+                "site"
+            )
+
     print("")
     if not failures:
         print(f"ALL PASS ({len(passes)} assertions)")
