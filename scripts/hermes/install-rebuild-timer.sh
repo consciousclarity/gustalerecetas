@@ -255,7 +255,7 @@ if [ ! -d "$TIMER_BUILD_DIR/.git" ]; then
   install -d -o "$SVC_USER" -g "$SVC_GROUP" -m 0755 "$TIMER_BUILD_DIR"
   git -C "$TIMER_BUILD_DIR" init -q
   git -C "$TIMER_BUILD_DIR" remote remove origin 2>/dev/null || true
-  git -C "$TIMER_BUILD_DIR" remote add origin github-gustale:consciousclarity/gustale.com.git
+  git -C "$TIMER_BUILD_DIR" remote add origin github-gustale:consciousclarity/gustalerecetas.git
 fi
 chown -R "$SVC_USER:$SVC_GROUP" "$TIMER_BUILD_DIR"
 

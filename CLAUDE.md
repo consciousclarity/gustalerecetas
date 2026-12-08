@@ -122,9 +122,11 @@ API image carries the full SHA; the web image carries `live-data-<short-sha>-geo
 
 ## Shared context (Hermes ↔ Claude Code)
 
-**`consciousclarity/gustale.com` is a PRIVATE repository** (since
-2026-11-21). A branch of a public repo is public — the repo's visibility is
-what makes something reachable, not the branch name.
+**`consciousclarity/gustalerecetas` is a PUBLIC repository** (renamed from
+`consciousclarity/gustale.com`, which was private from 2026-11-21 until the
+rename). A branch of a public repo is public — the repo's visibility is what
+makes something reachable, not the branch name. **Everything in it is public:
+the code, the history, and every branch.**
 
 **`.hermes/` lives in a SEPARATE PRIVATE REPOSITORY**,
 `consciousclarity/gustale-state`. It is not a branch of this repo. Do not
@@ -154,11 +156,11 @@ git push origin state
 
 ### Conflict avoidance
 
-- **Never commit `.hermes/` into `consciousclarity/gustale.com`.** It is
+- **Never commit `.hermes/` into `consciousclarity/gustalerecetas`.** It is
   gitignored on `main`; that is the reason the files stay out of this repo.
-  `git add -f .hermes/` here would put internal state into the code repo —
-  and it did, twice, while this repo was still public. Commit it in the
-  `gustale-state` clone instead.
+  `git add -f .hermes/` here would put internal state into a PUBLIC code
+  repo — and it did, twice, while this repo was still public. Commit it in
+  the `gustale-state` clone instead.
 - **If git refuses to add `.hermes/`** because of the ignore rule, you are in
   the right place.
 - **gustale-state is written through a PR, never a direct push.** Fetch and

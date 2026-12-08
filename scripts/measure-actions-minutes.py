@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "her
 import gh_app_auth as G  # noqa: E402
 
 API = "https://api.github.com"
-REPO = "consciousclarity/gustale.com"
+REPO = "consciousclarity/gustalerecetas"
 
 # The installation token, minted once and reused for every call.
 _TOKEN: str | None = None
@@ -39,7 +39,7 @@ def api(path: str) -> dict:
     # tens of minutes instead of tens of seconds.
     global _TOKEN
     if _TOKEN is None:
-        _TOKEN = G.installation_token(repos=["gustale.com"])
+        _TOKEN = G.installation_token(repos=["gustalerecetas"])
     out = subprocess.run(
         [
             "curl", "-sS",

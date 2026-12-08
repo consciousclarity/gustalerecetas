@@ -152,6 +152,41 @@ a66bf7aeae756e6bf5e26bc4335b7a328474830c2cf8cd9d0536f01ea9ca372c  dish_journey_b
 0391f7146da31e0d0c63272c0ef05746d314576282b16bc268bf809bd797bfa0  dish_anatomy_parts +0
 0391f7146da31e0d0c63272c0ef05746d314576282b16bc268bf809bd797bfa0  dish_venues +0
 
+# ── gus-252: the Chongqing locators and the citation texts ───────────────
+#
+# `db/migrations/gus-252-chongqing-locator-and-citation-text-reader-text.sql`.
+#
+# It removes the RESEARCH KEYS from two more reader-facing columns:
+#
+#   * dish_journey_beats.locator, on THREE of the Chongqing pilot's nine
+#     beats. The locator is "where in that source to look", and the site
+#     renders it as the beat's citation, so it reaches the reader. Three
+#     of them named a corroborating source by its capture key -- "s09-
+#     cng-lanyong", "s23-technium-wan-dechsubha", "s07-3gmuseum-huoguo",
+#     "s02-cqcb-linwenyu", "s39-sdnews-jiugongge", "s41-jiemian-
+#     jiugongge" -- which a reader has no way to resolve.
+#
+#   * sources.citation_text, on SIXTY rows. The key was a PREFIX:
+#     "[s20-nanningzhiye-liaoxinyue] ...". The API serves citation_text
+#     verbatim, so the key reached the served HTML of /dishes/laksa/,
+#     /dishes/bouillabaisse/, /dishes/pho-vietnamese/ and
+#     /dishes/chongqing-hot-pot/.
+#
+# The fix keeps the attribution and loses only the ids: each claim stays
+# next to a source a reader can look up, by that source's own title and
+# year.
+#
+# It UPDATEs rows and inserts nothing, so the row COUNT does not move:
+# the declared delta is +0, which means "this table may not change
+# count". The count was MEASURED, not guessed: the migration was applied
+# to a copy of live on the dedicated test Postgres, and the counts were
+# read before and after.
+#
+# It is a SQL declaration, not a bundle one, so it sits in this block --
+# the SQL declarations come first in this file, in file order.
+fd63fe340ae82853bad96f60f34197df2aac555b5f0409dbeaefd66ea1d3f6cf  dish_journey_beats +0
+fd63fe340ae82853bad96f60f34197df2aac555b5f0409dbeaefd66ea1d3f6cf  sources +0
+
 # ── 0075_dish_practice_notes.sql ─────────────────────────────────────────
 #
 # The Phase D table: the dish's preparations, its sensory portrait, its
