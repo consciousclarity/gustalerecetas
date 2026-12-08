@@ -34,7 +34,7 @@ sources:
     url: "https://dfz.cq.gov.cn/zqlswh/rwby_417819/202412/t20241219_13907530.html"
     year: 2024
     language: zh
-    citation_text: "[s01-difangzhi] 【重庆非遗】重庆火锅"
+    citation_text: "【重庆非遗】重庆火锅"
     source_class: S3
   - key: s02-cqcb-linwenyu
     id: 9b9268a1-37cd-5954-9b8e-c90e373fee81
@@ -43,7 +43,7 @@ sources:
     url: "https://epaper.cqcb.com/html/202304/22/content_411703.html"
     year: 2023
     language: zh
-    citation_text: "[s02-cqcb-linwenyu] 中国麻辣火锅的源头在重庆"
+    citation_text: "中国麻辣火锅的源头在重庆"
     source_class: S5
   - key: s03-ccas-renminwang
     id: 574b19d7-c25f-5530-b2f1-806c2abd8fa5
@@ -52,7 +52,7 @@ sources:
     url: "https://m.ccas.com.cn/site/content/102759.html"
     year: 2015
     language: zh
-    citation_text: "[s03-ccas-renminwang] 重庆火锅的起源特色"
+    citation_text: "重庆火锅的起源特色"
     source_class: S3
   - key: s04-chinanews-nieganru
     id: c646da5b-e96c-5170-a768-a9d9d1c96cb1
@@ -61,7 +61,7 @@ sources:
     url: "https://www.chinanews.com.cn/m/cul/2016/07-16/7941683.shtml"
     year: 2016
     language: zh
-    citation_text: "[s04-chinanews-nieganru] 火锅博物馆馆主告诉你：关于火锅的N个故事"
+    citation_text: "火锅博物馆馆主告诉你：关于火锅的N个故事"
     source_class: S5
   - key: s05-xinhua-2026
     id: 7468f731-e080-508b-8a39-b2b65379a040
@@ -70,7 +70,7 @@ sources:
     url: "https://www.news.cn/20260821/a22206d45a3b4cc2a7de234347461e73/c.html"
     year: 2026
     language: zh
-    citation_text: "[s05-xinhua-2026] 夏日寻味记丨“火炉”城里火锅热"
+    citation_text: "夏日寻味记丨“火炉”城里火锅热"
     source_class: S5
   - key: s07-3gmuseum-huoguo
     id: 3540a885-9ec0-52ff-9f86-20310a5fb002
@@ -79,7 +79,7 @@ sources:
     url: "https://www.3gmuseum.cn/web/article/1430008527383924736/web/content_1430008527383924736.html"
     year: 2014
     language: zh
-    citation_text: "[s07-3gmuseum-huoguo] 重庆：城市之路"
+    citation_text: "重庆：城市之路"
     source_class: S3
 
 # ── the culture items ─────────────────────────────────────────────
@@ -92,7 +92,9 @@ culture_items:
     kind: occasion
     label: "The war years were the dish's first golden period."
     source: s07-3gmuseum-huoguo
-    locator: "the passage beginning 抗战时期，国府西迁，火锅迎来了第一个黄金时段, which names the old brands 云龙火锅、一四一、夜光杯"
+    # formerly described as:
+    #   "the passage beginning 抗战时期，国府西迁，火锅迎来了第一个黄金时段, which names the old brands 云龙火锅、一四一、夜光杯"
+    locator: "抗战时期，国府西迁，火锅迎来了第一个黄金时段，泥炉依然，只是将分格铁盆换成了赤铜小锅，卤汁、蘸汁，也改由食客自行配合，以求干净而适合重庆人的口味，菜品也由单一的牛杂，转为增加了生鱼片、活鲫鱼、鸭杂、鳝鱼、血旺等，素菜也更丰富。“云龙火锅”、“一四一”、“夜光杯”等老字号十分著名，一些外来的达官贵人、名人雅士一到重庆都要到这些火锅店中品尝。“日暮长街吃火锅，家家扶得醉人归”便是对当时人们吃火锅的盛况的真实写照。"
     place_label: "Chongqing city"
     period_label: "抗战时期 (1937-1945)"
     scope_note: "A museum account; it names three old brands and says nothing about how many people ate there."
@@ -109,7 +111,9 @@ culture_items:
     kind: serving
     label: "The condiments were many, and each diner mixed their own."
     source: s03-ccas-renminwang
-    locator: "the sentence beginning 附属重庆火锅的味碟也很多，可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成，将烫好的菜品蘸着吃"
+    # formerly described as:
+    #   "the sentence beginning 附属重庆火锅的味碟也很多，可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成，将烫好的菜品蘸着吃"
+    locator: "此外，附属重庆火锅的味碟也很多，可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成，将烫好的菜品蘸着吃，既调和滋味，又降火生津。"
     place_label: "Chongqing city"
     period_label: "2015 (source publication)"
     scope_note: "It lists the components and does not establish a fixed recipe or a standard number."
@@ -126,7 +130,9 @@ culture_items:
     kind: serving
     label: "The tripe was washed, scalded in boiling water and cut into fine strips, then dipped briefly into the spiced pot."
     source: s02-cqcb-linwenyu
-    locator: "the passage beginning 早在李劼人先生之前约10年，即有一份移渝报刊于1938年夏以《毛肚子——重庆食品介绍之七》一文, which quotes the 1938 notice describing the tripe as 牛腹内的毛肚, washed and scalded in boiling water then cut into fine strips, and briefly dipped into the spiced pot, 又脆又有味"
+    # formerly described as:
+    #   "the passage beginning 早在李劼人先生之前约10年，即有一份移渝报刊于1938年夏以《毛肚子——重庆食品介绍之七》一文, which quotes the 1938 notice describing the tripe as 牛腹内的毛肚, washed and scalded in boiling water then cut in
+    locator: "老实说，“毛肚子”在本地成为一种特殊的食品，至今还不过十年的历史……这是牛腹内的“毛肚”，取出洗净后，用沸水烫熟，然后再截成细条。配合多种香料，置一火锅（下江叫暖锅），吃时，用箸夹起小条，入锅内香料中稍烫即食，又脆又有味。"
     place_label: "Chongqing city, a wartime newspaper for people relocated from the lower Yangtze"
     period_label: "1938 (summer)"
     scope_note: "It is the earliest newspaper record of the dish, and it says nothing about the form of the pot."
@@ -143,7 +149,9 @@ culture_items:
     kind: serving
     label: "At the table the diner mixed the broth and the dip to their own taste."
     source: s07-3gmuseum-huoguo
-    locator: "the passage beginning 抗战时期，国府西迁，火锅迎来了第一个黄金时段, which records 泥炉依然，只是将分格铁盆换成了赤铜小锅，卤汁、蘸汁，也改由食客自行配合"
+    # formerly described as:
+    #   "the passage beginning 抗战时期，国府西迁，火锅迎来了第一个黄金时段, which records 泥炉依然，只是将分格铁盆换成了赤铜小锅，卤汁、蘸汁，也改由食客自行配合"
+    locator: "抗战时期，国府西迁，火锅迎来了第一个黄金时段，泥炉依然，只是将分格铁盆换成了赤铜小锅，卤汁、蘸汁，也改由食客自行配合，以求干净而适合重庆人的口味，菜品也由单一的牛杂，转为增加了生鱼片、活鲫鱼、鸭杂、鳝鱼、血旺等，素菜也更丰富。“云龙火锅”、“一四一”、“夜光杯”等老字号十分著名，一些外来的达官贵人、名人雅士一到重庆都要到这些火锅店中品尝。“日暮长街吃火锅，家家扶得醉人归”便是对当时人们吃火锅的盛况的真实写照。"
     place_label: "Chongqing city, the stall and the table"
     period_label: "民国23年 (1934) to 抗战时期"
     scope_note: "It describes the practice; it does not date the change."
@@ -160,7 +168,9 @@ culture_items:
     kind: serving
     label: "Friends gathered round the pot, and the pot was the reason they stayed."
     source: s01-difangzhi
-    locator: "the sentence beginning 火锅得以从码头、陋巷登上大雅之堂的原因主要是味美实惠，用料讲究，氛围和谐, which records 亲朋好友可以围炉而坐"
+    # formerly described as:
+    #   "the sentence beginning 火锅得以从码头、陋巷登上大雅之堂的原因主要是味美实惠，用料讲究，氛围和谐, which records 亲朋好友可以围炉而坐"
+    locator: "火锅得以从码头、陋巷登上大雅之堂的原因主要是味美实惠，用料讲究，氛围和谐，为食客提供了一个特殊的时间和空间，亲朋好友可以围炉而坐，在热辣的气氛中开怀畅叙，其乐融融。"
     place_label: "Chongqing, the wharf and the back lanes"
     period_label: "Republic era"
     scope_note: "It describes the practice across the Republic era and does not date it more precisely."
@@ -177,7 +187,9 @@ culture_items:
     kind: serving
     label: "At the stall the diner cooked their own slices and dipped them in sesame paste and garlic."
     source: s03-ccas-renminwang
-    locator: "the paragraph beginning 毛肚火锅起源于清末民初, which describes the raw sliced offal on dishes, the clay stove and the boiling broth, the diner choosing a compartment and cooking their own slices, the sesame paste and garlic served with the tripe, and the price"
+    # formerly described as:
+    #   "the paragraph beginning 毛肚火锅起源于清末民初, which describes the raw sliced offal on dishes, the clay stove and the boiling broth, the diner choosing a compartment and cooking their own s
+    locator: "水八块全是牛的下杂（毛肚、肝腰和牛血旺），生切成薄片摆在几个菜品不同的碟子里，食摊泥炉上砂锅里煮起麻辣牛油的卤汁，食者自备酒，自选一格，站在摊前，拈起碟里的生片，且烫且吃。吃后按空碟子计价。价格低廉，经济实惠，吃得方便热烙，所以受到码头力夫、贩夫走卒和城市贫民的欢迎。至于纯粹地道的毛肚火锅，据老重庆们回忆，出现于民国十五年前后，发源地不是江北而是下半城南纪门的宰房街（现长江大桥桥坎下）。当年牛贩子多从川黔大路赶运菜牛来渝，在南岸过夜，翌日早过江，将牛赶到宰房街宰杀。有马氏兄弟廉价收购不易售出的牛毛肚和血旺，在下宰房街开了一家以毛肚为主要菜品仿市井“水八块”的制作和吃法的红汤毛肚火锅馆。将毛肚漂白洗净，去梗，外加一碟只是芝麻酱和蒜泥的调和。据说，这就是重庆毛肚火锅的起源和得名。直到抗战时期，较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅，碟中的牛毛肚按匹论价（每匹二分钱）。"
     place_label: "Chongqing, the wharf and the street stalls"
     period_label: "late Qing to early Republic"
     scope_note: "It does not establish that the street form preceded the shop form."
@@ -194,7 +206,9 @@ culture_items:
     kind: serving
     label: "An early shared pot: a divided tin pan of eight compartments over a small stove, one diner to a cell."
     source: s02-cqcb-linwenyu
-    locator: "the 1949 article 《毛肚火锅源流》 quoted in the 1949 article: the description of the eight-compartment pan over a small stove, each diner taking one compartment, the price of eight slices of beef for one copper cash, and the counting of the diners by the tokens of string they left"
+    # formerly described as:
+    #   "the 1949 article 《毛肚火锅源流》 quoted in the 1949 article: the description of the eight-compartment pan over a small stove, each diner taking one compartment, the price of eight slices
+    locator: "所谓“水八块”，即是用洋铁制一个有八格的锅，下面生小炉灶，成了火锅的雏形，吃的每一个人占一格，加作料，烫牛肉……当时讲究吃的是牛肉、牛心、牛肝、牛油渣，并没有毛肚。价格大约为一个铜板八片牛肉，所以称“水八块”。摊子老板一面切肉，一面用制钱计算顾主吃菜的数目，吃完付钱时，只要一看记账的制钱是多少便可一目了然，所以吃“水八块”又称“打钱”。当然它的顾主们是苦力、流氓、江湖客在较场坝混日子的朋友。"
     place_label: "Chongqing, 较场坝 (Jiaochangba open ground)"
     period_label: "before 1921, and after"
     scope_note: "The 1949 article it quotes does not date the form more precisely than this."
@@ -219,7 +233,9 @@ venues:
     place_label: "Chongqing, 两江新区 (Liangjiang New Area)"
     role: long_standing
     source: s05-xinhua-2026
-    locator: "the paragraph beginning 室外热浪滚滚，位于重庆两江新区的“地下之城老火锅”却自有一方清凉天地, with the caption 8月10日，在重庆市两江新区，外国游客在“地下之城老火锅”品尝火锅"
+    # formerly described as:
+    #   "the paragraph beginning 室外热浪滚滚，位于重庆两江新区的“地下之城老火锅”却自有一方清凉天地, with the caption 8月10日，在重庆市两江新区，外国游客在“地下之城老火锅”品尝火锅"
+    locator: "室外热浪滚滚，位于重庆两江新区的“地下之城老火锅”却自有一方清凉天地。"
     name_gloss: "The 'Underground City' old hot pot"
     years_label: "2026 (in the current report)"
     status: "open as of Aug 2026"
@@ -236,7 +252,9 @@ venues:
     place_label: "Chongqing, 较场口 (Jiaochangkou)"
     role: early_recorded
     source: s03-ccas-renminwang
-    locator: "para. 2, the closing sentence beginning 直到抗战时期，较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅"
+    # formerly described as:
+    #   "para. 2, the closing sentence beginning 直到抗战时期，较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅"
+    locator: "直到抗战时期，较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅，碟中的牛毛肚按匹论价（每匹二分钱）。"
     name_gloss: "The tripe hot pot of the old woman surnamed Ma on Jiaochangkou street"
     years_label: "抗战时期 (1937-1945)"
     status: "status not checked"
@@ -251,7 +269,9 @@ venues:
     place_label: "Chongqing, 九龙坡区 (Jiulongpo District)"
     role: credited_with
     source: s04-chinanews-nieganru
-    locator: "the opening paragraph, the sentence beginning 然而，在你享受饕餮美食的时候，关于火锅你又了解多少呢？记者日前走访了位于重庆市九龙坡区的火锅博物馆"
+    # formerly described as:
+    #   "the opening paragraph, the sentence beginning 然而，在你享受饕餮美食的时候，关于火锅你又了解多少呢？记者日前走访了位于重庆市九龙坡区的火锅博物馆"
+    locator: "然而，在你享受饕餮美食的时候，关于火锅你又了解多少呢？记者日前走访了位于重庆市九龙坡区的火锅博物馆，这也是世界上难得一见的一座由火锅以及周边物品为主要收藏物的博物馆。潜心研究重庆火锅文化30余年的73岁的博物馆馆长聂赣如为记者讲述了这些火锅器皿背后的故事。"
     name_gloss: "The Chongqing hot pot museum, Jiulongpo"
     years_label: "first reported in a 2015 visit (the source date); no opening date is given"
     status: "status not checked"
@@ -266,7 +286,9 @@ venues:
     place_label: "Chongqing, 宰房街 / 下宰房街, 南纪门 (now under the Yangtze River Bridge)"
     role: credited_with
     source: s01-difangzhi
-    locator: "s01-difangzhi, para. 2, the sentence beginning 民国十五年（公元1926年）, 宰房街（今南纪门城内一带）的马氏兄弟正式把火锅经营进饭店; s03-ccas-renminwang, para. 2, the sentence beginning 至于纯粹地道的毛肚火锅，据老重庆们回忆，出现于民国十五年前后，发源地不是江北而是下半城南纪门的宰房街（现长江大桥桥坎下）; s04-chinanews-nieganru, the interview section headed 重庆火锅最早起源于哪里？码头边的“水八块”, the sentences beginning 据他介绍，当时重庆南纪门川道拐回民马氏开了一家宰坊街 and 在当时，住在南纪门附近的马氏兄弟某日看见并品尝后，将其引入店堂，取店名为“马记老正兴”; s07-3gmuseum-huoguo, 第二单元 山城漫步, the 火锅店 panel, the sentence beginning 真正的重庆毛肚火锅出现于民国十五年(1926年)前后。有两个姓马的回民兄弟"
+    # formerly described as:
+    #   "s01-difangzhi, para. 2, the sentence beginning 民国十五年（公元1926年）, 宰房街（今南纪门城内一带）的马氏兄弟正式把火锅经营进饭店; s03-ccas-renminwang, para. 2, the sentence beginning 至于纯粹地道的毛肚火锅，据老重庆们回忆，出现于民国十五年前后，发源
+    locator: "重庆火锅大约出现在清朝道光年间。重庆城由长江、嘉陵江两江环抱，自古以来就是长江上游最大的商埠和物资集散地，1891年开埠后，更是一个四方辐辏、商贾云集、千帆竞发的通商大码头。嘉陵江畔、朝天门等码头上的船工、纤夫以木船为家，一口铁锅、几副碗筷就是全部餐饮用具。长江边上的船工跑船常宿于小米滩，停船即生火做饭祛寒。他们用简陋的锅灶，将运剩的垫舱菜、买来的菜和着葱、姜、辣椒、花椒一锅煮，再撒上咸盐，用以果腹。如果再“奢侈”一点，煎些牛油，弄点牛骨头熬汤，将无人问津的“牛下水”和蔬菜一股脑倒入锅里烫而食之，就是一顿美味佳肴。这种“连锅闹”的饮食既可祛寒除湿，也能满足生活在社会底层的船工和纤夫在大量消耗体力之后的能量需求和口腹之欲。这即是重庆火锅的雏形。"
     name_gloss: "Ma Ji Lao Zhengxing — the Ma brothers' hot pot shop"
     years_label: "1926 (民国十五年)"
     status: "status not checked"
@@ -275,3 +297,296 @@ venues:
       - locale: en
         name: "Ma Ji Lao Zhengxing — the Ma brothers' hot pot shop"
         name_gloss: "The Ma brothers' shop, on 宰房街 in the lower city, opened in 1926. Two Hui brothers surnamed Ma bought up cheap unsold tripe and blood curd and cooked it in the street, then took the name 马记老正兴 when they moved the cooking indoors. Their tin pot is in the museum now. Where exactly the shop stood is contested, and the accounts of its founding do not agree; the competing versions are set out under Stories."
+
+# ── the practice notes ────────────────────────────────────────────
+#
+# The Field Guide's Phase D module for this dish: the comparisons a
+# cook would actually make, what the diner does at the table, the
+# sensory portrait, the questions the DishFindIt conversation asks,
+# the present-day contexts, and one ordering guide.
+#
+# EVERY locator resolves byte-exactly in the capture of the source it
+# names, and the captures are committed under
+# docs/research-pilot-phase5/chongqing-hot-pot-captures/ so the check
+# does not depend on a git-excluded working tree.
+#
+# PRESENT_DAY CARRIES ONLY PRESENT-DAY CONTEXTS. The historical
+# material — the wharf stalls, the eight-cell pot, the war years --
+# sits under preparation and meaning, where it is a practice being
+# described, and not under present_day, where it would be a
+# present-day context it is not.
+
+practice_notes:
+  - key: p-chongqing-the-base-is-the-difference
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "The base is the difference"
+    what_changes: "The base is built by melting beef tallow, frying chopped chilli bean paste into it until the oil turns sauce-red, frying the Sichuan peppercorn until fragrant, and then adding beef stock, fermented beans, rock sugar, old ginger, salt, fermented glutinous rice and small chillies."
+    source: s03-ccas-renminwang
+    locator: "在制作配料上，正宗的毛肚火锅以厚味重油著称，传统汤汁的配制是选用郫县辣豆瓣、永川豆豉、甘孜的牛油、汉源花椒为原料。先将牛油放入旺火的锅中熬化，再把豆瓣剁碎倒入，待熬成酱红油后，加速炒香花椒，然后掺牛肉原汤，加进舂茸的豆豉和拍碎的冰糖、老姜，加川盐、醪糟和小辣椒熬制。"
+  - key: p-chongqing-heat-shapes-of-mala
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "The heat shapes of the broth"
+    what_changes: "The same base can be seasoned into several recognisable heats — red-oil mala, scorched-chilli mala, fragrant mala and pepper-numbing mala — and the degree of heat is a matter of gradation rather than of presence."
+    source: s01-difangzhi
+    locator: "历史仅百余年的重庆火锅，之所以能独立于以北方火锅为代表的其他火锅之外，最大的区别不在于吃法，而在于对锅底的改造，即在汤卤中添加了除湿祛寒的辣椒、花椒以及牛油、老姜、豆瓣等佐料。重庆火锅自开始将辣椒、花椒作为基本调味品之后，大量麻辣味的佐料如雨后春笋般涌现，人们对麻辣味道的态度也由惧嗜、试嗜到喜嗜，厨师在麻辣味感的基础上也逐步创造出红油麻辣、糊辣、香辣、椒麻等多个常用味型，还视其麻辣程度分为极辣、较辣、微辣、酸辣、清辣和鲜辣等味感。它是对传统味觉的“颠覆式创造”，是前无古人，后无来者的“红汤革命”。"
+  - key: p-chongqing-water-is-the-heat-transfer
+    kind: preparation
+    sequence: 3
+    dimension: cooking_technique
+    label: "Water carries the heat"
+    what_changes: "Across every form the pot has taken, the method has not changed: fire heats the vessel, water or stock carries that heat, and the food is cooked in it."
+    source: s03-ccas-renminwang
+    locator: "火锅是中国的传统饮食方式，起源于民间，历史悠久。今日火锅的容器、制法和调味等，虽然已经历了上千年的演变，但一个共同点未变，就是用火烧锅，以水（汤）导热，煮（涮）食物。这种烹调方法早在商周时期已经出现，可以说它是火锅的雏形。《韩诗外传》中记载，古代祭祀或庆典，要“击钟列鼎”而食，即众人围在鼎的周边，将牛羊肉等食物放入鼎中煮熟分食，这就是火锅的萌芽。历经秦、汉、唐代的演变，直到宋代才真正有了火锅的记载。宋人林洪在其《山家清供》中提到吃火锅之事，即其所称的“拨霞供”，谈到他游五夷山，访师道，在雪地里得一兔子，无厨师烹制。"
+  - key: p-chongqing-chilli-and-pepper-for-the-smell
+    kind: preparation
+    sequence: 4
+    dimension: cooking_technique
+    label: "Chilli and pepper for the smell"
+    what_changes: "The pepper and the chilli went into the pot to hold down the smell of the cheap offal, and the two together made the heavy, fragrant, numbing heat that became the pot's signature taste."
+    source: s05-xinhua-2026
+    locator: "为了压住食材的腥味，人们将花椒、辣椒加入锅中，做出重香重辣的口感。花椒是重庆本土物产，辣椒则来自海外，两种本来天各一方的食材在山城相遇，竟碰撞出独特的麻辣鲜香滋味，成为重庆火锅最鲜明的味觉记忆。"
+  - key: p-chongqing-the-dip-is-mixed-per-diner
+    kind: preparation
+    sequence: 1
+    dimension: component_dish
+    label: "The dip has no single recipe"
+    what_changes: "The dipping sauce is not a single recipe: sesame oil, oyster sauce, cooked vegetable oil, stock, MSG, garlic and egg white are among the things it can be built from, and the cooked food is dipped into it."
+    source: s03-ccas-renminwang
+    locator: "此外，附属重庆火锅的味碟也很多，可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成，将烫好的菜品蘸着吃，既调和滋味，又降火生津。"
+  - key: p-chongqing-the-taxonomy-of-dips
+    kind: preparation
+    sequence: 2
+    dimension: component_dish
+    label: "The taxonomy of dips"
+    what_changes: "The dips came to include the plain-oil, sesame-oil, dry-oil, garlic-oil, camellia-oil and egg-white dips."
+    source: s01-difangzhi
+    locator: "调味则出现了清油碟、麻油碟、干油碟、蒜油碟、茶油碟、蛋清碟等。"
+  - key: p-chongqing-the-taxonomy-of-broths
+    kind: preparation
+    sequence: 3
+    dimension: component_dish
+    label: "The taxonomy of broths"
+    what_changes: "The red broth is only one of more than a hundred varieties of hot pot: clear, half-and-half, seafood, medicinal, whole beef, whole lamb, fish head, duck, chicken, mountain delicacies, congee and cold hot pots are all part of the range."
+    source: s01-difangzhi
+    locator: "火锅汤底也由传统的麻辣火锅发展到清汤火锅、鸳鸯火锅、海鲜锅、药膳锅、全牛锅、全羊锅、鱼头锅、鸭火锅、鸡火锅、山珍锅、粥底锅和冷火锅等，品种达百余种。调味则出现了清油碟、麻油碟、干油碟、蒜油碟、茶油碟、蛋清碟等。"
+  - key: p-chongqing-newer-broth-flavours
+    kind: preparation
+    sequence: 4
+    dimension: component_dish
+    label: "Newer broth flavours"
+    what_changes: "Beer, pickled cabbage and seafood have joined the range, and one account counts more than thirty flavour types."
+    source: s03-ccas-renminwang
+    locator: "近年来，又出现了啤酒风味、酸菜风味以及海鲜风味等味型，不同的火锅品种，有不同的火锅汤汁和不同的调味料，数量可达30多种。此外，附属重庆火锅的味碟也很多，可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成，将烫好的菜品蘸着吃，既调和滋味，又降火生津。"
+  - key: p-chongqing-the-grid-is-a-vessel
+    kind: preparation
+    sequence: 1
+    dimension: vessel
+    label: "The grid is a vessel"
+    what_changes: "The divided grid won because it was easier to make, held more diners, and made the cooking more sensible: the cross-hatched grid — the 井-shaped grid, now called the nine-square grid — was adopted and became the standard."
+    source: s02-cqcb-linwenyu
+    locator: "后期发展过程中，人们发现锅中放置的井字格（现九宫格）更容易制作、能容纳更多的客人，烫煮也更为合理，于是大加采用，大行其道。"
+  - key: p-chongqing-the-first-grid-had-eight-cells
+    kind: preparation
+    sequence: 2
+    dimension: vessel
+    label: "The first grid had eight cells"
+    what_changes: "The earliest divided pot carried eight compartments rather than nine. The eight-cell pot was replaced by the cross-hatched grid — the 井-shaped grid, now called the nine-square grid — because it was easier to make, held more guests and cooked more evenly."
+    source: s02-cqcb-linwenyu
+    locator: "文章说了，铁锅中放置的是八个格子，即重庆火锅的格子最早是八格。"
+  - key: p-chongqing-one-diner-to-a-cell
+    kind: preparation
+    sequence: 3
+    dimension: ordering_method
+    label: "One diner to a cell"
+    what_changes: "In the earliest form each diner took one cell of the divided pot and cooked in it alone — and the pot held beef, heart, liver and beef-fat scrap rather than tripe."
+    source: s02-cqcb-linwenyu
+    locator: "所谓“水八块”，即是用洋铁制一个有八格的锅，下面生小炉灶，成了火锅的雏形，吃的每一个人占一格，加作料，烫牛肉……当时讲究吃的是牛肉、牛心、牛肝、牛油渣，并没有毛肚。价格大约为一个铜板八片牛肉，所以称“水八块”。摊子老板一面切肉，一面用制钱计算顾主吃菜的数目，吃完付钱时，只要一看记账的制钱是多少便可一目了然，所以吃“水八块”又称“打钱”。当然它的顾主们是苦力、流氓、江湖客在较场坝混日子的朋友。"
+  - key: p-chongqing-tripe-cooked-and-eaten-while-crisp
+    kind: preparation
+    sequence: 1
+    dimension: ordering_method
+    label: "Tripe cooked and eaten while crisp"
+    what_changes: "Tripe is washed, scalded and cut into fine strips, and it is put into the spiced pot and lifted out while it is still crisp."
+    source: s02-cqcb-linwenyu
+    locator: "老实说，“毛肚子”在本地成为一种特殊的食品，至今还不过十年的历史……这是牛腹内的“毛肚”，取出洗净后，用沸水烫熟，然后再截成细条。配合多种香料，置一火锅（下江叫暖锅），吃时，用箸夹起小条，入锅内香料中稍烫即食，又脆又有味。"
+  - key: p-chongqing-charged-by-the-piece
+    kind: preparation
+    sequence: 2
+    dimension: ordering_method
+    label: "Charged by the piece"
+    what_changes: "Each diner claimed a cell of spiced stock and cooked and ate in it, and the bill counted the pieces. By 1934 the pot had moved from the carrying pole to the table."
+    source: s02-cqcb-linwenyu
+    locator: "各人认定一格卤汁，且烫且吃，吃若干块，算若干块的钱，既好吃，又经济，据说也卫生。这样的吃法，不知已经过多少年了，直到民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上，泥炉子依然，只是分格的洋铁盒换成了生铁打的小锅，卤汁原料，也到桌上……"
+  - key: p-chongqing-the-diner-mixes-the-dip
+    kind: at_the_table
+    sequence: 1
+    label: "The diner mixes the dip"
+    instruction_text: "In the original tripe pot the vendor simmered the broth from beef tallow, chilli and pepper, and the diner was given a dish of sesame paste and garlic to dip into. Later, in the war years, diners began to mix the stock and the dip for themselves."
+    source: s07-3gmuseum-huoguo
+    locator: "他们用牛油、辣椒、花椒等佐料熬成一锅汤，将毛肚漂白洗净，去梗，作为主要菜品，顾客来了，点一份毛肚，给一碟芝麻酱和蒜泥的调和，且烫且吃。据说，这就是重庆毛肚火锅的起源和得名。抗战时期，国府西迁，火锅迎来了第一个黄金时段，泥炉依然，只是将分格铁盆换成了赤铜小锅，卤汁、蘸汁，也改由食客自行配合，以求干净而适合重庆人的口味，菜品也由单一的牛杂，转为增加了生鱼片、活鲫鱼、鸭杂、鳝鱼、血旺等，素菜也更丰富。“云龙火锅”、“一四一”、“夜光杯”等老字号十分著名，一些外来的达官贵人、名人雅士一到重庆都要到这些火锅店中品尝。“日暮长街吃火锅，家家扶得醉人归”便是对当时人们吃火锅的盛况的真实写照。"
+  - key: p-chongqing-sharing-the-stove
+    kind: at_the_table
+    sequence: 2
+    label: "Sharing the stove"
+    instruction_text: "Three or four friends sit around the stove, warm a little wine and talk; the curator of Chongqing's hot pot museum holds that the fire and the pot are not enough on their own — there must also be people gathered around the pot eating."
+    source: s04-chinanews-nieganru
+    locator: "三五好友，围炉而坐，烫着小酒，聊着天，这似乎成为中国人朋友相聚时最常见的方式之一。作为一种起源于民间的传统饮食方式，火锅虽已历经千年演变，器皿材质、食材等均发生了天翻地覆的变化，但仍有一共同点，即用火烧锅，以水(汤)导热，煮(涮)食物。而在聂赣如看来，这还不够精确。“火锅，有火有锅，还要有人围着火锅吃东西，这才叫火锅。光有前两者，并不能完全称之为火锅。”"
+  - key: p-chongqing-the-pot-gives-the-table-a-time
+    kind: at_the_table
+    sequence: 3
+    label: "The pot gives the table a time"
+    instruction_text: "Friends and family sit around the stove in the heat and talk; the pot is what gives the gathering its particular time and place."
+    source: s01-difangzhi
+    locator: "火锅得以从码头、陋巷登上大雅之堂的原因主要是味美实惠，用料讲究，氛围和谐，为食客提供了一个特殊的时间和空间，亲朋好友可以围炉而坐，在热辣的气氛中开怀畅叙，其乐融融。"
+  - key: p-chongqing-what-makes-it-hot-pot
+    kind: at_the_table
+    sequence: 4
+    label: "What makes it hot pot"
+    instruction_text: "Hot pot is fire, a pot, and people eating around it — the curator of the museum is explicit that the first two alone do not make the dish."
+    source: s04-chinanews-nieganru
+    locator: "火锅，有火有锅，还要有人围着火锅吃东西，这才叫火锅。光有前两者，并不能完全称之为火锅。”"
+  - key: p-chongqing-the-taste-in-three-words
+    kind: sensory
+    sequence: 1
+    label: "The taste of the dish"
+    sensory_text: "The dish is described as heavily aromatic and spicy, and the food lifted from the pot as fresh, fragrant, tender and crisp."
+    source: s03-ccas-renminwang
+    locator: "重庆火锅以其独特的风味和吃法，正宗川味的辣香味浓、烫菜的鲜香嫩脆、味美可口而闻名遐迩，香飘四方。来重庆旅游观光的游客，只要走上街头，就可以看到各类铺面、各色招牌的火锅馆遍及大街小巷。仅方圆不足9公里的渝中区，就有火锅馆近3000家之多，重庆被誉为“火锅之城”，实在是名不虚传。"
+  - key: p-chongqing-a-brine-spicy-numbing-and-salty
+    kind: sensory
+    sequence: 2
+    label: "A spiced stock, hot and numbing"
+    sensory_text: "Mala hot pot was first called tripe hot pot, and the writer Li Jieren described the spiced stock it carried as at once spicy, numbing and salty."
+    source: s02-cqcb-linwenyu
+    locator: "麻辣火锅，最早叫毛肚火锅，是“一种又辣又麻又咸的卤汁”（李劼人语）的火锅。它起源于重庆，也称红汤火锅、红油火锅、山城火锅及重庆火锅。故，重庆成为中国麻辣味火锅唯一的起源地及输出地。全中国，凡是以麻辣味为号召的火锅，其前身都来自于重庆火锅，其源头都在重庆，即重庆是中国麻辣火锅的源头坐标。"
+  - key: p-chongqing-what-is-it-called
+    kind: question
+    sequence: 1
+    label: "What is it called?"
+    question_text: "What is it called?"
+    answer_text: "Both mala hot pot and tripe hot pot — the second name for its obligatory item, tripe."
+    source: s01-difangzhi
+    locator: "火锅尤为“麻辣”，因此重庆的火锅被称作“麻辣火锅”，而毛肚是重庆火锅的必食菜品，故重庆火锅也被称作“毛肚火锅”。"
+  - key: p-chongqing-why-is-it-mala
+    kind: question
+    sequence: 2
+    label: "Why is it mala?"
+    question_text: "Why is it mala?"
+    answer_text: "The climate: a damp, cold-wintered subtropical city where people ate chilli, pepper and ginger to drive out the damp, which is how the numb and hot cooking became the local taste."
+    source: s01-difangzhi
+    locator: "重庆地处亚热带季风气候区，冬季潮冷，山地地形又使重庆多雾雨，空气湿润。为除湿祛寒，重庆人在日常饮食中喜食辣椒、花椒、姜等辛辣食物，逐渐形成了以“麻辣”著称的饮食特色。火锅尤为“麻辣”，因此重庆的火锅被称作“麻辣火锅”，而毛肚是重庆火锅的必食菜品，故重庆火锅也被称作“毛肚火锅”。"
+  - key: p-chongqing-which-school-does-it-belong-to
+    kind: question
+    sequence: 3
+    label: "Which school does it belong to?"
+    question_text: "Which school does it belong to?"
+    answer_text: "The Sichuan school of hot pot, and its taste is numb and hot."
+    source: s04-chinanews-nieganru
+    locator: "重庆火锅属于川系火锅，口感麻辣。鼻祖是拉船的纤夫，起源于清末民初，距今已有100多年历史。聂老告诉记者，如今的重庆火锅是由最早街头上的小吃“水八块”演变而来。"
+  - key: p-chongqing-what-was-the-first-dip
+    kind: question
+    sequence: 4
+    label: "What was the first dip?"
+    question_text: "What was the first dip?"
+    answer_text: "Sesame paste and garlic, and nothing else. In the war years an old woman at Jiaochangkou sold tripe priced by the piece, two fen for each."
+    source: s03-ccas-renminwang
+    locator: "将毛肚漂白洗净，去梗，外加一碟只是芝麻酱和蒜泥的调和。据说，这就是重庆毛肚火锅的起源和得名。直到抗战时期，较场口街边仍有一马姓老妪开一家专供应毛肚的正宗毛肚火锅，碟中的牛毛肚按匹论价（每匹二分钱）。"
+  - key: p-chongqing-the-city-of-hot-pot
+    kind: present_day
+    sequence: 1
+    label: "The city of hot pot"
+    country: "China"
+    region: "Chongqing"
+    context_kind: "local_tradition"
+    difference: "A 2015 report counted nearly three thousand hot pot restaurants in the Yuzhong district alone, in an area described as under nine kilometres across, and the city is called the city of hot pot for it."
+    source: s03-ccas-renminwang
+    locator: "仅方圆不足9公里的渝中区，就有火锅馆近3000家之多，重庆被誉为“火锅之城”，实在是名不虚传。"
+  - key: p-chongqing-one-restaurant-in-five
+    kind: present_day
+    sequence: 2
+    label: "One restaurant in five"
+    country: "China"
+    region: "Chongqing"
+    context_kind: "local_tradition"
+    difference: "A 2015 industry report put hot pot at 20.1 per cent of the city's restaurants — one in five — the highest penetration of any city in the country."
+    source: s04-chinanews-nieganru
+    locator: "《中国火锅大数据报告》显示，重庆火锅渗透率高居全国榜首，火锅商户数量占当地美食商户比例高达20.1%，平均每5家餐馆就有1家火锅店，是当之无愧的火锅之都。"
+  - key: p-chongqing-thirty-two-thousand-shops
+    kind: present_day
+    sequence: 3
+    label: "Thirty-two thousand shops"
+    country: "China"
+    region: "Chongqing"
+    context_kind: "local_tradition"
+    difference: "The city now has some 32,000 hot pot restaurants, and in 2025 the whole hot pot chain was worth more than 330 billion yuan, with hot pot itself accounting for over 85 billion."
+    source: s05-xinhua-2026
+    locator: "记者从重庆市商务委了解到，据有关机构统计，目前重庆有火锅门店3.2万家。2025年，重庆火锅全产业链规模超过3300亿元，火锅消费收入超850亿元。"
+  - key: p-chongqing-hot-pot-everywhere-in-the-city
+    kind: present_day
+    sequence: 4
+    label: "Hot pot everywhere in the city"
+    country: "China"
+    region: "Chongqing"
+    context_kind: "local_tradition"
+    difference: "Along the river, in the lanes and on the steps, hot pot is everywhere — and the industry has opened air-raid shelters, mountain forests and river-view settings to give an old flavour new surroundings."
+    source: s05-xinhua-2026
+    locator: "长江边、街巷中、梯坎旁，山城无处不火锅。即便面对重庆这座“火炉”城市的酷暑，市民与海内外食客对火锅的热爱依旧不减。重庆火锅行业打造防空洞火锅、山林火锅、江景夜景火锅等特色消费场景，让传承百年的老味道释放消费新活力。"
+  - key: p-chongqing-hot-pot-in-the-woods
+    kind: present_day
+    sequence: 5
+    label: "Hot pot in the woods"
+    country: "China"
+    region: "Chongqing"
+    context_kind: "individual_interpretation"
+    difference: "On Nanshan the hot pot shops are built into the hillside and use the trees as their natural cool barrier, with the tables spread through the wood and the steps climbing the slope."
+    source: s05-xinhua-2026
+    locator: "在重庆南山，多家火锅店依山而建，以山林作为天然的纳凉屏障。走进位于重庆南山的巴倒烫火锅，梯坎沿山势向上延伸，火锅桌错落分布在山林间。树林间雾气弥漫，清凉感扑面而来。"
+  - key: p-chongqing-the-table-has-moved-upstairs
+    kind: present_day
+    sequence: 6
+    label: "The table has moved upstairs"
+    country: "China"
+    region: "Chongqing"
+    context_kind: "documented_reception"
+    difference: "Today the pot is cooked on rooftops, in the mountains and in air-raid shelters as well as in the street lane, and the way people cool themselves around it has changed with it — though their appetite for it has not."
+    source: s05-xinhua-2026
+    locator: "林文郁介绍，过去，食客们挥着蒲扇、敞开衣裳，哪怕汗流浃背，也要吃上一顿热腾腾的火锅。如今，火锅从街头巷尾走向天台、山林、防空洞等更多场景，人们吃火锅的场景、纳凉的方式不断变化，对火锅的热爱却始终未变。"
+  - key: p-chongqing-beyond-chongqing
+    kind: present_day
+    sequence: 7
+    label: "Beyond Chongqing"
+    country: "China"
+    context_kind: "adoption"
+    difference: "The dish has crossed the sea to Japan and Southeast Asia, run hot in Hong Kong and Taiwan, and Chongqing hot pot restaurants have been reported open in Tokyo, New York and Moscow."
+    source: s03-ccas-renminwang
+    locator: "山城火锅，不仅香飘国内大中城市、边陲小镇，而且作为川菜烹饪文化远渡重洋，在日本和南洋落户。在港台，重庆火锅十分走红。在国外，如日本、美国、俄罗斯等，重庆火锅也有一定影响。我国专门派重庆火锅特级厨师许远明到日本献艺。目前，在日本东京、美国纽约、俄罗斯莫斯科等地，已有重庆火锅营业。"
+  - key: p-chongqing-the-citys-name-card
+    kind: present_day
+    sequence: 8
+    label: "The city's name card"
+    country: "China"
+    region: "Chongqing"
+    context_kind: "documented_reception"
+    difference: "In a city with a great deal of food, nothing has taken hot pot's place: it is the dish the city is known by, at home and abroad."
+    source: s01-difangzhi
+    locator: "一提到重庆，人们自然而然就想到了火锅。对重庆而言，尽管美食遍地，但没有哪一样能替代火锅的地位。重庆火锅影响甚广，不仅香飘国内大中城市、边陲小镇，而且作为川菜烹饪文化的代表享誉中外，是重庆美食代表和城市名片。"
+  - key: p-chongqing-build-a-serving-order-guide
+    kind: study
+    sequence: 1
+    label: "Build a serving-order guide"
+    sensory_text: "The service runs in three steps: the pot is divided so that every diner has a cell of their own, what goes into that cell is cooked and eaten there, and the bill counts the pieces."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "The stall on the street"
+          text: "The stallholder carries a pole with a clay stove and a divided tin pot on it, and the pot rolls with a numbing, spicy stock. The liver and the tripe are boiled, cut into small pieces and laid out on different plates for the customer to choose from."
+        - label: "One cell each"
+          text: "Each diner takes a cell of the stock to themselves and cooks and eats in it — the pot is divided so that the cooking happens in the diner's own cell of the broth."
+        - label: "The bill counts the pieces"
+          text: "The charge is for the pieces: eat a piece, and it is counted. In 1934 a small restaurant in the city finally lifted the pot off the carrying pole and onto the table, replacing the tin pot with a cast-iron one and bringing the stock and the dip to the table to be mixed by the diners themselves."
+    source: s02-cqcb-linwenyu
+    locator: "各人认定一格卤汁，且烫且吃，吃若干块，算若干块的钱，既好吃，又经济，据说也卫生。这样的吃法，不知已经过多少年了，直到民国23年，重庆城内一家小饭馆才将它高尚化了，从担头移到桌上，泥炉子依然，只是分格的洋铁盒换成了生铁打的小锅，卤汁原料，也到桌上……"

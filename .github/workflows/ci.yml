@@ -2848,6 +2848,56 @@ jobs:
           fi
           grep -E 'GUS252_READER_TEXT_PROOFS' /tmp/mgus252.log | tail -1 || true
 
+      # ── gus-253: the Chongqing VERBATIM source locators ────────
+      #
+      # gus-253 rewrites the `source_locator` of eleven Chongqing
+      # culture items and venues from a DESCRIPTION of a passage
+      # ("the passage beginning 抗战时期，国府西迁……") into the
+      # PASSAGE itself.
+      #
+      # It runs HERE, immediately after gus-252, because it is the
+      # same subject -- the Chongqing reader-facing columns -- and
+      # because the fixture that gives it something to rewrite is
+      # applied just below, for it.
+      #
+      # WHY THE FIXTURE IS WHAT MAKES THIS STEP MEANINGFUL.
+      #
+      # The CI database is a FIXTURE of 25 dishes, and
+      # 'chongqing-hot-pot' is not among them. So without the
+      # fixture the migration would find no rows, report "rewrote 0
+      # locator(s)", and pass -- while the rewrite, which is the
+      # entire point of the migration, went untested.
+      #
+      # `check-ci-markers.sh` only rejects a NON-ZERO failed count, so
+      # a "0 passed, 0 failed -- skipped cleanly" line would be
+      # ACCEPTED and the run would be GREEN while proving nothing.
+      #
+      # The fixture is applied just below, in the same job, with the
+      # seed-chongqing-locators.sql step.
+      - name: Apply the Chongqing locator fixture
+        run: |
+          set -euo pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f packages/db/seed-chongqing-locators.sql 2>&1 | tee /tmp/seedchqloc.log
+
+      - name: Replace the Chongqing descriptive locators with the verbatim passages
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-253-chongqing-verbatim-source-locators.sql 2>&1 | tee /tmp/mgus253.log
+
+          # The rewrite is the entire point of the migration, so the
+          # count of rewritten rows is asserted to be EXACTLY eleven.
+          # A "0 row(s)" rewrite would mean the fixture did not land
+          # -- and the migration would have passed on an untouched
+          # database.
+          if ! grep -qE 'gus-253: rewrote 11 locator\(s\)' /tmp/mgus253.log; then
+            echo "::error::the gus-253 rewrite did not touch the eleven keyed rows; the fixture did not land."
+            grep -E 'gus-253' /tmp/mgus253.log || true
+            exit 1
+          fi
+          grep -E 'gus-253' /tmp/mgus253.log | tail -1 || true
+
       # ── 0073: the bundle ledger ───────────────────────────────────────
       #
       # `public.gus_bundles_applied` is the audit trail of DISH DEPTH

@@ -906,6 +906,35 @@ bash scripts/check-ci-markers.sh "the Chongqing pilot's scope note" "GUS251_SCOP
   || { echo "  FAILED: the gus-251 marker check"; fail=1; }
 grep -E 'GUS251_SCOPE_NOTE_PROOFS' /tmp/repro_gus251.log | tail -1 || true
 
+# gus-253 rewrites the `source_locator` of eleven Chongqing culture
+# items and venues from a DESCRIPTION of a passage into the PASSAGE
+# itself. It runs HERE, right after gus-252, because it is the same
+# subject -- the Chongqing reader-facing columns.
+#
+# THE FIXTURE IS WHAT MAKES THIS STEP MEANINGFUL.
+#
+# The CI database is a FIXTURE of 25 dishes and 'chongqing-hot-pot' is
+# not among them, so without the fixture the migration would find no
+# rows, report "rewrote 0 locator(s)", and pass -- while the rewrite,
+# which is the entire point of the migration, went untested.
+step "the Chongqing locator fixture"
+run_pg -f - < "$(dirname "$0")/../packages/db/seed-chongqing-locators.sql" > /dev/null 2>&1 \
+  || { echo "  FAILED: seed-chongqing-locators"; fail=1; }
+
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-253-chongqing-verbatim-source-locators.sql" > /tmp/repro_gus253.log 2>&1 \
+  || { echo "  FAILED: gus-253"; grep -E 'ERROR' /tmp/repro_gus253.log | head -8; fail=1; }
+
+# The rewrite is the entire point of the migration, so the count of
+# rewritten rows is asserted to be EXACTLY eleven. A "0 row(s)" rewrite
+# would mean the fixture did not land -- and the migration would have
+# passed on an untouched database.
+if ! grep -qE 'gus-253: rewrote 11 locator\(s\)' /tmp/repro_gus253.log; then
+  echo "  FAILED: the gus-253 rewrite did not touch the eleven keyed rows; the fixture did not land."
+  grep -E 'gus-253' /tmp/repro_gus253.log || true
+  fail=1
+fi
+grep -E 'gus-253' /tmp/repro_gus253.log | tail -1 || true
+
 # The READER-TEXT LEAK GATE.
 #
 # The reader-text guard (scripts/lib/bundle_reader_text.py) is wired
