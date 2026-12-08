@@ -73,7 +73,7 @@ sources:
   title: ต้มยำกุ้ง (Tomyum kung) — หนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมต้มยำกุ้ง (Intangible Cultural Heritage Knowledge Book), 27 pp.
   url: https://ich-thailand.org/api/v1/uploads/unsorted/20241111102615_aw_tomyumkung_170x215_mm.pdf
   language: th
-  citation_text: '[s01-ich-tomyum-knowledgebook] ต้มยำกุ้ง (Tomyum kung) — หนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมต้มยำกุ้ง (Intangible Cultural Heritage Knowledge Book), 27 pp.'
+  citation_text: "ต้มยำกุ้ง (Tomyum kung) — หนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมต้มยำกุ้ง (Intangible Cultural Heritage Knowledge Book), 27 pp."
   source_class: S1
 - key: v02-mitr-koyuan
   id: a95bbf37-1dde-51c2-a948-8c173ca3ae95
@@ -81,7 +81,7 @@ sources:
   title: ‘สตูลิ้นวัว’ ที่ร้าน ‘มิตรโกหย่วน’ อร่อยมากว่า 80 ปี
   url: https://www.bangkokbiznews.com/news/detail/928156
   language: th
-  citation_text: '[s02-mitr-koyuan] ‘สตูลิ้นวัว’ ที่ร้าน ‘มิตรโกหย่วน’ อร่อยมากว่า 80 ปี'
+  citation_text: "‘สตูลิ้นวัว’ ที่ร้าน ‘มิตรโกหย่วน’ อร่อยมากว่า 80 ปี"
   source_class: S3
 - key: v10-michelin-akkee-tomyum
   id: 83c75954-acd1-5213-a5e6-685f2da4cdc4
@@ -89,7 +89,7 @@ sources:
   title: 'How to make tom yum kung like a Michelin-star restaurant: AKKEE'
   url: https://guide.michelin.com/th/th/article/dining-in/how-to-make-tom-yum-kung-like-a-michelin-star-restaurant-akkee
   language: th
-  citation_text: '[s10-michelin-akkee-tomyum] How to make tom yum kung like a Michelin-star restaurant: AKKEE'
+  citation_text: "How to make tom yum kung like a Michelin-star restaurant: AKKEE"
   source_class: S4
 - key: v22-thairath-jayfai-retraction
   id: fd0ebf85-f6e8-58ce-af02-0a4affe06d91
@@ -97,7 +97,7 @@ sources:
   title: เปิดใจ “เจ๊ไฝ” ปมเลิกกิจการ ยืนยันยังขายต่อ มีโครงการที่ตั้งเป้าไว้แล้ว (คลิป)
   url: https://www.thairath.co.th/news/society/2822612
   language: th
-  citation_text: '[s22-thairath-jayfai-retraction] เปิดใจ “เจ๊ไฝ” ปมเลิกกิจการ ยืนยันยังขายต่อ มีโครงการที่ตั้งเป้าไว้แล้ว (คลิป)'
+  citation_text: "เปิดใจ “เจ๊ไฝ” ปมเลิกกิจการ ยืนยันยังขายต่อ มีโครงการที่ตั้งเป้าไว้แล้ว (คลิป)"
   source_class: S3
 - key: v25-blueelephant-aboutus
   id: c1246ab4-ee5b-54c7-8e08-17063c5e6ad8
@@ -105,7 +105,7 @@ sources:
   title: Blue Elephant — About Us / Master Chef Nooror (company story)
   url: https://blueelephant.com/about-us/
   language: en
-  citation_text: '[s25-blueelephant-aboutus] Blue Elephant — About Us / Master Chef Nooror (company story)'
+  citation_text: "Blue Elephant — About Us / Master Chef Nooror (company story)"
   source_class: S4
 culture_items:
 - key: tom-yum-name-three-morphemes
@@ -444,3 +444,199 @@ journey_movements:
   label: From a royal household dish to a listed world heritage
   confidence: documented
   source: s01-ich-thailand-tomyum-kung
+
+# ── the practice notes ────────────────────────────────────────────
+#
+# The Field Guide's Phase D module for this dish: the comparisons a
+# cook would actually make, what the diner does at the table, the
+# sensory portrait, the questions the DishFindIt conversation asks,
+# the present-day contexts, and one ordering guide.
+#
+# EVERY locator was COPIED from its capture by the builder and then
+# verified with the locator gate's own resolver against that same
+# capture. No locator in this file was typed by hand.
+#
+# PRESENT_DAY CARRIES ONLY PRESENT-DAY CONTEXTS. The oldest evidence
+# for the dish — the 1964 royal cookbook, the nineteenth-century
+# naming of it — sits under preparation and question, where it is a
+# fact being told, and not under present_day, where it would be a
+# present-day context it is not.
+
+practice_notes:
+  - key: p-tomyum-the-three-parts
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Three parts and one method"
+    what_changes: "Tom yum is a hot curry built by boiling, and the build has three parts: the aromatics, crushed and bruised before they go in — coriander root, lemongrass cut into lengths and bruised, kaffir lime leaf torn — the meat, whether prawn, fish or chicken, and the seasonings that do the balancing, which are lime, fish sauce and bird's eye chilli."
+    source: s01-ich-thailand-tomyum-kung
+    locator: "ต้มยํากุ้ง เป็นแกงร้อนประเภทหนึ่ง ใช้น้ําเดือดจัดปรุงกับเครื่อง ซึ่งได้แก่ รากผักชีทุบ ตะไคร้หั่นเป็นท่อนทุบ ใบมะกรูดฉีกเป็นใบๆ และเนื้อสัตว์ เช่น กุ้ง ปลา ไก่ เป็นต้น โดยมีเครื่องปรุงแต่งรสที่สําคัญ คือ มะนาว น้ําปลา และพริกชี้หน"
+  - key: p-tomyum-clear-and-creamy
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Clear and creamy"
+    what_changes: "There are two types: the clear broth, which is the original and carries no coconut milk, and the creamy broth, which is the same dish with coconut milk in it."
+    source: s01-ich-thailand-tomyum-kung
+    locator: "ต้มยํากุ้ง แบ่งเป็น 2 ประเภท ได้แก่ ต้มยํากุ้งน้ําใสและต้มยํากุ้งน้ําข้น ต้มยํากุ้งน้ําใสเป็นต้นตํารับของต้มยํา เป็นต้มยํากุ้งไม่ใส่กะทิ ส่วนต้มยํากุ้งใส่กะทิ เรียกว่า ต้มย"
+  - key: p-tomyum-fresh-and-toasted
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Fresh and toasted"
+    what_changes: "The seasonings themselves divide in two: the fresh ones, which go in as they are — coriander root, lemongrass, kaffir lime leaf — and the toasted ones, which are charred before they are used: lemongrass, garlic and dried chilli."
+    source: s01-ich-thailand-tomyum-kung
+    locator: "นอกจากนี้เครื่องปรุงต้มยํายังแบ่งได้เป็น เครื่องสด (ดังกล่าวมาแล้วข้างต้น) กับ เครื่องเผา คือ น้ําหอม กระเทียมและพริกแห้งไปเผาก่"
+  - key: p-tomyum-how-it-bends
+    kind: preparation
+    sequence: 4
+    dimension: modern_adaptation
+    label: "How the dish bends"
+    what_changes: "Tom yum is a dish that is seasoned and adapted easily, which is why it is a staple: when there is little meat, straw mushrooms stand in for protein, and when limes are out of season, tamarind juice, bilimbi or madan fruit brings the sourness that leads the salty and the hot."
+    source: s01-ich-thailand-tomyum-kung
+    locator: "ต้มยํากุ้ง เป็นอาหารไทยที่ปรุงรสและดัดแปลงง่ายแล้วแต่ความชอบของผู้บริโภค จึงเป็นแกงยอดนิยม หากมีปริมาณเนื้อสัตว์น้อยก็สามารถใส่เห็ดฟาง (เดิมเป็นเห็ดบัว) เพิ่มโปรตีน โรยหน้าด้วยผักชี ผักชีลาว หากเป็นฤดูที่หามะนาวยากก็ดัดแปลงใส่ผลไม้อื่นที่มีรสเปรี้ยวแทนได้ เช่น น้ําส้มมะขาม ตะลิงปริง หรือมะดันเพื่อให้มีรสเปรี้ยวนํารสเค็มและรสเ"
+  - key: p-tomyum-the-four-seasons
+    kind: preparation
+    sequence: 5
+    dimension: regional_style
+    label: "The four seasons of the bowl"
+    what_changes: "To boil is to bring water to the boil, and to yam is to mix in the ingredients and season them so the four tastes are all present at once — sour, sweet, hot and salty — and the seasoning that delivers them is a fixed set: galangal, lemongrass and kaffir lime for the fragrance, chilli for the heat, lime or tamarind for the sour, rock sugar for the sweet, and fish sauce for the salt."
+    source: s19-michelin-thai-soups-explained-tom-yum
+    locator: "\"ต้ม\" คือการทําให้น้ําเดือด และ \"ยํา\" คือการผสมวัตถุดิบเข้ากัน พร้อมปรุงให้ได้รสชาติครบทั้งเปรี้ยว หวาน เผ็ด เค็ม เมื่อนํามารวมกันจึงกลายเป็นเมนูน้ําซุปรสจัดจ้านเสิร์ฟขณะเดือด วัตถุดิบหลักที่ใช้ทําต้มยําประกอบด้วยข่า ตะไคร้ และใบมะกรูดเพื่อกลิ่นหอมสดชื่น พริกเพิ่มรสเผ็ด น้ํามะนาวหรือมะขามเปียกเพื่อรสเปรี้ยว น้ําตาลปี๊บเพิ่มรสหวาน และน้ําปลาเพื่อรสเค็ม คุณสามารถเสริมโปรตีนด้วยกุ้ง กลายเป็นต้มยํากุ้งที่โด่งดังไปทั่วโลก"
+  - key: p-tomyum-what-makes-the-clear-broth
+    kind: preparation
+    sequence: 6
+    dimension: cooking_technique
+    label: "What makes the clear broth"
+    what_changes: "The original is the clear broth: once the prawns go in, the flesh and the fat from the heads give it body. The creamy broth that is familiar today is made by adding roasted chilli paste and evaporated milk or coconut milk."
+    source: s19-michelin-thai-soups-explained-tom-yum
+    locator: "เชฟชุมพล แจ้งไพรจากร้าน **[R.Haan (รางวัล 1 ดาวมิชลิน)](https://guide.michelin.com/th/bangkok/r-haan/restaurant)** กล่าวว่า *\"ต้มยําแบบดั้งเดิมจะเป็นต้มยําน้ําใสครับ พอใส่กุ้งลงไปแล้ว เนื้อและมันจากหัวกุ้งจะช่วยเพิ่มความเข้มข้น ส่วนต้มยําน้ําข้นที่เราคุ้นเคยกันในปัจจุบันทําโดยเพิ่มน้ําพริกเผา และนมข้นจืดหรือหัวกะท"
+  - key: p-tomyum-two-versions-one-name
+    kind: preparation
+    sequence: 7
+    dimension: regional_style
+    label: "Two versions, one name"
+    what_changes: "Two versions of tom yum kung are cooked: the clear broth, the original, made without coconut or fresh milk, and the creamy broth, with coconut milk or fresh milk added to thicken it. What goes into either can be varied to taste, which is why the dish is at home in Thai and foreign kitchens alike."
+    source: v01-ich-tomyum-knowledgebook
+    locator: "Today, there are two versions of tomyum kung: clear broth - the original tomyum kung made without coconut or fresh milk - and creamy broth, with coconut milk (or fresh milk) added to thicken the broth."
+  - key: p-tomyum-the-royal-broth
+    kind: preparation
+    sequence: 8
+    dimension: cooking_technique
+    label: "The broth starts with the shells"
+    what_changes: "In the royal kitchen's 1962 recipe the prawns are peeled, washed clean, split along the back and deveined, and it is the shells and the heads that are boiled for the broth."
+    source: v01-ich-tomyum-knowledgebook
+    locator: "Peel the prawn shells. Thoroughly rinse them. Cut along the back to devein. Prawn shells and heads are used to make the broth. Parboil the prawns before serving. Ladle the broth onto a plate."
+  - key: p-tomyum-lime-goes-in-the-bowl-first
+    kind: at_the_table
+    sequence: 1
+    label: "The lime goes in the bowl first"
+    instruction_text: "In chef Akkee's method the bowl is seasoned before the soup reaches it: lime juice is squeezed into the bowl that will be served, the hot broth is then poured over it, the taste is checked for sourness, and only then are the prawns and the mushrooms lifted into the bowl."
+    source: v10-michelin-akkee-tomyum
+    locator: "วิธีทําต้มยํา:** 1. นําน้ําเชื้อใส่หม้อ ปรุงรสด้วยน้ําปลา เกลือ 2. ใส่ใบมะกรูด 3. ใส่กุ้งลงไปต้มให้สุก 4. ใส่พริกขี้หนูสวน และเห็ดฟาง 5. บีบมะนาวลงไปในชามที่จะเสิร์ฟ 6. เทน้ําต้มยําจากหม้อลงไปในชาม 7. ชิมให้มีรสเปรี้ยวนํา 8. จากนั้นค่อยตักกุ้งและเห็ดลงชาม 9."
+  - key: p-tomyum-the-lime-never-meets-the-heat
+    kind: at_the_table
+    sequence: 2
+    label: "The lime never meets the heat"
+    instruction_text: "When seasoning with lime, do not let the lime juice sit in the heat for long: that is what keeps the fragrance of the lime alive in the bowl."
+    source: v10-michelin-akkee-tomyum
+    locator: "เคล็ดลับของต้มยํากุ้งคือการนํามันของกุ้งไปผัดกับสมุนไพร แล้วค่อยนํามาใส่ในต้มยํา ช่วยเสริมให้มีกลิ่นหอมยิ่งขึ้น นอกจากนั้นเวลาปรุงด้วยมะนาว อย่าให้น้ํามะนาวโดนความร้อนนาน วิธีนี้จะช่วยคงความหอมของน้ํามะนาวด้วยครับ\" - \"หากชอบต้มยําน้ําใสมากกว่า สามารถละมันกุ้งก็ได้เช่นกัน\""
+  - key: p-tomyum-what-to-order
+    kind: at_the_table
+    sequence: 3
+    label: "What to order"
+    instruction_text: "If you cannot decide what to order, order the tom yum — at this shop it is the standout dish. One Time Out reviewer filled the table with a spicy cockle salad and stir-fried squid, and wrote that the spread would look incomplete without them."
+    source: s24-timeout-tomyum-goong-banglamphu
+    locator: "มาร้านนี้ถ้าคิดไม่ออกว่าจะสั่งอะไร ให้มองไปที่ชื่อร้านก่อนเลย 'ต้มยํากุ้ง' นั่นแหละเมนูเด็ดของเขา รีบสั่งมาก่อนเลย เราสั่งแบบธรรมดาชามละ 150 บาท ซดคําแรกก็รู้เลยว่าทําไมใครๆ ก็ติดใจ เพราะน้ําต้มยําเขาจี๊ดจ๊าดถึงเครื่องต้มยํามาก วัตถุดิบก็สดใหม่ แต่จะสั่งต้มยําอย่างเดียวสํารับของเราก็จะดูไม่สมบูรณ์ เราเลยลองสั่ง ยําหอยแครง 100 (บาท) กับ ปลาหมึกผัดพริกเผา (150 บาท) มาเสริมทัพ แล้วก็พบว่าร้านนี้ไม่ได้มีดีแค่ต้มยํา เพราะทั้งสองเมนูที่สั่งมาทีหลังนั้นก็เด็ดไม่แพ้กันเลย ยั่วสุดคือยําหอยแครง แค่เห็นหน้าตาก็น้ําลายสอ แถมยังให้เยอะเหมือนแม่ค้ามือลั่น ส่วนปลาหมึกผัดพริกเผาก็รสชาติเข้มข้น หวานๆ เ"
+  - key: p-tomyum-aromatic-not-fiery
+    kind: sensory
+    sequence: 1
+    label: "Aromatic rather than fiery"
+    sensory_text: "The dish is not very hot. What it offers is the fragrance of the herbs, and the old texts claim the herbs carry a health of their own."
+    source: s01-ich-thailand-tomyum-kung
+    locator: "ปัจจุบันต้มยํากุ้งเป็นอาหารประเภทแกงประจําชาติไทย ที่ชาวต่างชาตินิยมมากที่สุด เพราะมีคุณค่าทางอาหารสูง มีรสเผ็ดไม่มาก แต่มีกลิ่นหอมจากพืชผักสมุนไพร ที่ช่วยขับเลือดลมให้เดินสะดวก ทําให้มีสุขภาพแข็ง"
+  - key: p-tomyum-three-principal-flavours
+    kind: sensory
+    sequence: 2
+    label: "Three principal flavours"
+    sensory_text: "Three principal flavours: sour from the lime, salty from the fish sauce and hot from the chilli — which was originally large red chilli rather than the bird's-eye chilli used now. There is no sweetness from sugar: the sweet comes only from the broth the prawns made."
+    source: s23-ich-thailand-ebook-tomyam
+    locator: "เครื่องปรุงรส = มี 3 รสหลัก คือ รสเปรี้ยวจากมะนาว เค็มด้วย น�้าปลา และเผ็ดจากพริก ซึ่งแต่เดิมใช้พริกชี้ฟ้า ไม่ใช่พริกขี้หนู และไม่มี รสหวานด้วยน้ําตาล แต่หวานจากน้ําต้มกุ้งเท่านั้น === PAGE 18 === | 18 | กุ้งนานาชนิดทั้ง"
+  - key: p-tomyum-the-prawn-varies-by-region
+    kind: sensory
+    sequence: 3
+    label: "The prawn varies by region"
+    sensory_text: "The dish is held to be a central Thai food of the provinces whose lowlands meet the sea, and the prawn changes to suit the place: white shrimp, river shrimp, tiger prawns and freshwater shrimp all appear, and the variety is a reading of the country's own abundance."
+    source: s23-ich-thailand-ebook-tomyam
+    locator: "คาดกันว่า ต้มยํากุ้ง เป็นอาหารไทยภาคกลาง ของจังหวัดที่มีพื้นที่ ลุ่มน้ําเชื่อมต่อกับทะเล เนื่องจากส่วนประกอบสําคัญ คือ กุ้งแม่น้ํา และ มีการปรับเปลี่ยนตามความเหมาะสมในแต่ละท้องถิ่น ทั้งกุ้งแชบ๊วย กุ้งลายเสือ กุ้งกุลา กุ้งขาว ซึ่งสะท้อนให้เห"
+  - key: p-tomyum-what-does-the-name-say
+    kind: question
+    sequence: 1
+    label: "What does the name say?"
+    question_text: "What does the name say?"
+    answer_text: "Three words put together. Tom is to boil water with herbs, kung is the prawn, and yam is to season it with lime, fish sauce and chilli."
+    source: s23-ich-thailand-ebook-tomyam
+    locator: "\"ต้มยํากุ้ง\" คือ การนําคํามูล (คําโดด) 3 คํา มารวมกันให้ เกิดความหมายใหม่ มีความหมายถึงกระบวนการทําอาหารด้วย การ \"ต้ม\" น้ํากับสมุนไพรให้เดือดแล้วใส่เนื้อ \"กุ้ง\" และปรุงรส จัดแบบ \"ยํา\" ด้วยน้ํามะนาว น้ําปลา และพริก === PAGE 15 === | 15 | === PAGE 16 === | 16 |"
+  - key: p-tomyum-when-did-it-appear
+    kind: question
+    sequence: 2
+    label: "When did it appear?"
+    question_text: "When did it appear?"
+    answer_text: "The heritage page describes it as a central Thai dish that had only recently become popular, and the oldest surviving evidence for it is a 1964 cookbook that calls it fresh tom yum prawn and explains that sea prawn was substituted for river prawn to make a dish fit for the royal table."
+    source: s01-ich-thailand-tomyum-kung
+    locator: "ต้มยํากุ้งเป็นอาหารไทยภาคกลางที่เพิ่งนิยมไม่นานเกิน 50 ปี ตํารากับข้าวที่เก่าแก่ที่สุดสมัยรัชกาลที่ 5 ระบุไว้แต่ต้มยําปลา (ปลาหมอ ปลาช่อน ปลากระเบน) เท่านั้น ส่วนหลักฐานเก่าสุดที่บันทึกถึงต้มยํากุ้ง คือ หนังสือเสวย (2507) ของ ม.ร.ว.กิตินัดดา กิติยากร เรียกอาหารนี้ว่า \"ต้มยํากุ้งสด\" พร้อมเล่าที่มาว่าเป็นผู้คิดดัดแปลงใช้กุ้งทะเลแทนกุ้งแม่น้ําเพื่อจัดทําเป็นของเสวย ในพระกระยาอาหารค่ําเมื่อวันที่ 2 เมษายน 2505 ที่วังไกลกังว"
+  - key: p-tomyum-inscribed-and-listed
+    kind: present_day
+    sequence: 1
+    label: "Inscribed and listed"
+    country: "Thailand"
+    region: "Central Thailand"
+    context_kind: "documented_reception"
+    difference: "Tom yum prawn is registered as a national intangible cultural heritage, and it is inscribed on UNESCO's Representative List of the Intangible Cultural Heritage of Humanity."
+    source: s01-ich-thailand-tomyum-kung
+    locator: "ต้มยํากุ้ง ได้รับการขึ้นทะเบียนเป็นมรดกภูมิปัญญาทางวัฒนธรรมของชาติประจําปีพุทธศักราช 2554 และได้รับการขึ้นทะเบียนเป็นรายการตัวแทนมรดกทางวัฒนธรรมที่จับต้องไม่ได้ของมนุษยชาติในปีพุทธศักราช 25"
+  - key: p-tomyum-inscribed-in-2024
+    kind: present_day
+    sequence: 2
+    label: "Inscribed in 2024"
+    country: "Thailand"
+    region: "Central Thailand"
+    context_kind: "documented_reception"
+    difference: "On 3 December 2024, at the nineteenth session of the Intergovernmental Committee for the Safeguarding of the Intangible Cultural Heritage in Asuncion, the committee resolved to inscribe tom yum kung on the Representative List of the Intangible Cultural Heritage of Humanity under the 2003 Convention."
+    source: s20-mfa-th-unesco-tomyum
+    locator: "เมื่อวันที่ 3 ธันวาคม 2567 ที่ประชุมคณะกรรมการระหว่างรัฐบาลว่าด้วยการสงวนรักษามรดกทางวัฒนธรรมที่จับต้องไม่ได้ (Intergovernmental Committee for the Safeguarding of the Intangible Cultural Heritage: ICS-ICH) ครั้งที่ 19 ณ กรุงอาซุนซิออน สาธารณรัฐปารากวัย มีมติให้ขึ้นทะเบียน \"ต้มยํากุ้ง\" หรือ \"Tomyum Kung\" ในบัญชีรายการตัวแทนมรดกทางวัฒนธรรมที่จับต้องไม่ได้ของมนุษยชาติ (Representative List of the Intangible Cultural Heritage of Humanity - บัญชี RL) ภายใต้อนุสัญญาว่าด้วยการสงวนรักษามรดกทางวัฒนธรรมที่จับต้องไม่ได้ ค.ศ."
+  - key: p-tomyum-thai-cuisine-abroad
+    kind: present_day
+    sequence: 3
+    label: "Thai cooking abroad"
+    country: "Thailand"
+    context_kind: "adoption"
+    difference: "The Blue Elephant group says its Thai ingredients and recipes are now available in forty-five countries, on five continents."
+    source: v25-blueelephant-aboutus
+    locator: "now available in 45 countries, on 5 continents! ![](https://blueelephant.com/wp-content/uploads/2025/01/our-story-2.webp) ## Thai Culinary Heritage ## Born to b"
+  - key: p-tomyum-the-street-stall-still-standing
+    kind: present_day
+    sequence: 4
+    label: "The street stall still standing"
+    country: "Thailand"
+    region: "Bangkok"
+    context_kind: "local_tradition"
+    difference: "The story of the cook who spent seven consecutive years at a one-Michelin-star street stall went around the world, along with a report that she would close in 2025. On 29 October 2024 she said that was not true: the stall is open four days a week and she has no plan to stop."
+    source: v22-thairath-jayfai-retraction
+    locator: "ล่าสุดวันที่ 29 ต.ค.2567 เจ๊ไฝ เปิดเผยถึงประเด็นดังกล่าวว่า เรื่องราวเกิดจากตนไปช่วยยูเอ็นหาเงินช่วยผู้ลี้ภัย ซึ่งเป็นงานใหญ่ และมีทูตมาเยอะ โดยสิ่งแรกที่เขามาถามตนว่าอายุ 80 ปี แล้วยังไม่เลิกอีกเหรอ ตนตอบไปแค่ว่า มันก็มีโครงการอยู่ในใจ มันก็เลยกลายเป็นเรื่องบานปลาย ยังขายต่อยังไม่เลิก อีกทั้งตนยังรับงานที่ต่างประเทศอีกหลายงาน เช่น ฝรั่งเศส ยังต้องไปทําอาหาร แล้วจะเลิกได้ยังไง มันเลิกไม่ได้ เพราะม"
+  - key: p-tomyum-build-the-bowl
+    kind: study
+    sequence: 1
+    label: "Build the bowl"
+    sensory_text: "The bowl is built in three passes: first the broth, then the seasoned prawn fat, then the soup itself and the seasoning in the bowl."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "The broth"
+          text: "Peel the prawns and set the prawn fat, the flesh and the shells apart. Heat the pork fat in the pot, sweat the shallot, add the shells and fry them until cooked, season with salt, then add the lemongrass, the torn kaffir lime leaf and the coriander root, add the water and simmer for about an hour, and strain everything out."
+        - label: "The seasoned prawn"
+          text: "Heat the pork fat in a pan, fry the chopped lemongrass and the torn kaffir lime leaf until they are fragrant, add the prawn fat, season with salt and fry until done, then strain the herbs away and keep the fat, because it goes into the soup."
+        - label: "The bowl"
+          text: "Put the broth in the pot and season it with fish sauce and salt, add the kaffir lime leaf and poach the prawns until cooked, add the bird's eye chilli and the straw mushrooms. Squeeze the lime into the serving bowl before the soup is poured over it, taste for sourness, lift the prawns and the mushrooms into the bowl, and finish with the chopped lemongrass and the coriander — with the seasoned prawn fat added to the soup at the end."
+    source: v10-michelin-akkee-tomyum
+    locator: "**วิธีทําน้ําเชื้อต้มยํากุ้ง:** 1. เริ่มจากแกะกุ้งแยกมันกุ้ง เนื้อกุ้ง และเปลือกกุ้งไว้ 2. นําน้ํามันหมูใส่หม้อเพื่อที่จะทําน้ําเชื้อ 3. ตั้งไฟให้น้ํามันหมูร้อน 4. ใส่หอมแดงลงไปผัดให้หอม 5. ใส่เปลือกกุ้งลงไปผัดให้สุก 6. ปรุงรสด้วยเกลือ 7. ใส่สมุนไพรได้แก่ตะไคร้ ใบมะกรูด รากผักชีตามลงไป 8. เติมน้ําสะอาด 9. ต้มประมาณ 1 ชั่วโมง 10. หลังจากนั้นกรองทุกอย่างออก **วัตถุดิบสําหรับมันกุ้งผัด:** - น้ํามันหมู 15 กรัม - ตะไคร้หั่นฝอย 10 กรัม - ใบมะกรูดฉีกเป็นชิ้นเล็ก ๆ 5 กรัม - เกลือ 5 กรัม - มันกุ้ง 150 กรัม **วิธีทํามันกุ้งผัด:** 1. นําน้ํามันหมูใส่กระทะตั้งไฟให้ร้อน 2. ใส่ตะไคร้ใบมะกรูด ผัดให้มีกลิ่นหอม 3. ใส่มันกุ้ง ปรุงรสด้วยเกลือ ผัดให้สุก 4. กรองสมุนไพรออก 5."

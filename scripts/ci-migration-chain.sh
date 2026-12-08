@@ -593,6 +593,7 @@ MIGRATION_GUS250=db/migrations/gus-250-pho-vietnamese-seeded-journey-beats.sql
 # scripts/check-live-ledger.py --live.
 MIGRATION_GUS251=db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql
 MIGRATION_GUS252=db/migrations/gus-252-chongqing-locator-and-citation-text-reader-text.sql
+MIGRATION_GUS253=db/migrations/gus-253-chongqing-verbatim-source-locators.sql
 
 # 0073 CREATES THE BUNDLE LEDGER: `public.gus_bundles_applied`, the
 # audit trail of the DISH DEPTH BUNDLES that scripts/gustale-import
@@ -1608,6 +1609,38 @@ if ! grep -qE 'GUS252_READER_TEXT_PROOFS: [1-9][0-9]* passed' /tmp/mgus252.log; 
   exit 1
 fi
 grep -E 'GUS252_READER_TEXT_PROOFS' /tmp/mgus252.log | tail -1 || true
+
+# gus-253 rewrites the `source_locator` of eleven Chongqing culture
+# items and venues from a DESCRIPTION of a passage ("the passage
+# beginning 抗战时期，国府西迁……") into the PASSAGE itself.
+#
+# It runs HERE, immediately after gus-252, because it is the same
+# subject -- the Chongqing reader-facing columns -- and because the
+# fixture that gives it something to rewrite is applied just above, for
+# it.
+#
+# THE FIXTURE IS WHAT MAKES THIS STEP MEANINGFUL.
+#
+# The CI database is a FIXTURE of 25 dishes, and 'chongqing-hot-pot'
+# is not among them. Without the fixture the migration would find no
+# rows, report "rewrote 0 locator(s)", and pass -- while the rewrite,
+# which is the entire point of the migration, went untested.
+echo "--- the Chongqing verbatim source locators"
+run_pg -f - < packages/db/seed-chongqing-locators.sql >/dev/null 2>&1 || { echo "FAILED: seed-chongqing-locators"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+run_pg -f - < "$MIGRATION_GUS253" >/tmp/mgus253.log 2>&1 || { echo "FAILED: gus-253"; grep -E 'ERROR|NOTICE' /tmp/mgus253.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# The rewrite is the entire point of the migration, so the count of
+# rewritten rows is asserted to be EXACTLY eleven. A "0 row(s)" rewrite
+# would mean the fixture did not land -- and the migration would have
+# passed on an untouched database.
+if ! grep -qE 'gus-253: rewrote 11 locator\(s\)' /tmp/mgus253.log; then
+  echo "FAILED: the gus-253 rewrite did not touch the eleven keyed rows; the fixture did not land." >&2
+  grep -E 'gus-253' /tmp/mgus253.log >&2 || true
+  exit 1
+fi
+grep -E 'gus-253' /tmp/mgus253.log | tail -1 || true
 
 echo "--- the reader-text leak gate"
 # The reader-text guard (scripts/lib/bundle_reader_text.py) is wired

@@ -78,7 +78,27 @@ def sha256_of(path: str) -> str:
 # Naming it here makes the exclusion DELIBERATE. A bundle that was
 # merely forgotten would be caught by PROOF 2b, which requires every
 # bound-but-unpublished bundle to be named in this list.
-NOT_PUBLISHED_BUNDLES = frozenset({"shakshuka.depth.yaml"})
+#
+# The Phase D Batch 2 bundles -- tom yum and chongqing hot pot -- are
+# here for the same reason, and for a sharper one. They are bound
+# because the importer refuses a bundle whose bytes are not bound, and
+# they are NOT published because the apply that carries their practice
+# notes has not happened yet. Their practice notes are the WHOLE POINT
+# of the batch, so the 0-delta guarantee cannot apply to them: the
+# guarantee protects a bundle that is ALREADY LIVE from gaining rows
+# after its review, and these two are being authored for their first
+# live apply.
+#
+# The moment @gustale_bot applies them to live, this list must lose
+# them -- a bundle that is published and still listed here would be
+# EXEMPT from the guarantee it no longer needs.
+NOT_PUBLISHED_BUNDLES = frozenset(
+    {
+        "shakshuka.depth.yaml",
+        "tom-yum.depth.yaml",
+        "chongqing-hot-pot.depth.yaml",
+    }
+)
 
 
 def declared_digests() -> set[str]:
@@ -93,10 +113,28 @@ def declared_digests() -> set[str]:
     A published bundle whose digest is in this set has been approved for
     live in exactly these bytes.
     """
+    return {digest for digest, _ in declared_blocks().items()}
+
+
+def declared_blocks() -> dict[str, set[str]]:
+    """
+    EVERY bound bundle digest, and the TABLES its binding declares.
+
+    A binding is `bundle:<sha256> <table> <delta>`, and a bundle may
+    declare a table once -- so the tables of a digest are the set of
+    the second fields of its lines.
+
+    This is what lets the 0-delta guarantee say WHAT a published
+    bundle was allowed to change, rather than only WHETHER it changed
+    something. A bundle whose notes were reviewed and declared carries
+    `dish_practice_notes` in its binding; a bundle whose notes were
+    added after its review does not, and that is the shape the
+    guarantee has to catch.
+    """
     path = os.path.join(REPO, "scripts", "live-declared-changes.txt")
-    digests: set[str] = set()
+    out: dict[str, set[str]] = {}
     if not os.path.exists(path):
-        return digests
+        return out
     with open(path, encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
@@ -110,8 +148,8 @@ def declared_digests() -> set[str]:
                 continue
             digest = token[len("bundle:") :]
             if len(digest) == 64:
-                digests.add(digest)
-    return digests
+                out.setdefault(digest, set()).add(parts[1] if len(parts) > 1 else "")
+    return out
 
 
 def main() -> int:
@@ -195,6 +233,34 @@ def main() -> int:
             # 0-delta guarantee does not apply to it. It is reported
             # rather than quietly skipped, so the reader can see that
             # it was considered and why it was excluded.
+            #
+            # BUT A BUNDLE THAT CARRIES PRACTICE NOTES IS A DIFFERENT
+            # CASE. A bundle with no notes and no declaration is a
+            # bundle that has simply not been published yet, and there
+            # is nothing to check.
+            #
+            # A bundle WITH notes and no declaration is a bundle whose
+            # notes nobody reviewed -- and if this proof skipped it, the
+            # notes would ship without ever passing the check that
+            # says a published bundle's notes are declared. So the
+            # check FAILS here: a note-bearing bundle must be bound.
+            #
+            # The bundle's own bytes change the moment a note is
+            # added, so the binding must be re-issued against the new
+            # bytes -- which is what the declarations file records.
+            if data.get("practice_notes"):
+                check(
+                    False,
+                    f"{name} carries practice notes, so its live binding must exist",
+                    (
+                        f"the bundle's current digest {digest[:12]}... is not a "
+                        f"`bundle:<sha256>` binding in scripts/live-declared-changes.txt, "
+                        f"so its {len(data['practice_notes'])} practice note(s) would "
+                        f"ship without being declared. Add the binding, or drop the "
+                        f"notes."
+                    ),
+                )
+                continue
             print(f"  --   {name} has no live declaration (never applied to live)")
             continue
 
@@ -235,10 +301,48 @@ def main() -> int:
             continue
 
         notes = data.get("practice_notes")
+        if not notes:
+            check(
+                True,
+                f"{name} still declares NO practice note",
+            )
+            continue
+
+        # A PUBLISHED BUNDLE MAY CARRY PRACTICE NOTES -- PROVIDED ITS
+        # BINDING DECLARES THEM.
+        #
+        # The original form of this proof was "a published bundle
+        # declares no practice note at all". That was correct when
+        # Phase D was NEW and no published bundle had notes, and it
+        # became wrong the moment the first Phase D bundle was
+        # published.
+        #
+        # The pattern is now established and visible in live's ledger:
+        # a bundle's notes live in the bundle's own file, so publishing
+        # them changes the bundle's bytes, and the bundle's BINDING is
+        # re-issued against the new bytes. Live's ledger holds both --
+        # the original depth-only digest, and the notes-bearing digest
+        # that supersedes it.
+        #
+        # So the guarantee is no longer "a published bundle has no
+        # notes" -- it is "a published bundle's notes are the ones its
+        # REVIEW covered". And the review is the binding: the
+        # declaration names the digest AND the tables it was allowed
+        # to change, and a bundle that gains practice notes WITHOUT
+        # its binding declaring `dish_practice_notes` is a bundle
+        # whose rows were added after the review -- which is exactly
+        # the defect this proof exists to catch.
+        #
+        # So the check has teeth in both directions: a bundle whose
+        # notes are declared passes, and a bundle whose notes are NOT
+        # declared fails.
+        bound_tables = declared_blocks().get(digest, set())
         check(
-            notes is None or notes == [],
-            f"{name} still declares NO practice note",
-            f"found {notes!r}",
+            "dish_practice_notes" in bound_tables,
+            f"{name}'s practice notes are declared by its live binding",
+            f"the binding for {digest[:12]}... declares "
+            f"{sorted(bound_tables) or 'no table at all'}; "
+            f"`dish_practice_notes` is not among them",
         )
 
     # PROOF 4: the declared digests still correspond to files on disk.

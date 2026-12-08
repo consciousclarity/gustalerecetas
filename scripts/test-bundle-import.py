@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.join(REPO, "scripts", "lib"))
 BUNDLE = os.path.join(REPO, "docs", "bundles", "chongqing-hot-pot.depth.yaml")
 CONTAINER = "gustale-test-postgres"
 DB = os.environ.get("GUSTALE_IMPORT_TEST_DB", "gustale_import_test")
+PREPILOT_DECLARATIONS = os.path.join("/tmp", "prepilot-declared-changes.txt")
 
 _failures: list[str] = []
 _checks = 0
@@ -65,17 +66,86 @@ def psql(sql: str, db: str = DB) -> str:
 
 
 def import_bundle(path: str, *args: str, db: str = DB) -> subprocess.CompletedProcess:
-    """Run the importer against the test database."""
+    """Run the importer against the test database.
+
+    The importer is pointed at THIS SUITE'S OWN declaration file (see
+    `write_prepilot_declarations`), not at the checked-in
+    `scripts/live-declared-changes.txt`. The reason is that the two
+    describe DIFFERENT shapes:
+
+      - the checked-in file is the LIVE approval, and it is measured
+        against a fresh copy of live, where the depth rows and the
+        sources are already there -- so every table except
+        `dish_practice_notes` is `+0 +0 +0`;
+
+      - these proofs run against the PRE-PILOT state, where the culture
+        items, the venues, their translations and the practice notes
+        are all ABSENT -- so the bundle's FIRST application inserts
+        them.
+
+    A binding describes one shape. The importer reads the binding out
+    of whichever file it is pointed at, and the override it honours is
+    refused on live, so the live gate's file can never be moved by a
+    test.
+    """
     env = dict(os.environ)
     env["PGHOST"] = "127.0.0.1"
     env["PGPORT"] = "5434"
     env["PGUSER"] = "postgres"
     env["PGPASSWORD"] = "postgres"
     env["PGDATABASE"] = db
+    env["GUSTALE_DECLARATION_FILE"] = PREPILOT_DECLARATIONS
     return subprocess.run(
         [sys.executable, os.path.join(REPO, "scripts", "gustale-import"), path, *args],
         capture_output=True, text=True, env=env, timeout=300,
     )
+
+
+def write_prepilot_declarations() -> str:
+    """Write this suite's own declaration file, shaped for the pre-pilot state.
+
+    The counts are the ones a plan against the pre-pilot state
+    produces, and they are the SAME numbers the live apply measures on
+    the tables the live apply touches. The two shapes differ only in
+    the tables the live apply does not touch at all -- and a table the
+    bundle does not touch is never compared (the importer's own rule),
+    so the live approval in `scripts/live-declared-changes.txt` can
+    stay at `+0 +0 +0` for them.
+
+    This file is written to /tmp, never to the repository: the
+    checked-in file is the live gate's, and a test that could write to
+    it would be a test that could change the gate.
+    """
+    import hashlib
+
+    digest = hashlib.sha256(open(BUNDLE, "rb").read()).hexdigest()
+    lines = [
+        "# The pre-pilot declaration this suite binds against.",
+        "#",
+        "# It is the bundle's FIRST application: the counts a plan against",
+        "# a database that does NOT hold the bundle's rows yet produces.",
+        "# The live approval -- and its shape, measured against live --",
+        "# lives in scripts/live-declared-changes.txt.",
+        "",
+    ]
+    for table, count in (
+        ("dish_culture_items", 7),
+        ("dish_culture_item_translations", 7),
+        ("dish_venues", 4),
+        ("dish_venue_translations", 4),
+        ("dish_lineages", 0),
+        ("dish_ingredients", 0),
+        ("dish_dish_ingredient_categories", 0),
+        ("dish_journey_beats", 0),
+        ("dish_journey_movements", 0),
+        ("sources", 6),
+        ("dish_practice_notes", 32),
+    ):
+        lines.append(f"bundle:{digest} {table} +{count} +0 +0")
+    path = os.path.join("/tmp", "prepilot-declared-changes.txt")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+    return path
 
 
 def fingerprint() -> str:
@@ -149,6 +219,15 @@ def reset_to_prepilot() -> None:
     The pilot's rows are removed and the dish row is left in place, so
     the proofs start from a known state each time.
 
+    The PRACTICE NOTES are removed too.  Phase D added them to this
+    bundle, and they are the bundle's own rows just as much as the
+    culture items are: a database in the pre-pilot state does not hold
+    them, so the bundle's first application INSERTS them.  Without
+    this delete the reset left the notes behind, the plan saw zero
+    inserts, and the importer refused the bundle for inserting fewer
+    rows than its binding declared -- which is the importer working
+    correctly on a database that was not in the state it claimed.
+
     The `edit_history` rows are removed too.  A bundle apply writes one
     history row per apply, and the proofs assert there is exactly ONE --
     so without this, the suite passed on a fresh database and FAILED on
@@ -173,6 +252,8 @@ def reset_to_prepilot() -> None:
       WHERE dish_id IN (SELECT id FROM public.dishes WHERE slug = 'chongqing-hot-pot');
     DELETE FROM public.dish_venues
       WHERE dish_id IN (SELECT id FROM public.dishes WHERE slug = 'chongqing-hot-pot');
+    DELETE FROM public.dish_practice_notes
+      WHERE dish_id IN (SELECT id FROM public.dishes WHERE slug = 'chongqing-hot-pot');
     DELETE FROM public.edit_history
       WHERE target_type = 'dish'
         AND target_id IN (SELECT id FROM public.dishes WHERE slug = 'chongqing-hot-pot');
@@ -193,6 +274,7 @@ def main() -> int:
 
     # ── proof 1: the pre-pilot state ────────────────────────────────
     print("--- proof 1: the pre-pilot state produces the full diff")
+    write_prepilot_declarations()
     reset_to_prepilot()
     before_counts = row_counts()
     before_fp = fingerprint()
