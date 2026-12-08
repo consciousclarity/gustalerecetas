@@ -445,10 +445,10 @@ practice_notes:
   - key: p-chongqing-what-makes-it-hot-pot
     kind: at_the_table
     sequence: 4
-    label: "What makes it hot pot"
-    instruction_text: "Hot pot is fire, a pot, and people eating around it — the curator of the museum is explicit that the first two alone do not make the dish."
+    label: "The two stacked benches"
+    instruction_text: "The earliest hot pot was eaten from two benches stacked one on the other: the tables of the day had no hole in the middle and the pot stood on a stove, so reaching in to lift food out was awkward, and a woman in a high-slit qipao would tear it. A second low bench was laid on the first, which was both easier and better looking."
     source: s04-chinanews-nieganru
-    locator: "火锅，有火有锅，还要有人围着火锅吃东西，这才叫火锅。光有前两者，并不能完全称之为火锅。”"
+    locator: "重庆最早的火锅桌中间并没有挖洞，锅是在一个炉灶上架起的，夹菜很不容易。再加上解放初期重庆女子爱穿旗袍，而旗袍普遍开衩较高，如果只用一张长凳，女子手抬起夹菜的时候开衩处很容易拉扯开线。为此，人们就在矮长凳子上再叠加一个矮长凳，这样既方便又美观。"
   - key: p-chongqing-the-taste-in-three-words
     kind: sensory
     sequence: 1

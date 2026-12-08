@@ -43,10 +43,24 @@ const WIDTHS = [
   { width: 390, height: 1100 },
 ];
 
+const TOOLBAR_SELECTOR = "astro-dev-toolbar, astro-dev-overlay";
+
+/**
+ * Blank the toolbar's shadow root, then remove the element.
+ *
+ * The toolbar is a custom element with `display: contents` whose
+ * visible bar lives in its SHADOW DOM. So a `display: none` rule on
+ * the host does NOT hide it -- the shadow's own children carry their
+ * own display values and keep painting. Blank the shadow first, then
+ * remove the element.
+ */
 const STRIP_TOOLBAR = () => {
-  for (const el of document.querySelectorAll(
-    "astro-dev-toolbar, astro-dev-overlay",
-  )) {
+  for (const el of document.querySelectorAll(TOOLBAR_SELECTOR)) {
+    if (el.shadowRoot) {
+      for (const node of el.shadowRoot.querySelectorAll("*")) {
+        node.style.setProperty("display", "none", "important");
+      }
+    }
     el.remove();
   }
 };
@@ -203,10 +217,34 @@ for (const dish of DISHES) {
       );
     }
 
-    // Strip the toolbar, then capture.
-    await page.evaluate(STRIP_TOOLBAR);
-    await page.waitForTimeout(500);
-    await page.evaluate(STRIP_TOOLBAR);
+    // Strip the toolbar, then WAIT FOR IT TO STAY STRIPPED, then
+    // capture. Astro's dev client mounts its toolbar asynchronously, so
+    // a single removal can be undone a frame later -- and the toolbar
+    // is `position: fixed` at the bottom of the viewport, which is
+    // exactly where the capture is looking.
+    let quiet = 0;
+    for (let i = 0; i < 15 && quiet < 5; i += 1) {
+      const count = await page.evaluate(() => {
+        for (const el of document.querySelectorAll(
+          "astro-dev-toolbar, astro-dev-overlay",
+        )) {
+          if (el.shadowRoot) {
+            for (const node of el.shadowRoot.querySelectorAll("*")) {
+              node.style.setProperty("display", "none", "important");
+            }
+          }
+          el.remove();
+        }
+        return document.querySelectorAll(
+          "astro-dev-toolbar, astro-dev-overlay",
+        ).length;
+      });
+      quiet = count === 0 ? quiet + 1 : 0;
+      await page.waitForTimeout(120);
+    }
+    if (quiet < 5) {
+      fail(`${label}: the dev toolbar would not stay out of the frame`);
+    }
 
     const file = path.join(OUT, `${label}.png`);
     await page.screenshot({ path: file });

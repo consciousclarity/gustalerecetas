@@ -228,6 +228,55 @@ async function main() {
       }
     }
 
+    // SCROLL TO THE STUDY BEFORE THE CAPTURE, and take the dev
+    // toolbar out of the DOM.
+    //
+    // The capture is a viewport capture, and the study sits at the
+    // very bottom of the practice section -- some seven thousand
+    // pixels down the document. Without the scroll the file named
+    // `*-study-1280.png` is a picture of the OVERVIEW hero, which is
+    // a picture of the dish and not of the study.
+    //
+    // The toolbar is a custom element with `display: contents` whose
+    // visible bar lives in its SHADOW DOM, so a `display: none` rule
+    // on the host does not hide it: the shadow's own children carry
+    // their own display values and keep painting. So the shadow is
+    // blanked first, then the element is removed, and the removal is
+    // repeated until it STAYS removed -- Astro's dev client mounts
+    // the toolbar asynchronously, so one removal can be undone a
+    // frame later.
+    await p.evaluate(() => {
+      const steps = document.querySelector(".field-guide-study__steps");
+      if (steps) {
+        steps.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    });
+    await p.waitForTimeout(500);
+
+    let quiet = 0;
+    for (let i = 0; i < 15 && quiet < 5; i += 1) {
+      const count = await p.evaluate(() => {
+        for (const el of document.querySelectorAll(
+          "astro-dev-toolbar, astro-dev-overlay",
+        )) {
+          if (el.shadowRoot) {
+            for (const node of el.shadowRoot.querySelectorAll("*")) {
+              node.style.setProperty("display", "none", "important");
+            }
+          }
+          el.remove();
+        }
+        return document.querySelectorAll(
+          "astro-dev-toolbar, astro-dev-overlay",
+        ).length;
+      });
+      quiet = count === 0 ? quiet + 1 : 0;
+      await p.waitForTimeout(120);
+    }
+    if (quiet < 5) {
+      check(false, `${study.label}: the dev toolbar stayed in the frame`);
+    }
+
     await p.screenshot({
       path: `${OUT}/${study.slug}-study-1280.png`,
       fullPage: false,

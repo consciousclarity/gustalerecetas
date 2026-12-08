@@ -187,6 +187,27 @@ a66bf7aeae756e6bf5e26bc4335b7a328474830c2cf8cd9d0536f01ea9ca372c  dish_journey_b
 fd63fe340ae82853bad96f60f34197df2aac555b5f0409dbeaefd66ea1d3f6cf  dish_journey_beats +0
 fd63fe340ae82853bad96f60f34197df2aac555b5f0409dbeaefd66ea1d3f6cf  sources +0
 
+# ── gus-253: the Chongqing verbatim source locators ─────────────────────
+#
+# `db/migrations/gus-253-chongqing-verbatim-source-locators.sql`.
+#
+# The eleven Chongqing culture items and venues carried a DESCRIPTION of
+# their passage where the reader deserves the passage itself. The
+# `source_locator` is part of the natural key of both tables, so a bundle
+# whose locator differs from the live row's is a DELETE plus an INSERT --
+# and the importer refuses deletes absolutely. This migration rewrites the
+# eleven locators IN PLACE instead.
+#
+# The counts are MEASURED, not guessed: the migration was applied to a copy
+# of live on the dedicated test Postgres, and the counts were read before
+# and after. Both tables hold the SAME number of rows -- eleven locators
+# were rewritten, and no row was added or removed.
+#
+# It is a SQL declaration, not a bundle one, so it sits in this block --
+# the SQL declarations come first in this file, in file order.
+6fbe609ff05f01b81ae91c33163e322be825bfa9e8e733c2113b648ab11df2a6  dish_culture_items +0
+6fbe609ff05f01b81ae91c33163e322be825bfa9e8e733c2113b648ab11df2a6  dish_venues +0
+
 # ── 0075_dish_practice_notes.sql ─────────────────────────────────────────
 #
 # The Phase D table: the dish's preparations, its sensory portrait, its
@@ -246,7 +267,10 @@ bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_cu
 bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_culture_item_translations +7
 bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_venues +4
 bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_venue_translations +4
-# -- written by scripts/hermes/batch2-declare.py
+# -- the phase D batch 2 binding: tom yum and chongqing hot pot.
+#
+# Measured with the importer's own build_plan against a fresh copy of
+# live, with gus-253 applied first.
 #
 # The chongqing-hot-pot bundle, SECOND EDITION: the depth bundle that
 # was applied in November, plus its Phase D practice notes.
@@ -286,17 +310,17 @@ bundle:fce71efea52dda7c6bfc7fdcc4087bbea2d88b6ef506a523aa11c815ce3fce48  dish_ve
 # each source's own capture under
 # docs/research-pilot-phase5/chongqing-hot-pot-captures/.
 
-bundle:dd79d22b5437ac4096a2eafc4d6097f08a20ab41d1dd5dc0c59dc4ef56bdd7ea dish_culture_items +0 +0 +0
-bundle:dd79d22b5437ac4096a2eafc4d6097f08a20ab41d1dd5dc0c59dc4ef56bdd7ea dish_culture_item_translations +0 +0 +0
-bundle:dd79d22b5437ac4096a2eafc4d6097f08a20ab41d1dd5dc0c59dc4ef56bdd7ea dish_venues +0 +0 +0
-bundle:dd79d22b5437ac4096a2eafc4d6097f08a20ab41d1dd5dc0c59dc4ef56bdd7ea dish_venue_translations +0 +0 +0
-bundle:dd79d22b5437ac4096a2eafc4d6097f08a20ab41d1dd5dc0c59dc4ef56bdd7ea dish_lineages +0 +0 +0
-bundle:dd79d22b5437ac4096a2eafc4d6097f08a20ab41d1dd5dc0c59dc4ef56bdd7ea dish_ingredients +0 +0 +0
-bundle:dd79d22b5437ac4096a2eafc4d6097f08a20ab41d1dd5dc0c59dc4ef56bdd7ea dish_dish_ingredient_categories +0 +0 +0
-bundle:dd79d22b5437ac4096a2eafc4d6097f08a20ab41d1dd5dc0c59dc4ef56bdd7ea dish_journey_beats +0 +0 +0
-bundle:dd79d22b5437ac4096a2eafc4d6097f08a20ab41d1dd5dc0c59dc4ef56bdd7ea dish_journey_movements +0 +0 +0
-bundle:dd79d22b5437ac4096a2eafc4d6097f08a20ab41d1dd5dc0c59dc4ef56bdd7ea sources +0 +0 +0
-bundle:dd79d22b5437ac4096a2eafc4d6097f08a20ab41d1dd5dc0c59dc4ef56bdd7ea dish_practice_notes +32 +0 +0
+bundle:ee9f173d76d2f72da6b40fb24c1d507c455ce466cc259c45a8a7170c318556c8 dish_culture_items +0 +0 +0
+bundle:ee9f173d76d2f72da6b40fb24c1d507c455ce466cc259c45a8a7170c318556c8 dish_culture_item_translations +0 +0 +0
+bundle:ee9f173d76d2f72da6b40fb24c1d507c455ce466cc259c45a8a7170c318556c8 dish_venues +0 +0 +0
+bundle:ee9f173d76d2f72da6b40fb24c1d507c455ce466cc259c45a8a7170c318556c8 dish_venue_translations +0 +0 +0
+bundle:ee9f173d76d2f72da6b40fb24c1d507c455ce466cc259c45a8a7170c318556c8 dish_lineages +0 +0 +0
+bundle:ee9f173d76d2f72da6b40fb24c1d507c455ce466cc259c45a8a7170c318556c8 dish_ingredients +0 +0 +0
+bundle:ee9f173d76d2f72da6b40fb24c1d507c455ce466cc259c45a8a7170c318556c8 dish_dish_ingredient_categories +0 +0 +0
+bundle:ee9f173d76d2f72da6b40fb24c1d507c455ce466cc259c45a8a7170c318556c8 dish_journey_beats +0 +0 +0
+bundle:ee9f173d76d2f72da6b40fb24c1d507c455ce466cc259c45a8a7170c318556c8 dish_journey_movements +0 +0 +0
+bundle:ee9f173d76d2f72da6b40fb24c1d507c455ce466cc259c45a8a7170c318556c8 sources +0 +0 +0
+bundle:ee9f173d76d2f72da6b40fb24c1d507c455ce466cc259c45a8a7170c318556c8 dish_practice_notes +32 +0 +0
 
 bundle:cb3ae075772f9420d595fa6e6f40858dd7311a0682cb3a87618007720cfadc5a dish_culture_items +0 +0 +0
 bundle:cb3ae075772f9420d595fa6e6f40858dd7311a0682cb3a87618007720cfadc5a dish_venues +0 +0 +0
@@ -409,7 +433,10 @@ bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 dish_dis
 bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 dish_journey_beats +4 +0 +0
 bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 dish_journey_movements +2 +0 +0
 bundle:d5a9873c12d75513e8ff533a6a074c54f5a647fc470d52c3c44f5f88508f5cd3 sources +11 +0 +0
-# -- written by scripts/hermes/batch2-declare.py
+# -- the phase D batch 2 binding: tom yum and chongqing hot pot.
+#
+# Measured with the importer's own build_plan against a fresh copy of
+# live, with gus-253 applied first.
 #
 # The tom yum bundle, SECOND EDITION: the depth bundle that was
 # applied in December, plus its Phase D practice notes.

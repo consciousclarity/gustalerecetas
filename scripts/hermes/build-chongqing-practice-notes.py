@@ -35,7 +35,13 @@ _spec = importlib.util.spec_from_file_location(
 gate = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gate)
 
-CANDS = "/home/alex/.hermes/cache/scratch/chq_candidates.json"
+# The candidates this generator borrows a locator from. They live
+# NEXT TO THE CAPTURES they are cut from, so the generator is
+# self-contained: no path outside the repository, and no
+# uncommitted scratch file behind it.
+CANDS = os.path.join(
+    WT, "docs", "research-pilot-phase5", "chongqing-hot-pot-captures", "candidates.json"
+)
 CAPTURES = os.path.join(
     WT, "docs/research-pilot-phase5/chongqing-hot-pot-captures"
 )
@@ -266,15 +272,37 @@ NOTES = [
         ),
     },
     {
-        "cid": "D06",
+        # The "fire, a pot, and people eating around it" line WAS here, and
+        # it DUPLICATED the note above: both carried the same curator's
+        # words, and this one's locator was a SUBSET of that one's. So the
+        # text changed.
+        #
+        # What replaced it is a DIFFERENT practice from the SAME source,
+        # and one no note used: the earliest hot pot was eaten from two
+        # benches stacked one on the other. The curator confirmed it --
+        # the earliest tables had no hole in the middle, the pot stood on
+        # a stove, so reaching in to pick out food was awkward, and a
+        # woman in a high-slit qipao would tear it. So a second low bench
+        # was laid on the first.
+        #
+        # THE KEY IS DELIBERATELY UNCHANGED. The note's id is DERIVED
+        # from its key (`BundlePracticeNote.derived_id`), so a new key is
+        # a new id -- which the importer would see as a DELETE plus an
+        # INSERT, and it refuses deletes absolutely. The key is internal:
+        # the API never selects it, and it is not reader-facing. So the
+        # key stays, the text changes, and the importer sees an UPDATE.
+        "cid": "D02",
         "key": "p-chongqing-what-makes-it-hot-pot",
         "kind": "at_the_table",
         "sequence": 4,
-        "label": "What makes it hot pot",
+        "label": "The two stacked benches",
         "instruction_text": (
-            "Hot pot is fire, a pot, and people eating around it — the curator "
-            "of the museum is explicit that the first two alone do not make "
-            "the dish."
+            "The earliest hot pot was eaten from two benches stacked one on "
+            "the other: the tables of the day had no hole in the middle and "
+            "the pot stood on a stove, so reaching in to lift food out was "
+            "awkward, and a woman in a high-slit qipao would tear it. A "
+            "second low bench was laid on the first, which was both easier "
+            "and better looking."
         ),
     },
     # ── SENSORY ───────────────────────────────────────────────────────
