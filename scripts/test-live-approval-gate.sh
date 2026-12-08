@@ -400,6 +400,114 @@ else
   echo "$OUT" | sed 's/^/      /'
 fi
 
+# ── 9. a FORK PR: the head is NOT in the checkout ─────────────────────
+# THE REPORTED BUG, REPRODUCED FOR REAL.
+#
+# The gate used to compute the changed files with
+#
+#     git diff --name-only "$BASE_SHA" "$HEAD_SHA" || true
+#
+# This gate runs from the BASE branch (pull_request_target), so the
+# checkout holds the BASE repository's history. A pull request from a
+# FORK has its head commit in the FORK's repository -- the base
+# checkout does not have it -- so `git diff` FAILS. `|| true` turned
+# that failure into an EMPTY diff, the empty diff into "this PR
+# touches nothing live", and the gate PASSED a fork PR that changed
+# db/migrations/ and had never been looked at.
+#
+# The fix fetches refs/pull/<n>/head first. This test builds that
+# situation for real: the head commit exists ONLY in the remote, under
+# refs/pull/1234/head, and is absent from the checkout.
+FORK_BARE="$TMP/fork.git"
+FORK_WORK="$TMP/fork-work"
+git init -q --bare "$FORK_BARE"
+git clone -q "$REPO" "$FORK_WORK" 2>/dev/null
+cd "$FORK_WORK"
+# The clone does not inherit the fixture repo's local identity, and
+# this host's global identity has an EMPTY name -- so without this the
+# commit fails and the test would silently test nothing.
+git config user.email t@t.t
+git config user.name t
+git checkout -q "$BASE" 2>/dev/null || true
+mkdir -p db/migrations
+echo "-- fork change" > db/migrations/0099_fork.sql
+git add -A
+git commit -qm "fork: a migration"
+FORK_HEAD=$(git rev-parse HEAD)
+git push -q "$FORK_BARE" "HEAD:refs/pull/1234/head" 2>/dev/null
+
+cd "$REPO"
+git remote add origin "$FORK_BARE" 2>/dev/null || true
+OUT=$(TIMELINE_JSON="" GITHUB_REPOSITORY="consciousclarity/gustale.com" \
+      bash "$GATE" 1234 "$BASE" "$FORK_HEAD" 2>&1; echo "EXIT=$?")
+if echo "$OUT" | grep -q "EXIT=1" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=missing_label"; then
+  ok "a fork PR whose head is only in refs/pull/N/head is judged, not waved through"
+else
+  bad "a fork PR whose head is only in refs/pull/N/head is judged, not waved through"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+# And with the owner's label, that same fork PR is approved -- which
+# proves the fetch produced a REAL diff of the fork's own commit, and
+# not an empty one.
+OUT=$(TIMELINE_JSON="$OWNER_APPLIED" GITHUB_REPOSITORY="consciousclarity/gustale.com" \
+      bash "$GATE" 1234 "$BASE" "$FORK_HEAD" 2>&1; echo "EXIT=$?")
+if echo "$OUT" | grep -q "EXIT=0" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=approved"; then
+  ok "a fork PR with the owner's label passes (the diff is the fork's real diff)"
+else
+  bad "a fork PR with the owner's label passes (the diff is the fork's real diff)"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+# ── 10. a head that CANNOT be resolved fails the gate CLOSED ─────────
+# The head is unknown: it is in no checkout and in no pull ref. The
+# gate cannot see what the PR changes, so it must not clear it.
+NOHEAD_REPO="$TMP/nohead-repo"
+mkdir -p "$NOHEAD_REPO/db/migrations"
+cd "$NOHEAD_REPO"
+git init -q .
+git config user.email t@t.t
+git config user.name t
+echo "-- base" > db/migrations/0001.sql
+git add -A
+git commit -qm base
+NOHEAD_BASE=$(git rev-parse HEAD)
+OUT=$(TIMELINE_JSON="$OWNER_APPLIED" GITHUB_REPOSITORY="consciousclarity/gustale.com" \
+      bash "$GATE" 999 "$NOHEAD_BASE" "0000000000000000000000000000000000000000" 2>&1; echo "EXIT=$?")
+if echo "$OUT" | grep -q "EXIT=1" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=missing_head"; then
+  ok "a PR whose head cannot be resolved FAILS the gate (it is not 'nothing to approve')"
+else
+  bad "a PR whose head cannot be resolved FAILS the gate (it is not 'nothing to approve')"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+# ── 11. a diff that ERRORS also fails the gate CLOSED ────────────────
+# The head is there but the BASE is not, so the diff cannot be
+# computed. `|| true` used to turn that into an empty diff and a
+# pass. It must not.
+OUT=$(TIMELINE_JSON="$OWNER_APPLIED" GITHUB_REPOSITORY="consciousclarity/gustale.com" \
+      bash "$GATE" 999 "0000000000000000000000000000000000000000" "$NOHEAD_BASE" 2>&1; echo "EXIT=$?")
+if echo "$OUT" | grep -q "EXIT=1" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=diff_failed"; then
+  ok "a PR whose diff cannot be computed FAILS the gate"
+else
+  bad "a PR whose diff cannot be computed FAILS the gate"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+# ── 12. an AUTOMATION account's approval is not an approval ───────────
+# The gate must be able to tell the OWNER from a MACHINE. The agent's
+# own GitHub work runs as an App, and an App's label application is
+# attributed to the App -- so this is the case the separation exists
+# for: a bot's label must never unlock a live migration.
+BOT_APPLIED='[{"event":"labeled","label":{"name":"approved-live"},"actor":{"login":"gustale-bot[bot]"}}]'
+OUT=$(run_gate "$BOT_APPLIED" "db/migrations/0042_x.sql")
+if echo "$OUT" | grep -q "EXIT=1" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=wrong_actor"; then
+  ok "a label applied by the App (a bot) does not unlock a live migration"
+else
+  bad "a label applied by the App (a bot) does not unlock a live migration"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
 echo ""
 echo "=== the live-approval gate: $PASS passed, $FAIL failed ==="
 [ "$FAIL" -eq 0 ] || exit 1
