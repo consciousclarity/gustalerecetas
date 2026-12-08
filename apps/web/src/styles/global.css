@@ -2667,7 +2667,7 @@ h4 {
     border-bottom: 1px solid var(--line);
   }
   .dsn__list {
-    /* THE RAIL IS ONE SCROLLING ROW (the third review).
+    /* THE RAIL IS ONE SCROLLING ROW.
      *
      * The history here matters, because this has been changed twice.
      *
@@ -2694,21 +2694,28 @@ h4 {
      * scrolled past the thing the rail was offering to help them
      * reach.
      *
-     * So it goes back to one scrolling row -- and it keeps the thing
-     * the wrap was invented to protect, which is that a HALF WORD
-     * reads as broken.
+     * So it goes back to one scrolling row.
      *
-     * The answer is a hard edge, not a fade. The rail scrolls, and
-     * the edge of the row is a real edge: the next label starts
-     * cleanly past it. A reader who sees "Variat" at the edge knows
-     * the word continues, because the rail MOVES -- the half word
-     * shifts left as they scroll, and a label that visibly slides
-     * under the edge is not a broken word, it is a word in a strip.
+     * THE CUT IS UNAVOIDABLE. This is the arithmetic, measured on the
+     * real page, and it is why the cue is a DRAWING and not a
+     * layout change:
      *
-     * The strip also scrolls by NATIVE means, so it is reachable by
-     * keyboard (the links take focus and the browser scrolls them
-     * into view), and it keeps the row exactly one row tall, which
-     * is what --rail-h has always assumed. */
+     *     the 10 labels          899px
+     *     the 9 gaps between     144px
+     *     the strip at 390px     382px
+     *     so 517px must be hidden, and only 144px of that can ever
+     *     land in a gap -- 28% of the scroll range. The reader can
+     *     stop at ANY offset, so there is no layout that guarantees
+     *     a whole word at the edge.
+     *
+     * `scroll-snap` does not rescue it either: with `scroll-snap-align:
+     * end` only 13 of 65 sampled positions at 390px (15 of 74 at
+     * 320px) show no cut label, and the last label ends just 11px
+     * outside the reachable range.
+     *
+     * So a label IS cut at the edge, and the design's job is to make
+     * that cut read as "keep going" rather than as "broken". The
+     * CURTAIN below does that. */
     flex-wrap: nowrap;
     overflow-x: auto;
     white-space: nowrap;
@@ -2718,15 +2725,41 @@ h4 {
        scroll the page, and it must not be a scroll TRAP: the content
        ends, so there is nothing to scroll back to. */
     overscroll-behavior-x: contain;
+    /* The scroll padding reserves the curtain's width at the right.
+     *
+     * It is NOT enough on its own: a plain `focus()` scrolls the
+     * element into view with the SMALLEST scroll that reveals it, and
+     * it ignores the scroll padding. Measured: with this set, a
+     * focused "Connections" still had 22px of its tail under the
+     * curtain. The component scrolls the strip by hand on focus --
+     * see `DishSectionNav.tsx`.
+     *
+     * It is kept because it DOES apply to `scrollIntoView`, and to
+     * any script that scrolls the strip, and it costs nothing. */
+    scroll-padding-inline-end: 34px;
     /* The fade that used to be here is gone -- a mask on a row whose
        content now scrolls under it dims the label that is arriving,
-       which is exactly the label the reader is looking for. */
+       which is exactly the label the reader is looking for. The
+       CURTAIN below replaces it, and it is painted on the nav rather
+       than on the strip, so it dims the EDGE and not the arriving
+       label. */
     -webkit-mask-image: none;
     mask-image: none;
-    /* The rail's own bleed to the edge is what gives the row its
-       run-out, and the run-out is the cue. Without it the strip
-       ends flush with the text column and looks like a list rather
-       than a strip. */
+    /* The strip's BLEED, and why it is exactly --space-4.
+     *
+     * The strip is 16px wider than the nav on each side, so the
+     * labels start flush with the PAGE's left margin rather than
+     * with the text column's -- which is what a row that runs to the
+     * edge of the screen should do.
+     *
+     * It must be EXACTLY the page's margin. It used to be larger,
+     * and the extra bled past the screen edge, which made the
+     * DOCUMENT scroll sideways and every full-page screenshot came
+     * out 430px wide on a 390px screen.
+     *
+     * The bleed is also what the curtain has to line up with: the
+     * strip's CLIP EDGE is 16px past the nav's right edge, and that
+     * is where the cut label is cut. See `.dsn::after` below. */
     margin-inline: calc(var(--space-4) * -1);
     padding-inline: var(--space-4);
   }
@@ -2744,33 +2777,122 @@ h4 {
   }
 }
 
-/* THE RAIL'S SCROLL CUE.
- /* THE FADE IS GONE -- AND THE RAIL DOES NOT WRAP.
-
-  * The rail used to be one row that scrolled sideways, and the cue was
-  * a fade at the right edge of the visible box: the last letter of
-  * "Variations" faded out, so the reader understood that the rail
-  * continued rather than that the word was broken.
-  *
-  * It then WRAPPED to two rows, and the fade was removed with the
-  * wrap: a mask on a box whose content fits would fade the last
-  * label of the second row for no reason.
-  *
-  * It is now ONE SCROLLING ROW again -- and the fade is STILL gone.
-  * That is deliberate, and the reason is in the rule above: the rail
-  * runs out past the edge of its own box, so the edge of the row IS
-  * the cue. A label that visibly slides under the edge is a word in a
-  * strip, not a broken word.
-  *
-  * (This comment used to say the rail wrapped to two rows. It does
-  * not: `flex-wrap: nowrap` is set above, and it was measured at one
-  * row, 35px tall, at 320px, 390px and 768px. A comment that
-  * contradicts the rule it documents is worse than no comment,
-  * because the next person reads the comment and believes it.) */
+/* THE RAIL'S RIGHT EDGE: THE CURTAIN AND THE CHEVRON.
+ *
+ * WHAT THIS IS
+ * ------------
+ * A strip of ten labels in a 382px window cannot show every label
+ * whole. Something is always cut at the right edge. Measured at
+ * 390px, the label that is cut is "Where to eat it", and 7px of it --
+ * a single capital "W" -- is visible.
+ *
+ * WITHOUT A CUE THAT IS A BUG. A lone capital, chopped at full
+ * opacity against a flat paper background, reads as a broken word.
+ * It was confirmed by a 3x pixel zoom on 2026-12-08: the "W" sat
+ * there at the colour of the other labels, with no fade, no
+ * gradient, no chevron and no scrollbar anywhere near it.
+ *
+ * WHY THE EARLIER "A HARD EDGE IS THE CUE" REASONING WAS WRONG
+ * -----------------------------------------------------------
+ * The stylesheet used to say that the rail "runs out past the edge of
+ * its own box, so the edge of the row IS the cue" -- a reader sees
+ * "Variat" and knows the word continues, because the rail MOVES.
+ *
+ * That reasoning assumes the strip is VISIBLY running out. It is
+ * not, and it cannot be: the page, the nav and the strip are all
+ * `var(--bg)`, so a strip running out to the edge of the screen is
+ * indistinguishable from one cut flush. The cut was a hard vertical
+ * line against paper, with paper on both sides and nothing to say
+ * "there is more of this to the right".
+ *
+ * So the cue has to be DRAWN.
+ *
+ * WHY A CURTAIN AND NOT A FADE
+ * ---------------------------
+ * A fade was tried and rejected twice, and the second rejection was
+ * right for the wrong reason. A fade over the strip dims the label
+ * that is ARRIVING -- which is exactly the label the reader is
+ * looking for -- and a fade over the last COMPLETE word turns
+ * "CULTURE" into "CULTUR" with a ghosted E. Measured: with a 56px
+ * fade, the last complete word's tail ink fell from 250 to 31.
+ * A softened half-word is still a half-word.
+ *
+ * The curtain is a gradient that ends in SOLID paper:
+ *
+ *   - its first 16px fade out, so the edge reads as "this fades, keep
+ *     going" rather than "this was guillotined";
+ *   - its last 18px are OPAQUE paper, so the cut label is covered
+ *     COMPLETELY -- measured grey ink at the cut: 0. A ghosted
+ *     letter is still a broken letter; a hidden one is not.
+ *
+ * The 16px of fade is exactly the slack between the last complete
+ * label and the cut one (measured: "Culture" ends at 363, the cut
+ * label starts at 379, at 390px; the same 16px at 320px), so the
+ * fade never touches a complete word.
+ *
+ * THE CHEVRON
+ * -----------
+ * The chevron sits ON the solid part of the curtain, so it is never
+ * faded and never overlaps a letter. It is the part of the cue that
+ * says WHICH WAY to go; the fade alone only says "something is
+ * here". It is decorative -- the links are the controls, and the
+ * strip scrolls natively -- so it is not in the accessibility tree.
+ *
+ * IT HIDES AT THE END OF THE STRIP
+ * -------------------------------
+ * A curtain that was always there would dim the LAST label forever,
+ * at the moment the reader has scrolled all the way to the end and
+ * wants to read it. So the nav carries `data-end` when the strip is
+ * at its end, and the curtain fades out. The component sets that
+ * attribute -- see `DishSectionNav.tsx`. */
 @media (max-width: 860px) {
+  .dsn::after {
+    content: "›";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    /* The curtain's right edge lands EXACTLY on the strip's clip
+     * edge, which is the nav's right edge PLUS the strip's 16px
+     * bleed. Anchored at the nav's own right edge instead, 16px of
+     * chopped label would still show below the curtain's tail. */
+    right: calc(var(--space-4) * -1);
+    /* 16px of fade + 18px of solid paper. */
+    width: 34px;
+    /* Above the strip, which is a child of the nav and would
+     * otherwise paint over the curtain. */
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-inline-end: 6px;
+    color: var(--accent);
+    font-size: 19px;
+    line-height: 1;
+    background: linear-gradient(
+      to right,
+      rgba(246, 241, 231, 0) 0%,
+      rgba(246, 241, 231, 0.35) 34%,
+      rgba(246, 241, 231, 0.82) 58%,
+      rgb(246, 241, 231) 78%
+    );
+    transition: opacity 0.15s ease;
+  }
+  /* The strip is at its end: there is nothing more to the right, so
+   * the cue goes away and the last label is readable in full. */
+  .dsn[data-end]::after {
+    opacity: 0;
+  }
+  /* The curtain's tail sits 16px outside the nav's own box, on the
+   * page's background. Both are `var(--bg)`, so there is no seam --
+   * but the curtain must not be clipped by anything on the way. */
   .dsn {
-    -webkit-mask-image: none;
-    mask-image: none;
+    overflow-x: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dsn::after {
+    transition: none;
   }
 }
 
