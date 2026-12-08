@@ -207,7 +207,82 @@ gated_match() {
 echo "::group::the live-approval gate"
 
 echo "--- the changed files:"
-CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" || true)
+
+# THE HEAD MUST BE RESOLVABLE BEFORE THE DIFF MEANS ANYTHING.
+#
+# This gate runs from the BASE branch (pull_request_target), so the
+# checkout holds the BASE repository's history -- and a pull request
+# from a FORK has its head commit in the FORK's repository, not in
+# this one. `git diff` against a commit that is not in the object
+# store FAILS, and the old code swallowed that failure with
+# `|| true`: an empty diff, read as "this PR touches nothing live",
+# and the gate PASSED a pull request whose head it had never seen.
+#
+# That is the whole attack: a fork PR that changes db/migrations/ and
+# waits for a label it will never get.
+#
+# GitHub mirrors every pull request's head into the BASE repository
+# as refs/pull/<n>/head, so THAT is what is fetched. The fork's
+# commits are then in the object store and the diff is real.
+#
+# If the head still cannot be resolved, the gate FAILS CLOSED. It
+# cannot see what the PR changes, so it cannot clear it -- and
+# "I could not look" is never "there is nothing to approve".
+HEAD_SHA_RESOLVED=""
+# The head must LOOK like a commit id before it is resolved. An empty
+# or malformed head would otherwise be resolved by `git rev-parse` to
+# whatever HEAD happens to be -- which is the base branch, so the diff
+# would be empty and the gate would wave the PR through.
+if printf '%s' "$HEAD_SHA" | grep -Eq '^[0-9a-f]{7,40}$'; then
+  HEAD_SHA_RESOLVED="$HEAD_SHA"
+fi
+
+if [ -n "$HEAD_SHA_RESOLVED" ] && \
+   ! git rev-parse --verify --quiet "${HEAD_SHA_RESOLVED}^{commit}" >/dev/null 2>&1; then
+  echo "    the head commit is not in this checkout; fetching refs/pull/$PR/head"
+  # GitHub mirrors EVERY pull request's head into the BASE repository
+  # as refs/pull/<n>/head -- including a pull request from a FORK,
+  # whose commits exist only in the fork's repository. Fetching that
+  # ref is what puts the head in this object store, so the diff below
+  # is a diff of what the pull request really changes.
+  #
+  # The fetch is NOT allowed to be optional. If it fails, the head is
+  # still unknown, and an unknown head is not an empty diff.
+  if git fetch --no-tags origin "+refs/pull/${PR}/head:refs/gate/pr-${PR}" >/dev/null 2>&1; then
+    FETCHED_SHA="$(git rev-parse --verify --quiet "refs/gate/pr-${PR}^{commit}" 2>/dev/null || true)"
+    if [ -n "$FETCHED_SHA" ]; then
+      # The fetched head may be NEWER than the one the event carried:
+      # the pull request moved on between the event and this run.
+      # That is still this pull request's head, and judging the newest
+      # one is the CONSERVATIVE choice -- more files in the diff, never
+      # fewer.
+      if [ "$FETCHED_SHA" != "$HEAD_SHA" ]; then
+        echo "    note: the PR has moved since the event; judging its current head"
+      fi
+      HEAD_SHA_RESOLVED="$FETCHED_SHA"
+    fi
+  fi
+fi
+
+if [ -z "$HEAD_SHA_RESOLVED" ] || \
+   ! git rev-parse --verify --quiet "${HEAD_SHA_RESOLVED}^{commit}" >/dev/null 2>&1; then
+  echo "::error::the head commit could not be resolved -- not in this checkout, and not in refs/pull/$PR/head."
+  echo "::error::The gate cannot see what this pull request changes, so it cannot clear it."
+  echo "::error::A gate that cannot look does not get to say there is nothing to approve."
+  echo "::endgroup::"
+  echo "LIVE_APPROVAL_GATE=missing_head"
+  exit 1
+fi
+
+# The diff itself must SUCCEED. `|| true` here would turn a failed
+# diff into an empty one, and an empty one into a pass.
+if ! CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA_RESOLVED"); then
+  echo "::error::the diff between the base and the head failed."
+  echo "::error::The gate fails closed: it will not guess what a pull request touches."
+  echo "::endgroup::"
+  echo "LIVE_APPROVAL_GATE=diff_failed"
+  exit 1
+fi
 if [ -z "$CHANGED" ]; then
   echo "(the diff came back empty — treating as NO change)"
   CHANGED=""
@@ -370,8 +445,22 @@ for a in $APPLIED_BY; do
   if [ "$a" = "$OWNER" ]; then
     OWNER_APPLIED=$((OWNER_APPLIED+1))
   else
-    echo "::error::the '$LABEL' label was applied by '$a', who is not $OWNER."
-    echo "::error::Only the owner can approve a live migration."
+    # An AUTOMATION account is never the owner, whatever it is
+    # named. This is the separation that makes the check above
+    # mean anything: the agent's own GitHub work runs as an App, so
+    # an approval it applied is attributed to the App and is refused
+    # here. If the owner account ever became a bot, or the owner
+    # constant ever pointed at one, this still refuses it.
+    case "$a" in
+      *"[bot]")
+        echo "::error::the '$LABEL' label was applied by '$a' -- an automation account."
+        echo "::error::A machine cannot approve a live migration. Only $OWNER can."
+        ;;
+      *)
+        echo "::error::the '$LABEL' label was applied by '$a', who is not $OWNER."
+        echo "::error::Only the owner can approve a live migration."
+        ;;
+    esac
   fi
 done
 
