@@ -138,13 +138,6 @@ sources:
     url: "https://tuoitre.vn/pho-viet-ky-4-o-dau-co-nguoi-viet-o-do-co-pho-2017121109552972.htm"
     language: vi
     source_class: S3
-  - key: s01-tuoitre-pho-viet-ky1-khoi-nguon-cua-pho
-    id: 8a96c576-f304-5bcd-baea-993b267a2d80
-    source_type: web
-    title: "Phở Việt - Kỳ 1: Khởi nguồn của phở"
-    url: "https://tuoitre.vn/pho-viet-ky-1-khoi-nguon-cua-pho-20171208100925196.htm"
-    language: vi
-    source_class: S3
 # ── the culture items ─────────────────────────────────────────────
 
 culture_items:
@@ -680,16 +673,6 @@ practice_notes:
     difference: "A Tuổi Trẻ feature describes phở spreading wherever Vietnamese people live."
     source: s04-tuoitre-pho-viet-ky4-o-dau-co-nguoi-viet-o-do-co-pho
     locator: "Ở đâu có người Việt, ở đó có phở"
-  - key: p-pho-ph-vendors-in-the-early-street-trade
-    kind: present_day
-    sequence: 4
-    label: "Phở vendors in the early street trade"
-    country: "Vietnam"
-    region: "Hanoi"
-    context_kind: "local_tradition"
-    difference: "The captured account describes phở vendors among the street-food sellers serving demand around Hanoi’s riverfront in the early twentieth century."
-    source: s01-tuoitre-pho-viet-ky1-khoi-nguon-cua-pho
-    locator: "Ở đó đã xuất hiện một nhu cầu ẩm thực bình dân to lớn. Các hàng quà ùn ùn đổ về bến sông, song món xáo trâu được ưa chuộng nhất, vừa rẻ vừa chắc bụng."
   - key: p-pho-a-hanoi-shop-s-customer-custom
     kind: present_day
     sequence: 5

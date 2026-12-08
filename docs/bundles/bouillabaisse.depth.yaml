@@ -690,7 +690,7 @@ practice_notes:
     sequence: 1
     label: "What does the name mean?"
     question_text: "What does the name mean?"
-    answer_text: "The Marseille tourist office explains it as “when it boils, lower the heat.”."
+    answer_text: "The Marseille tourist office explains it as “when it boils, lower the heat”."
     source: s05-marseille-tourisme-office-bouillabaisse
     locator: "Tout simplement parce que lorsque le bouillon bout on doit baisser le feu afin que les poissons cuisent “ quand ça bout, on abaisse”."
   - key: p-bouillabaisse-what-does-the-charter-require
@@ -840,7 +840,7 @@ practice_notes:
         - label: "The soup, first"
           text: "The fish soup comes first, served in a tureen with saffron rouille, garlic croutons and emmental."
         - label: "The rockfish, whole"
-          text: "Then come the rockfish -- several varieties, depending on the day's catch and what the port's fishers bring in -- presented whole."
+          text: "Then come the rockfish — several varieties, depending on the day's catch and what the port's fishers bring in — presented whole."
         - label: "Lifted at the table"
           text: "The fish are shown in the dining room and lifted at the table before being dressed on the plate, with the favouilles alongside."
     source: s22-grand-bar-des-goudes-bouillabaisse

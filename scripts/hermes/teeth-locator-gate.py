@@ -27,7 +27,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-REPO = "/home/alex/projects/gustale.com"
+REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, f"{REPO}/scripts")
 
 spec = importlib.util.spec_from_file_location(

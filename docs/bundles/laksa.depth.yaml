@@ -135,20 +135,6 @@ sources:
     url: "https://www.thestar.com.my/news/nation/2016/09/30/johor-to-gazette-laksa-and-asam-pedas-as-heritage-dishes"
     language: en
     source_class: S3
-  - key: s07-roots-fire-ice-social-change
-    id: c3ba21a8-5c25-5f76-8888-e679e0cac8c9
-    source_type: web
-    title: "Fire, Ice and Social Change"
-    url: "https://www.roots.gov.sg/stories-landing/stories/fire-ice-and-social-change/story"
-    language: en
-    source_class: S1
-  - key: s06-roots-street-hawkers
-    id: 063b1f59-b5a5-59a5-9797-abaecd8c797d
-    source_type: web
-    title: "Street Hawkers of Singapore's Past"
-    url: "https://www.roots.gov.sg/stories-landing/stories/street-hawkers-of-singapores-past/story"
-    language: en
-    source_class: S1
 # ── the culture items ──────────────────────────────────────────────
 #
 # Each cites ONE source and gives the locator -- the exact passage --
@@ -728,24 +714,6 @@ practice_notes:
     difference: "Culturepaedia reports that the brothers opened Marine Parade Laksa in 1963 and that the family continued the business after one brother died."
     source: s21-culturepaedia-dialect-groups
     locator: "Janggut later taught his brother Ng Chwee Seng how to make laksa. The duo set up Marine Parade Laksa at 49 East Coast Road in 1963; Chwee Seng and his family continued the business after Janggut died in 1986."
-  - key: p-laksa-laksa-at-fundraising-events
-    kind: present_day
-    sequence: 4
-    label: "Laksa at fundraising events"
-    country: "Singapore"
-    context_kind: "local_tradition"
-    difference: "Laksa was a staple menu item at pre-independence fundraising events in Singapore."
-    source: s07-roots-fire-ice-social-change
-    locator: "Laksa became a staple menu item at pre-independence fundraising events in Singapore"
-  - key: p-laksa-a-recorded-singapore-laksa-hawker
-    kind: present_day
-    sequence: 5
-    label: "A recorded Singapore laksa hawker"
-    country: "Singapore"
-    context_kind: "local_tradition"
-    difference: "A National Museum of Singapore account records laksa hawker Ng Chen living in Duxton Road in 1931."
-    source: s06-roots-street-hawkers
-    locator: "On January 23, 1931, twenty-five year old Ng Chen committed suicide. He was a laksa hawker living in Duxton Road."
   - key: p-laksa-laksa-and-laksam
     kind: component_link
     sequence: 1
