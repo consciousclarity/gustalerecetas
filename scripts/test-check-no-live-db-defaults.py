@@ -94,6 +94,27 @@ DESTRUCTIVE_CASES = [
 ]
 
 
+#: The credential rule's own cases.
+#:
+#: A DSN with a LITERAL password is a published secret and must be
+#: caught. A DSN whose password is a VARIABLE is fine -- that is how
+#: a credential is supposed to reach a program.
+CREDENTIAL_CASES = [
+    # --- must be flagged: the password is written down ---
+    ('url: "postgresql://app:s3cr3t@127.0.0.1:5433/gustale",', True),
+    ('const url = "postgres://gustale:hunter2@127.0.0.1:5432/gustale";', True),
+    ('DATABASE_URL=postgresql://u:p4ssw0rd@db.internal:5432/gustale', True),
+    # --- must NOT be flagged: the password is read at run time ---
+    ('export DATABASE_URL="postgresql://${DB_USER}:${DB_PASSWORD}@127.0.0.1:5432/gustale"', False),
+    ('url: process.env.DATABASE_URL ?? "postgresql://x@127.0.0.1:5432/gustale",', False),
+    ('const url = `postgres://${u}:${p}@host/db`;', False),
+    # A URL with no password at all is not a credential.
+    ('const url = "postgresql://127.0.0.1:5432/gustale";', False),
+    # A comment is not a credential.
+    ('# postgresql://app:s3cr3t@127.0.0.1:5433/gustale', False),
+]
+
+
 def _is_destructive(line: str) -> bool:
     """Does this line drop a database or a role?"""
     stripped = line.strip()
@@ -199,6 +220,51 @@ def _check_guard_detection() -> int:
     return failures
 
 
+def _check_credential_detection() -> int:
+    """Does the credential rule catch a literal password and spare an
+    interpolated one?"""
+    failures = 0
+    print("=== the credential rule: a literal password is caught, a variable is not ===")
+    for line, expect in CREDENTIAL_CASES:
+        got = scanner._has_literal_credential(line)
+        ok = got == expect
+        if not ok:
+            failures += 1
+        verdict = "FLAG" if got else "skip"
+        want = "FLAG" if expect else "skip"
+        print(f"  {'OK  ' if ok else 'FAIL'}  want={want}  got={verdict}  {line[:64]}")
+    return failures
+
+
+def _check_credential_files_clean() -> int:
+    """The files that must never carry a literal credential must not.
+
+    This is the regression test for the leak itself: the drizzle
+    config used to hold a fallback DSN with a live role's password in
+    it, in a PUBLIC repository.
+    """
+    failures = 0
+    print("=== the credential-scanned files carry no literal credential ===")
+    for rel in scanner.CREDENTIAL_SCAN_FILES:
+        path = scanner.REPO / rel
+        if not path.is_file():
+            print(f"  FAIL  {rel} does not exist")
+            failures += 1
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        offenders = []
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if scanner._has_literal_credential(line):
+                offenders.append(f"{rel}:{lineno}")
+        if offenders:
+            failures += len(offenders)
+            for o in offenders:
+                print(f"  FAIL  {o} carries a literal database credential")
+        else:
+            print(f"  OK    {rel} carries no literal database credential")
+    return failures
+
+
 def main() -> int:
     print("=== the live-database scanner's own detection cases ===")
     failures = 0
@@ -226,6 +292,10 @@ def main() -> int:
     failures += _check_guard_detection()
     print()
     failures += _check_allowlisted_drop_targets()
+    print()
+    failures += _check_credential_detection()
+    print()
+    failures += _check_credential_files_clean()
     print()
     if failures:
         print(f"  FAIL  {failures} case(s) are wrong "

@@ -183,6 +183,87 @@ ALLOWLIST: dict[str, str] = {
 SCAN_DIRS = ["scripts", "apps/api/test", "apps/api"]
 SCAN_FILES = ["apps/api/vitest.config.ts"]
 
+#: Files where a database credential must NEVER be written down.
+#:
+#: A DSN with the password IN it is a credential in source control.
+#: The repository is public, so a literal like that is not a secret
+#: that is merely exposed -- it is a secret that is PUBLISHED, and it
+#: stays published in the git history long after the file is fixed.
+#: The only real remedy for a published credential is to ROTATE it,
+#: which is why the rule here is not "be careful" but "there is no
+#: literal credential in these files at all".
+#:
+#: `packages/db/drizzle.config.ts` is on this list because it used to
+#: carry exactly that: a fallback DSN with a real role's password,
+#: pointing at the live cluster. It now REQUIRES DATABASE_URL from
+#: the environment and has no fallback.
+CREDENTIAL_SCAN_FILES = ["packages/db/drizzle.config.ts"]
+
+#: A DSN that carries a password inline.
+#:
+#: Matches:  postgresql://user:secret@host:5432/db
+#:           postgres://user:secret@host/db
+#:
+#: An INTERPOLATED password (`${VAR}`) is not a credential -- it is a
+#: variable read at run time -- so it is not matched.
+LITERAL_DSN_CREDENTIAL = re.compile(
+    r"""(?ix)
+    postgres(?:ql)? :// [^\s"'@/]+ : (?! [\$\{]) [^\s"'@]+ @
+    """
+)
+
+
+def _strip_line_comment(line: str) -> str:
+    """Remove a trailing comment from a line, respecting quotes.
+
+    Two comment styles, because the files that carry credentials are
+    TypeScript (`//`) as well as shell and Python (`#`).
+
+    A `//` that is part of a URL scheme (`postgres://`) is NOT a
+    comment, and neither is a `#` inside a string. A commented-out
+    example of a DSN is prose, not a secret -- and a rule that cannot
+    tell prose from a credential is a rule nobody trusts.
+    """
+    out: list[str] = []
+    quote: str | None = None
+    i = 0
+    while i < len(line):
+        ch = line[i]
+        if quote is not None:
+            out.append(ch)
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in "\"'":
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "#":
+            break
+        if ch == "/" and i + 1 < len(line) and line[i + 1] == "/":
+            prev = line[i - 1] if i else ""
+            if prev != ":":
+                # A `//` that is not the `//` of a URL scheme.
+                break
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _has_literal_credential(line: str) -> bool:
+    """Does this line write a database password down?
+
+    Comments are not credentials, so the comment is stripped first.
+    """
+    if _COMMENT_LINE.match(line):
+        return False
+    code = _strip_line_comment(line)
+    if not code.strip():
+        return False
+    return bool(LITERAL_DSN_CREDENTIAL.search(code))
+
 #: A default assignment of a database name.
 #:
 #: Matches:  DB = "gustale"   DB_NAME = "gustale"   TARGET_DATABASE="gustale"
@@ -407,6 +488,10 @@ def collect_files() -> list[Path]:
         p = REPO / f
         if p.is_file():
             files.append(p)
+    for f in CREDENTIAL_SCAN_FILES:
+        p = REPO / f
+        if p.is_file():
+            files.append(p)
     return sorted(files)
 
 
@@ -477,6 +562,21 @@ def scan_file(path: Path) -> list[str]:
 
     findings: list[str] = []
     lines = text.splitlines()
+
+    # A LITERAL CREDENTIAL in a DSN is a published secret. The
+    # repository is public, so this is not "a password in a file" --
+    # it is a password ANYONE can read, and it stays readable in the
+    # git history after the file is fixed. Only a ROTATION ends that.
+    if rel in CREDENTIAL_SCAN_FILES:
+        for lineno, line in enumerate(lines, 1):
+            if _has_literal_credential(line):
+                findings.append(
+                    f"{rel}:{lineno}: writes a database credential into a DSN. "
+                    f"A password in source control is PUBLISHED -- the file is "
+                    f"readable by anyone, and it stays in the git history after "
+                    f"the file is fixed. Take the value from the environment "
+                    f"instead."
+                )
 
     # A script that DROPs a database or a role is dangerous whatever it
     # is told to drop -- the danger is in the ARGUMENT, which a
