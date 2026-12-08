@@ -979,6 +979,108 @@ done
 log "  pruned:  $PRUNE_COUNT"
 log "  skipped (in use): $PRUNE_SKIPPED"
 
+# --- Step 7b: prune the GHCR DEPLOY images, keeping the newest 3 per repo ---
+#
+# THE 12 GB PROBLEM
+# ------------------
+# The deploy images are what the running containers are made of, and
+# until now NOTHING removed the old ones. The prune above only ever
+# looked for LOCAL `live-data-*` tags, so the `ghcr.io/...` images --
+# the ones the CI deploy pulls and the ones the timer builds -- piled
+# up until they had to be reclaimed BY HAND: roughly 12 GB on
+# 2026-12-08.
+#
+# THE ALLOWLIST IS EXPLICIT
+# -------------------------
+# Four repositories, written out. A prune that reaches for "anything
+# that looks like ours" eventually reaches for something that is not:
+# a shared base image, another project's image, the rollback image a
+# deploy keeps on purpose. So it is a LIST, and the code below only
+# ever removes an image whose repository is IN the list.
+#
+# `-f` IS NEVER PASSED
+# --------------------
+# `docker rmi -f` removes an image even when a container still refers
+# to it -- which is how the running container's image disappears out
+# from under it. WITHOUT `-f`, docker refuses to remove an image that
+# any container refers to, running OR stopped, so the rollback image
+# a deploy keeps on purpose stays put. The in-use check below is the
+# explicit one; the refusal is the backstop.
+#
+# A FAILURE RETURNS 0
+# -------------------
+# This runs AFTER the site has been rebuilt and redeployed. A failed
+# prune is disk pressure for the NEXT run; it is not a reason to fail
+# a rebuild that already shipped the site.
+prune_ghcr_deploy_images() {
+  local keep="${GUSTALE_GHCR_IMAGE_KEEP:-3}"
+  local -a repos=(
+    "ghcr.io/consciousclarity/gustalerecetas/gustale-api"
+    "ghcr.io/consciousclarity/gustalerecetas/gustale-web-geo"
+    "ghcr.io/consciousclarity/gustale.com/gustale-api"
+    "ghcr.io/consciousclarity/gustale.com/gustale-web-geo"
+  )
+  local repo img id listing candidates
+  local in_use_tags in_use_ids
+  local pruned=0 skipped=0 failed=0
+
+  # THE IMAGES THE CONTAINERS REFER TO. `docker ps -a` covers the
+  # running containers AND the ones that exist but are stopped: both
+  # keep their image alive.
+  in_use_tags=$(docker ps -a --format '{{.Image}}' 2>/dev/null | sort -u || true)
+  in_use_ids=$(docker ps -a --format '{{.Names}}' 2>/dev/null \
+    | while read -r c; do docker inspect --format='{{.Image}}' "$c" 2>/dev/null || true; done \
+    | sort -u || true)
+
+  # The whole image list, once. `|` is the field separator because the
+  # repository and the tag can never contain one, while the creation
+  # time contains spaces.
+  listing=$(docker images --format '{{.Repository}}|{{.Tag}}|{{.CreatedAt}}' 2>/dev/null || true)
+
+  for repo in "${repos[@]}"; do
+    # THIS repository's tags only -- the exact match IS the allowlist --
+    # newest first, then everything past the newest $keep.
+    #
+    # The lines are read ONE AT A TIME, never word-split: the creation
+    # time contains spaces, and a `for x in $list` would tear an image
+    # reference in half.
+    candidates=$(printf '%s\n' "$listing" \
+      | awk -F'|' -v r="$repo" '$1 == r {print substr($3,1,19) "|" $1 "|" $2}' \
+      | sort -t'|' -k1,1 -r \
+      | tail -n +$((keep + 1)) \
+      | awk -F'|' '{print $2":"$3}' || true)
+    while IFS= read -r img; do
+      [ -n "$img" ] || continue
+      # Never remove an image a container refers to.
+      if printf '%s\n' "$in_use_tags" | grep -qxF "$img"; then
+        skipped=$((skipped + 1))
+        continue
+      fi
+      id=$(docker image inspect --format '{{.Id}}' "$img" 2>/dev/null || true)
+      if [ -n "$id" ] && printf '%s\n' "$in_use_ids" | grep -qxF "$id"; then
+        skipped=$((skipped + 1))
+        continue
+      fi
+      # NEVER with -f: docker then refuses to remove an image any
+      # container refers to.
+      if docker rmi "$img" >/dev/null 2>&1; then
+        pruned=$((pruned + 1))
+      else
+        failed=$((failed + 1))
+      fi
+    done <<EOF
+$candidates
+EOF
+  done
+
+  log "  ghcr deploy images: pruned $pruned, skipped (in use) $skipped, failed $failed"
+  return 0
+}
+
+log ""
+log "--- Pruning old GHCR deploy images, keeping the newest 3 per repository ---"
+prune_ghcr_deploy_images
+
 # --- Step 7c: prune the BUILD CACHE ---
 #
 # THE 20 GB PROBLEM
