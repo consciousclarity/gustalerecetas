@@ -25,8 +25,9 @@
  * NOTHING, so this script fails in that case rather than writing a
  * picture of an empty page.
  */
-import { chromium } from "playwright";
+
 import { mkdirSync } from "node:fs";
+import { chromium } from "playwright";
 
 const BASE = process.env.BASE_URL ?? "http://127.0.0.1:4321";
 const OUT = process.env.SHOT_DIR ?? "/tmp/batch2-study-shots";
@@ -39,80 +40,21 @@ const DISHES = [
 const TOOLBAR_SELECTOR = "astro-dev-toolbar, astro-dev-overlay";
 
 /**
- * Blank the toolbar's SHADOW DOM, then remove the element.
- *
- * The element `astro-dev-toolbar` has `display: contents` and a
- * shadow root holding the visible bar -- so removing the element is
- * the right way to take it out of the frame, and blanking the
- * shadow root first is what stops a re-mounted copy from painting
- * while it is on its way in.
- *
- * The `display: none` rule on the HOST does not hide the shadow
- * content: the shadow's own children carry their own display
- * values, so they keep painting. The rule that works is the one
- * that reaches INTO the shadow root.
- */
-/**
- * Remove the dev toolbar, and KEEP IT REMOVED.
- *
- * Astro's dev client mounts its toolbar inside an ASYNC
- * `DOMContentLoaded` handler, and it mounts a custom element that
- * renders its own shadow DOM. So:
- *
- *   * a single removal can be undone a frame later, and
- *   * the count has to be taken AFTER the removal, or the check
- *     fails for a toolbar that is not in the capture.
- *
- * So a MutationObserver is installed on the document and removes
- * the toolbar the instant it is appended. The observer is what makes
- * the removal STICK; the polling is what proves it stuck.
- */
-const installToolbarRemover = (page) =>
-  page.evaluate((selector) => {
-    if (window.__gustaleToolbarRemover) return;
-    window.__gustaleToolbarRemover = true;
-
-    const strip = () => {
-      for (const el of document.querySelectorAll(selector)) {
-        // Blank the shadow root first: the visible bar lives in there.
-        if (el.shadowRoot) {
-          for (const node of el.shadowRoot.querySelectorAll("*")) {
-            node.style.setProperty("display", "none", "important");
-          }
-        }
-        el.remove();
-      }
-    };
-
-    const style = document.createElement("style");
-    style.setAttribute("data-gustale-toolbar-backstop", "true");
-    style.textContent = `${selector} { display: none !important; }`;
-    document.head.appendChild(style);
-
-    const observer = new MutationObserver(strip);
-    const start = () => {
-      strip();
-      observer.observe(document.documentElement, {
-        childList: true,
-        subtree: true,
-      });
-    };
-    if (document.documentElement) {
-      start();
-    } else {
-      document.addEventListener("DOMContentLoaded", start, { once: true });
-    }
-  }, TOOLBAR_SELECTOR);
-
-/**
  * Poll until the toolbar has been absent for several consecutive
  * checks -- so the capture is taken only when it is certain to be
  * gone, not merely gone at one instant.
+ *
+ * Astro's dev client mounts its toolbar inside an ASYNC
+ * `DOMContentLoaded` handler, so a single removal can be undone a
+ * frame later -- which is why one dish passed and the other failed on
+ * the same code: it is a race, not a rule.
  */
 const stripToolbarUntilStable = async (page, polls = 15, gapMs = 120) => {
   let quiet = 0;
   for (let i = 0; i < polls; i += 1) {
     const count = await page.evaluate((selector) => {
+      // This runs IN THE BROWSER, so the helper cannot be called from
+      // here -- the removal is inlined.
       for (const el of document.querySelectorAll(selector)) {
         if (el.shadowRoot) {
           for (const node of el.shadowRoot.querySelectorAll("*")) {
@@ -174,6 +116,10 @@ for (const dish of DISHES) {
         el.remove();
       }
     };
+    // The observer is what makes the removal STICK: the dev client
+    // mounts the toolbar asynchronously, so it can arrive after the
+    // removal.
+
     const style = document.createElement("style");
     style.setAttribute("data-gustale-toolbar-backstop", "true");
     style.textContent = `${selector} { display: none !important; }`;
@@ -230,13 +176,18 @@ for (const dish of DISHES) {
       document.querySelectorAll(".field-guide-study__step"),
     );
     const labels = steps.map((s) =>
-      (s.querySelector(".field-guide-study__step-label")?.textContent ?? "").trim(),
+      (
+        s.querySelector(".field-guide-study__step-label")?.textContent ?? ""
+      ).trim(),
     );
     const texts = steps.map((s) =>
-      (s.querySelector(".field-guide-study__step-text")?.textContent ?? "").trim(),
+      (
+        s.querySelector(".field-guide-study__step-text")?.textContent ?? ""
+      ).trim(),
     );
     const module = document.querySelector(".field-guide-practice__study");
-    const heading = module?.querySelector("h2,h3,h4")?.textContent?.trim() ?? "";
+    const heading =
+      module?.querySelector("h2,h3,h4")?.textContent?.trim() ?? "";
     const toolbar = document.querySelectorAll(
       "astro-dev-toolbar, astro-dev-overlay",
     ).length;
@@ -272,7 +223,9 @@ for (const dish of DISHES) {
   }, TOOLBAR_SELECTOR);
 
   if (state.steps < 2) {
-    fail(`${label}: the study shows ${state.steps} step(s), expected 2 or more`);
+    fail(
+      `${label}: the study shows ${state.steps} step(s), expected 2 or more`,
+    );
   }
   if (!state.inFrame) {
     fail(`${label}: the study steps were not in the frame (top=${state.top})`);

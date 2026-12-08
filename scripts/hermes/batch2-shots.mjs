@@ -235,9 +235,8 @@ for (const dish of DISHES) {
           }
           el.remove();
         }
-        return document.querySelectorAll(
-          "astro-dev-toolbar, astro-dev-overlay",
-        ).length;
+        return document.querySelectorAll("astro-dev-toolbar, astro-dev-overlay")
+          .length;
       });
       quiet = count === 0 ? quiet + 1 : 0;
       await page.waitForTimeout(120);
