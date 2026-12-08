@@ -476,11 +476,26 @@ if [ "$API_IMAGE_SHA" != "$SHA" ]; then
 fi
 echo "  the API image carries BUILD_SHA $API_IMAGE_SHA (verified from the image itself)"
 
+# THE STAGING API BINDS THE LOOPBACK, AND THIS IS WHY.
+#
+# `--network host` means the container shares the HOST's network
+# namespace, so there is no container port to publish: Docker discards
+# any `-p`. What the internet can reach is decided by the address the
+# API PROCESS binds -- and that was HOST=0.0.0.0.
+#
+# Staging is behind Caddy's basic_auth, so the site is protected.
+# But the raw socket on the port was NOT: it served the API directly,
+# which means basic_auth was a lock on ONE door to a building with
+# another door open. The API on that port answers with the staging
+# database's data.
+#
+# Caddy proxies to 127.0.0.1:4004, so binding the loopback keeps the
+# staging site working and closes the other door.
 docker run -d --name "$STAGING_API_CONTAINER" \
   --network host --restart unless-stopped \
   --env-file "$STAGING_ENV_FILE" \
   -e NODE_ENV=production \
-  -e HOST=0.0.0.0 \
+  -e HOST=127.0.0.1 \
   -e PORT="$STAGING_API_PORT" \
   -e "DATABASE_URL=postgresql://${STAGING_DB_USER}:${STAGING_DB_PASSWORD}@${STAGING_DB_HOST}:${STAGING_DB_PORT}/${STAGING_DB_NAME}" \
   -e "BETTER_AUTH_URL=https://${STAGING_HOST}" \
