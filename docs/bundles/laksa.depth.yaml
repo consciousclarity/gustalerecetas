@@ -34,7 +34,7 @@ sources:
     title: "JKKN Pemetaan Budaya — LAKSA JOHOR"
     url: "https://pemetaanbudaya.jkkn.gov.my/senibudaya/detail/1028"
     language: ms
-    citation_text: "[s02-jkkn-laksa-johor] JKKN Pemetaan Budaya — LAKSA JOHOR"
+    citation_text: "JKKN Pemetaan Budaya — LAKSA JOHOR"
     source_class: S1
   - key: s05-roots-ich-048-peranakan
     id: 57e983e5-2698-5379-a1f0-1c01b35f2298
@@ -42,7 +42,7 @@ sources:
     title: "Peranakan Cuisine in Singapore (ICH-048), National Heritage Board, Singapore"
     url: "https://www.roots.gov.sg/ich-landing/ich/peranakan-cuisine-in-singapore"
     language: en
-    citation_text: "[s05-roots-ich-048-peranakan] Peranakan Cuisine in Singapore (ICH-048), National Heritage Board, Singapore"
+    citation_text: "Peranakan Cuisine in Singapore (ICH-048), National Heritage Board, Singapore"
     source_class: S1
   - key: s08-ensiklopedia-makanan-sumatera
     id: 8ca63858-522c-5726-87f6-1486b1b73252
@@ -50,7 +50,7 @@ sources:
     title: "Ensiklopedia Makanan Tradisional Indonesia — Sumatera"
     url: "https://repositori.kemendikdasmen.go.id/8306/1/ENSIKLOPEDI%20MAKANAN%20TRADISIONAL%20INDONESIA%20-%20SUMATERA.pdf"
     language: id
-    citation_text: "[s08-ensiklopedia-makanan-sumatera] Ensiklopedia Makanan Tradisional Indonesia — Sumatera"
+    citation_text: "Ensiklopedia Makanan Tradisional Indonesia — Sumatera"
     source_class: S1
   - key: s09-prpm-dbp-kamus-laksa
     id: 982eaa36-b5c9-511a-87c2-e7d75ae8c80e
@@ -58,7 +58,7 @@ sources:
     title: "Carian Umum: laksa — Kamus Dewan / Kamus Pelajar, Dewan Bahasa dan Pustaka"
     url: "https://prpm.dbp.gov.my/cari1?keyword=laksa"
     language: ms
-    citation_text: "[s09-prpm-dbp-kamus-laksa] Carian Umum: laksa — Kamus Dewan / Kamus Pelajar"
+    citation_text: "Carian Umum: laksa — Kamus Dewan / Kamus Pelajar"
     source_class: S1
   - key: s10-irhs-laksa-peranakan
     id: 98c1551b-2a45-59e6-b499-a0dde0b160a8
@@ -67,7 +67,7 @@ sources:
     url: "https://scholarhub.ui.ac.id/irhs/vol7/iss2/18"
     year: 2022
     language: en
-    citation_text: "[s10-irhs-laksa-peranakan] Acculturation of Peranakan Culture in the Diversity of Laksa Menu in Southeast Asia"
+    citation_text: "Acculturation of Peranakan Culture in the Diversity of Laksa Menu in Southeast Asia"
     source_class: S1
   - key: s11-iseas-nhb-culinary-biographies
     id: c0cfdd54-2e7f-5462-8701-abd7f0667407
@@ -76,7 +76,7 @@ sources:
     url: "https://www.iseas.edu.sg/wp-content/uploads/2021/02/NHB-HRG-024-Culinary-Biographies-Final-Report-20201018a.pdf"
     year: 2020
     language: en
-    citation_text: "[s11-iseas-nhb-culinary-biographies] Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)"
+    citation_text: "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)"
     source_class: S1
   - key: s15-kosmo-laksa-johor
     id: 4966faeb-d7b2-59cc-bcd6-e94819b5cbfb
@@ -85,7 +85,7 @@ sources:
     url: "https://www.kosmo.com.my/2021/07/04/keenakan-terangkat-laksa-johor-idea-dari-istana/"
     year: 2021
     language: ms
-    citation_text: "[s15-kosmo-laksa-johor] Keenakan 'terangkat' laksa Johor idea dari istana"
+    citation_text: "Keenakan 'terangkat' laksa Johor idea dari istana"
     source_class: S3
   - key: s19-trx-laksa-malaysia
     id: 9ddf86cc-c4ce-5227-af7d-3d09315eb518
@@ -94,7 +94,7 @@ sources:
     url: "https://city.trx.my/laksa-malaysias-diverse-distinctive-and-delicious-dish"
     year: 2021
     language: en
-    citation_text: "[s19-trx-laksa-malaysia] Laksa: Malaysia's Diverse, Distinctive and Delicious Dish"
+    citation_text: "Laksa: Malaysia's Diverse, Distinctive and Delicious Dish"
     source_class: S4
   - key: s21-culturepaedia-dialect-groups
     id: 02f683fd-3ffe-5c68-899e-4babd1abe49a
@@ -102,7 +102,7 @@ sources:
     title: "Singaporean food that spans dialect groups, Culturepaedia"
     url: "https://culturepaedia.singaporeccc.org.sg/popular-culture/singaporean-food-that-spans-dialect-groups"
     language: en
-    citation_text: "[s21-culturepaedia-dialect-groups] Singaporean food that spans dialect groups"
+    citation_text: "Singaporean food that spans dialect groups"
     source_class: S2
   - key: s22-nlb-infopedia-laksa
     id: dc06d102-5538-5d2f-8a6b-7580f5a6f4be
@@ -111,9 +111,30 @@ sources:
     url: "https://www.nlb.gov.sg/main/article-detail?cmsuuid=6d5b6967-a680-4449-b3cc-91d03ab44dfd"
     year: 2022
     language: en
-    citation_text: "[s22-nlb-infopedia-laksa] Laksa, Infopedia, National Library Board, Singapore"
+    citation_text: "Laksa, Infopedia, National Library Board, Singapore"
     source_class: S2
 
+  - key: s01-jkkn-laksa-penang
+    id: 200b1e4c-5a69-5bf4-84a8-2ce656fe4a78
+    source_type: web
+    title: "JKKN Pemetaan Budaya — LAKSA PENANG"
+    url: "https://pemetaanbudaya.jkkn.gov.my/en/senibudaya/detail/910"
+    language: en
+    source_class: S1
+  - key: s03-jkkn-laksa-sarawak
+    id: c7cfcd68-68e2-5d89-94ab-4353754688f1
+    source_type: web
+    title: "JKKN Pemetaan Budaya — LAKSA SARAWAK"
+    url: "https://pemetaanbudaya.jkkn.gov.my/senibudaya/detail/1065"
+    language: en
+    source_class: S1
+  - key: s14-thestar-johor-gazette
+    id: 4fd4148c-e495-5a0c-9417-a006233aafc6
+    source_type: web
+    title: "Johor To Gazette Laksa And Asam Pedas As Heritage Dishes"
+    url: "https://www.thestar.com.my/news/nation/2016/09/30/johor-to-gazette-laksa-and-asam-pedas-as-heritage-dishes"
+    language: en
+    source_class: S3
 # ── the culture items ──────────────────────────────────────────────
 #
 # Each cites ONE source and gives the locator -- the exact passage --
@@ -460,3 +481,250 @@ journey_movements:
     label: "The recipe passes to a brother, who opens a stall"
     confidence: documented
     source: s21-culturepaedia-dialect-groups
+
+# ── the practice notes -- PHASE D ───────────────────────────────────
+#
+# The Field Guide's last phase: what the dish is, what a diner does
+# with it, what to ask about it, and where it sits today.
+#
+# Every note carries ONE source and the exact passage it comes from.
+# The locators were checked against the captured source text before
+# this section was written, and the sources below are the ones the
+# notes cite -- including the five that the sections above did not
+# need, which are declared here so a note never cites a source the
+# bundle has not declared.
+#
+# The comparisons are the notes' reason for existing. A comparison
+# with no axis is a list of facts pretending to be a comparison, so
+# every preparation names the dimension it differs on.
+
+practice_notes:
+  - key: p-laksa-penang-and-singapore-broths
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Penang and Singapore broths"
+    what_changes: "Penang asam laksa uses fish stock, tamarind, and pineapple for a sour taste, while Singapore laksa uses a creamy coconut milk curry."
+    source: s05-roots-ich-048-peranakan
+    locator: "In Singapore and Southern Malaysia, the curry is lemak (creamy) as it contains santan (coconut milk), while the curry in Penang and Northern Malaysia is prepared with fish stock, tamarind and pineapple instead, giving it a sour taste."
+  - key: p-laksa-penang-noodle-choices
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Penang noodle choices"
+    what_changes: "Penang Laksa may use noodles made from wheat flour or rice flour."
+    source: s01-jkkn-laksa-penang
+    locator: "Uniquely, Penang Laksa uses noodles made from either wheat flour or rice flour."
+  - key: p-laksa-johor-s-spaghetti
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Johor’s spaghetti"
+    what_changes: "Laksa Johor uses spaghetti in place of the more usual Asian laksa noodles."
+    source: s02-jkkn-laksa-johor
+    locator: "Laksa Johor merupakan hidangan tradisional dari negeri Johor, Malaysia, yang unik kerana menggunakan spageti sebagai mi"
+  - key: p-laksa-johor-broth-fish
+    kind: preparation
+    sequence: 4
+    dimension: regional_style
+    label: "Johor broth fish"
+    what_changes: "The Johor register names ikan parang or tenggiri as the fish typically used in the broth."
+    source: s02-jkkn-laksa-johor
+    locator: "Ikan: Biasanya ikan parang atau tenggiri, direbus dan diambil isinya."
+  - key: p-laksa-sarawak-s-thinner-noodles
+    kind: preparation
+    sequence: 5
+    dimension: regional_style
+    label: "Sarawak’s thinner noodles"
+    what_changes: "Sarawak laksa is described as soupier and served with thin bihun rather than thicker rice noodles."
+    source: s19-trx-laksa-malaysia
+    locator: "Instead of the thicker rice noodles, the Sarawak laksa is eaten with thin vermicelli noodles, or bihun, together with shredded omelette, shredded chicken, blanched prawns, and lime."
+  - key: p-laksa-curry-laksa-in-singapore
+    kind: preparation
+    sequence: 6
+    dimension: regional_style
+    label: "Curry laksa in Singapore"
+    what_changes: "In Singapore, “laksa” commonly refers to curry laksa, whose broth is enriched with coconut milk."
+    source: s21-culturepaedia-dialect-groups
+    locator: "In Singapore, laksa is the default shorthand for the variant known as curry laksa, whose broth is enriched with coconut milk and, occasionally, dried earthworms."
+  - key: p-laksa-a-tangy-penang-broth
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "A tangy Penang broth"
+    what_changes: "Penang assam laksa gets its tangy taste from tamarind."
+    source: s22-nlb-infopedia-laksa
+    locator: "Regional variations of laksa include the Penang assam laksa, which has a tangy taste because of its use of tamarind (assam)."
+  - key: p-laksa-penang-broth-ingredients
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "Penang broth ingredients"
+    what_changes: "Traditional Penang laksa broth uses lemongrass, galangal, fresh chilies, tamarind juice, and shrimp paste."
+    source: s19-trx-laksa-malaysia
+    locator: "The traditional Penang laksa uses lemongrass, galangal and fresh chilies in its broth. It also employs a lot of tamarind juice and shrimp paste (petis udang), giving it a distinctive sweet, sour and spicy taste."
+  - key: p-laksa-creamy-johor-broth
+    kind: preparation
+    sequence: 3
+    dimension: cooking_technique
+    label: "Creamy Johor broth"
+    what_changes: "The Johor register says fresh coconut milk gives the broth thickness and smoothness."
+    source: s02-jkkn-laksa-johor
+    locator: "Santan: Dari kelapa segar untuk kepekatan dan kelembutan kuah."
+  - key: p-laksa-sarawak-broth
+    kind: preparation
+    sequence: 4
+    dimension: cooking_technique
+    label: "Sarawak broth"
+    what_changes: "Sarawak laksa broth combines sambal belacan, coconut milk, tamarind juice, garlic, galangal, and lemongrass."
+    source: s03-jkkn-laksa-sarawak
+    locator: "The broth is made from a mixture of sambal belacan, coconut milk, tamarind juice, garlic, galangal, and lemongrass."
+  - key: p-laksa-sarawak-toppings
+    kind: preparation
+    sequence: 1
+    dimension: component_dish
+    label: "Sarawak toppings"
+    what_changes: "Sarawak laksa is served with vermicelli, chicken, fried tofu, omelette strips, bean sprouts, black fungus, shrimp, boiled eggs, and calamansi lime."
+    source: s03-jkkn-laksa-sarawak
+    locator: "Besides the special spices, other basic ingredients include rice vermicelli, cooked chicken meat, fried tofu, omelette strips, bean sprouts, black fungus, shrimp, boiled eggs, and calamansi lime."
+  - key: p-laksa-penang-garnishes
+    kind: preparation
+    sequence: 2
+    dimension: component_dish
+    label: "Penang garnishes"
+    what_changes: "Penang laksa may come with cucumber, pineapple, torch ginger, and mint."
+    source: s19-trx-laksa-malaysia
+    locator: "It is also served with cucumbers, pineapples, sliced torch ginger ( bunga kantan) and mint leaves."
+  - key: p-laksa-pulut-udang-with-perlis-laksa
+    kind: preparation
+    sequence: 3
+    dimension: component_dish
+    label: "Pulut udang with Perlis laksa"
+    what_changes: "Perlis laksa may be eaten with pulut udang, charred glutinous rice filled with spicy coconut and shrimp, alongside rice noodles."
+    source: s19-trx-laksa-malaysia
+    locator: "The Perlis laksa is more interesting; featuring a fish and eel-based broth, and eaten with charred glutinous rice with spicy coconut and shrimp filling (pulut udang ) in addition to the conventional rice noodles."
+  - key: p-laksa-katong-s-spoon-sized-noodles
+    kind: preparation
+    sequence: 1
+    dimension: ordering_method
+    label: "Katong’s spoon-sized noodles"
+    what_changes: "Katong laksa noodles are cut into bite-size pieces so the dish can be eaten with a spoon."
+    source: s21-culturepaedia-dialect-groups
+    locator: "But unlike mainstream laksa, Katong laksa does not involve yellow noodles, and its rice noodles are cut into bite-size pieces that can be eaten with just a spoon."
+  - key: p-laksa-terengganu-festive-laksa
+    kind: preparation
+    sequence: 1
+    dimension: related_use
+    label: "Terengganu festive laksa"
+    what_changes: "Laksa kuah mentah is considered a Hari Raya delicacy in Terengganu."
+    source: s19-trx-laksa-malaysia
+    locator: "In Terengganu, the laksa kuah mentah (literally, laksa in uncooked sauce) is considered a Hari Raya delicacy."
+  - key: p-laksa-penang-table-accompaniments
+    kind: at_the_table
+    sequence: 1
+    label: "Penang table accompaniments"
+    instruction_text: "Penang laksa can be served with cucumber, salad leaves, egg, lime, shrimp paste, and bird’s-eye chili."
+    source: s01-jkkn-laksa-penang
+    locator: "The famous Penang Laksa, known for its diverse flavors in the broth, is served with slices of cucumber, salad leaves, eggs, lime, shrimp paste (petis), and bird's eye chili."
+  - key: p-laksa-add-penang-accompaniments-to-taste
+    kind: at_the_table
+    sequence: 2
+    label: "Add Penang accompaniments to taste"
+    instruction_text: "The Penang preparation instructions place noodles in a bowl, ladle on broth, and add accompaniments to taste."
+    source: s01-jkkn-laksa-penang
+    locator: "-Place the laksa noodles, pour the broth, add the accompaniments to taste, and it's ready to be served!"
+  - key: p-laksa-penang-broth-s-balanced-flavors
+    kind: sensory
+    sequence: 1
+    label: "Penang broth’s balanced flavors"
+    sensory_text: "Penang laksa broth is described as fish-rich, spicy, sour, and sweet, with a fragrant aroma of torch ginger and laksa leaves."
+    source: s01-jkkn-laksa-penang
+    locator: "With just one sip, the laksa broth provides a taste of fish richness, spiciness, sourness, and sweetness, enhanced by the fragrant aroma of torch ginger and laksa leaves."
+  - key: p-laksa-chewy-soft-noodles
+    kind: sensory
+    sequence: 2
+    label: "Chewy, soft noodles"
+    sensory_text: "The noodles are described as chewy and soft."
+    source: s01-jkkn-laksa-penang
+    locator: "The chewy and soft rice noodles complete the dish with a source of carbohydrates."
+  - key: p-laksa-a-gritty-broth-texture
+    kind: sensory
+    sequence: 3
+    label: "A gritty broth texture"
+    sensory_text: "One suggested laksa name origin links the dish to a sandy, gritty broth texture."
+    source: s19-trx-laksa-malaysia
+    locator: "It may have also been derived from the Cantonese word lɐ̀t sá which literally means ‘spicy sand’, due to the sandy and gritty texture of the broth."
+  - key: p-laksa-which-laksa-is-tangy
+    kind: question
+    sequence: 1
+    label: "Which laksa is tangy?"
+    question_text: "Which laksa is tangy?"
+    answer_text: "Its tang comes from tamarind."
+    source: s22-nlb-infopedia-laksa
+    locator: "Regional variations of laksa include the Penang assam laksa, which has a tangy taste because of its use of tamarind (assam)."
+  - key: p-laksa-does-it-use-spaghetti
+    kind: question
+    sequence: 2
+    label: "Does it use spaghetti?"
+    question_text: "Does it use spaghetti?"
+    answer_text: "Laksa Johor uses spaghetti as its noodles."
+    source: s02-jkkn-laksa-johor
+    locator: "Laksa Johor merupakan hidangan tradisional dari negeri Johor, Malaysia, yang unik kerana menggunakan spageti sebagai mi"
+  - key: p-laksa-can-i-eat-it-with-a-spoon
+    kind: question
+    sequence: 3
+    label: "Can I eat it with a spoon?"
+    question_text: "Can I eat it with a spoon?"
+    answer_text: "Katong laksa's noodles are cut into spoon-sized pieces."
+    source: s21-culturepaedia-dialect-groups
+    locator: "But unlike mainstream laksa, Katong laksa does not involve yellow noodles, and its rice noodles are cut into bite-size pieces that can be eaten with just a spoon."
+  - key: p-laksa-what-comes-with-sarawak-laksa
+    kind: question
+    sequence: 4
+    label: "What comes with Sarawak laksa?"
+    question_text: "What comes with Sarawak laksa?"
+    answer_text: "Sarawak laksa is served with bihun, shredded omelette and chicken, blanched prawns, and lime."
+    source: s19-trx-laksa-malaysia
+    locator: "Instead of the thicker rice noodles, the Sarawak laksa is eaten with thin vermicelli noodles, or bihun, together with shredded omelette, shredded chicken, blanched prawns, and lime."
+  - key: p-laksa-laksa-at-singapore-hawker-centres
+    kind: present_day
+    sequence: 1
+    label: "Laksa at Singapore hawker centres"
+    country: "Singapore"
+    context_kind: "local_tradition"
+    difference: "Singapore laksa is commonly found in hawker centres."
+    source: s22-nlb-infopedia-laksa
+    locator: "Although Singapore laksa is commonly found in hawker centres, the dish is linked to places like Katong, [Sungei Road](https://www.nlb.gov.sg/main/article-detail?cmsuuid=dcffbdd5-93ae-4091-89f7-7ad4472c179f) and [Siglap](https://www.nlb.gov.sg/main/article-detail?cmsuuid=a9e727aa-c3b4-41a1-969c-1ac718843d34)."
+  - key: p-laksa-johor-heritage-status
+    kind: present_day
+    sequence: 2
+    label: "Johor heritage status"
+    country: "Malaysia"
+    region: "Johor"
+    context_kind: "documented_reception"
+    difference: "A 2016 report said Johor had agreed to gazette laksa Johor as a heritage dish."
+    source: s14-thestar-johor-gazette
+    locator: "State Youth, Sports, Culture and Heritage committee chairman Datuk Zulkurnain Kamisan said the state government had agreed to gazette the two dishes."
+  - key: p-laksa-a-named-singapore-laksa-stall
+    kind: present_day
+    sequence: 3
+    label: "A named Singapore laksa stall"
+    country: "Singapore"
+    context_kind: "local_tradition"
+    difference: "Culturepaedia reports that the brothers opened Marine Parade Laksa in 1963 and that the family continued the business after one brother died."
+    source: s21-culturepaedia-dialect-groups
+    locator: "Janggut later taught his brother Ng Chwee Seng how to make laksa. The duo set up Marine Parade Laksa at 49 East Coast Road in 1963; Chwee Seng and his family continued the business after Janggut died in 1986."
+  - key: p-laksa-laksa-and-laksam
+    kind: component_link
+    sequence: 1
+    label: "Laksa and laksam"
+    what_changes: "The account describes Kelantan’s laksam as a name combining laksa and asam, indicating a tangy taste."
+    source: s19-trx-laksa-malaysia
+    locator: "Kelantan’s laksam (a portmanteau of laksa and asam , indicating its tangy taste)"
+  - key: p-laksa-laksa-and-laksan
+    kind: component_link
+    sequence: 2
+    label: "Laksa and laksan"
+    what_changes: "The peer-reviewed article identifies Palembang Laksan as a typical food from Palembang, Indonesia."
+    source: s10-irhs-laksa-peranakan
+    locator: "Palembang Laksan (Laksan Palembang) is a typical food from the city of Palembang in Indonesia."

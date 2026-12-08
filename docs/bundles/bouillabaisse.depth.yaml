@@ -29,7 +29,7 @@ sources:
     title: "Tout ce que vous devez savoir sur la Bouillabaisse (la vraie !)"
     url: "https://marseilletourisme.fr/en/blog/zoom-on/vraie-bouillabaisse-marseille/"
     language: fr
-    citation_text: "[s06-marseille-tourisme-zoom-vraie-bouillabaisse] Tout ce que vous devez savoir sur la Bouillabaisse (la vraie !)"
+    citation_text: "Tout ce que vous devez savoir sur la Bouillabaisse (la vraie !)"
     source_class: S1
   - key: s07-marseille-tourisme-zoom-histoire-bouillabaisse
     id: ffbe9708-ccf9-5f5e-bea2-afe9028dc6bd
@@ -37,7 +37,7 @@ sources:
     title: "La bouillabaisse de Marseille"
     url: "https://www.marseilletourisme.fr/fr/blog/zoom-sur/la-bouillabaisse-de-marseille"
     language: fr
-    citation_text: "[s07-marseille-tourisme-zoom-histoire-bouillabaisse] La bouillabaisse de Marseille"
+    citation_text: "La bouillabaisse de Marseille"
     source_class: S1
   - key: s17-marignane-carnet-bouil-a-baisse-1789
     id: 7305988c-7769-5b85-b785-7293b53316be
@@ -46,7 +46,7 @@ sources:
     url: "https://www.tourisme-marignane.com/app/uploads/marignane/2022/06/carnet-gourmand-01-bouillabaisse.pdf"
     year: 2019
     language: fr
-    citation_text: "[s17-marignane-carnet-bouil-a-baisse-1789] Carnet du patrimoine : la bouillabaisse — un « bouil-à baisse » pour les fêtes de Notre-Dame"
+    citation_text: "Carnet du patrimoine : la bouillabaisse — un « bouil-à baisse » pour les fêtes de Notre-Dame"
     source_class: S1
   - key: s02-cnrtl-etymologie-bouillabaisse
     id: 70bd53c4-b442-53b3-b595-446d48d46bc5
@@ -55,7 +55,7 @@ sources:
     url: "https://www.cnrtl.fr/etymologie/bouillabaisse/nom"
     year: 1994
     language: fr
-    citation_text: "[s02-cnrtl-etymologie-bouillabaisse] Étymologie de BOUILLABAISSE — Portail lexical"
+    citation_text: "Étymologie de BOUILLABAISSE — Portail lexical"
     source_class: S1
   - key: s03-achard-dictionnaire-provence-1785
     id: 9a37344c-4333-5207-8418-7059e3f59d52
@@ -64,7 +64,7 @@ sources:
     url: "https://archive.org/details/dictionnairedel01achgoog"
     year: 1785
     language: fr
-    citation_text: "[s03-achard-dictionnaire-provence-1785] Dictionnaire de la Provence et du Comté-Venaissin, tome I (1785), entry « BOUILHe-Baisse »"
+    citation_text: "Dictionnaire de la Provence et du Comté-Venaissin, tome I (1785), entry « BOUILHe-Baisse »"
     source_class: S2
   - key: s04-rebol-cuisiniere-provencale-1900
     id: 044c0835-1126-5e4d-b989-46760e757d7a
@@ -73,7 +73,7 @@ sources:
     url: "https://archive.org/stream/CuisiniereProvencaleReboul1900"
     year: 1900
     language: fr
-    citation_text: "[s04-rebol-cuisiniere-provencale-1900] La cuisinière Provençale, 3e éd. (1900), recipes 40–44"
+    citation_text: "La cuisinière Provençale, 3e éd. (1900), recipes 40–44"
     source_class: S2
   - key: s19-ina-bouillabaisse-gault-millau-1967
     id: bb8663b6-3bb0-59b2-85fa-9bf4b9e7d5dd
@@ -82,7 +82,7 @@ sources:
     url: "https://www.ina.fr/ina-eclaire-actu/video/caf9405560201/bouillabaisse"
     year: 1967
     language: fr
-    citation_text: "[s19-ina-bouillabaisse-gault-millau-1967] La bouillabaisse, l’émission de télévision — 1967"
+    citation_text: "La bouillabaisse, l’émission de télévision — 1967"
     source_class: S2
   - key: s16-rtl-recette-bouillabaisse-calanque-bleue
     id: 96f72dd6-4bc2-5bdd-a9ca-387dfce4aac2
@@ -91,7 +91,7 @@ sources:
     url: "https://www.rtl.fr/actu/food/recette-de-la-bouillabaisse-facon-la-calanque-bleue-7900236853"
     year: 2021
     language: fr
-    citation_text: "[s16-rtl-recette-bouillabaisse-calanque-bleue] La recette de la bouillabaisse, façon « La Calanque Bleue »"
+    citation_text: "La recette de la bouillabaisse, façon « La Calanque Bleue »"
     source_class: S3
   - key: s25-actu-fr-charte-bouillabaisse-gallignali
     id: 49a78188-17ad-53d2-aa4e-e6127ea074e1
@@ -99,7 +99,7 @@ sources:
     title: "Marseille. Pourquoi la vraie bouillabaisse est si chère"
     url: "https://actu.fr/provence-alpes-cote-d-azur/marseille_13055/marseille-pourquoi-la-vraie-bouillabaisse-est-si-chere_58940360.html"
     language: fr
-    citation_text: "[s25-actu-fr-charte-bouillabaisse-gallignali] Marseille. Pourquoi la vraie bouillabaisse est si chère"
+    citation_text: "Marseille. Pourquoi la vraie bouillabaisse est si chère"
     source_class: S3
   - key: s13-miramar-charte-bouillabaisse
     id: 6ece187c-13a5-5a80-85e1-398bdc1d73ad
@@ -107,7 +107,7 @@ sources:
     title: "La Bouillabaisse — La Charte"
     url: "https://lemiramar.fr/la-bouillabaisse/"
     language: fr
-    citation_text: "[s13-miramar-charte-bouillabaisse] La Bouillabaisse — La Charte"
+    citation_text: "La Bouillabaisse — La Charte"
     source_class: S4
   - key: s14-gault-millau-bouillabaisse-marseille
     id: 1e2caf41-8049-595f-8208-c4a0e7b6f802
@@ -116,7 +116,7 @@ sources:
     url: "https://fr.gaultmillau.com/en/news/ou-manger-une-bonne-bouillabaisse-a-marseille"
     year: 2026
     language: en
-    citation_text: "[s14-gault-millau-bouillabaisse-marseille] Where can you eat a good bouillabaisse in Marseille?"
+    citation_text: "Where can you eat a good bouillabaisse in Marseille?"
     source_class: S4
   - key: s15-michelin-bouillabaisse-ludovic-turac
     id: c5b32628-fdf1-5310-9e8b-4e61fd2a122d
@@ -124,7 +124,7 @@ sources:
     title: "La bouillabaisse vue par Ludovic Turac"
     url: "https://guide.michelin.com/fr/fr/article/dining-in/la-bouillabaisse-vue-par-ludovic-turac"
     language: fr
-    citation_text: "[s15-michelin-bouillabaisse-ludovic-turac] La bouillabaisse vue par Ludovic Turac"
+    citation_text: "La bouillabaisse vue par Ludovic Turac"
     source_class: S4
   - key: s22-grand-bar-des-goudes-bouillabaisse
     id: fbb6c454-f260-590c-9954-0263cf661e35
@@ -132,8 +132,29 @@ sources:
     title: "L'Esplaï du Grand Bar des Goudes"
     url: "https://www.grandbardesgoudes.com/"
     language: fr
-    citation_text: "[s22-grand-bar-des-goudes-bouillabaisse] L'Esplaï du Grand Bar des Goudes"
+    citation_text: "L'Esplaï du Grand Bar des Goudes"
     source_class: S4
+  - key: s05-marseille-tourisme-office-bouillabaisse
+    id: 78086b4b-8029-5146-bcf4-444cf46ff0ff
+    source_type: web
+    title: "La bouillabaisse"
+    url: "https://www.marseille-tourisme.com/decouvrez-marseille/gastronomie/specialitees-culinaires-marseillaises/la-bouillabaisse"
+    language: fr
+    source_class: S1
+  - key: s20-guardian-perfect-bouillabaisse-marseille
+    id: 90c2fedd-608a-51c0-9c65-a6c75252b9af
+    source_type: web
+    title: "My search for Marseille's perfect bouillabaisse"
+    url: "https://www.theguardian.com/travel/2026/nov/30/perfect-bouillabaisse-restaurants-marseilles-france"
+    language: en
+    source_class: S3
+  - key: s23-tudublin-belledent-bouillabaisse-dish-in-motion
+    id: f3bda805-89a7-5a55-922c-6d0145dfeb91
+    source_type: web
+    title: "Bouillabaisse: A Traditional Dish in Motion in Order to Survive"
+    url: "https://arrow.tudublin.ie/cgi/viewcontent.cgi?article=1269&context=dgs"
+    language: en
+    source_class: S2
 culture_items:
   - key: bouillabaisse-the-sanjanen-saying
     kind: naming
@@ -555,3 +576,272 @@ journey_movements:
     confidence: documented
     source: s22-grand-bar-des-goudes-bouillabaisse
 
+# ── the practice notes -- PHASE D ───────────────────────────────────
+#
+# The Field Guide's last phase: what the dish is, what a diner does
+# with it, what to ask about it, and where it sits today.
+#
+# Every note carries ONE source and the exact passage it comes from.
+# The locators were checked against the captured source text before
+# this section was written, and the sources below are the ones the
+# notes cite -- including the three that the sections above did not
+# need, which are declared here so a note never cites a source the
+# bundle has not declared.
+#
+# The comparisons are the notes' reason for existing. A comparison
+# with no axis is a list of facts pretending to be a comparison, so
+# every preparation names the dimension it differs on.
+
+practice_notes:
+  - key: p-bouillabaisse-marseille-fish-minimum
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Marseille fish minimum"
+    what_changes: "The Marseille tourist office says a Marseille-style bouillabaisse must include at least four species from its listed fish and shellfish."
+    source: s05-marseille-tourisme-office-bouillabaisse
+    locator: "La bouillabaisse marseillaise doit comprendre au minimum 4 espèces parmi les suivantes :"
+  - key: p-bouillabaisse-charter-and-cooking-craft
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Charter and cooking craft"
+    what_changes: "The charter sets out elements of a quality bouillabaisse while respecting the professional cook’s craft."
+    source: s13-miramar-charte-bouillabaisse
+    locator: "Cette charte a donc pour objet, tout en respectant l’art du professionnel, de préciser les éléments d’une Bouillabaisse de qualité, en vue de promouvoir ce plat régional auprès de la clientèle."
+  - key: p-bouillabaisse-a-flexible-family-tradition
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "A flexible family tradition"
+    what_changes: "A Marseille restaurateur’s descendant describes bouillabaisse as a family preparation that varies from one grandmother’s recipe to another."
+    source: s25-actu-fr-charte-bouillabaisse-gallignali
+    locator: "Pourtant, beaucoup vous diront que la Bouillabaisse est une histoire de famille. Une préparation qui varie, d’une recette de grand-mère à une autre."
+  - key: p-bouillabaisse-reboul-s-quick-staged-cook
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Reboul’s quick, staged cook"
+    what_changes: "Reboul’s Marseille method starts the firm fish first, adds tender fish after five minutes, and finishes after ten minutes of boiling."
+    source: s04-rebol-cuisiniere-provencale-1900
+    locator: "Après 5 minutes d’ébullition, ajoutez le poisson tendre, tel «pie loup, roucaou, etc. Continuez l’ébullition, toujours vivement, encore 5 minutes, ce qui fait 10 minutes depuis le commencement de l’ébullition."
+  - key: p-bouillabaisse-the-fire-under-the-pot
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "The fire under the pot"
+    what_changes: "Reboul directs the cook to set the pot halfway into the stove so flames surround about half of it."
+    source: s04-rebol-cuisiniere-provencale-1900
+    locator: "La casserole doit entrer à moitié dans le fourneau, c’est-à-dire qu’elle doit être à moitié environnée de flammes."
+  - key: p-bouillabaisse-calanque-bleue-s-marination
+    kind: preparation
+    sequence: 3
+    dimension: cooking_technique
+    label: "Calanque Bleue’s marination"
+    what_changes: "La Calanque Bleue’s recipe marinates its fish for twelve hours in cold saffron broth, then simmers them for about fifteen minutes."
+    source: s16-rtl-recette-bouillabaisse-calanque-bleue
+    locator: "Laissez mariner les poissons 12h dans un bouillon froid à base de safran. Les 5 poissons à avoir : congre, vive avec ses arrêtes dorsales, rascasse, rouget grondin (que l’on appelle ici la galinette) et un St Pierre."
+  - key: p-bouillabaisse-calanque-bleue-s-accompaniments
+    kind: preparation
+    sequence: 1
+    dimension: component_dish
+    label: "Calanque Bleue’s accompaniments"
+    what_changes: "The Calanque Bleue recipe serves rouille, croutons, and grated cheese alongside the fish."
+    source: s16-rtl-recette-bouillabaisse-calanque-bleue
+    locator: "Préparer rouille, croûtons et fromage râpé, qui serviront d'accompagnement."
+  - key: p-bouillabaisse-creative-restaurant-versions
+    kind: preparation
+    sequence: 1
+    dimension: modern_adaptation
+    label: "Creative restaurant versions"
+    what_changes: "A Marseille restaurant guide describes gourmet, deconstructed versions that aim to preserve the dish’s essence."
+    source: s14-gault-millau-bouillabaisse-marseille
+    locator: "The chefs at Le Petit Nice (4 toques) and Auffo (2 toques), meanwhile, present gourmet, deconstructed versions that still preserve the dish’s essence."
+  - key: p-bouillabaisse-two-dishes-fish-filleted-at-the-table
+    kind: at_the_table
+    sequence: 1
+    label: "Two dishes, the fish cut at the table"
+    instruction_text: "The Marseille tourist office describes the broth and fish served separately, with the fish cut in front of diners; diners may combine them in a deep plate or eat them apart."
+    source: s05-marseille-tourisme-office-bouillabaisse
+    locator: "De façon générale cette préparation est servie dans 2 plats différents : le poisson d’un côté, le bouillon sur le réchaud. Selon le goût du convive, les deux peuvent être mélangés dans une assiette creuse ou bien servis à part. Mais une règle demeure fondamentale, c’est le découpage du poisson devant les convives."
+  - key: p-bouillabaisse-broth-first-fish-next
+    kind: at_the_table
+    sequence: 2
+    label: "Broth first, fish next"
+    instruction_text: "At the Grand Bar des Goudes, diners are served the soup first and the fish afterward, lifted in front of them."
+    source: s22-grand-bar-des-goudes-bouillabaisse
+    locator: "En deux temps : la soupe d’abord, les poissons ensuite, levés devant vous."
+  - key: p-bouillabaisse-rouille-and-garlic-croutons
+    kind: at_the_table
+    sequence: 3
+    label: "Rouille and garlic croutons"
+    instruction_text: "The Marseille tourist office says rouille or aïoli may be served with croutons rubbed with garlic."
+    source: s05-marseille-tourisme-office-bouillabaisse
+    locator: "On servira également la ou les sauces (rouille ou aïoli) accompagnées éventuellement de croûtons frottés à l’ail."
+  - key: p-bouillabaisse-keeping-the-fish-hot
+    kind: at_the_table
+    sequence: 4
+    label: "Keeping the fish hot"
+    instruction_text: "A Guardian restaurant account says diners were told to put rouille on the croutons, use aïoli on the fish, and dip both into the soup just before eating."
+    source: s20-guardian-perfect-bouillabaisse-marseille
+    locator: "When the fish soup was served, I was instructed to use the rouille on the croutons and a separate bowl of aioli on the fish itself, before dunking both into the soup just before eating to keep them hot."
+  - key: p-bouillabaisse-what-does-the-name-mean
+    kind: question
+    sequence: 1
+    label: "What does the name mean?"
+    question_text: "What does the name mean?"
+    answer_text: "The Marseille tourist office explains it as “when it boils, lower the heat”."
+    source: s05-marseille-tourisme-office-bouillabaisse
+    locator: "Tout simplement parce que lorsque le bouillon bout on doit baisser le feu afin que les poissons cuisent “ quand ça bout, on abaisse”."
+  - key: p-bouillabaisse-what-does-the-charter-require
+    kind: question
+    sequence: 2
+    label: "What does the charter require?"
+    question_text: "What does the charter require?"
+    answer_text: "The city tourist office lists a minimum of four fish species from its named selection."
+    source: s05-marseille-tourisme-office-bouillabaisse
+    locator: "La bouillabaisse marseillaise doit comprendre au minimum 4 espèces parmi les suivantes :"
+  - key: p-bouillabaisse-why-does-marseille-claim-the-dish
+    kind: question
+    sequence: 3
+    label: "Why does Marseille claim the dish?"
+    question_text: "Why does Marseille claim the dish?"
+    answer_text: "The city tourist office calls it an emblematic dish of the city while also noting a possible Greek and Roman origin."
+    source: s05-marseille-tourisme-office-bouillabaisse
+    locator: "La bouillabaisse est un plat emblématique de notre belle ville néanmoins ce plat serait d’origine grecque et romaine…"
+  - key: p-bouillabaisse-what-fish-might-be-in-season
+    kind: question
+    sequence: 4
+    label: "What fish might be in season?"
+    question_text: "What fish might be in season?"
+    answer_text: "Chef Ludovic Turac says the traditional fish are not caught at the same time of year and lets local small fishers’ daily catch guide his version."
+    source: s15-michelin-bouillabaisse-ludovic-turac
+    locator: "Les poissons qui traditionnellement composent la bouillabaisse ne se pêchent pas au même moment de l’année."
+  - key: p-bouillabaisse-le-rhul-today
+    kind: present_day
+    sequence: 1
+    label: "Le Rhul today"
+    country: "France"
+    region: "Marseille"
+    context_kind: "local_tradition"
+    difference: "Actu Marseille reports that Le Rhul remains among the last signatories of the charter and gives its bouillabaisse price as €68."
+    source: s25-actu-fr-charte-bouillabaisse-gallignali
+    locator: "C’est le sens de la tradition et la subtilité des produits qui font aujourd’hui de la bouillabaisse un plat coûteux. Autrefois « plat de pauvre », cuisiné avec les poissons non présentables aux clients,"
+  - key: p-bouillabaisse-a-day-s-catch-at-the-goudes
+    kind: present_day
+    sequence: 2
+    label: "A day’s catch at the Goudes"
+    country: "France"
+    region: "Marseille"
+    context_kind: "local_tradition"
+    difference: "The Grand Bar des Goudes says its bouillabaisse uses rockfish brought in that day, often by the nearby port’s fishers, and must be ordered a day ahead."
+    source: s22-grand-bar-des-goudes-bouillabaisse
+    locator: "La bouillabaisse n’y est pas un plat de carte parmi d’autres. Elle se prépare avec les poissons de roche ramenés le jour même, le plus souvent par les pêcheurs du petit port, à quelques pas de la salle. C’est la raison pour laquelle"
+  - key: p-bouillabaisse-turac-s-seasonal-version
+    kind: present_day
+    sequence: 3
+    label: "Turac’s seasonal version"
+    country: "France"
+    region: "Marseille"
+    context_kind: "individual_interpretation"
+    difference: "Chef Ludovic Turac says his bouillabaisse varies with the seasons and follows the daily catch from local small-scale fishers."
+    source: s15-michelin-bouillabaisse-ludovic-turac
+    locator: "Je travaille avec de petits pêcheurs locaux et cuisine le produit quotidien de leur pêche. Ce sont eux qui me dictent la composition de ma bouillabaisse."
+  - key: p-bouillabaisse-a-roasted-mullet-interpretation
+    kind: present_day
+    sequence: 4
+    label: "A roasted-mullet interpretation"
+    country: "France"
+    region: "Marseille"
+    context_kind: "individual_interpretation"
+    difference: "Turac describes a version served ten months a year: roasted red mullet with reduced rockfish soup and traditional ingredients including saffron, olive oil, pastis, and garlic."
+    source: s15-michelin-bouillabaisse-ludovic-turac
+    locator: "Je sers 10 mois sur 12 un beau rouget rôti, façon bouillabaisse, accompagné d’une réduction de soupe de poissons de roche, avec évidement les autres ingrédients caractéristiques de la recette traditionnelle comme le safran pistil de Provence, l’huile d’olive, bien sûr, le pastis et l’ail."
+  - key: p-bouillabaisse-a-revisited-version-in-marseille
+    kind: present_day
+    sequence: 5
+    label: "A revisited version in Marseille"
+    country: "France"
+    region: "Marseille"
+    context_kind: "individual_interpretation"
+    difference: "The Guardian describes Oléa’s modern take as adding salmon, tuna, mussels, and king prawns, departing from the charter’s ingredients."
+    source: s20-guardian-perfect-bouillabaisse-marseille
+    locator: "So I tried another modern take on the classic dish at Oléa, which digresses from the charter’s ingredients and throws in salmon, tuna, mussels and king prawns."
+  - key: p-bouillabaisse-a-lower-priced-contemporary-option
+    kind: present_day
+    sequence: 6
+    label: "A lower-priced contemporary option"
+    country: "France"
+    region: "Marseille"
+    context_kind: "individual_interpretation"
+    difference: "The Guardian lists Oléa’s revisited bouillabaisse at €31 and describes its soup as lighter and less fishy than the other versions the writer tried."
+    source: s20-guardian-perfect-bouillabaisse-marseille
+    locator: "The soup was lighter and less fishy than the others I tried"
+  - key: p-bouillabaisse-a-guide-price-at-chez-fonfon
+    kind: present_day
+    sequence: 7
+    label: "A guide price at Chez Fonfon"
+    country: "France"
+    region: "Marseille"
+    context_kind: "local_tradition"
+    difference: "Gault&Millau lists Chez Fonfon’s bouillabaisse at €65."
+    source: s14-gault-millau-bouillabaisse-marseille
+    locator: "- Price: €65"
+  - key: p-bouillabaisse-a-golden-aromatic-soup
+    kind: sensory
+    sequence: 1
+    label: "A golden, aromatic soup"
+    sensory_text: "A quotation reproduced in an academic study describes bouillabaisse as a golden soup concentrating the aromas of the shore."
+    source: s23-tudublin-belledent-bouillabaisse-dish-in-motion
+    locator: "Bouillabaisse, this golden soup, this incomparable golden soup which embodies and concentrates all the aromas of our shores"
+  - key: p-bouillabaisse-pepper-in-the-broth
+    kind: sensory
+    sequence: 2
+    label: "Pepper in the broth"
+    sensory_text: "A Guardian review says Espelette pepper gave the dish a noticeable kick."
+    source: s20-guardian-perfect-bouillabaisse-marseille
+    locator: "The kick elevated the whole dish"
+  - key: p-bouillabaisse-a-rich-rouille
+    kind: sensory
+    sequence: 3
+    label: "A rich rouille"
+    sensory_text: "The Guardian reviewer describes one rouille as especially rich and delicious."
+    source: s20-guardian-perfect-bouillabaisse-marseille
+    locator: "the rouille was the most deliciously rich I tasted."
+  - key: p-bouillabaisse-rouille-as-a-separate-sauce
+    kind: component_link
+    sequence: 1
+    label: "Rouille as a separate sauce"
+    what_changes: "Reboul gives rouille its own recipe, made with garlic, Spanish chillies, soaked bread, olive oil, and bouillabaisse broth."
+    source: s04-rebol-cuisiniere-provencale-1900
+    locator: "Pilez finement au mortier 2 pousses d’ail et 2 piments routes d’Kspagne ; ajoutez gros comme une noix de mie de pain trempée et exprimée ensuite; le tout bien broyé, ajoutez 2 cuillerées d’huile d’olive, et délayez cette piommade avec 2 décilitres environ du bouillon de la bouillabaisse."
+  - key: p-bouillabaisse-croutons-for-the-soup
+    kind: component_link
+    sequence: 2
+    label: "Croutons for the soup"
+    what_changes: "Reboul serves the strained broth over slices of bread in a deep dish and presents the fish separately."
+    source: s04-rebol-cuisiniere-provencale-1900
+    locator: "Retirez alors du feu, passez le liquide sur des tranches de pain d’un centimètre et demi d’épaisseur, rangées dans un plat creux. Dressez symétriquement le poisson sur un autre plat."
+  - key: p-bouillabaisse-a-fishless-related-dish
+    kind: component_link
+    sequence: 3
+    label: "A fishless related dish"
+    what_changes: "Reboul includes a related preparation called bouillabaisse borgne, made with potatoes and poached eggs rather than fish."
+    source: s04-rebol-cuisiniere-provencale-1900
+    locator: "La plus excentrique est la bouillabaisse sans poissons ou bouillabaisse d’œufs ; voyez la formule 44."
+  - key: p-bouillabaisse-build-a-serving-order-guide
+    kind: study
+    sequence: 1
+    label: "Build a serving-order guide"
+    sensory_text: "The service runs in two passes: the fish soup comes first in its tureen with saffron rouille, garlic croutons and emmental, and the rockfish follow, shown in the room and lifted at the table."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "The soup, first"
+          text: "The fish soup comes first, served in a tureen with saffron rouille, garlic croutons and emmental."
+        - label: "The rockfish, whole"
+          text: "Then come the rockfish — several varieties, depending on the day's catch and what the port's fishers bring in — presented whole."
+        - label: "Lifted at the table"
+          text: "The fish are shown in the dining room and lifted at the table before being dressed on the plate, with the favouilles alongside."
+    source: s22-grand-bar-des-goudes-bouillabaisse
+    locator: "En deux temps : la soupe d’abord, les poissons ensuite, levés devant vous."
