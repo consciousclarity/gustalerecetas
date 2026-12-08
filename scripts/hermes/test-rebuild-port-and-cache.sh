@@ -120,6 +120,51 @@ case "${1:-}" in
       esac
     fi
     ;;
+  images)
+    # The image list. The format string decides which columns are
+    # printed; the fixture holds repository|tag|created|image-id.
+    if [ -n "${DOCKER_IMAGES_FIXTURE:-}" ] && [ -f "${DOCKER_IMAGES_FIXTURE}" ]; then
+      case " $* " in
+        *'{{.Repository}}|'*)
+          awk -F'|' '{print $1"|"$2"|"$3}' "${DOCKER_IMAGES_FIXTURE}"
+          ;;
+        *)
+          awk -F'|' '{print $1":"$2}' "${DOCKER_IMAGES_FIXTURE}"
+          ;;
+      esac
+    fi
+    ;;
+  ps)
+    # The containers. The fixture holds name|image-reference|image-id.
+    if [ -n "${DOCKER_PS_FIXTURE:-}" ] && [ -f "${DOCKER_PS_FIXTURE}" ]; then
+      case " $* " in
+        *'{{.Image}}'*)  awk -F'|' '{print $2}' "${DOCKER_PS_FIXTURE}" ;;
+        *'{{.Names}}'*)  awk -F'|' '{print $1}' "${DOCKER_PS_FIXTURE}" ;;
+      esac
+    fi
+    ;;
+  inspect|rmi|image)
+    # `inspect` and `image inspect` answer with an id. The id is
+    # looked up by the LAST argument: a container name for a
+    # container, a repo:tag for an image.
+    fmt=$(printf '%s\n' "$@" | grep -oE '\{\{\.[A-Za-z]+\}\}' | head -1)
+    target="${!#}"
+    if [ -n "${DOCKER_IMAGES_FIXTURE:-}" ] && [ -n "${DOCKER_PS_FIXTURE:-}" ]; then
+      case "$fmt" in
+        '{{.Id}}')
+          awk -F'|' -v t="$target" '$1":"$2 == t {print $4}' "${DOCKER_IMAGES_FIXTURE}"
+          ;;
+        '{{.Image}}')
+          awk -F'|' -v t="$target" '$1 == t {print $3}' "${DOCKER_PS_FIXTURE}"
+          ;;
+      esac
+    fi
+    # The removal can be made to FAIL, so the test can prove that a
+    # failed prune returns 0 and cannot fail a deployed rebuild.
+    if [ "${1:-}" = "rmi" ] && [ "${DOCKER_RMI_FAILS:-0}" = "1" ]; then
+      exit 1
+    fi
+    ;;
 esac
 exit 0
 STUB
@@ -355,6 +400,209 @@ if [ "$fail_rc" -eq 0 ]; then
   ok "a failed prune returns 0 -- it cannot fail the rebuild"
 else
   bad "a failed prune returns $fail_rc -- under set -e that would abort the rebuild"
+fi
+
+# ===========================================================================
+# ASSERTION 3: THE GHCR DEPLOY IMAGES ARE PRUNED, AND ONLY THEY.
+# ===========================================================================
+#
+# THE 12 GB PROBLEM
+# ------------------
+# The deploy images -- the ones the running containers are made of --
+# were never pruned: the old prune only looked at LOCAL `live-data-*`
+# tags, so the `ghcr.io/...` images accumulated until ~12 GB had to be
+# reclaimed by hand.
+#
+# The rules this asserts, all of them the ones that matter on a
+# production host:
+#
+#   * the THREE NEWEST tags of each allowlisted repository survive;
+#   * the older ones are removed, and NEVER with `-f`;
+#   * an image a container refers to is NOT removed, whether the
+#     container refers to it by TAG or by IMAGE ID;
+#   * an image outside the allowlist is never touched at all;
+#   * a failed removal returns 0, so it cannot fail a rebuild that
+#     has already deployed the site.
+echo ""
+echo "--- prune_ghcr_deploy_images ---"
+
+# THE FIXTURE. Four allowlisted repositories, five tags each, oldest
+# first, and the two oldest of each are prune candidates. Plus repos
+# that are NOT ours, which must survive untouched.
+R1="ghcr.io/consciousclarity/gustalerecetas/gustale-api"
+R2="ghcr.io/consciousclarity/gustalerecetas/gustale-web-geo"
+R3="ghcr.io/consciousclarity/gustale.com/gustale-api"
+R4="ghcr.io/consciousclarity/gustale.com/gustale-web-geo"
+FOREIGN="ghcr.io/someoneelse/other-app"
+
+IMG_FIX="$TMP/images.fixture"
+: > "$IMG_FIX"
+for repo in "$R1" "$R2" "$R3" "$R4"; do
+  for n in 1 2 3 4 5; do
+    # repository|tag|created|image-id -- oldest (t1) to newest (t5).
+    printf '%s|t%s|2026-12-0%s 10:00:00 +0800 WITA|sha256:%s-t%s\n' \
+      "$repo" "$n" "$n" "${repo##*/}" "$n" >> "$IMG_FIX"
+  done
+done
+# NOT OURS. A different owner, a base image, and the LOCAL
+# `gustale-web-geo` tag the CI deploy makes. None of these may be
+# removed by this prune.
+for n in 1 2 3 4; do
+  printf '%s|n%s|2026-12-0%s 10:00:00 +0800 WITA|sha256:foreign-t%s\n' \
+    "$FOREIGN" "$n" "$n" "$n" >> "$IMG_FIX"
+done
+printf 'ubuntu|22.04|2026-12-01 10:00:00 +0800 WITA|sha256:ubuntu-1\n' >> "$IMG_FIX"
+printf 'ubuntu|latest|2026-12-01 10:00:00 +0800 WITA|sha256:ubuntu-2\n' >> "$IMG_FIX"
+printf 'gustale-web-geo|live-data-abc1234-geo|2026-12-01 10:00:00 +0800 WITA|sha256:local-1\n' >> "$IMG_FIX"
+
+# THE CONTAINERS. Three of them, each pinning an image in a DIFFERENT
+# way, so that neither check can be doing the other's job:
+#   gustale-api    -- the newest image of R3, running. Kept anyway.
+#   stopped-web    -- a STOPPED container still referring to R4:t2 BY
+#                     TAG, but running an image whose ID is NOT R4:t2's
+#                     (the tag was moved onto a newer image). Only the
+#                     TAG check can save R4:t2 here.
+#   retagged-api   -- a container whose image was re-tagged: it refers
+#                     to R1:t5 by tag, but its IMAGE ID is R1:t1's, so
+#                     only the ID check can save R1:t1.
+PS_FIX="$TMP/ps.fixture"
+cat > "$PS_FIX" <<FIXTURE
+gustale-api|$R3:t5|sha256:gustale-api-t5
+stopped-web|$R4:t2|sha256:stopped-web-old-image
+retagged-api|$R1:t5|sha256:gustale-api-t1
+FIXTURE
+
+export DOCKER_IMAGES_FIXTURE="$IMG_FIX"
+export DOCKER_PS_FIXTURE="$PS_FIX"
+
+# The function, extracted from the REAL script.
+ghcr_body="$(extract_function prune_ghcr_deploy_images)"
+if [ -z "$ghcr_body" ]; then
+  bad "could not extract prune_ghcr_deploy_images() from the script"
+else
+  ok "prune_ghcr_deploy_images() was extracted from the real script"
+fi
+
+: > "$DOCKER_CALLS"
+(
+  export PATH="$SHIM:$PATH"
+  # shellcheck disable=SC1090
+  eval "$ghcr_body"
+  prune_ghcr_deploy_images
+)
+ghcr_rc=$?
+
+if [ "$ghcr_rc" -eq 0 ]; then
+  ok "the prune returns 0"
+else
+  bad "the prune returned $ghcr_rc"
+fi
+
+# THE THREE NEWEST OF EACH REPO SURVIVE.
+for repo in "$R1" "$R2" "$R3" "$R4"; do
+  kept_ok=1
+  for n in 3 4 5; do
+    if grep -qE "^rmi ${repo//./\\.}:t${n}( |$)" "$DOCKER_CALLS"; then
+      kept_ok=0
+    fi
+  done
+  if [ "$kept_ok" -eq 1 ]; then
+    ok "$repo keeps its 3 newest tags"
+  else
+    bad "$repo had one of its 3 newest tags removed. Recorded:"
+    sed 's/^/          /' "$DOCKER_CALLS"
+  fi
+done
+
+# THE OLDER ONES ARE REMOVED. Every repo has two candidates (t1, t2);
+# the ones that are NOT pinned by a container must be gone.
+if grep -qE "^rmi ${R2//./\\.}:t1( |$)" "$DOCKER_CALLS"; then
+  ok "the oldest unpinned tag of a repo is removed"
+else
+  bad "the oldest unpinned tag of a repo was NOT removed. Recorded:"
+  sed 's/^/          /' "$DOCKER_CALLS"
+fi
+if grep -qE "^rmi ${R3//./\\.}:t2( |$)" "$DOCKER_CALLS"; then
+  ok "the second-oldest unpinned tag of a repo is removed"
+else
+  bad "the second-oldest unpinned tag of a repo was NOT removed. Recorded:"
+  sed 's/^/          /' "$DOCKER_CALLS"
+fi
+
+# `-f` IS NEVER PASSED. This is the one that can take the running
+# image out under a live container.
+if grep -qE '^rmi .*(^| )-f( |$)' "$DOCKER_CALLS"; then
+  bad "the prune asked for 'docker rmi -f' -- that removes an image a container is using"
+else
+  ok "the prune never asks for 'docker rmi -f'"
+fi
+
+# EVERY REMOVAL TARGET IS ONE WHOLE IMAGE REFERENCE. The creation
+# time contains spaces, so a naive word-split of the image list tears
+# a reference in half -- and `docker rmi` is then handed a fragment
+# that matches no image. The target must be exactly `repository:tag`:
+# no spaces, no pipes.
+if grep -qE '^rmi .*[^a-zA-Z0-9._:/@+-]' "$DOCKER_CALLS"; then
+  bad "a removal target was not a whole image reference (it was torn apart). Recorded:"
+  sed 's/^/          /' "$DOCKER_CALLS"
+else
+  ok "every removal target is one whole repository:tag reference"
+fi
+
+# AN IMAGE A CONTAINER REFERS TO IS NOT REMOVED. Twice: once by tag
+# (the stopped container) and once by image id (the re-tagged one).
+if grep -qE "^rmi ${R4//./\\.}:t2( |$)" "$DOCKER_CALLS"; then
+  bad "the image a STOPPED container refers to by tag was removed"
+else
+  ok "the image a stopped container refers to by tag is kept"
+fi
+if grep -qE "^rmi ${R1//./\\.}:t1( |$)" "$DOCKER_CALLS"; then
+  bad "the image a container's IMAGE ID points at was removed"
+else
+  ok "the image a container's image id points at is kept"
+fi
+
+# NOT ONE IMAGE OUTSIDE THE ALLOWLIST IS TOUCHED.
+foreign_touched=0
+for repo in "$FOREIGN" ubuntu gustale-web-geo; do
+  if grep -qE "^rmi ${repo//./\\.}(:| )" "$DOCKER_CALLS"; then
+    foreign_touched=1
+  fi
+done
+if [ "$foreign_touched" -eq 0 ]; then
+  ok "no image outside the allowlist is touched"
+else
+  bad "the prune removed an image OUTSIDE the allowlist. Recorded:"
+  sed 's/^/          /' "$DOCKER_CALLS"
+fi
+
+# AND NO BROAD PRUNE IS EVER ASKED FOR.
+for dangerous in "image prune" "system prune" "volume prune" "container prune" "builder prune"; do
+  if grep -qE "^$dangerous" "$DOCKER_CALLS"; then
+    bad "the prune asked for 'docker $dangerous'"
+  else
+    ok "the prune does NOT ask for 'docker $dangerous'"
+  fi
+done
+
+# A FAILED REMOVAL RETURNS 0. The rebuild has already deployed the
+# site by the time the prune runs, so a failed prune must not take the
+# rebuild down with it.
+echo ""
+echo "--- prune_ghcr_deploy_images when the removal FAILS ---"
+: > "$DOCKER_CALLS"
+(
+  export PATH="$SHIM:$PATH"
+  export DOCKER_RMI_FAILS=1
+  # shellcheck disable=SC1090
+  eval "$ghcr_body"
+  prune_ghcr_deploy_images
+)
+fail_rc=$?
+if [ "$fail_rc" -eq 0 ]; then
+  ok "a failed removal returns 0 -- it cannot fail the rebuild"
+else
+  bad "a failed removal returns $fail_rc -- under set -e that would abort the rebuild"
 fi
 
 echo ""
