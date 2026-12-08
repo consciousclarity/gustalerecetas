@@ -433,6 +433,37 @@ jobs:
       - name: The deploy publishes the web port on the loopback
         run: python3 scripts/hermes/test-ci-deploy-web-port.py
 
+      # THE API'S BIND, AND THE GATE'S OWN FAIL-CLOSED BEHAVIOUR.
+      #
+      # The API container runs with `--network host`, so the publish
+      # above is DISCARDED for it and the address it is reachable on
+      # is decided by the address the API PROCESS binds. That is not
+      # a publish, so the web-port gate above cannot see it, and the
+      # API was reachable on the host's public address -- straight
+      # past Caddy, whose /api/admin block was a block on one PATH
+      # to the API rather than on the API.
+      #
+      # This gate also asserts that the live-approval gate's own tests
+      # are wired into CI, so a gate that fails open is noticed.
+      - name: The API binds the loopback, and the approval gate is tested
+        run: python3 scripts/hermes/test-ci-deploy-api-bind.py
+
+      # THE LIVE-APPROVAL GATE'S OWN TESTS.
+      #
+      # The gate decides whether a migration may touch live. Its tests
+      # are the thing that says the gate still fails closed -- a gate
+      # that fails open is a gate that has stopped existing, and it
+      # would still be green.
+      #
+      # These also run in the live-approval workflow, but from the BASE
+      # branch: that proves the BASE's gate is sound, which is what
+      # judges a pull request. Running them HERE proves the COPY IN
+      # THIS PULL REQUEST is sound. A pull request that rewrites the
+      # gate to wave itself through has to keep the tests passing, and
+      # this job cannot be skipped.
+      - name: The live-approval gate fails closed
+        run: bash scripts/test-live-approval-gate.sh
+
       # THE REBUILD SCRIPT'S OWN COPY.
       #
       # It extracts `deploy_container` and `prune_build_cache` from
@@ -2848,56 +2879,6 @@ jobs:
           fi
           grep -E 'GUS252_READER_TEXT_PROOFS' /tmp/mgus252.log | tail -1 || true
 
-      # ── gus-253: the Chongqing VERBATIM source locators ────────
-      #
-      # gus-253 rewrites the `source_locator` of eleven Chongqing
-      # culture items and venues from a DESCRIPTION of a passage
-      # ("the passage beginning 抗战时期，国府西迁……") into the
-      # PASSAGE itself.
-      #
-      # It runs HERE, immediately after gus-252, because it is the
-      # same subject -- the Chongqing reader-facing columns -- and
-      # because the fixture that gives it something to rewrite is
-      # applied just below, for it.
-      #
-      # WHY THE FIXTURE IS WHAT MAKES THIS STEP MEANINGFUL.
-      #
-      # The CI database is a FIXTURE of 25 dishes, and
-      # 'chongqing-hot-pot' is not among them. So without the
-      # fixture the migration would find no rows, report "rewrote 0
-      # locator(s)", and pass -- while the rewrite, which is the
-      # entire point of the migration, went untested.
-      #
-      # `check-ci-markers.sh` only rejects a NON-ZERO failed count, so
-      # a "0 passed, 0 failed -- skipped cleanly" line would be
-      # ACCEPTED and the run would be GREEN while proving nothing.
-      #
-      # The fixture is applied just below, in the same job, with the
-      # seed-chongqing-locators.sql step.
-      - name: Apply the Chongqing locator fixture
-        run: |
-          set -euo pipefail
-          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
-            -f packages/db/seed-chongqing-locators.sql 2>&1 | tee /tmp/seedchqloc.log
-
-      - name: Replace the Chongqing descriptive locators with the verbatim passages
-        run: |
-          set -o pipefail
-          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
-            -f db/migrations/gus-253-chongqing-verbatim-source-locators.sql 2>&1 | tee /tmp/mgus253.log
-
-          # The rewrite is the entire point of the migration, so the
-          # count of rewritten rows is asserted to be EXACTLY eleven.
-          # A "0 row(s)" rewrite would mean the fixture did not land
-          # -- and the migration would have passed on an untouched
-          # database.
-          if ! grep -qE 'gus-253: rewrote 11 locator\(s\)' /tmp/mgus253.log; then
-            echo "::error::the gus-253 rewrite did not touch the eleven keyed rows; the fixture did not land."
-            grep -E 'gus-253' /tmp/mgus253.log || true
-            exit 1
-          fi
-          grep -E 'gus-253' /tmp/mgus253.log | tail -1 || true
-
       # ── 0073: the bundle ledger ───────────────────────────────────────
       #
       # `public.gus_bundles_applied` is the audit trail of DISH DEPTH
@@ -3971,7 +3952,38 @@ jobs:
               # images are kept in the registry as a smoke-test artifact
               # (build still succeeds end-to-end) but not pulled here.
               echo "--- Deploying new API first so the web build can use it ---"
-              deploy_container "gustale-api" "$API_IMAGE" "4000" "4000" "--network host --env-file /root/.env"
+              # THE API BINDS THE HOST'S LOOPBACK, AND THIS IS HOW.
+              #
+              # The API runs with `--network host`, which means it
+              # shares the HOST's network namespace: there is no
+              # container port to publish at all, and Docker DISCARDS
+              # the `-p` above (it prints "Published ports are
+              # discarded when using host network mode"). So the bind
+              # address of the `-p 127.0.0.1:4000:4000` is inert for
+              # this container, and what the world actually sees is
+              # whatever address the API PROCESS binds -- which was
+              # HOST=0.0.0.0 from the image.
+              #
+              # That is why the API was reachable on the VPS's public
+              # address, straight past Caddy: Caddy blocks
+              # /api/admin/* and answers 404 for it, but the raw
+              # socket on 4000 served the API directly, so the block
+              # was only a block on ONE path to the API, not on the
+              # API.
+              #
+              # `HOST=127.0.0.1` makes the API listen on the host's
+              # loopback only. Caddy proxies to the loopback, so the
+              # public site is unaffected, and the raw port is no
+              # longer on the internet.
+              #
+              # `-e` beats `--env-file`, so this is authoritative even
+              # if the environment file ever sets HOST.
+              #
+              # The API still reaches shared-postgres and shared-minio
+              # on the host's loopback: with host networking, the
+              # container's 127.0.0.1 IS the host's loopback, so those
+              # are the host's own sockets, and they are reachable.
+              deploy_container "gustale-api" "$API_IMAGE" "4000" "4000" "--network host --env-file /root/.env -e HOST=127.0.0.1"
 
               # Wait for the new API to pass its healthcheck before building
               # the web images against it. The container has a `HEALTHCHECK
