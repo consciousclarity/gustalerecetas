@@ -103,8 +103,7 @@ export function DishSectionNav({ links, dishName }: DishSectionNavProps) {
     if (!list) return;
 
     const sync = () => {
-      const atEnd =
-        list.scrollWidth - list.clientWidth - list.scrollLeft <= 2;
+      const atEnd = list.scrollWidth - list.clientWidth - list.scrollLeft <= 2;
       nav.toggleAttribute("data-end", atEnd);
     };
 
@@ -122,7 +121,7 @@ export function DishSectionNav({ links, dishName }: DishSectionNavProps) {
       list.removeEventListener("scroll", sync);
       observer.disconnect();
     };
-  }, [links]);
+  }, [links, navRef]);
 
   // A FOCUSED LINK MUST NEVER SIT UNDER THE CURTAIN.
   //
@@ -169,16 +168,12 @@ export function DishSectionNav({ links, dishName }: DishSectionNavProps) {
 
     list.addEventListener("focusin", onFocusIn);
     return () => list.removeEventListener("focusin", onFocusIn);
-  }, [links]);
+  }, [links, navRef]);
 
   if (links.length === 0) return null;
 
   return (
-    <nav
-      className="dsn"
-      aria-label={`${dishName} sections`}
-      ref={navRef}
-    >
+    <nav className="dsn" aria-label={`${dishName} sections`} ref={navRef}>
       <ul className="dsn__list">
         {links.map((link) => (
           <li key={link.id}>

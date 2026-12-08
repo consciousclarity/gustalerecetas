@@ -58,8 +58,6 @@ const WIDTHS = [320, 390];
 const PAGE_BG = "rgb(246, 241, 231)";
 const ACCENT = "rgb(176, 78, 41)";
 
-/** The full-contrast ink of a label's glyph, measured on this page. */
-const FULL_INK = 250;
 /** Below this, a cut glyph is not legible as a letter. */
 const INK_GONE = 60;
 /** Below this, the last complete word counts as faded. */
@@ -241,7 +239,7 @@ for (const width of WIDTHS) {
           }
           resolve(out);
         };
-        img.src = "data:image/png;base64," + b64;
+        img.src = `data:image/png;base64,${b64}`;
       }),
     { b64: shot.toString("base64"), bg: PAGE_BG },
   );
@@ -263,16 +261,11 @@ for (const width of WIDTHS) {
     // which is LEFT of the cut label -- so it is sampled over the
     // curtain's whole box, not over the cut label's columns.
     const curtainLeft = Math.round(geo.clipRight) - 34;
-    const chevronCols = cols.slice(
-      curtainLeft,
-      Math.round(geo.clipRight),
-    );
+    const chevronCols = cols.slice(curtainLeft, Math.round(geo.clipRight));
     const accent = chevronCols.filter(
       (c) => c.rgb && c.rgb[0] - c.rgb[2] >= 40,
     );
-    const accentPeak = accent.length
-      ? Math.max(...accent.map((c) => c.d))
-      : 0;
+    const accentPeak = accent.length ? Math.max(...accent.map((c) => c.d)) : 0;
 
     // ── 2. The cut label must be COMPLETELY covered ─────────────────
     if (greyPeak > INK_GONE) {
@@ -283,7 +276,10 @@ for (const width of WIDTHS) {
 
     // ── 3. The last COMPLETE label must not be faded ───────────────
     const fullTail = cols
-      .slice(Math.round(geo.lastFull.right) - 12, Math.round(geo.lastFull.right))
+      .slice(
+        Math.round(geo.lastFull.right) - 12,
+        Math.round(geo.lastFull.right),
+      )
       .map((c) => c.d);
     const fullPeak = fullTail.length ? Math.max(...fullTail) : 0;
     if (fullPeak < INK_FULL) {

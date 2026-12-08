@@ -36,14 +36,11 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 
-let failures = 0;
+const failures = 0;
 
 for (const width of [390, 320]) {
   for (const [name, css] of [
-    [
-      "before",
-      `.dsn::after { display: none !important; }`,
-    ],
+    ["before", `.dsn::after { display: none !important; }`],
     ["after", ""],
   ]) {
     const ctx = await browser.newContext({
@@ -70,11 +67,10 @@ for (const width of [390, 320]) {
     await page.waitForTimeout(200);
 
     const lb = await page.locator(".dsn__list").boundingBox();
-    const listRight = await page.evaluate(
-      () =>
-        Math.round(
-          document.querySelector(".dsn__list").getBoundingClientRect().right,
-        ),
+    const listRight = await page.evaluate(() =>
+      Math.round(
+        document.querySelector(".dsn__list").getBoundingClientRect().right,
+      ),
     );
 
     // The edge crop, ending at the strip's clip edge.
@@ -98,7 +94,9 @@ for (const width of [390, 320]) {
         height: lb.height + 12,
       },
     });
-    console.log(`  ${OUT}/rail-${name}-${width}.png (clip edge at ${listRight})`);
+    console.log(
+      `  ${OUT}/rail-${name}-${width}.png (clip edge at ${listRight})`,
+    );
 
     await ctx.close();
   }
@@ -130,11 +128,10 @@ for (const width of [390, 320]) {
   await page.waitForTimeout(200);
 
   const lb = await page.locator(".dsn__list").boundingBox();
-  const listRight = await page.evaluate(
-    () =>
-      Math.round(
-        document.querySelector(".dsn__list").getBoundingClientRect().right,
-      ),
+  const listRight = await page.evaluate(() =>
+    Math.round(
+      document.querySelector(".dsn__list").getBoundingClientRect().right,
+    ),
   );
   const x = Math.max(0, listRight - 150);
   await page.screenshot({
