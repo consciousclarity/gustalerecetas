@@ -102,7 +102,7 @@ NOTES = [
             "The seasonings themselves divide in two: the fresh ones, which "
             "go in as they are — coriander root, lemongrass, kaffir lime "
             "leaf — and the toasted ones, which are charred before they are "
-            "used: Asian pear, garlic and dried chilli."
+            "used: lemongrass, garlic and dried chilli."
         ),
     },
     {
