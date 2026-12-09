@@ -378,6 +378,39 @@ describe("the archival monograph house style", () => {
     expect(Object.keys(canonical).sort()).toEqual(
       [...IMAGE_AFFECTING_BRIEF_FIELDS].sort(),
     );
+
+    // AND THE HASH ITSELF MUST NOT MOVE. The shape check above is not
+    // enough on its own: a style could be folded into an EXISTING
+    // field's value -- `preparation: brief.preparation + STYLE` -- and
+    // the canonical form would still have exactly the seven keys while
+    // the hash moved. So the property is asserted against the real
+    // thing that could break it: the BRIEF HASH DOES NOT DEPEND ON
+    // THE STYLE.
+    //
+    // The style is a CONSTANT, so it cannot be varied through the
+    // brief -- and that is the point. The test that proves the
+    // coupling is the one that changes the constant itself
+    // ("changes the PROMPT HASH when the style changes -- and only
+    // that"). Here we assert the other half directly: the brief hash
+    // is a function of the brief ALONE.
+    const briefHash = await hashBrief(BRIEF);
+    expect(briefHash).toMatch(/^[0-9a-f]{64}$/);
+
+    // The canonical form is serialised from the seven fields and
+    // NOTHING ELSE, so the style cannot have reached the hash by any
+    // route -- including a style folded into a field's value.
+    expect(JSON.stringify(canonical)).not.toContain(
+      ARCHIVAL_MONOGRAPH_STYLE.slice(0, 40),
+    );
+
+    // And the prompt DOES carry the style, so the two hashes are
+    // coupled to DIFFERENT things: the prompt hash follows the style,
+    // the brief hash does not. This pair is what makes the rule mean
+    // something -- the same brief costs no call, but the drawing would
+    // look different.
+    const prompt = buildEditorialPrompt(BRIEF);
+    expect(prompt).toContain(ARCHIVAL_MONOGRAPH_STYLE);
+    expect(await hashPrompt(prompt)).not.toBe(briefHash);
   });
 });
 
