@@ -197,14 +197,19 @@ async function main() {
       // box AND it is allowed to overflow sideways, then a link past
       // the fold is reachable by scrolling it, and the off-screen rule
       // must not fire.
+      //
+      // ONLY "auto" AND "scroll" COUNT. "hidden" does NOT: it clips the
+      // overflow with no scrollbar and no way to reach it, so a link
+      // past the fold under `overflow-x: hidden` is exactly as
+      // unreachable as one with no rail at all. Exempting it would
+      // have hidden a real failure -- the rail that silently swallowed
+      // the last label.
       const railCanScroll = await page.evaluate(() => {
         const list = document.querySelector(".dsn__list");
         if (!list) return false;
         const style = getComputedStyle(list);
         const scrollable =
-          style.overflowX === "auto" ||
-          style.overflowX === "scroll" ||
-          style.overflowX === "hidden";
+          style.overflowX === "auto" || style.overflowX === "scroll";
         return scrollable && list.scrollWidth > list.clientWidth;
       });
 
