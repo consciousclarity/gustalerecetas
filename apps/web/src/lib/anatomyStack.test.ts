@@ -216,6 +216,59 @@ describe("buildAnatomyStack", () => {
     assert.equal(stack.layers[0].ingredients[0].hasPage, false);
   });
 
+  it("emits a link ONLY for a slug the page index contains, across a whole dish", () => {
+    // The single-ingredient case above is easy. This is the shape that
+    // actually bites: a real dish with twenty ingredients, of which the
+    // index knows FOUR. Nineteen of them must be plain text, and the
+    // four must be links.
+    //
+    // The invariant is stated as a PROPERTY over the whole dish rather
+    // than as four assertions, because a property is what a future
+    // change to the grouping could break: if the grouping ever moved an
+    // ingredient into a bucket that ignored the index, a per-ingredient
+    // assertion would still pass while the page grew a dead link.
+    const known = new Set(["eggplant", "lamb-mince", "tomato", "bechamel"]);
+    const stack = buildAnatomyStack(
+      [
+        ing("Eggplant", "solanacea", { slug: "eggplant" }),
+        ing("Lamb, minced", "mammals-meat", { slug: "lamb-mince" }),
+        ing("Tomato", "produce", { slug: "tomato" }),
+        ing("Béchamel sauce", "sauce", { slug: "bechamel" }),
+        ing("Onion", "onions-and-similar", { slug: "onion" }),
+        ing("Garlic", "garlic-and-similar", { slug: "garlic" }),
+        ing("Potato", "potatoes-and-similar", { slug: "potato" }),
+        ing("Milk", "milk", { slug: "milk" }),
+        ing("Butter", "dairy", { slug: "butter" }),
+        ing("Olive oil", "vegetable-fats-and-oils-edible", {
+          slug: "vegetable-fats-and-oils-edible",
+        }),
+      ],
+      known,
+    );
+
+    const every: AnatomyStackIngredient[] = [
+      ...stack.layers.flatMap((l) => [...l.ingredients]),
+      ...stack.ungrouped,
+    ];
+
+    // Every ingredient is placed, and none is lost.
+    assert.equal(every.length, 10);
+
+    // THE PROPERTY: an ingredient is linked if and only if the index
+    // knows its slug. Nothing else decides.
+    for (const item of every) {
+      assert.equal(
+        item.hasPage,
+        known.has(item.slug),
+        `${item.name} (${item.slug}) hasPage disagrees with the page index`,
+      );
+    }
+
+    // And the counts are what the live data says they are.
+    assert.equal(every.filter((i) => i.hasPage).length, 4);
+    assert.equal(every.filter((i) => !i.hasPage).length, 6);
+  });
+
   it("carries the optional flag through to the rendered ingredient", () => {
     const stack = buildAnatomyStack([
       ing("Coriander", "herb", { isOptional: true }),

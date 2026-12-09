@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * THE PHASE C ARCHIVAL STACK SCREENSHOTS.
  *
@@ -41,13 +42,12 @@
  *   node scripts/hermes/phase-c-archival-shots.mjs
  */
 
-import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import { chromium } from "playwright";
 
 const BASE_URL = process.env.BASE_URL ?? "http://127.0.0.1:4321";
-const OUT_DIR =
-  process.env.OUT_DIR ?? "/tmp/phase-c-archival-shots";
+const OUT_DIR = process.env.OUT_DIR ?? "/tmp/phase-c-archival-shots";
 
 /**
  * THE WIDTHS.
@@ -146,9 +146,7 @@ for (const dish of DISHES) {
     }
 
     // Wait for the subject, not for the network.
-    await page
-      .waitForSelector(dish.focus, { timeout: 30_000 })
-      .catch(() => {});
+    await page.waitForSelector(dish.focus, { timeout: 30_000 }).catch(() => {});
     await page.waitForTimeout(1200);
 
     // Take the scroll, settle, take it AGAIN.
@@ -192,9 +190,7 @@ for (const dish of DISHES) {
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight;
       const header = document.querySelector("header");
-      const headerHeight = header
-        ? header.getBoundingClientRect().height
-        : 0;
+      const headerHeight = header ? header.getBoundingClientRect().height : 0;
       if (r.bottom < 0 || r.top > vh) {
         return {
           ok: false,
@@ -210,9 +206,7 @@ for (const dish of DISHES) {
       return { ok: true };
     }, dish.focus);
     if (!inFrame.ok) {
-      console.error(
-        `  FAIL -- ${dish.slug}@${width}: ${inFrame.why}`,
-      );
+      console.error(`  FAIL -- ${dish.slug}@${width}: ${inFrame.why}`);
       failures += 1;
     }
 
