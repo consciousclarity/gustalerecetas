@@ -149,35 +149,46 @@ unrelated to this migration.
 The API's `build.sha` matches the deployed commit, so the running API is
 the build this deploy shipped.
 
-## WHAT THE STATIC PAGES STILL SHOW
+## THE STATIC PAGES
 
-**The three dish pages still carry the old credit in their baked
-payload.** This is measured, not assumed, and it is the honest state of
-the site at the time of writing.
+**The three dish pages now carry the clean credit.** This is measured
+twice, before and after, and the "before" is recorded here because it is
+part of the story.
 
 The static site is a **baked** artefact: the pages embed the dish data
 as it was when the build ran. The build that was live when this
 migration was applied had been produced **before** the apply, so it
-still carries the old text. The API is clean and the export is clean;
-the baked pages are not, yet.
+still carried the old text, and the three pages were measured carrying
+it. The API was clean and the export was clean while the baked pages
+were not.
 
-The rebuild that fixes it is the site's own periodic web rebuild. Its
-state file records the content version it last built — the **previous**
-`dish_media` digest — and the digest has now moved, so the next rebuild
-has a change to detect and will re-fetch the affected dishes.
+The rebuild that fixes it is the site's own periodic web rebuild, and it
+ran on its own schedule. Its state file had recorded the content
+version it last built — the **previous** `dish_media` digest — and the
+digest had moved, so the rebuild had a change to detect, re-fetched the
+affected dishes and re-baked the pages.
 
-**Nothing was done to force it.** The rebuild runs on its own schedule
-and was left alone; this receipt records what the measurement found.
+**Nothing was done to force it.** The rebuild was left to run on its
+own; this receipt records what the measurement found, before and after.
+
+After the rebuild, all three pages were read back from the public URL:
+
+| page | email addresses in the page | embedded credit |
+|---|---|---|
+| `/dishes/bubble-and-squeak/` | **0** | author name + work reference, verbatim |
+| `/dishes/polvoron/` | **0** | author name + work reference, verbatim |
+| `/dishes/torta-900/` | **0** | author name + work reference, verbatim |
+
+The rebuild's own state file now records the **new** `dish_media` digest
+and the deployed commit, so the change is recorded, not just visible.
 
 ## WHAT IS STILL TO COME
 
-Two things, both outside this receipt:
+One thing, and it is outside this receipt:
 
-1. **The periodic web rebuild** has not yet re-baked the three dish
-   pages with the clean credit. It will on its own next run.
-2. **Two rows still carry an email address in their `alt_text`**, on two
-   *different* dishes. This migration did not touch `alt_text`, and the
-   export's privacy scan counts **credits**, not alt text — so those rows
-   are outside its scope by design. The live API serves the same strings
-   for the same images, so the export reproduces what the site already
-   publishes.
+**Two rows still carry an email address in their `alt_text`**, on two
+*different* dishes. This migration did not touch `alt_text`, and the
+export's privacy scan counts **credits**, not alt text — so those rows
+are outside its scope by design. The live API serves the same strings
+for the same images, so the export reproduces what the site already
+publishes.
