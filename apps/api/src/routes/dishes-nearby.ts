@@ -13,8 +13,8 @@
  *   terms      comma-separated names to search for. Only the dish's own
  *              names are accepted; anything else is ignored, so the
  *              route cannot be used as a general-purpose map search.
- *   radius     metres, 500–25000, default 10000. When fewer than three
- *              places turn up, the lookup widens once to 25 km.
+ *   radius     metres, 500–15000, default 5000. When fewer than three
+ *              places turn up, the lookup widens once to 15 km.
  *
  * PRIVACY
  * -------
@@ -40,9 +40,10 @@ import {
 import { type GeocodeResult, geocode } from "../lib/nearby/nominatim.js";
 import {
   buildOverpassQuery,
-  fetchOverpass,
+  fetchOverpassWithFallback,
   type NearbyVenue,
   parseVenues,
+  resetOverpassHealth,
   UpstreamError,
 } from "../lib/nearby/overpass.js";
 import {
@@ -54,8 +55,14 @@ import {
   normalizeLabel,
 } from "../lib/nearby/terms.js";
 
-export const DEFAULT_RADIUS_M = 10_000;
-export const MAX_RADIUS_M = 25_000;
+// Overpass's cost grows with the area searched, so the first look is a
+// 5 km circle and the widened one 15 km (nine times the area).
+export const DEFAULT_RADIUS_M = 5_000;
+export const MAX_RADIUS_M = 15_000;
+/** The longest a reader waits for the whole lookup, widening included. */
+export const REQUEST_BUDGET_MS = 30_000;
+/** Widening is skipped when less than this is left of the budget. */
+export const WIDEN_MIN_REMAINING_MS = 12_000;
 /** Fewer than this many places and the lookup widens to {@link MAX_RADIUS_M}. */
 export const WIDEN_BELOW = 3;
 /** The most places one answer carries; the page shows the closest eight. */
@@ -108,11 +115,19 @@ const geocodeCache = new TtlCache<GeocodeResult | null>(
 const newLimiter = () => new WindowLimiter(20, 10 * 60 * 1000);
 let limiter = newLimiter();
 
+/** The Overpass servers to ask, in order. */
+function overpassEndpoints(): string[] {
+  const list = env.NEARBY_OVERPASS_URLS;
+  const first = env.NEARBY_OVERPASS_URL;
+  return first ? [first, ...list.filter((u) => u !== first)] : list;
+}
+
 /** For tests: forget cached answers and limits. */
 export function resetNearbyState(): void {
   venueCache.clear();
   geocodeCache.clear();
   limiter = newLimiter();
+  resetOverpassHealth();
 }
 
 /**
@@ -276,6 +291,7 @@ export function registerDishNearbyRoute(app: FastifyInstance): void {
       // counts against the reader's limit.
       const lookup = async (
         radiusMeters: number,
+        budgetMs: number,
       ): Promise<NearbyVenue[] | { retryAfterSeconds: number }> => {
         const key = cacheKeyFor(radiusMeters);
         const cached = venueCache.get(key);
@@ -285,9 +301,10 @@ export function registerDishNearbyRoute(app: FastifyInstance): void {
         if (!ql) return [];
         const turn = limiter.take(request.ip);
         if (!turn.ok) return { retryAfterSeconds: turn.retryAfterSeconds };
-        const elements = await fetchOverpass(ql, {
+        const elements = await fetchOverpassWithFallback(ql, {
           ...upstream,
-          endpoint: env.NEARBY_OVERPASS_URL,
+          endpoints: overpassEndpoints(),
+          budgetMs,
         });
         const found = parseVenues(elements, venueQuery);
         venueCache.set(key, found);
@@ -295,27 +312,39 @@ export function registerDishNearbyRoute(app: FastifyInstance): void {
       };
 
       const radius = query.radius ?? DEFAULT_RADIUS_M;
+      const startedAt = Date.now();
       let venues: NearbyVenue[];
       let widened = false;
       let usedRadius = radius;
       try {
-        const first = await lookup(radius);
+        const first = await lookup(radius, REQUEST_BUDGET_MS - 5_000);
         if (!Array.isArray(first)) {
           return tooMany(reply, request.id, first.retryAfterSeconds);
         }
         venues = first;
-        if (venues.length < WIDEN_BELOW && radius < MAX_RADIUS_M) {
-          // Widening is a second chance, not a requirement: over the
-          // limit, the reader still gets what the first lookup found.
-          const second = await lookup(MAX_RADIUS_M);
+      } catch (err) {
+        return upstreamFailed(reply, request.id, err);
+      }
+
+      // Widening is a second chance, not a requirement. It is skipped
+      // when the first lookup used most of the budget, and if it fails
+      // or is over the limit, the reader still gets the first answer.
+      const remaining = REQUEST_BUDGET_MS - (Date.now() - startedAt);
+      if (
+        venues.length < WIDEN_BELOW &&
+        radius < MAX_RADIUS_M &&
+        remaining >= WIDEN_MIN_REMAINING_MS
+      ) {
+        try {
+          const second = await lookup(MAX_RADIUS_M, remaining);
           if (Array.isArray(second)) {
             venues = second;
             widened = true;
             usedRadius = MAX_RADIUS_M;
           }
+        } catch {
+          // Keep the first answer.
         }
-      } catch (err) {
-        return upstreamFailed(reply, request.id, err);
       }
 
       const body: NearbyResponse = {

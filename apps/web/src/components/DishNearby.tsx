@@ -366,7 +366,7 @@ export function DishNearby({
               <div className="nearby__empty">
                 <p>
                   No place within{" "}
-                  {Math.round((data?.radiusMeters ?? 25_000) / 1000)} km is
+                  {Math.round((data?.radiusMeters ?? 15_000) / 1000)} km is
                   tagged with these names on OpenStreetMap. The map does not
                   record every restaurant, so a full map search may still find
                   one.
@@ -450,7 +450,7 @@ function statusLine(
     case "locating":
       return "Finding your location…";
     case "loading":
-      return "Looking for places nearby…";
+      return "Looking for places nearby… this can take up to half a minute.";
     case "error":
       return status.message;
     case "ready": {
@@ -459,7 +459,9 @@ function statusLine(
         ? ` near ${data.center.label}`
         : " near you";
       const terms = activeTerms.length === 1 ? ` for “${activeTerms[0]}”` : "";
-      const widened = data.widened ? " (widened to 25 km)" : "";
+      const widened = data.widened
+        ? ` (widened to ${Math.round(data.radiusMeters / 1000)} km)`
+        : "";
       return shown === 0
         ? `Nothing found${terms}${where}${widened}.`
         : `${shown} ${shown === 1 ? "place" : "places"}${terms}${where}${widened}, closest first.`;

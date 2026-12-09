@@ -67,10 +67,26 @@ const envSchema = z.object({
   // at most one geocode a second, no heavy use), which the route keeps
   // by caching and by its own rate limit. Point these at a private
   // instance if traffic ever outgrows the public ones.
-  NEARBY_OVERPASS_URL: z
+  //
+  // Overpass is asked in order, falling through to the next server when
+  // one is slow or down (see lib/nearby/overpass.ts). A comma-separated
+  // list; NEARBY_OVERPASS_URL, if set, goes first.
+  NEARBY_OVERPASS_URLS: z
     .string()
-    .url()
-    .default("https://overpass-api.de/api/interpreter"),
+    .default(
+      [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+      ].join(","),
+    )
+    .transform((v) =>
+      v
+        .split(",")
+        .map((u) => u.trim())
+        .filter((u) => /^https:\/\//.test(u)),
+    ),
+  NEARBY_OVERPASS_URL: z.string().url().optional(),
   NEARBY_NOMINATIM_URL: z
     .string()
     .url()
