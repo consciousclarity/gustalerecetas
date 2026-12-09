@@ -1594,3 +1594,234 @@
   display: block;
   font-weight: 600;
 }
+
+/* ============================================================
+   THE TIER-2 COMPONENT STACK
+   ============================================================
+   The fallback for the ~1,430 dishes with no drawn anatomy plate:
+   their ingredients, grouped into the four layers a plate would
+   have shown them in.
+
+   IT IS A PLATE, NOT A LIST.
+   ----------------------
+   Each layer is a sheet of warm parchment laid on the page: a
+   ground, a hairline rule, and the ingredients set on it. The
+   layers stack down the page in the order a dish is BUILT in --
+   the medium, then the aromatics, then the core, then the
+   finishing -- so the page reads as a method rather than as an
+   index.
+
+   THE MARK
+   --------
+   Each layer carries a small botanical SVG, drawn at a 1.35px
+   hairline -- the site's `--archival-stroke`. The stroke is set
+   INLINE on the SVG (stroke-width={1.35}), because a CSS rule
+   cannot reach an SVG's presentation attribute, and a 1px CSS
+   border on the wrapper would not be the etching either.
+
+   THE WEIGHT
+   ----------
+   The layer's TITLE is an Instrument Serif heading, and
+   Instrument Serif is loaded at weight 400. So `font-weight: 700`
+   on it is a weight the face does not have: the browser
+   synthesises it, and the synthesised bold of a display serif
+   reads as a smear. The heading is at 400, like every other
+   Instrument Serif heading on the site.
+
+   THE DIRECTION
+   -------------
+   Every rule uses LOGICAL properties -- `margin-inline`,
+   `padding-inline`, `border-inline-start`, `inset-inline` -- so
+   the RTL locale mirrors without a second stylesheet.
+
+   THE OVERFLOW
+   ------------
+   Nothing here has a width of its own. The layer is a grid whose
+   columns are `minmax(0, 1fr)`, the ingredient list WRAPS, and
+   every name is allowed to break. So at 320px the plate narrows
+   and the names wrap; nothing runs off the right edge.
+   ============================================================ */
+
+.field-guide-baseline--stack {
+  /* The stack's own well. The layers are plates laid on the page. */
+  background: var(--archival-well);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-4);
+  margin-block: 0 var(--space-5);
+}
+
+@media (min-width: 768px) {
+  .field-guide-baseline--stack {
+    padding: var(--space-6) var(--space-6) var(--space-7);
+  }
+}
+
+.field-guide-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-5);
+}
+
+.field-guide-stack__layer {
+  /* A sheet of parchment, a little lighter than the well it sits on,
+     so each layer reads as its own plate rather than as a stripe. */
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-inline-start: var(--archival-stroke) solid var(--archival-teal);
+  border-radius: var(--radius);
+  padding: var(--space-4) var(--space-4) var(--space-5);
+  margin: 0;
+  min-width: 0;
+}
+
+.field-guide-stack__layer-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin: 0 0 var(--space-2);
+}
+
+.field-guide-stack__mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--archival-teal);
+}
+
+.field-guide-stack__mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.field-guide-stack__number {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--archival-teal);
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.field-guide-stack__title {
+  /* Instrument Serif is loaded at weight 400. A 700 here would be a
+     weight the face does not have. */
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.field-guide-stack__blurb {
+  font-family: var(--body);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--sub);
+  margin: 0 0 var(--space-3);
+  max-width: 60ch;
+}
+
+.field-guide-stack__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
+.field-guide-stack__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  font-family: var(--body);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink);
+  /* A chip must never be the thing that breaks the layout. */
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.field-guide-stack__link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  overflow-wrap: break-word;
+}
+
+.field-guide-stack__link:hover {
+  color: var(--accent-dark);
+}
+
+.field-guide-stack__link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: 2px;
+}
+
+.field-guide-stack__plain {
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.field-guide-stack__optional {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sub);
+  flex: none;
+}
+
+.field-guide-stack__ungrouped {
+  margin-block-start: var(--space-5);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--line);
+}
+
+.field-guide-stack__ungrouped-heading {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.1rem;
+  line-height: 1.2;
+  color: var(--ink);
+  margin: 0 0 var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.field-guide-stack__ungrouped-number {
+  font-family: var(--mono);
+  color: var(--sub);
+  flex: none;
+}
+
+.field-guide-stack__ungrouped-note {
+  font-family: var(--body);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--sub);
+  margin: 0 0 var(--space-3);
+  max-width: 60ch;
+}

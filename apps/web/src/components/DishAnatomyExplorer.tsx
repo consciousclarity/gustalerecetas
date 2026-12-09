@@ -107,6 +107,8 @@ import {
   planMarkers,
   separateMarkers,
 } from "../lib/markerSeparation";
+import type { DishIngredient } from "../types/dish";
+import { AnatomyComponentStack } from "./AnatomyComponentStack";
 import { Badge, CiteLine } from "./depthCitation";
 
 export interface DishAnatomyExplorerProps {
@@ -127,8 +129,28 @@ export interface DishAnatomyExplorerProps {
    * site can vouch for is the one the record already carries.
    */
   description?: string | null;
-  /** The dish's ingredient names, for the baseline state. */
-  ingredientNames?: string[];
+  /**
+   * The dish's ingredients, for the baseline state.
+   *
+   * These are the WHOLE ingredients -- with their taxonomy category
+   * and their optional flag -- because the baseline groups them into
+   * the layers a plate would have shown them in. Before this it took
+   * names only, and a name cannot be grouped.
+   */
+  ingredients?: readonly DishIngredient[];
+  /**
+   * The ingredient slugs that have an ingredient page.
+   *
+   * The ingredient pages are pre-rendered, so a slug that is not in
+   * this set has no page and must not be linked.
+   */
+  knownIngredientSlugs?: ReadonlySet<string>;
+  /**
+   * Whether the dish has a depth bundle -- history, culture and
+   * sources. The baseline's note says different things for a dish
+   * that has one and a dish that does not.
+   */
+  hasDepthBundle?: boolean;
 }
 
 /**
@@ -147,7 +169,9 @@ export function DishAnatomyExplorer({
   dishName,
   sectionLabel,
   description,
-  ingredientNames,
+  ingredients,
+  knownIngredientSlugs,
+  hasDepthBundle,
 }: DishAnatomyExplorerProps) {
   const parts = anatomy.parts ?? [];
   const media = anatomy.media;
@@ -172,7 +196,9 @@ export function DishAnatomyExplorer({
       <AnatomyBaseline
         dishName={dishName}
         description={description}
-        ingredientNames={ingredientNames}
+        ingredients={ingredients}
+        knownIngredientSlugs={knownIngredientSlugs}
+        hasDepthBundle={hasDepthBundle}
       />
     );
   }
@@ -758,43 +784,48 @@ function AnatomyPartDetail({
 /**
  * What a dish with no drawing gets.
  *
- * It is NOT an empty frame. It is the dish's own sentence, and the
- * ingredients that make it, each one linking to its own page. The
- * decision is a function of the data — there is no slug in this file,
- * and there must never be one.
+ * It is the SHARED component stack, the same one the static dish page
+ * renders when it has no anatomy at all. Before this, the two paths
+ * rendered different headings, different notes and different lists --
+ * so a dish that fell back through one looked different from a dish
+ * that fell back through the other, and the two notes said different
+ * things about the same situation.
+ *
+ * The decision is a function of the data -- there is no slug in this
+ * file, and there must never be one.
  */
 function AnatomyBaseline({
   dishName,
   description,
-  ingredientNames,
+  ingredients,
+  knownIngredientSlugs,
+  hasDepthBundle,
 }: {
   dishName: string;
   description?: string | null;
-  ingredientNames?: string[];
+  ingredients?: readonly DishIngredient[];
+  knownIngredientSlugs?: ReadonlySet<string>;
+  hasDepthBundle?: boolean;
 }) {
-  const names = (ingredientNames ?? []).filter((n) => n && n.trim().length > 0);
+  // The dish's own sentence, when the record carries one. It is the
+  // only definition the site can vouch for, and it goes ABOVE the
+  // stack: it describes the dish, while the stack describes what it is
+  // made of.
+  const lede =
+    description && description.trim().length > 0 ? description.trim() : null;
 
   return (
-    <section
-      className="dish-content__section depth-section depth-section--anatomy field-guide-baseline"
-      aria-labelledby={DISH_SECTION_IDS.anatomy}
-    >
-      <h2 id={DISH_SECTION_IDS.anatomy}>What is in {dishName}</h2>
-      {description && description.trim().length > 0 ? (
-        <p className="field-guide-baseline__description">{description}</p>
-      ) : (
-        <p className="field-guide-baseline__description">
-          {dishName} does not have a drawn anatomy yet. What it is made of is
-          below.
-        </p>
-      )}
-      {names.length > 0 ? (
-        <ul className="field-guide-baseline__ingredients">
-          {names.map((name) => (
-            <li key={name}>{name}</li>
-          ))}
-        </ul>
+    <>
+      {lede ? (
+        <p className="field-guide-baseline__description">{lede}</p>
       ) : null}
-    </section>
+      <AnatomyComponentStack
+        ingredients={ingredients ?? []}
+        knownIngredientSlugs={knownIngredientSlugs}
+        dishName={dishName}
+        hasDepthBundle={hasDepthBundle}
+        heading={`What is in ${dishName}`}
+      />
+    </>
   );
 }

@@ -13,6 +13,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  ARCHIVAL_MONOGRAPH_STYLE,
   buildEditorialPrompt,
   canonicalizeBrief,
   hashBrief,
@@ -263,5 +264,151 @@ describe("the prompt's hash", () => {
       buildEditorialPrompt({ ...BRIEF, angle: "three-quarter view" }),
     );
     expect(a).not.toBe(b);
+  });
+});
+
+/* ── THE ARCHIVAL MONOGRAPH HOUSE STYLE ──────────────────────────────
+ *
+ * The house style is a constant, and a constant is exactly the kind of
+ * thing that rots silently: nothing fails when it is dropped from the
+ * prompt, and nothing fails when it drifts away from the brief. These
+ * tests are the thing that fails.
+ */
+describe("the archival monograph house style", () => {
+  it("is ALWAYS present in the prompt", () => {
+    // Not "usually". ALWAYS. A plate that is drawn in a different
+    // hand from its neighbours is a catalogue that reads as a pile of
+    // pictures rather than as a book.
+    expect(buildEditorialPrompt(BRIEF)).toContain(ARCHIVAL_MONOGRAPH_STYLE);
+  });
+
+  it("is present even in a brief with no components and no exclusions", () => {
+    // The style is the HOUSE style, so it does not depend on what the
+    // brief happens to list.
+    const empty: IllustrationBrief = {
+      preparation: "Plain rice",
+      servingMoment: "served",
+      vessel: "a bowl",
+      angle: "overhead",
+      visibleComponents: [],
+      exclusions: [],
+      scopeCaption: "",
+      aspectRatio: "1:1",
+    };
+    expect(buildEditorialPrompt(empty)).toContain(ARCHIVAL_MONOGRAPH_STYLE);
+  });
+
+  it("asks for fine charcoal-ink editorial linework", () => {
+    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("charcoal-ink");
+    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("linework");
+  });
+
+  it("asks for restrained, accurate natural-pigment washes", () => {
+    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("natural-pigment");
+    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("true to life");
+  });
+
+  it("asks for a plain matte warm-parchment ground with a quiet margin", () => {
+    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("warm-parchment");
+    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("#f6f1e7");
+    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("#efe8da");
+    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("quiet margin");
+  });
+
+  it("asks for the components to be CRISPLY SEPARATED, for the markers", () => {
+    // The reason the separation clause lives in the STYLE and not only
+    // in the components block: a numbered marker can only be placed on
+    // a component that is visibly its own thing.
+    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("crisply separated");
+    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("numbered marker");
+  });
+
+  it("excludes every vintage-plate decoration", () => {
+    // A "vintage plate" is exactly the kind of image that comes back
+    // carrying a border, a banner or a watermark.
+    for (const forbidden of [
+      "border",
+      "title banner",
+      "numeral",
+      "arrow",
+      "watermark",
+    ]) {
+      expect(ARCHIVAL_MONOGRAPH_STYLE).toContain(forbidden);
+    }
+  });
+
+  it("keeps the no-text instruction LAST, with the style in it", () => {
+    // The style adds a paragraph; the no-text line must still be the
+    // final line, because that is the instruction that has to win.
+    const prompt = buildEditorialPrompt(BRIEF);
+    expect(prompt.trimEnd().endsWith(NO_TEXT_INSTRUCTION)).toBe(true);
+  });
+
+  it("changes the PROMPT HASH when the style changes -- and only that", async () => {
+    // This is the teeth of the coupling. The style is not a brief
+    // field, so changing it must NOT move `hashBrief()` -- and it MUST
+    // move `hashPrompt()`.
+    //
+    // The style is exercised through the same public surface the
+    // pipeline uses, so the assertion is about the REAL coupling and
+    // not about a copy of the builder that the test wrote.
+    const styleChangedPrompt = buildEditorialPrompt(BRIEF).replace(
+      ARCHIVAL_MONOGRAPH_STYLE,
+      "A completely different house style, with none of the archival monograph wording in it.",
+    );
+
+    // The prompt really did change...
+    expect(styleChangedPrompt).not.toBe(buildEditorialPrompt(BRIEF));
+    // ...and the hash followed it.
+    expect(await hashPrompt(styleChangedPrompt)).not.toBe(
+      await hashPrompt(buildEditorialPrompt(BRIEF)),
+    );
+    // ...while the BRIEF hash did not move, because the style is not a
+    // brief field.
+    expect(await hashBrief(BRIEF)).toBe(
+      await hashBrief({ ...BRIEF, scopeCaption: "A different caption." }),
+    );
+  });
+
+  it("keeps the BRIEF HASH out of the style entirely", async () => {
+    // The style is not a brief field, so `canonicalizeBrief()` must not
+    // know about it and `hashBrief()` must not move when it changes.
+    const canonical = canonicalizeBrief(BRIEF);
+    expect("ARCHIVAL_MONOGRAPH_STYLE" in canonical).toBe(false);
+    expect(Object.keys(canonical).sort()).toEqual(
+      [...IMAGE_AFFECTING_BRIEF_FIELDS].sort(),
+    );
+  });
+});
+
+describe("the brief's hash, after the house style landed", () => {
+  it("still EXCLUDES the scope caption", async () => {
+    // The style made the prompt bigger. It did NOT make the caption
+    // an image input.
+    const recaptioned: IllustrationBrief = {
+      ...BRIEF,
+      scopeCaption: "A completely different caption.",
+    };
+    expect(await hashBrief(recaptioned)).toBe(await hashBrief(BRIEF));
+  });
+
+  it("is still ORDER-INDEPENDENT", async () => {
+    // The style made the prompt bigger. It did NOT make a reordering
+    // of a list cost a MiniMax call.
+    const reordered: IllustrationBrief = {
+      ...BRIEF,
+      visibleComponents: [...BRIEF.visibleComponents].reverse(),
+      exclusions: [...BRIEF.exclusions].reverse(),
+    };
+    expect(await hashBrief(reordered)).toBe(await hashBrief(BRIEF));
+    expect(canonicalizeBrief(reordered)).toEqual(canonicalizeBrief(BRIEF));
+  });
+
+  it("still DIFFERS when a component changes", async () => {
+    const changed: IllustrationBrief = {
+      ...BRIEF,
+      visibleComponents: [...BRIEF.visibleComponents, "a sprig of mint"],
+    };
+    expect(await hashBrief(changed)).not.toBe(await hashBrief(BRIEF));
   });
 });

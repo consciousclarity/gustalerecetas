@@ -1,4 +1,5 @@
 ---
+import { AnatomyComponentStack } from "../../components/AnatomyComponentStack";
 import AtlasPlaces from "../../components/AtlasPlaces";
 import { DishAnatomyExplorer } from "../../components/DishAnatomyExplorer";
 import { DishContentSections } from "../../components/DishContentSections";
@@ -31,6 +32,7 @@ import type { DishDepthResponse } from "../../lib/dishDepth";
 import { ownLanguageName } from "../../lib/dishFacts";
 import { isGeoDomain } from "../../lib/domain";
 import { buildFindItNames } from "../../lib/fieldGuide";
+import { getIngredientPageIndex } from "../../lib/ingredientPages";
 import { plainLocator, stripCaptureKey } from "../../lib/journeyBibliography";
 import { visibleBeats } from "../../lib/journeyVisibility";
 import {
@@ -508,6 +510,22 @@ if (isGeo) {
   if (!data && !notFound) notFound = true;
 }
 
+/* THE INGREDIENT PAGES THAT EXIST.
+ *
+ * The stack's ingredients link to `/ingredients/<slug>/`, and those
+ * pages are PRE-RENDERED from the API's published ingredient list. So
+ * a slug that is not in that list has no page, and a link to it is a
+ * dead link.
+ *
+ * The list is fetched ONCE for the whole build and cached (see
+ * lib/ingredientPages.ts), so this costs one request for the build
+ * rather than one per dish page.
+ *
+ * A failed fetch leaves the set EMPTY, which means every ingredient
+ * is rendered as plain text. That is the safe failure: an empty set
+ * can never produce a dead link. */
+const ingredientPageIndex = await getIngredientPageIndex();
+
 // 404 status when slug isn't a real dish. This is the SEO-critical fix:
 // previously the SPA fallback returned 200 OK with the home page HTML for
 // /dishes/<slug>, which made every bad URL look like the same page to Google.
@@ -923,9 +941,9 @@ const servedEnglish =
                 anatomy={depth.anatomy}
                 dishName={data?.dish?.name ?? ""}
                 description={data?.dish?.shortDescription ?? null}
-                ingredientNames={(data?.ingredients ?? []).map(
-                  (i) => i.name,
-                )}
+                ingredients={data?.ingredients ?? []}
+                knownIngredientSlugs={ingredientPageIndex}
+                hasDepthBundle={depth != null}
                 client:load
               />
             </div>
@@ -938,11 +956,18 @@ const servedEnglish =
              * have.
              *
              * Instead it gets what it actually has -- the ingredient
-             * list, and an honest note about what the Field Guide is
-             * waiting for. There is no slug-specific branch anywhere:
-             * the note says what the dish has and what is coming, and
+             * list, GROUPED INTO THE LAYERS a plate would have shown
+             * them in. There is no slug-specific branch anywhere: the
+             * note says what the dish has and what is coming, and
              * the SAME element serves the 1,400+ dishes that have no
              * anatomy at all.
+             *
+             * It is the SHARED component, the same one the anatomy
+             * island renders when it finds no drawing. Before this,
+             * the two paths rendered different headings, different
+             * notes and different lists -- so a dish that fell back
+             * through one looked different from a dish that fell
+             * back through the other. One fallback, one markup.
              *
              * Two cases, told apart by what the dish actually has, not
              * by which dish it is:
@@ -953,45 +978,13 @@ const servedEnglish =
              *     Field Guide has only the ingredients so far, which
              *     is the honest description of laksa. */
             <div class="wrap">
-              <section
-                class="field-guide-baseline"
-                aria-labelledby="field-guide-baseline-heading"
-              >
-                <h2
-                  id="field-guide-baseline-heading"
-                  class="field-guide-baseline__heading"
-                >
-                  Inside this {data?.dish?.name ?? "dish"}
-                </h2>
-                <p class="field-guide-baseline__note">
-                  {depth ? (
-                    <>
-                      The illustrated anatomy for this dish is not
-                      drawn yet. Its history, culture and sources are
-                      below.
-                    </>
-                  ) : (
-                    <>
-                      The illustrated anatomy for this dish is not
-                      drawn yet, and the Field Guide has only the
-                      ingredients for it so far. That is where it
-                      starts.
-                    </>
-                  )}
-                </p>
-                {(data?.ingredients ?? []).length > 0 ? (
-                  <div class="field-guide-baseline__ingredients">
-                    <h3 class="field-guide-baseline__subheading">
-                      What it is made of
-                    </h3>
-                    <ul class="field-guide-baseline__list">
-                      {(data?.ingredients ?? []).map((i) => (
-                        <li>{i.name}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-              </section>
+              <AnatomyComponentStack
+                ingredients={data?.ingredients ?? []}
+                knownIngredientSlugs={ingredientPageIndex}
+                dishName={data?.dish?.name ?? "this dish"}
+                hasDepthBundle={depth != null}
+                heading={`Inside this ${data?.dish?.name ?? "dish"}`}
+              />
             </div>
           )}
 
