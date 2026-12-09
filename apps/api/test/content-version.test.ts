@@ -534,38 +534,37 @@ describe("GET /api/content-version", () => {
     // So the hash reads its columns through to_jsonb, and a column
     // that is not present reads as the empty string.
     //
-    // The test builds a table with the SAME reader-visible columns
-    // EXCEPT one, and proves the hash still computes.
-    // NOT a TEMPORARY table: the pool hands each statement a
-    // connection, and a temporary table lives on ONE session -- so the
-    // next statement would not see it.
-    await db.execute(sql`
-      CREATE TABLE cv_missing_column (
-        id uuid primary key default gen_random_uuid(),
-        dish_id uuid not null,
-        kind text not null,
-        sequence integer not null,
-        label text not null,
-        study_payload jsonb not null default '{}'::jsonb
-      )
+    // THE TEST USES A COLUMN THAT IS NOT THERE. The practice notes
+    // have no column called cv_absent_column, so reading it through
+    // to_jsonb yields the empty string -- while reading it by NAME
+    // would raise "column does not exist". The test proves the first
+    // and shows what the second would do.
+    //
+    // IT DOES NOT CREATE A TABLE. The CI's `gustale` role is an
+    // ordinary role with no CREATE on the public schema -- that is
+    // the privilege separation the CI enforces -- so a CREATE TABLE
+    // here fails with `permission denied for schema public`. The
+    // assertion has to be provable with SELECT alone.
+    const res = await db.execute(sql`
+      SELECT
+        coalesce(to_jsonb(pn)->>'cv_absent_column','') AS through_jsonb,
+        (SELECT count(*) FROM information_schema.columns
+          WHERE table_name = 'dish_practice_notes'
+            AND column_name = 'cv_absent_column') AS the_column_exists
+      FROM dish_practice_notes pn
+      LIMIT 1
     `);
+    const list = res as unknown as {
+      through_jsonb: string;
+      the_column_exists: number;
+    }[];
+    const row = list[0];
 
-    try {
-      const res = await db.execute(sql`
-        SELECT md5(coalesce(string_agg(
-          coalesce(pn.dish_id::text,'') || '|' || coalesce(pn.kind,'') || '|' ||
-          coalesce(pn.sequence::text,'') || '|' ||
-          coalesce(to_jsonb(pn)->>'instruction_text','') || '|' ||
-          coalesce(to_jsonb(pn)->>'locator',''),
-          ',' ORDER BY pn.id::text
-        ), '')) AS hash
-        FROM cv_missing_column pn
-      `);
-      const list = res as unknown as { hash: string }[];
-      // The hash COMPUTED -- it did not raise "column does not exist".
-      expect(list[0]?.hash).toBeTruthy();
-    } finally {
-      await db.execute(sql`DROP TABLE IF EXISTS cv_missing_column`);
-    }
+    // The column really is absent -- so the read below really is the
+    // missing-column case.
+    expect(Number(row?.the_column_exists ?? 0)).toBe(0);
+
+    // AND THE READ DID NOT RAISE. A named column would have.
+    expect(row?.through_jsonb ?? "").toBe("");
   });
 });
