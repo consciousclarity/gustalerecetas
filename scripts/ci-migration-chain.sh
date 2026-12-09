@@ -594,6 +594,7 @@ MIGRATION_GUS250=db/migrations/gus-250-pho-vietnamese-seeded-journey-beats.sql
 MIGRATION_GUS251=db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.sql
 MIGRATION_GUS252=db/migrations/gus-252-chongqing-locator-and-citation-text-reader-text.sql
 MIGRATION_GUS253=db/migrations/gus-253-chongqing-verbatim-source-locators.sql
+MIGRATION_GUS254=db/migrations/gus-254-clean-media-credit-emails.sql
 
 # 0073 CREATES THE BUNDLE LEDGER: `public.gus_bundles_applied`, the
 # audit trail of the DISH DEPTH BUNDLES that scripts/gustale-import
@@ -1629,6 +1630,7 @@ echo "--- the Chongqing verbatim source locators"
 run_pg -f - < packages/db/seed-chongqing-locators.sql >/dev/null 2>&1 || { echo "FAILED: seed-chongqing-locators"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 run_pg -f - < "$MIGRATION_GUS253" >/tmp/mgus253.log 2>&1 || { echo "FAILED: gus-253"; grep -E 'ERROR|NOTICE' /tmp/mgus253.log | tail -12; fail=1; }
+run_pg -f - < "$MIGRATION_GUS254" >/tmp/mgus254.log 2>&1 || { echo "FAILED: gus-254"; grep -E 'ERROR|NOTICE' /tmp/mgus254.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # The rewrite is the entire point of the migration, so the count of

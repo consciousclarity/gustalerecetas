@@ -399,6 +399,10 @@ file = "db/migrations/gus-253-chongqing-verbatim-source-locators.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-254-clean-media-credit-emails.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/0073_bundles_applied_ledger.sql"
 phase = "chain"
 
