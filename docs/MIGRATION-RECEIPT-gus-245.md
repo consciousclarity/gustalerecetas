@@ -347,6 +347,6 @@ bash scripts/hermes/ops-health-check.sh
 healthy — 0 FAIL, 0 WARN
 ```
 
-All seven checks PASS: the disk at **75%**, deploy drift, the Open Data
+All seven checks PASS: the disk at **76%**, deploy drift, the Open Data
 timer, the four public Open Data URLs, the last backup, the hindsight
 bind, and the web port bind.
