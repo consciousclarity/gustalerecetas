@@ -176,6 +176,45 @@
   --page-pad-x-sm: 20px;
   --measure: 68ch;
   --measure-narrow: 42rem;
+
+  /* ── THE ARCHIVAL PLATE PALETTE ─────────────────────────────────────
+     The Archival Monograph + Botanical Etchings direction: a
+     reference plate in a warm parchment book.
+
+     --archival-well   the plate's own ground. It is a LITTLE deeper
+                       than --card (#fbf8f1) and a little lighter than
+                       --bg (#f6f1e7), so a plate reads as a sheet
+                       laid ON the page rather than as a hole in it.
+     --archival-teal   the deep teal of the etched linework. It is
+                       the same value as --association (#1f5c5a), the
+                       colour the site already uses for an
+                       ASSOCIATED-with mark, so the plates and the
+                       relationship marks belong to one book.
+
+     BOTH ARE CHECKED FOR CONTRAST, because both are used for TEXT.
+     The ratios below are MEASURED (WCAG 2.x relative luminance), not
+     estimated:
+       --ink        #211c16  on --archival-well  -> 13.86:1
+       --sub        #6b6052  on --archival-well  ->  5.04:1
+       --archival-teal #1f5c5a on --archival-well -> 6.29:1
+       --archival-teal #1f5c5a on --bg #f6f1e7   ->  6.82:1
+       --accent-dark #94391e  on --archival-well  ->  6.02:1
+
+     So a layer's number, its title and its blurb all clear WCAG AA
+     on the plate's own ground.
+
+     NOTE WHY --accent-DARK and not --accent: --accent (#b04e29) on
+     the well is 4.34:1, which is under the 4.5:1 that body text
+     needs. It passes on --bg (4.70:1) but not on the plate's own
+     ground, so any accent-coloured TEXT on the well uses
+     --accent-dark, which is 6.02:1 there. --accent is still used for
+     the plate's RULE and its marks, which are non-text and only need
+     3:1. */
+  --archival-well: #efe8da;
+  --archival-teal: #1f5c5a;
+  /* The hairline weight of an etched line. The site's rules are drawn
+     at 1px; an etching wants a touch more, and not more than that. */
+  --archival-stroke: 1.35px;
 }
 
 /* ── Base reset ── */

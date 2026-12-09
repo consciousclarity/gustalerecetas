@@ -39,6 +39,7 @@ import { DishAnatomyExplorer } from "../../../components/DishAnatomyExplorer";
 import { BIBIMBAP_PREVIEW } from "../../../data/fieldGuideFixtures";
 import Layout from "../../../layouts/Layout.astro";
 import type { DepthAnatomy, DepthAnatomyPart } from "../../../lib/dishDepth";
+import type { DishIngredient } from "../../../types/dish";
 import "../../../styles/field-guide.css";
 
 /**
@@ -77,6 +78,35 @@ const anatomy: DepthAnatomy = {
     }),
   ),
 };
+
+/**
+ * THE FIXTURE'S INGREDIENTS, IN THE DISH INGREDIENT SHAPE.
+ *
+ * The fixture's parts carry ingredient NAMES, and a name alone cannot
+ * be grouped into a layer -- a layer is a taxonomy category. So the
+ * names are mapped onto the dish ingredient shape, and they carry NO
+ * `category`.
+ *
+ * That is not a shortcut; it is the honest case. The fixture has no
+ * taxonomy, so the stack renders it as an UNGROUPED plate: "the
+ * ingredient taxonomy does not say what role these play, so they are
+ * listed as they are rather than given a layer." A fixture that
+ * invented categories would prove the grouping works by proving
+ * nothing.
+ */
+const previewIngredients: DishIngredient[] = BIBIMBAP_PREVIEW.parts
+  .flatMap((p) => p.ingredients)
+  .map((name, index) => ({
+    ingredientId: `preview-${index}`,
+    position: index,
+    quantity: null,
+    unit: null,
+    isOptional: false,
+    preparationNote: null,
+    name,
+    slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    category: null,
+  }));
 ---
 
 <Layout
@@ -108,7 +138,7 @@ const anatomy: DepthAnatomy = {
         dishName={BIBIMBAP_PREVIEW.dishName}
         sectionLabel="Inside this bowl"
         description={BIBIMBAP_PREVIEW.intro}
-        ingredientNames={BIBIMBAP_PREVIEW.parts.flatMap((p) => p.ingredients)}
+        ingredients={previewIngredients}
         client:load
       />
 
