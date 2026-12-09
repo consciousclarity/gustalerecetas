@@ -104,11 +104,37 @@ run_pg -f - < "$(dirname "$0")/ci-migration-role.sql" > /tmp/repro_ci_migration_
 grep -E 'CI_MIGRATION_ROLE_OK' /tmp/repro_ci_migration_role.log | tail -1 || true
 
 step "the grants"
-run_pg -c "GRANT ALL ON SCHEMA public TO gustale;" \
-       -c "GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO gustale;" \
-       -c "GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO gustale;" \
-       -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO gustale;" \
-       -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO gustale;" \
+# THESE MIRROR THE CI's scripts/ci-migration-role.sql EXACTLY.
+#
+# The script above already ran that file, so the roles and their
+# privileges are the CI's. What follows must NOT widen them -- the
+# earlier version of this step did, and it made the local reproduction
+# MORE PERMISSIVE than CI:
+#
+#   GRANT ALL ON SCHEMA public TO gustale
+#     gave the bot CREATE on the schema. The CI does not: only
+#     gustale_migrator and gustale_credential_issuer get CREATE, and
+#     the bot is an ordinary role with USAGE. A test that creates a
+#     table therefore passes here and fails in CI with
+#     `permission denied for schema public` (code 42501) -- which is
+#     how PR #456's first CI run failed.
+#
+#   GRANT ALL PRIVILEGES ON ALL TABLES/SEQUENCES
+#     gave the bot more than live has. On live the bot holds exactly
+#     `gustale=arwdDxt/postgres` on an ordinary table -- SELECT,
+#     INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER -- and
+#     `gustale=rwU/postgres` on sequences: SELECT, UPDATE, USAGE.
+#     "ALL" is a superset: it adds MAINTAIN, SET and the owner-adjacent
+#     rights. The point of the whole arrangement is that the CI's
+#     privilege set is not STRONGER than production's.
+#
+# So this step grants exactly what live grants. A local run now
+# enforces the same privilege separation as the CI, by default.
+run_pg -c "REVOKE CREATE ON SCHEMA public FROM gustale;" \
+       -c "GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA public TO gustale;" \
+       -c "GRANT SELECT, UPDATE, USAGE ON ALL SEQUENCES IN SCHEMA public TO gustale;" \
+       -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLES TO gustale;" \
+       -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, UPDATE, USAGE ON SEQUENCES TO gustale;" \
        >/dev/null || fail=1
 
 step "the drizzle chain"
@@ -167,8 +193,13 @@ for f in "${data_migrations[@]}"; do
 done
 
 step "the grants, again (the migrations and the seed created tables)"
-run_pg -c "GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO gustale;" \
-       -c "GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO gustale;" \
+# THE SAME SET AS ABOVE, and for the same reason: the migrations and
+# the seed created tables after the first grant, and the bot needs the
+# same rights on them that it has on the ones that already existed.
+# The grant is the live grant -- arwdDxt on tables, rwU on sequences --
+# NOT "ALL", and the bot gets NO CREATE on the schema.
+run_pg -c "GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA public TO gustale;" \
+       -c "GRANT SELECT, UPDATE, USAGE ON ALL SEQUENCES IN SCHEMA public TO gustale;" \
        >/dev/null || fail=1
 
 # The FOUR REFERENCE DISHES — rendang, chicken-tikka-masala,

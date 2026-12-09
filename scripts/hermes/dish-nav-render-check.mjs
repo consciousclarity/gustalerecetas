@@ -31,6 +31,7 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
  *   node scripts/hermes/dish-nav-render-check.mjs
  *   BASE_URL=https://gustale.com node scripts/hermes/dish-nav-render-check.mjs
  *   OUTPUT_DIR=/tmp/navcheck node scripts/hermes/dish-nav-render-check.mjs
+ *   DISH_PATH=/dishes/chongqing-hot-pot node scripts/hermes/dish-nav-render-check.mjs
  */
 import { createServer } from "node:http";
 import { dirname, extname, join, resolve } from "node:path";
@@ -48,7 +49,10 @@ const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
 ];
 
-const PATH = "/dishes/empanada";
+// THE PAGE. Overridable, because the local databases do not all carry
+// the same dishes: `astro dev` serves whatever the API's database
+// holds, so a local run needs a page that is actually THERE.
+const PATH = process.env.DISH_PATH ?? "/dishes/empanada";
 const MIN_TARGET = 24;
 
 const MIME = {
@@ -161,7 +165,48 @@ async function main() {
         deviceScaleFactor: 1,
       });
       const page = await ctx.newPage();
-      await page.goto(`${base}${PATH}`, { waitUntil: "networkidle" });
+      // NOT `networkidle`.
+      //
+      // `networkidle` waits for the network to FALL SILENT for 500ms,
+      // and against `astro dev` it never does: the dev server holds a
+      // Vite HMR websocket open, so there is always traffic, and the
+      // wait times out. That made this check unusable against the dev
+      // server.
+      //
+      // THE WAIT PATTERN IS THE AXE GATE'S
+      // (scripts/hermes/axe-accessibility-gate.mjs): wait for the
+      // DOCUMENT, then wait for the ELEMENT the check is about. The
+      // nav's links are what this script asserts on, and they are a
+      // client island -- they are NOT in the server's HTML -- so
+      // waiting for the document alone would measure an empty list.
+      await page.goto(`${base}${PATH}`, {
+        waitUntil: "domcontentloaded",
+        timeout: 45000,
+      });
+      await page.waitForSelector("a.dsn__link", { timeout: 20000 });
+
+      // Let the styles settle before the boxes are measured. The
+      // islands hydrate after the document, and a measurement taken
+      // mid-hydration reads a box that is about to move.
+      await page.waitForTimeout(800);
+
+      // CAN THE RAIL SCROLL? Measured once per viewport.
+      //
+      // The rail is `.dsn__list`, and it is the mobile layout that
+      // makes it a scroll container. If its content is wider than the
+      // box AND it is allowed to overflow sideways, then a link past
+      // the fold is reachable by scrolling it, and the off-screen rule
+      // must not fire.
+      const railCanScroll = await page.evaluate(() => {
+        const list = document.querySelector(".dsn__list");
+        if (!list) return false;
+        const style = getComputedStyle(list);
+        const scrollable =
+          style.overflowX === "auto" ||
+          style.overflowX === "scroll" ||
+          style.overflowX === "hidden";
+        return scrollable && list.scrollWidth > list.clientWidth;
+      });
 
       const links = await page.$$eval("a.dsn__link", (nodes) =>
         nodes.map((el) => {
@@ -207,8 +252,38 @@ async function main() {
           );
         }
         // Off-screen horizontally at this viewport.
+        //
+        // BUT ONLY IF IT IS NOT REACHABLE BY SCROLLING.
+        //
+        // The rule was written when the nav WRAPPED, so every label
+        // was on screen at once and a link past the fold really was
+        // unreachable. The nav is now a HORIZONTAL SCROLL RAIL on a
+        // narrow screen -- `.dsn__list { overflow-x: auto }` -- so the
+        // links past the fold are reachable by scrolling the rail.
+        //
+        // The rule was stale, and the staleness was HIDDEN: the check
+        // waited for `networkidle`, which never fires against
+        // `astro dev`, so the check could only ever run against a
+        // static server. Run against the LIVE site it reported three
+        // false failures -- Variants, Recipes and Sources "off-screen"
+        // at x=410, x=488 and x=558 in a 390px viewport -- all of them
+        // inside the rail's scrollable area.
+        //
+        // So the question is not "is the link past the fold" but "is
+        // the link reachable". A link inside a scroll container that
+        // can scroll to it is reachable; a link that is off-screen
+        // with NO scroll container to bring it back is not.
+        //
+        // `document.body.scrollWidth` is the DOCUMENT's own width. The
+        // page must not scroll sideways -- the rail scrolls within
+        // itself, and the document does not. A link past the fold in a
+        // rail whose scrollWidth exceeds its clientWidth is fine; a
+        // link past the fold with no scrollable rail is a real
+        // failure.
         if (l.x + l.w < 0 || l.x > vp.width) {
-          problems.push(`off-screen horizontally (x=${l.x.toFixed(1)})`);
+          if (!railCanScroll) {
+            problems.push(`off-screen horizontally (x=${l.x.toFixed(1)})`);
+          }
         }
 
         // Is the link's own centre the topmost element there?

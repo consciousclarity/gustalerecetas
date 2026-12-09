@@ -79,24 +79,27 @@ def sha256_of(path: str) -> str:
 # merely forgotten would be caught by PROOF 2b, which requires every
 # bound-but-unpublished bundle to be named in this list.
 #
-# The Phase D Batch 2 bundles -- tom yum and chongqing hot pot -- are
-# here for the same reason, and for a sharper one. They are bound
-# because the importer refuses a bundle whose bytes are not bound, and
-# they are NOT published because the apply that carries their practice
-# notes has not happened yet. Their practice notes are the WHOLE POINT
-# of the batch, so the 0-delta guarantee cannot apply to them: the
-# guarantee protects a bundle that is ALREADY LIVE from gaining rows
-# after its review, and these two are being authored for their first
-# live apply.
+# The Phase D Batch 2 bundles -- tom yum and chongqing hot pot --
+# WERE here for the same reason, and for a sharper one. They were
+# bound because the importer refuses a bundle whose bytes are not
+# bound, and they were NOT published because the apply that carries
+# their practice notes had not happened yet. Their practice notes were
+# the WHOLE POINT of the batch, so the 0-delta guarantee could not
+# apply to them: the guarantee protects a bundle that is ALREADY LIVE
+# from gaining rows after its review, and those two were being
+# authored for their first live apply.
 #
-# The moment @gustale_bot applies them to live, this list must lose
-# them -- a bundle that is published and still listed here would be
-# EXEMPT from the guarantee it no longer needs.
+# THEY ARE NOW LIVE, so this list has lost them -- a bundle that is
+# published and still listed here would be EXEMPT from the guarantee
+# it no longer needs. Their live bindings declare `dish_practice_notes`
+# (+21 for tom yum, +32 for chongqing hot pot), so the guarantee now
+# applies to them, and their notes are held to it.
+#
+# SHAKSHUKA REMAINS because its practice-note apply has not happened
+# yet.
 NOT_PUBLISHED_BUNDLES = frozenset(
     {
         "shakshuka.depth.yaml",
-        "tom-yum.depth.yaml",
-        "chongqing-hot-pot.depth.yaml",
     }
 )
 
