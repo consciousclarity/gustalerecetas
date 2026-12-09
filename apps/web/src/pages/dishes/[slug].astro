@@ -526,6 +526,24 @@ if (isGeo) {
  * can never produce a dead link. */
 const ingredientPageIndex = await getIngredientPageIndex();
 
+/* THE SAME LIST, IN THE FORM THE ISLAND CAN CARRY.
+ *
+ * A Set does not survive Astro's island serialisation -- JSON has no
+ * Set, so the island would receive an object, the lookup would answer
+ * "no" for every ingredient, and every ingredient would render as
+ * plain text. The bug would look like a working page rather than
+ * like a failure.
+ *
+ * So the ARRAY crosses the island boundary, and the server-rendered
+ * path keeps the Set. Both are accepted by the component and the
+ * helper, so neither caller has to care which one it has.
+ *
+ * The array is sorted, so the serialised props are stable between
+ * builds -- an unsorted Set serialises in insertion order, which the
+ * API happens to return alphabetically, but nothing guarantees that.
+ */
+const ingredientPageSlugs = [...ingredientPageIndex].sort();
+
 // 404 status when slug isn't a real dish. This is the SEO-critical fix:
 // previously the SPA fallback returned 200 OK with the home page HTML for
 // /dishes/<slug>, which made every bad URL look like the same page to Google.
@@ -942,7 +960,7 @@ const servedEnglish =
                 dishName={data?.dish?.name ?? ""}
                 description={data?.dish?.shortDescription ?? null}
                 ingredients={data?.ingredients ?? []}
-                knownIngredientSlugs={ingredientPageIndex}
+                knownIngredientSlugs={ingredientPageSlugs}
                 hasDepthBundle={depth != null}
                 client:load
               />

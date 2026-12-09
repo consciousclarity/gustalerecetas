@@ -1242,8 +1242,43 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* THE LEGEND MUST COME BACK DOWN TO COLUMN ONE.
+   *
+   * The legend carries an UNCONDITIONAL `grid-column: 2`, because on a
+   * wide screen it sits beside the drawing. Setting the grid's
+   * `grid-template-columns` to one column is NOT enough to bring it
+   * back: an explicit `grid-column: 2` CREATES an implicit second
+   * column, so the drawing was squeezed into a 106px track beside a
+   * 196px legend on a 390px screen.
+   *
+   * That is what the chongqing-hot-pot screenshot showed: the hot pot
+   * drawing reduced to a fragment of thin line art, with its markers
+   * sliced in half by the edge of its own column.
+   *
+   * So the legend's column is reset here along with the grid's, and
+   * the drawing gets the full width of the page -- which is what the
+   * comment above the grid says it is supposed to get.
+   */
+  .field-guide-anatomy__legend {
+    grid-column: 1;
+    /* AND ITS ROW.
+     *
+     * The legend claims `grid-row: 1` for the wide layout, where it
+     * sits BESIDE the drawing. Resetting its column without resetting
+     * its row put the legend in the SAME row as the drawing, and the
+     * two overlapped -- the legend's row won, so the drawing was
+     * pushed out of the frame.
+     *
+     * So on a narrow screen the row is reset too, and the DOM order
+     * (the drawing first, then the legend, then the detail) is the
+     * order they stack in.
+     */
+    grid-row: 2;
+  }
+
   .field-guide-anatomy__detail {
     grid-column: 1;
+    grid-row: 3;
   }
 }
 
@@ -1670,11 +1705,70 @@
      so each layer reads as its own plate rather than as a stripe. */
   background: var(--card);
   border: 1px solid var(--line);
-  border-inline-start: var(--archival-stroke) solid var(--archival-teal);
+  /* THE ACCENT RULE.
+   *
+   * This is the layer's COLOUR on the page, so it is THICKER than the
+   * hairline the plate's own border uses: at 1.35px the browser rounds
+   * it to 1px, and four layers whose rules all read as a hairline do
+   * not read as four layers at all.
+   *
+   * 3px is enough to carry the colour and still read as an etched rule
+   * rather than as a block of colour.
+   */
+  border-inline-start: 3px solid var(--layer-accent);
   border-radius: var(--radius);
   padding: var(--space-4) var(--space-4) var(--space-5);
   margin: 0;
   min-width: 0;
+
+  /* THE LAYER'S OWN ACCENT.
+     Every layer gets its own colour, so a reader learns the four at a
+     glance and the plate stops reading as one undifferentiated list.
+     The default is the teal; each layer below overrides it. */
+  --layer-accent: var(--archival-teal);
+}
+
+/* ── THE FOUR LAYERS ────────────────────────────────────────────────
+ *
+ * Each layer takes one of the site's own WCAG-AA tokens, so the plate
+ * speaks the same colour language as the rest of the Field Guide and
+ * no new colour is introduced:
+ *
+ *   01  --accent-dark        #94391e   the base -- burnt sienna
+ *   02  --accent              #b04e29   the aromatics -- terracotta
+ *   03  --archival-teal       #1f5c5a   the core -- the etched teal
+ *   04  --evidence-documented #2f4a34   the optional -- the documented green
+ *
+ * CONTRAST, measured against the surfaces these sit on:
+ *
+ *   token                 on --card #fbf8f1   on --well #efe8da
+ *   --accent-dark             6.92:1              6.02:1
+ *   --accent                   4.99:1              4.34:1
+ *   --archival-teal            7.23:1              6.29:1
+ *   --evidence-documented      9.21:1              8.01:1
+ *
+ * All four clear WCAG AA (4.5:1) for text on the layer sheet, which
+ * is --card. --accent is 4.34:1 on --well, which is why it is used
+ * on the sheet and not on the well behind it -- the same reasoning the
+ * rest of the Field Guide already follows with --accent and
+ * --accent-dark.
+ *
+ * The accent is used for the border rule, the mark and the number --
+ * text and graphics -- and never as a background behind body text. */
+.field-guide-stack__layer[data-layer="01"] {
+  --layer-accent: var(--accent-dark);
+}
+
+.field-guide-stack__layer[data-layer="02"] {
+  --layer-accent: var(--accent);
+}
+
+.field-guide-stack__layer[data-layer="03"] {
+  --layer-accent: var(--archival-teal);
+}
+
+.field-guide-stack__layer[data-layer="04"] {
+  --layer-accent: var(--evidence-documented);
 }
 
 .field-guide-stack__layer-head {
@@ -1691,7 +1785,7 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  color: var(--archival-teal);
+  color: var(--layer-accent);
 }
 
 .field-guide-stack__mark svg {
@@ -1705,7 +1799,7 @@
   font-family: var(--mono);
   font-size: 0.72rem;
   letter-spacing: 0.12em;
-  color: var(--archival-teal);
+  color: var(--layer-accent);
   padding: 2px 6px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -1722,6 +1816,21 @@
   margin: 0;
   min-width: 0;
   overflow-wrap: break-word;
+}
+
+.field-guide-stack__gap-note {
+  /* THE NOTE ABOUT A MISSING LAYER.
+     It says which layer is absent and why, so the gap in the numbering
+     reads as a fact about the dish rather than as a mistake. It is
+     set in the same small body type as the layer blurbs, and it is
+     NOT italic -- a plain small note is easier to read than an
+     emphasised one. */
+  font-family: var(--body);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--sub);
+  margin: var(--space-3) 0 0;
+  max-width: 60ch;
 }
 
 .field-guide-stack__blurb {

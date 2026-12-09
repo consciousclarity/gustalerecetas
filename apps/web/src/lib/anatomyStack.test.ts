@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import type { DishIngredient } from "../types/dish.ts";
 import {
   type AnatomyStackIngredient,
+  anatomyStackGapNote,
   anatomyStackNote,
   buildAnatomyStack,
   LAYERS,
@@ -616,28 +617,45 @@ describe("buildAnatomyStack", () => {
     assert.equal(aromatics, undefined);
   });
 
-  it("does NOT move an optional ingredient when layer 04 already has one", () => {
-    // The move is an OFFER, not a command. A dish that already has a
-    // finishing keeps its aromatics where the taxonomy put them.
+  it("moves an optional AROMATIC out of the aromatics", () => {
+    // The AROMATIC and SEASONING layers are different from the base
+    // and the core: a dish whose only aromatic is an optional coriander
+    // really has no aromatics it counts on, and saying so is honest.
+    // So an optional aromatic moves, and the layer it leaves behind is
+    // simply not rendered.
     const stack = buildAnatomyStack([
       ing("Coriander", "herb", { isOptional: true }),
-      ing("Dried shrimp", "dried-vegetables", { isOptional: true }),
+      ing("Fish sauce", "fish", { isOptional: true }),
+      ing("Rice noodles", "noodle"),
     ]);
 
-    const aromatics = stack.layers.find((l) => l.number === "02");
-    assert.ok(aromatics, "there is no layer 02");
+    // The aromatics are gone -- the layer is not rendered at all.
+    assert.equal(
+      stack.layers.find((l) => l.number === "02"),
+      undefined,
+    );
+
+    // And the coriander is in the finishing.
+    const finishing = stack.layers.find((l) => l.number === "04");
+    assert.ok(finishing, "there is no layer 04");
     assert.deepEqual(
-      aromatics.ingredients.map((i) => i.name),
-      ["Coriander"],
+      finishing.ingredients.map((i) => i.name),
+      ["Coriander", "Fish sauce"],
     );
   });
 
-  it("keeps an optional BROTH in the base layer", () => {
-    // An optional broth is still a broth. Moving it to "Optional &
-    // Finishing" to fill a heading would put the dish's own medium in
-    // the wrong layer -- and the dish's medium is not a finishing.
+  it("keeps a REQUIRED broth in the base layer even beside an optional one", () => {
+    // An optional broth is still a broth. Moving the dish's own medium
+    // into "Optional & Finishing" to fill a heading would put the
+    // medium in the wrong layer -- and the medium is not a finishing.
+    //
+    // The guard asks whether the LAST ingredient of the layer is
+    // optional. Here the base holds a required broth followed by an
+    // optional cream, so the last one IS optional and the whole layer
+    // keeps both -- the dish's broth does not move.
     const stack = buildAnatomyStack([
-      ing("Coconut milk", "broth", { isOptional: true }),
+      ing("Coconut milk", "broth"),
+      ing("Cream", "dairy", { isOptional: true }),
       ing("Rice noodles", "noodle"),
     ]);
 
@@ -645,7 +663,12 @@ describe("buildAnatomyStack", () => {
     assert.ok(base, "there is no layer 01");
     assert.deepEqual(
       base.ingredients.map((i) => i.name),
-      ["Coconut milk"],
+      ["Coconut milk", "Cream"],
+    );
+    // ...and the finishing does NOT hold the dish's broth.
+    assert.equal(
+      stack.layers.find((l) => l.number === "04"),
+      undefined,
     );
   });
 
@@ -720,6 +743,277 @@ describe("buildAnatomyStack", () => {
     // And the counts are what the live data says they are.
     assert.equal(every.filter((i) => i.hasPage).length, 4);
     assert.equal(every.filter((i) => !i.hasPage).length, 6);
+  });
+
+  // ── THE LAYER ASSIGNMENTS ───────────────────────────────────────────
+  //
+  // Each of these is a category a reader would expect in a particular
+  // layer, and a reader who finds it somewhere else stops trusting the
+  // layers. They are asserted BY NAME so a later refactor cannot move
+  // one without the test saying so.
+
+  it("puts the ALLIUMS in the aromatics, not the core", () => {
+    // An onion in a moussaka is the aromatic base. The taxonomy files
+    // it under vegetables because that is what it IS; a cook files it
+    // under seasoning because that is what it DOES.
+    for (const category of [
+      "onions-and-similar",
+      "garlic-and-similar",
+      "shallots-and-similar",
+      "spring-onions-and-similar",
+      "other-bulb-vegetables",
+      "leeks-and-similar",
+    ]) {
+      const stack = buildAnatomyStack([ing("Test", category)]);
+      const layer = stack.layers[0];
+      assert.equal(layer.number, "02", `${category} should be in layer 02`);
+    }
+  });
+
+  it("puts the CITRUS and the PUNGENT RHIZOMES in the aromatics", () => {
+    for (const category of [
+      "citrus-fruits",
+      "ginger-shoots",
+      "horseradishes-and-similar",
+    ]) {
+      const stack = buildAnatomyStack([ing("Test", category)]);
+      assert.equal(
+        stack.layers[0].number,
+        "02",
+        `${category} should be in layer 02`,
+      );
+    }
+  });
+
+  it("puts the FLAVOURINGS, the ENHANCERS and the ESSENCES in the aromatics", () => {
+    for (const category of [
+      "flavourings",
+      "flavour-enhancer",
+      "essences-and-extracts",
+      "processed-or-preserved-fish-including-processed-offal",
+    ]) {
+      const stack = buildAnatomyStack([ing("Test", category)]);
+      assert.equal(
+        stack.layers[0].number,
+        "02",
+        `${category} should be in layer 02`,
+      );
+    }
+  });
+
+  it("puts the project's own NUT and SEED in the core, with the tree nuts", () => {
+    // The live parent links settle it: `nut` -> `tree-nuts` and
+    // `seed` -> `oilseeds`, and both parents are already in the core.
+    for (const category of ["nut", "seed", "tree-nuts", "oilseeds"]) {
+      const stack = buildAnatomyStack([ing("Test", category)]);
+      assert.equal(
+        stack.layers[0].number,
+        "03",
+        `${category} should be in layer 03`,
+      );
+    }
+  });
+
+  it("puts EVERY cheese in the core, together", () => {
+    // `cheese` has the live parent `ripened-cheese`, and the FoodOn
+    // rows are all cheeses. Splitting them would put a dish's milk and
+    // butter in one layer and its kefalotyri in another for no reason
+    // a reader could infer from the name.
+    for (const category of [
+      "cheese",
+      "cheese-powder",
+      "cheese-rind",
+      "fresh-uncured-cheese",
+      "brined-cheese-feta-type-and-similar",
+      "processed-cheese-and-spreads",
+      "ripened-cheese",
+    ]) {
+      const stack = buildAnatomyStack([ing("Test", category)]);
+      assert.equal(
+        stack.layers[0].number,
+        "03",
+        `${category} should be in layer 03`,
+      );
+    }
+  });
+
+  it("puts the CANNED, DRIED and CANDIED vegetables in the core", () => {
+    // A jar of sun-dried tomatoes is IN the dish, not a garnish on it.
+    for (const category of [
+      "canned-jarred-vegetables",
+      "dried-vegetables",
+      "candied-or-sugar-preserved-vegetables",
+    ]) {
+      const stack = buildAnatomyStack([ing("Test", category)]);
+      assert.equal(
+        stack.layers[0].number,
+        "03",
+        `${category} should be in layer 03`,
+      );
+    }
+  });
+
+  it("gives layer 04 NO categories of its own", () => {
+    // "Optional & Finishing" is a place a DISH's optional ingredients
+    // go. It is a runtime fact, not a category, so it has no slugs.
+    assert.equal(LAYERS[3].slugs.size, 0);
+  });
+
+  it("does NOT render a CORE layer that holds only optional ingredients", () => {
+    // THE FISH SAUCE CASE.
+    //
+    // On live the ingredient row `fish-sauce` carries the category
+    // `fish` -- a raw-protein category -- so a fish sauce lands in the
+    // core. The mapping cannot fix the category; the RENDERING can stop
+    // pretending the category is a core.
+    //
+    // Without this rule, laksa showed "03 Core & Carrier -- the starch,
+    // the grain, the protein" above a single OPTIONAL fish sauce: a
+    // claim the dish's own data does not support.
+    const stack = buildAnatomyStack([
+      ing("Coconut milk", "coconut"),
+      ing("Tamarind", "fruit-spices"),
+      ing("Fish sauce", "fish", { isOptional: true }),
+      ing("Tomato paste", "processed-tomato-products", { isOptional: true }),
+    ]);
+
+    assert.equal(
+      stack.layers.find((l) => l.number === "03"),
+      undefined,
+      "the core must not be rendered for an all-optional core",
+    );
+
+    // And the optional ingredients are honestly in layer 04.
+    // The tomato paste is the LAST ingredient of the base layer and is
+    // optional, so the base keeps it (the base keeps its last
+    // ingredient) and it stays in layer 01 -- where a paste belongs.
+    const base = stack.layers.find((l) => l.number === "01");
+    assert.ok(base, "there is no layer 01");
+    assert.deepEqual(
+      base.ingredients.map((i) => i.name),
+      ["Coconut milk", "Tomato paste"],
+    );
+
+    // And the optional FISH SAUCE -- the one the live data mis-files
+    // as a raw protein -- is in the finishing.
+    const finishing = stack.layers.find((l) => l.number === "04");
+    assert.ok(finishing, "there is no layer 04");
+    assert.deepEqual(
+      finishing.ingredients.map((i) => i.name),
+      ["Fish sauce"],
+    );
+  });
+
+  it("DOES render a core layer that holds a REQUIRED fish sauce", () => {
+    // The same category, not optional -- and then the fish sauce IS
+    // the dish's core and says so. tom-yum is this case.
+    const stack = buildAnatomyStack([
+      ing("Fish sauce", "fish"),
+      ing("Garlic", "garlic-and-similar"),
+      ing("Rice noodles", "noodle"),
+    ]);
+
+    const core = stack.layers.find((l) => l.number === "03");
+    assert.ok(core, "there is no layer 03");
+    assert.deepEqual(
+      core.ingredients.map((i) => i.name),
+      ["Fish sauce", "Rice noodles"],
+    );
+    // The fish sauce is REQUIRED, so it is the core and not a garnish.
+    assert.equal(core.ingredients[0].isOptional, false);
+  });
+
+  it("puts ONION and GARLIC in the aromatics for a real dish", () => {
+    // The regression the audit caught: moussaka-greek's onion and
+    // garlic were in "Core & Carrier" beside the eggplant and the
+    // minced lamb, which is not where a cook looks for them.
+    const stack = buildAnatomyStack([
+      ing("Eggplant", "solanacea"),
+      ing("Onion", "onions-and-similar"),
+      ing("Garlic", "garlic-and-similar"),
+      ing("Milk", "milk"),
+    ]);
+
+    const aromatics = stack.layers.find((l) => l.number === "02");
+    assert.ok(aromatics, "there is no layer 02");
+    assert.deepEqual(
+      aromatics.ingredients.map((i) => i.name),
+      ["Onion", "Garlic"],
+    );
+
+    const core = stack.layers.find((l) => l.number === "03");
+    assert.ok(core, "there is no layer 03");
+    assert.deepEqual(
+      core.ingredients.map((i) => i.name),
+      ["Eggplant"],
+    );
+  });
+
+  it("accepts the slugs as an ARRAY as well as a Set", () => {
+    // The island boundary. A Set does not survive Astro's island
+    // serialisation -- JSON has no Set -- so the island receives an
+    // ARRAY. If only the Set form were accepted, the island's lookup
+    // would answer "no" for every ingredient and every ingredient
+    // would render as plain text: a page that looks right and is
+    // wrong.
+    //
+    // So the array form must produce the SAME answer as the set form.
+    const ingredients = [
+      ing("Eggplant", "solanacea", { slug: "eggplant" }),
+      ing("Onion", "onions-and-similar", { slug: "onion" }),
+      ing("Milk", "milk", { slug: "milk" }),
+    ];
+
+    const fromSet = buildAnatomyStack(
+      ingredients,
+      new Set(["eggplant", "milk"]),
+    );
+    const fromArray = buildAnatomyStack(ingredients, ["eggplant", "milk"]);
+
+    const flatten = (stack: ReturnType<typeof buildAnatomyStack>) =>
+      [
+        ...stack.layers.flatMap((l) => [...l.ingredients]),
+        ...stack.ungrouped,
+      ].map((i) => `${i.slug}:${i.hasPage}`);
+
+    assert.deepEqual(flatten(fromArray), flatten(fromSet));
+    // The order is the LAYERS' order -- the base, then the aromatics,
+    // then the core -- and not the order the ingredients arrived in.
+    assert.deepEqual(flatten(fromArray), [
+      "milk:true",
+      "onion:false",
+      "eggplant:true",
+    ]);
+  });
+
+  it("SAYS OUT LOUD which layer is missing, and why", () => {
+    // The layers are numbered by their role, so a dish with no third
+    // layer shows "01, 02, 04". A reader who does not know that reads
+    // the gap as a mistake.
+    const stack = buildAnatomyStack([
+      ing("Coconut milk", "coconut"),
+      ing("Tamarind", "fruit-spices"),
+      ing("Fish sauce", "fish", { isOptional: true }),
+    ]);
+
+    const note = anatomyStackGapNote(stack.layers);
+    assert.match(note, /Layer 03/);
+    assert.match(note, /optional/);
+  });
+
+  it("says NOTHING when every layer is present", () => {
+    const stack = buildAnatomyStack([
+      ing("Coconut milk", "coconut"),
+      ing("Tamarind", "fruit-spices"),
+      ing("Rice noodles", "noodle"),
+      ing("Parsley", "aromatic-herbs", { isOptional: true }),
+    ]);
+
+    assert.deepEqual(
+      stack.layers.map((l) => l.number),
+      ["01", "02", "03", "04"],
+    );
+    assert.equal(anatomyStackGapNote(stack.layers), "");
   });
 
   it("carries the optional flag through to the rendered ingredient", () => {
@@ -823,8 +1117,12 @@ describe("buildAnatomyStack", () => {
     );
     assert.deepEqual(
       LAYERS.map((l) => l.slugs.size),
-      [73, 39, 320, 3],
+      [71, 50, 314, 0],
     );
+    // Layer 04 has NO slugs: "Optional & Finishing" is a place a
+    // DISH's optional ingredients go, which is a runtime fact, not a
+    // category. It is filled by the optional-ingredient rule.
+    assert.equal(LAYERS[3].slugs.size, 0);
   });
 
   it("names NO dish", () => {

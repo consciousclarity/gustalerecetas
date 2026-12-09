@@ -94,6 +94,31 @@
  * SUGARS under "sugar and similar" are layer 01 because they are the
  * sweet base, while the SWEETENERS a cook reaches for are layer 02.
  *
+ * THE OVERRIDES THAT WENT THE OTHER WAY, and why:
+ *
+ *   - the ALLIUMS (onion, garlic, shallot, spring onion, leek), the
+ *     CITRUS and the PUNGENT RHIZOMES (ginger, horseradish) are layer
+ *     02, not layer 03. The tree files them under vegetables because
+ *     that is what they ARE; a cook files them under seasoning
+ *     because that is what they DO. An onion in a moussaka is the
+ *     aromatic base, and a reader looking at the layers expects to
+ *     find it there.
+ *   - the FLAVOURINGS, the FLAVOUR ENHANCERS and the ESSENCES are
+ *     layer 02 for the same reason: they are seasonings.
+ *   - `processed-or-preserved-fish-including-processed-offal` is layer
+ *     02, not layer 03: a preserved fish product is a seasoning in
+ *     almost every dish that uses it -- a fish sauce is a seasoning,
+ *     not a protein.
+ *   - the project's own `nut` and `seed` are layer 03, matching their
+ *     live parent links (`nut` -> `tree-nuts`, `seed` -> `oilseeds`,
+ *     both already layer 03).
+ *   - every cheese is layer 03, together: `cheese` has the live
+ *     parent `ripened-cheese`, and the FoodOn cheese rows are cheeses.
+ *   - the CANNED, DRIED and CANDIED vegetables are layer 03, not layer
+ *     04: they are core ingredients, not finishing garnishes. Layer
+ *     04 is for a DISH's optional ingredients, which is a runtime
+ *     fact and not a category -- so it has no slugs at all.
+ *
  * THE ONE RUNTIME SIGNAL
  * -----------------------
  * `isOptional` is not a category, it is a fact about THIS dish: an
@@ -159,6 +184,43 @@ export interface AnatomyStackIngredient {
  * taxonomy is mapped, and to exactly one layer. The test is where the
  * mapping's completeness is proved; a mapping that quietly loses a
  * category is otherwise invisible until a dish uses it.
+ *
+ * LAYER 04 IS EMPTY, ON PURPOSE
+ * ------------------------------
+ * "Optional & Finishing" is not a place a CATEGORY belongs. It is a
+ * place a DISH's optional ingredients go -- and `isOptional` is a fact
+ * about one dish, not a category of the taxonomy. So layer 04 has no
+ * slugs of its own; it is filled at runtime by the optional-ingredient
+ * rule below, and it is simply absent when a dish has no optional
+ * ingredient to put there.
+ *
+ * It used to hold three canned/dried/candied-vegetable categories,
+ * which was wrong twice over: those are CORE ingredients (a jar of
+ * sun-dried tomatoes is in the dish, not a garnish on it), and giving
+ * layer 04 a category made it render for dishes whose only optional
+ * ingredient was something else -- so a dish could show an
+ * "Optional & Finishing" heading holding a jar of dried tomatoes, and
+ * its real optional fish sauce would be filed elsewhere. A heading that
+ * can hold the wrong thing is worse than no heading.
+ *
+ * WHERE A CATEGORY SITS
+ * ---------------------
+ * A category's layer is what a COOK would say about it, not what a
+ * botanist would:
+ *
+ *   - an ALLIUM, a CITRUS, a PUNGENT RHIZOME and a FLAVOURING are
+ *     AROMATICS -- they season. An onion in a moussaka is not "the
+ *     thing the dish is made of"; it is the aromatic base.
+ *   - a NUT and a SEED are the CORE -- they are the protein and the
+ *     fat, and their live parent links (`nut` -> `tree-nuts`, `seed`
+ *     -> `oilseeds`) put them exactly there.
+ *   - every CHEESE is the CORE, together: `cheese` (the project's own
+ *     row) has the live parent `ripened-cheese`, and the FoodOn rows
+ *     `fresh-uncured-cheese`, `brined-cheese-feta-type-and-similar`,
+ *     `processed-cheese-and-spreads` and `cheese-rind` are all cheeses.
+ *     Splitting them would put a dish's milk and butter in one layer
+ *     and its kefalotyri in another for no reason a reader could
+ *     infer from the ingredient's name.
  */
 export const LAYERS = [
   {
@@ -177,8 +239,6 @@ export const LAYERS = [
       "butter",
       "buttermilk",
       "candies-soft-and-hard",
-      "cheese",
-      "cheese-powder",
       "chocolate-and-chocolate-products",
       "chocolate-sauce",
       "cocoa-beverages",
@@ -255,42 +315,53 @@ export const LAYERS = [
       "bud-spices",
       "chili",
       "citrus",
+      "citrus-fruits",
       "dried-herbs",
+      "essences-and-extracts",
       "extracts",
       "fermented",
       "fermented-milk-products",
       "fermented-or-pickled-vegetables",
+      "flavour-enhancer",
+      "flavourings",
       "flowers-or-parts-of-flower-used-as-spices-or-similar",
       "flowers-used-for-herbal-infusions",
       "fruit-spices",
       "fumigation",
+      "garlic-and-similar",
+      "ginger-shoots",
       "herb",
       "herbal-infusion-extracts-rpc-derivatives",
       "herbal-infusion-materials-from-leaves-and-herbs",
       "herbal-infusion-materials-generic",
+      "horseradishes-and-similar",
+      "leeks-and-similar",
       "legumes-nuts-oilseeds-and-spices",
-      "nut",
+      "onions-and-similar",
+      "other-bulb-vegetables",
       "pickle",
+      "processed-or-preserved-fish-including-processed-offal",
       "relishes",
       "root-and-rhizome-spices",
       "roots-used-for-herbal-infusions",
       "salt",
       "salted-vegetables",
       "seasonings",
-      "seed",
       "seed-spices",
+      "shallots-and-similar",
       "spice",
+      "spring-onions-and-similar",
       "sugar",
       "sweet",
       "sweetener",
       "taste-enhancing-rpc-extracts",
+      "vinegar",
       // `vinegar` is the 55th project category. The migration's own
       // pre-flight lists 54 of them, and `vinegar` is the one it does
       // not -- which is why a parser that reads the pre-flight list
       // misses it. It IS a project row (a NULL foodon_id), and it
       // belongs here: an acid is a seasoning, and this layer's own
       // blurb says "the heat, the acid, the salt".
-      "vinegar",
     ]),
   },
   {
@@ -332,6 +403,8 @@ export const LAYERS = [
       "brown-algae",
       "cakes",
       "calcium",
+      "candied-or-sugar-preserved-vegetables",
+      "canned-jarred-vegetables",
       "canned-meat",
       "canned-or-jarred-legumes",
       "canned-starchy-root-products",
@@ -347,6 +420,8 @@ export const LAYERS = [
       "cereal-bran",
       "cereal-germ",
       "cereal-grains-and-cereal-like-grains",
+      "cheese",
+      "cheese-powder",
       "cheese-rind",
       "chicken",
       "chicken-carcase",
@@ -355,7 +430,6 @@ export const LAYERS = [
       "choux-pastry",
       "chromium",
       "ciccioli-and-similar",
-      "citrus-fruits",
       "clams-cockles-arkshells",
       "collagen",
       "common-bean-sprouts",
@@ -377,6 +451,7 @@ export const LAYERS = [
       "dough",
       "dried-fruit",
       "dried-starchy-roots-and-tuber-products",
+      "dried-vegetables",
       "duck-carcase",
       "edible-casings",
       "egg",
@@ -384,15 +459,12 @@ export const LAYERS = [
       "emulsifier",
       "enzymes-for-food-manufacture",
       "enzymes-for-fortification",
-      "essences-and-extracts",
       "extruded-pressed-or-puffed-bread",
       "fenugreek-sprouts",
       "fish",
       "fish-liver",
       "fish-roe",
       "fish-seafood-amphibians-reptiles-and-invertebrates",
-      "flavour-enhancer",
-      "flavourings",
       "florence-fennels-and-similar",
       "fluorine",
       "fresh-raw-sausages",
@@ -404,10 +476,8 @@ export const LAYERS = [
       "fruit-and-fruit-products",
       "fungi",
       "game",
-      "garlic-and-similar",
       "gelatine",
       "generic-poultry-msm",
-      "ginger-shoots",
       "globe-artichokes-and-similar",
       "gluten",
       "goat-carcase",
@@ -419,7 +489,6 @@ export const LAYERS = [
       "head-brassica",
       "home-preparation-aids",
       "horse-carcase",
-      "horseradishes-and-similar",
       "hyaluronic-acid",
       "iodine",
       "iron",
@@ -430,7 +499,6 @@ export const LAYERS = [
       "leafy-brassica",
       "leafy-green",
       "leavened-bread-and-similar",
-      "leeks-and-similar",
       "legume",
       "legumes-fresh-seeds-beans-peas-etc",
       "lentil-sprouts",
@@ -479,6 +547,7 @@ export const LAYERS = [
       "neo-hesperidine",
       "neotame",
       "noodle",
+      "nut",
       "oat-starch",
       "octopus",
       "offal",
@@ -486,9 +555,7 @@ export const LAYERS = [
       "oilseeds",
       "omega-3-fatty-acids",
       "omega-6-fatty-acids",
-      "onions-and-similar",
       "other-algae",
-      "other-bulb-vegetables",
       "other-edible-apiculture-products",
       "other-edible-flowers",
       "other-fish-offal",
@@ -529,7 +596,6 @@ export const LAYERS = [
       "primary-derivatives-from-nuts-and-similar-seeds",
       "processed-and-mixed-breakfast-cereals",
       "processed-cheese-and-spreads",
-      "processed-or-preserved-fish-including-processed-offal",
       "processed-or-preserved-seafood",
       "processing-aids",
       "produce",
@@ -561,9 +627,9 @@ export const LAYERS = [
       "sea-squirts",
       "sea-urchins",
       "seafood",
+      "seed",
       "selenium",
       "semolina",
-      "shallots-and-similar",
       "sheep-carcase",
       "shellfish",
       "shortcrust-pies-tarts",
@@ -573,7 +639,6 @@ export const LAYERS = [
       "soya-proteins",
       "soyabeans-sprouts",
       "spinach-type-leaves",
-      "spring-onions-and-similar",
       "squids-cuttlefishes-octopuses",
       "stalks-canes-trunk-sap-or-similar-for-sugar",
       "starchy-roots-or-tubers-and-products-thereof-sugar-plants",
@@ -624,11 +689,11 @@ export const LAYERS = [
     number: "04",
     title: "Optional & Finishing",
     blurb: "What goes on top, and what the dish can do without.",
-    slugs: new Set([
-      "candied-or-sugar-preserved-vegetables",
-      "canned-jarred-vegetables",
-      "dried-vegetables",
-    ]),
+    // EXPLICITLY TYPED, because an empty `new Set([])` infers
+    // `Set<never>`, and the union of the four layers' set types then
+    // collapses `.has()` to `never` -- which is a type error at every
+    // call site, for a set that is perfectly empty on purpose.
+    slugs: new Set<string>([]),
   },
 ] as const;
 
@@ -675,7 +740,44 @@ export interface AnatomyStack {
  * nothing, and every ingredient is rendered as plain text rather than
  * as a dead link.
  */
-export type IngredientPageIndex = ReadonlySet<string>;
+/**
+ * THE SET OF INGREDIENT SLUGS THAT HAVE A PAGE.
+ *
+ * It is a `ReadonlySet` OR a plain `readonly string[]`, and both work.
+ *
+ * WHY BOTH
+ * --------
+ * A `Set` does not survive Astro's island serialisation: it goes into
+ * the island's props as a JSON value, and JSON has no Set, so the
+ * island would receive an object and the lookup would silently answer
+ * "no" for every ingredient -- every ingredient would render as plain
+ * text, and the bug would look like a working page rather than like a
+ * failure.
+ *
+ * So the ARRAY form is what crosses the island boundary, and the Set
+ * form is what is convenient in the server-rendered path. Accepting
+ * both means neither caller has to care which one it has.
+ *
+ * The lookup is normalised ONCE, here, so the rest of the code can
+ * keep treating it as a set.
+ */
+export type IngredientPageIndex = ReadonlySet<string> | readonly string[];
+
+/**
+ * THE LOOKUP, AS A SET.
+ *
+ * An array is wrapped once; a set is used as it is.
+ */
+function toSlugSet(index: IngredientPageIndex | undefined): Set<string> {
+  if (!index) return new Set<string>();
+  // A `ReadonlySet` that is not a `Set` cannot happen for the built-in
+  // type, but a caller may pass anything that has `has`, so it is
+  // handled rather than assumed.
+  if (typeof (index as ReadonlySet<string>).has === "function") {
+    return index as Set<string>;
+  }
+  return new Set<string>(index as readonly string[]);
+}
 
 /**
  * BUILD THE STACK FOR A DISH'S INGREDIENTS.
@@ -693,7 +795,7 @@ export function buildAnatomyStack(
   ingredients: readonly DishIngredient[],
   knownIngredientSlugs?: IngredientPageIndex,
 ): AnatomyStack {
-  const known = knownIngredientSlugs ?? new Set<string>();
+  const known = toSlugSet(knownIngredientSlugs);
 
   const buckets = LAYERS.map(() => [] as AnatomyStackIngredient[]);
   const ungrouped: AnatomyStackIngredient[] = [];
@@ -744,13 +846,63 @@ export function buildAnatomyStack(
     for (let i = 0; i < buckets.length - 1; i += 1) {
       const optional = buckets[i].filter((entry) => entry.isOptional);
       if (optional.length === 0) continue;
-      // The base (0) and the core (2) keep their last ingredient.
-      if ((i === 0 || i === 2) && optional.length >= buckets[i].length) {
+      // The base (0) and the core (2) keep their LAST ingredient.
+      //
+      // The guard asks whether the LAST ingredient of this layer is
+      // optional. If it is, this layer would be EMPTIED by the move,
+      // and an empty base or core is a claim the dish's own data does
+      // not support -- so the layer keeps what it has and the optional
+      // ingredient stays where the taxonomy put it.
+      //
+      // The question is about the LAST ingredient specifically, and not
+      // about the whole layer being optional. Those are different
+      // conditions, and asking the wrong one lets a REQUIRED broth be
+      // moved out of the base while a required cream behind it stays:
+      // the layer is not entirely optional, so the move goes ahead, and
+      // the dish's own medium ends up in "Optional & Finishing".
+      //
+      // So: is the last ingredient optional? If yes, the layer keeps
+      // it. If no, the layer has something required left, and the
+      // optional ingredients may move.
+      const last = buckets[i][buckets[i].length - 1];
+      if ((i === 0 || i === 2) && last.isOptional) {
         continue;
       }
       buckets[i] = buckets[i].filter((entry) => !entry.isOptional);
       finishing.push(...optional);
     }
+  }
+
+  // ── A LAYER THAT IS ENTIRELY OPTIONAL ─────────────────────────────
+  //
+  // The rule above leaves the base and the core alone when their last
+  // ingredient is optional -- and that is right for a broth and right
+  // for a noodle. But it leaves a CORE layer holding ONE optional
+  // ingredient, and a heading that says "the thing the dish is made
+  // of: the starch, the grain, the protein" above a single optional
+  // fish sauce is a claim the dish's own data does not support. The
+  // reader is told the protein IS the dish; it is not, it is the
+  // thing the dish can do without.
+  //
+  // So: when a layer holds NOTHING but optional ingredients, it is not
+  // rendered as a required layer. Its contents go to layer 04, where
+  // they are honestly labelled as optional, and the layer simply
+  // does not appear.
+  //
+  // This is the fish-sauce case, and it is a DATA case as much as a
+  // mapping one: the live ingredient row `fish-sauce` carries the
+  // category `fish` -- a raw-protein category -- so a fish sauce
+  // lands in the core. The mapping cannot fix the category; the
+  // rendering can stop pretending the category is a core.
+  const stillRequired = buckets.map((bucket) =>
+    bucket.filter((entry) => !entry.isOptional),
+  );
+  for (let i = 0; i < buckets.length - 1; i += 1) {
+    if (buckets[i].length === 0) continue;
+    if (stillRequired[i].length > 0) continue;
+    // The whole layer is optional. It is not a required layer.
+    finishing.push(...buckets[i]);
+    buckets[i] = [];
   }
 
   // A layer with nothing in it is NOT rendered. An empty
@@ -822,6 +974,38 @@ export const ANATOMY_LAYER_NUMBERS = LAYERS.map((l) => l.number);
  * ingredients so far), because that difference is a fact about the
  * data.
  */
+/**
+ * THE NOTE ABOUT A MISSING LAYER.
+ *
+ * The four layers are NUMBERED BY THEIR ROLE, so a dish whose third
+ * layer is empty shows "01, 02, 04" -- and a reader who does not know
+ * that reads the gap as a mistake rather than as a fact about the
+ * dish.
+ *
+ * So the gap is said out loud. It says which layer is missing and
+ * WHY: because everything that would have gone in it is optional, or
+ * because the dish has nothing in that role.
+ *
+ * It returns an empty string when there is no gap, and the caller
+ * renders nothing then -- a note about a gap that does not exist
+ * would be noise.
+ */
+export function anatomyStackGapNote(layers: readonly AnatomyLayer[]): string {
+  const numbers = layers.map((l) => l.number);
+  const missing = ["01", "02", "03", "04"].filter((n) => !numbers.includes(n));
+  if (missing.length === 0) return "";
+
+  // ONLY THE FIRST GAP IS EXPLAINED. A dish that is missing two
+  // layers is a dish the reader can still understand, and a paragraph
+  // about two gaps is a paragraph nobody reads.
+  const first = missing[0];
+  const isCore = first === "03";
+  const reason = isCore
+    ? "everything that would have gone in it is optional"
+    : "this dish has nothing in that role";
+  return `Layer ${first} is not shown: ${reason}.`;
+}
+
 export function anatomyStackNote(
   dishName: string,
   hasDepthBundle: boolean,

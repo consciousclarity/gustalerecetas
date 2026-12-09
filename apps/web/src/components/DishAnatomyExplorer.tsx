@@ -93,6 +93,7 @@ import {
   useState,
 } from "react";
 import { anatomyHeading } from "../lib/anatomyHeading";
+import type { IngredientPageIndex } from "../lib/anatomyStack";
 import type { DepthAnatomy, DepthAnatomyPart } from "../lib/dishDepth";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
 import { readDrawingMarkerPercents } from "../lib/drawingMarkers";
@@ -144,7 +145,7 @@ export interface DishAnatomyExplorerProps {
    * The ingredient pages are pre-rendered, so a slug that is not in
    * this set has no page and must not be linked.
    */
-  knownIngredientSlugs?: ReadonlySet<string>;
+  knownIngredientSlugs?: IngredientPageIndex;
   /**
    * Whether the dish has a depth bundle -- history, culture and
    * sources. The baseline's note says different things for a dish
@@ -804,7 +805,7 @@ function AnatomyBaseline({
   dishName: string;
   description?: string | null;
   ingredients?: readonly DishIngredient[];
-  knownIngredientSlugs?: ReadonlySet<string>;
+  knownIngredientSlugs?: IngredientPageIndex;
   hasDepthBundle?: boolean;
 }) {
   // The dish's own sentence, when the record carries one. It is the

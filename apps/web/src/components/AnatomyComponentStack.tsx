@@ -41,8 +41,10 @@ import type { ReactElement } from "react";
 import {
   type AnatomyLayer,
   type AnatomyStack,
+  anatomyStackGapNote,
   anatomyStackNote,
   buildAnatomyStack,
+  type IngredientPageIndex,
 } from "../lib/anatomyStack.js";
 import type { DishIngredient } from "../types/dish.js";
 
@@ -56,8 +58,12 @@ export interface AnatomyComponentStackProps {
    * list, so a slug that is not in it has no page. Pass the list and
    * the ingredients link; omit it and they are plain text, which is
    * better than a dead link.
+   *
+   * A `ReadonlySet` OR a plain `readonly string[]` -- see
+   * `IngredientPageIndex` for why both are accepted. The array form
+   * is what survives Astro's island serialisation.
    */
-  knownIngredientSlugs?: ReadonlySet<string>;
+  knownIngredientSlugs?: IngredientPageIndex;
   /** The dish's name, for the note. */
   dishName: string;
   /** Whether the dish has a depth bundle (history, culture, sources). */
@@ -169,6 +175,7 @@ export function AnatomyComponentStack({
     ingredients,
     knownIngredientSlugs,
   );
+  const gapNote = anatomyStackGapNote(stack.layers);
 
   if (stack.empty) {
     // Nothing to show. The section still renders, because an empty
@@ -215,6 +222,14 @@ export function AnatomyComponentStack({
         </ol>
       ) : null}
 
+      {/* THE GAP, SAID OUT LOUD.
+          The layers are numbered by their role, so a dish with no
+          third layer shows "01, 02, 04". Without this the gap reads
+          as a mistake. With it, it reads as a fact about the dish. */}
+      {gapNote ? (
+        <p className="field-guide-stack__gap-note">{gapNote}</p>
+      ) : null}
+
       {stack.ungrouped.length > 0 ? (
         <div className="field-guide-stack__ungrouped">
           <h3 className="field-guide-stack__ungrouped-heading">
@@ -240,7 +255,7 @@ export function AnatomyComponentStack({
 /** One layer: its number, its mark, its title, its blurb, its items. */
 function Layer({ layer }: { layer: AnatomyLayer }) {
   return (
-    <li className="field-guide-stack__layer">
+    <li className="field-guide-stack__layer" data-layer={layer.number}>
       <div className="field-guide-stack__layer-head">
         <span className="field-guide-stack__mark" aria-hidden="true">
           {LAYER_MARKS[layer.number]}

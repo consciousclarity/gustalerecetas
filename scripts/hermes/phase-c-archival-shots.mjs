@@ -81,7 +81,18 @@ const DISHES = [
   },
   {
     slug: "chongqing-hot-pot",
-    focus: ".field-guide-figure, .field-guide-marker",
+    // The whole ANATOMY SECTION, not the figure and not a marker.
+    //
+    // `.field-guide-figure` does not exist -- the drawing is
+    // `.field-guide-anatomy__image` -- and `.field-guide-marker` is
+    // the FIRST marker, so the old selector scrolled to marker #1 and
+    // framed the middle of the drawing, cutting off its top half and
+    // the heading above it.
+    //
+    // The section is the right subject: it carries the heading, the
+    // full SVG drawing and the markers together, which is exactly
+    // what the shot has to prove is intact.
+    focus: ".depth-section--anatomy",
     label: "the existing 8-marker interactive anatomy",
   },
   {
@@ -108,6 +119,56 @@ const STRIP_TOOLBAR = () => {
 /** How many toolbar elements are still in the DOM. */
 const TOOLBAR_COUNT = () =>
   document.querySelectorAll("astro-dev-toolbar, astro-dev-overlay").length;
+
+/**
+ * THE PAD, IN PIXELS: HOW MUCH OF THE TOP OF THE VIEWPORT IS COVERED
+ * BY THE STICKY BARS.
+ *
+ * The site header is sticky at the top. The dish section rail (`.dsn`)
+ * is sticky BELOW it on a phone -- `top: 68px`, 36px tall -- so the
+ * two together cover the first 104px of a 390px-wide viewport.
+ *
+ * Both are MEASURED from the live DOM:
+ *
+ *   - the header's own height;
+ *   - the rail's own height and its `top` offset, so the pad is the
+ *     rail's BOTTOM edge -- where the rail actually ends -- and not
+ *     the header's height plus a guess.
+ *
+ * On a desktop width the rail is not sticky, so the pad is the
+ * header's height alone.
+ */
+const measureStickyPad = async (page) =>
+  page.evaluate(() => {
+    const header = document.querySelector("header");
+    const headerHeight = header ? header.getBoundingClientRect().height : 0;
+
+    const rail = document.querySelector(".dsn");
+    if (rail && getComputedStyle(rail).position === "sticky") {
+      // THE RAIL'S STICKY BOTTOM, COMPUTED -- NOT MEASURED FROM ITS
+      // LIVE RECT.
+      //
+      // A sticky element's rect is its LIVE position, and BEFORE the
+      // scroll the rail is way down the page at its natural position
+      // (its bottom measured 934px on a 900px viewport). Reading the
+      // pad from that rect pushed the subject 950px down the page --
+      // clean off the screen.
+      //
+      // The rail's PINNED position is what matters, and it is the CSS
+      // `top` offset plus the rail's own height: `top: 68px` plus
+      // 54px of rail is a bottom edge at 122px, which is where the
+      // rail sits once it has stuck.
+      const style = getComputedStyle(rail);
+      const offset = Number.parseFloat(style.top);
+      const height = rail.getBoundingClientRect().height;
+      const pinnedBottom =
+        Number.isFinite(offset) && offset > 0 ? offset + height : headerHeight;
+      if (pinnedBottom > headerHeight) {
+        return Math.ceil(pinnedBottom) + 16;
+      }
+    }
+    return Math.ceil(headerHeight) + 16;
+  });
 
 /** Scroll a selector into view, `pad` pixels from the top of the frame. */
 const scrollTo = ({ sel, pad }) => {
@@ -151,17 +212,20 @@ for (const dish of DISHES) {
 
     // Take the scroll, settle, take it AGAIN.
     //
-    // The pad MUST clear the sticky header, or the subject is framed
-    // UNDER it. The header is 69px tall, so a 24px pad frames the
-    // subject behind it -- and the in-frame check below then fails
-    // every shot for the same reason, which is a defect in the SHOT,
-    // not in the page. The pad is read from the header's own measured
-    // height, so it cannot drift away from it.
-    const headerHeight = await page.evaluate(() => {
-      const header = document.querySelector("header");
-      return header ? header.getBoundingClientRect().height : 0;
-    });
-    const pad = Math.ceil(headerHeight) + 16;
+    // The pad MUST clear BOTH sticky bars, or the subject is framed
+    // UNDER one of them.
+    //
+    // There are TWO of them on a phone. The site header is sticky at
+    // the top, and the dish section rail (`.dsn`) is sticky directly
+    // BELOW it at `top: 68px`, 36px tall -- so together they occupy
+    // the first 104px of the viewport. Padding by the header alone
+    // (85px) framed the subject behind the rail, and the shot showed
+    // the top half of "Inside this Laksa" chopped off.
+    //
+    // Both are MEASURED, not assumed: the header's height and the
+    // rail's height and its `top` offset are read from the live DOM,
+    // so the pad cannot drift away from the bars it exists to clear.
+    const pad = await measureStickyPad(page);
 
     await page.evaluate(scrollTo, { sel: dish.focus, pad });
     await page.waitForTimeout(400);
@@ -197,10 +261,22 @@ for (const dish of DISHES) {
           why: `it is off screen (top ${Math.round(r.top)})`,
         };
       }
-      if (r.top < headerHeight) {
+      // The subject must clear EVERY sticky bar, not just the header.
+      // The rail (`.dsn`) is sticky below the header on a phone, and
+      // a subject framed behind it is chopped in half.
+      const rail = document.querySelector(".dsn");
+      let stickyBottom = headerHeight;
+      if (rail && getComputedStyle(rail).position === "sticky") {
+        const offset = Number.parseFloat(getComputedStyle(rail).top);
+        const railHeight = rail.getBoundingClientRect().height;
+        if (Number.isFinite(offset) && offset > 0) {
+          stickyBottom = Math.max(stickyBottom, offset + railHeight);
+        }
+      }
+      if (r.top < stickyBottom) {
         return {
           ok: false,
-          why: `it starts under the sticky header (top ${Math.round(r.top)}, the header is ${Math.round(headerHeight)}px tall)`,
+          why: `it starts under the sticky bars (top ${Math.round(r.top)}, they reach ${Math.round(stickyBottom)}px)`,
         };
       }
       return { ok: true };
