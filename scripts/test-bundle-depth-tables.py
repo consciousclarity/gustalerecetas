@@ -100,10 +100,25 @@ def import_bundle(path: str, *args: str, db: str = DB) -> subprocess.CompletedPr
     env["GUSTALE_PG_CONTAINER"] = CONTAINER
     env["GUSTALE_DECLARATION_FILE"] = DECLARATION_FILE
     env["PGHOST"] = "127.0.0.1"
-    env["PGPORT"] = "5434"
+    # THE PORT COMES FROM THE ENVIRONMENT TOO, for the same reason:
+    # the CI's postgres service publishes 5432 and the WSL test
+    # container publishes 5434. The hardcoded 5434 meant the gate could
+    # not reach the CI's database at all.
+    env["PGPORT"] = os.environ.get("PGPORT", "5434")
     env["PGUSER"] = "postgres"
     env["PGDATABASE"] = db
-    env["PGPASSWORD"] = "postgres"
+    # THE PASSWORD COMES FROM THE ENVIRONMENT, and the default is the
+    # test container's own: `gustale-test-postgres` is created with
+    # POSTGRES_PASSWORD=gustale, and the CI's postgres service is
+    # created with the same value. This line used to hardcode
+    # "postgres", which is neither -- so the gate could not connect at
+    # all, here or in the CI, and every assertion after it was
+    # unreachable.
+    #
+    # The convention is the repo's: `${PGPASSWORD:-gustale}`, as in
+    # scripts/ci-migration-chain.sh and
+    # scripts/verify-atlas-tests-detect-regression.sh.
+    env["PGPASSWORD"] = os.environ.get("PGPASSWORD", "gustale")
     proc = subprocess.run(
         [sys.executable, os.path.join(REPO, "scripts", "gustale-import"),
          path, *args],
