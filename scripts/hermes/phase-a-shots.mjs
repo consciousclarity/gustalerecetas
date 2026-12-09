@@ -123,28 +123,28 @@ const SHOTS = [
     width: 1280,
     height: 1000,
     name: "chongqing-1280-find",
-    anchor: ".field-guide-find",
+    anchor: "#find-nearby",
   },
   {
     path: "/dishes/chongqing-hot-pot/",
     width: 390,
     height: 900,
     name: "chongqing-390-find",
-    anchor: ".field-guide-find",
+    anchor: "#find-nearby",
   },
   {
     path: "/dishes/laksa/",
     width: 1280,
     height: 1000,
     name: "laksa-1280-find",
-    anchor: ".field-guide-find",
+    anchor: "#find-nearby",
   },
   {
     path: "/dishes/laksa/",
     width: 390,
     height: 900,
     name: "laksa-390-find",
-    anchor: ".field-guide-find",
+    anchor: "#find-nearby",
   },
 ];
 

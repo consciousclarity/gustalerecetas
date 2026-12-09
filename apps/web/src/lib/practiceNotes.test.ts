@@ -320,7 +320,7 @@ describe("the practice notes -- the optional study", () => {
   });
 });
 
-describe("the practice notes -- DishFindIt", () => {
+describe("the practice notes -- the questions DishNearby shows", () => {
   it("the questions are handed over as STRINGS", () => {
     const section = buildPracticeSection([
       note({ id: "q-1", kind: "question", questionText: "Is the oil sesame?" }),
@@ -331,7 +331,7 @@ describe("the practice notes -- DishFindIt", () => {
     ]);
   });
 
-  it("no questions means no strings -- DishFindIt omits the block", () => {
+  it("no questions means no strings -- DishNearby omits them", () => {
     const section = buildPracticeSection([]);
     assert.deepEqual(practiceQuestionsForFindIt(section), []);
   });

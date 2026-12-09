@@ -14,7 +14,7 @@
  *   - the COMPARISON: the dish's named forms, on one axis
  *   - the plain LIST: the preparations that did not make a comparison
  *   - the SENSORY PORTRAIT and the "AT THE TABLE" instructions
- *   - the CONVERSATION QUESTIONS (handed to DishFindIt)
+ *   - the CONVERSATION QUESTIONS (handed to DishNearby, "Before you order")
  *   - the PRESENT-DAY CONTEXTS
  *   - the optional INTERACTIVE STUDY
  *

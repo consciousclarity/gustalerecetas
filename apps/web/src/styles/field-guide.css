@@ -751,39 +751,51 @@
   color: var(--sub);
 }
 
-/* ── THE "FIND THE DISH" BLOCK ────────────────────────────────────────── */
+/* ── "FIND IT NEAR YOU" ──────────────────────────────────────────────────
+ *
+ * The live search of OpenStreetMap on a dish page (DishNearby.tsx).
+ * Desktop: the heading and the location controls on one row, the name
+ * pills under them, then the list (45%) beside the map (55%). Narrow
+ * screens stack: controls, pills, map, list, the map-search button.
+ */
 
-.field-guide-find__lede {
+.nearby__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  gap: var(--space-5);
+  align-items: end;
+  margin-bottom: var(--space-4);
+}
+
+.nearby__lede {
   font-family: var(--body);
   font-size: 15px;
   line-height: 1.6;
   color: var(--sub);
-  margin: 0 0 var(--space-5);
+  margin: 0;
   max-width: var(--measure);
 }
 
-.field-guide-find__form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-  align-items: end;
-}
-
-.field-guide-find__field {
+.nearby__controls {
   display: grid;
   gap: var(--space-2);
-  min-width: 0;
 }
 
-.field-guide-find__label {
+.nearby__label {
   font-family: var(--body);
   font-size: 13px;
   font-weight: 600;
   color: var(--ink);
 }
 
-.field-guide-find__input,
-.field-guide-find__select {
+.nearby__control-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.nearby__input {
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: 44px;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line-strong);
@@ -794,88 +806,371 @@
   font-size: 15px;
 }
 
-.field-guide-find__input:focus-visible,
-.field-guide-find__select:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.field-guide-find__statement {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-inline-start: 3px solid var(--accent);
-  background: var(--accent-soft);
-  border-radius: 0 var(--radius) var(--radius) 0;
+.nearby__submit,
+.nearby__locate,
+.nearby__pill,
+.nearby__maps-link {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
   font-family: var(--body);
   font-size: 14px;
-  line-height: 1.6;
+  cursor: pointer;
 }
 
-.field-guide-find__actions {
-  grid-column: 1 / -1;
+.nearby__submit {
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.nearby__locate {
+  justify-self: start;
+  border: 1px solid var(--line-strong);
+  background: none;
+  color: var(--ink);
+}
+
+.nearby__submit:disabled,
+.nearby__locate:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.nearby__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nearby__pills {
+  min-width: 0;
+  border: 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
-.field-guide-find__submit {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-family: var(--body);
-  font-size: 15px;
-  cursor: pointer;
+.nearby__pill {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
 }
 
-.field-guide-find__submit:disabled {
-  background: var(--line);
-  color: var(--sub);
-  cursor: not-allowed;
+.nearby__pill[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
 }
 
-.field-guide-find__submit:focus-visible,
-.field-guide-find__copy:focus-visible {
+.nearby__input:focus-visible,
+.nearby__submit:focus-visible,
+.nearby__locate:focus-visible,
+.nearby__pill:focus-visible,
+.nearby__name:focus-visible,
+.nearby__maps-link:focus-visible,
+.nearby__directions:focus-visible,
+.nearby__pin:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
 
-.field-guide-find__copy {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+.nearby__status {
+  margin: 0 0 var(--space-3);
+  font-family: var(--body);
+  font-size: 14px;
+  color: var(--sub);
+}
+
+.nearby__split {
+  position: relative;
+  display: grid;
+  grid-template-columns: 45fr 55fr;
+  height: 400px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, var(--radius));
+  overflow: hidden;
+  background: var(--card);
+}
+
+.nearby__list-panel {
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--line);
+}
+
+.nearby__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nearby__item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.nearby__item[data-active] {
+  background: var(--accent-soft);
+}
+
+.nearby__item--skeleton {
+  height: 84px;
+  background: linear-gradient(90deg, var(--line) 0%, transparent 60%) no-repeat;
+  background-size: 60% 12px;
+  background-position: var(--space-4) 50%;
+  opacity: 0.6;
+}
+
+.nearby__rank {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.nearby__rank--exact,
+.nearby__pin--exact,
+.nearby__legend-key--exact {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid var(--accent);
+}
+
+.nearby__rank--cuisine,
+.nearby__pin--cuisine,
+.nearby__legend-key--cuisine {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--sub);
+}
+
+.nearby__item-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nearby__name {
+  justify-self: start;
+  padding: 0;
+  border: 0;
   background: none;
   color: var(--ink);
   font-family: var(--body);
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: start;
   cursor: pointer;
 }
 
-.field-guide-find__fallback {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 14px;
+.nearby__meta,
+.nearby__match {
+  font-family: var(--body);
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.nearby__badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nearby__badge--exact {
+  background: var(--accent-soft);
   color: var(--ink);
 }
 
-.field-guide-find__questions {
+.nearby__badge--cuisine {
+  border: 1px solid var(--line-strong);
+  color: var(--sub);
+}
+
+.nearby__directions {
+  justify-self: start;
+  font-family: var(--body);
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.nearby__empty {
+  padding: var(--space-5);
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.nearby__map-panel {
+  position: relative;
+  min-height: 0;
+}
+
+.nearby__map-wrap,
+.nearby__map-placeholder {
+  position: absolute;
+  inset: 0;
+}
+
+/* MapLibre gives its container `position: relative`, so the map is
+   sized by width and height, not by inset. */
+.nearby__map {
+  width: 100%;
+  height: 100%;
+}
+
+.nearby__map-placeholder {
+  background: var(--bg);
+}
+
+.nearby__map-failed {
+  position: absolute;
+  inset: auto var(--space-4) 50% var(--space-4);
+  margin: 0;
+  font-family: var(--body);
+  font-size: 14px;
+  color: var(--sub);
+  text-align: center;
+}
+
+.nearby__map-note {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  right: 56px;
+  z-index: 2;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  font-family: var(--body);
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.nearby__legend {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  font-family: var(--body);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.nearby__legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nearby__legend-key {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.nearby__legend-key--center,
+.nearby__pin--center {
+  background: transparent;
+  border: 2px solid var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.nearby__maps-link {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nearby__maps-link--inline {
+  position: static;
+}
+
+.nearby__maps-fallback {
+  margin: 0;
+}
+
+.nearby__pin {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.nearby__pin--center {
+  width: 18px;
+  height: 18px;
+  cursor: default;
+}
+
+.nearby__pin[data-hover],
+.nearby__pin[data-active] {
+  transform: scale(1.25);
+  z-index: 3;
+}
+
+.nearby__attribution {
+  margin: var(--space-2) 0 0;
+  font-family: var(--body);
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.nearby__questions {
   margin-top: var(--space-7);
   padding-top: var(--space-5);
   border-top: 1px solid var(--line);
 }
 
-.field-guide-find__questions-heading {
+.nearby__questions-heading {
   font-family: var(--display);
   font-size: 22px;
   font-weight: 400;
   margin: 0 0 var(--space-2);
 }
 
-.field-guide-find__questions-lede {
+.nearby__questions-lede {
   font-family: var(--body);
   font-size: 15px;
   line-height: 1.6;
@@ -884,7 +1179,7 @@
   max-width: var(--measure);
 }
 
-.field-guide-find__question-list {
+.nearby__question-list {
   margin: 0;
   padding-inline-start: var(--space-5);
   font-family: var(--body);
@@ -893,13 +1188,48 @@
   max-width: var(--measure);
 }
 
-.field-guide-find__question-list li {
+.nearby__question-list li {
   margin-bottom: var(--space-2);
 }
 
-.field-guide-find__share {
-  margin-top: var(--space-5);
-  font-size: 14px;
+@media (max-width: 1023px) {
+  .nearby__header {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .nearby__split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 260px auto;
+    height: auto;
+  }
+
+  /* The map comes first on a narrow screen, then the list. */
+  .nearby__map-panel {
+    grid-row: 1;
+    min-height: 260px;
+  }
+
+  .nearby__list-panel {
+    grid-row: 2;
+    max-height: 420px;
+    border-inline-end: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  /* The map-search button leaves the map and goes full width below. */
+  .nearby__split .nearby__maps-link {
+    position: static;
+    grid-row: 3;
+    justify-content: center;
+    margin: var(--space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nearby__pin {
+    transition: none;
+  }
 }
 
 /* ── THE RESPONSIVE BEHAVIOUR ──────────────────────────────────────────
@@ -914,10 +1244,6 @@
 
   .field-guide-anatomy__detail {
     grid-column: 1;
-  }
-
-  .field-guide-find__form {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

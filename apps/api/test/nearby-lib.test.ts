@@ -1,0 +1,326 @@
+/**
+ * The nearby lookup's pure parts: rounding, matching, the Overpass
+ * query, venue classification, the cache and the limiter. No database
+ * and no network — the upstream services are faked.
+ */
+
+import { describe, expect, it } from "vitest";
+import { TtlCache, WindowLimiter } from "../src/lib/nearby/cache.js";
+import {
+  haversineMeters,
+  ROUNDING_SLACK_M,
+  roundPoint,
+} from "../src/lib/nearby/geo.js";
+import { geocode, resetGeocodeThrottle } from "../src/lib/nearby/nominatim.js";
+import {
+  buildOverpassQuery,
+  fetchOverpass,
+  type OverpassElement,
+  parseVenues,
+  UpstreamError,
+} from "../src/lib/nearby/overpass.js";
+import {
+  cuisinePattern,
+  cuisinesForDish,
+  deriveCuisines,
+  isSearchableLabel,
+  labelPattern,
+  namesPattern,
+  patternToRegExp,
+} from "../src/lib/nearby/terms.js";
+
+describe("geo", () => {
+  it("rounds a point to two decimals, about a kilometre", () => {
+    expect(roundPoint({ lat: 29.563_123, lng: 106.551_987 })).toEqual({
+      lat: 29.56,
+      lng: 106.55,
+    });
+  });
+
+  it("measures a known distance", () => {
+    // Paris (Notre-Dame) to London (Charing Cross): about 344 km.
+    const d = haversineMeters(
+      { lat: 48.853, lng: 2.3499 },
+      { lat: 51.5074, lng: -0.1278 },
+    );
+    expect(d / 1000).toBeGreaterThan(340);
+    expect(d / 1000).toBeLessThan(348);
+  });
+
+  it("widens the search by at least the worst rounding error", () => {
+    const exact = { lat: 10.005, lng: 10.005 };
+    const err = haversineMeters(exact, { lat: 10.0, lng: 10.0 });
+    expect(ROUNDING_SLACK_M).toBeGreaterThanOrEqual(Math.ceil(err));
+  });
+});
+
+describe("terms", () => {
+  it("keeps two-character Chinese names and drops two-letter Latin ones", () => {
+    expect(isSearchableLabel("火锅")).toBe(true);
+    expect(isSearchableLabel("Pi")).toBe(false);
+    expect(isSearchableLabel("pho")).toBe(true);
+  });
+
+  it("matches spacing and hyphen variants of a name", () => {
+    const re = patternToRegExp(labelPattern("hot pot"));
+    expect(re.test("Golden Hotpot")).toBe(true);
+    expect(re.test("Hot-Pot House")).toBe(true);
+    expect(re.test("HOT POT")).toBe(true);
+    expect(re.test("Hotel Potsdam")).toBe(false);
+  });
+
+  it("finds a name in its own script", () => {
+    const re = patternToRegExp(
+      namesPattern(["Chongqing hot pot", "重庆火锅"])!,
+    );
+    expect(re.test("小天鹅重庆火锅")).toBe(true);
+  });
+
+  it("never lets a name break out of the query it is quoted in", () => {
+    const p = labelPattern('Bob\'s "best" (pho) \\ ]');
+    expect(p.includes('"')).toBe(false);
+    expect(p.includes("\\")).toBe(false);
+    expect(p.includes("]")).toBe(p.includes("[ -]"));
+  });
+
+  it("derives the dish itself from a name that is a cuisine value", () => {
+    expect(deriveCuisines(["Ramen"])).toEqual({
+      exact: ["ramen"],
+      cuisine: [],
+    });
+  });
+
+  it("derives only the family from a name that ends in one", () => {
+    expect(deriveCuisines(["Chongqing hot pot", "mala hot pot"])).toEqual({
+      exact: [],
+      cuisine: ["hot_pot"],
+    });
+  });
+
+  it("does not turn a country word into a cuisine match", () => {
+    expect(deriveCuisines(["Greek salad", "Moussaka"])).toEqual({
+      exact: [],
+      cuisine: [],
+    });
+  });
+
+  it("uses the curated table and keeps exact and cuisine apart", () => {
+    expect(cuisinesForDish("hamburger", ["Hamburger"])).toEqual({
+      exact: ["burger"],
+      cuisine: [],
+    });
+    expect(
+      cuisinesForDish("chongqing-hot-pot", ["Chongqing hot pot"]).cuisine,
+    ).toEqual(["hot_pot", "sichuan", "chongqing"]);
+  });
+
+  it("matches a cuisine value only as a whole entry", () => {
+    const re = new RegExp(cuisinePattern(["hot_pot"])!, "i");
+    expect(re.test("chinese;hot_pot")).toBe(true);
+    expect(re.test("hot_pot")).toBe(true);
+    expect(re.test("not_hot_pot_really")).toBe(false);
+  });
+});
+
+describe("overpass", () => {
+  const base = {
+    center: { lat: 29.56, lng: 106.55 },
+    radiusMeters: 10_000,
+    namePattern: namesPattern(["Chongqing hot pot", "重庆火锅"]),
+    exactCuisines: [] as string[],
+    regionalCuisines: ["hot_pot", "sichuan"],
+  };
+
+  it("asks for named places and tagged places around the point", () => {
+    const ql = buildOverpassQuery(base)!;
+    expect(ql).toContain("[out:json][timeout:15];");
+    expect(ql).toContain("around:10000,29.56,106.55");
+    expect(ql).toContain('["name"~"');
+    expect(ql).toContain('["cuisine"~"');
+    expect(ql).toContain("out center tags 200;");
+  });
+
+  it("asks nothing when there is nothing to match", () => {
+    expect(
+      buildOverpassQuery({ ...base, namePattern: null, regionalCuisines: [] }),
+    ).toBeNull();
+  });
+
+  it("classifies, measures, drops strays and de-duplicates", () => {
+    const elements: OverpassElement[] = [
+      // Name match, 1 km away.
+      {
+        type: "node",
+        id: 1,
+        lat: 29.569,
+        lon: 106.55,
+        tags: { name: "老码头重庆火锅", "addr:street": "解放碑" },
+      },
+      // The same place mapped again as a building, 20 m away.
+      {
+        type: "way",
+        id: 2,
+        center: { lat: 29.5692, lon: 106.5501 },
+        tags: { name: "老码头重庆火锅" },
+      },
+      // Family match by cuisine tag, 0.5 km away.
+      {
+        type: "node",
+        id: 3,
+        lat: 29.5645,
+        lon: 106.55,
+        tags: { name: "Spicy Corner", cuisine: "chinese;hot_pot" },
+      },
+      // Neither: Overpass sent it, but it matches nothing.
+      {
+        type: "node",
+        id: 4,
+        lat: 29.561,
+        lon: 106.55,
+        tags: { name: "Noodle Bar", cuisine: "noodle" },
+      },
+      // No name at all.
+      {
+        type: "node",
+        id: 5,
+        lat: 29.561,
+        lon: 106.55,
+        tags: { cuisine: "hot_pot" },
+      },
+      // Out of range: about 55 km away.
+      {
+        type: "node",
+        id: 6,
+        lat: 30.06,
+        lon: 106.55,
+        tags: { name: "重庆火锅 far" },
+      },
+    ];
+    const venues = parseVenues(elements, base);
+    expect(venues.map((v) => v.id)).toEqual(["osm:node/3", "osm:node/1"]);
+    expect(venues[0]).toMatchObject({
+      tier: "cuisine_match",
+      matchedOn: { kind: "cuisine", value: "hot_pot" },
+    });
+    expect(venues[1]).toMatchObject({
+      tier: "exact_match",
+      matchedOn: { kind: "name", value: "重庆火锅" },
+      address: "解放碑",
+      osmUrl: "https://www.openstreetmap.org/node/1",
+    });
+  });
+
+  it("reports a timeout as a timeout", async () => {
+    const hang: typeof fetch = (_url, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () =>
+          reject(new Error("aborted")),
+        );
+      });
+    await expect(
+      fetchOverpass("x", { userAgent: "test", timeoutMs: 20, fetchImpl: hang }),
+    ).rejects.toMatchObject({ reason: "timeout" });
+  });
+
+  it("reports an error status as an upstream error", async () => {
+    const busy: typeof fetch = async () =>
+      new Response("busy", { status: 429 });
+    const err = await fetchOverpass("x", {
+      userAgent: "test",
+      fetchImpl: busy,
+    }).catch((e) => e);
+    expect(err).toBeInstanceOf(UpstreamError);
+    expect(err.reason).toBe("http");
+  });
+
+  it("sends an identifying User-Agent", async () => {
+    let ua: string | null = null;
+    const capture: typeof fetch = async (_url, init) => {
+      ua = new Headers(init?.headers).get("user-agent");
+      return new Response(JSON.stringify({ elements: [] }));
+    };
+    await fetchOverpass("x", {
+      userAgent: "Gustale/1.0 test",
+      fetchImpl: capture,
+    });
+    expect(ua).toBe("Gustale/1.0 test");
+  });
+});
+
+describe("nominatim", () => {
+  it("returns the first hit with a short label", async () => {
+    resetGeocodeThrottle();
+    const ok: typeof fetch = async () =>
+      new Response(
+        JSON.stringify([
+          {
+            lat: "43.2965",
+            lon: "5.3698",
+            display_name: "Marseille, Bouches-du-Rhône, Provence, France",
+          },
+        ]),
+      );
+    await expect(
+      geocode("Marseille", { userAgent: "t", fetchImpl: ok }),
+    ).resolves.toEqual({
+      lat: 43.2965,
+      lng: 5.3698,
+      label: "Marseille, Bouches-du-Rhône, Provence",
+    });
+  });
+
+  it("returns null when nothing is found", async () => {
+    resetGeocodeThrottle();
+    const none: typeof fetch = async () => new Response("[]");
+    await expect(
+      geocode("Nowhereville", { userAgent: "t", fetchImpl: none }),
+    ).resolves.toBeNull();
+  });
+
+  it("spaces requests at least a second apart", async () => {
+    resetGeocodeThrottle();
+    const times: number[] = [];
+    const stamp: typeof fetch = async () => {
+      times.push(Date.now());
+      return new Response("[]");
+    };
+    await Promise.all([
+      geocode("a", { userAgent: "t", fetchImpl: stamp }),
+      geocode("b", { userAgent: "t", fetchImpl: stamp }),
+    ]);
+    expect(times[1]! - times[0]!).toBeGreaterThanOrEqual(1000);
+  });
+});
+
+describe("cache and limiter", () => {
+  it("expires entries and keeps a cached null", () => {
+    let t = 0;
+    const cache = new TtlCache<string | null>(10, 100, () => t);
+    cache.set("a", null);
+    expect(cache.has("a")).toBe(true);
+    t = 101;
+    expect(cache.has("a")).toBe(false);
+  });
+
+  it("evicts the least recently used entry", () => {
+    const cache = new TtlCache<number>(2, 1000);
+    cache.set("a", 1);
+    cache.set("b", 2);
+    cache.get("a");
+    cache.set("c", 3);
+    expect(cache.get("b")).toBeUndefined();
+    expect(cache.get("a")).toBe(1);
+  });
+
+  it("refuses past the limit and opens again after the window", () => {
+    let t = 0;
+    const limiter = new WindowLimiter(2, 1000, () => t);
+    expect(limiter.take("ip").ok).toBe(true);
+    expect(limiter.take("ip").ok).toBe(true);
+    const third = limiter.take("ip");
+    expect(third.ok).toBe(false);
+    expect(limiter.take("other").ok).toBe(true);
+    t = 1000;
+    expect(limiter.take("ip").ok).toBe(true);
+  });
+});

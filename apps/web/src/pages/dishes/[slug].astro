@@ -4,14 +4,13 @@ import { DishAnatomyExplorer } from "../../components/DishAnatomyExplorer";
 import { DishContentSections } from "../../components/DishContentSections";
 import { DishDepthReader } from "../../components/DishDepthReader";
 import { DishDetail } from "../../components/DishDetail";
-import type { DishFindItNameOption } from "../../components/DishFindIt";
-import { DishFindIt } from "../../components/DishFindIt";
 import type {
   JourneyBeat,
   JourneyMovement,
 } from "../../components/DishJourney";
 import { DishJourneyIsland } from "../../components/DishJourneyIsland";
 import { DishMap } from "../../components/DishMap";
+import { DishNearby } from "../../components/DishNearby";
 import DishPractice from "../../components/DishPractice";
 import { EditDishButton } from "../../components/EditDishButton";
 import RecipeHub from "../../components/RecipeHub.astro";
@@ -589,7 +588,7 @@ const findItOwnNativeName =
     data?.origin?.isoCode ?? null,
   )?.name ?? null;
 
-const findItNames: DishFindItNameOption[] = buildFindItNames(
+const findItNames = buildFindItNames(
   data?.dish?.name ?? "",
   data?.names ?? [],
   data?.variants ?? [],
@@ -613,10 +612,10 @@ const findItQuestions: string[] = [];
  * portrait, its "at the table" instructions, its kitchen questions,
  * its present-day contexts and its optional interactive study.
  *
- * The QUESTIONS go to DishFindIt's "Start a conversation" -- they are
- * exactly the kind of question that block exists for: a question about
- * how the dish is made, asked of a kitchen. The rest get their own
- * module further down the page.
+ * The QUESTIONS go to DishNearby's "Before you order" -- they are
+ * questions about how the dish is made, worth asking of a kitchen the
+ * reader has just found. The rest get their own module further down
+ * the page.
  *
  * The section is built by `buildPracticeSection`, which decides what
  * has earned its place. It is the SAME function the component uses, so
@@ -625,7 +624,7 @@ const findItQuestions: string[] = [];
 const practiceSection = buildPracticeSection(depth?.practice?.notes);
 const practiceQuestions = practiceQuestionsForFindIt(practiceSection);
 
-/* The questions DishFindIt shows are the practice notes' questions,
+/* The questions DishNearby shows are the practice notes' questions,
  * with the authored ones first. A dish may have both. */
 const findItQuestionList: string[] = [
   ...findItQuestions,
@@ -1005,25 +1004,25 @@ const servedEnglish =
             </div>
           ) : null}
 
-          {/* THE FIELD GUIDE'S "FIND THE DISH" BLOCK.
+          {/* "FIND IT NEAR YOU".
 
           It sits AFTER the depth reader and BEFORE the content
           sections, because it is a different kind of thing from
           both: the depth reader and the content sections make
-          claims the site can support, and this block is a search
-          that leaves the site. Putting it after the claims and
-          before the map keeps it visually distinct from the
-          historical journey, which is what the brief asks for.
+          claims the site can support, and this block is a live
+          search of OpenStreetMap that the site has not checked. It
+          says so, and it keeps its places apart from "Where to eat
+          it", which lists only places the dish's own sources name.
 
-          It is an island because it needs a script for the
-          clipboard and the map hand-off. The page around it is
-          static. */}
+          `client:visible`: the island, and the map library it loads
+          only once there are places to show, cost nothing for a
+          reader who never scrolls this far. */}
           <div class="wrap">
-            <DishFindIt
+            <DishNearby
+              slug={slug ?? ""}
               dishName={data?.dish?.name ?? ""}
               names={findItNames}
               tableQuestions={findItQuestionList}
-              shareUrl={localeUrls["en"]}
               client:visible
             />
           </div>
