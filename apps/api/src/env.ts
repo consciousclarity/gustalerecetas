@@ -95,6 +95,11 @@ const envSchema = z.object({
     .string()
     .min(8)
     .default("Gustale/1.0 (+https://gustale.com; find-it-near-you)"),
+  // The local copy of OSM's eating places (lib/nearby/localData.ts).
+  // The deploy mounts the host's /srv/gustale-nearby read-only at
+  // /data/nearby; `current` is a symlink to the newest release. When the
+  // directory is missing or empty, the lookup falls back to Overpass.
+  NEARBY_DATA_DIR: z.string().default("/data/nearby/current"),
 
   // Better-auth
   // Production: https://gustale.com. Dev: http://localhost:4000. Must NOT have a trailing slash.

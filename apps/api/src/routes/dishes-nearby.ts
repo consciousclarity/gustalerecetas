@@ -37,9 +37,11 @@ import {
   ROUNDING_SLACK_M,
   roundPoint,
 } from "../lib/nearby/geo.js";
+import { LocalPlaces } from "../lib/nearby/localData.js";
 import { type GeocodeResult, geocode } from "../lib/nearby/nominatim.js";
 import {
   buildOverpassQuery,
+  classifyCandidates,
   fetchOverpassWithFallback,
   type NearbyVenue,
   parseVenues,
@@ -98,6 +100,8 @@ export interface NearbyResponse {
   activeTerms: string[];
   venues: NearbyVenue[];
   attribution: string;
+  /** Where the places came from: the local copy, Overpass, or the cache. */
+  source: "local" | "overpass" | "cache";
 }
 
 // Answers are cached for an hour: restaurants open and close, but not
@@ -122,12 +126,20 @@ function overpassEndpoints(): string[] {
   return first ? [first, ...list.filter((u) => u !== first)] : list;
 }
 
+let local: LocalPlaces | null = null;
+/** The local copy of OSM's eating places, created on first use. */
+function localPlaces(): LocalPlaces {
+  if (!local) local = new LocalPlaces(env.NEARBY_DATA_DIR);
+  return local;
+}
+
 /** For tests: forget cached answers and limits. */
 export function resetNearbyState(): void {
   venueCache.clear();
   geocodeCache.clear();
   limiter = newLimiter();
   resetOverpassHealth();
+  local = null;
 }
 
 /**
@@ -297,6 +309,20 @@ export function registerDishNearbyRoute(app: FastifyInstance): void {
         const cached = venueCache.get(key);
         if (cached) return cached;
         const venueQuery = venueQueryFor(radiusMeters);
+
+        // The local copy first: milliseconds, no upstream, no limit.
+        const local = await localPlaces().candidatesNear(
+          venueQuery.center,
+          venueQuery.radiusMeters,
+        );
+        if (local) {
+          source = "local";
+          const found = classifyCandidates(local, venueQuery);
+          venueCache.set(key, found);
+          return found;
+        }
+
+        source = "overpass";
         const ql = buildOverpassQuery(venueQuery);
         if (!ql) return [];
         const turn = limiter.take(request.ip);
@@ -313,6 +339,7 @@ export function registerDishNearbyRoute(app: FastifyInstance): void {
 
       const radius = query.radius ?? DEFAULT_RADIUS_M;
       const startedAt = Date.now();
+      let source: "local" | "overpass" | "cache" = "cache";
       let venues: NearbyVenue[];
       let widened = false;
       let usedRadius = radius;
@@ -355,6 +382,7 @@ export function registerDishNearbyRoute(app: FastifyInstance): void {
         activeTerms,
         venues: venues.slice(0, MAX_VENUES),
         attribution: "Places © OpenStreetMap contributors (ODbL)",
+        source,
       };
       return reply.send(body);
     },
