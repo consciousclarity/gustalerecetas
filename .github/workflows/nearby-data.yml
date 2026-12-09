@@ -1,0 +1,288 @@
+# The local copy of OpenStreetMap's eating places, for "Find it near you".
+#
+# WHAT IT DOES
+#   build   Downloads OpenStreetMap from Geofabrik one region at a time
+#           (never the whole 80 GB planet at once), keeps only named
+#           restaurants, fast food, cafes, pubs and food courts with
+#           `osmium tags-filter`, and builds the tiled data file the API
+#           reads (scripts/nearby/build_eateries.py). The result is kept
+#           as a workflow artifact for 14 days.
+#   deploy  ONLY when started with "deploy" ticked, and only for a full
+#           world build: copies the result to the server, checks it,
+#           and switches the API to it by flipping a symlink. The
+#           previous release is kept, so a rollback is one command.
+#
+# WHAT IT DOES NOT DO
+#   It never writes to any database. The data is a read-only file in
+#   /srv/gustale-nearby, mounted read-only into gustale-api (see the
+#   deploy step in ci.yml). Until a release exists there, the API keeps
+#   asking the public Overpass service.
+#
+# HOW TO RUN IT
+#   Actions → "Nearby places data" → Run workflow.
+#   - A test build: put a few small region ids in "regions"
+#     (e.g. "monaco liechtenstein"); deploy is refused for those.
+#   - The real one: leave "regions" empty and tick "deploy". About one
+#     to two hours.
+#
+# ROLLBACK (on the server, as root)
+#   ls /srv/gustale-nearby/releases
+#   ln -sfn releases/<previous> /srv/gustale-nearby/current.new &&
+#     mv -T /srv/gustale-nearby/current.new /srv/gustale-nearby/current
+#   The API notices within a minute. To fall back to Overpass entirely,
+#   remove the `current` symlink.
+
+name: Nearby places data
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Copy the result to the server and switch the API to it (full builds only)"
+        type: boolean
+        default: false
+      regions:
+        description: "Test build: only these Geofabrik region ids, space-separated (leave empty for the whole world)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nearby-data
+  cancel-in-progress: false
+
+env:
+  USER_AGENT: "Gustale/1.0 (+https://gustale.com; nearby-data workflow)"
+  # A full world build below this many places is treated as broken (a
+  # region that silently failed, a truncated download) and not deployed.
+  MIN_WORLD_PLACES: "1000000"
+
+jobs:
+  build:
+    name: Build the data file
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    outputs:
+      count: ${{ steps.check.outputs.count }}
+      release: ${{ steps.check.outputs.release }}
+      full: ${{ steps.check.outputs.full }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        # The largest single region (North America's biggest US state,
+        # or a large Asian country) is a few GB, but the runner starts
+        # with little free space. These toolchains are not used here.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/.ghcup
+          df -h /
+
+      - name: Install osmium
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q osmium-tool
+          python3 -m pip install --user --quiet osmium
+          osmium --version | head -1
+
+      - name: Test the builder
+        run: python3 scripts/nearby/test_build_eateries.py
+
+      - name: List the regions
+        env:
+          REGIONS: ${{ inputs.regions }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -A "$USER_AGENT" \
+            https://download.geofabrik.de/index-v1-nogeom.json -o geofabrik-index.json
+          python3 scripts/nearby/geofabrik_regions.py geofabrik-index.json > regions-all.txt
+          if [ -n "${REGIONS// /}" ]; then
+            : > regions.txt
+            for id in $REGIONS; do
+              grep -E "^${id} " regions-all.txt >> regions.txt \
+                || { echo "::error::region '$id' is not in the list"; exit 1; }
+            done
+          else
+            cp regions-all.txt regions.txt
+          fi
+          echo "$(wc -l < regions.txt) regions:"
+          cut -d' ' -f1 regions.txt | tr '\n' ' '; echo
+
+      - name: Download and filter, one region at a time
+        run: |
+          set -euo pipefail
+          mkdir -p filtered
+          n=0; total=$(wc -l < regions.txt)
+          while read -r id url; do
+            n=$((n + 1))
+            echo "::group::[$n/$total] $id"
+            curl -fL --retry 4 --retry-delay 20 -sS -A "$USER_AGENT" -o region.osm.pbf "$url"
+            ls -l region.osm.pbf
+            # nw/: nodes and ways. tags-filter also keeps the nodes a
+            # matching way is drawn with, so the builder can place it.
+            osmium tags-filter region.osm.pbf \
+              nw/amenity=restaurant,fast_food,cafe,pub,food_court \
+              -o "filtered/${id}.osm.pbf" --overwrite
+            rm -f region.osm.pbf
+            ls -l "filtered/${id}.osm.pbf"
+            echo "::endgroup::"
+          done < regions.txt
+          du -sh filtered
+          df -h /
+
+      - name: Build
+        run: python3 scripts/nearby/build_eateries.py --out out filtered/*.osm.pbf
+
+      - name: Check the result
+        id: check
+        env:
+          REGIONS: ${{ inputs.regions }}
+        run: |
+          set -euo pipefail
+          count=$(python3 -c 'import json;print(json.load(open("out/index.json"))["count"])')
+          tiles=$(python3 -c 'import json;print(len(json.load(open("out/index.json"))["tiles"]))')
+          size=$(stat -c %s out/eateries.bin)
+          full=false
+          [ -z "${REGIONS// /}" ] && full=true
+          echo "places=$count tiles=$tiles bin_bytes=$size full=$full"
+          if [ "$full" = true ] && [ "$count" -lt "$MIN_WORLD_PLACES" ]; then
+            echo "::error::only $count places for the whole world (expected at least $MIN_WORLD_PLACES)"
+            exit 1
+          fi
+          [ "$count" -gt 0 ] || { echo "::error::no places"; exit 1; }
+          (cd out && sha256sum eateries.bin index.json > SHA256SUMS)
+          release="$(date -u +%Y%m%dT%H%M%SZ)-run${GITHUB_RUN_ID}"
+          {
+            echo "count=$count"
+            echo "release=$release"
+            echo "full=$full"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Nearby places data"
+            echo "- places: **$count** in $tiles tiles"
+            echo "- data file: $((size / 1000000)) MB"
+            echo "- release name: \`$release\`"
+            echo "- whole world: $full"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nearby-data
+          path: out/
+          retention-days: 14
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy to the server
+    needs: build
+    # Never a partial world: a test build with a few regions would leave
+    # every other city with no places at all.
+    if: inputs.deploy && needs.build.outputs.full == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nearby-data
+          path: out
+
+      - name: Pack
+        run: |
+          set -euo pipefail
+          (cd out && sha256sum -c SHA256SUMS)
+          tar -czf nearby.tgz -C out .
+          ls -l nearby.tgz
+
+      - name: Make room on the server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.HOSTINGER_HOST }}
+          username: ${{ secrets.HOSTINGER_USER }}
+          key: ${{ secrets.HOSTINGER_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            mkdir -p /srv/gustale-nearby/incoming /srv/gustale-nearby/releases
+            # A release is about 0.5-1 GB and two are kept: refuse to start
+            # with less than 3 GB free.
+            free_kb=$(df --output=avail -k /srv/gustale-nearby | tail -1)
+            echo "free: $((free_kb / 1024 / 1024)) GB"
+            [ "$free_kb" -gt 3145728 ] || { echo "less than 3 GB free; not deploying"; exit 1; }
+
+      - name: Copy to the server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.HOSTINGER_HOST }}
+          username: ${{ secrets.HOSTINGER_USER }}
+          key: ${{ secrets.HOSTINGER_SSH_KEY }}
+          source: nearby.tgz
+          target: /srv/gustale-nearby/incoming
+
+      - name: Install the release and switch to it
+        uses: appleboy/ssh-action@v1
+        env:
+          RELEASE: ${{ needs.build.outputs.release }}
+          EXPECTED: ${{ needs.build.outputs.count }}
+        with:
+          host: ${{ secrets.HOSTINGER_HOST }}
+          username: ${{ secrets.HOSTINGER_USER }}
+          key: ${{ secrets.HOSTINGER_SSH_KEY }}
+          envs: RELEASE,EXPECTED
+          script: |
+            set -euo pipefail
+            BASE=/srv/gustale-nearby
+            case "$RELEASE" in
+              *[!A-Za-z0-9-]*|"") echo "bad release name"; exit 1 ;;
+            esac
+            REL="$BASE/releases/$RELEASE"
+            mkdir -p "$BASE/releases"
+            rm -rf "$REL.tmp"
+            mkdir -p "$REL.tmp"
+            tar -xzf "$BASE/incoming/nearby.tgz" -C "$REL.tmp"
+            (cd "$REL.tmp" && sha256sum -c SHA256SUMS)
+
+            NEW=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["count"])' "$REL.tmp/index.json")
+            [ "$NEW" = "$EXPECTED" ] || { echo "count mismatch: $NEW vs $EXPECTED"; exit 1; }
+            if [ -e "$BASE/current/index.json" ]; then
+              OLD=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["count"])' "$BASE/current/index.json")
+              # A refresh that loses more than a fifth of the places is
+              # more likely a broken build than a real change. Refuse it.
+              if [ $((NEW * 5)) -lt $((OLD * 4)) ]; then
+                echo "refusing: $NEW places, down from $OLD"
+                rm -rf "$REL.tmp"
+                exit 1
+              fi
+              echo "places: $OLD -> $NEW"
+            else
+              echo "places: first release, $NEW"
+            fi
+
+            mv "$REL.tmp" "$REL"
+            # Atomic switch: a new symlink, renamed over the old one.
+            ln -sfn "releases/$RELEASE" "$BASE/current.new"
+            mv -T "$BASE/current.new" "$BASE/current"
+            rm -f "$BASE/incoming/nearby.tgz"
+
+            # Keep this release and the one before it.
+            ls -1dt "$BASE"/releases/*/ | tail -n +3 | xargs -r rm -rf
+            ls -l "$BASE" "$BASE/releases"
+            df -h "$BASE"
+
+      - name: Check the API uses it
+        run: |
+          set -euo pipefail
+          # The API re-reads the release at most once a minute.
+          sleep 75
+          # A point nobody is likely to have asked about this hour, so the
+          # answer is not served from the API's one-hour cache.
+          lat=$(python3 -c "import random;print(f'{random.uniform(52.45,52.60):.2f}')")
+          lng=$(python3 -c "import random;print(f'{random.uniform(13.30,13.50):.2f}')")
+          url="https://api.gustale.com/api/dishes/falafel/nearby?lat=${lat}&lng=${lng}"
+          body=$(curl -fsS -m 30 "$url")
+          echo "$body" | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)
+          print("source:", d.get("source"), "places:", len(d.get("venues", [])))
+          sys.exit(0 if d.get("source") == "local" else 1)
+          '

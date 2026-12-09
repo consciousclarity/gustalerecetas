@@ -287,21 +287,26 @@ function addressOf(tags: Record<string, string>): string | null {
 }
 
 /**
- * Turn Overpass elements into venues: classify each one, drop the ones
- * that do not actually match (Overpass's regex and ours could disagree
- * on an edge case, and ours is the one the reader sees), measure the
- * distance, drop what is outside the radius, and de-duplicate a place
- * mapped twice (as a node and as a building) by name and proximity.
+ * A place, as either source describes it: an Overpass element, or a row
+ * of the local data file (lib/nearby/localData.ts).
  */
-export function parseVenues(
-  elements: readonly OverpassElement[],
-  query: VenueQuery,
-): NearbyVenue[] {
-  const nameRe = query.namePattern ? patternToRegExp(query.namePattern) : null;
-  const exact = new Set(query.exactCuisines);
-  const regional = new Set(query.regionalCuisines);
-  const out: NearbyVenue[] = [];
+export interface Candidate {
+  kind: "node" | "way" | "relation";
+  id: number;
+  lat: number;
+  lng: number;
+  name: string;
+  /** Other names the place goes by: `name:en`, `alt_name`, `brand`, … */
+  otherNames: readonly string[];
+  cuisine: readonly string[];
+  address: string | null;
+}
 
+/** Overpass elements as candidates; unnamed or unplaced ones are dropped. */
+export function elementsToCandidates(
+  elements: readonly OverpassElement[],
+): Candidate[] {
+  const out: Candidate[] = [];
   for (const el of elements) {
     const tags = el.tags ?? {};
     const name = tags.name?.trim();
@@ -309,11 +314,51 @@ export function parseVenues(
     const lat = el.lat ?? el.center?.lat;
     const lng = el.lon ?? el.center?.lon;
     if (lat === undefined || lng === undefined) continue;
+    out.push({
+      kind: el.type,
+      id: el.id,
+      lat,
+      lng,
+      name,
+      otherNames: [],
+      cuisine: splitCuisineTag(tags.cuisine),
+      address: addressOf(tags),
+    });
+  }
+  return out;
+}
 
-    const cuisine = splitCuisineTag(tags.cuisine);
-    const nameHit = nameRe ? name.match(nameRe) : null;
-    const exactCuisine = cuisine.find((c) => exact.has(c));
-    const regionalCuisine = cuisine.find((c) => regional.has(c));
+/**
+ * Turn candidates into venues: classify each one, drop the ones that do
+ * not actually match (a source's own filter and ours could disagree on
+ * an edge case, and ours is the one the reader sees), measure the
+ * distance, drop what is outside the radius, and de-duplicate a place
+ * mapped twice (as a node and as a building) by name and proximity.
+ *
+ * A name match is looked for in the place's own name first, then in its
+ * other names ("Lao Ma Tou Chongqing Hot Pot" as the `name:en` of
+ * "老码头重庆火锅"). The reader always sees the place's own name.
+ */
+export function classifyCandidates(
+  candidates: readonly Candidate[],
+  query: VenueQuery,
+): NearbyVenue[] {
+  const nameRe = query.namePattern ? patternToRegExp(query.namePattern) : null;
+  const exact = new Set(query.exactCuisines);
+  const regional = new Set(query.regionalCuisines);
+  const out: NearbyVenue[] = [];
+
+  for (const c of candidates) {
+    let nameHit: RegExpMatchArray | null = null;
+    if (nameRe) {
+      nameHit = c.name.match(nameRe);
+      for (const other of c.otherNames) {
+        if (nameHit) break;
+        nameHit = other.match(nameRe);
+      }
+    }
+    const exactCuisine = c.cuisine.find((v) => exact.has(v));
+    const regionalCuisine = c.cuisine.find((v) => regional.has(v));
 
     let tier: MatchTier;
     let matchedOn: MatchedOn;
@@ -330,20 +375,20 @@ export function parseVenues(
       continue;
     }
 
-    const distanceMeters = haversineMeters(query.center, { lat, lng });
+    const distanceMeters = haversineMeters(query.center, c);
     if (distanceMeters > query.radiusMeters) continue;
 
     out.push({
-      id: `osm:${el.type}/${el.id}`,
-      name,
-      lat,
-      lng,
+      id: `osm:${c.kind}/${c.id}`,
+      name: c.name,
+      lat: c.lat,
+      lng: c.lng,
       distanceMeters: Math.round(distanceMeters),
       tier,
       matchedOn,
-      address: addressOf(tags),
-      cuisine,
-      osmUrl: `https://www.openstreetmap.org/${el.type}/${el.id}`,
+      address: c.address,
+      cuisine: [...c.cuisine],
+      osmUrl: `https://www.openstreetmap.org/${c.kind}/${c.id}`,
     });
   }
 
@@ -359,4 +404,12 @@ export function parseVenues(
     if (!duplicate) kept.push(venue);
   }
   return kept;
+}
+
+/** Overpass elements straight to venues. */
+export function parseVenues(
+  elements: readonly OverpassElement[],
+  query: VenueQuery,
+): NearbyVenue[] {
+  return classifyCandidates(elementsToCandidates(elements), query);
 }

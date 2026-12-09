@@ -28,6 +28,9 @@ vi.mock("../src/env.js", () => ({
     ],
     NEARBY_NOMINATIM_URL: "https://nominatim.test/search",
     NEARBY_USER_AGENT: "Gustale/test",
+    // No local copy by default, so these tests exercise Overpass; the
+    // local-copy tests point this at a fixture.
+    NEARBY_DATA_DIR: "/nonexistent/nearby/current",
   },
 }));
 

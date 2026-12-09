@@ -4053,7 +4053,14 @@ jobs:
               # on the host's loopback: with host networking, the
               # container's 127.0.0.1 IS the host's loopback, so those
               # are the host's own sockets, and they are reachable.
-              deploy_container "gustale-api" "$API_IMAGE" "4000" "4000" "--network host --env-file /root/.env -e HOST=127.0.0.1"
+              #
+              # /srv/gustale-nearby holds the local copy of OpenStreetMap's
+              # eating places for "Find it near you", written only by the
+              # nearby-data workflow. It is mounted READ-ONLY; when it is
+              # empty the API falls back to the public Overpass service.
+              # `mkdir -p` so the first deploy works before any data exists.
+              mkdir -p /srv/gustale-nearby
+              deploy_container "gustale-api" "$API_IMAGE" "4000" "4000" "--network host --env-file /root/.env -e HOST=127.0.0.1 -v /srv/gustale-nearby:/data/nearby:ro"
 
               # Wait for the new API to pass its healthcheck before building
               # the web images against it. The container has a `HEALTHCHECK
