@@ -1,0 +1,248 @@
+/**
+ * What the nearby lookup searches FOR, and how a place is judged to
+ * match it.
+ *
+ * TWO KINDS OF MATCH, AND WHY THEY ARE KEPT APART
+ * -----------------------------------------------
+ * OpenStreetMap does not record menus. What it records is a place's
+ * NAME and, sometimes, a `cuisine` tag ("hot_pot", "ramen",
+ * "sichuan"). So there are only two honest things the lookup can say
+ * about a place:
+ *
+ *   - `exact_match`: the place's NAME contains one of the dish's own
+ *     names ("重庆火锅", "Chongqing hot pot"), OR its cuisine tag IS the
+ *     dish ("ramen" for ramen). The map's own data names the dish.
+ *   - `cuisine_match`: the place's cuisine tag names the dish's FAMILY
+ *     or its regional kitchen ("hot_pot", "sichuan" for Chongqing hot
+ *     pot). That is a reason to look, not a promise the dish is served.
+ *
+ * WHAT IS NOT USED: THE ORIGIN COUNTRY
+ * ------------------------------------
+ * A dish's `origin` is the place it is associated with, and it is the
+ * wrong guide to who cooks it now: hamburger's origin row is Germany
+ * and ramen's is China. A "cuisine match" built from the origin would
+ * send a reader looking for ramen to a Chinese restaurant. So the
+ * regional kitchens come only from {@link CURATED_CUISINES}, which is
+ * written per dish by a person, and from the dish's own names.
+ */
+
+/** OSM `amenity` values a reader could eat a dish at. */
+export const EATING_AMENITIES = [
+  "restaurant",
+  "fast_food",
+  "food_court",
+  "cafe",
+  "pub",
+] as const;
+
+/**
+ * OSM `cuisine` values that name a DISH or a dish family, rather than a
+ * country. Only these may be derived from a dish's own name; a value
+ * outside this list never is, so a dish called "Greek salad" cannot
+ * turn into a match for every place tagged "greek".
+ *
+ * Spaces in the dish's name are matched against the underscores here
+ * ("hot pot" ↔ `hot_pot`).
+ */
+export const DISH_CUISINE_VOCABULARY: ReadonlySet<string> = new Set([
+  "arepa",
+  "bagel",
+  "barbecue",
+  "bubble_tea",
+  "burger",
+  "ceviche",
+  "crepe",
+  "curry",
+  "dim_sum",
+  "donut",
+  "dumpling",
+  "empanada",
+  "falafel",
+  "fish_and_chips",
+  "fried_chicken",
+  "gyros",
+  "hot_dog",
+  "hot_pot",
+  "kebab",
+  "noodle",
+  "pancake",
+  "pho",
+  "pizza",
+  "poke",
+  "ramen",
+  "sandwich",
+  "shawarma",
+  "soba",
+  "souvlaki",
+  "sushi",
+  "tapas",
+  "udon",
+  "waffle",
+]);
+
+export interface CuratedCuisines {
+  /** Cuisine tags that ARE the dish. */
+  exact?: readonly string[];
+  /** Cuisine tags for the dish's family or its regional kitchen. */
+  cuisine?: readonly string[];
+}
+
+/**
+ * Per-dish cuisine tags, written by a person.
+ *
+ * A dish that is not here still gets name matches, and still gets the
+ * cuisine tags its own names imply (see {@link deriveCuisines}). Adding
+ * a dish here is the way to tell the lookup which kitchens are worth
+ * showing for it — "sichuan" for Chongqing hot pot — and it is a claim,
+ * so it is kept short and specific.
+ */
+export const CURATED_CUISINES: Readonly<Record<string, CuratedCuisines>> = {
+  "chongqing-hot-pot": { cuisine: ["hot_pot", "sichuan", "chongqing"] },
+  falafel: { exact: ["falafel"] },
+  hamburger: { exact: ["burger"] },
+  "moussaka-greek": { cuisine: ["greek"] },
+  ramen: { exact: ["ramen"], cuisine: ["japanese"] },
+};
+
+/** A name the reader may search for. */
+export interface NearbyTerm {
+  /** The name as written, in its own script. */
+  label: string;
+  /** Whether it is the dish's primary name or one it is also called. */
+  kind: "primary" | "alias";
+}
+
+/** NFC, trimmed, inner whitespace collapsed. */
+export function normalizeLabel(label: string): string {
+  return label.normalize("NFC").trim().replace(/\s+/gu, " ");
+}
+
+/** The comparison key for a label: normalized and case-folded. */
+export function labelKey(label: string): string {
+  return normalizeLabel(label).toLocaleLowerCase("und");
+}
+
+const HAN_KANA_HANGUL =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+
+/**
+ * Whether a name is specific enough to search a map for.
+ *
+ * A two-letter Latin name would match half the restaurants in a city.
+ * A two-character Chinese name ("火锅") is a real word and is kept.
+ */
+export function isSearchableLabel(label: string): boolean {
+  const letters = [...normalizeLabel(label)].filter((ch) =>
+    /[\p{L}\p{N}]/u.test(ch),
+  );
+  if (letters.some((ch) => HAN_KANA_HANGUL.test(ch))) {
+    return letters.length >= 2;
+  }
+  return letters.length >= 3;
+}
+
+/**
+ * A regular-expression fragment that matches a name inside a place's
+ * name, written so it is safe in BOTH an Overpass QL string literal
+ * and a JavaScript RegExp.
+ *
+ * Letters, digits and combining marks are kept as they are. A space or
+ * a hyphen becomes `[ -]?`, so "hot pot" also finds "Hotpot" and
+ * "Hot-Pot". Every other character becomes `.?`. The result therefore
+ * never contains a quote, a backslash or a bracket the caller did not
+ * write, so it cannot break out of the query it is placed in.
+ */
+export function labelPattern(label: string): string {
+  let out = "";
+  for (const ch of normalizeLabel(label)) {
+    if (/[\p{L}\p{N}\p{M}]/u.test(ch)) out += ch;
+    else if (ch === " " || ch === "-") out += "[ -]?";
+    else out += ".?";
+  }
+  return out;
+}
+
+/** One alternation for several names: `(a|b|c)`. */
+export function namesPattern(labels: readonly string[]): string | null {
+  const parts = [
+    ...new Set(labels.filter(isSearchableLabel).map(labelPattern)),
+  ];
+  if (parts.length === 0) return null;
+  return `(${parts.join("|")})`;
+}
+
+/** Turn a pattern into a case-insensitive JavaScript RegExp. */
+export function patternToRegExp(pattern: string): RegExp {
+  return new RegExp(pattern, "iu");
+}
+
+function cuisineKey(label: string): string {
+  return labelKey(label).replace(/[\s-]+/gu, "_");
+}
+
+/**
+ * The cuisine tags a dish's OWN NAMES imply.
+ *
+ * - A name that IS a vocabulary value ("ramen", "falafel") gives an
+ *   `exact` tag: a place tagged `ramen` serves ramen.
+ * - A name that ENDS in a vocabulary value ("Chongqing hot pot",
+ *   "mala hot pot") gives a `cuisine` tag: a place tagged `hot_pot`
+ *   serves hot pot, which is the dish's family, not the dish.
+ */
+export function deriveCuisines(labels: readonly string[]): {
+  exact: string[];
+  cuisine: string[];
+} {
+  const exact = new Set<string>();
+  const cuisine = new Set<string>();
+  for (const label of labels) {
+    const key = cuisineKey(label);
+    if (!key) continue;
+    if (DISH_CUISINE_VOCABULARY.has(key)) {
+      exact.add(key);
+      continue;
+    }
+    for (const value of DISH_CUISINE_VOCABULARY) {
+      if (key.endsWith(`_${value}`)) cuisine.add(value);
+    }
+  }
+  return { exact: [...exact], cuisine: [...cuisine] };
+}
+
+/**
+ * The full set of cuisine tags for a dish: the curated ones, then the
+ * ones its names imply. A tag that is `exact` is never also `cuisine`.
+ */
+export function cuisinesForDish(
+  slug: string,
+  labels: readonly string[],
+): { exact: string[]; cuisine: string[] } {
+  const curated = CURATED_CUISINES[slug] ?? {};
+  const derived = deriveCuisines(labels);
+  const exact = [...new Set([...(curated.exact ?? []), ...derived.exact])];
+  const cuisine = [
+    ...new Set([...(curated.cuisine ?? []), ...derived.cuisine]),
+  ].filter((value) => !exact.includes(value));
+  return { exact, cuisine };
+}
+
+/** The values of an OSM `cuisine` tag, lower-cased and trimmed. */
+export function splitCuisineTag(tag: string | undefined): string[] {
+  if (!tag) return [];
+  return tag
+    .split(";")
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/**
+ * A pattern for an Overpass `cuisine` filter that matches a tag
+ * containing any of the values as a whole `;`-separated entry.
+ * The values come from {@link DISH_CUISINE_VOCABULARY} or the curated
+ * table, which are `[a-z_]` only, so the pattern is safe to quote.
+ */
+export function cuisinePattern(values: readonly string[]): string | null {
+  const safe = [...new Set(values)].filter((v) => /^[a-z_]+$/.test(v));
+  if (safe.length === 0) return null;
+  return `(^|;) *(${safe.join("|")}) *(;|$)`;
+}

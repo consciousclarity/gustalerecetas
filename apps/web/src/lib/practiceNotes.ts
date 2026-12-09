@@ -334,13 +334,13 @@ export function hasPracticeContent(section: PracticeSection): boolean {
 }
 
 /**
- * THE QUESTIONS, as the strings DishFindIt shows.
+ * THE QUESTIONS, as the strings DishNearby shows under "Before you order".
  *
- * "Start a conversation" gives the reader one or two questions that
+ * "Before you order" gives the reader one or two questions that
  * separate the real thing from the version that shares its name. The
  * practice notes' questions are exactly that kind -- a question about
  * the dish's preparation, asked of a kitchen. So they are handed over
- * to DishFindIt rather than rendered in a second place.
+ * to DishNearby rather than rendered in a second place.
  */
 export function practiceQuestionsForFindIt(section: PracticeSection): string[] {
   return section.questions

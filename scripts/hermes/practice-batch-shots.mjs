@@ -7,7 +7,7 @@
  *   <slug>-practice-1280.png     the comparison, with the tabs visible
  *   <slug>-practice-390.png      the same, at the phone width
  *   <slug>-contexts-1280.png     the present-day contexts
- *   <slug>-questions-1280.png    the DishFindIt conversation questions
+ *   <slug>-questions-1280.png    the "Before you order" questions in Find it near you
  *   <slug>-study-1280.png        the study (bouillabaisse only)
  *
  * THE ASTRO DEV TOOLBAR IS REMOVED FROM THE DOM before every capture,
@@ -161,7 +161,7 @@ async function main() {
       if (
         await scrollTo(
           p,
-          ".field-guide-find__questions",
+          ".nearby__questions",
           `${slug} @${width}: the questions`,
         )
       ) {

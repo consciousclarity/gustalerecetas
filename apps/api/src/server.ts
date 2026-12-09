@@ -28,6 +28,7 @@ import { registerDashboardRoutes } from "./routes/dashboard.js";
 import { registerDishRoutes } from "./routes/dishes.js";
 import { registerDishDepthRoutes } from "./routes/dishes-depth.js";
 import { registerDishMediaRoutes } from "./routes/dishes-media.js";
+import { registerDishNearbyRoute } from "./routes/dishes-nearby.js";
 import { registerDishWriteRoutes } from "./routes/dishes-write.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerIngredientRoutes } from "./routes/ingredients.js";
@@ -169,6 +170,10 @@ export async function buildServer(): Promise<FastifyInstance> {
   await app.register(registerDishMediaRoutes);
   registerDashboardRoutes(app);
   registerSearchRoutes(app);
+  // "Find it near you" on dish pages: places near a point, from
+  // OpenStreetMap. Calls two shared public services, so it carries its
+  // own cache and rate limit and does not log the reader's position.
+  registerDishNearbyRoute(app);
   registerSourceRoutes(app);
 
   // Graceful shutdown

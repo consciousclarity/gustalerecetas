@@ -1,0 +1,239 @@
+/**
+ * The OpenStreetMap side of the nearby lookup: one Overpass query that
+ * finds eating places near a point whose NAME contains one of a dish's
+ * names, or whose CUISINE tag is one of the dish's cuisine values.
+ *
+ * Overpass is a shared public service with a usage policy. The lookup
+ * respects it by asking once per (dish, ~1 km cell, radius, names) and
+ * caching the answer, by setting a timeout on both sides, and by
+ * identifying itself with a User-Agent.
+ */
+
+import { haversineMeters, type LatLng } from "./geo.js";
+import {
+  cuisinePattern,
+  EATING_AMENITIES,
+  patternToRegExp,
+  splitCuisineTag,
+} from "./terms.js";
+
+export const DEFAULT_OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+
+/** What a place matched on, stated so the reader can see it. */
+export type MatchedOn =
+  | { kind: "name"; value: string }
+  | { kind: "cuisine"; value: string };
+
+export type MatchTier = "exact_match" | "cuisine_match";
+
+export interface NearbyVenue {
+  /** "osm:node/123" — stable across requests. */
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  /** Distance from the point the server searched around, in metres. */
+  distanceMeters: number;
+  tier: MatchTier;
+  matchedOn: MatchedOn;
+  /** Street and number, or the neighbourhood, when OSM has them. */
+  address: string | null;
+  /** The raw OSM cuisine values, for the reader. */
+  cuisine: string[];
+  /** The place on openstreetmap.org. */
+  osmUrl: string;
+}
+
+export interface VenueQuery {
+  center: LatLng;
+  radiusMeters: number;
+  /** Pattern for the place's name; see `namesPattern`. */
+  namePattern: string | null;
+  exactCuisines: readonly string[];
+  regionalCuisines: readonly string[];
+}
+
+/** The Overpass QL for one lookup, or null when there is nothing to ask. */
+export function buildOverpassQuery(
+  query: VenueQuery,
+  timeoutSeconds = 15,
+): string | null {
+  const { lat, lng } = query.center;
+  const radius = Math.round(query.radiusMeters);
+  const around = `around:${radius},${lat},${lng}`;
+  const amenity = `["amenity"~"^(${EATING_AMENITIES.join("|")})$"]`;
+  const cuisine = cuisinePattern([
+    ...query.exactCuisines,
+    ...query.regionalCuisines,
+  ]);
+
+  const clauses: string[] = [];
+  if (query.namePattern) {
+    clauses.push(`nwr(${around})${amenity}["name"~"${query.namePattern}",i];`);
+  }
+  if (cuisine) {
+    clauses.push(`nwr(${around})${amenity}["cuisine"~"${cuisine}",i];`);
+  }
+  if (clauses.length === 0) return null;
+
+  return [
+    `[out:json][timeout:${timeoutSeconds}];`,
+    `(${clauses.join("")});`,
+    "out center tags 200;",
+  ].join("");
+}
+
+export interface OverpassElement {
+  type: "node" | "way" | "relation";
+  id: number;
+  lat?: number;
+  lon?: number;
+  center?: { lat: number; lon: number };
+  tags?: Record<string, string>;
+}
+
+export class UpstreamError extends Error {
+  constructor(
+    message: string,
+    public readonly reason: "timeout" | "http" | "network" | "parse",
+  ) {
+    super(message);
+    this.name = "UpstreamError";
+  }
+}
+
+export interface FetchOptions {
+  endpoint?: string;
+  userAgent: string;
+  timeoutMs?: number;
+  fetchImpl?: typeof fetch;
+}
+
+/** Run an Overpass query and return its raw elements. */
+export async function fetchOverpass(
+  ql: string,
+  options: FetchOptions,
+): Promise<OverpassElement[]> {
+  const doFetch = options.fetchImpl ?? fetch;
+  const controller = new AbortController();
+  const timer = setTimeout(
+    () => controller.abort(),
+    options.timeoutMs ?? 18_000,
+  );
+  let res: Response;
+  try {
+    res = await doFetch(options.endpoint ?? DEFAULT_OVERPASS_URL, {
+      method: "POST",
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+        "user-agent": options.userAgent,
+        accept: "application/json",
+      },
+      body: new URLSearchParams({ data: ql }).toString(),
+      signal: controller.signal,
+    });
+  } catch (err) {
+    if (controller.signal.aborted) {
+      throw new UpstreamError("Overpass did not answer in time", "timeout");
+    }
+    throw new UpstreamError(`Overpass unreachable: ${String(err)}`, "network");
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res.ok) {
+    throw new UpstreamError(`Overpass answered ${res.status}`, "http");
+  }
+  try {
+    const body = (await res.json()) as { elements?: OverpassElement[] };
+    return Array.isArray(body.elements) ? body.elements : [];
+  } catch {
+    throw new UpstreamError(
+      "Overpass answered with something not JSON",
+      "parse",
+    );
+  }
+}
+
+function addressOf(tags: Record<string, string>): string | null {
+  const street = tags["addr:street"];
+  const number = tags["addr:housenumber"];
+  const place =
+    tags["addr:suburb"] ?? tags["addr:neighbourhood"] ?? tags["addr:city"];
+  if (street) return number ? `${street} ${number}` : street;
+  return place ?? null;
+}
+
+/**
+ * Turn Overpass elements into venues: classify each one, drop the ones
+ * that do not actually match (Overpass's regex and ours could disagree
+ * on an edge case, and ours is the one the reader sees), measure the
+ * distance, drop what is outside the radius, and de-duplicate a place
+ * mapped twice (as a node and as a building) by name and proximity.
+ */
+export function parseVenues(
+  elements: readonly OverpassElement[],
+  query: VenueQuery,
+): NearbyVenue[] {
+  const nameRe = query.namePattern ? patternToRegExp(query.namePattern) : null;
+  const exact = new Set(query.exactCuisines);
+  const regional = new Set(query.regionalCuisines);
+  const out: NearbyVenue[] = [];
+
+  for (const el of elements) {
+    const tags = el.tags ?? {};
+    const name = tags.name?.trim();
+    if (!name) continue;
+    const lat = el.lat ?? el.center?.lat;
+    const lng = el.lon ?? el.center?.lon;
+    if (lat === undefined || lng === undefined) continue;
+
+    const cuisine = splitCuisineTag(tags.cuisine);
+    const nameHit = nameRe ? name.match(nameRe) : null;
+    const exactCuisine = cuisine.find((c) => exact.has(c));
+    const regionalCuisine = cuisine.find((c) => regional.has(c));
+
+    let tier: MatchTier;
+    let matchedOn: MatchedOn;
+    if (nameHit) {
+      tier = "exact_match";
+      matchedOn = { kind: "name", value: nameHit[0] };
+    } else if (exactCuisine) {
+      tier = "exact_match";
+      matchedOn = { kind: "cuisine", value: exactCuisine };
+    } else if (regionalCuisine) {
+      tier = "cuisine_match";
+      matchedOn = { kind: "cuisine", value: regionalCuisine };
+    } else {
+      continue;
+    }
+
+    const distanceMeters = haversineMeters(query.center, { lat, lng });
+    if (distanceMeters > query.radiusMeters) continue;
+
+    out.push({
+      id: `osm:${el.type}/${el.id}`,
+      name,
+      lat,
+      lng,
+      distanceMeters: Math.round(distanceMeters),
+      tier,
+      matchedOn,
+      address: addressOf(tags),
+      cuisine,
+      osmUrl: `https://www.openstreetmap.org/${el.type}/${el.id}`,
+    });
+  }
+
+  out.sort((a, b) => a.distanceMeters - b.distanceMeters);
+
+  const kept: NearbyVenue[] = [];
+  for (const venue of out) {
+    const duplicate = kept.some(
+      (k) =>
+        k.name.toLocaleLowerCase("und") ===
+          venue.name.toLocaleLowerCase("und") && haversineMeters(k, venue) < 60,
+    );
+    if (!duplicate) kept.push(venue);
+  }
+  return kept;
+}

@@ -60,6 +60,26 @@ const envSchema = z.object({
     .transform((v) => v === "true"),
   MINIMAX_TEXT_MODEL: z.string().default("MiniMax-Text-01"),
 
+  // "Find it near you" — the nearby-place lookup on dish pages.
+  //
+  // Both are OpenStreetMap's public services by default. They are
+  // shared and free, with usage policies (an identifying User-Agent,
+  // at most one geocode a second, no heavy use), which the route keeps
+  // by caching and by its own rate limit. Point these at a private
+  // instance if traffic ever outgrows the public ones.
+  NEARBY_OVERPASS_URL: z
+    .string()
+    .url()
+    .default("https://overpass-api.de/api/interpreter"),
+  NEARBY_NOMINATIM_URL: z
+    .string()
+    .url()
+    .default("https://nominatim.openstreetmap.org/search"),
+  NEARBY_USER_AGENT: z
+    .string()
+    .min(8)
+    .default("Gustale/1.0 (+https://gustale.com; find-it-near-you)"),
+
   // Better-auth
   // Production: https://gustale.com. Dev: http://localhost:4000. Must NOT have a trailing slash.
   BETTER_AUTH_URL: z.string().url().default("http://localhost:4000"),
