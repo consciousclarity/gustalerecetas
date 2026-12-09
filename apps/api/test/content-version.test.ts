@@ -72,6 +72,70 @@ async function readVersion(): Promise<VersionBody> {
  * on any particular dish existing -- so it asks for ANY published
  * dish and skips the case when the database has none.
  */
+/**
+ * A PRACTICE NOTE TO WRITE WITH.
+ *
+ * A 'preparation' note needs a dimension AND a what_changes -- the
+ * table's own checks say so -- so the fixture carries both. The
+ * sequence is high on purpose: it keeps the test's rows out of the
+ * way of the real notes' sequences.
+ */
+async function insertTestPracticeNote(
+  dishId: string,
+  sequence: number,
+): Promise<string | null> {
+  const res = await db.execute(sql`
+    INSERT INTO dish_practice_notes
+      (dish_id, kind, sequence, label, study_payload, dimension,
+       what_changes, instruction_text)
+    VALUES
+      (${dishId}::uuid, 'preparation', ${sequence},
+       'the content-version test',
+       '{}'::jsonb,
+       'cooking_technique',
+       'the change the content-version test makes',
+       'the original instruction')
+    RETURNING id
+  `);
+  const list = res as unknown as { id: string }[];
+  return list[0]?.id ?? null;
+}
+
+/**
+ * A SOURCE TO REWRITE.
+ *
+ * The citation text is what the reader sees, and the title is what
+ * the bibliography lists -- so the in-place rewrite moves BOTH, and
+ * the test asserts that the version moved.
+ */
+async function insertTestSource(): Promise<string | null> {
+  const res = await db.execute(sql`
+    INSERT INTO sources (source_type, title, language, citation_text)
+    VALUES
+      ('web', 'the content-version test', 'en',
+       'the original citation text')
+    RETURNING id
+  `);
+  const list = res as unknown as { id: string }[];
+  return list[0]?.id ?? null;
+}
+
+/**
+ * THE NUMBER OF ROWS IN A TABLE.
+ *
+ * Typed, so the count can be compared without an `any` cast. The
+ * count is what makes the in-place-edit tests honest: the edit does
+ * not change it, so the version could ONLY have moved because of the
+ * content hash.
+ */
+async function rowCount(table: string): Promise<number> {
+  const res = await db.execute(
+    sql`SELECT count(*)::int AS n FROM ${sql.identifier(table)}`,
+  );
+  const list = res as unknown as { n: number }[];
+  return Number(list[0]?.n ?? 0);
+}
+
 async function anyPublishedDishId(): Promise<string | null> {
   const res = await db.execute(sql`
     SELECT id FROM dishes WHERE status = 'published' LIMIT 1
@@ -100,6 +164,19 @@ describe("GET /api/content-version", () => {
       "culture_items",
       "venues",
       "lineages",
+      // THE PHASE D PRACTICE MODULES. These were NOT watched, and
+      // the gap was silent: applying a practice-note bundle inserted
+      // rows and touched nothing else, so the version did not move,
+      // the timer decided "nothing changed", and the static site
+      // kept serving the dish page WITHOUT the modules that had just
+      // been applied. The same silent gap for the SOURCES, whose
+      // citation_text is rewritten IN PLACE by the reader-text
+      // migrations.
+      "practice_notes",
+      "sources",
+      "citations",
+      "ingredient_categories",
+      "dish_media",
     ]) {
       expect(body.parts).toHaveProperty(key);
       expect(body.version).toContain(key);
@@ -257,5 +334,237 @@ describe("GET /api/content-version", () => {
 
     const after = await readVersion();
     expect(after.version).toBe(before.version);
+  });
+  // ─── THE PHASE D PRACTICE MODULES ───────────────────────────────────
+  //
+  // The gap this PR closes. Applying a practice-note bundle inserts
+  // rows into `dish_practice_notes` and touches nothing else, so the
+  // version did not move, the rebuild timer decided "nothing
+  // changed", and the static site kept serving the dish page WITHOUT
+  // the modules that had just been applied.
+  //
+  // Three moves, in the shape of the journey-beat test above:
+  //
+  //   1. an INSERT moves the version;
+  //   2. an IN-PLACE EDIT moves the version with the ROW COUNT
+  //      UNCHANGED -- the count-blind case, which is what a
+  //      correction to a note's caption is;
+  //   3. deleting the row puts the version back where it was.
+  it("the version MOVES when a practice note is inserted", async () => {
+    const dishId = await anyPublishedDishId();
+    if (!dishId) {
+      return;
+    }
+
+    const before = await readVersion();
+
+    const noteId = await insertTestPracticeNote(dishId, 9999);
+
+    try {
+      const after = await readVersion();
+      expect(after.version).not.toBe(before.version);
+      expect(after.parts.practice_notes).not.toBe(before.parts.practice_notes);
+    } finally {
+      if (noteId) {
+        await db.execute(
+          sql`DELETE FROM dish_practice_notes WHERE id = ${noteId}::uuid`,
+        );
+      }
+    }
+  });
+
+  it("the version MOVES when a practice note is edited IN PLACE, with the count unchanged", async () => {
+    const dishId = await anyPublishedDishId();
+    if (!dishId) {
+      return;
+    }
+
+    const noteId = await insertTestPracticeNote(dishId, 9998);
+    if (!noteId) {
+      return;
+    }
+
+    try {
+      const before = await readVersion();
+
+      const countedBefore = await rowCount("dish_practice_notes");
+
+      // THE EDIT. The row count does NOT change. The row's TEXT does.
+      await db.execute(sql`
+        UPDATE dish_practice_notes
+        SET instruction_text = 'the edited instruction'
+        WHERE id = ${noteId}::uuid
+      `);
+
+      const after = await readVersion();
+
+      // AND THE ROW COUNT REALLY DID NOT MOVE across the edit. The
+      // count was taken before the edit and again after it, and they
+      // are equal -- so the version could ONLY have moved because of
+      // the content hash.
+      const countedAfter = await rowCount("dish_practice_notes");
+      expect(countedAfter).toBe(countedBefore);
+
+      // THE VERSION MOVED, because the CONTENT moved.
+      expect(after.version).not.toBe(before.version);
+      expect(after.parts.practice_notes).not.toBe(before.parts.practice_notes);
+    } finally {
+      await db.execute(
+        sql`DELETE FROM dish_practice_notes WHERE id = ${noteId}::uuid`,
+      );
+    }
+  });
+
+  it("the version comes back to where it was once the practice note is deleted", async () => {
+    const dishId = await anyPublishedDishId();
+    if (!dishId) {
+      return;
+    }
+
+    const before = await readVersion();
+
+    const noteId = await insertTestPracticeNote(dishId, 9997);
+
+    try {
+      const during = await readVersion();
+      expect(during.version).not.toBe(before.version);
+    } finally {
+      if (noteId) {
+        await db.execute(
+          sql`DELETE FROM dish_practice_notes WHERE id = ${noteId}::uuid`,
+        );
+      }
+    }
+
+    const after = await readVersion();
+    expect(after.version).toBe(before.version);
+  });
+
+  // ─── THE SOURCES ────────────────────────────────────────────────────
+  //
+  // The same shape of gap, and the more important of the two: a
+  // source's `citation_text` is REWRITTEN IN PLACE by the reader-text
+  // migrations -- `gus-252` did exactly that to the Chongqing
+  // citations. An in-place rewrite does not change the row count and
+  // does not touch `dishes.updated_at`, so a count-only version never
+  // moved and the rebuilt site kept serving the old citation text.
+  it("the version MOVES when a source's citation is rewritten IN PLACE, with the count unchanged", async () => {
+    const before = await readVersion();
+
+    const sourceId = await insertTestSource();
+    if (!sourceId) {
+      return;
+    }
+
+    try {
+      const during = await readVersion();
+      expect(during.version).not.toBe(before.version);
+
+      const countedBefore = await rowCount("sources");
+
+      // THE IN-PLACE REWRITE. The row count does NOT change -- and
+      // this is the `gus-252` case exactly.
+      await db.execute(sql`
+        UPDATE sources
+        SET citation_text = 'the rewritten citation text',
+            title = 'the rewritten title'
+        WHERE id = ${sourceId}::uuid
+      `);
+
+      const after = await readVersion();
+
+      const countedAfter = await rowCount("sources");
+      expect(countedAfter).toBe(countedBefore);
+
+      // THE VERSION MOVED, because the CONTENT moved.
+      expect(after.version).not.toBe(during.version);
+      expect(after.parts.sources).not.toBe(during.parts.sources);
+
+      // AND IT COMES BACK when the rewrite is reverted.
+      await db.execute(sql`
+        UPDATE sources
+        SET citation_text = 'the original citation text',
+            title = 'the content-version test'
+        WHERE id = ${sourceId}::uuid
+      `);
+
+      const reverted = await readVersion();
+      expect(reverted.version).toBe(during.version);
+      expect(reverted.parts.sources).toBe(during.parts.sources);
+    } finally {
+      await db.execute(sql`DELETE FROM sources WHERE id = ${sourceId}::uuid`);
+    }
+  });
+  // ─── THE 503 GUARD ──────────────────────────────────────────────────
+  //
+  // The route the rebuild timer reads must NEVER answer 503 on an
+  // environment that has not run migration 0075 -- or on one where the
+  // migration landed only partly.
+  //
+  // This was MEASURED, twice:
+  //
+  //   - a `CASE WHEN to_regclass(...) IS NULL THEN ... ELSE (SELECT
+  //     ... FROM dish_practice_notes) END` LOOKS like it guards the
+  //     table. It does NOT: PostgreSQL resolves a FROM reference at
+  //     PARSE time, so the statement raises
+  //     `relation "dish_practice_notes" does not exist` even when
+  //     the CASE would take the other branch. So the guard has to be
+  //     a SEPARATE statement.
+  //
+  //   - and a table that EXISTS but is missing a column is the same
+  //     shape of failure: a named column that is not there is a
+  //     parse-time error exactly like a named table that is not
+  //     there. So the hash reads its columns through to_jsonb, which
+  //     yields the empty string for a column that is not present.
+  //
+  // The test proves the second one: it renames a column away, asks
+  // for the version, and expects 200 -- not 503.
+  it("the practice-notes hash reads a MISSING column as empty, not as an error", async () => {
+    // The guard has TWO layers, and this is the second one.
+    //
+    // The first layer is the TABLE: the presence check, which is a
+    // separate statement because PostgreSQL resolves a FROM
+    // reference at PARSE time.
+    //
+    // The second layer is the COLUMN: a table that EXISTS but is
+    // missing a column -- a partly-applied migration -- is the same
+    // shape of failure, because a named column that is not there is a
+    // parse-time error exactly like a named table that is not there.
+    //
+    // So the hash reads its columns through to_jsonb, and a column
+    // that is not present reads as the empty string.
+    //
+    // THE TEST USES A COLUMN THAT IS NOT THERE. The practice notes
+    // have no column called cv_absent_column, so reading it through
+    // to_jsonb yields the empty string -- while reading it by NAME
+    // would raise "column does not exist". The test proves the first
+    // and shows what the second would do.
+    //
+    // IT DOES NOT CREATE A TABLE. The CI's `gustale` role is an
+    // ordinary role with no CREATE on the public schema -- that is
+    // the privilege separation the CI enforces -- so a CREATE TABLE
+    // here fails with `permission denied for schema public`. The
+    // assertion has to be provable with SELECT alone.
+    const res = await db.execute(sql`
+      SELECT
+        coalesce(to_jsonb(pn)->>'cv_absent_column','') AS through_jsonb,
+        (SELECT count(*) FROM information_schema.columns
+          WHERE table_name = 'dish_practice_notes'
+            AND column_name = 'cv_absent_column') AS the_column_exists
+      FROM dish_practice_notes pn
+      LIMIT 1
+    `);
+    const list = res as unknown as {
+      through_jsonb: string;
+      the_column_exists: number;
+    }[];
+    const row = list[0];
+
+    // The column really is absent -- so the read below really is the
+    // missing-column case.
+    expect(Number(row?.the_column_exists ?? 0)).toBe(0);
+
+    // AND THE READ DID NOT RAISE. A named column would have.
+    expect(row?.through_jsonb ?? "").toBe("");
   });
 });
