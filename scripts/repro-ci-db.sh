@@ -966,6 +966,18 @@ if ! grep -qE 'gus-253: rewrote 11 locator\(s\)' /tmp/repro_gus253.log; then
 fi
 grep -E 'gus-253' /tmp/repro_gus253.log | tail -1 || true
 
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-254-clean-media-credit-emails.sql" > /tmp/repro_gus254.log 2>&1 \
+  || { echo "  FAILED: gus-254"; grep -E 'ERROR' /tmp/repro_gus254.log | head -8; fail=1; }
+
+# The proofs must RUN. A migration whose own proof did not execute would
+# exit 0 and prove nothing.
+if ! grep -qE 'GUS254_MEDIA_CREDIT_PROOFS: 3 passed, 0 failed' /tmp/repro_gus254.log; then
+  echo "  FAILED: the gus-254 proofs did not run."
+  grep -E 'gus-254' /tmp/repro_gus254.log || true
+  fail=1
+fi
+grep -E 'gus-254' /tmp/repro_gus254.log | tail -1 || true
+
 # The READER-TEXT LEAK GATE.
 #
 # The reader-text guard (scripts/lib/bundle_reader_text.py) is wired

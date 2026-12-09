@@ -258,6 +258,28 @@ a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282  dish_place_ass
 a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282  pool_a_review_samples -1
 a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282  statements -1
 
+# The GUS-254 media-credit migration --
+# `db/migrations/gus-254-clean-media-credit-emails.sql`.
+#
+# It replaces the credit line of THREE media rows with a clean
+# attribution. The credit is the attribution, so it is NOT blanked and
+# NOT deleted -- the author's requested attribution is kept VERBATIM, and
+# only the boilerplate that carries the uploader's own contact address
+# and a link to a generic template file is dropped.
+#
+# The three rows are addressed by their exact UUIDs, so the scope is
+# exactly three rows and no pattern can widen it.
+#
+# The delta is +0: this migration REWRITES rows, it does not add or
+# remove any. The row count of `media` must not move, and the row count
+# is not what the change is about -- the credit text is.
+#
+# The counts were MEASURED, not guessed: the migration was run against
+# live inside a transaction that was then ROLLED BACK, twice, and
+# against a shape with the three rows absent. It rewrote 3 rows on the
+# first run and 0 on the second, and passed its proofs in both shapes.
+c22c1e1415f2f441f5e2051725333407b1ca1d25f907e62bdf9194bfc1322156  media +0
+
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
 # This bundle is NOT published to live. It is bound here because the

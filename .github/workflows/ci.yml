@@ -2929,6 +2929,26 @@ jobs:
           fi
           grep -E 'gus-253' /tmp/mgus253.log | tail -1 || true
 
+      # The three media credit lines. The migration is a NO-OP on the CI
+      # fixture, which does not carry those three media rows -- and that
+      # is the point: the proofs are conditional on the rows being
+      # PRESENT, so a fixture without them passes cleanly rather than
+      # failing on rows the fixture does not have.
+      - name: Replace the three media credit lines with clean attribution
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-254-clean-media-credit-emails.sql 2>&1 | tee /tmp/mgus254.log
+
+          # The proofs must RUN. A migration whose own proof did not
+          # execute would exit 0 and prove nothing.
+          if ! grep -qE 'GUS254_MEDIA_CREDIT_PROOFS: 3 passed, 0 failed' /tmp/mgus254.log; then
+            echo "::error::the gus-254 proofs did not run."
+            grep -E 'gus-254' /tmp/mgus254.log || true
+            exit 1
+          fi
+          grep -E 'gus-254' /tmp/mgus254.log | tail -1 || true
+
       # ── 0073: the bundle ledger ───────────────────────────────────────
       #
       # `public.gus_bundles_applied` is the audit trail of DISH DEPTH
