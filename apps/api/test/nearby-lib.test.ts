@@ -13,6 +13,7 @@ import {
 } from "../src/lib/nearby/geo.js";
 import { geocode, resetGeocodeThrottle } from "../src/lib/nearby/nominatim.js";
 import {
+  boundingBox,
   buildOverpassQuery,
   endpointOrder,
   fetchOverpass,
@@ -134,15 +135,24 @@ describe("overpass", () => {
     regionalCuisines: ["hot_pot", "sichuan"],
   };
 
-  it("asks for named places and tagged places around the point", () => {
-    const ql = buildOverpassQuery(base)!;
-    expect(ql).toContain("[out:json][timeout:8];");
-    expect(ql).toContain("around:10000,29.56,106.55");
-    expect(ql).toContain('["name"~"');
-    expect(ql).toContain('["cuisine"~"');
+  it("asks inside the circle's box, by exact amenity values", () => {
+    const ql = buildOverpassQuery(base) ?? "";
+    expect(ql).toMatch(
+      /^\[out:json\]\[timeout:20\]\[bbox:29\.47\d*,106\.44\d*,29\.64\d*,106\.65\d*\];/,
+    );
+    expect(ql).toContain('nw[amenity=restaurant]["name"~"');
+    expect(ql).toContain('nw[amenity=fast_food]["cuisine"~"');
     expect(ql).toContain("out center tags 150;");
-    // Relations are left out: restaurants are mapped as points or buildings.
-    expect(ql).not.toContain("nwr(");
+    // A regular expression on the amenity VALUE cannot use the tag
+    // index and made the first version take 30–45 s live.
+    expect(ql).not.toContain('["amenity"~');
+    expect(ql).not.toContain("nwr");
+  });
+
+  it("widens the box in longitude away from the equator", () => {
+    const [s, w, n, e] = boundingBox({ lat: 60, lng: 10 }, 10_000);
+    expect(n - s).toBeCloseTo(0.1797, 3);
+    expect(e - w).toBeCloseTo(0.3593, 3);
   });
 
   it("asks nothing when there is nothing to match", () => {

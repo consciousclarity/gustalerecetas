@@ -185,7 +185,13 @@ describe("GET /api/dishes/:slug/nearby", () => {
       source: "point",
     });
     const sent = decodeURIComponent(calls[0]!.body);
-    expect(sent).toContain(",29.56,106.55)");
+    // The box is centred on the ROUNDED point.
+    const box =
+      /\[bbox:([^\]]+)\]/.exec(sent)?.[1]?.split(",").map(Number) ?? [];
+    expect(box).toHaveLength(4);
+    const [south = 0, west = 0, north = 0, east = 0] = box;
+    expect((south + north) / 2).toBeCloseTo(29.56, 4);
+    expect((west + east) / 2).toBeCloseTo(106.55, 4);
     expect(sent).not.toContain("29.5634");
   });
 
@@ -200,14 +206,14 @@ describe("GET /api/dishes/:slug/nearby", () => {
     expect(decodeURIComponent(calls[0]!.body)).not.toContain("pizza");
   });
 
-  it("widens to 25 km once when fewer than three places turn up", async () => {
+  it("widens to 15 km once when fewer than three places turn up", async () => {
     overpassElements = [near(1, "重庆火锅")];
     const res = await app.inject({
       url: "/api/dishes/chongqing-hot-pot/nearby?lat=29.56&lng=106.55",
     });
     const body = res.json();
     expect(body.widened).toBe(true);
-    expect(body.radiusMeters).toBe(25_000);
+    expect(body.radiusMeters).toBe(15_000);
     expect(calls).toHaveLength(2);
   });
 

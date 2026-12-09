@@ -53,32 +53,77 @@ export interface VenueQuery {
   regionalCuisines: readonly string[];
 }
 
-/** The Overpass QL for one lookup, or null when there is nothing to ask. */
+/**
+ * The box around a circle, as Overpass's (south, west, north, east).
+ * Longitude degrees shrink towards the poles, so the box is wider in
+ * degrees there; it is clamped so it never wraps past a pole.
+ */
+export function boundingBox(
+  center: LatLng,
+  radiusMeters: number,
+): [number, number, number, number] {
+  const dLat = radiusMeters / 111_320;
+  const cos = Math.max(0.01, Math.cos((center.lat * Math.PI) / 180));
+  const dLng = Math.min(180, radiusMeters / (111_320 * cos));
+  const r = (v: number) => Math.round(v * 1e5) / 1e5;
+  return [
+    r(Math.max(-90, center.lat - dLat)),
+    r(center.lng - dLng),
+    r(Math.min(90, center.lat + dLat)),
+    r(center.lng + dLng),
+  ];
+}
+
+/**
+ * The Overpass QL for one lookup, or null when there is nothing to ask.
+ *
+ * WHY IT IS SHAPED THIS WAY
+ * -------------------------
+ * The first version filtered `["amenity"~"^(restaurant|…)$"]` around a
+ * point. Measured live, that took 30–45 s: a regular expression on the
+ * VALUE of `amenity` cannot use Overpass's tag index, so the server
+ * scans far more than the circle. This version:
+ *
+ *   - sets a global `[bbox:…]`, so every statement starts from the
+ *     spatial index;
+ *   - asks for each amenity by its EXACT value (`[amenity=restaurant]`),
+ *     which the tag index answers directly;
+ *   - applies the name and cuisine patterns only as filters on that
+ *     already-small set.
+ *
+ * The box is the circle's bounding box; `parseVenues` then drops what
+ * lies in the corners, outside the circle.
+ */
 export function buildOverpassQuery(
   query: VenueQuery,
-  timeoutSeconds = 8,
+  timeoutSeconds = 20,
 ): string | null {
-  const { lat, lng } = query.center;
-  const radius = Math.round(query.radiusMeters);
-  const around = `around:${radius},${lat},${lng}`;
-  const amenity = `["amenity"~"^(${EATING_AMENITIES.join("|")})$"]`;
+  const [south, west, north, east] = boundingBox(
+    query.center,
+    query.radiusMeters,
+  );
   const cuisine = cuisinePattern([
     ...query.exactCuisines,
     ...query.regionalCuisines,
   ]);
 
-  const clauses: string[] = [];
-  if (query.namePattern) {
-    clauses.push(`nw(${around})${amenity}["name"~"${query.namePattern}",i];`);
+  const statements: string[] = [];
+  for (const amenity of EATING_AMENITIES) {
+    if (query.namePattern) {
+      statements.push(
+        `nw[amenity=${amenity}]["name"~"${query.namePattern}",i];`,
+      );
+    }
+    if (cuisine) {
+      // Cuisine values are lower-case by OSM convention; no `,i` needed.
+      statements.push(`nw[amenity=${amenity}]["cuisine"~"${cuisine}"];`);
+    }
   }
-  if (cuisine) {
-    clauses.push(`nw(${around})${amenity}["cuisine"~"${cuisine}",i];`);
-  }
-  if (clauses.length === 0) return null;
+  if (statements.length === 0) return null;
 
   return [
-    `[out:json][timeout:${timeoutSeconds}];`,
-    `(${clauses.join("")});`,
+    `[out:json][timeout:${timeoutSeconds}][bbox:${south},${west},${north},${east}];`,
+    `(${statements.join("")});`,
     "out center tags 150;",
   ].join("");
 }
@@ -118,7 +163,7 @@ export async function fetchOverpass(
   const controller = new AbortController();
   const timer = setTimeout(
     () => controller.abort(),
-    options.timeoutMs ?? 18_000,
+    options.timeoutMs ?? 22_000,
   );
   let res: Response;
   try {
@@ -198,8 +243,8 @@ export async function fetchOverpassWithFallback(
   },
 ): Promise<OverpassElement[]> {
   const now = options.now ?? Date.now;
-  const perEndpoint = options.perEndpointTimeoutMs ?? 9_000;
-  const deadline = now() + (options.budgetMs ?? 20_000);
+  const perEndpoint = options.perEndpointTimeoutMs ?? 22_000;
+  const deadline = now() + (options.budgetMs ?? 25_000);
   let lastError: UpstreamError = new UpstreamError(
     "No Overpass server configured",
     "network",
