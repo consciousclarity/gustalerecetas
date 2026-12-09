@@ -22,7 +22,10 @@ import {
 
 vi.mock("../src/env.js", () => ({
   env: {
-    NEARBY_OVERPASS_URL: "https://overpass.test/api/interpreter",
+    NEARBY_OVERPASS_URLS: [
+      "https://overpass.test/api/interpreter",
+      "https://overpass2.test/api/interpreter",
+    ],
     NEARBY_NOMINATIM_URL: "https://nominatim.test/search",
     NEARBY_USER_AGENT: "Gustale/test",
   },
@@ -244,6 +247,34 @@ describe("GET /api/dishes/:slug/nearby", () => {
     });
     expect(res.statusCode).toBe(404);
     expect(res.json().error).toBe("place_not_found");
+  });
+
+  it("falls through to the next Overpass server when the first fails", async () => {
+    overpassElements = [
+      near(1, "重庆火锅"),
+      near(2, "重庆火锅2"),
+      near(3, "重庆火锅3"),
+    ];
+    const inner = fakeFetch();
+    vi.stubGlobal("fetch", (async (
+      input: string | URL | Request,
+      init?: RequestInit,
+    ) => {
+      if (String(input).startsWith("https://overpass.test")) {
+        calls.push({ url: String(input), body: "" });
+        return new Response("busy", { status: 504 });
+      }
+      return inner(input, init);
+    }) as typeof fetch);
+    const res = await app.inject({
+      url: "/api/dishes/chongqing-hot-pot/nearby?lat=29.56&lng=106.55",
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().venues).toHaveLength(3);
+    expect(calls.map((c) => new URL(c.url).host)).toEqual([
+      "overpass.test",
+      "overpass2.test",
+    ]);
   });
 
   it("reports an upstream failure as a gateway error, not a crash", async () => {

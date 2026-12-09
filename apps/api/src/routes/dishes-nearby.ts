@@ -40,9 +40,10 @@ import {
 import { type GeocodeResult, geocode } from "../lib/nearby/nominatim.js";
 import {
   buildOverpassQuery,
-  fetchOverpass,
+  fetchOverpassWithFallback,
   type NearbyVenue,
   parseVenues,
+  resetOverpassHealth,
   UpstreamError,
 } from "../lib/nearby/overpass.js";
 import {
@@ -108,11 +109,19 @@ const geocodeCache = new TtlCache<GeocodeResult | null>(
 const newLimiter = () => new WindowLimiter(20, 10 * 60 * 1000);
 let limiter = newLimiter();
 
+/** The Overpass servers to ask, in order. */
+function overpassEndpoints(): string[] {
+  const list = env.NEARBY_OVERPASS_URLS;
+  const first = env.NEARBY_OVERPASS_URL;
+  return first ? [first, ...list.filter((u) => u !== first)] : list;
+}
+
 /** For tests: forget cached answers and limits. */
 export function resetNearbyState(): void {
   venueCache.clear();
   geocodeCache.clear();
   limiter = newLimiter();
+  resetOverpassHealth();
 }
 
 /**
@@ -285,9 +294,9 @@ export function registerDishNearbyRoute(app: FastifyInstance): void {
         if (!ql) return [];
         const turn = limiter.take(request.ip);
         if (!turn.ok) return { retryAfterSeconds: turn.retryAfterSeconds };
-        const elements = await fetchOverpass(ql, {
+        const elements = await fetchOverpassWithFallback(ql, {
           ...upstream,
-          endpoint: env.NEARBY_OVERPASS_URL,
+          endpoints: overpassEndpoints(),
         });
         const found = parseVenues(elements, venueQuery);
         venueCache.set(key, found);

@@ -14,9 +14,12 @@ import {
 import { geocode, resetGeocodeThrottle } from "../src/lib/nearby/nominatim.js";
 import {
   buildOverpassQuery,
+  endpointOrder,
   fetchOverpass,
+  fetchOverpassWithFallback,
   type OverpassElement,
   parseVenues,
+  resetOverpassHealth,
   UpstreamError,
 } from "../src/lib/nearby/overpass.js";
 import {
@@ -133,11 +136,13 @@ describe("overpass", () => {
 
   it("asks for named places and tagged places around the point", () => {
     const ql = buildOverpassQuery(base)!;
-    expect(ql).toContain("[out:json][timeout:15];");
+    expect(ql).toContain("[out:json][timeout:8];");
     expect(ql).toContain("around:10000,29.56,106.55");
     expect(ql).toContain('["name"~"');
     expect(ql).toContain('["cuisine"~"');
-    expect(ql).toContain("out center tags 200;");
+    expect(ql).toContain("out center tags 150;");
+    // Relations are left out: restaurants are mapped as points or buildings.
+    expect(ql).not.toContain("nwr(");
   });
 
   it("asks nothing when there is nothing to match", () => {
@@ -208,6 +213,55 @@ describe("overpass", () => {
       address: "解放碑",
       osmUrl: "https://www.openstreetmap.org/node/1",
     });
+  });
+
+  it("tries the next server when one times out, then remembers it", async () => {
+    resetOverpassHealth();
+    const hosts: string[] = [];
+    const flaky: typeof fetch = (input, init) => {
+      const host = new URL(String(input)).host;
+      hosts.push(host);
+      if (host === "a.test") {
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () =>
+            reject(new Error("aborted")),
+          );
+        });
+      }
+      return Promise.resolve(new Response(JSON.stringify({ elements: [] })));
+    };
+    const endpoints = ["https://a.test/api", "https://b.test/api"];
+    await fetchOverpassWithFallback("x", {
+      userAgent: "t",
+      endpoints,
+      perEndpointTimeoutMs: 1_200,
+      fetchImpl: flaky,
+    });
+    expect(hosts).toEqual(["a.test", "b.test"]);
+    // The slow server now goes to the back of the line.
+    expect(endpointOrder(endpoints)).toEqual([
+      "https://b.test/api",
+      "https://a.test/api",
+    ]);
+  });
+
+  it("reports a timeout when no server answers in time", async () => {
+    resetOverpassHealth();
+    const hang: typeof fetch = (_url, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () =>
+          reject(new Error("aborted")),
+        );
+      });
+    await expect(
+      fetchOverpassWithFallback("x", {
+        userAgent: "t",
+        endpoints: ["https://a.test/api", "https://b.test/api"],
+        perEndpointTimeoutMs: 1_100,
+        budgetMs: 2_500,
+        fetchImpl: hang,
+      }),
+    ).rejects.toMatchObject({ reason: "timeout" });
   });
 
   it("reports a timeout as a timeout", async () => {

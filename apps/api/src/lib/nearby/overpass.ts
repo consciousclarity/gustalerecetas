@@ -56,7 +56,7 @@ export interface VenueQuery {
 /** The Overpass QL for one lookup, or null when there is nothing to ask. */
 export function buildOverpassQuery(
   query: VenueQuery,
-  timeoutSeconds = 15,
+  timeoutSeconds = 8,
 ): string | null {
   const { lat, lng } = query.center;
   const radius = Math.round(query.radiusMeters);
@@ -69,17 +69,17 @@ export function buildOverpassQuery(
 
   const clauses: string[] = [];
   if (query.namePattern) {
-    clauses.push(`nwr(${around})${amenity}["name"~"${query.namePattern}",i];`);
+    clauses.push(`nw(${around})${amenity}["name"~"${query.namePattern}",i];`);
   }
   if (cuisine) {
-    clauses.push(`nwr(${around})${amenity}["cuisine"~"${cuisine}",i];`);
+    clauses.push(`nw(${around})${amenity}["cuisine"~"${cuisine}",i];`);
   }
   if (clauses.length === 0) return null;
 
   return [
     `[out:json][timeout:${timeoutSeconds}];`,
     `(${clauses.join("")});`,
-    "out center tags 200;",
+    "out center tags 150;",
   ].join("");
 }
 
@@ -152,6 +152,84 @@ export async function fetchOverpass(
       "parse",
     );
   }
+}
+
+/**
+ * How long a server that failed is skipped before it is tried first
+ * again. It is still tried last in the meantime, so a lookup never
+ * fails only because every server was once slow.
+ */
+export const ENDPOINT_COOLDOWN_MS = 5 * 60 * 1000;
+
+const downUntil = new Map<string, number>();
+
+/** For tests: forget which servers failed. */
+export function resetOverpassHealth(): void {
+  downUntil.clear();
+}
+
+/** The servers in the order to try them: healthy ones first, in list order. */
+export function endpointOrder(
+  endpoints: readonly string[],
+  now = Date.now(),
+): string[] {
+  const healthy = endpoints.filter((e) => (downUntil.get(e) ?? 0) <= now);
+  const cooling = endpoints.filter((e) => (downUntil.get(e) ?? 0) > now);
+  return [...healthy, ...cooling];
+}
+
+/**
+ * Ask several Overpass servers in turn.
+ *
+ * The public servers are shared and sometimes slow or unreachable from
+ * a given network, and one of them failing should not break the
+ * feature. Each server gets `perEndpointTimeoutMs`; the whole lookup
+ * stops at `budgetMs`, so a reader waits at most that long. A server
+ * that fails is moved to the back of the line for
+ * {@link ENDPOINT_COOLDOWN_MS}.
+ */
+export async function fetchOverpassWithFallback(
+  ql: string,
+  options: Omit<FetchOptions, "endpoint" | "timeoutMs"> & {
+    endpoints: readonly string[];
+    perEndpointTimeoutMs?: number;
+    budgetMs?: number;
+    now?: () => number;
+  },
+): Promise<OverpassElement[]> {
+  const now = options.now ?? Date.now;
+  const perEndpoint = options.perEndpointTimeoutMs ?? 9_000;
+  const deadline = now() + (options.budgetMs ?? 20_000);
+  let lastError: UpstreamError = new UpstreamError(
+    "No Overpass server configured",
+    "network",
+  );
+  let sawTimeout = false;
+
+  for (const endpoint of endpointOrder(options.endpoints, now())) {
+    const remaining = deadline - now();
+    if (remaining < 1_000) break;
+    try {
+      const elements = await fetchOverpass(ql, {
+        ...options,
+        endpoint,
+        timeoutMs: Math.min(perEndpoint, remaining),
+      });
+      downUntil.delete(endpoint);
+      return elements;
+    } catch (err) {
+      lastError =
+        err instanceof UpstreamError
+          ? err
+          : new UpstreamError(String(err), "network");
+      if (lastError.reason === "timeout") sawTimeout = true;
+      downUntil.set(endpoint, now() + ENDPOINT_COOLDOWN_MS);
+    }
+  }
+  if (sawTimeout && lastError.reason !== "timeout") {
+    throw new UpstreamError("No Overpass server answered in time", "timeout");
+  }
+  throw lastError;
 }
 
 function addressOf(tags: Record<string, string>): string | null {
