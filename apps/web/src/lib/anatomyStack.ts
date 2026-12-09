@@ -45,20 +45,33 @@
  * `DishIngredient.category` is a slug from the `ingredient_categories`
  * table (migration 0020). That table holds TWO vocabularies:
  *
- *   - the project's own 54 slugs (`broth`, `stock`, `sauce`, `fat`,
+ *   - the project's own 55 slugs (`broth`, `stock`, `sauce`, `fat`,
  *     `herb`, `allium`, `chili`, `citrus`, `fermented`, `noodle`,
  *     `grain`, `rice`, `bread`, `dough`, `poultry`, `seafood`,
  *     `legume`, `vegetable`, `produce`, `liquid`, `paste`, `dairy`,
  *     `egg`, `meat`, `beef`, `pork`, `fish`, `shrimp`, `shellfish`,
  *     `seed`, `nut`, `salt`, `sugar`, `sweet`, `sweetener`, `oil`,
- *     `pickle`, `spice`, `savoury`, `wrapper`...); and
+ *     `pickle`, `spice`, `savoury`, `vinegar`, `wrapper`...); and
  *   - the 380 FoodOn-derived slugs (`savoury-sauces`, `aromatic-herbs`,
  *     `solanacea`, `whole-eggs`, `marine-fish`...).
  *
  * BOTH are live. The FoodOn slugs are the deep taxonomy and the project
  * slugs are the shallow one, and a dish may carry either. So the mapping
- * below covers every one of the 434 slugs in the table -- all of them,
+ * below covers every one of the 435 slugs in the table -- all of them,
  * and no others.
+ *
+ * THE FIFTY-FIFTH PROJECT SLUG
+ * ---------------------------
+ * The migration's own pre-flight lists 54 project slugs, and the
+ * migration's own comment says the table holds 435 rows of which 380
+ * carry a FoodOn ID. 435 - 380 = 55, so there are FIVE AND FIFTY
+ * project slugs, not fifty-four: `vinegar` is the one the pre-flight
+ * does not list, and it is the one a parser that reads the pre-flight
+ * list misses. (It is a project row with a NULL foodon_id -- the
+ * migration's comment about "the 'vinegar' project row inherits the ID
+ * of the FoodOn class it collided with" refers to an earlier draft.)
+ * It is mapped here, because an unmapped category would put a vinegar
+ * in the ungrouped plate when an acid is plainly a seasoning.
  *
  * Anything not in the mapping is NOT GUESSED AT. It goes to the
  * ungrouped plate. That is the honest answer: "the taxonomy does not
@@ -141,8 +154,13 @@ export interface AnatomyStackIngredient {
  * The `slugs` sets below are the WHOLE of the `ingredient_categories`
  * vocabulary, partitioned across the four layers. A slug appears in
  * exactly one set.
+ *
+ * Exported so the COVERAGE TEST can assert that every category in the
+ * taxonomy is mapped, and to exactly one layer. The test is where the
+ * mapping's completeness is proved; a mapping that quietly loses a
+ * category is otherwise invisible until a dish uses it.
  */
-const LAYERS = [
+export const LAYERS = [
   {
     number: "01",
     title: "Base & Medium",
@@ -266,6 +284,13 @@ const LAYERS = [
       "sweet",
       "sweetener",
       "taste-enhancing-rpc-extracts",
+      // `vinegar` is the 55th project category. The migration's own
+      // pre-flight lists 54 of them, and `vinegar` is the one it does
+      // not -- which is why a parser that reads the pre-flight list
+      // misses it. It IS a project row (a NULL foodon_id), and it
+      // belongs here: an acid is a seasoning, and this layer's own
+      // blurb says "the heat, the acid, the salt".
+      "vinegar",
     ]),
   },
   {
