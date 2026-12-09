@@ -224,6 +224,40 @@ fd63fe340ae82853bad96f60f34197df2aac555b5f0409dbeaefd66ea1d3f6cf  sources +0
 # before and after. Every existing table was unchanged.
 6e91f0b96fdd667eea281928a9a2c766571b1bb11ae7ce3b6dd9b4ad8fb97821  dish_practice_notes +0
 
+# The GUS-245 duplicate-merge migration --
+# `db/migrations/gus-245-dish-duplicate-merges.sql`.
+#
+# It merges THREE PAIRS of catalogue slugs that are the same dish under
+# two names, into ONE surviving record each:
+#
+#   shakshouka   -> shakshuka    (the English spelling and the Maghrebi one)
+#   manti-food   -> manti        (a name collision in the legacy import)
+#   menemen-food -> menemen      (a name collision in the legacy import)
+#
+# The loser's material moves to the survivor and the retired row is
+# ARCHIVED, not deleted -- so the deltas are mostly negative, and the
+# only positive one is the five new description sentences the loser's
+# short description contributes to the survivor's.
+#
+# A dish has at most ONE cuisine and ONE family, so where the survivor
+# already has one, the loser's row is DROPPED rather than merged: three
+# cuisine rows and three family rows go. The loser's wrong origin
+# attribution is dropped with them, because merging it would put a
+# false origin on a dish that has a correct one.
+#
+# The counts were MEASURED, not guessed: the migration was rehearsed on
+# a disposable COPY of live on the dedicated test Postgres, with zero
+# touches to live. Two runs -- the apply and its idempotence re-run --
+# both reported 9 merge proofs passing and no table count changing on
+# the second run.
+a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282  claim_citations -1
+a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282  description_sentences +5
+a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282  dish_dish_cuisines -3
+a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282  dish_dish_families -3
+a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282  dish_place_associations -4
+a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282  pool_a_review_samples -1
+a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282  statements -1
+
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
 # This bundle is NOT published to live. It is bound here because the
