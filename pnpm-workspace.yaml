@@ -84,6 +84,49 @@ overrides:
   # images with HTTP 200.
   "query-string>decode-uri-component": 0.5.1
 
+  # cluster 4 — css-what (2026-12-10)
+  #
+  # GHSA-4x64-245j-54h4 — MODERATE — css-what accepts raw CSS rule
+  # delimiters in selector names, and stringify() drops escapes it
+  # needs, so untrusted selectors placed into a stylesheet can alter
+  # rules outside their scope. Affects 3.0.0-8.0.0; fixed in 8.1.0.
+  # Two DoS advisories published the same day (GHSA-2xp8-p559-r942,
+  # GHSA-9j36-46c5-8qff, deeply nested selectors) are fixed there too.
+  #
+  # The only path is astro -> svgo@4.1.0 -> css-what@^7 (and through
+  # svgo's css-select@6). svgo 4.1.0 is the newest release and pins
+  # ^7, so Dependabot cannot move it. Exposure here is build-time only:
+  # svgo optimises our own SVGs, never a reader's selectors.
+  #
+  # VERIFIED with this override: svgo's inlineStyles and minifyStyles
+  # plugins (the ones that parse selectors) give the same output on a
+  # test SVG, and the web build passes.
+  #
+  # REMOVE when svgo releases a version that depends on css-what ^8.1.
+  css-what: ^8.1.0
+
+  # cluster 5 — transitive patch releases inside their parents' ranges
+  # (2026-12-10). Each parent already allows the fixed version; the
+  # lockfile had simply not moved.
+  #   GHSA-7cfw-w2rf-f3jc (moderate), GHSA-474x-hrwr-fgx4 (low):
+  #     fast-xml-parser <=5.12.0 — quadratic-time XML parsing.
+  #     minio@8.0.7 declares ^5.3.4; 5.12.1 is the fix.
+  "minio>fast-xml-parser": ^5.12.1
+  #   GHSA-jggr-w7fw-pc2j (moderate): fast-copy 3.0.x — stack exhaustion
+  #     on deeply nested values. pino-pretty@11 declares ^3.0.2; 3.1.0
+  #     is the fix.
+  "pino-pretty>fast-copy": ^3.1.0
+  #   GHSA-67mh-4wv8-2f99 (moderate): esbuild <=0.24.2 — its DEV SERVER
+  #     answers requests from any website. Reached only through
+  #     drizzle-kit (the migration CLI, a devDependency here and a
+  #     dependency of better-auth) -> @esbuild-kit/esm-loader ->
+  #     @esbuild-kit/core-utils, which pins esbuild ~0.18. Nothing here
+  #     runs esbuild's dev server. drizzle-kit 0.31.11 is the newest
+  #     stable release. core-utils only calls esbuild's transform API,
+  #     which 0.25 keeps; VERIFIED: `drizzle-kit --version` and
+  #     `drizzle-kit check` run with this override.
+  "@esbuild-kit/core-utils>esbuild": ^0.25.0
+
 # CVE-2026-112366 (GHSA-fc5q-39xc-vjpf) -- picomatch ReDoS.
 #
 # WHY THIS ONE ADVISORY IS EXCLUDED, and only this one:
@@ -106,6 +149,28 @@ overrides:
 #
 # REMOVE THIS BLOCK AS SOON AS picomatch@4.0.8 IS PUBLISHED, then run
 # `pnpm audit --audit-level=high` and confirm it is clean.
+#
+# stream-json (2026-12-10) -- GHSA-528h-pc64-c93x, GHSA-hqr4-qq8f-hg3x,
+# GHSA-mjw6-4jj6-33hc (moderate: O(depth^2) filters, JSONC re-scan,
+# prototype pollution in Assembler).
+#
+# WHY EXCLUDED, and not overridden:
+# 1. THE FIX IS A MAJOR THAT BREAKS minio. Every fix is in stream-json
+#    3.x; minio@8.0.7 (newest) declares ^1.8.0 and imports
+#    'stream-json/jsonl/Parser.js'. In 3.x that file is
+#    'jsonl/parser.js' (lower case) under an ESM-only package, so an
+#    override would break the import.
+# 2. THE CODE IS UNREACHABLE HERE. minio uses stream-json only in
+#    notification.mjs (listenBucketNotification / NotificationPoller),
+#    to read bucket-event streams. Nothing in apps/ or packages/ calls
+#    minio's notification API (grep: no listenBucketNotification,
+#    NotificationPoller or NotificationConfig).
+# 3. They are moderate, below the CI audit gate (--audit-level=high).
+#
+# REMOVE when minio releases a version on stream-json >=3.6.
 auditConfig:
   ignoreGhsas:
     - GHSA-fc5q-39xc-vjpf
+    - GHSA-528h-pc64-c93x
+    - GHSA-hqr4-qq8f-hg3x
+    - GHSA-mjw6-4jj6-33hc
