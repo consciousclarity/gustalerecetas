@@ -13,6 +13,7 @@ import {
 } from "../../lib/annotationEditor";
 import {
   type AdminIllustrationsResponse,
+  ApiError,
   type ApprovedIllustration,
   approveAdminIllustration,
   generateAdminIllustration,
@@ -24,6 +25,29 @@ import {
   saveAdminIllustrationAnnotations,
 } from "../../lib/api";
 import { computeImageBox } from "../../lib/fieldGuide";
+
+/**
+ * THE MESSAGE THE EDITOR SHOWS WHEN A GENERATION FAILS.
+ *
+ * The API's error body carries a MESSAGE that says what to do next --
+ * for a brief whose prompt is over MiniMax's 1500-character limit it
+ * says how many characters the prompt is and what the maximum is. The
+ * client library's own message is only "POST ... failed (400)", which
+ * tells the editor nothing.
+ *
+ * So the body's message is preferred, and the client's is the
+ * fallback. This is the same pattern `EditDishForm` and `PlaceDishes`
+ * already use.
+ */
+function editorErrorMessage(err: unknown): string {
+  if (err instanceof ApiError) {
+    const body = err.body as { message?: string; error?: string } | null;
+    if (body?.message) return body.message;
+    return `The illustration service refused the request (${err.status}).`;
+  }
+  if (err instanceof Error) return err.message;
+  return String(err);
+}
 
 /**
  * AdminIllustrationEditor — the AI ILLUSTRATION panel for a dish.
@@ -241,7 +265,7 @@ export function AdminIllustrationEditor({ slug }: Props) {
       }
       await load();
     } catch (err) {
-      say(err instanceof Error ? err.message : String(err), "error");
+      say(editorErrorMessage(err), "error");
     } finally {
       setBusy(false);
     }

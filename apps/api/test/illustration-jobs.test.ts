@@ -47,6 +47,7 @@ import {
   rollbackIllustration,
   saveAnnotations,
 } from "../src/lib/illustration-jobs.js";
+import { PROMPT_MAX_CHARS } from "../src/lib/illustration-prompt.js";
 import { buildServer } from "../src/server.js";
 
 /**
@@ -1371,5 +1372,152 @@ describe("the illustration job service", () => {
         altText: "x",
       }),
     ).rejects.toThrow(/no generated asset/i);
+  });
+
+  // ── 9. THE LENGTH GUARD ──────────────────────────────────────────────
+  //
+  // MiniMax `image-01` refuses a prompt of 1500 characters or more with
+  // `invalid params, prompt length must be less than 1500` (status 2013).
+  // Before this guard existed, that refusal arrived as a PROVIDER ERROR
+  // after the job row had been claimed and the attempt counter had been
+  // incremented -- so every too-long brief left a failed row behind for
+  // an editor to triage, and the failure looked like a fault at MiniMax
+  // rather than a fault in the brief.
+  //
+  // The guard refuses it LOCALLY, and the refusal must be COMPLETE:
+  //
+  //   1. ZERO provider calls. Nothing is charged.
+  //   2. ZERO job rows. Nothing is left behind to triage.
+  //   3. A 400 with a code the editor can branch on.
+  //   4. A message that says how long the prompt is and what the limit
+  //      is, so the editor knows what to shorten.
+  it("REFUSES an over-limit brief WITHOUT calling the provider", async () => {
+    const dish = await makeDish("Over Limit");
+    const provider = mockProvider();
+
+    // A brief whose prompt is over the limit. The preparation field is
+    // long enough to push it past 1500 characters, and the brief is
+    // otherwise an ordinary one.
+    const tooLong = {
+      ...BRIEF,
+      preparation: "Laksa Lemak ".repeat(200),
+    };
+
+    await expect(
+      generateIllustration({
+        dishId: dish.id,
+        dishSlug: dish.slug,
+        preparationKey: "default",
+        brief: tooLong,
+        userId: ADMIN.id,
+        apiKey: "test-key",
+        fetchImpl: provider.fetchImpl,
+        liveGenerationAllowed: true,
+        storage: memoryStorage,
+      }),
+    ).rejects.toThrow();
+
+    // THE POINT: not one call was made.
+    expect(provider.calls()).toBe(0);
+  });
+
+  it("REFUSES an over-limit brief WITHOUT creating a job row", async () => {
+    const dish = await makeDish("Over Limit No Row");
+    const provider = mockProvider();
+
+    const tooLong = {
+      ...BRIEF,
+      preparation: "Laksa Lemak ".repeat(200),
+    };
+
+    await expect(
+      generateIllustration({
+        dishId: dish.id,
+        dishSlug: dish.slug,
+        preparationKey: "default",
+        brief: tooLong,
+        userId: ADMIN.id,
+        apiKey: "test-key",
+        fetchImpl: provider.fetchImpl,
+        liveGenerationAllowed: true,
+        storage: memoryStorage,
+      }),
+    ).rejects.toThrow();
+
+    // THE POINT: not one row was written. A failed row would be a
+    // ledger entry for a brief that can never be generated, and an
+    // editor would have to clear it by hand.
+    const rows = await db
+      .select()
+      .from(anatomyIllustrationJobs)
+      .where(eq(anatomyIllustrationJobs.dishId, dish.id));
+    expect(rows).toHaveLength(0);
+  });
+
+  it("refuses with a 400, a code, and the length -- so the editor can act", async () => {
+    const dish = await makeDish("Over Limit Message");
+    const provider = mockProvider();
+
+    const tooLong = {
+      ...BRIEF,
+      preparation: "Laksa Lemak ".repeat(200),
+    };
+
+    let caught: unknown;
+    try {
+      await generateIllustration({
+        dishId: dish.id,
+        dishSlug: dish.slug,
+        preparationKey: "default",
+        brief: tooLong,
+        userId: ADMIN.id,
+        apiKey: "test-key",
+        fetchImpl: provider.fetchImpl,
+        liveGenerationAllowed: true,
+        storage: memoryStorage,
+      });
+    } catch (err) {
+      caught = err;
+    }
+
+    expect(caught).toBeDefined();
+    const error = caught as {
+      statusCode?: number;
+      code?: string;
+      message?: string;
+      details?: { promptLength?: number; maxChars?: number };
+    };
+    expect(error.statusCode).toBe(400);
+    expect(error.code).toBe("prompt_too_long");
+    // The message must carry the numbers, so the editor does not have to
+    // count characters by hand.
+    expect(error.message).toMatch(/\d+ characters/);
+    expect(error.details?.maxChars).toBe(PROMPT_MAX_CHARS);
+    expect(error.details?.promptLength).toBeGreaterThan(PROMPT_MAX_CHARS);
+  });
+
+  it("still generates a brief that IS within the limit", async () => {
+    // The other half of the contract: the guard must not refuse work
+    // that MiniMax would accept. If it did, the pipeline would be
+    // broken in the other direction.
+    const dish = await makeDish("Within Limit");
+    const provider = mockProvider();
+
+    const result = await generateIllustration({
+      dishId: dish.id,
+      dishSlug: dish.slug,
+      preparationKey: "default",
+      brief: BRIEF,
+      userId: ADMIN.id,
+      apiKey: "test-key",
+      fetchImpl: provider.fetchImpl,
+      liveGenerationAllowed: true,
+      storage: memoryStorage,
+    });
+
+    expect(result.generated).toBe(true);
+    expect(provider.calls()).toBe(1);
+    cleanupJobIds.push(result.job.id);
+    if (result.job.assetMediaId) cleanupMediaIds.push(result.job.assetMediaId);
   });
 });

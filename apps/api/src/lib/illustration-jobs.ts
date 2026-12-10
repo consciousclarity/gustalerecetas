@@ -56,6 +56,8 @@ import {
   hashBrief,
   hashPrompt,
   type IllustrationBrief,
+  isPromptWithinBudget,
+  PROMPT_MAX_CHARS,
 } from "./illustration-prompt.js";
 import {
   deriveIllustrationVariants,
@@ -383,6 +385,38 @@ export async function generateIllustration(
   const briefRevisionHash = await hashBrief(brief as IllustrationBrief);
   const prompt = buildEditorialPrompt(brief as IllustrationBrief);
   const promptRevision = await hashPrompt(prompt);
+
+  // ── THE LENGTH GATE, BEFORE ANY ROW IS WRITTEN ──────────────────────
+  //
+  // This sits HERE, and not in the provider adapter alone, because the
+  // order of operations in this function is the contract:
+  //
+  //   1. HASH the brief.
+  //   2. LOOK for an existing job with that hash.
+  //   3. If there is one AND it succeeded, RETURN IT. No provider call.
+  //   4. If there is one AND it failed, RETRY it.
+  //   5. If there is none, CREATE the row.
+  //   6. CALL the provider.
+  //
+  // A prompt MiniMax would refuse is not a provider failure -- it is a
+  // brief that cannot be generated at all. So it is refused HERE, before
+  // step 2, which means before the CLAIM:
+  //
+  //   - NO job row is created,
+  //   - NO attempt counter is incremented,
+  //   - NO failed row is left behind for an editor to triage,
+  //   - and NO provider call is made, so nothing is charged.
+  //
+  // The adapter enforces the same limit again, as the last gate before
+  // the network. Two gates, one shared constant, so neither can drift.
+  if (!isPromptWithinBudget(prompt)) {
+    throw httpError(
+      400,
+      "prompt_too_long",
+      `The prompt for this brief is ${prompt.length} characters and MiniMax accepts at most ${PROMPT_MAX_CHARS}. Nothing was requested, nothing was charged and no job was created. Shorten the brief and try again.`,
+      { promptLength: prompt.length, maxChars: PROMPT_MAX_CHARS },
+    );
+  }
 
   // `let`, because a job that was `generating` when we looked is
   // re-read below once the other call settles.

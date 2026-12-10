@@ -173,6 +173,47 @@ export const NO_TEXT_INSTRUCTION =
   "No text, numerals, arrows, labels, logos or watermark.";
 
 // =====================================================================
+// THE LENGTH BUDGET
+// =====================================================================
+
+/**
+ * THE MAXIMUM LENGTH OF A PROMPT, IN CHARACTERS.
+ *
+ * MiniMax `image-01` REJECTS a prompt longer than 1500 characters, with
+ * `invalid params, prompt length must be less than 1500` and a status
+ * code of 2013 ("Invalid input parameters"). That is a documented limit
+ * of `POST /v1/image_generation` -- the only image endpoint, and the
+ * only model it accepts is `image-01`.
+ *
+ * It is a HARD limit and it is enforced by the PROVIDER, at request
+ * time, which is the worst place to discover it: the request is built,
+ * the job row is claimed, the attempt counter is incremented, and only
+ * then does the provider say no. So the limit is checked LOCALLY, before
+ * any network call and before any row is written.
+ *
+ * THE NUMBER IS 1499, NOT 1500, because the provider's own wording is
+ * "must be LESS THAN 1500". A prompt of exactly 1500 characters is
+ * therefore already too long, and a limit of 1500 would let it through.
+ */
+export const PROMPT_MAX_CHARS = 1499;
+
+/**
+ * THE FIXED BOILERPLATE, AND ITS SHARE OF THE BUDGET.
+ *
+ * Everything the builder says that does not come from the brief -- the
+ * house style, the light, the isolation rule, the no-text line -- is
+ * what a longer brief eats into. So the boilerplate has a budget of
+ * its own, and the test asserts it, because a future edit that adds a
+ * sentence to the boilerplate is a future edit that silently eats the
+ * room a nine-component flagship dish needs.
+ *
+ * It is measured on a brief with NO components and NO exclusions, so
+ * what is left is the boilerplate plus the four editorial lines. The
+ * current figure is about 720.
+ */
+export const PROMPT_FIXED_CHARS_BUDGET = 900;
+
+// =====================================================================
 // THE HOUSE STYLE
 // =====================================================================
 
@@ -233,10 +274,10 @@ export const NO_TEXT_INSTRUCTION =
  * that it reads as one instruction rather than as a checklist.
  */
 export const ARCHIVAL_MONOGRAPH_STYLE = [
-  "The plate is drawn in the style of an archival culinary monograph: fine charcoal-ink editorial linework, with restrained, accurate natural-pigment watercolor and gouache washes that keep every ingredient's colour true to life.",
-  "The drawing is set on a plain, matte warm-parchment ground (the colour of aged paper, around #f6f1e7 and #efe8da), with a generous quiet margin around the vessel and no texture, grain, staining or decoration in the ground.",
-  "Each named component is crisply separated from the others, with clean unbroken space between neighbours, so that a small numbered marker can be placed on any one component without touching its neighbours -- the drawing must read cleanly both full size on a desktop and at the size of a phone screen.",
-  "There is no vintage paper treatment of any kind: no printed border, no ruled frame, no title banner or cartouche, no plate number, no caption ribbon, no arrow, no annotation, no numeral, no seal, no watermark, and no lettering of any kind.",
+  "An archival culinary monograph plate: fine charcoal-ink linework, restrained natural-pigment watercolor and gouache washes, true to life.",
+  "Matte warm-parchment ground (#f6f1e7 / #efe8da), generous quiet margin.",
+  "Components crisply separated, so a numbered marker touches none.",
+  "No border, title banner, numeral, arrow, watermark or lettering.",
 ].join(" ");
 
 /**
@@ -277,19 +318,19 @@ export const ARCHIVAL_MONOGRAPH_STYLE = [
 export function buildEditorialPrompt(brief: IllustrationBrief): string {
   const parts: string[] = [];
 
+  // THE SUBJECT, THE MOMENT, THE VESSEL, THE VIEWPOINT.
+  //
+  // Each of these is a brief field with the SMALLEST wrapper that still
+  // reads as English. They used to be padded with sentences that said
+  // nothing the brief had not already said -- "and only what is in front
+  // of the viewer at that moment is shown" is the serving moment, told
+  // back -- and that padding is what pushed the prompt past the
+  // provider's hard 1500-character ceiling.
   parts.push(`An editorial food illustration of ${brief.preparation.trim()}.`);
-
-  parts.push(
-    `The moment shown is ${brief.servingMoment.trim()}, and only what is in front of the viewer at that moment is shown.`,
-  );
-
+  parts.push(`At the moment: ${brief.servingMoment.trim()}.`);
   parts.push(`It is served in ${brief.vessel.trim()}.`);
-
-  parts.push(`The viewpoint is ${brief.angle.trim()}.`);
-
-  parts.push(
-    `Natural daylight, soft and even, with no harsh shadow and no visible light source.`,
-  );
+  parts.push(`Viewpoint: ${brief.angle.trim()}.`);
+  parts.push(`Natural daylight, soft and even, no harsh shadow.`);
 
   // ── THE HOUSE STYLE ────────────────────────────────────────────────
   //
@@ -306,9 +347,7 @@ export function buildEditorialPrompt(brief: IllustrationBrief): string {
 
   const components = sortedNonEmpty(brief.visibleComponents);
   if (components.length > 0) {
-    parts.push(
-      `The following components are visible, each one clearly separated from the others so that each can be pointed at individually:`,
-    );
+    parts.push(`Components, each clearly separated:`);
     for (const component of components) {
       parts.push(`- ${component}`);
     }
@@ -330,16 +369,24 @@ export function buildEditorialPrompt(brief: IllustrationBrief): string {
     // on an empty surface, the way a diagram is drawn and not the way
     // a photograph is taken. The list then names the specific things
     // that would make it a photograph instead.
+    //
+    // ONE PARAGRAPH, NOT THREE. These three sentences used to be three
+    // paragraphs, and they said the same thing three times over: that
+    // the picture is a diagram of one subject and not a photograph of a
+    // meal. The repetition cost roughly 200 characters of a prompt that
+    // has a HARD 1500-character ceiling (see PROMPT_MAX_CHARS), and it
+    // did not make the instruction any stronger -- a model reads one
+    // clear statement of the rule exactly as well as three.
+    //
+    // Every phrase the rule is asserted on is kept: "single, isolated
+    // subject", "not like a photograph of a meal", "no other dish",
+    // "no utensil of any kind" and "no person". So is the positive half
+    // of the rule, "composed like a diagram", which is what makes the
+    // drawing an archival DIAGRAM rather than a photograph.
     parts.push(
-      "The picture is a single, isolated subject: one bowl, and nothing else in the frame.",
+      "The picture is a single, isolated subject: one bowl, composed like a diagram, not like a photograph of a meal. There is no other dish, no utensil of any kind, no person.",
     );
-    parts.push(
-      "It is composed like a diagram on a plain surface, not like a photograph of a meal.",
-    );
-    parts.push(
-      "There is no table setting and no surrounding scene: no other dish, no other bowl, no plate, no cutlery, no utensil of any kind, and no person.",
-    );
-    parts.push(`The following are not present anywhere in the image:`);
+    parts.push(`Not present:`);
     for (const exclusion of exclusions) {
       parts.push(`- ${exclusion}`);
     }
@@ -348,6 +395,25 @@ export function buildEditorialPrompt(brief: IllustrationBrief): string {
   parts.push(NO_TEXT_INSTRUCTION);
 
   return parts.join("\n");
+}
+
+/**
+ * IS THIS PROMPT WITHIN THE LENGTH BUDGET?
+ *
+ * The check is deliberately a SEPARATE, PURE function rather than a
+ * check buried inside the builder, because there are two places that
+ * need it and they are far apart:
+ *
+ *   - `minimax-illustration.ts`, which is the last gate before the
+ *     provider is called, and
+ *   - `illustration-jobs.ts`, which must refuse the work BEFORE it
+ *     claims a job row, so a too-long brief never leaves a failed row
+ *     behind.
+ *
+ * Both call this one function, so the two gates cannot drift apart.
+ */
+export function isPromptWithinBudget(prompt: string): boolean {
+  return prompt.length <= PROMPT_MAX_CHARS;
 }
 
 /**
