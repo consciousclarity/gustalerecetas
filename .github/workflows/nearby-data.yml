@@ -96,7 +96,7 @@ jobs:
     outputs:
       shards: ${{ steps.plan.outputs.shards }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: List and split the regions
         id: plan
@@ -225,7 +225,7 @@ jobs:
           done < shard-regions.txt
           du -sh filtered
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: filtered-shard-${{ matrix.shard }}
           path: filtered/
@@ -246,7 +246,7 @@ jobs:
       release: ${{ steps.check.outputs.release }}
       full: ${{ steps.check.outputs.full }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check disk space
         # The largest single region is about 7 GB (Africa), plus the filtered
@@ -297,7 +297,7 @@ jobs:
         run: python3 scripts/nearby/test_build_eateries.py
 
       - name: Collect the filtered shards
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: filtered-shard-*
           path: filtered
@@ -341,7 +341,7 @@ jobs:
             echo "- whole world: $full"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: nearby-data
           path: out/
@@ -363,7 +363,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: nearby-data
           path: out
@@ -391,7 +391,7 @@ jobs:
             [ "$free_kb" -gt 3145728 ] || { echo "less than 3 GB free; not deploying"; exit 1; }
 
       - name: Copy to the server
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@v1
         with:
           host: ${{ secrets.HOSTINGER_HOST }}
           username: ${{ secrets.HOSTINGER_USER }}
