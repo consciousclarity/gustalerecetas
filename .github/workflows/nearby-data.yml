@@ -104,7 +104,10 @@ jobs:
           REGIONS: ${{ inputs.regions }}
         run: |
           set -euo pipefail
-          curl -fsSL --retry 3 -A "$USER_AGENT" \
+          # --retry alone does not retry a refused or failed connection;
+          # run 48573557009 died on one ("Failed to connect to
+          # download.geofabrik.de"). --retry-all-errors does.
+          curl -fsSL --retry 6 --retry-delay 20 --retry-all-errors -A "$USER_AGENT" \
             https://download.geofabrik.de/index-v1-nogeom.json -o geofabrik-index.json
           python3 scripts/nearby/geofabrik_regions.py geofabrik-index.json > regions-all.txt
           if [ -n "${REGIONS// /}" ]; then
@@ -118,8 +121,10 @@ jobs:
           fi
           # Each region's size, from a HEAD request, to balance the shards.
           while read -r id url; do
-            size=$(curl -fsSIL -m 30 -A "$USER_AGENT" "$url" \
-              | tr -d '\r' | awk 'tolower($1)=="content-length:" {n=$2} END {print n+0}')
+            size=$(curl -fsSIL -m 30 --retry 3 --retry-delay 5 --retry-all-errors -A "$USER_AGENT" "$url" \
+              | tr -d '\r' | awk 'tolower($1)=="content-length:" {n=$2} END {print n+0}' || true)
+            # A size that cannot be read only makes the shards less even;
+            # it is not a reason to stop.
             echo "$id $url ${size:-0}"
           done < regions.txt > regions-sized.txt
           shards=$(python3 scripts/nearby/shard_regions.py "$SHARDS" < regions-sized.txt)
@@ -204,7 +209,7 @@ jobs:
             # directory, so the file name uses "_" instead.
             file="filtered/${id//\//_}.osm.pbf"
             echo "::group::[$n/$total] $id"
-            curl -fL --retry 4 --retry-delay 20 -sS -A "$USER_AGENT" -o region.osm.pbf "$url"
+            curl -fL --retry 6 --retry-delay 30 --retry-all-errors -sS -A "$USER_AGENT" -o region.osm.pbf "$url"
             ls -l region.osm.pbf
             # nw/: nodes and ways. tags-filter also keeps the nodes a
             # matching way is drawn with, so the builder can place it.
