@@ -2,10 +2,22 @@
 
 The **Nearby places data** workflow (`.github/workflows/nearby-data.yml`)
 builds the local copy of OpenStreetMap's eating places that
-"Find it near you" reads. By default its build job runs on a
-GitHub-hosted machine, which must finish within about six hours. This
-document describes the **optional** alternative: a dedicated
+"Find it near you" reads. By default it runs on GitHub-hosted machines.
+This document describes the **optional** alternative: a dedicated
 self-hosted runner, chosen per run with the workflow's `runner` input.
+
+> **You probably do not need one.** The time limit was hit because
+> Geofabrik serves each download at about 1-2 MB/s, so one machine
+> needs ~12 hours for the ~85 GB world (run 48454008900: 62 of 151
+> regions in 5.5 hours). The workflow now downloads in parallel shards
+> on ten GitHub-hosted machines, which should take one to two hours.
+> A self-hosted runner does **not** download faster — Geofabrik's speed
+> per download is the limit — and one runner works through the shards
+> one after another (~12 hours, within its 24-hour limit per shard).
+> Use it only if GitHub-hosted runs are not possible.
+>
+> GitHub Codespaces are not suitable either: a codespace stops after at
+> most four hours without user input, whatever is running inside it.
 
 > **Status:** the workflow supports a self-hosted runner. No runner is
 > registered by this repository; registering one is a manual step for
@@ -19,10 +31,11 @@ self-hosted runner, chosen per run with the workflow's `runner` input.
 
 ## What the runner does, and what it does not
 
-- It runs **only** the workflow's *build* job: download Geofabrik
+- It runs **only** the workflow's *filter* jobs (download Geofabrik
   extracts one region at a time, filter them with `osmium tags-filter`,
-  build `eateries.bin` + `index.json`, and upload them as a workflow
-  artifact.
+  upload the filtered shard) and its *build* job (join the shards, build
+  `eateries.bin` + `index.json`, upload them as a workflow artifact).
+  The small *plan* job always runs on GitHub-hosted machines.
 - It **never** receives the server's SSH secrets. The *deploy* job, the
   only job that uses `HOSTINGER_*` secrets, always runs on a
   GitHub-hosted machine and copies the artifact to the server from
@@ -40,7 +53,7 @@ self-hosted runner, chosen per run with the workflow's `runner` input.
 | **OS / architecture** | Linux, x86-64. An Ubuntu 22.04/24.04 VM, or a dedicated Ubuntu distro under WSL2, both work. |
 | **Disk** | **At least 25 GB free** in the runner's work directory. The job refuses to start below 20 GB. Peak use: the largest single region (Africa, about 7 GB) + the filtered regions so far (a few GB) + the output (about 1 GB). The job deletes all of it at the end. |
 | **Memory** | 8 GB or more. The builder holds every place in memory before writing (several million rows). |
-| **Time** | The job's limit on a self-hosted runner is 24 hours. A whole-world build should take a few hours, mostly downloading. |
+| **Time** | Each filter shard may take up to 24 hours on a self-hosted runner. With one runner the ten shards run one after another: expect ~12 hours for the world, mostly downloading. |
 | **Software** | `osmium` (package `osmium-tool`), `python3` with `venv` (package `python3-venv`), `curl`, `tar`, `sha256sum` (coreutils). The job checks for each and stops with a clear error if one is missing. It installs the Python `osmium` package itself, into a temporary virtual environment. |
 | **Network (outbound HTTPS)** | `download.geofabrik.de` (about 85 GB per whole-world build, one region at a time); `pypi.org` and `files.pythonhosted.org` (the Python `osmium` package); GitHub: `github.com`, `api.github.com`, `*.actions.githubusercontent.com`, `codeload.github.com`, `results-receiver.actions.githubusercontent.com`, `*.blob.core.windows.net` (artifacts and logs). See GitHub's list of runner communication requirements for the current set. No inbound ports are needed. |
 

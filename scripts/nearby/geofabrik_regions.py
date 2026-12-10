@@ -28,6 +28,11 @@ SKIP = {
     "alps",
     "britain-and-ireland",
     "dach",
+    # Great Britain is inside "united-kingdom"; South-East Asia ("sea")
+    # is the sum of countries Asia also lists one by one. Both were
+    # downloaded twice in run 48454008900 (1.8 GB and 3.7 GB).
+    "great-britain",
+    "sea",
     "us-midwest",
     "us-northeast",
     "us-pacific",

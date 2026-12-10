@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import build_eateries  # noqa: E402
 import geofabrik_regions  # noqa: E402
+import shard_regions  # noqa: E402
 
 OSM_XML = """<?xml version='1.0' encoding='UTF-8'?>
 <osm version="0.6" generator="test">
@@ -141,14 +142,43 @@ class RegionsTest(unittest.TestCase):
                 self.feature("us-west", "north-america"),
                 self.feature("canada", "north-america"),
                 self.feature("california", "us"),
+                self.feature("sea", "asia"),
+                self.feature("great-britain", "europe"),
+                self.feature("united-kingdom", "europe"),
             ]
         }
         ids = [rid for rid, _ in geofabrik_regions.regions(index)]
         self.assertIn("germany", ids)
         self.assertIn("california", ids)
         self.assertIn("africa", ids)
-        for gone in ("europe", "asia", "north-america", "us", "dach", "us-west"):
+        self.assertIn("united-kingdom", ids)
+        for gone in (
+            "europe", "asia", "north-america", "us", "dach", "us-west",
+            "sea", "great-britain",
+        ):
             self.assertNotIn(gone, ids)
+
+
+class ShardTest(unittest.TestCase):
+    def test_balances_by_size_and_keeps_every_region(self):
+        lines = [
+            "africa https://x/africa.osm.pbf 8000",
+            "france https://x/france.osm.pbf 5000",
+            "japan https://x/japan.osm.pbf 2600",
+            "india https://x/india.osm.pbf 1700",
+            "monaco https://x/monaco.osm.pbf 1",
+        ]
+        shards = shard_regions.shard(lines, 2)
+        self.assertEqual(len(shards), 2)
+        regions = [r.split()[0] for s in shards for r in s["regions"].splitlines()]
+        self.assertEqual(sorted(regions), ["africa", "france", "india", "japan", "monaco"])
+        # Africa alone (8000) vs. the rest (9301): no shard holds both big ones.
+        self.assertEqual(shards[0]["regions"].splitlines()[0].split()[0], "africa")
+        self.assertEqual(sorted(s["bytes"] for s in shards), [8001, 9300])
+
+    def test_never_more_shards_than_regions(self):
+        shards = shard_regions.shard(["monaco https://x/m.osm.pbf 1"], 10)
+        self.assertEqual(len(shards), 1)
 
 
 if __name__ == "__main__":
