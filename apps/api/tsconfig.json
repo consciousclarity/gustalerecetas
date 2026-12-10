@@ -7,8 +7,7 @@
     "paths": {
       "@gustale/db": ["../../packages/db/src/index.ts"],
       "@gustale/db/*": ["../../packages/db/src/*"]
-    },
-    "baseUrl": "."
+    }
   },
   "include": ["src/**/*.ts"]
 }
