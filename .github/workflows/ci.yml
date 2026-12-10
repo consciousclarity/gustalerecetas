@@ -241,7 +241,7 @@ jobs:
       # none of those cannot change the served site bytes.
       needs_web_image: ${{ steps.classify.outputs.needs_web_image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Full history: the classification needs the merge base, not
           # just the tip.
@@ -271,12 +271,12 @@ jobs:
       # installing anything. So `pnpm/action-setup` has to come first,
       # exactly as it does in every other job here.
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           run_install: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # PINNED, for the same reason the other jobs pin it: Astro 7
           # refuses to build on a Node below 22.23.4.
@@ -577,15 +577,15 @@ jobs:
     # It costs about a minute.
     if: needs.changes.outputs.docs_only != 'true' && !github.event.pull_request.draft
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           run_install: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # PINNED, not floating. Astro 7.4.2 requires node >=22.23.4
           # and refuses to build otherwise:
@@ -1430,15 +1430,15 @@ jobs:
           --tmpfs /var/lib/postgresql/data:rw,size=2g
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           run_install: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22.23.4"
           cache: pnpm
@@ -3215,15 +3215,15 @@ jobs:
     # job having run on the merge.
     if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'push'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           run_install: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # PINNED, for the same reason as the lint job: Astro 7.4.2
           # requires node >=22.23.4 and refuses to build otherwise.
@@ -3281,7 +3281,7 @@ jobs:
       # the report is what tells you WHICH element broke.
       - name: Upload the axe report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: axe-report
           path: /tmp/axe-gate
@@ -3321,25 +3321,25 @@ jobs:
     # image the push was going to build anyway.
     if: needs.changes.outputs.docs_only != 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.changes.outputs.needs_api_image == 'true')
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           run_install: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22.23.4"
 
 
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -3352,7 +3352,7 @@ jobs:
       # live API at all, so gating the build on its reachability only added
       # flaky failures that skipped deploy. Removed.
       - name: Build and push API image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/api/Dockerfile
@@ -3431,20 +3431,20 @@ jobs:
           - domain: geo
             image:  geo
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           run_install: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22.23.4"
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       # The build date -- the commit date of the commit being built.
       #
@@ -3461,14 +3461,14 @@ jobs:
         run: echo "date=$(git log -1 --date=short --format=%cd "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push ${{ matrix.image }} variant
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/web/Dockerfile
@@ -4720,7 +4720,7 @@ jobs:
     # the work jobs did; on a push, do not run.
     if: always() && github.event_name == 'pull_request'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Judge the CI result
         env:
