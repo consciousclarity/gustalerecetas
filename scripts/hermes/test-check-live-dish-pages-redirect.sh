@@ -140,7 +140,13 @@ export DISH_PAGE_BUDGET=60
 # stable across reruns.
 echo "=== the check against a server with one healthy redirect ==="
 OUT=$(bash "$SCRIPT_UNDER_TEST" "0a1b2c3d4e5f60718293a4b5c6d7e8f901234567" 2>&1)
-printf '%s\n' "$OUT" | sed 's/^/  /'
+# Echo the check's output for the log, but DEFUSE its `::error::` lines
+# first. Two of the four test slugs are broken on purpose, so the check
+# prints real GitHub workflow commands ("LIVE DISH PAGES ARE BROKEN" …).
+# Printed as-is, the runner turns them into red annotations on every PR,
+# which reads as a live outage when it is only this fixture. The
+# assertions below grep $OUT itself, which is unchanged.
+printf '%s\n' "$OUT" | sed -E 's/::(error|warning|notice)::/[self-test \1] /' | sed 's/^/  /'
 
 FAILED=0
 
