@@ -14,20 +14,50 @@ updates:
       time: "04:00"
       timezone: "UTC"
     open-pull-requests-limit: 5
+    # Minor/patch bumps come in two grouped PRs (production, development).
+    # Majors come in their OWN grouped PR, so a major that needs code
+    # changes never holds back the routine minor/patch updates.
     groups:
       production-direct:
         applies-to: version-updates
         dependency-type: "production"
+        update-types: ["minor", "patch"]
       development-direct:
         applies-to: version-updates
         dependency-type: "development"
+        update-types: ["minor", "patch"]
+      majors:
+        applies-to: version-updates
+        update-types: ["major"]
     # Rebase in place so Dependabot PRs keep tracking main without
     # constant manual "update branch" clicks. The Dependabot GITHUB_TOKEN
     # does not have write to our protected branches; the action still
     # pushes to PR branches.
     rebase-strategy: "auto"
     target-branch: "main"
-    # Avoid noisy majors; let humans review major bumps separately.
+    # Majors are no longer ignored wholesale (that is how the repo fell
+    # several majors behind). Only these stay pinned, each with a reason:
     ignore:
-      - dependency-name: "*"
+      # Types must match the Node RUNTIME (22, see .nvmrc). Newer types
+      # would accept APIs that crash on Node 22. Move with the runtime.
+      - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # apps/web is on TypeScript 6 because `astro check` refuses 7; the
+      # rest is on 7 already. Move apps/web when Astro supports 7.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+
+  # The GitHub Actions used by .github/workflows (they were never watched,
+  # which is how they reached the Node 20 deprecation warnings).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns: ["*"]
+    target-branch: "main"
