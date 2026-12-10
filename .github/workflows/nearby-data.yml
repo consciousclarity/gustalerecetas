@@ -1,12 +1,19 @@
 # The local copy of OpenStreetMap's eating places, for "Find it near you".
 #
 # WHAT IT DOES
-#   build   Downloads OpenStreetMap from Geofabrik one region at a time
-#           (never the whole 80 GB planet at once), keeps only named
-#           restaurants, fast food, cafes, pubs and food courts with
-#           `osmium tags-filter`, and builds the tiled data file the API
-#           reads (scripts/nearby/build_eateries.py). The result is kept
-#           as a workflow artifact for 14 days.
+#   plan    Lists the Geofabrik extracts that cover the world (never the
+#           whole 80 GB planet at once) and splits them into shards of
+#           about equal size.
+#   filter  One job per shard, in parallel: downloads its regions one at
+#           a time and keeps only named restaurants, fast food, cafes,
+#           pubs and food courts with `osmium tags-filter`.
+#           WHY PARALLEL: Geofabrik serves each download at about 1-2
+#           MB/s, so one machine needs ~12 h for the world (measured on
+#           run 48454008900: 62 of 151 regions in 5.5 h, then the time
+#           limit). Ten machines take about a tenth of that.
+#   build   Joins the filtered shards and builds the tiled data file the
+#           API reads (scripts/nearby/build_eateries.py). The result is
+#           kept as a workflow artifact for 14 days.
 #   deploy  ONLY when started with "deploy" ticked, and only for a full
 #           world build: copies the result to the server, checks it,
 #           and switches the API to it by flipping a symlink. The
@@ -18,12 +25,25 @@
 #   deploy step in ci.yml). Until a release exists there, the API keeps
 #   asking the public Overpass service.
 #
+# WHERE IT RUNS
+#   "runner" chooses the machines for the FILTER and BUILD jobs:
+#   - github-hosted (default): fresh GitHub machines, in parallel; each
+#     job must finish within ~6 hours.
+#   - self-hosted: a dedicated machine registered with the labels
+#     self-hosted, linux, x64, nearby-data. Read
+#     docs/NEARBY-DATA-RUNNER.md before registering one: this repository
+#     is public, and the runner must never take untrusted jobs.
+#   The DEPLOY job always runs on a GitHub-hosted machine; it is the only
+#   job that uses the server's SSH secrets.
+#
 # HOW TO RUN IT
 #   Actions → "Nearby places data" → Run workflow.
 #   - A test build: put a few small region ids in "regions"
 #     (e.g. "monaco liechtenstein"); deploy is refused for those.
 #   - The real one: leave "regions" empty and tick "deploy". About one
-#     to two hours.
+#     to two hours on GitHub-hosted machines (the shards run in
+#     parallel). On ONE self-hosted runner the shards run one after
+#     another, so expect ~12 hours.
 #
 # ROLLBACK (on the server, as root)
 #   ls /srv/gustale-nearby/releases
@@ -45,6 +65,13 @@ on:
         description: "Test build: only these Geofabrik region ids, space-separated (leave empty for the whole world)"
         type: string
         default: ""
+      runner:
+        description: "Machines for the filter and build jobs (see docs/NEARBY-DATA-RUNNER.md before using self-hosted)"
+        type: choice
+        options:
+          - github-hosted
+          - self-hosted
+        default: github-hosted
 
 permissions:
   contents: read
@@ -58,39 +85,21 @@ env:
   # A full world build below this many places is treated as broken (a
   # region that silently failed, a truncated download) and not deployed.
   MIN_WORLD_PLACES: "1000000"
+  # Parallel download machines for a whole-world build.
+  SHARDS: "10"
 
 jobs:
-  build:
-    name: Build the data file
+  plan:
+    name: Plan the shards
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 15
     outputs:
-      count: ${{ steps.check.outputs.count }}
-      release: ${{ steps.check.outputs.release }}
-      full: ${{ steps.check.outputs.full }}
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Free disk space
-        # The largest single region (North America's biggest US state,
-        # or a large Asian country) is a few GB, but the runner starts
-        # with little free space. These toolchains are not used here.
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/.ghcup
-          df -h /
-
-      - name: Install osmium
-        run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q osmium-tool
-          python3 -m pip install --user --quiet osmium
-          osmium --version | head -1
-
-      - name: Test the builder
-        run: python3 scripts/nearby/test_build_eateries.py
-
-      - name: List the regions
+      - name: List and split the regions
+        id: plan
         env:
           REGIONS: ${{ inputs.regions }}
         run: |
@@ -107,16 +116,93 @@ jobs:
           else
             cp regions-all.txt regions.txt
           fi
-          echo "$(wc -l < regions.txt) regions:"
-          cut -d' ' -f1 regions.txt | tr '\n' ' '; echo
+          # Each region's size, from a HEAD request, to balance the shards.
+          while read -r id url; do
+            size=$(curl -fsSIL -m 30 -A "$USER_AGENT" "$url" \
+              | tr -d '\r' | awk 'tolower($1)=="content-length:" {n=$2} END {print n+0}')
+            echo "$id $url ${size:-0}"
+          done < regions.txt > regions-sized.txt
+          shards=$(python3 scripts/nearby/shard_regions.py "$SHARDS" < regions-sized.txt)
+          echo "shards=$shards" >> "$GITHUB_OUTPUT"
+          python3 scripts/nearby/shard_regions.py --summary "$shards"
 
-      - name: Download and filter, one region at a time
+  filter:
+    name: Download and filter (shard ${{ matrix.shard }})
+    needs: plan
+    runs-on: ${{ inputs.runner == 'self-hosted' && fromJSON('["self-hosted", "linux", "x64", "nearby-data"]') || 'ubuntu-latest' }}
+    # GitHub-hosted: just under GitHub's 6-hour cap for hosted jobs.
+    # Self-hosted: 24 hours; GitHub allows up to 5 days there, but a shard
+    # that has not finished in a day is stuck, not slow.
+    timeout-minutes: ${{ inputs.runner == 'self-hosted' && 1440 || 350 }}
+    strategy:
+      # One failed shard means a hole in the map: stop the others.
+      fail-fast: true
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - name: Free disk space (GitHub-hosted only)
+        # These toolchains come preinstalled on GitHub's machines and are not
+        # used here. NEVER on a self-hosted machine: these are real system
+        # directories there.
+        if: runner.environment == 'github-hosted'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/.ghcup
+          df -h /
+
+      - name: Check disk space
+        # The largest single region is about 7 GB (Africa), plus the filtered
+        # regions (a few GB together) and the output (about 1 GB). See
+        # docs/NEARBY-DATA-RUNNER.md.
         run: |
           set -euo pipefail
+          df -h "$GITHUB_WORKSPACE"
+          free_kb=$(df --output=avail -k "$GITHUB_WORKSPACE" | tail -1)
+          if [ "$free_kb" -lt $((20 * 1024 * 1024)) ]; then
+            echo "::error::less than 20 GB free in $GITHUB_WORKSPACE"
+            exit 1
+          fi
+
+      - name: Install osmium (GitHub-hosted)
+        if: runner.environment == 'github-hosted'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q osmium-tool python3-venv
+
+      - name: Check prerequisites
+        # A self-hosted machine is prepared once by its administrator
+        # (docs/NEARBY-DATA-RUNNER.md); this job never uses sudo there.
+        run: |
+          set -euo pipefail
+          missing=""
+          for tool in osmium python3 curl tar sha256sum; do
+            command -v "$tool" >/dev/null || missing="$missing $tool"
+          done
+          python3 -c 'import venv' 2>/dev/null || missing="$missing python3-venv"
+          if [ -n "$missing" ]; then
+            echo "::error::missing on this runner:$missing (see docs/NEARBY-DATA-RUNNER.md)"
+            exit 1
+          fi
+          osmium --version | head -1
+          python3 --version
+
+      - name: Download and filter, one region at a time
+        env:
+          REGIONS: ${{ matrix.regions }}
+        run: |
+          set -euo pipefail
+          # A self-hosted workspace keeps files between runs; start clean.
+          rm -rf filtered region.osm.pbf
           mkdir -p filtered
-          n=0; total=$(wc -l < regions.txt)
+          printf '%s\n' "$REGIONS" > shard-regions.txt
+          n=0; total=$(grep -c . shard-regions.txt); started=$SECONDS
           while read -r id url; do
+            [ -n "$id" ] || continue
             n=$((n + 1))
+            t0=$SECONDS
+            # US states are listed as "us/<state>": the slash would make a
+            # directory, so the file name uses "_" instead.
+            file="filtered/${id//\//_}.osm.pbf"
             echo "::group::[$n/$total] $id"
             curl -fL --retry 4 --retry-delay 20 -sS -A "$USER_AGENT" -o region.osm.pbf "$url"
             ls -l region.osm.pbf
@@ -124,16 +210,99 @@ jobs:
             # matching way is drawn with, so the builder can place it.
             osmium tags-filter region.osm.pbf \
               nw/amenity=restaurant,fast_food,cafe,pub,food_court \
-              -o "filtered/${id}.osm.pbf" --overwrite
+              -o "$file" --overwrite
             rm -f region.osm.pbf
-            ls -l "filtered/${id}.osm.pbf"
+            ls -l "$file"
             echo "::endgroup::"
-          done < regions.txt
+            # One line per region outside the group, so the slow ones are
+            # easy to find in the log.
+            echo "[$n/$total] $id: $((SECONDS - t0)) s (shard total $(((SECONDS - started) / 60)) min)"
+          done < shard-regions.txt
           du -sh filtered
-          df -h /
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: filtered-shard-${{ matrix.shard }}
+          path: filtered/
+          retention-days: 3
+          if-no-files-found: error
+
+      - name: Clean up (self-hosted)
+        if: always() && runner.environment == 'self-hosted'
+        run: rm -rf filtered region.osm.pbf shard-regions.txt
+
+  build:
+    name: Build the data file
+    needs: filter
+    runs-on: ${{ inputs.runner == 'self-hosted' && fromJSON('["self-hosted", "linux", "x64", "nearby-data"]') || 'ubuntu-latest' }}
+    timeout-minutes: ${{ inputs.runner == 'self-hosted' && 240 || 120 }}
+    outputs:
+      count: ${{ steps.check.outputs.count }}
+      release: ${{ steps.check.outputs.release }}
+      full: ${{ steps.check.outputs.full }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check disk space
+        # The largest single region is about 7 GB (Africa), plus the filtered
+        # regions (a few GB together) and the output (about 1 GB). See
+        # docs/NEARBY-DATA-RUNNER.md.
+        run: |
+          set -euo pipefail
+          df -h "$GITHUB_WORKSPACE"
+          free_kb=$(df --output=avail -k "$GITHUB_WORKSPACE" | tail -1)
+          if [ "$free_kb" -lt $((20 * 1024 * 1024)) ]; then
+            echo "::error::less than 20 GB free in $GITHUB_WORKSPACE"
+            exit 1
+          fi
+
+      - name: Install osmium (GitHub-hosted)
+        if: runner.environment == 'github-hosted'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q osmium-tool python3-venv
+
+      - name: Check prerequisites
+        # A self-hosted machine is prepared once by its administrator
+        # (docs/NEARBY-DATA-RUNNER.md); this job never uses sudo there.
+        run: |
+          set -euo pipefail
+          missing=""
+          for tool in osmium python3 curl tar sha256sum; do
+            command -v "$tool" >/dev/null || missing="$missing $tool"
+          done
+          python3 -c 'import venv' 2>/dev/null || missing="$missing python3-venv"
+          if [ -n "$missing" ]; then
+            echo "::error::missing on this runner:$missing (see docs/NEARBY-DATA-RUNNER.md)"
+            exit 1
+          fi
+          osmium --version | head -1
+          python3 --version
+
+      - name: Python environment
+        # A virtual environment inside the job's workspace: nothing is
+        # installed into the machine's own Python.
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/nearby-venv"
+          "$RUNNER_TEMP/nearby-venv/bin/pip" install --quiet --disable-pip-version-check osmium
+          echo "$RUNNER_TEMP/nearby-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Test the builder
+        run: python3 scripts/nearby/test_build_eateries.py
+
+      - name: Collect the filtered shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: filtered-shard-*
+          path: filtered
+          merge-multiple: true
 
       - name: Build
-        run: python3 scripts/nearby/build_eateries.py --out out filtered/*.osm.pbf
+        run: |
+          set -euo pipefail
+          echo "$(ls filtered | wc -l) filtered regions"
+          python3 scripts/nearby/build_eateries.py --out out filtered/*.osm.pbf
 
       - name: Check the result
         id: check
@@ -173,6 +342,12 @@ jobs:
           path: out/
           retention-days: 14
           if-no-files-found: error
+
+      - name: Clean up (self-hosted)
+        # GitHub's machines are thrown away after the job; a self-hosted
+        # one is not.
+        if: always() && runner.environment == 'self-hosted'
+        run: rm -rf filtered out
 
   deploy:
     name: Deploy to the server
