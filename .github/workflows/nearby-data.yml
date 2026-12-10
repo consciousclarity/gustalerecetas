@@ -18,6 +18,17 @@
 #   deploy step in ci.yml). Until a release exists there, the API keeps
 #   asking the public Overpass service.
 #
+# WHERE IT RUNS
+#   "runner" chooses the machine for the BUILD job only:
+#   - github-hosted (default): a fresh GitHub machine; the whole job must
+#     finish within ~6 hours.
+#   - self-hosted: a dedicated machine registered with the labels
+#     self-hosted, linux, x64, nearby-data. Read
+#     docs/NEARBY-DATA-RUNNER.md before registering one: this repository
+#     is public, and the runner must never take untrusted jobs.
+#   The DEPLOY job always runs on a GitHub-hosted machine; it is the only
+#   job that uses the server's SSH secrets.
+#
 # HOW TO RUN IT
 #   Actions → "Nearby places data" → Run workflow.
 #   - A test build: put a few small region ids in "regions"
@@ -45,6 +56,13 @@ on:
         description: "Test build: only these Geofabrik region ids, space-separated (leave empty for the whole world)"
         type: string
         default: ""
+      runner:
+        description: "Machine for the build job (see docs/NEARBY-DATA-RUNNER.md before using self-hosted)"
+        type: choice
+        options:
+          - github-hosted
+          - self-hosted
+        default: github-hosted
 
 permissions:
   contents: read
@@ -62,8 +80,15 @@ env:
 jobs:
   build:
     name: Build the data file
-    runs-on: ubuntu-latest
-    timeout-minutes: 330
+    # A self-hosted runner must carry ALL four labels; the custom one,
+    # `nearby-data`, is what keeps any other job off it and this job off
+    # any other self-hosted machine.
+    runs-on: ${{ inputs.runner == 'self-hosted' && fromJSON('["self-hosted", "linux", "x64", "nearby-data"]') || 'ubuntu-latest' }}
+    # GitHub-hosted: just under GitHub's 6-hour cap for hosted jobs.
+    # Self-hosted: 24 hours. GitHub allows up to 5 days there, but a whole-
+    # world build that has not finished in a day is stuck, not slow, and
+    # should fail so someone looks.
+    timeout-minutes: ${{ inputs.runner == 'self-hosted' && 1440 || 350 }}
     outputs:
       count: ${{ steps.check.outputs.count }}
       release: ${{ steps.check.outputs.release }}
@@ -71,21 +96,60 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Free disk space
-        # The largest single region (North America's biggest US state,
-        # or a large Asian country) is a few GB, but the runner starts
-        # with little free space. These toolchains are not used here.
+      - name: Free disk space (GitHub-hosted only)
+        # These toolchains come preinstalled on GitHub's machines and are not
+        # used here. NEVER on a self-hosted machine: these are real system
+        # directories there.
+        if: runner.environment == 'github-hosted'
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
             /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/.ghcup
           df -h /
 
-      - name: Install osmium
+      - name: Check disk space
+        # The largest single region is about 7 GB (Africa), plus the filtered
+        # regions (a few GB together) and the output (about 1 GB). See
+        # docs/NEARBY-DATA-RUNNER.md.
+        run: |
+          set -euo pipefail
+          df -h "$GITHUB_WORKSPACE"
+          free_kb=$(df --output=avail -k "$GITHUB_WORKSPACE" | tail -1)
+          if [ "$free_kb" -lt $((20 * 1024 * 1024)) ]; then
+            echo "::error::less than 20 GB free in $GITHUB_WORKSPACE"
+            exit 1
+          fi
+
+      - name: Install osmium (GitHub-hosted)
+        if: runner.environment == 'github-hosted'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q osmium-tool
-          python3 -m pip install --user --quiet osmium
+          sudo apt-get install -y -q osmium-tool python3-venv
+
+      - name: Check prerequisites
+        # A self-hosted machine is prepared once by its administrator
+        # (docs/NEARBY-DATA-RUNNER.md); this job never uses sudo there.
+        run: |
+          set -euo pipefail
+          missing=""
+          for tool in osmium python3 curl tar sha256sum; do
+            command -v "$tool" >/dev/null || missing="$missing $tool"
+          done
+          python3 -c 'import venv' 2>/dev/null || missing="$missing python3-venv"
+          if [ -n "$missing" ]; then
+            echo "::error::missing on this runner:$missing (see docs/NEARBY-DATA-RUNNER.md)"
+            exit 1
+          fi
           osmium --version | head -1
+          python3 --version
+
+      - name: Python environment
+        # A virtual environment inside the job's workspace: nothing is
+        # installed into the machine's own Python.
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/nearby-venv"
+          "$RUNNER_TEMP/nearby-venv/bin/pip" install --quiet --disable-pip-version-check osmium
+          echo "$RUNNER_TEMP/nearby-venv/bin" >> "$GITHUB_PATH"
 
       - name: Test the builder
         run: python3 scripts/nearby/test_build_eateries.py
@@ -113,10 +177,13 @@ jobs:
       - name: Download and filter, one region at a time
         run: |
           set -euo pipefail
+          # A self-hosted workspace keeps files between runs; start clean.
+          rm -rf filtered out region.osm.pbf
           mkdir -p filtered
-          n=0; total=$(wc -l < regions.txt)
+          n=0; total=$(wc -l < regions.txt); started=$SECONDS
           while read -r id url; do
             n=$((n + 1))
+            t0=$SECONDS
             echo "::group::[$n/$total] $id"
             curl -fL --retry 4 --retry-delay 20 -sS -A "$USER_AGENT" -o region.osm.pbf "$url"
             ls -l region.osm.pbf
@@ -128,6 +195,9 @@ jobs:
             rm -f region.osm.pbf
             ls -l "filtered/${id}.osm.pbf"
             echo "::endgroup::"
+            # One line per region outside the group, so the slow ones are
+            # easy to find in the log.
+            echo "[$n/$total] $id: $((SECONDS - t0)) s (total $(((SECONDS - started) / 60)) min)"
           done < regions.txt
           du -sh filtered
           df -h /
@@ -173,6 +243,12 @@ jobs:
           path: out/
           retention-days: 14
           if-no-files-found: error
+
+      - name: Clean up (self-hosted)
+        # Several GB of downloads and filtered regions; GitHub's machines are
+        # thrown away after the job, a self-hosted one is not.
+        if: always() && runner.environment == 'self-hosted'
+        run: rm -rf filtered out region.osm.pbf geofabrik-index.json regions-all.txt regions.txt
 
   deploy:
     name: Deploy to the server
