@@ -17,6 +17,7 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
+import { PROMPT_MAX_CHARS } from "../src/lib/illustration-prompt.js";
 import {
   ASPECT_RATIOS,
   buildMinimaxRequest,
@@ -449,5 +450,71 @@ describe("downloading the generated image", () => {
       fetchImpl,
     ).catch((e: unknown) => e as IllustrationError);
     expect(error.code).toBe("empty_result");
+  });
+});
+
+/**
+ * THE LENGTH GUARD.
+ *
+ * MiniMax `image-01` refuses a prompt of 1500 characters or more:
+ * `invalid params, prompt length must be less than 1500`, status 2013.
+ * That is a DOCUMENTED limit of `POST /v1/image_generation` -- the only
+ * image endpoint, and the only model it accepts is `image-01`.
+ *
+ * The adapter checks it BEFORE the request, so a prompt that MiniMax
+ * would refuse costs nothing: no request, no charge, no attempt.
+ */
+describe("the length guard", () => {
+  it("refuses an over-limit prompt WITHOUT making a request", async () => {
+    const fetchImpl = vi.fn(async () => okResponse());
+    const overLimit = "x".repeat(PROMPT_MAX_CHARS + 1);
+
+    await expect(
+      requestIllustration(overLimit, "1:1", KEY, fetchImpl),
+    ).rejects.toThrow();
+
+    // THE POINT: not one request was made.
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("says the prompt is too long, with the length and the limit", async () => {
+    const fetchImpl = vi.fn(async () => okResponse());
+    const length = PROMPT_MAX_CHARS + 200;
+
+    let caught: unknown;
+    try {
+      await requestIllustration("x".repeat(length), "1:1", KEY, fetchImpl);
+    } catch (err) {
+      caught = err;
+    }
+
+    expect(caught).toBeInstanceOf(IllustrationError);
+    const error = caught as IllustrationError;
+    expect(error.code).toBe("prompt_too_long");
+    expect(error.message).toContain(String(length));
+    expect(error.message).toContain(String(PROMPT_MAX_CHARS));
+  });
+
+  it("is NOT retryable -- a shorter prompt is the fix, not another try", async () => {
+    const fetchImpl = vi.fn(async () => okResponse());
+    await expect(
+      requestIllustration(
+        "x".repeat(PROMPT_MAX_CHARS + 1),
+        "1:1",
+        KEY,
+        fetchImpl,
+      ),
+    ).rejects.toThrow(/too long|characters/i);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("allows a prompt that is EXACTLY at the limit", async () => {
+    // The limit is "less than 1500", so 1499 is allowed and 1500 is not.
+    // The boundary is the whole point of the guard.
+    const fetchImpl = vi.fn(async () => okResponse());
+    const atLimit = "x".repeat(PROMPT_MAX_CHARS);
+
+    await requestIllustration(atLimit, "1:1", KEY, fetchImpl);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 });

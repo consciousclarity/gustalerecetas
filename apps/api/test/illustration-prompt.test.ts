@@ -20,7 +20,10 @@ import {
   hashPrompt,
   type IllustrationBrief,
   IMAGE_AFFECTING_BRIEF_FIELDS,
+  isPromptWithinBudget,
   NO_TEXT_INSTRUCTION,
+  PROMPT_FIXED_CHARS_BUDGET,
+  PROMPT_MAX_CHARS,
 } from "../src/lib/illustration-prompt.js";
 
 const BRIEF: IllustrationBrief = {
@@ -443,5 +446,130 @@ describe("the brief's hash, after the house style landed", () => {
       visibleComponents: [...BRIEF.visibleComponents, "a sprig of mint"],
     };
     expect(await hashBrief(changed)).not.toBe(await hashBrief(BRIEF));
+  });
+});
+
+// =====================================================================
+// THE LENGTH BUDGET
+// =====================================================================
+
+/**
+ * A FLAGSHIP BRIEF.
+ *
+ * This is the shape of brief that actually breaks a prompt budget: a
+ * dish with eight named components and five exclusions, which is what
+ * a dish like Laksa Lemak -- a coconut-milk laksa with prawns, fishcake,
+ * tau pok, bean sprouts, daun kesum and sambal -- actually needs.
+ *
+ * It is in this file, rather than only in the proof script, because the
+ * budget has to hold for the dishes that are hardest, not just for the
+ * one that happens to be short.
+ */
+const FLAGSHIP_BRIEF: IllustrationBrief = {
+  preparation:
+    "Laksa Lemak (coconut-milk laksa), Singapore and southern Malaysia",
+  servingMoment: "freshly ladled and served hot, before the first spoonful",
+  vessel: "one wide, shallow off-white ceramic noodle bowl",
+  angle: "directly overhead, flat lay",
+  visibleComponents: [
+    "warm orange-red coconut-milk rempah broth with chilli-oil droplets",
+    "nest of thick white rice noodles rising partly above the broth",
+    "two peeled pink-orange prawns curled together on one side",
+    "three pale oval fishcake slices fanned along the rim",
+    "two golden-brown puffed fried tofu cubes (tau pok)",
+    "small tidy cluster of pale bean sprouts",
+    "shredded dark-green laksa leaf (daun kesum) in one quadrant",
+    "small mound of brick-red sambal paste at the inner rim",
+  ],
+  exclusions: [
+    "spoons",
+    "chopsticks",
+    "napkins",
+    "side bowls",
+    "steam hiding components",
+  ],
+  scopeCaption:
+    "Illustrates a Singapore and southern Malaysian coconut-milk Laksa Lemak bowl. Northern Malaysian Penang Asam Laksa uses a sour tamarind-and-mackerel broth rather than coconut milk.",
+  aspectRatio: "1:1",
+};
+
+describe("the length budget", () => {
+  it("knows the provider's limit, and holds to it strictly", () => {
+    // MiniMax's own words are "prompt length must be less than 1500".
+    // A limit of 1500 would admit a prompt of exactly 1500 characters,
+    // which the provider refuses. So the ceiling is 1499.
+    expect(PROMPT_MAX_CHARS).toBe(1499);
+    expect(PROMPT_MAX_CHARS).toBeLessThan(1500);
+  });
+
+  it("fits the chicken-rice brief", () => {
+    const prompt = buildEditorialPrompt(BRIEF);
+    expect(prompt.length).toBeLessThanOrEqual(PROMPT_MAX_CHARS);
+    expect(isPromptWithinBudget(prompt)).toBe(true);
+  });
+
+  it("fits a FLAGSHIP eight-component brief -- the one that actually hurts", () => {
+    // This is the brief that broke the pipeline before the budget
+    // existed. It is the reason the budget is not a round number.
+    const prompt = buildEditorialPrompt(FLAGSHIP_BRIEF);
+    expect(prompt.length).toBeLessThanOrEqual(PROMPT_MAX_CHARS);
+    expect(isPromptWithinBudget(prompt)).toBe(true);
+  });
+
+  it("still fits with room to spare, so a flagship dish is not on the edge", () => {
+    // A prompt that is UNDER the limit by three characters is a prompt
+    // that breaks the next time a dish needs one more component. The
+    // budget is a ceiling, but a flagship brief should land inside it
+    // with enough room that a slightly longer phrasing of the same
+    // dish does not tip it over.
+    //
+    // Note what this does NOT claim: that a NINE-component dish would
+    // also fit. It would not, and it should not. A brief that cannot
+    // be generated is refused LOCALLY and for free by the guard -- see
+    // "refuses a brief that is too long to be sent" -- rather than
+    // being discovered at the provider.
+    const prompt = buildEditorialPrompt(FLAGSHIP_BRIEF);
+    expect(prompt.length).toBeLessThanOrEqual(PROMPT_MAX_CHARS - 20);
+  });
+
+  it("keeps the FIXED boilerplate small enough to leave room for the brief", () => {
+    // The boilerplate is what EVERY brief pays for. Measured on a brief
+    // with NO components and NO exclusions, it is the whole cost of the
+    // house style, the light, the isolation rule, the no-text line and
+    // the four editorial lines.
+    //
+    // This is the test that catches a future edit which adds a
+    // sentence to the boilerplate. Such an edit would not fail any
+    // other test -- the prompt would still be correct -- but it would
+    // quietly eat the room that a flagship dish needs, and the dish
+    // would start failing at the provider.
+    const bare = buildEditorialPrompt({
+      ...FLAGSHIP_BRIEF,
+      visibleComponents: [],
+      exclusions: [],
+    });
+    expect(bare.length).toBeLessThanOrEqual(PROMPT_FIXED_CHARS_BUDGET);
+  });
+
+  it("REFUSES a brief whose prompt is over the limit", () => {
+    // The refusal is a pure predicate, and it must be exact: a prompt
+    // of exactly PROMPT_MAX_CHARS is allowed, and one character more
+    // is not.
+    const atLimit = "x".repeat(PROMPT_MAX_CHARS);
+    expect(isPromptWithinBudget(atLimit)).toBe(true);
+    expect(isPromptWithinBudget("x".repeat(PROMPT_MAX_CHARS + 1))).toBe(false);
+  });
+
+  it("refuses a brief that is too long to be sent -- with a length that says how", () => {
+    // A brief with a very long preparation field produces a prompt
+    // over the limit. The predicate must catch it, and the prompt must
+    // actually be over the limit -- otherwise this test proves nothing.
+    const tooLong: IllustrationBrief = {
+      ...FLAGSHIP_BRIEF,
+      preparation: "Laksa Lemak ".repeat(200),
+    };
+    const prompt = buildEditorialPrompt(tooLong);
+    expect(prompt.length).toBeGreaterThan(PROMPT_MAX_CHARS);
+    expect(isPromptWithinBudget(prompt)).toBe(false);
   });
 });

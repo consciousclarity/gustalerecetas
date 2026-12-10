@@ -21,7 +21,11 @@
  * error message that accidentally carries the key still cannot leak it.
  */
 
-import { NO_TEXT_INSTRUCTION } from "./illustration-prompt.js";
+import {
+  isPromptWithinBudget,
+  NO_TEXT_INSTRUCTION,
+  PROMPT_MAX_CHARS,
+} from "./illustration-prompt.js";
 
 /** The MiniMax image-generation endpoint. */
 export const MINIMAX_IMAGE_ENDPOINT =
@@ -92,7 +96,8 @@ export type IllustrationErrorCode =
   | "malformed_response"
   | "empty_result"
   | "download_failed"
-  | "bad_aspect_ratio";
+  | "bad_aspect_ratio"
+  | "prompt_too_long";
 
 /**
  * Redact anything that looks like a key out of a message.
@@ -186,6 +191,26 @@ export async function requestIllustration(
   apiKey: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ url: string; providerId: string | undefined }> {
+  // THE LENGTH GATE, FIRST.
+  //
+  // This is checked BEFORE the key and BEFORE the network, so a prompt
+  // that MiniMax would refuse costs nothing: no request, no charge, no
+  // attempt counter, no job row.
+  //
+  // MiniMax `image-01` rejects a prompt of 1500 characters or more with
+  // `invalid params, prompt length must be less than 1500` (status 2013,
+  // "Invalid input parameters"). That is a DOCUMENTED limit of
+  // `POST /v1/image_generation` -- the only image endpoint, and the only
+  // model it accepts is `image-01` -- and until this check existed the
+  // limit was discovered the expensive way, as a provider error after
+  // the work had already been claimed.
+  if (!isPromptWithinBudget(prompt)) {
+    throw new IllustrationError(
+      "prompt_too_long",
+      `The prompt is ${prompt.length} characters and MiniMax accepts at most ${PROMPT_MAX_CHARS}. The illustration was not requested, so nothing was charged and nothing was stored. Shorten the brief.`,
+    );
+  }
+
   if (!apiKey || apiKey.trim().length === 0) {
     throw new IllustrationError(
       "missing_api_key",
