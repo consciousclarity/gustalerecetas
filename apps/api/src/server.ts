@@ -64,6 +64,10 @@ export async function buildServer(): Promise<FastifyInstance> {
   await app.register(cors, {
     origin: env.CORS_ORIGIN === "*" ? true : env.CORS_ORIGIN.split(","),
     credentials: true,
+    // @fastify/cors v11 defaults to the CORS-safelisted methods only
+    // (GET, HEAD, POST). The write routes use PUT/PATCH/DELETE, so list
+    // them explicitly — this is the v10 default, unchanged behaviour.
+    methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE"],
   });
   await app.register(sensible);
   // Multipart for media upload. attachFieldsToBody:false keeps the
