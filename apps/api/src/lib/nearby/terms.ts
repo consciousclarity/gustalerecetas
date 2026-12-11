@@ -101,6 +101,11 @@ export const CURATED_CUISINES: Readonly<Record<string, CuratedCuisines>> = {
   falafel: { exact: ["falafel"] },
   hamburger: { exact: ["burger"] },
   "moussaka-greek": { cuisine: ["greek"] },
+  // A pizzeria makes these three; the names start with "pizza", which
+  // deriveCuisines deliberately does not read on its own.
+  "pizza-margherita": { cuisine: ["pizza"] },
+  "pizza-quattro-formaggi": { cuisine: ["pizza"] },
+  "pizza-quattro-stagioni": { cuisine: ["pizza"] },
   ramen: { exact: ["ramen"], cuisine: ["japanese"] },
 };
 
@@ -181,13 +186,35 @@ function cuisineKey(label: string): string {
 }
 
 /**
+ * A vocabulary value written in the plural ("noodles", "dumplings",
+ * "sandwiches") is the same value. Dish names are mostly plural; the
+ * OSM values are singular.
+ */
+function singularForms(word: string): string[] {
+  const forms = [word];
+  if (word.endsWith("es")) forms.push(word.slice(0, -2));
+  if (word.endsWith("s")) forms.push(word.slice(0, -1));
+  return forms;
+}
+
+/** The vocabulary value a key IS, singular or plural, if any. */
+function vocabularyValue(key: string): string | undefined {
+  return singularForms(key).find((form) => DISH_CUISINE_VOCABULARY.has(form));
+}
+
+/**
  * The cuisine tags a dish's OWN NAMES imply.
  *
- * - A name that IS a vocabulary value ("ramen", "falafel") gives an
- *   `exact` tag: a place tagged `ramen` serves ramen.
- * - A name that ENDS in a vocabulary value ("Chongqing hot pot",
- *   "mala hot pot") gives a `cuisine` tag: a place tagged `hot_pot`
- *   serves hot pot, which is the dish's family, not the dish.
+ * - A name that IS a vocabulary value ("ramen", "falafel", "dumplings")
+ *   gives an `exact` tag: a place tagged `ramen` serves ramen.
+ * - A name whose LAST WORD(S) are a vocabulary value ("Chongqing hot
+ *   pot", "Dan dan noodles") gives a `cuisine` tag: a place tagged
+ *   `hot_pot` serves hot pot, which is the dish's family, not the dish.
+ *
+ * A name that only STARTS with one ("Pizza Margherita", "Sushi
+ * burrito") gives nothing here: the first word is often a different
+ * thing altogether. Those dishes are linked by hand in
+ * {@link CURATED_CUISINES} when the family really serves them.
  */
 export function deriveCuisines(labels: readonly string[]): {
   exact: string[];
@@ -198,12 +225,17 @@ export function deriveCuisines(labels: readonly string[]): {
   for (const label of labels) {
     const key = cuisineKey(label);
     if (!key) continue;
-    if (DISH_CUISINE_VOCABULARY.has(key)) {
-      exact.add(key);
+    const whole = vocabularyValue(key);
+    if (whole) {
+      exact.add(whole);
       continue;
     }
-    for (const value of DISH_CUISINE_VOCABULARY) {
-      if (key.endsWith(`_${value}`)) cuisine.add(value);
+    const words = key.split("_");
+    // The last one or two words: "hot_pot" and "fish_and_chips" are
+    // values of more than one word, so try each tail.
+    for (let start = 1; start < words.length; start++) {
+      const value = vocabularyValue(words.slice(start).join("_"));
+      if (value) cuisine.add(value);
     }
   }
   return { exact: [...exact], cuisine: [...cuisine] };

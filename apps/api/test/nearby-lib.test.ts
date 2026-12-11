@@ -15,6 +15,8 @@ import { geocode, resetGeocodeThrottle } from "../src/lib/nearby/nominatim.js";
 import {
   boundingBox,
   buildOverpassQuery,
+  type Candidate,
+  classifyCandidates,
   endpointOrder,
   fetchOverpass,
   fetchOverpassWithFallback,
@@ -116,6 +118,35 @@ describe("terms", () => {
     expect(
       cuisinesForDish("chongqing-hot-pot", ["Chongqing hot pot"]).cuisine,
     ).toEqual(["hot_pot", "sichuan", "chongqing"]);
+  });
+
+  it("reads a plural food type as the singular value", () => {
+    expect(deriveCuisines(["Dumplings"])).toEqual({
+      exact: ["dumpling"],
+      cuisine: [],
+    });
+    expect(deriveCuisines(["Dan dan noodles", "club sandwiches"])).toEqual({
+      exact: [],
+      cuisine: ["noodle", "sandwich"],
+    });
+    // Values that already end in "s" stay as they are.
+    expect(deriveCuisines(["Gyros", "Fish and chips"]).exact).toEqual([
+      "gyros",
+      "fish_and_chips",
+    ]);
+  });
+
+  it("does not read a food type at the START of a name", () => {
+    // A sushi bar is not where a sushi burrito is made.
+    expect(deriveCuisines(["Sushi burrito", "Pizza Margherita"])).toEqual({
+      exact: [],
+      cuisine: [],
+    });
+    // The pizzas are linked by hand instead.
+    expect(cuisinesForDish("pizza-margherita", ["Pizza Margherita"])).toEqual({
+      exact: [],
+      cuisine: ["pizza"],
+    });
   });
 
   it("matches a cuisine value only as a whole entry", () => {
@@ -223,6 +254,40 @@ describe("overpass", () => {
       address: "解放碑",
       osmUrl: "https://www.openstreetmap.org/node/1",
     });
+  });
+
+  it("de-duplicates thousands of cuisine matches quickly", () => {
+    // Tokyo-sized: 6,000 japanese places, every tenth one mapped twice
+    // (node + building, 10 m apart) under the same name.
+    const candidates: Candidate[] = [];
+    for (let i = 0; i < 6000; i++) {
+      const lat = 29.56 + (i % 80) * 0.0004;
+      const lng = 106.55 + Math.floor(i / 80) * 0.0004;
+      const one = {
+        kind: "node" as const,
+        id: i,
+        name: `Place ${i}`,
+        otherNames: [],
+        lat,
+        lng,
+        cuisine: ["sichuan"],
+        address: null,
+      };
+      candidates.push(one);
+      if (i % 10 === 0) {
+        candidates.push({ ...one, kind: "way", lat: lat + 0.00009 });
+      }
+    }
+    const started = performance.now();
+    const venues = classifyCandidates(candidates, {
+      ...base,
+      namePattern: null,
+    });
+    const ms = performance.now() - started;
+    expect(venues).toHaveLength(6000);
+    expect(new Set(venues.map((v) => v.name)).size).toBe(6000);
+    // Was several seconds with the pairwise check.
+    expect(ms).toBeLessThan(1000);
   });
 
   it("tries the next server when one times out, then remembers it", async () => {
