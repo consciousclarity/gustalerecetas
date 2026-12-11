@@ -1634,22 +1634,6 @@ run_pg -f - < "$MIGRATION_GUS253" >/tmp/mgus253.log 2>&1 || { echo "FAILED: gus-
 run_pg -f - < "$MIGRATION_GUS254" >/tmp/mgus254.log 2>&1 || { echo "FAILED: gus-254"; grep -E 'ERROR|NOTICE' /tmp/mgus254.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
-# The AI-illustration flag backfill.
-#
-# The proofs must RUN. A migration whose own proof did not execute would
-# exit 0 and prove nothing -- so the marker is required, and so is a
-# non-zero PASS count (the marker check alone only rejects a non-zero
-# FAILED count).
-run_pg -f - < "$MIGRATION_GUS255" >/tmp/mgus255.log 2>&1 || { echo "FAILED: gus-255"; grep -E 'ERROR|NOTICE' /tmp/mgus255.log | tail -12; fail=1; }
-[ $fail -eq 0 ] || exit 1
-bash scripts/check-ci-markers.sh "the AI-illustration flag backfill" "GUS255_AI_ILLUSTRATION_FLAG_PROOFS" /tmp/mgus255.log \
-  || { echo "FAILED: the gus-255 marker check"; fail=1; }
-[ $fail -eq 0 ] || exit 1
-grep -E 'GUS255_AI_ILLUSTRATION_FLAG_PROOFS: [1-9][0-9]* passed' /tmp/mgus255.log >/dev/null \
-  || { echo "FAILED: gus-255 did not report a non-zero PASS count"; grep -E 'GUS255_AI_ILLUSTRATION_FLAG_PROOFS' /tmp/mgus255.log | tail -3; fail=1; }
-[ $fail -eq 0 ] || exit 1
-grep -E 'GUS255_AI_ILLUSTRATION_FLAG_PROOFS' /tmp/mgus255.log | tail -1 || true
-
 # The rewrite is the entire point of the migration, so the count of
 # rewritten rows is asserted to be EXACTLY eleven. A "0 row(s)" rewrite
 # would mean the fixture did not land -- and the migration would have
@@ -1711,6 +1695,27 @@ grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/m0074.log | tail -1 || true
 grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS: [1-9][0-9]* passed' /tmp/m0074.log >/dev/null \
   || { echo "FAILED: 0074 did not report a non-zero PASS count"; grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/m0074.log | tail -3; fail=1; }
 [ $fail -eq 0 ] || exit 1
+
+echo "--- the AI-illustration flag backfill"
+# The proofs must RUN. A migration whose own proof did not execute would
+# exit 0 and prove nothing -- so the marker is required, and so is a
+# non-zero PASS count (the marker check alone only rejects a non-zero
+# FAILED count).
+#
+# It runs HERE, after 0074, and not with the other GUS migrations,
+# because 0074 is what CREATES `media.is_ai_illustration`. The column
+# this migration writes does not exist before 0074 has run, so a
+# migration placed earlier fails with "column is_ai_illustration does
+# not exist" -- on the chain's own fixture as surely as on live.
+run_pg -f - < "$MIGRATION_GUS255" >/tmp/mgus255.log 2>&1 || { echo "FAILED: gus-255"; grep -E 'ERROR|NOTICE' /tmp/mgus255.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the AI-illustration flag backfill" "GUS255_AI_ILLUSTRATION_FLAG_PROOFS" /tmp/mgus255.log \
+  || { echo "FAILED: the gus-255 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS255_AI_ILLUSTRATION_FLAG_PROOFS: [1-9][0-9]* passed' /tmp/mgus255.log >/dev/null \
+  || { echo "FAILED: gus-255 did not report a non-zero PASS count"; grep -E 'GUS255_AI_ILLUSTRATION_FLAG_PROOFS' /tmp/mgus255.log | tail -3; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS255_AI_ILLUSTRATION_FLAG_PROOFS' /tmp/mgus255.log | tail -1 || true
 
 echo "--- the practice notes"
 run_pg -f - < "$MIGRATION_0075" >/tmp/m0075.log 2>&1 || { echo "FAILED: 0075"; grep -E 'ERROR|NOTICE' /tmp/m0075.log | tail -12; fail=1; }

@@ -132,6 +132,39 @@ The migration is registered everywhere its predecessor is:
 - the live declared-changes file, bound to the sha256 above with the
   measured delta `media +0`.
 
+## THE ORDERING CONSTRAINT
+
+**This migration runs after 0074, not with the other GUS migrations, and
+that is a requirement rather than a preference.**
+
+0074 is what **creates** `media.is_ai_illustration` — it adds the column
+with `NOT NULL DEFAULT false`. A migration placed before 0074 has run
+therefore fails with:
+
+```
+ERROR:  column "is_ai_illustration" does not exist
+```
+
+The first attempt at this PR put the migration with the other GUS
+migrations, and CI's own fixture caught it: the chain job and the
+live-migration gate both failed with exactly that error. The migration
+was correct; its **place in the chain** was not.
+
+So the migration, its manifest entry and all three CI wirings sit after
+0074:
+
+| where | placement |
+|---|---|
+| the chain manifest | after the 0074 entry — the manifest's order must be the order the chain script applies, and the manifest validator enforces it |
+| the CI migration chain | after the 0074 run and its proof checks |
+| the CI workflow's database job | after the 0074 step |
+| the local reproduction script | after the 0074 run |
+
+The ordering was verified by replaying the sequence on a scratch
+database: with the column absent the migration fails with the error
+above, and with 0074's `ALTER` applied first it runs, flags the row
+and passes its proofs.
+
 ## WHAT THE APPLY WILL NEED
 
 The apply is the same gated path as its predecessors:
