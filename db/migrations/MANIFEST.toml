@@ -403,6 +403,10 @@ file = "db/migrations/gus-254-clean-media-credit-emails.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-255-ai-illustration-flag-backfill.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/0073_bundles_applied_ledger.sql"
 phase = "chain"
 

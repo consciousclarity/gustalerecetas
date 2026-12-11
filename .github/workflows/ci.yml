@@ -2949,6 +2949,24 @@ jobs:
           fi
           grep -E 'gus-254' /tmp/mgus254.log | tail -1 || true
 
+      # The AI-illustration flag backfill.
+      #
+      # The ten AI-generated cover images carry the licence and the credit
+      # but not the boolean. The proofs must RUN: a migration whose own
+      # proof did not execute would exit 0 and prove nothing.
+      - name: Flag the AI-generated cover images
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-255-ai-illustration-flag-backfill.sql 2>&1 | tee /tmp/mgus255.log
+
+          if ! grep -qE 'GUS255_AI_ILLUSTRATION_FLAG_PROOFS: 3 passed, 0 failed' /tmp/mgus255.log; then
+            echo "::error::the gus-255 proofs did not run."
+            grep -E 'gus-255' /tmp/mgus255.log || true
+            exit 1
+          fi
+          grep -E 'gus-255' /tmp/mgus255.log | tail -1 || true
+
       # ── 0073: the bundle ledger ───────────────────────────────────────
       #
       # `public.gus_bundles_applied` is the audit trail of DISH DEPTH

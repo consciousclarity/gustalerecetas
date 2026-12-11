@@ -595,6 +595,7 @@ MIGRATION_GUS251=db/migrations/gus-251-chongqing-hot-pot-scope-note-reader-text.
 MIGRATION_GUS252=db/migrations/gus-252-chongqing-locator-and-citation-text-reader-text.sql
 MIGRATION_GUS253=db/migrations/gus-253-chongqing-verbatim-source-locators.sql
 MIGRATION_GUS254=db/migrations/gus-254-clean-media-credit-emails.sql
+MIGRATION_GUS255=db/migrations/gus-255-ai-illustration-flag-backfill.sql
 
 # 0073 CREATES THE BUNDLE LEDGER: `public.gus_bundles_applied`, the
 # audit trail of the DISH DEPTH BUNDLES that scripts/gustale-import
@@ -1632,6 +1633,22 @@ run_pg -f - < packages/db/seed-chongqing-locators.sql >/dev/null 2>&1 || { echo 
 run_pg -f - < "$MIGRATION_GUS253" >/tmp/mgus253.log 2>&1 || { echo "FAILED: gus-253"; grep -E 'ERROR|NOTICE' /tmp/mgus253.log | tail -12; fail=1; }
 run_pg -f - < "$MIGRATION_GUS254" >/tmp/mgus254.log 2>&1 || { echo "FAILED: gus-254"; grep -E 'ERROR|NOTICE' /tmp/mgus254.log | tail -12; fail=1; }
 [ $fail -eq 0 ] || exit 1
+
+# The AI-illustration flag backfill.
+#
+# The proofs must RUN. A migration whose own proof did not execute would
+# exit 0 and prove nothing -- so the marker is required, and so is a
+# non-zero PASS count (the marker check alone only rejects a non-zero
+# FAILED count).
+run_pg -f - < "$MIGRATION_GUS255" >/tmp/mgus255.log 2>&1 || { echo "FAILED: gus-255"; grep -E 'ERROR|NOTICE' /tmp/mgus255.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the AI-illustration flag backfill" "GUS255_AI_ILLUSTRATION_FLAG_PROOFS" /tmp/mgus255.log \
+  || { echo "FAILED: the gus-255 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS255_AI_ILLUSTRATION_FLAG_PROOFS: [1-9][0-9]* passed' /tmp/mgus255.log >/dev/null \
+  || { echo "FAILED: gus-255 did not report a non-zero PASS count"; grep -E 'GUS255_AI_ILLUSTRATION_FLAG_PROOFS' /tmp/mgus255.log | tail -3; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS255_AI_ILLUSTRATION_FLAG_PROOFS' /tmp/mgus255.log | tail -1 || true
 
 # The rewrite is the entire point of the migration, so the count of
 # rewritten rows is asserted to be EXACTLY eleven. A "0 row(s)" rewrite

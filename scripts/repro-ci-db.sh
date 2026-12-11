@@ -978,6 +978,18 @@ if ! grep -qE 'GUS254_MEDIA_CREDIT_PROOFS: 3 passed, 0 failed' /tmp/repro_gus254
 fi
 grep -E 'gus-254' /tmp/repro_gus254.log | tail -1 || true
 
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-255-ai-illustration-flag-backfill.sql" > /tmp/repro_gus255.log 2>&1 \
+  || { echo "  FAILED: gus-255"; grep -E 'ERROR' /tmp/repro_gus255.log | head -8; fail=1; }
+
+# The proofs must RUN. A migration whose own proof did not execute would
+# exit 0 and prove nothing.
+if ! grep -qE 'GUS255_AI_ILLUSTRATION_FLAG_PROOFS: 3 passed, 0 failed' /tmp/repro_gus255.log; then
+  echo "  FAILED: the gus-255 proofs did not run."
+  grep -E 'gus-255' /tmp/repro_gus255.log || true
+  fail=1
+fi
+grep -E 'gus-255' /tmp/repro_gus255.log | tail -1 || true
+
 # The READER-TEXT LEAK GATE.
 #
 # The reader-text guard (scripts/lib/bundle_reader_text.py) is wired
