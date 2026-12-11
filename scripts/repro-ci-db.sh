@@ -1040,6 +1040,25 @@ grep -qE 'ANATOMY_ILLUSTRATION_JOBS_PROOFS: [1-9][0-9]* passed' /tmp/repro_0074.
   || { echo "  FAILED: 0074 reported no passing proof"; grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/repro_0074.log | tail -3; fail=1; }
 grep -E 'ANATOMY_ILLUSTRATION_JOBS_PROOFS' /tmp/repro_0074.log | tail -1 || true
 
+# The AI-illustration flag backfill.
+#
+# It runs HERE, after 0074, because 0074 is what CREATES
+# `media.is_ai_illustration`. The column does not exist before 0074 has
+# run, so a migration placed earlier fails on the fixture with "column
+# is_ai_illustration does not exist".
+#
+# The proofs must RUN. A migration whose own proof did not execute would
+# exit 0 and prove nothing.
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-255-ai-illustration-flag-backfill.sql" > /tmp/repro_gus255.log 2>&1 \
+  || { echo "  FAILED: gus-255"; grep -E 'ERROR' /tmp/repro_gus255.log | head -8; fail=1; }
+
+if ! grep -qE 'GUS255_AI_ILLUSTRATION_FLAG_PROOFS: 3 passed, 0 failed' /tmp/repro_gus255.log; then
+  echo "  FAILED: the gus-255 proofs did not run."
+  grep -E 'gus-255' /tmp/repro_gus255.log || true
+  fail=1
+fi
+grep -E 'gus-255' /tmp/repro_gus255.log | tail -1 || true
+
 # 0075 -- the PRACTICE NOTES.
 #
 # The Phase D table: the dish's preparations, its sensory portrait, its
