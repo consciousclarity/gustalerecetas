@@ -3605,6 +3605,36 @@ jobs:
         DEPLOY_BUILD_DIR: ${{ vars.GUSTALE_BUILD_DIR || '/home/deploy/gustale-build' }}
         DEPLOY_SSH_HOME: ${{ vars.GUSTALE_SSH_HOME || '/home/hermes' }}
       steps:
+        # Twice (2026-12-10 15:12Z, 2026-12-11 03:06Z) the very first SSH
+        # connection timed out ("dial tcp …:22: i/o timeout") and the
+        # deploy failed before touching anything. On the server there was
+        # no trace of it: ufw allows 22, fail2ban had banned nobody, the
+        # conntrack table was nearly empty, and sshd logged no attempt at
+        # that minute. The packets never arrived, so the drop is on the
+        # network path between this runner and Hostinger.
+        #
+        # So wait for the port before deploying: a short outage is ridden
+        # out here instead of failing the deploy. The runner's public IP is
+        # printed so a repeat can be reported to Hostinger with the exact
+        # address. If it never answers, a fresh runner (new IP) is the fix:
+        # "Re-run failed jobs".
+        - name: Wait until the server answers on SSH
+          env:
+            SSH_HOST: ${{ secrets.HOSTINGER_HOST }}
+          run: |
+            ip=$(curl -fsS --max-time 10 https://api.ipify.org || echo unknown)
+            echo "This runner's public IP: $ip"
+            for try in 1 2 3 4 5 6 7 8 9 10; do
+              if timeout 10 bash -c 'exec 3<>"/dev/tcp/$SSH_HOST/22"' 2>/dev/null; then
+                echo "SSH port answered on try $try."
+                exit 0
+              fi
+              echo "Try $try/10: no answer on port 22 within 10 s; waiting 10 s."
+              sleep 10
+            done
+            echo "::error::The server did not answer on SSH for about 3 minutes from this runner (public IP $ip). Nothing was deployed and nothing on the server changed. Use 'Re-run failed jobs': a new runner gets a new IP."
+            exit 1
+
         # Always notify (success or failure). The notify step is wrapped
         # in `if: always()` and runs regardless of deploy outcome.
         - name: Deploy via SSH
