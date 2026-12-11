@@ -82,9 +82,10 @@ possible:
    Do not install it as an always-on service. Start it, start the
    workflow, let it finish.
 3. **Only this workflow, only from trusted people.** Never add the
-   `nearby-data` label to any other workflow. The workflow starts only
-   by hand (`workflow_dispatch`), which needs write access to the
-   repository. Keep **Settings → Actions → General → "Require approval
+   `nearby-data` label to any other workflow. A self-hosted run starts
+   only by hand (`workflow_dispatch`, which needs write access to the
+   repository); the monthly scheduled run always uses GitHub-hosted
+   machines and never this runner. Keep **Settings → Actions → General → "Require approval
    for all outside collaborators"** switched on, so a fork's pull
    request cannot run workflows without the owner's approval. Do not
    approve a workflow run from a pull request while this runner is
