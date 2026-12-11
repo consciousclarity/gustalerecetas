@@ -394,14 +394,20 @@ export function classifyCandidates(
 
   out.sort((a, b) => a.distanceMeters - b.distanceMeters);
 
+  // A place mapped twice (a node and a building) under one name. Only
+  // venues with the SAME name can be duplicates, so group by name first:
+  // comparing every venue with every kept one took seconds where a
+  // regional cuisine matches thousands of places (ramen → japanese in
+  // Tokyo). Same result, in the same order.
   const kept: NearbyVenue[] = [];
+  const keptByName = new Map<string, NearbyVenue[]>();
   for (const venue of out) {
-    const duplicate = kept.some(
-      (k) =>
-        k.name.toLocaleLowerCase("und") ===
-          venue.name.toLocaleLowerCase("und") && haversineMeters(k, venue) < 60,
-    );
-    if (!duplicate) kept.push(venue);
+    const name = venue.name.toLocaleLowerCase("und");
+    const sameName = keptByName.get(name);
+    if (sameName?.some((k) => haversineMeters(k, venue) < 60)) continue;
+    kept.push(venue);
+    if (sameName) sameName.push(venue);
+    else keptByName.set(name, [venue]);
   }
   return kept;
 }
