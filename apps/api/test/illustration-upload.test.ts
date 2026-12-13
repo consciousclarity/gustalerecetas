@@ -49,6 +49,7 @@ import {
   minioIllustrationStorage,
   setRouteIllustrationStorage,
 } from "../src/lib/illustration-jobs.js";
+import { PRIVATE_BUCKET, PUBLIC_BUCKET } from "../src/lib/minio.js";
 import { buildServer } from "../src/server.js";
 
 const mockGetSession = vi.spyOn(authModule.auth.api, "getSession");
@@ -616,11 +617,16 @@ describe("the finished-plate upload path", () => {
     // are PUBLIC, and the two must not be confused: a master key in
     // the public bucket would put the authoritative file in front of
     // every reader.
+    // The bucket names come from the SOURCE OF TRUTH, not from a
+    // hardcoded string. They are environment-dependent -- CI and the
+    // local harness name them differently -- and a test that asserts
+    // on the wrong name finds nothing, and then fails for a reason
+    // that has nothing to do with the thing it is testing.
     const privateKeys = [...storedObjects.keys()].filter((k) =>
-      k.startsWith("gustale-media-private/"),
+      k.startsWith(`${PRIVATE_BUCKET}/`),
     );
     const publicKeys = [...storedObjects.keys()].filter((k) =>
-      k.startsWith("gustale-media/"),
+      k.startsWith(`${PUBLIC_BUCKET}/`),
     );
     expect(privateKeys.length).toBe(1);
     expect(privateKeys[0]).toContain("/master.");
