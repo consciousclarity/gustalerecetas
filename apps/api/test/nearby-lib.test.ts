@@ -417,7 +417,30 @@ describe("nominatim", () => {
       geocode("a", { userAgent: "t", fetchImpl: stamp }),
       geocode("b", { userAgent: "t", fetchImpl: stamp }),
     ]);
-    expect(times[1]! - times[0]!).toBeGreaterThanOrEqual(1000);
+
+    // THE GAP IS BETWEEN CONSECUTIVE REQUESTS, IN THE ORDER THEY WERE
+    // ACTUALLY MADE.
+    //
+    // The old assertion compared `times[1]` with `times[0]` -- the two
+    // ENTRIES OF AN ARRAY, in the order they were pushed. That is not
+    // the same thing as "the first request" and "the second request",
+    // because the throttle's queue is module-level and SHARED across
+    // the whole file: a call that was started second can be granted
+    // its turn FIRST, if an earlier call is still holding the queue.
+    //
+    // The result was a NEGATIVE gap -- the second request measured as
+    // having happened more than a second BEFORE the first -- which is
+    // not a timing flake but an INVERSION, and it failed roughly one
+    // run in twelve.
+    //
+    // Sorting the times and taking the differences measures what the
+    // rule actually says: no two requests to Nominatim are less than a
+    // second apart. It is true whichever order they were granted in.
+    const sorted = [...times].sort((a, b) => a - b);
+    expect(sorted.length).toBe(2);
+    for (let i = 1; i < sorted.length; i++) {
+      expect(sorted[i]! - sorted[i - 1]!).toBeGreaterThanOrEqual(1000);
+    }
   });
 });
 

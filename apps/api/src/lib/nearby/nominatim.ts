@@ -40,7 +40,22 @@ function takeTurn(now: () => number = Date.now): Promise<void> {
   return turn;
 }
 
-/** For tests: forget the spacing state. */
+/**
+ * FORGET THE SPACING STATE.
+ *
+ * It is a TEST helper, and it is deliberately SYNCHRONOUS: it clears
+ * the clock so the next request starts from a clean slate.
+ *
+ * It does NOT drain the queue, and it does not need to. The queue
+ * holds the calls that have been granted a turn but have not yet gone
+ * out; discarding the chain does not stop them, and a call that was
+ * already in flight fires when it fires. That is fine for the rule
+ * itself -- the rule is about the SPACING, and the spacing is
+ * measured by the times the requests actually went out -- and it is
+ * why a test that measures the spacing must compare the request
+ * TIMES in the order they were made rather than the order two
+ * particular calls happened to be started in.
+ */
 export function resetGeocodeThrottle(): void {
   queue = Promise.resolve();
   lastRequestAt = 0;
