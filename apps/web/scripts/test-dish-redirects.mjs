@@ -250,10 +250,23 @@ test("the parser reads the repo's own map, and every entry in it is valid", () =
   // retires, and every one of them must survive the parser and the
   // validator -- a redirect that the generator cannot read is a
   // redirect that does not exist.
+  //
+  // The Phase 2 pairs are here too, and they are listed EXPLICITLY
+  // rather than counted. A count would let a pair be added or dropped
+  // without anyone seeing which; naming them means a change to the
+  // set has to be a deliberate edit to this list.
   assert.deepEqual(pairs, [
     { from: "shakshouka", to: "shakshuka" },
     { from: "manti-food", to: "manti" },
     { from: "menemen-food", to: "menemen" },
+    { from: "ceviche", to: "ceviche-peruvian" },
+    { from: "goulash", to: "goulash-hungarian" },
+    { from: "hamburger", to: "hamburger-american" },
+    { from: "moussaka", to: "moussaka-greek" },
+    { from: "paella", to: "paella-valenciana" },
+    { from: "ramen", to: "ramen-japanese" },
+    { from: "tagine", to: "tagine-moroccan" },
+    { from: "nasi-campur", to: "nasi-campur-bali" },
   ]);
   assert.deepEqual(validateDishRedirects(pairs), []);
 });
