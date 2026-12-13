@@ -2872,6 +2872,30 @@ export const anatomyIllustrationJobStatus = [
 export type AnatomyIllustrationJobStatus =
   (typeof anatomyIllustrationJobStatus)[number];
 
+/**
+ * THE BRIEF OF AN UPLOADED PLATE.
+ *
+ * A plate that was drawn OUTSIDE the pipeline does not have an
+ * editorial brief in the prompt sense: there was no prompt to send.
+ * What it has is a record of WHAT WAS UPLOADED and under which
+ * preparation it was uploaded.
+ *
+ * It is a distinct shape rather than a partial `AnatomyIllustrationBrief`
+ * because a partial brief would claim fields the editor never filled
+ * in -- and a brief with empty required fields is a brief that says
+ * something untrue.
+ */
+export interface AnatomyIllustrationUploadBrief {
+  /** This plate was brought in, not generated here. */
+  uploaded: true;
+  /** The preparation of the dish it illustrates. */
+  preparationKey: string;
+  /** The plain-language scope sentence, if one was given. */
+  scopeCaption: string;
+  /** The aspect ratio the plate was made at. */
+  aspectRatio: string;
+}
+
 /** The seven editorial fields of an illustration brief. */
 export interface AnatomyIllustrationBrief {
   /** The precise preparation and locality. */
@@ -2915,7 +2939,9 @@ export const anatomyIllustrationJobs = pgTable(
     // generated brief lives: the job row is created by the brief save
     // with status 'pending', so the brief has a home from the moment
     // the editor types it.
-    brief: jsonb("brief").$type<AnatomyIllustrationBrief>().notNull(),
+    brief: jsonb("brief")
+      .$type<AnatomyIllustrationBrief | AnatomyIllustrationUploadBrief>()
+      .notNull(),
     // The job's state. 'succeeded' is the only state that means there
     // is an asset.
     status: text("status").$type<AnatomyIllustrationJobStatus>().notNull(),
@@ -3323,6 +3349,18 @@ export const media = pgTable("media", {
     promptRevision: string;
     masterKey: string;
     brief?: Record<string, unknown>;
+    /**
+     * WHERE THE PLATE CAME FROM.
+     *
+     * "generated" (the default, absent) means a provider was asked
+     * for it. "upload" means an editor uploaded a plate that was made
+     * elsewhere. The two are told apart by this field so an auditor
+     * can see which rows were drawn by a model and which were brought
+     * in by hand.
+     */
+    source?: "generated" | "upload";
+    /** When an uploaded plate was brought in. */
+    uploadedAt?: string;
   } | null>(),
   /**
    * Is this asset an AI-GENERATED ILLUSTRATION?

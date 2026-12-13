@@ -39,7 +39,12 @@
  * `provenance.masterKey`.
  */
 
+import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
+import type {
+  AnatomyIllustrationBrief,
+  AnatomyIllustrationUploadBrief,
+} from "@gustale/db";
 import {
   anatomyIllustrationJobs,
   db,
@@ -60,8 +65,10 @@ import {
   PROMPT_MAX_CHARS,
 } from "./illustration-prompt.js";
 import {
+  type DerivedIllustrationSet,
   deriveIllustrationVariants,
   ILLUSTRATION_MIME_TYPE,
+  IllustrationVariantError,
 } from "./illustration-variant.js";
 import {
   type AspectRatio,
@@ -70,7 +77,12 @@ import {
   MINIMAX_IMAGE_MODEL,
   requestIllustration,
 } from "./minimax-illustration.js";
-import { PRIVATE_BUCKET, PUBLIC_BUCKET, uploadStream } from "./minio.js";
+import {
+  PRIVATE_BUCKET,
+  PUBLIC_BUCKET,
+  removeObject,
+  uploadStream,
+} from "./minio.js";
 
 // =====================================================================
 // THE STORAGE SEAM
@@ -92,6 +104,18 @@ export interface IllustrationStorage {
     bytes: Buffer,
     mimeType: string,
   ): Promise<void>;
+  /**
+   * REMOVE an object.
+   *
+   * It exists for ONE reason: the upload path writes its objects
+   * BEFORE its database transaction, because a transaction cannot roll
+   * back a PUT. If the transaction then fails, the objects are
+   * orphans, and the compensation is to delete them.
+   *
+   * A test supplies an in-memory store and can therefore PROVE that
+   * the compensation runs, rather than taking it on trust.
+   */
+  remove(bucket: string, key: string): Promise<void>;
 }
 
 /** THE REAL STORAGE: MinIO. */
@@ -105,7 +129,38 @@ export const minioIllustrationStorage: IllustrationStorage = {
       mimeType,
     );
   },
+  async remove(bucket, key) {
+    await removeObject(bucket, key);
+  },
 };
+
+/**
+ * THE STORAGE THE ROUTES USE.
+ *
+ * The service takes its storage as an argument, which is how a unit
+ * test proves the service's behaviour without a running MinIO. But a
+ * ROUTE cannot pass an argument, so the routes need a default they can
+ * reach -- and a test that exercises the route end to end needs to
+ * swap THAT default for an in-memory one.
+ *
+ * So this is a settable module-level default. It starts as MinIO and
+ * it is MinIO in production; a test replaces it and puts it back.
+ */
+let routeStorage: IllustrationStorage = minioIllustrationStorage;
+
+/** Replace the storage the routes use. Returns the previous one. */
+export function setRouteIllustrationStorage(
+  storage: IllustrationStorage,
+): IllustrationStorage {
+  const previous = routeStorage;
+  routeStorage = storage;
+  return previous;
+}
+
+/** The storage the routes use right now. */
+export function getRouteIllustrationStorage(): IllustrationStorage {
+  return routeStorage;
+}
 
 // =====================================================================
 // THE BRIEF, VALIDATED
@@ -726,6 +781,471 @@ export async function generateIllustration(
         { retryable: err.retryable },
       );
     }
+    throw err;
+  }
+}
+
+// =====================================================================
+// UPLOADING A FINISHED PLATE
+// =====================================================================
+//
+// THE SECOND WAY A PLATE GETS INTO THE PIPELINE.
+//
+// The flagship Archival Monograph plates -- laksa, pho-vietnamese,
+// bouillabaisse, tom-yum -- are drawn OUTSIDE MiniMax, because a
+// hand-curated pen-and-ink plate gets the ingredients right and a
+// generated one does not. Those plates then need to enter the SAME
+// pipeline: the same job ledger, the same provenance, the same
+// derivative ladder, the same explicit Approve/Reject/Rollback gate,
+// the same annotation invalidation, and the same click-to-annotate
+// editor.
+//
+// So this is not a second pipeline. It is the SAME pipeline with the
+// provider call replaced by an upload.
+//
+// WHAT IS DIFFERENT, AND WHY
+// --------------------------
+//
+//   1. THE BYTES ARE GIVEN, NOT ASKED FOR. There is no provider, no
+//      API key, no quota and no charge. So this path is NOT gated by
+//      MINIMAX_API_KEY or MINIMAX_LIVE_GENERATION: a server with live
+//      generation switched off can still accept a curated plate, and
+//      that is the whole point of it.
+//
+//   2. THE IDEMPOTENCY KEY IS THE BYTES' OWN DIGEST. A generated job
+//      is keyed on the BRIEF, because the same brief means the same
+//      picture. An upload's picture is the file, so its key is the
+//      file's digest: re-uploading the SAME BYTES for the same
+//      (dish, preparation) is the same upload and returns the
+//      existing job. Uploading a REVISED image is a different digest
+//      and therefore a different job.
+//
+//   3. THE APPROVED ASSET IS NEVER TOUCHED. `approved_media_id` is
+//      written ONLY by `approveIllustration()`. An upload creates a
+//      job with an asset and NO approval, so the plate appears in the
+//      admin review list and waits for a human to approve it. The
+//      reader sees nothing until they do.
+//
+// WHY THE ORDER IS: BYTES, THEN OBJECTS, THEN ONE TRANSACTION
+// ------------------------------------------------------------
+//
+// The bytes are VERIFIED before anything is written, because a
+// rejected file must never reach the bucket -- an object nobody
+// references is an orphan, and `scripts/sweep-orphan-media.sh` is the
+// only thing that would ever reclaim it.
+//
+// Then the objects go down, and then the three database rows (media,
+// job, audit) go in TOGETHER in one transaction. That gives the
+// stronger guarantee the generation path does not have: there is
+// never a media row without its job row, and never a job row without
+// its audit row.
+//
+// It does NOT make the object writes transactional, and it cannot:
+// a DB transaction cannot roll back a PUT. So a crash between the
+// objects and the transaction leaves an unreferenced object. The
+// compensation is to delete the objects we wrote if the transaction
+// fails, which covers every ordinary failure; only a process crash in
+// that window needs the sweeper.
+
+/**
+ * THE ASPECT RATIOS A PLATE MAY HAVE.
+ *
+ * The same four the brief schema allows. The column itself is plain
+ * text, so this type is the discipline, not the storage.
+ */
+export const UPLOAD_ASPECT_RATIOS = ["1:1", "4:3", "3:4", "16:9"] as const;
+
+export type UploadAspectRatio = (typeof UPLOAD_ASPECT_RATIOS)[number];
+
+export interface UploadIllustrationOptions {
+  dishId: string;
+  dishSlug: string;
+  preparationKey: string;
+  /** The verified bytes of the finished plate. */
+  bytes: Buffer;
+  /**
+   * The media type, VERIFIED FROM THE BYTES -- never from the
+   * client's Content-Type and never from the filename.
+   */
+  mimeType: string;
+  /** The editor's width, in pixels. */
+  width: number;
+  /** The editor's height, in pixels. */
+  height: number;
+  /** Who made the plate. "antigravity", "gemini", "manual-upload". */
+  provider: string;
+  /** Which model or method made it. "nano-banana", "hand-drawn". */
+  model: string;
+  /**
+   * Is this an AI-GENERATED illustration?
+   *
+   * It defaults to TRUE, so an AI plate always carries honest AI
+   * disclosure unless an editor explicitly says otherwise. The
+   * alternative -- defaulting to false -- would let a generated plate
+   * be published without disclosure by omission.
+   */
+  isAiIllustration: boolean;
+  /** The credit line. Defaults to an honest one built from the model. */
+  credit?: string | undefined;
+  /** The prompt or description the plate was made from. */
+  prompt?: string | undefined;
+  /** The plain-language scope sentence the reader sees. */
+  scopeCaption?: string | undefined;
+  /** The aspect ratio, if the editor stated one. */
+  aspectRatio?: UploadAspectRatio | undefined;
+  /** The brief, if the editor supplied one. */
+  brief?: Record<string, unknown> | undefined;
+  userId: string;
+  /** Where the bytes go. Injected so the suite needs no MinIO. */
+  storage?: IllustrationStorage;
+}
+
+export interface UploadIllustrationResult {
+  job: IllustrationJobView;
+  /** True when these exact bytes were already uploaded. */
+  deduplicated: boolean;
+  /** True when a NEW job row was created. */
+  uploaded: boolean;
+}
+
+/**
+ * THE MEDIA TYPES A UPLOADED PLATE MAY BE.
+ *
+ * The map is keyed by the media type and the value is the extension
+ * the master is stored under, because the key must not lie about the
+ * object: a PNG stored as `master.jpg` is a file that says it is
+ * something it is not, and the private object's Content-Type would be
+ * wrong too.
+ */
+const UPLOAD_MASTER_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+/**
+ * THE SHORTEST SIDE AN UPLOADED PLATE MAY HAVE.
+ *
+ * The derivative ladder's narrowest rung is 320px wide, and the
+ * markers are placed on a phone. A master narrower than that would
+ * publish a picture whose smallest rendition is already an upscale.
+ */
+export const UPLOAD_MIN_SHORTEST_SIDE = 320;
+
+/**
+ * UPLOAD A FINISHED PLATE INTO THE PIPELINE.
+ *
+ * It is the same pipeline as `generateIllustration()`: the same
+ * storage layout, the same derivative ladder, the same media row, the
+ * same job row, the same audit trail, and the same explicit approval
+ * gate. The only thing it does not do is call a provider.
+ */
+export async function uploadIllustration(
+  options: UploadIllustrationOptions,
+): Promise<UploadIllustrationResult> {
+  const {
+    dishId,
+    dishSlug,
+    preparationKey,
+    bytes,
+    mimeType,
+    width,
+    height,
+    provider,
+    model,
+    isAiIllustration,
+    credit,
+    prompt,
+    scopeCaption,
+    aspectRatio,
+    brief: suppliedBrief,
+    userId,
+    storage = getRouteIllustrationStorage(),
+  } = options;
+
+  const extension = UPLOAD_MASTER_EXTENSIONS[mimeType];
+  if (!extension) {
+    throw httpError(
+      400,
+      "unsupported_media_type",
+      `A finished plate must be a JPEG, a PNG or a WebP. This one is ${mimeType}.`,
+    );
+  }
+
+  if (bytes.byteLength === 0) {
+    throw httpError(400, "empty_file", "The uploaded plate is empty.");
+  }
+
+  const shortestSide = Math.min(width, height);
+  if (shortestSide < UPLOAD_MIN_SHORTEST_SIDE) {
+    throw httpError(
+      400,
+      "image_too_small",
+      `A finished plate must be at least ${UPLOAD_MIN_SHORTEST_SIDE}px on its shortest side. This one is ${width}x${height}.`,
+    );
+  }
+
+  // ── the renditions ─────────────────────────────────────────────────
+  //
+  // Derived BEFORE anything is written, because a master that cannot
+  // be rendered (a multi-frame animation, say) must not leave an
+  // object behind.
+  let derived: DerivedIllustrationSet;
+  try {
+    derived = await deriveIllustrationVariants({
+      master: bytes,
+      masterMimeType: mimeType,
+    });
+  } catch (err) {
+    if (err instanceof IllustrationVariantError) {
+      // The bytes are not a single publishable picture. That is the
+      // editor's mistake, not the server's, so it is a 400.
+      throw httpError(400, err.code, err.message);
+    }
+    throw err;
+  }
+
+  // The prompt is NOT length-checked against MiniMax's budget: it is
+  // never sent to MiniMax. It is stored so an auditor can read what
+  // the plate was made from.
+  const storedPrompt =
+    prompt && prompt.trim().length > 0
+      ? prompt.trim()
+      : "[uploaded illustration]";
+  const promptRevision = await hashPrompt(storedPrompt);
+
+  // ── the idempotency key ───────────────────────────────────────────
+  //
+  // The key is the DIGEST OF THE BYTES, namespaced to uploads. The
+  // namespace matters: a generated job's key is a plain sha256 of the
+  // canonical brief JSON, so without the prefix an upload's digest
+  // could in principle collide with one of those.
+  //
+  // `assetVersion` is the sha256 of the MASTER bytes, and every
+  // rendition of it records the same digest -- which is what makes an
+  // annotation measured on the 320px rendition the same measurement
+  // as one measured on the 1024px one.
+  const assetVersion = derived.assetVersion;
+  const briefRevisionHash = createHash("sha256")
+    .update(`upload:${assetVersion}`)
+    .digest("hex");
+
+  // The SAME bytes for the SAME (dish, preparation) is the SAME
+  // upload. It must not create a second job, a second media row or a
+  // second set of objects.
+  const existing = await findJobForBrief(
+    dishId,
+    preparationKey,
+    briefRevisionHash,
+  );
+  if (existing && existing.status === "succeeded" && existing.assetMediaId) {
+    return { job: existing, deduplicated: true, uploaded: false };
+  }
+
+  // ── the objects ────────────────────────────────────────────────────
+  const version = briefRevisionHash.slice(0, 16);
+  const prefix = `dishes/${dishSlug}/illustration/${version}`;
+
+  // The MASTER goes to the PRIVATE bucket: it is the authoritative
+  // artefact and it is what `asset_version` is the digest of.
+  const masterKey = `${prefix}/master.${extension}`;
+  const writtenKeys: Array<{ bucket: string; key: string }> = [];
+
+  try {
+    await storage.put(PRIVATE_BUCKET, masterKey, bytes, mimeType);
+    writtenKeys.push({ bucket: PRIVATE_BUCKET, key: masterKey });
+
+    // The renditions go to the PUBLIC bucket: the reader path serves
+    // them directly, and they are the only thing a reader ever sees.
+    const variants: Record<string, string> = {};
+    for (const variant of derived.variants) {
+      const key = `${prefix}/${variant.storageKey}`;
+      await storage.put(
+        PUBLIC_BUCKET,
+        key,
+        variant.buffer,
+        ILLUSTRATION_MIME_TYPE,
+      );
+      writtenKeys.push({ bucket: PUBLIC_BUCKET, key: key });
+      variants[String(variant.width)] = key;
+    }
+
+    // ── the three rows, in ONE transaction ───────────────────────────
+    //
+    // The media row, the job row and the audit row go in together, so
+    // there is never a media row without its job, nor a job without
+    // its audit record.
+    //
+    // `approvedMediaId` is NOT in the insert. An upload creates a
+    // candidate; only `approveIllustration()` changes what the reader
+    // sees.
+    const resolvedAspectRatio: UploadAspectRatio = aspectRatio ?? "1:1";
+    const uploadedAt = new Date().toISOString();
+
+    const insertedMedia = await db.transaction(async (tx) => {
+      const mediaRows = await tx
+        .insert(media)
+        .values({
+          storageKey: `${prefix}/${derived.primary.storageKey}`,
+          mimeType: ILLUSTRATION_MIME_TYPE,
+          byteSize: derived.primary.buffer.byteLength,
+          width: derived.primary.width,
+          height: derived.primary.height,
+          variants,
+          altText:
+            scopeCaption && scopeCaption.trim().length > 0
+              ? scopeCaption.trim()
+              : `An illustration of ${dishSlug}.`,
+          // The credit goes in `credit`. It does NOT go in
+          // `rights_credit` or any of the other five rights columns:
+          // those classify the row as an ARCHIVAL SCAN, and a plate is
+          // not a scan. `gus_media_is_archival_scan(media)` must stay
+          // false, so this row can still be published.
+          credit:
+            credit && credit.trim().length > 0
+              ? credit.trim()
+              : isAiIllustration
+                ? `AI-generated illustration (${model})`
+                : "Editorial illustration",
+          assetVersion,
+          scopeCaption:
+            scopeCaption && scopeCaption.trim().length > 0
+              ? scopeCaption.trim()
+              : null,
+          provenance: {
+            source: "upload",
+            provider,
+            model,
+            // `generatedAt` is REQUIRED by the provenance type. For an
+            // upload there was no generation, but the field still has
+            // to say WHEN this plate came into the pipeline -- and the
+            // honest value for that is the moment it was uploaded.
+            generatedAt: uploadedAt,
+            uploadedAt,
+            promptRevision,
+            masterKey,
+            // `brief` is OMITTED rather than set to null when there is
+            // none: the provenance type declares it as optional, not
+            // nullable, and a null there would be a type the reader
+            // path has to guard against for no gain.
+            ...(suppliedBrief ? { brief: suppliedBrief } : {}),
+          },
+          isAiIllustration,
+          uploadedBy: userId,
+        })
+        .returning();
+
+      const mediaRow = mediaRows[0];
+      if (!mediaRow) {
+        throw httpError(
+          500,
+          "media_not_created",
+          "The uploaded plate could not be recorded.",
+        );
+      }
+
+      const jobRows = await tx
+        .insert(anatomyIllustrationJobs)
+        .values({
+          dishId,
+          preparationKey,
+          briefRevisionHash,
+          // The brief is the editor's, when they supplied one. The
+          // default is an honest description of what this job is, and
+          // it is stored rather than left out because the column is
+          // NOT NULL.
+          brief: (suppliedBrief ?? {
+            uploaded: true,
+            preparationKey,
+            scopeCaption: scopeCaption ?? "",
+            aspectRatio: resolvedAspectRatio,
+          }) as unknown as
+            | AnatomyIllustrationBrief
+            | AnatomyIllustrationUploadBrief,
+          status: "succeeded",
+          provider,
+          model,
+          prompt: storedPrompt,
+          promptRevision,
+          aspectRatio: resolvedAspectRatio,
+          assetMediaId: mediaRow.id,
+          // THE APPROVED ASSET IS NOT SET HERE. An upload is a
+          // CANDIDATE. Only an explicit approval changes what the
+          // reader sees.
+          approvedMediaId: null,
+          attemptCount: 1,
+          createdBy: userId,
+        })
+        .returning();
+
+      const jobRow = jobRows[0];
+      if (!jobRow) {
+        throw httpError(
+          500,
+          "job_not_created",
+          "The uploaded plate could not be recorded as a job.",
+        );
+      }
+
+      await tx.insert(editHistory).values({
+        userId,
+        targetType: "dish",
+        targetId: dishId,
+        action: "update" satisfies EditAction,
+        diff: {
+          illustrationUploaded: {
+            jobId: jobRow.id,
+            mediaId: mediaRow.id,
+            provider,
+            model,
+            isAiIllustration,
+            assetVersion,
+          },
+        },
+        comment: `Uploaded a finished plate (${provider}/${model}) for ${preparationKey}`,
+      });
+
+      return jobRow;
+    });
+
+    const finalJob = await db
+      .select()
+      .from(anatomyIllustrationJobs)
+      .where(eq(anatomyIllustrationJobs.id, insertedMedia.id))
+      .limit(1);
+
+    const job = finalJob[0] as unknown as IllustrationJobView | undefined;
+    if (!job) {
+      throw httpError(
+        500,
+        "job_not_readable",
+        "The uploaded plate could not be read back after the upload.",
+      );
+    }
+
+    return { job, deduplicated: false, uploaded: true };
+  } catch (err) {
+    // COMPENSATE.
+    //
+    // The objects were written BEFORE the transaction, and a database
+    // transaction cannot roll back a PUT. So if the rows did not go in,
+    // the objects we wrote are orphans -- and `scripts/sweep-orphan-
+    // media.sh` is the only thing that would ever reclaim them.
+    //
+    // Deleting them here covers every ordinary failure: a bad row, a
+    // constraint violation, a crash in the transaction. Only a process
+    // crash BETWEEN the writes and the transaction leaves anything
+    // behind, and that is what the sweeper is for.
+    await Promise.all(
+      writtenKeys.map(async ({ bucket, key }) => {
+        try {
+          await storage.remove(bucket, key);
+        } catch {
+          // The object is already unreachable, or the bucket refused.
+          // Either way the sweeper will find it.
+        }
+      }),
+    );
     throw err;
   }
 }
