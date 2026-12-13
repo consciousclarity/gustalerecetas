@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { resolveApprovalCaption } from "../../lib/adminIllustrationUpload";
 import {
   clickToPercent,
   conflictingPairs,
@@ -12,6 +13,7 @@ import {
   warningWidths,
 } from "../../lib/annotationEditor";
 import {
+  type AdminIllustrationJob,
   type AdminIllustrationsResponse,
   ApiError,
   type ApprovedIllustration,
@@ -341,8 +343,16 @@ export function AdminIllustrationEditor({ slug }: Props) {
 
       const result = await uploadAdminIllustration(slug, form);
       if (result.deduplicated) {
+        // THE MESSAGE NAMES THE PLATE'S ACTUAL STATE.
+        //
+        // "Already in the pipeline" would be a lie for a plate that was
+        // REJECTED: it is not waiting for review, and the editor needs
+        // to know that before they go looking for an Approve button
+        // that will never appear.
         say(
-          "That exact plate is already in the pipeline — nothing was stored again.",
+          result.job.status === "succeeded"
+            ? "That exact plate is already in the pipeline — nothing was stored again."
+            : `That exact plate was already uploaded, and its job is ${result.job.status}. Nothing was stored again.`,
         );
       } else {
         say("Uploaded. Look at it below before you approve it.");
@@ -356,16 +366,46 @@ export function AdminIllustrationEditor({ slug }: Props) {
     }
   }
 
-  async function approve(jobId: string) {
+  /**
+   * APPROVE A JOB.
+   *
+   * THE CAPTION IS RESOLVED, NOT GUESSED.
+   *
+   * The caption sent here becomes the reader's scope caption AND the
+   * image's alt text, so it has to be the caption that belongs to THIS
+   * picture. A job carries its own caption on its brief row, and for
+   * an uploaded plate that is the caption the editor typed into the
+   * upload panel -- which the old code never read. It read only the
+   * MiniMax brief form, so approving an uploaded plate published "An
+   * illustration of this dish." and threw the editor's own caption
+   * away.
+   *
+   * The resolution order and the reasons for it live in
+   * `resolveApprovalCaption()`; it is a pure function, and it is
+   * proved in `adminIllustrationUpload.test.ts`.
+   */
+  async function approve(job: AdminIllustrationJob) {
     setBusy(true);
     try {
+      const jobBrief = job.brief as { scopeCaption?: unknown } | null;
+      const jobScopeCaption =
+        jobBrief && typeof jobBrief.scopeCaption === "string"
+          ? jobBrief.scopeCaption
+          : undefined;
+
+      const caption = resolveApprovalCaption({
+        jobBriefScopeCaption: jobScopeCaption,
+        uploadScopeCaption,
+        briefScopeCaption: brief.scopeCaption,
+        preparation: brief.preparation,
+        slug,
+      });
+
       const result = await approveAdminIllustration(
         slug,
-        jobId,
-        brief.scopeCaption ||
-          `An illustration of ${brief.preparation || "this dish"}.`,
-        brief.scopeCaption ||
-          `An illustration of ${brief.preparation || "this dish"}.`,
+        job.id,
+        caption,
+        caption,
       );
       say(
         result.invalidatedPartCount > 0
@@ -771,6 +811,22 @@ export function AdminIllustrationEditor({ slug }: Props) {
                   attempt
                   {job.attemptCount === 1 ? "" : "s"}
                 </span>
+                {/*
+                  WHO MADE THIS PICTURE.
+
+                  A generated plate says `minimax / image-01`, and an
+                  uploaded one says whatever the editor typed into the
+                  upload panel (`antigravity / nano-banana`, say). The
+                  editor has to be able to tell them apart BEFORE they
+                  click Approve -- an upload is a curated plate they
+                  brought in, and a generation is a machine's guess.
+                  The row says which it is, so Approve is never a
+                  guess either.
+                */}
+                <span>
+                  {" "}
+                  · {job.provider} / {job.model}
+                </span>
                 {job.errorMessage && (
                   <span style={{ color: "var(--error, #b3261e)" }}>
                     {" "}
@@ -782,7 +838,7 @@ export function AdminIllustrationEditor({ slug }: Props) {
                     {" "}
                     <button
                       type="button"
-                      onClick={() => void approve(job.id)}
+                      onClick={() => void approve(job)}
                       disabled={busy}
                     >
                       Approve

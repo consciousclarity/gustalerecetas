@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   postFinishedPlate,
+  resolveApprovalCaption,
   UploadApiError,
 } from "./adminIllustrationUpload.ts";
 
@@ -236,5 +237,170 @@ describe("postFinishedPlate — the finished-plate upload", () => {
       "a slug with a slash must not become two path segments",
     );
     assert.ok(call.url.includes("a%20b%2Fc"));
+  });
+});
+
+/**
+ * THE CAPTION AN APPROVAL PUBLISHES.
+ *
+ * WHY THIS IS A FUNCTION AND NOT A LINE IN THE COMPONENT
+ * -------------------------------------------------------
+ *
+ * The editor's Approve button sends ONE caption, and it becomes the
+ * reader's scope caption AND the image's alt text. So the question
+ * "which caption?" has exactly one answer, and it depends on which
+ * path the job came from:
+ *
+ *   - a GENERATED job has a caption in the MiniMax brief form,
+ *   - an UPLOADED job has a caption the editor typed into the
+ *     upload panel, and it is ALSO stored on the job row, because
+ *     the job row is what an approval can read after the page has
+ *     been reloaded.
+ *
+ * THE BUG THIS FUNCTION EXISTS TO FIX
+ * ----------------------------------
+ *
+ * The Approve handler used to read ONLY the brief form's caption.
+ * So an editor who uploaded a plate with a caption -- and then
+ * approved it -- published "An illustration of this dish." instead,
+ * and the caption they wrote was silently lost. The caption is the
+ * one piece of editorial text that says what the reader is looking
+ * at, so losing it is losing the point of the picture.
+ *
+ * So the caption is resolved in a fixed order, and the FIRST source
+ * that has something to say wins:
+ *
+ *   1. THE JOB'S OWN STORED CAPTION. This is the one that was
+ *      actually uploaded with these bytes, and it survives a page
+ *      reload -- so it is the source that cannot be wrong.
+ *   2. THE UPLOAD PANEL'S CAPTION. The editor's most recent intent
+ *      in this session.
+ *   3. THE BRIEF FORM'S CAPTION. The MiniMax path's caption.
+ *   4. THE FALLBACK. An honest sentence built from the preparation
+ *      or the slug.
+ */
+describe("resolveApprovalCaption — the caption an approval publishes", () => {
+  it("prefers the JOB'S OWN stored caption over everything else", () => {
+    const caption = resolveApprovalCaption({
+      jobBriefScopeCaption: "Bouillabaisse, as it is served in Marseille.",
+      uploadScopeCaption: "A different caption from the upload panel.",
+      briefScopeCaption: "A different caption from the brief form.",
+      preparation: "Bouillabaisse, Marseille",
+      slug: "bouillabaisse",
+    });
+
+    assert.equal(
+      caption,
+      "Bouillabaisse, as it is served in Marseille.",
+      "the caption stored on the job row is the one that was uploaded with these bytes, so it wins",
+    );
+  });
+
+  it("falls back to the UPLOAD panel's caption when the job has none", () => {
+    const caption = resolveApprovalCaption({
+      jobBriefScopeCaption: "",
+      uploadScopeCaption: "  Laksa, as it is served in Singapore.  ",
+      briefScopeCaption: "A different caption from the brief form.",
+      preparation: "Laksa, Singapore",
+      slug: "laksa",
+    });
+
+    assert.equal(
+      caption,
+      "Laksa, as it is served in Singapore.",
+      "the upload panel's caption is the editor's own text for this plate, and it is trimmed",
+    );
+  });
+
+  it("falls back to the BRIEF form's caption when there is no upload caption", () => {
+    const caption = resolveApprovalCaption({
+      jobBriefScopeCaption: "",
+      uploadScopeCaption: "   ",
+      briefScopeCaption: "  Chicken rice as it is served in Singapore.  ",
+      preparation: "Hainanese chicken rice, Singapore",
+      slug: "hainanese-chicken-rice",
+    });
+
+    assert.equal(
+      caption,
+      "Chicken rice as it is served in Singapore.",
+      "a generated job's caption is the brief form's, and it is trimmed",
+    );
+  });
+
+  it("falls back to the preparation when there is no caption at all", () => {
+    const caption = resolveApprovalCaption({
+      jobBriefScopeCaption: "",
+      uploadScopeCaption: "",
+      briefScopeCaption: "",
+      preparation: "Bouillabaisse, Marseille",
+      slug: "bouillabaisse",
+    });
+
+    assert.equal(
+      caption,
+      "An illustration of Bouillabaisse, Marseille.",
+      "with no caption anywhere, an honest sentence is built from the preparation",
+    );
+  });
+
+  it("falls back to the slug when there is no caption and no preparation", () => {
+    const caption = resolveApprovalCaption({
+      jobBriefScopeCaption: "",
+      uploadScopeCaption: "",
+      briefScopeCaption: "",
+      preparation: "",
+      slug: "bouillabaisse",
+    });
+
+    assert.equal(
+      caption,
+      "An illustration of bouillabaisse.",
+      "with nothing at all, the dish's own slug is the honest last resort",
+    );
+  });
+
+  it("treats a WHITESPACE-ONLY job caption as no caption at all", () => {
+    const caption = resolveApprovalCaption({
+      jobBriefScopeCaption: "   ",
+      uploadScopeCaption: "The plate the editor uploaded.",
+      briefScopeCaption: "",
+      preparation: "Laksa",
+      slug: "laksa",
+    });
+
+    assert.equal(
+      caption,
+      "The plate the editor uploaded.",
+      "a blank caption is not a caption: it must not win over a real one",
+    );
+  });
+
+  it("trims the JOB's own caption", () => {
+    const caption = resolveApprovalCaption({
+      jobBriefScopeCaption: "  The plate the editor uploaded.  ",
+      uploadScopeCaption: "",
+      briefScopeCaption: "",
+      preparation: "Laksa",
+      slug: "laksa",
+    });
+
+    assert.equal(
+      caption,
+      "The plate the editor uploaded.",
+      "the stored caption is trimmed like every other source",
+    );
+  });
+
+  it("TOLERATES a job whose brief is not an object at all", () => {
+    const caption = resolveApprovalCaption({
+      jobBriefScopeCaption: undefined,
+      uploadScopeCaption: "",
+      briefScopeCaption: "",
+      preparation: "",
+      slug: "laksa",
+    });
+
+    assert.equal(caption, "An illustration of laksa.");
   });
 });

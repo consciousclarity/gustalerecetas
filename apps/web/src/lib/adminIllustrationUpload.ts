@@ -59,6 +59,79 @@ export interface UploadIllustrationResult {
 }
 
 /**
+ * THE SOURCES A CAPTION CAN COME FROM.
+ *
+ * Each is optional, because each is optional in the world: a job may
+ * carry no caption, an editor may not have typed one into the upload
+ * panel, and the MiniMax brief may have none either.
+ */
+export interface ApprovalCaptionSources {
+  /**
+   * THE CAPTION STORED ON THE JOB ROW.
+   *
+   * For an uploaded plate this is the caption the editor typed into the
+   * upload panel, and it is the source that SURVIVES A PAGE RELOAD --
+   * so it is the one that cannot be wrong.
+   */
+  jobBriefScopeCaption?: string | undefined;
+  /** The caption the editor has typed into the upload panel, right now. */
+  uploadScopeCaption?: string | undefined;
+  /** The caption in the MiniMax brief form. */
+  briefScopeCaption?: string | undefined;
+  /** The preparation, for the fallback sentence. */
+  preparation?: string | undefined;
+  /** The dish's slug, for the fallback sentence. */
+  slug?: string | undefined;
+}
+
+/**
+ * RESOLVE THE CAPTION AN APPROVAL PUBLISHES.
+ *
+ * WHY THE ORDER IS FIXED
+ * ----------------------
+ *
+ * The Approve button sends ONE caption, and it becomes the reader's
+ * scope caption AND the image's alt text. Which caption that is
+ * depends on where the job came from, and the old code got it wrong in
+ * a way that lost the editor's work: it read ONLY the MiniMax brief
+ * form's caption, so approving an UPLOADED plate published "An
+ * illustration of this dish." and threw away the caption the editor
+ * had written for that very picture.
+ *
+ * So the sources are consulted in a fixed order, and the FIRST one
+ * with something to say wins:
+ *
+ *   1. THE JOB'S OWN STORED CAPTION. It is the caption that came in
+ *      with these bytes, and it is still there after a reload.
+ *   2. THE UPLOAD PANEL'S CAPTION. The editor's most recent intent.
+ *   3. THE BRIEF FORM'S CAPTION. The MiniMax path's caption.
+ *   4. THE FALLBACK. An honest sentence built from the preparation, or
+ *      from the slug when there is no preparation.
+ *
+ * A caption that is only whitespace is NOT a caption: it must never
+ * win over a real one.
+ */
+export function resolveApprovalCaption(
+  sources: ApprovalCaptionSources,
+): string {
+  const candidates = [
+    sources.jobBriefScopeCaption,
+    sources.uploadScopeCaption,
+    sources.briefScopeCaption,
+  ];
+
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string") continue;
+    const trimmed = candidate.trim();
+    if (trimmed.length > 0) return trimmed;
+  }
+
+  const subject =
+    (sources.preparation ?? "").trim() || (sources.slug ?? "").trim();
+  return `An illustration of ${subject}.`;
+}
+
+/**
  * SEND A FINISHED PLATE.
  *
  * @param apiBase The API's base URL. "" means the current origin.

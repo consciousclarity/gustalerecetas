@@ -857,6 +857,94 @@ export const UPLOAD_ASPECT_RATIOS = ["1:1", "4:3", "3:4", "16:9"] as const;
 
 export type UploadAspectRatio = (typeof UPLOAD_ASPECT_RATIOS)[number];
 
+/**
+ * THE NUMERIC VALUE OF EACH ALLOWED RATIO.
+ *
+ * It is here so the inference below does not have to parse "4:3" into
+ * a fraction at runtime, and so the two cannot drift apart.
+ */
+const UPLOAD_ASPECT_RATIO_VALUES: Record<UploadAspectRatio, number> = {
+  "1:1": 1,
+  "4:3": 4 / 3,
+  "3:4": 3 / 4,
+  "16:9": 16 / 9,
+};
+
+/**
+ * THE SIGNAL THAT ANOTHER UPLOAD WON THE UNIQUE KEY.
+ *
+ * It is a sentinel rather than an HTTP error because it is NOT a
+ * failure: the plate WAS uploaded, by the request that won the race.
+ * The loser re-reads the winner and hands it back, and the editor sees
+ * the same thing they would have seen had they won -- one job, one
+ * plate, nothing stored twice.
+ *
+ * Its whole job is to be RECOGNISED by the catch block, so that the
+ * catch block knows the compensation must NOT run: the objects are
+ * content-addressed, and the winner owns them.
+ */
+class UploadRaceLost extends Error {
+  constructor() {
+    super("Another upload of the same plate won the race.");
+    this.name = "UploadRaceLost";
+  }
+}
+
+/**
+ * INFER THE ASPECT RATIO FROM THE PICTURE.
+ *
+ * WHY THE PICTURE GETS A VOTE
+ * ----------------------------
+ *
+ * The editor MAY state a ratio, and when they do, their statement
+ * wins: a ratio is a claim about the PUBLISHED picture, and a cropped
+ * or padded publication does not have to match the file.
+ *
+ * But when the editor states NOTHING, the old code recorded "1:1" --
+ * so a 4:3 plate was filed as a square. That is not a neutral
+ * default: it is a false statement about the picture, and the ratio is
+ * what the reader path and the editor's own list read.
+ *
+ * So the ratio is INFERRED from the picture's own dimensions, and
+ * the CLOSEST of the four allowed ratios wins. "Closest" is measured
+ * on the RATIO ITSELF, not on the difference in width, because a
+ * ratio is a ratio: 16:9 (1.778) is nearer to 4:3 (1.333) than 1:1
+ * (1.0) is, and a wide plate must not be filed as a square.
+ *
+ * A picture with no usable dimensions falls back to "1:1", because
+ * there is nothing to infer from and a square is the least-wrong
+ * answer.
+ */
+export function inferAspectRatio(
+  width: number,
+  height: number,
+): UploadAspectRatio {
+  if (!Number.isFinite(width) || !Number.isFinite(height)) return "1:1";
+  if (width <= 0 || height <= 0) return "1:1";
+
+  const actual = width / height;
+
+  // A ratio can OVERFLOW to Infinity even when both dimensions are
+  // finite and positive (1e308 / 1e-308), and it can UNDERFLOW to
+  // zero. Both are ratios no picture has, and both would make every
+  // distance meaningless -- so the extremes are clamped to the widest
+  // and the narrowest of the four allowed ratios, which is what they
+  // are nearest to anyway.
+  if (!Number.isFinite(actual)) return "16:9";
+  if (actual <= 0) return "3:4";
+
+  let best: UploadAspectRatio = "1:1";
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const ratio of UPLOAD_ASPECT_RATIOS) {
+    const distance = Math.abs(actual - UPLOAD_ASPECT_RATIO_VALUES[ratio]);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = ratio;
+    }
+  }
+  return best;
+}
+
 export interface UploadIllustrationOptions {
   dishId: string;
   dishSlug: string;
@@ -1042,6 +1130,31 @@ export async function uploadIllustration(
     return { job: existing, deduplicated: true, uploaded: false };
   }
 
+  // ── A JOB THAT EXISTS BUT IS NOT A LIVE CANDIDATE ─────────────────
+  //
+  // The job row is the ARBITER of the unique key, and it outlives the
+  // picture's usefulness: a rejected job stays `rejected`, a superseded
+  // one stays `superseded`. So the row can be there with a status that
+  // is not `succeeded`.
+  //
+  // THIS IS WHERE THE OLD CODE DELETED SOMETHING IT DID NOT OWN.
+  //
+  // The objects are CONTENT-ADDRESSED: their keys are derived from the
+  // digest of these very bytes. So re-uploading the bytes of a
+  // rejected job writes THE SAME KEYS the rejected job's media row
+  // points at -- and the old code then fell through to the insert,
+  // hit the unique constraint, and ran its compensation:
+  // `storage.remove()` on those keys. It deleted the rejected job's
+  // objects and left its media row pointing at nothing.
+  //
+  // So the answer here is to STOP, before touching storage at all.
+  // The row is returned with its own status, and the editor can see
+  // what happened to that plate. Nothing is written and nothing is
+  // deleted.
+  if (existing) {
+    return { job: existing, deduplicated: true, uploaded: false };
+  }
+
   // ── the objects ────────────────────────────────────────────────────
   const version = briefRevisionHash.slice(0, 16);
   const prefix = `dishes/${dishSlug}/illustration/${version}`;
@@ -1079,7 +1192,12 @@ export async function uploadIllustration(
     // `approvedMediaId` is NOT in the insert. An upload creates a
     // candidate; only `approveIllustration()` changes what the reader
     // sees.
-    const resolvedAspectRatio: UploadAspectRatio = aspectRatio ?? "1:1";
+    //
+    // THE ASPECT RATIO IS THE EDITOR'S IF THEY STATED ONE, AND THE
+    // PICTURE'S OTHERWISE. The old code defaulted to "1:1", which
+    // filed a 4:3 plate as a square.
+    const resolvedAspectRatio: UploadAspectRatio =
+      aspectRatio ?? inferAspectRatio(width, height);
     const uploadedAt = new Date().toISOString();
 
     const insertedMedia = await db.transaction(async (tx) => {
@@ -1176,15 +1294,40 @@ export async function uploadIllustration(
           attemptCount: 1,
           createdBy: userId,
         })
+        // THE UNIQUE INDEX IS THE ARBITER, AND IT IS ASKED TO BE
+        // POLITE ABOUT IT.
+        //
+        // Two uploads of the SAME bytes for the SAME (dish,
+        // preparation) race each other here, and their object keys are
+        // THE SAME KEYS -- the keys are content-addressed. So the loser
+        // of the race must NOT treat its own conflict as a failure:
+        // its objects are not orphans, they are the winner's objects,
+        // and deleting them would break the plate the winner just
+        // committed.
+        //
+        // `ON CONFLICT DO NOTHING` turns the race into an empty
+        // RETURNING instead of a 23505, and the empty RETURNING is
+        // the signal to re-read the winner and hand it back.
+        .onConflictDoNothing({
+          target: [
+            anatomyIllustrationJobs.dishId,
+            anatomyIllustrationJobs.preparationKey,
+            anatomyIllustrationJobs.briefRevisionHash,
+          ],
+        })
         .returning();
 
       const jobRow = jobRows[0];
       if (!jobRow) {
-        throw httpError(
-          500,
-          "job_not_created",
-          "The uploaded plate could not be recorded as a job.",
-        );
+        // SOMEONE ELSE GOT THERE FIRST.
+        //
+        // Throwing rolls the transaction back, so the media row this
+        // transaction created is discarded along with it: there is
+        // never a media row without its job row.
+        //
+        // The sentinel is caught OUTSIDE the transaction, where the
+        // winner can be re-read and the compensation can be skipped.
+        throw new UploadRaceLost();
       }
 
       await tx.insert(editHistory).values({
@@ -1225,6 +1368,38 @@ export async function uploadIllustration(
 
     return { job, deduplicated: false, uploaded: true };
   } catch (err) {
+    // ── THE RACE WE LOST ────────────────────────────────────────────
+    //
+    // Another upload of the same bytes won the unique key. The plate
+    // IS uploaded -- by the winner -- and its objects are the
+    // WINNER'S objects, because the keys are content-addressed.
+    //
+    // So the compensation must NOT run here. Running it is what
+    // deleted the winner's plate: the loser's `storage.remove()` hit
+    // the very keys the winner had just committed, and the winner's
+    // media row was left pointing at nothing.
+    //
+    // The winner is re-read and handed back, and the editor sees a
+    // dedupe: one job, one plate, nothing stored twice.
+    if (err instanceof UploadRaceLost) {
+      const winner = await findJobForBrief(
+        dishId,
+        preparationKey,
+        briefRevisionHash,
+      );
+      if (winner) {
+        return { job: winner, deduplicated: true, uploaded: false };
+      }
+      // The winner's row is not readable. That should not happen --
+      // the conflict proved it existed -- but there is nothing honest
+      // to return, and the objects must not be deleted on a guess.
+      throw httpError(
+        409,
+        "upload_race_lost",
+        "Another upload of the same plate won the race, and its job could not be read back. Please try again.",
+      );
+    }
+
     // COMPENSATE.
     //
     // The objects were written BEFORE the transaction, and a database
@@ -1236,6 +1411,23 @@ export async function uploadIllustration(
     // constraint violation, a crash in the transaction. Only a process
     // crash BETWEEN the writes and the transaction leaves anything
     // behind, and that is what the sweeper is for.
+    //
+    // WHY THIS IS SAFE NOW
+    // ---------------------
+    //
+    // The keys are content-addressed, so "the objects we wrote" and
+    // "the objects someone else owns" are the SAME objects. The
+    // compensation is only safe because every way another job can own
+    // them is handled ABOVE, before this point:
+    //
+    //   - a job that already existed is returned early, before a
+    //     single object was written;
+    //   - a job that landed while we were writing is the race, and it
+    //     is handled above, before the compensation.
+    //
+    // So by the time an error reaches here, this request's objects
+    // belong to nobody else, and removing them is the only honest
+    // thing to do.
     await Promise.all(
       writtenKeys.map(async ({ bucket, key }) => {
         try {
