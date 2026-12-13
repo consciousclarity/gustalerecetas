@@ -417,3 +417,7 @@ phase = "chain"
 [[migration]]
 file = "db/migrations/0075_dish_practice_notes.sql"
 phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-256-dish-duplicate-merges-phase2.sql"
+phase = "chain"

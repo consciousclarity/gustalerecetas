@@ -596,6 +596,7 @@ MIGRATION_GUS252=db/migrations/gus-252-chongqing-locator-and-citation-text-reade
 MIGRATION_GUS253=db/migrations/gus-253-chongqing-verbatim-source-locators.sql
 MIGRATION_GUS254=db/migrations/gus-254-clean-media-credit-emails.sql
 MIGRATION_GUS255=db/migrations/gus-255-ai-illustration-flag-backfill.sql
+MIGRATION_GUS256=db/migrations/gus-256-dish-duplicate-merges-phase2.sql
 
 # 0073 CREATES THE BUNDLE LEDGER: `public.gus_bundles_applied`, the
 # audit trail of the DISH DEPTH BUNDLES that scripts/gustale-import
@@ -1748,6 +1749,38 @@ if [ "$(tr -d ' \n' </tmp/m0075_cols.txt)" != "28" ]; then
   fail=1
 fi
 [ $fail -eq 0 ] || exit 1
+
+# ---------------------------------------------------------------------
+# gus-256 -- THE PHASE 2 DUPLICATE MERGES.
+#
+# Eight more pairs of catalogue slugs that are the same dish under two
+# names, each merged into the surviving record. The rules and the
+# reasons are in the migration's own header.
+#
+# WHY IT IS HERE, AFTER 0075 AND NOT BEFORE: the merge ARCHIVES eight
+# dishes and moves prose onto eight survivors. It reads the sentence
+# rows and the dimension rows that 0075 does not touch, and it writes
+# nothing 0075 depends on, so either order would work. It goes last
+# because it is the newest migration and the chain applies them in
+# order.
+#
+# The FIXTURE case is the one that matters here. The chain's fixture
+# database carries none of the sixteen target dishes, so the migration
+# must SKIP CLEANLY and say so -- it must not assert "these sixteen
+# dishes are merged" on a database that has never heard of them. The
+# witness line says which happened, and the marker check below greps
+# for it.
+# ---------------------------------------------------------------------
+echo "--- the phase 2 duplicate merges"
+run_pg -f - < "$MIGRATION_GUS256" >/tmp/mgus256.log 2>&1 || { echo "FAILED: gus-256"; grep -E 'ERROR|NOTICE' /tmp/mgus256.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the phase 2 duplicate merges" "GUS256_DUPLICATE_MERGE_PROOFS" /tmp/mgus256.log \
+  || { echo "FAILED: the gus-256 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+# The fixture database has none of the sixteen dishes, so the migration
+# skips cleanly and reports zero. It must STILL have reported -- a
+# migration that said nothing would be a gate that did not run.
+grep -E 'GUS256_DUPLICATE_MERGE_PROOFS' /tmp/mgus256.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

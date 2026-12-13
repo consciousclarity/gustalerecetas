@@ -1095,6 +1095,32 @@ if [ "$(tr -d ' \n' </tmp/repro_0075_cols.txt)" != "28" ]; then
 fi
 grep -E 'DISH_PRACTICE_NOTES_PROOFS' /tmp/repro_0075.log | tail -1 || true
 
+# gus-256 -- THE PHASE 2 DUPLICATE MERGES.
+#
+# Eight more pairs of catalogue slugs that are the same dish under two
+# names, each merged into the surviving record. The rules and the
+# reasons are in the migration's own header.
+#
+# This is a MERGE migration, so it needs the same proof discipline the
+# others get: the migration's own assertions run inside its transaction
+# and fail it if the merge did not land. What this step adds is that the
+# migration RAN AT ALL -- a migration that reported nothing would exit 0
+# and prove nothing.
+#
+# The fixture database here carries none of the sixteen target dishes,
+# so the migration skips cleanly and reports zero passed. That is the
+# honest outcome on a database that has never heard of them, and the
+# witness says so.
+step "the phase 2 duplicate merges"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-256-dish-duplicate-merges-phase2.sql" > /tmp/repro_gus256.log 2>&1 \
+  || { echo "  FAILED: gus-256"; grep -E 'ERROR' /tmp/repro_gus256.log | head -8; fail=1; }
+if ! grep -qE 'GUS256_DUPLICATE_MERGE_PROOFS: [0-9]+ passed, [0-9]+ failed' /tmp/repro_gus256.log; then
+  echo "  FAILED: the gus-256 proofs did not run."
+  grep -E 'gus-256' /tmp/repro_gus256.log || true
+  fail=1
+fi
+grep -E 'GUS256_DUPLICATE_MERGE_PROOFS' /tmp/repro_gus256.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

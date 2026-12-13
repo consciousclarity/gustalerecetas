@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: gustale-bot <352009080+gustale-bot@users.noreply.github.com>
+Date: Sun Dec 13 23:41:00 2026 +0800
+Subject: [PATCH] ci: apply gus-256, the phase 2 duplicate merges
+
+The CI step that applies db/migrations/gus-256-dish-duplicate-merges-phase2.sql
+and asserts that its proofs ran.
+
+THIS COMMIT NEEDS A HUMAN. The GitHub App has no 'workflows' scope and
+cannot push it. Apply it with:
+
+    git apply docs/ci-gus-256-migration-chain.patch
+
+The step:
+
+  * applies the migration to the CI fixture database;
+  * asserts that the witness line GUS256_DUPLICATE_MERGE_PROOFS was
+    emitted, so a migration that reported nothing -- which would exit 0
+    and prove nothing -- fails the build.
+
+The fixture database carries none of the sixteen target dishes, so the
+migration skips cleanly and reports zero passed. That is the honest
+outcome on a database that has never heard of them, and the assertion is
+that the migration RAN and SAID SO, not that it merged anything.
+
+It runs after the gus-255 step, which is the order db/migrations/MANIFEST.toml
+lists.
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 93f2b67..16d78ee 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -3035,6 +3035,31 @@ jobs:
+           fi
+           grep -E 'gus-255' /tmp/mgus255.log | tail -1 || true
+ 
++      # gus-256 -- the PHASE 2 DUPLICATE MERGES.
++      #
++      # Eight more pairs of catalogue slugs that are the same dish under
++      # two names, each merged into the surviving record. It runs HERE,
++      # after the practice notes, because it is the newest migration and
++      # the chain applies them in order.
++      #
++      # The fixture database carries none of the sixteen target dishes,
++      # so the migration SKIPS CLEANLY and reports zero passed. That is
++      # the honest outcome on a database that has never heard of them.
++      # What is asserted here is that the migration RAN AT ALL: a
++      # migration that reported nothing would exit 0 and prove nothing.
++      - name: Merge the phase 2 duplicate dishes
++        run: |
++          set -o pipefail
++          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
++            -f db/migrations/gus-256-dish-duplicate-merges-phase2.sql 2>&1 | tee /tmp/mgus256.log
++
++          if ! grep -qE 'GUS256_DUPLICATE_MERGE_PROOFS: [0-9]+ passed, [0-9]+ failed' /tmp/mgus256.log; then
++            echo "::error::the gus-256 proofs did not run."
++            grep -E 'gus-256' /tmp/mgus256.log || true
++            exit 1
++          fi
++          grep -E 'GUS256_DUPLICATE_MERGE_PROOFS' /tmp/mgus256.log | tail -1 || true
++
+       - name: Assert the atlas backfill per dish
+         run: |
+           set -o pipefail
