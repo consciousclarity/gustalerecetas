@@ -113,6 +113,44 @@
  *     retired row's prose about the onion variant and the ground pepper
  *     is kept.
  *
+ * THE PHASE 2 PAIRS
+ * ------------------
+ * These eight were found by a second identity sweep, over the whole
+ * published catalogue rather than over a hand-picked list. Each is a
+ * bare slug carrying a single name and no prose, standing beside a
+ * built-out record whose alias list ALREADY CONTAINS the bare name.
+ * The bare slug is the thin one in every case, so the survivor is the
+ * built-out record and the bare slug is retired.
+ *
+ *   ceviche     -> ceviche-peruvian
+ *   goulash     -> goulash-hungarian
+ *   hamburger   -> hamburger-american
+ *   moussaka    -> moussaka-greek
+ *   paella      -> paella-valenciana
+ *   ramen       -> ramen-japanese
+ *   tagine      -> tagine-moroccan
+ *   nasi-campur -> nasi-campur-bali
+ *
+ * FOUR OF THEM CARRY A CONFLICTING ORIGIN ON THE RETIRED ROW, and
+ * that attribution is DROPPED rather than moved -- the same rule the
+ * `manti-food` merge above already set, and for the same reason. The
+ * retired row claims an origin that does not belong to the dish it is
+ * named after:
+ *
+ *   goulash   claims the Kingdom of Hungary, while the survivor
+ *              claims Hungary -- the same place at two granularities;
+ *   hamburger claims Germany, while the survivor claims the United
+ *              States, and the dish's history is contested rather than
+ *              German-owned;
+ *   ramen     claims China, while the survivor claims Japan, and the
+ *              two are the competing origin claims of one dish;
+ *   tagine    claims the Maghreb, while the survivor claims Morocco,
+ *              which is one country inside that region.
+ *
+ * A reader asking "where is this dish from" must not be told Germany
+ * about a dish the catalogue files as American, or China about one it
+ * files as Japanese. The survivor's own claim is the one that is kept.
+ *
  * The retired rows are ARCHIVED, not deleted, so they are a 404 at the
  * API and at the web -- which is the state a retired slug has to be in
  * for the redirect to be the only way in.
@@ -121,4 +159,12 @@ export const DISH_REDIRECTS: Record<string, string> = {
   "shakshouka": "shakshuka",
   "manti-food": "manti",
   "menemen-food": "menemen",
+  "ceviche": "ceviche-peruvian",
+  "goulash": "goulash-hungarian",
+  "hamburger": "hamburger-american",
+  "moussaka": "moussaka-greek",
+  "paella": "paella-valenciana",
+  "ramen": "ramen-japanese",
+  "tagine": "tagine-moroccan",
+  "nasi-campur": "nasi-campur-bali",
 };
