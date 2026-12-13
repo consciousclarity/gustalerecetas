@@ -280,6 +280,33 @@ a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282  statements -1
 # first run and 0 on the second, and passed its proofs in both shapes.
 c22c1e1415f2f441f5e2051725333407b1ca1d25f907e62bdf9194bfc1322156  media +0
 
+# The GUS-255 AI-illustration flag backfill --
+# `db/migrations/gus-255-ai-illustration-flag-backfill.sql`.
+#
+# It sets `is_ai_illustration = true` on the TEN media rows whose own
+# licence is `AI-generated` and whose credit reads as an AI illustration.
+# Those rows carry the licence and the credit, but the boolean was left
+# at the column's `NOT NULL DEFAULT false`, so each of them was
+# classified two ways at once.
+#
+# The ten rows are addressed by their exact UUIDs, so the scope is
+# exactly ten rows and no pattern can widen it. ONLY the boolean is
+# written -- no credit, licence, provenance or asset version moves with
+# it.
+#
+# The delta is +0: this migration FLAGS rows, it does not add or remove
+# any. The row count of `media` must not move, and the row count is not
+# what the change is about -- the flag is.
+#
+# The counts were MEASURED, not guessed. The migration was rehearsed
+# against a copy of live's own media shape, taken with a read-only
+# SELECT: it flagged 10 rows on the first run and 0 on the second, and
+# passed its proofs in both shapes. It was also rehearsed against the
+# shape with the ten rows absent, where it did nothing and passed. A
+# row-by-row comparison against the copy showed exactly ten rows
+# changed, and the only column that moved on any of them was the flag.
+7d72a5ebfa4479b2a4822317f7bf1ba3d85d17f324a9a5567dd4c1b803a8ae78  media +0
+
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
 # This bundle is NOT published to live. It is bound here because the
