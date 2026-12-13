@@ -29,6 +29,7 @@ import type {
   LineageListResponse,
 } from "../types/lineage";
 import type { SourceDetailResponse, SourceListResponse } from "../types/source";
+import { postFinishedPlate, UploadApiError } from "./adminIllustrationUpload";
 import type { DishDepthResponse } from "./dishDepth";
 
 // Build-time API host — used only during SSR. In the browser we always
@@ -41,13 +42,29 @@ const SSR_API_BASE = import.meta.env.PUBLIC_API_BASE ?? "http://localhost:4000";
 const API_BASE = import.meta.env.SSR ? SSR_API_BASE : "";
 
 export class ApiError extends Error {
-  constructor(
-    public status: number,
-    public body: unknown,
-    message: string,
-  ) {
+  /**
+   * THE HTTP STATUS.
+   *
+   * It is declared as a FIELD and assigned in the constructor rather
+   * than written as a TypeScript PARAMETER PROPERTY (`public status:
+   * number`). The two are the same thing to a compiler, but Node's
+   * `--experimental-strip-types` CANNOT handle a parameter property:
+   * it erases types without transforming syntax, so a constructor
+   * parameter that declares a field is a syntax error it cannot fix.
+   *
+   * That matters because the web suite runs under strip-only mode, so
+   * this module could not be IMPORTED -- only its types could be --
+   * and the client's own behaviour could never be tested.
+   */
+  status: number;
+  /** The parsed response body. */
+  body: unknown;
+
+  constructor(status: number, body: unknown, message: string) {
     super(message);
     this.name = "ApiError";
+    this.status = status;
+    this.body = body;
   }
 }
 
@@ -1805,6 +1822,63 @@ export async function generateAdminIllustration(
     body: JSON.stringify({ preparationKey, brief }),
     credentials: "include",
   });
+}
+
+/**
+ * UPLOAD A FINISHED PLATE.
+ *
+ * A flagship Archival Monograph plate is drawn OUTSIDE MiniMax, so it
+ * arrives at the admin as a finished file. This sends it into the SAME
+ * pipeline a generated plate goes through -- the same job ledger, the
+ * same review list, the same Approve/Reject gate.
+ *
+ * IT IS IDEMPOTENT, like the generate call: the same bytes for the
+ * same (dish, preparation) return the existing job and store nothing
+ * again. The response says which happened.
+ *
+ * TWO THINGS THIS FUNCTION MUST NOT DO, and both are easy to get
+ * wrong:
+ *
+ *   1. IT MUST NOT SET `content-type`. A FormData body carries its own
+ *      multipart boundary in the header, and a hand-written
+ *      `content-type: multipart/form-data` with NO boundary makes the
+ *      server see a body it cannot parse. The browser sets the header,
+ *      with the boundary, and the ONLY reason to set it by hand is to
+ *      break it.
+ *
+ *   2. IT MUST NOT USE THE `request()` HELPER. That helper always
+ *      sends `method: "GET"` by default and is for JSON. This is a
+ *      multipart POST, so it goes straight to `fetchWithRetry`.
+ */
+export async function uploadAdminIllustration(
+  slug: string,
+  formData: FormData,
+): Promise<{
+  job: AdminIllustrationJob;
+  deduplicated: boolean;
+  uploaded: boolean;
+}> {
+  //
+  // THE CALL ITSELF LIVES IN `adminIllustrationUpload.ts`, and that
+  // split is deliberate: this module reads `import.meta.env`, which
+  // does not exist under plain Node, so a module that imported it
+  // could never be tested by the web suite. The upload is the one
+  // part of the client where the two subtle mistakes live -- setting
+  // the content-type by hand, and retrying a streamed body -- so it
+  // has to be the part that IS tested.
+  try {
+    const result = await postFinishedPlate(API_BASE, slug, formData);
+    return {
+      job: result.job as AdminIllustrationJob,
+      deduplicated: result.deduplicated,
+      uploaded: result.uploaded,
+    };
+  } catch (err) {
+    if (err instanceof UploadApiError) {
+      throw new ApiError(err.status, err.body, err.message);
+    }
+    throw err;
+  }
 }
 
 /**

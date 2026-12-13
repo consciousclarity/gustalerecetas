@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { resolveApprovalCaption } from "../../lib/adminIllustrationUpload";
 import {
   clickToPercent,
   conflictingPairs,
@@ -12,6 +13,7 @@ import {
   warningWidths,
 } from "../../lib/annotationEditor";
 import {
+  type AdminIllustrationJob,
   type AdminIllustrationsResponse,
   ApiError,
   type ApprovedIllustration,
@@ -23,6 +25,7 @@ import {
   rejectAdminIllustration,
   rollbackAdminIllustration,
   saveAdminIllustrationAnnotations,
+  uploadAdminIllustration,
 } from "../../lib/api";
 import { computeImageBox } from "../../lib/fieldGuide";
 
@@ -132,6 +135,21 @@ export function AdminIllustrationEditor({ slug }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const [messageKind, setMessageKind] = useState<"ok" | "error">("ok");
 
+  // ── the finished-plate upload ───────────────────────────────────────
+  //
+  // The flagship plates are drawn OUTSIDE MiniMax, so they arrive as
+  // a finished file. These are the editor's inputs for that path, and
+  // they are DELIBERATELY SEPARATE from the brief's state: the brief
+  // is the MiniMax path's input, and the two paths never share one.
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadPreview, setUploadPreview] = useState<string | null>(null);
+  const [uploadProvider, setUploadProvider] = useState("antigravity");
+  const [uploadModel, setUploadModel] = useState("nano-banana");
+  const [uploadIsAi, setUploadIsAi] = useState(true);
+  const [uploadScopeCaption, setUploadScopeCaption] = useState("");
+  const [uploadPrompt, setUploadPrompt] = useState("");
+  const [uploadBusy, setUploadBusy] = useState(false);
+
   // The annotations.
   const [annotations, setAnnotations] = useState<EditorAnnotation[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
@@ -155,6 +173,27 @@ export function AdminIllustrationEditor({ slug }: Props) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // ── the upload's local preview ──────────────────────────────────────
+  //
+  // The preview is a LOCAL object URL: it never leaves the browser, so
+  // the editor sees the plate they picked before they send it.
+  //
+  // The URL MUST BE REVOKED when it is replaced. An object URL pins its
+  // blob for as long as the document lives, and an editor who picks
+  // twenty revisions would pin twenty blobs -- the leak grows with
+  // every pick and nothing ever frees it.
+  useEffect(() => {
+    if (!uploadFile) {
+      setUploadPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(uploadFile);
+    setUploadPreview(url);
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [uploadFile]);
 
   // ── the stage's width, measured ─────────────────────────────────────
   //
@@ -271,16 +310,102 @@ export function AdminIllustrationEditor({ slug }: Props) {
     }
   }
 
-  async function approve(jobId: string) {
+  /**
+   * SEND THE FINISHED PLATE.
+   *
+   * The plate goes in as multipart/form-data. The `FormData` body is
+   * built here and handed to the API client UNTOUCHED: the API client
+   * must not set a content-type, because the browser's own multipart
+   * header carries the boundary and a hand-written one breaks it.
+   *
+   * After a successful upload the job list is RELOADED, so the plate
+   * appears in the review list immediately, ready for Approve.
+   */
+  async function upload() {
+    if (!uploadFile) {
+      say("Choose a finished plate to upload first.", "error");
+      return;
+    }
+    setUploadBusy(true);
+    try {
+      const form = new FormData();
+      form.append("file", uploadFile);
+      form.append("preparationKey", preparationKey || "default");
+      form.append("provider", uploadProvider);
+      form.append("model", uploadModel);
+      form.append("isAiIllustration", uploadIsAi ? "true" : "false");
+      if (uploadScopeCaption.trim().length > 0) {
+        form.append("scopeCaption", uploadScopeCaption.trim());
+      }
+      if (uploadPrompt.trim().length > 0) {
+        form.append("prompt", uploadPrompt.trim());
+      }
+
+      const result = await uploadAdminIllustration(slug, form);
+      if (result.deduplicated) {
+        // THE MESSAGE NAMES THE PLATE'S ACTUAL STATE.
+        //
+        // "Already in the pipeline" would be a lie for a plate that was
+        // REJECTED: it is not waiting for review, and the editor needs
+        // to know that before they go looking for an Approve button
+        // that will never appear.
+        say(
+          result.job.status === "succeeded"
+            ? "That exact plate is already in the pipeline — nothing was stored again."
+            : `That exact plate was already uploaded, and its job is ${result.job.status}. Nothing was stored again.`,
+        );
+      } else {
+        say("Uploaded. Look at it below before you approve it.");
+      }
+      // RELOAD, so the uploaded plate appears in the review list.
+      await load();
+    } catch (err) {
+      say(editorErrorMessage(err), "error");
+    } finally {
+      setUploadBusy(false);
+    }
+  }
+
+  /**
+   * APPROVE A JOB.
+   *
+   * THE CAPTION IS RESOLVED, NOT GUESSED.
+   *
+   * The caption sent here becomes the reader's scope caption AND the
+   * image's alt text, so it has to be the caption that belongs to THIS
+   * picture. A job carries its own caption on its brief row, and for
+   * an uploaded plate that is the caption the editor typed into the
+   * upload panel -- which the old code never read. It read only the
+   * MiniMax brief form, so approving an uploaded plate published "An
+   * illustration of this dish." and threw the editor's own caption
+   * away.
+   *
+   * The resolution order and the reasons for it live in
+   * `resolveApprovalCaption()`; it is a pure function, and it is
+   * proved in `adminIllustrationUpload.test.ts`.
+   */
+  async function approve(job: AdminIllustrationJob) {
     setBusy(true);
     try {
+      const jobBrief = job.brief as { scopeCaption?: unknown } | null;
+      const jobScopeCaption =
+        jobBrief && typeof jobBrief.scopeCaption === "string"
+          ? jobBrief.scopeCaption
+          : undefined;
+
+      const caption = resolveApprovalCaption({
+        jobBriefScopeCaption: jobScopeCaption,
+        uploadScopeCaption,
+        briefScopeCaption: brief.scopeCaption,
+        preparation: brief.preparation,
+        slug,
+      });
+
       const result = await approveAdminIllustration(
         slug,
-        jobId,
-        brief.scopeCaption ||
-          `An illustration of ${brief.preparation || "this dish"}.`,
-        brief.scopeCaption ||
-          `An illustration of ${brief.preparation || "this dish"}.`,
+        job.id,
+        caption,
+        caption,
       );
       say(
         result.invalidatedPartCount > 0
@@ -442,7 +567,8 @@ export function AdminIllustrationEditor({ slug }: Props) {
         <p className="admin-note" role="status">
           Live generation is <strong>off</strong> on this server. You can still
           write a brief and see the existing illustrations, but Generate will
-          not call the provider.
+          not call the provider. Uploading a finished plate below still works —
+          it does not call a provider at all.
         </p>
       )}
 
@@ -559,6 +685,105 @@ export function AdminIllustrationEditor({ slug }: Props) {
         </button>
       </fieldset>
 
+      {/* ── the finished-plate upload ──────────────────────────────── */}
+      {/*
+        THIS PANEL IS DELIBERATELY NOT GATED ON `generationEnabled`.
+
+        It looks like it should be: the notice above says generation is
+        off. But that notice is about the MINIMAX PATH, and this is not
+        the MiniMax path. An uploaded plate is a file the editor
+        already has; there is no provider to call, no key to have, and
+        no live-generation flag to consult. Gating it would mean that a
+        server with generation switched off could not accept a curated
+        plate -- which is precisely the server that most needs to.
+
+        So the ONLY thing that is disabled here is the Upload button,
+        and only while an upload is in flight.
+      */}
+      <fieldset className="admin-fieldset">
+        <legend>Upload a finished plate</legend>
+
+        <p className="admin-note">
+          For a plate drawn outside this site — a hand-drawn or externally
+          generated Archival Monograph plate. It enters the same review queue as
+          a generated one, and a reader sees nothing until you approve it.
+        </p>
+
+        <label>
+          The plate (JPEG, PNG or WebP)
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)}
+          />
+        </label>
+
+        {uploadPreview && (
+          <img
+            src={uploadPreview}
+            alt="The plate you chose, shown locally before it is uploaded."
+            style={{ maxWidth: "100%", height: "auto" }}
+          />
+        )}
+
+        <label>
+          Made by
+          <input
+            type="text"
+            value={uploadProvider}
+            onChange={(e) => setUploadProvider(e.target.value)}
+            placeholder="antigravity"
+          />
+        </label>
+
+        <label>
+          Model or method
+          <input
+            type="text"
+            value={uploadModel}
+            onChange={(e) => setUploadModel(e.target.value)}
+            placeholder="nano-banana"
+          />
+        </label>
+
+        <label>
+          <input
+            type="checkbox"
+            checked={uploadIsAi}
+            onChange={(e) => setUploadIsAi(e.target.checked)}
+          />{" "}
+          This plate is AI-generated (so it is disclosed to the reader)
+        </label>
+
+        <label>
+          The scope caption the reader sees (optional)
+          <textarea
+            rows={2}
+            value={uploadScopeCaption}
+            onChange={(e) => setUploadScopeCaption(e.target.value)}
+            placeholder="An illustration of laksa as it is served in Singapore."
+          />
+        </label>
+
+        <label>
+          How it was made (optional)
+          <textarea
+            rows={2}
+            value={uploadPrompt}
+            onChange={(e) => setUploadPrompt(e.target.value)}
+            placeholder="The prompt or brief the plate was drawn from."
+          />
+        </label>
+
+        <button
+          type="button"
+          onClick={() => void upload()}
+          disabled={uploadBusy || !uploadFile}
+        >
+          {uploadBusy ? "Uploading…" : "Upload plate"}
+        </button>
+      </fieldset>
+
       {message && (
         <p
           className={messageKind === "error" ? "admin-note" : "admin-note"}
@@ -586,6 +811,22 @@ export function AdminIllustrationEditor({ slug }: Props) {
                   attempt
                   {job.attemptCount === 1 ? "" : "s"}
                 </span>
+                {/*
+                  WHO MADE THIS PICTURE.
+
+                  A generated plate says `minimax / image-01`, and an
+                  uploaded one says whatever the editor typed into the
+                  upload panel (`antigravity / nano-banana`, say). The
+                  editor has to be able to tell them apart BEFORE they
+                  click Approve -- an upload is a curated plate they
+                  brought in, and a generation is a machine's guess.
+                  The row says which it is, so Approve is never a
+                  guess either.
+                */}
+                <span>
+                  {" "}
+                  · {job.provider} / {job.model}
+                </span>
                 {job.errorMessage && (
                   <span style={{ color: "var(--error, #b3261e)" }}>
                     {" "}
@@ -597,7 +838,7 @@ export function AdminIllustrationEditor({ slug }: Props) {
                     {" "}
                     <button
                       type="button"
-                      onClick={() => void approve(job.id)}
+                      onClick={() => void approve(job)}
                       disabled={busy}
                     >
                       Approve

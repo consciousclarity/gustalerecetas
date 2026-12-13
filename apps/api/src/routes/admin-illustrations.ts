@@ -37,6 +37,7 @@
 import { db, dishes } from "@gustale/db";
 import { eq } from "drizzle-orm";
 import type { FastifyInstance, FastifyPluginAsync } from "fastify";
+import sharp, { type Metadata } from "sharp";
 import { z } from "zod";
 import { env } from "../env.js";
 import { httpError } from "../errors.js";
@@ -50,7 +51,129 @@ import {
   rejectIllustration,
   rollbackIllustration,
   saveAnnotations,
+  uploadIllustration,
 } from "../lib/illustration-jobs.js";
+
+// =====================================================================
+// THE UPLOAD'S OWN HELPERS
+// =====================================================================
+
+/**
+ * THE LARGEST FINISHED PLATE THAT MAY BE UPLOADED.
+ *
+ * It is the same ceiling the multipart plugin is configured with, so
+ * the two agree: the plugin refuses an oversized body at the socket,
+ * and this refuses one that slipped through.
+ */
+const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+
+/**
+ * THE IMAGE FORMATS A FINISHED PLATE MAY BE.
+ *
+ * The value is the media type, which is what the row is labelled
+ * with, and the master is stored under an extension that MATCHES it.
+ */
+const UPLOAD_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+/**
+ * READ A BOOLEAN OUT OF A FORM FIELD.
+ *
+ * A multipart field is always a STRING, and `Boolean("false")` is
+ * TRUE. So "false", "0", "no" and "off" all have to be named
+ * explicitly, or an editor who unticks "AI-generated illustration"
+ * would publish a generated plate with the disclosure silently
+ * dropped.
+ */
+function parseBooleanField(
+  raw: string | undefined,
+  fallback: boolean,
+): boolean {
+  if (raw === undefined || raw.trim().length === 0) {
+    return fallback;
+  }
+  const value = raw.trim().toLowerCase();
+  if (value === "false" || value === "0" || value === "no" || value === "off") {
+    return false;
+  }
+  if (value === "true" || value === "1" || value === "yes" || value === "on") {
+    return true;
+  }
+  throw httpError(400, "invalid_boolean", `"${raw}" is not a yes or a no.`);
+}
+
+type VerifiedImage =
+  | { ok: true; mimeType: string; width: number; height: number }
+  | { ok: false; code: string; message: string };
+
+/**
+ * VERIFY THE BYTES.
+ *
+ * THE CLIENT'S CLAIMS ARE NOT TRUSTED. A browser will happily send
+ * `Content-Type: image/jpeg` for a PNG, and a file called
+ * `plate.jpg` may be a PDF. So the format is read from the DECODED
+ * image -- which is also the only way to know its real dimensions,
+ * and therefore whether it is big enough to publish.
+ *
+ * It fails closed: a file sharp cannot decode is rejected rather than
+ * trusted, because a file that is not an image has no business in the
+ * media table.
+ */
+async function verifyUploadedImage(bytes: Buffer): Promise<VerifiedImage> {
+  let meta: Metadata;
+  try {
+    meta = await sharp(bytes).metadata();
+  } catch {
+    return {
+      ok: false,
+      code: "unreadable_image",
+      message:
+        "The uploaded file could not be read as an image. It may be corrupt, or not an image at all.",
+    };
+  }
+
+  const format = meta.format;
+  if (format !== "jpeg" && format !== "png" && format !== "webp") {
+    return {
+      ok: false,
+      code: "unsupported_media_type",
+      message: `A finished plate must be a JPEG, a PNG or a WebP. This one is ${format ?? "an unknown format"}.`,
+    };
+  }
+
+  // sharp's `format` is already the media type's subtype, and it
+  // says "jpeg", not "jpg".
+  const mimeType = `image/${format}`;
+  if (!UPLOAD_MIME_TYPES.has(mimeType)) {
+    return {
+      ok: false,
+      code: "unsupported_media_type",
+      message: `A finished plate must be a JPEG, a PNG or a WebP. This one is ${mimeType}.`,
+    };
+  }
+
+  const width = meta.width ?? 0;
+  const height = meta.height ?? 0;
+  if (width <= 0 || height <= 0) {
+    return {
+      ok: false,
+      code: "unreadable_image",
+      message: "The uploaded file has no readable dimensions.",
+    };
+  }
+
+  // A multi-frame file is not one picture. sharp decodes only the
+  // FIRST frame, so publishing it would publish one frame of several
+  // and call it the plate.
+  if ((meta.pages ?? 1) > 1) {
+    return {
+      ok: false,
+      code: "multiple_frames",
+      message: `The uploaded file holds ${meta.pages} frames, so it is not one picture.`,
+    };
+  }
+
+  return { ok: true, mimeType, width, height };
+}
 
 // =====================================================================
 // THE SCHEMAS
@@ -65,6 +188,41 @@ const generateBody = z.object({
   preparationKey: z.string().trim().min(1).max(200),
   /** The brief. */
   brief: illustrationBriefSchema,
+});
+
+/**
+ * THE FIELDS OF AN UPLOAD, BESIDES THE FILE.
+ *
+ * These arrive as multipart FORM FIELDS, so they are all strings.
+ * `z.coerce.boolean` is the trap here: it treats the STRING "false"
+ * as TRUE, because any non-empty string is truthy. So the boolean is
+ * parsed by hand below, where "false" and "0" and "no" mean false.
+ */
+const uploadFields = z.object({
+  /** Which preparation is being illustrated. */
+  preparationKey: z.string().trim().min(1).max(200).default("default"),
+  /** Who made the plate. */
+  provider: z.string().trim().min(1).max(60),
+  /** Which model or method made it. */
+  model: z.string().trim().min(1).max(120),
+  /** The credit line, if the editor wants a specific one. */
+  credit: z.string().trim().max(600).optional(),
+  /**
+   * The prompt or description the plate was made from.
+   *
+   * It is NOT capped at MiniMax's 1499-character budget, because it
+   * is never sent to MiniMax -- it is stored, so an auditor can read
+   * what the plate was made from.
+   */
+  prompt: z.string().trim().max(4000).optional(),
+  /** The plain-language scope sentence the reader sees. */
+  scopeCaption: z.string().trim().max(600).optional(),
+  /** The aspect ratio, if the editor states one. */
+  aspectRatio: z.enum(["1:1", "4:3", "3:4", "16:9"]).optional(),
+  /** The brief, as a JSON string. */
+  brief: z.string().max(20000).optional(),
+  /** Is this an AI-GENERATED illustration? */
+  isAiIllustration: z.string().max(20).optional(),
 });
 
 const jobParams = z.object({
@@ -171,6 +329,178 @@ export const registerAdminIllustrationRoutes: FastifyPluginAsync = async (
         job: result.job,
         deduplicated: result.deduplicated,
         generated: result.generated,
+      });
+    },
+  );
+
+  // ─── POST /api/admin/dishes/:slug/illustrations/upload ───────────────
+  //
+  // THE SECOND WAY A PLATE GETS INTO THE PIPELINE.
+  //
+  // The flagship plates are drawn OUTSIDE MiniMax, so they arrive here
+  // as a finished file. From this point on they are the same thing a
+  // generated plate is: a job in the ledger, an asset with its
+  // renditions, provenance, a credit and an AI-disclosure flag, and an
+  // approval gate that a human has to open before a reader sees it.
+  //
+  // It is NOT gated by MINIMAX_API_KEY or MINIMAX_LIVE_GENERATION:
+  // there is no provider call here, so neither flag has any bearing.
+  // A server with live generation switched off can still accept a
+  // curated plate, and that is the entire reason this route exists.
+  app.post(
+    "/api/admin/dishes/:slug/illustrations/upload",
+    async (request, reply) => {
+      const user = await app.requireRole(request, "admin");
+      const { slug } = slugParams.parse(request.params);
+      const dish = await requireDish(slug);
+
+      if (!request.isMultipart()) {
+        throw httpError(
+          400,
+          "not_multipart",
+          "A finished plate must be uploaded as multipart/form-data.",
+        );
+      }
+
+      // ── the file and the fields ──────────────────────────────────────
+      //
+      // The parts are read as a STREAM, not collected into memory
+      // first: a 20MB upload that is buffered whole, and then copied
+      // again into a Buffer for sharp, is two copies of a file nobody
+      // asked us to keep.
+      const fields: Record<string, string> = {};
+      let fileBytes: Buffer | null = null;
+      let fileTooLarge = false;
+
+      for await (const part of request.parts()) {
+        if (part.type === "file") {
+          if (fileBytes) {
+            // A second file is a mistake, not a second plate.
+            throw httpError(
+              400,
+              "too_many_files",
+              "Upload ONE finished plate at a time.",
+            );
+          }
+          const chunks: Buffer[] = [];
+          let size = 0;
+          for await (const chunk of part.file) {
+            size += chunk.length;
+            if (size > MAX_UPLOAD_BYTES) {
+              fileTooLarge = true;
+              // Keep draining so the stream closes cleanly, but stop
+              // keeping the bytes.
+              continue;
+            }
+            chunks.push(chunk as Buffer);
+          }
+          if (fileTooLarge) {
+            throw httpError(
+              400,
+              "file_too_large",
+              `A finished plate may be at most ${Math.floor(MAX_UPLOAD_BYTES / (1024 * 1024))}MB.`,
+            );
+          }
+          fileBytes = Buffer.concat(chunks);
+        } else {
+          // Every non-file part is a field. `part.value` is already a
+          // string for a text field.
+          fields[part.fieldname] = String(part.value ?? "");
+        }
+      }
+
+      if (!fileBytes) {
+        throw httpError(
+          400,
+          "file_required",
+          "A finished plate must be uploaded as the 'file' part.",
+        );
+      }
+
+      if (fileBytes.byteLength === 0) {
+        throw httpError(400, "empty_file", "The uploaded plate is empty.");
+      }
+
+      // ── the fields ───────────────────────────────────────────────────
+      const parsed = uploadFields.safeParse(fields);
+      if (!parsed.success) {
+        throw httpError(
+          400,
+          "invalid_upload_fields",
+          `The upload's fields are not valid: ${parsed.error.issues
+            .map(
+              (issue) =>
+                `${issue.path.join(".") || "(root)"}: ${issue.message}`,
+            )
+            .join("; ")}`,
+        );
+      }
+      const fields_ = parsed.data;
+
+      // The BOOLEAN is parsed BY HAND, because `z.coerce.boolean` reads
+      // the STRING "false" as true.
+      const isAiIllustration = parseBooleanField(
+        fields_.isAiIllustration,
+        true,
+      );
+
+      // ── the bytes are the truth ──────────────────────────────────────
+      //
+      // The client's Content-Type and the filename's extension are
+      // both CLAIMS. The bytes are the fact. So the format is read
+      // from the decoded image, and a file that claims to be a JPEG
+      // but is really a PNG is stored as the PNG it is.
+      const verified = await verifyUploadedImage(fileBytes);
+      if (!verified.ok) {
+        throw httpError(400, verified.code, verified.message);
+      }
+
+      // ── the brief ────────────────────────────────────────────────────
+      let brief: Record<string, unknown> | undefined;
+      if (fields_.brief && fields_.brief.trim().length > 0) {
+        try {
+          const parsedBrief = JSON.parse(fields_.brief);
+          const validated = illustrationBriefSchema.safeParse(parsedBrief);
+          if (validated.success) {
+            brief = validated.data;
+          } else {
+            throw new Error("not the brief shape");
+          }
+        } catch {
+          throw httpError(
+            400,
+            "invalid_brief",
+            "The brief must be a JSON object matching the brief shape.",
+          );
+        }
+      }
+
+      const result = await uploadIllustration({
+        dishId: dish.id,
+        dishSlug: dish.slug,
+        preparationKey: fields_.preparationKey,
+        bytes: fileBytes,
+        mimeType: verified.mimeType,
+        width: verified.width,
+        height: verified.height,
+        provider: fields_.provider,
+        model: fields_.model,
+        isAiIllustration,
+        credit: fields_.credit,
+        prompt: fields_.prompt,
+        scopeCaption: fields_.scopeCaption,
+        aspectRatio: fields_.aspectRatio,
+        brief,
+        userId: user.id,
+      });
+
+      // 200 for bytes that were already uploaded, 201 for new ones.
+      // The editor needs the distinction: a 200 means "this exact
+      // plate is already in the pipeline -- nothing was stored again".
+      return reply.status(result.deduplicated ? 200 : 201).send({
+        job: result.job,
+        deduplicated: result.deduplicated,
+        uploaded: result.uploaded,
       });
     },
   );
