@@ -1,11 +1,10 @@
 # MIGRATION RECEIPT — gus-255-ai-illustration-flag-backfill
 
-**NOT YET APPLIED TO LIVE.** This receipt records the artefact, the
-rehearsal and the state of the world at the time of writing. The apply
-is deliberately outstanding: the deploy path to the host was
-intermittent, and nothing on the host should change until that is
-confirmed working. This is stated plainly here rather than implied by
-an omission.
+**APPLIED TO LIVE AND VERIFIED.** This receipt records the artefact, the
+rehearsal, the apply and the read-back verification. The apply was
+performed on the live database through the same gated path as its
+predecessors, and the state below was measured on live afterwards with
+read-only queries.
 
 ## THE ARTEFACT
 
@@ -13,8 +12,9 @@ an omission.
 |---|---|
 | Migration | `db/migrations/gus-255-ai-illustration-flag-backfill.sql` |
 | sha256 | `7d72a5ebfa4479b2a4822317f7bf1ba3d85d17f324a9a5567dd4c1b803a8ae78` |
-| Ledger row | *(none yet — the migration has not been applied)* |
-| PR | *(the PR that carries this receipt)* |
+| Ledger row | `gus-255-ai-illustration-flag-backfill` — applied 2026-12-13 15:19:42 UTC |
+| Ledger note | `Applied live via apply-migration-live.sh (PR #474)` |
+| PR | #474, merged as `fd2db83` |
 
 ## THE DEFECT
 
@@ -165,29 +165,92 @@ database: with the column absent the migration fails with the error
 above, and with 0074's `ALTER` applied first it runs, flags the row
 and passes its proofs.
 
-## WHAT THE APPLY WILL NEED
+## WHAT THE APPLY NEEDED
 
-The apply is the same gated path as its predecessors:
+The apply took the same gated path as its predecessors:
 `scripts/apply-migration-live.sh` takes a snapshot, checks the fixture
 is not on live, dry-runs the migration and the count check against a
 restore of live on the dedicated test database, then applies the
 migration and the count check **in one transaction**, and verifies the
 counts back on a separate connection.
 
-The delta to declare is `media +0`, measured above.
+The delta to declare was `media +0`, measured above, and the read-back
+agrees: the `media` row count is 1340 after the apply, exactly as it
+was before it.
 
 ## THE LEDGER ROW
 
-*(none yet — the migration has not been applied. When it is, the row
-reads `gus-255-ai-illustration-flag-backfill`, and this receipt is
-updated with the applied-at timestamp, the ledger note, and the
-read-back verification.)*
+`gus-255-ai-illustration-flag-backfill`, applied 2026-12-13 15:19:42
+UTC, with the note `Applied live via apply-migration-live.sh (PR #474)`.
+
+The ledger holds 74 rows after the apply. The row before it was
+`gus-254-clean-media-credit-emails`, applied 2026-12-09.
 
 ## THE PRODUCTION CHECK
 
-*(deferred with the apply. On the apply, the checks are: the ten rows
-carry `is_ai_illustration = true` and their licences and credits are
-unchanged; the `media` row count is unchanged at 1340; the export's
-privacy scan and counts are unchanged, since the export ships the
-boolean; and `scripts/hermes/ops-health-check.sh` reports no new FAIL
-or WARN.)*
+The checks below were run against the live database with read-only
+queries after the apply, and are what this receipt's claim rests on.
+
+**The ten rows carry `is_ai_illustration = true`, and their licences and
+credits are unchanged.** All ten were read back individually:
+
+| storage key | licence | credit | `is_ai_illustration` |
+|---|---|---|---|
+| `dishes/babi-guling/cover-1536w.webp` | `AI-generated` | `AI illustration - MiniMax image-01 - 2026-10-17` | **true** |
+| `dishes/gado-gado/cover-1536w.webp` | `AI-generated` | `AI illustration - MiniMax image-01 - 2026-10-17` | **true** |
+| `dishes/nasi-goreng/cover-1536w.webp` | `AI-generated` | `AI illustration - MiniMax image-01 - 2026-10-17` | **true** |
+| `dishes/pempek/cover-1536w.webp` | `AI-generated` | `AI illustration - MiniMax image-01 - 2026-10-17` | **true** |
+| `dishes/rawon/cover-1536w.webp` | `AI-generated` | `AI illustration - MiniMax image-01 - 2026-10-17` | **true** |
+| `dishes/rendang/cover-1536w.webp` | `AI-generated` | `AI illustration - MiniMax image-01 - 2026-10-17` | **true** |
+| `dishes/sambal/cover-1536w.webp` | `AI-generated` | `AI illustration - MiniMax image-01 - 2026-10-17` | **true** |
+| `dishes/satay/cover-1536w.webp` | `AI-generated` | `AI illustration - MiniMax image-01 - 2026-10-17` | **true** |
+| `dishes/sate-lilit/cover-1536w.webp` | `AI-generated` | `AI illustration - MiniMax image-01 - 2026-10-17` | **true** |
+| `dishes/soto-ayam/cover-1536w.webp` | `AI-generated` | `AI illustration - MiniMax image-01 - 2026-10-17` | **true** |
+
+Ten rows carry the licence, and **ten rows carry the flag** — the
+disagreement the migration existed to fix is gone. No row outside the
+ten carries the flag: the count of rows with `is_ai_illustration = true`
+anywhere in `media` is **10**, which is the same ten.
+
+**The `media` row count is unchanged at 1340.** The declared delta was
+`media +0`, and the read-back agrees.
+
+**The export is unchanged, and its privacy scan still passes.** The
+latest Open Data v1 build was re-verified against live with
+`scripts/test-export-open-data-live.sh` and the live DSN:
+
+```
+manifest: 1.0.0, build 742922440687
+fingerprint: 742922440687...
+verified 45 file checksums
+sqlite: 53 tables and views
+sqlite: 1435 distinct dish slugs
+live: 1435 published, 40 not published; exported set matches exactly
+sqlite: 3 place associations, all evidenced
+sqlite: v_dish_media has 1311 row(s)
+jsonld: 1435 nodes
+jsonld: every @id is on https://gustale.com/
+jsonld: no forbidden column name is a key
+manifest: 0 media credit(s) contain an email address
+sqlite: every exported source_id resolves to an exported source
+
+ALL CHECKS PASS
+```
+
+**The host is healthy.** `scripts/hermes/ops-health-check.sh` reports
+**healthy — 0 FAIL, 0 WARN**, with disk at 41% and every deployed
+artefact in sync with its source.
+
+## A NOTE ON THE ORDERING OF THIS RECEIPT
+
+This receipt was written before the apply and updated after it. Between
+those two moments the truth on the host changed: the migration was
+merged but not yet applied, and a read-only check at that point found
+the ten flags still `false` and no ledger row. The apply then ran, and
+the ledger row records it at 15:19:42 UTC.
+
+So the receipt's earlier statement — that the apply was outstanding —
+was accurate when it was written, and it is replaced here rather than
+edited around. The verification above is what live says now, and it was
+measured after the apply.
+
