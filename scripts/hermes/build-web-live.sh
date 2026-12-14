@@ -58,6 +58,11 @@
 #   - The build needs --network host so the build container can reach
 #     127.0.0.1:4000 on the host. Without it, the build fails with
 #     "API at http://127.0.0.1:4000/health not reachable after 60s".
+#     That is needed for BUILD_DATA_SOURCE=live ONLY: for snapshot and
+#     mock the build never talks to the host, and the host network
+#     only exposes the container's :8742 to whatever is already on the
+#     host's :8742 -- which is how a snapshot build once baked the
+#     committed capture instead of the live snapshot. See build_one.
 
 set -euo pipefail
 
@@ -417,10 +422,17 @@ fi
 # is kept for a one-off emergency build and is much slower.
 #
 # PUBLIC_DOMAIN picks the variant.
+#
 # --network host is required so the build container can reach
-# 127.0.0.1:4000 on the host (default bridge network would route 127.0.0.1
-# to the container's own loopback, not the host's). It is also needed for
-# the snapshot fetch, which happens on the HOST, before the build.
+# 127.0.0.1:4000 on the host (default bridge network would route
+# 127.0.0.1 to the container's own loopback, not the host's) -- and
+# ONLY for BUILD_DATA_SOURCE=live, which is the only mode that talks
+# to the host's API at all. The snapshot fetch happens on the HOST,
+# before the build, so it needs no container networking.
+#
+# For snapshot and mock the build reaches nothing on the host, so the
+# host network buys them nothing and costs them the container's :8742
+# -- the port a stray host mock can already hold. See build_one.
 build_one() {
   local domain="$1"
   local img_name="$2"
@@ -469,10 +481,42 @@ build_one() {
   # with no explanation and no log tail.
   #
   # Proven by scripts/test-parallel-build-wait.sh (case 4).
+  # THE NETWORK, AND WHY IT DEPENDS ON THE DATA SOURCE.
+  #
+  # `--network host` makes the build container share the HOST's network
+  # namespace, so a port bound inside the container is also bound on
+  # the host. That is what lets the container reach the host's API on
+  # 127.0.0.1:4000 -- the default bridge network routes 127.0.0.1 to
+  # the CONTAINER's own loopback, not the host's.
+  #
+  # It is needed for BUILD_DATA_SOURCE=live, and ONLY for it.
+  #
+  # For `snapshot` and `mock` the build does not talk to the host at
+  # all: the snapshot arrives through the build CONTEXT, and the mock
+  # runs INSIDE the container. So the host network buys those two
+  # nothing -- and it costs them something real:
+  #
+  #   * the container's mock binds :8742, which under --network host
+  #     is ALSO the host's :8742. A stray host mock there makes the
+  #     container's mock fail with EADDRINUSE, and the build then
+  #     bakes the STRAY mock's data -- the committed capture (1,463
+  #     dishes) instead of the live snapshot (1,435). A green build
+  #     with the wrong data, which is the worst kind.
+  #   * every container port is the host's, so a second concurrent
+  #     build collides with the first.
+  #
+  # The default bridge network isolates the container's :8742 from the
+  # host's completely: they are different namespaces, so nothing on
+  # the host can be listening on the container's port and nothing the
+  # container binds can be reached from the host.
+  local -a network_args=()
+  if [ "$DATA_SOURCE" = "live" ]; then
+    network_args=(--network host)
+  fi
   set +e
   docker build \
     "${cache_args[@]}" \
-    --network host \
+    "${network_args[@]}" \
     --build-arg PUBLIC_DOMAIN="$domain" \
     --build-arg BUILD_DATA_SOURCE="$DATA_SOURCE" \
     --build-arg PUBLIC_API_BASE=http://127.0.0.1:4000 \

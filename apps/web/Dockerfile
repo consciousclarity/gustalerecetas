@@ -263,6 +263,34 @@ RUN if [ "$BUILD_DATA_SOURCE" = "live" ]; then \
       MOCK_PID=$!; \
       trap 'kill $MOCK_PID 2>/dev/null || true; wait $MOCK_PID 2>/dev/null || true' EXIT; \
       node apps/web/scripts/wait-for-api.mjs http://127.0.0.1:8742; \
+      \
+      # THE MOCK MUST STILL BE ALIVE AFTER THE WAIT. \
+      # \
+      # `wait-for-api.mjs` polls /health and exits 0 on the FIRST 200. \
+      # It cannot tell WHOSE mock answered. So if the container's own \
+      # mock died -- EADDRINUSE, because something else already had \
+      # :8742 -- the wait would still succeed against that other \
+      # listener, and the build would bake whatever that listener \
+      # served. \
+      # \
+      # That is not hypothetical: a stray host mock on :8742 plus \
+      # `docker build --network host` meant the container's mock could \
+      # not bind, the wait got its 200 from the HOST's mock, and Astro \
+      # baked the committed capture (1,463 dishes) instead of the live \
+      # snapshot (1,435). A green build, the wrong data. \
+      # \
+      # So the mock's own process is checked: if it exited, the build \
+      # ABORTS, loudly, rather than building against a listener it \
+      # does not own. \
+      if ! kill -0 "$MOCK_PID" 2>/dev/null; then \
+        echo "ERROR: the mock API on port 8742 EXITED during the build."; \
+        echo "ERROR: wait-for-api.mjs answered 200 from SOMETHING ELSE --"; \
+        echo "ERROR: another listener on :8742 (a stray mock, or a host" \
+        echo "ERROR: process visible to a --network host build) took the"; \
+        echo "ERROR: port, so this build would bake that listener's data"; \
+        echo "ERROR: instead of $BUILD_DATA_SOURCE's. Nothing was built."; \
+        exit 1; \
+      fi; \
       if [ "$PUBLIC_DOMAIN" = "geo" ]; then \
         PUBLIC_API_BASE=http://127.0.0.1:8742 BUILD_DATA_SOURCE="$BUILD_DATA_SOURCE" \
           BUILD_SNAPSHOT_PATH="$BUILD_SNAPSHOT_PATH" \

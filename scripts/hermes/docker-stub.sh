@@ -64,6 +64,16 @@ if [ "${1:-}" = "build" ]; then
       done
       echo "$a=$sha" >> "$DOCKER_BUILT_SHA"
     fi
+    # The NETWORK the build was given. A test asserts on it, because
+    # the difference between `--network host` and the default bridge
+    # is the difference between the container's :8742 being the
+    # HOST's :8742 and being its own.
+    case "$a" in
+      --network=*) echo "${a#--network=}" >> "$DOCKER_BUILT_NETWORK" ;;
+    esac
+    if [ "$prev" = "--network" ]; then
+      echo "$a" >> "$DOCKER_BUILT_NETWORK"
+    fi
     prev="$a"
   done
   exit 0
