@@ -1172,6 +1172,16 @@ else
 fi
 grep -E 'GUS257_VANGUARD_100_PROOFS|skipped cleanly' /tmp/repro_gus257.log | tail -2 || true
 
+step "reclassify fish-sauce category"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-258-fish-sauce-category.sql" > /tmp/repro_gus258.log 2>&1 \
+  || { echo "  FAILED: gus-258"; grep -E 'ERROR' /tmp/repro_gus258.log | head -8; fail=1; }
+if ! grep -qE 'GUS258_FISH_SAUCE_CATEGORY_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus258.log; then
+  echo "  FAILED: the gus-258 proofs did not run."
+  grep -E 'gus-258|GUS258' /tmp/repro_gus258.log || true
+  fail=1
+fi
+grep -E 'GUS258_FISH_SAUCE_CATEGORY_PROOFS' /tmp/repro_gus258.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

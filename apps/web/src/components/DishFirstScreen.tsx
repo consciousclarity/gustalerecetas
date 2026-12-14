@@ -54,9 +54,20 @@
  * for something that is not there.
  */
 
+import type { IngredientPageIndex } from "../lib/anatomyStack";
 import type { DishMediaAttachment, DishOrigin } from "../types/dish";
 import { DishCover } from "./DishCover";
 import { EvidenceLabel } from "./EvidenceLabel";
+
+function toSlugSet(
+  index: IngredientPageIndex | undefined,
+): ReadonlySet<string> {
+  if (!index) return new Set<string>();
+  if (typeof (index as ReadonlySet<string>).has === "function") {
+    return index as ReadonlySet<string>;
+  }
+  return new Set<string>(index as readonly string[]);
+}
 
 export interface DishFirstScreenIngredient {
   /** The ingredient's display name. */
@@ -77,6 +88,12 @@ export interface DishFirstScreenProps {
   nativeRtl?: boolean;
   /** The characteristic ingredients, without quantities. */
   ingredients?: DishFirstScreenIngredient[];
+  /**
+   * The ingredient slugs that have a pre-rendered `/ingredients/<slug>/`
+   * page. Ingredients not in this index render as plain text rather than
+   * dead links. Omit it and every ingredient renders as plain text.
+   */
+  knownIngredientSlugs?: IngredientPageIndex;
   /** The dish's media, for the cover photograph. */
   media?: DishMediaAttachment[];
   /**
@@ -112,12 +129,14 @@ export function DishFirstScreen({
   nativeLanguage,
   nativeRtl,
   ingredients,
+  knownIngredientSlugs,
   media,
   rail,
   coverOrigin,
   unevidenced,
 }: DishFirstScreenProps) {
   const hasIngredients = Boolean(ingredients && ingredients.length > 0);
+  const knownSlugs = toSlugSet(knownIngredientSlugs);
 
   return (
     <div className="dish-first">
@@ -210,14 +229,20 @@ export function DishFirstScreen({
         <div className="dish-first__ingredients">
           <h2 className="dish-first__label">Key ingredients</h2>
           <ul className="dish-first__ing-list">
-            {ingredients!.map((ing) => (
+            {ingredients?.map((ing) => (
               <li key={ing.slug}>
-                <a
-                  className="dish-first__ing"
-                  href={`/ingredients/${ing.slug}/`}
-                >
-                  {ing.name}
-                </a>
+                {knownSlugs.has(ing.slug) ? (
+                  <a
+                    className="dish-first__ing"
+                    href={`/ingredients/${ing.slug}/`}
+                  >
+                    {ing.name}
+                  </a>
+                ) : (
+                  <span className="dish-first__ing dish-first__ing--plain">
+                    {ing.name}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
