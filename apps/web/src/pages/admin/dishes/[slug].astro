@@ -1,4 +1,5 @@
 ---
+import { allDishSlugs } from "../../../../scripts/admin-dish-slugs.mjs";
 import { AdminDishEditorLoader } from "../../../components/admin/AdminDishEditorLoader";
 import { AdminIllustrationEditor } from "../../../components/admin/AdminIllustrationEditor";
 /**
@@ -67,28 +68,40 @@ export async function getStaticPaths() {
     return [{ params: { slug: "moussaka-greek" } }];
   }
   try {
-    // Fetch slugs for every status (draft, published, archived) since
-    // the admin editor needs to reach drafts too. /api/dishes defaults
-    // to status=published, so we have to query explicitly.
+    // THE SLUG SET, FROM THE BUILD'S OWN DATA FILE.
     //
-    // This is the PUBLIC endpoint — it needs no admin auth, which is
-    // exactly why it can run at build time.
-    const allSlugs = new Set<string>();
-    for (const status of ["draft", "published", "archived"] as const) {
-      const res = await fetch(
-        `${apiBase}/api/dishes?limit=100&offset=0&status=${status}`,
-      );
-      if (!res.ok) continue;
-      const json = (await res.json()) as { dishes: Array<{ slug: string }> };
-      for (const d of json.dishes) allSlugs.add(d.slug);
-    }
-    if (allSlugs.size === 0) {
+    // It USED TO come from the API: `GET /api/dishes?...&status=<s>`
+    // for each of draft, published and archived. That is no longer
+    // possible, and it was never a good idea.
+    //
+    // The public dish list is ANONYMOUS -- no session, no role, no
+    // token -- and it now serves published dishes and nothing else
+    // (apps/api/src/routes/dishes.ts, PUBLIC_LIST_STATUS). A status
+    // parameter on an anonymous route is a hole, not a filter, so
+    // `?status=draft` and `?status=archived` are a 400 there.
+    //
+    // The editor still needs those slugs, because a DRAFT dish is
+    // precisely the one an administrator needs to open. The page SHELL
+    // is slug-agnostic -- the dish data is fetched in the browser, from
+    // /api/admin/dishes/<slug>, with the admin's session -- so the
+    // build only needs the SET OF SLUGS, never the rows.
+    //
+    // So the build reads the set out of its own data file: the same
+    // file the mock serves (the CI capture, or the live snapshot). It
+    // is a local read, it carries every dish's own status, and it does
+    // not ask an anonymous endpoint for unpublished work.
+    //
+    // An administrator who wants to FILTER by status uses
+    // GET /api/admin/dishes, which is behind requireRole("admin") and
+    // keeps its own status filter. That route is unchanged.
+    const slugs = allDishSlugs().map((d) => d.slug);
+    if (slugs.length === 0) {
       return [{ params: { slug: "moussaka-greek" } }];
     }
-    return Array.from(allSlugs).map((slug) => ({ params: { slug } }));
+    return slugs.map((slug) => ({ params: { slug } }));
   } catch (err) {
     // eslint-disable-next-line no-console
-    console.error("[getStaticPaths] admin dish list fetch failed:", err);
+    console.error("[getStaticPaths] admin dish list read failed:", err);
     return [{ params: { slug: "moussaka-greek" } }];
   }
 }

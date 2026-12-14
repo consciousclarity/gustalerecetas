@@ -61,7 +61,15 @@ const listQuerySchema = z.object({
   language: z.string().length(2).default("en"),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).max(10000).default(0),
-  status: z.enum(["draft", "published", "archived"]).default("published"),
+  // The public list serves PUBLISHED dishes and nothing else, so the
+  // only status it accepts is 'published'. See PUBLIC_LIST_STATUS below
+  // for why, and for why 'draft' and 'archived' are a 400 here rather
+  // than a filter.
+  //
+  // `published` is still accepted, because the web build, the sitemap
+  // generator and the build checks all pass it explicitly, and a
+  // third-party client may too.
+  status: z.literal("published").optional(),
   country: z.string().max(100).optional(), // origin country name
   cuisine: z.string().max(100).optional(), // cuisine category (Korean cuisine, Italian cuisine…)
   type: z.string().max(100).optional(), // dish-type category (Noodle soup, Stew, Pasta…)
@@ -158,7 +166,39 @@ export function registerDishRoutes(app: FastifyInstance): void {
   app.get("/api/dishes", async (request, _reply) => {
     const params = listQuerySchema.parse(request.query);
 
-    const whereClauses: SQL[] = [eq(dishes.status, params.status)];
+    // THE PUBLIC LIST SERVES PUBLISHED DISHES. AND ONLY PUBLISHED ONES.
+    //
+    // This route is anonymous: no session, no role, no token. It is the
+    // endpoint the static build, the sitemaps, the Open Data export and
+    // every public page read. A `status` query parameter on it is
+    // therefore not a filter a caller may widen -- it is a hole in the
+    // wall.
+    //
+    // It WAS a hole. `status` was part of the query schema, so
+    // `GET /api/dishes?status=draft` and `?status=archived` returned
+    // those rows to anyone who asked. Verified against live on
+    // 2026-12-14: `?status=archived` returned the 40 archived dishes,
+    // full rows, to an unauthenticated caller.
+    //
+    // That matters for the Vanguard 100, where ~1,335 dishes move from
+    // 'published' to 'draft'. With the parameter honoured, the demotion
+    // would have been invisible: the rows would still be there, one
+    // query string away.
+    //
+    // So the parameter is NOT a filter here. `?status=draft` and
+    // `?status=archived` are a 400 -- the schema above only accepts
+    // 'published' -- so a caller learns immediately that this route
+    // cannot serve them, rather than silently receiving published rows
+    // and mistaking them for drafts. `?status=published`, which the
+    // build asks for, keeps working unchanged.
+    //
+    // A caller that wants a different status is an ADMINISTRATOR, and
+    // administrators have their own route: GET /api/admin/dishes, which
+    // is behind `requireRole(request, "admin")` and keeps its own
+    // status filter. That route is deliberately NOT touched here.
+    const PUBLIC_LIST_STATUS = "published";
+
+    const whereClauses: SQL[] = [eq(dishes.status, PUBLIC_LIST_STATUS)];
 
     if (params.q) {
       whereClauses.push(
@@ -246,8 +286,14 @@ export function registerDishRoutes(app: FastifyInstance): void {
     }
 
     // Build dynamic WHERE conditions as raw SQL fragments.
+    //
+    // THE STATUS FRAGMENT IS NOT A PARAMETER. See PUBLIC_LIST_STATUS
+    // above: this route is anonymous, so the status it filters on is
+    // fixed at 'published' and the caller's `status` query parameter
+    // cannot widen it. This fragment is the one that actually runs --
+    // the `whereClauses` array above is built but never read.
     const whereFragments: (SQL | undefined)[] = [
-      sql`d.status = ${params.status}`,
+      sql`d.status = ${PUBLIC_LIST_STATUS}`,
     ];
     if (params.q) {
       whereFragments.push(sql`d.canonical_name ILIKE ${`%${params.q}%`}`);
