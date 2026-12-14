@@ -351,6 +351,54 @@ e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  dish_dish_fami
 e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  dish_place_associations -15
 e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  statements -4
 
+# ── gus-257: the Vanguard 100 catalogue ─────────────────────────────────
+#
+# `db/migrations/gus-257-vanguard-100-catalogue.sql`.
+#
+# It demotes every PUBLISHED row that is not one of the hundred
+# flagship dishes, from 'published' to 'draft'. The site, the sitemap
+# and the Open Data export then carry the hundred rather than the whole
+# catalogue.
+#
+# NOTHING IS DELETED. It is one UPDATE, in one transaction, and it
+# moves exactly two columns on exactly the rows it names:
+#
+#     status      published -> draft
+#     updated_at  -> now()
+#
+# Every other column on every other row is untouched, and the row
+# counts do not move -- which is why the single declaration below is
+# `dishes +0`. The rows are not smaller after the migration; they are
+# the same rows, published differently.
+#
+# The `updated_at` is not incidental: the rebuild timer decides whether
+# to rebuild the static site from the site's content version, and that
+# version watches the dishes table's row COUNT and its maximum
+# updated_at. This migration does not change the count, so without the
+# timestamp the version would not move and the rebuild would wait for
+# some unrelated write. With it, the rebuild happens by itself.
+#
+# THE COUNTS WERE MEASURED, not guessed. The migration was rehearsed
+# on a RESTORED COPY of live, on a disposable cluster on its own port,
+# with zero touches to live. Four runs:
+#
+#   * the full live shape        -- 1,327 rows demoted, 4 proofs passed;
+#   * the same shape again        -- 0 rows demoted, 4 proofs passed
+#                                    (the idempotence claim);
+#   * the CI fixture shape        -- skipped cleanly, nothing written;
+#   * a broken premise            -- refused, nothing written.
+#
+# A per-table diff was taken across 29 tables before and after, and the
+# row-count delta was ZERO in every one of them -- so the single trigger
+# on `public.dishes`, which fires on every UPDATE of that table, moves
+# no rows anywhere. That trigger was proven LIVE in the rehearsal
+# database before the migration was trusted: it refused the write it is
+# written to refuse, and it passed the migration's status-only UPDATE.
+#
+# It is a SQL declaration, not a bundle one, so it sits in this block --
+# the SQL declarations come first in this file, in file order.
+44f98cad7d0b4d94c7452a04170386525648a23a52dfb3da73ce56ce555a4848  dishes +0
+
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
 # This bundle is NOT published to live. It is bound here because the

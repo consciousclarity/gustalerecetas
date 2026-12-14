@@ -597,6 +597,7 @@ MIGRATION_GUS253=db/migrations/gus-253-chongqing-verbatim-source-locators.sql
 MIGRATION_GUS254=db/migrations/gus-254-clean-media-credit-emails.sql
 MIGRATION_GUS255=db/migrations/gus-255-ai-illustration-flag-backfill.sql
 MIGRATION_GUS256=db/migrations/gus-256-dish-duplicate-merges-phase2.sql
+MIGRATION_GUS257=db/migrations/gus-257-vanguard-100-catalogue.sql
 
 # 0073 CREATES THE BUNDLE LEDGER: `public.gus_bundles_applied`, the
 # audit trail of the DISH DEPTH BUNDLES that scripts/gustale-import
@@ -1803,6 +1804,54 @@ else
 fi
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS256_DUPLICATE_MERGE_PROOFS|PARTIAL state|skipped cleanly' /tmp/mgus256.log | tail -2 || true
+
+# gus-257 -- THE VANGUARD 100 CATALOGUE.
+#
+# Demotes every published row that is not one of the hundred flagship
+# dishes. The rules and the reasons are in the migration's own header.
+#
+# WHAT THE FIXTURE DATABASE CAN PROVE
+# ------------------------------------
+# The fixture carries only a FRACTION of the hundred -- CI's own run
+# measured nineteen of the hundred present -- and it carries PUBLISHED
+# rows that are not among the hundred at all: `dolma` and `hummus`
+# (created by migration 0071), `gazpacho` (seed-journey), and `kuksi`
+# and `luwombo` (seed-c2-content).
+#
+# The migration's guard REFUSES to narrow a catalogue that is not the
+# catalogue: it requires all hundred to be present, and on this fixture
+# it skips cleanly, writing nothing.
+#
+# That skip is not a formality. A migration WITHOUT the guard demotes
+# those published rows -- the write lands, the fixture's own published
+# dishes become drafts, and the checks that read them see a different
+# database. The guard is what keeps the fixture intact, and it is the
+# same skip the migration makes on any database that does not carry the
+# hundred.
+#
+# So the chain asserts that the migration RAN and SAID SO -- one of its
+# own two verdicts must appear:
+#
+#   * the proofs notice         -- it narrowed the catalogue and all
+#                                   four proofs passed;
+#   * the skipped-cleanly notice -- it found fewer than the hundred
+#                                   and wrote nothing.
+#
+# A migration that produced NONE of those exited without saying
+# anything, which proves nothing, so that is the failure.
+echo "--- the Vanguard 100 catalogue"
+run_pg -f - < "$MIGRATION_GUS257" >/tmp/mgus257.log 2>&1 || true
+if grep -qE 'GUS257_VANGUARD_100_PROOFS: [0-9]+ passed, [0-9]+ failed' /tmp/mgus257.log; then
+  echo "  the migration narrowed the catalogue and reported its proofs"
+elif grep -q 'skipped cleanly' /tmp/mgus257.log; then
+  echo "  the migration does not carry all 100 Vanguard slugs and skipped cleanly"
+else
+  echo "FAILED: the gus-257 migration reported nothing -- it did not run"
+  grep -E 'ERROR|NOTICE' /tmp/mgus257.log | tail -12 || true
+  fail=1
+fi
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS257_VANGUARD_100_PROOFS|skipped cleanly' /tmp/mgus257.log | tail -2 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

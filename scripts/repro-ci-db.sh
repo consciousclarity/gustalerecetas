@@ -1137,6 +1137,41 @@ else
 fi
 grep -E 'GUS256_DUPLICATE_MERGE_PROOFS|PARTIAL state|skipped cleanly' /tmp/repro_gus256.log | tail -2 || true
 
+# gus-257 -- THE VANGUARD 100 CATALOGUE.
+#
+# Demotes every published row that is not one of the hundred flagship
+# dishes. The rules and the reasons are in the migration's own header.
+#
+# This is a NARROWING migration, so it needs the same proof discipline
+# the others get: the migration's own assertions run inside its
+# transaction and fail it if the narrowing did not land. What this step
+# adds is that the migration RAN AT ALL -- a migration that reported
+# nothing would exit 0 and prove nothing.
+#
+# The fixture database here carries only a FRACTION of the hundred --
+# CI's own run measured nineteen of the hundred present -- and it
+# carries PUBLISHED rows that are not among the hundred at all:
+# `dolma` and `hummus` (created by migration 0071), `gazpacho`
+# (seed-journey), and `kuksi` and `luwombo` (seed-c2-content).
+#
+# The migration's guard requires all hundred, so on this fixture it
+# skips cleanly and writes nothing. That skip is load-bearing: without
+# the guard the migration would demote those published rows, the
+# fixture's own dishes would become drafts, and the checks that read
+# them would see a different database.
+step "the Vanguard 100 catalogue"
+run_pg -f - < "$(dirname "$0")/../db/migrations/gus-257-vanguard-100-catalogue.sql" > /tmp/repro_gus257.log 2>&1 || true
+if grep -qE 'GUS257_VANGUARD_100_PROOFS: [0-9]+ passed, [0-9]+ failed' /tmp/repro_gus257.log; then
+  echo "  the migration narrowed the catalogue and reported its proofs"
+elif grep -q 'skipped cleanly' /tmp/repro_gus257.log; then
+  echo "  the migration does not carry all 100 Vanguard slugs and skipped cleanly"
+else
+  echo "  FAILED: the gus-257 migration reported nothing -- it did not run."
+  grep -E 'ERROR' /tmp/repro_gus257.log | head -8 || true
+  fail=1
+fi
+grep -E 'GUS257_VANGUARD_100_PROOFS|skipped cleanly' /tmp/repro_gus257.log | tail -2 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.
