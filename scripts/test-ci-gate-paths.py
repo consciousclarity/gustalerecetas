@@ -765,6 +765,36 @@ check(
 )
 
 print()
+print("=== a11y gate: runs on web/a11y PRs, skips drafts, caches Chromium ===")
+a11y_cond = job_condition("Accessibility gate (axe)")
+check(
+    "ci.yml's axe gate runs on web/a11y PRs via needs_a11y",
+    "needs.changes.outputs.needs_a11y == 'true'" in a11y_cond,
+)
+check(
+    "ci.yml's axe gate skips draft PRs",
+    "!github.event.pull_request.draft" in a11y_cond,
+)
+a11y_block = re.search(
+    r"^  a11y:\n(.*?)(?=^  [a-z0-9_-]+:\n|\Z)", yml, re.MULTILINE | re.DOTALL
+)
+check("ci.yml has an `a11y` job block", a11y_block is not None)
+if a11y_block:
+    abody = a11y_block.group(1)
+    check(
+        "the axe job caches ~/.cache/ms-playwright",
+        "~/.cache/ms-playwright" in abody and "actions/cache@" in abody,
+    )
+    check(
+        "the axe job strips Microsoft's third-party apt repo before apt-get",
+        "/etc/apt/sources.list.d/microsoft*.list" in abody,
+    )
+    check(
+        "the axe job installs OS deps only on a Playwright cache hit",
+        "playwright install-deps chromium" in abody,
+    )
+
+print()
 print("=== the separate polling workflow must be GONE ===")
 check(
     "there is no .github/workflows/ci-gate.yml (it polled)",

@@ -240,6 +240,11 @@ jobs:
       # imports, the lockfile and the Dockerfiles. A PR that touches
       # none of those cannot change the served site bytes.
       needs_web_image: ${{ steps.classify.outputs.needs_web_image }}
+      # Does this change affect the web UI, redirects, or the axe gate?
+      # Strictly narrower than `docs_only`, so API-only and DB-only PRs
+      # still skip the browser job while web/a11y PRs catch regressions
+      # BEFORE merge rather than breaking `main` after merge.
+      needs_a11y: ${{ steps.classify.outputs.needs_a11y }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -345,6 +350,7 @@ jobs:
           # migration PR does not change what the API binary contains.
           needs_api_image=false
           needs_web_image=false
+          needs_a11y=false
           while IFS= read -r file; do
             [ -z "$file" ] && continue
             case "$file" in
@@ -355,11 +361,16 @@ jobs:
               apps/web/*|packages/ui/*|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|tsconfig.json|playwright.config.ts|apps/web/Dockerfile|Dockerfile)
                 needs_web_image=true ;;
             esac
+            case "$file" in
+              apps/web/*|packages/ui/*|scripts/hermes/axe-accessibility-gate.mjs|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|tsconfig.json|playwright.config.ts|.github/workflows/ci.yml)
+                needs_a11y=true ;;
+            esac
           done <<< "$changed"
 
           echo "needs_api_image=$needs_api_image" >> "$GITHUB_OUTPUT"
           echo "needs_web_image=$needs_web_image" >> "$GITHUB_OUTPUT"
-          echo "=> needs_api_image=$needs_api_image needs_web_image=$needs_web_image"
+          echo "needs_a11y=$needs_a11y" >> "$GITHUB_OUTPUT"
+          echo "=> needs_api_image=$needs_api_image needs_web_image=$needs_web_image needs_a11y=$needs_a11y"
 
       # The CI gate's own tests run HERE, in the one job that always
       # runs.
@@ -3268,29 +3279,20 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     needs: [changes, lint]
-    # ── HORIZON 0, CUT A: the axe gate runs on PUSH TO MAIN, not on
-    # every pull request. ──
+    # ── HORIZON 0, CUT A (refined): run on PUSH TO MAIN, MANUAL
+    # DISPATCH, and NON-DRAFT WEB/A11Y PULL REQUESTS. ──
     #
-    # It is the most expensive job in the pipeline: it installs
-    # Chromium WITH its system dependencies and then builds the whole
-    # geo site from scratch to scan it. Measured over the 2026-11-24
-    # .. 2026-12-01 window it costs 149.8 minutes, 7.0% of all CI
-    # runner minutes.
+    # Running the browser job on every API-only or DB-only PR burned
+    # runner minutes for nothing (149.8 min/week). Skipping it on ALL
+    # PRs, however, meant web/redirect regressions (like #479) passed
+    # PR CI green and only failed AFTER merge to `main`.
     #
-    # What it PROVED on a pull request: that the pages the PR touched
-    # are accessible. What it did NOT prove: that the merge is safe.
-    # The same axe gate runs on the push to main, on the merged result,
-    # for the SAME minutes -- so running it on the pull request too was
-    # paying twice for one answer.
-    #
-    # The rule is a gate on the MERGE, not on the DRAFT: the gate is
-    # the merge gate, so the check that matters is the one on what
-    # actually gets merged.
-    #
-    # It is not a safety hole: `main` is protected, so a change that
-    # breaks accessibility still cannot reach production without this
-    # job having run on the merge.
-    if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'push'
+    # Gating PR runs on `needs_a11y == 'true'` (same pattern as
+    # `needs_api_image` on the API Docker build) gets both:
+    #   - API-only, DB-only, docs-only and draft PRs skip the job (0 min);
+    #   - web, UI, redirect and axe-gate PRs catch failures BEFORE merge;
+    #   - every push to `main` still runs the full merge gate.
+    if: needs.changes.outputs.docs_only != 'true' && !github.event.pull_request.draft && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.changes.outputs.needs_a11y == 'true')
     steps:
       - uses: actions/checkout@v7
 
@@ -3310,12 +3312,49 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Playwright's Chromium. The a11y gate is the first CI job that
-      # needs a browser, so this is where the download happens. The
-      # `--with-deps` flag installs the system libraries Chromium
-      # needs on ubuntu-24.04.
+      # Cache Playwright's Chromium binary keyed on the lockfile so warm
+      # runs skip the ~150MB browser download and only install OS libs.
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      # Playwright's Chromium. GitHub's ubuntu-24.04 runner ships a
+      # third-party Microsoft apt repo (`packages.microsoft.com`) that
+      # Chromium does not depend on; when it returns 403 (as in run
+      # 49227887210), `playwright install --with-deps` aborts inside
+      # `apt-get update`. Removing Microsoft's list before installing
+      # Ubuntu's own Chromium libs plus a bounded retry prevents those
+      # transient runner flakes.
       - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        env:
+          PLAYWRIGHT_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list \
+                     /etc/apt/sources.list.d/microsoft*.sources
+
+          install_chromium() {
+            if [ "${PLAYWRIGHT_CACHE_HIT:-}" = "true" ] && [ -n "$(ls -A "$HOME/.cache/ms-playwright" 2>/dev/null)" ]; then
+              echo "Playwright Chromium cache hit — installing OS libs only"
+              pnpm exec playwright install-deps chromium
+            else
+              echo "Playwright Chromium cache miss — installing browser + OS libs"
+              pnpm exec playwright install --with-deps chromium
+            fi
+          }
+
+          for attempt in 1 2 3; do
+            if install_chromium; then
+              exit 0
+            fi
+            echo "Install Chromium attempt ${attempt} failed; retrying in 5s..."
+            sleep 5
+          done
+          echo "Install Chromium failed after 3 attempts" >&2
+          exit 1
 
       # The site is built against the in-repo mock API, exactly as the
       # Docker build does: GHA runner IPs are blocked by the VPS
