@@ -900,15 +900,15 @@ const server = http.createServer((req, res) => {
     const useFixture =
       (req.headers["x-gustale-fixture"] ?? "") === "pagination";
     let dishes = useFixture ? LIST_PAGINATION_FIXTURE : LIST;
-    // ?status= -- the real API filters the list on the dish's own status
-    // column (apps/api/src/routes/dishes.ts: `eq(dishes.status,
-    // params.status)`), and its schema defaults it to "published"
-    // (listQuerySchema: `status: z.enum(["draft", "published",
-    // "archived"]).default("published")`).
+    // ?status= -- the PUBLIC list serves published dishes and nothing
+    // else (apps/api/src/routes/dishes.ts, PUBLIC_LIST_STATUS). The
+    // real API's query schema accepts ONLY 'published' there now, so
+    // 'draft' and 'archived' are a 400 -- the same answer zod's enum
+    // gives for a value outside the vocabulary.
     //
-    // THE MOCK USED TO IGNORE THIS PARAMETER, and it cost us a real
-    // defect. The capture holds every dish the live API published when
-    // it was taken, so its entries are all "published" -- but the three
+    // It USED TO be the other way round, and it cost us a real defect.
+    // The capture holds every dish the live API published when it was
+    // taken, so its entries are all "published" -- but the three
     // duplicate slugs this branch retires (shakshouka, manti-food,
     // menemen-food) were archived by migration gus-245, and the Astro
     // build asks for ?status=published. With the filter ignored, the
@@ -916,21 +916,30 @@ const server = http.createServer((req, res) => {
     // check-dish-redirects-dist.mjs -- the check that exists to prove a
     // merge and its redirect ship together -- failed on them.
     //
-    // An unknown value is what production does with it: zod's enum
-    // rejects anything outside the three, and a rejected query is a
-    // 400. So an unknown status yields no dishes rather than all of
-    // them.
+    // THE MOCK MUST MIRROR THE API HERE. A mock that is more permissive
+    // than the thing it stands in for is a mock that ships a defect the
+    // real API would have refused.
     const statusParam = (url.searchParams.get("status") ?? "published")
       .trim()
       .toLowerCase();
-    const statusKnown = ["draft", "published", "archived"].includes(
-      statusParam,
-    );
-    if (statusKnown) {
-      dishes = dishes.filter((d) => (d.status ?? "published") === statusParam);
-    } else {
-      dishes = [];
+    if (statusParam !== "published") {
+      // The real API's schema rejects it, so the mock answers the same
+      // way: a 400 with the same shape the API's error handler emits.
+      // The ADMIN list is a different route (GET /api/admin/dishes)
+      // and is behind requireRole("admin"); it keeps its own status
+      // filter and is not mocked here.
+      res.statusCode = 400;
+      res.setHeader("Content-Type", "application/json");
+      res.end(
+        JSON.stringify({
+          error: "validation_error",
+          message: `Invalid query parameter: status must be 'published'`,
+          code: 400,
+        }),
+      );
+      return;
     }
+    dishes = dishes.filter((d) => (d.status ?? "published") === "published");
     if (filterSlug) {
       dishes = dishes.filter((d) => d.familySlug === filterSlug);
     }
