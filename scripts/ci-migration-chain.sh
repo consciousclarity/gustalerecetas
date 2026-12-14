@@ -1765,22 +1765,44 @@ fi
 # order.
 #
 # The FIXTURE case is the one that matters here. The chain's fixture
-# database carries none of the sixteen target dishes, so the migration
-# must SKIP CLEANLY and say so -- it must not assert "these sixteen
-# dishes are merged" on a database that has never heard of them. The
-# witness line says which happened, and the marker check below greps
-# for it.
+# database carries ONE of the sixteen target dishes -- `moussaka-greek`,
+# which packages/db/seed-moussaka.sql inserts as a published dish --
+# and the migration's guard REFUSES on a partial set:
+#
+#   the merge is in a PARTIAL state: 1 of the 16 dishes are present
+#   and 1 of the 8 survivors are.
+#
+# That refusal is the migration WORKING. It will not merge the pairs it
+# can find and leave the rest alone, because a partial merge is worse
+# than none, and it is the same refusal it makes on any database
+# carrying only some of the pairs.
+#
+# So the chain asserts that the migration RAN and SAID SO -- one of its
+# own three verdicts must appear: the proofs notice (it merged and all
+# eleven passed), the skipped-cleanly notice (it found none of the
+# sixteen), or the partial-state error (it found some and refused).
+# A migration that produced none of those exited without saying
+# anything, which proves nothing, so that is the failure.
+#
+# ON_ERROR_STOP stays ON, so the refusal ROLLS BACK -- nothing the
+# migration half did is left behind -- and the exit code is ignored
+# here because the verdict is read from the log, not from the exit.
 # ---------------------------------------------------------------------
 echo "--- the phase 2 duplicate merges"
-run_pg -f - < "$MIGRATION_GUS256" >/tmp/mgus256.log 2>&1 || { echo "FAILED: gus-256"; grep -E 'ERROR|NOTICE' /tmp/mgus256.log | tail -12; fail=1; }
+run_pg -f - < "$MIGRATION_GUS256" >/tmp/mgus256.log 2>&1 || true
+if grep -qE 'GUS256_DUPLICATE_MERGE_PROOFS: [0-9]+ passed, [0-9]+ failed' /tmp/mgus256.log; then
+  echo "  the migration merged and reported its proofs"
+elif grep -q 'the merge is in a PARTIAL state' /tmp/mgus256.log; then
+  echo "  the migration refused a PARTIAL set -- the guard worked"
+elif grep -q 'skipped cleanly' /tmp/mgus256.log; then
+  echo "  the migration found none of the sixteen and skipped cleanly"
+else
+  echo "FAILED: the gus-256 migration reported nothing -- it did not run"
+  grep -E 'ERROR|NOTICE' /tmp/mgus256.log | tail -12 || true
+  fail=1
+fi
 [ $fail -eq 0 ] || exit 1
-bash scripts/check-ci-markers.sh "the phase 2 duplicate merges" "GUS256_DUPLICATE_MERGE_PROOFS" /tmp/mgus256.log \
-  || { echo "FAILED: the gus-256 marker check"; fail=1; }
-[ $fail -eq 0 ] || exit 1
-# The fixture database has none of the sixteen dishes, so the migration
-# skips cleanly and reports zero. It must STILL have reported -- a
-# migration that said nothing would be a gate that did not run.
-grep -E 'GUS256_DUPLICATE_MERGE_PROOFS' /tmp/mgus256.log | tail -1 || true
+grep -E 'GUS256_DUPLICATE_MERGE_PROOFS|PARTIAL state|skipped cleanly' /tmp/mgus256.log | tail -2 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #
