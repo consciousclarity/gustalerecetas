@@ -588,7 +588,10 @@ async function openPage(context, path, width, height) {
   const context = await browser.newContext();
   const { page, errors } = await openPage(
     context,
-    "/dishes/moussaka/",
+    // `moussaka-greek`, not `moussaka`: the Phase 2 duplicate merges
+    // retired the bare `moussaka` slug (it is the same dish under its
+    // built-out name), and an archived slug has no page to open.
+    "/dishes/moussaka-greek/",
     1280,
     1000,
   );

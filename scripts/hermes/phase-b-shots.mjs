@@ -364,10 +364,13 @@ async function shotWithMaps(page, path) {
   const page = await browser.newPage();
   await shot(
     page,
-    "/dishes/moussaka/",
+    // `moussaka-greek`, not `moussaka`: the Phase 2 duplicate merges
+    // retired the bare `moussaka` slug, and an archived slug has no
+    // page to shoot.
+    "/dishes/moussaka-greek/",
     1280,
     900,
-    "moussaka-1280-gap",
+    "moussaka-greek-1280-gap",
     ".dj__state--gap",
   );
   await page.close();

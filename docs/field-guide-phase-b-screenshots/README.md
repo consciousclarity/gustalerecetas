@@ -105,7 +105,7 @@ in so the map is actually in the picture.
 | `bouillabaisse-1280-cards.png` | three columns, the map above each chapter, the numbered pin, the scale bar and the attribution |
 | `bouillabaisse-1280-bibliography.png` | the grouped sources, with the capture key gone and the locator plain |
 | `bouillabaisse-390-rail.png` | the phone rail: one card, "1 of 7", previous/next |
-| `moussaka-1280-gap.png` | the zero-chapter dish — the honest research gap |
+| `moussaka-greek-1280-gap.png` | the zero-chapter dish — the honest research gap |
 | `bouillabaisse-1280-webgl-failure.png` | with WebGL disabled: every claim still readable, the map panel saying why it is empty |
 
 ---
