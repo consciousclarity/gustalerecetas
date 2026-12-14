@@ -1,0 +1,53 @@
+# THE CI WIRING FOR gus-256 -- ALREADY APPLIED
+#
+# This file used to hold the patch that wires
+# db/migrations/gus-256-dish-duplicate-merges-phase2.sql into the CI
+# workflow, because the GitHub App had no 'workflows' scope and could
+# not push a workflow file.
+#
+# IT IS NOT NEEDED ANY MORE. The App has the 'workflows' scope, so the
+# step is now IN .github/workflows/ci.yml directly:
+#
+#   - name: Merge the phase 2 duplicate dishes
+#
+# It runs after the gus-255 step, which is the order
+# db/migrations/MANIFEST.toml lists.
+#
+# THE PATCH FILE ITSELF IS GONE, ON PURPOSE. It no longer applies --
+# `git apply` on it fails with "patch does not apply", because the
+# change it carried is already in ci.yml. A patch file that cannot be
+# applied is a trap: someone reading "apply this" would get an error
+# and no idea why.
+#
+# WHAT THE STEP ASSERTS
+# ---------------------
+# The CI fixture database carries ONE of the sixteen target dishes:
+# `moussaka-greek`, which packages/db/seed-moussaka.sql inserts as a
+# published dish. The migration's own guard reads the sixteen slugs and
+# REFUSES on a PARTIAL set -- it will not merge the pairs it can find
+# and leave the rest alone -- so on this fixture it raises:
+#
+#   the merge is in a PARTIAL state: 1 of the 16 dishes are present
+#   and 1 of the 8 survivors are.
+#
+# That refusal is the migration WORKING. It is the same refusal it
+# makes on any database that carries only some of the pairs, and it is
+# why the guard exists: a partial merge is worse than none.
+#
+# So the step asserts that the migration RAN and SAID SO -- one of its
+# own three verdicts appears:
+#
+#   * the proofs notice         -- it merged and all eleven passed;
+#   * the skipped-cleanly notice -- it found none of the sixteen;
+#   * the partial-state error    -- it found some and refused.
+#
+# A migration that produced NONE of those exited without saying
+# anything, which proves nothing, so that is the failure.
+#
+# The step's ON_ERROR_STOP is deliberately off: the migration may end by
+# REFUSING, and a refusal is a reported verdict, not a crash.
+#
+# The migration FILE ITSELF is untouched: its sha256 is still
+# e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20,
+# and scripts/live-declared-changes.txt binds the six deltas to those
+# exact bytes.

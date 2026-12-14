@@ -307,6 +307,50 @@ c22c1e1415f2f441f5e2051725333407b1ca1d25f907e62bdf9194bfc1322156  media +0
 # changed, and the only column that moved on any of them was the flag.
 7d72a5ebfa4479b2a4822317f7bf1ba3d85d17f324a9a5567dd4c1b803a8ae78  media +0
 
+# ── gus-256: the Phase 2 duplicate merges ───────────────────────────────
+#
+# `db/migrations/gus-256-dish-duplicate-merges-phase2.sql`.
+#
+# It merges EIGHT PAIRS of catalogue slugs that are the same dish under
+# two names, into ONE surviving record each:
+#
+#   ceviche      -> ceviche-peruvian
+#   goulash      -> goulash-hungarian
+#   hamburger    -> hamburger-american
+#   moussaka     -> moussaka-greek
+#   paella       -> paella-valenciana
+#   ramen        -> ramen-japanese
+#   tagine       -> tagine-moroccan
+#   nasi-campur  -> nasi-campur-bali
+#
+# The loser's material moves to the survivor and the retired row is
+# ARCHIVED, not deleted -- so the deltas are mostly negative, and the
+# only positive one is the description sentences the loser's short
+# description contributes to the survivor's.
+#
+# A dish has at most ONE cuisine and ONE family, so where the survivor
+# already has one, the loser's row is DROPPED rather than merged: eight
+# cuisine rows and eight family rows go. The loser's wrong origin
+# attribution is dropped with them -- the German hamburger, the Chinese
+# ramen, the Kingdom-of-Hungary goulash and the Maghreb tagine claims
+# would each put a false origin on a dish that already has a correct
+# one -- and that is where the fifteen place associations go too.
+#
+# The counts were MEASURED, not guessed: the migration was rehearsed on
+# a disposable COPY of live on the dedicated test Postgres, with zero
+# touches to live. Eleven merge proofs passed, there was no idempotence
+# diff on the re-run, and the six deltas below are exactly the counts
+# that rehearsal read.
+#
+# It is a SQL declaration, not a bundle one, so it sits in this block --
+# the SQL declarations come first in this file, in file order.
+e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  claim_citations -4
+e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  description_sentences +11
+e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  dish_dish_cuisines -8
+e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  dish_dish_families -8
+e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  dish_place_associations -15
+e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  statements -4
+
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
 # This bundle is NOT published to live. It is bound here because the
