@@ -88,9 +88,18 @@ const PATHS = [
    * taken at first paint would read the SERVER's markup, which has
    * the section's shell and none of its content.
    *
-   * `moussaka` is the zero-chapter dish. It has no cards, and that
-   * is a state of its own: the gap wording has to be as accessible
+   * `moussaka-greek` is the zero-chapter dish. It has no cards, and
+   * that is a state of its own: the gap wording has to be as accessible
    * as the cards are.
+   *
+   * IT WAS `moussaka` UNTIL #479. The Phase 2 duplicate merges retired
+   * the bare `moussaka` slug and kept `moussaka-greek`, which is the
+   * same dish under its built-out name. The build asks the API for
+   * `?status=published`, so the archived slug no longer has a page at
+   * all, and the gate's wait for `.dj__state--gap` timed out on a 404.
+   * The gap state is a state of the DISH, not of the slug, and
+   * `moussaka-greek` is that dish: verified against the capture, it is
+   * published, its journey is `status: "gap"`, and it has zero beats.
    */
   {
     path: "/dishes/bouillabaisse",
@@ -98,7 +107,7 @@ const PATHS = [
     waitFor: "[data-journey-rail][data-hydrated]",
   },
   {
-    path: "/dishes/moussaka",
+    path: "/dishes/moussaka-greek",
     slug: "dish-journey-gap",
     /*
      * THE ZERO-CHAPTER DISH HAS NO RAIL.

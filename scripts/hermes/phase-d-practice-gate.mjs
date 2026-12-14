@@ -90,7 +90,9 @@ const PAGES = process.env.PRACTICE_GATE_SLUGS
   : [
       { slug: "bibimbap", label: "bibimbap" },
       { slug: "shakshuka", label: "shakshuka" },
-      { slug: "ramen", label: "ramen" },
+      // `ramen-japanese`, not `ramen`: the Phase 2 duplicate merges
+      // retired the bare `ramen` slug, so it has no page to open.
+      { slug: "ramen-japanese", label: "ramen" },
     ];
 
 async function main() {

@@ -7,8 +7,8 @@
 # Phase D practice notes that show the module doing its job:
 #
 #   THE EIGHT REFERENCE FORMS (§9.5) --
-#     bibimbap, moussaka, chongqing-hot-pot, century-egg-tofu,
-#     beyaynetu, ramen, nasi-padang, tacos-al-pastor
+#     bibimbap, moussaka-greek, chongqing-hot-pot, century-egg-tofu,
+#     beyaynetu, ramen-japanese, nasi-padang, tacos-al-pastor
 #
 #   THE ONE UNMODELLED ATLAS DISH (§9.6) --
 #     shakshuka
@@ -127,10 +127,10 @@ INSERT INTO public.dishes
    contributor_count, sentence_managed)
 VALUES
   ('Bibimbap', 'bibimbap', 'published', 'dish', 0, 0, 0, true),
-  ('Moussaka', 'moussaka', 'published', 'dish', 0, 0, 0, true),
+  ('Moussaka', 'moussaka-greek', 'published', 'dish', 0, 0, 0, true),
   ('Century egg and tofu', 'century-egg-tofu', 'published', 'dish', 0, 0, 0, true),
   ('Beyaynetu', 'beyaynetu', 'published', 'dish', 0, 0, 0, true),
-  ('Ramen', 'ramen', 'published', 'dish', 0, 0, 0, true),
+  ('Ramen', 'ramen-japanese', 'published', 'dish', 0, 0, 0, true),
   ('Nasi Padang', 'nasi-padang', 'published', 'dish', 0, 0, 0, true),
   ('Tacos al pastor', 'tacos-al-pastor', 'published', 'dish', 0, 0, 0, true),
   ('Shakshuka', 'shakshuka', 'published', 'dish', 0, 0, 0, true),
@@ -151,7 +151,7 @@ ON CONFLICT (slug) DO NOTHING;
 -- encyclopedia, and a dish that is draft in the seed data is draft
 -- only because nothing has reviewed it yet.
 UPDATE public.dishes SET status = 'published' WHERE slug IN (
-  'bibimbap', 'moussaka', 'century-egg-tofu', 'beyaynetu', 'ramen',
+  'bibimbap', 'moussaka-greek', 'century-egg-tofu', 'beyaynetu', 'ramen-japanese',
   'nasi-padang', 'tacos-al-pastor', 'shakshuka', 'chongqing-hot-pot'
 );
 SQL
@@ -224,7 +224,7 @@ SELECT d.id, 'preparation', 1, 'cooking_technique', 'Greek baked moussaka',
   'Each layer is fried or stewed separately, the béchamel is poured over, and the tray goes into the oven for a long bake.',
   'A dense, set top under a browned crust, with the vegetables distinctly layered.',
   '11111111-1111-4111-8111-111111111111', 'the preparation section'
-FROM public.dishes d WHERE d.slug = 'moussaka';
+FROM public.dishes d WHERE d.slug = 'moussaka-greek';
 
 INSERT INTO public.dish_practice_notes
   (dish_id, kind, sequence, dimension, label, what_changes, how_achieved,
@@ -234,7 +234,7 @@ SELECT d.id, 'preparation', 2, 'regional_style', 'Afyon moussaka',
   'The meat is cooked down with the vegetables and the béchamel is seasoned heavily with the local herbs.',
   'A sharper, more savoury dish than the plain vegetable version.',
   '11111111-1111-4111-8111-111111111111', 'the regional variations section'
-FROM public.dishes d WHERE d.slug = 'moussaka';
+FROM public.dishes d WHERE d.slug = 'moussaka-greek';
 
 INSERT INTO public.dish_practice_notes
   (dish_id, kind, sequence, dimension, label, what_changes, how_achieved,
@@ -244,7 +244,7 @@ SELECT d.id, 'preparation', 3, 'modern_adaptation', 'Lentil moussaka',
   'The lentils are cooked with the vegetables and tomato and the béchamel is poured over the whole thing.',
   'A softer, less layered dish, and the lentils hold the sauce where the aubergine used to.',
   '11111111-1111-4111-8111-111111111111', 'the adaptations section'
-FROM public.dishes d WHERE d.slug = 'moussaka';
+FROM public.dishes d WHERE d.slug = 'moussaka-greek';
 
 -- ══ CHONGQING HOT POT -- the VESSEL axis ══
 INSERT INTO public.dish_practice_notes
@@ -328,7 +328,7 @@ SELECT d.id, 'preparation', 1, 'cooking_technique', 'Shoyu ramen',
   'A chicken and pork stock is combined with a soy tare and the noodles are added to finish.',
   'A clear, brown, deeply savoury broth with the seasoning sitting on the surface.',
   '11111111-1111-4111-8111-111111111111', 'the broth types section'
-FROM public.dishes d WHERE d.slug = 'ramen';
+FROM public.dishes d WHERE d.slug = 'ramen-japanese';
 
 INSERT INTO public.dish_practice_notes
   (dish_id, kind, sequence, dimension, label, what_changes, how_achieved,
@@ -338,7 +338,7 @@ SELECT d.id, 'preparation', 2, 'cooking_technique', 'Shio ramen',
   'A light dashi is strained and finished with salt, and the tare is minimal.',
   'A clear, pale broth in which the noodles and the topping are the point.',
   '11111111-1111-4111-8111-111111111111', 'the broth types section'
-FROM public.dishes d WHERE d.slug = 'ramen';
+FROM public.dishes d WHERE d.slug = 'ramen-japanese';
 
 INSERT INTO public.dish_practice_notes
   (dish_id, kind, sequence, dimension, label, what_changes, how_achieved,
@@ -348,7 +348,7 @@ SELECT d.id, 'preparation', 3, 'cooking_technique', 'Miso ramen',
   'The dashi is prepared separately and the miso paste is dissolved into it off the heat.',
   'A thick, opaque, sweet-sharp broth with a strong aroma.',
   '11111111-1111-4111-8111-111111111111', 'the broth types section'
-FROM public.dishes d WHERE d.slug = 'ramen';
+FROM public.dishes d WHERE d.slug = 'ramen-japanese';
 
 INSERT INTO public.dish_practice_notes
   (dish_id, kind, sequence, dimension, label, what_changes, how_achieved,
@@ -358,7 +358,7 @@ SELECT d.id, 'preparation', 4, 'cooking_technique', 'Tonkotsu ramen',
   'Pork bones are boiled hard for hours, and the emulsified fat is what makes it white.',
   'A thick, creamy broth that coats the noodles, with a richness nothing else in the four has.',
   '11111111-1111-4111-8111-111111111111', 'the broth types section'
-FROM public.dishes d WHERE d.slug = 'ramen';
+FROM public.dishes d WHERE d.slug = 'ramen-japanese';
 
 -- ══ NASI PADANG -- the ORDERING METHOD axis ══
 INSERT INTO public.dish_practice_notes

@@ -90,11 +90,15 @@ const PAGES = process.env.AXE_GATE_SLUGS
   : [
       "shakshuka",
       "bibimbap",
-      "ramen",
+      // `ramen-japanese`, not `ramen`: the Phase 2 duplicate merges
+      // retired the bare `ramen` slug (the same dish under its built-out
+      // name), so an archived slug has no page to open.
+      "ramen-japanese",
       "century-egg-tofu",
       "beyaynetu",
       "nasi-padang",
-      "moussaka",
+      // `moussaka-greek`, not `moussaka`: retired by the same merges.
+      "moussaka-greek",
       "chongqing-hot-pot",
       "tacos-al-pastor",
     ];
