@@ -3432,7 +3432,7 @@ h4 {
   text-decoration: none;
   font-size: 15px;
 }
-.dish-first__ing:hover {
+a.dish-first__ing:hover {
   border-color: var(--accent);
   color: var(--accent);
 }

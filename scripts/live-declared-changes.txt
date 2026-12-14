@@ -399,6 +399,15 @@ e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  statements -4
 # the SQL declarations come first in this file, in file order.
 44f98cad7d0b4d94c7452a04170386525648a23a52dfb3da73ce56ce555a4848  dishes +0
 
+# ── gus-258: reclassify fish-sauce from fish to savoury-sauces ──────────
+#
+# `db/migrations/gus-258-fish-sauce-category.sql`.
+#
+# Updates `category` from `'fish'` to `'savoury-sauces'` and bumps
+# `updated_at = now()` on the single `slug = 'fish-sauce'` row in
+# `public.ingredients`. Zero rows added or deleted (`ingredients +0`).
+8c345e9ea3e1756cbbcbe7b710e8139b1c3e6d7a6bd9066fd13637dc84f07641  ingredients +0
+
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
 # This bundle is NOT published to live. It is bound here because the

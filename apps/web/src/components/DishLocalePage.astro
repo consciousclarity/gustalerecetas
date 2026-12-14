@@ -12,6 +12,7 @@ import { buildAbort, isApiNotFound } from "../lib/buildFailure";
 import { buildLocales } from "../lib/buildScope";
 import { buildSectionLinks } from "../lib/dishSections";
 import { getFilterPageIndex, pathPageSlugs } from "../lib/filterPages";
+import { getIngredientPageIndex } from "../lib/ingredientPages";
 import { type CoreLocale, dishUrl, hreflangAlternates } from "../lib/locales";
 import type { DishDetailResponse } from "../types/dish";
 import AtlasPlaces from "./AtlasPlaces";
@@ -39,6 +40,12 @@ try {
 } catch {
   // Query-form fallback.
 }
+
+// Published ingredient slugs that have a pre-rendered `/ingredients/<slug>/` page.
+// Passed as a sorted array because `DishDetail` is a `client:load` island and
+// `Set` does not survive Astro's island serialization.
+const ingredientPageIndex = await getIngredientPageIndex();
+const ingredientPageSlugs = [...ingredientPageIndex].sort();
 
 // ── The dish, in this locale ──────────────────────────────────────────
 let data: DishDetailResponse | null = null;
@@ -228,6 +235,7 @@ const localeUrls = Object.fromEntries(
         hasSources={true}
         pathPages={pathPages}
         ingredients={data.ingredients}
+        knownIngredientSlugs={ingredientPageSlugs}
         preparations={data.preparations ?? []}
         client:load
       />

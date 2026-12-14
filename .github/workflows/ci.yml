@@ -3148,6 +3148,20 @@ jobs:
           fi
           grep -E 'GUS257_VANGUARD_100_PROOFS|skipped cleanly' /tmp/mgus257.log | tail -2 || true
 
+      # gus-258 -- reclassify `fish-sauce` from `fish` to `savoury-sauces`.
+      - name: Reclassify fish-sauce ingredient category
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-258-fish-sauce-category.sql 2>&1 | tee /tmp/mgus258.log
+          bash scripts/check-ci-markers.sh "the gus-258 proofs" "GUS258_FISH_SAUCE_CATEGORY_PROOFS" /tmp/mgus258.log
+          if ! grep -qE 'GUS258_FISH_SAUCE_CATEGORY_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus258.log; then
+            echo "::error::the gus-258 proofs did not pass."
+            grep -E 'gus-258|GUS258' /tmp/mgus258.log || true
+            exit 1
+          fi
+          grep -E 'GUS258_FISH_SAUCE_CATEGORY_PROOFS' /tmp/mgus258.log | tail -1 || true
+
       - name: Assert the atlas backfill per dish
         run: |
           set -o pipefail

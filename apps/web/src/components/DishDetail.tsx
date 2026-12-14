@@ -1,3 +1,4 @@
+import type { IngredientPageIndex } from "../lib/anatomyStack";
 import {
   buildDishFacts,
   type DishPlaceAssociation,
@@ -120,6 +121,12 @@ export interface DishDetailProps {
     slug: string;
     category?: string | null;
   }>;
+  /**
+   * Ingredient slugs that have a pre-rendered `/ingredients/<slug>/` page.
+   * Forwarded to `DishFirstScreen` so unpublished ingredients render as plain
+   * text rather than dead links.
+   */
+  knownIngredientSlugs?: IngredientPageIndex;
 
   // ── The nav's flags ────────────────────────────────────────────────
   //
@@ -173,6 +180,7 @@ export function DishDetail({
   places = [],
   preparations = [],
   ingredients = [],
+  knownIngredientSlugs,
   hasWhere = false,
   hasHistory = false,
   hasConnections = false,
@@ -569,6 +577,7 @@ export function DishDetail({
               nativeLanguage={nativeLanguage}
               nativeRtl={nativeRtl}
               ingredients={keyIngredients}
+              knownIngredientSlugs={knownIngredientSlugs}
               media={media}
               rail={
                 <>
