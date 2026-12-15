@@ -717,7 +717,7 @@ function HealthCard({
 
 function DashboardSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading dashboard">
+    <div role="status" aria-busy="true" aria-label="Loading dashboard">
       <div className="adm-kpis is-loading">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="a-skel-block" />

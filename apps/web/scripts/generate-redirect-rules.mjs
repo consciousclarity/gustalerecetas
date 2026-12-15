@@ -187,8 +187,7 @@ export function readDishRedirects(mapPath = DISH_MAP_PATH) {
   const entryRe =
     /^[ \t]*"([a-z0-9-]+)"[ \t]*:[ \t]*"([a-z0-9-]+)"[ \t]*,?[ \t]*$/gm;
   const entryLines = new Set();
-  let m;
-  while ((m = entryRe.exec(body)) !== null) {
+  for (const m of body.matchAll(entryRe)) {
     pairs.push({ from: m[1], to: m[2] });
     entryLines.add(body.slice(0, m.index).split("\n").length - 1);
   }
@@ -568,8 +567,7 @@ function readRedirectRules() {
   const rules = [];
   const re =
     /from:\s*"([^"]+)",\s*\n\s*to:\s*"([^"]+)",[\s\S]*?targetBuiltBy:\s*"([^"]+)",[\s\S]*?targetExists:\s*(true|false),/g;
-  let m;
-  while ((m = re.exec(src)) !== null) {
+  for (const m of src.matchAll(re)) {
     rules.push({
       from: m[1],
       to: m[2],

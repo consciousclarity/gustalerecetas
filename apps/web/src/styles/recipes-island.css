@@ -330,7 +330,7 @@ body {
 .rec-meta .v small {
   font-size: 13px;
   color: var(--sub);
-  font-family: "Work Sans";
+  font-family: "Work Sans", sans-serif;
 }
 .rec-actions {
   display: flex;

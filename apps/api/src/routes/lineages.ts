@@ -363,10 +363,10 @@ export function registerLineageRoutes(app: FastifyInstance): void {
     const allConfidence = new Set<string>();
     for (const r of rows) {
       const s = r.lineage;
-      (s.originRegions as string[]).forEach((x) => allRegions.add(x));
-      (s.relatedRegions as string[]).forEach((x) => allRegions.add(x));
-      (s.techniques as string[]).forEach((x) => allTechniques.add(x));
-      (s.historicalForces as string[]).forEach((x) => allForces.add(x));
+      for (const x of s.originRegions as string[]) allRegions.add(x);
+      for (const x of s.relatedRegions as string[]) allRegions.add(x);
+      for (const x of s.techniques as string[]) allTechniques.add(x);
+      for (const x of s.historicalForces as string[]) allForces.add(x);
       allConfidence.add(s.confidenceLevel);
     }
 

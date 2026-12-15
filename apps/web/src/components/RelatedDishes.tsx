@@ -164,6 +164,7 @@ function RelatedCard({ dish }: { dish: RelatedDish }) {
           <h3>{dish.name}</h3>
           <span
             className="rel-strength"
+            role="img"
             aria-label={`Relation strength ${dish.strength} of 5`}
           >
             {"●".repeat(dish.strength)}

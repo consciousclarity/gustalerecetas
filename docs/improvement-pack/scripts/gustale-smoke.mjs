@@ -332,7 +332,8 @@ async function run() {
     const names = {};
     dishes.forEach((d) => {
       const k = d.canonicalName.trim().toLowerCase();
-      (names[k] ||= []).push(d.slug);
+      names[k] ||= [];
+      names[k].push(d.slug);
     });
     const dups = Object.entries(names).filter(([, v]) => v.length > 1);
     record(
@@ -508,10 +509,10 @@ try {
   console.error("Smoke test crashed:", e.stack || e);
   process.exit(2);
 }
-const sum = results.reduce(
-  (a, r) => ((a[r.status] = (a[r.status] || 0) + 1), a),
-  {},
-);
+const sum = results.reduce((a, r) => {
+  a[r.status] = (a[r.status] || 0) + 1;
+  return a;
+}, {});
 console.log(
   `Gustale smoke test · ${BASE} · ${new Date().toISOString()}${ONLY_WP ? " · " + ONLY_WP : ""}\n`,
 );

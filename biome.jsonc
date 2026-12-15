@@ -70,25 +70,19 @@
       "a11y": {
         "noStaticElementInteractions": "warn",
         "noSvgWithoutTitle": "warn",
-        "useAriaPropsSupportedByRole": "warn",
         "useButtonType": "warn",
-        "useGenericFontNames": "warn",
         "useKeyWithClickEvents": "warn",
         "useSemanticElements": "warn",
         "useValidAnchor": "warn"
       },
       "correctness": {
-        "noUnknownTypeSelector": "warn",
         "useExhaustiveDependencies": "warn"
       },
       "security": {
         "noDangerouslySetInnerHtml": "warn"
       },
       "suspicious": {
-        "noArrayIndexKey": "warn",
-        "noAssignInExpressions": "warn",
-        "noShadowRestrictedNames": "warn",
-        "useIterableCallbackReturn": "warn"
+        "noArrayIndexKey": "warn"
       }
     }
   },
