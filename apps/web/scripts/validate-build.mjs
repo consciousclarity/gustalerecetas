@@ -174,8 +174,7 @@ function distinctAttr(html, attr, exclude = []) {
   if (!html) return [];
   const re = new RegExp(`${attr}="([^"]*)"`, "g");
   const set = new Set();
-  let m;
-  while ((m = re.exec(html)) !== null) {
+  for (const m of html.matchAll(re)) {
     const v = m[1];
     // Skip control/sentinel values and any uninterpolated template literals.
     if (exclude.includes(v)) continue;
@@ -803,9 +802,7 @@ check("the dist has /atlas", mapExists, "atlas/ missing from the dist");
   ];
   for (const html of pagesToScan) {
     for (const re of badPatterns) {
-      re.lastIndex = 0;
-      let m;
-      while ((m = re.exec(html)) !== null) crossHostAuthoring.push(m[0]);
+      for (const m of html.matchAll(re)) crossHostAuthoring.push(m[0]);
     }
   }
   check(

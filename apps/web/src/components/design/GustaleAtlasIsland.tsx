@@ -744,7 +744,7 @@ interface MapProps {
   colorBy: "family" | "zone";
 }
 
-function Map({
+function AtlasMap({
   settings,
   selectedDish,
   onDishSelect,
@@ -1060,7 +1060,7 @@ export default function AtlasIsland() {
         {/* Map + Detail */}
         <div>
           <div className="atlas-mapwrap">
-            <Map
+            <AtlasMap
               settings={settings}
               selectedDish={selectedDish}
               onDishSelect={handleDishSelect}

@@ -342,7 +342,9 @@ export function routeFromChapters(
   // order), then any dish the caller did not name, in the order the
   // chapters arrived.
   const rank = new Map<string, number>();
-  options.dishOrder?.forEach((slug, i) => rank.set(slug, i));
+  options.dishOrder?.forEach((slug, i) => {
+    rank.set(slug, i);
+  });
 
   // Group the usable chapters by dish, each dish's chapters in its own
   // sequence order.

@@ -442,7 +442,12 @@ export function DiffusionMap({
       <p className="dm-visually-hidden" id={labelId}>
         {`A map of ${beats.length} evidenced journey beats across ${nodes.length} dishes, with ${edges.length} evidenced movements between them. The same beats are listed in full below the map.`}
       </p>
-      <div className="dm-canvas" ref={containerRef} aria-labelledby={labelId} />
+      <div
+        className="dm-canvas"
+        ref={containerRef}
+        role="region"
+        aria-labelledby={labelId}
+      />
     </>
   );
 }

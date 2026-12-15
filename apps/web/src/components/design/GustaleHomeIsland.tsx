@@ -696,6 +696,7 @@ function AtlasView({ dishes, showRegions }: AtlasViewProps) {
         <div className="atl-mapbox">
           <div
             ref={containerRef}
+            role="region"
             style={{
               width: "100%",
               height: "100%",
