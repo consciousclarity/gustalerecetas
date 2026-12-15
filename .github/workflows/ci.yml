@@ -28,6 +28,10 @@ on:
     # they fire on every PR that gets a label or a typo fix, and none of
     # them say anything about whether the code is ready.
     types: [opened, synchronize, reopened, ready_for_review]
+  # GitHub Merge Queue: allows clicking "Merge when ready" on multiple PRs
+  # and letting GitHub rebase, run CI, and merge them sequentially.
+  merge_group:
+    types: [checks_requested]
     # NO paths-ignore here, and that is the point of the rebuild.
     #
     # `ci.yml` used to skip itself for markdown-only changes, so a
@@ -296,10 +300,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          # The merge base is what the PR would land on. Comparing
-          # against it is what "what does this PR change" means.
-          base="${{ github.event.pull_request.base.sha }}"
-          head="${{ github.event.pull_request.head.sha }}"
+          # The merge base is what the PR (or merge queue group) would land on.
+          base="${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}"
+          head="${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}"
 
           if [ -z "$base" ] || [ "$base" = "null" ]; then
             base=$(git rev-parse HEAD~1 2>/dev/null || git rev-parse HEAD)
@@ -4546,14 +4549,44 @@ jobs:
     # when an upstream job failed. `always() && github.event_name ==
     # 'pull_request'` means: on a pull request, run regardless of what
     # the work jobs did; on a push, do not run.
-    if: always() && github.event_name == 'pull_request'
+    if: always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group')
     steps:
       - uses: actions/checkout@v7
 
-      - name: Judge the CI result
+      - name: Judge the CI result (pull request)
+        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           python3 scripts/check-ci-gate.py "${{ github.event.pull_request.number || 0 }}"
+
+      - name: Judge the CI result (merge group)
+        if: github.event_name == 'merge_group'
+        env:
+          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+          R_CHANGES: ${{ needs.changes.result }}
+          R_LINT: ${{ needs.lint.result }}
+          R_TEST: ${{ needs.test.result }}
+          R_A11Y: ${{ needs.a11y.result }}
+          R_BUILD: ${{ needs.build.result }}
+          R_BUILD_WEB: ${{ needs.build-web.result }}
+        run: |
+          set -euo pipefail
+          for pair in "changes:$R_CHANGES" "lint:$R_LINT" "test:$R_TEST" "a11y:$R_A11Y" "build:$R_BUILD" "build-web:$R_BUILD_WEB"; do
+            name="${pair%%:*}"
+            res="${pair#*:}"
+            echo "  $name: $res"
+            if [ "$res" = "failure" ] || [ "$res" = "cancelled" ]; then
+              echo "::error::merge_group CI gate failed: job '$name' concluded with '$res'"
+              exit 1
+            fi
+          done
+          if [ "$DOCS_ONLY" != "true" ]; then
+            if [ "$R_LINT" != "success" ] || [ "$R_TEST" != "success" ]; then
+              echo "::error::merge_group CI gate failed: lint ($R_LINT) and test ($R_TEST) must both succeed"
+              exit 1
+            fi
+          fi
+          echo "merge_group CI gate passed"

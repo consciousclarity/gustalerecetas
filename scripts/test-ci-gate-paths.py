@@ -729,16 +729,22 @@ if gate_block:
             "the gate's condition is `always()` AND the event check "
             "(always() first, so a failed work job still runs the gate)",
             re.match(
-                r"^always\(\)\s*&&\s*github\.event_name\s*==\s*['\"]pull_request['\"]\s*$",
+                r"^always\(\)\s*&&\s*(?:"
+                r"github\.event_name\s*==\s*['\"]pull_request['\"]"
+                r"|\(\s*github\.event_name\s*==\s*['\"]pull_request['\"]\s*\|\|\s*github\.event_name\s*==\s*['\"]merge_group['\"]\s*\)"
+                r")\s*$",
                 gate_if,
             )
             is not None,
         )
-        # A push must NOT satisfy the condition. `pull_request` is
-        # the only event the gate accepts.
+        # A push must NOT satisfy the condition.
         check(
             "a push event does NOT satisfy the gate's condition",
             "push" not in gate_if.replace("pull_request", ""),
+        )
+        check(
+            "ci.yml declares a `merge_group` trigger for GitHub Merge Queue",
+            re.search(r"^  merge_group:\s*$", yml, re.MULTILINE) is not None,
         )
 
 # The script must refuse a pull request number of 0 loudly, rather
