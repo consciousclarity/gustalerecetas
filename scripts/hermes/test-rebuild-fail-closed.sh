@@ -501,4 +501,31 @@ else
   bad "the systemd units are NOT installed root:root"
 fi
 
+# ===========================================================================
+# The PAGINATION.
+#
+# The timer pages `/api/dishes` to find the newest dish, and it has to
+# stop where the DATA stops. It used to infer the end from the page
+# length alone, and it called an EMPTY page a fatal error -- which is
+# wrong at the boundary, because when the published count is an exact
+# multiple of the page size (and it is: 100 published dishes, and the
+# API caps `limit` at 100) the last page is full and the one after it
+# is empty. The timer asked for that empty page and died with
+#
+#   ERROR: API returned no dishes (offset=100, length: 0)
+#
+# and exited 1 on every tick. The rebuild was down.
+#
+# Invoked from here for the same reason as the shared-lock test: the
+# App cannot push .github/workflows/, so a new CI step is not
+# available. An existing script that CI already runs is.
+# ===========================================================================
+echo ""
+echo "--- the pagination ---"
+if bash "$SCRIPT_DIR/test-rebuild-pagination.sh"; then
+  ok "the rebuild timer pages the dish list the way the API pages it"
+else
+  bad "the rebuild timer's pagination is WRONG"
+fi
+
 exit "$fail"

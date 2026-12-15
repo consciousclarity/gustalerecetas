@@ -64,6 +64,8 @@ import type { FastifyInstance } from "fastify";
  *   - `citations` -- the claim-to-source links;
  *   - `dish_dish_ingredient_categories` -- the dish's ingredient
  *     categories;
+ *   - `ingredients` -- the ingredient CATALOGUE itself, HASHED over
+ *     the reader-visible columns;
  *   - `media` -- the dish cover images and their metadata;
  *   - and the JOURNEY's other tables, the atlas's associations and
  *     the TRANSLATIONS, by count.
@@ -215,6 +217,33 @@ async function tableExists(
  *
  * The `scope_note` is NOT hashed: it is the editorial scope note the
  * writers use, and it is not rendered on the page.
+ *
+ * WHY `public.ingredients` IS WATCHED, AND WHY IT IS GUARDED
+ * ---------------------------------------------------------
+ * The ingredient CATALOGUE was NOT watched, and the gap was silent.
+ *
+ * The dish page renders its ingredients' NAMES and their CATEGORY,
+ * and the category is what decides two things a reader sees: which
+ * anatomy layer the ingredient lands in (`anatomyStack.ts` maps
+ * `fish` to the core-protein layer and `savoury-sauces` to the
+ * base layer), and whether the ingredient is a PREPARED COMPONENT
+ * rather than a raw one (`preparedComponents.ts`). The ingredient
+ * page renders the same row: its name, its scientific name, its
+ * category, its descriptions.
+ *
+ * So a write to `public.ingredients` IS a content write the site
+ * renders -- and the `gus-258` migration is exactly that write: it
+ * reclassified `fish-sauce` from `fish` to `savoury-sauces`.
+ *
+ * Nothing watched that table, so the version did not move. The
+ * rebuild timer read "nothing changed" and skipped, AND the snapshot
+ * cache -- whose stamp is the dish's `updatedAt`, which a
+ * reclassification does not touch -- served the dish with the OLD
+ * category. The write was on live, and the reader never saw it.
+ *
+ * It is GUARDED, like the other two content hashes, for the same
+ * reason: a table that is not there must not take the endpoint down
+ * with a 503 on the route the rebuild timer reads.
  */
 async function practiceNotesHash(database: typeof db): Promise<string> {
   const rows = await database.execute(sql`
@@ -265,6 +294,50 @@ async function ingredientCategoriesHash(database: typeof db): Promise<string> {
       ',' ORDER BY j.id::text
     ), '')) AS hash
     FROM dish_dish_ingredient_categories j
+  `);
+  const list = rows as unknown as { hash: string }[];
+  return list[0]?.hash ?? "";
+}
+
+/**
+ * THE INGREDIENT CATALOGUE'S HASH.
+ *
+ * The catalogue is the table the reader sees on EVERY dish page: the
+ * ingredient's name and its category, and on its own page its
+ * scientific name and its descriptions.
+ *
+ * HASHED, not counted: an ingredient's category is REWRITTEN in
+ * place -- the `gus-258` migration reclassified `fish-sauce` from
+ * `fish` to `savoury-sauces` -- and the row count does not move.
+ *
+ * The columns are the READER-VISIBLE ones, read through to_jsonb so
+ * a column an environment does not have reads as the empty string
+ * rather than raising (the same treatment the notes and the sources
+ * get). `id` is the ORDER BY, not a hashed column -- a uuid is
+ * random, so including it would make the hash unreadable -- but
+ * ordering by it makes the aggregation DETERMINISTIC.
+ *
+ * `status` is hashed because it decides whether the ingredient has a
+ * PUBLIC page at all: the API's ingredient list filters on
+ * `status = 'published'`, so a draft that is published adds a page
+ * to the site, and a published one that is drafted takes it away.
+ *
+ * `ubiquitous` is NOT hashed: nothing renders it, so a change to it
+ * must not move the version and spend a rebuild.
+ */
+async function ingredientsHash(database: typeof db): Promise<string> {
+  const rows = await database.execute(sql`
+    SELECT md5(coalesce(string_agg(
+      coalesce(to_jsonb(i)->>'slug','') || '|' ||
+      coalesce(to_jsonb(i)->>'canonical_name','') || '|' ||
+      coalesce(to_jsonb(i)->>'scientific_name','') || '|' ||
+      coalesce(to_jsonb(i)->>'category','') || '|' ||
+      coalesce(to_jsonb(i)->>'status','') || '|' ||
+      coalesce(to_jsonb(i)->>'short_description','') || '|' ||
+      coalesce(to_jsonb(i)->>'long_description',''),
+      ',' ORDER BY i.id::text
+    ), '')) AS hash
+    FROM ingredients i
   `);
   const list = rows as unknown as { hash: string }[];
   return list[0]?.hash ?? "";
@@ -455,12 +528,12 @@ export function registerContentVersionRoutes(app: FastifyInstance): void {
       // read only when they are there. When they are not, the part is
       // the hash of the EMPTY string: a stable value, so the version
       // still works, and it still MOVES when the table arrives.
-      const [practiceNotesTable, ingredientCategoriesTable] = await Promise.all(
-        [
+      const [practiceNotesTable, ingredientCategoriesTable, ingredientsTable] =
+        await Promise.all([
           tableExists(db, "dish_practice_notes"),
           tableExists(db, "dish_dish_ingredient_categories"),
-        ],
-      );
+          tableExists(db, "ingredients"),
+        ]);
 
       const guarded: Record<string, string> = {};
       guarded.practice_notes = practiceNotesTable
@@ -468,6 +541,12 @@ export function registerContentVersionRoutes(app: FastifyInstance): void {
         : md5Empty();
       guarded.ingredient_categories = ingredientCategoriesTable
         ? await ingredientCategoriesHash(db)
+        : md5Empty();
+      // THE INGREDIENT CATALOGUE. Guarded for the same reason as the
+      // other two: an environment that has not created the table must
+      // still get a 200 from the route the rebuild timer reads.
+      guarded.ingredients = ingredientsTable
+        ? await ingredientsHash(db)
         : md5Empty();
 
       const merged = { ...row, ...guarded };
