@@ -176,19 +176,69 @@ read_json() {
 # public list endpoint does NOT honor sort/order params consistently
 # (verified 2026-10-17), so we paginate and sort client-side. API caps
 # limit at 100, so walk offset=0,100,200,... up to ~300 dishes.
+#
+# THE PAGE SIZE IS THE API'S CAP, NOT A CONSTANT WE INVENTED.
+#
+# The API caps `limit` at 100, and the LIST END is told to us by the
+# API itself: every list response carries `total` and `hasMore`. Those
+# two are the contract -- `hasMore` is exactly "offset + returned <
+# total", so they cannot disagree with each other.
+#
+# We USE them. The old loop inferred the end from the page LENGTH
+# alone: it asked for the next page whenever the last one came back
+# full (100 dishes), and treated an EMPTY page as a fatal error. That
+# is wrong at the boundary: when the published count is an EXACT
+# multiple of the page size -- and it is, 100 published dishes -- the
+# last page is FULL and the page after it is EMPTY, which is the
+# normal end of the list. So the loop asked for that empty page and
+# died with
+#
+#   ERROR: API returned no dishes (offset=100, length: 0)
+#
+# and the timer exited 1 on EVERY tick, taking the rebuild down with
+# it. That is what the 2026-12-15 timer failure was.
+#
+# So: an empty page is the END of the list, not an error. It is only
+# an error when it is the FIRST page -- that means the API published
+# nothing at all, which is a broken API and must still fail closed.
 NEWEST_DISH_UPDATED_AT=""
 NEWEST_DISH_SLUG=""
 offset=0
+first_page=1
 while :; do
   PAGE=$(curl -fsS --max-time 15 "$API_BASE/api/dishes?status=published&limit=100&offset=$offset" 2>&1) || {
     log "ERROR: failed to fetch dishes (offset=$offset) from $API_BASE: $PAGE"
     exit 1
   }
   page_count=$(read_json "$PAGE" '.dishes | length')
-  [ -n "$page_count" ] && [ "$page_count" -gt 0 ] 2>/dev/null || {
-    log "ERROR: API returned no dishes (offset=$offset, length: $page_count)"
+  [ -n "$page_count" ] 2>/dev/null || {
+    log "ERROR: the API returned no dish list at offset=$offset (not an array)"
     exit 1
   }
+  # THE API'S OWN PAGINATION CONTRACT. `hasMore` is "offset + returned
+  # < total", and `total` is how many rows there are.
+  #
+  # They are read with `| tostring`, NOT with `// empty`, and that is
+  # not a style choice: jq's `//` is the ALTERNATIVE operator, and it
+  # treats `false` as absent as well as null -- so `.hasMore // empty`
+  # on `{"hasMore":false}` yields the EMPTY STRING. That is precisely
+  # the value this loop has to see, so `// empty` would erase it and
+  # silently fall back to the length heuristic. `tostring` yields
+  # "true" / "false" / "null", and "null" is the honest "this API does
+  # not send it", which the length heuristic below still handles.
+  page_has_more=$(read_json "$PAGE" '.hasMore | tostring')
+  page_total=$(read_json "$PAGE" '.total | tostring')
+  if [ "$page_count" -eq 0 ]; then
+    # An empty page after the first one is the END of the list. The
+    # first page being empty is a broken API, and that stays fatal.
+    if [ "$first_page" -eq 1 ]; then
+      log "ERROR: API returned no dishes (offset=$offset, length: $page_count)"
+      exit 1
+    fi
+    log "  page offset=$offset: 0 dishes -- end of the list"
+    break
+  fi
+  first_page=0
   # Update the running max from this page.
   page_max=$(read_json "$PAGE" '[.dishes[].updatedAt] | max // ""')
   page_max_slug=$(read_json "$PAGE" "[.dishes[] | select(.updatedAt == \"$page_max\")] | first | .slug // \"\"")
@@ -197,8 +247,24 @@ while :; do
     NEWEST_DISH_SLUG="$page_max_slug"
   fi
   log "  page offset=$offset: $page_count dishes, max updatedAt on page = $page_max"
-  # Stop if the page wasn't full (we've reached the end).
-  if [ "$page_count" -lt 100 ]; then
+  # STOP WHEN THE API SAYS THERE IS NO MORE. `hasMore` is the API's own
+  # answer, so the loop ends where the DATA ends rather than where a
+  # page-length guess says it does.
+  #
+  # "null" is what an API that does not send `hasMore` produces, and
+  # for that case the length heuristic still applies: a page that came
+  # back short is the last one.
+  #
+  # The EMPTY string is the other "not sent" answer: `read_json`
+  # returns empty when jq itself fails, so an unexpected body shape
+  # arrives here as empty rather than as "null". It gets the same
+  # treatment -- the heuristic -- and the empty-page branch above
+  # catches the body shape that is not a list at all.
+  if [ "$page_has_more" = "false" ]; then
+    log "  the API reports no more dishes (total=$page_total)"
+    break
+  elif { [ "$page_has_more" = "null" ] || [ -z "$page_has_more" ]; } \
+       && [ "$page_count" -lt 100 ]; then
     break
   fi
   offset=$((offset + 100))

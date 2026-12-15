@@ -121,6 +121,47 @@ async function insertTestSource(): Promise<string | null> {
 }
 
 /**
+ * TWO CATEGORY SLUGS TO MOVE AN INGREDIENT BETWEEN.
+ *
+ * The category is a FOREIGN KEY onto `ingredient_categories.slug`, so
+ * the test cannot invent a slug -- and it must not hardcode one
+ * either, because the vocabulary is a 435-row FoodOn table that a
+ * migration owns. So it asks for two that are actually there, and
+ * skips the case when there are not two.
+ */
+async function twoCategorySlugs(): Promise<[string, string] | null> {
+  const res = await db.execute(sql`
+    SELECT slug FROM ingredient_categories
+    ORDER BY slug
+    LIMIT 2
+  `);
+  const list = res as unknown as { slug: string }[];
+  if (list.length < 2) {
+    return null;
+  }
+  return [list[0].slug, list[1].slug];
+}
+
+/**
+ * AN INGREDIENT TO RECLASSIFY.
+ *
+ * This is the shape of the `gus-258` migration: the row exists, and
+ * its CATEGORY is rewritten in place. The row count never moves.
+ */
+async function insertTestIngredient(
+  category: string,
+  slug: string,
+): Promise<string | null> {
+  const res = await db.execute(sql`
+    INSERT INTO ingredients (canonical_name, slug, category, status)
+    VALUES ('the content-version test', ${slug}, ${category}, 'draft')
+    RETURNING id
+  `);
+  const list = res as unknown as { id: string }[];
+  return list[0]?.id ?? null;
+}
+
+/**
  * THE NUMBER OF ROWS IN A TABLE.
  *
  * Typed, so the count can be compared without an `any` cast. The
@@ -176,6 +217,13 @@ describe("GET /api/content-version", () => {
       "sources",
       "citations",
       "ingredient_categories",
+      // THE INGREDIENT CATALOGUE. Also NOT watched before this change,
+      // and the same silent gap: a reclassification of an ingredient
+      // rewrites its category IN PLACE, so the row count does not move
+      // and the dish's `updatedAt` does not move either. The version
+      // stayed put, the timer skipped the rebuild, and the reader
+      // kept seeing the old classification.
+      "ingredients",
       "dish_media",
     ]) {
       expect(body.parts).toHaveProperty(key);
@@ -495,6 +543,87 @@ describe("GET /api/content-version", () => {
       await db.execute(sql`DELETE FROM sources WHERE id = ${sourceId}::uuid`);
     }
   });
+  // ─── THE INGREDIENT CATALOGUE ───────────────────────────────────────
+  //
+  // The same shape of gap, for the table the reader sees on EVERY dish
+  // page: the ingredient's name and its CATEGORY.
+  //
+  // The category decides two things a reader sees -- which anatomy
+  // layer the ingredient lands in, and whether it is a prepared
+  // component rather than a raw one -- and the `gus-258` migration
+  // rewrote `fish-sauce`'s category IN PLACE, from `fish` to
+  // `savoury-sauces`.
+  //
+  // An in-place rewrite changes NEITHER the row count NOR
+  // `dishes.updated_at`, so a version that watched only the counts
+  // and the dish timestamps never moved. The timer read "nothing
+  // changed", skipped the rebuild, and the snapshot cache -- stamped
+  // on the dish's `updatedAt` -- served the dish with the OLD
+  // category. The write was on live and the reader never saw it.
+  //
+  // So: the catalogue is HASHED, over its reader-visible columns, and
+  // the version moves when the category is rewritten.
+  it("the version MOVES when an ingredient's CATEGORY is rewritten IN PLACE, with the count unchanged", async () => {
+    const slugs = await twoCategorySlugs();
+    if (!slugs) {
+      // The vocabulary has fewer than two categories in this
+      // database. The other cases still run.
+      return;
+    }
+    const [from, to] = slugs;
+
+    const before = await readVersion();
+
+    const ingredientId = await insertTestIngredient(
+      from,
+      "the-content-version-test-ingredient",
+    );
+    if (!ingredientId) {
+      return;
+    }
+
+    try {
+      // The insert moved the version.
+      const inserted = await readVersion();
+      expect(inserted.version).not.toBe(before.version);
+      expect(inserted.parts.ingredients).not.toBe(before.parts.ingredients);
+
+      const countedBefore = await rowCount("ingredients");
+
+      // THE RECLASSIFICATION. The row count does NOT change -- and
+      // this is the `gus-258` case exactly.
+      await db.execute(sql`
+        UPDATE ingredients
+        SET category = ${to}
+        WHERE id = ${ingredientId}::uuid
+      `);
+
+      const after = await readVersion();
+
+      const countedAfter = await rowCount("ingredients");
+      expect(countedAfter).toBe(countedBefore);
+
+      // THE VERSION MOVED, because the CONTENT moved.
+      expect(after.version).not.toBe(inserted.version);
+      expect(after.parts.ingredients).not.toBe(inserted.parts.ingredients);
+
+      // AND IT COMES BACK when the reclassification is reverted.
+      await db.execute(sql`
+        UPDATE ingredients
+        SET category = ${from}
+        WHERE id = ${ingredientId}::uuid
+      `);
+
+      const reverted = await readVersion();
+      expect(reverted.version).toBe(inserted.version);
+      expect(reverted.parts.ingredients).toBe(inserted.parts.ingredients);
+    } finally {
+      await db.execute(
+        sql`DELETE FROM ingredients WHERE id = ${ingredientId}::uuid`,
+      );
+    }
+  });
+
   // ─── THE 503 GUARD ──────────────────────────────────────────────────
   //
   // The route the rebuild timer reads must NEVER answer 503 on an
