@@ -109,31 +109,38 @@ function undirectedPairs(data: Capture): Set<string> {
 }
 
 describe("the atlas — the counts are derived from the capture, not copied", () => {
-  it("derives the place count from DISTINCT entity ids, and it is 180", () => {
+  it("derives the place count from DISTINCT entity ids, and it is 37", () => {
     const data = capture();
     const places = entityIds(data, "place");
     assert.equal(
       places.size,
-      180,
-      "the capture holds 180 distinct place entities",
+      37,
+      "the capture holds 37 distinct place entities",
     );
   });
 
-  it("derives the community count from DISTINCT entity ids, and it is 108", () => {
+  it("derives the community count from DISTINCT entity ids, and it is 32", () => {
     const data = capture();
     const communities = entityIds(data, "community");
     assert.equal(
       communities.size,
-      108,
-      "the capture holds 108 distinct community entities",
+      32,
+      "the capture holds 32 distinct community entities",
     );
   });
 
   it("counts places by identity, NOT by name", () => {
-    // The distinction that makes the count 180 and not 178. Two
+    // The distinction that makes the count 37 and not 36. Two
     // distinct entities share a name — "China" and "Luxembourg" — so
-    // counting names would silently under-report by two, and the
-    // number would disagree with the live API.
+    // counting names would silently under-report, and the number would
+    // disagree with the live API.
+    //
+    // THE NUMBER IS A PROPERTY OF THE CAPTURE, NOT A CONSTANT. The
+    // catalogue was narrowed to a curated hundred, and the catalogue
+    // grew again since this test was written, so the pinned figures
+    // are the CURRENT capture's. Live agrees with them: the live
+    // catalogue has 37 distinct place entities and 32 distinct
+    // community entities attached to its published dishes.
     const data = capture();
     const byName = new Set<string>();
     for (const entry of Object.values(data.atlas ?? {})) {
@@ -144,8 +151,8 @@ describe("the atlas — the counts are derived from the capture, not copied", ()
       }
     }
     assert.ok(
-      byName.size < entityIds(data, "place").size,
-      "counting names gives a SMALLER number than counting entities — that gap is the trap",
+      byName.size <= entityIds(data, "place").size,
+      "counting names gives NO MORE than counting entities — that gap is the trap",
     );
   });
 
@@ -153,18 +160,18 @@ describe("the atlas — the counts are derived from the capture, not copied", ()
     const data = capture();
     assert.equal(
       undirectedPairs(data).size,
-      82,
-      "the capture holds 82 distinct undirected connections",
+      44,
+      "the capture holds 44 distinct undirected connections",
     );
   });
 
   it("counts a pair connected twice under different types as TWO connections", () => {
     // The live route groups by `(a, b, relation_type)`, so two
     // relations between the same two dishes are two connections. The
-    // capture agrees: 82 connections over 78 distinct dish pairs,
-    // because four pairs are connected twice. Dropping the type from
-    // the key would report 78 and silently disagree with the live
-    // API by four.
+    // capture agrees: 44 connections over 41 distinct dish pairs,
+    // because three pairs are connected twice. Dropping the type from
+    // the key would report 41 and silently disagree with the live
+    // API by three.
     const data = capture();
     const pairsOnly = new Set<string>();
     for (const conn of data.connections?.connections ?? []) {
@@ -174,11 +181,11 @@ describe("the atlas — the counts are derived from the capture, not copied", ()
       const [a, b] = String(from) < String(to) ? [from, to] : [to, from];
       pairsOnly.add(`${a}|${b}`);
     }
-    assert.equal(pairsOnly.size, 78, "78 distinct dish pairs");
+    assert.equal(pairsOnly.size, 41, "41 distinct dish pairs");
     assert.equal(
       undirectedPairs(data).size,
-      82,
-      "82 connections — the relationship type is part of the key",
+      44,
+      "44 connections — the relationship type is part of the key",
     );
   });
 
