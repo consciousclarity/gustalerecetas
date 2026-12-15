@@ -19,6 +19,7 @@
     "typecheck": "pnpm -r run typecheck",
     "lint": "node scripts/run-lint.mjs",
     "test": "pnpm -r run test",
+    "verify:pr": "bash scripts/verify-pr.sh",
     "db:generate": "pnpm --filter @gustale/db run generate",
     "db:chain": "bash scripts/ci-migration-chain.sh",
     "db:seed": "pnpm --filter @gustale/db run seed",
