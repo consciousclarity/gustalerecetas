@@ -1,0 +1,65 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hermes Agent <hermes-agent@users.noreply.github.com>
+Date: Tue 15 Dec 2026 13:15:11 
+Subject: [PATCH] ci: run the orphan-media sweeper's own tests
+
+The CI step that runs the sweeper's tests.
+
+THIS COMMIT NEEDS A HUMAN. The GitHub App has no 'workflows' scope and
+cannot push it. Apply it with:
+
+    git apply docs/ci-sweep-orphan-media-test.patch
+
+The suite drives the REAL scripts/sweep-orphan-media.sh against a fake
+`docker` on the PATH, so it touches no live database, no live bucket
+and no real container.
+
+It pins five PROPERTIES of the sweeper. These are properties, not a
+count of tests -- the suite is larger than this list:
+
+  * a key referenced in media.storage_key is KEPT;
+  * a key referenced only in the media.variants map is KEPT -- the
+    case a storage_key-only check would delete;
+  * an object younger than the cutoff is not a candidate;
+  * an old, unreferenced object IS reported as an orphan;
+  * the default mode deletes NOTHING, and --delete deletes exactly
+    what the report listed.
+
+The sweeper is the only thing that can reclaim the objects the upload
+route used to leak, and the only thing that can delete one, so its
+decision has to be right -- and a sweep that deletes a live object
+breaks a page.
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 0f72948..549093f 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -863,6 +863,28 @@ jobs:
+           python3 scripts/check-no-live-db-defaults.py
+           python3 scripts/test-db-guard.py
+ 
++      # THE ORPHAN-MEDIA SWEEPER'S OWN TESTS.
++      #
++      # `scripts/sweep-orphan-media.sh` removes the MinIO objects that no
++      # `media` row references -- the ones the upload route's cleanup
++      # used to leak. It is the only thing that can reclaim them, and
++      # it is the only thing that can DELETE one, so its decision has to
++      # be right: a sweep that deletes a LIVE object breaks a page.
++      #
++      # The tests drive the REAL script against a fake `docker` on the
++      # PATH, so nothing in this step touches the live database, the
++      # live bucket, or a real container. They prove the five cases that
++      # matter: a key referenced in `storage_key` is kept, a key
++      # referenced only in the `variants` map is kept, an object younger
++      # than the cutoff is not a candidate, an old unreferenced object IS
++      # reported, and the default mode deletes nothing while `--delete`
++      # deletes exactly what the report listed.
++      #
++      # The test comes FIRST and alone, for the reason every gate's test
++      # does: a gate that cannot fail is not a gate.
++      - name: The orphan-media sweeper's own tests
++        run: python3 scripts/test-sweep-orphan-media.py
++
+       # `DROP DATABASE` and `CREATE DATABASE` are CLUSTER-SCOPED: they
+       # act on the whole Postgres instance, not on one database. The
+       # production cluster (`shared-postgres`) is shared with other

@@ -4,18 +4,27 @@
 # THE PROBLEM
 # -----------
 # `POST /api/media/upload` writes the MinIO object FIRST, then inserts the
-# `media` row. If the insert fails, the cleanup is
+# `media` row. If the insert fails, the object is left behind.
+#
+# THE ROUTE NOW AWAITS ITS CLEANUP. It used to be
 #
 #     void removeObject(PRIVATE_BUCKET, key).catch(...)
 #
-# -- fire-and-forget, NOT awaited (`apps/api/src/routes/media.ts:266`). So
-# the response can go out before the delete runs, and a failure inside
-# `removeObject` is only logged.
+# -- fire-and-forget, NOT awaited -- so the response could go out before
+# the delete ran, and a failure inside `removeObject` was only logged.
+# The route now awaits the delete and logs a structured failure, so the
+# COMMON case cannot leak an object at all.
 #
-# The comment above that cleanup says "the next sweep can pick up
-# unattached/ keys older than 1 hour". UNTIL THIS SCRIPT, THERE WAS NO
-# SWEEP. Grepping the repo found no sweeper, no cron and no systemd
-# timer. So every failed upload leaked an object forever.
+# THIS SCRIPT IS THE BACKSTOP, not the primary mechanism. It is the only
+# thing that can reclaim the objects that already exist, and the only
+# thing that can reclaim one whose delete FAILED -- a failed delete
+# leaves the object in the bucket, and the next sweep finds it there.
+#
+# It exists because the comment above that cleanup promised "the next
+# sweep can pick up unattached/ keys older than 1 hour", and UNTIL THIS
+# SCRIPT THERE WAS NO SWEEP: grepping the repo found no sweeper, no
+# cron and no systemd timer. So every failed upload leaked an object
+# forever.
 #
 # WHAT IS AN ORPHAN
 # -----------------
@@ -26,7 +35,25 @@
 # looked at only one column could delete a LIVE object.
 #
 # MEASURED ON PRODUCTION, 2026-11-27: 11 objects, 1548 KB, all from
-# 2026-10-17. Zero of them is referenced by any row.
+# 2026-10-17. Zero of them is referenced by any row. RE-MEASURED
+# 2026-12-15: 0 objects under `unattached/` in either bucket, and 0
+# media rows naming an `unattached/` key through either column.
+#
+# THE ONE OBJECT THAT WAS NOT AN ORPHAN IN SPIRIT
+# ------------------------------------------------
+# `unattached/634ae2e838d24f95.jpg` was the moussaka's private MASTER.
+# The one-off script that moved the dish's cover to the public bucket
+# left the master in place on purpose -- "the source for regeneration"
+# -- and no row referenced it afterwards, so by this script's rule it
+# was an orphan. It is not in the bucket now. The served page was never
+# affected (the public renditions are what it uses), but the master is
+# gone.
+#
+# So the rule is "no row references it", and a deliberately-kept private
+# master is INVISIBLE to that rule -- nothing in the schema says "keep
+# this one". The report-only default is what catches this: the list is
+# printed BEFORE anything is deleted, so a report that was READ before
+# `--delete` would have shown it.
 #
 # USAGE
 # -----
@@ -52,7 +79,14 @@ for arg in "$@"; do
   case "$arg" in
     --delete) MODE="delete" ;;
     --report) MODE="report" ;;
-    -h|--help) sed -n '2,45p' "$0"; exit 0 ;;
+    # The help text IS the header comment, so it must not be pinned to
+    # a line range: the header grows every time the problem is
+    # explained better, and a range that stops short of `# USAGE`
+    # prints a help text that never reaches the usage or the
+    # `GUSTALE_LIVE_DB_ALLOW=1` requirement. So it prints from the
+    # first line after the shebang up to the line BEFORE the first
+    # executable line, which is where the comment block ends.
+    -h|--help) sed -n '2,/^set -euo pipefail$/p' "$0" | sed '$d'; exit 0 ;;
     *) echo "ERROR: unknown argument '$arg'. Use --report (default) or --delete." >&2; exit 2 ;;
   esac
 done
@@ -155,8 +189,49 @@ log "$CAND_COUNT candidate(s) under '$ORPHAN_PREFIX' older than ${MIN_AGE_SECOND
 # A candidate is an ORPHAN only if NO row names it. The check is over
 # BOTH columns: `storage_key` and the `variants` JSON map.
 #
-# The list of candidate keys goes in as a VALUES list, so the query is
-# one statement with no interpolation of the keys into the SQL text.
+# THE KEYS GO IN AS QUOTED LITERALS IN A VALUES LIST, not as SQL text.
+# So the statement is one query with no free-form interpolation of the
+# keys into the SQL -- and a key that contains a single quote makes
+# the QUERY FAIL, which the `|| die` below turns into a refusal to
+# treat anything as an orphan. That is the safe direction: a broken
+# query must never look like "nothing references this".
+#
+# THE MATCH IS A LITERAL SUBSTRING SEARCH, NOT A `LIKE` PATTERN.
+#
+# `LIKE '%' || k.key || '%'` looks equivalent and is not: inside a
+# LIKE pattern, `_` matches ANY single character and `%` matches any
+# run of them, and a backslash is the ESCAPE character. So the key is
+# matched as a PATTERN rather than as itself. `position(... in ...)`
+# has no pattern semantics at all: it asks whether the string
+# CONTAINS the substring, literally. (`_` and `%` in a key can only
+# make `LIKE` match TOO MUCH, which is the safe direction; the
+# backslash is the one that makes it match too LITTLE.)
+#
+# WHAT THAT COST, IN A SCRIPT THAT DELETES. The second query asks
+# whether a row holds the object's BASENAME, under either column,
+# because a row can hold the object under a different path than the
+# candidate's. Under `LIKE`, a basename carrying a backslash becomes
+# a pattern in which `back\slash` means the literal text `backslash`
+# -- so the pattern no longer matches the row that really holds the
+# object. The object is then reported as unreferenced, and `--delete`
+# removes a live file.
+#
+# VERIFIED AGAINST POSTGRES 18: with the row holding
+# `archive/2026/back\slash-in-the-key.webp` and the candidate
+# `unattached/back\slash-in-the-key.webp`, the `LIKE` form finds NO
+# row and the `position()` form finds the row that holds it. The full
+# key is matched with `=` in the first query, so it is exact either
+# way; it is the basename query that the pattern semantics broke.
+#
+# WHAT `position()` DOES NOT FIX, AND WHY THAT IS NOT THE OPERATOR'S
+# FAULT. The `variants` column is JSONB rendered as text, and in JSON
+# text a backslash inside a string value is written DOUBLED, so a
+# `variants` reference to a key carrying a backslash is not a literal
+# substring of the rendered column and is missed by BOTH forms.
+# Comparing against `jsonb_each_text` values would fix that. The keys
+# are server-generated (`unattached/<uuid>.<ext>`), so it cannot arise
+# today. A destructive script should not depend on that being true
+# forever.
 KEYS="$(printf '%s\n' "$CANDIDATES" | cut -f2)"
 KEYS_CSV="$(printf '%s\n' "$KEYS" | sed "s/.*/'&'/" | paste -sd, -)"
 
@@ -167,7 +242,7 @@ SELECT DISTINCT k.key
  WHERE EXISTS (
          SELECT 1 FROM public.media m
           WHERE m.storage_key = k.key
-             OR m.variants::text LIKE '%' || k.key || '%'
+             OR position(k.key in coalesce(m.variants::text, '')) > 0
        )
  ORDER BY 1;
 SQL
@@ -183,8 +258,8 @@ SELECT DISTINCT b.name
   FROM unnest(ARRAY[${BASENAMES}]::text[]) AS b(name)
  WHERE EXISTS (
          SELECT 1 FROM public.media m
-          WHERE m.variants::text LIKE '%' || b.name || '%'
-             OR m.storage_key LIKE '%' || b.name || '%'
+          WHERE position(b.name in coalesce(m.variants::text, '')) > 0
+             OR position(b.name in coalesce(m.storage_key, '')) > 0
        )
  ORDER BY 1;
 SQL
