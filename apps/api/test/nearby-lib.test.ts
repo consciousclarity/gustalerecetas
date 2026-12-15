@@ -26,6 +26,7 @@ import {
   UpstreamError,
 } from "../src/lib/nearby/overpass.js";
 import {
+  CURATED_CUISINES,
   cuisinePattern,
   cuisinesForDish,
   deriveCuisines,
@@ -474,5 +475,77 @@ describe("cache and limiter", () => {
     expect(limiter.take("other").ok).toBe(true);
     t = 1000;
     expect(limiter.take("ip").ok).toBe(true);
+  });
+});
+
+describe("CURATED_CUISINES (the reviewed research)", () => {
+  const entries = Object.entries(CURATED_CUISINES);
+
+  it("uses plain OSM cuisine values, never both exact and cuisine", () => {
+    expect(entries.length).toBeGreaterThanOrEqual(80);
+    for (const [slug, { exact = [], cuisine = [] }] of entries) {
+      for (const tag of [...exact, ...cuisine]) {
+        expect(tag, slug).toMatch(/^[a-z][a-z0-9_]*$/);
+      }
+      expect(
+        exact.filter((t) => cuisine.includes(t)),
+        slug,
+      ).toEqual([]);
+    }
+  });
+
+  it("never links a menu category: those match places that do not serve the dish", () => {
+    // From the 2026-12-15 review: "breakfast" would send menemen to every
+    // breakfast café, "bubble_tea" halo-halo to every bubble-tea shop,
+    // and OSM's "curry" is mostly Japanese curry houses.
+    const tooBroad = new Set([
+      "bakery",
+      "breakfast",
+      "bubble_tea",
+      "cake",
+      "chicken",
+      "curry",
+      "dessert",
+      "fast_food",
+      "fish",
+      "grill",
+      "ice_cream",
+      "noodle",
+      "pasta",
+      "pastry",
+      "rice",
+      "salad",
+      "seafood",
+      "snack",
+      "soup",
+      "steak_house",
+      "vegetarian",
+      "south_american",
+      "african",
+    ]);
+    for (const [slug, { cuisine = [] }] of entries) {
+      expect(
+        cuisine.filter((t) => tooBroad.has(t)),
+        slug,
+      ).toEqual([]);
+    }
+  });
+
+  it("links a dish to the narrow kitchen that really serves it", () => {
+    expect(cuisinesForDish("masala-dosa", ["Masala dosa"])).toEqual({
+      exact: [],
+      cuisine: ["south_indian"],
+    });
+    expect(
+      cuisinesForDish("butter-chicken", ["Butter chicken"]).cuisine,
+    ).toEqual(["north_indian", "punjabi", "mughlai", "indian"]);
+    expect(cuisinesForDish("congee", ["Congee"])).toEqual({
+      exact: ["congee"],
+      cuisine: ["cantonese"],
+    });
+    expect(cuisinesForDish("peking-duck", ["Peking duck"])).toEqual({
+      exact: ["peking_duck"],
+      cuisine: ["beijing"],
+    });
   });
 });

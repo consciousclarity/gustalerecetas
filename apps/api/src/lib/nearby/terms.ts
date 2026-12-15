@@ -97,16 +97,112 @@ export interface CuratedCuisines {
  * so it is kept short and specific.
  */
 export const CURATED_CUISINES: Readonly<Record<string, CuratedCuisines>> = {
+  // From 2026-12-11 on: researched per dish by geekobot Hermes (reason and
+  // source per row in docs/nearby/research/cuisine-links-2026-12-11.csv)
+  // and reviewed by Claude (every change in
+  // docs/nearby/research/cuisine-links-review-2026-12-15.md). A tag is
+  // listed only where a TYPICAL place of that kind commonly serves the
+  // dish, and only if it occurs in the OSM data at all.
+  "adobo-filipino": { cuisine: ["filipino"] },
+  "aloo-gobi": { cuisine: ["north_indian", "punjabi", "indian"] },
+  anticuchos: { cuisine: ["peruvian"] },
+  "arroz-con-pollo": { cuisine: ["peruvian", "latin_american"] },
+  "baba-ganoush": {
+    cuisine: ["lebanese", "levantine", "middle_eastern", "mezze"],
+  },
+  "bacalhau-a-bras": { cuisine: ["portuguese"] },
+  "bandeja-paisa": { cuisine: ["colombian"] },
+  "biryani-hyderabadi": { cuisine: ["hyderabadi", "biryani", "indian"] },
+  "boeuf-bourguignon": { cuisine: ["french"] },
+  borscht: { cuisine: ["ukrainian", "russian", "eastern_european"] },
+  bulgur: { cuisine: ["turkish", "lebanese", "levantine"] },
+  "butter-chicken": {
+    cuisine: ["north_indian", "punjabi", "mughlai", "indian"],
+  },
+  "cacio-e-pepe": { cuisine: ["italian"] },
+  "char-siu": { cuisine: ["cantonese", "chinese"] },
+  "chicken-tikka-masala": { cuisine: ["indian"] },
+  "chiles-en-nogada": { cuisine: ["mexican"] },
+  "chole-bhature": { cuisine: ["north_indian", "punjabi", "indian"] },
   "chongqing-hot-pot": { cuisine: ["hot_pot", "sichuan", "chongqing"] },
+  choripan: { cuisine: ["argentinian"] },
+  "chow-mein": { cuisine: ["cantonese", "chinese"] },
+  congee: { exact: ["congee"], cuisine: ["cantonese"] },
+  couscous: {
+    exact: ["couscous"],
+    cuisine: ["moroccan", "tunisian", "algerian", "north_african"],
+  },
+  dolma: { cuisine: ["turkish", "azerbaijani", "armenian", "levantine"] },
+  "doro-wat": { cuisine: ["ethiopian", "eritrean"] },
+  dosa: { cuisine: ["south_indian"] },
   falafel: { exact: ["falafel"] },
+  fattoush: { cuisine: ["lebanese", "levantine", "middle_eastern"] },
+  feijoada: { cuisine: ["brazilian"] },
+  focaccia: { cuisine: ["italian"] },
+  "gado-gado": { cuisine: ["indonesian", "javanese"] },
+  gazpacho: { cuisine: ["spanish", "tapas"] },
+  "hainanese-chicken-rice": {
+    exact: ["chicken_rice"],
+    cuisine: ["hainanese", "singaporean", "malaysian"],
+  },
+  "halo-halo": { cuisine: ["filipino"] },
   hamburger: { exact: ["burger"] },
+  "hamburger-american": { exact: ["burger"], cuisine: ["american"] },
+  humita: { cuisine: ["argentinian", "bolivian"] },
+  hummus: {
+    cuisine: ["lebanese", "levantine", "middle_eastern", "mezze", "falafel"],
+  },
+  idli: { cuisine: ["south_indian"] },
+  injera: { cuisine: ["ethiopian", "eritrean"] },
+  japchae: { cuisine: ["korean"] },
+  "jollof-rice": { cuisine: ["nigerian", "ghanaian", "west_african"] },
+  "kare-kare": { cuisine: ["filipino"] },
+  kibbeh: { cuisine: ["lebanese", "levantine", "middle_eastern"] },
+  kofta: { cuisine: ["lebanese", "levantine", "middle_eastern", "kebab"] },
+  "kung-pao-chicken": { cuisine: ["sichuan", "sichuanese", "chinese"] },
+  "lomo-saltado": { cuisine: ["peruvian", "chifa"] },
+  mansaf: { cuisine: ["jordanian", "levantine"] },
+  "mapo-tofu": { cuisine: ["sichuan", "sichuanese", "chinese"] },
+  "masala-dosa": { cuisine: ["south_indian"] },
+  menemen: { cuisine: ["turkish"] },
+  "mole-poblano": { cuisine: ["mexican"] },
   "moussaka-greek": { cuisine: ["greek"] },
-  // A pizzeria makes these three; the names start with "pizza", which
-  // deriveCuisines deliberately does not read on its own.
+  "moussaka-levant": { cuisine: ["lebanese", "levantine"] },
+  "musakka-turkish": { cuisine: ["turkish"] },
+  "nasi-padang": { cuisine: ["padang", "minangkabau"] },
+  "palak-paneer": { cuisine: ["north_indian", "punjabi", "indian"] },
+  "peking-duck": { exact: ["peking_duck"], cuisine: ["beijing"] },
+  // A pizzeria makes the three pizzas; the names start with "pizza",
+  // which deriveCuisines deliberately does not read on its own.
   "pizza-margherita": { cuisine: ["pizza"] },
   "pizza-quattro-formaggi": { cuisine: ["pizza"] },
   "pizza-quattro-stagioni": { cuisine: ["pizza"] },
+  poutine: { exact: ["poutine"], cuisine: ["canadian", "quebec", "quebecois"] },
   ramen: { exact: ["ramen"], cuisine: ["japanese"] },
+  rawon: { cuisine: ["javanese", "indonesian", "soto"] },
+  rendang: { cuisine: ["padang", "minangkabau", "indonesian"] },
+  "risotto-alla-milanese": { cuisine: ["italian"] },
+  samosa: { exact: ["samosa"], cuisine: ["indian"] },
+  "sate-lilit": { cuisine: ["balinese"] },
+  shakshuka: { cuisine: ["israeli", "middle_eastern"] },
+  sinigang: { cuisine: ["filipino"] },
+  "soto-ayam": { cuisine: ["indonesian", "javanese", "soto"] },
+  tabbouleh: { cuisine: ["lebanese", "levantine", "middle_eastern"] },
+  "tacos-al-pastor": { cuisine: ["mexican", "tacos", "taqueria"] },
+  "tagine-moroccan": {
+    exact: ["tagine"],
+    cuisine: ["moroccan", "north_african"],
+  },
+  "tarte-tatin": { cuisine: ["french"] },
+  tiramisu: { cuisine: ["italian"] },
+  tostones: { cuisine: ["puerto_rican", "cuban", "dominican", "caribbean"] },
+  vada: { cuisine: ["south_indian"] },
+  vindaloo: { cuisine: ["indian", "goan"] },
+  "wiener-schnitzel": { exact: ["schnitzel"], cuisine: ["austrian"] },
+  xiaolongbao: {
+    exact: ["xiaolongbao"],
+    cuisine: ["dumpling", "shanghainese", "shanghai"],
+  },
 };
 
 /** A name the reader may search for. */
