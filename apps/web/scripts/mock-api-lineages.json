@@ -293,16 +293,16 @@
         "culturalPracticeNote": "Slurping noodles is the polite way to eat ramen in Japan (it cools the noodles and shows appreciation). Pho is a breakfast food in Vietnam. Khao Soi is a regional specialty of northern Thailand with Burmese-Muslim influences.",
         "sourceNotes": "Wikipedia: Noodle soup, Ramen, Pho, Laksa; George Solt, The Untold History of Ramen (2014); Lucien X. Polastron, The Book of Noodles (2013).",
         "displayOrder": 40,
-        "dishCount": 4,
-        "relationCount": 4
+        "dishCount": 5,
+        "relationCount": 5
       },
       {
         "id": "1f2710bd-8beb-498a-97a1-22baf527f790",
         "slug": "stuffed-leaves",
         "name": "Stuffed Leaves and Vegetables",
-        "shortDescription": "Edible wrappers — vine leaves, cabbage, peppers, tomatoes, eggplant — filled with grains, herbs, meat, or legumes, then braised. A Mediterranean-to-Central-Asian family with deep ritual roots.",
-        "conceptSummary": "An edible wrapper or vessel filled with a seasoned grain or meat mixture, then slow-braised until the wrapper softens and absorbs the filling's flavor.",
-        "originSummary": "Stuffed vegetables are documented in Ottoman and Persian court cuisines by the medieval period. The technique likely predates the Ottoman Empire through Persian and Arab cookery. Related forms (cabbage rolls) exist independently in Eastern European cuisine.",
+        "shortDescription": "Leaves or vegetables hollowed and filled with grain, meat or herbs, then braised, baked or fried across the Ottoman, Levantine and Balkan foodways.",
+        "conceptSummary": "The shared idea is an edible container. A leaf is rolled or a vegetable hollowed, the cavity packed with rice, bulgur, minced meat or a meatless mixture, then cooked slowly until the wrapper softens.\n\nTurkish usage splits it in two: dolma fills fruit and root vegetables, sarma rolls leaves around the filling, and the words were sometimes used for each other. The container is interchangeable and the filling is not.",
+        "originSummary": "No single birthplace is established. Stuffed leaves are recorded in Istanbul in the 1550s, and historians cited by one survey think the preparation took shape after Turkish settlement of Anatolia, in a cuisine mixed from Arabic, Persian, Mediterranean and East European neighbours.\n\nPersian cookery is a documented influence, not a demonstrated point of origin: nineteenth-century Turkish cookbooks balance sour against sweet in the filling, a principle credited to Persian practice.",
         "originRegions": [
           "Ottoman Empire",
           "Levant",
@@ -360,12 +360,12 @@
           "Yaprak Sarma"
         ],
         "confidenceLevel": "likely",
-        "uncertaintyNote": "Eastern European cabbage rolls (holubtsi, golabki, sarma) are related to the Ottoman stuffed-grape-leaves family but the precise route of transmission is debated. Some scholars argue parallel invention; others argue Ottoman influence via the Balkans.",
-        "culturalPracticeNote": "In Armenian, Levantine, and Greek households, the preparation of stuffed vegetables is a multi-generational activity — usually women and older girls, with the eldest supervising the rolling technique.",
+        "uncertaintyNote": "Every dated record used here was read at one remove, through a peer-reviewed source quoting a primary edition, so the earliest attestations remain second-hand. The technique's starting point is not established, and the record of its spread is one of borrowing rather than of a single transmission.",
+        "culturalPracticeNote": "The parcel is usually made by several people at once, since the leaves are gathered together and the rolling takes many hands, and the work is passed between generations rather than taught from a written recipe.",
         "sourceNotes": "Wikipedia: Dolma, Gemista, Cabbage roll; Priscilla Parkhurst Ferguson, Accounting for Taste (2004); Anissa Helou, Mediterranean Street Food (2014).",
         "displayOrder": 50,
-        "dishCount": 2,
-        "relationCount": 2
+        "dishCount": 6,
+        "relationCount": 6
       },
       {
         "id": "8215c993-cf4f-4fdc-b2a6-12340f4fadce",
@@ -509,8 +509,8 @@
         "culturalPracticeNote": "Rendang is cooked for hours until the coconut milk is fully absorbed and the spices caramelize on the meat — it's a Minangkabau ceremonial dish. Japanese curry is a weekly staple and is often considered a 'homestyle' dish.",
         "sourceNotes": "Wikipedia: Curry, Massaman curry, Rendang, Japanese curry; Colleen Taylor Sen, Curry: A Global History (2009); Sri Owen, The Rice Book (1993).",
         "displayOrder": 70,
-        "dishCount": 6,
-        "relationCount": 6
+        "dishCount": 8,
+        "relationCount": 8
       },
       {
         "id": "bc7cffa0-8caf-4b0a-a424-95ad55faa329",
@@ -580,71 +580,67 @@
         "relationCount": 2
       },
       {
-        "id": "ab94e8f5-2f48-4af6-a806-aafe73a01291",
-        "slug": "fried-dough-pastry",
-        "name": "Fried Dough and Pastry",
-        "shortDescription": "Dough fried in fat, then sweetened or savoured — festival food, street food, religious fast-day food.",
-        "conceptSummary": "Wheat or rice flour dough, deep-fried, often sugared, often shaped (rings, sticks, balls, twists). Festival food almost universally.",
-        "originSummary": "Multiple origins. Fried dough appears in ancient Mediterranean, Indian, and East Asian cuisines. Specific forms — churros, loukoumades, jalebi, youtiao — have distinct documented histories.",
+        "id": "77fa6af3-ac8e-4bfe-b101-6b0a44f9addf",
+        "slug": "preserved-fish",
+        "name": "Preserved Fish and Fermented Seafood",
+        "shortDescription": "Salt, fermentation, and time transform fish and shellfish into umami-dense condiments and pastes — a coastal foodway that links the Mediterranean to Southeast Asia.",
+        "conceptSummary": "Fish + salt + fermentation time = a concentrated source of salt and umami. Used as a condiment, a cooking base, or a finishing note.",
+        "originSummary": "Fish fermentation is documented in ancient Mediterranean (garum), Southeast Asia (fish sauces of the Austronesian world), and East Asia. The technique appears independently in coastal cultures with abundant fish stocks and salt.",
         "originRegions": [
           "Mediterranean",
-          "South Asia",
+          "Southeast Asia",
           "East Asia"
         ],
         "relatedRegions": [
-          "Iberia",
-          "Mesoamerica",
-          "Southeast Asia",
-          "North Africa",
-          "Middle East"
+          "Italy",
+          "Vietnam",
+          "Thailand",
+          "Philippines",
+          "Japan",
+          "Korea",
+          "Rome"
         ],
         "historicalForces": [
           "trade_route",
-          "religious_exchange",
           "cultural_exchange",
           "parallel_evolution"
         ],
-        "primaryTechnique": "deep-frying",
+        "primaryTechnique": "salt-fermentation",
         "techniques": [
-          "deep-frying",
-          "shaping by hand or mold",
-          "syrup-glazing",
-          "sugar-dusting"
+          "salt curing",
+          "liquid fermentation",
+          "paste fermentation",
+          "long aging"
         ],
         "baseIngredients": [
-          "wheat flour",
-          "rice flour",
-          "yeast",
-          "eggs",
-          "sugar",
-          "honey",
-          "oil"
+          "small fish",
+          "shrimp",
+          "salt",
+          "water"
         ],
         "courseGroups": [
-          "dessert",
-          "street-snack"
+          "condiment",
+          "side"
         ],
         "relatedFamilies": [
-          "dessert",
-          "street-snack"
+          "sauce",
+          "fermented"
         ],
         "representativeDishes": [
-          "Donut",
-          "Churros",
-          "Loukoumades",
-          "Jalebi",
-          "Beignet",
-          "Zeppole",
-          "Youtiao",
-          "Sfenj",
-          "Gujia",
-          "Boortsog"
+          "Garum",
+          "Fish Sauce (Nuoc Mam)",
+          "Shrimp Paste (Belacan)",
+          "Pla Ra",
+          "Bagoong",
+          "Cincalok",
+          "Anchovy Paste",
+          "Colatura di Alici"
         ],
-        "confidenceLevel": "likely",
-        "uncertaintyNote": "The link between Spanish churros and Portuguese filhós is debated; both derive from a Mediterranean fried-pastry tradition. The link between Indian jalebi and Middle Eastern zalabiya is documented (the name and shape travelled). The relationship between East Asian youtiao and European fried dough is largely parallel invention.",
-        "culturalPracticeNote": "Youtiao (oil strip) is eaten with congee for breakfast across China. Churros are a Spanish late-night snack. Jalebi is offered at Hindu temples and is central to Diwali celebrations.",
-        "sourceNotes": "Wikipedia: Churro, Jalebi, Loukoumades, Youtiao; Gil Marks, Encyclopedia of Jewish Food (2010); Michael Krondl, Sweet Invention (2011).",
-        "displayOrder": 90,
+        "confidenceLevel": "documented",
+        "uncertaintyNote": "The parallel between Roman garum and Southeast Asian fish sauces is well documented as parallel invention rather than direct transmission. Korean salted shrimp (saeu-jeot) and Japanese shiokara are part of the same coastal-fermentation family.",
+        "culturalPracticeNote": "In Vietnam, nuoc mam is a daily condiment and a marker of family identity — every family has its preferred brand and source. Garum was so central to Roman cooking that it was a major industry in Pompeii and salted-fish factories dotted the Mediterranean coast.",
+        "sourceNotes": "Wikipedia: Garum, Fish sauce, Shrimp paste, Pla ra; Eric C. Barrett, \"The Shape of Roman Fishing Economy\" (2019); Penny Van Esterik, \"Fish Sauce in Southeast Asian Foodways\" (1992).",
+        "displayOrder": 100,
         "dishCount": 1,
         "relationCount": 1
       },
@@ -719,74 +715,6 @@
         "relationCount": 2
       },
       {
-        "id": "5184049b-d160-4528-b2b9-b8a848cad610",
-        "slug": "fermented-batter",
-        "name": "Fermented Batter and Sour Grain",
-        "shortDescription": "Grain or legume batter transformed by natural fermentation, then cooked on a griddle, pan, or steamer — a global family from Ethiopian injera to South Indian dosa.",
-        "conceptSummary": "Grain or legume batter, naturally fermented, then cooked thin on a hot surface.",
-        "originSummary": "Fermented batter cooking is documented in Ethiopia (teff) and South India (rice-lentil) at least 2000 years ago, almost certainly independently. Sourdough pancake traditions in Eastern Europe and Russia are part of the same logic but with wheat flour.",
-        "originRegions": [
-          "Ethiopian Highlands",
-          "South India",
-          "Eastern Europe"
-        ],
-        "relatedRegions": [
-          "India",
-          "Sri Lanka",
-          "Russia",
-          "Ukraine",
-          "Ethiopia",
-          "Eritrea"
-        ],
-        "historicalForces": [
-          "parallel_evolution",
-          "religious_exchange",
-          "cultural_exchange"
-        ],
-        "primaryTechnique": "fermented-batter-cooking",
-        "techniques": [
-          "long fermentation",
-          "griddle cooking",
-          "steaming (for idli)",
-          "thin pouring"
-        ],
-        "baseIngredients": [
-          "teff flour",
-          "rice flour",
-          "lentil flour",
-          "wheat flour",
-          "sourdough starter",
-          "salt",
-          "water"
-        ],
-        "courseGroups": [
-          "main-course",
-          "side",
-          "bread"
-        ],
-        "relatedFamilies": [
-          "pancake",
-          "bread"
-        ],
-        "representativeDishes": [
-          "Injera",
-          "Dosa",
-          "Idli",
-          "Appam",
-          "Sourdough Pancakes",
-          "Blini",
-          "Dhokla",
-          "Pesarattu"
-        ],
-        "confidenceLevel": "documented",
-        "uncertaintyNote": "Injera (teff), dosa (rice-lentil), and Russian blini (wheat) are parallel inventions — the same logic, three different continents, three different grains. They form a lineage because the shared technique is the spine, not the grain or the geography.",
-        "culturalPracticeNote": "In Ethiopia and Eritrea, injera is the plate: stews and salads are served on top, and you eat by tearing off pieces of injera with your right hand. South Indian dosa is often eaten with coconut chutney and sambar; idli with sambar and a variety of chutneys.",
-        "sourceNotes": "Wikipedia: Injera, Dosa, Idli, Blini; Michael Batterson, Ethiopian Cookbook (2020); K. T. Achaya, A Historical Dictionary of Indian Food (1998).",
-        "displayOrder": 130,
-        "dishCount": 1,
-        "relationCount": 1
-      },
-      {
         "id": "5819279b-19e0-4a73-9df5-9586704b6416",
         "slug": "stuffed-pasta",
         "name": "Stuffed Pasta and Filled European Dough",
@@ -856,12 +784,85 @@
         "displayOrder": 140,
         "dishCount": 2,
         "relationCount": 2
+      },
+      {
+        "id": "41b6f643-2d7e-4af3-8ab1-dffdfa8d79fc",
+        "slug": "fried-rice-spread",
+        "name": "Fried rice abroad",
+        "shortDescription": "Cooked rice put in a hot pan with egg and aromatics, then re-seasoned wherever it is made.",
+        "conceptSummary": "The idea is small: a grain of rice already cooked, a pan, hot fat and something to give it savour. Egg, pork, cured pork, spring onion, garlic and soy sauce come and go in the record.\n\nWhat changes is the pantry behind the method. Each place keeps the pan and rebuilds the plate, and the dish is printed under a different name: two regional names in 1911, one in 1973.",
+        "originSummary": "Where the idea starts is not established. No source read here gives a first place, a first date or a first cook for fried rice.\n\nThe 1911 American cookbook is the earliest record here that carries the name, and it already prints the dish as two regional styles, which is a record of a dish abroad and divided rather than of its beginning.",
+        "originRegions": [],
+        "relatedRegions": [
+          "China",
+          "Philippines",
+          "Indonesia",
+          "Malaysia",
+          "Singapore",
+          "Myanmar",
+          "Thailand",
+          "Hong Kong",
+          "Vietnam",
+          "Japan",
+          "United States"
+        ],
+        "historicalForces": [
+          "cultural_exchange",
+          "diaspora",
+          "local_adaptation",
+          "trade_route"
+        ],
+        "primaryTechnique": "stir-frying",
+        "techniques": [
+          "stir-frying",
+          "pan-frying"
+        ],
+        "baseIngredients": [
+          "rice",
+          "egg",
+          "onion",
+          "shallot",
+          "garlic",
+          "pork",
+          "chicken",
+          "oil or ghee",
+          "soy sauce"
+        ],
+        "courseGroups": [
+          "main-course",
+          "street-snack",
+          "breakfast",
+          "side-dish"
+        ],
+        "relatedFamilies": [
+          "rice-dish",
+          "fried-rice",
+          "noodle-dish",
+          "noodle-soup"
+        ],
+        "representativeDishes": [
+          "fried-rice",
+          "nasi-goreng",
+          "javanese-fried-rice",
+          "american-fried-rice",
+          "yin-yang-fried-rice",
+          "burmese-fried-rice",
+          "java-rice",
+          "chow-mein"
+        ],
+        "confidenceLevel": "likely",
+        "uncertaintyNote": "The starting point is unknown and no source read names it. No source read documents fried rice in Korea, and no source read documents nasi goreng, Javanese fried rice, khao phat amerikan, yin yang fried rice, Burmese fried rice or Java rice as a dish.",
+        "culturalPracticeNote": "The method suits a household or a stall, because the rice is cooked before it is fried. It appears in a home kitchen, in a cookbook's index, and as a main course in a set of banquet menus.",
+        "sourceNotes": null,
+        "displayOrder": 150,
+        "dishCount": 8,
+        "relationCount": 8
       }
     ],
     "totalLineages": 12,
-    "totalDishes": 30,
-    "totalRelations": 34,
-    "uncertainOrParallelCount": 13,
+    "totalDishes": 43,
+    "totalRelations": 50,
+    "uncertainOrParallelCount": 24,
     "regions": [
       "Anatolia",
       "Andean region",
@@ -878,6 +879,7 @@
       "Fertile Crescent",
       "Germany",
       "Greece",
+      "Hong Kong",
       "Iberia",
       "India",
       "Indian subcontinent",
@@ -897,6 +899,7 @@
       "Middle East",
       "Mongolia",
       "Mughal India",
+      "Myanmar",
       "Nepal",
       "North Africa",
       "Northern China",
@@ -924,6 +927,7 @@
       "Tibet",
       "Turkey",
       "Ukraine",
+      "United States",
       "Vietnam",
       "West Africa"
     ],
@@ -971,6 +975,7 @@
       "steaming",
       "steaming (for idli)",
       "steaming in leaves",
+      "stir-frying",
       "stone-grinding",
       "sugar-dusting",
       "syrup-glazing",
@@ -1317,168 +1322,7 @@
           ]
         }
       ],
-      "claims": [
-        {
-          "id": "c6046111-0327-4214-8ea5-fe2fb47cf3ee",
-          "sequence": 1,
-          "title": "French baguette and pâté techniques enter Indochina with colonial administration and bakeries.",
-          "label": "French baguette and pâté techniques enter Indochina with colonial administration and bakeries.",
-          "dateLabel": null,
-          "yearApprox": 1850,
-          "placeName": "France",
-          "lat": 48.8566,
-          "lng": 2.3522,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "banh-mi",
-            "canonicalName": "Bánh mì"
-          },
-          "source": {
-            "id": "2d9bfd43-28c3-4d2f-a6a8-f0d5401b76ab",
-            "title": "Bánh mì",
-            "url": "https://en.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Bánh mì. https://en.wikipedia.org/wiki/Bánh_mì"
-          }
-        },
-        {
-          "id": "2174124f-77e9-4723-94a9-ae8e85375fc3",
-          "sequence": 2,
-          "title": "Vietnamese bakers adapt the baguette with local fillings — coriander, pickled veg, chilli, cold cuts — as bánh mì.",
-          "label": "Vietnamese bakers adapt the baguette with local fillings — coriander, pickled veg, chilli, cold cuts — as bánh mì.",
-          "dateLabel": null,
-          "yearApprox": 1950,
-          "placeName": "Vietnam",
-          "lat": 10.8231,
-          "lng": 106.6297,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "banh-mi",
-            "canonicalName": "Bánh mì"
-          },
-          "source": {
-            "id": "89791ec9-4e73-4c92-b1dc-715aaf160525",
-            "title": "Bánh mì",
-            "url": "https://en.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Bánh mì. https://en.wikipedia.org/wiki/Bánh_mì"
-          }
-        },
-        {
-          "id": "98cb2d12-ed17-4e11-8daf-590060760426",
-          "sequence": 3,
-          "title": "Refugee and migrant communities carry bánh mì worldwide as a signature Vietnamese street sandwich.",
-          "label": "Refugee and migrant communities carry bánh mì worldwide as a signature Vietnamese street sandwich.",
-          "dateLabel": null,
-          "yearApprox": 1990,
-          "placeName": "Global diaspora",
-          "lat": 34.0522,
-          "lng": -118.2437,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "banh-mi",
-            "canonicalName": "Bánh mì"
-          },
-          "source": null
-        },
-        {
-          "id": "873f9750-0130-4f2f-98c6-04fa1721ed16",
-          "sequence": 1,
-          "title": "Neapolitan flatbreads baked in wood ovens are everyday street food long before the Margherita name.",
-          "label": "Neapolitan flatbreads baked in wood ovens are everyday street food long before the Margherita name.",
-          "dateLabel": null,
-          "yearApprox": 1700,
-          "placeName": "Naples",
-          "lat": 40.8518,
-          "lng": 14.2681,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "pizza-margherita",
-            "canonicalName": "Pizza Margherita"
-          },
-          "source": {
-            "id": "638675a6-7002-4fd3-a748-f96463342d7b",
-            "title": "Pizza Margherita",
-            "url": "https://en.wikipedia.org/wiki/Pizza_Margherita",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Pizza Margherita. https://en.wikipedia.org/wiki/Pizza_Margherita"
-          }
-        },
-        {
-          "id": "1560284a-ea00-4081-a974-5d48d13886da",
-          "sequence": 2,
-          "title": "New World tomato arrives in Europe and, after initial suspicion, becomes the red sauce of Neapolitan pizza.",
-          "label": "New World tomato arrives in Europe and, after initial suspicion, becomes the red sauce of Neapolitan pizza.",
-          "dateLabel": null,
-          "yearApprox": 1600,
-          "placeName": "Americas → Naples",
-          "lat": 19.4326,
-          "lng": -99.1332,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "pizza-margherita",
-            "canonicalName": "Pizza Margherita"
-          },
-          "source": null
-        },
-        {
-          "id": "c2651f06-22b5-4f1f-a62f-e061908c53a6",
-          "sequence": 3,
-          "title": "Tomato, mozzarella, and basil — colours of the Italian flag — are linked to Queen Margherita’s 1889 visit (a popular origin story).",
-          "label": "Tomato, mozzarella, and basil — colours of the Italian flag — are linked to Queen Margherita’s 1889 visit (a popular origin story).",
-          "dateLabel": null,
-          "yearApprox": 1889,
-          "placeName": "Naples",
-          "lat": 40.8518,
-          "lng": 14.2681,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "pizza-margherita",
-            "canonicalName": "Pizza Margherita"
-          },
-          "source": {
-            "id": "3a4e5722-06b6-4da0-a430-6bace643126e",
-            "title": "Pizza Margherita",
-            "url": "https://en.wikipedia.org/wiki/Pizza_Margherita",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Pizza Margherita. https://en.wikipedia.org/wiki/Pizza_Margherita"
-          }
-        }
-      ]
+      "claims": []
     },
     "rice-pilaf": {
       "lineage": {
@@ -1564,7 +1408,7 @@
               "id": "e3187604-124a-4fac-824f-87ed42f3bed9",
               "slug": "biryani-hyderabadi",
               "canonicalName": "Hyderabadi Biryani",
-              "shortDescription": "A mixed rice dish of layered basmati rice, marinated meat (typically chicken, mutton, or goat), fried onions, saffron, and whole spices. The Hyderabadi version is among the most famous.",
+              "shortDescription": "Basmati rice and goat meat are layered in a heavy pot, sealed with dough, and cooked slowly over low heat so the rice takes on the aroma of the spices. It belongs to Hyderabad and to the kitchens of the Nizams, and reaches the table with mirchi ka salan and a cooling dahi chutney.",
               "originName": "India",
               "role": "regional_variant",
               "explanation": "Hyderabadi biryani: basmati rice layered with marinated meat, fried onions, saffron, and aromatics, then slow-cooked sealed (dum). A clear descendant of Persian pilaf via Mughal influence, adapted with local spice profiles.",
@@ -1585,7 +1429,7 @@
               "id": "8c143316-666b-4c9a-99ee-3cc9864a80d3",
               "slug": "paella-valenciana",
               "canonicalName": "Paella",
-              "shortDescription": "A Valencian rice dish with saffron, olive oil, vegetables, and a choice of seafood, meat, or beans. Cooked in a wide, shallow pan over an open fire.",
+              "shortDescription": "A Valencian rice dish with saffron, olive oil, vegetables, and a choice of seafood, meat, or beans. Cooked in a wide, shallow pan over an open fire. A Spanish rice dish from the Valencian Community, an identifying symbol of the region. Versions include rabbit, chicken, duck and snails; livestock; or seafood.",
               "originName": "Spain",
               "role": "regional_variant",
               "explanation": "Valencia's rice-as-carrier: short-grain bomba rice, saffron, olive oil, seafood or rabbit, cooked uncovered over an open fire. Shares the 'toasted rice + broth' technique with Persian polo but evolved independently in Spain.",
@@ -1612,7 +1456,7 @@
               "id": "9f592080-5ac2-4faf-9f92-449371d436c2",
               "slug": "nasi-goreng",
               "canonicalName": "Nasi Goreng",
-              "shortDescription": "An Indonesian fried rice dish cooked with kecap manis (sweet soy sauce), shallots, garlic, tamarind, and chilli, typically topped with a fried egg.",
+              "shortDescription": "Fried rice with garlic, shallot and chilli, tossed in a wok or frying pan and served with egg, prawns or chicken. ",
               "originName": "Indonesia",
               "role": "cousin",
               "explanation": "Indonesian fried rice: leftover rice stir-fried with kecap manis, garlic, shallots, and toppings. Carries Indian and Chinese rice-cooking influence via trade; uses local sweet soy and sambal.",
@@ -1703,84 +1547,207 @@
       ],
       "claims": [
         {
-          "id": "440bf3c9-9f45-471d-a60f-a5cdd84e5079",
+          "id": "09733b83-de4d-4e98-9602-1bd86e2feb1a",
           "sequence": 1,
-          "title": "Wolof thieboudienne / thieb — one-pot rice with tomato and fish or meat — is widely cited as an ancestor of jollof.",
-          "label": "Wolof thieboudienne / thieb — one-pot rice with tomato and fish or meat — is widely cited as an ancestor of jollof.",
-          "dateLabel": null,
-          "yearApprox": 1800,
-          "placeName": "Senegambia (Wolof)",
-          "lat": 14.4974,
-          "lng": -14.4524,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "jollof-rice",
-            "canonicalName": "Jollof Rice"
-          },
-          "source": {
-            "id": "1cda4251-1271-42ff-b0bd-5a36453a4566",
-            "title": "Jollof rice",
-            "url": "https://en.wikipedia.org/wiki/Jollof_rice",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Jollof rice. https://en.wikipedia.org/wiki/Jollof_rice"
-          }
-        },
-        {
-          "id": "083dc6a6-6000-486e-be44-547a056de8ff",
-          "sequence": 2,
-          "title": "Regional jollof styles diverge across Ghana, Nigeria, Senegal, and neighbours — the friendly “jollof wars.”",
-          "label": "Regional jollof styles diverge across Ghana, Nigeria, Senegal, and neighbours — the friendly “jollof wars.”",
-          "dateLabel": null,
-          "yearApprox": 1950,
-          "placeName": "West Africa",
-          "lat": 6.5244,
-          "lng": 3.3792,
+          "title": "A priced dish in The Hague",
+          "label": "A classified advertisement in the Dutch capital puts nasi goreng on a priced list for dine-in guests, beside a rice table, at Elandstraat 70.",
+          "dateLabel": "17 January 1888",
+          "yearApprox": 1888,
+          "placeName": "The Hague",
+          "lat": null,
+          "lng": null,
           "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
+          "evidenceKind": "primary_record",
+          "locator": "Art. 26",
+          "authors": "{\"Haagsche Courant\"}",
+          "scopeNote": "Read directly. The price list was read off the page image because the OCR of it is corrupt; no recipe, cook or origin is given.",
           "regions": [],
           "dish": {
-            "slug": "jollof-rice",
-            "canonicalName": "Jollof Rice"
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
           },
           "source": {
-            "id": "f88e5ce8-6d5a-411f-a1e3-9ded3fd44c1f",
-            "title": "Jollof rice",
-            "url": "https://en.wikipedia.org/wiki/Jollof_rice",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Jollof rice. https://en.wikipedia.org/wiki/Jollof_rice"
+            "id": "278923bb-9518-53e3-8b09-6ff50a726997",
+            "title": "Haagsche courant, 17 jan 1888, Art. 26 (classified advertisement)",
+            "url": "https://www.delpher.nl/nl/kranten/view?identifier=MMKB04:000117728:mpeg21:a0026",
+            "sourceType": "archive",
+            "reliability": "primary",
+            "citationText": "Haagsche courant, 17 jan 1888, Art. 26 (classified advertisement)"
           }
         },
         {
-          "id": "ad5b2698-f245-47e0-84fd-0aa3dd69ac9f",
-          "sequence": 3,
-          "title": "West African communities abroad make jollof a party and restaurant staple from London to New York.",
-          "label": "West African communities abroad make jollof a party and restaurant staple from London to New York.",
-          "dateLabel": null,
-          "yearApprox": 1990,
-          "placeName": "Diaspora",
-          "lat": 51.5074,
-          "lng": -0.1278,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
+          "id": "2976fa4d-fed5-4b34-806b-96552faa2f73",
+          "sequence": 2,
+          "title": "Served in Batavia's Chinese quarter",
+          "label": "An advertisement offers nasi goreng with bamie and tjaptjaij from a Chinese-quarter premises, served by a Chinese cook to a mixed clientele.",
+          "dateLabel": "14 July 1888",
+          "yearApprox": 1888,
+          "placeName": "Batavia",
+          "lat": null,
+          "lng": null,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "Art. 17",
+          "authors": "{\"Bataviaasch Handelsblad\"}",
+          "scopeNote": "Read directly. Establishes a mixed Dutch-Chinese clientele and a Chinese kitchen; no recipe or inventor is named.",
           "regions": [],
           "dish": {
-            "slug": "jollof-rice",
-            "canonicalName": "Jollof Rice"
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
           },
-          "source": null
+          "source": {
+            "id": "d7da1bfa-d679-5d6f-a035-7527aa2f454f",
+            "title": "Bataviaasch handelsblad, 14 jul 1888, Art. 17 (advertisement)",
+            "url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd:110614193:mpeg21:a0017",
+            "sourceType": "archive",
+            "reliability": "primary",
+            "citationText": "Bataviaasch handelsblad, 14 jul 1888, Art. 17 (advertisement)"
+          }
+        },
+        {
+          "id": "2334ca39-fb67-4311-b17c-bbc86747a33c",
+          "sequence": 3,
+          "title": "An unglossed metaphor in Soerabaja",
+          "label": "A newspaper editorial uses the dish as a household metaphor, its seasoning the sambal that a novelist mixed in too sparingly.",
+          "dateLabel": "14 December 1901",
+          "yearApprox": 1901,
+          "placeName": "Soerabaja",
+          "lat": null,
+          "lng": null,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "Art. 27",
+          "authors": "{\"NV Maatschappij tot Exploitatie van Dagbladen\"}",
+          "scopeNote": "Read directly. Establishes that the term needed no explanation for its readers; no recipe, price or origin is given.",
+          "regions": [],
+          "dish": {
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
+          },
+          "source": {
+            "id": "d9567c66-e0ea-5d35-9c18-707ceab20157",
+            "title": "De Soerabaajasche Courant, 14 dec 1901 (editorial article)",
+            "url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd:010133105:mpeg21:a0027",
+            "sourceType": "archive",
+            "reliability": "primary",
+            "citationText": "De Soerabaajasche Courant, 14 dec 1901 (editorial article)"
+          }
+        },
+        {
+          "id": "5f02cfab-2382-4cd2-aae2-bd36114ce6e9",
+          "sequence": 4,
+          "title": "Number nine on a Padang menu",
+          "label": "A Dutch-style restaurant named Tjaij Ting Lau lists nasi goreng as number 9 of sixteen dishes, priced per plate beside Chinese preparations.",
+          "dateLabel": "5 and 10 October 1903",
+          "yearApprox": 1903,
+          "placeName": "Padang",
+          "lat": null,
+          "lng": null,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "advert. 65 of 5 oct 1903; advertentie 655 of 10 oct 1903",
+          "authors": "{\"Sumatra Bode & Tjaja Sumatra\"}",
+          "scopeNote": "Read directly, in two issues of the same advertisement. The OCR interleaves numbers and prices, so the tiers are read from the layout.",
+          "regions": [],
+          "dish": {
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
+          },
+          "source": {
+            "id": "38b8009b-b48e-596d-96bb-2642159a0582",
+            "title": "Sumatra-bode, 5 en 10 okt 1903 (advert. 65 / advertentie 655), advertentieblad",
+            "url": "https://www.delpher.nl/nl/kranten/view?identifier=MMKB19:000491235:mpeg21:a00017",
+            "sourceType": "archive",
+            "reliability": "primary",
+            "citationText": "Sumatra-bode, 5 en 10 okt 1903 (advert. 65 / advertentie 655), advertentieblad"
+          }
+        },
+        {
+          "id": "530443e1-e7d7-48cc-b095-6a6ef485815f",
+          "sequence": 5,
+          "title": "A word in the Indies dictionary",
+          "label": "A language handbook taught in Batavia lists nasi-goreng among the food words already in ordinary use in the Indies.",
+          "dateLabel": "1906",
+          "yearApprox": 1906,
+          "placeName": "Batavia",
+          "lat": null,
+          "lng": null,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "printed p. 66",
+          "authors": "{\"F.P.H. Prick van Wely\"}",
+          "scopeNote": "Read directly in full. Establishes the name as settled vocabulary; the derivation of the compound is not given.",
+          "regions": [],
+          "dish": {
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
+          },
+          "source": {
+            "id": "59381a20-9c9d-5abb-9ac1-f20288263c66",
+            "title": "Neerlands taal in 't verre Oosten, eene bijdrage tot de kennis en de historie van het Hollandsch in Indië",
+            "url": "https://www.dbnl.org/tekst/pric005neer01_01/",
+            "sourceType": "web",
+            "reliability": "primary",
+            "citationText": "Neerlands taal in 't verre Oosten, eene bijdrage tot de kennis en de historie van het Hollandsch in Indië"
+          }
+        },
+        {
+          "id": "b3b4e8ef-1eca-4ab3-a5cd-d31f0f6f7793",
+          "sequence": 6,
+          "title": "Defined for a Dutch readership",
+          "label": "A Dutch weekly defines the dish as fried rice with meat or young-coconut flesh, and describes it eaten at five in the morning.",
+          "dateLabel": "16 August 1924",
+          "yearApprox": 1924,
+          "placeName": "Batavia",
+          "lat": null,
+          "lng": null,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "Buitenzorg section",
+          "authors": "{\"De Haagsche vrouwenkroniek\"}",
+          "scopeNote": "Read directly. A gloss for lay readers, not a recipe; it names no seasoning beyond the two accompaniments.",
+          "regions": [],
+          "dish": {
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
+          },
+          "source": {
+            "id": "92cfd0f6-5be8-5157-9fcf-ced293d2fa05",
+            "title": "De Haagsche vrouwenkroniek, jrg 11, no. 33, 16 aug 1924",
+            "url": "https://www.delpher.nl/nl/tijdschriften/view?identifier=MMKB37:252454033:00002",
+            "sourceType": "archive",
+            "reliability": "primary",
+            "citationText": "De Haagsche vrouwenkroniek, jrg 11, no. 33, 16 aug 1924"
+          }
+        },
+        {
+          "id": "939c7345-e88c-4493-b31e-182c73a58cbb",
+          "sequence": 7,
+          "title": "A recipe in an American cookbook",
+          "label": "A community cookbook prints a version for a home kitchen: rice fried with onion, garlic, meat and egg, served with fried shrimp and cucumber.",
+          "dateLabel": "1960",
+          "yearApprox": 1960,
+          "placeName": "New York",
+          "lat": null,
+          "lng": null,
+          "confidence": "likely",
+          "evidenceKind": "reference_work",
+          "locator": "pp. 38-39",
+          "authors": "{\"ed. Edna Beilenson\"}",
+          "scopeNote": "Read directly, pp. 38-39. One household's version in the United States, not a statement of the dish in Indonesia.",
+          "regions": [],
+          "dish": {
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
+          },
+          "source": {
+            "id": "d6cc2cf7-5cf3-5cd2-8a52-11bae2e9c11b",
+            "title": "Simple Oriental Cookery",
+            "url": "https://archive.org/details/simple-oriental-cookery-beilenson-edna",
+            "sourceType": "web",
+            "reliability": "secondary",
+            "citationText": "Simple Oriental Cookery"
+          }
         }
       ]
     },
@@ -1850,8 +1817,8 @@
         "culturalPracticeNote": "Slurping noodles is the polite way to eat ramen in Japan (it cools the noodles and shows appreciation). Pho is a breakfast food in Vietnam. Khao Soi is a regional specialty of northern Thailand with Burmese-Muslim influences.",
         "sourceNotes": "Wikipedia: Noodle soup, Ramen, Pho, Laksa; George Solt, The Untold History of Ramen (2014); Lucien X. Polastron, The Book of Noodles (2013).",
         "displayOrder": 40,
-        "dishCount": 4,
-        "relationCount": 4
+        "dishCount": 5,
+        "relationCount": 5
       },
       "longDescription": "Noodle soup is the convergence of two ideas: noodle-making (which spread along the Silk Road and via Arab trade) and broth-based soup (which is universal). Each region then layered its own logic: dashi in Japan, beef broth in Vietnam, coconut and spice paste in Malaysia, beef bone and marrow in China. Colonial migration carried these forms to new countries and created fusion traditions like Vietnamese phở in diaspora or Laksa in port cities.",
       "groupedDishes": [
@@ -1863,7 +1830,7 @@
               "id": "4f6aeb4a-e8ef-443d-94d4-2f59dbff9f44",
               "slug": "ramen-japanese",
               "canonicalName": "Ramen",
-              "shortDescription": "A Japanese noodle soup with wheat noodles in a meat- or fish-based broth, flavoured with soy sauce or miso and topped with ingredients like sliced pork, nori, and scallions.",
+              "shortDescription": "A Japanese noodle soup with wheat noodles in a meat- or fish-based broth, flavoured with soy sauce or miso and topped with ingredients like sliced pork, nori, and scallions. A Japanese-Chinese fusion noodle soup of alkaline wheat noodles in hot broth, commonly soy sauce or miso, topped with pork, nori, fermented bamboo shoots, narutomaki, and scallions.",
               "originName": "Japan",
               "role": "adaptation",
               "explanation": "Wheat noodles in a meat or fish broth with tare (seasoning base) and toppings. Adapted from Chinese lamian by immigrants in late-19th-century Japan; evolved into a fully Japanese dish with dashi and shoyu.",
@@ -1926,12 +1893,32 @@
                 "label": "Resembles",
                 "reason": "Hot-and-sour Thai soup, often served with rice or noodles. Shares 'broth + aromatics' with noodle soups but the dish itself is soup-with-optional-noodles, not noodles-in-broth."
               }
+            },
+            {
+              "id": "11c79d7b-4bfc-5791-8fd6-091802fa45ba",
+              "slug": "laksa",
+              "canonicalName": "Laksa",
+              "shortDescription": "A spicy noodle soup of Peranakan and broader Southeast Asian origin: rice vermicelli or thick wheat noodles in a fragrant broth built from lemongrass, galangal, candlenuts, turmeric, and dried shrimp, topped with bean sprouts, prawns, and hard-boiled egg.",
+              "originName": "Singapore",
+              "role": "cousin",
+              "explanation": "Laksa is a noodle dish whose types are distinguished by the soup they carry, and the coconut-milk and fish-stock forms sit in different regional traditions.",
+              "changedElements": [
+                "ingredient",
+                "spice_profile"
+              ],
+              "confidenceLevel": "documented",
+              "sortOrder": 1,
+              "relation": {
+                "kind": "resembles",
+                "label": "Resembles",
+                "reason": "Laksa is a noodle dish whose types are distinguished by the soup they carry, and the coconut-milk and fish-stock forms sit in different regional traditions."
+              }
             }
           ]
         },
         {
-          "title": "Trade routes & colonial spread",
-          "note": "Forms shaped by trade and colonial contact.",
+          "title": "Tentative connections",
+          "note": "Plausible but unproven — kept here so we don't flatten uncertainty.",
           "dishes": [
             {
               "id": "ed87c09c-fb03-4c2c-af75-0f3835321923",
@@ -1939,19 +1926,17 @@
               "canonicalName": "Phở",
               "shortDescription": "A Vietnamese noodle soup of bone broth, rice noodles, herbs, and meat (typically beef or chicken). Considered Vietnam's national dish.",
               "originName": "Vietnam",
-              "role": "fusion",
-              "explanation": "Rice noodles in beef or chicken broth with star anise, cinnamon, and charred onion. Combines Chinese noodle technique with Vietnamese broth traditions; emerged in northern Vietnam in the early 20th century.",
+              "role": "uncertain",
+              "explanation": "The origin of the name phở is contested, as is the dish’s early lineage. One account links the name to Cantonese ngưu nhục phấn, a beef-and-rice-noodle soup. Another hears the French feu, meaning fire, in pot-au-feu, a beef stew. A Vietnamese folk account traces the dish to xáo trâu, a water-buffalo stew. A fourth account places its beginnings among Hà Nội street vendors and links the name to their calls. Early twentieth-century street trade is attested, and all four origin accounts remain open.",
               "changedElements": [
-                "ingredient",
-                "spice_profile",
-                "cooking_method"
+                "ingredient"
               ],
-              "confidenceLevel": "documented",
-              "sortOrder": 9,
+              "confidenceLevel": "possible",
+              "sortOrder": 1,
               "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "Rice noodles in beef or chicken broth with star anise, cinnamon, and charred onion. Combines Chinese noodle technique with Vietnamese broth traditions; emerged in northern Vietnam in the early 20th century."
+                "kind": "tentative",
+                "label": "Possibly related",
+                "reason": "The origin of the name phở is contested, as is the dish’s early lineage. One account links the name to Cantonese ngưu nhục phấn, a beef-and-rice-noodle soup. Another hears the French feu, meaning fire, in pot-au-feu, a beef stew. A Vietnamese folk account traces the dish to xáo trâu, a water-buffalo stew. A fourth account places its beginnings among Hà Nội street vendors and links the name to their calls. Early twentieth-century street trade is attested, and all four origin accounts remain open."
               }
             }
           ]
@@ -1959,84 +1944,468 @@
       ],
       "claims": [
         {
-          "id": "5c2bb045-ca5c-4ad8-b257-97806ab9c0c3",
+          "id": "74ce4d70-5d6b-59e7-b25a-09252ed84969",
           "sequence": 1,
-          "title": "Phở emerges in the early 20th century around Hanoi — beef broth, rice noodles — with debated French and Chinese influences.",
-          "label": "Phở emerges in the early 20th century around Hanoi — beef broth, rice noodles — with debated French and Chinese influences.",
-          "dateLabel": null,
-          "yearApprox": 1910,
-          "placeName": "Northern Vietnam",
+          "title": "Laksa appears in the Singapore press",
+          "label": "First newspaper mention",
+          "dateLabel": "1912",
+          "yearApprox": 1912,
+          "placeName": "Singapore",
+          "lat": 1.3521,
+          "lng": 103.8198,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "A dish called laksa—which includes vermicelli and black fungus—is first mentioned in local newspapers as a “familiar” street hawker dish beloved by Chinese coolies and Straits schoolboys alike.",
+          "authors": null,
+          "scopeNote": "The earliest mention the newspaper search found. It does not show the dish was new, only that the paper had not printed it earlier.",
+          "regions": [],
+          "dish": {
+            "slug": "laksa",
+            "canonicalName": "Laksa"
+          },
+          "source": {
+            "id": "c0cfdd54-2e7f-5462-8701-abd7f0667407",
+            "title": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)",
+            "url": "https://www.iseas.edu.sg/wp-content/uploads/2021/02/NHB-HRG-024-Culinary-Biographies-Final-Report-20201018a.pdf",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)"
+          }
+        },
+        {
+          "id": "ec85ec84-b1dd-51e5-a76b-a2d4ba2dc222",
+          "sequence": 2,
+          "title": "The Malaya Tribune names the dish",
+          "label": "Called a Malay concoction",
+          "dateLabel": "1948",
+          "yearApprox": 1948,
+          "placeName": "Singapore",
+          "lat": 1.3521,
+          "lng": 103.8198,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "The Malaya Tribune describes laksa as a “Malay concoction”.",
+          "authors": null,
+          "scopeNote": "It shows how the dish's national label shifted; it does not settle where it began.",
+          "regions": [],
+          "dish": {
+            "slug": "laksa",
+            "canonicalName": "Laksa"
+          },
+          "source": {
+            "id": "c0cfdd54-2e7f-5462-8701-abd7f0667407",
+            "title": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)",
+            "url": "https://www.iseas.edu.sg/wp-content/uploads/2021/02/NHB-HRG-024-Culinary-Biographies-Final-Report-20201018a.pdf",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)"
+          }
+        },
+        {
+          "id": "0100ba9a-231c-57c8-881c-221854ce024e",
+          "sequence": 3,
+          "title": "The rivalry begins in the press",
+          "label": "Penang against Singapore",
+          "dateLabel": "1950s",
+          "yearApprox": 1950,
+          "placeName": "Singapore",
+          "lat": 1.3521,
+          "lng": 103.8198,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "Newspaper journalists in Malaya begin to make comparisons between laksa in Penang and Singapore, sparking a decades-long rivalry.",
+          "authors": null,
+          "scopeNote": "The comparison is dated only to the decade; neither the papers nor the individual articles are named.",
+          "regions": [],
+          "dish": {
+            "slug": "laksa",
+            "canonicalName": "Laksa"
+          },
+          "source": {
+            "id": "c0cfdd54-2e7f-5462-8701-abd7f0667407",
+            "title": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)",
+            "url": "https://www.iseas.edu.sg/wp-content/uploads/2021/02/NHB-HRG-024-Culinary-Biographies-Final-Report-20201018a.pdf",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)"
+          }
+        },
+        {
+          "id": "5af90f44-d208-5a80-902d-2df7a9df3af5",
+          "sequence": 4,
+          "title": "A recipe taught within a family",
+          "label": "Janggut teaches his brother",
+          "dateLabel": "1940s",
+          "yearApprox": 1940,
+          "placeName": "Singapore",
+          "lat": 1.3521,
+          "lng": 103.8198,
+          "confidence": "documented",
+          "evidenceKind": "reported_account",
+          "locator": "Janggut later taught his brother Ng Chwee Seng how to make laksa.",
+          "authors": null,
+          "scopeNote": "A transmission within Singapore. Where the elder brother learned the dish is not stated.",
+          "regions": [],
+          "dish": {
+            "slug": "laksa",
+            "canonicalName": "Laksa"
+          },
+          "source": {
+            "id": "02f683fd-3ffe-5c68-899e-4babd1abe49a",
+            "title": "Singaporean food that spans dialect groups, Culturepaedia",
+            "url": "https://culturepaedia.singaporeccc.org.sg/popular-culture/singaporean-food-that-spans-dialect-groups",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Singaporean food that spans dialect groups"
+          }
+        },
+        {
+          "id": "b7383795-5e18-5888-be29-945c030fee91",
+          "sequence": 5,
+          "title": "49 East Coast Road",
+          "label": "Marine Parade Laksa opens",
+          "dateLabel": "1963",
+          "yearApprox": 1963,
+          "placeName": "Marine Parade, Singapore",
+          "lat": 1.3007,
+          "lng": 103.9014,
+          "confidence": "documented",
+          "evidenceKind": "reported_account",
+          "locator": "The duo set up Marine Parade Laksa at 49 East Coast Road in 1963; Chwee Seng and his family continued the business after Janggut died in 1986.",
+          "authors": null,
+          "scopeNote": "The stall's own account; it does not date the recipe's arrival in Singapore.",
+          "regions": [],
+          "dish": {
+            "slug": "laksa",
+            "canonicalName": "Laksa"
+          },
+          "source": {
+            "id": "02f683fd-3ffe-5c68-899e-4babd1abe49a",
+            "title": "Singaporean food that spans dialect groups, Culturepaedia",
+            "url": "https://culturepaedia.singaporeccc.org.sg/popular-culture/singaporean-food-that-spans-dialect-groups",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Singaporean food that spans dialect groups"
+          }
+        },
+        {
+          "id": "d77eff0f-07b7-50f3-8573-9f14ceb7b799",
+          "sequence": 6,
+          "title": "Wong Yew Hwa's laksa",
+          "label": "A stall on Sungei Road",
+          "dateLabel": "1956",
+          "yearApprox": 1956,
+          "placeName": "Sungei Road, Singapore",
+          "lat": 1.2804,
+          "lng": 103.8439,
+          "confidence": "possible",
+          "evidenceKind": "reported_account",
+          "locator": "one that reportedly started along Sungei Road in 1956 was founded by Wong Yew Hwa, whose stall eventually relocated to the junction of Jalan Berseh and Townsend Road. Unlike other hawkers in the area, Wong uses fresh coconut milk without any condensed milk to create a lighter gravy.",
+          "authors": null,
+          "scopeNote": "The origin date is reported rather than independently verified.",
+          "regions": [],
+          "dish": {
+            "slug": "laksa",
+            "canonicalName": "Laksa"
+          },
+          "source": {
+            "id": "dc06d102-5538-5d2f-8a6b-7580f5a6f4be",
+            "title": "Laksa, Infopedia, National Library Board, Singapore",
+            "url": "https://www.nlb.gov.sg/main/article-detail?cmsuuid=6d5b6967-a680-4449-b3cc-91d03ab44dfd",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Laksa, Infopedia, National Library Board, Singapore"
+          }
+        },
+        {
+          "id": "2672d278-92fe-5ca8-9560-a9554053cfb8",
+          "sequence": 1,
+          "title": "Beef noodles at the Red River landing",
+          "label": "A vendor on a 1907 postcard",
+          "dateLabel": "2 January 1907",
+          "yearApprox": 1907,
+          "placeName": "Hà Nội",
           "lat": 21.0278,
           "lng": 105.8342,
           "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
+          "evidenceKind": "scholarly_interpretation",
+          "locator": "Bưu ảnh với nhật ấn 9 giờ, 02/01/1907 1907 Hà Nội Du nhập ngưu nhục phấn (NNP).",
           "authors": null,
-          "scopeNote": null,
+          "scopeNote": "Nguyễn Xuân Hiển identifies the seller with the broth vessel and shoulder pole as a probable vendor of ngưu nhục phấn, Cantonese beef-and-rice-noodle soup. Hà Nội woodcuts from 1908–1909 also depict beef-noodle vendors.",
           "regions": [],
           "dish": {
             "slug": "pho-vietnamese",
             "canonicalName": "Phở"
           },
           "source": {
-            "id": "e876a514-25a6-4d3e-8eb7-c72feb15e784",
-            "title": "Pho",
-            "url": "https://en.wikipedia.org/wiki/Pho",
+            "id": "8f1347df-60e6-5d9d-90a5-709e5ca1b0b3",
+            "title": "PHỞ THUỞ BAN ĐẦU",
+            "url": "https://vjol.info.vn/index.php/ncpt-hue/article/download/24962/22141",
             "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Pho. https://en.wikipedia.org/wiki/Pho"
+            "reliability": null,
+            "citationText": "PHỞ THUỞ BAN ĐẦU"
           }
         },
         {
-          "id": "2f5b686d-cda2-4c7b-89b6-41726cd7488f",
+          "id": "dc9c3ff3-0ab6-5a2d-b97b-843efb3e1eaf",
           "sequence": 2,
-          "title": "After partition, southern phở grows sweeter and more herb-heavy; street stalls proliferate in Saigon.",
-          "label": "After partition, southern phở grows sweeter and more herb-heavy; street stalls proliferate in Saigon.",
-          "dateLabel": null,
+          "title": "A two-xu bowl from a street vendor",
+          "label": "Phở in the streets of Hà Nội",
+          "dateLabel": "1912–1915",
+          "yearApprox": 1913,
+          "placeName": "Hà Nội",
+          "lat": 21.0278,
+          "lng": 105.8342,
+          "confidence": "likely",
+          "evidenceKind": "reported_account",
+          "locator": "vào năm 1913, ông thỉnh thoảng được ăn phở của hàng phở rong, mỗi bát giá chỉ hai xu",
+          "authors": null,
+          "scopeNote": "The writer Nguyễn Công Hoan recalled paying two xu for a bowl in 1913. Nguyễn Xuân Hiển places the emergence of a distinct Hà Nội phở around 1912–1915.",
+          "regions": [],
+          "dish": {
+            "slug": "pho-vietnamese",
+            "canonicalName": "Phở"
+          },
+          "source": {
+            "id": "7f38ee17-df2e-5687-a5f1-effc5278e35f",
+            "title": "Vì sao gọi là phở?",
+            "url": "https://doisongphapluat.nguoiduatin.vn/vi-sao-goi-la-pho-a652911.html",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Vì sao gọi là phở?"
+          }
+        },
+        {
+          "id": "16b26ac2-c0bd-514c-9234-d7e4e355592a",
+          "sequence": 3,
+          "title": "The shops multiply and chicken phở takes hold",
+          "label": "Phở spreads through Hà Nội",
+          "dateLabel": "1930s",
+          "yearApprox": 1930,
+          "placeName": "Hà Nội",
+          "lat": 21.0278,
+          "lng": 105.8342,
+          "confidence": "likely",
+          "evidenceKind": "reported_account",
+          "locator": "đến năm 1930, phở đã lan tràn khắp nẻo phố phường Hà Nội.",
+          "authors": null,
+          "scopeNote": "Việt-Nam tự điển included phở in 1931, and Tú Mỡ published a poem in its praise in 1933. Tuổi Trẻ dates the rise of chicken phở to 1939.",
+          "regions": [],
+          "dish": {
+            "slug": "pho-vietnamese",
+            "canonicalName": "Phở"
+          },
+          "source": {
+            "id": "c49f9fab-d70c-5318-bf9f-4834c2f91f02",
+            "title": "Phở Việt - Kỳ 2: Từ phở bò đến phở gà",
+            "url": "https://tuoitre.vn/pho-viet-ky-2-tu-pho-bo-den-pho-ga-20171209101144932.htm",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Phở Việt - Kỳ 2: Từ phở bò đến phở gà"
+          }
+        },
+        {
+          "id": "5727c9c6-bee4-53e2-b052-d5ca43b34503",
+          "sequence": 4,
+          "title": "Phở shops follow the 1954 migration",
+          "label": "Northern sellers move south",
+          "dateLabel": "1954",
           "yearApprox": 1954,
-          "placeName": "Southern Vietnam",
+          "placeName": "Sài Gòn (Ho Chi Minh City)",
           "lat": 10.8231,
           "lng": 106.6297,
           "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
+          "evidenceKind": "reported_account",
+          "locator": "Thời cuộc xoay vần, năm 1954 cả gia đình ông Tàu Bay hối hả di cư vào Nam và tiếp tục sự nghiệp phở Tàu Bay trên đường Lý Thái Tổ (Q.10, Sài Gòn).",
           "authors": null,
-          "scopeNote": null,
+          "scopeNote": "The Tàu Bay family resumed selling phở on Lý Thái Tổ Street. Phở Dậu brought a Nam Định recipe to Sài Gòn four years later and kept its fish-sauce seasoning and sparse herb garnish.",
           "regions": [],
           "dish": {
             "slug": "pho-vietnamese",
             "canonicalName": "Phở"
           },
           "source": {
-            "id": "5ce113c2-0874-45b4-bcd8-f3bda17f545d",
-            "title": "Pho",
-            "url": "https://en.wikipedia.org/wiki/Pho",
+            "id": "938da7ac-f7d5-5bf6-b77c-bd5625045e2b",
+            "title": "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online",
+            "url": "https://tuoitre.vn/pho-viet-ky-3-pho-hanh-phuong-nam-20171210115212598.htm",
             "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Pho. https://en.wikipedia.org/wiki/Pho"
+            "reliability": null,
+            "citationText": "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online"
           }
         },
         {
-          "id": "7c2c0aec-d080-4722-9c11-357dec594876",
-          "sequence": 3,
-          "title": "Refugee communities after 1975 plant phở restaurants across the US, France, and Australia.",
-          "label": "Refugee communities after 1975 plant phở restaurants across the US, France, and Australia.",
-          "dateLabel": null,
+          "id": "5b212838-ac86-537d-a887-db8f378c95de",
+          "sequence": 5,
+          "title": "More northern phở families head south",
+          "label": "A second move south",
+          "dateLabel": "1975 and after",
           "yearApprox": 1975,
-          "placeName": "Diaspora",
-          "lat": 33.6846,
-          "lng": -117.8265,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
+          "placeName": "Sài Gòn (Ho Chi Minh City)",
+          "lat": 10.8231,
+          "lng": 106.6297,
+          "confidence": "likely",
+          "evidenceKind": "reported_account",
+          "locator": "Nếu gọi năm 1954 là cuộc Nam tiến lần thứ nhất của phở, thì năm 1975 phở lại hăm hở lên đường mở cuộc Nam tiến thứ hai. Cuộc Nam tiến lần này có quy mô và bình diện rộng lớn khắp các tỉnh thành phía Nam.",
           "authors": null,
-          "scopeNote": null,
+          "scopeNote": "Tuổi Trẻ traces another wave of northern phở sellers into Sài Gòn and across southern Vietnam after 1975.",
           "regions": [],
           "dish": {
             "slug": "pho-vietnamese",
             "canonicalName": "Phở"
           },
-          "source": null
+          "source": {
+            "id": "938da7ac-f7d5-5bf6-b77c-bd5625045e2b",
+            "title": "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online",
+            "url": "https://tuoitre.vn/pho-viet-ky-3-pho-hanh-phuong-nam-20171210115212598.htm",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Phở Việt - Kỳ 3: Phở 'hành phương Nam' - Tuổi Trẻ Online"
+          }
+        },
+        {
+          "id": "b0aa15f0-7ae4-54bb-aa2f-d29cccbc8bef",
+          "sequence": 6,
+          "title": "Hà Nội takes the lead on a UNESCO dossier",
+          "label": "From diaspora bowls to heritage recognition",
+          "dateLabel": "2005–2026",
+          "yearApprox": 2024,
+          "placeName": "Hà Nội",
+          "lat": 21.0278,
+          "lng": 105.8342,
+          "confidence": "documented",
+          "evidenceKind": "reported_account",
+          "locator": "the Deputy PM approved the policy of preparing a dossier on pho for submission to UNESCO. The People’s Committee of Hanoi has been assigned to take the lead",
+          "authors": null,
+          "scopeNote": "Vietnamese communities carried phở overseas. Vietnam recognised Hà Nội and Nam Định phở as national intangible cultural heritage in 2024. In early 2026, Hà Nội was asked to lead preparation of a UNESCO nomination.",
+          "regions": [],
+          "dish": {
+            "slug": "pho-vietnamese",
+            "canonicalName": "Phở"
+          },
+          "source": {
+            "id": "93b3d7bb-c160-5418-acff-fccaaca22fc7",
+            "title": "Pho, water puppetry to be proposed for UNESCO intangible cultural heritage listing",
+            "url": "https://vietnam.vnanet.vn/english/tin-tuc/pho-water-puppetry-to-be-proposed-for-unesco-intangible-cultural-heritage-listing-420285.html",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Pho, water puppetry to be proposed for UNESCO intangible cultural heritage listing"
+          }
+        },
+        {
+          "id": "c0787acc-d655-51d6-ab7d-f9526d799bb5",
+          "sequence": 1,
+          "title": "ตำรากับข้าว records tom yum ปลา only",
+          "label": "The oldest cookbooks give only fish tom yum",
+          "dateLabel": "สมัยรัชกาลที่ 5",
+          "yearApprox": 1900,
+          "placeName": "ประเทศไทย",
+          "lat": null,
+          "lng": null,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "ตำรากับข้าวที่เก่าแก่ที่สุดสมัยรัชกาลที่ 5 ระบุไว้แต่ต้มยำปลา (ปลาหมอ ปลาช่อน ปลากระเบน) เท่านั้น",
+          "authors": null,
+          "scopeNote": "The oldest cookbooks of the reign list only fish tom yum -- ปลาหมอ, ปลาช่อน and ปลากระเบน. Tom yum kung is not yet among them.",
+          "regions": [],
+          "dish": {
+            "slug": "tom-yum",
+            "canonicalName": "Tom Yum"
+          },
+          "source": {
+            "id": "03474d90-38ed-5492-9fe6-a5f26b7dd1e4",
+            "title": "ต้มยำกุ้ง | กรมส่งเสริมวัฒนธรรม",
+            "url": "https://www.ich-thailand.org/heritage/detail/6291e5b7978f238e61f77d3a/",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "กรมส่งเสริมวัฒนธรรม กระทรวงวัฒนธรรม (Department of Cultural Promotion, Ministry of Culture, Thailand)"
+          }
+        },
+        {
+          "id": "55dcf11f-cc09-5073-9054-42acd62ed90d",
+          "sequence": 2,
+          "title": "หนังสือเสวย calls it ต้มยำกุ้งสด",
+          "label": "The first record of tom yum kung",
+          "dateLabel": "2 เมษายน 2505",
+          "yearApprox": 1962,
+          "placeName": "วังไกลกังวล หัวหิน จังหวัดประจวบคีรีขันธ์",
+          "lat": 12.5754,
+          "lng": 99.945,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "ส่วนหลักฐานเก่าสุดที่บันทึกถึงต้มยำกุ้ง คือ หนังสือเสวย (2507) ของ ม.ร.ว.กิตินัดดา กิติยากร เรียกอาหารนี้ว่า “ต้มยำกุ้งสด” พร้อมเล่าที่มาว่าเป็นผู้คิดดัดแปลงใช้กุ้งทะเลแทนกุ้งแม่น้ำเพื่อจัดทำเป็นของเสวย ในพระกระยาอาหารค่ำเมื่อวันที่ 2 เมษายน 2505 ที่วังไกลกังวล หัวหิน",
+          "authors": null,
+          "scopeNote": "The earliest evidence yet traced for tom yum kung. The book calls the dish ต้มยำกุ้งสด and says it was a sea-prawn adaptation of a river-prawn dish. The source places it in a royal-household dinner at วังไกลกังวล หัวหิน.",
+          "regions": [],
+          "dish": {
+            "slug": "tom-yum",
+            "canonicalName": "Tom Yum"
+          },
+          "source": {
+            "id": "03474d90-38ed-5492-9fe6-a5f26b7dd1e4",
+            "title": "ต้มยำกุ้ง | กรมส่งเสริมวัฒนธรรม",
+            "url": "https://www.ich-thailand.org/heritage/detail/6291e5b7978f238e61f77d3a/",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "กรมส่งเสริมวัฒนธรรม กระทรวงวัฒนธรรม (Department of Cultural Promotion, Ministry of Culture, Thailand)"
+          }
+        },
+        {
+          "id": "624e2240-df9e-59f2-8f2f-fdbacacb8ec3",
+          "sequence": 3,
+          "title": "ต้มยำกุ้ง enters the Representative List",
+          "label": "UNESCO lists tom yum kung",
+          "dateLabel": "3 ธันวาคม 2567",
+          "yearApprox": 2024,
+          "placeName": "Asunción, Paraguay",
+          "lat": -25.2637,
+          "lng": -57.5759,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "เมื่อวันที่ 3 ธันวาคม 2567 ที่ประชุมคณะกรรมการระหว่างรัฐบาลว่าด้วยการสงวนรักษามรดกทางวัฒนธรรมที่จับต้องไม่ได้ (Intergovernmental Committee for the Safeguarding of the Intangible Cultural Heritage: ICS-ICH) ครั้งที่ 19 ณ กรุงอาซุนซิออน สาธารณรัฐปารากวัย",
+          "authors": null,
+          "scopeNote": null,
+          "regions": [],
+          "dish": {
+            "slug": "tom-yum",
+            "canonicalName": "Tom Yum"
+          },
+          "source": {
+            "id": "105f18d5-c3e4-5608-87a7-4d8518515cd9",
+            "title": "“ต้มยำกุ้ง” ได้รับการขึ้นทะเบียนเป็นมรดกวัฒนธรรมที่จับต้องไม่ได้ขององค์การ UNESCO",
+            "url": "https://www.mfa.go.th/th/content/embassy/other/244632",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "กระทรวงการต่างประเทศ (Ministry of Foreign Affairs, Thailand)"
+          }
+        },
+        {
+          "id": "459b205f-64f7-50d4-a70d-58fe41e34df4",
+          "sequence": 4,
+          "title": "ต้มยำกุ้งบางลำพู in Talat Yod",
+          "label": "Bang Lamphu, where tom yum kung is eaten today",
+          "dateLabel": "22 ตุลาคม 2562",
+          "yearApprox": 2019,
+          "placeName": "บางลำพู กรุงเทพมหานคร",
+          "lat": 13.7395,
+          "lng": 100.5081,
+          "confidence": "documented",
+          "evidenceKind": "reported_account",
+          "locator": "ร้านตั้งอยู่บนฟุตปาธซอยไกรสีห์ หน้าอาคารจอดรถ กทม.",
+          "authors": null,
+          "scopeNote": "A Bangkok restaurant named after the dish, described in a Time Out Bangkok article of 22 October 2019. The source gives its address and opening hours but no founding year and does not confirm whether it still trades.",
+          "regions": [],
+          "dish": {
+            "slug": "tom-yum",
+            "canonicalName": "Tom Yum"
+          },
+          "source": {
+            "id": "a1454bb8-6289-550d-8194-4d0401b3131f",
+            "title": "ต้มยำกุ้งบางลำภู | Restaurants in รัถนาโกสินทร์, กรุงเทพฯ",
+            "url": "https://www.timeout.com/bangkok/th/restaurants/%E0%B8%95%E0%B9%89%E0%B8%A1%E0%B8%A2%E0%B8%B3%E0%B8%81%E0%B8%B8%E0%B9%89%E0%B8%87%E0%B8%9A%E0%B8%B2%E0%B8%87%E0%B8%A5%E0%B8%B3%E0%B8%9E%E0%B8%B9",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Time Out Bangkok (timeout.com)"
+          }
         }
       ]
     },
@@ -2045,9 +2414,9 @@
         "id": "1f2710bd-8beb-498a-97a1-22baf527f790",
         "slug": "stuffed-leaves",
         "name": "Stuffed Leaves and Vegetables",
-        "shortDescription": "Edible wrappers — vine leaves, cabbage, peppers, tomatoes, eggplant — filled with grains, herbs, meat, or legumes, then braised. A Mediterranean-to-Central-Asian family with deep ritual roots.",
-        "conceptSummary": "An edible wrapper or vessel filled with a seasoned grain or meat mixture, then slow-braised until the wrapper softens and absorbs the filling's flavor.",
-        "originSummary": "Stuffed vegetables are documented in Ottoman and Persian court cuisines by the medieval period. The technique likely predates the Ottoman Empire through Persian and Arab cookery. Related forms (cabbage rolls) exist independently in Eastern European cuisine.",
+        "shortDescription": "Leaves or vegetables hollowed and filled with grain, meat or herbs, then braised, baked or fried across the Ottoman, Levantine and Balkan foodways.",
+        "conceptSummary": "The shared idea is an edible container. A leaf is rolled or a vegetable hollowed, the cavity packed with rice, bulgur, minced meat or a meatless mixture, then cooked slowly until the wrapper softens.\n\nTurkish usage splits it in two: dolma fills fruit and root vegetables, sarma rolls leaves around the filling, and the words were sometimes used for each other. The container is interchangeable and the filling is not.",
+        "originSummary": "No single birthplace is established. Stuffed leaves are recorded in Istanbul in the 1550s, and historians cited by one survey think the preparation took shape after Turkish settlement of Anatolia, in a cuisine mixed from Arabic, Persian, Mediterranean and East European neighbours.\n\nPersian cookery is a documented influence, not a demonstrated point of origin: nineteenth-century Turkish cookbooks balance sour against sweet in the filling, a principle credited to Persian practice.",
         "originRegions": [
           "Ottoman Empire",
           "Levant",
@@ -2105,15 +2474,102 @@
           "Yaprak Sarma"
         ],
         "confidenceLevel": "likely",
-        "uncertaintyNote": "Eastern European cabbage rolls (holubtsi, golabki, sarma) are related to the Ottoman stuffed-grape-leaves family but the precise route of transmission is debated. Some scholars argue parallel invention; others argue Ottoman influence via the Balkans.",
-        "culturalPracticeNote": "In Armenian, Levantine, and Greek households, the preparation of stuffed vegetables is a multi-generational activity — usually women and older girls, with the eldest supervising the rolling technique.",
+        "uncertaintyNote": "Every dated record used here was read at one remove, through a peer-reviewed source quoting a primary edition, so the earliest attestations remain second-hand. The technique's starting point is not established, and the record of its spread is one of borrowing rather than of a single transmission.",
+        "culturalPracticeNote": "The parcel is usually made by several people at once, since the leaves are gathered together and the rolling takes many hands, and the work is passed between generations rather than taught from a written recipe.",
         "sourceNotes": "Wikipedia: Dolma, Gemista, Cabbage roll; Priscilla Parkhurst Ferguson, Accounting for Taste (2004); Anissa Helou, Mediterranean Street Food (2014).",
         "displayOrder": 50,
-        "dishCount": 2,
-        "relationCount": 2
+        "dishCount": 6,
+        "relationCount": 6
       },
-      "longDescription": "The idea of stuffing a vegetable or leaf and slow-cooking it appears across the Mediterranean, the Levant, the Caucasus, and Central Asia. The Greek gemista, Turkish dolma, Armenian tolma, and Lebanese stuffed grape leaves (warak enab) form a coherent family. The form has ritual roots: stuffed vegetables are festival food across multiple cultures, including Greek Easter, Ottoman celebrations, and Levantine family gatherings.",
+      "longDescription": "Hans Dernschwam, a German merchant travelling in Istanbul between 1552 and 1555, found dolma and sarma commonly eaten, vine leaves sold for preparing them, a filling made from meat, and the leaves cooked with unripe sour plums. Other records place cabbage sarma on sale in the city in 1640 and on the menu of dinner parties for wealthy men in 1660. Ottoman palace kitchens of the fifteenth to seventeenth centuries are listed as serving stuffed grape leaves, stuffed kebab and stuffed green apples, and stuffed mussels were recorded in the palace from the reign of Suleyman, when a 1539 to 1540 ordinance required sea-food recipes to be written down so that later generations could inherit them. Sultans at Topkapi asked for stuffed cabbage leaves as a mark of power and refinement, because the work was slow and needed many hands, and Selim III, ruling late in the eighteenth century, wrote a poem about cabbage eaten with a sweet.\n\nThe Arabic word mahshi means stuffed, the same sense the Istanbul term dolma took on in the Ottoman era, and an Iraqi cabbage-leaf dish filled with rice was called muzawwarat dolma bil-zeit, a fake cabbage roll with oil. Turkish cooks fill leaves with rice or bulgur and herbs, or with minced lamb and veal, and add a meatless yalancı dolma made from rice with onion, currants and pine nuts. The Greek meatless vine-leaf parcel is called orphans' dolma, and its name for what means fake marks the meat recipe as the ordinary one; the meatless variation is often tied to Greek Orthodox Lent, while Turkish usage ranks it no way.",
       "groupedDishes": [
+        {
+          "title": "Anchor forms",
+          "note": "The clearest historical anchors in this lineage.",
+          "dishes": [
+            {
+              "id": "613854a6-d989-44e7-b03f-01ca1ee6feec",
+              "slug": "sogan-dolma",
+              "canonicalName": "stuffed onions",
+              "shortDescription": "A Bosnian specialty of Mostar, these Turkish-named stuffed onions pack minced beef and rice into onion leaves, simmer them in broth, and serve them with dense natural yogurt.",
+              "originName": "Turkey",
+              "role": "descendant",
+              "explanation": "The pepper-stuffed form named in the Ottoman culinary record and in later Turkish cookbooks, where dolma fills vegetables with rice, bulgur, meat, nuts and spice.",
+              "changedElements": [
+                "wrapper",
+                "filling"
+              ],
+              "confidenceLevel": "likely",
+              "sortOrder": 9,
+              "relation": {
+                "kind": "influenced",
+                "label": "Influenced",
+                "reason": "The pepper-stuffed form named in the Ottoman culinary record and in later Turkish cookbooks, where dolma fills vegetables with rice, bulgur, meat, nuts and spice."
+              }
+            },
+            {
+              "id": "38f9b1c8-fff3-4d5c-a3a1-92c503dcf075",
+              "slug": "sarmale",
+              "canonicalName": "sarmale",
+              "shortDescription": "Stuffed grape, vine, or cabbage leaves wrapped around minced meat, rice, or both. Known in Turkish as sarma, the dish is widespread across Europe, the Middle East, and South Asia.",
+              "originName": "Romania",
+              "role": "descendant",
+              "explanation": "The Italian rolled-leaf form, whose regional version uses chard leaves around stale bread and garlic and carries a name meaning roughly for Lent.",
+              "changedElements": [
+                "wrapper",
+                "filling"
+              ],
+              "confidenceLevel": "likely",
+              "sortOrder": 8,
+              "relation": {
+                "kind": "influenced",
+                "label": "Influenced",
+                "reason": "The Italian rolled-leaf form, whose regional version uses chard leaves around stale bread and garlic and carries a name meaning roughly for Lent."
+              }
+            },
+            {
+              "id": "2378808b-3115-4bff-9430-a39eeada8d1e",
+              "slug": "dolmadaki",
+              "canonicalName": "dolmadakiа",
+              "shortDescription": "Dolma names a family of stuffed dishes largely associated with Ottoman cuisine. Vegetables and leaves are hollowed or wrapped, then filled with rice, minced meat, herbs, and spices.",
+              "originName": "Greece",
+              "role": "descendant",
+              "explanation": "The Greek vine-leaf parcel filled with rice, called dolmadakia or dolmades, whose meatless version is named for orphans and for what means fake, and is eaten through Lent.",
+              "changedElements": [
+                "wrapper",
+                "filling"
+              ],
+              "confidenceLevel": "likely",
+              "sortOrder": 7,
+              "relation": {
+                "kind": "influenced",
+                "label": "Influenced",
+                "reason": "The Greek vine-leaf parcel filled with rice, called dolmadakia or dolmades, whose meatless version is named for orphans and for what means fake, and is eaten through Lent."
+              }
+            },
+            {
+              "id": "bcba4939-a240-4bef-8187-01198ea5df5a",
+              "slug": "dolma",
+              "canonicalName": "Dolma",
+              "shortDescription": "A family of stuffed vegetable and vine-leaf dishes filled with rice, herbs, meat, or grains, then simmered or braised in the cuisines of the eastern Mediterranean and Near East.",
+              "originName": "Turkey",
+              "role": "descendant",
+              "explanation": "Dolma is the family name for a stuffed fruit or root vegetable, recorded in Ottoman palace kitchens and in the court festival books of Edirne and Topkapi.",
+              "changedElements": [
+                "wrapper",
+                "filling",
+                "cooking_method"
+              ],
+              "confidenceLevel": "likely",
+              "sortOrder": 6,
+              "relation": {
+                "kind": "influenced",
+                "label": "Influenced",
+                "reason": "Dolma is the family name for a stuffed fruit or root vegetable, recorded in Ottoman palace kitchens and in the court festival books of Edirne and Topkapi."
+              }
+            }
+          ]
+        },
         {
           "title": "Cousins & parallel forms",
           "note": "Same logic, possibly separate origin. The \"similar shape, unclear historical link\" cluster.",
@@ -2122,7 +2578,7 @@
               "id": "00000000-0000-0000-0000-000000000020",
               "slug": "moussaka-greek",
               "canonicalName": "Moussaka",
-              "shortDescription": "A layered casserole of fried eggplant, spiced minced meat, and béchamel sauce, baked until golden. Considered the national dish of Greece.",
+              "shortDescription": "A baked casserole built in stacked layers: fried aubergine, minced meat cooked with tomato and onion, and a pale sauce poured over the top. It is cut into squares and served hot, straight from the dish. An aubergine- or potato-based dish common in the Balkans and Middle East, often made with ground meat and differing in local and regional versions.",
               "originName": "Greece",
               "role": "cousin",
               "explanation": "Greek moussaka is a layered casserole (eggplant, meat, béchamel) rather than a stuffed-leaf dish, but it shares the 'assembled-and-baked vegetable' logic with gemista and is part of the broader Ottoman-influenced Greek repertoire.",
@@ -2367,8 +2823,8 @@
         "culturalPracticeNote": "Rendang is cooked for hours until the coconut milk is fully absorbed and the spices caramelize on the meat — it's a Minangkabau ceremonial dish. Japanese curry is a weekly staple and is often considered a 'homestyle' dish.",
         "sourceNotes": "Wikipedia: Curry, Massaman curry, Rendang, Japanese curry; Colleen Taylor Sen, Curry: A Global History (2009); Sri Owen, The Rice Book (1993).",
         "displayOrder": 70,
-        "dishCount": 6,
-        "relationCount": 6
+        "dishCount": 8,
+        "relationCount": 8
       },
       "longDescription": "The word 'curry' is a European colonial-era label for an enormous range of spiced dishes across South Asia, Southeast Asia, Japan, and the Caribbean. Indian curry traditions are anchored by regional spice blends (garam masala, sambar powder, vindaloo masala). Thai, Japanese, and Malaysian curry traditions are related through trade and Buddhist-Muslim exchange but developed distinct spice profiles. Caribbean curry reflects Indian indentured-labour diaspora. Rendang is a dry-spiced slow-cooked meat from Minangkabau cuisine, related to curry but distinct.",
       "groupedDishes": [
@@ -2449,7 +2905,7 @@
               "id": "3ec1ea8c-a3e3-4b85-93dc-d36d2111980f",
               "slug": "goulash-hungarian",
               "canonicalName": "Goulash",
-              "shortDescription": "A Hungarian soup or stew of meat and vegetables seasoned with paprika and other spices. The name derives from the Hungarian word gulyás, meaning 'herdsman'.",
+              "shortDescription": "A Hungarian soup or stew of meat and vegetables seasoned with paprika and other spices. The name derives from the Hungarian word gulyás, meaning 'herdsman'. Goulash is a Hungarian meal of meat and vegetables seasoned with paprika and other spices. Common across Central Europe, it is a national dish and symbol of Hungary.",
               "originName": "Hungary",
               "role": "cousin",
               "explanation": "Hungarian beef stew with paprika, onion, and sometimes peppers and potatoes. A Central European spiced stew — shares 'spiced braised meat' with curry but uses Hungarian paprika as the signature spice.",
@@ -2470,7 +2926,7 @@
               "id": "3b521d38-14e7-41e4-8a67-269941745dd5",
               "slug": "tagine-moroccan",
               "canonicalName": "Tagine",
-              "shortDescription": "A slow-cooked North African stew named after the conical clay pot in which it is cooked. Combines meat (typically lamb or chicken) with vegetables, fruits, and warming spices.",
+              "shortDescription": "A slow-cooked North African stew named after the conical clay pot in which it is cooked. Combines meat (typically lamb or chicken) with vegetables, fruits, and warming spices. A Maghrebi stew named for its two-part clay pot, whose conical cover returns condensation so spiced meat, poultry, or fish braises with vegetables or fruit in minimal water.",
               "originName": "Morocco",
               "role": "cousin",
               "explanation": "Moroccan slow-cooked stew named after the clay pot. Spiced with ras el hanout and preserved lemon. Shares 'slow-cooked spiced stew' with curry but uses North African spice traditions.",
@@ -2485,6 +2941,26 @@
                 "kind": "resembles",
                 "label": "Resembles",
                 "reason": "Moroccan slow-cooked stew named after the clay pot. Spiced with ras el hanout and preserved lemon. Shares 'slow-cooked spiced stew' with curry but uses North African spice traditions."
+              }
+            },
+            {
+              "id": "38faac1f-67f5-43c1-a2cb-77d702cb8068",
+              "slug": "tom-yum",
+              "canonicalName": "Tom Yum",
+              "shortDescription": "A hot and sour Thai soup with shrimp, lemongrass, kaffir lime leaves, galangal, lime juice, fish sauce, and crushed chili peppers.",
+              "originName": "Thailand",
+              "role": "cousin",
+              "explanation": "Tom yum is a hot-and-sour herb soup rather than a curry: it carries no ground spice paste and no coconut fat in its clear form, and its acidity comes from lime rather than from tamarind.",
+              "changedElements": [
+                "ingredient",
+                "spice_profile"
+              ],
+              "confidenceLevel": "parallel",
+              "sortOrder": 1,
+              "relation": {
+                "kind": "resembles",
+                "label": "Resembles",
+                "reason": "Tom yum is a hot-and-sour herb soup rather than a curry: it carries no ground spice paste and no coconut fat in its clear form, and its acidity comes from lime rather than from tamarind."
               }
             }
           ]
@@ -2513,243 +2989,319 @@
                 "label": "Resembles",
                 "reason": "Korean kimchi stew: fermented kimchi simmered with pork or tuna. A spiced stew with a fermented base — shares the 'spice-forward slow-cooked stew' idea with curry but the spice profile and base are entirely distinct."
               }
+            },
+            {
+              "id": "11c79d7b-4bfc-5791-8fd6-091802fa45ba",
+              "slug": "laksa",
+              "canonicalName": "Laksa",
+              "shortDescription": "A spicy noodle soup of Peranakan and broader Southeast Asian origin: rice vermicelli or thick wheat noodles in a fragrant broth built from lemongrass, galangal, candlenuts, turmeric, and dried shrimp, topped with bean sprouts, prawns, and hard-boiled egg.",
+              "originName": "Singapore",
+              "role": "uncertain",
+              "explanation": "The Singapore and Malaysian registers describe the southern laksa as a curry containing coconut milk and a spice paste, which is the shape a curry-spiced stew takes. The northern fish-stock forms are not curry-based, so this is recorded as a possible influence rather than a classification.",
+              "changedElements": [
+                "spice_profile"
+              ],
+              "confidenceLevel": "possible",
+              "sortOrder": 2,
+              "relation": {
+                "kind": "tentative",
+                "label": "Possibly related",
+                "reason": "The Singapore and Malaysian registers describe the southern laksa as a curry containing coconut milk and a spice paste, which is the shape a curry-spiced stew takes. The northern fish-stock forms are not curry-based, so this is recorded as a possible influence rather than a classification."
+              }
             }
           ]
         }
       ],
       "claims": [
         {
-          "id": "ed01770f-5e66-4757-beac-e12a18991d6b",
+          "id": "74ce4d70-5d6b-59e7-b25a-09252ed84969",
           "sequence": 1,
-          "title": "Chicken tikka — yoghurt-and-spice marinated pieces cooked in a tandoor — is established across North India and Pakistan.",
-          "label": "Chicken tikka — yoghurt-and-spice marinated pieces cooked in a tandoor — is established across North India and Pakistan.",
-          "dateLabel": null,
+          "title": "Laksa appears in the Singapore press",
+          "label": "First newspaper mention",
+          "dateLabel": "1912",
+          "yearApprox": 1912,
+          "placeName": "Singapore",
+          "lat": 1.3521,
+          "lng": 103.8198,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "A dish called laksa—which includes vermicelli and black fungus—is first mentioned in local newspapers as a “familiar” street hawker dish beloved by Chinese coolies and Straits schoolboys alike.",
+          "authors": null,
+          "scopeNote": "The earliest mention the newspaper search found. It does not show the dish was new, only that the paper had not printed it earlier.",
+          "regions": [],
+          "dish": {
+            "slug": "laksa",
+            "canonicalName": "Laksa"
+          },
+          "source": {
+            "id": "c0cfdd54-2e7f-5462-8701-abd7f0667407",
+            "title": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)",
+            "url": "https://www.iseas.edu.sg/wp-content/uploads/2021/02/NHB-HRG-024-Culinary-Biographies-Final-Report-20201018a.pdf",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)"
+          }
+        },
+        {
+          "id": "ec85ec84-b1dd-51e5-a76b-a2d4ba2dc222",
+          "sequence": 2,
+          "title": "The Malaya Tribune names the dish",
+          "label": "Called a Malay concoction",
+          "dateLabel": "1948",
+          "yearApprox": 1948,
+          "placeName": "Singapore",
+          "lat": 1.3521,
+          "lng": 103.8198,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "The Malaya Tribune describes laksa as a “Malay concoction”.",
+          "authors": null,
+          "scopeNote": "It shows how the dish's national label shifted; it does not settle where it began.",
+          "regions": [],
+          "dish": {
+            "slug": "laksa",
+            "canonicalName": "Laksa"
+          },
+          "source": {
+            "id": "c0cfdd54-2e7f-5462-8701-abd7f0667407",
+            "title": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)",
+            "url": "https://www.iseas.edu.sg/wp-content/uploads/2021/02/NHB-HRG-024-Culinary-Biographies-Final-Report-20201018a.pdf",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)"
+          }
+        },
+        {
+          "id": "0100ba9a-231c-57c8-881c-221854ce024e",
+          "sequence": 3,
+          "title": "The rivalry begins in the press",
+          "label": "Penang against Singapore",
+          "dateLabel": "1950s",
+          "yearApprox": 1950,
+          "placeName": "Singapore",
+          "lat": 1.3521,
+          "lng": 103.8198,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "Newspaper journalists in Malaya begin to make comparisons between laksa in Penang and Singapore, sparking a decades-long rivalry.",
+          "authors": null,
+          "scopeNote": "The comparison is dated only to the decade; neither the papers nor the individual articles are named.",
+          "regions": [],
+          "dish": {
+            "slug": "laksa",
+            "canonicalName": "Laksa"
+          },
+          "source": {
+            "id": "c0cfdd54-2e7f-5462-8701-abd7f0667407",
+            "title": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)",
+            "url": "https://www.iseas.edu.sg/wp-content/uploads/2021/02/NHB-HRG-024-Culinary-Biographies-Final-Report-20201018a.pdf",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Culinary Biographies: Charting Singapore's History Through Cooking and Consumption (NHB HRG-024)"
+          }
+        },
+        {
+          "id": "5af90f44-d208-5a80-902d-2df7a9df3af5",
+          "sequence": 4,
+          "title": "A recipe taught within a family",
+          "label": "Janggut teaches his brother",
+          "dateLabel": "1940s",
+          "yearApprox": 1940,
+          "placeName": "Singapore",
+          "lat": 1.3521,
+          "lng": 103.8198,
+          "confidence": "documented",
+          "evidenceKind": "reported_account",
+          "locator": "Janggut later taught his brother Ng Chwee Seng how to make laksa.",
+          "authors": null,
+          "scopeNote": "A transmission within Singapore. Where the elder brother learned the dish is not stated.",
+          "regions": [],
+          "dish": {
+            "slug": "laksa",
+            "canonicalName": "Laksa"
+          },
+          "source": {
+            "id": "02f683fd-3ffe-5c68-899e-4babd1abe49a",
+            "title": "Singaporean food that spans dialect groups, Culturepaedia",
+            "url": "https://culturepaedia.singaporeccc.org.sg/popular-culture/singaporean-food-that-spans-dialect-groups",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Singaporean food that spans dialect groups"
+          }
+        },
+        {
+          "id": "b7383795-5e18-5888-be29-945c030fee91",
+          "sequence": 5,
+          "title": "49 East Coast Road",
+          "label": "Marine Parade Laksa opens",
+          "dateLabel": "1963",
+          "yearApprox": 1963,
+          "placeName": "Marine Parade, Singapore",
+          "lat": 1.3007,
+          "lng": 103.9014,
+          "confidence": "documented",
+          "evidenceKind": "reported_account",
+          "locator": "The duo set up Marine Parade Laksa at 49 East Coast Road in 1963; Chwee Seng and his family continued the business after Janggut died in 1986.",
+          "authors": null,
+          "scopeNote": "The stall's own account; it does not date the recipe's arrival in Singapore.",
+          "regions": [],
+          "dish": {
+            "slug": "laksa",
+            "canonicalName": "Laksa"
+          },
+          "source": {
+            "id": "02f683fd-3ffe-5c68-899e-4babd1abe49a",
+            "title": "Singaporean food that spans dialect groups, Culturepaedia",
+            "url": "https://culturepaedia.singaporeccc.org.sg/popular-culture/singaporean-food-that-spans-dialect-groups",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Singaporean food that spans dialect groups"
+          }
+        },
+        {
+          "id": "d77eff0f-07b7-50f3-8573-9f14ceb7b799",
+          "sequence": 6,
+          "title": "Wong Yew Hwa's laksa",
+          "label": "A stall on Sungei Road",
+          "dateLabel": "1956",
+          "yearApprox": 1956,
+          "placeName": "Sungei Road, Singapore",
+          "lat": 1.2804,
+          "lng": 103.8439,
+          "confidence": "possible",
+          "evidenceKind": "reported_account",
+          "locator": "one that reportedly started along Sungei Road in 1956 was founded by Wong Yew Hwa, whose stall eventually relocated to the junction of Jalan Berseh and Townsend Road. Unlike other hawkers in the area, Wong uses fresh coconut milk without any condensed milk to create a lighter gravy.",
+          "authors": null,
+          "scopeNote": "The origin date is reported rather than independently verified.",
+          "regions": [],
+          "dish": {
+            "slug": "laksa",
+            "canonicalName": "Laksa"
+          },
+          "source": {
+            "id": "dc06d102-5538-5d2f-8a6b-7580f5a6f4be",
+            "title": "Laksa, Infopedia, National Library Board, Singapore",
+            "url": "https://www.nlb.gov.sg/main/article-detail?cmsuuid=6d5b6967-a680-4449-b3cc-91d03ab44dfd",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Laksa, Infopedia, National Library Board, Singapore"
+          }
+        },
+        {
+          "id": "c0787acc-d655-51d6-ab7d-f9526d799bb5",
+          "sequence": 1,
+          "title": "ตำรากับข้าว records tom yum ปลา only",
+          "label": "The oldest cookbooks give only fish tom yum",
+          "dateLabel": "สมัยรัชกาลที่ 5",
           "yearApprox": 1900,
-          "placeName": "South Asia",
-          "lat": 28.6139,
-          "lng": 77.209,
+          "placeName": "ประเทศไทย",
+          "lat": null,
+          "lng": null,
           "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
+          "evidenceKind": "primary_record",
+          "locator": "ตำรากับข้าวที่เก่าแก่ที่สุดสมัยรัชกาลที่ 5 ระบุไว้แต่ต้มยำปลา (ปลาหมอ ปลาช่อน ปลากระเบน) เท่านั้น",
           "authors": null,
-          "scopeNote": null,
+          "scopeNote": "The oldest cookbooks of the reign list only fish tom yum -- ปลาหมอ, ปลาช่อน and ปลากระเบน. Tom yum kung is not yet among them.",
           "regions": [],
           "dish": {
-            "slug": "chicken-tikka-masala",
-            "canonicalName": "Chicken Tikka Masala"
+            "slug": "tom-yum",
+            "canonicalName": "Tom Yum"
           },
           "source": {
-            "id": "5dd62dbe-53d1-4035-a03d-473417f79ac4",
-            "title": "Chicken tikka masala",
-            "url": "https://en.wikipedia.org/wiki/Chicken_tikka_masala",
+            "id": "03474d90-38ed-5492-9fe6-a5f26b7dd1e4",
+            "title": "ต้มยำกุ้ง | กรมส่งเสริมวัฒนธรรม",
+            "url": "https://www.ich-thailand.org/heritage/detail/6291e5b7978f238e61f77d3a/",
             "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Chicken tikka masala. https://en.wikipedia.org/wiki/Chicken_tikka_masala"
+            "reliability": null,
+            "citationText": "กรมส่งเสริมวัฒนธรรม กระทรวงวัฒนธรรม (Department of Cultural Promotion, Ministry of Culture, Thailand)"
           }
         },
         {
-          "id": "d9329b97-ff5a-45ec-b814-7543895ef754",
+          "id": "55dcf11f-cc09-5073-9054-42acd62ed90d",
           "sequence": 2,
-          "title": "A creamy tomato-masala sauce is added to tikka in British-Indian restaurants; Glasgow is the best-known origin claim.",
-          "label": "A creamy tomato-masala sauce is added to tikka in British-Indian restaurants; Glasgow is the best-known origin claim.",
-          "dateLabel": null,
-          "yearApprox": 1970,
-          "placeName": "Glasgow",
-          "lat": 55.8642,
-          "lng": -4.2518,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "chicken-tikka-masala",
-            "canonicalName": "Chicken Tikka Masala"
-          },
-          "source": {
-            "id": "21163d89-ea96-43d1-9e36-d0b5c8d9a248",
-            "title": "Chicken tikka masala",
-            "url": "https://en.wikipedia.org/wiki/Chicken_tikka_masala",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Chicken tikka masala. https://en.wikipedia.org/wiki/Chicken_tikka_masala"
-          }
-        },
-        {
-          "id": "dc88b575-3344-48c6-97e0-00605c58554e",
-          "sequence": 3,
-          "title": "Widely called a British national dish — a diaspora hybrid that outgrew any single restaurant claim.",
-          "label": "Widely called a British national dish — a diaspora hybrid that outgrew any single restaurant claim.",
-          "dateLabel": null,
-          "yearApprox": 2001,
-          "placeName": "United Kingdom",
-          "lat": 51.5074,
-          "lng": -0.1278,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "chicken-tikka-masala",
-            "canonicalName": "Chicken Tikka Masala"
-          },
-          "source": null
-        },
-        {
-          "id": "4069bb0f-8909-4671-83ae-680a1c78f237",
-          "sequence": 1,
-          "title": "Earthenware conical-lid stewpots and slow braises are long associated with Amazigh (Berber) cooking.",
-          "label": "Earthenware conical-lid stewpots and slow braises are long associated with Amazigh (Berber) cooking.",
-          "dateLabel": null,
-          "yearApprox": -500,
-          "placeName": "Berber North Africa",
-          "lat": 31.7917,
-          "lng": -7.0926,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "tagine-moroccan",
-            "canonicalName": "Tagine"
-          },
-          "source": {
-            "id": "4c9f4047-e38d-4b7c-9321-beb8040a250a",
-            "title": "Tajine",
-            "url": "https://en.wikipedia.org/wiki/Tajine",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Tajine. https://en.wikipedia.org/wiki/Tajine"
-          }
-        },
-        {
-          "id": "28781f35-4f1e-4975-87c9-bba61df55a8e",
-          "sequence": 2,
-          "title": "Arab and trans-Saharan trade deepen spice, dried-fruit, and sweet–savoury profiles in Maghrebi tagines.",
-          "label": "Arab and trans-Saharan trade deepen spice, dried-fruit, and sweet–savoury profiles in Maghrebi tagines.",
-          "dateLabel": null,
-          "yearApprox": 800,
-          "placeName": "Maghreb spice routes",
-          "lat": 34.0209,
-          "lng": -6.8416,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "tagine-moroccan",
-            "canonicalName": "Tagine"
-          },
-          "source": null
-        },
-        {
-          "id": "153bea02-fe0d-4d0f-a8fb-8011712d4fa0",
-          "sequence": 3,
-          "title": "Moroccan tagine — lamb with prunes, chicken with preserved lemon — becomes the internationally known form.",
-          "label": "Moroccan tagine — lamb with prunes, chicken with preserved lemon — becomes the internationally known form.",
-          "dateLabel": null,
-          "yearApprox": 1900,
-          "placeName": "Morocco",
-          "lat": 31.6295,
-          "lng": -7.9811,
+          "title": "หนังสือเสวย calls it ต้มยำกุ้งสด",
+          "label": "The first record of tom yum kung",
+          "dateLabel": "2 เมษายน 2505",
+          "yearApprox": 1962,
+          "placeName": "วังไกลกังวล หัวหิน จังหวัดประจวบคีรีขันธ์",
+          "lat": 12.5754,
+          "lng": 99.945,
           "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
+          "evidenceKind": "primary_record",
+          "locator": "ส่วนหลักฐานเก่าสุดที่บันทึกถึงต้มยำกุ้ง คือ หนังสือเสวย (2507) ของ ม.ร.ว.กิตินัดดา กิติยากร เรียกอาหารนี้ว่า “ต้มยำกุ้งสด” พร้อมเล่าที่มาว่าเป็นผู้คิดดัดแปลงใช้กุ้งทะเลแทนกุ้งแม่น้ำเพื่อจัดทำเป็นของเสวย ในพระกระยาอาหารค่ำเมื่อวันที่ 2 เมษายน 2505 ที่วังไกลกังวล หัวหิน",
           "authors": null,
-          "scopeNote": null,
+          "scopeNote": "The earliest evidence yet traced for tom yum kung. The book calls the dish ต้มยำกุ้งสด and says it was a sea-prawn adaptation of a river-prawn dish. The source places it in a royal-household dinner at วังไกลกังวล หัวหิน.",
           "regions": [],
           "dish": {
-            "slug": "tagine-moroccan",
-            "canonicalName": "Tagine"
-          },
-          "source": null
-        },
-        {
-          "id": "dd98ddae-aa89-4bb3-b71c-3f1f5c0b7d70",
-          "sequence": 1,
-          "title": "Carne de vinha d'alhos — meat marinated in wine vinegar and garlic — travels with Portuguese sailors.",
-          "label": "Carne de vinha d'alhos — meat marinated in wine vinegar and garlic — travels with Portuguese sailors.",
-          "dateLabel": null,
-          "yearApprox": 1500,
-          "placeName": "Portugal",
-          "lat": 38.7223,
-          "lng": -9.1393,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "vindaloo",
-            "canonicalName": "Vindaloo"
+            "slug": "tom-yum",
+            "canonicalName": "Tom Yum"
           },
           "source": {
-            "id": "a8092f09-64ad-4478-a40f-4b6f9304d034",
-            "title": "Vindaloo",
-            "url": "https://en.wikipedia.org/wiki/Vindaloo",
+            "id": "03474d90-38ed-5492-9fe6-a5f26b7dd1e4",
+            "title": "ต้มยำกุ้ง | กรมส่งเสริมวัฒนธรรม",
+            "url": "https://www.ich-thailand.org/heritage/detail/6291e5b7978f238e61f77d3a/",
             "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Vindaloo. https://en.wikipedia.org/wiki/Vindaloo"
+            "reliability": null,
+            "citationText": "กรมส่งเสริมวัฒนธรรม กระทรวงวัฒนธรรม (Department of Cultural Promotion, Ministry of Culture, Thailand)"
           }
         },
         {
-          "id": "ae91ae78-c62e-4921-937a-875c7b3abc1d",
-          "sequence": 2,
-          "title": "In Portuguese Goa the marinade meets Kashmiri chilli and local spice; vinha d'alhos becomes vindaloo.",
-          "label": "In Portuguese Goa the marinade meets Kashmiri chilli and local spice; vinha d'alhos becomes vindaloo.",
-          "dateLabel": null,
-          "yearApprox": 1600,
-          "placeName": "Goa",
-          "lat": 15.4909,
-          "lng": 73.8278,
-          "confidence": "documented",
-          "evidenceKind": null,
-          "locator": null,
-          "authors": null,
-          "scopeNote": null,
-          "regions": [],
-          "dish": {
-            "slug": "vindaloo",
-            "canonicalName": "Vindaloo"
-          },
-          "source": {
-            "id": "535f367d-0a3f-4217-9144-efd53717683b",
-            "title": "Vindaloo",
-            "url": "https://en.wikipedia.org/wiki/Vindaloo",
-            "sourceType": "web",
-            "reliability": "secondary",
-            "citationText": "Wikipedia. (2024). Vindaloo. https://en.wikipedia.org/wiki/Vindaloo"
-          }
-        },
-        {
-          "id": "2dd4af70-a422-4914-bd6c-efca4960dd3c",
+          "id": "624e2240-df9e-59f2-8f2f-fdbacacb8ec3",
           "sequence": 3,
-          "title": "British curry-house vindaloo becomes a hotter, tomato-forward take — often far from the Goan original.",
-          "label": "British curry-house vindaloo becomes a hotter, tomato-forward take — often far from the Goan original.",
-          "dateLabel": null,
-          "yearApprox": 1970,
-          "placeName": "United Kingdom",
-          "lat": 51.5074,
-          "lng": -0.1278,
-          "confidence": "likely",
-          "evidenceKind": null,
-          "locator": null,
+          "title": "ต้มยำกุ้ง enters the Representative List",
+          "label": "UNESCO lists tom yum kung",
+          "dateLabel": "3 ธันวาคม 2567",
+          "yearApprox": 2024,
+          "placeName": "Asunción, Paraguay",
+          "lat": -25.2637,
+          "lng": -57.5759,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "เมื่อวันที่ 3 ธันวาคม 2567 ที่ประชุมคณะกรรมการระหว่างรัฐบาลว่าด้วยการสงวนรักษามรดกทางวัฒนธรรมที่จับต้องไม่ได้ (Intergovernmental Committee for the Safeguarding of the Intangible Cultural Heritage: ICS-ICH) ครั้งที่ 19 ณ กรุงอาซุนซิออน สาธารณรัฐปารากวัย",
           "authors": null,
           "scopeNote": null,
           "regions": [],
           "dish": {
-            "slug": "vindaloo",
-            "canonicalName": "Vindaloo"
+            "slug": "tom-yum",
+            "canonicalName": "Tom Yum"
           },
-          "source": null
+          "source": {
+            "id": "105f18d5-c3e4-5608-87a7-4d8518515cd9",
+            "title": "“ต้มยำกุ้ง” ได้รับการขึ้นทะเบียนเป็นมรดกวัฒนธรรมที่จับต้องไม่ได้ขององค์การ UNESCO",
+            "url": "https://www.mfa.go.th/th/content/embassy/other/244632",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "กระทรวงการต่างประเทศ (Ministry of Foreign Affairs, Thailand)"
+          }
+        },
+        {
+          "id": "459b205f-64f7-50d4-a70d-58fe41e34df4",
+          "sequence": 4,
+          "title": "ต้มยำกุ้งบางลำพู in Talat Yod",
+          "label": "Bang Lamphu, where tom yum kung is eaten today",
+          "dateLabel": "22 ตุลาคม 2562",
+          "yearApprox": 2019,
+          "placeName": "บางลำพู กรุงเทพมหานคร",
+          "lat": 13.7395,
+          "lng": 100.5081,
+          "confidence": "documented",
+          "evidenceKind": "reported_account",
+          "locator": "ร้านตั้งอยู่บนฟุตปาธซอยไกรสีห์ หน้าอาคารจอดรถ กทม.",
+          "authors": null,
+          "scopeNote": "A Bangkok restaurant named after the dish, described in a Time Out Bangkok article of 22 October 2019. The source gives its address and opening hours but no founding year and does not confirm whether it still trades.",
+          "regions": [],
+          "dish": {
+            "slug": "tom-yum",
+            "canonicalName": "Tom Yum"
+          },
+          "source": {
+            "id": "a1454bb8-6289-550d-8194-4d0401b3131f",
+            "title": "ต้มยำกุ้งบางลำภู | Restaurants in รัถนาโกสินทร์, กรุงเทพฯ",
+            "url": "https://www.timeout.com/bangkok/th/restaurants/%E0%B8%95%E0%B9%89%E0%B8%A1%E0%B8%A2%E0%B8%B3%E0%B8%81%E0%B8%B8%E0%B9%89%E0%B8%87%E0%B8%9A%E0%B8%B2%E0%B8%87%E0%B8%A5%E0%B8%B3%E0%B8%9E%E0%B8%B9",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Time Out Bangkok (timeout.com)"
+          }
         }
       ]
     },
@@ -2879,103 +3431,305 @@
       ],
       "claims": []
     },
-    "fried-dough-pastry": {
+    "preserved-fish": {
       "lineage": {
-        "id": "ab94e8f5-2f48-4af6-a806-aafe73a01291",
-        "slug": "fried-dough-pastry",
-        "name": "Fried Dough and Pastry",
-        "shortDescription": "Dough fried in fat, then sweetened or savoured — festival food, street food, religious fast-day food.",
-        "conceptSummary": "Wheat or rice flour dough, deep-fried, often sugared, often shaped (rings, sticks, balls, twists). Festival food almost universally.",
-        "originSummary": "Multiple origins. Fried dough appears in ancient Mediterranean, Indian, and East Asian cuisines. Specific forms — churros, loukoumades, jalebi, youtiao — have distinct documented histories.",
+        "id": "77fa6af3-ac8e-4bfe-b101-6b0a44f9addf",
+        "slug": "preserved-fish",
+        "name": "Preserved Fish and Fermented Seafood",
+        "shortDescription": "Salt, fermentation, and time transform fish and shellfish into umami-dense condiments and pastes — a coastal foodway that links the Mediterranean to Southeast Asia.",
+        "conceptSummary": "Fish + salt + fermentation time = a concentrated source of salt and umami. Used as a condiment, a cooking base, or a finishing note.",
+        "originSummary": "Fish fermentation is documented in ancient Mediterranean (garum), Southeast Asia (fish sauces of the Austronesian world), and East Asia. The technique appears independently in coastal cultures with abundant fish stocks and salt.",
         "originRegions": [
           "Mediterranean",
-          "South Asia",
+          "Southeast Asia",
           "East Asia"
         ],
         "relatedRegions": [
-          "Iberia",
-          "Mesoamerica",
-          "Southeast Asia",
-          "North Africa",
-          "Middle East"
+          "Italy",
+          "Vietnam",
+          "Thailand",
+          "Philippines",
+          "Japan",
+          "Korea",
+          "Rome"
         ],
         "historicalForces": [
           "trade_route",
-          "religious_exchange",
           "cultural_exchange",
           "parallel_evolution"
         ],
-        "primaryTechnique": "deep-frying",
+        "primaryTechnique": "salt-fermentation",
         "techniques": [
-          "deep-frying",
-          "shaping by hand or mold",
-          "syrup-glazing",
-          "sugar-dusting"
+          "salt curing",
+          "liquid fermentation",
+          "paste fermentation",
+          "long aging"
         ],
         "baseIngredients": [
-          "wheat flour",
-          "rice flour",
-          "yeast",
-          "eggs",
-          "sugar",
-          "honey",
-          "oil"
+          "small fish",
+          "shrimp",
+          "salt",
+          "water"
         ],
         "courseGroups": [
-          "dessert",
-          "street-snack"
+          "condiment",
+          "side"
         ],
         "relatedFamilies": [
-          "dessert",
-          "street-snack"
+          "sauce",
+          "fermented"
         ],
         "representativeDishes": [
-          "Donut",
-          "Churros",
-          "Loukoumades",
-          "Jalebi",
-          "Beignet",
-          "Zeppole",
-          "Youtiao",
-          "Sfenj",
-          "Gujia",
-          "Boortsog"
+          "Garum",
+          "Fish Sauce (Nuoc Mam)",
+          "Shrimp Paste (Belacan)",
+          "Pla Ra",
+          "Bagoong",
+          "Cincalok",
+          "Anchovy Paste",
+          "Colatura di Alici"
         ],
-        "confidenceLevel": "likely",
-        "uncertaintyNote": "The link between Spanish churros and Portuguese filhós is debated; both derive from a Mediterranean fried-pastry tradition. The link between Indian jalebi and Middle Eastern zalabiya is documented (the name and shape travelled). The relationship between East Asian youtiao and European fried dough is largely parallel invention.",
-        "culturalPracticeNote": "Youtiao (oil strip) is eaten with congee for breakfast across China. Churros are a Spanish late-night snack. Jalebi is offered at Hindu temples and is central to Diwali celebrations.",
-        "sourceNotes": "Wikipedia: Churro, Jalebi, Loukoumades, Youtiao; Gil Marks, Encyclopedia of Jewish Food (2010); Michael Krondl, Sweet Invention (2011).",
-        "displayOrder": 90,
+        "confidenceLevel": "documented",
+        "uncertaintyNote": "The parallel between Roman garum and Southeast Asian fish sauces is well documented as parallel invention rather than direct transmission. Korean salted shrimp (saeu-jeot) and Japanese shiokara are part of the same coastal-fermentation family.",
+        "culturalPracticeNote": "In Vietnam, nuoc mam is a daily condiment and a marker of family identity — every family has its preferred brand and source. Garum was so central to Roman cooking that it was a major industry in Pompeii and salted-fish factories dotted the Mediterranean coast.",
+        "sourceNotes": "Wikipedia: Garum, Fish sauce, Shrimp paste, Pla ra; Eric C. Barrett, \"The Shape of Roman Fishing Economy\" (2019); Penny Van Esterik, \"Fish Sauce in Southeast Asian Foodways\" (1992).",
+        "displayOrder": 100,
         "dishCount": 1,
         "relationCount": 1
       },
-      "longDescription": "Fried dough appears across cultures, often tied to religious calendars (Lenten doughnuts before Easter, Hanukkah sufganiyot, Diwali gujia, Ramadan sfenj). The link between Old-World fried doughs is partially historical (European doughnuts likely influenced by Dutch oliekoeken, which spread via trade) and partially parallel (every grain culture has a fried-dough tradition). Churros may have Portuguese or Moorish roots; loukoumades are Greek with possible Egyptian antecedents.",
+      "longDescription": "Fermented fish sauce is one of the oldest condiments in the world: Roman garum (made from fish guts and salt) was a Mediterranean staple for centuries, and nuoc mam (Vietnamese), patis (Filipino), nam pla (Thai), and shottsuru (Japanese) all derive from the same basic process — salt + fish + time = liquid umami. Anchovy paste, shrimp paste (terasi/belacan), and aged fish pastes like Thai pla ra represent different ends of the same logic.",
       "groupedDishes": [
         {
-          "title": "Tentative connections",
-          "note": "Plausible but unproven — kept here so we don't flatten uncertainty.",
+          "title": "Cousins & parallel forms",
+          "note": "Same logic, possibly separate origin. The \"similar shape, unclear historical link\" cluster.",
           "dishes": [
             {
-              "id": "07a1413b-e5fa-5ae1-b76a-92d90b7e2fae",
-              "slug": "tiramisu",
-              "canonicalName": "Tiramisù",
-              "shortDescription": "A layered Italian dessert of espresso-soaked savoiardi biscuits and a mascarpone cream, dusted with cocoa. Origins contested between Veneto and Friuli-Venezia Giulia; emerged in its modern form in the 1960s–80s.",
-              "originName": "Italy",
-              "role": "uncertain",
-              "explanation": "Italian coffee-flavored dessert with mascarpone and soaked ladyfingers. Not fried — included to flag a known gap in Gustale's coverage of fried-dough and pastry forms.",
-              "changedElements": [],
-              "confidenceLevel": "uncertain",
+              "id": "f828cca2-32e7-4165-b946-cf208d470b76",
+              "slug": "bouillabaisse",
+              "canonicalName": "bouillabaisse",
+              "shortDescription": "A Provençal fish soup from Marseille, first made by fishermen with bony rockfish, now prepared with seafood and vegetables in a herb-spiced broth and served with bread and rouille.",
+              "originName": "France",
+              "role": "cousin",
+              "explanation": "The lineage is uncertain, and it is recorded as a cousin rather than a parent. The fish of a bouillabaisse is not preserved: the rock fish go into the pot fresh, and the lineage slug is used here for the older Mediterranean practice of cooking fish down hard with aromatics to keep it, which is the family the dish sits closest to. The Guardian's report places a Greek fish stew, kakavia, as the probable ancestor, baked in an earthenware pot and brought to Marseille with the Phocaean Greeks. That is an account rather than a demonstrated descent, so the connection is filed as possible and as a cousin.",
+              "changedElements": [
+                "ingredient"
+              ],
+              "confidenceLevel": "possible",
               "sortOrder": 1,
               "relation": {
-                "kind": "tentative",
-                "label": "Possibly related",
-                "reason": "Italian coffee-flavored dessert with mascarpone and soaked ladyfingers. Not fried — included to flag a known gap in Gustale's coverage of fried-dough and pastry forms."
+                "kind": "resembles",
+                "label": "Resembles",
+                "reason": "The lineage is uncertain, and it is recorded as a cousin rather than a parent. The fish of a bouillabaisse is not preserved: the rock fish go into the pot fresh, and the lineage slug is used here for the older Mediterranean practice of cooking fish down hard with aromatics to keep it, which is the family the dish sits closest to. The Guardian's report places a Greek fish stew, kakavia, as the probable ancestor, baked in an earthenware pot and brought to Marseille with the Phocaean Greeks. That is an account rather than a demonstrated descent, so the connection is filed as possible and as a cousin."
               }
             }
           ]
         }
       ],
-      "claims": []
+      "claims": [
+        {
+          "id": "83227cc8-a6fa-5a51-9839-758565cf98d5",
+          "sequence": 1,
+          "title": "Achard's dictionary of Provence gives the name its first printed form",
+          "label": "The word enters print",
+          "dateLabel": "1785",
+          "yearApprox": 1785,
+          "placeName": "Marseille",
+          "lat": 43.2965,
+          "lng": 5.3698,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "terme de pêcheur , forte de ragoût qui confifte à faire bouillir du poiflbn dans featt dé la mer.",
+          "authors": null,
+          "scopeNote": "Achard's Dictionnaire de la Provence gives the dish its first printed form. The entry treats it as a regional term for a boiled fish pot rather than as a Marseille speciality, and records the Provençal form alongside the French one. The capture is an optical-character reading of the 1785 printing, so its misreadings are left uncorrected; a reader-facing claim rests on the wording the capture actually holds.",
+          "regions": [],
+          "dish": {
+            "slug": "bouillabaisse",
+            "canonicalName": "bouillabaisse"
+          },
+          "source": {
+            "id": "9a37344c-4333-5207-8418-7059e3f59d52",
+            "title": "Dictionnaire de la Provence et du Comté-Venaissin, tome I (1785), entry « BOUILHe-Baisse »",
+            "url": "https://archive.org/details/dictionnairedel01achgoog",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Dictionnaire de la Provence et du Comté-Venaissin, tome I (1785), entry « BOUILHe-Baisse »"
+          }
+        },
+        {
+          "id": "7aeca14b-1a87-5b6c-9e6c-6c5edd1644c3",
+          "sequence": 2,
+          "title": "A recipe of 1768 survives in the printer's archives at Aix",
+          "label": "A manuscript recipe, never published",
+          "dateLabel": "1768",
+          "yearApprox": 1768,
+          "placeName": "Marseille",
+          "lat": 43.2965,
+          "lng": 5.3698,
+          "confidence": "likely",
+          "evidenceKind": "archival_record",
+          "locator": "Seul connaisseur du plus ancien manuscrit",
+          "authors": null,
+          "scopeNote": "Two manuscript recipes of 1768 and 1809 survive in the archives of the maison David, printer to the King at Aix-en-Provence. They have never been published. A recipe that opens in 1768 would precede Achard's dictionary by seventeen years, which is why the printed attestation and the manuscript tradition are reported as two different things rather than as one date.",
+          "regions": [],
+          "dish": {
+            "slug": "bouillabaisse",
+            "canonicalName": "bouillabaisse"
+          },
+          "source": {
+            "id": "7305988c-7769-5b85-b785-7293b53316be",
+            "title": "Carnet du patrimoine : la bouillabaisse — un « bouil-à baisse » pour les fêtes de Notre-Dame",
+            "url": "https://www.tourisme-marignane.com/app/uploads/marignane/2022/06/carnet-gourmand-01-bouillabaisse.pdf",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Carnet du patrimoine : la bouillabaisse — un « bouil-à baisse » pour les fêtes de Notre-Dame"
+          }
+        },
+        {
+          "id": "45316d35-8087-5de1-b9f1-e11b7dc2fcaf",
+          "sequence": 3,
+          "title": "Reboul's 1900 recipe fixes the ten-minute boil and the oil",
+          "label": "The method is written down",
+          "dateLabel": "1900",
+          "yearApprox": 1900,
+          "placeName": "Marseille",
+          "lat": 43.2965,
+          "lng": 5.3698,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "faites partir le liquide en ébullition à feu très vif",
+          "authors": null,
+          "scopeNote": "Reboul's La cuisinière Provençale is the earliest full recipe the research found: it names the fish, splits them by firmness, times the boil, and explains why the oil is in the pot. The capture is an optical-character reading of the 1900 printing.",
+          "regions": [],
+          "dish": {
+            "slug": "bouillabaisse",
+            "canonicalName": "bouillabaisse"
+          },
+          "source": {
+            "id": "044c0835-1126-5e4d-b989-46760e757d7a",
+            "title": "La cuisinière Provençale, 3e éd. (1900), recipes 40–44",
+            "url": "https://archive.org/stream/CuisiniereProvencaleReboul1900",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "La cuisinière Provençale, 3e éd. (1900), recipes 40–44"
+          }
+        },
+        {
+          "id": "be3ec871-77df-55b6-b320-4398e5ea4d1d",
+          "sequence": 4,
+          "title": "A fishing tavern opens at the last village of fishermen on the calanque road",
+          "label": "The Goudes opens by the water",
+          "dateLabel": "1920",
+          "yearApprox": 1920,
+          "placeName": "Marseille",
+          "lat": 43.2965,
+          "lng": 5.3698,
+          "confidence": "likely",
+          "evidenceKind": "reported_account",
+          "locator": "Le restaurant a ouvert en 1920 ; la famille l’a repris en 2000.",
+          "authors": null,
+          "scopeNote": "The Goudes was the last fishing village of Marseille, at the entrance to the calanques, and the tavern opened there in 1920. Its own account of why the bouillabaisse must be ordered a day ahead is a practical one: the rock fish are landed the same morning, and the pot needs the fish it will actually cook.",
+          "regions": [],
+          "dish": {
+            "slug": "bouillabaisse",
+            "canonicalName": "bouillabaisse"
+          },
+          "source": {
+            "id": "fbb6c454-f260-590c-9954-0263cf661e35",
+            "title": "L'Esplaï du Grand Bar des Goudes",
+            "url": "https://www.grandbardesgoudes.com/",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "L'Esplaï du Grand Bar des Goudes"
+          }
+        },
+        {
+          "id": "c15c6ddc-df95-5220-b835-aa7292dd06bf",
+          "sequence": 5,
+          "title": "A 1967 broadcast takes the bouillabaisse out of the port and into the national imagination",
+          "label": "The dish on television",
+          "dateLabel": "1967",
+          "yearApprox": 1967,
+          "placeName": "Marseille",
+          "lat": 43.2965,
+          "lng": 5.3698,
+          "confidence": "likely",
+          "evidenceKind": "primary_record",
+          "locator": "1967",
+          "authors": null,
+          "scopeNote": "The INA archive holds a 1967 television broadcast on the bouillabaisse. Its significance is chronological rather than culinary: it marks the point at which a fisherfolk's pot had become something a national audience was shown.",
+          "regions": [],
+          "dish": {
+            "slug": "bouillabaisse",
+            "canonicalName": "bouillabaisse"
+          },
+          "source": {
+            "id": "bb8663b6-3bb0-59b2-85fa-9bf4b9e7d5dd",
+            "title": "La bouillabaisse, l’émission de télévision — 1967",
+            "url": "https://www.ina.fr/ina-eclaire-actu/video/caf9405560201/bouillabaisse",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "La bouillabaisse, l’émission de télévision — 1967"
+          }
+        },
+        {
+          "id": "d9eded5e-deb6-5317-bb59-3838635257ec",
+          "sequence": 6,
+          "title": "Seventeen restaurateurs fix the dish in a contract they keep",
+          "label": "The charter is signed",
+          "dateLabel": "1980",
+          "yearApprox": 1980,
+          "placeName": "Marseille",
+          "lat": 43.2965,
+          "lng": 5.3698,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "Dès sa mise en œuvre, elle est signée par **17** restaurateurs de Marseille, Cassis et Martigues",
+          "authors": null,
+          "scopeNote": "The charter was signed by seventeen restaurateurs from Marseille, Cassis and Martigues, and its signatories treat it as binding: it commits them to serve a dish matching the tradition, and it is the instrument against which a restaurant claiming to make a bouillabaisse is judged. The year is disputed — one account dates it to 1979, five to 1980 — and the disagreement is itself recorded rather than resolved.",
+          "regions": [],
+          "dish": {
+            "slug": "bouillabaisse",
+            "canonicalName": "bouillabaisse"
+          },
+          "source": {
+            "id": "49a78188-17ad-53d2-aa4e-e6127ea074e1",
+            "title": "Marseille. Pourquoi la vraie bouillabaisse est si chère",
+            "url": "https://actu.fr/provence-alpes-cote-d-azur/marseille_13055/marseille-pourquoi-la-vraie-bouillabaisse-est-si-chere_58940360.html",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "Marseille. Pourquoi la vraie bouillabaisse est si chère"
+          }
+        },
+        {
+          "id": "772e5058-92dc-52f2-a493-7c388d423a32",
+          "sequence": 7,
+          "title": "The Goudes takes the world championship after the French title of 2025",
+          "label": "A world title on the Corniche",
+          "dateLabel": "2026",
+          "yearApprox": 2026,
+          "placeName": "Marseille",
+          "lat": 43.2965,
+          "lng": 5.3698,
+          "confidence": "documented",
+          "evidenceKind": "reported_account",
+          "locator": "En décembre 2025, le chef Benjamin Mathieu remporte le Championnat de France de la Bouillabaisse à Sausset-les-Pins. Le titre mondial suit en 2026.",
+          "authors": null,
+          "scopeNote": "Benjamin Mathieu of the Goudes won the French championship in December 2025 at Sausset-les-Pins, and the world title followed in 2026. The championship is the dish's modern competitive form: a fixed recipe judged against other versions of it, which is a different order of thing from the charter, which fixes the dish instead of ranking the cooks.",
+          "regions": [],
+          "dish": {
+            "slug": "bouillabaisse",
+            "canonicalName": "bouillabaisse"
+          },
+          "source": {
+            "id": "fbb6c454-f260-590c-9954-0263cf661e35",
+            "title": "L'Esplaï du Grand Bar des Goudes",
+            "url": "https://www.grandbardesgoudes.com/",
+            "sourceType": "web",
+            "reliability": null,
+            "citationText": "L'Esplaï du Grand Bar des Goudes"
+          }
+        }
+      ]
     },
     "chili-condiment": {
       "lineage": {
@@ -3090,106 +3844,6 @@
                 "kind": "resembles",
                 "label": "Resembles",
                 "reason": "Indonesian chicken soup with sambal and lime. Sambal is the chili condiment backbone of Indonesian cuisine; soto-ayam is one of many dishes built around it."
-              }
-            }
-          ]
-        }
-      ],
-      "claims": []
-    },
-    "fermented-batter": {
-      "lineage": {
-        "id": "5184049b-d160-4528-b2b9-b8a848cad610",
-        "slug": "fermented-batter",
-        "name": "Fermented Batter and Sour Grain",
-        "shortDescription": "Grain or legume batter transformed by natural fermentation, then cooked on a griddle, pan, or steamer — a global family from Ethiopian injera to South Indian dosa.",
-        "conceptSummary": "Grain or legume batter, naturally fermented, then cooked thin on a hot surface.",
-        "originSummary": "Fermented batter cooking is documented in Ethiopia (teff) and South India (rice-lentil) at least 2000 years ago, almost certainly independently. Sourdough pancake traditions in Eastern Europe and Russia are part of the same logic but with wheat flour.",
-        "originRegions": [
-          "Ethiopian Highlands",
-          "South India",
-          "Eastern Europe"
-        ],
-        "relatedRegions": [
-          "India",
-          "Sri Lanka",
-          "Russia",
-          "Ukraine",
-          "Ethiopia",
-          "Eritrea"
-        ],
-        "historicalForces": [
-          "parallel_evolution",
-          "religious_exchange",
-          "cultural_exchange"
-        ],
-        "primaryTechnique": "fermented-batter-cooking",
-        "techniques": [
-          "long fermentation",
-          "griddle cooking",
-          "steaming (for idli)",
-          "thin pouring"
-        ],
-        "baseIngredients": [
-          "teff flour",
-          "rice flour",
-          "lentil flour",
-          "wheat flour",
-          "sourdough starter",
-          "salt",
-          "water"
-        ],
-        "courseGroups": [
-          "main-course",
-          "side",
-          "bread"
-        ],
-        "relatedFamilies": [
-          "pancake",
-          "bread"
-        ],
-        "representativeDishes": [
-          "Injera",
-          "Dosa",
-          "Idli",
-          "Appam",
-          "Sourdough Pancakes",
-          "Blini",
-          "Dhokla",
-          "Pesarattu"
-        ],
-        "confidenceLevel": "documented",
-        "uncertaintyNote": "Injera (teff), dosa (rice-lentil), and Russian blini (wheat) are parallel inventions — the same logic, three different continents, three different grains. They form a lineage because the shared technique is the spine, not the grain or the geography.",
-        "culturalPracticeNote": "In Ethiopia and Eritrea, injera is the plate: stews and salads are served on top, and you eat by tearing off pieces of injera with your right hand. South Indian dosa is often eaten with coconut chutney and sambar; idli with sambar and a variety of chutneys.",
-        "sourceNotes": "Wikipedia: Injera, Dosa, Idli, Blini; Michael Batterson, Ethiopian Cookbook (2020); K. T. Achaya, A Historical Dictionary of Indian Food (1998).",
-        "displayOrder": 130,
-        "dishCount": 1,
-        "relationCount": 1
-      },
-      "longDescription": "Fermented batters appear across most grain cuisines: Ethiopian injera (teff), South Indian dosa and idli (rice and lentil), appam (rice and coconut), sourdough pancakes, Russian blini. The shared logic is grain + water + wild fermentation + heat. These batters are leavened by the fermentation rather than by commercial yeast.",
-      "groupedDishes": [
-        {
-          "title": "Anchor forms",
-          "note": "The clearest historical anchors in this lineage.",
-          "dishes": [
-            {
-              "id": "e99a0869-8c06-5999-b676-fe160a0babda",
-              "slug": "dosa",
-              "canonicalName": "Dosa",
-              "shortDescription": "A thin, crispy South Indian crepe made from a fermented batter of rice and urad dal, served with coconut chutney and sambar. Sambar is closely related to the rasam and other lentil-stew traditions of the Deccan.",
-              "originName": "India",
-              "role": "ancestor",
-              "explanation": "South Indian dosa: fermented rice and lentil batter cooked thin on a griddle. A canonical example of the fermented-batter lineage. Often served with coconut chutney and sambar.",
-              "changedElements": [
-                "serving_context",
-                "shape"
-              ],
-              "confidenceLevel": "documented",
-              "sortOrder": 10,
-              "relation": {
-                "kind": "influenced",
-                "label": "Influenced",
-                "reason": "South Indian dosa: fermented rice and lentil batter cooked thin on a griddle. A canonical example of the fermented-batter lineage. Often served with coconut chutney and sambar."
               }
             }
           ]
@@ -3323,6 +3977,447 @@
         }
       ],
       "claims": []
+    },
+    "fried-rice-spread": {
+      "lineage": {
+        "id": "41b6f643-2d7e-4af3-8ab1-dffdfa8d79fc",
+        "slug": "fried-rice-spread",
+        "name": "Fried rice abroad",
+        "shortDescription": "Cooked rice put in a hot pan with egg and aromatics, then re-seasoned wherever it is made.",
+        "conceptSummary": "The idea is small: a grain of rice already cooked, a pan, hot fat and something to give it savour. Egg, pork, cured pork, spring onion, garlic and soy sauce come and go in the record.\n\nWhat changes is the pantry behind the method. Each place keeps the pan and rebuilds the plate, and the dish is printed under a different name: two regional names in 1911, one in 1973.",
+        "originSummary": "Where the idea starts is not established. No source read here gives a first place, a first date or a first cook for fried rice.\n\nThe 1911 American cookbook is the earliest record here that carries the name, and it already prints the dish as two regional styles, which is a record of a dish abroad and divided rather than of its beginning.",
+        "originRegions": [],
+        "relatedRegions": [
+          "China",
+          "Philippines",
+          "Indonesia",
+          "Malaysia",
+          "Singapore",
+          "Myanmar",
+          "Thailand",
+          "Hong Kong",
+          "Vietnam",
+          "Japan",
+          "United States"
+        ],
+        "historicalForces": [
+          "cultural_exchange",
+          "diaspora",
+          "local_adaptation",
+          "trade_route"
+        ],
+        "primaryTechnique": "stir-frying",
+        "techniques": [
+          "stir-frying",
+          "pan-frying"
+        ],
+        "baseIngredients": [
+          "rice",
+          "egg",
+          "onion",
+          "shallot",
+          "garlic",
+          "pork",
+          "chicken",
+          "oil or ghee",
+          "soy sauce"
+        ],
+        "courseGroups": [
+          "main-course",
+          "street-snack",
+          "breakfast",
+          "side-dish"
+        ],
+        "relatedFamilies": [
+          "rice-dish",
+          "fried-rice",
+          "noodle-dish",
+          "noodle-soup"
+        ],
+        "representativeDishes": [
+          "fried-rice",
+          "nasi-goreng",
+          "javanese-fried-rice",
+          "american-fried-rice",
+          "yin-yang-fried-rice",
+          "burmese-fried-rice",
+          "java-rice",
+          "chow-mein"
+        ],
+        "confidenceLevel": "likely",
+        "uncertaintyNote": "The starting point is unknown and no source read names it. No source read documents fried rice in Korea, and no source read documents nasi goreng, Javanese fried rice, khao phat amerikan, yin yang fried rice, Burmese fried rice or Java rice as a dish.",
+        "culturalPracticeNote": "The method suits a household or a stall, because the rice is cooked before it is fried. It appears in a home kitchen, in a cookbook's index, and as a main course in a set of banquet menus.",
+        "sourceNotes": null,
+        "displayOrder": 150,
+        "dishCount": 8,
+        "relationCount": 8
+      },
+      "longDescription": "The idea is small: a grain of rice already cooked, a pan, hot fat and something to give it savour. Egg, pork, cured pork, spring onion, garlic and soy sauce come and go in the record.\n\nWhat changes is the pantry behind the method. Each place keeps the pan and rebuilds the plate, and the dish is printed under a different name: two regional names in 1911, one in 1973.\n\nWhere the idea starts is not established. No source read here gives a first place, a first date or a first cook for fried rice.\n\nThe 1911 American cookbook is the earliest record here that carries the name, and it already prints the dish as two regional styles, which is a record of a dish abroad and divided rather than of its beginning.",
+      "groupedDishes": [
+        {
+          "title": "Cousins & parallel forms",
+          "note": "Same logic, possibly separate origin. The \"similar shape, unclear historical link\" cluster.",
+          "dishes": [
+            {
+              "id": "db5e7007-3a9c-40a3-bb46-6923ebe3038c",
+              "slug": "fried-rice",
+              "canonicalName": "fried rice",
+              "shortDescription": "A Chinese rice dish made by stir-frying cooked rice in a wok or frying pan, usually with eggs, vegetables, seafood, or meat. It developed during the Sui dynasty and spread through Chinese migration.",
+              "originName": "China",
+              "role": "cousin",
+              "explanation": "The plain form: cooked rice fried with egg and aromatics, printed in 1911 under two regional names, Chinese Style and Canton Style.",
+              "changedElements": [
+                "ingredient"
+              ],
+              "confidenceLevel": "possible",
+              "sortOrder": 10,
+              "relation": {
+                "kind": "resembles",
+                "label": "Resembles",
+                "reason": "The plain form: cooked rice fried with egg and aromatics, printed in 1911 under two regional names, Chinese Style and Canton Style."
+              }
+            },
+            {
+              "id": "9f592080-5ac2-4faf-9f92-449371d436c2",
+              "slug": "nasi-goreng",
+              "canonicalName": "Nasi Goreng",
+              "shortDescription": "Fried rice with garlic, shallot and chilli, tossed in a wok or frying pan and served with egg, prawns or chicken. ",
+              "originName": "Indonesia",
+              "role": "cousin",
+              "explanation": "Rice fried in a hot pan with egg and aromatics, as in the recorded Chinese recipes; a Javanese manuscript names a fried rice, and no source read links the two.",
+              "changedElements": [
+                "ingredient"
+              ],
+              "confidenceLevel": "possible",
+              "sortOrder": 8,
+              "relation": {
+                "kind": "resembles",
+                "label": "Resembles",
+                "reason": "Rice fried in a hot pan with egg and aromatics, as in the recorded Chinese recipes; a Javanese manuscript names a fried rice, and no source read links the two."
+              }
+            },
+            {
+              "id": "df1bb0c6-0742-41de-96c1-2003a371a99b",
+              "slug": "american-fried-rice",
+              "canonicalName": "khao phat amerikan",
+              "shortDescription": "A Thai fried rice dish with fried chicken, ham, sausages, raisins, and ketchup; pineapple and croutons are optional.",
+              "originName": "Thailand",
+              "role": "technique_relative",
+              "explanation": "Fried rice printed in English in the United States, using the same pan method. The Thai name comes from the live record, not from a source here.",
+              "changedElements": [
+                "ingredient"
+              ],
+              "confidenceLevel": "possible",
+              "sortOrder": 7,
+              "relation": {
+                "kind": "resembles",
+                "label": "Resembles",
+                "reason": "Fried rice printed in English in the United States, using the same pan method. The Thai name comes from the live record, not from a source here."
+              }
+            },
+            {
+              "id": "b6cad492-364d-4ea3-823d-17cac6702377",
+              "slug": "javanese-fried-rice",
+              "canonicalName": "Javanese fried rice",
+              "shortDescription": "A Javanese-style fried rice from Java, Indonesia, seasoned with sambal ulek for a spicy taste. It is especially popular in Java.",
+              "originName": "Indonesia",
+              "role": "technique_relative",
+              "explanation": "Rice fried in a pan in Java. No source read here documents this form, so its seasoning is not described.",
+              "changedElements": [
+                "ingredient"
+              ],
+              "confidenceLevel": "possible",
+              "sortOrder": 6,
+              "relation": {
+                "kind": "resembles",
+                "label": "Resembles",
+                "reason": "Rice fried in a pan in Java. No source read here documents this form, so its seasoning is not described."
+              }
+            },
+            {
+              "id": "6c0d8b87-7d1d-4611-8acc-6bfae27ec727",
+              "slug": "yin-yang-fried-rice",
+              "canonicalName": "yin yang fried rice",
+              "shortDescription": "A Hong Kong rice dish combining béchamel and tomato sauces, named for the pairing of mandarin ducks and often served at wedding dinners.",
+              "originName": "China",
+              "role": "technique_relative",
+              "explanation": "Rice fried in a pan in Chinese cooking. No source read here documents the two-tone form, so its presentation is not described.",
+              "changedElements": [
+                "ingredient"
+              ],
+              "confidenceLevel": "possible",
+              "sortOrder": 5,
+              "relation": {
+                "kind": "resembles",
+                "label": "Resembles",
+                "reason": "Rice fried in a pan in Chinese cooking. No source read here documents the two-tone form, so its presentation is not described."
+              }
+            },
+            {
+              "id": "762745e3-52b3-41f3-a05a-2350166ab440",
+              "slug": "burmese-fried-rice",
+              "canonicalName": "Burmese fried rice",
+              "shortDescription": "A Myanmar fried rice made with paw hsan hmwe, a fragrant short-grain rice, and commonly boiled peas, onions, garlic, and dark soy sauce. It is a breakfast dish, sometimes topped with a fried egg.",
+              "originName": "Myanmar",
+              "role": "technique_relative",
+              "explanation": "Rice fried in a pan, with a seasoning of its own. No source read here documents the Burmese form, so its ingredients are not described.",
+              "changedElements": [
+                "ingredient"
+              ],
+              "confidenceLevel": "possible",
+              "sortOrder": 4,
+              "relation": {
+                "kind": "resembles",
+                "label": "Resembles",
+                "reason": "Rice fried in a pan, with a seasoning of its own. No source read here documents the Burmese form, so its ingredients are not described."
+              }
+            },
+            {
+              "id": "cc75f485-6dbb-4b66-9dc0-b9fce2074112",
+              "slug": "java-rice",
+              "canonicalName": "Java Rice",
+              "shortDescription": "A Filipino fried rice dish with a yellow-orange tint from turmeric or annatto. Variants include bell peppers, pimiento, paprika, and tomato ketchup; despite its name, it does not come from Java or Indonesia.",
+              "originName": "Philippines",
+              "role": "cousin",
+              "explanation": "Rice as the carrier rather than the method. The name printed for it is the Filipino one; its seasoning is not described.",
+              "changedElements": [
+                "ingredient"
+              ],
+              "confidenceLevel": "possible",
+              "sortOrder": 3,
+              "relation": {
+                "kind": "resembles",
+                "label": "Resembles",
+                "reason": "Rice as the carrier rather than the method. The name printed for it is the Filipino one; its seasoning is not described."
+              }
+            },
+            {
+              "id": "3f8131d4-2297-460d-b98f-66113cf9c054",
+              "slug": "chow-mein",
+              "canonicalName": "Chow mein",
+              "shortDescription": "Chinese wheat noodles stir-fried with vegetables and a choice of meat, seafood, or tofu, with regional versions ranging from crisp to soft noodles.",
+              "originName": "China",
+              "role": "technique_relative",
+              "explanation": "Noodles in the place of the grain, in a pan. The 1911 book lists a fried noodle course; the Korean study names stir-fried rice noodles as a standard dish.",
+              "changedElements": [
+                "grain"
+              ],
+              "confidenceLevel": "possible",
+              "sortOrder": 2,
+              "relation": {
+                "kind": "resembles",
+                "label": "Resembles",
+                "reason": "Noodles in the place of the grain, in a pan. The 1911 book lists a fried noodle course; the Korean study names stir-fried rice noodles as a standard dish."
+              }
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "09733b83-de4d-4e98-9602-1bd86e2feb1a",
+          "sequence": 1,
+          "title": "A priced dish in The Hague",
+          "label": "A classified advertisement in the Dutch capital puts nasi goreng on a priced list for dine-in guests, beside a rice table, at Elandstraat 70.",
+          "dateLabel": "17 January 1888",
+          "yearApprox": 1888,
+          "placeName": "The Hague",
+          "lat": null,
+          "lng": null,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "Art. 26",
+          "authors": "{\"Haagsche Courant\"}",
+          "scopeNote": "Read directly. The price list was read off the page image because the OCR of it is corrupt; no recipe, cook or origin is given.",
+          "regions": [],
+          "dish": {
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
+          },
+          "source": {
+            "id": "278923bb-9518-53e3-8b09-6ff50a726997",
+            "title": "Haagsche courant, 17 jan 1888, Art. 26 (classified advertisement)",
+            "url": "https://www.delpher.nl/nl/kranten/view?identifier=MMKB04:000117728:mpeg21:a0026",
+            "sourceType": "archive",
+            "reliability": "primary",
+            "citationText": "Haagsche courant, 17 jan 1888, Art. 26 (classified advertisement)"
+          }
+        },
+        {
+          "id": "2976fa4d-fed5-4b34-806b-96552faa2f73",
+          "sequence": 2,
+          "title": "Served in Batavia's Chinese quarter",
+          "label": "An advertisement offers nasi goreng with bamie and tjaptjaij from a Chinese-quarter premises, served by a Chinese cook to a mixed clientele.",
+          "dateLabel": "14 July 1888",
+          "yearApprox": 1888,
+          "placeName": "Batavia",
+          "lat": null,
+          "lng": null,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "Art. 17",
+          "authors": "{\"Bataviaasch Handelsblad\"}",
+          "scopeNote": "Read directly. Establishes a mixed Dutch-Chinese clientele and a Chinese kitchen; no recipe or inventor is named.",
+          "regions": [],
+          "dish": {
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
+          },
+          "source": {
+            "id": "d7da1bfa-d679-5d6f-a035-7527aa2f454f",
+            "title": "Bataviaasch handelsblad, 14 jul 1888, Art. 17 (advertisement)",
+            "url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd:110614193:mpeg21:a0017",
+            "sourceType": "archive",
+            "reliability": "primary",
+            "citationText": "Bataviaasch handelsblad, 14 jul 1888, Art. 17 (advertisement)"
+          }
+        },
+        {
+          "id": "2334ca39-fb67-4311-b17c-bbc86747a33c",
+          "sequence": 3,
+          "title": "An unglossed metaphor in Soerabaja",
+          "label": "A newspaper editorial uses the dish as a household metaphor, its seasoning the sambal that a novelist mixed in too sparingly.",
+          "dateLabel": "14 December 1901",
+          "yearApprox": 1901,
+          "placeName": "Soerabaja",
+          "lat": null,
+          "lng": null,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "Art. 27",
+          "authors": "{\"NV Maatschappij tot Exploitatie van Dagbladen\"}",
+          "scopeNote": "Read directly. Establishes that the term needed no explanation for its readers; no recipe, price or origin is given.",
+          "regions": [],
+          "dish": {
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
+          },
+          "source": {
+            "id": "d9567c66-e0ea-5d35-9c18-707ceab20157",
+            "title": "De Soerabaajasche Courant, 14 dec 1901 (editorial article)",
+            "url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd:010133105:mpeg21:a0027",
+            "sourceType": "archive",
+            "reliability": "primary",
+            "citationText": "De Soerabaajasche Courant, 14 dec 1901 (editorial article)"
+          }
+        },
+        {
+          "id": "5f02cfab-2382-4cd2-aae2-bd36114ce6e9",
+          "sequence": 4,
+          "title": "Number nine on a Padang menu",
+          "label": "A Dutch-style restaurant named Tjaij Ting Lau lists nasi goreng as number 9 of sixteen dishes, priced per plate beside Chinese preparations.",
+          "dateLabel": "5 and 10 October 1903",
+          "yearApprox": 1903,
+          "placeName": "Padang",
+          "lat": null,
+          "lng": null,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "advert. 65 of 5 oct 1903; advertentie 655 of 10 oct 1903",
+          "authors": "{\"Sumatra Bode & Tjaja Sumatra\"}",
+          "scopeNote": "Read directly, in two issues of the same advertisement. The OCR interleaves numbers and prices, so the tiers are read from the layout.",
+          "regions": [],
+          "dish": {
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
+          },
+          "source": {
+            "id": "38b8009b-b48e-596d-96bb-2642159a0582",
+            "title": "Sumatra-bode, 5 en 10 okt 1903 (advert. 65 / advertentie 655), advertentieblad",
+            "url": "https://www.delpher.nl/nl/kranten/view?identifier=MMKB19:000491235:mpeg21:a00017",
+            "sourceType": "archive",
+            "reliability": "primary",
+            "citationText": "Sumatra-bode, 5 en 10 okt 1903 (advert. 65 / advertentie 655), advertentieblad"
+          }
+        },
+        {
+          "id": "530443e1-e7d7-48cc-b095-6a6ef485815f",
+          "sequence": 5,
+          "title": "A word in the Indies dictionary",
+          "label": "A language handbook taught in Batavia lists nasi-goreng among the food words already in ordinary use in the Indies.",
+          "dateLabel": "1906",
+          "yearApprox": 1906,
+          "placeName": "Batavia",
+          "lat": null,
+          "lng": null,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "printed p. 66",
+          "authors": "{\"F.P.H. Prick van Wely\"}",
+          "scopeNote": "Read directly in full. Establishes the name as settled vocabulary; the derivation of the compound is not given.",
+          "regions": [],
+          "dish": {
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
+          },
+          "source": {
+            "id": "59381a20-9c9d-5abb-9ac1-f20288263c66",
+            "title": "Neerlands taal in 't verre Oosten, eene bijdrage tot de kennis en de historie van het Hollandsch in Indië",
+            "url": "https://www.dbnl.org/tekst/pric005neer01_01/",
+            "sourceType": "web",
+            "reliability": "primary",
+            "citationText": "Neerlands taal in 't verre Oosten, eene bijdrage tot de kennis en de historie van het Hollandsch in Indië"
+          }
+        },
+        {
+          "id": "b3b4e8ef-1eca-4ab3-a5cd-d31f0f6f7793",
+          "sequence": 6,
+          "title": "Defined for a Dutch readership",
+          "label": "A Dutch weekly defines the dish as fried rice with meat or young-coconut flesh, and describes it eaten at five in the morning.",
+          "dateLabel": "16 August 1924",
+          "yearApprox": 1924,
+          "placeName": "Batavia",
+          "lat": null,
+          "lng": null,
+          "confidence": "documented",
+          "evidenceKind": "primary_record",
+          "locator": "Buitenzorg section",
+          "authors": "{\"De Haagsche vrouwenkroniek\"}",
+          "scopeNote": "Read directly. A gloss for lay readers, not a recipe; it names no seasoning beyond the two accompaniments.",
+          "regions": [],
+          "dish": {
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
+          },
+          "source": {
+            "id": "92cfd0f6-5be8-5157-9fcf-ced293d2fa05",
+            "title": "De Haagsche vrouwenkroniek, jrg 11, no. 33, 16 aug 1924",
+            "url": "https://www.delpher.nl/nl/tijdschriften/view?identifier=MMKB37:252454033:00002",
+            "sourceType": "archive",
+            "reliability": "primary",
+            "citationText": "De Haagsche vrouwenkroniek, jrg 11, no. 33, 16 aug 1924"
+          }
+        },
+        {
+          "id": "939c7345-e88c-4493-b31e-182c73a58cbb",
+          "sequence": 7,
+          "title": "A recipe in an American cookbook",
+          "label": "A community cookbook prints a version for a home kitchen: rice fried with onion, garlic, meat and egg, served with fried shrimp and cucumber.",
+          "dateLabel": "1960",
+          "yearApprox": 1960,
+          "placeName": "New York",
+          "lat": null,
+          "lng": null,
+          "confidence": "likely",
+          "evidenceKind": "reference_work",
+          "locator": "pp. 38-39",
+          "authors": "{\"ed. Edna Beilenson\"}",
+          "scopeNote": "Read directly, pp. 38-39. One household's version in the United States, not a statement of the dish in Indonesia.",
+          "regions": [],
+          "dish": {
+            "slug": "nasi-goreng",
+            "canonicalName": "Nasi Goreng"
+          },
+          "source": {
+            "id": "d6cc2cf7-5cf3-5cd2-8a52-11bae2e9c11b",
+            "title": "Simple Oriental Cookery",
+            "url": "https://archive.org/details/simple-oriental-cookery-beilenson-edna",
+            "sourceType": "web",
+            "reliability": "secondary",
+            "citationText": "Simple Oriental Cookery"
+          }
+        }
+      ]
     }
   }
 }
