@@ -48,12 +48,12 @@ index 0f72948..549093f 100644
 +      #
 +      # The tests drive the REAL script against a fake `docker` on the
 +      # PATH, so nothing in this step touches the live database, the
-+      # live bucket, or a real container. They prove the five cases that
-+      # matter: a key referenced in `storage_key` is kept, a key
-+      # referenced only in the `variants` map is kept, an object younger
-+      # than the cutoff is not a candidate, an old unreferenced object IS
-+      # reported, and the default mode deletes nothing while `--delete`
-+      # deletes exactly what the report listed.
++      # live bucket, or a real container. They pin five PROPERTIES of the
++      # sweeper -- the suite is larger than this list: a key referenced in
++      # `storage_key` is kept, a key referenced only in the `variants` map
++      # is kept, an object younger than the cutoff is not a candidate, an
++      # old unreferenced object IS reported, and the default mode deletes
++      # nothing while `--delete` deletes exactly what the report listed.
 +      #
 +      # The test comes FIRST and alone, for the reason every gate's test
 +      # does: a gate that cannot fail is not a gate.
