@@ -44,6 +44,11 @@
 #     to two hours on GitHub-hosted machines (the shards run in
 #     parallel). On ONE self-hosted runner the shards run one after
 #     another, so expect ~12 hours.
+#   - It also runs by itself on the 2nd of every month (19:17 UTC): the
+#     whole world on GitHub-hosted machines, deployed if every check
+#     passes. If it fails, the previous release simply stays live. If the
+#     deploy job fails on "Wait until the server answers on SSH", use
+#     "Re-run failed jobs".
 #
 # ROLLBACK (on the server, as root)
 #   ls /srv/gustale-nearby/releases
@@ -55,6 +60,13 @@
 name: Nearby places data
 
 on:
+  # Monthly refresh: the whole world, GitHub's machines, deployed. Owner's
+  # OK on 2026-12-11. The deploy job's own checks still apply (full build
+  # only, at least MIN_WORLD_PLACES, sha256, no more than 20% fewer places
+  # than the live release, 3 GB free), so a bad month is not deployed and
+  # the previous release stays live. 19:17 UTC on the 2nd = 03:17 in Bali.
+  schedule:
+    - cron: "17 19 2 * *"
   workflow_dispatch:
     inputs:
       deploy:
@@ -358,11 +370,33 @@ jobs:
     name: Deploy to the server
     needs: build
     # Never a partial world: a test build with a few regions would leave
-    # every other city with no places at all.
-    if: inputs.deploy && needs.build.outputs.full == 'true'
+    # every other city with no places at all. A scheduled run has no
+    # inputs (regions empty = the whole world) and always deploys.
+    if: (inputs.deploy || github.event_name == 'schedule') && needs.build.outputs.full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # The same check as the CI deploy: some GitHub runners (3.41.210.x
+      # on 2026-12-11) cannot reach the server on port 22 at all. Wait up
+      # to ~3 minutes, print this runner's IP, and fail before copying
+      # anything if it never answers ("Re-run failed jobs" = new IP).
+      - name: Wait until the server answers on SSH
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_HOST }}
+        run: |
+          ip=$(curl -fsS --max-time 10 https://api.ipify.org || echo unknown)
+          echo "This runner's public IP: $ip"
+          for try in 1 2 3 4 5 6 7 8 9 10; do
+            if timeout 10 bash -c 'exec 3<>"/dev/tcp/$SSH_HOST/22"' 2>/dev/null; then
+              echo "SSH port answered on try $try."
+              exit 0
+            fi
+            echo "Try $try/10: no answer on port 22 within 10 s; waiting 10 s."
+            sleep 10
+          done
+          echo "::error::The server did not answer on SSH for about 3 minutes from this runner (public IP $ip). Nothing was copied and the live data is unchanged. Use 'Re-run failed jobs': a new runner gets a new IP."
+          exit 1
+
       - uses: actions/download-artifact@v8
         with:
           name: nearby-data
