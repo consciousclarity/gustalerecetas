@@ -378,6 +378,23 @@ body[data-domain="recipes"] .recipe-page__kind {
   color: var(--accent);
 }
 
+/* ── The kitchen line (style v3, D7) ──────────────────────────────
+   "Developed from N sources · not yet cooked by Gustale, needs review".
+   Plain and visible, not alarming: it states where the recipe stands. */
+body[data-domain="recipes"] .recipe-page__kitchen {
+  margin: 10px 0 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  line-height: 1.5;
+}
+body[data-domain="recipes"] .recipe-page__kitchen--not-cooked {
+  color: #8a6d1f;
+}
+body[data-domain="recipes"] .recipe-page__kitchen--cooked {
+  color: #2f6b3a;
+}
+
 /* ── The facts row ─────────────────────────────────────────────── */
 body[data-domain="recipes"] .recipe-page__facts {
   display: flex;

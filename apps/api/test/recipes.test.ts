@@ -309,6 +309,12 @@ describe("GET /api/recipes/:slug — one recipe", () => {
     expect(body.confidence).not.toBeNull();
     expect(body.confidence.level).toBe("medium");
     expect(body.confidence.conditionsMet).toHaveProperty("2");
+    // Style v3, D7: no person has recorded cooking it, so the page must
+    // say "not yet cooked by Gustale, needs review".
+    expect(body.kitchenTested).toEqual({
+      status: "not_cooked",
+      cookedOn: null,
+    });
   });
 
   it("404s for the DRAFT recipe -- it does not exist to a reader", async () => {

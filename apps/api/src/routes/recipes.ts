@@ -55,6 +55,7 @@ import { sql } from "drizzle-orm";
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import { httpError } from "../errors.js";
+import { readKitchenTested } from "../lib/recipes/kitchenTested.js";
 
 // ── The query schemas ────────────────────────────────────────────────────
 
@@ -464,6 +465,24 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
 
     const confidenceRow = confidenceRows[0] ?? null;
 
+    // Whether a PERSON has cooked this exact recipe (recipe style v3,
+    // decision D7, 2026-12-16). Gustale builds its recipes from several
+    // sources, so a recipe is published before anyone has cooked it, and
+    // the page says so: "not yet cooked by Gustale, needs review".
+    //
+    // It lives in `recipes.recipe_layout` (0065), which the published
+    // view predates, so it is read from the table, for a recipe the
+    // view has just shown to be published. A missing layout, a missing
+    // status or anything unexpected reads as NOT cooked: the label may
+    // only ever err towards "needs review".
+    const kitchenRows = (await db.execute(sql`
+      SELECT recipe_layout -> 'kitchen_tested' AS kitchen_tested
+        FROM public.recipes
+       WHERE id = ${recipe.id}
+       LIMIT 1
+    `)) as unknown as { kitchen_tested: unknown }[];
+    const kitchenTested = readKitchenTested(kitchenRows[0]?.kitchen_tested);
+
     // The SENTENCES, in order. The original-language sentence is the
     // one with `is_original = true`; a translation points at its
     // source (ADR-007-A1 §4.3).
@@ -536,6 +555,9 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
           position: i.position,
         })),
       },
+      // Cooked by a person, or not yet (style v3, D7). Never null: the
+      // default is "not_cooked".
+      kitchenTested,
       // The confidence, in full. `null` when it has never been computed
       // — and the page shows that, rather than a made-up "low".
       confidence: confidenceRow

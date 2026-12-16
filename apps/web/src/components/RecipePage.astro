@@ -40,6 +40,7 @@ import "../styles/recipe-hub.css";
 import type {
   RecipeConfidence,
   RecipeIngredient,
+  RecipeKitchenTested,
   RecipeSentence,
 } from "../lib/recipes";
 export interface RecipePageProps {
@@ -58,6 +59,8 @@ export interface RecipePageProps {
   sentences: RecipeSentence[];
   ingredients: RecipeIngredient[];
   confidence: RecipeConfidence | null;
+  /** Cooked by a person, or not yet. A missing value reads as not yet. */
+  kitchenTested?: RecipeKitchenTested;
 }
 
 // The props, destructured.
@@ -79,7 +82,24 @@ const {
   sentences,
   ingredients,
   confidence,
+  kitchenTested,
 } = Astro.props;
+
+// THE KITCHEN LINE (recipe style v3, decision D7, 2026-12-16).
+// A Gustale recipe is decided from several sources, so it is published
+// before anyone has cooked it, and the page says so in plain words. It
+// only changes when a person who cooked this exact recipe has recorded
+// it. Anything missing reads as "not yet": the line may only err
+// towards "needs review".
+const isCooked =
+  kitchenTested?.status === "cooked" && Boolean(kitchenTested.cookedOn);
+const sourceCountText =
+  confidence && confidence.sourceCount > 0
+    ? `Developed from ${confidence.sourceCount} source${confidence.sourceCount === 1 ? "" : "s"} · `
+    : "";
+const kitchenLine = isCooked
+  ? `${sourceCountText}cooked and checked by Gustale on ${kitchenTested?.cookedOn}`
+  : `${sourceCountText}not yet cooked by Gustale, needs review`;
 
 // The hub for the dish — same origin, so a relative path.
 const hubHref = `/dishes/${dish.slug}`;
@@ -255,6 +275,12 @@ const totalMinutes =
           <span class="recipe-page__kind">{contentType}</span>
         )}
         <span>A recipe for {dish.name}.</span>
+      </p>
+      <p
+        class={`recipe-page__kitchen recipe-page__kitchen--${isCooked ? "cooked" : "not-cooked"}`}
+        data-kitchen-tested={isCooked ? "cooked" : "not_cooked"}
+      >
+        {kitchenLine}
       </p>
     </header>
 

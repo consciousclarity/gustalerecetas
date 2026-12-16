@@ -175,6 +175,17 @@ export interface RecipeConfidence {
   overrideLevel: RecipeConfidenceLevel | null;
 }
 
+/**
+ * Whether a PERSON has cooked this exact recipe (recipe style v3, D7).
+ * Gustale builds its recipes from several sources and publishes them
+ * before anyone has cooked them; the page says so until someone has.
+ */
+export interface RecipeKitchenTested {
+  status: "cooked" | "not_cooked";
+  /** The day it was cooked, when it was. The cook's name is not sent. */
+  cookedOn: string | null;
+}
+
 /** ONE recipe, with its sentences, its ingredients and its confidence. */
 export interface RecipeDetailResponse {
   recipe: RecipeSummary & {
@@ -183,6 +194,8 @@ export interface RecipeDetailResponse {
   };
   /** `null` when it has never been computed — NOT "low". */
   confidence: RecipeConfidence | null;
+  /** Never null: the API's default is "not_cooked". */
+  kitchenTested: RecipeKitchenTested;
 }
 
 /** The kill switch, read-only. */
