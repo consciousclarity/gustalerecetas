@@ -42,11 +42,7 @@
       "description": "The dish's own language; its locale is written first"
     },
     "difficulty": {
-      "enum": [
-        "simple",
-        "moderate",
-        "demanding"
-      ],
+      "enum": ["simple", "moderate", "demanding"],
       "description": "Technique only. Never sourcing."
     },
     "yield": {
@@ -54,14 +50,10 @@
       "additionalProperties": false,
       "anyOf": [
         {
-          "required": [
-            "servings"
-          ]
+          "required": ["servings"]
         },
         {
-          "required": [
-            "pieces"
-          ]
+          "required": ["pieces"]
         }
       ],
       "properties": {
@@ -82,10 +74,7 @@
     "times": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "active_min",
-        "total_min"
-      ],
+      "required": ["active_min", "total_min"],
       "properties": {
         "active_min": {
           "type": "integer",
@@ -110,11 +99,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "key",
-          "minutes",
-          "mode"
-        ],
+        "required": ["key", "minutes", "mode"],
         "properties": {
           "key": {
             "$ref": "#/$defs/key"
@@ -124,10 +109,7 @@
             "minimum": 1
           },
           "mode": {
-            "enum": [
-              "active",
-              "waiting"
-            ]
+            "enum": ["active", "waiting"]
           }
         }
       }
@@ -139,9 +121,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "key"
-        ],
+        "required": ["key"],
         "properties": {
           "key": {
             "$ref": "#/$defs/key"
@@ -173,9 +153,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "key"
-        ],
+        "required": ["key"],
         "properties": {
           "key": {
             "$ref": "#/$defs/key"
@@ -201,10 +179,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "key",
-          "source_ids"
-        ],
+        "required": ["key", "source_ids"],
         "properties": {
           "key": {
             "$ref": "#/$defs/key"
@@ -224,11 +199,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "key",
-          "kind",
-          "source_ids"
-        ],
+        "required": ["key", "kind", "source_ids"],
         "properties": {
           "key": {
             "$ref": "#/$defs/key"
@@ -254,9 +225,7 @@
     "storage": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "source_ids"
-      ],
+      "required": ["source_ids"],
       "description": "Present only when a source covers storage, reheating or freezing",
       "properties": {
         "source_ids": {
@@ -309,10 +278,7 @@
             "format": "date"
           },
           "role": {
-            "enum": [
-              "qualified",
-              "reference"
-            ],
+            "enum": ["qualified", "reference"],
             "description": "qualified: a recipe source the method is decided from (cookbook, culinary institution, test kitchen, named cook, established recipe site). reference: food-safety authorities, food-science texts and the like, cited for a single fact."
           },
           "independent": {
@@ -334,14 +300,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "key",
-          "topic",
-          "choice",
-          "basis",
-          "source_ids",
-          "reason"
-        ],
+        "required": ["key", "topic", "choice", "basis", "source_ids", "reason"],
         "properties": {
           "key": {
             "$ref": "#/$defs/key"
@@ -401,10 +360,7 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "text",
-                "source_ids"
-              ],
+              "required": ["text", "source_ids"],
               "properties": {
                 "text": {
                   "type": "string",
@@ -428,16 +384,11 @@
     "kitchen_tested": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "status"
-      ],
+      "required": ["status"],
       "description": "Whether a person has cooked this exact recipe. The writer always sets not_cooked; only a person changes it.",
       "properties": {
         "status": {
-          "enum": [
-            "not_cooked",
-            "cooked"
-          ]
+          "enum": ["not_cooked", "cooked"]
         },
         "cooked_by": {
           "type": "string",
@@ -459,40 +410,25 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "key",
-          "role",
-          "kind",
-          "reuse_atlas_image",
-          "prompt"
-        ],
+        "required": ["key", "role", "kind", "reuse_atlas_image", "prompt"],
         "properties": {
           "key": {
             "$ref": "#/$defs/key"
           },
           "role": {
-            "enum": [
-              "hero",
-              "step"
-            ]
+            "enum": ["hero", "step"]
           },
           "step": {
             "$ref": "#/$defs/key"
           },
           "kind": {
-            "enum": [
-              "photo",
-              "diagram"
-            ]
+            "enum": ["photo", "diagram"]
           },
           "reuse_atlas_image": {
             "type": "boolean"
           },
           "prompt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Null only when reuse_atlas_image is true"
           }
         }
@@ -511,18 +447,10 @@
     "agent": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "confidence",
-        "gaps",
-        "disputes"
-      ],
+      "required": ["confidence", "gaps", "disputes"],
       "properties": {
         "confidence": {
-          "enum": [
-            "HIGH",
-            "MEDIUM",
-            "LOW"
-          ]
+          "enum": ["HIGH", "MEDIUM", "LOW"]
         },
         "gaps": {
           "type": "array",
@@ -612,17 +540,11 @@
           "$ref": "#/$defs/key"
         },
         "ingredient_id": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "Atlas ingredients id. Null only if not in the Atlas yet; list it in agent.gaps."
         },
         "quantity": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": ["number", "null"],
           "exclusiveMinimum": 0,
           "description": "Decimal, metric. Null only with quantity_text in every locale."
         },
@@ -648,10 +570,7 @@
           "description": "Defines the dish (sourcing brief: no approximate substitute rescues it)"
         },
         "cost_weight": {
-          "enum": [
-            "minor",
-            "major"
-          ]
+          "enum": ["minor", "major"]
         },
         "accepted_forms": {
           "oneOf": [
@@ -677,12 +596,7 @@
     "substitute": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "key",
-        "for",
-        "suitability",
-        "source_ids"
-      ],
+      "required": ["key", "for", "suitability", "source_ids"],
       "properties": {
         "key": {
           "$ref": "#/$defs/key"
@@ -692,10 +606,7 @@
           "description": "An ingredient key, or a section key when it replaces a whole component"
         },
         "substitute_ingredient_id": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": ["string", "null"]
         },
         "substitute_form": {
           "oneOf": [
@@ -708,11 +619,7 @@
           ]
         },
         "suitability": {
-          "enum": [
-            "suitable",
-            "approximate",
-            "not_suitable"
-          ]
+          "enum": ["suitable", "approximate", "not_suitable"]
         },
         "source_ids": {
           "$ref": "#/$defs/ids"
@@ -722,13 +629,7 @@
     "step": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "key",
-        "section",
-        "key_moment",
-        "cue_missing",
-        "source_ids"
-      ],
+      "required": ["key", "section", "key_moment", "cue_missing", "source_ids"],
       "properties": {
         "key": {
           "$ref": "#/$defs/key"
@@ -817,9 +718,7 @@
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "name"
-            ],
+            "required": ["name"],
             "properties": {
               "name": {
                 "type": "string",
@@ -841,10 +740,7 @@
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "name",
-              "note"
-            ],
+            "required": ["name", "note"],
             "properties": {
               "name": {
                 "type": "string",
@@ -865,20 +761,14 @@
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "text",
-              "cue"
-            ],
+            "required": ["text", "cue"],
             "properties": {
               "text": {
                 "type": "string",
                 "minLength": 1
               },
               "cue": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "description": "Exact substring of text; rendered bold"
               },
               "failure": {
@@ -899,10 +789,7 @@
         "evidence": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "sources",
-            "note"
-          ],
+          "required": ["sources", "note"],
           "properties": {
             "sources": {
               "$ref": "#/$defs/textMap",
@@ -919,9 +806,7 @@
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "alt"
-            ],
+            "required": ["alt"],
             "properties": {
               "alt": {
                 "type": "string",
