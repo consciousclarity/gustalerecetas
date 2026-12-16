@@ -1,0 +1,262 @@
+# ── pizza-margherita ───────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. The live dish row
+# already carries its three journey beats, its flatbread lineage and its
+# techniques; this file adds the practice and touches no other section,
+# so applying it writes rows into `dish_practice_notes` and nowhere else.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/pizza-margherita-captures/ and were checked
+# against those captures before this file was written.
+#
+# What the notes do NOT do. The live record already says the tricolour
+# topping is linked to Queen Margherita's 1889 visit and that this is a
+# popular origin story; no note here repeats it. The origin question is
+# left where the live record left it.
+#
+# One thing the sources could have carried and the notes leave out, on
+# purpose: the 1889 letter to Queen Margherita itself. It was not fetched
+# from the Archivio di Stato di Napoli -- only reproductions of it
+# appear in secondary writing -- so no note rests on it. The by-weight
+# Roman sale comes from the Associazione Pizza Romana's own
+# specification, and the capture of that specification is the evidence.
+#
+# The sources are declared once here. A claim may cite only a source this
+# file declares.
+
+format_version: 1
+bundle_key: pizza-margherita.depth
+dish:
+  slug: pizza-margherita
+  name: Pizza Margherita
+
+sources:
+  - key: avpn-international-regulations
+    id: fbc0cba7-1c17-5dd6-8eed-5b5586fc319c
+    source_type: web
+    title: "AVPN International Regulations — Regulations for obtaining use of the collective trade mark Verace Pizza Napoletana (Il Disciplinare)"
+    url: "https://www.pizzanapoletana.org/public/pdf/Disciplinare-2024-ENG.pdf"
+    year: 2024
+    language: en
+    citation_text: "AVPN International Regulations (Il Disciplinare), Associazione Verace Pizza Napoletana"
+    source_class: S3
+  - key: britannica-pizza
+    id: bbc8eb47-f8c2-5ecb-a7c5-0180a772e9ee
+    source_type: web
+    title: "Pizza — Encyclopaedia Britannica"
+    url: "https://www.britannica.com/topic/pizza"
+    language: en
+    citation_text: "Pizza, Encyclopaedia Britannica"
+    source_class: S4
+  - key: smithsonian-naples-pizza-culture
+    id: 916dfe86-e58b-5e3a-8d34-247ec2879c7c
+    source_type: web
+    title: "Inside Naples' World-Famous Pizza Culture — Smithsonian Magazine"
+    url: "https://www.smithsonianmag.com/travel/naples-pizza-original-fast-food-180976992/"
+    year: 2021
+    language: en
+    citation_text: "Inside Naples' World-Famous Pizza Culture, Smithsonian Magazine"
+    source_class: S5
+  - key: unesco-art-of-neapolitan-pizzaiuolo
+    id: 9e33d3fd-4772-5547-ba6a-55bef9f1da64
+    source_type: web
+    title: "Art of Neapolitan 'Pizzaiuolo' — UNESCO Intangible Cultural Heritage"
+    url: "https://ich.unesco.org/en/RL/art-of-neapolitan-pizzaiuolo-00722"
+    year: 2017
+    language: en
+    citation_text: "Art of Neapolitan 'Pizzaiuolo', Representative List of the Intangible Cultural Heritage of Humanity, UNESCO"
+    source_class: S3
+  - key: associazione-pizza-romana-disciplinare
+    id: dd1a82b8-d18d-50c5-8065-672493f838fb
+    source_type: web
+    title: "Il disciplinare — Associazione Pizza Romana"
+    url: "https://associazionepizzaromana.com/disciplinare/"
+    year: 2023
+    language: it
+    citation_text: "Il disciplinare, Associazione Pizza Romana"
+    source_class: S3
+
+# ── the practice notes -- PHASE D ────────────────────────────────────
+#
+# The Field Guide's last phase: what the dish is prepared like, what it
+# tastes like, what a diner does with it, what to ask about it, and where
+# it sits today.
+#
+# The comparisons are the notes' reason for existing. A comparison with
+# no axis is a list of facts pretending to be a comparison, so every
+# preparation names the dimension it differs on, and two notes share an
+# axis only where they genuinely differ on it. The regional styles are
+# one comparison; the bake is another. The by-weight Roman sale and the
+# alternative-energy oven each stand alone on their own axes and render
+# as plain list entries, which is what a single example should do.
+#
+# THE COMPARISONS, precisely. The regional group compares what each of
+# the three regional styles puts on the pizza: Naples builds on the
+# mozzarella and the tomato, Rome often does without the tomato, and
+# Liguria adds the anchovy. The bake group compares the surface the
+# pizza is baked on: straight on the oven floor, or on a tray of about
+# 60 by 40 centimetres.
+
+practice_notes:
+  - key: p-margherita-neapolitan-cheese-and-tomato
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "The Neapolitan cheese and tomato"
+    what_changes: "Britannica says the Neapolitan pizza is made specifically with buffalo mozzarella or fior di latte and with San Marzano tomatoes or a grape tomato grown in Naples."
+    source: britannica-pizza
+    locator: "The Neapolitan pizza, or Naples-style pizza, is made specifically with buffalo mozzarella (produced from the milk of Italian Mediterranean buffalo) or *fior di latte* (mozzarella produced from the milk of prized Agerolese cows) and with San Marzano tomatoes or *pomodorino vesuviano* (a variety of grape tomato grown in Naples)."
+  - key: p-margherita-roman-pizza-without-tomato
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "The Roman pie, often without tomato"
+    what_changes: "Britannica records that Roman pizza often omits the tomato and uses onions and olives."
+    source: britannica-pizza
+    locator: "Roman pizza often omits tomatoes (an early 16th-century import) and uses onions and olives."
+  - key: p-margherita-ligurian-anchovy-pie
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "The Ligurian anchovy pie"
+    what_changes: "Britannica describes the Ligurian pizza as resembling the Provençal pissaladière, adding anchovies to olives and onions."
+    source: britannica-pizza
+    locator: "The Ligurian pizza resembles the *pissaladière* of Provence in France, adding anchovies to olives and onions."
+  - key: p-margherita-baked-on-the-oven-floor
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "The oven-floor bake"
+    what_changes: "The Associazione Verace Pizza Napoletana's rules have the pizza cooked straight on the oven surface and never on a baking tray."
+    source: avpn-international-regulations
+    locator: "Cooking must take place directly on the oven surface and not on a baking tray."
+  - key: p-margherita-the-roman-tray-bake
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "The Roman tray bake"
+    what_changes: "The Associazione Pizza Romana's specification bakes its tray pizza in trays of about 60 by 40 centimetres, in electric ovens with the heating elements spread across the whole cooking surface, at an ideal temperature of around 300 to 350 degrees Celsius."
+    source: associazione-pizza-romana-disciplinare
+    locator: "Si procede quindi alla pezzatura delle pagnotte che dovranno essere di circa 900/950 grammi per teglie di 60 x 40 cm. Va fatta lievitare per circa 2-3 ore a temperatura ambiente e quindi stesa, farcita e cotta utilizzando forni elettrici con resistenze ben distribuite su tutta la superficie di cottura e che mantengano una temperatura ideale attorno ai 300/350°C."
+  - key: p-margherita-roman-pizza-sold-by-weight
+    kind: preparation
+    sequence: 1
+    dimension: ordering_method
+    label: "Roman pizza sold by weight"
+    what_changes: "The Roman specification records the custom of selling pizza by weight rather than by the piece, the customer saying how long a strip of the bakery pizza in pala to buy, a form that until the early 1980s only bakeries made."
+    source: associazione-pizza-romana-disciplinare
+    locator: "La pizza in Pala nasce prima della pizza in teglia e fino all’inizio degli anni ’80 veniva fatta solo dai panifici. Nasce quindi nei Panifici, all’inizio come rimanenza degli altri impasti facendone “Strisce” di pasta, allungata usando entrambe le mani con la pasta sollevata dal banco e successivamente stesa sulle stesse pale di legno utilizzate per cuocere il pane. Condita con olio d’oliva e sale grosso e venduta a peso, così come per il pane, indicando quanta lunghezza della striscia si desiderasse comprare. Da qui l’usanza, tutta Romana, di vendere la pizza a peso e non al pezzo."
+  - key: p-margherita-an-oven-that-is-not-wood
+    kind: preparation
+    sequence: 1
+    dimension: modern_adaptation
+    label: "An oven that is not wood"
+    what_changes: "The Verace Pizza Napoletana rules allow an oven powered by something other than wood, provided the model is certified and approved by the association."
+    source: avpn-international-regulations
+    locator: "The possibility of using an oven powered by energy alternative to wood is foreseen. The oven powered by alternative energy must correspond to the technical parameters and characteristics relating to the cooking methods indicated by the AVPN, and the oven model must be certified and approved by the AVPN with the help of certifying technicians."
+  - key: p-margherita-a-dense-acidic-tomato
+    kind: sensory
+    sequence: 1
+    label: "A dense, acidic tomato"
+    sensory_text: "The Verace Pizza Napoletana rules describe the tomato, once only its excess water has gone, as dense and consistent, its acidity combining with the aroma of oregano, garlic or basil, depending on the pizza, and with the flavour of cooked mozzarella."
+    source: avpn-international-regulations
+    locator: "In the case of the traditional margherita and marinara pizzas, the acidic flavor of the tomato, having lost only the excess water, will remain dense and consistent and will combine well with the aroma of the oregano, garlic or basil respectively and the flavor of the cooked mozzarella, in addition to the aromas of the oil which do not undergo alterations in short cooking times."
+  - key: p-margherita-eat-it-as-soon-as-it-leaves-the-oven
+    kind: at_the_table
+    sequence: 1
+    label: "The first minutes out of the oven"
+    instruction_text: "Eat it as soon as it comes out of the oven: the Verace Pizza Napoletana rules prefer it within ten minutes where it was made, and within twenty if you take it away."
+    source: avpn-international-regulations
+    locator: "The “Verace Pizza Napoletana” (true Neapolitan pizza) should be eaten as soon as it comes out of the oven; if it is not consumed in the production room it cannot be frozen or deep-frozen or vacuum-packed for subsequent sale. In particular, it is preferable to consume it within 10 minutes in the production room and within 20 minutes if taken away."
+  - key: p-margherita-fold-it-into-quarters
+    kind: at_the_table
+    sequence: 2
+    label: "The wallet fold"
+    instruction_text: "Smithsonian magazine describes the wallet pizza as folded in half and then into quarters, the sauce gathered and protected in the folds, and passes on the advice to hold the pie out away from your shirtfront."
+    source: smithsonian-naples-pizza-culture
+    locator: "literally a “wallet pizza” that has been folded in half and then quarters. Since the tomato sauce has been gathered and protected in the folds, [name removed] recommends holding the pie out away from your shirtfront."
+  - key: p-margherita-how-long-does-it-bake
+    kind: question
+    sequence: 1
+    label: "How long does it bake?"
+    question_text: "How long does it bake?"
+    answer_text: "The Verace Pizza Napoletana rules put the cooking time at no more than 60 to 90 seconds."
+    source: avpn-international-regulations
+    locator: "Cooking times should not exceed 60-90 seconds."
+  - key: p-margherita-was-the-dough-rolled-with-a-pin
+    kind: question
+    sequence: 2
+    label: "Was the dough rolled with a pin?"
+    question_text: "Was the dough rolled with a pin?"
+    answer_text: "No — the Verace Pizza Napoletana rules allow neither a rolling pin nor a mechanical press."
+    source: avpn-international-regulations
+    locator: "For the preparation of the “true Neapolitan pizza” (vera pizza napoletana), other types of processing are not permitted, in particular the use of a rolling pin and/or a disc machine such as a mechanical press."
+  - key: p-margherita-how-long-has-the-dough-been-rising
+    kind: question
+    sequence: 3
+    label: "How long has the dough been rising?"
+    question_text: "How long has the dough been rising?"
+    answer_text: "The Verace Pizza Napoletana rules set the whole fermentation at a minimum of 12 and a maximum of 24 hours."
+    source: avpn-international-regulations
+    locator: "Overall fermentation times min 12 - max 24 hours (according to the type of flour used and taking into account temperature, humidity and time of use)"
+  - key: p-margherita-unesco-inscribed-the-pizzaiuolo
+    kind: present_day
+    sequence: 1
+    label: "The pizzaiuolo's art, inscribed"
+    country: "Italy"
+    region: "Naples"
+    context_kind: "documented_reception"
+    difference: "UNESCO inscribed the art of the Neapolitan pizzaiuolo on its Representative List of the Intangible Cultural Heritage of Humanity in 2017."
+    source: unesco-art-of-neapolitan-pizzaiuolo
+    locator: "Inscribed in 2017 (12.COM) on the Representative List of the Intangible Cultural Heritage of Humanity\n\nThe art of the Neapolitan ‘Pizzaiuolo’"
+  - key: p-margherita-three-thousand-pizzaiuoli
+    kind: present_day
+    sequence: 2
+    label: "Three thousand pizzaiuoli"
+    country: "Italy"
+    region: "Naples"
+    context_kind: "local_tradition"
+    difference: "As inscribed in 2017, UNESCO's listing says about 3,000 pizzaiuoli lived and performed in Naples, and calls them a living link for the communities concerned."
+    source: unesco-art-of-neapolitan-pizzaiuolo
+    locator: "The element originates in Naples, the capital of the Campania Region, where about 3,000 Pizzaiuoli now live and perform. Pizzaiuoli are a living link for the communities concerned."
+  - key: p-margherita-a-city-of-eight-thousand-pizzerias
+    kind: present_day
+    sequence: 3
+    label: "A city of 8,200 pizzerias"
+    country: "Italy"
+    region: "Naples"
+    context_kind: "local_tradition"
+    difference: "As of 2021, Smithsonian magazine describes Naples as a city of 963,000 people with 8,200 pizzerias, where fathers are said to want their sons to become footballers or pizza chefs."
+    source: smithsonian-naples-pizza-culture
+    locator: "In this southern Italian city of 963,000 people and 8,200 pizzerias, it’s said that fathers want their sons to be one of two things: soccer players for SSC Napoli or pizza chefs, called *pizzaioli*, or in the local dialect, *pizzaiuoli*."
+  - key: p-margherita-only-a-few-certified-pizzerias
+    kind: present_day
+    sequence: 4
+    label: "Only a few certified pizzerias"
+    country: "Italy"
+    region: "Naples"
+    context_kind: "documented_reception"
+    difference: "As of 2021, Smithsonian magazine reported that 125 of Naples's pizzerias, under 2 percent, had qualified to display the Verace Pizza Napoletana association's logo."
+    source: smithsonian-naples-pizza-culture
+    locator: "Thirty-six years ago the Associazione Verace Pizza Napoletana (AVPN), established by the city’s 17 most prominent pizza-making families, set up a protocol to promote and protect the reputation of “true Neapolitan pizza.” Accordingly, any pizzeria that wants to display the association’s logo—and in Naples only 125 (less than 2 percent) have made the grade—must make its marinaras and margheritas (the only official civic pizzas) from hand-kneaded dough (no rolling pins!) that should be cajoled into a disk not to exceed 13.8 inches across and baked in a wood-fired brick oven."
+  - key: p-margherita-build-the-pizza
+    kind: study
+    sequence: 1
+    label: "Build the pizza"
+    sensory_text: "The Verace Pizza Napoletana rules describe the order of the toppings — the tomato, the mozzarella, the grated cheese if used, the basil and the oil — and allow the basil to go on before the mozzarella so that it does not burn."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "The tomato"
+          text: "Place the crushed peeled tomato in the centre of the disc with a spoon."
+        - label: "The mozzarella"
+          text: "Cut small mozzarella into slices or half-moons, or larger mozzarella into not very thick strips, and spread them evenly over the tomato."
+        - label: "The cheese"
+          text: "Scatter the grated cheese, if you use it, with a uniform rotational movement."
+        - label: "The basil"
+          text: "Lay fresh basil leaves on the condiments; the rules allow the basil to go on before the mozzarella so that it does not burn."
+        - label: "The oil"
+          text: "Pour the extra virgin olive oil in a spiral movement, if anything forming the number six, for simplicity as the tradition has it."
+    source: avpn-international-regulations
+    locator: "Using a spoon, place the crushed peeled tomato in the center of the pizza disc (the use of chopped fresh tomatoes in addition to or in place of the peeled tomato is permitted). If the mozzarella is small in size, it should be cut into slices or half-moons, while fior di latte or large mozzarella should be cut into not very thick strips, the strips will be distributed evenly on the surface of the tomato. The grated cheese (if used) will be spread on the surface of the pizza with a uniform rotational movement. Some fresh basil leaves will be placed on the condiments. It is allowed to add the basil before the mozzarella to prevent it from burning during the cooking process in the oven. The extra virgin olive oil is placed with a spiral movement, if anything forming the number six for simplicity as per tradition."
