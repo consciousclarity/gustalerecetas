@@ -481,6 +481,37 @@ jobs:
       - name: The live-approval gate fails closed
         run: bash scripts/test-live-approval-gate.sh
 
+      # THE MERGE-GROUP GATE'S OWN TESTS.
+      #
+      # The merge group is the queue that decides what lands on main,
+      # and the merge-group gate is what stops a migration from riding
+      # into main through the queue without the owner's approval.
+      #
+      # These run here for the same reason the gate's own tests do
+      # above: this proves the COPY IN THIS PULL REQUEST is sound. A
+      # pull request that rewrites the merge-group gate to wave itself
+      # through has to keep these passing, and this job cannot be
+      # skipped.
+      - name: The merge-group live-approval gate fails closed
+        run: bash scripts/test-live-approval-merge-group-gate.sh
+
+      # THE GATE'S STRUCTURE.
+      #
+      # This asserts the WORKFLOW's shape -- which trigger fires, what
+      # is checked out, what the concurrency group is, and that the
+      # gate can gate itself.
+      #
+      # It used to run ONLY inside the live-approval workflow, on
+      # `pull_request_target`. That is a hole of its own: the merge
+      # queue's path was added to that workflow, and nothing ran this
+      # test against the merge-queue path. A gate that is only
+      # structurally checked on one of its two paths is a gate whose
+      # other path can rot unnoticed.
+      #
+      # It needs PyYAML, which the runner's system python has.
+      - name: The live-approval gate runs from the base branch, on both paths
+        run: bash scripts/test-base-branch-approval-gate.sh
+
       # THE REBUILD SCRIPT'S OWN COPY.
       #
       # It extracts `deploy_container` and `prune_build_cache` from
