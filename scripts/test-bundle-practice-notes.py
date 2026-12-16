@@ -97,9 +97,25 @@ def sha256_of(path: str) -> str:
 #
 # SHAKSHUKA REMAINS because its practice-note apply has not happened
 # yet.
+#
+# THE PHASE D BATCH 3 BUNDLES ARE HERE FOR THE SAME REASON. The
+# moussaka-greek, nasi-goreng and tagine-moroccan bundles are bound
+# because the importer refuses a bundle whose bytes are not bound, and
+# they are NOT published because the apply that carries their practice
+# notes has not happened yet. Their practice notes are the whole point
+# of the batch, so the 0-delta guarantee cannot apply to them: the
+# guarantee protects a bundle that is ALREADY LIVE from gaining rows
+# after its review, and these three are being authored for their first
+# live apply.
+#
+# They leave this list when their apply has happened, exactly as the
+# batch 2 bundles did.
 NOT_PUBLISHED_BUNDLES = frozenset(
     {
         "shakshuka.depth.yaml",
+        "moussaka-greek.depth.yaml",
+        "nasi-goreng.depth.yaml",
+        "tagine-moroccan.depth.yaml",
     }
 )
 

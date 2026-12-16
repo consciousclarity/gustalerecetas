@@ -1,0 +1,394 @@
+# ── tagine-moroccan ───────────────────────────────────────────────
+#
+# The Phase D field-guide depth for the tagine. The live record already
+# carries three journey beats and no practice rows at all, so everything
+# below is new.
+#
+# What the notes below say, in the reader's order: how the tajine
+# differs from one region to the next, including the peasant food of
+# the Moroccan south; what the vessel's shape does to the pot, and the
+# two other forms the clay takes; the four families a tagine is named
+# by; the preserved lemon; the pots the dish is cooked in today; tangia
+# and the clay dish's second job as a bread plate; the sauce; what the
+# table does, and the serving order the study walks; what to ask; and
+# where the dish sits in Morocco, in France and on the tourist office's
+# page.
+#
+# Every note carries ONE source and the exact passage it comes from.
+# The locators are quoted verbatim from the captured source text.
+#
+# Sources are declared once, in tier order. A claim may cite only a
+# source declared here, and every source declared here is cited by a
+# note.
+
+format_version: 1
+bundle_key: tagine-moroccan.depth
+dish:
+  slug: tagine-moroccan
+  name: Tagine
+
+sources:
+  - key: british-museum-tagine-marrakesh
+    id: d4f90bd8-bc84-5876-82ec-8f13ecf2137a
+    source_type: web
+    title: "cooking-vessel, Af1992,01.82.a-b — a wheel-thrown tagine made in Marrakesh"
+    url: "https://www.britishmuseum.org/collection/object/E_Af1992-01-82-a-b"
+    year: 1992
+    language: en
+    citation_text: "British Museum, Collection online, cooking-vessel Af1992,01.82.a-b, field-collected in Marrakesh by Nigel F. Barley, 1992"
+    source_class: S1
+  - key: tibere-repas-des-marocains
+    id: c6564e89-3d86-54bd-933e-b957060769fd
+    source_type: web
+    title: "Les repas des Marocains — Comparaison entre Casablanca et des communes rurales du Souss"
+    url: "https://agritrop.cirad.fr/597050/1/Anthropology%20of%20the%20Middle%20East%20-%20Les%20repas%20des%20Marocains.pdf"
+    year: 2020
+    language: fr
+    citation_text: "Laurence Tibère, Jean-Pierre Poulain, Nicolas Bricas, Driss Boumeggouti, Claude Fischler, « Les repas des Marocains », Anthropology of the Middle East, vol. 15, no 2, 2020, p. 136-151"
+    source_class: S2
+  - key: poinsot-hal-cuisine-marocaine-france
+    id: 4ae03cd3-ac63-561d-a605-df322ced1ab0
+    source_type: web
+    title: "Partage et transmission de la cuisine marocaine en France"
+    url: "https://journals.openedition.org/hommesmigrations/983"
+    year: 2010
+    language: fr
+    citation_text: "Marie Poinsot et Fatéma Hal, « Partage et transmission de la cuisine marocaine en France », Hommes & migrations, no 1283, 2010, p. 24-31"
+    source_class: S2
+  - key: wipo-ompic-gastronomic-tourism
+    id: ee8ed6de-4b38-5555-a4e0-4a9760fa76ee
+    source_type: web
+    title: "Scoping study on the gastronomic tourism sector in Morocco"
+    url: "https://www.wipo.int/documents/d/development-agenda/docs-en-Scoping_Study_en_Morocco.pdf"
+    year: 2021
+    language: en
+    citation_text: "Kamal Rahal Essoulami, Scoping study on the gastronomic tourism sector in Morocco, World Intellectual Property Organization with the Moroccan Industrial and Commercial Property Office, 2021"
+    source_class: S3
+  - key: visitmorocco-food-and-drink
+    id: 70cb3ada-900c-5d56-80c3-6783703e38cb
+    source_type: web
+    title: "Food & Drinks"
+    url: "https://www.visitmorocco.com/en/travel-info/food-drinks"
+    language: en
+    citation_text: "Moroccan National Tourism Office, « Food & Drinks »"
+    source_class: S3
+  - key: encyclopedie-berbere-alimentation
+    id: 9d8c197e-93c6-5de3-9ca7-e4222079aa88
+    source_type: web
+    title: "Alimentation"
+    url: "https://journals.openedition.org/encyclopedieberbere/2436"
+    year: 1986
+    language: fr
+    citation_text: "« Alimentation », Encyclopédie berbère, vol. 4, 1986, document A164"
+    source_class: S4
+  - key: britannica-tagine
+    id: 14e935e5-8302-59e6-aff8-0f3ac15d3b66
+    source_type: web
+    title: "tagine"
+    url: "https://www.britannica.com/topic/tagine-cooking-vessel"
+    language: en
+    citation_text: "« tagine », Encyclopaedia Britannica"
+    source_class: S4
+  - key: guardian-perfect-lamb-tagine
+    id: ebdad27b-9ac7-5505-8397-64fda35f41b6
+    source_type: web
+    title: "How to cook the perfect lamb tagine"
+    url: "https://www.theguardian.com/food/2019/mar/06/how-to-cook-the-perfect-lamb-tagine-felicity-cloake-recipe"
+    year: 2019
+    language: en
+    citation_text: "Felicity Cloake, « How to cook the perfect lamb tagine », The Guardian, 6 March 2019"
+    source_class: S5
+  - key: koehler-morocco-culinary-journey
+    id: 6d6c3e8f-4a2f-5503-9fa3-9b15cde1a7ff
+    source_type: web
+    title: "Morocco: A Culinary Journey with Recipes"
+    url: "https://archive.org/stream/MoroccoACulinaryJourneyWithRecipes/Morocco%20-%20A%20Culinary%20Journey%20with%20Recipes_djvu.txt"
+    year: 2012
+    language: en
+    citation_text: "Jeff Koehler, Morocco: A Culinary Journey with Recipes, Chronicle Books, 2012"
+    source_class: S5
+
+# ── the practice notes -- PHASE D ─────────────────────────────────
+#
+# The Field Guide's last phase: what the dish is, what a diner does with
+# it, what to ask about it, and where it sits today.
+#
+# The comparisons are the notes' reason for existing. A comparison with
+# no axis is a list of facts pretending to be a comparison, so every
+# preparation names the dimension it differs on.
+#
+# One sensory portrait and one study are written, because a dish has one
+# taste and one page carries one operation.
+
+practice_notes:
+  # ── the regional forms ──────────────────────────────────────────
+  - key: p-tagine-the-vegetable-tajine
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "The vegetable tajine"
+    what_changes: "The Encyclopédie berbère's account of peasant food describes the vegetable tajine as the cheap one — seasonal or rehydrated preserved vegetables cooked in a little spiced water and oil — and the dish of the poor."
+    source: encyclopedie-berbere-alimentation
+    locator: "Autre plat essentiel de l’alimentation paysanne, le tajine connaît aussi de nombreuses préparations : - le tajine de légumes, peu coûteux, est composé de légumes de saison ou de conserve réhydratés cuits dans une faible quantité d’eau épicée et d’huile. C’est le plat des pauvres."
+  - key: p-tagine-the-souk-day-meat-tajine
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "The meat tajine of market day"
+    what_changes: "The Encyclopédie berbère's account of peasant food describes the meat tajine as the market-day dish, the one families with means serve to guests, and a dish served in every layer of society."
+    source: encyclopedie-berbere-alimentation
+    locator: "Autre plat essentiel de l’alimentation paysanne, le tajine connaît aussi de nombreuses préparations : - le tajine de légumes, peu coûteux, est composé de légumes de saison ou de conserve réhydratés cuits dans une faible quantité d’eau épicée et d’huile. C’est le plat des pauvres. - Le tajine à la viande, c’est le plat du jour de souk, c’est celui aussi des familles disposant de moyens suffisants, il est servi aux hôtes, dans toutes les couches de la société."
+  - key: p-tagine-argan-oil-in-the-high-atlas-and-the-souss
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Olive oil or argan oil in the western High Atlas, Souss and Anti-Atlas"
+    what_changes: "In the western High Atlas, the Souss and the Anti-Atlas, the Encyclopédie berbère's account browns the meat in olive oil or argan oil with a pinch of salt, sweet pepper and a sliced onion, and lays a tomato on top at the last moment with parsley."
+    source: encyclopedie-berbere-alimentation
+    locator: "Dans le Haut-Atlas occidental, le Sous et l’Anti-Atlas on le prépare de la manière suivante : on fait revenir les morceaux de viande dans l’huile d’olive ou d’argan avec une pincée de sel et de piment doux et un oignon émincé, les légumes, pommes de terre, carottes, navets, sont accompagnés de quelques olives vertes et de deux poivrons, le tout est cuit très lentement, une tomate est disposée au dernier moment avec du persil."
+  - key: p-tagine-the-coastal-fish-tajine
+    kind: preparation
+    sequence: 4
+    dimension: regional_style
+    label: "The coastal fish tajine"
+    what_changes: "On the coast the Encyclopédie berbère's account browns the fish in oil with chilli and salt first, and adds garlic, tomato, parsley and cumin afterwards."
+    source: encyclopedie-berbere-alimentation
+    locator: "Le tajine au poisson des régions côtières se prépare différemment ; les morceaux de poisson sont revenus dans l’huile avec du piment et du sel, on ajoute ensuite de l’ail, de la tomate, du persil et du cumin puis on laisse mijoter très longuement."
+  - key: p-tagine-sugar-in-the-eastern-high-atlas
+    kind: preparation
+    sequence: 5
+    dimension: regional_style
+    label: "Sugar in the eastern High Atlas"
+    what_changes: "A chicken tajine is cooked like a mutton one, but in the eastern High Atlas the Encyclopédie berbère's account raises the quantity of onions and adds sugar."
+    source: encyclopedie-berbere-alimentation
+    locator: "Le tajine à la viande blanche (poulet, plus rarement lapin) est préparé comme le tajine au mouton. Dans le Haut-Atlas oriental, on augmente la quantité d’oignons et on ajoute du sucre."
+  - key: p-tagine-the-soussi-prune-and-raisin-tajine
+    kind: preparation
+    sequence: 6
+    dimension: regional_style
+    label: "The Soussi prune and raisin tajine"
+    what_changes: "The WIPO scoping study lists a Soussi tagine of onions, raisins and prunes cooked in vegetable water with carrots, peas and seasonal vegetables."
+    source: wipo-ompic-gastronomic-tourism
+    locator: "Soussi tagine with onions, raisins and prunes cooked in vegetable water with carrots, peas and seasonal vegetables"
+
+  # ── the vessel ──────────────────────────────────────────────────
+  - key: p-tagine-the-conical-lid-returns-the-steam
+    kind: preparation
+    sequence: 1
+    dimension: vessel
+    label: "The conical lid returns the steam"
+    what_changes: "Britannica describes the conical lid, with a small opening at its apex, as trapping moisture and returning it to the stew, so the tagine needs little water and softens tough cuts of meat."
+    source: britannica-tagine
+    locator: "The conical lid, which usually features a small opening at the apex, traps moisture and returns it to the stew. Tagines thus require minimal water—an advantage in the desert of North Africa—and can soften tough cuts of meat."
+  - key: p-tagine-the-rif-tagra-is-deeper-and-handled
+    kind: preparation
+    sequence: 2
+    dimension: vessel
+    label: "The Rif tagra is deeper, handled and rounder"
+    what_changes: "The WIPO scoping study says the Rif tagra is deeper than a classic tagine, carries a handle on either side, and has a more rounded cone because its shorter cooking time loses less water."
+    source: wipo-ompic-gastronomic-tourism
+    locator: "The tagra tagine has different ergonomics and different technical effects than a classic tagine. Since cooking time is shorter, there is less water loss. As a result, the typical cone of the classic tagine, which allows water vapor to condense and run back into the sauce, is more rounded. The raw material used, earth, is rich in clinker, which is a calcareous binder that improves the pottery’s strength and gives the tagine its dark color. The walls are also thinner and enable faster heat diffusion and more moderate heat retention. The vessel is deeper and has a handle on either side for holding it. Another distinctive feature of this tagine is that it is mainly made by Jebala women in the Rif region and northern Morocco."
+  - key: p-tagine-the-brass-tourist-tagine
+    kind: preparation
+    sequence: 3
+    dimension: vessel
+    label: "The brass-decorated tagine"
+    what_changes: "The British Museum describes a tagine in the traditional form, decorated with strips of brass to appeal to the tourist market."
+    source: british-museum-tagine-marrakesh
+    locator: "Although this tagine is in a traditional form it has been decorated with strips of brass to appeal to the tourist market."
+
+  # ── how it is named ─────────────────────────────────────────────
+  - key: p-tagine-the-four-named-families
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "The four named families"
+    what_changes: "Britannica names four families of tagine by their fat and seasonings: m’qualli, yellow with olive oil, turmeric, saffron and ginger; m’hammer, brownish red with butter, paprika and cumin; mchermel, made with chermoula; and tagines in tomato sauce."
+    source: britannica-tagine
+    locator: "There are four main categories of tagines, named according to their fat and seasonings. Tagine m’qualli includes olive oil, turmeric, saffron, and ginger and is yellow in colour. Tagine m’hammer features butter (ghee), paprika, and cumin and is brownish red. Tagine mchermel includes chermoula, a Moroccan marinade made from olive oil, herbs, lemon, garlic, and various spices. Finally, tagines in tomato sauce typically feature olive oil, tomatoes, cumin, paprika, garlic, and herbs."
+
+  # ── what goes into it ───────────────────────────────────────────
+  - key: p-tagine-the-preserved-lemon
+    kind: preparation
+    sequence: 1
+    dimension: component_dish
+    label: "The preserved lemon"
+    what_changes: "The WIPO scoping study's recipe uses a lemon fermented in brine, and only the peel, after a cure of a few weeks to several months."
+    source: wipo-ompic-gastronomic-tourism
+    locator: "The fruit is fermented in brine. The recipe uses only the lemon peel after it has been cured for a few weeks to several months."
+
+  # ── how it is cooked now ────────────────────────────────────────
+  - key: p-tagine-the-casserole-in-a-modern-kitchen
+    kind: preparation
+    sequence: 1
+    dimension: modern_adaptation
+    label: "The casserole in a modern kitchen"
+    what_changes: "A Guardian recipe column reports that, according to Nargisse Benkabbou, most modern Moroccans use a casserole in place of the tagine pot."
+    source: guardian-perfect-lamb-tagine
+    locator: "the tagine itself, as much a portable oven as a pot, is not the easiest thing to store, so Jennifer Aldridge may be relieved to hear that, according to Nargisse Benkabbou, most modern Moroccans use a casserole instead"
+  - key: p-tagine-the-pressure-cooker
+    kind: preparation
+    sequence: 2
+    dimension: modern_adaptation
+    label: "The pressure cooker"
+    what_changes: "Tibère and colleagues say the tagine is now often cooked in marmites or a pressure cooker, with the liquid measured to the sauce the cook wants."
+    source: tibere-repas-des-marocains
+    locator: "Sa cuisson, qui a lieu souvent dans des marmites ou en cocotte-minute aujourd’hui, est menée à son terme en contrôlant le volume de liquide selon la quantité et la texture souhaitée pour la sauce."
+
+  # ── what else the clay does ─────────────────────────────────────
+  - key: p-tagine-tangia-in-a-terracotta-jar
+    kind: preparation
+    sequence: 1
+    dimension: related_use
+    label: "Tangia, in a jar instead of a cone"
+    what_changes: "The Moroccan national tourist office presents Tanjia, traditionally prepared with lamb or veal in a terracotta jar, as the staple dish of Marrakech."
+    source: visitmorocco-food-and-drink
+    locator: "Traditionally prepared with lamb or veal in a terracotta jar, Tanjia is the staple dish of Marrakech."
+  - key: p-tagine-the-clay-dish-as-a-bread-plate
+    kind: preparation
+    sequence: 2
+    dimension: related_use
+    label: "The clay dish as a bread plate"
+    what_changes: "Fatéma Hal says bread was normally baked in the clay tagine dish, but in France city gas made it hard to get the embers for that kind of cooking, so husbands working in foundries made a cast-iron plate to replace it."
+    source: poinsot-hal-cuisine-marocaine-france
+    locator: "Pour faire le pain, on se servait normalement du plat à tajine en terre. Mais en France, avec le gaz de ville, on ne pouvait pas obtenir facilement la braise nécessaire pour une cuisson dans ce type de plat. Les maris qui travaillaient dans des fonderies ont donc fabriqué un plat en fonte – comme un poêle – qui remplaçait le tajine en terre."
+
+  # ── the taste ───────────────────────────────────────────────────
+  - key: p-tagine-the-sauce-is-the-point
+    kind: sensory
+    sequence: 1
+    label: "The sauce is the point"
+    sensory_text: "Koehler writes that it sometimes seems the sole purpose of a tagine is the final sauce, a rich melody of concentrated flavors mopped up with hunks of bread."
+    source: koehler-morocco-culinary-journey
+    locator: "Yet as succulent as that lamb or beef or chicken might be, it sometimes seems that the sole purpose of a tagine is the final sauce, the rich melody of concentrated flavors mopped up with hunks of bread."
+
+  # ── at the table ────────────────────────────────────────────────
+  - key: p-tagine-wash-your-hands-in-the-tass
+    kind: at_the_table
+    sequence: 1
+    label: "Wash your hands in the tass"
+    instruction_text: "The WIPO scoping study's chicken-with-olives recipe has each guest wash their hands in turn in a copper or silver tass before the meal is served."
+    source: wipo-ompic-gastronomic-tourism
+    locator: "Before starting the meal, the guests wash their hands in a copper or silver tass that is presented to each guest in turn at the dinner table before the meal is served."
+  - key: p-tagine-the-host-cuts-the-bread
+    kind: at_the_table
+    sequence: 2
+    label: "The host cuts the bread"
+    instruction_text: "The WIPO scoping study's chicken-with-olives recipe has the host cut the bread by hand, hand it to the guests, and invite them to eat by saying Bismillah."
+    source: wipo-ompic-gastronomic-tourism
+    locator: "The host hand-cuts the bread, gives it to the guests and invites them to eat by saying, “Bismillah”."
+  - key: p-tagine-three-fingers-of-the-right-hand
+    kind: at_the_table
+    sequence: 3
+    label: "Three fingers of the right hand"
+    instruction_text: "The WIPO scoping study's chicken-with-olives recipe has the guests eat with three fingers of the right hand, breaking the bread into small pieces dipped in the sauce with a piece of chicken and olives."
+    source: wipo-ompic-gastronomic-tourism
+    locator: "The guests eat using three fingers (thumb, index and middle fingers) of their right hand and break the bread into small pieces that are dipped in the sauce with a piece of chicken and olives."
+  - key: p-tagine-no-knives-on-the-table
+    kind: at_the_table
+    sequence: 4
+    label: "No knives on the table"
+    instruction_text: "Koehler writes that knives are not found on Moroccan tables — tradition, sure, but also because the meat cooks to falling-off-the-bone tenderness."
+    source: koehler-morocco-culinary-journey
+    locator: "Knives are not found on Moroccan tables— tradition, sure, but also because they’re not needed when meat cooks to the falling-off-the-bone"
+  - key: p-tagine-one-dish-for-the-whole-table
+    kind: at_the_table
+    sequence: 5
+    label: "One dish for the whole table"
+    instruction_text: "Tibère and colleagues report Sarter's observation that mothers are reluctant to divide the tagine into several plates, saying that a divided tagine loses its baraka."
+    source: tibere-repas-des-marocains
+    locator: "Il observe aussi que les mères de familles sont réticentes à scinder leur préparation en plusieurs assiettes, affirmant que si elles divisent le tajine, celui-ci perd la baraka (Sarter 2006 : 80)"
+
+  # ── what to ask ─────────────────────────────────────────────────
+  - key: p-tagine-is-it-the-pot-or-the-dish
+    kind: question
+    sequence: 1
+    label: "Is it the pot or the dish?"
+    question_text: "Is a tagine the pot or the stew?"
+    answer_text: "Both: the word first named the clay vessel, a round dish with a dome-shaped lid, and it now also names the stew."
+    source: tibere-repas-des-marocains
+    locator: "Le terme tajine désigne à l’origine un récipient en argile, constitué d’un plat circulaire et d’un couvercle en forme de dôme. Toutefois, l’usage du mot pour désigner un ragoût, de légumes et/ou de viande, s’est généralisé."
+  - key: p-tagine-what-does-tajiner-mean
+    kind: question
+    sequence: 2
+    label: "What does tajiner mean?"
+    question_text: "What does the verb tajiner mean?"
+    answer_text: "To prepare lunch — Tibère and colleagues note the verb was made from the tagine's tie to the midday meal."
+    source: tibere-repas-des-marocains
+    locator: "L’auteur note que le tajine est tellement associé au déjeuner au Maroc que le néologisme « tajiner » signifie préparer le déjeuner."
+
+  # ── where it sits today ─────────────────────────────────────────
+  - key: p-tagine-called-the-national-dish
+    kind: present_day
+    sequence: 1
+    label: "Called the national dish"
+    country: "Morocco"
+    context_kind: local_tradition
+    difference: "Tibère and colleagues say the tagine began as an urban dish and spread through Moroccan society until Moroccans call it the dish of Morocco, the number one speciality and the national dish."
+    source: tibere-repas-des-marocains
+    locator: "Il rappelle qu’initialement le tajine est un plat d’origine urbaine qui s’est généralisé à l’ensemble de la société marocaine, au point de devenir aujourd’hui l’un des plats emblématiques que les Marocains qualifient de « plat du Maroc », « spécialité numéro un », « plat national »"
+  - key: p-tagine-lunch-in-the-souss-villages
+    kind: present_day
+    sequence: 2
+    label: "Lunch in the Souss villages"
+    country: "Morocco"
+    region: "Souss"
+    context_kind: local_tradition
+    difference: "Tibère and colleagues report that the tagine and the couscous are over-represented at lunch in the villages of the Souss."
+    source: tibere-repas-des-marocains
+    locator: "En termes de consommation, le tajine et le couscous sont surreprésentés au déjeuner dans les villages du Souss."
+  - key: p-tagine-grills-replacing-the-tajine
+    kind: present_day
+    sequence: 3
+    label: "Grills replacing the tajine"
+    country: "Morocco"
+    context_kind: local_tradition
+    difference: "Sarter notes that the households where grills replace the tagine as the main dish are made up of younger, graduate and often well-off people."
+    source: tibere-repas-des-marocains
+    locator: "Sarter (2006) note que les foyers au sein desquels elles se substituent au tajine en tant que plat principal sont plutôt composés de personnes jeunes et diplômées, souvent aisées."
+  - key: p-tagine-the-jebala-potters-of-the-rif
+    kind: present_day
+    sequence: 4
+    label: "The Jebala potters of the Rif"
+    country: "Morocco"
+    region: "Rif"
+    context_kind: local_tradition
+    difference: "The WIPO scoping study says the tagra is made mainly by Jebala women in the Rif and northern Morocco."
+    source: wipo-ompic-gastronomic-tourism
+    locator: "Another distinctive feature of this tagine is that it is mainly made by Jebala women in the Rif region and northern Morocco."
+  - key: p-tagine-the-tajine-in-france
+    kind: present_day
+    sequence: 5
+    label: "The tajine in France"
+    country: "France"
+    context_kind: adoption
+    difference: "In an interview with Marie Poinsot, Fatéma Hal says the tagine stands for the refined side of Morocco, though at base it is an extraordinary Berber dish."
+    source: poinsot-hal-cuisine-marocaine-france
+    locator: "Le tajine représente le coté raffiné du Maroc, alors qu’à la base c’est un plat berbère extraordinaire."
+  - key: p-tagine-on-the-tourist-office-list
+    kind: present_day
+    sequence: 6
+    label: "The tourist office's tagine"
+    country: "Morocco"
+    context_kind: documented_reception
+    difference: "The Moroccan national tourist office describes tagine as fish, chicken, meat and vegetables, sometimes with nuts, plums and apricots, steamed with a little spice."
+    source: visitmorocco-food-and-drink
+    locator: "Food such as fish, chicken, meat, vegetables, and sometimes nuts, plums and apricots, are steamed with a bit of spices that enhances its flavour."
+
+  # ── the study ───────────────────────────────────────────────────
+  - key: p-tagine-walk-the-order-of-the-meal
+    kind: study
+    sequence: 1
+    label: "The serving order for a chicken tagine"
+    sensory_text: "The WIPO scoping study's chicken-with-olives recipe serves the dish in a single central plate with Moroccan salads around it, and ends the meal with tea, water and Moroccan sweets."
+    study_kind: ordering_guide
+    study_payload:
+      steps:
+        - label: "One central plate"
+          text: "The chicken with olives is served in a single central plate, with kemia, the Moroccan salads, laid out around it."
+        - label: "Salads first"
+          text: "The guests eat the salads before starting the main dish."
+        - label: "After the tagine"
+          text: "Tea and water, then Moroccan sweets."
+    source: wipo-ompic-gastronomic-tourism
+    locator: "The dish is served in a mesfioui tagine or a taous plate. It is served in a single, central plate which is surrounded by kemia (Moroccan salads). The host hand-cuts the bread, gives it to the guests and invites them to eat by saying, “Bismillah”. The guests eat the salads before starting the main dish. The guests eat using three fingers (thumb, index and middle fingers) of their right hand and break the bread into small pieces that are dipped in the sauce with a piece of chicken and olives. After the tagine: beverages: tea and water; Moroccan sweets"

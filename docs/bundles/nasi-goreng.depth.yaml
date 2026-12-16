@@ -1,0 +1,279 @@
+# ── nasi-goreng ─────────────────────────────────────────────────────
+#
+# The Phase D depth bundle for nasi goreng. The live dish row already
+# carries seven journey beats from the archives; it carries no practice
+# notes at all, and that is what this file adds.
+#
+# Every note carries ONE source and the exact passage it comes from.
+# The locators were checked against the captures in
+# docs/research-pilot-phase5/nasi-goreng-captures by
+# scripts/check-bundle-locators.py before this file was written.
+#
+# The comparisons are the notes' reason for existing: the regional
+# styles and the related uses are the two groups here that genuinely
+# differ on a named axis. A comparison with no axis is a list of facts
+# pretending to be a comparison, so every preparation names the
+# dimension it differs on -- and a group that would not compare was cut
+# to a single entry rather than left standing as two notes that share
+# nothing.
+#
+# The origin question is left open. No source read here names a
+# birthplace, so no note claims one.
+
+format_version: 1
+bundle_key: nasi-goreng.depth
+dish:
+  slug: nasi-goreng
+  name: Nasi goreng
+
+sources:
+  - key: s06-canrea2024
+    id: 7605d54f-d45c-5974-a07f-4e110e4cba0c
+    source_type: article
+    title: "Promoting nasi goreng as Indonesian cultural heritage: Harmony in taste, history and tourism aspects"
+    url: "https://doi.org/10.20956/canrea.v7i2.1326"
+    year: 2024
+    language: en
+    citation_text: "Amiruddin A, Adi P, Mulyani R, Hsieh C-M, Hidayat SH. Promoting nasi goreng as Indonesian cultural heritage: Harmony in taste, history and tourism aspects. Canrea Journal: Food Technology, Nutritions, and Culinary. 2024;7(2):113-131."
+    source_class: S2
+  - key: s14-javanese-food2020
+    id: 2c72f88f-9cca-53ac-a1a5-3d5c5af10ae8
+    source_type: article
+    title: "Javanese Food Traditions and Habits in the Colonial Period"
+    url: "https://doi.org/10.5281/zenodo.4262340"
+    year: 2020
+    language: en
+    citation_text: "Pudjastawa AW. Javanese Food Traditions and Habits in the Colonial Period. Zenodo; 2020."
+    source_class: S2
+  - key: s21-sular-jawa-kuno
+    id: 8d1ee398-0739-5097-8a03-09a75cc2e85d
+    source_type: article
+    title: "Nasi sebagai sumber karbohidrat dan olahannya di jaman Jawa kuno"
+    url: "https://www.suluhnuswantarabakti.or.id/9399/nasi-sebagai-sumber-karbohidrat-dan-olahannya-di-jaman-jawa-kuno.html"
+    year: 2022
+    language: id
+    citation_text: "Yayasan Suluh Nuswantara Bakti. Nasi sebagai sumber karbohidrat dan olahannya di jaman Jawa kuno. Pojok YSNB; 2022."
+    source_class: S3
+  - key: s22-serat-centhini2014
+    id: a3533198-c2bc-585f-94b6-052740ecf96a
+    source_type: archive
+    title: "Kuliner Jawa dalam Serat Centhini"
+    url: "http://web.archive.org/web/20241216013129id_/http://kebudayaan.kemdikbud.go.id/bpnbyogyakarta/wp-content/uploads/sites/24/2015/01/Kuliner_Dalam_Serat_Centhini.pdf"
+    year: 2014
+    language: id
+    citation_text: "Sunjata WP, Sumarno, Mumfangati T. Kuliner Jawa dalam Serat Centhini. Balai Pelestarian Nilai Budaya, Daerah Istimewa Yogyakarta; 2014."
+    source_class: S3
+  - key: s11-delpher1953
+    id: db7e9407-cbde-5d94-bc67-877ba64f5819
+    source_type: archive
+    title: "Java-bode : nieuws, handels- en advertentieblad voor Nederlandsch-Indie, 31 March 1953, advertisement (article 70)"
+    url: "https://resolver.kb.nl/resolve?urn=ddd:010865307:mpeg21:a0070"
+    year: 1953
+    language: nl
+    citation_text: "Java-bode, 31 March 1953, advertisement, article 70. Koninklijke Bibliotheek (Delpher)."
+    source_class: S1
+
+# ── the practice notes -- PHASE D ───────────────────────────────────
+#
+# What the dish is prepared like, what it tastes like, what a diner
+# does with it, what to ask a kitchen, and where it sits today.
+#
+# Two groups carry the section: the regional styles, six of them,
+# differing on seasoning and garnish; and the related uses, three of
+# them, differing on the table or occasion the dish is set down at.
+# Three preparations stand alone as plain entries -- the base method,
+# the 1953 menu and the modern varieties -- because no second example
+# of any of them was documented, and a note that stands alone is a
+# fact rather than a comparison pretending to be one.
+
+practice_notes:
+  # ── regional style ───────────────────────────────────────────────
+  - key: p-nasi-goreng-javanese-sweet-soy
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Javanese: sweet soy"
+    label_local: "nasi goreng Jawa"
+    what_changes: "The Javanese version is sweet-savory, its sweetness coming from sweet soy sauce, and it arrives with scrambled eggs, shredded chicken, vegetables and fried onions."
+    source: s06-canrea2024
+    locator: "Characterized by a sweet-savory taste due to the main ingredient, which is sweet soy sauce, Javanese fried rice is typically accompanied by scrambled eggs, shredded chicken, vegetables, fried onions, and sometimes additional eggs, creating a rich and satisfying meal."
+  - key: p-nasi-goreng-sumatran-ground-spices
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Sumatran: ground spices"
+    what_changes: "Harry Nazarudin sorts the archipelago's fried rice into three styles; the Sumatran one is seasoned with ground spices and tastes sharper, closer to a curry."
+    source: s21-sular-jawa-kuno
+    locator: "Harry juga membagi nasi goreng Nusantara menjadi 3 kategori. Yang pertama adalah gaya Jawa yang rasanya cenderung manis berkat penggunaan kecap manis. Gaya ini juga menggunakan bumbu-bumbu seperti bawang merah, bawang putih, dan cabai yang ditumis. Kategori kedua adalah gaya nasi goreng Sumatra. Umumnya, bumbu nasi goreng Sumatra menggunakan rampah bubuk, dan memiliki rasa yang lebih tajam seperti kari."
+  - key: p-nasi-goreng-eastern-red
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Eastern islands: a red sauce"
+    what_changes: "Harry Nazarudin's third style is red: sweet soy sauce was not to be had in the eastern islands at the time, so the rice was fried with a red sauce instead."
+    source: s21-sular-jawa-kuno
+    locator: "Katergori yang ketiga adalah gaya Indonesia timur yang memiliki nasi goreng berwarna merah. Menurut Harry warna merah ini disebabkan oleh tidak adanya kecap manis di Indonesia Timur pada waktu itu. Sehingga mereka membuat nasi goreng dengan saos mereh yang ada."
+  - key: p-nasi-goreng-singkawang-thick-soy
+    kind: preparation
+    sequence: 4
+    dimension: regional_style
+    label: "Singkawang: thick soy"
+    label_local: "nasi goreng Singkawang"
+    what_changes: "Singkawang fried rice is seasoned with thick soy sauce."
+    source: s06-canrea2024
+    locator: "Singkawang fried rice (Fig. 5b) is an iconic dish in the region, that is famous for its thick soy sauce seasoning, and the rice is dry with a characteristic garlic fragrance."
+  - key: p-nasi-goreng-medan-anchovy
+    kind: preparation
+    sequence: 5
+    dimension: regional_style
+    label: "Medan: anchovy"
+    label_local: "nasi goreng teri Medan"
+    what_changes: "Medan anchovy fried rice adds crisp, savoury anchovies to white rice and aromatic spices, and holds back on salt."
+    source: s06-canrea2024
+    locator: "This dish combines white rice with aromatic spices and crispy, savory anchovies, creating a flavor-rich experience. The unique taste of Medan anchovy fried rice is achieved by moderating salt use and leveraging the natural saltiness of anchovies, which are a staple in Sumatran cuisine, including the traditional dish Bekasam (37)."
+  - key: p-nasi-goreng-java-sub-styles
+    kind: preparation
+    sequence: 6
+    dimension: regional_style
+    label: "Semarang, Central Java and Surabaya"
+    what_changes: "Inside Java the plates differ again: Semarang's is browner and comes with tripe, Central Java's is reddish with cabbage and shredded free-range chicken, and Surabaya's is brownish red with omelette slices and shredded chicken."
+    source: s06-canrea2024
+    locator: "On Java Island alone, regional differences emerge, such as Semarang's fried rice, which is typically browner and served with tripe, while Central Java's version has a reddish color and comes with cabbage and shredded free-range chicken. In Surabaya, nasi goreng is often brownish red, garnished with slices of omelet and shredded chicken. The variation in color in dishes such as nasi goreng can often be attributed to the use of sauces, such as sweet soy sauce, which impart a darker color to the food."
+
+  # ── cooking technique ────────────────────────────────────────────
+  #
+  # One note. The wok, the charcoal under the pan and the cold rice are
+  # three aspects of a single method, not three alternatives, so they
+  # are not a comparison and are not written as one.
+  - key: p-nasi-goreng-wok-stir-fry
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "The base: stir-fried in a wok"
+    what_changes: "Every region's version starts the same way: rice stir-fried with garlic, shallots, salt, pepper and chilli in a wok or frying pan."
+    source: s06-canrea2024
+    locator: "The fundamental process of preparing nasi goreng is consistent across various locations and involves the stir-frying of rice with basic seasonings such as garlic, shallots, salt, pepper, and chili in a wok or frying pan, which enhances its flavor (5,28)."
+
+  # ── ordering method ──────────────────────────────────────────────
+  #
+  # One note. The advertisement places the restaurant nowhere, so the
+  # note says only what the paper supports.
+  - key: p-nasi-goreng-java-bode-menu
+    kind: preparation
+    sequence: 1
+    dimension: ordering_method
+    label: "Two versions, two prices"
+    what_changes: "A 1953 restaurant advertisement in the Java-bode lists fried rice with chicken, complete, at five rupiah, and a nasi goreng speciaal at six."
+    source: s11-delpher1953
+    locator: "Nasi goreng, ajam, compleet p/p. Rp. 5.— Nasi goreng speciaal p/p. Rp. 6.—"
+
+  # ── related use ──────────────────────────────────────────────────
+  - key: p-nasi-goreng-kenduri-feast
+    kind: preparation
+    sequence: 1
+    dimension: related_use
+    label: "A dish of the kenduri feast"
+    what_changes: "Serat Centhini lists fried rice among the dishes set out at a kenduri, which is eaten together after a blessing."
+    source: s22-serat-centhini2014
+    locator: "Setelah pukul 3 kemudian mengadakan kenduri dengan mengeluarkan ambengan nasi uduk, ayam lembaran, nasi kepyar, nasi goreng, pecel jowan, pecel ayam dan lainnya. Setelah diberi doa kemudian disantap bersama-sama."
+  - key: p-nasi-goreng-rijsttafel
+    kind: preparation
+    sequence: 2
+    dimension: related_use
+    label: "One of the rijsttafel dishes"
+    what_changes: "Djoko Soekiman lists fried rice among the dishes a rijsttafel commonly carried, beside soup rice, gado-gado, rames rice and spring rolls."
+    source: s14-javanese-food2020
+    locator: "Djoko Soekiman [3] states that the dishes commonly served in rijsttafel include soup rice, fried rice, gado-gado, rames rice, and spring rolls."
+  - key: p-nasi-goreng-breakfast-omelette
+    kind: preparation
+    sequence: 3
+    dimension: related_use
+    label: "Breakfast, with an omelette"
+    what_changes: "Keatinge and Pieters' The Flavor of Holland describes it as leftover rice recooked and typically served with an omelette at breakfast."
+    source: s06-canrea2024
+    locator: "Fried rice is also documented in \"The Flavor of Holland\" by Hillary Keatinge and Anneke Pieters (1995) as an Indonesian-origin dish, described as repurposed leftover rice recooked and typically served with omelets for breakfast."
+
+  # ── modern adaptation ────────────────────────────────────────────
+  - key: p-nasi-goreng-new-varieties
+    kind: preparation
+    sequence: 1
+    dimension: modern_adaptation
+    label: "Sticky rice, rainbow and cheese"
+    what_changes: "Vendors have added sticky-rice, rainbow and cheese fried rice to the range, for contemporary tastes."
+    source: s06-canrea2024
+    locator: "Recently, the evolving culinary preferences of consumers have spurred nasi goreng vendors to innovate, leading to the creation of new varieties such as sticky rice, rainbow, and cheese fried rice, which cater to contemporary tastes while retaining the traditional essence of the dish."
+
+  # ── the sensory portrait ─────────────────────────────────────────
+  - key: p-nasi-goreng-dry-grains-garlic-fragrance
+    kind: sensory
+    sequence: 1
+    label: "Dry grains, garlic fragrance"
+    sensory_text: "A 2024 Canrea journal article describes Singkawang fried rice as dry-grained, with a characteristic garlic fragrance."
+    source: s06-canrea2024
+    locator: "Singkawang fried rice (Fig. 5b) is an iconic dish in the region, that is famous for its thick soy sauce seasoning, and the rice is dry with a characteristic garlic fragrance."
+
+  # ── at the table ─────────────────────────────────────────────────
+  - key: p-nasi-goreng-crackers-and-pickles
+    kind: at_the_table
+    sequence: 1
+    label: "Crackers and pickles"
+    instruction_text: "Gardjito and colleagues name crackers and pickles as the customary garnish, and say they sharpen the appetite."
+    source: s06-canrea2024
+    locator: "Gardjito et al. (5) highlighted that the uniqueness of Indonesian nasi goreng lies in its customary garnish of crackers and pickles, which are noted for their ability to stimulate appetite."
+
+  # ── the questions ────────────────────────────────────────────────
+  - key: p-nasi-goreng-red-rice-question
+    kind: question
+    sequence: 1
+    label: "Is the red one made from red rice?"
+    question_text: "Is the red fried rice made from red rice?"
+    answer_text: "No. The rice is white; the red comes from a tomato sauce made to a Makassar recipe."
+    source: s06-canrea2024
+    locator: "The rice used is still white rice, the red color comes from the tomato sauce made with a typical Makassar recipe passed down directly by the ancestors."
+  - key: p-nasi-goreng-sweet-soy-question
+    kind: question
+    sequence: 2
+    label: "Does it always carry sweet soy sauce?"
+    question_text: "Does fried rice always carry sweet soy sauce?"
+    answer_text: "No. Harry Nazarudin describes a white Ciamis version fried with fish offal, lemongrass, chilli, shallots, pepper and salt, and eaten with other dishes."
+    source: s21-sular-jawa-kuno
+    locator: "Harry menceritakan bahwa ia pernah menemukan satu nasi goreng yang menurutnya mirip seperti nasi goreng dalam Serat Chentini, yakni Nasi Goreng Piritan yang dibuat oleh restoran Manjabal di Ciamis. Nasi goreng ini dimasak menggunakan isi perut ikan. Isi perut ikan air tawar (seperti gurami) ditumis bersama nasi. Bumbunya menggunakan serai, cabai, bawang merah, merica, dan garam. Warnanya putih tanpa kecap, dan disantap seperti nasi putih bersama lauk lainnya."
+
+  # ── where it sits today ──────────────────────────────────────────
+  - key: p-nasi-goreng-named-national-dish
+    kind: present_day
+    sequence: 1
+    label: "Named the national dish"
+    country: "Indonesia"
+    context_kind: local_tradition
+    difference: "In late 2012 the tourism ministry named the traditional recipe the dish that would represent the national cuisine."
+    source: s06-canrea2024
+    locator: "Recognizing cultural significance, the Minister of Tourism and Creative Economy announced in late 2012 that the traditional recipe nasi goreng would represent the national cuisine of Indonesia."
+  - key: p-nasi-goreng-weddings-and-buffets
+    kind: present_day
+    sequence: 2
+    label: "Weddings and buffets"
+    country: "Indonesia"
+    context_kind: local_tradition
+    difference: "It is a staple at Indonesian social events such as weddings, where it often appears as a main or buffet dish."
+    source: s06-canrea2024
+    locator: "as a national dish, nasi goreng has become a staple at Indonesian social events, such as weddings, where it is frequently featured as a main or buffet menu item (18)"
+
+  # ── the study ────────────────────────────────────────────────────
+  - key: p-nasi-goreng-three-styles-chooser
+    kind: study
+    sequence: 1
+    label: "Three styles, one pan"
+    sensory_text: "Harry Nazarudin sorts the archipelago's fried rice into three styles: a sweet Javanese one, a sharper Sumatran one, and a red eastern-islands one."
+    study_kind: first_bite_chooser
+    study_payload:
+      prompt: "Which would you order first?"
+      options:
+        - label: "Javanese"
+          text: "Sweet soy sauce makes it sweet, with shallots, garlic and chilli fried in the pan."
+        - label: "Sumatran"
+          text: "Ground spices give it a sharper, curry-like taste."
+        - label: "Eastern red"
+          text: "Red from a sauce made where sweet soy sauce was not to be had."
+    source: s21-sular-jawa-kuno
+    locator: "Harry juga membagi nasi goreng Nusantara menjadi 3 kategori. Yang pertama adalah gaya Jawa yang rasanya cenderung manis berkat penggunaan kecap manis. Gaya ini juga menggunakan bumbu-bumbu seperti bawang merah, bawang putih, dan cabai yang ditumis. Kategori kedua adalah gaya nasi goreng Sumatra. Umumnya, bumbu nasi goreng Sumatra menggunakan rampah bubuk, dan memiliki rasa yang lebih tajam seperti kari. Katergori yang ketiga adalah gaya Indonesia timur yang memiliki nasi goreng berwarna merah. Menurut Harry warna merah ini disebabkan oleh tidak adanya kecap manis di Indonesia Timur pada waktu itu. Sehingga mereka membuat nasi goreng dengan saos mereh yang ada."

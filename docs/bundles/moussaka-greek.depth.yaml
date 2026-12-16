@@ -1,0 +1,151 @@
+# ── moussaka-greek ───────────────────────────────────────────────
+#
+# The Field Guide's practice notes for the Greek moussaka: how it is
+# prepared, what it tastes like, what happens at the table, what to ask,
+# where it sits today, and one study a reader can operate.
+#
+# The dish already carries its history, its places and its ingredients.
+# What it carried no note of at all was the practice: the two treatments
+# the aubergine gets before it is layered, the spices that season the
+# meat and the white sauce, how many the dish feeds, and the list the
+# dish sits on today.
+#
+# Every note carries ONE source and the exact passage it comes from.
+# The locators are quoted verbatim from the captures under
+# docs/research-pilot-phase5/moussaka-greek-captures/.
+#
+# The sources are declared once here, and every source declared here is
+# cited by a note below. A claim may cite only a source this file
+# declares.
+
+format_version: 1
+bundle_key: moussaka-greek.depth
+dish:
+  slug: moussaka-greek
+  name: Moussaka
+
+sources:
+  - key: s06-gnto-mousaka
+    id: c50047e2-f013-5855-8095-544f358592ed
+    source_type: web
+    title: "Mousaka (recipe)"
+    url: "https://www.visitgreece.gr/en/experiences/gastronomy/recipes/mousaka"
+    language: en
+    citation_text: "Mousaka (recipe). Greek National Tourism Organisation."
+    source_class: S3
+  - key: s07-gnto-cherished-dishes
+    id: e9258997-e684-5acb-a7f9-73c527a40954
+    source_type: web
+    title: "Cherished Greek Dishes"
+    url: "https://www.visitgreece.gr/en/experiences/gastronomy/traditional-cuisine/cherished-greek-dishes"
+    language: en
+    citation_text: "Cherished Greek Dishes. Greek National Tourism Organisation."
+    source_class: S3
+  - key: s09-cnrtl-moussaka
+    id: 074a4f30-0f25-59b4-8fd8-e630caaa752a
+    source_type: web
+    title: "Définition de MOUSSAKA — Portail lexical"
+    url: "https://www.cnrtl.fr/definition/moussaka"
+    language: fr
+    citation_text: "MOUSSAKA, définition du Trésor de la Langue Française informatisé. CNRS — Centre National de Ressources Lexicales et Computationnelles."
+    source_class: S5
+  - key: s10-larousse-moussaka
+    id: 338d993e-3554-57fa-aef4-0206f01c6b01
+    source_type: web
+    title: "Moussaka (recipe), P.-L. Viel"
+    url: "https://www.editions-larousse.fr/recette/moussaka/"
+    language: fr
+    citation_text: "Viel, P.-L. Moussaka (recipe). Éditions Larousse."
+    source_class: S5
+
+# ── the practice notes ────────────────────────────────────────────
+#
+# One comparison, on a named axis: the two ways the aubergine is treated
+# before it is layered. The Greek recipe grills it; Larousse's French
+# recipe salts it, drains it and pan-fries it. The other preparation
+# group holds one note, which the reader shows as a plain list entry
+# rather than as a comparison.
+
+practice_notes:
+  - key: p-moussaka-the-greek-bake-under-bechamel
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "The Greek bake, under béchamel"
+    what_changes: "The Greek National Tourism Organisation's recipe bakes the dish at a moderate temperature until the béchamel on top is golden brown."
+    source: s06-gnto-mousaka
+    locator: "Place the baking dish in the oven and bake at a moderate temperature until the béchamel is golden brown."
+  - key: p-moussaka-grilled-aubergine
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Grilled aubergine"
+    what_changes: "The Greek National Tourism Organisation's recipe grills the aubergine until it is only lightly cooked."
+    source: s06-gnto-mousaka
+    locator: "In a frying pan, brown the potatoes. Grill the eggplants until lightly cooked."
+  - key: p-moussaka-the-french-salted-and-pan-fried-aubergine
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "The French recipe's salted, pan-fried aubergine"
+    what_changes: "Larousse's French recipe cuts the aubergine into 3 mm slices, salts them in a colander and leaves them to drain for at least an hour, then pan-fries them in olive oil."
+    source: s10-larousse-moussaka
+    locator: "Coupez les aubergines en tranches de 3 mm d'épaisseur. Mettez-les dans une passoire, salez-les puis laissez-les dégorger pendant 1 heure au minimum. Pendant ce temps, faites griller les tranches d'aubergines dégorgées dans une poêle avec le reste d'huile d'olive, pendant 6 à 8 minutes."
+  - key: p-moussaka-cinnamon-and-nutmeg
+    kind: sensory
+    sequence: 1
+    label: "Cinnamon and nutmeg"
+    sensory_text: "The Greek National Tourism Organisation's recipe seasons the beef with a pinch of cinnamon and the white sauce with grated nutmeg."
+    source: s06-gnto-mousaka
+    locator: "1 kg ground beef ½ cup olive oil 2 onions, finely chopped 1 glass white wine 1 tbsp tomato paste A pinch of cinnamon Salt and pepper to taste For the white sauce (Bechamel): 6 tbsp butter 8 tbsp flour 1 liter milk 1 egg grated nutmeg"
+  - key: p-moussaka-straight-from-the-oven
+    kind: at_the_table
+    sequence: 1
+    label: "Straight from the oven"
+    instruction_text: "Larousse's French recipe serves the moussaka as soon as it comes out of the oven."
+    source: s10-larousse-moussaka
+    locator: "Mettez la moussaka à cuire pendant 45 minutes au four ; servez-la aussitôt."
+  - key: p-moussaka-where-does-the-name-come-from
+    kind: question
+    sequence: 1
+    label: "Where does the name come from?"
+    question_text: "Where does the name come from?"
+    answer_text: "The TLFi dictionary takes it from Turkish musaka, and that from Egyptian Arabic musaqqa'a, \"a dish of aubergines and meat\"."
+    source: s09-cnrtl-moussaka
+    locator: "Empr. au turc musaka, et celui-ci à l'ar. d'Égypte musaqqa ̔a « plat à base d'aubergines et de viande » (NED Suppl.2 ; H. Wehr, A Dictionary of Modern Written Arabic). Du turc, le mot est également passé dans plusieurs lang. balkaniques : roum. musaca (Romania t. 31, p. 580; DER), gr. mod. μουσακα̃ς, albanais, serbo-croate et bulg. musaka, etc."
+  - key: p-moussaka-what-is-the-white-layer
+    kind: question
+    sequence: 2
+    label: "What is the white layer?"
+    question_text: "What is the white layer on top?"
+    answer_text: "The Greek National Tourism Organisation describes the top layer as béchamel sauce and grated cheese."
+    source: s07-gnto-cherished-dishes
+    locator: "This all-time classic food experience includes slices of sautéed aubergines arranged at the bottom of a baking dish, lightly fried slices of potato layered on the aubergines, minced meat cooked in advance with spices and tomato sauce, and a top layer of bechamel sauce and grated cheese."
+  - key: p-moussaka-among-the-most-popular-greek-dishes
+    kind: present_day
+    sequence: 1
+    label: "Among the most popular Greek dishes"
+    country: "Greece"
+    context_kind: documented_reception
+    difference: "The Greek National Tourism Organisation counts moussaka among the most popular Greek dishes."
+    source: s07-gnto-cherished-dishes
+    locator: "A world of flavours is included in one of the most popular Greek dishes: mousaka!"
+  - key: p-moussaka-read-it-from-the-top-down
+    kind: study
+    sequence: 1
+    label: "Read it from the top down"
+    sensory_text: "The Greek National Tourism Organisation's own description puts the layers in this order, bottom to top: sautéed aubergine, lightly fried potato, minced meat cooked in advance with spices and tomato sauce, and béchamel sauce with grated cheese."
+    study_kind: first_bite_chooser
+    study_payload:
+      prompt: "Which layer would you start with?"
+      options:
+        - label: "The béchamel and cheese"
+          text: "Béchamel sauce and grated cheese, the top layer."
+        - label: "The minced meat"
+          text: "Minced meat cooked in advance with spices and tomato sauce."
+        - label: "The potato"
+          text: "Lightly fried slices of potato, layered on the aubergines."
+        - label: "The aubergine"
+          text: "Slices of sautéed aubergine, arranged at the bottom of the baking dish."
+    source: s07-gnto-cherished-dishes
+    locator: "This all-time classic food experience includes slices of sautéed aubergines arranged at the bottom of a baking dish, lightly fried slices of potato layered on the aubergines, minced meat cooked in advance with spices and tomato sauce, and a top layer of bechamel sauce and grated cheese."
