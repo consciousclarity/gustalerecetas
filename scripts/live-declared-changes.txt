@@ -408,6 +408,23 @@ e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  statements -4
 # `public.ingredients`. Zero rows added or deleted (`ingredients +0`).
 8c345e9ea3e1756cbbcbe7b710e8139b1c3e6d7a6bd9066fd13637dc84f07641  ingredients +0
 
+# ── gus-259: the Vanguard 100 metadata cleanup ────────────────────────
+#
+# `db/migrations/gus-259-vanguard-metadata-cleanup.sql`.
+#
+# Rewrites `alt_text` on three `public.media` rows -- two that carried a
+# private email address in the text a reader is served, and one published
+# cover whose alt text was an unfilled template -- and corrects the
+# `category` of five `public.ingredients` rows, one of which was a
+# published duplicate with no category and no dish.
+#
+# Every row is UPDATED in place: no row is added and no row is deleted, so
+# both deltas are zero. Measured on a disposable Postgres 18 copy of live
+# (a per-table diff across every table in the schema, before and after):
+# `media +0` and `ingredients +0`.
+620842866b39d4cdec3562fc5d743b424eb22e3e747ff401b834bf749a5f0a78  media +0
+620842866b39d4cdec3562fc5d743b424eb22e3e747ff401b834bf749a5f0a78  ingredients +0
+
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
 # This bundle is NOT published to live. It is bound here because the
