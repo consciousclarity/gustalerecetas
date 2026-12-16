@@ -1,11 +1,19 @@
-# Recipe style — "The Working Record" v2
+# Recipe style — "The Working Record" v3: the Gustale method
 
-**For:** gustale.com/recipes · **Owner:** Alejandro · **Written:** 2026-11-20 (Claude) ·
-**Replaces:** RECIPE-STYLE.md v1 · **Ships with:** the Hermes skill `gustale-recipe-writer`, which contains
+**For:** gustale.com/recipes · **Owner:** Alejandro · **Written:** 2026-11-20, v3 2026-12-16 (Claude) ·
+**Replaces:** v2 (and v1) · **Ships with:** the Hermes skill `gustale-recipe-writer`, which contains
 `recipe-record.schema.json`, `check_recipe.py`, `new-recipe.sh` and `examples/joulutorttu-pinwheel.json` ·
 **Related:** BRIEF_SOURCING_DIFFICULTY.md (substitutes, `is_key`, `cost_weight`)
 
-This version keeps v1's evidence model: nothing is invented, the cue is the instruction, failure is content,
+**v3, in one paragraph (Alejandro's guideline, 2026-12-16).** Gustale does not copy recipes, and it does not
+retell one source's recipe in new words. It builds **its own recipe from several qualified sources**: every
+real choice in the method (a ratio, a temperature, a time, a technique) is decided by comparing what the
+sources do, and the decision is logged with its reason. The result should be the more optimal, better-reasoned
+version of the dish. Because no one has cooked that exact recipe yet, it is published labelled
+**"not yet cooked by Gustale, needs review"** until a person cooks it and confirms it. §6 has the method, the
+publish gate and the label; §9 lists what changed from v2.
+
+The rest of v2 stands. It kept v1's evidence model: nothing is invented, the cue is the instruction, failure is content,
 and disputes are stated. From the "Cook Beside Me" study it adds the parts that help a cook at the stove:
 a facts strip with a timeline of hands-on and waiting time, up to three key moments marked ▲, substitutions
 beside the ingredients, and a leftovers note when a source has one. The writer now returns validated JSON
@@ -26,8 +34,11 @@ belong to Gustale alone, because they come from the archive:
 1. **The recipe is a record, not a performance.** The record block describes the practice the way a field
    notebook would: what it is, where and when it is eaten, and what it is like when it comes out right. There
    is no host, no "I" or "we", no story, no persona and no mascot.
-2. **Provenance sits in the facts strip.** "Follows world.food · checked against 5 more sources" sits next to
-   the yield and times. No other recipe site puts its evidence at the top.
+2. **Provenance sits in the facts strip.** "Developed from 6 sources · not yet cooked by Gustale, needs review"
+   sits next to the yield and times; once a person has cooked it, "Developed from 6 sources · cooked and checked".
+   No other recipe site puts its evidence at the top.
+2a. **The decisions are shown.** Every choice the method makes between sources is logged with its reason and
+   readable under *Sources and evidence*. A reader can see why the recipe salts the aubergine or bakes at 220 °C.
 3. **"Accounts differ" markers.** A step that sources disagree on (an oven temperature, a time, a shape) carries
    a small marker that links to the dispute. The page doesn't pick a winner.
 4. **Named gaps.** When no source records a sign for a step, the page says "No sign recorded in the sources"
@@ -67,7 +78,9 @@ action, so both stay one tap away.
 ├──────────────────────────────────────┤
 │ Makes 24 · Active 45 min             │
 │ Total 3 h 20 · Demanding             │  facts strip (data)
-│ Follows world.food · +5 sources      │  provenance (from sources[])
+│ Developed from 6 sources ·           │  provenance (from sources[] and
+│ not yet cooked by Gustale, needs     │  kitchen_tested)
+│ review                               │
 │ Sourcing: Moderate in Germany ▸      │  computed by the sourcing engine
 │ ▮5 ▯25 ▮10 ▯2 h ▮25 ▯12 ▮5           │  timeline: ▮ hands-on  ▯ waiting
 ├──────────────────────────────────────┤
@@ -284,6 +297,15 @@ read it back out of the record.
   "dispute": {                  // step key -> the dispute variation key it is subject to
     "chop": "browning-first"
   },
+  "method_decisions": [         // v3: the decision log, copied from method_decisions[] as is
+    { "key": "d-oven", "topic": "temperature", "choice": "220 °C (425 °F), 10–12 minutes",
+      "basis": "consensus", "source_ids": ["src-a", "src-b"],
+      "alternatives": [{ "text": "225 °C (435 °F)", "source_ids": ["src-c"] }],
+      "reason": "…", "applies_to": { "steps": ["bake"] } }
+  ],
+  "kitchen_tested": {           // v3: drives the label; the writer always writes not_cooked
+    "status": "not_cooked"      // "cooked" only with cooked_by + cooked_on, set by a person
+  },
   "cue_missing": [              // the steps that need a cue and no source gives one
     "chop"
   ]
@@ -316,37 +338,79 @@ Three stages run as three linked cards on the Hermes Kanban board `gustale-recip
 all three for a dish; setup and commands are in the skill's `SETUP.md`.
 
 1. **Research → source sheet.**
-   - Finds at least two independent sources. Independent means not copied from each other; identical wording
-     or the same odd quantities give a copy away.
-   - Fills `templates/source-sheet.md` with the facts each source gives, in its own short notes.
+   - Finds **at least three independent qualified sources**: published cookbooks, culinary institutions and
+     schools, test kitchens, named cooks of the dish's own region, established recipe sites. Independent means
+     not copied from each other; identical wording or the same odd quantities give a copy away. A source that
+     documents its own testing is marked `tested`.
+   - Adds a food-safety authority as a `reference` source whenever the dish has a safety-critical step
+     (meat, poultry, fish and egg doneness, preserving, fermenting, cooling and reheating).
+   - Fills `templates/source-sheet.md` with the facts each source gives, in its own short notes, and lists
+     **every point where the sources differ** (a ratio, a temperature, a time, a technique, an ingredient).
    - Saves each source's method text as `sources/<source-id>.txt`, for the originality check only. These files
-     are never published.
-   - Picks the **base source**, the one with the most complete method. It becomes the recipe's spine.
-   - Blocks its own card if fewer than two independent sources exist.
-2. **Write → JSON record.** Works from the source sheet only and does no browsing. The prompt is in §7. It
-   runs `check_recipe.py --sources-dir sources/` until the result is PASS.
-3. **Verify.** Checks every number, sign, failure and substitute against the sheet, runs the checker again,
-   sets the final confidence, writes `verify-report.md`, deletes `sources/` **only if the recipe is actually
-   published** (a record that stops at review keeps its captures, because the gate below asks for a re-check),
-   and then acts on the gate below.
+     are **never published and never committed** to the public repository.
+   - Blocks its own card if fewer than three independent qualified sources exist.
+2. **Write → JSON record.** Works from the source sheet only and does no browsing. Decides each point of
+   difference by the method below, logs it in `method_decisions`, and writes the recipe. The prompt is in §7.
+   It runs `check_recipe.py --sources-dir sources/` until the result is PASS.
+3. **Verify.** Checks every number, sign, failure, substitute and decision against the sheet, reads the whole
+   method once as a cook to confirm the decisions fit together, runs the checker again, sets the final
+   confidence, writes `verify-report.md`, deletes `sources/` **only if the recipe is actually published** (a
+   record that stops at review keeps its captures, because the gate below asks for a re-check), and then acts
+   on the gate below.
 
-**Never blend sources.** Quantities, times and temperatures come from the base source. The other sources
-confirm the base and add signs, failures and substitutions. Where they differ, the difference goes into
-*Variations and disputes* and gets a `dispute` marker on the step. Averaging two sources produces a recipe
-nobody has cooked.
+### The Gustale method: decide, never average
+
+There is no base source. The recipe is Gustale's, built from all the qualified sources:
+
+1. **Find the points of difference.** Where every qualified source agrees, the recipe does that. Where they
+   differ, each difference is one decision.
+2. **Decide each one, with a reason.** Choose one of the sources' practices, in this order of weight:
+   - **safety_authority**: a food-safety authority sets it. Safety-critical values (doneness temperatures,
+     preserving, fermenting, cooling) are taken from the authority and are **never** "improved" or traded off.
+   - **dish_identity**: it is what makes the dish this dish (moussaka's aubergine and béchamel), even when a
+     source skips it.
+   - **tested_source**: a source that documents its testing shows that one way works better, and says why.
+   - **food_science**: a cited food-science reason (salting draws water out, so the aubergine takes up less oil).
+   - **consensus**: most qualified sources do it.
+3. **Never average.** A temperature halfway between two sources, or a quantity between two recipes, is a recipe
+   nobody has cooked. Pick a practice a source actually uses. The only exception is a quantity that must be
+   rescaled for a different yield, which is arithmetic, not averaging.
+4. **Make it fit together.** After the decisions, check that the recipe is one coherent method: the ratios,
+   salt, liquid and times agree with each other and with the chosen technique. If two decisions pull against
+   each other, take both from the same source, and log why.
+5. **Keep the other ways visible.** A practice not chosen goes under *Variations and disputes* when it gives a
+   different dish or a real regional form, with an "Accounts differ" marker on the step.
+6. **Log every decision** in `method_decisions`: the topic, the choice, what it applies to, the basis, the
+   sources that do it, the alternatives and their sources, and a one-sentence reason in Gustale's words. The
+   checker refuses a record whose every decision rests on a single source, because that is that source's
+   recipe, not Gustale's.
 
 **Confidence** decides which existing publish rule applies. HIGH auto-publishes as `system:auto-publish`,
 within the on/off switch and the daily cap. MEDIUM waits for Alejandro. LOW never publishes.
 
 - **HIGH** requires all of the following:
-  - The base source and at least one independent source agree on the key ingredients, the technique, the key
-    quantities (within ±15 % at the same yield) and the oven temperature (within 10 °C) (D2).
+  - At least three independent qualified sources agree on the key ingredients and the technique (D2).
+  - Every decision between sources has a real reason, and no decision averages.
+  - Safety-critical values come from a food-safety authority.
   - Every step that needs a sign has a sourced one.
   - There are at least 2 failure entries.
   - Every ingredient has an Atlas id.
   - `check_recipe.py` reports no errors, including the originality check.
 - **MEDIUM:** the dish is clear, but one of the HIGH conditions fails.
-- **LOW:** there is only one source, a key ingredient or the technique is disputed, or a hard rule can't be met.
+- **LOW:** fewer than three qualified sources, a key ingredient or the technique is disputed with no
+  decisive reason, or a hard rule can't be met.
+
+### Published, and labelled honestly (D7)
+
+A Gustale recipe is decided from sources, but no one has cooked that exact recipe when it is published. So:
+
+- The writer always sets `kitchen_tested.status` to `not_cooked`.
+- The page shows **"not yet cooked by Gustale, needs review"** in the facts strip, and the JSON-LD says nothing
+  about testing.
+- Only a person who has cooked this exact recipe may set `cooked`, with `cooked_by`, `cooked_on` and notes on
+  anything they changed. The label then reads "cooked and checked". An agent never sets it.
+- If cooking shows a decision was wrong, the decision is revised in `method_decisions` with the cook's finding
+  as its reason, and the recipe goes through verify again.
 
 ## 7. The writer prompt
 
@@ -364,14 +428,15 @@ for the write stage.
 >
 > **You receive** a source sheet containing:
 > - the Atlas dish record (slug, names, place, definition)
-> - the base source and at least one confirming source, with every quantity, time, temperature, sign, failure,
->   substitution and storage note each one gives
+> - at least three independent qualified sources (and a food-safety authority when the dish has a
+>   safety-critical step), with every quantity, time, temperature, sign, failure, substitution and storage note
+>   each one gives, and the list of points where they differ
 > - the evidence state and the target locales
 > - the Atlas ingredient ids and names
 > - a `sources/` folder holding each source's text, for the originality check
 > - any prior version of this recipe.
 >
-> **You return** one JSON object, valid against `recipe-record.schema.json` 2.0, and nothing else.
+> **You return** one JSON object, valid against `recipe-record.schema.json` 3.0, and nothing else.
 > `examples/joulutorttu-pinwheel.json` shows the shape. Don't reuse its sentences.
 >
 > **Hard rules**
@@ -379,9 +444,14 @@ for the write stage.
 >    from the source sheet and carries the `source_ids` it came from. If no source gives a sign for a step that
 >    needs one, keep the time, set `cue_missing: true` and `cue: null`, and name the step in `agent.gaps`.
 >    A named gap is useful; a filled gap is a lie.
-> 2. **Never blend.** Numbers come from the base source. Confirming sources confirm it and add signs, failures
->    and substitutions. Where sources differ, write the difference as a `dispute` in variations and set
->    `dispute` on each affected step. Never average.
+> 2. **Decide, never average.** There is no base source: the recipe is Gustale's own, built from all the
+>    qualified sources. Where they agree, do that. Where they differ, choose ONE practice a source actually uses,
+>    by this weight: a food-safety authority (never traded off) > what makes the dish this dish > a source that
+>    documents its testing > a cited food-science reason > what most sources do. Never take a value between two
+>    sources. Log each choice in `method_decisions` (topic, choice, applies_to, basis, source_ids,
+>    alternatives, a one-sentence reason in your words). Then check the whole method fits together. A practice
+>    not chosen that gives a different dish or a regional form goes under variations as a `dispute` or
+>    `variation`, with `dispute` set on the affected step.
 > 3. **Original wording.** Facts come from the sources; every sentence is yours.
 >    - Never share a run of 8 or more words with a source (numbers and units don't count).
 >    - Don't follow a source's sentence shapes or clause order. Rebuild each step from the facts.
@@ -455,13 +525,18 @@ for the write stage.
 >
 > **Confidence.** Propose `agent.confidence`; the verifier makes the final call.
 > - HIGH only if all of these hold:
->   - The base source and at least one independent source agree on the key ingredients, the technique, the key
->     quantities (±15 % at the same yield) and the oven temperature (±10 °C).
+>   - At least three independent qualified sources agree on the key ingredients and the technique.
+>   - Every decision between sources has a real reason, and none averages.
+>   - Safety-critical values come from a food-safety authority.
 >   - Every step that needs a sign has a sourced one.
 >   - There are at least 2 failures.
 >   - Every ingredient has an Atlas id.
 > - MEDIUM if one of those fails but the dish is clear.
-> - LOW if there is only one source, a key ingredient or the technique is disputed, or a hard rule can't be met.
+> - LOW if there are fewer than three qualified sources, a key ingredient or the technique is disputed with no
+>   decisive reason, or a hard rule can't be met.
+>
+> **Kitchen testing.** Always set `kitchen_tested` to `{"status": "not_cooked"}`. Only a person who has cooked
+> the recipe may change it.
 >
 > List every gap in `agent.gaps` and every disagreement in `agent.disputes`.
 >
@@ -488,7 +563,7 @@ errors or near-copy warnings. The only warnings are for the placeholder sources 
 *Hero: Star-shaped pastries dusted with powdered sugar, dark prune jam at each centre, beside a cup of coffee. (Illustration)*
 
 Makes about 24 · Active 45 min · Total about 3 h 20 min · Demanding
-Follows world.food · checked against 5 more sources
+Developed from 6 sources · not yet cooked by Gustale, needs review
 Timeline: ▮ 5 min start the jam · ▯ 25 min simmer the jam · ▮ 10 min make the dough · ▯ 2 h chill the dough; the jam cools · ▮ 25 min roll, cut and shape · ▯ 12 min bake · ▮ 5 min cool and dust
 
 **The record**
@@ -580,7 +655,7 @@ A Finnish Advent pastry: squares of quark dough are slit from each corner, and a
 
 **Sources and evidence**
 
-- world.food (base): Base method, quantities, bake and the toothpick fix.
+- world.food: Method, quantities, bake and the toothpick fix.
 - Curious Cuisiniere: Jam consistency and runny fillings.
 - The Food Dictator: Shape and the bake cue.
 - Bake From Scratch: Sealing the tips; puff pastry.
@@ -590,6 +665,22 @@ A Finnish Advent pastry: squares of quark dough are slit from each corner, and a
 Sources name prune as the traditional filling, while most recipes now in print call for bought jam. The bake is disputed; both readings appear under Variations and disputes.
 
 ---
+
+## 9. What changed from v2 (2026-12-16)
+
+- **No base source.** v2 followed one source's quantities, times and temperatures and let the others only
+  confirm it, so a recipe was essentially one source's recipe in new words. v3 builds Gustale's own recipe from
+  at least three qualified sources, deciding each difference with a logged reason (§6, "The Gustale method").
+- **Decide, never average** replaces "never blend". v2's warning stays true (an average is a recipe nobody has
+  cooked), so v3 picks a practice a source actually uses, with a reason.
+- **New record fields** (schema 3.0): `method_decisions` (the decision log) and `kitchen_tested`.
+  `base_source_id` is gone, and a source's `role` is `qualified` or `reference`; `tested` marks a source that
+  documents its testing.
+- **Safety** values come only from a food-safety authority and are never "improved".
+- **The label** "not yet cooked by Gustale, needs review" until a person cooks the recipe (D7).
+- **The checker** enforces three qualified sources, the decision log, no single-source recipe, safety from an
+  authority, and that only a person sets `cooked`. `scripts/test_check_recipe.py` tests these rules.
+- **The worked example** now carries six logged decisions drawn only from what it already cited.
 
 ## 9. What changed from v1
 
@@ -623,7 +714,8 @@ Sources name prune as the traditional filling, while most recipes now in print c
 ## 10. Decisions (defaults in force until Alejandro changes them)
 
 - **D1 Units.** Metric is canonical, with imperial in parentheses in prose. US measures come from the page toggle.
-- **D2 "Agree" for HIGH.** Key quantities within ±15 % at the same yield, and oven temperature within 10 °C.
+- **D2 "Agree" for HIGH** (v3). At least three independent qualified sources agree on the key ingredients and
+  the technique. Quantities and temperatures no longer have to match a base source: they are decided (§6).
 - **D3 Image credit.** Generated images are credited "Illustration".
 - **D4 Storage.** One small migration, proposed by Hermes at the first review:
   - widen `recipe_sentences.field` with `precondition`, `key_moment`, `failure`, `variation`, `keeping` and
@@ -632,5 +724,10 @@ Sources name prune as the traditional filling, while most recipes now in print c
     pieces, total time and image briefs.
   Until it is applied, recipes stop at review.
 - **D6 Difficulty.** Simple / Moderate / Demanding are stored as 1 / 2 / 3 in `recipes.difficulty`.
+- **D7 Label (Alejandro, 2026-12-16).** Recipes publish (HIGH automatically, within the switch and the cap)
+  labelled "not yet cooked by Gustale, needs review"; the label changes to "cooked and checked" only when a
+  person has cooked the exact recipe and recorded it in `kitchen_tested`.
+- **D8 The Gustale method (Alejandro, 2026-12-16).** Gustale doesn't copy and doesn't follow one source: it
+  improves the recipe from several qualified sources, deciding each difference with a logged reason (§6).
 - **D5 Originality thresholds.** 8 or more shared words is an error, 6 or more is a warning; numbers and units
   are ignored.

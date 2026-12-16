@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check_recipe.py: check a Gustale recipe record (The Working Record v2).
+"""check_recipe.py: check a Gustale recipe record (The Working Record v3, the Gustale method).
 
 Usage:
   python3 check_recipe.py RECORD.json [--schema recipe-record.schema.json] [--only-locale en]
@@ -8,7 +8,10 @@ Usage:
 Runs the JSON Schema (when the jsonschema package is installed), then the
 cross-field rules the schema cannot express: matching keys across locales,
 timeline sums, key-moment count, cue inside step text, word budgets, banned
-words, source references and the HIGH-confidence conditions.
+words, source references, the method-decision log (v3: at least three
+independent qualified sources, no recipe that is one source's recipe in new
+words, safety only from a food-safety authority), the kitchen-testing status
+and the HIGH-confidence conditions.
 
 Exit code 0 = no errors (warnings allowed). 1 = errors. 2 = unreadable input.
 Word budgets are errors for "en" and warnings for other languages.
@@ -126,15 +129,66 @@ def check_record(rec, rep):
             if i not in src_set:
                 rep.err(where, f"unknown source '{i}'")
 
-    # sources
-    bases = [s for s in rec["sources"] if s["role"] == "base"]
-    if len(bases) != 1:
-        rep.err("sources", f"exactly one base source required, found {len(bases)}")
-    elif bases[0]["id"] != rec["base_source_id"]:
-        rep.err("base_source_id", "does not match the source with role 'base'")
+    # sources (v3: the Gustale method; no source is a template)
+    qualified = [s for s in rec["sources"] if s["role"] == "qualified" and s.get("independent")]
+    if len(qualified) < 3:
+        rep.err("sources", f"at least 3 independent qualified sources required, found {len(qualified)}")
     for s in rec["sources"]:
         if not s.get("url") and not s.get("isbn"):
             rep.warn(f"sources.{s['id']}", "no url or isbn")
+    roles = {s["id"]: s["role"] for s in rec["sources"]}
+
+    # method decisions: every real choice, what the sources do, what Gustale chose and why
+    decs = rec["method_decisions"]
+    for d in dupes(keys(decs)):
+        rep.err("method_decisions", f"duplicate key '{d}'")
+    for d in decs:
+        w = f"method_decisions.{d['key']}"
+        cite(w, d["source_ids"])
+        for a in d.get("alternatives", []):
+            cite(f"{w}.alternatives", a["source_ids"])
+        to = d.get("applies_to", {})
+        for k in to.get("steps", []):
+            if k not in steps:
+                rep.err(w, f"applies_to unknown step '{k}'")
+        for k in to.get("ingredients", []):
+            if k not in ings:
+                rep.err(w, f"applies_to unknown ingredient '{k}'")
+        if d["topic"] == "safety" and d["basis"] != "safety_authority":
+            rep.err(w, "a safety decision must rest on a food-safety authority (basis safety_authority); "
+                       "safety is never 'improved'")
+        if d["basis"] == "safety_authority" and not any(roles.get(i) == "reference" for i in d["source_ids"]):
+            rep.err(w, "basis safety_authority needs a cited source with role 'reference' (the authority)")
+        if d["basis"] == "consensus":
+            n_alt = sum(len(a["source_ids"]) for a in d.get("alternatives", []))
+            if len(d["source_ids"]) <= n_alt:
+                rep.err(w, f"basis consensus, but {len(d['source_ids'])} source(s) do it and {n_alt} do otherwise")
+        if d.get("alternatives") and len(d["reason"].split()) < 6:
+            rep.warn(w, "a choice between sources needs a real reason (one full sentence)")
+    # Gustale's recipe, not one source's recipe in new words
+    if decs:
+        per = {}
+        for d in decs:
+            for i in d["source_ids"]:
+                per[i] = per.get(i, 0) + 1
+        sole = {frozenset(d["source_ids"]) for d in decs}
+        if len(sole) == 1 and len(next(iter(sole))) == 1 and len(decs) >= 3:
+            rep.err("method_decisions", f"every decision rests on the single source '{next(iter(sole))}' alone: "
+                                        "that is that source's recipe, not Gustale's")
+        top, n = max(per.items(), key=lambda kv: kv[1])
+        only_top = sum(1 for d in decs if d["source_ids"] == [top])
+        if len(decs) >= 5 and only_top / len(decs) > 0.6:
+            rep.warn("method_decisions", f"{only_top} of {len(decs)} decisions rest on '{top}' alone; "
+                                         "check the other sources were weighed")
+    if len(decs) < 3:
+        rep.warn("method_decisions", f"only {len(decs)} decision(s) logged; a full method usually has 5 or more")
+
+    # kitchen testing: only a person sets 'cooked'
+    kt = rec["kitchen_tested"]
+    if kt["status"] == "cooked" and not (kt.get("cooked_by") and kt.get("cooked_on")):
+        rep.err("kitchen_tested", "status 'cooked' needs cooked_by and cooked_on")
+    if kt["status"] == "cooked" and kt.get("cooked_by", "").lower().startswith(("system", "hermes", "claude", "agent")):
+        rep.err("kitchen_tested", "only a person who cooked it can set 'cooked'")
 
     # ingredients
     for i in rec["ingredients"]:
@@ -236,8 +290,10 @@ def check_record(rec, rep):
             rep.err("agent.confidence", "HIGH with a missing cue")
         if len(rec["failures"]) < 2:
             rep.err("agent.confidence", "HIGH with fewer than 2 failure entries")
-        if sum(1 for s in rec["sources"] if s["independent"]) < 2:
-            rep.err("agent.confidence", "HIGH needs at least 2 independent sources")
+        if sum(1 for s in rec["sources"] if s["independent"] and s["role"] == "qualified") < 3:
+            rep.err("agent.confidence", "HIGH needs at least 3 independent qualified sources")
+        if any(d.get("alternatives") and len(d["reason"].split()) < 6 for d in rec["method_decisions"]):
+            rep.err("agent.confidence", "HIGH with a choice between sources that has no real reason")
         if any(i["ingredient_id"] is None for i in rec["ingredients"]):
             rep.err("agent.confidence", "HIGH with an ingredient missing its Atlas id")
     for s in rec["steps"]:

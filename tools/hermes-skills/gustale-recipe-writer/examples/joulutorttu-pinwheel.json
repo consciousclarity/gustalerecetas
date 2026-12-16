@@ -1,9 +1,8 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "3.0",
   "dish_slug": "joulutorttu",
   "recipe_slug": "joulutorttu-pinwheel",
   "source_language": "fi",
-  "base_source_id": "src-worldfood",
   "difficulty": "demanding",
   "yield": {
     "pieces": 24,
@@ -75,8 +74,12 @@
       "is_optional": false,
       "is_key": true,
       "cost_weight": "major",
-      "accepted_forms": ["dried"],
-      "source_ids": ["src-worldfood"]
+      "accepted_forms": [
+        "dried"
+      ],
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "sugar",
@@ -88,7 +91,9 @@
       "is_key": false,
       "cost_weight": "major",
       "accepted_forms": null,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "water",
@@ -100,7 +105,9 @@
       "is_key": false,
       "cost_weight": "minor",
       "accepted_forms": null,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "quark",
@@ -111,8 +118,12 @@
       "is_optional": false,
       "is_key": true,
       "cost_weight": "major",
-      "accepted_forms": ["fresh"],
-      "source_ids": ["src-worldfood"]
+      "accepted_forms": [
+        "fresh"
+      ],
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "butter",
@@ -124,7 +135,9 @@
       "is_key": false,
       "cost_weight": "major",
       "accepted_forms": null,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "flour",
@@ -136,7 +149,9 @@
       "is_key": false,
       "cost_weight": "major",
       "accepted_forms": null,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "egg",
@@ -148,7 +163,9 @@
       "is_key": false,
       "cost_weight": "major",
       "accepted_forms": null,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "icing",
@@ -160,7 +177,9 @@
       "is_key": false,
       "cost_weight": "minor",
       "accepted_forms": null,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     }
   ],
   "substitutes": [
@@ -170,7 +189,9 @@
       "substitute_ingredient_id": "atlas:ricotta",
       "substitute_form": "fresh",
       "suitability": "suitable",
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "sub-jam",
@@ -178,7 +199,9 @@
       "substitute_ingredient_id": null,
       "substitute_form": "canned_or_packaged",
       "suitability": "suitable",
-      "source_ids": ["src-curious"]
+      "source_ids": [
+        "src-curious"
+      ]
     },
     {
       "key": "sub-puff",
@@ -186,7 +209,9 @@
       "substitute_ingredient_id": "atlas:puff-pastry",
       "substitute_form": "frozen",
       "suitability": "approximate",
-      "source_ids": ["src-bakefromscratch"]
+      "source_ids": [
+        "src-bakefromscratch"
+      ]
     },
     {
       "key": "sub-runny",
@@ -194,7 +219,9 @@
       "substitute_ingredient_id": null,
       "substitute_form": null,
       "suitability": "not_suitable",
-      "source_ids": ["src-curious"]
+      "source_ids": [
+        "src-curious"
+      ]
     }
   ],
   "equipment": [
@@ -220,14 +247,18 @@
       "section": "filling",
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "s2",
       "section": "filling",
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "s3",
@@ -237,35 +268,46 @@
       "key_moment": true,
       "cue_missing": false,
       "image": "img-jam",
-      "source_ids": ["src-worldfood", "src-curious"]
+      "source_ids": [
+        "src-worldfood",
+        "src-curious"
+      ]
     },
     {
       "key": "s4",
       "section": "filling",
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "s5",
       "section": "pastry",
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "s6",
       "section": "pastry",
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "s7",
       "section": "pastry",
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "s8",
@@ -274,14 +316,18 @@
       "time_max": 180,
       "key_moment": true,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "s9",
       "section": "shaping",
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"],
+      "source_ids": [
+        "src-worldfood"
+      ],
       "dispute": "v-bake"
     },
     {
@@ -289,28 +335,37 @@
       "section": "shaping",
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "s11",
       "section": "shaping",
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "s12",
       "section": "shaping",
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood", "src-fooddictator"]
+      "source_ids": [
+        "src-worldfood",
+        "src-fooddictator"
+      ]
     },
     {
       "key": "s13",
       "section": "shaping",
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "s14",
@@ -318,14 +373,19 @@
       "key_moment": true,
       "cue_missing": false,
       "image": "img-fold",
-      "source_ids": ["src-worldfood", "src-bakefromscratch"]
+      "source_ids": [
+        "src-worldfood",
+        "src-bakefromscratch"
+      ]
     },
     {
       "key": "s15",
       "section": "shaping",
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "s16",
@@ -334,7 +394,10 @@
       "time_max": 12,
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood", "src-fooddictator"],
+      "source_ids": [
+        "src-worldfood",
+        "src-fooddictator"
+      ],
       "dispute": "v-bake"
     },
     {
@@ -344,31 +407,41 @@
       "time_max": 5,
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "s18",
       "section": "finish",
       "key_moment": false,
       "cue_missing": false,
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     }
   ],
   "failures": [
     {
       "key": "f-tips",
       "step": "s14",
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "f-jam",
       "step": "s3",
-      "source_ids": ["src-curious"]
+      "source_ids": [
+        "src-curious"
+      ]
     },
     {
       "key": "f-dough",
       "step": "s8",
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     }
   ],
   "variations": [
@@ -376,17 +449,24 @@
       "key": "v-flower",
       "kind": "filed_separately",
       "recipe_slug": "joulutorttu-flower",
-      "source_ids": ["src-worldfood"]
+      "source_ids": [
+        "src-worldfood"
+      ]
     },
     {
       "key": "v-bake",
       "kind": "dispute",
-      "source_ids": ["src-valio", "src-worldfood"]
+      "source_ids": [
+        "src-valio",
+        "src-worldfood"
+      ]
     },
     {
       "key": "v-cognac",
       "kind": "variation",
-      "source_ids": ["src-taras"]
+      "source_ids": [
+        "src-taras"
+      ]
     }
   ],
   "sources": [
@@ -395,7 +475,7 @@
       "title": "Joulutorttu",
       "publisher": "world.food",
       "accessed": "2026-11-20",
-      "role": "base",
+      "role": "qualified",
       "independent": true
     },
     {
@@ -403,7 +483,7 @@
       "title": "Joulutorttu",
       "publisher": "Curious Cuisiniere",
       "accessed": "2026-11-20",
-      "role": "confirming",
+      "role": "qualified",
       "independent": true
     },
     {
@@ -411,7 +491,7 @@
       "title": "Joulutorttu",
       "publisher": "The Food Dictator",
       "accessed": "2026-11-20",
-      "role": "confirming",
+      "role": "qualified",
       "independent": true
     },
     {
@@ -419,7 +499,7 @@
       "title": "Joulutorttu",
       "publisher": "Bake From Scratch",
       "accessed": "2026-11-20",
-      "role": "confirming",
+      "role": "qualified",
       "independent": true
     },
     {
@@ -427,7 +507,7 @@
       "title": "Joulutorttu",
       "publisher": "Tara's Multicultural Table",
       "accessed": "2026-11-20",
-      "role": "confirming",
+      "role": "qualified",
       "independent": true
     },
     {
@@ -435,10 +515,144 @@
       "title": "Joulutortut",
       "publisher": "Valio",
       "accessed": "2026-11-20",
-      "role": "confirming",
+      "role": "qualified",
       "independent": true
     }
   ],
+  "method_decisions": [
+    {
+      "key": "d-filling",
+      "topic": "ingredient",
+      "choice": "Prune jam as the filling",
+      "basis": "dish_identity",
+      "applies_to": {
+        "ingredients": [
+          "prunes"
+        ],
+        "steps": [
+          "s1",
+          "s2",
+          "s3",
+          "s4"
+        ]
+      },
+      "source_ids": [
+        "src-worldfood",
+        "src-curious"
+      ],
+      "alternatives": [
+        {
+          "text": "Other thick jams such as lingonberry, blueberry, raspberry or apricot",
+          "source_ids": [
+            "src-curious"
+          ]
+        }
+      ],
+      "reason": "Sources name prune as the traditional filling, so the other jams stay as substitutions."
+    },
+    {
+      "key": "d-jam-thickness",
+      "topic": "technique",
+      "choice": "Reduce the jam until a line drawn through it stays open",
+      "basis": "consensus",
+      "applies_to": {
+        "steps": [
+          "s3"
+        ]
+      },
+      "source_ids": [
+        "src-worldfood",
+        "src-curious"
+      ],
+      "reason": "Both sources that discuss the filling tie a thin jam to filling escaping in the oven."
+    },
+    {
+      "key": "d-chill",
+      "topic": "time",
+      "choice": "Chill the dough 2–3 hours or overnight, until firm",
+      "basis": "consensus",
+      "applies_to": {
+        "steps": [
+          "s8"
+        ]
+      },
+      "source_ids": [
+        "src-worldfood"
+      ],
+      "reason": "Dough that is still soft smears and sticks under the rolling pin."
+    },
+    {
+      "key": "d-seal",
+      "topic": "technique",
+      "choice": "Seal the folded points with beaten egg",
+      "basis": "consensus",
+      "applies_to": {
+        "steps": [
+          "s14"
+        ]
+      },
+      "source_ids": [
+        "src-worldfood",
+        "src-bakefromscratch"
+      ],
+      "reason": "Points that are not sealed lift apart while the pastry rises."
+    },
+    {
+      "key": "d-oven",
+      "topic": "temperature",
+      "choice": "Bake at 220 °C (425 °F) for 10–12 minutes",
+      "basis": "consensus",
+      "applies_to": {
+        "steps": [
+          "s9",
+          "s16"
+        ]
+      },
+      "source_ids": [
+        "src-worldfood",
+        "src-fooddictator"
+      ],
+      "alternatives": [
+        {
+          "text": "225 °C (435 °F) for 10–15 minutes",
+          "source_ids": [
+            "src-valio"
+          ]
+        }
+      ],
+      "reason": "Two of the three sources that give a bake use 220 °C; the Finnish setting stays under Variations and disputes as a real regional practice."
+    },
+    {
+      "key": "d-no-cognac",
+      "topic": "ingredient",
+      "choice": "No cognac in the dough",
+      "basis": "consensus",
+      "applies_to": {
+        "ingredients": [
+          "flour",
+          "butter",
+          "quark"
+        ]
+      },
+      "source_ids": [
+        "src-worldfood",
+        "src-fooddictator",
+        "src-bakefromscratch"
+      ],
+      "alternatives": [
+        {
+          "text": "Cognac worked into the dough",
+          "source_ids": [
+            "src-taras"
+          ]
+        }
+      ],
+      "reason": "Only one source adds cognac, so it is kept as a variation outside this recipe."
+    }
+  ],
+  "kitchen_tested": {
+    "status": "not_cooked"
+  },
   "images": [
     {
       "key": "img-hero",

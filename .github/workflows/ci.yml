@@ -1288,6 +1288,17 @@ jobs:
       - name: Test the description-similarity gate
         run: python3 scripts/test_description_similarity_gate.py
 
+      # The recipe checker's v3 rules (the Gustale method, 2026-12-16):
+      # at least three qualified sources, a decision log, no recipe that
+      # is one source's recipe in new words, safety only from a
+      # food-safety authority, and only a person may mark a recipe
+      # cooked. jsonschema makes the checker run the schema too.
+      - name: Test the recipe checker (style v3)
+        run: |
+          set -o pipefail
+          python3 -m pip install --quiet --disable-pip-version-check jsonschema
+          python3 tools/hermes-skills/gustale-recipe-writer/scripts/test_check_recipe.py
+
       # The post-build sitemap gate.
       #
       # `apps/web/scripts/post-build.mjs` GENERATES the sitemap during the

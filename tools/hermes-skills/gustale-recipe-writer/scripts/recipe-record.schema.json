@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gustale.com/schemas/recipe-record-2.0.json",
-  "title": "Gustale recipe record 2.0 (The Working Record)",
+  "$id": "https://gustale.com/schemas/recipe-record-3.0.json",
+  "title": "Gustale recipe record 3.0 (The Working Record, Gustale method)",
   "description": "One recipe variation. Language-neutral data is written once; prose lives under locales, keyed to the same item keys. Cross-field rules (matching keys, timeline sums, word budgets, banned words, cue-in-text) are enforced by check_recipe.py.",
   "type": "object",
   "additionalProperties": false,
@@ -10,7 +10,6 @@
     "dish_slug",
     "recipe_slug",
     "source_language",
-    "base_source_id",
     "difficulty",
     "yield",
     "times",
@@ -21,45 +20,72 @@
     "failures",
     "variations",
     "sources",
+    "method_decisions",
+    "kitchen_tested",
     "images",
     "locales",
     "agent"
   ],
   "properties": {
-    "schema_version": { "const": "2.0" },
+    "schema_version": {
+      "const": "3.0"
+    },
     "dish_slug": {
       "$ref": "#/$defs/slug",
       "description": "Atlas dish this recipe belongs to"
     },
-    "recipe_slug": { "$ref": "#/$defs/slug" },
+    "recipe_slug": {
+      "$ref": "#/$defs/slug"
+    },
     "source_language": {
       "$ref": "#/$defs/lang",
       "description": "The dish's own language; its locale is written first"
     },
-    "base_source_id": {
-      "$ref": "#/$defs/key",
-      "description": "The source whose quantities, times and temperatures the recipe follows"
-    },
     "difficulty": {
-      "enum": ["simple", "moderate", "demanding"],
+      "enum": [
+        "simple",
+        "moderate",
+        "demanding"
+      ],
       "description": "Technique only. Never sourcing."
     },
-
     "yield": {
       "type": "object",
       "additionalProperties": false,
-      "anyOf": [{ "required": ["servings"] }, { "required": ["pieces"] }],
+      "anyOf": [
+        {
+          "required": [
+            "servings"
+          ]
+        },
+        {
+          "required": [
+            "pieces"
+          ]
+        }
+      ],
       "properties": {
-        "servings": { "type": "integer", "minimum": 1 },
-        "pieces": { "type": "integer", "minimum": 1 },
-        "pieces_approx": { "type": "boolean", "default": false }
+        "servings": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pieces": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pieces_approx": {
+          "type": "boolean",
+          "default": false
+        }
       }
     },
-
     "times": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["active_min", "total_min"],
+      "required": [
+        "active_min",
+        "total_min"
+      ],
       "properties": {
         "active_min": {
           "type": "integer",
@@ -78,22 +104,34 @@
         }
       }
     },
-
     "timeline": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["key", "minutes", "mode"],
+        "required": [
+          "key",
+          "minutes",
+          "mode"
+        ],
         "properties": {
-          "key": { "$ref": "#/$defs/key" },
-          "minutes": { "type": "integer", "minimum": 1 },
-          "mode": { "enum": ["active", "waiting"] }
+          "key": {
+            "$ref": "#/$defs/key"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "mode": {
+            "enum": [
+              "active",
+              "waiting"
+            ]
+          }
         }
       }
     },
-
     "sections": {
       "type": "array",
       "minItems": 1,
@@ -101,9 +139,13 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["key"],
+        "required": [
+          "key"
+        ],
         "properties": {
-          "key": { "$ref": "#/$defs/key" },
+          "key": {
+            "$ref": "#/$defs/key"
+          },
           "optional": {
             "type": "boolean",
             "default": false,
@@ -112,25 +154,32 @@
         }
       }
     },
-
     "ingredients": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/ingredient" }
+      "items": {
+        "$ref": "#/$defs/ingredient"
+      }
     },
     "substitutes": {
       "type": "array",
       "maxItems": 5,
-      "items": { "$ref": "#/$defs/substitute" }
+      "items": {
+        "$ref": "#/$defs/substitute"
+      }
     },
     "equipment": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["key"],
+        "required": [
+          "key"
+        ],
         "properties": {
-          "key": { "$ref": "#/$defs/key" },
+          "key": {
+            "$ref": "#/$defs/key"
+          },
           "size": {
             "type": "string",
             "description": "Language-neutral size, e.g. '24 cm'"
@@ -141,7 +190,9 @@
     "steps": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/step" }
+      "items": {
+        "$ref": "#/$defs/step"
+      }
     },
     "failures": {
       "type": "array",
@@ -150,11 +201,20 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["key", "source_ids"],
+        "required": [
+          "key",
+          "source_ids"
+        ],
         "properties": {
-          "key": { "$ref": "#/$defs/key" },
-          "step": { "$ref": "#/$defs/key" },
-          "source_ids": { "$ref": "#/$defs/ids" }
+          "key": {
+            "$ref": "#/$defs/key"
+          },
+          "step": {
+            "$ref": "#/$defs/key"
+          },
+          "source_ids": {
+            "$ref": "#/$defs/ids"
+          }
         }
       }
     },
@@ -164,9 +224,15 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["key", "kind", "source_ids"],
+        "required": [
+          "key",
+          "kind",
+          "source_ids"
+        ],
         "properties": {
-          "key": { "$ref": "#/$defs/key" },
+          "key": {
+            "$ref": "#/$defs/key"
+          },
           "kind": {
             "enum": [
               "variation",
@@ -179,20 +245,28 @@
             "$ref": "#/$defs/slug",
             "description": "Required for filed_separately"
           },
-          "source_ids": { "$ref": "#/$defs/ids" }
+          "source_ids": {
+            "$ref": "#/$defs/ids"
+          }
         }
       }
     },
     "storage": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["source_ids"],
+      "required": [
+        "source_ids"
+      ],
       "description": "Present only when a source covers storage, reheating or freezing",
-      "properties": { "source_ids": { "$ref": "#/$defs/ids" } }
+      "properties": {
+        "source_ids": {
+          "$ref": "#/$defs/ids"
+        }
+      }
     },
     "sources": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 3,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -205,22 +279,176 @@
           "independent"
         ],
         "properties": {
-          "id": { "$ref": "#/$defs/key" },
-          "title": { "type": "string", "minLength": 1 },
-          "author": { "type": "string" },
-          "publisher": { "type": "string", "minLength": 1 },
-          "url": { "type": "string", "format": "uri" },
-          "isbn": { "type": "string" },
+          "id": {
+            "$ref": "#/$defs/key"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "author": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "isbn": {
+            "type": "string"
+          },
           "tier": {
             "type": "string",
             "description": "SOURCE-TIER-LIST tier, e.g. S4"
           },
-          "accessed": { "type": "string", "format": "date" },
-          "role": { "enum": ["base", "confirming"] },
+          "accessed": {
+            "type": "string",
+            "format": "date"
+          },
+          "role": {
+            "enum": [
+              "qualified",
+              "reference"
+            ],
+            "description": "qualified: a recipe source the method is decided from (cookbook, culinary institution, test kitchen, named cook, established recipe site). reference: food-safety authorities, food-science texts and the like, cited for a single fact."
+          },
           "independent": {
             "type": "boolean",
             "description": "False if it copies another listed source"
+          },
+          "tested": {
+            "type": "boolean",
+            "description": "The source documents its own testing (a test kitchen, a cookbook's tested recipes, a culinary school). Weighs more in a decision."
           }
+        }
+      },
+      "description": "At least three independent qualified sources. Gustale's recipe is built from all of them; none is a template."
+    },
+    "method_decisions": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The decision log: every real choice in the method, what the sources do, what Gustale chose and why. Never an average.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "topic",
+          "choice",
+          "basis",
+          "source_ids",
+          "reason"
+        ],
+        "properties": {
+          "key": {
+            "$ref": "#/$defs/key"
+          },
+          "topic": {
+            "enum": [
+              "ingredient",
+              "ratio",
+              "quantity",
+              "temperature",
+              "time",
+              "technique",
+              "order",
+              "equipment",
+              "safety"
+            ]
+          },
+          "choice": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the recipe does, in a short phrase."
+          },
+          "applies_to": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "steps": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/key"
+                }
+              },
+              "ingredients": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/key"
+                }
+              }
+            }
+          },
+          "basis": {
+            "enum": [
+              "consensus",
+              "tested_source",
+              "food_science",
+              "safety_authority",
+              "dish_identity"
+            ],
+            "description": "consensus: most qualified sources do it; tested_source: a source that documents its testing shows it works better; food_science: a cited food-science reason; safety_authority: a food-safety authority sets it (required for topic safety); dish_identity: it is what makes the dish this dish."
+          },
+          "source_ids": {
+            "$ref": "#/$defs/ids",
+            "description": "The sources that do or support the choice."
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "source_ids"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_ids": {
+                  "$ref": "#/$defs/ids"
+                }
+              }
+            },
+            "description": "What other sources do instead. These also feed Variations and disputes when they produce a different dish."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why this choice, in one sentence, in Gustale's words."
+          }
+        }
+      }
+    },
+    "kitchen_tested": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "description": "Whether a person has cooked this exact recipe. The writer always sets not_cooked; only a person changes it.",
+      "properties": {
+        "status": {
+          "enum": [
+            "not_cooked",
+            "cooked"
+          ]
+        },
+        "cooked_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cooked_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "notes": {
+          "type": "string"
         }
       }
     },
@@ -231,47 +459,104 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["key", "role", "kind", "reuse_atlas_image", "prompt"],
+        "required": [
+          "key",
+          "role",
+          "kind",
+          "reuse_atlas_image",
+          "prompt"
+        ],
         "properties": {
-          "key": { "$ref": "#/$defs/key" },
-          "role": { "enum": ["hero", "step"] },
-          "step": { "$ref": "#/$defs/key" },
-          "kind": { "enum": ["photo", "diagram"] },
-          "reuse_atlas_image": { "type": "boolean" },
+          "key": {
+            "$ref": "#/$defs/key"
+          },
+          "role": {
+            "enum": [
+              "hero",
+              "step"
+            ]
+          },
+          "step": {
+            "$ref": "#/$defs/key"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "diagram"
+            ]
+          },
+          "reuse_atlas_image": {
+            "type": "boolean"
+          },
           "prompt": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Null only when reuse_atlas_image is true"
           }
         }
       }
     },
-
     "locales": {
       "type": "object",
       "minProperties": 1,
-      "propertyNames": { "$ref": "#/$defs/lang" },
-      "additionalProperties": { "$ref": "#/$defs/locale" }
+      "propertyNames": {
+        "$ref": "#/$defs/lang"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/locale"
+      }
     },
-
     "agent": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["confidence", "gaps", "disputes"],
+      "required": [
+        "confidence",
+        "gaps",
+        "disputes"
+      ],
       "properties": {
-        "confidence": { "enum": ["HIGH", "MEDIUM", "LOW"] },
-        "gaps": { "type": "array", "items": { "type": "string" } },
-        "disputes": { "type": "array", "items": { "type": "string" } }
+        "confidence": {
+          "enum": [
+            "HIGH",
+            "MEDIUM",
+            "LOW"
+          ]
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "disputes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     }
   },
-
   "$defs": {
-    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
-    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-    "lang": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "lang": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+    },
     "ids": {
       "type": "array",
-      "items": { "$ref": "#/$defs/key" },
+      "items": {
+        "$ref": "#/$defs/key"
+      },
       "uniqueItems": true
     },
     "unit": {
@@ -305,7 +590,6 @@
         "homemade"
       ]
     },
-
     "ingredient": {
       "type": "object",
       "additionalProperties": false,
@@ -321,86 +605,164 @@
         "source_ids"
       ],
       "properties": {
-        "key": { "$ref": "#/$defs/key" },
-        "section": { "$ref": "#/$defs/key" },
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "section": {
+          "$ref": "#/$defs/key"
+        },
         "ingredient_id": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Atlas ingredients id. Null only if not in the Atlas yet; list it in agent.gaps."
         },
         "quantity": {
-          "type": ["number", "null"],
+          "type": [
+            "number",
+            "null"
+          ],
           "exclusiveMinimum": 0,
           "description": "Decimal, metric. Null only with quantity_text in every locale."
         },
-        "unit": { "oneOf": [{ "$ref": "#/$defs/unit" }, { "type": "null" }] },
+        "unit": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/unit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "source_quantity": {
           "type": "string",
           "description": "The source's own measure when converted, e.g. '1 1/4 cups'"
         },
-        "is_optional": { "type": "boolean" },
+        "is_optional": {
+          "type": "boolean"
+        },
         "is_key": {
           "type": "boolean",
           "description": "Defines the dish (sourcing brief: no approximate substitute rescues it)"
         },
-        "cost_weight": { "enum": ["minor", "major"] },
+        "cost_weight": {
+          "enum": [
+            "minor",
+            "major"
+          ]
+        },
         "accepted_forms": {
           "oneOf": [
-            { "type": "null" },
+            {
+              "type": "null"
+            },
             {
               "type": "array",
               "minItems": 1,
               "uniqueItems": true,
-              "items": { "$ref": "#/$defs/form" }
+              "items": {
+                "$ref": "#/$defs/form"
+              }
             }
           ],
           "description": "Null = any form works"
         },
-        "source_ids": { "$ref": "#/$defs/ids" }
+        "source_ids": {
+          "$ref": "#/$defs/ids"
+        }
       }
     },
-
     "substitute": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["key", "for", "suitability", "source_ids"],
+      "required": [
+        "key",
+        "for",
+        "suitability",
+        "source_ids"
+      ],
       "properties": {
-        "key": { "$ref": "#/$defs/key" },
+        "key": {
+          "$ref": "#/$defs/key"
+        },
         "for": {
           "$ref": "#/$defs/key",
           "description": "An ingredient key, or a section key when it replaces a whole component"
         },
-        "substitute_ingredient_id": { "type": ["string", "null"] },
-        "substitute_form": {
-          "oneOf": [{ "$ref": "#/$defs/form" }, { "type": "null" }]
+        "substitute_ingredient_id": {
+          "type": [
+            "string",
+            "null"
+          ]
         },
-        "suitability": { "enum": ["suitable", "approximate", "not_suitable"] },
-        "source_ids": { "$ref": "#/$defs/ids" }
+        "substitute_form": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/form"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "suitability": {
+          "enum": [
+            "suitable",
+            "approximate",
+            "not_suitable"
+          ]
+        },
+        "source_ids": {
+          "$ref": "#/$defs/ids"
+        }
       }
     },
-
     "step": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["key", "section", "key_moment", "cue_missing", "source_ids"],
+      "required": [
+        "key",
+        "section",
+        "key_moment",
+        "cue_missing",
+        "source_ids"
+      ],
       "properties": {
-        "key": { "$ref": "#/$defs/key" },
-        "section": { "$ref": "#/$defs/key" },
-        "time_min": { "type": "integer", "minimum": 0 },
-        "time_max": { "type": "integer", "minimum": 0 },
-        "key_moment": { "type": "boolean" },
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "section": {
+          "$ref": "#/$defs/key"
+        },
+        "time_min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "time_max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "key_moment": {
+          "type": "boolean"
+        },
         "cue_missing": {
           "type": "boolean",
           "description": "True when the step needs a cue and no source gives one"
         },
-        "image": { "$ref": "#/$defs/key" },
+        "image": {
+          "$ref": "#/$defs/key"
+        },
         "dispute": {
           "$ref": "#/$defs/key",
           "description": "Key of a 'dispute' variation this step is subject to; the page shows an 'Accounts differ' marker linking to it"
         },
-        "source_ids": { "$ref": "#/$defs/ids" }
+        "source_ids": {
+          "$ref": "#/$defs/ids"
+        }
       }
     },
-
     "locale": {
       "type": "object",
       "additionalProperties": false,
@@ -420,29 +782,53 @@
         "images"
       ],
       "properties": {
-        "title": { "type": "string", "minLength": 1, "maxLength": 90 },
-        "summary": { "type": "string", "minLength": 1, "maxLength": 160 },
-        "record": { "type": "string", "minLength": 1 },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "record": {
+          "type": "string",
+          "minLength": 1
+        },
         "preconditions": {
           "type": "array",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
-        "key_moments": { "$ref": "#/$defs/textMap" },
-        "timeline": { "$ref": "#/$defs/textMap" },
-        "sections": { "$ref": "#/$defs/textMap" },
+        "key_moments": {
+          "$ref": "#/$defs/textMap"
+        },
+        "timeline": {
+          "$ref": "#/$defs/textMap"
+        },
+        "sections": {
+          "$ref": "#/$defs/textMap"
+        },
         "ingredients": {
           "type": "object",
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["name"],
+            "required": [
+              "name"
+            ],
             "properties": {
               "name": {
                 "type": "string",
                 "minLength": 1,
                 "description": "Match ingredient_translations where a row exists"
               },
-              "prep_note": { "type": "string" },
+              "prep_note": {
+                "type": "string"
+              },
               "quantity_text": {
                 "type": "string",
                 "description": "Only where the source has no number"
@@ -455,9 +841,15 @@
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["name", "note"],
+            "required": [
+              "name",
+              "note"
+            ],
             "properties": {
-              "name": { "type": "string", "minLength": 1 },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
               "note": {
                 "type": "string",
                 "description": "What changes (approximate) or why it fails (not_suitable); may be empty for suitable"
@@ -465,36 +857,61 @@
             }
           }
         },
-        "equipment": { "$ref": "#/$defs/textMap" },
+        "equipment": {
+          "$ref": "#/$defs/textMap"
+        },
         "steps": {
           "type": "object",
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["text", "cue"],
+            "required": [
+              "text",
+              "cue"
+            ],
             "properties": {
-              "text": { "type": "string", "minLength": 1 },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
               "cue": {
-                "type": ["string", "null"],
+                "type": [
+                  "string",
+                  "null"
+                ],
                 "description": "Exact substring of text; rendered bold"
               },
-              "failure": { "type": "string" }
+              "failure": {
+                "type": "string"
+              }
             }
           }
         },
-        "failures": { "$ref": "#/$defs/textMap" },
-        "variations": { "$ref": "#/$defs/textMap" },
-        "storage": { "type": "string" },
+        "failures": {
+          "$ref": "#/$defs/textMap"
+        },
+        "variations": {
+          "$ref": "#/$defs/textMap"
+        },
+        "storage": {
+          "type": "string"
+        },
         "evidence": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["sources", "note"],
+          "required": [
+            "sources",
+            "note"
+          ],
           "properties": {
             "sources": {
               "$ref": "#/$defs/textMap",
               "description": "Source id -> what it supports"
             },
-            "note": { "type": "string", "minLength": 1 }
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         },
         "images": {
@@ -502,19 +919,29 @@
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["alt"],
+            "required": [
+              "alt"
+            ],
             "properties": {
-              "alt": { "type": "string", "minLength": 1, "maxLength": 125 },
-              "caption": { "type": "string" }
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 125
+              },
+              "caption": {
+                "type": "string"
+              }
             }
           }
         }
       }
     },
-
     "textMap": {
       "type": "object",
-      "additionalProperties": { "type": "string", "minLength": 1 }
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   }
 }

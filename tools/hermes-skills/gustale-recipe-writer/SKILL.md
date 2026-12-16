@@ -1,7 +1,7 @@
 ---
 name: gustale-recipe-writer
 description: Research, write and verify one Gustale recipe (gustale.com/recipes) in Gustale's own house style "The Working Record". Produces a source sheet, a validated JSON recipe record and a verify report, then applies the publish gate. Use for any Kanban card on the gustale-recipes board titled "research:", "write:" or "verify:", or whenever asked to write a Gustale recipe.
-version: 2.0.0
+version: 3.0.0
 platforms: [linux]
 metadata:
   hermes:
@@ -78,32 +78,40 @@ the `recipe_published` view (migration 0053) admits it — not when a row's `sta
 
 1. Read the Atlas dish record for the slug in the card body: names, place, definition and the dish's own
    language. If the card's locales are `auto`, use the dish's own language plus `en`.
-2. Find at least **two independent sources** that count for Gustale: published cookbooks, culinary
-   institutions, established recipe sites and chefs. Find cookbooks through WorldCat or the Library of
+2. Find at least **three independent qualified sources** that count for Gustale: published cookbooks,
+   culinary institutions and schools, test kitchens, named cooks of the dish's own region, established recipe
+   sites. Mark a source `tested` when it documents its own testing. When the dish has a safety-critical step
+   (doneness of meat, poultry, fish or eggs; preserving; fermenting; cooling and reheating), add a food-safety
+   authority as a `reference` source. Find cookbooks through WorldCat or the Library of
    Congress. Independent means not copied from each other; identical wording or the same odd quantities give
    a copy away.
 3. Fill `templates/source-sheet.md` and save it as `source-sheet.md`. Write the facts as your own short notes;
    don't paste the sources' sentences into it.
 4. Save each source's own method text as `sources/<source-id>.txt`. These files exist only for the
    originality check and are never published.
-5. Pick the **base source** (the most complete method) and give the reason in one line.
+5. List **every point where the sources differ** under "Where sources differ" in the sheet. There is no base
+   source (style v3): the writer decides each difference.
 6. Record the Atlas `ingredient_id` and the `ingredient_translations` name of every ingredient, for each
    target locale. Mark anything missing from the Atlas.
-7. If there are fewer than two independent sources, block this card with "only N independent source(s) for
-   <dish>" and stop.
-8. `kanban_complete(summary="<dish>: N sources, base <id>", metadata={"source_sheet": "source-sheet.md",
-   "independent_sources": N, "base_source": "<id>", "locales": [...]})`.
+7. If there are fewer than three independent qualified sources, block this card with "only N independent
+   qualified source(s) for <dish>" and stop.
+8. `kanban_complete(summary="<dish>: N sources, M points of difference", metadata={"source_sheet":
+   "source-sheet.md", "independent_sources": N, "differences": M, "locales": [...]})`.
 
 ## Stage 2 — `write:`
 
 1. Read the parent handoff and `source-sheet.md`.
 2. Read `references/RECIPE-STYLE.md` in full. §7 is your prompt; follow it exactly, including the originality
    rules. Use the example only for its shape.
-3. Write `<recipe-slug>.json`: the dish's own language first, then English, then the other locales.
-4. Run `python3 __SKILL_DIR__/scripts/check_recipe.py <recipe-slug>.json --sources-dir sources/`.
-5. Fix every ERROR and run the checker again until it reports PASS. Copied wording is fixed by rewriting from
+3. Decide every point of difference by the Gustale method (RECIPE-STYLE.md §6): one practice a source
+   actually uses, never an average, weighted safety authority > dish identity > tested source > food science >
+   consensus. Log each in `method_decisions` with a one-sentence reason. Set `kitchen_tested` to
+   `{"status": "not_cooked"}`.
+4. Write `<recipe-slug>.json`: the dish's own language first, then English, then the other locales.
+5. Run `python3 __SKILL_DIR__/scripts/check_recipe.py <recipe-slug>.json --sources-dir sources/`.
+6. Fix every ERROR and run the checker again until it reports PASS. Copied wording is fixed by rewriting from
    the facts, never by swapping a word or two.
-6. `kanban_complete(summary="<recipe>: PASS, N warnings, proposed <confidence>", metadata={"record":
+7. `kanban_complete(summary="<recipe>: PASS, N warnings, proposed <confidence>", metadata={"record":
    "<recipe-slug>.json", "checker": "PASS", "confidence_proposed": "<...>", "gaps": N})`.
 
 ## Stage 3 — `verify:`
@@ -111,6 +119,10 @@ the `recipe_published` view (migration 0053) admits it — not when a row's `sta
 1. Check every quantity, time, temperature, sign, failure, substitute and storage note in the record against
    `source-sheet.md`, and against the source itself wherever the sheet is thin.
    - Remove anything that isn't supported. A removed sign becomes `cue_missing: true`.
+   - Check every entry in `method_decisions`: the sources really do what it says, the basis is right, no value
+     is an average, and safety values come from the authority.
+   - Read the whole method once as a cook: do the decisions fit together (ratios, salt, liquid, times)? Fix a
+     clash by taking both values from the same source, and log why.
 2. Run the checker again with `--sources-dir sources/`. It must report PASS.
 3. Set `agent.confidence` by RECIPE-STYLE.md §6.
 4. Write `verify-report.md`: what you checked, what you changed, the confidence, and why.
@@ -142,7 +154,12 @@ the `recipe_published` view (migration 0053) admits it — not when a row's `sta
 ## Hard rules (all stages)
 
 - Invent nothing: no quantity, time, temperature, sign, failure or substitution without a source.
-- Never average sources. Numbers come from the base source; differences become disputes.
+- Gustale's own recipe from several qualified sources (style v3): decide each difference with a logged
+  reason; never average; never follow one source as a template; safety values only from a food-safety
+  authority.
+- `kitchen_tested` is always `not_cooked` from an agent. Only a person who cooked the exact recipe sets
+  `cooked`. The page shows "not yet cooked by Gustale, needs review" until then.
+- The captured source texts (`sources/`) are never committed to the public repository.
 - Wording is Gustale's own. Never share a run of 8 or more words with a source, and never imitate another
   site's style, labels or devices.
 - No ratings, nutrition, prices, pairings or history.
