@@ -97,12 +97,17 @@ def sha256_of(path: str) -> str:
 # tagine-moroccan -- were here from PR #505 until their applies on
 # 2026-12-16, for the batch 2 reason.
 #
+# THE BATCH 4 bundles -- pizza-margherita, chicken-tikka-masala and
+# ceviche-peruvian -- were here from PR #512 until their applies on
+# 2026-12-16, for the batch 2 reason.
+#
 # THE LIST IS EMPTY NOW, AND THAT IS THE POINT. Every bundle file in
 # the repository has been applied to live -- the Phase D batch 1
-# bundles, the batch 2 bundles, the shakshuka bundle and the batch 3
-# bundles: nine bundle files, thirteen ledger rows (four of them were
-# applied twice, the depth-only generation and then the practice-notes
-# one), and not one bound bundle is waiting for its first apply.
+# bundles, the batch 2 bundles, the shakshuka bundle, the batch 3
+# bundles and the batch 4 bundles: twelve bundle files, sixteen ledger
+# rows (four of them were applied twice, the depth-only generation and
+# then the practice-notes one), and not one bound bundle is waiting
+# for its first apply.
 #
 # So there is nothing to exempt. The 0-delta guarantee -- "a published
 # bundle gained no rows after its review" -- now applies to EVERY
