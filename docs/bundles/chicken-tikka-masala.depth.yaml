@@ -147,7 +147,7 @@ practice_notes:
     sequence: 1
     dimension: ordering_method
     label: "The supermarket ready meal"
-    what_changes: "By 2009, Elizabeth Buettner's study quotes Tandoori's editor saying that customers could buy a chilled ready meal for around £2, or a sauce or paste for just over £1, instead of visiting a curry house."
+    what_changes: "Tandoori's editor, quoted by Elizabeth Buettner in 2009, said that customers can buy a chilled ready meal for around £2, or a sauce or paste for just over £1, rather than needing to visit a curry house."
     source: s03-buettner-2009-curry-house-traditions
     locator: "As Tandoori’s editor reminded his readers, “more Indian food is now being eaten at home than in the restaurant”; rather than needing to visit a curry house for a chicken tikka masala or a rogan josh, “customers can and do now walk into a supermarket and buy a chilled ready meal for around £2 or they buy a sauce or paste for just over £1 and make a meal for four themselves."
   - key: p-ctm-crisps-pizzas-and-kievs
@@ -207,9 +207,10 @@ practice_notes:
     sequence: 2
     label: "Is there a standard recipe?"
     question_text: "Is there a standard recipe?"
-    answer_text: "No — a 2001 BBC News e-cyclopedia entry reports that a 1998 survey of 48 chicken tikka masalas found chicken the only ingredient they all shared, and it gives no details of how the survey was carried out."
+    answer_text: "A 2001 BBC News e-cyclopedia entry reports that a 1998 survey of 48 chicken tikka masalas found chicken the only ingredient they all shared, and that the dish constitutes a wide range of variable ingredients."
     source: s08-bbc-2001-ecyclopedia-chicken-tikka-masala
-    locator: "A 1998 survey by Real Curry Restaurant Guide of 48 different CTMs found only common ingredient was chicken."
+    locator: "CONSTITUTES: wide range of variable ingredients. A 1998 survey by Real Curry Restaurant Guide of 48 different CTMs found only common ingredient was chicken."
+    scope_note: "The entry gives no details of how the survey was carried out."
   - key: p-ctm-who-claims-to-have-invented-it
     kind: question
     sequence: 3
@@ -223,9 +224,9 @@ practice_notes:
     sequence: 4
     label: "Is it really a British invention?"
     question_text: "Is it really a British invention?"
-    answer_text: "The origin is disputed: Jason Edwards's article in The Political Quarterly says the dish may have been invented several times over in the 1960s by 'Bangladeshi' chefs, even if Bangladesh did not gain independence until that same year."
+    answer_text: "Jason Edwards's article in The Political Quarterly says the dish may have been invented several times over in the 1960s by 'Bangladeshi' chefs, even though Bangladesh did not gain independence until 1971 — the year the same article places the supposed invention, in a Glasgow restaurant."
     source: s05-edwards-2019-gastronationalism
-    locator: "The dish may have been invented several times over, however, in the 1960s by ‘Bangladeshi’ chefs, even if Bangladesh did not gain independence till the same year of its putative invention in the preceding story."
+    locator: "apocryphally said to have been dreamt up one wet night in 1971 in a Glasgow restaurant to satisfy the demands of a customer who had complained of the dryness of his chicken curry. ... The dish may have been invented several times over, however, in the 1960s by ‘Bangladeshi’ chefs, even if Bangladesh did not gain independence till the same year of its putative invention in the preceding story."
   - key: p-ctm-the-glasgow-protected-origin-campaign
     kind: present_day
     sequence: 1

@@ -95,7 +95,8 @@ sources:
 # the three regional styles puts on the pizza: Naples builds on the
 # mozzarella and the tomato, Rome often does without the tomato, and
 # Liguria adds the anchovy. The bake group compares the surface the
-# pizza is baked on: straight on the oven floor, or on a steel tray.
+# pizza is baked on: straight on the oven floor, or on a tray of about
+# 60 by 40 centimetres.
 
 practice_notes:
   - key: p-margherita-neapolitan-cheese-and-tomato
@@ -172,7 +173,7 @@ practice_notes:
     kind: at_the_table
     sequence: 2
     label: "The wallet fold"
-    instruction_text: "Smithsonian magazine describes the Neapolitan wallet pizza as folded in half and then into quarters, the sauce gathered and protected in the folds, and passes on the advice to hold the pie out away from your shirtfront."
+    instruction_text: "Smithsonian magazine describes the wallet pizza as folded in half and then into quarters, the sauce gathered and protected in the folds, and passes on the advice to hold the pie out away from your shirtfront."
     source: smithsonian-naples-pizza-culture
     locator: "literally a “wallet pizza” that has been folded in half and then quarters. Since the tomato sauce has been gathered and protected in the folds, [name removed] recommends holding the pie out away from your shirtfront."
   - key: p-margherita-how-long-does-it-bake
@@ -243,7 +244,7 @@ practice_notes:
     kind: study
     sequence: 1
     label: "Build the pizza"
-    sensory_text: "The Verace Pizza Napoletana rules set the order of the toppings: the tomato, the mozzarella, the grated cheese if used, the basil and the oil."
+    sensory_text: "The Verace Pizza Napoletana rules describe the order of the toppings — the tomato, the mozzarella, the grated cheese if used, the basil and the oil — and allow the basil to go on before the mozzarella so that it does not burn."
     study_kind: "ordering_guide"
     study_payload:
       steps:

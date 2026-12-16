@@ -177,7 +177,7 @@ practice_notes:
     sequence: 4
     dimension: regional_style
     label: "Cajamarca's ceviche with frito"
-    what_changes: "Peru's environment ministry states that Cajamarca's ceviche is made with cow's milk and celery, with seasonings such as cumin and pepper, and that its distinguishing feature is that it comes with frito."
+    what_changes: "Peru's environment ministry states that Cajamarca's ceviche is made with cow's milk and celery, with cumin and pepper in some variants, and that its distinguishing feature is that it comes with frito."
     source: s05-minam-ceviche-biodiversidad
     locator: "En Cajamarca, se elabora el ceviche con leche de vaca, apio y algunas variedades como \ncomino y pimienta, sin embargo, su característica distintiva es que se acompaña de frito. Por ejemplo, trozos de carne de chancho, \npapa guisada y cancha serrana."
 
@@ -213,7 +213,7 @@ practice_notes:
     sequence: 1
     dimension: modern_adaptation
     label: "A chef's salt cure and native plants"
-    what_changes: "Saveur's account of a contemporary Lima kitchen changes the cure and the garnish: the chef salt-cures the fish a day ahead to firm and flavour it, or adds seaweed, salicornias, oxalis or edible flowers."
+    what_changes: "Saveur's account of the chef Ravenna's style changes the cure and the garnish: he salt-cures the fish a day ahead to firm and flavour it, or adds seaweed, salicornias, oxalis or edible flowers."
     source: s09-saveur-lima-ceviche
     locator: "Though the varieties are endless, a few parts of Ravenna’s signature style have stuck in his dishes, include salt-curing the fish a day before to firm and flavor it; or adding seaweed, salicornias (a briny succulent), oxalis (sorrel), or edible flowers."
   - key: p-ceviche-the-nikkei-fish-and-sesame
@@ -221,7 +221,7 @@ practice_notes:
     sequence: 2
     dimension: modern_adaptation
     label: "Nikkei's fish and sesame"
-    what_changes: "Saveur's account of what the chefs' Nikkei kitchens change may use bonito or mackerel where the street stalls often feature sole or seabass, and sesame seeds in place of the corn."
+    what_changes: "Saveur's account says that where the street stalls often feature sole or seabass, Nikkei versions might instead use bonito or mackerel, and sesame seeds in place of the corn."
     source: s09-saveur-lima-ceviche
     locator: "He also uses classic ingredients, like cancha (toasted and salted chullpi corn) and choclo (a large-kernel white corn), common in the street-stall version, ceviche carretillero. But where those stalls often feature sole or seabass, cheffy Nikkei versions might instead use bonito or mackerel, and sesame seeds in place of the corn."
 
@@ -298,20 +298,20 @@ practice_notes:
   - key: p-ceviche-a-presidents-japanese-origin-remark
     kind: present_day
     sequence: 3
-    label: "A president's Japanese-origin remark"
+    label: "Kuczynski's Japanese-origin remark"
     country: "Peru"
     context_kind: "documented_reception"
     difference: "Peru's president said that the pachamanca was of Arab origin and the ceviche of Japanese origin, or something like that."
     source: s07-americatv-ceviche-japones
     locator: "Existían varios platos, por ejemplo, la pachamanca es de origen árabe y el ceviche es de origen japonés, algo así."
-    scope_note: "The remark was made at the launch of the 'Cocina con causa' campaign; the same report adds that ceviche's origins would date back more than two thousand years, to the Mochica."
+    scope_note: "President Pedro Pablo Kuczynski, in 2017, at the launch of the 'Cocina con causa' campaign; the same report adds that ceviche's origins would date back more than two thousand years, to the Mochica."
   - key: p-ceviche-presented-as-sushi-like
     kind: present_day
     sequence: 4
     label: "Arguing that ceviche is sushi-like"
     country: "Peru"
     context_kind: "documented_reception"
-    difference: "A study of Peru's gastronomic boom argues that gastropolitical elites rely on the popularity of Japanese food and present ceviche as sushi-like — though not necessarily as 'nikkei' — in order to move the dish away from its associations with dirt, disease and the nonwhite."
+    difference: "A study of Peru's gastropolitics argues that gastropolitical elites rely on the popularity of Japanese food and present ceviche as sushi-like — though not necessarily as 'nikkei' — in order to move the dish away from its associations with dirt, disease and the nonwhite."
     source: s10-gastronomica-ceviche-revolution
     locator: "I will argue that, in relying on the popularity of Japanese\nfood and presenting ceviche as sushi-like (though importantly, not\nnecessarily ‘‘nikkei’’), gastropolitical elites seek to remove the dish\nfrom its situated realities, where it is associated with dirt, disease, and\nthe nonwhite."
 
