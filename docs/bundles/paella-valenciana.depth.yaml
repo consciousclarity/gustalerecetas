@@ -1,0 +1,224 @@
+# ── paella-valenciana ────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle for Paella Valenciana: how the
+# traditional Valencian pan differs from mixed seafood versions, why
+# orange-tree firewood is prized over gas, why the rice is never stirred
+# and how socarrat forms, how diners share the pan with spoons, what to
+# ask, its legal BIC cultural heritage status, and one operable study.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/paella-valenciana-captures/ and verified
+# byte-exact against those captures.
+#
+# Every source declared below is cited by at least one note, and every
+# capture file matches a declared source one to one.
+
+format_version: 1
+bundle_key: paella-valenciana.depth
+dish:
+  slug: paella-valenciana
+  name: Paella
+
+sources:
+  - key: boe-decreto-176-2021
+    id: 2eba0486-65e8-5425-8535-8e80abc21940
+    source_type: web
+    title: "Decreto 176/2021, de declaración de bien de interés cultural inmaterial de la paella valenciana — Boletín Oficial del Estado"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-4133"
+    year: 2022
+    language: es
+    citation_text: "Decreto 176/2021, de 29 de octubre, del Consell, de declaración de bien de interés cultural, con categoría de bien inmaterial, de la paella valenciana, «el arte de unir y compartir». BOE núm. 63, 15 de marzo de 2022 (BOE-A-2022-4133)."
+    source_class: S1
+  - key: visitvalencia-paella
+    id: b0f99cd9-cffe-546a-a78f-a95dd8c7fdc6
+    source_type: web
+    title: "Traditional Valencian Paella Recipe — Visit València"
+    url: "https://www.visitvalencia.com/en/what-to-do-valencia/gastronomy/what-to-eat/paella-valenciana-recipe"
+    language: en
+    citation_text: "Traditional Valencian Paella Recipe. Fundación Visit València."
+    source_class: S3
+  - key: spaininfo-paella
+    id: 801371d1-62e4-57df-93f0-49a5305d9d08
+    source_type: web
+    title: "Recipe: Paella (Region of Valencia) — Spain.info (Turespaña)"
+    url: "https://www.spain.info/en/recipe/paella/"
+    language: en
+    citation_text: "Recipe: Paella. Turespaña (spain.info)."
+    source_class: S3
+  - key: cultura-gob-paella
+    id: 81bbc02c-3db7-5c96-b9c9-6594feb24a94
+    source_type: web
+    title: "La paella valenciana, el arte de unir y compartir — Patrimonio Cultural Inmaterial de España, Ministerio de Cultura"
+    url: "https://www.portalinmaterial.cultura.gob.es/pci-ccaa/comunidad-valenciana/paella.html"
+    language: es
+    citation_text: "La paella valenciana, el arte de unir y compartir. Portal de Patrimonio Cultural Inmaterial, Ministerio de Cultura de España."
+    source_class: S3
+
+practice_notes:
+  - key: p-paella-valencian-land-ingredients
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Valencian local additions and debates"
+    what_changes: "In Valencia it is typical to add snails, artichokes, or duck to the traditional pan, while cooks remain divided over adding a little garlic to the sauté or serving sliced lemon alongside."
+    source: visitvalencia-paella
+    locator: "It is very typical in València to add snails, artichokes, or even duck. There are also those who serve it with sliced lemon and those who add a bit of garlic to the sauté, although opinions are divided on these last points."
+  - key: p-paella-mixed-seafood-variation
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Mixed paella with shellfish"
+    what_changes: "Outside the traditional land-based Valencian formula, mixed paella adds shellfish and squid such as mussels, shrimps, prawns, Dublin Bay prawns, and squid."
+    source: spaininfo-paella
+    locator: "Another variety is the mixed paella, which may be made with ingredients such as mussels, shrimps, prawns, Dublin Bay prawns and squid."
+  - key: p-paella-orange-tree-firewood
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Orange-tree firewood"
+    what_changes: "Valencian tradition prizes orange-tree wood (madera de naranjo) because it gives a distinctive aroma, burns with little smoke, and is thin enough to raise or lower the fire easily across the pan."
+    source: boe-decreto-176-2021
+    locator: "En tierras valencianas está muy extendida la idoneidad de la madera de naranjo para su elaboración y esto se debe a que, además de darle un aroma especial y característico al plato, hace que el fuego se mantenga y, por lo tanto, quede bien repartido. Para que la paella a leña salga bien debe cocer en un fuego que no provoque mucho humo y como el fuego hay ir que avivándolo o suavizándolo la leña de este árbol se convierte en la más adecuada al ser más fina y fácil de manejar."
+  - key: p-paella-gas-burner-even-heat
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "Gas ring for even pan-wide heat"
+    what_changes: "When cooked over gas instead of wood, the burner rings must heat the entire wide pan evenly from edge to center."
+    source: boe-decreto-176-2021
+    locator: "En el caso de utilizar la cocina a gas es importante que los fuegos calienten toda la paella de forma homogénea."
+  - key: p-paella-cross-distribution-no-stirring
+    kind: preparation
+    sequence: 3
+    dimension: cooking_technique
+    label: "Draw a cross and never stir the rice"
+    what_changes: "Cooks traditionally pour the rice into the broth in a cross pattern so it spreads in a thin, even layer, and avoid stirring once it cooks so released starch does not thicken the dish and every grain stays separate."
+    source: boe-decreto-176-2021
+    locator: "Desde sus orígenes se ha difundido la práctica de añadir este ingrediente al caldo dibujando una cruz para que la cantidad se distribuya de forma equivalente en la paella, además de que, si el número de comensales lo permite, la capa de este ingrediente sea fina, indiferentemente de la tipología. Se aconseja no remover el arroz cuando se está cocinando, ya que contiene almidón, un elemento espesante presente en el cereal, el cual no conviene si se desea que el grano de la paella quede suelto."
+  - key: p-paella-socarrat-finish
+    kind: preparation
+    sequence: 4
+    dimension: cooking_technique
+    label: "Holding low heat for socarrat"
+    what_changes: "Once the water has evaporated without drying the rice completely, leaving the pan over low heat briefly longer forms the toasted socarrat crust on the bottom."
+    source: visitvalencia-paella
+    locator: "The paella will be ready when the water has evaporated but it is not completely dry. To get 'socarrat' on the bottom of the pan, leave it over low heat for a little bit longer."
+  - key: p-paella-wide-shallow-pan
+    kind: preparation
+    sequence: 1
+    dimension: vessel
+    label: "Wide, shallow paella pan"
+    what_changes: "Cooking in a wide, shallow pan lets the rice spread in a thin layer so the broth evaporates evenly rather than steaming a deep mound."
+    source: visitvalencia-paella
+    locator: "Heat the oil in the paella pan (wide and shallow container) over low heat."
+  - key: p-paella-dry-loose-grains
+    kind: sensory
+    sequence: 1
+    label: "Dry rice rather than soupy stew"
+    sensory_text: "From the earliest 18th-century recipe manuscript describing arroz a la valenciana, the defining texture of paella has been that the finished rice must come out dry."
+    source: cultura-gob-paella
+    locator: "En el siglo XVIII, aparece en un manuscrito de recetas la primera cita referente a la paella o «arroz a la valenciana», explicando las técnicas para su elaboración y remarcando que el arroz debe quedar seco."
+  - key: p-paella-eat-from-the-shared-pan
+    kind: at_the_table
+    sequence: 1
+    label: "Eat from your own wedge of the shared pan"
+    instruction_text: "Eating directly from the pan placed in the center of the table keeps the rice warm; each diner claims their own edge space, and anyone eating on a plate is served from the center so the others' wedges stay intact."
+    source: boe-decreto-176-2021
+    locator: "A raíz de aquí surgen costumbres presentes todavía en la actualidad como es, por ejemplo, el comer de la misma paella. Este acto hace que el arroz mantenga la temperatura. Cada comensal tiene su espacio en ella y si alguno come en plato, se le sirve del centro para no «desdibujar» la ración del resto."
+  - key: p-paella-wooden-spoon-custom
+    kind: at_the_table
+    sequence: 2
+    label: "The wooden spoon tradition"
+    instruction_text: "Tradition calls for eating paella with a spoon — historically individual wooden spoons — though today diners are free to choose their utensil."
+    source: boe-decreto-176-2021
+    locator: "Manda la tradición que la paella debe comerse con cuchara (antiguamente eran de madera y unipersonales) si bien es cierto que hoy en día esta costumbre ha decaído y se deja a elección de cada comensal."
+  - key: p-paella-rest-before-serving
+    kind: at_the_table
+    sequence: 3
+    label: "Rest five or six minutes before digging in"
+    instruction_text: "Remove the pan from the heat and let it rest for five or six minutes so the remaining stock finishes absorbing into the grains before serving in the same pan."
+    source: spaininfo-paella
+    locator: "Serve in the same paella pan after leaving to stand for five or six minutes."
+  - key: p-paella-why-never-stir
+    kind: question
+    sequence: 1
+    label: "Why must you never stir paella?"
+    question_text: "Why is paella rice never stirred once it goes into the broth?"
+    answer_text: "Stirring releases starch from the rice grains and thickens the dish like risotto; leaving it undisturbed keeps the grains loose and separate."
+    source: boe-decreto-176-2021
+    locator: "Se aconseja no remover el arroz cuando se está cocinando, ya que contiene almidón, un elemento espesante presente en el cereal, el cual no conviene si se desea que el grano de la paella quede suelto."
+  - key: p-paella-when-does-rosemary-go-in
+    kind: question
+    sequence: 2
+    label: "When is the rosemary added?"
+    question_text: "When does the sprig of rosemary enter the pan, and does it stay in?"
+    answer_text: "Add the rosemary during the last 7 to 8 minutes of cooking, let it infuse for about 5 minutes, and then remove it before serving."
+    source: visitvalencia-paella
+    locator: "During the last 7-8 minutes, add the rosemary, let it cook for about 5 minutes, and then remove it."
+  - key: p-paella-when-are-beans-added
+    kind: question
+    sequence: 3
+    label: "Why add garrofó late in the meat simmer?"
+    question_text: "When should green beans and garrofó go into the broth?"
+    answer_text: "In Turespaña's method for free-range poultry and rabbit, the beans and garrofó go in ten minutes before the meat finishes simmering so they do not overcook."
+    source: spaininfo-paella
+    locator: "Ten minutes before the end of the estimated cooking time for the meat, add the beans and the garrofó; this will ensure they are not overcooked."
+  - key: p-paella-bic-intangible-heritage-2021
+    kind: present_day
+    sequence: 1
+    label: "Declared Intangible Cultural Heritage of Valencia"
+    country: "Spain"
+    region: "Valencian Community"
+    context_kind: "documented_reception"
+    difference: "By Decree 176/2021 (published in Spain's BOE in March 2022), the Valencian government declared Paella Valenciana a Bien de Interés Cultural Inmaterial under the title 'the art of uniting and sharing'."
+    source: boe-decreto-176-2021
+    locator: "Se declara Bien de Interés Cultural Inmaterial, la paella valenciana «el arte de unir y compartir»."
+  - key: p-paella-sueca-international-contest
+    kind: present_day
+    sequence: 2
+    label: "The Sueca International Paella Contest"
+    country: "Spain"
+    region: "Sueca (Valencia)"
+    context_kind: "local_tradition"
+    difference: "Sueca's International Paella Contest dates back to 1961 and draws competitors from Europe, the Americas, and Japan."
+    source: boe-decreto-176-2021
+    locator: "El Concurso Internacional de Paellas de Sueca: sus orígenes se remontan a 1961 y es de ámbito internacional. La participación se extiende a Europa, América y Japón."
+  - key: p-paella-fallas-and-communal-festivals
+    kind: present_day
+    sequence: 3
+    label: "Each casal's paella during Fallas"
+    country: "Spain"
+    region: "Valencia"
+    context_kind: "local_tradition"
+    difference: "During Valencia's UNESCO-inscribed Fallas festival, each neighborhood casal cooks its own paella to share with fellow falleros alongside music and fireworks."
+    source: boe-decreto-176-2021
+    locator: "En las Fallas (UNESCO, 2016), es tradicional que cada casal cocine su paella, disfrutándola con otros falleros y falleras, acompañados de buena música y coloridos espectáculos pirotécnicos."
+  - key: p-paella-globalization-chorizo-and-risotto
+    kind: present_day
+    sequence: 4
+    label: "Global adaptations and the risk of losing its origin"
+    country: "Spain"
+    region: "Valencian Community"
+    context_kind: "individual_interpretation"
+    difference: "The official heritage decree notes that global fame often obscures paella's Valencian roots and produces controversial foreign adaptations such as adding chorizo or sausages, or stirring the rice like Italian risotto."
+    source: boe-decreto-176-2021
+    locator: "Resulta singular viajar a otros países y encontrar la polémica «paella con chorizo o salchichas» u observar a un cocinero removiendo el arroz de la paella al estilo del típico risotto italiano."
+  - key: p-paella-sequence-the-pan
+    kind: study
+    sequence: 1
+    label: "Follow the Valencian pan sequence"
+    sensory_text: "From sautéing the meat to resting the pan off the fire, timing each stage keeps the beans intact, the grains loose, and the bottom lightly toasted."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "Brown meat and build the sofrito"
+          text: "Sauté chicken and rabbit in olive oil, then fry green beans and grated tomato with sweet paprika briefly over very low heat before adding water."
+        - label: "Simmer broth with saffron and garrofón"
+          text: "Boil the broth with saffron, garrofón beans, and salt (plus optional snails) for about 15 minutes before any rice touches the pan."
+        - label: "Spread the rice and never stir"
+          text: "Distribute the rice evenly in a thin layer across the pan and boil undisturbed so the grains stay separate."
+        - label: "Infuse rosemary, crisp the socarrat, and rest"
+          text: "Add rosemary for 5 minutes near the end, remove it, hold low heat briefly once water evaporates for socarrat, and rest 5 to 6 minutes before serving in the pan."
+    source: visitvalencia-paella
+    locator: "The paella will be ready when the water has evaporated but it is not completely dry. To get 'socarrat' on the bottom of the pan, leave it over low heat for a little bit longer."

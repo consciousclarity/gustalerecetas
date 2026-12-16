@@ -1,0 +1,207 @@
+# ── jollof-rice ──────────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle for West African jollof rice: how the
+# Nigerian, Ghanaian, and Senegalese (ceebu jën) traditions differ in
+# rice grain, stew technique, and vessel, what distinguishes smoky party
+# jollof, how the dish is eaten at the table, what to ask, where it sits
+# today, and one operable study.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/jollof-rice-captures/ and verified
+# byte-exact against those captures.
+#
+# Every source declared below is cited by at least one note, and every
+# capture file matches a declared source one to one.
+
+format_version: 1
+bundle_key: jollof-rice.depth
+dish:
+  slug: jollof-rice
+  name: Jollof Rice
+
+sources:
+  - key: unesco-ceebu-jen
+    id: 997ce3b4-b77b-548a-b43f-6417e765f89f
+    source_type: web
+    title: "Ceebu Jën, a culinary art of Senegal — UNESCO Intangible Cultural Heritage"
+    url: "https://ich.unesco.org/en/RL/ceebu-jn-a-culinary-art-of-senegal-01748"
+    year: 2021
+    language: en
+    citation_text: "Ceebu Jën, a culinary art of Senegal. Representative List of the Intangible Cultural Heritage of Humanity, UNESCO, 2021."
+    source_class: S3
+  - key: mdpi-west-african-culinary-globalization
+    id: 07ff0a88-c04e-5c30-ae46-f2c43b54c5e4
+    source_type: web
+    title: "West African Culinary Globalization in Contemporary America — Encyclopedia (MDPI)"
+    url: "https://www.mdpi.com/2673-8392/6/6/133"
+    year: 2026
+    language: en
+    citation_text: "Tawiah, Nii A., and Alberta N. A. Aryee. West African Culinary Globalization in Contemporary America. Encyclopedia 6(6), 133, 2026 (doi:10.3390/encyclopedia6060133)."
+    source_class: S2
+  - key: guardian-jollof-2011
+    id: 3f75db45-47bb-57c2-8eea-ba271dcb3964
+    source_type: web
+    title: "Jollof rice: the African dish that everyone loves but no one can agree on — The Guardian"
+    url: "https://www.theguardian.com/lifeandstyle/2011/aug/10/jollof-rice"
+    year: 2011
+    language: en
+    citation_text: "Yaidoo, Reina. Jollof rice: the African dish that everyone loves but no one can agree on. The Guardian, 10 August 2011."
+    source_class: S5
+  - key: guardian-diaspora-christmas-2025
+    id: f20b502f-b752-59e5-afea-057007230bd5
+    source_type: web
+    title: "How we eat and gather is central to who we are: the diaspora at Christmas — The Guardian"
+    url: "https://www.theguardian.com/news/2025/dec/23/how-we-eat-and-gather-is-central-to-who-we-are-the-diaspora-at-christmas"
+    year: 2025
+    language: en
+    citation_text: "Faloyin, Dipo, and Morgan Ofori. How we eat and gather is central to who we are: the diaspora at Christmas. The Guardian, 24 December 2025."
+    source_class: S5
+
+practice_notes:
+  - key: p-jollof-nigerian-parboiled-smoky-style
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Nigerian smoky party jollof"
+    what_changes: "Nigerian jollof is associated with smoky party-jollof flavors and celebratory food culture, distinguishing it from neighboring aromatic styles."
+    source: mdpi-west-african-culinary-globalization
+    locator: "Nigerian jollof is widely associated with smoky “party jollof” flavors and celebratory food culture, while Ghanaian jollof emphasizes aromatic rice varieties and balanced seasoning."
+  - key: p-jollof-ghanaian-aromatic-grain-style
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Grain choice: parboiled, jasmine/basmati, or broken rice"
+    what_changes: "The three major West African traditions diverge at the grain itself: Nigeria uses long-grain parboiled rice, Ghana commonly uses jasmine or basmati rice, and Senegal uses broken rice."
+    source: mdpi-west-african-culinary-globalization
+    locator: "Rice Variety Long-grain parboiled rice Jasmine or basmati rice is commonly utilized Broken rice"
+  - key: p-jollof-senegalese-ceebu-jen-precursor
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Senegalese thiéboudienne (ceebu jën)"
+    what_changes: "Senegalese ceebu jën, widely regarded as the precursor to modern jollof, uses broken rice cooked in reserved fish broth after herb-stuffed fish and braised vegetables are lifted out."
+    source: mdpi-west-african-culinary-globalization
+    locator: "In contrast, Senegalese thiéboudienne (ceebu jën), often regarded as the historical precursor to modern jollof traditions, incorporates seafood, broken rice, and braised vegetables in a broth-based preparation recognized by UNESCO as an important element of Senegalese cultural heritage."
+  - key: p-jollof-frying-stew-to-oil-separation
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Frying the tomato stew until oil separates"
+    what_changes: "The tomato base is built differently by country: Nigeria fries the tomato mixture extensively until oil separation creates a deep smoky base, Ghana simmers it with spices for a lighter aromatic stew, and Senegal simmers fish and vegetables first to infuse the cooking liquid."
+    source: mdpi-west-african-culinary-globalization
+    locator: "Stew Development Tomato mixture fried extensively until oil separation occurs, creating deep smoky flavor Tomato base simmered with spices to create lighter aromatic stew Fish and vegetables simmered first to create infused cooking liquid"
+  - key: p-jollof-outdoor-flame-party-jollof
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "Outdoor flame for festive party jollof"
+    what_changes: "Across West Africa, festive party jollof is distinguished from everyday home jollof by cooking it in a large pot over an outdoor flame to impart its smoky flavor."
+    source: guardian-diaspora-christmas-2025
+    locator: "I find it joyful that across west Africa, nations distinguish between your regular, day-to-day jollof and its festive “party jollof” variant, which gets its unique smoky flavour from cooking it in a large pot over an outdoor flame."
+  - key: p-jollof-regional-vessels
+    kind: preparation
+    sequence: 1
+    dimension: vessel
+    label: "Aluminum pot, heavy-bottomed pot, or wide communal pot"
+    what_changes: "Each national tradition favors its own pot geometry: large aluminum or steel pots for Nigerian party batches, heavy-bottomed pots for Ghanaian simmering, and wide communal pots for Senegalese ceebu jën."
+    source: mdpi-west-african-culinary-globalization
+    locator: "Cooking Vessel Large aluminum or steel pot Heavy-bottomed pot Wide communal cooking pot"
+  - key: p-jollof-three-flavor-registers
+    kind: sensory
+    sequence: 1
+    label: "Smoky pepper, aromatic sweet tomato, or savory fish broth"
+    sensory_text: "Across its three major West African expressions, jollof shifts from smoky firewood-associated intensity and concentrated pepper in Nigeria, to aromatic and slightly sweeter balance in Ghana, to layered seafood and braised-vegetable depth in Senegal."
+    source: mdpi-west-african-culinary-globalization
+    locator: "Signature Flavor Profile Smoky “party jollof” flavor associated with firewood cooking Aromatic and slightly sweeter flavor balance Seafood flavor profile"
+  - key: p-jollof-regional-accompaniments
+    kind: at_the_table
+    sequence: 1
+    label: "Match the side dishes to the country"
+    instruction_text: "Nigerian jollof is commonly paired with fried plantain, moi moi, and coleslaw; Ghanaian jollof arrives with shito, kelewele, and fried fish; Senegalese ceebu jën is served communally with braised cassava, cabbage, and carrot arranged over the rice."
+    source: mdpi-west-african-culinary-globalization
+    locator: "Common Accompaniments Fried plantain, moi moi, coleslaw Shito, kelewele, fried fish Braised vegetables including cassava, cabbage, and carrot"
+  - key: p-jollof-senegalese-communal-etiquette
+    kind: at_the_table
+    sequence: 2
+    label: "Senegalese communal bowl etiquette"
+    instruction_text: "In most Senegalese families, ceebu jën is eaten with the hands from a shared bowl (spoons or forks are usual in restaurants): hold the bowl with the left hand, do not sit with a raised knee, and do not drop grains of rice."
+    source: unesco-ceebu-jen
+    locator: "In most families, ceebu jën is eaten with the hands, although spoons or forks are usually used in restaurants. The dish is also tied to specific cultural practices. For instance, it is forbidden to sit with a raised knee, the bowl must be held with the left hand, and grains of rice must not be dropped when eating."
+  - key: p-jollof-festive-table-spread
+    kind: at_the_table
+    sequence: 3
+    label: "Part of a celebratory spread"
+    instruction_text: "At large Nigerian gatherings, jollof sits alongside fried rice, plantain, coleslaw, roasted or stewed meats, and starters known collectively as small chops."
+    source: guardian-diaspora-christmas-2025
+    locator: "there are a few staples that you will find at any large, celebratory gathering, regardless of the time of year: mountains of plantain; coleslaw smothered in salad cream or mayonnaise; an array of starters (spring rolls, chicken wings, savoury donut-style puff puff balls, samosas) endearingly known collectively as “small chops”; two types of rice: fried, and the regional favourite jollof ."
+  - key: p-jollof-what-does-benachin-mean
+    kind: question
+    sequence: 1
+    label: "What does Benachin mean?"
+    question_text: "Why is jollof sometimes called Benachin?"
+    answer_text: "In parts of West Africa the dish is known as Benachin, meaning 'one pot', reflecting how the rice cooks directly in the seasoned tomato base."
+    source: guardian-jollof-2011
+    locator: "In some places it is known as Benachin, which means \"one pot\", and it is usually eaten on festive or ceremonial occasions."
+  - key: p-jollof-why-do-ingredients-spark-debate
+    kind: question
+    sequence: 2
+    label: "Why do regional add-ins spark fierce debate?"
+    question_text: "Which ingredients are considered out of bounds across West Africa?"
+    answer_text: "Every country guards its boundaries: Ghana frowns on adding green leafy vegetables, Liberians treat seafood in jollof with stunned silence despite living on the coast, and Côte d'Ivoire, Senegal, and Mali reject okra or nuts."
+    source: guardian-jollof-2011
+    locator: "The addition of green, leafy plants is much frowned upon there. Nigerians purport to have the most authentic recipe and sigh wearily at preposterous notions such as adding garlic, bell pepper, carrots, green beans or cabbage. Likewise, a stunned silence would greet anyone adding seafood to jollof rice in my home country, Liberia – which is, ironically, on the coast. Meanwhile, our French-speaking cousins in Cote D'Ivoire, Senegal and Mali would see the use of okra or nuts as heresy."
+  - key: p-jollof-how-does-ceebu-jen-signal-hospitality
+    kind: question
+    sequence: 3
+    label: "How does ceebu jën reflect the occasion?"
+    question_text: "What changes in a Senegalese ceebu jën when an honored guest arrives?"
+    answer_text: "In Senegal, both the quality of the fish and the selection of seasonal vegetables are chosen according to the importance of the event or the host's affection for the guest."
+    source: unesco-ceebu-jen
+    locator: "The quality of the fish and the choice of vegetables are determined by the importance of the event or the degree of affection one has for the guest."
+  - key: p-jollof-unesco-ceebu-jen-inscription
+    kind: present_day
+    sequence: 1
+    label: "Senegal's ceebu jën inscribed by UNESCO"
+    country: "Senegal"
+    region: "Saint-Louis"
+    context_kind: "documented_reception"
+    difference: "UNESCO inscribed Ceebu Jën, a culinary art of Senegal, on its Representative List of the Intangible Cultural Heritage of Humanity in 2021, recognizing its origin among the fishing communities of Saint-Louis."
+    source: unesco-ceebu-jen
+    locator: "Inscribed in 2021 ( 16.COM ) on the Representative List of the Intangible Cultural Heritage of Humanity"
+  - key: p-jollof-international-jollof-day-and-wars
+    kind: present_day
+    sequence: 2
+    label: "Jollof Rice Day on 22 August"
+    country: "Nigeria"
+    region: "West Africa"
+    context_kind: "local_tradition"
+    difference: "August 22 is observed as Jollof Rice Day, sparking annual cook-offs and celebrations that keep the regional rivalry alive."
+    source: mdpi-west-african-culinary-globalization
+    locator: "22 August, now Jollof Rice Day, sparks annual cook-offs and celebrations, perpetuating the ongoing debate [ 32 ]."
+  - key: p-jollof-american-diaspora-fine-dining
+    kind: present_day
+    sequence: 3
+    label: "West African diaspora restaurants in the United States"
+    country: "United States"
+    region: "New York and Washington, D.C."
+    context_kind: "adoption"
+    difference: "West African diaspora chefs have moved jollof rice from neighborhood enclaves and home catering into acclaimed American restaurants, turning the dish into a public marker of culinary citizenship."
+    source: mdpi-west-african-culinary-globalization
+    locator: "Within the broader context of culinary globalization, these regional variations have increasingly gained international visibility through diaspora communities, social media, restaurants, celebrity chefs, and global food media, transforming jollof into both a cultural identity marker and a form of culinary diplomacy that connects West African foodways to transnational conversations about authenticity, heritage, and representation."
+  - key: p-jollof-read-the-three-traditions
+    kind: study
+    sequence: 1
+    label: "Tell Nigerian, Ghanaian, and Senegalese jollof apart"
+    sensory_text: "Three clues on the plate — the rice grain, the protein integration, and the accompaniments — immediately distinguish the three main West African traditions."
+    study_kind: "first_bite_chooser"
+    study_payload:
+      options:
+        - label: "Nigerian jollof"
+          text: "Long-grain parboiled rice steamed in fried tomato-pepper stew for smoky intensity, proteins cooked separately, served with fried plantain, moi moi, or coleslaw."
+        - label: "Ghanaian jollof"
+          text: "Aromatic jasmine or basmati rice simmered gradually in a spiced tomato base, paired with shito, kelewele, and fried fish."
+        - label: "Senegalese ceebu jën"
+          text: "Broken rice cooked in reserved fish broth after herb-stuffed fish and braised cassava, cabbage, and carrot are lifted out and arranged on top."
+    source: mdpi-west-african-culinary-globalization
+    locator: "The Nigerian, Ghanaian, and Senegalese jollof traditions share common historical roots in West Africa, each reflects distinct ingredient combinations, preparation methods, and sociocultural meanings shaped by local histories, migration patterns, and national identities."
