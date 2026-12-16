@@ -112,9 +112,13 @@ describe("terms", () => {
   });
 
   it("uses the curated table and keeps exact and cuisine apart", () => {
-    expect(cuisinesForDish("hamburger", ["Hamburger"])).toEqual({
+    expect(cuisinesForDish("hamburger-american", ["Hamburger"])).toEqual({
       exact: ["burger"],
-      cuisine: [],
+      cuisine: ["american"],
+    });
+    expect(cuisinesForDish("ramen-japanese", ["Ramen"])).toEqual({
+      exact: ["ramen"],
+      cuisine: ["japanese"],
     });
     expect(
       cuisinesForDish("chongqing-hot-pot", ["Chongqing hot pot"]).cuisine,
@@ -482,7 +486,8 @@ describe("CURATED_CUISINES (the reviewed research)", () => {
   const entries = Object.entries(CURATED_CUISINES);
 
   it("uses plain OSM cuisine values, never both exact and cuisine", () => {
-    expect(entries.length).toBeGreaterThanOrEqual(80);
+    // A floor against the table being emptied by accident, not a count.
+    expect(entries.length).toBeGreaterThanOrEqual(70);
     for (const [slug, { exact = [], cuisine = [] }] of entries) {
       for (const tag of [...exact, ...cuisine]) {
         expect(tag, slug).toMatch(/^[a-z][a-z0-9_]*$/);

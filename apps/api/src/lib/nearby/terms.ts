@@ -96,6 +96,10 @@ export interface CuratedCuisines {
  * showing for it — "sichuan" for Chongqing hot pot — and it is a claim,
  * so it is kept short and specific.
  */
+// Keyed by the dish's CURRENT slug. When a dish is renamed (the 2026-12
+// dish merges renamed ramen -> ramen-japanese and hamburger ->
+// hamburger-american), its entry must move with it, or the link silently
+// stops applying: the route looks the entry up by the slug in the URL.
 export const CURATED_CUISINES: Readonly<Record<string, CuratedCuisines>> = {
   // From 2026-12-11 on: researched per dish by geekobot Hermes (reason and
   // source per row in docs/nearby/research/cuisine-links-2026-12-11.csv)
@@ -146,7 +150,6 @@ export const CURATED_CUISINES: Readonly<Record<string, CuratedCuisines>> = {
     cuisine: ["hainanese", "singaporean", "malaysian"],
   },
   "halo-halo": { cuisine: ["filipino"] },
-  hamburger: { exact: ["burger"] },
   "hamburger-american": { exact: ["burger"], cuisine: ["american"] },
   humita: { cuisine: ["argentinian", "bolivian"] },
   hummus: {
@@ -178,7 +181,7 @@ export const CURATED_CUISINES: Readonly<Record<string, CuratedCuisines>> = {
   "pizza-quattro-formaggi": { cuisine: ["pizza"] },
   "pizza-quattro-stagioni": { cuisine: ["pizza"] },
   poutine: { exact: ["poutine"], cuisine: ["canadian", "quebec", "quebecois"] },
-  ramen: { exact: ["ramen"], cuisine: ["japanese"] },
+  "ramen-japanese": { exact: ["ramen"], cuisine: ["japanese"] },
   rawon: { cuisine: ["javanese", "indonesian", "soto"] },
   rendang: { cuisine: ["padang", "minangkabau", "indonesian"] },
   "risotto-alla-milanese": { cuisine: ["italian"] },
