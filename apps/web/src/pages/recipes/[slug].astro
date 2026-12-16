@@ -40,8 +40,11 @@ import RecipePage from "../../components/RecipePage.astro";
  */
 import Layout from "../../layouts/Layout.astro";
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
-import { getRecipe, listRecipes } from "../../lib/recipes";
-import type { RecipeKitchenTested } from "../../lib/recipes";
+import {
+  getRecipe,
+  listRecipes,
+  type RecipeKitchenTested,
+} from "../../lib/recipes";
 
 export async function getStaticPaths() {
   // THE GEO GUARD IS GONE.
