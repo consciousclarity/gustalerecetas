@@ -791,3 +791,42 @@ bundle:0d994c1708bea5484faf38cf48f723826bfb4f4a5287a5a5aca3d0e90a259241 dish_jou
 bundle:0d994c1708bea5484faf38cf48f723826bfb4f4a5287a5a5aca3d0e90a259241 dish_journey_movements +0 +0 +0
 bundle:0d994c1708bea5484faf38cf48f723826bfb4f4a5287a5a5aca3d0e90a259241 sources +3 +0 +0
 bundle:0d994c1708bea5484faf38cf48f723826bfb4f4a5287a5a5aca3d0e90a259241 dish_practice_notes +30 +0 +0
+
+# -- the phase D batch 3 binding: moussaka-greek, nasi-goreng and
+# tagine-moroccan.
+#
+# Three bundles, seventy-five practice notes and twenty-four source
+# rows, and nothing else. Each bundle writes exactly two tables:
+# its notes, and the sources those notes cite. Every other table is
+# untouched, and no table is named that the bundle does not write.
+#
+# THE NUMBERS ARE MEASURED, NOT GUESSED. Each bundle's diff was
+# computed by the importer itself against a COPY of live --
+# restored from live's own read-only dump -- and the per-action
+# counts were read off that plan. No deletes and no updates: every
+# row is new.
+#
+# THE SOURCES ARE NEW TOO. These dishes already carry depth rows on
+# live, but those rows cite no sources that these bundles declare:
+# the notes' own sources are new rows in the sources table, and
+# each is cited by the notes that quote it.
+#
+# EVERY LOCATOR RESOLVES BYTE-EXACTLY in its own capture, under
+# docs/research-pilot-phase5/<slug>-captures/. The capture
+# directories hold the whole research set; a bundle declares only
+# the sources its notes cite, so the declared count and the cited
+# count are the same.
+#
+# The reader-facing rules the notes were written to: only the FIRST
+# sensory portrait renders, only the FIRST operable study renders,
+# and a comparison appears only when two notes share one axis and
+# each says what changes.
+
+bundle:9efd4e948db57b4cc37a1c34b29b2b11b0d6d9756b24221a637810e1a06bc311 sources +4 +0 +0
+bundle:9efd4e948db57b4cc37a1c34b29b2b11b0d6d9756b24221a637810e1a06bc311 dish_practice_notes +9 +0 +0
+
+bundle:74b770aba626c9f5ce17732c02f94e10d85ff7428d39cb20bac4bb856e25a237 sources +5 +0 +0
+bundle:74b770aba626c9f5ce17732c02f94e10d85ff7428d39cb20bac4bb856e25a237 dish_practice_notes +19 +0 +0
+
+bundle:b2b82b8280a873e3bc5780e938a74049f852665d89a893fb99a00173e08e79d9 sources +9 +0 +0
+bundle:b2b82b8280a873e3bc5780e938a74049f852665d89a893fb99a00173e08e79d9 dish_practice_notes +30 +0 +0

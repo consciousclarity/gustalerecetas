@@ -1,0 +1,17 @@
+# SOURCE: Greek Food After Mousaka : Cookbooks, "Local" Culture, and the Cretan Diet
+# AUTHOR: Eric L. Ball
+# PUBLISHER: Journal of Modern Greek Studies 21(1), 1-36 (Project MUSE)
+# URL: https://doi.org/10.1353/mgs.2003.0003
+# YEAR: 2003
+# LANGUAGE: en
+# SOURCE_CLASS: S2
+# CAPTURED: 2026-12-16
+# ACCESS: abstract only - the article's own abstract, as registered with its DOI
+
+---
+
+Greek Food After Mousaka : Cookbooks, "Local" Culture, and the Cretan Diet
+
+In the wake of international publicity about the Cretan/Mediterranean diet, I survey, contextualize, and critique cookbooks about Cretan/Greek food. In order to address such issues as human health, nature/ecology, and "eating local," I examine how cookbooks negotiate regional and national identities in the context of transnational discourses like medical science and ecology. Specifically, I argue that Cretan cookbook authors draw on the Greek nationalist ideologies of folkloric cultural continuity and aestheticism, as well as the discourse of science, in order to negotiate Cretan food in ways that resist modern sensibilities. An examination of their intersections with American cookbooks makes even clearer the contested nature of such discourses, and indicates that a degree of Crete's local agricultural and foodways autonomy might be at stake in these texts.
+
+CAPTURE NOTE: The text above is the article's title and its own abstract, as registered with the DOI. The registered title carries a space before its colon; the bundle's title field uses the publisher's own spacing. The full text sits behind the publisher's paywall and was not reachable, so nothing beyond the abstract is quoted anywhere in the bundle.
