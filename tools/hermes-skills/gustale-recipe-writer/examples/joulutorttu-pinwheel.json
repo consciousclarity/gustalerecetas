@@ -1,9 +1,8 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "3.0",
   "dish_slug": "joulutorttu",
   "recipe_slug": "joulutorttu-pinwheel",
   "source_language": "fi",
-  "base_source_id": "src-worldfood",
   "difficulty": "demanding",
   "yield": {
     "pieces": 24,
@@ -395,7 +394,7 @@
       "title": "Joulutorttu",
       "publisher": "world.food",
       "accessed": "2026-11-20",
-      "role": "base",
+      "role": "qualified",
       "independent": true
     },
     {
@@ -403,7 +402,7 @@
       "title": "Joulutorttu",
       "publisher": "Curious Cuisiniere",
       "accessed": "2026-11-20",
-      "role": "confirming",
+      "role": "qualified",
       "independent": true
     },
     {
@@ -411,7 +410,7 @@
       "title": "Joulutorttu",
       "publisher": "The Food Dictator",
       "accessed": "2026-11-20",
-      "role": "confirming",
+      "role": "qualified",
       "independent": true
     },
     {
@@ -419,7 +418,7 @@
       "title": "Joulutorttu",
       "publisher": "Bake From Scratch",
       "accessed": "2026-11-20",
-      "role": "confirming",
+      "role": "qualified",
       "independent": true
     },
     {
@@ -427,7 +426,7 @@
       "title": "Joulutorttu",
       "publisher": "Tara's Multicultural Table",
       "accessed": "2026-11-20",
-      "role": "confirming",
+      "role": "qualified",
       "independent": true
     },
     {
@@ -435,10 +434,104 @@
       "title": "Joulutortut",
       "publisher": "Valio",
       "accessed": "2026-11-20",
-      "role": "confirming",
+      "role": "qualified",
       "independent": true
     }
   ],
+  "method_decisions": [
+    {
+      "key": "d-filling",
+      "topic": "ingredient",
+      "choice": "Prune jam as the filling",
+      "basis": "dish_identity",
+      "applies_to": {
+        "ingredients": ["prunes"],
+        "steps": ["s1", "s2", "s3", "s4"]
+      },
+      "source_ids": ["src-worldfood", "src-curious"],
+      "alternatives": [
+        {
+          "text": "Other thick jams such as lingonberry, blueberry, raspberry or apricot",
+          "source_ids": ["src-curious"]
+        }
+      ],
+      "reason": "Sources name prune as the traditional filling, so the other jams stay as substitutions."
+    },
+    {
+      "key": "d-jam-thickness",
+      "topic": "technique",
+      "choice": "Reduce the jam until a line drawn through it stays open",
+      "basis": "consensus",
+      "applies_to": {
+        "steps": ["s3"]
+      },
+      "source_ids": ["src-worldfood", "src-curious"],
+      "reason": "Both sources that discuss the filling tie a thin jam to filling escaping in the oven."
+    },
+    {
+      "key": "d-chill",
+      "topic": "time",
+      "choice": "Chill the dough 2–3 hours or overnight, until firm",
+      "basis": "consensus",
+      "applies_to": {
+        "steps": ["s8"]
+      },
+      "source_ids": ["src-worldfood"],
+      "reason": "Dough that is still soft smears and sticks under the rolling pin."
+    },
+    {
+      "key": "d-seal",
+      "topic": "technique",
+      "choice": "Seal the folded points with beaten egg",
+      "basis": "consensus",
+      "applies_to": {
+        "steps": ["s14"]
+      },
+      "source_ids": ["src-worldfood", "src-bakefromscratch"],
+      "reason": "Points that are not sealed lift apart while the pastry rises."
+    },
+    {
+      "key": "d-oven",
+      "topic": "temperature",
+      "choice": "Bake at 220 °C (425 °F) for 10–12 minutes",
+      "basis": "consensus",
+      "applies_to": {
+        "steps": ["s9", "s16"]
+      },
+      "source_ids": ["src-worldfood", "src-fooddictator"],
+      "alternatives": [
+        {
+          "text": "225 °C (435 °F) for 10–15 minutes",
+          "source_ids": ["src-valio"]
+        }
+      ],
+      "reason": "Two of the three sources that give a bake use 220 °C; the Finnish setting stays under Variations and disputes as a real regional practice."
+    },
+    {
+      "key": "d-no-cognac",
+      "topic": "ingredient",
+      "choice": "No cognac in the dough",
+      "basis": "consensus",
+      "applies_to": {
+        "ingredients": ["flour", "butter", "quark"]
+      },
+      "source_ids": [
+        "src-worldfood",
+        "src-fooddictator",
+        "src-bakefromscratch"
+      ],
+      "alternatives": [
+        {
+          "text": "Cognac worked into the dough",
+          "source_ids": ["src-taras"]
+        }
+      ],
+      "reason": "Only one source adds cognac, so it is kept as a variation outside this recipe."
+    }
+  ],
+  "kitchen_tested": {
+    "status": "not_cooked"
+  },
   "images": [
     {
       "key": "img-hero",

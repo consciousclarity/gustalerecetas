@@ -288,3 +288,25 @@ values, so a record that cites by target type is relying on a convention, while 
 cites by statement is relying on a foreign key.
 
 Documented in the Atlas skill's `references/vocabulary-snapshot.md` §11.
+
+---
+
+## 2026-12-16 — v3: the Gustale method (Alejandro's guideline)
+
+Gustale doesn't copy and doesn't retell one source's recipe: it builds its own recipe from several
+qualified sources, deciding each difference with a logged reason, and publishes it labelled
+"not yet cooked by Gustale, needs review" until a person cooks it.
+
+- `references/RECIPE-STYLE.md` → v3: no base source; "decide, never average" (§6); the label (D7) and
+  the method (D8); the writer prompt (§7) and HIGH rules follow. `docs/RECIPE-STYLE.md` is now a copy of it.
+- `scripts/recipe-record.schema.json` → 3.0: `method_decisions` and `kitchen_tested` added,
+  `base_source_id` removed, source `role` is `qualified` | `reference`, `tested` added, at least 3 sources.
+- `scripts/check_recipe.py`: at least 3 independent qualified sources; decision citations and targets;
+  no record whose every decision rests on one source; safety only from a food-safety authority; only a
+  person sets `cooked`; HIGH needs 3 qualified sources and reasons for every choice.
+- `scripts/test_check_recipe.py` (new, runs in CI): 11 cases.
+- `templates/source-sheet.md`: no base source; every source's quantity; the decisions to make.
+- `SKILL.md` → 3.0.0: the stages and hard rules follow v3.
+- `examples/joulutorttu-pinwheel.json` → 3.0, with six decisions drawn only from what it already cited.
+
+Re-install on geekobot with `install.sh` after this merges (SETUP.md §"Changing the style later").
