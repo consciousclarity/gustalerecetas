@@ -866,3 +866,33 @@ bundle:82236dde471cbcf2457e753908af57d62a4b4b0d8bf85109f80b6b16f8c07862 dish_pra
 
 bundle:3b1778348d9833a3c519f8ae90c694467a3fa2d010d03e4cf3b80dc356652db0 sources +11 +0 +0
 bundle:3b1778348d9833a3c519f8ae90c694467a3fa2d010d03e4cf3b80dc356652db0 dish_practice_notes +20 +0 +0
+
+# -- the phase D batch 5 binding: ramen-japanese, jollof-rice and paella-valenciana.
+#
+# Three bundles, fifty-four practice notes and twelve source rows,
+# and nothing else. Each bundle writes exactly two tables:
+# its notes, and the sources those notes cite. Every other table is
+# untouched, and no table is named that the bundle does not write.
+#
+# EVERY SOURCE IS NEW AND VERIFIED AGAINST LIVE. None of the twelve
+# uuidv5 source IDs collides with any existing bundle source, and
+# every declared source is cited by at least one note in its bundle.
+#
+# EVERY LOCATOR RESOLVES BYTE-EXACTLY in its own capture, under
+# docs/research-pilot-phase5/<slug>-captures/. Each capture
+# directory holds one capture per declared source, one to one, so
+# the capture count and the declared count are the same.
+#
+# The reader-facing rules the notes were written to: only the FIRST
+# sensory portrait renders, only the FIRST operable study renders,
+# zero how_achieved/what_is_perceived fields, and comparisons share
+# one named axis with what_changes on each entry.
+
+bundle:4d594c48b2e41ae6f5e2d283ddf87d53d330188cee19a6c833e2d6632355c0b2 sources +4 +0 +0
+bundle:4d594c48b2e41ae6f5e2d283ddf87d53d330188cee19a6c833e2d6632355c0b2 dish_practice_notes +18 +0 +0
+
+bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 sources +4 +0 +0
+bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 dish_practice_notes +17 +0 +0
+
+bundle:da8346465cfc90ef62689aac87128bbd16a62433bd76ac975d1106580e2dde5d sources +4 +0 +0
+bundle:da8346465cfc90ef62689aac87128bbd16a62433bd76ac975d1106580e2dde5d dish_practice_notes +19 +0 +0
