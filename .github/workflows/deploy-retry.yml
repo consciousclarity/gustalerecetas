@@ -1,0 +1,113 @@
+# Re-run a deploy that failed ONLY because its runner could not reach the
+# server on SSH.
+#
+# WHY
+# Since 2026-12-10 the deploy's first SSH connection often never reaches
+# the VPS: 10 of 31 deploy attempts between 2026-12-11 and 2026-12-16
+# failed at "Wait until the server answers on SSH", every one of them
+# from an AWS-hosted runner (3.41.210.x, 3.42.157.x, 54.211.x, 18.233.x).
+# sshd logged no attempt; ufw, fail2ban and conntrack were clean. The
+# packets are dropped on the network path, and a new runner (new IP)
+# almost always gets through. Until that is fixed upstream, this does the
+# "Re-run failed jobs" click instead of a person.
+#
+# WHEN IT RE-RUNS (all must hold)
+#   - the run failed, and EVERY failed job failed first at the step
+#     "Wait until the server answers on SSH" (so nothing was deployed or
+#     copied: that step runs before anything touches the server);
+#   - fewer than MAX_ATTEMPTS attempts so far;
+#   - CI: the run is a push to main AND its commit is still the head of
+#     main. Re-running an older commit after a newer one deployed would
+#     roll the site back, so then it does nothing and the newer run's
+#     deploy is the one that counts;
+#   - Nearby places data: no other run of that workflow is queued or
+#     running.
+# Any other failure (a test, the sitemap check, Real verify after a real
+# deploy) is left alone for a person to look at.
+#
+# It checks out no code and runs nothing from the repository: it only
+# reads run metadata and asks GitHub to re-run failed jobs.
+
+name: Deploy retry (server unreachable)
+
+on:
+  workflow_run:
+    workflows: ["CI", "Nearby places data"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      WORKFLOW: ${{ github.event.workflow_run.name }}
+      EVENT: ${{ github.event.workflow_run.event }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      MAX_ATTEMPTS: "4"
+      STEP: Wait until the server answers on SSH
+    steps:
+      - name: Decide and re-run
+        run: |
+          set -euo pipefail
+          say() { echo "$*"; echo "$*" >> "$GITHUB_STEP_SUMMARY"; }
+          say "Run $RUN_ID ($WORKFLOW, attempt $ATTEMPT, $EVENT on $BRANCH)."
+
+          if [ "$ATTEMPT" -ge "$MAX_ATTEMPTS" ]; then
+            say "Already $ATTEMPT attempts: leaving it for a person."
+            exit 0
+          fi
+
+          # The first failed step of every failed job in THIS attempt.
+          gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.conclusion == "failure")
+                  | "\(.name)\t\([.steps[] | select(.conclusion == "failure")] | sort_by(.number) | (.[0].name // "-"))"' \
+            > failed.tsv
+          if [ ! -s failed.tsv ]; then
+            say "No failed jobs found: nothing to do."
+            exit 0
+          fi
+          say "Failed jobs (job, first failed step):"
+          sed 's/^/  /' failed.tsv | tee -a "$GITHUB_STEP_SUMMARY"
+          if cut -f2 failed.tsv | grep -qvxF "$STEP"; then
+            say "A job failed at another step: not an unreachable server. Leaving it for a person."
+            exit 0
+          fi
+
+          case "$WORKFLOW" in
+            CI)
+              if [ "$EVENT" != "push" ] || [ "$BRANCH" != "main" ]; then
+                say "Not a push to main: no deploy to retry."
+                exit 0
+              fi
+              main_sha=$(gh api "repos/$REPO/commits/main" --jq .sha)
+              if [ "$main_sha" != "$HEAD_SHA" ]; then
+                say "main has moved on ($HEAD_SHA -> $main_sha): the newer run deploys; not re-running an older commit."
+                exit 0
+              fi
+              ;;
+            "Nearby places data")
+              busy=$(gh api "repos/$REPO/actions/workflows/nearby-data.yml/runs?per_page=20" \
+                --jq "[.workflow_runs[] | select(.id != $RUN_ID) | select(.status != \"completed\")] | length")
+              if [ "$busy" != "0" ]; then
+                say "Another Nearby places data run is active: not re-running."
+                exit 0
+              fi
+              ;;
+            *)
+              say "Unexpected workflow '$WORKFLOW': not re-running."
+              exit 0
+              ;;
+          esac
+
+          say "Every failure is '$STEP' (nothing was deployed). Re-running the failed jobs on a new runner."
+          gh run rerun "$RUN_ID" --failed -R "$REPO"
