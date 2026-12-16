@@ -191,10 +191,22 @@ log "$CAND_COUNT candidate(s) under '$ORPHAN_PREFIX' older than ${MIN_AGE_SECOND
 #
 # THE KEYS GO IN AS QUOTED LITERALS IN A VALUES LIST, not as SQL text.
 # So the statement is one query with no free-form interpolation of the
-# keys into the SQL -- and a key that contains a single quote makes
-# the QUERY FAIL, which the `|| die` below turns into a refusal to
-# treat anything as an orphan. That is the safe direction: a broken
-# query must never look like "nothing references this".
+# keys into the SQL. A single quote INSIDE a key is DOUBLED, which is
+# the SQL escape for it, so a key carrying one is still a value and
+# never a fragment of SQL. A key that breaks the query anyway makes the
+# QUERY FAIL, which the `|| die` below turns into a refusal to treat
+# anything as an orphan. That is the safe direction: a broken query
+# must never look like "nothing references this".
+#
+# THE SESSION SETS `standard_conforming_strings = on` BEFORE THE QUERY.
+# It is the default, but it is a SESSION setting an operator can change,
+# and under the other setting a backslash inside a string literal is an
+# ESCAPE -- so the very key this change exists for would be mangled
+# before the query ever compared it, and the query would answer about a
+# string the object does not have. `-q` is passed to psql so the `SET`
+# command tag does not land in the answer the sweeper parses; a failing
+# query still exits non-zero with its diagnostic on stderr, so the
+# fail-closed guard below is unaffected.
 #
 # THE MATCH IS A LITERAL SUBSTRING SEARCH, NOT A `LIKE` PATTERN.
 #
@@ -223,26 +235,223 @@ log "$CAND_COUNT candidate(s) under '$ORPHAN_PREFIX' older than ${MIN_AGE_SECOND
 # key is matched with `=` in the first query, so it is exact either
 # way; it is the basename query that the pattern semantics broke.
 #
-# WHAT `position()` DOES NOT FIX, AND WHY THAT IS NOT THE OPERATOR'S
-# FAULT. The `variants` column is JSONB rendered as text, and in JSON
-# text a backslash inside a string value is written DOUBLED, so a
-# `variants` reference to a key carrying a backslash is not a literal
-# substring of the rendered column and is missed by BOTH forms.
-# Comparing against `jsonb_each_text` values would fix that. The keys
-# are server-generated (`unattached/<uuid>.<ext>`), so it cannot arise
-# today. A destructive script should not depend on that being true
-# forever.
+# WHAT `position()` ALONE DID NOT FIX, AND WHY THESE QUERIES NOW READ
+# THE JSONB VALUES.
+#
+# `variants` is JSONB, and the old query searched `variants::text` --
+# the column RENDERED as JSON. In JSON text a backslash inside a string
+# value is written DOUBLED, so a `variants` reference to a key carrying
+# a backslash is NOT a literal substring of the rendered column, and
+# BOTH the `LIKE` form and the `position()` form missed it. The row
+# really did reference the object and the query answered "nothing
+# references this" -- which is the answer that DELETES a live object.
+#
+# So the queries now read the VALUES, not the rendering:
+# `jsonb_each_text(coalesce(m.variants, '{}'::jsonb))` yields every
+# value as text with its escapes already resolved, so a backslash in a
+# value is a single backslash again. `storage_key` is a plain text
+# column and is untouched -- `position()` there is already literal.
+#
+# (The rows that check was measured against, and the exact commands
+# that reproduce them, are recorded under MEASURED, AND HOW TO
+# REPRODUCE IT below.)
+#
+# WHAT `jsonb_each_text` DOES AND DOES NOT RAISE ON, MEASURED:
+#
+#   * It does NOT raise on a value that is not a string. A number, a
+#     boolean, an object and an array all come back as their rendered
+#     text, and a JSON null comes back as SQL NULL -- and
+#     `position(x in NULL)` is NULL, i.e. not a match, not an error.
+#   * It DOES raise on a column whose TOP-LEVEL value is not an object:
+#     `cannot call jsonb_each_text on a non-object`. That error would
+#     fail the query -- the fail-closed direction -- but one such row
+#     would then stop every sweep until someone fixed the data. So the
+#     call is guarded, and the guard is a `CASE` inside the call.
+#
+# THE GUARD IS A `CASE`, NOT AN `AND`
+# -----------------------------------
+# The obvious guard is
+#
+#     jsonb_typeof(coalesce(m.variants, '{}'::jsonb)) = 'object'
+#     AND EXISTS (SELECT 1 FROM jsonb_each_text(...) ...)
+#
+# and it is wrong, because Postgres does NOT promise to evaluate the
+# operands of an `AND` left to right. If the planner evaluates the
+# `EXISTS` first on a row whose `variants` is an array, a scalar or a
+# JSON null, the whole query ERRORS -- which fails closed, but stops
+# every sweep until somebody repairs the data.
+#
+# So the guard is a `CASE` INSIDE the function call:
+#
+#     jsonb_each_text(CASE WHEN jsonb_typeof(m.variants) = 'object'
+#                          THEN m.variants
+#                          ELSE '{}'::jsonb END)
+#
+# `CASE` is documented to evaluate only the subexpressions it needs
+# (Postgres manual, "Expression Evaluation Rules"), so the `THEN` branch
+# -- the only one that can reach `jsonb_each_text` -- is taken only for
+# an object. `jsonb_typeof(NULL)` is NULL, so a NULL column takes the
+# `ELSE` branch as well and yields no rows; no `coalesce` is needed and
+# none is used. There is no `AND` left for the planner to reorder, and
+# a non-object column reads as "this row names nothing here" instead of
+# as an error.
+#
+# THE JSONB TERM IS `position(...)` ALONE
+# ---------------------------------------
+# The full-key query once asked `v.value = k.key OR position(k.key in
+# v.value) > 0`. The equality is subsumed: if the value EQUALS the key
+# then the key is certainly a substring of it, and `position('' in x)`
+# is 1 for an empty key too. The equality added no case the substring
+# search does not already cover, so it is gone.
+#
+# THE RENDERED-COLUMN SEARCH IS KEPT, AND IT IS NOT AN OVERSIGHT.
+#
+# The old `position(... in coalesce(m.variants::text, ''))` term stays
+# in both queries alongside the JSONB one, so the query searches the
+# UNION of the two.
+#
+# WHAT THE UNION CLOSES
+# ---------------------
+# The JSONB term reads the VALUES of a top-level OBJECT: a string value
+# comes back with its escapes resolved, so a backslash, a double quote
+# or a control character inside it is a single character again and the
+# key is found. The rendered term still reads a column the JSONB term
+# cannot reach at all -- an ARRAY, a SCALAR or a JSON null -- for any
+# key that carries no character JSON escapes.
+#
+# WHAT RESIDUE REMAINS -- THE BLIND SPOT IS NARROWED, NOT CLOSED
+# --------------------------------------------------------------
+# The rendered term searches JSON TEXT, and in JSON text a backslash, a
+# double quote and every byte below 0x20 are written ESCAPED. So a
+# reference that is reachable only through the rendered column is still
+# MISSED when the key carries one of those characters. Concretely, both
+# of these remain invisible:
+#
+#   * a key carrying a backslash named by an ARRAY of strings, by a
+#     SCALAR string, or by a JSON null column -- the rendered text
+#     escapes it, and the JSONB term reads nothing at all for that
+#     shape;
+#   * a key carrying a backslash named INSIDE a nested object or array
+#     -- `jsonb_each_text` renders a non-string value as JSON text, so
+#     the escape is doubled there exactly as it is in the column.
+#
+# The claim this file makes is therefore the narrow one: for a
+# top-level OBJECT holding STRING values -- the shape the upload route
+# writes -- the union finds every reference, escaped or not; for the
+# other shapes it finds every reference whose key JSON does not
+# escape. Closing the residue needs a recursive walk of the JSON value,
+# which is more than this script's job.
+#
+# WHY EVERY TERM CAN ONLY ADD A KEEP -- the safety argument
+# ---------------------------------------------------------
+# Each query asks `EXISTS (SELECT 1 FROM public.media m WHERE <term> OR
+# <term> OR <term>)`, and every term is a POSITIVE match: it is true
+# only when a row really does name the candidate, and a term that
+# yields NULL -- a NULL column, a JSON null value, an empty `variants`
+# map -- is not true and simply does not fire. So a term can only ever
+# ADD a keep; no term can turn a row that names the object into a row
+# that does not. That is the property that makes the union acceptable
+# in a script that deletes: the failure it must never make is calling a
+# LIVE object an orphan, and every term here can only move an object
+# AWAY from that. (The opposite error -- keeping an object nobody
+# references -- costs a leaked object that the report lists, which is
+# the recoverable direction.) The empty key is the same: `position(''
+# in x)` is 1 for every non-NULL `x`, so an empty candidate would be
+# kept by everything, again safely. The sweeper never produces one --
+# the awk that builds the candidate list skips a line whose key is
+# empty.
+#
+# MEASURED, AND HOW TO REPRODUCE IT
+# ---------------------------------
+# The behaviours this file relies on were measured against POSTGRES
+# 18.1 on a throwaway cluster. This repository does NOT run that
+# version: the CI database service is postgis/postgis:16-3.4, so CI can
+# exercise only the test suite's fake, never these rows. The fixture and
+# the exact commands are recorded here so a reader can run them and see
+# the same rows; if a future Postgres answers differently, the expected
+# rows below are what changes, not the reasoning.
+#
+#   docker run --rm -i -e POSTGRES_HOST_AUTH_METHOD=trust postgres:18.1 \
+#     psql -U postgres -d postgres <<'SQL'
+#   CREATE TABLE public.media (storage_key text, variants jsonb);
+#   INSERT INTO public.media VALUES (
+#     'dishes/creme-brulee/cover-1536w.webp',
+#     '{"800": "unattached/back\\slash-in-the-key.webp"}'::jsonb);
+#
+#   -- the OLD exact-key query: the rendered column only
+#   SELECT DISTINCT k.key
+#     FROM unnest(ARRAY['unattached/back\slash-in-the-key.webp']::text[]) AS k(key)
+#    WHERE EXISTS (SELECT 1 FROM public.media m
+#                   WHERE m.storage_key = k.key
+#                      OR position(k.key in coalesce(m.variants::text, '')) > 0);
+#   -- expected: 0 rows
+#
+#   -- the NEW exact-key query, exactly as this script sends it
+#   SELECT DISTINCT k.key
+#     FROM unnest(ARRAY['unattached/back\slash-in-the-key.webp']::text[]) AS k(key)
+#    WHERE EXISTS (SELECT 1 FROM public.media m
+#                   WHERE m.storage_key = k.key
+#                      OR position(k.key in coalesce(m.variants::text, '')) > 0
+#                      OR EXISTS (SELECT 1
+#                                   FROM jsonb_each_text(
+#                                          CASE WHEN jsonb_typeof(m.variants) = 'object'
+#                                               THEN m.variants ELSE '{}'::jsonb END)
+#                                          AS v(name, value)
+#                                  WHERE position(k.key in v.value) > 0));
+#   -- expected: unattached/back\slash-in-the-key.webp
+#
+#   -- the basename query behaves the same way: the old form returns 0
+#   -- rows for back\slash-in-the-key.webp, the new form returns it.
+#   SQL
+#
+# The keys are server-generated (`unattached/<uuid>.<ext>`), so none of
+# this arises today. A destructive script should not depend on that
+# being true forever.
 KEYS="$(printf '%s\n' "$CANDIDATES" | cut -f2)"
-KEYS_CSV="$(printf '%s\n' "$KEYS" | sed "s/.*/'&'/" | paste -sd, -)"
+# A single quote inside a key is DOUBLED -- the SQL escape -- so a key
+# carrying one is a VALUE and never a fragment of SQL.
+KEYS_CSV="$(printf '%s\n' "$KEYS" | sed "s/'/''/g; s/.*/'&'/" | paste -sd, -)"
+
+# HOW MANY ROWS THE TABLE HOLDS, LOGGED ALONGSIDE THE REFERENCE QUERIES
+# ---------------------------------------------------------------------
+# A reference query that answers with NOTHING is ambiguous on its own:
+# it reads either as "no row references any of these keys" or as "there
+# is no row to reference anything". The two mean very different things
+# to whoever reads the report -- one is a leak worth reclaiming, the
+# other is an empty or truncated table -- and the listing has its own
+# guard for exactly this reason (`the listing came back EMPTY`).
+#
+# This is a LOG LINE and deliberately NOT a refusal. An empty `media`
+# table legitimately means every candidate is an orphan, and refusing
+# on it would make the sweeper unable to reclaim the one case it exists
+# for. What must never be mistaken for an answer is a FAILED query, and
+# that already refuses: this count carries its own `|| die` for the same
+# reason the reference queries do.
+#
+# It carries no string literal, so there is no session setting to pin.
+MEDIA_ROWS="$(docker exec -i "$PG_CONTAINER" psql -U "$DB_USER" -d "$DB_NAME" -t -A -q -v ON_ERROR_STOP=1 <<SQL
+SELECT count(*) FROM public.media;
+SQL
+)" || die "the media row count failed -- refusing to continue"
+log "the media table holds ${MEDIA_ROWS} row(s)"
 
 log "asking the live media table which of them a row still references"
-REFERENCED="$(docker exec -i "$PG_CONTAINER" psql -U "$DB_USER" -d "$DB_NAME" -t -A -v ON_ERROR_STOP=1 <<SQL
+REFERENCED="$(docker exec -i "$PG_CONTAINER" psql -U "$DB_USER" -d "$DB_NAME" -t -A -q -v ON_ERROR_STOP=1 <<SQL
+SET standard_conforming_strings = on;
 SELECT DISTINCT k.key
   FROM unnest(ARRAY[${KEYS_CSV}]::text[]) AS k(key)
  WHERE EXISTS (
          SELECT 1 FROM public.media m
           WHERE m.storage_key = k.key
              OR position(k.key in coalesce(m.variants::text, '')) > 0
+             OR EXISTS (
+                   SELECT 1
+                     FROM jsonb_each_text(
+                            CASE WHEN jsonb_typeof(m.variants) = 'object'
+                                 THEN m.variants
+                                 ELSE '{}'::jsonb END) AS v(name, value)
+                    WHERE position(k.key in v.value) > 0
+                 )
        )
  ORDER BY 1;
 SQL
@@ -252,14 +461,23 @@ SQL
 # path that differs from `storage_key`, so a basename match is checked
 # too. It is deliberately LOOSER, so it can only ever keep MORE
 # objects, never fewer.
-BASENAMES="$(printf '%s\n' "$KEYS" | sed 's|.*/||' | sed "s/.*/'&'/" | paste -sd, -)"
-REFERENCED_BASE="$(docker exec -i "$PG_CONTAINER" psql -U "$DB_USER" -d "$DB_NAME" -t -A -v ON_ERROR_STOP=1 <<SQL
+BASENAMES="$(printf '%s\n' "$KEYS" | sed 's|.*/||' | sed "s/'/''/g; s/.*/'&'/" | paste -sd, -)"
+REFERENCED_BASE="$(docker exec -i "$PG_CONTAINER" psql -U "$DB_USER" -d "$DB_NAME" -t -A -q -v ON_ERROR_STOP=1 <<SQL
+SET standard_conforming_strings = on;
 SELECT DISTINCT b.name
   FROM unnest(ARRAY[${BASENAMES}]::text[]) AS b(name)
  WHERE EXISTS (
          SELECT 1 FROM public.media m
-          WHERE position(b.name in coalesce(m.variants::text, '')) > 0
-             OR position(b.name in coalesce(m.storage_key, '')) > 0
+          WHERE position(b.name in coalesce(m.storage_key, '')) > 0
+             OR position(b.name in coalesce(m.variants::text, '')) > 0
+             OR EXISTS (
+                   SELECT 1
+                     FROM jsonb_each_text(
+                            CASE WHEN jsonb_typeof(m.variants) = 'object'
+                                 THEN m.variants
+                                 ELSE '{}'::jsonb END) AS v(name, value)
+                    WHERE position(b.name in v.value) > 0
+                 )
        )
  ORDER BY 1;
 SQL

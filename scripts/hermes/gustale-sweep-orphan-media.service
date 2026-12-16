@@ -1,0 +1,168 @@
+[Unit]
+# Installed-by: scripts/hermes/install-orphan-media-sweeper-timer.sh
+#
+# The installer refuses to overwrite a unit in the system unit
+# directory that it did not write, and this line is how it knows. It is
+# a comment, so systemd ignores it; it exists for the installer and for
+# whoever reads the file on the host.
+Description=Gustale: report orphaned media objects (REPORT-ONLY, never deletes)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+
+# ── A START TIMEOUT, BECAUSE A ONESHOT UNIT HAS NONE BY DEFAULT ───────
+#
+# systemd.service(5): `TimeoutStartSec=` defaults to
+# `DefaultTimeoutStartSec=` -- EXCEPT for `Type=oneshot`, where it
+# defaults to INFINITY. So without this line a run that hangs never
+# ends, and the sweeper's `docker exec` calls carry no timeout of their
+# own: a hung MinIO or a hung Postgres leaves the unit `activating`
+# forever.
+#
+# That is not a slow run, it is a silent permanent stop. The timer
+# re-arms with `OnUnitInactiveSec=`, which measures from the unit going
+# INACTIVE -- and a unit stuck in `activating` never goes inactive, so
+# the timer never fires again while still reporting itself enabled and
+# active. That is the exact failure the sibling timer's header describes.
+#
+# So the timeout is sized for the worst realistic run rather than the
+# average one: listing two buckets (a few thousand objects, with one
+# `date` per DISTINCT timestamp), two reference queries and a row
+# count. Ten minutes is far beyond that, and short enough that a hung
+# run becomes a FAILED unit an operator can see
+# (`systemctl is-failed`) instead of a schedule that quietly stopped.
+TimeoutStartSec=10min
+
+# ── REPORT-ONLY BY CONSTRUCTION ────────────────────────────────────────
+#
+# `ExecStart` below passes NO `--delete`, and it must never pass one.
+# `--delete` removes MinIO objects that no `media` row references, and
+# MinIO has no undo: a wrong decision there destroys a file a published
+# dish page is still serving.
+#
+# What that is worth, stated exactly: this file makes the DEFAULT -- what
+# runs when nobody does anything -- report-only, and the installer
+# refuses to install a unit whose `ExecStart` carries `--delete`. It is
+# NOT a lock. A drop-in can override `ExecStart=` exactly as easily as
+# `systemctl edit` can, so "the safe default lives in this file" is an
+# argument about the reviewed default, not about what the file can
+# prevent. What actually prevents a scheduled delete is the pair: this
+# default, and the installer's refusal.
+#
+# HOW AN OPERATOR DELETES, EXPLICITLY AND VISIBLY:
+#
+#   1. read the report this unit printed:
+#        journalctl -u gustale-sweep-orphan-media.service
+#   2. run the sweeper BY HAND, in an interactive session, with the
+#      live-database opt-in set for that one invocation:
+#        GUSTALE_LIVE_DB_ALLOW=1 /usr/local/lib/gustale/sweep-orphan-media.sh --delete
+#
+# That is a deliberate act by a person who has read the list. Nothing
+# scheduled does it, and the installer refuses to install a unit whose
+# `ExecStart` carries `--delete` at all.
+#
+# ── WHO IT RUNS AS ─────────────────────────────────────────────────────
+#
+# `User=` keeps the sweep off the root account, but it is NOT a
+# privilege boundary and this file must not claim it is one. The account
+# has to reach the Docker socket, and the docker group is
+# root-equivalent: anything that reaches this account can run
+# `docker exec` into the container holding the database superuser and
+# the MinIO root credentials. The hardening directives below do not
+# touch that -- they restrict the filesystem, not the socket.
+#
+# What `User=` does buy is narrower and still worth having: the sweep
+# does not run as root, so a mistake in it is a mistake made by an
+# ordinary account rather than by root.
+#
+# The OWNERSHIP of this FILE is a different thing and is not optional:
+# the installer puts it in the system unit directory owned by root.
+# systemd reads and parses a unit as root and executes what it says, so
+# a unit file a normal user can write is an escalation to root --
+# `User=` does not protect the file, because the file is read BEFORE
+# the privilege drop happens.
+User=gustale
+Group=gustale
+
+# The sweeper is installed here by the installer, out of the checkout,
+# so a `git checkout --force` in a build dir can never clobber the
+# script that is running. The installer puts it there root-owned and
+# mode 0755: the service needs only read and execute, and a script the
+# service account can WRITE is a script the service account can change
+# -- including the one a human later runs by hand with `--delete`.
+ExecStart=/usr/local/lib/gustale/sweep-orphan-media.sh
+
+# ── THE LIVE-DATABASE OPT-IN ──────────────────────────────────────────
+#
+# The sweep READS the live `public.media` table -- that is the whole
+# job, and without this variable the script refuses to run at all. So
+# this unit's invocation IS the opt-in: the scheduled run is the one
+# that sets it, every week, without anyone typing it.
+#
+# Stated plainly, because it is a decision and not a detail:
+#
+#   * the opt-in here is STANDING, not per-invocation. The sweeper's own
+#     gate is designed for a person at a prompt; a timer has no prompt,
+#     so the unit supplies the opt-in for the run it schedules;
+#   * the READ is the only thing this unit does. It lists two buckets,
+#     asks the database a row count and two questions, prints, and
+#     exits. It writes nothing, and it passes no `--delete`;
+#   * this is an OWNER DECISION, recorded in the pull request that added
+#     the unit, and not something the unit decides for itself. The
+#     default database user is the postgres superuser reached through
+#     `docker exec`, so the read is a superuser read; anyone who wants a
+#     narrower one changes the unit and says so.
+#
+# The two are NOT the same thing and must never be confused: this line
+# permits a READ, and `--delete` removes objects. Nothing here, and
+# nothing the installer accepts, permits the second.
+Environment=GUSTALE_LIVE_DB_ALLOW=1
+
+# ── WHERE THE OUTPUT GOES, AND HOW A FAILURE SURFACES ──────────────────
+#
+# Both streams go to the journal under this unit's own name, so the
+# report is readable with `journalctl -u gustale-sweep-orphan-media`
+# and the orphan list it prints is the artefact an operator reads
+# before deciding anything.
+#
+# `Type=oneshot` means the process's exit code IS the unit's result: a
+# sweep that fails -- a reference query that errored, an empty listing
+# that is a MinIO failure rather than an empty bucket, a delete that
+# failed -- leaves the unit `failed`, `systemctl is-failed` answers
+# yes, and the timer's next run is not affected. Nothing has to be
+# stopped or cleaned up by hand.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gustale-sweep-orphan-media
+
+# ── MINIMAL PRIVILEGES ─────────────────────────────────────────────────
+#
+# The sweep only READS: it lists two buckets, asks the database two
+# questions and prints. So the unit is tightened to match that --
+# no new privileges, a private /tmp, a read-only /usr /boot /etc and a
+# read-only /home. None of these is decoration: they are the difference
+# between "the script did not need to write there" and "the script
+# cannot write there even if it is wrong".
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+
+# ── SAFE TO RUN REPEATEDLY ─────────────────────────────────────────────
+#
+# In this mode the sweep changes NOTHING: the report is printed and the
+# process exits. Running it twice, or ten times, leaves the buckets and
+# the database exactly as they were, so there is no ExecStop and
+# nothing an operator has to stop by hand.
+#
+# The timer re-arms from the END of each run (`OnUnitInactiveSec`), so
+# a run that takes longer than expected cannot stack a second one
+# behind it.
+#
+# A manual `systemctl start` issued DURING a run is NOT refused: a start
+# on an activating unit JOINS the existing job and waits for it, rather
+# than starting a second sweep. So it cannot double the work, but it
+# also does not report an error -- an operator who starts the unit
+# mid-run gets the run that is already going, not a new one.

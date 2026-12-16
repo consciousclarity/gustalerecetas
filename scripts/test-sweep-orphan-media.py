@@ -30,6 +30,80 @@ something it is not allowed to delete".
      and the `GUSTALE_LIVE_DB_ALLOW=1` requirement -- and needs no
      opt-in to be read. The help text IS the header comment, so a fixed
      line range silently truncates it as the header grows.
+  9. A key referenced ONLY inside `variants`, by a value carrying a
+     BACKSLASH, is never an orphan. `variants::text` is JSONB rendered
+     as JSON, and in JSON text a backslash inside a string value is
+     written DOUBLED -- so a literal search of the RENDERED column
+     cannot see it, and the object would have been deleted. The
+     reference queries now read the JSONB VALUES
+     (`jsonb_each_text`), which yield the value unescaped.
+ 10. An object whose BASENAME is named by a row holding a DIFFERENT
+     path, inside `variants`, is never an orphan -- including when
+     that basename carries a backslash, and including when the row's
+     `variants` is a NON-OBJECT that `jsonb_each_text` cannot read at
+     all (the rendered-column term is kept for exactly that shape).
+ 11. A `variants` value that is NOT a string -- a number, a boolean,
+     a JSON null -- must not make the reference query FAIL.
+ 12. The SQL the sweeper sends pins `standard_conforming_strings`, so
+     a backslash inside a key stays a literal in the statement text --
+     and the fake MODELS the `off` semantics and honours a `SET` only
+     when it precedes the `SELECT`, so the pin is load-bearing rather
+     than decorative.
+ 13. A key carrying a SINGLE QUOTE is still found, and the query the
+     sweeper sends is well-formed: the quote is DOUBLED in the literal,
+     and an un-doubled one would split the literal in two and hand the
+     database a key the object does not have.
+ 14. The `jsonb_each_text` guard is a `CASE` inside the call, not an
+     `AND` outside it. Postgres does not promise to evaluate the
+     operands of an `AND` left to right, and the fake evaluates every
+     operand of an `AND`/`OR` for exactly that reason: a fake that
+     short-circuited would model a stronger guarantee than the database
+     gives, and would pass a query Postgres is free to reject.
+ 15. `psql` is invoked with `-q`, and the fake emits the `SET` command
+     tag when it is absent -- so dropping the flag turns a test red
+     instead of quietly feeding `SET` into the answer the sweeper
+     parses.
+ 16. The row count of `public.media` is LOGGED alongside the two
+     reference queries, so a sweep that finds nothing can be read as
+     "the table is empty" rather than as "no references exist". It is a
+     log line and not a refusal: an empty table legitimately means every
+     candidate is an orphan, and a FAILED query already refuses.
+
+WHY THE REFERENCE QUERIES READ THE JSONB VALUES
+------------------------------------------------
+`variants` is JSONB. The sweeper used to ask whether the RENDERED
+column (`variants::text`) contains the key. Postgres renders a
+backslash inside a JSON string value DOUBLED, so a reference to a key
+carrying a backslash is not a literal substring of the rendered
+column, and BOTH the `LIKE` form and the `position()` form missed it.
+The row really did reference the object, and the query answered
+"nothing references this" -- which is the answer that DELETES a live
+object.
+
+`jsonb_each_text(CASE WHEN jsonb_typeof(m.variants) = 'object' THEN
+m.variants ELSE '{}'::jsonb END)` yields each value as text with its
+escapes already resolved, so the backslash is single again. MEASURED
+AGAINST POSTGRES 18.1 -- the fixture and the exact commands that
+reproduce the measurement are recorded in the SWEEPER'S OWN HEADER, under
+MEASURED, AND HOW TO REPRODUCE IT, because this repository's CI database
+is a different version (postgis/postgis:16-3.4) and can only exercise
+this fake, never those rows:
+
+  * it does NOT raise on a value that is not a string -- a number, a
+    boolean, an object and an array come back as their rendered text,
+    and a JSON null comes back as SQL NULL;
+  * it DOES raise on a column whose TOP-LEVEL value is not an object
+    (`cannot call jsonb_each_text on a non-object`), which is why the
+    sweeper guards the call -- with a `CASE` INSIDE it, not with an
+    `AND` outside it;
+  * `CASE` is documented to evaluate only the subexpressions it needs,
+    so the branch that can reach `jsonb_each_text` is taken only for an
+    object, and a NULL column takes the `ELSE` branch and yields no
+    rows.
+
+The fake below models all three, because a fake that rendered the
+column wrongly would make a referenced key look unreferenced -- the
+reading that deletes a live object.
 
 WHY THE NAIVE APPROACH IS WRONG
 -------------------------------
@@ -222,6 +296,14 @@ SCRATCH_USER = "sweep_test"
 PSQL_MODE_KEY = "key"
 PSQL_MODE_NAME = "name"
 
+#: The row count the sweeper logs alongside the two reference queries.
+#: It is a DIAGNOSTIC: a reference query that answers with nothing reads
+#: either as "no row references these keys" or as "there is no row to
+#: reference anything", and only the count tells the two apart. It is
+#: logged, never acted on -- an empty `media` table legitimately means
+#: every candidate is an orphan.
+PSQL_MODE_COUNT = "count"
+
 # ── The fixture's objects ───────────────────────────────────────────────────
 
 #: Referenced through `media.storage_key`. Must never be an orphan.
@@ -279,6 +361,32 @@ ROW_LIKE_METACHARACTER = {
     "variants": {"thumb": "archive/2026/another-rendition.webp"},
 }
 
+#: A candidate key carrying a SINGLE QUOTE, referenced through
+#: `storage_key`.
+#:
+#: The keys go into the query as quoted literals in a VALUES list, and a
+#: single quote inside a key is DOUBLED -- the SQL escape -- so the key
+#: stays a VALUE and never becomes a fragment of SQL. Before the
+#: doubling existed a quote broke the query outright, which failed
+#: closed: the script died rather than answering about a string the
+#: object does not have. Fail-closed is safe, but it stops every sweep
+#: until someone repairs the data, so the doubling is what keeps a
+#: quoted key sweepable -- and this fixture is the only thing that
+#: proves it.
+#:
+#: The reference is through `storage_key`, which is plain text, so the
+#: question is purely "did the literal arrive intact": a `variants`
+#: reference would add a second axis (how the fake renders JSON) and
+#: would muddy which thing broke.
+KEY_SINGLE_QUOTE = "unattached/it's-in-the-key.webp"
+
+BASENAME_SINGLE_QUOTE = "it's-in-the-key.webp"
+
+ROW_SINGLE_QUOTE = {
+    "storage_key": KEY_SINGLE_QUOTE,
+    "variants": {"thumb": "archive/2026/another-rendition.webp"},
+}
+
 #: A candidate key carrying a NON-ASCII character, referenced only
 #: through a row's `variants` map.
 #:
@@ -309,6 +417,118 @@ KEY_NON_ASCII = "unattached/café-800w.webp"
 ROW_NON_ASCII = {
     "storage_key": "dishes/creme-brulee/cover-1536w.webp",
     "variants": {"800": KEY_NON_ASCII},
+}
+
+#: A candidate key referenced ONLY inside a row's `variants` map, by a
+#: value carrying a BACKSLASH.
+#:
+#: This is the row the RENDERED column cannot show. `variants::text` is
+#: JSON, and in JSON text a backslash inside a string value is written
+#: DOUBLED -- so `position(key in coalesce(variants::text, ''))` does
+#: not find a key that the row really does hold, and the object is
+#: reported as an orphan and deleted. `jsonb_each_text` yields the
+#: value with its escapes resolved, so the backslash is single again
+#: and the reference is found.
+#:
+#: The row's own `storage_key` names neither the key nor its basename,
+#: so the looser basename query cannot rescue it either: this key is
+#: reachable ONLY through the JSONB values.
+KEY_VARIANTS_BACKSLASH = "unattached/back\\slash-in-variants.webp"
+
+ROW_VARIANTS_BACKSLASH = {
+    "storage_key": "dishes/creme-brulee/cover-1536w.webp",
+    "variants": {"800": KEY_VARIANTS_BACKSLASH},
+}
+
+#: A candidate whose BASENAME is named by a row holding a DIFFERENT
+#: path inside `variants`, and that basename carries a backslash.
+#:
+#: The full-key query cannot see it (the path differs), and the
+#: basename query cannot see it in the RENDERED column either (the
+#: backslash is doubled there). Only the JSONB values can.
+KEY_BASENAME_BACKSLASH = "unattached/other-dir-back\\slash.webp"
+
+BASENAME_BACKSLASH = "other-dir-back\\slash.webp"
+
+ROW_BASENAME_BACKSLASH = {
+    "storage_key": "dishes/moussaka-greek/cover-1536w.webp",
+    "variants": {"thumb": f"archive/2026/{BASENAME_BACKSLASH}"},
+}
+
+#: A row whose `variants` map holds values that are NOT strings -- a
+#: number, a boolean, a JSON null, a nested object and a nested array --
+#: next to a reference that only the JSONB values can see.
+#:
+#: The query must not FAIL on the non-string values: Postgres's
+#: `jsonb_each_text` returns a number, a boolean, an object and an array
+#: as their rendered text, and a JSON null as SQL NULL, so nothing
+#: raises; a fake that raised here would be modelling a database that
+#: does not exist, and the sweep would die on data that live would
+#: answer happily.
+#:
+#: The reference it carries has its OWN key and its OWN backslash, so
+#: this fixture discriminates the JSONB term on its own: dropping that
+#: term turns THIS key into an orphan, and the failure names it.
+KEY_NON_STRING_BACKSLASH = "unattached/back\\slash-beside-non-strings.webp"
+
+ROW_NON_STRING_VALUES = {
+    "storage_key": "dishes/tomyum/cover-1536w.webp",
+    "variants": {
+        "width": 1536,
+        "webp": True,
+        "ratio": None,
+        "nested": {"800": "unattached/not-a-candidate.webp"},
+        "list": ["unattached/also-not-a-candidate.webp"],
+        "800": KEY_NON_STRING_BACKSLASH,
+    },
+}
+
+#: A candidate named by a row whose `variants` is a JSON ARRAY.
+#:
+#: `jsonb_each_text` cannot be called on it at all: Postgres answers
+#: `cannot call jsonb_each_text on a non-object`. That is why the
+#: sweeper guards the call, and why it KEEPS the rendered-column term
+#: alongside the JSONB one: dropping that term would turn this row from
+#: "found" into "nothing references this", which is a NEW blind spot in
+#: a script that deletes.
+KEY_NON_OBJECT_VARIANTS = "unattached/named-by-an-array-variants.webp"
+
+ROW_NON_OBJECT_VARIANTS = {
+    "storage_key": "dishes/lasagna/cover-1536w.webp",
+    "variants": [KEY_NON_OBJECT_VARIANTS],
+}
+
+#: A candidate named by a row whose `variants` is a JSON SCALAR -- a
+#: bare string, not an object.
+#:
+#: Same shape of hazard as the array, and a different one from a JSON
+#: null: the rendered column DOES hold the key (a string scalar renders
+#: with its quotes around it), so the rendered term finds it, while the
+#: JSONB term reads nothing at all. Dropping the rendered term turns
+#: this key into an orphan.
+KEY_SCALAR_VARIANTS = "unattached/named-by-a-scalar-variants.webp"
+
+ROW_SCALAR_VARIANTS = {
+    "storage_key": "dishes/pad-thai/cover-1536w.webp",
+    "variants": KEY_SCALAR_VARIANTS,
+}
+
+#: A row whose `variants` column holds the JSON value `null` -- which is
+#: NOT the same thing as an SQL NULL column, and the fake represents the
+#: two separately (`variants_json_null`) precisely so this case is
+#: testable at all.
+#:
+#: `jsonb_typeof('null'::jsonb)` is `'null'`, the rendered column is the
+#: four characters `null`, and `coalesce` leaves it alone -- so a guard
+#: written only for SQL NULL would let this column reach
+#: `jsonb_each_text` and raise. The candidate is referenced through the
+#: row's `storage_key`; the JSON null column names nothing, and must
+#: neither raise nor invent a match.
+KEY_JSON_NULL_COLUMN = "unattached/beside-a-json-null-column.webp"
+
+ROW_JSON_NULL_VARIANTS = {
+    "storage_key": KEY_JSON_NULL_COLUMN,
+    "variants_json_null": True,
 }
 
 #: How old the "old" objects are and how old the "young" one is. Both are
@@ -486,6 +706,32 @@ def render_jsonb(value):
     return json.dumps(order_jsonb(value), ensure_ascii=False)
 
 
+class _JsonNull(object):
+    """A jsonb column holding the JSON value `null` -- NOT SQL NULL.
+
+    Python's `None` cannot carry both meanings, and the two behave
+    differently in every clause the sweeper writes: `coalesce` replaces
+    an SQL NULL with `{}`, but a JSON null is a real value whose
+    `jsonb_typeof` is `'null'` and whose rendered text is the four
+    characters `null`. A fake that conflated them would answer a
+    question Postgres was never asked -- and would let a guard that
+    only handles SQL NULL pass while a JSON null column still raised.
+    """
+
+    def __repr__(self):
+        return "JSON_NULL"
+
+
+JSON_NULL = _JsonNull()
+
+
+def variants_of(row):
+    """The row's `variants` column: SQL NULL, a jsonb value, or JSON null."""
+    if row.get("variants_json_null"):
+        return JSON_NULL
+    return row.get("variants")
+
+
 def render(row, column):
     """The text a query's match operator would see for one row, one column.
 
@@ -498,9 +744,11 @@ def render(row, column):
         value = row.get("storage_key")
         return value if isinstance(value, str) else None
     if column == "variants::text":
-        variants = row.get("variants")
+        variants = variants_of(row)
         if variants is None:
             return None
+        if variants is JSON_NULL:
+            return "null"
         return render_jsonb(variants)
     return None
 
@@ -515,6 +763,220 @@ POSITION_TERM = re.compile(
     r"m\.(storage_key|variants::text)\s*,\s*''\s*\)\s*\)\s*>\s*0$",
     re.IGNORECASE,
 )
+
+# The JSONB-VALUES terms. `jsonb_typeof(coalesce(m.variants, '{}'::jsonb))
+# = 'object'` is the guard that keeps the sweeper from calling
+# `jsonb_each_text` on a column whose TOP-LEVEL value is not an object,
+# which Postgres refuses with `cannot call jsonb_each_text on a
+# non-object`.
+TYPEOF_TERM = re.compile(
+    r"^jsonb_typeof\(\s*coalesce\(\s*m\.variants\s*,\s*'\{\}'::jsonb\s*\)\s*\)"
+    r"\s*=\s*'object'$",
+    re.IGNORECASE,
+)
+EACH_TEXT_FROM = re.compile(
+    r"FROM\s+jsonb_each_text\(\s*coalesce\(\s*m\.variants\s*,\s*'\{\}'::jsonb\s*\)\s*\)"
+    r"\s+AS\s+(\w+)\s*\(\s*(\w+)\s*,\s*(\w+)\s*\)",
+    re.IGNORECASE,
+)
+# The CASE guard the sweeper actually sends. `CASE` is documented to
+# evaluate only the subexpressions it needs, so the `THEN` branch -- the
+# only one that can reach `jsonb_each_text` -- is taken only for an
+# object, and a non-object column reads as "this row names nothing
+# here" instead of an error. This fake models that faithfully; the
+# AND form below is the one it must NOT short-circuit.
+EACH_TEXT_CASE_FROM = re.compile(
+    r"FROM\s+jsonb_each_text\(\s*CASE\s+WHEN\s+jsonb_typeof\(\s*m\.variants\s*\)\s*"
+    r"=\s*'object'\s+THEN\s+m\.variants\s+ELSE\s+'\{\}'::jsonb\s+END\s*\)"
+    r"\s+AS\s+(\w+)\s*\(\s*(\w+)\s*,\s*(\w+)\s*\)",
+    re.IGNORECASE,
+)
+# The row count the sweeper logs alongside the reference queries.
+COUNT_QUERY = re.compile(
+    r"SELECT\s+count\(\s*\*\s*\)\s+FROM\s+public\.media",
+    re.IGNORECASE,
+)
+# Every `SET <name> = <value>;` statement, which psql echoes as a
+# command tag unless it was given `-q`.
+SET_STATEMENT = re.compile(r"SET\s+\w+\s*=\s*\w+\s*;", re.IGNORECASE)
+# Inside that subquery the only two shapes the sweeper writes:
+# `v.value = k.key` and `position(k.key in v.value) > 0`.
+VALUE_EQUAL_TERM = re.compile(r"^(\w+)\.(\w+)\s*=\s*(\w+)\.(\w+)$", re.IGNORECASE)
+VALUE_POSITION_TERM = re.compile(
+    r"^position\(\s*(\w+)\.(\w+)\s+in\s+(\w+)\.(\w+)\s*\)\s*>\s*0$",
+    re.IGNORECASE,
+)
+
+
+def jsonb_typeof(value):
+    """`jsonb_typeof` -- and SQL NULL for a NULL column."""
+    if value is None:
+        return None
+    if value is JSON_NULL:
+        return "null"
+    if isinstance(value, dict):
+        return "object"
+    if isinstance(value, list):
+        return "array"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, (int, float)):
+        return "number"
+    return None
+
+
+def coalesce_variants(row):
+    """`coalesce(m.variants, '{}'::jsonb)` -- NULL becomes an empty object.
+
+    ONLY SQL NULL. A JSON null is a real value and passes through
+    unchanged, exactly as `coalesce` leaves it.
+    """
+    variants = variants_of(row)
+    return {} if variants is None else variants
+
+
+def case_variants(row):
+    """`CASE WHEN jsonb_typeof(m.variants) = 'object' THEN m.variants ELSE '{}' END`.
+
+    The branch Postgres is documented to take for a non-object -- and
+    the reason this fake can answer the sweeper's query at all for an
+    array, a scalar or a JSON null column.
+    """
+    variants = variants_of(row)
+    return variants if jsonb_typeof(variants) == "object" else {}
+
+
+def jsonb_each_text(value):
+    """The `(key, text)` pairs `jsonb_each_text` yields, in jsonb order.
+
+    MEASURED AGAINST POSTGRES 18.1, and modelled here exactly:
+
+      * a TOP-LEVEL value that is not an object is REFUSED with
+        `cannot call jsonb_each_text on a non-object`. This fake raises
+        the same thing: a fake that quietly returned no rows would be
+        answering a question Postgres refuses to answer, and "no rows"
+        is the reading that deletes a live object;
+      * a VALUE that is not a string does NOT raise -- a number, a
+        boolean, an object and an array come back as their rendered
+        text, and a JSON null comes back as SQL NULL;
+      * a STRING value comes back UNESCAPED: one backslash, where the
+        rendered column writes two.
+    """
+    if not isinstance(value, dict):
+        raise ValueError("cannot call jsonb_each_text on a non-object")
+    pairs = []
+    for key in sorted(value, key=jsonb_key_order):
+        item = value[key]
+        if item is None:
+            pairs.append((key, None))
+        elif isinstance(item, str):
+            pairs.append((key, item))
+        else:
+            pairs.append((key, render_jsonb(item)))
+    return pairs
+
+
+def _matching_paren(text, open_index):
+    """The index of the `)` that closes the `(` at `open_index`.
+
+    Quote-aware, because a string literal may hold a parenthesis, and
+    a doubled quote inside a literal is an escaped quote rather than
+    the end of the literal.
+    """
+    depth = 0
+    quote = None
+    i = open_index
+    while i < len(text):
+        ch = text[i]
+        if quote is not None:
+            if ch == quote:
+                if i + 1 < len(text) and text[i + 1] == quote:
+                    i += 2
+                    continue
+                quote = None
+            i += 1
+            continue
+        if ch in "'\"":
+            quote = ch
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    raise ValueError("unbalanced parentheses in the reference query")
+
+
+def _scan_top_level(text, pattern):
+    """The matches of `pattern` that sit at paren depth 0, outside quotes."""
+    depth = 0
+    quote = None
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if quote is not None:
+            if ch == quote:
+                if i + 1 < len(text) and text[i + 1] == quote:
+                    i += 2
+                    continue
+                quote = None
+            i += 1
+            continue
+        if ch in "'\"":
+            quote = ch
+            i += 1
+            continue
+        if ch == "(":
+            depth += 1
+            i += 1
+            continue
+        if ch == ")":
+            depth -= 1
+            i += 1
+            continue
+        if depth == 0:
+            match = pattern.match(text, i)
+            if match is not None:
+                yield match
+                i = match.end()
+                continue
+        i += 1
+
+
+def _split_top_level(text, word):
+    """Split on `word` at paren depth 0 only.
+
+    The sweeper's WHERE clause nests an `EXISTS (...)` inside an `OR`,
+    so a split that ignored depth would tear the inner `OR` out of the
+    subquery it belongs to and hand the parser a fragment.
+    """
+    pattern = re.compile(r"\s+" + word + r"\s+", re.IGNORECASE)
+    parts = []
+    start = 0
+    for match in _scan_top_level(text, pattern):
+        parts.append(text[start : match.start()])
+        start = match.end()
+    parts.append(text[start:])
+    return [part for part in (piece.strip() for piece in parts) if part]
+
+
+def _check_candidate(term_alias, term_column, alias, column):
+    if (term_alias, term_column) != (alias, column):
+        raise ValueError(
+            "term references %s.%s but the array alias is %s(%s)"
+            % (term_alias, term_column, alias, column)
+        )
+
+
+def _check_pair(term_alias, term_column, pair):
+    if pair is None or (term_alias, term_column) != pair:
+        raise ValueError(
+            "term references %s.%s but the jsonb_each_text alias is %r"
+            % (term_alias, term_column, pair)
+        )
 
 
 def like_match(pattern, text):
@@ -557,7 +1019,236 @@ def like_match(pattern, text):
     return re.fullmatch("".join(out), text, re.DOTALL) is not None
 
 
-def answer_query(sql, rows):
+def parse_atom(text, alias, column, level, pair):
+    """One WHERE term, as a tuple the evaluator understands.
+
+    `level` is `"row"` for a term over `public.media m` and `"pair"`
+    for a term inside the `jsonb_each_text(...) AS v(name, value)`
+    subquery. A term that is not recognised is a HARD FAILURE, never a
+    silent "no match": reading an unknown predicate as "nothing
+    references this key" is the reading that deletes a live object.
+    """
+    if level == "pair":
+        equal = VALUE_EQUAL_TERM.match(text)
+        if equal is not None:
+            _check_pair(equal.group(1), equal.group(2), pair)
+            _check_candidate(equal.group(3), equal.group(4), alias, column)
+            return ("value_equal",)
+        position = VALUE_POSITION_TERM.match(text)
+        if position is not None:
+            _check_pair(position.group(3), position.group(4), pair)
+            _check_candidate(position.group(1), position.group(2), alias, column)
+            return ("value_position",)
+        raise ValueError("unrecognised term inside jsonb_each_text: %r" % text)
+
+    exists = re.match(r"^EXISTS\s*\(", text, re.IGNORECASE)
+    if exists is not None:
+        open_index = text.index("(", exists.start())
+        body = text[open_index + 1 : _matching_paren(text, open_index)]
+        case_source = EACH_TEXT_CASE_FROM.search(body)
+        source = EACH_TEXT_FROM.search(body)
+        if case_source is None and source is None:
+            raise ValueError("an EXISTS subquery that is not over jsonb_each_text: %r" % text)
+        where_matches = list(_scan_top_level(body, re.compile(r"\bWHERE\b", re.IGNORECASE)))
+        if not where_matches:
+            raise ValueError("no WHERE inside the jsonb_each_text subquery")
+        if case_source is not None:
+            pair_alias = (case_source.group(1), case_source.group(3))
+            inner = parse_expr(body[where_matches[0].end() :], alias, column, "pair", pair_alias)
+            return ("each_text_case", inner)
+        pair_alias = (source.group(1), source.group(3))
+        inner = parse_expr(body[where_matches[0].end() :], alias, column, "pair", pair_alias)
+        return ("each_text", inner)
+
+    if TYPEOF_TERM.match(text) is not None:
+        return ("typeof_object",)
+
+    equal = EQUAL_TERM.match(text)
+    if equal is not None:
+        _check_candidate(equal.group(1), equal.group(2), alias, column)
+        return ("equal", "storage_key")
+
+    like = LIKE_TERM.match(text)
+    if like is not None:
+        _check_candidate(like.group(2), like.group(3), alias, column)
+        return ("like", like.group(1).lower())
+
+    position = POSITION_TERM.match(text)
+    if position is not None:
+        _check_candidate(position.group(1), position.group(2), alias, column)
+        return ("position", position.group(3).lower())
+
+    raise ValueError("unrecognised WHERE term: %r" % text)
+
+
+def parse_expr(text, alias, column, level="row", pair=None):
+    """A WHERE clause, as a nested `or` / `and` tree of atoms.
+
+    The splits are DEPTH-AWARE: the sweeper's clause nests an
+    `EXISTS (...)` inside an `OR`, and its inner `OR` must stay inside
+    the subquery it belongs to.
+    """
+    text = " ".join(text.split()).rstrip(";").strip()
+    if not text:
+        raise ValueError("an empty WHERE term in the reference query")
+    parts = _split_top_level(text, "OR")
+    if len(parts) > 1:
+        return ("or", [parse_expr(part, alias, column, level, pair) for part in parts])
+    parts = _split_top_level(text, "AND")
+    if len(parts) > 1:
+        return ("and", [parse_expr(part, alias, column, level, pair) for part in parts])
+    if text.startswith("(") and _matching_paren(text, 0) == len(text) - 1:
+        return parse_expr(text[1:-1], alias, column, level, pair)
+    return parse_atom(text, alias, column, level, pair)
+
+
+def evaluate(expr, row, value, pair=None):
+    """Is `expr` true for one row, one candidate value and one pair?
+
+    `AND` and `OR` evaluate EVERY operand here, and an operand that
+    raises fails the whole query. Postgres does not promise to evaluate
+    the operands of `AND`/`OR` left to right, so a fake that
+    short-circuited would model a STRONGER guarantee than the database
+    gives: it would answer a query Postgres is free to reject. That is
+    exactly the shape of the bug the CASE guard exists to remove -- an
+    `AND` whose second operand raises on a non-object column.
+    """
+    kind = expr[0]
+    if kind in ("or", "and"):
+        error = None
+        outcomes = []
+        for child in expr[1]:
+            try:
+                outcomes.append(evaluate(child, row, value, pair))
+            except ValueError as exc:
+                if error is None:
+                    error = exc
+        if error is not None:
+            raise error
+        return any(outcomes) if kind == "or" else all(outcomes)
+    if kind == "typeof_object":
+        return jsonb_typeof(coalesce_variants(row)) == "object"
+    if kind == "each_text":
+        # Postgres refuses a non-object here, and so does this fake.
+        # The sweeper guards the call; a query that reached this
+        # unguarded must FAIL, not answer "no rows".
+        for _key, text in jsonb_each_text(coalesce_variants(row)):
+            if evaluate(expr[1], row, value, text):
+                return True
+        return False
+    if kind == "each_text_case":
+        # The CASE guard: the function is only ever handed an object, so
+        # this can never raise. `CASE` is documented to evaluate only the
+        # subexpressions it needs, so modelling it as eager would be a
+        # lie in the OTHER direction.
+        for _key, text in jsonb_each_text(case_variants(row)):
+            if evaluate(expr[1], row, value, text):
+                return True
+        return False
+    if kind == "equal":
+        text = render(row, expr[1])
+        # SQL NULL: `NULL = x` is NULL, so the term is not true.
+        return text is not None and text == value
+    if kind == "like":
+        text = render(row, expr[1])
+        return text is not None and like_match("%" + value + "%", text)
+    if kind == "position":
+        # `coalesce(col, '')` turns NULL into the empty string, and
+        # `position(x in '')` is 1 for an empty `x` and 0 otherwise --
+        # which `x in ""` reproduces.
+        text = render(row, expr[1])
+        return value in ("" if text is None else text)
+    if kind == "value_equal":
+        # A JSON null value comes back from jsonb_each_text as SQL
+        # NULL, and `NULL = x` is NULL -- not true, and not an error.
+        return pair is not None and pair == value
+    if kind == "value_position":
+        return pair is not None and value in pair
+    raise ValueError("unevaluated term %r" % (expr,))
+
+
+def unescape_literal(text):
+    """The string a literal denotes under `standard_conforming_strings = off`.
+
+    With the setting OFF a backslash inside a string literal is an
+    ESCAPE, so the very key this suite exists for would be mangled
+    before the query ever compared it. Modelling that is what makes the
+    sweeper's `SET standard_conforming_strings = on` load-bearing: a
+    fake that ignored the setting would answer a question Postgres was
+    never asked, and the sweeper could drop the `SET` with the whole
+    suite still green.
+    """
+    simple = {"b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "\\": "\\"}
+    out = []
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if char != "\\":
+            out.append(char)
+            index += 1
+            continue
+        if index + 1 >= len(text):
+            raise ValueError("a string literal ends with a dangling backslash")
+        nxt = text[index + 1]
+        if nxt in simple:
+            out.append(simple[nxt])
+            index += 2
+            continue
+        if nxt == "x":
+            match = re.match(r"\\x([0-9A-Fa-f]{1,2})", text[index:])
+            if match is None:
+                raise ValueError("a bad \\x escape in a string literal")
+            out.append(chr(int(match.group(1), 16)))
+            index += match.end()
+            continue
+        if nxt == "u":
+            match = re.match(r"\\u([0-9A-Fa-f]{4})", text[index:])
+            if match is None:
+                raise ValueError("a bad \\u escape in a string literal")
+            out.append(chr(int(match.group(1), 16)))
+            index += match.end()
+            continue
+        if nxt in "01234567":
+            match = re.match(r"\\([0-7]{1,3})", text[index:])
+            out.append(chr(int(match.group(1), 8)))
+            index += match.end()
+            continue
+        out.append(nxt)
+        index += 2
+    return "".join(out)
+
+
+def session_setting(sql, fixture):
+    """The `standard_conforming_strings` the FIRST SELECT runs under.
+
+    A `SET` only takes effect for the statements that FOLLOW it, so a
+    `SET` placed after the `SELECT` does not protect it. When there is
+    no `SET` before the `SELECT`, the server default applies -- and this
+    fake's default is `off`, which is precisely the session an operator
+    can have changed and the reason the sweeper pins the setting.
+    """
+    select = re.search(r"\bSELECT\b", sql, re.IGNORECASE)
+    head = sql[: select.start()] if select is not None else sql
+    match = re.search(
+        r"SET\s+standard_conforming_strings\s*=\s*(\w+)", head, re.IGNORECASE
+    )
+    if match is not None:
+        return match.group(1).lower()
+    return str(fixture.get("server_standard_conforming_strings", "off")).lower()
+
+
+def array_literals(array_text, conforming):
+    """The `text[]` elements an `ARRAY[...]` literal denotes."""
+    values = []
+    for raw in re.findall(r"'((?:[^']|'')*)'", array_text):
+        text = raw.replace("''", "'")
+        if conforming != "on":
+            text = unescape_literal(text)
+        values.append(text)
+    return values
+
+
+def answer_query(sql, rows, fixture):
     """Evaluate the reference query against the fixture rows.
 
     Returns the sorted list of candidate values some row references.
@@ -570,73 +1261,25 @@ def answer_query(sql, rows):
     array_match = re.search(r"ARRAY\s*\[(.*?)\]\s*::\s*text\s*\[\]", sql, re.IGNORECASE | re.DOTALL)
     if array_match is None:
         raise ValueError("no ARRAY[...]::text[] of candidate values")
-    values = [
-        raw.replace("''", "'")
-        for raw in re.findall(r"'((?:[^']|'')*)'", array_match.group(1))
-    ]
+    values = array_literals(array_match.group(1), session_setting(sql, fixture))
 
-    exists_match = re.search(r"EXISTS\s*\((.*)\)", sql, re.IGNORECASE | re.DOTALL)
+    exists_match = re.search(r"\bEXISTS\s*\(", sql, re.IGNORECASE)
     if exists_match is None:
         raise ValueError("no EXISTS subquery in the reference query")
-    where_match = re.search(r"\bWHERE\b(.*)", exists_match.group(1), re.IGNORECASE | re.DOTALL)
-    if where_match is None:
-        raise ValueError("no WHERE inside the EXISTS subquery")
+    open_index = exists_match.end() - 1
+    body = sql[open_index + 1 : _matching_paren(sql, open_index)]
 
-    terms = re.split(r"\s+OR\s+", where_match.group(1), flags=re.IGNORECASE)
-    parsed = []
-    for raw_term in terms:
-        term = " ".join(raw_term.split()).rstrip(";").strip()
-        if not term:
-            continue
-        equal = EQUAL_TERM.match(term)
-        like = LIKE_TERM.match(term) if equal is None else None
-        position = (
-            POSITION_TERM.match(term) if equal is None and like is None else None
-        )
-        if equal is not None:
-            kind, column_name = "equal", "storage_key"
-            term_alias, term_column = equal.group(1), equal.group(2)
-        elif like is not None:
-            kind, column_name = "like", like.group(1).lower()
-            term_alias, term_column = like.group(2), like.group(3)
-        elif position is not None:
-            kind, column_name = "position", position.group(3).lower()
-            term_alias, term_column = position.group(1), position.group(2)
-        else:
-            raise ValueError("unrecognised WHERE term: %r" % term)
-        if (term_alias, term_column) != (alias, column):
-            raise ValueError(
-                "term references %s.%s but the array alias is %s(%s)"
-                % (term_alias, term_column, alias, column)
-            )
-        parsed.append((kind, column_name))
+    where_matches = list(_scan_top_level(body, re.compile(r"\bWHERE\b", re.IGNORECASE)))
+    if not where_matches:
+        raise ValueError("no WHERE inside the EXISTS subquery")
+    expr = parse_expr(body[where_matches[0].end() :], alias, column)
 
     referenced = []
     for value in values:
-        hit = False
-        for kind, column_name in parsed:
-            for row in rows:
-                text = render(row, column_name)
-                if kind == "position":
-                    # `coalesce(col, '')` turns NULL into the empty
-                    # string, and `position(x in '')` is 1 for an empty
-                    # `x` and 0 otherwise -- which `x in ""` reproduces.
-                    if value in ("" if text is None else text):
-                        hit = True
-                elif text is None:
-                    # SQL NULL: `NULL = x` and `NULL LIKE p` are NULL,
-                    # so the term is not true.
-                    continue
-                elif kind == "equal" and text == value:
-                    hit = True
-                elif kind == "like" and like_match("%" + value + "%", text):
-                    hit = True
-                if hit:
-                    break
-            if hit:
+        for row in rows:
+            if evaluate(expr, row, value):
+                referenced.append(value)
                 break
-        if hit:
-            referenced.append(value)
     return sorted(set(referenced))
 
 
@@ -690,9 +1333,15 @@ def main(argv):
         sql = sys.stdin.read()
         dbname = command[command.index("-d") + 1] if "-d" in command else ""
         alias_match = re.search(r"AS\s+(\w+)\s*\(\s*(\w+)\s*\)", sql, re.IGNORECASE)
-        mode = alias_match.group(2) if alias_match else "?"
+        if alias_match is not None:
+            mode = alias_match.group(2)
+        elif COUNT_QUERY.search(sql) is not None:
+            mode = "count"
+        else:
+            mode = "?"
         flat = " ".join(sql.split())
         record(log_path, "PSQL", container, mode, dbname, flat)
+        record(log_path, "PSQL_ARGV", mode, " ".join(command))
         if mode in fixture.get("fail_psql", []):
             # An INJECTED failure. The call is recorded first, so the
             # test can still see that the sweeper ASKED -- what must not
@@ -706,12 +1355,27 @@ def main(argv):
             # empty answer that reads as "no row references this key",
             # which makes EVERY candidate an orphan.
             return 1
+        # psql echoes a COMMAND TAG for every `SET` it runs unless it was
+        # given `-q`. Modelling that is what makes `-q` load-bearing: a
+        # fake that never emitted the tag would let the sweeper drop the
+        # flag and leave the whole suite green, while a real run quietly
+        # fed `SET` into the answer the sweeper parses.
+        if "-q" not in command:
+            for _ in SET_STATEMENT.finditer(sql):
+                print("SET")
+                record(log_path, "PSQL_TAG", mode, "SET")
+        if mode == "count":
+            answer = str(len(fixture["media"]))
+            print(answer)
+            record(log_path, "PSQL_OUT", mode, answer)
+            return 0
         try:
-            referenced = answer_query(sql, fixture["media"])
+            referenced = answer_query(sql, fixture["media"], fixture)
         except ValueError as exc:
             return fail(str(exc))
         for value in referenced:
             print(value)
+            record(log_path, "PSQL_OUT", mode, value)
         return 0
 
     # ── the delete ─────────────────────────────────────────────────────
@@ -791,6 +1455,50 @@ def parse_report_rows(stdout: str) -> dict[str, str]:
     return rows
 
 
+def parse_sql_array(sql: str) -> list[str]:
+    """The elements of the `ARRAY[...]::text[]` literal in `sql`, un-doubled.
+
+    Written here rather than reusing the fake's parser on purpose: this
+    is the assertion that the SQL the sweeper SENT is well-formed, and a
+    test that checked it with the same code that answered it would be
+    checking the fake, not the query.
+
+    An un-doubled quote inside a key splits one literal into two and
+    leaves a dangling quote behind, which raises here -- so a malformed
+    query fails the test instead of silently parsing into the wrong
+    values.
+    """
+    match = re.search(r"ARRAY\s*\[(.*?)\]\s*::\s*text\s*\[\]", sql, re.IGNORECASE | re.DOTALL)
+    if match is None:
+        raise AssertionError(f"no ARRAY[...]::text[] in the query:\n{sql}")
+    body = match.group(1)
+    values: list[str] = []
+    index = 0
+    while index < len(body):
+        if body[index] != "'":
+            index += 1
+            continue
+        index += 1
+        out: list[str] = []
+        while True:
+            if index >= len(body):
+                raise AssertionError(
+                    f"an unterminated string literal in the ARRAY -- the query is "
+                    f"not well-formed:\n{sql}"
+                )
+            if body[index] == "'":
+                if index + 1 < len(body) and body[index + 1] == "'":
+                    out.append("'")
+                    index += 2
+                    continue
+                index += 1
+                break
+            out.append(body[index])
+            index += 1
+        values.append("".join(out))
+    return sorted(values)
+
+
 # ── The harness ─────────────────────────────────────────────────────────────
 
 
@@ -818,6 +1526,7 @@ class SweepTestCase(unittest.TestCase):
         rows: list[dict[str, object]] | None = None,
         fail_deletes: list[list[str]] | None = None,
         fail_psql: list[str] | None = None,
+        server_standard_conforming_strings: str = "off",
     ) -> None:
         self.fixture_path.write_text(
             json.dumps(
@@ -826,6 +1535,13 @@ class SweepTestCase(unittest.TestCase):
                     "media": FIXTURE_ROWS if rows is None else rows,
                     "fail_deletes": fail_deletes or [],
                     "fail_psql": fail_psql or [],
+                    # The session default the fake models when the query
+                    # does not pin the setting before its SELECT. `off` is
+                    # exactly the session an operator can have changed, and
+                    # it is what makes the sweeper's `SET` load-bearing: a
+                    # fake that defaulted to `on` would let the sweeper drop
+                    # the statement with the whole suite still green.
+                    "server_standard_conforming_strings": server_standard_conforming_strings,
                 }
             ),
             encoding="utf-8",
@@ -906,19 +1622,40 @@ class SweepTestCase(unittest.TestCase):
         self.assertIn("=== the sweep report ===", result.stdout)
         self.assertEqual(len(self.calls_of("LS")), 1, "the listing was not fetched")
         self.assertEqual(
-            len(self.calls_of("PSQL")),
-            2,
-            "the sweep must ask BOTH reference queries: the full key and the basename",
+            [call[2] for call in self.calls_of("PSQL")],
+            [PSQL_MODE_COUNT, PSQL_MODE_KEY, PSQL_MODE_NAME],
+            "the sweep must ask the row count and BOTH reference queries: "
+            "the full key and the basename",
         )
 
     def queries(self) -> dict[str, str]:
-        """`mode -> the SQL the sweeper sent`, from the fake's own log.
+        """`mode -> the SQL the sweeper sent`, for the two REFERENCE queries.
 
         The fake records a PSQL call as six tab-separated fields:
         `PSQL`, container, mode, dbname, sql. Reading them by position is
-        brittle, so they are read here once and nowhere else.
+        brittle, so they are read here once and nowhere else. The row
+        count the sweeper also logs is deliberately excluded: it is a
+        diagnostic, not one of the two questions the report is decided
+        from, and folding it in would make every `set(queries)` assertion
+        about the reference queries ambiguous.
         """
-        return {call[2]: call[4] for call in self.calls_of("PSQL")}
+        return {
+            call[2]: call[4]
+            for call in self.calls_of("PSQL")
+            if call[2] in (PSQL_MODE_KEY, PSQL_MODE_NAME)
+        }
+
+    def psql_argv(self) -> dict[str, str]:
+        """`mode -> the argv psql was invoked with`, as the fake recorded it."""
+        return {call[1]: call[2] for call in self.calls_of("PSQL_ARGV")}
+
+    def answered(self, mode: str) -> list[str]:
+        """The rows the fake printed for one query, in order."""
+        return [call[2] for call in self.calls_of("PSQL_OUT") if call[1] == mode]
+
+    def command_tags(self) -> list[str]:
+        """Every psql COMMAND TAG the fake emitted -- empty when `-q` was passed."""
+        return [call[2] for call in self.calls_of("PSQL_TAG")]
 
     def queried_databases(self) -> list[str]:
         """Every database name the sweeper asked `psql` for."""
@@ -1122,6 +1859,485 @@ class ReferenceResolutionTest(SweepTestCase):
         # fake answered the question it was asked rather than one it
         # invented.
         self.assertIn(KEY_NON_ASCII, self.queries()[PSQL_MODE_KEY])
+
+    def test_a_key_referenced_only_inside_variants_by_a_backslash_value_is_not_reported_as_an_orphan(
+        self,
+    ) -> None:
+        """The blind spot the JSONB-values check exists to close.
+
+        `variants` is JSONB, and the reference query used to search the
+        column RENDERED as text. In JSON text a backslash inside a
+        string value is written DOUBLED, so a `variants` reference to a
+        key carrying a backslash is not a literal substring of the
+        rendered column -- `position()` misses it, and so does `LIKE`.
+        The row really does reference the object, and the old query
+        answered "nothing references this", which is the answer that
+        DELETES a live object.
+
+        The query now reads the JSONB VALUES with
+        `jsonb_each_text(coalesce(m.variants, '{}'::jsonb))`, which
+        yields each value with its escapes resolved -- one backslash --
+        so the reference is found.
+
+        The row's own `storage_key` names neither the key nor its
+        basename, so the looser basename query cannot rescue it: this
+        key is reachable ONLY through the JSONB values. The fixture
+        also holds a genuine orphan, because the sweeper prints its
+        per-object report table only when there is at least one orphan
+        to list.
+        """
+        self.write_fixture(
+            objects=[
+                {
+                    "bucket": PRIVATE_BUCKET,
+                    "key": KEY_VARIANTS_BACKSLASH,
+                    "modified": _stamp(OLD_AGE),
+                    "size": "64KiB",
+                },
+                {
+                    "bucket": PRIVATE_BUCKET,
+                    "key": KEY_ORPHAN,
+                    "modified": _stamp(OLD_AGE),
+                    "size": "64KiB",
+                },
+            ],
+            rows=[ROW_VARIANTS_BACKSLASH],
+        )
+        result = self.run_sweep()
+        self.assert_ran(result)
+
+        self.assertEqual(
+            parse_report_rows(result.stdout)[KEY_VARIANTS_BACKSLASH],
+            REASON_KEY,
+            "a key referenced only inside variants, by a value carrying a "
+            "backslash, was not recognised",
+        )
+        self.assertEqual(
+            parse_orphan_list(result.stdout),
+            [f"{PRIVATE_BUCKET}/{KEY_ORPHAN}"],
+            "a referenced backslash key was reported as an orphan",
+        )
+        marker = parse_marker(result.stdout)
+        self.assertEqual(marker["orphans"], 1)
+        self.assertEqual(marker["kept"], 1)
+
+    def test_a_key_whose_backslash_basename_is_named_by_a_row_holding_a_different_path_is_not_reported_as_an_orphan(
+        self,
+    ) -> None:
+        """The looser query must read the JSONB values too.
+
+        The row names a DIFFERENT path carrying the same basename, so
+        the full-key query cannot see it and only the basename query
+        can -- and the basename carries a backslash, so the RENDERED
+        column cannot show it either. The basename query is
+        deliberately looser: it can only ever keep MORE objects, never
+        fewer, so it must be the one that keeps this one.
+        """
+        self.write_fixture(
+            objects=[
+                {
+                    "bucket": PRIVATE_BUCKET,
+                    "key": KEY_BASENAME_BACKSLASH,
+                    "modified": _stamp(OLD_AGE),
+                    "size": "76KiB",
+                },
+                {
+                    "bucket": PRIVATE_BUCKET,
+                    "key": KEY_ORPHAN,
+                    "modified": _stamp(OLD_AGE),
+                    "size": "64KiB",
+                },
+            ],
+            rows=[ROW_BASENAME_BACKSLASH],
+        )
+        result = self.run_sweep()
+        self.assert_ran(result)
+
+        self.assertEqual(
+            parse_report_rows(result.stdout)[KEY_BASENAME_BACKSLASH],
+            REASON_BASENAME,
+            "a backslash basename named by a row holding a different path "
+            "was not recognised",
+        )
+        self.assertEqual(
+            parse_orphan_list(result.stdout),
+            [f"{PRIVATE_BUCKET}/{KEY_ORPHAN}"],
+            "a referenced backslash basename was reported as an orphan",
+        )
+        marker = parse_marker(result.stdout)
+        self.assertEqual(marker["orphans"], 1)
+        self.assertEqual(marker["kept"], 1)
+
+        # The sweeper really did ask about this basename.
+        self.assertIn(BASENAME_BACKSLASH, self.queries()[PSQL_MODE_NAME])
+
+    def _object(self, key: str, size: str = "64KiB") -> dict[str, str]:
+        return {
+            "bucket": PRIVATE_BUCKET,
+            "key": key,
+            "modified": _stamp(OLD_AGE),
+            "size": size,
+        }
+
+    def test_a_non_string_variants_value_does_not_make_the_reference_query_fail(
+        self,
+    ) -> None:
+        """A `variants` value that is not a string must not break the query.
+
+        MEASURED AGAINST POSTGRES 18.1: `jsonb_each_text` does NOT raise
+        on a value that is not a string -- a number, a boolean, an
+        object and an array all come back as their rendered text, and a
+        JSON null comes back as SQL NULL. So a map holding all of those
+        must not stop the sweep, and the reference sitting next to them
+        must still be found.
+
+        This fixture discriminates ONE thing, on its own key: the JSONB
+        term. The reference it carries has a backslash, which the
+        rendered column hides, so dropping the JSONB term turns THIS key
+        into an orphan and the failure names it. The shapes that need
+        the RENDERED term -- an array, a scalar, a JSON null column --
+        each have their own test below, so a red here cannot be
+        mistaken for a red there.
+        """
+        self.write_fixture(
+            objects=[self._object(KEY_NON_STRING_BACKSLASH), self._object(KEY_ORPHAN)],
+            rows=[ROW_NON_STRING_VALUES],
+        )
+        result = self.run_sweep()
+        self.assert_ran(result)
+
+        self.assertEqual(
+            parse_report_rows(result.stdout)[KEY_NON_STRING_BACKSLASH],
+            REASON_KEY,
+            "a reference held next to non-string variants values was not found",
+        )
+        self.assertEqual(
+            parse_orphan_list(result.stdout),
+            [f"{PRIVATE_BUCKET}/{KEY_ORPHAN}"],
+            "a referenced object was reported as an orphan",
+        )
+        marker = parse_marker(result.stdout)
+        self.assertEqual(marker["orphans"], 1)
+        self.assertEqual(marker["kept"], 1)
+
+    def test_a_reference_held_by_an_array_variants_column_is_still_found(self) -> None:
+        """The rendered term must survive the JSONB one.
+
+        `jsonb_each_text` cannot read a column whose top-level value is
+        an ARRAY -- Postgres answers `cannot call jsonb_each_text on a
+        non-object` -- so for that shape the JSONB term reads nothing
+        and the RENDERED term is the only thing keeping the object. Drop
+        it and this key becomes an orphan, and `--delete` removes a live
+        file.
+
+        The guard matters as much as the term: the CASE inside the
+        function call is what stops this row from raising, and a guard
+        that relied on `AND` evaluation order would let the fake's
+        order-independent `AND` raise here.
+        """
+        self.write_fixture(
+            objects=[self._object(KEY_NON_OBJECT_VARIANTS), self._object(KEY_ORPHAN)],
+            rows=[ROW_NON_OBJECT_VARIANTS],
+        )
+        result = self.run_sweep()
+        self.assert_ran(result)
+
+        self.assertEqual(
+            parse_report_rows(result.stdout)[KEY_NON_OBJECT_VARIANTS],
+            REASON_KEY,
+            "a reference held by an array variants column was not found",
+        )
+        self.assertEqual(
+            parse_orphan_list(result.stdout),
+            [f"{PRIVATE_BUCKET}/{KEY_ORPHAN}"],
+            "a reference held by an array variants column was reported as an orphan",
+        )
+        marker = parse_marker(result.stdout)
+        self.assertEqual(marker["orphans"], 1)
+        self.assertEqual(marker["kept"], 1)
+
+    def test_a_reference_held_by_a_scalar_variants_column_is_still_found(self) -> None:
+        """A SCALAR `variants` column is searched by the rendered term too.
+
+        A bare JSON string is not an object, so `jsonb_each_text` cannot
+        read it -- but the RENDERED column holds it (with the quotes JSON
+        puts around a string), so the rendered term finds it. Same
+        property as the array, on a different shape, so a failure names
+        which one broke.
+        """
+        self.write_fixture(
+            objects=[self._object(KEY_SCALAR_VARIANTS), self._object(KEY_ORPHAN)],
+            rows=[ROW_SCALAR_VARIANTS],
+        )
+        result = self.run_sweep()
+        self.assert_ran(result)
+
+        self.assertEqual(
+            parse_report_rows(result.stdout)[KEY_SCALAR_VARIANTS],
+            REASON_KEY,
+            "a reference held by a scalar variants column was not found",
+        )
+        self.assertEqual(
+            parse_orphan_list(result.stdout),
+            [f"{PRIVATE_BUCKET}/{KEY_ORPHAN}"],
+            "a reference held by a scalar variants column was reported as an orphan",
+        )
+
+    def test_a_top_level_json_null_variants_column_does_not_break_the_query(self) -> None:
+        """A column holding the JSON value `null` is not an SQL NULL.
+
+        `coalesce` replaces only SQL NULL, so a JSON null reaches
+        `jsonb_each_text` unless the guard handles it -- and
+        `jsonb_typeof('null'::jsonb)` is `'null'`, so the CASE guard does.
+        Python's `None` cannot represent both meanings, which is why the
+        fake carries a separate sentinel for this case; without it this
+        shape would be untestable.
+
+        The row references its candidate through `storage_key`, so the
+        sweep must reach its report, keep that key, and still list the
+        genuine orphan -- the JSON null column names nothing and must
+        neither raise nor invent a match.
+        """
+        self.write_fixture(
+            objects=[self._object(KEY_JSON_NULL_COLUMN), self._object(KEY_ORPHAN)],
+            rows=[ROW_JSON_NULL_VARIANTS],
+        )
+        result = self.run_sweep()
+        self.assert_ran(result)
+
+        self.assertEqual(
+            parse_report_rows(result.stdout)[KEY_JSON_NULL_COLUMN],
+            REASON_KEY,
+            "a reference held beside a JSON null variants column was not found",
+        )
+        self.assertEqual(
+            parse_orphan_list(result.stdout),
+            [f"{PRIVATE_BUCKET}/{KEY_ORPHAN}"],
+            "a JSON null variants column changed which objects are orphans",
+        )
+
+    def test_a_key_carrying_a_single_quote_is_not_reported_as_an_orphan(self) -> None:
+        """A quoted key must arrive intact, and the query must stay well-formed.
+
+        The sweeper doubles a single quote inside a key -- the SQL
+        escape -- so the key stays a VALUE and never becomes a fragment
+        of SQL. Before the doubling existed a quote broke the query
+        outright: the script died, which fails closed, but stops every
+        sweep until someone repairs the data.
+
+        Two things are asserted, because either alone would be satisfied
+        by a query that is wrong in a different way: the sweep must find
+        the reference (so the literal arrived intact), and the SQL it
+        sent must parse back to exactly the candidate keys (so it is
+        well-formed rather than merely lucky).
+        """
+        self.write_fixture(
+            objects=[self._object(KEY_SINGLE_QUOTE), self._object(KEY_ORPHAN)],
+            rows=[ROW_SINGLE_QUOTE],
+        )
+        result = self.run_sweep()
+        self.assert_ran(result)
+
+        self.assertEqual(
+            parse_report_rows(result.stdout)[KEY_SINGLE_QUOTE],
+            REASON_KEY,
+            "a referenced key carrying a single quote was not recognised",
+        )
+        self.assertEqual(
+            parse_orphan_list(result.stdout),
+            [f"{PRIVATE_BUCKET}/{KEY_ORPHAN}"],
+            "a referenced key carrying a single quote was reported as an orphan",
+        )
+
+        # The query is WELL-FORMED: re-reading the ARRAY literal the
+        # sweeper sent gives back exactly the candidate keys, with the
+        # quote un-doubled. An un-doubled quote would split one literal
+        # into two and hand the database a key the object does not have.
+        queries = self.queries()
+        self.assertEqual(
+            parse_sql_array(queries[PSQL_MODE_KEY]),
+            sorted([KEY_SINGLE_QUOTE, KEY_ORPHAN]),
+        )
+        self.assertEqual(
+            parse_sql_array(queries[PSQL_MODE_NAME]),
+            sorted([BASENAME_SINGLE_QUOTE, KEY_ORPHAN.split("/")[-1]]),
+        )
+        # And the doubling really is in the text the database was sent.
+        self.assertIn("it''s-in-the-key.webp", queries[PSQL_MODE_KEY])
+
+    def test_the_reference_query_reads_the_jsonb_values(self) -> None:
+        """The question the sweeper ASKS must be the JSONB-values one.
+
+        Asserted on what the fake recorded the sweeper sending, not on
+        the script's own text: a query that still searched only the
+        rendered column would produce a plausible-looking report, so
+        the assertion is on the question rather than the answer.
+
+        The guard is asserted as a SHAPE, not just as a name: a
+        `jsonb_typeof` anywhere in the query would be satisfied by the
+        `AND` guard this suite exists to remove, and Postgres does not
+        promise to evaluate the operands of an `AND` left to right.
+        """
+        self.write_fixture()
+        result = self.run_sweep()
+        self.assert_ran(result)
+
+        queries = self.queries()
+        self.assertEqual(set(queries), {"key", "name"})
+        for mode, sql in queries.items():
+            self.assertIn(
+                "jsonb_each_text",
+                sql,
+                f"the {mode} query never reads the JSONB values",
+            )
+            self.assertIn(
+                "CASE WHEN jsonb_typeof(m.variants) = 'object'",
+                sql,
+                f"the {mode} query does not guard jsonb_each_text with a CASE",
+            )
+            self.assertNotIn(
+                "AND EXISTS",
+                sql,
+                f"the {mode} query guards jsonb_each_text with an AND, whose "
+                f"evaluation order Postgres does not promise",
+            )
+
+    def test_the_reference_query_does_not_carry_the_redundant_equality(self) -> None:
+        """`position(k.key in v.value) > 0` already covers `v.value = k.key`.
+
+        If the value EQUALS the key then the key is certainly a substring
+        of it, and `position('' in x)` is 1 for an empty key too, so the
+        equality added no case the substring search does not already
+        cover. Asserted on the SQL the fake recorded, so a re-added
+        equality is caught here rather than sitting in the query as
+        decoration.
+        """
+        self.write_fixture()
+        result = self.run_sweep()
+        self.assert_ran(result)
+
+        for mode, sql in self.queries().items():
+            self.assertNotIn(
+                "v.value =",
+                sql,
+                f"the {mode} query carries the redundant equality again",
+            )
+            self.assertIn("position(", sql)
+
+    def test_the_reference_query_pins_standard_conforming_strings(self) -> None:
+        """A backslash in a key must stay a literal in the SQL text.
+
+        Under `standard_conforming_strings = off` a backslash inside a
+        string literal is an ESCAPE, so the very key this change exists
+        for would be mangled before the query ever compared it -- and
+        the query would answer about a string the object does not have.
+        The default is `on`, but it is a SESSION setting, so the sweeper
+        sets it explicitly on every connection it makes.
+
+        Three things are asserted, because the NAME alone would be
+        satisfied by `SET standard_conforming_strings = off`, or by a
+        comment that merely mentions it: the STATEMENT is really sent,
+        its VALUE is `on`, and it comes BEFORE the `SELECT` it protects
+        -- a `SET` placed after the query changes nothing about the
+        query that was already sent.
+        """
+        self.write_fixture()
+        result = self.run_sweep()
+        self.assert_ran(result)
+
+        for mode, sql in self.queries().items():
+            statement = re.search(
+                r"SET\s+standard_conforming_strings\s*=\s*(\w+)\s*;",
+                sql,
+                re.IGNORECASE,
+            )
+            if statement is None:
+                self.fail(
+                    f"the {mode} query sends no SET standard_conforming_strings statement"
+                )
+            self.assertEqual(
+                statement.group(1).lower(),
+                "on",
+                f"the {mode} query pins the WRONG value for standard_conforming_strings",
+            )
+            select = re.search(r"\bSELECT\b", sql, re.IGNORECASE)
+            if select is None:
+                self.fail(f"the {mode} query has no SELECT at all")
+            self.assertLess(
+                statement.start(),
+                select.start(),
+                f"the {mode} query sets the session AFTER the SELECT it must protect",
+            )
+
+    def test_the_reference_queries_pass_quiet_to_psql(self) -> None:
+        """`-q` keeps psql's command tags out of the answer the sweeper parses.
+
+        Without it psql echoes a `SET` command tag for the statement the
+        sweeper sends first, and that line lands in the very answer the
+        sweeper greps for candidate keys. The fake emits the tag
+        whenever `-q` is absent, so dropping the flag turns this test red
+        instead of leaving the whole suite green.
+        """
+        self.write_fixture()
+        result = self.run_sweep()
+        self.assert_ran(result)
+
+        argv = self.psql_argv()
+        self.assertEqual(set(argv), {"count", "key", "name"})
+        for mode, command in argv.items():
+            self.assertIn(
+                "-q",
+                command.split(),
+                f"the {mode} query was not run with -q",
+            )
+        self.assertEqual(
+            self.command_tags(),
+            [],
+            "psql emitted a command tag into the answer the sweeper parses",
+        )
+
+    def test_the_sweep_logs_the_media_row_count(self) -> None:
+        """A reference query that answers NOTHING must not read as "no references".
+
+        Two readings are indistinguishable from the reference queries
+        alone: "no row references any of these keys" and "there is no row
+        to reference anything". They mean very different things to
+        whoever reads the report, so the row count is logged alongside
+        them.
+
+        It is a LOG LINE and deliberately not a refusal: an empty `media`
+        table legitimately means every candidate is an orphan, and
+        refusing on it would make the sweeper unable to reclaim the one
+        case it exists for. A FAILED query is the thing that must never
+        be read as an answer, and that already refuses.
+        """
+        self.write_fixture()
+        result = self.run_sweep()
+        self.assert_ran(result)
+
+        expected = str(len(FIXTURE_ROWS))
+        self.assertIn(f"the media table holds {expected} row(s)", result.stdout)
+        self.assertEqual(self.answered(PSQL_MODE_COUNT), [expected])
+
+        # And an EMPTY table is a legitimate answer, not a refusal: the
+        # sweep still reaches its report and still lists EVERY candidate
+        # as an orphan, because nothing references any of them.
+        self.log_path.unlink()
+        self.write_fixture(rows=[])
+        empty = self.run_sweep()
+        self.assert_ran(empty)
+        self.assertIn("the media table holds 0 row(s)", empty.stdout)
+        self.assertEqual(
+            parse_orphan_list(empty.stdout),
+            [
+                f"{PUBLIC_BUCKET}/{KEY_PUBLIC_ORPHAN}",
+                f"{PRIVATE_BUCKET}/{KEY_BASENAME_ONLY}",
+                f"{PRIVATE_BUCKET}/{KEY_STORAGE_KEY}",
+                f"{PRIVATE_BUCKET}/{KEY_VARIANTS_ONLY}",
+                f"{PRIVATE_BUCKET}/{KEY_ORPHAN}",
+            ],
+            "with no rows at all, every candidate must be an orphan",
+        )
 
     def test_an_object_younger_than_the_cutoff_is_not_a_candidate(self) -> None:
         """An upload still being attached must never be a candidate.
@@ -1358,8 +2574,12 @@ class RefusalTest(SweepTestCase):
         )
         self.assertIn("the reference query failed", result.stderr)
         # The fake recorded the call BEFORE failing, so the refusal is
-        # about a query the sweeper really did ask.
-        self.assertEqual([call[2] for call in self.calls_of("PSQL")], [PSQL_MODE_KEY])
+        # about a query the sweeper really did ask. The row count runs
+        # first and succeeds, so the log holds it too.
+        self.assertEqual(
+            [call[2] for call in self.calls_of("PSQL")],
+            [PSQL_MODE_COUNT, PSQL_MODE_KEY],
+        )
 
     def test_a_failed_basename_reference_query_refuses_and_deletes_nothing(
         self,
@@ -1392,7 +2612,7 @@ class RefusalTest(SweepTestCase):
         # the log and the second one is the one that failed.
         self.assertEqual(
             [call[2] for call in self.calls_of("PSQL")],
-            [PSQL_MODE_KEY, PSQL_MODE_NAME],
+            [PSQL_MODE_COUNT, PSQL_MODE_KEY, PSQL_MODE_NAME],
         )
 
     def test_an_unknown_argument_is_refused(self) -> None:

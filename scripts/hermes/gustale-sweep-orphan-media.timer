@@ -1,0 +1,99 @@
+[Unit]
+# Installed-by: scripts/hermes/install-orphan-media-sweeper-timer.sh
+#
+# The installer refuses to overwrite a unit in the system unit
+# directory that it did not write, and this line is how it knows.
+Description=Gustale: report orphaned media objects every week
+
+[Timer]
+# ── WEEKLY, AND REPORT-ONLY ────────────────────────────────────────────
+#
+# The re-arm below is one week. Why a week and not an hour:
+#
+#   * The sweep is a BACKSTOP, not the primary mechanism. The upload
+#     route now AWAITS its own cleanup and logs a structured failure, so
+#     the common case cannot leak an object at all; what is left is the
+#     object whose delete itself failed, and the objects that leaked
+#     before the route was fixed.
+#   * The scheduled unit DELETES NOTHING. A weekly report is enough to
+#     notice a leak and to reclaim it by hand, and a report that runs
+#     daily would only fill the journal with the same list.
+#   * A scheduled DELETER would be a recurring chance to destroy a live
+#     object, and MinIO has no undo. Keeping the schedule read-only is
+#     what makes a weekly cadence safe to leave running.
+#
+# ── OnActiveSec SEEDS, OnUnitInactiveSec RE-ARMS ───────────────────────
+#
+# Both are required -- neither alone is sufficient.
+#
+# WHY NOT OnUnitActiveSec
+# ----------------------
+# OnUnitActiveSec arms only when the TRIGGERED UNIT becomes active. The
+# sweep service is Type=oneshot: it runs, then goes inactive again. If
+# the timer is (re)started while the service has not just run, no
+# activation happens and the timer never arms: systemd reports
+# `active (elapsed)`, `Trigger: n/a`, and
+# `NextElapseUSecMonotonic=infinity`. That is a silent, permanent stop
+# -- the unit looks enabled and active while it will never fire again.
+#
+# This is not theoretical: the sibling rebuild timer sat armed-looking
+# and dead for 7+ hours for exactly this reason, while its state file
+# still pointed at an old build.
+#
+# `systemctl restart` does NOT fix it either: a restart re-reads the
+# unit but still produces no activation, so the monotonic elapse stays
+# at infinity.
+#
+# WHY OnBootSec ALONE IS NOT ENOUGH
+# ---------------------------------
+# OnBootSec only fires once, a fixed time after BOOT. The host booted
+# long ago, so that moment is long past and will never arrive again. On
+# a timer (re)started days later it provides no trigger at all.
+#
+# THE TWO DIRECTIVES
+# ------------------
+#   OnActiveSec=15min        -> the SEED: a quarter of an hour after
+#                               the timer starts, the service runs for
+#                               the first time. The seed is not the
+#                               cadence -- an operator who has just
+#                               installed a report-only job wants to
+#                               read a report now, not in seven days.
+#   OnUnitInactiveSec=1w     -> the RE-ARM: one week after that run
+#                               FINISHES, the service runs again, and
+#                               so on. Measuring from the end of the
+#                               run rather than from its start is also
+#                               the semantically correct rule, and it
+#                               means a slow run can never stack a
+#                               second one behind it.
+#
+# Verified on systemd 255 (Ubuntu 24.04) with controlled test timers:
+#   OnActiveSec + OnUnitInactiveSec -> fired twice, service ran twice.
+#   OnUnitActiveSec alone           -> never armed (NextElapse=infinity).
+#   OnBootSec + OnUnitInactiveSec   -> never armed (boot already past).
+#
+# THAT EVIDENCE IS THE SIBLING'S, NOT THIS UNIT'S. Those three lines are
+# copied verbatim from scripts/hermes/gustale-rebuild-web.timer, which
+# records a run of ITS OWN values (30min / 30min) against a rebuild
+# service. Nothing in this repository records a run of THIS timer's
+# values (15min / 1w), so this file does not claim one. What carries
+# over is the SHAPE -- the seed plus the re-arm, and the two shapes that
+# silently never fire -- not the intervals, which have not been run.
+OnActiveSec=15min
+OnUnitInactiveSec=1w
+
+# `Persistent=` DOES NOTHING FOR A MONOTONIC TIMER, and this file says
+# so rather than claiming a catch-up it does not perform.
+#
+# systemd.timer(5): `Persistent=` "only has an effect on timers
+# configured with OnCalendar=". This timer has no `OnCalendar=` -- both
+# of its triggers are monotonic -- so a run missed while the host was
+# down is simply missed. Nothing catches it up.
+#
+# The directive is carried for parity with the sibling timer, and so
+# that adding an `OnCalendar=` trigger later cannot silently lose the
+# catch-up behaviour. What actually keeps this timer firing is the
+# re-arm above.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
