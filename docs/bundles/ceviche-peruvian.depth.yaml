@@ -1,0 +1,332 @@
+# ── ceviche-peruvian ─────────────────────────────────────────────────
+#
+# PHASE D, the practice notes only. The live ceviche-peruvian row already
+# carries its three journey beats, its cuisine and its techniques, and it
+# carries NO practice note at all -- so this bundle adds the practice and
+# nothing else. It declares no culture item, no venue, no lineage, no
+# ingredient, no journey beat and no journey movement, and the importer
+# therefore produces no diff for any of those tables.
+#
+# Every claim carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/ceviche-peruvian-captures, and every one was
+# checked against its own capture before this file was written.
+#
+# The comparisons are the notes' reason for existing. A comparison with no
+# axis is a list of facts pretending to be a comparison, so every
+# preparation names the dimension it differs on, and the three axes used
+# here are three different things: a REGIONAL STYLE (what each region puts
+# in and beside it), a COOKING TECHNIQUE (how long the fish sits in the
+# acid) and a MODERN ADAPTATION (what a contemporary kitchen changes).
+#
+# The origin question is NOT among these notes. The live journey beats
+# already carry the pre-Columbian and the Iberian-citrus beats, and the
+# sources read here disagree with one another about how far back the dish
+# goes; a practice note that picked one would be repeating a beat or
+# settling a dispute, and it is neither of those things' job.
+#
+# The sources are declared once, in tier order.
+
+format_version: 1
+bundle_key: ceviche-peruvian.depth
+dish:
+  slug: ceviche-peruvian
+  name: Ceviche
+
+sources:
+  - key: s01-americania-seviche-siglo-xix
+    id: 7b9277a7-8f06-5fb8-beaf-22eee022e404
+    source_type: web
+    title: "La ilusión del seviche prehispánico y su origen en el Perú del siglo XIX"
+    url: "https://rio.upo.es/handle/10433/26014"
+    year: 2026
+    language: es
+    citation_text: "La ilusión del seviche prehispánico y su origen en el Perú del siglo XIX, Americanía. Revista de Estudios Latinoamericanos, nueva época (Sevilla), n. 23, pp. 1-37"
+    source_class: S2
+  - key: s10-gastronomica-ceviche-revolution
+    id: 78712f3e-c630-517b-997c-355f4b244b2c
+    source_type: web
+    title: "Ceviche Revolution: Coastal Cholera, Marine Microplastics, and (Re)Fashioning Identities in Postcolonial Peruvian Gastropolitics"
+    url: "https://discovery.ucl.ac.uk/id/eprint/10158447/1/gfc.2022.22.4.10.pdf"
+    year: 2022
+    language: en
+    citation_text: "Ceviche Revolution: Coastal Cholera, Marine Microplastics, and (Re)Fashioning Identities in Postcolonial Peruvian Gastropolitics, Gastronomica 22(4): 10-19"
+    source_class: S2
+  - key: s02-unesco-18com-8b4-ceviche
+    id: 4184b87d-a416-52ed-8524-55f6be40652f
+    source_type: web
+    title: "Decision of the Intergovernmental Committee: 18.COM 8.B.4"
+    url: "https://ich.unesco.org/en/decisions/18.COM/8.B.4"
+    year: 2023
+    language: en
+    citation_text: "Decision 18.COM 8.B.4, UNESCO Intangible Cultural Heritage"
+    source_class: S3
+  - key: s03-inacal-ntp-ceviche
+    id: dbf2ff77-2170-5132-94a7-27e80be2ecae
+    source_type: web
+    title: "Inacal impulsa estándares de calidad para una preparación segura y auténtica del ceviche peruano"
+    url: "https://www.gob.pe/institucion/inacal/noticias/1411315-inacal-impulsa-estandares-de-calidad-para-una-preparacion-segura-y-autentica-del-ceviche-peruano"
+    language: es
+    citation_text: "Inacal impulsa estándares de calidad para una preparación segura y auténtica del ceviche peruano, Instituto Nacional de Calidad"
+    source_class: S3
+  - key: s04-sanipes-anisakis
+    id: bb904ec2-6779-5d51-a7d0-6cf996f7d086
+    source_type: web
+    title: "Evaluación del Riesgo sobre la Presencia de parásitos en Productos Hidrobiológicos"
+    url: "https://www.sanipes.gob.pe/archivos/Analisis-de-Riesgo--Anisakis.pdf"
+    year: 2018
+    language: es
+    citation_text: "Evaluación del Riesgo sobre la Presencia de parásitos en Productos Hidrobiológicos, Sub Dirección de Inocuidad Pesquera, SANIPES"
+    source_class: S3
+  - key: s05-minam-ceviche-biodiversidad
+    id: 6265b073-5d95-5cf9-9a8f-a57a3c4bbef7
+    source_type: web
+    title: "El ceviche peruano, un tributo a nuestra biodiversidad y cultura"
+    url: "https://www.gob.pe/institucion/minam/informes-publicaciones/6497886-el-ceviche-peruano-un-tributo-a-nuestra-biodiversidad-y-cultura"
+    year: 2025
+    language: es
+    citation_text: "El ceviche peruano, un tributo a nuestra biodiversidad y cultura, Ministerio del Ambiente del Perú"
+    source_class: S3
+  - key: s08-national-geographic-ceviche
+    id: 6b9207e4-f2cf-5634-9e1a-bca020da9cb8
+    source_type: web
+    title: "Ceviche: the surprising history behind Peru's raw fish dish"
+    url: "https://www.nationalgeographic.com/travel/article/ceviche-surprising-history-behind-perus-raw-fish-dish"
+    year: 2023
+    language: en
+    citation_text: "Ceviche: the surprising history behind Peru's raw fish dish, National Geographic"
+    source_class: S4
+  - key: s06-andina-recetario-1910
+    id: 6e07f2ab-719f-52bd-b500-3ae3203c1617
+    source_type: web
+    title: "¿Ceviche sin limón? Aquí la receta original de 1910 que es Patrimonio Cultural"
+    url: "https://andina.pe/agencia/noticia-ceviche-sin-limo%CC%81n-aqui-receta-original-1910-es-patrimonio-cultural-video-1066077.aspx"
+    year: 2026
+    language: es
+    citation_text: "¿Ceviche sin limón? Aquí la receta original de 1910 que es Patrimonio Cultural, Agencia Andina"
+    source_class: S5
+  - key: s07-americatv-ceviche-japones
+    id: 1994ac6f-ac61-5273-b01e-a07e0c8b345f
+    source_type: web
+    title: "PPK: \"La pachamanca es de origen árabe y el ceviche de origen japonés\""
+    url: "https://www.americatv.com.pe/noticias/actualidad/ppk-pachamanca-origen-arabe-y-ceviche-origen-japones-n289610"
+    year: 2017
+    language: es
+    citation_text: "PPK: \"La pachamanca es de origen árabe y el ceviche de origen japonés\", América TV"
+    source_class: S5
+  - key: s09-saveur-lima-ceviche
+    id: 25f83c10-2122-54c9-8c68-390d7f598feb
+    source_type: web
+    title: "The Secrets of Lima's Cutting Edge Ceviche"
+    url: "https://www.saveur.com/secrets-lima-peru-cutting-edge-ceviche/"
+    year: 2018
+    language: en
+    citation_text: "The Secrets of Lima's Cutting Edge Ceviche, Saveur"
+    source_class: S5
+  - key: s11-restaurant-online-morales-ceviche
+    id: 6c5533c1-7610-5df2-8c13-4369d1a2ed27
+    source_type: web
+    title: "Chef masterclass: Martin Morales' ceviche clásico"
+    url: "https://www.restaurantonline.co.uk/Article/2019/08/08/Chef-masterclass-Martin-Morales-ceviche-clasico/"
+    year: 2019
+    language: en
+    citation_text: "Chef masterclass: Martin Morales' ceviche clásico, Restaurant Online"
+    source_class: S5
+
+# ── the practice notes -- PHASE D ───────────────────────────────────
+#
+# The Field Guide's last phase: what the dish is prepared like, what it
+# tastes like, what a diner does with it, what to ask about it, and where
+# it sits today.
+#
+# Three comparison axes, each with two or more documented examples that
+# genuinely differ on it:
+#
+#   regional_style   -- what each region puts in the bowl and beside it
+#   cooking_technique -- how long the fish sits in the acid
+#   modern_adaptation -- what a contemporary kitchen changes
+
+practice_notes:
+  # ── regional style: four regions, four different bowls ─────────────
+  - key: p-ceviche-piura-mackerel-and-chifles
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Piura's mackerel and chifles"
+    what_changes: "Peru's environment ministry quotes a Piura chef: the ceviche there is made with mackerel, coriander, chilli, salt and lime, and accompanied by zarandaja, cancha and chifle."
+    source: s05-minam-ceviche-biodiversidad
+    locator: "Según el destacado chef Iván Vizconde Robles, el ceviche de Piura se elabora con pescado caballa, culantro, ají, sal y limón, y se \nacompaña de zarandaja, cancha y chiﬂe."
+  - key: p-ceviche-lambayeque-tortita-de-choclo
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Lambayeque's tortita de choclo"
+    what_changes: "Peru's environment ministry describes Lambayeque's ceviche as the one accompanied by a crisp traditional corn cake of white maize, an accompaniment it calls unique in the country."
+    source: s05-minam-ceviche-biodiversidad
+    locator: "En Lambayeque, se acompaña el ceviche \ncon una tortita de choclo tradicional y crocante, un acompañamiento único a nivel nacional hecho de maíz blanco que siempre \nestá presente en los mercados o carretillas al \npaso de Chiclayo."
+  - key: p-ceviche-tumbes-conchas-negras
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Tumbes's black clams"
+    what_changes: "Peru's environment ministry says the ceviche of black clams has become a traditional dish of Zarumilla province, Tumbes, because the clams are easy to get there."
+    source: s05-minam-ceviche-biodiversidad
+    locator: "Debido a la facilidad de obtención de las conchas negras \nes que el ceviche de conchas negras se ha \nconvertido en un plato tradicional en la provincia de Zarumilla, Tumbes."
+  - key: p-ceviche-cajamarca-frito
+    kind: preparation
+    sequence: 4
+    dimension: regional_style
+    label: "Cajamarca's ceviche with frito"
+    what_changes: "Peru's environment ministry states that Cajamarca's ceviche is made with cow's milk and celery, with seasonings such as cumin and pepper, and that its distinguishing feature is that it comes with frito."
+    source: s05-minam-ceviche-biodiversidad
+    locator: "En Cajamarca, se elabora el ceviche con leche de vaca, apio y algunas variedades como \ncomino y pimienta, sin embargo, su característica distintiva es que se acompaña de frito. Por ejemplo, trozos de carne de chancho, \npapa guisada y cancha serrana."
+
+  # ── cooking technique: how long the fish sits in the acid ──────────
+  - key: p-ceviche-the-1910-sour-orange-cure
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "The 1910 sour-orange cure"
+    what_changes: "A National Library historian's reading of the 1910 Nuevo Manual de Cocina Peruana has the fish cured in sour orange juice — the secret ingredient for cooking it — so the corvina took about four hours to cook."
+    source: s06-andina-recetario-1910
+    locator: "uno de los textos más importantes es el libro Nuevo Manual de Cocina Peruana, publicado en 1910, considerado el primer documento que registra la preparación del ceviche y otros platos tradicionales.\n\n\nEl especialista explica que en este recetario no aparece el limón como ingrediente principal para macerar el pescado.\n\n“No figura el limón, sino un zumo de naranja agria, que era el ingrediente secreto para cocer el pescado. La corvina demoraba aproximadamente cuatro horas en cocerse, por lo que era un proceso bastante largo”"
+  - key: p-ceviche-the-two-minute-marinade
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "The two-minute marinade"
+    what_changes: "Restaurant Online's masterclass says the fish is marinated for just a couple of minutes, so the inside of the chunks stays raw and the dish keeps contrasting textures."
+    source: s11-restaurant-online-morales-ceviche
+    locator: "Rather than allowing the fish to ‘cook’ completely in the tiger’s milk, the ceviche is marinated for just a couple of minutes, so that the inside of the fish chunks remain raw, giving the dish contrasting flavours and textures."
+  - key: p-ceviche-the-nikkei-seconds-before-serving
+    kind: preparation
+    sequence: 3
+    dimension: cooking_technique
+    label: "Nikkei's seconds before serving"
+    what_changes: "Saveur reports that in the Nikkei versions the fish is cut more finely and the liquid is added only a few seconds before serving, leaving the fish more sushi-like."
+    source: s09-saveur-lima-ceviche
+    locator: "Today in Nikkei, or Japanese-Peruvian, versions, the fish is cut more finely, and the liquid is added only a few seconds before serving, leaving the fish more sushi-like and less \"cooked\" by the acidic juices."
+
+  # ── modern adaptation: what a contemporary kitchen changes ─────────
+  - key: p-ceviche-a-chefs-salt-cure-and-native-plants
+    kind: preparation
+    sequence: 1
+    dimension: modern_adaptation
+    label: "A chef's salt cure and native plants"
+    what_changes: "Saveur's account of a contemporary Lima kitchen changes the cure and the garnish: the chef salt-cures the fish a day ahead to firm and flavour it, or adds seaweed, salicornias, oxalis or edible flowers."
+    source: s09-saveur-lima-ceviche
+    locator: "Though the varieties are endless, a few parts of Ravenna’s signature style have stuck in his dishes, include salt-curing the fish a day before to firm and flavor it; or adding seaweed, salicornias (a briny succulent), oxalis (sorrel), or edible flowers."
+  - key: p-ceviche-the-nikkei-fish-and-sesame
+    kind: preparation
+    sequence: 2
+    dimension: modern_adaptation
+    label: "Nikkei's fish and sesame"
+    what_changes: "Saveur's account of what the chefs' Nikkei kitchens change may use bonito or mackerel where the street stalls often feature sole or seabass, and sesame seeds in place of the corn."
+    source: s09-saveur-lima-ceviche
+    locator: "He also uses classic ingredients, like cancha (toasted and salted chullpi corn) and choclo (a large-kernel white corn), common in the street-stall version, ceviche carretillero. But where those stalls often feature sole or seabass, cheffy Nikkei versions might instead use bonito or mackerel, and sesame seeds in place of the corn."
+
+  # ── the taste ─────────────────────────────────────────────────────
+  - key: p-ceviche-firm-opaque-fish-and-tigers-milk
+    kind: sensory
+    sequence: 1
+    label: "Firm, opaque fish and tiger's milk"
+    sensory_text: "National Geographic describes the fish firming and turning opaque as the lime works on it, leaving a fiery liquor known as leche de tigre."
+    source: s08-national-geographic-ceviche
+    locator: "As the proteins coagulate, the fish appears to cook, becoming firmer and opaque as the lime mingles with the other ingredients to create a fiery liquor known as leche de tigre (‘tiger’s milk’)."
+
+  # ── at the table ──────────────────────────────────────────────────
+  - key: p-ceviche-suck-the-northern-mackerel-from-the-bone
+    kind: at_the_table
+    sequence: 1
+    label: "Suck the northern mackerel from the bone"
+    instruction_text: "Chef Mitsuharu Tsumura's favourite is a northern Peruvian ceviche of skin-on, bone-in mackerel, which you eat by sucking the fish from the bones, slowly."
+    source: s08-national-geographic-ceviche
+    locator: "His favourite is a northern version made with skin-on, bone-in mackerel, quite unlike the white-fish ceviches we’re most familiar with. “You suck the fish from the bones, and it eat very slowly.”"
+  - key: p-ceviche-mop-up-the-juices-with-corn-and-sweet-potato
+    kind: at_the_table
+    sequence: 2
+    label: "Mop up the juices with corn and sweet potato"
+    instruction_text: "Restaurant Online's masterclass notes the starchy sweet potato and corn balance the sharp flavours of the ceviche and are good for mopping up the juices."
+    source: s11-restaurant-online-morales-ceviche
+    locator: "The starchy textures of the sweet potato and corn balance the sharp, punchy flavours of the ceviche, and are good for mopping up the juices."
+
+  # ── what to ask a kitchen ─────────────────────────────────────────
+  - key: p-ceviche-does-the-lime-make-raw-fish-safe
+    kind: question
+    sequence: 1
+    label: "Does the lime kill the parasites?"
+    question_text: "Does the lime juice kill the parasites in raw fish?"
+    answer_text: "Peru's fisheries health authority considers that, in culinary preparations, marinating with organic acids, saline solutions or citrus juices neither destroys nor inhibits the parasites, although it adds that prolonged industrial marinating could be a treatment that destroys them."
+    source: s04-sanipes-anisakis
+    locator: "Se considera que el \nmarinado y la utilización de ácidos orgánicos, soluciones salinas o zumos cítricos, para el caso de preparados \nculinarios, no tienen un efecto destructor ni inhibidor en los parásitos. Para el caso de procesos de marinado \nindustrial con tiempos de marinado prolongados, en condiciones adecuadas podría ser un tratamiento que \ndestruya a los parásitos."
+  - key: p-ceviche-what-should-fresh-fish-look-like
+    kind: question
+    sequence: 2
+    label: "What should fresh fish look like?"
+    question_text: "What should fresh fish look like?"
+    answer_text: "Peru's quality institute says a fish in the top freshness grade has bright moist skin, clear bright eyes, red gills and firm, springy flesh."
+    source: s03-inacal-ntp-ceviche
+    locator: "un pescado clasificado con categoría de frescura \"muy bueno\" debe presentar olor característico de la especie, piel brillante y húmeda, ojos brillantes con córnea transparente, branquias de color rojo vivo, y músculo firme y elástico"
+  - key: p-ceviche-is-every-raw-fish-dish-a-ceviche
+    kind: question
+    sequence: 3
+    label: "Is every raw fish dish a ceviche?"
+    question_text: "Is every raw fish dish a ceviche?"
+    answer_text: "A study of the dish's history in Americanía puts it that, technically, all ceviche is raw fish, but not all raw fish is ceviche."
+    source: s01-americania-seviche-siglo-xix
+    locator: "Técnicamente, todo seviche es pescado crudo, pero no todo pescado crudo es \nseviche."
+
+  # ── where it sits today ───────────────────────────────────────────
+  - key: p-ceviche-inscribed-by-unesco
+    kind: present_day
+    sequence: 1
+    label: "UNESCO's description of the dish"
+    country: "Peru"
+    context_kind: "documented_reception"
+    difference: "UNESCO's committee describes ceviche as a traditional dish of Peru prepared with raw fish marinated in lemon, seasoned with chili pepper and salt and accompanied with locally grown produce."
+    source: s02-unesco-18com-8b4-ceviche
+    locator: "Ceviche is a traditional dish in Peru prepared with raw fish marinated in lemon, seasoned with chili pepper and salt and accompanied with locally grown produce."
+  - key: p-ceviche-the-cevicherias-and-their-cooks
+    kind: present_day
+    sequence: 2
+    label: "The cevicherías and their cooks"
+    country: "Peru"
+    context_kind: "local_tradition"
+    difference: "UNESCO's committee says ceviche is made at home or sold in traditional spaces such as cevicherías, where the work of traditional female cooks stands out."
+    source: s02-unesco-18com-8b4-ceviche
+    locator: "Ceviche can be made at home or sold in traditional spaces such as cevicherías, where the work of traditional female cooks stands out."
+  - key: p-ceviche-a-presidents-japanese-origin-remark
+    kind: present_day
+    sequence: 3
+    label: "A president's Japanese-origin remark"
+    country: "Peru"
+    context_kind: "documented_reception"
+    difference: "Peru's president said that the pachamanca was of Arab origin and the ceviche of Japanese origin, or something like that."
+    source: s07-americatv-ceviche-japones
+    locator: "Existían varios platos, por ejemplo, la pachamanca es de origen árabe y el ceviche es de origen japonés, algo así."
+    scope_note: "The remark was made at the launch of the 'Cocina con causa' campaign; the same report adds that ceviche's origins would date back more than two thousand years, to the Mochica."
+  - key: p-ceviche-presented-as-sushi-like
+    kind: present_day
+    sequence: 4
+    label: "Arguing that ceviche is sushi-like"
+    country: "Peru"
+    context_kind: "documented_reception"
+    difference: "A study of Peru's gastronomic boom argues that gastropolitical elites rely on the popularity of Japanese food and present ceviche as sushi-like — though not necessarily as 'nikkei' — in order to move the dish away from its associations with dirt, disease and the nonwhite."
+    source: s10-gastronomica-ceviche-revolution
+    locator: "I will argue that, in relying on the popularity of Japanese\nfood and presenting ceviche as sushi-like (though importantly, not\nnecessarily ‘‘nikkei’’), gastropolitical elites seek to remove the dish\nfrom its situated realities, where it is associated with dirt, disease, and\nthe nonwhite."
+
+  # ── the study ─────────────────────────────────────────────────────
+  - key: p-ceviche-build-a-piura-ceviche
+    kind: study
+    sequence: 1
+    label: "The Piura order of additions"
+    sensory_text: "A Piura chef's order of additions runs in two steps: coriander on the fish first, then the salt, the lime and the chilli."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "Coriander on the fish"
+          text: "Add coriander to the fish first, so that it takes on flavour and smell."
+        - label: "Salt, lime and chilli"
+          text: "Then add the salt, the lime and the chilli."
+    source: s05-minam-ceviche-biodiversidad
+    locator: "El primer paso es agregar culantro al pescado para que tenga sabor y olor. Después de \neso, se añade la sal, el limón y el ají."

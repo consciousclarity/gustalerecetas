@@ -1,0 +1,14 @@
+# SOURCE: Andrew Maclaren and Sonya Purewal, "An Indian restaurant experience in Glasgow: A tale of two curries"
+# URL: https://pure.hw.ac.uk/ws/files/7761878/Dhabba_Article_Published_draft.pdf
+# PUBLISHER: Hospitality Review, vol. 12, no. 1 (January 2010), pp. 39-45 (publisher's PDF in the Heriot-Watt University research repository; the journal's own pages are dated January 2010, while the repository records the publication date as 15 June 2010 and the file is named as a published draft)
+# LANGUAGE: en
+# SOURCE_CLASS: S2
+# CAPTURED: 2026-12-16
+
+---
+
+The menu consists of an extensive range of dishes unlike those served in other Indian restaurants. Typical popular dishes such as Chicken Korma and Chicken Tikka Masala do not feature on the Dhabba menu, as they are regarded as unauthentic dishes. However, the Dhabba’s menu features a European section like most other Indian restaurants in Britain.
+
+For Chicken Murg Maskawala, made with tandoori chicken, tomatoes, cashew nuts, butter and cream, the curry paste, marinate and gravy are prepared freshly every day; this differs from more mainstream restaurants where one generic gravy is used for the preparation of every dish including Tikka Masala. Furthermore, the meat is cooked in its gravy slowly to ensure tenderness and flavour.
+
+CAPTURE NOTE: Two passages from the article's body text, in the order they appear. The article's footnote apparatus, its running page headings and its page furniture have been omitted; words that the two-column typesetting breaks across lines with a hyphen have been rejoined. The repository copy's front matter states the document version as the publisher's PDF, also known as the version of record, even though the file itself is named as a published draft. The journal's own pages carry the issue date January 2010; the repository's record gives 15 June 2010. Everything else is verbatim.

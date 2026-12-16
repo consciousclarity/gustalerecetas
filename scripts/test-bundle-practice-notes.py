@@ -97,22 +97,34 @@ def sha256_of(path: str) -> str:
 # tagine-moroccan -- were here from PR #505 until their applies on
 # 2026-12-16, for the batch 2 reason.
 #
-# THE LIST IS EMPTY NOW, AND THAT IS THE POINT. Every bundle file in
-# the repository has been applied to live -- the Phase D batch 1
-# bundles, the batch 2 bundles, the shakshuka bundle and the batch 3
-# bundles: nine bundle files, thirteen ledger rows (four of them were
-# applied twice, the depth-only generation and then the practice-notes
-# one), and not one bound bundle is waiting for its first apply.
+# THE BATCH 4 bundles -- pizza-margherita, chicken-tikka-masala and
+# ceviche-peruvian -- are here from their pull request until their
+# applies, for the same reason. A bundle that is BOUND but not yet
+# applied to live is not covered by the 0-delta guarantee, because
+# that guarantee is about what happened to a PUBLISHED bundle after
+# its review.
 #
-# So there is nothing to exempt. The 0-delta guarantee -- "a published
-# bundle gained no rows after its review" -- now applies to EVERY
-# declared bundle in the repository, with no exception list.
+# THE LIST IS NOT EMPTY NOW, AND THAT IS ALSO THE POINT. The nine
+# bundles that HAVE been applied are still out of it -- the Phase D
+# batch 1 bundles, the batch 2 bundles, the shakshuka bundle and the
+# batch 3 bundles: nine bundle files, thirteen ledger rows (four of
+# them were applied twice, the depth-only generation and then the
+# practice-notes one), and not one of those is waiting for its first
+# apply. The three entries below are the only ones, and they leave
+# the list the day they are applied.
 #
-# The list is kept, empty, because the day a bundle is bound BEFORE its
+# So the 0-delta guarantee -- "a published bundle gained no rows
+# after its review" -- applies to every declared bundle in the
+# repository except the three that are bound and waiting.
+#
+# The list is kept because the day a bundle is bound BEFORE its
 # apply -- which is exactly what a bundle pull request does -- it
 # belongs here, and the day it is applied it leaves.
 NOT_PUBLISHED_BUNDLES = frozenset(
     {
+        "pizza-margherita.depth.yaml",
+        "chicken-tikka-masala.depth.yaml",
+        "ceviche-peruvian.depth.yaml",
     }
 )
 
