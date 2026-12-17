@@ -65,7 +65,7 @@
  *     node --test apps/web/scripts/test-css-tokens.mjs
  */
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -277,4 +277,111 @@ test("the runtime-set tokens really are set at runtime", () => {
       `${token} is exempted as a runtime token, but DishAnatomyExplorer.tsx does not set it`,
     );
   }
+});
+
+// ── WP-V2: docs/design/tokens.json is the source of truth ─────────────
+//
+// The design spec (docs/design/DESIGN.md) says tokens.json and the CSS
+// must never disagree. Two checks keep that true:
+//
+//   1. every "live" token in tokens.json is declared in global.css with
+//      the SAME value (except scoped groups, e.g. the recipes theme);
+//   2. tokens.css is exactly what scripts/design/build-tokens.mjs
+//      generates from tokens.json, so a "planned" token cannot be edited
+//      in one place and forgotten in the other.
+const repo = join(web, "..", "..");
+const tokensJson = JSON.parse(
+  readFileSync(join(repo, "docs", "design", "tokens.json"), "utf8"),
+);
+const norm = (v) => v.replace(/\s+/g, " ").trim();
+
+test("every live token in tokens.json matches its value in global.css", async () => {
+  const { allTokens } = await import(
+    join(repo, "scripts", "design", "build-tokens.mjs")
+  );
+  // Only the :root blocks: the :lang() rules re-point --body and
+  // --display per locale, so they are not the token's own value.
+  const source = readFileSync(join(stylesDir, "global.css"), "utf8").replace(
+    /\/\*[\s\S]*?\*\//g,
+    "",
+  );
+  const global_ = [...source.matchAll(/(?:^|\n):root \{([\s\S]*?)\n\s*\}/g)]
+    .map((m) => m[1])
+    .join("\n");
+  const drift = [];
+  for (const [group, name, entry] of allTokens(tokensJson)) {
+    if (entry.status !== "live" || group === "recipesTheme") continue;
+    const m = global_.match(
+      new RegExp(`${name.replace(/[-]/g, "\\-")}\\s*:\\s*([^;]+);`),
+    );
+    if (!m) drift.push(`${name}: not declared in global.css`);
+    else if (norm(m[1]) !== norm(entry.value)) {
+      drift.push(
+        `${name}: tokens.json "${entry.value}" vs global.css "${norm(m[1])}"`,
+      );
+    }
+  }
+  assert.deepEqual(
+    drift,
+    [],
+    `tokens.json and global.css disagree:\n  ${drift.join("\n  ")}`,
+  );
+});
+
+test("tokens.css is generated from tokens.json and up to date", async () => {
+  const { renderTokensCss } = await import(
+    join(repo, "scripts", "design", "build-tokens.mjs")
+  );
+  const current = readFileSync(join(stylesDir, "tokens.css"), "utf8");
+  assert.equal(
+    current,
+    renderTokensCss(tokensJson),
+    "tokens.css is stale: run `node scripts/design/build-tokens.mjs`",
+  );
+});
+
+test("the brand faces are self-hosted, not loaded from Google Fonts", () => {
+  for (const file of readdirSync(stylesDir).filter((f) => f.endsWith(".css"))) {
+    const css = readFileSync(join(stylesDir, file), "utf8");
+    assert.ok(
+      !css.includes("fonts.googleapis.com"),
+      `${file} loads Google Fonts`,
+    );
+  }
+  const brand = readFileSync(join(stylesDir, "brand-fonts.css"), "utf8");
+  for (const family of [
+    "Instrument Serif",
+    "Work Sans",
+    "IBM Plex Mono",
+    "Kalam",
+  ]) {
+    assert.ok(
+      new RegExp(`font-family: ["']${family}["']`).test(brand),
+      `brand-fonts.css has no ${family}`,
+    );
+  }
+  for (const [, url] of brand.matchAll(/url\(["']([^"']+)["']\)/g)) {
+    assert.ok(
+      existsSync(join(web, "public", url)),
+      `brand-fonts.css points at ${url}, which is not in public/`,
+    );
+  }
+});
+
+test("the design-lane files use tokens only (no raw colour, size or family)", async () => {
+  const { designFiles, violations } = await import(
+    join(repo, "scripts", "design", "check-design-css.mjs")
+  );
+  const files = designFiles();
+  assert.ok(files.length >= 5, "the guard found no design files to check");
+  assert.deepEqual(
+    files.flatMap((f) => violations(f)),
+    [],
+  );
+  // The guard must actually catch what it claims to.
+  const bad = violations(
+    "x.css",
+    ".a { color: #fff; font-size: 14px; font-family: Arial; }",
+  );
+  assert.equal(bad.length, 3);
 });
