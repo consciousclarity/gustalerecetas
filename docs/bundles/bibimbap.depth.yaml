@@ -1,0 +1,217 @@
+# ── bibimbap ─────────────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle for Korean bibimbap: the brass bowl vs.
+# sizzling stone pot (dolsot), Jeonju's competing house styles and the
+# wider bibim family, the five-color balance and crunchy scorched rice,
+# how a diner mixes and eats at the table, what to ask, where Jeonju and
+# Seoul bibimbap sit today, and one operable study.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/bibimbap-captures/ and verified byte-exact
+# against those captures.
+#
+# Every source declared below is cited by at least one note, and every
+# capture file matches a declared source one to one.
+
+format_version: 1
+bundle_key: bibimbap.depth
+dish:
+  slug: bibimbap
+  name: Bibimbap
+
+sources:
+  - key: korea-net-dolsot-bibimbap
+    id: 043625ac-95e7-5b13-abd0-bc3b42357c04
+    source_type: web
+    title: "Eat your way across Korea: stone pot bibimbap mixed rice — Korea.net"
+    url: "https://www.korea.net/NewsFocus/Culture/view?articleId=130922"
+    year: 2015
+    language: en
+    citation_text: "Eaves, Gregory C. Eat your way across Korea: stone pot bibimbap mixed rice. Korea.net, Korean Culture and Information Service, 2015."
+    source_class: S3
+  - key: koreana-jeonju-bibimbap
+    id: 40d30970-f464-5aab-827e-e8cbeb93fc3c
+    source_type: web
+    title: "Jeonju – Harmony of Past and Present — Koreana (Korea Foundation)"
+    url: "https://koreana.or.kr/koreana/na/ntt/selectNttInfo.do?nttSn=125751&bbsId=1120"
+    year: 2024
+    language: en
+    citation_text: "Kwon, Ki-bong. Jeonju – Harmony of Past and Present. Koreana, Korea Foundation, Summer 2024."
+    source_class: S4
+  - key: unesco-jeonju-gastronomy
+    id: 59bcfbac-7f89-5008-80c9-a65e1b45ce6d
+    source_type: web
+    title: "Jeonju — UNESCO Creative Cities Network (Gastronomy)"
+    url: "https://www.unesco.org/en/creative-cities/jeonju"
+    year: 2012
+    language: en
+    citation_text: "Jeonju — Creative Cities Network (Gastronomy). UNESCO, member since 2012."
+    source_class: S3
+  - key: korea-net-summit-bibimbap
+    id: e87870a8-dce6-56d5-a1a9-8c7dad855382
+    source_type: web
+    title: "'I hope food can boost inter-Korean relations' — Korea.net"
+    url: "https://www.korea.net/NewsFocus/Culture/view?articleId=156901"
+    year: 2018
+    language: en
+    citation_text: "Yoon, Sojung, and Park Hye Ri. 'I hope food can boost inter-Korean relations'. Korea.net, Korean Culture and Information Service, 2018."
+    source_class: S3
+
+practice_notes:
+  - key: p-bibimbap-dolsot-hot-stone-pot
+    kind: preparation
+    sequence: 1
+    dimension: vessel
+    label: "Sizzling stone pot (dolsot)"
+    what_changes: "Serving bibimbap in a scalding-hot stone bowl crisps the rice against the bottom, keeps the meal hot longer, and cooks a raw egg broken over the top as you stir."
+    source: korea-net-dolsot-bibimbap
+    locator: "Ordering your bibimbap mixed rice in the stone pot makes the rice on the bottom crunchy and keeps the dish hotter for longer."
+  - key: p-bibimbap-yugi-brass-bowl
+    kind: preparation
+    sequence: 2
+    dimension: vessel
+    label: "Traditional brass bowl (yugi)"
+    what_changes: "Classic Jeonju houses and formal banquets serve bibimbap in brassware, a vessel historically used when cooks mixed rice and assorted vegetables together in a large brass bowl before portioning."
+    source: koreana-jeonju-bibimbap
+    locator: "When you go to a restaurant, you will see a worker with a sturdy build supporting a large brass bowl with one hand and adeptly mixing the bibimbap with two spoons held firmly in the other."
+  - key: p-bibimbap-jeonju-beef-tartare-style
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Jeonju upscale house style with beef tartare"
+    what_changes: "Jeonju's oldest bibimbap house pairs bean sprouts, bracken fern, zucchini, shiitake, seasonal greens, aster, and cauliflower mushrooms with raw beef tartare as the centerpiece."
+    source: koreana-jeonju-bibimbap
+    locator: "They include Han Kook Jib, which invented an upscale version of the dish featuring bean sprouts, bracken fern, zucchini, shiitake, seasonal greens, aster, and cauliflower mushrooms as well as the highlight, beef tartare."
+  - key: p-bibimbap-gamasot-nutritious-additions
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Hot stone pot with ginkgo, chestnuts, and jujube"
+    what_changes: "Some Jeonju specialists serve their stone-pot bibimbap enriched with ginkgo nuts, chestnuts, and jujube alongside the usual seasoned greens."
+    source: koreana-jeonju-bibimbap
+    locator: "While Ha Suk-yeong Gamasot Bibimbap, formerly known as Jungang Hoegwan, serves its bibimbap in a hot stone pot and adds nutritious ingredients, such as ginkgo nuts, chestnuts, and jujube, Seongmidang’s twist includes pre-frying the rice before serving it."
+  - key: p-bibimbap-prefried-rice-variation
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Pre-fried rice house variation"
+    what_changes: "Rather than relying only on steamed white rice, Jeonju's Seongmidang pre-fries the rice before assembling the bowl."
+    source: koreana-jeonju-bibimbap
+    locator: "Seongmidang’s twist includes pre-frying the rice before serving it."
+  - key: p-bibimbap-bibim-guksu-and-naengmyeon
+    kind: preparation
+    sequence: 1
+    dimension: related_use
+    label: "Mixed noodles (bibim guksu and bibim naengmyeon)"
+    what_changes: "The same bibim (mixed) principle extends beyond rice to wheat noodles (bibim guksu) and cold buckwheat noodles (bibim naengmyeon)."
+    source: korea-net-dolsot-bibimbap
+    locator: "There are many kinds of bibim dishes. There're mixed noodles ( bibim guksu , 비빔국수), cold mixed buckwheat noodles ( bibim naeng myeon , 비빔 냉면) and even mixed dumplings ( bibim mandu , 비빔 만두)."
+  - key: p-bibimbap-bibim-mandu
+    kind: preparation
+    sequence: 2
+    dimension: related_use
+    label: "Mixed dumplings (bibim mandu)"
+    what_changes: "Bibim mandu applies the mixed-bowl format to dumplings tossed with vegetables and seasoning rather than steamed rice."
+    source: korea-net-dolsot-bibimbap
+    locator: "There're mixed noodles ( bibim guksu , 비빔국수), cold mixed buckwheat noodles ( bibim naeng myeon , 비빔 냉면) and even mixed dumplings ( bibim mandu , 비빔 만두)."
+  - key: p-bibimbap-five-colors-and-crunchy-base
+    kind: sensory
+    sequence: 1
+    label: "Five colors over a crisp stone-toasted rice base"
+    sensory_text: "A bowl arrives arranged in five contrasting colors — green lettuce and spinach, red chili paste and carrots, yellow radish and yolk, white rice and egg white, and dark laver seaweed and fernbrake — before mixing turns the scalding stone pot into a savory, crunchy-bottomed meal."
+    source: korea-net-dolsot-bibimbap
+    locator: "The colors green, red, yellow, white and black are represented by lettuce and spinach, red pepper paste and carrots, Asian radish and egg yolk strips, rice and egg white strips, and laver seaweed and fernbrake."
+  - key: p-bibimbap-mix-with-long-spoon
+    kind: at_the_table
+    sequence: 1
+    label: "Mix thoroughly with a long-handled spoon"
+    instruction_text: "Add red pepper paste (gochujang) to taste and mix every topping into the rice with the standard long-handled Korean spoon before taking your first bite."
+    source: korea-net-dolsot-bibimbap
+    locator: "Add a dollop of that staple of Korean cuisine, red pepper paste, or gochujang (고추장), for the final kick. Mix it all together with the standard long-handled Korean spoon."
+  - key: p-bibimbap-let-stone-cook-the-egg
+    kind: at_the_table
+    sequence: 2
+    label: "Fold the raw egg into the sizzling stone bowl"
+    instruction_text: "When a raw egg arrives on top of dolsot bibimbap, stir it through the hot rice and vegetables so the scalding stone bowl cooks it right at the table."
+    source: korea-net-dolsot-bibimbap
+    locator: "Stone pot mixed rice is normally served with a raw egg broken over the top. The super-hot stone pot cooks the egg right in front of you as you mix all the ingredients together."
+  - key: p-bibimbap-adjust-gochujang-and-oil
+    kind: at_the_table
+    sequence: 3
+    label: "Season to taste with gochujang, soy sauce, and sesame oil"
+    instruction_text: "Bibimbap can be eaten fiery with generous gochujang or mild without red pepper paste at all, using soy sauce, garlic, sesame seeds, and sesame oil to balance the bowl."
+    source: korea-net-dolsot-bibimbap
+    locator: "Many people also add soy sauce, garlic, sesame seeds, sesame oil or vegetable oil. Add a dollop of that staple of Korean cuisine, red pepper paste, or gochujang (고추장), for the final kick."
+  - key: p-bibimbap-why-five-colors
+    kind: question
+    sequence: 1
+    label: "Why are bibimbap toppings arranged in five colors?"
+    question_text: "Why are bibimbap toppings arranged in five colors?"
+    answer_text: "Traditional East Asian philosophy links five elements — wood, fire, earth, metal, and water — to green, red, yellow, white, and black, and cooks balance all five colors in the bowl for both visual harmony and health."
+    source: korea-net-dolsot-bibimbap
+    locator: "The five \"elements\" were wood (목, 木), fire (화, 火), earth (토, 土), metal (금, 金) and water (수, 水). Each is closely associated with a color: green, red, yellow, white and black. Those are the colors of bibimbap as it's served at your table."
+  - key: p-bibimbap-can-it-be-vegetarian
+    kind: question
+    sequence: 2
+    label: "Can bibimbap be ordered vegetarian or vegan?"
+    question_text: "Can bibimbap be ordered vegetarian or vegan?"
+    answer_text: "Yes: while many versions include sliced beef or bulgogi, bibimbap is commonly made completely vegetarian or vegan, with mushrooms standing in for meat and gochujang optional."
+    source: korea-net-dolsot-bibimbap
+    locator: "Sometimes, thin slices of meat are added, so-called \"fire meat,\" or bulgogi , but it can also be served purely vegetarian, with mushrooms taking the place of any meat."
+  - key: p-bibimbap-what-does-baengbaengdori-mean
+    kind: question
+    sequence: 3
+    label: "What is baengbaengdori in Jeonju?"
+    question_text: "What is baengbaengdori in Jeonju?"
+    answer_text: "Baengbaengdori is Jeonju's local name for bibimbap, describing the circular motion of stirring rice and assorted ingredients together with a spoon or rice paddle."
+    source: koreana-jeonju-bibimbap
+    locator: "Baengbaengdori is the Jeonju name for bibimbap and describes the way the rice and various ingredients are mixed by stirring them in a circular motion with a spoon or rice paddle."
+  - key: p-bibimbap-jeonju-unesco-gastronomy
+    kind: present_day
+    sequence: 1
+    label: "Jeonju as a UNESCO Creative City of Gastronomy"
+    country: "South Korea"
+    region: "Jeonju (North Jeolla Province)"
+    context_kind: "local_tradition"
+    difference: "Named a UNESCO Creative City of Gastronomy in 2012, Jeonju draws on Honam Plain rice, Yellow Sea salted fish, and mountain wild greens, and backs its signature dish through the Bibimbap Globalization Foundation and the annual Jeonju Bibimbap Festival."
+    source: unesco-jeonju-gastronomy
+    locator: "The city also created the Creative Culinary Institute of Korea and the Bibimbap Globalization Foundation through innovative partnerships involving the public and the private sectors. Additionally, Jeonju’s infrastructure enables the city to host various food festivals including the Jeonju Bibimbap Festival and the International Fermented Food Expo, thus contributing to the internationalization of traditional Korean food, while also establishing a model for sustainable development for the food industry of the 21st century."
+  - key: p-bibimbap-nambu-market-bibimbap-alley
+    kind: present_day
+    sequence: 2
+    label: "Bibimbap Alley near Jeonju Nambu Market"
+    country: "South Korea"
+    region: "Jeonju"
+    context_kind: "local_tradition"
+    difference: "Flourishing since the 1960s near Nambu Market, Jeonju's Bibimbap Alley hosts rival legacy houses — over 30 seasonal varieties in total — and has anchored the autumn Jeonju Bibimbap Festival since 2007."
+    source: koreana-jeonju-bibimbap
+    locator: "Bibimbap Alley, near Nambu Market, has long been a popular spot among Jeonju citizens as well as a must-visit destination for tourists. The location, which began to flourish in the 1960s, has played host to the Jeonju Bibimbap Festival every fall since 2007."
+  - key: p-bibimbap-diplomatic-symbol-of-unity
+    kind: present_day
+    sequence: 3
+    label: "A diplomatic symbol of mixing and becoming one"
+    country: "South Korea"
+    region: "Seoul"
+    context_kind: "documented_reception"
+    difference: "The Institute of Traditional Korean Food recommended bibimbap in brassware for the 2018 Inter-Korean Summit specifically because mixing distinct ingredients into one shared bowl embodies unity."
+    source: korea-net-summit-bibimbap
+    locator: "Bibimbap is an iconic South Korean dish. All the different ingredients are mixed together so that you can share and enjoy it together and become one,” she explained."
+  - key: p-bibimbap-how-to-eat-dolsot-bowl
+    kind: study
+    sequence: 1
+    label: "Handle a sizzling dolsot bibimbap at the table"
+    sensory_text: "A stone-pot bibimbap arrives still cooking: the vessel scorches the bottom rice crisp while you stir the egg, greens, and gochujang together."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "Choose stone pot or brass bowl"
+          text: "Pick dolsot if you want crunchy toasted rice at the bottom and lasting heat, or a traditional Jeonju bowl to keep delicate vegetables and raw beef tartare unheated."
+        - label: "Add gochujang and oil first"
+          text: "Spoon in red pepper paste to your heat preference, or season with soy sauce and sesame oil if you prefer a mild or meat-free bowl."
+        - label: "Stir thoroughly with the long spoon"
+          text: "Use the long-handled Korean spoon to fold the raw egg, vegetables, and rice together so the hot stone cooks the egg evenly."
+        - label: "Scrape the crisp bottom last"
+          text: "Let the bottom layer toast against the stone as you eat, then lift the crunchy rice crust with your spoon."
+    source: korea-net-dolsot-bibimbap
+    locator: "Stone pot mixed rice is normally served with a raw egg broken over the top. The super-hot stone pot cooks the egg right in front of you as you mix all the ingredients together."
