@@ -123,26 +123,29 @@ process.stderr.write(result.stderr ?? "");
 // Biome's summary line is "Checked N files in Xms." It is the count of
 // files biome actually examined, so it is the number that matters --
 // not a count of files that exist.
+//
+// Use `process.exitCode` rather than `process.exit()` after writing
+// stdout/stderr so Node drains large (~1 MiB) piped Biome reports
+// completely before exiting; an immediate `process.exit(1)` truncates
+// stderr mid-write and hides the actual error at the bottom of the log.
 const m = output.match(/Checked\s+(\d+)\s+files?/i);
 if (!m) {
   console.error(
     "::error::the lint produced no file count -- it did not run, or it failed before it started. A gate that did not run is not a gate that passed.",
   );
-  process.exit(1);
+  process.exitCode = 1;
+} else {
+  const checked = Number(m[1]);
+  console.log(`  the files biome checked: ${checked}`);
+
+  if (checked < MIN_FILES) {
+    console.error(
+      `::error::the lint checked ${checked} files (the floor is ${MIN_FILES}). It examined nothing, so it did not pass -- it did not run.`,
+    );
+    process.exitCode = 1;
+  } else if (result.status !== 0) {
+    process.exitCode = result.status ?? 1;
+  } else {
+    console.log("=== the lint: OK ===");
+  }
 }
-
-const checked = Number(m[1]);
-console.log(`  the files biome checked: ${checked}`);
-
-if (checked < MIN_FILES) {
-  console.error(
-    `::error::the lint checked ${checked} files (the floor is ${MIN_FILES}). It examined nothing, so it did not pass -- it did not run.`,
-  );
-  process.exit(1);
-}
-
-if (result.status !== 0) {
-  process.exit(result.status ?? 1);
-}
-
-console.log("=== the lint: OK ===");
