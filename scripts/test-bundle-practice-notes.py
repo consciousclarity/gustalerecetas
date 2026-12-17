@@ -119,11 +119,14 @@ def sha256_of(path: str) -> str:
 NOT_PUBLISHED_BUNDLES = frozenset(
     {
         "bibimbap.depth.yaml",
-        "tacos-al-pastor.depth.yaml",
         "biryani-hyderabadi.depth.yaml",
         "doro-wat.depth.yaml",
-        "goulash-hungarian.depth.yaml",
         "falafel.depth.yaml",
+        "goulash-hungarian.depth.yaml",
+        "kimchi-jjigae.depth.yaml",
+        "poutine.depth.yaml",
+        "rendang.depth.yaml",
+        "tacos-al-pastor.depth.yaml",
     }
 )
 

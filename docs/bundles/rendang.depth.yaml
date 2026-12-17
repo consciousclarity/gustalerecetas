@@ -1,0 +1,273 @@
+# ── rendang ───────────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. The live dish row for
+# rendang carries a one-line description (a West Sumatran dry curry of beef
+# slow-cooked in coconut milk and a spice paste until the sauce reduces and
+# the meat darkens), one cuisine, one tradition, one technique, one lineage
+# and three place associations (Minangkabau, Indonesia, Indonesian cuisine).
+# It carries no journey beat, no cited source and no practice note. This
+# file adds practice and touches no other section, so applying it writes
+# rows into `dish_practice_notes` and nowhere else.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/rendang-captures/ and were checked against those
+# captures before this file was written. Every declared source is cited by at
+# least one note, and every capture matches a declared source one to one.
+#
+# What the notes add. The stages of the pot (gulai, kalio, rendang) and the
+# hours each source gives for the cook; the pot, the wood fire and the lado stone;
+# what goes into the highland pot and the coastal pot; how long the dish keeps;
+# what the meat, the coconut milk and the chili each stand for; one way a
+# Minangkabau restaurant serves, as an operable guide.
+#
+# What the notes do NOT do. The live record already says what rendang is made
+# of and how it is cooked in a line, so no note repeats the description. The
+# origin story is left where the live record left it: the sources carry the
+# account of the Minangkabau travelling with a long-keeping dish, the Indian
+# and Islamic influence on the spices, and the name from merandang, and no note
+# here restates any of it. Nor do they carry the CNN "world's most delicious
+# food" listing as a ranking claim, the nutrition figures for oysters, the
+# prices of oyster and beef, or the enterprise-competitiveness argument of the
+# first review: each is in a declared source and each is left out on purpose,
+# because none of it changes what a cook does or what a diner finds.
+#
+# Where the sources disagree. The hours at the pot are several different figures
+# (up to three, four to eight and up to six are quoted in the questions; the
+# captures also give five to six and six to eight, which no note quotes) and
+# the keeping time is days in one source and months in another; the notes set
+# them side by side and do not reconcile them. The Singapore article prefers a
+# wide pot to a deep one, and the study of rendang lokan says a large deep
+# frying pan is required; both are recorded under the vessel axis as given. The
+# second passage comes from a study of rendang lokan but is about rendang in
+# general, and the note names the study, not the dish.
+#
+# The sources are declared once here. A claim may cite only a source this
+# file declares. No source here is Wikipedia or a mirror of it.
+
+format_version: 1
+bundle_key: rendang.depth
+dish:
+  slug: rendang
+  name: Rendang
+
+sources:
+  - key: s01-mardatillah-minangkabau-cuisine-heritage
+    id: 3fe67da7-d136-52b2-bb0c-0a207bc7a27a
+    source_type: web
+    title: "The enterprise culture heritage of Minangkabau cuisine, West Sumatra of Indonesia as a source of sustainable competitive advantage"
+    url: "https://link.springer.com/article/10.1186/s42779-020-00059-z"
+    year: 2020
+    language: en
+    citation_text: "Mardatillah, A. The enterprise culture heritage of Minangkabau cuisine, West Sumatra of Indonesia as a source of sustainable competitive advantage. Journal of Ethnic Foods 7, 34 (2020)."
+    source_class: S5
+  - key: s02-fatimah-rendang-lokan
+    id: 6230c620-fc01-5621-a81d-c59d49fdb816
+    source_type: web
+    title: "Rendang lokan: history, symbol of cultural identity, and food adaptation of Minangkabau tribe in West Sumatra, Indonesia"
+    url: "https://link.springer.com/article/10.1186/s42779-021-00088-2"
+    year: 2021
+    language: en
+    citation_text: "Fatimah, S., Syafrini, D., Wasino et al. Rendang lokan: history, symbol of cultural identity, and food adaptation of Minangkabau tribe in West Sumatra, Indonesia. Journal of Ethnic Foods 8, 12 (2021)."
+    source_class: S5
+  - key: s03-indonesia-travel-rendang-padang
+    id: 0a573596-dbff-5945-9e68-6b389638919b
+    source_type: web
+    title: "Rendang Padang"
+    url: "https://www.indonesia.travel/id/en/travel-ideas/gastronomy/rendang-padang"
+    language: en
+    citation_text: "Rendang Padang, Indonesia Travel (official tourism portal of the Ministry of Tourism of Indonesia)"
+    source_class: S3
+  - key: s04-nlb-infopedia-rendang
+    id: d68f155c-014e-5754-b780-337796637c46
+    source_type: web
+    title: "Rendang — Singapore Infopedia"
+    url: "https://www.nlb.gov.sg/main/article-detail?cmsuuid=0f09b507-3994-4487-8f70-6c82037846a1"
+    language: en
+    citation_text: "Rendang, Singapore Infopedia, National Library Board Singapore"
+    source_class: S4
+
+# ── the practice notes -- PHASE D ────────────────────────────────────
+#
+# THE COMPARISONS, precisely. Three preparation groups carry a named axis.
+# The cooking_technique group compares how far the pot has gone, from thin
+# gulai to dry rendang. The vessel group compares the shape of the pot. The
+# regional_style group compares what the highland and the coastal cook put
+# in. The modern_adaptation group holds one note, the lado stone and hand-
+# squeezed milk against "modern cooking utensils", so it compares nothing. The
+# wood fire against the gas or electric stove is asked as a question. The
+# hours at the pot, the keeping times and the meaning of
+# the three parts are asked as questions too, because the parser's closed list of
+# dimensions has no honest name for those axes; the three hour figures and the
+# two keeping times differ between the sources and are not reconciled.
+
+practice_notes:
+  - key: p-rendang-gulai-first-stage
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Gulai, the thin first stage"
+    what_changes: "Indonesia Travel names gulai as the earliest stage of the pot, with the sauce still plentiful and thin, similar to curry."
+    source: s03-indonesia-travel-rendang-padang
+    locator: "Gulai is the earliest stage, when the sauce is still plentiful and thin, similar to curry."
+  - key: p-rendang-kalio-middle-stage
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "Kalio, the wet rendang"
+    what_changes: "Indonesia Travel places kalio in the middle of the cook, when the gravy has thickened and golden-brown oil begins to seep out, and says it is often called wet rendang."
+    source: s03-indonesia-travel-rendang-padang
+    locator: "Kalio is the middle stage, when the gravy has thickened and the oil starts to seep out, golden brown. The coconut milk sauce is thick, but the spices have been deeply infused. This is often referred to as \"wet rendang\"."
+  - key: p-rendang-dry-final-stage
+    kind: preparation
+    sequence: 3
+    dimension: cooking_technique
+    label: "Rendang, the dark dry last stage"
+    what_changes: "Indonesia Travel says the last stage is rendang proper, the gravy almost dry and the meat dark, and that this dried form keeps the longest and is the one often exported."
+    source: s03-indonesia-travel-rendang-padang
+    locator: "Rendang is the final stage, when the gravy has completely thickened to almost dry, and the spices are fully infused into the meat, resulting in a dark color. It is this dried rendang that lasts the longest and is often exported."
+  - key: p-rendang-how-many-hours-at-the-pot
+    kind: question
+    sequence: 1
+    label: "How many hours does the pot take?"
+    question_text: "How many hours does the pot take?"
+    answer_text: "Indonesia Travel puts the cook at 4 to 8 hours or longer, with constant stirring so the spices infuse without the meat burning."
+    source: s03-indonesia-travel-rendang-padang
+    locator: "This process can take 4 to 8 hours, or even longer, with constant stirring to ensure the spices are fully infused without risking the meat getting burned."
+  - key: p-rendang-is-three-hours-enough
+    kind: question
+    sequence: 2
+    label: "How long does Singapore's slow boil run?"
+    question_text: "How long does Singapore's slow boil run?"
+    answer_text: "Singapore's Infopedia gives the slow boil as up to three hours."
+    source: s04-nlb-infopedia-rendang
+    locator: "during a slow boil of up to three hours"
+  - key: p-rendang-how-long-did-the-original-stir
+    kind: question
+    sequence: 3
+    label: "How long does the original procedure stir?"
+    question_text: "How long does the original procedure stir?"
+    answer_text: "A review in the Journal of Ethnic Foods says the original procedure takes up to six hours of stirring over low heat, until the rendang is dry and blackish-brown."
+    source: s01-mardatillah-minangkabau-cuisine-heritage
+    locator: "when referring to the original procedure, it takes up to 6 h to stir it with low heat cooked to dry and blackish-brown in color."
+  - key: p-rendang-wide-pot-over-deep
+    kind: preparation
+    sequence: 1
+    dimension: vessel
+    label: "A wide pot rather than a deep one"
+    what_changes: "Singapore's Infopedia prefers a wide pot to a deep one, so that the coconut milk can evaporate."
+    source: s04-nlb-infopedia-rendang
+    locator: "A wide pot is preferred to a deep one so as to allow the milk to evaporate"
+  - key: p-rendang-large-deep-frying-pan
+    kind: preparation
+    sequence: 2
+    dimension: vessel
+    label: "The large deep frying pan"
+    what_changes: "A study of rendang lokan says rendang cannot be cooked without a large deep frying pan, the kuali basi."
+    source: s02-fatimah-rendang-lokan
+    locator: "It is impossible to cook rendang without using a large deep frying pan _(kuali basi)._"
+  - key: p-rendang-highland-cattle-and-vegetables
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "The highland pot"
+    what_changes: "A study of rendang lokan says highland cooks use any cattle or vegetables grown in their own area."
+    source: s02-fatimah-rendang-lokan
+    locator: "People who live in the highland use any kind of cattle or vegetables grown up in their area to cook rendang."
+  - key: p-rendang-coastal-oyster-lokan
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "The coastal pot of oyster"
+    what_changes: "The same study describes rendang lokan as a kind of rendang with oyster that reflects the character of Minangkabau people who live along the coastal areas of West Sumatra, especially in Pesisir Selatan Regency."
+    source: s02-fatimah-rendang-lokan
+    locator: "It is a kind of rendang with oyster that reflects the character of Minangkabau people who live along the coastal areas in West Sumatra, especially in Pesisir Selatan Regency"
+  - key: p-rendang-lado-stone-and-hand-pressed-milk
+    kind: preparation
+    sequence: 1
+    dimension: modern_adaptation
+    label: "The lado stone and hand-squeezed milk"
+    what_changes: "A review in the Journal of Ethnic Foods says Minang cooks grind the spices on a lado stone and squeeze the coconut milk from grated coconut by hand, believing the taste is more natural than with modern utensils."
+    source: s01-mardatillah-minangkabau-cuisine-heritage
+    locator: "Minang people prefer to process the spices by grinding on a special stone mat called a lado stone. The coconut milk used is squeezed from grated coconut meat manually by hand because the Minang people believe that processing food in this way will produce a more natural and delicious taste without the touch of modern cooking utensils."
+  - key: p-rendang-wood-fire-not-gas
+    kind: question
+    sequence: 9
+    label: "Does rendang lokan cook on gas?"
+    question_text: "Does rendang lokan cook on gas?"
+    answer_text: "A study of rendang lokan says it is cooked with hand and wood, not on a gas or electric stove, because the cooks think the taste would differ."
+    source: s02-fatimah-rendang-lokan
+    locator: "using hand and wood for cooking not by gas or electrical stove. This is because they think the taste will be different if the cooking uses gas/electrical stove."
+  - key: p-rendang-keeps-days-in-the-heat
+    kind: question
+    sequence: 4
+    label: "Will it keep without a refrigerator?"
+    question_text: "Will it keep without a refrigerator?"
+    answer_text: "Singapore's Infopedia says the spices preserve the dish for two to three days without refrigeration and up to two weeks in the refrigerator."
+    source: s04-nlb-infopedia-rendang
+    locator: "In addition, the spices used during the cooking process help to preserve the dish, allowing it to remain fit for consumption for two to three days without refrigeration, and up to two weeks in the refrigerator."
+  - key: p-rendang-keeps-months-when-dry
+    kind: question
+    sequence: 5
+    label: "How long does the dried rendang keep?"
+    question_text: "How long does the dried rendang keep?"
+    answer_text: "Indonesia Travel, a tourism portal, says the slow-cooked dry beef with coconut milk and spices can last for months without a refrigerator."
+    source: s03-indonesia-travel-rendang-padang
+    locator: "The slow-cooked, dry beef with coconut milk and spices can last for months without a refrigerator"
+  - key: p-rendang-what-the-meat-stands-for
+    kind: question
+    sequence: 6
+    label: "What does the meat stand for?"
+    question_text: "What does the meat stand for?"
+    answer_text: "Indonesia Travel says the meat, dagiang, is a symbol for the Niniak Mamak, the elders who lead the community."
+    source: s03-indonesia-travel-rendang-padang
+    locator: "_Dagiang_(meat) is a symbol for \"Niniak Mamak\" (elders), the leaders in the community."
+  - key: p-rendang-what-the-coconut-milk-stands-for
+    kind: question
+    sequence: 7
+    label: "What does the coconut milk stand for?"
+    question_text: "What does the coconut milk stand for?"
+    answer_text: "Indonesia Travel says the coconut milk, karambia, is a symbol for the Cadiak Pandai, the scholars who advise."
+    source: s03-indonesia-travel-rendang-padang
+    locator: "_Karambia_ (coconut milk) is a symbol for \"Cadiak Pandai\" (intellectuals or scholars) who play an advisory role."
+  - key: p-rendang-what-the-chili-stands-for
+    kind: question
+    sequence: 8
+    label: "What does the chili stand for?"
+    question_text: "What does the chili stand for?"
+    answer_text: "Indonesia Travel says the chili, lado, is a symbol for the Alim Ulama, the religious leaders, and that its heat is associated with firmness in the truth."
+    source: s03-indonesia-travel-rendang-padang
+    locator: "_Lado_ (chili) is a symbol for \"Alim Ulama\" (religious leaders), who provide guidance based on Sharia law. Its spicy flavor is associated with firmness in the truth."
+  - key: p-rendang-tender-meat-intense-spice
+    kind: sensory
+    sequence: 1
+    label: "Tender meat, spice to the fibers"
+    sensory_text: "Indonesia Travel describes the long cook's result as incredibly tender meat with intense spices that penetrate down to the fibers."
+    source: s03-indonesia-travel-rendang-padang
+    locator: "The result is incredibly tender meat and intense spices that penetrate down to the fibers."
+  - key: p-rendang-lokan-mandeh-tourism-icon
+    kind: present_day
+    sequence: 1
+    label: "Rendang lokan on the Mandeh coast"
+    country: "Indonesia"
+    region: "Pesisir Selatan Regency, West Sumatra"
+    context_kind: "local_tradition"
+    difference: "A study of rendang lokan says it has become more popular since the Mandeh Islands integrated tourism developed in Pesisir Selatan Regency, and is now an icon of marine tourism in West Sumatra."
+    source: s02-fatimah-rendang-lokan
+    locator: "Rendang lokan becomes more popular since the Mandeh Islands integrated tourism is developed in Pesisir Selatan Regency and now it is an icon of marine tourism in West Sumatra, Indonesia."
+  - key: p-rendang-the-padang-table
+    kind: study
+    sequence: 1
+    label: "A Padang table, plate by plate"
+    sensory_text: "A review in the Journal of Ethnic Foods describes one way Minangkabau restaurants serve: the dishes are brought to the guest, who takes what they like, and the waiter checks what has been eaten."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "The servants bring the dishes"
+          text: "In Minangkabau restaurants the servants, mostly men, bring a number of dishes at the same time, carried stratified or overlapping on only two sides or one hand, and all the small plates are served to the guests."
+        - label: "Take what you like"
+          text: "The guest can take the food they like and pays only for the food they take."
+        - label: "The waiter checks at the end"
+          text: "When the meal is finished, the waiter checks what dishes the guest has eaten."
+    source: s01-mardatillah-minangkabau-cuisine-heritage
+    locator: "Minangkabau restaurant servants are dominated by men who are unique in serving dishes. They will bring a number of dishes at the same time with stratified or overlapping with only two sides or one hand; this is an interesting attraction for the visitors. Then all the small plates containing these dishes are served to guests. The guest can take the food he likes and only pays for the food he takes. When the meal is finished, the waiter will check what dishes the guest has eaten."

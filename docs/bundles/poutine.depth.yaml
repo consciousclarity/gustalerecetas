@@ -1,0 +1,273 @@
+# ── poutine ────────────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. The live dish row
+# already carries its three journey beats -- the late-1950s snack bars of
+# rural Quebec where several towns claim a first, the move into city
+# diners and late-night culture, and the gourmet and fast-casual versions
+# abroad -- plus its cuisine, its technique and its two place
+# associations. This file adds the practice and touches no other section,
+# so applying it writes rows into `dish_practice_notes` and nowhere else.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/poutine-captures/ and were checked against
+# those captures before this file was written. The captures are excerpts:
+# each holds only the passages a note cites, and the NOTE line of each
+# says what was left out.
+#
+# What the notes do NOT do. The live record already says that the dish
+# appeared in the late 1950s in rural Quebec snack bars and that several
+# towns claim the first; no note repeats it, and no note names a
+# particular inventor, a particular year of invention or a particular
+# restaurant as the origin. The sources tell those stories, and the
+# captures show them as competing accounts (the Cuizine review) and as one
+# heritage record's telling (the IREPI record), so the origin question is
+# left where the live record left it. Two notes touch it only to say how
+# the stories are weighed (whether the dish was made in one stroke; how
+# old the newspaper sources are), never to settle it. One more records
+# what the IREPI record says of the order of the layers at the restaurant
+# it describes, without naming the place.
+#
+# What the sources could have carried and the notes leave out, on
+# purpose: the names of the private persons who figure in the invention
+# stories (the capture of the heritage record replaces them with a
+# marker); the dates and chain-restaurant history of the dish's spread
+# (the Canadian Encyclopedia gives them, and the live record's second and
+# third beats already say the dish moved to the city and abroad); the
+# gourmet foie gras version, the school-cafeteria controversy of 2003 and
+# the political satire around the dish, which are history and politics
+# rather than practice; the dispute over whether poutine is a Quebec or a
+# Canadian dish, which is an argument and not a way of making or eating
+# it; and the words' etymology. Each of these is carried by a source the
+# bundle cites, and each is left out because a practice note records what
+# a cook or an eater does.
+#
+# Sources and classes. The Canadian Encyclopedia is a reference work
+# (S4). The Ethnologies article and the Cuizine book review are
+# peer-reviewed scholarly journals (S5); the Cuizine piece is a review of
+# a book, so it is cited only for what the reviewer says about the book's
+# sources and about the versions of the dish, never for the book's own
+# claims. The IREPI record is an inventory of intangible heritage kept by
+# a university research unit; it is not an official heritage instrument
+# or a government register, so it is filed as S3, an institution that
+# records a nation's own food practice. The record carries an interview
+# date of 2010 in its Sources section, so a present-tense statement in it
+# is a 2010 statement, and the note that rests on that says so.
+# Wikipedia, which the Ethnologies article itself discusses, is not
+# cited.
+#
+# THE COMPARISONS, precisely. The regional group compares what two
+# regional poutines put on the fries: la galvaude, from the Gaspésie,
+# carries chicken and green peas, and the Montreal style carries smoked meat. The
+# modern-adaptation group compares what three named versions put on the
+# fries: spaghetti sauce or sausage in place of the gravy, mushroom sauce
+# and vegetables, and lardons. No other note shares a dimension with
+# another, so the page renders no other comparison; the notes on the
+# fries, the cheese, the sauce, the order of the layers and the disco
+# fries each stand alone. The Cuizine review is cited only for how old
+# the newspaper sources are, never for what it says of any version.
+#
+# The sources are declared once here. A claim may cite only a source this
+# file declares.
+
+format_version: 1
+bundle_key: poutine.depth
+dish:
+  slug: poutine
+  name: Poutine
+
+sources:
+  - key: s01-canadian-encyclopedia-poutine
+    id: 40d1ed1f-fb87-5082-a2e4-061d03a56796
+    source_type: web
+    title: "Poutine — The Canadian Encyclopedia"
+    url: "https://thecanadianencyclopedia.ca/en/article/poutine"
+    year: 2023
+    language: en
+    citation_text: "Poutine, The Canadian Encyclopedia"
+    source_class: S4
+  - key: s02-ethnologies-legende-doree-poutine
+    id: 39f1fee9-7d1c-538d-bfc3-859e1366be46
+    source_type: web
+    title: "La légende dorée de la poutine. Tentative de décodage d’un récit des origines — Ethnologies"
+    url: "https://doi.org/10.7202/1113963ar"
+    year: 2024
+    language: fr
+    citation_text: "La légende dorée de la poutine, Ethnologies 46(1), 2024"
+    source_class: S5
+  - key: s03-irepi-laval-la-poutine
+    id: f3322bae-b5fc-5bc2-8c3b-3e4b3cbf9c3d
+    source_type: web
+    title: "La poutine — IREPI, Université Laval"
+    url: "https://www.irepi.ulaval.ca/fiches/la-poutine"
+    language: fr
+    citation_text: "La poutine, Inventaire des ressources ethnologiques du patrimoine immatériel, Université Laval"
+    source_class: S3
+  - key: s04-cuizine-review-maudite-poutine
+    id: 0f9af61a-66b5-51d2-bced-866ac67d41f4
+    source_type: web
+    title: "Maudite poutine! L’histoire approximative d’un plat populaire — review in Cuizine"
+    url: "https://doi.org/10.7202/037862ar"
+    year: 2009
+    language: fr
+    citation_text: "Review of Maudite poutine!, Cuizine 1(2), 2009"
+    source_class: S5
+
+practice_notes:
+  - key: p-poutine-fresh-thick-fries
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Fresh fries, cut thick"
+    what_changes: "The IREPI record says everyone agrees a good poutine takes fresh fries cut thick enough to stay tender under the tooth."
+    source: s03-irepi-laval-la-poutine
+    locator: "Tous s’entendent pour dire qu’une bonne poutine doit être faite avec des frites fraiches. De plus, celles-ci doivent être coupées épaisses afin d’être tendres sous la dent."
+  - key: p-poutine-a-sauce-that-clings
+    kind: preparation
+    sequence: 1
+    dimension: component_dish
+    label: "A sauce thick enough to cling"
+    what_changes: "The IREPI record describes a special sauce, worked out with fellow cooks in a Montreal hotel, as thick enough to cling perfectly to a fry."
+    source: s03-irepi-laval-la-poutine
+    locator: "sa recette de sauce spéciale. Il avait développé celle-ci à l’âge de 16 ans, alors qu’il travaillait dans un hôtel de Montréal. Avec ses collègues cuisinier, il avait développé une sauce qui était assez épaisse pour pouvoir adhérer parfaitement à une patate frite"
+  - key: p-poutine-grated-or-in-curds
+    kind: question
+    sequence: 4
+    label: "Grated cheese or curds?"
+    question_text: "Grated cheese or curds?"
+    answer_text: "The IREPI record notes that some eaters prefer the cheese grated while others prefer the original curds."
+    source: s03-irepi-laval-la-poutine
+    locator: "certains le préfèrent râpé alors que d’autres aiment mieux l’original fromage en grain"
+  - key: p-poutine-cheese-not-straight-from-the-fridge
+    kind: question
+    sequence: 5
+    label: "Should the cheese be chilled?"
+    question_text: "Should the cheese be kept in the refrigerator?"
+    answer_text: "The IREPI record's one fixed point on the cheese is that it be fresh and not kept in the refrigerator, or at least be tempered."
+    source: s03-irepi-laval-la-poutine
+    locator: "Une seule chose importe : le fromage doit être frais et ne pas avoir été mis au réfrigérateur, du moins il doit être tempéré avant d’être incorporé au mélange."
+  - key: p-poutine-cheese-under-then-over
+    kind: question
+    sequence: 6
+    label: "Was the cheese always on top?"
+    question_text: "Was the cheese always laid on top?"
+    answer_text: "The IREPI record says that at the restaurant it describes the dish was served with the cheese underneath until customers, who thought they were not given enough cheese, complained and the order was inverted."
+    source: s03-irepi-laval-la-poutine
+    locator: "On la servait à l’époque avec le fromage dessous. À la suite de plaintes multiples des clients qui croyaient qu’on ne leur donnait pas assez de fromage, l’ordre fut inversé."
+  - key: p-poutine-la-galvaude-of-gaspesie
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "La galvaude of the Gaspésie"
+    what_changes: "The Canadian Encyclopedia names la galvaude, from the Gaspésie, as a regional variation, prepared with chicken and green peas."
+    source: s01-canadian-encyclopedia-poutine
+    locator: "from Gaspésie, prepared with chicken and green peas"
+  - key: p-poutine-montreal-smoked-meat
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "The Montreal smoked-meat poutine"
+    what_changes: "The Canadian Encyclopedia names Montreal-style poutine, made with smoked meat, as one of two examples of regional variation it gives."
+    source: s01-canadian-encyclopedia-poutine
+    locator: "Montreal-style poutine, made with smoked meat"
+  - key: p-poutine-italian-spaghetti-sauce
+    kind: preparation
+    sequence: 1
+    dimension: modern_adaptation
+    label: "Italian poutine"
+    what_changes: "The Canadian Encyclopedia describes an Italian poutine in which spaghetti sauce or sausage takes the place of the gravy."
+    source: s01-canadian-encyclopedia-poutine
+    locator: "Italian poutine (made with spaghetti sauce or sausage in place of gravy)"
+  - key: p-poutine-veggie-mushroom-sauce
+    kind: preparation
+    sequence: 2
+    dimension: modern_adaptation
+    label: "Veggie poutine"
+    what_changes: "The Canadian Encyclopedia lists a veggie poutine made with mushroom sauce and vegetables."
+    source: s01-canadian-encyclopedia-poutine
+    locator: "veggie poutine (made with mushroom sauce and vegetables)"
+  - key: p-poutine-irish-lardons
+    kind: preparation
+    sequence: 3
+    dimension: modern_adaptation
+    label: "Irish poutine"
+    what_changes: "The Canadian Encyclopedia lists an Irish poutine made with lardons."
+    source: s01-canadian-encyclopedia-poutine
+    locator: "Irish poutine (made with lardons)"
+  - key: p-poutine-disco-fries-mozzarella
+    kind: preparation
+    sequence: 1
+    dimension: related_use
+    label: "Disco fries"
+    what_changes: "The Canadian Encyclopedia says a version known as disco fries turned up in New York and New Jersey by the 1970s, made with shredded mozzarella instead of cheddar curds."
+    source: s01-canadian-encyclopedia-poutine
+    locator: "a version of the dish appeared as far afield as New York and New Jersey, where it was known as “disco fries” and made with shredded mozzarella instead of traditional cheddar cheese curds."
+  - key: p-poutine-rubbery-fresh-cheddar
+    kind: sensory
+    sequence: 1
+    label: "A rubbery fresh cheddar"
+    sensory_text: "The IREPI record describes the cheese as \"en crotte\", a fresh cheddar marked by a rubbery texture."
+    source: s03-irepi-laval-la-poutine
+    locator: "du fromage \"en crotte\", sorte de fromage cheddar frais caractérisé par sa texture caoutchouteuse"
+  - key: p-poutine-must-the-curds-squeak
+    kind: question
+    sequence: 1
+    label: "What do purists want of the curds?"
+    question_text: "What do purists want of the curds?"
+    answer_text: "The Canadian Encyclopedia says purists consider authentic poutine to be the one made with squeaky cheese curds."
+    source: s01-canadian-encyclopedia-poutine
+    locator: "Nonetheless, purists consider authentic poutine to\nbe that which contains such “squeaky” cheese curds as those produced in the area of its origin."
+  - key: p-poutine-made-in-one-stroke
+    kind: question
+    sequence: 2
+    label: "Was it made in one stroke?"
+    question_text: "Was poutine made in one stroke?"
+    answer_text: "The Ethnologies article allows that it may have been made from nothing, but judges it more probable that it was worked out continuously, by the accretion of common practices and ingredients."
+    source: s02-ethnologies-legende-doree-poutine
+    locator: "Il s’agit peut-être d’une création _ex nihilo_, mais il est plus probable que la poutine se soit\nélaborée en mode continu, par accrétion d’usages et d’ingrédients communs."
+  - key: p-poutine-how-old-are-the-claims
+    kind: question
+    sequence: 3
+    label: "How old are the claims?"
+    question_text: "How old are the newspaper sources for the invention stories?"
+    answer_text: "The Cuizine reviewer notes that the newspaper articles cited in one 2007 book's history of poutine all date from the 1990s or 2000s."
+    source: s04-cuizine-review-maudite-poutine
+    locator: "les articles de journaux utilisés datent tous des années 1990 ou 2000"
+  - key: p-poutine-a-festival-in-drummondville
+    kind: present_day
+    sequence: 1
+    label: "A festival in Drummondville"
+    country: "Canada"
+    region: "Drummondville"
+    context_kind: "local_tradition"
+    difference: "The IREPI record, whose interview is dated 2010, says the city of Drummondville devotes a festival to poutine."
+    source: s03-irepi-laval-la-poutine
+    locator: "La ville de Drummondville consacre d'ailleurs un festival à ce plat populaire"
+  - key: p-poutine-eaten-in-the-city-at-the-second-degree
+    kind: present_day
+    sequence: 2
+    label: "Eaten in the city, at the second degree"
+    country: "Canada"
+    region: "Québec"
+    context_kind: "individual_interpretation"
+    difference: "The Ethnologies article argues that the dish's \"original\" rural eaters are being replaced by urban eaters who in a way use it at the second degree."
+    source: s02-ethnologies-legende-doree-poutine
+    locator: "Dans le même\nmouvement, elle subit aussi une forme de gentrification alors que ses consommateurs ruraux\n« d’origine » sont remplacés par des mangeurs urbains qui font en quelque sorte usage du\nplat au second degré."
+  - key: p-poutine-build-the-bowl
+    kind: study
+    sequence: 1
+    label: "Build the poutine"
+    sensory_text: "The IREPI record says the recipe is simple: cheese \"en crotte\" and brown sauce on fries, the heat of the fries and the sauce melting the cheese."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "The fries"
+          text: "The record sets the cheese and the sauce on fries."
+        - label: "The cheese"
+          text: "The cheese is cheese \"en crotte\", a fresh cheddar."
+        - label: "The sauce"
+          text: "The sauce is \"sauce brune\", brown sauce."
+        - label: "The heat"
+          text: "The record says the hot fries and the hot sauce melt the cheese, which gives the texture sought in the mouth."
+    source: s03-irepi-laval-la-poutine
+    locator: "Sa recette est simple : sur des frites est déposé du fromage \"en crotte\", sorte de fromage cheddar frais caractérisé par sa texture caoutchouteuse, et de la \"sauce brune\". Les frites et la sauce chaudes font fondre le fromage, ce qui donne la texture recherchée en bouche."

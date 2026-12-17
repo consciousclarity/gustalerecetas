@@ -1,0 +1,68 @@
+CAPTURE -- Temperature impact on microbial and metabolic profiles in kimchi fermentation
+Publisher: Heliyon (Cell Press / Elsevier), Volume 10, Issue 5, e27174, 15 March 2024, open access (CC BY-NC)
+Retrieved: 17 December 2026
+
+NOTE: The article's Highlights, Abstract, Introduction, Methods 2.1 and Results 3.1 to 3.3, kept as the page gives them (the rest of the article is not captured); the login pop-up, the author block, the figure images, the reference list, the journal menus and the footer have been removed. The authors' names and e-mail address and the article's identifier links have been replaced with a marker, and the markdown link targets, backslash escapes and emphasis marks have been taken out of the text.
+
+========================================================================
+Temperature impact on microbial and metabolic profiles in kimchi fermentation
+
+Research article, Volume 10, Issue 5, e27174, March 15, 2024, Open access
+
+Authors: [author names and e-mail address removed]
+
+Fermentation Regulation Research Group, Technology Innovation Research Division, World Institute of Kimchi, Gwangju, 61755, Republic of Korea
+
+Published online February 29, 2024. DOI: 10.1016/j.heliyon.2024.e27174 [identifier link removed]
+
+## Highlights
+
+High temperature (10–15 °C) enhanced LAB diversity and altered microbial composition in kimchi compared to low temperature (4 °C).
+
+High temperature significantly increased total metabolite counts and reduced the glucose and sucrose content.
+
+Elevated temperatures increase LAB presence for succinic and lactic acids, but reduce malic, citric, and fumaric acids.
+
+## Abstract
+
+Kimchi is a traditional Korean fermented food and harbors diverse bacteria. Therefore, proper temperature management contributes to the fermentation and preservation of kimchi. In this study, we explored fermentation temperature influences the bacterial composition and metabolite variations in kimchi, employing pyrosequencing for bacterial community analysis and mass spectrometry for metabolite profiling. Elevated temperatures within the range of 10–15 °C had a significant impact on the community of lactic acid bacteria (LAB) compared to 4 °C, leading to increased bacterial diversity and richness. We observed a significant increase in Lactiplantibacillus plantarum and Latilactobacillus sakei, alongside a reduction in Lactococcus lactis, during fermentation at 10–15 °C. These changes occurred within a similar pH range across different kimchi fermentation periods.
+
+We performed a liquid extraction via the acetonitrile method, which involved the collection of kimchi samples, and performed LC-MS analysis. Our analysis revealed approximately 5000 metabolites. Notably, we observed a significant increase in metabolite counts, with 3048 metabolites increasing at 10 °C and 2853 metabolites exhibiting a similar trend at 15 °C.
+
+Metabolite analysis showed an increase in lactic and succinic acid with increased glucose and sucrose consumption at 10 and 15 °C. These results indicated that elevated temperatures significantly influenced the glycolysis and tricarboxylic acid cycle, leading to increased acidity during the fermentation process.
+
+These findings show the crucial role played by temperature in controlling the fermentation process, thereby influencing the bacterial succession and the resulting flavor and taste of the product. Therefore, proper temperature management can effectively control kimchi fermentation and yield the desired sensory properties.
+
+## 1 Introduction
+
+Kimchi is a traditional Korean fermented food comprising salted kimchi cabbage, garlic, leek, ginger, red pepper powder, and varied regional and seasonal ingredients [1]. Food fermentation prevent the growth of undesired bacteria, including foodborne pathogens, and allows for long-term storage of food [2]. Moreover, it confers a noble flavor to food and increases the amount of metabolites, probiotics, and postbiotics, which are beneficial to human health [1, 3–7]. Kimchi originated from the tradition of preserving vegetables during the cold winter season [1]. In recent years, specialized refrigerators equipped with precise temperature control functions are widely used for storing kimchi in Korea [8].
+
+Kimchi fermentation conditions are cold, high salinity, hypoxic, and acidic conditions. The lactic acid bacteria (LAB) found in kimchi are psychrophilic or psychrotrophic, facultatively anaerobic, and tolerant to both salt and acid. This feature makes LAB the dominant bacterial group through the kimchi fermentation progress [7, 9].
+
+Kimchi is commonly stored at a low temperature (2–6 °C). Alternatively, kimchi can be stored at a relatively high temperature, typically at room temperature (20 °C), for several days before being moved to colder storage. This initial warm temperature facilitates more rapid fermentation, the production and then fermentation of organic acids, and affects bacterial proliferation resulting in increased Lactobacillus [10]. Fermentation at 15 or 25 °C leads to an increased Lactobacillus, along with a rapid reduction in sugars and increase in lactic acid content compared to fermentation at 4 °C [11]. Similar results showed that Leuconostoc was dominant at 4 °C fermentation [12]. These results show that temperature conditions are primary factors that influence bacterial community during the kimchi fermentation. LAB have diverse roles in the kimchi fermentation. The diverse benefits of kimchi are attributed to its probiotic and postbiotic features of LAB [1, 8, 10]. In addition, LAB produce lactic acid, organic acids, sugar alcohols, amino acids, and volatile metabolites, all of which contribute to the flavor, texture, and nutritional profile of kimchi [1, 13, 14]. Therefore, the bacterial succession during the fermentation is crucial aspect of kimchi fermentation.
+
+In this study, we explored the relationship among temperature, bacterial community composition, and metabolite profiles during the fermentation of kimchi. We prepared separate batches of kimchi at 4, 10, and 15 °C. We investigated the bacterial community and succession using pyrosequencing technology. Additionally, we quantified the metabolites along with an un-targeted metabolomic approach using mass spectrophotometry technology.
+
+## 2 Materials and methods
+
+### 2.1 Kimchi preparation
+
+Kimchi was purchased from a local factory in Gwangju, Korea, and prepared as following raw ingredients: salted kimchi cabbage 70%, red pepper 4%, radish 8%, onions 1.2%, garlic 1.5%, fish sauce 5.3%, glutinous rice 0.6%, and water 9.4%. The kimchi samples were placed in a plastic bag and refrigerated at various temperatures: 4 °C (Kimchi A), 10 °C (Kimchi B), and 15 °C (Kimchi C). The fermentation progress of kimchi was monitored by measuring bacterial count and acidity. Samples were collected from each temperature setting every week for 4 weeks. Briefly, 100 g of each sample was homogenized and subsequently filtered through three layers of sterilized gauze.
+
+## 3 Results
+
+### 3.1 Bacteria count analysis of kimchi
+
+To evaluate the fermentation process, the bacterial population of the kimchi was monitored (Fig. 1 A and B). The number of total anaerobic bacteria at the initial time point (week 0) was 7.44 ± 0.01 log CFU/ml and showed no significant increase in Kimchi A. In week 1, the aerobic bacterial count increased slightly in Kimchi B (8.16 ± 0.08 log CFU/ml) and C (8.28 ± 0.16 log CFU/ml), and subsequently decreased throughout the fermentation period (Fig. 1 A). Specifically, the number of LAB colonies was 7.33 ± 0.08 log CFU/ml in week 0 and increased to 7.90 ± 0.03, 8.42 ± 0.04, and 8.49 ± 0.11 log CFU/ml in Kimchi A, B, and C, respectively, in week 1 (Fig. 1 B). In week 4, LAB count in Kimchi A, B, and C increased to 8.29 ± 0.42–8.55 ± 0.04 log CFU/ml.
+
+Fig. 1 Bacteria and physicochemical properties of kimchi. The bacteria cell counts and physicochemical properties of kimchi were evaluated at different temperatures. (A) Total viable bacteria, (B) lactic acid bacteria, (C) pH, and (D) acidity. Symbols represent temperature as 4 (●), 10 (■), and 15 °C (▲).
+
+### 3.2 Physicochemical properties of kimchi
+
+The fermentation of kimchi at different temperatures leads to significant changes in both acidity and pH levels over time (Fig. 1 C and D). The acidity profiles of the three kimchi samples showed that the acidity of lower temperature fermented kimchi overlapped the early phase of kimchi fermented at higher temperature. The acidity and pH of Kimchi A, B, and C in week 1 were 0.32% and 5.81, respectively. Kimchi A started with a pH of 5.09 and an acidity of 0.75% in the first week. By the second week, the pH decreased to 4.54, and acidity increased to 1.07%, and by the fourth week, the pH was 4.37 and acidity 1.51%. Kimchi B started with a pH of 4.21 and acidity of 1.69% in the first week. In the second week, the pH dropped to 4.02 and acidity rose to 1.83%. The pH was 4.02 and acidity slightly decreased to 2.32% in the fourth week. Kimchi C began with a pH of 4.07 and an acidity of 1.83% in the first week. The second week marked a drop in pH to 3.81 and an increase in acidity to 2.63%. The fourth week exhibited the lowest pH of 3.63 and highest acidity at 4.07%.
+
+### 3.3 Change of sugar contents during the kimchi fermentation
+
+The primary free sugars in kimchi at the start of fermentation were glucose, fructose, and sucrose [12, 19]. We monitored the reduction of glucose and sucrose to monitor the kimchi fermentation progress (Fig. 2). At week 0, the glucose and sucrose content were 17.16 ± 1.38 and 1.29 ± 0.03 mg/ml, respectively, and then reduced significantly (p < 0.05) as fermentation progressed, with a linear correlation with elevated temperatures. In week 1, the glucose content of Kimchi A, B, and C decreased to 13.54 ± 1.09, 9.41 ± 1.22, and 6.26 ± 0.32 mg/ml, respectively (Fig. 2 A). Similarly, sucrose content decreased to 1.20 ± 0.02, 0.93 ± 0.02, and 0.23 ± 0.01 mg/ml, respectively (Fig. 2 B). The reduction in sugar content within kimchi samples corresponding to bacterial growth were consistent with LAB growth and increased acidity in kimchi B and C (Fig. 1).
+
+Fig. 2 Quantification of free sugar contents in kimchi samples using UPLC Q-TOF-MS. (A) Glucose and (B) sucrose contents showed significant difference between kimchi samples. Significant values are presented as * p < 0.05.
