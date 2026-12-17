@@ -1,0 +1,234 @@
+# ── biryani-hyderabadi ───────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle for Hyderabadi biryani: kacchi (raw
+# marinated meat) vs. pakki (pre-cooked meat), the tapering degh and
+# earthen handi sealed with dough on dum, commercial vs. wedding
+# (shaadi ki biryani) proportions, the related vegetarian tahiri, how
+# to order cuts and accompaniments, what to ask, where Hyderabad's
+# UNESCO gastronomy city and national expansion sit today, and one
+# operable study.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/biryani-hyderabadi-captures/ and verified
+# byte-exact against those captures.
+#
+# Every source declared below is cited by at least one note, and every
+# capture file matches a declared source one to one.
+
+format_version: 1
+bundle_key: biryani-hyderabadi.depth
+dish:
+  slug: biryani-hyderabadi
+  name: Hyderabadi Biryani
+
+sources:
+  - key: thehindu-hyderabadi-biryani-secret
+    id: c7bc511c-198d-5751-85c1-5ae7ed50a343
+    source_type: web
+    title: "The secret ingredient in Hyderabadi biryani — The Hindu"
+    url: "https://www.thehindu.com/life-and-style/food/telangana-the-secret-ingredient-in-hyderabads-biryani/article67022913.ece"
+    year: 2023
+    language: en
+    citation_text: "Nanisetti, Serish, and Syed Mohammed. The secret ingredient in Hyderabadi biryani. The Hindu, June 30, 2023."
+    source_class: S5
+  - key: thehindu-hyderabadi-cooking-style
+    id: 55744420-f01b-507d-a041-6f73e67e5c26
+    source_type: web
+    title: "Style of cooking gives 'Hyderabadi biryani' its rich flavour — The Hindu"
+    url: "https://www.thehindu.com/news/cities/Hyderabad/style-of-cooking-gives-hyderabadi-biryani-its-rich-flavour/article3487356.ece"
+    year: 2012
+    language: en
+    citation_text: "Gopal, M. Sai. Style of cooking gives 'Hyderabadi biryani' its rich flavour. The Hindu, June 4, 2012 (updated July 11, 2016)."
+    source_class: S5
+  - key: scroll-tahiri-and-biryani
+    id: a6c440ed-289f-58d7-aa87-de4f6e720862
+    source_type: web
+    title: "It does not have any meat, but tahiri may still be the most special biryani — Scroll.in"
+    url: "https://scroll.in/article/762204/it-does-not-have-any-meat-but-tahiri-may-still-be-the-most-special-biryani"
+    language: en
+    citation_text: "Tirmizi, Bisma. It does not have any meat, but tahiri may still be the most special biryani. Scroll.in."
+    source_class: S5
+  - key: indianexpress-paradise-biryani
+    id: 66d80bc8-ed45-529c-a7d9-c688babfe32f
+    source_type: web
+    title: "Paradise Gained — The Indian Express"
+    url: "https://indianexpress.com/article/lifestyle/food-wine/paradise-gained-4819877/"
+    year: 2017
+    language: en
+    citation_text: "Ralleigh, Damini. Paradise Gained. The Indian Express, August 30, 2017."
+    source_class: S5
+
+practice_notes:
+  - key: p-biryani-kacchi-raw-meat-dum
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Kache gosht ki biryani (raw marinated meat)"
+    what_changes: "In Hyderabad's signature kacchi method, raw marinated meat and partly cooked rice are layered together and cooked in one sealed pot so meat juices infuse the grains directly."
+    source: thehindu-hyderabadi-biryani-secret
+    locator: "Kache Gosht ki Biryani: Hyderabad biryani is the only one where raw marinated meat and rice are cooked together to create the final product."
+  - key: p-biryani-pakki-pre-cooked-meat
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "Pakki biryani (separately cooked meat and rice)"
+    what_changes: "In pakki biryani, the meat and rice are cooked separately before being layered and combined."
+    source: thehindu-hyderabadi-biryani-secret
+    locator: "When the ingredients are cooked separately and mixed, it is called Pakki biryani."
+  - key: p-biryani-partial-roasting-vs-wet-styles
+    kind: preparation
+    sequence: 3
+    dimension: cooking_technique
+    label: "Partial bottom roasting versus wetter regional biryanis"
+    what_changes: "High heat at the base of the Hyderabadi vessel partially roasts the lowest layer of meat — matching the Persian root birian — whereas Lucknowi, Kolkata, Dindigul, Ambur, and Thalassery biryanis use enough water to avoid roasting."
+    source: thehindu-hyderabadi-biryani-secret
+    locator: "The Persian word Birian means fried or roasted. This one word ensures that Hyderabadi Biryani is accurately biryani as parts of the meat at the bottom of the vessel get partially roasted due to high heat. The Lucknowi, Kolkata or Dindigul or Ambur or Thalassery biryanis are cooked with enough water so that there is no roasting of meat."
+  - key: p-biryani-degh-with-charcoal-lid
+    kind: preparation
+    sequence: 1
+    dimension: vessel
+    label: "Tapering metal degh with charcoal on top"
+    what_changes: "Commercial and banquet kitchens cook in a wide-bottomed, tapering-top degh sealed with dough and topped with flaming charcoal for even heat from above and below."
+    source: thehindu-hyderabadi-biryani-secret
+    locator: "Biryani degh: Degh is an oddly shaped vessel with a wider bottom and a tapering top so that it can be sealed after the layers of rice are added. Flaming charcoal is heaped on top of the sealed vessel for even cooking."
+  - key: p-biryani-handi-earthen-pot
+    kind: preparation
+    sequence: 2
+    dimension: vessel
+    label: "Earthen handi pot"
+    what_changes: "Traditional kacchi preparations also seal raw meat, rice, spices, and a little water inside an earthen handi pot for slow steam cooking."
+    source: thehindu-hyderabadi-cooking-style
+    locator: "The authentic Hyderabadi biryani is meticulously prepared in the ‘Kutchi' (raw) biryani style, in which raw rice and raw meat are cooked together in a ‘handi' (earthen pot) with spices and a little bit of water."
+  - key: p-biryani-commercial-vs-wedding-ratio
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Commercial 80:20 versus wedding shaadi ki biryani"
+    what_changes: "Everyday restaurant biryani averages an 80:20 rice-to-meat ratio, whereas wedding biryanis raise it to 60:40 and traditional khansama shaadi ki biryani uses 1.5 kg of mutton per kilo of rice marinated four to six hours."
+    source: thehindu-hyderabadi-biryani-secret
+    locator: "Though the commercial biryanis have a rice-to-meat proportion of 80:20, most wedding biryanis tweak it to 60:40, improving the quality dramatically."
+  - key: p-biryani-zafrani-vs-double-masala
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Aromatic zafrani versus heavy double masala"
+    what_changes: "Traditional zafrani biryani relies on saffron-infused milk or ghee and subtle spice aroma rather than the heavier 'double masala' requested at some modern counters."
+    source: thehindu-hyderabadi-biryani-secret
+    locator: "Sure enough, there are diners who ask for double masala or ‘extra masala’. At Peshawar Restaurant near Lakdi ka Pul, the steward gruffly says that the outlet serves zafrani (saffron) biryani which doesn’t have extra masala."
+  - key: p-biryani-tahiri-meatless-relative
+    kind: preparation
+    sequence: 1
+    dimension: related_use
+    label: "Tahiri (meatless spiced rice relative)"
+    what_changes: "Tahiri replaces meat masala with vegetable masala and vegetable stock, finished on dum and served with mint-coriander chutney, vinegar-soaked onions, or raita."
+    source: scroll-tahiri-and-biryani
+    locator: "But some argue that biryani is the real ancestor of tahiri, since tahiri – cooked with vegetable masala – serves as an alternative to the the meat masala of biryani."
+  - key: p-biryani-pulao-stock-ancestor
+    kind: preparation
+    sequence: 2
+    dimension: related_use
+    label: "Pulao cooked in meat stock"
+    what_changes: "Unlike layered biryani, pulao cooks rice directly to doneness in seasoned meat stock, reflecting the Central Asian pilaf lineage that met Indian spices in Mughal kitchens."
+    source: scroll-tahiri-and-biryani
+    locator: "The cultural mesh of Persia, Central Asia and India gave birth to an offshoot of the pulao, the wonderful biryani. It was in the Mughal kitchens that the elegantly subtle pulao was introduced to the Indian spices, giving birth to the delightfully fiery biryani, which, in essence, evolved to vegetarian biryani in the kitchens of Uttar Pradesh."
+  - key: p-biryani-saffron-rice-presides
+    kind: sensory
+    sequence: 1
+    label: "Saffron-scented, separate grains over tender roasted meat"
+    sensory_text: "Unlike styles where heavy meat gravy dominates, Hyderabadi biryani lets fragrant saffron-infused basmati rice preside in separate, fluffy grains scented with shahjeera and stone flower over deeply marinated meat."
+    source: indianexpress-paradise-biryani
+    locator: "Unlike other variants of biryani, where the taste of the flavoured meat dominates, the famed Hyderabadi biryani allows the saffron-infused rice to preside over other ingredients."
+  - key: p-biryani-specify-cut-and-style
+    kind: at_the_table
+    sequence: 1
+    label: "Ask for preferred meat cuts and zafrani style"
+    instruction_text: "Traditional Hyderabad dining rooms let you ask for prized cuts such as nalli (marrow bone) or raan (thigh), and distinguish aromatic zafrani biryani from extra-spiced double masala."
+    source: thehindu-hyderabadi-biryani-secret
+    locator: "There are choices in meat cuts, like nalli (marrow bone) or raan (thigh), and an assortment of toppings of chilli chicken and boiled egg."
+  - key: p-biryani-pair-with-shorba-and-raita
+    kind: at_the_table
+    sequence: 2
+    label: "Eat alongside shorba, raw onions, and raita"
+    instruction_text: "Restaurants serve mutton biryani with spiced shorba, sliced onions, and cooling raita to balance the rich saffron-scented rice and meat."
+    source: indianexpress-paradise-biryani
+    locator: "Mutton Biryani served with shorba, onions and raita"
+  - key: p-biryani-take-a-parcel-home
+    kind: at_the_table
+    sequence: 3
+    label: "Pick up a takeaway parcel for travel or groups"
+    instruction_text: "Takeaway parcels are built into Hyderabad's biryani culture — from station cafes open day and night to airport counters and group buckets or handis serving ten to thirty people."
+    source: thehindu-hyderabadi-biryani-secret
+    locator: "And then, there are the jumbo variants like the one served in a three-foot diameter plate in Dinehill and those served in buckets that can suffice for 10 persons or the handi for 30 persons."
+  - key: p-biryani-what-does-dum-mean
+    kind: question
+    sequence: 1
+    label: "What does cooking on dum mean?"
+    question_text: "What does cooking on dum mean?"
+    answer_text: "Dum comes from the Persian word for breath: a thick roll of dough seals the pot lid after the rice is layered so the biryani finishes cooking slowly inside its own trapped steam."
+    source: thehindu-hyderabadi-biryani-secret
+    locator: "Dum Biryani: Hyderabad biryani is cooked on dum (Persian breath) or in its own steam. A fat roll of dough is used to seal the vessel after all the layers of rice are added so that it gets cooked in its own steam."
+  - key: p-biryani-why-no-gi-tag
+    kind: question
+    sequence: 2
+    label: "Why does Hyderabadi biryani not have a Geographical Indication tag?"
+    question_text: "Why does Hyderabadi biryani not have a Geographical Indication tag?"
+    answer_text: "Applicants abandoned the GI tag filing in 2017 after realizing the registry required disclosing exact formulas, production methods, and comparative specifications — secrets local houses declined to publish."
+    source: thehindu-hyderabadi-biryani-secret
+    locator: "The secret is big enough that the Geographical Indications (GI) tag application for Hyderabad biryani was abandoned in 2017 by the applicants after they realised they would have to share the formula and details."
+  - key: p-biryani-what-makes-good-biryani-rice
+    kind: question
+    sequence: 3
+    label: "How should properly cooked biryani rice feel?"
+    question_text: "How should properly cooked biryani rice feel?"
+    answer_text: "Traditional Persian and subcontinental cooks soaked aged rice in salted water so every grain plumped separate and fluffy, rejecting any batch that clumped or turned sticky."
+    source: scroll-tahiri-and-biryani
+    locator: "The Persian cooks let the rice sit in salted water for several hours so it would shimmer like crystals, and expected the rice to plump to perfection in the boiling stock. They rejected the quality of the rice if it clumped up or became sticky."
+  - key: p-biryani-hyderabad-unesco-and-daily-scale
+    kind: present_day
+    sequence: 1
+    label: "Hyderabad's UNESCO Gastronomy city and daily scale"
+    country: "India"
+    region: "Hyderabad (Telangana)"
+    context_kind: "local_tradition"
+    difference: "A UNESCO Creative City of Gastronomy, Hyderabad cooks and eats at least three lakh plates of biryani every day in cauldrons holding around 40 kg each, with outlets from Secunderabad station to the airport."
+    source: thehindu-hyderabadi-biryani-secret
+    locator: "Every day a minimum of three lakh dinner plates of biryani are cooked and consumed in Hyderabad in vessels that can hold about 40 kilograms of the rice-meat-spice one-dish meal."
+  - key: p-biryani-paradise-expansion-across-india
+    kind: present_day
+    sequence: 2
+    label: "Secunderabad's Paradise expanding to Delhi-NCR and beyond"
+    country: "India"
+    region: "Bengaluru, Chennai, and Gurugram"
+    context_kind: "adoption"
+    difference: "Founded in 1953 as a 100-seat Secunderabad tea-and-snacks cafe, Paradise Food Court expanded to Bengaluru (2015), Chennai (2016), and Gurugram (2017), keeping its standardized Hyderabadi biryani while adding North Indian sides like dal makhni and veg biryani for Delhi-NCR diners."
+    source: indianexpress-paradise-biryani
+    locator: "With restaurants cropping up in Bengaluru in 2015 and Chennai in 2016, this launch marks their first restaurant in North India ."
+  - key: p-biryani-shaadi-ka-table-revival
+    kind: present_day
+    sequence: 3
+    label: "Wedding-style shaadi ki biryani entering restaurants"
+    country: "India"
+    region: "Hyderabad"
+    context_kind: "documented_reception"
+    difference: "Growing curiosity over traditional wood-fired wedding biryani — made by trained khansamas with longer marination and higher meat ratios — has led Hyderabad restaurants to introduce curated 'Shaadi ka Table' and 'Valima ka Khana' menus."
+    source: thehindu-hyderabadi-biryani-secret
+    locator: "The curiosity over shaadi ki biryani and the eagerness of a large number of people to try it is reflected in an attempt to monetise it. Restaurants began offering “Shaadi ka Table” and “Valima ka Khana”, a curation of dishes that are served at Hyderabadi weddings and invariably includes biryani."
+  - key: p-biryani-ordering-in-hyderabad
+    kind: study
+    sequence: 1
+    label: "Order Hyderabadi biryani like a local"
+    sensory_text: "A freshly unsealed degh releases saffron steam and whole spices over distinct, fluffy basmati grains layered atop tender, slow-roasted marinated meat."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "Choose kacchi zafrani over extra masala"
+          text: "Ask for classic kache gosht (raw-marinated) zafrani biryani if you want the traditional balance of saffron-scented rice and subtle aromatics rather than heavy double masala."
+        - label: "Pick your preferred cut"
+          text: "Where offered, specify prized cuts like nalli (marrow bone) or raan (thigh), or share a group handi or bucket when dining with a table."
+        - label: "Pair with shorba and raita"
+          text: "Eat each spoonful alongside cooling raita, sliced raw onions, and spiced shorba so the richness stays balanced."
+        - label: "Save room for a travel parcel"
+          text: "Station cafes and airport counters pack sealed takeaway parcels day and night — a longstanding Hyderabad ritual for visitors heading home."
+    source: thehindu-hyderabadi-biryani-secret
+    locator: "Zafrani biryani: One of the links to the biryani with royalty remains is that of saffron-infused milk or ghee added to the layers of rice to bring oomph and separate the dish from plebeian food."

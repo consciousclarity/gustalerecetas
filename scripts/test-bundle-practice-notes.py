@@ -102,19 +102,34 @@ def sha256_of(path: str) -> str:
 # 2026-12-16, for the batch 2 reason.
 #
 # THE BATCH 5 bundles -- ramen-japanese, jollof-rice and
-# paella-valenciana -- are here from their pull request until their
-# live apply, for the same reason: a bundle that is BOUND but not yet
-# applied to live is not covered by the 0-delta guarantee until after
-# its first apply.
+# paella-valenciana -- were here from PR #514 until their applies on
+# 2026-12-16, for the batch 2 reason.
 #
-# The twelve already-live bundles stay out of this list and remain
-# protected by the 0-delta guarantee. These three entries leave the
-# list once applied to live.
+# THE BATCH 6 bundles -- bibimbap, tacos-al-pastor and
+# biryani-hyderabadi -- were here from PR #518 until their applies on
+# 2026-12-17, for the batch 2 reason.
+#
+# THE BATCH 7 bundles -- doro-wat, goulash-hungarian and falafel --
+# were here from PR #519 until their applies on 2026-12-17, for the
+# batch 2 reason.
+#
+# THE BATCH 8 bundles -- adobo-filipino, pierogi and doner-kebab --
+# are here from PR #522 until their live apply, for the same reason.
+#
+# THE BATCH 9 bundles -- rendang, kimchi-jjigae and poutine --
+# are here from PR #524 until their live apply, for the same reason.
+#
+# The twenty-one already-live bundles stay out of this list and remain
+# protected by the 0-delta guarantee. These entries leave the list
+# once applied to live.
 NOT_PUBLISHED_BUNDLES = frozenset(
     {
-        "ramen-japanese.depth.yaml",
-        "jollof-rice.depth.yaml",
-        "paella-valenciana.depth.yaml",
+        "adobo-filipino.depth.yaml",
+        "doner-kebab.depth.yaml",
+        "kimchi-jjigae.depth.yaml",
+        "pierogi.depth.yaml",
+        "poutine.depth.yaml",
+        "rendang.depth.yaml",
     }
 )
 

@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] ci: run the orphan-media sweeper's timer's own tests
+
+The CI step that runs the sweeper TIMER's own tests.
+
+THIS COMMIT NEEDS A HUMAN. The GitHub App has no 'workflows' scope and
+cannot push it. Apply it with:
+
+    git apply docs/ci-orphan-media-sweeper-timer-test.patch
+
+The sweeper is the only thing in the repository that can DELETE a MinIO
+object, so the unit that schedules it has to be report-only by
+construction, and that has to be checked rather than assumed. The suite
+proves, against the files as they ship:
+
+  * the service's ExecStart never carries --delete;
+  * the timer is weekly and re-arms after each run;
+  * the installer installs both units root-owned and asserts it, and
+    refuses to overwrite a unit it did not write;
+  * the installer refuses to install a unit that passes --delete.
+
+The suite reads the unit, the timer and the installer as text and runs
+the installer's own checks inside a rehearsal directory. It touches no
+systemd, no live database, no live bucket and no container.
+
+The sweeper's own tests are wired separately, by the companion patch
+that came with the sweeper's hardening; this patch only adds the
+timer's.
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 2ea2a04..c37c42a 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -1027,6 +1027,20 @@ jobs:
+       - name: The rebuild timer's fail-closed guards
+         run: bash scripts/hermes/test-rebuild-fail-closed.sh
+ 
++      # The orphan-media sweeper's timer is weekly and report-only.
++      #
++      # The sweeper is the only thing that can delete a MinIO object, so
++      # the unit that schedules it must be report-only BY CONSTRUCTION:
++      # the shipped unit never passes --delete, the timer runs it weekly,
++      # and the installer refuses to install a unit that does. This step
++      # proves each of those against the files as they ship.
++      #
++      # The suite reads the unit, the timer and the installer as text and
++      # runs the installer's own checks inside a rehearsal directory. It
++      # touches no systemd, no live database and no live bucket.
++      - name: The orphan-media sweeper's timer is weekly and report-only
++        run: python3 scripts/hermes/test-orphan-media-sweeper-timer.py
++
+       # The web build's image tags.
+       #
+       # Only the deploy (on main, after merge) used to run

@@ -1,0 +1,218 @@
+# ── adobo-filipino ───────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle for Filipino adobo: adobong puti vs.
+# soy-braised and coconut-milk (sa gata) regional styles, traditional
+# preservation techniques (luñis confit and vinegar braising), seafood
+# and vegetable applications, how to serve and travel with it, what to
+# ask, where adobo sits in Filipino identity today, and one operable
+# study.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/adobo-filipino-captures/ and verified
+# byte-exact against those captures.
+#
+# Every source declared below is cited by at least one note, and every
+# capture file matches a declared source one to one.
+
+format_version: 1
+bundle_key: adobo-filipino.depth
+dish:
+  slug: adobo-filipino
+  name: Filipino adobo
+
+sources:
+  - key: philstar-adobo-google-doodle
+    id: 76047f8f-b70e-5a4b-bf36-9a2501e68271
+    source_type: web
+    title: "Adobo becomes first Filipino food featured in Google Doodle — Philstar.com"
+    url: "https://www.philstar.com/lifestyle/food-and-leisure/2023/03/15/2251862/adobo-becomes-first-filipino-food-featured-google-doodle"
+    year: 2023
+    language: en
+    citation_text: "Severo, Jan Milo. Adobo becomes first Filipino food featured in Google Doodle. Philstar.com, March 15, 2023."
+    source_class: S5
+  - key: philstar-filipino-adobo
+    id: 42dd3b7d-e17c-5846-a887-c9c780f75692
+    source_type: web
+    title: "The Filipino adobo — The Philippine Star"
+    url: "https://www.philstar.com/opinion/2026/05/02/2524993/filipino-adobo"
+    year: 2026
+    language: en
+    citation_text: "Juan, Chit U. The Filipino adobo. The Philippine Star, May 2, 2026."
+    source_class: S5
+  - key: inquirer-rethinking-adobo
+    id: cf421a2d-f2d8-5474-aa60-5c59e2a3d487
+    source_type: web
+    title: "National dish? Rethinking adobo — Philippine Daily Inquirer"
+    url: "https://business.inquirer.net/389466/national-dish-rethinking-adobo"
+    year: 2023
+    language: en
+    citation_text: "Salcedo, Margaux. National dish? Rethinking adobo. Philippine Daily Inquirer, March 5, 2023."
+    source_class: S5
+  - key: philstar-adobo-teriyaki
+    id: 05ee07bf-7b43-5fae-8222-b200c7b259df
+    source_type: web
+    title: "Adobo meets Teriyaki in one chicken dish — Philstar.com"
+    url: "https://www.philstar.com/lifestyle/food-and-leisure/2026/06/07/2533472/adobo-meets-teriyaki-one-chicken-dish"
+    year: 2026
+    language: en
+    citation_text: "Dy-Zulueta, Dolly. Adobo meets Teriyaki in one chicken dish. Philstar.com, June 7, 2026."
+    source_class: S5
+
+practice_notes:
+  - key: p-adobo-visayas-adobong-puti
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Visayas adobong puti (white adobo)"
+    what_changes: "Considered by many to reflect the older indigenous style, Visayan adobong puti braises meat exclusively in vinegar without any soy sauce."
+    source: philstar-adobo-google-doodle
+    locator: "Locals in Visayas enjoy adobong puti (White Adobo), considered by some to be the original indigenous style, which exclusively uses vinegar without any soy sauce."
+  - key: p-adobo-southern-luzon-sa-gata
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Southern Luzon adobo sa gata (coconut milk)"
+    what_changes: "Where coconut milk is a staple in Southern Luzon, cooks enrich the vinegar braise with coconut milk for a creamier sauce, as in Adobong Manok sa Gata."
+    source: philstar-adobo-google-doodle
+    locator: "In places like Southern Luzon, where coconut milk is a food staple, creamier adobo recipes like Adobong Manok sa Gata (chicken adobo with coconut milk) are extremely popular."
+  - key: p-adobo-kapampangan-and-dilaw-styles
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Kapampangan adobong kamaru and turmeric adobo (sa dilaw)"
+    what_changes: "Pampanga cooks apply the vinegar adobo method to local rice-field mole crickets (adobong kamaru) and pre-Hispanic turmeric-tinted catfish cooked in vinegar without soy sauce (adobong hito sa dilaw)."
+    source: inquirer-rethinking-adobo
+    locator: "The first item on the menu was adobong kamaru, a Kapampangan (from the province of Pampanga) delicacy made of mole crickets commonly found on rice lands that are soaked in water or vinegar, then cooked adobo-style."
+  - key: p-adobo-browned-and-braised-method
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Browning then braising in garlic, vinegar, and soy sauce"
+    what_changes: "The everyday adobo method browns meat, seafood, innards, or vegetables in oil before simmering them in garlic, vinegar, and soy sauce — and some families fry the pieces a second time."
+    source: philstar-adobo-teriyaki
+    locator: "Basically, the chicken, pork, fish, seafood or vegetables are first browned in oil and then cooked in garlic, vinegar and soy sauce."
+  - key: p-adobo-batanes-lunis-confit
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "Batanes luñis (pork preserved in lard)"
+    what_changes: "In Batanes, cooks historically preserved adobo or fried pork pieces submerged in rendered lard — a local confit technique known as luñis."
+    source: philstar-filipino-adobo
+    locator: "Our forefathers in Batanes would soak and keep adobo or fried meat pieces in lard, called luñis, just like a confit."
+  - key: p-adobo-seafood-and-vegetables
+    kind: preparation
+    sequence: 1
+    dimension: related_use
+    label: "Seafood and vegetable adobo (squid, kangkong, sitaw)"
+    what_changes: "Because adobo is a cooking technique rather than a single meat recipe, cooks substitute squid, shrimp, water spinach (kangkong), string beans (sitaw), or bamboo shoots (labong) into the same vinegar-garlic braise."
+    source: philstar-adobo-google-doodle
+    locator: "Others substitute meat with seafood like squid, or locally available vegetables like kangkong (water spinach) or sitaw (string beans)."
+  - key: p-adobo-modern-teriyaki-convergence
+    kind: preparation
+    sequence: 2
+    dimension: related_use
+    label: "Adobo-teriyaki glazed convergence"
+    what_changes: "Modern Filipino cooks pair adobo's vinegar-soy-garlic technique with Japanese teriyaki glazing, reducing the drippings and marinade into a syrupy glaze over crisp-skinned chicken."
+    source: philstar-adobo-teriyaki
+    locator: "Now, Adobo and Teriyaki come together in a dish called U.S. Chicken Adobo Teriyaki Style, which is featured in culinary expert Nancy Reyes-Lumen’s newest cookbook, \"The U.S. Poultry Adobo Collection,\" which she put together for the USA Poultry & Egg Export Council."
+  - key: p-adobo-sweet-sour-salty-aroma
+    kind: sensory
+    sequence: 1
+    label: "Bright vinegar tang balanced by savory soy, garlic, and bay"
+    sensory_text: "Filipino adobo hits with a bright, savory-sour aroma of garlic, bay leaves, black pepper, vinegar, and soy sauce, tasting rounder — sweeter, sourer, and saltier — than other braised meats, and deepening in flavor after resting."
+    source: philstar-adobo-google-doodle
+    locator: "Common ingredients include vinegar, soy sauce, garlic, bay leaves, and black pepper. The local flavors make Filipino adobo much sweeter, sourer, and saltier in taste compared to other versions."
+  - key: p-adobo-eat-with-rice-or-pandesal
+    kind: at_the_table
+    sequence: 1
+    label: "Pair with steamed rice or morning pandesal"
+    instruction_text: "Serve adobo over hot steamed rice, tuck it into warm pandesal rolls, or eat it straight on its own."
+    source: philstar-adobo-google-doodle
+    locator: "Whether it's eaten with rice, pandesal or just on its own, there is nothing like our very own Adobo,"
+  - key: p-adobo-pack-in-banana-leaves
+    kind: at_the_table
+    sequence: 2
+    label: "Eat cold over hot rice or wrapped in banana leaves for travel"
+    instruction_text: "Unlike brothy soups such as sinigang, adobo travels cleanly: eat it cold over hot steamed rice, or pack it atop cold rice wrapped in banana leaves."
+    source: philstar-filipino-adobo
+    locator: "It can be eaten anywhere, and it travels well (unlike sinigang soup, for example). You can have adobo cold over steamed hot rice, you can eat it topped on cold rice and wrapped in the natural preservative, banana leaves."
+  - key: p-adobo-enjoy-as-pulutan
+    kind: at_the_table
+    sequence: 3
+    label: "Serve dry or bite-sized adobo as pulutan (bar chow)"
+    instruction_text: "Regional variations such as adobong hipon (shrimp), frog's legs, and bamboo shoots are commonly served as pulutan — savory small plates paired with drinks."
+    source: inquirer-rethinking-adobo
+    locator: "This was followed by three more starters that are usually enjoyed as pulutan or bar chow: adobong hipon, adobong tugak and adobong lubung."
+  - key: p-adobo-is-there-one-standard-recipe
+    kind: question
+    sequence: 1
+    label: "Is there one official standardized Filipino adobo recipe?"
+    question_text: "Is there one official standardized Filipino adobo recipe?"
+    answer_text: "No: Filipino culinary authorities emphasize that every region, town, and family has its own adobo, shaped by their chosen vinegar (palm, coconut, or rice), soy sauce brand, cuts of meat, and optional spices."
+    source: philstar-filipino-adobo
+    locator: "What made lola’s adobo different from other households was what soy sauce she put (a favorite brand), the vinegar she used (palm, coconut, rice or some other vinegar) and of course, the meat cuts chosen for this popular all-around viand."
+  - key: p-adobo-why-does-it-keep-so-well
+    kind: question
+    sequence: 2
+    label: "Why does adobo keep well and taste better the next day?"
+    question_text: "Why does adobo keep well and taste better the next day?"
+    answer_text: "Braising meat in vinegar and soy sauce acts as a natural preservative, so adobo lasts well when stored properly and its flavor actually deepens over time."
+    source: philstar-adobo-teriyaki
+    locator: "Not just versatile, as it makes use of different kinds of protein, even innards, Adobo also lasts long when stored properly and the taste gets better with time."
+  - key: p-adobo-is-it-a-dish-or-a-method
+    kind: question
+    sequence: 3
+    label: "Is adobo a single recipe or a cooking method?"
+    question_text: "Is adobo a single recipe or a cooking method?"
+    answer_text: "It is fundamentally a cooking method — marinating and braising almost any protein or vegetable in vinegar and aromatics — which is why chefs can build an entire multi-course menu from 17 distinct adobo variations."
+    source: inquirer-rethinking-adobo
+    locator: "The very inspired chef created eight courses of adobo dishes, presenting 17 varieties of adobo!"
+  - key: p-adobo-oed-and-google-doodle
+    kind: present_day
+    sequence: 1
+    label: "Global recognition from the Oxford English Dictionary to Google Doodle"
+    country: "Philippines"
+    region: "Manila & Global Diaspora"
+    context_kind: "documented_reception"
+    difference: "Added to the Oxford English Dictionary in December 2006 (published in the 2007 update) and celebrated on March 15, 2023 as the first Filipino dish featured in an animated Google Doodle, adobo appears everywhere from Manila five-star dining rooms to diaspora home kitchens."
+    source: philstar-adobo-google-doodle
+    locator: "The word “adobo” was first added to the Oxford English Dictionary (OED) in December 2006 and was included on the word list of the next OED quarterly update, released on this day in 2007."
+  - key: p-adobo-bale-dutung-tasting-menu
+    kind: present_day
+    sequence: 2
+    label: "Pampanga fine-dining tasting menus built entirely around adobo"
+    country: "Philippines"
+    region: "Pampanga"
+    context_kind: "local_tradition"
+    difference: "At Bale Dutung in Pampanga, chef and author Claude Tayag serves an eight-course tasting menu showcasing 17 regional and heirloom adobos — from pre-Hispanic vinegar catfish to four-way duck adobo confit."
+    source: inquirer-rethinking-adobo
+    locator: "After sharing these Spanish-inspired delicacies, he went further back to pre-Hispanic adobos: pinamalhan nga salay guinto or pampano; lagat itu or what he described as adobong hito (catfish) sa dilaw (cooked in vinegar, without soysauce) and paksing pata (pork hock cooked in vinegar and soy sauce)."
+  - key: p-adobo-diaspora-call-sign
+    kind: present_day
+    sequence: 3
+    label: "A shared call sign across Filipino households worldwide"
+    country: "Philippines"
+    region: "Nationwide & Diaspora"
+    context_kind: "adoption"
+    difference: "Food writers describe adobo as a cultural 'call sign' that unites Filipinos across economic boundaries and travels across the world without losing its adaptable home-cooked identity."
+    source: philstar-filipino-adobo
+    locator: "Nancy Reyes-Lumen calls adobo a “call sign” – she having suddenly shouted “adobo” while waiting at an airport in the US and many people looked and asked her why she said the magic word."
+  - key: p-adobo-choosing-your-regional-style
+    kind: study
+    sequence: 1
+    label: "Pick the right adobo style for your meal"
+    sensory_text: "From sharp soy-free white adobo to creamy coconut-milk braises and travel-ready dry cuts, knowing the regional style tells you what will land in your bowl."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "Decide between dark, white, or coconut"
+          text: "Choose classic soy-and-vinegar adobo for deep savory-tangy sauce, Visayan adobong puti for clean vinegar sharpness without soy, or Southern Luzon adobo sa gata for a creamy coconut-milk finish."
+        - label: "Look beyond chicken and pork"
+          text: "Check menus for squid, shrimp, water spinach (kangkong), or string beans (sitaw) braised in the same garlic-vinegar base."
+        - label: "Match with rice or pandesal"
+          text: "Spoon the concentrated braising sauce over hot steamed rice, or pair leftover adobo with warm morning pandesal."
+        - label: "Let leftovers rest overnight"
+          text: "Adobo keeps cleanly without losing character; the vinegar-soy braise deepens in flavor by the next day."
+    source: philstar-adobo-google-doodle
+    locator: "There are many different kinds of Adobo, but they all share the same basic elements: marinated meat or vegetables braised into a stew."

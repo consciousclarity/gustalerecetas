@@ -1,0 +1,29 @@
+---
+import "../../styles/dish-page.css";
+
+/**
+ * Section — the shell every dish-page section uses (docs/design/COMPONENTS.md,
+ * DISH-PAGE.md §3 and §5).
+ *
+ * Fixed order, variable depth: a section never disappears. `density` comes from
+ * `sectionDensity()`; "empty" switches to the compact form (H2 in a narrow column,
+ * the empty line beside it, no kicker, no lede). The H2 carries the `id`, so the
+ * rail and deep links land on the heading, and gets the hand-inked rule (InkRule).
+ */
+export type Density = "empty" | "sparse" | "rich";
+interface Props {
+  id: string;
+  title: string;
+  kicker?: string;
+  lede?: string;
+  density?: Density;
+}
+const { id, title, kicker, lede, density = "rich" } = Astro.props;
+const empty = density === "empty";
+---
+<section class:list={["dp-section", `dp-section--${density}`]} aria-labelledby={id}>
+  {!empty && kicker && <p class="dp-kicker">{kicker}</p>}
+  <h2 id={id} class="dp-section__title dp-ink-rule">{title}</h2>
+  {!empty && lede && <p class="dp-lede">{lede}</p>}
+  <div class="dp-section__body"><slot /></div>
+</section>
