@@ -110,6 +110,11 @@ def sha256_of(path: str) -> str:
 # 2026-12-17, for the batch 2 reason.
 #
 # THE BATCH 7 bundles -- doro-wat, goulash-hungarian and falafel --
+# are here from PR #519 until their live apply, for the same reason.
+#
+# THE BATCH 8 bundles -- adobo-filipino, pierogi and doner-kebab --
+# are here from their pull request until their live apply, for the
+# same reason.
 # were here from PR #519 until their applies on 2026-12-17, for the
 # batch 2 reason.
 #
@@ -127,6 +132,15 @@ def sha256_of(path: str) -> str:
 # belongs here, and the day it is applied it leaves.
 NOT_PUBLISHED_BUNDLES = frozenset(
     {
+        "bibimbap.depth.yaml",
+        "tacos-al-pastor.depth.yaml",
+        "biryani-hyderabadi.depth.yaml",
+        "doro-wat.depth.yaml",
+        "goulash-hungarian.depth.yaml",
+        "falafel.depth.yaml",
+        "adobo-filipino.depth.yaml",
+        "pierogi.depth.yaml",
+        "doner-kebab.depth.yaml",
     }
 )
 
