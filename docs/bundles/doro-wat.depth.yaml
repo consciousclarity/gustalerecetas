@@ -1,0 +1,216 @@
+# ── doro-wat ─────────────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle for Ethiopian doro wat: how onions are
+# sweated dry before spiced butter and berbere enter the pot, how a whole
+# chicken is divided into twelve named pieces, how teff and sorghum injera
+# frame the stew, how diners share from a communal platter with gursha,
+# what to ask, where doro wat sits today, and one operable study.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/doro-wat-captures/ and verified byte-exact
+# against those captures.
+#
+# Every source declared below is cited by at least one note, and every
+# capture file matches a declared source one to one.
+
+format_version: 1
+bundle_key: doro-wat.depth
+dish:
+  slug: doro-wat
+  name: Doro wat
+
+sources:
+  - key: pmc-ethiopia-meat-culture
+    id: 3a973ce7-a608-5e45-97cb-4eedae4e7bec
+    source_type: journal
+    title: "Meat Consumption Culture in Ethiopia — Korean Journal for Food Science of Animal Resources"
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4597829/"
+    year: 2014
+    language: en
+    citation_text: "Seleshe, Semeneh, Cheorun Jo, and Mooha Lee. Meat Consumption Culture in Ethiopia. Korean Journal for Food Science of Animal Resources 34(1): 7–13, 2014."
+    source_class: S2
+  - key: pmc-teff-injera-review
+    id: 2f109e62-4d32-5eb7-8526-1a156de927b7
+    source_type: journal
+    title: "Nutritional Values of Teff (Eragrostis tef) in Diabetic Patients: Narrative Review"
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9416382/"
+    year: 2022
+    language: en
+    citation_text: "Habte, Mezgebu Legesse, et al. Nutritional Values of Teff (Eragrostis tef) in Diabetic Patients: Narrative Review. Diabetes, Metabolic Syndrome and Obesity 15: 2599–2606, 2022."
+    source_class: S2
+  - key: lakhomi-doro-wet-symbolism
+    id: 3f99686e-3e1d-5d87-a60e-3f81b08420b8
+    source_type: journal
+    title: "The Hidden Symbolism of Doro Wet: Cultural, Spiritual, and Historical Significance in Ethiopian Christian Tradition — Lakhomi Journal"
+    url: "https://www.biarjournal.com/index.php/lakhomi/article/view/1486"
+    year: 2026
+    language: en
+    citation_text: "Goshu, Belay Sitotaw, and Muhammad Ridwan. The Hidden Symbolism of Doro Wet: Cultural, Spiritual, and Historical Significance in Ethiopian Christian Tradition. Lakhomi Journal 7(1): 14–34, 2026."
+    source_class: S2
+  - key: eatshistory-doro-wat-injera
+    id: 0585c5b9-b932-5221-a5c6-449d047bfaaa
+    source_type: web
+    title: "Doro Wat and Injera: Ethiopia's Royal Dish Through the Ages — Eats History"
+    url: "https://eatshistory.com/doro-wat-and-injera-ethiopias-royal-dish-through-the-ages/"
+    language: en
+    citation_text: "Doro Wat and Injera: Ethiopia's Royal Dish Through the Ages. Eats History."
+    source_class: S5
+
+practice_notes:
+  - key: p-dorowat-dry-sweated-onions
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Dry-sweating the onions before fat enters"
+    what_changes: "Finely chopped red onions are cooked slowly in a dry heavy-bottomed pot over very low heat for up to 45 minutes without oil until deeply golden and soft, building the caramelized base before niter kibbeh and berbere are added."
+    source: eatshistory-doro-wat-injera
+    locator: "Sweat the Onions: In a dry heavy-bottomed pot, cook the chopped onions over very low heat, stirring constantly, until deeply golden and soft. This slow process can take up to 45 minutes but is essential for a deep, caramelized flavor."
+  - key: p-dorowat-twelve-piece-butchery
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "Traditional twelve-piece chicken butchery"
+    what_changes: "Instead of using pre-cut grocery portions, Ethiopian cooks traditionally buy a whole live chicken and divide it into twelve mirrored pieces with every vein removed, each cut carrying its own name such as feresenga."
+    source: pmc-ethiopia-meat-culture
+    locator: "The women then cut the chicken into 12 pieces. This is done very precisely so that each wing, leg, chest, thigh, back and breast mirror each other and all veins are done away with."
+  - key: p-dorowat-niter-kibbeh-and-berbere-blooming
+    kind: preparation
+    sequence: 3
+    dimension: cooking_technique
+    label: "Blooming berbere in spiced clarified butter"
+    what_changes: "Adding niter kibbeh (spiced clarified butter), crushed garlic, ginger, and berbere directly into the caramelized onions coats the base in aromatic fat and toasts the spice blend before the chicken and simmering liquid go in."
+    source: eatshistory-doro-wat-injera
+    locator: "Spice It Up: Add niter kibbeh to the onions, followed by the crushed garlic, ginger, and berbere spice. Stir thoroughly to coat the onions in the aromatic fat and toast the spices."
+  - key: p-dorowat-teff-injera-base
+    kind: preparation
+    sequence: 1
+    dimension: component_dish
+    label: "Fermented teff injera (urban standard)"
+    what_changes: "In Ethiopian cities and restaurants, doro wat is served over spongy, sour fermented flatbread made primarily from whole-grain teff (white, brown, or mixed varieties), which is naturally gluten-free and used to scoop the stew."
+    source: pmc-teff-injera-review
+    locator: "Injera is the most common food item in Ethiopia, and it is mainly made up of teff, especially in the urban area."
+  - key: p-dorowat-mixed-grain-and-sorghum-injera
+    kind: preparation
+    sequence: 2
+    dimension: component_dish
+    label: "Sorghum and blended-grain injera"
+    what_changes: "Outside urban teff-only kitchens, cooks pragmatically blend teff with barley, wheat, or maize—or use sorghum injera and added local spices in eastern Ethiopia—without altering the stew's core ceremonial role."
+    source: lakhomi-doro-wet-symbolism
+    locator: "Eastern Ethiopia shows no substantive variation in core symbolism; minor adaptations (sorghum injera , added spices) are pragmatic."
+  - key: p-dorowat-feast-stew-vs-fasting-pulse-stews
+    kind: preparation
+    sequence: 1
+    dimension: related_use
+    label: "Feast-day doro wat vs. fasting pulse stews"
+    what_changes: "Orthodox fasting days forbid meat, eggs, and butter for roughly 250 days a year—shifting daily tables to lentil, chickpea, and vegetable stews—so rich doro wat is reserved to break fasts on major holidays."
+    source: pmc-ethiopia-meat-culture
+    locator: "As a common dish of fasting days, peoples consume fish and vegetarian meals by making the stews from pulses, lentils, peas, field peas, chick peas, peanuts and varieties of vegetables ( Teklehaimanot, 2005 )."
+  - key: p-dorowat-companion-stews-on-injera
+    kind: preparation
+    sequence: 2
+    dimension: related_use
+    label: "Other stews sharing the injera platter"
+    what_changes: "Teff injera serves as the shared edible platter not only for doro wat but also for siga wat (beef stew), misir wat (lentil stew), shiro, tibs, kitfo, and beyaynetu."
+    source: pmc-teff-injera-review
+    locator: "In Ethiopia, different stews or sauces like Doro wat, tibs, Shiro, beyaynetu, siga wat, kitfo, misir wat, and different dairy products are being consumed with teff injera."
+  - key: p-dorowat-sensory-portrait
+    kind: sensory
+    sequence: 1
+    label: "Fiery berbere, spiced butter, and sour spongy injera"
+    sensory_text: "Slow-caramelized onions, niter kibbeh, and toasted berbere yield a thick, deep-red chicken stew with smoky heat, mellowed by whole boiled eggs and scooped up with tangy, spongy teff injera."
+    source: eatshistory-doro-wat-injera
+    locator: "Cook until the chicken is tender and the sauce is thick and deeply red—about 45 minutes to an hour. Add boiled eggs during the last 10 minutes, allowing them to soak up the spicy sauce."
+  - key: p-dorowat-eat-with-injera
+    kind: at_the_table
+    sequence: 1
+    label: "Tear injera to scoop the stew"
+    instruction_text: "Gather around the shared platter and tear off small pieces of spongy injera to scoop up tender chicken, boiled egg, and berbere-rich sauce instead of using cutlery."
+    source: eatshistory-doro-wat-injera
+    locator: "In Ethiopia, meals are often communal experiences, with friends and family gathering around a shared platter, using injera to scoop up mouthfuls of flavorful wat (stew)."
+  - key: p-dorowat-share-gursha
+    kind: at_the_table
+    sequence: 2
+    label: "Exchange gursha at the communal table"
+    instruction_text: "Communal bonding around doro wat includes gursha—the gesture of folding a bite of stew-soaked injera and feeding it directly to a dining companion as a sign of affection and respect."
+    source: lakhomi-doro-wet-symbolism
+    locator: "The dish fosters communal bonding through gursha (98.4%) and devotional preparation (91.6%)."
+  - key: p-dorowat-expect-whole-boiled-eggs
+    kind: at_the_table
+    sequence: 3
+    label: "Look for a whole boiled egg in each portion"
+    instruction_text: "Expect a whole peeled hard-boiled egg simmered in the spicy red sauce alongside the chicken—traditionally served to each guest to symbolize blessings, abundance, and renewal."
+    source: eatshistory-doro-wat-injera
+    locator: "Adding a boiled egg to each guest’s portion, an Ethiopian tradition, symbolizes blessings, abundance, and new life, tying the dish to religious and cultural renewal."
+  - key: p-dorowat-why-twelve-pieces
+    kind: question
+    sequence: 1
+    label: "Why is the chicken traditionally cut into twelve pieces?"
+    question_text: "Why is the chicken traditionally cut into twelve pieces?"
+    answer_text: "In Ethiopian Orthodox Christian tradition, cutting the chicken into twelve symmetrical named pieces—including prized cuts like feresenga—symbolizes the twelve apostles or twelve tribes of Israel and marks culinary mastery."
+    source: lakhomi-doro-wet-symbolism
+    locator: "Findings confirm that the twelve chicken pieces symbolise the apostles or tribes of Israel (94.8%), eggs represent resurrection (100%), berbere signifies spiritual zeal (91.2%), and injera embodies the Bread of Life (100%)."
+  - key: p-dorowat-why-village-chickens
+    kind: question
+    sequence: 2
+    label: "Why do Ethiopian cooks prefer local village chickens?"
+    question_text: "Why do Ethiopian cooks prefer local village chickens?"
+    answer_text: "Local chickens from village producers are prized for deeper flavor and firmer texture suited to long simmering in doro wat, and their eggs are favored for their deep yellow yolks."
+    source: pmc-ethiopia-meat-culture
+    locator: "Commonly, people in Ethiopia select the types of chicken for consumption; most consumers prefer to buy local chickens from village producers, since local chickens are considered to be tasty and better suited for preparation of the traditional chicken sauce ( Doro Wat ). Eggs from local chicken are often favored because of their deep yellow colored yolks."
+  - key: p-dorowat-when-is-it-served
+    kind: question
+    sequence: 3
+    label: "Is doro wat an everyday dish or a holiday feast?"
+    question_text: "Is doro wat an everyday dish or a holiday feast?"
+    answer_text: "Because traditional preparation takes hours of slow onion caramelization and spice layering—and Orthodox fasts restrict meat and dairy for much of the year—doro wat is reserved for major holidays like Genna (Christmas), Fasika (Easter), and honoring guests."
+    source: eatshistory-doro-wat-injera
+    locator: "In Ethiopian Orthodox Christian households, Doro Wat often takes center stage during holidays such as Genna (Ethiopian Christmas) and Fasika (Easter) . The dish’s richness—laden with niter kibbeh (spiced butter) and the fiery kick of berbere—makes it a fitting offering for breaking long religious fasts."
+  - key: p-dorowat-holiday-plumage-tradition
+    kind: present_day
+    sequence: 1
+    label: "Holiday-matched indigenous chickens across Ethiopia"
+    country: "Ethiopia"
+    region: "Highlands and nationwide"
+    context_kind: "local_tradition"
+    difference: "Many Ethiopian households still match the plumage color of indigenous double-comb chickens to the holiday—favoring white (netch) birds for New Year and Meskel, and red (key) birds for Fasika (Easter)."
+    source: pmc-ethiopia-meat-culture
+    locator: "For instance, for Ethiopian Zemen melewecha (New Year) and for the Orthodox Christians’ Meskel (Finding of the True Cross) holidays, chicken with white ( Netch ) plumage color and double comb type of indigenous chicken are favored, whereas for Ethiopian Christians’ Fasika (Easter) holiday, chicken with red ( Key ) plumage color and double comb types are favored."
+  - key: p-dorowat-generational-shift-urban-ethiopia
+    kind: present_day
+    sequence: 2
+    label: "Generational shift across Ethiopian cities"
+    country: "Ethiopia"
+    region: "Addis Ababa, Dire Dawa, Adama, Bahir Dar, Debre Berhan"
+    context_kind: "documented_reception"
+    difference: "While urban young adults continue to practice doro wat feast rituals, ethnographic interviews across five Ethiopian cities show those aged 20–30 retain ancestral narratives at less than half the rate of adults over 45."
+    source: lakhomi-doro-wet-symbolism
+    locator: "However, significant generational erosion emerged: participants aged 20–30 retain ancestral narratives at half the rate of those over 45 (41% vs. 98%)."
+  - key: p-dorowat-global-diaspora-tables
+    kind: present_day
+    sequence: 3
+    label: "Ethiopian diaspora restaurants worldwide"
+    country: "Global diaspora"
+    region: "International food festivals and diaspora cities"
+    context_kind: "adoption"
+    difference: "Doro wat has become the flagship celebratory dish of Ethiopian restaurants across the global diaspora, introducing international diners to berbere, niter kibbeh, and communal teff injera dining."
+    source: eatshistory-doro-wat-injera
+    locator: "Globally, Doro Wat has found new admirers, appearing in international food festivals and Ethiopian restaurants across the diaspora."
+  - key: p-dorowat-ordering-and-eating-guide
+    kind: study
+    sequence: 1
+    label: "How to navigate a doro wat platter"
+    sensory_text: "A doro wat feast brings together slow-simmered spicy chicken, sauce-soaked boiled eggs, and tangy fermented teff injera on one shared platter."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "Check the injera grain"
+          text: "Ask whether the injera is 100% fermented teff (naturally gluten-free, traditional in Ethiopian hotels and restaurants) or blended with wheat, barley, or sorghum."
+        - label: "Gauge the berbere heat"
+          text: "Doro wat is naturally fiery from berbere; ask the kitchen how intensely spiced their house blend is if you prefer milder heat."
+        - label: "Scoop with torn injera"
+          text: "Tear off small pieces of injera to pinch up chicken, egg, and thick red sauce rather than asking for a fork."
+        - label: "Share the platter and boiled eggs"
+          text: "Eat communally from the center and savor the whole boiled egg simmered in the stew alongside the chicken."
+    source: pmc-teff-injera-review
+    locator: "Almost all hotels and restaurants in Ethiopia use teff injera for scooping stews, meat, vegetable, etc. 5"

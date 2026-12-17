@@ -1,0 +1,225 @@
+# ── goulash-hungarian ────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle for Hungarian goulash (gulyás): why true
+# Hungarian gulyás is a clear paprika-red soup rather than a flour-thickened
+# stew, how bogrács cauldron cooking differs from stovetop pots, how
+# gulyásleves compares with pörkölt and American macaroni goulash, how to
+# eat it at the table, what to ask, where it sits today, and one operable
+# study.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/goulash-hungarian-captures/ and verified
+# byte-exact against those captures.
+#
+# Every source declared below is cited by at least one note, and every
+# capture file matches a declared source one to one.
+
+format_version: 1
+bundle_key: goulash-hungarian.depth
+dish:
+  slug: goulash-hungarian
+  name: Goulash
+
+sources:
+  - key: hungarikum-goulash-soup
+    id: d8821955-a2cb-53fd-ba0c-914162f7093b
+    source_type: government
+    title: "Hungarian Goulash Soup — Collection of Hungarikums"
+    url: "https://www.hungarikum.hu/en/content/hungarian-goulash-soup"
+    year: 2017
+    language: en
+    citation_text: "Hungarian goulash soup. Collection of Hungarikums — Collection of Hungarian Values, 2017."
+    source_class: S3
+  - key: historytoday-goulash
+    id: bc27d212-6efc-5a15-bf82-70cef27861bb
+    source_type: journal
+    title: "Goulash — Historian's Cookbook, History Today"
+    url: "https://www.historytoday.com/archive/historians-cookbook/goulash"
+    year: 2019
+    language: en
+    citation_text: "Lee, Alexander. Goulash. History Today 69(2), February 2019."
+    source_class: S4
+  - key: natgeo-deconstructing-goulash
+    id: d23c4485-ade3-57e6-baa9-d2d9ab4224ef
+    source_type: web
+    title: "Hungary: Deconstructing goulash — National Geographic Traveller (UK)"
+    url: "https://www.nationalgeographic.com/travel/article/hungary-deconstructing-goulash"
+    year: 2023
+    language: en
+    citation_text: "Raffael, Michael. Hungary: Deconstructing goulash. National Geographic Traveller (UK), May 2023."
+    source_class: S5
+  - key: tastehungary-gulyas-guide
+    id: 70d0be38-e355-54d7-9d9d-0c5aab44d68f
+    source_type: web
+    title: "Gulyás: The Ultimate Hungarian Soup — Taste Hungary"
+    url: "https://tastehungary.com/journal/hungarian-gulyas-goulash-recipe/"
+    language: en
+    citation_text: "Bánfalvi, Carolyn. Gulyás: The Ultimate Hungarian Soup. Taste Hungary."
+    source_class: S5
+
+practice_notes:
+  - key: p-goulash-gulyasleves-soup-vs-porkolt-stew
+    kind: preparation
+    sequence: 1
+    dimension: related_use
+    label: "Gulyásleves (soup) vs. pörkölt (thick stew)"
+    what_changes: "Authentic Hungarian gulyás is a hearty, unthickened broth soup with cubed potatoes and pinched pasta; omitting the added broth and potatoes produces pörkölt, the thicker meat stew that outsiders often mistake for goulash."
+    source: tastehungary-gulyas-guide
+    locator: "(If you were to continue cooking the meat without adding water or potatoes, the result would be pörkölt , a stew that is more like what non-Hungarians think of as goulash.)"
+  - key: p-goulash-birkagulyas-mutton-variant
+    kind: preparation
+    sequence: 2
+    dimension: related_use
+    label: "Birkagulyás (mutton goulash)"
+    what_changes: "While Hungarian gulyás is customarily built on beef—ideally gelatinous cuts like shin or beef cheeks—substituting mutton produces the distinct traditional variant known as birkagulyás."
+    source: tastehungary-gulyas-guide
+    locator: "Gulyás is customarily made with beef, but it can be made with mutton (in which case it is birkagulyás)."
+  - key: p-goulash-bogracs-open-fire-cauldron
+    kind: preparation
+    sequence: 1
+    dimension: vessel
+    label: "Bogrács cauldron over open fire"
+    what_changes: "Cooking gulyás outdoors in a bogrács (cast-iron cauldron) suspended over an open fire—continuing the tradition of Alföld herdsmen—infuses the broth with a distinct smoky flavor."
+    source: tastehungary-gulyas-guide
+    locator: "When the weather is warm, many people—including my husband, the dedicated gulyás maker in our household—cook it over an open fire in a bogrács (cauldron), which gives it a nice smoky flavor."
+  - key: p-goulash-stovetop-pot-and-dutch-oven
+    kind: preparation
+    sequence: 2
+    dimension: vessel
+    label: "Stovetop Dutch oven for everyday cooking"
+    what_changes: "Indoor home kitchens and restaurants simmer gulyás gently in a large lidded pot or Dutch oven, controlling low heat carefully so onions turn glassy and sweet paprika never scorches."
+    source: tastehungary-gulyas-guide
+    locator: "Heat the oil or lard in a large pot (preferably a Dutch oven). Add the onions along with a few spoonfuls of water (so they don’t brown) and a pinch of the salt. Cook slowly over very low heat for about 15 to 20 minutes, or until the onions are clear and glassy."
+  - key: p-goulash-hungarian-gulyasleves-vs-austrian
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Hungarian gulyásleves vs. Austrian stew-style goulash"
+    what_changes: "Hungarian gulyásleves is a clear, paprika-red soup with neatly diced beef, whereas bográcsgulyás and the Austrian style across the border use larger unbrowned meat pieces and veer toward a thicker stew."
+    source: natgeo-deconstructing-goulash
+    locator: "However, if a recipe veers towards a stew ( bográcsgulyás , or ‘cooking pot goulash’) it’s simpler to cut the meat into larger pieces and omit the browning process. This is more akin to the Austrian method for making goulash, a dish that slipped across the border from Hungary during the last years of the Austro-Hungarian Empire."
+  - key: p-goulash-american-macaroni-goulash
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "American immigrant adaptation with ground beef and macaroni"
+    what_changes: "After early 20th-century immigrants brought goulash to the United States (first attested in a 1914 cookbook), American versions swapped cubed beef for ground beef, replaced csipetke with macaroni, and often added cheese."
+    source: historytoday-goulash
+    locator: "Ground, rather than cubed, beef was used; csipetke and dumplings were replaced with macaroni; and cheese was often added, as well."
+  - key: p-goulash-csipetke-vs-galuska-noodles
+    kind: preparation
+    sequence: 1
+    dimension: component_dish
+    label: "Pinched csipetke vs. scraped galuska"
+    what_changes: "Classic gulyás finishes with csipetke—firm fingernail-sized egg pasta bits pinched into the simmering broth—while some cooks substitute galuska, softer dumplings scraped through a grater-like shredder."
+    source: natgeo-deconstructing-goulash
+    locator: "The classic accompaniment — usually rained into the broth minutes before service — is csipetke (pinched, dumpling-shaped noodles the size of a little fingernail). Galuska (a softer, stickier alternative) are noodles scraped through a grater-like shredder called a nokedliszaggató ."
+  - key: p-goulash-szalonna-onion-paprika-base
+    kind: preparation
+    sequence: 2
+    dimension: component_dish
+    label: "The holy trinity: szalonna, slow-stewed onions, and sweet paprika"
+    what_changes: "Rendered smoked pork fat (szalonna, prized from woolly mangalica pigs), patiently softened onions, and sweet Hungarian paprika—added off the heat so it cannot burn—form the aromatic foundation without any flour thickener."
+    source: natgeo-deconstructing-goulash
+    locator: "Hungarians are true lard connoisseurs, and when making goulash, most will insist on using szalonna , smoked pork fat that in its most luxurious form comes from Hungary’s woolly mangalica pigs."
+  - key: p-goulash-sensory-portrait
+    kind: sensory
+    sequence: 1
+    label: "Sweet paprika warmth, gelatinous beef, and clear red broth"
+    sensory_text: "Slow-simmered beef shin or cheek turns silky and tender in an unthickened ruby broth scented with sweet Szeged paprika, slow-melted onions, and smoky pork fat, finished with chewy pinched csipetke."
+    source: natgeo-deconstructing-goulash
+    locator: "Shin is ideal because it becomes gelatinous when tender. Ox heart and ox cheek both work too."
+  - key: p-goulash-add-heat-at-the-table
+    kind: at_the_table
+    sequence: 1
+    label: "Season with hot paprika or pepper paste at the table"
+    instruction_text: "Authentic Hungarian gulyás is cooked with sweet paprika rather than hot; diners adjust the heat individually at the table using hot pepper or hot paprika paste served alongside."
+    source: tastehungary-gulyas-guide
+    locator: "Sour cream or flour are never added. Neither is hot paprika (although it is served at the table)."
+  - key: p-goulash-eat-with-crusty-white-bread
+    kind: at_the_table
+    sequence: 2
+    label: "Pair with thick-crusted white bread"
+    instruction_text: "Eat gulyás as a full everyday meal with plain, thick-crusted white bread to soak up the paprika-infused broth."
+    source: tastehungary-gulyas-guide
+    locator: "Gulyás remains a simple everyday meal, eaten with plain, white, thick-crusted bread."
+  - key: p-goulash-pair-with-light-red-wine
+    kind: at_the_table
+    sequence: 3
+    label: "Match with a light Hungarian red wine"
+    instruction_text: "When dining out, pair a steaming bowl of gulyás with a light Hungarian red such as kadarka or kékfrankos rather than a heavy tannic red."
+    source: tastehungary-gulyas-guide
+    locator: "It’s best paired with a light Hungarian red wine, such as kadarka or kékfrankos."
+  - key: p-goulash-why-is-it-a-soup
+    kind: question
+    sequence: 1
+    label: "Is authentic Hungarian goulash a soup or a stew?"
+    question_text: "Is authentic Hungarian goulash a soup or a stew?"
+    answer_text: "In Hungary, true gulyás (gulyásleves) is always an unthickened, broth-rich soup with cubed potatoes and csipetke pasta—never a flour-thickened stew and never finished with sour cream."
+    source: hungarikum-goulash-soup
+    locator: "„Goulash is a soup dish rich in broth, onions and paprika, prepared with cubed potatoes and csipetke (i.e., pasta)” – wrote once Károly Gundel restaurateur."
+  - key: p-goulash-when-did-paprika-enter
+    kind: question
+    sequence: 2
+    label: "Did early herdsmen use paprika in goulash?"
+    question_text: "Did early herdsmen use paprika in goulash?"
+    answer_text: "No—medieval Alföld cowherds seasoned their cauldron soup with little more than coarse black pepper; red peppers reached Hungary via the Ottomans in the 16th century, and sweet seedless paprika was developed in Szeged in 1859."
+    source: natgeo-deconstructing-goulash
+    locator: "In 1859, the Pálfy brothers in the Hungarian city of Szeged invented a method for removing the seeds and veins containing the capsaicin, where most of the pungency is concentrated, to make sweet paprika from the remaining fruit."
+  - key: p-goulash-what-does-gulyas-mean
+    kind: question
+    sequence: 3
+    label: "What does the word gulyás mean?"
+    question_text: "What does the word gulyás mean?"
+    answer_text: "Gulyás means herdsman or cowherd—named for the itinerant stockmen of the Great Hungarian Plain (Alföld) who cooked dried meat, lard, and onions in a cast-iron bogrács over open fires."
+    source: historytoday-goulash
+    locator: "But the artless composition and earthy flavours were indelibly associated with the itinerant life of the plains and it was from the herdsmen ( gulyás ) that it took its name."
+  - key: p-goulash-hungarikum-recognition
+    kind: present_day
+    sequence: 1
+    label: "Official Hungarikum national heritage status"
+    country: "Hungary"
+    region: "Nationwide"
+    context_kind: "local_tradition"
+    difference: "Inscribed in the Collection of Hungarikums in 2017 under Tourism and Hospitality, Hungarian goulash soup is formally recognized as a cornerstone of national gastronomy—defined by quality paprika and zero thickening."
+    source: hungarikum-goulash-soup
+    locator: "The good goulash soup is made without thickening, the quality paprika is an essential part of it, to the delight of the Hungarian and foreign guests."
+  - key: p-goulash-budapest-dining-spectrum
+    kind: present_day
+    sequence: 2
+    label: "From humble étkezde canteens to Michelin-starred Budapest tables"
+    country: "Hungary"
+    region: "Budapest"
+    context_kind: "documented_reception"
+    difference: "Across Hungary's capital, the dish's core soup identity stays remarkably consistent whether served at a neighborhood lunchroom (étkezde) or refined at top restaurants like Stand, where chefs grill the beef before dicing it into long-stewed onions."
+    source: tastehungary-gulyas-guide
+    locator: "Gulyás’ general character is never questioned—and you’ll find essentially the same soup at a simple étkezde as you will at a Michelin starred restaurant."
+  - key: p-goulash-central-european-shared-heritage
+    kind: present_day
+    sequence: 3
+    label: "A shared dish across the Carpathian Basin and beyond"
+    country: "Central Europe"
+    region: "Austria, Slovakia, Ukraine, Poland, Serbia, Romania"
+    context_kind: "adoption"
+    difference: "Rooted across the multi-ethnic Alföld plains, goulash remains an integral everyday dish across neighboring Central European cuisines in subtly different local guises, while Kalocsa celebrates Hungary's paprika harvest every September."
+    source: historytoday-goulash
+    locator: "In all those countries of which the Alförd is a part – Ukraine, Poland, Austria, Czechoslovakia and Yugoslavia (as they then were) – goulash formed an integral part of the national cuisine, albeit in a variety of subtly different guises."
+  - key: p-goulash-ordering-guide
+    kind: study
+    sequence: 1
+    label: "How to order authentic gulyás in Hungary"
+    sensory_text: "A proper Hungarian gulyás arrives as a clear, ruby-red soup rich with tender beef, cubed potatoes, and pinched csipetke—never thickened with flour or topped with sour cream."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "Look for gulyásleves for the soup"
+          text: "Order gulyásleves if you want the authentic brothy Hungarian goulash soup; order pörkölt if you actually want a thick, reduced paprika meat stew."
+        - label: "Check for bográcsgulyás"
+          text: "On outdoor or countryside menus, bográcsgulyás signals cauldron-cooked goulash with smokier flavor and often heartier meat chunks."
+        - label: "Add heat yourself at the table"
+          text: "Taste the sweet-paprika broth first, then stir in hot pepper or paprika paste from the table condiment if you want heat."
+        - label: "Eat with crusty white bread"
+          text: "Use plain thick-crusted white bread alongside the bowl—it is a full meal in its own right."
+    source: natgeo-deconstructing-goulash
+    locator: "To Hungarians it never was, and never is, a thickened stew."
