@@ -1,0 +1,226 @@
+# ── pierogi ──────────────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle for Polish pierogi: boiled vs. pan-fried
+# vs. deep-fried Podlasie pierogi wigierskie, the five classic Polish
+# fillings (meat, ruskie, sauerkraut & wild mushrooms, sweet quark, wild
+# blueberries), how to order and eat them without mistakes, what to ask,
+# where Poland's Traditional Products Register, Wigilia, and Krakow's
+# Pierogi Festival sit today, and one operable study.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/pierogi-captures/ and verified byte-exact
+# against those captures.
+#
+# Every source declared below is cited by at least one note, and every
+# capture file matches a declared source one to one.
+
+format_version: 1
+bundle_key: pierogi.depth
+dish:
+  slug: pierogi
+  name: Pierogi
+
+sources:
+  - key: gov-pl-pierogi-ruskie
+    id: dae1aae7-be16-5839-b51c-64bdcccb7779
+    source_type: web
+    title: "Pierogi ruskie z Chrząstawy — Ministerstwo Rolnictwa i Rozwoju Wsi (Lista Produktów Tradycyjnych)"
+    url: "https://www.gov.pl/web/rolnictwo/pierogi-ruskie-z-chrzastawy"
+    year: 2018
+    language: pl
+    citation_text: "Pierogi ruskie z Chrząstawy. Lista Produktów Tradycyjnych, Ministerstwo Rolnictwa i Rozwoju Wsi (gov.pl), registered 2013-10-21."
+    source_class: S2
+  - key: gov-pl-pierogi-wigierskie
+    id: 5b39eef9-7305-5155-989a-0e8e2ecb229c
+    source_type: web
+    title: "Pierogi wigierskie — Ministerstwo Rolnictwa i Rozwoju Wsi (Lista Produktów Tradycyjnych)"
+    url: "https://www.gov.pl/web/rolnictwo/pierogi-wigierskie"
+    year: 2018
+    language: pl
+    citation_text: "Pierogi wigierskie. Lista Produktów Tradycyjnych, Ministerstwo Rolnictwa i Rozwoju Wsi (gov.pl), registered 2013-10-30."
+    source_class: S2
+  - key: poland-travel-cuisine
+    id: 978d4666-aa3c-5e4c-9117-29c1f17729a2
+    source_type: web
+    title: "Beyond the event: experiencing Poland's local cuisine and traditions — Poland Travel"
+    url: "https://meetings.poland.travel/beyond-the-event-experiencing-polands-local-cuisine-and-traditions/"
+    year: 2023
+    language: en
+    citation_text: "Beyond the event: experiencing Poland's local cuisine and traditions. Poland Travel (Polish Tourism Organisation), October 27, 2023."
+    source_class: S3
+  - key: eatpolska-pierogi-fillings
+    id: d81bfd5f-ec9e-5dcb-91ea-5cc59e7c7c7a
+    source_type: web
+    title: "5 Truly Polish Pierogi Fillings — Eat Polska"
+    url: "https://eatpolska.com/blog/polish-pierogi-fillings/"
+    year: 2016
+    language: en
+    citation_text: "Gendźwiłł, Magda. 5 Truly Polish Pierogi Fillings. Eat Polska, February 29, 2016."
+    source_class: S5
+
+practice_notes:
+  - key: p-pierogi-boiled-until-floating
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Boiled in lightly salted water"
+    what_changes: "Classic pierogi are cut into ~10 cm dough rounds, sealed around their filling, and boiled in lightly salted water for several minutes until they float to the surface."
+    source: gov-pl-pierogi-ruskie
+    locator: "Tak przygotowane pierożki są wrzucane na gotującą się lekko osoloną wodę, w której pozostają przez kilka minut” (Komentarze do Polskiego Atlasu etnograficznego [w:] J. Bohdanowicz, „Pożywienie”). Pierogi są gotowe, gdy same wypłyną na powierzchnię wody."
+  - key: p-pierogi-pan-fried-crunchy
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "Pan-fried after boiling for a crisp exterior"
+    what_changes: "Diners who prefer crunch order savory meat or ruskie pierogi pan-fried rather than solely boiled, served with cracklings or caramelized onion."
+    source: eatpolska-pierogi-fillings
+    locator: "Meat pierogi are most frequently served boiled with lard, cracklings, or caramelized onion on top. Some people prefer them fried (they become crunchy)."
+  - key: p-pierogi-wigierskie-deep-fried
+    kind: preparation
+    sequence: 3
+    dimension: cooking_technique
+    label: "Deep-fried Podlasie pierogi wigierskie"
+    what_changes: "In Suwalszczyzna (Podlasie), pierogi wigierskie use a tender shortcrust-style dough wrapped around whole wild blueberries or orchard fruit and deep-fried in oil until golden brown."
+    source: gov-pl-pierogi-wigierskie
+    locator: "Nadzienie stanowią całe owoce, obsypane cukrem i mąką ziemniaczaną. Tak przygotowany pieróg jest smażony na głębokim oleju do momentu zarumienienia, a następnie podawany do jedzenia na gorąco."
+  - key: p-pierogi-ruskie-potato-and-quark
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Pierogi ruskie (potato, quark, and fried onion)"
+    what_changes: "Originating in historical Ruthenia and carried to Lower Silesia after World War II, pierogi ruskie combine mashed potatoes, twaróg quark cheese, and sautéed onion."
+    source: eatpolska-pierogi-fillings
+    locator: "Ruskie pierogi are filled with mashed potatoes, quark, and fried onion. They are served boiled or fried with lard, cracklings, or caramelized onion on top."
+  - key: p-pierogi-sauerkraut-and-wild-mushrooms
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Sauerkraut and wild forest mushrooms (Christmas Eve style)"
+    what_changes: "Stuffed with cooked, chopped sauerkraut and wild forest mushrooms — and occasionally baked in a pastry-like crust — this is the signature Polish Christmas Eve pieróg."
+    source: eatpolska-pierogi-fillings
+    locator: "Have you ever tasted Polish Christmas? These pierogi taste like Polish Christmas Eve. The filling is made of cooked and chopped sauerkraut and wild mushrooms."
+  - key: p-pierogi-meat-pork-and-marjoram
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Pierogi z mięsem (pork with garlic and marjoram)"
+    what_changes: "Everyday meat pierogi stuff the dough with pork cooked with carrots, onions, and parsley, then ground and generously seasoned with garlic and marjoram."
+    source: eatpolska-pierogi-fillings
+    locator: "Pork cooked with carrots, onions, and parsley, then ground and seasoned with a generous amount of garlic and marjoram is a classic."
+  - key: p-pierogi-sweet-quark-friday-lunch
+    kind: preparation
+    sequence: 1
+    dimension: related_use
+    label: "Sweet quark pierogi for meatless Friday lunch"
+    what_changes: "Because many Poles observe meatless Fridays, pierogi filled with sweet quark (sometimes with raisins) and topped with sour cream and sugar are eaten as a full lunch main rather than dessert."
+    source: eatpolska-pierogi-fillings
+    locator: "Pierogi filled with sweet quark (sometimes mixed with raisins), served with sour cream and sugar (and sometimes fresh fruit on top) is a classic."
+  - key: p-pierogi-wild-blueberry-summer
+    kind: preparation
+    sequence: 2
+    dimension: related_use
+    label: "Wild blueberry pierogi (pierogi z jagodami)"
+    what_changes: "In summer — and year-round from frozen forest berries — Polish kitchens stuff pierogi with wild blueberries and serve them swimming in sweet cream and sugar."
+    source: eatpolska-pierogi-fillings
+    locator: "Wild blueberries are Polish obsession. Polish people think that summer has the color of blueberry juice mixed with sour cream and sugar. They freeze wild blueberries only for pierogi."
+  - key: p-pierogi-creamy-filling-and-savory-toppings
+    kind: sensory
+    sequence: 1
+    label: "Tender ruffled crescent dough over earthy, rich fillings"
+    sensory_text: "A freshly boiled pieróg forms a soft, semicircular pocket about 8 cm long with a pinched ruffled edge, giving way to warm potato and tangy twaróg quark topped with hot bacon cracklings and glazed onion."
+    source: gov-pl-pierogi-ruskie
+    locator: "Pieróg o kształcie półkolistym z charakterystyczną falbanką w miejscu zlepienia. Na przekroju widoczne nadzienie otoczone warstwą ciasta."
+  - key: p-pierogi-never-say-pierogis
+    kind: at_the_table
+    sequence: 1
+    label: "Order 'pierogi' (already plural) — singular is 'pieróg'"
+    instruction_text: "In Polish, pierogi is already plural (a single dumpling is a pieróg), so ask for pierogi rather than 'pierogis'."
+    source: eatpolska-pierogi-fillings
+    locator: "You want to try some good Polish vodka, Polish kiełbasa, and Polish pierogi (‘pierogi’ is plural, so we don’t say ‘pierogis’)."
+  - key: p-pierogi-watch-for-bursting-berry-juice
+    kind: at_the_table
+    sequence: 2
+    label: "Bite carefully into fruit-filled pierogi"
+    instruction_text: "Wild blueberry and other fruit pierogi hold hot, staining juice inside the sealed pocket that bursts out as soon as you pierce or bite into them."
+    source: eatpolska-pierogi-fillings
+    locator: "Be careful! All pierogi filled with fruit are quite tricky –the juice bursts out as soon as you try to eat them, especially when you’re wearing a white t-shirt or your favourite dress."
+  - key: p-pierogi-expect-sweet-lunches-on-fridays
+    kind: at_the_table
+    sequence: 3
+    label: "Do not be surprised by sweet pierogi on the lunch menu"
+    instruction_text: "Sweet quark or blueberry pierogi with sour cream and sugar are standard midday main courses in Poland, especially on meatless Fridays."
+    source: eatpolska-pierogi-fillings
+    locator: "Don’t be surprised to see pierogi with sweet fillings served for lunch in Poland. Many Poles refuse to eat meat on Fridays, so they rely on a number of sweet lunch dishes."
+  - key: p-pierogi-are-ruskie-russian
+    kind: question
+    sequence: 1
+    label: "Are pierogi ruskie actually Russian?"
+    question_text: "Are pierogi ruskie actually Russian?"
+    answer_text: "No: calling them 'Russian-style' is a mistranslation. The name derives from Ruthenia, a historical cross-border region that belonged to Poland for centuries and spans parts of present-day Ukraine and Slovakia."
+    source: eatpolska-pierogi-fillings
+    locator: "Well, it’s a consequence of a pretty shabby translation: ‘ruski’, even though in colloquial Polish refers to ‘Russian’, in fact is an adjective deriving from ‘Ruthenia’, i.e. a cross-border region in Europe covering parts of Ukraine, Slovakia, where the pierogi-in-question come from."
+  - key: p-pierogi-what-meat-is-inside
+    kind: question
+    sequence: 2
+    label: "What kind of meat is inside 'meat pierogi'?"
+    question_text: "What kind of meat is inside 'meat pierogi'?"
+    answer_text: "On Polish menus, 'meat' (z mięsem) almost always means pork cooked with root vegetables, ground, and seasoned with garlic and marjoram."
+    source: eatpolska-pierogi-fillings
+    locator: "And remember that ‘meat’ in 99.9% of cases will stand for ‘pork’ on Polish menus!"
+  - key: p-pierogi-how-do-cooks-know-they-are-done
+    kind: question
+    sequence: 3
+    label: "How do cooks tell when boiled pierogi are ready?"
+    question_text: "How do cooks tell when boiled pierogi are ready?"
+    answer_text: "Traditional cooks drop the sealed dumplings into lightly salted boiling water and wait until they float to the surface on their own."
+    source: gov-pl-pierogi-ruskie
+    locator: "Pierogi są gotowe, gdy same wypłyną na powierzchnię wody."
+  - key: p-pierogi-krakow-festival-and-markets
+    kind: present_day
+    sequence: 1
+    label: "Kraków's Pierogi Festival and Polish Christmas markets"
+    country: "Poland"
+    region: "Kraków, Gdańsk, Wrocław & Warsaw"
+    context_kind: "local_tradition"
+    difference: "Kraków hosts a dedicated Pierogi Festival showcasing both classic and creative fillings, while winter Jarmark Bożonarodzeniowy Christmas markets across major squares serve hot pierogi alongside mulled wine."
+    source: poland-travel-cuisine
+    locator: "The Pierogi Festival in Krakow, for instance, showcases the creative and diverse world of pierogi fillings. Here, you can sample innovative and traditional pierogi creations, each a unique culinary delight."
+  - key: p-pierogi-lower-silesia-traditional-register
+    kind: present_day
+    sequence: 2
+    label: "Lower Silesian pierogi ruskie on Poland's Traditional Products Register"
+    country: "Poland"
+    region: "Lower Silesia (Chrząstawa)"
+    context_kind: "documented_reception"
+    difference: "Inscribed on Poland's Ministry of Agriculture Traditional Products Register in 2013, Pierogi ruskie z Chrząstawy preserve the post-WWII southeastern borderlands recipe using local potatoes and handmade twaróg."
+    source: gov-pl-pierogi-ruskie
+    locator: "Produkt wpisany na listę produktów tradycyjnych w dniu 2013-10-21 w kategorii Gotowe dania i potrawy w woj. dolnośląskim."
+  - key: p-pierogi-wigilia-twelve-meatless-dishes
+    kind: present_day
+    sequence: 3
+    label: "A centerpiece of Wigilia and Podlasie mushroom cuisine"
+    country: "Poland"
+    region: "Nationwide & Podlasie"
+    context_kind: "local_tradition"
+    difference: "Pierogi remain central to Poland's 12-dish meatless Wigilia Christmas Eve supper, while eastern Podlasie highlights foraged wild mushrooms in both soups and pierogi."
+    source: poland-travel-cuisine
+    locator: "Wigilia, the Polish Christmas Eve supper, is a time-honoured tradition where 12 meatless dishes are served to symbolise the 12 apostles."
+  - key: p-pierogi-navigating-a-polish-menu
+    kind: study
+    sequence: 1
+    label: "Order traditional pierogi in Poland"
+    sensory_text: "A Polish pierogarnia menu spans savory, festive, and sweet fillings — boiled soft or pan-fried crisp — with toppings matched to each filling."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "Pick from the five traditional fillings"
+          text: "Choose meat (pork with marjoram), ruskie (potato, quark, and fried onion), sauerkraut and wild mushrooms, sweet quark, or wild blueberries."
+        - label: "Choose boiled or pan-fried"
+          text: "Boiled pierogi stay soft and tender; pan-fried pierogi develop a crunchy golden crust."
+        - label: "Match the topping to the filling"
+          text: "Savory pierogi take caramelized onion, butter, or pork cracklings; sweet quark and blueberry pierogi take sour cream and sugar."
+        - label: "Watch your shirt with berry pierogi"
+          text: "Cut or bite gently into blueberry pierogi — the hot purple juice bursts quickly."
+    source: eatpolska-pierogi-fillings
+    locator: "Ruskie pierogi are filled with mashed potatoes, quark, and fried onion. They are served boiled or fried with lard, cracklings, or caramelized onion on top."

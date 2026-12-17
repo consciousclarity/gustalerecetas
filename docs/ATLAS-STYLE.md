@@ -21,7 +21,9 @@ agent can write them consistently, from sources, without padding.
 ## The Atlas voice
 
 **Shared with recipes.** Plain, exact, calm and observant. No host, no "I" or "we", no story, and no imitation of any
-other site. The originality rules apply unchanged: facts come from sources, every sentence is Gustale's own,
+other site. (One exception, decided 2026-12-17: Sabi the swallow, the site's guide, speaks in the first person in
+interface lines only. Sabi never states a fact and never appears in a record, a claim, a label or a source; see
+`docs/design/SABI.md`. Everything a writer produces stays in this voice.) The originality rules apply unchanged: facts come from sources, every sentence is Gustale's own,
 no run of 8 or more words is shared with a source, and 6 or more is flagged. The banned words apply too.
 
 **Different from recipes:**

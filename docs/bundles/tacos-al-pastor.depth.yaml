@@ -1,0 +1,215 @@
+# ── tacos-al-pastor ──────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle for Mexican tacos al pastor: the Puebla
+# tacos árabes ancestor vs. Mexico City's adobo-marinated pork on corn
+# tortillas, the vertical trompo spit and pineapple crown, how to order
+# and eat at a late-night taquería, what to ask, where Puebla, Oaxaca,
+# and Mexico City's night routes sit today, and one operable study.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/tacos-al-pastor-captures/ and verified
+# byte-exact against those captures.
+#
+# Every source declared below is cited by at least one note, and every
+# capture file matches a declared source one to one.
+
+format_version: 1
+bundle_key: tacos-al-pastor.depth
+dish:
+  slug: tacos-al-pastor
+  name: Tacos al pastor
+
+sources:
+  - key: historicalmx-tacos-al-pastor
+    id: d81ac4cf-bcc7-5425-87f5-e11855e14b83
+    source_type: web
+    title: "Tacos Al Pastor: A Mexican Dish — HistoricalMX"
+    url: "https://historicalmx.org/items/show/112"
+    language: en
+    citation_text: "Moore, Illeana. Tacos Al Pastor: A Mexican Dish. HistoricalMX."
+    source_class: S4
+  - key: eatmexico-puebla-tacos-arabes
+    id: 92e94a50-7f9a-5291-9faf-0f6f2b80b161
+    source_type: web
+    title: "The story behind the first tacos árabes in Puebla — Eat Mexico"
+    url: "https://eatmexico.com/the-story-behind-the-first-tacos-arabes-in-puebla/"
+    year: 2017
+    language: en
+    citation_text: "Calderón, Maria del Mar. The story behind the first tacos árabes in Puebla. Eat Mexico, 2017."
+    source_class: S5
+  - key: cdmx-benito-juarez-pastor
+    id: 9b5313ae-a853-5ae5-afd4-b99bccb462fa
+    source_type: web
+    title: "Benito Juárez: Darling of the pastor taco, seafood and a Yucatecan delight — Mexico City Tourism (CDMX)"
+    url: "https://mexicocity.cdmx.gob.mx/e/delicias-chilangas/benito-juarez-consentida-del-taco-de-pastor-los-mariscos-y-un-deleite-yucateco/?lang=en"
+    language: en
+    citation_text: "Benito Juárez: Darling of the pastor taco, seafood and a Yucatecan delight. Mexico City Tourism (CDMX)."
+    source_class: S3
+  - key: gob-mx-cultura-libanesa
+    id: fa057e69-b635-57e4-a85f-11d7f8ca5af2
+    source_type: web
+    title: "Seminario analiza la influencia libanesa en las cocinas mexicanas — Secretaría de Cultura (gob.mx)"
+    url: "https://www.gob.mx/cultura/prensa/seminario-analiza-la-influencia-libanesa-en-las-cocinas-mexicanas"
+    year: 2022
+    language: es
+    citation_text: "Seminario analiza la influencia libanesa en las cocinas mexicanas. Secretaría de Cultura / Instituto Nacional de Antropología e Historia (INAH), Gobierno de México, 2022."
+    source_class: S3
+
+practice_notes:
+  - key: p-pastor-puebla-tacos-arabes-ancestor
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Puebla's tacos árabes precursor"
+    what_changes: "In Puebla, Lebanese immigrant kitchens adapted vertical-spit roasting into tacos árabes seasoned with thyme and oregano and served with lime and chipotle salsa rather than achiote-chile adobo."
+    source: eatmexico-puebla-tacos-arabes
+    locator: "At the entrance, you can see the traditional trompo, or roasting spit, and smell the meat cooking along with its enticing thyme and oregano marinade."
+  - key: p-pastor-cdmx-red-adobo-corn-tortilla
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Mexico City adobo pork on corn tortillas"
+    what_changes: "From the 1960s onward, Mexican-born descendants swapped lamb and flour flatbread for pork marinated in Mexican chilies, achiote, oregano, and cumin, served on cooked corn tortillas with pineapple."
+    source: historicalmx-tacos-al-pastor
+    locator: "Lamb was switched out for pork, which was then marinated in a variety of spices and chilies that are popular in Mexican cuisine. The pita bread and/or flour tortilla were then switched out for corn tortillas."
+  - key: p-pastor-oaxaca-family-night-trompo
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Oaxaca late-night family taquería"
+    what_changes: "In Oaxaca, family-run night stands marinate the pork for at least 30 minutes in a house recipe, roast it on the trompo until evening opening, and grill fresh corn tortillas right behind the spit."
+    source: historicalmx-tacos-al-pastor
+    locator: "Without divulging too much detail, he told us that he picks all of his ingredients himself and marinates the pork for at least 30 minutes in the family marinade recipe. After putting the pork on the trompo, he cooks it until the restaurant opens at 7:00 pm."
+  - key: p-pastor-trompo-vertical-spit-crisping
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Vertical trompo self-basting"
+    what_changes: "Stacking marinated pork slices onto the spinning vertical spit lets rendered pork fat heat up and drip down the cone, basting the meat into a crisp exterior."
+    source: historicalmx-tacos-al-pastor
+    locator: "As the pork spins on the trompo, the pork fat heats up and drips down to create a crispy exterior."
+  - key: p-pastor-pineapple-and-onion-crown
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "Pineapple or onion roasted atop the spit"
+    what_changes: "Crowning the trompo with a whole pineapple or onion lets the taquero shave a roasted slice directly onto the pork in the tortilla."
+    source: historicalmx-tacos-al-pastor
+    locator: "On top of the trompo, it is common to see either a pineapple or onion that is sliced off and placed into the taco."
+  - key: p-pastor-flour-flatbread-vs-corn-tortilla
+    kind: preparation
+    sequence: 1
+    dimension: related_use
+    label: "Shawarma and tacos árabes on wheat flatbread"
+    what_changes: "The Middle Eastern shawarma model and early tacos árabes wrapped spit-roasted meat in pita bread or wheat flour tortillas."
+    source: historicalmx-tacos-al-pastor
+    locator: "There was also a variation of shawarma that popped up called tacos arabes which was lamb on a flour tortilla."
+  - key: p-pastor-corn-tortilla-street-format
+    kind: preparation
+    sequence: 2
+    dimension: related_use
+    label: "Small grilled corn tortillas for al pastor"
+    what_changes: "Tacos al pastor shifted the vertical-spit meat onto small grilled corn tortillas topped with chopped onion, cilantro, and pineapple."
+    source: historicalmx-tacos-al-pastor
+    locator: "Mr. Altamirano cooks the corn tortillas on the grill and then shaves off slices of the pork into the tortilla and skillfully reaches up to slice off a piece of the pineapple."
+  - key: p-pastor-night-air-and-crisp-pork
+    kind: sensory
+    sequence: 1
+    label: "Crisp adobo-seared pork, cilantro, onion, and roasted pineapple"
+    sensory_text: "Around a spinning trompo, the night air fills with roasting spiced pork, sharp chopped onion, fresh cilantro, and warm roasted pineapple cutting through the thin, juicy, crisp-edged slices."
+    source: cdmx-benito-juarez-pastor
+    locator: "The borough’s nightlife smells of cilantro, onion, and roasted pineapple."
+  - key: p-pastor-order-in-multiples
+    kind: at_the_table
+    sequence: 1
+    label: "Order several small tacos at once"
+    instruction_text: "Tacos al pastor are compact street tacos shaved fresh from the spit, so diners routinely order four or five at a time rather than a single taco."
+    source: historicalmx-tacos-al-pastor
+    locator: "The interview concludes when someone orders 5 tacos al pastor and Mr. Altamirano allows me to take pictures and observe him making the tacos."
+  - key: p-pastor-check-the-pineapple-crown
+    kind: at_the_table
+    sequence: 2
+    label: "Watch the trompo for fresh pineapple cuts"
+    instruction_text: "Look at the pineapple perched atop the trompo: missing wedges show the taquero has been actively shaving fresh pork and slicing warm pineapple to order."
+    source: historicalmx-tacos-al-pastor
+    locator: "Like many other trompos, a top lies a pineapple that has distinct chunks missing which are evidence that the chef has already served several orders of tacos al pastor."
+  - key: p-pastor-go-after-dark
+    kind: at_the_table
+    sequence: 3
+    label: "Plan your visit for evening or late-night hours"
+    instruction_text: "Many dedicated pastor stands do not open until evening and serve into the early morning hours, because tacos al pastor are a classic Mexican night food."
+    source: historicalmx-tacos-al-pastor
+    locator: "The restaurant is open from 7:00 pm to 1:00 am from Sunday to Thursday and is open until 4:00 am on both Friday and Saturday. One of the reasons for the late operating hours is that many of the dishes he serves are popular night foods."
+  - key: p-pastor-why-pork-replaced-lamb
+    kind: question
+    sequence: 1
+    label: "Why did Mexican cooks switch from lamb to pork?"
+    question_text: "Why did Mexican cooks switch from lamb to pork?"
+    answer_text: "Early Lebanese immigrant kitchens in Puebla switched from lamb to pork because lamb was scarce and expensive, whereas local diners preferred eating pork daily."
+    source: eatmexico-puebla-tacos-arabes
+    locator: "He changed the original recipe from lamb to pork because lamb was scarce and expensive, she said, and the family realized that locals preferred to eat pork daily."
+  - key: p-pastor-how-does-it-connect-to-shawarma
+    kind: question
+    sequence: 2
+    label: "How are tacos al pastor connected to Middle Eastern shawarma?"
+    question_text: "How are tacos al pastor connected to Middle Eastern shawarma?"
+    answer_text: "Lebanese immigrants from the Ottoman Empire brought the vertical roasting spit used for shawarma to Mexico in the early twentieth century; their children in Puebla and Mexico City later adapted it with pork, Mexican chilies, and corn tortillas."
+    source: historicalmx-tacos-al-pastor
+    locator: "The use of the trompo was inspired by the method used to prepare Shawarma, which is spit-roasted lamb on pita bread."
+  - key: p-pastor-why-is-pineapple-on-top
+    kind: question
+    sequence: 3
+    label: "Who first put the pineapple on top of the trompo?"
+    question_text: "Who first put the pineapple on top of the trompo?"
+    answer_text: "Although pineapple became a signature topping sliced off the top of the trompo, food historians note that the exact origin of adding pineapple remains an open mystery."
+    source: historicalmx-tacos-al-pastor
+    locator: "At one point, pineapple began to be included to the taco al pastor recipe. The origins of the inclusion of pineapple remain a food mystery to this day."
+  - key: p-pastor-cdmx-benito-juarez-night-route
+    kind: present_day
+    sequence: 1
+    label: "Mexico City's Benito Juárez pastor nightlife"
+    country: "Mexico"
+    region: "Mexico City (Benito Juárez)"
+    context_kind: "local_tradition"
+    difference: "In Narvarte, Del Valle, and Álamos, monumental trompos spin into the early morning at institutions like El Vilsito — an auto mechanic's workshop by day and a taquería by night — and El Paisa."
+    source: cdmx-benito-juarez-pastor
+    locator: "Here, monumental trompos of pastor spin tirelessly in legendary taquerías like El Vilsito, which operates as a mechanic’s workshop by day and transforms into a taquería by night, or El Paisa, drawing crowds every early morning with thin and juicy cuts."
+  - key: p-pastor-puebla-la-oriental-heritage
+    kind: present_day
+    sequence: 2
+    label: "Puebla's birthplace of tacos árabes"
+    country: "Mexico"
+    region: "Puebla"
+    context_kind: "local_tradition"
+    difference: "Near Puebla's Zócalo, La Oriental — founded in 1933 by the Galeana family — still runs a vertical trompo scented with thyme and oregano and calls itself the cradle of the taco árabe."
+    source: eatmexico-puebla-tacos-arabes
+    locator: "It was now called La Oriental, la cuna del Taco Árabe. At the entrance, you can see the traditional trompo, or roasting spit, and smell the meat cooking along with its enticing thyme and oregano marinade."
+  - key: p-pastor-national-late-night-emblem
+    kind: present_day
+    sequence: 3
+    label: "Recognized as Mexico's emblematic Arab-Mexican dish"
+    country: "Mexico"
+    region: "Nationwide"
+    context_kind: "documented_reception"
+    difference: "Mexico's Secretaría de Cultura and INAH cite tacos al pastor as the quintessential Arab-Mexican culinary marriage and the undisputed staple of late-night hours in every corner of the country."
+    source: gob-mx-cultura-libanesa
+    locator: "y no hay un platillo más árabe-mexicano que los tacos al pastor, dueños de las madrugadas en cualquier rincón del país."
+  - key: p-pastor-ordering-at-the-trompo
+    kind: study
+    sequence: 1
+    label: "Order tacos al pastor at a night stand"
+    sensory_text: "A pastor stand moves fast after dark: tortillas hit the grill behind the trompo while the taquero shaves crisp pork and flicks a slice of warm pineapple straight onto your plate."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "Arrive in the evening"
+          text: "Many dedicated trompo stands open around 7:00 pm and run past midnight, when the pork cone is freshly roasted and busy."
+        - label: "Order several tacos together"
+          text: "Ask for a small cluster of four or five corn-tortilla tacos so the taquero can shave continuous thin ribbons from the crisp outer layer."
+        - label: "Confirm pineapple, onion, and cilantro"
+          text: "Standard garnishes are finely chopped raw onion, cilantro, and a fresh wedge shaved off the pineapple atop the trompo."
+        - label: "Finish with lime and salsa"
+          text: "Add fresh lime juice and salsa at the stand, and eat immediately while the grilled corn tortilla and crisp pork edges are hot."
+    source: historicalmx-tacos-al-pastor
+    locator: "Mr. Altamirano cooks the corn tortillas on the grill and then shaves off slices of the pork into the tortilla and skillfully reaches up to slice off a piece of the pineapple. His movements are swift and are evidence of his years of experience. After putting cilantro and chopped onions into the corn tortilla, it is ready to be served."

@@ -1,0 +1,276 @@
+# ── chicken-tikka-masala ────────────────────────────────────────────
+#
+# PHASE D — the practice note the live record does not have.
+#
+# The dish already carries its three journey beats, its lineage and its
+# techniques. What it does not carry is the PRACTICE: what the
+# preparation differs on, what it tastes like, what a diner does with
+# it, what to ask a kitchen, and where it sits today.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text, and each
+# source has exactly one capture beside this file.
+#
+# The origin is NOT settled here. The sources disagree — a Commons
+# motion records a Glasgow kitchen, a peer-reviewed article says the
+# dish may have been invented several times over by Bangladeshi chefs in
+# the 1960s, and an Indian chef reads it as a curry and therefore Indian
+# enough. The notes carry the disagreement with both sides attributed
+# rather than picking one.
+#
+# The sources are declared once, in tier order. A claim may cite only a
+# source declared in this file.
+
+format_version: 1
+bundle_key: chicken-tikka-masala.depth
+dish:
+  slug: chicken-tikka-masala
+  name: Chicken Tikka Masala
+
+sources:
+  - key: s01-lords-2002-multi-ethnicity-debate
+    id: d2032c6d-789b-5514-b49b-19d54c5fd30b
+    source_type: web
+    title: "Multi-ethnicity and Multi-culturalism (Hansard, 20 March 2002)"
+    url: "https://api.parliament.uk/historic-hansard/lords/2002/mar/20/multi-ethnicity-and-multi-culturalism"
+    year: 2002
+    language: en
+    citation_text: "House of Lords debate, 20 March 2002, HL Deb 20 March 2002 vol 632 cc1393-440"
+    source_class: S1
+  - key: s02-edm-1911-glasgow-chicken-tikka-masala
+    id: 279c7115-393a-5fe1-a54a-63fe2fe81115
+    source_type: web
+    title: "Early Day Motion 1911: Glasgow Chicken Tikka Masala"
+    url: "https://edm.parliament.uk/early-day-motion/39136/glasgow-chicken-tikka-masala"
+    year: 2009
+    language: en
+    citation_text: "Early Day Motion 1911, 'Glasgow Chicken Tikka Masala', House of Commons, tabled 16 July 2009"
+    source_class: S1
+  - key: s03-buettner-2009-curry-house-traditions
+    id: 8b9fd5ef-3178-5b8c-b536-14aecf1a8dec
+    source_type: web
+    title: "Chicken Tikka Masala, Flock Wallpaper, and \"Real\" Home Cooking: Assessing Britain's \"Indian\" Restaurant Traditions"
+    url: "https://pure.uva.nl/ws/files/29359509/Buettner_Food_and_History.pdf"
+    year: 2009
+    language: en
+    citation_text: "Buettner, E. (2009), Food & History 7(2), 203-230"
+    source_class: S2
+  - key: s04-maclaren-purewal-2010-glasgow-curries
+    id: 973d2193-154d-5f39-8450-a89477ccfb74
+    source_type: web
+    title: "An Indian restaurant experience in Glasgow: A tale of two curries"
+    url: "https://pure.hw.ac.uk/ws/files/7761878/Dhabba_Article_Published_draft.pdf"
+    year: 2010
+    language: en
+    citation_text: "Maclaren, A. & Purewal, S. (2010), Hospitality Review 12(1), 39-45"
+    source_class: S2
+  - key: s05-edwards-2019-gastronationalism
+    id: fa397286-3c2a-51b9-a210-0a5a6bb1aeab
+    source_type: web
+    title: "O the Roast Beef of Old England! Brexit and Gastronationalism"
+    url: "https://eprints.bbk.ac.uk/id/eprint/30262/3/30262.pdf"
+    year: 2019
+    language: en
+    citation_text: "Edwards, J. (2019), The Political Quarterly 90(4), 629-636"
+    source_class: S2
+  - key: s06-smithsonian-pickles-and-tea
+    id: 63f3698f-9c78-55bc-a43b-5067d674dbed
+    source_type: web
+    title: "After Butter Chicken Comes …, Pickles and Tea"
+    url: "https://apa.si.edu/picklesandtea/after-butter-chicken-chicken-tikka-masala/"
+    year: 2016
+    language: en
+    citation_text: "Pickles and Tea, Smithsonian Asian Pacific American Center, 16 December 2016"
+    source_class: S3
+  - key: s07-scmp-2020-chicken-tikka-masala-history
+    id: b1d90a86-eee8-5b47-a017-21c0e4368a22
+    source_type: web
+    title: "The history of chicken tikka masala: why Britain's favourite curry has few fans in India despite its fame"
+    url: "https://www.scmp.com/lifestyle/food-drink/article/3103638/history-chicken-tikka-masala-why-britains-favourite-curry-has"
+    year: 2020
+    language: en
+    citation_text: "South China Morning Post, 2 October 2020"
+    source_class: S5
+  - key: s08-bbc-2001-ecyclopedia-chicken-tikka-masala
+    id: c4dc3478-a56c-503b-b55f-f6e93120591b
+    source_type: web
+    title: "Chicken tikka masala: Spice and easy does it, e-cyclopedia"
+    url: "http://news.bbc.co.uk/2/hi/special_report/1999/02/99/e-cyclopedia/1285804.stm"
+    year: 2001
+    language: en
+    citation_text: "BBC News Online, e-cyclopedia, 20 April 2001"
+    source_class: S5
+  - key: s09-guardian-2001-robin-cook-speech
+    id: a54c8d57-5527-511b-b83c-b4b7ce919884
+    source_type: web
+    title: "Robin Cook's chicken tikka masala speech"
+    url: "https://www.theguardian.com/world/2001/apr/19/race.britishidentity"
+    year: 2001
+    language: en
+    citation_text: "The Guardian, 19 April 2001"
+    source_class: S5
+  - key: s10-lrb-2022-curry-house-curry
+    id: 1e94abaa-10c0-52a0-9603-b975228f336b
+    source_type: web
+    title: "Too Specific and Too Vague: Curry House Curry"
+    url: "https://www.lrb.co.uk/the-paper/v44/n06/bee-wilson/too-specific-and-too-vague"
+    year: 2022
+    language: en
+    citation_text: "Wilson, B. (2022), London Review of Books 44(6)"
+    source_class: S5
+
+# ── the practice notes ──────────────────────────────────────────────
+#
+# NO axis earns a comparison. A comparison needs two notes that share
+# one dimension and genuinely differ on it, and none of the sources read
+# here supplies a second example on any of the four axes these notes
+# name: the tandoor is the only way the chicken is cooked in any of
+# them, the ready meal is the only way the dish reaches a diner who is
+# not in a curry house, the crisps and kievs are the only derivations,
+# and the sauce added in Britain is the only component any of them
+# describes. So each preparation stands alone as a list entry, which is
+# what a single example on an axis is.
+#
+# One sensory portrait, because a dish has one taste.
+
+practice_notes:
+  - key: p-ctm-the-tandoor-oven
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "The tandoor for the chicken"
+    what_changes: "The chicken is cut into bite-size boneless chunks, marinated in yogurt and spices, and cooked in a tandoor oven."
+    source: s07-scmp-2020-chicken-tikka-masala-history
+    locator: "The bite-size boneless chunks of chicken, marinated in yogurt and spices, are cooked in the tandoor oven."
+  - key: p-ctm-the-supermarket-ready-meal
+    kind: preparation
+    sequence: 1
+    dimension: ordering_method
+    label: "The supermarket ready meal"
+    what_changes: "Tandoori's editor, quoted by Elizabeth Buettner in 2009, said that customers can buy a chilled ready meal for around £2, or a sauce or paste for just over £1, rather than needing to visit a curry house."
+    source: s03-buettner-2009-curry-house-traditions
+    locator: "As Tandoori’s editor reminded his readers, “more Indian food is now being eaten at home than in the restaurant”; rather than needing to visit a curry house for a chicken tikka masala or a rogan josh, “customers can and do now walk into a supermarket and buy a chilled ready meal for around £2 or they buy a sauce or paste for just over £1 and make a meal for four themselves."
+  - key: p-ctm-crisps-pizzas-and-kievs
+    kind: preparation
+    sequence: 1
+    dimension: modern_adaptation
+    label: "Crisps, pizzas and kievs"
+    what_changes: "The dish has been carried into crisps, pizzas, kievs and sandwiches, which a 2001 BBC News e-cyclopedia entry lists among its derivations."
+    source: s08-bbc-2001-ecyclopedia-chicken-tikka-masala
+    locator: "Other derivations include CTM crisps, CTM pizzas, CTM kievs and Marks and Spencer's famous CTM sandwiches (18 tonnes devoured every week)."
+  - key: p-ctm-the-sauce-added-in-britain
+    kind: preparation
+    sequence: 1
+    dimension: component_dish
+    label: "The sauce added in Britain"
+    what_changes: "The chicken tikka is the Indian part of the dish and the masala sauce the part added to satisfy the British desire for meat served in gravy, as Robin Cook said in his 2001 speech."
+    source: s09-guardian-2001-robin-cook-speech
+    locator: "Chicken Tikka is an Indian dish. The Massala sauce was added to satisfy the desire of British people to have their meat served in gravy."
+  - key: p-ctm-a-mild-curry-in-a-tomato-sauce
+    kind: sensory
+    sequence: 1
+    label: "A mild curry in a tomato sauce"
+    sensory_text: "A 2001 BBC News e-cyclopedia entry defines it as a mild curry dish of chicken in a tomato-based sauce, cooked tandoori style, with an optional hefty dose of tartrazine lending a luminescent orange glow."
+    source: s08-bbc-2001-ecyclopedia-chicken-tikka-masala
+    locator: "mild curry dish of chicken in a tomato-based sauce, cooked tandoori style (in a charcoal-fired oven). Optional hefty dose of tartrazine lends luminescent orange glow."
+  - key: p-ctm-a-curry-at-the-pub
+    kind: at_the_table
+    sequence: 1
+    label: "A curry at the pub"
+    instruction_text: "A Pickles and Tea post says it did not seem quite right to be able to order a curry dish at the neighbourhood pub and wash down desi flavours with a pint."
+    source: s06-smithsonian-pickles-and-tea
+    locator: "It didn’t seem quite right to be able to order a curry dish at the neighborhood pub and wash down desi flavors with a pint."
+  - key: p-ctm-rice-poppadoms-and-naan
+    kind: at_the_table
+    sequence: 2
+    label: "A remembered British idea of Indian food"
+    instruction_text: "Bee Wilson remembers believing as a child in the early 1980s that Indian food meant curry with rice, poppadoms, masses of sugary mango chutney and 'naan bread' — a tautology, since naan means bread."
+    source: s10-lrb-2022-curry-house-curry
+    locator: "As a child in the early 1980s, I believed that curry was synonymous with Indian food and that Indian food was synonymous with curry, or at least, with curry and rice and poppadoms and masses of sugary mango chutney and what we called naan bread (not realising it was a tautology since *naan* means ‘bread’)"
+  - key: p-ctm-after-the-pubs-close
+    kind: at_the_table
+    sequence: 3
+    label: "After the pubs close"
+    instruction_text: "Diners might arrive at the curry house after an evening of heavy drinking and carry on drinking over the meal, a scene Elizabeth Buettner's study likens to the parody in Goodness Gracious Me."
+    source: s03-buettner-2009-curry-house-traditions
+    locator: "Like the parody performed in Goodness Gracious Me, diners might arrive at the curry house after an evening of heavy drinking, effectively combining a curry with more alcohol over the meal."
+  - key: p-ctm-is-it-on-the-menu-in-india
+    kind: question
+    sequence: 1
+    label: "Is it on the menu in India?"
+    question_text: "Is it on the menu in India?"
+    answer_text: "The South China Morning Post reports that it does not exist as such in Indian cuisine, or figure commonly on menus in India."
+    source: s07-scmp-2020-chicken-tikka-masala-history
+    locator: "It does not exist as such in Indian cuisine or figure commonly on menus in India."
+  - key: p-ctm-is-there-a-standard-recipe
+    kind: question
+    sequence: 2
+    label: "Is there a standard recipe?"
+    question_text: "Is there a standard recipe?"
+    answer_text: "A 2001 BBC News e-cyclopedia entry reports that a 1998 survey of 48 chicken tikka masalas found chicken the only ingredient they all shared, and that the dish constitutes a wide range of variable ingredients."
+    source: s08-bbc-2001-ecyclopedia-chicken-tikka-masala
+    locator: "CONSTITUTES: wide range of variable ingredients. A 1998 survey by Real Curry Restaurant Guide of 48 different CTMs found only common ingredient was chicken."
+    scope_note: "The entry gives no details of how the survey was carried out."
+  - key: p-ctm-who-claims-to-have-invented-it
+    kind: question
+    sequence: 3
+    label: "Who claims to have invented it?"
+    question_text: "Who claims to have invented it?"
+    answer_text: "A 2009 early day motion in the House of Commons recorded it as invented in Glasgow by the Shish Mahal's proprietor."
+    source: s02-edm-1911-glasgow-chicken-tikka-masala
+    locator: "recognises that it was invented in the great City of Glasgow by Ali Ahmed Aslam, proprietor of the Shish Mahal restaurant in Glasgow's West End in the seventies"
+  - key: p-ctm-is-it-really-a-british-invention
+    kind: question
+    sequence: 4
+    label: "Is it really a British invention?"
+    question_text: "Is it really a British invention?"
+    answer_text: "Jason Edwards's article in The Political Quarterly says the dish may have been invented several times over in the 1960s by 'Bangladeshi' chefs, even though Bangladesh did not gain independence until 1971 — the year the same article places the supposed invention, in a Glasgow restaurant."
+    source: s05-edwards-2019-gastronationalism
+    locator: "apocryphally said to have been dreamt up one wet night in 1971 in a Glasgow restaurant to satisfy the demands of a customer who had complained of the dryness of his chicken curry. ... The dish may have been invented several times over, however, in the 1960s by ‘Bangladeshi’ chefs, even if Bangladesh did not gain independence till the same year of its putative invention in the preceding story."
+  - key: p-ctm-the-glasgow-protected-origin-campaign
+    kind: present_day
+    sequence: 1
+    label: "The Glasgow protected-origin campaign"
+    country: "United Kingdom"
+    region: "Glasgow"
+    context_kind: documented_reception
+    difference: "A 2009 early day motion asked the House of Commons to back a campaign for Glasgow to be given EU Protected Designation of Origin for the dish."
+    source: s02-edm-1911-glasgow-chicken-tikka-masala
+    locator: "supports the campaign for Glasgow to be given EU Protected Designation of Origin of this most popular dish."
+  - key: p-ctm-a-glasgow-restaurant-that-left-it-off
+    kind: present_day
+    sequence: 2
+    label: "A Glasgow restaurant that left it off"
+    country: "United Kingdom"
+    region: "Glasgow"
+    context_kind: individual_interpretation
+    difference: "A 2010 study of one Glasgow restaurant, the Dhabba, recorded chicken korma and chicken tikka masala as absent from its menu, being regarded as unauthentic dishes."
+    source: s04-maclaren-purewal-2010-glasgow-curries
+    locator: "Typical popular dishes such as Chicken Korma and Chicken Tikka Masala do not feature on the Dhabba menu, as they are regarded as unauthentic dishes."
+  - key: p-ctm-mocked-as-the-antithesis-of-real-indian-food
+    kind: present_day
+    sequence: 3
+    label: "Mocked as the antithesis of real Indian food"
+    country: "United Kingdom"
+    context_kind: documented_reception
+    difference: "Elizabeth Buettner's study records popular dishes like chicken tikka masala mocked as the antithesis of real Indian food as often as they were celebrated as a British national dish."
+    source: s03-buettner-2009-curry-house-traditions
+    locator: "popular dishes like chicken tikka masala were mocked as the antithesis of “real” Indian food as often as they were celebrated as a “British national dish”"
+  - key: p-ctm-withdrawal-symptoms-in-the-lords
+    kind: present_day
+    sequence: 4
+    label: "Withdrawal symptoms in the Lords"
+    country: "United Kingdom"
+    context_kind: documented_reception
+    difference: "In a 2002 House of Lords debate, Lord Parekh said many in the House would experience withdrawal symptoms without the curry, and even perhaps the chicken tikka masala, once or twice a week."
+    source: s01-lords-2002-multi-ethnicity-debate
+    locator: "Asians have so profoundly transformed our cuisine that many in your Lordships' House would experience withdrawal symptoms without the curry, and even perhaps the chicken tikka masala, once or twice a week."
+  - key: p-ctm-an-indian-chef-s-reading
+    kind: present_day
+    sequence: 5
+    label: "An Indian chef's reading"
+    country: "India"
+    context_kind: individual_interpretation
+    difference: "Celebrity chef and TV host Ranveer Brar says that, for him, the dish being a curry makes it Indian enough."
+    source: s07-scmp-2020-chicken-tikka-masala-history
+    locator: "Celebrity chef and TV host Ranveer Brar says that chicken tikka masala is basically a curry. “In India, gravies came about when chilli peppers and tomatoes were brought in by the Portuguese. It wasn’t until the 17th century that gravy-based curries were popularised for the English, by Anglo-Indian cooks. While many stories exist about the true roots of chicken tikka masala, for me, the dish being a curry makes it Indian enough for me.”"

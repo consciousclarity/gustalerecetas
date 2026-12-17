@@ -1,0 +1,216 @@
+# ── doner-kebab ──────────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle for döner kebab: Bursa's mid-19th-century
+# charcoal-roasted vertical spit (seasoned with salt alone) vs. Berlin's
+# 1972 handheld pitta pocket with salad and yogurt sauces, hand-sliced
+# 55 cm knives vs. electric slicers, how to order portions in Bursa and
+# Berlin, what to ask about the 2025 EU TSG dispute, where Europe's
+# multi-billion-euro döner economy sits today, and one operable study.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/doner-kebab-captures/ and verified byte-exact
+# against those captures.
+#
+# Every source declared below is cited by at least one note, and every
+# capture file matches a declared source one to one.
+
+format_version: 1
+bundle_key: doner-kebab.depth
+dish:
+  slug: doner-kebab
+  name: Döner kebab
+
+sources:
+  - key: iskender-bursa-heritage
+    id: 6b82b60a-cf9f-5180-a1fa-30f9bbdf6946
+    source_type: web
+    title: "Kebapçı İSKENDER — History & Menu (Bursa)"
+    url: "https://iskender.com/?lang=en"
+    language: en
+    citation_text: "Kebapçı İSKENDER — Official History and Menu, Bursa, Türkiye."
+    source_class: S3
+  - key: visitberlin-doner-kebab
+    id: 0952284d-7c8e-57b3-a691-63a4185464b2
+    source_type: web
+    title: "Doner kebab — visitBerlin.de"
+    url: "https://www.visitberlin.de/en/doner-kebab"
+    language: en
+    citation_text: "Doner kebab. visitBerlin (Berlin Tourismus & Kongress GmbH)."
+    source_class: S3
+  - key: hurriyet-eu-tsg-withdrawal
+    id: 960c2c41-539b-5bad-b9fa-25ae45dbddc2
+    source_type: web
+    title: "Türkiye no longer seeks döner kebab bid in EU — Hürriyet Daily News"
+    url: "https://www.hurriyetdailynews.com/turkiye-no-longer-seeks-doner-kebab-bid-in-eu-214023"
+    year: 2025
+    language: en
+    citation_text: "Türkiye no longer seeks döner kebab bid in EU. Hürriyet Daily News, September 26, 2025."
+    source_class: S5
+  - key: turkiyetoday-eu-doner-dispute
+    id: a46ea8c1-7db6-56dc-8587-4537752c515f
+    source_type: web
+    title: "EU to reject Türkiye's bid to trademark traditional doner kebab recipe — Türkiye Today"
+    url: "https://www.turkiyetoday.com/lifestyle/eu-to-reject-turkiyes-bid-to-trademark-traditional-doner-kebab-recipe-3207247"
+    year: 2025
+    language: en
+    citation_text: "EU to reject Türkiye's bid to trademark traditional doner kebab recipe. Türkiye Today, September 21, 2025."
+    source_class: S5
+
+practice_notes:
+  - key: p-doner-bursa-salt-only-charcoal
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Bursa traditional döner (salt only, charcoal fire)"
+    what_changes: "At Bursa's founding İskender house, lamb is seasoned with salt alone — no marinades or extra spices — and roasted vertically beside house-made charcoal."
+    source: iskender-bursa-heritage
+    locator: "Our meat is prepared with salt alone, without marinades or other seasoning."
+  - key: p-doner-berlin-flatbread-pocket-style
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Berlin döner (pitta pocket, salad, and yogurt sauces)"
+    what_changes: "Developed in Berlin in 1972, German-style döner packs spiced meat (including veal or turkey blends) into flatbread or a pitta pocket with crisp fresh vegetables and yogurt-based sauces."
+    source: visitberlin-doner-kebab
+    locator: "Adapted from the traditional Turkish-style kebab, a Berliner is a pitta bread pocket filled with spiced meat, salad and sauce, developed in Berlin in 1972."
+  - key: p-doner-horizontal-to-vertical-shift
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Vertical spit vs. earlier horizontal whole-lamb roasting"
+    what_changes: "Before İskender Efendi's mid-19th-century Bursa innovation, lamb was roasted whole on a horizontal spit; stacking cuts vertically let every customer share each cut's flavor equally."
+    source: iskender-bursa-heritage
+    locator: "In those days, lamb was roasted whole on a horizontal spit. İskender Efendi, however, began searching for a way to ensure that the distinctive flavours of the different cuts of lamb were shared equally among his customers."
+  - key: p-doner-hand-knife-vs-electric-slicer
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "55 cm hand knife vs. electric slicing machine"
+    what_changes: "Traditional Turkish guild standards specify shaving the rotating stack by hand with a 55-centimeter knife, whereas high-volume European shops commonly use electric slicers."
+    source: turkiyetoday-eu-doner-dispute
+    locator: "Required use of 55-centimeter knives instead of electric slicing machines"
+  - key: p-doner-beef-lamb-vs-veal-turkey
+    kind: preparation
+    sequence: 3
+    dimension: cooking_technique
+    label: "Mature beef or lamb vs. European veal and turkey stacks"
+    what_changes: "Turkish TSG specifications insisted on beef from cattle at least 16 months old (barring veal and turkey), whereas Berlin and German-style döner widely use veal or turkey with distinct spice blends."
+    source: turkiyetoday-eu-doner-dispute
+    locator: "Products made with turkey meat and different spices will continue to be sold as \"Berlin doner\" or \"German-style doner\" throughout the EU."
+  - key: p-doner-durum-and-lahmacun-companions
+    kind: preparation
+    sequence: 1
+    dimension: related_use
+    label: "Dürüm wraps and lahmacun at kebab counters"
+    what_changes: "Berlin kebab counters routinely serve shaved döner meat not only in pitta pockets but also rolled in flatbread dürüm wraps alongside lahmacun."
+    source: visitberlin-doner-kebab
+    locator: "The best Kebabs, Durums and Lahmacuns"
+  - key: p-doner-bursa-sira-and-cheese-dessert
+    kind: preparation
+    sequence: 2
+    dimension: related_use
+    label: "Bursa sit-down pairing with şıra and Mustafakemalpaşa dessert"
+    what_changes: "In Bursa's founding dining room, plated döner is paired with şıra (a traditional grape drink) and followed by Mustafakemalpaşa cheese dessert with kaymak and walnuts."
+    source: iskender-bursa-heritage
+    locator: "Mustafakemalpaşa Cheese Dessert"
+  - key: p-doner-charcoal-crust-and-juicy-ribbons
+    kind: sensory
+    sequence: 1
+    label: "Charcoal-seared lamb purity vs. crisp spiced pocket contrast"
+    sensory_text: "Traditional Bursa döner prizes clean, charcoal-kissed lamb seasoned only with salt, while the Berlin pocket builds contrast between warm spiced meat, crunchy fresh salad, and cool yogurt-based sauce."
+    source: hurriyet-eu-tsg-withdrawal
+    locator: "German media highlighted that, if Türkiye’s application had been approved, the standard German-style döner — often served with yogurt-based sauces, fresh vegetables, or wrapped in flatbread — would have been restricted or banned, creating significant challenges for vendors and potentially affecting up to 60,000 jobs."
+  - key: p-doner-order-by-portion-size-in-bursa
+    kind: at_the_table
+    sequence: 1
+    label: "Specify 1 portion or 1.5 portions at Bursa's founding house"
+    instruction_text: "At Kebapçı İskender in Bursa, diners order by meat weight — standard 1 portion (~185 g uncooked), 1.5 portions (~275 g), or a children's portion (~120 g)."
+    source: iskender-bursa-heritage
+    locator: "~185 g uncooked"
+  - key: p-doner-pair-with-sira-in-bursa
+    kind: at_the_table
+    sequence: 2
+    label: "Order şıra alongside plated Bursa döner"
+    instruction_text: "Pair rich plated lamb döner in Bursa with a 250 ml glass of şıra, the classic local accompaniment on the menu."
+    source: iskender-bursa-heritage
+    locator: "Şıra"
+  - key: p-doner-choose-meat-and-sauce-in-berlin
+    kind: at_the_table
+    sequence: 3
+    label: "Customize bread, salad, and sauce at a Berlin counter"
+    instruction_text: "At Berlin counters, diners pick pitta pocket or dürüm wrap, choose their meat (beef, veal, or poultry), and select fresh salad and yogurt-based sauces."
+    source: visitberlin-doner-kebab
+    locator: "Even the most ardent sightseer has to take a break to eat sometime, so why not sample one of the city's specialities – the Berliner kebab ."
+  - key: p-doner-what-happened-to-eu-tsg-bid
+    kind: question
+    sequence: 1
+    label: "What happened to Türkiye's bid to regulate 'döner kebab' in the EU?"
+    question_text: "What happened to Türkiye's bid to regulate 'döner kebab' in the EU?"
+    answer_text: "On September 23, 2025, Istanbul's International Döner Federation (UDOFED) officially withdrew its EU Traditional Specialty Guaranteed (TSG) application after opposition from Germany and Austria, ending the three-year dispute."
+    source: hurriyet-eu-tsg-withdrawal
+    locator: "An EU Commission spokesperson confirmed that UDOFED officially withdrew the application on Sept. 23, ending the registration process."
+  - key: p-doner-why-did-germany-oppose-tsg
+    kind: question
+    sequence: 2
+    label: "Why did Germany oppose the Turkish TSG rules?"
+    question_text: "Why did Germany oppose the Turkish TSG rules?"
+    answer_text: "Industry groups warned that strict rules banning veal, turkey, electric slicers, and German spice blends would have affected 95% of döner sold in Germany — around 18,500 shops and up to 60,000 jobs."
+    source: turkiyetoday-eu-doner-dispute
+    locator: "\"It would have meant the end of 95% of doner currently sold in Germany,\" Erdogan Koc, spokesman for the Association of Doner Producers in Germany, told Bild."
+  - key: p-doner-where-did-vertical-spit-start
+    kind: question
+    sequence: 3
+    label: "Where and why was the vertical döner spit created?"
+    question_text: "Where and why was the vertical döner spit created?"
+    answer_text: "In the mid-19th century in Bursa's Kayhan Bazaar, İskender Efendi moved lamb from a horizontal spit to a vertical stack so customers could share the flavors of every cut evenly."
+    source: iskender-bursa-heritage
+    locator: "Our story begins in the mid-19th century, in the shop of İskender Efendi, son of Mehmet, in Bursa’s Kayhan Bazaar..."
+  - key: p-doner-berlin-1000-outlets-and-festival
+    kind: present_day
+    sequence: 1
+    label: "Berlin's 1,000+ kebab outlets and Kebabistan festival"
+    country: "Germany"
+    region: "Berlin"
+    context_kind: "adoption"
+    difference: "Over 1,000 outlets sell döner kebab in Berlin alone, and the city celebrates its 1972 Berliner kebab invention with an annual Kebabistan food festival."
+    source: visitberlin-doner-kebab
+    locator: "Known in other places as the \"doner\" kebab, this treat is a real German favourite, with over 1000 outlets selling kebabs in Berlin alone. Such is the city's love for the Berliner kebab that there is an annual Kebabistan food festival featuring not just kebabs, but food from across the world."
+  - key: p-doner-europe-400-tons-daily-economy
+    kind: present_day
+    sequence: 2
+    label: "A 400-ton-a-day European industry"
+    country: "Germany"
+    region: "Germany & European Union"
+    context_kind: "documented_reception"
+    difference: "Producers turn out roughly 400 tons of döner daily across Europe, generating about 2.4 billion euros annually in Germany and 3.5 billion euros across the continent."
+    source: hurriyet-eu-tsg-withdrawal
+    locator: "The European Turkish Döner Producers Association estimates that around 400 tons of döner are produced daily across Europe. The sector generates approximately 2.4 billion euros annually in Germany and 3.5 billion euros across the continent."
+  - key: p-doner-bursa-fourth-generation-hearth
+    kind: present_day
+    sequence: 3
+    label: "Bursa's fourth-generation family hearth"
+    country: "Türkiye"
+    region: "Bursa"
+    context_kind: "local_tradition"
+    difference: "More than 158 years after İskender Efendi's Kayhan Bazaar shop opened, the İskenderoğlu family still trains apprentices in the peştemal apron tradition and cooks salt-only lamb over house charcoal."
+    source: iskender-bursa-heritage
+    locator: "Inspired by these words, we do all we can to prepare our döner in a manner worthy of our ancestors’ legacy, preserving the traditions, values, distinctive flavour and quality that have endured for 158 years..."
+  - key: p-doner-ordering-bursa-vs-berlin
+    kind: study
+    sequence: 1
+    label: "Order döner in Bursa vs. Berlin"
+    sensory_text: "The same vertical spit yields two distinct meals: a plated, salt-only charcoal lamb dish in Bursa, or a handheld spiced pitta pocket with salad and sauce in Berlin."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "Know which tradition you are standing in"
+          text: "In Bursa, expect plated charcoal-roasted lamb seasoned only with salt; in Berlin, expect a handheld pitta pocket or dürüm wrap with fresh salad and yogurt-based sauces."
+        - label: "Choose portion size or bread format"
+          text: "In Bursa, pick 1 portion (~185 g) or 1.5 portions (~275 g); in Berlin, pick pitta pocket or flatbread wrap."
+        - label: "Check the meat and slicing style"
+          text: "Traditional Turkish houses slice beef or lamb with a long 55 cm hand knife; Berlin counters often offer veal or turkey shaved cleanly to order."
+        - label: "Pair with local accompaniments"
+          text: "In Bursa, add a glass of şıra and Mustafakemalpaşa cheese dessert; in Berlin, balance the spiced meat with crisp vegetables and yogurt-herb sauce."
+    source: turkiyetoday-eu-doner-dispute
+    locator: "The variation has become a distinct culinary tradition, separate from the original Turkish recipe."

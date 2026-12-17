@@ -1,0 +1,212 @@
+# ── kimchi-jjigae ──────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. Applying it writes rows
+# into `dish_practice_notes` and nowhere else.
+#
+# What the live record already says, so the notes do not repeat it. The
+# live dish row carries one ingredient-category row, one cuisine row, two
+# technique rows, three lineage rows and two place associations. The
+# lineage rows describe a Korean stew of fermented kimchi simmered with
+# pork or tuna, its kinship to the aged-kimchi-and-doenjang stew and to
+# the gochujang-seasoned stews, and the idea of a fermented base under a
+# slow-cooked stew. The record has no journey beats and no cited sources.
+# No note here retells the naming or the lineage.
+#
+# What the notes are about, said plainly. The lineage rows point at the
+# fermented base, and the base is what these sources document. None of
+# the three sources is a recipe for the stew and none names it; every note
+# says only what its source says about kimchi: what a laboratory study of
+# kimchi found at different fermentation temperatures, and
+# the winter making of it (kimjang). Each prose names kimchi or kimjang,
+# never the stew. Nothing
+# here says how the stew itself is cooked, how long it simmers, or what
+# the pork or tuna adds; the sources do not carry it and the notes do not
+# guess.
+#
+# What the sources could have carried and the notes leave out, on purpose:
+#   - The heritage listings. UNESCO's and the National Folk Museum's
+#     accounts give the 2013 inscription of kimjang and the 2017
+#     national designation. They are history and standing, not practice,
+#     so no practice note carries them.
+#   - The study's metabolite and amino-acid tables and the species-level
+#     bacterial percentages. They are laboratory results, not something a
+#     cook does, and the captures stop before most of them.
+#   - The brined-cabbage study (Foods 10(8), 1935) and its industrial
+#     brining optimum. It describes factory manufacture, not household
+#     salting, so it is not a source here.
+#   - The Heliyon introduction's background statements on cold storage
+#     and a warm start, and its Leuconostoc and 15 or 25 degree results.
+#     They cite earlier papers, not this study's own experiment, which ran
+#     at 4, 10 and 15 degrees only.
+#   - The kimchiso filling, the factory ingredient shares and the kinds of
+#     kimchi by vegetable: stored rows no reader sees, and not the stew.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/kimchi-jjigae-captures/ and were checked
+# against those captures. A locator may join two quotes from one capture
+# with an ellipsis; the two Heliyon notes that give temperatures do, pairing
+# the measurement with the methods sentence that names the temperatures.
+# The captures are the cleaned text of the page:
+# markdown link targets and emphasis marks are taken out, and the
+# capture's NOTE line says so.
+#
+# The sources are declared once here. A claim may cite only a source this
+# file declares.
+
+format_version: 1
+bundle_key: kimchi-jjigae.depth
+dish:
+  slug: kimchi-jjigae
+  name: Kimchi Jjigae
+
+sources:
+  - key: s01-unesco-kimjang
+    id: 32d40c35-eabf-5afe-8540-8b27643c2998
+    source_type: web
+    title: "Kimjang, making and sharing kimchi in the Republic of Korea - UNESCO Intangible Cultural Heritage"
+    url: "https://ich.unesco.org/en/RL/kimjang-making-and-sharing-kimchi-in-the-republic-of-korea-00881"
+    year: 2013
+    language: en
+    citation_text: "Kimjang, making and sharing kimchi in the Republic of Korea, Representative List of the Intangible Cultural Heritage of Humanity, UNESCO"
+    source_class: S2
+  - key: s02-nfm-kimjang
+    id: 82cbd0d6-73ef-55e4-9b36-af24b01b4d3a
+    source_type: web
+    title: "Kimjang — Encyclopedia of Korean Folk Culture"
+    url: "https://folkency.nfm.go.kr/en/topic/detail/7405"
+    language: en
+    citation_text: "Kimjang, Encyclopedia of Korean Folk Culture, National Folk Museum of Korea"
+    source_class: S2
+  - key: s03-heliyon-temperature-kimchi
+    id: 5a393493-4e46-5c5d-820f-4026c4f6ed8d
+    source_type: web
+    title: "Temperature impact on microbial and metabolic profiles in kimchi fermentation"
+    url: "https://www.cell.com/heliyon/fulltext/S2405-8440%2824%2903205-5"
+    year: 2024
+    language: en
+    citation_text: "Temperature impact on microbial and metabolic profiles in kimchi fermentation, Heliyon 10(5), e27174"
+    source_class: S5
+
+# ── the practice notes -- PHASE D ────────────────────────────────────
+#
+# THE COMPARISON, precisely. One group compares notes and it names its
+# axis: the temperature the kimchi ferments at, filed under the kimchi,
+# which is the house's own framing of the stew's base, not a claim any
+# source makes. The Heliyon study's own
+# experiment set 4 degrees against 10 and 15, and three notes carry what
+# it measured: the bacterial community, the acidity and the glucose.
+# Everything else stands alone and renders as a plain list entry, which
+# is what a single example should do.
+
+practice_notes:
+  # ── what the ferment does with its temperature ────────────────────
+  - key: p-kimchi-jjigae-ten-to-fifteen-degrees
+    kind: preparation
+    sequence: 1
+    dimension: component_dish
+    label: "The 10–15 °C ferment"
+    what_changes: "In the kimchi the Heliyon study tested, fermenting at 10–15 °C rather than 4 °C gave a lactic acid bacteria community of greater diversity and richness."
+    source: s03-heliyon-temperature-kimchi
+    locator: "Elevated temperatures within the range of 10–15 °C had a significant impact on the community of lactic acid bacteria (LAB) compared to 4 °C, leading to increased bacterial diversity and richness."
+  - key: p-kimchi-jjigae-acidity-by-the-fourth-week
+    kind: preparation
+    sequence: 2
+    dimension: component_dish
+    label: "Acidity by the fourth week"
+    what_changes: "In the kimchi the Heliyon study tested, acidity reached 1.51% by the fourth week at 4 °C against 4.07% at 15 °C."
+    source: s03-heliyon-temperature-kimchi
+    locator: "The kimchi samples were placed in a plastic bag and refrigerated at various temperatures: 4 °C (Kimchi A), 10 °C (Kimchi B), and 15 °C (Kimchi C). ... Kimchi A started with a pH of 5.09 and an acidity of 0.75% in the first week. By the second week, the pH decreased to 4.54, and acidity increased to 1.07%, and by the fourth week, the pH was 4.37 and acidity 1.51%. Kimchi B started with a pH of 4.21 and acidity of 1.69% in the first week. In the second week, the pH dropped to 4.02 and acidity rose to 1.83%. The pH was 4.02 and acidity slightly decreased to 2.32% in the fourth week. Kimchi C began with a pH of 4.07 and an acidity of 1.83% in the first week. The second week marked a drop in pH to 3.81 and an increase in acidity to 2.63%. The fourth week exhibited the lowest pH of 3.63 and highest acidity at 4.07%."
+  - key: p-kimchi-jjigae-sugar-used-up-sooner
+    kind: preparation
+    sequence: 3
+    dimension: component_dish
+    label: "Glucose after the first week"
+    what_changes: "In the kimchi the Heliyon study tested, glucose stood at 13.54, 9.41 and 6.26 mg/ml after one week at 4, 10 and 15 °C."
+    source: s03-heliyon-temperature-kimchi
+    locator: "The kimchi samples were placed in a plastic bag and refrigerated at various temperatures: 4 °C (Kimchi A), 10 °C (Kimchi B), and 15 °C (Kimchi C). ... In week 1, the glucose content of Kimchi A, B, and C decreased to 13.54 ± 1.09, 9.41 ± 1.22, and 6.26 ± 0.32 mg/ml, respectively (Fig. 2 A)."
+
+  # ── the winter making, and how it has changed ─────────────────────
+  - key: p-kimchi-jjigae-watching-the-forecast
+    kind: present_day
+    sequence: 1
+    label: "Choosing the day by the forecast"
+    country: "Korea"
+    context_kind: "local_tradition"
+    difference: "For kimjang, the winter kimchi-making, UNESCO says housewives monitor weather forecasts to determine the most favourable date and temperature."
+    source: s01-unesco-kimjang
+    locator: "Housewives monitor weather forecasts to determine the most favourable date and temperature for preparing kimchi."
+  - key: p-kimchi-jjigae-neighbours-come-to-help
+    kind: present_day
+    sequence: 2
+    label: "Neighbours help, and take kimchi home"
+    country: "Korea"
+    context_kind: "local_tradition"
+    difference: "On kimjang day, according to the National Folk Museum, family and neighbours came to help with the labour, were fed, and shared out the kimchi made that day."
+    source: s02-nfm-kimjang
+    locator: "Kimjang requires much labor. This is why family and neighbors would come to help. Meals are provided to those who help, and the kimchi made that day is distributed among the participants."
+  - key: p-kimchi-jjigae-a-family-method-passed-on
+    kind: present_day
+    sequence: 3
+    label: "A family method, passed on"
+    country: "Korea"
+    context_kind: "local_tradition"
+    difference: "UNESCO says the methods and ingredients of kimjang, the making of kimchi, differ by region and are kept as family heritage, typically handed from mother-in-law to daughter-in-law."
+    source: s01-unesco-kimjang
+    locator: "There are regional differences, and the specific methods and ingredients used in Kimjang are considered an important family heritage, typically transmitted from a mother-in-law to her newly married daughter-in-law."
+  - key: p-kimchi-jjigae-kimjang-on-payday
+    kind: present_day
+    sequence: 4
+    label: "Kimjang on payday"
+    country: "Korea"
+    context_kind: "local_tradition"
+    difference: "Kimjang, once done before the ground froze, came to fall on payday or on the day the kimchi bonus was paid, the National Folk Museum records."
+    source: s02-nfm-kimjang
+    locator: "Traditionally, kimchi was made before the ground froze, but in modern times, people used their salaries to purchase the ingredients, leading to an alignment of Kimjang day with payday or the day when people received their kimchi bonus."
+  - key: p-kimchi-jjigae-the-kimchi-refrigerator
+    kind: present_day
+    sequence: 5
+    label: "The kimchi refrigerator in place of the jar"
+    country: "Korea"
+    context_kind: "local_tradition"
+    difference: "In the 1980s, in the National Folk Museum's account, as people moved into apartments, a refrigerator dedicated to storing kimchi was developed, replacing the traditional kimchi jars."
+    source: s02-nfm-kimjang
+    locator: "In the 1980s, as people traded homes for apartments, there was no suitable place to store kimchi. Accordingly, a Korean home appliance company developed a refrigerator dedicated to storing kimchi, replacing traditional kimchi jars."
+
+  # ── the taste ─────────────────────────────────────────────────────
+  - key: p-kimchi-jjigae-temperature-and-taste
+    kind: sensory
+    sequence: 1
+    label: "Temperature and the taste of the kimchi"
+    sensory_text: "The Heliyon authors conclude that the temperature kimchi ferments at shapes the flavour and taste of the kimchi they tested."
+    source: s03-heliyon-temperature-kimchi
+    locator: "These findings show the crucial role played by temperature in controlling the fermentation process, thereby influencing the bacterial succession and the resulting flavor and taste of the product."
+
+  # ── at the table ──────────────────────────────────────────────────
+  - key: p-kimchi-jjigae-boiled-pork-on-the-day
+    kind: at_the_table
+    sequence: 1
+    label: "Boiled pork with the fresh kimchi"
+    instruction_text: "On kimjang day, the National Folk Museum says it became common practice to eat boiled pork with the freshly made kimchi."
+    source: s02-nfm-kimjang
+    locator: "It became common practice to enjoy boiled pork with freshly made kimchi that same day with those who came to offer assistance."
+
+  # ── the study ─────────────────────────────────────────────────────
+  - key: p-kimchi-jjigae-the-kimjang-year
+    kind: study
+    sequence: 1
+    label: "The year of making winter kimchi"
+    sensory_text: "UNESCO's account of kimjang is a calendar: the seafood, the salt and the chilli are each secured in their own season before the kimchi is made in late autumn."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "Spring: the seafood"
+          text: "Procure shrimp, anchovy and other seafood, and salt and ferment it."
+        - label: "Summer: the salt"
+          text: "Buy the sea salt for the brine."
+        - label: "Late summer: the chilli"
+          text: "Dry the red chilli peppers and grind them into powder."
+        - label: "Late autumn: the making"
+          text: "Make and share the kimchi in quantity, so that every household has enough to last the winter."
+    source: s01-unesco-kimjang
+    locator: "Preparation follows a yearly cycle. In spring, households procure shrimp, anchovy and other seafood for salting and fermenting. In summer, they buy sea salt for the brine. In late summer, red chilli peppers are dried and ground into powder. Late autumn is Kimjang season, when communities collectively make and share large quantities of kimchi to ensure that every household has enough to sustain it through the long, harsh winter."

@@ -429,3 +429,7 @@ phase = "chain"
 [[migration]]
 file = "db/migrations/gus-258-fish-sauce-category.sql"
 phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-259-vanguard-metadata-cleanup.sql"
+phase = "chain"

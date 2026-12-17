@@ -1,0 +1,234 @@
+/* ============================================================
+   THE DISH-PAGE BUILDING BLOCKS (WP-V2) — docs/design/COMPONENTS.md
+   Class prefix `dp-`, BEM. Tokens only: every colour, font family and
+   font size is a var() from docs/design/tokens.json. No per-dish rule
+   ever goes in this file. scripts/design/check-design-css.mjs enforces it.
+   ============================================================ */
+
+/* ── Text patterns ── */
+.dp-kicker {
+  margin: 0 0 var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.dp-lede {
+  margin: var(--space-3) 0 0;
+  max-width: 40em;
+  font-size: var(--fs-lede);
+  line-height: var(--lh-snug);
+  color: var(--sub);
+}
+
+/* ── InkRule: the hand-inked stroke under an H2 (decorative background) ── */
+.dp-ink-rule {
+  padding-block-end: var(--space-3);
+  background: var(--ink-rule);
+}
+[dir="rtl"] .dp-ink-rule {
+  background-position: right bottom;
+}
+@media (max-width: 599px) {
+  .dp-ink-rule {
+    background-size: 90px 8px;
+  }
+}
+
+/* ── Section ── */
+.dp-section {
+  border-top: 1px solid var(--line);
+  padding-block: var(--space-7);
+}
+@media (min-width: 900px) {
+  .dp-section {
+    padding-block: var(--section-pad);
+  }
+}
+.dp-section__title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--fs-display-2);
+  line-height: var(--lh-display);
+  color: var(--ink);
+}
+.dp-section__body {
+  margin-top: var(--space-6);
+}
+
+/* Empty: the compact form (DISH-PAGE.md §5). The section stays; it shrinks. */
+.dp-section--empty {
+  padding-block: var(--space-5);
+}
+.dp-section--empty .dp-section__title {
+  font-size: var(--fs-display-3);
+}
+.dp-section--empty .dp-section__body {
+  margin-top: var(--space-3);
+}
+@media (min-width: 900px) {
+  .dp-section--empty {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--space-6);
+  }
+  .dp-section--empty .dp-section__body {
+    margin-top: 0;
+  }
+}
+
+/* ── EmptyState ── */
+.dp-empty__text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+.dp-empty__add {
+  color: var(--accent);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dp-empty__add:hover {
+  color: var(--accent-dark);
+}
+.dp-empty__gap {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/* ── SabiNote ── */
+.dp-sabi {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.dp-sabi__bird {
+  flex: none;
+  width: 46px;
+  height: auto;
+}
+.dp-sabi--sm .dp-sabi__bird {
+  width: 34px;
+}
+.dp-sabi--hero .dp-sabi__bird {
+  width: 58px;
+}
+.dp-sabi__line {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: var(--fs-lede);
+  line-height: var(--lh-snug);
+  color: var(--sabi);
+}
+.dp-sabi--on-ink .dp-sabi__line {
+  color: var(--sabi-on-ink);
+}
+[dir="rtl"] .dp-sabi__bird {
+  transform: scaleX(-1);
+}
+
+/* ── DishCard ── */
+.dp-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--ink);
+  text-decoration: none;
+}
+.dp-card__media {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  aspect-ratio: 4 / 3;
+}
+.dp-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dp-card__tile {
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  height: 100%;
+  padding: var(--space-4);
+  text-align: center;
+  font-family: var(--script);
+  font-size: var(--fs-display-3);
+  color: var(--sub);
+}
+.dp-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.dp-card__name {
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-snug);
+}
+.dp-card__native {
+  align-self: flex-start;
+  font-family: var(--script);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-card__meta {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.dp-card__reason {
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-card:hover .dp-card__media {
+  border-color: var(--line-strong);
+}
+.dp-card:hover .dp-card__name {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.dp-card:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-lg);
+}
+
+.dp-card--mini,
+.dp-card--row {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
+}
+.dp-card--mini .dp-card__media {
+  flex: none;
+  width: 56px;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+}
+.dp-card--row .dp-card__media {
+  flex: none;
+  width: 72px;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+}
+.dp-card--mini .dp-card__tile,
+.dp-card--row .dp-card__tile {
+  padding: var(--space-1);
+  font-size: var(--fs-small);
+}
+.dp-card--mini .dp-card__name {
+  font-size: var(--fs-lede);
+}

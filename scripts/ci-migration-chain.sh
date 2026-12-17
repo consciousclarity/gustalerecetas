@@ -599,6 +599,7 @@ MIGRATION_GUS255=db/migrations/gus-255-ai-illustration-flag-backfill.sql
 MIGRATION_GUS256=db/migrations/gus-256-dish-duplicate-merges-phase2.sql
 MIGRATION_GUS257=db/migrations/gus-257-vanguard-100-catalogue.sql
 MIGRATION_GUS258=db/migrations/gus-258-fish-sauce-category.sql
+MIGRATION_GUS259=db/migrations/gus-259-vanguard-metadata-cleanup.sql
 
 # 0073 CREATES THE BUNDLE LEDGER: `public.gus_bundles_applied`, the
 # audit trail of the DISH DEPTH BUNDLES that scripts/gustale-import
@@ -1865,6 +1866,21 @@ grep -qE 'GUS258_FISH_SAUCE_CATEGORY_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/
   || { echo "FAILED: gus-258 did not report a non-zero PASS count"; grep -E 'GUS258_FISH_SAUCE_CATEGORY_PROOFS' /tmp/mgus258.log | tail -3; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS258_FISH_SAUCE_CATEGORY_PROOFS' /tmp/mgus258.log | tail -1 || true
+
+# gus-259 -- the Vanguard 100 metadata cleanup: three media alt texts
+# that carried a private address or an unfilled placeholder, and five
+# ingredient categories (one of them a published duplicate with no
+# category and no dish).
+echo "--- the Vanguard 100 metadata cleanup"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS259" >/tmp/mgus259.log 2>&1 \
+  || { echo "FAILED: gus-259"; grep -E 'ERROR|NOTICE' /tmp/mgus259.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the gus-259 proofs" "GUS259_VANGUARD_METADATA_CLEANUP_PROOFS" /tmp/mgus259.log \
+  || { echo "FAILED: the gus-259 marker check"; fail=1; }
+grep -qE 'GUS259_VANGUARD_METADATA_CLEANUP_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus259.log \
+  || { echo "FAILED: gus-259 did not report a non-zero PASS count"; grep -E 'GUS259_VANGUARD_METADATA_CLEANUP_PROOFS' /tmp/mgus259.log | tail -3; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'GUS259_VANGUARD_METADATA_CLEANUP_PROOFS' /tmp/mgus259.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

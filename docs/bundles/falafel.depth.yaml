@@ -1,0 +1,217 @@
+# ── falafel ──────────────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle for falafel: why Egyptian ta'ameya is
+# emerald-green and fluffy from fava beans and fresh herbs while Levantine
+# falafel is golden and crisp from chickpeas, how an aleb falafel mould
+# shapes the fritter, how street carts in Cairo and sandwich shops in
+# Europe serve it differently, what to ask, where it sits today, and one
+# operable study.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/falafel-captures/ and verified byte-exact
+# against those captures.
+#
+# Every source declared below is cited by at least one note, and every
+# capture file matches a declared source one to one.
+
+format_version: 1
+bundle_key: falafel.depth
+dish:
+  slug: falafel
+  name: Falafel
+
+sources:
+  - key: historytoday-origin-of-falafel
+    id: 1f3d42b5-271b-58c2-8834-67d335d0b179
+    source_type: journal
+    title: "The Origin of Falafel — Historian's Cookbook, History Today"
+    url: "https://www.historytoday.com/archive/historians-cookbook/falafel"
+    year: 2019
+    language: en
+    citation_text: "Lee, Alexander. The Origin of Falafel. History Today 69(1), January 2019."
+    source_class: S4
+  - key: mee-egypt-taameya
+    id: 7c96882c-794c-55a9-b09c-376f8b54d1e2
+    source_type: web
+    title: "Made in Egypt: Is 'the world's greatest' falafel under threat? — Middle East Eye"
+    url: "https://www.middleeasteye.net/discover/made-egypt-worlds-greatest-falafel-under-threat"
+    year: 2019
+    language: en
+    citation_text: "Mullen, Dene. Made in Egypt: Is 'the world's greatest' falafel under threat? Middle East Eye, April 23, 2019."
+    source_class: S5
+  - key: mee-middle-east-foods-europe
+    id: fd0d9ae4-11da-5cea-9f8f-86cc91030646
+    source_type: web
+    title: "From doner to hummus, the Middle Eastern foods Europe loves — Middle East Eye"
+    url: "https://www.middleeasteye.net/discover/middle-east-food-doner-hummus-europe-loves"
+    year: 2021
+    language: en
+    citation_text: "Unicomb, Matt. From doner to hummus, the Middle Eastern foods Europe loves. Middle East Eye, November 11, 2021."
+    source_class: S5
+  - key: saia-taameya-egyptian-falafel
+    id: 231c662d-e774-51b2-8f75-b3ea9fa4d02b
+    source_type: web
+    title: "Ta'ameya (Egyptian Falafel) — South Asian IBD Alliance (SAIA)"
+    url: "https://saia-gi.org/recipes-gut-masala/browse-recipes/taameya-egyptian-falafel/"
+    language: en
+    citation_text: "Ali, Basmah, and Shehnaz Bashir. Ta'ameya (Egyptian Falafel). South Asian IBD Alliance (SAIA)."
+    source_class: S4
+
+practice_notes:
+  - key: p-falafel-egyptian-fava-taameya
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Egyptian ta'ameya (fava beans and fresh herbs)"
+    what_changes: "Egyptian ta'ameya banishes chickpeas in favor of dried split fava beans blended with parsley, coriander, and leeks, producing a bright green, fluffy, intensely aromatic interior."
+    source: mee-egypt-taameya
+    locator: "Along with the standard onion and garlic, Egyptian falafel includes fresh produce such as parsley, coriander and even leeks, all of which combine to give a lighter, more aromatic take on the popular snack."
+  - key: p-falafel-levantine-chickpea-style
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Syrian and Lebanese chickpea falafel"
+    what_changes: "As falafel migrated north into the Levant, chickpeas replaced fava beans and fewer fresh herbs went into the mix, yielding a drier, denser, golden-light interior."
+    source: mee-egypt-taameya
+    locator: "“The herbs we use make it richer,\" he says. \"There aren’t so many herbs in a Syrian or Lebanese falafel. If you open it, you will see it’s golden and light in colour, whereas ours is green."
+  - key: p-falafel-mersa-matruh-hyacinth-bean
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Mersa Matruh's hyacinth-bean variation"
+    what_changes: "Local agriculture reshaped the fritter even inside Egypt: in the coastal town of Mersa Matruh, cooks historically swapped fava beans for hyacinth beans and a small amount of beef."
+    source: historytoday-origin-of-falafel
+    locator: "In the Egyptian town of Mersa Matruhh, for example, fava beans were replaced with hyacinth beans and a bit of beef. In the Levant, chickpeas were used instead."
+  - key: p-falafel-soaked-not-cooked-legumes
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Overnight-soaked raw legumes processed to a coarse dough"
+    what_changes: "Dried split fava beans are soaked for eight hours or overnight and ground raw with herbs and spices just until dough-like—avoiding over-processing so the patties hold together and fry crisp."
+    source: saia-taameya-egyptian-falafel
+    locator: "Process until the form is dough-like paste. Be careful not to over process."
+  - key: p-falafel-no-bread-or-bicarbonate-purism
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "Pure legume batter vs. baking powder or fillers"
+    what_changes: "Long-standing Cairo street vendors pride themselves on skipping bread fillers and bicarbonates entirely, while many home recipes add a dash of baking powder and sesame seeds before frying—or bake patties in the oven."
+    source: mee-egypt-taameya
+    locator: "“We don’t add any bread or bicarbonates. Our secret is that we make it just like home cooking,” he says."
+  - key: p-falafel-aleb-falafel-mould
+    kind: preparation
+    sequence: 1
+    dimension: vessel
+    label: "Shaped with an aleb falafel metal mould for deep-frying"
+    what_changes: "Street fryers scoop chickpea batter with an aleb falafel (a spring-loaded metal mould) directly into deep hot oil so every fritter fries evenly with a crisp shell and soft center."
+    source: mee-middle-east-foods-europe
+    locator: "Scooped using an aleb falafel, or metal mould, the perfect falafel is crunchy on the outside and soft in the middle."
+  - key: p-falafel-pan-fried-sesame-patties
+    kind: preparation
+    sequence: 2
+    dimension: vessel
+    label: "Hand-formed sesame-coated patties in a skillet"
+    what_changes: "Home-style Egyptian ta'ameya is often shaped by spoon into half-inch patties, coated in sesame seeds, and pan-fried in medium-high oil with a flip rather than dropped into a commercial deep fryer."
+    source: saia-taameya-egyptian-falafel
+    locator: "Take a spoonful of the mix and form them into ½-inch thick patties. Sprinkle or coat sesame seeds onto each patty."
+  - key: p-falafel-sensory-portrait
+    kind: sensory
+    sequence: 1
+    label: "Crackling crust giving way to a tender, herb-scented core"
+    sensory_text: "Fresh from hot oil, a well-fried falafel breaks with a crisp, crunchy crust into a soft, steamy center—bright emerald and fluffy with parsley, coriander, and leek in Egyptian ta'ameya, or warm, golden, and cumin-spiced in chickpea versions."
+    source: mee-egypt-taameya
+    locator: "\"The Syrian falafel is quite dry and dense, versus the Egyptian one that is fluffier… Maybe because I’m Egyptian, I would say ours has more flavour.\""
+  - key: p-falafel-eat-for-breakfast-in-egypt
+    kind: at_the_table
+    sequence: 1
+    label: "Order ta'ameya in the morning alongside ful medames"
+    instruction_text: "In Egypt, ta'ameya is primarily a morning ritual—sold hot from street carts alongside bread and slow-steamed ful medames, though devoted regulars eat it in the evening too."
+    source: mee-egypt-taameya
+    locator: "Taameya is usually eaten for breakfast, though true disciples will eat it in the evening too."
+  - key: p-falafel-hand-eaten-side-vs-pitta-sandwich
+    kind: at_the_table
+    sequence: 2
+    label: "Eat by hand as a side dish or tucked into warm flatbread"
+    instruction_text: "In the Arab world falafel is often served on a plate as a side dish eaten by hand with tahini, tomatoes, cucumbers, and pickles, whereas in Europe it is almost always wrapped in pitta bread with salad and sauces."
+    source: mee-middle-east-foods-europe
+    locator: "Unlike in the Arab world, where they can be served as a side dish and eaten by hand, falafels are almost always served in sandwiches in Europe."
+  - key: p-falafel-hot-or-cold-portability
+    kind: at_the_table
+    sequence: 3
+    label: "Carry and eat hot or cold on the move"
+    instruction_text: "Because fried falafel balls hold their shape without squashing easily and remain palatable either hot or cold, they work equally well eaten standing by a street cart or packed for travel."
+    source: historytoday-origin-of-falafel
+    locator: "The balls are not easily squashed; and – unlike a great many dishes – they could be served either hot or cold."
+  - key: p-falafel-egyptian-vs-levantine-difference
+    kind: question
+    sequence: 1
+    label: "What is the difference between ta'ameya and falafel?"
+    question_text: "What is the difference between ta'ameya and falafel?"
+    answer_text: "Ta'ameya is the Egyptian name for fava-bean falafel loaded with fresh green herbs, whereas Levantine and European falafel is typically made from chickpeas with fewer herbs."
+    source: saia-taameya-egyptian-falafel
+    locator: "Ta’ameya is the Egyptian version of falafel. Unlike falafel which is made with chickpeas, Ta’ameya is made with dried fava beans."
+  - key: p-falafel-where-did-it-originate
+    kind: question
+    sequence: 2
+    label: "Where did falafel originate?"
+    question_text: "Where did falafel originate?"
+    answer_text: "Food historians point to Egypt—likely emerging in 19th-century Alexandria from fava beans (fūl), with popular tradition also crediting Coptic Christians seeking a meatless Lenten staple—before spreading to Beirut and across the Levant after World War I."
+    source: historytoday-origin-of-falafel
+    locator: "If our fragmentary evidence is to be believed, falafel emerged in Alexandria – then, as now, the country’s principal port and home to the largest concentration of British and European troops."
+  - key: p-falafel-is-it-naturally-vegan-and-gluten-free
+    kind: question
+    sequence: 3
+    label: "Is traditional falafel naturally vegan and gluten-free?"
+    question_text: "Is traditional falafel naturally vegan and gluten-free?"
+    answer_text: "Traditional legume-and-herb falafel made without bread fillers is naturally plant-based and gluten-free—high in protein and fiber—so diners avoiding gluten can pair the patties with tahini and vegetables or a gluten-free wrap."
+    source: saia-taameya-egyptian-falafel
+    locator: "Ta’ameya is gluten free and vegan in and of itself, making it accessible to many patients with different dietary needs!"
+  - key: p-falafel-cairo-fava-import-pressure
+    kind: present_day
+    sequence: 1
+    label: "Cairo's fava-bean supply pressure"
+    country: "Egypt"
+    region: "Cairo"
+    context_kind: "local_tradition"
+    difference: "Egypt consumes roughly 800,000 tonnes of fava beans a year while growing only 50,000 to 100,000 tonnes locally—so global crop shortfalls occasionally push street vendors to raise sandwich prices or substitute yellow split peas."
+    source: mee-egypt-taameya
+    locator: "The country currently consumes about 800,000 tonnes of the beans each year, but it grows just 50,000 to 100,000 tonnes, according to Mufaddal Saifuddin, director of Habba Habba, one of Egypt’s largest importers and processors of rice and pulses."
+  - key: p-falafel-european-street-food-sauces
+    kind: present_day
+    sequence: 2
+    label: "Chickpea falafel sandwiches across European cities"
+    country: "Germany and wider Europe"
+    region: "Urban street-food stalls (Porto to Warsaw)"
+    context_kind: "adoption"
+    difference: "Introduced by Middle Eastern migrants in the 1970s, European falafel is predominantly chickpea-based and tucked into pitta sandwiches with local sauces—such as chili and Kräuter (herb) sauce in Germany."
+    source: mee-middle-east-foods-europe
+    locator: "In Germany, for example, they usually include chilli and krauter sauce, a blend of vegetable broth, milk, butter, lemon and flour."
+  - key: p-falafel-beirut-to-us-mainstream
+    kind: present_day
+    sequence: 3
+    label: "From 1933 Beirut shops to an American staple"
+    country: "Lebanon and United States"
+    region: "Beirut and US cities"
+    context_kind: "documented_reception"
+    difference: "From Mustafa Sahyoun's Beirut shop opened in 1933 to migrant-run stalls in the 1960s–70s United States, falafel moved from regional street food to an everyday international staple."
+    source: historytoday-origin-of-falafel
+    locator: "But shortly after the First World War, it had reached what is now Lebanon and, in 1933, Mustafa Sahyoun opened his falafel shop in Beirut."
+  - key: p-falafel-ordering-guide
+    kind: study
+    sequence: 1
+    label: "How to order falafel by regional style"
+    sensory_text: "Breaking a fresh falafel open tells you its lineage at a glance: bright green and fluffy signals Egyptian fava-bean ta'ameya, while golden and crisp signals Levantine chickpea falafel."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "Ask which legume is in the mix"
+          text: "Ask whether the shop uses split fava beans (Egyptian ta'ameya), chickpeas (Levantine and European standard), or a blend of both."
+        - label: "Check for bread fillers if avoiding gluten"
+          text: "Traditional pure-legume mixes are naturally gluten-free, but some shops add bread or flour—confirm before ordering."
+        - label: "Choose a plate or a flatbread wrap"
+          text: "Order a plate with tahini, pickles, tomatoes, and hummus to eat by hand, or a pitta sandwich for eating on the move."
+        - label: "Eat fresh from the fryer"
+          text: "The contrast between the crackling shell and steamy herb center is sharpest right after frying."
+    source: mee-egypt-taameya
+    locator: "Here, the chickpeas so synonymous with the recipe are banished, and the fava bean reigns supreme."

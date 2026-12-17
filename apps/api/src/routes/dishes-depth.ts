@@ -388,6 +388,20 @@ async function hasPracticeNotesTable(database: typeof db): Promise<boolean> {
  * The optional IMAGE of a note carries its own scope and provenance.
  * It is NOT the dish's main illustration: switching a comparison tab
  * must never relabel the main picture.
+ *
+ * THE EVIDENCE COLUMNS ARE NOT READ, AND THAT IS THE POINT.
+ *
+ * A note's `source_id` and `locator` are the same research furniture
+ * the header of this file refuses everywhere else: a pointer into a
+ * capture and the identifier of the row behind it. The reader is shown
+ * what the note says and what it does not establish (`scope_note`);
+ * it is never shown the furniture, and this response is a public
+ * artefact -- the build captures it into the snapshot the site serves.
+ *
+ * So they are not selected at all. Omitting them at the SELECT rather
+ * than deleting them from the row afterwards means no future caller of
+ * `readPracticeNotes` can leak them by accident: the shape of this
+ * function IS the shape of the response.
  */
 type PracticeNoteRow = {
   id: string;
@@ -411,8 +425,6 @@ type PracticeNoteRow = {
   studyPayload: unknown;
   scopeCaption: string | null;
   altText: string | null;
-  sourceId: string | null;
-  locator: string | null;
   scopeNote: string | null;
 };
 
@@ -443,8 +455,6 @@ async function readPracticeNotes(
       n.study_payload AS "studyPayload",
       n.scope_caption AS "scopeCaption",
       n.alt_text AS "altText",
-      n.source_id::text AS "sourceId",
-      n.locator,
       n.scope_note AS "scopeNote"
     FROM public.dish_practice_notes n
     WHERE n.dish_id = ${dishId}::uuid

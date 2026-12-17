@@ -60,8 +60,13 @@ export interface PracticeNote {
   studyPayload: unknown;
   scopeCaption: string | null;
   altText: string | null;
-  sourceId: string | null;
-  locator: string | null;
+  // A note's `source_id` and `locator` are NOT on this type, and that is
+  // deliberate. They are the research furniture the reader never sees -- a
+  // pointer into a capture and the identifier of the row behind it -- and
+  // the depth route does not select them at all, so the shape of the
+  // response cannot leak them by accident. A reader is shown what the note
+  // says and what it does not establish (`scopeNote`), never the
+  // machinery behind it.
   scopeNote: string | null;
 }
 
