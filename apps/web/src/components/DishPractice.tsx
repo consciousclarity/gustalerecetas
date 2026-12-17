@@ -330,10 +330,24 @@ function PlainPreparations({ section }: { section: PracticeSection }) {
  * The instructions are the practical ones -- mix this, dip that, tear
  * the bread, season gradually -- because the reader is about to eat
  * the dish and wants to know what to do with it.
+ *
+ * A NOTE WITH NO TEXT IS NOT A PORTRAIT AND NOT AN INSTRUCTION.
+ *
+ * Every text column on `dish_practice_notes` is nullable, so a sensory
+ * note with no `sensory_text` and an instruction with no
+ * `instruction_text` are both rows the database accepts. Rendering
+ * them as they are draws a heading that promises a taste over an empty
+ * paragraph, and an empty list item under "At the table" -- which is
+ * the same empty promise the section itself refuses to make.
  */
 function AtTheTable({ section }: { section: PracticeSection }) {
-  const sensory = section.sensory;
-  const instructions = section.atTheTable;
+  const sensory =
+    section.sensory && hasWords(section.sensory.sensoryText)
+      ? section.sensory
+      : null;
+  const instructions = section.atTheTable.filter((n) =>
+    hasWords(n.instructionText),
+  );
   if (!sensory && instructions.length === 0) return null;
 
   return (
@@ -409,14 +423,22 @@ function PresentDayContexts({ section }: { section: PracticeSection }) {
  *   - `ordering_guide` walks the ordering steps.
  *
  * The component refuses to render a study whose payload does not have
- * the shape its kind needs -- that check lives in
- * `lib/practiceNotes`, and it has already run by the time the section
- * reaches here.
+ * the shape its kind needs -- that check lives in `lib/practiceNotes`,
+ * and it has already run by the time the section reaches here. What
+ * that check cannot answer is whether the payload carries anything to
+ * OPERATE, so `studyIsOperable` asks that here.
  */
 function PracticeStudy({ section }: { section: PracticeSection }) {
   const study = section.study;
   if (!study) return null;
   const payload = (study.studyPayload ?? {}) as Record<string, unknown>;
+
+  // THE WHOLE STUDY, OR NOTHING.
+  //
+  // The heading, the portrait line and the scope note belong to the
+  // study: dropping only the operation would leave a heading over an
+  // empty block, which promises something the note does not have.
+  if (!studyIsOperable(study.studyKind, payload)) return null;
 
   return (
     <div className="field-guide-practice__study">
@@ -440,6 +462,66 @@ function PracticeStudy({ section }: { section: PracticeSection }) {
   );
 }
 
+/** A string with something in it. Whitespace is not something. */
+function hasWords(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+/**
+ * AN ENTRY A READER CAN USE: a named thing, or a described one.
+ *
+ * A study's options and steps are objects with a `label` and a `text`.
+ * An entry that has neither names nothing and describes nothing, so
+ * whatever the reader does with it, nothing comes back.
+ */
+function isUsableEntry(value: unknown): boolean {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+  const entry = value as Record<string, unknown>;
+  return hasWords(entry.label) || hasWords(entry.text);
+}
+
+/**
+ * DOES THIS STUDY CARRY ANYTHING TO OPERATE?
+ *
+ * `lib/practiceNotes` answers the SHAPE question -- both halves are
+ * objects, two options, two steps -- and it answers it about
+ * containers, which is what it can see. `{ before: [], after: [] }`
+ * and `{ steps: [{}, {}] }` are the right containers and hold nothing
+ * at all, so they pass it and would draw a study with two empty sides
+ * or a list of steps that say nothing.
+ *
+ * That is the case `practiceNotes` calls worse than no study at all:
+ * "the study would be a button that does nothing". So the rule is
+ * applied one level down, here: the study is drawn only when every
+ * entry it offers is one the reader can use.
+ */
+function studyIsOperable(
+  studyKind: string | null,
+  payload: Record<string, unknown>,
+): boolean {
+  if (studyKind === "before_after_preservation") {
+    return isUsableEntry(payload.before) && isUsableEntry(payload.after);
+  }
+  if (studyKind === "first_bite_chooser") {
+    const options = payload.options;
+    return (
+      Array.isArray(options) &&
+      options.length >= 2 &&
+      options.every(isUsableEntry)
+    );
+  }
+  if (studyKind === "ordering_guide") {
+    const steps = payload.steps;
+    return (
+      Array.isArray(steps) && steps.length >= 2 && steps.every(isUsableEntry)
+    );
+  }
+  // An unknown kind is not drawn: the reader cannot operate it.
+  return false;
+}
+
 /** The before-and-after comparison. */
 function BeforeAfterStudy({ payload }: { payload: Record<string, unknown> }) {
   const before = payload.before as Record<string, unknown> | undefined;
@@ -451,13 +533,14 @@ function BeforeAfterStudy({ payload }: { payload: Record<string, unknown> }) {
         <h4 className="field-guide-study__side-heading">
           {String(before.label ?? "Before")}
         </h4>
-        <p>{String(before.text ?? "")}</p>
+        {/* A side that only NAMES itself gets no empty paragraph. */}
+        {hasWords(before.text) ? <p>{before.text}</p> : null}
       </div>
       <div className="field-guide-study__side">
         <h4 className="field-guide-study__side-heading">
           {String(after.label ?? "After")}
         </h4>
-        <p>{String(after.text ?? "")}</p>
+        {hasWords(after.text) ? <p>{after.text}</p> : null}
       </div>
     </div>
   );

@@ -1,0 +1,32 @@
+---
+import "../../styles/dish-page.css";
+
+/**
+ * SabiNote — Sabi the swallow, the site's guide (docs/design/SABI.md).
+ *
+ * Sabi has two jobs only: guide the way, and admit what is not known. `text` is an
+ * INTERFACE string, never dish content, never a fact, never inside a claim, label,
+ * fact row or source. At most one SabiNote per screen region; never animated in a loop.
+ * The drawing is decorative (empty alt) unless `labelled`, because the line beside
+ * it already carries the meaning.
+ */
+interface Props {
+  text: string;
+  size?: "sm" | "md" | "hero";
+  onInk?: boolean;
+  labelled?: boolean;
+}
+const { text, size = "md", onInk = false, labelled = false } = Astro.props;
+---
+<div class:list={["dp-sabi", `dp-sabi--${size}`, { "dp-sabi--on-ink": onInk }]}>
+  <img
+    class="dp-sabi__bird"
+    src="/assets/sabi-standin.svg"
+    alt={labelled ? "Sabi the swallow" : ""}
+    width="120"
+    height="80"
+    loading="lazy"
+    decoding="async"
+  />
+  <p class="dp-sabi__line">{text}</p>
+</div>
