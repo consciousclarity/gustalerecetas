@@ -1,0 +1,113 @@
+# Gustale design — read this before you touch the web app
+
+**Status:** approved by Alejandro, 2026-12-17 (direction 1, "the editorial field atlas").
+**Applies to:** every agent and person who changes how gustale.com looks or is laid out —
+Claude, Antigravity, Hermes, Codex, or a human.
+**Owner:** Alejandro. Changes to this folder need his approval (see "Changing the design").
+
+This folder is the single source of truth for how Gustale looks. If code and this folder
+disagree, this folder wins and the code is the bug.
+
+| File | What it holds |
+|---|---|
+| `DESIGN.md` | This file: principles, the authority order, lanes, the definition of done |
+| `tokens.json` | Every colour, font, size, space and radius, by CSS variable name |
+| `DISH-PAGE.md` | The dish page: section order, layout at each width, every state, every empty-state line |
+| `COMPONENTS.md` | The building blocks, their props and states, and their do's and don'ts |
+| `reference/` | Renders of the approved canvas (home, dish page desktop and phone, a sparse dish) |
+
+The approved canvas itself is the Claude design artifact "Gustale redesign — direction 1"
+(owner: Alejandro). The renders in `reference/` are taken from it.
+
+---
+
+## 1. The authority order
+
+Four layers, each with one owner. A lower layer never overrides a higher one.
+
+| # | Layer | Source of truth |
+|---|---|---|
+| 1 | **Words and voice** | `docs/ATLAS-STYLE.md`, `docs/RECIPE-STYLE.md` |
+| 2 | **What is on a page, and in what order** | The 2026-11-15 blueprint (`gustale-state: docs/blueprint/2026-11-15/`) and the D21 decisions, as updated by the 2026-11-28 dish-depth decisions |
+| 3 | **Which components build it** | `COMPONENTS.md` and `DISH-PAGE.md` §4 |
+| 4 | **How it looks** | `tokens.json`, `COMPONENTS.md`, `DISH-PAGE.md` §3, `reference/` |
+
+If something here seems to contradict layer 1 or 2, stop and ask Alejandro. Don't pick.
+
+## 2. Principles
+
+1. **One template per page type, never one page per dish.** Every dish, in every
+   language, is drawn by the same template from API data. A new dish gets the design
+   the moment it is published. **No dish ever gets its own CSS, layout or component.**
+   Dishes differ only through their data.
+2. **Fixed order, variable depth.** Every dish has the same sections in the same order.
+   Each section has three designed states — `empty`, `sparse`, `rich` — chosen from the
+   data by `sectionDensity()`. An empty section is one compact line; it never pads and
+   it never disappears. A thin new dish must look calm, not broken (`reference/dish-sparse-*`).
+3. **Evidence beside the claim.** Every block that makes a claim carries its evidence
+   label (Documented · Likely · Disputed · Unverified) and its source inside the same block.
+4. **Calm, editorial, credible.** A field guide from a good museum, not a food app.
+   No effects, no gamification, no marketing. State of the art means precise type, a fast
+   first screen, flawless keyboard and screen-reader behaviour, and maps that never trap
+   the scroll.
+5. **Tokens only.** No raw hex, px font size or font family in a component. Use the CSS
+   variables in `tokens.json`. If you need a value that isn't there, that is a design
+   change (§6).
+6. **Mobile first, judged at two widths.** 390 px and 1440 px, always both.
+
+## 3. The look in one paragraph
+
+Warm cream ground (`--bg`), ink text, terracotta as the one Atlas accent and the only
+filled button ("Add a dish"). Instrument Serif for display and section titles (weight 400
+only — it has no bold), Work Sans for reading, IBM Plex Mono in small caps for kickers,
+meta rows and labels. Sections are separated by a hairline rule, not boxes; cards are
+flat (`--card`, 1px `--line`, no shadows). Three number systems that never mix: history
+chapters are terracotta circles, anatomy parts are ink circles with a cream ring, sources
+are mono `[n]`. Herb green appears only in the Recipes block.
+
+## 4. Lanes: who may change what
+
+| Lane | Who | May change | Must not change |
+|---|---|---|---|
+| **Design** | Alejandro, with Claude | `docs/design/`, `apps/web/src/styles/`, layout and page components, `astro.config`, web dependencies | content, migrations |
+| **Content** | Hermes, Antigravity (and whoever covers the content lane) | bundles, captures, receipts, content migrations, recipes data | anything in `apps/web/src/styles/` or the layout components, and this folder |
+
+A content PR that needs a design change stops and writes the request into its PR body
+for the design lane. It never patches CSS to make its content fit.
+
+## 5. Definition of done for any UI change
+
+1. It follows `DISH-PAGE.md` / `COMPONENTS.md`, using tokens only.
+2. **A parity table** in the PR body: every element touched, marked *matches*,
+   *deviates (reason)* or *deferred (to PR #)* — D21-1.
+3. **Screenshots at 390 px and 1440 px** of the rich fixture, a sparse fixture and the
+   live page, in `docs/screenshots/<pr>/`.
+4. `pnpm a11y:gate` passes; keyboard-only and 200% zoom checked; works with JS off.
+5. No new colour, font, spacing value or component outside this folder.
+
+## 6. Changing the design
+
+The design changes only through this folder, in its own PR, approved by Alejandro.
+To propose a change: describe it, show it (a canvas or screenshots), name what it
+replaces, and update `tokens.json` / `COMPONENTS.md` / `DISH-PAGE.md` in the same PR.
+Log it below.
+
+## 7. Plan (WP-V — the visual system)
+
+| Step | What | State |
+|---|---|---|
+| V0 | Full dish page redrawn on the blueprint's sections; approved | done 2026-12-17 |
+| V1 | This folder, and the pointers for every agent | this PR |
+| V2 | Foundations: tokens generated from `tokens.json`, the type tokens, self-hosted fonts, `Section` / `EmptyState` / `DishCard`, a stylelint rule that refuses raw values | next |
+| V3 | The dish page, section by section, per `DISH-PAGE.md` §6 | |
+| V4 | Home, then the atlas, thread, family, ingredient and recipe pages | |
+| V5 | Screenshot tests of the fixtures as a required check | |
+
+## 8. Decisions log
+
+| Date | Decision |
+|---|---|
+| 2026-11-15 | Blueprint and mockups approved (structure, evidence labels, relationship marks) |
+| 2026-11-28 | Culture gets its own section near the top; "where to eat it" = sourced places + historic venues; the anatomy is a drawn cutaway with numbered labels added by the page; the cover stays a photo |
+| 2026-12-10 | Anatomy plates use the archival monograph house style (#463) |
+| 2026-12-17 | Direction 1 approved as the visual layer. Section names stay the blueprint's (Culture, What's in it, Where it belongs, History, Variants, Connections, Recipes, Sources). "Find it near you" sits inside Where it belongs, after the historic venues. The regional styles from the practice notes are shown as Variants cards. |

@@ -74,6 +74,19 @@ gustale.com/
   `public.gus_migrations_applied`. See `docs/RULES.md` Rule 1a.
 - **CSS `@import` must come first** in a stylesheet, before any other rule.
 
+## Design
+
+**Before you change anything that shows on gustale.com, read `docs/design/DESIGN.md`**
+(then `DISH-PAGE.md`, `COMPONENTS.md`, `tokens.json`). It is the approved source of
+truth for how the site looks; where code disagrees, the code is the bug.
+
+- One template per page type. **No dish gets its own CSS, layout or component.**
+- Tokens only: no raw hex, px font size or font family in a component.
+- Every section has `empty` / `sparse` / `rich` states; empty sections never disappear.
+- Lanes: design changes (`apps/web/src/styles/`, layout components, `docs/design/`)
+  belong to the design lane (Alejandro with Claude). Content PRs never patch CSS.
+- A UI PR is done only with a parity table and screenshots at 390 px and 1440 px.
+
 ## Environment
 
 - Node 22 (`astro@7.4.2` needs `>=22.23.4`; pinned in `.nvmrc` and
