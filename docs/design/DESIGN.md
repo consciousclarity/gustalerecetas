@@ -107,8 +107,8 @@ Log it below.
 | Step | What | State |
 |---|---|---|
 | V0 | Full dish page redrawn on the blueprint's sections; approved | done 2026-12-17 |
-| V1 | This folder, and the pointers for every agent (direction 1, then direction 2 and Sabi) | PR #520 |
-| V2 | Foundations: tokens generated from `tokens.json`, the type tokens, self-hosted fonts, `Section` / `EmptyState` / `DishCard`, a stylelint rule that refuses raw values | next |
+| V1 | This folder, and the pointers for every agent (direction 1, then direction 2 and Sabi) | done (#520) |
+| V2 | Foundations: tokens generated from `tokens.json`, the type tokens, self-hosted fonts, `Section` / `EmptyState` / `SabiNote` / `DishCard`, a guard that refuses raw values | in review (`feat/design-v2-foundations`) |
 | V3 | The dish page, section by section, per `DISH-PAGE.md` §6 | |
 | V4 | Every other page per `PAGES.md` (home first, then dishes, atlas, thread story…) | |
 | V-S | Sabi's five pose plates and the spot illustrations, through the Phase C pipeline with the locked prompt | content lane, after V2 |
@@ -123,3 +123,4 @@ Log it below.
 | 2026-12-10 | Anatomy plates use the archival monograph house style (#463) |
 | 2026-12-17 | Direction 1 approved as the visual layer. Section names stay the blueprint's (Culture, What's in it, Where it belongs, History, Variants, Connections, Recipes, Sources). "Find it near you" sits inside Where it belongs, after the historic venues. The regional styles from the practice notes are shown as Variants cards. |
 | 2026-12-17 | **Direction 2 approved**: museum with a heart; references St. JOHN, Tufte, The Pudding. Sabi the swallow is the guide; Sabi only guides and admits the unknown, never states a fact. Sabi's voice is the one exception to ATLAS-STYLE's "no I/we", in interface lines only. Sabi speaks in a handwritten face (Kalam). Drawings match the archival plates and are made by AI from a locked prompt. Evidence stays inline (no margin notes). Scroll stories on thread pages only. |
+| 2026-12-17 | **V2 foundations.** `tokens.json` stays the source: "live" tokens are declared in `global.css` and a test fails if they drift; "planned" tokens are generated into `styles/tokens.css` by `scripts/design/build-tokens.mjs`. Fonts are self-hosted (`styles/brand-fonts.css`, `public/fonts/brand/`); the Google Fonts import is gone. The raw-value guard is a zero-dependency script (`scripts/design/check-design-css.mjs`) run inside the CI token test, in place of stylelint, so no workflow change was needed. It covers `dish-page.css` and `components/dish/`; older stylesheets join it as V3/V4 migrate them. |
