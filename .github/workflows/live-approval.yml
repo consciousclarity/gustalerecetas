@@ -8,18 +8,94 @@ name: Live approval
 # The label events are included so applying or removing approved-live
 # re-runs the gate. No paths-ignore: a required check that does not run
 # would leave the PR waiting forever.
+#
+# IT ALSO RUNS ON merge_group, because the merge queue needs the same
+# gate and the ruleset requires it.
+#
+# WHY THE MERGE QUEUE NEEDS THIS AT ALL
+# ------------------------------------
+#
+# The `protect-main` ruleset requires TWO checks: "CI gate" and "Live
+# approval gate". PR #501 gave ci.yml a `merge_group` trigger, so the
+# CI gate reports on a merge group. This workflow had only
+# `pull_request_target`, so on a merge group the "Live approval gate"
+# check was NEVER reported -- and a required check that is never
+# reported blocks the queue forever. The PR sat in the queue with
+# "Expected -- Waiting for status to be reported" and nothing moved.
+#
+# So the queue was unusable, and enabling it was impossible.
+#
+# THE TWO PATHS ARE SEPARATE AND BOTH FAIL CLOSED
+# ------------------------------------------------
+#
+# On pull_request_target: exactly what it has always done. The base
+# branch's checkout, `scripts/check-live-approval.sh`, and the gate's
+# own tests.
+#
+# On merge_group: `scripts/check-live-approval-merge-group.sh`, which
+# applies the SAME rule to the group as a whole. It reads the group's
+# union diff against main, and if that touches the live surface it
+# demands the owner's `approved-live` label on EVERY pull request in
+# the group -- re-derived from the label timeline, not read from a
+# check run. It never green-stamps a group it cannot fully see.
+#
+# WHY THE MERGE-GROUP PATH CHECKS OUT main AND NOT THE GROUP
+# ------------------------------------------------------------
+#
+# A `merge_group` run uses the workflow file FROM THE GROUP'S COMMIT,
+# not from the default branch. GitHub documents this: `pull_request`
+# and `merge_group` both run the workflow from the merge commit, and
+# only `pull_request_target` runs it from the default branch.
+#
+# So the workflow file itself is untrusted on this path. Two things
+# follow, and both are handled:
+#
+#   * THE WORKFLOW FILE IS GATED. `.github/workflows/live-approval.yml`
+#     is in the gate's own GATED_PATHS list, so a PR that edits it
+#     needs the owner's label -- which means the merge group carrying
+#     that edit cannot be waved through by the edit itself.
+#   * THE GROUP'S CODE IS NEVER EXECUTED. The merge-group job
+#     checks out `github.event.merge_group.base_ref` -- the tip of
+#     main -- and runs main's copy of the gate. The group's commit is
+#     only ever READ, through `git diff` and `git merge-base`.
 on:
   pull_request_target:
     branches: [main]
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  # GitHub Merge Queue. `checks_requested` is the only activity type
+  # that exists for this event: it is fired when the queue builds a
+  # group and needs the required checks to report on it.
+  #
+  # The `branches` filter matches the BASE branch (main), not the
+  # queue branch, so this fires for groups targeting main.
+  merge_group:
+    branches: [main]
+    types: [checks_requested]
 
 permissions:
   contents: read
   pull-requests: read
 
 concurrency:
-  group: live-approval-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  # ONE GROUP, TWO PATHS, AND THEY MUST NOT CANCEL EACH OTHER.
+  #
+  # The event name is part of the key, so a pull-request run and a
+  # merge-group run never share a group. Without it, the empty
+  # `github.event.pull_request.number` on a merge-group run would put
+  # every merge group in one shared group with the PR runs, and
+  # `cancel-in-progress` would let a PR's run cancel a group's run --
+  # leaving a required check unreported and the queue stuck.
+  #
+  # A merge group is keyed by its own head commit, which is unique per
+  # group, so two groups never cancel each other either.
+  #
+  # `cancel-in-progress` is FALSE for merge groups: a cancelled
+  # merge-group check reports as cancelled, and the group fails. A
+  # merge group is not something that should be quietly abandoned in
+  # favour of a newer run -- GitHub rebuilds the group when its
+  # contents change.
+  group: live-approval-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.merge_group.head_sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
 
 jobs:
   # A PR that touches the live database's schema or data may not be
@@ -28,6 +104,14 @@ jobs:
   # It must be a REQUIRED status check, so it is its own job. It has no
   # database and no build: it reads the diff and the PR's label
   # timeline, and that is all.
+  #
+  # ONE JOB, TWO PATHS.
+  #
+  # The two paths are NOT two jobs. A second job with the same `name:`
+  # would be a problem: GitHub reports a SKIPPED job as SUCCESS, and a
+  # skipped job satisfies a required check of the same name. So this
+  # job always runs, and the STEPS choose which path they take. The
+  # job's own conclusion is the verdict on both paths.
   live-approval:
     name: Live approval gate
     runs-on: ubuntu-24.04
@@ -61,7 +145,23 @@ jobs:
       contents: read
       pull-requests: read
     steps:
+      # ── the pull-request path ─────────────────────────────────────
+      #
+      # EXACTLY what it has always been. The base branch's code, the
+      # base branch's gate script, and the base branch's own tests.
+      #
+      # EVERY STEP ON THIS PATH IS CONDITIONED ON THE EVENT.
+      #
+      # A step with no condition runs on BOTH paths. That is how the
+      # pull-request-only tests came to run on a merge-group run, where
+      # the checkout they need had not happened yet: the workspace was
+      # empty, the tests failed on a missing file, and the queue was
+      # blocked by a failure that had nothing to do with the group.
+      #
+      # So each path's steps carry the path's own condition. A step
+      # that belongs to one path and has no condition is a bug.
       - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request_target'
         with:
           # The BASE branch's code — explicitly NOT the PR's head.
           # `ref: ${{ github.event.pull_request.base.sha }}` pins the
@@ -73,6 +173,7 @@ jobs:
           fetch-depth: 0
 
       - name: Check the live-approval gate
+        if: github.event_name == 'pull_request_target'
         env:
           # The gate reads the label timeline through the gh CLI.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -84,9 +185,64 @@ jobs:
             "${{ github.event.pull_request.number }}" "$BASE_SHA" "$HEAD_SHA"
 
       - name: The gate's own tests
+        if: github.event_name == 'pull_request_target'
         run: bash scripts/test-live-approval-gate.sh
 
       - name: The gate runs from the base branch
         # A PR must not be able to weaken the gate that judges it.
         # This asserts the workflow structure that makes that true.
+        if: github.event_name == 'pull_request_target'
+        run: bash scripts/test-base-branch-approval-gate.sh
+
+      # ── the merge-group path ─────────────────────────────────────
+      #
+      # THE GROUP'S COMMIT IS NEVER CHECKED OUT.
+      #
+      # The group's commit contains the pull requests' code, which is
+      # untrusted. `ref: ${{ github.event.merge_group.base_ref }}` is
+      # `refs/heads/main` -- the tip of the branch the ruleset
+      # protects -- so this job runs MAIN's copy of the gate, and the
+      # group's commit is only ever READ (by `git diff` and
+      # `git merge-base`).
+      #
+      # `base_ref` rather than `base_sha` on purpose. `base_sha` is
+      # what the group was BUILT ON, and in a stacked queue that is the
+      # previous group's synthetic commit -- which carries a previous
+      # pull request's code, including possibly a weakened gate
+      # script. `base_ref` is always main.
+      - uses: actions/checkout@v7
+        if: github.event_name == 'merge_group'
+        with:
+          ref: ${{ github.event.merge_group.base_ref }}
+          # The gate needs main's history to compute merge bases and
+          # to diff the group against them.
+          fetch-depth: 0
+
+      - name: Check the merge-group live-approval gate
+        if: github.event_name == 'merge_group'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          # The SHAs and the ref are passed through the ENVIRONMENT,
+          # not interpolated into the script body. An untrusted value
+          # inside a `run:` block is a shell injection; a value in the
+          # environment is just a value.
+          MG_BASE_REF: ${{ github.event.merge_group.base_ref }}
+          MG_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          MG_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+        run: |
+          bash scripts/check-live-approval-merge-group.sh \
+            "$MG_BASE_REF" "$MG_BASE_SHA" "$MG_HEAD_SHA"
+
+      - name: The merge-group gate's own tests
+        if: github.event_name == 'merge_group'
+        run: bash scripts/test-live-approval-merge-group-gate.sh
+
+      - name: The gate's structure is sound on this path too
+        # The structural test asserts the workflow's shape -- what is
+        # checked out, what the concurrency group is, and that the gate
+        # can gate itself. It runs on BOTH paths: a gate whose
+        # structure is only checked on the pull-request path is a gate
+        # whose merge-queue path can rot unnoticed.
+        if: github.event_name == 'merge_group'
         run: bash scripts/test-base-branch-approval-gate.sh
