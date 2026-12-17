@@ -110,6 +110,9 @@ def sha256_of(path: str) -> str:
 # for the same reason.
 #
 # THE BATCH 7 bundles -- doro-wat, goulash-hungarian and falafel --
+# are here from PR #519 until their live apply, for the same reason.
+#
+# THE BATCH 8 bundles -- adobo-filipino, pierogi and doner-kebab --
 # are here from their pull request until their live apply, for the
 # same reason.
 #
@@ -124,6 +127,9 @@ NOT_PUBLISHED_BUNDLES = frozenset(
         "doro-wat.depth.yaml",
         "goulash-hungarian.depth.yaml",
         "falafel.depth.yaml",
+        "adobo-filipino.depth.yaml",
+        "pierogi.depth.yaml",
+        "doner-kebab.depth.yaml",
     }
 )
 
