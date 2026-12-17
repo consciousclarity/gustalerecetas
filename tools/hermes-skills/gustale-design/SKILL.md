@@ -18,6 +18,8 @@ skill, so there is one copy. In the repo checkout, read:
 |---|---|
 | Principles, authority order, lanes, definition of done | `docs/design/DESIGN.md` |
 | The dish page, section by section, every empty state | `docs/design/DISH-PAGE.md` |
+| Every other page | `docs/design/PAGES.md` |
+| Sabi the swallow, the guide | `docs/design/SABI.md` |
 | Building blocks | `docs/design/COMPONENTS.md` |
 | Colours, fonts, sizes, spaces | `docs/design/tokens.json` |
 | Renders of the approved canvas | `docs/design/reference/` |
@@ -34,5 +36,8 @@ skill, so there is one copy. In the repo checkout, read:
    in the plate image.
 3. **Never pad a section to look full.** Empty sections have designed empty states; a thin
    dish is correct, invented filler is not.
-4. A dish never gets its own styling. If a dish "needs" a special layout, that is a design
+4. **Sabi** speaks only in interface strings, never in content you write. Your records, gap lines and claims stay in
+   ATLAS-STYLE's voice (third person, no "I"). When asked to generate Sabi or spot illustrations, use the locked prompt
+   in SABI.md §6 and its vision check.
+5. A dish never gets its own styling. If a dish "needs" a special layout, that is a design
    proposal for Alejandro, not a change you make.

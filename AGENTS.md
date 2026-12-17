@@ -9,8 +9,10 @@ Before you change anything that shows on gustale.com, read, in order:
 
 1. `docs/design/DESIGN.md` — principles, the authority order, lanes, definition of done
 2. `docs/design/DISH-PAGE.md` — the dish page, section by section, with every empty state
-3. `docs/design/COMPONENTS.md` — the building blocks
-4. `docs/design/tokens.json` — the only colours, fonts, sizes and spaces allowed
+3. `docs/design/PAGES.md` — every other page
+4. `docs/design/SABI.md` — Sabi the swallow, the guide: what Sabi may and may never say
+5. `docs/design/COMPONENTS.md` — the building blocks
+6. `docs/design/tokens.json` — the only colours, fonts, sizes and spaces allowed
 
 Rules that every agent follows:
 

@@ -39,6 +39,18 @@ this file does not exist yet: propose it (DESIGN.md §6) before building it. Pla
 | **DarkBand** | `--ink` ground, `--bg` text, `#cbbfa9`-equivalent muted text via a token (`--sub-on-ink`, planned), radius `--radius-lg`. Used once per page at most (dish: Find it near you; home: the thread band). |
 | **MapFrame** | radius `--radius-lg`, 1px `--line`, "Skip the map" link first, OSM credit bottom-right, `role="region"` + `aria-label`, cooperative gestures, a text fallback. |
 
+## Direction 2 pieces
+
+| Component | Spec |
+|---|---|
+| **SabiNote** | `<div class="sabi">`: Sabi drawing (34–58 px, `alt` "Sabi the swallow" or empty if decorative) + one line in `--font-hand` (Kalam) 18–21 px, `--sabi`. Props: `text` (an interface string), `size: sm \| md \| hero`, `onInk`. One per screen region; never inside a claim, label, fact row or source. Rules: `SABI.md`. |
+| **InkRule** | The hand-inked terracotta stroke under an H2: a 120×9 px SVG background at the bottom-left of the heading (90×8 px on phones). Decorative, `aria-hidden` by being a background. |
+| **SpotIllustration** | Archival-ink drawing in a `--archival-well` frame, radius 8px, fixed aspect ratio, caption "Illustration" where shown with content. Lazy-loaded; never evidence; no text in the image. |
+| **ScrollStory** (thread pages) | A sticky map (7fr) + steps (5fr). An IntersectionObserver sets the active step: its point grows, others become outlined circles, Sabi moves to it. "Skip the story, show the list" link first. Below 1200 px and under reduced motion: static steps with locators, no scroll-driven map. |
+| **SmallMultiples** | A grid of mini maps (3:2, same scale and key), one per dish, each with `‹n› · ‹place›` and the name. |
+| **SourcingRating** (recipes) | Per ingredient, for the reader's country: Easy (herb outline) · Moderate · Hard (`--line-strong` outline) · Unknown (dashed). Mono 11 px caps. |
+| **RecipeStep** | Number in Instrument Serif; done steps struck through in `--sub` with "✓ done"; the current step on `--card` with a 1.5px herb border, a "Now" kicker, its key quantity in bold, and a timer button when the step waits. |
+
 ## Dish blocks
 
 | Component | Spec |

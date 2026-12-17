@@ -77,7 +77,7 @@ gustale.com/
 ## Design
 
 **Before you change anything that shows on gustale.com, read `docs/design/DESIGN.md`**
-(then `DISH-PAGE.md`, `COMPONENTS.md`, `tokens.json`). It is the approved source of
+(then `DISH-PAGE.md`, `PAGES.md`, `SABI.md`, `COMPONENTS.md`, `tokens.json`). It is the approved source of
 truth for how the site looks; where code disagrees, the code is the bug.
 
 - One template per page type. **No dish gets its own CSS, layout or component.**

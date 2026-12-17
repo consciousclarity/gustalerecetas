@@ -1,6 +1,6 @@
 # The dish page — `/dishes/<slug>` and `/<locale>/dishes/<slug>`
 
-**Status:** approved 2026-12-17. Read `DESIGN.md` first. Tokens: `tokens.json`. Building blocks: `COMPONENTS.md`.
+**Status:** approved 2026-12-17 (direction 2 applies: see §7). Read `DESIGN.md` first. Tokens: `tokens.json`. Building blocks: `COMPONENTS.md`.
 **Renders:** `reference/dish-desktop-*.jpg`, `reference/dish-phone-*.jpg`, `reference/dish-sparse-and-phone-end.jpg`.
 
 One template draws every dish. Every name, place, date, count and sentence comes from the API.
@@ -182,7 +182,30 @@ A failed fetch is not "empty": it reads "‹Section› couldn't be loaded for th
 Each PR: parity table and 390/1440 screenshots of the fixtures (rich: `nasi-goreng`, `chongqing-hot-pot`; many forms:
 `ramen`; right-to-left: `maqluba`; sparse: a dish with only an intro) and the live page.
 
-## 7. Performance and accessibility (non-negotiable)
+## 7. Direction 2 on the dish page (Sabi and the warmer look)
+
+Renders: `reference/v2-dish-*.jpg`. Everything above stays; these are added:
+- Every H2 gets the hand-inked stroke under it (`InkRule`); sections use `padding-block: 80px` on desktop.
+- **First screen:** one Sabi guide line between the actions and the facts: "Start with who eats it, or follow its
+  paper trail. I'll stop wherever a source does."
+- **Culture:** a spot illustration (archival ink) at the top right of the section header, ≥ 900 px only.
+- **History:** "Stories told about it" empty → Sabi: "No stories recorded yet. If you've heard one, I'd love to know
+  where it was written down." Gap lines are shown beside Sabi (framing per SABI.md §3).
+- **Recipes empty:** Sabi: "No Gustale recipe for this one yet. I'm keeping watch." + "Browse recipes →".
+- **A newly added dish:** a Sabi line above the intro ("This dish has only just arrived. Its page grows as sources are
+  found."), and the empty lines of §5 for Culture, History and Recipes are spoken by Sabi:
+
+| Section | Sabi's empty line |
+|---|---|
+| Culture | I haven't found who eats it, or when, yet. · *Know a source? Add it →* |
+| History | No dated record found yet. The trail starts with your source. · *Add a source →* |
+| Variants | No other forms recorded yet. |
+| Recipes | No recipe yet. I'm keeping watch. |
+
+What's in it, Where it belongs and Connections keep their plain empty lines. Sabi never appears inside a claim, a
+label, a fact row or a source.
+
+## 8. Performance and accessibility (non-negotiable)
 
 LCP ≤ 2.5 s · CLS ≤ 0.05 · INP ≤ 200 ms · initial JS ≤ 50 KB gzip (MapLibre excluded, loaded only near the viewport) ·
 self-hosted woff2 fonts with `font-display: swap`. WCAG 2.2 AA: one H1, an H2 per section; landmarks; labels are text,

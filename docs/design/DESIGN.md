@@ -1,6 +1,7 @@
 # Gustale design — read this before you touch the web app
 
-**Status:** approved by Alejandro, 2026-12-17 (direction 1, "the editorial field atlas").
+**Status:** approved by Alejandro, 2026-12-17: direction 2, "museum with a heart", guided by Sabi the swallow
+(it builds on direction 1, "the editorial field atlas", which stays the structural base).
 **Applies to:** every agent and person who changes how gustale.com looks or is laid out —
 Claude, Antigravity, Hermes, Codex, or a human.
 **Owner:** Alejandro. Changes to this folder need his approval (see "Changing the design").
@@ -13,8 +14,10 @@ disagree, this folder wins and the code is the bug.
 | `DESIGN.md` | This file: principles, the authority order, lanes, the definition of done |
 | `tokens.json` | Every colour, font, size, space and radius, by CSS variable name |
 | `DISH-PAGE.md` | The dish page: section order, layout at each width, every state, every empty-state line |
+| `PAGES.md` | Every other page: home, dishes, atlas, thread story, search, ingredient, family, place, recipes, about, add a dish, 404 |
+| `SABI.md` | Sabi the swallow: what Sabi may and may never say, how Sabi looks, the locked drawing prompt |
 | `COMPONENTS.md` | The building blocks, their props and states, and their do's and don'ts |
-| `reference/` | Renders of the approved canvas (home, dish page desktop and phone, a sparse dish) |
+| `reference/` | Renders of the approved canvas: `v2-*` is the current direction; the others are direction 1 |
 
 The approved canvas itself is the Claude design artifact "Gustale redesign — direction 1"
 (owner: Alejandro). The renders in `reference/` are taken from it.
@@ -54,6 +57,9 @@ If something here seems to contradict layer 1 or 2, stop and ask Alejandro. Don'
    variables in `tokens.json`. If you need a value that isn't there, that is a design
    change (§6).
 6. **Mobile first, judged at two widths.** 390 px and 1440 px, always both.
+7. **A museum with a heart.** The restraint of St. JOHN (space, plain type), the clarity of Tufte, the warmth of
+   The Pudding on thread pages — and a guide, Sabi, who points the way and admits what isn't known but never states
+   a fact (`SABI.md`). Warmth comes from Sabi, hand-inked accents and archival-ink drawings, never from looser claims.
 
 ## 3. The look in one paragraph
 
@@ -64,6 +70,10 @@ meta rows and labels. Sections are separated by a hairline rule, not boxes; card
 flat (`--card`, 1px `--line`, no shadows). Three number systems that never mix: history
 chapters are terracotta circles, anatomy parts are ink circles with a cream ring, sources
 are mono `[n]`. Herb green appears only in the Recipes block.
+
+Direction 2 adds: a short hand-inked terracotta stroke under every H2; more air (sections `padding-block` 80 px);
+spot illustrations in the archival-ink style; and Sabi — a small swallow beside a line in the handwritten face Kalam
+(`--font-hand`) in ink-blue (`--sabi`). Sabi appears in the logo and in guide and gap lines only.
 
 ## 4. Lanes: who may change what
 
@@ -97,10 +107,11 @@ Log it below.
 | Step | What | State |
 |---|---|---|
 | V0 | Full dish page redrawn on the blueprint's sections; approved | done 2026-12-17 |
-| V1 | This folder, and the pointers for every agent | this PR |
+| V1 | This folder, and the pointers for every agent (direction 1, then direction 2 and Sabi) | PR #520 |
 | V2 | Foundations: tokens generated from `tokens.json`, the type tokens, self-hosted fonts, `Section` / `EmptyState` / `DishCard`, a stylelint rule that refuses raw values | next |
 | V3 | The dish page, section by section, per `DISH-PAGE.md` §6 | |
-| V4 | Home, then the atlas, thread, family, ingredient and recipe pages | |
+| V4 | Every other page per `PAGES.md` (home first, then dishes, atlas, thread story…) | |
+| V-S | Sabi's five pose plates and the spot illustrations, through the Phase C pipeline with the locked prompt | content lane, after V2 |
 | V5 | Screenshot tests of the fixtures as a required check | |
 
 ## 8. Decisions log
@@ -111,3 +122,4 @@ Log it below.
 | 2026-11-28 | Culture gets its own section near the top; "where to eat it" = sourced places + historic venues; the anatomy is a drawn cutaway with numbered labels added by the page; the cover stays a photo |
 | 2026-12-10 | Anatomy plates use the archival monograph house style (#463) |
 | 2026-12-17 | Direction 1 approved as the visual layer. Section names stay the blueprint's (Culture, What's in it, Where it belongs, History, Variants, Connections, Recipes, Sources). "Find it near you" sits inside Where it belongs, after the historic venues. The regional styles from the practice notes are shown as Variants cards. |
+| 2026-12-17 | **Direction 2 approved**: museum with a heart; references St. JOHN, Tufte, The Pudding. Sabi the swallow is the guide; Sabi only guides and admits the unknown, never states a fact. Sabi's voice is the one exception to ATLAS-STYLE's "no I/we", in interface lines only. Sabi speaks in a handwritten face (Kalam). Drawings match the archival plates and are made by AI from a locked prompt. Evidence stays inline (no margin notes). Scroll stories on thread pages only. |
