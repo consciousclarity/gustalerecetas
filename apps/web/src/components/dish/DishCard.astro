@@ -1,0 +1,56 @@
+---
+import "../../styles/dish-page.css";
+
+/**
+ * DishCard — one component, three sizes (COMPONENTS.md "Dish blocks").
+ *
+ *   standard  grids: 4:3 image, name, native name, meta "‹Place› · ‹Family›"
+ *   mini      56 px square + name (+ an optional one-line reason)
+ *   row       72 px square, name, native name, meta
+ *
+ * No cover → a quiet tile with the native name in the script stack; never a
+ * stand-in image. The place is shown only when its evidence is Documented or
+ * Likely: the caller passes `place` only then. No counts, ratings or "published".
+ */
+interface Props {
+  href: string;
+  name: string;
+  nativeName?: string;
+  nativeLang?: string;
+  nativeDir?: "ltr" | "rtl" | "auto";
+  image?: { src: string; alt: string; width?: number; height?: number };
+  place?: string;
+  family?: string;
+  reason?: string;
+  size?: "standard" | "mini" | "row";
+}
+const {
+  href,
+  name,
+  nativeName,
+  nativeLang,
+  nativeDir = "auto",
+  image,
+  place,
+  family,
+  reason,
+  size = "standard",
+} = Astro.props;
+const meta = [place, family].filter(Boolean).join(" · ");
+const native = nativeName && nativeName !== name ? nativeName : undefined;
+---
+<a class:list={["dp-card", `dp-card--${size}`]} href={href}>
+  <span class="dp-card__media">
+    {image ? (
+      <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+    ) : (
+      <span class="dp-card__tile" lang={nativeLang} dir={nativeDir} aria-hidden="true">{size === "standard" ? (nativeName ?? name) : nativeName}</span>
+    )}
+  </span>
+  <span class="dp-card__text">
+    <span class="dp-card__name">{name}</span>
+    {size !== "mini" && native && <span class="dp-card__native" lang={nativeLang} dir={nativeDir}>{native}</span>}
+    {size !== "mini" && meta && <span class="dp-card__meta">{meta}</span>}
+    {size === "mini" && reason && <span class="dp-card__reason">{reason}</span>}
+  </span>
+</a>
