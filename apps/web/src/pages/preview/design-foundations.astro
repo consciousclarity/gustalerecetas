@@ -1,0 +1,72 @@
+---
+/**
+ * PREVIEW FIXTURE — the WP-V2 building blocks.
+ *
+ * Shows Section (rich / sparse / empty / failed), EmptyState, SabiNote and
+ * DishCard (standard / mini / row) together, so the 390 px and 1440 px
+ * screenshots a design PR needs can be taken from one page. Every dish here is
+ * a "FIXTURE —" stand-in, not encyclopedia content. Like every page under
+ * preview/, post-build strips it from production (GUSTALE_KEEP_PREVIEW=1 keeps it).
+ */
+import DishCard from "../../components/dish/DishCard.astro";
+import EmptyState from "../../components/dish/EmptyState.astro";
+import SabiNote from "../../components/dish/SabiNote.astro";
+import Section from "../../components/dish/Section.astro";
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Preview fixture — design foundations"
+  description="A labelled preview fixture of the design building blocks, not Gustale content."
+  noindex
+>
+  <main class="wrap dp-preview">
+    <p class="dp-kicker">Preview fixture · WP-V2 foundations</p>
+    <SabiNote size="hero" labelled text="I'm Sabi. I'll show you the way round, and tell you when something isn't known yet." />
+
+    <Section id="rich" kicker="FIXTURE — Section, rich" title="What's in it" lede="The rich form: kicker, heading with the inked rule, lede, content.">
+      <div class="dp-preview-grid">
+        <DishCard href="#rich" name="FIXTURE — Dish one" nativeName="Ψητό" nativeLang="el" place="FIXTURE — Place" family="FIXTURE — Family" />
+        <DishCard href="#rich" name="FIXTURE — Dish two" nativeName="나물" nativeLang="ko" place="FIXTURE — Place" />
+        <DishCard href="#rich" name="FIXTURE — Dish three" family="FIXTURE — Family" />
+      </div>
+    </Section>
+
+    <Section id="sparse" kicker="FIXTURE — Section, sparse" title="Variants" density="sparse">
+      <ul class="dp-preview-list">
+        <li><DishCard size="row" href="#sparse" name="FIXTURE — Row card" nativeName="مندي" nativeLang="ar" nativeDir="rtl" place="FIXTURE — Place" /></li>
+        <li><DishCard size="mini" href="#sparse" name="FIXTURE — Mini card" reason="FIXTURE — a one-line reason" /></li>
+      </ul>
+      <SabiNote size="sm" text="Two variants so far. More are being traced." />
+    </Section>
+
+    <Section id="empty" title="Culture" density="empty">
+      <EmptyState text="No culture records yet. Know a source on how FIXTURE is eaten?" addHref="/contribute" />
+    </Section>
+
+    <Section id="failed" title="Recipes" density="empty">
+      <EmptyState failed="Recipes" />
+    </Section>
+  </main>
+</Layout>
+
+<style>
+  .dp-preview {
+    padding-block: var(--space-7);
+  }
+  .dp-preview > .dp-sabi {
+    margin-block-end: var(--space-7);
+  }
+  .dp-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--space-6);
+  }
+  .dp-preview-list {
+    display: grid;
+    gap: var(--space-5);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+  }
+</style>

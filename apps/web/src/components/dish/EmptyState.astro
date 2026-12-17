@@ -1,0 +1,31 @@
+---
+import "../../styles/dish-page.css";
+
+/**
+ * EmptyState — the only empty pattern on the site (COMPONENTS.md).
+ *
+ * One sentence, an optional gap line (what is not known yet), and an optional
+ * "Add it →" link. The words come from the caller: DISH-PAGE.md §5 lists the
+ * verbatim empty line for every dish section. A failed fetch is NOT empty; pass
+ * `failed` and the section name, and it says so instead.
+ */
+interface Props {
+  text?: string;
+  gap?: string;
+  addHref?: string;
+  addLabel?: string;
+  failed?: string;
+}
+const { text, gap, addHref, addLabel = "Add it →", failed } = Astro.props;
+---
+<div class="dp-empty" role={failed ? "status" : undefined}>
+  {failed ? (
+    <p class="dp-empty__text">{failed} couldn't be loaded for this version of the page.</p>
+  ) : (
+    <p class="dp-empty__text">
+      {text}
+      {addHref && <> <a class="dp-empty__add" href={addHref}>{addLabel}</a></>}
+    </p>
+  )}
+  {!failed && gap && <p class="dp-empty__gap">{gap}</p>}
+</div>

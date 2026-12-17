@@ -957,6 +957,36 @@ bundle:dd356d54c05119306ea9ab3f664c42dc9d0279e4d62343547bd87f5ae4c05459 dish_pra
 bundle:74630de093fe272e372f8b2c11e2499ba38dcd198c829b39bc770665a44d4c51 sources +4 +0 +0
 bundle:74630de093fe272e372f8b2c11e2499ba38dcd198c829b39bc770665a44d4c51 dish_practice_notes +18 +0 +0
 
+# -- the phase D batch 8 binding: adobo-filipino, pierogi and doner-kebab.
+#
+# Three bundles, fifty-five practice notes and twelve source rows,
+# and nothing else. Each bundle writes exactly two tables:
+# its notes, and the sources those notes cite. Every other table is
+# untouched, and no table is named that the bundle does not write.
+#
+# EVERY SOURCE IS NEW AND VERIFIED AGAINST EXISTING BUNDLES. None of the
+# twelve uuidv5 source IDs collides with any existing bundle source, and
+# every declared source is cited by at least one note in its bundle.
+#
+# EVERY LOCATOR RESOLVES BYTE-EXACTLY in its own capture, under
+# docs/research-pilot-phase5/<slug>-captures/. Each capture
+# directory holds one capture per declared source, one to one, so
+# the capture count and the declared count are the same.
+#
+# The reader-facing rules the notes were written to: only the FIRST
+# sensory portrait renders, only the FIRST operable study renders,
+# zero how_achieved/what_is_perceived fields, and comparisons share
+# one named axis with what_changes on each entry.
+
+bundle:badc1be15a765a213784449af01ee6f99662a347b3e673099ebad4c386d70e5f sources +4 +0 +0
+bundle:badc1be15a765a213784449af01ee6f99662a347b3e673099ebad4c386d70e5f dish_practice_notes +18 +0 +0
+
+bundle:892ae1b0272b77202b367c2853a7a4faddd137a6febe94d3dda16a0327edefb5 sources +4 +0 +0
+bundle:892ae1b0272b77202b367c2853a7a4faddd137a6febe94d3dda16a0327edefb5 dish_practice_notes +19 +0 +0
+
+bundle:13230975fcc938f0577c9fc27646fef409f4390a93015ef9695d97e93ed6db6f sources +4 +0 +0
+bundle:13230975fcc938f0577c9fc27646fef409f4390a93015ef9695d97e93ed6db6f dish_practice_notes +18 +0 +0
+
 # ── rendang: the Phase D depth bundle ─────────────
 #
 # `docs/bundles/rendang.depth.yaml`.
