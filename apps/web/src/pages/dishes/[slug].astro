@@ -13,6 +13,7 @@ import { DishJourneyIsland } from "../../components/DishJourneyIsland";
 import { DishMap } from "../../components/DishMap";
 import { DishNearby } from "../../components/DishNearby";
 import DishPractice from "../../components/DishPractice";
+import Section from "../../components/dish/Section.astro";
 import { EditDishButton } from "../../components/EditDishButton";
 import RecipeHub from "../../components/RecipeHub.astro";
 import { RelatedDishes } from "../../components/RelatedDishes";
@@ -30,6 +31,7 @@ import {
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
 import type { DishDepthResponse } from "../../lib/dishDepth";
 import { ownLanguageName } from "../../lib/dishFacts";
+import { DISH_SECTION_KICKERS } from "../../lib/dishStrings";
 import { isGeoDomain } from "../../lib/domain";
 import { buildFindItNames } from "../../lib/fieldGuide";
 import { getIngredientPageIndex } from "../../lib/ingredientPages";
@@ -63,6 +65,20 @@ import type { DishDetailResponse } from "../../types/dish";
 import "../../styles/field-guide.css";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+/*
+  THE DESIGN LANE'S STYLESHEET (WP-V3 Step 1).
+
+  It carries the `dp-` building blocks -- the first screen, the rail
+  and the section shells (docs/design/COMPONENTS.md). It is imported
+  HERE, on the page, rather than inside a component, because the page
+  is what draws the dish: a React island that imported its own
+  stylesheet would load it again for every island, and a page-level
+  import loads it once for the whole page.
+
+  The dish page is the only page that uses these classes today, so
+  the stylesheet costs a dish reader nothing else.
+*/
+import "../../styles/dish-page.css";
 
 // ONE ROUTE, TWO VARIANTS — item 5.
 //
@@ -900,8 +916,12 @@ const servedEnglish =
             claim that the dish was invented there. It comes after the
             associations so the reader meets the claims before the
             picture. */}
-            <section aria-labelledby="where-heading" class="dish-where">
-              <h2 id="where-heading">Where it belongs</h2>
+            <Section
+              id="where-heading"
+              title="Where it belongs"
+              kicker={DISH_SECTION_KICKERS.whereItBelongs}
+              extraClass="dish-where"
+            >
               <p class="sub dish-where__lede">
                 The places this dish is associated with, and what kind of
                 association each one is.
@@ -913,7 +933,7 @@ const servedEnglish =
                 origin={data.origin}
                 client:visible
               />
-            </section>
+            </Section>
           </div>
 
           {/* ─── THE DEPTH READER, PART ONE ───────────────────────────────

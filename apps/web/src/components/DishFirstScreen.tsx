@@ -55,11 +55,12 @@
  */
 
 import type { IngredientPageIndex } from "../lib/anatomyStack";
+import { DISH_SECTION_IDS } from "../lib/dishSections";
 import type { DishMediaAttachment, DishOrigin } from "../types/dish";
 import { DishCover } from "./DishCover";
 import { EvidenceLabel } from "./EvidenceLabel";
 
-function toSlugSet(
+export function toSlugSet(
   index: IngredientPageIndex | undefined,
 ): ReadonlySet<string> {
   if (!index) return new Set<string>();
@@ -225,29 +226,7 @@ export function DishFirstScreen({
       {/* The characteristic ingredients — the ones a reader would name
         when identifying the dish. No quantities: a dish is not a
         recipe, and the quantities belong to the recipe. */}
-      {hasIngredients ? (
-        <div className="dish-first__ingredients">
-          <h2 className="dish-first__label">Key ingredients</h2>
-          <ul className="dish-first__ing-list">
-            {ingredients?.map((ing) => (
-              <li key={ing.slug}>
-                {knownSlugs.has(ing.slug) ? (
-                  <a
-                    className="dish-first__ing"
-                    href={`/ingredients/${ing.slug}/`}
-                  >
-                    {ing.name}
-                  </a>
-                ) : (
-                  <span className="dish-first__ing dish-first__ing--plain">
-                    {ing.name}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <DishIngredientStrip ingredients={ingredients} knownSlugs={knownSlugs} />
 
       {/* THE PLACE — STATED ONCE, IN THE FACTS TABLE (the second review).
 
@@ -284,6 +263,80 @@ export function DishFirstScreen({
           </span>
         </p>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * The "Made with" ingredient strip.
+ *
+ * It is a COMPONENT of its own because WP-V3 Step 1 puts it in the
+ * first screen's `made` slot, and the first screen's shell is drawn by
+ * `DishHeader` while the strip's CONTENT belongs here.
+ *
+ * The ingredients are the ones a reader would NAME to identify the
+ * dish, and they carry NO QUANTITIES: a dish page says what a dish is
+ * made of, and a quantity belongs to the recipe.
+ */
+export function DishIngredientStrip({
+  ingredients,
+  knownSlugs,
+}: {
+  ingredients?: DishFirstScreenIngredient[];
+  knownSlugs: ReadonlySet<string>;
+}) {
+  if (!ingredients || ingredients.length === 0) return null;
+
+  /*
+     UP TO SIX CHIPS, THEN `+N`.
+
+     DISH-PAGE.md §4.1: "Made with: up to 6 ingredient chips (key ones
+     first), then `+N` -> `#whats-in-it`."
+
+     The list is already in the key-first order, so the first six ARE
+     the key ones. The `+N` chip is the way to the rest: it links to
+     the section that holds them, so a reader who wants the twentieth
+     ingredient is one click away and a reader who wants the first
+     three is not shown twenty.
+
+     The `+N` chip's COUNT IS THE NUMBER HIDDEN, not the total -- "6
+     more", not "23". A chip reading "23" next to six names reads as
+     a count of the dish's ingredients, which is a FACT ABOUT THE DISH
+     stated by the interface; a chip reading "+17" reads as what the
+     reader has not been shown. The second is the honest one.
+  */
+  const SHOWN = 6;
+  const shown = ingredients.slice(0, SHOWN);
+  const hidden = ingredients.length - shown.length;
+
+  return (
+    <div className="dish-first__ingredients">
+      <h2 className="dish-first__label">Key ingredients</h2>
+      <ul className="dish-first__ing-list">
+        {shown.map((ing) => (
+          <li key={ing.slug}>
+            {knownSlugs.has(ing.slug) ? (
+              <a className="dish-first__ing" href={`/ingredients/${ing.slug}/`}>
+                {ing.name}
+              </a>
+            ) : (
+              <span className="dish-first__ing dish-first__ing--plain">
+                {ing.name}
+              </span>
+            )}
+          </li>
+        ))}
+        {hidden > 0 && (
+          <li>
+            <a
+              className="dish-first__ing dish-first__ing--more"
+              href={`#${DISH_SECTION_IDS.ingredients}`}
+            >
+              +{hidden} more
+            </a>
+          </li>
+        )}
+      </ul>
     </div>
   );
 }

@@ -94,6 +94,20 @@ const SECTION_COMPONENTS = [
 ];
 
 /**
+ * THE SHELL FILES THE SECTION'S HEADING IS RENDERED IN.
+ *
+ * WP-V3 Step 1 moved the section's frame into a shared shell
+ * (`components/dish/SectionShell.tsx`), so the `<h2 id={...}>` no
+ * longer sits in the same file as the section's call site.
+ *
+ * THE INVARIANTS DO NOT MOVE WITH THE MARKUP, so the test follows the
+ * id: it checks that the id is still on a HEADING (wherever that
+ * heading is rendered), that it is still used ONCE, and that the
+ * wrapper still names the region through `aria-labelledby`.
+ */
+const SHELL_FILES = ["DishContentSections.tsx", "dish/SectionShell.tsx"];
+
+/**
  * The overview is the one section whose anchor is NOT on a heading.
  *
  * The nav's "Overview" link must land on the overview BLOCK -- the
@@ -122,10 +136,19 @@ test("the overview's anchor is on the block, and its heading has its own id", ()
     "the overview's <article> does not point at the heading it is labelled by",
   );
 
+  // WP-V3 Step 1 draws the first screen in `DishHeader`, so the <h1>
+  // is rendered there. The article still points at the id, and the
+  // heading still carries it -- the test follows the heading.
+  const header = read(COMPONENTS, "DishHeader.tsx");
   assert.match(
     source,
-    /<h1[^>]*id=\{DISH_SECTION_IDS\.overviewTitle\}/,
-    "the overview's <h1> does not carry the title id the article points at",
+    /titleId=\{DISH_SECTION_IDS\.overviewTitle\}/,
+    "the overview island must give the first screen's heading the title id the article points at",
+  );
+  assert.match(
+    header,
+    /<h1[^>]*id=\{titleId\}/,
+    "the first screen's <h1> does not carry the title id",
   );
 
   // And the two ids are different, so the document has no duplicate.
@@ -153,15 +176,24 @@ function headingOwnsId(source: string, key: string): boolean {
 test("no section heading and its wrapper claim the same id", () => {
   for (const { file, ids } of SECTION_COMPONENTS) {
     const source = read(COMPONENTS, file);
+    const shell = read(COMPONENTS, "dish", "SectionShell.tsx");
 
     for (const key of ids) {
-      // The heading owns the id.
+      // The heading owns the id. The heading is rendered by the shared
+      // shell, so the id reaches it as a prop -- and the shell puts it
+      // on the H2, not on the wrapper.
+      const headingHoldsIt =
+        headingOwnsId(source, key) ||
+        (shell.includes("<h2 id={id}") &&
+          source.includes(`id={DISH_SECTION_IDS.${key}}`));
       assert.ok(
-        headingOwnsId(source, key),
+        headingHoldsIt,
         `${file}: the "${key}" section has no id on its heading — the nav's link to it would not resolve`,
       );
 
-      // And it is used ONCE for the id, not twice.
+      // And it is used ONCE for the id, not twice. The shell renders it
+      // once, so the CALL SITE must use it once: a second use would
+      // put the id on two elements.
       const idUsages = source.split(`id={DISH_SECTION_IDS.${key}}`).length - 1;
       assert.equal(
         idUsages,
@@ -172,7 +204,8 @@ test("no section heading and its wrapper claim the same id", () => {
 
       // The wrapper names it through aria-labelledby instead.
       assert.ok(
-        source.includes(`aria-labelledby={DISH_SECTION_IDS.${key}}`),
+        source.includes(`aria-labelledby={DISH_SECTION_IDS.${key}}`) ||
+          shell.includes("aria-labelledby={id}"),
         `${file}: the "${key}" section wrapper does not point at its heading`,
       );
     }
@@ -365,9 +398,17 @@ test("the overview island does not receive the data of sections it does not rend
   );
 
   // The strip itself must be rendered by the island's first screen.
+  //
+  // WP-V3 Step 1 draws the first screen in the design lane's shell
+  // (`DishHeader`), and the ingredient strip became a component of its
+  // own (`DishIngredientStrip`) so the shell could take it in a slot.
+  // It is STILL rendered by the island -- which is what this test is
+  // about: the strip must not be pulled into the page's static HTML,
+  // because then the island's JavaScript bundle would carry the
+  // ingredient list for every dish on the page.
   assert.match(
     dishDetail,
-    /<DishFirstScreen/,
+    /<DishHeader|<DishFirstScreen/,
     "the overview island no longer renders a first screen",
   );
 });

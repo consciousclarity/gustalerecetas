@@ -41,6 +41,7 @@ import type { RelationLike } from "../lib/dishConnections";
 import { allColumns, buildConnectionColumns } from "../lib/dishConnections";
 import type { DishDepthResponse } from "../lib/dishDepth";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
+import { DISH_EMPTY_LINES, DISH_SECTION_KICKERS } from "../lib/dishStrings";
 import { stripCaptureKey } from "../lib/journeyBibliography";
 import { visibleBeats } from "../lib/journeyVisibility";
 import { preparedComponents } from "../lib/preparedComponents";
@@ -57,6 +58,8 @@ import { DishConnections } from "./DishConnections";
 import { DishDepthHistorySubsections } from "./DishDepthReader";
 import { DishHistory } from "./DishHistory";
 import { DishRecipesBlock } from "./DishRecipesBlock";
+import EmptyStateShell from "./dish/EmptyStateShell";
+import SectionShell from "./dish/SectionShell";
 
 export interface DishContentSectionsProps {
   dish: DishDetailCore;
@@ -275,18 +278,19 @@ export function DishContentSections({
         different claims, and a reader who sees only one of them
         cannot tell which kind of connection the site is claiming.
       */}
-      <section
+      <SectionShell
+        id={DISH_SECTION_IDS.connections}
+        title="Connections"
+        kicker={DISH_SECTION_KICKERS.connections}
         className="dish-content__section dish-connections-block"
-        aria-labelledby={DISH_SECTION_IDS.connections}
       >
-        <h2 id={DISH_SECTION_IDS.connections}>Connections</h2>
         <p className="dish-connections-block__lede">
           Each column is a different kind of relationship. A likeness is not a
           shared history, and a family is a classification rather than a link
           between two dishes.
         </p>
         <DishConnections columns={connectionColumns} dishName={dish.name} />
-      </section>
+      </SectionShell>
 
       {/* ─── Variants ─────────────────────────────────────────────────── */}
       {/*
@@ -307,11 +311,13 @@ export function DishContentSections({
         So the section always renders, and when there is nothing in it
         it says so in the site's own words.
       */}
-      <section
+      <SectionShell
+        id={DISH_SECTION_IDS.variants}
+        title="Variants"
+        kicker={DISH_SECTION_KICKERS.variants}
+        density={hasVariants ? "rich" : "empty"}
         className="dish-content__section dish-variants-block"
-        aria-labelledby={DISH_SECTION_IDS.variants}
       >
-        <h2 id={DISH_SECTION_IDS.variants}>Variants</h2>
         {hasVariants ? (
           <>
             <p className="dish-variants-block__lede">
@@ -331,11 +337,9 @@ export function DishContentSections({
             </div>
           </>
         ) : (
-          <p className="dish-variants-block__empty">
-            No variants recorded yet.
-          </p>
+          <EmptyStateShell text={DISH_EMPTY_LINES.variants.text} />
         )}
-      </section>
+      </SectionShell>
 
       {/* ─── Ingredients + Recipes, side by side ─────────────────────── */}
       {/* The mockup puts these two headings in ONE horizontal row. The
@@ -343,11 +347,12 @@ export function DishContentSections({
           grid, and on a narrow screen they stack. */}
       <div className="dish-content__pair">
         {hasIngredients && (
-          <section
+          <SectionShell
+            id={DISH_SECTION_IDS.ingredients}
+            title="What's in it"
+            kicker={DISH_SECTION_KICKERS.whatsInIt}
             className="dish-content__section dish-ingredients-block"
-            aria-labelledby={DISH_SECTION_IDS.ingredients}
           >
-            <h2 id={DISH_SECTION_IDS.ingredients}>Ingredients</h2>
             {/*
                 THE INGREDIENT LIST: NO QUANTITIES (D21-10).
 
@@ -413,16 +418,17 @@ export function DishContentSections({
                 </div>
               </>
             )}
-          </section>
+          </SectionShell>
         )}
 
-        <section
+        <SectionShell
+          id={DISH_SECTION_IDS.recipes}
+          title="Recipes"
+          kicker={DISH_SECTION_KICKERS.recipes}
           className="dish-content__section dish-recipes-block"
-          aria-labelledby={DISH_SECTION_IDS.recipes}
         >
-          <h2 id={DISH_SECTION_IDS.recipes}>Recipes</h2>
           <DishRecipesBlock recipes={recipes} dishName={dish.name} />
-        </section>
+        </SectionShell>
       </div>
 
       {/* ─── Sources ──────────────────────────────────────────────────── */}
@@ -439,9 +445,38 @@ export function DishContentSections({
         So the heading is always there, and an unsourced dish says
         so in the site's own words.
       */}
-      <section
+      <SectionShell
+        id={DISH_SECTION_IDS.sources}
+        title="Sources"
+        kicker={DISH_SECTION_KICKERS.sources}
         className="dish-content__section dish-sources-block"
-        aria-labelledby={DISH_SECTION_IDS.sources}
+        above={
+          <p className="dish-edit-line">
+            {editedBy ? (
+              <span className="dish-edit-line__editor">
+                Edited by {editedBy}
+              </span>
+            ) : null}
+            {editedBy && editCount !== null ? (
+              <span className="dish-edit-line__sep" aria-hidden="true">
+                {" · "}
+              </span>
+            ) : null}
+            {editCount !== null ? (
+              <span className="dish-edit-line__count">
+                {editCount} {editCount === 1 ? "edit" : "edits"}
+              </span>
+            ) : null}
+            {(editedBy || editCount !== null) && (
+              <span className="dish-edit-line__sep" aria-hidden="true">
+                {" · "}
+              </span>
+            )}
+            <span className="dish-edit-line__date">
+              last updated {updatedOn}
+            </span>
+          </p>
+        }
       >
         {/* THE EDIT LINE, DIRECTLY ABOVE THE SOURCES (D21-8).
 
@@ -466,28 +501,6 @@ export function DishContentSections({
         just read the claims and are about to look for what backs
         them.
         */}
-        <p className="dish-edit-line">
-          {editedBy ? (
-            <span className="dish-edit-line__editor">Edited by {editedBy}</span>
-          ) : null}
-          {editedBy && editCount !== null ? (
-            <span className="dish-edit-line__sep" aria-hidden="true">
-              {" · "}
-            </span>
-          ) : null}
-          {editCount !== null ? (
-            <span className="dish-edit-line__count">
-              {editCount} {editCount === 1 ? "edit" : "edits"}
-            </span>
-          ) : null}
-          {(editedBy || editCount !== null) && (
-            <span className="dish-edit-line__sep" aria-hidden="true">
-              {" · "}
-            </span>
-          )}
-          <span className="dish-edit-line__date">last updated {updatedOn}</span>
-        </p>
-        <h2 id={DISH_SECTION_IDS.sources}>Sources</h2>
         {hasSources ? (
           <>
             <ol className="src-list">
@@ -560,7 +573,7 @@ export function DishContentSections({
         ) : (
           <p className="dish-sources-block__empty">No sources recorded yet.</p>
         )}
-      </section>
+      </SectionShell>
     </>
   );
 }
