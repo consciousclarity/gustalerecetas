@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] ci: run the gus-259 migration's own proofs
+
+The CI step that runs the Vanguard 100 metadata cleanup's proofs.
+
+THIS COMMIT NEEDS A HUMAN. The GitHub App has no 'workflows' scope and
+cannot push it. Apply it with:
+
+    git apply docs/ci-gus-259-metadata-cleanup-test.patch
+
+The step applies `db/migrations/gus-259-vanguard-metadata-cleanup.sql` to
+the CI database and refuses to pass unless the migration's own proofs
+report a non-zero PASS count. The proofs fail the migration if a targeted
+media row still carries an address or an unfilled placeholder, if a
+category the migration moves a row onto does not exist, if a targeted
+ingredient row does not carry the value it was moved to, or if the rows
+changed do not match the rows that needed the change.
+
+Without this step the migration still runs in the nightly chain
+(`scripts/ci-migration-chain.sh`) and in the local reproduction
+(`scripts/repro-ci-db.sh`), both of which carry the same marker check --
+but neither of those runs on a pull request.
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 2ea2a04..9332272 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -3079,6 +3079,27 @@ jobs:
+           fi
+           grep -E 'GUS258_FISH_SAUCE_CATEGORY_PROOFS' /tmp/mgus258.log | tail -1 || true
+ 
++      # gus-259 -- the Vanguard 100 metadata cleanup.
++      #
++      # Three media alt texts that carried a private address or an
++      # unfilled placeholder, and five ingredient categories (one of them
++      # a published duplicate with no category and no dish). The proofs
++      # are the migration's own: they fail the migration if a row still
++      # carries the defect, if a target category does not exist, or if the
++      # rows changed do not match the rows that needed the change.
++      - name: The Vanguard 100 metadata cleanup
++        run: |
++          set -o pipefail
++          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
++            -f db/migrations/gus-259-vanguard-metadata-cleanup.sql 2>&1 | tee /tmp/mgus259.log
++          bash scripts/check-ci-markers.sh "the gus-259 proofs" "GUS259_VANGUARD_METADATA_CLEANUP_PROOFS" /tmp/mgus259.log
++          if ! grep -qE 'GUS259_VANGUARD_METADATA_CLEANUP_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus259.log; then
++            echo "::error::the gus-259 proofs did not pass."
++            grep -E 'gus-259|GUS259' /tmp/mgus259.log || true
++            exit 1
++          fi
++          grep -E 'GUS259_VANGUARD_METADATA_CLEANUP_PROOFS' /tmp/mgus259.log | tail -1 || true
++
+       - name: Assert the atlas backfill per dish
+         run: |
+           set -o pipefail
