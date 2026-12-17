@@ -986,3 +986,36 @@ bundle:892ae1b0272b77202b367c2853a7a4faddd137a6febe94d3dda16a0327edefb5 dish_pra
 
 bundle:13230975fcc938f0577c9fc27646fef409f4390a93015ef9695d97e93ed6db6f sources +4 +0 +0
 bundle:13230975fcc938f0577c9fc27646fef409f4390a93015ef9695d97e93ed6db6f dish_practice_notes +18 +0 +0
+
+# ── rendang: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/rendang.depth.yaml`.
+#
+# Inserts twenty practice-note rows and four source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:20cd76d5c69427f7cdb9009872e82369b38bf3680c1417fdba1dc3921a94ff2c  dish_practice_notes +20 +0 +0
+bundle:20cd76d5c69427f7cdb9009872e82369b38bf3680c1417fdba1dc3921a94ff2c  sources +4 +0 +0
+
+# ── kimchi-jjigae: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/kimchi-jjigae.depth.yaml`.
+#
+# Inserts eleven practice-note rows and three source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:00ba3e857e18146c7645d95a5896fe0409aaec5efb884d198b00dc741a47f371  dish_practice_notes +11 +0 +0
+bundle:00ba3e857e18146c7645d95a5896fe0409aaec5efb884d198b00dc741a47f371  sources +3 +0 +0
+
+# ── poutine: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/poutine.depth.yaml`.
+#
+# Inserts eighteen practice-note rows and four source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:e4ed17890f3d7f5828d5f9a6ca33c66adf31a9e2ca4573e9d25a6822963455e9  dish_practice_notes +18 +0 +0
+bundle:e4ed17890f3d7f5828d5f9a6ca33c66adf31a9e2ca4573e9d25a6822963455e9  sources +4 +0 +0

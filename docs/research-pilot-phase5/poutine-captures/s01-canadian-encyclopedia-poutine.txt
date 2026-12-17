@@ -1,0 +1,17 @@
+CAPTURE -- Poutine
+Publisher: The Canadian Encyclopedia
+Retrieved: 17 December 2026
+
+NOTE: Two paragraphs of the article's own text, from its "Proliferation and Variations" section, retrieved from the page named in the header; the page states it was published online on 2 December 2014 and last edited on 23 May 2023. The rest of the article is omitted, and its markdown links are flattened to their anchor text; nothing else is changed.
+
+========================================================================
+# Poutine
+
+### Proliferation and Variations
+
+As poutine’s popularity spread, various iterations began to appear, such as Italian poutine (made with spaghetti sauce or sausage in place of gravy), veggie poutine (made with mushroom sauce and vegetables) and Irish poutine (made with lardons). Regional
+variations included _la galvaude_ from Gaspésie, prepared with chicken and green peas, and Montreal-style poutine, made with smoked meat, to name but
+two.
+
+By the 1970s, a version of the dish appeared as far afield as New York and New Jersey, where it was known as “disco fries” and made with shredded mozzarella instead of traditional cheddar cheese curds. Nonetheless, purists consider authentic poutine to
+be that which contains such “squeaky” cheese curds as those produced in the area of its origin.
