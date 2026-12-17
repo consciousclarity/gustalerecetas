@@ -106,8 +106,12 @@ def sha256_of(path: str) -> str:
 # 2026-12-16, for the batch 2 reason.
 #
 # THE BATCH 6 bundles -- bibimbap, tacos-al-pastor and
-# biryani-hyderabadi -- are here from their pull request until their
-# live apply, for the same reason.
+# biryani-hyderabadi -- are here from PR #518 until their live apply,
+# for the same reason.
+#
+# THE BATCH 7 bundles -- doro-wat, goulash-hungarian and falafel --
+# are here from their pull request until their live apply, for the
+# same reason.
 #
 # The fifteen already-live bundles stay out of this list and remain
 # protected by the 0-delta guarantee. These entries leave the list
@@ -117,6 +121,9 @@ NOT_PUBLISHED_BUNDLES = frozenset(
         "bibimbap.depth.yaml",
         "tacos-al-pastor.depth.yaml",
         "biryani-hyderabadi.depth.yaml",
+        "doro-wat.depth.yaml",
+        "goulash-hungarian.depth.yaml",
+        "falafel.depth.yaml",
     }
 )
 
