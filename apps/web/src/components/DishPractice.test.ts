@@ -77,8 +77,6 @@ function note(over: Partial<PracticeNote> = {}): PracticeNote {
     studyPayload: over.studyPayload ?? {},
     scopeCaption: over.scopeCaption ?? null,
     altText: over.altText ?? null,
-    sourceId: over.sourceId ?? null,
-    locator: over.locator ?? null,
     scopeNote: over.scopeNote ?? null,
   };
 }
