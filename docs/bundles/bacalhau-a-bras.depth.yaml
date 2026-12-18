@@ -1,0 +1,214 @@
+# ── bacalhau-a-bras ───────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. Every locator is quoted
+# verbatim from the captures in docs/research-pilot-phase5/bacalhau-a-bras-captures/.
+# The capture for the Brill chapter is an abstract only, so its notes stay
+# within what the abstract says. Preparation steps sit on dimensions of their own
+# (the steps of one recipe are not alternatives); the one real contrast, the
+# classic specialty against the chefs' reinventions, shares modern_adaptation.
+
+format_version: 1
+bundle_key: bacalhau-a-bras.depth
+dish:
+  slug: bacalhau-a-bras
+  name: Bacalhau à Brás
+
+sources:
+  - key: s01-historia-bacalhau-bras
+    id: f7396fca-4ff0-5f75-8973-74aaa3714654
+    source_type: web
+    title: "Brás-Style Codfish"
+    url: "https://historiabacalhau.pt/en/recip/bras-style-codfish"
+    language: en
+    citation_text: "Brás-Style Codfish. Centro Interpretativo da História do Bacalhau."
+    source_class: S3
+  - key: s02-visit-lisboa-gastronomy-route
+    id: c2df7955-3a24-5100-8bb9-005d3cf57093
+    source_type: web
+    title: "Gastronomy Route — the cod, and Bacalhau à Brás"
+    url: "https://www.visitlisboa.com/en/lisbon-stories/23-gastronomy-route"
+    language: en
+    citation_text: "Gastronomy Route. Turismo de Lisboa (Visit Lisboa)."
+    source_class: S3
+  - key: s03-roads-and-kingdoms-bacalhau-a-bras
+    id: 0015e877-ab4a-5bf3-a2c8-d25b2654ee1d
+    source_type: web
+    title: "The Perfect Dish: Bacalhau à Brás"
+    url: "https://roadsandkingdoms.com/2019/perfect-dish-bacalhau-bras/"
+    year: 2019
+    language: en
+    citation_text: "The Perfect Dish: Bacalhau à Brás. Roads & Kingdoms (2019)."
+    source_class: S5
+  - key: s04-brill-bacalhau-fiel-amigo
+    id: ef668c61-2602-5880-8b8e-527f8727e5c9
+    source_type: web
+    title: "Irreverence and Recreation of ‘Bacalhau’, the Portuguese Faithful Friend"
+    url: "https://brill.com/display/book/9781848884496/BP000003.xml"
+    year: 2017
+    language: en
+    citation_text: "Pires, M. J. Irreverence and Recreation of ‘Bacalhau’, the Portuguese Faithful Friend. In Tasting Cultures: Thoughts for Food (Brill), 13–26."
+    source_class: S2
+
+practice_notes:
+  - key: p-soak-and-shred
+    kind: preparation
+    dimension: component_dish
+    sequence: 1
+    label: "Soak, then shred by hand"
+    what_changes: "The salt cod is soaked first, then the skin and bones come off and the rest is shredded by hand."
+    source: s01-historia-bacalhau-bras
+    locator: "After soaking the codfish, remove the skin and bones, and shred the rest by hand."
+  - key: p-onions-in-olive-oil
+    kind: preparation
+    dimension: vessel
+    sequence: 1
+    label: "Onions and garlic in olive oil"
+    what_changes: "Sliced onions and crushed garlic are sautéed in olive oil in a frying pan and left to simmer."
+    source: s01-historia-bacalhau-bras
+    locator: "Sauté sliced onions in a frying pan with crushed cloves of garlic in olive oil and let it simmer."
+  - key: p-shoestring-fries
+    kind: preparation
+    dimension: ordering_method
+    sequence: 1
+    label: "Shoestring fries after the cod"
+    what_changes: "Once the cod is mixed well, very thin shoestring fries go in and cook until everything softens."
+    source: s01-historia-bacalhau-bras
+    locator: "Add the codfish and after mixing it well add very thin shoestring fries until it all softens."
+  - key: p-egg-binds
+    kind: preparation
+    dimension: cooking_technique
+    sequence: 1
+    label: "Whisked eggs, stirred with a fork"
+    what_changes: "Whisked eggs are stirred in with a fork until the mixture becomes slightly creamy."
+    source: s01-historia-bacalhau-bras
+    locator: "Add the whisked eggs and stir using a fork until it becomes slightly creamy."
+  - key: p-cousin-dishes
+    kind: preparation
+    dimension: regional_style
+    sequence: 1
+    label: "Lisbon’s emblem cod"
+    what_changes: "Brás-style cod may be the real emblem of codfish in Lisbon, even though it resembles Lisbon’s Codfish and Assis Codfish."
+    source: s01-historia-bacalhau-bras
+    locator: "Brás-style codfish may be the real emblem of codfish in Lisbon in spite of its similarity to Lisbon’s Codfish and Assis Codfish."
+  - key: p-pasteis
+    kind: preparation
+    dimension: related_use
+    sequence: 1
+    label: "Pastéis de bacalhau"
+    what_changes: "Pastéis de bacalhau are shaped by hand between two spoons and fried until golden."
+    source: s02-visit-lisboa-gastronomy-route
+    locator: "_**Pastéis de bacalhau**_, shaped by hand between two spoons and fried until golden, eaten standing at a counter or seated at the table, at any time of day."
+  - key: p-classic-spec
+    kind: preparation
+    dimension: modern_adaptation
+    sequence: 1
+    label: "The original specialty"
+    what_changes: "The original is shredded cod fried in olive oil with onion, straw potato, eggs, chopped parsley and black olives; one Portuguese food study says the method now combines different ingredients."
+    source: s04-brill-bacalhau-fiel-amigo
+    locator: "‘Bacalhau à Brás’ – shredded codfish fried in olive oil with onion, straw potato, eggs, chopped parsley and decorated with black olives. Its unique taste depends on the ratio of the recipe components, but the method now combines different ingredients."
+  - key: p-chefs-towers
+    kind: preparation
+    dimension: modern_adaptation
+    sequence: 2
+    label: "Top chefs’ outlandish versions"
+    what_changes: "One food writer has seen outlandish versions created by some of the country’s top chefs."
+    source: s03-roads-and-kingdoms-bacalhau-a-bras
+    locator: "I’ve seen outlandish versions created by some of the country’s top chefs"
+
+  - key: s-portrait
+    kind: sensory
+    sequence: 1
+    label: "Juicy cod, lightly scrambled egg"
+    sensory_text: "Flakes of salt cod, rehydrated until juicy again, are mixed with shoestring fries and lightly scrambled eggs."
+    source: s03-roads-and-kingdoms-bacalhau-a-bras
+    locator: "The salt cod is rehydrated until it is rendered juicy again, and the flakes of fish are separated and mixed together with crispy shoestring fries and lightly scrambled eggs."
+
+  - key: t-garnish
+    kind: at_the_table
+    sequence: 1
+    label: "Parsley and olives on top"
+    instruction_text: "Adjust the seasoning, then sprinkle parsley and olives over the finished plate."
+    source: s01-historia-bacalhau-bras
+    locator: "At the end, adjust the seasoning and sprinkle parsley and olives onto the finished plate."
+  - key: t-tasca
+    kind: at_the_table
+    sequence: 2
+    label: "Look in the tascas"
+    instruction_text: "One food writer calls it a common staple in tascas, the humble, often family-run little restaurants found across Portugal, and says it is on some of the most high-end menus too."
+    source: s03-roads-and-kingdoms-bacalhau-a-bras
+    locator: "It’s a common staple in _tascas—_ those humble little restaurants found across Portugal, that are often mom-and-pop affairs—as well as in some of the most high-end restaurants."
+  - key: t-keep-it-simple
+    kind: at_the_table
+    sequence: 3
+    label: "One writer’s plain preference"
+    instruction_text: "One food writer craves the simple flavors of childhood, not “a wobbling tower created from twirls of potatoes held together with fish and eggs.”"
+    source: s03-roads-and-kingdoms-bacalhau-a-bras
+    locator: "it’s the simplicity of flavors that take me back to childhood that I crave, not a wobbling tower created from twirls of potatoes held together with fish and eggs."
+
+  - key: q-older
+    kind: question
+    sequence: 1
+    label: "Is it an old recipe?"
+    question_text: "Is there an older ancestor of the dish?"
+    answer_text: "A 1715 manuscript has a cod recipe called Frigideiras de bacalhau, which the Centro Interpretativo da História do Bacalhau finds similar to today’s Brás-style cod."
+    source: s01-historia-bacalhau-bras
+    locator: "Thus, the first historic reference we have is in a 1715 manuscript by Francisco Borges Henriques entitled _Receitas de milhores doces e de alguns guizados…_, where it appears under the name _Frigideiras de bacalhau_. After reading the recipe we realise that it is similar to our current Brás-style codfish."
+  - key: q-spain
+    kind: question
+    sequence: 2
+    label: "What is it called abroad?"
+    question_text: "Does the dish have a name outside Portugal?"
+    answer_text: "In Spain it is also known as Revuelto de bacalau a la portuguesa."
+    source: s01-historia-bacalhau-bras
+    locator: "It is also known in Spain as _Revuelto de bacalau a la portuguesa._"
+  - key: q-inventor
+    kind: question
+    sequence: 3
+    label: "Who invented it?"
+    question_text: "Who is said to have invented it?"
+    answer_text: "Its history is not specifically known, but legend attributes it to an innkeeper in Bairro Alto called Braz, somewhere in the late 19th century."
+    source: s01-historia-bacalhau-bras
+    locator: "Its history is not specifically known, but according to legend, its invention is attributed to an innkeeper in Bairro Alto called Braz, somewhere in the late 19th century."
+
+  - key: ctx-portugal
+    kind: present_day
+    context_kind: local_tradition
+    country: Portugal
+    sequence: 1
+    label: "Cod, in Lisbon’s own words"
+    difference: "Lisbon’s tourist board says no dish tells the story of Lisbon and Portugal better than cod."
+    source: s02-visit-lisboa-gastronomy-route
+    locator: "No dish tells the story of Lisbon, and Portugal, better than cod."
+  - key: ctx-newfoundland
+    kind: present_day
+    context_kind: adoption
+    country: Portugal
+    sequence: 2
+    label: "The cod’s long passion"
+    difference: "One Portuguese food study dates Portugal’s passion for salt cod to 1497, when fishing boats reached Newfoundland."
+    source: s04-brill-bacalhau-fiel-amigo
+    locator: "its national dish ‘Bacalhau’ is dried and salted codfish. Such a passion goes back to 1497, when Portuguese fishing boats reached Newfoundland and were responsible for introducing it first in terms of diet."
+  - key: ctx-ambassador
+    kind: present_day
+    context_kind: local_tradition
+    region: Lisbon
+    sequence: 3
+    label: "A humble dish, an ambassador"
+    difference: "Lisbon’s tourist board describes it as born in the tascas of Bairro Alto, a humble dish that became a gastronomic ambassador for the country."
+    source: s02-visit-lisboa-gastronomy-route
+    locator: "born in the tascas of Bairro Alto, where an innkeeper named Brás had the idea of combining shredded cod, shoestring potatoes and scrambled eggs, a humble dish that became a gastronomic ambassador for the country."
+
+  - key: study-cod-journey
+    kind: study
+    study_kind: before_after_preservation
+    sequence: 1
+    label: "From far seas to the family table"
+    study_payload:
+      before:
+        label: "Before"
+        text: "Cod from the icy North Atlantic had to be salted and dried to be brought home after voyages lasting many months."
+      after:
+        label: "After"
+        text: "The fish from afar became the “faithful friend”, present at family tables, celebrations, Christmas and everyday meals."
+    source: s02-visit-lisboa-gastronomy-route
+    locator: "It comes from the icy seas of the North Atlantic, Newfoundland and Iceland, where Portuguese fishermen began sailing in the fifteenth and sixteenth centuries on voyages lasting many months. It had to be preserved: salted, dried and brought home. That is how this fish from afar became the “faithful friend”, present at family tables, celebrations, Christmas and everyday meals."

@@ -121,20 +121,20 @@ def sha256_of(path: str) -> str:
 # here from PR #524 until their applies on 2026-12-18, for the same
 # reason.
 #
-# THE LIST IS EMPTY NOW, AND THAT IS THE POINT. Every bundle file in
-# the repository has been applied to live -- twenty-seven bundle files,
-# thirty-one ledger rows, and not one bound bundle is waiting for its
-# first apply.
+# THE BATCH 10 bundles -- pad-thai, peking-duck and bacalhau-a-bras --
+# are here from this pull request until their applies, for the same
+# reason: they are bound to a live declaration but their rows are not
+# on live yet, so the 0-delta guarantee does not apply to them until
+# the owner's apply writes them.
 #
-# So there is nothing to exempt. The 0-delta guarantee -- "a published
-# bundle gained no rows after its review" -- applies to EVERY declared
-# bundle in the repository, with no exception list.
-#
-# The list is kept, empty, because the day a bundle is bound BEFORE its
-# apply -- which is exactly what a bundle pull request does -- it
-# belongs here, and the day it is applied it leaves.
+# The twenty-seven bundle files already applied to live stay out of
+# this list and remain protected by the 0-delta guarantee. These three
+# entries leave the list the day their applies land.
 NOT_PUBLISHED_BUNDLES = frozenset(
     {
+        "pad-thai.depth.yaml",
+        "peking-duck.depth.yaml",
+        "bacalhau-a-bras.depth.yaml",
     }
 )
 
