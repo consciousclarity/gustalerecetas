@@ -71,7 +71,7 @@ practice_notes:
     dimension: ordering_method
     sequence: 1
     label: "Shoestring fries after the cod"
-    what_changes: "Once the cod is mixed well, very thin shoestring fries go in and cook until everything softens."
+    what_changes: "Once the cod is mixed well, very thin shoestring fries go in until everything softens."
     source: s01-historia-bacalhau-bras
     locator: "Add the codfish and after mixing it well add very thin shoestring fries until it all softens."
   - key: p-egg-binds
@@ -103,10 +103,10 @@ practice_notes:
     dimension: modern_adaptation
     sequence: 1
     label: "The original specialty"
-    what_changes: "The original is shredded cod fried in olive oil with onion, straw potato, eggs, chopped parsley and black olives; one Portuguese food study says the method now combines different ingredients."
+    what_changes: "The original is shredded cod fried in olive oil with onion, straw potato, eggs, chopped parsley and black olives; one chapter on Portuguese cod says the method now combines different ingredients."
     source: s04-brill-bacalhau-fiel-amigo
-    locator: "‘Bacalhau à Brás’ – shredded codfish fried in olive oil with onion, straw potato, eggs, chopped parsley and decorated with black olives. Its unique taste depends on the ratio of the recipe components, but the method now combines different ingredients."
-  - key: p-chefs-towers
+    locator: "from the original Portuguese specialty ‘Bacalhau à Brás’ – shredded codfish fried in olive oil with onion, straw potato, eggs, chopped parsley and decorated with black olives. Its unique taste depends on the ratio of the recipe components, but the method now combines different ingredients."
+  - key: p-chefs-reinventions
     kind: preparation
     dimension: modern_adaptation
     sequence: 2
@@ -134,7 +134,7 @@ practice_notes:
     kind: at_the_table
     sequence: 2
     label: "Look in the tascas"
-    instruction_text: "One food writer calls it a common staple in tascas, the humble, often family-run little restaurants found across Portugal, and says it is on some of the most high-end menus too."
+    instruction_text: "One food writer calls it a common staple in tascas, the humble, often family-run little restaurants found across Portugal, and says it is in some of the most high-end restaurants too."
     source: s03-roads-and-kingdoms-bacalhau-a-bras
     locator: "It’s a common staple in _tascas—_ those humble little restaurants found across Portugal, that are often mom-and-pop affairs—as well as in some of the most high-end restaurants."
   - key: t-keep-it-simple
@@ -149,7 +149,7 @@ practice_notes:
     kind: question
     sequence: 1
     label: "Is it an old recipe?"
-    question_text: "Is there an older ancestor of the dish?"
+    question_text: "Is there an older, similar recipe?"
     answer_text: "A 1715 manuscript has a cod recipe called Frigideiras de bacalhau, which the Centro Interpretativo da História do Bacalhau finds similar to today’s Brás-style cod."
     source: s01-historia-bacalhau-bras
     locator: "Thus, the first historic reference we have is in a 1715 manuscript by Francisco Borges Henriques entitled _Receitas de milhores doces e de alguns guizados…_, where it appears under the name _Frigideiras de bacalhau_. After reading the recipe we realise that it is similar to our current Brás-style codfish."
@@ -185,7 +185,7 @@ practice_notes:
     country: Portugal
     sequence: 2
     label: "The cod’s long passion"
-    difference: "One Portuguese food study dates Portugal’s passion for salt cod to 1497, when fishing boats reached Newfoundland."
+    difference: "One chapter on Portuguese cod dates the country’s passion for salt cod to 1497, when fishing boats reached Newfoundland."
     source: s04-brill-bacalhau-fiel-amigo
     locator: "its national dish ‘Bacalhau’ is dried and salted codfish. Such a passion goes back to 1497, when Portuguese fishing boats reached Newfoundland and were responsible for introducing it first in terms of diet."
   - key: ctx-ambassador
