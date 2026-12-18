@@ -1,8 +1,8 @@
 CAPTURE -- The bean that rules Amritsar
-Publisher: LiveMint (Mint Lounge), 22 April 2017
+Publisher: LiveMint (Mint Lounge), 2017
 Retrieved: 18 December 2026
 
-NOTE: The feature's own text, in English, as one continuous run from its opening to its account of the old eateries; the page's navigation, the image credits and their photo lines, the author block and the stock-market sidebar removed; inline markdown links reduced to their anchor text; body text otherwise unchanged.
+NOTE: The feature's own text, in English, as one continuous run from its opening to its account of the old eateries; the page's navigation, the deck, the byline, the image credits and their photo lines, the author block and the stock-market sidebar removed; inline markdown links reduced to their anchor text; body text otherwise unchanged.
 
 ========================================================================
 What feijoada is to Portugal and hummus is to Israel, chana is to Punjab. While Amritsar is unquestionably one of India’s most alluring food destinations, offering experiences from fresh batter-fried singhara to ghee-soaked kadha prasad, I made chickpeas my focus on a recent visit.
@@ -15,7 +15,7 @@ As with everything integral to local culture, Amritsaris have strong opinions on
 
 Apart from the type of kabuli chana—the two main varieties are called “double” and “triple”, based on their size—the key to an exceptional dish of chana, explains dhaba-owner Bahadur Lal, lies in the masala blend. His mix includes Catch garam masala, coriander powder, red chilli powder, cumin powder and carom seeds, among other spices. “I get the spices from the shop and mix them myself. Kasuri methi is a must,” he tells me.
 
-View full Image
+
 
 Neerja Khanna, an erstwhile caterer I meet in Amritsar, agrees that the chana god is in the detail. Her go-to store is a spice shop called BDH. “They blend and package their own chana masala powder. It’s different from the usual stuff,” she says. Others I spoke to were partial to DPS masala, retailed by the renowned Dharam Pal Chhole Wale at Namak Mandi.
 
@@ -45,7 +45,7 @@ On my last day in the city, Peshawaria makes her own version of her granny’s r
 
 I couldn’t agree more.
 
-View full Image
+
 
 **Top 5 ‘chhole’ haunts**
 

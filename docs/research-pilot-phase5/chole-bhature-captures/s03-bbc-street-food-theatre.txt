@@ -2,7 +2,7 @@ CAPTURE -- The Indian street food bringing theatre to your plate
 Publisher: BBC News, 2 July 2016
 Retrieved: 18 December 2026
 
-NOTE: The article's own text, as one continuous run from its opening to its last paragraph; the page's navigation, the image credits and the related-content list removed; body text otherwise unchanged.
+NOTE: The article's own text, as one continuous run from its opening to its last paragraph; the page's navigation, the byline, the date, the video panel, the related-content list and the author's contact line removed; body text otherwise unchanged.
 
 ========================================================================
 **Chole bhature is street food as street theatre.**
@@ -19,15 +19,7 @@ You'll never forget the first time you see it being made.
 
 _This is the sixth article in a BBC series India on a plate, on the diversity and vibrancy of Indian food. Other stories in the series:_
 
-Inside India's 'dying' Irani cafes
-
 What Indians have done to global cuisine
-
-The story of the samosa
-
-Cooking the world's oldest-known curry
-
-Why India is a nation of foodies
 
 The chefs - because proper preparation takes real skill - slap and pound a ball of leavened dough before rolling it into a thin disk or oval shape.
 

@@ -5,13 +5,14 @@
 # and a locator quoted verbatim from the captures in
 # docs/research-pilot-phase5/chole-bhature-captures/.
 #
-# What the notes do NOT do. The captures hold a 1916 family shop, the matthi,
-# the "triple" and "double" chana, and the multinational businesses selling
-# the dish, but no note claims any of it: they are not the dish's chana, its
-# bread, its cooking or its reception. Where the sources differ -- the
-# Punjab origin and the other states that claim it, and the age of the
-# Paharganj shop, which one account dates to a pushcart in the late 1950s
-# and another calls nearly a century old -- the notes take no side.
+# What the notes do NOT do. The captures hold a 1916 family shop, the
+# matthi, the "triple" and "double" chana, and the multinational food
+# businesses funding research into mouthfeel, but no note claims any of it:
+# they are not the dish's chana, its bread, its cooking or its reception.
+# Where the sources differ -- the Punjab origin and the other states that
+# claim it, and the age of the Paharganj shop, which one account dates to a
+# pushcart in the late 1950s and another calls nearly a century old -- the
+# notes take no side.
 
 format_version: 1
 bundle_key: chole-bhature.depth
@@ -27,7 +28,7 @@ sources:
     url: "https://www.livemint.com/Leisure/wW4WepVAzF6oeFGwi5VIML/The-bean-that-rules-Amritsar.html"
     year: 2017
     language: en
-    citation_text: "The bean that rules Amritsar. LiveMint (Mint Lounge), 22 April 2017."
+    citation_text: "The bean that rules Amritsar. LiveMint (Mint Lounge) (2017)."
     source_class: S5
   - key: s02-punjab-tourism-food-guide
     id: 4dcb5f6b-e6cf-53f8-9a15-b5627cd942f8
@@ -61,7 +62,7 @@ practice_notes:
     dimension: cooking_technique
     sequence: 1
     label: "Slow-cooked over a wood fire"
-    what_changes: "A dhaba owner in Amritsar slow-cooks the chana for 6 hours on a wood fire, and the kitchen starts at 5am and keeps making batches through the day."
+    what_changes: "A dhaba owner slow-cooks the chana for 6 hours on a wood fire, and the kitchen starts at 5am and keeps making batches through the day."
     source: s01-livemint-amritsar-bean
     locator: "Surinder Sharma, who runs the dhaba, identifies a few: black pepper, rose petals, nutmeg, coriander powder, bay leaf, dried fenugreek leaves and red chilli powder. The trick, he tells me, is to slow-cook the chana for 6 hours on a wood fire. “We start at 5am and keep making batches through the day,” he says."
   - key: p-chana-fresh-green
@@ -168,7 +169,7 @@ practice_notes:
     source: s03-bbc-street-food-theatre
     locator: "By tradition this is a breakfast food - and would last most of us all the way through to supper - but the truth is food this good can be eaten at anytime so you'll see chole bhature chefs working their magic all day long."
 
-  - key: p-modern-health
+  - key: q-modern-health
     kind: question
     sequence: 4
     label: "Air-fried or whole wheat?"

@@ -1078,8 +1078,8 @@ bundle:840030cc710c3de074d7cc3d55657586d2e2207cfcf6b9535c08c236ccd6c662  sources
 # every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
-bundle:78bf442fcdc6e45e7ef9a7ab95d2272ad4977e975badb367b52cd299681e3469  dish_practice_notes +19 +0 +0
-bundle:78bf442fcdc6e45e7ef9a7ab95d2272ad4977e975badb367b52cd299681e3469  sources +4 +0 +0
+bundle:3c9a87f0b4857d0211b675f411c483960ae51d1a2da1fbfe69833a0a4bacce23  dish_practice_notes +19 +0 +0
+bundle:3c9a87f0b4857d0211b675f411c483960ae51d1a2da1fbfe69833a0a4bacce23  sources +4 +0 +0
 
 # ── risotto-alla-milanese: the Phase D depth bundle ─────────────
 #
