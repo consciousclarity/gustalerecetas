@@ -74,7 +74,7 @@ practice_notes:
     dimension: component_dish
     sequence: 1
     label: "Beef marrow and meat broth"
-    what_changes: "In the Luraschi recipe the rice is cooked in the fat of beef marrow, with meat broth."
+    what_changes: "In the Luraschi recipe the butter is melted into the beef marrow, and the rice is cooked in it with meat broth."
     source: s01-lacucinaitaliana-santambrogio
     locator: "Nella sua ricetta, infatti, Felice Luraschi suggerisce di far sciogliere il burro nel midollo di bue e aggiungere il riso, da cuocere con il brodo di carne."
   - key: p-butter-instead
@@ -82,9 +82,9 @@ practice_notes:
     dimension: component_dish
     sequence: 2
     label: "Butter in place of the marrow"
-    what_changes: "To bring a good risotto alla milanese to the table without losing the tradition, a cook may leave out the marrow and use butter instead, which keeps the risotto creamy and tasty."
+    what_changes: "To bring a good risotto alla milanese to the table without losing the tradition, a cook who is not serving the classic version with ossbuco may leave out the marrow and use butter instead, which keeps the risotto creamy and tasty."
     source: s01-lacucinaitaliana-santambrogio
-    locator: "Oggi per portare in tavola un buon risotto alla milanese senza perdere il gusto della tradizione al posto del midollo … possiamo semplicemente optare per il burro, che manterrà cremosità e gusto."
+    locator: "Oggi per portare in tavola un buon risotto alla milanese senza perdere il gusto della tradizione al posto del midollo, se non prevediamo la ricetta classica con l’ossobuco, possiamo semplicemente optare per il burro, che manterrà cremosità e gusto."
   - key: p-sweet-onion
     kind: preparation
     dimension: modern_adaptation
@@ -93,14 +93,6 @@ practice_notes:
     what_changes: "The sweet note of onion is missing from the nineteenth-century recipe but has become part of the contemporary preparation, and a cook may add it."
     source: s01-lacucinaitaliana-santambrogio
     locator: "Invece, è possibile aggiungere la nota dolce della cipolla, assente nella ricetta ottocentesca, ma diventata parte della preparazione contemporanea."
-  - key: q-which-rice
-    kind: question
-    sequence: 4
-    label: "Which rice do I use?"
-    question_text: "Which rice should I use for a risotto?"
-    answer_text: "Risotto is a method of cooking rather than a single rice: Italian-grown varieties such as Carnaroli, Arborio and Vialone Nano all take it."
-    source: s02-ricetoday-irri
-    locator: "Risotto is a method of cooking rice varieties that are grown in Italy such as Carnaroli, Arborio, and Vialone Nano."
   - key: p-large-pan
     kind: preparation
     dimension: vessel
@@ -169,6 +161,14 @@ practice_notes:
     answer_text: "By mantecatura: off the heat, add the parmesan and cold butter, and mix vigorously, until the risotto is creamy and wavy, all’onda."
     source: s02-ricetoday-irri
     locator: "Mantecatura is the process of adding the parmesan cheese and cold butter into the risotto, off the heat, and mixing vigorously. … The risotto should have a creamy texture; as Italians say, “all’ onda” (wavy)—which is caused by the starch coming out of the rice."
+  - key: q-which-rice
+    kind: question
+    sequence: 4
+    label: "Which rice do I use?"
+    question_text: "Which rice should I use for a risotto?"
+    answer_text: "Risotto is a method of cooking rather than a single rice: Italian-grown varieties such as Carnaroli, Arborio and Vialone Nano all take it."
+    source: s02-ricetoday-irri
+    locator: "Risotto is a method of cooking rice varieties that are grown in Italy such as Carnaroli, Arborio, and Vialone Nano."
   - key: ctx-milan
     kind: present_day
     context_kind: local_tradition
@@ -208,7 +208,7 @@ practice_notes:
     study_payload:
       before:
         label: "Before"
-        text: "Rice boiled in water alone, from the 13th to the 17th centuries."
+        text: "Rice was only cooked in boiling water, from the 13th to the 17th centuries."
       after:
         label: "After"
         text: "In 1809 the recipe for riso giallo in padella first appears in a cookbook: the rice is sautéed in butter, beef bone marrow and onion, then moistened with hot broth in which saffron is dissolved."

@@ -1078,8 +1078,8 @@ bundle:840030cc710c3de074d7cc3d55657586d2e2207cfcf6b9535c08c236ccd6c662  sources
 # every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
-bundle:abb1a2a11b304719d60b9cbd786f2d39a408129c5cf3df3cace8cc18dae864fd  dish_practice_notes +19 +0 +0
-bundle:abb1a2a11b304719d60b9cbd786f2d39a408129c5cf3df3cace8cc18dae864fd  sources +4 +0 +0
+bundle:8fe560ac0c89de24836c6047360421e62c02744eb01b3ea864f6ce0c57ed3fba  dish_practice_notes +19 +0 +0
+bundle:8fe560ac0c89de24836c6047360421e62c02744eb01b3ea864f6ce0c57ed3fba  sources +4 +0 +0
 
 # ── risotto-alla-milanese: the Phase D depth bundle ─────────────
 #
@@ -1089,8 +1089,8 @@ bundle:abb1a2a11b304719d60b9cbd786f2d39a408129c5cf3df3cace8cc18dae864fd  sources
 # every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
-bundle:9e436e6e773a464bf9d68e9395d699fcc57ad2bfc8cd2c58b035061128cacc04  dish_practice_notes +19 +0 +0
-bundle:9e436e6e773a464bf9d68e9395d699fcc57ad2bfc8cd2c58b035061128cacc04  sources +4 +0 +0
+bundle:675f0776774187880b13587acae5c7f0acd8c00be66177666c201609d0f84ffa  dish_practice_notes +19 +0 +0
+bundle:675f0776774187880b13587acae5c7f0acd8c00be66177666c201609d0f84ffa  sources +4 +0 +0
 
 # ── bandeja-paisa: the Phase D depth bundle ─────────────
 #
@@ -1100,5 +1100,5 @@ bundle:9e436e6e773a464bf9d68e9395d699fcc57ad2bfc8cd2c58b035061128cacc04  sources
 # every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
-bundle:f6ccaf843bf2510de6df4727411df109dc308c236cc118e40c270fdd8dfc62a1  dish_practice_notes +19 +0 +0
-bundle:f6ccaf843bf2510de6df4727411df109dc308c236cc118e40c270fdd8dfc62a1  sources +6 +0 +0
+bundle:ac70c97619eac4477dbe1dbd52d32833b9482be6174df02b904c0a741197c0d5  dish_practice_notes +19 +0 +0
+bundle:ac70c97619eac4477dbe1dbd52d32833b9482be6174df02b904c0a741197c0d5  sources +6 +0 +0

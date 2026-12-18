@@ -64,7 +64,7 @@ practice_notes:
     locator: "The trick, he tells me, is to slow-cook the chana for 6 hours on a wood fire. … We start at 5am and keep making batches through the day,"
   - key: p-chana-fresh-green
     kind: preparation
-    dimension: cooking_technique
+    dimension: related_use
     sequence: 2
     label: "Fresh green chickpeas, cooked quickly"
     what_changes: "Fresh green chickpeas, hara chholia, can be peeled and cooked quickly, and they go into everything from pulao to aloo-wadi sabzi."

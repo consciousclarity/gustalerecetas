@@ -122,7 +122,7 @@ practice_notes:
     label: "Several pots on the stove"
     what_changes: "In an Ituango farm kitchen, when the cook sets several pots on the stove, the family knows a good feast is coming."
     source: s03-radionacional-historia
-    locator: "cuando ven que monta al fogón varias ollas ya saben que se viene una buena ‘comelona’"
+    locator: "allí está el municipio de Ituango. … cuando ven que monta al fogón varias ollas ya saben que se viene una buena ‘comelona’"
   - key: p-traditional-two-thousand-calories
     kind: preparation
     dimension: modern_adaptation
@@ -145,7 +145,7 @@ practice_notes:
     label: "Thick beans"
     sensory_text: "A farmer in Ituango says his wife's beans are the best: cooked with the pesuña, in a good guiso and very thick."
     source: s03-radionacional-historia
-    locator: "los que prepara mi esposa son los mejores con su pesuña, buen guiso y bien espesos"
+    locator: "Para la familia de Olga, la sazón que ella tiene es la mejor, cuando ven que monta al fogón varias ollas ya saben que se viene una buena ‘comelona’, pero lo que más le gusta a don Eugenio son los ‘frisoles’, como él dice; “a mí, como buen antioqueño me levantaron comiendo frisoles, pero los que prepara mi esposa son los mejores con su pesuña, buen guiso y bien espesos”."
   - key: t-take-a-little-of-everything
     kind: at_the_table
     sequence: 1
@@ -166,7 +166,7 @@ practice_notes:
     label: "Dessert comes after"
     instruction_text: "Expect a sweet finish once the plate is cleared: mazamorra with milk, ground panela or dulce macho, and a refajo of beer and Colombiana soda."
     source: s05-medellin-travel-anatomia
-    locator: "panela molida o ¨dulce macho¨ y refajo."
+    locator: "De sobremesa hay **mazamorra con leche,** panela molida o ¨dulce macho¨ y refajo. ¿Re-qué? **Refajo,** un coctel colombiano que surge de la mezcla de cerveza y una gaseosa típica llamada precisamente, ¨Colombiana¨."
   - key: q-why-called-a-bandeja
     kind: question
     sequence: 1
@@ -182,7 +182,7 @@ practice_notes:
     question_text: "Where did the name bandeja paisa come from?"
     answer_text: "One account says the name was born in Bogotá in 1950, when hotel delegates compiling a manual of typical dishes found that Antioquia had no typical dish, only one called seco, and chose to call it bandeja paisa."
     source: s03-radionacional-historia
-    locator: "Este nombre nace en Bogotá en 1950 en una reunión de Cotelco (Asociación Hotelera y Turística de Colombia), cuando sus delegados creaban su manual de platos típicos colombianos"
+    locator: "Este nombre nace en Bogotá en 1950 en una reunión de Cotelco (Asociación Hotelera y Turística de Colombia), cuando sus delegados creaban su manual de platos típicos colombianos y se encontraron con que en Antioquia aún no existía un plato típico, había uno llamado ‘seco’ y ellos decidieron llamarlo ‘bandeja paisa’."
   - key: q-is-it-everyday-antioquian
     kind: question
     sequence: 3
@@ -190,7 +190,7 @@ practice_notes:
     question_text: "Do Antioquians eat it every day?"
     answer_text: "Anthropologists Julián Estrada and Clara Lucia Grisales say it is not part of everyday Antioquian life, though it contains elements of that region's food culture."
     source: s01-senal-memoria
-    locator: "la bandeja paisa no hace parte de la cotidianidad del antioqueño a pesar de que contiene elementos propios de la cultura alimentaria de esa región."
+    locator: "En la serie documental _Diálogos de nación_ (2002), los antropólogos Julián Estrada y Clara Lucia Grisales relatan que si bien este plato se ha replicado en toda Colombia y el extranjero, y que su mera existencia es difícil de negar, la bandeja paisa no hace parte de la cotidianidad del antioqueño a pesar de que contiene elementos propios de la cultura alimentaria de esa región."
   - key: ctx-antioquia-family-gathering
     kind: present_day
     context_kind: local_tradition
@@ -200,7 +200,7 @@ practice_notes:
     label: "A family gathering in Ituango"
     difference: "A cook in Ituango says she makes it mostly for a special date when the whole family is together, because everything comes from the farm and nothing needs buying at the shop."
     source: s03-radionacional-historia
-    locator: "La preparo más que todo, así en una fecha especial, cuando estamos todos reunidos, mis hijos, mi esposo, que estamos todos en familia, y nos gusta mucho por la tradición de que como hay todo del campo, no hay que comprar nada de la tienda"
+    locator: "allí está el municipio de Ituango. … “La preparo más que todo, así en una fecha especial, cuando estamos todos reunidos, mis hijos, mi esposo, que estamos todos en familia, y nos gusta mucho por la tradición de que como hay todo del campo, no hay que comprar nada de la tienda”"
   - key: ctx-colombia-national-dish
     kind: present_day
     context_kind: documented_reception
