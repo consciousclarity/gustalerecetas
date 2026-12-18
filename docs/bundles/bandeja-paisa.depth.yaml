@@ -8,12 +8,13 @@
 # English source's locator is quoted in English. The prose is English
 # throughout.
 #
-# Comparisons that render: component_dish (the arepa against the patacón or
-# fried ripe plantain), regional_style (the Antioquian plate against the
-# vallecaucana tray) and modern_adaptation (the traditional tray against the
-# smaller versions). The decorated-tray buffet is a single note on
-# ordering_method, and the several pots on the stove a single note on
-# related_use, so both render as a list rather than a comparison.
+# Comparisons that render: component_dish (the corn arepa on the plate
+# against the plantain side, a patacón or a fried ripe plantain),
+# regional_style (the Antioquian plate against the vallecaucana tray) and
+# modern_adaptation (the traditional tray against the smaller versions). The
+# decorated-tray buffet is a single note on ordering_method, and the several
+# pots on the stove a single note on related_use, so both render as a list
+# rather than a comparison.
 #
 # Where the sources disagree. Where the name and the dish came from is told
 # differently by each: a 1950 Cotelco meeting in Bogotá, Bogotá restaurants
@@ -83,7 +84,7 @@ practice_notes:
     dimension: component_dish
     sequence: 1
     label: "A corn arepa alongside"
-    what_changes: "The national tourism guide lists a corn arepa among the things you are likely to find on the plate, next to plantain, rice, hogao sauce and a slice of avocado."
+    what_changes: "One tourism article lists a corn arepa among the things you are likely to find on the plate, next to plantain, rice, hogao sauce and a slice of avocado."
     source: s06-colombia-travel-five-foods
     locator: "you’re likely to encounter the following on your plate: minced meat, chorizo, fried pork, fried egg, black pudding, red kidney beans cooked with pork, a corn arepa, plantain, rice, hogao sauce and a slice of avocado."
   - key: p-patacon-or-ripe-plantain
@@ -91,7 +92,7 @@ practice_notes:
     dimension: component_dish
     sequence: 2
     label: "Patacón or ripe plantain"
-    what_changes: "One city guide gives the plantain side, from a list it credits to the UN's food and agriculture agency, as one of two: a patacón or a fried ripe plantain, and it names the arepa antioqueña as a separate item beside the hogao tomato condiment."
+    what_changes: "One city guide gives the plantain side as one of two: a patacón or a fried ripe plantain."
     source: s05-medellin-travel-anatomia
     locator: "patacón o plátano maduro frito"
   - key: p-antioquian-plate
@@ -107,7 +108,7 @@ practice_notes:
     dimension: regional_style
     sequence: 2
     label: "The vallecaucana tray"
-    what_changes: "The vallecaucana tray is the paisa one with marranitas, aborrajados and carnita de hormiga added, plus whatever the heart desires."
+    what_changes: "The vallecaucana tray is the paisa one with marranitas, aborrajados and carnita de hormiga added, and, as one writer puts it, whatever the heart desires."
     source: s04-eltiempo-mito
     locator: "La bandeja vallecaucana es la misma paisa pero se le añaden marranitas, aborrajados, carnita de hormiga y lo que su corazón desee."
   - key: p-buffet-on-decorated-trays
@@ -117,13 +118,13 @@ practice_notes:
     label: "The buffet on decorated trays"
     what_changes: "Those who saw it say a company's elegant paisa buffet set white tablecloths and each dish on its own large decorated tray."
     source: s04-eltiempo-mito
-    locator: "Se dispusieron manteles blancos y cada vianda en su gran bandeja adornada."
+    locator: "Cuentan quienes lo vieron, que una empresa encargó un bufé paisa para un evento, con la condición de que fuera elegante. … Se dispusieron manteles blancos y cada vianda en su gran bandeja adornada."
   - key: p-family-pots-on-the-stove
     kind: preparation
     dimension: related_use
     sequence: 1
     label: "Several pots on the stove"
-    what_changes: "At the farm in Ituango, when the cook sets several pots on the stove, the family knows a good feast is coming."
+    what_changes: "At the farm in Ituango, when the cook sets several pots on the stove, the family knows a good spread is coming."
     source: s03-radionacional-historia
     locator: "llegamos hasta la finca de la familia de Olga Posada. … cuando ven que monta al fogón varias ollas ya saben que se viene una buena ‘comelona’"
   - key: p-traditional-two-thousand-calories
@@ -160,7 +161,7 @@ practice_notes:
     kind: at_the_table
     sequence: 2
     label: "Leave room for a drink"
-    instruction_text: "Leave room on the plate for something to wash it down; one tourism guide suggests a local fruit juice with the meal."
+    instruction_text: "Leave room on the plate for something to wash it down; the guide suggests a local fruit juice with the meal."
     source: s06-colombia-travel-five-foods
     locator: "Leave room to wash it down with a local fruit juice."
   - key: t-sweet-after
@@ -177,7 +178,7 @@ practice_notes:
     question_text: "Why is it called a bandeja, a tray?"
     answer_text: "One city guide says it is served on a large, oval, slightly concave tray so that all the ingredients fit."
     source: s05-medellin-travel-anatomia
-    locator: "la **bandeja paisa** se llama así, porque es servida en una bandeja grande, ovalada y ligeramente cóncava, para que todos los ingredientes puedan caber"
+    locator: "la **bandeja paisa** se llama así, porque es servida en una bandeja grande, ovalada y ligeramente cóncava, para que todos los ingredientes puedan caber."
   - key: q-where-the-name-came-from
     kind: question
     sequence: 2

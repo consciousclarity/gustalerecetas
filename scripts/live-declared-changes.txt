@@ -1074,23 +1074,23 @@ bundle:840030cc710c3de074d7cc3d55657586d2e2207cfcf6b9535c08c236ccd6c662  sources
 #
 # `docs/bundles/chole-bhature.depth.yaml`.
 #
-# Inserts nineteen practice-note rows and four source rows, and updates nothing:
+# Inserts eighteen practice-note rows and four source rows, and updates nothing:
 # every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
-bundle:3c9a87f0b4857d0211b675f411c483960ae51d1a2da1fbfe69833a0a4bacce23  dish_practice_notes +19 +0 +0
-bundle:3c9a87f0b4857d0211b675f411c483960ae51d1a2da1fbfe69833a0a4bacce23  sources +4 +0 +0
+bundle:84843d37bea14c096dd18e8f0458ac70d664e99c170bd4bdbb96c639ccd0862f  dish_practice_notes +18 +0 +0
+bundle:84843d37bea14c096dd18e8f0458ac70d664e99c170bd4bdbb96c639ccd0862f  sources +4 +0 +0
 
 # ── risotto-alla-milanese: the Phase D depth bundle ─────────────
 #
 # `docs/bundles/risotto-alla-milanese.depth.yaml`.
 #
-# Inserts nineteen practice-note rows and four source rows, and updates nothing:
+# Inserts eighteen practice-note rows and four source rows, and updates nothing:
 # every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
-bundle:249bf59fe94dbc50317d20365816a1c2316072dabf79e68afb65d95a0b4cd1eb  dish_practice_notes +19 +0 +0
-bundle:249bf59fe94dbc50317d20365816a1c2316072dabf79e68afb65d95a0b4cd1eb  sources +4 +0 +0
+bundle:96f6780d844d3bdbf8082ef4c567e9572efa476533dd93938c515db24acb782c  dish_practice_notes +18 +0 +0
+bundle:96f6780d844d3bdbf8082ef4c567e9572efa476533dd93938c515db24acb782c  sources +4 +0 +0
 
 # ── bandeja-paisa: the Phase D depth bundle ─────────────
 #
@@ -1100,5 +1100,5 @@ bundle:249bf59fe94dbc50317d20365816a1c2316072dabf79e68afb65d95a0b4cd1eb  sources
 # every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
-bundle:b2acfc9bfac5c343e24784f8def1554bab73d906f7af9228a476a3de2e46a0fd  dish_practice_notes +19 +0 +0
-bundle:b2acfc9bfac5c343e24784f8def1554bab73d906f7af9228a476a3de2e46a0fd  sources +6 +0 +0
+bundle:39b4e622b6eff0135e8301f33f9eb493db5604b8930104a54217a79fb9d507ed  dish_practice_notes +19 +0 +0
+bundle:39b4e622b6eff0135e8301f33f9eb493db5604b8930104a54217a79fb9d507ed  sources +6 +0 +0

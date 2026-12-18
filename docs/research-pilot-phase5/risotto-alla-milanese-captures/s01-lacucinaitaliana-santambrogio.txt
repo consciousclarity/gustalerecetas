@@ -2,7 +2,7 @@ CAPTURE -- Il risotto alla milanese per sant'Ambrogio: ricetta e storia
 Publisher: La Cucina Italiana
 Retrieved: 18 December 2026
 
-NOTE: The article's own text, in Italian, as one continuous run from its opening to its last paragraph; the page's navigation, the deck, the byline, the date, the newsletter block, the image captions, the embedded video panel, the recipe card and the related-article cards removed; inline markdown links reduced to their anchor text; body text otherwise unchanged.
+NOTE: The article's own text, in Italian, as one continuous run from its opening to its last paragraph; the page's navigation, the deck, the byline, the date, the newsletter block, the image captions, the embedded video panel, the recipe card, the related-article cards and the article's lead line removed; inline markdown links reduced to their anchor text; body text otherwise unchanged.
 
 ========================================================================
 _**Il 7 dicembre, dedicato al patrono della città sant’Ambrogio, si celebra la Giornata del risotto alla milanese, piatto simbolo della Milano borghese del XIX secolo, servito nelle latterie e nelle case meneghine**_

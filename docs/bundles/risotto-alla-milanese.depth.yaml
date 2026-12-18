@@ -5,9 +5,16 @@
 # quoted verbatim from the captures in
 # docs/research-pilot-phase5/risotto-alla-milanese-captures/.
 #
+# Comparisons that render: modern_adaptation (Luraschi's 1829 recipe, with
+# the rice cooked in beef marrow, against the butter a cook may use instead)
+# and component_dish (the beef marrow the rice is cooked in against the sweet
+# onion that has become part of the contemporary preparation). The 1779
+# change to sautéing in butter and wetting with broth, and the large pan the
+# rice starts in, are single notes on their dimensions and render as a list.
+#
 # Where the sources disagree. One source places the onion in the 1809 recipe
-# and another says the nineteenth-century Luraschi recipe has none; the notes
-# attribute each and do not reconcile them. The saffron origin story is told
+# and another says Luraschi's 1829 recipe has none; the notes attribute each
+# and do not reconcile them. The saffron origin story is told
 # in several dated versions; no note takes a side. Nothing in the captures
 # offers the saffron a pairing the notes could carry, so no note claims one.
 # The onion's absence from the nineteenth-century recipe is one account's
@@ -54,25 +61,17 @@ sources:
     source_class: S5
 
 practice_notes:
-  - key: p-boiled-rice
-    kind: preparation
-    dimension: cooking_technique
-    sequence: 1
-    label: "Rice cooked in boiling water"
-    what_changes: "From the 13th to the 17th centuries, rice was only cooked in boiling water."
-    source: s04-italymagazine-history
-    locator: "From the 13th to the 17th centuries, rice was only cooked in boiling water."
   - key: p-sauteed-in-broth
     kind: preparation
     dimension: cooking_technique
-    sequence: 2
+    sequence: 1
     label: "Sautéed, then wet with broth"
     what_changes: "In 1779 the rice was, for the first time, sautéed in a little butter and wet with broth."
     source: s04-italymagazine-history
     locator: "The first change took place in 1779, when rice was ,for the first time, sautèe in a little butter and wet with broth."
   - key: p-marrow-fat
     kind: preparation
-    dimension: component_dish
+    dimension: modern_adaptation
     sequence: 1
     label: "Beef marrow and meat broth"
     what_changes: "In the Luraschi recipe the butter is melted in the beef marrow, the rice is added, and it is cooked with meat broth."
@@ -80,7 +79,7 @@ practice_notes:
     locator: "Nella sua ricetta, infatti, Felice Luraschi suggerisce di far sciogliere il burro nel midollo di bue e aggiungere il riso, da cuocere con il brodo di carne."
   - key: p-butter-instead
     kind: preparation
-    dimension: component_dish
+    dimension: modern_adaptation
     sequence: 2
     label: "Butter in place of the marrow"
     what_changes: "To bring a good risotto alla milanese to the table without losing the taste of tradition, a cook who is not serving the classic version with ossobuco may leave out the marrow and use butter instead, which keeps the risotto creamy and tasty."
@@ -88,7 +87,7 @@ practice_notes:
     locator: "Oggi per portare in tavola un buon risotto alla milanese senza perdere il gusto della tradizione al posto del midollo, se non prevediamo la ricetta classica con l’ossobuco, possiamo semplicemente optare per il burro, che manterrà cremosità e gusto."
   - key: p-sweet-onion
     kind: preparation
-    dimension: modern_adaptation
+    dimension: component_dish
     sequence: 1
     label: "The onion of today's recipe"
     what_changes: "One account notes the absence of the onion from Luraschi's 1829 recipe; the sweet note of onion has since become part of the contemporary preparation, and a cook may add it."
@@ -99,16 +98,16 @@ practice_notes:
     dimension: vessel
     sequence: 1
     label: "A large pan for the rice"
-    what_changes: "The dish starts in a large pan: onion cooks soft over medium heat for six to eight minutes, then the rice is stirred in."
+    what_changes: "The dish starts in a large pan: olive oil, a teaspoon of butter and chopped onions go in, and the onion cooks soft over medium heat for six to eight minutes before the rice is stirred in for two minutes, until it turns slightly translucent."
     source: s02-ricetoday-irri
     locator: "In a large pan, put in the olive oil, one teaspoon of butter (keep the remaining butter at cold temperature), and chopped onions. Cook over medium heat and stir for 6–8 minutes until the onion becomes soft. Add the rice and stir for 2 minutes until it becomes slightly translucent."
   - key: s-saffron-butter
     kind: sensory
     sequence: 1
     label: "Saffron's aroma and its colour"
-    sensory_text: "Legend has it that the first saffron rice, cooked for a wedding in the Duomo's workshops, struck everyone for its aroma and its brilliant colour; butter in place of marrow keeps the risotto creamy and tasty."
+    sensory_text: "Legend has it that the yellow risotto was born in the second half of the sixteenth century on the building site of the Duomo, and that a helper's saffron at a daughter's wedding struck everyone for its aroma and its brilliant colour."
     source: s01-lacucinaitaliana-santambrogio
-    locator: "Leggenda narra che il risotto giallo sia nato nella seconda metà del Cinquecento … il risultato fu un successo e colpì tutti per l’aroma e la tonalità brillante. … al posto del midollo, se non prevediamo la ricetta classica con l’ossobuco, possiamo semplicemente optare per il burro, che manterrà cremosità e gusto."
+    locator: "Leggenda narra che il risotto giallo sia nato nella seconda metà del Cinquecento proprio nei cantieri del duomo, durante i lunghissimi lavori per la sua costruzione. … Un giorno, in occasione del matrimonio della figlia, un aiutante decise davvero di aggiungere lo zafferano al riso da offrire agli ospiti: il risultato fu un successo e colpì tutti per l’aroma e la tonalità brillante."
   - key: t-eat-it-warm
     kind: at_the_table
     sequence: 1
@@ -159,7 +158,7 @@ practice_notes:
     sequence: 4
     label: "Which rice do I use?"
     question_text: "Which rice should I use for a risotto?"
-    answer_text: "Risotto is a method of cooking rice varieties grown in Italy, such as Carnaroli, Arborio and Vialone Nano."
+    answer_text: "Risotto is a method of cooking rather than a single rice, and the varieties grown in Italy for it include Carnaroli, Arborio and Vialone Nano."
     source: s02-ricetoday-irri
     locator: "Risotto is a method of cooking rice varieties that are grown in Italy such as Carnaroli, Arborio, and Vialone Nano."
   - key: ctx-milan
@@ -199,7 +198,7 @@ practice_notes:
     region: Lombardy
     sequence: 4
     label: "The risotto day of 7 December"
-    difference: "On 7 December, the feast of the city's patron Saint Ambrose, the risotto is served in the milk bars and in Milanese homes."
+    difference: "On 7 December, the day of the city's patron Saint Ambrose, the risotto alla milanese is celebrated, and the dish is a symbol of nineteenth-century bourgeois Milan, served in the milk bars and in Milanese homes."
     source: s01-lacucinaitaliana-santambrogio
     locator: "Il 7 dicembre, dedicato al patrono della città sant’Ambrogio, si celebra la Giornata del risotto alla milanese, piatto simbolo della Milano borghese del XIX secolo, servito nelle latterie e nelle case meneghine"
   - key: study-boiled-to-giallo
@@ -207,7 +206,7 @@ practice_notes:
     study_kind: before_after_preservation
     sequence: 1
     label: "From boiled rice to riso giallo"
-    sensory_text: "Saffron gives the rice its colour, and the first written recipe of 1809 set it in a pan with butter, bone marrow and onion."
+    sensory_text: "The first written recipe of 1809 set the rice in a pan with butter, bone marrow and onion, and moistened it with hot broth in which saffron is dissolved."
     study_payload:
       before:
         label: "Before"

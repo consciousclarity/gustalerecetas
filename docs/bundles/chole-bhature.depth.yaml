@@ -9,6 +9,12 @@
 # matthi, the "triple" and "double" chana, and the multinational food
 # businesses funding research into mouthfeel, but no note claims any of it:
 # they are not the dish's chana, its bread, its cooking or its reception.
+# Comparisons that render: component_dish (the chana that goes with baked
+# kulchas against the chana that goes with fried bhaturas) and related_use
+# (kala chana with amchur as prasad against fresh green chickpeas in a meal).
+# The wood-fire cook, the Delhi packet and the young cooks' flourishes are
+# single notes on their dimensions, so they render as a list.
+#
 # Where the sources differ -- the Punjab origin and the other states that
 # claim it, and the age of the Paharganj shop, which one account dates to a
 # pushcart in the late 1950s and another calls nearly a century old -- the
@@ -94,9 +100,9 @@ practice_notes:
     dimension: regional_style
     sequence: 1
     label: "A packet of chhole"
-    what_changes: "The chhole come packed to the brim, topped with pickled carrots, green chillies, diced onions, slivers of ginger and a hint of amla."
+    what_changes: "A brown paper packet of chhole comes packed to the brim, topped with pickled carrots, green chillies, diced onions, slivers of ginger and a hint of amla."
     source: s04-timesofindia-delhi-history
-    locator: "bhature still fluffy and fresh, chhole packed to the brim, topped with pickled carrots, green chillies, diced onions, slivers of ginger and a hint of amla."
+    locator: "There's nothing quite like returning home with a warm brown paper packet – bhature still fluffy and fresh, chhole packed to the brim, topped with pickled carrots, green chillies, diced onions, slivers of ginger and a hint of amla."
   - key: p-modern-twists
     kind: preparation
     dimension: modern_adaptation
@@ -118,7 +124,7 @@ practice_notes:
     kind: sensory
     sequence: 1
     label: "What the chickpeas feel like"
-    sensory_text: "One home cook simmers her chana slowly and gently, and the chickpeas take on a velvety, creamy consistency."
+    sensory_text: "One home cook reports that her own chana, simmered slowly and gently, takes on a velvety, creamy consistency."
     source: s01-livemint-amritsar-bean
     locator: "Simmered slowly and gently, the chickpeas take on a velvety, creamy consistency."
 
@@ -144,25 +150,17 @@ practice_notes:
     source: s02-punjab-tourism-food-guide
     locator: "Conclude your culinary adventure with a glass of lassi, a traditional Punjabi yogurt-based drink that comes in sweet or salty variations. Pair it with hot and crispy jalebis, and you have the perfect sweet ending to your Amritsari feast."
 
-  - key: q-which-chana
-    kind: question
-    sequence: 1
-    label: "Which chana for bhatura?"
-    question_text: "Which chana goes with a bhatura, and which with a kulcha?"
-    answer_text: "Plain or saade chane are eaten with kulchas, and fried bhaturas work better with tadkewale chane."
-    source: s01-livemint-amritsar-bean
-    locator: "Plain or saade chane are eaten with kulchas. … Fried bhaturas work better with tadkewale chane, while kulchas, which are baked, pair well with the saade chane."
   - key: q-chana-spices
     kind: question
-    sequence: 2
+    sequence: 1
     label: "Which spices go in?"
     question_text: "Which spices does the dhaba owner name?"
-    answer_text: "One dhaba owner names a few of them: black pepper, rose petals, nutmeg, coriander powder, bay leaf, dried fenugreek leaves and red chilli powder."
+    answer_text: "One dhaba owner names a few: black pepper, rose petals, nutmeg, coriander powder, bay leaf, dried fenugreek leaves and red chilli powder."
     source: s01-livemint-amritsar-bean
     locator: "Surinder Sharma, who runs the dhaba, identifies a few: black pepper, rose petals, nutmeg, coriander powder, bay leaf, dried fenugreek leaves and red chilli powder."
   - key: q-breakfast-or-not
     kind: question
-    sequence: 3
+    sequence: 2
     label: "Is it only for breakfast?"
     question_text: "Is chole bhature only a breakfast dish?"
     answer_text: "By tradition it is a breakfast food, but one report has chole bhature chefs working all day long."
@@ -171,7 +169,7 @@ practice_notes:
 
   - key: q-modern-health
     kind: question
-    sequence: 4
+    sequence: 3
     label: "Air-fried or whole wheat?"
     question_text: "Would a joint serve an air-fried or whole wheat bhature?"
     answer_text: "With people more health-conscious, air-fried or whole wheat bhature might be suggested, but popular joint owners would rather serve the traditional recipe, with a warning to their patrons to indulge occasionally."
@@ -184,7 +182,7 @@ practice_notes:
     region: "Amritsar, Punjab"
     sequence: 1
     label: "A legendary Amritsar eatery"
-    difference: "One travel guide names Kesar Da Dhaba as a legendary eatery and the go-to place for an authentic taste of this Punjabi classic."
+    difference: "One travel guide names Kesar Da Dhaba as a legendary eatery and the go-to place for an authentic taste of the Punjabi classic it pairs with chole and bhature."
     source: s02-punjab-tourism-food-guide
     locator: "Kesar Da Dhaba, a legendary eatery is the go-to place for an authentic taste of this Punjabi classic."
   - key: ctx-delhi-before-partition
@@ -214,11 +212,11 @@ practice_notes:
     label: "From pushcart to revered eatery"
     study_payload:
       before:
-        label: "Late 1950s, in one account"
-        text: "One account dates the chole bhature to a pushcart near DAV School, started by the late Sitaram, in the late 1950s."
+        label: "A pushcart, in one account"
+        text: "One account says the eatery began as a pushcart near DAV School, started by the late Sitaram, in the late 1950s."
       after:
-        label: "Today"
-        text: "Chole bhature from a revered Paharganj eatery, regarded by many as the Capital's best chhole bhature outlet."
+        label: "The same eatery"
+        text: "The Paharganj eatery is regarded by many as the Capital's best chhole bhature outlet."
     source: s01-livemint-amritsar-bean
     locator: "Started as a pushcart near DAV School by the late Sitaram in the late 1950s, this revered Paharganj eatery is regarded by many as the Capital’s best ‘chhole bhature’ outlet."
-    scope_note: "This account dates the pushcart to the late 1950s; it does not establish when the eatery itself was founded, and another account calls the Paharganj shop nearly a century old."
+    scope_note: "This account dates the eatery's start as a pushcart to the late 1950s; it says nothing about the dish's own age, and another account in this bundle calls the Paharganj shop nearly a century old."
