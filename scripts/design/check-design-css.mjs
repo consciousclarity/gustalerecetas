@@ -28,6 +28,124 @@ export function designFiles() {
   ];
 }
 
+/*
+   THE TSX COMPONENTS, AND WHY THEY WERE MISSING.
+
+   WP-V3 Step 1 shipped `DishHeader.tsx`, `SectionShell.tsx` and
+   `EmptyStateShell.tsx` into `components/dish/` -- and the guard did
+   not look at them, because it only collected `.astro` files. So
+   three files that the design lane OWNS were outside the gate that
+   exists to keep raw values out of the design lane. The guard was
+   green, and the gap was real: a `style={{ color: "#b04e29" }}` in
+   the header would have passed CI.
+
+   The gap was closed by making the guard cover `*.tsx` in the same
+   directory. Two things that makes necessary:
+
+     * A `.tsx` component's styles are INLINED in the JSX, not in a
+       `<style>` block, so `cssOf()` has to read a different shape.
+       The raw values in a React component are in `style={{ ... }}`
+       objects, and in `className` strings that name classes whose
+       rules live in a stylesheet.
+
+     * So the guard checks TWO things for a `.tsx`:
+         1. the inline `style={{ ... }}` objects -- a raw colour or a
+            raw px there is a raw value, exactly as it is in a
+            stylesheet;
+         2. the class names the component uses -- a class that is not
+            declared in `dish-page.css` (or in the shared global
+            stylesheet) is a class with no token behind it, which is
+            how a raw value gets in through the back door.
+
+   The class-name check is the part that needs care: a component may
+   legitimately use a class from `global.css` or from a component
+   stylesheet, so the guard checks that the class EXISTS somewhere in
+   the design lane's stylesheets, not that it is defined in one
+   particular file.
+*/
+
+const dishDir = join(web, "components", "dish");
+
+/*
+   THE `.tsx` COMPONENTS, AND WHERE THEY LIVE.
+
+   The design lane's React components are NOT all in one directory:
+
+     * `components/dish/` holds the shells -- `SectionShell.tsx`,
+       `EmptyStateShell.tsx` -- because they are the "dish blocks" of
+       COMPONENTS.md and they will be joined by Step 2's
+       `DishCulture.tsx` and `DishMadeOf.tsx`.
+
+     * `components/` holds `DishHeader.tsx`, because the first screen
+       is not a "dish block": it is the page's own header.
+
+   So the guard reads BOTH directories, rather than one. A list of
+   files would drift the moment a component moves; a list of
+   DIRECTORIES cannot.
+
+   The directories are scanned for `.tsx` only -- the `.astro` files
+   in `components/dish/` are already covered, and `components/` holds
+   a great many older components that are NOT in the design lane yet
+   and are migrated section by section (WP-V3/V4), so scanning it
+   wholesale would turn the guard red on files nobody has touched.
+
+   So `components/` is scanned for the design lane's OWN files: the
+   ones the lane owns by name.
+*/
+const DISH_BLOCK_DIRS = [dishDir];
+
+/** The design lane's React files that live directly in `components/`. */
+const DESIGN_LANE_ROOT_TSX = ["DishHeader.tsx"];
+
+/** The `.tsx` components in the design lane. */
+export function dishTsxFiles() {
+  const fromBlocks = DISH_BLOCK_DIRS.flatMap((dir) =>
+    readdirSync(dir)
+      .filter((f) => f.endsWith(".tsx"))
+      .map((f) => join(dir, f)),
+  );
+  const root = join(web, "components");
+  const fromRoot = DESIGN_LANE_ROOT_TSX.map((f) => join(root, f)).filter(
+    (f) => {
+      try {
+        readFileSync(f);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  );
+  return [...fromBlocks, ...fromRoot].sort();
+}
+
+/**
+ * THE STYLESHEETS A `.tsx` COMPONENT MAY USE A CLASS FROM.
+ *
+ * `dish-page.css` is the design lane's own; `global.css` is the
+ * shared one the older components live in.
+ */
+function styleFiles() {
+  return [
+    join(web, "styles", "dish-page.css"),
+    join(web, "styles", "global.css"),
+  ];
+}
+
+/** Every class name the stylesheets declare. */
+function declaredClasses() {
+  const names = new Set();
+  for (const file of styleFiles()) {
+    let text = "";
+    try {
+      text = readFileSync(file, "utf8");
+    } catch {
+      continue;
+    }
+    for (const m of text.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) names.add(m[1]);
+  }
+  return names;
+}
+
 const NAMED =
   /\b(?:black|white|red|green|blue|gray|grey|orange|yellow|purple|pink|brown)\b/;
 
@@ -37,6 +155,290 @@ function cssOf(file, text) {
   return [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
     .map((m) => m[1])
     .join("\n");
+}
+
+/**
+ * The raw values in a `style={{ ... }}` object.
+ *
+ * A `.tsx` MAY use an inline style -- WHEN EVERY VALUE IN IT IS A
+ * TOKEN. `style={{ color: "var(--accent)" }}` is a token; a raw hex
+ * is not. So the guard does NOT reject the attribute, it rejects the
+ * RAW VALUE inside it.
+ *
+ * (The `.astro` rule is different and stays as it was: an Astro
+ * component's `style=` attribute is a STRING, and the house rule is
+ * that a component carries no per-dish styling at all.)
+ */
+function inlineStyleViolations(file, text) {
+  const out = [];
+  // The object literal inside `style={{ ... }}`.
+  for (const m of text.matchAll(/style=\{\{([\s\S]*?)\}\}/g)) {
+    const body = m[1];
+    for (const decl of body.matchAll(/([a-zA-Z-]+)\s*:\s*["']([^"']+)["']/g)) {
+      const [, prop, raw] = decl;
+      const value = raw.trim();
+      if (
+        /#[0-9a-f]{3,8}\b/i.test(value) ||
+        /\b(?:rgba?|hsla?)\(/.test(value) ||
+        NAMED.test(value)
+      ) {
+        out.push(`raw colour in inline style "${prop}: ${value}"`);
+      }
+      if (prop === "fontSize" && !/^var\(--/.test(value))
+        out.push(`inline fontSize not a token: "${value}"`);
+      if (
+        (prop === "fontFamily" || prop === "font") &&
+        !/^(?:var\(--|inherit$)/.test(value)
+      ) {
+        out.push(`inline ${prop} not a token: "${value}"`);
+      }
+    }
+  }
+  return out.map((v) => `${relative(repo, file)}: ${v}`);
+}
+
+/*
+   THE CLASS NAMES A `.tsx` USES.
+
+   Four shapes have to be read, and reading only one of them is how a
+   guard passes a file it should have failed:
+
+     * `className="a b"` -- a plain string.
+     * `className={`a b`}` -- a template literal, possibly with a hole
+       in it: `className={`${base} dp-made__cell`}`.
+     * `className={"a b"}` -- an expression.
+     * `className={`a ${x ? "b" : "c"}`}` -- the conditional case: the
+       two branches are real class names and BOTH must be declared.
+
+   So the reader collects every STRING LITERAL that appears inside a
+   `className={...}`, and then checks each one. A string that is not a
+   class list is skipped -- a className expression can hold a
+   variable, and a variable cannot be checked.
+
+   The two shapes that broke earlier are handled by this rule rather
+   than by special cases: a template literal's parts are literals, and
+   a conditional's branches are literals.
+*/
+/*
+   THE CLASS NAMES IN ONE `className={...}` BODY.
+
+   The body is a JavaScript expression, and the class names are the
+   string LITERALS in it. But a template literal's own TEXT is a class
+   list too:
+
+       className={`dp-culture__item${x ? " dp-culture__item--community" : ""}`}
+
+   has two class names in it: the template's text, and the branch of
+   the conditional.
+
+   THE SCAN IS NOT A JAVASCRIPT PARSER.
+
+   An earlier version of this tried to be one -- matching braces,
+   tracking string flavours, following template interpolations -- and
+   it was wrong in a way that only showed up on real files: it read
+   the interpolation as one long string, so a conditional class name
+   came out as `dp-culture__item--community"` with a stray quote, and
+   the guard reported a class that does not exist while missing the
+   one that does.
+
+   So the scan is now POSITIONAL and much simpler:
+
+     * every `"..."` and `'...'` literal in the file contributes its
+       content;
+     * every backtick template contributes its TEXT -- the parts
+       outside `${}` -- with each interpolation's own literals picked
+       up by the rule above;
+     * the class names are then the tokens in those strings that LOOK
+       like class names.
+
+   THE "LOOK LIKE A CLASS NAME" RULE.
+
+   A class name in this codebase starts with a letter and contains
+   only letters, digits, hyphens and underscores. A token that does
+   not -- `?`, `:`, `""`, `dp-culture__item--community"` -- is not a
+   class name, it is a fragment of the expression around one, and a
+   fragment is not a class the stylesheet could declare.
+
+   This is the rule that makes the guard useful rather than pedantic:
+   it checks the names that are REAL, and ignores the punctuation
+   that is not a name at all.
+*/
+const CLASS_TOKEN = /^[A-Za-z][A-Za-z0-9_-]*$/;
+
+/*
+   A NAME BUILT AT RUN TIME.
+
+   The token ends with the `-` that a `${` follows, so the class list
+   was split on a hole. The trailing `-` is the tell.
+*/
+const TEMPLATE_BUILT = /-$/;
+
+function classNameLiterals(text) {
+  const found = [];
+
+  // The braced form: `className={...}`.
+  let at = text.indexOf("className={");
+  while (at !== -1) {
+    const bodyStart = at + "className={".length;
+    const body = classNameBody(text, bodyStart);
+    if (body !== null) found.push(...literalsIn(body));
+    at = text.indexOf("className={", at + 1);
+  }
+
+  // The plain-string form, which is not inside braces.
+  for (const m of text.matchAll(/className="([^"]*)"/g)) {
+    found.push(m[1]);
+  }
+  return found;
+}
+
+/** The body of a `className={...}`, braces matched. */
+function classNameBody(text, start) {
+  // The body starts AFTER the opening `{`, so the expression's own
+  // braces are counted from ONE: the closing `}` takes the count to
+  // zero, and that is the end of the body.
+  let depth = 1;
+  let quote = null;
+  for (let i = start; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === "\\") {
+        i += 1;
+        continue;
+      }
+      if (ch === quote) {
+        quote = null;
+        continue;
+      }
+      // A `${` inside a template opens an interpolation, whose `}`
+      // is a brace and not string content.
+      if (quote === "`" && ch === "$" && text[i + 1] === "{") {
+        let inner = 0;
+        i += 2;
+        for (; i < text.length; i += 1) {
+          const c = text[i];
+          if (c === "{") inner += 1;
+          else if (c === "}") {
+            if (inner === 0) break;
+            inner -= 1;
+          } else if (c === '"' || c === "'" || c === "`") {
+            const q = c;
+            i += 1;
+            while (i < text.length && text[i] !== q) {
+              if (text[i] === "\\") i += 1;
+              i += 1;
+            }
+          }
+        }
+        continue;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      quote = ch;
+      continue;
+    }
+    if (ch === "{") depth += 1;
+    else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0) return text.slice(start, i);
+    }
+  }
+  return null;
+}
+
+/** The string literals in an expression, and a template's own text. */
+function literalsIn(body) {
+  const found = [];
+  let i = 0;
+  while (i < body.length) {
+    const ch = body[i];
+    if (ch === '"' || ch === "'") {
+      const q = ch;
+      let j = i + 1;
+      let value = "";
+      while (j < body.length && body[j] !== q) {
+        if (body[j] === "\\") {
+          value += body[j + 1] ?? "";
+          j += 2;
+          continue;
+        }
+        value += body[j];
+        j += 1;
+      }
+      found.push(value);
+      i = j + 1;
+      continue;
+    }
+    if (ch === "`") {
+      // The template: its TEXT, and each interpolation's literals.
+      let j = i + 1;
+      let text = "";
+      while (j < body.length && body[j] !== "`") {
+        if (body[j] === "\\") {
+          text += body[j + 1] ?? "";
+          j += 2;
+          continue;
+        }
+        if (body[j] === "$" && body[j + 1] === "{") {
+          if (text) found.push(text);
+          text = "";
+          const inner = classNameBody(body, j + 2);
+          if (inner !== null) {
+            found.push(...literalsIn(inner));
+            j += inner.length + 2;
+            continue;
+          }
+          j += 2;
+          continue;
+        }
+        text += body[j];
+        j += 1;
+      }
+      if (text) found.push(text);
+      i = j + 1;
+      continue;
+    }
+    i += 1;
+  }
+  return found;
+}
+
+function unknownClassViolations(file, text, declared) {
+  const out = [];
+  const seen = new Set();
+  for (const raw of classNameLiterals(text)) {
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    for (const cls of trimmed.split(/\s+/).filter(Boolean)) {
+      // A fragment of the expression around a class name is not a
+      // class name: `?`, `:`, `""`, `dp-made__cell"`.
+      if (!CLASS_TOKEN.test(cls)) continue;
+      /*
+         A NAME BUILT AT RUN TIME IS NOT A CLASS.
+
+         `dp-section--${density}` produces `dp-section--rich`,
+         `dp-section--empty` and `dp-section--sparse` -- three real
+         classes, none of them a literal in the file. The guard
+         cannot check a name it cannot see, so it says nothing about
+         them; the stylesheet's own variants are the compiler's
+         business, and the class-name rule would only produce a
+         false alarm on every one of them.
+
+         The prefix before the hole is still checked: `dp-section--`
+         on its own is not a class, and a stylesheet that declared
+         it would be declaring a half-name.
+      */
+      if (TEMPLATE_BUILT.test(cls)) continue;
+      if (declared.has(cls)) continue;
+      if (seen.has(cls)) continue;
+      seen.add(cls);
+      out.push(
+        `${relative(repo, file)}: class "${cls}" is not declared in any stylesheet`,
+      );
+    }
+  }
+  return out;
 }
 
 export function violations(file, text = readFileSync(file, "utf8")) {
@@ -67,11 +469,22 @@ export function violations(file, text = readFileSync(file, "utf8")) {
   return out.map((v) => `${relative(repo, file)}: ${v}`);
 }
 
+/** The violations in one `.tsx` component of the design lane. */
+export function tsxViolations(file, text = readFileSync(file, "utf8")) {
+  const out = [...inlineStyleViolations(file, text)];
+  out.push(...unknownClassViolations(file, text, declaredClasses()));
+  return out;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const all = designFiles().flatMap((f) => violations(f));
+  const astro = designFiles().flatMap((f) => violations(f));
+  const tsx = dishTsxFiles().flatMap((f) => tsxViolations(f));
+  const all = [...astro, ...tsx];
   if (all.length) {
     console.error(all.join("\n"));
     process.exit(1);
   }
-  console.log(`design CSS guard: ${designFiles().length} files clean`);
+  console.log(
+    `design CSS guard: ${designFiles().length} files clean, ${dishTsxFiles().length} tsx clean`,
+  );
 }

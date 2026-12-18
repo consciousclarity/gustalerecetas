@@ -174,6 +174,17 @@ export function DishSectionNav({ links, dishName }: DishSectionNavProps) {
 
   return (
     <nav className="dsn" aria-label={`${dishName} sections`} ref={navRef}>
+      {/*
+        THE VISIBLE HEADING (≥ 1200 px).
+
+        The `<nav>` already carries the accessible name (`aria-label`), so
+        this visible mono-caps heading is `aria-hidden="true"` to avoid
+        announcing the region twice. Below 1200 px the rail is a single
+        horizontal sticky bar, so CSS hides this heading entirely.
+      */}
+      <p className="dsn__heading" aria-hidden="true">
+        On this page
+      </p>
       <ul className="dsn__list">
         {links.map((link) => (
           <li key={link.id}>

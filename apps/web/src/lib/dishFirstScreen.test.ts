@@ -31,17 +31,29 @@ describe("DishFirstScreen unpublished ingredient links (#493)", () => {
     );
   });
 
-  it("forwards knownIngredientSlugs through DishDetail to DishFirstScreen", () => {
+  it("forwards knownIngredientSlugs through DishDetail to the ingredient strip", () => {
     const source = readSrc("components/DishDetail.tsx");
     assert.match(
       source,
       /knownIngredientSlugs\?:\s*IngredientPageIndex/,
       "DishDetailProps must accept knownIngredientSlugs",
     );
+    // WP-V3 Step 1 moved the strip out of DishFirstScreen into
+    // DishIngredientStrip, so the shell could take it in a slot. The
+    // invariant is unchanged -- the island still receives the index and
+    // still gates every link on it -- so the test follows the name.
     assert.match(
       source,
-      /knownIngredientSlugs=\{knownIngredientSlugs\}/,
-      "DishDetail must forward knownIngredientSlugs to DishFirstScreen",
+      /knownSlugs=\{toSlugSet\(knownIngredientSlugs\)\}/,
+      "DishDetail must forward knownIngredientSlugs to the ingredient strip",
+    );
+    // AND the strip is still inside the island, not in the page's
+    // static HTML: a static strip would carry the ingredient list for
+    // every dish on the page in the HTML.
+    assert.match(
+      source,
+      /<DishIngredientStrip/,
+      "the overview island must render the ingredient strip itself",
     );
   });
 

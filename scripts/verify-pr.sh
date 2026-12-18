@@ -7,6 +7,7 @@
 #   3. Web unit & contract tests (`pnpm --filter @gustale/web test`)
 #   4. CI gate tests + `.github/workflows/ci.yml` YAML validation
 #   5. Migration manifest + live-declared-changes binding validation
+#   6. The design lane's raw-value guard + the guard's own test
 #
 # Optional flags:
 #   --with-db-chain   Also run `bash scripts/ci-migration-chain.sh` against the
@@ -28,6 +29,7 @@ Runs local pre-push verification checks before opening or updating a PR:
   3. Web tests          (pnpm --filter @gustale/web test)
   4. CI gate & YAML     (.github/workflows/ci.yml + scripts/test-ci-gate.sh)
   5. Migration manifest (validate-migration-manifest.py + declared-changes)
+  6. Design guard       (scripts/design/check-design-css.mjs + its own test)
 
 Options:
   --with-db-chain  Also run bash scripts/ci-migration-chain.sh (throwaway DB)
@@ -67,8 +69,9 @@ if [ "$LIST_ONLY" -eq 1 ]; then
   echo "3. web-tests: pnpm --filter @gustale/web test"
   echo "4. ci-gate: ci.yml YAML + bash scripts/test-ci-gate.sh"
   echo "5. migration-manifest: validate-migration-manifest.py + check-declared-changes-bind-to-files.py"
+  echo "6. design-guard: node scripts/design/check-design-css.mjs + its own test"
   if [ "$WITH_DB_CHAIN" -eq 1 ]; then
-    echo "6. db-chain: bash scripts/ci-migration-chain.sh"
+    echo "7. db-chain: bash scripts/ci-migration-chain.sh"
   fi
   exit 0
 fi
@@ -83,22 +86,27 @@ run_step() {
   "$@"
 }
 
-run_step "1/5 Lint (Biome)" pnpm lint
-run_step "2/5 Typecheck (workspace)" pnpm typecheck
-run_step "3/5 Web tests" pnpm --filter @gustale/web test
-run_step "4/5 CI workflow YAML & CI gate tests" bash -c '
+run_step "1/6 Lint (Biome)" pnpm lint
+run_step "2/6 Typecheck (workspace)" pnpm typecheck
+run_step "3/6 Web tests" pnpm --filter @gustale/web test
+run_step "4/6 CI workflow YAML & CI gate tests" bash -c '
   set -euo pipefail
   python3 -c "import yaml; yaml.safe_load(open(\".github/workflows/ci.yml\")); print(\"ci.yml YAML OK\")"
   bash scripts/test-ci-gate.sh
 '
-run_step "5/5 Migration manifest & declared-changes binding" bash -c '
+run_step "5/6 Migration manifest & declared-changes binding" bash -c '
   set -euo pipefail
   python3 scripts/validate-migration-manifest.py
   python3 scripts/check-declared-changes-bind-to-files.py
 '
+run_step "6/6 Design lane raw-value guard" bash -c '
+  set -euo pipefail
+  node scripts/design/check-design-css.mjs
+  node scripts/design/test-design-css-guard.mjs
+'
 
 if [ "$WITH_DB_CHAIN" -eq 1 ]; then
-  run_step "6/6 Throwaway CI migration chain" bash scripts/ci-migration-chain.sh
+  run_step "7/7 Throwaway CI migration chain" bash scripts/ci-migration-chain.sh
 fi
 
 ELAPSED="$((SECONDS - START_SECONDS))"

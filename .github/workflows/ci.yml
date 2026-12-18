@@ -403,6 +403,28 @@ jobs:
       - name: No stylesheet uses an undefined token
         run: node --test apps/web/scripts/test-css-tokens.mjs
 
+      # THE DESIGN LANE'S RAW-VALUE GATE, in the job that ALWAYS runs.
+      #
+      # The design lane's files must carry tokens, not raw hex, px
+      # font-sizes or font-families. The guard checks that -- and its
+      # own test runs FIRST, because a gate that has never been shown
+      # to fail is a gate whose passing means nothing.
+      #
+      # It is here, and not only in the lint job, for the reason the
+      # token gate is: the lint job is skipped for a docs-only pull
+      # request, and a skipped job proves nothing.
+      #
+      # WP-V3 Step 2 extended it to the design lane's `.tsx`
+      # components. Before that it read only the `.astro` files and
+      # the stylesheet, so `DishHeader.tsx`, `SectionShell.tsx` and
+      # `EmptyStateShell.tsx` -- three files the lane owns -- sat
+      # outside the gate that exists to keep raw values out.
+      - name: The design lane uses tokens, not raw values
+        run: node scripts/design/test-design-css-guard.mjs
+
+      - name: The design lane has no raw values
+        run: node scripts/design/check-design-css.mjs
+
       # THE DIFFUSION GRAPH'S GATE, in the job that ALWAYS runs.
       #
       # The graph is a build-time file, and a build-time file is a file
@@ -801,6 +823,28 @@ jobs:
       # undefined token, anywhere, fails the pull request.
       - name: No stylesheet uses an undefined token
         run: node --test apps/web/scripts/test-css-tokens.mjs
+
+      # THE DESIGN LANE'S RAW-VALUE GATE, in the job that ALWAYS runs.
+      #
+      # The design lane's files must carry tokens, not raw hex, px
+      # font-sizes or font-families. The guard checks that -- and its
+      # own test runs FIRST, because a gate that has never been shown
+      # to fail is a gate whose passing means nothing.
+      #
+      # It is here, and not only in the lint job, for the reason the
+      # token gate is: the lint job is skipped for a docs-only pull
+      # request, and a skipped job proves nothing.
+      #
+      # WP-V3 Step 2 extended it to the design lane's `.tsx`
+      # components. Before that it read only the `.astro` files and
+      # the stylesheet, so `DishHeader.tsx`, `SectionShell.tsx` and
+      # `EmptyStateShell.tsx` -- three files the lane owns -- sat
+      # outside the gate that exists to keep raw values out.
+      - name: The design lane uses tokens, not raw values
+        run: node scripts/design/test-design-css-guard.mjs
+
+      - name: The design lane has no raw values
+        run: node scripts/design/check-design-css.mjs
 
       # The diffusion graph's gate, here too.
       #

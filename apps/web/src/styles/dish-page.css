@@ -1,5 +1,5 @@
 /* ============================================================
-   THE DISH-PAGE BUILDING BLOCKS (WP-V2) — docs/design/COMPONENTS.md
+   THE DISH-PAGE BUILDING BLOCKS (WP-V2 / WP-V3) — docs/design/COMPONENTS.md
    Class prefix `dp-`, BEM. Tokens only: every colour, font family and
    font size is a var() from docs/design/tokens.json. No per-dish rule
    ever goes in this file. scripts/design/check-design-css.mjs enforces it.
@@ -37,21 +37,29 @@
 }
 
 /* ── Section ── */
-.dp-section {
+.dp-section,
+.dp-section.dish-content__section,
+.dp-section.dish-where {
+  margin: 0;
   border-top: 1px solid var(--line);
   padding-block: var(--space-7);
 }
 @media (min-width: 900px) {
-  .dp-section {
+  .dp-section,
+  .dp-section.dish-content__section,
+  .dp-section.dish-where {
     padding-block: var(--section-pad);
   }
 }
-.dp-section__title {
+/* Specificity (0,2,0) beats legacy `.dish-content__section > h2` (0,1,1)
+   and `.dish-where > h2` (0,1,1) in global.css regardless of import order. */
+.dp-section > .dp-section__title {
   margin: 0;
   font-family: var(--display);
   font-weight: 400;
   font-size: var(--fs-display-2);
   line-height: var(--lh-display);
+  letter-spacing: normal;
   color: var(--ink);
 }
 .dp-section__body {
@@ -59,28 +67,52 @@
 }
 
 /* Empty: the compact form (DISH-PAGE.md §5). The section stays; it shrinks. */
-.dp-section--empty {
+.dp-section.dp-section--empty,
+.dp-section.dp-section--empty.dish-content__section,
+.dp-section.dp-section--empty.dish-where {
   padding-block: var(--space-5);
 }
-.dp-section--empty .dp-section__title {
+.dp-section.dp-section--empty > .dp-section__title {
   font-size: var(--fs-display-3);
 }
-.dp-section--empty .dp-section__body {
+.dp-section.dp-section--empty .dp-section__body {
   margin-top: var(--space-3);
 }
 @media (min-width: 900px) {
-  .dp-section--empty {
+  .dp-section.dp-section--empty,
+  .dp-section.dp-section--empty.dish-content__section,
+  .dp-section.dp-section--empty.dish-where {
     display: grid;
     grid-template-columns: 14rem minmax(0, 1fr);
     align-items: baseline;
     column-gap: var(--space-6);
   }
-  .dp-section--empty .dp-section__body {
+  .dp-section.dp-section--empty .dp-section__body {
     margin-top: 0;
   }
 }
 
 /* ── EmptyState ── */
+/*
+   THE EMPTY STATE'S BLOCK.
+
+   `.dp-empty` is the element that HOLDS the empty line, the gap line
+   and the "Add it" link. It is the block the section's grid lays out
+   -- the H2 in the 14rem column, this in the second -- so it needs a
+   box of its own to be a grid item in.
+
+   It carries no ground and no border: §5's compact form is the
+   section that shrinks, not a card inside it. The text inside is
+   what the reader reads; a card around it would be a second box in a
+   section that is meant to read as one breath.
+
+   The rule is here so that the class is DECLARED: the design lane's
+   guard now reads the `.tsx` components too, and a class that no
+   stylesheet declares is a class with no token behind it.
+*/
+.dp-empty {
+  min-width: 0;
+}
 .dp-empty__text {
   margin: 0;
   font-size: var(--fs-body);
@@ -107,13 +139,34 @@
   align-items: center;
   gap: var(--space-3);
 }
+/*
+   THE THREE SIZES.
+
+   SABI.md §4: "34-44 px next to a short line, 52-58 px in a note, up
+   to 240 px in a hero or 404." COMPONENTS.md: `size: sm | md |
+   hero`.
+
+   The BASE is the note (52 px) and the modifiers are the other two:
+   a note is the default use, so a component that says nothing about
+   its size gets the note, and the `--sm` and `--md` modifiers are
+   opt-outs rather than opt-ins.
+
+   `--md` WAS MISSING. The stylesheet had `--sm` and `--hero` and no
+   `--md`, so `dp-sabi--md` -- the size the FIRST SCREEN's guide line
+   asks for -- silently rendered at the base size. A modifier that
+   does not exist is a modifier that does nothing, and nothing looks
+   like nothing.
+*/
 .dp-sabi__bird {
   flex: none;
-  width: 46px;
+  width: 52px;
   height: auto;
 }
 .dp-sabi--sm .dp-sabi__bird {
   width: 34px;
+}
+.dp-sabi--md .dp-sabi__bird {
+  width: 46px;
 }
 .dp-sabi--hero .dp-sabi__bird {
   width: 58px;
@@ -231,4 +284,855 @@
 }
 .dp-card--mini .dp-card__name {
   font-size: var(--fs-lede);
+}
+
+/* ============================================================
+   THE FIRST SCREEN (DishHeader) — docs/design/DISH-PAGE.md §4.1
+   ============================================================ */
+
+/*
+   THE GRID.
+
+   §3: "≥ 900 px a two-column grid (text 5fr · cover 7fr, gap
+   --space-7); below 900 px one column with the cover full-bleed
+   directly under the native name."
+
+   DOM order is reading order (§4.1). `minmax(0, 1fr)` plus
+   `min-width: 0` on the grid items prevents an image's intrinsic width
+   from expanding the grid track past a 390 px viewport.
+
+   At ≥ 900 px, `grid-template-rows: repeat(12, max-content) 1fr` with
+   `row-gap: 0` and `.dp-header__cover { grid-row: 1 / 14 }` ensures
+   that when the cover is taller than the text stack, 100% of the
+   excess height is absorbed by the trailing `1fr` track BELOW the last
+   text item — never stretched into dead bands between text rows.
+*/
+.dp-header {
+  display: grid;
+  row-gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block-end: var(--space-6);
+  --dp-text-col: 1 / -1;
+  --dp-cover-col: 1 / -1;
+}
+
+.dp-header > *:not(.dp-header__cover) {
+  grid-column: var(--dp-text-col);
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .dp-header {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: repeat(12, max-content) 1fr;
+    column-gap: var(--space-7);
+    align-items: start;
+    --dp-text-col: 1;
+  }
+  .dp-header__cover {
+    --dp-cover-col: 2;
+    grid-row: 1 / 14;
+    align-self: start;
+  }
+}
+
+/* ── Breadcrumb ── */
+/*
+   THE NAV AND THE RAIL SLOT.
+
+   Two classes the design lane used but the stylesheet never declared:
+
+     * `dp-header__crumb` is the `<nav>` that wraps the trail. The
+       list inside it is styled; the nav itself carries the nav's
+       own box, so the landmark has a width that is not its content's
+       intrinsic width (the same `min-width: 0` rule the first
+       screen's grid needed).
+
+     * `dp-header__rail` is the SLOT where the rail is placed inside
+       the first screen's text column. §3 puts the rail in the text
+       column, so the slot is a grid item of that column -- and a
+       grid item without `min-width: 0` is sized by its content,
+       which for a row of links is the row's full width. That is
+       exactly the rule that let the first screen scroll sideways,
+       and it would do it again for the rail.
+*/
+.dp-header__crumb {
+  min-width: 0;
+}
+.dp-header__rail {
+  min-width: 0;
+}
+.dp-header__crumb-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.dp-header__crumb-list a {
+  color: var(--sub);
+}
+.dp-header__crumb-list a:hover {
+  color: var(--accent);
+}
+.dp-header__crumb-list [aria-current="page"] {
+  color: var(--ink);
+}
+.dp-header__crumb-sep {
+  padding-inline-end: var(--space-1);
+  color: var(--line-strong);
+}
+
+/* ── Eyebrow: Dish · ‹Family› · ‹Course› ── */
+.dp-header__eyebrow {
+  margin: var(--space-3) 0 0;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.dp-header__eyebrow a {
+  color: inherit;
+}
+.dp-header__eyebrow a:hover {
+  color: var(--accent);
+}
+.dp-header__eyebrow-sep {
+  color: var(--line-strong);
+}
+
+/* ── The H1 ── */
+.dp-header__title {
+  margin: var(--space-2) 0 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--fs-display-1);
+  line-height: var(--lh-display);
+  color: var(--ink);
+}
+
+/*
+   THE NATIVE NAME, in its own script.
+
+   `unicode-bidi: isolate` keeps the native run separate from the Latin
+   text around it. `justify-self: start` keeps an RTL native name (e.g.
+   Arabic `برغل`) aligned to the inline-start edge of the text column
+   instead of floating to the far right of an LTR page.
+*/
+.dp-header__native {
+  margin: var(--space-2) 0 0;
+  justify-self: start;
+  font-family: var(--script);
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-snug);
+  color: var(--sub);
+  unicode-bidi: isolate;
+}
+
+/* ── The cover (§4.1: 3:2, full-bleed < 900 px) ── */
+.dp-header__cover {
+  grid-column: var(--dp-cover-col);
+  min-width: 0;
+  margin-block-start: var(--space-4);
+}
+.dp-header__cover .dish-cover {
+  margin: 0;
+}
+.dp-header__cover .dish-cover__frame {
+  aspect-ratio: 3 / 2;
+}
+@media (max-width: 899px) {
+  .dp-header__cover {
+    margin-inline: calc(var(--page-pad-x) * -1);
+  }
+  .dp-header__cover .dish-cover__frame {
+    border-radius: 0;
+    border-inline: 0;
+  }
+  .dp-header__cover .dish-cover__cap {
+    padding-inline: var(--page-pad-x);
+  }
+}
+@media (max-width: 860px) {
+  /* Below 860 px, `main:has(.dish-page)` owns `--page-pad-x-sm` inset. */
+  .dp-header__cover {
+    margin-inline: calc(var(--page-pad-x-sm) * -1);
+  }
+  .dp-header__cover .dish-cover__cap {
+    padding-inline: var(--page-pad-x-sm);
+  }
+  /* Hide the redundant description on phones to keep chips/actions high;
+     keep attribution/licence visible. */
+  .dp-header__cover .dish-cover__cap > span:first-child {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .dp-header__cover {
+    margin-block-start: 0;
+  }
+}
+
+/* ── The "newly added" Sabi notice ── */
+.dp-header__new {
+  margin-block-start: var(--space-4);
+}
+
+/* ── The intro ── */
+.dp-header__intro {
+  margin: var(--space-4) 0 0;
+  max-width: var(--measure);
+}
+
+/* ── Made with (ingredient chips) ── */
+.dp-header__made {
+  margin-block-start: var(--space-5);
+}
+.dp-header__made .dish-first__label {
+  margin: 0 0 var(--space-2);
+}
+@media (max-width: 899px) {
+  .dp-header__made .dish-first__ing-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .dp-header__made .dish-first__ing-list li {
+    scroll-snap-align: start;
+    flex: none;
+  }
+  .dp-header__made .dish-first__ing {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+.dish-first__ing--more {
+  color: var(--sub);
+  border-color: var(--line-strong);
+}
+
+/* ── §4.1 item 7: Count-gated actions ── */
+.dp-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-block-start: var(--space-5);
+}
+.dp-action-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.dp-action-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.dp-action-pill:focus-visible,
+.dp-action-link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.dp-action-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--accent);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-decoration: none;
+}
+.dp-action-link:hover {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+@media (max-width: 899px) {
+  /* §4.1: "Below 900 px the pills are full width, 48 px." */
+  .dp-header__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dp-action-pill {
+    width: 100%;
+    min-height: 48px;
+  }
+  .dp-action-link {
+    min-height: 44px;
+  }
+}
+
+/* ── Sabi guide line inside first screen ── */
+.dp-header > .dp-sabi {
+  margin-block-start: var(--space-5);
+}
+
+/* ── Pool-A evidence notice ── */
+.dp-header__notice {
+  margin-block-start: var(--space-4);
+}
+
+/* ── The facts ── */
+.dp-header__facts {
+  margin-block-start: var(--space-5);
+}
+
+/* ── Quiet utility bar (Save, Share, Compare) ── */
+.dp-header__utility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.dp-header__utility .dish-compare-link {
+  margin: 0;
+}
+
+/* ============================================================
+   THE BODY LAYOUT & STICKY RAIL — docs/design/DISH-PAGE.md §3
+   ============================================================ */
+
+/*
+   BODY SHELL.
+
+   < 1200 px: single column; `.dp-body__rail` is a horizontal sticky
+   bar directly under the masthead (`top: var(--nav-h)`) that stays
+   pinned for the entire height of `.dp-body`.
+
+   ≥ 1200 px: two-column grid (`var(--rail-w) minmax(0, 1fr)`, gap
+   `--space-8`). `.dp-body__rail` is a vertical sticky sidebar in
+   column 1; `.dp-body__main` holds all body sections in column 2.
+*/
+.dp-body {
+  max-width: var(--wrap-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad-x);
+}
+@media (max-width: 860px) {
+  /* Below 860 px, `main:has(.dish-page)` already applies `--page-pad-x-sm`. */
+  .dp-body {
+    padding-inline: 0;
+  }
+}
+.dp-body__main {
+  min-width: 0;
+}
+.dp-body__main > .wrap {
+  max-width: none;
+  padding-inline: 0;
+}
+
+/*
+   THE RAIL BELOW 1200 PX — horizontal sticky bar.
+
+   Scoped under `.dp-body__rail` (specificity 0,2,0) so these rules
+   always beat the legacy `.dsn*` rules in global.css (0,1,0) regardless
+   of stylesheet import order.
+*/
+.dp-body__rail {
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  margin-block-end: var(--space-4);
+}
+.dp-body__rail .dsn {
+  position: relative;
+  top: auto;
+  margin: 0;
+  background: transparent;
+  border-bottom: 0;
+  overflow-x: visible;
+}
+.dp-body__rail .dsn__heading {
+  display: none;
+  margin: 0 0 var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.dp-body__rail .dsn__list {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-4);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dp-body__rail .dsn__list::-webkit-scrollbar {
+  display: none;
+}
+.dp-body__rail .dsn__list li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.dp-body__rail .dsn__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: var(--space-2);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+  color: var(--sub);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.dp-body__rail .dsn__link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.dp-body__rail .dsn__link[aria-current="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+/*
+   THE RAIL AT ≥ 1200 PX — vertical sticky column beside the body.
+
+   Active link is ink 600 with a drawn 2 px terracotta bar on its
+   inline-start edge (never colour alone; survives monochrome render).
+*/
+@media (min-width: 1200px) {
+  .dp-body {
+    display: grid;
+    grid-template-columns: var(--rail-w) minmax(0, 1fr);
+    column-gap: var(--space-8);
+    align-items: start;
+  }
+  .dp-body__rail {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--space-5));
+    z-index: 10;
+    background: transparent;
+    border-bottom: 0;
+    margin-block-end: 0;
+    padding-block-start: var(--space-2);
+  }
+  .dp-body__rail .dsn::after {
+    display: none;
+  }
+  .dp-body__rail .dsn__heading {
+    display: block;
+  }
+  .dp-body__rail .dsn__list {
+    display: block;
+    overflow: visible;
+  }
+  .dp-body__rail .dsn__list li + li {
+    margin-block-start: var(--space-1);
+  }
+  .dp-body__rail .dsn__link {
+    display: block;
+    min-height: 0;
+    padding-block: var(--space-1);
+    padding-inline-start: var(--space-3);
+    border-bottom: 0;
+    border-inline-start: 2px solid transparent;
+    font-size: var(--fs-small);
+    line-height: var(--lh-snug);
+    white-space: normal;
+  }
+  .dp-body__rail .dsn__link:hover {
+    color: var(--accent);
+    border-bottom-color: transparent;
+    border-inline-start-color: var(--line-strong);
+  }
+  .dp-body__rail .dsn__link[aria-current="true"] {
+    color: var(--ink);
+    font-weight: 600;
+    border-bottom-color: transparent;
+    border-inline-start-color: var(--accent);
+  }
+}
+
+/* ============================================================
+   THE CULTURE SECTION (DISH-PAGE.md §4.3)
+   ============================================================ */
+
+/*
+   THE SECTION'S BLOCK.
+
+   The wrapper for the whole Culture section: the list of items, the
+   community account and the "All ‹n› culture records" link. It
+   carries no ground and no padding of its own -- the SECTION owns
+   the frame, and this is the content inside it.
+*/
+.dp-culture {
+  min-width: 0;
+  /*
+     THE SECTION IS THE GRID.
+
+     The items, the community account and the "All n culture records"
+     link are the grid's children, so the community account can span
+     the whole width. The `<ol>` is `display: contents`, so the ITEMS
+     are the grid's cells and the list keeps its semantics.
+  */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+  gap: var(--space-7) var(--space-6);
+  align-items: start;
+}
+
+/*
+   THE GRID.
+
+   §4.3: "Grid `repeat(auto-fill, minmax(22rem,1fr))`; one column
+   below 900 px."
+
+   `auto-fill` rather than `auto-fit`, and it matters: `auto-fit`
+   COLLAPSES the empty tracks, so a section with two items at 1440 px
+   would stretch those two across the whole width -- two claims, each
+   a third of the page, and the eye has nowhere to go. `auto-fill`
+   keeps the tracks, so two items sit in the first two of five
+   columns and the row keeps its rhythm.
+
+   The 22rem minimum is what makes the tracks WRAP instead of
+   squashing: below 900 px the grid is one column, so a track is
+   never narrower than the screen.
+
+   The list is a `<ol>`, so the markers are removed and the ORDER is
+   the spec's order: occasion, serving, at the table, who makes it,
+   meaning, the name, community account.
+*/
+.dp-culture__list {
+  /*
+     `display: contents`, so the ITEMS are the grid's cells and the
+     community account can span them. The list keeps its semantics:
+     a screen reader still reads an ordered list of the section's
+     items, in the spec's order.
+  */
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dp-culture__cell {
+  min-width: 0;
+}
+
+/*
+   THE ITEM IS NOT A BOX.
+
+   COMPONENTS.md, "ListItem (claims)": "Not boxed: 1px top rule
+   (`--ink` for culture items, `--line-strong` for venues), then the
+   content."
+
+   The rule is `--ink`, not `--line-strong`: a culture item is a
+   CLAIM, and a claim on this site carries weight. The rule is the
+   weight.
+
+   There is no card, no ground and no border around it. A card says
+   "this is a thing with a boundary", and a culture item is not a
+   thing -- it is a sentence somebody said, with a source under it.
+*/
+.dp-culture__item {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--ink);
+}
+.dp-culture__meta {
+  margin: 0 0 var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.dp-culture__label {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+.dp-culture__scope {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+.dp-culture__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+}
+.dp-culture__source {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE COMMUNITY ACCOUNT.
+
+   §4.3: "full width, 2px accent rule on the inline-start side,
+   Instrument Serif italic 24 px, no quotation marks (it is a
+   paraphrase), then '— ‹attributed to›, ‹source›'."
+
+   The italic is Instrument Serif -- the display face -- at
+   `--fs-display-3`, which is the size §4.3 names. It is a
+   PARAPHRASE, so there are no quotation marks: quotation marks would
+   claim the words are the source's, and they are not.
+
+   The accent rule is on the inline-start side, so it follows the
+   text direction: in an RTL page the rule is on the right.
+*/
+/*
+   THE COMMUNITY ACCOUNT IS FULL WIDTH.
+
+   §4.3: "**Community account:** full width, 2px accent rule on the
+   inline-start side, Instrument Serif italic 24 px, no quotation
+   marks (it is a paraphrase), then '— <attributed to>, <source>'."
+
+   FULL WIDTH, and it is its own block rather than a cell in the
+   grid -- so it spans the whole section rather than sitting in one
+   column. A community account is a reader's own account of the dish:
+   it is set in the display face at the display size, and it is meant
+   to be read as a single breath across the page, not as a fifth item
+   in a column of five.
+*/
+.dp-culture__community {
+  grid-column: 1 / -1;
+}
+.dp-culture__item--community {
+  border-top: none;
+  /*
+     THE INLINE-START SIDE, NOT THE LEFT.
+
+     `border-inline-start` follows the element's own direction: the
+     2px accent rule is on the LEFT in a left-to-right page and on the
+     RIGHT in a right-to-left one.
+
+     A review of the RTL fixture's screenshot read the rule on the
+     left as a mistake. It is not: that page is `dir="ltr"` -- the
+     DISH PAGE is in English, and only the native name carries
+     `dir="rtl"` and a bidi isolate (Step 1). The section's direction
+     is the section's direction, and the rule follows it.
+
+     The property was checked by flipping an element's `direction`:
+     the 2px moved from the left edge to the right one.
+  */
+  border-inline-start: 2px solid var(--accent);
+  padding-inline-start: var(--space-5);
+  padding-top: 0;
+}
+.dp-culture__item--community .dp-culture__label {
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  font-style: italic;
+  line-height: var(--lh-snug);
+}
+.dp-culture__more {
+  margin: var(--space-6) 0 0;
+}
+.dp-culture__more-link {
+  color: var(--accent);
+  font-weight: 500;
+}
+.dp-culture__more-link:hover {
+  color: var(--accent-dark);
+}
+
+/*
+   THE PHONE CUT.
+
+   §4.3: "Phone: show the first 2 items and the community account,
+   then 'All ‹n› culture records →'."
+
+   The cut is CSS. The items are all in the DOM, the first two show,
+   and the rest are hidden below 900 px. The link is always there, so
+   the reader on a phone can reach the rest -- and a reader with
+   JavaScript off is not left with a section that stops at two items
+   and no way onward.
+
+   The COMMUNITY ACCOUNT IS NOT CUT. The spec asks for it on the
+   phone, and it is the one item that is a reader's own account, so
+   hiding it behind a link would hide the thing the section is most
+   alive for.
+*/
+@media (max-width: 899px) {
+  .dp-culture {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+  .dp-culture__cell:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+/* ============================================================
+   THE "WHAT'S IN IT" SECTION (DISH-PAGE.md §4.4)
+   ============================================================ */
+
+/*
+   THE FIGURE BESIDE THE LEGEND.
+
+   §4.4: "With a plate: figure (7fr) beside a numbered legend (5fr);
+   below 900 px figure full width, legend under it."
+
+   The FIGURE is the wide column -- a plate wants room -- and the
+   legend is the narrow one, because a legend is a list of names and
+   names fit in a narrow measure.
+
+   `minmax(0, ...)` on both columns, for the reason the first screen
+   needed it: a grid track is sized to its content by default, and an
+   image's intrinsic width would push the column out.
+*/
+.dp-made {
+  display: grid;
+  gap: var(--space-6);
+}
+.dp-made__figure {
+  margin: 0;
+}
+.dp-made__figure-frame {
+  min-width: 0;
+}
+.dp-made__caption {
+  margin-top: var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-made__block {
+  min-width: 0;
+}
+.dp-made__heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-snug);
+  color: var(--ink);
+}
+.dp-made__list {
+  /*
+     TWO COLUMNS, AND ONE WHEN THERE IS ONE ITEM.
+
+     §4.4: "2 columns, links, 'optional' in `--sub`, never
+     quantities."
+
+     A two-column grid with one item leaves the second column empty,
+     and an empty column next to a single word reads as a broken
+     layout rather than as a list of one. So a list that cannot fill
+     two columns is ONE column, and a list that can is two.
+
+     `auto-fit` with a `minmax` does this by itself: it collapses the
+     empty tracks. The minimum is what makes the columns WIDE enough
+     to read -- at 20rem a column holds a name and its "optional"
+     marker without wrapping, and below 900 px the list is one
+     column anyway.
+  */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dp-made__cell {
+  min-width: 0;
+}
+.dp-made__ingredient {
+  color: var(--ink);
+}
+a.dp-made__ingredient:hover {
+  text-decoration: underline;
+}
+.dp-made__optional {
+  margin-inline-start: var(--space-2);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE FOUR TIER-2 LAYERS.
+
+   A layer with nothing in it is NOT rendered -- `buildAnatomyStack`
+   already drops those, so an empty "02 · Aromatics" heading never
+   reaches the page.
+*/
+.dp-made__layers {
+  display: grid;
+  gap: var(--space-6);
+}
+.dp-made__layer {
+  min-width: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line-strong);
+}
+.dp-made__layer-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-snug);
+  color: var(--ink);
+}
+.dp-made__layer-number {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--sub);
+}
+.dp-made__layer-blurb {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+@media (min-width: 900px) {
+  /*
+     THE FIGURE (7fr) BESIDE THE LEGEND (5fr).
+
+     The figure is the WIDE column and the legend is the narrow one.
+     The plate wants room; a legend is a list of names.
+  */
+  .dp-made--split {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--space-7);
+    align-items: start;
+  }
+}
+
+@media (max-width: 899px) {
+  .dp-made__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

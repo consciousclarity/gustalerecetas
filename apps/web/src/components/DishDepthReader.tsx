@@ -67,6 +67,23 @@ export interface DishDepthReaderProps {
   depth: DishDepthResponse;
   /** The dish's name, for the accessible labels. */
   dishName: string;
+  /**
+   * Whether this component should render its OWN Culture section.
+   *
+   * WP-V3 Step 2 renders Culture in the design lane's shape -- a
+   * claim with a rule above it, not a card -- and the page renders
+   * that section as a SIBLING of this one.
+   *
+   * IT IS A SIBLING, and this prop is why: this component renders to
+   * STATIC HTML, and a static React tree cannot hold a React element
+   * passed in as a prop -- the page fails to render with "Objects are
+   * not valid as a React child". So the new section cannot be handed
+   * to this one; it has to be a sibling of it, and this one has to
+   * LEAVE CULTURE OUT.
+   *
+   * The default is `true`, so every other caller is unaffected.
+   */
+  withoutCulture?: boolean;
 }
 
 /* ── THE BADGE ────────────────────────────────────────────────────────────
@@ -460,7 +477,11 @@ function StoriesSubsection({ stories }: { stories: DepthStory[] }) {
  * sections that precede History live here, and the two that belong
  * INSIDE History are exported separately below.
  */
-export function DishDepthReader({ depth, dishName }: DishDepthReaderProps) {
+export function DishDepthReader({
+  depth,
+  dishName,
+  withoutCulture = false,
+}: DishDepthReaderProps) {
   const hasCulture = depth.culture.length > 0;
   const hasVenues =
     depth.venues.today.length > 0 || depth.venues.history.length > 0;
@@ -486,7 +507,9 @@ export function DishDepthReader({ depth, dishName }: DishDepthReaderProps) {
           The island renders its own static HTML on the server too,
           so a reader with scripting off still gets the numbered
           legend and the first part's text. */}
-      {hasCulture ? <CultureSection items={depth.culture} /> : null}
+      {hasCulture && !withoutCulture ? (
+        <CultureSection items={depth.culture} />
+      ) : null}
       {hasVenues ? (
         <VenuesSection
           today={depth.venues.today}

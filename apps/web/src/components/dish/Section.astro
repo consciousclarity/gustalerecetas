@@ -17,11 +17,23 @@ interface Props {
   kicker?: string;
   lede?: string;
   density?: Density;
+  /**
+   * Extra classes for the section.
+   *
+   * The page's own stylesheets still carry their own class names on
+   * these sections, and those classes carry the CONTENT's layout. This
+   * shell does not take those over: it owns the section's frame, the
+   * type and the rhythm, and the page keeps the content's layout.
+   */
+  extraClass?: string;
 }
-const { id, title, kicker, lede, density = "rich" } = Astro.props;
+const { id, title, kicker, lede, density = "rich", extraClass } = Astro.props;
 const empty = density === "empty";
 ---
-<section class:list={["dp-section", `dp-section--${density}`]} aria-labelledby={id}>
+<section
+  class:list={["dp-section", `dp-section--${density}`, extraClass]}
+  aria-labelledby={id}
+>
   {!empty && kicker && <p class="dp-kicker">{kicker}</p>}
   <h2 id={id} class="dp-section__title dp-ink-rule">{title}</h2>
   {!empty && lede && <p class="dp-lede">{lede}</p>}

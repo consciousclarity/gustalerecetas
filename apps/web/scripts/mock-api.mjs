@@ -375,7 +375,28 @@ const ATLAS = DATA.atlas ?? {};
 // depth block is indistinguishable from a dish that has no depth. The
 // fetcher therefore fails closed on a broken depth route, and the mock
 // serves what the snapshot carries.
-const DEPTH = DATA.depth ?? {};
+/*
+   THE DEPTH FIXTURE.
+
+   The committed capture carries no `depth` key, so every dish's depth
+   fetch 404s in a mock build and the Culture and anatomy sections
+   render NOTHING -- and a section that renders nothing cannot be
+   verified.
+
+   So a FIXTURE file may sit beside the capture, and when it does the
+   mock serves the fixture's rows for the dishes it names and the
+   capture's for the rest. It is a fixture: it never leaves the
+   machine, and it is never deployed.
+
+   The fixture is opt-in by FILE, not by flag: if the file is absent
+   the mock behaves exactly as it did before, so a checkout without it
+   is unaffected.
+*/
+const DEPTH_FIXTURE_PATH = join(__dirname, "mock-depth-fixture.json");
+const DEPTH_FIXTURE = existsSync(DEPTH_FIXTURE_PATH)
+  ? JSON.parse(readFileSync(DEPTH_FIXTURE_PATH, "utf-8"))
+  : {};
+const DEPTH = { ...(DATA.depth ?? {}), ...DEPTH_FIXTURE };
 // The DEFINED COUNTS — the site-wide numbers, each with its definition.
 //
 // THE COUNTS ARE DERIVED, NOT COPIED.

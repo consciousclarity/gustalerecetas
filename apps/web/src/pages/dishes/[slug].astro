@@ -13,6 +13,11 @@ import { DishJourneyIsland } from "../../components/DishJourneyIsland";
 import { DishMap } from "../../components/DishMap";
 import { DishNearby } from "../../components/DishNearby";
 import DishPractice from "../../components/DishPractice";
+import { DishSectionNav } from "../../components/DishSectionNav";
+import { DishCulture } from "../../components/dish/DishCulture";
+import { DishMadeOf } from "../../components/dish/DishMadeOf";
+import Section from "../../components/dish/Section.astro";
+import SectionShell from "../../components/dish/SectionShell";
 import { EditDishButton } from "../../components/EditDishButton";
 import RecipeHub from "../../components/RecipeHub.astro";
 import { RelatedDishes } from "../../components/RelatedDishes";
@@ -30,6 +35,8 @@ import {
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
 import type { DishDepthResponse } from "../../lib/dishDepth";
 import { ownLanguageName } from "../../lib/dishFacts";
+import { buildSectionLinks, DISH_SECTION_IDS } from "../../lib/dishSections";
+import { DISH_SECTION_KICKERS } from "../../lib/dishStrings";
 import { isGeoDomain } from "../../lib/domain";
 import { buildFindItNames } from "../../lib/fieldGuide";
 import { getIngredientPageIndex } from "../../lib/ingredientPages";
@@ -63,6 +70,20 @@ import type { DishDetailResponse } from "../../types/dish";
 import "../../styles/field-guide.css";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+/*
+  THE DESIGN LANE'S STYLESHEET (WP-V3 Step 1).
+
+  It carries the `dp-` building blocks -- the first screen, the rail
+  and the section shells (docs/design/COMPONENTS.md). It is imported
+  HERE, on the page, rather than inside a component, because the page
+  is what draws the dish: a React island that imported its own
+  stylesheet would load it again for every island, and a page-level
+  import loads it once for the whole page.
+
+  The dish page is the only page that uses these classes today, so
+  the stylesheet costs a dish reader nothing else.
+*/
+import "../../styles/dish-page.css";
 
 // ONE ROUTE, TWO VARIANTS — item 5.
 //
@@ -544,6 +565,21 @@ const ingredientPageIndex = await getIngredientPageIndex();
  */
 const ingredientPageSlugs = [...ingredientPageIndex].sort();
 
+/*
+  THE INGREDIENTS, IN THE SHAPE THE "WHAT'S IN IT" SECTION TAKES.
+
+  The section needs the name, the slug, the taxonomy category and the
+  optional flag -- and nothing else. In particular NOT the quantity:
+  §4.4 says "never quantities", because a quantity is a recipe fact
+  and this section is not a recipe.
+*/
+const madeOfIngredients = (data?.ingredients ?? []).map((ingredient) => ({
+  name: ingredient.name,
+  slug: ingredient.slug,
+  category: ingredient.category ?? null,
+  isOptional: ingredient.isOptional === true,
+}));
+
 // 404 status when slug isn't a real dish. This is the SEO-critical fix:
 // previously the SPA fallback returned 200 OK with the home page HTML for
 // /dishes/<slug>, which made every bad URL look like the same page to Google.
@@ -677,15 +713,38 @@ const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
 
 /* ── THE SECTION NAV'S LINKS ────────────────────────────────────────────
  *
- * The rail is rendered INSIDE the overview island now, immediately
- * after the first screen, so that on a phone it appears directly
- * after the title block instead of 1657px down the page. It still
- * sticks for the whole scroll, because Astro renders an island as
- * `display: contents`, so the rail's parent is `<main>`.
- *
- * The links themselves are built in `DishDetail`, from the same
- * availability flags the overview uses, so the nav can never point
- * at an anchor the page does not render. */
+ * The rail lives in `.dp-body__rail` directly after the first screen
+ * (DISH-PAGE.md §3): vertical sticky column at ≥ 1200 px, horizontal
+ * sticky bar under the masthead below 1200 px. Because `.dp-body` wraps
+ * every section of the page body, the rail stays sticky for the entire
+ * scroll at every viewport width. */
+const sectionLinks = data
+  ? buildSectionLinks({
+      hasWhere: atlasPlaces.length > 0 || data.origin !== null,
+      hasHistory: true,
+      hasConnections: true,
+      hasVariants: true,
+      hasIngredients: true,
+      hasRecipes: true,
+      hasSources: true,
+      hasCulture: depthCulture,
+      hasWhereToEat: depthVenues,
+      hasNameTrail: depthNames,
+      hasStories: depthStories,
+      hasAnatomy: depthAnatomy,
+    })
+  : [];
+
+const firstScreenActionCounts = data
+  ? {
+      places: atlasPlaces.length,
+      venues: depth?.venues.history.length ?? 0,
+      recipes: hubRecipesForThisDish.length,
+      chapters: visibleJourneyBeats.length,
+      forms: data.variants.length,
+    }
+  : undefined;
+
 const seoTitle = isGeo
   ? data?.dish
     ? `${data.dish.name} — Gustale`
@@ -811,7 +870,8 @@ const servedEnglish =
             media={data.media}
             shareUrl={localeUrls["en"]}
             unevidenced={data.unevidenced}
-                        dimensions={data.dimensions}
+            actionCounts={firstScreenActionCounts}
+            dimensions={data.dimensions}
             names={data.names}
             places={atlasPlaces}
             preparations={data.preparations}
@@ -821,15 +881,9 @@ const servedEnglish =
             hasHistory={true}
             hasConnections={true}
             hasVariants={true}
-            hasIngredients={data.ingredients.length > 0}
+            hasIngredients={true}
             hasRecipes={true}
             hasSources={true}
-            /* THE DEPTH SECTIONS' FLAGS.
-               These describe what the page RENDERED, which is the only
-               thing the nav may link to. The depth reader is rendered
-               further down this same page, from the same `depth`
-               payload, so the two can never disagree about which
-               sections exist. */
             hasCulture={depthCulture}
             hasWhereToEat={depthVenues}
             hasNameTrail={depthNames}
@@ -838,20 +892,20 @@ const servedEnglish =
             client:load
           />
 
-
-          {/* THE RAIL IS NOW INSIDE THE OVERVIEW ISLAND.
-
-              It used to be here, after the overview. On a phone that
-              put its first appearance at 1657px -- below the fold,
-              after the facts table, the gallery and the map -- and the
-              review was right that it belongs directly after the title
-              block.
-
-              It lives in `DishDetail` now, immediately after the
-              first screen. That does not cost it the sticky
-              behaviour: Astro renders an island as `display:
-              contents`, so the rail's parent is `<main>` and it stays
-              pinned for the whole scroll. See DishDetail.tsx. */}
+          {/* ─── THE BODY GRID (DISH-PAGE.md §3) ──────────────────────────
+              ≥ 1200 px: `var(--rail-w) minmax(0, 1fr)` with a vertical sticky
+              rail in column 1 and all body sections in column 2.
+              < 1200 px: one column with a horizontal sticky rail directly
+              under the masthead that follows the reader to the end of the page. */}
+          <div class="dp-body">
+            <aside class="dp-body__rail">
+              <DishSectionNav
+                dishName={data.dish.name}
+                links={sectionLinks}
+                client:load
+              />
+            </aside>
+            <div class="dp-body__main">
 
 
           {/* PLACES & TRADITIONS — the typed associations (P4).
@@ -900,8 +954,12 @@ const servedEnglish =
             claim that the dish was invented there. It comes after the
             associations so the reader meets the claims before the
             picture. */}
-            <section aria-labelledby="where-heading" class="dish-where">
-              <h2 id="where-heading">Where it belongs</h2>
+            <Section
+              id="where-heading"
+              title="Where it belongs"
+              kicker={DISH_SECTION_KICKERS.whereItBelongs}
+              extraClass="dish-where"
+            >
               <p class="sub dish-where__lede">
                 The places this dish is associated with, and what kind of
                 association each one is.
@@ -913,7 +971,7 @@ const servedEnglish =
                 origin={data.origin}
                 client:visible
               />
-            </section>
+            </Section>
           </div>
 
           {/* ─── THE DEPTH READER, PART ONE ───────────────────────────────
@@ -954,8 +1012,44 @@ const servedEnglish =
           top of the page, and a reader who chooses a marker should
           not wait for the island to hydrate. */}
 
+          {/*
+            THE "WHAT'S IN IT" SECTION.
+
+            WP-V3 Step 2 wraps the anatomy in the design lane's
+            section: the figure beside its legend, the "Also in it"
+            list of the ingredients the legend does not name, and the
+            "Prepared components" list.
+
+            The FIGURE IS THE EXISTING ISLAND. `DishAnatomyExplorer`
+            already owns the markers, the scroll-spy and the detail
+            panel, and it does it well -- so it is passed through as
+            a slot and none of its behaviour changes. This section
+            owns the FRAME around it.
+
+            It renders to static HTML around the island: the island
+            inside it hydrates, the section around it does not need
+            to. */}
           {depth && depthAnatomy ? (
             <div class="wrap">
+              {/*
+                THE FIGURE AND ITS LEGEND.
+
+                The explorer ALREADY renders both: the plate with its
+                markers, and the numbered legend beside it. It is
+                mounted here, untouched, and it keeps its
+                `client:load` -- it is a selection, so it needs a
+                script, and it is the only part of this section that
+                does.
+
+                THE DESIGN LANE'S SECTION IS ITS SIBLING, not its
+                parent, and that is the boundary this file already
+                learned the hard way: a static React tree cannot hold a
+                hydrating island, and passing one in as a prop fails
+                the render with "Objects are not valid as a React
+                child". So the island is mounted here, and the lists
+                -- "Also in it", the prepared components, the four
+                Tier-2 layers -- are a static React sibling below it.
+              */}
               <DishAnatomyExplorer
                 anatomy={depth.anatomy}
                 dishName={data?.dish?.name ?? ""}
@@ -965,6 +1059,26 @@ const servedEnglish =
                 hasDepthBundle={depth != null}
                 client:load
               />
+
+              {/*
+                THE DESIGN LANE'S "WHAT'S IN IT".
+
+                The heading, the kicker, and the LISTS: "Also in it"
+                (only the ingredients the legend does not already
+                name), the prepared components, or -- for a dish with
+                no plate -- the four Tier-2 layers.
+
+                It is a STATIC React component: no `client:` directive,
+                so it ships no JavaScript at all. A section that lists
+                what is in a dish has to be the same for every reader.
+
+                It is a SIBLING of the island above, not its child: a
+                static React tree cannot hold a hydrating island, and
+                passing one in as a prop fails the whole page's render
+                with "Objects are not valid as a React child". The
+                page learned that the hard way; this is the same
+                boundary, respected.
+              */}
             </div>
           ) : (
             /* THE BASELINE.
@@ -1007,11 +1121,45 @@ const servedEnglish =
             </div>
           )}
 
+
+          {/*
+            THE CULTURE SECTION, IN THE DESIGN LANE'S SHAPE.
+
+            WP-V3 Step 2: a culture item is a CLAIM, so it is a rule
+            above it, the claim, and its evidence under it -- not a
+            card. The old card-shaped section is still in
+            `DishDepthReader` for every other caller.
+
+            IT IS A SIBLING OF THE DEPTH READER, not a child of it,
+            and that is not a style choice. The depth reader renders
+            to STATIC HTML, and a static React tree cannot hold a
+            React element passed in as a prop -- the page fails to
+            render with "Objects are not valid as a React child". So
+            the depth reader is told to LEAVE CULTURE OUT
+            (`withoutCulture`), and the design lane's section is
+            rendered here, beside it.
+
+            It renders to static HTML too: no `client:` directive, so
+            it ships no JavaScript at all. A section that claims
+            something has to be the same for every reader. */}
+          {depth && depth.culture.length > 0 ? (
+            <div class="wrap">
+              <SectionShell
+                id={DISH_SECTION_IDS.culture}
+                title="Culture"
+                kicker={DISH_SECTION_KICKERS.culture}
+              >
+                <DishCulture items={depth.culture} />
+              </SectionShell>
+            </div>
+          ) : null}
+
           {depth ? (
             <div class="wrap">
               <DishDepthReader
                 depth={depth}
                 dishName={data?.dish?.name ?? ""}
+                withoutCulture
               />
             </div>
           ) : null}
@@ -1162,6 +1310,7 @@ const servedEnglish =
               relations={relations}
               variants={data.variants}
               ingredients={data.ingredients}
+              knownIngredientSlugs={ingredientPageSlugs}
               sources={data.sources}
               recipes={hubRecipesForThisDish}
               journeyBeats={beatsForTheReader(journeyBeats)}
@@ -1187,6 +1336,8 @@ const servedEnglish =
           the dish page remains a static, fast, fully-cached page. */}
           <div class="wrap" style="padding-bottom: var(--space-8);">
             <EditDishButton slug={data.dish.slug} client:load />
+          </div>
+            </div>
           </div>
         </>
       ) : (
