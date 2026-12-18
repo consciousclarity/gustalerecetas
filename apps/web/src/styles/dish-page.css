@@ -1136,3 +1136,543 @@ a.dp-made__ingredient:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ============================================================
+   WHERE IT BELONGS (DISH-PAGE.md §4.5)
+
+   The place list, the map, the historic venues, and the dark band
+   that holds "Find it near you".
+   ============================================================ */
+
+/*
+   THE SECTION'S GRID: THE LIST BESIDE THE MAP.
+
+   §4.5: "List (5fr) beside the map (7fr, sticky within the section);
+   below 900 px list first, then map at 4:3."
+
+   THE LIST IS 5fr AND THE MAP IS 7fr -- and the map is the WIDE one.
+   That is the opposite of the anatomy figure, where the plate was 7fr
+   and the legend 5fr, and it is deliberate: a map needs room to be
+   readable, and a list of place names is a narrow column of short
+   lines.
+
+   THE LIST COMES FIRST IN THE DOM, not just in the layout. The reader
+   meets the claims before the picture: the map is an illustration of
+   the list, and the list is the record. So the DOM order and the
+   visual order agree at every width -- there is no `order:` here, and
+   there must never be one.
+*/
+.dp-where {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .dp-where {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-7);
+    align-items: start;
+  }
+
+  /*
+     THE MAP STICKS WITHIN THE SECTION.
+
+     §4.5: "the map (7fr, sticky within the section)". The map is
+     taller than the list beside it, so as the reader walks down the
+     list the map stays -- the picture of the whole area while the
+     reader reads the individual places.
+
+     `top` is the sticky header's height plus a little air, so the
+     map is never hidden UNDER the header. §8: "focus never hidden
+     under the sticky bars".
+  */
+  .dp-where__map-col {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--space-4));
+  }
+}
+
+/* ── The place list ── */
+
+.dp-where__group {
+  margin-bottom: var(--space-6);
+}
+.dp-where__group:last-child {
+  margin-bottom: 0;
+}
+
+/*
+   THE GROUP HEADING.
+
+   Mono caps, in the ink: the group's NAME is a label, not a claim.
+*/
+.dp-where__group-heading {
+  margin: 0 0 var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.dp-where__group-note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE DASHED MARK ON THE RELATED DISHES' GROUP.
+
+   §4.5: '"Places of related dishes" (dashed mark)'.
+
+   The dash is a DRAWN rule on the inline-start side, in `--sub` --
+   not a colour change, because a reader who cannot see the teal must
+   still be able to tell these places are one step removed from the
+   dish's own. COMPONENTS.md's `RelationshipMark` family: "Resembles:
+   dashed `--sub` line".
+*/
+.dp-where__group--dashed {
+  border-inline-start: 2px dashed var(--sub);
+  padding-inline-start: var(--space-4);
+}
+
+.dp-where__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+   THE LIST'S WRAPPER.
+
+   It carries the id the map's "Skip the map" link points at, and it
+   is the block the section's grid lays out -- so it needs a box of
+   its own to be a grid item in.
+*/
+.dp-where__list-wrap {
+  min-width: 0;
+}
+
+/*
+   THE PLACE ENTRY.
+
+   Not boxed: a 1px top rule, then the content. COMPONENTS.md's
+   `ListItem (claims)`: "Not boxed: 1px top rule (`--ink` for culture
+   items, `--line-strong` for venues)". A place entry is a CLAIM
+   about a place, so it gets the rule and no box.
+*/
+.dp-where__entry {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--line-strong);
+}
+.dp-where__entry:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+/*
+   THE ENTRY'S HEAD.
+
+   The name and the kind line sit together, so the kind can be read
+   as belonging to the name above it.
+*/
+.dp-where__entry-head {
+  min-width: 0;
+}
+
+.dp-where__name {
+  margin: 0;
+  /*
+     18 PX, THE WAY THE TOKENS SAY IT.
+
+     §4.5: "name (link, 18 px 600)". The token whose clamp BEGINS at
+     1.125rem -- which is 18 px -- is `--fs-lede`, so that is the one
+     this uses: it grows a little on a wide screen, the way the
+     lede does, and it is a token rather than a raw size.
+  */
+  font-size: var(--fs-lede);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  color: var(--ink);
+}
+.dp-where__link {
+  color: var(--ink);
+  text-decoration-color: var(--line-strong);
+}
+.dp-where__link:hover {
+  text-decoration-color: var(--accent);
+}
+.dp-where__years {
+  font-weight: 400;
+  color: var(--sub);
+}
+
+/*
+   THE RELATIONSHIP KIND, IN TEAL MONO CAPS, WITH THE EVIDENCE LABEL.
+
+   §4.5: "relationship kind in teal mono caps + evidence label".
+
+   THE TEAL IS `--association` (#1f5c5a) -- the same teal the map
+   draws the associated places in, because the kind and the map mark
+   are the same fact: this place is associated with the dish.
+*/
+.dp-where__kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+}
+.dp-where__kind-text {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--association);
+}
+
+/*
+   THE EXPLANATION.
+
+   The reader's one-line answer to "what does this row mean?", so it
+   is the reading size and the reading colour.
+*/
+.dp-where__explanation {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+
+.dp-where__empty {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--sub);
+}
+
+/* ── The map ── */
+
+/*
+   THE FRAME.
+
+   COMPONENTS.md's `MapFrame`: "radius `--radius-lg`, 1px `--line`,
+   'Skip the map' link first, OSM credit bottom-right, `role="region"`
+   + `aria-label`, cooperative gestures, a text fallback."
+*/
+.dp-map__frame {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg);
+}
+.dp-map__frame--empty {
+  padding: var(--space-6);
+  border-style: dashed;
+}
+.dp-map__empty {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE "SKIP THE MAP" LINK, FIRST.
+
+   The reader's way past a picture they do not need. It points at the
+   LIST, because the list is where every place is named.
+*/
+.dp-map__skip {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.dp-map__skip:hover {
+  color: var(--accent);
+}
+
+.dp-map__region {
+  display: block;
+}
+.dp-map__canvas-wrap {
+  position: relative;
+}
+.dp-map__canvas {
+  width: 100%;
+  /*
+     4:3 BELOW 900 PX.
+
+     §4.5: "below 900 px list first, then map at 4:3". The map keeps
+     its proportions on a phone, where a wide map would be a letterbox
+     too short to read.
+  */
+  aspect-ratio: 4 / 3;
+  background: var(--archival-well);
+}
+@media (min-width: 900px) {
+  .dp-map__canvas {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 26rem;
+  }
+}
+.dp-map__canvas.is-ready {
+  background: var(--bg);
+}
+
+.dp-map__note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: var(--space-6);
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--sub);
+  background: var(--archival-well);
+}
+.dp-map__note--warn {
+  color: var(--ink);
+}
+
+/*
+   THE OSM CREDIT, BOTTOM-RIGHT.
+
+   COMPONENTS.md: "OSM credit bottom-right". OpenStreetMap's terms
+   ask for the credit, and the site's own licence covers the rest.
+*/
+.dp-map__credit {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: var(--space-2);
+  inset-inline-end: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: var(--fs-meta);
+  color: var(--sub);
+}
+.dp-map__credit a {
+  color: var(--sub);
+}
+
+/* ── Historic venues ── */
+
+/*
+   THE VENUES.
+
+   COMPONENTS.md's `VenueEntry`: "Name in its script (Instrument
+   Serif `--fs-display-3`), place · years, role in words (mono caps),
+   status line, source."
+
+   The name is in the DISPLAY face at the display size, because a
+   venue is a name a reader will recognise -- a restaurant, a hotel,
+   an institution -- and a name like that wants the display face.
+*/
+.dp-venue {
+  margin-top: var(--space-7);
+}
+.dp-venue__heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-display);
+  color: var(--ink);
+}
+.dp-venue__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dp-venue__entry {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--line-strong);
+}
+.dp-venue__entry:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+.dp-venue__name {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-display);
+  color: var(--ink);
+}
+.dp-venue__gloss {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-venue__meta {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE ROLE, IN WORDS.
+
+   §4.5: "role in words (Credited with the dish · Earliest record
+   found · Long association)".
+
+   Mono caps, like every other kind label on the site. The CODE never
+   reaches the reader.
+*/
+.dp-venue__role {
+  margin: var(--space-2) 0 0;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--association);
+}
+.dp-venue__status {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-venue__source {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-meta);
+  color: var(--sub);
+}
+.dp-venue__citation {
+  color: var(--sub);
+}
+.dp-venue__disputed {
+  margin-inline-end: var(--space-2);
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--evidence-disputed-bg);
+  color: var(--evidence-disputed);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+/*
+   THE COMPETING CLAIMS.
+
+   Two or more venues credited with the dish. The group is the claim
+   -- "the record holds both" -- and there is NO WINNER: nothing here
+   ranks them, picks one, or says which is right.
+*/
+.dp-venue__group {
+  min-width: 0;
+}
+.dp-venue__group--competing {
+  margin-bottom: var(--space-6);
+}
+.dp-venue__group-heading {
+  margin: 0 0 var(--space-1);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.dp-venue__group-note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-venue__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── The dark band: "Find it near you" ── */
+
+/*
+   THE INK GROUND.
+
+   §4.5: "**Find it near you** (last block, on the ink ground,
+   `--bg` text)". COMPONENTS.md's `DarkBand`: "`--ink` ground, `--bg`
+   text, `#cbbfa9`-equivalent muted text via a token (`--sub-on-ink`,
+   planned), radius `--radius-lg`. Used once per page at most (dish:
+   Find it near you; home: the thread band)."
+
+   `--sub-on-ink` IS NOT DECLARED -- it is "planned" in COMPONENTS.md
+   and no such token exists in `tokens.json` or in the stylesheets. So
+   the muted text here uses `--sabi-on-ink` (#e7dcc6), which IS
+   declared and IS the site's own warm-on-dark colour. Adding a new
+   token is a DESIGN change (DESIGN.md §6) and this PR is not one.
+*/
+.dp-band {
+  padding: var(--space-7);
+  border-radius: var(--radius-lg);
+  background: var(--ink);
+  color: var(--bg);
+}
+.dp-band .nearby__lede,
+.dp-band .nearby__label,
+.dp-band .nearby__status,
+.dp-band .nearby__attribution,
+.dp-band .nearby__questions-lede,
+.dp-band .nearby__meta,
+.dp-band .nearby__match {
+  color: var(--sabi-on-ink);
+}
+.dp-band .nearby__header h2,
+.dp-band .nearby__questions-heading {
+  color: var(--bg);
+}
+.dp-band .nearby__input {
+  background: transparent;
+  border-color: var(--sabi-on-ink);
+  color: var(--bg);
+}
+.dp-band .nearby__input::placeholder {
+  color: var(--sabi-on-ink);
+}
+.dp-band .nearby__submit {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--bg);
+}
+.dp-band .nearby__locate {
+  background: transparent;
+  color: var(--bg);
+  border-color: var(--sabi-on-ink);
+}
+.dp-band .nearby__pill {
+  background: transparent;
+  color: var(--sabi-on-ink);
+  border-color: var(--sabi-on-ink);
+}
+.dp-band .nearby__pill[aria-pressed="true"] {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--bg);
+}
+.dp-band .nearby__item {
+  border-top-color: var(--sabi-on-ink);
+}

@@ -1,6 +1,5 @@
 ---
 import { AnatomyComponentStack } from "../../components/AnatomyComponentStack";
-import AtlasPlaces from "../../components/AtlasPlaces";
 import { DishAnatomyExplorer } from "../../components/DishAnatomyExplorer";
 import { DishContentSections } from "../../components/DishContentSections";
 import { DishDepthReader } from "../../components/DishDepthReader";
@@ -10,12 +9,14 @@ import type {
   JourneyMovement,
 } from "../../components/DishJourney";
 import { DishJourneyIsland } from "../../components/DishJourneyIsland";
-import { DishMap } from "../../components/DishMap";
 import { DishNearby } from "../../components/DishNearby";
 import DishPractice from "../../components/DishPractice";
 import { DishSectionNav } from "../../components/DishSectionNav";
 import { DishCulture } from "../../components/dish/DishCulture";
 import { DishMadeOf } from "../../components/dish/DishMadeOf";
+import DishMapFrame from "../../components/dish/DishMap";
+import DishWhere from "../../components/dish/DishWhere";
+import HistoricVenues from "../../components/dish/HistoricVenues";
 import Section from "../../components/dish/Section.astro";
 import SectionShell from "../../components/dish/SectionShell";
 import { EditDishButton } from "../../components/EditDishButton";
@@ -36,7 +37,12 @@ import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
 import type { DishDepthResponse } from "../../lib/dishDepth";
 import { ownLanguageName } from "../../lib/dishFacts";
 import { buildSectionLinks, DISH_SECTION_IDS } from "../../lib/dishSections";
-import { DISH_SECTION_KICKERS } from "../../lib/dishStrings";
+import {
+  DISH_SECTION_KICKERS,
+  DISH_SECTION_LEDES,
+  DISH_WHERE_STRINGS,
+} from "../../lib/dishStrings";
+import { groupForRelationship } from "../../lib/dishWhereGroups";
 import { isGeoDomain } from "../../lib/domain";
 import { buildFindItNames } from "../../lib/fieldGuide";
 import { getIngredientPageIndex } from "../../lib/ingredientPages";
@@ -57,7 +63,7 @@ import { getHubDishSummaries, getHubRecipes } from "../../lib/recipeHubData";
 import type { RecipeSummary } from "../../lib/recipes";
 import type { DishDetailResponse } from "../../types/dish";
 
-// MapLibre control + popup CSS — required by <DishMap> and journey path map.
+// MapLibre control + popup CSS — required by the dish map and the journey path map.
 // Not loaded globally (see global.css); this per-route import is paired
 // with the matching one in pages/map.astro for <WorldMap>. P2-7.
 /* THE FIELD GUIDE STYLES.
@@ -711,6 +717,113 @@ const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
     status: a.evidence?.status,
   }));
 
+/*
+   THE PLACES, IN THE THREE GROUPS (DISH-PAGE.md §4.5).
+
+   §4.5: "Groups: the dish's own → 'Places of related dishes' (dashed
+   mark) → unverified legacy."
+
+   The grouping is decided by `groupForRelationship`, in one place, so
+   the section and the map cannot disagree about which places are the
+   dish's own and which are its neighbours'.
+
+   THE EXPLANATION IS THE RECORD'S, NOT OURS.
+
+   §4.5 asks for "explanation ≤ 25 words" -- what the association IS.
+   The legacy associations carry no explanation (the API does not ship
+   the migration's notes: they are sentences for whoever maintains the
+   table), so those entries carry no explanation either, and the
+   component enforces the word limit on the ones that do.
+*/
+const wherePlaces = (atlasData?.placesAndTraditions ?? [])
+  .filter((a) => a.entityKind === "place" && a.name)
+  .map((a) => ({
+    id: a.id,
+    name: a.name as string,
+    isoCode: a.isoCode,
+    relationship: a.relationship,
+    group: groupForRelationship(a.relationship),
+    evidenceStatus: a.evidence?.status ?? null,
+    evidenceDispute: a.evidence?.dispute ?? null,
+    reviewState: a.reviewState ?? null,
+    href: a.isoCode ? `/places/${a.isoCode.toLowerCase()}` : null,
+    explanation: null as string | null,
+  }));
+
+/*
+   THE MAP'S PLACES.
+
+   The map draws the associated places in teal, and it draws them as
+   AREAS at the source's precision. The atlas payload carries the
+   place's ISO code but not its geometry, so the map draws the ONE
+   place the dish detail carries geometry for -- the origin -- and
+   the list carries every place by name.
+
+   That is the honest split: the map shows what has coordinates, the
+   list shows what has a name. And it is why the map's fallback says
+   "Every place is listed beside it" -- because it is true.
+*/
+const mapPlaces = data?.origin
+  ? [
+      {
+        name: data.origin.name,
+        isoCode: data.origin.isoCode,
+        lat: data.origin.lat,
+        lng: data.origin.lng,
+        entityType: data.origin.entityType,
+      },
+    ]
+  : [];
+
+/*
+   THE MAP'S VENUES.
+
+   The venues are drawn as small ink squares. The depth record carries
+   no coordinates for them, so they are not drawn -- the map draws
+   what has a position, and the venues are named in the list.
+*/
+const mapVenues: {
+  id: string;
+  name: string;
+  lat: number | null;
+  lng: number | null;
+}[] = [];
+
+/*
+   THE ORIGIN PIN, ONLY WHEN THE RECORD DOCUMENTS IT.
+
+   §4.5: "one origin pin only when the origin is Documented".
+
+   THE PIN IS NOT FREE, AND THAT IS THE POINT. The dish's origin
+   value is DISCOVERY data -- a Wikidata lookup, not a checked
+   historical claim -- so it gets no pin on its own. The pin is for an
+   origin the RECORD documents: an association whose own evidence
+   state is `documented`.
+
+   So the pin is looked up from the ATLAS's associations, by the
+   place's own name and ISO code, and it appears only when one of
+   them is documented. A dish whose origin is a discovery value gets a
+   map with the place in it and NO pin -- which is the honest picture:
+   the map can show where, but the record cannot say the dish began
+   there.
+*/
+const documentedOriginAssociation = (atlasData?.placesAndTraditions ?? []).find(
+  (a) =>
+    a.entityKind === "place" &&
+    a.evidence?.status === "documented" &&
+    data?.origin &&
+    (a.name === data.origin.name ||
+      (a.isoCode != null && a.isoCode === data.origin.isoCode)),
+);
+
+const originPin =
+  documentedOriginAssociation &&
+  data?.origin &&
+  typeof data.origin.lat === "number" &&
+  typeof data.origin.lng === "number"
+    ? { name: data.origin.name, lat: data.origin.lat, lng: data.origin.lng }
+    : null;
+
 /* ── THE SECTION NAV'S LINKS ────────────────────────────────────────────
  *
  * The rail lives in `.dp-body__rail` directly after the first screen
@@ -954,24 +1067,103 @@ const servedEnglish =
             claim that the dish was invented there. It comes after the
             associations so the reader meets the claims before the
             picture. */}
-            <Section
-              id="where-heading"
+            <SectionShell
+              id={DISH_SECTION_IDS.where}
               title="Where it belongs"
               kicker={DISH_SECTION_KICKERS.whereItBelongs}
-              extraClass="dish-where"
+              lede={DISH_SECTION_LEDES.whereItBelongs}
+              className="dish-where"
             >
-              <p class="sub dish-where__lede">
-                The places this dish is associated with, and what kind of
-                association each one is.
-              </p>
-              <AtlasPlaces
-                slug={data.dish.slug}
-                dishName={data.dish.name}
-                initialData={atlasData}
-                origin={data.origin}
-                client:visible
+              {/*
+                THE LIST AND THE MAP.
+
+                WP-V3 Step 3 replaces the `AtlasPlaces` island here.
+
+                THE OLD ISLAND DID FOUR THINGS, AND THREE OF THEM WERE
+                NOT THE SECTION'S JOB:
+
+                  * it fetched the atlas data on the client, so the
+                    section's claims were not in the server HTML at
+                    all -- a reader with JS off got a section heading
+                    and nothing under it;
+                  * it drew its own map, in the site's old green, with
+                    one dot for a DISCOVERY value the page itself
+                    called unverified;
+                  * it printed "Places & traditions" as a SECOND
+                    heading inside the section, so the section had two
+                    H2s about one thing;
+                  * and it grouped the rows by the API's four legacy
+                    groups, which are not the three §4.5 asks for.
+
+                So the section is now: THE LIST (the claims, in the
+                server HTML, grouped the way §4.5 groups them) beside
+                THE MAP (the picture, in the teal the site uses for
+                association), then the historic venues, then the dark
+                band.
+
+                THE LIST IS STATIC. It makes claims about places, and
+                a claim has to be the same for every reader -- so it
+                ships no JavaScript at all. Only the map is an island,
+                and it is an island because MapLibre cannot be
+                server-rendered.
+              */}
+              <div class="dp-where">
+                <DishWhere
+                  places={wherePlaces}
+                  relatedHeading={DISH_WHERE_STRINGS.relatedHeading}
+                  legacyHeading={DISH_WHERE_STRINGS.legacyHeading}
+                  legacyNote={DISH_WHERE_STRINGS.legacyNote}
+                  emptyText={DISH_WHERE_STRINGS.placesEmpty}
+                  mapId="where-places"
+                />
+
+                {/*
+                  THE MAP, BESIDE THE LIST.
+
+                  A SIBLING, not a child of the list: the map is an
+                  island and the list is static, and a static React
+                  tree cannot hold a hydrating island.
+                */}
+                <div class="dp-where__map-col">
+                  <DishMapFrame
+                    places={mapPlaces}
+                    venues={mapVenues}
+                    originPin={originPin}
+                    dishName={data.dish.name}
+                    listId="where-places"
+                    fallbackText={DISH_WHERE_STRINGS.mapFallback}
+                    loadingText={DISH_WHERE_STRINGS.mapLoading}
+                    emptyText={DISH_WHERE_STRINGS.mapEmpty}
+                    credit={{
+                      href: "https://www.openstreetmap.org/copyright",
+                      label: DISH_WHERE_STRINGS.osmCredit,
+                    }}
+                    client:visible
+                  />
+                </div>
+              </div>
+
+              {/*
+                THE HISTORIC VENUES.
+
+                The H3 appears only when there is at least one venue
+                (§4.5), and the component returns nothing at all when
+                there is none -- not an empty heading.
+
+                The venues come out of the DEPTH record, and the depth
+                reader renders them too. So the depth reader is told
+                to leave them out, the same way it is told to leave
+                Culture out for Step 2: the section and the data are
+                in different places, and a section that appears twice
+                on a page is a fact stated twice.
+              */}
+              <HistoricVenues
+                venues={depth?.venues.history ?? []}
+                heading={DISH_WHERE_STRINGS.venuesHeading}
+                competingHeading={DISH_WHERE_STRINGS.competingHeading}
+                sourceLabel="Source"
               />
-            </Section>
+            </SectionShell>
           </div>
 
           {/* ─── THE DEPTH READER, PART ONE ───────────────────────────────
@@ -1160,6 +1352,7 @@ const servedEnglish =
                 depth={depth}
                 dishName={data?.dish?.name ?? ""}
                 withoutCulture
+                withoutVenues
               />
             </div>
           ) : null}

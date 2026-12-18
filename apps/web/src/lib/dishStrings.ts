@@ -186,6 +186,59 @@ export const DISH_SECTION_LEDES = {
 } as const;
 
 /**
+ * The strings of "Where it belongs" (DISH-PAGE.md §4.5).
+ *
+ * THEY ARE INTERFACE STRINGS, NOT DISH FACTS.
+ *
+ * Every line here is about the SECTION -- what it holds, what it is
+ * looking for, what it cannot promise -- and not about the dish. A
+ * lede that said "Nasi goreng is a dish of Java" would be a claim
+ * with no evidence label beside it, which is exactly what this site
+ * does not do.
+ *
+ * The EXCEPTIONS are the two the spec fixes word for word, and both
+ * are about the map's behaviour rather than about the dish:
+ *
+ *   * "The map couldn't load. Every place is listed beside it." --
+ *     the WebGL fallback, and the second sentence is the point: it
+ *     tells the reader the LIST is the record, so a failed map is not
+ *     a hole in the page.
+ *
+ *   * "A live search of OpenStreetMap kitchens … Not a
+ *     recommendation." -- the copy that keeps the block honest.
+ */
+export const DISH_WHERE_STRINGS = {
+  /** The map's "Skip the map" link. */
+  skipMap: "Skip the map",
+  /** The map's loading line. */
+  mapLoading: "Loading the map…",
+  /**
+   * THE WEBGL FALLBACK, EXACTLY AS THE SPEC GIVES IT.
+   *
+   * "on WebGL failure the text \"The map couldn't load. Every place
+   * is listed beside it.\""
+   */
+  mapFallback: "The map couldn't load. Every place is listed beside it.",
+  /** The OSM credit. */
+  osmCredit: "Map data © OpenStreetMap contributors",
+  /** What the map says when there is nothing to draw. */
+  mapEmpty: "No place with coordinates is recorded for this dish yet.",
+  /** The "Where it belongs" section's empty line. */
+  placesEmpty: "No places are associated with this dish yet.",
+  /** The heading of the related-dishes group. */
+  relatedHeading: "Places of related dishes",
+  /** The heading of the legacy group. */
+  legacyHeading: "Unverified associations",
+  /** The note under the legacy group's heading. */
+  legacyNote:
+    "Carried over from the old places and traditions list. No source supports them yet, so they are a starting point rather than a finding.",
+  /** The historic venues' heading. */
+  venuesHeading: "Historic venues",
+  /** The competing claims' heading. */
+  competingHeading: "Competing claims",
+} as const;
+
+/**
  * The action labels on the first screen (DISH-PAGE.md §4.1 §7).
  *
  * Each label names a COUNT, and the count is data -- so the label is a
