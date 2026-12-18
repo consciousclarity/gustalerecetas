@@ -94,7 +94,11 @@ test("the community account has the accent rule and the italic", () => {
     /border-inline-start: 2px solid var\(--accent\)|border-inline-start-width: 2px[\s\S]*?border-inline-start-color: var\(--accent\)/,
   );
   assert.match(block, /font-style: italic/);
-  assert.match(block, /font-family: var\(--font-display\)/);
+  // The DISPLAY token is `--display`, not `--font-display`: the
+  // site's token set names it that way, and a token the site does not
+  // define draws NOTHING -- which is what the CSS-token gate caught
+  // in the first CI run of this branch.
+  assert.match(block, /font-family: var\(--display\)/);
   // NO QUOTATION MARKS: the community account is a paraphrase, so the
   // component must not wrap its text in quotation marks.
   //

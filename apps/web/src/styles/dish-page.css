@@ -868,7 +868,7 @@
 }
 .dp-culture__meta {
   margin: 0 0 var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--mono);
   font-size: var(--fs-meta);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
@@ -954,7 +954,7 @@
   padding-top: 0;
 }
 .dp-culture__item--community .dp-culture__label {
-  font-family: var(--font-display);
+  font-family: var(--display);
   font-size: var(--fs-display-3);
   font-style: italic;
   line-height: var(--lh-snug);
@@ -1035,7 +1035,7 @@
 }
 .dp-made__heading {
   margin: 0 0 var(--space-3);
-  font-family: var(--font-display);
+  font-family: var(--display);
   font-size: var(--fs-display-3);
   line-height: var(--lh-snug);
   color: var(--ink);
@@ -1101,13 +1101,13 @@ a.dp-made__ingredient:hover {
   align-items: baseline;
   gap: var(--space-2);
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--display);
   font-size: var(--fs-display-3);
   line-height: var(--lh-snug);
   color: var(--ink);
 }
 .dp-made__layer-number {
-  font-family: var(--font-mono);
+  font-family: var(--mono);
   font-size: var(--fs-meta);
   color: var(--sub);
 }
