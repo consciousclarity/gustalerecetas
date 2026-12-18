@@ -2,7 +2,7 @@ CAPTURE -- Ricetta Risotto alla Milanese
 Publisher: in-lombardia.it (Lombardy's official tourism site)
 Retrieved: 18 December 2026
 
-NOTE: The recipe page's own text, as one continuous run: the dish's simplified earlier version, the legend of the saffron, the pairing with ossbuco, and the De.Co. designation; the site's tourism and itinerary panels removed; inline markdown links reduced to their anchor text; body text otherwise unchanged.
+NOTE: The recipe page's own text, as one continuous run: the dish's simplified earlier version, the legend of the saffron, the pairing with ossobuco, and the De.Co. designation; the site's tourism and itinerary panels removed; inline markdown links reduced to their anchor text; body text otherwise unchanged.
 
 ========================================================================
 Today we offer a classic recipe: risotto alla milanese.

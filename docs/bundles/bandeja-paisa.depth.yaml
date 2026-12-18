@@ -7,16 +7,17 @@
 # sources are in Spanish; the prose is English, the locators are Spanish.
 #
 # Comparisons that render: component_dish (the arepa against the patacón or
-# fried ripe plantain), regional_style (the Antioquian plate against the Valle
-# del Cauca tray), ordering_method (the decorated-tray buffet against the
-# family stove with several pots) and modern_adaptation (the traditional
-# tray against the smaller versions).
+# fried ripe plantain), regional_style (the Antioquian plate against the
+# vallecaucana tray) and modern_adaptation (the traditional tray against the
+# smaller versions). The decorated-tray buffet is a single note on
+# ordering_method, and the several pots on the stove a single note on
+# related_use, so both render as a list rather than a comparison.
 #
 # Where the sources disagree. Where the name and the dish came from is told
 # differently by each: a 1950 Cotelco meeting in Bogotá, Bogotá restaurants
 # of the sixties, a buffet story, the arriero's envuelto. The notes report
-# each as told and take no side. Several voices also disagree about whether
-# the dish is an everyday Antioquian one; both are attributed.
+# each as told and take no side. One voice says the dish is not part of
+# everyday Antioquian life; that is the side the notes carry.
 
 format_version: 1
 bundle_key: bandeja-paisa.depth
@@ -36,10 +37,10 @@ sources:
   - key: s02-bbc-mundo-icono
     id: d81f3650-7888-5bd9-8863-ab96e175b417
     source_type: web
-    title: "Cómo la bandeja paisa se volvió un ícono de Colombia"
+    title: "Cómo la bandeja paisa se volvió un ícono de Colombia sin siquiera ser 100% paisa"
     url: "https://www.bbc.com/mundo/articles/cgm437r2p8po"
     language: es
-    citation_text: "Cómo la bandeja paisa se volvió un ícono de Colombia. BBC News Mundo."
+    citation_text: "Cómo la bandeja paisa se volvió un ícono de Colombia sin siquiera ser 100% paisa. BBC News Mundo."
     source_class: S5
   - key: s03-radionacional-historia
     id: 121f9004-da31-5bf8-9e9f-ded0f5275d7c
@@ -82,29 +83,29 @@ practice_notes:
     label: "A corn arepa alongside"
     what_changes: "The national tourism guide lists a corn arepa among the things you are likely to find on the plate, next to plantain, rice, hogao sauce and a slice of avocado."
     source: s06-colombia-travel-five-foods
-    locator: "minced meat, chorizo, fried pork, fried egg, black pudding, red kidney beans cooked with pork, a corn arepa, plantain, rice, hogao sauce and a slice of avocado."
+    locator: "you’re likely to encounter the following on your plate: minced meat, chorizo, fried pork, fried egg, black pudding, red kidney beans cooked with pork, a corn arepa, plantain, rice, hogao sauce and a slice of avocado."
   - key: p-patacon-or-ripe-plantain
     kind: preparation
     dimension: component_dish
     sequence: 2
     label: "Patacón or ripe plantain"
-    what_changes: "Medellín's city guide lists the plantain side as either a patacón or a fried ripe plantain, and names the arepa antioqueña as a separate item beside the hogao tomato condiment."
+    what_changes: "One city guide gives the plantain side, from a list it credits to the UN's food and agriculture agency, as one of two: a patacón or a fried ripe plantain, and it names the arepa antioqueña as a separate item beside the hogao tomato condiment."
     source: s05-medellin-travel-anatomia
-    locator: "huevo frito, patacón o plátano maduro frito, chorizo antioqueño con limón, arepa antioqueña, hogao (salsa o condimento a base de tomates)"
+    locator: "patacón o plátano maduro frito"
   - key: p-antioquian-plate
     kind: preparation
     dimension: regional_style
     sequence: 1
     label: "The Antioquian plate"
-    what_changes: "The city's guide lists the plate as white rice, minced or ground meat, chicharrón, fried egg, patacón or fried ripe plantain, chorizo antioqueño with lemon, arepa antioqueña, hogao, morcilla or roasted rellena, and avocado."
+    what_changes: "One city guide lists the plate -- a list it credits to the UN's food and agriculture agency -- as white rice, minced or ground meat, chicharrón, fried egg, patacón or fried ripe plantain, chorizo antioqueño with lemon, arepa antioqueña, hogao, morcilla or roasted rellena, and avocado."
     source: s05-medellin-travel-anatomia
     locator: "Arroz blanco, carne en polvo o molida, chicharrón, huevo frito, patacón o plátano maduro frito, chorizo antioqueño con limón, arepa antioqueña, hogao (salsa o condimento a base de tomates), morcilla o rellena asada y aguacate."
   - key: p-valle-del-cauca-tray
     kind: preparation
     dimension: regional_style
     sequence: 2
-    label: "The Valle del Cauca tray"
-    what_changes: "The Valle del Cauca tray is the paisa one with marranitas, aborrajados and carnita de hormiga added, plus whatever the heart desires."
+    label: "The vallecaucana tray"
+    what_changes: "The vallecaucana tray is the paisa one with marranitas, aborrajados and carnita de hormiga added, plus whatever the heart desires."
     source: s04-eltiempo-mito
     locator: "La bandeja vallecaucana es la misma paisa pero se le añaden marranitas, aborrajados, carnita de hormiga y lo que su corazón desee."
   - key: p-buffet-on-decorated-trays
@@ -118,17 +119,17 @@ practice_notes:
   - key: p-family-pots-on-the-stove
     kind: preparation
     dimension: related_use
-    sequence: 2
+    sequence: 1
     label: "Several pots on the stove"
-    what_changes: "In an Ituango farm kitchen, when the cook sets several pots on the stove, the family knows a good feast is coming."
+    what_changes: "At the farm in Ituango, when the cook sets several pots on the stove, the family knows a good feast is coming."
     source: s03-radionacional-historia
-    locator: "allí está el municipio de Ituango. … cuando ven que monta al fogón varias ollas ya saben que se viene una buena ‘comelona’"
+    locator: "llegamos hasta la finca de la familia de Olga Posada. … cuando ven que monta al fogón varias ollas ya saben que se viene una buena ‘comelona’"
   - key: p-traditional-two-thousand-calories
     kind: preparation
     dimension: modern_adaptation
     sequence: 1
     label: "The traditional plate of around 2,000 calories"
-    what_changes: "Medellín's city guide counts around 2,000 calories in the traditional plate, and says its abundance in both quantity and variety is one of its most important traits."
+    what_changes: "One city guide counts around 2,000 calories in the traditional plate, and says its abundance in both quantity and variety is one of its most important traits."
     source: s05-medellin-travel-anatomia
     locator: "cuenta con alrededor de 2.000 calorías y su origen se remonta a la época de la colonización, en la que en esta región montañosa,"
   - key: p-smaller-tipicos
@@ -136,28 +137,28 @@ practice_notes:
     dimension: modern_adaptation
     sequence: 2
     label: "Smaller versions for city life"
-    what_changes: "As more people live in cities and daily habits change, Medellín's city guide says smaller versions, mostly called típicos antioqueños or típicos montañeros, keep the tastiest ingredients of the plate."
+    what_changes: "As more people live in cities and daily habits change, one city guide says smaller versions, mostly called típicos antioqueños or típicos montañeros, keep the tastiest ingredients of the plate."
     source: s05-medellin-travel-anatomia
-    locator: "cada vez más personas viven en la ciudad y nuestros hábitos cotidianos han cambiado considerablemente, hoy en día, versiones más pequeñas de la tradicional denominadas en su mayoría"
+    locator: "cada vez más personas viven en la ciudad y nuestros hábitos cotidianos han cambiado considerablemente, hoy en día, versiones más pequeñas de la tradicional denominadas en su mayoría **¨típicos antioqueños¨** o **¨típicos montañeros¨,** son deliciosas variaciones que conservan los ingredientes más ricos del plato por excelencia de la cocina antioqueña."
   - key: s-thick-beans
     kind: sensory
     sequence: 1
     label: "Thick beans"
-    sensory_text: "A farmer in Ituango says his wife's beans are the best: cooked with the pesuña, in a good guiso and very thick."
+    sensory_text: "One man says his wife's beans are the best: cooked with the pesuña, in a good guiso and very thick."
     source: s03-radionacional-historia
     locator: "Para la familia de Olga, la sazón que ella tiene es la mejor, cuando ven que monta al fogón varias ollas ya saben que se viene una buena ‘comelona’, pero lo que más le gusta a don Eugenio son los ‘frisoles’, como él dice; “a mí, como buen antioqueño me levantaron comiendo frisoles, pero los que prepara mi esposa son los mejores con su pesuña, buen guiso y bien espesos”."
-  - key: t-take-a-little-of-everything
+  - key: t-take-everything
     kind: at_the_table
     sequence: 1
     label: "Help yourself to everything"
     instruction_text: "Serve yourself everything onto one plate and crown the mound with a soft fried egg, as the diners at the buffet are said to have done."
     source: s04-eltiempo-mito
-    locator: "Los comensales, encantados, se sirvieron de todo en el plato y coronaron el cerro de comida con huevo frito blandito."
+    locator: "Cuentan quienes lo vieron, que una empresa encargó un bufé paisa para un evento, con la condición de que fuera elegante. … Los comensales, encantados, se sirvieron de todo en el plato y coronaron el cerro de comida con huevo frito blandito."
   - key: t-leave-room-for-a-drink
     kind: at_the_table
     sequence: 2
     label: "Leave room for a drink"
-    instruction_text: "Save space for something to wash the platter down; Colombia Travel suggests a local fruit juice."
+    instruction_text: "Leave room on the plate for something to wash it down; one tourism guide suggests a local fruit juice with the meal."
     source: s06-colombia-travel-five-foods
     locator: "Leave room to wash it down with a local fruit juice."
   - key: t-sweet-after
@@ -172,15 +173,15 @@ practice_notes:
     sequence: 1
     label: "Why is it called a bandeja?"
     question_text: "Why is it called a bandeja, a tray?"
-    answer_text: "Medellín's city guide says it is served on a large, oval, slightly concave tray so that all the ingredients fit."
+    answer_text: "One city guide says it is served on a large, oval, slightly concave tray so that all the ingredients fit."
     source: s05-medellin-travel-anatomia
-    locator: "porque es servida en una bandeja grande, ovalada y ligeramente cóncava, para que todos los ingredientes puedan caber"
+    locator: "la **bandeja paisa** se llama así, porque es servida en una bandeja grande, ovalada y ligeramente cóncava, para que todos los ingredientes puedan caber"
   - key: q-where-the-name-came-from
     kind: question
     sequence: 2
     label: "Where did the name come from?"
     question_text: "Where did the name bandeja paisa come from?"
-    answer_text: "One account says the name was born in Bogotá in 1950, when hotel delegates compiling a manual of typical dishes found that Antioquia had no typical dish, only one called seco, and chose to call it bandeja paisa."
+    answer_text: "One account says the name was born in Bogotá in 1950, when hotel delegates compiling a manual of typical dishes found that Antioquia had no typical dish, that there was one called seco, and chose to call it bandeja paisa."
     source: s03-radionacional-historia
     locator: "Este nombre nace en Bogotá en 1950 en una reunión de Cotelco (Asociación Hotelera y Turística de Colombia), cuando sus delegados creaban su manual de platos típicos colombianos y se encontraron con que en Antioquia aún no existía un plato típico, había uno llamado ‘seco’ y ellos decidieron llamarlo ‘bandeja paisa’."
   - key: q-is-it-everyday-antioquian
@@ -207,7 +208,7 @@ practice_notes:
     country: Colombia
     sequence: 2
     label: "Seen as the national dish"
-    difference: "The dish is what everyone considers the national dish, and what Colombians, Antioquian or not, sigh for when they are abroad."
+    difference: "One writer calls it the dish everyone considers the national dish, and says Colombians, Antioquian or not, sigh for it when they are abroad."
     source: s04-eltiempo-mito
     locator: "Allí nació lo que todos consideramos el “plato nacional” y por el que todos los colombianos antioqueños o no (yo vallecaucano) suspiramos cuando estamos fuera del país."
   - key: ctx-bogota-restaurants
@@ -217,7 +218,7 @@ practice_notes:
     region: Bogotá
     sequence: 3
     label: "On Bogotá restaurant menus"
-    difference: "One account has the dish already served in Bogotá restaurants such as El Marinillo and El Zaguán de las Aguas in the sixties, and notes that it is not mentioned in the Antioquian writing of the nineteenth or early twentieth century."
+    difference: "One account has the dish already served in Bogotá restaurants such as El Marinillo and El Zaguán de las Aguas in the sixties, and notes that it is not mentioned in the Antioquian costumbrista literature of the nineteenth or early twentieth century."
     source: s01-senal-memoria
     locator: "Sin embargo, la bandeja paisa ya se ofrecía en restaurantes bogotanos como _El Marinillo y El Zaguán de las Aguas_ en los sesenta. … Antes de esas dos referencias, este plato típico no es mencionado en la literatura costumbrista antioqueña del siglo XIX ni de principios del siglo XX."
   - key: study-envuelto-to-bandeja
@@ -225,7 +226,7 @@ practice_notes:
     study_kind: before_after_preservation
     sequence: 1
     label: "From the arriero's envuelto"
-    sensory_text: "The muleteer's wrapped meal is traced to a plate devised in Bogotá, and the origin is one of several accounts."
+    sensory_text: "The muleteer's wrapped meal is traced to a plate devised in Bogotá."
     study_payload:
       before:
         label: "The arriero's envuelto"

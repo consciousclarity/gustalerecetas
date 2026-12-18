@@ -2,7 +2,7 @@ CAPTURE -- Il risotto alla milanese per sant'Ambrogio: ricetta e storia
 Publisher: La Cucina Italiana
 Retrieved: 18 December 2026
 
-NOTE: The article's own text, in Italian, as one continuous run from its opening to its last paragraph; the page's navigation, the image captions, the recipe card and the related-article cards removed; inline markdown links reduced to their anchor text; body text otherwise unchanged.
+NOTE: The article's own text, in Italian, as one continuous run from its opening to its last paragraph; the page's navigation, the deck, the byline, the date, the newsletter block, the image captions, the embedded video panel, the recipe card and the related-article cards removed; inline markdown links reduced to their anchor text; body text otherwise unchanged.
 
 ========================================================================
 _**Il 7 dicembre, dedicato al patrono della città sant’Ambrogio, si celebra la Giornata del risotto alla milanese, piatto simbolo della Milano borghese del XIX secolo, servito nelle latterie e nelle case meneghine**_
@@ -15,10 +15,6 @@ Sappiamo che le maestranze che lavoravano nei cantieri del duomo provenivano da 
 
 Ciò che racconta la leggenda è una storia intrigante su un ingrediente considerato preziosissimo: lo zafferano. A Milano, centro commerciale importante, le spezie circolavano grazie ai mercanti lombardi. Lo zafferano, già presente nella cucina medievale, divenne uno degli aromi preferiti nelle cucine aristocratiche, che ne amavano il profumo intenso e il colore giallo, simbolo di fortuna e ricchezza, associato alla luce e ai giorni di festa.
 
-VIDEO
-
-Alessandro Borghese, ospite a Ora di Cena #9
-
 Sebbene sia difficile da credere che lo zafferano venisse utilizzato nelle botteghe, in effetti era proprio così: anticamente veniva usato come colorante naturale, anche nella lavorazione del vetro, come racconta la storia dietro l’origine del riso giallo.
 
 ## Felice Luraschi: la prima ricetta del risotto giallo
@@ -26,26 +22,6 @@ Sebbene sia difficile da credere che lo zafferano venisse utilizzato nelle botte
 Per passare dalla leggenda alla storia dobbiamo arrivare alla Milano dell’Ottocento. È il 1829 quando viene pubblicato il _Nuovo cuoco milanese economico_, manuale scritto da Giovanni Felice Luraschi: fu lui a codificare la cucina borghese milanese. Chi era Giovanni Felice Luraschi? Uno scalco, ovvero un capocuoco, responsabile dell’organizzazione dei banchetti e della sala: una figura che di solito si occupava anche dell’amministrazione della dispensa.
 
 Nel suo libro compare per la prima volta una ricetta che possiamo identificare come risotto alla milanese, che nel manoscritto viene chiamato «il risotto giallo in padella». Ciò che possiamo notare nella ricetta ottocentesca è l’assenza del vino e della cipolla e, invece, la presenza del midollo di bue, con cui veniva preparato il riso. All’epoca il midollo era un ingrediente quotidiano della cucina lombarda: ricco, nutriente, perfetto per insaporire risotti e minestre. Sarà forse questo l’ingrediente che ha dato origine all’usanza di presentare il celebre risotto giallo con l’ossobuco? Nella sua ricetta, infatti, Felice Luraschi suggerisce di far sciogliere il burro nel midollo di bue e aggiungere il riso, da cuocere con il brodo di carne.
-
-Articoli più letti
-
-- Cucina
-
-Antipasti di Natale della nonna: 5 ricette per il pranzo di festa
-
-di Stefania Virone Vittor
-
-- I consigli
-
-Se vi si secca il panettone è perché non lo conservate così. Ascoltate l'esperto
-
-di Giada Bellegotti
-
-- Cucina
-
-Team panettone? Allora provate questa torta di panettone golosissima
-
-di Paola Toia
 
 Oggi per portare in tavola un buon risotto alla milanese senza perdere il gusto della tradizione al posto del midollo, se non prevediamo la ricetta classica con l’ossobuco, possiamo semplicemente optare per il burro, che manterrà cremosità e gusto. Invece, è possibile aggiungere la nota dolce della cipolla, assente nella ricetta ottocentesca, ma diventata parte della preparazione contemporanea. Rimane identico l’uso del formaggio grattugiato, già presente nella ricetta originale e fondamentale anche oggi per la mantecatura finale. La ricetta di Felice Luraschi è preziosa perché dimostra che il riso veniva già mantecato con formaggio e burro.
 

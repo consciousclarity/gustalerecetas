@@ -8,9 +8,10 @@
 # Where the sources disagree. One source places the onion in the 1809 recipe
 # and another says the nineteenth-century Luraschi recipe has none; the notes
 # attribute each and do not reconcile them. The saffron origin story is told
-# in several dated versions; no note takes a side. The white truffle appears
-# in one capture only as a Lombard product, not as a topping, so no note
-# claims it for the dish.
+# in several dated versions; no note takes a side. Nothing in the captures
+# offers the saffron a pairing the notes could carry, so no note claims one.
+# The onion's absence from the nineteenth-century recipe is one account's
+# finding, and the notes attribute it rather than asserting it.
 
 format_version: 1
 bundle_key: risotto-alla-milanese.depth
@@ -57,7 +58,7 @@ practice_notes:
     kind: preparation
     dimension: cooking_technique
     sequence: 1
-    label: "Rice boiled in plain water"
+    label: "Rice cooked in boiling water"
     what_changes: "From the 13th to the 17th centuries, rice was only cooked in boiling water."
     source: s04-italymagazine-history
     locator: "From the 13th to the 17th centuries, rice was only cooked in boiling water."
@@ -74,7 +75,7 @@ practice_notes:
     dimension: component_dish
     sequence: 1
     label: "Beef marrow and meat broth"
-    what_changes: "In the Luraschi recipe the butter is melted into the beef marrow, and the rice is cooked in it with meat broth."
+    what_changes: "In the Luraschi recipe the butter is melted in the beef marrow, the rice is added, and it is cooked with meat broth."
     source: s01-lacucinaitaliana-santambrogio
     locator: "Nella sua ricetta, infatti, Felice Luraschi suggerisce di far sciogliere il burro nel midollo di bue e aggiungere il riso, da cuocere con il brodo di carne."
   - key: p-butter-instead
@@ -82,7 +83,7 @@ practice_notes:
     dimension: component_dish
     sequence: 2
     label: "Butter in place of the marrow"
-    what_changes: "To bring a good risotto alla milanese to the table without losing the tradition, a cook who is not serving the classic version with ossbuco may leave out the marrow and use butter instead, which keeps the risotto creamy and tasty."
+    what_changes: "To bring a good risotto alla milanese to the table without losing the taste of tradition, a cook who is not serving the classic version with ossobuco may leave out the marrow and use butter instead, which keeps the risotto creamy and tasty."
     source: s01-lacucinaitaliana-santambrogio
     locator: "Oggi per portare in tavola un buon risotto alla milanese senza perdere il gusto della tradizione al posto del midollo, se non prevediamo la ricetta classica con l’ossobuco, possiamo semplicemente optare per il burro, che manterrà cremosità e gusto."
   - key: p-sweet-onion
@@ -90,7 +91,7 @@ practice_notes:
     dimension: modern_adaptation
     sequence: 1
     label: "The onion of today's recipe"
-    what_changes: "The sweet note of onion is missing from the nineteenth-century recipe but has become part of the contemporary preparation, and a cook may add it."
+    what_changes: "One account notes the absence of the onion from the nineteenth-century recipe; the sweet note of onion has since become part of the contemporary preparation, and a cook may add it."
     source: s01-lacucinaitaliana-santambrogio
     locator: "Invece, è possibile aggiungere la nota dolce della cipolla, assente nella ricetta ottocentesca, ma diventata parte della preparazione contemporanea."
   - key: p-large-pan
@@ -100,15 +101,7 @@ practice_notes:
     label: "A large pan for the rice"
     what_changes: "The dish starts in a large pan: onion cooks soft over medium heat for six to eight minutes, then the rice is stirred in."
     source: s02-ricetoday-irri
-    locator: "In a large pan, put in the olive oil, one teaspoon of butter (keep the remaining butter at cold temperature), and chopped onions. Cook over medium heat and stir for 6–8 minutes until the onion becomes soft."
-  - key: p-saint-ambrose-day
-    kind: preparation
-    dimension: ordering_method
-    sequence: 1
-    label: "The risotto day of 7 December"
-    what_changes: "On 7 December, the feast of the city's patron Saint Ambrose, the risotto is served in the milk bars and in Milanese homes."
-    source: s01-lacucinaitaliana-santambrogio
-    locator: "Il 7 dicembre, dedicato al patrono della città sant’Ambrogio, si celebra la Giornata del risotto alla milanese, piatto simbolo della Milano borghese del XIX secolo, servito nelle latterie e nelle case meneghine"
+    locator: "In a large pan, put in the olive oil, one teaspoon of butter (keep the remaining butter at cold temperature), and chopped onions. Cook over medium heat and stir for 6–8 minutes until the onion becomes soft. Add the rice and stir for 2 minutes until it becomes slightly translucent."
   - key: s-saffron-butter
     kind: sensory
     sequence: 1
@@ -133,8 +126,8 @@ practice_notes:
   - key: t-with-ossobuco
     kind: at_the_table
     sequence: 3
-    label: "With ossobuco, the classic way"
-    instruction_text: "The classic recipe serves the yellow risotto with ossbuco; one account wonders whether the bone marrow, then an everyday ingredient of Lombard cooking, gave rise to the custom."
+    label: "With ossobuco"
+    instruction_text: "The yellow risotto is presented with ossobuco; one account wonders whether the bone marrow, then an everyday ingredient of Lombard cooking, gave rise to the custom."
     source: s01-lacucinaitaliana-santambrogio
     locator: "All’epoca il midollo era un ingrediente quotidiano della cucina lombarda: ricco, nutriente, perfetto per insaporire risotti e minestre. Sarà forse questo l’ingrediente che ha dato origine all’usanza di presentare il celebre risotto giallo con l’ossobuco?"
   - key: q-why-yellow
@@ -142,15 +135,15 @@ practice_notes:
     sequence: 1
     label: "Why is the risotto yellow?"
     question_text: "Why is the risotto yellow?"
-    answer_text: "Legend says saffron, used by the master glassmakers of Milan Cathedral for golden color, went into the rice at a glazier's daughter's wedding, perhaps as a joke."
+    answer_text: "Legend says saffron, used by the master glassmakers of Milan Cathedral for golden color, went into the recipe at a glazier's daughter's wedding, perhaps as a joke."
     source: s03-in-lombardia-recipe
-    locator: "The pistil of the flower was added in the preparations of the master glassmakers to obtain the typical golden yellow coloring and, perhaps as a joke, was included in the basic recipe."
+    locator: "**Legend** has it that the use of this spice began, in the mid-1500s, during the wedding lunch of the daughter of a glazier working on the stained glass windows of **Milan Cathedral.** The pistil of the flower was added in the preparations of the master glassmakers to obtain the typical golden yellow coloring and, perhaps as a joke, was included in the basic recipe."
   - key: q-wine-onion
     kind: question
     sequence: 2
-    label: "Did the old recipe use wine or onion?"
-    question_text: "Did the nineteenth-century recipe have wine or onion?"
-    answer_text: "It had neither wine nor onion, and used beef marrow to prepare the rice."
+    label: "Did the old recipe use wine?"
+    question_text: "Did the nineteenth-century recipe have wine?"
+    answer_text: "It had no wine, and used beef marrow to prepare the rice."
     source: s01-lacucinaitaliana-santambrogio
     locator: "Ciò che possiamo notare nella ricetta ottocentesca è l’assenza del vino e della cipolla e, invece, la presenza del midollo di bue, con cui veniva preparato il riso."
   - key: q-how-to-finish
@@ -158,7 +151,7 @@ practice_notes:
     sequence: 3
     label: "How is it finished?"
     question_text: "How do I finish the risotto?"
-    answer_text: "By mantecatura: off the heat, add the parmesan and cold butter, and mix vigorously, until the risotto is creamy and wavy, all’onda."
+    answer_text: "By mantecatura: off the heat, add the parmesan and cold butter and mix vigorously; the risotto should be creamy and wavy, all’ onda."
     source: s02-ricetoday-irri
     locator: "Mantecatura is the process of adding the parmesan cheese and cold butter into the risotto, off the heat, and mixing vigorously. … The risotto should have a creamy texture; as Italians say, “all’ onda” (wavy)—which is caused by the starch coming out of the rice."
   - key: q-which-rice
@@ -166,7 +159,7 @@ practice_notes:
     sequence: 4
     label: "Which rice do I use?"
     question_text: "Which rice should I use for a risotto?"
-    answer_text: "Risotto is a method of cooking rather than a single rice: Italian-grown varieties such as Carnaroli, Arborio and Vialone Nano all take it."
+    answer_text: "Risotto is a method of cooking rice varieties grown in Italy, such as Carnaroli, Arborio and Vialone Nano."
     source: s02-ricetoday-irri
     locator: "Risotto is a method of cooking rice varieties that are grown in Italy such as Carnaroli, Arborio, and Vialone Nano."
   - key: ctx-milan
@@ -185,10 +178,10 @@ practice_notes:
     country: Italy
     region: Lombardy
     sequence: 2
-    label: "Liked across Lombardy"
-    difference: "Lombardy gives the dish its own municipal designation, the De Co, which marks it as a typical dish of the region."
+    label: "A municipal designation"
+    difference: "The dish has been given the De. Co. (Denominazione Comunale) status, a label that helps food and wine tourism enthusiasts identify typical local products."
     source: s03-in-lombardia-recipe
-    locator: "This dish has also been given De. Co. (Denominazione Comunale) status, a label that helps **food and wine tourism** enthusiasts identify typical local products"
+    locator: "This dish has also been given De. Co. (Denominazione Comunale) status, a label that helps **food and wine tourism** enthusiasts identify typical local products."
   - key: ctx-north-italy
     kind: present_day
     context_kind: "local_tradition"
@@ -196,9 +189,19 @@ practice_notes:
     region: Northern Italy
     sequence: 3
     label: "Rice across northern Italy"
-    difference: "The dish is Milan's, and the Po Valley is still one of Europe's largest rice producers, with rice eaten extensively throughout northern Italy."
+    difference: "The Po Valley is still one of Europe's largest rice producers, with rice eaten extensively throughout northern Italy."
     source: s04-italymagazine-history
-    locator: "due to the connections between the Aragona of Naples and the Sforza of Milan, to the Po Valley in northern Italy, where it found the ideal conditions to be grown: flat lands, abundance of water, and humidity. Still today, the Po Valley is one of the largest rice producers in Europe and rice is eaten extensively throughout northern Italy."
+    locator: "Brought by the Moors and Saracens after they settled in Europe, rice was first introduced in Italy, precisely in Sicily, as early as the 13th century. From there, it spread to the Naples area and later, due to the connections between the Aragona of Naples and the Sforza of Milan, to the Po Valley in northern Italy, where it found the ideal conditions to be grown: flat lands, abundance of water, and humidity. Still today, the Po Valley is one of the largest rice producers in Europe and rice is eaten extensively throughout northern Italy."
+  - key: ctx-risotto-day
+    kind: present_day
+    context_kind: local_tradition
+    country: Italy
+    region: Lombardy
+    sequence: 4
+    label: "The risotto day of 7 December"
+    difference: "On 7 December, the feast of the city's patron Saint Ambrose, the risotto is served in the milk bars and in Milanese homes."
+    source: s01-lacucinaitaliana-santambrogio
+    locator: "Il 7 dicembre, dedicato al patrono della città sant’Ambrogio, si celebra la Giornata del risotto alla milanese, piatto simbolo della Milano borghese del XIX secolo, servito nelle latterie e nelle case meneghine"
   - key: study-boiled-to-giallo
     kind: study
     study_kind: before_after_preservation

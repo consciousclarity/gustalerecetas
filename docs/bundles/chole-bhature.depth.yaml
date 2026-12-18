@@ -5,11 +5,13 @@
 # and a locator quoted verbatim from the captures in
 # docs/research-pilot-phase5/chole-bhature-captures/.
 #
-# What the notes do NOT do. The captures are silent on a 1916 family shop, on
-# the matthi, on the "triple" and "double" chana beyond their naming, and on
-# multinational businesses selling the dish; no note claims any of it.
-# Where the sources differ (the Punjab origin and the other states that claim
-# it), the notes take no side.
+# What the notes do NOT do. The captures hold a 1916 family shop, the matthi,
+# the "triple" and "double" chana, and the multinational businesses selling
+# the dish, but no note claims any of it: they are not the dish's chana, its
+# bread, its cooking or its reception. Where the sources differ -- the
+# Punjab origin and the other states that claim it, and the age of the
+# Paharganj shop, which one account dates to a pushcart in the late 1950s
+# and another calls nearly a century old -- the notes take no side.
 
 format_version: 1
 bundle_key: chole-bhature.depth
@@ -61,7 +63,7 @@ practice_notes:
     label: "Slow-cooked over a wood fire"
     what_changes: "A dhaba owner in Amritsar slow-cooks the chana for 6 hours on a wood fire, and the kitchen starts at 5am and keeps making batches through the day."
     source: s01-livemint-amritsar-bean
-    locator: "The trick, he tells me, is to slow-cook the chana for 6 hours on a wood fire. … We start at 5am and keep making batches through the day,"
+    locator: "Surinder Sharma, who runs the dhaba, identifies a few: black pepper, rose petals, nutmeg, coriander powder, bay leaf, dried fenugreek leaves and red chilli powder. The trick, he tells me, is to slow-cook the chana for 6 hours on a wood fire. “We start at 5am and keep making batches through the day,” he says."
   - key: p-chana-fresh-green
     kind: preparation
     dimension: related_use
@@ -102,14 +104,6 @@ practice_notes:
     what_changes: "Influenced by TV shows, many young home cooks add their own flourishes, such as chana masala hummus and chhole crostini."
     source: s01-livemint-amritsar-bean
     locator: "Influenced by TV shows like MasterChef, many young home cooks are adding their own flourishes to old favourites and coming up with such innovations as chana masala hummus and chhole crostini."
-  - key: p-modern-health
-    kind: preparation
-    dimension: modern_adaptation
-    sequence: 2
-    label: "Air-fried or whole wheat?"
-    what_changes: "With people more health-conscious, air-fried or whole wheat bhature might be suggested, but popular joint owners would rather serve the traditional recipe."
-    source: s04-timesofindia-delhi-history
-    locator: "With people getting more health-conscious, you might suggest air-fried or whole wheat bhature, but popular joint owners would rather serve the traditional recipe, with a warning to their patrons to indulge occasionally."
   - key: p-kala-chana-amchur
     kind: preparation
     dimension: related_use
@@ -161,8 +155,8 @@ practice_notes:
     kind: question
     sequence: 2
     label: "Which spices go in?"
-    question_text: "Which spices go into the chana masala?"
-    answer_text: "One Amritsar dhaba owner names a few of them: black pepper, rose petals, nutmeg, coriander powder, bay leaf, dried fenugreek leaves and red chilli powder."
+    question_text: "Which spices does the dhaba owner name?"
+    answer_text: "One dhaba owner names a few of them: black pepper, rose petals, nutmeg, coriander powder, bay leaf, dried fenugreek leaves and red chilli powder."
     source: s01-livemint-amritsar-bean
     locator: "Surinder Sharma, who runs the dhaba, identifies a few: black pepper, rose petals, nutmeg, coriander powder, bay leaf, dried fenugreek leaves and red chilli powder."
   - key: q-breakfast-or-not
@@ -174,6 +168,14 @@ practice_notes:
     source: s03-bbc-street-food-theatre
     locator: "By tradition this is a breakfast food - and would last most of us all the way through to supper - but the truth is food this good can be eaten at anytime so you'll see chole bhature chefs working their magic all day long."
 
+  - key: p-modern-health
+    kind: question
+    sequence: 4
+    label: "Air-fried or whole wheat?"
+    question_text: "Would a joint serve an air-fried or whole wheat bhature?"
+    answer_text: "With people more health-conscious, air-fried or whole wheat bhature might be suggested, but popular joint owners would rather serve the traditional recipe, with a warning to their patrons to indulge occasionally."
+    source: s04-timesofindia-delhi-history
+    locator: "With people getting more health-conscious, you might suggest air-fried or whole wheat bhature, but popular joint owners would rather serve the traditional recipe, with a warning to their patrons to indulge occasionally."
   - key: ctx-punjab-amritsar
     kind: present_day
     context_kind: local_tradition
@@ -211,11 +213,11 @@ practice_notes:
     label: "From pushcart to revered eatery"
     study_payload:
       before:
-        label: "Late 1950s"
-        text: "The chole bhature sold from a pushcart near DAV School, started by the late Sitaram."
+        label: "Late 1950s, in one account"
+        text: "One account dates the chole bhature to a pushcart near DAV School, started by the late Sitaram, in the late 1950s."
       after:
         label: "Today"
-        text: "The same chole bhature from a revered Paharganj eatery, regarded by many as the Capital's best chhole bhature outlet."
+        text: "Chole bhature from a revered Paharganj eatery, regarded by many as the Capital's best chhole bhature outlet."
     source: s01-livemint-amritsar-bean
     locator: "Started as a pushcart near DAV School by the late Sitaram in the late 1950s, this revered Paharganj eatery is regarded by many as the Capital’s best ‘chhole bhature’ outlet."
-    scope_note: "This account dates the pushcart to the late 1950s; it does not establish when the eatery itself was founded."
+    scope_note: "This account dates the pushcart to the late 1950s; it does not establish when the eatery itself was founded, and another account calls the Paharganj shop nearly a century old."
