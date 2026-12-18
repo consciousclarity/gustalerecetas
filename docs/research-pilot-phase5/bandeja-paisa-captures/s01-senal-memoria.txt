@@ -2,7 +2,7 @@ CAPTURE -- La bandeja paisa: un caso especial dentro de la cultura culinaria col
 Publisher: Señal Memoria (Radio Nacional de Colombia)
 Retrieved: 18 December 2026
 
-NOTE: The archive piece's own text, in Spanish; the page's navigation, the image captions and the audio-player panels removed; inline markdown links reduced to their anchor text; body text otherwise unchanged.
+NOTE: The archive piece's own text, in Spanish, as one continuous run from its opening to its last paragraph; the page's navigation, the image captions and the audio-player panels removed; inline markdown links reduced to their anchor text; body text otherwise unchanged.
 
 ========================================================================
 Las cocinas tradicionales regionales de Colombia son uno de los pilares del patrimonio cultural inmaterial de la nación. Estas son expresiones de la cultura que dan cuenta de la historia de un pueblo o comunidad. Además, son la representación de todos los conocimientos y tradiciones populares asociados a la producción, preparación y consumo de alimentos.
@@ -14,3 +14,7 @@ Si bien la bandeja paisa tiene entre sus diferentes elementos el frijol, el cual
 Existen diferentes versiones sobre su origen: según el antropólogo Julián Estrada, el plato se vendía en los paradores turísticos de Turantioquia desde la década de los setenta. Sin embargo, la bandeja paisa ya se ofrecía en restaurantes bogotanos como _El Marinillo y El Zaguán de las Aguas_ en los sesenta. Antes de esas dos referencias, este plato típico no es mencionado en la literatura costumbrista antioqueña del siglo XIX ni de principios del siglo XX.
 
 En la serie documental _Diálogos de nación_ (2002), los antropólogos Julián Estrada y Clara Lucia Grisales relatan que si bien este plato se ha replicado en toda Colombia y el extranjero, y que su mera existencia es difícil de negar, la bandeja paisa no hace parte de la cotidianidad del antioqueño a pesar de que contiene elementos propios de la cultura alimentaria de esa región.
+
+Julián Estrada va más lejos: considera que el plato es una exageración y que al ser una creación de las oficinas de fomento del turismo de Medellín, no representa la cultura culinaria de Antioquia.
+
+Así pues, la discusión sobre el origen de la bandeja país sigue vigente entre historiadores y antropólogos, siendo un reto en lo referente a la definición de la cultura alimentaria antioqueña.
