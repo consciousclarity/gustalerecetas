@@ -1,0 +1,211 @@
+# ── peking-duck ───────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. It adds practice notes
+# and one study to Peking duck and touches no other section. Every note
+# carries ONE source and the exact passage it comes from; the locators are
+# quoted verbatim from the captures in
+# docs/research-pilot-phase5/peking-duck-captures/. The Quanjude heritage
+# page is in Chinese, so its locators are in Chinese and its notes are in
+# English. Every declared source is cited by at least one note.
+#
+# Left out on purpose: the Hangzhou and Nanjing origin story (the article
+# calls it "said" and "allegedly"), the Da Dong and Siji Minfu chains, the
+# regression equations and the protein chemistry of the roasting study,
+# and the whole-duck banquet's list of cuts.
+
+format_version: 1
+bundle_key: peking-duck.depth
+dish:
+  slug: peking-duck
+  name: Peking duck
+
+sources:
+  - key: s01-quanjude-heritage-hanging-oven
+    id: 04e2a52b-2cbf-5b50-8e57-bbdd3ea78f9b
+    source_type: web
+    title: "非遗传承 — 全聚德挂炉烤鸭技艺"
+    url: "https://www.quanjude.com.cn/menu_cdd508bf82ed4340a233e7ec2fef9d14.html"
+    language: zh
+    citation_text: "非遗传承：全聚德挂炉烤鸭技艺. 中国全聚德集团."
+    source_class: S3
+  - key: s02-beijing-gov-quanjude
+    id: 5123d4c7-8cb8-55b1-9a60-1230300c4cfa
+    source_type: web
+    title: "Quanjude: Time-Honored Brand and Tradition"
+    url: "https://english.beijing.gov.cn/foreignersinbeijing/beijingthroughforeignerslens/202101/t20210107_2203789.html"
+    year: 2021
+    language: en
+    citation_text: "Quanjude: Time-Honored Brand and Tradition. english.beijing.gov.cn, Beijing Municipal Government (2021)."
+    source_class: S3
+  - key: s03-national-geographic-peking-duck
+    id: 17f20524-9b7e-5f88-8cee-d0d8763a2d06
+    source_type: web
+    title: "Peking duck: the complex history of a Chinese classic"
+    url: "https://www.nationalgeographic.com/travel/article/peking-duck-complex-history-chinese-classic"
+    year: 2023
+    language: en
+    citation_text: "Dunlop, F. Peking duck: the complex history of a Chinese classic. National Geographic Traveller (2023)."
+    source_class: S5
+  - key: s04-mdpi-roast-duck-texture
+    id: c84559f3-bc49-5370-81f3-49ad0cdaf71e
+    source_type: web
+    title: "Effect of Protein Thermal Denaturation on the Texture Profile Evolution of Beijing Roast Duck"
+    url: "https://doi.org/10.3390/foods11050664"
+    year: 2022
+    language: en
+    citation_text: "Liu, Y. et al. Effect of Protein Thermal Denaturation on the Texture Profile Evolution of Beijing Roast Duck. Foods 11(5):664 (2022)."
+    source_class: S2
+
+practice_notes:
+  - key: p-duck-scorched-crotch
+    kind: preparation
+    dimension: vessel
+    sequence: 3
+    label: "Scorching the crotch"
+    what_changes: "A step found only with the hanging oven: the legs are slow to cook and the crotch is hard to colour and cook, so the roaster scorches it by hand."
+    source: s01-quanjude-heritage-hanging-oven
+    locator: "燎裆是挂炉烤鸭独有的制作环节。因鸭的两腿肉厚，不易熟，加上鸭档的位置又略低于炉门口的火苗，因此鸭裆部位不易上色和成熟，需要用人工来燎烤它。"
+  - key: p-duck-maltose-glaze
+    kind: preparation
+    dimension: cooking_technique
+    sequence: 1
+    label: "The maltose glaze"
+    what_changes: "Maltose-syrup water is poured over the whole duck to colour it: too strong and the duck turns black and burnt, too weak and it never reaches its jujube red."
+    source: s01-quanjude-heritage-hanging-oven
+    locator: "打色就是在鸭身上淋浇饴糖水，使鸭体上色。这个环节最关键的“秘方”是饴糖水的勾兑比例。过浓，烤出的鸭子色黑味焦，过淡，烤不出枣红色，不诱人食欲。"
+  - key: p-duck-hanging-oven-fruitwood
+    kind: preparation
+    dimension: vessel
+    sequence: 1
+    label: "The doorless hanging oven"
+    what_changes: "The hanging oven has an arched mouth and no door; the duck hangs on an iron hook traditionally over a fruitwood fire, pear or jujube wood being best."
+    source: s04-mdpi-roast-duck-texture
+    locator: "The arched mouth of the oven characterizes the Gua-lu, and no door exists. The duck is hung on an iron hook in the oven, and fruitwood (pear or jujube wood is the best) is used to roast the duck by fire"
+  - key: p-duck-closed-oven-door
+    kind: preparation
+    dimension: vessel
+    sequence: 2
+    label: "The closed oven with a door"
+    what_changes: "The closed oven has a door that is shut while the duck cooks in the heat of the walls and the glowing ash, and it is opened only to put the duck in and take it out."
+    source: s01-quanjude-heritage-hanging-oven
+    locator: "焖炉，是一种烧秫秸、有炉门可以启闭的烤炉。其特点是炉门封闭，全凭炉墙的热度和炽热的柴灰将鸭子焖熟。鸭子入炉和烤好出炉时，才能开启炉门"
+  - key: p-duck-leftover-beansprouts
+    kind: preparation
+    dimension: component_dish
+    sequence: 1
+    label: "Leftover duck with beansprouts"
+    what_changes: "The remnants of the meat may be stir-fried with beansprouts."
+    source: s03-national-geographic-peking-duck
+    locator: "After the main event, the remnants of the meat may be stir-fried with beansprouts."
+  - key: p-duck-bone-broth
+    kind: preparation
+    dimension: component_dish
+    sequence: 2
+    label: "Bone broth"
+    what_changes: "Most restaurants also brew a milky broth from the bones with some Chinese cabbage or winter melon."
+    source: s03-national-geographic-peking-duck
+    locator: "Most restaurants also brew up a milky broth using the bones plus some Chinese cabbage or winter melon."
+  - key: p-duck-london-crispy-duck
+    kind: preparation
+    dimension: modern_adaptation
+    sequence: 1
+    label: "Crispy duck in London"
+    what_changes: "Many Chinese restaurants in London serve crispy duck, which is seasoned, steamed and then deep-fried, giving a very different texture."
+    source: s03-national-geographic-peking-duck
+    locator: "In many of London’s Chinese restaurants, meanwhile, the much-easier-to-prepare crispy duck is often served with all the Peking trimmings. For this dish, the meat is seasoned, steamed and then simply deep-fried before serving, creating a dish with a very different texture"
+  - key: s-duck-crisp-skin
+    kind: sensory
+    sequence: 1
+    label: "What it tastes like"
+    sensory_text: "Crisp skin dipped in white sugar melts in the mouth; the sauce is savoury, and the vegetables give a refreshing contrast."
+    source: s03-national-geographic-peking-duck
+    locator: "The crisp skin, dipped in white sugar, melts instantly in the mouth. The combination is irresistible: the fragrance of the meat and skin, the savoury hit of the sauce, the refreshing contrast of the vegetables."
+  - key: t-duck-carved-beside-you
+    kind: at_the_table
+    sequence: 1
+    label: "Carved by the chef"
+    instruction_text: "In the scene described, the chef carves the duck, shearing off slices of lacquered skin and then meat onto a serving platter."
+    source: s03-national-geographic-peking-duck
+    locator: "With a long knife, the chef shears off slices of lacquered skin and then succulent meat, laying them neatly on a serving platter."
+  - key: t-duck-skin-first
+    kind: at_the_table
+    sequence: 2
+    label: "Eat the skin first"
+    instruction_text: "Start with the skin, perhaps with a sprinkle of sugar, and move on to the meat with all the trimmings."
+    source: s03-national-geographic-peking-duck
+    locator: "Normally, the skin is savoured first, perhaps with a sprinkle of sugar, followed by the meat with all the trimmings."
+  - key: t-duck-roll-pancake
+    kind: at_the_table
+    sequence: 3
+    label: "Roll it in a pancake"
+    instruction_text: "Lift a pancake from the steamer, spread dark tianmian sauce on it, lay on duck with leek and cucumber, and roll it up."
+    source: s03-national-geographic-peking-duck
+    locator: "Pancakes are taken from a stack in a bamboo steamer, anointed with dark tianmian sauce, laid with slices of duck and shards of leek and cucumber and rolled up, ready to be eaten."
+  - key: q-duck-is-it-done
+    kind: question
+    sequence: 1
+    label: "How do you know it is done?"
+    question_text: "How do Quanjude's roasters tell that the duck is cooked without taking it out of the oven?"
+    answer_text: "At Quanjude they look, weigh the duck by hand on its pole and smell, judging the roasting time, the strength of the fire, the duck's colour and the change in its weight."
+    source: s01-quanjude-heritage-hanging-oven
+    locator: "全聚德第三代烤鸭师总结出“眼看、手掂、鼻闻”的六字经验，不用将鸭子从炉中取出，通过看烤制时间、火力强弱、鸭子颜色的变化、借助鸭杆掂一掂鸭子重量的变化等手段，便可做出准确判断，此法也在全聚德历代烤鸭师中得以传承。"
+  - key: q-duck-why-hanging-oven
+    kind: question
+    sequence: 2
+    label: "Why a hanging oven?"
+    question_text: "Why did cooks move to the hanging oven?"
+    answer_text: "In the Qing dynasty chefs began using it because it let them cook the birds one by one, to order."
+    source: s03-national-geographic-peking-duck
+    locator: "During the Qing dynasty, chefs began to roast their ducks in a new kind of ‘hanging oven’, called a gualu, which enabled them to cook the birds one by one, to order."
+  - key: q-duck-roast-time
+    kind: question
+    sequence: 3
+    label: "How long does the duck roast?"
+    question_text: "How long did the duck stay in the oven in one published roasting trial?"
+    answer_text: "In one published trial, the chef set the roasting time for the experimental duck at 60 minutes, going by experience."
+    source: s04-mdpi-roast-duck-texture
+    locator: "According to experience, the roast duck chef determined that the roasting time of the experimental duck was 60 min."
+  - key: ctx-duck-beijing
+    kind: present_day
+    context_kind: documented_reception
+    country: China
+    region: Beijing
+    sequence: 1
+    label: "In Beijing"
+    difference: "Dozens of restaurants serve the dish, and perhaps the best known are Quanjude and Bianyifang."
+    source: s02-beijing-gov-quanjude
+    locator: "There are literally dozens of restaurants that serve this famous dish, but perhaps the best known are Quanjude and Bianyifang."
+  - key: ctx-duck-heritage-listing
+    kind: present_day
+    context_kind: documented_reception
+    country: China
+    sequence: 2
+    label: "A listed heritage craft"
+    difference: "Quanjude's hanging-oven roasting technique has been passed down for more than 150 years and was listed as a national intangible cultural heritage in 2008."
+    source: s02-beijing-gov-quanjude
+    locator: "Quanjude, founded in 1864, is a time-honored catering brand for Beijing roast ducks. Traditional cuisine skills have been inherited at Quanjude, where pretreated ducks are hung with a hook onto the ceiling of an oven and roasted over burning non-smoky hardwood.\n\nIndeed, this unique cooking technique has been passed down for more than 150 years, and was listed as a national intangible cultural heritage in 2008."
+  - key: ctx-duck-bianyifang-gas
+    kind: present_day
+    context_kind: adoption
+    country: China
+    region: Beijing
+    sequence: 3
+    label: "Bianyifang today"
+    difference: "A restaurant opened in 1885 under the revived Bianyifang name; the brand lives on with many branches, though its birds are now roasted in gas ovens."
+    source: s03-national-geographic-peking-duck
+    locator: "one that opened in 1885 under the revived Bianyifang name — a brand that lives on today, with many branches, although the birds are now roasted in gas ovens."
+  - key: study-duck-roast-temperature
+    kind: study
+    study_kind: before_after_preservation
+    sequence: 1
+    label: "Sixty minutes in the oven"
+    sensory_text: "A study measured how hot the duck got on the surface and at the centre over a sixty-minute roast."
+    study_payload:
+      before:
+        label: "Before roasting"
+        text: "The surface of the duck is at 23.9 °C and the centre at 20.6 °C."
+      after:
+        label: "After 60 minutes"
+        text: "The surface has reached 174.4 °C and the centre 99.3 °C."
+    source: s04-mdpi-roast-duck-texture
+    locator: "the surface temperature of Beijing roast duck increased from 23.9 to 174.4 °C, while the center temperature rose from 20.6 to 99.3 °C within 60 min."
