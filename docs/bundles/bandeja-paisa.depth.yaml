@@ -4,7 +4,9 @@
 # and touches no other section. Every note carries ONE source and the exact
 # passage it comes from, quoted verbatim in the source's own language from
 # docs/research-pilot-phase5/bandeja-paisa-captures/. Five of the six
-# sources are in Spanish; the prose is English, the locators are Spanish.
+# sources are in Spanish, so their locators are quoted in Spanish; the one
+# English source's locator is quoted in English. The prose is English
+# throughout.
 #
 # Comparisons that render: component_dish (the arepa against the patacón or
 # fried ripe plantain), regional_style (the Antioquian plate against the
@@ -97,7 +99,7 @@ practice_notes:
     dimension: regional_style
     sequence: 1
     label: "The Antioquian plate"
-    what_changes: "One city guide lists the plate -- a list it credits to the UN's food and agriculture agency -- as white rice, minced or ground meat, chicharrón, fried egg, patacón or fried ripe plantain, chorizo antioqueño with lemon, arepa antioqueña, hogao, morcilla or roasted rellena, and avocado."
+    what_changes: "One city guide lists the plate -- a list it credits to the UN's food and agriculture agency -- as white rice, powdered or ground meat, chicharrón, fried egg, patacón or fried ripe plantain, chorizo antioqueño with lemon, arepa antioqueña, hogao, morcilla or roasted rellena, and avocado."
     source: s05-medellin-travel-anatomia
     locator: "Arroz blanco, carne en polvo o molida, chicharrón, huevo frito, patacón o plátano maduro frito, chorizo antioqueño con limón, arepa antioqueña, hogao (salsa o condimento a base de tomates), morcilla o rellena asada y aguacate."
   - key: p-valle-del-cauca-tray

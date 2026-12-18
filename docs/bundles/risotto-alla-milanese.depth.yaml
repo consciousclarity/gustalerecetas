@@ -91,9 +91,9 @@ practice_notes:
     dimension: modern_adaptation
     sequence: 1
     label: "The onion of today's recipe"
-    what_changes: "One account notes the absence of the onion from the nineteenth-century recipe; the sweet note of onion has since become part of the contemporary preparation, and a cook may add it."
+    what_changes: "One account notes the absence of the onion from Luraschi's 1829 recipe; the sweet note of onion has since become part of the contemporary preparation, and a cook may add it."
     source: s01-lacucinaitaliana-santambrogio
-    locator: "Invece, è possibile aggiungere la nota dolce della cipolla, assente nella ricetta ottocentesca, ma diventata parte della preparazione contemporanea."
+    locator: "È il 1829 quando viene pubblicato il _Nuovo cuoco milanese economico_, manuale scritto da Giovanni Felice Luraschi. … Invece, è possibile aggiungere la nota dolce della cipolla, assente nella ricetta ottocentesca, ma diventata parte della preparazione contemporanea."
   - key: p-large-pan
     kind: preparation
     dimension: vessel
@@ -142,7 +142,7 @@ practice_notes:
     kind: question
     sequence: 2
     label: "Did the old recipe use wine?"
-    question_text: "Did the nineteenth-century recipe have wine?"
+    question_text: "Did Luraschi's 1829 recipe have wine?"
     answer_text: "It had no wine, and used beef marrow to prepare the rice."
     source: s01-lacucinaitaliana-santambrogio
     locator: "Ciò che possiamo notare nella ricetta ottocentesca è l’assenza del vino e della cipolla e, invece, la presenza del midollo di bue, con cui veniva preparato il riso."

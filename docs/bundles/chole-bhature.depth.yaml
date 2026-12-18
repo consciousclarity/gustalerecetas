@@ -27,7 +27,7 @@ sources:
     url: "https://www.livemint.com/Leisure/wW4WepVAzF6oeFGwi5VIML/The-bean-that-rules-Amritsar.html"
     year: 2017
     language: en
-    citation_text: "The bean that rules Amritsar. LiveMint (Mint Lounge) (2017)."
+    citation_text: "The bean that rules Amritsar. LiveMint (Mint Lounge), 22 April 2017."
     source_class: S5
   - key: s02-punjab-tourism-food-guide
     id: 4dcb5f6b-e6cf-53f8-9a15-b5627cd942f8
@@ -44,7 +44,7 @@ sources:
     url: "https://www.bbc.co.uk/news/world-asia-india-36659401"
     year: 2016
     language: en
-    citation_text: "The Indian street food bringing theatre to your plate. BBC News (2016)."
+    citation_text: "The Indian street food bringing theatre to your plate. BBC News, 2 July 2016."
     source_class: S5
   - key: s04-timesofindia-delhi-history
     id: 790bcc5b-6b52-59ab-8390-010918dd7ca1
@@ -92,8 +92,8 @@ practice_notes:
     kind: preparation
     dimension: regional_style
     sequence: 1
-    label: "A Delhi packet of chhole"
-    what_changes: "The chhole come packed to the brim beside fluffy bhature, topped with pickled carrots, green chillies, diced onions, slivers of ginger and a hint of amla."
+    label: "A packet of chhole"
+    what_changes: "The chhole come packed to the brim, topped with pickled carrots, green chillies, diced onions, slivers of ginger and a hint of amla."
     source: s04-timesofindia-delhi-history
     locator: "bhature still fluffy and fresh, chhole packed to the brim, topped with pickled carrots, green chillies, diced onions, slivers of ginger and a hint of amla."
   - key: p-modern-twists
@@ -117,7 +117,7 @@ practice_notes:
     kind: sensory
     sequence: 1
     label: "What the chickpeas feel like"
-    sensory_text: "Simmered slowly and gently, the chickpeas turn velvety and creamy."
+    sensory_text: "One home cook simmers her chana slowly and gently, and the chickpeas take on a velvety, creamy consistency."
     source: s01-livemint-amritsar-bean
     locator: "Simmered slowly and gently, the chickpeas take on a velvety, creamy consistency."
 
@@ -148,7 +148,7 @@ practice_notes:
     sequence: 1
     label: "Which chana for bhatura?"
     question_text: "Which chana goes with a bhatura, and which with a kulcha?"
-    answer_text: "The fried bhaturas are paired with tadkewale chane, and the baked kulchas with saade chane."
+    answer_text: "Plain or saade chane are eaten with kulchas, and fried bhaturas work better with tadkewale chane."
     source: s01-livemint-amritsar-bean
     locator: "Plain or saade chane are eaten with kulchas. … Fried bhaturas work better with tadkewale chane, while kulchas, which are baked, pair well with the saade chane."
   - key: q-chana-spices
@@ -182,8 +182,8 @@ practice_notes:
     country: India
     region: "Amritsar, Punjab"
     sequence: 1
-    label: "Amritsar's legendary eatery"
-    difference: "Kesar Da Dhaba, a legendary Amritsar eatery, is the go-to place for an authentic taste of this Punjabi classic."
+    label: "A legendary Amritsar eatery"
+    difference: "One travel guide names Kesar Da Dhaba as a legendary eatery and the go-to place for an authentic taste of this Punjabi classic."
     source: s02-punjab-tourism-food-guide
     locator: "Kesar Da Dhaba, a legendary eatery is the go-to place for an authentic taste of this Punjabi classic."
   - key: ctx-delhi-before-partition

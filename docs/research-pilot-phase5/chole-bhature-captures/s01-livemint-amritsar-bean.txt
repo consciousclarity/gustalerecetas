@@ -1,5 +1,5 @@
 CAPTURE -- The bean that rules Amritsar
-Publisher: LiveMint (Mint Lounge), July 2017
+Publisher: LiveMint (Mint Lounge), 22 April 2017
 Retrieved: 18 December 2026
 
 NOTE: The feature's own text, in English, as one continuous run from its opening to its account of the old eateries; the page's navigation, the image credits and their photo lines, the author block and the stock-market sidebar removed; inline markdown links reduced to their anchor text; body text otherwise unchanged.
