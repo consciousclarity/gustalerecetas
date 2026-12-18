@@ -68,141 +68,59 @@ if [ -z "$REPO" ] || [ "$REPO" = "$REPO.git" ]; then
   exit 1
 fi
 
-# The live-data surface.
+# THE LIVE SURFACE AND THE MATCHER LIVE IN ONE SHARED FILE.
 #
-# db/migrations/** is the schema and data migration chain — applying one
-# of these changes the live database.
+# `scripts/lib/live_gated_paths.sh` holds the list of gated paths and
+# the matcher, because the MERGE-GROUP gate
+# (`scripts/check-live-approval-merge-group.sh`) has to read the SAME
+# list. Two copies would drift, and drift in a safety gate fails OPEN.
 #
-# scripts/apply-migration-live.sh and scripts/dryrun-migration.sh are the
-# GATE itself. Changing them changes what "safe" means, so a change to
-# them is a change to live's safety envelope and needs the same go.
+# Sourcing it here does not change this script's behaviour: the list
+# and the matcher are byte-identical to the ones that were here, plus
+# three entries added for the merge-queue gate (see the library for
+# why each of them is part of the gate).
 #
-# The marker script decides which database is disposable. Changing it
-# could un-mark production.
+# THE LIST AND THE MATCHER
+# ------------------------
 #
-# scripts/gus-*ledger*.sql write to the LIVE ledger -- the receipt table
-# that records which migrations have been applied to the production
-# database. A PR that adds or edits one of these writes to live the
-# moment it is merged and the script is run, exactly as a migration does,
-# so it needs the same go.
+# The live-data surface:
 #
-# THE GAP THIS CLOSES
-# --------------------
-# The gate covered db/migrations/** and the apply scripts. It did NOT
-# cover the ledger scripts, so PR #320 (the 0039 ledger row) and PR #321
-# (the 0015-0051 backfill) both wrote to the live ledger and passed the
-# gate without the owner's label. The gate's own docstring said "a PR
-# that touches the live database's schema or its data may not be merged
-# until Alejandro has explicitly approved" -- and the ledger IS live
-# data. The path list was narrower than the rule it was implementing.
+#   * db/migrations/** is the schema and data migration chain.
+#   * scripts/apply-migration-live.sh, scripts/dryrun-migration.sh,
+#     scripts/mark_disposable_db.sql and scripts/gus-*ledger*.sql are
+#     the apply path and the live receipt ledger.
+#   * scripts/live-declared-changes.txt and
+#     scripts/lib/live_declared_changes.py decide WHAT may be applied.
+#   * scripts/gustale-import, scripts/lib/bundle_db.py and
+#     scripts/lib/db_guard.py are the live bundle writer, its
+#     connection, and the guard that stands in front of them.
+#   * scripts/check-live-approval.sh, the merge-group gate, its
+#     workflow, and the shared list itself: the gate has to be able to
+#     gate itself, or it is not a gate.
 #
-# The ledger scripts are the SANCTIONED way to write a receipt (Rule 1a
-# forbids a migration from writing its own row), so they must be gated.
+# The matcher:
 #
-# The declaration file and the rule module are gated for the same
-# reason as the apply script itself: they decide WHAT MAY BE APPLIED TO
-# LIVE. The apply script was gated, but the two files that tell it what
-# to allow were not -- so a PR could add a declaration line, or soften
-# the rule module, and the gate would wave it through. That was the
-# same class of gap the ledger scripts were.
-GATED_PATHS=(
-  "db/migrations"
-  "scripts/apply-migration-live.sh"
-  "scripts/dryrun-migration.sh"
-  "scripts/mark_disposable_db.sql"
-  "scripts/gus-*ledger*.sql"
-  # The declaration file says WHAT the gate permits: one line per
-  # migration, per table, per expected delta, bound to the migration
-  # file's sha256. Adding a line to it licenses a change to live that
-  # the gate would otherwise refuse, so it is part of the gate.
-  "scripts/live-declared-changes.txt"
-  # The rule module IS the gate's logic: it decides what counts as
-  # transaction control, what a delta is, and what fails. Weakening it
-  # widens live's safety envelope exactly as weakening the shell does.
-  "scripts/lib/live_declared_changes.py"
-  # ── the live-WRITING code, and the guard that stands in front of it ──
-  #
-  # THE SAME CLASS OF GAP, THREE MORE TIMES.
-  #
-  # The gate's rule is that a PR which touches the live surface needs
-  # the owner's `approved-live` label. The "live surface" was defined
-  # as the MIGRATION chain and the scripts that apply it. But a bundle
-  # apply does not go through the migration chain at all -- it goes
-  # through `scripts/gustale-import`, which writes to the live depth
-  # tables directly. And the code that decides whether that write is
-  # allowed at all is `scripts/lib/db_guard.py`.
-  #
-  # So the gate had a hole shaped exactly like the three gaps it had
-  # already been patched for:
-  #
-  #   * `scripts/gustale-import` -- the live bundle IMPORTER. A PR
-  #     could change what it writes, how it computes its diff, or
-  #     whether it commits, and the gate would wave it through.
-  #   * `scripts/lib/bundle_db.py` -- the connection the importer
-  #     writes through. A PR could point it at a different database, or
-  #     make it COMMIT what the importer believes is a rollback.
-  #   * `scripts/lib/db_guard.py` -- the guard that decides whether ANY
-  #     script may touch live, and which ones may WRITE. It is the
-  #     safety envelope itself: a PR could add a script to
-  #     `ALLOWED_LIVE_WRITERS` and that script would then be able to
-  #     write to live without the owner ever approving it.
-  #   * `scripts/check-live-approval.sh` -- the gate ITSELF. A PR
-  #     could delete a path from `GATED_PATHS`, or weaken the label
-  #     check, and the gate would wave THAT through. The gate has to
-  #     be able to gate itself, or it is not a gate.
-  #
-  # The general rule these four share: **a file that decides whether
-  # or how live may be written is part of the gate**, whether it is a
-  # migration, an importer, a connection, a guard, or the gate.
-  "scripts/gustale-import"
-  "scripts/lib/bundle_db.py"
-  "scripts/lib/db_guard.py"
-  "scripts/check-live-approval.sh"
-)
-
-# Does the changed file fall inside the gated path $1?
-#
-# A path with no glob metacharacter is matched exactly, and as a
-# directory prefix -- the behaviour db/migrations/** relies on.
-#
-# A path WITH a glob is matched as a glob against the changed file name.
-#
-# THE GLOB IS NEVER EXPANDED AGAINST THE FILESYSTEM
-# --------------------------------------------------
-# An earlier version of this function expanded the glob with
-# `git ls-tree` and then matched the expanded file list. That is wrong
-# in a way that fails OPEN: the expansion resolves against the tree at
-# $HEAD_SHA, and a file the PR is ADDING is not always in it, so the
-# expansion can come back empty and the pattern -- the only thing that
-# would have matched -- is lost.
-#
-# The same trap exists if the pattern is ever passed through an
-# unquoted `$(...)`: the shell pathname-expands it against the LOCAL
-# working tree, silently replacing the pattern with whatever happens to
-# be on disk. The gate would then match only files that already exist
-# locally, and a PR that adds a NEW gated file would sail through.
+#   * A path with no glob metacharacter is matched exactly, and as a
+#     directory prefix -- the behaviour db/migrations/** relies on.
+#   * A path WITH a glob is matched as a glob against the changed file
+#     name.
+#   * THE GLOB IS NEVER EXPANDED AGAINST THE FILESYSTEM. An earlier
+#     version expanded it with `git ls-tree` and matched the expanded
+#     list, which fails OPEN: the expansion resolves against the tree
+#     at $HEAD_SHA, and a file the PR is ADDING is not always in it,
+#     so the expansion can come back empty and the pattern -- the only
+#     thing that would have matched -- is lost. The same trap exists
+#     if the pattern is ever passed through an unquoted `$(...)`: the
+#     shell pathname-expands it against the LOCAL working tree, and a
+#     PR that adds a NEW gated file would sail through.
 #
 # So the pattern is matched directly, as a pattern, against the name of
 # the file the PR changed. No expansion, no filesystem, no tree lookup.
 # A file that does not exist yet is still matched, because the pattern
 # is what is being tested -- not the file.
-gated_match() {
-  local f="$1" p="$2"
-  case "$p" in
-    *\*?*|*\[*)
-      case "$f" in
-        $p) return 0 ;;
-      esac
-      return 1
-      ;;
-    *)
-      case "$f" in
-        "$p"|"$p"/*) return 0 ;;
-      esac
-      return 1
-      ;;
-  esac
-}
+
+# shellcheck source=scripts/lib/live_gated_paths.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/live_gated_paths.sh"
 
 echo "::group::the live-approval gate"
 
@@ -276,18 +194,67 @@ fi
 
 # The diff itself must SUCCEED. `|| true` here would turn a failed
 # diff into an empty one, and an empty one into a pass.
-if ! CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA_RESOLVED"); then
+# THE DIFF MUST SEE THE FILE THAT LEFT, NOT ONLY THE FILE THAT ARRIVED.
+#
+# `--no-renames` is load-bearing. `git diff --name-only` has RENAME
+# DETECTION ON by default, so moving a file prints only its
+# DESTINATION:
+#
+#     $ git diff --name-only HEAD~1 HEAD      # a migration moved out
+#     docs/moved.sql
+#
+# and `docs/moved.sql` is not a gated path -- so moving a migration OUT
+# of db/migrations/ would produce an empty gated set and the gate would
+# pass. The migration that left the gated tree is exactly the change
+# that needs the owner's go, and it is invisible without this flag.
+#
+# `--no-ext-diff` and `--no-textconv` stop the diff from running any
+# external driver or text conversion, which a `.gitattributes` in the
+# tree could otherwise arrange. This gate reads the tree; it must not
+# execute anything the tree says to execute.
+#
+# `-z` MAKES THE OUTPUT NUL-DELIMITED, AND THAT IS LOAD-BEARING.
+#
+# A git filename may contain a NEWLINE. `git diff --name-only` shows
+# such a path QUOTED:
+#
+#     "scripts/gus-a\nxledger.sql"
+#
+# and that quoted form does NOT match the glob `scripts/gus-*ledger*.sql`
+# -- the leading quote and the literal backslash-n are part of the
+# string. So a genuinely gated file would be treated as NOT gated, and
+# the gate would wave a change to the live ledger's scripts through.
+#
+# `-z` emits the RAW bytes, NUL between records, with no quoting at
+# all. A path with a newline in it then arrives intact and the glob
+# matches it as it should.
+#
+# THE CHANGED FILES GO TO A FILE, NOT INTO A VARIABLE.
+#
+# `git diff --name-only -z` writes NUL-delimited records, and a bash
+# variable CANNOT HOLD A NUL BYTE: `$(...)` strips them, leaving the
+# records concatenated with no separator at all. So the output goes
+# straight to a file, and the file is read with `read -d ''`.
+#
+# A FILE PATH IS ALSO SAFER THAN A VARIABLE WITH A NEWLINE IN IT: a
+# path containing a newline cannot be smuggled into a command line.
+GATE_TMP="$(mktemp -d)"
+CHANGED_FILE="$GATE_TMP/changed"
+GATED_FILE="$GATE_TMP/gated"
+if ! git diff --name-only -z --no-renames --no-ext-diff --no-textconv "$BASE_SHA" "$HEAD_SHA_RESOLVED" > "$CHANGED_FILE"; then
   echo "::error::the diff between the base and the head failed."
   echo "::error::The gate fails closed: it will not guess what a pull request touches."
   echo "::endgroup::"
   echo "LIVE_APPROVAL_GATE=diff_failed"
   exit 1
 fi
-if [ -z "$CHANGED" ]; then
+if [ ! -s "$CHANGED_FILE" ]; then
   echo "(the diff came back empty — treating as NO change)"
-  CHANGED=""
 else
-  printf '%s\n' "$CHANGED" | sed 's/^/    /'
+  # FOR DISPLAY ONLY. The display form is newline-delimited, so a path
+  # containing a newline prints across two lines -- which is why the
+  # matching below never reads the display form.
+  tr '\0' '\n' < "$CHANGED_FILE" | sed 's/^/    /'
 fi
 
 # Does any changed file fall inside a gated path?
@@ -295,21 +262,11 @@ fi
 # The patterns are the expanded form of GATED_PATHS: a literal path is
 # matched exactly (and as a directory prefix), while a glob is matched
 # as a glob against the changed file name.
+gated_files_from "$CHANGED_FILE" "$GATED_FILE"
 TOUCHES_LIVE=0
-TOUCHED=""
-while IFS= read -r f; do
-  [ -z "$f" ] && continue
-  for p in "${GATED_PATHS[@]}"; do
-    if gated_match "$f" "$p"; then
-      TOUCHES_LIVE=1
-      TOUCHED="$TOUCHED$f
-"
-      break
-    fi
-  done
-done <<EOF
-$CHANGED
-EOF
+if [ -s "$GATED_FILE" ]; then
+  TOUCHES_LIVE=1
+fi
 
 if [ "$TOUCHES_LIVE" -eq 0 ]; then
   echo "--- the PR does not touch the live surface — the gate passes."
@@ -319,7 +276,7 @@ if [ "$TOUCHES_LIVE" -eq 0 ]; then
 fi
 
 echo "--- the PR TOUCHES the live surface:"
-printf '%s' "$TOUCHED" | sed 's/^/    /'
+gated_files_for_display "$GATED_FILE" | sed 's/^/    /'
 
 # Now the label. The timeline gives both the label's presence and WHO
 # applied it, which a plain label list cannot.
@@ -340,7 +297,15 @@ printf '%s' "$TOUCHED" | sed 's/^/    /'
 # it. TMPDIR is honoured, so on an account with a scratch directory the
 # file never touches /tmp at all.
 ERR_FILE=$(mktemp "${TMPDIR:-/tmp}/live-approval-err.XXXXXX")
-cleanup() { rm -f "$ERR_FILE"; }
+# ONE TRAP, FOR BOTH TEMPORARIES.
+#
+# A second `trap ... EXIT` REPLACES the first one -- it does not add to
+# it. So the trap that removes the changed-file directory has to be the
+# same trap that removes the error file, or one of them leaks.
+cleanup() {
+  rm -f "$ERR_FILE"
+  rm -rf "$GATE_TMP"
+}
 trap cleanup EXIT
 
 LABELS_JSON=$(gh api "repos/$REPO/issues/$PR/timeline" \

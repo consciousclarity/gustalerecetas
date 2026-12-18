@@ -481,6 +481,37 @@ jobs:
       - name: The live-approval gate fails closed
         run: bash scripts/test-live-approval-gate.sh
 
+      # THE MERGE-GROUP GATE'S OWN TESTS.
+      #
+      # The merge group is the queue that decides what lands on main,
+      # and the merge-group gate is what stops a migration from riding
+      # into main through the queue without the owner's approval.
+      #
+      # These run here for the same reason the gate's own tests do
+      # above: this proves the COPY IN THIS PULL REQUEST is sound. A
+      # pull request that rewrites the merge-group gate to wave itself
+      # through has to keep these passing, and this job cannot be
+      # skipped.
+      - name: The merge-group live-approval gate fails closed
+        run: bash scripts/test-live-approval-merge-group-gate.sh
+
+      # THE GATE'S STRUCTURE.
+      #
+      # This asserts the WORKFLOW's shape -- which trigger fires, what
+      # is checked out, what the concurrency group is, and that the
+      # gate can gate itself.
+      #
+      # It used to run ONLY inside the live-approval workflow, on
+      # `pull_request_target`. That is a hole of its own: the merge
+      # queue's path was added to that workflow, and nothing ran this
+      # test against the merge-queue path. A gate that is only
+      # structurally checked on one of its two paths is a gate whose
+      # other path can rot unnoticed.
+      #
+      # It needs PyYAML, which the runner's system python has.
+      - name: The live-approval gate runs from the base branch, on both paths
+        run: bash scripts/test-base-branch-approval-gate.sh
+
       # THE REBUILD SCRIPT'S OWN COPY.
       #
       # It extracts `deploy_container` and `prune_build_cache` from
@@ -3078,6 +3109,27 @@ jobs:
             exit 1
           fi
           grep -E 'GUS258_FISH_SAUCE_CATEGORY_PROOFS' /tmp/mgus258.log | tail -1 || true
+
+      # gus-259 -- the Vanguard 100 metadata cleanup.
+      #
+      # Three media alt texts that carried a private address or an
+      # unfilled placeholder, and five ingredient categories (one of them
+      # a published duplicate with no category and no dish). The proofs
+      # are the migration's own: they fail the migration if a row still
+      # carries the defect, if a target category does not exist, or if the
+      # rows changed do not match the rows that needed the change.
+      - name: The Vanguard 100 metadata cleanup
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/gus-259-vanguard-metadata-cleanup.sql 2>&1 | tee /tmp/mgus259.log
+          bash scripts/check-ci-markers.sh "the gus-259 proofs" "GUS259_VANGUARD_METADATA_CLEANUP_PROOFS" /tmp/mgus259.log
+          if ! grep -qE 'GUS259_VANGUARD_METADATA_CLEANUP_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus259.log; then
+            echo "::error::the gus-259 proofs did not pass."
+            grep -E 'gus-259|GUS259' /tmp/mgus259.log || true
+            exit 1
+          fi
+          grep -E 'GUS259_VANGUARD_METADATA_CLEANUP_PROOFS' /tmp/mgus259.log | tail -1 || true
 
       - name: Assert the atlas backfill per dish
         run: |
