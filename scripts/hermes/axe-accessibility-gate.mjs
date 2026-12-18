@@ -104,21 +104,40 @@ const PATHS = [
   {
     path: "/dishes/bouillabaisse",
     slug: "dish-journey",
-    waitFor: "[data-journey-rail][data-hydrated]",
+    /*
+     * THE JOURNEY MAP, HYDRATED.
+     *
+     * WP-V3 Step 4 replaced the old `DishJourneyIsland` -- which drew
+     * the journey as MAP CARDS -- with the History section and a
+     * MapLibre island beside it. So the wait is now the MAP's own
+     * readiness mark, and it is the same mark the screenshot script
+     * waits for: `.dp-jmap__canvas.is-ready`.
+     *
+     * The map is `client:visible`, so it hydrates when it scrolls
+     * INTO VIEW -- and a dish page puts the History section well down
+     * the page. So the gate scrolls it into view before it waits, or
+     * the wait times out on a map that was never asked to load.
+     */
+    waitFor: ".dp-jmap__canvas.is-ready",
+    scrollTo: ".dp-jmap__frame",
   },
   {
     path: "/dishes/moussaka-greek",
     slug: "dish-journey-gap",
     /*
-     * THE ZERO-CHAPTER DISH HAS NO RAIL.
+     * THE ZERO-CHAPTER DISH HAS NO MAP.
      *
-     * A dish with no verified chronology renders the GAP state, not
-     * the cards -- so there is no rail to hydrate. What it has is the
-     * gap wording, and THAT is what has to be on the page before the
-     * scan: an island that has not taken over renders the server's
-     * shell, and a scan of the shell proves nothing.
+     * A dish with no verified chronology has no chapters, so it has no
+     * map to hydrate -- the section shows the GAP state instead. What
+     * it has is the gap wording, and THAT is what has to be on the
+     * page before the scan: a scan of the shell proves nothing.
+     *
+     * The class is the new one: `.dp-history__empty` is the History
+     * section's own empty state, and it is SERVER-RENDERED -- so it is
+     * on the page before any island runs, which is the point of
+     * waiting for it.
      */
-    waitFor: ".dj__state--gap",
+    waitFor: ".dp-history__empty",
   },
   // The place page server-renders its dish list, so its markup is real
   // HTML now and worth gating.
@@ -532,6 +551,25 @@ async function main() {
         // If it never appears, that is a FAILURE -- the page is broken
         // and the gate must say so rather than report a clean scan of
         // an empty document.
+        if (target.scrollTo) {
+          /*
+           * BRING IT INTO VIEW FIRST.
+           *
+           * A `client:visible` island hydrates when it scrolls INTO
+           * VIEW -- so a page whose island sits below the fold needs
+           * the scroll before the wait, or the wait times out on
+           * something that was never asked to load.
+           */
+          try {
+            await page.locator(target.scrollTo).first().scrollIntoViewIfNeeded({
+              timeout: 10000,
+            });
+          } catch {
+            // The element is not there -- the waitFor below will say
+            // what was missing, which is the useful message.
+          }
+        }
+
         if (target.waitFor) {
           try {
             await page.waitForSelector(target.waitFor, { timeout: 20000 });

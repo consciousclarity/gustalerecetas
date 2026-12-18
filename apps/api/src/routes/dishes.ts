@@ -8,6 +8,7 @@ import {
   dishes,
   dishIngredients,
   dishJourneyBeats,
+  dishJourneyGaps,
   dishJourneyMovements,
   dishLineages,
   dishNames,
@@ -2073,6 +2074,37 @@ export function registerDishRoutes(app: FastifyInstance): void {
           )
       : [];
 
+    // ── The gap line ───────────────────────────────────────────────────
+    //
+    // §4.6 asks the History section for a "What the records don't show
+    // yet" box, and the box has three parts: the gap itself, "Searched:
+    // ‹where› (‹when›)." and "Add a source →".
+    //
+    // `dish_journey_gaps` holds exactly that -- `gap`, `lookedWhere`,
+    // `lookedWhen`, `contributionUrl` -- and NOTHING read it. So the
+    // table existed and the page could not show the line.
+    //
+    // ONLY THE OPEN AND CONTRIBUTED GAPS ARE RETURNED. A CLOSED GAP IS
+    // A GAP THAT WAS FILLED, and showing a filled gap as a hole in the
+    // record would be wrong.
+    const gapRows = await db
+      .select({
+        gap: dishJourneyGaps.gap,
+        lookedWhere: dishJourneyGaps.lookedWhere,
+        lookedWhen: dishJourneyGaps.lookedWhen,
+        contributionUrl: dishJourneyGaps.contributionUrl,
+        status: dishJourneyGaps.status,
+      })
+      .from(dishJourneyGaps)
+      .where(
+        and(
+          eq(dishJourneyGaps.dishId, dishId),
+          inArray(dishJourneyGaps.status, ["open", "contributed"]),
+        ),
+      )
+      .orderBy(asc(dishJourneyGaps.createdAt))
+      .limit(1);
+
     return {
       slug,
       // A dish with no chapters is a RESEARCH GAP, not a fetch failure.
@@ -2088,6 +2120,19 @@ export function registerDishRoutes(app: FastifyInstance): void {
       // "N chapters are still being researched" rather than implying
       // the dish had no history at all.
       withheld: withheldCount,
+      // The gap line, when there is one to show.
+      //
+      // `lookedWhen` is a DATE, and the page prints it as the year it
+      // falls in -- the site says when the search happened, and a year
+      // is the precision a reader can act on.
+      gap: gapRows[0]
+        ? {
+            gap: gapRows[0].gap,
+            lookedWhere: gapRows[0].lookedWhere,
+            lookedWhen: gapRows[0].lookedWhen,
+            contributionUrl: gapRows[0].contributionUrl,
+          }
+        : null,
       beats: beatRows.map((b) => ({
         id: b.id,
         sequence: b.sequence,

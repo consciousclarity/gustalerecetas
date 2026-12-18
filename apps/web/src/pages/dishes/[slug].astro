@@ -13,17 +13,19 @@ import { DishNearby } from "../../components/DishNearby";
 import DishPractice from "../../components/DishPractice";
 import { DishSectionNav } from "../../components/DishSectionNav";
 import { DishCulture } from "../../components/dish/DishCulture";
+import DishHistorySection from "../../components/dish/DishHistory";
 import { DishMadeOf } from "../../components/dish/DishMadeOf";
 import DishMapFrame from "../../components/dish/DishMap";
 import DishWhere from "../../components/dish/DishWhere";
 import HistoricVenues from "../../components/dish/HistoricVenues";
+import JourneyMap from "../../components/dish/JourneyMap";
 import Section from "../../components/dish/Section.astro";
 import SectionShell from "../../components/dish/SectionShell";
 import { EditDishButton } from "../../components/EditDishButton";
 import RecipeHub from "../../components/RecipeHub.astro";
 import { RelatedDishes } from "../../components/RelatedDishes";
 import Layout from "../../layouts/Layout.astro";
-import type { DishJourneyLineage } from "../../lib/api";
+import type { DishJourneyLineage, DishJourneyResponse } from "../../lib/api";
 import {
   type AtlasResponse,
   getDishAtlas,
@@ -38,6 +40,7 @@ import type { DishDepthResponse } from "../../lib/dishDepth";
 import { ownLanguageName } from "../../lib/dishFacts";
 import { buildSectionLinks, DISH_SECTION_IDS } from "../../lib/dishSections";
 import {
+  DISH_HISTORY_STRINGS,
   DISH_SECTION_KICKERS,
   DISH_SECTION_LEDES,
   DISH_WHERE_STRINGS,
@@ -318,6 +321,22 @@ let journeyLineages: DishJourneyLineage[] = [];
 let journeyMovements: JourneyMovement[] = [];
 
 /**
+ * THE GAP LINE.
+ *
+ * §4.6: "What the records don't show yet" -- the gap, "Searched:
+ * ‹where› (‹when›).", "Add a source →".
+ *
+ * It comes from the journey response, which carries the dish's open
+ * gap rows: what the records do not show, where the search was done,
+ * and when.
+ *
+ * It is NULL when the dish has no open gap -- and the box is then
+ * absent, not empty. A gap box over nothing would promise a hole that
+ * is not there.
+ */
+let journeyGap: DishJourneyResponse["gap"] = null;
+
+/**
  * THE BEATS THE READER MAY SEE.
  *
  * The same rule the API applies, applied on the web side so the mock
@@ -470,6 +489,7 @@ if (isGeo) {
     if (journey.status === "fulfilled") {
       journeyBeats = journey.value?.beats ?? [];
       journeyLineages = journey.value?.lineages ?? [];
+      journeyGap = journey.value?.gap ?? null;
       journeyMovements = journey.value?.movements ?? [];
       visibleJourneyBeats = visibleBeats(journeyBeats);
       journeyWithheld = journey.value?.withheld ?? 0;
@@ -708,6 +728,120 @@ const findItQuestionList: string[] = [
   ...findItQuestions,
   ...practiceQuestions.filter((q) => !findItQuestions.includes(q)),
 ];
+
+/*
+   THE HISTORY SECTION'S DATA (DISH-PAGE.md §4.6).
+
+   THE CHAPTERS THE READER SEES.
+
+   `visibleJourneyBeats` is already filtered by the page -- a beat with
+   no source, or a Wikipedia-only beat with no locator, is withheld,
+   because a claim nobody can check does not go on a public page. So
+   the section is built from the FILTERED list and never filters
+   again.
+
+   THE SOURCE NUMBERS.
+
+   §4.6: "evidence label + `[n]` source, locator".
+
+   The `[n]` is the site's mono source reference. The Sources SECTION
+   does not number its list yet -- that is §4.11's work, in a later
+   step -- so the number a chapter shows is the number of the source
+   within the JOURNEY's own list: the sources the chapters cite, in the
+   order the chapters cite them.
+
+   That is a real number and it is stable: a reader who sees "[3]"
+   under one chapter and "[3]" under another knows it is the same
+   document. It is NOT the same number the Sources section will use
+   when §4.11 lands, and the reference does not LINK to a
+   `#source-3` anchor that does not exist -- a link to a missing anchor
+   is a dead end for the reader and for the keyboard, and the site's
+   own rule is that every link must reach real content.
+
+   So the number is shown, and the title and the locator sit beside it,
+   so the reader can identify the document without a link.
+*/
+const historyBeats = beatsForTheReader(visibleJourneyBeats);
+
+const historySourceNumbers: Record<string, number> = {};
+for (const beat of historyBeats) {
+  const id = beat.source?.id;
+  if (id && !(id in historySourceNumbers)) {
+    historySourceNumbers[id] = Object.keys(historySourceNumbers).length + 1;
+  }
+}
+
+/*
+   THE MAP'S POINTS AND LINES.
+
+   §4.6: "Lines only for recorded movements."
+
+   A point exists only for a chapter that HAS a position -- a chapter
+   with no coordinates cannot be put on a map, and inventing one for it
+   would be a claim about where the record is.
+
+   And a line exists only where a movement row exists, which it does
+   only when a historical record supports it. Chapter order and map
+   proximity never produce one.
+*/
+const journeyMapPoints = historyBeats
+  .filter(
+    (beat) => typeof beat.lat === "number" && typeof beat.lng === "number",
+  )
+  .map((beat, index) => ({
+    id: beat.id,
+    number: index + 1,
+    placeName: beat.placeName,
+    lat: beat.lat,
+    lng: beat.lng,
+  }));
+
+const journeyMapLines = journeyMovements
+  .filter((movement) => {
+    const from = journeyMapPoints.find((p) => p.id === movement.fromBeatId);
+    const to = journeyMapPoints.find((p) => p.id === movement.toBeatId);
+    return Boolean(from && to);
+  })
+  .map((movement) => ({
+    id: movement.id,
+    fromId: movement.fromBeatId,
+    toId: movement.toBeatId,
+  }));
+
+/*
+   THE PHONE'S SUMMARY LINE.
+
+   §4.6: "the first 3 chapters, then 'Chapters 04–‹n›: ‹first place,
+   year› to ‹last place, year› →'".
+
+   The line names the FIRST of the remaining chapters and the LAST
+   one, so the reader knows the shape of what they are not seeing --
+   which is more useful than a bare count.
+*/
+/*
+   THE "ADD A SOURCE" LINK.
+
+   COMPONENTS.md's `EmptyState`: the "Add it →" link goes to
+   "/contribute?dish=<slug>&section=<id>". The query carries the dish
+   and the SECTION, so the reader arrives with the thing they were
+   reading already chosen.
+
+   The contribute page does not read the query YET -- it is a plain
+   page today. So the link goes to the page, which exists and is
+   about contributing, and the query is the CONTRACT the design sets
+   out. A link to a missing PAGE would be a dead end; a link to an
+   existing page with a query it does not yet read is not.
+*/
+const contributeHref = `/contribute?dish=${encodeURIComponent(
+  data?.dish?.slug ?? "",
+)}&section=history`;
+
+const PHONE_CHAPTER_LIMIT = 3;
+const hiddenChapters = historyBeats.length - PHONE_CHAPTER_LIMIT;
+const journeySummary =
+  hiddenChapters > 0
+    ? `Chapters ${String(PHONE_CHAPTER_LIMIT + 1).padStart(2, "0")}–${String(historyBeats.length).padStart(2, "0")}: ${historyBeats[PHONE_CHAPTER_LIMIT]?.placeName ?? ""}, ${historyBeats[PHONE_CHAPTER_LIMIT]?.dateLabel ?? ""} to ${historyBeats[historyBeats.length - 1]?.placeName ?? ""}, ${historyBeats[historyBeats.length - 1]?.dateLabel ?? ""} →`
+    : null;
 
 const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
   .filter((a) => a.entityKind === "place" && a.name)
@@ -1485,15 +1619,77 @@ const servedEnglish =
           */}
           {journeyStatus === "unavailable" ? null : (
             <div class="wrap">
-              <DishJourneyIsland
-                dishName={data.dish.name}
-                beats={beatsForTheReader(visibleJourneyBeats)}
-                movements={journeyMovements}
-                lineages={journeyLineages}
-                status={journeyStatus}
-                withheld={journeyWithheld}
-                client:load
-              />
+              {/*
+                THE HISTORY SECTION -- WP-V3 STEP 4 (DISH-PAGE.md §4.6).
+
+                It replaces the `DishJourneyIsland`, which drew the
+                journey as MAP CARDS in its own island. The section now
+                holds claims in the server HTML, with a picture beside
+                them.
+
+                THE MAP IS A SIBLING, NOT A CHILD.
+
+                The map is a hydrating island (MapLibre cannot be
+                server-rendered) and `DishHistory` is a static React
+                tree. An Astro/React boundary cannot carry an island
+                as a prop -- it fails the page's render with "Objects
+                are not valid as a React child" -- so the map is
+                mounted HERE, by the Astro page, and the section is
+                rendered as its SIBLING. The same boundary Step 2 and
+                Step 3 found.
+
+                AND THE CHAPTERS ARE THE MAP'S SIBLING TOO.
+
+                The map's "Skip the map" link points at the chapter
+                list, and the phone's summary line points at the rest
+                of the chapters. So the two are side by side, in this
+                order in the DOM: the map first, because §4.6 puts it
+                above the chapters at 900-1199 px, and the reading
+                order is the DOM order.
+              */}
+              <div class="dp-history__layout">
+                <JourneyMap
+                  points={journeyMapPoints}
+                  lines={journeyMapLines}
+                  activeId={null}
+                  dishName={data.dish.name}
+                  chaptersId="history-chapters"
+                  fallbackText={DISH_HISTORY_STRINGS.mapFallback}
+                  loadingText={DISH_HISTORY_STRINGS.mapLoading}
+                  credit={{
+                    href: "https://www.openstreetmap.org/copyright",
+                    label: DISH_HISTORY_STRINGS.osmCredit,
+                  }}
+                  emptyText={DISH_HISTORY_STRINGS.mapEmpty}
+                  summaryText={journeySummary}
+                  showMapText={DISH_HISTORY_STRINGS.showJourneyMap}
+                  client:visible
+                />
+
+                <DishHistorySection
+                  dishName={data.dish.name}
+                  beats={historyBeats}
+                  movements={journeyMovements}
+                  nameTrail={depth?.nameTrail ?? []}
+                  stories={depth?.stories ?? []}
+                  heading="History"
+                  headingId={DISH_SECTION_IDS.history}
+                  nameTrailHeading={DISH_HISTORY_STRINGS.nameOverTime}
+                  nameTrailHeadingId={DISH_SECTION_IDS.nameTrail}
+                  storiesHeading={DISH_HISTORY_STRINGS.storiesTold}
+                  storiesHeadingId={DISH_SECTION_IDS.stories}
+                  gapHeading={DISH_HISTORY_STRINGS.gapHeading}
+                  gap={journeyGap?.gap ?? null}
+                  searchedWhere={journeyGap?.lookedWhere ?? null}
+                  searchedWhen={journeyGap?.lookedWhen ?? null}
+                  addSourceHref={contributeHref}
+                  addSourceText={DISH_HISTORY_STRINGS.addSource}
+                  lede={DISH_HISTORY_STRINGS.lede(data.dish.name)}
+                  rule={DISH_HISTORY_STRINGS.rule}
+                  conflictNote={DISH_HISTORY_STRINGS.conflictingStories}
+                  sourceNumbers={historySourceNumbers}
+                />
+              </div>
             </div>
           )}
 
