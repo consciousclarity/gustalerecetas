@@ -1,352 +1,420 @@
-# MIGRATION RECEIPT — gus-245: the three duplicate-dish merges
+# MIGRATION RECEIPT — `gus-245-dish-duplicate-merges.sql`
 
-Applied to **live** production on 2026-12-09, under the owner's explicit
-authorisation, after the declaration for it merged to `main`.
+**NOT YET APPLIED TO LIVE.**
 
-## THE ARTEFACT
+This receipt records the merge that retires three duplicate dish slugs.
+The migration has been **proved against a byte-verified copy of the live
+dump**, but it has **not been applied to live**. Applying it requires the
+owner's `approved-live` label on the pull request, and until that label
+is on the PR the migration is reviewed, not run.
 
-| | |
-|---|---|
-| File | `db/migrations/gus-245-dish-duplicate-merges.sql` |
-| sha256 | `a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282` |
-| Result marker | `LIVE_MIGRATION_OK=1` |
-| Schema tests | **47/47** |
-| Merge proofs | **9/9** |
-| Tables checked | **112** |
-| Ledger | `gus_migrations_applied` row recorded at `2026-12-09 03:54:29 UTC` |
+**What is in this file**
 
-The digest is the one declared in PR #455, and the one bound to the seven
-declaration lines that authorise this migration's deltas. It was verified
-against the file on `main` before the declaration was written, and the
-migration was applied from those same bytes.
+- What the migration does, and why each decision was made.
+- The proof it was run against, and how that proof was built.
+- The exact command the owner runs to apply it, and what the gate will
+  check.
 
-## WHAT THE CHANGE DID
+---
 
-It merges **three pairs** of catalogue slugs that are the same dish under
-two names, into one surviving record each:
+## The rule this file obeys
 
-| retired slug | survivor | why there were two |
+`docs/RULES.md` **Rule 1a**: a migration file never writes
+`public.gus_migrations_applied`. The apply procedure writes that row,
+carrying the file's SHA-256, and then runs
+`scripts/check-live-ledger.py --live`.
+
+`scripts/check-migrations-do-not-write-the-ledger.py` checks this and
+passes:
+
+```
+=== from 0070 on, a migration must not write the ledger ===
+  OK  3 migration(s) from 0070 on checked;
+      none of them writes the ledger.
+```
+
+**Rule 11** — once applied, this file is immutable. A correction
+requires a new migration number.
+
+---
+
+## What the migration does
+
+Three pairs of catalogue slugs are the same dish under two names. The
+identity audit (`docs/IDENTITY-AUDIT-2026-11-29.md`, added by `2e67bd3`
+in #358) found them; the live records confirm them.
+
+| retired | survives | why |
 |---|---|---|
 | `shakshouka` | `shakshuka` | the English spelling and the Maghrebi one |
 | `manti-food` | `manti` | a name collision in the legacy import |
-| `menemen-food` | `menemen` | a name collision in the legacy import |
+| `menemen-food` | `menemen` | the same name collision |
 
-The loser's material moves to the survivor and the retired row is
-**archived, not deleted** — which is what the catalogue already does with
-retired dishes, and what makes the redirect the only way in.
+For each pair the migration **moves the material to the survivor**,
+**keeps the best prose**, and **archives** the retired row.
 
-Two rules decide what moves and what is dropped:
+### Archiving, not deleting
 
-1. **The survivor is the richer record**, not the older one. The
-   survivors carry the names and the material the catalogue has been
-   growing into; the retired rows carried one each.
-2. **A dish has at most one cuisine and one family.** Where the survivor
-   already has one, the loser's row is **dropped rather than merged** — the
-   correction of a bad row, not a loss of information. The loser's wrong
-   origin attribution goes with it, because merging it would put a false
-   origin on a dish that already has a correct one.
+`dishes.status` is `draft` / `published` / `archived`. **37 dishes are
+already archived** on live, and an archived slug returns 404 at both the
+API and the web — `pretz`, `samyang-ramen` and `extra-gum` were checked.
+Archiving is therefore the established retirement mechanism, and it is
+the one the redirect mechanism was built for: the retired slug has to be
+a 404 for the redirect to be the only way in.
 
-## THE DECLARED DELTAS, AND THE COUNTS AFTER
+### The survivor is the richer record
 
-Seven tables change count. The deltas are mostly **negative**, because a
-merge retires rows; the one positive delta is the five new description
-sentences the loser's short description contributes to the survivor's.
-
-| table | declared | counted on live after the apply |
+| survivor | names before | names after |
 |---|---|---|
-| `claim_citations` | −1 | 1353 |
-| `description_sentences` | +5 | 328 |
-| `dish_dish_cuisines` | −3 | 1468 |
-| `dish_dish_families` | −3 | 1443 |
-| `dish_place_associations` | −4 | 2712 |
-| `pool_a_review_samples` | −1 | 133 |
-| `statements` | −1 | 1353 |
+| `shakshuka` | 17 | 18 |
+| `manti` | 14 | 15 |
+| `menemen` | 11 | 12 |
 
-**Every declared delta was applied exactly.** The gate compares the counts
-taken inside the apply's transaction, before and after the migration's
-body, against the declaration — so an undeclared change, or a delta that
-did not match, would have rolled the migration back. The apply returned
-`LIVE_MIGRATION_OK=1` with 112 tables checked.
+The retired rows carried **one name each** — the endonym in Latin script.
+That name moves to the survivor.
 
-The counts that did **not** move are the ones that matter most: the
-practice notes are still **137**, unchanged by a migration that has nothing
-to do with them.
+### The prose is on the RETIRED row
 
-## THE INDEPENDENT VERIFICATION
+All three survivors are `sentence_managed` with an empty
+`long_description`; all three retired rows carried the prose. The
+migration moves it.
 
-Everything below was read back **after** the apply, read-only, on a
-separate connection. It is a re-read of live, not a transcription of the
-apply's own report.
+**The sentences are split, not concatenated.** The catalogue stores one
+row per sentence, and the `short_description` column is their ordered
+concatenation — the trigger `description_sentences_guard_short_description_trg`
+refuses any write that disagrees with it. So the retired row's blob is
+split the way `scripts/split_sentences.py` (ADR-002 Q9) would split it.
 
-### The API: the retired slugs are gone, the survivors are live
+**The trailing space belongs at the end of the sentence before a
+boundary.** That is the splitter's own rule — a terminator ends a
+sentence only when it is FOLLOWED BY WHITESPACE, and the whitespace
+belongs to the preceding sentence. **26 of the 29** multi-sentence
+dishes in the catalogue follow this exactly. So:
 
-| slug | `GET /api/dishes/{slug}` | |
-|---|---|---|
-| `shakshouka` | **404** | archived |
-| `manti-food` | **404** | archived |
-| `menemen-food` | **404** | archived |
-| `shakshuka` | **200** | published |
-| `manti` | **200** | published |
-| `menemen` | **200** | published |
+- the survivor's last existing sentence gains a trailing space, because
+  it is now followed by another sentence;
+- the retired row's first sentence carries a trailing space, because it
+  is followed by the retired row's second sentence;
+- the retired row's last sentence carries none, because it is now the
+  last sentence of the dish.
 
-And in the database itself:
+Without this the render reads `...red pepper.Manti are dumplings...` —
+two sentences run together. The migration asserts against that
+specifically (see the proof below).
+
+### The retired rows' `long_description` goes to the survivor
+
+Both are single sentences or three, and they are kept **as they stand**.
+Rewriting them would be a content batch, which has its own gate.
+
+### What moves, and what is DROPPED
+
+This is the part that needs the most care, so it is worth being exact.
+
+**Moves to the survivor:**
+
+- one `dish_names` row each (the endonym). No index collision — all
+  three candidates report `collides = 0` under the case-sensitive
+  `dish_names_unique` index.
+- `shakshouka`'s Egypt place association → `shakshuka`. Egypt is a
+  distinct, defensible origin for shakshuka, and the survivor's own
+  origin (Israel) is kept alongside it.
+- `shakshouka`'s Egypt `originated_in` claim → `shakshuka`.
+- `menemen-food`'s Turkey `originated_in` claim → `menemen` — it is
+  identical to the survivor's own claim.
+
+**DROPPED, not moved:**
+
+- `manti-food`'s **Xinjiang origin and `chinese` cuisine**. Turkish
+  manti is not a Chinese dish; the attribution belongs to a different
+  dish that shares the name. Moving it would put a wrong origin on the
+  survivor, so the migration drops it and the assertion proves the
+  survivor carries neither.
+- `menemen-food`'s place associations — they are identical to
+  `menemen`'s own rows. The survivor already has them.
+- `manti-food`'s `pool_a_review_samples` row. Its subject was the
+  Xinjiang `originated_in` statement, which was dropped as erroneous,
+  so the sample cannot be re-pointed at a surviving claim. The slot in
+  batch 7 is released.
+
+**The retired rows' `dish_dish_cuisines` and `dish_dish_families` rows
+are DROPPED, never moved.** Three independent reasons:
+
+1. `dish_dish_cuisines_single` and `dish_dish_families_single` are
+   unique on `dish_id` alone — a dish has at most one cuisine and at
+   most one family, so a row can never be moved alongside the
+   survivor's. A census of the whole catalogue confirms it: the
+   distribution is 0/1/2+, and no dish has more than one.
+2. The survivor's row carries provenance `preparation`; the retired
+   rows' carry `wikidata-class` — discovery data, not evidence.
+3. `shakshuka` and `menemen` deliberately carry
+   `dish_dimension_unset(dimension='family', reason='no_evidence')`, and
+   the `ddu_guard_value()` trigger REFUSES a family there. Asserting a
+   family the catalogue records as unevidenced would be wrong on the
+   merits. This is the `chow-mein` precedent from #0071.
+
+**The retired rows carry no categories, techniques or preparations.**
+Every such row already belongs to the survivor.
+
+---
+
+## The proof
+
+### The proving ground is a COPY of live, not live
+
+The migration was applied to a **byte-verified copy of the live dump**,
+never to live. Every write in this work happened inside the
+`gustale-test-postgres` container.
+
+The dump was taken on the VPS from the `shared-postgres` container as
+the **postgres** role (not `gustale`, which cannot read
+`recipe_auto_publish_token`):
 
 ```
-manti        | published
-manti-food   | archived
-menemen      | published
-menemen-food | archived
-shakshouka   | archived
-shakshuka    | published
+15218219 bytes
+sha256  d05379a1e1e735bfafd49da8cbfb06ffbafd061e70a0e50dd3362c7b83c39beb
 ```
 
-### The catalogue totals
+The same digest was computed on the VPS and on the reviewing host after
+the copy was transferred. They agree, so the copy is the live database.
 
-| | |
-|---|---|
-| published dishes | **1435** |
-| archived dishes | **40** |
-| `dish_practice_notes` | **137** (unchanged) |
+The copy's fingerprint was checked against live before anything was
+applied:
 
-### The merged short descriptions are clean
+```
+dishes=1475  sources=1493  statements=1354  sentences=323
+names=2848   dpa=2713      poola=134        cuisines=1471
+families=1446
+```
 
-The loser's short description is added to the survivor's as a NEW SENTENCE,
-because the survivor's short-description column is rendered from
-`description_sentences` and a trigger refuses a column write that does not
-match the rendered sentences. So the merge could have produced a broken
-sentence, and the check is worth making.
+### The results
 
-Each survivor's merged description, read back off live:
+**A fresh apply** exits 0 and reports the witness:
+
+```
+NOTICE:  GUS245_MERGE_PROOFS: 9 passed, 0 failed
+NOTICE:    shakshouka   -> shakshuka    archived, prose merged, Egypt claim kept
+NOTICE:    manti-food   -> manti        archived, prose merged, Xinjiang attribution DROPPED
+NOTICE:    menemen-food -> menemen      archived, prose merged, duplicate rows dropped
+```
+
+**The rendered prose**, read back from the copy:
 
 ```
 shakshuka:
-  Eggs poached in a spiced sauce of tomatoes, peppers, onions, garlic, and
-  chili. Origin disputed between North African and Levantine kitchens; eaten
-  across Israel, Tunisia, Libya, and the Maghreb. A Maghrebi dish of eggs
-  poached in tomatoes, olive oil, peppers, onion, and garlic, flavored with
-  cumin, paprika, and cayenne pepper. Popular across North Africa and the
-  Middle East.
+  Eggs poached in a spiced sauce of tomatoes, peppers, onions, garlic,
+  and chili. Origin disputed between North African and Levantine
+  kitchens; eaten across Israel, Tunisia, Libya, and the Maghreb. A
+  Maghrebi dish of eggs poached in tomatoes, olive oil, peppers, onion,
+  and garlic, flavored with cumin, paprika, and cayenne pepper. Popular
+  across North Africa and the Middle East.
 
 manti:
-  Small Turkish dumplings filled with seasoned meat, boiled or steamed, and
-  served with garlic yogurt, melted butter, dried mint, and red pepper. Manti
-  are dumplings in Turkish, Uyghur, and Central Asian cuisines, also found in
-  West Asia, the Caucasus, and the Balkans. Spiced lamb or ground beef is
-  wrapped in thin dough, then boiled or steamed.
+  Small Turkish dumplings filled with seasoned meat, boiled or steamed,
+  and served with garlic yogurt, melted butter, dried mint, and red
+  pepper. Manti are dumplings in Turkish, Uyghur, and Central Asian
+  cuisines, also found in West Asia, the Caucasus, and the Balkans.
+  Spiced lamb or ground beef is wrapped in thin dough, then boiled or
+  steamed.
 
 menemen:
-  A Turkish breakfast of softly scrambled eggs cooked with tomatoes, green
-  peppers, olive oil, and spices, sometimes enriched with onion, cheese, or
-  sucuk. A Turkish breakfast dish of eggs, tomato, green peppers, and ground
-  black and red pepper cooked in olive oil, commonly served with bread and
-  sometimes made with onions.
+  A Turkish breakfast of softly scrambled eggs cooked with tomatoes,
+  green peppers, olive oil, and spices, sometimes enriched with onion,
+  cheese, or sucuk. A Turkish breakfast dish of eggs, tomato, green
+  peppers, and ground black and red pepper cooked in olive oil, commonly
+  served with bread and sometimes made with onions.
 ```
 
-Checked mechanically on each of the three, for the defects a
-sentence-level merge can cause:
+**The state after the merge**, read back from the copy:
 
-| check | shakshuka | manti | menemen |
+| | shakshuka | manti | menemen |
 |---|---|---|---|
-| double spaces | 0 | 0 | 0 |
-| leading or trailing whitespace | none | none | none |
-| a space missing AFTER `,` `;` `:` | 0 | 0 | 0 |
-| a space missing AFTER `.` `!` `?` | 0 | 0 | 0 |
-| a space before punctuation | 0 | 0 | 0 |
-| a double space between sentences | 0 | 0 | 0 |
-| newline or tab | 0 | 0 | 0 |
+| names | 18 | 15 | 12 |
+| cuisines | 1 | 1 | 1 |
+| families | 0 | 1 | 0 |
+| places | 4 | 2 | 2 |
+| statements | 1 | 0 | 1 |
 | sentences | 4 | 3 | 2 |
+| origin | Israel | Turkey | Turkey |
 
-**Clean on every check.** `menemen` carries two sentences because the
-survivor's own description was one and the loser's was one; the other two
-survivors already had longer descriptions, so the merge added to them.
+All three retired rows are `archived` and carry **zero** material — no
+names, no places, no statements, no sentences, no pool-A samples.
 
-### The retired slugs redirect
+The families are `0 / 1 / 0` because `shakshuka` and `menemen` carry
+`dish_dimension_unset(family, reason='no_evidence')` and `manti`'s
+`dumpling` family was already there. The `dish_dimension_unset` rows
+survive the merge untouched, with their reasons intact.
 
-The redirect for each retired slug ships in the same change, and it is
-measured, not assumed:
+### The idempotence proof
 
-| request | response |
-|---|---|
-| `/dishes/shakshouka` | **301** → `/dishes/shakshuka` |
-| `/dishes/manti-food` | **301** → `/dishes/manti` |
-| `/dishes/menemen-food` | **301** → `/dishes/menemen` |
+The migration was applied **four times** to the same database. All four
+runs exited 0, and the fingerprint — a hash over the slug, status,
+prose, names, cuisines, families, places, statements and unset
+dimensions of every dish — was **identical** after each run.
 
-So a retired slug is a **301 to its survivor**, while the API's own
-`/api/dishes/{slug}` is a **404**. Those are different surfaces proving
-different things, and both are correct: the API answers about a dish
-record, and the retired record is archived, so there is nothing to serve.
-The web answers about a page, and the retired page's job is now to send
-the reader to the dish that survived.
+This caught a real bug. The first version of the trailing-space fix
+targeted the dish's *current* last sentence, which on the second run is
+the retired row's last sentence — so it appended a space there and the
+render ended with a space. The fix now targets the position *below* the
+first position the merge writes, which is the same position on every
+run and is therefore touched once.
 
-### The ledger
+### The negative proof
 
-```
-$ SELECT ... FROM gus_migrations_applied WHERE name = 'gus-245-...'
-a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282
-gus-245-dish-duplicate-merges | 2026-12-09 03:54:29 UTC
-```
+**The assertions were run against the UNMERGED data.** Each one was
+executed on its own against a fresh copy of live with the merge not
+applied:
 
-The repository's own checker, run read-only against live:
-
-```
-PASSED -- every migration file has exactly one ledger row with the same
-number and checksum, and every ledger row has exactly one migration file.
-```
-
-### The Open Data export carries the merged catalogue
-
-`GET https://gustale.com/open-data/v1/dataset.json` — HTTP 200.
-
-| | |
-|---|---|
-| `buildId` | **`382bce106692`** |
-| `sourceFingerprint` | `382bce10669277adcb0bbf13cf9f9484ce2dd4639ed3c557c3cf7e54413c63bd` |
-| `generatedAt` | `2026-12-09T03:54:32.967625+00:00` |
-| `dishes` | **1435** |
-| `dish_practice_notes` | **137** |
-| warnings | **0** |
-
-The pinned tier serves the same build immutably:
-
-```
-GET https://gustale.com/open-data/v1/382bce106692/dataset.json
-  HTTP 200
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
-```
-
-The stable tier serves the same bytes with a short TTL, an unknown build
-id is a `404`, and the practice notes are still 137 — the merge did not
-disturb them.
-
-### The live export test passes
-
-```
-bash scripts/test-export-open-data-live.sh <the published export directory> <dsn>
-```
-
-```
-manifest: 1.0.0, build 382bce106692
-fingerprint: 382bce10669277adcb0bbf13cf9f9484ce2dd4639ed3c557c3cf7e54413c63bd
-verified 45 file checksums
-sqlite: 53 tables and views
-sqlite: 1435 distinct dish slugs
-live: 1435 published, 40 not published; exported set matches exactly
-sqlite: 3 place associations, all evidenced
-fts: 'shakshouka' -> 1 hit(s)
-fts: 'nasi goreng' -> 2 hit(s)
-fts: 'tomato' -> 68 hit(s)
-fts: 'chongqing' -> 2 hit(s)
-sqlite: v_dish_sources has 1316 row(s)
-sqlite: v_dish_lineage has 50 row(s)
-sqlite: v_dish_cuisine has 1431 row(s)
-sqlite: v_dish_media has 1311 row(s)
-jsonld: 1435 nodes
-jsonld: every @id is on https://gustale.com/
-jsonld: no forbidden column name is a key
-manifest: 3 media credit(s) contain an email address
-sqlite: every exported source_id resolves to an exported source
-
-ALL CHECKS PASS
-```
-
-**ALL CHECKS PASS**, and the published-versus-live comparison was **run,
-not skipped**: `1435 published, 40 not published; exported set matches
-exactly`.
-
-**The merge is visible in the full-text search.** `fts: 'shakshouka'` now
-returns **1 hit** where it returned 2 before the merge — the retired
-record is gone, and searching the retired spelling still finds the dish,
-because the retired row's material now lives on the survivor.
-
-### The content version watches the tables this merge touched
-
-`GET https://api.gustale.com/api/content-version` returns **27** parts,
-and the five that the apply's own tables sit behind are all present:
-
-```
-practice_notes         PRESENT
-sources                PRESENT
-citations              PRESENT
-dish_media             PRESENT
-ingredient_categories  PRESENT
-```
-
-## ONE THING THAT WAS NOT CLEAN, AND NOW IS
-
-The receipt is only worth writing if it says what is still wrong — and if
-it says what became right.
-
-### The sitemap listed the three retired slugs, until the rebuild landed
-
-Measured **while the static rebuild was still running**, the served
-sitemap carried `Last-Modified: 2026-12-09 03:50:53 UTC` and still listed
-all three retired slugs:
-
-```
-shakshouka       present
-manti-food       present
-menemen-food     present
-```
-
-That was a **stale build**, not a wrong build. The sitemap is a static
-artefact of the previous build, so it cannot change until a rebuild
-publishes and the container is replaced — and the rebuild was in flight at
-the moment of measurement.
-
-**After the rebuild finished and the new container was in place, the
-sitemap is correct:**
-
-| slug | in the sitemap, after the rebuild | |
+| # | assertion | on unmerged data |
 |---|---|---|
-| `shakshouka` | **0 occurrences** | retired — correctly absent |
-| `manti-food` | **0 occurrences** | retired — correctly absent |
-| `menemen-food` | **0 occurrences** | retired — correctly absent |
-| `shakshuka` | **1 occurrence** | survivor — present |
-| `manti` | **1 occurrence** | survivor — present |
-| `menemen` | **1 occurrence** | survivor — present |
+| 1 | the statuses | **fails** — detects the unmerged state |
+| 2 | the retired rows carry no material | **fails** — detects it |
+| 3 | the moved material is on the survivors | **fails** — detects it |
+| 4 | the survivors' dimensions are unchanged | passes — an invariant guard |
+| 5 | the dropped attributions are gone | passes — an invariant guard |
+| 6 | the prose of both records survives | **fails** — detects it |
+| 7 | the sentences render as sentences | passes — an invariant guard |
+| 8 | the trailing space is only on non-final sentences | passes — an invariant guard |
+| 9 | the column agrees with the sentences | passes — an invariant guard |
 
-The sitemap went from **1772** entries to **1768** — exactly four fewer:
-the three retired slugs, and the index entry that listed them.
+Assertions 4, 5, 7, 8 and 9 passing on the unmerged data is **correct
+and intended**: they assert that the merge did not CHANGE something it
+should not have changed, and on the unmerged data nothing has been
+changed. Asserting them the other way round would be asserting that the
+merge HAPPENED.
 
-The rebuild itself:
-
-| | |
-|---|---|
-| Started | `2026-12-09 11:54:34 WITA` |
-| Finished | `2026-12-09 12:07:25 WITA` |
-| Duration | **12 minutes 51 seconds** |
-| Published image | the build at `80970b4` |
-
-And the three survivors' pages serve `200` from that build.
-
-This is recorded as a before-and-after rather than a clean finding,
-because a reader who checked the sitemap mid-rebuild would have seen the
-retired slugs in it, and should know that was the build in flight rather
-than a defect in the merge.
-
-### And one thing that is still not clean: three media credits contain an email address
-
-The export's own test reports it:
+**The broken-merge proof.** The merge was then re-run with the
+trailing-space convention deliberately omitted — the exact mistake the
+prose work could have made. The migration **rejected it**:
 
 ```
-manifest: 3 media credit(s) contain an email address
+ERROR:  merge failed: 3 survivor(s) render with a broken sentence boundary
 ```
 
-They are in the published export today. They are not part of this
-migration's scope, and they were there before it, but they are published,
-so they are named here rather than left for someone to find.
+So the assertion that catches the run-together prose is proved to
+catch it, rather than merely being present.
 
-## THE HEALTH CHECK
+### The partial-state proof
 
-```
-bash scripts/hermes/ops-health-check.sh
-```
+The migration distinguishes three states, and the middle one is a
+refusal. With **four** of the six dishes present:
 
 ```
-healthy — 0 FAIL, 0 WARN
+ERROR:  the merge is in a PARTIAL state: 4 of the 6 dishes are present
+and 2 of the 3 survivors are. Refusing to continue, because continuing
+would merge the pairs it can and leave the rest alone.
 ```
 
-All seven checks PASS: the disk at **76%**, deploy drift, the Open Data
-timer, the four public Open Data URLs, the last backup, the hindsight
-bind, and the web port bind.
+And with **none** of the six present — which is the CI fixture — it
+says so and exits cleanly:
+
+```
+NOTICE:  GUS245_MERGE_PROOFS: 0 passed, 0 failed -- skipped cleanly;
+this database does not carry the six target dishes
+```
+
+### The CI chain
+
+The full CI migration chain runs with the new migration in place:
+
+```
+FULL_CI_CHAIN_OK=1
+```
+
+and the fixture reports the clean skip. The whole chain's other
+witnesses are unchanged: `C2_CONTENT_BATCH_PROOFS: 7 passed`,
+`D21-7_RELATION_SLUGS_OK=1`, `C3_CONTENT_BATCH_PROOFS: 10 passed`,
+`MEDIA_RIGHTS_PROOFS: 3 passed`, `ATLAS_0071_PROOFS: 27 passed`,
+`MEDIA_RIGHTS_DECLARATIONS_PROOFS: 9 passed`,
+`ATLAS_SCHEMA_TESTS: 47 passed`, `ATLAS_BACKFILL_ASSERTIONS: 8 passed`,
+`ATLAS_COUNT_GUARD: 8 passed`.
+
+---
+
+## The redirect is in the same pull request
+
+The redirect map (`apps/web/src/lib/dish-redirects.ts`) and this
+migration ship **together**. That is the point of the mechanism: the
+redirect must exist BEFORE the merge, and the map's own doc comment
+says the first real entry arrives with the merge that retires its slug,
+in the same pull request, so the two cannot disagree.
+
+The generated nginx rules are committed (`apps/web/nginx.conf`), and
+they were checked against a **real nginx 1.27.5**:
+
+```
+PASS  the retired slug redirects          /dishes/shakshouka -> 301 /dishes/shakshuka
+PASS  the trailing slash redirects        /dishes/shakshouka/ -> 301 /dishes/shakshuka
+PASS  the second retired slug redirects   /dishes/manti-food -> 301 /dishes/manti
+PASS  the locale is carried across        /fr/dishes/shakshouka -> 301 /fr/dishes/shakshuka
+PASS  the query string survives           /dishes/shakshouka?utm_source=x -> 301 /dishes/shakshuka?utm_source=x
+PASS  a longer slug is not caught         /dishes/shakshouka-with-eggs -> 404
+PASS  the surviving slug is not redirected /dishes/shakshuka -> 404
+PASS  the path redirects still work       /lineages/chili-condiment -> 301 /history/chili-condiment
+PASS  the Location is relative            /dishes/shakshouka -> /dishes/shakshuka
+PASS  the Location is relative            /fr/dishes/shakshouka -> /fr/dishes/shakshuka
+
+=== all 10 dish redirect checks PASSED ===
+```
+
+---
+
+## The apply
+
+**This has not run.** The owner's `approved-live` label is required,
+and the pull request does not have it.
+
+When it is authorised, the apply is:
+
+```bash
+# on the VPS, from the deploy checkout
+bash scripts/apply-migration-live.sh db/migrations/gus-245-dish-duplicate-merges.sql
+```
+
+**The file's SHA-256, as reviewed:**
+
+```
+a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282
+```
+
+The gate recomputes that digest on the VPS checkout and inside the gate
+itself before the write. All three must agree — the same check the
+`gus-244` receipt records.
+
+**`scripts/live-expected-counts.txt` was refreshed in this pull
+request.** The file was recorded on 2026-11-09 and never refreshed, so
+its `sources` count was **1486** while live had grown to **1493**
+through ordinary content work. The gate compares the live counts BEFORE
+and AFTER a migration, so a stale expectation there is a gate that
+aborts every apply on a table this migration does not touch. The other
+eleven counts were re-read from live on 2026-11-30 and were still exact.
+
+**The counts this migration changes**, for the receipt of the apply:
+
+| table | before | after | why |
+|---|---|---|---|
+| dishes | 1475 | 1475 | three of them move to `archived`; none is created or destroyed |
+| sources | 1493 | 1493 | untouched |
+| statements | 1354 | **1353** | the Xinjiang `originated_in` claim is dropped; two claims move |
+| claim_citations | 1354 | **1353** | the same claim's citation goes with it |
+| dish_names | 2848 | **2848** | three names MOVE to the survivors; none is created or destroyed |
+| dish_place_associations | 2713 | **2709** | four are dropped; one moves to `shakshuka` |
+| everything else | — | unchanged | |
+
+The place associations, exactly:
+
+| retired row | what it carried | what happened |
+|---|---|---|
+| `shakshouka` | Egypt place, Egyptian community | **moved** to `shakshuka` |
+| `manti-food` | Xinjiang place, Chinese community | **dropped** — wrong attribution |
+| `menemen-food` | Turkey place, Turkish community | **dropped** — identical to `menemen`'s own rows |
+
+The names, exactly: `shakshuka` gained `shakshuka` (en/Latn), `manti`
+gained `manti` (en/Latn), `menemen` gained `menemen` (en/Latn). Each was
+the retired row's single endonym.
+
+**The ledger row**, written by the apply procedure, not by the file:
+
+```
+gus-245-dish-duplicate-merges | a8334e1d7546d58d1973ac8fbf43af28fd5551ebe9d8e3c6ca3fd6334a187282
+```

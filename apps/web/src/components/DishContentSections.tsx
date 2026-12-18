@@ -41,6 +41,7 @@ import type { RelationLike } from "../lib/dishConnections";
 import { allColumns, buildConnectionColumns } from "../lib/dishConnections";
 import type { DishDepthResponse } from "../lib/dishDepth";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
+import { DISH_EMPTY_LINES, DISH_SECTION_KICKERS } from "../lib/dishStrings";
 import { stripCaptureKey } from "../lib/journeyBibliography";
 import { visibleBeats } from "../lib/journeyVisibility";
 import { preparedComponents } from "../lib/preparedComponents";
@@ -57,6 +58,8 @@ import { DishConnections } from "./DishConnections";
 import { DishDepthHistorySubsections } from "./DishDepthReader";
 import { DishHistory } from "./DishHistory";
 import { DishRecipesBlock } from "./DishRecipesBlock";
+import EmptyStateShell from "./dish/EmptyStateShell";
+import SectionShell from "./dish/SectionShell";
 
 export interface DishContentSectionsProps {
   dish: DishDetailCore;
@@ -275,18 +278,19 @@ export function DishContentSections({
         different claims, and a reader who sees only one of them
         cannot tell which kind of connection the site is claiming.
       */}
-      <section
+      <SectionShell
+        id={DISH_SECTION_IDS.connections}
+        title="Connections"
+        kicker={DISH_SECTION_KICKERS.connections}
         className="dish-content__section dish-connections-block"
-        aria-labelledby={DISH_SECTION_IDS.connections}
       >
-        <h2 id={DISH_SECTION_IDS.connections}>Connections</h2>
         <p className="dish-connections-block__lede">
           Each column is a different kind of relationship. A likeness is not a
           shared history, and a family is a classification rather than a link
           between two dishes.
         </p>
         <DishConnections columns={connectionColumns} dishName={dish.name} />
-      </section>
+      </SectionShell>
 
       {/* ─── Variants ─────────────────────────────────────────────────── */}
       {/*
@@ -307,11 +311,13 @@ export function DishContentSections({
         So the section always renders, and when there is nothing in it
         it says so in the site's own words.
       */}
-      <section
+      <SectionShell
+        id={DISH_SECTION_IDS.variants}
+        title="Variants"
+        kicker={DISH_SECTION_KICKERS.variants}
+        density={hasVariants ? "rich" : "empty"}
         className="dish-content__section dish-variants-block"
-        aria-labelledby={DISH_SECTION_IDS.variants}
       >
-        <h2 id={DISH_SECTION_IDS.variants}>Variants</h2>
         {hasVariants ? (
           <>
             <p className="dish-variants-block__lede">
@@ -331,98 +337,103 @@ export function DishContentSections({
             </div>
           </>
         ) : (
-          <p className="dish-variants-block__empty">
-            No variants recorded yet.
-          </p>
+          <EmptyStateShell text={DISH_EMPTY_LINES.variants.text} />
         )}
-      </section>
+      </SectionShell>
 
       {/* ─── Ingredients + Recipes, side by side ─────────────────────── */}
       {/* The mockup puts these two headings in ONE horizontal row. The
           grid does it: the two sections are siblings in a two-column
           grid, and on a narrow screen they stack. */}
       <div className="dish-content__pair">
-        {hasIngredients && (
-          <section
-            className="dish-content__section dish-ingredients-block"
-            aria-labelledby={DISH_SECTION_IDS.ingredients}
-          >
-            <h2 id={DISH_SECTION_IDS.ingredients}>Ingredients</h2>
-            {/*
-                THE INGREDIENT LIST: NO QUANTITIES (D21-10).
-
-                The brief asks for "no quantities, and prepared
-                components listed once". The list used to print the
-                quantity -- "4 medium Eggplant" -- which turns an
-                ingredient list into half a recipe. The site has a
-                Recipes section for the recipe; an ingredient list that
-                carries quantities invites the reader to treat the
-                encyclopedia page as the recipe, and the two are
-                different things.
-
-                A quantity that is not a quantity is also dropped: the
-                API carries a `quantity` column that sometimes holds a
-                UNIT rather than a count ("medium"), and "medium
-                Eggplant" is not an ingredient either. The name is
-                the ingredient; everything else belongs to the recipe.
-            */}
-            <div className="ing-list">
-              {plainIngredients.map((ing) => (
-                <div className="ing" key={ing.ingredientId}>
-                  <span className="qty">{ing.name}</span>
-                </div>
-              ))}
-            </div>
-
-            {/*
-                PREPARED COMPONENTS, NOT THE PREPARATION METHOD.
-
-                This list used to be fed the preparation rows, so it
-                printed the METHOD -- "Fried & topped" -- under a
-                heading that promises components. A method is how the
-                dish is cooked; a component is something the dish is
-                built FROM that is itself made. The béchamel in a
-                moussaka is a component; it was in the ingredient list
-                and nowhere else, and the component list was showing
-                the wrong kind of thing entirely.
-
-                The METHOD now goes into the Technique row of the facts
-                table, which is where a technique belongs.
-            */}
-            {components.length > 0 && (
-              <>
-                <h3 className="col-h col-h--sub">Prepared components</h3>
-                {/* NO QUANTITIES, AND NO DUPLICATES (D21-10).
-
-                    This list used to print the quantity -- "500 g
-                    Béchamel sauce" -- and it repeated ingredients that
-                    were already in the list above, so the béchamel
-                    appeared twice on the page.
-
-                    Now it prints the NAME only. A dish page is not a
-                    recipe, and the quantity belongs to the recipe; and
-                    a prepared component is a kind of ingredient rather
-                    than a second one, so it is listed HERE and taken
-                    out of the main list. */}
-                <div className="ing-list">
-                  {components.map((c) => (
-                    <div className="ing" key={c.ingredientId}>
-                      <span className="qty">{c.name}</span>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-          </section>
-        )}
-
-        <section
-          className="dish-content__section dish-recipes-block"
-          aria-labelledby={DISH_SECTION_IDS.recipes}
+        <SectionShell
+          id={DISH_SECTION_IDS.ingredients}
+          title="What's in it"
+          kicker={DISH_SECTION_KICKERS.whatsInIt}
+          density={hasIngredients ? "rich" : "empty"}
+          className="dish-content__section dish-ingredients-block"
         >
-          <h2 id={DISH_SECTION_IDS.recipes}>Recipes</h2>
+          {hasIngredients ? (
+            <>
+              {/*
+                  THE INGREDIENT LIST: NO QUANTITIES (D21-10).
+
+                  The brief asks for "no quantities, and prepared
+                  components listed once". The list used to print the
+                  quantity -- "4 medium Eggplant" -- which turns an
+                  ingredient list into half a recipe. The site has a
+                  Recipes section for the recipe; an ingredient list that
+                  carries quantities invites the reader to treat the
+                  encyclopedia page as the recipe, and the two are
+                  different things.
+
+                  A quantity that is not a quantity is also dropped: the
+                  API carries a `quantity` column that sometimes holds a
+                  UNIT rather than a count ("medium"), and "medium
+                  Eggplant" is not an ingredient either. The name is
+                  the ingredient; everything else belongs to the recipe.
+              */}
+              <div className="ing-list">
+                {plainIngredients.map((ing) => (
+                  <div className="ing" key={ing.ingredientId}>
+                    <span className="qty">{ing.name}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/*
+                  PREPARED COMPONENTS, NOT THE PREPARATION METHOD.
+
+                  This list used to be fed the preparation rows, so it
+                  printed the METHOD -- "Fried & topped" -- under a
+                  heading that promises components. A method is how the
+                  dish is cooked; a component is something the dish is
+                  built FROM that is itself made. The béchamel in a
+                  moussaka is a component; it was in the ingredient list
+                  and nowhere else, and the component list was showing
+                  the wrong kind of thing entirely.
+
+                  The METHOD now goes into the Technique row of the facts
+                  table, which is where a technique belongs.
+              */}
+              {components.length > 0 && (
+                <>
+                  <h3 className="col-h col-h--sub">Prepared components</h3>
+                  {/* NO QUANTITIES, AND NO DUPLICATES (D21-10).
+
+                      This list used to print the quantity -- "500 g
+                      Béchamel sauce" -- and it repeated ingredients that
+                      were already in the list above, so the béchamel
+                      appeared twice on the page.
+
+                      Now it prints the NAME only. A dish page is not a
+                      recipe, and the quantity belongs to the recipe; and
+                      a prepared component is a kind of ingredient rather
+                      than a second one, so it is listed HERE and taken
+                      out of the main list. */}
+                  <div className="ing-list">
+                    {components.map((c) => (
+                      <div className="ing" key={c.ingredientId}>
+                        <span className="qty">{c.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
+          ) : (
+            <EmptyStateShell text={DISH_EMPTY_LINES.whatsInIt.text} />
+          )}
+        </SectionShell>
+
+        <SectionShell
+          id={DISH_SECTION_IDS.recipes}
+          title="Recipes"
+          kicker={DISH_SECTION_KICKERS.recipes}
+          className="dish-content__section dish-recipes-block"
+        >
           <DishRecipesBlock recipes={recipes} dishName={dish.name} />
-        </section>
+        </SectionShell>
       </div>
 
       {/* ─── Sources ──────────────────────────────────────────────────── */}
@@ -439,9 +450,39 @@ export function DishContentSections({
         So the heading is always there, and an unsourced dish says
         so in the site's own words.
       */}
-      <section
+      <SectionShell
+        id={DISH_SECTION_IDS.sources}
+        title="Sources"
+        kicker={DISH_SECTION_KICKERS.sources}
+        density={hasSources ? "rich" : "empty"}
         className="dish-content__section dish-sources-block"
-        aria-labelledby={DISH_SECTION_IDS.sources}
+        above={
+          <p className="dish-edit-line">
+            {editedBy ? (
+              <span className="dish-edit-line__editor">
+                Edited by {editedBy}
+              </span>
+            ) : null}
+            {editedBy && editCount !== null ? (
+              <span className="dish-edit-line__sep" aria-hidden="true">
+                {" · "}
+              </span>
+            ) : null}
+            {editCount !== null ? (
+              <span className="dish-edit-line__count">
+                {editCount} {editCount === 1 ? "edit" : "edits"}
+              </span>
+            ) : null}
+            {(editedBy || editCount !== null) && (
+              <span className="dish-edit-line__sep" aria-hidden="true">
+                {" · "}
+              </span>
+            )}
+            <span className="dish-edit-line__date">
+              last updated {updatedOn}
+            </span>
+          </p>
+        }
       >
         {/* THE EDIT LINE, DIRECTLY ABOVE THE SOURCES (D21-8).
 
@@ -466,28 +507,6 @@ export function DishContentSections({
         just read the claims and are about to look for what backs
         them.
         */}
-        <p className="dish-edit-line">
-          {editedBy ? (
-            <span className="dish-edit-line__editor">Edited by {editedBy}</span>
-          ) : null}
-          {editedBy && editCount !== null ? (
-            <span className="dish-edit-line__sep" aria-hidden="true">
-              {" · "}
-            </span>
-          ) : null}
-          {editCount !== null ? (
-            <span className="dish-edit-line__count">
-              {editCount} {editCount === 1 ? "edit" : "edits"}
-            </span>
-          ) : null}
-          {(editedBy || editCount !== null) && (
-            <span className="dish-edit-line__sep" aria-hidden="true">
-              {" · "}
-            </span>
-          )}
-          <span className="dish-edit-line__date">last updated {updatedOn}</span>
-        </p>
-        <h2 id={DISH_SECTION_IDS.sources}>Sources</h2>
         {hasSources ? (
           <>
             <ol className="src-list">
@@ -558,9 +577,9 @@ export function DishContentSections({
             </p>
           </>
         ) : (
-          <p className="dish-sources-block__empty">No sources recorded yet.</p>
+          <EmptyStateShell text="No sources recorded yet." />
         )}
-      </section>
+      </SectionShell>
     </>
   );
 }
