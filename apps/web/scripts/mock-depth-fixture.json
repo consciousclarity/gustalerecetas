@@ -110,7 +110,46 @@
     ],
     "venues": {
       "today": [],
-      "history": []
+      "history": [
+        {
+          "id": "nasi-venue-0",
+          "name": "Rumah Makan Sederhana",
+          "nameGloss": "A warung on JalanASUS",
+          "placeLabel": "Bandung, Indonesia",
+          "role": "long_standing",
+          "yearsLabel": "since the 1970s",
+          "status": "closed 2023",
+          "statusCheckedAt": "2023-04-01T00:00:00.000Z",
+          "confidence": "high",
+          "citation": {
+            "label": "Fixture, The vendor's street (2021)",
+            "href": null,
+            "title": "The vendor's street",
+            "publisher": null,
+            "year": 2021
+          },
+          "evidence": "likely"
+        },
+        {
+          "id": "nasi-venue-1",
+          "name": "Warung Nasi Goreng Ibu Otoh",
+          "nameGloss": null,
+          "placeLabel": "Jakarta, Indonesia",
+          "role": "early_recorded",
+          "yearsLabel": "recorded in 1962",
+          "status": "status not checked",
+          "statusCheckedAt": null,
+          "confidence": "high",
+          "citation": {
+            "label": "Fixture, Nasi goreng in context (2019)",
+            "href": null,
+            "title": "Nasi goreng in context",
+            "publisher": null,
+            "year": 2019
+          },
+          "evidence": "documented"
+        }
+      ]
     },
     "nameTrail": [],
     "stories": [],
@@ -119,7 +158,42 @@
       "parts": []
     },
     "practice": {
-      "notes": []
+      "notes": [
+        {
+          "id": "pn-nasi-1",
+          "kind": "question",
+          "questionText": "Is the rice fried before the egg, or after?",
+          "body": "The order changes the texture of the egg.",
+          "country": "Indonesia",
+          "region": null,
+          "sourceId": null,
+          "citation": {
+            "label": "Fixture, Nasi goreng in context (2019)",
+            "href": null,
+            "title": "Nasi goreng in context",
+            "publisher": null,
+            "year": 2019
+          },
+          "confidence": "documented"
+        },
+        {
+          "id": "pn-nasi-2",
+          "kind": "question",
+          "questionText": "Is there katsu Sambal in it, or a plain sweet soy?",
+          "body": null,
+          "country": "Indonesia",
+          "region": null,
+          "sourceId": null,
+          "citation": {
+            "label": "Fixture, The vendor's street (2021)",
+            "href": null,
+            "title": "The vendor's street",
+            "publisher": null,
+            "year": 2021
+          },
+          "confidence": "likely"
+        }
+      ]
     }
   },
   "chongqing-hot-pot": {
@@ -199,7 +273,65 @@
     ],
     "venues": {
       "today": [],
-      "history": []
+      "history": [
+        {
+          "id": "cq-venue-0",
+          "name": "鸿宇饭店",
+          "nameGloss": "Hongyu Fandian, the older house",
+          "placeLabel": "Chongqing, China",
+          "role": "credited_with",
+          "yearsLabel": "since the 1980s",
+          "status": "status not checked",
+          "statusCheckedAt": null,
+          "confidence": "high",
+          "citation": {
+            "label": "Fixture, Nasi goreng in context (2019)",
+            "href": null,
+            "title": "Nasi goreng in context",
+            "publisher": null,
+            "year": 2019
+          },
+          "evidence": "disputed"
+        },
+        {
+          "id": "cq-venue-1",
+          "name": "老字号桥头火锅",
+          "nameGloss": "Laozihao Qiaotou Huoguo",
+          "placeLabel": "Chongqing, China",
+          "role": "credited_with",
+          "yearsLabel": "since the 1990s",
+          "status": "status not checked",
+          "statusCheckedAt": null,
+          "confidence": "high",
+          "citation": {
+            "label": "Fixture, The vendor's street (2021)",
+            "href": null,
+            "title": "The vendor's street",
+            "publisher": null,
+            "year": 2021
+          },
+          "evidence": "disputed"
+        },
+        {
+          "id": "cq-venue-2",
+          "name": "Chongqing Hot Pot Museum",
+          "nameGloss": null,
+          "placeLabel": "Chongqing, China",
+          "role": "early_recorded",
+          "yearsLabel": "opened 2015",
+          "status": "open as of 2026-06",
+          "statusCheckedAt": "2026-06-01T00:00:00.000Z",
+          "confidence": "high",
+          "citation": {
+            "label": "Fixture, Nasi goreng in context (2019)",
+            "href": null,
+            "title": "Nasi goreng in context",
+            "publisher": null,
+            "year": 2019
+          },
+          "evidence": "documented"
+        }
+      ]
     },
     "nameTrail": [],
     "stories": [],
@@ -208,7 +340,25 @@
       "parts": []
     },
     "practice": {
-      "notes": []
+      "notes": [
+        {
+          "id": "pn-cq-1",
+          "kind": "question",
+          "questionText": "Is the broth still simmered for hours, or is it a modern shortcut?",
+          "body": null,
+          "country": "China",
+          "region": "Chongqing",
+          "sourceId": null,
+          "citation": {
+            "label": "Fixture, Nasi goreng in context (2019)",
+            "href": null,
+            "title": "Nasi goreng in context",
+            "publisher": null,
+            "year": 2019
+          },
+          "confidence": "documented"
+        }
+      ]
     }
   },
   "bulgur": {
@@ -237,7 +387,27 @@
     ],
     "venues": {
       "today": [],
-      "history": []
+      "history": [
+        {
+          "id": "bulgur-venue-0",
+          "name": "Kavaklı Han",
+          "nameGloss": null,
+          "placeLabel": "Diyarbakır, Türkiye",
+          "role": "long_standing",
+          "yearsLabel": "since the 1950s",
+          "status": "status not checked",
+          "statusCheckedAt": null,
+          "confidence": "high",
+          "citation": {
+            "label": "Fixture, Nasi goreng in context (2019)",
+            "href": null,
+            "title": "Nasi goreng in context",
+            "publisher": null,
+            "year": 2019
+          },
+          "evidence": "likely"
+        }
+      ]
     },
     "nameTrail": [],
     "stories": [],
@@ -301,7 +471,25 @@
       "parts": []
     },
     "practice": {
-      "notes": []
+      "notes": [
+        {
+          "id": "pn-mou-1",
+          "kind": "question",
+          "questionText": "Is there béchamel over the top, or is it a tomato sauce?",
+          "body": null,
+          "country": "Greece",
+          "region": null,
+          "sourceId": null,
+          "citation": {
+            "label": "Fixture, Nasi goreng in context (2019)",
+            "href": null,
+            "title": "Nasi goreng in context",
+            "publisher": null,
+            "year": 2019
+          },
+          "confidence": "documented"
+        }
+      ]
     }
   },
   "ramen-japanese": {
@@ -432,7 +620,27 @@
     ],
     "venues": {
       "today": [],
-      "history": []
+      "history": [
+        {
+          "id": "ramen-venue-0",
+          "name": "麺屋 福",
+          "nameGloss": "Menya Fuku",
+          "placeLabel": "Tokyo, Japan",
+          "role": "credited_with",
+          "yearsLabel": "since 1958",
+          "status": "open as of 2024-01",
+          "statusCheckedAt": "2024-01-15T00:00:00.000Z",
+          "confidence": "high",
+          "citation": {
+            "label": "Fixture, Nasi goreng in context (2019)",
+            "href": null,
+            "title": "Nasi goreng in context",
+            "publisher": null,
+            "year": 2019
+          },
+          "evidence": "documented"
+        }
+      ]
     },
     "nameTrail": [],
     "stories": [],

@@ -215,7 +215,7 @@ export function DishNearby({
   return (
     <section
       id="find-nearby"
-      className="dish-content__section depth-section nearby"
+      className="dish-content__section depth-section nearby dp-band"
       aria-labelledby="find-nearby-heading"
     >
       <div className="nearby__header">

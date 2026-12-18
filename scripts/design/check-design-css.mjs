@@ -348,7 +348,35 @@ function classNameBody(text, start) {
 }
 
 /** The string literals in an expression, and a template's own text. */
-function literalsIn(body) {
+/*
+   THE COMPARISON OPERANDS ARE NOT CLASS NAMES.
+
+   A conditional's class name reads:
+
+       className={status === "ready" ? "a is-ready" : "a"}
+
+   and the literal "ready" is the COMPARISON's operand, not a class.
+   The guard read it as a class and reported "class 'ready' is not
+   declared in any stylesheet" -- a false positive on a perfectly
+   ordinary line.
+
+   So the comparison is taken OUT of the body before the literals are
+   read: `x === "y"`, `x !== "y"`, `x == "y"`, `x != "y"`, and the
+   same with a single quote. What is left is the class names.
+
+   A class name that really is the string "ready" would have to be
+   written as a class name -- and then it would be a literal in a
+   class-name position, not a comparison.
+*/
+function stripComparisons(body) {
+  return body.replace(
+    /([A-Za-z_$][\w$]*)\s*(===|!==|==|!=)\s*(["'])(?:\\.|(?!\3)[^\\])*\3/g,
+    "",
+  );
+}
+
+function literalsIn(rawBody) {
+  const body = stripComparisons(rawBody);
   const found = [];
   let i = 0;
   while (i < body.length) {

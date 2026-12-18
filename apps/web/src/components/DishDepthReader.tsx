@@ -84,6 +84,23 @@ export interface DishDepthReaderProps {
    * The default is `true`, so every other caller is unaffected.
    */
   withoutCulture?: boolean;
+  /**
+   * Whether this component should render its OWN venues section.
+   *
+   * WP-V3 Step 3 renders the historic venues inside "Where it belongs"
+   * -- §4.5 puts them in that section -- and the page renders that
+   * section as a SIBLING of this one.
+   *
+   * IT IS A SIBLING, and this prop is why: this component renders to
+   * STATIC HTML, and a static React tree cannot hold a React element
+   * passed in as a prop -- the page fails to render with "Objects are
+   * not valid as a React child". So the venues cannot be handed to
+   * this one; they have to be a sibling of it, and this one has to
+   * LEAVE THEM OUT.
+   *
+   * The default is `true`, so every other caller is unaffected.
+   */
+  withoutVenues?: boolean;
 }
 
 /* ── THE BADGE ────────────────────────────────────────────────────────────
@@ -481,6 +498,7 @@ export function DishDepthReader({
   depth,
   dishName,
   withoutCulture = false,
+  withoutVenues = false,
 }: DishDepthReaderProps) {
   const hasCulture = depth.culture.length > 0;
   const hasVenues =
@@ -510,7 +528,7 @@ export function DishDepthReader({
       {hasCulture && !withoutCulture ? (
         <CultureSection items={depth.culture} />
       ) : null}
-      {hasVenues ? (
+      {hasVenues && !withoutVenues ? (
         <VenuesSection
           today={depth.venues.today}
           history={depth.venues.history}
