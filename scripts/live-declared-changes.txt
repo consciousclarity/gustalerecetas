@@ -1067,5 +1067,5 @@ bundle:2ec22d8c236062f0c5a23c19d5d399223801752897ff53768d9c495b49cf764c  sources
 # every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
-bundle:331a3cd11b932594d61cb3e0c79c535f4bd4a632da19346bb460b63590c35ac2  dish_practice_notes +19 +0 +0
-bundle:331a3cd11b932594d61cb3e0c79c535f4bd4a632da19346bb460b63590c35ac2  sources +4 +0 +0
+bundle:840030cc710c3de074d7cc3d55657586d2e2207cfcf6b9535c08c236ccd6c662  dish_practice_notes +19 +0 +0
+bundle:840030cc710c3de074d7cc3d55657586d2e2207cfcf6b9535c08c236ccd6c662  sources +4 +0 +0

@@ -103,17 +103,17 @@ practice_notes:
     dimension: modern_adaptation
     sequence: 1
     label: "The original specialty"
-    what_changes: "The original is shredded cod fried in olive oil with onion, straw potato, eggs, chopped parsley and black olives; one chapter on Portuguese cod says the method now combines different ingredients."
+    what_changes: "The original is shredded cod fried in olive oil with onion, straw potato, eggs, chopped parsley and black olives."
     source: s04-brill-bacalhau-fiel-amigo
-    locator: "from the original Portuguese specialty ‘Bacalhau à Brás’ – shredded codfish fried in olive oil with onion, straw potato, eggs, chopped parsley and decorated with black olives. Its unique taste depends on the ratio of the recipe components, but the method now combines different ingredients."
+    locator: "from the original Portuguese specialty ‘Bacalhau à Brás’ – shredded codfish fried in olive oil with onion, straw potato, eggs, chopped parsley and decorated with black olives."
   - key: p-chefs-reinventions
     kind: preparation
     dimension: modern_adaptation
     sequence: 2
-    label: "Top chefs’ outlandish versions"
-    what_changes: "One food writer has seen outlandish versions created by some of the country’s top chefs."
-    source: s03-roads-and-kingdoms-bacalhau-a-bras
-    locator: "I’ve seen outlandish versions created by some of the country’s top chefs"
+    label: "The chefs’ reinvention"
+    what_changes: "The method has been developed in this century by some of Lisbon chefs’ irreverence, and now combines different ingredients."
+    source: s04-brill-bacalhau-fiel-amigo
+    locator: "Cooking methods are equally relevant and have been further developed in this century by some of Lisbon Chefs’ irreverence. … the method now combines different ingredients."
 
   - key: s-portrait
     kind: sensory
@@ -141,7 +141,7 @@ practice_notes:
     kind: at_the_table
     sequence: 3
     label: "One writer’s plain preference"
-    instruction_text: "One food writer craves the simple flavors of childhood, not “a wobbling tower created from twirls of potatoes held together with fish and eggs.”"
+    instruction_text: "One food writer craves the simplicity of flavors that recalls childhood, not “a wobbling tower created from twirls of potatoes held together with fish and eggs.”"
     source: s03-roads-and-kingdoms-bacalhau-a-bras
     locator: "it’s the simplicity of flavors that take me back to childhood that I crave, not a wobbling tower created from twirls of potatoes held together with fish and eggs."
 
