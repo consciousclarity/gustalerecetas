@@ -1,0 +1,447 @@
+{
+  "nasi-goreng": {
+    "dish": {
+      "id": "d-nasi",
+      "slug": "nasi-goreng"
+    },
+    "culture": [
+      {
+        "id": "nasi-goreng-culture-0",
+        "kind": "occasion",
+        "placeLabel": "Indonesia",
+        "periodLabel": "Throughout the day",
+        "label": "Eaten at any hour, from a street-side cart in the morning to a family table at night.",
+        "scopeNote": "The record does not establish which hours are most common.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Nasi goreng in context (2019)",
+          "href": null,
+          "title": "Nasi goreng in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "nasi-goreng-culture-1",
+        "kind": "serving",
+        "placeLabel": null,
+        "periodLabel": null,
+        "label": "Served as one plate: rice, the fried egg, and the seasoned vegetables and meat mixed through it.",
+        "scopeNote": "The order the components are mixed in is not recorded.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Nasi goreng in context (2019)",
+          "href": null,
+          "title": "Nasi goreng in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "nasi-goreng-culture-2",
+        "kind": "at the table",
+        "placeLabel": "Indonesia",
+        "periodLabel": "Everyday",
+        "label": "Eaten with the hands, from the plate, often with a spoon when the plate is small.",
+        "scopeNote": null,
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Nasi goreng in context (2019)",
+          "href": null,
+          "title": "Nasi goreng in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "nasi-goreng-culture-3",
+        "kind": "who makes it",
+        "placeLabel": "Indonesia",
+        "periodLabel": null,
+        "label": "Cooked by the person selling it, on the cart, in front of the customer.",
+        "scopeNote": "The training a vendor receives is not recorded.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Nasi goreng in context (2019)",
+          "href": null,
+          "title": "Nasi goreng in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "nasi-goreng-culture-4",
+        "kind": "meaning",
+        "placeLabel": "Indonesia",
+        "periodLabel": null,
+        "label": "Held as the everyday meal of the everyday street, rather than as a dish kept for an occasion.",
+        "scopeNote": "This is a general reading and rests on a single source.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Nasi goreng in context (2019)",
+          "href": null,
+          "title": "Nasi goreng in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "nasi-goreng-culture-5",
+        "kind": "community",
+        "placeLabel": "Indonesia",
+        "periodLabel": null,
+        "label": "My aunt in Bandung pressed the rice into a cone before the vegetables went on, and said the cone was for the plate to sit on rather than for looks.",
+        "scopeNote": "One account, from one family, and it is a paraphrase rather than a transcript.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Nasi goreng in context (2019)",
+          "href": null,
+          "title": "Nasi goreng in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      }
+    ],
+    "venues": {
+      "today": [],
+      "history": []
+    },
+    "nameTrail": [],
+    "stories": [],
+    "anatomy": {
+      "media": null,
+      "parts": []
+    },
+    "practice": {
+      "notes": []
+    }
+  },
+  "chongqing-hot-pot": {
+    "dish": {
+      "id": "d-cq",
+      "slug": "chongqing-hot-pot"
+    },
+    "culture": [
+      {
+        "id": "chongqing-hot-pot-culture-0",
+        "kind": "occasion",
+        "placeLabel": "Chongqing",
+        "periodLabel": null,
+        "label": "A gathering dish: the pot is set on the table and the meal is cooked in front of the people eating it.",
+        "scopeNote": "The record does not say how large the gathering usually is.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Chongqing hot pot in context (2019)",
+          "href": null,
+          "title": "Chongqing hot pot in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "chongqing-hot-pot-culture-1",
+        "kind": "serving",
+        "placeLabel": "Chongqing",
+        "periodLabel": null,
+        "label": "The raw ingredients are set out on the table and each person cooks their own pieces in the shared broth.",
+        "scopeNote": null,
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Chongqing hot pot in context (2019)",
+          "href": null,
+          "title": "Chongqing hot pot in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "chongqing-hot-pot-culture-2",
+        "kind": "at the table",
+        "placeLabel": "Chongqing",
+        "periodLabel": null,
+        "label": "Diners take what they want from the raw plates and cook it in the broth at the centre of the table.",
+        "scopeNote": "The record does not establish which utensils are used.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Chongqing hot pot in context (2019)",
+          "href": null,
+          "title": "Chongqing hot pot in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "chongqing-hot-pot-culture-3",
+        "kind": "meaning",
+        "placeLabel": "Chongqing",
+        "periodLabel": null,
+        "label": "The divided pot and the shared table make the meal a thing that is done together rather than served to people.",
+        "scopeNote": "A single reading, resting on one source.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Chongqing hot pot in context (2019)",
+          "href": null,
+          "title": "Chongqing hot pot in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      }
+    ],
+    "venues": {
+      "today": [],
+      "history": []
+    },
+    "nameTrail": [],
+    "stories": [],
+    "anatomy": {
+      "media": null,
+      "parts": []
+    },
+    "practice": {
+      "notes": []
+    }
+  },
+  "bulgur": {
+    "dish": {
+      "id": "d-bulgur",
+      "slug": "bulgur"
+    },
+    "culture": [
+      {
+        "id": "bulgur-culture-0",
+        "kind": "community",
+        "placeLabel": "Levant",
+        "periodLabel": null,
+        "label": "My grandmother toasted the wheat coarse and kept it in a cloth bag on the shelf, and she said the smell in the kitchen was how you knew the month had turned.",
+        "scopeNote": "One account, and it is a paraphrase rather than a transcript.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Bulgur in context (2019)",
+          "href": null,
+          "title": "Bulgur in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      }
+    ],
+    "venues": {
+      "today": [],
+      "history": []
+    },
+    "nameTrail": [],
+    "stories": [],
+    "anatomy": {
+      "media": null,
+      "parts": []
+    },
+    "practice": {
+      "notes": []
+    }
+  },
+  "moussaka-greek": {
+    "dish": {
+      "id": "d-moussaka",
+      "slug": "moussaka-greek"
+    },
+    "culture": [
+      {
+        "id": "moussaka-greek-culture-0",
+        "kind": "occasion",
+        "placeLabel": "Greece",
+        "periodLabel": null,
+        "label": "Baked and served as a main course, often as part of a table of several dishes.",
+        "scopeNote": null,
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Moussaka in context (2019)",
+          "href": null,
+          "title": "Moussaka in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "moussaka-greek-culture-1",
+        "kind": "at the table",
+        "placeLabel": "Greece",
+        "periodLabel": null,
+        "label": "Cut into squares and served from the dish it was baked in.",
+        "scopeNote": "The record does not establish whether it is served hot or at room temperature.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Moussaka in context (2019)",
+          "href": null,
+          "title": "Moussaka in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      }
+    ],
+    "venues": {
+      "today": [],
+      "history": []
+    },
+    "nameTrail": [],
+    "stories": [],
+    "anatomy": {
+      "media": null,
+      "parts": []
+    },
+    "practice": {
+      "notes": []
+    }
+  },
+  "ramen-japanese": {
+    "dish": {
+      "id": "d-ramen",
+      "slug": "ramen-japanese"
+    },
+    "culture": [
+      {
+        "id": "ramen-japanese-culture-0",
+        "kind": "occasion",
+        "placeLabel": "Japan",
+        "periodLabel": null,
+        "label": "Served as a meal in its own right, and as a late-night meal after a shift.",
+        "scopeNote": "The record does not establish how late the late-night serving runs.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Ramen in context (2019)",
+          "href": null,
+          "title": "Ramen in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "ramen-japanese-culture-1",
+        "kind": "serving",
+        "placeLabel": null,
+        "periodLabel": null,
+        "label": "The bowl is served with the broth, the noodles and the toppings added in the order the shop serves it.",
+        "scopeNote": null,
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Ramen in context (2019)",
+          "href": null,
+          "title": "Ramen in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "ramen-japanese-culture-2",
+        "kind": "at the table",
+        "placeLabel": "Japan",
+        "periodLabel": null,
+        "label": "Eaten from the bowl, with the noodles lifted rather than cut, and the broth often left to the last spoonful.",
+        "scopeNote": null,
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Ramen in context (2019)",
+          "href": null,
+          "title": "Ramen in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "ramen-japanese-culture-3",
+        "kind": "who makes it",
+        "placeLabel": "Japan",
+        "periodLabel": null,
+        "label": "The broth is made in the shop, over hours, and each shop's broth is the thing it is known for.",
+        "scopeNote": "The hours are not recorded for every shop.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Ramen in context (2019)",
+          "href": null,
+          "title": "Ramen in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "ramen-japanese-culture-4",
+        "kind": "meaning",
+        "placeLabel": "Japan",
+        "periodLabel": null,
+        "label": "A regional dish that became an everyday one, and the name came to mean the bowl rather than the shop.",
+        "scopeNote": "A single reading resting on one source.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Ramen in context (2019)",
+          "href": null,
+          "title": "Ramen in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "ramen-japanese-culture-5",
+        "kind": "the name",
+        "placeLabel": "Japan",
+        "periodLabel": null,
+        "label": "The word for the dish names the noodles it is built on.",
+        "scopeNote": null,
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Ramen in context (2019)",
+          "href": null,
+          "title": "Ramen in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "ramen-japanese-culture-6",
+        "kind": "community",
+        "placeLabel": "Japan",
+        "periodLabel": null,
+        "label": "The shop I went to in Sapporo gave the broth twice the salt and let me take the lid off the pot to look at the chicken bones.",
+        "scopeNote": "One account, and it is a paraphrase rather than a transcript.",
+        "confidence": "high",
+        "citation": {
+          "label": "Fixture, Ramen in context (2019)",
+          "href": null,
+          "title": "Ramen in context",
+          "publisher": null,
+          "year": 2019
+        },
+        "evidence": "documented"
+      }
+    ],
+    "venues": {
+      "today": [],
+      "history": []
+    },
+    "nameTrail": [],
+    "stories": [],
+    "anatomy": {
+      "media": null,
+      "parts": []
+    },
+    "practice": {
+      "notes": []
+    }
+  }
+}
