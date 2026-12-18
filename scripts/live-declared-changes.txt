@@ -1036,3 +1036,36 @@ bundle:00ba3e857e18146c7645d95a5896fe0409aaec5efb884d198b00dc741a47f371  sources
 # against a disposable copy of live -- not typed.
 bundle:e4ed17890f3d7f5828d5f9a6ca33c66adf31a9e2ca4573e9d25a6822963455e9  dish_practice_notes +18 +0 +0
 bundle:e4ed17890f3d7f5828d5f9a6ca33c66adf31a9e2ca4573e9d25a6822963455e9  sources +4 +0 +0
+
+# ── pad-thai: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/pad-thai.depth.yaml`.
+#
+# Inserts 19 practice-note rows and 4 source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:02f5b3618517b5202461fc854cd6e4e3630c31cc1f6f633734b7d0e2f7d1de06  dish_practice_notes +19 +0 +0
+bundle:02f5b3618517b5202461fc854cd6e4e3630c31cc1f6f633734b7d0e2f7d1de06  sources +4 +0 +0
+
+# ── peking-duck: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/peking-duck.depth.yaml`.
+#
+# Inserts 18 practice-note rows and 4 source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:2ec22d8c236062f0c5a23c19d5d399223801752897ff53768d9c495b49cf764c  dish_practice_notes +18 +0 +0
+bundle:2ec22d8c236062f0c5a23c19d5d399223801752897ff53768d9c495b49cf764c  sources +4 +0 +0
+
+# ── bacalhau-a-bras: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/bacalhau-a-bras.depth.yaml`.
+#
+# Inserts 19 practice-note rows and 4 source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:840030cc710c3de074d7cc3d55657586d2e2207cfcf6b9535c08c236ccd6c662  dish_practice_notes +19 +0 +0
+bundle:840030cc710c3de074d7cc3d55657586d2e2207cfcf6b9535c08c236ccd6c662  sources +4 +0 +0

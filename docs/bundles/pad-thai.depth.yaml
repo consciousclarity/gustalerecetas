@@ -1,0 +1,231 @@
+# ── pad-thai ──────────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. It adds practice notes
+# and touches no other section, so applying it writes rows into
+# `dish_practice_notes` and nowhere else.
+#
+# Every note carries ONE source and the exact passage it comes from. The
+# locators are quoted verbatim from the captured source text in
+# docs/research-pilot-phase5/pad-thai-captures/.
+#
+# Where the sources disagree. The origin of pad thai is told two ways: one
+# account has the 1940s government of Phibunsongkhram creating it, another
+# dates the recipe to the 1960s. No note takes a side; the notes keep to the
+# cooking, the taste and the table.
+
+format_version: 1
+bundle_key: pad-thai.depth
+dish:
+  slug: pad-thai
+  name: Pad Thai
+
+sources:
+  - key: s01-gastronomica-finding-pad-thai
+    id: f4f096ff-0583-5199-b39f-cb3fb94a2f50
+    source_type: web
+    title: "Finding Pad Thai"
+    url: "https://gastronomica.org/2009/02/10/finding-pad-thai/"
+    year: 2009
+    language: en
+    citation_text: "Greeley, A. Finding Pad Thai. Gastronomica 9:1 (2009)."
+    source_class: S5
+  - key: s02-smithsonian-surprising-history-pad-thai
+    id: cf5eec00-c01f-5105-b310-8e785643844a
+    source_type: web
+    title: "The Surprising History of Pad Thai"
+    url: "https://www.smithsonianmag.com/travel/the-surprising-history-of-pad-thai-180984625/"
+    year: 2024
+    language: en
+    citation_text: "Kliger, I. The Surprising History of Pad Thai. Smithsonian Magazine (2024)."
+    source_class: S5
+  - key: s03-mahidol-thesis-kway-teow-localization
+    id: 4b1b9f30-b6b2-5cb3-ae5c-d5a184fd2abb
+    source_type: web
+    title: "The localization of Chinese food in Thailand: the case study of kway teow"
+    url: "https://repository.li.mahidol.ac.th/items/e2f44f19-523a-4dc4-95d3-4dc86b44e80a"
+    year: 2025
+    language: en
+    citation_text: "Yao, Y. The localization of Chinese food in Thailand: the case study of kway teow. Doctoral thesis, Mahidol University (2025)."
+    source_class: S2
+  - key: s04-national-identities-pad-thai-thai-ization
+    id: 2daba187-c9b9-5289-831f-1a4a88c2a030
+    source_type: web
+    title: "Pad Thai: the Thai-ization of Chinese food and the Thai nationalism project by the Phibunsongkhram government"
+    url: "https://www.tandfonline.com/doi/full/10.1080/14608944.2024.2369818"
+    year: 2024
+    language: en
+    citation_text: "Yao, Y., Yang, B., Wang, X. Pad Thai: the Thai-ization of Chinese food and the Thai nationalism project by the Phibunsongkhram government. National Identities 26(5) (2024)."
+    source_class: S2
+
+practice_notes:
+  # ── preparation: cooking_technique ──
+  - key: p-water-first
+    kind: preparation
+    dimension: cooking_technique
+    sequence: 1
+    label: "Water first, then sauce"
+    what_changes: "One recipe adds the water to the noodles first and stirs until it is absorbed, then adds the pad thai sauce and keeps stirring until everything is thoroughly mixed."
+    source: s01-gastronomica-finding-pad-thai
+    locator: "Add the water, stirring until it is absorbed, then add the _pad_ Thai sauce and keep stirring until everything is thoroughly mixed."
+  - key: p-sauteed-not-boiled
+    kind: preparation
+    dimension: cooking_technique
+    sequence: 2
+    label: "Sauce first, water only if needed"
+    what_changes: "Here the noodles are sautéed in a pan of sauce rather than boiled like pasta, until they take up enough flavor and enough liquid to soften. If they are flavored but still firm, she says, add water, not more sauce."
+    source: s02-smithsonian-surprising-history-pad-thai
+    locator: "We don’t cook the noodles like you cook pasta, we sauté them in a pan of sauce. The idea is to cook the noodles until they absorb enough sauce to get the flavor right—but they also need to absorb enough liquid to get soft,” she says. “The trick is this: If the noodles have already absorbed all the flavor in the pan but still aren’t quite soft enough, we don’t add more sauce, we add more water."
+  # ── preparation: component_dish ──
+  - key: p-wet-or-dry
+    kind: preparation
+    dimension: component_dish
+    sequence: 1
+    label: "Unlike wet or dry noodles"
+    what_changes: "One account says pad thai differed from the Chinese noodle dishes then popular, which were either wet or dry."
+    source: s01-gastronomica-finding-pad-thai
+    locator: "Why these particular noodles? They differed from the then-popular Chinese dishes of either wet or dry noodles."
+  - key: p-wok-fried-noodle
+    kind: preparation
+    dimension: component_dish
+    sequence: 2
+    label: "The earlier fried noodle"
+    what_changes: "A fried noodle dish, rice noodles stir-fried in a wok, had already arrived with Chinese immigrants before the 1940s, though it was only one of many popular stir-fries."
+    source: s02-smithsonian-surprising-history-pad-thai
+    locator: "Before the 1940s, a dish called “fried noodle,” or _kuay teaw pad_ in Thai, had arrived with the Chinese immigration. Rice noodles were cooked using a wok for stir-frying. However, this was just one of many popular stir-fry recipes."
+  # ── preparation: regional_style ──
+  - key: p-chanthaburi-dry
+    kind: preparation
+    dimension: regional_style
+    sequence: 1
+    label: "Chanthaburi: a dry dish"
+    what_changes: "In Chanthaburi Province in southeast Thailand, pad thai made with chantabun noodles is a dry dish."
+    source: s02-smithsonian-surprising-history-pad-thai
+    locator: "pad thai made with _chantabun_ noodles from Chanthaburi Province in southeast Thailand is a dry dish"
+  - key: p-korat-juicy
+    kind: preparation
+    dimension: regional_style
+    sequence: 2
+    label: "Korat: juicier and sourer"
+    what_changes: "In the deep rural inland, the Korat variety uses thinner noodles and has a juicier texture and a more distinctly sour taste from the local tamarind."
+    source: s02-smithsonian-surprising-history-pad-thai
+    locator: "while the _korat_ variety from the deep rural inland of Thailand is made with thinner noodles, with a juicier texture and a more distinctly sour taste from the local tamarind."
+  # ── preparation: modern_adaptation ──
+  - key: p-fine-dining
+    kind: preparation
+    dimension: modern_adaptation
+    sequence: 1
+    label: "The fine-dining spin"
+    what_changes: "At Potong, the fine-dining pad thai bears little resemblance to the street dish: it looks like a shrimp covered in a Thai flag, made of a thin noodle layered into five coloured strips."
+    source: s02-smithsonian-surprising-history-pad-thai
+    locator: "At first glance, the fine-dining spin on pad thai served at Potong bears little resemblance to the traditional street food dish. A visually stunning dish, it looks like a shrimp covered in a Thai flag. On closer inspection, it becomes clear that the flag is in fact made of noodle, or a thin noodle cut and layered into five differently colored strips, two white, two red, one blue, like the country’s flag."
+  - key: p-protein-choice
+    kind: preparation
+    dimension: modern_adaptation
+    sequence: 2
+    label: "Vegetarian, or your protein"
+    what_changes: "Pad thai can be a vegetarian dish, but different chefs also add the protein of their choice, such as shrimp, crab, salmon or even Wagyu beef."
+    source: s02-smithsonian-surprising-history-pad-thai
+    locator: "Pad thai can be a vegetarian dish, but different chefs also put their own spin on it by adding the protein of their choice, such as shrimp, crab, salmon or even Wagyu beef."
+
+  # ── sensory ──
+  - key: s-portrait
+    kind: sensory
+    sequence: 1
+    label: "Sour, salty, sweet"
+    sensory_text: "Sour from the paste of the tamarind fruit, salty from Thailand's signature fermented fish sauce, and sweet from the sugar of the coconut or palmyra tree."
+    source: s02-smithsonian-surprising-history-pad-thai
+    locator: "The sour taste comes from the paste made from the fruit of the tamarind tree that grows everywhere in Thailand, while the saltiness is produced by the country’s signature fermented fish sauce. As for the sweet flavor, it comes from the sugar of the coconut or palmyra tree."
+
+  # ── at the table ──
+  - key: t-garnish
+    kind: at_the_table
+    sequence: 1
+    label: "Garnish with sprouts and lime"
+    instruction_text: "Finish with bean sprouts and lime quarters on the plate."
+    source: s01-gastronomica-finding-pad-thai
+    locator: "Mix well, spoon portions onto two individual serving dishes, garnish with the remaining bean sprouts and lime quarters, and serve."
+  - key: t-chili
+    kind: at_the_table
+    sequence: 2
+    label: "Set the heat yourself"
+    instruction_text: "Add chili flakes to taste, since the heat depends on how much you add."
+    source: s02-smithsonian-surprising-history-pad-thai
+    locator: "The spiciness of pad thai—one of the characteristics that makes it distinctly Thai—can easily be controlled to suit individual tastes, since it depends on the amount of chili flakes added."
+  - key: t-crisp-garnish
+    kind: at_the_table
+    sequence: 3
+    label: "Something crisp"
+    instruction_text: "Bangkok natives often garnish it with something crisp, like raw mango or sour star fruit."
+    source: s01-gastronomica-finding-pad-thai
+    locator: "Bangkok natives often garnish the dish with something crisp, like raw sour fruit or raw mango, or even sour star fruit, banana blossoms"
+
+  # ── questions ──
+  - key: q-shortcuts
+    kind: question
+    sequence: 1
+    label: "Can I take a shortcut?"
+    question_text: "Can I skip an ingredient or take a shortcut?"
+    answer_text: "Per this source, not if you want an authentic dish: Nongkran Daks, a Thai cook and restaurant owner, advises against any shortcuts and against leaving out any ingredients."
+    source: s01-gastronomica-finding-pad-thai
+    locator: "says Thai cook and restaurant owner Nongkran Daks, whose local fame has spread thanks to this signature recipe. For an authentic dish, she advises, don’t take any shortcuts and don’t leave out any ingredients."
+  - key: q-hard-noodles
+    kind: question
+    sequence: 2
+    label: "What if noodles stay hard?"
+    question_text: "The noodles still look hard in the wok. What do I do?"
+    answer_text: "Add more cold water and stir again; the noodles should end up looking soft and moist."
+    source: s01-gastronomica-finding-pad-thai
+    locator: "The noodles should appear soft and moist. If they look hard, add more cold water and stir again."
+  - key: q-double
+    kind: question
+    sequence: 3
+    label: "Will doubling save time?"
+    question_text: "Will doubling the recipe save time?"
+    answer_text: "No. Doubling the recipe does not save time, because the noodles are done within minutes, quickly enough to feed a crowd."
+    source: s01-gastronomica-finding-pad-thai
+    locator: "Don’t double the recipe to save time—the noodles are done quickly enough to feed a crowd within minutes."
+
+  # ── present day ──
+  - key: ctx-thailand
+    kind: present_day
+    context_kind: local_tradition
+    country: Thailand
+    sequence: 1
+    label: "In Thailand"
+    difference: "Pad thai is not only a Bangkok street dish: it spread to rural villages, where locals enjoyed it."
+    source: s01-gastronomica-finding-pad-thai
+    locator: "From Bangkok’s city streets the recipe spread to rural villages, where locals enjoyed the dish."
+  - key: ctx-national-food
+    kind: present_day
+    context_kind: documented_reception
+    country: Thailand
+    sequence: 2
+    label: "A national dish, by policy"
+    difference: "One study describes pad thai as an innovation of Chinese kway teow through Thai-ization, disseminated top-down by the Phibunsongkhram government and included in its National Nutrition Project."
+    source: s04-national-identities-pad-thai-thai-ization
+    locator: "The innovation of Pad Thai was one such nationalist policy that was disseminated top-down by the Phibunsongkhram government, making it a national food of Thailand by highlighting its Thai characteristics and including it in its National Nutrition Project."
+  - key: ctx-worldwide
+    kind: present_day
+    context_kind: documented_reception
+    region: Worldwide
+    sequence: 3
+    label: "Around the world"
+    difference: "One website counted at least 11,600 Thai restaurants, many bearing the name Pad Thai, operating worldwide in 2007."
+    source: s01-gastronomica-finding-pad-thai
+    locator: "according to the Web site http://www.thaikitchen.org, at least 11,600 Thai restaurants (many bearing the name _Pad_ Thai) operated worldwide in 2007."
+
+  # ── study ──
+  - key: study-stages
+    kind: study
+    study_kind: before_after_preservation
+    sequence: 1
+    label: "Kway teow shops: first and last of three stages"
+    study_payload:
+      before:
+        label: "First stage: rooting (kway teow shops)"
+        text: "Chinese immigrants substituted local ingredients because of food shortages, and, this study says, the Thai government introduced the Thai-style Pad Thai, promoting the Thai-ization of kway teow."
+      after:
+        label: "Third stage: re-inventing authenticity (kway teow shops)"
+        text: "After a middle stage of adjustment and integration, shops facing market competition enhanced their brand appeal by emphasizing Chinese culinary characteristics."
+    source: s03-mahidol-thesis-kway-teow-localization
+    locator: "The first stage is the “rooting stage,” characterized by adaptation and innovation. Initially, the consumers of kway teow were predominantly Chinese immigrants. However, due to food shortages, Chinese immigrants had to substitute local ingredients to adapt to Thailand's social and economic environment. During this stage, the Thai government also introduced the Thai-style Pad Thai, promoting the Thai-ization of kway teow. The second stage is the “adjustment and integration stage.” During this stage, the variety of kway teow increased, with a diversification of side dishes and seasonings, incorporating more Thai cooking techniques and flavors. Through the integration with Thai culinary culture, a unique Thai-style kway teow gradually emerged, and the introduction of new varieties further promoted the popularization of kway teow. The third stage is the “re-inventing authenticity stage,” where kway teow shops faced market competition and enhanced their brand appeal by emphasizing Chinese culinary characteristics."
