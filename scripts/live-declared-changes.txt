@@ -1069,3 +1069,36 @@ bundle:2ec22d8c236062f0c5a23c19d5d399223801752897ff53768d9c495b49cf764c  sources
 # against a disposable copy of live -- not typed.
 bundle:840030cc710c3de074d7cc3d55657586d2e2207cfcf6b9535c08c236ccd6c662  dish_practice_notes +19 +0 +0
 bundle:840030cc710c3de074d7cc3d55657586d2e2207cfcf6b9535c08c236ccd6c662  sources +4 +0 +0
+
+# ── chole-bhature: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/chole-bhature.depth.yaml`.
+#
+# Inserts nineteen practice-note rows and four source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:abb1a2a11b304719d60b9cbd786f2d39a408129c5cf3df3cace8cc18dae864fd  dish_practice_notes +19 +0 +0
+bundle:abb1a2a11b304719d60b9cbd786f2d39a408129c5cf3df3cace8cc18dae864fd  sources +4 +0 +0
+
+# ── risotto-alla-milanese: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/risotto-alla-milanese.depth.yaml`.
+#
+# Inserts nineteen practice-note rows and four source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:9e436e6e773a464bf9d68e9395d699fcc57ad2bfc8cd2c58b035061128cacc04  dish_practice_notes +19 +0 +0
+bundle:9e436e6e773a464bf9d68e9395d699fcc57ad2bfc8cd2c58b035061128cacc04  sources +4 +0 +0
+
+# ── bandeja-paisa: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/bandeja-paisa.depth.yaml`.
+#
+# Inserts nineteen practice-note rows and six source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:f6ccaf843bf2510de6df4727411df109dc308c236cc118e40c270fdd8dfc62a1  dish_practice_notes +19 +0 +0
+bundle:f6ccaf843bf2510de6df4727411df109dc308c236cc118e40c270fdd8dfc62a1  sources +6 +0 +0
