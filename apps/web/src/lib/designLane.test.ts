@@ -364,8 +364,9 @@ function idKeyFor(id: string): string {
 
 // ── 6. The section order is fixed, and every section has a line ──────────
 //
-// DISH-PAGE.md §2's order, and §5's promise that a section never
-// disappears.
+// Locks the current registry order (`DISH_SECTION_ORDER`) during WP-V3
+// Step 1 (full section reordering into DISH-PAGE.md §2's final order
+// happens across Steps 2–5 as each section is rebuilt).
 const EXPECTED_ORDER = [
   "Overview",
   "Where it belongs",
@@ -382,7 +383,7 @@ const EXPECTED_ORDER = [
 assert.deepEqual(
   DISH_SECTION_ORDER.map((e) => e.label),
   EXPECTED_ORDER,
-  "the dish page's section order must match DISH-PAGE.md §2",
+  "the dish page's section registry order changed unexpectedly",
 );
 
 // EVERY SECTION THAT CAN BE EMPTY HAS AN EMPTY LINE.
@@ -487,5 +488,22 @@ assert.equal(
   null,
 );
 assert.equal(fillDishString("Cook it · {recipes} recipes", {}), null);
+
+// ── 8. First-screen & body-rail structural invariants ─────────────────────
+const headerSource = read("components", "DishHeader.tsx");
+assert.ok(
+  headerSource.includes("DISH_SABI_LINES.newlyAdded"),
+  "DishHeader newlyAdded branch must render DISH_SABI_LINES.newlyAdded",
+);
+assert.ok(
+  !/\.dp-rail\b/.test(read("styles", "dish-page.css")),
+  "dish-page.css must not carry dead .dp-rail rules (the live rail is .dsn inside .dp-body__rail)",
+);
+const slugPageSource = read("pages", "dishes", "[slug].astro");
+assert.ok(
+  slugPageSource.includes('class="dp-body__rail"') &&
+    slugPageSource.includes("<DishSectionNav"),
+  "[slug].astro must mount DishSectionNav in .dp-body__rail so it sticks for the whole body scroll",
+);
 
 console.log("OK: the design lane's invariants hold.");

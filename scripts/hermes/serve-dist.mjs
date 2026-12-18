@@ -27,9 +27,9 @@ import { readFile, stat } from "node:fs/promises";
  *     node scripts/hermes/serve-dist.mjs [port] [dist-dir]
  */
 import { createServer } from "node:http";
-import { extname, join, resolve } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 
-const PORT = Number(process.argv[2] ?? process.env.PORT ?? 4331);
+const PORT = Number(process.argv[2] ?? process.env.PORT ?? 4333);
 const ROOT = resolve(process.argv[3] ?? "apps/web/dist");
 const API_ORIGIN = process.env.API_ORIGIN ?? "http://127.0.0.1:8742";
 
@@ -64,8 +64,11 @@ const server = createServer(async (req, res) => {
     return;
   }
 
-  let file = join(ROOT, decodeURIComponent(url.pathname));
-  if (!file.startsWith(ROOT)) {
+  let file = resolve(
+    ROOT,
+    decodeURIComponent(url.pathname).replace(/^\/+/, ""),
+  );
+  if (file !== ROOT && !file.startsWith(ROOT + sep)) {
     res.writeHead(403).end("forbidden");
     return;
   }
@@ -73,7 +76,8 @@ const server = createServer(async (req, res) => {
     const info = await stat(file);
     if (info.isDirectory()) file = join(file, "index.html");
   } catch {
-    file = join(ROOT, "index.html");
+    res.writeHead(404).end("not found");
+    return;
   }
   try {
     const body = await readFile(file);

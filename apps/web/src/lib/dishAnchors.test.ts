@@ -94,20 +94,6 @@ const SECTION_COMPONENTS = [
 ];
 
 /**
- * THE SHELL FILES THE SECTION'S HEADING IS RENDERED IN.
- *
- * WP-V3 Step 1 moved the section's frame into a shared shell
- * (`components/dish/SectionShell.tsx`), so the `<h2 id={...}>` no
- * longer sits in the same file as the section's call site.
- *
- * THE INVARIANTS DO NOT MOVE WITH THE MARKUP, so the test follows the
- * id: it checks that the id is still on a HEADING (wherever that
- * heading is rendered), that it is still used ONCE, and that the
- * wrapper still names the region through `aria-labelledby`.
- */
-const SHELL_FILES = ["DishContentSections.tsx", "dish/SectionShell.tsx"];
-
-/**
  * The overview is the one section whose anchor is NOT on a heading.
  *
  * The nav's "Overview" link must land on the overview BLOCK -- the
@@ -202,10 +188,15 @@ test("no section heading and its wrapper claim the same id", () => {
           `a document may only carry an id once, or a fragment link resolves to the wrong element`,
       );
 
-      // The wrapper names it through aria-labelledby instead.
+      // The wrapper names it through aria-labelledby instead: either directly
+      // on a raw <section> or via <SectionShell id={DISH_SECTION_IDS.<key>}>
+      // which itself sets aria-labelledby={id}.
+      const usesSectionShell = new RegExp(
+        `<SectionShell[\\s\\S]*?id=\\{DISH_SECTION_IDS\\.${key}\\}`,
+      ).test(source);
       assert.ok(
         source.includes(`aria-labelledby={DISH_SECTION_IDS.${key}}`) ||
-          shell.includes("aria-labelledby={id}"),
+          (usesSectionShell && shell.includes("aria-labelledby={id}")),
         `${file}: the "${key}" section wrapper does not point at its heading`,
       );
     }
@@ -408,8 +399,8 @@ test("the overview island does not receive the data of sections it does not rend
   // ingredient list for every dish on the page.
   assert.match(
     dishDetail,
-    /<DishHeader|<DishFirstScreen/,
-    "the overview island no longer renders a first screen",
+    /<DishHeader\b/,
+    "the overview island no longer renders DishHeader",
   );
 });
 

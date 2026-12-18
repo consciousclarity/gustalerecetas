@@ -10,7 +10,7 @@
  *   - `nasi-goreng`        -- rich (the fullest dish)
  *   - `chongqing-hot-pot`  -- rich
  *   - `ramen-japanese`     -- many forms
- *   - `dolma`              -- RIGHT TO LEFT (the Arabic endonym)
+ *   - `bulgur`             -- RIGHT TO LEFT (the Arabic endonym)
  *   - `moussaka-greek`     -- sparse (only an intro)
  *
  * WHY `bulgur` AND NOT `maqluba`
@@ -56,8 +56,8 @@
  */
 import { chromium } from "playwright";
 
-const BASE_URL = process.env.BASE_URL ?? "http://127.0.0.1:4331";
-const OUT = process.env.SHOT_DIR ?? "/tmp/wp-v3-step1-shots";
+const BASE_URL = process.env.BASE_URL ?? "http://127.0.0.1:4333";
+const OUT = process.env.SHOT_DIR ?? "docs/pr527-screenshots";
 
 /** The toolbar, and the overlay it mounts. Both are removed. */
 const STRIP_TOOLBAR = () => {
@@ -163,48 +163,52 @@ for (const fixture of FIXTURES) {
     const file = `${OUT}/${fixture.file}-${vp.tag}.png`;
     await page.screenshot({ path: file, fullPage: false });
 
-    // AND THE RAIL, which on a wide screen is a vertical column beside
-    // the content and on a narrow one is a horizontal bar under the
-    // masthead. It is the second half of Step 1, so it gets its own
-    // shot.
-    const railBox = await page.evaluate(() => {
-      const rail = document.querySelector(".dsn");
+    // SCROLLED VIEW: proves the rail genuinely sticks below the first
+    // screen (vertical sidebar at 1440 px, horizontal sticky bar at 390 px)
+    // AND shows the converted section shells + InkRule + empty states.
+    const scrollTargetY = await page.evaluate(() => {
+      const body = document.querySelector(".dp-body");
+      if (!body) return 900;
+      const rect = body.getBoundingClientRect();
+      return Math.max(600, Math.round(window.scrollY + rect.top + 240));
+    });
+    await page.evaluate((y) => window.scrollTo(0, y), scrollTargetY);
+    await page.waitForTimeout(500);
+
+    const scrolledFile = `${OUT}/${fixture.file}-${vp.tag}-scrolled.png`;
+    await page.screenshot({ path: scrolledFile, fullPage: false });
+
+    // VERIFY STICKY RAIL GEOMETRY AFTER SCROLLING.
+    // A rail that stopped sticking would have scrolled off the top
+    // (`y < 0`) or have collapsed to a 1 px sliver.
+    const railMetrics = await page.evaluate(() => {
+      const rail = document.querySelector(".dp-body__rail .dsn");
       if (!rail) return null;
       const r = rail.getBoundingClientRect();
-      return { x: r.x, y: r.y, width: r.width, height: r.height };
+      const scrollOverflow =
+        document.documentElement.scrollWidth - window.innerWidth;
+      return {
+        x: r.x,
+        y: r.y,
+        width: r.width,
+        height: r.height,
+        scrollOverflow,
+      };
     });
-    if (!railBox) {
+    if (!railMetrics || railMetrics.height < 24 || railMetrics.y < 0) {
       console.error(
-        `  FAIL -- ${fixture.slug} @${vp.width}px has no rail (.dsn)`,
+        `  FAIL -- ${fixture.slug} @${vp.width}px sticky rail invalid after scroll:`,
+        railMetrics,
+      );
+      failures += 1;
+    } else if (railMetrics.scrollOverflow > 1) {
+      console.error(
+        `  FAIL -- ${fixture.slug} @${vp.width}px horizontal overflow: ${railMetrics.scrollOverflow}px`,
       );
       failures += 1;
     } else {
-      // THE CLIP IS CLAMPED TO THE VIEWPORT.
-      //
-      // A sticky element's box can sit ABOVE the viewport (the rail
-      // sticks under the header, so once the reader scrolls, the rail's
-      // top is under the header) or be measured as zero-height in a
-      // collapsed container. A clip with a zero or negative height is
-      // an error, and a clip that reaches past the viewport is a black
-      // band. So the clip is clamped on every side.
-      const pad = 12;
-      const top = Math.max(0, Math.min(railBox.y - pad, vp.height - 1));
-      const height = Math.max(
-        1,
-        Math.min(railBox.height + pad * 2, vp.height - top),
-      );
-      const railFile = `${OUT}/${fixture.file}-${vp.tag}-rail.png`;
-      await page.screenshot({
-        path: railFile,
-        clip: {
-          x: Math.max(0, Math.min(railBox.x - pad, vp.width - 1)),
-          y: top,
-          width: Math.max(1, Math.min(railBox.width + pad * 2, vp.width)),
-          height,
-        },
-      });
       console.log(
-        `  ok   ${fixture.slug} (${fixture.label}) @${vp.width}px -- ${file}`,
+        `  ok   ${fixture.slug} (${fixture.label}) @${vp.width}px -- rail y=${Math.round(railMetrics.y)} h=${Math.round(railMetrics.height)} overflow=${railMetrics.scrollOverflow}px`,
       );
     }
 

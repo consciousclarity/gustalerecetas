@@ -311,7 +311,7 @@ export function DishIngredientStrip({
 
   return (
     <div className="dish-first__ingredients">
-      <h2 className="dish-first__label">Key ingredients</h2>
+      <p className="dish-first__label dp-kicker">Made with</p>
       <ul className="dish-first__ing-list">
         {shown.map((ing) => (
           <li key={ing.slug}>

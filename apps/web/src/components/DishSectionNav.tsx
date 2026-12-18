@@ -175,19 +175,12 @@ export function DishSectionNav({ links, dishName }: DishSectionNavProps) {
   return (
     <nav className="dsn" aria-label={`${dishName} sections`} ref={navRef}>
       {/*
-        THE HEADING.
+        THE VISIBLE HEADING (≥ 1200 px).
 
-        The design lane's rail is headed "On this page" (COMPONENTS.md:
-        `nav[aria-label="On this page"]`). It is a heading, not a label,
-        so a screen reader announces the rail as a region with a name
-        -- and it is HIDDEN from the accessibility tree on the narrow
-        screen, where the rail is a horizontal bar of links under the
-        masthead and a heading above it would only take space.
-
-        The accessible NAME of the nav is the dish's sections, which is
-        what tells a reader the links are THIS DISH's sections and not
-        the site's. The heading is the visible name; the two are
-        different jobs, and both are kept.
+        The `<nav>` already carries the accessible name (`aria-label`), so
+        this visible mono-caps heading is `aria-hidden="true"` to avoid
+        announcing the region twice. Below 1200 px the rail is a single
+        horizontal sticky bar, so CSS hides this heading entirely.
       */}
       <p className="dsn__heading" aria-hidden="true">
         On this page

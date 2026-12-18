@@ -5,7 +5,7 @@ import {
   ownLanguageName,
 } from "../lib/dishFacts";
 import { selectDishHeroMedia } from "../lib/dishMedia";
-import { buildSectionLinks, DISH_SECTION_IDS } from "../lib/dishSections";
+import { DISH_SECTION_IDS } from "../lib/dishSections";
 import { DISH_SABI_LINES } from "../lib/dishStrings";
 import { filterHref, type PathPageSlugs } from "../lib/filterPages";
 import { isPreparedComponent } from "../lib/preparedComponents";
@@ -25,7 +25,6 @@ import { DishFieldGuideActions } from "./DishFieldGuideActions";
 import { DishIngredientStrip, toSlugSet } from "./DishFirstScreen";
 import { DishGallery } from "./DishGallery";
 import { DishHeader } from "./DishHeader";
-import { DishSectionNav } from "./DishSectionNav";
 import { EvidenceLabel } from "./EvidenceLabel";
 
 export interface DishDetailProps {
@@ -51,6 +50,18 @@ export interface DishDetailProps {
    * notice that the dish's claims are not yet evidenced.
    */
   unevidenced?: boolean;
+  /**
+   * Section counts for the §4.1 count-gated first-screen jump actions
+   * ("Eat it", "Cook it", "Follow its history", "See N forms").
+   * Passing only counts avoids pulling full section payloads into this island.
+   */
+  actionCounts?: {
+    places?: number;
+    venues?: number;
+    recipes?: number;
+    chapters?: number;
+    forms?: number;
+  };
   /**
    * Whether the depth reader's five sections are on the page.
    *
@@ -177,24 +188,13 @@ export function DishDetail({
   pathPages = null,
   shareUrl = "",
   unevidenced = false,
+  actionCounts,
   dimensions = [],
   names = [],
   places = [],
   preparations = [],
   ingredients = [],
   knownIngredientSlugs,
-  hasWhere = false,
-  hasHistory = false,
-  hasConnections = false,
-  hasVariants = false,
-  hasIngredients = false,
-  hasRecipes = false,
-  hasSources = false,
-  hasCulture = false,
-  hasWhereToEat = false,
-  hasNameTrail = false,
-  hasStories = false,
-  hasAnatomy = false,
 }: DishDetailProps) {
   const primaryCategory =
     categories.find((c) => c.isPrimary) ?? categories[0] ?? null;
@@ -411,32 +411,31 @@ export function DishDetail({
   // THE BREADCRUMB (DISH-PAGE.md §4.1): "Dishes › ‹Family› › ‹Dish›
   // (no family: Dishes › ‹Dish›)".
   //
-  // The family here is the dish's PRIMARY CATEGORY -- the same one the
-  // eyebrow's family part carries, and the same one the old breadcrumb
-  // used. It is not the dish's taxonomic family: that is a different
-  // vocabulary (a "form" family), and a breadcrumb that mixed the two
-  // would send a reader to a filter that answers a different question.
-  //
-  // THE DISH IS LAST, and it is not a link: it is the page you are on.
+  // Use the dish's taxonomic family when present (matching the eyebrow's
+  // family part), falling back to the primary category when a dish has
+  // no family classification yet. The dish itself is always last and
+  // is never a link.
   const headerBreadcrumb: Array<{ label: string; href?: string }> = [
-    ...(primaryCategory
+    ...(familyDimension
       ? [
           {
-            label: primaryCategory.name,
-            href: filterHref(pathPages, "category", primaryCategory.slug),
+            label: familyDimension.name,
+            href: `/dishes?family=${encodeURIComponent(familyDimension.slug)}`,
           },
         ]
-      : []),
+      : primaryCategory
+        ? [
+            {
+              label: primaryCategory.name,
+              href: filterHref(pathPages, "category", primaryCategory.slug),
+            },
+          ]
+        : []),
     { label: dish.name },
   ];
 
   // THE EYEBROW (§4.1): "Dish · ‹Family› · ‹Course› — leave out a missing
   // part; never 'No evidence' here".
-  //
-  // The parts are the ones the page already builds for the old eyebrow
-  // (the kind, the family, the course), and the KIND is always first:
-  // it tells the reader what kind of thing this is before it names any
-  // of its classifications.
   const headerEyebrow: Array<{ label: string; href?: string }> = [
     {
       label: dish.contentType
@@ -449,27 +448,37 @@ export function DishDetail({
     })),
   ];
 
-  // The in-page nav. The ORDER is the mockup's; the MEMBERSHIP is data —
-  // a section the page does not render gets no link, so the nav can
-  // never point at an anchor that is not on the page.
-  //
-  // The flags describe the WHOLE page, not just this island: the
-  // sections below the map are rendered by DishContentSections, and
-  // the map itself is an island of its own.
-  const sectionLinks = buildSectionLinks({
-    hasWhere,
-    hasHistory,
-    hasConnections,
-    hasVariants,
-    hasIngredients,
-    hasRecipes,
-    hasSources,
-    hasCulture,
-    hasWhereToEat,
-    hasNameTrail,
-    hasStories,
-    hasAnatomy,
-  });
+  // ── §4.1 item 7: Count-gated first-screen jump actions ──────────────
+  // Each action renders ONLY when its count > 0 ("See N forms →" when >= 4).
+  const placeCount = actionCounts?.places ?? places.length;
+  const venueCount = actionCounts?.venues ?? 0;
+  const recipeCount = actionCounts?.recipes ?? 0;
+  const chapterCount = actionCounts?.chapters ?? 0;
+  const formCount = actionCounts?.forms ?? 0;
+
+  const eatItParts: string[] = [];
+  if (placeCount > 0) {
+    eatItParts.push(`${placeCount} ${placeCount === 1 ? "place" : "places"}`);
+  }
+  if (venueCount > 0) {
+    eatItParts.push(
+      `${venueCount} historic ${venueCount === 1 ? "venue" : "venues"}`,
+    );
+  }
+  const eatItLabel =
+    eatItParts.length > 0 ? `Eat it · ${eatItParts.join(" · ")}` : null;
+  const cookItLabel =
+    recipeCount > 0
+      ? `Cook it · ${recipeCount} ${recipeCount === 1 ? "recipe" : "recipes"}`
+      : null;
+  const historyLabel =
+    chapterCount > 0
+      ? `Follow its history · ${chapterCount} ${chapterCount === 1 ? "chapter" : "chapters"} →`
+      : null;
+  const formsLabel = formCount >= 4 ? `See ${formCount} forms →` : null;
+  const hasJumpActions = Boolean(
+    eatItLabel || cookItLabel || historyLabel || formsLabel,
+  );
 
   return (
     <article
@@ -483,14 +492,9 @@ export function DishDetail({
 
           `DishHeader` owns the ORDER, the SPACING and the TYPE
           (docs/design/DISH-PAGE.md §4.1); today's content arrives
-          through its slots. Nothing about this dish is in the shell --
-          a new dish inherits the design the moment it is published.
-
-          The COVER goes into the shell's `cover` slot. It is placed
-          there rather than beside the header because §3 puts it in a
-          two-column grid with the TEXT at 5fr and the COVER at 7fr, and
-          the DOM order stays the reading order (§4.1): the cover is
-          read after the native name, whatever the width.
+          through its slots. The section rail lives at body level in
+          `[slug].astro` (`.dp-body__rail`) so it sticks for the entire
+          page at both desktop (≥ 1200 px) and mobile/tablet (< 1200 px).
         */}
         <DishHeader
           breadcrumb={headerBreadcrumb}
@@ -504,21 +508,49 @@ export function DishDetail({
             <DishCover dishName={dish.name} origin={origin} media={media} />
           }
           intro={dish.description}
-          rail={
-            <>
-              {/* THE FIELD GUIDE ACTIONS.
-                  Save and Share sit above the section navigation,
-                  because both are about THIS dish, while the nav is
-                  about the page. */}
-              <DishFieldGuideActions dishName={dish.name} shareUrl={shareUrl} />
-              <DishSectionNav dishName={dish.name} links={sectionLinks} />
-            </>
-          }
           made={
             <DishIngredientStrip
               ingredients={keyIngredients}
               knownSlugs={toSlugSet(knownIngredientSlugs)}
             />
+          }
+          actions={
+            hasJumpActions ? (
+              <>
+                {eatItLabel && (
+                  <a
+                    className="dp-action-pill"
+                    href={`#${DISH_SECTION_IDS.where}`}
+                  >
+                    {eatItLabel}
+                  </a>
+                )}
+                {cookItLabel && (
+                  <a
+                    className="dp-action-pill"
+                    href={`#${DISH_SECTION_IDS.recipes}`}
+                  >
+                    {cookItLabel}
+                  </a>
+                )}
+                {historyLabel && (
+                  <a
+                    className="dp-action-link"
+                    href={`#${DISH_SECTION_IDS.history}`}
+                  >
+                    {historyLabel}
+                  </a>
+                )}
+                {formsLabel && (
+                  <a
+                    className="dp-action-link"
+                    href={`#${DISH_SECTION_IDS.variants}`}
+                  >
+                    {formsLabel}
+                  </a>
+                )}
+              </>
+            ) : null
           }
           notice={
             unevidenced ? (
@@ -539,17 +571,6 @@ export function DishDetail({
           sabi={DISH_SABI_LINES.firstScreen}
           facts={
             <>
-              {/* ─── The facts table (WP-C2) ──────────────────────────── */}
-              {/* The mockup puts a label/value table directly under the
-                introduction. It replaces the old meta grid: the grid was a
-                row of counters ("Variants 3", "Contributors 2") and one
-                value, and the counters were the part that told a reader
-                nothing.
-
-                The table says the same things and one more — WHERE the dish
-                belongs — and every row that has no value says "No
-                evidence", which is a statement about the record rather than
-                about the dish. */}
               <DishFactsTable rows={facts} dishName={dish.name} />
               {tags.length > 0 && (
                 <div className="rec-tags">
@@ -560,6 +581,16 @@ export function DishDetail({
                   ))}
                 </div>
               )}
+            </>
+          }
+          utility={
+            <>
+              <DishFieldGuideActions dishName={dish.name} shareUrl={shareUrl} />
+              <p className="dish-compare-link">
+                <a href={`/compare?a=${encodeURIComponent(dish.slug)}`}>
+                  Compare with another dish
+                </a>
+              </p>
             </>
           }
         />

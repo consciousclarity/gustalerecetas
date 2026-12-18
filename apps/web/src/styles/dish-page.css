@@ -1,5 +1,5 @@
 /* ============================================================
-   THE DISH-PAGE BUILDING BLOCKS (WP-V2) — docs/design/COMPONENTS.md
+   THE DISH-PAGE BUILDING BLOCKS (WP-V2 / WP-V3) — docs/design/COMPONENTS.md
    Class prefix `dp-`, BEM. Tokens only: every colour, font family and
    font size is a var() from docs/design/tokens.json. No per-dish rule
    ever goes in this file. scripts/design/check-design-css.mjs enforces it.
@@ -37,21 +37,29 @@
 }
 
 /* ── Section ── */
-.dp-section {
+.dp-section,
+.dp-section.dish-content__section,
+.dp-section.dish-where {
+  margin: 0;
   border-top: 1px solid var(--line);
   padding-block: var(--space-7);
 }
 @media (min-width: 900px) {
-  .dp-section {
+  .dp-section,
+  .dp-section.dish-content__section,
+  .dp-section.dish-where {
     padding-block: var(--section-pad);
   }
 }
-.dp-section__title {
+/* Specificity (0,2,0) beats legacy `.dish-content__section > h2` (0,1,1)
+   and `.dish-where > h2` (0,1,1) in global.css regardless of import order. */
+.dp-section > .dp-section__title {
   margin: 0;
   font-family: var(--display);
   font-weight: 400;
   font-size: var(--fs-display-2);
   line-height: var(--lh-display);
+  letter-spacing: normal;
   color: var(--ink);
 }
 .dp-section__body {
@@ -59,23 +67,27 @@
 }
 
 /* Empty: the compact form (DISH-PAGE.md §5). The section stays; it shrinks. */
-.dp-section--empty {
+.dp-section.dp-section--empty,
+.dp-section.dp-section--empty.dish-content__section,
+.dp-section.dp-section--empty.dish-where {
   padding-block: var(--space-5);
 }
-.dp-section--empty .dp-section__title {
+.dp-section.dp-section--empty > .dp-section__title {
   font-size: var(--fs-display-3);
 }
-.dp-section--empty .dp-section__body {
+.dp-section.dp-section--empty .dp-section__body {
   margin-top: var(--space-3);
 }
 @media (min-width: 900px) {
-  .dp-section--empty {
+  .dp-section.dp-section--empty,
+  .dp-section.dp-section--empty.dish-content__section,
+  .dp-section.dp-section--empty.dish-where {
     display: grid;
     grid-template-columns: 14rem minmax(0, 1fr);
     align-items: baseline;
     column-gap: var(--space-6);
   }
-  .dp-section--empty .dp-section__body {
+  .dp-section.dp-section--empty .dp-section__body {
     margin-top: 0;
   }
 }
@@ -244,49 +256,21 @@
    --space-7); below 900 px one column with the cover full-bleed
    directly under the native name."
 
-   So at 900 px and above the TEXT is the narrow column and the COVER
-   is the wide one -- which is the opposite of the usual reading
-   direction, because the cover is a picture: it can carry a 4:3 frame
-   at 7fr while the text stays at a readable measure.
+   DOM order is reading order (§4.1). `minmax(0, 1fr)` plus
+   `min-width: 0` on the grid items prevents an image's intrinsic width
+   from expanding the grid track past a 390 px viewport.
 
-   The DOM order is the reading order (§4.1). The COVER is placed in
-   the grid with an explicit grid-area, so the LAYOUT can put it
-   beside the title without the DOM changing -- a screen reader, a
-   200% zoom and an RTL render all meet the same sequence.
+   At ≥ 900 px, `grid-template-rows: repeat(12, max-content) 1fr` with
+   `row-gap: 0` and `.dp-header__cover { grid-row: 1 / 14 }` ensures
+   that when the cover is taller than the text stack, 100% of the
+   excess height is absorbed by the trailing `1fr` track BELOW the last
+   text item — never stretched into dead bands between text rows.
 */
 .dp-header {
   display: grid;
-  gap: var(--space-4);
-  /*
-     THE COLUMN IS NOT SIZED BY ITS CONTENT.
-
-     A grid's implicit column is sized to its content -- and the
-     content here includes the COVER, whose image carries an
-     intrinsic width (693px for the 4:3 frame the API returns). So
-     the column grew to 695px and the DOCUMENT scrolled sideways by
-     341px on a 390px phone: every piece of the first screen ran off
-     the right edge, and the review screenshot caught the text
-     clipped.
-
-     `minmax(0, 1fr)` says the column may be ZERO wide and may not be
-     sized by its content, and `min-width: 0` on the grid's children
-     says the same thing to them -- a grid item's default `min-width`
-     is `auto`, which is its content's minimum size, and that is the
-     rule that was letting the image push the column out.
-  */
+  row-gap: 0;
   grid-template-columns: minmax(0, 1fr);
-  /*
-     THE COLUMN SPAN (both columns).
-
-
-     Below 900 px the first screen is ONE column, so every piece spans
-     it. Above 900 px the text column is column 1 and the cover is
-     column 2, so the text pieces span column 1 only.
-
-     A variable, rather than a second copy of every rule, because the
-     two layouts must not drift: a rule written twice is written
-     twice wrong sooner or later.
-  */
+  padding-block-end: var(--space-6);
   --dp-text-col: 1 / -1;
   --dp-cover-col: 1 / -1;
 }
@@ -295,51 +279,23 @@
   grid-column: var(--dp-text-col);
   min-width: 0;
 }
+
 @media (min-width: 900px) {
-  /*
-     THE TWO COLUMNS.
-
-     §3: ">= 900 px a two-column grid (text 5fr - cover 7fr, gap
-     --space-7)". The TEXT is the narrow column and the COVER is the
-     wide one -- which is the opposite of the usual reading direction,
-     because the cover is a picture: it can carry a 4:3 frame at 7fr
-     while the text stays at a readable measure.
-
-     THE TEXT COLUMN IS ITS OWN STACK. Every piece of the text column
-     -- the breadcrumb, the eyebrow, the H1, the native name, the
-     intro, the rail, the ingredients, the actions, the Sabi line and
-     the facts -- is placed in COLUMN 1, in reading order, by the
-     source order alone. The cover is the only thing in COLUMN 2.
-
-     THE FIRST SCREEN WAS WRONG ONCE, and the way it was wrong is
-     worth recording: the cover was given `grid-row: 3`, so the H1 and
-     the intro were pushed BELOW the image instead of beside it. The
-     grid placed the cover in the second column but the TEXT stayed in
-     the first column's own rows, so the reader met the image before
-     the dish's NAME. A two-column grid needs the text column to be a
-     COLUMN, not a set of rows that happen to be narrow.
-
-     The column span is a VARIABLE (`--dp-text-col`), so the two
-     layouts share one set of rules instead of two copies of each
-     one, and `grid-column: 2` on the cover with an explicit
-     `grid-row: 1` puts the cover beside the text from the very top.
-  */
   .dp-header {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: repeat(12, max-content) 1fr;
     column-gap: var(--space-7);
     align-items: start;
     --dp-text-col: 1;
   }
   .dp-header__cover {
     --dp-cover-col: 2;
-    grid-row: 1 / span 8;
+    grid-row: 1 / 14;
     align-self: start;
   }
 }
 
 /* ── Breadcrumb ── */
-.dp-header__crumb {
-}
 .dp-header__crumb-list {
   display: flex;
   flex-wrap: wrap;
@@ -354,14 +310,23 @@
   text-transform: uppercase;
   color: var(--sub);
 }
+.dp-header__crumb-list a {
+  color: var(--sub);
+}
+.dp-header__crumb-list a:hover {
+  color: var(--accent);
+}
+.dp-header__crumb-list [aria-current="page"] {
+  color: var(--ink);
+}
 .dp-header__crumb-sep {
-  padding-inline: var(--space-1);
+  padding-inline-end: var(--space-1);
   color: var(--line-strong);
 }
 
 /* ── Eyebrow: Dish · ‹Family› · ‹Course› ── */
 .dp-header__eyebrow {
-  margin: 0;
+  margin: var(--space-3) 0 0;
   font-family: var(--mono);
   font-size: var(--fs-meta);
   letter-spacing: var(--tracking-caps);
@@ -371,10 +336,16 @@
 .dp-header__eyebrow a {
   color: inherit;
 }
+.dp-header__eyebrow a:hover {
+  color: var(--accent);
+}
+.dp-header__eyebrow-sep {
+  color: var(--line-strong);
+}
 
 /* ── The H1 ── */
 .dp-header__title {
-  margin: 0;
+  margin: var(--space-2) 0 0;
   font-family: var(--display);
   font-weight: 400;
   font-size: var(--fs-display-1);
@@ -385,14 +356,14 @@
 /*
    THE NATIVE NAME, in its own script.
 
-   `unicode-bidi: isolate` keeps the native run SEPARATE from the
-   Latin text around it. Without the isolate, a native name that ends
-   in a Latin letter, sitting next to an Arabic or Hebrew sentence,
-   joins into one bidirectional run -- and the punctuation at the
-   boundary can be pulled to the other end, inverting the line.
+   `unicode-bidi: isolate` keeps the native run separate from the Latin
+   text around it. `justify-self: start` keeps an RTL native name (e.g.
+   Arabic `برغل`) aligned to the inline-start edge of the text column
+   instead of floating to the far right of an LTR page.
 */
 .dp-header__native {
   margin: var(--space-2) 0 0;
+  justify-self: start;
   font-family: var(--script);
   font-size: var(--fs-display-3);
   line-height: var(--lh-snug);
@@ -400,23 +371,43 @@
   unicode-bidi: isolate;
 }
 
-/* ── The cover ── */
-/*
-   THE COVER, BELOW 900 PX.
-
-   §3: "below 900 px one column with the cover full-bleed directly
-   under the native name."
-
-   The cover is a SLOT in the shell, so the shell owns where it sits.
-   Below 900 px it spans the one column, and the "full-bleed" is the
-   PAGE's job -- the page's own container does the bleed, because a
-   component cannot bleed past its own parent's padding without
-   knowing what that padding is.
-*/
+/* ── The cover (§4.1: 3:2, full-bleed < 900 px) ── */
 .dp-header__cover {
   grid-column: var(--dp-cover-col);
   min-width: 0;
-  margin-block-start: var(--space-3);
+  margin-block-start: var(--space-4);
+}
+.dp-header__cover .dish-cover {
+  margin: 0;
+}
+.dp-header__cover .dish-cover__frame {
+  aspect-ratio: 3 / 2;
+}
+@media (max-width: 899px) {
+  .dp-header__cover {
+    margin-inline: calc(var(--page-pad-x) * -1);
+  }
+  .dp-header__cover .dish-cover__frame {
+    border-radius: 0;
+    border-inline: 0;
+  }
+  .dp-header__cover .dish-cover__cap {
+    padding-inline: var(--page-pad-x);
+  }
+}
+@media (max-width: 860px) {
+  /* Below 860 px, `main:has(.dish-page)` owns `--page-pad-x-sm` inset. */
+  .dp-header__cover {
+    margin-inline: calc(var(--page-pad-x-sm) * -1);
+  }
+  .dp-header__cover .dish-cover__cap {
+    padding-inline: var(--page-pad-x-sm);
+  }
+  /* Hide the redundant description on phones to keep chips/actions high;
+     keep attribution/licence visible. */
+  .dp-header__cover .dish-cover__cap > span:first-child {
+    display: none;
+  }
 }
 @media (min-width: 900px) {
   .dp-header__cover {
@@ -424,239 +415,24 @@
   }
 }
 
+/* ── The "newly added" Sabi notice ── */
+.dp-header__new {
+  margin-block-start: var(--space-4);
+}
+
 /* ── The intro ── */
 .dp-header__intro {
-  margin: var(--space-3) 0 0;
+  margin: var(--space-4) 0 0;
   max-width: var(--measure);
 }
 
-/* ── The rail ── */
-.dp-header__rail {
-  margin-block-start: var(--space-4);
-}
-
-/* ── Made with ── */
+/* ── Made with (ingredient chips) ── */
 .dp-header__made {
-  margin-block-start: var(--space-4);
-}
-
-/* ── The actions ── */
-.dp-header__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-block-start: var(--space-4);
-}
-@media (max-width: 899px) {
-  /* §4.1: "Below 900 px the pills are full width, 48 px." */
-  .dp-header__actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .dp-header__actions > * {
-    min-height: 48px;
-  }
-}
-
-/* ── The facts ── */
-.dp-header__facts {
   margin-block-start: var(--space-5);
 }
-
-/* ── The "newly added" notice ── */
-.dp-header__new {
-  margin-block-start: var(--space-3);
-}
-
-/* ============================================================
-   THE RAIL (DishRail) — COMPONENTS.md, DISH-PAGE.md §3
-   ============================================================ */
-
-/*
-   BELOW 1200 px the rail is a HORIZONTAL STICKY BAR.
-
-   It scrolls sideways with snap, and the links are at least 44 px
-   tall, because they are touch targets (§8: "targets ≥ 44 px on
-   touch").
-*/
-.dp-rail {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  padding-block: var(--space-1);
-}
-.dp-rail__heading {
-  flex: none;
-  margin: 0;
-  font-family: var(--mono);
-  font-size: var(--fs-meta);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
-}
-.dp-rail__list {
-  display: flex;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.dp-rail__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: var(--fs-small);
-  color: var(--ink);
-  text-decoration: none;
-  scroll-snap-align: start;
-}
-@media (max-width: 899px) {
-  /*
-     THE ACTIVE LINK'S TERRACOTTA BAR BECOMES AN UNDERLINE.
-
-     §3: "< 1200 px: ... active link has a 2px terracotta underline".
-     The bar is on the inline-start EDGE in the vertical rail, so it
-     becomes a border-bottom in the horizontal one -- the same mark,
-     in the place the reading direction puts it.
-  */
-  .dp-rail__link[aria-current="location"] {
-    border-bottom: 2px solid var(--accent);
-  }
-}
-
-/*
-   ABOVE 1200 px the rail is VERTICAL and STICKY.
-
-   It sits in the body's first column, beside the content, and it
-   stays put while the reader scrolls -- which is the point of a rail:
-   it is always the list of where you are.
-
-   The active link is ink 600 with a 2 px terracotta bar on its
-   inline-start edge. The bar is drawn, not coloured, so it survives
-   a monochrome render.
-*/
-@media (min-width: 1200px) {
-  .dp-rail {
-    display: block;
-    overflow: visible;
-    position: sticky;
-    top: calc(var(--nav-h) + var(--space-4));
-  }
-  .dp-rail__heading {
-    margin-block-end: var(--space-2);
-  }
-  .dp-rail__list {
-    display: block;
-  }
-  .dp-rail__item + .dp-rail__item {
-    margin-block-start: var(--space-1);
-  }
-  .dp-rail__link {
-    display: block;
-    padding-inline-start: var(--space-2);
-    border-inline-start: 2px solid transparent;
-    min-height: 0;
-    padding-block: var(--space-1);
-  }
-  .dp-rail__link[aria-current="location"] {
-    font-weight: 600;
-    border-inline-start-color: var(--accent);
-  }
-}
-
-/* ============================================================
-   THE RAIL, IN THE DESIGN LANE (DISH-PAGE.md §3)
-   ============================================================ */
-
-/*
-   THE RAIL'S HEADING.
-
-   "On this page", in mono caps -- the same voice as the section
-   kickers. It is HIDDEN from the accessibility tree: the nav already
-   carries the accessible name that says these are this dish's
-   sections, and a heading that repeats it would be read twice.
-
-   On the narrow screen it is hidden ENTIRELY: there the rail is a
-   horizontal bar of links under the masthead, and a heading above it
-   would cost a line of a phone screen for no gain.
-*/
-.dsn__heading {
-  display: none;
+.dp-header__made .dish-first__label {
   margin: 0 0 var(--space-2);
-  font-family: var(--mono);
-  font-size: var(--fs-meta);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
 }
-
-/*
-   ABOVE 1200 px THE RAIL BECOMES A VERTICAL, STICKY COLUMN.
-
-   §3: ">= 1200 px: a vertical sticky nav in the body's first column
-   -- mono caps heading 'On this page', links at 15 px, active link
-   ink 600 with a 2px terracotta bar on its inline-start edge."
-
-   The bar is DRAWN, not coloured: it is a border, so it survives a
-   monochrome render and it does not rely on the reader telling
-   terracotta from ink (DESIGN.md §8: "labels are text, never colour
-   alone").
-*/
-@media (min-width: 1200px) {
-  .dsn {
-    position: sticky;
-    top: calc(var(--nav-h) + var(--space-4));
-    margin: 0;
-    background: transparent;
-    border-bottom: 0;
-  }
-  .dsn__heading {
-    display: block;
-  }
-  .dsn__list {
-    display: block;
-    flex-wrap: nowrap;
-  }
-  .dsn__list li + li {
-    margin-top: var(--space-1);
-  }
-  .dsn__link {
-    display: block;
-    padding-inline-start: var(--space-2);
-    border-inline-start: 2px solid transparent;
-    border-bottom: 1px solid transparent;
-    line-height: 1.4;
-  }
-  .dsn__link:hover {
-    border-bottom-color: transparent;
-  }
-  .dsn__link[aria-current="true"] {
-    font-weight: 600;
-    border-inline-start-color: var(--accent);
-  }
-}
-
-/* ============================================================
-   THE "MADE WITH" CHIPS (DISH-PAGE.md §4.1, item 6)
-   ============================================================ */
-
-/*
-   BELOW 900 PX THE CHIPS ARE ONE SIDEWAYS-SCROLLING ROW.
-
-   §4.1: "Below 900 px one sideways-scrolling row."
-
-   The row scrolls because the chips are a ROW of things, and on a
-   phone a row of seven chips does not fit. It scrolls SIDEWAYS, not
-   vertically, so the first screen does not grow a band of chips
-   between the reader and the page -- which is the same reason the
-   rail scrolls sideways rather than wrapping.
-
-   The scroll is not a TRAP: the row is a scroll container with a
-   visible overflow, and the chips inside it are ordinary links, so a
-   keyboard user can reach every one of them with Tab.
-*/
 @media (max-width: 899px) {
   .dp-header__made .dish-first__ing-list {
     flex-wrap: nowrap;
@@ -668,17 +444,274 @@
     scroll-snap-align: start;
     flex: none;
   }
+  .dp-header__made .dish-first__ing {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
 }
-
-/*
-   THE `+N` CHIP.
-
-   It is the way to the rest of the ingredients, so it LOOKS like the
-   other chips -- it is a chip, not a button in a different shape --
-   and it is the LAST chip in the row, so the eye reads the six names
-   and then the way onwards.
-*/
 .dish-first__ing--more {
   color: var(--sub);
   border-color: var(--line-strong);
+}
+
+/* ── §4.1 item 7: Count-gated actions ── */
+.dp-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-block-start: var(--space-5);
+}
+.dp-action-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.dp-action-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.dp-action-pill:focus-visible,
+.dp-action-link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.dp-action-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--accent);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-decoration: none;
+}
+.dp-action-link:hover {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+@media (max-width: 899px) {
+  /* §4.1: "Below 900 px the pills are full width, 48 px." */
+  .dp-header__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dp-action-pill {
+    width: 100%;
+    min-height: 48px;
+  }
+  .dp-action-link {
+    min-height: 44px;
+  }
+}
+
+/* ── Sabi guide line inside first screen ── */
+.dp-header > .dp-sabi {
+  margin-block-start: var(--space-5);
+}
+
+/* ── Pool-A evidence notice ── */
+.dp-header__notice {
+  margin-block-start: var(--space-4);
+}
+
+/* ── The facts ── */
+.dp-header__facts {
+  margin-block-start: var(--space-5);
+}
+
+/* ── Quiet utility bar (Save, Share, Compare) ── */
+.dp-header__utility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.dp-header__utility .dish-compare-link {
+  margin: 0;
+}
+
+/* ============================================================
+   THE BODY LAYOUT & STICKY RAIL — docs/design/DISH-PAGE.md §3
+   ============================================================ */
+
+/*
+   BODY SHELL.
+
+   < 1200 px: single column; `.dp-body__rail` is a horizontal sticky
+   bar directly under the masthead (`top: var(--nav-h)`) that stays
+   pinned for the entire height of `.dp-body`.
+
+   ≥ 1200 px: two-column grid (`var(--rail-w) minmax(0, 1fr)`, gap
+   `--space-8`). `.dp-body__rail` is a vertical sticky sidebar in
+   column 1; `.dp-body__main` holds all body sections in column 2.
+*/
+.dp-body {
+  max-width: var(--wrap-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad-x);
+}
+@media (max-width: 860px) {
+  /* Below 860 px, `main:has(.dish-page)` already applies `--page-pad-x-sm`. */
+  .dp-body {
+    padding-inline: 0;
+  }
+}
+.dp-body__main {
+  min-width: 0;
+}
+.dp-body__main > .wrap {
+  max-width: none;
+  padding-inline: 0;
+}
+
+/*
+   THE RAIL BELOW 1200 PX — horizontal sticky bar.
+
+   Scoped under `.dp-body__rail` (specificity 0,2,0) so these rules
+   always beat the legacy `.dsn*` rules in global.css (0,1,0) regardless
+   of stylesheet import order.
+*/
+.dp-body__rail {
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  margin-block-end: var(--space-4);
+}
+.dp-body__rail .dsn {
+  position: relative;
+  top: auto;
+  margin: 0;
+  background: transparent;
+  border-bottom: 0;
+  overflow-x: visible;
+}
+.dp-body__rail .dsn__heading {
+  display: none;
+  margin: 0 0 var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.dp-body__rail .dsn__list {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-4);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dp-body__rail .dsn__list::-webkit-scrollbar {
+  display: none;
+}
+.dp-body__rail .dsn__list li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.dp-body__rail .dsn__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: var(--space-2);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+  color: var(--sub);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.dp-body__rail .dsn__link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.dp-body__rail .dsn__link[aria-current="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+/*
+   THE RAIL AT ≥ 1200 PX — vertical sticky column beside the body.
+
+   Active link is ink 600 with a drawn 2 px terracotta bar on its
+   inline-start edge (never colour alone; survives monochrome render).
+*/
+@media (min-width: 1200px) {
+  .dp-body {
+    display: grid;
+    grid-template-columns: var(--rail-w) minmax(0, 1fr);
+    column-gap: var(--space-8);
+    align-items: start;
+  }
+  .dp-body__rail {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--space-5));
+    z-index: 10;
+    background: transparent;
+    border-bottom: 0;
+    margin-block-end: 0;
+    padding-block-start: var(--space-2);
+  }
+  .dp-body__rail .dsn::after {
+    display: none;
+  }
+  .dp-body__rail .dsn__heading {
+    display: block;
+  }
+  .dp-body__rail .dsn__list {
+    display: block;
+    overflow: visible;
+  }
+  .dp-body__rail .dsn__list li + li {
+    margin-block-start: var(--space-1);
+  }
+  .dp-body__rail .dsn__link {
+    display: block;
+    min-height: 0;
+    padding-block: var(--space-1);
+    padding-inline-start: var(--space-3);
+    border-bottom: 0;
+    border-inline-start: 2px solid transparent;
+    font-size: var(--fs-small);
+    line-height: var(--lh-snug);
+    white-space: normal;
+  }
+  .dp-body__rail .dsn__link:hover {
+    color: var(--accent);
+    border-bottom-color: transparent;
+    border-inline-start-color: var(--line-strong);
+  }
+  .dp-body__rail .dsn__link[aria-current="true"] {
+    color: var(--ink);
+    font-weight: 600;
+    border-bottom-color: transparent;
+    border-inline-start-color: var(--accent);
+  }
 }

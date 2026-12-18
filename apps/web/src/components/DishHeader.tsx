@@ -89,6 +89,8 @@ export interface DishHeaderProps {
   actions?: ReactNode;
   /** The facts table. */
   facts?: ReactNode;
+  /** Quiet utility actions (Save, Share, Compare) kept distinct from §4.1 jump actions. */
+  utility?: ReactNode;
   /**
    * THE POOL-A NOTICE.
    *
@@ -132,6 +134,7 @@ export function DishHeader({
   made,
   actions,
   facts,
+  utility,
   notice,
   sabi = null,
   newlyAdded = false,
@@ -145,24 +148,23 @@ export function DishHeader({
             <li>
               <a href="/dishes">Dishes</a>
             </li>
-            {breadcrumb.map((crumb, i) => (
-              <li key={`${crumb.label}-${i}`}>
-                {i < breadcrumb.length - 1 ? (
-                  <>
-                    <span className="dp-header__crumb-sep" aria-hidden="true">
-                      ›
-                    </span>
-                    {crumb.href ? (
-                      <a href={crumb.href}>{crumb.label}</a>
-                    ) : (
-                      <span aria-current="page">{crumb.label}</span>
-                    )}
-                  </>
-                ) : (
-                  <span aria-current="page">{crumb.label}</span>
-                )}
-              </li>
-            ))}
+            {breadcrumb.map((crumb, i) => {
+              const isLast = i === breadcrumb.length - 1;
+              return (
+                <li key={`${crumb.label}-${i}`}>
+                  <span className="dp-header__crumb-sep" aria-hidden="true">
+                    ›
+                  </span>
+                  {!isLast && crumb.href ? (
+                    <a href={crumb.href}>{crumb.label}</a>
+                  ) : isLast ? (
+                    <span aria-current="page">{crumb.label}</span>
+                  ) : (
+                    <span>{crumb.label}</span>
+                  )}
+                </li>
+              );
+            })}
           </ol>
         </nav>
       )}
@@ -172,7 +174,11 @@ export function DishHeader({
         <p className="dp-header__eyebrow">
           {eyebrow.map((part, i) => (
             <span key={`${part.label}-${i}`}>
-              {i > 0 && <span className="dp-header__eyebrow-sep"> · </span>}
+              {i > 0 && (
+                <span className="dp-header__eyebrow-sep" aria-hidden="true">
+                  {" · "}
+                </span>
+              )}
               {part.href ? <a href={part.href}>{part.label}</a> : part.label}
             </span>
           ))}
@@ -211,10 +217,12 @@ export function DishHeader({
       {/*
         A NEWLY ADDED DISH gets Sabi above the intro (§7). The line
         says the page is young; it says nothing about the dish itself.
+        One Sabi per screen region (SABI.md §2), so this replaces the
+        ordinary guide line on newly added dishes.
       */}
-      {newlyAdded && sabi && (
+      {newlyAdded && (
         <div className="dp-header__new">
-          <SabiLine text={sabi} />
+          <SabiLine text={DISH_SABI_LINES.newlyAdded} />
         </div>
       )}
 
@@ -247,6 +255,9 @@ export function DishHeader({
 
       {/* ─── 8. The facts. Always all five rows. ───────────────────── */}
       {facts && <div className="dp-header__facts">{facts}</div>}
+
+      {/* ─── Quiet utility bar (Save, Share, Compare) ──────────────── */}
+      {utility && <div className="dp-header__utility">{utility}</div>}
     </div>
   );
 }

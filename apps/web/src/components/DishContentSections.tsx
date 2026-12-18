@@ -346,80 +346,85 @@ export function DishContentSections({
           grid does it: the two sections are siblings in a two-column
           grid, and on a narrow screen they stack. */}
       <div className="dish-content__pair">
-        {hasIngredients && (
-          <SectionShell
-            id={DISH_SECTION_IDS.ingredients}
-            title="What's in it"
-            kicker={DISH_SECTION_KICKERS.whatsInIt}
-            className="dish-content__section dish-ingredients-block"
-          >
-            {/*
-                THE INGREDIENT LIST: NO QUANTITIES (D21-10).
+        <SectionShell
+          id={DISH_SECTION_IDS.ingredients}
+          title="What's in it"
+          kicker={DISH_SECTION_KICKERS.whatsInIt}
+          density={hasIngredients ? "rich" : "empty"}
+          className="dish-content__section dish-ingredients-block"
+        >
+          {hasIngredients ? (
+            <>
+              {/*
+                  THE INGREDIENT LIST: NO QUANTITIES (D21-10).
 
-                The brief asks for "no quantities, and prepared
-                components listed once". The list used to print the
-                quantity -- "4 medium Eggplant" -- which turns an
-                ingredient list into half a recipe. The site has a
-                Recipes section for the recipe; an ingredient list that
-                carries quantities invites the reader to treat the
-                encyclopedia page as the recipe, and the two are
-                different things.
+                  The brief asks for "no quantities, and prepared
+                  components listed once". The list used to print the
+                  quantity -- "4 medium Eggplant" -- which turns an
+                  ingredient list into half a recipe. The site has a
+                  Recipes section for the recipe; an ingredient list that
+                  carries quantities invites the reader to treat the
+                  encyclopedia page as the recipe, and the two are
+                  different things.
 
-                A quantity that is not a quantity is also dropped: the
-                API carries a `quantity` column that sometimes holds a
-                UNIT rather than a count ("medium"), and "medium
-                Eggplant" is not an ingredient either. The name is
-                the ingredient; everything else belongs to the recipe.
-            */}
-            <div className="ing-list">
-              {plainIngredients.map((ing) => (
-                <div className="ing" key={ing.ingredientId}>
-                  <span className="qty">{ing.name}</span>
-                </div>
-              ))}
-            </div>
+                  A quantity that is not a quantity is also dropped: the
+                  API carries a `quantity` column that sometimes holds a
+                  UNIT rather than a count ("medium"), and "medium
+                  Eggplant" is not an ingredient either. The name is
+                  the ingredient; everything else belongs to the recipe.
+              */}
+              <div className="ing-list">
+                {plainIngredients.map((ing) => (
+                  <div className="ing" key={ing.ingredientId}>
+                    <span className="qty">{ing.name}</span>
+                  </div>
+                ))}
+              </div>
 
-            {/*
-                PREPARED COMPONENTS, NOT THE PREPARATION METHOD.
+              {/*
+                  PREPARED COMPONENTS, NOT THE PREPARATION METHOD.
 
-                This list used to be fed the preparation rows, so it
-                printed the METHOD -- "Fried & topped" -- under a
-                heading that promises components. A method is how the
-                dish is cooked; a component is something the dish is
-                built FROM that is itself made. The béchamel in a
-                moussaka is a component; it was in the ingredient list
-                and nowhere else, and the component list was showing
-                the wrong kind of thing entirely.
+                  This list used to be fed the preparation rows, so it
+                  printed the METHOD -- "Fried & topped" -- under a
+                  heading that promises components. A method is how the
+                  dish is cooked; a component is something the dish is
+                  built FROM that is itself made. The béchamel in a
+                  moussaka is a component; it was in the ingredient list
+                  and nowhere else, and the component list was showing
+                  the wrong kind of thing entirely.
 
-                The METHOD now goes into the Technique row of the facts
-                table, which is where a technique belongs.
-            */}
-            {components.length > 0 && (
-              <>
-                <h3 className="col-h col-h--sub">Prepared components</h3>
-                {/* NO QUANTITIES, AND NO DUPLICATES (D21-10).
+                  The METHOD now goes into the Technique row of the facts
+                  table, which is where a technique belongs.
+              */}
+              {components.length > 0 && (
+                <>
+                  <h3 className="col-h col-h--sub">Prepared components</h3>
+                  {/* NO QUANTITIES, AND NO DUPLICATES (D21-10).
 
-                    This list used to print the quantity -- "500 g
-                    Béchamel sauce" -- and it repeated ingredients that
-                    were already in the list above, so the béchamel
-                    appeared twice on the page.
+                      This list used to print the quantity -- "500 g
+                      Béchamel sauce" -- and it repeated ingredients that
+                      were already in the list above, so the béchamel
+                      appeared twice on the page.
 
-                    Now it prints the NAME only. A dish page is not a
-                    recipe, and the quantity belongs to the recipe; and
-                    a prepared component is a kind of ingredient rather
-                    than a second one, so it is listed HERE and taken
-                    out of the main list. */}
-                <div className="ing-list">
-                  {components.map((c) => (
-                    <div className="ing" key={c.ingredientId}>
-                      <span className="qty">{c.name}</span>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-          </SectionShell>
-        )}
+                      Now it prints the NAME only. A dish page is not a
+                      recipe, and the quantity belongs to the recipe; and
+                      a prepared component is a kind of ingredient rather
+                      than a second one, so it is listed HERE and taken
+                      out of the main list. */}
+                  <div className="ing-list">
+                    {components.map((c) => (
+                      <div className="ing" key={c.ingredientId}>
+                        <span className="qty">{c.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
+          ) : (
+            <EmptyStateShell text={DISH_EMPTY_LINES.whatsInIt.text} />
+          )}
+        </SectionShell>
 
         <SectionShell
           id={DISH_SECTION_IDS.recipes}
@@ -449,6 +454,7 @@ export function DishContentSections({
         id={DISH_SECTION_IDS.sources}
         title="Sources"
         kicker={DISH_SECTION_KICKERS.sources}
+        density={hasSources ? "rich" : "empty"}
         className="dish-content__section dish-sources-block"
         above={
           <p className="dish-edit-line">
@@ -571,7 +577,7 @@ export function DishContentSections({
             </p>
           </>
         ) : (
-          <p className="dish-sources-block__empty">No sources recorded yet.</p>
+          <EmptyStateShell text="No sources recorded yet." />
         )}
       </SectionShell>
     </>
