@@ -362,6 +362,119 @@ else
   echo "$OUT" | sed 's/^/      /'
 fi
 
+# ── THE GATE'S OWN WORKFLOW IS GATED ────────────────────────────────
+#
+# THIS IS THE MERGE-QUEUE INVARIANT.
+#
+# A `merge_group` run uses the workflow file FROM THE GROUP'S COMMIT,
+# not from the default branch. GitHub documents this: `pull_request`
+# and `merge_group` both run the workflow from the merge commit, and
+# only `pull_request_target` runs it from the default branch.
+#
+# So a pull request that edits `.github/workflows/live-approval.yml`
+# would otherwise decide the verdict of the very merge group that
+# carries the edit: it could edit the workflow to always succeed, and
+# the queue would merge it on the strength of its own edit.
+#
+# The gate's answer is that the workflow file is part of the live
+# surface, so editing it needs the owner's label like any other
+# change to live's safety envelope.
+OUT=$(run_gate "" ".github/workflows/live-approval.yml")
+if echo "$OUT" | grep -q "EXIT=1"; then
+  ok "editing the gate's own workflow is blocked without the label"
+else
+  bad "editing the gate's own workflow is blocked without the label"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+# The merge-group gate and the shared list are gated for the same
+# reason: they decide what the QUEUE will allow.
+OUT=$(run_gate "" "scripts/check-live-approval-merge-group.sh")
+if echo "$OUT" | grep -q "EXIT=1"; then
+  ok "editing the merge-group gate is blocked without the label"
+else
+  bad "editing the merge-group gate is blocked without the label"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+OUT=$(run_gate "" "scripts/lib/live_gated_paths.sh")
+if echo "$OUT" | grep -q "EXIT=1"; then
+  ok "editing the shared gated-path list is blocked without the label"
+else
+  bad "editing the shared gated-path list is blocked without the label"
+  echo "$OUT" | sed 's/^/      /'
+fi
+
+# ── A RENAME OUT OF THE GATED TREE IS STILL GATED ───────────────────
+#
+# `git diff --name-only` has RENAME DETECTION ON by default, so moving
+# a migration prints only its DESTINATION:
+#
+#     $ git diff --name-only HEAD~1 HEAD
+#     docs/moved.sql
+#
+# and `docs/moved.sql` is not a gated path -- so moving a migration OUT
+# of db/migrations/ produced an empty gated set and the gate PASSED.
+# The migration that left the gated tree is exactly the change that
+# needs the owner's go, and it was invisible.
+#
+# The fix is `--no-renames`, so the file that LEFT is named too.
+cd "$REPO"
+git checkout -q "$BASE"
+mkdir -p db/migrations docs
+git mv db/migrations/0001.sql docs/moved.sql
+git commit -qm "rename: move the migration out of the gated tree"
+RENAME_HEAD=$(git rev-parse HEAD)
+TIMELINE_JSON="" TIMELINE_STUB_MODE="ok" \
+  GITHUB_REPOSITORY="consciousclarity/gustale.com" \
+  bash "$GATE" 1234 "$BASE" "$RENAME_HEAD" 2>&1 > /tmp/rename-gate-out.txt
+RENAME_EXIT=$?
+if [ "$RENAME_EXIT" -eq 1 ] && grep -q "LIVE_APPROVAL_GATE=missing_label" /tmp/rename-gate-out.txt; then
+  ok "moving a migration OUT of db/migrations is blocked without the label"
+else
+  bad "moving a migration OUT of db/migrations is blocked without the label"
+  sed 's/^/      /' /tmp/rename-gate-out.txt
+fi
+# Put the fixture back for the tests that follow.
+git checkout -q "$BASE"
+
+# ── A FILENAME CONTAINING A NEWLINE IS STILL A GATED PATH ───────────
+#
+# A git filename may contain a NEWLINE. It is legal, git stores it, and
+# `git diff --name-only` shows it QUOTED:
+#
+#     "scripts/gus-a\nxledger.sql"
+#
+# The quoted form does NOT match the glob `scripts/gus-*ledger*.sql` --
+# the leading quote and the literal backslash-n are part of the string.
+# So a file whose real name IS `scripts/gus-a<newline>xledger.sql`
+# would be treated as NOT gated, and a change to the live ledger's
+# scripts would sail through.
+#
+# The fix is `git diff --name-only -z`, which emits the RAW bytes with
+# a NUL between records and no quoting at all.
+cd "$REPO"
+git checkout -q "$BASE"
+git branch -f newline-test "$BASE" 2>/dev/null || true
+git checkout -q newline-test
+mkdir -p scripts
+NL_PATH=$(printf 'scripts/gus-a\nxledger.sql')
+printf 'evil\n' > "$NL_PATH"
+git add -A
+git commit -qm "a gated filename containing a newline"
+NEWLINE_HEAD=$(git rev-parse HEAD)
+TIMELINE_JSON="" TIMELINE_STUB_MODE="ok" \
+  GITHUB_REPOSITORY="consciousclarity/gustale.com" \
+  bash "$GATE" 1235 "$BASE" "$NEWLINE_HEAD" > /tmp/newline-gate-out.txt 2>&1
+NEWLINE_EXIT=$?
+if [ "$NEWLINE_EXIT" -eq 1 ] && grep -q "LIVE_APPROVAL_GATE=missing_label" /tmp/newline-gate-out.txt; then
+  ok "a gated filename containing a newline is blocked without the label"
+else
+  bad "a gated filename containing a newline is blocked without the label"
+  sed 's/^/      /' /tmp/newline-gate-out.txt
+fi
+git checkout -q "$BASE"
+
 # A file that merely LOOKS like a gated one is not gated. The patterns
 # are exact, so a sibling in the same directory is ordinary code.
 OUT=$(run_gate "" "scripts/gustale-import-helper.sh")
