@@ -55,11 +55,18 @@ import type {
   DishIngredient,
   DishVariant,
 } from "../types/dish";
-import { DishConnections } from "./DishConnections";
 import { DishDepthHistorySubsections } from "./DishDepthReader";
 import { DishHistory } from "./DishHistory";
 import { DishRecipesBlock } from "./DishRecipesBlock";
 import DishMadeOf from "./dish/DishMadeOf";
+import {
+  ConnectionsBody,
+  ExploreBody,
+  RecipesBody,
+  SourcesBody,
+  useStep5Data,
+  VariantsBody,
+} from "./dish/DishStep5";
 import EmptyStateShell from "./dish/EmptyStateShell";
 import SectionShell from "./dish/SectionShell";
 
@@ -79,8 +86,51 @@ export interface DishContentSectionsProps {
    */
   knownIngredientSlugs?: IngredientPageIndex;
   sources?: DishCitation[];
+  /**
+   * THE LOCATORS, BY SOURCE KEY.
+   *
+   * §4.11's source row shows "locators used", and the locator rides
+   * with the beat, not with the source -- so a source that backs
+   * three chapters carries three locators.
+   */
+  sourceLocators?: Record<string, string[]>;
   categories?: DishCategory[];
   recipes?: RecipeSummary[];
+  /**
+   * THE DISH'S THREADS.
+   *
+   * §4.8's "Threads" -- a line of thinking the dish sits on, and the
+   * dish's role in it.
+   */
+  threads?: {
+    slug: string;
+    name: string;
+    role?: string | null;
+    explanation?: string | null;
+    isResemblance?: boolean;
+  }[];
+  /** The dishes the "Same thread" path can offer. */
+  sameThreadDishes?: import("./dish/ContinueExploring").ExploreDish[];
+  /** The dishes the "Same family" path can offer. */
+  sameFamilyDishes?: import("./dish/ContinueExploring").ExploreDish[];
+  /** The dishes the "Eaten in the same place" path can offer. */
+  samePlaceDishes?: import("./dish/ContinueExploring").ExploreDish[];
+  /** The dish's family slug -- §4.8's "‹Family›". */
+  familySlug?: string | null;
+  /** The edit line's editor, count and date. */
+  editedBy?: string | null;
+  editCount?: number | null;
+  updatedOn?: string | null;
+  /** The suggestion link's href. */
+  suggestHref?: string;
+  /** The evidence page's href. */
+  evidenceHref?: string;
+  /** The "All ‹n› forms" link's href. */
+  allFormsHref?: string;
+  /** The "Browse recipes" link's href. */
+  browseRecipesHref?: string;
+  /** The "Browse recipes" link's text. */
+  browseRecipesText?: string;
   journeyBeats?: DishJourneyBeat[];
   journeyMovements?: DishJourneyMovement[];
   /**
@@ -153,7 +203,18 @@ export function DishContentSections({
   ingredients = [],
   knownIngredientSlugs = [],
   sources = [],
+  sourceLocators = {},
   recipes = [],
+  threads = [],
+  sameThreadDishes = [],
+  sameFamilyDishes = [],
+  samePlaceDishes = [],
+  familySlug = null,
+  suggestHref = "/contribute",
+  evidenceHref = "/evidence",
+  allFormsHref = "/variants",
+  browseRecipesHref = "/recipes",
+  browseRecipesText = "Browse recipes →",
   journeyBeats = [],
   journeyMovements = [],
   journeyLineages = [],
@@ -163,6 +224,33 @@ export function DishContentSections({
   depth = null,
   journeyAsCards = false,
 }: DishContentSectionsProps) {
+  /*
+     THE STEP 5 DATA.
+
+     HOISTED TO THE TOP OF THE COMPONENT.
+
+     It was computed inside an IIFE in the JSX, which put a hook in a
+     nested function -- React's rules of hooks say a hook is called
+     unconditionally from the top level of a component, and Biome's
+     `useHookAtTopLevel` rule says the same thing. It happened to work,
+     because the call was unconditional; but "happened to work" is not
+     the standard.
+
+     So the data is computed here, at the top, and the sections below
+     read it.
+  */
+  const step5 = useStep5Data({
+    relations,
+    variants,
+    sources,
+    recipes,
+    threads,
+    sameThreadDishes,
+    sameFamilyDishes,
+    samePlaceDishes,
+    familySlug,
+  });
+
   /*
     THE INGREDIENTS, IN THE SHAPE "WHAT'S IN IT" TAKES.
 
@@ -296,89 +384,28 @@ export function DishContentSections({
         {null}
       </section>
 
-      {/* ─── Connections ──────────────────────────────────────────────── */}
-      {/* ─── Connections ──────────────────────────────────────────────── */}
+      {/* ─── Ingredients ─────────────────────────────────────────────── */}
+      {/* The mockup puts Ingredients and Recipes in ONE horizontal row.
+          WP-V3 Step 5 moves Recipes OUT of the pair: §4.9 gives
+          Recipes its own herb-green theme scoped to its section, and a
+          section that tints its own background cannot sit in a row with
+          a section that does not. */}
+      {/* ─── Ingredients ─────────────────────────────────────────────── */}
       {/*
-        THE CONNECTIONS SECTION, WITH ITS EMPTY STATES (D21-11).
+          THE INGREDIENTS, ON THEIR OWN.
 
-        The section used to disappear when the dish had no relations
-        the three columns could use. A reader landing on a dish with
-        no connections then saw no Connections heading at all, and
-        could not tell whether the site had none or had not looked.
+          The mockup put Ingredients and Recipes in ONE horizontal row,
+          and they were siblings in a two-column grid.
 
-        The blueprint asks for all three columns -- Resembles,
-        Influenced by, Same family -- each with a short empty state.
-        The three are kept together for a second reason: they make
-        different claims, and a reader who sees only one of them
-        cannot tell which kind of connection the site is claiming.
+          WP-V3 Step 5 takes Recipes OUT of that row, because §4.9
+          gives Recipes a herb-green theme SCOPED TO ITS SECTION. A
+          section that tints its own background cannot sit in a row
+          with a section that does not: the grid would put a green
+          panel beside a cream one and the two would read as different
+          pages rather than as two sections of one page.
+
+          So the pair grid goes, and Ingredients stands on its own.
       */}
-      <SectionShell
-        id={DISH_SECTION_IDS.connections}
-        title="Connections"
-        kicker={DISH_SECTION_KICKERS.connections}
-        className="dish-content__section dish-connections-block"
-      >
-        <p className="dish-connections-block__lede">
-          Each column is a different kind of relationship. A likeness is not a
-          shared history, and a family is a classification rather than a link
-          between two dishes.
-        </p>
-        <DishConnections columns={connectionColumns} dishName={dish.name} />
-      </SectionShell>
-
-      {/* ─── Variants ─────────────────────────────────────────────────── */}
-      {/*
-        THE VARIANTS SECTION, WITH ITS EMPTY STATE (D21-11).
-
-        The section used to render ONLY when the dish had variants. A
-        dish with none simply had no Variants heading at all, so a
-        reader could not tell whether the site had no variants for
-        this dish or had not looked.
-
-        The brief asks for "a section with an empty state", and
-        ATLAS_STYLE is the reason: "The facts table never pads. An
-        empty row shows 'No evidence' ... That is an honest state, so
-        don't fill a row just to avoid it." A section that vanishes is
-        the same failure in a different costume -- the reader is left
-        guessing.
-
-        So the section always renders, and when there is nothing in it
-        it says so in the site's own words.
-      */}
-      <SectionShell
-        id={DISH_SECTION_IDS.variants}
-        title="Variants"
-        kicker={DISH_SECTION_KICKERS.variants}
-        density={hasVariants ? "rich" : "empty"}
-        className="dish-content__section dish-variants-block"
-      >
-        {hasVariants ? (
-          <>
-            <p className="dish-variants-block__lede">
-              Named forms of the same dish, told differently across regions and
-              traditions.
-            </p>
-            <div className="world-list">
-              {variants.map((v) => (
-                <a key={v.id} href={`/dishes/${v.slug}`} className="world-item">
-                  <span className="pin" />
-                  <span className="wnm">{v.name}</span>
-                  <span className="wrg">
-                    {v.creatorName ?? v.description ?? ""}
-                  </span>
-                </a>
-              ))}
-            </div>
-          </>
-        ) : (
-          <EmptyStateShell text={DISH_EMPTY_LINES.variants.text} />
-        )}
-      </SectionShell>
-
-      {/* ─── Ingredients + Recipes, side by side ─────────────────────── */}
-      {/* The mockup puts these two headings in ONE horizontal row. The
-          grid does it: the two sections are siblings in a two-column
-          grid, and on a narrow screen they stack. */}
       <div className="dish-content__pair">
         <SectionShell
           id={DISH_SECTION_IDS.ingredients}
@@ -430,161 +457,132 @@ export function DishContentSections({
             <EmptyStateShell text={DISH_EMPTY_LINES.whatsInIt.text} />
           )}
         </SectionShell>
+      </div>
 
+      {/* ─── Step 5: Connections, Variants, Recipes, exploring, Sources ─ */}
+      {/*
+          THE STEP 5 SECTIONS.
+
+          §4.8 Connections · §4.7 Variants · §4.9 Recipes ·
+          §4.10 Continue exploring · §4.11 Edit line and Sources.
+
+          THE SHELLS ARE HERE AND THE BODIES ARE IN `dish/DishStep5`.
+
+          Because the heading owns the section's id, and the id is used
+          ONCE -- in the file that renders the shell. The bodies hold
+          the CONTENT and the decisions; the shells hold the heading,
+          the id and the kicker.
+
+          AND THE DATA IS COMPUTED ONCE, HERE.
+
+          The five sections are ONE decision, and a rule crosses them: a
+          dish is never shown twice. The Variants show some forms, the
+          Connections columns show some relations, and "Continue
+          exploring" must show NEITHER again -- so the exclusion is
+          computed once, from the same data the sections render.
+      */}
+      <>
+        {/* ─── Connections ─────────────────────────────────────────── */}
+        <SectionShell
+          id={DISH_SECTION_IDS.connections}
+          title="Connections"
+          kicker={DISH_SECTION_KICKERS.connections}
+          className="dish-content__section dish-connections-block"
+        >
+          {/*
+                  THE LEDE IS GONE.
+
+                  The old lede said "Each column is a different kind of
+                  relationship." That is a true sentence, and §4.8 says
+                  the RELATIONSHIP KEY is the thing that says it -- at
+                  the top right of the H2 row, beside the heading,
+                  where a reader sees the three marks explained before
+                  they meet them.
+
+                  So the key replaces the lede rather than joining it.
+                  Two sentences saying the same thing is a section that
+                  explains itself twice.
+              */}
+          <ConnectionsBody
+            data={step5}
+            headingId={DISH_SECTION_IDS.connections}
+          />
+        </SectionShell>
+
+        {/* ─── Variants ────────────────────────────────────────────── */}
+        <SectionShell
+          id={DISH_SECTION_IDS.variants}
+          title="Variants"
+          kicker={DISH_SECTION_KICKERS.variants}
+          density={step5.variantEntries.length > 0 ? "rich" : "empty"}
+          className="dish-content__section dish-variants-block"
+        >
+          <VariantsBody
+            data={step5}
+            headingId={DISH_SECTION_IDS.variants}
+            allFormsHref={allFormsHref}
+          />
+        </SectionShell>
+
+        {/*
+            ─── Recipes ───────────────────────────────────────────────
+
+            THE HERB GREEN IS ON THE SECTION, NOT ON THE BODY.
+
+            §4.9: "Herb-green theme scoped to this section." The theme
+            overrides `--accent` and `--accent-dark`, and those tokens
+            colour the section's HEADING -- the kicker rule and the
+            title's underline -- as well as the body.
+
+            A theme declared on the body alone would colour one link
+            and nothing else, which is not a theme. So the class that
+            carries the tokens goes on the shell, which IS the section.
+        */}
         <SectionShell
           id={DISH_SECTION_IDS.recipes}
           title="Recipes"
           kicker={DISH_SECTION_KICKERS.recipes}
-          className="dish-content__section dish-recipes-block"
+          className="dish-content__section dish-recipes-block dp-recipes"
         >
-          <DishRecipesBlock recipes={recipes} dishName={dish.name} />
+          <RecipesBody
+            data={step5}
+            headingId={DISH_SECTION_IDS.recipes}
+            browseHref={browseRecipesHref}
+          />
         </SectionShell>
-      </div>
 
-      {/* ─── Sources ──────────────────────────────────────────────────── */}
-      {/*
-        THE SOURCES SECTION ALWAYS RENDERS.
+        {/* ─── Continue exploring ───────────────────────────────────── */}
+        {/*
+                "Continue exploring" is NOT in the rail (§4.10).
 
-        The same rule as the Variants section, and for the same
-        reason: a dish with NO sources is the single most important
-        gap on the page, and it was the one gap that vanished
-        instead of being shown. A reader who cannot see that a
-        dish has no sources will read the page's other claims as
-        sourced.
+                It is not a section OF this page -- it is a set of ways
+                out of it. So it renders after the sections, and the
+                rail does not list it, and no heading id reaches it
+                from the rail. Its heading id is NOT in
+                `DISH_SECTION_IDS`, so the rail cannot link to it.
+            */}
+        <ExploreBody data={step5} headingId="continue-exploring-heading" />
 
-        So the heading is always there, and an unsourced dish says
-        so in the site's own words.
-      */}
-      <SectionShell
-        id={DISH_SECTION_IDS.sources}
-        title="Sources"
-        kicker={DISH_SECTION_KICKERS.sources}
-        density={hasSources ? "rich" : "empty"}
-        className="dish-content__section dish-sources-block"
-        above={
-          <p className="dish-edit-line">
-            {editedBy ? (
-              <span className="dish-edit-line__editor">
-                Edited by {editedBy}
-              </span>
-            ) : null}
-            {editedBy && editCount !== null ? (
-              <span className="dish-edit-line__sep" aria-hidden="true">
-                {" · "}
-              </span>
-            ) : null}
-            {editCount !== null ? (
-              <span className="dish-edit-line__count">
-                {editCount} {editCount === 1 ? "edit" : "edits"}
-              </span>
-            ) : null}
-            {(editedBy || editCount !== null) && (
-              <span className="dish-edit-line__sep" aria-hidden="true">
-                {" · "}
-              </span>
-            )}
-            <span className="dish-edit-line__date">
-              last updated {updatedOn}
-            </span>
-          </p>
-        }
-      >
-        {/* THE EDIT LINE, DIRECTLY ABOVE THE SOURCES (D21-8).
-
-        "Last updated" used to sit in the FOOTER, at the very bottom of
-        the page, below the sources. That is the one place on the page
-        where nobody looks for it, and it made the only thing a reader
-        can use about the entry's history the hardest thing to find.
-
-        So it moves up, to the line that says who last touched this
-        page -- and it says the WHOLE thing in one line:
-
-            Edited by Alejandro · 3 edits · last updated 2026-11-28
-
-        The editor's name comes from `lastEditedBy`, and the edit count
-        from the record's own counter. Both are omitted rather than
-        guessed when the record does not carry them: a line that said
-        "Edited by an unknown editor" would be a false claim, and an
-        entry that has never been edited is not "edited by" anyone.
-
-        It is ONE line, above the source list, because that is where
-        the reader is when they ask "can I trust this?" -- they have
-        just read the claims and are about to look for what backs
-        them.
-        */}
-        {hasSources ? (
-          <>
-            <ol className="src-list">
-              {sources.map((s) => (
-                <li key={s.id} className="src">
-                  {/*
-                    THE TIER, IN PUBLIC WORDS (D21-12).
-
-                    The brief: "show each source's tier in public
-                    words. A Wikipedia entry reads 'Reference ·
-                    supports the definition only'."
-
-                    The tier is shown BEFORE the source's title,
-                    because the tier is what the reader needs in
-                    order to read the title: it says what kind of
-                    document this is, and therefore how much the
-                    citation is worth.
-                */}
-                  <span className="src__tier">
-                    {sourceTierWords(s.sourceClass)}
-                  </span>
-                  {/*
-                   * THE SOURCE'S NAME.
-                   *
-                   * The title is preferred, then the citation text.
-                   *
-                   * Whichever is used, the CAPTURE KEY is taken out
-                   * first: it is the site's internal name for the
-                   * source, it says nothing to a reader, and on the
-                   * live Chongqing dish the citation text CARRIES IT
-                   * -- so it was being printed.
-                   *
-                   * The title is null for those sources, which is
-                   * exactly why the citation text was reached at all.
-                   */}
-                  <span className="src__title">
-                    {stripCaptureKey(s.title) ||
-                      stripCaptureKey(s.citationText) ||
-                      s.sourceType}
-                  </span>
-                  {s.url && (
-                    <a className="src__link" href={s.url}>
-                      {s.url}
-                    </a>
-                  )}
-                  {s.claimText && (
-                    <span className="src__note">Supports: {s.claimText}</span>
-                  )}
-                </li>
-              ))}
-            </ol>
-            {/*
-              THE NOTE BELOW THE LIST.
-
-              The brief asks for exactly this line, below the list:
-              "Claims without a qualifying source show as Unverified."
-
-              It is shown ALWAYS, not only for an unevidenced dish.
-              It is the reader's key to the rest of the page: it
-              tells them what the word "Unverified" means when they
-              meet it on a facts row or an association. Leaving it
-              off the other pages makes it a note about this one
-              dish rather than an explanation of the site's
-              vocabulary.
-          */}
-            <p className="dish-sources-block__note">
-              Claims without a qualifying source show as Unverified.
-            </p>
-          </>
-        ) : (
-          <EmptyStateShell text="No sources recorded yet." />
-        )}
-      </SectionShell>
+        {/* ─── Sources ─────────────────────────────────────────────── */}
+        <SectionShell
+          id={DISH_SECTION_IDS.sources}
+          title="Sources"
+          kicker={DISH_SECTION_KICKERS.sources}
+          density={sources.length > 0 ? "rich" : "empty"}
+          className="dish-content__section dish-sources-block"
+        >
+          <SourcesBody
+            data={step5}
+            sources={sources}
+            sourceLocators={sourceLocators}
+            editedBy={editedBy}
+            editCount={editCount}
+            updatedOn={updatedOn}
+            suggestHref={suggestHref}
+            evidenceHref={evidenceHref}
+          />
+        </SectionShell>
+      </>
     </>
   );
 }

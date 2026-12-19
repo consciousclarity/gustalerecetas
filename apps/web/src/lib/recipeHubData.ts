@@ -62,6 +62,21 @@ export interface HubDishSummary {
   slug: string;
   canonicalName: string;
   shortDescription: string | null;
+  /**
+   * WHERE THE DISH IS FROM.
+   *
+   * The API's `originName` -- the coarsest place the site records for
+   * a dish. §4.10's "Eaten in the same place" path needs it, and the
+   * path is built from the dish list, so the list has to carry it.
+   */
+  originName?: string | null;
+  /**
+   * THE DISH'S FAMILY.
+   *
+   * The API's `familySlug` -- the classification the site records.
+   * §4.10's "Same family" path needs it.
+   */
+  familySlug?: string | null;
   cover: {
     publicUrl: string | null;
     variantsUrls: Record<string, string>;

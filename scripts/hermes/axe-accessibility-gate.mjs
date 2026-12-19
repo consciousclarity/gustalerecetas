@@ -139,9 +139,43 @@ const PATHS = [
      */
     waitFor: ".dp-history__empty",
   },
-  // The place page server-renders its dish list, so its markup is real
-  // HTML now and worth gating.
-  { path: "/place/greece", slug: "place" },
+  {
+    path: "/dishes/ramen-japanese",
+    slug: "dish-step5",
+    /*
+     * THE STEP 5 SECTIONS.
+
+     * §4.7 Variants · §4.8 Connections · §4.9 Recipes ·
+     * §4.10 Continue exploring · §4.11 Sources.
+
+     * This dish is the one that exercises all of them at once: it has
+     * a resemblance (Phở), two family members (Khao Soi, Udon), a
+     * thread for each, and a source list with a Wikipedia row.
+
+     * The wait is for the CONNECTIONS COLUMNS, because they are the
+     * part with the MARKS -- the dashed line, the arrow, the absence of
+     * a mark -- and a mark that is only a colour fails the contrast
+     * rules in a way a heading never does.
+     */
+    waitFor: ".dp-connections__key",
+    scrollTo: ".dp-connections",
+  },
+  /*
+     THE PLACE PAGE.
+
+     "/places/greece" and NOT "/place/greece".
+
+     `/place/greece` is the LEGACY url: the place DETAIL page used to
+     live there, and `/places/greece` is its new home -- so the
+     redirect carries the old url to the new one. But the gate serves
+     the build from its own static server, which serves the FILES and
+     does not apply the redirects, so `/place/greece` is a 404 there
+     and the gate would fail on a URL that works in production.
+
+     The page itself is worth gating: it server-renders its dish list,
+     so its markup is real HTML.
+  */
+  { path: "/places/greece", slug: "place" },
   // The comparison page renders its verdict, its two dish columns and
   // its diff lists entirely client-side, so its real content only
   // exists once the island has hydrated. The gate has to WAIT for
