@@ -25,6 +25,40 @@ export function designFiles() {
     ...readdirSync(dish)
       .filter((f) => f.endsWith(".astro"))
       .map((f) => join(dish, f)),
+    ...homeFiles(),
+  ];
+}
+
+/*
+   THE HOME PAGE AND THE MASTHEAD — WP-V4 STEP 1.
+
+   The guard's list grew by three kinds of file, and each kind is
+   there for a reason that is worth naming:
+
+     * `styles/home.css` and `styles/masthead.css` — the home page's
+       and the masthead's stylesheets. Before WP-V4 Step 1 both sets
+       of rules lived in INLINE `<style>` blocks (611 lines in
+       `pages/index.astro`, 200 in `Nav.astro`), and an inline block
+       is a stylesheet the design lane cannot check: the raw values
+       in it were invisible to the guard.
+
+     * `pages/index.astro` — the home page itself, so the five
+       sections' markup is checked for a `style=` attribute.
+
+     * `components/Nav.astro` — the masthead, which every page on the
+       site gets.
+
+   `masthead.css` exists precisely so that the masthead's rules can
+   be guarded: `Nav.astro`'s inline block held THIRTEEN raw values
+   (raw hex, `rgba()`, raw px font-sizes) and the guard was not
+   looking at the file at all.
+*/
+function homeFiles() {
+  return [
+    join(web, "styles", "home.css"),
+    join(web, "styles", "masthead.css"),
+    join(web, "pages", "index.astro"),
+    join(web, "components", "Nav.astro"),
   ];
 }
 
@@ -128,6 +162,11 @@ function styleFiles() {
   return [
     join(web, "styles", "dish-page.css"),
     join(web, "styles", "global.css"),
+    // WP-V4 Step 1: the home page's and the masthead's stylesheets
+    // are now class sources too, so a `.tsx` (or a page) may use a
+    // class from them.
+    join(web, "styles", "home.css"),
+    join(web, "styles", "masthead.css"),
   ];
 }
 

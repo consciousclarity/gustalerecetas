@@ -7,11 +7,28 @@ import {
   siteSections,
 } from "./sections.ts";
 
-describe("siteSections — the six sections", () => {
-  it("has exactly six, in the blueprint's order", () => {
+describe("siteSections — the five sections", () => {
+  it("has exactly five, in PAGES.md's order", () => {
+    // PAGES.md: "All pages share the masthead (Sabi mark + wordmark,
+    // Atlas - Dishes - Threads - Ingredients - Recipes, search, 'Add
+    // a dish')".
     assert.deepEqual(
       [...SECTION_LABELS],
-      ["Atlas", "Dishes", "Families", "Ingredients", "History", "Recipes"],
+      ["Atlas", "Dishes", "Threads", "Ingredients", "Recipes"],
+    );
+  });
+
+  it("carries the Sabi mark's section names, not the old ones", () => {
+    // "History" was the thread section's old name; the site calls
+    // them threads everywhere else. "Families" is a way IN, not a
+    // section of the atlas.
+    assert.ok(
+      !SECTION_LABELS.includes("History" as never),
+      '"History" is now "Threads"',
+    );
+    assert.ok(
+      !SECTION_LABELS.includes("Families" as never),
+      '"Families" has left the top level',
     );
   });
 
@@ -47,10 +64,10 @@ describe("siteSections — the single build", () => {
     // WP-C3 gave the Atlas its own page at /atlas.
     assert.equal(by["Atlas"].path, "/atlas");
     assert.equal(by["Dishes"].path, "/dishes");
-    assert.equal(by["Families"].path, "/families");
     assert.equal(by["Ingredients"].path, "/ingredients");
-    // WP-C4 moved the thread pages: the section index is /history.
-    assert.equal(by["History"].path, "/history");
+    // The section is NAMED "Threads" and SERVED at /history: the page
+    // has always been there, and the navigation is what changed.
+    assert.equal(by["Threads"].path, "/history");
     assert.equal(by["Recipes"].path, "/recipes");
   });
 
@@ -73,9 +90,10 @@ describe("siteSections — the single build", () => {
 
 describe("SECTION_PATHS", () => {
   it("are the paths the site actually serves", () => {
-    // WP-C4 moved the History section's PATH to "/history". The old
-    // "/lineages" path now 301s to it.
-    assert.equal(SECTION_PATHS["History"], "/history");
+    // WP-C4 moved the thread section's PATH to "/history". The old
+    // "/lineages" path now 301s to it, and the section's NAME became
+    // "Threads" in WP-V4 Step 1.
+    assert.equal(SECTION_PATHS["Threads"], "/history");
     // WP-C3 gave the Atlas its own page: the map, the filter rail and
     // the place panel live at /atlas, and "/" is the home page again.
     assert.equal(SECTION_PATHS["Atlas"], "/atlas");
