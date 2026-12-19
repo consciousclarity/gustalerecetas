@@ -44,6 +44,14 @@ export interface CategoryListItem {
   slug: string;
   parentId: string | null;
   icon: string | null;
+  /**
+   * THE CATEGORY'S KIND — the four-value convention the `categories`
+   * table records: `dish-type`, `cuisine`, `family` or `course-group`.
+   *
+   * The API projects it, so a client can tell a course from a
+   * dish-type — which is what the dishes page's Course filter needs.
+   */
+  kind?: "dish-type" | "cuisine" | "family" | "course-group" | null;
 }
 
 export interface TagListItem {
@@ -81,6 +89,37 @@ export interface DishSummary {
    * neutral placeholder rather than an empty box.
    */
   cover: DishCover | null;
+  /**
+   * THE PLACE'S EVIDENCE STATUS — how well evidenced the dish's own
+   * place claim is.
+   *
+   * `evidenced` | `provisional` | `unevidenced`, or null when the
+   * dish has no published place association for its origin.
+   *
+   * It is on the LIST payload so a card can decide whether to print
+   * the place without a second request per dish — the design forbids
+   * twenty-four detail requests for one page of cards. The rule is in
+   * `lib/dishesBrowseModel.ts`: the place is printed only when it is
+   * Documented or Likely, and omitted otherwise.
+   */
+  originEvidenceStatus: "unevidenced" | "provisional" | "evidenced" | null;
+  /**
+   * The origin country's ISO code — Greece is `GR`.
+   *
+   * The site's own `ownLanguageName` rule is keyed by it, so a client
+   * can tell the dish's own language from its neighbours' without a
+   * second request.
+   */
+  originIsoCode: string | null;
+  /**
+   * THE DISH'S OWN NAMES — the endonym in its own script, the exonym
+   * English gives it, and the romanization.
+   *
+   * They are on the LIST payload so the browse page's search can match
+   * them and its card can show the native one, without a detail
+   * request per dish — the N+1 the design forbids.
+   */
+  names?: DishName[];
 }
 
 /**

@@ -415,6 +415,50 @@ function mockOriginEvidenceStatus(slug) {
   return null;
 }
 
+/**
+ * THE ORIGIN'S ISO CODE -- the dish's origin country, as the code the
+ * site's own language map is keyed by.
+ */
+function mockOriginIsoCode(slug) {
+  return DETAILS[slug]?.origin?.isoCode ?? null;
+}
+
+/**
+ * THE DISH'S OWN NAMES -- the endonym in its own script, the exonym
+ * English gives it, and the romanization.
+ *
+ * The API gathers them in the list query, so the browse page's search
+ * can match them and its card can show the native one, without
+ * fetching a detail per dish. The mock answers the same way.
+ */
+function mockNames(slug) {
+  const names = DETAILS[slug]?.names;
+  if (!Array.isArray(names)) return [];
+  return names
+    .filter(
+      (n) =>
+        n &&
+        typeof n.name === "string" &&
+        n.name.length > 0 &&
+        (n.kind === "endonym" ||
+          n.kind === "exonym" ||
+          n.kind === "romanization"),
+    )
+    .map((n) => ({
+      language: n.language ?? "",
+      script: n.script ?? null,
+      name: n.name,
+      kind: n.kind ?? "endonym",
+      isPrimary: Boolean(n.isPrimary),
+    }))
+    .sort((a, b) => {
+      if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
+      const byLang = a.language.localeCompare(b.language);
+      if (byLang !== 0) return byLang;
+      return a.name.localeCompare(b.name);
+    });
+}
+
 function mockNamesFor(slug) {
   const names = DETAILS[slug]?.names;
   if (!Array.isArray(names)) return [];
@@ -1229,6 +1273,13 @@ const server = http.createServer((req, res) => {
           // The place's evidence status, so the card can decide whether
           // to print the place without a second request per dish.
           originEvidenceStatus: mockOriginEvidenceStatus(d.slug),
+          // The origin's ISO code, so a client can tell the dish's own
+          // language from its neighbours' without a second request.
+          originIsoCode: mockOriginIsoCode(d.slug),
+          // The dish's own names -- the endonym in its own script, the
+          // exonym and the romanization -- so the browse page's search
+          // can match them and its card can show the native one.
+          names: mockNames(d.slug),
         })),
         limit,
         offset,

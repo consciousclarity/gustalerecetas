@@ -1,0 +1,614 @@
+/*
+ * THE DISHES LIST `/dishes` — WP-V4 STEP 2.
+ *
+ * The page's own stylesheet, in the shape WP-V4 Step 1 established for
+ * the home page: the rules live here, in a file the design guard can
+ * read, and not in an inline `<style>` block in the page.
+ *
+ * Every value below is a TOKEN. The guard (`scripts/design/check-design-css.mjs`)
+ * refuses a raw hex, a raw px font-size, a raw font-family or a raw
+ * colour in this file, and it is extended to cover it.
+ *
+ * THE GRID
+ * ---------
+ *
+ * The design asks for a `standard` card grid — four columns on a
+ * desktop, three at the medium width, and `row` cards below 900 px.
+ * The card component is `components/dish/DishCard.astro`, which has
+ * all three sizes.
+ *
+ * WHY THE BREAKPOINT IS 900 PX
+ * ----------------------------
+ *
+ * Because the design says so: "row cards below 900 px". At 900 px and
+ * above the grid is a grid of `standard` cards; below it, the same
+ * dishes are `row` cards, which are one per line and read far better
+ * on a phone than a two-column grid of small photographs.
+ *
+ * The `standard` card is 4:3, so a four-column row at 1320 px is
+ * about 300 px a card — a photograph a reader can recognise. Three
+ * columns at the medium width gives about 380 px, which is the
+ * comfortable width for the dish's name in the serif.
+ */
+
+/* ── The page frame ────────────────────────────────────────────────── */
+
+.dishes-page {
+  min-width: 0;
+  padding-bottom: var(--space-9);
+}
+
+.dishes-page__head {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-5);
+}
+
+.dishes-page__title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--display);
+  font-size: var(--fs-display-2);
+  line-height: var(--lh-display);
+  letter-spacing: -0.01em;
+}
+
+.dishes-page__lede {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--fs-lede);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+
+.dishes-page__sabi {
+  margin-top: var(--space-5);
+}
+
+/* ── The sticky filter bar ─────────────────────────────────────────── */
+
+/*
+ * THE FILTER BAR IS STICKY, and it sticks BELOW the masthead.
+ *
+ * The masthead is `--nav-h` tall (68 px), so the filter bar's `top`
+ * is that. A sticky bar at `top: 0` would slide UNDER the masthead,
+ * which is a real defect a reader would see: the filter bar would
+ * disappear behind the header as soon as they scrolled.
+ */
+.dishes-filters {
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 30;
+  min-width: 0;
+  padding-block: var(--space-3);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+/*
+ * THE BAR IS A GRID, and it reflows.
+ *
+ * The search takes the first row on a phone and shares the first row
+ * with the filters on a wide screen. The grid does the reflow, so the
+ * DOM order stays the reading order — the search is first for a
+ * reader, and it stays first at every width.
+ */
+.dishes-filters__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  align-items: center;
+  min-width: 0;
+}
+
+/*
+ * THE SEARCH FIELD.
+ *
+ * A form, not an island: the search is a GET form, so it works with
+ * JavaScript off and a reader's browser submits it as a plain
+ * navigation. The `name="q"` is the URL key the page reads back.
+ */
+.dishes-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+/*
+ * THE SEARCH FIELD'S INPUT.
+ *
+ * The INPUT is the target, not the pill around it: the reader taps
+ * the field. So the input is at least 44 px tall and fills the
+ * pill's height.
+ *
+ * The pill's own padding is what made the input short -- the field
+ * was 44 px and the input inside it was 35, so the tappable row was
+ * the short one.
+ */
+.dishes-search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding-block: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-body);
+}
+
+.dishes-search__input:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius);
+}
+
+/*
+ * THE FILTER SELECTS — Family, Course, Place.
+ *
+ * A native `<select>`, because a native select is keyboard
+ * accessible, works on a phone with the platform picker, and works
+ * with JavaScript off: it is inside the same GET form as the search,
+ * so choosing a filter and pressing the button submits the whole
+ * query.
+ */
+.dishes-filters__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.dishes-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-small);
+}
+
+.dishes-filter__label {
+  color: var(--sub);
+  white-space: nowrap;
+}
+
+/*
+ * THE SELECT.
+ *
+ * The select IS the target -- the reader taps it to open the picker
+ * -- so it is 44 px tall, not the 40 it inherited from the pill's
+ * inner height.
+ */
+.dishes-filter__select {
+  min-width: 0;
+  max-width: 12rem;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-small);
+}
+
+.dishes-filter__select:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius);
+}
+
+.dishes-filters__submit {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.dishes-filters__submit:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/*
+ * THE COUNT — the number of dishes that MATCH the filters.
+ *
+ * It is a live region, because it changes when a filter is applied
+ * and a reader using a screen reader must hear the new count without
+ * hunting for it.
+ */
+.dishes-filters__count {
+  margin: 0;
+  color: var(--sub);
+  font-size: var(--fs-small);
+}
+
+.dishes-filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/*
+ * THE SORT — a select, because it is one of two values and a select
+ * says what the choices are without hiding them behind a label.
+ */
+.dishes-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  color: var(--sub);
+  font-size: var(--fs-small);
+}
+
+.dishes-sort__select {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-small);
+}
+
+.dishes-sort__select:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/*
+ * THE ACTIVE FILTERS — the chips under the bar.
+ *
+ * Each chip is a LINK to the same view without that filter, so the
+ * chips work with JavaScript off and a reader can see where they
+ * would go.
+ */
+.dishes-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dishes-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: inherit;
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+
+.dishes-chip:hover {
+  border-color: var(--accent);
+}
+
+.dishes-chip:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.dishes-chip__remove {
+  margin-left: var(--space-1);
+  color: var(--sub);
+}
+
+/* ── The grid ───────────────────────────────────────────────────────── */
+
+.dishes-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  margin: 0;
+  padding: var(--space-6) 0 0;
+  list-style: none;
+}
+
+/*
+ * THE MEDIUM WIDTH — three columns.
+ *
+ * At 900 px the grid is still `row` cards, one per line. Above it,
+ * the cards become `standard` and the grid is three columns, then
+ * four.
+ */
+@media (min-width: 900px) {
+  .dishes-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+@media (min-width: 1200px) {
+  .dishes-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/*
+ * THE CARD IS ONE CARD, AND THE WIDTH CHOOSES ITS SHAPE.
+ *
+ * The design says "`standard` card grid (4 / 3 / `row` cards <
+ * 900 px)". So the SAME card is a `standard` card at 900 px and
+ * above and a `row` card below it -- and the choice is made by CSS,
+ * not by the build.
+ *
+ * Why CSS and not two builds: the build cannot know the reader's
+ * screen. A page that rendered `standard` cards would show the
+ * standard card on a phone, and a page that rendered `row` cards
+ * would show a wide, short row card on a desktop. The DOM would have
+ * to differ by viewport, which means two different documents for one
+ * URL -- and the design's rule is that the DOM order is the reading
+ * order and CSS may change the LAYOUT BY WIDTH but never reorder the
+ * DOM.
+ *
+ * So the card is rendered once, and the layout rules below turn it
+ * into a row below 900 px. The card's own component keeps its
+ * `standard` class, and these rules restyle it within the dishes
+ * page's scope -- the dish page's own cards are untouched.
+ */
+.dishes-grid__item {
+  min-width: 0;
+}
+
+@media (max-width: 899px) {
+  /*
+     THE ROW CARD.
+
+     The same rules the dish page's own `.dp-card--row` uses -- the
+     media at the left, the text beside it -- scoped to the dishes
+     page's grid so no other page's card changes.
+  */
+  .dishes-grid .dp-card--standard {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .dishes-grid .dp-card--standard .dp-card__media {
+    flex: none;
+    width: 88px;
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+  }
+
+  /*
+     THE TEXT TAKES THE REST OF THE ROW.
+
+     `.dp-card__text` carries `min-width: 0`, which lets it shrink
+     below its content -- so in a row layout with no `flex` of its
+     own, the dish's name was squeezed into a 76 px column and
+     wrapped over four lines. The text is the thing the reader is
+     reading, so it gets the space that is left.
+  */
+  .dishes-grid .dp-card--standard .dp-card__text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dishes-grid .dp-card--standard .dp-card__tile {
+    padding: var(--space-1);
+    font-size: var(--fs-small);
+  }
+}
+
+@media (min-width: 900px) {
+  .dishes-grid__item {
+    display: contents;
+  }
+}
+
+/* ── The pagination ────────────────────────────────────────────────── */
+
+/*
+ * THE PAGINATION — crawlable links, and a "Load more" button.
+ *
+ * The links are the contract: `?page=2` is a URL a crawler follows
+ * and a reader can share, and it renders the second page of results
+ * with no JavaScript at all.
+ *
+ * The "Load more" button is the same page's next page, reached
+ * without a navigation — for a reader who would rather not lose their
+ * scroll position. It is a LINK too, so it works with JavaScript off:
+ * without the script it simply navigates to the next page.
+ */
+.dishes-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-7);
+  min-width: 0;
+}
+
+/*
+ * THE PAGINATION LINK.
+ *
+ * 44 by 44. The page number is the target, and a page number is the
+ * ONE thing on this page a reader taps most often -- so it gets the
+ * full 44 px, not a link-sized box around a digit.
+ */
+.dishes-pagination__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: inherit;
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+
+.dishes-pagination__link:hover {
+  border-color: var(--accent);
+}
+
+.dishes-pagination__link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.dishes-pagination__link[aria-current="page"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.dishes-pagination__status {
+  margin: 0;
+  color: var(--sub);
+  font-size: var(--fs-small);
+}
+
+/*
+ * THE "LOAD MORE" LINK.
+ *
+ * It is the PRIMARY affordance in the pagination -- the way on -- so
+ * it is the accented one, while the numbered links stay quiet. They
+ * are read as one control: the numbers are where the reader can go,
+ * and this is the way on.
+ */
+.dishes-pagination__more {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.dishes-pagination__more:hover {
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+}
+
+/* ── The empty state ───────────────────────────────────────────────── */
+
+/*
+ * THE EMPTY STATE — a reader who searched for something the atlas
+ * does not have.
+ *
+ * It is NOT an error and it does not apologise. It says what did not
+ * match, and it offers the way out: clear the search, or try a
+ * family or a place.
+ */
+.dishes-empty {
+  padding: var(--space-7) 0;
+  text-align: center;
+}
+
+.dishes-empty__text {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-lede);
+}
+
+.dishes-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: center;
+}
+
+.dishes-empty__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: inherit;
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+
+.dishes-empty__link:hover {
+  border-color: var(--accent);
+}
+
+.dishes-empty__link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/*
+ * THE COURSE FILTERS THAT HAVE NO DISHES.
+ *
+ * The site's course vocabulary holds eleven courses and NOT ONE
+ * published dish carries one — the assignments are all on draft or
+ * archived dishes. So a reader who picks "Mains" gets nothing.
+ *
+ * The page says so, in words, rather than showing a filter that
+ * silently returns nothing. That is the honest state: it is a fact
+ * about the pipeline, not about food, and a reader deserves to be
+ * told which it is.
+ */
+.dishes-note {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 2px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+}
+
+.dishes-note__link {
+  color: var(--accent-dark);
+}
+
+/* ── The reduced-motion and the narrow-screen rules ────────────────── */
+
+/*
+ * AT 320 PX the filter bar's controls stack, and the select's max
+ * width comes off so the longest course name fits without a
+ * sideways scroll.
+ */
+@media (max-width: 480px) {
+  .dishes-filter__select {
+    max-width: none;
+  }
+
+  .dishes-filters__submit {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dishes-filters {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

@@ -127,6 +127,10 @@ const ALWAYS_ABORT_PAGES: Array<{ name: string; path: string }> = [
  */
 const LIST_PAGES: Array<{ name: string; path: string }> = [
   { name: "dishes/index.astro", path: join(PAGES, "dishes", "index.astro") },
+  {
+    name: "dishes/page/[n].astro",
+    path: join(PAGES, "dishes", "page", "[n].astro"),
+  },
   { name: "history/index.astro", path: join(PAGES, "history", "index.astro") },
   {
     name: "ingredients/index.astro",
@@ -249,27 +253,61 @@ describe("the static build fails on a broken API", () => {
     );
   });
 
-  it("the dish list page aborts instead of baking an empty list", () => {
-    const src = read(PAGES, "dishes", "index.astro");
+  /*
+   * THE DISH LIST PAGES SHARE ONE BODY.
+   *
+   * The list fetch -- and with it the build abort -- lives in
+   * `components/DishesListBody.astro`, because the page and the
+   * paginated pages draw the same list. So the CONTRACT is asserted
+   * once, on the body, and the routes are asserted to USE it.
+   *
+   * The same shape as the dish pages and `lib/dishPageModel.ts`.
+   */
+  it("the dishes list body aborts instead of baking an empty list", () => {
+    const src = read(PAGES, "..", "components", "DishesListBody.astro");
     assert.match(
       src,
       /buildAbort\(/,
-      "dishes/index.astro does not call buildAbort(): a broken API would bake an empty dish list.",
+      "DishesListBody.astro does not call buildAbort(): a broken API would bake an empty dish list.",
     );
     assert.doesNotMatch(
       src,
       /buildFailed/,
-      "dishes/index.astro still has buildFailed: the empty-list fallback is what this PR removes.",
+      "DishesListBody.astro still has buildFailed: the empty-list fallback is what this PR removes.",
     );
+  });
+
+  it("both dish list routes draw the shared body", () => {
+    for (const page of [
+      { name: "dishes/index.astro", path: join(PAGES, "dishes", "index.astro") },
+      {
+        name: "dishes/page/[n].astro",
+        path: join(PAGES, "dishes", "page", "[n].astro"),
+      },
+    ]) {
+      const src = read(page.path);
+      assert.match(
+        src,
+        /DishesListBody/,
+        `${page.name} does not use DishesListBody: the list's build abort lives there, and a route that draws its own list would not have it.`,
+      );
+    }
   });
 
   it("every list page aborts instead of degrading", () => {
     for (const page of LIST_PAGES) {
       const src = read(page.path);
-      assert.match(
-        src,
-        /buildAbort\(/,
-        `${page.name} does not call buildAbort(): a failed fetch would bake an empty list (or a single placeholder page) and report success.`,
+      // The dish list's abort lives in its SHARED BODY -- the same
+      // shape as the dish pages and `lib/dishPageModel.ts` -- so the
+      // contract is "the page aborts", and the page may do that by
+      // using the body that aborts.
+      const body = read(PAGES, "..", "components", "DishesListBody.astro");
+      const aborts =
+        /buildAbort\(/.test(src) ||
+        (/DishesListBody/.test(src) && /buildAbort\(/.test(body));
+      assert.ok(
+        aborts,
+        `${page.name} does not abort the build: a failed fetch would bake an empty list (or a single placeholder page) and report success.`,
       );
     }
   });

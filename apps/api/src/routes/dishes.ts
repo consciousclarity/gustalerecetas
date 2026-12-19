@@ -464,6 +464,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
         d.short_description   AS short_description,
         d.origin_geo_id        AS origin_geo_id,
         g.name                AS origin_name,
+        g.iso_code            AS origin_iso_code,
         d.status,
         d.content_type        AS content_type,
         d.view_count          AS view_count,
@@ -477,7 +478,8 @@ export function registerDishRoutes(app: FastifyInstance): void {
         cov.cover_alt_text    AS cover_alt_text,
         cov.cover_width       AS cover_width,
         cov.cover_height      AS cover_height,
-        pe.evidence_status   AS origin_evidence_status
+        pe.evidence_status   AS origin_evidence_status,
+        nm.names              AS names
       FROM dishes d
       LEFT JOIN geo_entities g ON g.id = d.origin_geo_id
       LEFT JOIN LATERAL (
@@ -508,6 +510,32 @@ export function registerDishRoutes(app: FastifyInstance): void {
         ORDER BY a.evidence_status = 'evidenced' DESC, a.id
         LIMIT 1
       ) pe ON true
+      LEFT JOIN LATERAL (
+        -- THE DISH'S OWN NAMES -- the endonym in its own script, the
+        -- exonym English gives it, and the romanization.
+        --
+        -- They are gathered here, in the same query, so the LIST can
+        -- carry them. The browse page needs them for two reasons:
+        -- its search matches them (a reader who knows the dish as
+        -- "비빔밥" must find it), and its card shows the native name.
+        --
+        -- Fetching them per dish from the DETAIL route would be one
+        -- request per card -- the N+1 the design forbids -- so they
+        -- belong here, on the payload the page already fetches.
+        SELECT json_agg(
+                 json_build_object(
+                   'language', n.language,
+                   'script', n.script,
+                   'name', n.name,
+                   'kind', n.kind,
+                   'isPrimary', n.is_primary
+                 )
+                 ORDER BY n.is_primary DESC, n.language, n.name
+               ) AS names
+        FROM dish_names n
+        WHERE n.dish_id = d.id
+          AND n.kind IN ('endonym', 'exonym', 'romanization')
+      ) nm ON true
       LEFT JOIN LATERAL (
         SELECT f.slug, f.name
         FROM dish_dish_families df
@@ -683,6 +711,8 @@ export function registerDishRoutes(app: FastifyInstance): void {
       cover_width: number | null;
       cover_height: number | null;
       origin_evidence_status: string | null;
+      origin_iso_code: string | null;
+      names: unknown;
     }[];
 
     // The TOTAL for this query -- the number of dishes that MATCH the
@@ -730,6 +760,21 @@ export function registerDishRoutes(app: FastifyInstance): void {
       // it is Documented or Likely.
       originEvidenceStatus: (row.origin_evidence_status ??
         null) as "unevidenced" | "provisional" | "evidenced" | null,
+      // The origin's ISO code, so a client can tell the dish's own
+      // language from its neighbours' without a second request. The
+      // site's own `ownLanguageName` rule is keyed by it.
+      originIsoCode: row.origin_iso_code,
+      // The dish's own names -- the endonym, the exonym and the
+      // romanization -- so the browse page's search can match them
+      // and its card can show the native one, without fetching a
+      // detail per dish.
+      names: (row.names ?? []) as Array<{
+        language: string;
+        script: string | null;
+        name: string;
+        kind: string;
+        isPrimary: boolean;
+      }>,
       // The cover thumbnail, when the dish has one. `variantsUrls` is
       // keyed by width ("800", "1536") so the front-end can build a
       // srcset; `publicUrl` is the largest variant, which is what a

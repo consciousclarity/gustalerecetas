@@ -26,6 +26,7 @@ export function designFiles() {
       .filter((f) => f.endsWith(".astro"))
       .map((f) => join(dish, f)),
     ...homeFiles(),
+    ...dishesFiles(),
   ];
 }
 
@@ -59,6 +60,39 @@ function homeFiles() {
     join(web, "styles", "masthead.css"),
     join(web, "pages", "index.astro"),
     join(web, "components", "Nav.astro"),
+  ];
+}
+
+/*
+   THE DISHES LIST — WP-V4 STEP 2.
+
+   The same three kinds of file as the home page, and the same
+   reasons:
+
+     * `styles/dishes.css` — the dishes page's stylesheet. Before
+       this step the page had no stylesheet of its own: its rules
+       were the shared `.browse-*` rules in `global.css`, written
+       for the old island-driven page.
+
+     * `pages/dishes/index.astro` — the page, so its markup is
+       checked for a `style=` attribute.
+
+     * `lib/dishesBrowseModel.ts` — the model. It is in the TSX
+       list's shape (a source file with no `<style>` block), so it
+       is checked as a source file rather than as a stylesheet.
+
+   The page's rules are in a stylesheet of their own so that the
+   guard can see them, and so that a later step that changes the
+   dishes page does not have to unpick a shared `.browse-*` block
+   that eight other pages also use.
+*/
+function dishesFiles() {
+  return [
+    join(web, "styles", "dishes.css"),
+    join(web, "pages", "dishes", "index.astro"),
+    join(web, "pages", "dishes", "page", "[n].astro"),
+    join(web, "components", "DishesListBody.astro"),
+    join(web, "lib", "dishesBrowseModel.ts"),
   ];
 }
 
@@ -129,7 +163,12 @@ const dishDir = join(web, "components", "dish");
 const DISH_BLOCK_DIRS = [dishDir];
 
 /** The design lane's React files that live directly in `components/`. */
-const DESIGN_LANE_ROOT_TSX = ["DishHeader.tsx"];
+/*
+   The design lane's React files that live directly in `components/`.
+   WP-V4 Step 2 adds the dishes list's live filter: it is a `.tsx` in
+   the lane, so the guard reads it like the others.
+*/
+const DESIGN_LANE_ROOT_TSX = ["DishHeader.tsx", "DishesLiveFilter.tsx"];
 
 /** The `.tsx` components in the design lane. */
 export function dishTsxFiles() {
@@ -167,6 +206,9 @@ function styleFiles() {
     // class from them.
     join(web, "styles", "home.css"),
     join(web, "styles", "masthead.css"),
+    // WP-V4 Step 2: the dishes list's stylesheet is a class source
+    // too, so a `.tsx` (or a page) may use a class from it.
+    join(web, "styles", "dishes.css"),
   ];
 }
 
@@ -508,8 +550,67 @@ function unknownClassViolations(file, text, declared) {
   return out;
 }
 
+/**
+ * THE RAW VALUES IN A `.ts` SOURCE FILE.
+ *
+ * A `.ts` file in the design lane is a MODEL: it derives what the
+ * page shows. It has no `<style>` block, so the CSS reader finds
+ * nothing in it and the file would be "clean" without ever being
+ * read -- which is exactly the gap WP-V3 Step 1 found for the `.tsx`
+ * components, in the other file type.
+ *
+ * So the raw values in a `.ts` are read where they are: in the
+ * string literals and the object literals. A colour, a font size or a
+ * font family written as a literal in a model is a raw value, exactly
+ * as it would be in a stylesheet, and it is refused the same way.
+ *
+ * The check is DELIBERATELY NARROW: it reads a string literal that
+ * looks like a colour (`#rgb`, `rgb()`, `hsl()`, a named colour) and
+ * a `fontSize` / `fontFamily` / `font` property. It does not try to
+ * understand the file.
+ */
+function tsSourceViolations(file, text) {
+  const out = [];
+  // A string literal that IS a raw colour.
+  for (const m of text.matchAll(/["'`]([^"'`\n]*)["'`]/g)) {
+    const value = m[1].trim();
+    if (
+      /#[0-9a-f]{3,8}\b/i.test(value) ||
+      /\b(?:rgba?|hsla?)\(/.test(value) ||
+      NAMED.test(value)
+    ) {
+      // A colour in a COMMENT is not a raw value in the code. The
+      // guard reads the file, and the file's comments talk about the
+      // colours it is refusing.
+      const before = text.slice(0, m.index);
+      const lineStart = before.lastIndexOf("\n") + 1;
+      const line = text.slice(lineStart, m.index);
+      if (/\/\/|\/\*|\*/.test(line)) continue;
+      out.push(`raw colour in a source literal: "${value}"`);
+    }
+  }
+  // A style-ish property with a value that is not a token.
+  for (const m of text.matchAll(/([a-zA-Z]+)\s*:\s*["'`]([^"'`\n]*)["'`]/g)) {
+    const [, prop, raw] = m;
+    const value = raw.trim();
+    const before = text.slice(0, m.index);
+    const lineStart = before.lastIndexOf("\n") + 1;
+    const line = text.slice(lineStart, m.index);
+    if (/\/\/|\/\*|\*/.test(line)) continue;
+    if (prop === "fontSize" && !/^var\(--/.test(value))
+      out.push(`fontSize not a token: "${value}"`);
+    if ((prop === "fontFamily" || prop === "font") && !/^(?:var\(--|inherit$)/.test(value))
+      out.push(`${prop} not a token: "${value}"`);
+  }
+  return out.map((v) => `${relative(repo, file)}: ${v}`);
+}
+
 export function violations(file, text = readFileSync(file, "utf8")) {
   const out = [];
+  // A `.ts` MODEL is read as source, not as a stylesheet: it has no
+  // `<style>` block, so the CSS reader would find nothing and the file
+  // would pass without being read.
+  if (file.endsWith(".ts")) return tsSourceViolations(file, text);
   const css = cssOf(file, text).replace(/\/\*[\s\S]*?\*\//g, "");
   for (const decl of css.matchAll(/([a-z-]+)\s*:\s*([^;{}]+);/g)) {
     const [, prop, raw] = decl;
