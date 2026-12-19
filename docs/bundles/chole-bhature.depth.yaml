@@ -18,7 +18,7 @@
 # Where the sources differ -- the Punjab origin and the other states that
 # claim it, and the age of the Paharganj shop, which one account dates to a
 # pushcart in the late 1950s and another calls nearly a century old -- the
-# notes take no side.
+# study carries the pushcart dating alone and settles nothing.
 
 format_version: 1
 bundle_key: chole-bhature.depth
@@ -124,7 +124,7 @@ practice_notes:
     kind: sensory
     sequence: 1
     label: "What the chickpeas feel like"
-    sensory_text: "One home cook reports that her own chana, simmered slowly and gently, takes on a velvety, creamy consistency."
+    sensory_text: "One account has the chickpeas take on a velvety, creamy consistency when simmered slowly and gently."
     source: s01-livemint-amritsar-bean
     locator: "Simmered slowly and gently, the chickpeas take on a velvety, creamy consistency."
 
@@ -181,10 +181,10 @@ practice_notes:
     country: India
     region: "Amritsar, Punjab"
     sequence: 1
-    label: "A legendary Amritsar eatery"
-    difference: "One travel guide names Kesar Da Dhaba as a legendary eatery and the go-to place for an authentic taste of the Punjabi classic it pairs with chole and bhature."
+    label: "A legendary eatery"
+    difference: "One travel guide names Kesar Da Dhaba a legendary eatery and the go-to place for an authentic taste of Pindi chole and bhature."
     source: s02-punjab-tourism-food-guide
-    locator: "Kesar Da Dhaba, a legendary eatery is the go-to place for an authentic taste of this Punjabi classic."
+    locator: "**Pindi Chole and Bhature:** … Kesar Da Dhaba, a legendary eatery is the go-to place for an authentic taste of this Punjabi classic."
   - key: ctx-delhi-before-partition
     kind: present_day
     context_kind: documented_reception
@@ -219,4 +219,4 @@ practice_notes:
         text: "The Paharganj eatery is regarded by many as the Capital's best chhole bhature outlet."
     source: s01-livemint-amritsar-bean
     locator: "Started as a pushcart near DAV School by the late Sitaram in the late 1950s, this revered Paharganj eatery is regarded by many as the Capital’s best ‘chhole bhature’ outlet."
-    scope_note: "This account dates the eatery's start as a pushcart to the late 1950s; it says nothing about the dish's own age, and another account in this bundle calls the Paharganj shop nearly a century old."
+    scope_note: "This account dates the eatery's start as a pushcart to the late 1950s; it says nothing about the dish's own age."
