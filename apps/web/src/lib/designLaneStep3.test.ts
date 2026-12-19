@@ -70,7 +70,9 @@ test("below 900 px the list comes first and the map is 4:3", () => {
   const listAt = where.indexOf("dp-where__list-wrap");
   const mapAt = map.indexOf("dp-map__frame");
   assert.ok(listAt > 0 && mapAt > 0);
-  const page = read("pages", "dishes", "[slug].astro");
+  // The list and the map are in the shared BODY -- the one template
+  // both dish routes render -- so the DOM order is asserted there.
+  const page = read("components", "DishPageBody.astro");
   const listInPage = page.indexOf("<DishWhere");
   const mapInPage = page.indexOf("<DishMapFrame");
   assert.ok(listInPage > 0 && mapInPage > 0);
@@ -236,8 +238,11 @@ test("the map's WebGL failure copy is the spec's, word for word", () => {
 
 test("the origin pin appears only when the record documents the origin", () => {
   // §4.5: "one origin pin only when the origin is Documented".
-  const page = read("pages", "dishes", "[slug].astro");
-  const body = codeOf(page);
+  //
+  // The pin is DECIDED in the shared model -- the page only passes the
+  // result to the map -- so the rule is asserted there.
+  const model = read("lib", "dishPageModel.ts");
+  const body = codeOf(model);
   assert.match(body, /evidence\?\.status === "documented"/);
   // And there is exactly ONE pin.
   assert.match(canvas, /"origin-pin"/);
