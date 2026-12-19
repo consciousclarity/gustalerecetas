@@ -8,13 +8,14 @@
 # English source's locator is quoted in English. The prose is English
 # throughout.
 #
-# Comparisons that render: component_dish (the corn arepa on the plate
-# against the plantain side, a patacón or a fried ripe plantain),
-# regional_style (the Antioquian plate against the vallecaucana tray) and
-# modern_adaptation (the traditional tray against the smaller versions). The
-# decorated-tray buffet is a single note on ordering_method, and the several
-# pots on the stove a single note on related_use, so both render as a list
-# rather than a comparison.
+# Comparisons that render: regional_style (the Antioquian plate against the
+# vallecaucana tray) and modern_adaptation (the traditional tray against the
+# smaller versions). The plantain side, a patacón or a fried ripe plantain, is
+# a single note on component_dish, and the corn arepa is a note on what comes
+# on the plate rather than an alternative to it, so neither is set against the
+# other. The decorated-tray buffet is a single note on ordering_method, and
+# the several pots on the stove a single note on related_use, so both render
+# as a list rather than a comparison.
 #
 # Where the sources disagree. Where the name and the dish came from is told
 # differently by each: a 1950 Cotelco meeting in Bogotá, Bogotá restaurants
@@ -79,18 +80,17 @@ sources:
     source_class: S3
 
 practice_notes:
-  - key: p-arepa-on-the-plate
-    kind: preparation
-    dimension: component_dish
+  - key: t-arepa-on-the-plate
+    kind: at_the_table
     sequence: 1
-    label: "A corn arepa alongside"
-    what_changes: "One tourism article lists a corn arepa among the things you are likely to find on the plate, next to plantain, rice, hogao sauce and a slice of avocado."
+    label: "What comes on the plate"
+    instruction_text: "Expect a corn arepa among the things you are likely to find on your plate, next to plantain, rice, hogao sauce and a slice of avocado."
     source: s06-colombia-travel-five-foods
     locator: "you’re likely to encounter the following on your plate: minced meat, chorizo, fried pork, fried egg, black pudding, red kidney beans cooked with pork, a corn arepa, plantain, rice, hogao sauce and a slice of avocado."
   - key: p-patacon-or-ripe-plantain
     kind: preparation
     dimension: component_dish
-    sequence: 2
+    sequence: 1
     label: "Patacón or ripe plantain"
     what_changes: "One city guide gives the plantain side as one of two: a patacón or a fried ripe plantain."
     source: s05-medellin-travel-anatomia
@@ -100,9 +100,9 @@ practice_notes:
     dimension: regional_style
     sequence: 1
     label: "The Antioquian plate"
-    what_changes: "One city guide lists the plate -- a list it credits to the UN's food and agriculture agency -- as white rice, powdered or ground meat, chicharrón, fried egg, patacón or fried ripe plantain, chorizo antioqueño with lemon, arepa antioqueña, hogao, morcilla or roasted rellena, and avocado."
+    what_changes: "One city guide lists the plate -- its ingredient count credited to the UN's food and agriculture agency -- as white rice, powdered or ground meat, chicharrón, fried egg, patacón or fried ripe plantain, chorizo antioqueño with lemon, arepa antioqueña, hogao, morcilla or roasted rellena, and avocado."
     source: s05-medellin-travel-anatomia
-    locator: "Arroz blanco, carne en polvo o molida, chicharrón, huevo frito, patacón o plátano maduro frito, chorizo antioqueño con limón, arepa antioqueña, hogao (salsa o condimento a base de tomates), morcilla o rellena asada y aguacate."
+    locator: "Según la **Organización de las Naciones Unidas para la Alimentación y la Agricultura**(FAO), la bandeja paisa cuenta con trece ingredientes, dos de los cuales son acompañamientos. … Arroz blanco, carne en polvo o molida, chicharrón, huevo frito, patacón o plátano maduro frito, chorizo antioqueño con limón, arepa antioqueña, hogao (salsa o condimento a base de tomates), morcilla o rellena asada y aguacate."
   - key: p-valle-del-cauca-tray
     kind: preparation
     dimension: regional_style
@@ -124,17 +124,17 @@ practice_notes:
     dimension: related_use
     sequence: 1
     label: "Several pots on the stove"
-    what_changes: "At the farm in Ituango, when the cook sets several pots on the stove, the family knows a good spread is coming."
+    what_changes: "At Olga Posada's family farm, when the cook sets several pots on the stove, the family knows a good spread is coming."
     source: s03-radionacional-historia
-    locator: "llegamos hasta la finca de la familia de Olga Posada. … cuando ven que monta al fogón varias ollas ya saben que se viene una buena ‘comelona’"
+    locator: "llegamos hasta la finca de la familia de Olga Posada, … cuando ven que monta al fogón varias ollas ya saben que se viene una buena ‘comelona’"
   - key: p-traditional-two-thousand-calories
     kind: preparation
     dimension: modern_adaptation
     sequence: 1
     label: "The traditional plate of around 2,000 calories"
-    what_changes: "One city guide counts around 2,000 calories in the traditional plate, and says its abundance in both quantity and variety is one of its most important traits."
+    what_changes: "One city guide counts around 2,000 calories in the region's traditional plate."
     source: s05-medellin-travel-anatomia
-    locator: "cuenta con alrededor de 2.000 calorías y su origen se remonta a la época de la colonización, en la que en esta región montañosa,"
+    locator: "La **bandeja paisa,** el plato típico por excelencia de la región antioqueña y uno de los más famosos en la **gastronomía colombiana,** cuenta con alrededor de 2.000 calorías"
   - key: p-smaller-tipicos
     kind: preparation
     dimension: modern_adaptation
@@ -152,21 +152,21 @@ practice_notes:
     locator: "Para la familia de Olga, la sazón que ella tiene es la mejor, cuando ven que monta al fogón varias ollas ya saben que se viene una buena ‘comelona’, pero lo que más le gusta a don Eugenio son los ‘frisoles’, como él dice; “a mí, como buen antioqueño me levantaron comiendo frisoles, pero los que prepara mi esposa son los mejores con su pesuña, buen guiso y bien espesos”."
   - key: t-take-everything
     kind: at_the_table
-    sequence: 1
+    sequence: 2
     label: "Help yourself to everything"
     instruction_text: "Serve yourself everything onto one plate and crown the mound with a soft fried egg, as the diners at the buffet are said to have done."
     source: s04-eltiempo-mito
     locator: "Cuentan quienes lo vieron, que una empresa encargó un bufé paisa para un evento, con la condición de que fuera elegante. … Los comensales, encantados, se sirvieron de todo en el plato y coronaron el cerro de comida con huevo frito blandito."
   - key: t-leave-room-for-a-drink
     kind: at_the_table
-    sequence: 2
+    sequence: 3
     label: "Leave room for a drink"
-    instruction_text: "Leave room on the plate for something to wash it down; the guide suggests a local fruit juice with the meal."
+    instruction_text: "Leave room to wash the food down with a local fruit juice, as the guide advises."
     source: s06-colombia-travel-five-foods
     locator: "Leave room to wash it down with a local fruit juice."
   - key: t-sweet-after
     kind: at_the_table
-    sequence: 3
+    sequence: 4
     label: "Dessert comes after"
     instruction_text: "Expect a sweet finish once the plate is cleared: mazamorra with milk, ground panela or dulce macho, and a refajo of beer and Colombiana soda."
     source: s05-medellin-travel-anatomia
