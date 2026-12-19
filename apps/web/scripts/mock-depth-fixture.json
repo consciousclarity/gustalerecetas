@@ -151,7 +151,50 @@
         }
       ]
     },
-    "nameTrail": [],
+    "nameTrail": [
+      {
+        "id": "nt-nasi-1",
+        "name": "nasi goréng",
+        "language": "jv",
+        "dateLabel": "before 1900",
+        "citation": {
+          "label": "KITLV",
+          "href": null,
+          "title": "The foods of the Dutch East Indies",
+          "publisher": "KITLV",
+          "year": 1922
+        },
+        "evidence": "likely"
+      },
+      {
+        "id": "nt-nasi-2",
+        "name": "nasi goreng",
+        "language": "id",
+        "dateLabel": "1920s–1930s",
+        "citation": {
+          "label": "Nasi goreng and its neighbours",
+          "href": null,
+          "title": "Nasi goreng and its neighbours",
+          "publisher": null,
+          "year": 1937
+        },
+        "evidence": "documented"
+      },
+      {
+        "id": "nt-nasi-3",
+        "name": "炒飯",
+        "language": "zh",
+        "dateLabel": "from the 1930s",
+        "citation": {
+          "label": "Fried rice in the Straits settlements",
+          "href": null,
+          "title": "Fried rice in the Straits settlements",
+          "publisher": null,
+          "year": 1954
+        },
+        "evidence": "likely"
+      }
+    ],
     "stories": [],
     "anatomy": {
       "media": null,
@@ -334,7 +377,36 @@
       ]
     },
     "nameTrail": [],
-    "stories": [],
+    "stories": [
+      {
+        "id": "st-cq-1",
+        "claim": "The hot pot was invented in the 1920s, when dockworkers at Chaotianmen found a way to keep a pot of broth hot through the night and cook every scrap in it.",
+        "disputed": true,
+        "attributedTo": "a restaurant account",
+        "citation": {
+          "label": "From the wharf to the table",
+          "href": null,
+          "title": "From the wharf to the table",
+          "publisher": null,
+          "year": 1998
+        },
+        "evidence": "disputed"
+      },
+      {
+        "id": "st-cq-2",
+        "claim": "The hot pot is older than any restaurant: the cooking vessel goes back to the Tang period, and only the sauce and the shop came later.",
+        "disputed": true,
+        "attributedTo": "a historical survey",
+        "citation": {
+          "label": "The historical sources and course of the Chinese hot pot",
+          "href": null,
+          "title": "The historical sources and course of the Chinese hot pot",
+          "publisher": null,
+          "year": 2022
+        },
+        "evidence": "disputed"
+      }
+    ],
     "anatomy": {
       "media": null,
       "parts": []
@@ -643,7 +715,22 @@
       ]
     },
     "nameTrail": [],
-    "stories": [],
+    "stories": [
+      {
+        "id": "st-ramen-1",
+        "claim": "The name came from the Chinese 拉麺 for the wheat noodles pulled through the broth, and the shop it names opened when the railway reached the city.",
+        "disputed": false,
+        "attributedTo": "a shop history",
+        "citation": {
+          "label": "The noodle shops of the Kanda district",
+          "href": null,
+          "title": "The noodle shops of the Kanda district",
+          "publisher": null,
+          "year": 1994
+        },
+        "evidence": "likely"
+      }
+    ],
     "anatomy": {
       "media": null,
       "parts": []
