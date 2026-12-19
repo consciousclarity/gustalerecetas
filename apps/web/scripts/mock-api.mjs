@@ -360,6 +360,74 @@ function mockContentType(d) {
 const MAP_RAW = DATA.map ?? [];
 const MAP = Array.isArray(MAP_RAW) ? MAP_RAW : (MAP_RAW.dishes ?? []);
 const DETAILS = DATA.details ?? {};
+
+/**
+ * THE DISH'S OWN NAMES -- the endonym in its own script, the exonym
+ * English gives it, and the romanization.
+ *
+ * The capture holds them per dish in `details[].names`, with the
+ * `kind` and the `script` beside each one. The API's `q` searches all
+ * three kinds, so the mock must offer all three too.
+ *
+ * This is a function rather than a map because the DETAILS are read
+ * from the capture at start-up and the names are looked up per dish
+ * during a filter -- a map would be one more thing to keep in step
+ * with the capture, for no gain.
+ */
+/**
+ * THE PLACE'S EVIDENCE STATUS -- `unevidenced`, `provisional` or
+ * `evidenced`, or null when the dish has no published place claim.
+ *
+ * The API reads it from `dish_place_associations`, on the dish's own
+ * `origin_geo_id`, with only the PUBLISHED rows. The capture holds the
+ * same thing in the ATLAS data: each dish's `placesAndTraditions`,
+ * with the place's `entityId`, its `entityKind` and its `evidence`.
+ *
+ * The origin's own row is the one that matters -- it is the place the
+ * dish's record names, and the place a card would print. A dish whose
+ * origin has no row in the atlas has no published place claim, so its
+ * card shows no place.
+ *
+ * The capture says 100 unevidenced and 3 evidenced, which is what the
+ * live database says too. The mock therefore shows a place on very
+ * few cards -- and that is the TRUTH, not a fixture artefact.
+ */
+function mockOriginEvidenceStatus(slug) {
+  const atlas = ATLAS[slug];
+  if (!atlas) return null;
+  const originId = (DETAILS[slug]?.origin ?? {}).id ?? null;
+  if (!originId) return null;
+  const places = atlas.placesAndTraditions ?? [];
+  // The row on the dish's OWN origin, and only a PLACE row: a
+  // community is a people, not a place.
+  const row = places.find(
+    (p) => p?.entityKind === "place" && p?.entityId === originId,
+  );
+  if (!row) return null;
+  const status = (row.evidence ?? {}).status;
+  if (
+    status === "unevidenced" ||
+    status === "provisional" ||
+    status === "evidenced"
+  ) {
+    return status;
+  }
+  return null;
+}
+
+function mockNamesFor(slug) {
+  const names = DETAILS[slug]?.names;
+  if (!Array.isArray(names)) return [];
+  return names
+    .filter((n) => n && typeof n.name === "string" && n.name.length > 0)
+    .filter(
+      (n) =>
+        n.kind === "endonym" ||
+        n.kind === "exonym" ||
+        n.kind === "romanization",
+    )
+    .map((n) => n.name);
+}
 // The ATLAS data — the three concepts per dish (ADR-004), captured
 // alongside the dish details. The atlas route is a DIFFERENT path from
 // the dish detail, so it needs its own capture and its own store.
@@ -651,6 +719,38 @@ const LIST_PAGINATION_FIXTURE = withPaginationFixture(LIST);
 // Categories for /family/[slug] getStaticPaths — derived from published list
 // familySlug/familyName, plus the late-page fixture family so the page is
 // generated via the preferred /api/categories path.
+/**
+ * THE CODE-POINT COMPARISON -- the order the API's `COLLATE "C"` gives.
+ *
+ * A comparison by code point is a comparison by the NUMBER the
+ * character is, which is the same in every language and on every
+ * machine. `localeCompare` is not: it consults the locale's rules, so
+ * it puts "Java Rice" after "Javanese fried rice" in one locale and
+ * before it in another.
+ *
+ * The mock compares by code point so that the mock's order and the
+ * API's order are the same order, on every machine.
+ */
+function mockCompareByCodePoint(a, b) {
+  const left = [...String(a)];
+  const right = [...String(b)];
+  const n = Math.min(left.length, right.length);
+  for (let i = 0; i < n; i++) {
+    const x = left[i].codePointAt(0);
+    const y = right[i].codePointAt(0);
+    if (x !== y) return x - y;
+  }
+  return left.length - right.length;
+}
+
+// THE COURSE VOCABULARY -- the `categories` rows whose kind is
+// 'course-group'. See mock-courses.json for why this is a fixture and
+// why no published dish carries one.
+const COURSES_PATH = join(__dirname, "mock-courses.json");
+const COURSES = existsSync(COURSES_PATH)
+  ? (JSON.parse(readFileSync(COURSES_PATH, "utf-8")).categories ?? [])
+  : [];
+
 const CATEGORIES = (() => {
   const bySlug = new Map();
   for (const d of LIST) {
@@ -662,6 +762,9 @@ const CATEGORIES = (() => {
       parentId: null,
       icon: null,
       description: null,
+      // THE CATEGORY'S KIND -- the API projects it, so the mock does.
+      // The families the mock derives are the dish-TYPE vocabulary.
+      kind: "dish-type",
     });
   }
   if (!bySlug.has(LATE_PAGE_FAMILY_SLUG)) {
@@ -673,6 +776,22 @@ const CATEGORIES = (() => {
       icon: null,
       description:
         "CI fixture: family discoverable only after the first dishes page.",
+      kind: "dish-type",
+    });
+  }
+  // The courses join the same list, with their own kind. A reader
+  // asking for the COURSES needs the vocabulary the site holds, and
+  // `kind` is how they tell a course from a dish-type.
+  for (const c of COURSES) {
+    if (!c?.slug || bySlug.has(c.slug)) continue;
+    bySlug.set(c.slug, {
+      id: c.id ?? `mock-cat-${c.slug}`,
+      name: c.name ?? c.slug,
+      slug: c.slug,
+      parentId: c.parentId ?? null,
+      icon: c.icon ?? null,
+      description: c.description ?? null,
+      kind: "course-group",
     });
   }
   return [...bySlug.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -999,9 +1118,36 @@ const server = http.createServer((req, res) => {
     }
     dishes = dishes.filter((d) => (d.status ?? "published") === "published");
     if (filterSlug) {
-      dishes = dishes.filter((d) => d.familySlug === filterSlug);
+      // THE CATEGORY FILTER -- by slug, across the vocabulary.
+      //
+      // The API's `category` param matches ANY category slug through
+      // `dish_categories` (a cuisine or a dish-type), and the mock
+      // matched only `familySlug`. The mock's list payload carries the
+      // dish's family, so the family case is exact; a COURSE slug
+      // matches nothing, because no published dish carries a course --
+      // which is the truth, and the page says so rather than hiding
+      // it.
+      dishes = dishes.filter(
+        (d) =>
+          d.familySlug === filterSlug ||
+          (d.categories ?? []).some((c) => c?.slug === filterSlug),
+      );
     }
     if (q) {
+      // THE SEARCH -- the dish's OWN names, in their own scripts.
+      //
+      // The real API's `q` matches `canonical_name`,
+      // `short_description`, `slug` AND every `dish_names` row
+      // (endonym, exonym, romanization). The mock searched only the
+      // first three, so a reader searching "비빔밥" found nothing in
+      // the build and everything in production -- a mock that is
+      // NARROWER than the thing it stands in for is a mock that
+      // ships a defect the real API would not have.
+      //
+      // The names come from the capture's per-dish DETAILS, which hold
+      // every name in every language the dish has one in -- the
+      // endonym in its own script, the exonym English gives it, and
+      // the romanization.
       dishes = dishes.filter((d) => {
         const hay = [
           d.canonicalName,
@@ -1010,6 +1156,7 @@ const server = http.createServer((req, res) => {
           d.originName,
           d.familyName,
           d.familySlug,
+          ...mockNamesFor(d.slug),
         ]
           .filter(Boolean)
           .join(" ")
@@ -1021,6 +1168,42 @@ const server = http.createServer((req, res) => {
       dishes = dishes.filter(
         (d) => (d.originName ?? "").toLowerCase() === country,
       );
+    }
+    // THE SORT -- and the popularity order the capture happens to be in.
+    //
+    // The real API's list was `view_count DESC, canonical_name ASC` and
+    // is now `name_asc` (the default) or `updated_desc`. The capture's
+    // array order is whatever the live API returned, which was the
+    // POPULARITY order -- so a mock that did not sort would ship a
+    // list in popularity order, and every local screenshot and test
+    // would be looking at an order production never serves.
+    //
+    // So the mock sorts explicitly, with the same two orders and the
+    // same default as the API.
+    const sort = (url.searchParams.get("sort") ?? "name_asc").trim();
+    if (sort === "name_asc" || sort === "updated_desc") {
+      dishes = dishes.slice().sort((a, b) => {
+        if (sort === "updated_desc") {
+          const byDate =
+            (Date.parse(b.updatedAt ?? "") || 0) -
+            (Date.parse(a.updatedAt ?? "") || 0);
+          if (byDate !== 0) return byDate;
+        }
+        // The name always breaks the tie, so the order is TOTAL and
+        // stable -- which is what makes `?page=n` mean the same thing
+        // on every request.
+        //
+        // THE COMPARISON IS BY CODE POINT, not by locale. The API
+        // pins its collation to "C" (byte order) because the site's
+        // databases disagree -- live is `C` and the CI database is
+        // `en_US.utf8` -- and a `?page=n` that means different dishes
+        // in production and in the build is a broken page. So the
+        // mock compares the same way: code point order.
+        return mockCompareByCodePoint(
+          a.canonicalName ?? "",
+          b.canonicalName ?? "",
+        );
+      });
     }
     // Match production zod: limit 1..100 (default 20), offset >= 0.
     const rawLimit = parseInt(url.searchParams.get("limit") ?? "20", 10);
@@ -1040,7 +1223,13 @@ const server = http.createServer((req, res) => {
     // PR 3 — the editorial content type travels with every dish.
     res.end(
       JSON.stringify({
-        dishes: page.map((d) => ({ ...d, contentType: mockContentType(d) })),
+        dishes: page.map((d) => ({
+          ...d,
+          contentType: mockContentType(d),
+          // The place's evidence status, so the card can decide whether
+          // to print the place without a second request per dish.
+          originEvidenceStatus: mockOriginEvidenceStatus(d.slug),
+        })),
         limit,
         offset,
         total,

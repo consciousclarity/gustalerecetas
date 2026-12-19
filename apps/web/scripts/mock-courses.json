@@ -1,0 +1,94 @@
+{
+  "_why": "THE COURSE VOCABULARY — the eleven `categories` rows whose `kind` is 'course-group'.\n\nThis is a FIXTURE, and it is a fixture because of a fact about the live\ndata: the live `categories` table holds ELEVEN course-group rows (mains,\nsoups-broths, breads-doughs, noodles-pasta, small-plates-sides,\nstreet-foods-snacks, sweets-desserts, preserves-condiments, rice-grains,\ndrinks, techniques-bases), and NOT ONE of the 100 published dishes carries\na course assignment. The course assignments exist (264 rows) but every\none of them is on a draft or an archived dish.\n\nSo the mock offers the vocabulary — because the filter has to offer the\ncourses the site knows about — and the filter's own result is empty for\nevery one of them. The web page says so, in words, rather than showing a\nfilter that silently returns nothing.\n\nTHE MOCK MUST MIRROR THE API. The API's /api/categories projects the\n`kind` column (it did not before this PR), so the mock's categories carry\n`kind` too, and the course rows are the ones with `kind: 'course-group'`.\n\n`kind` is the categories table's four-value convention:\n  dish-type | cuisine | family | course-group\nThere is no `course` value; the course vocabulary is `course-group`.",
+  "kind": "course-group",
+  "categories": [
+    {
+      "id": "mock-course-mains",
+      "name": "Mains",
+      "slug": "mains",
+      "parentId": null,
+      "icon": null,
+      "description": "The main course of a meal."
+    },
+    {
+      "id": "mock-course-soups-broths",
+      "name": "Soups & broths",
+      "slug": "soups-broths",
+      "parentId": null,
+      "icon": null,
+      "description": "Soups, broths and everything poured into them."
+    },
+    {
+      "id": "mock-course-breads-doughs",
+      "name": "Breads & doughs",
+      "slug": "breads-doughs",
+      "parentId": null,
+      "icon": null,
+      "description": "Breads, flatbreads and the doughs they are made from."
+    },
+    {
+      "id": "mock-course-noodles-pasta",
+      "name": "Noodles & pasta",
+      "slug": "noodles-pasta",
+      "parentId": null,
+      "icon": null,
+      "description": "Noodles, pasta and the doughs behind them."
+    },
+    {
+      "id": "mock-course-small-plates-sides",
+      "name": "Small plates & sides",
+      "slug": "small-plates-sides",
+      "parentId": null,
+      "icon": null,
+      "description": "Small plates and the sides that go with a meal."
+    },
+    {
+      "id": "mock-course-street-foods-snacks",
+      "name": "Street foods & snacks",
+      "slug": "street-foods-snacks",
+      "parentId": null,
+      "icon": null,
+      "description": "Foods eaten on the street, and the snacks with them."
+    },
+    {
+      "id": "mock-course-sweets-desserts",
+      "name": "Sweets & desserts",
+      "slug": "sweets-desserts",
+      "parentId": null,
+      "icon": null,
+      "description": "Sweets, desserts and the things between."
+    },
+    {
+      "id": "mock-course-preserves-condiments",
+      "name": "Preserves & condiments",
+      "slug": "preserves-condiments",
+      "parentId": null,
+      "icon": null,
+      "description": "Preserves, pickles and the condiments that season a meal."
+    },
+    {
+      "id": "mock-course-rice-grains",
+      "name": "Rice & grains",
+      "slug": "rice-grains",
+      "parentId": null,
+      "icon": null,
+      "description": "Rice and the grains eaten with it."
+    },
+    {
+      "id": "mock-course-drinks",
+      "name": "Drinks",
+      "slug": "drinks",
+      "parentId": null,
+      "icon": null,
+      "description": "What is drunk with a meal, and what is drunk instead of it."
+    },
+    {
+      "id": "mock-course-techniques-bases",
+      "name": "Techniques & bases",
+      "slug": "techniques-bases",
+      "parentId": null,
+      "icon": null,
+      "description": "The techniques and the bases that other dishes are built on."
+    }
+  ]
+}

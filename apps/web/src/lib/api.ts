@@ -245,6 +245,7 @@ export function listDishes(
   if (params.period) qs.set("period", params.period);
   if (params.family) qs.set("family", params.family);
   if (params.content_type) qs.set("content_type", params.content_type);
+  if (params.sort) qs.set("sort", params.sort);
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
   return request<DishListResponse>(`/api/dishes${suffix}`);
 }
