@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   type AtlasLiveFilterData,
@@ -6,6 +6,7 @@ import {
   applyAtlasFilter,
   atlasQueryString,
   atlasStateFromQuery,
+  NO_EVIDENCE,
 } from "../lib/atlasLiveFilter.ts";
 import { placeCountText } from "../lib/atlasPageModel.ts";
 
@@ -53,7 +54,26 @@ interface Props {
 }
 
 export default function AtlasLiveFilter({ data, initial }: Props) {
-  const [state, setState] = useState<AtlasLiveState>(initial);
+  /*
+     THE STATE STARTS WHERE THE URL SAYS.
+
+     A reader who follows a link to `/atlas?q=tur` expects the page
+     to open filtered. So the island's FIRST state is read from the
+     URL -- not from a prop, and not from an empty object.
+
+     This also fixes an ORDERING trap: the effect that writes the URL
+     runs on mount, and if the state were still empty it would
+     REPLACE the URL with a bare `/atlas` before the effect that
+     READS the URL ever ran. The query would be gone, and the page
+     would open unfiltered.
+  */
+  // Whether the URL has been READ. The write waits for it.
+  const urlRead = useRef(false);
+  const [state, setState] = useState<AtlasLiveState>(() =>
+    typeof location === "undefined"
+      ? initial
+      : atlasStateFromQuery(location.search),
+  );
 
   const filtered = useMemo(
     () => applyAtlasFilter(data.places, state),
@@ -69,6 +89,18 @@ export default function AtlasLiveFilter({ data, initial }: Props) {
    * they came from rather than through every keystroke of a search.
    */
   useEffect(() => {
+    /*
+       THE URL IS WRITTEN, BUT NOT BEFORE IT IS READ.
+
+       The state now starts from the URL, so the first write is the
+       URL's own state -- a no-op in practice -- and the reader who
+       arrived with a query keeps it.
+
+       A `ref` says whether the URL has been READ yet, so the write
+       never happens before the read. Without it, a slow first paint
+       would replace `/atlas?q=tur` with `/atlas`.
+    */
+    if (!urlRead.current) return;
     const qs = atlasQueryString(state);
     const url = qs ? `${location.pathname}?${qs}` : location.pathname;
     history.replaceState(null, "", url);
@@ -173,7 +205,21 @@ export default function AtlasLiveFilter({ data, initial }: Props) {
         const next = target.checked
           ? [...current, target.value]
           : current.filter((part) => part !== target.value);
-        return { ...prev, evidence: next.join(",") };
+        /*
+           THE EMPTY LIST IS NOT "EVERYTHING".
+
+           The evidence filter's state is the LIST OF THE CHECKED
+           LABELS, and an empty list means "NO LABEL IS WANTED" --
+           a filter that matches NOTHING.
+
+           It cannot be "", because "" is the model's "no filter" and
+           would show every place: unchecking the last box would
+           silently UN-filter instead of emptying the list.
+        */
+        return {
+          ...prev,
+          evidence: next.length === 0 ? NO_EVIDENCE : next.join(","),
+        };
       });
     };
 
@@ -197,15 +243,35 @@ export default function AtlasLiveFilter({ data, initial }: Props) {
   useEffect(() => {
     if (typeof location === "undefined") return;
     const fromUrl = atlasStateFromQuery(location.search);
+    urlRead.current = true;
     if (
-      fromUrl.q !== initial.q ||
-      fromUrl.family !== initial.family ||
-      fromUrl.evidence !== initial.evidence
+      fromUrl.q !== state.q ||
+      fromUrl.family !== state.family ||
+      fromUrl.evidence !== state.evidence
     ) {
       setState(fromUrl);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /*
+     THE CONTROLS SHOW THE STATE.
+
+     The form's fields are the SERVER's markup, and the island owns
+     the state. So when the state comes from the URL -- a reader who
+     followed a link to `/atlas?q=tur` -- the field must SHOW it, or
+     the page says one thing and the box says another.
+
+     The fields are set by their own `name`, so the island does not
+     have to own them, and the value is set only when it differs --
+     setting a value on every render would fight the reader's cursor.
+  */
+  useEffect(() => {
+    const search = document.querySelector<HTMLInputElement>('[name="q"]');
+    if (search && search.value !== state.q) search.value = state.q;
+    const family = document.querySelector<HTMLSelectElement>('[name="family"]');
+    if (family && family.value !== state.family) family.value = state.family;
+  }, [state.q, state.family]);
 
   /*
      THE ISLAND RENDERS NOTHING.

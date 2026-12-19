@@ -59,7 +59,11 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 import SabiNote from "../components/dish/SabiNote.astro";
 import ErrorBoundary from "../components/ErrorBoundary";
 import Layout from "../layouts/Layout.astro";
-import { getAtlasPlaces } from "../lib/api";
+import {
+  getAtlasConnections,
+  getAtlasPlaces,
+  type MapConnection,
+} from "../lib/api";
 import {
   ATLAS_KEY,
   type AtlasPlace,
@@ -109,6 +113,66 @@ try {
   throw buildAbort("GET /api/atlas/places", err);
 }
 
+/*
+   THE RECORDED MOVEMENTS.
+
+   A movement is a RECORDED relation between two dishes, with both
+   endpoints' coordinates -- so the map can draw the line without a
+   second lookup. It is the third of the three things the map's
+   switches turn on and off, and a switch with nothing to switch is
+   a control that lies.
+
+   The connections are a SECOND request, and the second one is the
+   right shape: they are a different kind of thing (relations between
+   dishes) and they carry their own payload. The page's PLACES are
+   still one request.
+
+   A failure here is not fatal: the page holds its places, and the
+   movements switch simply has no lines to show.
+*/
+let connections: MapConnection[] = [];
+try {
+  const response = await getAtlasConnections();
+  connections = response.connections;
+} catch {
+  connections = [];
+}
+
+/*
+   THE MOVEMENTS THE MAP CAN DRAW.
+
+   A line needs BOTH of its ends, so a connection whose endpoint has
+   no coordinates cannot be drawn -- and a half-line would be a
+   movement that goes nowhere.
+
+   So the movements are the connections with two located ends. The
+   count is the honest one, and the switch turns on exactly these.
+*/
+const movements = connections
+  .filter(
+    (connection) =>
+      typeof connection.from.lat === "number" &&
+      typeof connection.from.lng === "number" &&
+      typeof connection.to.lat === "number" &&
+      typeof connection.to.lng === "number",
+  )
+  .map((connection) => ({
+    id: connection.id,
+    relationshipName: connection.relationshipName,
+    from: {
+      slug: connection.from.slug,
+      name: connection.from.name,
+      lat: connection.from.lat as number,
+      lng: connection.from.lng as number,
+    },
+    to: {
+      slug: connection.to.slug,
+      name: connection.to.name,
+      lat: connection.to.lat as number,
+      lng: connection.to.lng as number,
+    },
+  }));
+
 // THE FAMILY VOCABULARY — only the families places actually carry.
 const families = familyVocabulary(places);
 
@@ -122,6 +186,21 @@ const evidenceOptions = (
 
 // THE COUNT.
 const placeCount = places.length;
+
+/*
+   WHAT EACH MAP LAYER HOLDS.
+
+   The switches say how many marks each layer turns on, so a switch
+   that turns on NOTHING says zero rather than promising a mark the
+   reader will never see. The venues are zero today: the catalogue's
+   places are countries and regions, and there is no place of the
+   kind a venue is.
+*/
+const layerCounts: Record<string, number> = {
+  associated: mappable.filter((place) => place.entityType !== "city").length,
+  venues: mappable.filter((place) => place.entityType === "city").length,
+  movements: movements.length,
+};
 ---
 
 <Layout title={`${ATLAS_TITLE} — Gustale`} description={ATLAS_DESCRIPTION}>
@@ -234,6 +313,18 @@ const placeCount = places.length;
                     data-atlas-layer={layer.id}
                   />
                   <span>{layer.label}</span>
+                  {/*
+                    THE COUNT OF WHAT THE LAYER HOLDS.
+
+                    A switch that turns on nothing is a control that
+                    lies, so the switch says how many marks it turns
+                    on. The venues are ZERO today -- the catalogue
+                    carries no place of that kind -- and the switch
+                    says so rather than pretending otherwise.
+                  */}
+                  <span class="atlas-layers__count">
+                    {layerCounts[layer.id] ?? 0}
+                  </span>
                 </label>
               ))
             }
@@ -268,7 +359,7 @@ const placeCount = places.length;
         <ErrorBoundary name="Atlas map">
           <AtlasMapIsland
             places={mappable}
-            movements={[]}
+            movements={movements}
             layers={["associated", "venues", "movements"]}
             loadingText={ATLAS_MAP_LOADING}
             fallbackText={ATLAS_MAP_FALLBACK}

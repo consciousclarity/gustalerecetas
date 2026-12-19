@@ -38,13 +38,13 @@ guard hold, not a claim about the intent.
 | Two columns, stacked on a phone | `.atlas-page__columns` — `4fr`/`8fr` above 900 px, one column below | `atlas.css` |
 | The rail is first in the reading order | The rail is first in the **DOM**, and no rule reorders it | `atlasPageModel.test.ts` |
 | Left: find a place | `input[name=q]` — the name, the local name and the ISO code | `atlasPageModel.test.ts` |
-| Left: show associated / venues / recorded movements | Three map switches, owned by the map island — what the map draws is the map's business | `atlasPageModel.test.ts` |
+| Left: show associated / venues / recorded movements | Three map switches, owned by the map island — what the map draws is the map's business. Each carries the COUNT of what it turns on, so a switch that turns on nothing says zero | `atlasPageModel.test.ts` |
 | Left: family | A `select` of only the families the places carry | `atlasPageModel.test.ts` |
 | Left: evidence labels | The site's four, from `lib/evidenceLabel.ts` — one vocabulary | `atlasPageModel.test.ts` |
 | Left: the key | Four marks, each saying what it **claims** — the teal area is a centre, not a border | `atlasPageModel.test.ts` |
 | Right: the map (MapLibre, etched-paper tint) | `AtlasMapIsland.tsx` — the paper tint, `--bg` under the canvas | `atlas.css` |
 | Teal `--association` areas | The `circle` layer in `--association`, 0.18 opacity | `atlasPageModel.test.ts` |
-| Ink square venues | The `square` layer in `--ink` | `atlasPageModel.test.ts` |
+| Ink square venues | A real SQUARE — an ink square added as an image, because a MapLibre `circle` layer cannot draw one. The catalogue carries **no** place of that kind yet, and the key says so | `atlasPageModel.test.ts` |
 | One origin pin, only when Documented | `originPinPlaces()` — `evidenced` and a centroid, nothing else | `atlasPageModel.test.ts` |
 | "Skip the map" link | First in the map frame, pointing at the list | `atlasPageModel.test.ts` |
 | OSM credit | Bottom-right of the frame | `atlasPageModel.test.ts` |
@@ -62,6 +62,19 @@ $uri/index.html =404`, and a query string is not part of `$uri`. So the server c
 which places the reader's map viewport holds, and the server renders **every** place of the
 page's set. "The places in view" means the places of the current set — and the map's
 fallback says so, and it is true.
+
+**THE VENUES ARE ZERO, AND THE PAGE SAYS SO.** The catalogue's places are
+countries and regions — there is no place of the kind a VENUE is — so the
+venue layer draws nothing today. The switch says **0**, and the key says
+"The catalogue carries none yet." A switch that turns on nothing and a
+key that promises a mark the reader will never see are both controls that
+lie.
+
+**THE MOVEMENTS ARE REAL.** `GET /api/atlas/connections` gives each
+recorded relation between two dishes with BOTH endpoints' coordinates, so
+the map draws the line without a second lookup. A connection whose
+endpoint has no coordinates is not drawn: a half-line would be a movement
+that goes nowhere.
 
 **THE AREAS ARE CENTRES.** `geo_entities` carries a centroid and no territory polygon, and
 the only region GeoJSON on disk is a sample. So the teal areas are the places' centres, and

@@ -13,6 +13,7 @@ import {
   filterPlaces,
   isAreaPlace,
   mappablePlaces,
+  NO_EVIDENCE,
   originPinPlaces,
   placeCountText,
   placeMatchesEvidence,
@@ -498,6 +499,111 @@ test("the three map switches are the PAGE's controls, and the map reads them", (
   assert.match(codeOf(map), /data-atlas-layer/);
   // And the map toggles the LAYERS, not the data.
   assert.match(codeOf(map), /setLayoutProperty/);
+});
+
+test('the evidence filter can say "NOTHING IS WANTED"', () => {
+  /*
+     The evidence filter's state is the LIST of the checked labels.
+     Unchecking the LAST box leaves an empty list, and an empty list
+     means "no label is wanted" -- a filter that matches NOTHING.
+
+     It cannot be "", because "" is the model's "no filter" and would
+     show every place: unchecking the last box would silently
+     UN-filter instead of emptying the list.
+
+     So there is a MARKER, and the marker matches nothing.
+  */
+  assert.equal(placeMatchesEvidence(PLACES[0], NO_EVIDENCE), false);
+  assert.equal(placeMatchesEvidence(PLACES[2], NO_EVIDENCE), false);
+  // And the marker is not a label, so it can never collide with one.
+  for (const label of ["documented", "likely", "disputed", "unverified"]) {
+    assert.notEqual(NO_EVIDENCE, label);
+  }
+});
+
+test("the island's state starts at the URL, and the URL is read before it is written", () => {
+  /*
+     A reader who follows a link to `/atlas?q=tur` expects the page
+     to open filtered.
+
+     The effect that WRITES the URL runs on mount, so if the state
+     were still empty it would replace the URL with a bare `/atlas`
+     BEFORE the effect that READS it ran -- and the query would be
+     gone. So the state starts from the URL, and a ref says whether
+     the URL has been read yet.
+  */
+  const island = codeOf(read("components", "AtlasLiveFilter.tsx"));
+  assert.match(island, /useState<AtlasLiveState>\(\(\) =>/);
+  assert.match(island, /atlasStateFromQuery\(location\.search\)/);
+  assert.match(island, /urlRead\.current/);
+  assert.match(island, /if \(!urlRead\.current\) return;/);
+});
+
+test("the URL's state reaches the CONTROLS", () => {
+  // A reader who followed a link sees the filter they arrived with.
+  const island = codeOf(read("components", "AtlasLiveFilter.tsx"));
+  assert.match(island, /\[name="q"\]/);
+  assert.match(island, /\[name="family"\]/);
+});
+
+test("the map catches up with an ALREADY-FILTERED list", () => {
+  /*
+     The filter island runs at `client:load` and the map at
+     `client:visible`, so the filter's first report can arrive
+     BEFORE the map is listening. A filtered list with an unfiltered
+     map is a page that contradicts itself.
+
+     So the map reads the standing places when it loads, rather than
+     waiting to be told.
+  */
+  const map = codeOf(read("components", "AtlasMapIsland.tsx"));
+  assert.match(map, /visibleIds/);
+  assert.match(map, /setData/);
+  assert.match(map, /atlas:places-filtered/);
+});
+
+test("the venue mark is a SQUARE, as the key says", () => {
+  // A key that says "square" over a round mark teaches a lie.
+  const map = codeOf(read("components", "AtlasMapIsland.tsx"));
+  assert.match(map, /venues-squares/);
+  assert.match(map, /addImage\(\s*"atlas-venue-square"/);
+  assert.match(map, /"icon-image": "atlas-venue-square"/);
+  // And the square is BUILT, not borrowed from a circle.
+  assert.match(map, /atlasVenueSquareImage/);
+});
+
+test("the movements switch has LINES to show", () => {
+  // A switch with nothing to switch is a control that lies.
+  const page = read("pages", "atlas.astro");
+  assert.match(page, /getAtlasConnections/);
+  assert.match(page, /movements=\{movements\}/);
+  // And a line needs BOTH of its ends.
+  assert.match(page, /connection\.from\.lat/);
+  assert.match(page, /connection\.to\.lng/);
+});
+
+test("the KEY does not promise a mark the map cannot draw", () => {
+  /*
+     A legend entry that promises a mark the map will never draw is
+     worse than no entry at all, because it teaches the reader a kind
+     that does not exist.
+
+     The catalogue's places are countries and regions -- there is no
+     place of the kind a VENUE is -- so the venue square is a kind the
+     record does not carry yet, and the key says so.
+
+     The rule, pinned: a key entry whose mark is a kind the data does
+     not carry must SAY that, rather than describing a mark the
+     reader will never see.
+  */
+  const venues = ATLAS_KEY.find((entry) => entry.label === "Venue");
+  assert.ok(venues, "the key has no venue entry");
+  assert.match(venues.meaning, /none yet|carries no/i);
+
+  // And the switch that turns the layer on says the same thing, so
+  // the control and the key cannot disagree.
+  const strings = read("lib", "atlasStrings.ts");
+  assert.match(strings, /venues/);
 });
 
 test("the map's colours are the TOKENS' values", () => {

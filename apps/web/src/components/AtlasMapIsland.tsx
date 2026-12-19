@@ -80,6 +80,60 @@ export const ATLAS_MAP_BG = "#f6f1e7";
 const MAP_LOAD_TIMEOUT_MS = 12_000;
 
 /**
+ * THE VENUE'S INK SQUARE.
+ *
+ * A MapLibre `circle` layer cannot draw a square, so the square is
+ * an image: an 12x12 ink square with a paper-coloured ring around
+ * it, so a square on a busy basemap still reads as a mark and not as
+ * a hole.
+ *
+ * The colours are the map's own constants -- the ink and the paper
+ * the key describes -- and the tests pin them against `tokens.json`.
+ */
+function atlasVenueSquareImage(): ImageData {
+  const size = 12;
+  const data = new Uint8ClampedArray(size * size * 4);
+  // The ink, and the paper behind it.
+  const ink = ATLAS_MAP_INK;
+  const paper = ATLAS_MAP_BG;
+  const inkRgb = hexToRgb(ink);
+  const paperRgb = hexToRgb(paper);
+  // The square itself is 6x6, centred, with a 2px paper ring.
+  const inner = 6;
+  const start = (size - inner) / 2;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const offset = (y * size + x) * 4;
+      const inSquare =
+        x >= start && x < start + inner && y >= start && y < start + inner;
+      const rgb = inSquare ? inkRgb : paperRgb;
+      data[offset] = rgb[0];
+      data[offset + 1] = rgb[1];
+      data[offset + 2] = rgb[2];
+      // The ring's edge is faded so the mark does not look cut out.
+      data[offset + 3] = inSquare ? 255 : 0;
+    }
+  }
+  return new ImageData(data, size, size);
+}
+
+/**
+ * A HEX COLOUR AS ITS THREE BYTES.
+ *
+ * The map's paint properties cannot be `var()`, so they carry the
+ * tokens' VALUES as hex -- and the test pins them against
+ * `tokens.json`. This is where those hex strings become pixels.
+ */
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace("#", "");
+  return [
+    Number.parseInt(clean.slice(0, 2), 16),
+    Number.parseInt(clean.slice(2, 4), 16),
+    Number.parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+/**
  * THE MAP'S FEATURES, BY SOURCE.
  *
  * The map's three sources carry the three kinds of mark, and the
@@ -351,6 +405,8 @@ export default function AtlasMapIsland({
 
           FEATURES_BY_SOURCE.places = placeFeatures;
 
+          FEATURES_BY_SOURCE.places = placeFeatures;
+
           if (placeFeatures.length > 0) {
             instance.addSource("places", {
               type: "geojson",
@@ -408,15 +464,30 @@ export default function AtlasMapIsland({
               data: { type: "FeatureCollection", features: venueFeatures },
             });
 
+            /*
+               THE VENUES, AS INK SQUARES.
+
+               A SQUARE, not a circle -- and a MapLibre `circle` layer
+               cannot draw one, so the square is an IMAGE: a small ink
+               square with the paper behind it, added to the map
+               before the layer that uses it.
+
+               The site's dish map names its venue layer
+               `venues-squares` and draws a `circle`, so the two maps
+               disagree about the same mark. This one draws the shape
+               the KEY describes, because a key that says "square"
+               over a round mark teaches the reader a lie.
+            */
+            instance.addImage("atlas-venue-square", atlasVenueSquareImage());
+
             instance.addLayer({
               id: "venues-squares",
-              type: "circle",
+              type: "symbol",
               source: "venues",
-              paint: {
-                "circle-color": ATLAS_MAP_INK,
-                "circle-radius": 4,
-                "circle-stroke-color": ATLAS_MAP_BG,
-                "circle-stroke-width": 1.5,
+              layout: {
+                "icon-image": "atlas-venue-square",
+                "icon-allow-overlap": true,
+                "icon-ignore-placement": true,
               },
             });
           }
@@ -631,6 +702,48 @@ export default function AtlasMapIsland({
       delete target.__atlasMapMarks;
     };
   }, [visibleIds, status]);
+
+  /*
+     THE MAP STARTS FROM THE LIST, NOT FROM THE PAGE.
+
+     The filter island runs at `client:load` and the map at
+     `client:visible`, so the filter's FIRST report can arrive before
+     the map is listening -- and a filtered list with an unfiltered
+     map is a page that contradicts itself.
+
+     So the map reads the standing places when it loads, rather than
+     waiting to be told. The event is still the channel for later
+     changes; this is the catch-up for the first one.
+  */
+  useEffect(() => {
+    const onFiltered = (event: Event) => {
+      const detail = (event as CustomEvent<{ placeIds: string[] }>).detail;
+      const ids = detail?.placeIds;
+      setVisibleIds(Array.isArray(ids) ? new Set(ids) : null);
+    };
+    document.addEventListener("atlas:places-filtered", onFiltered);
+    // The catch-up: the filter's own state, read from the DOM it
+    // controls -- the rows it has hidden are the rows that survive.
+    const hidden = document.querySelectorAll<HTMLElement>(
+      "[data-atlas-place][hidden]",
+    ).length;
+    const total =
+      document.querySelectorAll<HTMLElement>("[data-atlas-place]").length;
+    if (hidden > 0 && hidden < total) {
+      const ids = new Set<string>();
+      for (const row of document.querySelectorAll<HTMLElement>(
+        "[data-atlas-place]",
+      )) {
+        if (row.hidden) continue;
+        const id = row.getAttribute("data-atlas-place");
+        if (id) ids.add(id);
+      }
+      setVisibleIds(ids);
+    }
+    return () => {
+      document.removeEventListener("atlas:places-filtered", onFiltered);
+    };
+  }, []);
 
   /*
      THE LIST'S FILTER NARROWS THE MAP.

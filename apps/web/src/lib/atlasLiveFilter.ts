@@ -35,6 +35,15 @@ import {
   filterPlaces,
 } from "./atlasPageModel.ts";
 
+/**
+ * THE MARKER FOR "NO EVIDENCE LABEL IS WANTED", re-exported.
+ *
+ * It lives in the MODEL, because the model is what reads it -- and
+ * the island imports it from here, so both sides have ONE constant
+ * and the model does not have to import the island's module.
+ */
+export { NO_EVIDENCE } from "./atlasPageModel.ts";
+
 /** What the island is told when it starts. */
 export interface AtlasLiveFilterData {
   /** The places the server rendered, with the data the filter needs. */

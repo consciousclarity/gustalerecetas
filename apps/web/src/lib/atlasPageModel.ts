@@ -43,6 +43,23 @@
 import { type EvidenceLabel, evidenceLabel } from "./evidenceLabel.ts";
 
 /**
+ * THE MARKER FOR "NO EVIDENCE LABEL IS WANTED".
+ *
+ * The evidence filter's state is the LIST OF THE CHECKED LABELS, and
+ * an empty list means "NO LABEL IS WANTED" -- which is a filter that
+ * matches NOTHING.
+ *
+ * It cannot be "", because "" is the model's "no filter" and would
+ * show every place: unchecking the last box would silently
+ * UN-filter instead of emptying the list.
+ *
+ * So the state carries a MARKER, and the model reads that marker as
+ * "match nothing". It is a string that cannot be a label, because
+ * every label is one of the site's four.
+ */
+export const NO_EVIDENCE = "\u0000none";
+
+/**
  * A place, as the atlas page knows it.
  *
  * This is the shape the bulk endpoint returns: `GET /api/atlas/places`.
@@ -150,6 +167,20 @@ export function placeMatchesEvidence(
   place: AtlasPlace,
   evidence: string | null,
 ): boolean {
+  /*
+     THE MARKER MEANS "NOTHING IS WANTED".
+
+     The filter's evidence state is the LIST of the checked labels,
+     and an empty list is a filter that matches NOTHING -- not a
+     filter that matches everything. So the list carries a marker for
+     "no label is wanted", and this reads it.
+
+     The marker lives HERE, in the model, because the model is what
+     reads it: putting it in the island's module would make the model
+     import the island's module, and the island's module already
+     imports the model.
+  */
+  if (evidence === NO_EVIDENCE) return false;
   const wanted = (evidence ?? "").trim();
   if (wanted.length === 0) return true;
   const labels = wanted
@@ -310,7 +341,20 @@ export const ATLAS_KEY: AtlasKeyEntry[] = [
   {
     mark: "atlas-key__mark--venue",
     label: "Venue",
-    meaning: "A place a dish was made or recorded, as a small square.",
+    /*
+       THE HONEST MEANING.
+
+       The key must not promise a mark the map will never draw. The
+       catalogue's places are countries and regions -- there is no
+       place of the kind a venue is -- so today the square is a
+       kind the record does not carry yet.
+
+       So the key says that, rather than describing a square the
+       reader will never see. When the catalogue carries venues, this
+       sentence becomes the description; until then it is the truth.
+    */
+    meaning:
+      "A place a dish was made or recorded, as a small square. The catalogue carries none yet.",
   },
   {
     mark: "atlas-key__mark--pin",
