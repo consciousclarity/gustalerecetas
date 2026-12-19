@@ -89,6 +89,103 @@ for recorded movements. Between two steps with no source linking them, Sabi says
 link above. Then **"The thread at a glance"**: small multiples, one mini map per dish, same scale and key.
 < 1200 px: steps stacked, each with a static locator; no scroll-driven map. Reduced motion: no flying, no camera moves.
 
+### WP-V4 Step 4 — the implemented Thread
+
+What the spec asks for, and where it is. Every row is a contract the tests or the
+guard hold, not a claim about the intent.
+
+| The spec | The implementation | Held by |
+| --- | --- | --- |
+| Kicker "Thread · ‹n› dishes · ‹label›" | `thread-head__kicker` — the count is the number of STEPS, the label is the thread's own evidence, read through `lib/evidenceLabel.ts` | `threadStrings.test.ts` |
+| H1 | The thread's own name | `validate-build.mjs` |
+| The definition | The thread's own `shortDescription` — the record's words | `validate-build.mjs` |
+| A Sabi line | One `SabiNote`: "I'll walk you through the thread. Where no source links two places, I won't draw a line." — a guide and a promise, never a fact | `threadStrings.test.ts` |
+| The note "A thread records a shared idea… a resemblance never becomes an arrow." | `THREAD_SHARED_IDEA_NOTE` — the page's own voice, because it is a statement about what the page SHOWS, not a fact about a dish | `threadStrings.test.ts` |
+| "Skip the story, show the list" link above | A real LINK to `#thread-list`, so it works with JavaScript off and the keyboard reaches it first | `validate-build.mjs` |
+| Body ≥ 1200 px: a sticky map (7fr) and the steps (5fr) | `.thread-story` — `7fr`/`5fr` at 1200 px, one column below. The sticky rule is on the MAP's own wrapper, not on the page's grid | `thread.css` |
+| A sticky map | `position: sticky` on `.thread-story__map` — the map's wrapper holds ONE thing, so it is not a grid | `thread.css` |
+| The steps | One per dish, in the editorial order — the number, the name, the place, the relation, the evidence, the claims and the sources | `thread-story.test.ts` |
+| As a step enters the viewport its point grows | `ThreadStoryObserver.tsx` — an `IntersectionObserver` over the steps, and the map is told through a `setFeatureState` | `threadStoryModel.test.ts` |
+| The others become outlined circles, NEVER by opacity | ONE layer, and the PAINT reads the feature state: the inactive mark is the paper with an ink ring, the active mark is the accent with a paper ring. A faded mark is a mark the reader cannot see; an outlined circle is still a circle | `threadStrings.test.ts` |
+| Sabi flies to it | The observer dispatches `thread:step-active` and the map follows. **It never rebuilds the map**, so the reader keeps their pan and zoom | `threadStoryModel.test.ts` |
+| Lines only for recorded movements | `threadLines()` returns a line ONLY for a connection whose status is `recorded` — and only between two steps that both carry a point | `threadStoryModel.test.ts` |
+| Between two steps with no source linking them, Sabi says so | Every NEIGHBOURING pair has an entry, whatever the record says, and the gap line says so in words — in the HTML, so it works with JavaScript off | `thread-story.test.ts` |
+| "The thread at a glance": small multiples, one mini map per dish | `ThreadGlance.astro` — one SVG per dish, STATIC, so it works with JavaScript off and eight MapLibre instances do not exist | `threadStoryModel.test.ts` |
+| Same scale and key | ONE frame, computed from every located step, and every miniature is a view into THAT frame. A miniature with its own bounds would make eight dishes look like eight different scales | `threadStoryModel.test.ts` |
+| < 1200 px: steps stacked, each with a static locator | One column below 1200 px, and the step's place is in the card. There is NO scroll-driven map at that width | `thread.css` |
+| Reduced motion: no flying, no camera moves | The map never moves the camera — the active step is a feature-state change, not a flight — and the stylesheet carries the promise too | `thread.css` |
+| Works with JavaScript off | Every step, every dish, every place, every gap line and every recorded movement is SERVER-RENDERED. The map island ADDS a picture to a page that already works | `validate-build.mjs` |
+| Zero sideways scroll at 320 px | Every long value wraps; `minmax(0, 1fr)` and `min-width: 0` on the grid items | the screenshot gate |
+| Touch targets ≥ 44 px | Every control is `min-height: 44px` | the screenshot gate |
+| Direction 2 tokens only | No raw hex, no raw px font-size, no raw font-family | `check-design-css.mjs` |
+| The map's colours are the tokens' values | A MapLibre paint property cannot be `var()`, so the island carries the literals — and a test reads `tokens.json` and asserts they match | `threadStrings.test.ts` |
+| Sabi only guides and admits unknowns | Every Sabi line: ≤ 25 words, first person, no digit, no exclamation. A digit is a fact, and Sabi states no facts | `threadStrings.test.ts` |
+
+**THE STEPS ARE THE DISHES, NOT THE CLAIMS.** A claim is a dated, sourced chapter, and a
+dish can have six of them (six claims are all about Laksa) or none at all. The story walks
+the PLACES — one step per dish, in the editorial order — and the claims hang off the place
+they happened in.
+
+**THE POINT IS THE DISH'S OWN.** `dishes.origin_location` is the dish's geometry. It is NOT
+`geo_entities.centroid`: that column is NULL for every one of the 3,892 places in the live
+database, while 40 of the 50 dishes in a thread carry an `origin_location`. A step's point
+comes from the dish, and the place's NAME comes from the geo entity.
+
+**A PLACE'S NAME IS NOT PROOF OF A POINT.** A step whose dish names a place but carries no
+coordinate says `named_only`, and the page says so rather than guessing a point for it. A
+place the reader can read but not point at is an honest thing to show.
+
+**A LINE MEANS A RECORDED MOVEMENT, AND NOTHING ELSE GETS A LINE.** Not the thread's own
+membership edge — a dish's "Influenced"/"Resembles" says nothing about whether a movement
+ran between two STEPS. Not a role name. Not proximity, and not adjacency: two steps next to
+each other on the page are not thereby connected. What counts is a SOURCED relation between
+the two dishes. `dish_relations` has no source column, so the source is looked for where the
+evidence lives, on the two dishes — the same expression the atlas's connections route uses,
+so the two agree. A pair with no sourced relation is `no_recorded_movement`: not a claim
+that nothing happened, but the honest statement that the record carries none.
+
+**THE RECORD CARRIES VERY FEW OF THEM, AND THE PAGE SAYS SO.** In the shipped capture, the
+`curry-spiced-stew` thread has EIGHT steps and exactly ONE sourced relation between two of
+them — Laksa and Tom Yum, which are steps 7 and 8, and so neighbours. So the map draws one
+line, and the six other neighbouring pairs each say, in words, that nothing in the record
+links them. That is the page's promise made visible: a thread records a shared idea, and a
+resemblance never becomes an arrow.
+
+**MAPLIBRE DOES NOT SUPPORT `feature-state` IN A LAYER FILTER.** The style-spec says so
+outright, and the map says it at runtime:
+
+    layers.outline.filter: "feature-state" data expressions are not
+    supported with filters.
+
+And the failure is SILENT from the reader's side: the layers are NOT created, the map draws
+its basemap, and the reader sees a map with identical pins and no active step — while a test
+that COUNTS marks passes, because the marks are there. So the active flag lives in the
+PAINT, where the style-spec does support it:
+
+    "circle-radius": ["case", ["boolean", ["feature-state", "active"], false], 11, 6]
+
+One layer, one feature, and the paint reads the state. `threadStrings.test.ts` pins the
+rule — no filter may read the feature state, and there is exactly ONE circle layer.
+
+**THE TWO ISLANDS MOUNT AT DIFFERENT TIMES, SO THE MAP READS THE READER'S POSITION.**
+The observer is `client:load` and the map is `client:visible`, so the observer's FIRST event
+fires before the map exists and the map never hears it. A map that only listens for the
+event therefore starts with NO active step. So the map READS the active step from the DOM
+(`.thread-step--active`, the observer's own record of where the reader is) when it becomes
+ready, and again shortly after — and then follows the events.
+
+**THE STEP ORDER IS THE EDGES' ORDER, NOT THE GROUPS' ORDER.** The API's steps are the
+`dish_lineages` EDGES, ordered by `sortOrder DESC, canonicalName` — across every role. The
+capture's GROUPS are those same edges bucketed BY ROLE, so flattening the groups in group
+order gives a DIFFERENT order whenever the roles' sort orders interleave — and they do, for
+`curry-spiced-stew`. The two orders mean two different stories: different step numbers, and
+a different set of NEIGHBOURING pairs, which is exactly which pairs the page says have no
+recorded movement. So the mock sorts the way the API sorts.
+
+**A DISH CANNOT BE TWO STEPS.** `dish_lineages_natural_key` is `UNIQUE (dish_id,
+lineage_id)`, so a dish has at most ONE edge to a thread — one step per dish, always, and
+the live database holds no duplicate edges.
+
 ## Search `/search?q=`
 The query in a large field, result-type chips with counts (All · Dishes · Ingredients · Places · Threads · Families),
 grouped results with the match highlighted (`--accent-soft`). An empty group gets a Sabi suggestion.

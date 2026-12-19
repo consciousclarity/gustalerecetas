@@ -583,6 +583,64 @@ check(
   "lineages/index.html still exists",
 );
 
+// ─── 7c. /history/:slug is the SCROLL STORY (WP-V4 Step 4) ────────────────
+//
+// WP-V4 Step 4 turned the thread page into a scroll story: a sticky
+// map beside the steps, the steps numbered, and a line on the map
+// ONLY for a recorded movement.
+//
+// So what the STATIC HTML can be asked to prove has CHANGED, and the
+// checks below ask the new questions. The thread page's whole promise
+// is that it works with JavaScript off -- so every check below is
+// about the MARKUP, not about the islands.
+//
+//   - the page identifies itself (the H1 says what the page is);
+//   - it carries the STEPS -- one per dish, numbered, in the HTML;
+//   - it carries the SKIP LINK, so a reader can reach the list;
+//   - it carries the KEY, which says what each mark CLAIMS;
+//   - and it says, in words, whether anything is recorded between the
+//     places -- the gap lines.
+//
+// A thread page is read from the build's own capture, so the checks
+// look at the first thread the index links to.
+const threadDetailPath = `${DIST}history/curry-spiced-stew/index.html`;
+const threadDetailHtml = await read(threadDetailPath);
+checkFullBuild(
+  "/history/:slug page exists",
+  await exists(threadDetailPath),
+  threadDetailPath,
+);
+checkFullBuild(
+  "/history/:slug H1 presents the thread",
+  /<h1[^>]*>[\s\S]*?<\/h1>/i.test(threadDetailHtml ?? ""),
+  "the thread page has no H1",
+);
+checkFullBuild(
+  "/history/:slug carries the numbered steps in the HTML",
+  (threadDetailHtml ?? "").includes("data-thread-step="),
+  "no steps in the thread page HTML",
+);
+checkFullBuild(
+  "/history/:slug carries the skip link",
+  (threadDetailHtml ?? "").includes("Skip the story, show the list"),
+  "the thread page has no skip link",
+);
+checkFullBuild(
+  "/history/:slug carries the key",
+  (threadDetailHtml ?? "").includes("thread-key__heading"),
+  "the thread page has no key",
+);
+checkFullBuild(
+  "/history/:slug carries the small multiples",
+  (threadDetailHtml ?? "").includes("thread-glance__item"),
+  "the thread page carries no small multiples",
+);
+checkFullBuild(
+  "/history/:slug says what is NOT recorded between the places",
+  (threadDetailHtml ?? "").includes("thread-step__gap"),
+  "the thread page says nothing about the gaps",
+);
+
 // ─── 7b. /sources — Journey 4's last leg ──────────────────────────────────
 //
 // The thread page renders the claim, its evidence label and its

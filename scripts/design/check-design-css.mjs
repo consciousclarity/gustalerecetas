@@ -28,6 +28,33 @@ export function designFiles() {
     ...homeFiles(),
     ...dishesFiles(),
     ...atlasFiles(),
+    ...threadFiles(),
+  ];
+}
+
+/*
+   THE THREAD -- WP-V4 STEP 4.
+
+   The thread page's stylesheet, its page, its two components and its
+   two models.
+
+   The same three kinds of file as the atlas's, and the same reasons:
+   the stylesheet is where the page's raw values would live, the page
+   and the components are checked for a `style=` attribute and for
+   class names no stylesheet declares, and the models are source files
+   that are checked as source files.
+
+   The stylesheet is in `styleFiles()` too, so a `.tsx` (or a page)
+   may use a class from it -- the map island's classes live there.
+*/
+function threadFiles() {
+  return [
+    join(web, "styles", "thread.css"),
+    join(web, "pages", "history", "[slug].astro"),
+    join(web, "components", "ThreadGlance.astro"),
+    join(web, "components", "ThreadLocator.astro"),
+    join(web, "lib", "threadStoryModel.ts"),
+    join(web, "lib", "threadStrings.ts"),
   ];
 }
 
@@ -90,6 +117,10 @@ function homeFiles() {
 function dishesFiles() {
   return [
     join(web, "styles", "dishes.css"),
+    // WP-V4 Step 4: the thread page's stylesheet is a class source
+    // too, so its islands' classes must be declared somewhere the
+    // guard reads.
+    join(web, "styles", "thread.css"),
     join(web, "pages", "dishes", "index.astro"),
     join(web, "pages", "dishes", "page", "[n].astro"),
     join(web, "components", "DishesListBody.astro"),
@@ -194,6 +225,9 @@ const DESIGN_LANE_ROOT_TSX = [
   "AtlasLiveFilter.tsx",
   "AtlasMapIsland.tsx",
   "AtlasPlaceCard.tsx",
+  // WP-V4 STEP 4: the thread page's two islands.
+  "ThreadMapIsland.tsx",
+  "ThreadStoryObserver.tsx",
 ];
 
 /** The `.tsx` components in the design lane. */
@@ -240,6 +274,11 @@ function styleFiles() {
     // classes must be declared somewhere the guard reads -- or the
     // guard cannot tell a styled class from a class with no rule.
     join(web, "styles", "atlas.css"),
+    // WP-V4 Step 4: the thread page's stylesheet is a class source
+    // too. The thread's map island is a `.tsx` in the design lane, so
+    // its classes must be declared somewhere the guard reads -- or the
+    // guard cannot tell a styled class from a class with no rule.
+    join(web, "styles", "thread.css"),
   ];
 }
 

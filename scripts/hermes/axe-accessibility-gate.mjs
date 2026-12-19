@@ -103,6 +103,50 @@ const PATHS = [
    */
   { path: "/atlas", slug: "atlas" },
   /*
+   * THE THREAD PAGE -- WP-V4 STEP 4.
+   *
+   * The scroll story is a page of NEW elements: the kicker, the
+   * numbered steps, the gap lines, the key's marks, the small
+   * multiples' SVG and its captions.
+   *
+   * The map island is `client:visible`, so it does not start until it
+   * is scrolled near -- and a scan taken at first paint would read
+   * the SERVER's markup. The wait is for the map's own ready signal
+   * and the scroll comes first, or the wait times out on something
+   * that was never asked to load.
+   *
+   * `curry-spiced-stew` is the fixture: it is the thread with EIGHT
+   * placed steps, so it exercises the steps, the marks, the key and
+   * the small multiples -- and it is the one thread with a RECORDED
+   * MOVEMENT, so the movements section is on the page too.
+   */
+  {
+    path: "/history/curry-spiced-stew",
+    slug: "thread",
+    /*
+     * THE WAIT DEPENDS ON THE WIDTH, BECAUSE THE PAGE HAS TWO
+     * LAYOUTS.
+     *
+     * "< 1200 px: steps stacked, each with a static locator; no
+     * scroll-driven map." So at 1280px the page has the MAP, and the
+     * wait is for the map's frame. At 393px the page has NO map --
+     * it is `display: none`, so the island never hydrates and
+     * MapLibre is never fetched -- and the wait is for the STEPS.
+     *
+     * So the wait is per viewport, and the gate reads
+     * `waitForMobile` when the viewport is the phone.
+     *
+     * (A single wait for the map's frame at EVERY width was the first
+     * attempt, and it failed the mobile scan with "never rendered
+     * .thread-map__canvas" -- which reads like a broken page and is
+     * the PAGE'S OWN LAYOUT, not a defect. A stale wait selector is
+     * the shape of this failure.)
+     */
+    waitFor: ".thread-map__canvas",
+    waitForMobile: ".thread-steps",
+    scrollTo: ".thread-story",
+  },
+  /*
    * THE DISHES WITH A JOURNEY.
    *
    * Phase B puts the journey on the dish page: the map cards, the
@@ -648,12 +692,24 @@ async function main() {
           }
         }
 
-        if (target.waitFor) {
+        /*
+           THE WAIT, FOR THIS VIEWPORT.
+
+           A target may declare a different selector for the phone:
+           a page with two layouts has different things to wait for at
+           each width, and a wait that names the desktop's element
+           fails the phone's scan on the page's own layout.
+        */
+        const waitSelector =
+          vp.name === "mobile" && target.waitForMobile
+            ? target.waitForMobile
+            : target.waitFor;
+        if (waitSelector) {
           try {
-            await page.waitForSelector(target.waitFor, { timeout: 20000 });
+            await page.waitForSelector(waitSelector, { timeout: 20000 });
           } catch {
             console.error(
-              `  FAIL ${vp.name} ${target.path}: never rendered ${target.waitFor}`,
+              `  FAIL ${vp.name} ${target.path}: never rendered ${waitSelector}`,
             );
             violationCount += 1;
             continue;
