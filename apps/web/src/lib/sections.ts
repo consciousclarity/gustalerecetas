@@ -47,13 +47,34 @@
  * host, without a build step.
  */
 
-/** The six sections' identities, in the blueprint's order. */
+/**
+ * THE FIVE SECTIONS, in the order PAGES.md names them.
+ *
+ * `docs/design/PAGES.md` says: "All pages share the masthead (Sabi
+ * mark + wordmark, Atlas - Dishes - Threads - Ingredients - Recipes,
+ * search, 'Add a dish')". So the masthead is FIVE items, in that
+ * order.
+ *
+ * There were six, and the two that changed are worth naming:
+ *
+ *   - "History" BECAME "Threads". Same destination (`/history`,
+ *     which lists the threads), a clearer name. The site calls
+ *     them threads everywhere else -- the thread band, the thread
+ *     story, "Follow the thread" -- so the navigation was the one
+ *     place that called them by another word.
+ *
+ *   - "Families" LEFT THE TOP LEVEL. A family is a way IN (the
+ *     home page's "By form" card), not a section of the atlas. It is
+ *     still served at `/families`, and the home still links to it.
+ *
+ * The navigation is defined in ONE place, so the masthead, the phone
+ * sheet and the footer all read this list and cannot drift apart.
+ */
 export const SECTION_LABELS = [
   "Atlas",
   "Dishes",
-  "Families",
+  "Threads",
   "Ingredients",
-  "History",
   "Recipes",
 ] as const;
 
@@ -80,9 +101,11 @@ export const SECTION_PATHS: Record<SectionLabel, string> = {
   // arrives where the navigation sends them.
   Atlas: "/atlas",
   Dishes: "/dishes",
-  Families: "/families",
+  // "Threads" is the NAME; `/history` is the PATH. The threads ARE
+  // the history, and the page has always been served there -- the
+  // navigation is the only thing that changed.
+  Threads: "/history",
   Ingredients: "/ingredients",
-  History: "/history",
   Recipes: "/recipes",
 };
 
@@ -90,9 +113,8 @@ export const SECTION_PATHS: Record<SectionLabel, string> = {
 export const SECTION_DESCRIPTIONS: Record<SectionLabel, string> = {
   Atlas: "The map, the places, and every dish.",
   Dishes: "Every dish in the archive.",
-  Families: "What shape a dish has.",
+  Threads: "Threads, influences and connections.",
   Ingredients: "What a dish is made of.",
-  History: "Threads, influences and connections.",
   Recipes: "How to cook it.",
 };
 
@@ -120,11 +142,11 @@ export interface SectionLink {
 }
 
 /**
- * The six sections.
+ * The five sections.
  *
  * There is ONE host now (gustale.com, blueprint decision D1) and it
  * serves every section, so every section is LOCAL: `external` is
- * false for all six, and every `path` is a relative, same-origin path
+ * false for all five, and every `path` is a relative, same-origin path
  * that this build actually serves.
  *
  * The argument the split used to need is gone. That is the point of
