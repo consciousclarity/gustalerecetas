@@ -215,7 +215,7 @@ practice_notes:
     country: Thailand
     sequence: 4
     label: "A Thai dish with an American name"
-    difference: "One Thai account says the dish was not created by Americans at all but by Thais, and that foreigners are certain to be confused if they look for American Fried Rice in the United States."
+    difference: "One Thai account says the dish was not created by Americans at all but by Thais, and that even if one goes asking for American Fried Rice in the United States, foreigners are certain to be baffled."
     label_local: "ข้าวผัดอเมริกัน"
     source: s05-cookingin-th-american-fried-rice
     locator: "**ข้าวผัดอเมริกัน** จริง ๆ แล้วเมนูนี้ไม่ได้คิดค้นขึ้นโดยชาวอเมริกันแต่อย่างใด และถึงแม้จะไปถามหาเมนู “American Fried Rice” ที่ประเทศสหรัฐอเมริกา ชาวต่างชาติเป็นต้องงงอย่างแน่นอน เพราะ **ข้าวผัดอเมริกัน** นั้น คิดค้นโดยคนไทย"
@@ -225,7 +225,7 @@ practice_notes:
     country: Thailand
     sequence: 5
     label: "The train fried rice story"
-    difference: "One account says American fried rice was just an extension to the already delicious Khao Pad Rot Fai, the train fried rice that used to be served on trains and was created in the kitchens of Rot Fai Hotel in Hua Hin a century ago."
+    difference: "One account says another story makes out that American fried rice was just an extension to the already delicious Khao Pad Rot Fai, the train fried rice that used to be served on trains and was created in the kitchens of Rot Fai Hotel in Hua Hin a century ago."
     source: s02-thaipbsworld-fried-rice
     locator: "While yet another story makes out that American fried rice was just an extension to the already delicious Khao Pad Rot Fai (literally means Train fried rice) which used to be served on trains and was created in the kitchens of Rot Fai Hotel in Hua Hin a century ago."
   - key: ctx-jackson-wang-surge
@@ -234,16 +234,16 @@ practice_notes:
     country: Thailand
     sequence: 6
     label: "The singer's endorsement"
-    difference: "One account says the Chinese singer Jackson Wang revealed his love for American fried rice, which he tried at a well-known supermarket’s restaurant while guesting on a local radio station, and that the endorsement was enough to make it a must-eat among his fan club, both in Thailand and abroad."
+    difference: "One account says that, thanks to the Chinese singer Jackson Wang, one Thai rice dish has suddenly become a hot favorite: he revealed his love for American fried rice, which he tried at a well-known supermarket’s restaurant, while guesting on a local radio station, and that endorsement was enough to make the fried rice variation a must-eat among his fan club both in Thailand and abroad."
     source: s02-thaipbsworld-fried-rice
-    locator: "Wang revealed his love for American fried rice (Khao Pad American in Thai), which he tried at a well-known supermarket’s restaurant, while guesting on a local radio station and that endorsement was enough to make the fried rice variation a must-eat among the star’s fan club both in Thailand and abroad."
+    locator: "Thanks to Chinese singer Jackson Wang, one Thai rice dish has suddenly become a hot favorite. Wang revealed his love for American fried rice (Khao Pad American in Thai), which he tried at a well-known supermarket’s restaurant, while guesting on a local radio station and that endorsement was enough to make the fried rice variation a must-eat among the star’s fan club both in Thailand and abroad."
   - key: ctx-easy-to-make
     kind: present_day
     context_kind: local_tradition
     country: Thailand
     sequence: 7
     label: "Easy cooking"
-    difference: "One Thai account calls it a Thai-style Western food that is easy to make, with ingredients found in the market, and a dish many children love."
+    difference: "One Thai account calls it a Thai-style Western food that is easy to make, with ingredients found in the market."
     source: s05-cookingin-th-american-fried-rice
     locator: "**ข้าวผัดอเมริกัน** เป็นอาหารฝรั่งสไตล์ไทย ๆ ที่ทำง่าย วัตถุดิบหาได้ตามท้องตลาด และเป็นเมนูที่เด็กหลายคนชื่นชอบเป็นอย่างมาก"
   - key: study-cancelled-flight
@@ -251,7 +251,7 @@ practice_notes:
     study_kind: before_after_preservation
     sequence: 1
     label: "The cancelled-flight story"
-    sensory_text: "One account says the dish was made from the breakfasts of a flight that was cancelled, and that the name she gave it has stuck ever since."
+    sensory_text: "One account says the dish was made from the breakfasts of a flight that was cancelled, and that the name has since stuck."
     study_payload:
       before:
         label: "Before"
@@ -260,4 +260,4 @@ practice_notes:
         label: "After"
         text: "After, the same account says she decided to fry up the sausages and ham with leftover rice and even threw in some nuts and raisins, and that when a passing American soldier asked her what this dish was, she said American fried rice and the name has since stuck."
     source: s03-nation-sureepan-obit
-    locator: "She reportedly told the Sakul Thai magazine that she created the dish when she was left with a glut of American breakfasts – think sausages, sunny-side eggs and ham. She was the manager of Ratchathani Restaurant in Don Mueang Airport, which also catered to several airlines at the time and was left with breakfasts when an airline cancelled its morning flight. … So, she decided to fry up the sausages and ham with leftover rice and even threw in some nuts and raisins. … When a passing American soldier asked her what this dish was, she said “American fried rice” and the name has since stuck."
+    locator: "Khunying Sureepan Maneewat … She reportedly told the Sakul Thai magazine that she created the dish when she was left with a glut of American breakfasts – think sausages, sunny-side eggs and ham. … was left with breakfasts when an airline cancelled its morning flight. … So, she decided to fry up the sausages and ham with leftover rice and even threw in some nuts and raisins. … When a passing American soldier asked her what this dish was, she said “American fried rice” and the name has since stuck."

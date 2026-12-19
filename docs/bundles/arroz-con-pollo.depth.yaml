@@ -8,15 +8,14 @@
 # is English throughout.
 #
 # Comparisons that render: regional_style (the northern dish of duck from
-# Chiclayo against the Lima version of chicken and dark beer) and
-# component_dish (the onion and lime salsa criolla against the papa a la
-# huancaína). The chicken and rice cooked separately and the set lunch menu
+# Chiclayo against the Lima version of chicken and dark beer). The chicken
+# and rice cooked separately, the papa a la huancaína and the set lunch menu
 # are single notes on their dimensions, so they render as a list rather than
-# a comparison.
+# a comparison, and the salsa criolla is an at-the-table note.
 #
 # Where the sources differ. One account puts the swap from duck to chicken
 # in the nineteenth century, when the duck and the chicha de jora were costly
-# in Lima; another says chicken became considerably cheaper than duck only
+# in Lima; another says chicken became considerably cheaper than duck
 # when large-scale poultry industry took off in the mid-twentieth century.
 # One cook says that in Peru arroz con pollo is always green, while another
 # account lists yellow and red versions as well. The notes attribute each
@@ -98,18 +97,10 @@ practice_notes:
     what_changes: "One cook follows her grandmother’s recipe, which, like most, calls for cooking the chicken and the rice separately so that each is done to perfection."
     source: s02-americastestkitchen-arroz
     locator: "Berroa, who proudly describes herself as “old-school,” follows her grandmother’s recipe, which, like most, calls for cooking the chicken and rice separately so that each is done to perfection."
-  - key: p-the-salsa-criolla
-    kind: preparation
-    dimension: component_dish
-    sequence: 1
-    label: "The onion and lime relish"
-    what_changes: "One recipe makes the salsa criolla by mixing julienned red onion, finely chopped limo chili pepper, parsley, olive oil, lime juice and salt."
-    source: s05-eatperu-arroz
-    locator: "Prepare the salsa criolla by mixing the julienned red onion, finely chopped limo chili pepper, parsley, olive oil, lime juice and salt."
   - key: p-papa-a-la-huancaina
     kind: preparation
     dimension: component_dish
-    sequence: 2
+    sequence: 1
     label: "The potato accompaniment"
     what_changes: "One account says everyone agrees the dish's star accompaniment is the papa a la huancaína."
     source: s01-peruinfo-historia
@@ -122,32 +113,39 @@ practice_notes:
     what_changes: "One account says the dish is so frequently found on the tables of the many thousands of restaurants that offer a set lunch menu because it is easily prepared in large amounts and still allows the restaurant owner to make a little bit of a profit."
     source: s05-eatperu-arroz
     locator: "This is also why this dish is so frequently found on the tables of the many thousands of restaurants that offer a set lunch menu, because it’s easily prepared in large amounts and still allows the restaurant owner to make a little bit of a profit."
-  - key: t-chicken-warms-on-top
+  - key: t-the-salsa-criolla
     kind: at_the_table
     sequence: 1
+    label: "The onion and lime relish"
+    instruction_text: "One recipe: the salsa criolla is made by mixing julienned red onion, finely chopped limo chili pepper, parsley, olive oil, lime juice and salt, and the relish is optional."
+    source: s05-eatperu-arroz
+    locator: "Salsa criolla relish (optional) … Prepare the salsa criolla by mixing the julienned red onion, finely chopped limo chili pepper, parsley, olive oil, lime juice and salt."
+  - key: t-chicken-warms-on-top
+    kind: at_the_table
+    sequence: 2
     label: "The last of the cooking"
     instruction_text: "In one method the chicken is put on top of the rice to warm through, the pot is covered, and after about five minutes the dish is taken off and served hot."
     source: s04-jameperu-arroz
     locator: "Pon encima del arroz las presas de pollo para que se calienten unos minutos y tapa. Pasado unos 5 minutos retira y sirve bien calientito."
   - key: t-plate-it-up
     kind: at_the_table
-    sequence: 2
+    sequence: 3
     label: "How it is plated"
-    instruction_text: "One cook molded the rice onto a plate, arranged some chicken beside it, and tucked the red onion and lime accompaniment alongside."
+    instruction_text: "One recipe: the rice is molded onto a plate, arranged with some chicken beside it, and the red onion and lime accompaniment tucked alongside."
     source: s02-americastestkitchen-arroz
     locator: "I molded the rice onto a plate, arranged some chicken beside it, and tucked a pale purple tangle of the bracing red onion–lime accompaniment sarza criolla alongside."
   - key: t-the-drink
     kind: at_the_table
-    sequence: 3
-    label: "What to drink with it"
-    instruction_text: "Serve it with a cold chicha morada to drink."
+    sequence: 4
+    label: "What to drink"
+    instruction_text: "One recipe says there is nothing better to drink than a rich cold chicha morada."
     source: s04-jameperu-arroz
     locator: "Para beber nada mejor que una rica chicha morada bien fría."
   - key: q-where-did-it-come-from
     kind: question
     sequence: 1
     label: "Which seaside city?"
-    question_text: "Peruvian arroz con pollo originated in which seaside city?"
+    question_text: "Which seaside city is said to be where Peruvian arroz con pollo originated?"
     answer_text: "One account says it originated in the seaside city of Chiclayo as arroz con pato, with native duck and chicha de jora, and that Peruvians adapted it by swapping in chicken and malty beer."
     source: s02-americastestkitchen-arroz
     locator: "Peruvian arroz con pollo originated in the seaside city of Chiclayo as arroz con pato, where it featured native duck and chicha de jora, a fermented corn beer that dates to the Inca Empire. Over time, Peruvians adapted to the lack of, or expense of, these ingredients by swapping in chicken and malty beer."
@@ -222,14 +220,14 @@ practice_notes:
     kind: study
     study_kind: before_after_preservation
     sequence: 1
-    label: "From the duck to the chicken"
-    sensory_text: "One account says the green arroz con pollo as we know it today was born when the cooks of Lima swapped the duck for chicken and the chicha de jora for dark beer."
+    label: "From the Lambayeque pato to the green pollo"
+    sensory_text: "One account says that in the nineteenth century the arroz con pato of the Lambayeque region was a real delicacy appreciated by Limeños, and that the arroz con pollo was born as an urban variant of that Lambayeque arroz con pato and passed into the indispensable recipe book of every Peruvian home."
     study_payload:
       before:
         label: "The nineteenth century, in one account"
-        text: "In the nineteenth century the arroz con pato of the Lambayeque region became a real delicacy appreciated by Limeños, though its duck and its chicha de jora were difficult and costly to come by in the capital."
+        text: "In the nineteenth century the celebrated arroz con pato, the traditional dish of the Lambayeque region, became a real delicacy appreciated by Limeños, though its duck and its chicha de jora were difficult and costly to come by in the Lima of that time."
       after:
-        label: "The Lima version"
-        text: "Lima's cooks replaced the duck with chicken and the chicha de jora with dark beer, and the green arroz con pollo as we know it today was born."
+        label: "The green dish of today"
+        text: "The arroz con pollo was born as an urban variant of the Lambayeque arroz con pato during the nineteenth century, and the green arroz con pollo as we know it today is a tasty, nutritious and highly versatile dish that passed into the indispensable recipe book of every Peruvian home."
     source: s01-peruinfo-historia
-    locator: "Durante el siglo XIX, el célebre **arroz con pato**, platillo tradicional de la región de Lambayeque, se convirtió en una auténtica delicia apreciada por los limeños. … Sin embargo, en la Lima de aquella época resultaba muy difícil y costoso conseguir dos de sus insumos fundamentales: **el pato y la chicha de jora**. … Reemplazaron la carne de pato por **pollo**, un insumo más accesible en la capital. … Sustituyeron la chicha de jora por **cerveza negra**, la cual ya comenzaba a producirse localmente en Lima. … Así nació el **arroz con pollo verde** tal como lo conocemos hoy en día"
+    locator: "Durante el siglo XIX, el célebre **arroz con pato**, platillo tradicional de la región de Lambayeque, se convirtió en una auténtica delicia apreciada por los limeños. … Sin embargo, en la Lima de aquella época resultaba muy difícil y costoso conseguir dos de sus insumos fundamentales: **el pato y la chicha de jora**. … el **arroz con pollo verde** tal como lo conocemos hoy en día: un plato sabroso, nutritivo y sumamente versátil que pasó a formar parte del recetario indispensable de todo hogar peruano. … **¿De qué plato derivó el arroz con pollo en el Perú?** … Nació como una variante urbana del _arroz con pato lambayecano_ durante el siglo XIX."
