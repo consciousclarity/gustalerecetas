@@ -40,8 +40,13 @@ interface A2UISurfaceIslandProps {
 export function A2UISurfaceIsland({
   catalogue,
   quickPicks,
-  locale = "en",
+  locale,
 }: A2UISurfaceIslandProps) {
+  const effectiveLocale =
+    locale?.trim() ||
+    (typeof document !== "undefined" && document.documentElement.lang
+      ? document.documentElement.lang.slice(0, 10)
+      : "en");
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>([]);
   const [onlySourced, setOnlySourced] = useState(false);
   const [queryText, setQueryText] = useState("");
@@ -50,6 +55,9 @@ export function A2UISurfaceIsland({
   const [dataModel, setDataModel] = useState<Record<string, unknown>>({});
   const [rootId, setRootId] = useState<string | null>(null);
   const [components, setComponents] = useState<A2UIComponentNode[]>([]);
+  const [plannerMode, setPlannerMode] = useState<
+    "deterministic" | "llm" | null
+  >(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -94,7 +102,7 @@ export function A2UISurfaceIsland({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             surfaceId: "explore-main",
-            locale,
+            locale: effectiveLocale,
             mode: "explore",
             query: opts.q?.trim() || undefined,
             dishSlugs: opts.slugs,
@@ -146,6 +154,8 @@ export function A2UISurfaceIsland({
             } else if ("updateComponents" in envelope) {
               setRootId(envelope.updateComponents.rootId);
               setComponents(envelope.updateComponents.components);
+            } else if ("done" in envelope) {
+              setPlannerMode(envelope.done.plannerMode);
             } else if ("error" in envelope) {
               setError(envelope.error.message);
             }
@@ -163,7 +173,7 @@ export function A2UISurfaceIsland({
         setLoading(false);
       }
     },
-    [locale, syncUrl],
+    [effectiveLocale, syncUrl],
   );
 
   // Hydrate initial state from URL query string on mount
@@ -404,7 +414,18 @@ export function A2UISurfaceIsland({
         </p>
       )}
 
-      {rootId && <div className="a2ui-surface">{renderNode(rootId)}</div>}
+      {rootId && (
+        <div className="a2ui-surface">
+          {plannerMode && (
+            <p className="a2ui-eyebrow" aria-live="polite">
+              {plannerMode === "llm"
+                ? "SURFACE MODE · AI-SYNTHESIZED FROM ATLAS"
+                : "SURFACE MODE · GROUNDED IN ATLAS"}
+            </p>
+          )}
+          {renderNode(rootId)}
+        </div>
+      )}
     </div>
   );
 }

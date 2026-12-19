@@ -1,5 +1,6 @@
 import Fastify from "fastify";
 import { describe, expect, it } from "vitest";
+import { GUSTALE_DRAFT_A2UI_CATALOG } from "../src/lib/a2ui/draft-catalog.js";
 import {
   buildDraftA2UISurface,
   extractCandidateClaims,
@@ -7,6 +8,7 @@ import {
   extractYearRange,
   slugifyDishName,
 } from "../src/lib/a2ui/draft-copilot.js";
+import { planDraftA2UISurface } from "../src/lib/a2ui/draft-planner.js";
 import { registerA2UIDraftRoutes } from "../src/routes/a2ui-draft.js";
 
 describe("Stage 3 A2UI draft-copilot pure helpers", () => {
@@ -159,6 +161,127 @@ describe("POST /api/a2ui/draft-assist authentication & contract", () => {
       originDateLatest: 1599,
     });
     expect(body.dataModel.proposed.origin.placeName).toBe("Padang");
+    expect(body.surface.plannerMode).toBe("deterministic");
     await app.close();
+  });
+
+  it("publishes the authoritative Stage 3 draft catalog at GET /api/a2ui/draft-catalog", async () => {
+    const app = Fastify();
+    app.decorate("requireUser", async () => {
+      throw new Error("should not be called");
+    });
+    registerA2UIDraftRoutes(app);
+
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/a2ui/draft-catalog",
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["content-type"]).toContain("application/schema+json");
+    const body = res.json();
+    expect(body.catalogId).toBe(GUSTALE_DRAFT_A2UI_CATALOG.catalogId);
+    expect(Object.keys(body.components).sort()).toEqual([
+      "ClaimChecklistCard",
+      "DraftFieldCard",
+      "DuplicateCheckCard",
+      "GeoCandidateCard",
+      "Stack",
+    ]);
+    await app.close();
+  });
+});
+
+describe("Stage 3 opt-in MiniMax draft planner", () => {
+  it("refines summary and claims when livePlanner is enabled while forcing unverified evidence and preserving PostGIS origin", async () => {
+    const request = {
+      dishName: "Rendang Minangkabau",
+      notes:
+        "Rendang Minangkabau is slow-braised beef in coconut milk from Padang, attested in 16th century texts. https://example.org/rendang",
+      locale: "en",
+    };
+    const base = buildDraftA2UISurface({
+      request,
+      duplicates: [],
+      geoCandidates: [
+        {
+          id: "geo-padang",
+          name: "Padang",
+          isoCode: "ID",
+          entityType: "city",
+          lat: -0.9471,
+          lng: 100.4172,
+        },
+      ],
+    });
+
+    const mockFetch: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  shortDescription:
+                    "Slow-braised Minangkabau beef dish cooked down in spiced coconut milk from Padang.",
+                  claims: [
+                    "Rendang Minangkabau originates in the Padang region of West Sumatra.",
+                    "Attested in 16th-century Malay textual traditions.",
+                  ],
+                }),
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+
+    const planned = await planDraftA2UISurface(request, base, undefined, {
+      livePlanner: true,
+      apiKey: "test-secret-key",
+      fetchImpl: mockFetch,
+    });
+
+    expect(planned.surface.plannerMode).toBe("llm");
+    expect(planned.dataModel.proposed.shortDescription).toContain(
+      "Minangkabau beef dish",
+    );
+    expect(planned.dataModel.proposed.origin).toEqual(
+      base.dataModel.proposed.origin,
+    );
+    expect(planned.dataModel.claims).toHaveLength(2);
+    expect(
+      planned.dataModel.claims.every((c) => c.evidence === "unverified"),
+    ).toBe(true);
+  });
+
+  it("falls back cleanly to deterministic mode and redacts apiKey on failure", async () => {
+    const request = {
+      dishName: "Rendang",
+      notes: "Rendang is slow-braised beef in coconut milk from Padang.",
+      locale: "en",
+    };
+    const base = buildDraftA2UISurface({
+      request,
+      duplicates: [],
+      geoCandidates: [],
+    });
+
+    let fallbackReason = "";
+    const failingFetch: typeof fetch = async () => {
+      throw new Error("network failed with key test-secret-key-999");
+    };
+
+    const planned = await planDraftA2UISurface(request, base, undefined, {
+      livePlanner: true,
+      apiKey: "test-secret-key-999",
+      fetchImpl: failingFetch,
+      onFallback: (reason) => {
+        fallbackReason = reason;
+      },
+    });
+
+    expect(planned.surface.plannerMode).toBe("deterministic");
+    expect(fallbackReason).toContain("[REDACTED]");
+    expect(fallbackReason).not.toContain("test-secret-key-999");
   });
 });

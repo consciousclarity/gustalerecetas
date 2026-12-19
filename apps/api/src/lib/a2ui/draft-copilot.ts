@@ -77,16 +77,23 @@ export interface DraftCopilotDataModel {
   readinessWarnings: string[];
 }
 
-export interface DraftA2UIComponentNode {
-  id: string;
-  type:
-    | "Stack"
-    | "DuplicateCheckCard"
-    | "DraftFieldCard"
-    | "GeoCandidateCard"
-    | "ClaimChecklistCard";
-  props: Record<string, unknown>;
-}
+export const draftComponentTypeSchema = z.enum([
+  "Stack",
+  "DuplicateCheckCard",
+  "DraftFieldCard",
+  "GeoCandidateCard",
+  "ClaimChecklistCard",
+]);
+
+export const draftA2UIComponentNodeSchema = z.object({
+  id: z.string().min(1).max(80),
+  type: draftComponentTypeSchema,
+  props: z.record(z.string(), z.unknown()),
+});
+
+export type DraftA2UIComponentNode = z.infer<
+  typeof draftA2UIComponentNodeSchema
+>;
 
 export interface DraftAssistResponse {
   surface: {
@@ -94,6 +101,7 @@ export interface DraftAssistResponse {
     catalogId: typeof GUSTALE_DRAFT_CATALOG_ID;
     protocolVersion: typeof GUSTALE_A2UI_PROTOCOL_VERSION;
     locale: string;
+    plannerMode: "deterministic" | "llm";
   };
   dataModel: DraftCopilotDataModel;
   rootId: "draft-root";
@@ -270,7 +278,10 @@ export function buildDraftA2UISurface(input: {
     components.push({
       id: "duplicates",
       type: "DuplicateCheckCard",
-      props: { duplicatesRef: { "@path": "/duplicates" } },
+      props: {
+        duplicatesRef: { "@path": "/duplicates" },
+        onOpenDish: { name: "open_dish_page" },
+      },
     });
   }
 
@@ -278,7 +289,10 @@ export function buildDraftA2UISurface(input: {
   components.push({
     id: "fields",
     type: "DraftFieldCard",
-    props: { proposedRef: { "@path": "/proposed" } },
+    props: {
+      proposedRef: { "@path": "/proposed" },
+      onApply: { name: "apply_draft_fields" },
+    },
   });
 
   if (geoCandidates.length > 0) {
@@ -286,7 +300,10 @@ export function buildDraftA2UISurface(input: {
     components.push({
       id: "geo",
       type: "GeoCandidateCard",
-      props: { candidatesRef: { "@path": "/geoCandidates" } },
+      props: {
+        candidatesRef: { "@path": "/geoCandidates" },
+        onSelectGeo: { name: "apply_geo_candidate" },
+      },
     });
   }
 
@@ -307,15 +324,20 @@ export function buildDraftA2UISurface(input: {
     props: { children },
   });
 
+  const validatedComponents = components.map((node) =>
+    draftA2UIComponentNodeSchema.parse(node),
+  );
+
   return {
     surface: {
       surfaceId: "dish-draft-copilot",
       catalogId: GUSTALE_DRAFT_CATALOG_ID,
       protocolVersion: GUSTALE_A2UI_PROTOCOL_VERSION,
       locale: request.locale,
+      plannerMode: "deterministic",
     },
     dataModel,
     rootId: "draft-root",
-    components,
+    components: validatedComponents,
   };
 }
