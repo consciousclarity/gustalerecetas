@@ -265,6 +265,7 @@ export function SourcesBody({
   data,
   sources,
   sourceLocators = {},
+  sourceClaims = {},
   editedBy = null,
   editCount = null,
   updatedOn = null,
@@ -274,6 +275,8 @@ export function SourcesBody({
   data: Step5Data;
   sources: DishCitation[];
   sourceLocators?: Record<string, string[]>;
+  /** The claims each source backs -- the "Supports:" back-links. */
+  sourceClaims?: Record<string, { anchor: string; title: string }[]>;
   editedBy?: string | null;
   editCount?: number | null;
   updatedOn?: string | null;
@@ -307,6 +310,7 @@ export function SourcesBody({
           sources={sources}
           numbers={data.sourceNumbers}
           locators={sourceLocators}
+          claims={sourceClaims}
           showAllText={`Show all ${sources.length} sources`}
           footerNote={DISH_STEP5_STRINGS.evidenceFooter}
           howEvidenceText={DISH_STEP5_STRINGS.howEvidence}

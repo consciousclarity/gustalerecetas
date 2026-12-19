@@ -60,6 +60,21 @@ export interface ChapterSourceLike {
   url?: string | null;
   year?: string | number | null;
   /**
+   * THE CHAPTER'S PLACE IN THE JOURNEY.
+   *
+   * It is the chapter's NUMBER, and the sources row's back-link uses
+   * it to build the anchor the link lands on: `chapter-‹n›`.
+   */
+  sequence?: number | null;
+  /**
+   * THE CHAPTER'S OWN TITLE.
+   *
+   * It is what the reader recognises the claim by, so it is what the
+   * "Supports:" back-link says. The chapter's `label` is a
+   * paragraph, and a row that carries a paragraph is a wall.
+   */
+  chapterTitle?: string | null;
+  /**
    * The tier.
    *
    * A STRING and not the `SourceClass` union, because the journey's
@@ -227,6 +242,70 @@ export function numberSources(sources: DishCitation[]): Record<string, number> {
  */
 export function sourceAnchorId(number: number): string {
   return `source-${number}`;
+}
+
+/**
+ * THE CLAIMS A SOURCE BACKS.
+ *
+ * §4.11: "`Supports:` back-links to the claims".
+ *
+ * A source that backs three chapters backs three claims, and the row
+ * links to each of them -- so the reader can go from the source to the
+ * claim and back.
+ *
+ * THE LINK IS THE CHAPTER'S ANCHOR.
+ *
+ * The chapters are anchored `chapter-‹n›`, in the chapters' own
+ * order. So the back-link is a fragment link to that anchor, and it
+ * does not need the source's number: it needs the chapter's.
+ *
+ * AND THE CLAIM TEXT IS THE CHAPTER'S TITLE.
+ *
+ * "Supports: The wharf pots of the late Qing" -- the title is what
+ * the chapter is called, which is what the reader recognises. The
+ * chapter's `label` is a paragraph, and a row that carries a
+ * paragraph is a wall.
+ */
+export interface ClaimBackLink {
+  /** The chapter's anchor id. */
+  anchor: string;
+  /** The chapter's title -- what the reader recognises it by. */
+  title: string;
+}
+
+export function claimsBySource(
+  beats: ChapterSourceLike[],
+): Record<string, ClaimBackLink[]> {
+  const claims: Record<string, ClaimBackLink[]> = {};
+
+  for (const beat of beats) {
+    const key = sourceKey(beat);
+    if (!key) continue;
+    const list = claims[key] ?? [];
+    /*
+        A CHAPTER APPEARS ONCE.
+
+        Two beats may cite the same source, and they are two different
+        claims -- so each is listed. But the same beat twice is one
+        claim, and listing it twice would make the row repeat itself.
+    */
+    if (beat.sequence == null) continue;
+    const anchor = chapterAnchorId(beat.sequence);
+    if (list.some((claim) => claim.anchor === anchor)) continue;
+    list.push({ anchor, title: beat.chapterTitle ?? beat.title ?? "" });
+    claims[key] = list;
+  }
+
+  return claims;
+}
+
+/**
+ * A CHAPTER'S ANCHOR.
+ *
+ * `chapter-‹n›` -- the id the sources row's back-link lands on.
+ */
+export function chapterAnchorId(sequence: number): string {
+  return `chapter-${sequence}`;
 }
 
 /**

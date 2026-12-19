@@ -386,6 +386,16 @@ describe("§4.11 Edit line and sources", () => {
     assert.match(s, /Supports:/);
   });
 
+  it("the back-links point at the chapters' anchors", () => {
+    const s = source("SourcesList.tsx");
+    assert.match(s, /dp-sources__supports-link/);
+    assert.match(s, /href=\{`#\$\{claim\.anchor\}`\}/);
+    const lib = libSource("dishSources.ts");
+    assert.match(lib, /export function claimsBySource/);
+    assert.match(lib, /export function chapterAnchorId/);
+    assert.match(lib, /`chapter-\$\{sequence\}`/);
+  });
+
   it("more than twelve sources show twelve and a 'Show all ‹n› sources' link", () => {
     const s = source("SourcesList.tsx");
     assert.match(s, /SOURCES_SHOWN_DESKTOP = 12/);
@@ -406,6 +416,36 @@ describe("§4.11 Edit line and sources", () => {
     assert.match(tiers, /S6/);
     const s6 = tiers.slice(tiers.indexOf("S6"));
     assert.ok(/[Rr]eference/.test(s6), "S6 must read as a reference");
+  });
+});
+
+describe("§4.3 the community account's attribution", () => {
+  it("the culture item carries the attribution", () => {
+    assert.match(libSource("dishDepth.ts"), /attributedTo: string \| null/);
+  });
+
+  it("the community account renders it", () => {
+    const s = source("DishCulture.tsx");
+    assert.match(s, /dp-culture__attribution/);
+    assert.match(s, /isCommunity && item\.attributedTo/);
+  });
+
+  it("the API sends it", () => {
+    const api = readFileSync(
+      join(
+        import.meta.dirname,
+        "..",
+        "..",
+        "..",
+        "api",
+        "src",
+        "routes",
+        "dishes-depth.ts",
+      ),
+      "utf8",
+    );
+    assert.match(api, /attributedTo: dishCultureItems\.attributedTo/);
+    assert.match(api, /attributedTo: row\.attributedTo/);
   });
 });
 

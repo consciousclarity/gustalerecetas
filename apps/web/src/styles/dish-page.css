@@ -880,6 +880,29 @@
   line-height: var(--lh-body);
   color: var(--ink);
 }
+/*
+   THE COMMUNITY ACCOUNT'S ATTRIBUTION.
+
+   §4.3: "— ‹attributed to›, ‹source›".
+
+   It is set in the display face, in italic, at the lede size: the
+   attribution belongs to the ACCOUNT -- it is part of the telling,
+   not a footnote on it -- so it is set with the account rather than
+   with the record around it.
+
+   It sits on the INLINE-START side of the block, with the accent
+   rule, because the account is the one row that is a person rather
+   than a fact about a dish.
+*/
+.dp-culture__attribution {
+  margin: var(--space-2) 0 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: var(--fs-lede);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+
 .dp-culture__scope {
   margin: var(--space-2) 0 0;
   font-size: var(--fs-small);
@@ -3559,6 +3582,29 @@ a.dp-made__ingredient:hover {
    last thing on the row, and it is small, because it tells the reader
    where to LOOK.
 */
+/*
+   THE "SUPPORTS:" BACK-LINKS.
+
+   A link to the chapter that made the claim, so the reader can go
+   from the source to the claim and back. It is UNDERLINED, because a
+   link inside a row of text must be distinguishable without relying
+   on colour -- axe's `link-in-text-block` rule.
+*/
+.dp-sources__supports {
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+.dp-sources__supports-link {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.dp-sources__supports-link:hover {
+  text-decoration-thickness: 2px;
+}
+
 .dp-sources__host {
   font-family: var(--mono);
   font-size: var(--fs-small);

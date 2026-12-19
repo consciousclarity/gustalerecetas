@@ -41,6 +41,7 @@ import { ownLanguageName } from "../../lib/dishFacts";
 import { buildSectionLinks, DISH_SECTION_IDS } from "../../lib/dishSections";
 import {
   buildSourceList,
+  claimsBySource,
   locatorsBySource,
   numberSources,
   sourceKey,
@@ -810,6 +811,21 @@ const dishSources = buildSourceList(
 const sourceLocators = locatorsBySource(historyBeats);
 
 const sourceNumbers = numberSources(dishSources);
+
+/*
+   THE CLAIMS EACH SOURCE BACKS.
+
+   §4.11: the sources row carries "`Supports:` back-links to the
+   claims". So each source knows the chapters that cite it, and the
+   row links to them by their anchor.
+*/
+const sourceClaims = claimsBySource(
+  historyBeats.map((beat) => ({
+    ...beat.source,
+    sequence: beat.sequence,
+    chapterTitle: beat.title,
+  })),
+);
 
 /*
    THE CHAPTERS' `[n]`.
@@ -1896,6 +1912,7 @@ const servedEnglish =
               ingredients={data.ingredients}
               sources={dishSources}
               sourceLocators={sourceLocators}
+              sourceClaims={sourceClaims}
               threads={dishThreads}
               sameFamilyDishes={sameFamilyDishes}
               samePlaceDishes={samePlaceDishes}

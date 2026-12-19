@@ -503,6 +503,7 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
         label: dishCultureItems.label,
         scopeNote: dishCultureItems.scopeNote,
         confidence: dishCultureItems.confidence,
+        attributedTo: dishCultureItems.attributedTo,
         sourceId: dishCultureItems.sourceId,
         sourceTitle: sources.title,
         sourcePublisher: sources.publisher,
@@ -550,6 +551,7 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
         label: tr?.label ?? row.label,
         scopeNote: tr?.scopeNote ?? row.scopeNote,
         confidence: row.confidence,
+        attributedTo: row.attributedTo,
         citation: readerCitation({
           title: row.sourceTitle,
           publisher: row.sourcePublisher,

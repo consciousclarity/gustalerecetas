@@ -43,7 +43,11 @@
  * there, hidden, waiting for the reader to ask.
  */
 import { useState } from "react";
-import { numberSources, sourceAnchorId } from "../../lib/dishSources";
+import {
+  type ClaimBackLink,
+  numberSources,
+  sourceAnchorId,
+} from "../../lib/dishSources";
 import { DISH_STEP5_STRINGS } from "../../lib/dishStrings";
 import { sourceTierWords } from "../../lib/sourceTier";
 import type { DishCitation } from "../../types/dish";
@@ -67,6 +71,14 @@ export interface SourcesListProps {
    * three locators, one per claim.
    */
   locators?: Record<string, string[]>;
+  /**
+   * THE CLAIMS EACH SOURCE BACKS.
+   *
+   * §4.11: "`Supports:` back-links to the claims". The key is the
+   * source's key, and the value is the chapters it backs -- each one
+   * with the anchor the link lands on.
+   */
+  claims?: Record<string, ClaimBackLink[]>;
   /** The "Show all ‹n› sources" button's text. */
   showAllText: string;
   /** The footer's evidence note. */
@@ -101,6 +113,7 @@ export default function SourcesList({
   sources,
   numbers = {},
   locators = {},
+  claims = {},
   showAllText,
   footerNote,
   howEvidenceText,
@@ -212,11 +225,26 @@ export default function SourcesList({
                   place on the page that made the claim. So the reader
                   can go from the source to the claim and back.
               */}
-              {source.claimText ? (
-                <span className="dp-sources__supports">
-                  Supports: {source.claimText}
-                </span>
-              ) : null}
+              {(() => {
+                const backed = claims[source.sourceId] ?? [];
+                if (backed.length === 0) return null;
+                return (
+                  <span className="dp-sources__supports">
+                    Supports:{" "}
+                    {backed.map((claim, index) => (
+                      <span key={claim.anchor}>
+                        {index > 0 ? ", " : null}
+                        <a
+                          className="dp-sources__supports-link"
+                          href={`#${claim.anchor}`}
+                        >
+                          {claim.title}
+                        </a>
+                      </span>
+                    ))}
+                  </span>
+                );
+              })()}
 
               {host ? <span className="dp-sources__host">{host}</span> : null}
             </li>

@@ -88,6 +88,9 @@ for (const fixture of FIXTURES) {
     */
     const sections = [
       ["connections", ".dish-connections-block"],
+      // the culture section has no class of its own -- it is found by
+      // the id its heading owns.
+      ["culture", 'section[aria-labelledby="culture-heading"]'],
       ["variants", ".dish-variants-block"],
       ["recipes", ".dish-recipes-block"],
       ["explore", ".dp-explore"],

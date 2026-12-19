@@ -94,6 +94,8 @@ export interface DishContentSectionsProps {
    * three chapters carries three locators.
    */
   sourceLocators?: Record<string, string[]>;
+  /** The claims each source backs -- the "Supports:" back-links. */
+  sourceClaims?: Record<string, { anchor: string; title: string }[]>;
   categories?: DishCategory[];
   recipes?: RecipeSummary[];
   /**
@@ -204,6 +206,7 @@ export function DishContentSections({
   knownIngredientSlugs = [],
   sources = [],
   sourceLocators = {},
+  sourceClaims = {},
   recipes = [],
   threads = [],
   sameThreadDishes = [],
@@ -575,6 +578,7 @@ export function DishContentSections({
             data={step5}
             sources={sources}
             sourceLocators={sourceLocators}
+            sourceClaims={sourceClaims}
             editedBy={editedBy}
             editCount={editCount}
             updatedOn={updatedOn}

@@ -61,6 +61,18 @@ export interface DepthCultureItem {
   periodLabel: string | null;
   /** The row, as a plain sentence about the dish. */
   label: string;
+  /**
+   * WHO TELLS THE ACCOUNT.
+   *
+   * §4.3: the community account ends "— ‹attributed to›, ‹source›".
+   * The account is one person's telling, and a paraphrase of it with
+   * no name on it is an unattributed claim.
+   *
+   * It is on the CULTURE item and not only on the story, because the
+   * community account IS a culture row -- it is a row of kind
+   * "community" -- and it is the one row whose teller matters most.
+   */
+  attributedTo: string | null;
   /** The secondary line: what the row does NOT establish. */
   scopeNote: string | null;
   /** The editor's tier. The BADGE comes from `evidence`. */
