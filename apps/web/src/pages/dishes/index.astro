@@ -1,72 +1,49 @@
 ---
-import Breadcrumbs from "../../components/Breadcrumbs.astro";
-import BrowseHeader from "../../components/BrowseHeader.astro";
-import { DishExplorer } from "../../components/DishExplorer.tsx";
-import ErrorBoundary from "../../components/ErrorBoundary.tsx";
+/*
+ * THE DISHES LIST `/dishes` -- WP-V4 STEP 2, PAGE ONE.
+ *
+ * The route and the body are two things, and the split is the site's
+ * own convention:
+ *
+ *   - The BODY (`components/DishesListBody.astro`) draws the page.
+ *   - The ROUTE decides the URL, the canonical, and the page number.
+ *
+ * WHY THE PAGE NUMBER IS NOT IN THE QUERY STRING
+ * -----------------------------------------------
+ *
+ * The design asks for "crawlable `?page=n`" AND for the page to work
+ * with JavaScript off. The site is static HTML served by nginx with
+ * `try_files $uri $uri/index.html =404`, and a query string is not
+ * part of `$uri` -- so `/dishes?page=2` and `/dishes` are the SAME
+ * BYTES. There is no file for "page 2" and no server-side thing to
+ * read the query and choose one.
+ *
+ * So the page's number lives in the PATH, in a sibling route:
+ * `/dishes/page/2/`. Each one is a real file with its own HTML, so
+ * both halves of the requirement hold at once -- a crawler follows the
+ * link and finds the second page of dishes, and a reader with
+ * JavaScript off finds the second page of dishes.
+ *
+ * The site's own `lib/filterPages.ts` says the same thing about the
+ * filtered lists: "A path page carries the filtered list in its HTML,
+ * so it works with JavaScript disabled."
+ *
+ * The query string still does the FILTERING, and the filters are the
+ * client-side enhancement's work -- the same division the site's
+ * filtered path pages already make, and the same one
+ * `lib/filterPages.ts` documents: the big lists get static pages, and
+ * the small ones stay reachable through the query.
+ */
+import DishesListBody from "../../components/DishesListBody.astro";
 import Layout from "../../layouts/Layout.astro";
-import { listDishes } from "../../lib/api";
-import { buildAbort } from "../../lib/buildFailure";
-import { currentDomain, propertyName } from "../../lib/domain";
-import type { DishListResponse } from "../../types/dish";
-
-let initial: DishListResponse = {
-  dishes: [],
-  limit: 24,
-  offset: 0,
-  total: null,
-  hasMore: null,
-};
-
-try {
-  initial = await listDishes({ status: "published", limit: 24 });
-} catch (err: unknown) {
-  // A broken API must not bake an EMPTY dish list into the site. The
-  // list page would render as "no dishes", the build would succeed, and
-  // the deploy would go green -- with the browse page broken and nothing
-  // in the pipeline objecting.
-  //
-  // The list page is the site's front door, so a silent empty list is
-  // worse than a failed build. See lib/buildFailure.ts.
-  throw buildAbort("GET /api/dishes?status=published", err);
-}
-
-const domain = currentDomain();
-// PR 2 — the eyebrow must name THIS property, not the other one.
-const property = propertyName();
-// The number of published dishes that MATCH -- the API's real total,
-// not the size of the first page. The old "+" suffix was a guess that
-// read as a count and was not one.
-const total = initial.total;
-const countLabel =
-  initial.dishes.length > 0
-    ? typeof total === "number"
-      ? `${total.toLocaleString("en-US")} ${total === 1 ? "dish" : "dishes"}`
-      : // No total from the API: the page length is all we know, and
-        // it is a count of what is ON THE PAGE -- not a guess at the
-        // whole catalogue. The old code added a "+" here, which read
-        // as "at least this many" and was not true either.
-        `${initial.dishes.length.toLocaleString("en-US")} ${
-          initial.dishes.length === 1 ? "dish" : "dishes"
-        }`
-    : "Dishes";
 ---
 
-<Layout title="Dishes — Gustale" description="Browse Gustale dishes and culinary encyclopedia entries.">
-  <Breadcrumbs crumbs={[{ href: '/', label: 'Home' }, { label: 'Dishes' }]} />
-
-  <BrowseHeader
-    eyebrow={property}
-    title="Dishes"
-    subtitle="Browse dishes by name, country, or family. Load more to keep exploring beyond the first page."
-    countLabel={countLabel}
-    showToolbar={false}
-    showFilters={false}
-  />
-
-  <section class="wrap browse-page">
-    <ErrorBoundary name="Dish list">
-      {/* client:load keeps SSR markup for no-JS; avoid a second noscript grid. */}
-      <DishExplorer initial={initial} client:load />
-    </ErrorBoundary>
-  </section>
+<Layout
+  title="Dishes — Gustale"
+  description="Browse every dish in the Gustale atlas, by name, family, course or place."
+>
+  <DishesListBody
+    page={1}
+    search={Astro.url.search}
+    />
 </Layout>
