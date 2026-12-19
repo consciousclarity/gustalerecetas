@@ -1135,3 +1135,36 @@ bundle:bd6557aa5f76d4f67f534405c94bdc9703f6e20731130e9a77e406f9bbac8c7e  sources
 # against a disposable copy of live -- not typed.
 bundle:a3c42a3e9ce91880a0be192f14e425705f4c9cbd0d6acee98791a8d92710d3ab  dish_practice_notes +20 +0 +0
 bundle:a3c42a3e9ce91880a0be192f14e425705f4c9cbd0d6acee98791a8d92710d3ab  sources +4 +0 +0
+
+# ── ayam-pansuh: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/ayam-pansuh.depth.yaml`.
+#
+# Inserts twenty-one practice-note rows and 4 source rows, and updates
+# nothing: every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:af2a5ed0ebd3ee72e1a7ed882c2a22d333bbe309bcd033d589b8892e17915b56  dish_practice_notes +21 +0 +0
+bundle:af2a5ed0ebd3ee72e1a7ed882c2a22d333bbe309bcd033d589b8892e17915b56  sources +4 +0 +0
+
+# ── baba-ganoush: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/baba-ganoush.depth.yaml`.
+#
+# Inserts twenty practice-note rows and 3 source rows, and updates
+# nothing: every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:68507c56b41af48b8eb8a308c5ae5403027d57d3f566e89c39859bfb0713ba69  dish_practice_notes +20 +0 +0
+bundle:68507c56b41af48b8eb8a308c5ae5403027d57d3f566e89c39859bfb0713ba69  sources +3 +0 +0
+
+# ── babi-guling: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/babi-guling.depth.yaml`.
+#
+# Inserts twenty-two practice-note rows and 5 source rows, and updates
+# nothing: every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90  dish_practice_notes +22 +0 +0
+bundle:edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90  sources +5 +0 +0

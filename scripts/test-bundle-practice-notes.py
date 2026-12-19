@@ -133,20 +133,28 @@ def sha256_of(path: str) -> str:
 # arroz-con-pollo -- were here from PR #540 until their applies on
 # 2026-12-19, for the same reason.
 #
-# THE LIST IS EMPTY NOW, AND THAT IS THE POINT. Every bundle file in
-# the repository has been applied to live -- thirty-six bundle files,
-# forty ledger rows, and not one bound bundle is waiting for its
-# first apply.
+# THE LIST IS NOT EMPTY WHILE A BATCH IS IN FLIGHT. Thirty-six bundle
+# files have been applied to live -- thirty-six bundle files, forty
+# ledger rows -- and the 0-delta guarantee -- "a published bundle gained
+# no rows after its review" -- applies to EVERY declared bundle in the
+# repository, with no exception list.
 #
-# So there is nothing to exempt. The 0-delta guarantee -- "a published
-# bundle gained no rows after its review" -- applies to EVERY declared
-# bundle in the repository, with no exception list.
+# A bundle that is BOUND but not yet applied is a different case, and it
+# belongs here: the guarantee cannot apply to a bundle that has not been
+# applied, because the guarantee is about what happened AFTER an apply.
+# That is exactly what a bundle pull request does -- it binds the
+# reviewed bytes before the apply -- so a bundle in flight is named here
+# until its apply, and it leaves the day it is applied.
 #
-# The list is kept, empty, because the day a bundle is bound BEFORE its
-# apply -- which is exactly what a bundle pull request does -- it
-# belongs here, and the day it is applied it leaves.
+# The list is kept small on purpose. Naming a bundle here exempts it from
+# the guarantee, so every entry is a bundle that is genuinely waiting for
+# its first apply, and nothing else.
 NOT_PUBLISHED_BUNDLES = frozenset(
     {
+        # ── Batch 13: bound before its apply, published after it ────────
+        "ayam-pansuh.depth.yaml",
+        "baba-ganoush.depth.yaml",
+        "babi-guling.depth.yaml",
     }
 )
 
