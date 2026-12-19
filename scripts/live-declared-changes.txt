@@ -1144,19 +1144,19 @@ bundle:a3c42a3e9ce91880a0be192f14e425705f4c9cbd0d6acee98791a8d92710d3ab  sources
 # nothing: every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
-bundle:af2a5ed0ebd3ee72e1a7ed882c2a22d333bbe309bcd033d589b8892e17915b56  dish_practice_notes +21 +0 +0
-bundle:af2a5ed0ebd3ee72e1a7ed882c2a22d333bbe309bcd033d589b8892e17915b56  sources +4 +0 +0
+bundle:3c00dc77b7ec1e6cc37af044d30838554e5e7a46cd4264dc48c7da600f2ae928  dish_practice_notes +21 +0 +0
+bundle:3c00dc77b7ec1e6cc37af044d30838554e5e7a46cd4264dc48c7da600f2ae928  sources +4 +0 +0
 
 # ── baba-ganoush: the Phase D depth bundle ─────────────
 #
 # `docs/bundles/baba-ganoush.depth.yaml`.
 #
-# Inserts twenty practice-note rows and 3 source rows, and updates
+# Inserts 19 practice-note rows and 3 source rows, and updates
 # nothing: every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
-bundle:68507c56b41af48b8eb8a308c5ae5403027d57d3f566e89c39859bfb0713ba69  dish_practice_notes +20 +0 +0
-bundle:68507c56b41af48b8eb8a308c5ae5403027d57d3f566e89c39859bfb0713ba69  sources +3 +0 +0
+bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  dish_practice_notes +19 +0 +0
+bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  sources +3 +0 +0
 
 # ── babi-guling: the Phase D depth bundle ─────────────
 #

@@ -13,10 +13,10 @@ bundles with no exception list.
 | | ayam-pansuh | baba-ganoush | babi-guling |
 |---|---|---|---|
 | Artefact | `docs/bundles/ayam-pansuh.depth.yaml` | `docs/bundles/baba-ganoush.depth.yaml` | `docs/bundles/babi-guling.depth.yaml` |
-| sha256 | `af2a5ed0ebd3ee72e1a7ed882c2a22d333bbe309bcd033d589b8892e17915b56` | `68507c56b41af48b8eb8a308c5ae5403027d57d3f566e89c39859bfb0713ba69` | `edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90` |
-| Effect | `dish_practice_notes` **+21**, `sources` **+4** | `dish_practice_notes` **+20**, `sources` **+3** | `dish_practice_notes` **+22**, `sources` **+5** |
+| sha256 | `3c00dc77b7ec1e6cc37af044d30838554e5e7a46cd4264dc48c7da600f2ae928` | `db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f` | `edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90` |
+| Effect | `dish_practice_notes` **+21**, `sources` **+4** | `dish_practice_notes` **+19**, `sources` **+3** | `dish_practice_notes` **+22**, `sources` **+5** |
 | Updates / deletes | 0 / 0 | 0 / 0 | 0 / 0 |
-| Notes by kind | 7 prep · 1 sensory · 3 table · 5 question · 4 present-day · 1 study | 4 prep · 1 sensory · 4 table · 7 question · 3 present-day · 1 study | 4 prep · 1 sensory · 2 table · 9 question · 5 present-day · 1 study |
+| Notes by kind | 6 prep · 1 sensory · 3 table · 6 question · 4 present-day · 1 study | 4 prep · 1 sensory · 3 table · 7 question · 3 present-day · 1 study | 4 prep · 1 sensory · 2 table · 9 question · 5 present-day · 1 study |
 | Captures | 4 | 3 | 5 |
 
 Every delta is an **insert**. Nothing is updated, nothing is deleted, and no
@@ -142,6 +142,34 @@ found five defects, two of them blocking:
 All five were applied. A check over all three bundles now reports **0
 ambiguous locators**: no note's locator appears in any capture but its own.
 
+### A further review, after the PR opened: three blockers, all applied
+
+A review of the opened PR found three blocking defects, and all three were
+fixed before the PR moved:
+
+- **A fake comparison on `vessel`.** Two notes shared the vessel dimension
+  while describing no rival: one said the dish needs freshly cut bamboo, the
+  other that the chicken goes into a bamboo tube which is then sealed and
+  cooked over a fire or in an oven. Two facts about one vessel are not a
+  comparison, so the axis now holds **one** note — the fresh culm — which
+  renders as a list, and the sealed-tube fact became what it is, a
+  question: *How is the bamboo closed?* The header's account of the two
+  accounts' bamboo now names the two facts the notes actually carry.
+- **A locator that clipped the claim it was cited for.** The
+  free-range-chicken question's answer asserted "recommended for a better
+  taste" while its locator began after "for a better taste,". The locator
+  now quotes the whole sentence.
+- **Two notes quoting one sentence and making one claim.** In baba ganoush,
+  `t-the-reveal-at-the-end` and `ctx-the-bay-area-family` both carried
+  "It wasn't until the meal was over that we revealed it was made from
+  eggplants." The table note is gone — it was a family anecdote, not a
+  table-service instruction — and the context note keeps its own sentence.
+
+Two smaller blemishes were polished at the same time: a first-person bleed
+in the supermarket note ("to those of us who dwell in the Americas", "it has
+read recipes") and a singular noun with a plural verb in the sensory note
+("the baba ... were" → "the babas ... were").
+
 A **second whole-diff pass** then found three more minor defects, all
 applied:
 
@@ -181,7 +209,7 @@ come from:
 
 ```
 ayam-pansuh:   diff: dish_practice_notes +21 ~0 -0, sources +4 ~0 -0  (25 change(s))
-baba-ganoush:  diff: dish_practice_notes +20 ~0 -0, sources +3 ~0 -0  (23 change(s))
+baba-ganoush:  diff: dish_practice_notes +19 ~0 -0, sources +3 ~0 -0  (22 change(s))
 babi-guling:   diff: dish_practice_notes +22 ~0 -0, sources +5 ~0 -0  (27 change(s))
 ```
 

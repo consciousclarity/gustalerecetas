@@ -97,7 +97,7 @@ practice_notes:
   kind: sensory
   sequence: 1
   label: The smoke and the flesh
-  sensory_text: One account says the baba that turned the author's head over a lifetime of eating in Lebanese restaurants were the unabashedly smoky ones, and that once roasted the flesh inside is meltingly tender.
+  sensory_text: One account says the babas that turned the author's head over a lifetime of eating in Lebanese restaurants were the unabashedly smoky ones, and that once roasted the flesh inside is meltingly tender.
   source: s02-cookswithoutborders
   locator: I knew that the babas that turned my head over a lifetime of eating in Lebanese restaurants were the unabashedly smoky ones. … Once roasted, the flesh inside is meltingly tender.
 - key: t-an-appetizer-or-a-side
@@ -121,13 +121,6 @@ practice_notes:
   instruction_text: One recipe serves the dip with cucumber or carrot sticks, garnished with pomegranate arils, and calls it an excellent dip with olives, bell peppers, pita bread and crusty bread, and as a spread in sandwiches.
   source: s03-streamofflavours-baba
   locator: Serve the Lebanese Baba Ganoush with cucumber or carrot sticks, garnished with pomegranate arils. It is an excellent dip with olives, bell peppers, pita bread, and crusty bread, and it is also excellent as a spread in sandwiches.
-- key: t-the-reveal-at-the-end
-  kind: at_the_table
-  sequence: 4
-  label: The reveal at the end
-  instruction_text: One account says it was not until the meal was over that the dish was revealed to be made from eggplants.
-  source: s03-streamofflavours-baba
-  locator: It wasn’t until the meal was over that we revealed it was made from eggplants.
 - key: q-where-the-name-comes-from
   kind: question
   sequence: 1
@@ -189,7 +182,7 @@ practice_notes:
   context_kind: documented_reception
   sequence: 1
   label: The supermarket problem
-  difference: One account says the dish's charms can be elusive to those of us who dwell in the Americas, that the version found in supermarkets tends to be pale-flavoured and forgettable, and that it has read recipes suggesting adding liquid smoke.
+  difference: One account says the dish's charms can be elusive to readers in the Americas, that the version found in supermarkets tends to be pale-flavoured and forgettable, and that some recipes suggest adding liquid smoke.
   region: the Americas
   source: s02-cookswithoutborders
   locator: Baba ganoush’s charms can be elusive to those of us who dwell in the Americas. … The stuff you find in supermarkets, if you do manage to find one baba ganoush among the grillions of plastic hummus tubs that have taken over the refrigerated case, tends to be pale-flavored and forgettable. … Meanwhile, I’ve read recipes that suggest adding Liquid Smoke.
@@ -207,11 +200,11 @@ practice_notes:
   context_kind: adoption
   sequence: 3
   label: The Bay Area family
-  difference: One account says the dish was first introduced to the author's children at a Middle Eastern restaurant while they were living in the San Francisco Bay Area, and that it was not until the meal was over that they were told what it was made from.
+  difference: One account says the dish was first introduced to the author's children at a Middle Eastern restaurant while they were living in the San Francisco Bay Area.
   country: United States
   region: San Francisco Bay Area
   source: s03-streamofflavours-baba
-  locator: We first introduced this dish to our kids at a Middle Eastern restaurant while living in the San Francisco Bay Area. … It wasn’t until the meal was over that we revealed it was made from eggplants.
+  locator: We first introduced this dish to our kids at a Middle Eastern restaurant while living in the San Francisco Bay Area.
 - key: study-the-order-of-making-it
   kind: study
   study_kind: ordering_guide

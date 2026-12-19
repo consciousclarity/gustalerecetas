@@ -10,17 +10,17 @@
 # No source here is Wikipedia or a mirror of it.
 #
 # Comparisons that render: regional_style (the Sarawak method against the
-# Kuala Lumpur one), cooking_technique (the slow cook over wood or ember
-# against the embers for more than eight hours) and vessel (the fresh culm
-# against the sealed tube). The fish and shrimp in bamboo is a single note
-# on its dimension, so it renders as a list rather than a comparison.
+# Kuala Lumpur one) and cooking_technique (the slow cook over wood or ember
+# against the embers for more than eight hours). The fresh culm and the fish
+# and shrimp in bamboo are single notes on their own dimensions, so they
+# render as a list rather than a comparison.
 #
 # Where the sources differ. One account cooks the chicken over a wood fire
 # for about half an hour. Another says that cooked on embers for more than
 # eight hours it comes out tastier, more fragrant and more tender, and that
 # its chicken is marinated for nearly two hours. They differ on the bamboo
-# too, one covering its mouth with tapioca leaves and another sealing the
-# tube. The notes report each as told and take no side.
+# too: one covers the chicken's bamboo with tapioca leaves, and another
+# seals the tube. The notes report each as told and take no side.
 #
 # The dish is a Dayak one, of the Iban, the Bidayuh and the Orang Ulu, and
 # the notes keep it that way. A study of the practice in a longhouse
@@ -105,14 +105,6 @@ practice_notes:
   what_changes: One account says the dish needs freshly cut bamboo in which to cook it.
   source: s01-malaymail-ayam-pansuh
   locator: Kerin said one would need freshly cut bamboo in which to cook the dish
-- key: p-the-sealed-tube
-  kind: preparation
-  dimension: vessel
-  sequence: 2
-  label: The sealed tube
-  what_changes: One account says the marinated chicken goes inside a bamboo tube that is then sealed and cooked over an open fire or in an oven, giving a fragrant, smoky taste.
-  source: s03-malaysia-travel-sarawak
-  locator: The marinated chicken is placed inside a bamboo tube ( _pansuh_), which is then sealed and cooked over an open fire or in an oven, resulting in a fragrant, smoky taste.
 - key: p-the-fish-and-shrimp
   kind: preparation
   dimension: related_use
@@ -180,7 +172,7 @@ practice_notes:
   question_text: Does the chicken have to be free-range or kampung chicken?
   answer_text: One account says free-range or kampung chicken is recommended for a better taste, because the sweetness of the marinated chicken meat cooked in bamboo produces a wonderful aroma and flavour.
   source: s01-malaymail-ayam-pansuh
-  locator: using free-range or kampung chicken was recommended as the sweetness of the marinated chicken meat cooked in bamboo produced a wonderful aroma and flavour.
+  locator: He said for a better taste, using free-range or kampung chicken was recommended as the sweetness of the marinated chicken meat cooked in bamboo produced a wonderful aroma and flavour.
 - key: q-how-much-does-it-cost
   kind: question
   sequence: 5
@@ -189,6 +181,14 @@ practice_notes:
   answer_text: One account, dated 11 June 2018, puts the price of a single bamboo at fourteen ringgit.
   source: s02-utusan-buluh
   locator: '- 11 Jun 2018, 3:00 am … Sebatang ayam pansuh dijual pada harga RM14.'
+- key: q-how-is-the-bamboo-closed
+  kind: question
+  sequence: 6
+  label: How is the bamboo closed?
+  question_text: How is the bamboo closed?
+  answer_text: One account says the marinated chicken is placed inside a bamboo tube, which is then sealed and cooked over an open fire or in an oven, giving a fragrant, smoky taste.
+  source: s03-malaysia-travel-sarawak
+  locator: The marinated chicken is placed inside a bamboo tube ( _pansuh_), which is then sealed and cooked over an open fire or in an oven, resulting in a fragrant, smoky taste.
 - key: ctx-the-longhouse-study
   kind: present_day
   context_kind: local_tradition
