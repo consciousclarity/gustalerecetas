@@ -1,0 +1,235 @@
+# ── aloo-gobi ─────────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. It adds practice notes
+# and touches no other section. Every note carries ONE source and the exact
+# passage it comes from, quoted verbatim from the captures in
+# docs/research-pilot-phase5/aloo-gobi-captures/. All four sources are in
+# English, so their locators are quoted in English and the prose is English
+# throughout.
+#
+# Comparisons that render: regional_style (the homely Punjabi gobi aloo of
+# florets and potatoes cooked with a host of spices against the Sindhi
+# version, shallow-fried first and then cooked with pounded green garlic
+# and chillies), cooking_technique (the potatoes and cauliflower fried
+# first against florets blanched) and vessel (a 12-inch skillet against a
+# wide, lidded saucepan). The leftover rotis are a single note on their
+# dimension, so they render as a list rather than a comparison.
+#
+# Where the sources differ. One account puts the cauliflower's arrival in
+# India in 1822 and its first sowing in Indian soil that year; a
+# horticultural account says the species probably originated around the
+# Mediterranean, was mentioned by Arab botanists with its origins said to
+# be in Cyprus, and did not become widely grown until the 18th century; and
+# a food writer says the dish itself may have come from Punjab's fertile
+# land, has no common recipe and varies in each region. The notes
+# attribute each and do not reconcile them.
+
+format_version: 1
+bundle_key: aloo-gobi.depth
+dish:
+  slug: aloo-gobi
+  name: Aloo gobi
+
+sources:
+  - key: s01-scroll-cauliflower-india
+    id: 0b50da33-05a0-5125-85ed-3e7dc9702ff7
+    source_type: web
+    title: "From gobi aloo to gobi manchurian: Celebrating 200 years of the cauliflower in India"
+    url: "https://scroll.in/magazine/1020804/from-gobi-aloo-to-gobi-manchurian-celebrating-200-years-of-the-cauliflower-in-india"
+    language: en
+    citation_text: "From gobi aloo to gobi manchurian: Celebrating 200 years of the cauliflower in India. Scroll.in."
+    source_class: S5
+  - key: s02-saveur-aloo-gobi
+    id: 4934a61e-e254-5721-87a4-2740386351a6
+    source_type: web
+    title: "Aloo Gobi (Curried Cauliflower and Potatoes)"
+    url: "https://www.saveur.com/article/Recipes/Aloo-Gobi-Curried-Cauliflower-and-Potatoes/"
+    language: en
+    citation_text: "Aloo Gobi (Curried Cauliflower and Potatoes). Saveur."
+    source_class: S5
+  - key: s03-rhs-cauliflower
+    id: 0b8830c6-9ca7-5b88-8d10-4469892500d3
+    source_type: web
+    title: "Fascinating facts: Cauliflower"
+    url: "https://www.rhs.org.uk/advice/grow-your-own/features/fascinating-facts-cauliflower"
+    language: en
+    citation_text: "Fascinating facts: Cauliflower. Royal Horticultural Society."
+    source_class: S3
+  - key: s04-explorepartsunknown-aloo-gobi
+    id: c5bef968-ce30-5068-ae25-ebf39e8862e1
+    source_type: web
+    title: "Recipe: Aloo Gobi"
+    url: "https://www.explorepartsunknown.com/punjab/recipe-aloo-gobi/"
+    language: en
+    citation_text: "Recipe: Aloo Gobi. Explore Parts Unknown."
+    source_class: S5
+
+practice_notes:
+  - key: s-dry-bold-flavours
+    kind: sensory
+    sequence: 1
+    label: "What the dish is like"
+    sensory_text: "One food writer says a little liquid is added to the dish, leaving it fairly dry with bold, intense flavors and textures."
+    source: s04-explorepartsunknown-aloo-gobi
+    locator: "A little liquid is added to the dish, leaving it fairly dry with bold, intense flavors and textures."
+  - key: p-punjabi-homely
+    kind: preparation
+    dimension: regional_style
+    sequence: 1
+    label: "One Punjabi version"
+    what_changes: "One account calls the Punjabi gobi aloo homely: cauliflower florets and potatoes, cooked together with a host of spices."
+    source: s01-scroll-cauliflower-india
+    locator: "Punjabi kitchens are just as enthusiastic as Bengalis in their celebration of the cauliflower. … And then there is the homely gobi aloo (cauliflower florets and potatoes, cooked together with a host of spices)"
+  - key: p-sindhi-shallow-fried
+    kind: preparation
+    dimension: regional_style
+    sequence: 2
+    label: "One Sindhi version"
+    what_changes: "Alka Keswani, who documents her native Sindhi cuisine, makes a Sindhi-style gobi aloo by first shallow-frying the cauliflower florets and potato wedges, and then cooking them with pounded green garlic, chillies, coriander and tomatoes."
+    source: s01-scroll-cauliflower-india
+    locator: "Alka Keswani, who documents her native Sindhi cuisine on the blog Sindhi Rasoi, makes a Sindhi-style gobi aloo by first shallow-frying cauliflower florets and potato wedges, and then cooking them with pounded green garlic, chillies, coriander and tomatoes."
+  - key: p-fry-first
+    kind: preparation
+    dimension: cooking_technique
+    sequence: 1
+    label: "Fried first"
+    what_changes: "One food writer says some call for the potatoes and cauliflower to be fried first."
+    source: s04-explorepartsunknown-aloo-gobi
+    locator: "Some call for the potatoes and cauliflower to be fried first."
+  - key: p-blanch
+    kind: preparation
+    dimension: cooking_technique
+    sequence: 2
+    label: "Blanched"
+    what_changes: "The same writer says others blanch the florets."
+    source: s04-explorepartsunknown-aloo-gobi
+    locator: "Others blanch the florets"
+  - key: p-leftover-rotis
+    kind: preparation
+    dimension: related_use
+    sequence: 1
+    label: "What is left over"
+    what_changes: "One account quotes Keswani, who says that sometimes she will mash up leftover gobi aloo and knead it into a dough with flour to make thick rotis."
+    source: s01-scroll-cauliflower-india
+    locator: "“Sometimes I mash up leftover gobi aloo and knead it into a dough with flour to make thick rotis,” said Keswani."
+  - key: p-twelve-inch-skillet
+    kind: preparation
+    dimension: vessel
+    sequence: 1
+    label: "The skillet"
+    what_changes: "One magazine's recipe heats oil in a 12\" skillet, cooks the potatoes in it until browned all over and barely cooked through, and then cooks the cauliflower in it."
+    source: s02-saveur-aloo-gobi
+    locator: "Heat oil in a 12\" skillet over medium-high heat; add potatoes, and cook, turning as needed, until browned all over and barely cooked through, about 12 minutes. Using a slotted spoon, transfer potatoes to paper towels to drain; set aside. Add cauliflower to oil, and cook, turning as needed, until browned all over and barely cooked through"
+  - key: p-wide-lidded-saucepan
+    kind: preparation
+    dimension: vessel
+    sequence: 2
+    label: "The covered pan"
+    what_changes: "One recipe: heat oil or ghee in a wide, lidded saucepan, and saute the onions and the fresh chili in it over a medium fire."
+    source: s04-explorepartsunknown-aloo-gobi
+    locator: "In a wide, lidded saucepan heat oil or ghee over a medium fire. Saute onions and fresh chili and cook for eight minutes, or until soft and golden brown."
+  - key: t-rolled-in-rotis
+    kind: at_the_table
+    sequence: 1
+    label: "How it is eaten"
+    instruction_text: "In Punjabi kitchens, one account says, it is best savoured rolled up in soft rotis slathered with homemade ghee."
+    source: s01-scroll-cauliflower-india
+    locator: "Punjabi kitchens are just as enthusiastic as Bengalis in their celebration of the cauliflower. … best savoured rolled up in soft rotis slathered with homemade ghee."
+  - key: t-lemon-and-coriander
+    kind: at_the_table
+    sequence: 2
+    label: "Finish it off the heat"
+    instruction_text: "Remove it from the heat when the vegetables are cooked, squeeze the lemon over the dish and top it with fresh coriander."
+    source: s04-explorepartsunknown-aloo-gobi
+    locator: "Remove from heat when the vegetables are cooked, squeeze the lemon over the dish to add zing, and top with fresh coriander."
+  - key: t-served-with
+    kind: at_the_table
+    sequence: 3
+    label: "What it is served with"
+    instruction_text: "Serve it with your choice of Indian bread, basmati rice, raita, a chutney or pickle."
+    source: s04-explorepartsunknown-aloo-gobi
+    locator: "Serve with your choice of Indian bread, basmati rice, raita, a chutney or pickle."
+  - key: q-who-brought-the-cauliflower
+    kind: question
+    sequence: 1
+    label: "Who brought it?"
+    question_text: "Who introduced the cauliflower to India?"
+    answer_text: "One account says it was Dr Jemson, a botanist from Kew who managed the Company Gardens in Saharanpur in the United Provinces, who first imported the vegetable into the country."
+    source: s01-scroll-cauliflower-india
+    locator: "the cauliflower was introduced by the British. … One Dr Jemson, a botanist from Kew who managed the Company Gardens in Saharanpur in the United Provinces (present-day Uttar Pradesh), first imported the vegetable into the country."
+  - key: q-why-was-it-imported
+    kind: question
+    sequence: 2
+    label: "Why was it imported?"
+    question_text: "Why was the cauliflower introduced by the British?"
+    answer_text: "One account quotes a food historian who says one reason was to bring new, modern food as a symbol of progress, and the other to recreate a sense of belonging for the colonisers."
+    source: s01-scroll-cauliflower-india
+    locator: "the cauliflower was introduced by the British. … For the colonialists, there were primarily two reasons for importing exotic vegetables like cauliflower, food historian Utsa Ray writes in her book _Culinary Culture in Colonial India_: “One was to bring new (modern) food to the subject population as a symbol of progress. The other was to recreate a sense of belonging for the colonisers in the colony.”"
+  - key: q-where-cauliflower-came-from
+    kind: question
+    sequence: 3
+    label: "Its origins"
+    question_text: "What are the origins of the cauliflower?"
+    answer_text: "One horticultural account says the species probably originated in countries bordering the Mediterranean Sea, that it is mentioned in the writings of Arab botanists of the 12th and 13th centuries with its origins said to be in Cyprus, and that it did not become widely grown until the 18th century."
+    source: s03-rhs-cauliflower
+    locator: "The species probably originated in countries bordering the Mediterranean Sea, but the cauliflower **did not become widely grown until the 18th century**. … It is also mentioned in the writings of Arab botanists in the 12th and 13th centuries, where its **origins were said to be in Cyprus**."
+  - key: q-is-there-one-way
+    kind: question
+    sequence: 4
+    label: "Is there one way to make it?"
+    question_text: "Is there one way to make aloo gobi?"
+    answer_text: "One food writer says there is no common recipe and that it varies in each region, and that others mix in indigenous ingredients like grated coconut, curry leaves or curry powder."
+    source: s04-explorepartsunknown-aloo-gobi
+    locator: "This hearty and easy-to-make dish does not have a common recipe and varies in each region. … Others blanch the florets or mix indigenous ingredients like grated coconut, curry leaves, or curry powder"
+  - key: q-what-goes-in
+    kind: question
+    sequence: 5
+    label: "What goes into it?"
+    question_text: "What is aloo gobi made from?"
+    answer_text: "One food writer says it is prepared with a combination of spices, chili and tomatoes, and the holy trinity of Indian cuisine: garlic, ginger and onion."
+    source: s04-explorepartsunknown-aloo-gobi
+    locator: "Traditional _aloo gobi_ is prepared with a combination of spices, chili, tomatoes and the holy trinity of Indian cuisine: garlic, ginger, and onion."
+  - key: ctx-punjab-roots
+    kind: present_day
+    context_kind: local_tradition
+    country: India
+    region: "Punjab"
+    sequence: 1
+    label: "Where it may have begun"
+    difference: "One food writer says the comforting potato and cauliflower curry may have originated from Punjab’s fertile land, and that it has become a well-loved vegetarian dish throughout India."
+    source: s04-explorepartsunknown-aloo-gobi
+    locator: "The comforting potato and cauliflower curry ( _aloo gobi)_ may have originated from Punjab’s fertile land, but it has become a well-loved vegetarian dish throughout India."
+  - key: ctx-northern-homes
+    kind: present_day
+    context_kind: local_tradition
+    country: India
+    region: "North India"
+    sequence: 2
+    label: "The everyday dish"
+    difference: "One food writer calls it a vegetable curry that is savory, inexpensive and filling, and a staple in northern Indian households."
+    source: s04-explorepartsunknown-aloo-gobi
+    locator: "Savory, inexpensive, and filling, this vegetable curry is a staple in northern Indian households."
+  - key: ctx-ipoh
+    kind: present_day
+    context_kind: adoption
+    region: "Ipoh"
+    sequence: 3
+    label: "Brought to Ipoh"
+    difference: "One magazine says immigrants from India brought the dish to Ipoh, where it derives its great depth of flavor from a base of caramelized onions and an abundance of spices."
+    source: s02-saveur-aloo-gobi
+    locator: "Brought to Ipoh by immigrants from India, this dish derives its great depth of flavor from a base of caramelized onions and an abundance of spices."
+  - key: study-cauliflower-arrives
+    kind: study
+    study_kind: before_after_preservation
+    sequence: 1
+    label: "Before the cauliflower reached India, and after"
+    sensory_text: "One account puts the first time cauliflower seeds were sown in Indian soil in 1822, yielding over time delights like aloo gobi."
+    study_payload:
+      before:
+        label: "Before"
+        text: "One account writes that it is believed to have been first grown in Asia around the Mediterranean Sea, and to have travelled from there across the world."
+      after:
+        label: "After"
+        text: "After, in 1822 cauliflower seeds were first sown in Indian soil, and the account says they have yielded over time delights like aloo gobi."
+    source: s01-scroll-cauliflower-india
+    locator: "What it does not mention, though, is that 1822 was also when cauliflower seeds were first sown in Indian soil, yielding over time delights like aloo gobi, phulkopir shingara and gobi manchurian. … It is believed that it was first grown in Asia around the Mediterranean Sea and from there travelled across the world, building an impressive portfolio."
