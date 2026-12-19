@@ -691,6 +691,43 @@ const HOST = "0.0.0.0";
 
 // ─── HTTP Server ───────────────────────────────────────────────────────────
 
+/**
+ * THE DISH, IN THE LOCALE THAT WAS ASKED FOR.
+ *
+ * The real API's detail route takes `?language=xx` and answers with
+ * both locales: `requestedLocale` is what was asked for, `locale` is
+ * what was served. When the dish has a name in that language the two
+ * are the same; when it does not, the API serves the English content
+ * and the pair says so.
+ *
+ * The localised dish page reads that pair to show the English-fallback
+ * notice, and the ADR makes the notice REQUIRED: a reader who asked
+ * for the page in their language and was given English is entitled to
+ * know that.
+ *
+ * So the mock does the same. The capture translates the dish's NAMES
+ * and not its body, so the name changes and the body does not -- which
+ * is honest about what the capture holds.
+ */
+function detailInLanguage(detail, language) {
+  const asked = (language ?? "").trim().toLowerCase();
+  if (!asked || asked === "en") {
+    return { ...detail, requestedLocale: "en", locale: "en" };
+  }
+  const names = Array.isArray(detail.names) ? detail.names : [];
+  const match = names.find((n) => (n.language ?? "").toLowerCase() === asked);
+  if (!match) {
+    // No name in that language: the API serves English and SAYS SO.
+    return { ...detail, requestedLocale: asked, locale: "en" };
+  }
+  return {
+    ...detail,
+    requestedLocale: asked,
+    locale: asked,
+    dish: { ...detail.dish, name: match.name },
+  };
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${HOST}:${PORT}`);
 
@@ -1481,8 +1518,31 @@ const server = http.createServer((req, res) => {
         );
         return;
       }
+      /*
+       * THE LOCALE THE READER ASKED FOR.
+       *
+       * The real API takes `?language=xx` and answers with the locale
+       * it SERVED (`locale`) and the one it was ASKED for
+       * (`requestedLocale`). When the dish has no name in that
+       * language, the two differ: the API serves the English content
+       * and says so, and the localised dish page reads the pair to
+       * decide whether to show the English-fallback notice.
+       *
+       * The mock used to ignore `language` and always answer
+       * `requestedLocale: "en"`, so the notice could never fire -- the
+       * localised pages in a mock build, and in CI, served English with
+       * nothing saying so.
+       *
+       * So the mock reads the parameter. The dish's NAME is what the
+       * capture translates -- there is no Spanish description of Nasi
+       * Goreng in it -- so the name changes and the body does not.
+       */
       res.setHeader("Content-Type", "application/json");
-      res.end(JSON.stringify(detail));
+      res.end(
+        JSON.stringify(
+          detailInLanguage(detail, url.searchParams.get("language")),
+        ),
+      );
       return;
     }
     res.writeHead(404, { "Content-Type": "application/json" });

@@ -857,7 +857,19 @@
 }
 
 .nearby__pill {
-  min-height: 36px;
+  /*
+     A TOUCH TARGET IS 44 PX TALL (WCAG 2.2 AA, §8's rule).
+
+     The pill was 36 px, which is comfortable with a mouse and too
+     small with a thumb. So the min-height is the target size -- the
+     padding stays, because the pill's height is its padding plus its
+     line, and the min-height is what guarantees the target.
+
+     44 px is 2.75rem, so it is written in rem and not in px: a
+     reader who has raised the browser's base size gets a bigger
+     target with it.
+  */
+  min-height: 2.75rem;
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--line-strong);
   border-radius: 999px;

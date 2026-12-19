@@ -139,11 +139,24 @@ const seoDescription =
       />
     </>
   ) : (
+    /*
+       THE DISH DOES NOT EXIST.
+
+       The site's own not-found shell, the same one `404.astro` uses.
+       The old markup carried a `gst-muted` class that NO STYLESHEET
+       DEFINES, so the text was the default ink colour and nothing
+       else.
+    */
     <>
-      <h1 class="page-header">Dish not found</h1>
-      <p class="gst-muted">
-        We couldn't find a dish called <strong>{slug}</strong>.
-      </p>
+      <section class="not-found">
+        <h1 class="page-header">Dish not found</h1>
+        <p class="sub">
+          We couldn't find a dish called <strong>{slug}</strong>.
+        </p>
+        <a href="/dishes" class="btn-accent">
+          Browse all dishes
+        </a>
+      </section>
     </>
   )}
 </Layout>

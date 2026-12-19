@@ -36,6 +36,7 @@
  * a claim about the research that the failed fetch could not support.
  */
 import type { JourneyBeat, JourneyMovement } from "../components/DishJourney";
+import type { DishDetailResponse } from "../types/dish";
 import type {
   AtlasResponse,
   DishJourneyLineage,
@@ -71,7 +72,6 @@ import {
 } from "./practiceNotes";
 import { getHubDishSummaries, getHubRecipes } from "./recipeHubData";
 import type { RecipeSummary } from "./recipes";
-import type { DishDetailResponse } from "../types/dish";
 
 export function beatsForTheReader(beats: JourneyBeat[]): JourneyBeat[] {
   return beats.map((beat) => {
@@ -107,7 +107,6 @@ export function coverUrl(
   return summary?.cover?.publicUrl ?? null;
 }
 
-
 export interface DishPageModelOptions {
   slug: string;
   apiBase?: string | undefined;
@@ -115,9 +114,7 @@ export interface DishPageModelOptions {
   isGeo?: boolean;
 }
 
-export async function buildDishPageModel(
-  options: DishPageModelOptions,
-) {
+export async function buildDishPageModel(options: DishPageModelOptions) {
   const { slug, apiBase, language, isGeo = true } = options;
   return build(slug, apiBase, language, isGeo);
 }
@@ -128,291 +125,291 @@ async function build(
   language: string | undefined,
   isGeo: boolean,
 ) {
+  // ── The Atlas dish's data (geo build only) ─────────────────────────────
+  //
+  // The recipes build does NOT need the Atlas's dish detail, the journey,
+  // the map or the related dishes — and fetching them for 1,474 hubs would
+  // double the build time for content the hub must not show anyway
+  // (ADR-007-A1 §5.1: "No history, places, or families copied from the
+  // Atlas").
+  let data: DishDetailResponse | null = null;
+  let atlasData: AtlasResponse | null = null;
+  let notFound = false;
+  let journeyBeats: JourneyBeat[] = [];
+  /**
+   * THE LINEAGE RECORDS.
+   *
+   * The API returns the FULL record -- the role, the explanation, the
+   * confidence level, the uncertainty note -- because the journey's
+   * lineage block needs all of it: the blueprint asks for "real, linked
+   * Gustale lineage and family records" that "preserve direction,
+   * uncertainty and citations".
+   */
+  let journeyLineages: DishJourneyLineage[] = [];
+  /**
+   * THE MOVEMENTS.
+   *
+   * They are claimed transmissions between two chapters, and each one
+   * exists ONLY because a historical record supports it. A movement is
+   * never inferred from chapter order, map proximity, a shared name, a
+   * shared ingredient or a lineage link.
+   *
+   * They were fetched by the API all along and simply not read here.
+   */
+  let journeyMovements: JourneyMovement[] = [];
 
-// ── The Atlas dish's data (geo build only) ─────────────────────────────
-//
-// The recipes build does NOT need the Atlas's dish detail, the journey,
-// the map or the related dishes — and fetching them for 1,474 hubs would
-// double the build time for content the hub must not show anyway
-// (ADR-007-A1 §5.1: "No history, places, or families copied from the
-// Atlas").
-let data: DishDetailResponse | null = null;
-let atlasData: AtlasResponse | null = null;
-let notFound = false;
-let journeyBeats: JourneyBeat[] = [];
-/**
- * THE LINEAGE RECORDS.
- *
- * The API returns the FULL record -- the role, the explanation, the
- * confidence level, the uncertainty note -- because the journey's
- * lineage block needs all of it: the blueprint asks for "real, linked
- * Gustale lineage and family records" that "preserve direction,
- * uncertainty and citations".
- */
-let journeyLineages: DishJourneyLineage[] = [];
-/**
- * THE MOVEMENTS.
- *
- * They are claimed transmissions between two chapters, and each one
- * exists ONLY because a historical record supports it. A movement is
- * never inferred from chapter order, map proximity, a shared name, a
- * shared ingredient or a lineage link.
- *
- * They were fetched by the API all along and simply not read here.
- */
-let journeyMovements: JourneyMovement[] = [];
+  /**
+   * THE GAP LINE.
+   *
+   * §4.6: "What the records don't show yet" -- the gap, "Searched:
+   * ‹where› (‹when›).", "Add a source →".
+   *
+   * It comes from the journey response, which carries the dish's open
+   * gap rows: what the records do not show, where the search was done,
+   * and when.
+   *
+   * It is NULL when the dish has no open gap -- and the box is then
+   * absent, not empty. A gap box over nothing would promise a hole that
+   * is not there.
+   */
+  let journeyGap: DishJourneyResponse["gap"] = null;
 
-/**
- * THE GAP LINE.
- *
- * §4.6: "What the records don't show yet" -- the gap, "Searched:
- * ‹where› (‹when›).", "Add a source →".
- *
- * It comes from the journey response, which carries the dish's open
- * gap rows: what the records do not show, where the search was done,
- * and when.
- *
- * It is NULL when the dish has no open gap -- and the box is then
- * absent, not empty. A gap box over nothing would promise a hole that
- * is not there.
- */
-let journeyGap: DishJourneyResponse["gap"] = null;
+  /**
+   * THE BEATS THE READER MAY SEE.
+   *
+   * The same rule the API applies, applied on the web side so the mock
+   * and snapshot builds cannot show what the live site hides: a beat is
+   * public only when it has a source AND a locator AND its source is
+   * not a discovery-only reference work (G2 -- Wikipedia and Wikidata
+   * are never a source).
+   *
+   * It is computed HERE, at the page level, because BOTH the journey
+   * island and the static claim list need the same list. A second copy
+   * of the rule would be a second answer to the same question.
+   *
+   * It is computed AFTER the fetch, because the beats arrive with it.
+   */
+  let visibleJourneyBeats: JourneyBeat[] = [];
+  // The relations, for the Connections block. `null` means "not fetched",
+  // which is DIFFERENT from `[]` — an empty array claims the dish has no
+  // relations, and that is a claim.
+  let relations: RelatedDish[] | null = null;
+  // The journey's state: `history`, `gap` or `unavailable`. The History
+  // section reads it, because "no journey records" and "the journey could
+  // not be fetched" are different statements.
+  /*
+   * THE JOURNEY'S STATE.
+   *
+   * THREE states, and the difference between them matters:
+   *
+   *   "history"      the API answered and there are beats.
+   *   "gap"          the API answered and there are NO BEATS. This is a
+   *                  statement about the RESEARCH: nobody has verified
+   *                  a chronology for this dish.
+   *   "unavailable"  we do not know. The fetch failed, or the section is
+   *                  switched off.
+   *
+   * It starts as "unavailable", NOT as "gap". A rejected fetch used to
+   * leave the page claiming there was no dated history -- a claim about
+   * the research that the failed fetch could not possibly support.
+   */
+  let journeyStatus: "history" | "gap" | "unavailable" = "unavailable";
 
-/**
- * THE BEATS THE READER MAY SEE.
- *
- * The same rule the API applies, applied on the web side so the mock
- * and snapshot builds cannot show what the live site hides: a beat is
- * public only when it has a source AND a locator AND its source is
- * not a discovery-only reference work (G2 -- Wikipedia and Wikidata
- * are never a source).
- *
- * It is computed HERE, at the page level, because BOTH the journey
- * island and the static claim list need the same list. A second copy
- * of the rule would be a second answer to the same question.
- *
- * It is computed AFTER the fetch, because the beats arrive with it.
- */
-let visibleJourneyBeats: JourneyBeat[] = [];
-// The relations, for the Connections block. `null` means "not fetched",
-// which is DIFFERENT from `[]` — an empty array claims the dish has no
-// relations, and that is a claim.
-let relations: RelatedDish[] | null = null;
-// The journey's state: `history`, `gap` or `unavailable`. The History
-// section reads it, because "no journey records" and "the journey could
-// not be fetched" are different statements.
-/*
- * THE JOURNEY'S STATE.
- *
- * THREE states, and the difference between them matters:
- *
- *   "history"      the API answered and there are beats.
- *   "gap"          the API answered and there are NO BEATS. This is a
- *                  statement about the RESEARCH: nobody has verified
- *                  a chronology for this dish.
- *   "unavailable"  we do not know. The fetch failed, or the section is
- *                  switched off.
- *
- * It starts as "unavailable", NOT as "gap". A rejected fetch used to
- * leave the page claiming there was no dated history -- a claim about
- * the research that the failed fetch could not possibly support.
- */
-let journeyStatus: "history" | "gap" | "unavailable" = "unavailable";
+  /**
+   * THE BEATS AS THE READER'S ISLAND GETS THEM.
+   *
+   * The capture key is the site's internal name for a source. It is
+   * useful to the site and it says NOTHING to a reader, so it is taken
+   * out HERE, at the boundary, rather than at each place that prints a
+   * source.
+   *
+   * Two reasons this is the right place:
+   *
+   * 1. The island's props are serialised into the page as JSON, so a
+   *    key that was only hidden at the point of printing would still be
+   *    in the page source. Cleaning it here means it is nowhere.
+   *
+   * 2. There is ONE rule, not one rule per rendering site. A source
+   *    that is clean in the bibliography and dirty in the card is a
+   *    source that leaks in one of the two places -- and that is exactly
+   *    the bug this fixes.
+   *
+   * The LOCATOR keeps its words. Only the key goes: a locator is a
+   * pointer into a source, and a quotation is not ours to edit.
+   */
+  // How many journey chapters exist but are not published (GUS-243). The
+  // legacy-chapter filter withholds a beat with no located, non-Wikipedia
+  // source. The count lets the History section say "this history is still
+  // being researched" rather than implying the dish had none.
+  let journeyWithheld = 0;
+  // The depth reader's five sections.
+  //
+  // `null` means "not fetched"; an empty payload means "fetched, and
+  // this dish has no depth rows". The reader renders nothing for
+  // either, but the difference matters to the BUILD: a failed fetch is
+  // a broken API and is logged, while a dish with no rows is a fact
+  // about the content.
+  let depth: DishDepthResponse | null = null;
+  // The published recipes for this dish, for the Recipes block.
+  //
+  // The recipe FEED is fetched once for the whole build and grouped by
+  // dish (lib/recipeHubData.ts), so this costs one request for the build
+  // rather than one per page. There are zero published recipes today, so
+  // the list is empty and the block renders its empty state.
+  let hubRecipesForThisDish: RecipeSummary[] = [];
 
-/**
- * THE BEATS AS THE READER'S ISLAND GETS THEM.
- *
- * The capture key is the site's internal name for a source. It is
- * useful to the site and it says NOTHING to a reader, so it is taken
- * out HERE, at the boundary, rather than at each place that prints a
- * source.
- *
- * Two reasons this is the right place:
- *
- * 1. The island's props are serialised into the page as JSON, so a
- *    key that was only hidden at the point of printing would still be
- *    in the page source. Cleaning it here means it is nowhere.
- *
- * 2. There is ONE rule, not one rule per rendering site. A source
- *    that is clean in the bibliography and dirty in the card is a
- *    source that leaks in one of the two places -- and that is exactly
- *    the bug this fixes.
- *
- * The LOCATOR keeps its words. Only the key goes: a locator is a
- * pointer into a source, and a quotation is not ours to edit.
- */
-// How many journey chapters exist but are not published (GUS-243). The
-// legacy-chapter filter withholds a beat with no located, non-Wikipedia
-// source. The count lets the History section say "this history is still
-// being researched" rather than implying the dish had none.
-let journeyWithheld = 0;
-// The depth reader's five sections.
-//
-// `null` means "not fetched"; an empty payload means "fetched, and
-// this dish has no depth rows". The reader renders nothing for
-// either, but the difference matters to the BUILD: a failed fetch is
-// a broken API and is logged, while a dish with no rows is a fact
-// about the content.
-let depth: DishDepthResponse | null = null;
-// The published recipes for this dish, for the Recipes block.
-//
-// The recipe FEED is fetched once for the whole build and grouped by
-// dish (lib/recipeHubData.ts), so this costs one request for the build
-// rather than one per page. There are zero published recipes today, so
-// the list is empty and the block renders its empty state.
-let hubRecipesForThisDish: RecipeSummary[] = [];
-
-if (isGeo) {
-  try {
-    data = await getDishDetail(slug, language ? { language } : {});
-  } catch (err) {
-    // A 404 means the dish does not exist: bake the not-found state and
-    // carry on. That is a fact about the CONTENT.
-    //
-    // Anything else is a broken API. Baking a not-found page over it
-    // would put a static file on disk that nginx serves with HTTP 200,
-    // so a status-code check cannot see it and the deploy goes green
-    // while the site serves not-found pages instead of dish pages.
-    // So the build STOPS.
-    //
-    // The realistic cause is systematic -- a wrong column name or a
-    // missing migration hits every dish -- so failing on the first one
-    // saves the rest of the build.
-    if (isApiNotFound(err)) {
-      notFound = true;
-    } else {
-      throw buildAbort(`GET /api/dishes/${slug}`, err);
-    }
-  }
-
-  if (data) {
-    // Fetch the optional sections together so associations are readable before hydration.
-    const [atlas, journey, rel, depthResult] = await Promise.allSettled([
-      getDishAtlas(data.dish.slug),
-      getDishJourney(slug),
-      getDishRelations(data.dish.slug),
-      getDishDepth(slug),
-    ]);
-    if (atlas.status === "fulfilled") atlasData = atlas.value;
-    // A dish with no depth rows is NOT a failure. The endpoint
-    // answers 200 with empty sections, and the reader then renders
-    // nothing. A FAILED fetch is logged and leaves `depth` null,
-    // which renders the same thing -- but the log is how a broken
-    // endpoint is told apart from a dish that has no depth yet.
-    if (depthResult.status === "fulfilled") {
-      depth = depthResult.value;
-    } else {
-      console.error(
-        "[dishes/:slug] the depth fetch failed -- the depth sections will not render:",
-        depthResult.reason,
-      );
-    }
-    if (journey.status === "fulfilled") {
-      journeyBeats = journey.value?.beats ?? [];
-      journeyLineages = journey.value?.lineages ?? [];
-      journeyGap = journey.value?.gap ?? null;
-      journeyMovements = journey.value?.movements ?? [];
-      visibleJourneyBeats = visibleBeats(journeyBeats);
-      journeyWithheld = journey.value?.withheld ?? 0;
-      /*
-       * ONLY A SUCCESSFUL FETCH MAY SAY "gap".
-       *
-       * The API's own status is used when it gives one. When it does
-       * not, the state is DERIVED from the beats: no beats means the
-       * research has no chronology, which is a gap. But that
-       * conclusion is only available once the fetch has succeeded.
-       */
-      journeyStatus =
-        journey.value?.status ?? (journeyBeats.length > 0 ? "history" : "gap");
-    } else {
-      /*
-       * THE FETCH FAILED.
-       *
-       * So we say so. The section is not rendered, and the page does
-       * not claim that the dish has no history -- because we do not
-       * know that.
-       */
-      journeyStatus = "unavailable";
-      console.error(
-        "[dishes/:slug] the journey fetch failed -- the History section will not render:",
-        journey.reason,
-      );
-    }
-    // A failed relations fetch leaves `relations` null, and the
-    // Connections block is then not rendered at all. An empty page is
-    // better than a page that says "this dish is not related to
-    // anything" because the request failed.
-    if (rel.status === "fulfilled") {
-      // The API groups the relations by type; the page wants one flat
-      // list, and the grouping is re-derived on the client from the
-      // relation type itself. Grouping twice would let the two disagree.
-      relations = Object.values(rel.value?.relationsByType ?? {}).flat();
-    }
-
-    // The recipes for the Recipes block. The feed is memoised for the
-    // whole build, so this does not add a request per page.
-    //
-    // The `apiBase` guard is the same one the hub block above has. It
-    // was missing here, so a build with NO `PUBLIC_API_BASE` called
-    // `getHubRecipes(undefined)`, and the fetch was made against the
-    // string "undefined" -- a request to a URL that does not exist.
-    // The catch swallowed it and the block rendered its empty state, so
-    // the failure was invisible.
-    if (!apiBase) {
-      hubRecipesForThisDish = [];
-    } else {
-      try {
-        const byDish = await getHubRecipes(apiBase);
-        hubRecipesForThisDish = byDish.get(data.dish.slug) ?? [];
-      } catch (err) {
-        // A failed fetch must not fail the build. The Recipes block then
-        // renders its empty state, which is where it starts anyway.
-        console.error(
-          "[dishes/:slug] the recipe feed fetch failed — the Recipes block will show its empty state:",
-          err,
-        );
+  if (isGeo) {
+    try {
+      data = await getDishDetail(slug, language ? { language } : {});
+    } catch (err) {
+      // A 404 means the dish does not exist: bake the not-found state and
+      // carry on. That is a fact about the CONTENT.
+      //
+      // Anything else is a broken API. Baking a not-found page over it
+      // would put a static file on disk that nginx serves with HTTP 200,
+      // so a status-code check cannot see it and the deploy goes green
+      // while the site serves not-found pages instead of dish pages.
+      // So the build STOPS.
+      //
+      // The realistic cause is systematic -- a wrong column name or a
+      // missing migration hits every dish -- so failing on the first one
+      // saves the rest of the build.
+      if (isApiNotFound(err)) {
+        notFound = true;
+      } else {
+        throw buildAbort(`GET /api/dishes/${slug}`, err);
       }
     }
+
+    if (data) {
+      // Fetch the optional sections together so associations are readable before hydration.
+      const [atlas, journey, rel, depthResult] = await Promise.allSettled([
+        getDishAtlas(data.dish.slug),
+        getDishJourney(slug),
+        getDishRelations(data.dish.slug),
+        getDishDepth(slug),
+      ]);
+      if (atlas.status === "fulfilled") atlasData = atlas.value;
+      // A dish with no depth rows is NOT a failure. The endpoint
+      // answers 200 with empty sections, and the reader then renders
+      // nothing. A FAILED fetch is logged and leaves `depth` null,
+      // which renders the same thing -- but the log is how a broken
+      // endpoint is told apart from a dish that has no depth yet.
+      if (depthResult.status === "fulfilled") {
+        depth = depthResult.value;
+      } else {
+        console.error(
+          "[dishes/:slug] the depth fetch failed -- the depth sections will not render:",
+          depthResult.reason,
+        );
+      }
+      if (journey.status === "fulfilled") {
+        journeyBeats = journey.value?.beats ?? [];
+        journeyLineages = journey.value?.lineages ?? [];
+        journeyGap = journey.value?.gap ?? null;
+        journeyMovements = journey.value?.movements ?? [];
+        visibleJourneyBeats = visibleBeats(journeyBeats);
+        journeyWithheld = journey.value?.withheld ?? 0;
+        /*
+         * ONLY A SUCCESSFUL FETCH MAY SAY "gap".
+         *
+         * The API's own status is used when it gives one. When it does
+         * not, the state is DERIVED from the beats: no beats means the
+         * research has no chronology, which is a gap. But that
+         * conclusion is only available once the fetch has succeeded.
+         */
+        journeyStatus =
+          journey.value?.status ??
+          (journeyBeats.length > 0 ? "history" : "gap");
+      } else {
+        /*
+         * THE FETCH FAILED.
+         *
+         * So we say so. The section is not rendered, and the page does
+         * not claim that the dish has no history -- because we do not
+         * know that.
+         */
+        journeyStatus = "unavailable";
+        console.error(
+          "[dishes/:slug] the journey fetch failed -- the History section will not render:",
+          journey.reason,
+        );
+      }
+      // A failed relations fetch leaves `relations` null, and the
+      // Connections block is then not rendered at all. An empty page is
+      // better than a page that says "this dish is not related to
+      // anything" because the request failed.
+      if (rel.status === "fulfilled") {
+        // The API groups the relations by type; the page wants one flat
+        // list, and the grouping is re-derived on the client from the
+        // relation type itself. Grouping twice would let the two disagree.
+        relations = Object.values(rel.value?.relationsByType ?? {}).flat();
+      }
+
+      // The recipes for the Recipes block. The feed is memoised for the
+      // whole build, so this does not add a request per page.
+      //
+      // The `apiBase` guard is the same one the hub block above has. It
+      // was missing here, so a build with NO `PUBLIC_API_BASE` called
+      // `getHubRecipes(undefined)`, and the fetch was made against the
+      // string "undefined" -- a request to a URL that does not exist.
+      // The catch swallowed it and the block rendered its empty state, so
+      // the failure was invisible.
+      if (!apiBase) {
+        hubRecipesForThisDish = [];
+      } else {
+        try {
+          const byDish = await getHubRecipes(apiBase);
+          hubRecipesForThisDish = byDish.get(data.dish.slug) ?? [];
+        } catch (err) {
+          // A failed fetch must not fail the build. The Recipes block then
+          // renders its empty state, which is where it starts anyway.
+          console.error(
+            "[dishes/:slug] the recipe feed fetch failed — the Recipes block will show its empty state:",
+            err,
+          );
+        }
+      }
+    }
+
+    if (!data && !notFound) notFound = true;
   }
 
-  if (!data && !notFound) notFound = true;
-}
+  /* THE INGREDIENT PAGES THAT EXIST.
+   *
+   * The stack's ingredients link to `/ingredients/<slug>/`, and those
+   * pages are PRE-RENDERED from the API's published ingredient list. So
+   * a slug that is not in that list has no page, and a link to it is a
+   * dead link.
+   *
+   * The list is fetched ONCE for the whole build and cached (see
+   * lib/ingredientPages.ts), so this costs one request for the build
+   * rather than one per dish page.
+   *
+   * A failed fetch leaves the set EMPTY, which means every ingredient
+   * is rendered as plain text. That is the safe failure: an empty set
+   * can never produce a dead link. */
+  const ingredientPageIndex = await getIngredientPageIndex();
 
-/* THE INGREDIENT PAGES THAT EXIST.
- *
- * The stack's ingredients link to `/ingredients/<slug>/`, and those
- * pages are PRE-RENDERED from the API's published ingredient list. So
- * a slug that is not in that list has no page, and a link to it is a
- * dead link.
- *
- * The list is fetched ONCE for the whole build and cached (see
- * lib/ingredientPages.ts), so this costs one request for the build
- * rather than one per dish page.
- *
- * A failed fetch leaves the set EMPTY, which means every ingredient
- * is rendered as plain text. That is the safe failure: an empty set
- * can never produce a dead link. */
-const ingredientPageIndex = await getIngredientPageIndex();
+  /* THE SAME LIST, IN THE FORM THE ISLAND CAN CARRY.
+   *
+   * A Set does not survive Astro's island serialisation -- JSON has no
+   * Set, so the island would receive an object, the lookup would answer
+   * "no" for every ingredient, and every ingredient would render as
+   * plain text. The bug would look like a working page rather than
+   * like a failure.
+   *
+   * So the ARRAY crosses the island boundary, and the server-rendered
+   * path keeps the Set. Both are accepted by the component and the
+   * helper, so neither caller has to care which one it has.
+   *
+   * The array is sorted, so the serialised props are stable between
+   * builds -- an unsorted Set serialises in insertion order, which the
+   * API happens to return alphabetically, but nothing guarantees that.
+   */
+  const ingredientPageSlugs = [...ingredientPageIndex].sort();
 
-/* THE SAME LIST, IN THE FORM THE ISLAND CAN CARRY.
- *
- * A Set does not survive Astro's island serialisation -- JSON has no
- * Set, so the island would receive an object, the lookup would answer
- * "no" for every ingredient, and every ingredient would render as
- * plain text. The bug would look like a working page rather than
- * like a failure.
- *
- * So the ARRAY crosses the island boundary, and the server-rendered
- * path keeps the Set. Both are accepted by the component and the
- * helper, so neither caller has to care which one it has.
- *
- * The array is sorted, so the serialised props are stable between
- * builds -- an unsorted Set serialises in insertion order, which the
- * API happens to return alphabetically, but nothing guarantees that.
- */
-const ingredientPageSlugs = [...ingredientPageIndex].sort();
-
-/*
+  /*
   THE INGREDIENTS, IN THE SHAPE THE "WHAT'S IN IT" SECTION TAKES.
 
   The section needs the name, the slug, the taxonomy category and the
@@ -420,128 +417,127 @@ const ingredientPageSlugs = [...ingredientPageIndex].sort();
   §4.4 says "never quantities", because a quantity is a recipe fact
   and this section is not a recipe.
 */
-const madeOfIngredients = (data?.ingredients ?? []).map((ingredient) => ({
-  name: ingredient.name,
-  slug: ingredient.slug,
-  category: ingredient.category ?? null,
-  isOptional: ingredient.isOptional === true,
-}));
+  const madeOfIngredients = (data?.ingredients ?? []).map((ingredient) => ({
+    name: ingredient.name,
+    slug: ingredient.slug,
+    category: ingredient.category ?? null,
+    isOptional: ingredient.isOptional === true,
+  }));
 
-// 404 status when slug isn't a real dish. This is the SEO-critical fix:
-// previously the SPA fallback returned 200 OK with the home page HTML for
-// /dishes/<slug>, which made every bad URL look like the same page to Google.
+  // 404 status when slug isn't a real dish. This is the SEO-critical fix:
+  // previously the SPA fallback returned 200 OK with the home page HTML for
+  // /dishes/<slug>, which made every bad URL look like the same page to Google.
 
+  /**
+   * The place associations, in the shape the facts table reads.
+   *
+   * The facts table wants a place's NAME, the kind of association and the
+   * evidence state. The atlas gives the relationship, the name and the
+   * evidence status — so this is a rename, not a new claim.
+   *
+   * Only PLACE entities are used. A community or a practice is not a
+   * place, and the row is labelled "Associated with", which means a
+   * place.
+   */
+  /*
+   * THE DEPTH SECTIONS' AVAILABILITY.
+   *
+   * Computed from the SAME payload the reader renders from, so the nav
+   * and the page cannot disagree. A dish with no depth rows gets all
+   * five flags false, and the nav offers none of the depth links.
+   */
+  const depthCulture = (depth?.culture.length ?? 0) > 0;
+  const depthVenues =
+    (depth?.venues.today.length ?? 0) > 0 ||
+    (depth?.venues.history.length ?? 0) > 0;
+  const depthNames = (depth?.nameTrail.length ?? 0) > 0;
+  const depthStories = (depth?.stories.length ?? 0) > 0;
+  /* THE ANATOMY FLAG.
+   *
+   * The depth API returns an anatomy OBJECT for every dish --
+   * { media: null, parts: [] } for the ones that have no anatomy.
+   * So the object existing is not the signal; a drawing with parts
+   * on it is.
+   *
+   * Both are needed. A drawing with no parts has nothing to mark,
+   * and parts with no drawing have nothing to mark them ON. */
+  const depthAnatomy =
+    (depth?.anatomy.parts.length ?? 0) > 0 && depth?.anatomy.media != null;
 
-/**
- * The place associations, in the shape the facts table reads.
- *
- * The facts table wants a place's NAME, the kind of association and the
- * evidence state. The atlas gives the relationship, the name and the
- * evidence status — so this is a rename, not a new claim.
- *
- * Only PLACE entities are used. A community or a practice is not a
- * place, and the row is labelled "Associated with", which means a
- * place.
- */
-/*
- * THE DEPTH SECTIONS' AVAILABILITY.
- *
- * Computed from the SAME payload the reader renders from, so the nav
- * and the page cannot disagree. A dish with no depth rows gets all
- * five flags false, and the nav offers none of the depth links.
- */
-const depthCulture = (depth?.culture.length ?? 0) > 0;
-const depthVenues =
-  (depth?.venues.today.length ?? 0) > 0 ||
-  (depth?.venues.history.length ?? 0) > 0;
-const depthNames = (depth?.nameTrail.length ?? 0) > 0;
-const depthStories = (depth?.stories.length ?? 0) > 0;
-/* THE ANATOMY FLAG.
- *
- * The depth API returns an anatomy OBJECT for every dish --
- * { media: null, parts: [] } for the ones that have no anatomy.
- * So the object existing is not the signal; a drawing with parts
- * on it is.
- *
- * Both are needed. A drawing with no parts has nothing to mark,
- * and parts with no drawing have nothing to mark them ON. */
-const depthAnatomy =
-  (depth?.anatomy.parts.length ?? 0) > 0 && depth?.anatomy.media != null;
+  /* THE NAMES THE READER MAY SEARCH FOR.
+   *
+   * Three kinds, and the reader is told which is which: the dish's
+   * own name, a documented alias, and a variant. Every name keeps
+   * its own script and its accents -- a search for "Cafe de Hoi"
+   * when the record says "Café de Hội" finds nothing.
+   *
+   * The native name is the one the dish carries at home, and it is
+   * what the copy control offers, because that is the name the
+   * reader will have to say at the table.
+   */
+  /* THE DISH'S OWN NAME IN ITS OWN SCRIPT.
+   *
+   * "重庆火锅" for Chongqing hot pot. This is what the copy control
+   * offers, because that is the name a diner shows at the table -- at a
+   * table in Chongqing, "Chongqing hot pot" is not what anyone says.
+   *
+   * It comes from the SHARED helper, not from a second copy of the
+   * rules: the origin's language has to be established, and the name
+   * has to be shown to be a name at home rather than an exonym. Both
+   * of those decisions already exist, and a second copy of them would
+   * be a second answer to the same question.
+   */
+  const findItOwnNativeName =
+    ownLanguageName(
+      data?.names ?? [],
+      data?.dish?.name ?? "",
+      data?.origin?.isoCode ?? null,
+    )?.name ?? null;
 
-/* THE NAMES THE READER MAY SEARCH FOR.
- *
- * Three kinds, and the reader is told which is which: the dish's
- * own name, a documented alias, and a variant. Every name keeps
- * its own script and its accents -- a search for "Cafe de Hoi"
- * when the record says "Café de Hội" finds nothing.
- *
- * The native name is the one the dish carries at home, and it is
- * what the copy control offers, because that is the name the
- * reader will have to say at the table.
- */
-/* THE DISH'S OWN NAME IN ITS OWN SCRIPT.
- *
- * "重庆火锅" for Chongqing hot pot. This is what the copy control
- * offers, because that is the name a diner shows at the table -- at a
- * table in Chongqing, "Chongqing hot pot" is not what anyone says.
- *
- * It comes from the SHARED helper, not from a second copy of the
- * rules: the origin's language has to be established, and the name
- * has to be shown to be a name at home rather than an exonym. Both
- * of those decisions already exist, and a second copy of them would
- * be a second answer to the same question.
- */
-const findItOwnNativeName =
-  ownLanguageName(
-    data?.names ?? [],
+  const findItNames = buildFindItNames(
     data?.dish?.name ?? "",
-    data?.origin?.isoCode ?? null,
-  )?.name ?? null;
+    data?.names ?? [],
+    data?.variants ?? [],
+    findItOwnNativeName,
+  );
 
-const findItNames = buildFindItNames(
-  data?.dish?.name ?? "",
-  data?.names ?? [],
-  data?.variants ?? [],
-  findItOwnNativeName,
-);
+  /* THE TABLE QUESTIONS.
+   *
+   * These are AUTHORED per dish -- a question that nobody checked is
+   * a claim about how the dish is made, and the site does not make
+   * unchecked claims. The depth record carries them when they
+   * exist; when it does not, the block renders no question block at
+   * all, which is the honest state for the ~1,430 dishes that have
+   * no authored questions yet.
+   */
+  const findItQuestions: string[] = [];
 
-/* THE TABLE QUESTIONS.
- *
- * These are AUTHORED per dish -- a question that nobody checked is
- * a claim about how the dish is made, and the site does not make
- * unchecked claims. The depth record carries them when they
- * exist; when it does not, the block renders no question block at
- * all, which is the honest state for the ~1,430 dishes that have
- * no authored questions yet.
- */
-const findItQuestions: string[] = [];
+  /* PHASE D -- THE PRACTICE NOTES.
+   *
+   * The depth record carries the dish's preparations, its sensory
+   * portrait, its "at the table" instructions, its kitchen questions,
+   * its present-day contexts and its optional interactive study.
+   *
+   * The QUESTIONS go to DishNearby's "Before you order" -- they are
+   * questions about how the dish is made, worth asking of a kitchen the
+   * reader has just found. The rest get their own module further down
+   * the page.
+   *
+   * The section is built by `buildPracticeSection`, which decides what
+   * has earned its place. It is the SAME function the component uses, so
+   * the page and the island cannot disagree about whether a comparison
+   * exists. */
+  const practiceSection = buildPracticeSection(depth?.practice?.notes);
+  const practiceQuestions = practiceQuestionsForFindIt(practiceSection);
 
-/* PHASE D -- THE PRACTICE NOTES.
- *
- * The depth record carries the dish's preparations, its sensory
- * portrait, its "at the table" instructions, its kitchen questions,
- * its present-day contexts and its optional interactive study.
- *
- * The QUESTIONS go to DishNearby's "Before you order" -- they are
- * questions about how the dish is made, worth asking of a kitchen the
- * reader has just found. The rest get their own module further down
- * the page.
- *
- * The section is built by `buildPracticeSection`, which decides what
- * has earned its place. It is the SAME function the component uses, so
- * the page and the island cannot disagree about whether a comparison
- * exists. */
-const practiceSection = buildPracticeSection(depth?.practice?.notes);
-const practiceQuestions = practiceQuestionsForFindIt(practiceSection);
+  /* The questions DishNearby shows are the practice notes' questions,
+   * with the authored ones first. A dish may have both. */
+  const findItQuestionList: string[] = [
+    ...findItQuestions,
+    ...practiceQuestions.filter((q) => !findItQuestions.includes(q)),
+  ];
 
-/* The questions DishNearby shows are the practice notes' questions,
- * with the authored ones first. A dish may have both. */
-const findItQuestionList: string[] = [
-  ...findItQuestions,
-  ...practiceQuestions.filter((q) => !findItQuestions.includes(q)),
-];
-
-/*
+  /*
    THE HISTORY SECTION'S DATA (DISH-PAGE.md §4.6).
 
    THE CHAPTERS THE READER SEES.
@@ -573,9 +569,9 @@ const findItQuestionList: string[] = [
    So the number is shown, and the title and the locator sit beside it,
    so the reader can identify the document without a link.
 */
-const historyBeats = beatsForTheReader(visibleJourneyBeats);
+  const historyBeats = beatsForTheReader(visibleJourneyBeats);
 
-/*
+  /*
    THE SOURCES, AND THE CHAPTERS' `[n]`.
 
    WP-V3 Step 5 LANDS THE NUMBERING STEP 4 DEFERRED.
@@ -598,14 +594,16 @@ const historyBeats = beatsForTheReader(visibleJourneyBeats);
    THE ORDER: the dish's own sources first, then the chapters' sources
    in the order the chapters cite them.
 */
-const dishSources = buildSourceList(
-  data?.sources ?? [],
-  historyBeats
-    .map((beat) => beat.source)
-    .filter((source): source is NonNullable<typeof source> => source !== null),
-);
+  const dishSources = buildSourceList(
+    data?.sources ?? [],
+    historyBeats
+      .map((beat) => beat.source)
+      .filter(
+        (source): source is NonNullable<typeof source> => source !== null,
+      ),
+  );
 
-/*
+  /*
    THE LOCATORS.
 
    §4.11's source row shows "locators used" -- and the locator rides
@@ -613,41 +611,41 @@ const dishSources = buildSourceList(
    So a source that backs three chapters carries three locators, and
    they are collected here, per source.
 */
-const sourceLocators = locatorsBySource(historyBeats);
+  const sourceLocators = locatorsBySource(historyBeats);
 
-const sourceNumbers = numberSources(dishSources);
+  const sourceNumbers = numberSources(dishSources);
 
-/*
+  /*
    THE CLAIMS EACH SOURCE BACKS.
 
    §4.11: the sources row carries "`Supports:` back-links to the
    claims". So each source knows the chapters that cite it, and the
    row links to them by their anchor.
 */
-const sourceClaims = claimsBySource(
-  historyBeats.map((beat) => ({
-    ...beat.source,
-    sequence: beat.sequence,
-    chapterTitle: beat.title,
-  })),
-);
+  const sourceClaims = claimsBySource(
+    historyBeats.map((beat) => ({
+      ...beat.source,
+      sequence: beat.sequence,
+      chapterTitle: beat.title,
+    })),
+  );
 
-/*
+  /*
    THE CHAPTERS' `[n]`.
 
    By the source's DOCUMENT id, so the chapter and the sources list
    agree. A chapter whose source is not in the list gets NO number --
    a number that points at nothing is worse than no number.
 */
-const historySourceNumbers: Record<string, number> = {};
-for (const beat of historyBeats) {
-  const key = beat.source ? sourceKey(beat.source) : null;
-  if (!key) continue;
-  const number = sourceNumbers[key];
-  if (number !== undefined) historySourceNumbers[key] = number;
-}
+  const historySourceNumbers: Record<string, number> = {};
+  for (const beat of historyBeats) {
+    const key = beat.source ? sourceKey(beat.source) : null;
+    if (!key) continue;
+    const number = sourceNumbers[key];
+    if (number !== undefined) historySourceNumbers[key] = number;
+  }
 
-/*
+  /*
    THE "CONTINUE EXPLORING" PATHS' CANDIDATES (§4.10).
 
    Four paths, each only when it returns something:
@@ -668,7 +666,7 @@ for (const beat of historyBeats) {
    `DishStep5`, where the Variants and the Connections columns are
    known -- so the candidates here are just what the API knows.
 */
-/*
+  /*
    THE DISH LIST.
 
    §4.10's paths need two things from it: the COVER -- so a dish with
@@ -679,9 +677,9 @@ for (const beat of historyBeats) {
    It is one fetch for the whole build, memoised, and the page already
    asks for it for the recipes hub.
 */
-const dishSummaries = await getHubDishSummaries(apiBase ?? "");
+  const dishSummaries = await getHubDishSummaries(apiBase ?? "");
 
-/*
+  /*
    THE STEP 5 DATA.
 
    `data` is null until the fetch settles, and the paths are built
@@ -692,67 +690,69 @@ const dishSummaries = await getHubDishSummaries(apiBase ?? "");
    failed has no connections, no variants and no paths, and that is
    the truth the page already shows in every other section.
 */
-const dishSummary = data ? dishSummaries.get(data.dish.slug ?? "") : undefined;
-const dishPlaceName = dishSummary?.originName ?? data?.origin?.name ?? null;
-const dishFamilySlug = dishSummary?.familySlug ?? null;
+  const dishSummary = data
+    ? dishSummaries.get(data.dish.slug ?? "")
+    : undefined;
+  const dishPlaceName = dishSummary?.originName ?? data?.origin?.name ?? null;
+  const dishFamilySlug = dishSummary?.familySlug ?? null;
 
-/*
+  /*
    THE COVER, AS A THUMBNAIL.
 
    §4.10: "with a cover first". So the candidate carries its cover,
    and the ordering puts a covered dish ahead of an uncovered one.
 */
-function coverUrl(
-  summary: { cover?: { publicUrl: string | null } | null } | undefined,
-): string | null {
-  return summary?.cover?.publicUrl ?? null;
-}
+  function coverUrl(
+    summary: { cover?: { publicUrl: string | null } | null } | undefined,
+  ): string | null {
+    return summary?.cover?.publicUrl ?? null;
+  }
 
-/*
+  /*
    "EATEN IN THE SAME PLACE".
 
    The other dishes the record puts in this dish's place.
 */
-const samePlaceDishes =
-  dishPlaceName && data
-    ? [...dishSummaries.values()]
-        .filter(
-          (summary) =>
-            summary.slug !== data.dish.slug &&
-            summary.originName === dishPlaceName,
-        )
-        .map((summary) => ({
-          slug: summary.slug,
-          name: summary.canonicalName,
-          nativeName: null,
-          placeName: dishPlaceName,
-          thumbnail: coverUrl(summary),
-        }))
-    : [];
+  const samePlaceDishes =
+    dishPlaceName && data
+      ? [...dishSummaries.values()]
+          .filter(
+            (summary) =>
+              summary.slug !== data.dish.slug &&
+              summary.originName === dishPlaceName,
+          )
+          .map((summary) => ({
+            slug: summary.slug,
+            name: summary.canonicalName,
+            nativeName: null,
+            placeName: dishPlaceName,
+            thumbnail: coverUrl(summary),
+          }))
+      : [];
 
-/*
+  /*
    "SAME FAMILY".
 
    The other dishes in this dish's classification.
 */
-const sameFamilyDishes =
-  dishFamilySlug && data
-    ? [...dishSummaries.values()]
-        .filter(
-          (summary) =>
-            summary.slug !== data.dish.slug &&
-            summary.familySlug === dishFamilySlug,
-        )
-        .map((summary) => ({
-          slug: summary.slug,
-          name: summary.canonicalName,
-          nativeName: null,
-          placeName: summary.originName ?? null,
-          thumbnail: coverUrl(summary),
-        }))
-    : [];
+  const sameFamilyDishes =
+    dishFamilySlug && data
+      ? [...dishSummaries.values()]
+          .filter(
+            (summary) =>
+              summary.slug !== data.dish.slug &&
+              summary.familySlug === dishFamilySlug,
+          )
+          .map((summary) => ({
+            slug: summary.slug,
+            name: summary.canonicalName,
+            nativeName: null,
+            placeName: summary.originName ?? null,
+            thumbnail: coverUrl(summary),
+          }))
+      : [];
 
-/*
+  /*
    THE THREADS.
 
    §4.8's "Threads" -- a line of thinking the dish sits on. The API's
@@ -764,12 +764,12 @@ const sameFamilyDishes =
    descend from one another -- so each row carries the note about
    membership not being descent.
 */
-const dishThreads = (relations ?? [])
-  .filter((relation) => relation.relationType === "family")
-  .map((relation) => ({
-    slug: relation.slug,
-    name: relation.name,
-    /*
+  const dishThreads = (relations ?? [])
+    .filter((relation) => relation.relationType === "family")
+    .map((relation) => ({
+      slug: relation.slug,
+      name: relation.name,
+      /*
         THE ROLE.
 
         "Family member" -- what the dish IS in this thread. And the
@@ -782,12 +782,12 @@ const dishThreads = (relations ?? [])
         what makes the row understandable, and it is cut at thirty
         words by the component.
     */
-    role: "Family member",
-    explanation: relation.reason ?? null,
-    isResemblance: true,
-  }));
+      role: "Family member",
+      explanation: relation.reason ?? null,
+      isResemblance: true,
+    }));
 
-/*
+  /*
    THE MAP'S POINTS AND LINES.
 
    §4.6: "Lines only for recorded movements."
@@ -800,31 +800,31 @@ const dishThreads = (relations ?? [])
    only when a historical record supports it. Chapter order and map
    proximity never produce one.
 */
-const journeyMapPoints = historyBeats
-  .filter(
-    (beat) => typeof beat.lat === "number" && typeof beat.lng === "number",
-  )
-  .map((beat, index) => ({
-    id: beat.id,
-    number: index + 1,
-    placeName: beat.placeName,
-    lat: beat.lat,
-    lng: beat.lng,
-  }));
+  const journeyMapPoints = historyBeats
+    .filter(
+      (beat) => typeof beat.lat === "number" && typeof beat.lng === "number",
+    )
+    .map((beat, index) => ({
+      id: beat.id,
+      number: index + 1,
+      placeName: beat.placeName,
+      lat: beat.lat,
+      lng: beat.lng,
+    }));
 
-const journeyMapLines = journeyMovements
-  .filter((movement) => {
-    const from = journeyMapPoints.find((p) => p.id === movement.fromBeatId);
-    const to = journeyMapPoints.find((p) => p.id === movement.toBeatId);
-    return Boolean(from && to);
-  })
-  .map((movement) => ({
-    id: movement.id,
-    fromId: movement.fromBeatId,
-    toId: movement.toBeatId,
-  }));
+  const journeyMapLines = journeyMovements
+    .filter((movement) => {
+      const from = journeyMapPoints.find((p) => p.id === movement.fromBeatId);
+      const to = journeyMapPoints.find((p) => p.id === movement.toBeatId);
+      return Boolean(from && to);
+    })
+    .map((movement) => ({
+      id: movement.id,
+      fromId: movement.fromBeatId,
+      toId: movement.toBeatId,
+    }));
 
-/*
+  /*
    THE PHONE'S SUMMARY LINE.
 
    §4.6: "the first 3 chapters, then 'Chapters 04–‹n›: ‹first place,
@@ -834,7 +834,7 @@ const journeyMapLines = journeyMovements
    one, so the reader knows the shape of what they are not seeing --
    which is more useful than a bare count.
 */
-/*
+  /*
    THE "ADD A SOURCE" LINK.
 
    COMPONENTS.md's `EmptyState`: the "Add it →" link goes to
@@ -848,26 +848,26 @@ const journeyMapLines = journeyMovements
    out. A link to a missing PAGE would be a dead end; a link to an
    existing page with a query it does not yet read is not.
 */
-const contributeHref = `/contribute?dish=${encodeURIComponent(
-  data?.dish?.slug ?? "",
-)}&section=history`;
+  const contributeHref = `/contribute?dish=${encodeURIComponent(
+    data?.dish?.slug ?? "",
+  )}&section=history`;
 
-const PHONE_CHAPTER_LIMIT = 3;
-const hiddenChapters = historyBeats.length - PHONE_CHAPTER_LIMIT;
-const journeySummary =
-  hiddenChapters > 0
-    ? `Chapters ${String(PHONE_CHAPTER_LIMIT + 1).padStart(2, "0")}–${String(historyBeats.length).padStart(2, "0")}: ${historyBeats[PHONE_CHAPTER_LIMIT]?.placeName ?? ""}, ${historyBeats[PHONE_CHAPTER_LIMIT]?.dateLabel ?? ""} to ${historyBeats[historyBeats.length - 1]?.placeName ?? ""}, ${historyBeats[historyBeats.length - 1]?.dateLabel ?? ""} →`
-    : null;
+  const PHONE_CHAPTER_LIMIT = 3;
+  const hiddenChapters = historyBeats.length - PHONE_CHAPTER_LIMIT;
+  const journeySummary =
+    hiddenChapters > 0
+      ? `Chapters ${String(PHONE_CHAPTER_LIMIT + 1).padStart(2, "0")}–${String(historyBeats.length).padStart(2, "0")}: ${historyBeats[PHONE_CHAPTER_LIMIT]?.placeName ?? ""}, ${historyBeats[PHONE_CHAPTER_LIMIT]?.dateLabel ?? ""} to ${historyBeats[historyBeats.length - 1]?.placeName ?? ""}, ${historyBeats[historyBeats.length - 1]?.dateLabel ?? ""} →`
+      : null;
 
-const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
-  .filter((a) => a.entityKind === "place" && a.name)
-  .map((a) => ({
-    name: a.name as string,
-    relationship: a.relationship,
-    status: a.evidence?.status,
-  }));
+  const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
+    .filter((a) => a.entityKind === "place" && a.name)
+    .map((a) => ({
+      name: a.name as string,
+      relationship: a.relationship,
+      status: a.evidence?.status,
+    }));
 
-/*
+  /*
    THE PLACES, IN THE THREE GROUPS (DISH-PAGE.md §4.5).
 
    §4.5: "Groups: the dish's own → 'Places of related dishes' (dashed
@@ -885,22 +885,22 @@ const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
    table), so those entries carry no explanation either, and the
    component enforces the word limit on the ones that do.
 */
-const wherePlaces = (atlasData?.placesAndTraditions ?? [])
-  .filter((a) => a.entityKind === "place" && a.name)
-  .map((a) => ({
-    id: a.id,
-    name: a.name as string,
-    isoCode: a.isoCode,
-    relationship: a.relationship,
-    group: groupForRelationship(a.relationship),
-    evidenceStatus: a.evidence?.status ?? null,
-    evidenceDispute: a.evidence?.dispute ?? null,
-    reviewState: a.reviewState ?? null,
-    href: a.isoCode ? `/places/${a.isoCode.toLowerCase()}` : null,
-    explanation: null as string | null,
-  }));
+  const wherePlaces = (atlasData?.placesAndTraditions ?? [])
+    .filter((a) => a.entityKind === "place" && a.name)
+    .map((a) => ({
+      id: a.id,
+      name: a.name as string,
+      isoCode: a.isoCode,
+      relationship: a.relationship,
+      group: groupForRelationship(a.relationship),
+      evidenceStatus: a.evidence?.status ?? null,
+      evidenceDispute: a.evidence?.dispute ?? null,
+      reviewState: a.reviewState ?? null,
+      href: a.isoCode ? `/places/${a.isoCode.toLowerCase()}` : null,
+      explanation: null as string | null,
+    }));
 
-/*
+  /*
    THE MAP'S PLACES.
 
    The map draws the associated places in teal, and it draws them as
@@ -913,33 +913,33 @@ const wherePlaces = (atlasData?.placesAndTraditions ?? [])
    list shows what has a name. And it is why the map's fallback says
    "Every place is listed beside it" -- because it is true.
 */
-const mapPlaces = data?.origin
-  ? [
-      {
-        name: data.origin.name,
-        isoCode: data.origin.isoCode,
-        lat: data.origin.lat,
-        lng: data.origin.lng,
-        entityType: data.origin.entityType,
-      },
-    ]
-  : [];
+  const mapPlaces = data?.origin
+    ? [
+        {
+          name: data.origin.name,
+          isoCode: data.origin.isoCode,
+          lat: data.origin.lat,
+          lng: data.origin.lng,
+          entityType: data.origin.entityType,
+        },
+      ]
+    : [];
 
-/*
+  /*
    THE MAP'S VENUES.
 
    The venues are drawn as small ink squares. The depth record carries
    no coordinates for them, so they are not drawn -- the map draws
    what has a position, and the venues are named in the list.
 */
-const mapVenues: {
-  id: string;
-  name: string;
-  lat: number | null;
-  lng: number | null;
-}[] = [];
+  const mapVenues: {
+    id: string;
+    name: string;
+    lat: number | null;
+    lng: number | null;
+  }[] = [];
 
-/*
+  /*
    THE ORIGIN PIN, ONLY WHEN THE RECORD DOCUMENTS IT.
 
    §4.5: "one origin pin only when the origin is Documented".
@@ -957,56 +957,58 @@ const mapVenues: {
    the map can show where, but the record cannot say the dish began
    there.
 */
-const documentedOriginAssociation = (atlasData?.placesAndTraditions ?? []).find(
-  (a) =>
-    a.entityKind === "place" &&
-    a.evidence?.status === "documented" &&
+  const documentedOriginAssociation = (
+    atlasData?.placesAndTraditions ?? []
+  ).find(
+    (a) =>
+      a.entityKind === "place" &&
+      a.evidence?.status === "documented" &&
+      data?.origin &&
+      (a.name === data.origin.name ||
+        (a.isoCode != null && a.isoCode === data.origin.isoCode)),
+  );
+
+  const originPin =
+    documentedOriginAssociation &&
     data?.origin &&
-    (a.name === data.origin.name ||
-      (a.isoCode != null && a.isoCode === data.origin.isoCode)),
-);
+    typeof data.origin.lat === "number" &&
+    typeof data.origin.lng === "number"
+      ? { name: data.origin.name, lat: data.origin.lat, lng: data.origin.lng }
+      : null;
 
-const originPin =
-  documentedOriginAssociation &&
-  data?.origin &&
-  typeof data.origin.lat === "number" &&
-  typeof data.origin.lng === "number"
-    ? { name: data.origin.name, lat: data.origin.lat, lng: data.origin.lng }
-    : null;
+  /* ── THE SECTION NAV'S LINKS ────────────────────────────────────────────
+   *
+   * The rail lives in `.dp-body__rail` directly after the first screen
+   * (DISH-PAGE.md §3): vertical sticky column at ≥ 1200 px, horizontal
+   * sticky bar under the masthead below 1200 px. Because `.dp-body` wraps
+   * every section of the page body, the rail stays sticky for the entire
+   * scroll at every viewport width. */
+  const sectionLinks = data
+    ? buildSectionLinks({
+        hasWhere: atlasPlaces.length > 0 || data.origin !== null,
+        hasHistory: true,
+        hasConnections: true,
+        hasVariants: true,
+        hasIngredients: true,
+        hasRecipes: true,
+        hasSources: true,
+        hasCulture: depthCulture,
+        hasWhereToEat: depthVenues,
+        hasNameTrail: depthNames,
+        hasStories: depthStories,
+        hasAnatomy: depthAnatomy,
+      })
+    : [];
 
-/* ── THE SECTION NAV'S LINKS ────────────────────────────────────────────
- *
- * The rail lives in `.dp-body__rail` directly after the first screen
- * (DISH-PAGE.md §3): vertical sticky column at ≥ 1200 px, horizontal
- * sticky bar under the masthead below 1200 px. Because `.dp-body` wraps
- * every section of the page body, the rail stays sticky for the entire
- * scroll at every viewport width. */
-const sectionLinks = data
-  ? buildSectionLinks({
-      hasWhere: atlasPlaces.length > 0 || data.origin !== null,
-      hasHistory: true,
-      hasConnections: true,
-      hasVariants: true,
-      hasIngredients: true,
-      hasRecipes: true,
-      hasSources: true,
-      hasCulture: depthCulture,
-      hasWhereToEat: depthVenues,
-      hasNameTrail: depthNames,
-      hasStories: depthStories,
-      hasAnatomy: depthAnatomy,
-    })
-  : [];
-
-const firstScreenActionCounts = data
-  ? {
-      places: atlasPlaces.length,
-      venues: depth?.venues.history.length ?? 0,
-      recipes: hubRecipesForThisDish.length,
-      chapters: visibleJourneyBeats.length,
-      forms: data.variants.length,
-    }
-  : undefined;
+  const firstScreenActionCounts = data
+    ? {
+        places: atlasPlaces.length,
+        venues: depth?.venues.history.length ?? 0,
+        recipes: hubRecipesForThisDish.length,
+        chapters: visibleJourneyBeats.length,
+        forms: data.variants.length,
+      }
+    : undefined;
 
   return {
     data,
