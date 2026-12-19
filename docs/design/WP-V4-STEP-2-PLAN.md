@@ -202,3 +202,70 @@ From WP-V4 Step 1's lessons, the ones that apply here:
   `scripts/live-declared-changes.txt`.
 - It does not write to the live database, the VPS or MinIO.
 - It does not merge the PR and does not add `approved-live`.
+
+---
+
+## WHAT THE BUILD CHANGED FROM THE PLAN
+
+**The pagination moved from the query string to the path.** The plan
+took "crawlable `?page=n`" at face value, and the build could not
+deliver it as written: the site is static HTML served by nginx with
+`try_files $uri $uri/index.html =404`, and a query string is not part
+of `$uri`, so `/dishes?page=2` and `/dishes` are the SAME BYTES. The
+built page showed the same 100 dishes and the same 24 cards whatever
+the query string said — which was verified, not assumed.
+
+So the page's number lives in the PATH: `/dishes/page/2/`. Each page
+is a real file with its own HTML, so a crawler follows the link and
+finds that page's dishes in the markup, and a reader with JavaScript
+off finds them too. Five pages, five files, five different lists.
+
+The site's own `lib/filterPages.ts` documents the same division for
+the filtered lists — "A path page carries the filtered list in its
+HTML, so it works with JavaScript disabled" — and the site's filtered
+pages are built with `getStaticPaths`. This step follows the
+convention rather than inventing one.
+
+The `?page=n` the design names is still honoured by the API and by
+the island's URL state, so the contract is not lost — it is served
+from a path, and the reason is recorded here and in DESIGN.md's
+decision log.
+
+**The filters became an island, and the page kept the whole
+catalogue.** The plan's `?page=n` was going to be a query string
+carried through the API. The build found that a static page cannot
+vary its HTML by query string at all, so the filters are the
+client-side enhancement's work and the page's HTML carries every
+dish. The island makes NO request, which is also how the "no N+1"
+decision is honoured on the web side: there is no second round of
+detail fetches to have an N of.
+
+**The `row` card below 900 px became a CSS decision.** The plan read
+PAGES.md's "4 / 3 / `row` cards < 900 px" as three different card
+components. The build renders ONE card and lets the width choose its
+shape, because the build cannot know the reader's screen: two builds
+for one URL would mean two documents for one page.
+
+**The count on a filtered page is the page's count, and it says so.**
+The plan said the count is "the number of dishes that match". The
+island cannot know that — it sees one page's cards — so it says "1
+dish on this page" rather than "1 dish", because the one bread may be
+the only bread on this page while more are on page 3.
+
+**The design guard learned to read a `.ts` model.** The plan's model
+file has no `<style>` block, so the CSS reader found nothing in it and
+the file would have passed without ever being read. The guard now
+checks a `.ts` file's raw colours and font families directly, and the
+gap is proved with deliberate probes rather than asserted.
+
+**Three fixes the plan did not foresee:**
+- The `-1px` sr-only label: the old pattern pushes the hidden box a
+  pixel past the content edge in RIGHT-TO-LEFT, so the Arabic page
+  scrolled sideways at 320 px. It is `clip-path: inset(50%)` now.
+- The touch targets: the selects were 40 px, the button and the sort
+  were 24 px, and the page numbers were 24 px — and the page number
+  is the one thing on the page a reader taps most.
+- The local preview served no `/media`, so every review screenshot
+  showed a grid of broken images with the alt text on show. That looks
+  like a defect in the page under review and is not one; the preview
+  now proxies the media to the live site, read-only.
