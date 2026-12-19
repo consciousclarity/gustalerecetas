@@ -225,6 +225,14 @@ export interface ListDishesParams {
   family?: string;
   /** The editorial dish/drink classification. */
   content_type?: "dish" | "drink";
+  /**
+   * THE SORT.
+   *
+   * `name_asc` (the API's default) and `updated_desc`. There is no
+   * `popularity`: the design says "never popularity", so the API does
+   * not offer it and the web does not ask for it.
+   */
+  sort?: "name_asc" | "updated_desc";
 }
 
 export function listDishes(
@@ -245,6 +253,7 @@ export function listDishes(
   if (params.period) qs.set("period", params.period);
   if (params.family) qs.set("family", params.family);
   if (params.content_type) qs.set("content_type", params.content_type);
+  if (params.sort) qs.set("sort", params.sort);
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
   return request<DishListResponse>(`/api/dishes${suffix}`);
 }

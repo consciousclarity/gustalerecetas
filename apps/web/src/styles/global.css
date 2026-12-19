@@ -6010,12 +6010,32 @@ body.nav-panel-open {
   font-weight: 700;
 }
 .browse-search-sr {
+  /*
+     VISUALLY HIDDEN, AND NOT A SOURCE OF SIDEWAYS SCROLL.
+
+     The old pattern was the classic one: `margin: -1px` to pull the
+     box's edges back over its own bounds, so the 1 px box leaves no
+     trace. The margin is a NEGATIVE one, and in RIGHT-TO-LEFT it
+     pushed the box a pixel past the content edge -- the Arabic page
+     scrolled sideways at 320 px while the English one did not.
+
+     `clip-path: inset(50%)` hides the box just as completely and
+     needs no negative margin: the box is still 1 px by 1 px, and it
+     is clipped away INSIDE its own bounds.
+
+     This is the same fix the dish page's `.dp-venue__sr-only` got,
+     for the same reason.
+  */
   position: absolute;
   width: 1px;
   height: 1px;
-  margin: -1px;
+  padding: 0;
+  margin: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 /* PR 2 — visually-hidden label for the Atlas page's single search
    input. The input already carries aria-label, so this label is

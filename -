@@ -1,0 +1,39 @@
+## Recommendation
+
+Use **static path pagination for the unfiltered catalogue**—for example, `/dishes/page/2/`—and keep the existing rule that only sufficiently large filter lists get prerendered paths. Keep `browse.ts` as the client-side URL-state model for interactive filters, but don’t claim arbitrary query combinations work without JavaScript.
+
+The key constraint is real: with this static build and static file server, `/dishes?page=2` cannot serve different HTML from `/dishes`. If the URL must literally stay `?page=n` *and* show the matching slice with JavaScript off, the site needs a request-time layer that reads the query and serves or renders the corresponding HTML. **There is no such SSR infrastructure to reuse.** The Astro config has no adapter or server output, and the web container serves `dist/` with nginx.
+
+The options shake out this way:
+
+- **A — Static pagination paths:** Works without JavaScript and gives each page distinct crawlable HTML. It changes the URL form; with arbitrary filters and sorts, generating every combination is impractical.
+- **B — Client island only:** Preserves query URLs, but cannot satisfy the no-JavaScript requirement.
+- **C — SSR/hybrid:** Could satisfy both literal query URLs and no-JavaScript rendering, but requires adding and deploying a runtime adapter or request-time routing layer. Nothing in the current setup provides one.
+- **D — Full cross-product:** Avoid. It grows with each filter value, sort, and page, and free-text search makes the set unbounded.
+- **E — All dishes in the HTML:** Makes every dish discoverable without JavaScript, but `?page=2` still serves the same full list as page 1. It does not make page 2 the correct paginated view.
+
+So if literal `?page=n` and exact no-JS pagination are both hard requirements, **choose C as a deliberate infrastructure change**. Otherwise, choose static path pagination and update the design contract. That change to approved design should go through the design lane.
+
+## Existing URL state and SEO
+
+[`browse.ts`](/home/alex/projects/wt-v4-step2/apps/web/src/lib/browse.ts) already defines `BrowseQueryState`, parses and serializes filters plus a 1-based `page`, and has helpers for offsets, accumulated “Load more” pages, and browser history restoration. Reuse it for **client-side** behavior; it does not make a static Astro route request-aware.
+
+There is a canonical concern: [`Layout.astro`](/home/alex/projects/wt-v4-step2/apps/web/src/layouts/Layout.astro) builds the default canonical from the pathname and omits the query string. Thus `/dishes?page=2` currently canonicalizes to `/dishes`. That is appropriate if the query URL is merely another view of the same full catalogue; it would be wrong for separately indexed page-2 content. Path pagination gives each page a distinct canonical path. If SSR is added, decide explicitly whether pages after page 1 have self-referential canonicals.
+
+## Project conventions
+
+The design says:
+
+> “`standard` card grid (4 / 3 / `row` cards < 900 px). ‘Load more’ plus crawlable `?page=n`.”
+
+[`filterPages.ts`](/home/alex/projects/wt-v4-step2/apps/web/src/lib/filterPages.ts) explains the established static convention:
+
+> “A path page carries the filtered list in its HTML, so it works with JavaScript disabled.”
+
+And for filters too small to receive a static page:
+
+> “Origins below the threshold stay reachable through the client-side filter (`/dishes?region=X`)”
+
+That convention explicitly accepts that small query-filtered lists are client-side only; it does not solve no-JS filtering. [`DESIGN.md` §7](/home/alex/projects/wt-v4-step2/docs/design/DESIGN.md) is the V4 work plan, not a pagination rule. [`docs/RULES.md` Rule 12](/home/alex/projects/wt-v4-step2/docs/RULES.md) governs relative internal links and absolute crawler metadata; it does not prescribe pagination.
+
+One repository detail reinforces the constraint: the current [`dishes/index.astro`](/home/alex/projects/wt-v4-step2/apps/web/src/pages/dishes/index.astro) says `Astro.url` in a static build reflects the request URL. That assumption conflicts with the observed build behavior in the task and should not be relied on. The concrete route decision is therefore: static paths for no-JS pagination, or a new request-time serving layer for literal query pagination.

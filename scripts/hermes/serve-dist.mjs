@@ -32,6 +32,7 @@ import { extname, join, resolve, sep } from "node:path";
 const PORT = Number(process.argv[2] ?? process.env.PORT ?? 4333);
 const ROOT = resolve(process.argv[3] ?? "apps/web/dist");
 const API_ORIGIN = process.env.API_ORIGIN ?? "http://127.0.0.1:8742";
+const MEDIA_ORIGIN = process.env.MEDIA_ORIGIN ?? "https://gustale.com";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -67,6 +68,41 @@ const MIME = {
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
+
+  /*
+     THE MEDIA -- proxied to the live site, read-only.
+
+     The dish photographs live in the object store, not in the build:
+     the build's `dist/` has no `media/` directory, because the media
+     is served by Caddy from MinIO in production and nothing copies it
+     into the static output.
+
+     So without this, EVERY review screenshot showed a grid of broken
+     images with the alt text on show -- which looks like a defect in
+     the page under review and is not one. The image cannot be
+     assessed at all.
+
+     The proxy is READ-ONLY and points at the live site, which is
+     what `astro dev` already does for the same reason (see
+     `astro.config.mjs`'s `DEV_MEDIA_URL`).
+  */
+  if (url.pathname.startsWith("/media/")) {
+    try {
+      const upstream = await fetch(
+        `${MEDIA_ORIGIN}${url.pathname}${url.search}`,
+      );
+      const body = Buffer.from(await upstream.arrayBuffer());
+      res.writeHead(upstream.status, {
+        "content-type":
+          upstream.headers.get("content-type") ?? "application/octet-stream",
+        "cache-control": upstream.headers.get("cache-control") ?? "no-cache",
+      });
+      res.end(body);
+    } catch (err) {
+      res.writeHead(502).end(`media proxy failed: ${err.message}`);
+    }
+    return;
+  }
 
   if (url.pathname.startsWith("/api/")) {
     try {
