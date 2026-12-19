@@ -1,0 +1,225 @@
+# ── baba-ganoush ───────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. It adds practice notes
+# and touches no other section. Every note carries ONE source and the exact
+# passage it comes from, quoted verbatim from the captures in
+# docs/research-pilot-phase5/baba-ganoush-captures/. All three sources are
+# in English, so every locator is quoted in English.
+#
+# No source here is Wikipedia or a mirror of it. A fourth capture, a spice
+# retailer's promotional post, was fetched and read and then dropped: it is
+# unverified, it carried no claim on its own, and everything factual in it
+# is already in the notes below.
+#
+# Comparisons that render: regional_style (the Middle Eastern original
+# against the versions that leave the tahini out and against the Arabian
+# and Armenian ones). The way one recipe roasts the eggplant is a single
+# note on its dimension, so it renders as a list rather than a comparison.
+#
+# One account calls the dish a Middle Eastern, originally Lebanese, dish of
+# puréed roasted aubergine, garlic and tahini, with mint, onions and spices
+# often added. Another reports that some Lebanese versions leave the tahini
+# out and that yogurt stands in for it in parts of Syria, while mayonnaise
+# and fried onions are added in Israel and garam masala or curry powder in
+# India.
+#
+# On the history, one account could turn up little background for the dip
+# and quotes a single concrete clue about a walnut ancestor; another prefers
+# the Syrian story of a caring daughter over the Ottoman legend of a
+# sultan's harem. The notes report each as told.
+#
+# One account also finds the supermarket version pale and forgettable, and
+# tells of a grandmother's aubergine 'caviar' with no tahini at all.
+format_version: 1
+bundle_key: baba-ganoush.depth
+dish:
+  slug: baba-ganoush
+  name: Baba ganoush
+sources:
+- key: s01-grammarphobia-baba
+  id: 608bf5bf-903b-5c2c-b20d-b4d865a5a11e
+  source_type: web
+  title: The spicy history of baba ganoush
+  url: https://grammarphobia.com/blog/2012/03/baba-ganoush.html
+  language: en
+  citation_text: Pat and Stewart. The spicy history of baba ganoush. Grammarphobia, 11 March 2012.
+  source_class: S5
+- key: s02-cookswithoutborders
+  id: 116b6432-99d8-516c-9c08-cac7690452a5
+  source_type: web
+  title: 'Baba ganoush fever: How can burnt eggplant become a dip that’s so friggin’ brilliant and addictive?'
+  url: https://cookswithoutborders.com/new-story/2020/2/22/baba-ganoush-obsession-chasing-optimal-smokiness-and-perfect-propo
+  language: en
+  citation_text: 'Baba ganoush fever: How can burnt eggplant become a dip that’s so friggin’ brilliant and addictive? Cooks Without Borders, 22 February 2020.'
+  source_class: S5
+- key: s03-streamofflavours-baba
+  id: 5f7d63f5-2aca-5aca-bc83-f472757297a4
+  source_type: web
+  title: Lebanese Baba Ganoush
+  url: https://streamofflavors.com/recipes/lebanese-baba-ganoush/
+  language: en
+  citation_text: Lebanese Baba Ganoush. Stream of Flavors.
+  source_class: S5
+practice_notes:
+- key: p-the-middle-eastern-original
+  kind: preparation
+  dimension: regional_style
+  sequence: 1
+  label: The Middle Eastern original
+  what_changes: One account quotes the Oxford English Dictionary's definition of the dish as a Middle Eastern, originally Lebanese, dish of puréed roasted aubergine, garlic and tahini, and notes that other ingredients such as mint, onions and various spices are often added.
+  source: s01-grammarphobia-baba
+  locator: The _Oxford English Dictionary_ defines “baba ganoush” as “a Middle Eastern (originally Lebanese) dish of puréed roasted aubergine, garlic, and tahini.” Often other ingredients are added, like mint, onions, and various spices.
+- key: p-yogurt-in-place-of-tahini
+  kind: preparation
+  dimension: regional_style
+  sequence: 2
+  label: Yogurt in place of tahini
+  what_changes: One account notes that some Lebanese versions leave out the commonly used tahini, and that yogurt is used as a substitute in parts of Syria.
+  source: s03-streamofflavours-baba
+  locator: Some Lebanese versions do not include the commonly used _tahini_ (ground sesame paste), while yogurt is used as a substitute in parts of Syria.
+- key: p-the-arabian-and-armenian-versions
+  kind: preparation
+  dimension: regional_style
+  sequence: 3
+  label: The Arabian and Armenian versions
+  what_changes: One account notes that in many parts of the Arabian Peninsula and in parts of Armenia the recipes call for spices such as coriander and cumin seeds, garnished with chopped parsley or coriander leaves.
+  source: s03-streamofflavours-baba
+  locator: In many parts of the Arabian Peninsula and parts of Armenia, Baba Ganoush recipes call for spices such as coriander and cumin seeds, which are garnished with chopped parsley or coriander leaves.
+- key: p-how-one-recipe-roasts-it
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 1
+  label: How one recipe roasts it
+  what_changes: One recipe cuts the eggplant lengthwise into quarters, places the cut ends on a foil-lined tray, drizzles olive oil, and air-fries them at 425 degrees F for 50 minutes or until the skin is lightly charred, and a further instruction says to roast the eggplant until the flesh is soft enough to scoop and mash, for at least 45-50 minutes on high heat depending on its size, and half that time for the smaller Asian variety.
+  source: s03-streamofflavours-baba
+  locator: '- Cut the eggplant lengthwise into quarters. Place the cut ends on a foil-lined tray and drizzle olive oil. Air fry them at 425 degrees F for 50 minutes or until the skin is lightly charred. … 1\. Roast the eggplant until the flesh is soft enough to scoop and mash for at least 45-50 minutes on high heat, depending on its size. If using the smaller Asian variety, reduce the time to half.'
+- key: s-the-smoke-and-the-flesh
+  kind: sensory
+  sequence: 1
+  label: The smoke and the flesh
+  sensory_text: One account says the babas that turned the author's head over a lifetime of eating in Lebanese restaurants were the unabashedly smoky ones, and that once roasted the flesh inside is meltingly tender.
+  source: s02-cookswithoutborders
+  locator: I knew that the babas that turned my head over a lifetime of eating in Lebanese restaurants were the unabashedly smoky ones. … Once roasted, the flesh inside is meltingly tender.
+- key: t-an-appetizer-or-a-side
+  kind: at_the_table
+  sequence: 1
+  label: An appetizer or a side
+  instruction_text: One account says the dish generally appears as an appetizer or a side dish.
+  source: s01-grammarphobia-baba
+  locator: First, the food itself, which generally appears as an appetizer or side dish.
+- key: t-served-with-warm-pita-bread
+  kind: at_the_table
+  sequence: 2
+  label: Served with warm pita bread
+  instruction_text: One account says the dip is served with warm pita bread, and that the children it was served to loved its flavour and texture.
+  source: s03-streamofflavours-baba
+  locator: Served as a dip accompanied by warm pita bread, our kids loved the flavor and texture.
+- key: t-what-to-serve-it-with
+  kind: at_the_table
+  sequence: 3
+  label: What to serve it with
+  instruction_text: One recipe serves the dip with cucumber or carrot sticks, garnished with pomegranate arils, and calls it an excellent dip with olives, bell peppers, pita bread and crusty bread, and as a spread in sandwiches.
+  source: s03-streamofflavours-baba
+  locator: Serve the Lebanese Baba Ganoush with cucumber or carrot sticks, garnished with pomegranate arils. It is an excellent dip with olives, bell peppers, pita bread, and crusty bread, and it is also excellent as a spread in sandwiches.
+- key: q-where-the-name-comes-from
+  kind: question
+  sequence: 1
+  label: Where does the name come from?
+  question_text: Where does the name baba ganoush come from?
+  answer_text: One account says it comes from the Arabic phrase baba gannuj, in which baba can mean father or daddy, or an endearment, and gannuj can mean coquettish or pampered.
+  source: s01-grammarphobia-baba
+  locator: Now for the name. It comes from the Arabic phrase _baba gannuj_, in which _baba_ can mean father or daddy (or an endearment), and _gannuj_ can mean coquettish or pampered.
+- key: q-when-the-name-came-to-english
+  kind: question
+  sequence: 2
+  label: When did the name reach English?
+  question_text: When was baba ganoush first cited in English?
+  answer_text: One account says Oxford's first citation for the use of the term in English is from Scudder Middleton's book Dining, Wining, and Dancing in New York, published in 1938.
+  source: s01-grammarphobia-baba
+  locator: '_Oxford_’s first citation for the use of the term in English is from Scudder Middleton’s book _Dining, Wining, and Dancing in New York_ (1938): … “The meal begins with sesame seed, ground to a paste and mixed either with eggplant or simple oil and lemon juice and called either Babba Gannouge or Hommes Lit Tahena.”'
+- key: q-what-did-the-ancestor-use
+  kind: question
+  sequence: 3
+  label: What did the ancestor use?
+  question_text: What did baba ganoush's ancestor use instead of tahini?
+  answer_text: One account could turn up little background on the dip and nothing definitive, and quotes a former colleague at The Los Angeles Times, Charles Perry, who wrote in a 1997 story about eggplant and its history, that the ancestor of today's baba ghanouj was flavoured with ground walnuts instead of tahini; beyond that, the account found only speculation about the dish's history.
+  source: s02-cookswithoutborders
+  locator: 'Curiously, I was unable to turn up much background about the dip, especially anything definitive. … The most intriguing tidbit I turned up came from my brilliant former colleague at _The Los Angeles Times_(now retired from the paper), Charles Perry, who wrote in a 1997 story about eggplant and its history that “The ancestor of today''s baba ghanouj was flavored with ground walnuts instead of tahini.” … Beyond that, we have only found speculation about the dish’s history. (If you are an expert, please weigh in with a comment! I am attempting to contact Charlie, who published _Scents & Flavors: A Syrian Cookbook_ in 2017 — which I just ordered — and who I’m pretty sure possesses more intelligence on the subject; will update if successful.)'
+- key: q-is-it-called-muttabal
+  kind: question
+  sequence: 4
+  label: Is it called muttabal anywhere?
+  question_text: Is baba ganoush called something else anywhere in the Middle East?
+  answer_text: One account notes that in Syria it is called muttabal.
+  source: s02-cookswithoutborders
+  locator: Unless we have Levantine roots, we may not have been exposed much (if at all) to exemplary baba — or muttabal, as it’s called in Syria.
+- key: q-how-do-you-make-the-tahini
+  kind: question
+  sequence: 5
+  label: How do you make the tahini?
+  question_text: How does the tahini get made?
+  answer_text: 'One recipe makes the tahini first: it roasts the sesame seeds in a pan over low heat for two or three minutes until light brown, cools them for a minute, then grinds them in a spice grinder with olive oil and pine nuts until smooth.'
+  source: s03-streamofflavours-baba
+  locator: 'For the tahini: … - **Hulled white sesame seeds** … - **Olive oil** … - **Pine nuts** … 1. Make the tahini: … - Roast the sesame seeds in a pan on low heat for 2-3 minutes until light brown, and cool them for a minute. Place the ingredients in a spice grinder and grind until smooth. Keep the tahini aside.'
+- key: q-who-is-said-to-have-invented-it
+  kind: question
+  sequence: 6
+  label: Who is said to have invented it?
+  question_text: Who is said to have invented baba ganoush?
+  answer_text: One account prefers the Syrian folklore of a caring daughter who prepared the Lebanese Baba Ganoush for her toothless father, and who created a simple recipe of eggplant that was roasted, cooked and mashed in a dish of tahini, olive oil and lemon juice, over an Ottoman legend that it was made up by members of a sultan's harem.
+  source: s03-streamofflavours-baba
+  locator: Regardless, the dish’s name has become loosely interpreted as a dish for _‘spoiled old daddy’_. While there is an Ottoman legend that it was a dish made up by members of a Sultan’s harem, I prefer the Syrian folklore of the caring daughter who prepared the Lebanese Baba Ganoush for her toothless father (her baba). She created a simple recipe that included eggplant that was roasted, cooked, and mashed in a dish consisting of tahini, olive oil, and lemon juice.
+- key: q-how-is-it-done-in-israel
+  kind: question
+  sequence: 7
+  label: How is it done in Israel and India?
+  question_text: What is added to it in Israel and in India?
+  answer_text: One account notes that mayonnaise and fried onions are added in Israel, while garam masala or curry powder is added in India.
+  source: s03-streamofflavours-baba
+  locator: Mayonnaise and fried onions are added in Israel, while garam masala or curry powder is added in India.
+- key: ctx-the-supermarket-problem
+  kind: present_day
+  context_kind: documented_reception
+  sequence: 1
+  label: The supermarket problem
+  difference: One account says the dish's charms can be elusive to readers in the Americas, that the version found in supermarkets tends to be pale-flavoured and forgettable, and that some recipes suggest adding liquid smoke.
+  region: the Americas
+  source: s02-cookswithoutborders
+  locator: Baba ganoush’s charms can be elusive to those of us who dwell in the Americas. … The stuff you find in supermarkets, if you do manage to find one baba ganoush among the grillions of plastic hummus tubs that have taken over the refrigerated case, tends to be pale-flavored and forgettable. … Meanwhile, I’ve read recipes that suggest adding Liquid Smoke.
+- key: ctx-the-grandmothers-caviar
+  kind: present_day
+  context_kind: individual_interpretation
+  sequence: 2
+  label: The grandmother's eggplant caviar
+  difference: 'One account says the dish was related to the aubergine ''caviar'' the author''s Jewish grandmother made: she roasted eggplants cut in half first, but never long enough to get them smoky, and there was no tahini involved after that.'
+  country: United States
+  source: s02-cookswithoutborders
+  locator: Somewhere in the back of my semitic mind I understood that the dish was related to the eggplant “caviar” my Jewish grandma used to make. (She roasted eggplants, cutting them in half first, but never long enough to get them smoky, and there was no tahini involved after that.)
+- key: ctx-the-bay-area-family
+  kind: present_day
+  context_kind: adoption
+  sequence: 3
+  label: The Bay Area family
+  difference: One account says the dish was first introduced to the author's children at a Middle Eastern restaurant while they were living in the San Francisco Bay Area.
+  country: United States
+  region: San Francisco Bay Area
+  source: s03-streamofflavours-baba
+  locator: We first introduced this dish to our kids at a Middle Eastern restaurant while living in the San Francisco Bay Area.
+- key: study-the-order-of-making-it
+  kind: study
+  study_kind: ordering_guide
+  sequence: 1
+  label: The order to make it in
+  sensory_text: One account works through the dip from poking and roasting the eggplants to mashing the flesh in a sieve and whisking the tahini with lemon until fluffy.
+  study_payload:
+    steps:
+    - label: Poke them and roast them
+      text: Poke holes all over whole eggplants, then roast them, either under the broiler or directly on coals on the Weber, turning them once, until they are completely charred and seem to collapse.
+    - label: Mash the flesh in a sieve
+      text: Cut them in half, scoop out the flesh, and mash it in a sieve over a bowl to get rid of its bitter liquid and reach a soft texture; one account adds that it should not be puréed in a food processor, which would make it too smooth.
+    - label: Whisk the tahini with lemon
+      text: Separately, whisk together tahini and lemon juice till fluffy, then add the mashed eggplant, crushed garlic and salt.
+    - label: Spread it and finish it
+      text: Spread the dip on a serving plate, drizzle on some good olive oil and scatter with chopped parsley.
+  source: s02-cookswithoutborders
+  locator: 'The technique is simple: Poke holes all over whole eggplants, then roast them, either under your broiler or directly on coals on the Weber, turning them once, until they’re completely charred and seem to collapse. … Cut them in half, scoop out the flesh — which will have taken on wonderful smokiness — place in a sieve and mash the flesh over a bowl to get rid of its bitter liquid and achieve a lovely soft texture. … Separately, whisk together tahini and lemon juice till fluffy, then add the mashed eggplant, crushed garlic and salt. … Spread the dip on a serving plate, drizzle on some good olive oil and scatter with chopped parsley, and you have baba ganoush heaven. … (And not puréeing in a food processor, as some recipes recommend — you want to retain some lovely texture and not make it too smooth.)'
