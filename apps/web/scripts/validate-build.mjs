@@ -337,14 +337,17 @@ check(
 // local paths.
 //
 // Astro may emit whitespace inside the anchor: "> Dishes <".
-for (const label of [
-  "Atlas",
-  "Dishes",
-  "Families",
-  "Ingredients",
-  "History",
-  "Recipes",
-]) {
+// THE FIVE SECTIONS.
+//
+// PAGES.md: "All pages share the masthead (Sabi mark + wordmark, Atlas
+// - Dishes - Threads - Ingredients - Recipes, search, 'Add a dish')".
+//
+// There were six. "History" is now "Threads" -- the same `/history`
+// page, under the name the site uses everywhere else -- and "Families"
+// left the top level, because a family is a way IN and not a section.
+// The page is still served at `/families`, and the home page still
+// links to it in "Three ways in".
+for (const label of ["Atlas", "Dishes", "Threads", "Ingredients", "Recipes"]) {
   check(
     `main navigation contains ${label}`,
     countOccurrences(placesHtml, `>s*${label}s*<`) >= 1 ||
@@ -394,18 +397,31 @@ check(
   countOccurrences(placesHtml, 'href="/dishes"') >= 1,
   "missing /dishes in the nav",
 );
+// FAMILIES IS NOT A NAV ITEM ANY MORE.
+//
+// PAGES.md's masthead is five items, and "Families" is not one of
+// them: a family is a way IN (the home page's "By form" card), not a
+// section of the atlas. The page is still served at `/families`, so
+// the check is not that the nav links it -- it is that the nav does
+// NOT, and that the site still links it somewhere a reader can
+// reach.
 check(
-  "nav includes Families → /families",
-  countOccurrences(placesHtml, 'href="/families"') >= 1,
-  "missing /families in the nav",
+  "nav no longer lists Families → /families",
+  countOccurrences(placesHtml, 'href="/families"') === 0,
+  "/families is still in the nav",
 );
 check(
   "nav includes Ingredients → /ingredients",
   countOccurrences(placesHtml, 'href="/ingredients"') >= 1,
   "missing /ingredients in the nav",
 );
+// "THREADS" IS THE NAME; "/history" IS THE PATH.
+//
+// The threads ARE the history, and the section index has always been
+// served at `/history`. The navigation is the only thing that
+// changed -- the label is now the name the site uses everywhere else.
 check(
-  "nav includes History → /history",
+  "nav includes Threads → /history",
   countOccurrences(placesHtml, 'href="/history"') >= 1,
   "missing /history in the nav",
 );
@@ -592,6 +608,31 @@ check(
   threadHtmlsWithContent.length > 0,
   `no thread pages were generated under ${DIST}history/`,
 );
+
+// THE "THREADS" ITEM IS CURRENT ON A THREAD PAGE.
+//
+// This is the positive counterpart of the family page's inverted
+// check: `/history` IS one of the five sections, so the "Threads"
+// nav item lights up on a thread page -- and a reader standing on a
+// thread can see which section they are in.
+//
+// It is asserted over EVERY thread page, not one fixture, because
+// the nav is rendered by the same layout on all of them: if the
+// `aria-current` were computed from the pathname, one thread page
+// would be enough, but if a link carried it by hand it could be
+// wrong on one of them.
+{
+  const threadsWithCurrent = threadHtmlsWithContent.filter(
+    (html) =>
+      /href="\/history"[^>]*aria-current="page"/.test(html ?? "") ||
+      /aria-current="page"[^>]*href="\/history"/.test(html ?? ""),
+  );
+  checkFullBuild(
+    "static aria-current on Threads for /history/:slug",
+    threadsWithCurrent.length === threadHtmlsWithContent.length,
+    `${threadHtmlsWithContent.length - threadsWithCurrent.length} of ${threadHtmlsWithContent.length} thread pages have no aria-current on the Threads link`,
+  );
+}
 check(
   "a thread claim links to its source page",
   threadsWithASourceLink.length > 0,
@@ -1060,20 +1101,41 @@ check(
 // SKIPS them, visibly, and the production build keeps every one at
 // full strength. Using plain check() here made every staging deploy
 // fail from WP-C1 (2db1291) onwards.
+// THE HOME'S SECTIONS ARE SERVER-RENDERED.
+//
+// The old home's classes were `home__dish-card`, `home__thread-card`
+// and `home__chip`. WP-V4 Step 1 rebuilt the page on PAGES.md's five
+// sections, and its classes are `home-*`.
+//
+// The POINT of these checks is unchanged and is still the point: the
+// home must carry real content in the HTML, so a reader with
+// JavaScript off still gets the site. So they now look for the new
+// sections' content rather than the old classes' names.
+//
+//   * "Start with a dish" -- the shared `DishCard`, whose class is
+//     `dp-card`. The home's four cards are server-rendered.
+//   * The thread band -- its dishes are server-rendered, as an
+//     `<ol>`.
+//   * "Three ways in" -- the three cards, and the families one
+//     points at `/families`.
 checkFullBuild(
   "the home server-renders its dish cards",
-  /home__dish-card/.test(homeHtml ?? ""),
+  // The shared DishCard's classes are `dp-card dp-card--standard`, so
+  // the class ATTRIBUTE has two of them and a match on `dp-card`
+  // alone would miss.
+  /class="dp-card dp-card--standard"/.test(homeHtml ?? ""),
   "the home has no server-rendered dish cards",
 );
 checkFullBuild(
   "the home server-renders its thread cards",
-  /home__thread-card/.test(homeHtml ?? ""),
+  /home-thread__dots/.test(homeHtml ?? ""),
   "the home has no server-rendered thread cards",
 );
 checkFullBuild(
-  "the home server-renders its family chips",
-  /home__chip/.test(homeHtml ?? ""),
-  "the home has no server-rendered family chips",
+  "the home server-renders its three ways in",
+  /home-ways__grid/.test(homeHtml ?? "") &&
+    /href="\/families"/.test(homeHtml ?? ""),
+  "the home has no server-rendered ways in, or none points at /families",
 );
 // ONE SITE, so the home offers the authoring CTA and links to the
 // authoring form LOCALLY.
@@ -1139,11 +1201,37 @@ check(
 // a skip is visible rather than silently absent. The PRODUCTION build
 // still runs it, with zero skips -- that is the regression check.
 const dumplingHtml = await read(dumplingFamilyPath);
+
+// FAMILIES LEFT THE TOP LEVEL, SO NOTHING IS CURRENT ON A FAMILY PAGE.
+//
+// The check used to be that the nav's "Food families" link carries
+// `aria-current="page"` on `/family/:slug`. There is no such link
+// any more -- PAGES.md's masthead is five items and "Families" is not
+// one of them.
+//
+// So the contract INVERTS: on a family page NO nav item may claim to
+// be current, because the reader is in a section the navigation does
+// not carry. A nav item that lit up here would be pointing at a
+// section the reader is not in.
+//
+// The positive counterpart is asserted further down, on a THREAD
+// page: the "Threads" item DOES light up there, because `/history`
+// IS a section.
 checkFullBuild(
-  "static aria-current on Food families for /family/:slug",
-  /href="\/families"[^>]*aria-current="page"/.test(dumplingHtml ?? "") ||
-    /aria-current="page"[^>]*href="\/families"/.test(dumplingHtml ?? ""),
-  "Food families missing aria-current on /family/dumpling",
+  "no nav item claims to be current on /family/:slug",
+  // The FOOTER's domain link carries `aria-current="page"` on every
+  // page -- it is the footer's "you are here" marker, and it is not
+  // a nav item. So the check is about the MASTHEAD: no link in the
+  // header may claim to be current.
+  //
+  // The masthead is the `<header class="gst-header">`, so the scope
+  // is that element and NOT the whole document -- a match that ran
+  // to the end of the page would find the footer's marker and
+  // report a failure that is not there.
+  !/<header\b[^>]*>[\s\S]*?aria-current="page"[\s\S]*?<\/header>/.test(
+    dumplingHtml ?? "",
+  ),
+  "a masthead link carries aria-current=page on /family/dumpling",
 );
 {
   // The nav's active link on /dishes is "Explore" — the nav's first

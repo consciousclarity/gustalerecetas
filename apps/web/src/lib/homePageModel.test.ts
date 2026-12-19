@@ -39,13 +39,37 @@ const STRINGS = read("lib/homeStrings.ts");
 const PAGE = read("pages/index.astro");
 const NAV = read("components/Nav.astro");
 
-/** The mock API the build uses. */
-const API = process.env.PUBLIC_API_BASE ?? "http://127.0.0.1:8742";
+/**
+ * THE FIXTURES, READ FROM THE REPOSITORY.
+ *
+ * The tests used to fetch from a running mock API. The CI's web-test
+ * job starts a Postgres and NOTHING else, so `fetch` failed there and
+ * three tests failed on a machine that was fine.
+ *
+ * A test that needs a server to run is a test that only runs on the
+ * author's machine. The mock's data is in the repository as JSON, so
+ * the tests read the SAME data the mock serves -- deterministically,
+ * and everywhere.
+ */
+const FIXTURES = join(HERE, "..", "..", "scripts");
 
-async function api(path: string): Promise<any> {
-  const res = await fetch(`${API}${path}`);
-  return res.json();
+function fixture<T>(name: string): T {
+  return JSON.parse(readFileSync(join(FIXTURES, name), "utf8")) as T;
 }
+
+const DISHES = fixture<{
+  list: Array<Record<string, unknown>>;
+  details: Record<string, Record<string, unknown>>;
+}>("mock-api-data.json");
+
+const DEPTHS = fixture<
+  Record<string, { culture?: Array<Record<string, any>> }>
+>("mock-depth-fixture.json");
+
+const LINEAGES = fixture<{
+  list: { lineages: Array<Record<string, any>> };
+  details: Record<string, Record<string, any>>;
+}>("mock-api-lineages.json");
 
 /* ── The weekly dish's sentence and its badge ─────────────────────────── */
 
@@ -91,18 +115,19 @@ describe("the weekly dish's claim", () => {
     );
   });
 
-  it("the record really carries one row per sentence", async () => {
-    const depth = await api("/api/dishes/nasi-goreng/depth");
-    const rows = depth.culture ?? [];
-    const sentences = rows.map((r: { label: string }) => r.label);
-    assert.equal(
-      new Set(sentences).size,
-      sentences.length,
-      "no two culture rows carry the same sentence",
-    );
-    for (const row of rows) {
-      assert.ok(row.evidence, "every row carries its own badge");
-      assert.ok(row.citation, "every row carries its own citation");
+  it("the record really carries one row per sentence", () => {
+    for (const [slug, depth] of Object.entries(DEPTHS)) {
+      const rows = depth.culture ?? [];
+      const sentences = rows.map((r) => r.label);
+      assert.equal(
+        new Set(sentences).size,
+        sentences.length,
+        `${slug}: no two culture rows carry the same sentence`,
+      );
+      for (const row of rows) {
+        assert.ok(row.evidence, `${slug}: every row carries its own badge`);
+        assert.ok(row.citation, `${slug}: every row carries its own citation`);
+      }
     }
   });
 });
@@ -129,11 +154,11 @@ describe("the cards' native names", () => {
     );
   });
 
-  it("the record's Arabic names are TRANSLATIONS, not endonyms", async () => {
-    const bibimbap = await api("/api/dishes/bibimbap");
-    const korean = (bibimbap.names ?? []).filter(
-      (n: { language?: string }) => n.language === "ko",
-    );
+  it("the record's Arabic names are TRANSLATIONS, not endonyms", () => {
+    const bibimbap = DISHES.details.bibimbap;
+    const korean = (
+      (bibimbap.names ?? []) as Array<{ language?: string }>
+    ).filter((n) => n.language === "ko");
     assert.ok(korean.length > 0, "the record has a Korean name for Bibimbap");
 
     /*
@@ -149,17 +174,16 @@ describe("the cards' native names", () => {
        the site's own rule is what keeps a translation out of the
        card's title slot.
     */
-    const moussaka = await api("/api/dishes/moussaka-greek");
-    const arabic = (moussaka.names ?? []).filter(
-      (n: { language?: string }) => n.language === "ar",
-    );
+    const moussaka = DISHES.details["moussaka-greek"];
+    const moussakaNames = (moussaka.names ?? []) as Array<{
+      language?: string;
+    }>;
+    const arabic = moussakaNames.filter((n) => n.language === "ar");
     assert.ok(
       arabic.length > 0,
       "the record has an Arabic name for Moussaka -- a translation",
     );
-    const greek = (moussaka.names ?? []).filter(
-      (n: { language?: string }) => n.language === "el",
-    );
+    const greek = moussakaNames.filter((n) => n.language === "el");
     assert.equal(
       greek.length,
       0,
@@ -184,16 +208,14 @@ describe("the thread band", () => {
     );
   });
 
-  it("the record's lineage detail really carries the dishes", async () => {
-    const list = await api("/api/lineages");
-    const summaries = list.lineages ?? [];
+  it("the record's lineage detail really carries the dishes", () => {
+    const summaries = LINEAGES.list.lineages ?? [];
     assert.ok(summaries.length > 0, "there are threads");
     const biggest = [...summaries].sort(
-      (a: { dishCount?: number }, b: { dishCount?: number }) =>
-        (b.dishCount ?? 0) - (a.dishCount ?? 0),
+      (a, b) => (b.dishCount ?? 0) - (a.dishCount ?? 0),
     )[0];
-    const detail = await api(`/api/lineages/${biggest.slug}`);
-    const groups = detail.groupedDishes ?? [];
+    const detail = LINEAGES.details[biggest.slug];
+    const groups = detail?.groupedDishes ?? [];
     assert.ok(groups.length > 0, "the detail carries groups");
     const dishes = groups.flatMap(
       (g: { dishes?: unknown[] }) => g.dishes ?? [],
