@@ -134,6 +134,27 @@ function CultureItem({ item }: { item: DepthCultureItem }) {
     >
       <MetaRow item={item} />
       <p className="dp-culture__label">{item.label}</p>
+      {/*
+          THE ATTRIBUTION.
+
+          §4.3: the community account ends "— ‹attributed to›, ‹source›".
+
+          The account is ONE person's telling. A paraphrase of it with
+          no name on it is an unattributed claim, and an unattributed
+          claim is the thing this whole section exists to avoid.
+
+          So the account carries WHO TELLS IT, and the source line
+          below carries where it is recorded. The em dash is the
+          spec's: it sets the attribution off from the account.
+
+          AND IT IS ONLY ON THE COMMUNITY ACCOUNT.
+
+          The other rows are about the dish; they are not somebody's
+          telling of it, and they have no teller to name.
+      */}
+      {isCommunity && item.attributedTo ? (
+        <p className="dp-culture__attribution">— {item.attributedTo}</p>
+      ) : null}
       {item.scopeNote ? (
         <p className="dp-culture__scope">{item.scopeNote}</p>
       ) : null}

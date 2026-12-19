@@ -880,6 +880,29 @@
   line-height: var(--lh-body);
   color: var(--ink);
 }
+/*
+   THE COMMUNITY ACCOUNT'S ATTRIBUTION.
+
+   §4.3: "— ‹attributed to›, ‹source›".
+
+   It is set in the display face, in italic, at the lede size: the
+   attribution belongs to the ACCOUNT -- it is part of the telling,
+   not a footnote on it -- so it is set with the account rather than
+   with the record around it.
+
+   It sits on the INLINE-START side of the block, with the accent
+   rule, because the account is the one row that is a person rather
+   than a fact about a dish.
+*/
+.dp-culture__attribution {
+  margin: var(--space-2) 0 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: var(--fs-lede);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+
 .dp-culture__scope {
   margin: var(--space-2) 0 0;
   font-size: var(--fs-small);
@@ -2532,4 +2555,1226 @@ a.dp-made__ingredient:hover {
   text-transform: uppercase;
   color: var(--sub);
   text-align: center;
+}
+
+/* ==========================================================================
+   WP-V3 STEP 5 -- Variants, Connections, Recipes, "Continue exploring",
+   and the edit line with the sources.
+
+   THE RULES OF THIS BLOCK
+   -----------------------
+
+   1. THE MARKS ARE NEVER COLOUR ALONE. §4.8's three columns are told
+      apart by their MARKS -- a dashed line, an arrow, nothing -- and
+      a reader who cannot see the terracotta must still be able to
+      tell a resemblance from an influence. So every mark carries a
+      shape.
+
+   2. THE INACTIVE POINTS ARE OUTLINED, NOT FADED. (Step 4's rule,
+      kept here because the relationship key uses it too: an opacity
+      change on a small mark fails contrast.)
+
+   3. THE HERB GREEN IS SCOPED TO THE RECIPES SECTION. DESIGN.md §3:
+      "Herb green appears only in the Recipes block." So the override
+      is declared on `.dp-recipes` and on nothing above it.
+
+   4. THE SOURCES' CAP IS A CSS CUT. The full list is in the DOM --
+      the anchors have to resolve, and a chapter's `[3]` has to find
+      its source whether the list is expanded or not.
+   ========================================================================== */
+
+/* ─── The relationship key (§4.8) ─────────────────────────────────────────── */
+
+/*
+   AT THE TOP RIGHT OF THE H2 ROW.
+
+   The key says what the three marks MEAN, and a reader needs it
+   BEFORE they meet the marks -- but it does not need a section of its
+   own, and a key in its own row would push the columns down the page.
+   So it shares the heading's row, at the right.
+*/
+.dp-connections__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/*
+   THE KEY.
+
+   `margin-inline-start: auto` pushes it to the RIGHT of the row.
+
+   `justify-content: space-between` alone is not enough: with ONE
+   flex item there is no space to distribute, and the item sits at the
+   start. So when this component does not own the heading -- and the
+   row holds only the key -- the auto margin is what puts it at the
+   top right of the heading, which is where §4.8 puts it.
+*/
+.dp-connections__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-inline-start: auto;
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.dp-connections__key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+/*
+   THE MARKS.
+
+   Each is a little glyph in the key, drawn the same way as the mark
+   it explains:
+
+     dashed -- a broken line, because a likeness is not a continuous
+               thing;
+     arrow  -- a terracotta line with a head, because an influence
+               has a direction;
+     none   -- nothing, because a family is a classification and
+               there is no relationship to draw.
+*/
+.dp-connections__key-mark {
+  display: inline-block;
+  inline-size: 1.5rem;
+  block-size: 0.75rem;
+  flex: none;
+}
+
+.dp-connections__key-mark--dashed {
+  border-top: 2px dashed var(--sub);
+}
+
+.dp-connections__key-mark--arrow {
+  border-top: 2px solid var(--influence);
+  position: relative;
+}
+
+.dp-connections__key-mark--arrow::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: 0;
+  inline-size: 0;
+  block-size: 0;
+  border-block: 4px solid transparent;
+  border-inline-start: 6px solid var(--influence);
+}
+
+.dp-connections__key-mark--none {
+  border-top: 1px solid var(--line-strong);
+}
+
+/* ─── The three columns (§4.8) ───────────────────────────────────────────── */
+
+/*
+   THREE EQUAL COLUMNS.
+
+   Equal because they are peers: a reader who sees one wide column
+   and two narrow ones reads the wide one as the important one, and
+   none of them is more important than the others -- they are three
+   different claims.
+*/
+.dp-connections__columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+/* Below 900 px they STACK. §4.8: "Three equal columns (stacked < 900 px)". */
+@media (max-width: 899px) {
+  .dp-connections__columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+}
+
+.dp-connections__column-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/*
+   THE FAMILY COLUMN'S HEADING IS IN CAPS.
+
+   §4.8: "Same family (mono caps)". The capitals are what make it
+   read as a LABEL rather than as a third kind of relationship -- the
+   other two columns are titles.
+*/
+.dp-connections__column-heading--caps {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.dp-connections__mark {
+  display: inline-block;
+  inline-size: 1.25rem;
+  block-size: 0.5rem;
+  flex: none;
+}
+
+/*
+   THE DASHED MARK -- a RESEMBLANCE.
+
+   A broken line, because a likeness is not a continuous thing.
+*/
+.dp-connections__mark--dashed {
+  border-top: 2px dashed var(--sub);
+}
+
+/*
+   THE ARROW -- an INFLUENCE.
+
+   Terracotta, and the site's one directional mark: the arrow IS the
+   claim.
+*/
+.dp-connections__mark--arrow {
+  border-top: 2px solid var(--influence);
+  position: relative;
+}
+
+.dp-connections__mark--arrow::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: 0;
+  inline-size: 0;
+  block-size: 0;
+  border-block: 4px solid transparent;
+  border-inline-start: 6px solid var(--influence);
+}
+
+.dp-connections__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dp-connections__entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--line);
+}
+
+.dp-connections__entry:last-child {
+  border-block-end: none;
+  padding-block-end: 0;
+}
+
+.dp-connections__name {
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dp-connections__name:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+.dp-connections__place {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+/*
+   THE REASON.
+
+   It is what the column is FOR -- a resemblance card with no reason
+   is not shown at all, because a bare list of similar names invites
+   the reader to invent the connection themselves.
+*/
+.dp-connections__reason {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+
+.dp-connections__foot {
+  font-size: var(--fs-small);
+}
+
+/*
+   THE EMPTY TEXTS.
+
+   EXACTLY the spec's, and all THREE DIFFERENT -- "No resemblance
+   recorded.", "No recorded influence.", "Not yet classified.".
+
+   One generic "nothing here" for all three columns would flatten
+   exactly the distinction the columns exist to draw.
+*/
+.dp-connections__empty {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE FAMILY'S LINE.
+
+   "‹Family› · classification only" -- and the second half is the
+   point: a family is a CLASSIFICATION and not a descent.
+*/
+.dp-connections__family-line {
+  margin: 0 0 var(--space-3);
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/*
+   THE DIASPORA LINE.
+
+   On its own line below the columns: it says where the dish WENT,
+   which is a different statement from how it relates to another dish.
+*/
+.dp-connections__diaspora {
+  margin: var(--space-5) 0 0;
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--line);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/* ─── Threads (§4.8) ─────────────────────────────────────────────────────── */
+
+/*
+   AN H3 -- A PART of the section, not a section of its own.
+*/
+.dp-threads {
+  margin-block-start: var(--space-7);
+}
+
+.dp-threads__heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dp-threads__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dp-threads__row {
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--line);
+}
+
+.dp-threads__row:last-child {
+  border-block-end: none;
+  padding-block-end: 0;
+}
+
+.dp-threads__name {
+  margin: 0 0 var(--space-1);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.dp-threads__name-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dp-threads__name-link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+.dp-threads__role {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+
+.dp-threads__foot {
+  margin-block-start: var(--space-1);
+  font-size: var(--fs-small);
+}
+
+/*
+   THE MEMBERSHIP NOTE.
+
+   It is there for a RESEMBLANCE role only: a thread the dish BELONGS
+   to does not need telling that membership is not descent, and a
+   warning on every row is a warning nobody reads.
+*/
+.dp-threads__note {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-small);
+  font-style: italic;
+  color: var(--sub);
+}
+
+/* ─── Variants (§4.7) ────────────────────────────────────────────────────── */
+
+/*
+   n = 0 IS A COMPACT LINE.
+
+   The section does not vanish: a reader who cannot see that a dish
+   has no other forms will read the rest of the page as a complete
+   picture of the dish.
+*/
+.dp-variants__empty {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   1-3 FORMS ARE ROWS.
+
+   Three forms do not need three boxes, and the site's own rule is
+   that sections are separated by a hairline rather than by boxes.
+*/
+.dp-variants__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dp-variants__row {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  padding-block: var(--space-4);
+  border-block-end: 1px solid var(--line);
+}
+
+.dp-variants__row:first-child {
+  padding-block-start: 0;
+}
+
+.dp-variants__row:last-child {
+  border-block-end: none;
+}
+
+.dp-variants__row-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+/*
+   4 OR MORE FORMS ARE A CARD GRID.
+
+   §4.7: "≥ 4 card grid (auto-fill minmax(250px,1fr))".
+
+   `auto-fill` and not `auto-fit`: with `auto-fit` an empty track
+   COLLAPSES, so a row of two cards in a four-column grid stretches
+   them across the whole width. `auto-fill` keeps the tracks, and the
+   cards stay the size the spec names.
+*/
+.dp-variants__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--space-5);
+}
+
+.dp-variants__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/*
+   THE THUMBNAIL.
+
+   §4.7: "Phone: row cards (72 px thumbnail)". 72 px is the PHONE's
+   size, so the desktop thumbnail is larger and the phone's is 72.
+*/
+.dp-variants__thumb {
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.dp-variants__image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.dp-variants__thumb img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.dp-variants__thumb--row {
+  inline-size: 72px;
+  flex: none;
+}
+
+/*
+   THE KICKER: PLACE · IDENTITY.
+
+   The two things that tell one form from another.
+*/
+.dp-variants__kicker {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+/*
+   THE NAME.
+
+   §4.7: "Instrument Serif 28 px". The display face at that size is
+   `--fs-display-2`; the name is set in the display face and NOT in
+   the body face, because a form's name is a title.
+*/
+.dp-variants__name {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-display-2);
+  font-weight: 400;
+  line-height: var(--lh-display);
+}
+
+.dp-variants__name-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dp-variants__name-link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+.dp-variants__native {
+  margin-inline-start: var(--space-2);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--sub);
+}
+
+/*
+   WHAT DIFFERS.
+
+   ≤ 20 words, cut with a visible ellipsis.
+*/
+.dp-variants__diff {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+
+.dp-variants__foot {
+  font-size: var(--fs-small);
+}
+
+/*
+   "ALL ‹n› FORMS →".
+
+   The phone's own count -- three cards, then the link.
+*/
+.dp-variants__more {
+  margin: var(--space-4) 0 0;
+}
+
+.dp-variants__more-link {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--accent-dark);
+  /* Underlined: a link that is only a colour is a link nobody can see
+     in black and white. */
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.dp-variants__more-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ─── Recipes (§4.9) ─────────────────────────────────────────────────────── */
+
+/*
+   THE HERB GREEN, SCOPED TO THIS SECTION.
+
+   DESIGN.md §3: "Herb green appears only in the Recipes block." And
+   the token file: `recipesTheme` is "Only inside the Recipes block
+   and recipe pages. Never on the Atlas."
+
+   So the override is declared HERE and on nothing above it. A
+   body-level override would tint the whole Atlas, which is exactly
+   what the token file forbids.
+
+   The values are the ones the token file carries, read as tokens and
+   not as literals: `--accent` and `--accent-dark` are re-declared for
+   this section with the herb values, and everything inside uses them.
+*/
+/*
+   THE HERB GREEN.
+
+   §4.9: "Herb-green theme scoped to this section."
+
+   The theme overrides `--accent` and `--accent-dark` -- and nothing
+   else. Those two tokens are what the section's kicker rule, its
+   title underline and its links are drawn in, so overriding them
+   HERE re-colours the whole section and the body inside it.
+
+   AND IT IS ONLY HERE.
+
+   `tokens.json` says the recipes theme is "Only inside the Recipes
+   block and recipe pages (recipes-island.css). Never on the Atlas."
+   So it is declared on the Recipes section and nowhere else, and it
+   never reaches the page's own background -- the section keeps the
+   cream it inherits.
+
+   The colour values come from `tokens.json`'s `recipesTheme`.
+*/
+.dp-recipes {
+  --accent: #327a2f;
+  --accent-dark: #2a6627;
+}
+
+/*
+   THE RECIPES HEADING.
+
+   IT KEEPS THE INK AND GETS A HERB RULE.
+
+   The heading's underline under every other section is `--ink-rule`,
+   an SVG with the terracotta stroke baked into the image -- no token
+   can recolour it, and a theme that cannot reach the section's most
+   visible mark is not a theme.
+
+   So the Recipes heading gets its own rule, drawn with the theme's
+   own `--accent`, and the heading keeps the ink it has everywhere
+   else: a section is not a different page.
+*/
+.dp-recipes .dp-section__title {
+  background-image: none;
+  padding-block-end: var(--space-3);
+  border-bottom: 2px solid var(--accent);
+}
+
+.dp-recipes__heading {
+  color: var(--ink);
+}
+
+.dp-recipes__empty {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+.dp-recipes__empty-link {
+  color: var(--accent-dark);
+  /* Inside a sentence -- so it is underlined, not only coloured. */
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.dp-recipes__empty-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/*
+   3 CARDS PER ROW AT 1200 PX AND UP.
+
+   A recipe card carries a title, a timing line and a note. Two per
+   row would make each card enormous; four would make the titles
+   wrap.
+*/
+.dp-recipes__cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-5);
+}
+
+.dp-recipes__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.dp-recipes__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-display-2);
+  font-weight: 400;
+  line-height: var(--lh-display);
+}
+
+.dp-recipes__title-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dp-recipes__title-link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+.dp-recipes__timing {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+/*
+   THE LINE ON EVERY RECIPE.
+
+   "not yet cooked by Gustale, needs review" -- until somebody has
+   actually made it. A recipe nobody has cooked is a set of
+   instructions of unknown quality, and the reader has to know which
+   kind they are reading.
+*/
+.dp-recipes__status {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-style: italic;
+  color: var(--accent-dark);
+}
+
+/* ─── Continue exploring (§4.10) ──────────────────────────────────────────── */
+
+/*
+   NOT IN THE RAIL.
+
+   It is not a section OF this page -- it is a set of ways out of it.
+   So no heading id reaches it from the rail, and the rail does not
+   list it.
+*/
+.dp-explore {
+  margin-block-start: var(--space-section);
+}
+
+.dp-explore__heading {
+  margin: 0 0 var(--space-5);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dp-explore__path {
+  margin-block-end: var(--space-6);
+}
+
+.dp-explore__path-heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.dp-explore__cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.dp-explore__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.dp-explore__thumb {
+  overflow: hidden;
+  border-radius: var(--radius);
+  margin-block-end: var(--space-1);
+}
+
+.dp-explore__image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.dp-explore__thumb img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.dp-explore__name {
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dp-explore__name:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+.dp-explore__native,
+.dp-explore__place {
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+.dp-explore__more {
+  margin: var(--space-3) 0 0;
+}
+
+.dp-explore__more-link {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.dp-explore__more-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ─── The edit line and the sources (§4.11) ──────────────────────────────── */
+
+/*
+   THE EDIT LINE.
+
+   §4.11: "Edit line (mono 12 px `--sub`, full width)".
+
+   MONO, `--sub`, and FULL WIDTH -- it is a line of metadata about the
+   entry, and it reads as one because it is set in the mono face at
+   the metadata size.
+*/
+.dp-edit-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-4);
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+.dp-edit-line__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.dp-edit-line__suggest {
+  color: var(--accent-dark);
+  /*
+      UNDERLINED, ALWAYS.
+
+      The suggestion link sits inside the edit line's own block of
+      text, and axe's `link-in-text-block` rule asks for a link to be
+      distinguishable WITHOUT relying on colour. So it carries an
+      underline; the hover state thickens it.
+  */
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.dp-edit-line__suggest:hover {
+  text-decoration-thickness: 2px;
+}
+
+/*
+   BELOW 600 PX THE DATE WRAPS TO ITS OWN LINE.
+
+   §4.11: "Below 600 px the date wraps to its own line."
+
+   A date cut in half is worse than a date on its own line, so the
+   date is pushed onto its own row rather than being allowed to break
+   across two.
+*/
+@media (max-width: 599px) {
+  .dp-edit-line {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dp-edit-line__date {
+    display: block;
+    inline-size: 100%;
+  }
+}
+
+/*
+   THE SOURCES LIST.
+
+   §4.11: "`<ol>`, id="source-‹n›": [n] · title in its script (link to
+   /sources/<id>) · year · tier tag in public words · locators used ·
+   "Supports:" back-links to the claims · host."
+*/
+.dp-sources__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dp-sources__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-4);
+  border-block-end: 1px solid var(--line);
+}
+
+.dp-sources__row:first-child {
+  padding-block-start: 0;
+}
+
+.dp-sources__row:last-child {
+  border-block-end: none;
+}
+
+/*
+   THE `[n]`.
+
+   MONO, and it is the SAME `[n]` the history chapter shows. It is
+   not a link here -- it is the anchor's own address -- and a
+   chapter's `[3]` links HERE.
+*/
+.dp-sources__number {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  color: var(--sub);
+  flex: none;
+}
+
+/*
+   THE TITLE, IN ITS SCRIPT.
+
+   The linked part: the title is what the reader recognises the
+   document by.
+*/
+.dp-sources__title {
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dp-sources__title:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+.dp-sources__year {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE TIER, IN PUBLIC WORDS.
+
+   It comes AFTER the title, not before: the title is the reader's way
+   in, and the tier is what they read it with.
+*/
+.dp-sources__tier {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+/*
+   THE LOCATOR.
+
+   WHERE IN THE DOCUMENT the claim was found. It is the difference
+   between "this book says it" and "this book says it, on page 112".
+*/
+.dp-sources__locator {
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+.dp-sources__supports {
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE HOST.
+
+   The domain, without the `www.` and without the scheme. It is the
+   last thing on the row, and it is small, because it tells the reader
+   where to LOOK.
+*/
+/*
+   THE "SUPPORTS:" BACK-LINKS.
+
+   A link to the chapter that made the claim, so the reader can go
+   from the source to the claim and back. It is UNDERLINED, because a
+   link inside a row of text must be distinguishable without relying
+   on colour -- axe's `link-in-text-block` rule.
+*/
+.dp-sources__supports {
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+.dp-sources__supports-link {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.dp-sources__supports-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.dp-sources__host {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  color: var(--sub);
+  margin-inline-start: auto;
+}
+
+.dp-sources__more {
+  margin: var(--space-4) 0 0;
+}
+
+.dp-sources__more-button {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--accent-dark);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.dp-sources__more-button:hover {
+  text-decoration-thickness: 2px;
+}
+
+/*
+   THE FOOTER.
+
+   It says what the reader is looking at when a claim has no source
+   -- "Unverified" -- and links to the page that explains the system.
+   Without it, an Unverified badge is a word with no meaning.
+*/
+.dp-sources__footer {
+  margin: var(--space-4) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE FOOTER'S LINK.
+
+   IT IS UNDERLINED, NOT ONLY COLOURED.
+
+   axe's `link-in-text-block` rule: a link inside a block of text must
+   be distinguishable WITHOUT relying on colour. A reader who cannot
+   see the terracotta -- or a page printed in black and white -- would
+   otherwise have no way to know that "How Gustale handles evidence" is
+   a link at all.
+
+   So the link carries an underline, always. The hover state changes
+   the colour, not the presence of the underline.
+*/
+.dp-sources__footer-link {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.dp-sources__footer-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ─── The classes the guard asks for ─────────────────────────────────────── */
+
+/*
+   THE SECTION SHELLS' HOOKS.
+
+   The four blocks keep the old `dish-‹section›-block` names so the
+   site's own section spacing and the rail's offsets still find them,
+   and so a reader who has the page open in two tabs sees the same
+   anchors.
+*/
+.dish-connections-block,
+.dish-variants-block,
+.dish-recipes-block,
+.dish-sources-block {
+  min-inline-size: 0;
+}
+
+/*
+   THE CONNECTIONS SECTION'S OWN HOOKS.
+*/
+.dp-connections {
+  min-inline-size: 0;
+}
+
+.dp-connections__heading {
+  margin: 0;
+  font-family: var(--body);
+  font-size: var(--fs-display-3);
+  font-weight: 600;
+  line-height: var(--lh-display);
+  color: var(--ink);
+}
+
+/*
+   THE THREE COLUMNS.
+
+   The modifier names carry the COLUMN, and the column is what the
+   mark is. The marks are on the heading, so the modifier does not
+   change the mark -- it is there so the three columns can be told
+   apart in the DOM and in the stylesheet.
+*/
+.dp-connections__column {
+  min-inline-size: 0;
+}
+
+.dp-connections__column--resembles {
+  /* The likeness column. */
+}
+
+.dp-connections__column--influenced {
+  /* The directional column. */
+}
+
+.dp-connections__column--family {
+  /* The classification column. */
+}
+
+/*
+   THE VARIANTS SECTION.
+*/
+.dp-variants {
+  min-inline-size: 0;
+}
+
+.dp-variants__heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--body);
+  font-size: var(--fs-display-3);
+  font-weight: 600;
+  line-height: var(--lh-display);
+  color: var(--ink);
+}
+
+/*
+   THE CARD THUMBNAIL.
+
+   §4.7 names a 72 px thumbnail for the PHONE's row cards. The card
+   grid's thumbnail is larger -- it is a card, not a row -- so it
+   gets its own size here.
+*/
+.dp-variants__thumb--card {
+  inline-size: 100%;
+}
+
+/*
+   THE EDIT LINE'S PARTS.
+
+   The line is one line of metadata; the parts are separated by a
+   middle dot the line renders itself, and the separator is hidden
+   from a screen reader because the pause is a visual thing.
+*/
+.dp-edit-line__editor,
+.dp-edit-line__count,
+.dp-edit-line__date {
+  white-space: nowrap;
+}
+
+.dp-edit-line__sep {
+  color: var(--sub);
+}
+
+/*
+   THE SOURCES LIST'S ROOT.
+*/
+.dp-sources {
+  min-inline-size: 0;
 }

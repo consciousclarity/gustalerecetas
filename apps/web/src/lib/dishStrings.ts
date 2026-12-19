@@ -254,6 +254,52 @@ export const DISH_HISTORY_STRINGS = {
 } as const;
 
 /**
+ * The strings of WP-V3 Step 5 -- Variants, Connections, Recipes,
+ * "Continue exploring", and the edit line with the sources
+ * (DISH-PAGE.md §4.7 - §4.11).
+ *
+ * THEY ARE INTERFACE STRINGS, NOT DISH FACTS.
+ *
+ * Every line here is about the SECTION -- what it holds, what it
+ * cannot promise -- and not about the dish. The empty lines are the
+ * spec's words, because the spec names them: "No resemblance
+ * recorded." and "No recorded influence." are two DIFFERENT
+ * statements, and one generic "nothing here" for all three columns
+ * would flatten exactly the distinction the columns exist to draw.
+ */
+export const DISH_STEP5_STRINGS = {
+  /** §4.7: the variants section's compact line, when there are none. */
+  variantsEmpty: "No other forms recorded yet.",
+  /** §4.8: the three connections columns' empty texts, EXACTLY. */
+  resemblesEmpty: "No resemblance recorded.",
+  influencedByEmpty: "No recorded influence.",
+  sameFamilyEmpty: "Not yet classified.",
+  /** §4.8: the family's classification line. */
+  familyLine: (family: string) => `${family} \u00b7 classification only`,
+  /** §4.8: the note that a resemblance is not a descent. */
+  membershipNote: "Membership records a shared idea, not descent.",
+  /** §4.9: the recipes section's empty line, compact. */
+  recipesEmpty: "No recipe yet.",
+  /** §4.9: the recipes empty state's link. */
+  browseRecipes: "Browse recipes \u2192",
+  /** §4.9: what every recipe says until it has been cooked by us. */
+  recipeNotCooked: "not yet cooked by Gustale, needs review",
+  /** §4.10: the "Continue exploring" heading. */
+  continueExploring: "Continue exploring",
+  /** §4.10: the four paths, in the spec's order. */
+  pathSameThread: "Same thread",
+  pathSameFamily: "Same family",
+  pathSharedIngredient: "Shares a key ingredient",
+  pathSamePlace: "Eaten in the same place",
+  /** §4.11: the edit line's suggestion link. */
+  suggestCorrection: "Suggest a correction or a source \u2192",
+  /** §4.11: the sources footer's evidence note. */
+  evidenceFooter: "Claims without a qualifying source show as Unverified.",
+  /** §4.11: the sources footer's link to the evidence page. */
+  howEvidence: "How Gustale handles evidence \u2192",
+} as const;
+
+/**
  * The strings of "Where it belongs" (DISH-PAGE.md §4.5).
  *
  * THEY ARE INTERFACE STRINGS, NOT DISH FACTS.

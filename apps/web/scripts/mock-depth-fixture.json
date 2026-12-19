@@ -105,7 +105,8 @@
           "publisher": null,
           "year": 2019
         },
-        "evidence": "documented"
+        "evidence": "documented",
+        "attributedTo": "a family cook in Bandung"
       }
     ],
     "venues": {
@@ -687,7 +688,8 @@
           "publisher": null,
           "year": 2019
         },
-        "evidence": "documented"
+        "evidence": "documented",
+        "attributedTo": "a shopkeeper in Sapporo"
       }
     ],
     "venues": {
