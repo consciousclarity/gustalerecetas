@@ -758,8 +758,11 @@ export function registerDishRoutes(app: FastifyInstance): void {
       // print the place without a second request per dish. The design
       // asks for exactly that: no N+1, and the place shown only when
       // it is Documented or Likely.
-      originEvidenceStatus: (row.origin_evidence_status ??
-        null) as "unevidenced" | "provisional" | "evidenced" | null,
+      originEvidenceStatus: (row.origin_evidence_status ?? null) as
+        | "unevidenced"
+        | "provisional"
+        | "evidenced"
+        | null,
       // The origin's ISO code, so a client can tell the dish's own
       // language from its neighbours' without a second request. The
       // site's own `ownLanguageName` rule is keyed by it.

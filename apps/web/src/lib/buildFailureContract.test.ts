@@ -279,7 +279,10 @@ describe("the static build fails on a broken API", () => {
 
   it("both dish list routes draw the shared body", () => {
     for (const page of [
-      { name: "dishes/index.astro", path: join(PAGES, "dishes", "index.astro") },
+      {
+        name: "dishes/index.astro",
+        path: join(PAGES, "dishes", "index.astro"),
+      },
       {
         name: "dishes/page/[n].astro",
         path: join(PAGES, "dishes", "page", "[n].astro"),

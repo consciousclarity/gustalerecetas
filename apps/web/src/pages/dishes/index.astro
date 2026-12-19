@@ -41,11 +41,9 @@ import Layout from "../../layouts/Layout.astro";
 <Layout
   title="Dishes — Gustale"
   description="Browse every dish in the Gustale atlas, by name, family, course or place."
-  canonical="/dishes"
 >
   <DishesListBody
     page={1}
     search={Astro.url.search}
-    canonical="/dishes"
-  />
+    />
 </Layout>

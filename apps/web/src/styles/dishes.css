@@ -514,6 +514,42 @@
   background: var(--accent-dark);
 }
 
+/*
+ * THE "LOAD MORE" BUTTON, ON A LINE OF ITS OWN WHEN IT IS NARROW.
+ *
+ * The page numbers are a group -- 1, 2, 3, 4, 5 -- and the button is
+ * another thing entirely. On a phone the numbers and the button do
+ * not fit on one line, and the flex wrap put the last number on a
+ * line with the button, which reads as two unrelated groups.
+ *
+ * So the button takes the WHOLE line on a narrow screen, and the
+ * numbers stay together above it.
+ */
+@media (max-width: 599px) {
+  .dishes-pagination__more {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+}
+
+/*
+ * THE PAGE NUMBERS ARE ONE ROW THAT DOES NOT BREAK IN THE MIDDLE.
+ *
+ * A list of numbers that wraps in the middle reads as two lists: on a
+ * phone, "Previous 1 2 3 4" on one line and "5" on the next looks
+ * like a different control rather than the fifth page.
+ *
+ * So the numbers share a row of their own, and the row wraps only
+ * between its items when it genuinely has to.
+ */
+.dishes-pagination__numbers {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
 /* ── The empty state ───────────────────────────────────────────────── */
 
 /*

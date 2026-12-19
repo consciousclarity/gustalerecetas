@@ -475,9 +475,9 @@ describe("GET /api/dishes — the list route", () => {
         url: "/api/dishes?sort=updated_desc&limit=100",
       });
       expect(res.statusCode).toBe(200);
-      const times = (
-        res.json().dishes as Array<{ updatedAt: string }>
-      ).map((d) => Date.parse(d.updatedAt));
+      const times = (res.json().dishes as Array<{ updatedAt: string }>).map(
+        (d) => Date.parse(d.updatedAt),
+      );
       for (let i = 1; i < times.length; i++) {
         expect(times[i - 1]!).toBeGreaterThanOrEqual(times[i]!);
       }
@@ -486,7 +486,10 @@ describe("GET /api/dishes — the list route", () => {
     it("sort=name_asc and the default agree", async () => {
       const [plain, named] = await Promise.all([
         app.inject({ method: "GET", url: "/api/dishes?limit=100" }),
-        app.inject({ method: "GET", url: "/api/dishes?sort=name_asc&limit=100" }),
+        app.inject({
+          method: "GET",
+          url: "/api/dishes?sort=name_asc&limit=100",
+        }),
       ]);
       expect(plain.statusCode).toBe(200);
       expect(named.statusCode).toBe(200);
@@ -584,10 +587,9 @@ describe("GET /api/dishes — the list route", () => {
       });
       expect(res.statusCode).toBe(200);
       for (const dish of res.json().dishes) {
-        expect(
-          dish.originEvidenceStatus,
-          dish.slug,
-        ).toBe(byId.get(dish.id) ?? null);
+        expect(dish.originEvidenceStatus, dish.slug).toBe(
+          byId.get(dish.id) ?? null,
+        );
       }
     });
   });

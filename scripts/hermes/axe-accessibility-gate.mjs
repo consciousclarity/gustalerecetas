@@ -75,6 +75,18 @@ const PATHS = [
   { path: "/sources", slug: "sources" },
   { path: "/dishes/empanada", slug: "dish" },
   /*
+   * WP-V4 STEP 2: THE DISHES LIST.
+   *
+   * The list is the site's front door for the catalogue, and it has
+   * the most controls on any page: a search field, three selects, a
+   * submit button and a row of pagination links. Every one of them
+   * is a target size and a label, so the list is gated -- and so is
+   * a PAGINATED page, because the pagination links are only on the
+   * pages after the first.
+   */
+  { path: "/dishes", slug: "dishes" },
+  { path: "/dishes/page/2/", slug: "dishes-page-2" },
+  /*
    * THE DISHES WITH A JOURNEY.
    *
    * Phase B puts the journey on the dish page: the map cards, the

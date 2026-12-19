@@ -241,16 +241,22 @@ for (const vp of VIEWPORTS) {
               zIndex: barCs.zIndex,
             }
           : null,
-        mastheadHeight: header ? Math.round(header.getBoundingClientRect().height) : null,
+        mastheadHeight: header
+          ? Math.round(header.getBoundingClientRect().height)
+          : null,
         mastheadPosition: headerCs ? headerCs.position : null,
         // The count the filter bar shows.
-        count: document.querySelector(".dishes-filters__count")?.textContent?.trim(),
+        count: document
+          .querySelector(".dishes-filters__count")
+          ?.textContent?.trim(),
         // The pagination's links -- the crawlable `?page=n`.
         pagination: Array.from(
           document.querySelectorAll(".dishes-pagination__link"),
         ).map((a) => a.getAttribute("href")),
         // The empty state, when it is showing.
-        empty: document.querySelector(".dishes-empty__text")?.textContent?.trim() ?? null,
+        empty:
+          document.querySelector(".dishes-empty__text")?.textContent?.trim() ??
+          null,
         // The chips -- the way OUT of each filter.
         chips: Array.from(document.querySelectorAll(".dishes-chip")).map((a) =>
           (a.textContent ?? "").trim().replace(/\s+/g, " "),
@@ -299,8 +305,9 @@ for (const vp of VIEWPORTS) {
       ),
       // A Sabi INSIDE a card would be a Sabi inside a fact.
       inCards: document.querySelectorAll(".dp-card .dp-sabi").length,
-      inCaptions: document.querySelectorAll("figcaption .dp-sabi, .dp-card__caption .dp-sabi")
-        .length,
+      inCaptions: document.querySelectorAll(
+        "figcaption .dp-sabi, .dp-card__caption .dp-sabi",
+      ).length,
     }));
     report.checks.push({
       vp: vp.name,

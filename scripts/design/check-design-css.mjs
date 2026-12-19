@@ -599,7 +599,10 @@ function tsSourceViolations(file, text) {
     if (/\/\/|\/\*|\*/.test(line)) continue;
     if (prop === "fontSize" && !/^var\(--/.test(value))
       out.push(`fontSize not a token: "${value}"`);
-    if ((prop === "fontFamily" || prop === "font") && !/^(?:var\(--|inherit$)/.test(value))
+    if (
+      (prop === "fontFamily" || prop === "font") &&
+      !/^(?:var\(--|inherit$)/.test(value)
+    )
       out.push(`${prop} not a token: "${value}"`);
   }
   return out.map((v) => `${relative(repo, file)}: ${v}`);

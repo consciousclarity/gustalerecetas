@@ -76,21 +76,22 @@ export async function getStaticPaths() {
 
 const { page } = Astro.props as { page: number };
 
-// The canonical URL of this page. Each page canonicalises to ITSELF,
-// because each page is its own document with its own dishes on it --
-// a page-2 canonical pointing at page 1 would tell a crawler that
-// page 2 does not exist.
-const canonical = `/dishes/page/${page}/`;
+/*
+ * THE CANONICAL IS THE LAYOUT'S OWN.
+ *
+ * The layout defaults a page's canonical to its OWN pathname, and that
+ * is right here: each page is its own document with its own dishes on
+ * it, so each canonicalises to itself. A page-2 canonical pointing at
+ * page 1 would tell a crawler that page 2 does not exist.
+ */
 ---
 
 <Layout
   title={`Dishes, page ${page} — Gustale`}
   description="Browse every dish in the Gustale atlas, by name, family, course or place."
-  canonical={canonical}
 >
   <DishesListBody
     page={page}
     search={Astro.url.search}
-    canonical={canonical}
-  />
+    />
 </Layout>

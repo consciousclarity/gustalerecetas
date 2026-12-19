@@ -47,12 +47,12 @@
 
 /* ── The API ─────────────────────────────────────────────────────────── */
 
-import { getCategories, listDishes } from "./api";
 import type {
   CategoryListItem,
   DishListResponse,
   DishSummary,
 } from "../types/dish";
+import { getCategories, listDishes } from "./api";
 
 /** How many cards one page holds. */
 export const DISHES_PAGE_SIZE = 24;
@@ -76,7 +76,9 @@ export const DISHES_SORTS: ReadonlyArray<{
 ];
 
 /** The sorts the API accepts. A value outside this is a 400, not a default. */
-export function isDishesSort(value: string | null | undefined): value is DishesSort {
+export function isDishesSort(
+  value: string | null | undefined,
+): value is DishesSort {
   return value === "name_asc" || value === "updated_desc";
 }
 
@@ -245,9 +247,13 @@ export function pageFromPath(pathname: string): number {
  * with more of the list, and a filter change resets to page 1.
  */
 export function dishesFiltersKey(query: DishesQuery): string {
-  return [query.q, query.family ?? "", query.course ?? "", query.place ?? "", query.sort].join(
-    " ",
-  );
+  return [
+    query.q,
+    query.family ?? "",
+    query.course ?? "",
+    query.place ?? "",
+    query.sort,
+  ].join(" ");
 }
 
 /* ── The card's place ────────────────────────────────────────────────── */
@@ -265,9 +271,7 @@ export function dishesFiltersKey(query: DishesQuery): string {
  * The card is not broken in either case: the meta line simply has the
  * family and not the place, and that is the truth about the record.
  */
-export function placeIsPrintable(
-  status: string | null | undefined,
-): boolean {
+export function placeIsPrintable(status: string | null | undefined): boolean {
   return status === "evidenced" || status === "provisional";
 }
 

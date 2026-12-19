@@ -139,7 +139,11 @@ export default function DishesLiveFilter({ data, initial }: Props) {
           ? "No dishes match"
           : filtered
             ? `${count} ${count === 1 ? "dish" : "dishes"} on this page`
-            : (counter.getAttribute("data-dishes-total") ?? counter.textContent ?? "").trim();
+            : (
+                counter.getAttribute("data-dishes-total") ??
+                counter.textContent ??
+                ""
+              ).trim();
     }
     const lede = document.querySelector<HTMLElement>("[data-dishes-lede]");
     if (lede) {
@@ -148,7 +152,11 @@ export default function DishesLiveFilter({ data, initial }: Props) {
           ? "No dishes match that."
           : filtered
             ? `${count} ${count === 1 ? "dish" : "dishes"} on this page, each with a place, a path and a paper trail.`
-            : (lede.getAttribute("data-dishes-total-lede") ?? lede.textContent ?? "").trim();
+            : (
+                lede.getAttribute("data-dishes-total-lede") ??
+                lede.textContent ??
+                ""
+              ).trim();
     }
   }, [sorted, count]);
 

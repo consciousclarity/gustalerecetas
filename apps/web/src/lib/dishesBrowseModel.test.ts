@@ -112,7 +112,10 @@ describe("the dishes model — the contracts", () => {
   it("offers exactly two sorts, and neither of them is popularity", () => {
     // The design: "sort (A-Z, Recently updated, never popularity)".
     // A popularity sort is not offered, so it cannot be asked for.
-    assert.match(MODEL, /export type DishesSort = "name_asc" \| "updated_desc"/);
+    assert.match(
+      MODEL,
+      /export type DishesSort = "name_asc" \| "updated_desc"/,
+    );
     assert.match(MODEL, /value: "name_asc", label: "A–Z"/);
     assert.match(MODEL, /value: "updated_desc", label: "Recently updated"/);
     // And the word never appears as a value the model can produce.
@@ -162,10 +165,7 @@ describe("the dishes model — the contracts", () => {
 
   it("the API's search matches the dish's own names", () => {
     // The endonym, the exonym and the romanization.
-    assert.match(
-      API,
-      /n\.kind IN \('endonym', 'exonym', 'romanization'\)/,
-    );
+    assert.match(API, /n\.kind IN \('endonym', 'exonym', 'romanization'\)/);
     assert.match(API, /n\.name ILIKE/);
   });
 
@@ -182,7 +182,10 @@ describe("the dishes model — the contracts", () => {
       API.indexOf("const whereFragments"),
       API.indexOf("const whereClause ="),
     );
-    assert.match(fragment, /n\.kind IN \('endonym', 'exonym', 'romanization'\)/);
+    assert.match(
+      fragment,
+      /n\.kind IN \('endonym', 'exonym', 'romanization'\)/,
+    );
     assert.match(fragment, /n\.name ILIKE/);
 
     // And the dead array is still dead: it does not carry the names
@@ -245,7 +248,10 @@ describe("the dishes model — the contracts", () => {
       /return status === "evidenced" \|\| status === "provisional"/,
     );
     assert.match(MODEL, /export function cardPlace/);
-    assert.match(MODEL, /if \(!placeIsPrintable\(dish\.originEvidenceStatus\)\) return null/);
+    assert.match(
+      MODEL,
+      /if \(!placeIsPrintable\(dish\.originEvidenceStatus\)\) return null/,
+    );
   });
 
   it("the course vocabulary is course-group, not course", () => {
@@ -292,17 +298,21 @@ describe("the dishes model — the contracts", () => {
     //
     // So the page's number is in the path, and each page is a file.
     assert.match(MODEL, /export function dishesPagePath/);
-    assert.match(MODEL, /return page <= 1 \? "\/dishes" : `\/dishes\/page\/\$\{page\}\/`/);
+    assert.match(
+      MODEL,
+      /return page <= 1 \? "\/dishes" : `\/dishes\/page\/\$\{page\}\/`/,
+    );
     assert.match(MODEL, /export function pageFromPath/);
 
     // And the route that serves them exists.
     const route = read("pages/dishes/page/[n].astro");
     assert.match(route, /export async function getStaticPaths/);
     assert.match(route, /params: \{ n: String\(i \+ 1\) \}/);
-    // Each page canonicalises to ITSELF: a page-2 canonical pointing
-    // at page 1 would tell a crawler that page 2 does not exist.
-    assert.match(route, /canonical=\{canonical\}/);
-    assert.match(route, /const canonical = `\/dishes\/page\/\$\{page\}\/`/);
+    // Each page canonicalises to ITSELF, because the layout defaults a
+    // page's canonical to its own pathname. A page-2 canonical
+    // pointing at page 1 would tell a crawler that page 2 does not
+    // exist.
+    assert.doesNotMatch(route, /canonical=/);
   });
 
   it("the index route draws the same body, at page one", () => {
@@ -311,7 +321,6 @@ describe("the dishes model — the contracts", () => {
     // page.
     assert.match(PAGE, /import DishesListBody/);
     assert.match(PAGE, /page=\{1\}/);
-    assert.match(PAGE, /canonical="\/dishes"/);
   });
 
   it("the page reads its query out of the URL, and the number from the path", () => {
@@ -394,7 +403,10 @@ describe("the dishes model — the contracts", () => {
     // is the gap WP-V3 Step 1 found for `.tsx`, in the other file
     // type.
     assert.match(GUARD, /function tsSourceViolations/);
-    assert.match(GUARD, /if \(file\.endsWith\("\.ts"\)\) return tsSourceViolations/);
+    assert.match(
+      GUARD,
+      /if \(file\.endsWith\("\.ts"\)\) return tsSourceViolations/,
+    );
   });
 
   it("the sr-only label does not use the -1px margin", () => {

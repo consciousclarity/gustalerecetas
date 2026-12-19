@@ -39,10 +39,7 @@
  * same data the server filtered.
  */
 
-import type {
-  DishListResponse,
-  DishSummary,
-} from "../types/dish";
+import type { DishListResponse, DishSummary } from "../types/dish";
 
 /** What the island is told when it starts. */
 export interface DishesLiveFilterData {

@@ -1,4 +1,22 @@
 ---
+import { getCategories, listDishes } from "../lib/api";
+import { buildAbort } from "../lib/buildFailure";
+import {
+  cardPlace,
+  courseOptions,
+  DISHES_PAGE_SIZE,
+  DISHES_SORTS,
+  type DishesQuery,
+  familyOptions,
+  filterDishes,
+  parseDishesQuery,
+  placeOptions,
+  serializeDishesQuery,
+  sortDishes,
+} from "../lib/dishesBrowseModel";
+import { ownLanguageName } from "../lib/dishFacts";
+import type { DishSummary } from "../types/dish";
+import DishesLiveFilter from "./DishesLiveFilter";
 /*
  * THE DISHES LIST'S BODY.
  *
@@ -44,25 +62,7 @@
  * change the layout at a width, but it never reorders the DOM.
  */
 import DishCard from "./dish/DishCard.astro";
-import DishesLiveFilter from "./DishesLiveFilter";
 import SabiNote from "./dish/SabiNote.astro";
-import { getCategories, listDishes } from "../lib/api";
-import { buildAbort } from "../lib/buildFailure";
-import { ownLanguageName } from "../lib/dishFacts";
-import {
-  cardPlace,
-  courseOptions,
-  DISHES_PAGE_SIZE,
-  DISHES_SORTS,
-  familyOptions,
-  filterDishes,
-  parseDishesQuery,
-  placeOptions,
-  serializeDishesQuery,
-  sortDishes,
-  type DishesQuery,
-} from "../lib/dishesBrowseModel";
-import type { DishSummary } from "../types/dish";
 import "../styles/dishes.css";
 
 interface Props {
@@ -70,11 +70,9 @@ interface Props {
   page: number;
   /** The query string of the request, for the filters. */
   search: string;
-  /** The canonical URL for this page. */
-  canonical: string;
 }
 
-const { page: pageNumber, search, canonical } = Astro.props as Props;
+const { page: pageNumber, search } = Astro.props as Props;
 
 const query: DishesQuery = {
   ...parseDishesQuery(new URLSearchParams(search)),
@@ -198,7 +196,6 @@ const liveData = {
   pageSize: DISHES_PAGE_SIZE,
 };
 
-
 // The island's vocabulary -- the same three lists the filter bar
 // offers, so the island and the server agree on what can be chosen.
 liveData.families = families;
@@ -233,7 +230,12 @@ function hrefWith(change: Partial<DishesQuery>): string {
     course: query.course,
     place: query.place,
     sort: query.sort,
+    // The page's number is NOT taken from `change`: it lives in the
+    // PATH, and a change of filter starts again at page one. So the
+    // spread comes FIRST and the page is pinned after it -- otherwise
+    // the spread could make the page `number | undefined`.
     ...change,
+    page: 1,
   };
   const qs = serializeDishesQuery(next).toString();
   return qs ? `/dishes?${qs}` : "/dishes";
@@ -298,9 +300,24 @@ const countLabel =
     ? "No dishes"
     : `${count.toLocaleString("en-US")} ${count === 1 ? "dish" : "dishes"}`;
 
+/**
+ * THE LEDE -- the count, and WHERE the reader is.
+ *
+ * On the first page the count is the whole catalogue, and the lede
+ * says so with the whole number. On a LATER page the reader is
+ * looking at one slice of the catalogue, so the lede names the slice
+ * as well as the whole -- otherwise "100 dishes" above a page of
+ * twenty-four is a number the reader cannot reconcile with what is
+ * on the screen.
+ *
+ * The count is the catalogue's because that is the number the design
+ * asks for and the number a reader wants: "how much is there".
+ */
 const lede = hasFilters
   ? `${countLabel} match ${describeFilters(query)}.`
-  : `${countLabel}, each with a place, a path and a paper trail.`;
+  : page > 1
+    ? `${countLabel} in the atlas — this is page ${page} of ${pages}.`
+    : `${countLabel}, each with a place, a path and a paper trail.`;
 
 /**
  * THE COURSE FILTERS THAT WOULD FIND NOTHING.
@@ -587,20 +604,33 @@ const selectedCourseIsEmpty = Boolean(query.course) && count === 0;
         </a>
       )}
 
-      {pageNumbers(pages, page).map((n) =>
-        n === "gap" ? (
-          <span class="dishes-pagination__status" aria-hidden="true">…</span>
-        ) : (
-          <a
-            class="dishes-pagination__link"
-            href={pageHref(n)}
-            aria-current={n === page ? "page" : undefined}
-            aria-label={`Page ${n}`}
-          >
-            {n}
-          </a>
-        ),
-      )}
+      {/*
+        THE PAGE NUMBERS, IN A GROUP OF THEIR OWN.
+
+        They are a list, and a list that wraps in the middle reads as
+        two lists: on a phone, "Previous 1 2 3 4" on one line and "5"
+        on the next looks like a different control rather than the
+        fifth page.
+
+        So the numbers are wrapped in their own element, which is one
+        flex row that does not break in the middle.
+      */}
+      <span class="dishes-pagination__numbers">
+        {pageNumbers(pages, page).map((n) =>
+          n === "gap" ? (
+            <span class="dishes-pagination__status" aria-hidden="true">…</span>
+          ) : (
+            <a
+              class="dishes-pagination__link"
+              href={pageHref(n)}
+              aria-current={n === page ? "page" : undefined}
+              aria-label={`Page ${n}`}
+            >
+              {n}
+            </a>
+          ),
+        )}
+      </span>
 
       {page < pages && (
         <a
