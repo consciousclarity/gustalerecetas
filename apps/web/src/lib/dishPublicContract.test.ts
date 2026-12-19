@@ -333,13 +333,13 @@ describe("the Connections block always shows its three columns (D21-11)", () => 
     // The section always renders, so the anchor is always there, so
     // the nav must always offer it -- the same rule the Variants
     // section follows.
-    for (const page of ["[slug].astro"]) {
-      const source = code(join(PAGES, "dishes", page));
-      assert.ok(
-        source.includes("hasConnections={true}"),
-        `${page} hides the Connections nav link when the section is empty`,
-      );
-    }
+    // The flag is passed by the shared BODY -- the one template both
+    // dish routes render -- so the Connections link is always offered.
+    const source = code(join(COMPONENTS, "DishPageBody.astro"));
+    assert.ok(
+      source.includes("hasConnections={true}"),
+      "DishPageBody.astro hides the Connections nav link when the section is empty",
+    );
   });
 });
 

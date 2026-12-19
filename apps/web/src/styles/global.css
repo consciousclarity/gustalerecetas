@@ -179,6 +179,28 @@
   --space-10: 120px;
   --space-section: var(--space-9);
   --space-section-lg: var(--space-10);
+  /*
+     THE SECTION'S PADDING.
+
+     DISH-PAGE.md §7: "sections use `padding-block: 80px` on desktop",
+     and tokens.json declares `--section-pad: 80px` with the note
+     "desktop section padding-block (44px on phones)".
+
+     It was USED by the dish page's desktop rule and DEFINED nowhere,
+     so `padding-block: var(--section-pad)` resolved to nothing and the
+     desktop sections had no padding at all. The phone rule still used
+     `--space-7` (48px), so the page read as a phone page on every
+     screen.
+
+     So it is declared HERE. It lives in global.css because that is
+     where the site's tokens live -- a token declared in a page's
+     stylesheet is a token the token gate cannot see.
+
+     The token carries the DESKTOP value, which is the one §7 names
+     and the one tokens.json records. The phone's smaller padding
+     belongs to the phone's own rule, which is where it was already.
+  */
+  --section-pad: 80px;
   --page-pad-x: 40px;
   --page-pad-x-sm: 20px;
   --measure: 68ch;
@@ -629,6 +651,21 @@ h4 {
   min-width: 0;
 }
 .gst-foot .fl a {
+  /*
+     A TOUCH TARGET IS AT LEAST --target-min (WCAG 2.2 SC 2.5.8).
+
+     The footer's links were 16 px tall -- 14 px of text with a line
+     box. The site already has the token for this (`--target-min`,
+     24px), and the locale links above use it; the footer's links did
+     not, so they were the one row of the footer below the size the
+     rest of the site holds itself to.
+
+     The padding is on the block axis, so the row's rhythm and the
+     footer's own spacing do not change.
+  */
+  display: inline-block;
+  min-height: var(--target-min);
+  line-height: var(--target-min);
   color: var(--sub);
   text-decoration: none;
 }
@@ -4456,82 +4493,6 @@ a.dish-first__ing:hover {
 }
 
 /* ============================================================
-   PAGE-SPECIFIC — "ALSO EXPLORE" (linked-list sidebar)
-   Compact three-row link module shown above the Sources section.
-   Directs the reader to the same-cuisine / same-method / same-region
-   filtered dish list on /dishes.
-   ============================================================ */
-
-.also-explore {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.also-explore .mono-sub {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--sub);
-}
-.also-explore ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 10px;
-}
-.also-explore li a {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 12px;
-  padding: 14px 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--card);
-  text-decoration: none;
-  color: inherit;
-  transition:
-    border-color 0.14s,
-    transform 0.14s;
-}
-.also-explore li a:hover {
-  border-color: var(--accent);
-  transform: translateX(2px);
-}
-.also-explore .ae-meta {
-  grid-column: 1 / 2;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.also-explore .ae-label {
-  grid-column: 1 / 2;
-  font-family: var(--display);
-  font-size: 20px;
-  color: var(--ink);
-}
-.gst.display-sans .also-explore .ae-label {
-  font-weight: 600;
-  letter-spacing: -0.3px;
-}
-.also-explore .ae-go {
-  grid-column: 2 / 3;
-  grid-row: 1 / 3;
-  align-self: center;
-  font-family: var(--mono);
-  font-size: 18px;
-  color: var(--accent);
-}
-.also-explore li[data-tone="region"] .ae-meta {
-  color: var(--sub);
-}
-
-/* ============================================================
    PAGE-SPECIFIC — FOOD FAMILY PAGE (/family/[slug])
    Reuses most .fam-* classes from /families for visual consistency,
    and adds a breadcrumb + a "Continue exploring" related-cards grid
@@ -7373,6 +7334,13 @@ body.nav-panel-open {
 [dir="rtl"] .foot-sep {
   margin-left: 0;
   margin-right: 7px;
+}
+/* The footer's domain links carry the site's target size, like the
+   rest of the footer: they are 15 px of text with no box. */
+.foot-domain {
+  display: inline-block;
+  min-height: var(--target-min);
+  line-height: var(--target-min);
 }
 [dir="rtl"] .gst-foot .foot-sep:first-of-type {
   margin-right: 7px;
