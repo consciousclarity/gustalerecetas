@@ -36,6 +36,25 @@ const API_ORIGIN = process.env.API_ORIGIN ?? "http://127.0.0.1:8742";
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  /*
+     `.mjs` IS JAVASCRIPT, AND A WEB WORKER MUST BE SERVED AS IT.
+
+     MapLibre loads its worker through Vite's `?url` import, which
+     emits an `_astro/maplibre-gl-worker.<hash>.mjs`. Without this
+     entry the file was served as `application/octet-stream`, and the
+     browser REFUSED to run it as a worker:
+
+         Error: Worker failed to load. Check that the worker URL is
+         correct.
+
+     So every MapLibre map in the preview -- the dish page's map, the
+     atlas, the journey maps -- showed its own fallback and never
+     painted a tile. It was the preview server, not the maps.
+
+     The atlas map's canvas appeared because MapLibre creates the
+     canvas before the worker is needed; the tiles never arrived.
+  */
+  ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",

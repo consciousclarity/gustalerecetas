@@ -172,6 +172,44 @@ check(
   punctuation.join("; "),
 );
 
+/*
+   A COMPARISON'S OPERAND IS NOT A CLASS NAME.
+
+   A conditional's class name reads:
+
+       className={status === "ready" ? "a is-ready" : "a"}
+
+   and "ready" is the COMPARISON's operand. The guard read it as a
+   class and said "class 'ready' is not declared in any stylesheet" --
+   a false positive on an ordinary line.
+
+   The false positive is worse than a missed violation: it teaches the
+   next person that the guard cries wolf, and then they stop reading
+   what it says.
+*/
+const comparison = tsxViolations(
+  "DishMapCanvas.tsx",
+  'export const X = () => <div className={status === "ready" ? "dp-map__canvas is-ready" : "dp-map__canvas"} />;\n',
+);
+check(
+  "a comparison operand is not reported as a class",
+  comparison.length === 0,
+  comparison.join("; "),
+);
+
+// And the REAL classes in the same expression are still checked: a
+// comparison being stripped must not blind the guard to the class
+// names around it.
+const comparisonWithUnknown = tsxViolations(
+  "DishMapCanvas.tsx",
+  'export const X = () => <div className={status === "ready" ? "dp-map__canvas is-undeclared" : "dp-map__canvas"} />;\n',
+);
+check(
+  "a comparison does not hide an undeclared class beside it",
+  comparisonWithUnknown.length > 0,
+  comparisonWithUnknown.join("; "),
+);
+
 // ── THE .astro / .css RULES (unchanged behaviour) ───────────────────────
 const astroHex = violations(
   "Section.astro",

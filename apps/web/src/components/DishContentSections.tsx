@@ -276,16 +276,24 @@ export function DishContentSections({
           is the pre-Phase-B presentation and the fallback for a dish
           whose journey the page could not supply.
         */}
-        {journeyAsCards ? null : (
-          <DishHistory
-            dishName={dish.name}
-            beats={visibleJourneyBeats}
-            empty={!hasHistory}
-            withheld={journeyWithheld}
-          >
-            {depth ? <DishDepthHistorySubsections depth={depth} /> : null}
-          </DishHistory>
-        )}
+        {/*
+          THE HISTORY SECTION IS RENDERED BY THE ASTRO PAGE.
+
+          WP-V3 Step 4 moved it out of this component: the section now
+          holds claims in the server HTML, with the journey map beside
+          them, and the map is a HYDRATING ISLAND.
+
+          And an island cannot be a child of a static React tree -- it
+          fails the page's render with "Objects are not valid as a
+          React child". So the page renders the section and the map as
+          SIBLINGS, and this component renders NEITHER.
+
+          So the old claim-row list and the old name-trail and stories
+          subsections are gone from here -- otherwise the page would
+          carry TWO History sections, and the id `history-heading`
+          twice, and the rail's link would land on the first of them.
+        */}
+        {null}
       </section>
 
       {/* ─── Connections ──────────────────────────────────────────────── */}

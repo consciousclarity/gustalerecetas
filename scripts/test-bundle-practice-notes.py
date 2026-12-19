@@ -135,6 +135,9 @@ NOT_PUBLISHED_BUNDLES = frozenset(
         "pad-thai.depth.yaml",
         "peking-duck.depth.yaml",
         "bacalhau-a-bras.depth.yaml",
+        "chole-bhature.depth.yaml",
+        "risotto-alla-milanese.depth.yaml",
+        "bandeja-paisa.depth.yaml",
     }
 )
 

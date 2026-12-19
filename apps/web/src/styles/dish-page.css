@@ -1136,3 +1136,1400 @@ a.dp-made__ingredient:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ============================================================
+   WHERE IT BELONGS (DISH-PAGE.md §4.5)
+
+   The place list, the map, the historic venues, and the dark band
+   that holds "Find it near you".
+   ============================================================ */
+
+/*
+   THE SECTION'S GRID: THE LIST BESIDE THE MAP.
+
+   §4.5: "List (5fr) beside the map (7fr, sticky within the section);
+   below 900 px list first, then map at 4:3."
+
+   THE LIST IS 5fr AND THE MAP IS 7fr -- and the map is the WIDE one.
+   That is the opposite of the anatomy figure, where the plate was 7fr
+   and the legend 5fr, and it is deliberate: a map needs room to be
+   readable, and a list of place names is a narrow column of short
+   lines.
+
+   THE LIST COMES FIRST IN THE DOM, not just in the layout. The reader
+   meets the claims before the picture: the map is an illustration of
+   the list, and the list is the record. So the DOM order and the
+   visual order agree at every width -- there is no `order:` here, and
+   there must never be one.
+*/
+.dp-where {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .dp-where {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-7);
+    align-items: start;
+  }
+
+  /*
+     THE MAP STICKS WITHIN THE SECTION.
+
+     §4.5: "the map (7fr, sticky within the section)". The map is
+     taller than the list beside it, so as the reader walks down the
+     list the map stays -- the picture of the whole area while the
+     reader reads the individual places.
+
+     `top` is the sticky header's height plus a little air, so the
+     map is never hidden UNDER the header. §8: "focus never hidden
+     under the sticky bars".
+  */
+  .dp-where__map-col {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--space-4));
+  }
+}
+
+/* ── The place list ── */
+
+.dp-where__group {
+  margin-bottom: var(--space-6);
+}
+.dp-where__group:last-child {
+  margin-bottom: 0;
+}
+
+/*
+   THE GROUP HEADING.
+
+   Mono caps, in the ink: the group's NAME is a label, not a claim.
+*/
+.dp-where__group-heading {
+  margin: 0 0 var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.dp-where__group-note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE DASHED MARK ON THE RELATED DISHES' GROUP.
+
+   §4.5: '"Places of related dishes" (dashed mark)'.
+
+   The dash is a DRAWN rule on the inline-start side, in `--sub` --
+   not a colour change, because a reader who cannot see the teal must
+   still be able to tell these places are one step removed from the
+   dish's own. COMPONENTS.md's `RelationshipMark` family: "Resembles:
+   dashed `--sub` line".
+*/
+.dp-where__group--dashed {
+  border-inline-start: 2px dashed var(--sub);
+  padding-inline-start: var(--space-4);
+}
+
+.dp-where__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+   THE LIST'S WRAPPER.
+
+   It carries the id the map's "Skip the map" link points at, and it
+   is the block the section's grid lays out -- so it needs a box of
+   its own to be a grid item in.
+*/
+.dp-where__list-wrap {
+  min-width: 0;
+}
+
+/*
+   THE PLACE ENTRY.
+
+   Not boxed: a 1px top rule, then the content. COMPONENTS.md's
+   `ListItem (claims)`: "Not boxed: 1px top rule (`--ink` for culture
+   items, `--line-strong` for venues)". A place entry is a CLAIM
+   about a place, so it gets the rule and no box.
+*/
+.dp-where__entry {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--line-strong);
+}
+.dp-where__entry:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+/*
+   THE ENTRY'S HEAD.
+
+   The name and the kind line sit together, so the kind can be read
+   as belonging to the name above it.
+*/
+.dp-where__entry-head {
+  min-width: 0;
+}
+
+.dp-where__name {
+  margin: 0;
+  /*
+     18 PX, THE WAY THE TOKENS SAY IT.
+
+     §4.5: "name (link, 18 px 600)". The token whose clamp BEGINS at
+     1.125rem -- which is 18 px -- is `--fs-lede`, so that is the one
+     this uses: it grows a little on a wide screen, the way the
+     lede does, and it is a token rather than a raw size.
+  */
+  font-size: var(--fs-lede);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  color: var(--ink);
+}
+.dp-where__link {
+  color: var(--ink);
+  text-decoration-color: var(--line-strong);
+}
+.dp-where__link:hover {
+  text-decoration-color: var(--accent);
+}
+.dp-where__years {
+  font-weight: 400;
+  color: var(--sub);
+}
+
+/*
+   THE RELATIONSHIP KIND, IN TEAL MONO CAPS, WITH THE EVIDENCE LABEL.
+
+   §4.5: "relationship kind in teal mono caps + evidence label".
+
+   THE TEAL IS `--association` (#1f5c5a) -- the same teal the map
+   draws the associated places in, because the kind and the map mark
+   are the same fact: this place is associated with the dish.
+*/
+.dp-where__kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+}
+.dp-where__kind-text {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--association);
+}
+
+/*
+   THE EXPLANATION.
+
+   The reader's one-line answer to "what does this row mean?", so it
+   is the reading size and the reading colour.
+*/
+.dp-where__explanation {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+
+.dp-where__empty {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--sub);
+}
+
+/* ── The map ── */
+
+/*
+   THE FRAME.
+
+   COMPONENTS.md's `MapFrame`: "radius `--radius-lg`, 1px `--line`,
+   'Skip the map' link first, OSM credit bottom-right, `role="region"`
+   + `aria-label`, cooperative gestures, a text fallback."
+*/
+.dp-map__frame {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg);
+}
+.dp-map__frame--empty {
+  padding: var(--space-6);
+  border-style: dashed;
+}
+.dp-map__empty {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE "SKIP THE MAP" LINK, FIRST.
+
+   The reader's way past a picture they do not need. It points at the
+   LIST, because the list is where every place is named.
+*/
+.dp-map__skip {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.dp-map__skip:hover {
+  color: var(--accent);
+}
+
+.dp-map__region {
+  display: block;
+}
+.dp-map__canvas-wrap {
+  position: relative;
+}
+.dp-map__canvas {
+  width: 100%;
+  /*
+     4:3 BELOW 900 PX.
+
+     §4.5: "below 900 px list first, then map at 4:3". The map keeps
+     its proportions on a phone, where a wide map would be a letterbox
+     too short to read.
+  */
+  aspect-ratio: 4 / 3;
+  background: var(--archival-well);
+}
+@media (min-width: 900px) {
+  .dp-map__canvas {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 26rem;
+  }
+}
+.dp-map__canvas.is-ready {
+  background: var(--bg);
+}
+
+.dp-map__note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: var(--space-6);
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--sub);
+  background: var(--archival-well);
+}
+.dp-map__note--warn {
+  color: var(--ink);
+}
+
+/*
+   THE OSM CREDIT, BOTTOM-RIGHT.
+
+   COMPONENTS.md: "OSM credit bottom-right". OpenStreetMap's terms
+   ask for the credit, and the site's own licence covers the rest.
+*/
+.dp-map__credit {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: var(--space-2);
+  inset-inline-end: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: var(--fs-meta);
+  color: var(--sub);
+}
+.dp-map__credit a {
+  color: var(--sub);
+}
+
+/* ── Historic venues ── */
+
+/*
+   THE VENUES.
+
+   COMPONENTS.md's `VenueEntry`: "Name in its script (Instrument
+   Serif `--fs-display-3`), place · years, role in words (mono caps),
+   status line, source."
+
+   The name is in the DISPLAY face at the display size, because a
+   venue is a name a reader will recognise -- a restaurant, a hotel,
+   an institution -- and a name like that wants the display face.
+*/
+.dp-venue {
+  margin-top: var(--space-7);
+}
+.dp-venue__heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-display);
+  color: var(--ink);
+}
+.dp-venue__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dp-venue__entry {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--line-strong);
+}
+.dp-venue__entry:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+.dp-venue__name {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-display);
+  color: var(--ink);
+}
+.dp-venue__gloss {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-venue__meta {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE ROLE, IN WORDS.
+
+   §4.5: "role in words (Credited with the dish · Earliest record
+   found · Long association)".
+
+   Mono caps, like every other kind label on the site. The CODE never
+   reaches the reader.
+*/
+.dp-venue__role {
+  margin: var(--space-2) 0 0;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--association);
+}
+.dp-venue__status {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-venue__source {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-meta);
+  color: var(--sub);
+}
+.dp-venue__citation {
+  color: var(--sub);
+}
+.dp-venue__disputed {
+  margin-inline-end: var(--space-2);
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--evidence-disputed-bg);
+  color: var(--evidence-disputed);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+/*
+   THE COMPETING CLAIMS.
+
+   Two or more venues credited with the dish. The group is the claim
+   -- "the record holds both" -- and there is NO WINNER: nothing here
+   ranks them, picks one, or says which is right.
+*/
+.dp-venue__group {
+  min-width: 0;
+}
+.dp-venue__group--competing {
+  margin-bottom: var(--space-6);
+}
+.dp-venue__group-heading {
+  margin: 0 0 var(--space-1);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.dp-venue__group-note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-venue__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── The dark band: "Find it near you" ── */
+
+/*
+   THE INK GROUND.
+
+   §4.5: "**Find it near you** (last block, on the ink ground,
+   `--bg` text)". COMPONENTS.md's `DarkBand`: "`--ink` ground, `--bg`
+   text, `#cbbfa9`-equivalent muted text via a token (`--sub-on-ink`,
+   planned), radius `--radius-lg`. Used once per page at most (dish:
+   Find it near you; home: the thread band)."
+
+   `--sub-on-ink` IS NOT DECLARED -- it is "planned" in COMPONENTS.md
+   and no such token exists in `tokens.json` or in the stylesheets. So
+   the muted text here uses `--sabi-on-ink` (#e7dcc6), which IS
+   declared and IS the site's own warm-on-dark colour. Adding a new
+   token is a DESIGN change (DESIGN.md §6) and this PR is not one.
+*/
+.dp-band {
+  padding: var(--space-7);
+  border-radius: var(--radius-lg);
+  background: var(--ink);
+  color: var(--bg);
+}
+.dp-band .nearby__lede,
+.dp-band .nearby__label,
+.dp-band .nearby__status,
+.dp-band .nearby__attribution,
+.dp-band .nearby__questions-lede,
+.dp-band .nearby__meta,
+.dp-band .nearby__match {
+  color: var(--sabi-on-ink);
+}
+.dp-band .nearby__header h2,
+.dp-band .nearby__questions-heading {
+  color: var(--bg);
+}
+.dp-band .nearby__input {
+  background: transparent;
+  border-color: var(--sabi-on-ink);
+  color: var(--bg);
+}
+.dp-band .nearby__input::placeholder {
+  color: var(--sabi-on-ink);
+}
+.dp-band .nearby__submit {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--bg);
+}
+.dp-band .nearby__locate {
+  background: transparent;
+  color: var(--bg);
+  border-color: var(--sabi-on-ink);
+}
+.dp-band .nearby__pill {
+  background: transparent;
+  color: var(--sabi-on-ink);
+  border-color: var(--sabi-on-ink);
+}
+.dp-band .nearby__pill[aria-pressed="true"] {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--bg);
+}
+.dp-band .nearby__item {
+  border-top-color: var(--sabi-on-ink);
+}
+
+/* ============================================================
+   HISTORY (DISH-PAGE.md §4.6)
+
+   The chapters, the name trail, the stories, the gap box, and
+   the journey map.
+   ============================================================ */
+
+/*
+   THE SECTION.
+
+   It is a plain flow: the name trail, then the chapters and the map
+   side by side, then the stories, then the gap.
+*/
+.dp-history {
+  min-width: 0;
+}
+
+/*
+   THE TWO LEDE SENTENCES.
+
+   The first is the section's lede; the second is the section's RULE,
+   and it is set apart -- not as a warning, but as the sentence the
+   reader needs before the first chapter.
+*/
+.dp-history__lede {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-lede);
+  line-height: var(--lh-body);
+  color: var(--sub);
+  max-width: var(--measure);
+}
+.dp-history__rule {
+  margin: 0 0 var(--space-6);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  max-width: var(--measure);
+}
+
+/*
+   THE SECTION'S HEADING.
+
+   §3: the H2 is `--fs-display-2`.
+*/
+.dp-history__heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--fs-display-2);
+  line-height: var(--lh-display);
+  color: var(--ink);
+}
+
+/*
+   THE CHAPTERS' SLOT AND THE MAP'S SLOT.
+
+   The page renders the map and the section as SIBLINGS, and this
+   class names the section's own half of that pair.
+*/
+.dp-history__chapters {
+  min-width: 0;
+}
+.dp-history__map-slot {
+  min-width: 0;
+}
+
+/*
+   THE CHAPTER'S BODY.
+
+   The second column of the chapter's grid -- the text beside the
+   circle on the hairline.
+*/
+.dp-chapter__body {
+  min-width: 0;
+}
+
+.dp-history__empty {
+  padding-block: var(--space-4);
+}
+.dp-history__empty-line {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--ink);
+}
+.dp-history__empty-action {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-body);
+}
+
+/* ── The name over time ── */
+
+/*
+   THE FORMS JOINED BY THIN RULES, NEVER ARROWS.
+
+   COMPONENTS.md's `NameTrail`: "Name forms joined by 60 px hairlines,
+   never arrows."
+
+   The rule is a `::before` on each form EXCEPT the first -- so it is
+   a rule BETWEEN two forms, never a line pointing from one to the
+   next. An arrow says "this name became that name", which is a claim
+   the record does not make.
+*/
+.dp-names {
+  margin-bottom: var(--space-7);
+}
+.dp-names__heading {
+  margin: 0 0 var(--space-4);
+  /*
+     AN H3, AS §3 SPECIFIES IT: "H3 Work Sans 600 18 px".
+
+     The font is `--body` (Work Sans), the weight 600, and the size
+     `--fs-lede` -- whose clamp BEGINS at 1.125rem, which is 18 px.
+     It is a lede's size because 18 px IS the lede's smallest step;
+     what makes it an H3 is the FACE and the WEIGHT, not a raw size.
+  */
+  font-family: var(--body);
+  font-size: var(--fs-lede);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  color: var(--ink);
+}
+.dp-names__list {
+  /*
+     A ROW, NOT A STACK.
+
+     COMPONENTS.md's `NameTrail`: "Name forms joined by 60 px
+     hairlines, never arrows."
+
+     THE FORMS SIT BESIDE EACH OTHER, because the rule is BETWEEN
+     two forms -- a rule is what you see when two things are side by
+     side. Stacked, a "rule" would float above each form with
+     nothing to join, and the list would read as three separate
+     entries rather than one trail.
+
+     So the list is a row of three columns, and it WRAPS only when a
+     form is too wide to fit -- and even then it wraps as whole
+     columns, so the rule is always between two forms.
+  */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-6) var(--space-5);
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dp-names__form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+/*
+   THE HAIRLINE: 60 PX, BETWEEN TWO FORMS.
+
+   The rule is a `::before` on each form EXCEPT the first -- so it is
+   never a line pointing from one form to the next, and never a
+   leading rule before the first form. It is 60 px long (the site's
+   `--space-7`), and it sits in the gap between the two forms.
+*/
+.dp-names__form + .dp-names__form::before {
+  content: "";
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-start: calc(var(--space-5) * -1);
+  inline-size: var(--space-5);
+  block-size: 1px;
+  background: var(--line-strong);
+}
+.dp-names__name {
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  font-weight: 400;
+  line-height: var(--lh-display);
+  color: var(--ink);
+}
+.dp-names__language {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.dp-names__period {
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-names__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.dp-names__citation {
+  font-size: var(--fs-meta);
+  color: var(--sub);
+}
+
+/* ── The chapters ── */
+
+/*
+   THE CHAPTER LIST: THE NUMBER ON A VERTICAL HAIRLINE.
+
+   §4.6: "chapter number (terracotta circle) on a vertical hairline".
+
+   The hairline is the `<ol>`'s own `::before`, running continuously
+   down the list -- and the circle sits ON it. So the line is the
+   thread of the history and the circles are the stops on it.
+
+   The line starts at the FIRST circle's centre, so it does not hang
+   above the first chapter, and it stops at the last one.
+*/
+.dp-chapters {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dp-chapters::before {
+  content: "";
+  position: absolute;
+  inset-block: 1.4rem 0;
+  inset-inline-start: 1.4rem;
+  inline-size: 1px;
+  background: var(--line-strong);
+}
+.dp-chapter {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.8rem minmax(0, 1fr);
+  column-gap: var(--space-4);
+  padding-block: var(--space-5);
+}
+.dp-chapter:first-child {
+  padding-top: 0;
+}
+
+/*
+   THE CIRCLE.
+
+   COMPONENTS.md's `ChapterNumber`: "28 px circle, `--influence` fill,
+   `--accent-ink` mono '01'".
+
+   `--influence` is the terracotta (#94391e) and `--accent-ink` is the
+   cream the number is drawn in. And DESIGN.md §3: "Three number
+   systems that never mix: history chapters are terracotta circles,
+   anatomy parts are ink circles with a cream ring, sources are mono
+   `[n]`." So this is the only terracotta circle on the page.
+*/
+.dp-chapter__marker {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+}
+.dp-chapter__number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.8rem;
+  block-size: 2.8rem;
+  border-radius: 999px;
+  background: var(--influence);
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+}
+
+/*
+   THE DATE.
+
+   Mono, and the beat's own `dateLabel` -- as precise as the source
+   allows and no more precise.
+*/
+.dp-chapter__date {
+  margin: 0 0 var(--space-1);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.dp-chapter__title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-display);
+  color: var(--ink);
+}
+
+/*
+   THE META ROW.
+
+   "‹place› · ‹role› · ‹evidence kind›" -- the site's meta-row
+   pattern: mono caps, `--sub`, parts joined with " · ".
+*/
+.dp-chapter__meta {
+  margin: var(--space-1) 0 0;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.dp-chapter__label {
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  max-width: var(--measure);
+}
+
+/*
+   THE "WHAT CHANGED" CHIPS.
+
+   A chip is a MONO CAPS tag in `--sub`, never a filled button: a chip
+   is a label, not an action. They sit UNDER the label, so the label
+   reads first.
+*/
+.dp-chapter__changed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dp-chapter__chip {
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+/*
+   THE QUOTATION OR SCAN.
+
+   It is the record's own words, so it is set in the display face and
+   it is NOT in quotation marks -- the site uses the quote's presence
+   as the mark, and a pair of curly quotes around a title that already
+   reads as a quotation is noise.
+*/
+.dp-chapter__quote {
+  margin: var(--space-4) 0 0;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--line-strong);
+  font-family: var(--display);
+  font-size: var(--fs-lede);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+.dp-chapter__quote img {
+  display: block;
+  max-inline-size: 100%;
+  border-radius: var(--radius);
+}
+
+/*
+   THE EVIDENCE, BESIDE THE CLAIM.
+
+   DESIGN.md §3: "Evidence beside the claim." The label, the `[n]`,
+   the source and the locator all sit in the chapter.
+*/
+.dp-chapter__evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-chapter__source {
+  color: var(--sub);
+}
+.dp-chapter__sourceref {
+  font-family: var(--mono);
+  color: var(--sub);
+}
+
+/*
+   WHAT THIS RECORD DOESN'T ESTABLISH.
+
+   The `<details>` is CLOSED by default -- it is the exception, not
+   the rule. Its summary is the site's own phrase.
+*/
+.dp-chapter__scope {
+  margin: var(--space-3) 0 0;
+}
+.dp-chapter__scope-summary {
+  font-size: var(--fs-small);
+  color: var(--sub);
+  cursor: pointer;
+}
+.dp-chapter__scope-summary:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.dp-chapter__scope-note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sub);
+  max-width: var(--measure);
+}
+
+/*
+   "CONTINUES IN … →"
+
+   The arrow here is RIGHT: it says the record continues, and that is
+   what the movement says. The name trail's rule is different -- that
+   one would assert a descent.
+*/
+.dp-chapter__continues {
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/* ── The stories ── */
+
+.dp-stories {
+  margin-top: var(--space-7);
+}
+.dp-stories__heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--body);
+  font-size: var(--fs-lede);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  color: var(--ink);
+}
+
+/*
+   THE CONFLICT SENTENCE.
+
+   It opens the block, so the reader knows BEFORE the first account
+   that these disagree and that the site prefers none of them.
+*/
+.dp-stories__conflict {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  max-width: var(--measure);
+}
+.dp-stories__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dp-stories__story {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--line-strong);
+}
+.dp-stories__story:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+.dp-stories__claim {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  max-width: var(--measure);
+}
+.dp-stories__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-stories__attribution,
+.dp-stories__citation {
+  color: var(--sub);
+}
+
+/* ── The gap box ── */
+
+/*
+   THE DASHED BOX.
+
+   Every other box on the site is a solid line, because a solid line
+   says "this is the extent of what is here". The dashed one says "this
+   is the extent of what is HERE, and here is where the work stops".
+*/
+.dp-gap {
+  margin-top: var(--space-7);
+  padding: var(--space-6);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+.dp-gap__heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--body);
+  font-size: var(--fs-lede);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  color: var(--ink);
+}
+.dp-gap__text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  max-width: var(--measure);
+}
+.dp-gap__searched {
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-gap__action {
+  margin: var(--space-3) 0 0;
+}
+.dp-gap__link {
+  color: var(--accent);
+}
+
+/* ── The journey: chapters beside the map ── */
+
+/*
+   THE HISTORY LAYOUT: THE MAP AND THE SECTION, SIDE BY SIDE.
+
+   §4.6: "≥ 1200 px and ≥ 2 located chapters → chapters 7fr beside a
+   sticky map 5fr".
+
+   THE MAP IS THE FIRST GRID ITEM AND THE SECTION THE SECOND -- so at
+   every width the map comes first in the reading order, and at 1200 px
+   the map is the STICKY aside in the second column while the chapters
+   fill the first.
+
+   AND THE ORDER IS NEVER CHANGED WITH `order:`. The DOM order is the
+   reading order; CSS may change the LAYOUT at a width, but a rule
+   that reorders the DOM silently would put the picture after the text
+   for a reader who navigates by keyboard.
+*/
+.dp-history__layout {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+@media (min-width: 1200px) {
+  .dp-history__layout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--space-7);
+    align-items: start;
+  }
+
+  /*
+     THE SECTION IS THE SECOND COLUMN, SO THE MAP COMES FIRST IN THE
+     DOM AND STAYS FIRST IN THE READING ORDER.
+
+     THE STICKY IS ON THE MAP'S OWN WRAPPER (`.dp-journey`), not here
+     -- so the rule that sticks the map lives with the map.
+  */
+  .dp-history__layout > :first-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .dp-history__layout > :last-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+/*
+   THE JOURNEY'S GRID.
+
+   §4.6: "≥ 1200 px and ≥ 2 located chapters → chapters 7fr beside a
+   sticky map 5fr".
+
+   AND THE MAP IS 5fr HERE, WHERE §4.5'S DISH MAP IS 7fr. A chapter is
+   a claim with a title, a date, a label and a source -- it needs a
+   column that can hold a paragraph. A map needs to be big enough to
+   read as a picture of a journey.
+
+   THE MAP IS THE FIRST GRID ITEM, so at every width the map comes
+   first in the reading order. At 1200 px it becomes a sticky aside in
+   the second column, and the chapters fill the first.
+
+   BELOW 1200 px: ONE COLUMN, AND THE MAP IS ABOVE THE CHAPTERS.
+   §4.6: "900–1199 px: map above the chapters."
+*/
+/*
+   THE JOURNEY WRAPPER.
+
+   IT IS NOT A GRID.
+
+   The two columns are the PAGE's grid -- `.dp-history__layout`, whose
+   first item is the map and whose second is the section that holds
+   the chapters. So this wrapper holds ONE thing: the map. If it were
+   a grid too, the map would be squeezed into a fraction of the column
+   it was given -- which is exactly what it was, at 138 px of a 380 px
+   column, with the picture unreadable.
+
+   So: one thing in, one thing out.
+*/
+.dp-journey {
+  min-width: 0;
+  margin-bottom: var(--space-7);
+}
+/*
+   THE MAP'S COLUMN.
+
+   It is the only child of `.dp-journey`, so the class is a NAME for
+   the thing rather than a grid position -- the position lives on the
+   page's layout grid.
+*/
+.dp-journey__map-col {
+  min-width: 0;
+}
+
+@media (min-width: 1200px) {
+  /*
+     THE MAP STICKS WITHIN THE SECTION.
+
+     The map is shorter than the chapters beside it, so as the reader
+     walks down the chapters the map stays -- the picture of the whole
+     journey while the reader reads one chapter.
+
+     `top` is the sticky header's height plus a little air, so the map
+     is never hidden UNDER the header. §8: "focus never hidden under
+     the sticky bars".
+  */
+  .dp-journey {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--space-4));
+  }
+}
+
+/*
+   THE PHONE'S SUMMARY AND ITS MAP BUTTON.
+
+   §4.6: the first 3 chapters, then "Chapters 04–‹n›: ‹first place,
+   year› to ‹last place, year› →" and a full-width "Show the journey on
+   a map".
+
+   Both are BELOW 900 px only -- at 900 px and up the reader has the
+   whole list and the map.
+*/
+.dp-journey__summary {
+  margin: var(--space-4) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.dp-journey__showmap {
+  margin: var(--space-3) 0 0;
+}
+.dp-journey__showmap-link {
+  display: block;
+  padding: var(--space-3);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: none;
+}
+.dp-journey__showmap-link:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+@media (min-width: 900px) {
+  .dp-journey__summary,
+  .dp-journey__showmap {
+    display: none;
+  }
+}
+
+/* ── The map's frame ── */
+
+.dp-jmap__frame {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg);
+}
+.dp-jmap__frame--empty {
+  padding: var(--space-6);
+  border-style: dashed;
+}
+.dp-jmap__empty {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE "SKIP THE MAP" LINK, FIRST.
+
+   The reader's way past a picture they do not need, and it points at
+   the CHAPTERS -- because the chapters are the record.
+
+   IT IS AT THE TOP-LEFT, AND THE MAP'S OWN ATTRIBUTION IS SENT TO THE
+   BOTTOM.
+
+   MapLibre puts its attribution control in the BOTTOM-RIGHT by
+   default, and that is where this map's OSM credit already sits -- so
+   the two would have STACKED on top of each other, and on a phone the
+   attribution panel is wide enough to cover the top-left link as
+   well. So the attribution is moved down and the skip link keeps the
+   top-left corner, where a "skip" control belongs.
+*/
+.dp-jmap__skip {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.dp-jmap__skip:hover {
+  color: var(--accent);
+}
+.dp-jmap__skip:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/*
+   THE MAP'S OWN ATTRIBUTION CONTROL, SENT DOWN.
+
+   MapLibre's `attributionControl` draws a panel in the corner. The
+   OSM credit is already in the frame's own corner, so the control is
+   hidden and the site's credit is the one the reader sees -- one
+   credit, not two, and not one covering the other.
+*/
+.dp-jmap__region .maplibregl-ctrl-attrib {
+  display: none;
+}
+
+.dp-jmap__region {
+  display: block;
+}
+.dp-jmap__canvas-wrap {
+  position: relative;
+}
+/*
+   THE MAP'S SIZE.
+
+   BELOW 900 px IT IS A 4:3 PANEL -- a picture the reader can look at
+   and move on from, not a map they pan. And it is TALL ENOUGH to be
+   worth looking at: at 390 px wide a 4:3 panel is 292 px, which the
+   attribution panel used to cover almost entirely.
+
+   ABOVE 900 px IT FILLS THE COLUMN, because there it is a map the
+   reader may well want to pan -- and it is sticky beside the
+   chapters.
+*/
+.dp-jmap__canvas {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--archival-well);
+}
+@media (min-width: 900px) {
+  .dp-jmap__canvas {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 24rem;
+  }
+}
+.dp-jmap__canvas.is-ready {
+  background: var(--bg);
+}
+.dp-jmap__note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: var(--space-6);
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--sub);
+  background: var(--archival-well);
+}
+.dp-jmap__note--warn {
+  color: var(--ink);
+}
+
+/*
+   THE OSM CREDIT, BOTTOM-RIGHT.
+*/
+.dp-jmap__credit {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: var(--space-2);
+  inset-inline-end: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: var(--fs-meta);
+  color: var(--sub);
+}
+.dp-jmap__credit a {
+  color: var(--sub);
+}
+
+/*
+   THE < 900 px STATIC LOCATOR.
+
+   §4.6: "a 96×64 static locator beside each date".
+
+   It is STATIC -- a small position thumbnail, not a live map. A live
+   map on a phone, inside a list of chapters, takes the scroll and
+   costs the reader the whole viewport.
+
+   The locator is drawn as a small framed well with the place's name
+   on it. It is not evidence and it does not pretend to be a map: it
+   says WHERE, in the words the record uses.
+*/
+.dp-locator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 6rem;
+  block-size: 4rem;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--archival-well);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+  text-align: center;
+}
