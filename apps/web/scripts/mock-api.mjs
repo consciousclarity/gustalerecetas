@@ -705,60 +705,92 @@ const RELATIONSHIP_LABELS = {
 };
 const DISH_LIST_PAGE_LIMIT = 100;
 
-function withPaginationFixture(baseList) {
-  if (!Array.isArray(baseList) || baseList.length === 0) return baseList ?? [];
-  const list = baseList.slice();
-  const template = baseList[0];
+/**
+ * THE PAGINATION FIXTURE -- a family that is only on the second page.
+ *
+ * WHY IT IS INSERTED AFTER THE SORT
+ * ----------------------------------
+ *
+ * The fixture proves one thing: that the API's OFFSET PAGING reaches a
+ * family that the first page does not hold. That is a property of the
+ * PAGINATION, not of the order.
+ *
+ * So the fixture has to land at offset 100 whatever the list's order
+ * is -- and the list IS ordered, because the mock sorts by `name_asc`
+ * (the API's default) so that a local screenshot shows the order
+ * production serves rather than the capture's popularity order.
+ *
+ * The first version spliced the fixture into the UNSORTED list at
+ * index 100, and the sort then moved it to its alphabetical place --
+ * "Late Page Family Fixture" sorts under L, so it landed on page ONE.
+ * The build gate caught it:
+ *
+ *     pagination fixture: late family absent from first page
+ *     -- late-page-family unexpectedly on offset=0
+ *
+ * So the fixture is inserted after the sort, at the page boundary,
+ * which is the only place the check reads it from.
+ */
+/**
+ * THE FIXTURE ENTRY -- the dish whose family is only on page two.
+ */
+const PAGINATION_FIXTURE_ENTRY = {
+  id: "mock-late-page-family",
+  slug: "__late-page-family-dish",
+  canonicalName: "Late Page Family Fixture",
+  familySlug: LATE_PAGE_FAMILY_SLUG,
+  familyName: "Late Page Family",
+};
 
-  // THE LATE FAMILY GOES ON THE SECOND PAGE, WHEREVER THE LIST ENDS.
+/**
+ * INSERTS THE FIXTURE AT THE PAGE BOUNDARY.
+ *
+ * The insertion index is DISH_LIST_PAGE_LIMIT -- 100 -- which is the
+ * first entry of the SECOND page. The check reads offset=100, so the
+ * fixture must be in offsets 100..199, and offset 100 is the only
+ * place that is true for every list length.
+ *
+ * It is called AFTER the sort, because the fixture's place in the
+ * list is the point: the check reads page two and finds the family
+ * there, whichever order the list is in.
+ */
+function insertPaginationFixture(sortedList) {
+  if (!Array.isArray(sortedList) || sortedList.length === 0) {
+    return sortedList ?? [];
+  }
+  const list = sortedList.slice();
+  const template = list[0];
+
+  // THE PADDING -- only for a SHORT list.
   //
-  // The first version of this appended the fixture at the END of the
-  // list, and padded the list to 100 first so the fixture landed at
-  // offset 100 — the start of page two.
-  //
-  // That worked when the mock held 121 dishes. It does NOT work now
-  // that the mock holds every published dish (1,474): the fixture
-  // lands at offset 1,474, which is on page fifteen, and the check
-  // that reads page two never sees it. The web build failed with
-  //
-  //     pagination fixture: late family present on second page
-  //     — late-page-family missing at offset=100
-  //
-  // So the fixture is now INSERTED AT THE PAGE BOUNDARY, whatever the
-  // list's length: at the first offset that is a multiple of the page
-  // limit and is not zero. For a 1,474-dish list that is offset 100.
-  //
-  // The pad entries exist only so a SHORT list still fills a page; a
-  // long list needs none.
-  let i = 0;
+  // The check reads offset=100, so the list has to be at least 101
+  // entries long. A short list is padded to a full page first. The
+  // pad entries carry the first dish's family, so they are ordinary
+  // dishes as far as the check is concerned -- and they are added
+  // AFTER the sort, so they do not change the order of the real ones.
+  let pad = 0;
   while (list.length < DISH_LIST_PAGE_LIMIT) {
-    i += 1;
+    pad += 1;
     list.push({
       ...template,
-      id: `mock-pad-${i}`,
-      slug: `__pad-${i}`,
-      canonicalName: `Pagination pad ${i}`,
+      id: `mock-pad-${pad}`,
+      slug: `__pad-${pad}`,
+      canonicalName: `Pagination pad ${pad}`,
       familySlug: template.familySlug,
       familyName: template.familyName,
     });
   }
 
-  // The insertion index is DISH_LIST_PAGE_LIMIT — 100 — which is the
+  // The insertion index is DISH_LIST_PAGE_LIMIT -- 100 -- which is the
   // first entry of the SECOND page. The check reads offset=100, so the
   // fixture must be in offsets 100..199, and offset 100 is the only
   // place that is true for every list length.
   list.splice(DISH_LIST_PAGE_LIMIT, 0, {
     ...template,
-    id: "mock-late-page-family",
-    slug: "__late-page-family-dish",
-    canonicalName: "Late Page Family Fixture",
-    familySlug: LATE_PAGE_FAMILY_SLUG,
-    familyName: "Late Page Family",
+    ...PAGINATION_FIXTURE_ENTRY,
   });
   return list;
 }
-
-const LIST_PAGINATION_FIXTURE = withPaginationFixture(LIST);
 
 // Categories for /family/[slug] getStaticPaths — derived from published list
 // familySlug/familyName, plus the late-page fixture family so the page is
@@ -1120,7 +1152,7 @@ const server = http.createServer((req, res) => {
     const filterSlug = category || family;
     const useFixture =
       (req.headers["x-gustale-fixture"] ?? "") === "pagination";
-    let dishes = useFixture ? LIST_PAGINATION_FIXTURE : LIST;
+    let dishes = LIST;
     // ?status= -- the PUBLIC list serves published dishes and nothing
     // else (apps/api/src/routes/dishes.ts, PUBLIC_LIST_STATUS). The
     // real API's query schema accepts ONLY 'published' there now, so
@@ -1248,6 +1280,15 @@ const server = http.createServer((req, res) => {
           b.canonicalName ?? "",
         );
       });
+    }
+    // THE PAGINATION FIXTURE GOES IN AFTER THE SORT.
+    //
+    // The fixture's whole purpose is to be on the SECOND page, so the
+    // check that reads offset=100 finds it there. Splicing it in
+    // before the sort put it wherever its name sorts -- which is
+    // page one, and the build gate said so.
+    if (useFixture) {
+      dishes = insertPaginationFixture(dishes);
     }
     // Match production zod: limit 1..100 (default 20), offset >= 0.
     const rawLimit = parseInt(url.searchParams.get("limit") ?? "20", 10);
