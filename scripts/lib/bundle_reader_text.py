@@ -59,6 +59,24 @@ READER_FIELDS: dict[str, tuple[str, ...]] = {
     "lineages": ("name", "scope_note", "note"),
     "ingredients": ("name", "note"),
     "ingredient_categories": ("name", "note"),
+    "practice_notes": (
+        "label",
+        "label_local",
+        "what_changes",
+        "how_achieved",
+        "what_is_perceived",
+        "sensory_text",
+        "instruction_text",
+        "question_text",
+        "answer_text",
+        "country",
+        "region",
+        "difference",
+        "study_payload",
+        "scope_caption",
+        "alt_text",
+        "scope_note",
+    ),
 }
 
 #: A research KEY: `s19`, `s01-jkkn-laksa-penang`. A bare `sNN` or an
@@ -71,8 +89,12 @@ _KEY_RE = re.compile(r"\bs\d{2}\b")
 #: file stem. `gus-243`, `GUS-243`.
 _INTERNAL_ID_RE = re.compile(r"\bgus-\d+\b", re.IGNORECASE)
 
-#: A file path or extension. `.sql`, `.py`, `.ts`, `.md`.
-_FILE_RE = re.compile(r"\.\w{2,4}\b")
+#: A file path or extension. `.sql`, `.py`, `.ts`, `.md`, `.txt`, `.yaml`.
+#: Explicit extensions so decimal numbers (`1.51%`, `13.54`) do not trip it.
+_FILE_RE = re.compile(
+    r"\.(?:sql|py|ts|tsx|js|jsx|md|txt|yaml|yml|json|csv|sh|html|css|log)\b",
+    re.IGNORECASE,
+)
 
 #: Meta-commentary about the research apparatus. Each of these names
 #: the RESEARCH, not the dish -- a reader has no "paragraph", no
@@ -138,6 +160,41 @@ def _scan(text: str) -> list[str]:
     return hits
 
 
+#: Narrow, sha256-pinned grandfather allowlist for ALREADY-PUBLISHED
+#: practice_notes rows that predate practice_notes scanning.
+#:
+#: Keyed by (bundle_sha256, note_key, field_path). Any edit to the
+#: bundle changes its sha256 and immediately re-enables the gate.
+#: Remove these entries when poutine.depth.yaml is next updated on live.
+_PUBLISHED_PRACTICE_NOTE_ALLOWLIST: frozenset[tuple[str, str, str]] = frozenset(
+    {
+        (
+            "e4ed17890f3d7f5828d5f9a6ca33c66adf31a9e2ca4573e9d25a6822963455e9",
+            "p-poutine-build-the-bowl",
+            "study_payload.steps[0].text",
+        ),
+        (
+            "e4ed17890f3d7f5828d5f9a6ca33c66adf31a9e2ca4573e9d25a6822963455e9",
+            "p-poutine-build-the-bowl",
+            "study_payload.steps[3].text",
+        ),
+    }
+)
+
+
+def _iter_strings(value: Any, path: str) -> Iterable[tuple[str, str]]:
+    """Yield every (field_path, text) pair in a string or nested structure."""
+    if isinstance(value, str):
+        if value:
+            yield path, value
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield from _iter_strings(v, f"{path}.{k}")
+    elif isinstance(value, (list, tuple)):
+        for i, v in enumerate(value):
+            yield from _iter_strings(v, f"{path}[{i}]")
+
+
 def find_reader_leaks(bundle: Any) -> list[str]:
     """Every reader-facing leak in a parsed bundle.
 
@@ -151,19 +208,29 @@ def find_reader_leaks(bundle: Any) -> list[str]:
         section = getattr(bundle, name, None)
         return section if section else []
 
+    bundle_sha256 = getattr(bundle, "sha256", None)
+
     for section_name, fields in READER_FIELDS.items():
         for row in rows(section_name):
             key = getattr(row, "key", None) or getattr(row, "name", "?")
             for field in fields:
-                value = getattr(row, field, None)
-                if not value or not isinstance(value, str):
+                raw_value = getattr(row, field, None)
+                if not raw_value:
                     continue
-                hits = _scan(value)
-                if hits:
-                    findings.append(
-                        f"{section_name} {key!r} field {field!r}: "
-                        f"{'; '.join(hits)} -- {value[:120]!r}"
-                    )
+                for field_path, value in _iter_strings(raw_value, field):
+                    if (
+                        section_name == "practice_notes"
+                        and bundle_sha256
+                        and (bundle_sha256, key, field_path)
+                        in _PUBLISHED_PRACTICE_NOTE_ALLOWLIST
+                    ):
+                        continue
+                    hits = _scan(value)
+                    if hits:
+                        findings.append(
+                            f"{section_name} {key!r} field {field_path!r}: "
+                            f"{'; '.join(hits)} -- {value[:120]!r}"
+                        )
     return findings
 
 
