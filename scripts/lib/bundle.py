@@ -1753,6 +1753,7 @@ def parse_bundle(raw: bytes, path: str = "<bundle>") -> DepthBundle:
     # refused before the importer plans anything.
     reader_findings = find_reader_leaks(
         SimpleNamespace(
+            sha256=sha256,
             culture_items=culture_items,
             venues=venues,
             lineages=lineages,

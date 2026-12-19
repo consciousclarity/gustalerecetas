@@ -294,6 +294,85 @@ def main() -> int:
             "the derived id DIFFERS between dishes -- two dishes may carry the same key",
         )
 
+    # ── 4. READER-FACING TEXT IS SCANNED FOR RESEARCH FURNITURE ──────────
+    print("")
+    print("  -- reader-facing text is scanned for research furniture")
+
+    refuses(
+        """practice_notes:
+  - key: p-leak-key
+    kind: preparation
+    dimension: vessel
+    sequence: 1
+    label: Clay pot
+    what_changes: According to s01, the clay pot holds heat longer.
+""",
+        "a practice note whose what_changes leaks a research key (s01)",
+    )
+
+    refuses(
+        """practice_notes:
+  - key: p-leak-meta
+    kind: sensory
+    sequence: 1
+    label: Broth aroma
+    sensory_text: Rich and toasted, though the source does not say how long it simmers.
+""",
+        "a practice note whose sensory_text leaks research meta-commentary",
+    )
+
+    refuses(
+        """practice_notes:
+  - key: p-leak-scope
+    kind: at_the_table
+    sequence: 1
+    label: Stir before eating
+    instruction_text: Stir the yolk into the hot rice before eating.
+    scope_note: Noted in gus-250 as a table habit.
+""",
+        "a practice note whose scope_note leaks an internal identifier (gus-250)",
+    )
+
+    refuses(
+        """practice_notes:
+  - key: p-leak-study
+    kind: study
+    sequence: 1
+    label: Salt balance
+    study_kind: before_after_preservation
+    study_payload:
+      before: Unsalted stock.
+      after: Salted stock, as s01 reports.
+""",
+        "a practice note whose study_payload leaks a research key (s01)",
+    )
+
+    accepts(
+        """practice_notes:
+  - key: p-clean-locator
+    kind: preparation
+    dimension: vessel
+    sequence: 1
+    label: Stone bowl
+    what_changes: Acidity reached 1.51% by the fourth week at 4 °C against 4.07% at 15 °C.
+    source: s01
+    locator: s01 paragraph 2, gus-250 capture.txt
+""",
+        "a practice note with decimal numbers and research keys only in locator/source",
+    )
+
+    refuses(
+        """practice_notes:
+  - key: p-leak-file
+    kind: preparation
+    dimension: vessel
+    sequence: 1
+    label: Clay pot
+    what_changes: Details are in capture.txt and 0075.sql.
+""",
+        "a practice note whose what_changes leaks a file extension",
+    )
+
     print("")
     if _failures:
         print(f"THE BUNDLE'S PRACTICE NOTES ARE WRONG -- {len(_failures)} failure(s)")
