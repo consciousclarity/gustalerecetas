@@ -1,0 +1,246 @@
+# ── ayam-pansuh ───────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. It adds practice notes
+# and touches no other section. Every note carries ONE source and the exact
+# passage it comes from, quoted verbatim from the captures in
+# docs/research-pilot-phase5/ayam-pansuh-captures/. Three of the four
+# sources are in English and one in Malay, so that source's locator is
+# quoted in Malay; the prose is English throughout.
+#
+# No source here is Wikipedia or a mirror of it.
+#
+# Comparisons that render: regional_style (the Sarawak method against the
+# Kuala Lumpur one), cooking_technique (the slow cook over wood or ember
+# against the embers for more than eight hours) and vessel (the fresh culm
+# against the sealed tube). The fish and shrimp in bamboo is a single note
+# on its dimension, so it renders as a list rather than a comparison.
+#
+# Where the sources differ. One account cooks the chicken over a wood fire
+# for about half an hour. Another says that cooked on embers for more than
+# eight hours it comes out tastier, more fragrant and more tender, and that
+# its chicken is marinated for nearly two hours. They differ on the bamboo
+# too, one covering its mouth with tapioca leaves and another sealing the
+# tube. The notes report each as told and take no side.
+#
+# The dish is a Dayak one, of the Iban, the Bidayuh and the Orang Ulu, and
+# the notes keep it that way. A study of the practice in a longhouse
+# community in Sarawak reads it as a living heritage and as a knowledge
+# system, and documents the shift from bamboo to iron.
+format_version: 1
+bundle_key: ayam-pansuh.depth
+dish:
+  slug: ayam-pansuh
+  name: Ayam pansuh
+sources:
+- key: s01-malaymail-ayam-pansuh
+  id: 7a978ee8-776f-5c87-956f-60bc4b724d19
+  source_type: web
+  title: ‘Ayam pansuh’ — A Sarawak exotic delicacy loved by many
+  url: https://www.malaymail.com/news/eat/drink/2015/06/28/ayam-pansuh-a-sarawak-exotic-delicacy-loved-by-many-video/923543
+  language: en
+  citation_text: Bernama. ‘Ayam pansuh’ — A Sarawak exotic delicacy loved by many. Malay Mail, 28 June 2015.
+  source_class: S5
+- key: s02-utusan-buluh
+  id: 9ec68c96-a3f3-5e07-adfe-49ec08b30263
+  source_type: web
+  title: Ayam dimasak dalam buluh sebelum dibakar
+  url: https://www.utusan.com.my/nasional/2018/06/ayam-dimasak-dalam-buluh-sebelum-dibakar/
+  language: ms
+  citation_text: Kosmo! Online. Ayam dimasak dalam buluh sebelum dibakar. Utusan Malaysia, 11 Jun 2018.
+  source_class: S5
+- key: s03-malaysia-travel-sarawak
+  id: f7401ea8-35bc-5394-80a4-a8265fd3de94
+  source_type: web
+  title: 'Exploring Sarawak, One Bite at a Time: A Foodie''s Guide'
+  url: https://www.malaysia.travel/explore/exploring-sarawak-one-bite-at-a-time-a-foodie-s-guide
+  language: en
+  citation_text: 'Exploring Sarawak, One Bite at a Time: A Foodie''s Guide. Malaysia Truly Asia.'
+  source_class: S3
+- key: s04-usep-pansuh-heritage
+  id: bd4adba8-748b-57b9-b30b-ab3c02b4ddfc
+  source_type: web
+  title: 'Pansuh: Sustaining the Iban Bamboo-Cooking Tradition through Cultural Ecology and Heritage Preservation'
+  url: https://journal.usep.edu.ph/index.php/Southeastern_Philippines_Journal/article/view/1593
+  language: en
+  citation_text: 'Pansuh: Sustaining the Iban Bamboo-Cooking Tradition through Cultural Ecology and Heritage Preservation. Southeastern Philippines Journal of Philosophy.'
+  source_class: S2
+practice_notes:
+- key: p-the-sarawak-way
+  kind: preparation
+  dimension: regional_style
+  sequence: 1
+  label: The Sarawak way
+  what_changes: 'One account calls the dish a traditional delicacy of the Dayak ethnic group in Sarawak and gives the method plainly: no cooking oil and no water, the chicken marinated for about half an hour with the other ingredients, then placed in the bamboo with its opening covered with tapioca leaves before the bamboo is placed over the wood fire.'
+  source: s01-malaymail-ayam-pansuh
+  locator: Mention _ayam pansuh_ (chicken cooked in bamboo), many people are familiar and have tasted the exotic traditional delicacy of the Dayak ethnic group in Sarawak. … Without using any cooking oil and water, the chicken is marinated for about half an hour with the other ingredients before being placed in the bamboo, with its opening covered with tapioca leaves before the bamboo is placed over the wood fire.
+- key: p-the-kuala-lumpur-way
+  kind: preparation
+  dimension: regional_style
+  sequence: 2
+  label: The Kuala Lumpur way
+  what_changes: 'One account describes a Kuala Lumpur adaptation of the original recipe, made easier on the city''s palate: the chicken is marinated for nearly two hours so that the seasoning is fully absorbed, and the combination of the ingredients, cooked in the bamboo for nearly an hour, gives off a fragrant aroma.'
+  source: s02-utusan-buluh
+  locator: saya olah resipi asal itu dengan melakukan sedikit pembaharuan dari segi penyediaan hidangan bagi memberikan rasa yang lebih mudah dinikmati oleh lidah masyarakat di Kuala Lumpur,” … Setiap hari, ayam akan diperap hampir dua jam bagi memastikan bahan ramuan itu telah diserap dengan sempurna. … Gabungan ramuan tersebut yang dimasak di dalam buluh selama hampir sejam akan melahirkan aroma yang wangi.
+- key: p-over-the-embers
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 1
+  label: Over the embers
+  what_changes: One account says the chicken cooked on embers for more than eight hours comes out tastier, more fragrant and more tender.
+  source: s02-utusan-buluh
+  locator: ayam yang dimasak menggunakan bara api sehingga lebih lapan jam sebenarnya mengeluarkan rasa yang lebih enak, wangi dan lembut.
+- key: p-the-wood-fire-way
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 2
+  label: Not too near the fire
+  what_changes: One account advises keeping the bamboo not too near the fire, cooking it slowly over the burning wood or ember, and letting the chicken cook for about half an hour before serving.
+  source: s01-malaymail-ayam-pansuh
+  locator: Do not put the bamboo too near the fire, and slowly cooking it over the burning wood or ember is the best way. Let the chicken cook for about half an hour before serving it,” he said.
+- key: p-the-fresh-culm
+  kind: preparation
+  dimension: vessel
+  sequence: 1
+  label: The fresh culm
+  what_changes: One account says the dish needs freshly cut bamboo in which to cook it.
+  source: s01-malaymail-ayam-pansuh
+  locator: Kerin said one would need freshly cut bamboo in which to cook the dish
+- key: p-the-sealed-tube
+  kind: preparation
+  dimension: vessel
+  sequence: 2
+  label: The sealed tube
+  what_changes: One account says the marinated chicken goes inside a bamboo tube that is then sealed and cooked over an open fire or in an oven, giving a fragrant, smoky taste.
+  source: s03-malaysia-travel-sarawak
+  locator: The marinated chicken is placed inside a bamboo tube ( _pansuh_), which is then sealed and cooked over an open fire or in an oven, resulting in a fragrant, smoky taste.
+- key: p-the-fish-and-shrimp
+  kind: preparation
+  dimension: related_use
+  sequence: 1
+  label: Fish and shrimp in bamboo
+  what_changes: One account notes that the Dayak community in Sarawak also cook fish and shrimp in bamboo.
+  source: s01-malaymail-ayam-pansuh
+  locator: Besides chicken, the Dayak community in Sarawak also cook fish and shrimp in bamboo.
+- key: s-the-gravy-in-the-bamboo
+  kind: sensory
+  sequence: 1
+  label: The gravy in the bamboo
+  sensory_text: One account says the steam from the chicken cooked inside the bamboo is its gravy, and that the method seals in the flavours and produces astonishingly tender and juicy chicken with aromatic gravy.
+  source: s01-malaymail-ayam-pansuh
+  locator: He said the resulting steam from the chicken cooked in the bamboo would be its gravy. … He said this natural cooking method would seal in the flavours and produce astonishingly tender and juicy chicken with aromatic gravy.
+- key: t-the-first-time-guest
+  kind: at_the_table
+  sequence: 1
+  label: The first-time guest
+  instruction_text: One guest who had stayed at the homestay before said she loved the dish even on her first try.
+  source: s01-malaymail-ayam-pansuh
+  locator: A student from Swinburne University, Melbourne, Australia, Goldie Yang, 26, who had stayed at Kerin’s homestay previously said she loved the dish after trying it even for the first time.
+- key: t-plain-rice-with-it
+  kind: at_the_table
+  sequence: 2
+  label: What to eat it with
+  instruction_text: One diner says the dish has a unique flavour and is best eaten with steaming hot plain rice.
+  source: s01-malaymail-ayam-pansuh
+  locator: '_Ayam pansuh_ fan, Siti Azureen Zukifli, 25, said: “This delicacy has a unique flavour and is best eaten with steaming hot plain rice.”'
+- key: t-the-whole-culm-carried-home
+  kind: at_the_table
+  sequence: 3
+  label: The whole bamboo goes home
+  instruction_text: One customer bought it and carried the bamboo home with the ayam pansuh still inside it, hung from a string.
+  source: s02-utusan-buluh
+  locator: Saya pun pergi mendekati gerai itu dan mendapatkan penerangan lanjut mengenai juadah berkenaan sebelum membelinya untuk berbuka puasa nanti. … katanya sambil membawa pulang buluh mengandungi ayam pansuh yang digantung dengan tali itu.
+- key: q-what-is-it-called
+  kind: question
+  sequence: 1
+  label: What is it called?
+  question_text: What is ayam pansuh called in the Iban and Bidayuh languages?
+  answer_text: One account gives the Iban names ayam pansuh and manok pansuh, and says the Bidayuh call it syok tanok darum bu-uruk, or chicken cooked in bamboo.
+  source: s01-malaymail-ayam-pansuh
+  locator: Locally, the dish is called ‘ _ayam pansuh_’ or ‘ _manok pansuh_’ in the Iban language while the Bidayuh name it ‘ _syok tanok darum bu-uruk_’ or chicken cooked in bamboo.
+- key: q-whose-dish-it-is
+  kind: question
+  sequence: 2
+  label: Whose dish is it?
+  question_text: Whose traditional dish is ayam pansuh?
+  answer_text: One account says the dish is synonymous with the Dayak community in Sarawak, comprising the Iban, Bidayuh and Orang Ulu.
+  source: s01-malaymail-ayam-pansuh
+  locator: This traditional dish is synonymous with the Dayak community in Sarawak comprising the Iban, Bidayuh and Orang Ulu.
+- key: q-what-is-in-the-marinade
+  kind: question
+  sequence: 3
+  label: What goes into the marinade?
+  question_text: What is the chicken marinated with?
+  answer_text: One account says the chicken is marinated with native spices and herbs such as ginger, lemongrass and garlic, and that mushrooms or onions sometimes go in as well.
+  source: s03-malaysia-travel-sarawak
+  locator: chicken marinated with native spices and herbs such as ginger, lemongrass and garlic and occasionally also mushrooms or onions
+- key: q-does-it-need-free-range-chicken
+  kind: question
+  sequence: 4
+  label: Does the chicken have to be free-range?
+  question_text: Does the chicken have to be free-range or kampung chicken?
+  answer_text: One account says free-range or kampung chicken is recommended for a better taste, because the sweetness of the marinated chicken meat cooked in bamboo produces a wonderful aroma and flavour.
+  source: s01-malaymail-ayam-pansuh
+  locator: using free-range or kampung chicken was recommended as the sweetness of the marinated chicken meat cooked in bamboo produced a wonderful aroma and flavour.
+- key: q-how-much-does-it-cost
+  kind: question
+  sequence: 5
+  label: What does it cost?
+  question_text: What did a single bamboo of ayam pansuh cost?
+  answer_text: One account, dated 11 June 2018, puts the price of a single bamboo at fourteen ringgit.
+  source: s02-utusan-buluh
+  locator: '- 11 Jun 2018, 3:00 am … Sebatang ayam pansuh dijual pada harga RM14.'
+- key: ctx-the-longhouse-study
+  kind: present_day
+  context_kind: local_tradition
+  sequence: 1
+  label: The longhouse study
+  difference: One study examines the Iban practice of cooking food in bamboo in a longhouse community in Sarawak, and reads it as a resilient ecological system with implications for food security and environmental management across ASEAN.
+  country: Malaysia
+  region: Sarawak
+  source: s04-usep-pansuh-heritage
+  locator: This study examines _pansuh_, the Iban practice of cooking food in bamboo, as documented in a longhouse community in Sarawak, Malaysia, not simply as cultural heritage, but as a resilient ecological system with broader implications for ASEAN food security and environmental management.
+- key: ctx-the-unesco-reading
+  kind: present_day
+  context_kind: documented_reception
+  sequence: 2
+  label: Read as living heritage
+  difference: One study reads the practice through the UNESCO 2003 Convention as living heritage that resonates with the United Nations Sustainable Development Goals on responsible consumption and community resilience.
+  country: Malaysia
+  region: Sarawak
+  source: s04-usep-pansuh-heritage
+  locator: Read through the UNESCO (2003) Convention, _pansuh_ exemplifies “living heritage” that resonates with the United Nations Sustainable Development Goals on responsible consumption and community resilience.
+- key: ctx-on-restaurant-menus
+  kind: present_day
+  context_kind: documented_reception
+  sequence: 3
+  label: On restaurant menus
+  difference: One account says the dish is commonly served during festival celebrations in Sarawak, but that it has become so commercialised that it is a common item on restaurant menus.
+  country: Malaysia
+  region: Sarawak
+  source: s01-malaymail-ayam-pansuh
+  locator: According to him, the dish is commonly served during festival celebrations in Sarawak, but today it has become so commercialised that it is a common item on restaurant menus.
+- key: ctx-the-kuala-lumpur-bazaar
+  kind: present_day
+  context_kind: adoption
+  sequence: 4
+  label: At the Ramadan bazaar
+  difference: 'One account describes the business Ayam Pansuh Kuala Lumpur: the dish is offered only during Ramadan, at two Ramadan bazar locations in Wangsa Maju, and the main challenge the business faces every day is giving customers who are not familiar with it a detailed account of its origin, its recipe and how it is prepared.'
+  country: Malaysia
+  region: Kuala Lumpur
+  source: s02-utusan-buluh
+  locator: membawakan juadah tersebut hanya dalam bulan Ramadan. … pengasas Ayam Pansuh Kuala Lumpur (KL) … diagih ke dua lokasi bazar Ramadan di Wangsa Maju. … cabaran utama yang perlu dilalui setiap hari ialah melakukan penerangan mengenai ayam pansuh kepada pelanggan. … Masyarakat tempatan tidak begitu mengenali ayam pansuh maka kita perlu memberikan penerangan terperinci kepada mereka termasuk asal usul, resipi serta cara penyediaan juadah ini.
+- key: study-from-bamboo-to-iron
+  kind: study
+  study_kind: before_after_preservation
+  sequence: 1
+  label: From bamboo to iron
+  sensory_text: One study reads the practice as an interconnected cultural-ecological knowledge system rather than a single culinary technique.
+  study_payload:
+    before:
+      label: The bamboo practice
+      text: One study describes the bamboo selection, the fire management and the forest herbs being passed down orally across generations, and the dish as a marker of Iban identity and hospitality, most visibly during Gawai Dayak.
+    after:
+      label: The iron cookware
+      text: The same study documents a shift toward iron cookware where access to bamboo has declined, a change that points to the practice as a living rather than static tradition.
+  source: s04-usep-pansuh-heritage
+  locator: The findings suggest that _pansuh_ is better understood as an interconnected cultural-ecological knowledge system than as a single culinary technique. … Bamboo selection, fire management, and the use of forest herbs are passed down orally across generations … _pansuh_ remains a marker of Iban identity and hospitality, most visibly during Gawai Dayak. … The study also documents a shift toward iron cookware where access to bamboo has declined, a change that points to _pansuh_ as a living rather than static tradition.
