@@ -122,22 +122,39 @@ def sha256_of(path: str) -> str:
 # reason.
 #
 # THE BATCH 10 bundles -- pad-thai, peking-duck and bacalhau-a-bras --
-# are here from this pull request until their applies, for the same
-# reason: they are bound to a live declaration but their rows are not
-# on live yet, so the 0-delta guarantee does not apply to them until
-# the owner's apply writes them.
+# were here from PR #531 until their applies on 2026-12-19, for the
+# batch 2 reason.
 #
-# The twenty-seven bundle files already applied to live stay out of
-# this list and remain protected by the 0-delta guarantee. These three
-# entries leave the list the day their applies land.
+# THE BATCH 11 bundles -- chole-bhature, risotto-alla-milanese and
+# bandeja-paisa -- were here from PR #533 until their applies on
+# 2026-12-19, for the same reason.
+#
+# THE BATCH 12 bundles -- aloo-gobi, american-fried-rice and
+# arroz-con-pollo -- were here from PR #540 until their applies on
+# 2026-12-19, for the same reason.
+#
+# THE LIST IS NOT EMPTY WHILE A BATCH IS IN FLIGHT. Thirty-six bundle
+# files have been applied to live -- thirty-six bundle files, forty
+# ledger rows -- and the 0-delta guarantee -- "a published bundle gained
+# no rows after its review" -- applies to EVERY declared bundle in the
+# repository, with no exception list.
+#
+# A bundle that is BOUND but not yet applied is a different case, and it
+# belongs here: the guarantee cannot apply to a bundle that has not been
+# applied, because the guarantee is about what happened AFTER an apply.
+# That is exactly what a bundle pull request does -- it binds the
+# reviewed bytes before the apply -- so a bundle in flight is named here
+# until its apply, and it leaves the day it is applied.
+#
+# The list is kept small on purpose. Naming a bundle here exempts it from
+# the guarantee, so every entry is a bundle that is genuinely waiting for
+# its first apply, and nothing else.
 NOT_PUBLISHED_BUNDLES = frozenset(
     {
-        "pad-thai.depth.yaml",
-        "peking-duck.depth.yaml",
-        "bacalhau-a-bras.depth.yaml",
-        "chole-bhature.depth.yaml",
-        "risotto-alla-milanese.depth.yaml",
-        "bandeja-paisa.depth.yaml",
+        # ── Batch 13: bound before its apply, published after it ────────
+        "ayam-pansuh.depth.yaml",
+        "baba-ganoush.depth.yaml",
+        "babi-guling.depth.yaml",
     }
 )
 

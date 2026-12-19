@@ -1,0 +1,477 @@
+/*
+ * THE MASTHEAD'S STYLESHEET — WP-V4 Step 1.
+ *
+ * `Nav.astro` is mounted by `layouts/Layout.astro`, so every page on
+ * the site gets the masthead. Its CSS used to live in an inline
+ * `<style>` block inside `Nav.astro` -- 200-odd lines of it, with
+ * raw hex, raw px font-sizes and `rgba()` in it.
+ *
+ * TWO REASONS IT MOVED HERE.
+ *
+ *   1. THE GUARD COULD NOT SEE IT. `scripts/design/check-design-css.mjs`
+ *      checks the design lane's files for raw values. An inline
+ *      `<style>` block in a component IS readable to it (`cssOf()`
+ *      reads `<style>` blocks), but `Nav.astro` was not in the
+ *      guard's list, so thirteen raw values sat in the masthead with
+ *      nothing checking them.
+ *
+ *   2. A STYLESHEET THAT EVERY PAGE SHARES belongs in `styles/`, not
+ *      in a component's markup. The home page's stylesheet is here
+ *      for the same reason.
+ *
+ * WHAT CHANGED FOR WP-V4 STEP 1
+ * -----------------------------
+ *
+ *   * The SABI MARK beside the wordmark. SABI.md §4: "The logo
+ *     carries a small Sabi mark (36 px desktop, 30 px phone) beside
+ *     the wordmark."
+ *
+ *   * The phone's menu is a FULL-SCREEN SHEET, with search, QUICK
+ *     RESULTS and the nav. PAGES.md: "the menu is a full-screen sheet
+ *     with search, quick results and the nav".
+ *
+ *   * The nav is FIVE items, read from `lib/sections.ts` (Atlas,
+ *     Dishes, Threads, Ingredients, Recipes).
+ *
+ * EVERY VALUE IS A TOKEN: no raw hex, no raw px font-size, no raw
+ * font-family, no `rgba()`.
+ */
+
+/* ── The header bar ───────────────────────────────────────────────────── */
+
+.gst-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 40;
+}
+
+/* ── The brand: the Sabi mark and the wordmark ────────────────────────── */
+
+/*
+   THE MARK BESIDE THE WORDMARK.
+
+   It is an SVG, so it is one request for the whole site and it
+   scales. It is `aria-hidden`, because the wordmark beside it already
+   says "Gustale" and a second announcement of the same thing is
+   noise.
+
+   The mark's own viewBox is 120x80 -- a wide bird in flight -- so it
+   is given a box that matches its proportions rather than being
+   squashed into a square.
+*/
+.gst-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  text-decoration: none;
+  color: inherit;
+}
+.gst-brand__mark {
+  flex: none;
+  display: block;
+  width: 2.25rem;
+  height: 1.5rem;
+}
+.gst-wordmark {
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  letter-spacing: normal;
+}
+
+/* ── The nav links ────────────────────────────────────────────────────── */
+
+.gst-navlinks {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.gst-navlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--fs-small);
+  opacity: 0.72;
+  transition:
+    opacity 0.14s,
+    color 0.14s,
+    background 0.14s;
+  white-space: nowrap;
+}
+.gst-navlink:hover,
+.gst-navlink--on,
+.gst-navlink[aria-current="page"] {
+  opacity: 1;
+  color: var(--accent);
+}
+
+/* ── The search slot ──────────────────────────────────────────────────── */
+
+.gst-header-search {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 17.5rem;
+}
+
+/*
+   THE COMPACT SEARCH'S INPUT.
+
+   The search island draws a BORDERED PILL (`.gs-form`, 36 px tall)
+   with a borderless input inside it, so the input's own box was only
+   15 px tall -- under the chrome's `--target-min`, even though the
+   reader aims at a 36 px pill.
+
+   Giving the input the minimum makes its OWN box the target, which
+   is what a screen reader's hit box is measured against. The pill
+   does not grow: the form is a fixed 36 px and the input fills it.
+*/
+.gst-header-search .gs-input {
+  min-height: var(--target-min);
+}
+
+/* ── The right-hand block ─────────────────────────────────────────────── */
+
+/*
+   THE "SIGN IN" LINK.
+
+   `.btn-outline` is a shared rule (it lives in `recipes-island.css`
+   and eight components use it), and at 16 px tall it is under the
+   chrome's own `--target-min`. Changing the SHARED rule would move
+   every button on the site, which is not this step's business.
+
+   So the masthead raises it for ITS OWN copy: the sign-in link is
+   chrome the masthead owns, and a reader on a phone has to be able
+   to hit it.
+*/
+.gst-navr .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding-block: var(--space-1);
+}
+
+.nav-mobile-search,
+.nav-mobile-toggle,
+.nav-mobile-close {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ink);
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: var(--radius);
+  flex-shrink: 0;
+}
+
+/* ── 2. The phone's full-screen sheet ─────────────────────────────────── */
+
+/*
+   THE SHEET IS THE WHOLE SCREEN.
+
+   The panel used to be a drawer that started below the header bar
+   (`top: 68px`, `max-height: min(calc(100dvh - 68px), 720px)`).
+   PAGES.md: "the menu is a full-screen sheet with search, quick
+   results and the nav".
+
+   So it covers the viewport, its own scroll is its own, and its
+   toolbar STICKS to the top so the close button is always
+   reachable -- the sheet scrolls, and the close button must not
+   scroll away with it.
+*/
+.nav-mobile-panel {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  z-index: 50;
+}
+.nav-mobile-backdrop {
+  display: none;
+}
+.nav-mobile-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-block: var(--space-3) var(--space-6);
+  min-height: 100%;
+}
+.nav-mobile-toolbar {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-end: var(--space-3);
+  background: var(--bg);
+  border-block-end: 1px solid var(--line);
+  z-index: 1;
+}
+.nav-mobile-property {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.nav-mobile-property strong {
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+}
+.nav-mobile-section {
+  margin: var(--space-3) var(--space-3) var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+/* ── The quick results ────────────────────────────────────────────────── */
+
+/*
+   QUICK RESULTS.
+
+   PAGES.md: the sheet has "search, quick results and the nav". The
+   quick results are the site's own suggestions -- a short list a
+   reader can jump to without typing anything.
+
+   They are a LIST in a LABELLED GROUP, so a screen reader can say
+   how many there are and where the group starts.
+*/
+.nav-mobile-quick {
+  margin-block-start: var(--space-4);
+}
+.nav-mobile-quick__label {
+  margin: 0 0 var(--space-2);
+  padding-inline: var(--space-3);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.nav-mobile-quick__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+}
+.nav-mobile-quick__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--fs-body);
+}
+.nav-mobile-quick__link:hover {
+  background: var(--card);
+}
+.nav-mobile-quick__kind {
+  margin-inline-start: auto;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+/* ── The sheet's nav links ────────────────────────────────────────────── */
+
+.nav-mobile-search-slot {
+  padding-inline: var(--space-3);
+}
+.nav-mobile-nav-slot {
+  display: flex;
+  flex-direction: column;
+}
+.nav-mobile-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 2.75rem;
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  font-size: var(--fs-body);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.nav-mobile-link:hover,
+.nav-mobile-link--on,
+.nav-mobile-link[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.nav-mobile-link__label {
+  font-weight: 600;
+}
+.nav-mobile-link__desc {
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+.nav-mobile-link--accent {
+  align-items: center;
+  margin-block-start: var(--space-2);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 500;
+  text-align: center;
+}
+.nav-mobile-link--accent:hover {
+  background: var(--accent-dark);
+  color: var(--accent-ink);
+}
+.nav-mobile-divider {
+  height: 1px;
+  background: var(--line);
+  margin-block: var(--space-3);
+}
+.nav-mobile-auth {
+  padding-block: var(--space-1) var(--space-2);
+}
+
+/* ── The mode visibility ──────────────────────────────────────────────── */
+
+/*
+   THE SHEET HAS SEARCH, QUICK RESULTS AND THE NAV.
+
+   PAGES.md: "the menu is a full-screen sheet with search, quick
+   results and the nav". All three, together.
+
+   The sheet used to be a two-mode drawer -- SEARCH or MENU, never
+   both -- and the menu button opened the MENU, which HID the search.
+   So the sheet a reader opened by tapping the menu button had no
+   search in it, which is not what the spec asks for.
+
+   Now there is ONE mode: the sheet, with the search at the top, the
+   quick results under it, and the nav below that. The separate
+   search button still opens the sheet with the search FOCUSED, so
+   both ways in work -- but the sheet itself always has the search.
+*/
+.nav-mobile-panel[data-mode="search"] [data-panel-section="menu"] {
+  display: none;
+}
+
+/* ── The breakpoint ───────────────────────────────────────────────────── */
+
+/*
+   THE BREAKPOINT MOVES FROM 960 PX TO 1200 PX.
+
+   The five primary links need room of their own, plus the brand, the
+   search field and the right-hand auth block. Below 1200 px there is
+   not enough room for all of that, so the primary nav and the header
+   search collapse into the phone sheet.
+*/
+@media (max-width: 1200px) {
+  .gst-navlinks {
+    display: none;
+  }
+  .gst-navr > .gst-nav-add-dish,
+  .gst-header-search {
+    display: none;
+  }
+  .nav-mobile-toggle,
+  .nav-mobile-search,
+  .nav-mobile-close {
+    display: inline-flex;
+  }
+  .gst-nav-in {
+    gap: var(--space-2);
+  }
+  .gst-brand {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .gst-navr {
+    gap: var(--space-1);
+    flex-shrink: 0;
+  }
+}
+
+/*
+   A PHONE.
+
+   The mark shrinks to 30 px, as SABI.md §4 says, and the sheet's
+   controls keep their 44 px touch targets.
+*/
+@media (max-width: 640px) {
+  .gst-brand__mark {
+    width: 1.875rem;
+    height: 1.25rem;
+  }
+}
+
+/* ── Reduced motion ───────────────────────────────────────────────────── */
+
+/*
+   REDUCED MOTION.
+
+   The transitions are turned off, not sped up: a reader who has asked
+   for less motion gets none.
+
+   There is no `!important` here. The rules it would override are
+   the ones with a `:hover` or `[aria-current]` in them, and those
+   set their own transition, so the base rule would not silence
+   them -- which is exactly why `!important` was there. The
+   specificity is fixed instead: this rule names the same selectors
+   as the transitions it turns off, and it comes after them.
+*/
+@media (prefers-reduced-motion: reduce) {
+  .gst-navlink,
+  .gst-navlink:hover,
+  .gst-navlink--on,
+  .nav-mobile-link,
+  .nav-mobile-link:hover,
+  .nav-mobile-link--on,
+  .nav-mobile-panel {
+    transition: none;
+  }
+}
+
+/* ── The focus ring ───────────────────────────────────────────────────── */
+
+/*
+   THE SITE'S RING.
+
+   Every focusable thing in the masthead uses the site's own
+   `--focus-ring`, so a keyboard reader sees the same ring here as on
+   the dish page.
+
+   It is at the END of the file, because a `:focus-visible` rule has
+   a higher specificity than the plain rule it belongs to: a focus
+   ring that sat above its base rule would read as though the base
+   rule won.
+*/
+.gst-navlink:focus-visible,
+.nav-mobile-link:focus-visible,
+.nav-mobile-toggle:focus-visible,
+.nav-mobile-search:focus-visible,
+.nav-mobile-close:focus-visible,
+.nav-mobile-quick__link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

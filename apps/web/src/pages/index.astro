@@ -1,1641 +1,451 @@
 ---
 /**
- * THE HOME PAGE — WP-C1.
+ * THE HOME PAGE — WP-V4 Step 1.
  *
- * WHAT THIS IS
- * ------------
- * The blueprint's WP-C1: "Home as in the mockup". The mockup
- * (`docs/blueprint/2026-11-15/proposed-Main.png`) is an EDITORIAL page,
- * in this order:
+ * `docs/design/PAGES.md` "Home `/`", five sections, in this order:
  *
- *   hero with a promise and a search      → what this is, and a way in
- *   "Start with a dish"                    → four dish cards
- *   "Follow a thread"                     → three thread cards
- *   "Browse by form" | "Start from an ingredient" → two ways in
- *   "How to read Gustale"                 → the legend, once
+ *   1. Hero (two columns >= 900 px)
+ *   2. Thread band (ink ground)
+ *   3. "Start with a dish" — 4 DishCards
+ *   4. "Three ways in"
+ *   5. Evidence strip
  *
- * WHY IT IS SERVER-RENDERED
- * -------------------------
- * The home page used to be `<GustaleHomeIsland client:only="react" />`:
- * its static HTML was an empty shell, and the page fetched every one of
- * the 1,474 published dishes on the client to populate its filters. That
- * is a bad trade in both directions — a reader with no JavaScript saw
- * nothing, and a reader with JavaScript paid for the whole catalogue to
- * see twelve dishes.
+ * WHAT MOVED, AND WHY
+ * -------------------
  *
- * So the page is built from the build-time snapshot, like every other
- * page in this site, and the HTML carries the content. WP-C1's
- * acceptance criteria are explicit about this:
+ * The data and the derivations moved to `lib/homePageModel.ts`, so
+ * they can be tested; the styles moved to `styles/home.css`, so the
+ * design guard can see them. This file is the PICTURE: it renders
+ * what the model gives it.
  *
- *   - server-render the page from the build snapshot
- *   - remove the full list and the KPI definitions
- *   - page height under 4,000 px at 1440
- *   - no request for the full catalogue
- *   - the LCP image is a dish photo
+ * The old page was the BLUEPRINT's home (WP-C1), which was an
+ * editorial page with a hero map, three thread cards, a two-column
+ * split and a legend. That is not PAGES.md's home. The old page also
+ * carried 611 lines of inline CSS, which the design guard cannot see,
+ * and it OMITTED a section outright when its fetch failed.
  *
- * THE COUNTS
- * ----------
- * Every number on this page is read from the API at build time. If a
- * number is not available the element that carries it is NOT rendered —
- * a dash reads as "unavailable", which is a different claim from
- * "zero", and the site already has that rule (see AtlasHeroKpi).
+ * EVERY SECTION RENDERS.
+ *
+ * "Fixed order, variable depth" (AGENTS.md): a section never
+ * disappears. A section whose data is missing shows its EMPTY state
+ * here.
+ *
+ * THE LCP IS A DISH PHOTO.
+ *
+ * The "Dish of the week" cover is the largest image in the document,
+ * so it is eager and high-priority. The spot illustration is an
+ * inline SVG and is not an LCP image candidate.
  */
 
-import HomeThreadMap from "../components/design/HomeThreadMap.astro";
+import DishCard from "../components/dish/DishCard.astro";
+import SabiNote from "../components/dish/SabiNote.astro";
 import EvidenceLabel from "../components/EvidenceLabel";
-import RelationshipKey from "../components/RelationshipKey";
 import Layout from "../layouts/Layout.astro";
+import { buildHomePageModel } from "../lib/homePageModel";
 import {
-  ApiError,
-  getAtlasCounts,
-  getDishJourney,
-  getFamilyTaxonomy,
-  getFeaturedDishes,
-  getIngredient,
-  getLineage,
-  getMapDishes,
-  listLineages,
-  type MapDish,
-} from "../lib/api";
-import {
-  type RouteChapter,
-  routeCaption,
-  routeFromChapters,
-} from "../lib/public-relationship";
-import type { FeaturedDish } from "../types/dish";
-import type { LineageSummary } from "../types/lineage";
+  HOME_EVIDENCE_HEADING,
+  HOME_EVIDENCE_LABELS,
+  HOME_EVIDENCE_LEDE,
+  HOME_HERO_HEADLINE_EM,
+  HOME_HERO_HEADLINE_LEAD,
+  HOME_HERO_KICKER,
+  HOME_HERO_KICKER_TAIL,
+  HOME_HERO_LEDE,
+  HOME_HERO_SEARCH_LABEL,
+  HOME_HERO_SEARCH_PLACEHOLDER,
+  HOME_SABI_EVIDENCE,
+  HOME_SABI_HERO,
+  HOME_SABI_THREAD,
+  HOME_START_HEADING,
+  HOME_START_LEDE,
+  HOME_START_LINK,
+  HOME_START_LINK_TAIL,
+  HOME_THREAD_EMPTY,
+  HOME_THREAD_KICKER,
+  HOME_THREAD_LINK,
+  HOME_WAYS,
+  HOME_WAYS_HEADING,
+  HOME_WAYS_LEDE,
+  HOME_WEEKLY_KICKER,
+  HOME_WEEKLY_NO_CLAIM,
+} from "../lib/homeStrings";
+import "../styles/home.css";
 
-// ─── The mockup's choices, as named constants ───────────────────────────
-//
-// WHY CONSTANTS AND NOT INLINE LITERALS
-// The mockup's copy is the spec. Putting it in constants means a
-// reviewer can read the whole page's copy in one block, and a change of
-// wording is one edit rather than a search through the template.
+const model = await buildHomePageModel();
 
-const HERO_EYEBROW = "An open atlas of food";
-const HERO_HEADLINE =
-  "Where a dish belongs, how it got there, and what it is related to.";
-const HERO_SEARCH_PLACEHOLDER = "Try moussaka, Indonesia or eggplant";
-const HERO_MAP_LABEL = "Shown:";
+/*
+   THE COUNT IN THE KICKER.
 
-const START_HEADING = "Start with a dish";
-const START_DESCRIPTION =
-  "Four dishes with a photograph, a description and a place they belong to.";
+   "An open atlas of food - n dishes - every claim sourced".
 
-const THREAD_HEADING = "Follow a thread";
-const THREAD_DESCRIPTION =
-  "A thread traces how an idea moved between kitchens. Each link says whether it is documented, likely or disputed.";
+   The count is DATA. When the API could not be reached the count is
+   not rendered at all -- a dash reads as "unavailable", which is a
+   different claim from "zero".
+*/
+const kicker = model.dishCount
+  ? `${HOME_HERO_KICKER} · ${model.dishCount.toLocaleString("en")} dishes · ${HOME_HERO_KICKER_TAIL}`
+  : `${HOME_HERO_KICKER} · ${HOME_HERO_KICKER_TAIL}`;
 
-const FORM_HEADING = "Browse by form";
-const FORM_DESCRIPTION =
-  "A family groups dishes by what they are. It says nothing about where they came from.";
+/*
+   THE EVIDENCE LABELS.
 
-const INGREDIENT_HEADING = "Start from an ingredient";
-const INGREDIENT_DESCRIPTION =
-  "See one ingredient in dishes across regions, and how it travelled.";
-
-const LEGEND_HEADING = "How to read Gustale";
-const LEGEND_INTRO = "Every claim carries one label:";
-
-// ─── The data, fetched at build time ───────────────────────────────────
-//
-// Every fetch is optional and non-fatal. A section whose data is
-// missing is not rendered — an empty section with a heading and no
-// content is worse than no section, because it looks like a bug in the
-// catalogue rather than a build that could not reach the API.
-
-type Load<T> = { ok: true; value: T } | { ok: false; reason: string };
-
-async function load<T>(fn: () => Promise<T>): Promise<Load<T>> {
-  try {
-    return { ok: true, value: await fn() };
-  } catch (err) {
-    const reason =
-      err instanceof ApiError
-        ? `API ${err.status}`
-        : err instanceof Error
-          ? err.message
-          : "unknown";
-    return { ok: false, reason };
-  }
-}
-
-const [counts, featured, lineages, ingredient] = await Promise.all([
-  load(() => getAtlasCounts()),
-  load(() => getFeaturedDishes(4)),
-  load(() => listLineages()),
-  load(() => getIngredient("eggplant")),
-]);
-
-// The dish cards. Four, as in the mockup.
-//
-// THE ORDER
-// The mockup's order: Moussaka, Chicken Tikka Masala, Bibimbap, Nasi
-// Goreng. The API's own featured order is by coverage, which puts
-// Bibimbap and Nasi Goreng before Chicken Tikka Masala.
-//
-// The mockup's order is editorial and better: it spans four DIFFERENT
-// families (casserole, curry, rice dish, fried rice) and four
-// different places (Greece, United Kingdom, South Korea, Indonesia),
-// so the row reads as an atlas rather than a list. The API order
-// repeats the rice family twice in the first three.
-//
-// So the order is fixed here, with a fallback: a dish from the
-// mockup's list that the API does not return is skipped, and the row
-// is filled from the remaining featured dishes.
-const FEATURED_ORDER = [
-  "moussaka-greek",
-  "chicken-tikka-masala",
-  "bibimbap",
-  "nasi-goreng",
+   The four, in the site's order. The `evidenceStatus` values are the
+   INPUT scale -- the same four the dish page's legend uses -- so the
+   strip and the dish page cannot disagree about what a label says.
+*/
+const EVIDENCE_INPUT: ReadonlyArray<{
+  status: "evidenced" | "provisional" | "research_pending";
+  hasSource: boolean;
+  dispute?: boolean;
+}> = [
+  { status: "evidenced", hasSource: true },
+  { status: "provisional", hasSource: true },
+  { status: "provisional", hasSource: true, dispute: true },
+  { status: "research_pending", hasSource: false },
 ];
-
-const dishes: FeaturedDish[] = (() => {
-  if (!featured.ok) return [];
-  const all = featured.value.dishes ?? [];
-  const bySlug = new Map(all.map((d) => [d.slug, d]));
-
-  const chosen: FeaturedDish[] = [];
-  for (const slug of FEATURED_ORDER) {
-    const dish = bySlug.get(slug);
-    if (dish) chosen.push(dish);
-  }
-
-  // Fill any gap from the rest of the featured list, in its own order.
-  if (chosen.length < 4) {
-    const taken = new Set(chosen.map((d) => d.slug));
-    for (const dish of all) {
-      if (chosen.length >= 4) break;
-      if (!taken.has(dish.slug)) chosen.push(dish);
-    }
-  }
-  return chosen.slice(0, 4);
-})();
-
-// The thread cards. Three, as in the mockup.
-//
-// THE ORDER
-// The mockup's three threads, in the mockup's order: the curry thread,
-// the filled-dough thread, the rice thread. The order is editorial —
-// the first thread is also the one the hero map shows, so the page
-// opens with the thread it asks the reader to follow.
-//
-// A thread with no dishes cannot be followed, and the blueprint (WP-C4)
-// says to hide those. So a slug from the list that has no dishes is
-// skipped, and the next thread by dish count takes its place.
-const THREAD_ORDER = ["curry-spiced-stew", "filled-dough", "rice-pilaf"];
-
-const threads: LineageSummary[] = (() => {
-  if (!lineages.ok) return [];
-  const all = lineages.value.lineages ?? [];
-  const followable = all.filter((l) => l.dishCount > 0);
-
-  const chosen: LineageSummary[] = [];
-  for (const slug of THREAD_ORDER) {
-    const match = followable.find((l) => l.slug === slug);
-    if (match) chosen.push(match);
-  }
-
-  // If the mockup's threads are not all present, fill the row with the
-  // busiest remaining threads.
-  if (chosen.length < 3) {
-    const taken = new Set(chosen.map((l) => l.slug));
-    const rest = followable
-      .filter((l) => !taken.has(l.slug))
-      .sort((a, b) => b.dishCount - a.dishCount);
-    for (const thread of rest) {
-      if (chosen.length >= 3) break;
-      chosen.push(thread);
-    }
-  }
-  return chosen.slice(0, 3);
-})();
-
-// The family chips.
-//
-// THE COUNT IS THE FAMILY'S OWN
-// Each chip says how many dishes the family has, and that number comes
-// from the family endpoint (`counts.dishes`), not from a share of the
-// catalogue.
-//
-// HOW THE CANDIDATES ARE CHOSEN
-// The categories endpoint does not carry a dish count, so the count has
-// to be asked for. Asking for all 123 families at build time would be
-// 123 requests for ten chips, so a BOUNDED candidate set is asked
-// instead, and the counts decide which ten survive.
-//
-// A hardcoded list of "the ten biggest families" would go stale the
-// moment a family gained dishes. Counting a bounded candidate set does
-// not.
-const CHIP_COUNT = 10;
-
-// The candidate families.
-//
-// WHY THIS LIST
-// The families that carry the most dishes in the catalogue, plus the
-// families the mockup names. The count decides which survive, so a
-// family that grows past a chip displaces one that did not.
-//
-// The mockup names "Pastry" and "Dessert". NEITHER EXISTS in the live
-// catalogue — there is no family with that name and no such slug. The
-// mockup's chips are illustrative, not a list of real families: its
-// "Dessert 96" would be the largest family in a catalogue whose
-// largest is Soup at 70. So the mockup's chips are NOT hardcoded here;
-// hardcoding them would put two dead links on the home page.
-//
-// What IS taken from the mockup is the DESIGN INTENT: ten chips that
-// span the range of family sizes, so a reader scanning the row sees
-// the variety of the catalogue rather than a ranking of the biggest
-// ten. The real equivalent of the mockup's "Dessert" and "Pastry"
-// slots are the live families that cover the same ground — Pudding,
-// Pie, Cake, Cookie, Candy — and they are in the candidate set.
-const FAMILY_CANDIDATES = [
-  // The mockup's ten, where they exist.
-  "dumpling",
-  "soup",
-  "rice-dish",
-  "bread",
-  "stew",
-  "salad",
-  "sandwich",
-  "fish-dish",
-  // The mockup's "Pastry" and "Dessert" slots, as live families.
-  "pie",
-  "pudding",
-  "cake",
-  "cookie",
-  "candy",
-  "savoury-pie",
-  "filled-pastry",
-  "tart",
-  "doughnut",
-  "risotto",
-  // The families that carry the most dishes.
-  "potato-dish",
-  "meat-dish",
-  "chicken-dish",
-  "beef-dish",
-  "pasta-dish",
-  "pork-dish",
-  "egg-dish",
-  "noodle-dish",
-  "noodle-soup",
-  "curry",
-  "casserole",
-  "pancake",
-  "kebab",
-  "pasta",
-  "porridge",
-  "flatbread",
-  "satay",
-  "sushi",
-  "fried-rice",
-  "noodle",
-  "appetizer",
-  "main-course",
-];
-
-const familyChips = await (async () => {
-  const results = await Promise.all(
-    FAMILY_CANDIDATES.map((slug) => load(() => getFamilyTaxonomy(slug))),
-  );
-  const counted = results
-    .map((r, i) =>
-      r.ok
-        ? {
-            slug: FAMILY_CANDIDATES[i],
-            name: r.value.family.name,
-            count: r.value.counts.dishes,
-          }
-        : null,
-    )
-    .filter(
-      (c): c is { slug: string; name: string; count: number } =>
-        c !== null && c.count > 0,
-    );
-
-  // THE ORDER IS THE MOCKUP'S ORDER
-  //
-  // The mockup runs: Dumpling 8, Soup 70, Rice dish 45, Bread 30,
-  // Stew 28, Salad 27, Pastry 38, Dessert 96, Sandwich 21, Fish dish
-  // 20. That is a RANGE, not a ranking — the reader sees the
-  // catalogue's spread at a glance. The eight families it names that
-  // exist here keep their exact places.
-  //
-  // The two slots it gives to "Pastry" and "Dessert" have no live
-  // equivalent, so they are filled by the live families nearest those
-  // sizes: the mockup's Pastry 38 and Dessert 96 sit in the upper
-  // half of the range, so the fillers are the biggest families that
-  // are NOT already among the eight anchors. "Potato Dish" (27) and
-  // "Meat Dish" (24) — the two families the mockup does not name but
-  // that are unmistakably in the same band.
-  //
-  // NOT smallest-first. The first cut of this filled the slots with the
-  // smallest families left over, which produced "Savoury Pie 1" and
-  // "Fried Rice 1" next to "Dumpling 8" — a row that reads as broken
-  // rather than as a range.
-  const MOCKUP_ANCHORS = [
-    "dumpling",
-    "soup",
-    "rice-dish",
-    "bread",
-    "stew",
-    "salad",
-    "sandwich",
-    "fish-dish",
-  ];
-
-  const bySlug = new Map(counted.map((c) => [c.slug, c] as const));
-  const anchored = MOCKUP_ANCHORS.map((slug) => bySlug.get(slug)).filter(
-    (c): c is { slug: string; name: string; count: number } => c !== undefined,
-  );
-
-  if (anchored.length >= CHIP_COUNT) return anchored.slice(0, CHIP_COUNT);
-
-  // Fill the gap with the BIGGEST families that are not already shown.
-  // The mockup's two unnameable slots sit high in the range, so the
-  // fillers do too.
-  const taken = new Set(anchored.map((c) => c.slug));
-  const rest = counted
-    .filter((c) => !taken.has(c.slug))
-    .sort((a, b) => b.count - a.count);
-  for (const family of rest) {
-    if (anchored.length >= CHIP_COUNT) break;
-    anchored.push(family);
-  }
-  return anchored.slice(0, CHIP_COUNT);
-})();
-
-// The numbers.
-const dishCount = counts.ok ? counts.value.counts.dishes : null;
-const familyCount = counts.ok ? counts.value.counts.families : null;
-const threadCount = lineages.ok ? lineages.value.totalLineages : null;
-
-// THE INGREDIENT'S THUMBNAIL
-//
-// The mockup's ingredient card has a small photograph. The ingredients
-// endpoint carries no image — there is no ingredient photo in the
-// catalogue — so the card borrows the cover of a DISH that uses the
-// ingredient. That is what the photograph would show anyway: the
-// ingredient is shown through the dish it is in.
-//
-// The cover comes from the FEATURED dishes list, which is the one list
-// that carries covers and is already fetched for the dish cards. The
-// map endpoint has coordinates but no covers, so it cannot be the
-// source.
-//
-// The alternative — an empty placeholder — would make the mockup's
-// layout untestable, and a photo of the wrong thing would be worse
-// than no photo.
-const ingredientThumb = (() => {
-  if (!ingredient.ok) return null;
-  const slugs = new Set(ingredient.value.dishes.map((d) => d.dishSlug));
-  if (slugs.size === 0) return null;
-
-  for (const dish of dishes) {
-    if (!slugs.has(dish.slug)) continue;
-    const cover = dish.cover;
-    if (!cover?.publicUrl) continue;
-    return {
-      url: cover.publicUrl,
-      alt:
-        cover.altText ||
-        `A photograph of ${dish.canonicalName}, which uses ${ingredient.value.ingredient.canonicalName}`,
-      width: cover.width ?? undefined,
-      height: cover.height ?? undefined,
-    };
-  }
-  return null;
-})();
-
-// The hero's line, with the live dish count.
-//
-// WHY THE COUNT IS IN THE SENTENCE
-// The mockup's subheadline reads "1,474 dishes placed on the map,
-// grouped by form, and connected by sourced history." The number is a
-// FACT about the archive, so it is read from the API rather than typed
-// into the copy. When the count is unavailable the sentence is written
-// without it, rather than with a placeholder.
-const heroSubheadline = dishCount
-  ? `${dishCount.toLocaleString("en")} dishes placed on the map, grouped by form, and connected by sourced history.`
-  : "Every dish placed on the map, grouped by form, and connected by sourced history.";
-
-// ─── The map's thread ──────────────────────────────────────────────────
-//
-// The mockup's map shows ONE thread — "the curry thread, India to
-// Indonesia and Britain" — rather than the whole atlas, because a home
-// page that opens with every pin on earth opens with nothing.
-//
-// The thread with the most dishes is the one with the most to show.
-const mapThread = threads[0] ?? null;
-
-// THE MAP'S PLACES
-//
-// The markers are the PLACES the thread's dishes belong to, each
-// carrying the number of the thread's dishes there — the mockup's
-// numbered clusters.
-//
-// The thread's dishes come from the lineage detail; their coordinates
-// come from the map endpoint. A dish with no usable coordinate is
-// dropped rather than plotted at a guessed position.
-const mapData = await (async () => {
-  if (!mapThread) return null;
-
-  const detail = await load(() => getLineage(mapThread.slug));
-  if (!detail.ok) return null;
-
-  // The thread's dishes, in the order the lineage lists them.
-  const ordered: { slug: string; name: string; place: string }[] = [];
-  for (const group of detail.value.groupedDishes ?? []) {
-    for (const dish of group.dishes ?? []) {
-      if (!dish.slug) continue;
-      ordered.push({
-        slug: dish.slug,
-        name: dish.canonicalName,
-        place: dish.originName ?? "",
-      });
-    }
-  }
-  if (ordered.length === 0) return null;
-
-  const map = await load(() => getMapDishes({ limit: 2000 }));
-  if (!map.ok) return null;
-
-  const bySlug = new Map<string, MapDish>();
-  for (const dish of map.value.dishes ?? []) bySlug.set(dish.slug, dish);
-
-  // ── The thread's SOURCED CHAPTERS ────────────────────────────────────
-  //
-  // A route is a claim about TRANSMISSION — "the idea went from here to
-  // there" — so it may only contain INFLUENCE, and only an influence
-  // that CARRIES A SOURCE. The blueprint says an influence "needs a
-  // source that states the transmission", and `journey.ts` already
-  // applies the same rule to a journey's movements.
-  //
-  // The sourced transmission is recorded in the dish's JOURNEY: a
-  // chapter (a beat) with a `source` is the dish in that place, with a
-  // citation behind it. A chapter WITHOUT a source is an unsourced
-  // chapter — it is shown on the dish page as such, and it is NOT a
-  // stop on the route.
-  //
-  // WHY THIS MATTERS: the route used to be built from each dish's
-  // ORIGIN PLACE. Every dish in the thread contributed its origin,
-  // including the thread's COUSINS — Goulash (Hungary), Tagine
-  // (Morocco), Kimchi Jjigae (South Korea), which are in the curry
-  // thread as `parallel_evolution`, a pure RESEMBLANCE. So the caption
-  // read "India to Indonesia to United Kingdom to Hungary to Morocco to
-  // South Korea": three places that have nothing to do with how the
-  // idea travelled, presented as if they did.
-  //
-  // A dish with no journey at all contributes NOTHING to the route. It
-  // still gets a marker on the map — a marker is a position, not a
-  // claim — but it is not a stop.
-  //
-  // The dish's ROLE in the thread is read from the journey's own
-  // lineage entry: `regional_variant` for a local variant of the core
-  // idea, `cousin` for "same logic, possibly separate origin",
-  // `parallel_evolution` for "same logic, separate origin". Only the
-  // first is a transmission, so only the first may be a stop — see
-  // `lib/public-relationship.ts`.
-  const chapters: RouteChapter[] = [];
-  for (const dish of ordered) {
-    const journey = await load(() => getDishJourney(dish.slug));
-    if (!journey.ok) continue;
-
-    // The dish's role in THIS thread — the one the map is showing.
-    const lineageRole =
-      journey.value.lineages?.find((l) => l.slug === mapThread.slug)?.role ??
-      null;
-
-    for (const beat of journey.value.beats ?? []) {
-      if (!beat.placeName) continue;
-      chapters.push({
-        dishSlug: dish.slug,
-        sequence: beat.sequence,
-        placeName: beat.placeName,
-        lineageRole,
-        lat: beat.lat,
-        lng: beat.lng,
-        source: beat.source
-          ? {
-              id: beat.source.id,
-              citationText: beat.source.citationText,
-              title: beat.source.title,
-              url: beat.source.url,
-            }
-          : null,
-      });
-    }
-  }
-
-  const route = routeFromChapters(chapters, {
-    dishOrder: ordered.map((d) => d.slug),
-  });
-
-  // ── THE MAP'S MARKERS ───────────────────────────────────────────────
-  //
-  // TWO KINDS OF MARKER, AND THEY MUST NOT BE MIXED
-  //
-  // A STOP — a place the sourced transmission passed through. These
-  // carry the route's own coordinates, taken from the journey chapter
-  // that put them on the route, so the line is drawn through the
-  // places the caption names. Portugal and Goa, not "India".
-  //
-  // A PLACE — a place one of the thread's dishes BELONGS to. These are
-  // the dish's origin region, from the map endpoint. They are shown so
-  // the reader can see where the thread's dishes come from, and they
-  // are deliberately quieter than the stops.
-  //
-  // The two sets are kept apart, and a place that is also a stop is
-  // shown ONCE, as a stop. A marker is a position, not a claim; only a
-  // stop is a claim about how the idea travelled.
-  const dishNamesBySlug = new Map(ordered.map((d) => [d.slug, d.name]));
-
-  const stops: {
-    name: string;
-    lat: number;
-    lng: number;
-    count: number;
-    dishNames: string[];
-  }[] = [];
-  const stopByName = new Map<string, (typeof stops)[number]>();
-
-  for (const stop of route) {
-    if (stop.lat === null || stop.lng === null) continue;
-    const entry = {
-      name: stop.name,
-      lat: stop.lat,
-      lng: stop.lng,
-      count: stop.dishSlugs.length,
-      dishNames: stop.dishSlugs
-        .map((slug) => dishNamesBySlug.get(slug))
-        .filter((n): n is string => Boolean(n)),
-    };
-    stopByName.set(stop.name, entry);
-    stops.push(entry);
-  }
-
-  // The thread's places — every dish's origin region. A place that is
-  // already a stop is not repeated.
-  //
-  // AND: a place that lands on the SAME SPOT as a stop is not drawn at
-  // all. Glasgow and "United Kingdom" are the same pixel on this map,
-  // and Goa and "India" are one pixel apart — the region's centroid
-  // and the journey's city. Drawing both puts two discs on top of each
-  // other, and the reader sees one place with a contradictory number
-  // on it. When a stop and a place coincide, the STOP wins: it is the
-  // one that carries the claim.
-  // `(typeof stops)[number]` is the type of ONE stop -- the ELEMENT
-  // type. It used to be `(typeof stops)[]`, which is an array of
-  // ARRAYS, so `places` was typed as an array of arrays and every
-  // place was wrong by one dimension. That is why `places` was not
-  // assignable to `MapPlace[]` (the component's prop type) and why
-  // `places.push(entry)` complained that `entry` was not a stop.
-  const places: (typeof stops)[number][] = [...stops];
-  const byPlace = new Map<string, (typeof stops)[number]>();
-  for (const entry of stops) byPlace.set(entry.name, entry);
-
-  for (const dish of ordered) {
-    const plotted = bySlug.get(dish.slug);
-    if (!plotted || plotted.lat === null || plotted.lng === null) continue;
-
-    const placeName = plotted.region?.name ?? dish.place;
-    if (!placeName) continue;
-
-    const existing = byPlace.get(placeName);
-    if (existing) {
-      existing.count += 1;
-      existing.dishNames.push(dish.name);
-      continue;
-    }
-
-    // Is this the same spot as a stop? Skip it — the stop already
-    // stands there.
-    //
-    // The threshold is in DEGREES, chosen to match the map's pixel
-    // scale: the map is 1000px wide over 360 degrees, so 0.5 degrees
-    // is about 1.4px — tight enough to catch Glasgow/"United
-    // Kingdom" (identical) and Goa/"India" (1px apart), loose enough
-    // that two genuinely different cities stay apart.
-    const overlapping = stops.find((stop) => {
-      const dx = stop.lng - plotted.lng!;
-      const dy = stop.lat - plotted.lat!;
-      return Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5;
-    });
-    if (overlapping) continue;
-
-    const entry = {
-      name: placeName,
-      lat: plotted.lat,
-      lng: plotted.lng,
-      count: 1,
-      dishNames: [dish.name],
-    };
-    byPlace.set(placeName, entry);
-    places.push(entry);
-  }
-
-  return {
-    places,
-    route,
-  };
-})();
-
-// The route, as the places it passes through.
-//
-// THE ROUTE IS THE SOURCED INFLUENCES, IN THE JOURNEY'S ORDER
-//
-// It is NOT the thread's dish origins. A route is a claim about
-// transmission, so it may contain only an influence that carries a
-// source — see `lib/public-relationship.ts`, which owns that rule and
-// the test that a resemblance can never reach a caption.
-//
-// The caption and the map's route line come from the SAME stops, so the
-// two can never disagree.
-const mapRoute: string[] = mapData ? mapData.route.map((s) => s.name) : [];
-
-// The caption's text — the same stops, joined with " to ".
-const mapRouteCaption: string = mapData ? routeCaption(mapData.route) : "";
-
-// ─── The evidence legend ───────────────────────────────────────────────
-//
-// The mockup's legend explains the three relationship kinds and the
-// four evidence labels. The site already has components for both —
-// `RelationshipKey` and `EvidenceLabel` — and the blueprint's WP-A2
-// says there is ONE of each, used everywhere. So this page uses them
-// rather than writing a third copy.
-const LEGEND_LINKS = [
-  { href: "/about/evidence", label: "How we handle evidence" },
-  { href: "/about", label: "About Gustale" },
-];
-
-const LEGEND_KINDS = ["associated", "resembles", "influenced"] as const;
 ---
 
-<Layout
-  title="Gustale — An open atlas of food"
-  description="Where a dish belongs, how it got there, and what it is related to. An open atlas of food, with sourced history."
->
+<Layout title="Gustale — an open atlas of food" description="Every dish has a place, a path and a paper trail. An open atlas of food, with every claim sourced.">
   <div class="home">
-    {/* ── Hero ───────────────────────────────────────────────────────── */}
-    <section class="home__hero" aria-labelledby="home-hero-heading">
-      <div class="home__hero-text">
-        <p class="home__eyebrow">{HERO_EYEBROW}</p>
-        <h1 id="home-hero-heading" class="home__headline">{HERO_HEADLINE}</h1>
-        <p class="home__subheadline">{heroSubheadline}</p>
 
-        <form class="home__search" action="/dishes" method="get" role="search" aria-label="Search dishes">
-          <label class="home__search-label" for="home-search-input">
-            Search dishes, places and ingredients
+    {/* ── 1. The hero ─────────────────────────────────────────────────── */}
+    <section class="home-hero" aria-labelledby="home-hero-heading">
+      <div class="wrap home-hero__inner">
+      <div class="home-hero__text">
+        <p class="home-hero__kicker">{kicker}</p>
+
+        <h1 id="home-hero-heading" class="home-hero__title">
+          {HOME_HERO_HEADLINE_LEAD} <em>{HOME_HERO_HEADLINE_EM}</em>
+        </h1>
+
+        <p class="home-hero__lede">{HOME_HERO_LEDE}</p>
+
+        {/*
+            THE BIG SEARCH.
+
+            A plain form with a `GET`, so it works with JavaScript off
+            and a reader can copy the URL. The label is a LABEL, not a
+            placeholder: a placeholder disappears the moment the field
+            has a value in it, and then the field has no name.
+        */}
+        <form class="home-search" action="/dishes" method="get" role="search">
+          <label class="home-search__label" for="home-search-input">
+            {HOME_HERO_SEARCH_LABEL}
           </label>
-          <div class="home__search-row">
+          <div class="home-search__row">
             <input
               id="home-search-input"
-              class="home__search-input"
+              class="home-search__input"
               type="search"
               name="q"
-              placeholder={HERO_SEARCH_PLACEHOLDER}
+              placeholder={HOME_HERO_SEARCH_PLACEHOLDER}
               autocomplete="off"
             />
-            <button class="home__search-button" type="submit">Search</button>
+            <button class="home-search__button" type="submit">Search</button>
           </div>
         </form>
 
-        <div class="home__hero-actions">
-          <a class="home__button home__button--primary" href="/atlas">
-            Open the atlas
-          </a>
-          <a class="home__button home__button--secondary" href="/history">
-            Follow a thread
-          </a>
+        <div class="home-hero__sabi">
+          <SabiNote text={HOME_SABI_HERO} size="md" />
         </div>
       </div>
 
-      {
-        mapThread && mapData ? (
-          <figure class="home__map-figure">
-            <HomeThreadMap places={mapData.places} route={mapRoute} />
-            <figcaption class="home__map-caption">
-              <strong>{HERO_MAP_LABEL}</strong>{" "}
-              {mapThread.name.toLowerCase()}
-              {mapRouteCaption ? `, ${mapRouteCaption}` : ""}.{" "}
-              <a href={`/history/${mapThread.slug}`}>Read the thread</a>{" "}
-              <span class="home__map-note">
-                Each marker carries the number of this thread's dishes at
-                that place.
+      <div class="home-hero__aside">
+        {/*
+            THE SPOT ILLUSTRATION.
+
+            The frame is built; the drawing inside it is a stand-in,
+            because the spot illustrations are a CONTENT-lane
+            deliverable (SABI.md §6) and there are none in the
+            repository yet. The frame is what the design specifies, so
+            the markup does not change when the drawings land.
+        */}
+        <span class="home-spot">
+          <span class="home-spot__inner" aria-hidden="true">A kenduri table</span>
+          <span class="home-spot__caption">Illustration</span>
+        </span>
+
+        {/*
+            THE DISH OF THE WEEK.
+
+            The cover, the place, and ONE sourced line with ITS OWN
+            label. The sentence and the badge come from the same
+            record row -- see `lib/homePageModel.ts`, which is where
+            that is enforced.
+
+            When the dish has no sourced line, the card says so. It
+            does not show an unsourced sentence with a badge beside
+            it, because that would be a claim the record does not
+            make.
+        */}
+        {model.weekly ? (
+          <article class="home-weekly">
+            <p class="home-weekly__kicker">{HOME_WEEKLY_KICKER}</p>
+
+            {model.weekly.cover && (
+              <span class="home-weekly__cover">
+                <img
+                  src={model.weekly.cover.src}
+                  alt={model.weekly.cover.alt}
+                  width={model.weekly.cover.width ?? undefined}
+                  height={model.weekly.cover.height ?? undefined}
+                  loading="eager"
+                  decoding="sync"
+                  fetchpriority="high"
+                />
               </span>
-            </figcaption>
-          </figure>
-        ) : null
-      }
+            )}
+
+            {/*
+                THE CARD'S NAME IS AN H2.
+
+                The page's H1 is the hero's headline, and the five
+                sections own the H2s below them. The "Dish of the
+                week" card sits INSIDE the hero, so its name is the
+                hero's own sub-heading -- an H2.
+
+                It was an H3, and axe called it: a heading level may
+                only increase by one, and the H1 was followed
+                straight by an H3. The other way round -- making it
+                an H2 -- reads as the card being one of the page's
+                sections, which it is not, but an H3 under an H1 is
+                worse: a screen reader announces the level, and
+                "H3" with no H2 under it is a hole in the outline.
+            */}
+            <h2 class="home-weekly__name">
+              <a href={`/dishes/${model.weekly.slug}`}>{model.weekly.name}</a>
+            </h2>
+
+            {model.weekly.place && (
+              <p class="home-weekly__place">{model.weekly.place}</p>
+            )}
+
+            {model.weekly.claim ? (
+              <p class="home-weekly__claim">
+                <span class="home-weekly__claim-text">{model.weekly.claim.text}</span>
+                <span class="home-weekly__claim-label">
+                  <EvidenceLabel
+                    resolvedTier={model.weekly.claim.evidence}
+                    subject="claim"
+                  />
+                </span>
+                {model.weekly.claim.sourceLabel && (
+                  <span class="home-weekly__claim-source">
+                    {model.weekly.claim.sourceLabel}
+                  </span>
+                )}
+              </p>
+            ) : (
+              <p class="home-weekly__claim">
+                <span class="home-weekly__claim-text">{HOME_WEEKLY_NO_CLAIM}</span>
+              </p>
+            )}
+          </article>
+        ) : null}
+      </div>
+      </div>
     </section>
 
-    {/* ── Start with a dish ──────────────────────────────────────────── */}
-    {
-      dishes.length > 0 ? (
-        <section class="home__section" aria-labelledby="home-dishes-heading">
-          <div class="home__section-head">
-            <h2 id="home-dishes-heading" class="home__section-heading">
-              {START_HEADING}
-            </h2>
-            {dishCount ? (
-              <a class="home__section-link" href="/dishes">
-                All {dishCount.toLocaleString("en")} dishes
-              </a>
-            ) : null}
-          </div>
-          <p class="home__section-description">{START_DESCRIPTION}</p>
+    {/* ── 2. The thread band ──────────────────────────────────────────── */}
+    {/*
+        THE INK BAND.
 
-          <ul class="home__dish-grid">
-            {dishes.map((dish, i) => (
-              <li class="home__dish-card">
-                <a class="home__dish-link" href={`/dishes/${dish.slug}`}>
-                  {dish.cover?.publicUrl ? (
-                    /* THE LCP IMAGE. The blueprint's WP-C1 criterion is
-                       "LCP image is a dish photo". Read precisely: the
-                       LIVE site's LCP element is its H1 (measured
-                       2026-11-18 with a PerformanceObserver against
-                       production — `hero-h1`, size 98,576), so the
-                       criterion cannot mean "the LCP element is an
-                       image"; it means that WHEN the LCP is an image,
-                       that image must be a dish photo — not the hero
-                       map graphic, not a placeholder.
+        One featured thread, its dishes as a dotted timeline, Sabi's
+        line, and the link.
 
-                       The largest contentful image on this page is this
-                       first cover (322x242 = 77,763 px); the hero map
-                       is an inline SVG and is not an LCP image
-                       candidate. So this one is eager and
-                       high-priority, and the other three are lazy
-                       because they are below the fold. */
-                    <img
-                      class="home__dish-cover"
-                      src={dish.cover.publicUrl}
-                      alt={
-                        dish.cover.altText ||
-                        `A photograph of ${dish.canonicalName}`
-                      }
-                      width={dish.cover.width ?? undefined}
-                      height={dish.cover.height ?? undefined}
-                      loading={i === 0 ? "eager" : "lazy"}
-                      decoding={i === 0 ? "sync" : "async"}
-                      fetchpriority={i === 0 ? "high" : undefined}
-                    />
-                  ) : (
-                    <span
-                      class="home__dish-cover home__dish-cover--placeholder"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span class="home__dish-body">
-                    {dish.familyName ? (
-                      <span class="home__dish-family">{dish.familyName}</span>
-                    ) : null}
-                    <span class="home__dish-name">{dish.canonicalName}</span>
-                    {dish.originName ? (
-                      <span class="home__dish-place">
-                        <span class="home__place-dot" aria-hidden="true" />
-                        Associated with {dish.originName}
-                      </span>
-                    ) : null}
-                    {dish.shortDescription ? (
-                      <span class="home__dish-description">
-                        {dish.shortDescription}
-                      </span>
-                    ) : null}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null
-    }
+        The band is the page's ONE dark ground (COMPONENTS.md,
+        DarkBand: "Used once per page at most"), and it is used here.
 
-    {/* ── Follow a thread ────────────────────────────────────────────── */}
-    {
-      threads.length > 0 ? (
-        <section class="home__section" aria-labelledby="home-threads-heading">
-          <div class="home__section-head">
-            <h2 id="home-threads-heading" class="home__section-heading">
-              {THREAD_HEADING}
-            </h2>
-            {threadCount ? (
-              <a class="home__section-link" href="/history">
-                All {threadCount} threads
-              </a>
-            ) : null}
-          </div>
-          <p class="home__section-description">{THREAD_DESCRIPTION}</p>
+        The thread's dishes come from ONE request -- the lineage
+        detail carries the dishes in its groups -- so the band is not
+        a request per dot.
+    */}
+    <section class="home-thread" aria-labelledby="home-thread-heading">
+      <div class="wrap">
+      <p class="home-thread__kicker">{HOME_THREAD_KICKER}</p>
 
-          <ul class="home__thread-grid">
-            {threads.map((thread) => {
-              const route: string[] = [];
-              for (const r of [
-                ...(thread.originRegions ?? []),
-                ...(thread.relatedRegions ?? []),
-              ]) {
-                if (!route.includes(r)) route.push(r);
-              }
-              const shown = route.slice(0, 4);
-              return (
-                <li class="home__thread-card">
-                  <div class="home__thread-top">
-                    <p class="home__thread-eyebrow">
-                      Thread · {thread.dishCount} dishes
-                    </p>
-                    <EvidenceLabel
-                      confidenceLevel={thread.confidenceLevel}
-                      subject="thread"
-                    />
-                  </div>
-                  <h3 class="home__thread-title">
-                    <a href={`/history/${thread.slug}`}>{thread.name}</a>
-                  </h3>
-                  {thread.conceptSummary ? (
-                    <p class="home__thread-description">
-                      {thread.conceptSummary}
-                    </p>
-                  ) : null}
-                  {shown.length > 1 ? (
-                    <ul class="home__thread-places">
-                      {shown.map((place) => (
-                        <li class="home__thread-place">{place}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ) : null
-    }
+      {model.thread ? (
+        <>
+          <h2 id="home-thread-heading" class="home-thread__title">
+            {model.thread.name}
+          </h2>
+          {model.thread.description && (
+            <p class="home-thread__desc">{model.thread.description}</p>
+          )}
 
-    {/* ── Browse by form | Start from an ingredient ───────────────────── */}
-    {
-      familyChips.length > 0 || ingredient.ok ? (
-        <section class="home__section home__section--split">
-          {familyChips.length > 0 ? (
-            <div class="home__split-col">
-              <h2 class="home__section-heading">{FORM_HEADING}</h2>
-              <p class="home__section-description">{FORM_DESCRIPTION}</p>
-              <ul class="home__family-chips">
-                {familyChips.map((family) => (
-                  <li>
-                    <a class="home__chip" href={`/family/${family.slug}`}>
-                      <span class="home__chip-name">{family.name}</span>
-                      <span class="home__chip-count">{family.count}</span>
+          {model.thread.steps.length > 0 ? (
+            <ol class="home-thread__dots">
+              {model.thread.steps.map((step) => (
+                <li class="home-thread__step">
+                  <span class="home-thread__dot" aria-hidden="true" />
+                  <span class="home-thread__step-body">
+                    <a class="home-thread__name" href={`/dishes/${step.slug}`}>
+                      {step.name}
                     </a>
-                  </li>
-                ))}
-              </ul>
-              {familyCount ? (
-                <a class="home__button home__button--dashed" href="/families">
-                  All {familyCount} families
-                </a>
-              ) : null}
-            </div>
-          ) : null}
-
-          {ingredient.ok ? (
-            <div class="home__split-col">
-              <h2 class="home__section-heading">{INGREDIENT_HEADING}</h2>
-              <p class="home__section-description">
-                {INGREDIENT_DESCRIPTION}
-              </p>
-              <a
-                class="home__ingredient-card"
-                href={`/ingredients/${ingredient.value.ingredient.slug}`}
-              >
-                {ingredientThumb ? (
-                  <img
-                    class="home__ingredient-image"
-                    src={ingredientThumb.url}
-                    alt={ingredientThumb.alt}
-                    width={ingredientThumb.width ?? undefined}
-                    height={ingredientThumb.height ?? undefined}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : (
-                  <span
-                    class="home__ingredient-image home__ingredient-image--placeholder"
-                    aria-hidden="true"
-                  />
-                )}
-                <span class="home__ingredient-body">
-                  <span class="home__dish-family">Ingredient</span>
-                  <span class="home__ingredient-name">
-                    {ingredient.value.ingredient.canonicalName}
+                    {step.relation && (
+                      <span class="home-thread__relation">{step.relation}</span>
+                    )}
                   </span>
-                  {ingredient.value.dishes.length > 0 ? (
-                    <span class="home__ingredient-dishes">
-                      {ingredient.value.dishes
-                        .map((d) => d.dishName)
-                        .join(" · ")}
-                    </span>
-                  ) : null}
-                </span>
-              </a>
-            </div>
-          ) : null}
-        </section>
-      ) : null
-    }
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p class="home-thread__desc">{HOME_THREAD_EMPTY}</p>
+          )}
 
-    {/* ── How to read Gustale ────────────────────────────────────────── */}
-    <section class="home__section" aria-labelledby="home-legend-heading">
-      <h2 id="home-legend-heading" class="home__section-heading">
-        {LEGEND_HEADING}
-      </h2>
+          <a class="home-thread__link" href={`/history/${model.thread.slug}`}>
+            {HOME_THREAD_LINK}
+          </a>
+        </>
+      ) : (
+        <h2 id="home-thread-heading" class="home-thread__title">
+          {HOME_THREAD_EMPTY}
+        </h2>
+      )}
 
-      <div class="home__legend">
-        <RelationshipKey kinds={LEGEND_KINDS} />
+      {/*
+          SABI'S LINE, ONCE.
+
+          It is OUTSIDE the conditional, so the band has exactly one
+          Sabi in its markup -- the rule is "at most one Sabi per
+          screen region", and the band is one region whether or not
+          the thread loaded.
+      */}
+      <div class="home-thread__sabi">
+        <SabiNote text={HOME_SABI_THREAD} size="sm" onInk />
       </div>
+      </div>
+    </section>
 
-      <p class="home__legend-intro">{LEGEND_INTRO}</p>
-      <ul class="home__legend-labels">
-        <li>
-          <EvidenceLabel
-            evidenceStatus="evidenced"
-            hasSource
-            subject="claim"
-          />
-        </li>
-        <li>
-          <EvidenceLabel
-            evidenceStatus="provisional"
-            hasSource
-            subject="claim"
-          />
-        </li>
-        <li>
-          <EvidenceLabel
-            evidenceStatus="provisional"
-            disputeState="disputed"
-            hasSource
-            subject="claim"
-          />
-        </li>
-        <li>
-          <EvidenceLabel
-            evidenceStatus="research_pending"
-            subject="claim"
-          />
-        </li>
+    {/* ── 3. "Start with a dish" ──────────────────────────────────────── */}
+    <section class="home-section" aria-labelledby="home-start-heading">
+      <div class="wrap">
+      <div class="home-start__head">
+        <h2 id="home-start-heading" class="home-section__title home-ink-rule">
+          {HOME_START_HEADING}
+        </h2>
+        {model.dishCount ? (
+          <a class="home-start__link" href="/dishes">
+            {HOME_START_LINK} {model.dishCount.toLocaleString("en")} {HOME_START_LINK_TAIL}
+          </a>
+        ) : null}
+      </div>
+      <p class="home-lede">{HOME_START_LEDE}</p>
+
+      {/*
+          THE FOUR DISH CARDS.
+
+          The shared `DishCard`, in its `standard` size: a 4:3 cover,
+          the name, the native name, and the meta. COMPONENTS.md says
+          the place is shown only when the association is Documented or
+          Likely, and the featured payload does not carry the
+          association's tier -- so the card does not show a place it
+          cannot justify.
+      */}
+      {model.dishes.length > 0 ? (
+        <ul class="home-start__grid">
+          {model.dishes.map((dish) => (
+            <li class="home-start__item">
+              <DishCard
+                href={`/dishes/${dish.slug}`}
+                name={dish.name}
+                nativeName={dish.nativeName ?? undefined}
+                nativeLang={dish.nativeLang ?? undefined}
+                nativeDir={dish.nativeDir}
+                image={dish.cover ?? undefined}
+                family={dish.family ?? undefined}
+                size="standard"
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      </div>
+    </section>
+
+    {/* ── 4. "Three ways in" ──────────────────────────────────────────── */}
+    <section class="home-section" aria-labelledby="home-ways-heading">
+      <div class="wrap">
+      <h2 id="home-ways-heading" class="home-section__title home-ink-rule">
+        {HOME_WAYS_HEADING}
+      </h2>
+      <p class="home-lede">{HOME_WAYS_LEDE}</p>
+
+      <ul class="home-ways__grid">
+        {HOME_WAYS.map((way) => {
+          const data = model.ways.find((w) => w.key === way.key);
+          return (
+            <li class="home-way">
+              {/*
+                  THE SPOT ILLUSTRATION, AGAIN.
+
+                  Each card has one, per PAGES.md: "cards with a spot
+                  illustration each". The drawings are a CONTENT-lane
+                  deliverable (SABI.md §6), so the frame holds a
+                  stand-in -- the same way the dish page's missing
+                  anatomy plate falls back to `--archival-well`.
+              */}
+              <span class="home-way__spot">
+                <span class="home-spot__inner" aria-hidden="true">
+                  {way.title}
+                </span>
+              </span>
+
+              <h3 class="home-way__title">
+                <a href={way.href}>{way.title}</a>
+              </h3>
+
+              <p class="home-way__lede">{way.lede}</p>
+
+              {data?.count != null && data.countNoun && (
+                <p class="home-way__count">
+                  {data.count.toLocaleString("en")} {data.countNoun}
+                </p>
+              )}
+
+              <a class="home-way__cta" href={way.href}>
+                {way.cta}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      </div>
+    </section>
+
+    {/* ── 5. The evidence strip ───────────────────────────────────────── */}
+    <section class="home-evidence" aria-labelledby="home-evidence-heading">
+      <div class="wrap">
+      <h2 id="home-evidence-heading" class="home-evidence__title">
+        {HOME_EVIDENCE_HEADING}
+      </h2>
+      <p class="home-evidence__lede">{HOME_EVIDENCE_LEDE}</p>
+
+      <ul class="home-evidence__labels">
+        {HOME_EVIDENCE_LABELS.map((label, i) => (
+          <li class="home-evidence__label">
+            <EvidenceLabel
+              evidenceStatus={EVIDENCE_INPUT[i].status}
+              hasSource={EVIDENCE_INPUT[i].hasSource}
+              disputeState={EVIDENCE_INPUT[i].dispute ? "disputed" : undefined}
+              subject="claim"
+            />
+            <p class="home-evidence__meaning">{label.meaning}</p>
+          </li>
+        ))}
       </ul>
 
-      <p class="home__legend-links">
-        {LEGEND_LINKS.map((link, i) => (
-          <>
-            {i > 0 ? " · " : null}
-            <a href={link.href}>{link.label}</a>
-          </>
-        ))}
-      </p>
-    </section>
+      {/*
+          SABI'S LINE.
 
-    {/* ── Know a dish we don't? ─────────────────────────────────────── */}
-    {/*
-      THE AUTHORING CTA
-
-      The old home ended with this band, and it is kept: the site is
-      built by people who add dishes, and the blueprint's D6 says the
-      one site authors. WP-C1 replaces the catalogue workspace, not the
-      site's invitation to contribute.
-
-      It is a plain link, not a button with a click handler, so it
-      works before — and without — JavaScript.
-    */}
-    <section class="home__section home__cta" aria-labelledby="home-cta-heading">
-      <div class="home__cta-text">
-        <h2 id="home-cta-heading" class="home__cta-heading">
-          Know a dish we don't?
-        </h2>
-        <p class="home__cta-description">
-          Gustale is built by people who cook, eat, and document. Every dish
-          you add makes the atlas richer.
-        </p>
+          It ADMITS: the fourth label is not a failure. It is the
+          last thing on the page, and it is the site saying that
+          "Unverified" is an answer.
+      */}
+      <div class="home-evidence__sabi">
+        <SabiNote text={HOME_SABI_EVIDENCE} size="md" />
       </div>
-      <div class="home__cta-action">
-        <a class="home__button home__button--primary" href="/dishes/new">
-          Add a dish →
-        </a>
-        <p class="home__cta-note">Free forever. No account required to browse.</p>
       </div>
     </section>
   </div>
 </Layout>
-
-<style>
-  /* The home page's own styles.
-   *
-   * The COLOURS are the site's: --bg, --card, --ink, --sub, --line,
-   * --accent, --association and the four evidence colours all come from
-   * global.css, so the home page cannot drift from the rest of the
-   * site. The mockup's palette IS this palette — it was read off this
-   * site. */
-
-  .home {
-    padding-bottom: var(--space-9);
-  }
-
-  /* ── Hero ────────────────────────────────────────────────────────── */
-
-  .home__hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: var(--space-8);
-    align-items: center;
-    padding: var(--space-9) var(--page-pad-x) var(--space-8);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .home__eyebrow {
-    margin: 0 0 var(--space-3);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--sub);
-  }
-
-  .home__headline {
-    margin: 0 0 var(--space-4);
-    font-family: var(--display);
-    font-size: clamp(32px, 4.4vw, 54px);
-    line-height: 1.08;
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-  }
-
-  .home__subheadline {
-    margin: 0 0 var(--space-6);
-    max-width: 46ch;
-    font-size: 17px;
-    line-height: 1.6;
-    color: var(--sub);
-  }
-
-  /* The search. */
-  .home__search {
-    margin: 0 0 var(--space-5);
-    max-width: 520px;
-  }
-
-  .home__search-label {
-    display: block;
-    margin-bottom: var(--space-2);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--sub);
-  }
-
-  .home__search-row {
-    display: flex;
-    gap: var(--space-2);
-  }
-
-  .home__search-input {
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: var(--target-min);
-    padding: 10px 14px;
-    font: inherit;
-    font-size: 15px;
-    color: var(--ink);
-    background: var(--card);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-  }
-
-  .home__search-input::placeholder {
-    color: var(--sub);
-    opacity: 0.85;
-  }
-
-  .home__search-button {
-    min-height: var(--target-min);
-    padding: 10px 18px;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--accent-ink);
-    background: var(--accent);
-    border: 1px solid var(--accent);
-    border-radius: var(--radius);
-    cursor: pointer;
-  }
-
-  .home__search-button:hover {
-    background: var(--accent-dark);
-    border-color: var(--accent-dark);
-  }
-
-  .home__hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-
-  .home__button {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--target-min);
-    padding: 9px 18px;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    border-radius: var(--radius);
-    border: 1px solid transparent;
-  }
-
-  .home__button--primary {
-    color: var(--accent-ink);
-    background: var(--accent);
-  }
-
-  .home__button--primary:hover {
-    background: var(--accent-dark);
-  }
-
-  .home__button--secondary {
-    color: var(--ink);
-    background: transparent;
-    border-color: var(--line-strong);
-  }
-
-  .home__button--secondary:hover {
-    border-color: var(--ink);
-  }
-
-  .home__button--dashed {
-    margin-top: var(--space-4);
-    color: var(--ink);
-    background: transparent;
-    border-style: dashed;
-    border-color: var(--line-strong);
-  }
-
-  /* The map. */
-  .home__map-figure {
-    margin: 0;
-  }
-
-  .home__map-caption {
-    margin-top: var(--space-3);
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--sub);
-  }
-
-  /* THE MAP'S NOTE.
-
-     The caption says, once, what the number on a marker is. The
-     marker itself carries only the place's name, because repeating
-     the sentence under every pin made the labels wide enough to
-     collide and pushed them away from their pins.
-
-     It is a sentence of explanation, so it is set as its own line
-     under the caption rather than run into it. */
-  .home__map-note {
-    display: block;
-    margin-top: 2px;
-    color: var(--sub);
-  }
-
-  /* ── Sections ────────────────────────────────────────────────────── */
-
-  .home__section {
-    padding: var(--space-8) var(--page-pad-x);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .home__section-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
-  .home__section-heading {
-    margin: 0;
-    font-family: var(--display);
-    font-size: clamp(24px, 2.6vw, 32px);
-    font-weight: 400;
-    color: var(--ink);
-  }
-
-  .home__section-link {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--accent);
-  }
-
-  .home__section-description {
-    margin: var(--space-2) 0 var(--space-6);
-    max-width: 62ch;
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--sub);
-  }
-
-  /* ── Dish cards ──────────────────────────────────────────────────── */
-
-  .home__dish-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-5);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .home__dish-card {
-    margin: 0;
-  }
-
-  .home__dish-link {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .home__dish-cover {
-    display: block;
-    width: 100%;
-    /* `height: auto` is REQUIRED, not cosmetic. The `width`/`height`
-       attributes on the element are presentational hints that set a
-       fixed used height (the source's 1152 px), which beats
-       `aspect-ratio` on its own. With `height: auto` the aspect-ratio
-       rule governs and the cover is the mockup's 4:3 box. */
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-  }
-
-  .home__dish-cover--placeholder {
-    background: linear-gradient(135deg, var(--card), #efe7d5);
-  }
-
-  .home__dish-body {
-    display: block;
-    padding-top: var(--space-3);
-  }
-
-  .home__dish-family {
-    display: block;
-    margin-bottom: 4px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--sub);
-  }
-
-  .home__dish-name {
-    display: block;
-    font-family: var(--display);
-    font-size: 21px;
-    line-height: 1.2;
-    color: var(--ink);
-  }
-
-  .home__dish-link:hover .home__dish-name {
-    color: var(--accent);
-  }
-
-  .home__dish-place {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 4px;
-    font-size: 13px;
-    color: var(--association);
-  }
-
-  .home__place-dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    flex: none;
-    border-radius: 50%;
-    background: var(--association);
-  }
-
-  /* THREE LINES, as in the mockup. The live descriptions are longer
-     than the mockup's three-line samples, so without a clamp one card
-     sets the height of all four and the section grows past the
-     blueprint's 4,000 px budget. The clamp keeps the grid even; the
-     full text is on the dish's own page, and the card's link carries
-     the name and the description's beginning. */
-  .home__dish-description {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    margin-top: var(--space-2);
-    font-size: 14px;
-    line-height: 1.55;
-    color: var(--sub);
-  }
-
-  /* ── Thread cards ────────────────────────────────────────────────── */
-
-  .home__thread-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-5);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .home__thread-card {
-    margin: 0;
-    padding: var(--space-5);
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-  }
-
-  .home__thread-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    margin-bottom: var(--space-3);
-  }
-
-  .home__thread-eyebrow {
-    margin: 0;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--sub);
-  }
-
-  .home__thread-title {
-    margin: 0 0 var(--space-2);
-    font-family: var(--display);
-    font-size: 22px;
-    font-weight: 400;
-    line-height: 1.22;
-  }
-
-  .home__thread-title a {
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .home__thread-title a:hover {
-    color: var(--accent);
-  }
-
-  .home__thread-description {
-    margin: 0 0 var(--space-3);
-    font-size: 14px;
-    line-height: 1.55;
-    color: var(--sub);
-  }
-
-  /* THE THREAD'S PLACES — as chips, not as a route.
-
-     This used to read "India → Thailand → Japan → Malaysia". An
-     arrow is a movement, and a movement needs a record: ATLAS_STYLE
-     §1 says movements exist only where a record supports a
-     transmission, and §4 says no arrow where the direction is not
-     known. This list is the thread's origin regions plus its
-     related regions — the second set is the places of the thread's
-     COUSINS, not the next stops of a journey. Joined by arrows it
-     read as a transmission chain that the data does not support.
-
-     As chips, it says what it actually holds: these are the places
-     connected to this thread. */
-  .home__thread-places {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: 0;
-    padding: var(--space-3) 0 0;
-    border-top: 1px solid var(--line);
-    list-style: none;
-  }
-
-  .home__thread-place {
-    padding: 3px 10px;
-    font-size: 13px;
-    color: var(--association);
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-  }
-
-  /* ── The split section ───────────────────────────────────────────── */
-
-  .home__section--split {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-8);
-    align-items: start;
-  }
-
-  .home__split-col {
-    min-width: 0;
-  }
-
-  .home__family-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .home__chip {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    min-height: 34px;
-    padding: 6px 12px;
-    font-size: 14px;
-    color: var(--ink);
-    text-decoration: none;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-  }
-
-  .home__chip:hover {
-    border-color: var(--ink);
-  }
-
-  .home__chip-count {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--sub);
-  }
-
-  .home__ingredient-card {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-4);
-    text-decoration: none;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-  }
-
-  .home__ingredient-card:hover {
-    border-color: var(--ink);
-  }
-
-  .home__ingredient-image {
-    display: block;
-    width: 72px;
-    height: 72px;
-    flex: none;
-    object-fit: cover;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-  }
-
-  .home__ingredient-image--placeholder {
-    background: linear-gradient(135deg, var(--card), #efe7d5);
-  }
-
-  .home__ingredient-body {
-    display: block;
-    min-width: 0;
-  }
-
-  .home__ingredient-name {
-    display: block;
-    margin: 4px 0 var(--space-1);
-    font-family: var(--display);
-    font-size: 24px;
-    color: var(--ink);
-  }
-
-  .home__ingredient-dishes {
-    display: block;
-    font-size: 14px;
-    line-height: 1.55;
-    color: var(--sub);
-  }
-
-  /* ── The legend ──────────────────────────────────────────────────── */
-
-  .home__legend {
-    margin-top: var(--space-5);
-  }
-
-  .home__legend-intro {
-    margin: var(--space-6) 0 var(--space-3);
-    font-size: 15px;
-    color: var(--ink);
-  }
-
-  .home__legend-labels {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .home__legend-links {
-    margin: var(--space-6) 0 0;
-    font-size: 14px;
-  }
-
-  .home__legend-links a {
-    color: var(--accent);
-  }
-
-  /* ── The authoring CTA ──────────────────────────────────────────── */
-
-  .home__cta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-6);
-  }
-
-  .home__cta-heading {
-    margin: 0 0 var(--space-2);
-    font-family: var(--display);
-    font-size: clamp(22px, 2.4vw, 28px);
-    font-weight: 400;
-    color: var(--ink);
-  }
-
-  .home__cta-description {
-    margin: 0;
-    max-width: 52ch;
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--sub);
-  }
-
-  .home__cta-action {
-    text-align: right;
-  }
-
-  .home__cta-note {
-    margin: var(--space-2) 0 0;
-    font-size: 12px;
-    color: var(--sub);
-  }
-
-  /* ── Narrow screens ──────────────────────────────────────────────── */
-
-  @media (max-width: 1000px) {
-    .home__hero {
-      grid-template-columns: 1fr;
-      gap: var(--space-6);
-    }
-
-    .home__dish-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .home__thread-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .home__section--split {
-      grid-template-columns: 1fr;
-      gap: var(--space-7);
-    }
-  }
-
-  @media (max-width: 560px) {
-    .home__dish-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .home__search-row {
-      flex-wrap: wrap;
-    }
-
-    .home__search-input {
-      flex-basis: 100%;
-    }
-  }
-</style>

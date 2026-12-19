@@ -88,6 +88,25 @@ const listQuerySchema = z.object({
   // The editorial dish/drink classification. See
   // db/migrations/0049_content_type.sql.
   content_type: z.enum(["dish", "drink"]).optional(),
+  // THE SORT — and the one the public list used to refuse to offer.
+  //
+  // The list was ordered `view_count DESC, canonical_name ASC`: a
+  // POPULARITY order. The design asks for "A-Z and Recently updated,
+  // never popularity", and a default the design forbids is still a
+  // default every reader gets.
+  //
+  // So the popularity order is GONE from the default path, and the
+  // two orders the design asks for are the ones that remain:
+  //
+  //   name_asc     the dish's own name, A to Z. The default, because a
+  //                list that starts at "A" is a list a reader can
+  //                navigate by eye.
+  //   updated_desc  the most recently edited first, for a reader who
+  //                wants to see what the atlas learned lately.
+  //
+  // There is deliberately no `popularity` value. It is not a sort the
+  // site offers, so it is not a sort the API offers either.
+  sort: z.enum(["name_asc", "updated_desc"]).optional(),
 });
 
 const slugParamSchema = z.object({
@@ -297,7 +316,39 @@ export function registerDishRoutes(app: FastifyInstance): void {
       sql`d.status = ${PUBLIC_LIST_STATUS}`,
     ];
     if (params.q) {
-      whereFragments.push(sql`d.canonical_name ILIKE ${`%${params.q}%`}`);
+      // THE SEARCH — the dish's OWN names, not only its English one.
+      //
+      // `dish_names` holds every name a dish goes by: the endonym
+      // (the name in its own language and script), the exonym (the
+      // name English gives it) and the romanization (the endonym
+      // written in Latin letters). The `kind` column says which is
+      // which, and all three are searched.
+      //
+      // Why it matters: a reader who knows the dish as "비빔밥" or
+      // "ガスパチョ" cannot find it in a search that only looks at
+      // `canonical_name`. The site's whole claim is that a dish has
+      // more than one name and that the atlas knows them, so the
+      // search has to know them too.
+      //
+      // The match is on the NAME TEXT, in whatever script it is
+      // written. There is no transliteration step and no
+      // normalisation: a reader searching for "bibimbap" finds the
+      // dish because its `canonical_name` says "Bibimbap", and a
+      // reader searching for "비빔밥" finds it because its name row
+      // says "비빔밥".
+      whereFragments.push(
+        or(
+          sql`d.canonical_name ILIKE ${`%${params.q}%`}`,
+          sql`d.short_description ILIKE ${`%${params.q}%`}`,
+          sql`d.slug ILIKE ${`%${params.q}%`}`,
+          sql`EXISTS (
+                SELECT 1 FROM dish_names n
+                 WHERE n.dish_id = d.id
+                   AND n.kind IN ('endonym', 'exonym', 'romanization')
+                   AND n.name ILIKE ${`%${params.q}%`}
+              )`,
+        )!,
+      );
     }
     if (params.country) {
       whereFragments.push(
@@ -370,6 +421,41 @@ export function registerDishRoutes(app: FastifyInstance): void {
     // ERROR -- the whole dish list would fail. See
     // lib/provenance-columns.ts.
     const notArchival = await notArchivalScanSql("m");
+
+    // THE ORDER — and the popularity order that used to be here.
+    //
+    // The list was `view_count DESC, canonical_name ASC`: the most
+    // viewed first. The design asks for "A-Z and Recently updated,
+    // never popularity", so the popularity order is GONE from the
+    // default path. `name_asc` is the default because a list that
+    // starts at "A" is a list a reader can navigate by eye.
+    //
+    // Both orders end with the name, so a dish never moves because of
+    // a tie: the order is TOTAL and stable, which is what makes the
+    // `?page=n` pages mean the same thing on every request.
+    // THE COLLATION IS PINNED, and that is not a detail.
+    //
+    // `ORDER BY d.canonical_name` uses the DATABASE's collation, and
+    // the site's databases do not agree: live is `C` (byte order) and
+    // the CI-shaped test database is `en_US.utf8` (dictionary order).
+    // They put "Java Rice" and "Javanese fried rice" in a different
+    // order -- and a reader on page 2 of the LIVE site would see a
+    // different dish than the build shows on page 2.
+    //
+    // That is not a cosmetic difference. `?page=n` is a page
+    // contract: the same page must mean the same set of dishes on
+    // every request, on every database, or the pagination lies.
+    //
+    // So the collation is stated: `COLLATE "C"` is the live
+    // database's own, it is available in every Postgres, and it is
+    // byte order -- which is the same order everywhere and the same
+    // order in every language. The names are compared as the BYTES
+    // the reader's keyboard would produce.
+    const orderBy =
+      params.sort === "updated_desc"
+        ? sql`ORDER BY d.updated_at DESC, d.canonical_name COLLATE "C" ASC, d.slug ASC`
+        : sql`ORDER BY d.canonical_name COLLATE "C" ASC, d.slug ASC`;
+
     const rows = (await db.execute(sql`
       SELECT
         d.id,
@@ -378,6 +464,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
         d.short_description   AS short_description,
         d.origin_geo_id        AS origin_geo_id,
         g.name                AS origin_name,
+        g.iso_code            AS origin_iso_code,
         d.status,
         d.content_type        AS content_type,
         d.view_count          AS view_count,
@@ -390,9 +477,65 @@ export function registerDishRoutes(app: FastifyInstance): void {
         cov.cover_variants    AS cover_variants,
         cov.cover_alt_text    AS cover_alt_text,
         cov.cover_width       AS cover_width,
-        cov.cover_height      AS cover_height
+        cov.cover_height      AS cover_height,
+        pe.evidence_status   AS origin_evidence_status,
+        nm.names              AS names
       FROM dishes d
       LEFT JOIN geo_entities g ON g.id = d.origin_geo_id
+      LEFT JOIN LATERAL (
+        -- THE PLACE'S EVIDENCE — the claim behind the card's place.
+        --
+        -- The card prints "Greece" under the dish's name, and that is
+        -- a CLAIM about where the dish comes from. The claim lives in
+        -- the dish_place_associations table, one row per dish-and-place,
+        -- with the evidence axes beside it.
+        --
+        -- This lateral picks the association on the dish's OWN
+        -- origin_geo_id -- the place the dish's record names -- and
+        -- only a PUBLISHED one. A withdrawn association is not a
+        -- claim the site is making, so it is not a claim the card can
+        -- print.
+        --
+        -- The evidence status comes back NULL when the dish has no
+        -- published association for its origin, and the web omits the
+        -- place in that case. The rule lives in the web's
+        -- lib/dishFacts.ts: a place is shown only when it is
+        -- Documented or Likely.
+        SELECT a.evidence_status
+        FROM dish_place_associations a
+        WHERE a.dish_id = d.id
+          AND a.entity_id = d.origin_geo_id
+          AND a.entity_kind = 'place'
+          AND a.publication_state = 'published'
+        ORDER BY a.evidence_status = 'evidenced' DESC, a.id
+        LIMIT 1
+      ) pe ON true
+      LEFT JOIN LATERAL (
+        -- THE DISH'S OWN NAMES -- the endonym in its own script, the
+        -- exonym English gives it, and the romanization.
+        --
+        -- They are gathered here, in the same query, so the LIST can
+        -- carry them. The browse page needs them for two reasons:
+        -- its search matches them (a reader who knows the dish as
+        -- "비빔밥" must find it), and its card shows the native name.
+        --
+        -- Fetching them per dish from the DETAIL route would be one
+        -- request per card -- the N+1 the design forbids -- so they
+        -- belong here, on the payload the page already fetches.
+        SELECT json_agg(
+                 json_build_object(
+                   'language', n.language,
+                   'script', n.script,
+                   'name', n.name,
+                   'kind', n.kind,
+                   'isPrimary', n.is_primary
+                 )
+                 ORDER BY n.is_primary DESC, n.language, n.name
+               ) AS names
+        FROM dish_names n
+        WHERE n.dish_id = d.id
+          AND n.kind IN ('endonym', 'exonym', 'romanization')
+      ) nm ON true
       LEFT JOIN LATERAL (
         SELECT f.slug, f.name
         FROM dish_dish_families df
@@ -544,7 +687,7 @@ export function registerDishRoutes(app: FastifyInstance): void {
         LIMIT 1
       ) cov ON true
       WHERE ${whereClause.length > 1 ? sql.join(whereClause, sql` AND `) : whereClause[0]}
-      ORDER BY d.view_count DESC, d.canonical_name ASC
+      ${orderBy}
       LIMIT ${params.limit}
       OFFSET ${params.offset}
     `)) as {
@@ -567,6 +710,9 @@ export function registerDishRoutes(app: FastifyInstance): void {
       cover_alt_text: string | null;
       cover_width: number | null;
       cover_height: number | null;
+      origin_evidence_status: string | null;
+      origin_iso_code: string | null;
+      names: unknown;
     }[];
 
     // The TOTAL for this query -- the number of dishes that MATCH the
@@ -604,6 +750,34 @@ export function registerDishRoutes(app: FastifyInstance): void {
       familyName: row.family_name,
       methodSlug: row.method_slug,
       methodName: row.method_name,
+      // THE PLACE'S EVIDENCE STATUS -- `unevidenced`, `provisional` or
+      // `evidenced`, or null when the dish has no published association
+      // for its own origin.
+      //
+      // It is on the LIST payload so that a card can decide whether to
+      // print the place without a second request per dish. The design
+      // asks for exactly that: no N+1, and the place shown only when
+      // it is Documented or Likely.
+      originEvidenceStatus: (row.origin_evidence_status ?? null) as
+        | "unevidenced"
+        | "provisional"
+        | "evidenced"
+        | null,
+      // The origin's ISO code, so a client can tell the dish's own
+      // language from its neighbours' without a second request. The
+      // site's own `ownLanguageName` rule is keyed by it.
+      originIsoCode: row.origin_iso_code,
+      // The dish's own names -- the endonym, the exonym and the
+      // romanization -- so the browse page's search can match them
+      // and its card can show the native one, without fetching a
+      // detail per dish.
+      names: (row.names ?? []) as Array<{
+        language: string;
+        script: string | null;
+        name: string;
+        kind: string;
+        isPrimary: boolean;
+      }>,
       // The cover thumbnail, when the dish has one. `variantsUrls` is
       // keyed by width ("800", "1536") so the front-end can build a
       // srcset; `publicUrl` is the largest variant, which is what a

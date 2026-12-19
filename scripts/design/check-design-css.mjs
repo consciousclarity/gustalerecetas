@@ -25,6 +25,125 @@ export function designFiles() {
     ...readdirSync(dish)
       .filter((f) => f.endsWith(".astro"))
       .map((f) => join(dish, f)),
+    ...homeFiles(),
+    ...dishesFiles(),
+    ...atlasFiles(),
+    ...threadFiles(),
+  ];
+}
+
+/*
+   THE THREAD -- WP-V4 STEP 4.
+
+   The thread page's stylesheet, its page, its two components and its
+   two models.
+
+   The same three kinds of file as the atlas's, and the same reasons:
+   the stylesheet is where the page's raw values would live, the page
+   and the components are checked for a `style=` attribute and for
+   class names no stylesheet declares, and the models are source files
+   that are checked as source files.
+
+   The stylesheet is in `styleFiles()` too, so a `.tsx` (or a page)
+   may use a class from it -- the map island's classes live there.
+*/
+function threadFiles() {
+  return [
+    join(web, "styles", "thread.css"),
+    join(web, "pages", "history", "[slug].astro"),
+    join(web, "components", "ThreadGlance.astro"),
+    join(web, "components", "ThreadLocator.astro"),
+    join(web, "lib", "threadStoryModel.ts"),
+    join(web, "lib", "threadStrings.ts"),
+  ];
+}
+
+/*
+   THE HOME PAGE AND THE MASTHEAD — WP-V4 STEP 1.
+
+   The guard's list grew by three kinds of file, and each kind is
+   there for a reason that is worth naming:
+
+     * `styles/home.css` and `styles/masthead.css` — the home page's
+       and the masthead's stylesheets. Before WP-V4 Step 1 both sets
+       of rules lived in INLINE `<style>` blocks (611 lines in
+       `pages/index.astro`, 200 in `Nav.astro`), and an inline block
+       is a stylesheet the design lane cannot check: the raw values
+       in it were invisible to the guard.
+
+     * `pages/index.astro` — the home page itself, so the five
+       sections' markup is checked for a `style=` attribute.
+
+     * `components/Nav.astro` — the masthead, which every page on the
+       site gets.
+
+   `masthead.css` exists precisely so that the masthead's rules can
+   be guarded: `Nav.astro`'s inline block held THIRTEEN raw values
+   (raw hex, `rgba()`, raw px font-sizes) and the guard was not
+   looking at the file at all.
+*/
+function homeFiles() {
+  return [
+    join(web, "styles", "home.css"),
+    join(web, "styles", "masthead.css"),
+    join(web, "pages", "index.astro"),
+    join(web, "components", "Nav.astro"),
+  ];
+}
+
+/*
+   THE DISHES LIST — WP-V4 STEP 2.
+
+   The same three kinds of file as the home page, and the same
+   reasons:
+
+     * `styles/dishes.css` — the dishes page's stylesheet. Before
+       this step the page had no stylesheet of its own: its rules
+       were the shared `.browse-*` rules in `global.css`, written
+       for the old island-driven page.
+
+     * `pages/dishes/index.astro` — the page, so its markup is
+       checked for a `style=` attribute.
+
+     * `lib/dishesBrowseModel.ts` — the model. It is in the TSX
+       list's shape (a source file with no `<style>` block), so it
+       is checked as a source file rather than as a stylesheet.
+
+   The page's rules are in a stylesheet of their own so that the
+   guard can see them, and so that a later step that changes the
+   dishes page does not have to unpick a shared `.browse-*` block
+   that eight other pages also use.
+*/
+function dishesFiles() {
+  return [
+    join(web, "styles", "dishes.css"),
+    // WP-V4 Step 4: the thread page's stylesheet is a class source
+    // too, so its islands' classes must be declared somewhere the
+    // guard reads.
+    join(web, "styles", "thread.css"),
+    join(web, "pages", "dishes", "index.astro"),
+    join(web, "pages", "dishes", "page", "[n].astro"),
+    join(web, "components", "DishesListBody.astro"),
+    join(web, "lib", "dishesBrowseModel.ts"),
+  ];
+}
+
+/*
+   THE ATLAS -- WP-V4 STEP 3.
+
+   The atlas's stylesheet, its page, its two components and its model.
+
+   The `.tsx` files are in the root-components list below, because the
+   guard reads the root components by NAME (the design lane owns a
+   fixed set of files there, and scanning the directory wholesale
+   would turn the guard red on files nobody has touched).
+*/
+function atlasFiles() {
+  return [
+    join(web, "styles", "atlas.css"),
+    join(web, "pages", "atlas.astro"),
+    join(web, "components", "AtlasPlacesList.astro"),
+    join(web, "lib", "atlasPageModel.ts"),
   ];
 }
 
@@ -95,7 +214,21 @@ const dishDir = join(web, "components", "dish");
 const DISH_BLOCK_DIRS = [dishDir];
 
 /** The design lane's React files that live directly in `components/`. */
-const DESIGN_LANE_ROOT_TSX = ["DishHeader.tsx"];
+/*
+   The design lane's React files that live directly in `components/`.
+   WP-V4 Step 2 adds the dishes list's live filter: it is a `.tsx` in
+   the lane, so the guard reads it like the others.
+*/
+const DESIGN_LANE_ROOT_TSX = [
+  "DishHeader.tsx",
+  "DishesLiveFilter.tsx",
+  "AtlasLiveFilter.tsx",
+  "AtlasMapIsland.tsx",
+  "AtlasPlaceCard.tsx",
+  // WP-V4 STEP 4: the thread page's two islands.
+  "ThreadMapIsland.tsx",
+  "ThreadStoryObserver.tsx",
+];
 
 /** The `.tsx` components in the design lane. */
 export function dishTsxFiles() {
@@ -128,6 +261,24 @@ function styleFiles() {
   return [
     join(web, "styles", "dish-page.css"),
     join(web, "styles", "global.css"),
+    // WP-V4 Step 1: the home page's and the masthead's stylesheets
+    // are now class sources too, so a `.tsx` (or a page) may use a
+    // class from them.
+    join(web, "styles", "home.css"),
+    join(web, "styles", "masthead.css"),
+    // WP-V4 Step 2: the dishes list's stylesheet is a class source
+    // too, so a `.tsx` (or a page) may use a class from it.
+    join(web, "styles", "dishes.css"),
+    // WP-V4 Step 3: the atlas's stylesheet is a class source too. The
+    // atlas's map island is a `.tsx` in the design lane, so its
+    // classes must be declared somewhere the guard reads -- or the
+    // guard cannot tell a styled class from a class with no rule.
+    join(web, "styles", "atlas.css"),
+    // WP-V4 Step 4: the thread page's stylesheet is a class source
+    // too. The thread's map island is a `.tsx` in the design lane, so
+    // its classes must be declared somewhere the guard reads -- or the
+    // guard cannot tell a styled class from a class with no rule.
+    join(web, "styles", "thread.css"),
   ];
 }
 
@@ -469,8 +620,70 @@ function unknownClassViolations(file, text, declared) {
   return out;
 }
 
+/**
+ * THE RAW VALUES IN A `.ts` SOURCE FILE.
+ *
+ * A `.ts` file in the design lane is a MODEL: it derives what the
+ * page shows. It has no `<style>` block, so the CSS reader finds
+ * nothing in it and the file would be "clean" without ever being
+ * read -- which is exactly the gap WP-V3 Step 1 found for the `.tsx`
+ * components, in the other file type.
+ *
+ * So the raw values in a `.ts` are read where they are: in the
+ * string literals and the object literals. A colour, a font size or a
+ * font family written as a literal in a model is a raw value, exactly
+ * as it would be in a stylesheet, and it is refused the same way.
+ *
+ * The check is DELIBERATELY NARROW: it reads a string literal that
+ * looks like a colour (`#rgb`, `rgb()`, `hsl()`, a named colour) and
+ * a `fontSize` / `fontFamily` / `font` property. It does not try to
+ * understand the file.
+ */
+function tsSourceViolations(file, text) {
+  const out = [];
+  // A string literal that IS a raw colour.
+  for (const m of text.matchAll(/["'`]([^"'`\n]*)["'`]/g)) {
+    const value = m[1].trim();
+    if (
+      /#[0-9a-f]{3,8}\b/i.test(value) ||
+      /\b(?:rgba?|hsla?)\(/.test(value) ||
+      NAMED.test(value)
+    ) {
+      // A colour in a COMMENT is not a raw value in the code. The
+      // guard reads the file, and the file's comments talk about the
+      // colours it is refusing.
+      const before = text.slice(0, m.index);
+      const lineStart = before.lastIndexOf("\n") + 1;
+      const line = text.slice(lineStart, m.index);
+      if (/\/\/|\/\*|\*/.test(line)) continue;
+      out.push(`raw colour in a source literal: "${value}"`);
+    }
+  }
+  // A style-ish property with a value that is not a token.
+  for (const m of text.matchAll(/([a-zA-Z]+)\s*:\s*["'`]([^"'`\n]*)["'`]/g)) {
+    const [, prop, raw] = m;
+    const value = raw.trim();
+    const before = text.slice(0, m.index);
+    const lineStart = before.lastIndexOf("\n") + 1;
+    const line = text.slice(lineStart, m.index);
+    if (/\/\/|\/\*|\*/.test(line)) continue;
+    if (prop === "fontSize" && !/^var\(--/.test(value))
+      out.push(`fontSize not a token: "${value}"`);
+    if (
+      (prop === "fontFamily" || prop === "font") &&
+      !/^(?:var\(--|inherit$)/.test(value)
+    )
+      out.push(`${prop} not a token: "${value}"`);
+  }
+  return out.map((v) => `${relative(repo, file)}: ${v}`);
+}
+
 export function violations(file, text = readFileSync(file, "utf8")) {
   const out = [];
+  // A `.ts` MODEL is read as source, not as a stylesheet: it has no
+  // `<style>` block, so the CSS reader would find nothing and the file
+  // would pass without being read.
+  if (file.endsWith(".ts")) return tsSourceViolations(file, text);
   const css = cssOf(file, text).replace(/\/\*[\s\S]*?\*\//g, "");
   for (const decl of css.matchAll(/([a-z-]+)\s*:\s*([^;{}]+);/g)) {
     const [, prop, raw] = decl;

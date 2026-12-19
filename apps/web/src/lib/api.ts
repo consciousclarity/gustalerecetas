@@ -225,6 +225,14 @@ export interface ListDishesParams {
   family?: string;
   /** The editorial dish/drink classification. */
   content_type?: "dish" | "drink";
+  /**
+   * THE SORT.
+   *
+   * `name_asc` (the API's default) and `updated_desc`. There is no
+   * `popularity`: the design says "never popularity", so the API does
+   * not offer it and the web does not ask for it.
+   */
+  sort?: "name_asc" | "updated_desc";
 }
 
 export function listDishes(
@@ -245,6 +253,7 @@ export function listDishes(
   if (params.period) qs.set("period", params.period);
   if (params.family) qs.set("family", params.family);
   if (params.content_type) qs.set("content_type", params.content_type);
+  if (params.sort) qs.set("sort", params.sort);
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
   return request<DishListResponse>(`/api/dishes${suffix}`);
 }
@@ -692,6 +701,48 @@ export function getMapDishes(
   if (params.limit != null) qs.set("limit", String(params.limit));
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
   return request<MapDishesResponse>(`/api/dishes/map${suffix}`);
+}
+
+// ─── The atlas's places ─────────────────────────────────────────────────
+
+/**
+ * A place, as the atlas page knows it.
+ *
+ * The shape of `GET /api/atlas/places` — ONE request for the whole
+ * page. The per-place read (`/api/places/:slug`) returns the same
+ * facts, but one place per request, and a page of thirty-seven places
+ * would be thirty-seven requests.
+ */
+export interface AtlasPlaceSummary {
+  id: string;
+  name: string;
+  localName: string | null;
+  isoCode: string | null;
+  entityType: string;
+  lat: number | null;
+  lng: number | null;
+  dishes: number;
+  relationshipTypes: number;
+  evidence: string;
+  families: string[];
+}
+
+/** The atlas's places, and how many there are. */
+export interface AtlasPlacesResponse {
+  places: AtlasPlaceSummary[];
+  count: number;
+}
+
+/**
+ * Every place the atlas shows, in ONE request.
+ *
+ * This is the bulk read the atlas page needs: each place with its
+ * centroid, its evidence state and its families, so the page can
+ * draw the map, filter the list and label the evidence without a
+ * request per place.
+ */
+export function getAtlasPlaces(): Promise<AtlasPlacesResponse> {
+  return request<AtlasPlacesResponse>("/api/atlas/places");
 }
 
 // ─── Related dishes (food-genealogy network) ────────────────────────────

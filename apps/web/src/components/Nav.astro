@@ -4,6 +4,8 @@
  * SiteHeader.astro is a stale unused alternative and must not be reintroduced.
  */
 import "../styles/global.css";
+import "../styles/masthead.css";
+import { getFeaturedDishes } from "../lib/api";
 import { currentDomain } from "../lib/domain";
 import { isSectionActive, siteSections } from "../lib/sections";
 import { AuthMenu } from "./AuthMenu";
@@ -53,6 +55,27 @@ const addDishHref = "/dishes/new";
 // There is one site now, and the authoring form is a local path on
 // gustale.com, so the control is simply always there.
 const showAddDish = true;
+
+/*
+   THE QUICK RESULTS.
+
+   PAGES.md: the phone sheet has "search, quick results and the nav".
+
+   They are FOUR DISHES -- the site's own featured dishes, fetched at
+   BUILD TIME, because the masthead is on every page and a sheet that
+   had to wait on the network to show its links would be a sheet that
+   opened empty.
+
+   Four, because four is what fits a phone screen without scrolling
+   past the nav, and because the home page's "Start with a dish" shows
+   four too: the sheet's quick results and the page's cards are the
+   same four dishes, and a reader who taps through either one lands on
+   the same dish.
+*/
+const QUICK_RESULTS = 4;
+const quickResults = await getFeaturedDishes(QUICK_RESULTS)
+  .then((r) => (r.dishes ?? []).slice(0, QUICK_RESULTS))
+  .catch(() => []);
 ---
 
 <header class="gst-header" data-domain={domain}>
@@ -70,6 +93,36 @@ const showAddDish = true;
            same word twice and then added a slogan the mockup does not
            have. The mockup shows the wordmark alone. -->
       <a href="/" class="gst-brand">
+        {/*
+            THE SABI MARK.
+
+            SABI.md §4: "The logo carries a small Sabi mark (36 px
+            desktop, 30 px phone) beside the wordmark."
+
+            It is `aria-hidden`: the wordmark beside it already says
+            "Gustale", and announcing the same thing twice is noise.
+            It is an inline SVG so it is one request for the whole
+            site and it scales with the type.
+        */}
+        <svg
+          class="gst-brand__mark"
+          viewBox="0 0 120 80"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <g stroke="currentColor" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M50 45 C40 50 26 56 9 60 C24 54 36 48 46 43 Z" fill="currentColor" opacity="0.85" />
+            <path d="M50 46 C43 55 34 65 21 75 C32 63 40 54 46 47 Z" fill="currentColor" opacity="0.85" />
+            <path d="M71 31 C61 22 47 12 27 5 C40 14 52 25 61 35 Z" fill="currentColor" opacity="0.85" />
+            <path d="M71 31 C64 25 56 18 46 13" fill="none" stroke-width="0.5" opacity="0.6" />
+            <path d="M86 27 C81 23 72 25 66 29 C58 34 52 40 47 46 C55 45 63 42 71 38 C78 35 84 32 86 27 Z" fill="currentColor" />
+            <path d="M58 41 C64 40 71 38 77 34 C74 39 66 43 55 45 Z" fill="var(--bg)" />
+            <path d="M83 31 C80 35 76 36 72 36 C76 33 80 32 83 31 Z" fill="var(--accent)" />
+            <path d="M86 27 L91 27.6 L86 29.3 Z" fill="currentColor" />
+            <path d="M66 37 C72 46 78 55 90 64 C80 58 70 50 62 40 Z" fill="currentColor" opacity="0.7" />
+          </g>
+        </svg>
         <span class="gst-wordmark">Gustale</span>
       </a>
 
@@ -182,6 +235,30 @@ const showAddDish = true;
       </div>
 
       <div class="nav-mobile-nav-slot" data-panel-section="menu">
+        {/*
+            THE QUICK RESULTS.
+
+            A labelled GROUP of links, so a screen reader can say how
+            many there are and where the group starts.
+        */}
+        {quickResults.length > 0 && (
+          <nav class="nav-mobile-quick" aria-label="Quick results">
+            <p class="nav-mobile-quick__label" id="nav-mobile-quick-label">
+              Quick results
+            </p>
+            <ul class="nav-mobile-quick__list" aria-labelledby="nav-mobile-quick-label">
+              {quickResults.map((dish) => (
+                <li>
+                  <a class="nav-mobile-quick__link" href={`/dishes/${dish.slug}`}>
+                    <span>{dish.canonicalName}</span>
+                    <span class="nav-mobile-quick__kind">Dish</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
         <div class="nav-mobile-divider" role="presentation"></div>
 
         <p class="nav-mobile-section" id="nav-mobile-primary-label">Browse</p>
@@ -360,321 +437,4 @@ window.addEventListener('pagehide', () => {
 });
 </script>
 
-<style>
-.gst-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-}
 
-/* THE PROPERTY BLOCK IS GONE.
-   It rendered the wordmark a second time, as "GUSTALE", with the
-   tagline "Explore the world through food" under it. There was only
-   ever one property, so it said the same word twice. The wordmark
-   alone is what the mockup shows. */
-
-.property-switch {
-  display: inline-flex;
-  align-items: stretch;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  overflow: hidden;
-  flex-shrink: 0;
-  background: var(--card, #fbf8f1);
-}
-.property-switch__opt {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1px;
-  padding: 5px 10px;
-  text-decoration: none;
-  color: var(--sub);
-  min-width: 4.5rem;
-  border-right: 1px solid var(--line);
-  transition: background 0.14s, color 0.14s;
-}
-.property-switch__opt:last-child {
-  border-right: none;
-}
-.property-switch__opt:hover {
-  color: var(--ink);
-  background: var(--accent-soft);
-}
-.property-switch__opt[data-active='true'],
-.property-switch__opt[aria-current='true'] {
-  color: var(--ink);
-  background: #fff;
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-.property-switch__name {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
-  font-weight: 600;
-}
-.property-switch__hint {
-  font-size: 10px;
-  line-height: 1.2;
-  /* No opacity here. It was 0.75, which dimmed --sub to 3.0-3.2:1
-     against the tinted background — below the 4.5 WCAG AA threshold
-     for text this small. At full strength --sub passes on every
-     background it appears on (5.34, 5.06, 4.79). The hint is still
-     visibly secondary: it is 10px, and the property NAME beside it is
-     monospaced and uppercase. */
-}
-.gst-navlinks {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-}
-.gst-navlink {
-  color: var(--ink);
-  text-decoration: none;
-  font-size: 14px;
-  opacity: 0.72;
-  padding: 6px 10px;
-  border-radius: var(--radius);
-  transition: opacity 0.14s, color 0.14s, background 0.14s;
-  white-space: nowrap;
-}
-.gst-navlink:hover,
-.gst-navlink--on,
-.gst-navlink[aria-current='page'] {
-  opacity: 1;
-  color: var(--accent);
-}
-.gst-navlink:focus-visible,
-.property-switch__opt:focus-visible,
-.nav-mobile-link:focus-visible,
-.nav-mobile-toggle:focus-visible,
-.nav-mobile-search:focus-visible,
-.nav-mobile-close:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.gst-header-search {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 280px;
-}
-
-.nav-mobile-search,
-.nav-mobile-toggle,
-.nav-mobile-close {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--ink);
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: var(--radius);
-  flex-shrink: 0;
-}
-
-.nav-mobile-backdrop {
-  position: fixed;
-  inset: 0;
-  top: 68px;
-  background: rgba(33, 28, 22, 0.28);
-  z-index: 45;
-}
-
-.nav-mobile-panel {
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: 68px;
-  z-index: 50;
-  border-top: 1px solid var(--line);
-  background: var(--bg);
-  max-height: min(calc(100dvh - 68px), 720px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  box-shadow: 0 16px 40px rgba(33, 28, 22, 0.1);
-  transition: opacity 0.16s ease, transform 0.16s ease;
-}
-.nav-mobile-inner {
-  display: flex;
-  flex-direction: column;
-  padding: 12px 0 24px;
-  gap: 2px;
-}
-.nav-mobile-toolbar {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding-right: 8px;
-}
-.nav-mobile-property {
-  margin: 4px 18px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-.nav-mobile-property strong {
-  font-family: var(--display);
-  font-size: 1.25rem;
-}
-.nav-mobile-section {
-  margin: 4px 18px 2px;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
-  color: var(--sub);
-}
-
-/* The quiet cross-property link (P0-4).
-   It replaces a boxed two-cell segmented control with ONE link to
-   the other property, marked with ↗ so the reader knows the tap
-   leaves this site.
-
-   QUIET means quiet: --sub, not --ink. The drawer's other links are
-   --ink and 16px; this one is deliberately the same size but a
-   step down in colour, so it reads as a footnote to the drawer
-   rather than as another destination competing with the nav.
-
-   The colour still passes WCAG AA: --sub measures 5.45:1 against the
-   page background (--bg #f6f1e7), 5.79:1 against the card surface,
-   and 5.06:1 against --accent-soft over the card. All three are above
-   the 4.5 threshold for normal-size text. It is not dimmed with
-   opacity, which is what pushed the old hint text down to 3.0-3.2:1.
-
-   The arrow is decorative, so it is aria-hidden: a screen reader
-   announces "Recipes — Cook and contribute recipes." from the
-   aria-label on the link itself, and the emoji is not read as a
-   stray glyph. */
-.nav-mobile-property-link {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 18px;
-  padding: 10px 0;
-  font-size: 16px;
-  color: var(--sub);
-  text-decoration: none;
-  min-height: 44px;
-  box-sizing: border-box;
-  transition: color 0.12s;
-}
-.nav-mobile-property-link:hover {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.nav-mobile-property-link:focus-visible {
-  color: var(--accent);
-}
-.nav-mobile-property-arrow {
-  font-size: 13px;
-  line-height: 1;
-}
-.nav-mobile-link {
-  display: block;
-  padding: 12px 18px;
-  font-size: 16px;
-  color: var(--ink);
-  text-decoration: none;
-  border-radius: var(--radius);
-  transition: background 0.12s, color 0.12s;
-  min-height: 44px;
-  box-sizing: border-box;
-}
-.nav-mobile-link:hover,
-.nav-mobile-link--on,
-.nav-mobile-link[aria-current='page'] {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.nav-mobile-link--accent {
-  background: var(--accent);
-  color: var(--accent-ink) !important;
-  border-radius: 999px;
-  margin: 8px 18px 0;
-  text-align: center;
-  font-weight: 500;
-}
-.nav-mobile-link--accent:hover {
-  filter: brightness(0.95);
-}
-.nav-mobile-divider {
-  height: 1px;
-  background: var(--line);
-  margin: 10px 18px;
-}
-.nav-mobile-search-slot {
-  padding: 0 18px;
-}
-.nav-mobile-auth {
-  padding: 4px 18px 8px;
-}
-
-/* Mode visibility: search vs menu never simultaneous */
-.nav-mobile-panel[data-mode='search'] [data-panel-section='menu'] {
-  display: none;
-}
-.nav-mobile-panel[data-mode='menu'] [data-panel-section='search'] {
-  display: none;
-}
-
-/* PR 1 — the breakpoint moves from 960px to 1200px.
-   `.gst-navlinks` is now `flex: 0 0 auto` (see global.css): the five
-   primary links need 432px of their own, plus the brand, the property
-   switch, the search field and the right-hand auth block. Below 1200px
-   there is not enough room for all of that, so the primary nav, the
-   header search and the property switch collapse into the mobile
-   menu — the same thing that already happened below 960px.
-
-   Above 1200px nothing collapses and nothing overlaps: the nav links
-   keep their natural width and the brand/search give up space. */
-@media (max-width: 1200px) {
-  .gst-navlinks {
-    display: none;
-  }
-  .gst-navr > .gst-nav-add-dish,
-  .gst-navr :global(.auth-links),
-  .gst-navr :global(.auth-relative),
-  .gst-header-search,
-  .property-switch--desktop {
-    display: none;
-  }
-  .nav-mobile-toggle,
-  .nav-mobile-search,
-  .nav-mobile-close {
-    display: inline-flex;
-  }
-  .gst-nav-in {
-    gap: 6px;
-  }
-  .gst-brand {
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-  .gst-wordmark {
-    font-size: clamp(20px, 6vw, 28px);
-  }
-  .gst-navr {
-    gap: 2px;
-    flex-shrink: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .property-switch__opt,
-  .gst-navlink,
-  .nav-mobile-link,
-  .nav-mobile-panel {
-    transition: none !important;
-  }
-}
-</style>

@@ -1,0 +1,857 @@
+---
+/*
+ * THE DISH PAGE'S BODY.
+ *
+ * One template, two routes.
+ *
+ * The site had TWO dish pages: the English one at /dishes/<slug> and
+ * the localised one at /<locale>/dishes/<slug>. They were different
+ * pages, not the same page in two languages -- the localised one was
+ * missing the map, the anatomy, the culture, the depth reader, the
+ * history, the practice notes and the recipes. A reader who arrived in
+ * Arabic got a shorter, older page than a reader who arrived in
+ * English, and the site's own rule -- "one template per page type" --
+ * was being broken by the two of them.
+ *
+ * So the body lives HERE, and both routes render it. The routes keep
+ * what is genuinely theirs: the URL they are served at, the language
+ * they answer in, the hreflang set, the canonical URL, and the
+ * English-fallback notice.
+ *
+ * WHAT THE BODY DOES NOT DECIDE
+ *
+ * The title, the description, the canonical URL and the alternates are
+ * the ROUTE's business: the English page canonicalises to the English
+ * URL and the locale page to its own, and a shared body that decided
+ * them would break one of the two. So they stay on the entry points.
+ *
+ * The ORDER of the sections is the body's, and it is the spec's order
+ * (DISH-PAGE.md §4). DOM order is reading order: CSS may change the
+ * layout at a width, but it never reorders the DOM.
+ */
+/*
+ * THE DISH PAGE'S STYLESHEETS.
+ *
+ * THEY BELONG HERE, NOT ON A ROUTE.
+ *
+ * The dish page's CSS used to be imported by the ENGLISH route's
+ * frontmatter, because the English route used to draw the dish. Now
+ * that the body draws it -- and BOTH routes render the body -- the CSS
+ * has to come with the markup, or the localised page renders the
+ * dish page's markup with none of the dish page's CSS.
+ *
+ * That is not a small difference: `dish-page.css` carries the `dp-`
+ * building blocks (the first screen, the rail, the section shells),
+ * `field-guide.css` carries the anatomy explorer, the hero actions and
+ * the "find it" block, and MapLibre's CSS carries the map's controls.
+ *
+ * So they are imported HERE, next to the markup they style, which is
+ * where they were always going to end up.
+ */
+import "../styles/dish-page.css";
+import "../styles/field-guide.css";
+import "maplibre-gl/dist/maplibre-gl.css";
+
+import type { DishPageModel } from "../lib/dishPageModel";
+
+export interface Props {
+  /** Everything the page's data is derived from. */
+  model: DishPageModel;
+  /** The URL of THIS page -- what the reader shares. */
+  shareUrl: string;
+  /** True when the API answered in English because the dish has no translation. */
+  servedEnglish?: boolean;
+  /** The category / method / region path pages, for the overview's links. */
+  pathPages?: PathPageSlugs | null;
+  /** The slug that was asked for -- the not-found state names it. */
+  slug: string;
+}
+
+const {
+  model,
+  shareUrl,
+  servedEnglish = false,
+  pathPages = null,
+  slug,
+} = Astro.props;
+
+import { beatsForTheReader } from "../lib/dishPageModel";
+import { DISH_SECTION_IDS } from "../lib/dishSections";
+import {
+  DISH_HISTORY_STRINGS,
+  DISH_SECTION_KICKERS,
+  DISH_SECTION_LEDES,
+  DISH_WHERE_STRINGS,
+} from "../lib/dishStrings";
+import type { PathPageSlugs } from "../lib/filterPages";
+import { hasPracticeContent } from "../lib/practiceNotes";
+import { AnatomyComponentStack } from "./AnatomyComponentStack";
+import { DishAnatomyExplorer } from "./DishAnatomyExplorer";
+import { DishContentSections } from "./DishContentSections";
+import { DishDepthReader } from "./DishDepthReader";
+import { DishDetail } from "./DishDetail";
+import { DishNearby } from "./DishNearby";
+import DishPractice from "./DishPractice";
+import { DishSectionNav } from "./DishSectionNav";
+import { DishCulture } from "./dish/DishCulture";
+import DishHistorySection from "./dish/DishHistory";
+import { DishMadeOf } from "./dish/DishMadeOf";
+import DishMapFrame from "./dish/DishMap";
+import DishWhere from "./dish/DishWhere";
+import HistoricVenues from "./dish/HistoricVenues";
+import JourneyMap from "./dish/JourneyMap";
+import SectionShell from "./dish/SectionShell";
+import { EditDishButton } from "./EditDishButton";
+import { RelatedDishes } from "./RelatedDishes";
+
+const {
+  data,
+  atlasData,
+  notFound,
+  journeyBeats,
+  journeyLineages,
+  journeyMovements,
+  journeyGap,
+  visibleJourneyBeats,
+  relations,
+  journeyStatus,
+  journeyWithheld,
+  depth,
+  hubRecipesForThisDish,
+  ingredientPageIndex,
+  ingredientPageSlugs,
+  madeOfIngredients,
+  depthCulture,
+  depthVenues,
+  depthNames,
+  depthStories,
+  depthAnatomy,
+  findItOwnNativeName,
+  findItNames,
+  findItQuestions,
+  practiceSection,
+  practiceQuestions,
+  findItQuestionList,
+  historyBeats,
+  dishSources,
+  sourceLocators,
+  sourceNumbers,
+  sourceClaims,
+  historySourceNumbers,
+  dishSummaries,
+  dishSummary,
+  dishPlaceName,
+  dishFamilySlug,
+  samePlaceDishes,
+  sameFamilyDishes,
+  dishThreads,
+  journeyMapPoints,
+  journeyMapLines,
+  contributeHref,
+  PHONE_CHAPTER_LIMIT,
+  hiddenChapters,
+  journeySummary,
+  atlasPlaces,
+  wherePlaces,
+  mapPlaces,
+  mapVenues,
+  documentedOriginAssociation,
+  originPin,
+  sectionLinks,
+  firstScreenActionCounts,
+} = model;
+---
+
+
+{/*
+  THE JOURNEY'S STYLESHEET.
+
+  It lives at a PUBLIC path on purpose. A CSS `import` in a
+  module makes the bundler hoist the stylesheet into the page's
+  CSS bundle, so every dish page would download it -- even the
+  ones that do not render the journey. See `DishJourneyPilot.tsx`.
+
+  It is linked here, in the HEAD, so the server-rendered cards
+  are styled from the first paint. The pilot loaded it from a
+  client effect, which was fine for a pilot and would be a flash
+  of unstyled content for a live page.
+*/}
+<link
+  rel="stylesheet"
+  href="/pilot/dish-journey-v2.css"
+  slot="head-extra"
+/>
+
+{data ? (
+  <>
+    {/* ─── THE OVERVIEW ISLAND ───────────────────────────────────────
+        One island: breadcrumb, eyebrow, name, native name,
+        description, key ingredients, origin statement, facts table,
+        tags, cover, long description, gallery, provenance.
+
+        It is ONE island because the cover belongs BESIDE the title:
+        the mockup puts the photograph in the Overview next to the
+        title and the introduction, and on a wide screen the two
+        sit side by side. Splitting the overview in two to put the
+        nav between them pulled the cover out of that grid, and the
+        photograph dropped below the title. */}
+
+
+    <DishDetail
+      dish={data.dish}
+      origin={data.origin}
+      categories={data.categories}
+      tags={data.tags}
+      media={data.media}
+      shareUrl={shareUrl}
+      unevidenced={data.unevidenced}
+      actionCounts={firstScreenActionCounts}
+      dimensions={data.dimensions}
+      names={data.names}
+      places={atlasPlaces}
+      preparations={data.preparations}
+      ingredients={data.ingredients}
+      knownIngredientSlugs={ingredientPageSlugs}
+      hasWhere={atlasPlaces.length > 0 || data.origin !== null}
+      hasHistory={true}
+      hasConnections={true}
+      hasVariants={true}
+      hasIngredients={true}
+      hasRecipes={true}
+      hasSources={true}
+      hasCulture={depthCulture}
+      hasWhereToEat={depthVenues}
+      hasNameTrail={depthNames}
+      hasStories={depthStories}
+      hasAnatomy={depthAnatomy}
+      client:load
+    />
+
+    {/* ─── THE BODY GRID (DISH-PAGE.md §3) ──────────────────────────
+        ≥ 1200 px: `var(--rail-w) minmax(0, 1fr)` with a vertical sticky
+        rail in column 1 and all body sections in column 2.
+        < 1200 px: one column with a horizontal sticky rail directly
+        under the masthead that follows the reader to the end of the page. */}
+    <div class="dp-body">
+      <aside class="dp-body__rail">
+        <DishSectionNav
+          dishName={data.dish.name}
+          links={sectionLinks}
+          client:load
+        />
+      </aside>
+      <div class="dp-body__main">
+
+
+    {/* PLACES & TRADITIONS — the typed associations (P4).
+
+    This REPLACES the "Origin" band, which asserted a SETTLED
+    origin for a dish whose own journey says the origin is
+    contested — falafel's page said "Origin Israel" directly above
+    a journey that said Egypt and the Levant. The associations keep
+    emergence, tradition, documentation and spread SEPARATE, and
+    the legacy value appears under its own heading, marked as
+    discovery data.
+
+    The island hydrates near the viewport and can retry when the
+    build could not fetch associations. */}
+    <div class="wrap">
+      {/* ─── Where it belongs (WP-C2) ──────────────────────────────
+
+      The mockup's second section. It groups the two blocks that
+      are ABOUT GEOGRAPHY under one heading: the typed place
+      associations and the map of the associated place.
+
+      The heading carries the anchor the nav links to
+      ("where-heading"). The two blocks keep their own anchors
+      for their deep links — the nav does not list them, because
+      it would then offer two ways to reach the same geography.
+
+      ONE SECTION, ONE HEADING (D21-2 / the brief's WP-C2b).
+      This page used to carry THREE headings about the same
+      geography: "Where it belongs", "Places & traditions" (a
+      heading inside the island), and "Where Moussaka is
+      associated" (the legacy origin band, a whole separate
+      section). A reader landing on the page could not tell
+      whether these were three facts or one fact stated three
+      times.
+
+      The legacy band is now MERGED INTO THIS SECTION: the map
+      sits BESIDE the list, under this one heading, so the
+      picture and the claims are read together. The legacy value
+      keeps its own label inside the island's "Unverified
+      associations" group -- where it already lived, with its
+      discovery-data warning -- so nothing is lost by merging
+      the sections, and the second map and the duplicate heading
+      both go.
+
+      The map here is the MAP OF THE ASSOCIATED PLACE, not a
+      claim that the dish was invented there. It comes after the
+      associations so the reader meets the claims before the
+      picture. */}
+      <SectionShell
+        id={DISH_SECTION_IDS.where}
+        title="Where it belongs"
+        kicker={DISH_SECTION_KICKERS.whereItBelongs}
+        lede={DISH_SECTION_LEDES.whereItBelongs}
+        className="dish-where"
+      >
+        {/*
+          THE LIST AND THE MAP.
+
+          WP-V3 Step 3 replaces the `AtlasPlaces` island here.
+
+          THE OLD ISLAND DID FOUR THINGS, AND THREE OF THEM WERE
+          NOT THE SECTION'S JOB:
+
+            * it fetched the atlas data on the client, so the
+              section's claims were not in the server HTML at
+              all -- a reader with JS off got a section heading
+              and nothing under it;
+            * it drew its own map, in the site's old green, with
+              one dot for a DISCOVERY value the page itself
+              called unverified;
+            * it printed "Places & traditions" as a SECOND
+              heading inside the section, so the section had two
+              H2s about one thing;
+            * and it grouped the rows by the API's four legacy
+              groups, which are not the three §4.5 asks for.
+
+          So the section is now: THE LIST (the claims, in the
+          server HTML, grouped the way §4.5 groups them) beside
+          THE MAP (the picture, in the teal the site uses for
+          association), then the historic venues, then the dark
+          band.
+
+          THE LIST IS STATIC. It makes claims about places, and
+          a claim has to be the same for every reader -- so it
+          ships no JavaScript at all. Only the map is an island,
+          and it is an island because MapLibre cannot be
+          server-rendered.
+        */}
+        <div class="dp-where">
+          <DishWhere
+            places={wherePlaces}
+            relatedHeading={DISH_WHERE_STRINGS.relatedHeading}
+            legacyHeading={DISH_WHERE_STRINGS.legacyHeading}
+            legacyNote={DISH_WHERE_STRINGS.legacyNote}
+            emptyText={DISH_WHERE_STRINGS.placesEmpty}
+            mapId="where-places"
+          />
+
+          {/*
+            THE MAP, BESIDE THE LIST.
+
+            A SIBLING, not a child of the list: the map is an
+            island and the list is static, and a static React
+            tree cannot hold a hydrating island.
+          */}
+          <div class="dp-where__map-col">
+            <DishMapFrame
+              places={mapPlaces}
+              venues={mapVenues}
+              originPin={originPin}
+              dishName={data.dish.name}
+              listId="where-places"
+              fallbackText={DISH_WHERE_STRINGS.mapFallback}
+              loadingText={DISH_WHERE_STRINGS.mapLoading}
+              emptyText={DISH_WHERE_STRINGS.mapEmpty}
+              credit={{
+                href: "https://www.openstreetmap.org/copyright",
+                label: DISH_WHERE_STRINGS.osmCredit,
+              }}
+              client:visible
+            />
+          </div>
+        </div>
+
+        {/*
+          THE HISTORIC VENUES.
+
+          The H3 appears only when there is at least one venue
+          (§4.5), and the component returns nothing at all when
+          there is none -- not an empty heading.
+
+          The venues come out of the DEPTH record, and the depth
+          reader renders them too. So the depth reader is told
+          to leave them out, the same way it is told to leave
+          Culture out for Step 2: the section and the data are
+          in different places, and a section that appears twice
+          on a page is a fact stated twice.
+        */}
+        <HistoricVenues
+          venues={depth?.venues.history ?? []}
+          heading={DISH_WHERE_STRINGS.venuesHeading}
+          competingHeading={DISH_WHERE_STRINGS.competingHeading}
+          sourceLabel="Source"
+        />
+      </SectionShell>
+    </div>
+
+    {/* ─── THE DEPTH READER, PART ONE ───────────────────────────────
+    The three researched sections that come BEFORE the History
+    section: Anatomy, Culture, Where to eat it.
+
+    They render to STATIC HTML, like the sections above them: no
+    `client:` directive, so they ship no JavaScript at all. A
+    section that claims something has to be the same for every
+    reader.
+
+    THEY GO HERE because the owner set the order of the page:
+    Overview, Anatomy, Culture, Where to eat it, History,
+    Connections, Variants, Recipes, Sources. The History section
+    is rendered by the content sections below, and it carries the
+    Name trail and the Stories as its own subsections, so those
+    two are NOT rendered here -- see `DishDepthHistorySubsections`
+    below.
+
+    A dish with no depth rows renders nothing here, and the
+    section nav does not offer the depth links for it. */}
+
+    {/* THE ANATOMY EXPLORER — ITS OWN ISLAND.
+
+    It sits BEFORE the depth reader, because the owner's order is
+    Overview, Anatomy, Culture, Where to eat it, History — and
+    the depth reader carries Culture and Where to eat it.
+
+    It is a separate island, not a part of the depth reader,
+    because the depth reader ships NO JavaScript at all. That is
+    deliberate: a section that makes claims has to be the same
+    for every reader, and a section that needs no script cannot
+    be half-loaded when a reader arrives. The explorer DOES need
+    a script — it is a selection — so it is mounted here, on its
+    own, and the depth reader is left alone.
+
+    `client:load`, not `client:visible`: the anatomy is near the
+    top of the page, and a reader who chooses a marker should
+    not wait for the island to hydrate. */}
+
+    {/*
+      THE "WHAT'S IN IT" SECTION.
+
+      WP-V3 Step 2 wraps the anatomy in the design lane's
+      section: the figure beside its legend, the "Also in it"
+      list of the ingredients the legend does not name, and the
+      "Prepared components" list.
+
+      The FIGURE IS THE EXISTING ISLAND. `DishAnatomyExplorer`
+      already owns the markers, the scroll-spy and the detail
+      panel, and it does it well -- so it is passed through as
+      a slot and none of its behaviour changes. This section
+      owns the FRAME around it.
+
+      It renders to static HTML around the island: the island
+      inside it hydrates, the section around it does not need
+      to. */}
+    {depth && depthAnatomy ? (
+      <div class="wrap">
+        {/*
+          THE FIGURE AND ITS LEGEND.
+
+          The explorer ALREADY renders both: the plate with its
+          markers, and the numbered legend beside it. It is
+          mounted here, untouched, and it keeps its
+          `client:load` -- it is a selection, so it needs a
+          script, and it is the only part of this section that
+          does.
+
+          THE DESIGN LANE'S SECTION IS ITS SIBLING, not its
+          parent, and that is the boundary this file already
+          learned the hard way: a static React tree cannot hold a
+          hydrating island, and passing one in as a prop fails
+          the render with "Objects are not valid as a React
+          child". So the island is mounted here, and the lists
+          -- "Also in it", the prepared components, the four
+          Tier-2 layers -- are a static React sibling below it.
+        */}
+        <DishAnatomyExplorer
+          anatomy={depth.anatomy}
+          dishName={data?.dish?.name ?? ""}
+          description={data?.dish?.shortDescription ?? null}
+          ingredients={data?.ingredients ?? []}
+          knownIngredientSlugs={ingredientPageSlugs}
+          hasDepthBundle={depth != null}
+          client:load
+        />
+
+        {/*
+          THE DESIGN LANE'S "WHAT'S IN IT".
+
+          The heading, the kicker, and the LISTS: "Also in it"
+          (only the ingredients the legend does not already
+          name), the prepared components, or -- for a dish with
+          no plate -- the four Tier-2 layers.
+
+          It is a STATIC React component: no `client:` directive,
+          so it ships no JavaScript at all. A section that lists
+          what is in a dish has to be the same for every reader.
+
+          It is a SIBLING of the island above, not its child: a
+          static React tree cannot hold a hydrating island, and
+          passing one in as a prop fails the whole page's render
+          with "Objects are not valid as a React child". The
+          page learned that the hard way; this is the same
+          boundary, respected.
+        */}
+      </div>
+    ) : (
+      /* THE BASELINE.
+       *
+       * A dish with no anatomy yet gets NO empty frame: an
+       * illustration box with nothing in it is worse than no
+       * box, because it promises an explanation it does not
+       * have.
+       *
+       * Instead it gets what it actually has -- the ingredient
+       * list, GROUPED INTO THE LAYERS a plate would have shown
+       * them in. There is no slug-specific branch anywhere: the
+       * note says what the dish has and what is coming, and
+       * the SAME element serves the 1,400+ dishes that have no
+       * anatomy at all.
+       *
+       * It is the SHARED component, the same one the anatomy
+       * island renders when it finds no drawing. Before this,
+       * the two paths rendered different headings, different
+       * notes and different lists -- so a dish that fell back
+       * through one looked different from a dish that fell
+       * back through the other. One fallback, one markup.
+       *
+       * Two cases, told apart by what the dish actually has, not
+       * by which dish it is:
+       *
+       *   - it has a depth bundle, so it has history, culture
+       *     and sources. The note says so, and points at them.
+       *   - it has no depth bundle at all. The note says the
+       *     Field Guide has only the ingredients so far, which
+       *     is the honest description of laksa. */
+      <div class="wrap">
+        <AnatomyComponentStack
+          ingredients={data?.ingredients ?? []}
+          knownIngredientSlugs={ingredientPageIndex}
+          dishName={data?.dish?.name ?? "this dish"}
+          hasDepthBundle={depth != null}
+          heading={`Inside this ${data?.dish?.name ?? "dish"}`}
+        />
+      </div>
+    )}
+
+
+    {/*
+      THE CULTURE SECTION, IN THE DESIGN LANE'S SHAPE.
+
+      WP-V3 Step 2: a culture item is a CLAIM, so it is a rule
+      above it, the claim, and its evidence under it -- not a
+      card. The old card-shaped section is still in
+      `DishDepthReader` for every other caller.
+
+      IT IS A SIBLING OF THE DEPTH READER, not a child of it,
+      and that is not a style choice. The depth reader renders
+      to STATIC HTML, and a static React tree cannot hold a
+      React element passed in as a prop -- the page fails to
+      render with "Objects are not valid as a React child". So
+      the depth reader is told to LEAVE CULTURE OUT
+      (`withoutCulture`), and the design lane's section is
+      rendered here, beside it.
+
+      It renders to static HTML too: no `client:` directive, so
+      it ships no JavaScript at all. A section that claims
+      something has to be the same for every reader. */}
+    {depth && depth.culture.length > 0 ? (
+      <div class="wrap">
+        <SectionShell
+          id={DISH_SECTION_IDS.culture}
+          title="Culture"
+          kicker={DISH_SECTION_KICKERS.culture}
+        >
+          <DishCulture items={depth.culture} />
+        </SectionShell>
+      </div>
+    ) : null}
+
+    {depth ? (
+      <div class="wrap">
+        <DishDepthReader
+          depth={depth}
+          dishName={data?.dish?.name ?? ""}
+          withoutCulture
+          withoutVenues
+        />
+      </div>
+    ) : null}
+
+    {/* "FIND IT NEAR YOU".
+
+    It sits AFTER the depth reader and BEFORE the content
+    sections, because it is a different kind of thing from
+    both: the depth reader and the content sections make
+    claims the site can support, and this block is a live
+    search of OpenStreetMap that the site has not checked. It
+    says so, and it keeps its places apart from "Where to eat
+    it", which lists only places the dish's own sources name.
+
+    `client:visible`: the island, and the map library it loads
+    only once there are places to show, cost nothing for a
+    reader who never scrolls this far. */}
+    <div class="wrap">
+      <DishNearby
+        slug={slug ?? ""}
+        dishName={data?.dish?.name ?? ""}
+        names={findItNames}
+        tableQuestions={findItQuestionList}
+        client:visible
+      />
+    </div>
+
+    {/* PHASE D -- THE PRACTICE MODULES.
+     *
+     * "What is this dish prepared like, and how is it eaten?"
+     *
+     * It is an island because the COMPARISON is a selection: the
+     * chosen form is state, and it must be shared by the tabs and
+     * the panel.
+     *
+     * `client:load`, NOT `client:visible`. The comparison IS the
+     * module's core interaction, and a keyboard reader can reach
+     * a button with the TAB key long before it scrolls into
+     * view -- so `client:visible` would leave the buttons
+     * focusable and DEAD. The visual gate caught exactly that:
+     * focusing a tab and pressing ArrowRight changed nothing,
+     * because the island had not hydrated.
+     *
+     * Every panel is in the document either way, so the CONTENT
+     * is readable without the script; only the selection needs
+     * it. But a focusable button that does nothing is worse
+     * than no button, so the script loads with the page.
+     * It renders NOTHING when the dish has no practice notes, so
+     * the ~1,400 dishes that have none get no empty heading
+     * promising something they do not have.
+     *
+     * The section is placed AFTER the anatomy and BEFORE the
+     * content sections: the reader has just learned what is IN
+     * the dish, and now learns what it is PREPARED like and how
+     * it is eaten. */}
+    {practiceSection && hasPracticeContent(practiceSection) ? (
+      <div class="wrap">
+        <DishPractice
+          notes={depth?.practice?.notes ?? []}
+          dishName={data?.dish?.name ?? ""}
+          client:load
+        />
+      </div>
+    ) : null}
+
+    {/* THE CONTENT SECTIONS (WP-C2) — History, Connections, Variants,
+    Ingredients + Recipes, Sources. In the blueprint's order.
+
+    They render to STATIC HTML: no `client:` directive, so this
+    section ships no JavaScript at all. That is deliberate — a
+    section that makes claims about a dish should be the same for
+    every reader, and a section that needs no JavaScript cannot be
+    half-loaded when a reader arrives.
+
+    The order is the mockup's: Where it belongs (the map above) →
+    History → Connections → Variants → Ingredients + Recipes →
+    Sources. */}
+    {/*
+      THE JOURNEY CARDS, AS THEIR OWN ISLAND.
+
+      They have to hydrate: they hold a MapLibre map per chapter
+      and the rail's controls. And they cannot live inside the
+      static `DishContentSections` tree -- a static React tree
+      cannot hold a hydrating island, and the History section
+      must stay static so a section that makes claims is the
+      same for every reader.
+
+      So the island is rendered here and passed down as an
+      ELEMENT. The boundary between Astro and React carries
+      values and elements; it does not carry state.
+    */}
+    {/* ─── THE JOURNEY — ITS OWN ISLAND ────────────────────────
+    The History section, presented as the journey's dated map
+    cards.
+
+    IT IS AN ISLAND because the cards hold a MapLibre map per
+    chapter and the rail's controls. It has to hydrate.
+
+    IT IS NOT INSIDE `DishContentSections` because that component
+    renders to STATIC HTML -- `renderToStaticMarkup` cannot
+    serialise a React element passed in as a prop, and the page
+    fails to render with "Objects are not valid as a React
+    child". So the History section is a SIBLING of the static
+    sections, in the owner's order: ... Where to eat it, History,
+    Connections, Variants, Recipes, Sources.
+
+    `client:load`, NOT `client:visible`. The cards are below the
+    fold, but `client:visible` hydrates them only when the reader
+    scrolls near -- and the RAIL's position indicator, the
+    previous/next controls and the citation jumps must work for
+    a reader who never scrolls the page at all. A rail whose
+    controls are dead until the reader scrolls to it is a rail
+    that does not work.
+
+    The claim list -- the pre-Phase-B presentation -- is the
+    fallback and renders in the static sections when this island
+    is not mounted.
+
+    The beats are ALREADY FILTERED: `visibleBeats()` runs on the
+    page below, so the island never filters again. */}
+    {/*
+      THE ISLAND IS MOUNTED WHENEVER THE JOURNEY HAS A STATE --
+      including the GAP. The gap state -- "no historical journey
+      is available for this dish yet" -- is the reader's most
+      important answer on a dish with no chronology, and it must
+      come from ONE place. If the gap lived in the static
+      `DishHistory` and the cards lived in the island, the two
+      presentations would drift, and one of them would claim a
+      research gap the other had quietly filled.
+    */}
+    {journeyStatus === "unavailable" ? null : (
+      <div class="wrap">
+        {/*
+          THE HISTORY SECTION -- WP-V3 STEP 4 (DISH-PAGE.md §4.6).
+
+          It replaces the `DishJourneyIsland`, which drew the
+          journey as MAP CARDS in its own island. The section now
+          holds claims in the server HTML, with a picture beside
+          them.
+
+          THE MAP IS A SIBLING, NOT A CHILD.
+
+          The map is a hydrating island (MapLibre cannot be
+          server-rendered) and `DishHistory` is a static React
+          tree. An Astro/React boundary cannot carry an island
+          as a prop -- it fails the page's render with "Objects
+          are not valid as a React child" -- so the map is
+          mounted HERE, by the Astro page, and the section is
+          rendered as its SIBLING. The same boundary Step 2 and
+          Step 3 found.
+
+          AND THE CHAPTERS ARE THE MAP'S SIBLING TOO.
+
+          The map's "Skip the map" link points at the chapter
+          list, and the phone's summary line points at the rest
+          of the chapters. So the two are side by side, in this
+          order in the DOM: the map first, because §4.6 puts it
+          above the chapters at 900-1199 px, and the reading
+          order is the DOM order.
+        */}
+        <div class="dp-history__layout">
+          <JourneyMap
+            points={journeyMapPoints}
+            lines={journeyMapLines}
+            activeId={null}
+            dishName={data.dish.name}
+            chaptersId="history-chapters"
+            fallbackText={DISH_HISTORY_STRINGS.mapFallback}
+            loadingText={DISH_HISTORY_STRINGS.mapLoading}
+            credit={{
+              href: "https://www.openstreetmap.org/copyright",
+              label: DISH_HISTORY_STRINGS.osmCredit,
+            }}
+            emptyText={DISH_HISTORY_STRINGS.mapEmpty}
+            summaryText={journeySummary}
+            showMapText={DISH_HISTORY_STRINGS.showJourneyMap}
+            client:visible
+          />
+
+          <DishHistorySection
+            dishName={data.dish.name}
+            beats={historyBeats}
+            movements={journeyMovements}
+            nameTrail={depth?.nameTrail ?? []}
+            stories={depth?.stories ?? []}
+            heading="History"
+            headingId={DISH_SECTION_IDS.history}
+            nameTrailHeading={DISH_HISTORY_STRINGS.nameOverTime}
+            nameTrailHeadingId={DISH_SECTION_IDS.nameTrail}
+            storiesHeading={DISH_HISTORY_STRINGS.storiesTold}
+            storiesHeadingId={DISH_SECTION_IDS.stories}
+            gapHeading={DISH_HISTORY_STRINGS.gapHeading}
+            gap={journeyGap?.gap ?? null}
+            searchedWhere={journeyGap?.lookedWhere ?? null}
+            searchedWhen={journeyGap?.lookedWhen ?? null}
+            addSourceHref={contributeHref}
+            addSourceText={DISH_HISTORY_STRINGS.addSource}
+            lede={DISH_HISTORY_STRINGS.lede(data.dish.name)}
+            rule={DISH_HISTORY_STRINGS.rule}
+            conflictNote={DISH_HISTORY_STRINGS.conflictingStories}
+            sourceNumbers={historySourceNumbers}
+          />
+        </div>
+      </div>
+    )}
+
+    <div class="wrap">
+      <DishContentSections
+        dish={data.dish}
+        relations={relations}
+        variants={data.variants}
+        ingredients={data.ingredients}
+        sources={dishSources}
+        sourceLocators={sourceLocators}
+        sourceClaims={sourceClaims}
+        threads={dishThreads}
+        sameFamilyDishes={sameFamilyDishes}
+        samePlaceDishes={samePlaceDishes}
+        familySlug={dishFamilySlug}
+        suggestHref={`/contribute?dish=${data.dish.slug}&section=sources`}
+        evidenceHref="/evidence"
+        allFormsHref={`/dishes/${data.dish.slug}/variants`}
+        browseRecipesHref="/recipes"
+        browseRecipesText="Browse recipes →"
+        knownIngredientSlugs={ingredientPageSlugs}
+        recipes={hubRecipesForThisDish}
+        journeyBeats={beatsForTheReader(journeyBeats)}
+        journeyMovements={journeyMovements}
+        journeyLineages={journeyLineages}
+        journeyStatus={journeyStatus}
+        journeyWithheld={journeyWithheld}
+        unevidenced={data.unevidenced}
+        depth={depth}
+        journeyAsCards={journeyStatus !== "unavailable"}
+      />
+    </div>
+
+    {/* Related dishes — the food-genealogy network. Mounted as its own
+    island so the SSR-rendered dish body stays fast and the relations
+    load asynchronously without blocking the page. `client:visible`
+    defers the fetch until the user scrolls near it. */}
+    <div class="wrap" style="padding-bottom: var(--space-8);">
+      <RelatedDishes slug={data.dish.slug} client:visible />
+    </div>
+
+    {/* Edit button — separate island so it's auth-gated but the rest of
+    the dish page remains a static, fast, fully-cached page. */}
+    <div class="wrap" style="padding-bottom: var(--space-8);">
+      <EditDishButton slug={data.dish.slug} client:load />
+    </div>
+      </div>
+    </div>
+  </>
+) : (
+  /*
+     THE DISH DOES NOT EXIST.
+
+     The site's own not-found shell, the same one `404.astro` uses, so
+     a dish that does not exist looks like every other not-found on
+     the site.
+
+     The old markup carried a `text-center` class that NO STYLESHEET
+     DEFINES -- it came from Tailwind, and this page is not Tailwind
+     -- and a bare `.sub`, which is centred and muted on its own. So
+     the centre came from the shell and the muted grey came from
+     `.sub`, which both exist.
+  */
+  <section class="not-found">
+    <h1 class="page-header">Dish not found</h1>
+    <p class="sub">
+      We don't have a dish with the slug{" "}
+      <code style="background: var(--accent-soft); padding: 2px 6px; border-radius: 4px; font-family: var(--mono); font-size: 14px;">
+        {slug}
+      </code>
+    </p>
+    <a href="/dishes" class="btn-accent">
+      Browse all dishes
+    </a>
+  </section>
+)}

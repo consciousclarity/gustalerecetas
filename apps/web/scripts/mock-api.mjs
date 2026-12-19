@@ -313,7 +313,191 @@ function withRelation(detail) {
     // WP-C4: the claims. A capture that predates them has none, and
     // the page renders its empty state rather than inventing them.
     claims: Array.isArray(detail.claims) ? detail.claims : [],
+    // WP-V4 STEP 4: THE STORY.
+    //
+    // The steps and the connections between them, derived the way
+    // the API derives them, so a build against the mock and a build
+    // against the API render the SAME PAGE.
+    ...deriveThreadStory(groups, detail),
   };
+}
+
+// ─── THE THREAD'S STORY: THE STEPS, AND THE LINES BETWEEN THEM ──────────
+//
+// THE STEPS ARE THE THREAD'S DISHES, IN THE EDGES' ORDER.
+//
+// The API orders the edges by `sortOrder` DESC, then by name. The
+// capture's groups are already in that order (the capture was taken
+// from the API), so flattening the groups preserves it -- and the
+// order is the EDITORIAL order, which is what the story walks.
+//
+// The step's POINT comes from the capture's dish map, the same source
+// the API reads `dishes.origin_location` from. A dish that is not in
+// the map has no coordinate, and its step says so.
+//
+// THE LINES COME FROM THE CAPTURE'S CONNECTIONS.
+//
+// The capture's connections are dish-to-dish relations with both
+// endpoints' coordinates, and each one says whether it rests on a
+// source. A relation between two dishes of THIS thread that rests on
+// a source is a recorded movement, and it is the ONLY thing that gets
+// a line -- exactly as the API decides it.
+function deriveThreadStory(groups, detail) {
+  const dishes = [];
+  for (const group of Array.isArray(groups) ? groups : []) {
+    for (const dish of Array.isArray(group.dishes) ? group.dishes : []) {
+      dishes.push(dish);
+    }
+  }
+
+  // THE ORDER IS THE EDGES' ORDER, NOT THE GROUPS' ORDER.
+  //
+  // The API's steps are the `dish_lineages` EDGES, ordered by
+  // `sortOrder DESC, canonicalName` -- across every role. The
+  // capture's GROUPS are those same edges bucketed BY ROLE, so
+  // flattening the groups in group order gives a DIFFERENT order
+  // whenever the roles' sort orders interleave.
+  //
+  // It does, for the shipped capture: "Curry and Spiced Stew" has
+  // Tom Yum (sortOrder 1) in the cousins group and Laksa (2) and
+  // Kimchi Jjigae (4) in the groups after it -- so the group order
+  // puts Tom Yum before Laksa and Kimchi, and the edge order puts
+  // it last.
+  //
+  // The two orders mean two different stories: different step
+  // numbers, and a different set of NEIGHBOURING pairs -- which is
+  // exactly which pairs the page says have no recorded movement. So
+  // the mock sorts the way the API sorts.
+  dishes.sort((a, b) => {
+    const aSort = typeof a.sortOrder === "number" ? a.sortOrder : 0;
+    const bSort = typeof b.sortOrder === "number" ? b.sortOrder : 0;
+    if (bSort !== aSort) return bSort - aSort;
+    // The API's tie-break is the canonical name, and the collation
+    // is pinned to "C" -- so the comparison is by CODE POINT, never
+    // by `localeCompare` (which consults the locale's rules).
+    const aName = String(a.canonicalName ?? "");
+    const bName = String(b.canonicalName ?? "");
+    if (aName < bName) return -1;
+    if (aName > bName) return 1;
+    return 0;
+  });
+
+  // THE DISH'S POINT, from the capture's map.
+  //
+  // THE NORMALISED `MAP`, NOT `DATA.map`.
+  //
+  // `DATA.map` has TWO shapes: the committed capture holds a FLAT
+  // ARRAY of dish records, and the live snapshot holds the API's shape
+  // -- an OBJECT with `dishes` inside it. `MAP` (above) is the one
+  // place that normalises the two, and it is the list every other
+  // reader uses.
+  //
+  // Reading `DATA.map` here directly is the bug this replaces: with
+  // the snapshot, `Array.isArray(DATA.map)` is FALSE, the loop reads
+  // NO points, every step claims to have no coordinate, and the
+  // thread page renders with no map marks and no small multiples at
+  // all -- while the local mock build, which uses the capture, is
+  // green. So the page was correct against one data source and empty
+  // against the other, and only the PRODUCTION build found it.
+  const points = new Map();
+  for (const item of MAP) {
+    if (!item || typeof item.slug !== "string") continue;
+    points.set(item.slug, {
+      lat: item.lat ?? null,
+      lng: item.lng ?? null,
+      placeName: item.region?.name ?? null,
+    });
+  }
+
+  const steps = dishes.map((dish, index) => {
+    const point = points.get(dish.slug) ?? null;
+    const lat = point?.lat ?? null;
+    const lng = point?.lng ?? null;
+    return {
+      number: index + 1,
+      id: dish.id,
+      slug: dish.slug,
+      canonicalName: dish.canonicalName,
+      shortDescription: dish.shortDescription ?? null,
+      originName: dish.originName ?? point?.placeName ?? null,
+      lat,
+      lng,
+      locationStatus:
+        lat !== null && lng !== null
+          ? "located"
+          : (dish.originName ?? point?.placeName)
+            ? "named_only"
+            : "unknown",
+      role: dish.role,
+      explanation: dish.explanation ?? null,
+      changedElements: Array.isArray(dish.changedElements)
+        ? dish.changedElements
+        : [],
+      confidenceLevel: dish.confidenceLevel,
+      relation:
+        dish.relation ?? deriveRelation(dish.role, dish.confidenceLevel),
+    };
+  });
+
+  // THE LINES: every sourced relation between two dishes of THIS
+  // thread, and the NEIGHBOURING pairs always.
+  //
+  // The neighbours get an entry whatever happens, so the page can say
+  // for each step the reader walks past whether anything is recorded
+  // between it and the next one.
+  const connections = [];
+  const seenPairs = new Set();
+  const list = Array.isArray(DATA.connections?.connections)
+    ? DATA.connections.connections
+    : [];
+  for (const relation of list) {
+    if (!relation || relation.hasSource !== true) continue;
+    const from = steps.find((st) => st.slug === relation.from?.slug);
+    const to = steps.find((st) => st.slug === relation.to?.slug);
+    if (!from || !to) continue;
+    const pairKey = [from.number, to.number].sort((a, b) => a - b).join("-");
+    if (seenPairs.has(pairKey)) continue;
+    seenPairs.add(pairKey);
+    const forward = from.number < to.number;
+    connections.push({
+      fromNumber: from.number,
+      toNumber: to.number,
+      status: "recorded",
+      adjacent: Math.abs(from.number - to.number) === 1,
+      movement: {
+        id: relation.id,
+        relationship: relation.relationship,
+        relationshipName: relation.relationshipName,
+        reason: relation.reason ?? null,
+        strength: relation.strength,
+        directed: relation.directionKnown === true,
+        direction: forward ? "forward" : "backward",
+      },
+    });
+  }
+  for (let index = 0; index < steps.length - 1; index += 1) {
+    const step = steps[index];
+    const next = steps[index + 1];
+    const already = connections.find(
+      (c) =>
+        (c.fromNumber === step.number && c.toNumber === next.number) ||
+        (c.fromNumber === next.number && c.toNumber === step.number),
+    );
+    if (already) {
+      already.adjacent = true;
+      continue;
+    }
+    connections.push({
+      fromNumber: step.number,
+      toNumber: next.number,
+      status: "no_recorded_movement",
+      adjacent: true,
+      movement: null,
+    });
+  }
+  connections.sort((a, b) => a.fromNumber - b.fromNumber);
+
+  return { steps, connections };
 }
 
 // PR 4 — the EDITORIAL CONTENT TYPE, for the mock.
@@ -360,6 +544,118 @@ function mockContentType(d) {
 const MAP_RAW = DATA.map ?? [];
 const MAP = Array.isArray(MAP_RAW) ? MAP_RAW : (MAP_RAW.dishes ?? []);
 const DETAILS = DATA.details ?? {};
+
+/**
+ * THE DISH'S OWN NAMES -- the endonym in its own script, the exonym
+ * English gives it, and the romanization.
+ *
+ * The capture holds them per dish in `details[].names`, with the
+ * `kind` and the `script` beside each one. The API's `q` searches all
+ * three kinds, so the mock must offer all three too.
+ *
+ * This is a function rather than a map because the DETAILS are read
+ * from the capture at start-up and the names are looked up per dish
+ * during a filter -- a map would be one more thing to keep in step
+ * with the capture, for no gain.
+ */
+/**
+ * THE PLACE'S EVIDENCE STATUS -- `unevidenced`, `provisional` or
+ * `evidenced`, or null when the dish has no published place claim.
+ *
+ * The API reads it from `dish_place_associations`, on the dish's own
+ * `origin_geo_id`, with only the PUBLISHED rows. The capture holds the
+ * same thing in the ATLAS data: each dish's `placesAndTraditions`,
+ * with the place's `entityId`, its `entityKind` and its `evidence`.
+ *
+ * The origin's own row is the one that matters -- it is the place the
+ * dish's record names, and the place a card would print. A dish whose
+ * origin has no row in the atlas has no published place claim, so its
+ * card shows no place.
+ *
+ * The capture says 100 unevidenced and 3 evidenced, which is what the
+ * live database says too. The mock therefore shows a place on very
+ * few cards -- and that is the TRUTH, not a fixture artefact.
+ */
+function mockOriginEvidenceStatus(slug) {
+  const atlas = ATLAS[slug];
+  if (!atlas) return null;
+  const originId = (DETAILS[slug]?.origin ?? {}).id ?? null;
+  if (!originId) return null;
+  const places = atlas.placesAndTraditions ?? [];
+  // The row on the dish's OWN origin, and only a PLACE row: a
+  // community is a people, not a place.
+  const row = places.find(
+    (p) => p?.entityKind === "place" && p?.entityId === originId,
+  );
+  if (!row) return null;
+  const status = (row.evidence ?? {}).status;
+  if (
+    status === "unevidenced" ||
+    status === "provisional" ||
+    status === "evidenced"
+  ) {
+    return status;
+  }
+  return null;
+}
+
+/**
+ * THE ORIGIN'S ISO CODE -- the dish's origin country, as the code the
+ * site's own language map is keyed by.
+ */
+function mockOriginIsoCode(slug) {
+  return DETAILS[slug]?.origin?.isoCode ?? null;
+}
+
+/**
+ * THE DISH'S OWN NAMES -- the endonym in its own script, the exonym
+ * English gives it, and the romanization.
+ *
+ * The API gathers them in the list query, so the browse page's search
+ * can match them and its card can show the native one, without
+ * fetching a detail per dish. The mock answers the same way.
+ */
+function mockNames(slug) {
+  const names = DETAILS[slug]?.names;
+  if (!Array.isArray(names)) return [];
+  return names
+    .filter(
+      (n) =>
+        n &&
+        typeof n.name === "string" &&
+        n.name.length > 0 &&
+        (n.kind === "endonym" ||
+          n.kind === "exonym" ||
+          n.kind === "romanization"),
+    )
+    .map((n) => ({
+      language: n.language ?? "",
+      script: n.script ?? null,
+      name: n.name,
+      kind: n.kind ?? "endonym",
+      isPrimary: Boolean(n.isPrimary),
+    }))
+    .sort((a, b) => {
+      if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
+      const byLang = a.language.localeCompare(b.language);
+      if (byLang !== 0) return byLang;
+      return a.name.localeCompare(b.name);
+    });
+}
+
+function mockNamesFor(slug) {
+  const names = DETAILS[slug]?.names;
+  if (!Array.isArray(names)) return [];
+  return names
+    .filter((n) => n && typeof n.name === "string" && n.name.length > 0)
+    .filter(
+      (n) =>
+        n.kind === "endonym" ||
+        n.kind === "exonym" ||
+        n.kind === "romanization",
+    )
+    .map((n) => n.name);
+}
 // The ATLAS data — the three concepts per dish (ADR-004), captured
 // alongside the dish details. The atlas route is a DIFFERENT path from
 // the dish detail, so it needs its own capture and its own store.
@@ -539,6 +835,140 @@ function deriveCounts() {
   return { counts, definitions };
 }
 
+/*
+   THE ATLAS'S PLACES -- derived from the capture.
+
+   The live route (`apps/api/src/routes/atlas-places.ts`) answers
+   `GET /api/atlas/places` in ONE query: each place with its
+   centroid, its evidence state and its families, through the same
+   visibility function the rest of the API uses.
+
+   The mock cannot run SQL, but the capture holds the same facts, in
+   three blocks:
+
+     * `places`   -- each place's name, local name, ISO code and
+                     entity type, and its dish and relationship counts.
+     * `atlas`    -- each dish's VISIBLE place associations, each with
+                     its evidence state and its food families.
+     * `map`      -- each mapped dish's coordinates and its region.
+
+   So the mock derives the same rows from the same capture:
+
+     * A PLACE is one of the capture's `places` entries.
+     * Its DISHES and its EVIDENCE come from the `atlas` block: the
+       associations that name the place, and the BEST evidence among
+       them (the same ranking the route's CASE expression uses).
+     * Its FAMILIES come from the `atlas` block's family dimension,
+       for the dishes associated with it.
+     * Its CENTROID comes from the `map` block: the dish's own
+       coordinates, for a dish in that place. That is the same thing
+       the route reads -- `geo_entities.centroid` -- because the
+       site's geography has a centroid per place and no territory
+       polygon, so the map draws an area at the place's centre either
+       way.
+
+   A place with no dish on the map has NO CENTROID, and the route
+   returns null lat/lng for it too. The list still carries it -- the
+   list is the record, and a place with no coordinates is still a
+   place with a name.
+*/
+function deriveAtlasPlaces() {
+  const placeList = PLACES?.places;
+  if (!Array.isArray(placeList) || placeList.length === 0) return null;
+
+  const atlasBlock = DATA.atlas ?? {};
+  // THE NORMALISED `MAP` -- the same list, in either shape's data.
+  const mapList = MAP;
+
+  // The dish coordinates, by dish slug.
+  const coordsByDish = new Map();
+  for (const dish of mapList) {
+    if (typeof dish?.lat === "number" && typeof dish?.lng === "number") {
+      coordsByDish.set(dish.slug, { lat: dish.lat, lng: dish.lng });
+    }
+  }
+
+  // The evidence and families, per place, from the visible
+  // associations.
+  const byPlace = new Map();
+  const EVIDENCE_RANK = {
+    evidenced: 4,
+    provisional: 3,
+    research_pending: 2,
+    unevidenced: 1,
+  };
+  const EVIDENCE_BY_RANK = {
+    4: "evidenced",
+    3: "provisional",
+    2: "research_pending",
+    1: "unevidenced",
+  };
+
+  for (const entry of Object.values(atlasBlock)) {
+    const dishSlug = entry?.dish?.slug;
+    const families = entry?.foodFamilies?.family ?? [];
+    for (const association of entry?.placesAndTraditions ?? []) {
+      // A COMMUNITY is a people or a practice, not a place. The route
+      // reads `entity_kind = 'place'` only.
+      if (association?.entityKind !== "place") continue;
+      const key = association.name;
+      if (!key) continue;
+      let row = byPlace.get(key);
+      if (!row) {
+        row = {
+          rank: 0,
+          dishes: new Set(),
+          families: new Set(),
+          isoCode: association.isoCode ?? null,
+          entityType: association.placeEntityType ?? "country",
+        };
+        byPlace.set(key, row);
+      }
+      row.dishes.add(dishSlug);
+      for (const family of families) {
+        if (family?.slug) row.families.add(family.slug);
+      }
+      const rank = EVIDENCE_RANK[association?.evidence?.status] ?? 1;
+      if (rank > row.rank) row.rank = rank;
+    }
+  }
+
+  const places = [];
+  for (const place of placeList) {
+    const row = byPlace.get(place.name);
+    // The centroid: the first mapped dish's coordinates for a dish
+    // associated with this place.
+    let lat = null;
+    let lng = null;
+    for (const dishSlug of row?.dishes ?? []) {
+      const coords = coordsByDish.get(dishSlug);
+      if (coords) {
+        lat = coords.lat;
+        lng = coords.lng;
+        break;
+      }
+    }
+    places.push({
+      id: place.slug,
+      name: place.name,
+      localName: place.localName ?? null,
+      isoCode: place.isoCode ?? null,
+      entityType: place.entityType ?? "country",
+      lat,
+      lng,
+      dishes: place.dishes ?? row?.dishes.size ?? 0,
+      relationshipTypes: place.relationshipTypes ?? 0,
+      evidence: EVIDENCE_BY_RANK[row?.rank ?? 1] ?? "unevidenced",
+      families: [...(row?.families ?? [])].sort(),
+    });
+  }
+
+  // The order the route uses: by name, code point.
+  places.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+
+  return { places, count: places.length };
+}
+
 // The derived counts, assigned HERE — after `CONNECTIONS` is initialised.
 // See the note above the declaration.
 const COUNTS = deriveCounts();
@@ -593,64 +1023,128 @@ const RELATIONSHIP_LABELS = {
 };
 const DISH_LIST_PAGE_LIMIT = 100;
 
-function withPaginationFixture(baseList) {
-  if (!Array.isArray(baseList) || baseList.length === 0) return baseList ?? [];
-  const list = baseList.slice();
-  const template = baseList[0];
+/**
+ * THE PAGINATION FIXTURE -- a family that is only on the second page.
+ *
+ * WHY IT IS INSERTED AFTER THE SORT
+ * ----------------------------------
+ *
+ * The fixture proves one thing: that the API's OFFSET PAGING reaches a
+ * family that the first page does not hold. That is a property of the
+ * PAGINATION, not of the order.
+ *
+ * So the fixture has to land at offset 100 whatever the list's order
+ * is -- and the list IS ordered, because the mock sorts by `name_asc`
+ * (the API's default) so that a local screenshot shows the order
+ * production serves rather than the capture's popularity order.
+ *
+ * The first version spliced the fixture into the UNSORTED list at
+ * index 100, and the sort then moved it to its alphabetical place --
+ * "Late Page Family Fixture" sorts under L, so it landed on page ONE.
+ * The build gate caught it:
+ *
+ *     pagination fixture: late family absent from first page
+ *     -- late-page-family unexpectedly on offset=0
+ *
+ * So the fixture is inserted after the sort, at the page boundary,
+ * which is the only place the check reads it from.
+ */
+/**
+ * THE FIXTURE ENTRY -- the dish whose family is only on page two.
+ */
+const PAGINATION_FIXTURE_ENTRY = {
+  id: "mock-late-page-family",
+  slug: "__late-page-family-dish",
+  canonicalName: "Late Page Family Fixture",
+  familySlug: LATE_PAGE_FAMILY_SLUG,
+  familyName: "Late Page Family",
+};
 
-  // THE LATE FAMILY GOES ON THE SECOND PAGE, WHEREVER THE LIST ENDS.
+/**
+ * INSERTS THE FIXTURE AT THE PAGE BOUNDARY.
+ *
+ * The insertion index is DISH_LIST_PAGE_LIMIT -- 100 -- which is the
+ * first entry of the SECOND page. The check reads offset=100, so the
+ * fixture must be in offsets 100..199, and offset 100 is the only
+ * place that is true for every list length.
+ *
+ * It is called AFTER the sort, because the fixture's place in the
+ * list is the point: the check reads page two and finds the family
+ * there, whichever order the list is in.
+ */
+function insertPaginationFixture(sortedList) {
+  if (!Array.isArray(sortedList) || sortedList.length === 0) {
+    return sortedList ?? [];
+  }
+  const list = sortedList.slice();
+  const template = list[0];
+
+  // THE PADDING -- only for a SHORT list.
   //
-  // The first version of this appended the fixture at the END of the
-  // list, and padded the list to 100 first so the fixture landed at
-  // offset 100 — the start of page two.
-  //
-  // That worked when the mock held 121 dishes. It does NOT work now
-  // that the mock holds every published dish (1,474): the fixture
-  // lands at offset 1,474, which is on page fifteen, and the check
-  // that reads page two never sees it. The web build failed with
-  //
-  //     pagination fixture: late family present on second page
-  //     — late-page-family missing at offset=100
-  //
-  // So the fixture is now INSERTED AT THE PAGE BOUNDARY, whatever the
-  // list's length: at the first offset that is a multiple of the page
-  // limit and is not zero. For a 1,474-dish list that is offset 100.
-  //
-  // The pad entries exist only so a SHORT list still fills a page; a
-  // long list needs none.
-  let i = 0;
+  // The check reads offset=100, so the list has to be at least 101
+  // entries long. A short list is padded to a full page first. The
+  // pad entries carry the first dish's family, so they are ordinary
+  // dishes as far as the check is concerned -- and they are added
+  // AFTER the sort, so they do not change the order of the real ones.
+  let pad = 0;
   while (list.length < DISH_LIST_PAGE_LIMIT) {
-    i += 1;
+    pad += 1;
     list.push({
       ...template,
-      id: `mock-pad-${i}`,
-      slug: `__pad-${i}`,
-      canonicalName: `Pagination pad ${i}`,
+      id: `mock-pad-${pad}`,
+      slug: `__pad-${pad}`,
+      canonicalName: `Pagination pad ${pad}`,
       familySlug: template.familySlug,
       familyName: template.familyName,
     });
   }
 
-  // The insertion index is DISH_LIST_PAGE_LIMIT — 100 — which is the
+  // The insertion index is DISH_LIST_PAGE_LIMIT -- 100 -- which is the
   // first entry of the SECOND page. The check reads offset=100, so the
   // fixture must be in offsets 100..199, and offset 100 is the only
   // place that is true for every list length.
   list.splice(DISH_LIST_PAGE_LIMIT, 0, {
     ...template,
-    id: "mock-late-page-family",
-    slug: "__late-page-family-dish",
-    canonicalName: "Late Page Family Fixture",
-    familySlug: LATE_PAGE_FAMILY_SLUG,
-    familyName: "Late Page Family",
+    ...PAGINATION_FIXTURE_ENTRY,
   });
   return list;
 }
 
-const LIST_PAGINATION_FIXTURE = withPaginationFixture(LIST);
-
 // Categories for /family/[slug] getStaticPaths — derived from published list
 // familySlug/familyName, plus the late-page fixture family so the page is
 // generated via the preferred /api/categories path.
+/**
+ * THE CODE-POINT COMPARISON -- the order the API's `COLLATE "C"` gives.
+ *
+ * A comparison by code point is a comparison by the NUMBER the
+ * character is, which is the same in every language and on every
+ * machine. `localeCompare` is not: it consults the locale's rules, so
+ * it puts "Java Rice" after "Javanese fried rice" in one locale and
+ * before it in another.
+ *
+ * The mock compares by code point so that the mock's order and the
+ * API's order are the same order, on every machine.
+ */
+function mockCompareByCodePoint(a, b) {
+  const left = [...String(a)];
+  const right = [...String(b)];
+  const n = Math.min(left.length, right.length);
+  for (let i = 0; i < n; i++) {
+    const x = left[i].codePointAt(0);
+    const y = right[i].codePointAt(0);
+    if (x !== y) return x - y;
+  }
+  return left.length - right.length;
+}
+
+// THE COURSE VOCABULARY -- the `categories` rows whose kind is
+// 'course-group'. See mock-courses.json for why this is a fixture and
+// why no published dish carries one.
+const COURSES_PATH = join(__dirname, "mock-courses.json");
+const COURSES = existsSync(COURSES_PATH)
+  ? (JSON.parse(readFileSync(COURSES_PATH, "utf-8")).categories ?? [])
+  : [];
+
 const CATEGORIES = (() => {
   const bySlug = new Map();
   for (const d of LIST) {
@@ -662,6 +1156,9 @@ const CATEGORIES = (() => {
       parentId: null,
       icon: null,
       description: null,
+      // THE CATEGORY'S KIND -- the API projects it, so the mock does.
+      // The families the mock derives are the dish-TYPE vocabulary.
+      kind: "dish-type",
     });
   }
   if (!bySlug.has(LATE_PAGE_FAMILY_SLUG)) {
@@ -673,6 +1170,22 @@ const CATEGORIES = (() => {
       icon: null,
       description:
         "CI fixture: family discoverable only after the first dishes page.",
+      kind: "dish-type",
+    });
+  }
+  // The courses join the same list, with their own kind. A reader
+  // asking for the COURSES needs the vocabulary the site holds, and
+  // `kind` is how they tell a course from a dish-type.
+  for (const c of COURSES) {
+    if (!c?.slug || bySlug.has(c.slug)) continue;
+    bySlug.set(c.slug, {
+      id: c.id ?? `mock-cat-${c.slug}`,
+      name: c.name ?? c.slug,
+      slug: c.slug,
+      parentId: c.parentId ?? null,
+      icon: c.icon ?? null,
+      description: c.description ?? null,
+      kind: "course-group",
     });
   }
   return [...bySlug.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -690,6 +1203,43 @@ if (Number.isNaN(PORT) || PORT < 1 || PORT > 65535) PORT = 8742;
 const HOST = "0.0.0.0";
 
 // ─── HTTP Server ───────────────────────────────────────────────────────────
+
+/**
+ * THE DISH, IN THE LOCALE THAT WAS ASKED FOR.
+ *
+ * The real API's detail route takes `?language=xx` and answers with
+ * both locales: `requestedLocale` is what was asked for, `locale` is
+ * what was served. When the dish has a name in that language the two
+ * are the same; when it does not, the API serves the English content
+ * and the pair says so.
+ *
+ * The localised dish page reads that pair to show the English-fallback
+ * notice, and the ADR makes the notice REQUIRED: a reader who asked
+ * for the page in their language and was given English is entitled to
+ * know that.
+ *
+ * So the mock does the same. The capture translates the dish's NAMES
+ * and not its body, so the name changes and the body does not -- which
+ * is honest about what the capture holds.
+ */
+function detailInLanguage(detail, language) {
+  const asked = (language ?? "").trim().toLowerCase();
+  if (!asked || asked === "en") {
+    return { ...detail, requestedLocale: "en", locale: "en" };
+  }
+  const names = Array.isArray(detail.names) ? detail.names : [];
+  const match = names.find((n) => (n.language ?? "").toLowerCase() === asked);
+  if (!match) {
+    // No name in that language: the API serves English and SAYS SO.
+    return { ...detail, requestedLocale: asked, locale: "en" };
+  }
+  return {
+    ...detail,
+    requestedLocale: asked,
+    locale: asked,
+    dish: { ...detail.dish, name: match.name },
+  };
+}
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${HOST}:${PORT}`);
@@ -920,7 +1470,7 @@ const server = http.createServer((req, res) => {
     const filterSlug = category || family;
     const useFixture =
       (req.headers["x-gustale-fixture"] ?? "") === "pagination";
-    let dishes = useFixture ? LIST_PAGINATION_FIXTURE : LIST;
+    let dishes = LIST;
     // ?status= -- the PUBLIC list serves published dishes and nothing
     // else (apps/api/src/routes/dishes.ts, PUBLIC_LIST_STATUS). The
     // real API's query schema accepts ONLY 'published' there now, so
@@ -962,9 +1512,36 @@ const server = http.createServer((req, res) => {
     }
     dishes = dishes.filter((d) => (d.status ?? "published") === "published");
     if (filterSlug) {
-      dishes = dishes.filter((d) => d.familySlug === filterSlug);
+      // THE CATEGORY FILTER -- by slug, across the vocabulary.
+      //
+      // The API's `category` param matches ANY category slug through
+      // `dish_categories` (a cuisine or a dish-type), and the mock
+      // matched only `familySlug`. The mock's list payload carries the
+      // dish's family, so the family case is exact; a COURSE slug
+      // matches nothing, because no published dish carries a course --
+      // which is the truth, and the page says so rather than hiding
+      // it.
+      dishes = dishes.filter(
+        (d) =>
+          d.familySlug === filterSlug ||
+          (d.categories ?? []).some((c) => c?.slug === filterSlug),
+      );
     }
     if (q) {
+      // THE SEARCH -- the dish's OWN names, in their own scripts.
+      //
+      // The real API's `q` matches `canonical_name`,
+      // `short_description`, `slug` AND every `dish_names` row
+      // (endonym, exonym, romanization). The mock searched only the
+      // first three, so a reader searching "비빔밥" found nothing in
+      // the build and everything in production -- a mock that is
+      // NARROWER than the thing it stands in for is a mock that
+      // ships a defect the real API would not have.
+      //
+      // The names come from the capture's per-dish DETAILS, which hold
+      // every name in every language the dish has one in -- the
+      // endonym in its own script, the exonym English gives it, and
+      // the romanization.
       dishes = dishes.filter((d) => {
         const hay = [
           d.canonicalName,
@@ -973,6 +1550,7 @@ const server = http.createServer((req, res) => {
           d.originName,
           d.familyName,
           d.familySlug,
+          ...mockNamesFor(d.slug),
         ]
           .filter(Boolean)
           .join(" ")
@@ -984,6 +1562,51 @@ const server = http.createServer((req, res) => {
       dishes = dishes.filter(
         (d) => (d.originName ?? "").toLowerCase() === country,
       );
+    }
+    // THE SORT -- and the popularity order the capture happens to be in.
+    //
+    // The real API's list was `view_count DESC, canonical_name ASC` and
+    // is now `name_asc` (the default) or `updated_desc`. The capture's
+    // array order is whatever the live API returned, which was the
+    // POPULARITY order -- so a mock that did not sort would ship a
+    // list in popularity order, and every local screenshot and test
+    // would be looking at an order production never serves.
+    //
+    // So the mock sorts explicitly, with the same two orders and the
+    // same default as the API.
+    const sort = (url.searchParams.get("sort") ?? "name_asc").trim();
+    if (sort === "name_asc" || sort === "updated_desc") {
+      dishes = dishes.slice().sort((a, b) => {
+        if (sort === "updated_desc") {
+          const byDate =
+            (Date.parse(b.updatedAt ?? "") || 0) -
+            (Date.parse(a.updatedAt ?? "") || 0);
+          if (byDate !== 0) return byDate;
+        }
+        // The name always breaks the tie, so the order is TOTAL and
+        // stable -- which is what makes `?page=n` mean the same thing
+        // on every request.
+        //
+        // THE COMPARISON IS BY CODE POINT, not by locale. The API
+        // pins its collation to "C" (byte order) because the site's
+        // databases disagree -- live is `C` and the CI database is
+        // `en_US.utf8` -- and a `?page=n` that means different dishes
+        // in production and in the build is a broken page. So the
+        // mock compares the same way: code point order.
+        return mockCompareByCodePoint(
+          a.canonicalName ?? "",
+          b.canonicalName ?? "",
+        );
+      });
+    }
+    // THE PAGINATION FIXTURE GOES IN AFTER THE SORT.
+    //
+    // The fixture's whole purpose is to be on the SECOND page, so the
+    // check that reads offset=100 finds it there. Splicing it in
+    // before the sort put it wherever its name sorts -- which is
+    // page one, and the build gate said so.
+    if (useFixture) {
+      dishes = insertPaginationFixture(dishes);
     }
     // Match production zod: limit 1..100 (default 20), offset >= 0.
     const rawLimit = parseInt(url.searchParams.get("limit") ?? "20", 10);
@@ -1003,7 +1626,20 @@ const server = http.createServer((req, res) => {
     // PR 3 — the editorial content type travels with every dish.
     res.end(
       JSON.stringify({
-        dishes: page.map((d) => ({ ...d, contentType: mockContentType(d) })),
+        dishes: page.map((d) => ({
+          ...d,
+          contentType: mockContentType(d),
+          // The place's evidence status, so the card can decide whether
+          // to print the place without a second request per dish.
+          originEvidenceStatus: mockOriginEvidenceStatus(d.slug),
+          // The origin's ISO code, so a client can tell the dish's own
+          // language from its neighbours' without a second request.
+          originIsoCode: mockOriginIsoCode(d.slug),
+          // The dish's own names -- the endonym in its own script, the
+          // exonym and the romanization -- so the browse page's search
+          // can match them and its card can show the native one.
+          names: mockNames(d.slug),
+        })),
         limit,
         offset,
         total,
@@ -1363,6 +1999,43 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // GET /api/atlas/places — the atlas's places, in ONE payload.
+  //
+  // The live route (`apps/api/src/routes/atlas-places.ts`) answers
+  // this in one query: each place with its centroid, its evidence
+  // state and its families, through the same visibility function the
+  // rest of the API uses.
+  //
+  // The mock has the capture's `atlas` block -- the per-dish VISIBLE
+  // associations, each with its evidence state -- and the capture's
+  // `places` block -- each place's name, local name, ISO code and
+  // entity type. So the mock derives the same rows from the same
+  // capture: the places, their dish counts, their best evidence state,
+  // and their families (from the captured dishes' family dimension).
+  //
+  // The CENTROID is the one thing the capture does not carry per
+  // place, so it comes from the map's dishes: the place's dish
+  // coordinates are the place's approximate centre. That is what the
+  // live route reads too -- `geo_entities.centroid` -- and the map
+  // draws an area at it either way.
+  if (url.pathname === "/api/atlas/places" && req.method === "GET") {
+    const derived = deriveAtlasPlaces();
+    if (!derived) {
+      res.statusCode = 404;
+      res.setHeader("Content-Type", "application/json");
+      res.end(
+        JSON.stringify({
+          error: "Not found",
+          message: "No places in the mock data",
+        }),
+      );
+      return;
+    }
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify(derived));
+    return;
+  }
+
   // GET /api/places — the places with published associations.
   if (url.pathname === "/api/places" && req.method === "GET") {
     if (!PLACES) {
@@ -1481,8 +2154,31 @@ const server = http.createServer((req, res) => {
         );
         return;
       }
+      /*
+       * THE LOCALE THE READER ASKED FOR.
+       *
+       * The real API takes `?language=xx` and answers with the locale
+       * it SERVED (`locale`) and the one it was ASKED for
+       * (`requestedLocale`). When the dish has no name in that
+       * language, the two differ: the API serves the English content
+       * and says so, and the localised dish page reads the pair to
+       * decide whether to show the English-fallback notice.
+       *
+       * The mock used to ignore `language` and always answer
+       * `requestedLocale: "en"`, so the notice could never fire -- the
+       * localised pages in a mock build, and in CI, served English with
+       * nothing saying so.
+       *
+       * So the mock reads the parameter. The dish's NAME is what the
+       * capture translates -- there is no Spanish description of Nasi
+       * Goreng in it -- so the name changes and the body does not.
+       */
       res.setHeader("Content-Type", "application/json");
-      res.end(JSON.stringify(detail));
+      res.end(
+        JSON.stringify(
+          detailInLanguage(detail, url.searchParams.get("language")),
+        ),
+      );
       return;
     }
     res.writeHead(404, { "Content-Type": "application/json" });

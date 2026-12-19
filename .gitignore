@@ -184,3 +184,10 @@ apps/web/scripts/live-snapshot.json
 # removes the account and its sessions, and having it in the tree means
 # the cleanup is reproducible after a database reset.
 scripts/staging-admin-test-account.sql
+
+# A FILE NAMED "-".
+#
+# A tool that writes its output to a path it builds from a flag can
+# produce a file called "-", and git will happily stage it. It is
+# ignored here so a stray one can never be committed by accident.
+/-

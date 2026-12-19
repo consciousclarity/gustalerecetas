@@ -22,6 +22,7 @@ import { registerAdminIllustrationRoutes } from "./routes/admin-illustrations.js
 import { registerAtlasRoutes } from "./routes/atlas.js";
 import { registerAtlasConnectionsRoute } from "./routes/atlas-connections.js";
 import { registerAtlasCountRoutes } from "./routes/atlas-counts.js";
+import { registerAtlasPlacesRoute } from "./routes/atlas-places.js";
 import { registerCompareRoutes } from "./routes/compare.js";
 import { registerContentVersionRoutes } from "./routes/content-version.js";
 import { registerDashboardRoutes } from "./routes/dashboard.js";
@@ -146,6 +147,10 @@ export async function buildServer(): Promise<FastifyInstance> {
   // from the legacy taxonomy and labelled a technique "lineages".
   registerAtlasCountRoutes(app);
   registerAtlasConnectionsRoute(app);
+  // The atlas's PLACES, in one payload: each place with its centroid,
+  // its evidence state and its families. One request for the whole
+  // page -- the per-place read would be one request per place.
+  registerAtlasPlacesRoute(app);
   // The PLACE page's data: the dishes associated with a place, grouped
   // by relationship type (P4).
   registerPlaceRoutes(app);

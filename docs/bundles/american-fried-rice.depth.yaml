@@ -1,0 +1,263 @@
+# ── american-fried-rice ───────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. It adds practice notes
+# and touches no other section. Every note carries ONE source and the exact
+# passage it comes from, quoted verbatim from the captures in
+# docs/research-pilot-phase5/american-fried-rice-captures/. Four sources
+# are in English and one in Thai, so that source's locator is quoted in
+# Thai; the prose is English throughout.
+#
+# Comparisons that render: cooking_technique (the chicken deep-fried in a
+# batter against baked or grilled chicken instead). The American
+# ingredients, the day-to-day leftovers and the restaurants that serve it
+# are single notes on their dimensions, so they render as a list rather
+# than a comparison.
+#
+# Where the sources differ. Three stories compete for the dish's origin:
+# an airline flight cancelled at Don Mueang, a cook nicknamed Go Jek
+# serving American soldiers during the Vietnam War, and an extension of the
+# train fried rice of the Rot Fai Hotel in Hua Hin. One account gives the
+# name to an American soldier, another to an American air force officer;
+# one account dates Tip-Top as the first restaurant in Bangkok to serve it to 1961, while
+# another places the dish in an airport kitchen before 1954. The notes
+# report each as told and take no side.
+
+format_version: 1
+bundle_key: american-fried-rice.depth
+dish:
+  slug: american-fried-rice
+  name: khao phat amerikan
+
+sources:
+  - key: s01-bangkokpost-tasty-trivia
+    id: 6c84408b-a38c-53f9-bea7-1d7f538efcc7
+    source_type: web
+    title: "Tasty trivia"
+    url: "https://www.bangkokpost.com/life/social-and-lifestyle/961797/tasty-trivia"
+    language: en
+    citation_text: "Tasty trivia. Bangkok Post."
+    source_class: S5
+  - key: s02-thaipbsworld-fried-rice
+    id: aae17d1f-49b4-5244-81fa-d668d37a54ea
+    source_type: web
+    title: "Fried rice gets a superstar boost"
+    url: "https://www.thaipbsworld.com/lifestyle/fried-rice-gets-a-superstar-boost"
+    language: en
+    citation_text: "Fried rice gets a superstar boost. Thai PBS World."
+    source_class: S3
+  - key: s03-nation-sureepan-obit
+    id: 4e50bca7-f3a1-5dbc-ae43-2f6b0dd66c90
+    source_type: web
+    title: "Thai novelist Khunying Sureepan Maneewat dies"
+    url: "https://www.nationthailand.com/thailand/general/40031146"
+    language: en
+    citation_text: "Thai novelist Khunying Sureepan Maneewat dies. The Nation Thailand."
+    source_class: S5
+  - key: s04-hotthai-kitchen-american-fried-rice
+    id: fc0f59c0-06fb-5e31-b6ad-c589da9d8696
+    source_type: web
+    title: "American Fried Rice ข้าวผัดอเมริกัน"
+    url: "https://hot-thai-kitchen.com/american-fried-rice/"
+    language: en
+    citation_text: "American Fried Rice ข้าวผัดอเมริกัน. Hot Thai Kitchen."
+    source_class: S5
+  - key: s05-cookingin-th-american-fried-rice
+    id: 5f6dc510-774b-53c1-8f81-ec2d2ffe021d
+    source_type: web
+    title: "“ข้าวผัดอเมริกัน” เมนูที่หลายคนสงสัย จริง ๆ แล้วเป็นของชาติไหนกันนะ ?"
+    url: "https://www.cooking.in.th/americanfriedrice/"
+    language: th
+    citation_text: "“ข้าวผัดอเมริกัน” เมนูที่หลายคนสงสัย จริง ๆ แล้วเป็นของชาติไหนกันนะ ? Cooking.in.th."
+    source_class: S5
+
+practice_notes:
+
+  - key: s-red-ketchup-rice
+    kind: sensory
+    sequence: 1
+    label: "What it tastes like"
+    sensory_text: "One Thai account says that, however many decades have passed, it is still red fried rice made from ketchup, with the sweet-and-sour taste that is its signature."
+    label_local: "ข้าวผัดอเมริกัน"
+    source: s05-cookingin-th-american-fried-rice
+    locator: "แต่ที่เป็นซิกเนเจอร์ของ **ข้าวผัดอเมริกัน** ที่ไม่ว่าจะผ่านไปกี่สิบปี ก็ยังคงเป็นข้าวผัดสีแดงที่มาจากซอสมะเขือเทศ และมีรสชาติเปรี้ยวหวานที่เป็นเอกลักษณ์ของ **ข้าวผัดอเมริกัน**"
+  - key: p-deep-fried-chicken
+    kind: preparation
+    dimension: cooking_technique
+    sequence: 1
+    label: "The chicken, fried"
+    what_changes: "One recipe: toss the chicken in cornstarch and flour for a smooth, thin batter, then fry it in oil, maintaining the frying temperature at about 325°F, for 8-9 minutes until it is fully cooked."
+    source: s04-hotthai-kitchen-american-fried-rice
+    locator: "While the oil is heating, transfer the chicken into a mixing bowl and add the cornstarch and flour. Toss until you have a smooth, thin batter, adding more flour if you'd like a thicker coating. … When the oil is hot, add the chicken to the oil (don't crowd the pot) and then maintain the frying temperature at about 325°F/165°C. Fry for 8-9 minutes until the chicken is fully cooked."
+  - key: p-baked-or-grilled-chicken
+    kind: preparation
+    dimension: cooking_technique
+    sequence: 2
+    label: "The chicken, not fried"
+    what_changes: "The same recipe post says there are no rules about the fried chicken, and that baked or grilled chicken can be used instead if you do not want to fry."
+    source: s04-hotthai-kitchen-american-fried-rice
+    locator: "There are no rules about what the fried chicken should be like, and you can use baked or grilled chicken instead if you don't want to fry."
+  - key: p-the-american-ingredients
+    kind: preparation
+    dimension: component_dish
+    sequence: 1
+    label: "What goes in"
+    what_changes: "One recipe says it carries the ingredients associated with American food: ketchup, hot dogs, sunnyside up egg and fried chicken drumsticks."
+    source: s04-hotthai-kitchen-american-fried-rice
+    locator: "It contains ingredients that we associate with American food: ketchup, hot dogs, sunnyside up egg, and fried chicken drumsticks"
+  - key: p-leftovers-day-to-day
+    kind: preparation
+    dimension: related_use
+    sequence: 1
+    label: "What it was made from"
+    what_changes: "One account says Sureepan told a magazine that the ingredients of her American fried rice varied from day to day, depending on the leftovers."
+    source: s03-nation-sureepan-obit
+    locator: "Sureepan is also rumoured to have created Thailand’s famous “American fried rice”. … She told the magazine that the ingredients of her American fried rice varied from day to day, depending on the leftovers."
+  - key: p-restaurants-not-stalls
+    kind: preparation
+    dimension: ordering_method
+    sequence: 1
+    label: "Where you find it"
+    what_changes: "One account says that, unlike other fried rice dishes found at street food stalls, American fried rice is only on offer at some restaurants."
+    source: s02-thaipbsworld-fried-rice
+    locator: "And unlike other fried rice dishes that can be found at street food stalls, American Fried Rice is only on offer at some restaurants."
+  - key: t-heat-the-hot-dogs
+    kind: at_the_table
+    sequence: 1
+    label: "If you are not frying the chicken"
+    instruction_text: "One recipe: if you are not frying the chicken and you do not want to heat the oil just for the hot dogs, heat the hot dogs up however you like: blanch, bake, grill or pan fry."
+    source: s04-hotthai-kitchen-american-fried-rice
+    locator: "If you're not frying chicken and you don't want to heat the oil just for the hot dogs, just heat the hot dogs up however you like: blanch, bake, grill or pan fry."
+  - key: t-mold-the-rice
+    kind: at_the_table
+    sequence: 2
+    label: "Turn it out of the mold"
+    instruction_text: "One recipe: pack the rice tightly into a bowl or another mold of your choice, and unmold it onto a serving plate."
+    source: s04-hotthai-kitchen-american-fried-rice
+    locator: "Pack the rice tightly into a bowl or another mold of your choice, and unmold it onto a serving plate."
+  - key: t-arrange-the-sides
+    kind: at_the_table
+    sequence: 3
+    label: "Set the sides around it"
+    instruction_text: "One recipe: arrange the fried chicken, hot dogs, tomato and cucumber slices around the rice, and place the fried egg on top of the rice."
+    source: s04-hotthai-kitchen-american-fried-rice
+    locator: "Arrange the fried chicken, hot dogs, tomato and cucumber slices around the rice, and place the fried egg on top of the rice."
+  - key: t-plate-it-plain
+    kind: at_the_table
+    sequence: 4
+    label: "Plated another way"
+    instruction_text: "One Thai recipe plates the fried rice and arranges it with fried egg, ham, chicken, bacon and sausage."
+    source: s05-cookingin-th-american-fried-rice
+    locator: "เมื่อผัดจนได้ที่ก็ตักเสิร์ฟใส่จาน จัดพร้อมกับเครื่องเคียง (ไข่ดาว, แฮม, ไก่, เบคอน, ไส้กรอก) ที่เตรียมไว้ได้เลย"
+  - key: q-who-created-it
+    kind: question
+    sequence: 1
+    label: "Who created it?"
+    question_text: "Who created American fried rice?"
+    answer_text: "One account credits Khunying Sureepan Maneewat, who was in charge of the kitchen at the airport Ratchathani Restaurant where airline meals were prepared, and says she created the American fried rice before 1954, a canceled flight leaving her with a whole lot of American breakfast ingredients to fry into rice."
+    source: s02-thaipbsworld-fried-rice
+    locator: "One of the stories is that Khunying Sureepan Maneewat who was in charge of the kitchen at Don Muang’s airport Ratchathani Restaurant where airline meals were prepared, said that she created the American fried rice before 1954. She told (then) Sakul Thai magazine that on one occasion, a flight was canceled, and she was left with a whole lot of American breakfast ingredients. She then fried rice with tomato sauce and combined it with sausages, ham, and eggs."
+  - key: q-when-was-it-invented
+    kind: question
+    sequence: 2
+    label: "When was it invented?"
+    question_text: "When was American fried rice created?"
+    answer_text: "One account says Sureepan was unable to pinpoint the year she created the dish, and that it is assumed to be before 1954, when she left Thailand to study in the United Kingdom."
+    source: s03-nation-sureepan-obit
+    locator: "Sureepan is also rumoured to have created Thailand’s famous “American fried rice”. … Though she was unable to pinpoint the year she created the dish, it is assumed to be before 1954, when she left Thailand to study in the United Kingdom."
+  - key: q-where-did-the-name-come-from
+    kind: question
+    sequence: 3
+    label: "Where did the name come from?"
+    question_text: "Where did the name American fried rice come from?"
+    answer_text: "One Thai account says an American air force officer passed by, asked what the dish was, and Khunying Sureepan replied that it was American fried rice."
+    label_local: "ข้าวผัดอเมริกัน"
+    source: s05-cookingin-th-american-fried-rice
+    locator: "บังเอิญมีนายทหารอากาศชั้นผู้ใหญ่ของอเมริกาเดินผ่านมาเห็น อยากทานเมนูนี้บ้าง จึงเอ่ยปากถามว่าเมนูอะไร คุณหญิงสุรีพันธ์ มณีวัต จึงตอบกลับไปว่า “American Fried Rice” หรือ **ข้าวผัดอเมริกัน**"
+  - key: q-what-is-in-it
+    kind: question
+    sequence: 4
+    label: "What is it made of?"
+    question_text: "What is American fried rice made of?"
+    answer_text: "One account describes it as fried rice with tomato paste or sauce, sometimes with raisins, to which sausage and ham are added, the whole topped with an egg sunny side up."
+    source: s02-thaipbsworld-fried-rice
+    locator: "typically Khao Pad American is fried rice with tomato paste/sauce, sometimes with raisins, to which sausage and ham are added and the whole shebang is them topped with an egg sunny side up."
+  - key: ctx-kids-favourite
+    kind: present_day
+    context_kind: local_tradition
+    country: Thailand
+    sequence: 1
+    label: "The children's plate"
+    difference: "One recipe post says it is one of the most popular dishes amongst kids in Thailand, because it is not spicy and has kid-friendly flavours."
+    source: s04-hotthai-kitchen-american-fried-rice
+    locator: "In Thailand, this is one of the most popular dishes amongst kids because it is not spicy, has kid-friendly flavours, and it just looks like a lot of fun!"
+  - key: ctx-go-jek-story
+    kind: present_day
+    context_kind: local_tradition
+    country: Thailand
+    sequence: 2
+    label: "The Go Jek story"
+    difference: "One account says a theory credits a cook nicknamed Go Jek, who created the dish for American soldiers stationed in Udon Thani and Korat during the Vietnam War."
+    source: s01-bangkokpost-tasty-trivia
+    locator: "There's another theory that has been floating around. This version credited a cook nicknamed “Go Jek” who created the dish for American soldiers who were stationed in Udon Thani and Korat during the Vietnam War."
+  - key: ctx-tip-top-1961
+    kind: present_day
+    context_kind: adoption
+    country: Thailand
+    region: "Bangkok"
+    sequence: 3
+    label: "When it took hold"
+    difference: "One account, giving it as a theory, says that in 1961 Tip-Top was the first restaurant in Bangkok to serve American fried rice, and that by the 1970s it was a firmly established dish."
+    source: s02-thaipbsworld-fried-rice
+    locator: "According to one theory, … Back in 1961, Tip-Top was the first restaurant in Bangkok to serve American fried rice and by the 1970s, it was a firmly established dish."
+  - key: ctx-thai-not-american
+    kind: present_day
+    context_kind: local_tradition
+    country: Thailand
+    sequence: 4
+    label: "A Thai dish with an American name"
+    difference: "One Thai account says the dish was not created by Americans at all but by Thais, and that even if one goes asking for American Fried Rice in the United States, foreigners are certain to be baffled."
+    label_local: "ข้าวผัดอเมริกัน"
+    source: s05-cookingin-th-american-fried-rice
+    locator: "**ข้าวผัดอเมริกัน** จริง ๆ แล้วเมนูนี้ไม่ได้คิดค้นขึ้นโดยชาวอเมริกันแต่อย่างใด และถึงแม้จะไปถามหาเมนู “American Fried Rice” ที่ประเทศสหรัฐอเมริกา ชาวต่างชาติเป็นต้องงงอย่างแน่นอน เพราะ **ข้าวผัดอเมริกัน** นั้น คิดค้นโดยคนไทย"
+  - key: ctx-hua-hin-train-fried-rice
+    kind: present_day
+    context_kind: local_tradition
+    country: Thailand
+    sequence: 5
+    label: "The train fried rice story"
+    difference: "One account says another story makes out that American fried rice was just an extension to the already delicious Khao Pad Rot Fai, the train fried rice that used to be served on trains and was created in the kitchens of Rot Fai Hotel in Hua Hin a century ago."
+    source: s02-thaipbsworld-fried-rice
+    locator: "While yet another story makes out that American fried rice was just an extension to the already delicious Khao Pad Rot Fai (literally means Train fried rice) which used to be served on trains and was created in the kitchens of Rot Fai Hotel in Hua Hin a century ago."
+  - key: ctx-jackson-wang-surge
+    kind: present_day
+    context_kind: documented_reception
+    country: Thailand
+    sequence: 6
+    label: "The singer's endorsement"
+    difference: "One account says that, thanks to the Chinese singer Jackson Wang, one Thai rice dish has suddenly become a hot favorite: he revealed his love for American fried rice, which he tried at a well-known supermarket’s restaurant, while guesting on a local radio station, and that endorsement was enough to make the fried rice variation a must-eat among his fan club both in Thailand and abroad."
+    source: s02-thaipbsworld-fried-rice
+    locator: "Thanks to Chinese singer Jackson Wang, one Thai rice dish has suddenly become a hot favorite. Wang revealed his love for American fried rice (Khao Pad American in Thai), which he tried at a well-known supermarket’s restaurant, while guesting on a local radio station and that endorsement was enough to make the fried rice variation a must-eat among the star’s fan club both in Thailand and abroad."
+  - key: ctx-easy-to-make
+    kind: present_day
+    context_kind: local_tradition
+    country: Thailand
+    sequence: 7
+    label: "Easy cooking"
+    difference: "One Thai account calls it a Thai-style Western food that is easy to make, with ingredients found in the market."
+    source: s05-cookingin-th-american-fried-rice
+    locator: "**ข้าวผัดอเมริกัน** เป็นอาหารฝรั่งสไตล์ไทย ๆ ที่ทำง่าย วัตถุดิบหาได้ตามท้องตลาด และเป็นเมนูที่เด็กหลายคนชื่นชอบเป็นอย่างมาก"
+  - key: study-cancelled-flight
+    kind: study
+    study_kind: before_after_preservation
+    sequence: 1
+    label: "The cancelled-flight story"
+    sensory_text: "One account says the dish was made from the breakfasts of a flight that was cancelled, and that the name has since stuck."
+    study_payload:
+      before:
+        label: "Before"
+        text: "Before, one account says Khunying Sureepan was left with a glut of American breakfasts -- think sausages, sunny-side eggs and ham -- when an airline cancelled its morning flight."
+      after:
+        label: "After"
+        text: "After, the same account says she decided to fry up the sausages and ham with leftover rice and even threw in some nuts and raisins, and that when a passing American soldier asked her what this dish was, she said American fried rice and the name has since stuck."
+    source: s03-nation-sureepan-obit
+    locator: "Khunying Sureepan Maneewat … She reportedly told the Sakul Thai magazine that she created the dish when she was left with a glut of American breakfasts – think sausages, sunny-side eggs and ham. … was left with breakfasts when an airline cancelled its morning flight. … So, she decided to fry up the sausages and ham with leftover rice and even threw in some nuts and raisins. … When a passing American soldier asked her what this dish was, she said “American fried rice” and the name has since stuck."

@@ -75,6 +75,78 @@ const PATHS = [
   { path: "/sources", slug: "sources" },
   { path: "/dishes/empanada", slug: "dish" },
   /*
+   * WP-V4 STEP 2: THE DISHES LIST.
+   *
+   * The list is the site's front door for the catalogue, and it has
+   * the most controls on any page: a search field, three selects, a
+   * submit button and a row of pagination links. Every one of them
+   * is a target size and a label, so the list is gated -- and so is
+   * a PAGINATED page, because the pagination links are only on the
+   * pages after the first.
+   */
+  { path: "/dishes", slug: "dishes" },
+  { path: "/dishes/page/2/", slug: "dishes-page-2" },
+  /*
+   * WP-V4 STEP 3: THE ATLAS.
+   *
+   * The atlas is a map, a filter rail, a key and a list, and every
+   * one of those is a set of things axe has an opinion about: the
+   * map frame is a `region` with a name, the "Skip the map" link is
+   * a target, the filter controls are labels and targets, and the
+   * place list is a list of rows.
+   *
+   * The page's own gate (`scripts/hermes/atlas-screenshots.mjs`)
+   * measures the sideways scroll and the 44 px targets; THIS gate
+   * reads the page with axe and finds the things a measurement
+   * cannot -- a name that is not unique, a contrast that is too
+   * low, a heading level that skips.
+   */
+  { path: "/atlas", slug: "atlas" },
+  /*
+   * THE THREAD PAGE -- WP-V4 STEP 4.
+   *
+   * The scroll story is a page of NEW elements: the kicker, the
+   * numbered steps, the gap lines, the key's marks, the small
+   * multiples' SVG and its captions.
+   *
+   * The map island is `client:visible`, so it does not start until it
+   * is scrolled near -- and a scan taken at first paint would read
+   * the SERVER's markup. The wait is for the map's own ready signal
+   * and the scroll comes first, or the wait times out on something
+   * that was never asked to load.
+   *
+   * `curry-spiced-stew` is the fixture: it is the thread with EIGHT
+   * placed steps, so it exercises the steps, the marks, the key and
+   * the small multiples -- and it is the one thread with a RECORDED
+   * MOVEMENT, so the movements section is on the page too.
+   */
+  {
+    path: "/history/curry-spiced-stew",
+    slug: "thread",
+    /*
+     * THE WAIT DEPENDS ON THE WIDTH, BECAUSE THE PAGE HAS TWO
+     * LAYOUTS.
+     *
+     * "< 1200 px: steps stacked, each with a static locator; no
+     * scroll-driven map." So at 1280px the page has the MAP, and the
+     * wait is for the map's frame. At 393px the page has NO map --
+     * it is `display: none`, so the island never hydrates and
+     * MapLibre is never fetched -- and the wait is for the STEPS.
+     *
+     * So the wait is per viewport, and the gate reads
+     * `waitForMobile` when the viewport is the phone.
+     *
+     * (A single wait for the map's frame at EVERY width was the first
+     * attempt, and it failed the mobile scan with "never rendered
+     * .thread-map__canvas" -- which reads like a broken page and is
+     * the PAGE'S OWN LAYOUT, not a defect. A stale wait selector is
+     * the shape of this failure.)
+     */
+    waitFor: ".thread-map__canvas",
+    waitForMobile: ".thread-steps",
+    scrollTo: ".thread-story",
+  },
+  /*
    * THE DISHES WITH A JOURNEY.
    *
    * Phase B puts the journey on the dish page: the map cards, the
@@ -186,6 +258,22 @@ const PATHS = [
     slug: "compare",
     waitFor: ".compare-verdict",
   },
+
+  /*
+   * THE LOCALISED DISH PAGES.
+   *
+   * Step 6 gave the localised dish route the SAME body as the English
+   * one, so the localised page now carries all twelve sections, the
+   * rail, the inline evidence labels and the source anchors. That is
+   * new markup in a language route, and the gate has to see it: an
+   * axe run over the English page says nothing about the Arabic one,
+   * because `dir=rtl` moves the landmarks and the reading order.
+   *
+   * The Spanish page is the LTR locale, and the Arabic one is the
+   * RTL build, so between them they cover both directions.
+   */
+  { path: "/es/dishes/empanada", slug: "dish-es" },
+  { path: "/ar/dishes/bulgur", slug: "dish-ar" },
 ];
 
 /**
@@ -604,12 +692,24 @@ async function main() {
           }
         }
 
-        if (target.waitFor) {
+        /*
+           THE WAIT, FOR THIS VIEWPORT.
+
+           A target may declare a different selector for the phone:
+           a page with two layouts has different things to wait for at
+           each width, and a wait that names the desktop's element
+           fails the phone's scan on the page's own layout.
+        */
+        const waitSelector =
+          vp.name === "mobile" && target.waitForMobile
+            ? target.waitForMobile
+            : target.waitFor;
+        if (waitSelector) {
           try {
-            await page.waitForSelector(target.waitFor, { timeout: 20000 });
+            await page.waitForSelector(waitSelector, { timeout: 20000 });
           } catch {
             console.error(
-              `  FAIL ${vp.name} ${target.path}: never rendered ${target.waitFor}`,
+              `  FAIL ${vp.name} ${target.path}: never rendered ${waitSelector}`,
             );
             violationCount += 1;
             continue;

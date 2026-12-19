@@ -242,6 +242,358 @@ describe("GET /api/dishes — the list route", () => {
     }
   });
 
+  // ── THE SEARCH: THE DISH'S OWN NAMES ────────────────────────────────
+  //
+  // `q` used to match `canonical_name`, `short_description` and
+  // `slug` and nothing else. The names a dish goes by -- the endonym
+  // in its own script, the exonym English gives it, the romanization
+  // -- live in `dish_names` and were NOT searched.
+  //
+  // So a reader who knows the dish as "गज़पाचो" or "ガスパチョ" could
+  // not find it. The site's whole claim is that a dish has more than
+  // one name and the atlas knows them, so the search has to know them
+  // too.
+  describe("q= searches the dish's own names", () => {
+    // The names the seed gives a published dish, read from the table
+    // rather than hardcoded: the assertion is that the API and the
+    // table AGREE, for whatever names the database actually holds.
+    const namesOf = async (slug: string) =>
+      (await db.execute(sql`
+        SELECT n.name, n.kind, n.script
+          FROM dish_names n
+          JOIN dishes d ON d.id = n.dish_id
+         WHERE d.slug = ${slug}
+           AND d.status = 'published'
+           AND n.kind IN ('endonym', 'exonym', 'romanization')
+      `)) as unknown as Array<{
+        name: string;
+        kind: string;
+        script: string | null;
+      }>;
+
+    it("finds a published dish by a name that is not its canonical name", async () => {
+      // Pick a published dish that HAS a name, and a name that is not
+      // the canonical one -- so the match can only come from
+      // `dish_names`.
+      const rows = (await db.execute(sql`
+        SELECT d.slug, n.name
+          FROM dish_names n
+          JOIN dishes d ON d.id = n.dish_id
+         WHERE d.status = 'published'
+           AND n.kind IN ('endonym', 'exonym', 'romanization')
+           AND n.name <> d.canonical_name
+           AND n.name <> ''
+         ORDER BY d.slug, n.name
+         LIMIT 1
+      `)) as unknown as Array<{ slug: string; name: string }>;
+
+      if (rows.length === 0) {
+        // The seeded database has no such row. The assertion is
+        // vacuous then, and saying so is better than a test that
+        // passes for the wrong reason.
+        return;
+      }
+      const { slug, name } = rows[0]!;
+
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/dishes?q=${encodeURIComponent(name)}&limit=100`,
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.total).toBeGreaterThan(0);
+      expect(body.dishes.map((d: { slug: string }) => d.slug)).toContain(slug);
+    });
+
+    it("finds a dish by a name written in another script", async () => {
+      // The point of the change. A name that is NOT Latin script
+      // cannot be found through `canonical_name` or `slug`, so a match
+      // proves the `dish_names` clause is doing the work.
+      const rows = (await db.execute(sql`
+        SELECT d.slug, n.name
+          FROM dish_names n
+          JOIN dishes d ON d.id = n.dish_id
+         WHERE d.status = 'published'
+           AND n.kind IN ('endonym', 'exonym', 'romanization')
+           AND n.script IS NOT NULL
+           AND n.script <> 'Latn'
+           AND n.name <> ''
+         ORDER BY d.slug, n.name
+         LIMIT 1
+      `)) as unknown as Array<{ slug: string; name: string }>;
+
+      if (rows.length === 0) return;
+      const { slug, name } = rows[0]!;
+
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/dishes?q=${encodeURIComponent(name)}&limit=100`,
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.total).toBeGreaterThan(0);
+      expect(body.dishes.map((d: { slug: string }) => d.slug)).toContain(slug);
+    });
+
+    it("finds a dish by an EXONYM, not only an endonym", async () => {
+      const rows = (await db.execute(sql`
+        SELECT d.slug, n.name
+          FROM dish_names n
+          JOIN dishes d ON d.id = n.dish_id
+         WHERE d.status = 'published'
+           AND n.kind = 'exonym'
+           AND n.name <> ''
+         ORDER BY d.slug, n.name
+         LIMIT 1
+      `)) as unknown as Array<{ slug: string; name: string }>;
+
+      if (rows.length === 0) return;
+      const { slug, name } = rows[0]!;
+
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/dishes?q=${encodeURIComponent(name)}&limit=100`,
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.dishes.map((d: { slug: string }) => d.slug)).toContain(slug);
+    });
+
+    it("still searches the canonical name", async () => {
+      // The old behaviour must not have been broken by the new clause.
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/dishes?q=gazpacho&limit=10",
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().total).toBeGreaterThan(0);
+    });
+
+    it("returns nothing for a name no dish has", async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/dishes?q=${encodeURIComponent("⸘⸘⸘")}&limit=10`,
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().total).toBe(0);
+      expect(res.json().dishes).toEqual([]);
+    });
+  });
+
+  // ── THE SORT ─────────────────────────────────────────────────────────
+  //
+  // The list was `view_count DESC, canonical_name ASC`: a POPULARITY
+  // order. The design asks for "A-Z and Recently updated, never
+  // popularity", so the popularity order is gone from the default
+  // path.
+  describe("sort=", () => {
+    // THE COMPARISON THE API USES -- by code point, not by locale.
+    //
+    // The API pins its collation to "C" (byte order), because the
+    // site's databases do not agree: live is `C` and the CI-shaped
+    // test database is `en_US.utf8`. They put "Java Rice" and
+    // "Javanese fried rice" in a different order.
+    //
+    // So the assertion has to compare the way the API compares. A
+    // `localeCompare` here would fail on a database whose locale
+    // differs from the API's collation -- which is a test failure
+    // about the test, not about the route.
+    const byCodePoint = (a: string, b: string) => {
+      const left = [...a];
+      const right = [...b];
+      const n = Math.min(left.length, right.length);
+      for (let i = 0; i < n; i++) {
+        const x = left[i]!.codePointAt(0)!;
+        const y = right[i]!.codePointAt(0)!;
+        if (x !== y) return x - y;
+      }
+      return left.length - right.length;
+    };
+
+    const allDishes = async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/dishes?limit=100",
+      });
+      expect(res.statusCode).toBe(200);
+      return res.json().dishes as Array<{
+        id: string;
+        slug: string;
+        canonicalName: string;
+        updatedAt: string;
+        viewCount: number;
+      }>;
+    };
+
+    it("defaults to name_asc", async () => {
+      const dishes = await allDishes();
+      if (dishes.length < 2) return;
+      const names = dishes.map((d) => d.canonicalName);
+      const sorted = [...names].sort(byCodePoint);
+      expect(names).toEqual(sorted);
+    });
+
+    it("the DEFAULT order is not the popularity order", async () => {
+      // The regression this rule exists for. If the default ever goes
+      // back to `view_count DESC`, the names are not in alphabetical
+      // order -- unless the catalogue happens to be alphabetical AND
+      // unpopularity-ordered at once, which is what this guards
+      // against by comparing the two orders directly.
+      const dishes = await allDishes();
+      if (dishes.length < 2) return;
+
+      const byName = dishes.map((d) => d.canonicalName);
+      const byPopularity = [...dishes]
+        .sort((a, b) => (b.viewCount ?? 0) - (a.viewCount ?? 0))
+        .map((d) => d.canonicalName);
+
+      // The default MUST be the alphabetical order.
+      expect(byName).toEqual([...byName].sort(byCodePoint));
+      // And when the two orders differ -- which they do whenever the
+      // catalogue is not popularity-alphabetical -- the default is NOT
+      // the popularity order.
+      if (byName.join("|") !== byPopularity.join("|")) {
+        expect(byName).not.toEqual(byPopularity);
+      }
+    });
+
+    it("sort=name_asc is alphabetical", async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/dishes?sort=name_asc&limit=100",
+      });
+      expect(res.statusCode).toBe(200);
+      const names = (res.json().dishes as Array<{ canonicalName: string }>).map(
+        (d) => d.canonicalName,
+      );
+      expect(names).toEqual([...names].sort(byCodePoint));
+    });
+
+    it("sort=updated_desc is newest first", async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/dishes?sort=updated_desc&limit=100",
+      });
+      expect(res.statusCode).toBe(200);
+      const times = (res.json().dishes as Array<{ updatedAt: string }>).map(
+        (d) => Date.parse(d.updatedAt),
+      );
+      for (let i = 1; i < times.length; i++) {
+        expect(times[i - 1]!).toBeGreaterThanOrEqual(times[i]!);
+      }
+    });
+
+    it("sort=name_asc and the default agree", async () => {
+      const [plain, named] = await Promise.all([
+        app.inject({ method: "GET", url: "/api/dishes?limit=100" }),
+        app.inject({
+          method: "GET",
+          url: "/api/dishes?sort=name_asc&limit=100",
+        }),
+      ]);
+      expect(plain.statusCode).toBe(200);
+      expect(named.statusCode).toBe(200);
+      expect(plain.json().dishes.map((d: { slug: string }) => d.slug)).toEqual(
+        named.json().dishes.map((d: { slug: string }) => d.slug),
+      );
+    });
+
+    it("rejects a popularity sort", async () => {
+      // The vocabulary is enforced by the query schema, so a bad value
+      // is a 400 rather than a silently ignored parameter.
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/dishes?sort=popularity",
+      });
+      expect(res.statusCode).toBe(400);
+    });
+
+    it("rejects an unknown sort", async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/dishes?sort=view_count",
+      });
+      expect(res.statusCode).toBe(400);
+    });
+
+    it("the order is TOTAL, so a page boundary is stable", async () => {
+      // `?page=n` means the same thing on every request only if the
+      // order has no ties. Two requests for the same page must return
+      // the same dishes, in the same order.
+      const [a, b] = await Promise.all([
+        app.inject({ method: "GET", url: "/api/dishes?limit=5&offset=5" }),
+        app.inject({ method: "GET", url: "/api/dishes?limit=5&offset=5" }),
+      ]);
+      expect(a.statusCode).toBe(200);
+      expect(b.statusCode).toBe(200);
+      expect(a.json().dishes.map((d: { slug: string }) => d.slug)).toEqual(
+        b.json().dishes.map((d: { slug: string }) => d.slug),
+      );
+    });
+  });
+
+  // ── THE PLACE'S EVIDENCE STATUS ──────────────────────────────────────
+  //
+  // The card prints the place under the dish's name, and that is a
+  // CLAIM. The claim's evidence has to travel with the list, or the
+  // web would have to fetch a detail per dish -- twenty-four requests
+  // for one page, which the design forbids.
+  describe("the place's evidence status", () => {
+    it("is on every dish in the list", async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/dishes?limit=100",
+      });
+      expect(res.statusCode).toBe(200);
+      for (const dish of res.json().dishes) {
+        expect(dish).toHaveProperty("originEvidenceStatus");
+        const status = dish.originEvidenceStatus;
+        expect(
+          status === null ||
+            status === "unevidenced" ||
+            status === "provisional" ||
+            status === "evidenced",
+        ).toBe(true);
+      }
+    });
+
+    it("agrees with the dish_place_associations table", async () => {
+      // The comparison is between the API and the table, for every
+      // published dish -- including the null case, where the dish has
+      // no published association on its own origin.
+      const expected = (await db.execute(sql`
+        SELECT d.id, a.evidence_status
+          FROM dishes d
+          LEFT JOIN LATERAL (
+            SELECT p.evidence_status
+              FROM dish_place_associations p
+             WHERE p.dish_id = d.id
+               AND p.entity_id = d.origin_geo_id
+               AND p.entity_kind = 'place'
+               AND p.publication_state = 'published'
+             ORDER BY p.evidence_status = 'evidenced' DESC, p.id
+             LIMIT 1
+          ) a ON true
+         WHERE d.status = 'published'
+      `)) as unknown as Array<{
+        id: string;
+        evidence_status: string | null;
+      }>;
+      const byId = new Map(expected.map((r) => [r.id, r.evidence_status]));
+
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/dishes?limit=100",
+      });
+      expect(res.statusCode).toBe(200);
+      for (const dish of res.json().dishes) {
+        expect(dish.originEvidenceStatus, dish.slug).toBe(
+          byId.get(dish.id) ?? null,
+        );
+      }
+    });
+  });
+
   it("still 404s an unknown slug rather than 500ing", async () => {
     // The list route and the detail route are different code paths; a
     // regression in one must not mask the other.

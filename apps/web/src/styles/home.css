@@ -1,0 +1,831 @@
+/*
+ * THE HOME PAGE'S STYLESHEET.
+ *
+ * It used to be an inline `<style>` block in `pages/index.astro` — 611
+ * lines of it — and an inline block is a stylesheet the design guard
+ * cannot see. The guard reads the stylesheets it is given and checks
+ * that every class a component uses is declared somewhere; a class
+ * that lives in an inline `<style>` block is outside that check.
+ *
+ * So the styles moved here, and the class prefix became `home-` (BEM,
+ * hyphenated) to match the dish page's `dp-` and read as one system.
+ *
+ * The prefix CHANGED, and that is deliberate: the page's markup is
+ * rewritten for PAGES.md's five sections, and a stylesheet with both
+ * `home__` and `home-` classes is a stylesheet with two dead halves.
+ * The old `home__` classes are gone.
+ *
+ * EVERY VALUE IS A TOKEN.
+ *
+ * No raw hex, no raw px font-size, no raw font-family: those are what
+ * `scripts/design/check-design-css.mjs` refuses, and this file is in
+ * its list.
+ */
+
+/* ── The page ─────────────────────────────────────────────────────────── */
+
+.home {
+  --home-gap: var(--space-5);
+  padding-bottom: var(--space-9);
+}
+
+/*
+   THE PAGE'S MEASURE.
+
+   The hero's text column is a COLUMN, not the page: a two-column
+   hero at 1440 px with a 68ch measure would put the text under the
+   illustration. The section bodies use the site's own `--measure`.
+*/
+.home-section {
+  padding-block: var(--space-9);
+  border-top: 1px solid var(--line);
+}
+.home-section:first-of-type {
+  border-top: 0;
+}
+
+/*
+   THE SECTION'S TITLE AND LEDE.
+
+   The home page does NOT import `dish-page.css` -- that stylesheet
+   belongs to the dish page, and the home page is a different page
+   type with its own stylesheet. So the two classes it needs are
+   declared here, with the same tokens and the same values as the
+   dish page's.
+
+   That is not a copy of the dish page's CSS: it is the home page
+   using the same TOKENS for the same two roles, which is what
+   "Direction 2" means.
+*/
+.home-section__title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--fs-display-2);
+  line-height: var(--lh-display);
+  color: var(--ink);
+}
+.home-lede {
+  margin: var(--space-3) 0 0;
+  max-width: var(--measure);
+  font-size: var(--fs-lede);
+  line-height: var(--lh-snug);
+  color: var(--sub);
+}
+
+/*
+   THE HAND-INKED RULE UNDER THE TITLE.
+
+   COMPONENTS.md "InkRule": a 120x9 px SVG background at the
+   bottom-left of the heading, decorative. It is a background, so it
+   is not announced.
+*/
+.home-ink-rule {
+  padding-block-end: var(--space-3);
+  background: var(--ink-rule);
+}
+
+/* ── 1. The hero ──────────────────────────────────────────────────────── */
+
+/*
+   THE HERO IS TWO COLUMNS FROM 900 PX.
+
+   PAGES.md: "Hero (two columns >= 900 px)". Below that it is one
+   column, in the order the reading wants: the promise, the search,
+   the guide line, and then the dish of the week.
+*/
+.home-hero {
+  padding-block: var(--space-8) var(--space-9);
+}
+
+/*
+   THE HERO'S TWO COLUMNS.
+
+   The grid is on `.home-hero__inner` -- the `.wrap` INSIDE the
+   section -- so the two columns sit inside the site's measure while
+   the section itself spans the page. Putting the grid on the section
+   instead would run the content to the very edge of the window.
+*/
+.home-hero__inner {
+  display: grid;
+  gap: var(--space-7);
+}
+@media (min-width: 900px) {
+  .home-hero__inner {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+}
+
+/* ── The hero's text column ───────────────────────────────────────────── */
+
+.home-hero__kicker {
+  margin: 0 0 var(--space-4);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.home-hero__kicker em {
+  font-style: normal;
+  color: var(--ink);
+}
+
+/*
+   THE HEADLINE.
+
+   "Every dish has a place, a path and a *paper trail.*"
+
+   The last three words are EMPHASISED, in the display serif's own
+   italic. The emphasis is the point: the trail is what makes the
+   claim a claim.
+
+   The word "paper" is not in the markup: the phrase is set as two
+   runs, the second one in the italic, so the emphasis is a STYLE and
+   not a word the reader has to read twice.
+*/
+.home-hero__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-display-1);
+  font-weight: 400;
+  line-height: var(--lh-display);
+  color: var(--ink);
+  max-width: 18ch;
+}
+.home-hero__title em {
+  font-style: italic;
+}
+
+.home-hero__lede {
+  margin: var(--space-4) 0 0;
+  max-width: var(--measure);
+  font-size: var(--fs-lede);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+
+/* ── The big search ───────────────────────────────────────────────────── */
+
+/*
+   THE SEARCH.
+
+   A form, not an island: it works with JavaScript off, and it is a
+   `GET` to `/dishes`, so it is a link a reader can copy.
+*/
+.home-search {
+  margin-top: var(--space-6);
+}
+.home-search__label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.home-search__row {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.home-search__input {
+  flex: 1 1 16rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+}
+.home-search__input::placeholder {
+  color: var(--sub);
+  opacity: 0.8;
+}
+.home-search__button {
+  min-height: 2.75rem;
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  cursor: pointer;
+}
+.home-search__button:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+/*
+   SABI'S HERO LINE.
+
+   It sits UNDER the search, because it is about what the search is
+   for. Sabi is 18-21 px in the hand face, in `--sabi`.
+*/
+.home-hero__sabi {
+  margin-top: var(--space-6);
+}
+
+/* ── The hero's right column ──────────────────────────────────────────── */
+
+.home-hero__aside {
+  display: grid;
+  gap: var(--space-5);
+}
+
+/*
+   THE SPOT ILLUSTRATION.
+
+   COMPONENTS.md: "Archival-ink drawing in a `--archival-well` frame,
+   radius 8px, fixed aspect ratio, caption 'Illustration' where shown
+   with content."
+
+   THE DRAWINGS DO NOT EXIST YET. SABI.md §6 says the spot
+   illustrations come through the Phase C pipeline, which is the
+   CONTENT lane, after V2. So the FRAME is built here and the drawing
+   inside it is a stand-in, the same way the dish page's missing
+   anatomy plate falls back to `--archival-well`.
+
+   When the illustrations land, the frame takes them and the markup
+   does not change.
+*/
+.home-spot {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--archival-well);
+  overflow: hidden;
+}
+/*
+   THE STAND-IN'S TEXT.
+
+   It is the drawing's PLACEHOLDER -- the drawing does not exist yet
+   (SABI.md §6 puts the spot illustrations in the content lane), so
+   the frame says what it is waiting for.
+
+   The colour is the archival teal at FULL opacity. It was at 0.55,
+   which put it at 2.46:1 against the well -- below the 4.5:1 that
+   WCAG AA asks of text, and axe flagged it on every one of the
+   four frames.
+
+   The text is `aria-hidden`, because it is decoration and the frame
+   carries an "Illustration" caption for a screen reader. But a
+   decorative text still has to be legible to a reader with low
+   vision, so it is at full opacity and set at the meta size rather
+   than at a display size: it is a caption, not a headline.
+*/
+.home-spot__inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--archival-teal);
+}
+.home-spot__caption {
+  position: absolute;
+  inset-inline-end: var(--space-3);
+  inset-block-end: var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+/* ── The "Dish of the week" card ──────────────────────────────────────── */
+
+.home-weekly {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+.home-weekly__kicker {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.home-weekly__cover {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+  background: var(--archival-well);
+  overflow: hidden;
+}
+.home-weekly__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.home-weekly__name {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-display-2);
+  font-weight: 400;
+  line-height: var(--lh-snug);
+  color: var(--ink);
+}
+/*
+   THE NAME'S LINK.
+
+   It is the card's whole name, and it is a TAP TARGET, so it is
+   44 px -- the line-height alone left it at 42.
+*/
+.home-weekly__name a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+.home-weekly__place {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE SOURCED LINE, AND ITS LABEL.
+
+   The line is a CLAIM, so it is inside a claim block, and the badge
+   sits beside it. Sabi never speaks here: this is the record.
+*/
+.home-weekly__claim {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--line-strong);
+}
+.home-weekly__claim-text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+.home-weekly__claim-label {
+  display: block;
+}
+.home-weekly__claim-source {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/* ── 2. The thread band ───────────────────────────────────────────────── */
+
+/*
+   THE INK BAND.
+
+   COMPONENTS.md: "DarkBand — `--ink` ground, `--bg` text, muted text
+   via a token, radius `--radius-lg`. Used once per page at most (dish:
+   Find it near you; home: the thread band)."
+
+   So it is used ONCE, here, and nowhere else on the page.
+*/
+/*
+   THE INK BAND.
+
+   The DARK GROUND is the section: it spans the page, edge to edge,
+   because a band that stops at the measure reads as a panel, not a
+   band. Its CONTENT is inside a `.wrap`, so the text is on the
+   site's measure.
+*/
+.home-thread {
+  padding-block: var(--space-8);
+  background: var(--ink);
+  color: var(--bg);
+}
+.home-thread__kicker {
+  margin: 0 0 var(--space-3);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--bg);
+  opacity: 0.75;
+}
+.home-thread__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-display-2);
+  font-weight: 400;
+  line-height: var(--lh-snug);
+  color: var(--bg);
+}
+.home-thread__desc {
+  margin: var(--space-3) 0 0;
+  max-width: var(--measure);
+  font-size: var(--fs-lede);
+  line-height: var(--lh-body);
+  color: var(--bg);
+  opacity: 0.8;
+}
+
+/*
+   THE DOTTED TIMELINE.
+
+   The thread's dishes as dots on a dotted line. The line is drawn
+   with a dotted BORDER, so it is a border (a token) and not a row of
+   characters.
+
+   The dots are the dishes. The band is a TIMELINE, so the order is
+   the thread's own order, and the relation between two dots is
+   written under the second one.
+*/
+.home-thread__timeline {
+  margin-top: var(--space-6);
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-5);
+  counter-reset: thread-step;
+}
+.home-thread__step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.home-thread__dot {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: 0.35rem;
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+  background: var(--ink);
+}
+.home-thread__step:first-child .home-thread__dot {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.home-thread__step-body {
+  display: block;
+  min-width: 0;
+}
+/*
+   THE THREAD'S DISH NAMES.
+
+   These are the band's whole content -- the reader taps one to go
+   to the dish -- so they are 44 px, not the chrome's `--target-min`.
+*/
+.home-thread__name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  color: var(--bg);
+  text-decoration: none;
+}
+.home-thread__name:hover {
+  text-decoration: underline;
+}
+.home-thread__relation {
+  display: block;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--bg);
+  opacity: 0.7;
+}
+
+/* The dotted line UNDER the dots, between them. */
+.home-thread__timeline {
+  border-block-start: 0;
+}
+.home-thread__dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-thread__dots::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 0;
+  margin-block-end: calc(var(--space-3) * -1);
+  border-block-start: 2px dotted var(--bg);
+  opacity: 0.45;
+}
+
+.home-thread__sabi {
+  margin-top: var(--space-6);
+}
+.home-thread__link {
+  display: inline-block;
+  margin-top: var(--space-5);
+  min-height: 2.75rem;
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--bg);
+  border-radius: var(--radius);
+  color: var(--bg);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  text-decoration: none;
+}
+.home-thread__link:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* ── 3. "Start with a dish" ───────────────────────────────────────────── */
+
+.home-start__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.home-start__link {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/*
+   THE FOUR CARDS.
+
+   Four across from 900 px, two from 640 px, one below that.
+*/
+.home-start__item {
+  margin: 0;
+  min-width: 0;
+}
+.home-start__grid {
+  margin-top: var(--space-6);
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+/* ── 4. "Three ways in" ───────────────────────────────────────────────── */
+
+.home-ways__grid {
+  margin-top: var(--space-6);
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+.home-way {
+  display: grid;
+  /*
+     THE ROWS.
+
+     `grid-template-rows` with the count and the CTA as `auto` rows
+     at the end, and the LEDE as the row that takes the slack, so
+     the three cards' counts and links sit on the SAME baseline even
+     when one card's paragraph is a line longer than another's.
+
+     `auto auto auto` for the title, the lede and the count, then the
+     CTA pinned to the bottom with `margin-block-start: auto`.
+  */
+  grid-template-rows: auto 1fr auto auto;
+  gap: var(--space-3);
+  align-content: start;
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+.home-way:hover {
+  border-color: var(--line-strong);
+}
+.home-way__spot {
+  /*
+     THE FRAME, AND THE POSITIONING ITS CHILD NEEDS.
+
+     `position: relative` is not optional here: `.home-spot__inner`
+     is absolutely positioned inside it, and without a positioned
+     ancestor the browser positions it against the VIEWPORT -- which
+     put "By place", "By form" and "By ingredient" across the top of
+     the hero, on top of the search field.
+  */
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  background: var(--archival-well);
+  overflow: hidden;
+}
+/*
+   THE TITLE'S LINK.
+
+   The same rule: the title is a tap target, so it is 44 px.
+*/
+.home-way__title a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+.home-way__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-display-2);
+  font-weight: 400;
+  line-height: var(--lh-snug);
+  color: var(--ink);
+}
+.home-way__lede {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+.home-way__count {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.home-way__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  /* The CTA sits at the BOTTOM of the card, so the three cards'
+     links line up. */
+  margin-block-start: var(--space-2);
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── 5. The evidence strip ────────────────────────────────────────────── */
+
+/*
+   THE STRIP.
+
+   It is a strip, not a section with a lot in it: the heading, the
+   four labels, and Sabi. It is the last thing on the page, and it is
+   the site saying what its badges mean.
+*/
+.home-evidence {
+  padding-block: var(--space-8);
+  border-top: 1px solid var(--line);
+}
+.home-evidence__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-display-2);
+  font-weight: 400;
+  line-height: var(--lh-snug);
+  color: var(--ink);
+}
+.home-evidence__lede {
+  margin: var(--space-3) 0 0;
+  max-width: var(--measure);
+  font-size: var(--fs-lede);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+.home-evidence__labels {
+  margin-top: var(--space-5);
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+.home-evidence__label {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.home-evidence__meaning {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+.home-evidence__sabi {
+  margin-top: var(--space-6);
+}
+
+/* ── The focus ring ───────────────────────────────────────────────────── */
+
+/*
+   THE FOCUS RING IS THE SITE'S.
+
+   Every focusable thing on the page uses the site's own
+   `--focus-ring`, so a keyboard reader sees the same ring everywhere.
+   The one that needs saying is the search input and the button: they
+   are on `--card` and `--accent` grounds, and the ring has to be
+   visible on both.
+*/
+.home-search__input:focus-visible,
+.home-search__button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* ── The phone ────────────────────────────────────────────────────────── */
+
+/*
+   ONE COLUMN ON A PHONE.
+
+   The hero's order on a phone is the reading order: the promise, the
+   search, Sabi's line, then the dish of the week. The spot
+   illustration comes last of the four, because it is decoration and
+   the dish is the content.
+*/
+@media (max-width: 899px) {
+  .home-hero__inner {
+    gap: var(--space-6);
+  }
+  .home-hero__aside {
+    order: 1;
+  }
+  .home-start__item {
+    margin: 0;
+    min-width: 0;
+  }
+  .home-start__grid {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+}
+
+/*
+   A 320 PX PHONE.
+
+   The grid's own minimum is what decides whether a row fits, so the
+   track minimum is lowered rather than the page padding: a dish card
+   at 320 px is 260 px wide, which is enough for a name.
+*/
+@media (max-width: 380px) {
+  .home-start__grid,
+  .home-ways__grid {
+    grid-template-columns: 1fr;
+  }
+  .home-search__row {
+    flex-direction: column;
+  }
+  .home-search__button {
+    width: 100%;
+  }
+}
+
+/* ── The hover states ─────────────────────────────────────────────────── */
+
+/*
+   THE HOVER STATES, TOGETHER, AT THE END.
+
+   A `:hover` rule has a HIGHER specificity than the plain rule it
+   belongs to, so a hover rule that sits ABOVE its base rule is
+   still applied -- but the file then reads as if the base rule
+   wins, and the cascade stops being predictable to read.
+
+   So every hover state lives here, at the end, with its base rule
+   above it.
+*/
+.home-weekly__name a:hover,
+.home-way__title a:hover {
+  text-decoration: underline;
+}

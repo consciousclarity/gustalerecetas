@@ -296,7 +296,9 @@ test("every nav link points at a registered id", () => {
 // ── The page ──────────────────────────────────────────────────────────────
 
 test("the page passes a flag for every section the nav can link to", () => {
-  const source = read(PAGES, "[slug].astro");
+  // The flags are passed by the shared BODY -- the one template both
+  // dish routes render.
+  const source = read(COMPONENTS, "DishPageBody.astro");
 
   for (const flag of [
     "hasWhere",
@@ -315,7 +317,7 @@ test("the page passes a flag for every section the nav can link to", () => {
 });
 
 test("the overview island does not receive the data of sections it does not render", () => {
-  const source = read(PAGES, "[slug].astro");
+  const source = read(COMPONENTS, "DishPageBody.astro");
 
   // The overview island renders the cover, the title, the facts table and
   // the nav. The sections BELOW the map are rendered by
@@ -405,7 +407,7 @@ test("the overview island does not receive the data of sections it does not rend
 });
 
 test("the Technique row carries the preparation method", () => {
-  const source = read(PAGES, "[slug].astro");
+  const source = read(COMPONENTS, "DishPageBody.astro");
 
   // The technique is built from the atlas dimensions AND the
   // preparation rows.
