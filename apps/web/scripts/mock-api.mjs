@@ -383,8 +383,24 @@ function deriveThreadStory(groups, detail) {
   });
 
   // THE DISH'S POINT, from the capture's map.
+  //
+  // THE NORMALISED `MAP`, NOT `DATA.map`.
+  //
+  // `DATA.map` has TWO shapes: the committed capture holds a FLAT
+  // ARRAY of dish records, and the live snapshot holds the API's shape
+  // -- an OBJECT with `dishes` inside it. `MAP` (above) is the one
+  // place that normalises the two, and it is the list every other
+  // reader uses.
+  //
+  // Reading `DATA.map` here directly is the bug this replaces: with
+  // the snapshot, `Array.isArray(DATA.map)` is FALSE, the loop reads
+  // NO points, every step claims to have no coordinate, and the
+  // thread page renders with no map marks and no small multiples at
+  // all -- while the local mock build, which uses the capture, is
+  // green. So the page was correct against one data source and empty
+  // against the other, and only the PRODUCTION build found it.
   const points = new Map();
-  for (const item of Array.isArray(DATA.map) ? DATA.map : []) {
+  for (const item of MAP) {
     if (!item || typeof item.slug !== "string") continue;
     points.set(item.slug, {
       lat: item.lat ?? null,
@@ -861,7 +877,8 @@ function deriveAtlasPlaces() {
   if (!Array.isArray(placeList) || placeList.length === 0) return null;
 
   const atlasBlock = DATA.atlas ?? {};
-  const mapList = Array.isArray(DATA.map) ? DATA.map : [];
+  // THE NORMALISED `MAP` -- the same list, in either shape's data.
+  const mapList = MAP;
 
   // The dish coordinates, by dish slug.
   const coordsByDish = new Map();

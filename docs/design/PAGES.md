@@ -186,6 +186,27 @@ recorded movement. So the mock sorts the way the API sorts.
 lineage_id)`, so a dish has at most ONE edge to a thread — one step per dish, always, and
 the live database holds no duplicate edges.
 
+**THE MOCK'S `map` HAS TWO SHAPES, AND ONLY THE PRODUCTION BUILD HAS THE OTHER ONE.**
+`apps/web/scripts/mock-api-data.json` — the committed capture — holds `map` as a FLAT
+ARRAY of dish records. `apps/web/scripts/live-snapshot.json` — the snapshot the production
+image build reads — holds `map` in the API's shape: an OBJECT with the dish list under
+`dishes`. So a reader that reads `DATA.map` as an array works perfectly against the
+capture (which is what every LOCAL build and every local screenshot uses) and finds NOTHING
+against the snapshot (which is what the PRODUCTION build uses).
+
+The thread story's step points were read that way, so the production build found no points,
+every step claimed to have no coordinate, the small multiples section was empty, and the
+build gate failed with *"the thread page carries no small multiples"* — a failure that
+appears ONLY in the production build, and only after the page had been reviewed and merged.
+
+So `DATA.map` is read in exactly ONE place — `MAP`, at the top of `mock-api.mjs` — and
+everything else reads `MAP`. `mockDataShapes.test.ts` pins that: no other read of
+`DATA.map` may exist, and the normalisation must accept both shapes.
+
+**AND THE GATE WAS SHOWN TO FAIL BEFORE THE FIX WAS BELIEVED.** The build was run with the
+fix reverted and the snapshot in place, and it failed with the exact production message.
+A gate that has never been seen to fail is a gate whose passing means nothing.
+
 ## Search `/search?q=`
 The query in a large field, result-type chips with counts (All · Dishes · Ingredients · Places · Threads · Families),
 grouped results with the match highlighted (`--accent-soft`). An empty group gets a Sabi suggestion.
