@@ -1122,8 +1122,8 @@ bundle:fd05b47baaa6169130f89c30711231e8cf11399d346989d600a1517fe6031c3f  sources
 # every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
-bundle:2c71f3c1ffcdb3cccb58eee8125936bde1ee361e04f2d7559ab3a74ff2a420a7  dish_practice_notes +22 +0 +0
-bundle:2c71f3c1ffcdb3cccb58eee8125936bde1ee361e04f2d7559ab3a74ff2a420a7  sources +5 +0 +0
+bundle:bd6557aa5f76d4f67f534405c94bdc9703f6e20731130e9a77e406f9bbac8c7e  dish_practice_notes +22 +0 +0
+bundle:bd6557aa5f76d4f67f534405c94bdc9703f6e20731130e9a77e406f9bbac8c7e  sources +5 +0 +0
 
 # ── arroz-con-pollo: the Phase D depth bundle ─────────────
 #
@@ -1133,5 +1133,5 @@ bundle:2c71f3c1ffcdb3cccb58eee8125936bde1ee361e04f2d7559ab3a74ff2a420a7  sources
 # every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
-bundle:05fdca1a89e8a322b5ef4fb01f5e8a30aa9534fde73f05b1a84925a435e0fd5b  dish_practice_notes +20 +0 +0
-bundle:05fdca1a89e8a322b5ef4fb01f5e8a30aa9534fde73f05b1a84925a435e0fd5b  sources +4 +0 +0
+bundle:a3c42a3e9ce91880a0be192f14e425705f4c9cbd0d6acee98791a8d92710d3ab  dish_practice_notes +20 +0 +0
+bundle:a3c42a3e9ce91880a0be192f14e425705f4c9cbd0d6acee98791a8d92710d3ab  sources +4 +0 +0
