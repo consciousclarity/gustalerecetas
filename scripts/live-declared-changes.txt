@@ -1069,3 +1069,36 @@ bundle:2ec22d8c236062f0c5a23c19d5d399223801752897ff53768d9c495b49cf764c  sources
 # against a disposable copy of live -- not typed.
 bundle:840030cc710c3de074d7cc3d55657586d2e2207cfcf6b9535c08c236ccd6c662  dish_practice_notes +19 +0 +0
 bundle:840030cc710c3de074d7cc3d55657586d2e2207cfcf6b9535c08c236ccd6c662  sources +4 +0 +0
+
+# ── chole-bhature: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/chole-bhature.depth.yaml`.
+#
+# Inserts eighteen practice-note rows and four source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:54977c87ab0b190d776d3d5b13ee5ac5ede6cf43efefae88b212f43074e41ca4  dish_practice_notes +18 +0 +0
+bundle:54977c87ab0b190d776d3d5b13ee5ac5ede6cf43efefae88b212f43074e41ca4  sources +4 +0 +0
+
+# ── risotto-alla-milanese: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/risotto-alla-milanese.depth.yaml`.
+#
+# Inserts eighteen practice-note rows and four source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:9476c652b4ab8911b320203825d13ac72c1697b2c9394e9b45c8dc6becb5d343  dish_practice_notes +18 +0 +0
+bundle:9476c652b4ab8911b320203825d13ac72c1697b2c9394e9b45c8dc6becb5d343  sources +4 +0 +0
+
+# ── bandeja-paisa: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/bandeja-paisa.depth.yaml`.
+#
+# Inserts nineteen practice-note rows and six source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:63590ce430a8c7c043975d4eb033a6b5e0974ae6e7e43ce2fffa2c9c7f0aa86f  dish_practice_notes +19 +0 +0
+bundle:63590ce430a8c7c043975d4eb033a6b5e0974ae6e7e43ce2fffa2c9c7f0aa86f  sources +6 +0 +0

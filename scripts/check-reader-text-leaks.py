@@ -157,6 +157,13 @@ TABLES: list[tuple[str, str, list[str]]] = [
     ("dish_ingredients", "dish_id", ["note"]),
     ("dish_lineages", "dish_id", ["name", "scope_note"]),
     ("dish_dish_ingredient_categories", "dish_id", ["name", "note"]),
+    ("dish_practice_notes", "dish_id", [
+        "label", "label_local", "what_changes", "how_achieved",
+        "what_is_perceived", "sensory_text", "instruction_text",
+        "question_text", "answer_text", "country", "region",
+        "difference", "study_payload", "scope_caption", "alt_text",
+        "scope_note",
+    ]),
 ]
 
 # The SOURCES table, which is swept SEPARATELY because it has no

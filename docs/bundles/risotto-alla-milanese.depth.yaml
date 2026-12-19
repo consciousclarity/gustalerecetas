@@ -1,0 +1,218 @@
+# ── risotto-alla-milanese ─────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. It adds practice notes
+# and touches no other section. Every note carries ONE source and a locator
+# quoted verbatim from the captures in
+# docs/research-pilot-phase5/risotto-alla-milanese-captures/.
+#
+# Comparisons that render: modern_adaptation (Luraschi's 1829 recipe, with
+# the rice cooked in beef marrow, against the butter a cook may use instead).
+# The sweet onion that has become part of the contemporary preparation is a
+# single note on component_dish, and the 1779 change to sautéing in butter and
+# wetting with broth, and the large pan the rice starts in, are single notes
+# on their dimensions, so all three render as a list.
+#
+# Where the sources disagree. One source places the onion in the 1809 recipe
+# and another says Luraschi's 1829 recipe has none; the notes attribute each
+# and do not reconcile them. The saffron origin story is told
+# in several dated versions; no note takes a side. Nothing in the captures
+# offers the saffron a pairing the notes could carry, so no note claims one.
+# The onion's absence from the nineteenth-century recipe is one account's
+# finding, and the notes attribute it rather than asserting it.
+
+format_version: 1
+bundle_key: risotto-alla-milanese.depth
+dish:
+  slug: risotto-alla-milanese
+  name: Risotto alla Milanese
+
+sources:
+  - key: s01-lacucinaitaliana-santambrogio
+    id: 7d09b7b3-e421-55fb-b9c0-3fb5dc75ee44
+    source_type: web
+    title: "Il risotto alla milanese per sant'Ambrogio: ricetta e storia"
+    url: "https://www.lacucinaitaliana.it/article/risotto-alla-milanese-santambrogio-storia-ricetta-zafferano/"
+    language: it
+    citation_text: "Il risotto alla milanese per sant'Ambrogio: ricetta e storia. La Cucina Italiana."
+    source_class: S3
+  - key: s02-ricetoday-irri
+    id: 8ee6e1a9-25ea-5179-bbcb-b6fafc7e5377
+    source_type: web
+    title: "Risotto alla Milanese"
+    url: "https://ricetoday.irri.org/risotto-alla-milanese/"
+    language: en
+    citation_text: "Risotto alla Milanese. Rice Today, International Rice Research Institute."
+    source_class: S3
+  - key: s03-in-lombardia-recipe
+    id: cba94f5d-f0d8-5b69-94f9-3ac8ae5e5fb2
+    source_type: web
+    title: "Ricetta Risotto alla Milanese"
+    url: "https://www.in-lombardia.it/index%2ephp/en/visiting-lombardy/food-and-wine-tourism-lombardy/today-s-recipe/ricetta-risotto-alla-milanese"
+    language: en
+    citation_text: "Ricetta Risotto alla Milanese. in-lombardia.it, Lombardy's official tourism site."
+    source_class: S3
+  - key: s04-italymagazine-history
+    id: 9a057809-e4fa-5cb2-aadf-9d3358fb7f84
+    source_type: web
+    title: "The History of Risotto alla Milanese"
+    url: "https://www.italymagazine.com/featured-story/history-risotto-alla-milanese"
+    language: en
+    citation_text: "The History of Risotto alla Milanese. ITALY Magazine."
+    source_class: S5
+
+practice_notes:
+  - key: p-sauteed-in-broth
+    kind: preparation
+    dimension: cooking_technique
+    sequence: 1
+    label: "Sautéed, then wet with broth"
+    what_changes: "In 1779 the rice was, for the first time, sautéed in a little butter and wet with broth."
+    source: s04-italymagazine-history
+    locator: "The first change took place in 1779, when rice was ,for the first time, sautèe in a little butter and wet with broth."
+  - key: p-marrow-fat
+    kind: preparation
+    dimension: modern_adaptation
+    sequence: 1
+    label: "Beef marrow and meat broth"
+    what_changes: "In the Luraschi recipe the butter is melted in the beef marrow, the rice is added, and it is cooked with meat broth."
+    source: s01-lacucinaitaliana-santambrogio
+    locator: "Nella sua ricetta, infatti, Felice Luraschi suggerisce di far sciogliere il burro nel midollo di bue e aggiungere il riso, da cuocere con il brodo di carne."
+  - key: p-butter-instead
+    kind: preparation
+    dimension: modern_adaptation
+    sequence: 2
+    label: "Butter in place of the marrow"
+    what_changes: "To bring a good risotto alla milanese to the table without losing the taste of tradition, a cook who is not serving the classic version with ossobuco may leave out the marrow and use butter instead, which keeps the risotto creamy and tasty."
+    source: s01-lacucinaitaliana-santambrogio
+    locator: "Oggi per portare in tavola un buon risotto alla milanese senza perdere il gusto della tradizione al posto del midollo, se non prevediamo la ricetta classica con l’ossobuco, possiamo semplicemente optare per il burro, che manterrà cremosità e gusto."
+  - key: p-sweet-onion
+    kind: preparation
+    dimension: component_dish
+    sequence: 1
+    label: "The onion of today's recipe"
+    what_changes: "One account notes the absence of the onion from Luraschi's 1829 recipe; the sweet note of onion has since become part of the contemporary preparation, and a cook may add it."
+    source: s01-lacucinaitaliana-santambrogio
+    locator: "È il 1829 quando viene pubblicato il _Nuovo cuoco milanese economico_, manuale scritto da Giovanni Felice Luraschi. … Invece, è possibile aggiungere la nota dolce della cipolla, assente nella ricetta ottocentesca, ma diventata parte della preparazione contemporanea."
+  - key: p-large-pan
+    kind: preparation
+    dimension: vessel
+    sequence: 1
+    label: "A large pan for the rice"
+    what_changes: "The dish starts in a large pan: olive oil, a teaspoon of butter and chopped onions go in, and the onion cooks soft over medium heat for six to eight minutes before the rice is stirred in for two minutes, until it turns slightly translucent."
+    source: s02-ricetoday-irri
+    locator: "In a large pan, put in the olive oil, one teaspoon of butter (keep the remaining butter at cold temperature), and chopped onions. Cook over medium heat and stir for 6–8 minutes until the onion becomes soft. Add the rice and stir for 2 minutes until it becomes slightly translucent."
+  - key: s-saffron-butter
+    kind: sensory
+    sequence: 1
+    label: "Saffron's aroma and its colour"
+    sensory_text: "Legend has it that the yellow risotto was born in the second half of the sixteenth century on the building site of the Duomo, and that a helper's saffron at a daughter's wedding struck everyone for its aroma and its brilliant colour."
+    source: s01-lacucinaitaliana-santambrogio
+    locator: "Leggenda narra che il risotto giallo sia nato nella seconda metà del Cinquecento proprio nei cantieri del duomo, durante i lunghissimi lavori per la sua costruzione. … Un giorno, in occasione del matrimonio della figlia, un aiutante decise davvero di aggiungere lo zafferano al riso da offrire agli ospiti: il risultato fu un successo e colpì tutti per l’aroma e la tonalità brillante."
+  - key: t-eat-it-warm
+    kind: at_the_table
+    sequence: 1
+    label: "Eat it at once, warm"
+    instruction_text: "Bring it to the table immediately and eat it warm; this is why risotto is mainly a winter dish."
+    source: s02-ricetoday-irri
+    locator: "It is served immediately and eaten warm, which is why it is mainly a winter dish."
+  - key: t-first-course
+    kind: at_the_table
+    sequence: 2
+    label: "Serve it as the primo"
+    instruction_text: "Serve it as a primo, or on its own before the main course."
+    source: s02-ricetoday-irri
+    locator: "It is a primo, or served on its own before the main course."
+  - key: t-with-ossobuco
+    kind: at_the_table
+    sequence: 3
+    label: "With ossobuco"
+    instruction_text: "The yellow risotto is presented with ossobuco; one account wonders whether the bone marrow, then an everyday ingredient of Lombard cooking, gave rise to the custom."
+    source: s01-lacucinaitaliana-santambrogio
+    locator: "All’epoca il midollo era un ingrediente quotidiano della cucina lombarda: ricco, nutriente, perfetto per insaporire risotti e minestre. Sarà forse questo l’ingrediente che ha dato origine all’usanza di presentare il celebre risotto giallo con l’ossobuco?"
+  - key: q-why-yellow
+    kind: question
+    sequence: 1
+    label: "Why is the risotto yellow?"
+    question_text: "Why is the risotto yellow?"
+    answer_text: "Legend says saffron, used by the master glassmakers of Milan Cathedral for golden color, went into the recipe at a glazier's daughter's wedding, perhaps as a joke."
+    source: s03-in-lombardia-recipe
+    locator: "**Legend** has it that the use of this spice began, in the mid-1500s, during the wedding lunch of the daughter of a glazier working on the stained glass windows of **Milan Cathedral.** The pistil of the flower was added in the preparations of the master glassmakers to obtain the typical golden yellow coloring and, perhaps as a joke, was included in the basic recipe."
+  - key: q-wine-onion
+    kind: question
+    sequence: 2
+    label: "Did the old recipe use wine?"
+    question_text: "Did Luraschi's 1829 recipe have wine?"
+    answer_text: "It had no wine, and used beef marrow to prepare the rice."
+    source: s01-lacucinaitaliana-santambrogio
+    locator: "È il 1829 quando viene pubblicato il _Nuovo cuoco milanese economico_, manuale scritto da Giovanni Felice Luraschi: fu lui a codificare la cucina borghese milanese. … Ciò che possiamo notare nella ricetta ottocentesca è l’assenza del vino e della cipolla e, invece, la presenza del midollo di bue, con cui veniva preparato il riso."
+  - key: q-how-to-finish
+    kind: question
+    sequence: 3
+    label: "How is it finished?"
+    question_text: "How do I finish the risotto?"
+    answer_text: "By mantecatura: off the heat, add the parmesan and cold butter and mix vigorously; the risotto should be creamy and wavy, all’ onda."
+    source: s02-ricetoday-irri
+    locator: "Mantecatura is the process of adding the parmesan cheese and cold butter into the risotto, off the heat, and mixing vigorously. … The risotto should have a creamy texture; as Italians say, “all’ onda” (wavy)—which is caused by the starch coming out of the rice."
+  - key: q-which-rice
+    kind: question
+    sequence: 4
+    label: "Which rice do I use?"
+    question_text: "Which rice should I use for a risotto?"
+    answer_text: "Risotto is a method of cooking rather than a single rice, and the varieties grown in Italy for it include Carnaroli, Arborio and Vialone Nano."
+    source: s02-ricetoday-irri
+    locator: "Risotto is a method of cooking rice varieties that are grown in Italy such as Carnaroli, Arborio, and Vialone Nano."
+  - key: ctx-milan
+    kind: present_day
+    context_kind: local_tradition
+    country: Italy
+    region: Milan
+    sequence: 1
+    label: "A symbol of the city"
+    difference: "In Milan the risotto is a civic symbol, its story tied to the city's emblem, the Duomo."
+    source: s01-lacucinaitaliana-santambrogio
+    locator: "Il risotto alla milanese è un simbolo cittadino e la sua storia si intreccia a quella di un luogo che è emblema della città: il Duomo di Milano."
+  - key: ctx-lombardy
+    kind: present_day
+    context_kind: documented_reception
+    country: Italy
+    region: Lombardy
+    sequence: 2
+    label: "A municipal designation"
+    difference: "The dish has been given the De. Co. (Denominazione Comunale) status, a label that helps food and wine tourism enthusiasts identify typical local products."
+    source: s03-in-lombardia-recipe
+    locator: "This dish has also been given De. Co. (Denominazione Comunale) status, a label that helps **food and wine tourism** enthusiasts identify typical local products."
+  - key: ctx-north-italy
+    kind: present_day
+    context_kind: "local_tradition"
+    country: Italy
+    region: Northern Italy
+    sequence: 3
+    label: "Rice across northern Italy"
+    difference: "The Po Valley is still one of Europe's largest rice producers, with rice eaten extensively throughout northern Italy."
+    source: s04-italymagazine-history
+    locator: "Brought by the Moors and Saracens after they settled in Europe, rice was first introduced in Italy, precisely in Sicily, as early as the 13th century. From there, it spread to the Naples area and later, due to the connections between the Aragona of Naples and the Sforza of Milan, to the Po Valley in northern Italy, where it found the ideal conditions to be grown: flat lands, abundance of water, and humidity. Still today, the Po Valley is one of the largest rice producers in Europe and rice is eaten extensively throughout northern Italy."
+  - key: ctx-risotto-day
+    kind: present_day
+    context_kind: local_tradition
+    country: Italy
+    region: Lombardy
+    sequence: 4
+    label: "The risotto day of 7 December"
+    difference: "On 7 December, the day of the city's patron Saint Ambrose, the risotto alla milanese is celebrated, and the dish is a symbol of nineteenth-century bourgeois Milan, served in the milk bars and in Milanese homes."
+    source: s01-lacucinaitaliana-santambrogio
+    locator: "Il 7 dicembre, dedicato al patrono della città sant’Ambrogio, si celebra la Giornata del risotto alla milanese, piatto simbolo della Milano borghese del XIX secolo, servito nelle latterie e nelle case meneghine"
+  - key: study-boiled-to-giallo
+    kind: study
+    study_kind: before_after_preservation
+    sequence: 1
+    label: "From boiled rice to riso giallo"
+    sensory_text: "One account has the recipe for riso giallo in padella first appearing in a cookbook in 1809, with the rice sautéed in butter, beef bone marrow and onion, then moistened with hot broth in which saffron is dissolved."
+    study_payload:
+      before:
+        label: "Before"
+        text: "One account has rice only cooked in boiling water, from the 13th to the 17th centuries."
+      after:
+        label: "After"
+        text: "The same account has riso giallo in padella first appearing in a cookbook in 1809: the rice is sautéed in butter, beef bone marrow and onion, then moistened with hot broth in which saffron is dissolved."
+    source: s04-italymagazine-history
+    locator: "From the 13th to the 17th centuries, rice was only cooked in boiling water. … 1809 is when the recipe for “riso giallo in padella” first appears in a cookbook. The rice is sautée in butter, beef bone marrow, onion and then moistened with hot broth in which saffron is dissolved."

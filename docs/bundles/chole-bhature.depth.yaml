@@ -1,0 +1,222 @@
+# ── chole-bhature ─────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. Applying it writes rows
+# into `dish_practice_notes` and nowhere else. Every note carries ONE source
+# and a locator quoted verbatim from the captures in
+# docs/research-pilot-phase5/chole-bhature-captures/.
+#
+# What the notes do NOT do. The captures hold a 1916 family shop, the
+# matthi, the "triple" and "double" chana, and the multinational food
+# businesses funding research into mouthfeel, but no note claims any of it:
+# they are not the dish's chana, its bread, its cooking or its reception.
+# Comparisons that render: component_dish (the chana that goes with baked
+# kulchas against the chana that goes with fried bhaturas) and related_use
+# (kala chana with amchur as prasad against fresh green chickpeas in a meal).
+# The wood-fire cook, the Delhi packet and the young cooks' flourishes are
+# single notes on their dimensions, so they render as a list.
+#
+# Where the sources differ -- the Punjab origin and the other states that
+# claim it, and the age of the Paharganj shop, which one account dates to a
+# pushcart in the late 1950s and another calls nearly a century old -- the
+# study carries the pushcart dating alone and settles nothing.
+
+format_version: 1
+bundle_key: chole-bhature.depth
+dish:
+  slug: chole-bhature
+  name: Chole bhature
+
+sources:
+  - key: s01-livemint-amritsar-bean
+    id: 25f3653d-394b-59b6-94ea-a780ca0cf675
+    source_type: web
+    title: "The bean that rules Amritsar"
+    url: "https://www.livemint.com/Leisure/wW4WepVAzF6oeFGwi5VIML/The-bean-that-rules-Amritsar.html"
+    year: 2017
+    language: en
+    citation_text: "The bean that rules Amritsar. LiveMint (Mint Lounge) (2017)."
+    source_class: S5
+  - key: s02-punjab-tourism-food-guide
+    id: 4dcb5f6b-e6cf-53f8-9a15-b5627cd942f8
+    source_type: web
+    title: "Amritsar — Travel and Food Guide"
+    url: "https://www.incredibleindia.gov.in/en/punjab/amritsar/amritsar-travel-and-food-guide"
+    language: en
+    citation_text: "Amritsar — Travel and Food Guide. incredibleindia.gov.in, Ministry of Tourism, Government of India."
+    source_class: S3
+  - key: s03-bbc-street-food-theatre
+    id: 4fa0a18d-2a87-59cd-9b4b-cf35152a6f9d
+    source_type: web
+    title: "The Indian street food bringing theatre to your plate"
+    url: "https://www.bbc.co.uk/news/world-asia-india-36659401"
+    year: 2016
+    language: en
+    citation_text: "The Indian street food bringing theatre to your plate. BBC News, 2 July 2016."
+    source_class: S5
+  - key: s04-timesofindia-delhi-history
+    id: 790bcc5b-6b52-59ab-8390-010918dd7ca1
+    source_type: web
+    title: "The rich history and flavours of Delhi's iconic chhole bhature"
+    url: "https://timesofindia.indiatimes.com/city/delhi/the-rich-history-and-flavours-of-delhis-iconic-chhole-bhature/articleshow/124800727.cms"
+    language: en
+    citation_text: "The rich history and flavours of Delhi's iconic chhole bhature. The Times of India, Times Food Tales."
+    source_class: S5
+
+practice_notes:
+  - key: p-chana-slow-cook
+    kind: preparation
+    dimension: cooking_technique
+    sequence: 1
+    label: "Slow-cooked over a wood fire"
+    what_changes: "A dhaba owner slow-cooks the chana for 6 hours on a wood fire, and the kitchen starts at 5am and keeps making batches through the day."
+    source: s01-livemint-amritsar-bean
+    locator: "Surinder Sharma, who runs the dhaba, identifies a few: black pepper, rose petals, nutmeg, coriander powder, bay leaf, dried fenugreek leaves and red chilli powder. The trick, he tells me, is to slow-cook the chana for 6 hours on a wood fire. “We start at 5am and keep making batches through the day,” he says."
+  - key: p-chana-fresh-green
+    kind: preparation
+    dimension: related_use
+    sequence: 2
+    label: "Fresh green chickpeas, cooked quickly"
+    what_changes: "Fresh green chickpeas, hara chholia, can be peeled and cooked quickly, and they go into everything from pulao to aloo-wadi sabzi."
+    source: s01-livemint-amritsar-bean
+    locator: "Hara chholia, or fresh green chickpeas, which you can peel and cook quickly, add another dimension to the Punjabi obsession with the legume. They go into everything from pulao to aloo-wadi sabzi, a Punjabi staple of spiced potatoes and moong dal nuggets."
+  - key: p-chana-saade-kulcha
+    kind: preparation
+    dimension: component_dish
+    sequence: 1
+    label: "Plain chana for kulchas"
+    what_changes: "Plain saade chane, simply boiled and tossed with masalas without ghee or oil, are the ones eaten with baked kulchas."
+    source: s01-livemint-amritsar-bean
+    locator: "Plain or saade chane are eaten with kulchas. The chickpeas are simply boiled and tossed with masalas, without any ghee or oil. … while kulchas, which are baked, pair well with the saade chane."
+  - key: p-chana-tadkewale-bhatura
+    kind: preparation
+    dimension: component_dish
+    sequence: 2
+    label: "Tempered chana for bhaturas"
+    what_changes: "Tadkewale chane, boiled chickpeas tempered with tomatoes, onions and garlic and spiked with masala, are the ones eaten with fried bhaturas."
+    source: s01-livemint-amritsar-bean
+    locator: "Bhaturas, luchis, puris and samosas, on the other hand, are eaten with tadkewale chane: Boiled chickpeas are tempered with tomatoes, onions and garlic and spiked with masala. … Fried bhaturas work better with tadkewale chane, while kulchas, which are baked, pair well with the saade chane."
+  - key: p-delhi-toppings
+    kind: preparation
+    dimension: regional_style
+    sequence: 1
+    label: "A packet of chhole"
+    what_changes: "A brown paper packet of chhole comes packed to the brim, topped with pickled carrots, green chillies, diced onions, slivers of ginger and a hint of amla."
+    source: s04-timesofindia-delhi-history
+    locator: "There's nothing quite like returning home with a warm brown paper packet – bhature still fluffy and fresh, chhole packed to the brim, topped with pickled carrots, green chillies, diced onions, slivers of ginger and a hint of amla."
+  - key: p-modern-twists
+    kind: preparation
+    dimension: modern_adaptation
+    sequence: 1
+    label: "Young cooks' new flourishes"
+    what_changes: "Influenced by TV shows, many young home cooks add their own flourishes, such as chana masala hummus and chhole crostini."
+    source: s01-livemint-amritsar-bean
+    locator: "Influenced by TV shows like MasterChef, many young home cooks are adding their own flourishes to old favourites and coming up with such innovations as chana masala hummus and chhole crostini."
+  - key: p-kala-chana-amchur
+    kind: preparation
+    dimension: related_use
+    sequence: 1
+    label: "Kala chana with amchur"
+    what_changes: "Kala chana with amchur, dried mango powder, is served with halwa-puri or luchi as prasad on Ashtami, the eighth day of Navratras."
+    source: s01-livemint-amritsar-bean
+    locator: "Kala chana with amchur (dried mango powder) is also served along with halwa-puri or luchi, as prasad on Ashtami, the eighth day of the Hindu festival of Navratras."
+
+  - key: s-velvety-chickpea
+    kind: sensory
+    sequence: 1
+    label: "What the chickpeas feel like"
+    sensory_text: "One account has the chickpeas take on a velvety, creamy consistency when simmered slowly and gently."
+    source: s01-livemint-amritsar-bean
+    locator: "Simmered slowly and gently, the chickpeas take on a velvety, creamy consistency."
+
+  - key: t-kulcha-in-pot
+    kind: at_the_table
+    sequence: 1
+    label: "Kulchas dropped in the pot"
+    instruction_text: "At one dhaba, the bowale kulchas are dropped into a large pot of chana for a few minutes, then served doused with the chana."
+    source: s01-livemint-amritsar-bean
+    locator: "The bowale kulchas are dropped into a large pot of chana for a few minutes and then served doused with the chana. … Surinder Sharma, who runs the dhaba, identifies a few: black pepper, rose petals, nutmeg, coriander powder, bay leaf, dried fenugreek leaves and red chilli powder."
+  - key: t-pindi-chole-bhature
+    kind: at_the_table
+    sequence: 2
+    label: "Pindi chole with bhature"
+    instruction_text: "Pair the spicy, tangy Pindi chole with fluffy, deep-fried bhature for a hearty meal."
+    source: s02-punjab-tourism-food-guide
+    locator: "For a hearty meal, savor the Pindi chole, a spicy and tangy chickpea curry, paired with fluffy bhature (deep-fried bread)."
+  - key: t-lassi-jalebi
+    kind: at_the_table
+    sequence: 3
+    label: "Finish with lassi and jalebi"
+    instruction_text: "Close the Amritsari meal with a glass of lassi, sweet or salty, and hot, crispy jalebis."
+    source: s02-punjab-tourism-food-guide
+    locator: "Conclude your culinary adventure with a glass of lassi, a traditional Punjabi yogurt-based drink that comes in sweet or salty variations. Pair it with hot and crispy jalebis, and you have the perfect sweet ending to your Amritsari feast."
+
+  - key: q-chana-spices
+    kind: question
+    sequence: 1
+    label: "Which spices go in?"
+    question_text: "Which spices does the dhaba owner name?"
+    answer_text: "One dhaba owner names a few: black pepper, rose petals, nutmeg, coriander powder, bay leaf, dried fenugreek leaves and red chilli powder."
+    source: s01-livemint-amritsar-bean
+    locator: "Surinder Sharma, who runs the dhaba, identifies a few: black pepper, rose petals, nutmeg, coriander powder, bay leaf, dried fenugreek leaves and red chilli powder."
+  - key: q-breakfast-or-not
+    kind: question
+    sequence: 2
+    label: "Is it only for breakfast?"
+    question_text: "Is chole bhature only a breakfast dish?"
+    answer_text: "By tradition it is a breakfast food, but one report has chole bhature chefs working all day long."
+    source: s03-bbc-street-food-theatre
+    locator: "By tradition this is a breakfast food - and would last most of us all the way through to supper - but the truth is food this good can be eaten at anytime so you'll see chole bhature chefs working their magic all day long."
+
+  - key: q-modern-health
+    kind: question
+    sequence: 3
+    label: "Air-fried or whole wheat?"
+    question_text: "Would a joint serve an air-fried or whole wheat bhature?"
+    answer_text: "With people more health-conscious, air-fried or whole wheat bhature might be suggested, but popular joint owners would rather serve the traditional recipe, with a warning to their patrons to indulge occasionally."
+    source: s04-timesofindia-delhi-history
+    locator: "With people getting more health-conscious, you might suggest air-fried or whole wheat bhature, but popular joint owners would rather serve the traditional recipe, with a warning to their patrons to indulge occasionally."
+  - key: ctx-punjab-amritsar
+    kind: present_day
+    context_kind: local_tradition
+    country: India
+    region: "Amritsar, Punjab"
+    sequence: 1
+    label: "A legendary eatery"
+    difference: "One travel guide names Kesar Da Dhaba a legendary eatery and the go-to place for an authentic taste of Pindi chole and bhature."
+    source: s02-punjab-tourism-food-guide
+    locator: "**Pindi Chole and Bhature:** … Kesar Da Dhaba, a legendary eatery is the go-to place for an authentic taste of this Punjabi classic."
+  - key: ctx-delhi-before-partition
+    kind: present_day
+    context_kind: documented_reception
+    country: India
+    region: "Delhi"
+    sequence: 2
+    label: "Delhi, even before Partition"
+    difference: "Pushpesh Pant emphasises that chhole bhature found its footing in Delhi even before the Partition."
+    source: s04-timesofindia-delhi-history
+    locator: "quips food historian and author Pushpesh Pant. … Pant emphasises that chhole bhature found its footing in Delhi even before the Partition."
+  - key: ctx-india-adoption
+    kind: present_day
+    context_kind: adoption
+    country: India
+    sequence: 3
+    label: "Claimed across India"
+    difference: "One account has the dish beginning in Punjab and, now popular across India, being claimed by others, including Uttar Pradesh, Rajasthan and Himachal Pradesh."
+    source: s03-bbc-street-food-theatre
+    locator: "The dish originated in the proud north Indian state of Punjab, but is now so popular across India that any number of interlopers try and claim it as their own - including Uttar Pradesh, Rajasthan and Himachal Pradesh."
+
+  - key: study-paharganj-eatery
+    kind: study
+    study_kind: before_after_preservation
+    sequence: 1
+    label: "From pushcart to revered eatery"
+    study_payload:
+      before:
+        label: "A pushcart, in one account"
+        text: "One account says the eatery began as a pushcart near DAV School, started by the late Sitaram, in the late 1950s."
+      after:
+        label: "The same eatery"
+        text: "The Paharganj eatery is regarded by many as the Capital's best chhole bhature outlet."
+    source: s01-livemint-amritsar-bean
+    locator: "Started as a pushcart near DAV School by the late Sitaram in the late 1950s, this revered Paharganj eatery is regarded by many as the Capital’s best ‘chhole bhature’ outlet."
+    scope_note: "This account dates the eatery's start as a pushcart to the late 1950s; it says nothing about the dish's own age."
