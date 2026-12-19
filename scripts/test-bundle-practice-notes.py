@@ -122,25 +122,31 @@ def sha256_of(path: str) -> str:
 # reason.
 #
 # THE BATCH 10 bundles -- pad-thai, peking-duck and bacalhau-a-bras --
-# are here from this pull request until their applies, for the same
-# reason: they are bound to a live declaration but their rows are not
-# on live yet, so the 0-delta guarantee does not apply to them until
-# the owner's apply writes them.
+# were here from PR #531 until their applies on 2026-12-19, for the
+# batch 2 reason.
 #
-# The twenty-seven bundle files already applied to live stay out of
-# this list and remain protected by the 0-delta guarantee. These three
-# entries leave the list the day their applies land.
+# THE BATCH 11 bundles -- chole-bhature, risotto-alla-milanese and
+# bandeja-paisa -- were here from PR #533 until their applies on
+# 2026-12-19, for the same reason.
+#
+# THE BATCH 12 bundles -- aloo-gobi, american-fried-rice and
+# arroz-con-pollo -- were here from PR #540 until their applies on
+# 2026-12-19, for the same reason.
+#
+# THE LIST IS EMPTY NOW, AND THAT IS THE POINT. Every bundle file in
+# the repository has been applied to live -- thirty-six bundle files,
+# forty ledger rows, and not one bound bundle is waiting for its
+# first apply.
+#
+# So there is nothing to exempt. The 0-delta guarantee -- "a published
+# bundle gained no rows after its review" -- applies to EVERY declared
+# bundle in the repository, with no exception list.
+#
+# The list is kept, empty, because the day a bundle is bound BEFORE its
+# apply -- which is exactly what a bundle pull request does -- it
+# belongs here, and the day it is applied it leaves.
 NOT_PUBLISHED_BUNDLES = frozenset(
     {
-        "pad-thai.depth.yaml",
-        "peking-duck.depth.yaml",
-        "bacalhau-a-bras.depth.yaml",
-        "chole-bhature.depth.yaml",
-        "risotto-alla-milanese.depth.yaml",
-        "bandeja-paisa.depth.yaml",
-        "aloo-gobi.depth.yaml",
-        "american-fried-rice.depth.yaml",
-        "arroz-con-pollo.depth.yaml",
     }
 )
 
