@@ -155,3 +155,38 @@ illustration is an inline SVG and is not an LCP image candidate.
 `pnpm a11y:gate` against the mock API · 390 px, 1440 px and 320 px
 screenshots of `/`, including the phone menu sheet, inspected visually before
 pushing.
+
+---
+
+## WHAT THE BUILD CHANGED FROM THE PLAN
+
+Four things the plan could not have known, and the reason each one moved.
+
+**1. The phone sheet had to stop being a two-mode drawer.** The plan
+said "the menu is a full-screen sheet with search, quick results and
+the nav" — which is `PAGES.md`'s own sentence. The sheet was a drawer
+with two modes, SEARCH or MENU, and the menu button opened the MENU,
+which **hid the search**. So the sheet a reader opened by tapping the
+menu button had no search in it. The sheet is now one mode with all
+three things in it.
+
+**2. The native name is the site's rule, not a new one.** The plan
+said the card shows the dish's native name. The record's `names[]`
+holds **one name per language** — every translation — and marks them
+all `kind: "endonym"`, so "the first endonym" is a translation
+presented as an endonym. The first draft of this step put the ARABIC
+name under a GREEK dish. The model now calls `lib/dishFacts.ts`'s
+`ownLanguageName()`, which is the rule the dish page already uses:
+the dish's own language, in that language's own script.
+
+**3. The sections needed the site's own `.wrap`.** The plan had the
+five sections in place; it did not say each one carries a `.wrap`.
+Without it the content ran edge to edge, and the "All ‹n› dishes →"
+link ended 60 px past the gutter. The dish page's sections each carry
+one, and the home's do too now.
+
+**4. The gate asserted the old home.** `apps/web/scripts/validate-build.mjs`
+pinned the six-section nav and the V1 classes
+(`home__dish-card`, `home__thread-card`, `home__chip`). Those
+contracts were rewritten to the new one — keeping each check's
+point — and the PR body has the full table of what moved and why.
