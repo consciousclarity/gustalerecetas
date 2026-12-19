@@ -1,0 +1,934 @@
+/**
+ * THE ATLAS'S MAP — the island that draws the marks and owns the
+ * selection (docs/design/PAGES.md "## Atlas /atlas", and the marks
+ * the dish page's map already draws, DISH-PAGE.md §4.5).
+ *
+ * WHY AN ISLAND
+ * -------------
+ *
+ * MapLibre imports `mapbox-gl`'s WebGL helpers at MODULE-LOAD time,
+ * which crashes during Astro's server render. So the map is a separate
+ * module that is imported dynamically, and the page mounts it with
+ * `client:visible` — the map library stays out of the initial JS.
+ *
+ * WHY THIS IS NOT THE DISH PAGE'S MAP
+ * -----------------------------------
+ *
+ * The dish page's map draws ONE dish's places, its venues and its
+ * origin pin, and it has no selection. The atlas draws EVERY place in
+ * the catalogue, so it needs three more things:
+ *
+ *   1. THE THREE LAYERS, and the reader's switches for them.
+ *      "show associated", "show venues", "show recorded movements" are
+ *      switches on the MAP — what the map draws is the map's business,
+ *      and a switch that turned the map off would be a worse control.
+ *      So they toggle MapLibre layers, client-side, and they cost no
+ *      request.
+ *
+ *   2. THE SELECTION: clicking a place or a marker opens its card.
+ *
+ *   3. THE RECORDED MOVEMENTS: the connections between dishes, which
+ *      the dish page's map does not draw.
+ *
+ * THE MARKS
+ * ---------
+ *
+ *   * The associated PLACES, in teal — an AREA at the source's
+ *     precision: a country is drawn as a circle big enough to stand
+ *     for the country at that zoom, and a city as a small circle at
+ *     the point. The site's geography has a centroid per place and no
+ *     territory polygon, so the area is drawn at the centre and the
+ *     key says so.
+ *
+ *   * The VENUES, as small INK SQUARES — square, not circle, because
+ *     a circle is the origin's mark and a venue is not an origin. The
+ *     shape carries the difference without a legend.
+ *
+ *   * The ORIGIN PIN, only where a source states the association.
+ *
+ *   * The RECORDED MOVEMENTS, as thin ink lines between the two dishes
+ *     of a connection.
+ *
+ * THE COLOURS
+ * -----------
+ *
+ * The map's paint properties are not CSS, so they cannot be `var()`.
+ * They are the SAME values the tokens carry, and a test asserts that
+ * they match `tokens.json` — so a token that moves does not leave the
+ * map behind.
+ */
+
+import type { MapMouseEvent } from "maplibre-gl";
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+import { useEffect, useRef, useState } from "react";
+import type { AtlasLayer, AtlasPlace } from "../lib/atlasPageModel";
+import {
+  basemapTransformRequest,
+  CARTO_VECTOR_STYLE_URL,
+  OSM_RASTER_TILES,
+} from "../lib/basemap";
+import { maplibreRuntime } from "../lib/maplibre";
+
+/** The teal, from the tokens. */
+export const ATLAS_MAP_TEAL = "#1f5c5a";
+/** The ink, from the tokens. */
+export const ATLAS_MAP_INK = "#211c16";
+/** The paper, from the tokens. */
+export const ATLAS_MAP_BG = "#f6f1e7";
+
+/** How long the map may take before the fallback copy appears. */
+const MAP_LOAD_TIMEOUT_MS = 12_000;
+
+/**
+ * THE VENUE'S INK SQUARE.
+ *
+ * A MapLibre `circle` layer cannot draw a square, so the square is
+ * an image: an 12x12 ink square with a paper-coloured ring around
+ * it, so a square on a busy basemap still reads as a mark and not as
+ * a hole.
+ *
+ * The colours are the map's own constants -- the ink and the paper
+ * the key describes -- and the tests pin them against `tokens.json`.
+ */
+function atlasVenueSquareImage(): ImageData {
+  const size = 12;
+  const data = new Uint8ClampedArray(size * size * 4);
+  // The ink, and the paper behind it.
+  const ink = ATLAS_MAP_INK;
+  const paper = ATLAS_MAP_BG;
+  const inkRgb = hexToRgb(ink);
+  const paperRgb = hexToRgb(paper);
+  // The square itself is 6x6, centred, with a 2px paper ring.
+  const inner = 6;
+  const start = (size - inner) / 2;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const offset = (y * size + x) * 4;
+      const inSquare =
+        x >= start && x < start + inner && y >= start && y < start + inner;
+      const rgb = inSquare ? inkRgb : paperRgb;
+      data[offset] = rgb[0];
+      data[offset + 1] = rgb[1];
+      data[offset + 2] = rgb[2];
+      // The ring's edge is faded so the mark does not look cut out.
+      data[offset + 3] = inSquare ? 255 : 0;
+    }
+  }
+  return new ImageData(data, size, size);
+}
+
+/**
+ * A HEX COLOUR AS ITS THREE BYTES.
+ *
+ * The map's paint properties cannot be `var()`, so they carry the
+ * tokens' VALUES as hex -- and the test pins them against
+ * `tokens.json`. This is where those hex strings become pixels.
+ */
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace("#", "");
+  return [
+    Number.parseInt(clean.slice(0, 2), 16),
+    Number.parseInt(clean.slice(2, 4), 16),
+    Number.parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+/**
+ * THE MAP'S FEATURES, BY SOURCE.
+ *
+ * The map's three sources carry the three kinds of mark, and the
+ * list's filter narrows all three. So the features are kept here, by
+ * source, and the narrowing reads them from here.
+ *
+ * It is a module-level registry rather than React state on purpose:
+ * the features are BUILT ONCE, when the map loads, and the narrowing
+ * only needs to read them. Putting them in state would re-render the
+ * map island on every keystroke for no gain.
+ */
+const FEATURES_BY_SOURCE: Record<
+  string,
+  Array<{ properties?: Record<string, unknown> }>
+> = {};
+
+/** A recorded movement between two dishes. */
+export interface AtlasMovement {
+  id: string;
+  /** The relationship's name — "Family", "Similar form". */
+  relationshipName: string;
+  from: { slug: string; name: string; lat: number; lng: number };
+  to: { slug: string; name: string; lat: number; lng: number };
+}
+
+export interface AtlasMapIslandProps {
+  /** The places the map draws, with their coordinates. */
+  places: AtlasPlace[];
+  /** The recorded movements, as lines. */
+  movements: AtlasMovement[];
+  /** The layers the reader wants drawn. */
+  layers: AtlasLayer[];
+  /** The copy while the map loads. */
+  loadingText: string;
+  /** The copy when the map cannot load. */
+  fallbackText: string;
+  /** The copy when there is nothing to draw. */
+  emptyText: string;
+  /** The "Skip the map" link's target. */
+  listId: string;
+}
+
+interface Bounds {
+  minLng: number;
+  minLat: number;
+  maxLng: number;
+  maxLat: number;
+}
+
+function boundsOf(
+  places: AtlasPlace[],
+  movements: AtlasMovement[],
+): Bounds | null {
+  const lats: number[] = [];
+  const lngs: number[] = [];
+  for (const place of places) {
+    if (typeof place.lat === "number") lats.push(place.lat);
+    if (typeof place.lng === "number") lngs.push(place.lng);
+  }
+  for (const movement of movements) {
+    lats.push(movement.from.lat, movement.to.lat);
+    lngs.push(movement.from.lng, movement.to.lng);
+  }
+  if (lats.length === 0) return null;
+  return {
+    minLat: Math.min(...lats),
+    maxLat: Math.max(...lats),
+    minLng: Math.min(...lngs),
+    maxLng: Math.max(...lngs),
+  };
+}
+
+/** IS THE CARTO STYLE REACHABLE? */
+async function basemapIsReachable(): Promise<boolean> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const response = await fetch(CARTO_VECTOR_STYLE_URL, {
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * THE OSM RASTER STYLE — the same fallback the site's other maps use.
+ */
+const OSM_RASTER_STYLE = {
+  version: 8,
+  sources: {
+    osm: {
+      type: "raster",
+      tiles: [OSM_RASTER_TILES],
+      tileSize: 256,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    },
+  },
+  layers: [{ id: "osm-tiles", type: "raster", source: "osm" }],
+} as unknown as import("maplibre-gl").StyleSpecification;
+
+/**
+ * THE MAP.
+ *
+ * It draws the three layers, and it reports a selection to the page
+ * through a callback — the page renders the place card, because the
+ * card is TEXT and text belongs in the HTML.
+ */
+export default function AtlasMapIsland({
+  places,
+  movements,
+  layers: initialLayers,
+  loadingText,
+  fallbackText,
+  emptyText,
+  listId,
+}: AtlasMapIslandProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<{ remove: () => void } | null>(null);
+  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">(
+    "idle",
+  );
+  /*
+     THE LAYERS THE READER WANTS.
+
+     The island OWNS this state, because the switches change what the
+     MAP draws. The `layers` PROP is the starting set -- the server's
+     -- and the switches change it from then on.
+  */
+  const [layers, setLayers] = useState<AtlasLayer[]>(initialLayers);
+  /*
+     THE PLACES THE READER IS LOOKING AT.
+
+     The list's filter tells the map which places survive, so the map
+     and the list always show the same set. `null` means "no filter
+     yet" -- every place is standing.
+  */
+  const [visibleIds, setVisibleIds] = useState<Set<string> | null>(null);
+  // The standing places, as a REF as well as state: the publisher
+  // effect reads them, and a ref does not re-render the island.
+  const standingIds = useRef<Set<string> | null>(null);
+  standingIds.current = visibleIds;
+
+  /*
+     THE WEBGL PROBE.
+
+     It runs BEFORE the MapLibre import, so a reader whose browser
+     cannot run WebGL never downloads the library. The copy it gets is
+     the fallback sentence, which says the places are listed beside it
+     — and they are.
+  */
+  const detectWebGL = (): boolean => {
+    if (typeof document === "undefined") return false;
+    try {
+      const canvas = document.createElement("canvas");
+      const gl = (canvas.getContext("webgl2") ??
+        canvas.getContext("webgl") ??
+        canvas.getContext(
+          "experimental-webgl",
+        )) as WebGLRenderingContext | null;
+      if (!gl) return false;
+      gl.getParameter(gl.VERSION);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    let cancelled = false;
+    let map: { remove: () => void } | null = null;
+
+    if (!detectWebGL()) {
+      setStatus("error");
+      return;
+    }
+
+    setStatus("loading");
+
+    const watchdog = setTimeout(() => {
+      if (cancelled) return;
+      setStatus("error");
+    }, MAP_LOAD_TIMEOUT_MS);
+
+    void import("maplibre-gl")
+      .then(async (mod) => {
+        if (cancelled) return;
+        const maplibregl = maplibreRuntime(mod);
+
+        /* THE WORKER, BEFORE THE MAP. Without it the worker 404s and
+           the map never paints. */
+        maplibregl.setWorkerUrl(maplibreWorkerUrl);
+
+        const bounds = boundsOf(places, movements);
+        const center: [number, number] = bounds
+          ? [
+              (bounds.minLng + bounds.maxLng) / 2,
+              (bounds.minLat + bounds.maxLat) / 2,
+            ]
+          : [10, 30];
+        const zoom = bounds
+          ? Math.max(
+              1,
+              Math.log2(360 / Math.max(1, bounds.maxLng - bounds.minLng)) - 2,
+            )
+          : 2;
+
+        const style = (await basemapIsReachable())
+          ? CARTO_VECTOR_STYLE_URL
+          : (OSM_RASTER_STYLE as unknown as string);
+
+        let instance: import("maplibre-gl").Map;
+        try {
+          instance = new maplibregl.Map({
+            container: containerRef.current as HTMLDivElement,
+            style,
+            center,
+            zoom,
+            attributionControl: { compact: true },
+            /*
+               COOPERATIVE GESTURES.
+
+               A map that swallows the scroll traps the reader on the
+               picture and away from the page. Cooperative gestures mean
+               the map only takes a scroll once the reader has clicked
+               into it — and the page scrolls past it as ordinary
+               content until then.
+            */
+            cooperativeGestures: true,
+            transformRequest: basemapTransformRequest,
+          });
+          map = instance as unknown as { remove: () => void };
+          mapRef.current = map;
+        } catch {
+          clearTimeout(watchdog);
+          setStatus("error");
+          return;
+        }
+
+        instance.on("load", () => {
+          if (cancelled) return;
+          clearTimeout(watchdog);
+
+          /* THE TEAL PLACES — an area at the source's precision. */
+          const placeFeatures = places
+            .filter(
+              (place) =>
+                typeof place.lat === "number" && typeof place.lng === "number",
+            )
+            .map((place) => ({
+              type: "Feature" as const,
+              geometry: {
+                type: "Point" as const,
+                coordinates: [place.lng as number, place.lat as number],
+              },
+              properties: {
+                name: place.name,
+                // The place's ID, so the map can be narrowed to the
+                // places the reader's filter leaves standing.
+                placeId: place.id,
+                isoCode: place.isoCode ?? "",
+                entityType: place.entityType,
+              },
+            }));
+
+          FEATURES_BY_SOURCE.places = placeFeatures;
+
+          FEATURES_BY_SOURCE.places = placeFeatures;
+
+          if (placeFeatures.length > 0) {
+            instance.addSource("places", {
+              type: "geojson",
+              data: { type: "FeatureCollection", features: placeFeatures },
+            });
+
+            instance.addLayer({
+              id: "places-area",
+              type: "circle",
+              source: "places",
+              paint: {
+                "circle-color": ATLAS_MAP_TEAL,
+                "circle-opacity": 0.18,
+                "circle-radius": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  2,
+                  6,
+                  5,
+                  18,
+                  8,
+                  48,
+                ],
+                "circle-stroke-color": ATLAS_MAP_TEAL,
+                "circle-stroke-width": 1.5,
+                "circle-stroke-opacity": 0.8,
+              },
+            });
+          }
+
+          /* THE INK SQUARES — the venues. */
+          const venueFeatures = places
+            .filter(
+              (place) =>
+                typeof place.lat === "number" &&
+                typeof place.lng === "number" &&
+                place.entityType.toLowerCase() === "city",
+            )
+            .map((place) => ({
+              type: "Feature" as const,
+              geometry: {
+                type: "Point" as const,
+                coordinates: [place.lng as number, place.lat as number],
+              },
+              // The place's ID, so a click can be reported to the page.
+              properties: { name: place.name, placeId: place.id },
+            }));
+
+          FEATURES_BY_SOURCE.venues = venueFeatures;
+
+          if (venueFeatures.length > 0) {
+            instance.addSource("venues", {
+              type: "geojson",
+              data: { type: "FeatureCollection", features: venueFeatures },
+            });
+
+            /*
+               THE VENUES, AS INK SQUARES.
+
+               A SQUARE, not a circle -- and a MapLibre `circle` layer
+               cannot draw one, so the square is an IMAGE: a small ink
+               square with the paper behind it, added to the map
+               before the layer that uses it.
+
+               The site's dish map names its venue layer
+               `venues-squares` and draws a `circle`, so the two maps
+               disagree about the same mark. This one draws the shape
+               the KEY describes, because a key that says "square"
+               over a round mark teaches the reader a lie.
+            */
+            instance.addImage("atlas-venue-square", atlasVenueSquareImage());
+
+            instance.addLayer({
+              id: "venues-squares",
+              type: "symbol",
+              source: "venues",
+              layout: {
+                "icon-image": "atlas-venue-square",
+                "icon-allow-overlap": true,
+                "icon-ignore-placement": true,
+              },
+            });
+          }
+
+          /* THE ORIGIN PIN — only where a source states it. */
+          const pinFeatures = places
+            .filter(
+              (place) =>
+                place.evidence === "evidenced" &&
+                typeof place.lat === "number" &&
+                typeof place.lng === "number",
+            )
+            .map((place) => ({
+              type: "Feature" as const,
+              geometry: {
+                type: "Point" as const,
+                coordinates: [place.lng as number, place.lat as number],
+              },
+              // The place's ID, so a click can be reported to the page.
+              properties: { name: place.name, placeId: place.id },
+            }));
+
+          FEATURES_BY_SOURCE.origin = pinFeatures;
+
+          if (pinFeatures.length > 0) {
+            instance.addSource("origin", {
+              type: "geojson",
+              data: { type: "FeatureCollection", features: pinFeatures },
+            });
+
+            instance.addLayer({
+              id: "origin-halo",
+              type: "circle",
+              source: "origin",
+              paint: {
+                "circle-color": ATLAS_MAP_TEAL,
+                "circle-radius": 12,
+                "circle-opacity": 0.3,
+              },
+            });
+            instance.addLayer({
+              id: "origin-pin",
+              type: "circle",
+              source: "origin",
+              paint: {
+                "circle-color": ATLAS_MAP_INK,
+                "circle-radius": 5,
+                "circle-stroke-color": ATLAS_MAP_TEAL,
+                "circle-stroke-width": 2.5,
+              },
+            });
+          }
+
+          /* THE RECORDED MOVEMENTS — the lines between two dishes. */
+          const movementFeatures = movements.map((movement) => ({
+            type: "Feature" as const,
+            geometry: {
+              type: "LineString" as const,
+              coordinates: [
+                [movement.from.lng, movement.from.lat],
+                [movement.to.lng, movement.to.lat],
+              ],
+            },
+            properties: { relationshipName: movement.relationshipName },
+          }));
+
+          if (movementFeatures.length > 0) {
+            instance.addSource("movements", {
+              type: "geojson",
+              data: { type: "FeatureCollection", features: movementFeatures },
+            });
+
+            instance.addLayer({
+              id: "movements-lines",
+              type: "line",
+              source: "movements",
+              paint: {
+                "line-color": ATLAS_MAP_INK,
+                "line-width": 1,
+                "line-opacity": 0.45,
+              },
+            });
+          }
+
+          /*
+             THE READER'S SWITCHES.
+
+             The three layers are switched on and off here, in the
+             map, because what the map draws is the map's business.
+             They cost no request: the data is already in the browser.
+          */
+          const visibility = (layer: AtlasLayer, visible: boolean) => {
+            const ids: Record<AtlasLayer, string[]> = {
+              associated: ["places-area"],
+              venues: ["venues-squares"],
+              movements: ["movements-lines"],
+            };
+            for (const id of ids[layer]) {
+              if (instance.getLayer(id)) {
+                instance.setLayoutProperty(
+                  id,
+                  "visibility",
+                  visible ? "visible" : "none",
+                );
+              }
+            }
+          };
+
+          visibility("associated", initialLayers.includes("associated"));
+          visibility("venues", initialLayers.includes("venues"));
+          visibility("movements", initialLayers.includes("movements"));
+
+          /*
+             THE SELECTION.
+
+             Clicking a mark tells the PAGE which place was chosen,
+             and the page renders the card -- because the card is
+             TEXT, and text belongs in the HTML.
+
+             The report is a DOM EVENT rather than a callback prop:
+             a callback cannot cross Astro's island boundary (it
+             arrives as null), and an event reaches the page's own
+             script, which is the server's markup.
+          */
+          instance.on("click", (event: MapMouseEvent) => {
+            /*
+               THE MARK UNDER THE POINTER.
+
+               `queryRenderedFeatures` asks the map what is drawn at
+               the point, which is the honest question: the reader
+               clicked the MAP, and the map knows what is there. It
+               also means the click works on the area's larger circle,
+               not only on the pin's few pixels.
+            */
+            const hits = instance.queryRenderedFeatures(event.point, {
+              layers: ["places-area", "venues-squares", "origin-pin"],
+            });
+            const id = hits[0]?.properties?.placeId;
+            document.dispatchEvent(
+              new CustomEvent("atlas:place-selected", {
+                detail: { placeId: typeof id === "string" ? id : null },
+              }),
+            );
+          });
+
+          /*
+             THE HOVER CURSOR.
+
+             A mark that does something should say so under the
+             pointer.
+          */
+          for (const layerId of [
+            "places-area",
+            "venues-squares",
+            "origin-pin",
+          ]) {
+            if (!instance.getLayer(layerId)) continue;
+            instance.on("mouseenter", layerId, () => {
+              instance.getCanvas().style.cursor = "pointer";
+            });
+            instance.on("mouseleave", layerId, () => {
+              instance.getCanvas().style.cursor = "";
+            });
+          }
+
+          setStatus("ready");
+        });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        clearTimeout(watchdog);
+        setStatus("error");
+      });
+
+    return () => {
+      cancelled = true;
+      clearTimeout(watchdog);
+      if (map) {
+        map.remove();
+        mapRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /*
+     THE MAP'S OWN COUNT, FOR THE GATE.
+
+     The map publishes how many marks it draws, so a test can ask the
+     map what it is showing rather than guessing from a screenshot.
+     It is a COUNT and nothing else -- the page's data is not exposed
+     through it.
+  */
+  useEffect(() => {
+    const marks = (): number => {
+      let total = 0;
+      for (const sourceId of ["places", "venues", "origin"]) {
+        const features = FEATURES_BY_SOURCE[sourceId];
+        if (!features) continue;
+        total += features.filter((feature) => {
+          const placeId = feature.properties?.placeId;
+          if (typeof placeId !== "string") return false;
+          const standing = standingIds.current;
+          return standing === null || standing.has(placeId);
+        }).length;
+      }
+      return total;
+    };
+    const target = window as unknown as { __atlasMapMarks?: () => number };
+    target.__atlasMapMarks = marks;
+    return () => {
+      delete target.__atlasMapMarks;
+    };
+  }, [visibleIds, status]);
+
+  /*
+     THE MAP STARTS FROM THE LIST, NOT FROM THE PAGE.
+
+     The filter island runs at `client:load` and the map at
+     `client:visible`, so the filter's FIRST report can arrive before
+     the map is listening -- and a filtered list with an unfiltered
+     map is a page that contradicts itself.
+
+     So the map reads the standing places when it loads, rather than
+     waiting to be told. The event is still the channel for later
+     changes; this is the catch-up for the first one.
+  */
+  useEffect(() => {
+    const onFiltered = (event: Event) => {
+      const detail = (event as CustomEvent<{ placeIds: string[] }>).detail;
+      const ids = detail?.placeIds;
+      setVisibleIds(Array.isArray(ids) ? new Set(ids) : null);
+    };
+    document.addEventListener("atlas:places-filtered", onFiltered);
+    // The catch-up: the filter's own state, read from the DOM it
+    // controls -- the rows it has hidden are the rows that survive.
+    const hidden = document.querySelectorAll<HTMLElement>(
+      "[data-atlas-place][hidden]",
+    ).length;
+    const total =
+      document.querySelectorAll<HTMLElement>("[data-atlas-place]").length;
+    if (hidden > 0 && hidden < total) {
+      const ids = new Set<string>();
+      for (const row of document.querySelectorAll<HTMLElement>(
+        "[data-atlas-place]",
+      )) {
+        if (row.hidden) continue;
+        const id = row.getAttribute("data-atlas-place");
+        if (id) ids.add(id);
+      }
+      setVisibleIds(ids);
+    }
+    return () => {
+      document.removeEventListener("atlas:places-filtered", onFiltered);
+    };
+  }, []);
+
+  /*
+     THE LIST'S FILTER NARROWS THE MAP.
+
+     The map and the list are one page: a reader who filters the list
+     expects the map to narrow too, or the map is showing places the
+     page says are not there.
+
+     The filter reports the standing places through a document event
+     -- the same channel the map uses to report a selection -- and
+     the map re-sets its source's data to those places.
+
+     The map is NOT rebuilt: only the data changes, so the reader
+     keeps their pan and zoom, which is the thing they were doing
+     when they typed.
+  */
+  useEffect(() => {
+    const onFiltered = (event: Event) => {
+      const detail = (event as CustomEvent<{ placeIds: string[] }>).detail;
+      const ids = detail?.placeIds;
+      setVisibleIds(Array.isArray(ids) ? new Set(ids) : null);
+    };
+    document.addEventListener("atlas:places-filtered", onFiltered);
+    return () => {
+      document.removeEventListener("atlas:places-filtered", onFiltered);
+    };
+  }, []);
+
+  /*
+     THE SOURCES, NARROWED.
+
+     The map's three sources all carry places, so they are all
+     narrowed the same way. The data is set on the SOURCE, not on the
+     layers: a layer's paint is the reader's business (the switches),
+     and its data is the filter's.
+  */
+  useEffect(() => {
+    const instance = mapRef.current as unknown as
+      | import("maplibre-gl").Map
+      | undefined;
+    if (!instance || status !== "ready") return;
+    if (!visibleIds) return;
+
+    const standing = (placeId: unknown): boolean =>
+      typeof placeId === "string" && visibleIds.has(placeId);
+
+    for (const sourceId of ["places", "venues", "origin"]) {
+      const source = instance.getSource(sourceId) as
+        | import("maplibre-gl").GeoJSONSource
+        | undefined;
+      if (!source || typeof source.setData !== "function") continue;
+      const features = FEATURES_BY_SOURCE[sourceId];
+      if (!features) continue;
+      source.setData({
+        type: "FeatureCollection",
+        features: features.filter((feature) =>
+          standing(feature.properties?.placeId),
+        ),
+      } as never);
+    }
+  }, [visibleIds, status]);
+
+  /*
+     THE READER'S SWITCHES, IN THE PAGE.
+
+     The three switches are rendered by the PAGE, in the rail with the
+     other controls -- the reader finds them there, not buried in the
+     map. The map finds them by their marker and listens to them.
+
+     They are the PAGE's markup rather than the island's, for the same
+     reason the filter bar is: the switch is a CONTROL, and a control
+     belongs in the document whether the map has loaded or not.
+  */
+  useEffect(() => {
+    const switches = Array.from(
+      document.querySelectorAll<HTMLInputElement>("[data-atlas-layer]"),
+    );
+    if (switches.length === 0) return;
+
+    const onChange = () => {
+      const next: AtlasLayer[] = [];
+      for (const box of switches) {
+        if (!box.checked) continue;
+        const value = box.getAttribute("data-atlas-layer");
+        if (
+          value === "associated" ||
+          value === "venues" ||
+          value === "movements"
+        ) {
+          next.push(value);
+        }
+      }
+      setLayers(next);
+    };
+
+    for (const box of switches) box.addEventListener("change", onChange);
+    return () => {
+      for (const box of switches) box.removeEventListener("change", onChange);
+    };
+  }, []);
+
+  /*
+     THE SWITCHES, APPLIED WHEN THEY CHANGE.
+
+     The map is built once — rebuilding it on every switch would throw
+     away the reader's pan and zoom, which is the thing they were
+     doing when they pressed the switch. So the layers are toggled,
+     not rebuilt.
+  */
+  useEffect(() => {
+    const instance = mapRef.current as unknown as
+      | import("maplibre-gl").Map
+      | undefined;
+    if (!instance || status !== "ready") return;
+    const ids: Record<AtlasLayer, string[]> = {
+      associated: ["places-area"],
+      venues: ["venues-squares"],
+      movements: ["movements-lines"],
+    };
+    for (const layer of ["associated", "venues", "movements"] as AtlasLayer[]) {
+      for (const id of ids[layer]) {
+        if (instance.getLayer(id)) {
+          instance.setLayoutProperty(
+            id,
+            "visibility",
+            layers.includes(layer) ? "visible" : "none",
+          );
+        }
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layers, status]);
+
+  if (places.length === 0 && movements.length === 0) {
+    return (
+      <div className="atlas-map__frame atlas-map__frame--empty">
+        <p className="atlas-map__empty">{emptyText}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="atlas-map__frame">
+      {/* THE "SKIP THE MAP" LINK COMES FIRST.
+
+          COMPONENTS.md: "Skip the map" link first. It is the reader's
+          way past a picture they do not need, and it points at the
+          LIST — because the list is where every place is named, so
+          skipping the map loses nothing. */}
+      <a className="atlas-map__skip" href={`#${listId}`}>
+        Skip the map
+      </a>
+
+      <div
+        className="atlas-map__region"
+        role="region"
+        aria-label="Map of the places associated with the catalogue's dishes"
+      >
+        <div className="atlas-map__canvas-wrap">
+          <div
+            ref={containerRef}
+            className={
+              status === "ready"
+                ? "atlas-map__canvas is-ready"
+                : "atlas-map__canvas"
+            }
+          />
+          {status === "loading" ? (
+            <p className="atlas-map__note">{loadingText}</p>
+          ) : null}
+          {status === "error" ? (
+            <p className="atlas-map__note">{fallbackText}</p>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="atlas-map__credit">
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          OpenStreetMap contributors
+        </a>
+      </div>
+    </div>
+  );
+}
