@@ -1102,3 +1102,36 @@ bundle:9476c652b4ab8911b320203825d13ac72c1697b2c9394e9b45c8dc6becb5d343  sources
 # against a disposable copy of live -- not typed.
 bundle:63590ce430a8c7c043975d4eb033a6b5e0974ae6e7e43ce2fffa2c9c7f0aa86f  dish_practice_notes +19 +0 +0
 bundle:63590ce430a8c7c043975d4eb033a6b5e0974ae6e7e43ce2fffa2c9c7f0aa86f  sources +6 +0 +0
+
+# ── aloo-gobi: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/aloo-gobi.depth.yaml`.
+#
+# Inserts twenty practice-note rows and four source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:fd05b47baaa6169130f89c30711231e8cf11399d346989d600a1517fe6031c3f  dish_practice_notes +20 +0 +0
+bundle:fd05b47baaa6169130f89c30711231e8cf11399d346989d600a1517fe6031c3f  sources +4 +0 +0
+
+# ── american-fried-rice: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/american-fried-rice.depth.yaml`.
+#
+# Inserts twenty-two practice-note rows and five source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:2c71f3c1ffcdb3cccb58eee8125936bde1ee361e04f2d7559ab3a74ff2a420a7  dish_practice_notes +22 +0 +0
+bundle:2c71f3c1ffcdb3cccb58eee8125936bde1ee361e04f2d7559ab3a74ff2a420a7  sources +5 +0 +0
+
+# ── arroz-con-pollo: the Phase D depth bundle ─────────────
+#
+# `docs/bundles/arroz-con-pollo.depth.yaml`.
+#
+# Inserts twenty practice-note rows and four source rows, and updates nothing:
+# every row is new, so the per-action counts are inserts alone.
+# The counts below are MEASURED, by the importer's own dry run
+# against a disposable copy of live -- not typed.
+bundle:05fdca1a89e8a322b5ef4fb01f5e8a30aa9534fde73f05b1a84925a435e0fd5b  dish_practice_notes +20 +0 +0
+bundle:05fdca1a89e8a322b5ef4fb01f5e8a30aa9534fde73f05b1a84925a435e0fd5b  sources +4 +0 +0

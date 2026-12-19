@@ -138,6 +138,9 @@ NOT_PUBLISHED_BUNDLES = frozenset(
         "chole-bhature.depth.yaml",
         "risotto-alla-milanese.depth.yaml",
         "bandeja-paisa.depth.yaml",
+        "aloo-gobi.depth.yaml",
+        "american-fried-rice.depth.yaml",
+        "arroz-con-pollo.depth.yaml",
     }
 )
 
