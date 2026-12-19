@@ -1,0 +1,114 @@
+---
+/**
+ * THE ATLAS'S PLACE LIST — every place, as text, below the map.
+ *
+ * WHY THIS IS SERVER-RENDERED
+ * ---------------------------
+ *
+ * The design says: "every place in view listed as text **below** it",
+ * and the map's fallback says "Every place is listed below it". Both
+ * promises are only true if the LIST is in the HTML — so it is.
+ *
+ * The site's build cannot vary its HTML by a query string (nginx
+ * serves `dist/` with `try_files $uri $uri/index.html =404`, and a
+ * query string is not part of `$uri`), so the server cannot know
+ * which places the reader's map viewport holds. So the list holds
+ * EVERY place of the page's set, and the page says so — "every place"
+ * is what it is, and the map's viewport is the map's business.
+ *
+ * WHAT THE READER GETS
+ * --------------------
+ *
+ *   - With JavaScript OFF: every place, named, with its kind, its
+ *     evidence and its dish count. The filter bar is a plain `GET`
+ *     form, so submitting it asks the server for the filtered list.
+ *
+ *   - With a SCREEN READER: the same text, because it is text.
+ *
+ *   - With a CRAWLER: the same text, for the same reason.
+ *
+ * THE EVIDENCE LABEL
+ * ------------------
+ *
+ * The label comes from the site's ONE vocabulary
+ * (`lib/evidenceLabel.ts`), so a place's badge reads the same as
+ * every other badge on the site.
+ *
+ * A place with NO EVIDENCE is not hidden — it is labelled. The list
+ * is the record, and a place nobody has checked is still a place the
+ * catalogue associates a dish with.
+ */
+import type { AtlasPlace } from "../lib/atlasPageModel";
+import { EVIDENCE_LABELS, evidenceLabel } from "../lib/evidenceLabel";
+
+export interface Props {
+  /** The places to list. */
+  places: AtlasPlace[];
+  /** The list's heading. */
+  heading: string;
+  /** The empty state's sentence. */
+  emptyText: string;
+}
+
+const { places, heading, emptyText } = Astro.props;
+---
+
+{/*
+  THE LIST.
+
+  The `data-atlas-places` marker is how the live-filter island finds
+  the rows it shows and hides — the island does not own this markup,
+  it only adds behaviour to it.
+*/}
+<section class="atlas-places" aria-labelledby="atlas-places-heading">
+  <h2
+    id="atlas-places-heading"
+    class="atlas-places__heading"
+    data-atlas-places-heading
+  >
+    {heading}
+  </h2>
+
+  <ul class="atlas-places__list" data-atlas-places>
+    {
+      places.map((place) => {
+        const label = evidenceLabel({
+          evidenceStatus: place.evidence,
+        });
+        const labelText = EVIDENCE_LABELS[label];
+        return (
+          <li class="atlas-place" data-atlas-place={place.id}>
+            <span class="atlas-place__name">
+              {place.name}
+              {place.localName && (
+                <span class="atlas-place__local" lang={place.isoCode ?? undefined}>
+                  {place.localName}
+                </span>
+              )}
+            </span>
+            <span class="atlas-place__kind">{place.entityType}</span>
+            <span
+              class={`atlas-place__evidence evidence-label--${label}`}
+            >
+              {labelText}
+            </span>
+            <span class="atlas-place__count">
+              {place.dishes === 1 ? "1 dish" : `${place.dishes} dishes`}
+            </span>
+          </li>
+        );
+      })
+    }
+  </ul>
+
+  {/*
+    THE EMPTY STATE.
+
+    It is ALWAYS in the document, and hidden until the filter leaves
+    nothing — the same pattern the dishes list uses, because the
+    island shows and hides it.
+  */}
+  <p class="atlas-places__empty" data-atlas-empty hidden>
+    {emptyText}
+  </p>
+</section>

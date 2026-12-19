@@ -411,6 +411,28 @@ export function registerLineageRoutes(app: FastifyInstance): void {
             shortDescription: dishes.shortDescription,
             originGeoId: dishes.originGeoId,
             originName: geoEntities.name,
+            // THE DISH'S OWN POINT.
+            //
+            // The thread's steps are PLACES, and a place on a map
+            // needs a point. `dishes.origin_location` is the dish's
+            // own geometry -- the point the dish is recorded at.
+            //
+            // It is NOT `geo_entities.centroid`: that column is NULL
+            // for every one of the 3,892 places in the live database,
+            // while 40 of the 50 dishes in a thread carry an
+            // `origin_location`. So the step's point comes from the
+            // dish, and the place NAME comes from the geo entity.
+            //
+            // A null point means the dish is recorded WITHOUT a
+            // coordinate. That is a fact about the record, not an
+            // error, and the page says so rather than guessing a
+            // point for it.
+            lat: sql<
+              number | null
+            >`ST_Y(${dishes.originLocation}::geometry)::float8`,
+            lng: sql<
+              number | null
+            >`ST_X(${dishes.originLocation}::geometry)::float8`,
           },
         })
         .from(dishLineages)
@@ -485,6 +507,263 @@ export function registerLineageRoutes(app: FastifyInstance): void {
       })).filter((g) => g.dishes.length > 0);
 
       const distinctDishCount = new Set(edges.map((e) => e.dish.id)).size;
+
+      // ─── THE STEPS, AND THE LINES BETWEEN THEM ──────────────────────
+      //
+      // THE THREAD'S STORY IS A LIST OF PLACES, ONE PER DISH.
+      //
+      // The steps are the thread's DISHES, ordered by the editorial
+      // `sortOrder` the edges already carry -- not the claims. A claim
+      // is a dated, sourced CHAPTER, and a dish can have six of them
+      // (six claims are all about Laksa) or none at all. The story
+      // walks the PLACES, and the claims hang off the place they
+      // happened in.
+      //
+      // ONE STEP PER DISH, IN THE EDGES' ORDER.
+      const steps = edges.map((e, index) => {
+        const relation = threadRelationFor(
+          e.edge.confidenceLevel,
+          e.edge.explanation,
+          e.edge.role,
+        );
+        return {
+          /** 1-based, and the number the reader sees on the map. */
+          number: index + 1,
+          id: e.dish.id,
+          slug: e.dish.slug,
+          canonicalName: e.dish.canonicalName,
+          shortDescription: e.dish.shortDescription,
+          /** The place's NAME. Not proof that a point exists. */
+          originName: e.dish.originName,
+          lat: e.dish.lat,
+          lng: e.dish.lng,
+          /**
+           * WHERE THE POINT IS, OR WHY IT IS NOT THERE.
+           *
+           * `located` -- the dish carries a coordinate.
+           * `named_only` -- the record names a place but carries no
+           *   coordinate for it, so the step is a place in words and
+           *   NOT a point on the map.
+           * `unknown` -- the record carries neither.
+           */
+          locationStatus:
+            e.dish.lat !== null && e.dish.lng !== null
+              ? ("located" as const)
+              : e.dish.originName
+                ? ("named_only" as const)
+                : ("unknown" as const),
+          role: e.edge.role,
+          explanation: e.edge.explanation,
+          changedElements: e.edge.changedElements as string[],
+          confidenceLevel: e.edge.confidenceLevel,
+          relation,
+        };
+      });
+
+      // ─── THE LINES: A RECORDED MOVEMENT BETWEEN TWO STEPS ──────────
+      //
+      // A LINE MEANS A RECORDED MOVEMENT. It is the most loaded mark
+      // on the page, and the thread's own note says why: "a
+      // resemblance never becomes an arrow."
+      //
+      // So what counts?
+      //
+      // NOT the thread's own membership edge. A dish's `relation.kind`
+      // ("Influenced" / "Resembles" / "Possibly related") is a
+      // dish-to-THREAD relation, and it says nothing about whether a
+      // movement ran BETWEEN THIS STEP AND THE NEXT ONE.
+      //
+      // NOT the role names ("migration", "trade route spread"). A
+      // role is a claim about how a dish relates to the THREAD.
+      //
+      // NOT proximity, and NOT adjacency. Two steps next to each
+      // other on the page are not thereby connected.
+      //
+      // WHAT COUNTS IS A SOURCED RELATION BETWEEN THE TWO DISHES.
+      // `dish_relations` is the table that records a relation between
+      // two dishes, and it carries the two things a line needs:
+      //
+      //   - `direction_known`: without it the line has no arrow, so
+      //     it is drawn as a plain line between two points.
+      //   - a source: the relation table has no source column, so
+      //     the source is looked for where the evidence lives, on
+      //     the two dishes (a claim with a citation, or a journey
+      //     chapter that names a source) -- the same expression the
+      //     atlas's connections route uses, so the two agree.
+      //
+      // A pair with NO sourced relation is `no_recorded_movement`.
+      // That is not a claim that nothing happened between them; it
+      // is the honest statement that WE HAVE NO RECORDED MOVEMENT,
+      // and the page says exactly that.
+      const stepDishIds = new Set(steps.map((step) => step.id));
+      // THE STEP DISHES, AS A PARAMETERISED UUID ARRAY.
+      //
+      // The ids come from the database, so they cannot carry SQL --
+      // but a value that is STRINGIFIED INTO SQL is a value that has
+      // to be trusted to be safe, and this one does not have to be.
+      // Drizzle sends it as a bound parameter.
+      //
+      // And an empty array must still be an array: `ARRAY[]::uuid[]`
+      // matches nothing, which is the right answer for a thread with
+      // no steps, and `NULL` would not type-check.
+      const stepDishIdArray = sql`ARRAY[${sql.join(
+        [...stepDishIds].map((id) => sql`${id}::uuid`),
+        sql`, `,
+      )}]::uuid[]`;
+      const movementRows = (await db.execute(sql`
+        SELECT
+          dr.id,
+          dr.from_dish_id,
+          dr.to_dish_id,
+          rt.slug AS relationship,
+          rt.name AS relationship_name,
+          dr.reason,
+          dr.strength,
+          dr.direction_known,
+          (
+            EXISTS (
+              SELECT 1
+                FROM statements s
+                JOIN claim_citations cc ON cc.statement_id = s.id
+               WHERE s.subject_type = 'dish'
+                 AND s.subject_id IN (dr.from_dish_id, dr.to_dish_id)
+            )
+            OR EXISTS (
+              SELECT 1
+                FROM dish_journey_beats b
+               WHERE b.source_id IS NOT NULL
+                 AND b.dish_id IN (dr.from_dish_id, dr.to_dish_id)
+            )
+          ) AS has_source
+        FROM public.dish_relations dr
+        JOIN relation_types rt ON rt.id = dr.relation_type_id
+        JOIN dishes from_dish ON from_dish.id = dr.from_dish_id
+        JOIN dishes to_dish ON to_dish.id = dr.to_dish_id
+        WHERE dr.status = 'active'
+          AND from_dish.status = 'published'
+          AND to_dish.status = 'published'
+          AND (dr.from_dish_id = ANY(${stepDishIdArray}) OR dr.to_dish_id = ANY(${stepDishIdArray}))
+      `)) as unknown as Array<{
+        id: string;
+        from_dish_id: string;
+        to_dish_id: string;
+        relationship: string;
+        relationship_name: string;
+        reason: string | null;
+        strength: number;
+        direction_known: boolean;
+        has_source: boolean;
+      }>;
+
+      // The relations BETWEEN the thread's own dishes. A relation
+      // between a dish of this thread and a dish of another thread
+      // is not a line on THIS page.
+      const betweenSteps = movementRows.filter(
+        (row) =>
+          stepDishIds.has(row.from_dish_id) &&
+          stepDishIds.has(row.to_dish_id) &&
+          row.has_source,
+      );
+
+      // ─── THE LINES: EVERY RECORDED MOVEMENT BETWEEN TWO STEPS ───────
+      //
+      // THE PAGE ANSWERS, FOR EVERY PAIR OF STEPS, WHETHER A RECORDED
+      // MOVEMENT LINKS THEM.
+      //
+      // The answer is computed HERE, on the server, and it is part of
+      // the payload -- so the page can say it in the HTML, with
+      // JavaScript off, and the map can draw the line from the same
+      // answer. One answer, two readers: the text and the mark.
+      //
+      // EVERY pair is listed, not only the neighbours, because a
+      // recorded movement between two dishes of the thread IS a
+      // recorded movement, whether or not those two dishes happen to
+      // sit next to each other in the story's order. The order is the
+      // EDITORIAL order; the movement is a fact about the record, and
+      // the two are not the same thing.
+      //
+      // The neighbours get their own entry, always, so that the page
+      // can say for each step the reader walks past whether anything
+      // is recorded between them and the next one. That entry is
+      // `no_recorded_movement` when the record says nothing -- and
+      // "the record says nothing" is not the same as "nothing
+      // happened".
+      const stepById = new Map(steps.map((step) => [step.id, step]));
+      const connections: Array<{
+        fromNumber: number;
+        toNumber: number;
+        status: "recorded" | "no_recorded_movement";
+        adjacent: boolean;
+        movement: {
+          id: string;
+          relationship: string;
+          relationshipName: string;
+          reason: string | null;
+          strength: number;
+          directed: boolean;
+          direction: "forward" | "backward";
+        } | null;
+      }> = [];
+
+      const seenPairs = new Set<string>();
+      for (const row of betweenSteps) {
+        const from = stepById.get(row.from_dish_id);
+        const to = stepById.get(row.to_dish_id);
+        if (!from || !to) continue;
+        const pairKey = [from.number, to.number]
+          .sort((a, b) => a - b)
+          .join("-");
+        if (seenPairs.has(pairKey)) continue;
+        seenPairs.add(pairKey);
+        // The direction of the LINE.
+        //
+        // `direction_known` says whether the relation's direction is
+        // established. When it is not, the line is drawn WITHOUT an
+        // arrow: the two places are connected, and the page does not
+        // claim which way.
+        const forward = from.number < to.number;
+        connections.push({
+          fromNumber: from.number,
+          toNumber: to.number,
+          status: "recorded",
+          adjacent: Math.abs(from.number - to.number) === 1,
+          movement: {
+            id: row.id,
+            relationship: row.relationship,
+            relationshipName: row.relationship_name,
+            reason: row.reason,
+            strength: row.strength,
+            directed: row.direction_known === true,
+            direction: forward ? ("forward" as const) : ("backward" as const),
+          },
+        });
+      }
+
+      // The NEIGHBOURS, always. A neighbour pair with a recorded
+      // movement already has its entry above; a neighbour pair
+      // without one gets the entry that says so.
+      for (let index = 0; index < steps.length - 1; index += 1) {
+        const step = steps[index]!;
+        const next = steps[index + 1]!;
+        const already = connections.find(
+          (c) =>
+            (c.fromNumber === step.number && c.toNumber === next.number) ||
+            (c.fromNumber === next.number && c.toNumber === step.number),
+        );
+        if (already) {
+          already.adjacent = true;
+          continue;
+        }
+        connections.push({
+          fromNumber: step.number,
+          toNumber: next.number,
+          status: "no_recorded_movement",
+          adjacent: true,
+          movement: null,
+        });
+      }
+
+      connections.sort((a, b) => a.fromNumber - b.fromNumber);
 
       // ─── The claims ──────────────────────────────────────────────────
       //
@@ -593,6 +872,17 @@ export function registerLineageRoutes(app: FastifyInstance): void {
         longDescription: lineage.longDescription,
         groupedDishes: grouped,
         claims,
+        // THE STORY.
+        //
+        // `steps` is the path the reader walks: one place per dish, in
+        // the editorial order, each with its point (or the reason it
+        // has none). `connections` says, for every neighbouring pair,
+        // whether a RECORDED MOVEMENT links them.
+        //
+        // They travel together because they are one answer: the text
+        // says it, and the map draws it, from the same numbers.
+        steps,
+        connections,
       };
     },
   );

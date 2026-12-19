@@ -1,0 +1,154 @@
+---
+/**
+ * THE THREAD AT A GLANCE — the small multiples (docs/design/PAGES.md
+ * "## Thread /history/<slug> — the scroll story", and the component's
+ * spec in COMPONENTS.md: "A grid of mini maps (3:2, same scale and
+ * key), one per dish, each with ‹n› · ‹place› and the name").
+ *
+ * WHY A STATIC SVG AND NOT EIGHT MAPS
+ * -----------------------------------
+ *
+ * Eight MapLibre instances would mean eight styles, eight workers,
+ * eight WebGL contexts and eight sets of tile requests, for pictures
+ * that are 240 by 160 pixels and never change.
+ *
+ * And a mini map that is a MAP has a problem a miniature cannot
+ * solve: it would zoom to its own dish, and eight dishes would then
+ * look like eight different scales. The contract says "the same scale
+ * and the same key" -- so the frame is computed ONCE, from every
+ * located step, and every miniature is a view into THAT frame.
+ *
+ * The result is a plan of the thread's places: a rectangle of degrees
+ * with a mark in it. It says WHERE, at the precision the record
+ * gives, and it works with JavaScript off -- which the page promises.
+ */
+import {
+  THREAD_MINI_HEIGHT,
+  THREAD_MINI_WIDTH,
+  threadFrame,
+  threadProject,
+} from "../lib/threadStoryModel";
+import type { ThreadStep } from "../types/lineage";
+
+interface Props {
+  steps: ThreadStep[];
+  /** The caption under each miniature: "‹n› · ‹place›". */
+  captionFor: (step: ThreadStep) => string;
+  /** The name under each miniature. */
+  emptyText: string;
+}
+
+const { steps, captionFor, emptyText } = Astro.props;
+
+const located = steps.filter((step) => step.lat !== null && step.lng !== null);
+
+// THE SHARED FRAME — one bounds, one projection, every miniature.
+const frame = threadFrame(steps);
+---
+
+{
+  located.length === 0 ? (
+    <p class="thread-glance__empty">{emptyText}</p>
+  ) : (
+    <ul class="thread-glance" role="list">
+      {located.map((step) => {
+        const point = threadProject(frame, step.lat as number, step.lng as number);
+        return (
+          <li class="thread-glance__item">
+            {/*
+              THE LINK, WITH NO `aria-label`.
+
+              The link's own text is the caption ("1 · Indonesia") and
+              the name ("Rendang"), and that text IS its accessible
+              name -- which is what the reader wants and what the
+              `label-content-name-mismatch` rule asks for: the visible
+              text has to be part of the accessible name.
+
+              An `aria-label` here would REPLACE that name, and the
+              label's own text ("1 · Indonesia — Rendang") is not the
+              visible text -- the caption is set in CAPITALS by the
+              stylesheet, so the visible text is "1 · INDIA" and the
+              label says "1 · Indonesia". The rule catches that, and
+              it is right to: the name a screen reader reads is not
+              the name on the page.
+
+              So the link has NO label of its own. The PICTURE names
+              itself (`role="img"` with its own label), and the link's
+              name is the text the reader can see.
+            */}
+            <a
+              class="thread-glance__link"
+              href={`#thread-step-${step.number}`}
+            >
+              <svg
+                class="thread-glance__map"
+                viewBox={`0 0 ${frame.width} ${frame.height}`}
+                role="img"
+                aria-label={`${step.canonicalName}, on the thread's shared map`}
+                preserveAspectRatio="xMidYMid meet"
+              >
+                {/*
+                  THE FRAME'S EDGES.
+
+                  A hairline around the picture, so the reader can see
+                  that this is a WINDOW onto the thread's places and
+                  not the whole world. Every miniature has the same
+                  one, which is what makes them comparable.
+                */}
+                <rect
+                  x="0.5"
+                  y="0.5"
+                  width={frame.width - 1}
+                  height={frame.height - 1}
+                  class="thread-glance__frame"
+                  fill="none"
+                />
+                {/*
+                  THE OTHER PLACES, as faint outlines.
+
+                  They are drawn FIRST, so the dish this miniature is
+                  about is on top. The faintness is opacity on a
+                  DECORATIVE mark -- the mark the reader came for is
+                  never faint, and the place names are all in the
+                  text below.
+                */}
+                {located
+                  .filter((other) => other.number !== step.number)
+                  .map((other) => {
+                    const otherPoint = threadProject(
+                      frame,
+                      other.lat as number,
+                      other.lng as number,
+                    );
+                    return (
+                      <circle
+                        cx={otherPoint.x}
+                        cy={otherPoint.y}
+                        r="3"
+                        class="thread-glance__other"
+                      />
+                    );
+                  })}
+                {/*
+                  THIS DISH'S PLACE — a filled disc, in the accent.
+
+                  It is the one mark the miniature is about, so it is
+                  the only one that is filled and the only one that
+                  carries the accent.
+                */}
+                <circle
+                  cx={point.x}
+                  cy={point.y}
+                  r="6"
+                  class="thread-glance__mark"
+                />
+              </svg>
+              <p class="thread-glance__caption">{captionFor(step)}</p>
+              <p class="thread-glance__name">{step.canonicalName}</p>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  )
+}

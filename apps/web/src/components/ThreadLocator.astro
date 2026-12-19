@@ -1,0 +1,109 @@
+---
+/**
+ * THE STEP'S STATIC LOCATOR.
+ *
+ * The map below 1200 px (docs/design/PAGES.md "## Thread /history/<slug>
+ * — the scroll story": "< 1200 px: steps stacked, each with a static
+ * locator; no scroll-driven map").
+ *
+ * WHY A STATIC LOCATOR AND NOT THE MAP
+ * -------------------------------------
+ *
+ * Below 1200 px the map is a STICKY frame beside a STACKED list. A
+ * sticky frame beside a stacked list is a picture that takes the whole
+ * screen for a static list -- and there is nothing for it to follow,
+ * because the reader's scroll no longer drives anything.
+ *
+ * So the map is gone at that width, and each step carries its own
+ * LOCATOR: a small, static picture of the thread's places with this
+ * step's place marked in it.
+ *
+ * AND IT IS THE SAME FRAME AS THE SMALL MULTIPLES.
+ *
+ * The frame is computed ONCE, from every located step -- the same
+ * frame `ThreadGlance.astro` uses. So the locator in the story and
+ * the miniature in the glance are the same picture at two sizes, and
+ * a reader who moves between them sees the same places in the same
+ * arrangement.
+ *
+ * It is an SVG, so it is in the HTML: the locator works with
+ * JavaScript off, and it costs no WebGL context.
+ */
+import {
+  THREAD_MINI_HEIGHT,
+  THREAD_MINI_WIDTH,
+  threadFrame,
+  threadProject,
+} from "../lib/threadStoryModel";
+import type { ThreadStep } from "../types/lineage";
+
+interface Props {
+  /** Every step of the thread, so the frame is the thread's frame. */
+  steps: ThreadStep[];
+  /** The step this locator belongs to. */
+  step: ThreadStep;
+  /** The line under the picture: "‹n› · ‹place›". */
+  caption: string;
+  /** What to say when the step has no point. */
+  noPointText: string;
+}
+
+const { steps, step, caption, noPointText } = Astro.props;
+
+const located = steps.filter((s) => s.lat !== null && s.lng !== null);
+
+// THE SHARED FRAME — the same one the small multiples use.
+const frame = threadFrame(steps);
+
+const hasPoint = step.lat !== null && step.lng !== null;
+const point = hasPoint
+  ? threadProject(frame, step.lat as number, step.lng as number)
+  : null;
+---
+
+{
+  hasPoint ? (
+    <div class="thread-locator">
+      <svg
+        class="thread-locator__map"
+        viewBox={`0 0 ${frame.width} ${frame.height}`}
+        role="img"
+        aria-label={`${step.canonicalName}, on the thread's shared map`}
+        preserveAspectRatio="xMidYMid meet"
+      >
+        {/* THE FRAME'S EDGES — the same hairline the small multiples have. */}
+        <rect
+          x="0.5"
+          y="0.5"
+          width={frame.width - 1}
+          height={frame.height - 1}
+          class="thread-glance__frame"
+          fill="none"
+        />
+        {/* THE OTHER PLACES, as faint outlines — drawn first. */}
+        {located
+          .filter((other) => other.number !== step.number)
+          .map((other) => {
+            const otherPoint = threadProject(
+              frame,
+              other.lat as number,
+              other.lng as number,
+            );
+            return (
+              <circle
+                cx={otherPoint.x}
+                cy={otherPoint.y}
+                r="3"
+                class="thread-glance__other"
+              />
+            );
+          })}
+        {/* THIS STEP'S PLACE — the filled disc in the accent. */}
+        <circle cx={point?.x} cy={point?.y} r="6" class="thread-glance__mark" />
+      </svg>
+      <p class="thread-locator__caption">{caption}</p>
+    </div>
+  ) : (
+    <p class="thread-locator__empty">{noPointText}</p>
+  )
+}

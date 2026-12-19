@@ -313,7 +313,191 @@ function withRelation(detail) {
     // WP-C4: the claims. A capture that predates them has none, and
     // the page renders its empty state rather than inventing them.
     claims: Array.isArray(detail.claims) ? detail.claims : [],
+    // WP-V4 STEP 4: THE STORY.
+    //
+    // The steps and the connections between them, derived the way
+    // the API derives them, so a build against the mock and a build
+    // against the API render the SAME PAGE.
+    ...deriveThreadStory(groups, detail),
   };
+}
+
+// ─── THE THREAD'S STORY: THE STEPS, AND THE LINES BETWEEN THEM ──────────
+//
+// THE STEPS ARE THE THREAD'S DISHES, IN THE EDGES' ORDER.
+//
+// The API orders the edges by `sortOrder` DESC, then by name. The
+// capture's groups are already in that order (the capture was taken
+// from the API), so flattening the groups preserves it -- and the
+// order is the EDITORIAL order, which is what the story walks.
+//
+// The step's POINT comes from the capture's dish map, the same source
+// the API reads `dishes.origin_location` from. A dish that is not in
+// the map has no coordinate, and its step says so.
+//
+// THE LINES COME FROM THE CAPTURE'S CONNECTIONS.
+//
+// The capture's connections are dish-to-dish relations with both
+// endpoints' coordinates, and each one says whether it rests on a
+// source. A relation between two dishes of THIS thread that rests on
+// a source is a recorded movement, and it is the ONLY thing that gets
+// a line -- exactly as the API decides it.
+function deriveThreadStory(groups, detail) {
+  const dishes = [];
+  for (const group of Array.isArray(groups) ? groups : []) {
+    for (const dish of Array.isArray(group.dishes) ? group.dishes : []) {
+      dishes.push(dish);
+    }
+  }
+
+  // THE ORDER IS THE EDGES' ORDER, NOT THE GROUPS' ORDER.
+  //
+  // The API's steps are the `dish_lineages` EDGES, ordered by
+  // `sortOrder DESC, canonicalName` -- across every role. The
+  // capture's GROUPS are those same edges bucketed BY ROLE, so
+  // flattening the groups in group order gives a DIFFERENT order
+  // whenever the roles' sort orders interleave.
+  //
+  // It does, for the shipped capture: "Curry and Spiced Stew" has
+  // Tom Yum (sortOrder 1) in the cousins group and Laksa (2) and
+  // Kimchi Jjigae (4) in the groups after it -- so the group order
+  // puts Tom Yum before Laksa and Kimchi, and the edge order puts
+  // it last.
+  //
+  // The two orders mean two different stories: different step
+  // numbers, and a different set of NEIGHBOURING pairs -- which is
+  // exactly which pairs the page says have no recorded movement. So
+  // the mock sorts the way the API sorts.
+  dishes.sort((a, b) => {
+    const aSort = typeof a.sortOrder === "number" ? a.sortOrder : 0;
+    const bSort = typeof b.sortOrder === "number" ? b.sortOrder : 0;
+    if (bSort !== aSort) return bSort - aSort;
+    // The API's tie-break is the canonical name, and the collation
+    // is pinned to "C" -- so the comparison is by CODE POINT, never
+    // by `localeCompare` (which consults the locale's rules).
+    const aName = String(a.canonicalName ?? "");
+    const bName = String(b.canonicalName ?? "");
+    if (aName < bName) return -1;
+    if (aName > bName) return 1;
+    return 0;
+  });
+
+  // THE DISH'S POINT, from the capture's map.
+  //
+  // THE NORMALISED `MAP`, NOT `DATA.map`.
+  //
+  // `DATA.map` has TWO shapes: the committed capture holds a FLAT
+  // ARRAY of dish records, and the live snapshot holds the API's shape
+  // -- an OBJECT with `dishes` inside it. `MAP` (above) is the one
+  // place that normalises the two, and it is the list every other
+  // reader uses.
+  //
+  // Reading `DATA.map` here directly is the bug this replaces: with
+  // the snapshot, `Array.isArray(DATA.map)` is FALSE, the loop reads
+  // NO points, every step claims to have no coordinate, and the
+  // thread page renders with no map marks and no small multiples at
+  // all -- while the local mock build, which uses the capture, is
+  // green. So the page was correct against one data source and empty
+  // against the other, and only the PRODUCTION build found it.
+  const points = new Map();
+  for (const item of MAP) {
+    if (!item || typeof item.slug !== "string") continue;
+    points.set(item.slug, {
+      lat: item.lat ?? null,
+      lng: item.lng ?? null,
+      placeName: item.region?.name ?? null,
+    });
+  }
+
+  const steps = dishes.map((dish, index) => {
+    const point = points.get(dish.slug) ?? null;
+    const lat = point?.lat ?? null;
+    const lng = point?.lng ?? null;
+    return {
+      number: index + 1,
+      id: dish.id,
+      slug: dish.slug,
+      canonicalName: dish.canonicalName,
+      shortDescription: dish.shortDescription ?? null,
+      originName: dish.originName ?? point?.placeName ?? null,
+      lat,
+      lng,
+      locationStatus:
+        lat !== null && lng !== null
+          ? "located"
+          : (dish.originName ?? point?.placeName)
+            ? "named_only"
+            : "unknown",
+      role: dish.role,
+      explanation: dish.explanation ?? null,
+      changedElements: Array.isArray(dish.changedElements)
+        ? dish.changedElements
+        : [],
+      confidenceLevel: dish.confidenceLevel,
+      relation:
+        dish.relation ?? deriveRelation(dish.role, dish.confidenceLevel),
+    };
+  });
+
+  // THE LINES: every sourced relation between two dishes of THIS
+  // thread, and the NEIGHBOURING pairs always.
+  //
+  // The neighbours get an entry whatever happens, so the page can say
+  // for each step the reader walks past whether anything is recorded
+  // between it and the next one.
+  const connections = [];
+  const seenPairs = new Set();
+  const list = Array.isArray(DATA.connections?.connections)
+    ? DATA.connections.connections
+    : [];
+  for (const relation of list) {
+    if (!relation || relation.hasSource !== true) continue;
+    const from = steps.find((st) => st.slug === relation.from?.slug);
+    const to = steps.find((st) => st.slug === relation.to?.slug);
+    if (!from || !to) continue;
+    const pairKey = [from.number, to.number].sort((a, b) => a - b).join("-");
+    if (seenPairs.has(pairKey)) continue;
+    seenPairs.add(pairKey);
+    const forward = from.number < to.number;
+    connections.push({
+      fromNumber: from.number,
+      toNumber: to.number,
+      status: "recorded",
+      adjacent: Math.abs(from.number - to.number) === 1,
+      movement: {
+        id: relation.id,
+        relationship: relation.relationship,
+        relationshipName: relation.relationshipName,
+        reason: relation.reason ?? null,
+        strength: relation.strength,
+        directed: relation.directionKnown === true,
+        direction: forward ? "forward" : "backward",
+      },
+    });
+  }
+  for (let index = 0; index < steps.length - 1; index += 1) {
+    const step = steps[index];
+    const next = steps[index + 1];
+    const already = connections.find(
+      (c) =>
+        (c.fromNumber === step.number && c.toNumber === next.number) ||
+        (c.fromNumber === next.number && c.toNumber === step.number),
+    );
+    if (already) {
+      already.adjacent = true;
+      continue;
+    }
+    connections.push({
+      fromNumber: step.number,
+      toNumber: next.number,
+      status: "no_recorded_movement",
+      adjacent: true,
+      movement: null,
+    });
+  }
+  connections.sort((a, b) => a.fromNumber - b.fromNumber);
+
+  return { steps, connections };
 }
 
 // PR 4 — the EDITORIAL CONTENT TYPE, for the mock.
@@ -649,6 +833,140 @@ function deriveCounts() {
   if (pairs.size > 0) counts.connections = pairs.size;
 
   return { counts, definitions };
+}
+
+/*
+   THE ATLAS'S PLACES -- derived from the capture.
+
+   The live route (`apps/api/src/routes/atlas-places.ts`) answers
+   `GET /api/atlas/places` in ONE query: each place with its
+   centroid, its evidence state and its families, through the same
+   visibility function the rest of the API uses.
+
+   The mock cannot run SQL, but the capture holds the same facts, in
+   three blocks:
+
+     * `places`   -- each place's name, local name, ISO code and
+                     entity type, and its dish and relationship counts.
+     * `atlas`    -- each dish's VISIBLE place associations, each with
+                     its evidence state and its food families.
+     * `map`      -- each mapped dish's coordinates and its region.
+
+   So the mock derives the same rows from the same capture:
+
+     * A PLACE is one of the capture's `places` entries.
+     * Its DISHES and its EVIDENCE come from the `atlas` block: the
+       associations that name the place, and the BEST evidence among
+       them (the same ranking the route's CASE expression uses).
+     * Its FAMILIES come from the `atlas` block's family dimension,
+       for the dishes associated with it.
+     * Its CENTROID comes from the `map` block: the dish's own
+       coordinates, for a dish in that place. That is the same thing
+       the route reads -- `geo_entities.centroid` -- because the
+       site's geography has a centroid per place and no territory
+       polygon, so the map draws an area at the place's centre either
+       way.
+
+   A place with no dish on the map has NO CENTROID, and the route
+   returns null lat/lng for it too. The list still carries it -- the
+   list is the record, and a place with no coordinates is still a
+   place with a name.
+*/
+function deriveAtlasPlaces() {
+  const placeList = PLACES?.places;
+  if (!Array.isArray(placeList) || placeList.length === 0) return null;
+
+  const atlasBlock = DATA.atlas ?? {};
+  // THE NORMALISED `MAP` -- the same list, in either shape's data.
+  const mapList = MAP;
+
+  // The dish coordinates, by dish slug.
+  const coordsByDish = new Map();
+  for (const dish of mapList) {
+    if (typeof dish?.lat === "number" && typeof dish?.lng === "number") {
+      coordsByDish.set(dish.slug, { lat: dish.lat, lng: dish.lng });
+    }
+  }
+
+  // The evidence and families, per place, from the visible
+  // associations.
+  const byPlace = new Map();
+  const EVIDENCE_RANK = {
+    evidenced: 4,
+    provisional: 3,
+    research_pending: 2,
+    unevidenced: 1,
+  };
+  const EVIDENCE_BY_RANK = {
+    4: "evidenced",
+    3: "provisional",
+    2: "research_pending",
+    1: "unevidenced",
+  };
+
+  for (const entry of Object.values(atlasBlock)) {
+    const dishSlug = entry?.dish?.slug;
+    const families = entry?.foodFamilies?.family ?? [];
+    for (const association of entry?.placesAndTraditions ?? []) {
+      // A COMMUNITY is a people or a practice, not a place. The route
+      // reads `entity_kind = 'place'` only.
+      if (association?.entityKind !== "place") continue;
+      const key = association.name;
+      if (!key) continue;
+      let row = byPlace.get(key);
+      if (!row) {
+        row = {
+          rank: 0,
+          dishes: new Set(),
+          families: new Set(),
+          isoCode: association.isoCode ?? null,
+          entityType: association.placeEntityType ?? "country",
+        };
+        byPlace.set(key, row);
+      }
+      row.dishes.add(dishSlug);
+      for (const family of families) {
+        if (family?.slug) row.families.add(family.slug);
+      }
+      const rank = EVIDENCE_RANK[association?.evidence?.status] ?? 1;
+      if (rank > row.rank) row.rank = rank;
+    }
+  }
+
+  const places = [];
+  for (const place of placeList) {
+    const row = byPlace.get(place.name);
+    // The centroid: the first mapped dish's coordinates for a dish
+    // associated with this place.
+    let lat = null;
+    let lng = null;
+    for (const dishSlug of row?.dishes ?? []) {
+      const coords = coordsByDish.get(dishSlug);
+      if (coords) {
+        lat = coords.lat;
+        lng = coords.lng;
+        break;
+      }
+    }
+    places.push({
+      id: place.slug,
+      name: place.name,
+      localName: place.localName ?? null,
+      isoCode: place.isoCode ?? null,
+      entityType: place.entityType ?? "country",
+      lat,
+      lng,
+      dishes: place.dishes ?? row?.dishes.size ?? 0,
+      relationshipTypes: place.relationshipTypes ?? 0,
+      evidence: EVIDENCE_BY_RANK[row?.rank ?? 1] ?? "unevidenced",
+      families: [...(row?.families ?? [])].sort(),
+    });
+  }
+
+  // The order the route uses: by name, code point.
+  places.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+
+  return { places, count: places.length };
 }
 
 // The derived counts, assigned HERE — after `CONNECTIONS` is initialised.
@@ -1678,6 +1996,43 @@ const server = http.createServer((req, res) => {
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/json");
     res.end("null");
+    return;
+  }
+
+  // GET /api/atlas/places — the atlas's places, in ONE payload.
+  //
+  // The live route (`apps/api/src/routes/atlas-places.ts`) answers
+  // this in one query: each place with its centroid, its evidence
+  // state and its families, through the same visibility function the
+  // rest of the API uses.
+  //
+  // The mock has the capture's `atlas` block -- the per-dish VISIBLE
+  // associations, each with its evidence state -- and the capture's
+  // `places` block -- each place's name, local name, ISO code and
+  // entity type. So the mock derives the same rows from the same
+  // capture: the places, their dish counts, their best evidence state,
+  // and their families (from the captured dishes' family dimension).
+  //
+  // The CENTROID is the one thing the capture does not carry per
+  // place, so it comes from the map's dishes: the place's dish
+  // coordinates are the place's approximate centre. That is what the
+  // live route reads too -- `geo_entities.centroid` -- and the map
+  // draws an area at it either way.
+  if (url.pathname === "/api/atlas/places" && req.method === "GET") {
+    const derived = deriveAtlasPlaces();
+    if (!derived) {
+      res.statusCode = 404;
+      res.setHeader("Content-Type", "application/json");
+      res.end(
+        JSON.stringify({
+          error: "Not found",
+          message: "No places in the mock data",
+        }),
+      );
+      return;
+    }
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify(derived));
     return;
   }
 

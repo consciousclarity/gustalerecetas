@@ -487,24 +487,48 @@ checkFullBuild(
   `weak dish context signals: ${placeDishHints}`,
 );
 
-// ─── 3b. /atlas is the ATLAS (WP-C3) ────────────────────────────────────────
+// ─── 3b. /atlas is the ATLAS (WP-C3, rewritten for WP-V4 Step 3) ──────────
 //
-// The atlas is the map, the filter rail and the place panel, in one
-// page. Its three parts are a client island, so the STATIC HTML cannot
-// contain them -- what the static HTML CAN be asked to prove is that
-// the page exists, that it identifies itself, and that it carries the
-// island that renders the atlas.
+// WP-V4 Step 3 replaced the atlas's client island with a SERVER-
+// RENDERED page: the map and the card are islands, but the PLACE LIST
+// is the server's -- every place is in the HTML, so a crawler and a
+// screen reader reach the same places the map draws.
 //
-// What the island renders is checked by the browser, not by this file.
+// So what the STATIC HTML can be asked to prove has CHANGED, and the
+// checks below ask the new questions:
+//
+//   - the page identifies itself (the H1 says what the page is);
+//   - it carries the map island that draws the map;
+//   - and it carries THE PLACES -- which is the new page's whole
+//     point, and the one the old check could not ask, because the old
+//     page's places were in a client island and never in the HTML.
+//
+// The old checks were "the page carries AtlasIsland" and "the H1 says
+// Atlas". Both were TRUE of the old page and FALSE of the new one, and
+// a check that is true only of the page it was written for is a check
+// that stops meaning anything the moment the page changes.
 check(
-  "/atlas ships the atlas island",
-  /AtlasIsland|atlas__grid/.test(atlasHtml ?? ""),
-  "the atlas island is not in the /atlas page",
+  "/atlas ships the map island",
+  /AtlasMapIsland|atlas-map__/.test(atlasHtml ?? ""),
+  "the map island is not in the /atlas page",
 );
 check(
-  "/atlas H1 presents the Atlas",
-  /<h1[^>]*>[\s\S]*?Atlas[\s\S]*?<\/h1>/.test(atlasHtml ?? ""),
-  "expected Atlas in page H1",
+  "/atlas H1 presents the atlas",
+  /<h1[^>]*>[\s\S]*?atlas[\s\S]*?<\/h1>/i.test(atlasHtml ?? ""),
+  "expected the atlas in the page H1",
+);
+// THE PLACES ARE IN THE HTML.
+//
+// This is the check the new page exists for. The atlas's promise --
+// "Every place is listed below it", and the map's fallback repeats it
+// -- is only true if the places are in the MARKUP. A client island
+// that fetched them would leave the HTML empty, and the promise would
+// be a lie that only a reader with JavaScript could see the truth of.
+const atlasPlaceRows = countOccurrences(atlasHtml ?? "", "data-atlas-place=");
+checkFullBuild(
+  "/atlas carries every place in the HTML",
+  atlasPlaceRows > 0,
+  `no place rows in the /atlas HTML (${atlasPlaceRows})`,
 );
 // The atlas is the map. The old /map page carried a maplibre bundle;
 // the atlas carries it too.
@@ -557,6 +581,64 @@ check(
   "/lineages is no longer built",
   !(await exists(`${DIST}lineages/index.html`)),
   "lineages/index.html still exists",
+);
+
+// ─── 7c. /history/:slug is the SCROLL STORY (WP-V4 Step 4) ────────────────
+//
+// WP-V4 Step 4 turned the thread page into a scroll story: a sticky
+// map beside the steps, the steps numbered, and a line on the map
+// ONLY for a recorded movement.
+//
+// So what the STATIC HTML can be asked to prove has CHANGED, and the
+// checks below ask the new questions. The thread page's whole promise
+// is that it works with JavaScript off -- so every check below is
+// about the MARKUP, not about the islands.
+//
+//   - the page identifies itself (the H1 says what the page is);
+//   - it carries the STEPS -- one per dish, numbered, in the HTML;
+//   - it carries the SKIP LINK, so a reader can reach the list;
+//   - it carries the KEY, which says what each mark CLAIMS;
+//   - and it says, in words, whether anything is recorded between the
+//     places -- the gap lines.
+//
+// A thread page is read from the build's own capture, so the checks
+// look at the first thread the index links to.
+const threadDetailPath = `${DIST}history/curry-spiced-stew/index.html`;
+const threadDetailHtml = await read(threadDetailPath);
+checkFullBuild(
+  "/history/:slug page exists",
+  await exists(threadDetailPath),
+  threadDetailPath,
+);
+checkFullBuild(
+  "/history/:slug H1 presents the thread",
+  /<h1[^>]*>[\s\S]*?<\/h1>/i.test(threadDetailHtml ?? ""),
+  "the thread page has no H1",
+);
+checkFullBuild(
+  "/history/:slug carries the numbered steps in the HTML",
+  (threadDetailHtml ?? "").includes("data-thread-step="),
+  "no steps in the thread page HTML",
+);
+checkFullBuild(
+  "/history/:slug carries the skip link",
+  (threadDetailHtml ?? "").includes("Skip the story, show the list"),
+  "the thread page has no skip link",
+);
+checkFullBuild(
+  "/history/:slug carries the key",
+  (threadDetailHtml ?? "").includes("thread-key__heading"),
+  "the thread page has no key",
+);
+checkFullBuild(
+  "/history/:slug carries the small multiples",
+  (threadDetailHtml ?? "").includes("thread-glance__item"),
+  "the thread page carries no small multiples",
+);
+checkFullBuild(
+  "/history/:slug says what is NOT recorded between the places",
+  (threadDetailHtml ?? "").includes("thread-step__gap"),
+  "the thread page says nothing about the gaps",
 );
 
 // ─── 7b. /sources — Journey 4's last leg ──────────────────────────────────

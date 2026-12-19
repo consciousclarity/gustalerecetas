@@ -27,6 +27,34 @@ export function designFiles() {
       .map((f) => join(dish, f)),
     ...homeFiles(),
     ...dishesFiles(),
+    ...atlasFiles(),
+    ...threadFiles(),
+  ];
+}
+
+/*
+   THE THREAD -- WP-V4 STEP 4.
+
+   The thread page's stylesheet, its page, its two components and its
+   two models.
+
+   The same three kinds of file as the atlas's, and the same reasons:
+   the stylesheet is where the page's raw values would live, the page
+   and the components are checked for a `style=` attribute and for
+   class names no stylesheet declares, and the models are source files
+   that are checked as source files.
+
+   The stylesheet is in `styleFiles()` too, so a `.tsx` (or a page)
+   may use a class from it -- the map island's classes live there.
+*/
+function threadFiles() {
+  return [
+    join(web, "styles", "thread.css"),
+    join(web, "pages", "history", "[slug].astro"),
+    join(web, "components", "ThreadGlance.astro"),
+    join(web, "components", "ThreadLocator.astro"),
+    join(web, "lib", "threadStoryModel.ts"),
+    join(web, "lib", "threadStrings.ts"),
   ];
 }
 
@@ -89,10 +117,33 @@ function homeFiles() {
 function dishesFiles() {
   return [
     join(web, "styles", "dishes.css"),
+    // WP-V4 Step 4: the thread page's stylesheet is a class source
+    // too, so its islands' classes must be declared somewhere the
+    // guard reads.
+    join(web, "styles", "thread.css"),
     join(web, "pages", "dishes", "index.astro"),
     join(web, "pages", "dishes", "page", "[n].astro"),
     join(web, "components", "DishesListBody.astro"),
     join(web, "lib", "dishesBrowseModel.ts"),
+  ];
+}
+
+/*
+   THE ATLAS -- WP-V4 STEP 3.
+
+   The atlas's stylesheet, its page, its two components and its model.
+
+   The `.tsx` files are in the root-components list below, because the
+   guard reads the root components by NAME (the design lane owns a
+   fixed set of files there, and scanning the directory wholesale
+   would turn the guard red on files nobody has touched).
+*/
+function atlasFiles() {
+  return [
+    join(web, "styles", "atlas.css"),
+    join(web, "pages", "atlas.astro"),
+    join(web, "components", "AtlasPlacesList.astro"),
+    join(web, "lib", "atlasPageModel.ts"),
   ];
 }
 
@@ -168,7 +219,16 @@ const DISH_BLOCK_DIRS = [dishDir];
    WP-V4 Step 2 adds the dishes list's live filter: it is a `.tsx` in
    the lane, so the guard reads it like the others.
 */
-const DESIGN_LANE_ROOT_TSX = ["DishHeader.tsx", "DishesLiveFilter.tsx"];
+const DESIGN_LANE_ROOT_TSX = [
+  "DishHeader.tsx",
+  "DishesLiveFilter.tsx",
+  "AtlasLiveFilter.tsx",
+  "AtlasMapIsland.tsx",
+  "AtlasPlaceCard.tsx",
+  // WP-V4 STEP 4: the thread page's two islands.
+  "ThreadMapIsland.tsx",
+  "ThreadStoryObserver.tsx",
+];
 
 /** The `.tsx` components in the design lane. */
 export function dishTsxFiles() {
@@ -209,6 +269,16 @@ function styleFiles() {
     // WP-V4 Step 2: the dishes list's stylesheet is a class source
     // too, so a `.tsx` (or a page) may use a class from it.
     join(web, "styles", "dishes.css"),
+    // WP-V4 Step 3: the atlas's stylesheet is a class source too. The
+    // atlas's map island is a `.tsx` in the design lane, so its
+    // classes must be declared somewhere the guard reads -- or the
+    // guard cannot tell a styled class from a class with no rule.
+    join(web, "styles", "atlas.css"),
+    // WP-V4 Step 4: the thread page's stylesheet is a class source
+    // too. The thread's map island is a `.tsx` in the design lane, so
+    // its classes must be declared somewhere the guard reads -- or the
+    // guard cannot tell a styled class from a class with no rule.
+    join(web, "styles", "thread.css"),
   ];
 }
 
