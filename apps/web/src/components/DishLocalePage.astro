@@ -1,31 +1,41 @@
 ---
+/*
+ * THE LOCALISED DISH PAGE.
+ *
+ * The route, not the page.
+ *
+ * This component used to be a SECOND dish page -- an older, shorter
+ * one that rendered the overview, a rail, an "Where it belongs"
+ * section with one island in it, the content sections and the related
+ * dishes. It had no map beside the list, no anatomy, no culture, no
+ * depth reader, no nearby block, no practice notes, no history and no
+ * recipes.
+ *
+ * So a reader who arrived in Arabic got a different, shorter page than
+ * a reader who arrived in English -- and the site's own rule, "one
+ * template per page type", was being broken by the two of them.
+ *
+ * Now this route renders the SAME BODY as the English page
+ * (components/DishPageBody.astro) and fetches the SAME MODEL
+ * (lib/dishPageModel.ts). The only things that are still this route's
+ * are the things that genuinely belong to the route:
+ *
+ *   - the locale the dish is asked for;
+ *   - the URL the page is served at, which is what the reader shares;
+ *   - the hreflang set and the canonical URL for this locale;
+ *   - and the notice that tells the reader the page is being shown in
+ *     English because the dish has no translation.
+ *
+ * The English-fallback notice is NOT decoration. The ADR says to SAY
+ * SO, not to swap silently: a reader who asked for the page in their
+ * language and was given English is entitled to know that.
+ */
 import Layout from "../layouts/Layout.astro";
-import {
-  type AtlasResponse,
-  getDishAtlas,
-  getDishDetail,
-  getDishJourney,
-  getDishRelations,
-  type RelatedDish,
-} from "../lib/api";
-import { buildAbort, isApiNotFound } from "../lib/buildFailure";
 import { buildLocales } from "../lib/buildScope";
-import { buildSectionLinks } from "../lib/dishSections";
-import { DISH_SECTION_KICKERS } from "../lib/dishStrings";
+import { buildDishPageModel } from "../lib/dishPageModel";
 import { getFilterPageIndex, pathPageSlugs } from "../lib/filterPages";
-import { getIngredientPageIndex } from "../lib/ingredientPages";
 import { type CoreLocale, dishUrl, hreflangAlternates } from "../lib/locales";
-import type { DishDetailResponse } from "../types/dish";
-import AtlasPlaces from "./AtlasPlaces";
-import { DishContentSections } from "./DishContentSections";
-import { DishDetail } from "./DishDetail";
-import type { JourneyBeat } from "./DishJourney";
-import { DishSectionNav } from "./DishSectionNav";
-import Section from "./dish/Section.astro";
-import { EditDishButton } from "./EditDishButton";
-import { RelatedDishes } from "./RelatedDishes";
-import "../styles/field-guide.css";
-import "../styles/dish-page.css";
+import DishPageBody from "./DishPageBody.astro";
 
 export interface Props {
   slug: string;
@@ -44,106 +54,27 @@ try {
   // Query-form fallback.
 }
 
-// Published ingredient slugs that have a pre-rendered `/ingredients/<slug>/` page.
-// Passed as a sorted array because `DishDetail` is a `client:load` island and
-// `Set` does not survive Astro's island serialization.
-const ingredientPageIndex = await getIngredientPageIndex();
-const ingredientPageSlugs = [...ingredientPageIndex].sort();
+/*
+ * THE DISH, IN THIS LOCALE.
+ *
+ * The model takes the locale, so the API is asked for the dish in the
+ * reader's language. When the dish has no translation the API answers
+ * with English and reports both the locale it was asked for and the
+ * one it served -- which is what the notice below reads.
+ *
+ * The model also carries the 404 contract: a dish that does not exist
+ * in this locale sets `notFound`, and anything else aborts the build.
+ */
+const model = await buildDishPageModel({
+  slug,
+  apiBase: import.meta.env.PUBLIC_API_BASE,
+  language: locale,
+});
 
-// ── The dish, in this locale ──────────────────────────────────────────
-let data: DishDetailResponse | null = null;
-let notFound = false;
+const { data, notFound } = model;
 
-try {
-  data = await getDishDetail(slug, { language: locale });
-} catch (err) {
-  // A 404 means the dish does not exist in this locale: bake the
-  // not-found state. Anything else is a broken API, and baking a
-  // not-found page over it would put a static file on disk that nginx
-  // serves with HTTP 200 -- so the deploy would go green while the site
-  // served not-found pages. See lib/buildFailure.ts.
-  if (isApiNotFound(err)) {
-    notFound = true;
-  } else {
-    throw buildAbort(`GET /api/dishes/${slug}?language=${locale}`, err);
-  }
-}
-
-if (!data && !notFound) notFound = true;
 if (notFound) {
   Astro.response.status = 404;
-}
-
-// ── The journey beats ──────────────────────────────────────────────────
-let journeyBeats: JourneyBeat[] = [];
-let journeyStatus: "history" | "gap" | "unavailable" = "gap";
-// How many journey chapters exist but are not published (GUS-243).
-let journeyWithheld = 0;
-try {
-  const j = await getDishJourney(slug);
-  journeyBeats = (j as any)?.beats ?? [];
-  // A dish with no chapters is a research gap; a failed fetch is an
-  // operational failure. The page must not confuse the two.
-  journeyStatus = (j as any)?.status === "history" ? "history" : "gap";
-  journeyWithheld = (j as any)?.withheld ?? 0;
-} catch {
-  // The journey is optional — a dish without one still renders. But a
-  // failed fetch is NOT a research gap.
-  journeyStatus = "unavailable";
-}
-
-// ── The atlas places, for the "Where it belongs" section ──────────────
-//
-// The default-locale page fetches the dish's atlas associations and
-// renders them under one heading. A localised page that omits the
-// section entirely would offer a RAIL LINK to an anchor the page does
-// not render -- a nav that promises something and delivers nothing.
-//
-// `null` means "not fetched", which is DIFFERENT from an empty list:
-// an empty list claims the dish has no place associations.
-let atlasData: AtlasResponse | null = null;
-try {
-  atlasData = await getDishAtlas(slug);
-} catch {
-  atlasData = null;
-}
-
-// The typed place associations, in the same shape the overview's
-// facts table wants.
-const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
-  .filter((a) => a.entityKind === "place" && a.name)
-  .map((a) => ({
-    name: a.name as string,
-    relationship: a.relationship,
-    status: a.evidence?.status,
-  }));
-
-// ── The relations, for the Connections block ───────────────────────────
-//
-// `null` means "not fetched", which is DIFFERENT from `[]` — an empty
-// array claims the dish has no relations, and that is a claim.
-let relations: RelatedDish[] | null = null;
-try {
-  const r = await getDishRelations(slug);
-  // The API groups the relations BY TYPE and returns them under
-  // `relationsByType`. There is no `related` key:
-  //
-  //   GET /api/dishes/moussaka-greek/relations
-  //   -> { sourceSlug, totalRelations, relationsByType: { similar_form: [...] } }
-  //
-  // So `r.related` was `undefined`, `undefined ?? null` was `null`, and
-  // the Connections block never rendered on ANY dish page. The
-  // typechecker was reporting it ("Property 'related' does not exist on
-  // type 'DishRelationsResponse'") and it went unnoticed because the
-  // web package had no typecheck script.
-  //
-  // Each entry inside a group already carries its own `relationType`,
-  // so flattening the groups gives the relation list the component
-  // expects -- and the order within a group is the API's (strength
-  // descending), which is what the columns lead with.
-  relations = Object.values(r.relationsByType ?? {}).flat();
-} catch {
-  relations = null;
 }
 
 // ── The locales this dish actually has content in ─────────────────────
@@ -154,32 +85,18 @@ try {
 const BUILD_LOCALES = buildLocales();
 const alternates = hreflangAlternates(slug, BUILD_LOCALES, origin);
 
+// The language switcher: the same dish in every locale the site ships.
+const localeUrls = Object.fromEntries(
+  BUILD_LOCALES.map((l) => [l, `${origin}${dishUrl(l, slug)}`]),
+);
+
 // ── The English-fallback notice ────────────────────────────────────────
 //
 // The API reports the locale it served alongside the one that was
 // asked for. When they differ, this page has no translation and is
-// showing English — and the ADR says to SAY SO, not to swap silently.
+// showing English -- and the ADR says to SAY SO, not to swap silently.
 const servedEnglish =
   data !== null && data.requestedLocale !== data.locale && data.locale === "en";
-
-// ── THE IN-PAGE NAV ────────────────────────────────────────────────────
-//
-// The same rail the default-locale dish page carries, built from the
-// same availability flags, so a localised page is not a DIFFERENT page.
-// The membership rules are the mockup's; the flags are data.
-//
-// The locale page has no atlas places, so "Where it belongs" rests on
-// the dish's own origin -- which is exactly the rule the default page
-// uses when it has no places either.
-const sectionLinks = buildSectionLinks({
-  hasWhere: atlasPlaces.length > 0 || data?.origin != null,
-  hasHistory: true,
-  hasConnections: true,
-  hasVariants: true,
-  hasIngredients: (data?.ingredients.length ?? 0) > 0,
-  hasRecipes: true,
-  hasSources: true,
-});
 
 // ── SEO ────────────────────────────────────────────────────────────────
 const seoTitle = data?.dish
@@ -189,11 +106,6 @@ const seoDescription =
   data?.dish?.description ??
   data?.dish?.shortDescription ??
   "A digital culinary archive.";
-
-// The language switcher: the same dish in every locale the site ships.
-const localeUrls = Object.fromEntries(
-  BUILD_LOCALES.map((l) => [l, `${origin}${dishUrl(l, slug)}`]),
-);
 ---
 
 <Layout
@@ -218,96 +130,13 @@ const localeUrls = Object.fromEntries(
         </div>
       )}
 
-      <DishDetail
-        dish={data.dish}
-        origin={data.origin}
-        categories={data.categories}
-        tags={data.tags}
-        media={data.media}
+      <DishPageBody
+        model={model}
         shareUrl={localeUrls[locale]}
-        unevidenced={data.unevidenced}
-        dimensions={data.dimensions}
-        names={data.names}
-        places={atlasPlaces}
-        hasWhere={atlasPlaces.length > 0 || data.origin !== null}
-        hasHistory={true}
-        hasConnections={true}
-        hasVariants={true}
-        hasIngredients={true}
-        hasRecipes={true}
-        hasSources={true}
-        actionCounts={{
-          places: atlasPlaces.length,
-          chapters: journeyBeats.length,
-          forms: data.variants.length,
-        }}
+        slug={slug}
+        servedEnglish={servedEnglish}
         pathPages={pathPages}
-        ingredients={data.ingredients}
-        knownIngredientSlugs={ingredientPageSlugs}
-        preparations={data.preparations ?? []}
-        client:load
       />
-
-      <div class="dp-body">
-        <aside class="dp-body__rail">
-          <DishSectionNav
-            dishName={data.dish.name}
-            links={sectionLinks}
-            client:load
-          />
-        </aside>
-        <div class="dp-body__main">
-          {/* "Where it belongs" (WP-C2) — the same section, under the same
-              heading and the same anchor the default-locale page uses, so
-              the rail's link resolves here too. */}
-          <div class="wrap">
-            <Section
-              id="where-heading"
-              title="Where it belongs"
-              kicker={DISH_SECTION_KICKERS.whereItBelongs}
-              extraClass="dish-where"
-            >
-              <p class="sub dish-where__lede">
-                The places this dish is associated with, and what kind of
-                association each one is.
-              </p>
-              <AtlasPlaces
-                slug={data.dish.slug}
-                dishName={data.dish.name}
-                initialData={atlasData}
-                origin={data.origin}
-                client:visible
-              />
-            </Section>
-          </div>
-
-          {/* THE CONTENT SECTIONS (WP-C2) — the same sections the default
-          locale's dish page renders, in the same order, so a localised page
-          is not a different page. */}
-          <div class="wrap">
-            <DishContentSections
-              dish={data.dish}
-              relations={relations}
-              variants={data.variants}
-              ingredients={data.ingredients}
-              sources={data.sources}
-              recipes={[]}
-              journeyBeats={journeyBeats}
-              journeyStatus={journeyStatus}
-              journeyWithheld={journeyWithheld}
-              unevidenced={data.unevidenced}
-            />
-          </div>
-
-          <div class="wrap">
-            <RelatedDishes slug={data.dish.slug} client:visible />
-          </div>
-
-          <div class="gst-dish-actions">
-            <EditDishButton slug={data.dish.slug} client:load />
-          </div>
-        </div>
-      </div>
     </>
   ) : (
     <>

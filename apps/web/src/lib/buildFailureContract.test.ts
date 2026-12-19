@@ -56,6 +56,14 @@ const DISH_PAGES: Array<{ name: string; path: string }> = [
     name: "components/DishLocalePage.astro",
     path: join(COMPONENTS, "DishLocalePage.astro"),
   },
+];
+
+/**
+ * The pages that fetch a dish of their own, and so carry their own
+ * 404 contract. They are NOT the dish page: the recipe hub and the
+ * ingredient pages are different page types with different rules.
+ */
+const OTHER_DISH_FETCHING_PAGES: Array<{ name: string; path: string }> = [
   {
     name: "recipes/[slug].astro",
     path: join(PAGES, "recipes", "[slug].astro"),
@@ -139,26 +147,68 @@ const LIST_PAGES: Array<{ name: string; path: string }> = [
 ];
 
 describe("the static build fails on a broken API", () => {
+  /*
+   * THE DISH PAGES SHARE ONE MODEL.
+   *
+   * The dish detail fetch -- and with it the 404 contract and the
+   * build abort -- lives in lib/dishPageModel.ts. Both dish routes
+   * call it, so the CONTRACT is asserted once, on the model, and the
+   * pages are asserted to USE it.
+   */
+  it("lib/dishPageModel.ts aborts the build on a non-404 error", () => {
+    const src = read(join(PAGES, "..", "lib", "dishPageModel.ts"));
+    // It must call buildAbort on the failure path.
+    assert.match(
+      src,
+      /buildAbort\(/,
+      "lib/dishPageModel.ts does not call buildAbort(): a non-404 API error would still be baked as a not-found page.",
+    );
+    // And it must distinguish 404 from everything else.
+    assert.match(
+      src,
+      /isApiNotFound\(/,
+      'lib/dishPageModel.ts does not use isApiNotFound(): it cannot tell "the dish does not exist" from "the API is broken".',
+    );
+    // The old shape: a catch that sets notFound for EVERY error.
+    assert.doesNotMatch(
+      src,
+      /notFound\s*=\s*true;[^;]*\/\/\s*Treat fetch failures as not-found/,
+      "lib/dishPageModel.ts still swallows non-404 errors into notFound.",
+    );
+  });
+
   for (const page of DISH_PAGES) {
+    it(`${page.name} uses the shared model's abort contract`, () => {
+      const src = read(page.path);
+      // The page must go through the model, so the abort applies to it.
+      assert.match(
+        src,
+        /buildDishPageModel\(/,
+        `${page.name} does not call buildDishPageModel(): the dish detail fetch and its abort contract live in the shared model.`,
+      );
+      // And it must NOT keep its own soft-failure shape.
+      assert.doesNotMatch(
+        src,
+        /notFound\s*=\s*true;[^;]*\/\/\s*Treat fetch failures as not-found/,
+        `${page.name} still swallows non-404 errors into notFound.`,
+      );
+    });
+  }
+
+  // The recipe and ingredient pages are their own page types, so they
+  // keep their own contract: they must still abort the build.
+  for (const page of OTHER_DISH_FETCHING_PAGES) {
     it(`${page.name} aborts the build on a non-404 error`, () => {
       const src = read(page.path);
-      // It must call buildAbort on the failure path.
       assert.match(
         src,
         /buildAbort\(/,
         `${page.name} does not call buildAbort(): a non-404 API error would still be baked as a not-found page.`,
       );
-      // And it must distinguish 404 from everything else.
       assert.match(
         src,
         /isApiNotFound\(/,
         `${page.name} does not use isApiNotFound(): it cannot tell "the dish does not exist" from "the API is broken".`,
-      );
-      // The old shape: a catch that sets notFound for EVERY error.
-      assert.doesNotMatch(
-        src,
-        /notFound\s*=\s*true;[^;]*\/\/\s*Treat fetch failures as not-found/,
-        `${page.name} still swallows non-404 errors into notFound.`,
       );
     });
   }

@@ -38,6 +38,9 @@ const jcanvas = read("components", "dish", "JourneyMapCanvas.tsx");
 const strings = read("lib", "dishStrings.ts");
 const css = read("styles", "dish-page.css");
 const page = read("pages", "dishes", "[slug].astro");
+// The dish page's DATA lives in the shared model, so the assertions
+// about the data read the model, not the page.
+const model = read("lib", "dishPageModel.ts");
 
 /**
  * THE JOURNEY'S OWN 1200 px RULES.
@@ -307,10 +310,15 @@ test("the map's lines are only for recorded movements", () => {
   //
   // A line says the dish travelled from one chapter to the next, and
   // it is drawn only where a movement row exists.
+  // The lines are BUILT in the shared model, and the page passes them
+  // to the map. Both halves are asserted: the model builds them from
+  // the movement rows, and the page still hands them to the island.
+  const modelBody = codeOf(model);
+  assert.match(modelBody, /journeyMapLines/);
+  assert.match(modelBody, /movement\.fromBeatId/);
+  assert.match(modelBody, /movement\.toBeatId/);
   const pageBody = codeOf(page);
   assert.match(pageBody, /journeyMapLines/);
-  assert.match(pageBody, /movement\.fromBeatId/);
-  assert.match(pageBody, /movement\.toBeatId/);
   // And the line layer exists in the canvas.
   assert.match(codeOf(jcanvas), /"movement-lines"/);
 });
@@ -331,8 +339,11 @@ test("the phone shows the first three chapters and then a summary", () => {
   // §4.6: "the first 3 chapters, then 'Chapters 04–‹n›: ‹first place,
   // year› to ‹last place, year› →' and a full-width 'Show the journey
   // on a map'".
-  assert.match(page, /PHONE_CHAPTER_LIMIT = 3/);
-  assert.match(page, /Chapters \$\{String\(PHONE_CHAPTER_LIMIT \+ 1\)/);
+  // The cap AND the "Chapters 04…" summary line are DATA, so they
+  // live in the shared model; the page renders the summary it is given.
+  assert.match(model, /PHONE_CHAPTER_LIMIT = 3/);
+  assert.match(model, /Chapters \$\{String\(PHONE_CHAPTER_LIMIT \+ 1\)/);
+  assert.match(page, /journeySummary/);
   assert.match(strings, /showJourneyMap: "Show the journey on a map"/);
   // And the button is FULL WIDTH.
   const block = css.slice(
@@ -346,8 +357,11 @@ test("the map is a sibling of the section, never a prop of it", () => {
   // An Astro/React boundary cannot carry a hydrating island as a prop
   // -- it fails the page's render with "Objects are not valid as a
   // React child". Step 2 and Step 3 both found this.
-  assert.match(page, /<JourneyMap[\s\S]*?client:visible/);
-  assert.match(page, /<DishHistorySection/);
+  // The islands are mounted by the shared BODY, so the boundary is
+  // asserted there.
+  const pageBody = read("components", "DishPageBody.astro");
+  assert.match(pageBody, /<JourneyMap[\s\S]*?client:visible/);
+  assert.match(pageBody, /<DishHistorySection/);
   // The section takes NO island prop.
   const body = codeOf(history);
   assert.doesNotMatch(body, /map\?: ReactNode/);

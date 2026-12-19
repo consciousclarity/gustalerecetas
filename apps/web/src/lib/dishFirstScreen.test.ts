@@ -58,24 +58,45 @@ describe("DishFirstScreen unpublished ingredient links (#493)", () => {
   });
 
   it("passes serialisable ingredientPageSlugs into DishDetail on both dish page templates", () => {
+    // Both dish routes render the SAME body, and the body gets the
+    // slugs from the SAME model. So the ingredient list is loaded once,
+    // in the model, and passed once, in the body.
+    const model = readSrc("lib/dishPageModel.ts");
+    const body = readSrc("components/DishPageBody.astro");
     const defaultPage = readSrc("pages/dishes/[slug].astro");
     const localePage = readSrc("components/DishLocalePage.astro");
 
+    // The model loads the index and sorts it into the ARRAY the island
+    // can carry -- a Set does not survive Astro's island serialisation.
     assert.match(
-      defaultPage,
-      /<DishDetail[\s\S]*?knownIngredientSlugs=\{ingredientPageSlugs\}/,
-      "pages/dishes/[slug].astro must pass ingredientPageSlugs to DishDetail",
-    );
-    assert.match(
-      localePage,
+      model,
       /getIngredientPageIndex/,
-      "DishLocalePage.astro must load getIngredientPageIndex()",
+      "lib/dishPageModel.ts must load getIngredientPageIndex()",
     );
     assert.match(
-      localePage,
-      /<DishDetail[\s\S]*?knownIngredientSlugs=\{ingredientPageSlugs\}/,
-      "DishLocalePage.astro must pass ingredientPageSlugs to DishDetail",
+      model,
+      /ingredientPageSlugs = \[\.\.\.ingredientPageIndex\]\.sort\(\)/,
+      "lib/dishPageModel.ts must pass the slugs as a sorted array, not a Set",
     );
+    // And the body passes them to the island.
+    assert.match(
+      body,
+      /<DishDetail[\s\S]*?knownIngredientSlugs=\{ingredientPageSlugs\}/,
+      "components/DishPageBody.astro must pass ingredientPageSlugs to DishDetail",
+    );
+    // And BOTH routes render that body -- which is the whole point of
+    // the shared template: the localised page gets the slugs too,
+    // because it is the same page.
+    for (const [name, src] of [
+      ["pages/dishes/[slug].astro", defaultPage],
+      ["components/DishLocalePage.astro", localePage],
+    ]) {
+      assert.match(
+        src,
+        /<DishPageBody/,
+        `${name} must render the shared DishPageBody`,
+      );
+    }
   });
 
   it("scopes .dish-first__ing hover highlight to anchor tags only", () => {
