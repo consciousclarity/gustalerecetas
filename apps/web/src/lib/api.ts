@@ -492,6 +492,30 @@ export interface DishJourneyResponse {
    * zero withheld, not "unknown".
    */
   withheld?: number;
+  /**
+   * THE GAP LINE.
+   *
+   * §4.6: "**What the records don't show yet** (dashed box): the gap,
+   * "Searched: ‹where› (‹when›).", "Add a source →"."
+   *
+   * `lookedWhere` is what makes the line honest rather than a shrug:
+   * it says WHERE the records were searched, not merely that something
+   * is missing.
+   *
+   * Absent when there is no open gap to show. Absent means "no gap is
+   * recorded", not "the gap is unknown" -- the page shows the box only
+   * when there is something in it.
+   */
+  gap?: {
+    /** What the records do not show. */
+    gap: string;
+    /** Where the search was done. */
+    lookedWhere: string;
+    /** When the search was done. */
+    lookedWhen: string | null;
+    /** The "contribute a source" link. */
+    contributionUrl: string | null;
+  } | null;
 }
 
 /**

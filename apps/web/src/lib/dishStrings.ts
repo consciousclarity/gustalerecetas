@@ -186,6 +186,74 @@ export const DISH_SECTION_LEDES = {
 } as const;
 
 /**
+ * The strings of "History" (DISH-PAGE.md §4.6).
+ *
+ * THEY ARE INTERFACE STRINGS, NOT DISH FACTS.
+ *
+ * Every line here is about the SECTION -- what it holds, what it
+ * cannot promise -- and not about the dish. The lede names the dish
+ * because the design gives it the dish's name, and that is the one
+ * exception: the dish's own name is not a claim.
+ *
+ * "The earliest surviving record is not the moment of invention." is
+ * the section's RULE, and it is fixed word for word: the oldest
+ * chapter is the earliest record WE HAVE, not the beginning of the
+ * dish, and a reader who mistakes the first row for the origin has
+ * been told something false.
+ */
+export const DISH_HISTORY_STRINGS = {
+  /**
+   * THE LEDE, §4.6:
+   *
+   *   "Records of \u2039Dish\u203a across time and place, with dates as
+   *   precise as each source allows."
+   *
+   * The dish's name is inserted, so the function takes it.
+   */
+  lede: (dishName: string) =>
+    `Records of ${dishName} across time and place, with dates as precise as each source allows.`,
+  /** The second half of the lede -- the section's rule, verbatim. */
+  rule: "The earliest surviving record is not the moment of invention.",
+  /** §4.6: "The name over time" (H3, only with \u2265 2 forms). */
+  nameOverTime: "The name over time",
+  /** §4.6: "Stories told about it" (only with stories). */
+  storiesTold: "Stories told about it",
+  /** §4.6: "What the records don't show yet" (dashed box). */
+  gapHeading: "What the records don't show yet",
+  /** The opening of a conflicting set of stories, verbatim. */
+  conflictingStories:
+    "These accounts conflict. Each is shown with its source; none is preferred.",
+  /** The scope note's disclosure: §4.6's `<details>`. */
+  doesNotEstablish: "What this record doesn't establish",
+  /** The chapter's "what changed" chips' heading. */
+  whatChanged: "What changed",
+  /** §4.6: "Continues in \u2039\u2026\u203a \u2192". */
+  continuesIn: (what: string) => `Continues in ${what} \u2192`,
+  /** The "Add a source" link in the gap box. */
+  addSource: "Add a source \u2192",
+  /** The gap box's "Searched:" line. */
+  searched: (where: string, when: string) => `Searched: ${where} (${when}).`,
+  /** The journey map's "skip" link -- the map is the picture, not the record. */
+  skipMap: "Skip the map",
+  /** The map's loading line. */
+  mapLoading: "Loading the map\u2026",
+  /** The map's WebGL failure, verbatim. */
+  mapFallback: "The map couldn't load. Every journey is listed beside it.",
+  /** The OSM credit. */
+  osmCredit: "Map data \u00a9 OpenStreetMap contributors",
+  /** The map's empty line -- no chapter has a position. */
+  mapEmpty: "No chapter has a position yet.",
+  /** The < 900 px summary line: "Chapters 04-\u2039n\u203a: \u2039first\u203a to \u2039last\u203a \u2192". */
+  chaptersSummary: (from: string, first: string, last: string) =>
+    `Chapters ${from}: ${first} to ${last} \u2192`,
+  /** The < 900 px "Show the journey on a map" button. */
+  showJourneyMap: "Show the journey on a map",
+  /** The section's empty line, §5. */
+  empty: (dishName: string) =>
+    `No dated history for ${dishName} yet. Add a source \u2192`,
+} as const;
+
+/**
  * The strings of "Where it belongs" (DISH-PAGE.md §4.5).
  *
  * THEY ARE INTERFACE STRINGS, NOT DISH FACTS.
