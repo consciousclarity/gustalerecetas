@@ -87,6 +87,22 @@ const PATHS = [
   { path: "/dishes", slug: "dishes" },
   { path: "/dishes/page/2/", slug: "dishes-page-2" },
   /*
+   * WP-V4 STEP 3: THE ATLAS.
+   *
+   * The atlas is a map, a filter rail, a key and a list, and every
+   * one of those is a set of things axe has an opinion about: the
+   * map frame is a `region` with a name, the "Skip the map" link is
+   * a target, the filter controls are labels and targets, and the
+   * place list is a list of rows.
+   *
+   * The page's own gate (`scripts/hermes/atlas-screenshots.mjs`)
+   * measures the sideways scroll and the 44 px targets; THIS gate
+   * reads the page with axe and finds the things a measurement
+   * cannot -- a name that is not unique, a contrast that is too
+   * low, a heading level that skips.
+   */
+  { path: "/atlas", slug: "atlas" },
+  /*
    * THE DISHES WITH A JOURNEY.
    *
    * Phase B puts the journey on the dish page: the map cards, the

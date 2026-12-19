@@ -651,6 +651,139 @@ function deriveCounts() {
   return { counts, definitions };
 }
 
+/*
+   THE ATLAS'S PLACES -- derived from the capture.
+
+   The live route (`apps/api/src/routes/atlas-places.ts`) answers
+   `GET /api/atlas/places` in ONE query: each place with its
+   centroid, its evidence state and its families, through the same
+   visibility function the rest of the API uses.
+
+   The mock cannot run SQL, but the capture holds the same facts, in
+   three blocks:
+
+     * `places`   -- each place's name, local name, ISO code and
+                     entity type, and its dish and relationship counts.
+     * `atlas`    -- each dish's VISIBLE place associations, each with
+                     its evidence state and its food families.
+     * `map`      -- each mapped dish's coordinates and its region.
+
+   So the mock derives the same rows from the same capture:
+
+     * A PLACE is one of the capture's `places` entries.
+     * Its DISHES and its EVIDENCE come from the `atlas` block: the
+       associations that name the place, and the BEST evidence among
+       them (the same ranking the route's CASE expression uses).
+     * Its FAMILIES come from the `atlas` block's family dimension,
+       for the dishes associated with it.
+     * Its CENTROID comes from the `map` block: the dish's own
+       coordinates, for a dish in that place. That is the same thing
+       the route reads -- `geo_entities.centroid` -- because the
+       site's geography has a centroid per place and no territory
+       polygon, so the map draws an area at the place's centre either
+       way.
+
+   A place with no dish on the map has NO CENTROID, and the route
+   returns null lat/lng for it too. The list still carries it -- the
+   list is the record, and a place with no coordinates is still a
+   place with a name.
+*/
+function deriveAtlasPlaces() {
+  const placeList = PLACES?.places;
+  if (!Array.isArray(placeList) || placeList.length === 0) return null;
+
+  const atlasBlock = DATA.atlas ?? {};
+  const mapList = Array.isArray(DATA.map) ? DATA.map : [];
+
+  // The dish coordinates, by dish slug.
+  const coordsByDish = new Map();
+  for (const dish of mapList) {
+    if (typeof dish?.lat === "number" && typeof dish?.lng === "number") {
+      coordsByDish.set(dish.slug, { lat: dish.lat, lng: dish.lng });
+    }
+  }
+
+  // The evidence and families, per place, from the visible
+  // associations.
+  const byPlace = new Map();
+  const EVIDENCE_RANK = {
+    evidenced: 4,
+    provisional: 3,
+    research_pending: 2,
+    unevidenced: 1,
+  };
+  const EVIDENCE_BY_RANK = {
+    4: "evidenced",
+    3: "provisional",
+    2: "research_pending",
+    1: "unevidenced",
+  };
+
+  for (const entry of Object.values(atlasBlock)) {
+    const dishSlug = entry?.dish?.slug;
+    const families = entry?.foodFamilies?.family ?? [];
+    for (const association of entry?.placesAndTraditions ?? []) {
+      // A COMMUNITY is a people or a practice, not a place. The route
+      // reads `entity_kind = 'place'` only.
+      if (association?.entityKind !== "place") continue;
+      const key = association.name;
+      if (!key) continue;
+      let row = byPlace.get(key);
+      if (!row) {
+        row = {
+          rank: 0,
+          dishes: new Set(),
+          families: new Set(),
+          isoCode: association.isoCode ?? null,
+          entityType: association.placeEntityType ?? "country",
+        };
+        byPlace.set(key, row);
+      }
+      row.dishes.add(dishSlug);
+      for (const family of families) {
+        if (family?.slug) row.families.add(family.slug);
+      }
+      const rank = EVIDENCE_RANK[association?.evidence?.status] ?? 1;
+      if (rank > row.rank) row.rank = rank;
+    }
+  }
+
+  const places = [];
+  for (const place of placeList) {
+    const row = byPlace.get(place.name);
+    // The centroid: the first mapped dish's coordinates for a dish
+    // associated with this place.
+    let lat = null;
+    let lng = null;
+    for (const dishSlug of row?.dishes ?? []) {
+      const coords = coordsByDish.get(dishSlug);
+      if (coords) {
+        lat = coords.lat;
+        lng = coords.lng;
+        break;
+      }
+    }
+    places.push({
+      id: place.slug,
+      name: place.name,
+      localName: place.localName ?? null,
+      isoCode: place.isoCode ?? null,
+      entityType: place.entityType ?? "country",
+      lat,
+      lng,
+      dishes: place.dishes ?? row?.dishes.size ?? 0,
+      relationshipTypes: place.relationshipTypes ?? 0,
+      evidence: EVIDENCE_BY_RANK[row?.rank ?? 1] ?? "unevidenced",
+      families: [...(row?.families ?? [])].sort(),
+    });
+  }
+
+  // The order the route uses: by name, code point.
+  places.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+
+  return { places, count: places.length };
+}
+
 // The derived counts, assigned HERE — after `CONNECTIONS` is initialised.
 // See the note above the declaration.
 const COUNTS = deriveCounts();
@@ -1678,6 +1811,43 @@ const server = http.createServer((req, res) => {
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/json");
     res.end("null");
+    return;
+  }
+
+  // GET /api/atlas/places — the atlas's places, in ONE payload.
+  //
+  // The live route (`apps/api/src/routes/atlas-places.ts`) answers
+  // this in one query: each place with its centroid, its evidence
+  // state and its families, through the same visibility function the
+  // rest of the API uses.
+  //
+  // The mock has the capture's `atlas` block -- the per-dish VISIBLE
+  // associations, each with its evidence state -- and the capture's
+  // `places` block -- each place's name, local name, ISO code and
+  // entity type. So the mock derives the same rows from the same
+  // capture: the places, their dish counts, their best evidence state,
+  // and their families (from the captured dishes' family dimension).
+  //
+  // The CENTROID is the one thing the capture does not carry per
+  // place, so it comes from the map's dishes: the place's dish
+  // coordinates are the place's approximate centre. That is what the
+  // live route reads too -- `geo_entities.centroid` -- and the map
+  // draws an area at it either way.
+  if (url.pathname === "/api/atlas/places" && req.method === "GET") {
+    const derived = deriveAtlasPlaces();
+    if (!derived) {
+      res.statusCode = 404;
+      res.setHeader("Content-Type", "application/json");
+      res.end(
+        JSON.stringify({
+          error: "Not found",
+          message: "No places in the mock data",
+        }),
+      );
+      return;
+    }
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify(derived));
     return;
   }
 

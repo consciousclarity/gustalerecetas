@@ -25,6 +25,49 @@ H1 "The atlas", lede ("…at the precision its source gives. An area stays an ar
 place, show associated / venues / recorded movements, family, evidence labels) and the key. Right: the map (MapLibre,
 etched-paper tint) with a place card on selection, and **every place in view listed as text** below it.
 
+### WP-V4 Step 3 — the implemented Atlas
+
+What the spec asks for, and where it is. Every row is a contract the tests or the
+guard hold, not a claim about the intent.
+
+| The spec | The implementation | Held by |
+| --- | --- | --- |
+| H1 "The atlas" | `pages/atlas.astro`, `ATLAS_TITLE` | `atlasPageModel.test.ts` |
+| Lede "…at the precision its source gives. An area stays an area." | `ATLAS_LEDE` — the spec's clause, word for word | `atlasPageModel.test.ts` |
+| A Sabi line | One `SabiNote`: "Not sure where to start? Pick a place you know." — a guide, never a fact | `atlasPageModel.test.ts` |
+| Two columns, stacked on a phone | `.atlas-page__columns` — `4fr`/`8fr` above 900 px, one column below | `atlas.css` |
+| The rail is first in the reading order | The rail is first in the **DOM**, and no rule reorders it | `atlasPageModel.test.ts` |
+| Left: find a place | `input[name=q]` — the name, the local name and the ISO code | `atlasPageModel.test.ts` |
+| Left: show associated / venues / recorded movements | Three map switches, owned by the map island — what the map draws is the map's business | `atlasPageModel.test.ts` |
+| Left: family | A `select` of only the families the places carry | `atlasPageModel.test.ts` |
+| Left: evidence labels | The site's four, from `lib/evidenceLabel.ts` — one vocabulary | `atlasPageModel.test.ts` |
+| Left: the key | Four marks, each saying what it **claims** — the teal area is a centre, not a border | `atlasPageModel.test.ts` |
+| Right: the map (MapLibre, etched-paper tint) | `AtlasMapIsland.tsx` — the paper tint, `--bg` under the canvas | `atlas.css` |
+| Teal `--association` areas | The `circle` layer in `--association`, 0.18 opacity | `atlasPageModel.test.ts` |
+| Ink square venues | The `square` layer in `--ink` | `atlasPageModel.test.ts` |
+| One origin pin, only when Documented | `originPinPlaces()` — `evidenced` and a centroid, nothing else | `atlasPageModel.test.ts` |
+| "Skip the map" link | First in the map frame, pointing at the list | `atlasPageModel.test.ts` |
+| OSM credit | Bottom-right of the frame | `atlasPageModel.test.ts` |
+| A WebGL fallback | "The map couldn't load. Every place is listed below it." | `atlasPageModel.test.ts` |
+| A place card on selection | `.atlas-card` — the server's, always present with its empty copy | `atlas.astro` |
+| **Every place in view listed as text below the map** | `AtlasPlacesList.astro` — every place, server-rendered | `atlasPageModel.test.ts` |
+| JS-off and screen readers reach every place | The list is in the HTML; the island only shows and hides rows | `atlasPageModel.test.ts` |
+| One request, not one per place | `GET /api/atlas/places` | `atlas-places.test.ts` |
+| Zero sideways scroll at 320 px | The 320 px rules; every long value wraps | the screenshot gate |
+| Touch targets ≥ 44 px | Every control is `min-height: 44px` | `atlasPageModel.test.ts` |
+| Direction 2 tokens only | No raw hex, no raw px font-size, no raw font-family | `check-design-css.mjs` |
+
+**THE LIST'S MEANING.** The site is static: nginx serves `dist/` with `try_files $uri
+$uri/index.html =404`, and a query string is not part of `$uri`. So the server cannot know
+which places the reader's map viewport holds, and the server renders **every** place of the
+page's set. "The places in view" means the places of the current set — and the map's
+fallback says so, and it is true.
+
+**THE AREAS ARE CENTRES.** `geo_entities` carries a centroid and no territory polygon, and
+the only region GeoJSON on disk is a sample. So the teal areas are the places' centres, and
+the key says "drawn at its centre… the map shows where, not the borders." Drawing borders
+the sources do not carry would overstate them.
+
 ## Thread `/history/<slug>` — the scroll story
 Header: kicker "Thread · ‹n› dishes · ‹label›", H1, the definition, a Sabi line, and the note "A thread records a
 shared idea… a resemblance never becomes an arrow." Body ≥ 1200 px: a **sticky map** (7fr) and the **steps** (5fr). As

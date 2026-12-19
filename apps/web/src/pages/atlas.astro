@@ -1,102 +1,337 @@
 ---
-import { AtlasIsland } from "../components/AtlasIsland";
+import AtlasLiveFilter from "../components/AtlasLiveFilter";
+import AtlasMapIsland from "../components/AtlasMapIsland";
+import AtlasPlaceCard from "../components/AtlasPlaceCard";
+import AtlasPlacesList from "../components/AtlasPlacesList.astro";
+/**
+ * THE ATLAS — the page of places (docs/design/PAGES.md "## Atlas
+ * /atlas").
+ *
+ * WHAT THIS PAGE IS
+ * -----------------
+ *
+ * The atlas is where the catalogue's dishes are associated with
+ * places, what each association rests on, and how the places relate.
+ *
+ * THE LAYOUT
+ * ----------
+ *
+ * Two columns, stacked on a phone:
+ *
+ *   LEFT  the filters — "find a place", the three map switches, the
+ *         family, the evidence labels — and the KEY, which says what
+ *         each mark on the map claims.
+ *
+ *   RIGHT the map, the place card, and EVERY PLACE listed as text.
+ *
+ * THE LIST IS SERVER-RENDERED
+ * ---------------------------
+ *
+ * The site's build cannot vary its HTML by a query string: nginx
+ * serves `dist/` with `try_files $uri $uri/index.html =404`, and a
+ * query string is not part of `$uri`. So the server cannot know which
+ * places the reader's map viewport holds, and the server renders
+ * EVERY place of the page's set.
+ *
+ * That is what the map's fallback promises — "Every place is listed
+ * below it" — and it is true. It is why a reader without JavaScript
+ * and a screen reader reach the same places the map draws.
+ *
+ * THE FILTERS
+ * -----------
+ *
+ * The filter bar is a plain `GET` form, so submitting it asks the
+ * server for the filtered list. The island (`AtlasLiveFilter.tsx`)
+ * ADDS the live behaviour — it shows and hides rows already in the
+ * document, and it fetches nothing.
+ *
+ * The three MAP switches live in the map island, because what the map
+ * draws is the map's business.
+ *
+ * THE DATA
+ * --------
+ *
+ * ONE request: `GET /api/atlas/places` — every place, with its
+ * centroid, its evidence state and its families. The per-place read
+ * would be one request per place.
+ */
 import Breadcrumbs from "../components/Breadcrumbs.astro";
+import SabiNote from "../components/dish/SabiNote.astro";
 import ErrorBoundary from "../components/ErrorBoundary";
 import Layout from "../layouts/Layout.astro";
-import type { MapDish } from "../lib/api";
-import { getMapDishes } from "../lib/api";
+import { getAtlasPlaces } from "../lib/api";
+import {
+  ATLAS_KEY,
+  type AtlasPlace,
+  familyVocabulary,
+  mappablePlaces,
+  placeCountText,
+} from "../lib/atlasPageModel";
+import {
+  ATLAS_CARD_EMPTY,
+  ATLAS_CARD_HEADING,
+  ATLAS_DESCRIPTION,
+  ATLAS_EMPTY,
+  ATLAS_EVIDENCE_LABEL,
+  ATLAS_FAMILY_ALL,
+  ATLAS_FAMILY_LABEL,
+  ATLAS_FILTERS_HEADING,
+  ATLAS_KEY_HEADING,
+  ATLAS_LAYERS,
+  ATLAS_LAYERS_HEADING,
+  ATLAS_LEDE,
+  ATLAS_LIST_HEADING,
+  ATLAS_MAP_EMPTY,
+  ATLAS_MAP_FALLBACK,
+  ATLAS_MAP_LOADING,
+  ATLAS_OSM_CREDIT,
+  ATLAS_SABI,
+  ATLAS_SEARCH_LABEL,
+  ATLAS_SEARCH_PLACEHOLDER,
+  ATLAS_TITLE,
+} from "../lib/atlasStrings";
 import { buildAbort } from "../lib/buildFailure";
+import { EVIDENCE_LABELS } from "../lib/evidenceLabel";
 
-// MapLibre control + popup CSS — required by <WorldMap> and not loaded
-// globally (see global.css). Imported here (not via JS) so it ships with
-// the static HTML for the /atlas route; the bundle's <link rel="stylesheet">
-// bypasses any FOUC-on-hydration window. Pinned to match the running JS
-// package (5.24.0 in apps/web/package.json). P2-7.
 import "maplibre-gl/dist/maplibre-gl.css";
-import "../styles/a2ui-explore.css";
-import "../styles/diffusion-map.css";
+import "../styles/atlas.css";
 
-// Server-render the FIRST PAINT with real dish coordinates, so the map
-// has dots from the moment it appears.
+// THE PLACES — one request for the whole page.
 //
-// The atlas's island fetches the dishes itself on hydration, because the
-// FILTER is the point of the page and a filter over a baked-in list
-// would be a filter over a stale copy. But a first paint with no dots at
-// all is a bad first paint, so the build bakes the dishes in as the
-// island's initial value.
-//
-// If the fetch fails, the page still ships: the island loads the map
-// live on hydration, so a reader never sees an empty atlas because the
-// build could not reach the API.
-let initialDishes: MapDish[] = [];
-// The counts the heading needs: how many dishes are on the map, and how
-// many the site has in all.
-let mappedCount = 0;
-let totalPublished = 0;
-let placeCount = 0;
-
+// If the fetch fails, the page does not ship: a page that claims to
+// hold places and holds none is a page that lies, baked and served
+// with HTTP 200. See lib/buildFailure.ts.
+let places: AtlasPlace[] = [];
 try {
-  const response = await getMapDishes({ limit: 2000 });
-  initialDishes = response.dishes;
-  mappedCount = response.count;
-  totalPublished = response.totalPublished ?? response.dishes.length;
-  placeCount = response.places ?? 0;
+  const response = await getAtlasPlaces();
+  places = response.places;
 } catch (err: unknown) {
-  // The map island loads the dishes itself on hydration, so the page is
-  // not BROKEN by an empty initial list -- but the baked first paint has
-  // no dots on it, and the heading claims a count of zero. That is a
-  // page that lies about what it holds, baked and served with HTTP 200.
-  //
-  // A broken API must not bake that. See lib/buildFailure.ts.
-  throw buildAbort("GET /api/dishes/map", err);
+  throw buildAbort("GET /api/atlas/places", err);
 }
+
+// THE FAMILY VOCABULARY — only the families places actually carry.
+const families = familyVocabulary(places);
+
+// THE PLACES THE MAP CAN DRAW — the ones with coordinates.
+const mappable = mappablePlaces(places);
+
+// THE EVIDENCE LABELS the reader can choose — the site's four.
+const evidenceOptions = (
+  Object.keys(EVIDENCE_LABELS) as (keyof typeof EVIDENCE_LABELS)[]
+).map((key) => ({ value: key, label: EVIDENCE_LABELS[key] }));
+
+// THE COUNT.
+const placeCount = places.length;
 ---
 
-<Layout
-  title="Atlas — Gustale"
-  description="Gustale's atlas: dishes on a map by place, with filters for family, technique and course."
->
-  <Breadcrumbs crumbs={[{ href: '/', label: 'Home' }, { href: '/atlas', label: 'Atlas' }]} />
+<Layout title={`${ATLAS_TITLE} — Gustale`} description={ATLAS_DESCRIPTION}>
+  <Breadcrumbs crumbs={[{ href: "/", label: "Home" }, { href: "/atlas", label: "Atlas" }]} />
 
   <section class="atlas-page wrap">
     <header class="atlas-page__header">
-      <h1 class="atlas-page__h1">
-        Atlas
-      </h1>
-      <p class="sub">
-        {
-          mappedCount
-            ? `${mappedCount.toLocaleString("en")} of ${totalPublished.toLocaleString("en")} dishes are placed on the map through a place association so far`
-            : "Dishes placed on the map through a place association"
-        }
-        {
-          placeCount
-            ? `, across ${placeCount} place${placeCount === 1 ? "" : "s"}`
-            : ""
-        }.
-        {" "}
-        <a href="/places">See all places as a list</a>.
-      </p>
-
-      <!--
-        THE OTHER MAP.
-
-        The atlas answers where the dishes are; the diffusion map
-        answers how they got there. It is a separate route rather than
-        a mode of this one, because the site is a STATIC build: a page
-        is one file, and a file cannot vary on a query string. Two
-        routes, two files, and this page keeps the catalogue map it has
-        always had.
-      -->
-      <nav class="atlas-modes" aria-label="Atlas maps">
-        <span class="atlas-modes__link is-current" aria-current="page">The catalogue map</span>
-        <span class="atlas-modes__sep" aria-hidden="true">·</span>
-        <a class="atlas-modes__link" href="/atlas/diffusion/">The diffusion map</a>
-      </nav>
+      <h1 class="atlas-page__h1">{ATLAS_TITLE}</h1>
+      <p class="atlas-page__lede">{ATLAS_LEDE}</p>
+      <div class="atlas-page__sabi">
+        <SabiNote text={ATLAS_SABI} size="md" />
+      </div>
     </header>
 
-    <ErrorBoundary name="Atlas">
-      <AtlasIsland initialDishes={initialDishes} client:only="react" />
-    </ErrorBoundary>
+    {/*
+      THE TWO COLUMNS.
+
+      The rail comes FIRST in the DOM, not only in the layout: the
+      reader meets the controls before the picture, and there is no
+      `order:` anywhere in the section — the DOM order is the reading
+      order.
+    */}
+    <div class="atlas-page__columns">
+      {/* ── THE LEFT COLUMN: THE FILTERS AND THE KEY ─────────────────── */}
+      <div class="atlas-rail">
+        {/*
+          THE FILTER BAR.
+
+          A plain `GET` form, so it works with JavaScript off: the
+          island adds the live behaviour to a form that already works
+          without it.
+        */}
+        <form
+          class="atlas-filters"
+          method="get"
+          action="/atlas"
+          data-atlas-form
+        >
+          <h2 class="atlas-filters__heading">{ATLAS_FILTERS_HEADING}</h2>
+
+          <div class="atlas-filters__field">
+            <label class="atlas-filters__label" for="atlas-q">
+              {ATLAS_SEARCH_LABEL}
+            </label>
+            <input
+              class="atlas-filters__input"
+              id="atlas-q"
+              name="q"
+              type="search"
+              placeholder={ATLAS_SEARCH_PLACEHOLDER}
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="atlas-filters__field">
+            <label class="atlas-filters__label" for="atlas-family">
+              {ATLAS_FAMILY_LABEL}
+            </label>
+            <select class="atlas-filters__select" id="atlas-family" name="family">
+              <option value="">{ATLAS_FAMILY_ALL}</option>
+              {
+                families.map((family) => (
+                  <option value={family.value}>
+                    {family.label} ({family.places})
+                  </option>
+                ))
+              }
+            </select>
+          </div>
+
+          <fieldset class="atlas-filters__fieldset">
+            <legend class="atlas-filters__legend">{ATLAS_EVIDENCE_LABEL}</legend>
+            {
+              evidenceOptions.map((option) => (
+                <label class="atlas-filters__check">
+                  <input
+                    type="checkbox"
+                    name="evidence"
+                    value={option.value}
+                    checked
+                  />
+                  <span>{option.label}</span>
+                </label>
+              ))
+            }
+          </fieldset>
+
+          {/*
+            THE MAP SWITCHES.
+
+            They switch MAP layers on and off, and the map island owns
+            them — what the map draws is the map's business. They sit
+            inside the filter card because they ARE controls, and a
+            reader finds every control in one place.
+
+            They are OUTSIDE the `GET` form's own fields on purpose:
+            they do not change the LIST, they change the MAP, and a
+            form that submitted them would put map state in the URL.
+          */}
+          <fieldset class="atlas-layers">
+            <legend class="atlas-layers__legend">{ATLAS_LAYERS_HEADING}</legend>
+            {
+              ATLAS_LAYERS.map((layer) => (
+                <label class="atlas-layers__check">
+                  <input
+                    type="checkbox"
+                    name="layers"
+                    value={layer.id}
+                    checked
+                    data-atlas-layer={layer.id}
+                  />
+                  <span>{layer.label}</span>
+                </label>
+              ))
+            }
+          </fieldset>
+
+          <button class="atlas-filters__submit" type="submit">Apply</button>
+        </form>
+
+        {/* ── THE KEY ─────────────────────────────────────────────────── */}
+        <section class="atlas-key" aria-labelledby="atlas-key-heading">
+          <h2 id="atlas-key-heading" class="atlas-key__heading">
+            {ATLAS_KEY_HEADING}
+          </h2>
+          <ul class="atlas-key__list">
+            {
+              ATLAS_KEY.map((entry) => (
+                <li class="atlas-key__item">
+                  <span class={`atlas-key__mark ${entry.mark}`} aria-hidden="true" />
+                  <span class="atlas-key__text">
+                    <strong class="atlas-key__label">{entry.label}</strong>
+                    <span class="atlas-key__meaning">{entry.meaning}</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+
+      {/* ── THE RIGHT COLUMN: THE MAP, THE CARD, AND THE LIST ───────── */}
+      <div class="atlas-main">
+        <ErrorBoundary name="Atlas map">
+          <AtlasMapIsland
+            places={mappable}
+            movements={[]}
+            layers={["associated", "venues", "movements"]}
+            loadingText={ATLAS_MAP_LOADING}
+            fallbackText={ATLAS_MAP_FALLBACK}
+            emptyText={ATLAS_MAP_EMPTY}
+            listId="atlas-places-heading"
+            client:visible
+          />
+        </ErrorBoundary>
+
+        {/*
+          THE PLACE CARD.
+
+          The card's FRAME and its empty copy are the server's, so a
+          reader without JavaScript still meets the card and is told
+          what it is for. The card's CONTENT is the island's, because
+          the selection is the browser's fact: the reader clicked a
+          mark on a canvas.
+        */}
+        <section class="atlas-card" aria-labelledby="atlas-card-heading">
+          <ErrorBoundary name="Atlas place card">
+            <AtlasPlaceCard
+              client:load
+              places={places}
+              heading={ATLAS_CARD_HEADING}
+              emptyText={ATLAS_CARD_EMPTY}
+            />
+          </ErrorBoundary>
+        </section>
+
+        {/*
+          THE LIST — every place, as text, server-rendered.
+
+          The count sits above it and says what it counts.
+        */}
+        <p class="atlas-places__count" data-atlas-count>
+          {placeCountText(placeCount, false)}
+        </p>
+
+        <AtlasPlacesList
+          places={places}
+          heading={ATLAS_LIST_HEADING}
+          emptyText={ATLAS_EMPTY}
+        />
+
+        {/*
+          THE LIVE FILTER.
+
+          It shows and hides the rows the server already rendered, and
+          it fetches nothing.
+        */}
+        <ErrorBoundary name="Atlas filters">
+          <AtlasLiveFilter
+            client:load
+            data={{ places, families, evidence: evidenceOptions }}
+            initial={{
+              q: "",
+              family: "",
+              evidence: "",
+              layers: ["associated", "venues", "movements"],
+            }}
+          />
+        </ErrorBoundary>
+      </div>
+    </div>
   </section>
 </Layout>
