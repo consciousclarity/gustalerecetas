@@ -186,6 +186,22 @@ const PATHS = [
     slug: "compare",
     waitFor: ".compare-verdict",
   },
+
+  /*
+   * THE LOCALISED DISH PAGES.
+   *
+   * Step 6 gave the localised dish route the SAME body as the English
+   * one, so the localised page now carries all twelve sections, the
+   * rail, the inline evidence labels and the source anchors. That is
+   * new markup in a language route, and the gate has to see it: an
+   * axe run over the English page says nothing about the Arabic one,
+   * because `dir=rtl` moves the landmarks and the reading order.
+   *
+   * The Spanish page is the LTR locale, and the Arabic one is the
+   * RTL build, so between them they cover both directions.
+   */
+  { path: "/es/dishes/empanada", slug: "dish-es" },
+  { path: "/ar/dishes/bulgur", slug: "dish-ar" },
 ];
 
 /**

@@ -29,6 +29,29 @@
  * (DISH-PAGE.md §4). DOM order is reading order: CSS may change the
  * layout at a width, but it never reorders the DOM.
  */
+/*
+ * THE DISH PAGE'S STYLESHEETS.
+ *
+ * THEY BELONG HERE, NOT ON A ROUTE.
+ *
+ * The dish page's CSS used to be imported by the ENGLISH route's
+ * frontmatter, because the English route used to draw the dish. Now
+ * that the body draws it -- and BOTH routes render the body -- the CSS
+ * has to come with the markup, or the localised page renders the
+ * dish page's markup with none of the dish page's CSS.
+ *
+ * That is not a small difference: `dish-page.css` carries the `dp-`
+ * building blocks (the first screen, the rail, the section shells),
+ * `field-guide.css` carries the anatomy explorer, the hero actions and
+ * the "find it" block, and MapLibre's CSS carries the map's controls.
+ *
+ * So they are imported HERE, next to the markup they style, which is
+ * where they were always going to end up.
+ */
+import "../styles/dish-page.css";
+import "../styles/field-guide.css";
+import "maplibre-gl/dist/maplibre-gl.css";
+
 import type { DishPageModel } from "../lib/dishPageModel";
 
 export interface Props {
@@ -52,6 +75,16 @@ const {
   slug,
 } = Astro.props;
 
+import { beatsForTheReader } from "../lib/dishPageModel";
+import { DISH_SECTION_IDS } from "../lib/dishSections";
+import {
+  DISH_HISTORY_STRINGS,
+  DISH_SECTION_KICKERS,
+  DISH_SECTION_LEDES,
+  DISH_WHERE_STRINGS,
+} from "../lib/dishStrings";
+import type { PathPageSlugs } from "../lib/filterPages";
+import { hasPracticeContent } from "../lib/practiceNotes";
 import { AnatomyComponentStack } from "./AnatomyComponentStack";
 import { DishAnatomyExplorer } from "./DishAnatomyExplorer";
 import { DishContentSections } from "./DishContentSections";
@@ -70,16 +103,6 @@ import JourneyMap from "./dish/JourneyMap";
 import SectionShell from "./dish/SectionShell";
 import { EditDishButton } from "./EditDishButton";
 import { RelatedDishes } from "./RelatedDishes";
-import { beatsForTheReader } from "../lib/dishPageModel";
-import { DISH_SECTION_IDS } from "../lib/dishSections";
-import {
-  DISH_HISTORY_STRINGS,
-  DISH_SECTION_KICKERS,
-  DISH_SECTION_LEDES,
-  DISH_WHERE_STRINGS,
-} from "../lib/dishStrings";
-import type { PathPageSlugs } from "../lib/filterPages";
-import { hasPracticeContent } from "../lib/practiceNotes";
 
 const {
   data,
@@ -806,7 +829,20 @@ const {
     </div>
   </>
 ) : (
-  <section class="wrap text-center" style="padding: var(--space-9) 0;">
+  /*
+     THE DISH DOES NOT EXIST.
+
+     The site's own not-found shell, the same one `404.astro` uses, so
+     a dish that does not exist looks like every other not-found on
+     the site.
+
+     The old markup carried a `text-center` class that NO STYLESHEET
+     DEFINES -- it came from Tailwind, and this page is not Tailwind
+     -- and a bare `.sub`, which is centred and muted on its own. So
+     the centre came from the shell and the muted grey came from
+     `.sub`, which both exist.
+  */
+  <section class="not-found">
     <h1 class="page-header">Dish not found</h1>
     <p class="sub">
       We don't have a dish with the slug{" "}

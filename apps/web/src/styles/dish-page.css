@@ -36,6 +36,31 @@
   }
 }
 
+/*
+   THE SECTION'S PADDING.
+
+   §7: "sections use `padding-block: 80px` on desktop", and the
+   token is declared in tokens.json as `--section-pad: 80px` with the
+   note "desktop section padding-block (44px on phones)".
+
+   It was USED here and never DEFINED, so the desktop rule read
+   `padding-block: var(--section-pad)` -- a custom property with no
+   value -- and the desktop sections had no padding at all. The phone
+   rule below 900 px still used `--space-7` (48px), so the page read
+   as a phone page on every screen.
+
+   So the token is defined here, with the phone value the token's own
+   note asks for: 44px on a phone, 80px on a desktop.
+*/
+:root {
+  --section-pad: 44px;
+}
+@media (min-width: 900px) {
+  :root {
+    --section-pad: 80px;
+  }
+}
+
 /* ── Section ── */
 .dp-section,
 .dp-section.dish-content__section,
@@ -612,7 +637,18 @@
   border-top: 1px solid var(--line);
 }
 .dp-header__utility .dish-compare-link {
+  /*
+     A TOUCH TARGET IS 44 PX TALL (WCAG 2.2 AA, §8's rule).
+
+     "Compare with another dish" is a control in the dish page's own
+     header row, not a sentence, so it carries a real target size.
+  */
   margin: 0;
+}
+.dish-compare-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
 }
 
 /* ============================================================
@@ -663,6 +699,25 @@
   background: var(--bg);
   border-bottom: 1px solid var(--line);
   margin-block-end: var(--space-4);
+  /*
+     THE RAIL IS A SCROLLER, AND IT IS CLIPPED.
+
+     `.dsn__list` scrolls sideways -- the rail has more sections than
+     a phone has room for. A scroller that is not clipped still grows
+     the DOCUMENT, and in RIGHT-TO-LEFT the overflow escapes to the
+     LEFT, so the Arabic page scrolled five pixels sideways at 320 px
+     while the English page did not.
+
+     `overflow-x: clip` clips the overflow WITHOUT creating a scroll
+     box of its own, so the rail's own sticky behaviour and its
+     background are untouched. `hidden` would have worked too, but it
+     makes the element a scroll container, and a sticky element that
+     is also a scroll container scrolls with its own content.
+
+     The rail's list keeps its own `overflow-x: auto`, which is the
+     scroller a reader actually swipes.
+  */
+  overflow-x: clip;
 }
 .dp-body__rail .dsn {
   position: relative;
@@ -1409,10 +1464,22 @@ a.dp-made__ingredient:hover {
    LIST, because the list is where every place is named.
 */
 .dp-map__skip {
+  /*
+     A TOUCH TARGET IS 44 PX TALL (WCAG 2.2 AA, §8's rule).
+
+     The skip link was one line of small mono caps -- 23 px tall,
+     which is a target for a mouse and not for a thumb. It is the
+     FIRST thing a keyboard reader reaches on this section and the
+     first thing a thumb reaches on the map, so it carries a real
+     target size.
+  */
   position: absolute;
   z-index: 2;
   inset-block-start: var(--space-3);
   inset-inline-start: var(--space-3);
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius);
   background: var(--bg);
@@ -1481,15 +1548,34 @@ a.dp-made__ingredient:hover {
    ask for the credit, and the site's own licence covers the rest.
 */
 .dp-map__credit {
+  /*
+     A TOUCH TARGET IS 44 PX TALL (WCAG 2.2 AA, §8's rule).
+
+     The map's credit is the OSM attribution, and it is a LINK -- the
+     licence asks for it to be clickable. It was a 14 px line in the
+     corner of the map, which is a target for a mouse and not for a
+     thumb.
+
+     It sits in the corner of the map, and the map is tall, so a 44 px
+     target there does not cover anything the reader needs.
+  */
   position: absolute;
   z-index: 2;
   inset-block-end: var(--space-2);
   inset-inline-end: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   padding: 2px var(--space-2);
   border-radius: var(--radius);
   background: var(--bg);
   font-size: var(--fs-meta);
   color: var(--sub);
+}
+.dp-map__credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
 }
 .dp-map__credit a {
   color: var(--sub);
@@ -1621,13 +1707,28 @@ a.dp-made__ingredient:hover {
   color: var(--sub);
 }
 .dp-venue__sr-only {
+  /*
+     VISUALLY HIDDEN, AND NOT A SOURCE OF SIDEWAYS SCROLL.
+
+     The old pattern was the classic one: `margin: -1px` to pull the
+     box's edges back over its own bounds, so the 1px box leaves no
+     trace. The margin is a NEGATIVE one, and in RIGHT-TO-LEFT it
+     pushed the box a pixel past the content edge -- and the Arabic
+     dish page scrolled five pixels sideways at 320 px while the
+     English page did not.
+
+     `clip-path: inset(50%)` hides the box just as completely and
+     needs no negative margin: the box is still 1px by 1px, and it is
+     clipped away inside its own bounds.
+  */
   position: absolute;
   width: 1px;
   height: 1px;
   padding: 0;
-  margin: -1px;
+  margin: 0;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
@@ -2363,7 +2464,16 @@ a.dp-made__ingredient:hover {
   margin: var(--space-3) 0 0;
 }
 .dp-journey__showmap-link {
+  /*
+     A TOUCH TARGET IS 44 PX TALL (WCAG 2.2 AA, §8's rule).
+
+     This one was 41 px -- three pixels short -- because the button's
+     height came from its padding and its line box. The min-height
+     states the target outright, so it does not depend on the padding
+     staying what it is.
+  */
   display: block;
+  min-height: 2.75rem;
   padding: var(--space-3);
   border: 1px solid var(--ink);
   border-radius: var(--radius);
@@ -2787,6 +2897,20 @@ a.dp-made__ingredient:hover {
 }
 
 .dp-connections__name {
+  /*
+     A TOUCH TARGET IS 44 PX TALL (WCAG 2.2 AA, §8's rule).
+
+     The name was a bare line of text -- 19 px -- so a thumb aiming
+     for "Jollof Rice" had 19 px to hit. The line box is padded out to
+     the target size instead, and the padding is on the BLOCK axis so
+     it does not change the measure of the name itself.
+
+     A BLOCK, not an inline-flex: an inline-flex box does not wrap, so
+     a long name ran wider than its column and, right-to-left, grew
+     the document.
+  */
+  display: block;
+  min-height: 2.75rem;
   font-family: var(--body);
   font-size: var(--fs-body);
   font-weight: 600;
@@ -3348,6 +3472,28 @@ a.dp-made__ingredient:hover {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  /*
+     THE CARD'S CHILDREN MAY SHRINK.
+
+     A flex item's `min-width` is `auto` by default, which means it
+     refuses to shrink below its content's MIN-CONTENT width -- the
+     width of its longest unbreakable word. So "Hainanese Chicken
+     Rice" in a 57px card wanted 94px, and the card wanted 120px.
+
+     The grid gave the card an 83px track, the card overflowed it, and
+     in RIGHT-TO-LEFT the overflow escaped to the LEFT and grew the
+     document: the Arabic page scrolled five pixels sideways at 320 px
+     while the English page did not.
+
+     `min-width: 0` lets the children shrink to the track, and
+     `overflow-wrap: anywhere` lets a long word break rather than
+     overflow.
+  */
+  min-width: 0;
+}
+.dp-explore__card > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .dp-explore__thumb {
@@ -3369,6 +3515,25 @@ a.dp-made__ingredient:hover {
 }
 
 .dp-explore__name {
+  /*
+     A TOUCH TARGET IS 44 PX TALL (WCAG 2.2 AA, §8's rule).
+
+     Same rule as the Connections name: the card's title is a target,
+     not a caption, so it carries a real target size.
+
+     It is a BLOCK, not an inline-flex. An inline-flex box is a single
+     line -- it does not wrap -- so a long dish name ("Hainanese
+     Chicken Rice") in a 57px card ran 94px wide. In RIGHT-TO-LEFT
+     that overflow escapes to the LEFT and grew the document, so the
+     Arabic page scrolled sideways at 320 px while the English page
+     did not.
+
+     A block wraps, and `min-height` still states the target: the
+     padding is on the block axis, so the card's rhythm does not
+     change.
+  */
+  display: block;
+  min-height: 2.75rem;
   font-family: var(--body);
   font-size: var(--fs-body);
   font-weight: 600;
@@ -3436,6 +3601,17 @@ a.dp-made__ingredient:hover {
 }
 
 .dp-edit-line__suggest {
+  /*
+     A TOUCH TARGET IS 44 PX TALL (WCAG 2.2 AA, §8's rule).
+
+     The suggestion link sits at the end of the edit line, so it is
+     the last thing a thumb reaches for on the page -- and it was one
+     line of small mono caps, 19 px tall. The padding is on the block
+     axis, so the line's own rhythm does not change.
+  */
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: var(--accent-dark);
   /*
       UNDERLINED, ALWAYS.
@@ -3527,6 +3703,16 @@ a.dp-made__ingredient:hover {
    document by.
 */
 .dp-sources__title {
+  /*
+     A TOUCH TARGET IS 44 PX TALL (WCAG 2.2 AA, §8's rule).
+
+     The source's title is the link a reader taps to read the source,
+     so it is a target and not a caption. It was one line of text --
+     19 px -- which is a target for a mouse and not for a thumb.
+  */
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   font-family: var(--body);
   font-size: var(--fs-body);
   font-weight: 600;

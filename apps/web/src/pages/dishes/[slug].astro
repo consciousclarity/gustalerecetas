@@ -1,9 +1,9 @@
 ---
-import DishPageBody from "../../components/DishPageBody.astro";
 import type {
   JourneyBeat,
   JourneyMovement,
 } from "../../components/DishJourney";
+import DishPageBody from "../../components/DishPageBody.astro";
 import RecipeHub from "../../components/RecipeHub.astro";
 import Layout from "../../layouts/Layout.astro";
 import type { DishJourneyLineage, DishJourneyResponse } from "../../lib/api";
@@ -17,9 +17,9 @@ import {
   type RelatedDish,
 } from "../../lib/api";
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
-import { buildDishPageModel, beatsForTheReader } from "../../lib/dishPageModel";
 import type { DishDepthResponse } from "../../lib/dishDepth";
 import { ownLanguageName } from "../../lib/dishFacts";
+import { beatsForTheReader, buildDishPageModel } from "../../lib/dishPageModel";
 import { buildSectionLinks, DISH_SECTION_IDS } from "../../lib/dishSections";
 import {
   buildSourceList,
@@ -58,31 +58,15 @@ import type { DishDetailResponse } from "../../types/dish";
 // MapLibre control + popup CSS — required by the dish map and the journey path map.
 // Not loaded globally (see global.css); this per-route import is paired
 // with the matching one in pages/map.astro for <WorldMap>. P2-7.
-/* THE FIELD GUIDE STYLES.
- *
- * The anatomy explorer, the hero actions and the "find it" block.
- * They are imported HERE rather than in global.css because they belong
- * to the dish page, and the site already pays the same care about what
- * a route loads and what it does not -- see the MapLibre import below.
- */
-import "../../styles/field-guide.css";
-
-import "maplibre-gl/dist/maplibre-gl.css";
 /*
-  THE DESIGN LANE'S STYLESHEET (WP-V3 Step 1).
+ * THE DISH PAGE'S STYLESHEETS ARE NOT IMPORTED HERE.
 
-  It carries the `dp-` building blocks -- the first screen, the rail
-  and the section shells (docs/design/COMPONENTS.md). It is imported
-  HERE, on the page, rather than inside a component, because the page
-  is what draws the dish: a React island that imported its own
-  stylesheet would load it again for every island, and a page-level
-  import loads it once for the whole page.
-
-  The dish page is the only page that uses these classes today, so
-  the stylesheet costs a dish reader nothing else.
-*/
-import "../../styles/dish-page.css";
-
+ * They are imported by `components/DishPageBody.astro`, which is the
+ * component that draws the dish -- and which BOTH routes render. When
+ * they lived here, the localised route rendered the dish page's markup
+ * with none of the dish page's CSS, because this route is not the only
+ * one that draws a dish any more.
+ */
 // ONE ROUTE, TWO VARIANTS — item 5.
 //
 // ONE SITE
