@@ -1,39 +1,15 @@
-## Recommendation
+## Findings
 
-Use **static path pagination for the unfiltered catalogue**—for example, `/dishes/page/2/`—and keep the existing rule that only sufficiently large filter lists get prerendered paths. Keep `browse.ts` as the client-side URL-state model for interactive filters, but don’t claim arbitrary query combinations work without JavaScript.
+1. **High — MapLibre rejects the feature state filters, so the active mark styling cannot work as written.** In [ThreadMapIsland.tsx](/home/alex/projects/wt-v4-step4/apps/web/src/components/ThreadMapIsland.tsx:289), both circle layers and both symbol layers use `["feature-state", "active"]` in `filter`. The installed package is `maplibre-gl@6.22.0`; its bundled style-spec says `feature-state` is **not supported in filter expressions**. The active/inactive split therefore cannot reliably render, and layer creation may fail. Use `feature-state` in supported paint properties instead, or update a data property and filter on that. The two number layers’ ink/paper colors otherwise match their intended disc colors.
 
-The key constraint is real: with this static build and static file server, `/dishes?page=2` cannot serve different HTML from `/dishes`. If the URL must literally stay `?page=n` *and* show the matching slice with JavaScript off, the site needs a request-time layer that reads the query and serves or renders the corresponding HTML. **There is no such SSR infrastructure to reuse.** The Astro config has no adapter or server output, and the web container serves `dist/` with nginx.
+2. **Medium — The mock and API can order the same thread differently.** The API numbers steps in sorted `dish_lineages` edge order ([lineages.ts](/home/alex/projects/wt-v4-step4/apps/api/src/routes/lineages.ts:404), [lineages.ts](/home/alex/projects/wt-v4-step4/apps/api/src/routes/lineages.ts:523)). The mock flattens the role groups in group order ([mock-api.mjs](/home/alex/projects/wt-v4-step4/apps/web/scripts/mock-api.mjs:345)); those groups are built by filtering edges into fixed role buckets ([lineages.ts](/home/alex/projects/wt-v4-step4/apps/api/src/routes/lineages.ts:483)). When roles’ sort orders interleave, the mock assigns different step numbers and adjacency from the API. Preserve the original edge order when deriving mock steps.
 
-The options shake out this way:
+3. **Low — The UUID SQL interpolation is not a practical injection vulnerability here, but should be parameterized.** The route quotes IDs into `sql.raw` at [lineages.ts](/home/alex/projects/wt-v4-step4/apps/api/src/routes/lineages.ts:631). These values come from database UUID columns, so they cannot carry attacker-controlled SQL text under the schema’s UUID type. Still, build a parameterized UUID array or `sql.join` expression instead of stringifying IDs into SQL.
 
-- **A — Static pagination paths:** Works without JavaScript and gives each page distinct crawlable HTML. It changes the URL form; with arbitrary filters and sorts, generating every combination is impractical.
-- **B — Client island only:** Preserves query URLs, but cannot satisfy the no-JavaScript requirement.
-- **C — SSR/hybrid:** Could satisfy both literal query URLs and no-JavaScript rendering, but requires adding and deploying a runtime adapter or request-time routing layer. Nothing in the current setup provides one.
-- **D — Full cross-product:** Avoid. It grows with each filter value, sort, and page, and free-text search makes the set unbounded.
-- **E — All dishes in the HTML:** Makes every dish discoverable without JavaScript, but `?page=2` still serves the same full list as page 1. It does not make page 2 the correct paginated view.
+## Checks that passed
 
-So if literal `?page=n` and exact no-JS pagination are both hard requirements, **choose C as a deliberate infrastructure change**. Otherwise, choose static path pagination and update the design contract. That change to approved design should go through the design lane.
+- `["!", ["feature-state", "active"]]` expresses “active is not true” for a supported expression context; the problem is using it in a layer filter. `promoteId: "stepId"` on the GeoJSON source is compatible with `setFeatureState` by ID.
+- The API’s `has_source` predicate matches the atlas route’s source predicate: both check for a cited dish statement or a journey beat with `source_id`. It is applied only after restricting relations to pairs whose two dishes belong to this thread. The prompt’s API honesty description is accurate on that point.
+- A dish cannot appear in two role groups for the same lineage: the `dish_lineages` natural key is unique on `(dish_id, lineage_id)` ([schema](/home/alex/projects/wt-v4-step4/packages/db/src/schema/index.ts:1846)). Unknown roles can be omitted from the grouped response while still appearing in API `steps`, but the current role type enumerates the accepted roles.
 
-## Existing URL state and SEO
-
-[`browse.ts`](/home/alex/projects/wt-v4-step2/apps/web/src/lib/browse.ts) already defines `BrowseQueryState`, parses and serializes filters plus a 1-based `page`, and has helpers for offsets, accumulated “Load more” pages, and browser history restoration. Reuse it for **client-side** behavior; it does not make a static Astro route request-aware.
-
-There is a canonical concern: [`Layout.astro`](/home/alex/projects/wt-v4-step2/apps/web/src/layouts/Layout.astro) builds the default canonical from the pathname and omits the query string. Thus `/dishes?page=2` currently canonicalizes to `/dishes`. That is appropriate if the query URL is merely another view of the same full catalogue; it would be wrong for separately indexed page-2 content. Path pagination gives each page a distinct canonical path. If SSR is added, decide explicitly whether pages after page 1 have self-referential canonicals.
-
-## Project conventions
-
-The design says:
-
-> “`standard` card grid (4 / 3 / `row` cards < 900 px). ‘Load more’ plus crawlable `?page=n`.”
-
-[`filterPages.ts`](/home/alex/projects/wt-v4-step2/apps/web/src/lib/filterPages.ts) explains the established static convention:
-
-> “A path page carries the filtered list in its HTML, so it works with JavaScript disabled.”
-
-And for filters too small to receive a static page:
-
-> “Origins below the threshold stay reachable through the client-side filter (`/dishes?region=X`)”
-
-That convention explicitly accepts that small query-filtered lists are client-side only; it does not solve no-JS filtering. [`DESIGN.md` §7](/home/alex/projects/wt-v4-step2/docs/design/DESIGN.md) is the V4 work plan, not a pagination rule. [`docs/RULES.md` Rule 12](/home/alex/projects/wt-v4-step2/docs/RULES.md) governs relative internal links and absolute crawler metadata; it does not prescribe pagination.
-
-One repository detail reinforces the constraint: the current [`dishes/index.astro`](/home/alex/projects/wt-v4-step2/apps/web/src/pages/dishes/index.astro) says `Astro.url` in a static build reflects the request URL. That assumption conflicts with the observed build behavior in the task and should not be relied on. The concrete route decision is therefore: static paths for no-JS pagination, or a new request-time serving layer for literal query pagination.
+The initial-state handoff looks sound: the observer sets the first step immediately and dispatches an event; the map also reads the active DOM class and retries after 250 ms. I found no independent initial-state defect.

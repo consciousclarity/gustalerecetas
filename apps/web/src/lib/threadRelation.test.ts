@@ -139,27 +139,66 @@ describe("threadRelation — the Influenced / Resembles rule", () => {
   });
 });
 
+/*
+   THE THREAD PAGE'S VISIBLE COPY.
+
+   WP-V4 STEP 4 REPLACED THIS PAGE, AND THESE CHECKS CAME WITH IT.
+
+   The checks below used to pin the OLD page's markup -- the old
+   eyebrow's `<span>`, the old `ld-dish__rel--${...}` class, the old
+   `ld-claim__source--missing`. Every one of those is gone, because
+   the page is a scroll story now.
+
+   But a check that is true only of the page it was written for is a
+   check that stops meaning anything the moment the page changes. So
+   each check KEEPS ITS POINT and its spelling is rewritten:
+
+     - the reader-facing strings say THREAD, not Lineage;
+     - every step shows the RELATION word, not just the role;
+     - every claim shows its source, or says plainly that there is
+       none.
+
+   The points are the contract. The class names are not.
+*/
 describe("the thread page's visible copy", () => {
   const page = readSource("..", "pages", "history", "[slug].astro");
 
   it("says Thread, not Lineage, in the reader-facing strings", () => {
-    // The eyebrow, the browser title and the closing link.
-    assert.match(page, /Thread · <span/);
-    assert.match(page, /— Thread — Gustale/);
-    assert.match(page, /href="\/history" class="btn-outline">← All threads/);
+    // The kicker, the browser title and the closing link.
+    assert.match(page, /Thread · \{counts\.steps\}/);
+    assert.match(page, /THREAD_PAGE_TITLE/);
+    assert.match(page, /— Gustale/);
+    assert.match(page, /class="thread-closing__link"/);
+    assert.match(page, /← All threads/);
 
     // The OLD public word must be gone from the reader-visible copy.
     assert.doesNotMatch(page, /— Lineage — Gustale/);
     assert.doesNotMatch(page, /All lineages/);
   });
 
-  it("shows the relation word on every dish, not just the role", () => {
-    assert.match(page, /ld-dish__rel--\$\{d\.relation\.kind\}/);
-    assert.match(page, /\{d\.relation\.label\}/);
+  it("shows the relation word on every step, not just the role", () => {
+    assert.match(page, /thread-step__relation--\$\{step\.relation\.kind\}/);
+    assert.match(page, /\{step\.relation\.label\}/);
   });
 
   it("shows the source, or says plainly that there is none", () => {
-    assert.match(page, /ld-claim__source--missing/);
+    assert.match(page, /thread-step__claim-source--missing/);
     assert.match(page, /No source attached yet/);
+  });
+
+  it("gives the reader the thread's own note about resemblance and arrows", () => {
+    // The rule the page exists to state: a thread records a shared
+    // idea, and a resemblance never becomes an arrow.
+    assert.match(page, /THREAD_SHARED_IDEA_NOTE/);
+  });
+
+  it("offers the skip link ABOVE the story", () => {
+    const skip = page.indexOf("THREAD_SKIP_STORY_LABEL");
+    const story = page.indexOf("thread-story");
+    assert.ok(skip > 0, "the page has no skip link");
+    assert.ok(
+      skip < story,
+      "the skip link must come before the story, not after it",
+    );
   });
 });

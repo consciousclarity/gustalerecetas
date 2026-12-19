@@ -313,7 +313,175 @@ function withRelation(detail) {
     // WP-C4: the claims. A capture that predates them has none, and
     // the page renders its empty state rather than inventing them.
     claims: Array.isArray(detail.claims) ? detail.claims : [],
+    // WP-V4 STEP 4: THE STORY.
+    //
+    // The steps and the connections between them, derived the way
+    // the API derives them, so a build against the mock and a build
+    // against the API render the SAME PAGE.
+    ...deriveThreadStory(groups, detail),
   };
+}
+
+// ─── THE THREAD'S STORY: THE STEPS, AND THE LINES BETWEEN THEM ──────────
+//
+// THE STEPS ARE THE THREAD'S DISHES, IN THE EDGES' ORDER.
+//
+// The API orders the edges by `sortOrder` DESC, then by name. The
+// capture's groups are already in that order (the capture was taken
+// from the API), so flattening the groups preserves it -- and the
+// order is the EDITORIAL order, which is what the story walks.
+//
+// The step's POINT comes from the capture's dish map, the same source
+// the API reads `dishes.origin_location` from. A dish that is not in
+// the map has no coordinate, and its step says so.
+//
+// THE LINES COME FROM THE CAPTURE'S CONNECTIONS.
+//
+// The capture's connections are dish-to-dish relations with both
+// endpoints' coordinates, and each one says whether it rests on a
+// source. A relation between two dishes of THIS thread that rests on
+// a source is a recorded movement, and it is the ONLY thing that gets
+// a line -- exactly as the API decides it.
+function deriveThreadStory(groups, detail) {
+  const dishes = [];
+  for (const group of Array.isArray(groups) ? groups : []) {
+    for (const dish of Array.isArray(group.dishes) ? group.dishes : []) {
+      dishes.push(dish);
+    }
+  }
+
+  // THE ORDER IS THE EDGES' ORDER, NOT THE GROUPS' ORDER.
+  //
+  // The API's steps are the `dish_lineages` EDGES, ordered by
+  // `sortOrder DESC, canonicalName` -- across every role. The
+  // capture's GROUPS are those same edges bucketed BY ROLE, so
+  // flattening the groups in group order gives a DIFFERENT order
+  // whenever the roles' sort orders interleave.
+  //
+  // It does, for the shipped capture: "Curry and Spiced Stew" has
+  // Tom Yum (sortOrder 1) in the cousins group and Laksa (2) and
+  // Kimchi Jjigae (4) in the groups after it -- so the group order
+  // puts Tom Yum before Laksa and Kimchi, and the edge order puts
+  // it last.
+  //
+  // The two orders mean two different stories: different step
+  // numbers, and a different set of NEIGHBOURING pairs -- which is
+  // exactly which pairs the page says have no recorded movement. So
+  // the mock sorts the way the API sorts.
+  dishes.sort((a, b) => {
+    const aSort = typeof a.sortOrder === "number" ? a.sortOrder : 0;
+    const bSort = typeof b.sortOrder === "number" ? b.sortOrder : 0;
+    if (bSort !== aSort) return bSort - aSort;
+    // The API's tie-break is the canonical name, and the collation
+    // is pinned to "C" -- so the comparison is by CODE POINT, never
+    // by `localeCompare` (which consults the locale's rules).
+    const aName = String(a.canonicalName ?? "");
+    const bName = String(b.canonicalName ?? "");
+    if (aName < bName) return -1;
+    if (aName > bName) return 1;
+    return 0;
+  });
+
+  // THE DISH'S POINT, from the capture's map.
+  const points = new Map();
+  for (const item of Array.isArray(DATA.map) ? DATA.map : []) {
+    if (!item || typeof item.slug !== "string") continue;
+    points.set(item.slug, {
+      lat: item.lat ?? null,
+      lng: item.lng ?? null,
+      placeName: item.region?.name ?? null,
+    });
+  }
+
+  const steps = dishes.map((dish, index) => {
+    const point = points.get(dish.slug) ?? null;
+    const lat = point?.lat ?? null;
+    const lng = point?.lng ?? null;
+    return {
+      number: index + 1,
+      id: dish.id,
+      slug: dish.slug,
+      canonicalName: dish.canonicalName,
+      shortDescription: dish.shortDescription ?? null,
+      originName: dish.originName ?? point?.placeName ?? null,
+      lat,
+      lng,
+      locationStatus:
+        lat !== null && lng !== null
+          ? "located"
+          : (dish.originName ?? point?.placeName)
+            ? "named_only"
+            : "unknown",
+      role: dish.role,
+      explanation: dish.explanation ?? null,
+      changedElements: Array.isArray(dish.changedElements)
+        ? dish.changedElements
+        : [],
+      confidenceLevel: dish.confidenceLevel,
+      relation:
+        dish.relation ?? deriveRelation(dish.role, dish.confidenceLevel),
+    };
+  });
+
+  // THE LINES: every sourced relation between two dishes of THIS
+  // thread, and the NEIGHBOURING pairs always.
+  //
+  // The neighbours get an entry whatever happens, so the page can say
+  // for each step the reader walks past whether anything is recorded
+  // between it and the next one.
+  const connections = [];
+  const seenPairs = new Set();
+  const list = Array.isArray(DATA.connections?.connections)
+    ? DATA.connections.connections
+    : [];
+  for (const relation of list) {
+    if (!relation || relation.hasSource !== true) continue;
+    const from = steps.find((st) => st.slug === relation.from?.slug);
+    const to = steps.find((st) => st.slug === relation.to?.slug);
+    if (!from || !to) continue;
+    const pairKey = [from.number, to.number].sort((a, b) => a - b).join("-");
+    if (seenPairs.has(pairKey)) continue;
+    seenPairs.add(pairKey);
+    const forward = from.number < to.number;
+    connections.push({
+      fromNumber: from.number,
+      toNumber: to.number,
+      status: "recorded",
+      adjacent: Math.abs(from.number - to.number) === 1,
+      movement: {
+        id: relation.id,
+        relationship: relation.relationship,
+        relationshipName: relation.relationshipName,
+        reason: relation.reason ?? null,
+        strength: relation.strength,
+        directed: relation.directionKnown === true,
+        direction: forward ? "forward" : "backward",
+      },
+    });
+  }
+  for (let index = 0; index < steps.length - 1; index += 1) {
+    const step = steps[index];
+    const next = steps[index + 1];
+    const already = connections.find(
+      (c) =>
+        (c.fromNumber === step.number && c.toNumber === next.number) ||
+        (c.fromNumber === next.number && c.toNumber === step.number),
+    );
+    if (already) {
+      already.adjacent = true;
+      continue;
+    }
+    connections.push({
+      fromNumber: step.number,
+      toNumber: next.number,
+      status: "no_recorded_movement",
+      adjacent: true,
+      movement: null,
+    });
+  }
+  connections.sort((a, b) => a.fromNumber - b.fromNumber);
+
+  return { steps, connections };
 }
 
 // PR 4 — the EDITORIAL CONTENT TYPE, for the mock.

@@ -148,10 +148,96 @@ export interface LineageDishGroup {
   dishes: LineageDishInGroup[];
 }
 
+/**
+ * WHERE A STEP'S POINT IS, OR WHY IT IS NOT THERE.
+ *
+ * `located` -- the dish carries a coordinate, so the step is a point
+ * on the map.
+ * `named_only` -- the record NAMES a place but carries no coordinate
+ * for it. The step is a place in words and not a point on the map.
+ * `unknown` -- the record carries neither.
+ *
+ * The distinction matters because a place NAME is not proof of a
+ * point, and a page that draws a mark it had to guess at would be
+ * overstating the record.
+ */
+export type ThreadLocationStatus = "located" | "named_only" | "unknown";
+
+/**
+ * ONE STEP OF THE STORY: A PLACE IN THE THREAD.
+ *
+ * The steps are the thread's DISHES -- one per dish, in the
+ * editorial order -- and NOT the claims. A claim is a dated, sourced
+ * chapter, and a dish can have six of them or none at all. The story
+ * walks the PLACES.
+ */
+export interface ThreadStep {
+  /** 1-based, and the number the reader sees on the map. */
+  number: number;
+  id: string;
+  slug: string;
+  canonicalName: string;
+  shortDescription: string | null;
+  /** The place's NAME. Not proof that a point exists. */
+  originName: string | null;
+  lat: number | null;
+  lng: number | null;
+  locationStatus: ThreadLocationStatus;
+  role: LineageRole;
+  explanation: string | null;
+  changedElements: string[];
+  confidenceLevel: LineageConfidence;
+  relation: ThreadRelation;
+}
+
+/**
+ * THE LINE BETWEEN TWO NEIGHBOURING STEPS.
+ *
+ * `recorded` -- a sourced relation runs between these two dishes, so
+ * the map draws a line and the text says what it is.
+ *
+ * `no_recorded_movement` -- WE HAVE NO RECORDED MOVEMENT between
+ * them. That is not a claim that nothing happened: it is the honest
+ * statement that the record does not carry one, and the page says
+ * exactly that.
+ */
+export type ThreadConnectionStatus = "recorded" | "no_recorded_movement";
+
+export interface ThreadMovement {
+  id: string;
+  relationship: string;
+  relationshipName: string;
+  reason: string | null;
+  strength: number;
+  /** True when the line may carry an arrow. */
+  directed: boolean;
+  /** Which way the arrow points: "forward" or "backward". */
+  direction: "forward" | "backward";
+}
+
+export interface ThreadConnection {
+  fromNumber: number;
+  toNumber: number;
+  status: ThreadConnectionStatus;
+  /**
+   * True when the two steps are NEIGHBOURS in the story's order.
+   *
+   * The neighbours always have an entry, whatever the record says, so
+   * the page can say for each step the reader walks past whether
+   * anything is recorded between it and the next one.
+   */
+  adjacent: boolean;
+  movement: ThreadMovement | null;
+}
+
 export interface LineageDetailResponse {
   lineage: LineageSummary;
   longDescription: string | null;
   groupedDishes: LineageDishGroup[];
   /** WP-C4: the claims that make Journey 4 walkable. */
   claims: ThreadClaim[];
+  /** WP-V4 Step 4: the path the reader walks -- one place per dish. */
+  steps: ThreadStep[];
+  /** WP-V4 Step 4: whether a recorded movement links each neighbouring pair. */
+  connections: ThreadConnection[];
 }

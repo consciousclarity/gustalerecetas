@@ -1,5 +1,47 @@
 ---
+/**
+ * THE THREAD — the scroll story (docs/design/PAGES.md "## Thread
+ * /history/<slug> — the scroll story").
+ *
+ * WHAT THIS PAGE IS
+ * -----------------
+ *
+ * A thread is a shared idea that several dishes carry. This page
+ * walks the thread's PLACES, one step each, and says for every
+ * neighbouring pair whether a RECORDED MOVEMENT links them.
+ *
+ * THE LAYOUT
+ * ----------
+ *
+ * At 1200px and above: a STICKY MAP (7fr) beside the STEPS (5fr).
+ * The map holds its place while the reader walks the steps, and the
+ * step the reader is at is the one whose mark has grown.
+ *
+ * Below 1200px: the steps are STACKED, each with a static locator,
+ * and there is no scroll-driven map at all -- a sticky map beside a
+ * stacked list would take the whole screen for a picture.
+ *
+ * THE READING ORDER
+ * -----------------
+ *
+ * The DOM order is the reading order, and it never changes: the
+ * header, the skip link, the map, the steps, the list, the small
+ * multiples. The observer marks a step active; it never moves a node.
+ *
+ * EVERYTHING IS SERVER-RENDERED
+ * -----------------------------
+ *
+ * Every step, every dish and every place is in the HTML. The map is
+ * an island that ADDS a picture to a page that already works; the
+ * small multiples are static SVG; and the reader without JavaScript
+ * gets the whole thread, in order, with its evidence.
+ */
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import SabiNote from "../../components/dish/SabiNote.astro";
+import ThreadGlance from "../../components/ThreadGlance.astro";
+import ThreadLocator from "../../components/ThreadLocator.astro";
+import ThreadMapIsland from "../../components/ThreadMapIsland";
+import ThreadStoryObserver from "../../components/ThreadStoryObserver";
 import Layout from "../../layouts/Layout.astro";
 import { getLineage } from "../../lib/api";
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
@@ -8,7 +50,47 @@ import {
   EVIDENCE_LABELS,
   evidenceLabel,
 } from "../../lib/evidenceLabel";
+import {
+  threadConnectionAfter,
+  threadConnectionBefore,
+  threadCounts,
+  threadLines,
+  threadMarks,
+  threadPlace,
+  threadStepLabel,
+} from "../../lib/threadStoryModel";
+import {
+  THREAD_AT_A_GLANCE_HEADING,
+  THREAD_AT_A_GLANCE_LEDE,
+  THREAD_EMPTY,
+  THREAD_KEY_HEADING,
+  THREAD_KEY_RECORDED,
+  THREAD_KEY_STEP,
+  THREAD_KEY_UNRECORDED,
+  THREAD_LIST_HEADING,
+  THREAD_MOVEMENTS_HEADING,
+  THREAD_NO_POINT,
+  THREAD_PAGE_TITLE,
+  THREAD_SABI_NO_PLACE,
+  THREAD_SABI_NO_POINT,
+  THREAD_SABI_STORY,
+  THREAD_SHARED_IDEA_NOTE,
+  THREAD_SKIP_STORY_LABEL,
+  threadGlanceCaption,
+  threadMovementLine,
+  threadSabiNoMovement,
+  threadSabiRecordedMovement,
+} from "../../lib/threadStrings";
 import type { LineageDetailResponse, LineageRole } from "../../types/lineage";
+
+/*
+   THE PAGE'S STYLESHEET.
+
+   It is imported BY THE PAGE that draws it, so the styles travel with
+   the markup: a page whose CSS lives in another page's frontmatter
+   renders with its clothes off.
+*/
+import "../../styles/thread.css";
 
 export async function getStaticPaths() {
   // SSG: pre-render one page per thread at build time. The mock-api
@@ -98,16 +180,6 @@ const FORCE_LABELS: Record<string, string> = {
   war_and_displacement: "War & displacement",
 };
 
-// The thread's confidence.
-//
-// IT USED TO HAVE ITS OWN SIX WORDS — "Likely related", "Probable",
-// "Possible influence", "Uncertain", "Parallel evolution" — a fifth
-// vocabulary on the site, and the only one whose words described the
-// RELATIONSHIP rather than the evidence.
-//
-// Now it goes through the shared `evidenceLabel`, so a thread and a
-// claim and an association all use the site's four labels.
-
 function labelFor(map: Record<string, string>, key: string): string {
   return (
     map[key] ??
@@ -118,321 +190,576 @@ function labelFor(map: Record<string, string>, key: string): string {
   );
 }
 
-function confidenceLabel(level: string): string {
-  return EVIDENCE_LABELS[evidenceLabel({ confidenceLevel: level })];
-}
+// The thread's confidence.
+//
+// IT USED TO HAVE ITS OWN SIX WORDS — "Likely related", "Probable",
+// "Possible influence", "Uncertain", "Parallel evolution" — a fifth
+// vocabulary on the site, and the only one whose words described the
+// RELATIONSHIP rather than the evidence.
+//
+// Now it goes through the shared `evidenceLabel`, so a thread and a
+// claim and an association all use the site's four labels.
 
-// Total mapped dish count (distinct dishes)
-const totalMapped = data.groupedDishes.reduce(
-  (sum, g) => sum + new Set(g.dishes.map((d) => d.id)).size,
-  0,
+// ─── THE STORY ───────────────────────────────────────────────────────────
+//
+// THE STEPS ARE THE SERVER'S. The marks are the steps that carry a
+// point, and the lines are the RECORDED MOVEMENTS between them.
+const steps = data.steps ?? [];
+const connections = data.connections ?? [];
+const marks = threadMarks(steps);
+const lines = threadLines(connections, steps);
+const counts = threadCounts(steps);
+
+// THE THREAD'S CONFIDENCE, through the site's evidence vocabulary.
+const threadEvidenceLabel =
+  EVIDENCE_LABELS[evidenceLabel({ confidenceLevel: lin.confidenceLevel })];
+
+/**
+ * THE RECORDED MOVEMENTS.
+ *
+ * EVERY line the map draws, named in words.
+ *
+ * A line on the map is a recorded movement, and the reader must be
+ * able to read what it means -- whether they can see the map, whether
+ * their JavaScript is off, and whether they are reading the list
+ * instead of the story. So the page says it here, and the map draws
+ * it from the SAME connections.
+ */
+const recordedMovements = connections.filter(
+  (connection) => connection.status === "recorded" && connection.movement,
 );
+
+/**
+ * THE STEP'S OWN CLAIMS.
+ *
+ * A claim is a dated, sourced chapter about a dish, and it belongs
+ * to the PLACE it happened in. Several claims can share a place, and
+ * a dish can have none -- so the step shows the claims it has and
+ * says so when it has none.
+ */
+function claimsForStep(stepNumber: number) {
+  const step = steps[stepNumber - 1];
+  if (!step) return [];
+  return (data?.claims ?? []).filter((claim) => claim.dish.slug === step.slug);
+}
 ---
 
 <Layout
-  title={`${lin.name} — Thread — Gustale`}
+  title={`${lin.name} — ${THREAD_PAGE_TITLE} — Gustale`}
   description={lin.shortDescription}
-  noindex={totalMapped === 0}
+  noindex={counts.steps === 0}
 >
   <Breadcrumbs
     crumbs={[
-      { href: '/', label: 'Home' },
-      { href: '/history', label: 'History & connections' },
+      { href: "/", label: "Home" },
+      { href: "/history", label: "History & connections" },
       { label: lin.name },
     ]}
   />
 
-  {/* ─── Hero ─────────────────────────────────────────────────────── */}
-  <section class="ld-hero wrap">
-    <p class="eyebrow">
-      Thread · <span class="mono-sub">{lin.slug}</span> · {totalMapped} mapped
+  {/* ─── The header ─────────────────────────────────────────────── */}
+  <section class="thread-head wrap">
+    <p class="thread-head__kicker">
+      Thread · {counts.steps} {counts.steps === 1 ? "dish" : "dishes"} ·{" "}
+      {threadEvidenceLabel}
     </p>
-    <h1>{lin.name}</h1>
-    <p class="sub">{lin.shortDescription}</p>
+    <h1 class="thread-head__title">{lin.name}</h1>
+    {/*
+      THE DEFINITION.
 
-    {lin.culturalPracticeNote && (
-      <blockquote class="ld-quote">
-        <span class="ld-quote__mark">“</span>
-        {lin.culturalPracticeNote}
-      </blockquote>
-    )}
+      The thread's own short description -- what this shared idea IS,
+      in the record's own words.
+    */}
+    <p class="thread-head__definition">{lin.shortDescription}</p>
 
-    <div class="ld-meta">
-      <span class={`ld-conf ld-conf--${lin.confidenceLevel}`}>
-        Confidence: {confidenceLabel(lin.confidenceLevel)}
-      </span>
-      {lin.primaryTechnique && (
-        <span class="ld-meta__chip">Primary technique: {lin.primaryTechnique}</span>
-      )}
-    </div>
+    {/*
+      THE NOTE.
+
+      THE RULE THE PAGE EXISTS TO STATE. It is the page's own voice,
+      not Sabi's: it is a statement about what the page shows, and
+      Sabi never states facts.
+    */}
+    <p class="thread-head__note">{THREAD_SHARED_IDEA_NOTE}</p>
+
+    <SabiNote text={THREAD_SABI_STORY} size="md" />
   </section>
 
-  {/* ─── Concept + Origin ─────────────────────────────────────────── */}
-  <section class="ld-columns wrap">
-    <div class="ld-col">
-      <p class="eyebrow">Concept</p>
-      {lin.conceptSummary ? (
-        <p class="ld-body">{lin.conceptSummary}</p>
-      ) : (
-        <p class="ld-body ld-muted">No concept summary yet.</p>
-      )}
-    </div>
-    <div class="ld-col">
-      <p class="eyebrow">Origin</p>
-      {lin.originSummary ? (
-        <p class="ld-body">{lin.originSummary}</p>
-      ) : (
-        <p class="ld-body ld-muted">Origin is unclear or multiple.</p>
-      )}
-    </div>
-  </section>
+  {/*
+    THE SKIP LINK.
 
-  {/* ─── Uncertainty note (when relevant) ─────────────────────────── */}
-  {lin.uncertaintyNote && (
-    <section class="ld-uncertainty wrap">
-      <p class="eyebrow">A note on certainty</p>
-      <p>{lin.uncertaintyNote}</p>
-    </section>
-  )}
+    It is a LINK to the list below, so it works with JavaScript off
+    and a keyboard reaches it first. It is above the body, where the
+    contract puts it.
+  */}
+  <p class="thread-skip wrap">
+    <a class="thread-skip__link" href="#thread-list"
+      >{THREAD_SKIP_STORY_LABEL}</a
+    >
+  </p>
 
-  {/* ─── Long description ────────────────────────────────────────── */}
-  {data.longDescription && (
-    <section class="ld-long wrap">
-      <p>{data.longDescription}</p>
-    </section>
-  )}
-
-  {/* ─── Forces, regions, techniques, ingredients ────────────────── */}
-  <section class="ld-traits wrap">
-    {lin.historicalForces.length > 0 && (
-      <div class="ld-trait">
-        <span class="ld-trait__label">Historical forces</span>
-        <div class="ld-trait__items">
-          {lin.historicalForces.map((f) => (
-            <span class="ld-pill">{labelFor(FORCE_LABELS, f)}</span>
-          ))}
-        </div>
-      </div>
-    )}
-    {lin.techniques.length > 0 && (
-      <div class="ld-trait">
-        <span class="ld-trait__label">Techniques</span>
-        <div class="ld-trait__items">
-          {lin.techniques.map((t) => (
-            <span class="ld-pill ld-pill--ghost">{t}</span>
-          ))}
-        </div>
-      </div>
-    )}
-    {lin.baseIngredients.length > 0 && (
-      <div class="ld-trait">
-        <span class="ld-trait__label">Base ingredients</span>
-        <div class="ld-trait__items">
-          {lin.baseIngredients.map((i) => (
-            <span class="ld-pill ld-pill--ghost">{i}</span>
-          ))}
-        </div>
-      </div>
-    )}
-    {lin.relatedFamilies.length > 0 && (
-      <div class="ld-trait">
-        <span class="ld-trait__label">Related families</span>
-        <div class="ld-trait__items">
-          {lin.relatedFamilies.map((f) => (
-            <span class="ld-pill ld-pill--ghost">{f}</span>
-          ))}
-        </div>
-      </div>
-    )}
-  </section>
-
-  {/* ─── Representative dishes ──────────────────────────────────── */}
-  {lin.representativeDishes.length > 0 && (
-    <section class="ld-reps wrap">
-      <p class="eyebrow">Representative dishes (illustrative)</p>
-      <ul class="ld-reps__list">
-        {lin.representativeDishes.map((d) => (
-          <li>{d}</li>
-        ))}
-      </ul>
-      <p class="ld-reps__note">
-        Some of these dishes may not yet be in Gustale's encyclopedia —
-        they are listed to show the breadth of the thread, not as a
-        claim that every dish exists here.
-      </p>
-    </section>
-  )}
-
-  {/* ─── The claims ─────────────────────────────────────────────── */}
-  {/* */}
-  {/* Journey 4 is "Claim to evidence": the thread page shows the */}
-  {/* claims, each with its evidence label and its source, and the */}
-  {/* source links out to what it supports. */}
-  <section class="ld-claims wrap" id="claims">
-    <p class="eyebrow">
-      The claims · {data.claims.length}
-    </p>
-    {data.claims.length === 0 ? (
-      <div class="ld-empty">
-        <p>
-          No dated history yet for this thread. The dishes it connects
-          are listed below, but no dated, sourced account of how they
-          moved has been recorded.
-        </p>
-        <p class="ld-muted">
-          Know a source? Every thread claim needs a citation before it
-          can be published.
-        </p>
-      </div>
+  {
+    counts.steps === 0 ? (
+      <section class="thread-empty wrap">
+        <p>{THREAD_EMPTY}</p>
+      </section>
     ) : (
-      <ol class="ld-claims__list">
-        {data.claims.map((c) => (
-          <li class="ld-claim">
-            <div class="ld-claim__head">
-              <span class="ld-claim__seq">{c.sequence}</span>
-              <h3 class="ld-claim__title">{c.title}</h3>
-            </div>
-            <p class="ld-claim__meta">
-              <a href={`/dishes/${c.dish.slug}`} class="ld-claim__dish">
-                {c.dish.canonicalName}
-              </a>
-              {c.placeName && <span class="ld-claim__place">· {c.placeName}</span>}
-              {(c.dateLabel || c.yearApprox) && (
-                <span class="ld-claim__date">
-                  · {c.dateLabel ?? c.yearApprox}
-                </span>
-              )}
-              {/* A beat's label needs its source: Documented with
-                  none attached is Likely, Likely is Unverified. The
-                  tint follows the label, not the raw confidence. */}
-              <span class={`ld-dish__conf ld-conf--${beatEvidenceLabel(c)}`}>
-                · {EVIDENCE_LABELS[beatEvidenceLabel(c)]}
-              </span>
-            </p>
-            {c.label && c.label !== c.title && (
-              <p class="ld-claim__body">{c.label}</p>
-            )}
-            {c.scopeNote && (
-              <p class="ld-claim__scope">{c.scopeNote}</p>
-            )}
-            {c.source ? (
-              <p class="ld-claim__source">
-                <span class="ld-claim__source-label">Source</span>
-                {/*
-                  Journey 4 (D21-5): claim -> evidence label and source
-                  -> SOURCE PAGE -> other dishes and places that source
-                  supports.
+      <>
+        {/* ─── The story: the map and the steps ───────────────────── */}
+        <section class="thread-story wrap" id="thread-story">
+          {/*
+            THE MAP.
 
-                  So the source title links to Gustale's own source
-                  page, which shows everything else this source backs.
-                  The external link to the source itself is offered
-                  SEPARATELY, because the source page is where the
-                  reader learns what else rests on it, and the
-                  original is where they read it.
-                */}
-                <a class="ld-claim__source-link" href={`/sources/${c.source.id}`}>
-                  {c.source.title}
-                </a>
-                {c.source.url && (
-                  <a
-                    class="ld-claim__source-ext"
-                    href={c.source.url}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                    title="Read the source itself"
-                  >
-                    ↗ original
-                  </a>
-                )}
-                {c.source.citationText && (
-                  <span class="ld-claim__cite"> · {c.source.citationText}</span>
-                )}
-              </p>
-            ) : (
-              <p class="ld-claim__source ld-claim__source--missing">
-                <span class="ld-claim__source-label">Source</span>
-                No source attached yet — this claim is not verified.
-              </p>
-            )}
-          </li>
-        ))}
-      </ol>
-    )}
-  </section>
+            It is the first thing in the DOM after the header, so the
+            reading order is the picture and then the steps. It is
+            `client:visible`, so the map library stays out of the
+            initial JS, and the map is a sticky frame beside the
+            steps at 1200px and above.
+          */}
+          <div class="thread-story__map">
+            <ThreadMapIsland
+              client:visible
+              marks={marks}
+              lines={lines}
+              loadingText="The map is loading."
+              fallbackText="The map couldn't load. Every place is listed below it."
+              emptyText="The record holds no point for this thread's places yet."
+            />
+          </div>
 
-  {/* ─── Network view: dishes grouped by role ────────────────────── */}
-  <section class="ld-network wrap">
-    <p class="eyebrow">The network · {totalMapped} dish{totalMapped === 1 ? '' : 'es'} mapped</p>
-    {totalMapped === 0 ? (
-      <div class="ld-empty">
-        <p>
-          No Gustale dishes have been mapped to this thread yet. The
-          thread still has a rich story (see above) — it just hasn't been
-          connected to specific entries in the encyclopedia.
-        </p>
-        <p class="ld-muted">
-          Help us map more dishes by contributing: every dish can be
-          attached to one or more threads with a role (ancestor,
-          regional variant, diaspora adaptation, parallel evolution…) and
-          a confidence level.
-        </p>
-      </div>
-    ) : (
-      data.groupedDishes.map((group) => (
-        <article class="ld-group">
-          <header class="ld-group__head">
-            <h2>{group.title}</h2>
-            <span class="ld-group__count">{group.dishes.length}</span>
-          </header>
-          <p class="ld-group__note">{group.note}</p>
-          <ul class="ld-group__list">
-            {group.dishes.map((d) => (
-              <li class="ld-dish">
-                <a href={`/dishes/${d.slug}`} class="ld-dish__link">
-                  <h3>{d.canonicalName}</h3>
-                  <div class="ld-dish__meta">
-                    {/* The RELATION word, not the role. "Influenced" only
-                        where the evidence establishes a direction, else
-                        "Resembles" with its reason. */}
-                    <span class={`ld-dish__rel ld-dish__rel--${d.relation.kind}`}>
-                      {d.relation.label}
-                    </span>
-                    <span class="ld-dish__role">{labelFor(ROLE_LABELS, d.role)}</span>
-                    {d.originName && <span class="ld-dish__origin">· {d.originName}</span>}
-                    <span class={`ld-dish__conf ld-conf--${d.confidenceLevel}`}>
-                      · {confidenceLabel(d.confidenceLevel)}
-                    </span>
-                  </div>
-                  {d.relation.reason && (
-                    <p class="ld-dish__expl">{d.relation.reason}</p>
-                  )}
-                  {d.changedElements.length > 0 && (
-                    <div class="ld-dish__changes">
-                      <span class="ld-dish__changes-label">What changed</span>
-                      {d.changedElements.map((c) => (
-                        <span class="ld-pill ld-pill--micro">{c.replace(/_/g, ' ')}</span>
-                      ))}
+          {/*
+            THE STEPS.
+
+            Every step is in the HTML, with its place, its evidence,
+            its claims and its sources. The observer marks the active
+            one; it never reorders anything.
+          */}
+          <ol class="thread-steps" id="thread-steps">
+            {steps.map((step) => {
+              const before = threadConnectionBefore(
+                connections,
+                step.number,
+              );
+              const after = threadConnectionAfter(connections, step.number);
+              const stepClaims = claimsForStep(step.number);
+              const place = threadPlace(step);
+              return (
+                <li
+                  class="thread-step"
+                  id={`thread-step-${step.number}`}
+                  data-thread-step={step.number}
+                >
+                  {/*
+                    THE LINE BEFORE THIS STEP.
+
+                    It says, in plain words, whether a recorded
+                    movement links the two places. It is TEXT, and it
+                    is in the HTML: a reader with JavaScript off
+                    reads the same thing the map draws.
+                  */}
+                  {before ? (
+                    <div class="thread-step__between">
+                      {before.status === "recorded" && before.movement ? (
+                        <p class="thread-step__link-note">
+                          <span class="thread-step__link-word">
+                            {before.movement.relationshipName}
+                          </span>
+                          {before.movement.reason
+                            ? ` — ${before.movement.reason}`
+                            : ""}
+                        </p>
+                      ) : (
+                        <p class="thread-step__gap">
+                          {threadSabiNoMovement(
+                            threadPlace(steps[before.fromNumber - 1] ?? null),
+                            place,
+                          )}
+                        </p>
+                      )}
                     </div>
-                  )}
-                </a>
+                  ) : null}
+
+                  <article class="thread-step__card">
+                    <p class="thread-step__number" aria-hidden="true">
+                      {String(step.number).padStart(2, "0")}
+                    </p>
+                    <h2 class="thread-step__title">
+                      <a
+                        class="thread-step__link"
+                        href={`/dishes/${step.slug}`}
+                        data-thread-step-link
+                      >
+                        {step.canonicalName}
+                      </a>
+                    </h2>
+
+                    {/*
+                      THE PLACE.
+
+                      The place's name, and -- when the record carries
+                      no point for it -- the honest note that there is
+                      none.
+                    */}
+                    {/*
+                      THE STEP'S STATIC LOCATOR.
+
+                      Below 1200px there is no scroll-driven map, so
+                      each step carries its own static picture of the
+                      thread's places -- drawn from the SAME frame the
+                      small multiples use, so the two are the same
+                      picture at two sizes.
+
+                      It is an SVG in the HTML, so it works with
+                      JavaScript off.
+                    */}
+                    <ThreadLocator
+                      steps={steps}
+                      step={step}
+                      caption={threadStepLabel(step)}
+                      noPointText={THREAD_NO_POINT}
+                    />
+
+                    <p class="thread-step__place">
+                      {place ?? THREAD_NO_POINT}
+                      {step.locationStatus === "named_only" && (
+                        <span class="thread-step__place-note">
+                          {" · "}
+                          {THREAD_SABI_NO_POINT}
+                        </span>
+                      )}
+                      {step.locationStatus === "unknown" && (
+                        <span class="thread-step__place-note">
+                          {" · "}
+                          {THREAD_SABI_NO_PLACE}
+                        </span>
+                      )}
+                    </p>
+
+                    <p class="thread-step__meta">
+                      <span
+                        class={`thread-step__relation thread-step__relation--${step.relation.kind}`}
+                      >
+                        {step.relation.label}
+                      </span>
+                      <span class="thread-step__role">
+                        {labelFor(ROLE_LABELS, step.role as LineageRole)}
+                      </span>
+                      <span class="thread-step__evidence">
+                        {EVIDENCE_LABELS[
+                          evidenceLabel({
+                            confidenceLevel: step.confidenceLevel,
+                          })
+                        ]}
+                      </span>
+                    </p>
+
+                    {step.explanation ? (
+                      <p class="thread-step__body">{step.explanation}</p>
+                    ) : null}
+
+                    {/*
+                      THE STEP'S CLAIMS.
+
+                      A claim is a dated, sourced chapter. It belongs
+                      to the place it happened in, so it hangs off the
+                      step -- and a step with no claims says so.
+                    */}
+                    <details class="thread-step__claims">
+                      <summary class="thread-step__claims-summary">
+                        {stepClaims.length === 0
+                          ? "No dated account yet"
+                          : `${stepClaims.length} ${
+                              stepClaims.length === 1
+                                ? "dated account"
+                                : "dated accounts"
+                            }`}
+                      </summary>
+                      {stepClaims.length > 0 ? (
+                        <ol class="thread-step__claim-list">
+                          {stepClaims.map((claim) => (
+                            <li class="thread-step__claim">
+                              <p class="thread-step__claim-title">
+                                {claim.title}
+                              </p>
+                              <p class="thread-step__claim-meta">
+                                {claim.dateLabel ?? claim.yearApprox ?? ""}
+                                {claim.placeName
+                                  ? ` · ${claim.placeName}`
+                                  : ""}
+                                {" · "}
+                                {EVIDENCE_LABELS[beatEvidenceLabel(claim)]}
+                              </p>
+                              {claim.source ? (
+                                <p class="thread-step__claim-source">
+                                  <a href={`/sources/${claim.source.id}`}>
+                                    {claim.source.title}
+                                  </a>
+                                </p>
+                              ) : (
+                                <p class="thread-step__claim-source thread-step__claim-source--missing">
+                                  No source attached yet
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ol>
+                      ) : null}
+                    </details>
+
+                    {/*
+                      SABI, AT THIS STEP.
+
+                      The gap line, when nothing is recorded between
+                      this step and the next. It admits what is not
+                      known and states no fact.
+                    */}
+                    {after && after.status === "no_recorded_movement" ? (
+                      <p class="thread-step__sabi">
+                        {threadSabiNoMovement(
+                          place,
+                          threadPlace(steps[after.toNumber - 1] ?? null),
+                        )}
+                      </p>
+                    ) : null}
+                    {after && after.status === "recorded" ? (
+                      <p class="thread-step__sabi">
+                        {threadSabiRecordedMovement(place)}
+                      </p>
+                    ) : null}
+                  </article>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        {/*
+          THE OBSERVER.
+
+          It watches the steps and says which one the reader is at.
+          It renders nothing, and it moves nothing.
+        */}
+        <ThreadStoryObserver client:load containerId="thread-steps" />
+
+        {/*
+          THE RECORDED MOVEMENTS, in words.
+
+          Every line the map draws, named. The section is only there
+          when there IS a recorded movement -- a heading with nothing
+          under it would promise a record that does not exist.
+        */}
+        {recordedMovements.length > 0 && (
+          <section class="thread-movements wrap" id="thread-movements">
+            <h2 class="thread-movements__heading">
+              {THREAD_MOVEMENTS_HEADING}
+            </h2>
+            <ol class="thread-movements__list">
+              {recordedMovements.map((connection) => {
+                const from = steps[connection.fromNumber - 1];
+                const to = steps[connection.toNumber - 1];
+                if (!from || !to || !connection.movement) return null;
+                return (
+                  <li class="thread-movements__item">
+                    <p class="thread-movements__line">
+                      {threadMovementLine(
+                        from.number,
+                        threadPlace(from),
+                        to.number,
+                        threadPlace(to),
+                        connection.movement.relationshipName,
+                        connection.movement.reason,
+                      )}
+                    </p>
+                    <p class="thread-movements__steps">
+                      <a href={`#thread-step-${from.number}`}>
+                        Step {from.number}
+                      </a>
+                      {" · "}
+                      <a href={`#thread-step-${to.number}`}>
+                        Step {to.number}
+                      </a>
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        )}
+
+        {/* ─── The list: every place, as text ─────────────────────── */}
+        <section class="thread-list wrap" id="thread-list">
+          <h2 class="thread-list__heading">{THREAD_LIST_HEADING}</h2>
+          <ol class="thread-list__items">
+            {steps.map((step) => {
+              const place = threadPlace(step);
+              return (
+                <li class="thread-list__item">
+                  <a href={`#thread-step-${step.number}`}>
+                    <span class="thread-list__number">
+                      {String(step.number).padStart(2, "0")}
+                    </span>
+                    <span class="thread-list__name">{step.canonicalName}</span>
+                    <span class="thread-list__place">
+                      {place ?? THREAD_NO_POINT}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        {/* ─── The thread at a glance ──────────────────────────────── */}
+        <section class="thread-glance-section wrap">
+          <h2 class="thread-glance-section__heading">
+            {THREAD_AT_A_GLANCE_HEADING}
+          </h2>
+          <p class="thread-glance-section__lede">{THREAD_AT_A_GLANCE_LEDE}</p>
+
+          <ThreadGlance
+            steps={steps}
+            captionFor={(step) =>
+              threadGlanceCaption(step.number, threadPlace(step))
+            }
+            emptyText="The record holds no point for this thread's places yet."
+          />
+
+          {/*
+            THE KEY.
+
+            It says what each mark CLAIMS. And it is honest about the
+            mark that is mostly absent: the record carries very few
+            recorded movements between these places, so most of the
+            story's edges are unmarked.
+          */}
+          <div class="thread-key">
+            <h3 class="thread-key__heading">{THREAD_KEY_HEADING}</h3>
+            <ul class="thread-key__items">
+              <li class="thread-key__item">
+                <span
+                  class="thread-key__mark thread-key__mark--step"
+                  aria-hidden="true"
+                />
+                <span class="thread-key__label">{THREAD_KEY_STEP.label}</span>
+                <span class="thread-key__meaning">
+                  {THREAD_KEY_STEP.meaning}
+                </span>
               </li>
-            ))}
-          </ul>
-        </article>
-      ))
-    )}
-  </section>
+              <li class="thread-key__item">
+                <span
+                  class="thread-key__mark thread-key__mark--recorded"
+                  aria-hidden="true"
+                />
+                <span class="thread-key__label">
+                  {THREAD_KEY_RECORDED.label}
+                </span>
+                <span class="thread-key__meaning">
+                  {THREAD_KEY_RECORDED.meaning}
+                </span>
+              </li>
+              <li class="thread-key__item">
+                <span
+                  class="thread-key__mark thread-key__mark--unrecorded"
+                  aria-hidden="true"
+                />
+                <span class="thread-key__label">
+                  {THREAD_KEY_UNRECORDED.label}
+                </span>
+                <span class="thread-key__meaning">
+                  {THREAD_KEY_UNRECORDED.meaning}
+                </span>
+              </li>
+            </ul>
+          </div>
+        </section>
 
-  {/* ─── Source notes ─────────────────────────────────────────────── */}
-  {lin.sourceNotes && (
-    <section class="ld-sources wrap">
-      <p class="eyebrow">Sources & notes</p>
-      <p>{lin.sourceNotes}</p>
-    </section>
-  )}
+        {/* ─── The thread's own context ────────────────────────────── */}
+        {/*
+          THE THREAD'S TRAITS.
 
-  {/* ─── Closing ─────────────────────────────────────────────────── */}
-  <section class="wrap" style="padding: 48px 0; text-align: center;">
-    <a href="/history" class="btn-outline">← All threads</a>
-  </section>
+          The forces, techniques and ingredients that describe the
+          shared idea itself. They are the record's, and they are
+          kept: the story walks the places, and these say what the
+          idea is made of.
+        */}
+        {(
+          lin.historicalForces.length > 0 ||
+          lin.techniques.length > 0 ||
+          lin.baseIngredients.length > 0 ||
+          lin.relatedFamilies.length > 0
+        ) && (
+          <section class="thread-traits wrap">
+            {lin.historicalForces.length > 0 && (
+              <div class="thread-trait">
+                <span class="thread-trait__label">Historical forces</span>
+                <div class="thread-trait__items">
+                  {lin.historicalForces.map((f) => (
+                    <span class="thread-trait__pill">
+                      {labelFor(FORCE_LABELS, f)}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {lin.techniques.length > 0 && (
+              <div class="thread-trait">
+                <span class="thread-trait__label">Techniques</span>
+                <div class="thread-trait__items">
+                  {lin.techniques.map((t) => (
+                    <span class="thread-trait__pill">{t}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {lin.baseIngredients.length > 0 && (
+              <div class="thread-trait">
+                <span class="thread-trait__label">Base ingredients</span>
+                <div class="thread-trait__items">
+                  {lin.baseIngredients.map((i) => (
+                    <span class="thread-trait__pill">{i}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {lin.relatedFamilies.length > 0 && (
+              <div class="thread-trait">
+                <span class="thread-trait__label">Related families</span>
+                <div class="thread-trait__items">
+                  {lin.relatedFamilies.map((f) => (
+                    <span class="thread-trait__pill">{f}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* ─── The thread's own notes ──────────────────────────────── */}
+        {lin.uncertaintyNote && (
+          <section class="thread-note wrap">
+            <p class="thread-note__label">A note on certainty</p>
+            <p>{lin.uncertaintyNote}</p>
+          </section>
+        )}
+        {lin.culturalPracticeNote && (
+          <section class="thread-note wrap">
+            <p class="thread-note__label">In practice</p>
+            <p>{lin.culturalPracticeNote}</p>
+          </section>
+        )}
+        {lin.sourceNotes && (
+          <section class="thread-note wrap">
+            <p class="thread-note__label">Sources &amp; notes</p>
+            <p>{lin.sourceNotes}</p>
+          </section>
+        )}
+
+        {/* ─── Closing ─────────────────────────────────────────────── */}
+        <p class="thread-closing wrap">
+          <a href="/history" class="thread-closing__link"
+            >← All threads</a
+          >
+        </p>
+      </>
+    )
+  }
 </Layout>
