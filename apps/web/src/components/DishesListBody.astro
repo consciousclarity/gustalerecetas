@@ -1,0 +1,655 @@
+---
+import { getCategories, listDishes } from "../lib/api";
+import { buildAbort } from "../lib/buildFailure";
+import {
+  cardPlace,
+  courseOptions,
+  DISHES_PAGE_SIZE,
+  DISHES_SORTS,
+  type DishesQuery,
+  familyOptions,
+  filterDishes,
+  parseDishesQuery,
+  placeOptions,
+  serializeDishesQuery,
+  sortDishes,
+} from "../lib/dishesBrowseModel";
+import { ownLanguageName } from "../lib/dishFacts";
+import type { DishSummary } from "../types/dish";
+import DishesLiveFilter from "./DishesLiveFilter";
+/*
+ * THE DISHES LIST'S BODY.
+ *
+ * One template, two routes: `/dishes` and `/dishes/page/<n>/`.
+ *
+ * WHY THE PAGINATION IS A PATH AND NOT A QUERY STRING
+ * ----------------------------------------------------
+ *
+ * The design asks for "crawlable `?page=n`" AND for the page to work
+ * with JavaScript off. On a static site those two pull against each
+ * other, and the reason is worth stating plainly because it decided
+ * the shape of this step:
+ *
+ * The site is static HTML. nginx serves `dist/` with `try_files
+ * $uri $uri/index.html =404`, and a query string is not part of
+ * `$uri`. So `/dishes?page=2` and `/dishes` are the SAME BYTES --
+ * there is no file for "page 2" and no server-side thing to look at
+ * the query and choose one.
+ *
+ * So a `?page=n` honoured only by the client-side enhancement is
+ * crawlable only for crawlers that run JavaScript, and it shows page
+ * one to a reader who does not. The site's own `lib/filterPages.ts`
+ * says the same thing about the filtered lists:
+ *
+ *   "A path page carries the filtered list in its HTML, so it works
+ *    with JavaScript disabled."
+ *
+ * So the page's number lives in the PATH. `/dishes/page/2/` is a real
+ * file with its own HTML: a crawler follows the link and finds the
+ * second page of dishes, and a reader with JavaScript off finds the
+ * second page of dishes. Both hold, with no server, no island and no
+ * runtime fetch.
+ *
+ * WHAT THE ROUTE DECIDES AND WHAT THE BODY DECIDES
+ * -------------------------------------------------
+ *
+ * The route decides the PAGE NUMBER (it is in the path) and the
+ * canonical URL. The body decides everything else: the count, the
+ * filters, the sort, the grid, the cards and the pagination.
+ *
+ * THE ORDER OF THE SECTIONS IS THE BODY'S, and it is the spec's
+ * order (PAGES.md § Dishes). DOM order is reading order: CSS may
+ * change the layout at a width, but it never reorders the DOM.
+ */
+import DishCard from "./dish/DishCard.astro";
+import SabiNote from "./dish/SabiNote.astro";
+import "../styles/dishes.css";
+
+interface Props {
+  /** The page number, from the PATH. */
+  page: number;
+  /** The query string of the request, for the filters. */
+  search: string;
+}
+
+const { page: pageNumber, search } = Astro.props as Props;
+
+const query: DishesQuery = {
+  ...parseDishesQuery(new URLSearchParams(search)),
+  page: pageNumber,
+};
+
+// ── The catalogue ────────────────────────────────────────────────────────
+
+let catalogue: DishSummary[] = [];
+
+try {
+  // The WHOLE catalogue, in pages of 100. The API's `limit` caps at
+  // 100, so the catalogue is fetched in as many calls as it takes.
+  //
+  // The whole catalogue is needed, not one page of it, because the
+  // sort is A-Z or Recently updated rather than the API's popularity
+  // order -- so the page's list is not a prefix of the API's list --
+  // and because the count in the filter bar is the number that
+  // MATCHES the filters.
+  const all: DishSummary[] = [];
+  for (;;) {
+    const res = await listDishes({
+      status: "published",
+      limit: 100,
+      offset: all.length,
+    });
+    const dishes = res.dishes ?? [];
+    all.push(...dishes);
+    if (dishes.length < 100) break;
+    if (all.length >= 10_000) break;
+  }
+  catalogue = all;
+} catch (err: unknown) {
+  // A broken API must not bake an EMPTY dish list into the site. The
+  // list page would render as "no dishes", the build would succeed,
+  // and the deploy would go green -- with the browse page broken and
+  // nothing in the pipeline objecting.
+  //
+  // The list page is the site's front door, so a silent empty list is
+  // worse than a failed build. See lib/buildFailure.ts.
+  throw buildAbort("GET /api/dishes?status=published", err);
+}
+
+// ── The native name on the card ──────────────────────────────────────────
+//
+// The site's own rule decides which name is the dish's OWN name -- the
+// endonym, in the dish's own language and script. It lives in
+// `lib/dishFacts.ts` and the dish page already uses it, so the list
+// card and the dish page can never disagree about it.
+
+const nativeBySlug = new Map<
+  string,
+  { name: string; language: string; script: string | null }
+>();
+for (const dish of catalogue) {
+  const own = ownLanguageName(
+    dish.names ?? [],
+    dish.canonicalName,
+    dish.originIsoCode,
+  );
+  if (own) nativeBySlug.set(dish.slug, own);
+}
+
+// ── The categories, and the courses ──────────────────────────────────────
+
+let courses: Array<{ value: string; label: string }> = [];
+try {
+  const { categories } = await getCategories();
+  courses = courseOptions(categories);
+} catch {
+  // The courses are a filter, not the list. A failure here must not
+  // take the page down: the catalogue still renders.
+  courses = [];
+}
+
+// ── The view ─────────────────────────────────────────────────────────────
+
+const filtered = filterDishes(catalogue, query);
+const sorted = sortDishes(filtered, query.sort);
+const pages = Math.max(1, Math.ceil(sorted.length / DISHES_PAGE_SIZE));
+// A page number past the end of the results shows the LAST page with
+// the real count, rather than an empty page: a reader who followed a
+// stale link sees the end of the list and the count that goes with it.
+const page = Math.min(Math.max(1, query.page), pages);
+const start = (page - 1) * DISHES_PAGE_SIZE;
+const shown = sorted.slice(start, start + DISHES_PAGE_SIZE);
+
+const families = familyOptions(catalogue);
+const places = placeOptions(catalogue);
+const count = sorted.length;
+
+// ── The island's data ────────────────────────────────────────────────────
+//
+// The island filters the cards the server already rendered, so it
+// needs the data the filter needs -- and NOTHING else. The names are
+// in it, because the search matches them.
+
+const liveData = {
+  // THE DISHES ON THIS PAGE -- not the whole catalogue.
+  //
+  // The island filters the cards that are IN THE DOCUMENT, so its
+  // data must be the cards that are in the document. If the island
+  // held the whole catalogue, a filter would count dishes the reader
+  // cannot see: picking "Bread" would say "1 dish" while showing
+  // nothing, because the one bread is on page 3.
+  //
+  // So the island's data is this page's slice, and the count it shows
+  // is the count of what is on screen.
+  dishes: shown.map((d) => ({
+    slug: d.slug,
+    canonicalName: d.canonicalName,
+    shortDescription: d.shortDescription ?? null,
+    familySlug: d.familySlug ?? null,
+    familyName: d.familyName ?? null,
+    originName: d.originName ?? null,
+    names: (d.names ?? []).map((n) => n.name).filter(Boolean),
+  })),
+  families: [] as Array<{ value: string; label: string }>,
+  courses: [] as Array<{ value: string; label: string }>,
+  places: [] as Array<{ value: string; label: string }>,
+  pageSize: DISHES_PAGE_SIZE,
+};
+
+// The island's vocabulary -- the same three lists the filter bar
+// offers, so the island and the server agree on what can be chosen.
+liveData.families = families;
+liveData.courses = courses;
+liveData.places = places;
+
+// The state the island starts with: the server's own state, so the
+// island does not begin by disagreeing with the page it is on.
+const initialLiveState = {
+  q: query.q,
+  family: query.family ?? "",
+  course: query.course ?? "",
+  place: query.place ?? "",
+  sort: query.sort,
+};
+
+const hasFilters = Boolean(
+  query.q || query.family || query.course || query.place,
+);
+
+/**
+ * A URL for the same view with one field changed.
+ *
+ * Every filter and every sort on this page is built with this one
+ * function, so there is no way for one link to carry a different set
+ * of parameters than another.
+ */
+function hrefWith(change: Partial<DishesQuery>): string {
+  const next: DishesQuery = {
+    q: query.q,
+    family: query.family,
+    course: query.course,
+    place: query.place,
+    sort: query.sort,
+    // The page's number is NOT taken from `change`: it lives in the
+    // PATH, and a change of filter starts again at page one. So the
+    // spread comes FIRST and the page is pinned after it -- otherwise
+    // the spread could make the page `number | undefined`.
+    ...change,
+    page: 1,
+  };
+  const qs = serializeDishesQuery(next).toString();
+  return qs ? `/dishes?${qs}` : "/dishes";
+}
+
+/**
+ * The URL of one page of the current view.
+ *
+ * The page's number is in the PATH, and the filters are in the query
+ * string. So `/dishes/page/2/?family=chinese` is page 2 of the
+ * Chinese dishes, and it is a real file... except that the FILTERED
+ * pages are not prerendered, so they are the client-side enhancement's
+ * job.
+ *
+ * So: the UNFILTERED pages are paths, and the filtered ones are query
+ * strings, because a filtered list is not in the static build.
+ */
+function pageHref(n: number): string {
+  const base = n <= 1 ? "/dishes" : `/dishes/page/${n}/`;
+  if (!hasFilters && query.sort === "name_asc") return base;
+  const qs = serializeDishesQuery({ ...query, page: 1 }).toString();
+  return qs ? `${base}?${qs}` : base;
+}
+
+/**
+ * THE PAGE NUMBERS TO SHOW.
+ *
+ * The first, the last, and the pages around this one -- with a gap
+ * where the gap is. A reader who wants page 40 can ask for it by
+ * number, and a reader who wants the next page can click it.
+ */
+function pageNumbers(total: number, current: number): Array<number | "gap"> {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const out: Array<number | "gap"> = [1];
+  const from = Math.max(2, current - 1);
+  const to = Math.min(total - 1, current + 1);
+  if (from > 2) out.push("gap");
+  for (let i = from; i <= to; i++) out.push(i);
+  if (to < total - 1) out.push("gap");
+  out.push(total);
+  return out;
+}
+
+/**
+ * THE LEDE -- the count, in words.
+ *
+ * The count is the number of dishes that MATCH, which is the number
+ * the filter bar shows too. When a filter is on, the lede names it,
+ * so the reader knows what the number is a number OF.
+ */
+function describeFilters(q: DishesQuery): string {
+  const parts: string[] = [];
+  if (q.q) parts.push(`“${q.q}”`);
+  if (q.family) parts.push(`the ${q.family} family`);
+  if (q.course) parts.push(`the ${q.course} course`);
+  if (q.place) parts.push(q.place);
+  return parts.join(", ");
+}
+
+const countLabel =
+  count === 0
+    ? "No dishes"
+    : `${count.toLocaleString("en-US")} ${count === 1 ? "dish" : "dishes"}`;
+
+/**
+ * THE LEDE -- the count, and WHERE the reader is.
+ *
+ * On the first page the count is the whole catalogue, and the lede
+ * says so with the whole number. On a LATER page the reader is
+ * looking at one slice of the catalogue, so the lede names the slice
+ * as well as the whole -- otherwise "100 dishes" above a page of
+ * twenty-four is a number the reader cannot reconcile with what is
+ * on the screen.
+ *
+ * The count is the catalogue's because that is the number the design
+ * asks for and the number a reader wants: "how much is there".
+ */
+const lede = hasFilters
+  ? `${countLabel} match ${describeFilters(query)}.`
+  : page > 1
+    ? `${countLabel} in the atlas — this is page ${page} of ${pages}.`
+    : `${countLabel}, each with a place, a path and a paper trail.`;
+
+/**
+ * THE COURSE FILTERS THAT WOULD FIND NOTHING.
+ *
+ * The site's course vocabulary holds eleven courses and NOT ONE
+ * published dish carries one -- the assignments are all on draft or
+ * archived dishes. So a reader who picks a course gets nothing, and
+ * the page says so rather than showing a filter that silently returns
+ * nothing. It is a fact about the pipeline, not about food, and a
+ * reader deserves to be told which it is.
+ */
+const selectedCourseIsEmpty = Boolean(query.course) && count === 0;
+---
+
+<div class="wrap">
+  <div class="dishes-page__head">
+    <h1 class="dishes-page__title">Dishes</h1>
+    <p class="dishes-page__lede" data-dishes-lede data-dishes-total-lede={lede}>{lede}</p>
+    <div class="dishes-page__sabi">
+      <SabiNote text="Not sure where to start? Try a family, or a place you know." />
+    </div>
+  </div>
+</div>
+
+{/*
+  THE FILTER BAR -- one GET form, so the whole thing works with
+  JavaScript off. The search, the three filters and the sort are all
+  fields of ONE form, and the submit button says so.
+
+  The bar is sticky, below the masthead. It carries the count of
+  dishes that MATCH, which is a live region: a reader who applies a
+  filter hears the new number without hunting for it.
+*/}
+<div class="dishes-filters">
+  <div class="wrap">
+    <form class="dishes-filters__grid" method="get" action="/dishes" data-dishes-form>
+      <div class="dishes-search">
+        <label class="browse-search-sr" for="dishes-q">Search dishes</label>
+        <input
+          class="dishes-search__input"
+          id="dishes-q"
+          type="search"
+          name="q"
+          value={query.q}
+          placeholder="Search by name, native script, or another name…"
+          autocomplete="off"
+          spellcheck={false}
+        />
+      </div>
+
+      <div class="dishes-filters__controls">
+        <label class="dishes-filter">
+          <span class="dishes-filter__label">Family</span>
+          <select class="dishes-filter__select" name="family">
+            <option value="">All families</option>
+            {families.map((f) => (
+              <option value={f.value} selected={query.family === f.value}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label class="dishes-filter">
+          <span class="dishes-filter__label">Course</span>
+          <select class="dishes-filter__select" name="course">
+            <option value="">All courses</option>
+            {courses.map((c) => (
+              <option value={c.value} selected={query.course === c.value}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label class="dishes-filter">
+          <span class="dishes-filter__label">Place</span>
+          <select class="dishes-filter__select" name="place">
+            <option value="">All places</option>
+            {places.map((p) => (
+              <option value={p.value} selected={query.place === p.value}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <button class="dishes-filters__submit" type="submit">Apply</button>
+      </div>
+
+      <div class="dishes-filters__row">
+        <p
+          class="dishes-filters__count"
+          aria-live="polite"
+          aria-atomic="true"
+          data-dishes-count
+          data-dishes-total={`${count.toLocaleString("en-US")} ${count === 1 ? "dish" : "dishes"}`}
+        >
+          {count === 0
+            ? "No dishes match"
+            : `${count.toLocaleString("en-US")} ${count === 1 ? "dish" : "dishes"}`}
+        </p>
+
+        <label class="dishes-sort">
+          <span>Sort</span>
+          <select class="dishes-sort__select" name="sort">
+            {DISHES_SORTS.map((s) => (
+              <option value={s.value} selected={query.sort === s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="wrap">
+  {/*
+    THE ACTIVE FILTERS -- links, so each one is a way OUT of that
+    filter that works with no JavaScript.
+  */}
+  {hasFilters && (
+    <ul class="dishes-chips" aria-label="Active filters">
+      {query.q && (
+        <li>
+          <a class="dishes-chip" href={hrefWith({ q: "" })}>
+            “{query.q}”<span class="dishes-chip__remove" aria-hidden="true"> ×</span>
+          </a>
+        </li>
+      )}
+      {query.family && (
+        <li>
+          <a class="dishes-chip" href={hrefWith({ family: null })}>
+            {families.find((f) => f.value === query.family)?.label ?? query.family}
+            <span class="dishes-chip__remove" aria-hidden="true"> ×</span>
+          </a>
+        </li>
+      )}
+      {query.course && (
+        <li>
+          <a class="dishes-chip" href={hrefWith({ course: null })}>
+            {courses.find((c) => c.value === query.course)?.label ?? query.course}
+            <span class="dishes-chip__remove" aria-hidden="true"> ×</span>
+          </a>
+        </li>
+      )}
+      {query.place && (
+        <li>
+          <a class="dishes-chip" href={hrefWith({ place: null })}>
+            {query.place}
+            <span class="dishes-chip__remove" aria-hidden="true"> ×</span>
+          </a>
+        </li>
+      )}
+    </ul>
+  )}
+
+  {/*
+    THE COURSE THAT HAS NO DISHES -- said out loud.
+
+    The site's course vocabulary holds eleven courses and not one
+    published dish carries one, because the course assignments are
+    all on draft or archived dishes. A reader who picks a course and
+    gets nothing deserves to be told that this is a gap in the
+    catalogue rather than an answer about food.
+  */}
+  {selectedCourseIsEmpty && (
+    <p class="dishes-note">
+      The atlas knows the course {courses.find((c) => c.value === query.course)?.label ?? query.course},
+      but no published dish carries one yet — the course assignments are still on drafts.
+      {" "}
+      <a class="dishes-note__link" href={hrefWith({ course: null })}>Show every dish instead</a>.
+    </p>
+  )}
+
+  {/*
+    THE LIVE FILTER.
+
+    It filters the cards the server rendered -- it fetches nothing --
+    and it writes the filters into the URL. With JavaScript off it is
+    simply not there, and the filter bar is a plain `GET` form that
+    asks the server for the filtered list.
+  */}
+  <DishesLiveFilter client:load data={liveData} initial={initialLiveState} />
+
+  {/*
+    THE GRID. Four `standard` cards on a desktop, three at the medium
+    width, and `row` cards below 900 px -- one per line, which is what
+    a phone wants.
+  */}
+  {shown.length > 0 ? (
+    <ul class="dishes-grid" data-dishes-grid>
+      {shown.map((dish) => {
+        const native = nativeBySlug.get(dish.slug);
+        const place = cardPlace(dish);
+        return (
+          <li class="dishes-grid__item" data-dish-slug={dish.slug}>
+            <DishCard
+              href={`/dishes/${dish.slug}`}
+              name={dish.canonicalName}
+              nativeName={native?.name}
+              nativeLang={native?.language}
+              nativeDir={native?.script === "Arab" ? "rtl" : "ltr"}
+              image={
+                dish.cover
+                  ? {
+                      src: dish.cover.publicUrl,
+                      alt: dish.cover.altText ?? `${dish.canonicalName}`,
+                      width: dish.cover.width ?? undefined,
+                      height: dish.cover.height ?? undefined,
+                    }
+                  : undefined
+              }
+              place={place ?? undefined}
+              family={dish.familyName ?? undefined}
+            />
+          </li>
+        );
+      })}
+    </ul>
+  ) : null}
+
+  {/*
+    THE EMPTY STATE -- a reader who searched for something the atlas
+    does not have. It is not an error and it does not apologise: it
+    says what did not match and offers the way out.
+
+    IT IS ALWAYS IN THE DOM, and it is HIDDEN when there are results.
+    A page that renders it only when the SERVER knows the answer
+    cannot show it when the answer arrives in the BROWSER -- and the
+    answer arrives in the browser whenever the reader types, because
+    a query string cannot change a static file's HTML.
+
+    So the state is present and hidden, and the island reveals it.
+    With JavaScript off the server's own answer stands: the page
+    prerendered with a filter that matched nothing shows the state,
+    and the page prerendered with one that matched shows the cards.
+  */}
+  <div class="dishes-empty" data-dishes-empty hidden={shown.length > 0}>
+    <p class="dishes-empty__text">
+      {query.q
+        ? `No dish matches “${query.q}”.`
+        : hasFilters
+          ? "No dish matches these filters."
+          : "There are no dishes to show yet."}
+    </p>
+    <div class="dishes-empty__actions">
+      {query.q && (
+        <a class="dishes-empty__link" href={hrefWith({ q: "" })}>Clear the search</a>
+      )}
+      <a class="dishes-empty__link" href="/dishes">Every dish</a>
+      <a class="dishes-empty__link" href="/atlas">Find a place on the map</a>
+    </div>
+  </div>
+
+  {/*
+      THE PAGINATION -- ONE CONTROL, TWO JOBS.
+
+      The design asks for "Load more" PLUS crawlable `?page=n`, and
+      those are the same affordance seen two ways, so they are drawn
+      as ONE control rather than two competing ones:
+
+        * The "Load more" LINK is the primary affordance. It is the
+          next page, and it is a LINK -- so with JavaScript off it
+          simply navigates there, and a crawler can follow it. It says
+          WHICH page it goes to, because a button that says "Load
+          more" and a page link that says "3" answer the same question
+          and a reader should not have to guess which is which.
+
+        * The NUMBERED LINKS are the crawlable list. Every page has
+          its own URL and its own HTML, so a crawler walks the whole
+          catalogue and a reader can jump to page 4.
+
+      The status line says where the reader is, so the two are read
+      as one control: "Page 2 of 5", and the way on.
+    */}
+    {pages > 1 && (
+    <nav class="dishes-pagination" aria-label="Dish pages">
+      {page > 1 && (
+        <a class="dishes-pagination__link" href={pageHref(page - 1)} rel="prev">
+          ← Previous
+        </a>
+      )}
+
+      {/*
+        THE PAGE NUMBERS, IN A GROUP OF THEIR OWN.
+
+        They are a list, and a list that wraps in the middle reads as
+        two lists: on a phone, "Previous 1 2 3 4" on one line and "5"
+        on the next looks like a different control rather than the
+        fifth page.
+
+        So the numbers are wrapped in their own element, which is one
+        flex row that does not break in the middle.
+      */}
+      <span class="dishes-pagination__numbers">
+        {pageNumbers(pages, page).map((n) =>
+          n === "gap" ? (
+            <span class="dishes-pagination__status" aria-hidden="true">…</span>
+          ) : (
+            <a
+              class="dishes-pagination__link"
+              href={pageHref(n)}
+              aria-current={n === page ? "page" : undefined}
+              aria-label={`Page ${n}`}
+            >
+              {n}
+            </a>
+          ),
+        )}
+      </span>
+
+      {page < pages && (
+        <a
+          class="dishes-pagination__link dishes-pagination__more"
+          href={pageHref(page + 1)}
+          rel="next"
+        >
+          Load more — page {page + 1} of {pages} →
+        </a>
+      )}
+    </nav>
+  )}
+
+  {pages > 1 && (
+    <p class="dishes-pagination__status">
+      Page {page} of {pages}.{" "}
+      {page < pages
+        ? "There are more dishes after this one."
+        : "That is the last of them."}
+    </p>
+  )}
+</div>

@@ -1,0 +1,97 @@
+---
+/*
+ * THE DISHES LIST, PAGE N -- `/dishes/page/<n>/`.
+ *
+ * The second route of the dishes list, and the reason the pagination
+ * is CRAWLABLE in the strict sense.
+ *
+ * WHY THIS ROUTE EXISTS
+ * ---------------------
+ *
+ * The design asks for "crawlable `?page=n`" AND for the page to work
+ * with JavaScript off. On a static site those two pull against each
+ * other:
+ *
+ * The site is static HTML. nginx serves `dist/` with `try_files $uri
+ * $uri/index.html =404`, and a query string is not part of `$uri`. So
+ * `/dishes?page=2` and `/dishes` are the SAME BYTES -- there is no
+ * file for "page 2", and no server-side thing that reads the query and
+ * chooses one.
+ *
+ * A `?page=n` honoured only by a client-side enhancement is therefore
+ * crawlable only for crawlers that run JavaScript, and it shows page
+ * one to a reader who does not.
+ *
+ * So the page's number lives in the PATH. This route prerenders one
+ * file per page, each with its own HTML: a crawler follows the link
+ * and finds the second page of dishes in the markup, and a reader
+ * with JavaScript off finds the second page of dishes too.
+ *
+ * The site's own `lib/filterPages.ts` says the same thing about the
+ * filtered lists, and the site's own filtered pages are built the same
+ * way -- `getStaticPaths()`, one file per value.
+ *
+ * WHAT THE ROUTE DOES AND DOES NOT DECIDE
+ * ----------------------------------------
+ *
+ * The route decides the page number and the canonical URL. The body
+ * (`components/DishesListBody.astro`) decides everything else: the
+ * count, the filters, the sort, the grid, the cards and the
+ * pagination links.
+ */
+import DishesListBody from "../../../components/DishesListBody.astro";
+import Layout from "../../../layouts/Layout.astro";
+import { listDishes } from "../../../lib/api";
+import { DISHES_PAGE_SIZE } from "../../../lib/dishesBrowseModel";
+
+/**
+ * THE PAGES THAT EXIST.
+ *
+ * One per page of the published catalogue. The count comes from the
+ * API's own `total`, so the number of pages is the number the API
+ * says there are -- not a guess, and not a hardcoded five.
+ *
+ * The catalogue is fetched ONCE for the whole set of paths, not once
+ * per path: `getStaticPaths` runs a single time for the route, and
+ * the list it fetches is the same list every page is a slice of.
+ */
+export async function getStaticPaths() {
+  let total = 0;
+  try {
+    const res = await listDishes({ status: "published", limit: 1 });
+    total = res.total ?? 0;
+  } catch (err: unknown) {
+    // A broken API must not bake an EMPTY dish list into the site.
+    // See lib/buildFailure.ts -- the same guard the body uses.
+    const { buildAbort } = await import("../../../lib/buildFailure");
+    throw buildAbort("GET /api/dishes?status=published&limit=1", err);
+  }
+
+  const pages = Math.max(1, Math.ceil(total / DISHES_PAGE_SIZE));
+  return Array.from({ length: pages }, (_, i) => ({
+    params: { n: String(i + 1) },
+    props: { page: i + 1 },
+  }));
+}
+
+const { page } = Astro.props as { page: number };
+
+/*
+ * THE CANONICAL IS THE LAYOUT'S OWN.
+ *
+ * The layout defaults a page's canonical to its OWN pathname, and that
+ * is right here: each page is its own document with its own dishes on
+ * it, so each canonicalises to itself. A page-2 canonical pointing at
+ * page 1 would tell a crawler that page 2 does not exist.
+ */
+---
+
+<Layout
+  title={`Dishes, page ${page} — Gustale`}
+  description="Browse every dish in the Gustale atlas, by name, family, course or place."
+>
+  <DishesListBody
+    page={page}
+    search={Astro.url.search}
+    />
+</Layout>

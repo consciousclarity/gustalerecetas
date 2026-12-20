@@ -28,8 +28,12 @@ are capture ARTIFACTS, not locator defects, and are normalised away:
 3. MARKDOWN LINKS.  The capture holds ``[anchor](url)``; a locator may
    quote it whole, quote only the anchor, or quote only the URL.  The
    comparison flattens links to their anchor text.
-4. A TRUNCATED QUOTATION.  A locator may quote the first part of a
-   passage and stop.  A locator that is a PREFIX of the capture resolves.
+4. A TRUNCATED QUOTATION.  A locator may quote part of a passage and stop
+   mid-sentence (adding a closing period where the capture had a comma or
+   colon), so a single trailing punctuation mark on a clause is tolerated.
+   Every word in the clause must still appear in the capture -- partial
+   token-prefix matches are NOT allowed, because they let corrupted or
+   fabricated trailing words slip through.
 
 A locator that resolves only after normalisation is reported as such, so a
 reviewer can see that the match was not verbatim.
@@ -163,30 +167,33 @@ def resolve(locator: str, capture: str) -> tuple[bool, str]:
 
 
 def _find_clause(haystack: str, clause: str, cursor: int) -> int:
-    """Find a clause in the capture, allowing a truncated quotation.
+    """Find a clause in the capture, requiring every word to match.
 
-    Three allowances, in order:
+    Three narrow allowances, in order:
       1. the clause verbatim, from `cursor` on;
-      2. the clause's leading tokens only -- a locator may quote the first
-         part of a passage and stop;
-      3. the same, with the FIRST WORD'S CASE flipped -- a locator that
-         quotes from mid-sentence starts lower case where the capture
-         capitalises it at the start of a sentence.
-    """
-    index = haystack.find(clause, cursor)
-    if index >= 0:
-        return index
+      2. the clause with a single trailing punctuation mark (.,;:) stripped
+         -- a locator that stops mid-sentence may close with a period where
+         the capture continues after a comma or colon;
+      3. either of the above with the FIRST CHARACTER'S CASE flipped -- a
+         locator that quotes from mid-sentence may start lower case where
+         the capture capitalises it at the start of a sentence.
 
-    tokens = clause.split()
-    for width in range(len(tokens), 2, -1):
-        index = haystack.find(" ".join(tokens[:width]), cursor)
+    Token-prefix shrinking is deliberately NOT allowed: matching only the
+    first few words of a clause lets typos ("por excellence" vs
+    "por excelencia") or fabricated trailing words pass silently.
+    """
+    candidates = [clause]
+    stripped = clause.rstrip(".,;:")
+    if stripped and stripped != clause:
+        candidates.append(stripped)
+
+    for candidate in candidates:
+        index = haystack.find(candidate, cursor)
         if index >= 0:
             return index
-
-    if tokens and tokens[0][:1].islower():
-        flipped = tokens[0][:1].upper() + tokens[0][1:]
-        for width in range(len(tokens), 2, -1):
-            index = haystack.find(" ".join([flipped] + tokens[1:width]), cursor)
+        if candidate and candidate[0].islower():
+            flipped = candidate[0].upper() + candidate[1:]
+            index = haystack.find(flipped, cursor)
             if index >= 0:
                 return index
 

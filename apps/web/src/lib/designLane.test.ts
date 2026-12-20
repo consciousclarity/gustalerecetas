@@ -499,11 +499,14 @@ assert.ok(
   !/\.dp-rail\b/.test(read("styles", "dish-page.css")),
   "dish-page.css must not carry dead .dp-rail rules (the live rail is .dsn inside .dp-body__rail)",
 );
-const slugPageSource = read("pages", "dishes", "[slug].astro");
+// The rail is mounted by the shared BODY -- the one template both dish
+// routes render -- so it sticks for the whole body scroll on every
+// dish page.
+const dishPageBodySource = read("components", "DishPageBody.astro");
 assert.ok(
-  slugPageSource.includes('class="dp-body__rail"') &&
-    slugPageSource.includes("<DishSectionNav"),
-  "[slug].astro must mount DishSectionNav in .dp-body__rail so it sticks for the whole body scroll",
+  dishPageBodySource.includes('class="dp-body__rail"') &&
+    dishPageBodySource.includes("<DishSectionNav"),
+  "DishPageBody.astro must mount DishSectionNav in .dp-body__rail so it sticks for the whole body scroll",
 );
 
 console.log("OK: the design lane's invariants hold.");

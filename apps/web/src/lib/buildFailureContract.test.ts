@@ -56,6 +56,14 @@ const DISH_PAGES: Array<{ name: string; path: string }> = [
     name: "components/DishLocalePage.astro",
     path: join(COMPONENTS, "DishLocalePage.astro"),
   },
+];
+
+/**
+ * The pages that fetch a dish of their own, and so carry their own
+ * 404 contract. They are NOT the dish page: the recipe hub and the
+ * ingredient pages are different page types with different rules.
+ */
+const OTHER_DISH_FETCHING_PAGES: Array<{ name: string; path: string }> = [
   {
     name: "recipes/[slug].astro",
     path: join(PAGES, "recipes", "[slug].astro"),
@@ -119,6 +127,10 @@ const ALWAYS_ABORT_PAGES: Array<{ name: string; path: string }> = [
  */
 const LIST_PAGES: Array<{ name: string; path: string }> = [
   { name: "dishes/index.astro", path: join(PAGES, "dishes", "index.astro") },
+  {
+    name: "dishes/page/[n].astro",
+    path: join(PAGES, "dishes", "page", "[n].astro"),
+  },
   { name: "history/index.astro", path: join(PAGES, "history", "index.astro") },
   {
     name: "ingredients/index.astro",
@@ -139,26 +151,68 @@ const LIST_PAGES: Array<{ name: string; path: string }> = [
 ];
 
 describe("the static build fails on a broken API", () => {
+  /*
+   * THE DISH PAGES SHARE ONE MODEL.
+   *
+   * The dish detail fetch -- and with it the 404 contract and the
+   * build abort -- lives in lib/dishPageModel.ts. Both dish routes
+   * call it, so the CONTRACT is asserted once, on the model, and the
+   * pages are asserted to USE it.
+   */
+  it("lib/dishPageModel.ts aborts the build on a non-404 error", () => {
+    const src = read(join(PAGES, "..", "lib", "dishPageModel.ts"));
+    // It must call buildAbort on the failure path.
+    assert.match(
+      src,
+      /buildAbort\(/,
+      "lib/dishPageModel.ts does not call buildAbort(): a non-404 API error would still be baked as a not-found page.",
+    );
+    // And it must distinguish 404 from everything else.
+    assert.match(
+      src,
+      /isApiNotFound\(/,
+      'lib/dishPageModel.ts does not use isApiNotFound(): it cannot tell "the dish does not exist" from "the API is broken".',
+    );
+    // The old shape: a catch that sets notFound for EVERY error.
+    assert.doesNotMatch(
+      src,
+      /notFound\s*=\s*true;[^;]*\/\/\s*Treat fetch failures as not-found/,
+      "lib/dishPageModel.ts still swallows non-404 errors into notFound.",
+    );
+  });
+
   for (const page of DISH_PAGES) {
+    it(`${page.name} uses the shared model's abort contract`, () => {
+      const src = read(page.path);
+      // The page must go through the model, so the abort applies to it.
+      assert.match(
+        src,
+        /buildDishPageModel\(/,
+        `${page.name} does not call buildDishPageModel(): the dish detail fetch and its abort contract live in the shared model.`,
+      );
+      // And it must NOT keep its own soft-failure shape.
+      assert.doesNotMatch(
+        src,
+        /notFound\s*=\s*true;[^;]*\/\/\s*Treat fetch failures as not-found/,
+        `${page.name} still swallows non-404 errors into notFound.`,
+      );
+    });
+  }
+
+  // The recipe and ingredient pages are their own page types, so they
+  // keep their own contract: they must still abort the build.
+  for (const page of OTHER_DISH_FETCHING_PAGES) {
     it(`${page.name} aborts the build on a non-404 error`, () => {
       const src = read(page.path);
-      // It must call buildAbort on the failure path.
       assert.match(
         src,
         /buildAbort\(/,
         `${page.name} does not call buildAbort(): a non-404 API error would still be baked as a not-found page.`,
       );
-      // And it must distinguish 404 from everything else.
       assert.match(
         src,
         /isApiNotFound\(/,
         `${page.name} does not use isApiNotFound(): it cannot tell "the dish does not exist" from "the API is broken".`,
-      );
-      // The old shape: a catch that sets notFound for EVERY error.
-      assert.doesNotMatch(
-        src,
-        /notFound\s*=\s*true;[^;]*\/\/\s*Treat fetch failures as not-found/,
-        `${page.name} still swallows non-404 errors into notFound.`,
       );
     });
   }
@@ -199,27 +253,64 @@ describe("the static build fails on a broken API", () => {
     );
   });
 
-  it("the dish list page aborts instead of baking an empty list", () => {
-    const src = read(PAGES, "dishes", "index.astro");
+  /*
+   * THE DISH LIST PAGES SHARE ONE BODY.
+   *
+   * The list fetch -- and with it the build abort -- lives in
+   * `components/DishesListBody.astro`, because the page and the
+   * paginated pages draw the same list. So the CONTRACT is asserted
+   * once, on the body, and the routes are asserted to USE it.
+   *
+   * The same shape as the dish pages and `lib/dishPageModel.ts`.
+   */
+  it("the dishes list body aborts instead of baking an empty list", () => {
+    const src = read(PAGES, "..", "components", "DishesListBody.astro");
     assert.match(
       src,
       /buildAbort\(/,
-      "dishes/index.astro does not call buildAbort(): a broken API would bake an empty dish list.",
+      "DishesListBody.astro does not call buildAbort(): a broken API would bake an empty dish list.",
     );
     assert.doesNotMatch(
       src,
       /buildFailed/,
-      "dishes/index.astro still has buildFailed: the empty-list fallback is what this PR removes.",
+      "DishesListBody.astro still has buildFailed: the empty-list fallback is what this PR removes.",
     );
+  });
+
+  it("both dish list routes draw the shared body", () => {
+    for (const page of [
+      {
+        name: "dishes/index.astro",
+        path: join(PAGES, "dishes", "index.astro"),
+      },
+      {
+        name: "dishes/page/[n].astro",
+        path: join(PAGES, "dishes", "page", "[n].astro"),
+      },
+    ]) {
+      const src = read(page.path);
+      assert.match(
+        src,
+        /DishesListBody/,
+        `${page.name} does not use DishesListBody: the list's build abort lives there, and a route that draws its own list would not have it.`,
+      );
+    }
   });
 
   it("every list page aborts instead of degrading", () => {
     for (const page of LIST_PAGES) {
       const src = read(page.path);
-      assert.match(
-        src,
-        /buildAbort\(/,
-        `${page.name} does not call buildAbort(): a failed fetch would bake an empty list (or a single placeholder page) and report success.`,
+      // The dish list's abort lives in its SHARED BODY -- the same
+      // shape as the dish pages and `lib/dishPageModel.ts` -- so the
+      // contract is "the page aborts", and the page may do that by
+      // using the body that aborts.
+      const body = read(PAGES, "..", "components", "DishesListBody.astro");
+      const aborts =
+        /buildAbort\(/.test(src) ||
+        (/DishesListBody/.test(src) && /buildAbort\(/.test(body));
+      assert.ok(
+        aborts,
+        `${page.name} does not abort the build: a failed fetch would bake an empty list (or a single placeholder page) and report success.`,
       );
     }
   });

@@ -1,0 +1,263 @@
+# ── babi-guling ───────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. It adds practice notes
+# and touches no other section. Every note carries ONE source and the exact
+# passage it comes from, quoted verbatim from the captures in
+# docs/research-pilot-phase5/babi-guling-captures/. All five sources are in
+# English, so every locator is quoted in English.
+#
+# No source here is Wikipedia or a mirror of it.
+#
+# Comparisons that render: cooking_technique (the pig turned on a spit over
+# the fire against the pig on a roasting rack in the oven). The pork belly
+# roll and the lawar beside it are single notes on their own dimensions, so
+# they render as a list rather than a comparison.
+#
+# On the cooking times. One recipe puts the suckling pig on a roasting rack
+# in a hot oven at 220°C for approximately one hour. Another roasts pork for
+# 30 minutes until the skin crackles and then 1-1½ hours more, and rests it
+# for 10 minutes before serving. They are different preparations, and the
+# notes report each as told.
+#
+# The pig is a feast food for Bali's Hindu festivals, on a Hindu-majority
+# island in a country with more Muslims than any other, and the notes say
+# so. The lawar that comes with it is made at dawn, by people who gather
+# to chop it together, and is eaten the same day.
+format_version: 1
+bundle_key: babi-guling.depth
+dish:
+  slug: babi-guling
+  name: Babi guling
+sources:
+- key: s01-bali-com-guling
+  id: a5ec684d-bd0e-52bc-b879-a1fdfdd1e6c9
+  source_type: web
+  title: Babi Guling – Guling Celeng (Suckling Pig)
+  url: https://bali.com/bali-travel-guide/food-dishes-venues/recipes-bali-food/meat-dishes/babi-guling-guling-celeng-suckling
+  language: en
+  citation_text: Babi Guling – Guling Celeng (Suckling Pig). Bali.com.
+  source_class: S5
+- key: s02-baliblog-guling
+  id: 20ad7cb7-778e-534c-840a-c3719ffc088f
+  source_type: web
+  title: 'Bali guling: Balinese suckling pig'
+  url: https://www.baliblog.com/balinese-culture/bali-guling-balinese-suckling-pig/
+  language: en
+  citation_text: 'Bali guling: Balinese suckling pig. Baliblog, 15 March 2007.'
+  source_class: S5
+- key: s03-santai-babi-guling-lawar
+  id: 79eeebfa-5efc-56f4-a2b8-0b332023c4d0
+  source_type: web
+  title: Babi Guling and Lawar — Bali's Festival Feast
+  url: https://santaiindonesia.com/en/articles/babi-guling/
+  language: en
+  citation_text: Babi Guling and Lawar — Bali's Festival Feast. Santai Indonesia, 9 December 2026.
+  source_class: S5
+- key: s04-michaeltenzer-lawar
+  id: 3f70de1d-7c42-5e1b-a5d1-3d5532d6e04e
+  source_type: web
+  title: Lawar
+  url: http://www.michaeltenzer.com/recipes.html
+  language: en
+  citation_text: Lawar. Michael Tenzer.
+  source_class: S5
+- key: s05-gourmettraveller-babi-guling
+  id: b721f0b0-ea47-5a80-b611-14326ce7fccf
+  source_type: web
+  title: Balinese roast pork (Babi guling)
+  url: https://www.gourmettraveller.com.au/recipe/chefs-recipes/balinese-roast-pork-babi-guling-7709/
+  language: en
+  citation_text: Balinese roast pork (Babi guling). Gourmet Traveller, 16 June 2011.
+  source_class: S5
+practice_notes:
+- key: p-turned-on-the-spit
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 1
+  label: On a turning spit
+  what_changes: One account says the pig's belly is stuffed with spices such as chili, turmeric, garlic and ginger, along with vegetables such as cassava leaves, then skewered on a pole and turned over the fire as it roasts, and that it is done when the skin is brown and crackling.
+  source: s03-santai-babi-guling-lawar
+  locator: The method is spectacular. The pig’s belly is stuffed with spices such as chili, turmeric, garlic and ginger, along with vegetables such as cassava leaves, then skewered on a pole and turned over the fire as it roasts. It is done when the skin is brown and crackling.
+- key: p-roasted-on-a-rack
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 2
+  label: On a roasting rack
+  what_changes: One recipe puts the suckling pig on a roasting rack and roasts it in a hot oven at 220°C for approximately one hour.
+  source: s01-bali-com-guling
+  locator: Place suckling pig on roasting rack and roast in hot oven (220°C / 425°F) for approximately 1 hour.
+- key: p-the-pork-belly-roll
+  kind: preparation
+  dimension: modern_adaptation
+  sequence: 1
+  label: The pork belly roll
+  what_changes: One account calls babi guling a spit-roasted suckling pig, says the traditional method of making it, rubbing the cavity with a mixture of spices and sometimes tapioca leaves and then the skin with turmeric juice, is not readily accessible to the home cook, and offers a pork belly rolled into a long cylinder instead, noting that almost any cut of pork will do.
+  source: s05-gourmettraveller-babi-guling
+  locator: One of the most famous delicacies from Hindu Bali, babi guling, or spit-roasted suckling pig, is a firm favourite for any visitor to the island. … The traditional method of making this dish is to rub the cavity with a mixture of spices and sometimes tapioca leaves, then rub the skin with turmeric juice before roasting. … As this option is not readily accessible to the home cook, I have come up with this version using pork belly. … In fact, you can use just about any cut of pork. … then roll to form a long cylinder. Secure with satay sticks or tie at intervals with kitchen string. Brush rind with turmeric juice and leave to marinate in a draughty cool place to dry skin (30 minutes).
+- key: p-the-lawar-beside-it
+  kind: preparation
+  dimension: component_dish
+  sequence: 1
+  label: The lawar beside it
+  what_changes: One account says lawar is served on the same plate as babi guling almost always, and describes it as a mix of chopped vegetables, coconut and finely minced meat with herbs and spices such as lemongrass, kaffir lime leaves, shallots and garlic, with young jackfruit, banana flower or pork skin sometimes going in as well.
+  source: s03-santai-babi-guling-lawar
+  locator: Served on the same plate as babi guling, almost always, is lawar. … Lawar is a mix of chopped vegetables, coconut and finely minced meat with herbs and spices such as lemongrass, kaffir lime leaves, shallots and garlic. Young jackfruit, banana flower or pork skin may also go in.
+- key: s-the-crackling-and-the-flesh
+  kind: sensory
+  sequence: 1
+  label: The crackling and the flesh
+  sensory_text: One account says crisp skin and spice-infused meat are the heart of the dish.
+  source: s03-santai-babi-guling-lawar
+  locator: Crisp skin and spice-infused meat are the heart of the dish.
+- key: t-carve-it-plate-it-and-eat-it
+  kind: at_the_table
+  sequence: 1
+  label: Carve it, plate it, eat it
+  instruction_text: When serving, first remove the crisp skin with a strong carving knife, then loosen the meat from the bones and cut it into even dice or slices, place a heaped tablespoon of stuffing on each serving plate and top it with the meat and skin, and traditionally eat the dish with jukut nangka mekuah and steamed rice.
+  source: s02-baliblog-guling
+  locator: When serving, first remove the crisp skin with a strong carving knife, then loosen meat from the bones and cut into even dice or slices. Place a heaped tablespoon of stuffing on each serving plate, then top with meat and skin. Traditionally this dish is eaten with Jukut Nangka Mekuah and steamed rice.
+- key: t-sambal-on-the-side
+  kind: at_the_table
+  sequence: 2
+  label: Sambal on the side
+  instruction_text: One account calls the sambal goreng a fried condiment, and says that when eating the lawar with rice you take a small amount of it, put it on the side of the plate, and add just a bit to each bite you take.
+  source: s04-michaeltenzer-lawar
+  locator: This amazing substance is called sambal goreng (fried condiment) … Later when eating the lawar with rice, take a small amount and put it on the side of the plate, adding just a bit to each bite you take.
+- key: q-where-is-the-most-famous
+  kind: question
+  sequence: 1
+  label: Where is the most famous?
+  question_text: Where is the most famous babi guling said to come from?
+  answer_text: One account says the most famous babi guling is said to come from Gianyar regency.
+  source: s01-bali-com-guling
+  locator: The most famous babi guling is said to come from Gianyar regency.
+- key: q-can-it-be-made-without-pork
+  kind: question
+  sequence: 2
+  label: Can it be made without pork?
+  question_text: Can babi guling be made without pork?
+  answer_text: One account notes that although it is traditionally made with pork, be guling can also be prepared using other meats, such as duck or chicken.
+  source: s01-bali-com-guling
+  locator: Although traditionally made with pork, be guling can also be prepared using other meats, such as duck or chicken.
+- key: q-what-does-the-name-mean
+  kind: question
+  sequence: 3
+  label: What does the name mean?
+  question_text: What does the word guling mean in babi guling?
+  answer_text: One account says guling means "to roll" in Indonesian, and describes the pig as roasted while being turned continuously until the skin turns brown and becomes crispy.
+  source: s01-bali-com-guling
+  locator: The pig’s stomach is filled with spices and vegetables like cassava leaves and then roasted while being turned continuously (guling means “to roll” in Indonesian) until fully cooked, marked by the skin turning brown and becoming crispy.
+- key: q-how-long-does-lawar-keep
+  kind: question
+  sequence: 4
+  label: How long does the lawar keep?
+  question_text: How long does the lawar keep?
+  answer_text: 'One account says it spoils quickly and is meant to be eaten within about half a day of being made, and that it cannot be prepared in advance: it is food for that day.'
+  source: s03-santai-babi-guling-lawar
+  locator: 'Lawar spoils quickly and is meant to be eaten within about half a day of being made. It can’t be prepared in advance: it is food for that day.'
+- key: q-what-is-the-pureest-lawar
+  kind: question
+  sequence: 5
+  label: What is the purest lawar?
+  question_text: What is the purest version of lawar?
+  answer_text: One account says the purest version is made with slivers of pork fat for the meat, and has pork blood mixed into the final product.
+  source: s04-michaeltenzer-lawar
+  locator: The "purest" version of lawar is made with slivers of pork fat for the meat, and has pork blood mixed into the final product.
+- key: q-how-do-you-know-it-is-cooked
+  kind: question
+  sequence: 6
+  label: How do you know it is cooked?
+  question_text: How do you know when the pig is cooked?
+  answer_text: One account says to test the meat by inserting a skewer into the thickest part, and that the piglet is cooked when the liquid runs clear.
+  source: s02-baliblog-guling
+  locator: Test if the meat is done by inserting a skewer into the thickest part. If the liquid runs clear the piglet is cooked.
+- key: q-how-much-does-a-plate-cost
+  kind: question
+  sequence: 7
+  label: What does a plate cost?
+  question_text: What does a plate of babi guling cost?
+  answer_text: One account says the price varies by place and portion, and gives Pelago's December 2025 figure of 65,000 rupiah for a plate at Ibu Oka 3, about 3.50 US dollars, and Bali Holiday Secrets' July 2026 range of around 25,000–35,000 rupiah for a regular plate.
+  source: s03-santai-babi-guling-lawar
+  locator: It varies by place and portion. … According to Pelago (updated December 2025), a plate at Ibu Oka 3 costs 65,000 rupiah (about 3.50 US dollars). … Bali Holiday Secrets (July 2026) puts a regular plate at around 25,000–35,000 rupiah
+- key: q-why-do-some-warungs-have-men-in-their-name
+  kind: question
+  sequence: 8
+  label: Why do some warungs carry "Men"?
+  question_text: Why do some of the warungs that serve babi guling have "Men" in the name?
+  answer_text: One account says some of the well-known warungs that serve the dish have names that start with "Men", a Balinese honorific title often given to women who are the head cook, or the face of the warung.
+  source: s01-bali-com-guling
+  locator: In Bali, some of the well-known warungs (local eateries) that serve babi guling have names that start with “Men,” which is a Balinese honorific title, often given to women who are the head cook or the face of the warung.
+- key: q-how-long-does-it-take
+  kind: question
+  sequence: 9
+  label: How long does it take to roast?
+  question_text: How long does the pork take to roast?
+  answer_text: One recipe roasts the pork for 30 minutes until the skin crackles, then lowers the oven and bakes it for 1-1½ hours more, and rests it for 10 minutes before serving.
+  source: s05-gourmettraveller-babi-guling
+  locator: Place pork on a rack in a baking dish and roast until skin crackles (30 minutes), then reduce oven to 175C and baste occasionally with pan juices until juices run clear when the thickest part of the pork is pierced with a skewer (1-1½ hours). Rest in a warm place to allow fat to settle (10 minutes).
+- key: ctx-the-hindu-island
+  kind: present_day
+  context_kind: local_tradition
+  sequence: 1
+  label: The Hindu island
+  difference: 'One account notes that Indonesia has more Muslims than any other country in the world, that pork dishes are rare in most Indonesian towns, and that Bali is different: most of the island''s people are Hindu and pork is an essential feast food for festivals and rituals.'
+  country: Indonesia
+  region: Bali
+  source: s03-santai-babi-guling-lawar
+  locator: Indonesia has more Muslims than any other country in the world. Because Islam forbids eating pork, you rarely see pork dishes in most Indonesian towns. … Bali is different. Most of the island’s people are Hindu, and pork is an essential feast food for festivals and rituals. The best-known examples are **babi guling**, whole roast suckling pig, and **lawar**, which is served alongside it.
+- key: ctx-the-festival-calendar
+  kind: present_day
+  context_kind: local_tradition
+  sequence: 2
+  label: The festival calendar
+  difference: One account says Galungan, one of the greatest festivals of Balinese Hinduism, comes around in the Balinese pawukon calendar, a 210-day cycle, and celebrates the victory of good over evil.
+  country: Indonesia
+  region: Bali
+  source: s03-santai-babi-guling-lawar
+  locator: One of the greatest festivals of Balinese Hinduism is **Galungan**. It comes around in the Balinese pawukon calendar, a 210-day cycle, and celebrates the victory of good (dharma) over evil (adharma).
+- key: ctx-the-feast-foods
+  kind: present_day
+  context_kind: local_tradition
+  sequence: 3
+  label: The feast and the day before it
+  difference: One account says the pig, roasted on a turning spit until the skin is brown and crisp, was originally a feast for rituals and religious occasions, and that on penampahan, the day before the great Hindu festival Galungan, pigs and chickens are slaughtered for festival dishes.
+  country: Indonesia
+  region: Bali
+  source: s03-santai-babi-guling-lawar
+  locator: Babi guling (be guling in Balinese) is a suckling pig stuffed with spices and vegetables and roasted on a turning spit until the skin is brown and crisp. It was originally a feast for rituals and religious occasions. … On penampahan, the day before the great Hindu festival Galungan, pigs and chickens are slaughtered for festival dishes.
+- key: ctx-the-cooking-crew
+  kind: present_day
+  context_kind: local_tradition
+  sequence: 4
+  label: The cooking crew
+  difference: One account describes making the lawar as a task called mebat, a verb meaning to chop, that begins at dawn on feast day, when people gather together and their heavy knives go at the meat, spices or vegetables on wooden boards, and says the meal is usually ready in late morning.
+  country: Indonesia
+  region: Bali
+  source: s04-michaeltenzer-lawar
+  locator: 'The process of making lawar is called "mebat", a verb meaning to chop. … The process begins at dawn on feast day, when people gather together and begin making the tek-tek-tek sounds of their heavy knives going at the meat, spices or vegetables on wooden cutting surfaces. … The meal is usually ready in late morning. '
+- key: ctx-the-dish-on-the-menu
+  kind: present_day
+  context_kind: local_tradition
+  sequence: 5
+  label: The dish on the menu
+  difference: One account says the pig was originally prepared as an offering for ceremonies, both traditional and religious, but that today it is also sold as a dish in food stalls, restaurants and even certain hotels across Bali.
+  country: Indonesia
+  region: Bali
+  source: s01-bali-com-guling
+  locator: Originally, babi guling was prepared as an offering for ceremonies, both traditional and religious, but today it is also sold as a dish in food stalls, restaurants, and even certain hotels across Bali.
+- key: study-how-to-order-it
+  kind: study
+  study_kind: ordering_guide
+  sequence: 1
+  label: How to order it
+  sensory_text: One account sets out where the well-known warungs are, when to go, and what to ask about the lawar.
+  study_payload:
+    steps:
+    - label: Go by around midday
+      text: Among the warungs best known to travellers are Ibu Oka 3 in Ubud, Pak Malen on Sunset Road in Kuta and Chandra in Denpasar; many close when they sell out, so go by around midday.
+    - label: Ask about the lawar
+      text: Red lawar may contain pig's blood; if that concerns you, choose white lawar, made without blood, or ask when ordering.
+    - label: Mind your guests
+      text: Islam forbids eating pork, so avoid inviting Muslim friends to a babi guling warung; Bali has plenty of halal restaurants, and you can choose Balinese dishes without pork, such as bebek betutu.
+  source: s03-santai-babi-guling-lawar
+  locator: There are warungs (small eateries) specializing in babi guling all over Bali. Among those best known to travelers are Ibu Oka 3 in Ubud, Pak Malen on Sunset Road in Kuta and Chandra in Denpasar. Many close when they sell out, so go by around midday. … Red lawar (lawar merah) may contain pig’s blood. If that concerns you, choose white lawar (lawar putih), made without blood, or ask when ordering. … Islam forbids eating pork, so avoid inviting Muslim friends to a babi guling warung. Bali has plenty of halal restaurants. Choose Balinese dishes without pork, such as bebek betutu (duck stuffed with spices and roasted).

@@ -25,6 +25,4 @@
   --font-hand: "Kalam", "Noto Sans Devanagari", cursive;
   /* the stroke under H2 */
   --ink-rule: url(/assets/ink-rule.svg) no-repeat left bottom / 120px 9px;
-  /* desktop section padding-block (44px on phones) */
-  --section-pad: 80px;
 }

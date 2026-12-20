@@ -52,6 +52,18 @@ export function registerTaxonomyRoutes(app: FastifyInstance): void {
         slug: categories.slug,
         parentId: categories.parentId,
         icon: categories.icon,
+        // THE CATEGORY'S KIND -- and the browse page needs it.
+        //
+        // The vocabulary holds four kinds (dish-type, cuisine, family,
+        // course-group), and a filter that offers them without saying
+        // which kind each value belongs to cannot group them: a reader
+        // would see "Mains" and "Curry" in one list with nothing to
+        // tell them apart.
+        //
+        // It is also the only way to ask for the COURSES: the course
+        // vocabulary is `kind = 'course-group'`, and without `kind` in
+        // the projection there is no way to find it.
+        kind: categories.kind,
       })
       .from(categories)
       .orderBy(categories.displayOrder, categories.name);

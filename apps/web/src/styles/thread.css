@@ -1,0 +1,946 @@
+/*
+   THE THREAD PAGE -- WP-V4 STEP 4.
+
+   The stylesheet for `/history/<slug>`, the scroll story
+   (docs/design/PAGES.md "## Thread /history/<slug> -- the scroll
+   story").
+
+   WHY IT IS ITS OWN STYLESHEET
+
+   The page's rules used to live in `global.css`, alongside every
+   other page's. They are here so that the design lane's guard can
+   SEE them -- a stylesheet the guard does not read is a stylesheet
+   whose raw values nobody checks.
+
+   DIRECTION 2 TOKENS ONLY
+
+   Every colour is a `var()`, every font-size is a `var()`, every
+   font-family is a `var()`. No raw hex, no raw px font-size, no raw
+   font stack. `scripts/design/check-design-css.mjs` is the gate.
+
+   THE ORDER IS THE DOM ORDER
+
+   The page's sections are laid out with CSS at a width; nothing is
+   reordered. There is no `order:` and no `row-reverse` anywhere in
+   this file.
+
+   THE TWO LAYOUTS
+
+   At 1200px and above: the STICKY MAP (7fr) beside the STEPS (5fr).
+   Below 1200px: the steps are STACKED, each with a static locator,
+   and there is no scroll-driven map.
+
+   THE GRID TRAP
+
+   A grid's implicit column is sized to its CONTENT, so a grid item
+   needs `minmax(0, 1fr)` and `min-width: 0` -- otherwise a long
+   dish name widens the column and the document scrolls sideways.
+*/
+
+.thread-head {
+  padding-block: var(--space-7) var(--space-6);
+}
+
+.thread-head__kicker {
+  margin: 0 0 var(--space-3);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.thread-head__title {
+  margin: 0 0 var(--space-4);
+  font-family: var(--display);
+  font-size: var(--fs-display-2);
+  line-height: var(--lh-snug);
+  color: var(--ink);
+}
+
+.thread-head__definition {
+  margin: 0 0 var(--space-4);
+  max-width: 46rem;
+  font-family: var(--body);
+  font-size: var(--fs-lede);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+
+.thread-head__note {
+  margin: 0 0 var(--space-5);
+  max-width: 46rem;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--accent);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+
+.thread-skip {
+  padding-block: 0 var(--space-5);
+}
+
+.thread-skip__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.thread-empty {
+  padding-block: var(--space-8);
+  color: var(--sub);
+}
+
+/*
+   THE STORY: THE MAP AND THE STEPS.
+
+   At 1200px and above the map is SEVEN TWELFTHS of the width and the
+   steps are FIVE. The map is STICKY, so it holds its place while the
+   reader walks the steps.
+
+   THE STICKY RULE LIVES WITH THE MAP, NOT WITH THE PAGE.
+
+   The page's grid places the map in column one; the sticky rule is
+   on the map's own wrapper. Two rules fighting over one sticky
+   element is how a sticky map ends up not sticky.
+*/
+.thread-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding-block: 0 var(--space-8);
+}
+
+.thread-story__map {
+  min-width: 0;
+}
+
+.thread-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thread-step {
+  min-width: 0;
+}
+
+.thread-step__between {
+  padding-block: var(--space-3) var(--space-2);
+}
+
+/*
+   THE GAP LINE.
+
+   The honest statement that the record links nothing between these
+   two places. It is NOT a dotted rule and NOT an arrow: a rule
+   between two places would be a claim that a movement happened, and
+   that is exactly the claim the page refuses to make.
+*/
+.thread-step__gap {
+  margin: 0;
+  font-family: var(--script);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sabi);
+}
+
+/*
+   THE RECORDED-MOVEMENT LINE.
+
+   When the record DOES link two places, the line says so in the
+   record's own words: the relation's name and its reason.
+*/
+.thread-step__link-note {
+  margin: 0;
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+
+.thread-step__link-word {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--influence);
+}
+
+.thread-step__card {
+  padding: var(--space-5);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.thread-step__number {
+  margin: 0 0 var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+.thread-step__title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-snug);
+}
+
+/*
+   THE STEP'S TITLE LINK.
+
+   It is a heading with a link inside it, and a link that is only as
+   tall as its text is not a 44 px target -- at 1440 px it measured
+   39 px, and at 320 px it measured 31 px.
+
+   The link is given the target, not the heading: `display: inline-flex`
+   with a `min-height` and `align-items: center`, so the text sits in
+   the middle of the target.
+
+   It is NOT `display: inline-flex` WITH A WHITE-SPACE WRAP PROBLEM:
+   a flex box does not wrap, so the name would run wide on a narrow
+   screen. So the link is a BLOCK with a `min-height` -- a block wraps
+   and still states the target.
+*/
+.thread-step__link {
+  display: block;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.thread-step__place {
+  margin: 0 0 var(--space-3);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  color: var(--ink);
+}
+
+/*
+   THE PLACE'S NOTE.
+
+   When the record names a place but carries no point for it, the
+   note says so -- and it is styled as a note, not as the place.
+*/
+.thread-step__place-note {
+  color: var(--sub);
+}
+
+.thread-step__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-4);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+.thread-step__relation {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.thread-step__relation--influenced {
+  color: var(--influence);
+}
+
+.thread-step__relation--resembles {
+  color: var(--association);
+}
+
+.thread-step__relation--tentative {
+  color: var(--sub);
+}
+
+.thread-step__body {
+  margin: 0 0 var(--space-4);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+
+.thread-step__claims {
+  margin: 0 0 var(--space-4);
+}
+
+.thread-step__claims-summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  color: var(--sub);
+  cursor: pointer;
+}
+
+.thread-step__claim-list {
+  margin: var(--space-2) 0 0;
+  padding-inline-start: var(--space-4);
+}
+
+.thread-step__claim {
+  margin-block: var(--space-3);
+}
+
+.thread-step__claim-title {
+  margin: 0 0 var(--space-1);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.thread-step__claim-meta {
+  margin: 0 0 var(--space-1);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--sub);
+}
+
+.thread-step__claim-source {
+  margin: 0;
+  font-family: var(--body);
+  font-size: var(--fs-small);
+}
+
+/*
+   THE CLAIM'S SOURCE LINK.
+
+   A source is the reader's way out of the thread, and a link that is
+   18 px tall is not a target the reader can press. It is a BLOCK
+   with a `min-height`, so it states the target AND wraps.
+*/
+.thread-step__claim-source a {
+  display: block;
+  min-height: 44px;
+  padding-block: var(--space-3);
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.thread-step__claim-source--missing {
+  color: var(--sub);
+}
+
+/*
+   SABI, AT A STEP.
+
+   Sabi's lines are set in the site's hand, in Sabi's own colour, and
+   they are the page's guide -- never the record's claim.
+*/
+.thread-step__sabi {
+  margin: var(--space-3) 0 0;
+  font-family: var(--script);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sabi);
+}
+
+/*
+   THE RECORDED MOVEMENTS, in words.
+
+   Every line the map draws, named. It sits right after the story, so
+   a reader who has just walked the steps can see what the lines
+   between them mean.
+*/
+.thread-movements {
+  padding-block: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.thread-movements__heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-snug);
+}
+
+.thread-movements__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.thread-movements__item {
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.thread-movements__line {
+  margin: 0 0 var(--space-2);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+
+.thread-movements__steps {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+/*
+   THE MOVEMENTS' STEP LINKS.
+
+   They point at the two steps the line joins, so they are the reader's
+   way to walk to either end of it -- and they must be a target.
+*/
+.thread-movements__steps a {
+  display: inline-block;
+  min-height: 44px;
+  padding-block: var(--space-3);
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/*
+   THE LIST: EVERY PLACE, AS TEXT.
+
+   The list is the thread's steps as a flat list, and it is what the
+   skip link points at.
+*/
+.thread-list {
+  padding-block: var(--space-7);
+  border-top: 1px solid var(--line);
+}
+
+.thread-list__heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-snug);
+}
+
+.thread-list__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.thread-list__item a {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  align-items: baseline;
+  min-height: 44px;
+  padding-block: var(--space-2);
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.thread-list__number {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+.thread-list__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.thread-list__place {
+  grid-column: 2;
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE THREAD AT A GLANCE -- THE SMALL MULTIPLES.
+
+   ONE FRAME, EIGHT VIEWS INTO IT.
+
+   Every miniature is drawn from the SAME frame -- the same bounds, the
+   same scale -- so the reader can compare the places. A miniature
+   that zoomed to its own dish would make eight dishes look like eight
+   different scales.
+*/
+.thread-glance-section {
+  padding-block: var(--space-7);
+  border-top: 1px solid var(--line);
+}
+
+.thread-glance-section__heading {
+  margin: 0 0 var(--space-2);
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-snug);
+}
+
+.thread-glance-section__lede {
+  margin: 0 0 var(--space-5);
+  max-width: 46rem;
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+
+.thread-glance {
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-5);
+}
+
+.thread-glance__item {
+  min-width: 0;
+}
+
+.thread-glance__link {
+  display: block;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.thread-glance__map {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--bg);
+  border-radius: var(--radius);
+}
+
+/*
+   THE MINIATURE'S FRAME.
+
+   A hairline around the picture, so the reader can see that this is a
+   WINDOW onto the thread's places and not the whole world.
+*/
+.thread-glance__frame {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+/*
+   THE OTHER PLACES, in the miniature.
+
+   They are outlines, so the dish the miniature is about is the only
+   filled mark. The faintness is opacity on a DECORATIVE mark: the
+   place names are all in the text below.
+*/
+.thread-glance__other {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+/*
+   THIS DISH'S PLACE.
+
+   The one mark the miniature is about: a filled disc in the accent.
+*/
+.thread-glance__mark {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.thread-glance__caption {
+  margin: var(--space-2) 0 0;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.thread-glance__name {
+  margin: var(--space-1) 0 0;
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.thread-glance__empty {
+  margin: 0;
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  color: var(--sub);
+}
+
+/*
+   THE KEY.
+
+   It says what each mark CLAIMS. And it is honest about the mark that
+   is mostly absent: the record carries very few recorded movements
+   between these places, so most of the story's edges are unmarked.
+*/
+.thread-key {
+  padding: var(--space-5);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.thread-key__heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--display);
+  font-size: var(--fs-lede);
+  line-height: var(--lh-snug);
+}
+
+.thread-key__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.thread-key__item {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+}
+
+.thread-key__mark {
+  grid-row: 1 / span 2;
+  align-self: center;
+  justify-self: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+}
+
+.thread-key__mark--step {
+  background: var(--accent);
+}
+
+.thread-key__mark--recorded {
+  background: none;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  height: 0.125rem;
+  width: 1.25rem;
+}
+
+.thread-key__mark--unrecorded {
+  background: none;
+  border: 2px dashed var(--line-strong);
+}
+
+.thread-key__label {
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.thread-key__meaning {
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE THREAD'S TRAITS AND NOTES.
+*/
+.thread-traits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-6);
+}
+
+.thread-trait__label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.thread-trait__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.thread-trait__pill {
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.thread-note {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.thread-note__label {
+  margin: 0 0 var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.thread-closing {
+  padding-block: var(--space-7);
+}
+
+.thread-closing__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/*
+   THE MAP.
+
+   It is the island's own frame, and it holds the map's canvas and
+   the map's three states.
+*/
+.thread-map {
+  position: relative;
+  min-width: 0;
+}
+
+/*
+   BELOW 1200px THERE IS NO MAP.
+
+   "< 1200 px: steps stacked, each with a static locator; no
+   scroll-driven map."
+
+   So at that width the map is GONE, and each step carries its own
+   static locator instead -- the same picture, drawn from the same
+   frame, at a size that fits a stacked column.
+
+   The map is hidden with `display: none`, not with `visibility`, so
+   the island never hydrates and MapLibre is never fetched: a picture
+   that is not on the page should not cost a WebGL context.
+*/
+@media (max-width: 1199px) {
+  .thread-story__map {
+    display: none;
+  }
+}
+
+/*
+   THE STEP'S STATIC LOCATOR.
+
+   A small picture of the thread's places with this step's place
+   marked in it, drawn from the thread's shared frame.
+*/
+.thread-locator {
+  margin: 0 0 var(--space-4);
+}
+
+.thread-locator__map {
+  display: block;
+  width: 100%;
+  max-width: 18rem;
+  height: auto;
+  background: var(--bg);
+  border-radius: var(--radius);
+}
+
+.thread-locator__caption {
+  margin: var(--space-2) 0 0;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.thread-locator__empty {
+  margin: 0 0 var(--space-4);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+.thread-map__canvas {
+  width: 100%;
+  height: 24rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.thread-map__note {
+  margin: var(--space-3) 0 0;
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+/*
+   THE MAP'S OWN ATTRIBUTION CONTROL IS A SECOND CREDIT.
+
+   MapLibre draws an attribution panel in the corner, where this site's
+   own credit already sits -- so the two STACKED, and on a phone the
+   panel covered the page's own links as well. Hide MapLibre's
+   control and keep the site's credit: one credit, not two, and
+   neither covering the other.
+*/
+.thread-map .maplibregl-ctrl-attrib {
+  display: none;
+}
+
+/*
+   THE TWO LAYOUTS.
+
+   At 1200px and above: the STICKY MAP (7fr) beside the STEPS (5fr).
+
+   Below 1200px: the steps are STACKED, each with a static locator,
+   and the map is not scroll-driven -- a sticky map beside a stacked
+   list would take the whole screen for a picture.
+*/
+@media (min-width: 1200px) {
+  .thread-story {
+    grid-template-columns: 7fr 5fr;
+    align-items: start;
+  }
+
+  .thread-story__map {
+    position: sticky;
+    top: var(--space-6);
+  }
+
+  .thread-map__canvas {
+    height: 34rem;
+  }
+
+  .thread-steps {
+    gap: var(--space-7);
+  }
+
+  .thread-list__items {
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    gap: 0 var(--space-6);
+  }
+
+  .thread-movements__list {
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  }
+
+  .thread-traits {
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+
+  .thread-key__items {
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  }
+}
+
+/*
+   THE ACTIVE STEP.
+
+   The step the reader is at is marked by a rule on its card -- and
+   never by colour alone.
+*/
+.thread-step--active .thread-step__card {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 0 var(--accent);
+}
+
+/*
+   REDUCED MOTION.
+
+   Nothing on this page flies, and nothing on it moves the camera.
+   The rule is here so that the promise is in the stylesheet, not
+   only in the island's JavaScript.
+
+   The active step still CHANGES -- that is a state change, not an
+   animation -- so the rule deliberately does not hide the active
+   card's rule.
+*/
+@media (prefers-reduced-motion: reduce) {
+  .thread-map__canvas {
+    scroll-behavior: auto;
+  }
+
+  .thread-step--active .thread-step__card {
+    transition: none;
+  }
+}
+
+/*
+   THE HOVER AND FOCUS STATES, AT THE END.
+
+   A `:hover` or `:focus-visible` rule BELOW its base rule is a
+   CASCADE BUG -- the base rule wins. So every hover and focus state
+   lives in ONE block at the end of the file, with its base rule
+   above it.
+*/
+@media (hover: hover) {
+  .thread-skip__link:hover {
+    color: var(--accent-dark);
+  }
+
+  .thread-closing__link:hover {
+    color: var(--accent-dark);
+  }
+
+  .thread-step__link:hover {
+    text-decoration: underline;
+  }
+
+  .thread-glance__link:hover .thread-glance__name {
+    text-decoration: underline;
+  }
+}
+
+.thread-skip__link:focus-visible,
+.thread-closing__link:focus-visible,
+.thread-step__link:focus-visible,
+.thread-glance__link:focus-visible,
+.thread-list__item a:focus-visible,
+.thread-step__claims-summary:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius);
+}
