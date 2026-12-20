@@ -382,6 +382,33 @@ const jsonLd = [
       bundle, so every dish page would download it -- even the ones
       that do not render the journey. See `DishJourneyPilot.tsx`.
     */}
+    {
+      /*
+       * ADR-003 CJK FACES — SERVED STATICALLY, NOT BUNDLED IN global.css.
+       *
+       * The four CJK Noto families carry ~1.24 MB (1,371 unicode-range
+       * @font-face rules). Keeping them out of global.css cuts render-blocking
+       * CSS by >90% gzip while still loading CJK synchronously on zh/ja pages
+       * and asynchronously on all other locales (so CJK endonyms on English
+       * or Arabic dish pages render cleanly without blocking first paint).
+       */
+      locale === "zh" || locale === "ja" ? (
+        <link rel="stylesheet" href="/fonts/noto-cjk.css" />
+      ) : (
+        <>
+          <link
+            rel="stylesheet"
+            href="/fonts/noto-cjk.css"
+            media="print"
+            onload="this.media='all'"
+          />
+          <noscript>
+            <link rel="stylesheet" href="/fonts/noto-cjk.css" />
+          </noscript>
+        </>
+      )
+    }
+
     <slot name="head-extra" />
   </head>
   {/*
