@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -12,6 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { geoEntities } from "./geography.js";
+import { sources } from "./sources.js";
 
 // =====================================================================
 // INGREDIENTS
@@ -635,5 +637,65 @@ export const ingredientTranslations = pgTable(
     ingredientLanguageUnique: unique(
       "ingredient_translations_ingredient_id_language_unique",
     ).on(t.ingredientId, t.language),
+  }),
+);
+
+// ───────────────────────────────────────────────────────────────────────────
+// ingredient_components -- migration 0076
+//
+// Component breakdown for compound ingredients (spice pastes, sauces,
+// broths, doughs) linking a parent ingredient to its constituent
+// ingredients with evidence provenance.
+// ───────────────────────────────────────────────────────────────────────────
+export const ingredientComponents = pgTable(
+  "ingredient_components",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    parentIngredientId: uuid("parent_ingredient_id")
+      .notNull()
+      .references(() => ingredients.id, { onDelete: "cascade" }),
+    componentIngredientId: uuid("component_ingredient_id")
+      .notNull()
+      .references(() => ingredients.id, { onDelete: "cascade" }),
+    isOptional: boolean("is_optional").notNull().default(false),
+    position: integer("position").notNull().default(0),
+    note: text("note"),
+    evidenceStatus: text("evidence_status")
+      .$type<"documented" | "likely" | "disputed" | "unverified">()
+      .notNull()
+      .default("unverified"),
+    disputed: boolean("disputed").notNull().default(false),
+    sourceId: uuid("source_id").references(() => sources.id, {
+      onDelete: "set null",
+    }),
+    locator: text("locator"),
+    scopeNote: text("scope_note"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    notSelfCheck: check(
+      "ingredient_components_not_self_check",
+      sql`${t.parentIngredientId} <> ${t.componentIngredientId}`,
+    ),
+    evidenceStatusCheck: check(
+      "ingredient_components_evidence_status_check",
+      sql`${t.evidenceStatus} IN ('documented', 'likely', 'disputed', 'unverified')`,
+    ),
+    pairKey: unique("ingredient_components_pair_key").on(
+      t.parentIngredientId,
+      t.componentIngredientId,
+    ),
+    parentIdx: index("ingredient_components_parent_idx").on(
+      t.parentIngredientId,
+      t.position,
+    ),
+    componentIdx: index("ingredient_components_component_idx").on(
+      t.componentIngredientId,
+    ),
   }),
 );
