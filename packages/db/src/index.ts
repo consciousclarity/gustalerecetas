@@ -77,4 +77,5 @@ export async function mediaProvenanceColumns(): Promise<string[]> {
 
 export * from "./schema/auth.js";
 export * from "./schema/index.js";
+export * from "./schemas/spectrum.js";
 export { schema };

@@ -57,6 +57,8 @@ import {
   type IngredientPageIndex,
 } from "../../lib/anatomyStack";
 import type { DepthAnatomy } from "../../lib/dishDepth";
+import type { IngredientComponent } from "../../types/dish";
+import { Badge } from "../depthCitation";
 
 /** One ingredient as this component needs it. */
 export interface MadeOfIngredient {
@@ -64,6 +66,12 @@ export interface MadeOfIngredient {
   readonly slug: string;
   readonly category?: string | null;
   readonly isOptional?: boolean;
+  /** Structural role (migration 0076). */
+  readonly role?: "core" | "supporting" | "optional" | "regional_variation";
+  /** Regional scope when role is regional_variation or region-specific. */
+  readonly regionalScope?: string | null;
+  /** Breakdown of a compound ingredient (paste, sauce, broth). */
+  readonly components?: readonly IngredientComponent[];
   /** Whether the ingredient is a prepared component (a stock, a paste). */
   readonly isPrepared?: boolean;
   /** The number the legend cites this ingredient as. */
@@ -91,15 +99,30 @@ export interface DishMadeOfProps {
 function IngredientLink({
   ingredient,
   hasPage,
+  role,
+  regionalScope,
 }: {
   ingredient: AnatomyStackIngredient;
   hasPage: boolean;
+  role?: MadeOfIngredient["role"];
+  regionalScope?: string | null;
 }) {
+  const qualifier =
+    role === "regional_variation"
+      ? regionalScope
+        ? `regional (${regionalScope})`
+        : "regional variation"
+      : ingredient.isOptional || role === "optional"
+        ? "optional"
+        : regionalScope
+          ? regionalScope
+          : null;
+
   const label = (
     <>
       {ingredient.name}
-      {ingredient.isOptional ? (
-        <span className="dp-made__optional">optional</span>
+      {qualifier ? (
+        <span className="dp-made__optional">{qualifier}</span>
       ) : null}
     </>
   );
@@ -113,6 +136,43 @@ function IngredientLink({
     >
       {label}
     </a>
+  );
+}
+
+function CompoundBreakdown({
+  components,
+  known,
+}: {
+  components?: readonly IngredientComponent[];
+  known: ReadonlySet<string>;
+}) {
+  if (!components || components.length === 0) return null;
+  const firstEvidence = components[0]?.evidence ?? "unverified";
+  return (
+    <div className="dp-made__components">
+      <span className="dp-made__components-label">Made from:</span>{" "}
+      {components.map((comp, idx) => (
+        <span key={comp.ingredientId} className="dp-made__component-item">
+          {idx > 0 ? ", " : ""}
+          {known.has(comp.slug) ? (
+            <a
+              className="dp-made__component-link"
+              href={`/ingredients/${comp.slug}/`}
+            >
+              {comp.name}
+            </a>
+          ) : (
+            comp.name
+          )}
+          {comp.isOptional ? (
+            <span className="dp-made__optional">optional</span>
+          ) : null}
+        </span>
+      ))}
+      <span className="dp-made__components-badge">
+        <Badge evidence={firstEvidence} />
+      </span>
+    </div>
   );
 }
 
@@ -143,7 +203,10 @@ function IngredientList({
               hasPage: true,
             }}
             hasPage={known.has(ingredient.slug)}
+            role={ingredient.role}
+            regionalScope={ingredient.regionalScope}
           />
+          <CompoundBreakdown components={ingredient.components} known={known} />
         </li>
       ))}
     </ul>
@@ -164,9 +227,11 @@ function IngredientList({
 function TierTwoLayers({
   stack,
   known,
+  metaBySlug,
 }: {
   stack: AnatomyStack;
   known: ReadonlySet<string>;
+  metaBySlug: ReadonlyMap<string, MadeOfIngredient>;
 }) {
   if (stack.layers.length === 0) return null;
   return (
@@ -179,14 +244,23 @@ function TierTwoLayers({
           </h3>
           <p className="dp-made__layer-blurb">{layer.blurb}</p>
           <ul className="dp-made__list">
-            {layer.ingredients.map((ingredient) => (
-              <li key={ingredient.slug} className="dp-made__cell">
-                <IngredientLink
-                  ingredient={ingredient}
-                  hasPage={known.has(ingredient.slug)}
-                />
-              </li>
-            ))}
+            {layer.ingredients.map((ingredient) => {
+              const meta = metaBySlug.get(ingredient.slug);
+              return (
+                <li key={ingredient.slug} className="dp-made__cell">
+                  <IngredientLink
+                    ingredient={ingredient}
+                    hasPage={known.has(ingredient.slug)}
+                    role={meta?.role}
+                    regionalScope={meta?.regionalScope}
+                  />
+                  <CompoundBreakdown
+                    components={meta?.components}
+                    known={known}
+                  />
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}
@@ -308,9 +382,13 @@ export function DishMadeOf({
       !tierSlugs.has(ingredient.slug),
   );
 
+  const metaBySlug = new Map(ingredients.map((i) => [i.slug, i]));
+
   return (
     <div className="dp-made">
-      {!hasPlate ? <TierTwoLayers stack={stack} known={knownSet} /> : null}
+      {!hasPlate ? (
+        <TierTwoLayers stack={stack} known={knownSet} metaBySlug={metaBySlug} />
+      ) : null}
 
       {hasPlate && ordinary.length > 0 ? (
         <section className="dp-made__block">
@@ -344,14 +422,23 @@ export function DishMadeOf({
         <section className="dp-made__block">
           <h3 className="dp-made__heading">Prepared components</h3>
           <ul className="dp-made__list">
-            {prepared.map((item) => (
-              <li key={item.slug} className="dp-made__cell">
-                <IngredientLink
-                  ingredient={item}
-                  hasPage={knownSet.has(item.slug)}
-                />
-              </li>
-            ))}
+            {prepared.map((item) => {
+              const meta = metaBySlug.get(item.slug);
+              return (
+                <li key={item.slug} className="dp-made__cell">
+                  <IngredientLink
+                    ingredient={item}
+                    hasPage={knownSet.has(item.slug)}
+                    role={meta?.role}
+                    regionalScope={meta?.regionalScope}
+                  />
+                  <CompoundBreakdown
+                    components={meta?.components}
+                    known={knownSet}
+                  />
+                </li>
+              );
+            })}
           </ul>
         </section>
       ) : null}

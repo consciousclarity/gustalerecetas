@@ -732,7 +732,12 @@ export function buildDishFacts(input: {
       continue;
     }
 
-    const dimension = primaryDimension(input.dimensions, vocabulary);
+    const dimension =
+      key === "servedAs"
+        ? (primaryDimension(input.dimensions, "serving") ??
+          primaryDimension(input.dimensions, "course") ??
+          primaryDimension(input.dimensions, "context"))
+        : primaryDimension(input.dimensions, vocabulary);
     if (!dimension) {
       // The FAMILY row reads "Not yet classified" when the dish has no
       // published family -- NOT "No evidence".

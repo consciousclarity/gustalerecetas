@@ -13,14 +13,28 @@ import {
 } from "drizzle-orm/pg-core";
 import { geometry } from "./custom-types.js";
 import { geoEntities } from "./geography.js";
-import { ingredients, ingredientVariants } from "./ingredients.js";
+import {
+  ingredientCategories,
+  ingredients,
+  ingredientVariants,
+} from "./ingredients.js";
 import type {
   DisputeState,
   EvidenceStatus,
   ResearchOutcome,
 } from "./sources.js";
 import { sources } from "./sources.js";
-import { categories, preparationMethods, tags } from "./taxonomy.js";
+import {
+  categories,
+  dishContexts,
+  dishCourses,
+  dishCuisines,
+  dishFamilies,
+  dishTechniques,
+  dishTraditions,
+  preparationMethods,
+  tags,
+} from "./taxonomy.js";
 
 // =====================================================================
 // DISHES
@@ -397,6 +411,10 @@ export const dishNames = pgTable(
     name: text("name").notNull(),
     kind: text("kind").notNull().default("endonym"),
     isPrimary: boolean("is_primary").notNull().default(false),
+    regionLabel: text("region_label"),
+    regionGeoId: uuid("region_geo_id").references(() => geoEntities.id, {
+      onDelete: "set null",
+    }),
     source: text("source"),
     sourceRef: text("source_ref"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -412,6 +430,9 @@ export const dishNames = pgTable(
     ),
     dishLangIdx: index("dish_names_dish_lang_idx").on(t.dishId, t.language),
     langIdx: index("dish_names_lang_idx").on(t.language),
+    regionGeoIdx: index("dish_names_region_geo_idx")
+      .on(t.regionGeoId)
+      .where(sql`${t.regionGeoId} IS NOT NULL`),
   }),
 );
 
@@ -511,6 +532,14 @@ export const dishVariants = pgTable(
   }),
 );
 
+export const dishIngredientRole = [
+  "core",
+  "supporting",
+  "optional",
+  "regional_variation",
+] as const;
+export type DishIngredientRole = (typeof dishIngredientRole)[number];
+
 export const dishIngredients = pgTable(
   "dish_ingredients",
   {
@@ -528,6 +557,8 @@ export const dishIngredients = pgTable(
     quantity: text("quantity"),
     unit: text("unit"),
     isOptional: boolean("is_optional").notNull().default(false),
+    role: text("role").$type<DishIngredientRole>().notNull().default("core"),
+    regionalScope: text("regional_scope"),
     preparationNote: text("preparation_note"),
   },
   (t) => ({
@@ -537,6 +568,10 @@ export const dishIngredients = pgTable(
       t.dishId,
       t.ingredientId,
       t.variantId,
+    ),
+    roleCheck: check(
+      "dish_ingredients_role_check",
+      sql`${t.role} IN ('core', 'supporting', 'optional', 'regional_variation')`,
     ),
   }),
 );
@@ -591,5 +626,194 @@ export const dishTags = pgTable(
   },
   (t) => ({
     naturalKey: unique("dish_tags_natural_key").on(t.dishId, t.tagId),
+  }),
+);
+
+// =====================================================================
+// CANONICAL DISH DIMENSION JOINS (GUS-014 / GUS-241)
+// =====================================================================
+
+export const dishDishFamilies = pgTable(
+  "dish_dish_families",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    valueId: uuid("value_id")
+      .notNull()
+      .references(() => dishFamilies.id, { onDelete: "cascade" }),
+    isPrimary: boolean("is_primary").notNull().default(false),
+    provenance: text("provenance").notNull().default("preparation"),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    singlePerDish: unique("dish_dish_families_single").on(t.dishId),
+  }),
+);
+
+export const dishDishCuisines = pgTable(
+  "dish_dish_cuisines",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    valueId: uuid("value_id")
+      .notNull()
+      .references(() => dishCuisines.id, { onDelete: "cascade" }),
+    isPrimary: boolean("is_primary").notNull().default(false),
+    provenance: text("provenance").notNull().default("preparation"),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    singlePerDish: unique("dish_dish_cuisines_single").on(t.dishId),
+  }),
+);
+
+export const dishDishCourses = pgTable(
+  "dish_dish_courses",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    valueId: uuid("value_id")
+      .notNull()
+      .references(() => dishCourses.id, { onDelete: "cascade" }),
+    isPrimary: boolean("is_primary").notNull().default(false),
+    provenance: text("provenance").notNull().default("preparation"),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    singlePerDish: unique("dish_dish_courses_single").on(t.dishId),
+  }),
+);
+
+export const dishDishTechniques = pgTable(
+  "dish_dish_techniques",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    valueId: uuid("value_id")
+      .notNull()
+      .references(() => dishTechniques.id, { onDelete: "cascade" }),
+    provenance: text("provenance").notNull().default("preparation"),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    pairKey: unique("dish_dish_techniques_dish_id_value_id_key").on(
+      t.dishId,
+      t.valueId,
+    ),
+  }),
+);
+
+export const dishDishTraditions = pgTable(
+  "dish_dish_traditions",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    valueId: uuid("value_id")
+      .notNull()
+      .references(() => dishTraditions.id, { onDelete: "cascade" }),
+    provenance: text("provenance").notNull().default("preparation"),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    pairKey: unique("dish_dish_traditions_dish_id_value_id_key").on(
+      t.dishId,
+      t.valueId,
+    ),
+  }),
+);
+
+export const dishDishContexts = pgTable(
+  "dish_dish_contexts",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    valueId: uuid("value_id")
+      .notNull()
+      .references(() => dishContexts.id, { onDelete: "cascade" }),
+    provenance: text("provenance").notNull().default("preparation"),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    pairKey: unique("dish_dish_contexts_dish_id_value_id_key").on(
+      t.dishId,
+      t.valueId,
+    ),
+  }),
+);
+
+export const dishDishIngredientCategories = pgTable(
+  "dish_dish_ingredient_categories",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    valueId: uuid("value_id")
+      .notNull()
+      .references(() => ingredientCategories.id, { onDelete: "cascade" }),
+    provenance: text("provenance").notNull().default("preparation"),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    pairKey: unique("dish_dish_ingredient_categories_dish_id_value_id_key").on(
+      t.dishId,
+      t.valueId,
+    ),
+  }),
+);
+
+export const dishDimensionUnset = pgTable(
+  "dish_dimension_unset",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    dimension: text("dimension").notNull(),
+    reason: text("reason").notNull(),
+    note: text("note"),
+    statementId: uuid("statement_id").references(() => statements.id),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    dishDimKey: unique("dish_dimension_unset_dish_id_dimension_key").on(
+      t.dishId,
+      t.dimension,
+    ),
   }),
 );

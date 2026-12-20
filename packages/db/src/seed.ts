@@ -27,6 +27,8 @@ import {
   JOURNEY_BEATS,
   LINEAGE_METHODS,
   LINEAGES,
+  SEED_INGREDIENT_COMPONENTS,
+  VANGUARD_100_SPECTRUM,
 } from "./seed-data.js";
 
 const url = process.env.DATABASE_URL;
@@ -363,6 +365,9 @@ async function main(): Promise<void> {
 
   // ─── Dish journey beats (P1-1 flagship timelines) ─────────────────────
   await seedJourneyBeats(db, userId);
+
+  // ─── Dish data spectrum (migration 0076) ──────────────────────────────
+  await seedDishSpectrum(db, userId);
 
   console.log(`\nSeed complete. Test dish: ${moussakaSlug}`);
   console.log(
@@ -943,6 +948,190 @@ async function seedJourneyBeats(
       `  ! ${slugMissing} JOURNEY_BEATS slug(s) missing — fix seed-data before shipping`,
     );
   }
+}
+
+/**
+ * Seed the Dish Data Spectrum (migration 0076): sensory profiles, serving
+ * profiles, accompaniments ("served with"), regional name aliases, and
+ * compound ingredient breakdowns.
+ *
+ * Capability-checked: skips cleanly when migration 0076 has not yet been
+ * applied (e.g. during early bootstrap in `repro-ci-db.sh`). Idempotent via
+ * ON CONFLICT DO NOTHING so re-runs never overwrite curated edits.
+ */
+async function seedDishSpectrum(
+  db: ReturnType<typeof drizzle>,
+  userId: string,
+): Promise<void> {
+  const probe = (await db.execute(sql`
+    SELECT to_regclass('public.dish_sensory_profiles') IS NOT NULL AS ready
+  `)) as unknown as Array<{ ready: boolean }>;
+
+  if (!probe[0]?.ready) {
+    console.log(
+      "Skipping dish spectrum seed (migration 0076 tables not yet present).",
+    );
+    return;
+  }
+
+  console.log("Seeding dish data spectrum…");
+
+  const dishIdBySlug = new Map(
+    (
+      await db
+        .select({ id: schema.dishes.id, slug: schema.dishes.slug })
+        .from(schema.dishes)
+    ).map((d) => [d.slug, d.id]),
+  );
+
+  const ingredientIdBySlug = new Map(
+    (
+      await db
+        .select({ id: schema.ingredients.id, slug: schema.ingredients.slug })
+        .from(schema.ingredients)
+    ).map((i) => [i.slug, i.id]),
+  );
+
+  const ensureSource = async (
+    src: {
+      id: string;
+      sourceClass: "S1" | "S2" | "S3" | "S4" | "S5";
+      title: string;
+    } | null,
+  ): Promise<string | null> => {
+    if (!src) return null;
+    await db
+      .insert(schema.sources)
+      .values({
+        id: src.id,
+        sourceType: "web",
+        sourceClass: src.sourceClass,
+        title: src.title,
+        language: "en",
+        createdBy: userId,
+      })
+      .onConflictDoNothing();
+    return src.id;
+  };
+
+  let sensoryCount = 0;
+  let servingCount = 0;
+  let accompanimentCount = 0;
+  let aliasCount = 0;
+
+  for (const entry of VANGUARD_100_SPECTRUM) {
+    const dishId = dishIdBySlug.get(entry.slug);
+    if (!dishId) continue;
+
+    const sensorySourceId = await ensureSource(entry.sensoryProfile.source);
+    await db
+      .insert(schema.dishSensoryProfiles)
+      .values({
+        dishId,
+        flavorTags: entry.sensoryProfile.flavorTags,
+        heatLevel: entry.sensoryProfile.heatLevel,
+        textureTags: entry.sensoryProfile.textureTags,
+        evidenceStatus: entry.sensoryProfile.evidenceStatus,
+        sourceId: sensorySourceId,
+        locator: entry.sensoryProfile.source?.locator ?? null,
+        scopeNote: entry.sensoryProfile.scopeNote,
+      })
+      .onConflictDoNothing();
+    sensoryCount++;
+
+    const servingSourceId = await ensureSource(entry.servingProfile.source);
+    await db
+      .insert(schema.dishServingProfiles)
+      .values({
+        dishId,
+        servingTemp: entry.servingProfile.servingTemp,
+        servingFormat: entry.servingProfile.servingFormat,
+        mealTimings: entry.servingProfile.mealTimings,
+        seasonality: entry.servingProfile.seasonality,
+        prepTimeMin: entry.servingProfile.prepTimeMin,
+        prepTimeMax: entry.servingProfile.prepTimeMax,
+        cookTimeMin: entry.servingProfile.cookTimeMin,
+        cookTimeMax: entry.servingProfile.cookTimeMax,
+        evidenceStatus: entry.servingProfile.evidenceStatus,
+        sourceId: servingSourceId,
+        locator: entry.servingProfile.source?.locator ?? null,
+        scopeNote: entry.servingProfile.scopeNote,
+      })
+      .onConflictDoNothing();
+    servingCount++;
+
+    for (const acc of entry.accompaniments) {
+      const accSourceId = await ensureSource(acc.source);
+      const pairedDishId = acc.pairedDishSlug
+        ? (dishIdBySlug.get(acc.pairedDishSlug) ?? null)
+        : null;
+      const pairedIngredientId = acc.pairedIngredientSlug
+        ? (ingredientIdBySlug.get(acc.pairedIngredientSlug) ?? null)
+        : null;
+
+      await db
+        .insert(schema.dishAccompaniments)
+        .values({
+          dishId,
+          pairedDishId: pairedDishId === dishId ? null : pairedDishId,
+          pairedIngredientId,
+          label: acc.label,
+          labelLocal: acc.labelLocal ?? null,
+          role: acc.role,
+          frequency: acc.frequency,
+          regionNote: acc.regionNote ?? null,
+          sequence: acc.sequence,
+          evidenceStatus: acc.evidenceStatus,
+          sourceId: accSourceId,
+          locator: acc.source?.locator ?? null,
+          scopeNote: acc.scopeNote,
+        })
+        .onConflictDoNothing();
+      accompanimentCount++;
+    }
+
+    for (const alias of entry.regionalAliases) {
+      await db
+        .insert(schema.dishNames)
+        .values({
+          dishId,
+          language: alias.language,
+          script: alias.script ?? null,
+          name: alias.name,
+          kind: alias.kind,
+          isPrimary: false,
+          regionLabel: alias.regionLabel,
+          source: "editorial-seed",
+        })
+        .onConflictDoNothing();
+      aliasCount++;
+    }
+  }
+
+  let componentCount = 0;
+  for (const comp of SEED_INGREDIENT_COMPONENTS) {
+    const parentId = ingredientIdBySlug.get(comp.parentIngredientSlug);
+    const componentId = ingredientIdBySlug.get(comp.componentIngredientSlug);
+    if (!parentId || !componentId || parentId === componentId) continue;
+
+    await db
+      .insert(schema.ingredientComponents)
+      .values({
+        parentIngredientId: parentId,
+        componentIngredientId: componentId,
+        isOptional: comp.isOptional ?? false,
+        position: comp.position,
+        note: comp.note ?? null,
+        evidenceStatus: comp.evidenceStatus,
+        scopeNote: comp.scopeNote,
+      })
+      .onConflictDoNothing();
+    componentCount++;
+  }
+
+  console.log(
+    `  + spectrum seeded: ${sensoryCount} sensory, ${servingCount} serving, ${accompanimentCount} accompaniments, ${aliasCount} regional names, ${componentCount} ingredient components`,
+  );
 }
 
 main().catch((err) => {

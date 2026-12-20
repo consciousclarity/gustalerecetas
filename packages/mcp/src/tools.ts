@@ -27,7 +27,7 @@ import {
   coverage,
   MEDIA_LICENSE_NOTE,
 } from "./attribution.js";
-import { all, ftsQuery, one, SQL, scalarText } from "./queries.js";
+import { all, ftsQuery, hasTable, one, SQL, scalarText } from "./queries.js";
 import type { OpenDataStore } from "./store.js";
 
 /** The default number of search results. */
@@ -671,6 +671,63 @@ export function getDish(
     };
   });
 
+  const sensoryRow = hasTable(store.db, "dish_sensory_profiles")
+    ? one(store.db, SQL.get_dish_sensory_profile.sql, [slug])
+    : null;
+  const sensoryProfile = sensoryRow
+    ? {
+        flavorTags: stringArray(sensoryRow.flavor_tags),
+        heatLevel: text(sensoryRow.heat_level),
+        textureTags: stringArray(sensoryRow.texture_tags),
+        evidenceStatus: text(sensoryRow.evidence_status),
+        disputed: bool(sensoryRow.disputed),
+        sourceId: text(sensoryRow.source_id),
+        locator: text(sensoryRow.locator),
+        scopeNote: text(sensoryRow.scope_note),
+      }
+    : null;
+
+  const servingRow = hasTable(store.db, "dish_serving_profiles")
+    ? one(store.db, SQL.get_dish_serving_profile.sql, [slug])
+    : null;
+  const servingProfile = servingRow
+    ? {
+        servingTemp: text(servingRow.serving_temp),
+        servingFormat: text(servingRow.serving_format),
+        mealTimings: stringArray(servingRow.meal_timings),
+        seasonality: text(servingRow.seasonality),
+        prepTimeMin: num(servingRow.prep_time_min),
+        prepTimeMax: num(servingRow.prep_time_max),
+        cookTimeMin: num(servingRow.cook_time_min),
+        cookTimeMax: num(servingRow.cook_time_max),
+        evidenceStatus: text(servingRow.evidence_status),
+        disputed: bool(servingRow.disputed),
+        sourceId: text(servingRow.source_id),
+        locator: text(servingRow.locator),
+        scopeNote: text(servingRow.scope_note),
+      }
+    : null;
+
+  const accompaniments = hasTable(store.db, "dish_accompaniments")
+    ? all(store.db, SQL.get_dish_accompaniments.sql, [slug]).map((r) => ({
+        id: text(r.id),
+        label: text(r.label),
+        labelLocal: text(r.label_local),
+        role: text(r.role),
+        frequency: text(r.frequency),
+        regionNote: text(r.region_note),
+        explanation: text(r.explanation),
+        sequence: num(r.sequence),
+        pairedDishId: text(r.paired_dish_id),
+        pairedIngredientId: text(r.paired_ingredient_id),
+        evidenceStatus: text(r.evidence_status),
+        disputed: bool(r.disputed),
+        sourceId: text(r.source_id),
+        locator: text(r.locator),
+        scopeNote: text(r.scope_note),
+      }))
+    : [];
+
   const counts: Record<string, number> = {
     names: names.length,
     cuisines: cuisines.length,
@@ -683,6 +740,9 @@ export function getDish(
     cultureItems: cultureItems.length,
     venues: venues.length,
     practiceNotes: practiceNotes.length,
+    sensoryProfile: sensoryProfile ? 1 : 0,
+    servingProfile: servingProfile ? 1 : 0,
+    accompaniments: accompaniments.length,
     journeyBeats: beats.length,
     journeyMovements: movements.length,
     media: images.length,
@@ -708,6 +768,9 @@ export function getDish(
     cultureItems,
     venues,
     practiceNotes,
+    sensoryProfile,
+    servingProfile,
+    accompaniments,
     journeyBeats: beats,
     journeyMovements: movements,
     media: images,

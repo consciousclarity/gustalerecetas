@@ -268,6 +268,10 @@ export interface DishIngredient {
   quantity: string | null;
   unit: string | null;
   isOptional: boolean;
+  /** Structural ingredient role (migration 0076). */
+  role?: "core" | "supporting" | "optional" | "regional_variation";
+  /** Regional scope when role is regional_variation or region-specific. */
+  regionalScope?: string | null;
   preparationNote: string | null;
   name: string;
   slug: string;
@@ -284,6 +288,78 @@ export interface DishIngredient {
    * a dish simply has no prepared components.
    */
   category?: string | null;
+  /** Breakdown of a compound ingredient (paste, sauce, broth), when recorded. */
+  components?: IngredientComponent[];
+}
+
+export interface SpectrumCitation {
+  sourceId: string;
+  label: string;
+  href: string | null;
+  title: string;
+  publisher: string | null;
+  year: number | null;
+  sourceClass: SourceClass | null;
+}
+
+export type SpectrumEvidenceLabel =
+  | "documented"
+  | "likely"
+  | "disputed"
+  | "unverified";
+
+export interface IngredientComponent {
+  ingredientId: string;
+  slug: string;
+  name: string;
+  category: string | null;
+  isOptional: boolean;
+  position: number;
+  note: string | null;
+  evidence: SpectrumEvidenceLabel;
+  scopeNote: string | null;
+  citation: SpectrumCitation | null;
+}
+
+export interface DishSensoryProfile {
+  flavorTags: string[];
+  heatLevel: string | null;
+  textureTags: string[];
+  evidence: SpectrumEvidenceLabel;
+  scopeNote: string | null;
+  citation: SpectrumCitation | null;
+}
+
+export interface DishServingProfile {
+  servingTemp: string | null;
+  servingFormat: string | null;
+  mealTimings: string[];
+  seasonality: string | null;
+  prepTimeMin: number | null;
+  prepTimeMax: number | null;
+  cookTimeMin: number | null;
+  cookTimeMax: number | null;
+  evidence: SpectrumEvidenceLabel;
+  scopeNote: string | null;
+  citation: SpectrumCitation | null;
+}
+
+export interface DishAccompaniment {
+  id: string;
+  label: string;
+  labelLocal: string | null;
+  role: string;
+  frequency: string;
+  regionNote: string | null;
+  explanation: string | null;
+  sequence: number;
+  pairedDishSlug: string | null;
+  pairedDishName: string | null;
+  pairedIngredientSlug: string | null;
+  pairedIngredientName: string | null;
+  evidence: SpectrumEvidenceLabel;
+  scopeNote: string | null;
+  citation: SpectrumCitation | null;
 }
 
 export interface DishCategory {
@@ -417,6 +493,12 @@ export interface DishDetailResponse {
   // "no evidence" rather than showing nothing.
   unsetDimensions: DishUnsetDimension[];
 
+  // Dish Data Spectrum (migration 0076) — optional for backward compat with
+  // older API snapshots.
+  sensoryProfile?: DishSensoryProfile | null;
+  servingProfile?: DishServingProfile | null;
+  accompaniments?: DishAccompaniment[];
+
   // The Pool A publication badge. `unevidenced` is true when the dish
   // has statements and none of them is verified — it is published and
   // classified, but its claims are not yet evidenced.
@@ -461,4 +543,6 @@ export interface DishName {
   /** 'endonym' | 'exonym' | 'romanization' */
   kind: string;
   isPrimary: boolean;
+  /** Optional regional scope for regional aliases (e.g. "North India"). */
+  regionLabel?: string | null;
 }

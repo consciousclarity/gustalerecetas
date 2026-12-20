@@ -1,5 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
+  check,
   integer,
   pgTable,
   text,
@@ -126,3 +128,86 @@ export const preparationMethodTranslations = pgTable(
     ).on(t.methodId, t.language),
   }),
 );
+
+// =====================================================================
+// CANONICAL DISH DIMENSIONS (GUS-014, 0051, 0058)
+// =====================================================================
+
+export const dishFamilyClass = [
+  "FORM",
+  "COURSE",
+  "CUISINE",
+  "CONTENT TYPE",
+] as const;
+export type DishFamilyClass = (typeof dishFamilyClass)[number];
+
+export const dishFamilies = pgTable(
+  "dish_families",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    description: text("description"),
+    familyClass: text("family_class").$type<DishFamilyClass>(),
+    listed: boolean("listed").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    classCheck: check(
+      "dish_families_class_check",
+      sql`${t.familyClass} IS NULL OR ${t.familyClass} IN ('FORM', 'COURSE', 'CUISINE', 'CONTENT TYPE')`,
+    ),
+  }),
+);
+
+export const dishCuisines = pgTable("dish_cuisines", {
+  id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const dishCourses = pgTable("dish_courses", {
+  id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const dishTechniques = pgTable("dish_techniques", {
+  id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const dishTraditions = pgTable("dish_traditions", {
+  id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const dishContexts = pgTable("dish_contexts", {
+  id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});

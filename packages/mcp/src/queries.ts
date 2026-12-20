@@ -70,6 +70,14 @@ export const MOVEMENT_VISIBILITY_SQL = `
   AND (ts.source_class IS NULL OR ts.source_class NOT IN ('S6', 'S7'))
 `;
 
+/** Check whether a table exists in the opened SQLite database. */
+export function hasTable(db: DatabaseSync, tableName: string): boolean {
+  const row = db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?")
+    .get(tableName) as { name?: string } | undefined;
+  return row?.name !== undefined;
+}
+
 /** Read every row. */
 export function all(
   db: DatabaseSync,
@@ -737,6 +745,98 @@ export const SQL = {
       "media_id",
       "scope_caption",
       "alt_text",
+      "source_id",
+      "locator",
+      "scope_note",
+    ],
+  },
+  get_dish_sensory_profile: {
+    id: "get_dish_sensory_profile",
+    sql: `SELECT sp.flavor_tags AS flavor_tags, sp.heat_level AS heat_level,
+                 sp.texture_tags AS texture_tags,
+                 sp.evidence_status AS evidence_status,
+                 sp.disputed AS disputed, sp.source_id AS source_id,
+                 sp.locator AS locator, sp.scope_note AS scope_note
+          FROM dish_sensory_profiles sp
+          JOIN dishes d ON d.id = sp.dish_id
+          WHERE d.slug = ?`,
+    tables: ["dish_sensory_profiles", "dishes"],
+    views: [],
+    columns: [
+      "flavor_tags",
+      "heat_level",
+      "texture_tags",
+      "evidence_status",
+      "disputed",
+      "source_id",
+      "locator",
+      "scope_note",
+    ],
+  },
+  get_dish_serving_profile: {
+    id: "get_dish_serving_profile",
+    sql: `SELECT sv.serving_temp AS serving_temp,
+                 sv.serving_format AS serving_format,
+                 sv.meal_timings AS meal_timings,
+                 sv.seasonality AS seasonality,
+                 sv.prep_time_min AS prep_time_min,
+                 sv.prep_time_max AS prep_time_max,
+                 sv.cook_time_min AS cook_time_min,
+                 sv.cook_time_max AS cook_time_max,
+                 sv.evidence_status AS evidence_status,
+                 sv.disputed AS disputed, sv.source_id AS source_id,
+                 sv.locator AS locator, sv.scope_note AS scope_note
+          FROM dish_serving_profiles sv
+          JOIN dishes d ON d.id = sv.dish_id
+          WHERE d.slug = ?`,
+    tables: ["dish_serving_profiles", "dishes"],
+    views: [],
+    columns: [
+      "serving_temp",
+      "serving_format",
+      "meal_timings",
+      "seasonality",
+      "prep_time_min",
+      "prep_time_max",
+      "cook_time_min",
+      "cook_time_max",
+      "evidence_status",
+      "disputed",
+      "source_id",
+      "locator",
+      "scope_note",
+    ],
+  },
+  get_dish_accompaniments: {
+    id: "get_dish_accompaniments",
+    sql: `SELECT da.id AS id, da.label AS label, da.label_local AS label_local,
+                 da.role AS role, da.frequency AS frequency,
+                 da.region_note AS region_note, da.explanation AS explanation,
+                 da.sequence AS sequence,
+                 da.paired_dish_id AS paired_dish_id,
+                 da.paired_ingredient_id AS paired_ingredient_id,
+                 da.evidence_status AS evidence_status,
+                 da.disputed AS disputed, da.source_id AS source_id,
+                 da.locator AS locator, da.scope_note AS scope_note
+          FROM dish_accompaniments da
+          JOIN dishes d ON d.id = da.dish_id
+          WHERE d.slug = ?
+          ORDER BY da.role, da.sequence, da.label`,
+    tables: ["dish_accompaniments", "dishes"],
+    views: [],
+    columns: [
+      "id",
+      "label",
+      "label_local",
+      "role",
+      "frequency",
+      "region_note",
+      "explanation",
+      "sequence",
+      "paired_dish_id",
+      "paired_ingredient_id",
+      "evidence_status",
+      "disputed",
       "source_id",
       "locator",
       "scope_note",

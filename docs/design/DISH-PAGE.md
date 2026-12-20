@@ -57,7 +57,7 @@ notes, captions, scope notes `--fs-small` `--sub` · kickers and meta `--fs-meta
 
 ### 4.1 First screen (`DishHeader`) — DOM order is reading order
 1. Breadcrumb: Dishes › ‹Family› › ‹Dish› (no family: Dishes › ‹Dish›).
-2. Eyebrow: `Dish · ‹Family› · ‹Course›` — leave out a missing part; never "No evidence" here.
+2. Eyebrow: `Dish · ‹Family› · ‹Course›` — reads `family` and `course` from `dimensions` first (falling back to legacy course categories); leave out a missing part; never "No evidence" here.
 3. H1, then the **native name** in its own script (`lang`, `dir`; RTL gets `unicode-bidi: isolate`).
 4. Cover (3:2, LCP, `fetchpriority=high`, rendered once) with caption; a generated image reads "‹caption› · Illustration".
 5. Intro (`--fs-lede`, 35–70 words).
@@ -66,8 +66,9 @@ notes, captions, scope notes `--fs-small` `--sub` · kickers and meta `--fs-meta
    "Cook it · ‹n› recipes" → Recipes; text link "Follow its history · ‹n› chapters →"; "See ‹n› forms →" when n ≥ 4.
    Below 900 px the pills are full width, 48 px.
 8. **Facts** `<dl>`, always all five rows, 9rem label column, hairline under each row but the last:
-   Associated with (place + evidence label) · Family (link, or "Not yet classified") · Served as · Technique ·
+   Associated with (place + evidence label) · Family (link, or "Not yet classified") · Served as (reads `serving`, `course`, or `context`) · Technique ·
    Also called (≤ 5 names in `lang`, then `+N` as `<details>`). An empty row reads **"No evidence"**.
+9. **Flavor & Serving strip (`SpectrumStrip`)**, rendered directly under the facts only when structured sensory or serving data is present: a quiet hairline-bordered strip showing flavor tags, heat level, texture tags, serving temperature, serving format, typical timing/seasonality, and typical prep/cook time range — each half carrying its own inline `EvidenceLabel` and source link (no modals, no gamified completeness bars).
 
 ### 4.2 About (`DishAbout`, part of Overview)
 Long description at `--measure`; then a gallery row of up to 4 figures (4:3), each with caption and credit;
@@ -82,6 +83,7 @@ footer: evidence label, evidence-kind tag, source "‹Author›, ‹Title› (�
 **Community account:** full width, 2px accent rule on the inline-start side, Instrument Serif italic 24 px, no quotation
 marks (it is a paraphrase), then "— ‹attributed to›, ‹source›".
 Phone: show the first 2 items and the community account, then "All ‹n› culture records →".
+**At the table — Served with (`ServedWith`, when accompaniments exist):** H3 "Served with" below the culture items (or on its own inside Culture when culture items are absent): flat token-styled cards/chips tagged by role (`Side`, `Condiment`, `Carrier`, `Beverage`, `Garnish`), linking to `/dishes/<slug>/` or `/ingredients/<slug>/` only when the paired entry is published, with local name, optional regional note, and inline `EvidenceLabel` + source.
 
 ### 4.4 What's in it (`DishMadeOf` + `AnatomyFigure`)
 **With a plate:** figure (7fr) beside a numbered legend (5fr); below 900 px figure full width, legend under it.
@@ -90,7 +92,7 @@ Markers sit at `x_pct`/`y_pct` (anatomy number style). Selecting a marker or a l
 as anchors, without JS. Legend rows link to the ingredient page and show `[n]` when cited.
 Caption: "‹what the drawing shows› · Illustration".
 **Ingredients:** H3 "Also in it" (only what is not in the legend) or, without a plate, H3 "Ingredients";
-H3 "Prepared components". 2 columns, links, "optional" in `--sub`, never quantities.
+H3 "Prepared components". 2 columns, links, "optional" / "regional variation" in `--sub`, never quantities. Compound ingredients with recorded component breakdowns render a quiet inline "Made from:" sub-list of clickable component links beside their inline `EvidenceLabel`.
 **Without a plate** the ingredients are grouped into the four Tier-2 layers (Base & medium · Aromatics & seasoning ·
 Core & carrier · Optional & finishing); a layer with nothing in it is not rendered.
 
