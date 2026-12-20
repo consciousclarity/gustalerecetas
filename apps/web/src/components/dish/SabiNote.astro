@@ -10,21 +10,31 @@ import "../../styles/dish-page.css";
  * The drawing is decorative (empty alt) unless `labelled`, because the line beside
  * it already carries the meaning.
  */
+export type SabiPose = "flight" | "perched" | "map" | "thread" | "resting";
+
 interface Props {
   text: string;
+  pose?: SabiPose;
   size?: "sm" | "md" | "hero";
   onInk?: boolean;
   labelled?: boolean;
 }
-const { text, size = "md", onInk = false, labelled = false } = Astro.props;
+const {
+  text,
+  pose = "flight",
+  size = "md",
+  onInk = false,
+  labelled = false,
+} = Astro.props;
+const src = `/assets/sabi-${pose}.webp`;
 ---
 <div class:list={["dp-sabi", `dp-sabi--${size}`, { "dp-sabi--on-ink": onInk }]}>
   <img
     class="dp-sabi__bird"
-    src="/assets/sabi-standin.svg"
+    src={src}
     alt={labelled ? "Sabi the swallow" : ""}
-    width="120"
-    height="80"
+    width="96"
+    height="96"
     loading="lazy"
     decoding="async"
   />
