@@ -478,6 +478,16 @@ const jsonLd = [
     color: var(--accent);
   }
 
+  /* A reader who asked their system for less motion gets none. The
+     transition is turned off, not sped up. */
+  @media (prefers-reduced-motion: reduce) {
+    .foot-domain,
+    .foot-domain:hover,
+    .foot-domain[data-active='true'] {
+      transition: none;
+    }
+  }
+
   /* The ACTIVE property must be distinguishable WITHOUT relying on
      colour alone (WCAG 1.4.1). It was distinguished only by its
      colour — terracotta against the footer's warm grey — and the

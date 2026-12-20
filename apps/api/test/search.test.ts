@@ -201,10 +201,12 @@ describe("GET /api/search", () => {
     expect(family).toBeDefined();
     expect(family!.total).toBeGreaterThan(0);
     for (const hit of family!.results) {
-      expect(hit.href).toMatch(/^\/family\/[a-z0-9-]+$/);
+      // PLURAL: the family page lives at `/families/<slug>`, which is
+      // the site's canonical route. The singular 301s to it.
+      expect(hit.href).toMatch(/^\/families\/[a-z0-9-]+$/);
     }
     // The fixture's Moussaka family page is a real one.
-    expect(family!.results.some((h) => h.href === "/family/moussaka")).toBe(
+    expect(family!.results.some((h) => h.href === "/families/moussaka")).toBe(
       true,
     );
   });

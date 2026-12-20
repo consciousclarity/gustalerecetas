@@ -29,6 +29,52 @@ export function designFiles() {
     ...dishesFiles(),
     ...atlasFiles(),
     ...threadFiles(),
+    ...entityFiles(),
+    ...recipesFiles(),
+  ];
+}
+
+function recipesFiles() {
+  return [
+    join(web, "styles", "recipes.css"),
+    join(web, "pages", "recipes", "index.astro"),
+    join(web, "pages", "recipes", "[slug].astro"),
+    join(web, "components", "RecipePage.astro"),
+    join(web, "lib", "recipesModel.ts"),
+    join(web, "lib", "recipesStrings.ts"),
+  ];
+}
+
+/*
+   THE FOUR ENTITY PAGES -- WP-V4 STEP 5.
+
+   The search page, the ingredient page, the family page and the place
+   page, their ONE shared stylesheet, their two islands and their two
+   models.
+
+   THE STYLESHEET IS SHARED BY ALL FOUR, and it is listed ONCE. The
+   pages import it from their own frontmatter -- the styles travel with
+   the markup -- and the guard reads it as a stylesheet, so every raw
+   value in it is caught.
+
+   THE TWO MODELS ARE CHECKED AS SOURCE FILES, because they are source
+   files that a `.tsx` may import and use: a model that exported a raw
+   hex to an island would put a raw colour on the page through a door
+   the guard does not watch.
+*/
+function entityFiles() {
+  return [
+    join(web, "styles", "entities.css"),
+    // WP-V4 Step 6: the recipes hub and recipe page stylesheet.
+    join(web, "styles", "recipes.css"),
+    join(web, "pages", "search.astro"),
+    join(web, "pages", "ingredients", "[slug].astro"),
+    join(web, "pages", "families", "[slug].astro"),
+    join(web, "pages", "places", "[slug].astro"),
+    join(web, "components", "SearchResultsIsland.tsx"),
+    join(web, "components", "PlaceMapIsland.tsx"),
+    join(web, "lib", "entityModel.ts"),
+    join(web, "lib", "entityStrings.ts"),
   ];
 }
 
@@ -228,6 +274,15 @@ const DESIGN_LANE_ROOT_TSX = [
   // WP-V4 STEP 4: the thread page's two islands.
   "ThreadMapIsland.tsx",
   "ThreadStoryObserver.tsx",
+  // WP-V4 STEP 5: the four entity pages' two islands. The search
+  // results and the place's map are both `.tsx` files in the lane, so
+  // the guard reads them like the others -- an inline raw colour in
+  // either would reach the page otherwise.
+  "SearchResultsIsland.tsx",
+  "PlaceMapIsland.tsx",
+  // WP-V4 STEP 6: the recipes hub filter island and cooking workspace island.
+  "RecipesHubFiltersIsland.tsx",
+  "RecipeCookIsland.tsx",
 ];
 
 /** The `.tsx` components in the design lane. */
@@ -279,6 +334,14 @@ function styleFiles() {
     // its classes must be declared somewhere the guard reads -- or the
     // guard cannot tell a styled class from a class with no rule.
     join(web, "styles", "thread.css"),
+    // WP-V4 Step 5: the four entity pages share ONE stylesheet, and it
+    // is a class source too. Both Step 5 islands are `.tsx` files in
+    // the design lane -- the search results and the place's map -- so
+    // their classes must be declared somewhere the guard reads, or the
+    // guard cannot tell a styled class from a class with no rule.
+    join(web, "styles", "entities.css"),
+    // WP-V4 Step 6: the recipes hub and recipe page stylesheet.
+    join(web, "styles", "recipes.css"),
   ];
 }
 

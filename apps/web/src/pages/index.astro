@@ -146,7 +146,7 @@ const EVIDENCE_INPUT: ReadonlyArray<{
         </form>
 
         <div class="home-hero__sabi">
-          <SabiNote text={HOME_SABI_HERO} size="md" />
+          <SabiNote text={HOME_SABI_HERO} pose="flight" size="md" />
         </div>
       </div>
 
@@ -161,8 +161,15 @@ const EVIDENCE_INPUT: ReadonlyArray<{
             the markup does not change when the drawings land.
         */}
         <span class="home-spot">
-          <span class="home-spot__inner" aria-hidden="true">A kenduri table</span>
-          <span class="home-spot__caption">Illustration</span>
+          <img
+            class="home-spot__img"
+            src="/assets/spot-culture.webp"
+            alt=""
+            width="720"
+            height="540"
+            loading="eager"
+            decoding="async"
+          />
         </span>
 
         {/*
@@ -312,7 +319,7 @@ const EVIDENCE_INPUT: ReadonlyArray<{
           the thread loaded.
       */}
       <div class="home-thread__sabi">
-        <SabiNote text={HOME_SABI_THREAD} size="sm" onInk />
+        <SabiNote text={HOME_SABI_THREAD} pose="thread" size="sm" onInk />
       </div>
       </div>
     </section>
@@ -386,9 +393,15 @@ const EVIDENCE_INPUT: ReadonlyArray<{
                   anatomy plate falls back to `--archival-well`.
               */}
               <span class="home-way__spot">
-                <span class="home-spot__inner" aria-hidden="true">
-                  {way.title}
-                </span>
+                <img
+                  class="home-spot__img"
+                  src={`/assets/spot-${way.key}.webp`}
+                  alt=""
+                  width="640"
+                  height="640"
+                  loading="lazy"
+                  decoding="async"
+                />
               </span>
 
               <h3 class="home-way__title">
@@ -443,7 +456,7 @@ const EVIDENCE_INPUT: ReadonlyArray<{
           "Unverified" is an answer.
       */}
       <div class="home-evidence__sabi">
-        <SabiNote text={HOME_SABI_EVIDENCE} size="md" />
+        <SabiNote text={HOME_SABI_EVIDENCE} pose="perched" size="md" />
       </div>
       </div>
     </section>
