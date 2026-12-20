@@ -53,9 +53,13 @@ describe("redirects — WP-C3's three rules are active", () => {
     );
   });
 
-  it("still holds back the rule whose target does not exist", () => {
+  it("activates /family now that WP-V4 Step 5 builds the plural detail page", () => {
+    // WP-V4 Step 5 builds `pages/families/[slug].astro`, so the plural
+    // is the family page and the singular -- the OLD spelling, and
+    // what the API's search hrefs used to say -- 301s to it.
     const active = new Set(activeRedirects().map((r) => r.from));
-    assert.ok(!active.has("/family"), "/family is held: /families is WP-C1");
+    assert.ok(active.has("/family"), "/family is redirected to /families");
+    assert.equal(redirectFor("/family/curry"), "/families/curry");
   });
 
   it("points the three active rules at pages WP-C3 actually builds", () => {

@@ -2107,6 +2107,91 @@ const server = http.createServer((req, res) => {
     }
 
     const slugs = new Set(groups.flatMap((g) => g.dishes.map((d) => d.slug)));
+
+    // THE HISTORIC VENUES HERE.
+    //
+    // A venue belongs to a place through the DISH: the venue is a row
+    // on a dish, and the dish is associated with the place. So the
+    // venues are the venues of the place's ASSOCIATED dishes -- read
+    // out of the depth fixture, which is where the mock keeps them.
+    //
+    // It is the same rule the API uses (`dish_place_associations` ->
+    // `dish_venues`), and not a text match on the venue's own
+    // `place_label`: a label holds a street address, and matching on
+    // it would show four venues and hide nineteen.
+    const venues = [];
+    for (const group of groups) {
+      for (const dish of group.dishes) {
+        const depth = DEPTH[dish.slug];
+        if (!depth?.venues) continue;
+        const all = [
+          ...(depth.venues.today ?? []),
+          ...(depth.venues.history ?? []),
+        ];
+        for (const venue of all) {
+          venues.push({
+            name: venue.name,
+            place: venue.placeLabel ?? null,
+            years: venue.yearsLabel ?? null,
+            role: venue.role ?? null,
+            dishSlug: dish.slug,
+            dishName: dish.canonicalName,
+          });
+        }
+      }
+    }
+
+    // THE THREADS PASSING THROUGH.
+    //
+    // The API reads them from `dish_lineages` -- the dish-to-thread
+    // JOIN table -- joined to the place's own associations. So a
+    // thread passes through a place when one of the place's dishes is
+    // in the thread's dish list.
+    //
+    // THE JOURNEY IS NOT THE SOURCE. The first implementation read
+    // the threads from each dish's journey payload, and that is
+    // empty for most dishes in the capture -- so the place page
+    // showed NO threads at all, on every place. The journey is a
+    // dish's own chapters; a thread can belong to a dish whose
+    // chapters have not been written up yet.
+    //
+    // THE THREAD'S OWN DISH LIST IS THE SOURCE. It is the same list
+    // the API's join reads, and the mock's lineage data holds it.
+    //
+    // THE COUNT IS OF DISTINCT THREADS, not of dishes: three
+    // stuffed-leaf dishes from three places are three dishes on the
+    // map but ONE thread.
+    const threads = [];
+    const threadSeen = new Map();
+    const placeDishSlugs = new Set();
+    for (const group of groups) {
+      for (const dish of group.dishes) placeDishSlugs.add(dish.slug);
+    }
+    for (const lineage of LINEAGES_DATA.list?.lineages ?? []) {
+      const detail = LINEAGES_DATA.details?.[lineage.slug];
+      if (!detail) continue;
+      const threadDishSlugs = new Set();
+      for (const group of detail.groupedDishes ?? []) {
+        for (const dish of group.dishes ?? []) {
+          if (dish.slug) threadDishSlugs.add(dish.slug);
+        }
+      }
+      const touching = [...threadDishSlugs].filter((slug) =>
+        placeDishSlugs.has(slug),
+      );
+      if (touching.length === 0) continue;
+      threadSeen.set(lineage.slug, {
+        slug: lineage.slug,
+        name: lineage.name,
+        dishes: touching.length,
+      });
+    }
+    for (const thread of threadSeen.values()) threads.push(thread);
+    threads.sort(
+      (a, b) =>
+        b.dishes - a.dishes || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
+    );
+
     res.setHeader("Content-Type", "application/json");
     res.end(
       JSON.stringify({
@@ -2117,11 +2202,22 @@ const server = http.createServer((req, res) => {
           isoCode: place.isoCode ?? null,
           entityType: place.entityType,
           subdivisionType: null,
+          // A historical state carries the date it ended. The mock's
+          // places are all in existence, so it is null -- and the page
+          // says "still in existence" rather than printing a date it
+          // does not have.
+          dissolved: null,
           lat: null,
           lng: null,
         },
         groups,
-        counts: { dishes: slugs.size, groups: groups.length },
+        venues,
+        threads,
+        counts: {
+          dishes: slugs.size,
+          groups: groups.length,
+          threads: threads.length,
+        },
       }),
     );
     return;
@@ -2493,7 +2589,7 @@ const server = http.createServer((req, res) => {
           slug,
           name,
           shortDescription: null,
-          href: `/family/${slug}`,
+          href: `/families/${slug}`,
           score: matchScore(name, q),
           matchedOn: "name",
         }))
@@ -2513,7 +2609,7 @@ const server = http.createServer((req, res) => {
           slug: l.slug,
           name: l.name,
           shortDescription: l.shortDescription ?? null,
-          href: `/lineages/${l.slug}`,
+          href: `/history/${l.slug}`,
           score: Math.max(
             matchScore(l.name, q),
             matchScore(l.shortDescription, q),
@@ -2562,7 +2658,7 @@ const server = http.createServer((req, res) => {
             .replace(/^-+|-+$/g, ""),
           name,
           shortDescription: null,
-          href: `/place/${name
+          href: `/places/${name
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/^-+|-+$/g, "")}`,

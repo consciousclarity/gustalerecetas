@@ -421,6 +421,37 @@ textarea {
   width: 100%;
   transition: border-color 0.14s;
 }
+
+/*
+   A READER WHO ASKED FOR LESS MOTION GETS LESS MOTION.
+
+   This rule covers the SITE CHROME, and it was missing two of the
+   chrome's own controls:
+
+     * `input` — the rule above sets a `border-color` transition on
+       EVERY input, and the header search's `.gs-input` inherits it
+       (it sets its own colours and border but not its own
+       transition). So the search field in the masthead animated for
+       a reader who asked the system not to animate anything.
+
+     * `.auth-signin-link` — the sign-in link's own `opacity`
+       transition.
+
+   The measured count was 12 elements still animating on every page
+   with `reducedMotion: "reduce"`, and every one of them was chrome.
+
+   The rule is here, next to the rule it corrects, so the next
+   transition added to a form control is added in sight of this one.
+*/
+@media (prefers-reduced-motion: reduce) {
+  input,
+  select,
+  textarea,
+  .gs-input,
+  .auth-signin-link {
+    transition: none !important;
+  }
+}
 input:focus,
 select:focus,
 textarea:focus {
@@ -587,6 +618,32 @@ h4 {
 .gst-navlinks a[data-on="1"] {
   opacity: 1;
   color: var(--accent);
+}
+
+/*
+   THE NAV LINKS' OWN REDUCED MOTION.
+
+   The masthead has its own reduced-motion rule, and it names
+   `.gst-navlink`. This rule names `.gst-navlinks a` -- the anchor
+   INSIDE the list -- and it is the one that applies here.
+
+   The specificity is the whole story: `.gst-navlinks a` is (0,1,1)
+   and `.gst-navlink` is (0,1,0), so this rule's transition WINS over
+   the masthead's reduced-motion rule whatever order the two
+   stylesheets load in. And they do load in that order: this file
+   comes after the masthead's.
+
+   So the reader who asked their system for less motion still got a
+   nav link that animated -- seven of them, on every page. The fix
+   names the selector this file owns, and it comes after the rule it
+   turns off.
+*/
+@media (prefers-reduced-motion: reduce) {
+  .gst-navlinks a,
+  .gst-navlinks a:hover,
+  .gst-navlinks a[data-on="1"] {
+    transition: none;
+  }
 }
 .gst-navr {
   display: flex;
@@ -5663,9 +5720,21 @@ a.dish-first__ing:hover {
   width: 1px;
   height: 1px;
   padding: 0;
-  margin: -1px;
+  /*
+     NO `margin: -1px`.
+
+     The classic sr-only trick pulls the 1px box's edges over its own
+     bounds -- and in RIGHT-TO-LEFT that pushes the box a pixel PAST
+     the content edge, so the DOCUMENT grows and the page scrolls
+     sideways.
+
+     `clip-path: inset(50%)` hides the box just as completely, with no
+     negative margin. This is the same fix the dish page's
+     `.dp-venue__sr-only` and the global `.visually-hidden` got; these
+     two were missed.
+  */
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
@@ -5821,9 +5890,9 @@ a.dish-first__ing:hover {
   width: 1px;
   height: 1px;
   padding: 0;
-  margin: -1px;
+  /* NO `margin: -1px` -- see `.gs-label` above for why. */
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
@@ -6046,9 +6115,10 @@ body.nav-panel-open {
   position: absolute;
   width: 1px;
   height: 1px;
-  margin: -1px;
+  /* NO `margin: -1px` -- see `.gs-label` above for why the negative
+     margin pushes the box PAST the content edge in RIGHT-TO-LEFT. */
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
 }
 .browse-clear {
   height: 44px;

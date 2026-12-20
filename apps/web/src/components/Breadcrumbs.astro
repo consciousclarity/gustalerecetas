@@ -92,10 +92,40 @@ const { crumbs, class: className = "gst-crumb" } = Astro.props;
   text-decoration: none;
   transition: color 0.14s;
   white-space: nowrap;
+  /*
+     THE 44 px TARGET.
+
+     A breadcrumb link is a LINK, and a link the reader has to aim
+     at is a link some readers cannot. The site holds its CONTENT
+     controls to 44 px (WCAG 2.2 SC 2.5.5), and the measured box was
+     28 x 15 -- the text's own size.
+
+     The target is made with PADDING and a NEGATIVE MARGIN, so the
+     touch area grows AROUND the text without moving it. The padding
+     is cancelled by the negative margin, so the crumb's own spacing
+     is unchanged -- and `display: inline-block` is what makes the
+     padding apply to the link's own box rather than to the line box
+     it sits in.
+
+     THE WIDTH MATTERS TOO. The measured box was 28 x 44 -- the height
+     fixed, the width still the text's own. A 44 px target means 44 px
+     in BOTH directions, so the link carries a `min-width` too.
+  */
+  display: inline-block;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 14px 4px;
+  margin: -14px -4px;
 }
 
 .crumb-link:hover {
   color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crumb-link {
+    transition: none;
+  }
 }
 
 .crumb-current {

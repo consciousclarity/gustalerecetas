@@ -1,45 +1,116 @@
 ---
+/**
+ * THE INGREDIENT PAGE — docs/design/PAGES.md "## Ingredient
+ * /ingredients/<slug>".
+ *
+ * WHAT THIS PAGE IS
+ * -----------------
+ *
+ * One ingredient: the breadcrumb, the kicker, the name, the names in
+ * their scripts, the intro, the facts, the botanical plate, the dishes
+ * that use it, and how it travelled.
+ *
+ * THE HONEST PARTS
+ * ----------------
+ *
+ * There is no ingredient journey table and no ingredient illustration.
+ * So:
+ *
+ *   * "How it travelled" is assembled from the JOURNEY CHAPTERS of the
+ *     dishes that use the ingredient -- and each chapter says WHICH
+ *     DISH's journey it is, because the record does not claim the
+ *     ingredient travelled; it claims a dish's journey carries it.
+ *
+ *   * The botanical plate is a STAND-IN: the archival well with the
+ *     ingredient's own name in the script stack, and it carries NO
+ *     caption that claims a plate exists. It is aria-hidden, because
+ *     the name is in the H1 right above it.
+ *
+ *   * "Other names in their native scripts" are the names the record
+ *     HAS. The page does not print a translation it does not have.
+ *
+ * EVERYTHING IS SERVER-RENDERED
+ * -----------------------------
+ *
+ * Every dish, every fact, every chapter is in the HTML. The reader
+ * without JavaScript gets the whole ingredient.
+ */
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import DishCard from "../../components/dish/DishCard.astro";
+import EmptyState from "../../components/dish/EmptyState.astro";
+import SabiNote from "../../components/dish/SabiNote.astro";
+import Section from "../../components/dish/Section.astro";
 import Layout from "../../layouts/Layout.astro";
-import { getIngredient, type IngredientDetailResponse } from "../../lib/api";
+import { getDishJourney, getIngredient } from "../../lib/api";
+import { listAllDishes } from "../../lib/browse";
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
+import {
+  type IngredientChapter,
+  ingredientCategoryLabel,
+  ingredientChapters,
+  ingredientFamilies,
+  ingredientIntro,
+} from "../../lib/entityModel";
+import {
+  INGREDIENT_ADD_SOURCE,
+  INGREDIENT_FACT_CATEGORY,
+  INGREDIENT_FACT_DISHES,
+  INGREDIENT_FACT_FAMILIES,
+  INGREDIENT_FACT_NONE,
+  INGREDIENT_FACT_SCIENTIFIC,
+  INGREDIENT_JOURNEY_EMPTY,
+  INGREDIENT_JOURNEY_HEADING,
+  INGREDIENT_JOURNEY_LEDE,
+  INGREDIENT_NO_DISHES,
+  INGREDIENT_SABI,
+  INGREDIENT_SABI_NO_DISHES,
+  INGREDIENT_SABI_NO_JOURNEY,
+  ingredientDishesHeading,
+  ingredientKicker,
+} from "../../lib/entityStrings";
+import { beatEvidenceLabel, EVIDENCE_LABELS } from "../../lib/evidenceLabel";
 
-// Build-time: enumerate every published ingredient so Astro can pre-render
-// each /ingredients/:slug page as static HTML. We rely on CI having run
-// the API + seed before this build runs.
+/*
+   THE PAGE'S STYLESHEET.
+
+   It is imported BY THE PAGE that draws it, so the styles travel with
+   the markup: a page whose CSS lives in another page's frontmatter
+   renders with its clothes off.
+*/
+import "../../styles/entities.css";
+
 export async function getStaticPaths() {
   const apiBase = import.meta.env.PUBLIC_API_BASE;
   if (!apiBase) {
-    // No API at build time — render one placeholder so the build doesn't fail.
-    return [{ params: { slug: "eggplant" }, props: { name: "Eggplant" } }];
+    console.warn(
+      "[ingredient/getStaticPaths] PUBLIC_API_BASE unset — no ingredient pages",
+    );
+    return [];
   }
-
   try {
     const res = await fetch(`${apiBase}/api/ingredients?limit=200`);
-    if (!res.ok) throw new Error(`Ingredient list returned ${res.status}`);
+    if (!res.ok) throw new Error(`the ingredient list returned ${res.status}`);
     const json = (await res.json()) as {
-      ingredients: Array<{ slug: string; name?: string }>;
+      ingredients: Array<{ slug: string }>;
     };
-    return json.ingredients.map((ing) => ({
-      params: { slug: ing.slug },
-      props: { name: ing.name ?? ing.slug },
+    return json.ingredients.map((ingredient) => ({
+      params: { slug: ingredient.slug },
     }));
   } catch (err) {
-    // eslint-disable-next-line no-console
-    console.error("[getStaticPaths] ingredient list fetch failed:", err);
-    return [{ params: { slug: "eggplant" }, props: { name: "Eggplant" } }];
+    // The API IS configured and it failed. Returning a placeholder bakes
+    // a site with ONE ingredient page and reports success -- and an
+    // ingredient page that does not exist is a 404 for every
+    // ingredient the site links to. See lib/buildFailure.ts.
+    throw buildAbort("the ingredient list", err);
   }
 }
 
-const { slug } = Astro.params;
-const { name: ingredientName } = Astro.props as { name: string };
+const { slug } = Astro.params as { slug: string };
 
-let data: IngredientDetailResponse | null = null;
-let notFound = false;
-
+let detail: Awaited<ReturnType<typeof getIngredient>> | null = null;
 try {
-  data = await getIngredient(slug as string);
-} catch (err) {
+  detail = await getIngredient(slug);
+} catch (err: unknown) {
   // A 404 means the ingredient is not published (or no longer exists).
   //
   // Anything else is a broken API. The old code rendered an error
@@ -47,104 +118,273 @@ try {
   // 200, so an "error" page is just as wrong as a "not found" page: a
   // crawler and a reader both see a page for an ingredient that the
   // database actually has. So the build stops instead.
-  //
-  // The old 404 test was also `/404/.test(err.message)`, which depends
-  // on the error MESSAGE format. `ApiError` carries a numeric `status`,
-  // so test that instead.
   if (isApiNotFound(err)) {
-    notFound = true;
+    // A retired alias still resolves, so a 404 means the ingredient
+    // genuinely does not exist.
   } else {
     throw buildAbort(`GET /api/ingredients/${slug}`, err);
   }
 }
+
+if (!detail) {
+  return new Response("Ingredient not found", { status: 404 });
+}
+
+const ingredient = detail.ingredient;
+const dishLinks = detail.dishes ?? [];
+
+/*
+   THE DISHES.
+
+   The ingredient's own list gives the dish's slug and name, but the
+   CARD needs the dish's place and family -- and the catalogue list
+   carries both. So the catalogue is fetched ONCE and the ingredient's
+   dishes are read out of it.
+*/
+const catalogue = await listAllDishes({ status: "published" });
+const catalogueBySlug = new Map(catalogue.map((d) => [d.slug, d]));
+
+const dishes = dishLinks
+  .map((link) => {
+    const entry = catalogueBySlug.get(link.dishSlug);
+    return {
+      slug: link.dishSlug,
+      name: link.dishName,
+      place: entry?.originName ?? undefined,
+      family: entry?.familyName ?? undefined,
+    };
+  })
+  .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+
+/*
+   THE FAMILIES.
+
+   The families the ingredient's DISHES belong to, from the catalogue's
+   own rows -- so the count is of the ingredient's dishes, not of the
+   family's whole catalogue.
+*/
+const families = ingredientFamilies(
+  dishes.map((dish) => {
+    const entry = catalogueBySlug.get(dish.slug);
+    return {
+      slug: dish.slug,
+      familySlug: entry?.familySlug ?? null,
+      familyName: entry?.familyName ?? null,
+    };
+  }),
+);
+
+/*
+   THE JOURNEY CHAPTERS.
+
+   The DISHES' chapters -- the record the site has. Each dish's journey
+   is fetched, and the chapters that carry it are collected.
+
+   A dish whose journey could not be read contributes NO chapters: a
+   failed request is not an empty history.
+*/
+const chaptersByDish = new Map<string, IngredientChapter[]>();
+
+for (const link of dishLinks) {
+  let journey: Awaited<ReturnType<typeof getDishJourney>> | null = null;
+  try {
+    journey = await getDishJourney(link.dishSlug);
+  } catch {
+    journey = null;
+  }
+  if (!journey) continue;
+
+  const beats = (journey.beats ?? []).map((beat) => ({
+    dishSlug: link.dishSlug,
+    dishName: link.dishName,
+    title: beat.title ?? beat.label,
+    label: beat.label,
+    placeName: beat.placeName,
+    dateLabel: beat.dateLabel ?? null,
+    // The journey's OWN confidence vocabulary
+    // (`documented | likely | possible | parallel`), and the beat's
+    // source is the tie-breaker: a `documented` beat with no source
+    // attached is Likely. So the source rides with the label.
+    evidence:
+      EVIDENCE_LABELS[
+        beatEvidenceLabel({
+          confidence: beat.confidence,
+          source: beat.source,
+        })
+      ],
+    sourceNumber: null,
+  }));
+  if (beats.length > 0) chaptersByDish.set(link.dishSlug, beats);
+}
+
+const chapters = ingredientChapters(dishLinks, chaptersByDish);
+
+const intro = ingredientIntro(ingredient);
+const categoryLabel = ingredientCategoryLabel(ingredient.category);
+const kicker = ingredientKicker(ingredient.category, dishes.length);
 ---
 
-<Layout title={`${data?.ingredient.canonicalName ?? slug} — Gustale`}>
+<Layout
+  title={`${ingredient.canonicalName} — Ingredients — Gustale`}
+  description={
+    intro ?? `Every published dish that uses ${ingredient.canonicalName}.`
+  }
+  noindex={dishes.length === 0}
+>
   <Breadcrumbs
     crumbs={[
-      { href: '/', label: 'Home' },
-      { label: ingredientName },
+      { href: "/", label: "Home" },
+      { href: "/ingredients", label: "Ingredients" },
+      { label: ingredient.canonicalName },
     ]}
   />
-  <article class="about-page inner">
-    {notFound && (
-      <div class="page-header" style="padding: 80px 0;">
-        <h1>Ingredient not found</h1>
-        <p class="sub">
-          We don't have an encyclopedia entry for "{slug}" yet.
+
+  {/* ─── The header ─────────────────────────────────────────────── */}
+  <section class="ent-head wrap">
+    <p class="ent-head__kicker">{kicker}</p>
+    <h1 class="ent-head__title">{ingredient.canonicalName}</h1>
+
+    {/*
+      THE OTHER NAMES, IN THEIR OWN SCRIPTS.
+
+      The record carries the ingredient's translations in
+      `ingredient_translations` -- and it is EMPTY today, so this block
+      renders nothing. It is here because the record may fill it, and
+      a name in its own script belongs under the H1.
+    */}
+    {
+      ingredient.scientificName && (
+        <p class="ent-head__definition">
+          <em>{ingredient.scientificName}</em>
         </p>
-        <a href="/dishes" style="color: var(--accent);">
-          ← Back to all dishes
-        </a>
-      </div>
-    )}
+      )
+    }
 
-    {data && (
-      <>
-        <header>
-          <p class="eyebrow">Ingredient</p>
-          <h1>
-            {data.ingredient.canonicalName}
-          </h1>
-          {data.ingredient.scientificName && (
-            <p class="sub" style="font-style: italic;">
-              {data.ingredient.scientificName}
-            </p>
-          )}
-          {data.ingredient.category && (
-            <p class="sub">
-              Category: {data.ingredient.category}
-            </p>
-          )}
-        </header>
+    {intro && <p class="ent-head__definition">{intro}</p>}
 
-        {data.ingredient.shortDescription && (
-          <p>
-            {data.ingredient.shortDescription}
-          </p>
-        )}
+    <SabiNote text={INGREDIENT_SABI} pose="perched" size="md" />
+  </section>
 
-        {data.ingredient.longDescription && (
-          <div style="margin-top: 24px;">
-            <p>{data.ingredient.longDescription}</p>
-          </div>
-        )}
+  {/* ─── The facts and the plate ────────────────────────────────── */}
+  <div class="ent-intro wrap">
+    <div class="ent-intro__text">
+      <dl class="ent-facts">
+        <div class="ent-facts__row">
+          <dt class="ent-facts__label">{INGREDIENT_FACT_CATEGORY}</dt>
+          <dd
+            class:list={[
+              "ent-facts__value",
+              { "ent-facts__value--empty": !categoryLabel },
+            ]}
+          >
+            {categoryLabel ?? INGREDIENT_FACT_NONE}
+          </dd>
+        </div>
+        <div class="ent-facts__row">
+          <dt class="ent-facts__label">{INGREDIENT_FACT_DISHES}</dt>
+          <dd class="ent-facts__value">
+            {dishes.length} {dishes.length === 1 ? "dish" : "dishes"}
+          </dd>
+        </div>
+        <div class="ent-facts__row">
+          <dt class="ent-facts__label">{INGREDIENT_FACT_FAMILIES}</dt>
+          <dd class="ent-facts__value">
+            {families.length > 0
+              ? families.map((f) => f.name).join(", ")
+              : INGREDIENT_FACT_NONE}
+          </dd>
+        </div>
+        <div class="ent-facts__row">
+          <dt class="ent-facts__label">{INGREDIENT_FACT_SCIENTIFIC}</dt>
+          <dd
+            class:list={[
+              "ent-facts__value",
+              { "ent-facts__value--empty": !ingredient.scientificName },
+            ]}
+          >
+            {ingredient.scientificName ?? INGREDIENT_FACT_NONE}
+          </dd>
+        </div>
+      </dl>
+    </div>
 
-        {data.dishes.length > 0 && (
-          <section style="margin-top: 48px;">
-            <h2>
-              Used in {data.dishes.length} dish{data.dishes.length === 1 ? '' : 'es'}
-            </h2>
-            <ul style="margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; background: white; overflow: hidden;">
-              {data.dishes.map((d) => (
-                <li style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--line);">
-                  <a
-                    href={`/dishes/${d.dishSlug}`}
-                    style="color: var(--accent);"
-                  >
-                    {d.dishName}
-                  </a>
-                  {d.isOptional && (
-                    <span style="background: var(--accent-soft); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--sub);">
-                      optional
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+    {/*
+      THE ARCHIVAL PLATE.
 
-        {data.dishes.length === 0 && (
-          <p class="sub" style="margin-top: 32px;">
-            This ingredient isn't linked to any dish yet.
-          </p>
-        )}
+      A STAND-IN: there is no ingredient illustration, so the frame
+      carries the ingredient's own name in the script stack and NO
+      caption that claims a plate exists. It is aria-hidden, because
+      the name is in the H1 right above it -- a stand-in is not a
+      plate, and saying so in the alt text would be claiming one.
+    */}
+    <div class="ent-plate" aria-hidden="true">
+      <p class="ent-plate__name">{ingredient.canonicalName}</p>
+    </div>
+  </div>
 
-        <p class="sub" style="margin-top: 48px;">
-          <a href="/dishes" style="color: var(--accent);">Browse all dishes</a>
-        </p>
-      </>
-    )}
-  </article>
+  {/* ─── The dishes ─────────────────────────────────────────────── */}
+  <Section
+    id="ingredient-dishes"
+    title={ingredientDishesHeading(ingredient.canonicalName)}
+    density={dishes.length === 0 ? "empty" : "rich"}
+    extraClass="wrap"
+  >
+    {
+      dishes.length === 0 ? (
+        <EmptyState
+          text={INGREDIENT_NO_DISHES}
+          gap={INGREDIENT_SABI_NO_DISHES}
+        />
+      ) : (
+        <ul class="ent-dishes">
+          {dishes.map((dish) => (
+            <li class="ent-dishes__item">
+              <DishCard
+                href={`/dishes/${dish.slug}`}
+                name={dish.name}
+                place={dish.place}
+                family={dish.family}
+                size="standard"
+              />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </Section>
+
+  {/* ─── How it travelled ───────────────────────────────────────── */}
+  <Section
+    id="ingredient-journey"
+    title={INGREDIENT_JOURNEY_HEADING}
+    lede={INGREDIENT_JOURNEY_LEDE}
+    density={chapters.length === 0 ? "empty" : "rich"}
+    extraClass="wrap"
+  >
+    {
+      chapters.length === 0 ? (
+        <EmptyState
+          text={INGREDIENT_JOURNEY_EMPTY}
+          gap={INGREDIENT_SABI_NO_JOURNEY}
+          addHref="/contribute"
+          addLabel={INGREDIENT_ADD_SOURCE}
+        />
+      ) : (
+        <ol class="ent-chapters">
+          {chapters.map((chapter) => (
+            <li class="ent-chapter">
+              <p class="ent-chapter__dish">{chapter.dishName}</p>
+              <h3 class="ent-chapter__title">{chapter.title}</h3>
+              <p class="ent-chapter__meta">
+                {chapter.placeName}
+                {chapter.dateLabel ? ` · ${chapter.dateLabel}` : ""} ·{" "}
+                {chapter.evidence}
+              </p>
+              <p class="ent-chapter__label">{chapter.label}</p>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+  </Section>
 </Layout>

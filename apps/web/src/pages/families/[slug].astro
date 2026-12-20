@@ -1,0 +1,391 @@
+---
+/**
+ * THE FAMILY PAGE — docs/design/PAGES.md "## Family /family/<slug>".
+ *
+ * THE CANONICAL ROUTE
+ * -------------------
+ *
+ * The live canonical route is `/families/<slug>` — the site's own
+ * directory links to it, and the plural matches the index. PAGES.md
+ * names the singular `/family/<slug>`, so the singular REDIRECTS to
+ * the plural, and the plural is the page.
+ *
+ * The redirect is the site's OWN mechanism: `lib/redirects.ts` holds
+ * the map, and the rule's `targetExists` flag turns it on once the
+ * plural detail page exists — which is this file.
+ *
+ * WHAT THIS PAGE IS
+ * -----------------
+ *
+ * A family: the name, the definition, the FIXED sentence about what a
+ * family is, Sabi's line pointing at the thread, the dish grid, and
+ * the related families and threads as chips.
+ *
+ * THE TWO FIXED SENTENCES
+ * -----------------------
+ *
+ * PAGES.md gives them word for word, and they are reproduced exactly:
+ *
+ *   "A family groups dishes by what they are. It says nothing about
+ *    where they came from."
+ *
+ *   "Looking for history? Families don't carry any. Follow a thread
+ *    instead."
+ *
+ * The first is the page's own voice: it states what the PAGE shows,
+ * which is not a fact about the world. The second is Sabi's.
+ *
+ * THE DISHES COME FROM THE TAXONOMY ENDPOINT
+ * -------------------------------------------
+ *
+ * `GET /api/taxonomy/family/:slug` is the record's own answer: it
+ * resolves the slug against ALL FIVE dimensions (family, technique,
+ * course, ingredient category, context) and reports which one it is.
+ *
+ * So the page says the DIMENSION it is showing — "Food family",
+ * "Preparation technique", "Culinary course" — because a reader who
+ * sees "N dishes under Steamed" and "N dishes under Dumpling" must be
+ * able to tell a food form from a preparation method. That sentence
+ * comes from the endpoint, not from the page.
+ */
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import DishCard from "../../components/dish/DishCard.astro";
+import EmptyState from "../../components/dish/EmptyState.astro";
+import SabiNote from "../../components/dish/SabiNote.astro";
+import Section from "../../components/dish/Section.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getFamilyTaxonomy, listLineages } from "../../lib/api";
+import { buildFamilyDirectory, listAllDishes } from "../../lib/browse";
+import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
+import { collectLegacyFamilySlugs } from "../../lib/collectDishFamilies";
+import { familyRelatedFamilies, familyThreads } from "../../lib/entityModel";
+import {
+  FAMILY_EMPTY,
+  FAMILY_FIXED_SENTENCE,
+  FAMILY_RELATED_HEADING,
+  FAMILY_SABI_EMPTY,
+  FAMILY_SABI_NO_HISTORY,
+  FAMILY_THREADS_HEADING,
+  familyKicker,
+} from "../../lib/entityStrings";
+
+/*
+   THE PAGE'S STYLESHEET.
+
+   It is imported BY THE PAGE that draws it, so the styles travel with
+   the markup: a page whose CSS lives in another page's frontmatter
+   renders with its clothes off.
+*/
+import "../../styles/entities.css";
+
+export async function getStaticPaths() {
+  /*
+     THE FAMILIES ARE THE CATALOGUE'S OWN -- AND THE LEGACY LIST'S.
+
+     The canonical source is the DISHES: `buildFamilyDirectory` over
+     `listAllDishes`. That is the vocabulary the site's own families
+     index displays, and the one the search links to.
+
+     The legacy source is `/api/categories`, and it is NOT redundant.
+     It carries the families that have NO canonical relation at all —
+     and the CI pagination fixture family (`late-page-family`), which
+     the mock deliberately keeps off the dish list's first page so the
+     offset paging is exercised. The old singular page unioned the
+     two for exactly that reason, and the build's own gate asserts
+     the fixture family has a page.
+
+     So the two are unioned here too, and the CANONICAL source wins a
+     collision: it is the vocabulary the site displays.
+  */
+  const apiBase = import.meta.env.PUBLIC_API_BASE;
+  if (!apiBase) {
+    console.warn(
+      "[families/getStaticPaths] PUBLIC_API_BASE unset — no family pages",
+    );
+    return [];
+  }
+
+  const dishes = await listAllDishes({ status: "published" });
+  const canonical = buildFamilyDirectory(dishes).map((family) => ({
+    slug: family.slug,
+    name: family.name,
+  }));
+
+  const legacy = await collectLegacyFamilySlugs(apiBase);
+
+  const bySlug = new Map<string, { slug: string; name: string }>();
+  for (const family of [...canonical, ...legacy]) {
+    if (!family.slug || !family.name) continue;
+    if (!bySlug.has(family.slug)) bySlug.set(family.slug, family);
+  }
+
+  return [...bySlug.values()].map((family) => ({
+    params: { slug: family.slug },
+  }));
+}
+
+const { slug } = Astro.params as { slug: string };
+
+let taxonomy: Awaited<ReturnType<typeof getFamilyTaxonomy>> | null = null;
+try {
+  taxonomy = await getFamilyTaxonomy(slug);
+} catch (err: unknown) {
+  if (isApiNotFound(err)) {
+    // The family genuinely does not exist.
+  } else {
+    throw buildAbort(`GET /api/taxonomy/family/${slug}`, err);
+  }
+}
+
+if (!taxonomy) {
+  return new Response("Family not found", { status: 404 });
+}
+
+const family = taxonomy.family;
+
+/*
+   THE DISHES.
+
+   The taxonomy route gives the family's dishes, and the catalogue gives
+   each dish's place and family — which the CARD needs. The catalogue
+   is fetched ONCE.
+*/
+const catalogue = await listAllDishes({ status: "published" });
+const catalogueBySlug = new Map(catalogue.map((d) => [d.slug, d]));
+
+const dishes = (taxonomy.dishes ?? [])
+  .map((dish) => {
+    const entry = catalogueBySlug.get(dish.slug);
+    return {
+      slug: dish.slug,
+      name: dish.canonicalName,
+      place: entry?.originName ?? undefined,
+      family: entry?.familyName ?? undefined,
+    };
+  })
+  .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+
+/*
+   THE THREAD RECORDS.
+
+   ONE READ, FOR THE WHOLE PAGE.
+
+   The thread list is the record's own list, and it carries each
+   thread's `relatedFamilies` -- the families the thread says it
+   connects. So the page's threads are the threads that NAME this
+   family, and the page's related families are the OTHER families those
+   same threads name.
+
+   THE READ IS AT THE PAGE, NOT AT THE MODEL. A helper that fetched
+   for itself would fetch once per family, and the build's own gate
+   would then make one request per family page -- thirty-odd requests
+   for a directory the API serves in one.
+
+   A FAILED READ IS NOT AN EMPTY LIST. A thread list that could not be
+   read leaves the page with no threads, and the page says so --
+   it does not claim the family has none.
+*/
+let threadRecords: Array<{
+  slug: string;
+  name: string;
+  relatedFamilies: string[];
+  dishCount: number;
+}> = [];
+try {
+  const threadList = await listLineages({});
+  threadRecords = (threadList.lineages ?? [])
+    .filter((thread) => thread.relatedFamilies?.length)
+    .map((thread) => ({
+      slug: thread.slug,
+      name: thread.name,
+      relatedFamilies: thread.relatedFamilies ?? [],
+      dishCount: thread.dishCount ?? 0,
+    }));
+} catch {
+  console.warn(
+    `[families/${slug}] the thread list could not be read -- the page carries no threads`,
+  );
+  threadRecords = [];
+}
+
+/*
+   THE RELATED FAMILIES, WITH THEIR OWN NAMES.
+
+   The record gives the related families as SLUGS ("pasta", "pancake"),
+   and a slug is a URL, not a name -- a chip reading "pasta" beside a
+   chip reading "Filled Dough Across Eurasia" is a page that has
+   leaked its identifiers onto the reader.
+
+   So the slug is resolved against the family directory the page
+   already built. A slug the directory does not carry keeps its slug as
+   its name -- and that is visible, which is the honest outcome: the
+   record names a family the catalogue does not have a page for yet.
+
+   THE SLUG IS ALSO THE LINK. The chip points at `/families/<slug>`,
+   and the page for that slug may not exist yet -- but a link to a
+   family the record names is a link the site is going to have, and a
+   missing link to a family that IS in the directory would be a dead
+   end the reader can hit.
+*/
+const familyNames = new Map<string, string>();
+for (const family of buildFamilyDirectory(catalogue)) {
+  familyNames.set(family.slug, family.name);
+}
+
+const relatedFamilies = familyRelatedFamilies(
+  slug,
+  threadRecords.map((thread) => ({
+    slug: thread.slug,
+    relatedFamilies: thread.relatedFamilies,
+  })),
+)
+  .filter((related) => related.slug !== slug)
+  .map((related) => ({
+    ...related,
+    name: familyNames.get(related.slug) ?? related.name,
+  }));
+
+/*
+   THE THREADS THAT PASS THROUGH THIS FAMILY.
+
+   A thread passes through a family when the thread's own record names
+   the family -- the same claim the Thread page shows as "Related
+   families". And the count is the thread's own dish count: how many
+   dishes the thread carries.
+*/
+const threads = familyThreads(
+  slug,
+  threadRecords.map((thread) => ({
+    slug: thread.slug,
+    name: thread.name,
+    relatedFamilies: thread.relatedFamilies,
+    dishCount: thread.dishCount,
+  })),
+);
+
+const kicker = familyKicker(dishes.length);
+---
+
+<Layout
+  title={`${family.name} — Families — Gustale`}
+  description={
+    family.definition ??
+    `The dishes Gustale files under the ${family.name} family.`
+  }
+  noindex={dishes.length === 0}
+>
+  <Breadcrumbs
+    crumbs={[
+      { href: "/", label: "Home" },
+      { href: "/families", label: "Families" },
+      { label: family.name },
+    ]}
+  />
+
+  {/* ─── The header ─────────────────────────────────────────────── */}
+  <section class="ent-head wrap">
+    <p class="ent-head__kicker">{kicker}</p>
+    <h1 class="ent-head__title">{family.name}</h1>
+
+    {/*
+      THE DIMENSION.
+
+      The slug resolves against all five taxonomy dimensions, so the
+      page says WHICH one it is showing. "Food family" and "Preparation
+      technique" are different claims, and a reader who cannot tell
+      them apart is reading a number without a meaning.
+    */}
+    <p class="ent-head__definition">{family.dimensionLabel}</p>
+
+    {family.definition && <p class="ent-head__definition">{family.definition}</p>}
+
+    {/*
+      THE FIXED SENTENCE.
+
+      It is the page's own voice, and it is the reason the page
+      exists: a reader who sees "N dishes in the Dumpling family" will
+      otherwise conclude those dishes share an origin.
+    */}
+    <p class="ent-head__note">{FAMILY_FIXED_SENTENCE}</p>
+
+    <SabiNote
+      pose="perched"
+      text={dishes.length === 0 ? FAMILY_SABI_EMPTY : FAMILY_SABI_NO_HISTORY}
+      size="md"
+    />
+  </section>
+
+  {/* ─── The dishes ─────────────────────────────────────────────── */}
+  <Section
+    id="family-dishes"
+    title={family.name}
+    density={dishes.length === 0 ? "empty" : "rich"}
+    extraClass="wrap"
+  >
+    {
+      dishes.length === 0 ? (
+        <EmptyState text={FAMILY_EMPTY} gap={FAMILY_SABI_EMPTY} />
+      ) : (
+        <ul class="ent-dishes">
+          {dishes.map((dish) => (
+            <li class="ent-dishes__item">
+              <DishCard
+                href={`/dishes/${dish.slug}`}
+                name={dish.name}
+                place={dish.place}
+                family={dish.family}
+                size="standard"
+              />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </Section>
+
+  {/* ─── The related families ───────────────────────────────────── */}
+  {
+    relatedFamilies.length > 0 && (
+      <Section
+        id="family-related"
+        title={FAMILY_RELATED_HEADING}
+        density="sparse"
+        extraClass="wrap"
+      >
+        <ul class="ent-chips">
+          {relatedFamilies.map((related) => (
+            <li class="ent-chips__item">
+              <a class="ent-chips__link" href={`/families/${related.slug}`}>
+                <span>{related.name}</span>
+                <span class="ent-chips__count">{related.dishes}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  }
+
+  {/* ─── The threads ────────────────────────────────────────────── */}
+  {
+    threads.length > 0 && (
+      <Section
+        id="family-threads"
+        title={FAMILY_THREADS_HEADING}
+        density="sparse"
+        extraClass="wrap"
+      >
+        <ul class="ent-chips">
+          {threads.map((thread) => (
+            <li class="ent-chips__item">
+              <a class="ent-chips__link" href={`/history/${thread.slug}`}>
+                <span>{thread.name}</span>
+                <span class="ent-chips__count">{thread.dishes}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  }
+</Layout>

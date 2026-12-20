@@ -545,9 +545,14 @@ check(
   'found id="family-chips"',
 );
 check(
-  "/families links to /family/:slug detail",
-  /href="\/family\/[^"]+"/.test(familiesHtml ?? ""),
-  "missing /family/:slug links",
+  // PLURAL: the family page lives at `/families/<slug>` now (WP-V4
+  // Step 5), and the singular 301s to it. The check's POINT is
+  // unchanged -- "the index links to a family DETAIL page" -- so it
+  // follows the move. A check that only passes for the old spelling
+  // stops meaning anything the moment the route moves.
+  "/families links to /families/:slug detail",
+  /href="\/families\/[^"]+"/.test(familiesHtml ?? ""),
+  "missing /families/:slug links",
 );
 const familyDirCards = countOccurrences(familiesHtml, "browse-dir-card");
 check(
@@ -744,26 +749,126 @@ check(
   "regions page references another taxonomy's data-* filter",
 );
 
-// ─── 9. Representative /family/:slug pages ─────────────────────────────────
-const dumplingFamilyPath = `${DIST}family/dumpling/index.html`;
+// ─── 9. Representative /families/:slug pages ───────────────────────────────
+//
+// The family page lives at the PLURAL route, which is the site's
+// canonical one: the families index links to it, and the singular
+// `/family/*` REDIRECTS to it (see `src/lib/redirects.ts`).
+//
+// So the check follows the move. Its POINT is unchanged -- "the family
+// page is built, for a representative family and for the pagination
+// fixture" -- and a check that only passes for the old spelling would
+// stop meaning anything the moment the route moved.
+const dumplingFamilyPath = `${DIST}families/dumpling/index.html`;
 checkFullBuild(
-  "/family/dumpling/ exists",
+  "/families/dumpling/ exists",
   await exists(dumplingFamilyPath),
   dumplingFamilyPath,
 );
 
-const lateFamilyPath = `${DIST}family/${LATE_PAGE_FAMILY_SLUG}/index.html`;
+const lateFamilyPath = `${DIST}families/${LATE_PAGE_FAMILY_SLUG}/index.html`;
 if (SKIP_MOCK_FIXTURES) {
   console.warn(
     "[validate-build] BUILD_DATA_SOURCE != mock — skipping late-page-family fixture checks (live API does not have this fixture family)",
   );
 } else {
   check(
-    "/family/late-page-family/ exists (pagination fixture)",
+    "/families/late-page-family/ exists (pagination fixture)",
     await exists(lateFamilyPath),
     lateFamilyPath,
   );
 }
+
+// ─── 9b. The family page's RELATED FAMILIES and THREADS ────────────────
+//
+// THE PAGE HAS TO CARRY ITS CHIPS.
+//
+// The family page's related families and threads were EMPTY on every
+// family, and nothing failed. Two separate causes:
+//
+//   1. The related families were derived from each dish's OTHER
+//      taxonomy rows -- and a dish carries exactly ONE canonical
+//      family row, so after the family excludes itself there was
+//      nothing left. Empty by construction.
+//   2. The threads were read from the dishes' JOURNEYS, and most
+//      dishes in the capture have no journey chapters -- so a thread
+//      the record DOES connect to the family was invisible.
+//
+// Both are now read from the record's own vocabulary: the THREAD LIST,
+// whose `relatedFamilies` names the families a thread connects. A
+// thread that names this family passes through it.
+//
+// THE CHECK IS ABOUT THE FAMILY PAGE'S OWN CONTENT, so it is a
+// CONTENT check and not a class-name check: the chips are counted, and
+// the LINKS are the point (a chip that links nowhere is a dead end).
+//
+// The dumpling family is the fixture because it is the one family
+// whose threads name it: live, `filled-dough` and `stuffed-pasta`
+// both carry "dumpling" in their related families.
+const dumplingFamilyHtml = await read(dumplingFamilyPath);
+check(
+  "the family page carries its related families",
+  (
+    dumplingFamilyHtml?.match(/class="ent-chips__link" href="\/families\//g) ??
+    []
+  ).length > 0,
+  "the family page carries no related-family chips",
+);
+check(
+  "the family page carries its threads",
+  (
+    dumplingFamilyHtml?.match(/class="ent-chips__link" href="\/history\//g) ??
+    []
+  ).length > 0,
+  "the family page carries no thread chips",
+);
+// The FIXED SENTENCE and Sabi's line, word for word. They are the
+// spec's words, and they are the page's voice -- so a paraphrase
+// fails.
+check(
+  "the family page states the fixed sentence",
+  (dumplingFamilyHtml ?? "").includes(
+    "A family groups dishes by what they are. It says nothing about where they came from.",
+  ),
+  "the family page does not carry the fixed sentence",
+);
+check(
+  "the family page carries Sabi's line",
+  // THE HTML IS ESCAPED, so the apostrophe is `&#39;`. Comparing
+  // against the raw string failed on a page that carries the line --
+  // and a check that fails on the good build teaches the next person
+  // to ignore it. The ESCAPED form is what the document holds.
+  (dumplingFamilyHtml ?? "").includes(
+    "Looking for history? Families don&#39;t carry any. Follow a thread instead.",
+  ),
+  "the family page does not carry Sabi's line",
+);
+
+// ─── 9c. The place page's THREADS and VENUES ────────────────────────────
+//
+// THE SAME CLASS OF GAP. The place page's threads were read from the
+// dishes' journeys -- empty for most dishes -- so the place page
+// showed no threads on any place, and nothing failed. The API reads
+// them from the dish-to-thread JOIN, and the mock now does the same.
+//
+// China is the fixture because its dishes carry VENUES, so the page's
+// "Historic venues here" section is not empty either.
+const chinaPlaceHtml = await read(`${DIST}places/china/index.html`);
+check(
+  "the place page carries its threads",
+  (chinaPlaceHtml?.match(/href="\/history\//g) ?? []).length > 0,
+  "the place page carries no thread chips",
+);
+check(
+  "the place page carries its historic venues",
+  (chinaPlaceHtml?.match(/class="ent-venue/g) ?? []).length > 0,
+  "the place page carries no venues",
+);
+check(
+  "the place page carries its dish rows",
+  (chinaPlaceHtml?.match(/class="ent-rows__item/g) ?? []).length > 0,
+  "the place page carries no dish rows",
+);
 
 // ─── 10. Domain identity baked at Astro render (PUBLIC_DOMAIN) ─────────────
 const homeHtml = await read(`${DIST}index.html`);
@@ -1384,6 +1489,15 @@ check(
 check(
   "primary-nav match: /family/:slug → Food families",
   isPrimaryNavActive("/families", "/family/dumpling/", "geo") === true,
+);
+// The PLURAL is the canonical route now (WP-V4 Step 5): the family
+// page lives at `/families/<slug>` and the singular 301s to it. The
+// matcher must light the nav for the route the reader actually lands
+// on -- and it must keep lighting it for the singular, because a
+// reader who followed an old link is 301'd INTO this section.
+check(
+  "primary-nav match: /families/:slug → Food families",
+  isPrimaryNavActive("/families", "/families/dumpling/", "geo") === true,
 );
 check(
   "primary-nav match: /dishes/:slug → Recipes (recipes build)",
