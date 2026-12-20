@@ -70,6 +70,7 @@ const PATHS = [
   { path: "/about", slug: "about" },
   { path: "/about/evidence", slug: "about-evidence" },
   { path: "/contribute", slug: "contribute" },
+  { path: "/dishes/new", slug: "dishes-new" },
   { path: "/families", slug: "families" },
   { path: "/regions", slug: "regions" },
   { path: "/history", slug: "history" },

@@ -3959,3 +3959,16 @@ a.dp-made__ingredient:hover {
 .dp-sources {
   min-inline-size: 0;
 }
+
+.dp-culture__spot {
+  grid-column: 1 / -1;
+  margin: 0 0 var(--space-3);
+  max-width: 14rem;
+}
+
+.dp-culture__spot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
