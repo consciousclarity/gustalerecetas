@@ -45,6 +45,12 @@
  */
 
 import { z } from "zod";
+import {
+  dishAccompanimentSchema,
+  dishIngredientRoleSchema,
+  dishSensoryProfileSchema,
+  dishServingProfileSchema,
+} from "./spectrum.js";
 
 /**
  * The UUIDv5 namespace for SOURCE ids.
@@ -531,6 +537,8 @@ export const bundleIngredientSchema = z
     quantity: z.string().min(1).optional(),
     unit: z.string().min(1).optional(),
     is_optional: z.boolean().optional(),
+    role: dishIngredientRoleSchema.optional(),
+    regional_scope: z.string().min(1).optional(),
     preparation_note: z.string().min(1).optional(),
   })
   .strict();
@@ -1092,6 +1100,14 @@ export const depthBundleSchema = z
      * from the bundle's own keys.
      */
     practice_notes: z.array(bundlePracticeNoteSchema).default([]),
+    /**
+     * DISH DATA SPECTRUM (migration 0076). Optional structured sensory
+     * profile, serving profile, and dish accompaniments ("served with").
+     * Defaulting to empty/undefined keeps every existing bundle 0-delta.
+     */
+    sensory_profile: dishSensoryProfileSchema.optional(),
+    serving_profile: dishServingProfileSchema.optional(),
+    accompaniments: z.array(dishAccompanimentSchema).default([]),
   })
   .strict()
   // At least one row, or the bundle declares nothing and its apply is
@@ -1105,7 +1121,10 @@ export const depthBundleSchema = z
       b.ingredient_categories.length > 0 ||
       b.journey_beats.length > 0 ||
       b.journey_movements.length > 0 ||
-      b.practice_notes.length > 0,
+      b.practice_notes.length > 0 ||
+      b.sensory_profile !== undefined ||
+      b.serving_profile !== undefined ||
+      b.accompaniments.length > 0,
     {
       message: "a bundle declares at least one row",
     },
@@ -1145,6 +1164,12 @@ export const depthBundleSchema = z
       new Set(b.practice_notes.map((n) => n.key)).size ===
       b.practice_notes.length,
     { message: "the practice note keys are not unique" },
+  )
+  .refine(
+    (b) =>
+      new Set(b.accompaniments.map((a) => a.key)).size ===
+      b.accompaniments.length,
+    { message: "the accompaniment keys are not unique" },
   )
   // The (kind, dimension, sequence) triple orders the notes and is
   // unique in the database. Two notes claiming the same place have no

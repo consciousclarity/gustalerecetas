@@ -23,6 +23,10 @@ import { eq, sql } from "drizzle-orm";
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import { httpError } from "../errors.js";
+import {
+  probeSpectrumCapabilities,
+  readIngredientComponentsMap,
+} from "../lib/dish-spectrum.js";
 
 const slugParamSchema = z.object({
   slug: z.string().min(1).max(200),
@@ -184,6 +188,12 @@ export const registerIngredientRoutes: FastifyPluginAsync = async (app) => {
       )
       .orderBy(dishIngredients.position);
 
+    const spectrumCaps = await probeSpectrumCapabilities();
+    const componentsMap = await readIngredientComponentsMap(
+      [ingredient.id],
+      spectrumCaps.hasIngredientComponents,
+    );
+
     return {
       ingredient: {
         slug: ingredient.slug,
@@ -194,6 +204,7 @@ export const registerIngredientRoutes: FastifyPluginAsync = async (app) => {
         longDescription: ingredient.longDescription,
       },
       dishes: usedIn,
+      components: componentsMap.get(ingredient.id) ?? [],
       // Set ONLY when the requested slug was a retired alias. It tells
       // the client the canonical slug, so a page can link forward
       // instead of stranding the visitor on the old URL.

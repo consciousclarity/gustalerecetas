@@ -247,6 +247,49 @@ describe("get_dish", () => {
     expect(coverage.sections.journeyBeats).toBe(1);
   });
 
+  it("returns structured sensoryProfile, servingProfile, and accompaniments when present", () => {
+    const dish = getDish(store(), { slug: "pho-vietnamese" });
+    const sensory = dish?.sensoryProfile as {
+      flavorTags: string[];
+      heatLevel: string | null;
+      textureTags: string[];
+      evidenceStatus: string | null;
+    } | null;
+    const serving = dish?.servingProfile as {
+      servingTemp: string | null;
+      servingFormat: string | null;
+      mealTimings: string[];
+    } | null;
+    const accompaniments = dish?.accompaniments as Array<{
+      label: string;
+      role: string;
+      frequency: string;
+    }>;
+    const cov = dish?.coverage as { sections: Record<string, number> };
+
+    expect(sensory).not.toBeNull();
+    expect(sensory?.flavorTags).toEqual([
+      "savory",
+      "umami",
+      "aromatic",
+      "herbaceous",
+    ]);
+    expect(sensory?.heatLevel).toBe("mild");
+    expect(sensory?.textureTags).toEqual(["brothy", "silky", "tender"]);
+    expect(serving?.servingTemp).toBe("hot");
+    expect(serving?.servingFormat).toBe("individual_bowl");
+    expect(serving?.mealTimings).toEqual(["breakfast", "lunch", "everyday"]);
+    expect(accompaniments).toHaveLength(1);
+    expect(accompaniments[0]).toMatchObject({
+      label: "Fresh lime wedges",
+      role: "condiment",
+      frequency: "essential",
+    });
+    expect(cov.sections.sensoryProfile).toBe(1);
+    expect(cov.sections.servingProfile).toBe(1);
+    expect(cov.sections.accompaniments).toBe(1);
+  });
+
   it("returns the media, each with its OWN licence", () => {
     const dish = getDish(store(), { slug: "pho-vietnamese" });
     const media = dish?.media as Array<{

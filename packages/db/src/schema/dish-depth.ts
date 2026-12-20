@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
@@ -12,6 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { dishes } from "./dishes.js";
+import { ingredients } from "./ingredients.js";
 import { media } from "./media.js";
 import { citations, sources } from "./sources.js";
 
@@ -539,5 +541,324 @@ export const dishPracticeNotes = pgTable(
     dishKindDimensionSequenceKey: unique(
       "dish_practice_notes_dish_kind_dimension_sequence_key",
     ).on(t.dishId, t.kind, t.dimension, t.sequence),
+  }),
+);
+
+// =====================================================================
+// DISH DATA SPECTRUM — sensory, serving & accompaniments (migration 0076)
+// =====================================================================
+
+export const spectrumEvidenceStatus = [
+  "documented",
+  "likely",
+  "disputed",
+  "unverified",
+] as const;
+export type SpectrumEvidenceStatus = (typeof spectrumEvidenceStatus)[number];
+
+export const flavorTag = [
+  "savory",
+  "umami",
+  "spicy",
+  "smoky",
+  "tangy",
+  "sour",
+  "herbaceous",
+  "aromatic",
+  "sweet",
+  "bitter",
+  "fermented",
+  "rich",
+  "garlicky",
+  "nutty",
+  "earthy",
+  "salty",
+  "numbing",
+  "floral",
+  "citrusy",
+  "briny",
+] as const;
+export type FlavorTag = (typeof flavorTag)[number];
+
+export const heatLevel = [
+  "none",
+  "mild",
+  "medium",
+  "hot",
+  "very_hot",
+  "regional_spectrum",
+] as const;
+export type HeatLevel = (typeof heatLevel)[number];
+
+export const textureTag = [
+  "crispy",
+  "crunchy",
+  "brothy",
+  "tender",
+  "chewy",
+  "creamy",
+  "silky",
+  "flaky",
+  "soft",
+  "juicy",
+  "velvety",
+  "gelatinous",
+  "sticky",
+  "airy",
+  "grainy",
+  "charred",
+  "hearty",
+  "slippery",
+] as const;
+export type TextureTag = (typeof textureTag)[number];
+
+export const servingTemp = [
+  "hot",
+  "warm",
+  "room_temp",
+  "cold",
+  "varies",
+] as const;
+export type ServingTemp = (typeof servingTemp)[number];
+
+export const servingFormat = [
+  "individual_bowl",
+  "plated_individual",
+  "shared_platter",
+  "communal_pot",
+  "handheld",
+  "skewered",
+  "wrapped",
+  "cup_or_glass",
+  "varies",
+] as const;
+export type ServingFormat = (typeof servingFormat)[number];
+
+export const mealTiming = [
+  "breakfast",
+  "lunch",
+  "dinner",
+  "snack",
+  "street_food",
+  "late_night",
+  "everyday",
+  "festive",
+  "ceremonial",
+  "anytime",
+] as const;
+export type MealTiming = (typeof mealTiming)[number];
+
+export const seasonality = [
+  "year_round",
+  "winter",
+  "summer",
+  "spring",
+  "autumn",
+  "monsoon",
+  "harvest",
+  "festival_specific",
+] as const;
+export type Seasonality = (typeof seasonality)[number];
+
+export const accompanimentRole = [
+  "side",
+  "condiment",
+  "carrier",
+  "beverage",
+  "garnish",
+] as const;
+export type AccompanimentRole = (typeof accompanimentRole)[number];
+
+export const accompanimentFrequency = [
+  "essential",
+  "typical",
+  "regional",
+  "optional",
+] as const;
+export type AccompanimentFrequency = (typeof accompanimentFrequency)[number];
+
+export const dishSensoryProfiles = pgTable(
+  "dish_sensory_profiles",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .unique()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    flavorTags: text("flavor_tags")
+      .array()
+      .$type<FlavorTag[]>()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    heatLevel: text("heat_level").$type<HeatLevel>(),
+    textureTags: text("texture_tags")
+      .array()
+      .$type<TextureTag[]>()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    evidenceStatus: text("evidence_status")
+      .$type<SpectrumEvidenceStatus>()
+      .notNull()
+      .default("unverified"),
+    disputed: boolean("disputed").notNull().default(false),
+    sourceId: uuid("source_id").references(() => sources.id, {
+      onDelete: "set null",
+    }),
+    locator: text("locator"),
+    scopeNote: text("scope_note"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    heatLevelCheck: check(
+      "dish_sensory_profiles_heat_level_check",
+      sql`${t.heatLevel} IS NULL OR ${t.heatLevel} IN ('none', 'mild', 'medium', 'hot', 'very_hot', 'regional_spectrum')`,
+    ),
+    evidenceStatusCheck: check(
+      "dish_sensory_profiles_evidence_status_check",
+      sql`${t.evidenceStatus} IN ('documented', 'likely', 'disputed', 'unverified')`,
+    ),
+  }),
+);
+
+export const dishServingProfiles = pgTable(
+  "dish_serving_profiles",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .unique()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    servingTemp: text("serving_temp").$type<ServingTemp>(),
+    servingFormat: text("serving_format").$type<ServingFormat>(),
+    mealTimings: text("meal_timings")
+      .array()
+      .$type<MealTiming[]>()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    seasonality: text("seasonality").$type<Seasonality>(),
+    prepTimeMin: integer("prep_time_min"),
+    prepTimeMax: integer("prep_time_max"),
+    cookTimeMin: integer("cook_time_min"),
+    cookTimeMax: integer("cook_time_max"),
+    evidenceStatus: text("evidence_status")
+      .$type<SpectrumEvidenceStatus>()
+      .notNull()
+      .default("unverified"),
+    disputed: boolean("disputed").notNull().default(false),
+    sourceId: uuid("source_id").references(() => sources.id, {
+      onDelete: "set null",
+    }),
+    locator: text("locator"),
+    scopeNote: text("scope_note"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    tempCheck: check(
+      "dish_serving_profiles_temp_check",
+      sql`${t.servingTemp} IS NULL OR ${t.servingTemp} IN ('hot', 'warm', 'room_temp', 'cold', 'varies')`,
+    ),
+    formatCheck: check(
+      "dish_serving_profiles_format_check",
+      sql`${t.servingFormat} IS NULL OR ${t.servingFormat} IN ('individual_bowl', 'plated_individual', 'shared_platter', 'communal_pot', 'handheld', 'skewered', 'wrapped', 'cup_or_glass', 'varies')`,
+    ),
+    seasonalityCheck: check(
+      "dish_serving_profiles_seasonality_check",
+      sql`${t.seasonality} IS NULL OR ${t.seasonality} IN ('year_round', 'winter', 'summer', 'spring', 'autumn', 'monsoon', 'harvest', 'festival_specific')`,
+    ),
+    evidenceStatusCheck: check(
+      "dish_serving_profiles_evidence_status_check",
+      sql`${t.evidenceStatus} IN ('documented', 'likely', 'disputed', 'unverified')`,
+    ),
+  }),
+);
+
+export const dishAccompaniments = pgTable(
+  "dish_accompaniments",
+  {
+    id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
+    dishId: uuid("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    pairedDishId: uuid("paired_dish_id").references(() => dishes.id, {
+      onDelete: "set null",
+    }),
+    pairedIngredientId: uuid("paired_ingredient_id").references(
+      () => ingredients.id,
+      { onDelete: "set null" },
+    ),
+    label: text("label").notNull(),
+    labelLocal: text("label_local"),
+    role: text("role").$type<AccompanimentRole>().notNull(),
+    frequency: text("frequency")
+      .$type<AccompanimentFrequency>()
+      .notNull()
+      .default("typical"),
+    regionNote: text("region_note"),
+    explanation: text("explanation"),
+    sequence: integer("sequence").notNull().default(1),
+    evidenceStatus: text("evidence_status")
+      .$type<SpectrumEvidenceStatus>()
+      .notNull()
+      .default("unverified"),
+    disputed: boolean("disputed").notNull().default(false),
+    sourceId: uuid("source_id").references(() => sources.id, {
+      onDelete: "set null",
+    }),
+    locator: text("locator"),
+    scopeNote: text("scope_note"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    roleCheck: check(
+      "dish_accompaniments_role_check",
+      sql`${t.role} IN ('side', 'condiment', 'carrier', 'beverage', 'garnish')`,
+    ),
+    frequencyCheck: check(
+      "dish_accompaniments_frequency_check",
+      sql`${t.frequency} IN ('essential', 'typical', 'regional', 'optional')`,
+    ),
+    sequencePositiveCheck: check(
+      "dish_accompaniments_sequence_positive_check",
+      sql`${t.sequence} >= 1`,
+    ),
+    notSelfDishCheck: check(
+      "dish_accompaniments_not_self_dish_check",
+      sql`${t.pairedDishId} IS NULL OR ${t.pairedDishId} <> ${t.dishId}`,
+    ),
+    evidenceStatusCheck: check(
+      "dish_accompaniments_evidence_status_check",
+      sql`${t.evidenceStatus} IN ('documented', 'likely', 'disputed', 'unverified')`,
+    ),
+    dishRoleLabelKey: unique("dish_accompaniments_dish_role_label_key").on(
+      t.dishId,
+      t.role,
+      t.label,
+    ),
+    dishSeqIdx: index("dish_accompaniments_dish_seq_idx").on(
+      t.dishId,
+      t.role,
+      t.sequence,
+    ),
+    pairedDishIdx: index("dish_accompaniments_paired_dish_idx")
+      .on(t.pairedDishId)
+      .where(sql`${t.pairedDishId} IS NOT NULL`),
+    pairedIngredientIdx: index("dish_accompaniments_paired_ingredient_idx")
+      .on(t.pairedIngredientId)
+      .where(sql`${t.pairedIngredientId} IS NOT NULL`),
   }),
 );
