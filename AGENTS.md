@@ -2,6 +2,9 @@
 
 Read **`CLAUDE.md`** first: it holds the project's conventions, environment, shared-state
 rules and conflict avoidance, and they apply to every agent, not only Claude.
+For long-running autonomous sessions (pipelining independent PRs instead of waiting
+on human gates per item, context hygiene, and batch digests), also read
+**`docs/HERMES-AUTONOMOUS-WORKFLOW.md`**.
 
 ## Design is fixed, and it lives in `docs/design/`
 
