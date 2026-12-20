@@ -104,11 +104,13 @@ def _schema_tables() -> set[str]:
     """
     import re as _re
 
-    schema = REPO / "packages" / "db" / "src" / "schema" / "index.ts"
-    if not schema.exists():
+    schema_dir = REPO / "packages" / "db" / "src" / "schema"
+    if not schema_dir.exists():
         return set()
 
-    text = schema.read_text(encoding="utf-8")
+    text = "\n".join(
+        p.read_text(encoding="utf-8") for p in sorted(schema_dir.glob("*.ts"))
+    )
 
     # pgTable("table_name", { ... }) -- the SQL name is the string.
     names = set(_re.findall(r'pgTable\(\s*"([a-z_][a-z0-9_]*)"', text))
