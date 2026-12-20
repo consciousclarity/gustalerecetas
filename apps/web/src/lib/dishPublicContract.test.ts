@@ -19,7 +19,7 @@
  */
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -359,9 +359,12 @@ describe("prepared components are components, not the method", () => {
     const start = source.indexOf("PREPARED_COMPONENT_CATEGORIES");
     assert.ok(start > 0, "the prepared-component categories are gone");
     const list = source.slice(start, source.indexOf("] as const", start));
-    const schema = read(
-      join(ROOT, "packages", "db", "src", "schema", "index.ts"),
-    );
+    const schemaDir = join(ROOT, "packages", "db", "src", "schema");
+    const schema = readdirSync(schemaDir)
+      .filter((f) => f.endsWith(".ts"))
+      .sort()
+      .map((f) => read(join(schemaDir, f)))
+      .join("\n");
 
     const listed = [...list.matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
     assert.ok(
