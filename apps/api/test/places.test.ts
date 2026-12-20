@@ -58,11 +58,21 @@ type PlaceBody = {
     isoCode: string | null;
     entityType: string;
     subdivisionType: string | null;
+    dissolved: string | null;
     lat: number | null;
     lng: number | null;
   };
   groups: PlaceGroup[];
-  counts: { dishes: number; groups: number };
+  venues: Array<{
+    name: string;
+    place: string | null;
+    years: string | null;
+    role: string | null;
+    dishSlug: string | null;
+    dishName: string | null;
+  }>;
+  threads: Array<{ slug: string; name: string; dishes: number }>;
+  counts: { dishes: number; groups: number; threads: number };
 };
 
 async function getPlace(slug: string): Promise<PlaceBody> {
@@ -258,5 +268,57 @@ describe("GET /api/places/:slug — it does not leak", () => {
     expect(serialised).not.toContain("journey_place_without_association");
     // The fixture marker is internal bookkeeping.
     expect(serialised).not.toContain("atlas_fixture");
+  });
+
+  /*
+     THE HISTORIC VENUES (WP-V4 Step 5).
+  */
+
+  it("carries the historic venues of the place's dishes", async () => {
+    const body = await getPlace("israel");
+    // The list is ALWAYS present -- a place with no venues gets an
+    // empty list, not a missing key. A missing key would make the
+    // page's "no venues" branch read as an error.
+    expect(Array.isArray(body.venues)).toBe(true);
+
+    // Every venue carries the DISH it belongs to. A venue with no dish
+    // behind it is a claim about a business with nothing behind it on
+    // this page, so the name of the dish rides with it.
+    for (const venue of body.venues) {
+      expect(typeof venue.name).toBe("string");
+      expect(venue.name.length).toBeGreaterThan(0);
+      expect(venue.dishSlug).not.toBeNull();
+      expect(venue.dishName).not.toBeNull();
+    }
+
+    // A venue's dish must be one of the place's own dishes -- the
+    // venues come from the place's ASSOCIATED dishes, not from a
+    // text match on the venue's own place label.
+    const placeSlugs = new Set(
+      body.groups.flatMap((g) => g.dishes.map((d) => d.slug)),
+    );
+    for (const venue of body.venues) {
+      expect(placeSlugs.has(venue.dishSlug!)).toBe(true);
+    }
+  });
+
+  it("carries the threads passing through", async () => {
+    const body = await getPlace("israel");
+    expect(Array.isArray(body.threads)).toBe(true);
+    // The count matches the list: a page that says "3 threads" and
+    // shows 2 is a page that cannot be trusted.
+    expect(body.counts.threads).toBe(body.threads.length);
+    for (const thread of body.threads) {
+      expect(thread.dishes).toBeGreaterThan(0);
+    }
+  });
+
+  it("carries the dissolved date, and it is null for a place in existence", async () => {
+    const body = await getPlace("israel");
+    // The KEY is present -- the page reads it -- and the VALUE is null
+    // for a country still in existence. The page says "still in
+    // existence" rather than printing a date it does not have.
+    expect("dissolved" in body.place).toBe(true);
+    expect(body.place.dissolved).toBeNull();
   });
 });

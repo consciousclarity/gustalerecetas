@@ -204,6 +204,7 @@ export function registerPlaceRoutes(app: FastifyInstance): void {
         g.iso_code,
         g.entity_type,
         g.subdivision_type,
+        g.dissolved,
         g.centroid IS NOT NULL AS has_geometry,
         ST_Y(g.centroid::geometry)::float8 AS lat,
         ST_X(g.centroid::geometry)::float8 AS lng
@@ -225,6 +226,7 @@ export function registerPlaceRoutes(app: FastifyInstance): void {
       iso_code: string | null;
       entity_type: string;
       subdivision_type: string | null;
+      dissolved: string | null;
       has_geometry: boolean;
       lat: number | null;
       lng: number | null;
@@ -364,6 +366,56 @@ export function registerPlaceRoutes(app: FastifyInstance): void {
       dishes: row.dishes,
     }));
 
+    // ── The historic venues here ───────────────────────────────────────
+    //
+    // A venue belongs to a place through the DISH: the venue is a row
+    // on a dish, and the dish is associated with the place. So the
+    // venue list is the venues of the place's ASSOCIATED dishes -- not
+    // a text match on the venue's own `place_label`.
+    //
+    // The text match was tried and rejected: `dish_venues.place_label`
+    // holds a street address ("12 quai du Port, 13002 Marseille"), and
+    // only 4 of the 23 published venues have a label that begins with
+    // a `geo_entities` name. So a label match would show FOUR venues
+    // and silently hide nineteen, and the page would claim a place
+    // carries no venues when it carries nine.
+    //
+    // The association is the record's own link, so it is the one used.
+    // The dish's name rides with the venue, because a venue with no
+    // dish attached to it is a claim about a business with nothing
+    // behind it on this page.
+    const venueRows = await db.execute(sql`
+      SELECT
+        v.name,
+        v.place_label,
+        v.role,
+        v.years_label,
+        d.slug AS dish_slug,
+        d.canonical_name AS dish_name
+      FROM public.visible_place_associations_for_place(${place.id}) a
+      JOIN dishes d ON d.id = a.dish_id AND d.status = 'published'
+      JOIN dish_venues v ON v.dish_id = d.id
+      ORDER BY v.name, d.canonical_name
+    `);
+
+    const venues = (
+      venueRows as unknown as {
+        name: string;
+        place_label: string | null;
+        role: string | null;
+        years_label: string | null;
+        dish_slug: string | null;
+        dish_name: string | null;
+      }[]
+    ).map((row) => ({
+      name: row.name,
+      place: row.place_label,
+      years: row.years_label,
+      role: row.role,
+      dishSlug: row.dish_slug,
+      dishName: row.dish_name,
+    }));
+
     return {
       place: {
         slug: slugifyPlace(place.name),
@@ -372,10 +424,16 @@ export function registerPlaceRoutes(app: FastifyInstance): void {
         isoCode: place.iso_code,
         entityType: place.entity_type,
         subdivisionType: place.subdivision_type,
+        // A historical state carries the date it ended. `dissolved` is
+        // NULL for a place still in existence, and the page says
+        // "still in existence" -- it must not print a date it does
+        // not have.
+        dissolved: place.dissolved,
         lat: place.has_geometry ? place.lat : null,
         lng: place.has_geometry ? place.lng : null,
       },
       groups,
+      venues,
       threads,
       counts: {
         dishes: distinctDishes,

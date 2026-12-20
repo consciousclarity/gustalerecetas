@@ -1,0 +1,190 @@
+---
+/**
+ * THE SEARCH PAGE — docs/design/PAGES.md "## Search /search?q=".
+ *
+ * WHAT THIS PAGE IS
+ * -----------------
+ *
+ * The catalogue's search, as a page: the query in a LARGE field, the
+ * result-type chips with their COUNTS, the grouped results with the
+ * match highlighted, and Sabi's suggestion for any empty group.
+ *
+ * THE PAGE IS BUILT ONCE
+ * ----------------------
+ *
+ * A `?q=` cannot vary the HTML of a STATIC build: nginx serves
+ * `dist/` with `try_files $uri $uri/index.html =404`, and a query
+ * string is not part of `$uri` — so `/search?q=ramen` and `/search`
+ * are the SAME BYTES, and there is no file for "the results for
+ * ramen".
+ *
+ * So the page is built once, with the FORM and the explanation in its
+ * HTML, and the RESULTS come from the island. A reader without
+ * JavaScript gets a working search FORM — they just cannot see the
+ * results without it. That is the site's own convention (the dishes
+ * list's filter island is the same shape): the island ADDS behaviour
+ * to a form that already works.
+ *
+ * THE CHIPS ARE LINKS
+ * -------------------
+ *
+ * `/search?q=…&type=dish` is a URL, so the reader can copy it, the
+ * crawler can follow it and the keyboard reaches it. The island adds
+ * the COUNTS; the page carries the same links WITHOUT counts, so a
+ * reader without JavaScript still has the filters.
+ *
+ * A COUNT IS NEVER INVENTED. The page's own chips carry no number at
+ * all — the count comes from the API's response, and the island shows
+ * it.
+ */
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import SabiNote from "../components/dish/SabiNote.astro";
+import SearchResultsIsland from "../components/SearchResultsIsland";
+import Layout from "../layouts/Layout.astro";
+import {
+  NOSCRIPT_DIRECTORIES,
+  SEARCH_FAILED,
+  SEARCH_LOADING,
+  SEARCH_NO_JS,
+  SEARCH_NO_QUERY,
+  SEARCH_NOTHING_FOUND,
+  SEARCH_SABI,
+  SEARCH_SABI_NO_QUERY,
+  SEARCH_SABI_NOTHING,
+} from "../lib/entityStrings";
+
+/*
+   THE PAGE'S STYLESHEET.
+
+   It is imported BY THE PAGE that draws it, so the styles travel with
+   the markup: a page whose CSS lives in another page's frontmatter
+   renders with its clothes off.
+*/
+import "../styles/entities.css";
+
+/*
+   THE QUERY, AS THE BUILD SAW IT.
+
+   IT IS EMPTY, AND THAT IS CORRECT.
+
+   The site is a STATIC build: nginx serves `dist/` with `try_files`,
+   and a query string is not part of the file path -- so `/search?q=x`
+   and `/search` are the SAME BYTES, and the build sees no query at
+   all.
+
+   So the page's own value is empty, and the ISLAND reads the
+   browser's URL, which is the only place the query exists at
+   runtime. The page's value is the FALLBACK: right when the page is
+   rendered on a server that knows the query, empty otherwise.
+
+   The field is filled in by the island for the same reason -- see
+   `SearchResultsIsland.tsx`.
+*/
+const query = (Astro.url.searchParams.get("q") ?? "").trim();
+const type = Astro.url.searchParams.get("type") ?? undefined;
+---
+
+<Layout
+  title={`Search — Gustale`}
+  description="Search Gustale's dishes, ingredients, places, threads and families."
+>
+  <Breadcrumbs
+    crumbs={[{ href: "/", label: "Home" }, { label: "Search" }]}
+  />
+
+  <section class="ent-head wrap">
+    <p class="ent-head__kicker">Search</p>
+    <h1 class="ent-head__title">Search the catalogue</h1>
+    <p class="ent-head__definition">{SEARCH_NO_QUERY}</p>
+    <SabiNote text={SEARCH_SABI} size="md" />
+  </section>
+
+  <div class="search-page wrap">
+    {/* ─── The query field ─────────────────────────────────────────── */}
+    <form class="search-field" action="/search" method="get" role="search">
+      <label class="search-field__label" for="search-query">
+        Search the catalogue
+      </label>
+      <div class="search-field__row">
+        <input
+          class="search-field__input"
+          id="search-query"
+          name="q"
+          type="search"
+          value={query}
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Ramen, Indonesia, eggplant…"
+        />
+        <button class="search-field__submit" type="submit">Search</button>
+      </div>
+    </form>
+
+    {/*
+      THE READER WITHOUT JAVASCRIPT.
+
+      The site's RESULTS are the island's work, and that is a property
+      of the BUILD, not a choice this page made: nginx serves `dist/`
+      with `try_files`, and a query string is not part of the file
+      path -- so `/search?q=eggplant` and `/search` are the SAME
+      BYTES. There is no server-side thing that reads the query and
+      chooses a result list.
+
+      So a reader with JavaScript off cannot get the grouped results.
+      What they CAN do is search: the field above is a plain `GET`
+      form, and it works without JavaScript -- the reader types, they
+      press Search, the browser sends the query, and the island runs
+      if they have it.
+
+      And the DIRECTORIES are always there. So the honest no-JS block
+      says what is true and points at the pages that work.
+
+      THE OLD VERSION RENDERED SIX FILTER LINKS, AND EVERY ONE OF THEM
+      WAS A DEAD END. The build has no query, so the links were
+      `/search?q=&type=dish` -- the empty query, six times. They
+      looked like filters and took the reader nowhere.
+    */}
+    <noscript>
+      <div class="search-nojs">
+        <p class="search-nojs__line">{SEARCH_NO_JS}</p>
+        <ul class="search-chips">
+          {
+            NOSCRIPT_DIRECTORIES.map((dir) => (
+              <li class="search-chips__item">
+                <a class="search-chips__link" href={dir.href}>
+                  <span>{dir.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </noscript>
+
+    {/* ─── The results ────────────────────────────────────────────── */}
+    <SearchResultsIsland
+      client:load
+      query={query}
+      type={type}
+      loadingText={SEARCH_LOADING}
+      failedText={SEARCH_FAILED}
+      nothingFoundText={SEARCH_NOTHING_FOUND}
+      sabiNothingFoundText={SEARCH_SABI_NOTHING}
+      sabiNoQueryText={SEARCH_SABI_NO_QUERY}
+    />
+
+    {/*
+        THE NO-QUERY LINE IS THE ISLAND'S.
+
+        It USED TO BE HERE, behind `query.length < 2`. But the build
+        has no query -- the page's `query` is empty on every static
+        build -- so the line printed on EVERY page, including the ones
+        where the reader HAD asked for something and the island was
+        about to answer.
+
+        The island knows the real query (it reads the browser's URL),
+        so the line belongs there, and it is printed when the island
+        has nothing to look up.
+    */}
+  </div>
+</Layout>

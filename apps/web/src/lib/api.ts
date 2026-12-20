@@ -1137,6 +1137,23 @@ export interface PlaceThread {
   dishes: number;
 }
 
+/**
+ * A historic venue of one of the place's dishes.
+ *
+ * The venue belongs to the place through the DISH: the venue is a row
+ * on a dish, and the dish is associated with the place. So the dish's
+ * name rides with the venue -- a venue with no dish behind it is a
+ * claim about a business with nothing behind it on this page.
+ */
+export interface PlaceVenue {
+  name: string;
+  place: string | null;
+  years: string | null;
+  role: string | null;
+  dishSlug: string | null;
+  dishName: string | null;
+}
+
 export interface PlaceResponse {
   place: {
     slug: string;
@@ -1145,10 +1162,18 @@ export interface PlaceResponse {
     isoCode: string | null;
     entityType: string;
     subdivisionType: string | null;
+    /**
+     * The date a historical state ended. NULL for a place still in
+     * existence -- and the page says so rather than printing a date
+     * it does not have.
+     */
+    dissolved: string | null;
     lat: number | null;
     lng: number | null;
   };
   groups: PlaceGroup[];
+  /** The historic venues of the dishes associated with this place. */
+  venues: PlaceVenue[];
   /** The threads (what the data calls lineages) passing through here. */
   threads: PlaceThread[];
   counts: {

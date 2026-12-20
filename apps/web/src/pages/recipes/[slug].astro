@@ -1,4 +1,5 @@
 ---
+import "../../styles/recipes.css";
 import RecipePage from "../../components/RecipePage.astro";
 /**
  * THE RECIPE PAGE — `/recipes/<slug>` on gustale.com.
@@ -175,17 +176,17 @@ const seoDescription = recipe
       noindex
       theme="recipes"
     >
-      <section class="wrap text-center" style="padding: var(--space-9) 0;">
-        <h1 class="page-header">Recipe not found</h1>
-        <p class="sub">
-          We have no published recipe with the slug{" "}
-          <code style="background: var(--accent-soft); padding: 2px 6px; border-radius: 4px; font-family: var(--mono); font-size: 14px;">
-            {recipeSlug}
-          </code>
-          .
-        </p>
-        <a href="/dishes" class="btn-accent">Browse recipes</a>
-      </section>
+      <div class="rc-hub">
+        <section class="rc-wrap">
+          <div class="rc-empty">
+            <h1 class="rc-title">Recipe not found</h1>
+            <p class="rc-empty__body">
+              We have no published recipe with the slug <code>{recipeSlug}</code>.
+            </p>
+            <a href="/recipes" class="rc-empty__link">Browse recipes →</a>
+          </div>
+        </section>
+      </div>
     </Layout>
   )
 }

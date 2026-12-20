@@ -226,6 +226,111 @@ H1 with its kind (country, region, historical state with dates), a map at the so
 most associations are Unverified. Dishes as rows with their evidence label; historic venues here; threads passing
 through.
 
+### WP-V4 Step 5 — the implemented Search, Ingredient, Family and Place
+
+What the spec asks for, and where it is. Every row is a contract the tests or the
+guard hold, not a claim about the intent.
+
+**THE FAMILY ROUTE IS THE PLURAL ONE.** The spec names `/family/<slug>`, and the
+site's canonical route is `/families/<slug>` — the families index links to it and the
+plural matches the directory. So the PLURAL is the page and the singular REDIRECTS to
+it (`src/lib/redirects.ts`, `targetExists: true`, and the nginx rules generated from
+that map). The redirect was HELD until this step, because a 301 to a 404 is worse than
+no redirect at all — and there was no plural detail page to point at.
+
+| The spec | The implementation | Held by |
+| --- | --- | --- |
+| **SEARCH** | | |
+| The query in a large field | `search.astro` — a plain `GET` form, so it works with JavaScript off | `validate-build.mjs` |
+| Result-type chips with counts (All · Dishes · Ingredients · Places · Threads · Families) | `SearchResultsIsland.tsx` — the order is `SEARCH_GROUP_ORDER`, and a chip's count is the API's `total`, never an invented one | `entityModel.test.ts` |
+| Grouped results | One `SearchGroupBlock` per group, each with its own heading and count | `entityModel.test.ts` |
+| The match highlighted (`--accent-soft`) | `entityStrings.ts` — the matched text is a `<mark>`, and the mark carries the token | `check-design-css.mjs` |
+| An empty group gets a Sabi suggestion | `SEARCH_GROUP_EMPTY` — one line per group, because "no threads" and "no places" are different gaps | `entityModel.test.ts` |
+| **THE SEARCH RESULTS ARE THE ISLAND'S WORK, AND THAT IS THE BUILD'S FACT.** The site is static: nginx serves `dist/` with `try_files`, and a query string is not part of the file path — so `/search?q=x` and `/search` are the SAME BYTES. The island therefore reads the query from the BROWSER'S url, not from the page's frontmatter | `SearchResultsIsland.tsx` — `urlParam()` | the axe gate |
+| The no-JS reader is told the truth | `SEARCH_NO_JS` says the grouped results need JavaScript, points at the field (which works) and at the five directories (which always do). The old version rendered six filter links with an EMPTY query — `/search?q=&type=dish`, six times, every one a dead end | `entityModel.test.ts` |
+| **INGREDIENT** | | |
+| Breadcrumb | `Breadcrumbs.astro` — `Home › Ingredients › ‹name›` | `validate-build.mjs` |
+| Kicker | `ingredientKicker()` — the category and the dish count are the RECORD's facts, so they are written where the facts are | `entityModel.test.ts` |
+| H1 | The ingredient's own name | `validate-build.mjs` |
+| Other names in their scripts | The ingredient's other names, each in its own script, with the script's own direction | `ingredients/[slug].astro` |
+| Intro | The record's own words | `ingredients/[slug].astro` |
+| A fact list (category, in ‹n› dishes, families) | `INGREDIENT_FACT_CATEGORY`, `INGREDIENT_FACT_DISHES`, `INGREDIENT_FACT_FAMILIES` — three facts, and a family the record does not carry says "No evidence" | `entityModel.test.ts` |
+| A botanical plate (archival ink, no text) | A `figure` with the archival frame and `aria-hidden` — a SILENT stand-in until a plate exists. It carries no caption, because a caption would claim a plate has been found | `ingredients/[slug].astro` |
+| "Dishes with ‹ingredient›" card grid | `DishCard` in a `standard` grid, the heading from `ingredientDishesHeading()` | `validate-build.mjs` |
+| "How it travelled": the ingredient's journey chapters | The journey chapters of the DISHES that carry the ingredient, each naming the dish whose journey it is, with its evidence label. The ingredient has no journey of its own, and the page does not pretend it has | `ingredients/[slug].astro` |
+| Or Sabi's gap line with "Add a source" | `INGREDIENT_SABI_NO_JOURNEY` and `INGREDIENT_ADD_SOURCE` — the gap names what is missing and asks for it | `entityModel.test.ts` |
+| **FAMILY** | | |
+| H1 | The family's own name | `validate-build.mjs` |
+| The definition | The taxonomy endpoint's own `definition` — the record's words | `families/[slug].astro` |
+| The fixed sentence "A family groups dishes by what they are. It says nothing about where they came from." | `FAMILY_FIXED_SENTENCE` — the spec's words, word for word. It is the PAGE's voice, because it is a statement about what the page SHOWS | `entityModel.test.ts` |
+| Sabi: "Looking for history? Families don't carry any. Follow a thread instead." | `FAMILY_SABI_NO_HISTORY` — the spec's words, word for word | `entityModel.test.ts` |
+| The page says WHICH dimension it is showing | The taxonomy slug resolves against all five dimensions, so the page names it — "Food family", "Preparation technique", "Culinary course". A reader who cannot tell a food form from a preparation method is reading a number without a meaning | `families/[slug].astro` |
+| Card grid | `DishCard` in a `standard` grid | `validate-build.mjs` |
+| Then related families and threads as chips | Both come from the record's own vocabulary: `GET /api/lineages`, whose `relatedFamilies` names the families a THREAD connects. The page's threads are the threads that NAME this family; the related families are the OTHER families those same threads name | `entityModel.test.ts`, `validate-build.mjs` |
+| The canonical route | `/families/<slug>` is the page; `/family/<slug>` is a generated 301 to it | `redirects.test.ts`, `validate-build.mjs` |
+| **PLACE** | | |
+| H1 with its kind (country, region, historical state with dates) | `placeKindLabel()` — the kind comes from the record's `entity_type`, and a historical state carries the `dissolved` date. A place still in existence says so; it does not print a date it does not have | `places/[slug].astro` |
+| A map at the source's precision | `PlaceMapIsland.tsx` — the place's OWN point, and only that. A dish's origin is the DISH's claim; the place page does not borrow one to stand in for the place's position | `entityModel.test.ts` |
+| "Skip the map" | A real link, first in the map frame, pointing at the dish list | `axe-accessibility-gate.mjs` |
+| The OSM credit | `PLACE_MAP_CREDIT`, bottom-right of the frame | `entityModel.test.ts` |
+| A WebGL fallback | `PLACE_MAP_FALLBACK` — "The map couldn't load. Every place is listed below it." | `entityModel.test.ts` |
+| `cooperativeGestures` | The map's own gesture handling — the reader can scroll the page past the map | `PlaceMapIsland.tsx` |
+| A Sabi line when most associations are Unverified | `PLACE_SABI_MOST_UNVERIFIED` — and the page computes "most" from the record's counts, rather than asserting it | `entityModel.test.ts` |
+| Dishes as rows with their evidence label | One row per dish, with the site's four labels from `lib/evidenceLabel.ts` — one vocabulary | `evidenceLabel.ts` |
+| Historic venues here | The venues of the place's ASSOCIATED DISHES, joined through `dish_place_associations`. A text match on the venue's own `place_label` was tried and REJECTED: the label holds a street address, and only 4 of the 23 published venues have one that begins with a `geo_entities` name | `apps/api/test/places.test.ts` |
+| Threads passing through | The threads of the place's dishes, joined through the dish-to-thread table — the API's own join, and the mock mirrors it | `places.test.ts`, `validate-build.mjs` |
+| **ALL FOUR** | | |
+| Server-rendered HTML (works with JavaScript off) | The place page's dishes, evidence, venues and threads are in the HTML; the ingredient's cards and journey chapters are in the HTML; the family's grid and chips are in the HTML. The SEARCH results are the island's work, and the no-JS block says so | the screenshot gate — the JS-off capture |
+| Zero sideways scroll at 320 px | Every long value wraps; `minmax(min(20rem, 100%), 1fr)` on the search results grid | the screenshot gate |
+| Touch targets ≥ 44 px | Every control is `min-height: 44px` — including the breadcrumb link, which was 28 × 15 | the screenshot gate |
+| Direction 2 tokens only | No raw hex, no raw px font-size, no raw font-family. The map's paint carries the TOKENS' values, because a MapLibre paint property cannot be `var()` | `check-design-css.mjs`, `entityModel.test.ts` |
+| Sabi guides and admits unknowns, never states facts | One `SabiNote` per region, and every empty state says what is missing | `entityModel.test.ts` |
+| The map's colours are the tokens' values | `PLACE_MAP_ACCENT` / `_INK` / `_BG` are pinned against `tokens.json` — the same rule the atlas map obeys | `entityModel.test.ts` |
+
+**THE VENUES BELONG TO THE PLACE THROUGH THE DISH.** A venue is a row on a dish, and
+the dish is associated with the place. The join is `dish_place_associations` →
+`dish_venues`, and it is the record's own link. The text match on `place_label` was
+tried and rejected: `dish_venues.place_label` holds a street address ("12 quai du Port,
+13002 Marseille"), and only four of the twenty-three published venues have a label that
+begins with a `geo_entities` name. A label match would have shown four venues and
+silently hidden nineteen — and the page would have claimed a place carries no venues when
+it carries nine.
+
+**THE THREADS ARE THE SOURCE, NOT THE DISHES.** Both the family page's threads and
+the place page's threads were first read from each dish's JOURNEY — a dish's own
+chapters — and both came out EMPTY on every page. The reason is the same in each
+case: a thread can belong to a dish whose chapters have not been written up yet, and
+most dishes in the capture have none. The record's own link is the `dish_lineages`
+JOIN — the dish-to-thread table — and the API reads the place page's threads from
+there. The family page reads the same relationship from the other end: a THREAD that
+names the family in its `relatedFamilies` passes through it. Live, the dumpling
+family's two threads are `filled-dough` and `stuffed-pasta`, and BOTH name
+"dumpling".
+
+**A FAMILY IS NOT RELATED TO ITSELF, AND THE RELATED FAMILIES ARE NOT THE DISHES'
+FAMILIES.** A dish carries exactly ONE canonical family row, so deriving the related
+families from the dishes' other taxonomy rows is EMPTY BY CONSTRUCTION — the only
+family a dumpling-family dish has is the dumpling family. The first implementation
+did that, and every family page rendered no chips at all while no test failed: an
+empty array is a valid answer to "which families are related".
+
+**THE FAMILY PAGES COME FROM TWO SOURCES, UNIONED.** The canonical source is the
+CATALOGUE (`buildFamilyDirectory` over `listAllDishes`) — the vocabulary the site's own
+families index displays. The legacy source is `/api/categories`, and it is not
+redundant: it carries the families with no canonical dish relation, and the CI
+pagination fixture family (`late-page-family`), which the mock deliberately keeps off
+the dish list's first page so the offset paging is exercised. The canonical source wins
+a collision, and a missing `/api/categories` route leaves the canonical directory
+intact.
+
+**THE SR-ONLY BOXES NO LONGER CARRY A NEGATIVE MARGIN.** The classic trick pulls a
+1 px box's edges over its own bounds, and in RIGHT-TO-LEFT that pushed the box a pixel
+past the content edge and the DOCUMENT sideways. `clip-path: inset(50%)` hides the box
+just as completely. This step fixed the four that were left: the global search's label
+and status, the browse filter's sr-only, the field guide's practice announcement and the
+diffusion map's hidden box.
+
+
 ## Recipes `/recipes` and a recipe page — herb-green theme only here
 **Hub:** H1 "Cook it", lede, Sabi ("I can't cook, I'm a bird. So every recipe says so until a person has made it and
 confirmed it."), filters (dish family, time, "easy to source where I live"), cards with "Not yet cooked by Gustale ·
