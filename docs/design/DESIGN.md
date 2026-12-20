@@ -108,10 +108,10 @@ Log it below.
 |---|---|---|
 | V0 | Full dish page redrawn on the blueprint's sections; approved | done 2026-12-17 |
 | V1 | This folder, and the pointers for every agent (direction 1, then direction 2 and Sabi) | done (#520) |
-| V2 | Foundations: tokens generated from `tokens.json`, the type tokens, self-hosted fonts, `Section` / `EmptyState` / `SabiNote` / `DishCard`, a guard that refuses raw values | in review (`feat/design-v2-foundations`) |
-| V3 | The dish page, section by section, per `DISH-PAGE.md` §6 | done 2026-12-19 — six steps: the shell (#527), Culture (#530), Where it belongs (#532), History (#534), Variants → Sources (#536), and locale parity + cleanup + performance (this PR) |
-| V4 | Every other page per `PAGES.md` (home first, then dishes, atlas, thread story…) | |
-| V-S | Sabi's five pose plates and the spot illustrations, through the Phase C pipeline with the locked prompt | content lane, after V2 |
+| V2 | Foundations: tokens generated from `tokens.json`, the type tokens, self-hosted fonts, `Section` / `EmptyState` / `SabiNote` / `DishCard`, a guard that refuses raw values | done (#524) |
+| V3 | The dish page, section by section, per `DISH-PAGE.md` §6 | done 2026-12-19 — six steps: the shell (#527), Culture (#530), Where it belongs (#532), History (#534), Variants → Sources (#536), and locale parity + cleanup + performance (#538) |
+| V4 | Every other page per `PAGES.md` (home first, then dishes, atlas, thread story…) | done 2026-12-20 — seven steps: home & masthead (#541), dishes list (#544), atlas (#546), thread story (#547, #548), search/ingredient/family/place (#555), recipes (#556), about/evidence/contribute/404 (#558) |
+| V-S | Sabi's five pose plates and the spot illustrations, through the Phase C pipeline with the locked prompt | done 2026-12-20 (#557) — 5 Sabi poses + 4 archival spot illustrations wired as WebP |
 | V5 | Screenshot tests of the fixtures as a required check | |
 
 ## 8. Decisions log
