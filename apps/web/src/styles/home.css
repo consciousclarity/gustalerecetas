@@ -632,20 +632,22 @@
   border-color: var(--line-strong);
 }
 .home-way__spot {
-  /*
-     THE FRAME, AND THE POSITIONING ITS CHILD NEEDS.
-
-     `position: relative` is not optional here: `.home-spot__inner`
-     is absolutely positioned inside it, and without a positioned
-     ancestor the browser positions it against the VIEWPORT -- which
-     put "By place", "By form" and "By ingredient" across the top of
-     the hero, on top of the search field.
-  */
   position: relative;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius);
   background: var(--archival-well);
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.home-spot__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: var(--space-3);
+  mix-blend-mode: multiply;
+  display: block;
 }
 /*
    THE TITLE'S LINK.
