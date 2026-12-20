@@ -45,11 +45,13 @@
  * public word is now "thread"; the section index is `/history` and a
  * thread page is `/history/<slug>`.
  *
- * The one that is NOT — `/family/*` → `/families/*` — is still HELD,
- * because the plural DETAIL page does not exist: `/family/curry` is
- * the live URL for a family and returns 200 with real content, while
- * `/families/curry` is a 404. Redirecting the prefix would turn a
- * working page into a 301 to a 404.
+ * THE FAMILY RULE IS SWITCHED ON NOW TOO — WP-V4 STEP 5.
+ *
+ * `/family/*` → `/families/*` was HELD because the plural DETAIL page
+ * did not exist: `/family/curry` was the live URL for a family and
+ * returned 200 with real content, while `/families/curry` was a 404.
+ * WP-V4 Step 5 builds `pages/families/[slug].astro`, so the plural is
+ * now the page and the singular 301s to it.
  */
 
 /** A path that has moved, and where it went. */
@@ -102,14 +104,18 @@ export const REDIRECT_RULES: readonly RedirectRule[] = [
     reason:
       "The singular family path was a spelling accident; the index is plural.",
     targetBuiltBy: "WP-C1",
-    // HELD, even though the INDEX is plural. The DETAIL page is not:
-    // `/family/curry` is the live URL for a family and returns 200
-    // with real content, while `/families/curry` is a 404 -- there is
-    // no `pages/families/[slug].astro`. Redirecting the prefix would
-    // turn a working page into a 301 to a 404.
+    // ACTIVE NOW, BECAUSE THE PLURAL DETAIL PAGE EXISTS.
     //
-    // The redirect turns on when WP-C1 builds the plural detail page.
-    targetExists: false,
+    // WP-V4 Step 5 builds `pages/families/[slug].astro` -- the family
+    // page at the PLURAL route, which is the site's live canonical
+    // route (the families index links to it, and PAGES.md's singular
+    // `/family/<slug>` is the OLD spelling).
+    //
+    // So the singular now 301s to the plural, and the plural is the
+    // page. This was HELD until this page landed, because redirecting
+    // the prefix while the plural was a 404 would turn a working page
+    // into a 301 to a 404.
+    targetExists: true,
   },
   {
     from: "/place",

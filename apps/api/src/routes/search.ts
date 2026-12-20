@@ -475,7 +475,7 @@ async function searchFamilies(q: string, limit: number): Promise<SearchGroup> {
       slug: r.slug,
       name: r.name,
       shortDescription: r.description ?? null,
-      href: `/family/${r.slug}`,
+      href: `/families/${r.slug}`,
       score: Number(r.score),
       matchedOn: "name",
     })),

@@ -804,7 +804,7 @@ export function dishDetailHref(slug: string): string {
 }
 
 export function familyDetailHref(slug: string): string {
-  return `/family/${encodeURIComponent(slug)}/`;
+  return `/families/${encodeURIComponent(slug)}/`;
 }
 
 /**

@@ -32,6 +32,55 @@ type DishListPage = {
 };
 
 /**
+ * THE LEGACY FAMILY VOCABULARY.
+ *
+ * `GET /api/categories` is the site's OTHER list of families -- the
+ * one that carries the families with no canonical dish relation, and
+ * the CI pagination fixture family (`late-page-family`), which the
+ * mock deliberately keeps off the dish list's first page so the offset
+ * paging is exercised.
+ *
+ * IT IS A FALLBACK, NOT THE POINT. The canonical source (the dishes)
+ * is the one the site's own index displays, and it wins a collision.
+ * And if the route is missing, the canonical source alone is still a
+ * complete directory: a missing categories route must not wipe the
+ * family pages.
+ *
+ * IT LIVES HERE, NOT IN THE PAGE.
+ *
+ * Astro extracts `getStaticPaths` into its own chunk for the
+ * prerender, and a helper DEFINED IN THE PAGE FILE is not carried into
+ * that chunk -- the build died with "legacyFamilySlugs is not
+ * defined". A helper the prerender calls has to be IMPORTED.
+ */
+export async function collectLegacyFamilySlugs(
+  apiBase: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<DishFamilyCat[]> {
+  try {
+    const res = await fetchImpl(`${apiBase}/api/categories`);
+    if (!res.ok) return [];
+    const json = (await res.json()) as {
+      categories?: Array<{ slug?: string; name?: string }>;
+    };
+    return (json.categories ?? [])
+      .filter((c) => c.slug && c.name)
+      .map((c) => ({
+        slug: c.slug!,
+        name: c.name!,
+        description: null,
+      }));
+  } catch {
+    // A failed fetch is NOT a missing vocabulary -- it is a warning.
+    // The canonical source carries on.
+    console.warn(
+      "[families/getStaticPaths] /api/categories could not be read — the canonical families carry on",
+    );
+    return [];
+  }
+}
+
+/**
  * Page through published dishes and dedupe by familySlug.
  * Used as the /family/[slug] SSG fallback when /api/categories is empty.
  */

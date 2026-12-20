@@ -248,6 +248,65 @@ const PATHS = [
      so its markup is real HTML.
   */
   { path: "/places/greece", slug: "place" },
+  /*
+   * THE FOUR ENTITY PAGES -- WP-V4 STEP 5.
+   *
+   * All four are NEW page types, so all four are gated. Each one has
+   * an element the others do not, and each of those is something axe
+   * has an opinion about:
+   *
+   *   /search              a search FIELD and a submit button (a target
+   *                        size and a label), and the result groups
+   *   /ingredients/<slug>  the fact list, the plate frame, the dish
+   *                        grid and the journey chapters
+   *   /families/<slug>     the card grid and the two chip rows
+   *   /places/<slug>       the map frame (a `region` with a name), the
+   *                        "Skip the map" link (a target) and the
+   *                        dish rows with their evidence labels
+   *
+   * THE FIXTURES ARE CHOSEN FOR WHAT THEY CARRY.
+   *
+   *   /places/china       the venue fixture: China is the place whose
+   *                        dishes carry venues (Chongqing hot pot), so
+   *                        the "Historic venues here" section is not
+   *                        empty. A place with no venues renders the
+   *                        empty state instead, and that state has its
+   *                        own wording to be accessible.
+   *   /ingredients/fish-sauce
+   *                        the journey fixture: fish sauce is used by
+   *                        dishes whose journeys have chapters, so the
+   *                        "How it travelled" section renders its real
+   *                        content rather than the gap line.
+   *   /families/dumpling  the dish grid's fixture: the dumpling family
+   *                        has dishes behind it.
+   *
+   * THE SEARCH PAGE'S RESULTS ARE AN ISLAND, so the gate waits for
+   * them -- a scan at first paint would read an empty page as a
+   * passing page. But the search page is scanned with a QUERY, because
+   * without one the island has nothing to fetch.
+   */
+  {
+    path: "/search?q=eggplant",
+    slug: "search",
+    waitFor: ".search-group__title",
+  },
+  { path: "/ingredients/fish-sauce", slug: "ingredient" },
+  { path: "/families/dumpling", slug: "family" },
+  {
+    path: "/places/china",
+    slug: "place-venues",
+    /*
+     * THE MAP, HYDRATED.
+     *
+     * The map is `client:visible`, so it starts when it scrolls near.
+     * And the place map has NO POINT to draw -- `geo_entities.centroid`
+     * is empty for every place -- so the island shows its EMPTY state
+     * and never fetches MapLibre. So the wait is for the island's own
+     * frame, not for a canvas: the empty state IS the page's honest
+     * state and it has to be on the page before the scan.
+     */
+    waitFor: ".ent-map__frame",
+  },
   // The comparison page renders its verdict, its two dish columns and
   // its diff lists entirely client-side, so its real content only
   // exists once the island has hydrated. The gate has to WAIT for

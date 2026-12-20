@@ -381,13 +381,15 @@ describe("buildDishFacts", () => {
       places: [],
     });
     const by = Object.fromEntries(rows.map((r) => [r.key, r]));
-    // SINGULAR, with the trailing slash: `/family/casserole/`.
+    // PLURAL, with the trailing slash: `/families/casserole/`.
     //
-    // This used to assert `/families/casserole`, which pinned the BUG.
-    // The family detail page is `pages/family/[slug].astro`; there is
-    // no `pages/families/[slug].astro`, so the plural is a 404 on the
-    // live site -- every dish with a family linked there.
-    assert.equal(by.family?.href, "/family/casserole/");
+    // WP-V4 Step 5 builds `pages/families/[slug].astro`, so the plural
+    // is the family page and the singular 301s to it. This used to
+    // assert the SINGULAR, which pinned the link at the old route --
+    // and before that it asserted the plural, which pinned the BUG:
+    // the plural detail page did not exist, so every dish with a
+    // family linked a 404.
+    assert.equal(by.family?.href, "/families/casserole/");
     assert.equal(by.technique?.href, undefined);
   });
 
@@ -408,11 +410,9 @@ describe("buildDishFacts", () => {
       places: [],
     });
     const by = Object.fromEntries(rows.map((r) => [r.key, r]));
-    assert.equal(by.family?.href, "/family/rice-dish/");
-    // Not the plural, which is a 404.
-    assert.notEqual(by.family?.href, "/families/rice-dish");
-    // And it is the path the build emits: `family/<slug>/`.
-    assert.match(String(by.family?.href), /^\/family\/[^/]+\/$/);
+    assert.equal(by.family?.href, "/families/rice-dish/");
+    // And it is the path the build emits: `families/<slug>/`.
+    assert.match(String(by.family?.href), /^\/families\/[^/]+\/$/);
   });
 
   it("says 'Not yet classified' for a family the dish does not have", () => {
