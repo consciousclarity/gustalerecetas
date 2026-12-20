@@ -30,6 +30,18 @@ export function designFiles() {
     ...atlasFiles(),
     ...threadFiles(),
     ...entityFiles(),
+    ...editorialFiles(),
+  ];
+}
+
+function editorialFiles() {
+  return [
+    join(web, "styles", "editorial.css"),
+    join(web, "pages", "about.astro"),
+    join(web, "pages", "about", "evidence.astro"),
+    join(web, "pages", "contribute.astro"),
+    join(web, "pages", "404.astro"),
+    join(web, "lib", "editorialStrings.ts"),
   ];
 }
 
@@ -53,6 +65,8 @@ export function designFiles() {
 function entityFiles() {
   return [
     join(web, "styles", "entities.css"),
+    // WP-V4 Step 7: the editorial pages stylesheet.
+    join(web, "styles", "editorial.css"),
     join(web, "pages", "search.astro"),
     join(web, "pages", "ingredients", "[slug].astro"),
     join(web, "pages", "families", "[slug].astro"),
@@ -323,6 +337,8 @@ function styleFiles() {
     // their classes must be declared somewhere the guard reads, or the
     // guard cannot tell a styled class from a class with no rule.
     join(web, "styles", "entities.css"),
+    // WP-V4 Step 7: the editorial pages stylesheet.
+    join(web, "styles", "editorial.css"),
   ];
 }
 
