@@ -1,8 +1,16 @@
 ---
+import "../../styles/a2ui-draft.css";
+import "../../styles/editorial.css";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import SabiNote from "../../components/dish/SabiNote.astro";
 import { NewDishForm } from "../../components/NewDishForm";
 import Layout from "../../layouts/Layout.astro";
-import "../../styles/a2ui-draft.css";
+import {
+  CONTRIBUTE_KICKER,
+  CONTRIBUTE_LEDE,
+  CONTRIBUTE_SABI,
+  CONTRIBUTE_STEPS,
+} from "../../lib/editorialStrings";
 
 // New-dish page. Renders the form as a client-side island because:
 //   - The auth check requires the better-auth client session, which lives
@@ -13,22 +21,43 @@ import "../../styles/a2ui-draft.css";
 ---
 
 <Layout
-  title="Create a new dish — Gustale"
-  description="Add a new dish to the Gustale encyclopedia."
+  title="Add a dish — Gustale"
+  description="Add a new dish to the Gustale culinary atlas with its native name, place, and primary source."
 >
-  <Breadcrumbs crumbs={[{ href: '/', label: 'Home' }, { href: '/dishes', label: 'Dishes' }, { label: 'Add dish' }]} />
+  <Breadcrumbs
+    crumbs={[
+      { href: "/", label: "Home" },
+      { href: "/dishes", label: "Dishes" },
+      { label: "Add a dish" },
+    ]}
+  />
 
-  <section class="wrap" style="padding: 48px 0 80px;">
-    <header>
-      <h1 style="font-family: var(--display); font-size: clamp(36px,5vw,48px); letter-spacing: -1px; margin: 0 0 12px;">
-        Add a dish
-      </h1>
-      <p class="sub" style="margin: 0 0 24px;">
-        Drafts are private until a moderator publishes them. You can edit
-        and refine the draft before submitting for review.
-      </p>
-    </header>
+  <article class="ed-page">
+    <div class="ed-wrap">
+      <div class="ed-contrib">
+        <header class="ed-contrib__rail">
+          <p class="ed-kicker">{CONTRIBUTE_KICKER}</p>
+          <h1 class="ed-title">Add a dish</h1>
+          <p class="ed-lede">{CONTRIBUTE_LEDE}</p>
+          <div class="ed-sabi-wrap">
+            <SabiNote text={CONTRIBUTE_SABI} pose="perched" size="md" />
+          </div>
 
-    <NewDishForm client:load />
-  </section>
+          <ol class="ed-steps" aria-label="Three steps to add a dish">
+            {CONTRIBUTE_STEPS.map((step) => (
+              <li class="ed-step">
+                <p class="ed-step__num">{step.num}</p>
+                <h2 class="ed-step__title">{step.title}</h2>
+                <p class="ed-step__body">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </header>
+
+        <div class="ed-contrib__main">
+          <NewDishForm client:load />
+        </div>
+      </div>
+    </div>
+  </article>
 </Layout>
