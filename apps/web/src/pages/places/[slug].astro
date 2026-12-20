@@ -1,41 +1,86 @@
 ---
 /**
- * The PLACE page.
+ * THE PLACE PAGE — docs/design/PAGES.md "## Place /places/<slug>".
  *
- * URL pattern: /place/[slug]
+ * WHAT THIS PAGE IS
+ * -----------------
  *
- * The page heads "Dishes associated with this place" and groups them by
- * relationship type — the brief's §5 (D3) and the P4 acceptance
- * criterion:
+ * One place: the name with its KIND, the map, Sabi's line, the dishes
+ * as rows with their evidence labels, the historic venues here, and
+ * the threads passing through.
  *
- *   > The place page heads "Dishes associated with this place" and
- *   > groups by relationship type; a shared dish appears under every
- *   > relevant published association and counts once per result set.
+ * EVERYTHING IS SERVER-RENDERED
+ * -----------------------------
  *
- * WHY THE PAGE SAYS "ASSOCIATED WITH" AND NOT "ORIGIN"
+ * The old page was an ISLAND (`PlaceDishes client:visible`): the
+ * dishes were fetched when the section reached the viewport, so a
+ * reader with JavaScript off saw a place page with NO dishes on it.
  *
- * An association records a connection. It does not establish that the
- * dish was invented there, and the brief's §10 forbids the wording that
- * says it does. The legacy `origin_geo_id` value is still shown, but
- * under its own heading and marked as discovery data — because it is
- * what the database holds, and hiding it would lose it.
+ * This page fetches the place at BUILD time and renders the dishes,
+ * their evidence, the venues and the threads into the HTML. The map
+ * is the only island, and it is a picture ADDED to a page that already
+ * works.
  *
- * WHY IT IS AN ISLAND
+ * THE MAP'S HONESTY
+ * -----------------
  *
- * The place's dishes change as associations are published, and the page
- * is a browse surface rather than a document. The island keeps the
- * static page fast and loads the associations when the section
- * approaches the viewport.
+ * The map draws THE PLACE'S OWN POINT -- and only that.
+ *
+ * A dish's origin point is the dish's claim; a place's centroid is the
+ * place's. The place page does not borrow a dish's origin to stand in
+ * for the place's position: that would draw a claim the place did not
+ * make, on the place's own map.
+ *
+ * `geo_entities.centroid` is EMPTY for every active place today, so
+ * the map shows its empty state and the dishes are listed beside it. A
+ * blank frame with no explanation would read as a broken map; an
+ * invented position would read as a fact.
  */
-
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
-import BrowseHeader from "../../components/BrowseHeader.astro";
-import ErrorBoundary from "../../components/ErrorBoundary.tsx";
-import PlaceDishes from "../../components/PlaceDishes";
+import EmptyState from "../../components/dish/EmptyState.astro";
+import SabiNote from "../../components/dish/SabiNote.astro";
+import Section from "../../components/dish/Section.astro";
+import PlaceMapIsland from "../../components/PlaceMapIsland";
 import Layout from "../../layouts/Layout.astro";
 import type { PlaceResponse } from "../../lib/api";
-import { ApiError, getPlace } from "../../lib/api";
-import { buildAbort } from "../../lib/buildFailure";
+import { getPlace } from "../../lib/api";
+import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
+import {
+  placeCounts,
+  placeMapPoint,
+  placeMostlyUnverified,
+  placeRows,
+} from "../../lib/entityModel";
+import {
+  PLACE_DISHES_HEADING,
+  PLACE_EMPTY,
+  PLACE_MAP_CREDIT,
+  PLACE_MAP_EMPTY,
+  PLACE_MAP_FALLBACK,
+  PLACE_MAP_LOADING,
+  PLACE_MAP_SKIP,
+  PLACE_NO_VENUES,
+  PLACE_SABI,
+  PLACE_SABI_EMPTY,
+  PLACE_SABI_MOST_UNVERIFIED,
+  PLACE_THREADS_HEADING,
+  PLACE_VENUES_HEADING,
+  placeKicker,
+  placeKindLabel,
+  placeRelationshipLabel,
+  placeRowShowsRelationship,
+  placeVenueRoleLabel,
+} from "../../lib/entityStrings";
+import { EVIDENCE_LABELS, evidenceLabel } from "../../lib/evidenceLabel";
+
+/*
+   THE PAGE'S STYLESHEET.
+
+   It is imported BY THE PAGE that draws it, so the styles travel with
+   the markup: a page whose CSS lives in another page's frontmatter
+   renders with its clothes off.
+*/
+import "../../styles/entities.css";
 
 export async function getStaticPaths() {
   // The paths are the places that have PUBLISHED associations. A place
@@ -43,14 +88,14 @@ export async function getStaticPaths() {
   const apiBase = import.meta.env.PUBLIC_API_BASE;
   if (!apiBase) {
     console.warn(
-      "[place/getStaticPaths] PUBLIC_API_BASE unset — no place pages",
+      "[places/getStaticPaths] PUBLIC_API_BASE unset — no place pages",
     );
     return [];
   }
 
   try {
     const res = await fetch(`${apiBase}/api/places`);
-    if (!res.ok) return [];
+    if (!res.ok) throw new Error(`the place list returned ${res.status}`);
     const json = (await res.json()) as {
       places?: { slug: string; name: string }[];
     };
@@ -58,7 +103,6 @@ export async function getStaticPaths() {
       .filter((p) => p.slug && p.name)
       .map((p) => ({
         params: { slug: p.slug },
-        props: { name: p.name },
       }));
   } catch (err) {
     // A failed fetch must not wipe the place pages -- but "the place
@@ -72,99 +116,201 @@ export async function getStaticPaths() {
   }
 }
 
-const { slug } = Astro.params;
+const { slug } = Astro.params as { slug: string };
 
 let placeData: PlaceResponse | null = null;
-let loadFailed = false;
-let failureReason = "";
-
-if (slug) {
-  try {
-    // Reuse the build response so the dish list is readable before hydration.
-    placeData = await getPlace(slug);
-  } catch (err) {
-    loadFailed = true;
-    failureReason =
-      err instanceof ApiError
-        ? `API ${err.status}`
-        : err instanceof Error
-          ? err.message
-          : "unknown";
+try {
+  placeData = await getPlace(slug);
+} catch (err: unknown) {
+  // A 404 means the place genuinely does not exist. Anything else is
+  // a broken API -- and the old code fell through to the SAME "Place
+  // not found" page, so a broken API baked a "Place not found" page
+  // for EVERY place, and nobody could tell the two apart.
+  if (!isApiNotFound(err)) {
+    throw buildAbort(`GET /api/places/${slug}`, err);
   }
 }
 
-const place = placeData?.place ?? null;
+if (!placeData) {
+  return new Response("Place not found", { status: 404 });
+}
+
+const place = placeData.place;
+const groups = placeData.groups ?? [];
+const rows = placeRows(groups);
+const counts = placeCounts(groups);
+const mostlyUnverified = placeMostlyUnverified(counts);
+const mapPoint = placeMapPoint(place);
+const venues = placeData.venues ?? [];
+const threads = placeData.threads ?? [];
+
+/*
+   THE PLACE'S KIND.
+
+   A country, a region, a historical state with its dates. The record
+   carries `entity_type`, `subdivision_type` and `dissolved`.
+*/
+const kind = placeKindLabel(
+  place.entityType,
+  place.subdivisionType,
+  place.dissolved,
+);
+
+const kicker = placeKicker(kind, counts.dishCount);
 ---
 
 <Layout
-  title={place ? `${place.name} — Gustale` : "Place — Gustale"}
-  description={
-    place
-      ? `Dishes associated with ${place.name} on Gustale — a place is a record of where a dish is connected, not a claim that it was invented there.`
-      : "Dishes associated with this place on Gustale."
-  }
+  title={`${place.name} — Places — Gustale`}
+  description={`Every published dish associated with ${place.name}. A place records where a dish is connected, not that it was invented there.`}
+  noindex={counts.dishCount === 0}
 >
   <Breadcrumbs
     crumbs={[
       { href: "/", label: "Home" },
       { href: "/places", label: "Places" },
-      ...(place ? [{ label: place.name }] : []),
+      { label: place.name },
     ]}
   />
 
+  {/* ─── The header ─────────────────────────────────────────────── */}
+  <section class="ent-head wrap">
+    <p class="ent-head__kicker">{kicker}</p>
+    <h1 class="ent-head__title">{place.name}</h1>
+
+    {place.localName && place.localName !== place.name && (
+      <p class="ent-head__definition">{place.localName}</p>
+    )}
+
+    {/*
+      SABI'S LINE.
+
+      It ADMITS the unknown when most of the associations are
+      unverified -- and the page computes that from the record, rather
+      than asserting it. A place with no associations says so instead.
+    */}
+    <SabiNote
+      text={
+        counts.dishCount === 0
+          ? PLACE_SABI_EMPTY
+          : mostlyUnverified
+            ? PLACE_SABI_MOST_UNVERIFIED
+            : PLACE_SABI
+      }
+      size="md"
+    />
+  </section>
+
+  {/* ─── The map ────────────────────────────────────────────────── */}
+  {/*
+    THE MAP.
+
+    The "Skip the map" link comes FIRST (COMPONENTS.md's MapFrame), so
+    a reader who does not want the picture reaches the list in one
+    keypress. The map is `client:visible`, so the map library stays
+    out of the initial JS.
+  */}
+  <div class="ent-map wrap">
+    <a class="ent-map__skip" href="#place-dishes">{PLACE_MAP_SKIP}</a>
+    <PlaceMapIsland
+      client:visible
+      point={mapPoint}
+      placeName={place.name}
+      loadingText={PLACE_MAP_LOADING}
+      fallbackText={PLACE_MAP_FALLBACK}
+      emptyText={PLACE_MAP_EMPTY}
+      creditText={PLACE_MAP_CREDIT}
+    />
+  </div>
+
+  {/* ─── The dishes ─────────────────────────────────────────────── */}
+  <Section
+    id="place-dishes"
+    title={PLACE_DISHES_HEADING}
+    density={rows.length === 0 ? "empty" : "rich"}
+    extraClass="wrap"
+  >
+    {
+      rows.length === 0 ? (
+        <EmptyState text={PLACE_EMPTY} gap={PLACE_SABI_EMPTY} />
+      ) : (
+        <ul class="ent-rows">
+          {rows.map((row) => (
+            <li class="ent-rows__item">
+              <a class="ent-row" href={`/dishes/${row.slug}`}>
+                <span class="ent-row__name">{row.canonicalName}</span>
+                {placeRowShowsRelationship(row.relationship) && (
+                  <span class="ent-row__relation">
+                    {placeRelationshipLabel(row.relationship)}
+                  </span>
+                )}
+                <span class="ent-row__label">
+                  {EVIDENCE_LABELS[
+                    evidenceLabel({
+                      evidenceStatus: row.evidence.status,
+                      disputeState: row.evidence.dispute,
+                    })
+                  ] ?? "Unverified"}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </Section>
+
+  {/* ─── The historic venues ────────────────────────────────────── */}
+  <Section
+    id="place-venues"
+    title={PLACE_VENUES_HEADING}
+    density={venues.length === 0 ? "empty" : "sparse"}
+    extraClass="wrap"
+  >
+    {
+      venues.length === 0 ? (
+        <EmptyState text={PLACE_NO_VENUES} gap={PLACE_SABI_EMPTY} />
+      ) : (
+        <ul class="ent-venues">
+          {venues.map((venue) => (
+            <li class="ent-venue">
+              <p class="ent-venue__name">{venue.name}</p>
+              <p class="ent-venue__meta">
+                {[
+                  venue.place,
+                  venue.years,
+                  placeVenueRoleLabel(venue.role),
+                  venue.dishName ? `Served with ${venue.dishName}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </Section>
+
+  {/* ─── The threads ────────────────────────────────────────────── */}
   {
-    place ? (
-      <BrowseHeader
-        eyebrow="Place"
-        title={place.name}
-        subtitle={
-          place.localName && place.localName !== place.name
-            ? `${place.localName} · ${place.entityType}`
-            : `A ${place.entityType} in the atlas.`
-        }
-        countLabel={
-          place.isoCode
-            ? `${place.isoCode}`
-            : place.entityType
-        }
-        showToolbar={false}
-        showFilters={false}
-      />
-    ) : (
-      <BrowseHeader
-        eyebrow="Place"
-        title="Place not found"
-        subtitle={
-          loadFailed
-            ? `The place could not be loaded (${failureReason}).`
-            : "That place is not in the atlas."
-        }
-        countLabel=""
-        showToolbar={false}
-        showFilters={false}
-      />
+    threads.length > 0 && (
+      <Section
+        id="place-threads"
+        title={PLACE_THREADS_HEADING}
+        density="sparse"
+        extraClass="wrap"
+      >
+        <ul class="ent-chips">
+          {threads.map((thread) => (
+            <li class="ent-chips__item">
+              <a class="ent-chips__link" href={`/history/${thread.slug}`}>
+                <span>{thread.name}</span>
+                <span class="ent-chips__count">{thread.dishes}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Section>
     )
   }
-
-  {
-    slug ? (
-      <div class="wrap">
-        <ErrorBoundary name="Place dishes">
-          <PlaceDishes slug={slug} initialData={placeData} client:visible />
-        </ErrorBoundary>
-      </div>
-    ) : null
-  }
 </Layout>
-
-<style>
-  /* The note under the empty state. A place with no published
-     association says so — and says WHY, so the reader does not take
-     "no dishes" for "no dishes are connected to this place". */
-  .atlas-note {
-    margin: 0.75rem 0 0;
-    font-size: 13px;
-    color: var(--sub, #6b6052);
-    max-width: 64ch;
-  }
-</style>

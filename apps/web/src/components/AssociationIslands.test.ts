@@ -53,6 +53,11 @@ test("association islands render their initial data without an API request", asy
     ],
     counts: { dishes: 1, groups: 1, threads: 0 },
     threads: [],
+    // WP-V4 Step 5 added the venues and the dissolved date to the
+    // place payload. The fixture carries neither -- this test is about
+    // the association list -- and an empty list is the honest value
+    // for a place with no venues.
+    venues: [],
   };
 
   const [{ default: PlaceDishes }, { default: AtlasPlaces }] =

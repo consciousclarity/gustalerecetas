@@ -79,17 +79,19 @@ const FACT_VOCABULARY: Partial<Record<DishFactKey, string>> = {
 /**
  * The path a dimension's value links to, when it has a page.
  *
- * A family is a page (`/family/<slug>/`); a technique and a serving
+ * A family is a page (`/families/<slug>/`); a technique and a serving
  * context are vocabulary values with no page of their own yet, so they
  * are plain text. Linking to a page that does not exist would be a
  * dead end, and the nav rule — "every link must reach real content" —
  * applies to the facts table too.
  *
- * THE PLURAL IS A 404. This used to return `/families/${slug}`, and
- * every dish with a family linked there. But the family DETAIL page
- * is `apps/web/src/pages/family/[slug].astro` — SINGULAR — while
- * `pages/families.astro` is the plural INDEX. There is no
- * `pages/families/[slug].astro`, so `/families/curry` is a 404.
+ * THE PLURAL WAS A 404, AND NOW IS NOT.
+ *
+ * This used to return `/families/${slug}`, and every dish with a
+ * family linked there. But the family DETAIL page was
+ * `apps/web/src/pages/family/[slug].astro` — SINGULAR — while
+ * `pages/families.astro` was the plural INDEX, so `/families/curry`
+ * was a 404.
  *
  * MEASURED ON LIVE, 2026-11-22: 12 of 12 sampled published dish
  * pages carried one dead `/families/<slug>` link, and every one
@@ -97,12 +99,11 @@ const FACT_VOCABULARY: Partial<Record<DishFactKey, string>> = {
  * that is ~625 dish pages with a dead family link -- the single
  * largest broken-link class on the site.
  *
- * The repo already knows this: `src/lib/redirects.ts` holds the
- * `/family/*` -> `/families/*` rule as HELD, with the note that
- * "`/family/curry` is the live URL for a family and returns 200 with
- * real content, while `/families/curry` is a 404". The rule stays
- * held -- the plural detail page is WP-C1's job -- and until then
- * the link must point at the page that EXISTS.
+ * WP-V4 STEP 5 BUILDS THE PLURAL DETAIL PAGE, so the plural is the
+ * page and this link is no longer dead. The singular
+ * `/family/*` -> `/families/*` rule in `src/lib/redirects.ts` is
+ * switched on for the same reason: it was HELD precisely while the
+ * plural was a 404, because a 301 to a 404 is worse than no 301.
  *
  * `familyDetailHref` is the single source of truth for this URL. It
  * lives in `browse.ts`, which cannot be imported here: it imports
@@ -116,7 +117,7 @@ function dimensionHref(
   dimension: DishDimension,
 ): string | undefined {
   if (fact === "family") {
-    return `/family/${encodeURIComponent(dimension.slug)}/`;
+    return `/families/${encodeURIComponent(dimension.slug)}/`;
   }
   return undefined;
 }

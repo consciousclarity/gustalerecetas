@@ -80,9 +80,9 @@ const OTHER_DISH_FETCHING_PAGES: Array<{ name: string; path: string }> = [
  * Their slug comes from the API's own list, so a fetch failure cannot
  * mean "this does not exist" -- it can only mean the API is broken.
  *
- *   atlas.astro          the map's initial dish list
- *   family/[slug].astro  one family's dish list
- *   history/[slug].astro one thread's detail
+ *   atlas.astro           the map's initial dish list
+ *   families/[slug].astro one family's dish list
+ *   history/[slug].astro  one thread's detail
  *
  * `history/[slug].astro` is the sharpest case: its old catch fell
  * through to the SAME 404 Response a genuinely-absent thread gets, so a
@@ -91,8 +91,11 @@ const OTHER_DISH_FETCHING_PAGES: Array<{ name: string; path: string }> = [
 const ALWAYS_ABORT_PAGES: Array<{ name: string; path: string }> = [
   { name: "atlas.astro", path: join(PAGES, "atlas.astro") },
   {
-    name: "family/[slug].astro",
-    path: join(PAGES, "family", "[slug].astro"),
+    // WP-V4 Step 5 moved the family page to the PLURAL route, which
+    // is the site's canonical one: `/families/<slug>`. The singular
+    // now 301s to it.
+    name: "families/[slug].astro",
+    path: join(PAGES, "families", "[slug].astro"),
   },
   {
     name: "history/[slug].astro",

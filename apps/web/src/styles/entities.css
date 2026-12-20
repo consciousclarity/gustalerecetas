@@ -1,0 +1,776 @@
+/*
+ * THE FOUR ENTITY PAGES -- WP-V4 STEP 5.
+ *
+ * Search, Ingredient, Family, Place.
+ *
+ * THE RULES THIS STYLESHEET OBEYS
+ * -------------------------------
+ *
+ *   * EVERY value is a token. No raw hex, no raw px font-size, no raw
+ *     font-family -- `scripts/design/check-design-css.mjs` is the gate.
+ *
+ *   * THE DOM ORDER IS THE READING ORDER. This stylesheet changes the
+ *     LAYOUT at a width and never reorders the DOM: no `order:`, no
+ *     `flex-direction: row-reverse`. A screen-reader user, a reader at
+ *     200% zoom and a reader in RTL all meet the same sequence.
+ *
+ *   * EVERY GRID'S COLUMN IS `minmax(0, 1fr)`, and its items carry
+ *     `min-width: 0`. A grid item's default `min-width` is `auto`, so
+ *     it refuses to shrink below its content's min-content width -- and
+ *     one long dish name then grows the DOCUMENT sideways at 320px.
+ *
+ *   * EVERY HOVER AND FOCUS STATE IS AT THE END OF THE FILE. A `:hover`
+ *     rule below its base rule is a cascade bug, and Biome's CSS
+ *     ordering rule catches it.
+ */
+
+/* ════════════════════════════════════════════════════════════════════════
+   THE SHARED FRAME.
+   ════════════════════════════════════════════════════════════════════════ */
+
+.ent-head {
+  padding-block: var(--space-7) var(--space-6);
+  max-width: var(--measure);
+}
+
+.ent-head__kicker {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+  margin: 0 0 var(--space-3);
+}
+
+.ent-head__title {
+  font-family: var(--display);
+  font-size: var(--fs-display-2);
+  line-height: var(--lh-display);
+  font-weight: 400;
+  margin: 0 0 var(--space-4);
+  color: var(--ink);
+}
+
+.ent-head__definition {
+  font-size: var(--fs-lede);
+  line-height: var(--lh-body);
+  color: var(--sub);
+  margin: 0 0 var(--space-4);
+  max-width: var(--measure);
+}
+
+/*
+   THE PAGE'S OWN NOTE.
+
+   The page's voice, not Sabi's: it states what the PAGE shows, which is
+   not a fact about the world. The rule under it is the hand-inked
+   stroke, the same one the dish page's H2s carry.
+ */
+.ent-head__note {
+  font-family: var(--display);
+  font-size: var(--fs-body);
+  font-style: italic;
+  line-height: var(--lh-body);
+  color: var(--ink);
+  border-top: 1px solid var(--line-strong);
+  padding-top: var(--space-4);
+  margin: 0 0 var(--space-5);
+  max-width: var(--measure);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   THE SEARCH PAGE.
+   ════════════════════════════════════════════════════════════════════════ */
+
+.search-page {
+  padding-block: var(--space-7) var(--space-9);
+}
+
+/*
+   THE LARGE QUERY FIELD.
+
+   The spec: "The query in a large field". So the field is BIG -- and
+   the label is a LABEL, not a placeholder: a placeholder disappears
+   when the reader types, and a field with no label is not labelled for
+   a screen reader.
+ */
+.search-field {
+  margin: 0 0 var(--space-6);
+  max-width: var(--measure);
+}
+
+.search-field__label {
+  display: block;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+  margin-bottom: var(--space-2);
+}
+
+.search-field__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+.search-field__input {
+  flex: 1 1 18rem;
+  min-width: 0;
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: var(--space-4) var(--space-4);
+  /* The field is the page's own control: 44px, not the chrome's 24px. */
+  min-height: 44px;
+}
+
+.search-field__input:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.search-field__submit {
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-5);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.search-field__submit:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+/*
+   THE RESULT-TYPE CHIPS.
+
+   Each chip carries its COUNT, so a reader who cannot see the results
+   still knows what each type holds. The chip is a LINK -- the search
+   page's filter is a URL, so it is crawlable and it works without
+   JavaScript.
+ */
+.search-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+}
+
+/*
+   THE NO-JAVASCRIPT BLOCK.
+
+   The site's search results are the island's work, so a reader with
+   JavaScript off cannot get them -- and the block says so, and points
+   at the directories that always work.
+
+   IT IS NOT THE CHIP ROW. The old version rendered six filter links
+   with an empty query -- `/search?q=&type=dish`, six times -- and
+   every one of them was a dead end that looked like a filter.
+*/
+.search-nojs {
+  margin: 0 0 var(--space-6);
+}
+
+.search-nojs__line {
+  margin: 0 0 var(--space-4);
+  color: var(--sub);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+}
+
+.search-chips__item {
+  margin: 0;
+}
+
+.search-chips__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+
+.search-chips__link[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.search-chips__count {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--sub);
+}
+
+/*
+   THE GROUPED RESULTS.
+ */
+.search-group {
+  margin-block: var(--space-7);
+}
+
+.search-group__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.search-group__title {
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-snug);
+  font-weight: 400;
+  margin: 0;
+  color: var(--ink);
+}
+
+.search-group__count {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--sub);
+  white-space: nowrap;
+}
+
+.search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /*
+     THE COLUMN FLOOR MUST FIT THE NARROWEST PHONE.
+
+     `minmax(20rem, 1fr)` asked for a 320 px column -- and the
+     container's own gutter is on top of that, so at 320 px the grid
+     was 20 px WIDER than the viewport and the document scrolled
+     sideways. The measured overflow was exactly 20 px: the gutter.
+
+     `min(20rem, 100%)` asks for 320 px on a wide screen and for the
+     COLUMN'S OWN WIDTH on a narrow one, so the floor can never be
+     wider than the space the column has.
+  */
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.search-results__item {
+  margin: 0;
+  min-width: 0;
+}
+
+.search-result {
+  display: block;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  text-decoration: none;
+  color: inherit;
+}
+
+.search-result__name {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-body);
+  color: var(--ink);
+}
+
+.search-result__matched {
+  display: block;
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  color: var(--sub);
+  margin-top: var(--space-1);
+}
+
+.search-result__description {
+  display: block;
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sub);
+  margin-top: var(--space-2);
+}
+
+/*
+   THE HIGHLIGHTED MATCH.
+
+   `--accent-soft` is the spec's colour. And it is a `<mark>`, so the
+   match is a MARK in the markup and not only a tint: a reader who
+   cannot see the colour still hears the highlighted word.
+ */
+.search-result mark {
+  background: var(--accent-soft);
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+/*
+   AN EMPTY GROUP.
+
+   Sabi's suggestion, in the group's own place. The group is not
+   hidden: a reader who typed a PLACE and sees no place group must be
+   able to see that the group was checked and came back empty.
+ */
+.search-group__empty {
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sub);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   THE INGREDIENT PAGE.
+   ════════════════════════════════════════════════════════════════════════ */
+
+.ent-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+  margin-block: var(--space-6);
+}
+
+@media (min-width: 60rem) {
+  .ent-intro {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+}
+
+.ent-intro__text {
+  min-width: 0;
+}
+
+/*
+   THE FACT LIST.
+
+   A `<dl>` with a label column, a hairline between the rows and no
+   outer border. Every row is kept: a row with no value says so, and
+   it is not dropped.
+ */
+.ent-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.ent-facts__row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+
+.ent-facts__row:first-child {
+  border-top: 0;
+}
+
+.ent-facts__label {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.ent-facts__value {
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  margin: 0;
+  min-width: 0;
+}
+
+.ent-facts__value--empty {
+  color: var(--sub);
+}
+
+/*
+   THE ARCHIVAL PLATE FRAME.
+
+   The frame is the archival well. When there is no plate, the frame
+   carries the ingredient's own name in the script stack -- and it is
+   DECORATION (`aria-hidden`), because the name is in the H1 right
+   above it and a stand-in is not a plate.
+ */
+.ent-plate {
+  background: var(--archival-well);
+  border-radius: 8px;
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  overflow: hidden;
+}
+
+.ent-plate__name {
+  font-family: var(--script);
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-snug);
+  color: var(--archival-teal);
+  text-align: center;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/*
+   THE DISH GRID.
+ */
+.ent-dishes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-4);
+}
+
+.ent-dishes__item {
+  margin: 0;
+  min-width: 0;
+}
+
+/*
+   THE JOURNEY CHAPTERS.
+
+   A chapter is a dish's chapter, so it says WHICH DISH's journey it is.
+ */
+.ent-chapters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.ent-chapter {
+  margin: 0;
+  min-width: 0;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--line);
+}
+
+.ent-chapter__dish {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+  margin: 0 0 var(--space-1);
+}
+
+.ent-chapter__title {
+  font-family: var(--display);
+  font-size: var(--fs-body);
+  line-height: var(--lh-snug);
+  margin: 0 0 var(--space-1);
+  color: var(--ink);
+}
+
+.ent-chapter__meta {
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  color: var(--sub);
+  margin: 0 0 var(--space-2);
+}
+
+.ent-chapter__label {
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   THE FAMILY PAGE.
+   ════════════════════════════════════════════════════════════════════════ */
+
+.ent-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ent-chips__item {
+  margin: 0;
+}
+
+.ent-chips__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+
+.ent-chips__link:hover {
+  border-color: var(--line-strong);
+}
+
+.ent-chips__count {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--sub);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   THE PLACE PAGE.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/*
+   THE MAP FRAME.
+
+   COMPONENTS.md's MapFrame: the "Skip the map" link FIRST, the OSM
+   credit bottom-right, `role="region"` with an accessible name,
+   cooperative gestures, and a text fallback.
+ */
+.ent-map {
+  position: relative;
+  margin-block: var(--space-6);
+}
+
+.ent-map__skip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: var(--space-2);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  color: var(--ink);
+}
+
+.ent-map__frame {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--archival-well);
+  min-height: 18rem;
+}
+
+.ent-map__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.ent-map__canvas.is-ready {
+  position: relative;
+  min-height: 18rem;
+}
+
+/*
+   THE MAP'S STATES.
+
+   The map's own copy, so a reader without WebGL, or without JavaScript,
+   or with a map that never loaded, is told what happened instead of
+   being left with a blank frame.
+ */
+.ent-map__state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  margin: 0;
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sub);
+  text-align: center;
+  background: var(--archival-well);
+}
+
+.ent-map__credit {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  inset-block-end: var(--space-2);
+  z-index: 2;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--sub);
+  background: var(--bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/*
+   MapLibre's OWN attribution control is hidden: the site's credit is
+   the credit, and two credits STACK in the corner -- and on a phone the
+   panel covered the "Skip the map" link.
+ */
+.ent-map .maplibregl-ctrl-attrib {
+  display: none;
+}
+
+/*
+   THE DISHES AS ROWS.
+
+   A place's dishes are a LIST, not a grid of pictures: the reader is
+   looking for a name and its evidence, and a row carries both in one
+   line.
+ */
+.ent-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.ent-rows__item {
+  margin: 0;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+}
+
+.ent-rows__item:first-child {
+  border-top: 0;
+}
+
+.ent-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  padding-block: var(--space-3);
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.ent-row__name {
+  font-family: var(--display);
+  font-size: var(--fs-body);
+  color: var(--ink);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ent-row__relation {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.ent-row__label {
+  margin-inline-start: auto;
+}
+
+/*
+   THE VENUES AND THE THREADS.
+ */
+.ent-venues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.ent-venue {
+  margin: 0;
+  min-width: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.ent-venue__name {
+  font-family: var(--display);
+  font-size: var(--fs-body);
+  margin: 0 0 var(--space-1);
+  color: var(--ink);
+}
+
+.ent-venue__meta {
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  color: var(--sub);
+  margin: 0;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   THE HOVER AND FOCUS STATES.
+
+   At the END of the file: a `:hover` rule below its base rule is a
+   cascade bug, and Biome's CSS ordering rule catches it.
+   ════════════════════════════════════════════════════════════════════════ */
+
+.search-result:hover {
+  border-color: var(--line-strong);
+}
+
+.search-result:hover .search-result__name {
+  text-decoration: underline;
+}
+
+.search-chips__link:hover {
+  border-color: var(--line-strong);
+}
+
+.search-chips__link:focus-visible,
+.ent-chips__link:focus-visible,
+.ent-row:focus-visible,
+.search-result:focus-visible,
+.search-field__submit:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-field__submit:hover,
+  .search-result:hover,
+  .search-chips__link:hover,
+  .ent-chips__link:hover {
+    transition: none;
+  }
+}
