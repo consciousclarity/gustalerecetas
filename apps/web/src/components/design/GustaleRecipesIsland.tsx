@@ -18,17 +18,19 @@ export default function RecipesIsland() {
           </a>
 
           <div className="gst-navlinks">
-            <a href="#">Explore</a>
+            <a href="/recipes">Explore</a>
             <a href="/families">Families</a>
             <a href="/">Dishes</a>
-            <a href="#">Data</a>
+            <a href="/sources">Data</a>
           </div>
 
           <div className="gst-navr">
-            <a href="#" className="gst-ghost">
+            <a href="/login" className="gst-ghost">
               Sign in
             </a>
-            <button className="btn-accent">Contribute</button>
+            <button type="button" className="btn-accent">
+              Contribute
+            </button>
           </div>
         </div>
       </nav>

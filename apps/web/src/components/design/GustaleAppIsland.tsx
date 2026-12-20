@@ -292,6 +292,7 @@ function TweaksPanel({ title = "Tweaks", children }) {
         <div className="twk-hd" onMouseDown={onDragStart}>
           <b>{title}</b>
           <button
+            type="button"
             className="twk-x"
             aria-label="Close tweaks"
             onMouseDown={(e) => e.stopPropagation()}
@@ -1042,6 +1043,7 @@ function BrowseToolbar({ mode, setMode, density, setDensity, sort, setSort }) {
       <div className="seg" role="tablist">
         {MODES.map((m) => (
           <button
+            type="button"
             key={m.id}
             role="tab"
             data-on={mode === m.id ? "1" : "0"}
@@ -1058,6 +1060,7 @@ function BrowseToolbar({ mode, setMode, density, setDensity, sort, setSort }) {
         <div className="pillset">
           {["cozy", "compact"].map((d) => (
             <button
+              type="button"
               key={d}
               data-on={density === d ? "1" : "0"}
               onClick={() => setDensity(d)}
@@ -1392,7 +1395,7 @@ function GustaleApp() {
             </p>
             <div className="hero-search">
               <input placeholder="Search a dish, ingredient, or place" />
-              <button>→</button>
+              <button type="button">→</button>
             </div>
             <div className="hero-meta">
               <span>
@@ -1592,7 +1595,7 @@ function GustaleApp() {
         </div>
         <div className="cravings">
           {CRAVINGS.map((c) => (
-            <button className="crav" key={c}>
+            <button type="button" className="crav" key={c}>
               {c}
             </button>
           ))}

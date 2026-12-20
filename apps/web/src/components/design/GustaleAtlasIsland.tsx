@@ -632,7 +632,7 @@ function SettingsPanel({ settings, onSettingsChange }: SettingsPanelProps) {
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: TWEAK_CSS }} />
+      <style>{TWEAK_CSS}</style>
       <div className="twk-panel">
         <div className="twk-h">Tweaks</div>
 
@@ -644,6 +644,7 @@ function SettingsPanel({ settings, onSettingsChange }: SettingsPanelProps) {
             <div className="twk-radio-grp">
               {(["parchment", "sea", "night"] as const).map((tone) => (
                 <button
+                  type="button"
                   key={tone}
                   className="twk-radio"
                   data-on={settings.mapTone === tone ? "1" : "0"}
@@ -660,6 +661,7 @@ function SettingsPanel({ settings, onSettingsChange }: SettingsPanelProps) {
             <div className="twk-radio-grp">
               {(["family", "zone"] as const).map((cb) => (
                 <button
+                  type="button"
                   key={cb}
                   className="twk-radio"
                   data-on={settings.colorBy === cb ? "1" : "0"}
@@ -674,6 +676,7 @@ function SettingsPanel({ settings, onSettingsChange }: SettingsPanelProps) {
           <div className="twk-row">
             <span className="twk-label">Graticule</span>
             <button
+              type="button"
               className="twk-toggle"
               data-on={settings.graticule ? "1" : "0"}
               onClick={() => update("graticule", !settings.graticule)}
@@ -699,6 +702,7 @@ function SettingsPanel({ settings, onSettingsChange }: SettingsPanelProps) {
             <div className="twk-radio-grp">
               {(["cream", "paper", "warm"] as const).map((tone) => (
                 <button
+                  type="button"
                   key={tone}
                   className="twk-radio"
                   data-on={settings.tone === tone ? "1" : "0"}
@@ -715,6 +719,7 @@ function SettingsPanel({ settings, onSettingsChange }: SettingsPanelProps) {
             <div className="twk-radio-grp">
               {(["serif", "sans"] as const).map((d) => (
                 <button
+                  type="button"
                   key={d}
                   className="twk-radio"
                   data-on={settings.display === d ? "1" : "0"}
@@ -937,17 +942,19 @@ export default function AtlasIsland() {
           </a>
 
           <div className="gst-navlinks">
-            <a href="#">Map</a>
+            <a href="/atlas">Map</a>
             <a href="/families">Families</a>
             <a href="/">Dishes</a>
-            <a href="#">Data</a>
+            <a href="/sources">Data</a>
           </div>
 
           <div className="gst-navr">
-            <a href="#" className="gst-ghost">
+            <a href="/login" className="gst-ghost">
               Sign in
             </a>
-            <button className="btn-accent">Contribute</button>
+            <button type="button" className="btn-accent">
+              Contribute
+            </button>
           </div>
         </div>
       </nav>
@@ -1010,6 +1017,7 @@ export default function AtlasIsland() {
             <div className="fam-filter">
               {families.map(([family, count]) => (
                 <button
+                  type="button"
                   key={family}
                   className="ff-chip"
                   data-on={activeFamily === family ? "1" : "0"}

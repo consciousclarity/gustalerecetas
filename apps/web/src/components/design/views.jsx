@@ -65,6 +65,7 @@ function BrowseToolbar({ mode, setMode, density, setDensity, sort, setSort }) {
       <div className="seg" role="tablist">
         {MODES.map((m) => (
           <button
+            type="button"
             key={m.id}
             role="tab"
             data-on={mode === m.id ? "1" : "0"}
@@ -81,6 +82,7 @@ function BrowseToolbar({ mode, setMode, density, setDensity, sort, setSort }) {
         <div className="pillset">
           {["cozy", "compact"].map((d) => (
             <button
+              type="button"
               key={d}
               data-on={density === d ? "1" : "0"}
               onClick={() => setDensity(d)}

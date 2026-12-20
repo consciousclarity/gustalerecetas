@@ -1274,6 +1274,7 @@ export default function GustaleHomeIsland() {
           <span className="tb-label">View</span>
           <div className="seg">
             <button
+              type="button"
               data-on={view === "atlas" ? "1" : "0"}
               onClick={() => setView("atlas")}
             >
@@ -1290,6 +1291,7 @@ export default function GustaleHomeIsland() {
               Atlas
             </button>
             <button
+              type="button"
               data-on={view === "index" ? "1" : "0"}
               onClick={() => setView("index")}
             >
@@ -1305,6 +1307,7 @@ export default function GustaleHomeIsland() {
               Index
             </button>
             <button
+              type="button"
               data-on={view === "gallery" ? "1" : "0"}
               onClick={() => setView("gallery")}
             >
@@ -1323,6 +1326,7 @@ export default function GustaleHomeIsland() {
               Gallery
             </button>
             <button
+              type="button"
               data-on={view === "feed" ? "1" : "0"}
               onClick={() => setView("feed")}
             >
@@ -1420,6 +1424,7 @@ export default function GustaleHomeIsland() {
           </div>
           <div className="band-cta">
             <button
+              type="button"
               onClick={() => {
                 window.location.href = "/dishes/new";
               }}
