@@ -20,6 +20,19 @@ export {
 } from "./seed-data/lineages.js";
 export { DISH_RELATIONS } from "./seed-data/relations.js";
 export type {
+  SeedAccompaniment,
+  SeedDishSpectrum,
+  SeedIngredientComponent,
+  SeedRegionalAlias,
+  SeedSensoryProfile,
+  SeedServingProfile,
+  SeedSpectrumSource,
+} from "./seed-data/spectrum.js";
+export {
+  SEED_INGREDIENT_COMPONENTS,
+  VANGUARD_100_SPECTRUM,
+} from "./seed-data/spectrum.js";
+export type {
   DishTypeSlug,
   JourneyBeatSeed,
   JourneyBeatSourceSeed,
