@@ -286,10 +286,10 @@ function SabiLine({ text }: { text: string }) {
     <div className="dp-sabi dp-sabi--md">
       <img
         className="dp-sabi__bird"
-        src="/assets/sabi-standin.svg"
+        src="/assets/sabi-perched.webp"
         alt=""
-        width="120"
-        height="80"
+        width="96"
+        height="96"
         loading="lazy"
         decoding="async"
       />
