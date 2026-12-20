@@ -32,17 +32,21 @@ See [`docs/DEV_SETUP.md`](docs/DEV_SETUP.md) for full documentation including ma
 ```
 gustale.com/
 ├── apps/
-│   ├── api/           Fastify backend
-│   └── web/           Astro frontend
+│   ├── api/           Fastify + TypeScript backend (port 4000)
+│   └── web/           Astro + React islands frontend (port 4321)
 ├── packages/
-│   ├── db/            Drizzle schema + migrations
-│   └── ui/            Shared UI components
-├── .devcontainer/     Dev container (Postgres + MinIO)
-│   ├── devcontainer.json
-│   ├── docker-compose.yml
-│   └── setup.sh
+│   ├── db/            Drizzle schema, seeds, and validation schemas
+│   ├── mcp/           Official read-only MCP server (@gustale/mcp)
+│   ├── sourcing/      Source-fetch and provenance tooling
+│   └── ui/            Shared UI components and types
+├── db/migrations/     SQL migrations (applied in order; immutable once live)
+├── .devcontainer/     Dev container (Postgres + PostGIS + MinIO)
+├── tools/             Hermes skills and editorial tooling
 └── docs/
-    └── DEV_SETUP.md   Full setup guide
+    ├── DEV_SETUP.md                 Full setup guide
+    ├── RULES.md                     Standing operational & DB safety rules
+    ├── design/DESIGN.md             Approved visual design system (source of truth)
+    └── HERMES-AUTONOMOUS-WORKFLOW.md  Playbook for long-running autonomous sessions
 ```
 
 ## Scripts
