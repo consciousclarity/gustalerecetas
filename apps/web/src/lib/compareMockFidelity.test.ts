@@ -56,9 +56,17 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..", "..", "..");
 
 const ROUTE = join(REPO, "apps", "api", "src", "routes", "compare.ts");
+const COMPARE_TYPES = join(
+  REPO,
+  "apps",
+  "api",
+  "src",
+  "lib",
+  "compare-types.ts",
+);
 const MOCK = join(REPO, "apps", "web", "scripts", "mock-compare.mjs");
 
-const routeSource = readFileSync(ROUTE, "utf8");
+const routeSource = `${readFileSync(ROUTE, "utf8")}\n${readFileSync(COMPARE_TYPES, "utf8")}`;
 const mockSource = readFileSync(MOCK, "utf8");
 
 /**
