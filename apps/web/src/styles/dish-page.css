@@ -173,6 +173,8 @@
   flex: none;
   width: 52px;
   height: auto;
+  mix-blend-mode: multiply;
+  border-radius: var(--radius);
 }
 .dp-sabi--sm .dp-sabi__bird {
   width: 34px;
@@ -181,7 +183,13 @@
   width: 46px;
 }
 .dp-sabi--hero .dp-sabi__bird {
-  width: 58px;
+  width: 96px;
+}
+.dp-sabi--on-ink .dp-sabi__bird {
+  mix-blend-mode: normal;
+  border-radius: 50%;
+  background: var(--bg);
+  padding: 3px;
 }
 .dp-sabi__line {
   margin: 0;
