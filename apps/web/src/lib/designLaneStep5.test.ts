@@ -17,6 +17,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { searchResultCount } from "./entityStrings.ts";
+
 const COMPONENT_DIR = join(import.meta.dirname, "..", "components", "dish");
 const LIB_DIR = join(import.meta.dirname, "..", "lib");
 
@@ -458,5 +460,55 @@ describe("the source list and the chapters agree", () => {
   it("the chapter's number comes from the list's numbering", () => {
     const lib = libSource("dishSources.ts");
     assert.match(lib, /chapterSourceNumber/);
+  });
+});
+
+/*
+ * THE SEARCH'S COUNT LINE NAMES THE NOUN IN THE RIGHT NUMBER.
+ *
+ * The count line read "1 ingredients" -- the number was right and the
+ * word was wrong. The screenshot showed it plainly, and no test
+ * covered the string at all.
+ *
+ * THE SINGULAR IS GIVEN, NOT DERIVED. "Ingredients" does not become
+ * "ingredient" by dropping a letter, so the singular is the record's
+ * own word and the count function takes both.
+ */
+describe("the search's count line", () => {
+  it("a group of one is named in the singular", () => {
+    assert.equal(
+      searchResultCount(1, "ingredients", "ingredient"),
+      "1 ingredient",
+    );
+    assert.equal(searchResultCount(1, "dishes", "dish"), "1 dish");
+    assert.equal(searchResultCount(1, "places", "place"), "1 place");
+    assert.equal(searchResultCount(1, "threads", "thread"), "1 thread");
+    assert.equal(searchResultCount(1, "families", "family"), "1 family");
+  });
+
+  it("a group of many is named in the plural", () => {
+    assert.equal(
+      searchResultCount(2, "ingredients", "ingredient"),
+      "2 ingredients",
+    );
+    assert.equal(searchResultCount(12, "dishes", "dish"), "12 dishes");
+  });
+
+  it("an empty group reads as no results, not as zero", () => {
+    assert.equal(searchResultCount(0, "places", "place"), "No places found");
+  });
+
+  it("WITHOUT A SINGULAR, A GROUP OF ONE STILL READS AS ONE", () => {
+    // The singular is optional, so the function must not produce a
+    // bare number when it is absent.
+    assert.equal(searchResultCount(1, "ingredients"), "1 ingredients");
+  });
+
+  it("SearchResultsIsland uses same-origin /api/search in the browser", () => {
+    const island = readFileSync(
+      join(import.meta.dirname, "..", "components", "SearchResultsIsland.tsx"),
+      "utf8",
+    );
+    assert.match(island, /if \(!import\.meta\.env\.SSR\) return "";/);
   });
 });

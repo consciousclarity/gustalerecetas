@@ -105,10 +105,27 @@ export const SEARCH_GROUP_EMPTY: Record<string, string> = {
  *
  * The numbers live here, in the interface's own voice, and NOT in
  * Sabi's line: Sabi states no fact, and a count is a fact.
+ *
+ * THE NOUN IS GIVEN IN BOTH FORMS, AND THAT IS THE POINT.
+ *
+ * The first version took ONE noun and appended an "s" when the count
+ * was not one -- so a group of one ingredient read "1 ingredients".
+ * The count was right and the word was wrong, and the screenshot showed
+ * it plainly.
+ *
+ * DE-PLURALISING THE NOUN IS NOT THE FIX. "Ingredients" does not
+ * become "ingredient" by dropping a letter: "Dishes" would become
+ * "dishe", and a noun that ends in "s" but not "es" ("Place") would
+ * become "Plac". So the singular is given, as the record's own word.
  */
-export function searchResultCount(total: number, noun: string): string {
+export function searchResultCount(
+  total: number,
+  noun: string,
+  singularNoun?: string,
+): string {
   if (total === 0) return `No ${noun} found`;
-  return `${total} ${noun}${total === 1 ? "" : "s"}`;
+  if (total === 1 && singularNoun) return `1 ${singularNoun}`;
+  return `${total} ${noun}`;
 }
 
 /**

@@ -89,12 +89,15 @@ interface SearchPayload {
 }
 
 /**
- * THE API'S BASE, from the environment.
+ * THE API'S BASE, matching `lib/api.ts`.
  *
- * The same base the rest of the site's fetches use, so the island
- * talks to the same API the pages do.
+ * In the browser, always return `""` so `/api/search` hits the SAME ORIGIN
+ * (Caddy in production, Astro dev proxy in dev, and the axe gate's static
+ * proxy in CI). Baking `PUBLIC_API_BASE` into browser fetches causes the
+ * client to call a dead build-time mock port or bypass same-origin routing.
  */
 function apiBase(): string {
+  if (!import.meta.env.SSR) return "";
   const raw = import.meta.env.PUBLIC_API_BASE ?? "";
   return raw.replace(/\/$/, "");
 }
@@ -382,6 +385,14 @@ function SearchGroupBlock({
   query: string;
 }) {
   const label = SEARCH_GROUP_LABELS[group.type] ?? group.type;
+  /*
+     THE SINGULAR IS THE RECORD'S OWN WORD.
+
+     The count line names the noun, so a group of ONE ingredient reads
+     "1 ingredient" and a group of TWO reads "2 ingredients". The
+     singular is not derived from the plural -- see `searchResultCount`.
+  */
+  const singularLabel = SEARCH_GROUP_LABELS_SINGULAR[group.type];
 
   return (
     <section
@@ -393,7 +404,11 @@ function SearchGroupBlock({
           {label}
         </h2>
         <span className="search-group__count">
-          {searchResultCount(group.total, label.toLowerCase())}
+          {searchResultCount(
+            group.total,
+            label.toLowerCase(),
+            singularLabel?.toLowerCase(),
+          )}
         </span>
       </header>
 
