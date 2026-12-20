@@ -1168,3 +1168,30 @@ bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  sources
 # against a disposable copy of live -- not typed.
 bundle:edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90  dish_practice_notes +22 +0 +0
 bundle:edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90  sources +5 +0 +0
+
+# ── bakso: the Phase D depth bundle ────────────────────
+#
+# `docs/bundles/bakso.depth.yaml`.
+#
+# Inserts 21 practice-note rows and 4 source rows, and updates
+# nothing: every row is new, so the per-action counts are inserts alone.
+bundle:5ff765c073d3e3305e835e35e345a82433f4593f7ea445661eadea7b45c7f2e6  dish_practice_notes +21 +0 +0
+bundle:5ff765c073d3e3305e835e35e345a82433f4593f7ea445661eadea7b45c7f2e6  sources +4 +0 +0
+
+# ── banh-mi: the Phase D depth bundle ──────────────────
+#
+# `docs/bundles/banh-mi.depth.yaml`.
+#
+# Inserts 21 practice-note rows and 4 source rows, and updates
+# nothing: every row is new, so the per-action counts are inserts alone.
+bundle:0d705d2edb5bca29ad63b4c52844511a96d32540d211b6ecdbb448cdc1faf4f2  dish_practice_notes +21 +0 +0
+bundle:0d705d2edb5bca29ad63b4c52844511a96d32540d211b6ecdbb448cdc1faf4f2  sources +4 +0 +0
+
+# ── boeuf-bourguignon: the Phase D depth bundle ────────
+#
+# `docs/bundles/boeuf-bourguignon.depth.yaml`.
+#
+# Inserts 19 practice-note rows and 4 source rows, and updates
+# nothing: every row is new, so the per-action counts are inserts alone.
+bundle:6c3248b8c7ab2c555aa3019492654850e190bcae303ffae83b070928c66a2321  dish_practice_notes +19 +0 +0
+bundle:6c3248b8c7ab2c555aa3019492654850e190bcae303ffae83b070928c66a2321  sources +4 +0 +0
