@@ -10,15 +10,13 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "../styles/a2ui-explore.css";
 
 /**
- * THE ATLAS EXPLORER (`/explore` — A2UI v1.0 Stage 1).
+ * THE ATLAS EXPLORER (`/explore` — A2UI v1.0).
  *
  * Follows the exact static-page architecture of `/compare`:
  *   - `apps/web` stays `output: 'static'` (adds 1 route, ~0s to build time).
  *   - Published dish names are baked at build time for the 2-4 dish picker.
  *   - Every interactive surface is streamed live from `POST /api/a2ui/stream`
  *     and rendered strictly from `catalog.v1.json`.
- *   - Excluded from sitemap in Stage 1 (`noindex` can be added via Layout head
- *     if desired while incubating).
  */
 
 let catalogue: Array<{ slug: string; name: string }> = [];
@@ -85,6 +83,7 @@ const quickPicks = candidateQuickPicks.filter((pick) =>
         client:load
         catalogue={catalogue}
         quickPicks={quickPicks}
+        locale={Astro.currentLocale ?? "en"}
       />
     </ErrorBoundary>
   </section>

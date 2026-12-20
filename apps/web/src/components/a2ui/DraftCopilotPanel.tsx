@@ -3,13 +3,17 @@
  *
  * Mounted inside `NewDishForm` ONLY after Better-auth verifies a signed-in user.
  * Calls same-origin `POST /api/a2ui/draft-assist` (`credentials: "include"`),
- * renders the A2UI draft-review cards styled with Gustale's editorial design
- * tokens (`a2ui-draft.css`), and lets the contributor apply proposed fields
+ * renders the returned A2UI component tree strictly through
+ * `GUSTALE_DRAFT_A2UI_REGISTRY`, and lets the contributor apply proposed fields
  * directly into `NewDishForm` for human review before `POST /api/dishes`.
  */
 
-import { useState } from "react";
-import { EvidenceLabel } from "../EvidenceLabel";
+import { useCallback, useMemo, useState } from "react";
+import type { A2UIComponentNode } from "../../lib/a2ui/protocol";
+import {
+  type DraftA2UIActionCall,
+  GUSTALE_DRAFT_A2UI_REGISTRY,
+} from "./draft-registry";
 
 export interface DraftGeoCandidate {
   id: string;
@@ -51,35 +55,103 @@ export interface DraftProposedFields {
 }
 
 interface DraftAssistResponse {
-  dataModel: {
-    proposed: DraftProposedFields;
-    slugAvailable: boolean;
-    duplicates: DraftDuplicateCandidate[];
-    geoCandidates: DraftGeoCandidate[];
-    detectedUrls: string[];
-    claims: DraftClaimCheck[];
-    readinessWarnings: string[];
+  surface: {
+    surfaceId: string;
+    catalogId: string;
+    protocolVersion: string;
+    locale: string;
+    plannerMode?: "deterministic" | "llm";
   };
+  dataModel: Record<string, unknown>;
+  rootId: string;
+  components: A2UIComponentNode[];
 }
 
 export interface DraftCopilotPanelProps {
   currentDishName: string;
+  locale?: string;
   onApplyDraft: (fields: DraftProposedFields) => void;
   onApplyGeo: (geo: DraftGeoCandidate) => void;
 }
 
+function resolveClientLocale(explicit?: string): string {
+  if (explicit?.trim()) return explicit.trim();
+  if (typeof document !== "undefined" && document.documentElement.lang) {
+    return document.documentElement.lang.slice(0, 10);
+  }
+  return "en";
+}
+
 export function DraftCopilotPanel({
   currentDishName,
+  locale,
   onApplyDraft,
   onApplyGeo,
 }: DraftCopilotPanelProps) {
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<DraftAssistResponse["dataModel"] | null>(
-    null,
-  );
+  const [dataModel, setDataModel] = useState<Record<string, unknown>>({});
+  const [rootId, setRootId] = useState<string | null>(null);
+  const [components, setComponents] = useState<A2UIComponentNode[]>([]);
+  const [plannerMode, setPlannerMode] = useState<
+    "deterministic" | "llm" | null
+  >(null);
   const [appliedNotice, setAppliedNotice] = useState<string | null>(null);
+
+  const nodesById = useMemo(
+    () => new Map(components.map((c) => [c.id, c])),
+    [components],
+  );
+
+  const handleAction = useCallback(
+    (action: DraftA2UIActionCall) => {
+      const payload = action.payload ?? {};
+      if (action.name === "apply_draft_fields" && payload.proposed) {
+        onApplyDraft(payload.proposed as DraftProposedFields);
+        setAppliedNotice(
+          "Applied proposed fields to the form below—review before creating draft.",
+        );
+        return;
+      }
+      if (action.name === "apply_geo_candidate" && payload.geo) {
+        const geo = payload.geo as DraftGeoCandidate;
+        onApplyGeo(geo);
+        setAppliedNotice(`Set origin coordinates to ${geo.name}.`);
+        return;
+      }
+      if (
+        action.name === "open_dish_page" &&
+        typeof payload.slug === "string"
+      ) {
+        window.open(
+          `/dishes/${encodeURIComponent(payload.slug)}`,
+          "_blank",
+          "noopener,noreferrer",
+        );
+      }
+    },
+    [onApplyDraft, onApplyGeo],
+  );
+
+  const renderNode = useCallback(
+    (id: string): React.ReactNode => {
+      const renderTree = (nodeId: string): React.ReactNode => {
+        const node = nodesById.get(nodeId);
+        if (!node) return null;
+        const renderer = GUSTALE_DRAFT_A2UI_REGISTRY[node.type];
+        if (!renderer) return null;
+        return renderer(node.props, {
+          dataModel,
+          nodesById,
+          onAction: handleAction,
+          renderNode: renderTree,
+        });
+      };
+      return renderTree(id);
+    },
+    [dataModel, handleAction, nodesById],
+  );
 
   async function handleAnalyze(): Promise<void> {
     if (notes.trim().length < 5) {
@@ -99,7 +171,7 @@ export function DraftCopilotPanel({
         body: JSON.stringify({
           dishName: currentDishName.trim() || undefined,
           notes: notes.trim(),
-          locale: "en",
+          locale: resolveClientLocale(locale),
         }),
       });
 
@@ -112,7 +184,10 @@ export function DraftCopilotPanel({
       }
 
       const payload = (await res.json()) as DraftAssistResponse;
-      setResult(payload.dataModel);
+      setDataModel(payload.dataModel);
+      setRootId(payload.rootId);
+      setComponents(payload.components);
+      setPlannerMode(payload.surface?.plannerMode ?? "deterministic");
     } catch (err) {
       setError(
         err instanceof Error
@@ -126,7 +201,15 @@ export function DraftCopilotPanel({
 
   return (
     <section className="a2ui-draft" aria-label="A2UI Draft Copilot">
-      <p className="a2ui-draft__eyebrow">A2UI Contributor Copilot</p>
+      <p className="a2ui-draft__eyebrow">
+        A2UI Contributor Copilot
+        {plannerMode && (
+          <span>
+            {" · "}
+            {plannerMode === "llm" ? "AI-assisted draft" : "Grounded draft"}
+          </span>
+        )}
+      </p>
       <h2 className="a2ui-draft__title">
         Structure rough notes into a verified draft
       </h2>
@@ -171,135 +254,7 @@ export function DraftCopilotPanel({
         </p>
       )}
 
-      {result && (
-        <div className="a2ui-draft__results">
-          {result.duplicates.length > 0 && (
-            <div className="a2ui-draft__card a2ui-draft__card--warn">
-              <p className="a2ui-draft__eyebrow">Existing Atlas Check</p>
-              <ul className="a2ui-draft__list">
-                {result.duplicates.map((dup) => (
-                  <li key={dup.slug}>
-                    <a
-                      href={`/dishes/${encodeURIComponent(dup.slug)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <strong>{dup.name}</strong>
-                    </a>{" "}
-                    <code>/{dup.slug}</code>
-                    {dup.exactSlugMatch && (
-                      <span className="a2ui-draft__conflict">
-                        Exact slug conflict
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <div className="a2ui-draft__card">
-            <div className="a2ui-draft__card-head">
-              <p className="a2ui-draft__eyebrow">Proposed Draft Fields</p>
-              <button
-                type="button"
-                onClick={() => {
-                  onApplyDraft(result.proposed);
-                  setAppliedNotice(
-                    "Applied proposed fields to the form below—review before creating draft.",
-                  );
-                }}
-                className="a2ui-draft__btn a2ui-draft__btn--apply"
-              >
-                Apply to form below
-              </button>
-            </div>
-            <dl className="a2ui-draft__dl">
-              <div>
-                <dt>Name</dt>
-                <dd>{result.proposed.canonicalName}</dd>
-              </div>
-              <div>
-                <dt>Slug</dt>
-                <dd>
-                  <code>{result.proposed.slug}</code>
-                </dd>
-              </div>
-              {result.proposed.origin && (
-                <div>
-                  <dt>Matched Place (PostGIS)</dt>
-                  <dd>
-                    {result.proposed.origin.placeName} (
-                    {result.proposed.origin.lat.toFixed(2)}°,{" "}
-                    {result.proposed.origin.lng.toFixed(2)}°)
-                  </dd>
-                </div>
-              )}
-              {(result.proposed.originDateEarliest !== null ||
-                result.proposed.originDateLatest !== null) && (
-                <div>
-                  <dt>Extracted Date Range</dt>
-                  <dd>
-                    {result.proposed.originDateEarliest ?? "?"} –{" "}
-                    {result.proposed.originDateLatest ?? "present"}
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </div>
-
-          {result.geoCandidates.length > 1 && (
-            <div className="a2ui-draft__card">
-              <p className="a2ui-draft__eyebrow">Geo Catalogue Matches</p>
-              <div className="a2ui-draft__chips">
-                {result.geoCandidates.map((geo) => (
-                  <button
-                    key={geo.id}
-                    type="button"
-                    onClick={() => {
-                      onApplyGeo(geo);
-                      setAppliedNotice(
-                        `Set origin coordinates to ${geo.name}.`,
-                      );
-                    }}
-                    className="a2ui-draft__chip"
-                  >
-                    Use {geo.name} ({geo.lat.toFixed(2)}°, {geo.lng.toFixed(2)}
-                    °)
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="a2ui-draft__card">
-            <p className="a2ui-draft__eyebrow">Evidence & Citation Readiness</p>
-            {result.readinessWarnings.length > 0 && (
-              <ul className="a2ui-draft__warnings">
-                {result.readinessWarnings.map((w) => (
-                  <li key={w}>{w}</li>
-                ))}
-              </ul>
-            )}
-            {result.claims.length > 0 && (
-              <ul className="a2ui-draft__list">
-                {result.claims.map((claim) => (
-                  <li key={claim.id} className="a2ui-draft__claim">
-                    <div className="a2ui-draft__claim-head">
-                      <EvidenceLabel
-                        resolvedTier={claim.evidence}
-                        subject="claim"
-                      />
-                      <span>{claim.statement}</span>
-                    </div>
-                    <p className="a2ui-draft__claim-guide">{claim.guidance}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-      )}
+      {rootId && renderNode(rootId)}
     </section>
   );
 }
