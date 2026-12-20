@@ -23,7 +23,9 @@ review, and local debugging with full filesystem access.
 
 Hermes Agent (the other AI on this project, reached via Telegram) handles web
 research, browser automation, live-prod debugging over SSH, chat coordination,
-and CI-deploy verification.
+and CI-deploy verification. For long-running autonomous Hermes sessions (pipelined
+queue draining, context hygiene, and batch Telegram digests), see
+**`docs/HERMES-AUTONOMOUS-WORKFLOW.md`**.
 
 You and Hermes write to the same files and commit to the same repo. Treat the
 other agent as a colleague: clear commit messages, update `SHARED_STATE.md`
