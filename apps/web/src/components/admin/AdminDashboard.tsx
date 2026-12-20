@@ -318,7 +318,11 @@ export function AdminDashboard() {
           </div>
           <h3>Couldn’t load the dashboard</h3>
           <p>{error}</p>
-          <button className="a-btn a-btn--accent" onClick={() => void load()}>
+          <button
+            type="button"
+            className="a-btn a-btn--accent"
+            onClick={() => void load()}
+          >
             Try again
           </button>
         </div>
