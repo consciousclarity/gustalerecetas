@@ -68,6 +68,8 @@ const OUTPUT_DIR = process.env.OUTPUT_DIR ?? "/tmp/axe-gate";
 const PATHS = [
   { path: "/", slug: "home" },
   { path: "/about", slug: "about" },
+  { path: "/about/evidence", slug: "about-evidence" },
+  { path: "/contribute", slug: "contribute" },
   { path: "/families", slug: "families" },
   { path: "/regions", slug: "regions" },
   { path: "/history", slug: "history" },

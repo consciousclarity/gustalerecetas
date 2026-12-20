@@ -1,69 +1,151 @@
 ---
+import "../styles/editorial.css";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
+import SabiNote from "../components/dish/SabiNote.astro";
+import { EvidenceLabel } from "../components/EvidenceLabel";
+import { RelationshipKey } from "../components/RelationshipKey";
 import Layout from "../layouts/Layout.astro";
-// The world map is a section of this site, so /map is a relative,
-// same-origin link — there is no second host to point at any more.
 import { siteName } from "../lib/domain";
+import {
+  ABOUT_KICKER,
+  ABOUT_LEDE,
+  ABOUT_SABI,
+  ABOUT_TITLE,
+  SABI_WILL_SAY,
+  SABI_WONT_SAY,
+} from "../lib/editorialStrings";
 
 const site = siteName();
 ---
 
-<Layout title={`About — ${site}`}>
-  <Breadcrumbs crumbs={[{ href: '/', label: 'Home' }, { label: 'About' }]} />
-  <article class="about-page inner">
-    <h1 class="about-page h1">
-      About {site}
-    </h1>
+<Layout
+  title={`About — ${site}`}
+  description={ABOUT_LEDE}
+>
+  <Breadcrumbs crumbs={[{ href: "/", label: "Home" }, { label: "About" }]} />
 
-    <p class="text-lg mb-8">
-      Gustale is an open culinary encyclopedia — a living archive of the world's
-      dishes, written by the people who cook and eat them.
-    </p>
+  <article class="ed-page">
+    <div class="ed-wrap">
+      <header class="ed-head">
+        <p class="ed-kicker">{ABOUT_KICKER}</p>
+        <h1 class="ed-title">{ABOUT_TITLE}</h1>
+        <p class="ed-lede">{ABOUT_LEDE}</p>
+        <div class="ed-sabi-wrap">
+          <SabiNote text={ABOUT_SABI} pose="perched" size="hero" labelled />
+        </div>
+      </header>
 
-    <h2 class="about-page h2">What we cover</h2>
-    <p class="mb-4">
-      Every dish in the archive has an origin, a method, a story. We document
-      each with care for provenance: where it comes from, how it's traditionally
-      prepared, the regional variations that make it worth knowing. A dish isn't
-      just a recipe — it's a piece of culture with a place on a map.
-    </p>
+      <section class="ed-section" aria-labelledby="about-evidence">
+        <h2 id="about-evidence" class="ed-section__title">
+          The four evidence labels
+        </h2>
+        <p class="ed-body">
+          Every claim on Gustale carries one label saying how far the sources
+          go — never on a dish as a whole, always on the individual claim.
+        </p>
+        <ul class="ed-labels">
+          <li>
+            <EvidenceLabel
+              subject="claim"
+              evidenceStatus="evidenced"
+              hasSource={true}
+              withMeaning
+            />
+          </li>
+          <li>
+            <EvidenceLabel
+              subject="claim"
+              evidenceStatus="provisional"
+              hasSource={true}
+              withMeaning
+            />
+          </li>
+          <li>
+            <EvidenceLabel
+              subject="claim"
+              evidenceStatus="evidenced"
+              disputeState="disputed"
+              withMeaning
+            />
+          </li>
+          <li>
+            <EvidenceLabel
+              subject="claim"
+              evidenceStatus="unevidenced"
+              hasSource={false}
+              withMeaning
+            />
+          </li>
+        </ul>
+        <p class="ed-sub">
+          <a href="/about/evidence" class="ed-link">
+            Read the full evidence method →
+          </a>
+        </p>
+      </section>
 
-    <h2 class="about-page h2">How the archive works</h2>
-    <p class="mb-4">
-      Gustale follows a <strong>read-everyone, write-credentialed</strong> model —
-      the same approach that powers Wikipedia. Anyone can browse the catalogue,
-      read every article, and explore dishes by country. Editing and creating
-      entries requires a free account; publishing changes is gated by a small
-      group of moderators who review drafts for accuracy and citation.
-    </p>
-    <p class="mb-4">
-      Every claim in a published article is meant to be citable. Where sources
-      exist, they're linked. Where they don't, the article is marked as a draft
-      until the evidence is in.
-    </p>
+      <section class="ed-section" aria-labelledby="about-relationships">
+        <h2 id="about-relationships" class="ed-section__title">
+          The three relationships
+        </h2>
+        <p class="ed-body">
+          Connections between dishes and places carry a mark saying what kind of
+          link the record supports. Resemblance never implies descent.
+        </p>
+        <RelationshipKey>
+          <a href="/about/evidence" class="ed-link">
+            How we handle evidence and relationships →
+          </a>
+        </RelationshipKey>
+      </section>
 
-    <h2 class="about-page h2">The stack</h2>
-    <p class="mb-4">
-      Gustale is built on a Fastify + PostgreSQL/PostGIS backend, an Astro +
-      React front-end, and a Wikipedia-style moderation pipeline. The
-      <a href="/atlas" class="about-page a" style="color: var(--accent)">world map</a> uses MapLibre GL with the globe projection; dish
-      pages render each origin geographically so you can see at a glance where a
-      dish belongs. Media (photos, scans of historical sources) is served from an
-      S3-compatible store so the archive can grow without bloating the database.
-    </p>
+      <section class="ed-section" aria-labelledby="about-sabi">
+        <h2 id="about-sabi" class="ed-section__title">
+          What Sabi will and won't say
+        </h2>
+        <p class="ed-body">
+          Sabi the swallow is the site's guide, never its authority. Sabi has
+          two jobs only: point the way, and admit what is not known yet.
+        </p>
+        <div class="ed-two-col">
+          <div class="ed-panel">
+            <h3 class="ed-panel__title">What Sabi will say</h3>
+            <ul class="ed-panel__list">
+              {SABI_WILL_SAY.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+          <div class="ed-panel">
+            <h3 class="ed-panel__title">What Sabi will never say</h3>
+            <ul class="ed-panel__list">
+              {SABI_WONT_SAY.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
 
-    <h2 class="about-page h2">Get involved</h2>
-    <p class="mb-4">
-      New here? <a href="/register" class="about-page a" style="color: var(--accent)">Create an account</a> and start drafting your
-      favourite dish. Every contribution goes through review before it appears
-      on the live archive — there's no rush, and there's no penalty for asking
-      questions in your draft notes.
-    </p>
-
-    <p class="text-sm mt-12 sub">
-      Gustale is an independent project by Alejandro and collaborators in Bali.
-      Source code and contribution guidelines are maintained in the project
-      repository.
-    </p>
+      <section class="ed-section" aria-labelledby="about-open-data">
+        <h2 id="about-open-data" class="ed-section__title">
+          Open data &amp; how the archive works
+        </h2>
+        <p class="ed-body">
+          Gustale follows a <strong>read-everyone, write-credentialed</strong>{" "}
+          model. Anyone can browse the catalogue, inspect every cited source,
+          and explore dishes on the{" "}
+          <a href="/atlas" class="ed-link">world atlas</a>. Creating or editing
+          entries requires a free account, and every change is reviewed by a
+          moderator before publication.
+        </p>
+        <p class="ed-body">
+          Every published claim links to its underlying reference in the{" "}
+          <a href="/sources" class="ed-link">source index</a>. Published data
+          exports are maintained as open culinary reference records.
+        </p>
+        <div class="ed-actions">
+          <a href="/contribute" class="ed-btn-primary">Add a dish →</a>
+          <a href="/sources" class="ed-btn-secondary">Browse sources</a>
+          <a href="/atlas" class="ed-btn-secondary">Open the atlas</a>
+        </div>
+      </section>
+    </div>
   </article>
 </Layout>
