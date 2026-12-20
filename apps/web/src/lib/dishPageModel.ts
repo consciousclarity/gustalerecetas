@@ -422,6 +422,9 @@ async function build(
     slug: ingredient.slug,
     category: ingredient.category ?? null,
     isOptional: ingredient.isOptional === true,
+    role: ingredient.role,
+    regionalScope: ingredient.regionalScope ?? null,
+    components: ingredient.components,
   }));
 
   // 404 status when slug isn't a real dish. This is the SEO-critical fix:
@@ -446,7 +449,8 @@ async function build(
    * and the page cannot disagree. A dish with no depth rows gets all
    * five flags false, and the nav offers none of the depth links.
    */
-  const depthCulture = (depth?.culture.length ?? 0) > 0;
+  const depthCulture =
+    (depth?.culture.length ?? 0) > 0 || (data?.accompaniments?.length ?? 0) > 0;
   const depthVenues =
     (depth?.venues.today.length ?? 0) > 0 ||
     (depth?.venues.history.length ?? 0) > 0;

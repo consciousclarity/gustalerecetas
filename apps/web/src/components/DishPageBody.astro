@@ -101,6 +101,7 @@ import DishWhere from "./dish/DishWhere";
 import HistoricVenues from "./dish/HistoricVenues";
 import JourneyMap from "./dish/JourneyMap";
 import SectionShell from "./dish/SectionShell";
+import { ServedWith } from "./dish/ServedWith";
 import { EditDishButton } from "./EditDishButton";
 import { RelatedDishes } from "./RelatedDishes";
 
@@ -212,6 +213,8 @@ const {
       preparations={data.preparations}
       ingredients={data.ingredients}
       knownIngredientSlugs={ingredientPageSlugs}
+      sensoryProfile={data.sensoryProfile ?? null}
+      servingProfile={data.servingProfile ?? null}
       hasWhere={atlasPlaces.length > 0 || data.origin !== null}
       hasHistory={true}
       hasConnections={true}
@@ -556,14 +559,19 @@ const {
       It renders to static HTML too: no `client:` directive, so
       it ships no JavaScript at all. A section that claims
       something has to be the same for every reader. */}
-    {depth && depth.culture.length > 0 ? (
+    {depthCulture ? (
       <div class="wrap">
         <SectionShell
           id={DISH_SECTION_IDS.culture}
           title="Culture"
           kicker={DISH_SECTION_KICKERS.culture}
         >
-          <DishCulture items={depth.culture} />
+          {depth && depth.culture.length > 0 ? (
+            <DishCulture items={depth.culture} />
+          ) : null}
+          {data.accompaniments && data.accompaniments.length > 0 ? (
+            <ServedWith accompaniments={data.accompaniments} />
+          ) : null}
         </SectionShell>
       </div>
     ) : null}

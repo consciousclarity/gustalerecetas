@@ -17,6 +17,8 @@ import type {
   DishName,
   DishOrigin,
   DishPreparation,
+  DishSensoryProfile,
+  DishServingProfile,
   DishTag,
 } from "../types/dish";
 import { DishCover } from "./DishCover";
@@ -25,6 +27,7 @@ import { DishFieldGuideActions } from "./DishFieldGuideActions";
 import { DishIngredientStrip, toSlugSet } from "./DishFirstScreen";
 import { DishGallery } from "./DishGallery";
 import { DishHeader } from "./DishHeader";
+import { SpectrumStrip } from "./dish/SpectrumStrip";
 import { EvidenceLabel } from "./EvidenceLabel";
 
 export interface DishDetailProps {
@@ -140,6 +143,10 @@ export interface DishDetailProps {
    * text rather than dead links.
    */
   knownIngredientSlugs?: IngredientPageIndex;
+  /** Structured sensory profile (migration 0076). */
+  sensoryProfile?: DishSensoryProfile | null;
+  /** Structured serving profile (migration 0076). */
+  servingProfile?: DishServingProfile | null;
 
   // ── The nav's flags ────────────────────────────────────────────────
   //
@@ -195,6 +202,8 @@ export function DishDetail({
   preparations = [],
   ingredients = [],
   knownIngredientSlugs,
+  sensoryProfile = null,
+  servingProfile = null,
 }: DishDetailProps) {
   const primaryCategory =
     categories.find((c) => c.isPrimary) ?? categories[0] ?? null;
@@ -297,6 +306,7 @@ export function DishDetail({
   // family's own row, which is unique anyway, and the API's
   // `status = 'active'` filter has already excluded retired rows.
   const familyDimension = dimensions.find((d) => d.vocabulary === "family");
+  const courseDimension = dimensions.find((d) => d.vocabulary === "course");
 
   const eyebrowParts: DishCategory[] = [];
   const seenSlugs = new Set<string>();
@@ -311,16 +321,26 @@ export function DishDetail({
     seenSlugs.add(familyDimension.slug);
   }
 
-  for (const category of categories) {
-    if (seenSlugs.has(category.slug)) continue;
-    if (!COURSE_SLUGS.has(category.slug)) continue;
-    seenSlugs.add(category.slug);
+  if (courseDimension && !seenSlugs.has(courseDimension.slug)) {
     eyebrowParts.push({
-      categoryId: category.categoryId,
-      slug: category.slug,
-      name: category.name,
-      isPrimary: category.isPrimary,
+      categoryId: courseDimension.valueId,
+      slug: courseDimension.slug,
+      name: courseDimension.name,
+      isPrimary: courseDimension.isPrimary,
     });
+    seenSlugs.add(courseDimension.slug);
+  } else {
+    for (const category of categories) {
+      if (seenSlugs.has(category.slug)) continue;
+      if (!COURSE_SLUGS.has(category.slug)) continue;
+      seenSlugs.add(category.slug);
+      eyebrowParts.push({
+        categoryId: category.categoryId,
+        slug: category.slug,
+        name: category.name,
+        isPrimary: category.isPrimary,
+      });
+    }
   }
   /**
    * The href for one eyebrow part.
@@ -572,6 +592,10 @@ export function DishDetail({
           facts={
             <>
               <DishFactsTable rows={facts} dishName={dish.name} />
+              <SpectrumStrip
+                sensoryProfile={sensoryProfile}
+                servingProfile={servingProfile}
+              />
               {tags.length > 0 && (
                 <div className="rec-tags">
                   {tags.map((t) => (
