@@ -1,61 +1,31 @@
 ---
 /**
- * THE RECIPE HUB INDEX — `/recipes`.
+ * THE RECIPES HUB — `/recipes` (WP-V4 Step 6, docs/design/PAGES.md).
  *
- * WHY THIS PAGE EXISTS AND WHY IT IS NEW
- * --------------------------------------
- * PR #216 added `recipes/[slug].astro` — the page for ONE recipe — and
- * mounted the per-dish hub on `/dishes/<slug>`. It did NOT add a
- * `/recipes` index, because on the old two-host setup the recipes
- * property's home was `RecipesHome.astro` on `/`, and `/recipes` was
- * a section the navigation pointed at.
- *
- * On ONE site, `/recipes` is the section's own page: the list of every
- * published recipe. This is that page.
- *
- * WHAT IT SHOWS
- * -------------
- * Every published recipe, from the API's FEED (`GET /api/recipes`),
- * which reads the `recipe_published` VIEW — so it is exactly the set
- * of recipes that are live. A recipe that is not published is not in
- * the feed, so it is not listed and its page is not built.
- *
- * THE EMPTY STATE
- * ---------------
- * There are ZERO published recipes today, and the page says so. It
- * does not pretend to be a populated collection, and it does not hide:
- *
- *   * the number is the honest one, from the API's `total`;
- *   * the reader is given somewhere to go — the dishes, which are the
- *     thing the recipes are about;
- *   * the page is `noindex` while it is empty, because a page with no
- *     content is not worth indexing. That is the same rule the
- *     per-dish hub follows, and it is derived from the count, so the
- *     two cannot disagree.
- *
- * It is NOT a 404. A section that exists but has nothing in it yet is
- * a reachable page with an honest state, and the requirement is that
- * `/recipes` returns 200 on a direct visit AND on a refresh.
+ * Herb-green theme (`theme="recipes"`), H1 "Cook it", Sabi's guide line,
+ * filters (dish family, time, easy to source), cards carrying the honest
+ * review label, honest empty state (`noindex={empty}`), and the
+ * "Have you cooked one?" contribution card.
  */
+import "../../styles/recipes.css";
+import SabiNote from "../../components/dish/SabiNote.astro";
+import RecipesHubFiltersIsland from "../../components/RecipesHubFiltersIsland";
 import Layout from "../../layouts/Layout.astro";
-import { listRecipes, type RecipeSummary } from "../../lib/recipes";
+import type { RecipeSummary } from "../../lib/recipes";
+import type { HubRecipeItem } from "../../lib/recipesModel";
+import {
+  RECIPES_EMPTY_BODY,
+  RECIPES_EMPTY_FAILED_BODY,
+  RECIPES_EMPTY_FAILED_TITLE,
+  RECIPES_EMPTY_TITLE,
+  RECIPES_HAVE_YOU_COOKED_BODY,
+  RECIPES_HAVE_YOU_COOKED_CTA,
+  RECIPES_HAVE_YOU_COOKED_TITLE,
+  RECIPES_HUB_KICKER,
+  RECIPES_HUB_SABI,
+  RECIPES_HUB_TITLE,
+} from "../../lib/recipesStrings";
 
-// THE LIST ITEMS CARRY NO `key` ATTRIBUTE.
-//
-// `key` is a REACT prop, and this is an Astro template -- Astro
-// renders it to the HTML as a literal `key="..."` attribute on the
-// <li>, which is meaningless in HTML. Astro's own types say so:
-// "Property 'key' does not exist on type 'LiHTMLAttributes'".
-//
-// (The recipe cards are a React island further down, and THAT is where
-// a key belongs -- on the React element, not on the Astro-rendered
-// <li>.)
-//
-// The feed. Fetched ONCE, at build time.
-//
-// The API's page size is 100 and it caps `limit` there, so the feed
-// is paged. The build must not fail if the API is unreachable: the
-// recipes are simply absent and the page says so.
 const apiBase = import.meta.env.PUBLIC_API_BASE;
 
 type Feed = {
@@ -63,17 +33,6 @@ type Feed = {
   total: number;
 };
 
-// The failure flag travels with the feed.
-//
-// The catch block used to return `{recipes: [], total: 0}` and DISCARD
-// the error, which made "the API was down" indistinguishable from
-// "nobody has written a recipe yet". The page then said "No recipes
-// published yet" -- a claim about the catalogue that the build could
-// not support, because the build never saw the catalogue.
-//
-// The other soft-failing pages already draw that distinction (see
-// places/index.astro's loadFailed and sources/index.astro's
-// buildFailed). This page now does the same.
 let feedFailed = false;
 
 async function fetchFeed(): Promise<Feed> {
@@ -81,7 +40,7 @@ async function fetchFeed(): Promise<Feed> {
     return { recipes: [], total: 0 };
   }
   const PAGE_SIZE = 100;
-  const MAX_PAGES = 60; // the API caps the offset; this is a backstop
+  const MAX_PAGES = 60;
   const recipes: RecipeSummary[] = [];
   let total = 0;
   try {
@@ -100,9 +59,6 @@ async function fetchFeed(): Promise<Feed> {
       if (page.length < PAGE_SIZE) break;
     }
   } catch {
-    // The build must not fail because the API is down. The page
-    // renders its empty state -- but it says WHY it is empty, so the
-    // reader is told the truth about what happened.
     feedFailed = true;
     return { recipes: [], total: 0 };
   }
@@ -110,17 +66,27 @@ async function fetchFeed(): Promise<Feed> {
 }
 
 const { recipes, total } = await fetchFeed();
-
-// The empty flag is DERIVED from the count, exactly as the per-dish
-// hub derives it. A page with a total of 30 and an empty page of
-// results is not empty.
 const empty = total === 0;
 
-// The page title and description.
-const seoTitle = "Recipes — Gustale";
+const hubRecipes: HubRecipeItem[] = recipes.map((r) => ({
+  id: r.id,
+  slug: r.slug,
+  title: r.title,
+  dish: {
+    slug: r.dish.slug,
+    name: r.dish.name,
+  },
+  contentType: r.contentType,
+  servings: r.servings,
+  prepMinutes: r.prepMinutes,
+  cookMinutes: r.cookMinutes,
+  confidence: r.confidence,
+}));
+
+const seoTitle = "Cook it — Recipes — Gustale";
 const seoDescription = empty
   ? "Every published recipe on Gustale. The collection is being built."
-  : `${total} published recipes on Gustale.`;
+  : `${total} published recipe${total === 1 ? "" : "s"} on Gustale, sourced and checked.`;
 ---
 
 <Layout
@@ -130,119 +96,46 @@ const seoDescription = empty
   noindex={empty}
   theme="recipes"
 >
-  <div class="recipe-hub">
-    <div class="wrap">
-      <header class="recipe-hub__head">
-        <div class="recipe-hub__headtext">
-          <p class="recipe-hub__kicker">Recipes</p>
-          <h1 class="recipe-hub__title">How to cook it</h1>
-          <p class="recipe-hub__definition">
-            {
-              empty
-                ? "Every published recipe on Gustale. The collection is being built."
-                : `${total} published recipe${total === 1 ? "" : "s"}, each one sourced and checked.`
-            }
-          </p>
+  <div class="rc-hub">
+    <div class="rc-wrap">
+      <header class="rc-head">
+        <p class="rc-kicker">{RECIPES_HUB_KICKER}</p>
+        <h1 class="rc-title">{RECIPES_HUB_TITLE}</h1>
+        <p class="rc-lede">
+          {
+            empty
+              ? "Every published recipe on Gustale, built from documented sources and marked honestly until someone cooks and checks it."
+              : `${total} published recipe${total === 1 ? "" : "s"}, built from documented sources and marked honestly until cooked and checked.`
+          }
+        </p>
+        <div class="rc-sabi-wrap">
+          <SabiNote text={RECIPES_HUB_SABI} size="md" />
         </div>
       </header>
 
-      {/*
-        THE EMPTY STATE.
-
-        It says three true things: no recipe is published yet; the
-        dishes themselves ARE documented, and a recipe is what is
-        missing; and the reader is not stranded.
-
-        The link is to `/dishes`, not to another host — there is one
-        site, and the dishes are on it.
-      */}
       {empty ? (
-        <div class="recipe-hub__empty" role="status">
-          <h2 class="recipe-hub__emptytitle">
-            {feedFailed
-              ? "The recipe list could not be loaded"
-              : "No recipes published yet"}
+        <section class="rc-empty" role="status" aria-labelledby="rc-empty-title">
+          <h2 id="rc-empty-title" class="rc-empty__title">
+            {feedFailed ? RECIPES_EMPTY_FAILED_TITLE : RECIPES_EMPTY_TITLE}
           </h2>
-          <p class="recipe-hub__emptybody">
-            {feedFailed ? (
-              <>
-                The recipe service did not answer when this page was
-                built, so the list below is empty because it could not
-                be fetched -- not because no recipe exists. The dishes
-                in the archive are documented; their recipes may be
-                published already.
-              </>
-            ) : (
-              <>
-                Nobody has written a recipe for Gustale yet. Every dish
-                in the archive is documented — what it is, where it
-                comes from and what it is made of — and a recipe for it
-                is what is missing. The first one is the one you can
-                write.
-              </>
-            )}
+          <p class="rc-empty__body">
+            {feedFailed ? RECIPES_EMPTY_FAILED_BODY : RECIPES_EMPTY_BODY}
           </p>
-          <div class="recipe-hub__emptyactions">
-            <a href="/dishes" class="btn-accent">Browse the dishes →</a>
-            <a href="/contribute" class="btn-ghost">Add a dish →</a>
-          </div>
-        </div>
+          <a href="/dishes" class="rc-empty__link">Browse the dishes →</a>
+        </section>
       ) : (
-        <ul class="recipe-index__list">
-          {recipes.map((recipe) => (
-            <li class="recipe-index__item">
-              <a href={`/recipes/${recipe.slug}`} class="recipe-index__link">
-                <span class="recipe-index__title">{recipe.title}</span>
-                <span class="recipe-index__dish">
-                  {recipe.dish.name} · /dishes/{recipe.dish.slug}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <RecipesHubFiltersIsland recipes={hubRecipes} client:load />
       )}
+
+      <aside class="rc-contribute" aria-labelledby="rc-cooked-one">
+        <h2 id="rc-cooked-one" class="rc-contribute__title">
+          {RECIPES_HAVE_YOU_COOKED_TITLE}
+        </h2>
+        <p class="rc-contribute__body">{RECIPES_HAVE_YOU_COOKED_BODY}</p>
+        <a href="/contribute" class="rc-contribute__cta">
+          {RECIPES_HAVE_YOU_COOKED_CTA}
+        </a>
+      </aside>
     </div>
   </div>
 </Layout>
-
-<style>
-  /*
-   * The list's own styles. They live in a scoped <style> block
-   * because they are used by ONE page and no React island renders
-   * them -- unlike the hub's filter island, whose styles had to go
-   * into the global stylesheet.
-   */
-  .recipe-index__list {
-    list-style: none;
-    margin: 1.5rem 0 0;
-    padding: 0;
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .recipe-index__link {
-    display: block;
-    padding: 0.9rem 1.1rem;
-    border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
-    border-radius: 10px;
-    text-decoration: none;
-    color: inherit;
-    background: var(--card, #fbf8f1);
-  }
-
-  .recipe-index__link:hover {
-    border-color: var(--accent);
-  }
-
-  .recipe-index__title {
-    display: block;
-    font-weight: 600;
-  }
-
-  .recipe-index__dish {
-    display: block;
-    margin-top: 0.2rem;
-    font-size: 0.9rem;
-    color: var(--sub);
-  }
-</style>

@@ -75,6 +75,8 @@ const PATHS = [
   { path: "/history", slug: "history" },
   // WP-C4: the source index is Journey 4's last leg's landing page.
   { path: "/sources", slug: "sources" },
+  // WP-V4 Step 6: the recipes hub (herb-green theme).
+  { path: "/recipes", slug: "recipes" },
   { path: "/dishes/empanada", slug: "dish" },
   /*
    * WP-V4 STEP 2: THE DISHES LIST.

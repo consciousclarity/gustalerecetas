@@ -30,7 +30,19 @@ export function designFiles() {
     ...atlasFiles(),
     ...threadFiles(),
     ...entityFiles(),
+    ...recipesFiles(),
     ...editorialFiles(),
+  ];
+}
+
+function recipesFiles() {
+  return [
+    join(web, "styles", "recipes.css"),
+    join(web, "pages", "recipes", "index.astro"),
+    join(web, "pages", "recipes", "[slug].astro"),
+    join(web, "components", "RecipePage.astro"),
+    join(web, "lib", "recipesModel.ts"),
+    join(web, "lib", "recipesStrings.ts"),
   ];
 }
 
@@ -65,6 +77,8 @@ function editorialFiles() {
 function entityFiles() {
   return [
     join(web, "styles", "entities.css"),
+    // WP-V4 Step 6: the recipes hub and recipe page stylesheet.
+    join(web, "styles", "recipes.css"),
     // WP-V4 Step 7: the editorial pages stylesheet.
     join(web, "styles", "editorial.css"),
     join(web, "pages", "search.astro"),
@@ -280,6 +294,9 @@ const DESIGN_LANE_ROOT_TSX = [
   // either would reach the page otherwise.
   "SearchResultsIsland.tsx",
   "PlaceMapIsland.tsx",
+  // WP-V4 STEP 6: the recipes hub filter island and cooking workspace island.
+  "RecipesHubFiltersIsland.tsx",
+  "RecipeCookIsland.tsx",
 ];
 
 /** The `.tsx` components in the design lane. */
@@ -337,6 +354,8 @@ function styleFiles() {
     // their classes must be declared somewhere the guard reads, or the
     // guard cannot tell a styled class from a class with no rule.
     join(web, "styles", "entities.css"),
+    // WP-V4 Step 6: the recipes hub and recipe page stylesheet.
+    join(web, "styles", "recipes.css"),
     // WP-V4 Step 7: the editorial pages stylesheet.
     join(web, "styles", "editorial.css"),
   ];

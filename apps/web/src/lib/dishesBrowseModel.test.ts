@@ -38,7 +38,7 @@ const MODEL = read("lib/dishesBrowseModel.ts");
 const PAGE = read("pages/dishes/index.astro");
 const BODY = read("components/DishesListBody.astro");
 const CSS = read("styles/dishes.css");
-const API = read("../../api/src/routes/dishes.ts");
+const API = read("../../api/src/routes/dishes-list.ts");
 const MOCK = read("../scripts/mock-api.mjs");
 const GUARD = read("../../../scripts/design/check-design-css.mjs");
 
@@ -137,7 +137,7 @@ describe("the dishes model — the contracts", () => {
     // The assertion reads the source WITHOUT ITS COMMENTS, because the
     // file's comments quote the old order on purpose -- to say what
     // changed and why -- and a comment must not make a contract fail.
-    const api = code("../../api/src/routes/dishes.ts");
+    const api = code("../../api/src/routes/dishes-list.ts");
     assert.doesNotMatch(api, /ORDER BY d\.view_count DESC/);
     assert.match(api, /ORDER BY d\.canonical_name COLLATE "C" ASC/);
   });
