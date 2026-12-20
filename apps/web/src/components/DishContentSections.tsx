@@ -267,6 +267,9 @@ export function DishContentSections({
     slug: ingredient.slug,
     category: ingredient.category ?? null,
     isOptional: ingredient.isOptional === true,
+    role: ingredient.role,
+    regionalScope: ingredient.regionalScope ?? null,
+    components: ingredient.components,
   }));
   // ── History ─────────────────────────────────────────────────────────────
   //
