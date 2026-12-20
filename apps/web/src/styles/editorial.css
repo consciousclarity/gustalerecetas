@@ -8,7 +8,7 @@
 }
 
 .ed-wrap {
-  max-width: var(--max-w);
+  max-width: var(--wrap-max);
   margin-inline: auto;
   padding-inline: var(--space-4);
 }
@@ -151,7 +151,7 @@
 .ed-panel {
   padding: var(--space-5);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--card);
   min-width: 0;
 }
@@ -250,7 +250,7 @@
 .ed-checklist li {
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: var(--bg);
   font-size: var(--fs-small);
   line-height: var(--lh-body);
@@ -274,7 +274,7 @@
   min-height: var(--target-min);
   padding: 0 var(--space-5);
   border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: var(--accent);
   color: var(--bg);
   font-size: var(--fs-small);
@@ -294,7 +294,7 @@
   min-height: var(--target-min);
   padding: 0 var(--space-4);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: var(--card);
   color: var(--ink);
   font-size: var(--fs-small);
