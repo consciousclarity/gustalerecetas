@@ -30,7 +30,7 @@
  *         <dist>/sitemap-<locale>.xml
  */
 
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 // The locales that get a sitemap. English is the base, at the root.
@@ -504,6 +504,10 @@ async function main() {
       `${sources.withoutDishes.length} without (omitted)`,
   );
 
+  const hasExplorePage = await access(join(dist, "explore", "index.html"))
+    .then(() => true)
+    .catch(() => false);
+
   for (const locale of locales) {
     const prefix = localePrefix(locale);
     const urls = [];
@@ -513,6 +517,14 @@ async function main() {
       const path = page ? `${prefix}/${page}` : `${prefix}/`;
       urls.push(
         `  <url>\n    <loc>${esc(origin + path)}</loc>${lastmod}\n  </url>`,
+      );
+    }
+
+    // Root-only interactive Atlas Explorer (`/explore`), listed only when
+    // built in `dist/explore/index.html` so the sitemap never emits a 404.
+    if (locale === "en" && hasExplorePage) {
+      urls.push(
+        `  <url>\n    <loc>${esc(`${origin}/explore`)}</loc>${lastmod}\n  </url>`,
       );
     }
 

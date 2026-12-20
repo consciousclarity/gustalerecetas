@@ -25,6 +25,7 @@ export interface AtlasA2UILensProps {
   selectedPlace: string | null;
   placeDishes: MapDish[];
   sourceOnly: boolean;
+  locale?: string;
   onFocusPlace: (placeName: string) => void;
   onToggleSourceOnly: (next: boolean) => void;
 }
@@ -33,14 +34,23 @@ export function AtlasA2UILens({
   selectedPlace,
   placeDishes,
   sourceOnly,
+  locale,
   onFocusPlace,
   onToggleSourceOnly,
 }: AtlasA2UILensProps) {
+  const effectiveLocale =
+    locale?.trim() ||
+    (typeof document !== "undefined" && document.documentElement.lang
+      ? document.documentElement.lang.slice(0, 10)
+      : "en");
   const [queryText, setQueryText] = useState("");
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>([]);
   const [dataModel, setDataModel] = useState<Record<string, unknown>>({});
   const [rootId, setRootId] = useState<string | null>(null);
   const [components, setComponents] = useState<A2UIComponentNode[]>([]);
+  const [plannerMode, setPlannerMode] = useState<
+    "deterministic" | "llm" | null
+  >(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -64,7 +74,7 @@ export function AtlasA2UILens({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             surfaceId: "atlas-lens",
-            locale: "en",
+            locale: effectiveLocale,
             mode: "atlas_lens",
             query: opts.q?.trim() || undefined,
             dishSlugs: opts.slugs,
@@ -109,6 +119,8 @@ export function AtlasA2UILens({
             } else if ("updateComponents" in env) {
               setRootId(env.updateComponents.rootId);
               setComponents(env.updateComponents.components);
+            } else if ("done" in env) {
+              setPlannerMode(env.done.plannerMode);
             } else if ("error" in env) {
               setError(env.error.message);
             }
@@ -126,7 +138,7 @@ export function AtlasA2UILens({
         setLoading(false);
       }
     },
-    [],
+    [effectiveLocale],
   );
 
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -216,7 +228,15 @@ export function AtlasA2UILens({
   return (
     <div className="a2ui-lens">
       <div className="a2ui-lens__head">
-        <p className="a2ui-eyebrow">ASK THE ATLAS · A2UI LENS</p>
+        <p className="a2ui-eyebrow">
+          ASK THE ATLAS · A2UI LENS
+          {plannerMode && (
+            <span>
+              {" · "}
+              {plannerMode === "llm" ? "AI-SYNTHESIZED" : "GROUNDED"}
+            </span>
+          )}
+        </p>
         <p className="a2ui-muted">
           Ask by dish, ingredient, family, or place—results stay grounded in
           Gustale&apos;s published graph and sync with the map.
