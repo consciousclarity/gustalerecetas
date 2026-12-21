@@ -5,7 +5,6 @@
    ever goes in this file. scripts/design/check-design-css.mjs enforces it.
    ============================================================ */
 
-
 /* Shared primitives (.dp-kicker, .dp-lede, .dp-ink-rule, Section, EmptyState,
    SabiNote, DishCard) live in ./primitives.css so non-dish pages do not pull
    in the full dish-page stylesheet. */
