@@ -223,6 +223,15 @@ export interface ListDishesParams {
    * for every value the site offered.
    */
   family?: string;
+  /** A `dish_courses` slug — the canonical GUS-014 course dimension. */
+  course?: string;
+  /** Dish Data Spectrum (0076) sensory & serving discovery filters. */
+  flavor?: string;
+  heat?: string;
+  texture?: string;
+  serving_temp?: string;
+  serving_format?: string;
+  meal_timing?: string;
   /** The editorial dish/drink classification. */
   content_type?: "dish" | "drink";
   /**
@@ -252,6 +261,13 @@ export function listDishes(
   if (params.category) qs.set("category", params.category);
   if (params.period) qs.set("period", params.period);
   if (params.family) qs.set("family", params.family);
+  if (params.course) qs.set("course", params.course);
+  if (params.flavor) qs.set("flavor", params.flavor);
+  if (params.heat) qs.set("heat", params.heat);
+  if (params.texture) qs.set("texture", params.texture);
+  if (params.serving_temp) qs.set("serving_temp", params.serving_temp);
+  if (params.serving_format) qs.set("serving_format", params.serving_format);
+  if (params.meal_timing) qs.set("meal_timing", params.meal_timing);
   if (params.content_type) qs.set("content_type", params.content_type);
   if (params.sort) qs.set("sort", params.sort);
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
@@ -1747,7 +1763,8 @@ export type SearchMatch =
   | "description"
   | "place"
   | "family"
-  | "cuisine";
+  | "cuisine"
+  | "flavor";
 
 export interface SearchHit {
   slug: string;
