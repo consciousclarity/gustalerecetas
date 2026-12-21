@@ -1,0 +1,240 @@
+# ── bakso ──────────────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. It adds practice notes
+# and touches no other section. Every note carries ONE source and the exact
+# passage it comes from, quoted verbatim from the captures in
+# docs/research-pilot-phase5/bakso-captures/. Sources s02, s03 and s04 are
+# in Indonesian, so their locators are quoted in Indonesian; s01 is in
+# English and quoted in English.
+#
+# No source here is Wikipedia or a mirror of it. All four declared sources
+# are S3 or S5 (two Radio Republik Indonesia reports, detikFood, and
+# Indonesia.travel) and every declared source is cited by at least one note.
+#
+# Comparisons that render: regional_style (Bakso Solo's simpler bowl
+# against Bakso Malang's multi-component bowl), cooking_technique (ground
+# meat bound with tapioca starch, and beef in place of pork alongside
+# poultry and seafood), and modern_adaptation (classic bakso urat and
+# egg-filled bakso against newer variants such as bakso aci, bakso mercon
+# and novelty shapes).
+format_version: 1
+bundle_key: bakso.depth
+dish:
+  slug: bakso
+  name: Bakso
+sources:
+- key: s01-rri-malang-solo
+  id: 0f7304cf-f04a-5402-8867-c278c353d17f
+  source_type: web
+  title: 'Bakso Solo and Bakso Malang: What Makes Them Different?'
+  url: https://rri.co.id/en/culinary/2746346/bakso-solo-and-bakso-malang-what-makes-them-different
+  language: en
+  citation_text: 'Bakso Solo and Bakso Malang: What Makes Them Different? Radio Republik Indonesia (RRI), Jakarta.'
+  source_class: S3
+- key: s02-rri-sejarah-bakso
+  id: 6e25dd1d-bac7-5b14-884d-1daf80f6e4bd
+  source_type: web
+  title: Sejarah Bakso Masuk Indonesia, Jejak Kuliner Tionghoa di Tanah Jawa
+  url: https://rri.co.id/surabaya/kuliner/2752073/sejarah-bakso-masuk-indonesia-jejak-kuliner-tionghoa-di-tanah-jawa
+  language: id
+  citation_text: Sejarah Bakso Masuk Indonesia, Jejak Kuliner Tionghoa di Tanah Jawa. Radio Republik Indonesia (RRI Surabaya).
+  source_class: S3
+- key: s03-detikfood-bakso
+  id: 56578443-0007-5b13-870f-dd4e83a25e28
+  source_type: web
+  title: Berasal dari Dinasti Ming, Kini Bakso Jadi Hidangan Populer di Indonesia
+  url: https://food.detik.com/info-kuliner/d-4294606/berasal-dari-dinasti-ming-kini-bakso-jadi-hidangan-populer-di-indonesia
+  language: id
+  citation_text: Sonia Basoni. Berasal dari Dinasti Ming, Kini Bakso Jadi Hidangan Populer di Indonesia. detikFood, 9 November 2018.
+  source_class: S5
+- key: s04-indonesia-travel-bakso
+  id: 24d658cd-40ac-5a5f-ac81-faa8e8413e98
+  source_type: web
+  title: 12 Makanan Khas Indonesia, Kuliner Tradisional dan Asalnya
+  url: https://www.indonesia.travel/id/id/travel-ideas/gastronomy/hobi-wisata-kuliner-10-makanan-khas-indonesia-ini-wajib-kamu-coba
+  language: id
+  citation_text: 12 Makanan Khas Indonesia, Kuliner Tradisional dan Asalnya. Indonesia.travel (Ministry of Tourism).
+  source_class: S3
+practice_notes:
+- key: p-bakso-solo-simpler-presentation
+  kind: preparation
+  dimension: regional_style
+  sequence: 1
+  label: Bakso Solo
+  label_local: Bakso Solo
+  what_changes: One account describes Bakso Solo as a simpler presentation that places the meatballs and warm broth at the center, commonly served with noodles or rice vermicelli, scallions and fried shallots.
+  source: s01-rri-malang-solo
+  locator: Bakso Solo generally has a simpler presentation, with the bakso as the main component. The broth is commonly served with noodles or rice vermicelli, scallions, and fried shallots.
+- key: p-bakso-malang-wider-variety
+  kind: preparation
+  dimension: regional_style
+  sequence: 2
+  label: Bakso Malang
+  label_local: Bakso Malang
+  what_changes: One account contrasts Bakso Malang for its wider variety of fillings and accompaniments in a single bowl, including different kinds of bakso, tofu, siomay, pangsit and fried bakso.
+  source: s01-rri-malang-solo
+  locator: Meanwhile, Bakso Malang is known for its wider variety of fillings and accompaniments. A bowl may include different types of bakso, tofu, siomay, pangsit, and fried bakso.
+- key: p-malang-vegetable-bakso
+  kind: preparation
+  dimension: regional_style
+  sequence: 3
+  label: Malang custom vegetable bakso
+  label_local: Bakso sayur Malang
+  what_changes: One account notes that Malang has also developed variations including vegetable bakso, letting diners pick their preferred noodles, vegetables and types of bakso.
+  source: s01-rri-malang-solo
+  locator: The Malang City Government also notes the development of various bakso variations in the city, including vegetable bakso, which allows customers to choose their preferred noodles, vegetables, and types of bakso.
+- key: p-ground-meat-with-tapioca
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 1
+  label: Ground meat bound with tapioca starch
+  what_changes: One Indonesian tourism overview notes that bakso in Indonesia is generally made from ground meat and tapioca flour, then boiled and served in savoury broth.
+  source: s04-indonesia-travel-bakso
+  locator: Bakso di Indonesia umumnya dibuat dari daging giling dan tepung tapioka, kemudian direbus dan disajikan dengan kuah kaldu.
+- key: p-beef-and-other-proteins
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 2
+  label: Beef in place of pork, plus poultry and seafood
+  what_changes: One Indonesian food report contrasts Indonesian bakso with Chinese pork versions, noting that Indonesian bakso is usually made with beef, while chicken, fish, shrimp and water buffalo are also used.
+  source: s03-detikfood-bakso
+  locator: Berbeda dengan di China yang mengolah bakso menggunakan daging babi, di Indonesia bakso biasanya dibuat menggunakan daging sapi. Tapi banyak juga yang membuat bakso dari daging ayam, ikan, udang, hingga daging kerbau.
+- key: p-classic-urat-and-egg-variants
+  kind: preparation
+  dimension: modern_adaptation
+  sequence: 1
+  label: Classic tendon and egg-filled bakso
+  label_local: Bakso urat / bakso isi telur
+  what_changes: One account notes that earlier Indonesian bakso had a smaller set of variants, such as tendon meatballs (bakso urat) and egg-filled meatballs (bakso isi telur).
+  source: s03-detikfood-bakso
+  locator: Varian baksonya juga masih terbatas, seperti bakso urat, atau bakso isi telur.
+- key: p-trend-aci-and-mercon
+  kind: preparation
+  dimension: modern_adaptation
+  sequence: 2
+  label: Tapioca, chili-stuffed and novelty bakso
+  label_local: Bakso aci / bakso mercon
+  what_changes: One account notes that newer trends produced tapioca-starch balls (bakso aci), fiery bird's-eye chili-stuffed bakso mercon, and novelty shapes such as crocodile, jumbo and rambutan bakso.
+  source: s03-detikfood-bakso
+  locator: Seperti bakso aci yang terbuat dari tepung kanji, bakso mercon yang berisi cabe rawit pedas, atau bakso bentuk unik seperti bakso buaya, bakso jumbo, hingga bakso rambutan.
+- key: s-springy-savoury-bowl
+  kind: sensory
+  sequence: 1
+  label: Springy meatballs with herbs and sambal
+  sensory_text: One Indonesian culinary report describes bakso as springy and savoury (kenyal gurih), with many diners mixing in celery, scallions and crushed chili sambal to suit local tastes.
+  source: s03-detikfood-bakso
+  locator: Bakso yang kenyal gurih sangat populer di dunia juga di Indonesia. … Selain itu banyak orang Indonesia, yang mencampurkan rempah seperti seledri, bawang daun, hingga gerusan sambal agar bakso lebih enak dan cocok dengan lidah orang Indonesia.
+- key: t-seasoning-with-herbs-and-sambal
+  kind: at_the_table
+  sequence: 1
+  label: Adding celery, scallions and crushed sambal
+  instruction_text: One Indonesian account notes that many diners add celery, scallions and crushed chili sambal to the bowl to suit local tastes.
+  source: s03-detikfood-bakso
+  locator: Selain itu banyak orang Indonesia, yang mencampurkan rempah seperti seledri, bawang daun, hingga gerusan sambal agar bakso lebih enak dan cocok dengan lidah orang Indonesia.
+- key: t-malang-choosing-components
+  kind: at_the_table
+  sequence: 2
+  label: Building a custom bowl in Malang style
+  instruction_text: One broadcast comparison notes that Bakso Solo places the meatballs and broth at the center of the dish, while Bakso Malang gives diners more options to build their preferred combination in one serving.
+  source: s01-rri-malang-solo
+  locator: Bakso Solo tends to place the bakso and broth at the center of the dish, while Bakso Malang offers more options for customers to create their preferred combination in a single serving.
+- key: t-standard-accompaniments
+  kind: at_the_table
+  sequence: 3
+  label: Standard bowl accompaniments
+  instruction_text: One national culinary overview lists egg noodles, rice vermicelli, tofu, wonton skins, celery and fried shallots as typical accompaniments in a bowl of bakso.
+  source: s04-indonesia-travel-bakso
+  locator: Pelengkapnya dapat berupa mi, bihun, tahu, pangsit, seledri, dan bawang goreng.
+- key: q-what-does-the-name-mean
+  kind: question
+  sequence: 1
+  label: What does the word bakso mean?
+  question_text: Where does the name bakso come from?
+  answer_text: One Indonesian culinary account explains that the name comes from two words, bak meaning meat and so meaning soup or broth.
+  source: s03-detikfood-bakso
+  locator: Bakso sendiri terdiri dari dua kata, 'bak' yang artinya daging, dan 'so' artinya sup atau kuah.
+- key: q-who-is-meng-bo
+  kind: question
+  sequence: 2
+  label: What is the Meng Bo origin story?
+  question_text: How is the invention of bakso told in Chinese folklore?
+  answer_text: One account tells the late-Ming, seventeenth-century Fuzhou story of Meng Bo, who was inspired by mochi to form minced meat into soft boiled balls so his ailing mother could still eat meat.
+  source: s03-detikfood-bakso
+  locator: Awalnya bakso merupakan makanan dari China, tepatnya di wilayah Fuzhou, di Provinsi Fujian. Di era akhir Dinasti Ming sekitar abad 17. … Cikal bakal bakso pertama kali dibuat oleh Meng Bo. Pria ini sengaja membuat olahan daging yang lembut, agar sang ibu yang sedang sakit tetap bisa makan daging. Akhirnya ia terinspirasi dari kue mochi, kemudian ia mulai membuat bulatan daging cincang dan direbus.
+- key: q-how-did-chinese-migration-shape-it
+  kind: question
+  sequence: 3
+  label: Which Chinese communities shaped bakso in Java?
+  question_text: How did Chinese migration influence bakso in Java?
+  answer_text: One account citing Ary Budiyanto's research connects meatball traditions in Java to Chinese migration networks, especially Hakka and Teochew communities, whose cooking techniques interacted with Peranakan heritage, halal food practices and Javanese tastes.
+  source: s02-rri-sejarah-bakso
+  locator: Menurut penelitian tersebut, perkembangan makanan berbentuk bola daging berkaitan dengan jaringan migrasi masyarakat Tionghoa, khususnya komunitas Hakka dan Teochew, yang ikut membentuk kehidupan kuliner di Jawa. … Dalam penelitian Budiyanto, perkembangan tersebut dipandang sebagai bagian dari proses negosiasi antara warisan kuliner Peranakan, praktik makanan halal, dan selera masyarakat lokal.
+- key: q-what-is-bakwan-in-malang
+  kind: question
+  sequence: 4
+  label: Why is Malang bakso sometimes called bakwan?
+  question_text: What is the relation between bakwan and bakso in East Java?
+  answer_text: One Indonesian broadcast report notes that in East Java, the cross-cultural exchange between Chinese-Peranakan and Javanese cooking produced a distinct local form known as bakwan or bakso in Malang.
+  source: s02-rri-sejarah-bakso
+  locator: Di Jawa Timur, perkembangan kuliner bakso kemudian melahirkan berbagai bentuk yang khas. Salah satunya adalah bakwan atau bakso yang berkembang di Malang. Penelitian tersebut secara khusus membahas bagaimana kuliner masyarakat Tionghoa-Peranakan dan budaya Jawa saling berhubungan dalam perkembangan bakwan dan bakso di wilayah tersebut.
+- key: q-what-is-traditional-broth-made-from
+  kind: question
+  sequence: 5
+  label: What makes the classic broth?
+  question_text: How was Indonesian bakso classically served with broth and greens?
+  answer_text: One culinary report notes that early Indonesian bakso was served with bean sprouts, noodles, chopped mustard greens (sawi) and beef-bone broth.
+  source: s03-detikfood-bakso
+  locator: Awalnya bakso disajikan dengan tauge, mie, potongan sawi, dan siraman kuah kaldu dari tulang sapi.
+- key: ctx-solo-migrants-in-malang
+  kind: present_day
+  context_kind: local_tradition
+  sequence: 1
+  label: Bakso Solo migrating to Malang
+  difference: One report cites Malang City Government records showing Bakso Solo Kidul Pasar was founded in Malang in 1965 by Suparno, a native of Solo, illustrating how regional styles travel with migrating cooks.
+  country: Indonesia
+  region: Malang, East Java
+  source: s01-rri-malang-solo
+  locator: The culinary tradition has also traveled with communities who moved from one region to another. The Malang City Government, for example, records the existence of Bakso Solo Kidul Pasar, which was founded in 1965 by Suparno, a native of Solo, in Malang.
+- key: ctx-wonogiri-solo-malang-carts
+  kind: present_day
+  context_kind: local_tradition
+  sequence: 2
+  label: Wonogiri, Solo and Malang migrant vendors
+  difference: One account notes that many vendors from Wonogiri, Solo and Malang migrated to cities across Indonesia to sell bakso from pushcarts (gerobak) or simple stalls (warung), spreading bakso nationwide.
+  country: Indonesia
+  region: Wonogiri, Solo, and Malang, Java
+  source: s03-detikfood-bakso
+  locator: Di Indonesia ada beberapa wilayah yang terkenal dengan hidangan baksonya, salah satunya kota Wonogiri, Solo, dan Malang. Dari tiga kota ini, perkembangan bakso di seluruh penjuru Indonesia semakin pesat. Banyak orang dari tiga wilayah itu yang merantau ke berbagai kota di Indonesia, dan berjualan bakso pakai gerobak, atau membuka warung bakso sederhana.
+- key: ctx-street-carts-to-restaurants
+  kind: present_day
+  context_kind: documented_reception
+  sequence: 3
+  label: From street carts to restaurants
+  difference: One broadcast report observes that street vendors (pedagang kaki lima), neighborhood stalls (warung makan) and restaurants all serve bakso, each with its own character.
+  country: Indonesia
+  source: s02-rri-sejarah-bakso
+  locator: Pedagang kaki lima, warung makan, hingga restoran menyajikannya dengan karakter masing-masing.
+- key: ctx-modern-vendor-innovation
+  kind: present_day
+  context_kind: documented_reception
+  sequence: 4
+  label: Modern vendor variations outside any single regional tradition
+  difference: One national tourism overview notes that regional forms include Bakso Malang, Bakso Solo, fish bakso and bakso urat, while modern shapes and fillings grow out of vendor innovation rather than a single regional tradition.
+  country: Indonesia
+  source: s04-indonesia-travel-bakso
+  locator: Variasi regional meliputi bakso Malang, bakso Solo, bakso ikan, dan bakso urat. Bentuk serta isi modern berkembang mengikuti inovasi pelaku usaha, tetapi bukan bagian dari satu tradisi daerah tunggal.
+- key: study-solo-vs-malang-bowl
+  kind: study
+  study_kind: first_bite_chooser
+  sequence: 1
+  label: Choosing between a Solo bowl and a Malang bowl
+  sensory_text: One Indonesian broadcast comparison distinguishes the streamlined meatball-and-broth focus of Bakso Solo from the mix-and-match fillings of Bakso Malang.
+  study_payload:
+    prompt: Which regional style of Indonesian bakso fits what you want in the bowl?
+    options:
+    - label: Bakso Solo
+      summary: Simpler bowl with meatballs and warm broth at the center, paired with noodles or rice vermicelli, scallions and fried shallots.
+    - label: Bakso Malang
+      summary: Mix-and-match bowl combining different kinds of bakso with tofu, siomay, pangsit and fried bakso.
+  source: s01-rri-malang-solo
+  locator: Bakso Solo generally has a simpler presentation, with the bakso as the main component. The broth is commonly served with noodles or rice vermicelli, scallions, and fried shallots. … Meanwhile, Bakso Malang is known for its wider variety of fillings and accompaniments. A bowl may include different types of bakso, tofu, siomay, pangsit, and fried bakso.

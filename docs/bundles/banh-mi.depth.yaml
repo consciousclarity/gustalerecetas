@@ -1,0 +1,242 @@
+# ── banh-mi ────────────────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. It adds practice notes
+# and touches no other section. Every note carries ONE source and the exact
+# passage it comes from, quoted verbatim from the captures in
+# docs/research-pilot-phase5/banh-mi-captures/. All four sources are in
+# English, so every locator is quoted in English.
+#
+# No source here is Wikipedia or a mirror of it. All four declared sources
+# are S3 or S5 (Viet World Kitchen by Andrea Nguyen, KQED Bay Area Bites,
+# Ho Chi Minh City Tourism Promotion Center, and Migrationology) and every
+# declared source is cited by at least one note.
+#
+# Comparisons that render: regional_style (1940s Northern bread-and-pate
+# simplicity against Saigon's stuffed banh mi thit nguoi and Saigon's
+# sizzling pan banh mi op la breakfast), and cooking_technique (resizing
+# and reshaping the French baguette with rice flour, hollowing and toasting
+# the roll, and kneading daikon and carrot pickles with salt and sugar).
+format_version: 1
+bundle_key: banh-mi.depth
+dish:
+  slug: banh-mi
+  name: Bánh mì
+sources:
+- key: s01-vwk-banh-mi
+  id: 7c938f7c-0595-514b-9ed9-b28365ccf3da
+  source_type: web
+  title: Master Banh Mi Sandwich Recipe
+  url: https://www.vietworldkitchen.com/blog/2009/06/banh-mi-sandwich-recipe.html
+  language: en
+  citation_text: Andrea Nguyen. Master Banh Mi Sandwich Recipe. Viet World Kitchen, June 2009.
+  source_class: S5
+- key: s02-kqed-banh-mi
+  id: 931794b6-c2d4-5785-9fde-80ab1127674e
+  source_type: web
+  title: 'The Banh Mi Handbook: Recipes for Crazy-Delicious Sandwiches, by Andrea Nguyen'
+  url: https://www.kqed.org/bayareabites/84871/the-banh-mi-handbook-recipes-for-crazy-delicious-sandwiches-by-andrea-nguyen
+  language: en
+  citation_text: 'Stephanie Rosenbaum Klassen. The Banh Mi Handbook: Recipes for Crazy-Delicious Sandwiches, by Andrea Nguyen. KQED Bay Area Bites, 16 July 2014.'
+  source_class: S5
+- key: s03-visithcmc-banh-mi
+  id: cf38b9c4-5fef-55ff-b0d1-12086c7c46d3
+  source_type: web
+  title: 'From French Baguette to Vietnamese Banh mi: A journey of transformation'
+  url: https://visithcmc.vn/from-french-baguette-to-vietnamese-banh-mi-to-vietnamese-banh-mi-a-journey-of-transformation/
+  language: en
+  citation_text: 'From French Baguette to Vietnamese Banh mi: A journey of transformation. Ho Chi Minh City Tourism Promotion Center (Visit HCMC).'
+  source_class: S3
+- key: s04-migrationology-hoama
+  id: 60fbde50-5fd0-508c-a997-e18cd4dbad44
+  source_type: web
+  title: The Best Breakfast I Ate in Vietnam – Banh Mi Hoa Ma
+  url: https://migrationology.com/vietnamese-breakfast-saigon/
+  language: en
+  citation_text: Mark Wiens. The Best Breakfast I Ate in Vietnam – Banh Mi Hoa Ma. Migrationology.
+  source_class: S5
+practice_notes:
+- key: p-1940s-northern-simplicity
+  kind: preparation
+  dimension: regional_style
+  sequence: 1
+  label: 1940s Northern pate baguette
+  what_changes: One family account recalls that in 1940s Northern Vietnam, banh mi began simply as a baguette smeared with liver pate and nothing else.
+  source: s01-vwk-banh-mi
+  locator: It started out very simply, with baguette smeared with liver pate and that was it. That's how my mom knew it in the 1940s when she was growing up in Northern Vietnam.
+- key: p-saigon-dac-biet-stuffed
+  kind: preparation
+  dimension: regional_style
+  sequence: 2
+  label: Saigon stuffed cold-cut sandwich
+  label_local: Bánh mì thịt nguội / đặc biệt
+  what_changes: One account describes the Southern Saigon version popularized across Vietnam and abroad as a split, hollowed crisp baguette layered with mayonnaise or butter, housemade liver pate, thin slices of Vietnamese cold cuts, cucumber, cilantro, sliced chili, daikon and carrot pickle (do chua) and soy sauce.
+  source: s01-vwk-banh-mi
+  locator: What we know today as banh mi is a light, crispy small baguette that is split and hollowed before it is invariably filled with homemade mayonnaise or butter (which I don't like), sliced chili pepper, cilantro leaves, cucumber, a tangy-sweet daikon and carrot pickle (do chua), and a drizzle of soy sauce. … The classic version, banh mi thit nguoi-referred to as the "special" (dac biet) at Vietnamese delis, includes a smearing of housemade liver pâté and thin slices of various Vietnamese cold cuts. … This delicious, fanciful version was popularized by Southern Vietnamese, particularly those in Saigon, and is what we know abroad today and in most of Vietnam too.
+- key: p-saigon-op-la-skillet
+  kind: preparation
+  dimension: regional_style
+  sequence: 3
+  label: Saigon skillet breakfast
+  label_local: Bánh mì ốp la
+  what_changes: One on-the-ground Saigon account describes banh mi op la as a personal-sized Vietnamese baguette served with fried eggs in a small personal pan, topped with pan-fried Vietnamese meats, sausage and sauteed white and green onions.
+  source: s04-migrationology-hoama
+  locator: So all together, banh mi op la is the combination of a personal sized Vietnamese baguette served with eggs, often fried, and served in small personal sized pans. … Along with the eggs, which covered the base of the pan, there were some slices of Vietnamese meats and Vietnamese sausage, which appeared to have been pan fried separately, before being tossed in an artful way onto the top of the eggs. Buy my favorite part of their op la, was the addition of sautéed onions, both white onions and green onions.
+- key: p-loaf-resized-and-rice-flour
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 1
+  label: Resizing the baguette and blending rice flour
+  what_changes: One municipal tourism account notes that Vietnamese bakers shortened the 70 to 80 cm French baguette to roughly 30 to 35 cm, tapered both ends with a fuller middle, and blended rice flour into wheat flour during shortages to produce a crisp crust and a softer, airier crumb suited to holding fillings.
+  source: s03-visithcmc-banh-mi
+  locator: 'Resizing the loaf: The original baguette, once 70 – 80 cm long, was shortened to about 30–35 cm, making it more convenient to carry and enjoy on the go. + Reshaping the form: The loaf evolved into a compact oval shape, tapered at both ends and fuller in the middle, with a crisp crust and light interior. This smart design helps keep the fillings neatly in place. – Adjusting ingredients: Due to shortages of imported wheat flour, bakers began blending in rice flour. This not only reduced costs but also resulted in a softer, airier crumb – perfect for holding fillings.'
+- key: p-hollowing-and-crisping-the-roll
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 2
+  label: Hollowing and crisping the roll
+  what_changes: One master recipe instructs slitting the baguette lengthwise, hollowing out the interior into a trough in both halves, and crisping the bread in a 325°F toaster oven before cooling briefly and filling.
+  source: s01-vwk-banh-mi
+  locator: Slit the bread lengthwise, and then use your fingers or a bread knife to hollow out the insides, making a trough in both halves. Discard the insides or save it for another use, such as breadcrumbs. If necessary, crisp up the bread in a toaster oven preheated to 325ºF, and then let it cool for a minute before proceeding.
+- key: p-kneading-do-chua-pickles
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 3
+  label: Kneading daikon and carrot sticks before brining
+  label_local: Đồ chua
+  what_changes: One published cookbook recipe cuts daikon and carrot into chopstick-width sticks, massages them with salt and two teaspoons of sugar for three minutes until a stick bends tip to tip without breaking, rinses and drains them, and covers them in a sugar, vinegar and water brine.
+  source: s02-kqed-banh-mi
+  locator: Peel and cut the daikon into sticks about 3 inches (7.5 cm) long and 1⁄4 inch (6 mm) thick, the width of an average chopstick. Peel and cut the carrot to match the size of the daikon sticks but slightly skinnier. Put the vegetables in a bowl. Toss with the salt and 2 teaspoons of the sugar. Massage and knead the vegetables for 3 minutes, or until you can bend a piece of daikon and the tips touch with- out breaking.
+- key: s-flaky-crust-and-collapse
+  kind: sensory
+  sequence: 1
+  label: Flaky crisp crust and airy crumb
+  sensory_text: One eyewitness account describes Vietnamese personal baguettes as extremely light and fluffy inside yet crusty and crunchy outside, flaking as you break into them so the interior collapses gently around fillings without feeling heavy.
+  source: s04-migrationology-hoama
+  locator: Vietnamese baguettes are usually extremely light and fluffy, yet on the other hand, extremely crusty and crunchy on the outside. When you break into a personal baguette, the crust flakes and the insides kind of collapse. They are very light and not too filling, but go extremely well with eggs or as the holder for a Vietnamese banh mi sandwich.
+- key: t-eating-op-la-with-pate
+  kind: at_the_table
+  sequence: 1
+  label: Tearing bread to scoop skillet eggs and pate
+  instruction_text: At a Saigon banh mi op la stall, diners receive pickled vegetables to cut the richness of the eggs and meat, then tear off crusty Vietnamese baguette, wipe on pate and scoop up eggs and meat from the pan.
+  source: s04-migrationology-hoama
+  locator: We were also served a plate of pickled vegetables, a nice garnish to break the richness of the eggs and greasy meat. … For a few of my bites, I took a crusty piece of Vietnamese baguette, wiped on some pâté, then scooped on some eggs and pieces of meat – it was an absolutely mouthwatering experience.
+- key: t-keep-vegetables-separate-for-travel
+  kind: at_the_table
+  sequence: 2
+  label: Ordering vegetables on the side for takeaway
+  instruction_text: One family account notes that when buying multiple sandwiches to carry home, customers ask for the vegetables on the side so the crisp bread does not turn soggy before eating.
+  source: s01-vwk-banh-mi
+  locator: Our family, like other folks who can't resist a good bargain, bought a dozen sandwiches at a time-veggies on the side so that the bread wouldn't get soggy on the way home.
+- key: t-layering-and-halving
+  kind: at_the_table
+  sequence: 3
+  label: Spreading, seasoning and cutting crosswise
+  instruction_text: One assembly guide spreads mayonnaise generously inside the hollowed roll, drizzles in Maggi Seasoning or soy sauce, layers the fillings from the bottom half upward, closes the loaf and cuts it in half crosswise for easier eating.
+  source: s01-vwk-banh-mi
+  locator: Generously spreading the inside with mayonnaise. Drizzle in some Maggi Seasoning sauce or soy sauce. Start from the bottom portion of bread to layer in the remaining ingredients. … Close the sandwich, cut it in half crosswise for easy eating, and enjoy.
+- key: q-what-does-banh-mi-mean
+  kind: question
+  sequence: 1
+  label: What does the term banh mi actually mean?
+  question_text: How did the baguette get the name banh mi in Vietnam?
+  answer_text: One culinary feature explains that French colonials brought baguettes to Vietnam, where they were first called banh Tay (Western or French bread) and later banh mi (wheat bread).
+  source: s02-kqed-banh-mi
+  locator: The French colonials brought baguettes to Vietnam, where they were known first as banh Tay (Western or French bread), then as banh mi (wheat bread).
+- key: q-what-bread-works-outside-vietnam
+  kind: question
+  sequence: 2
+  label: What substitute bread works at home?
+  question_text: What kind of bread should you use if Vietnamese bakery rolls are unavailable?
+  answer_text: One cookbook author advises a light, crispy baguette rather than chewy rustic bread, noting that a Mexican bolillo roll or a regular baguette works well while sourdough and overly crusty loaves should be avoided.
+  source: s01-vwk-banh-mi
+  locator: Light crispy baguette (not the chewy rustic kind) is essential for encasing without overshadowing the other ingredients. … A Mexican bolillo roll works well too. So does regular baguette, though avoid sourdough and the overly crusty type.
+- key: q-when-did-hoa-ma-pioneer-fillings
+  kind: question
+  sequence: 3
+  label: When did Hoa Ma start filling the baguette?
+  question_text: What role did Hoa Ma bakery in Saigon play in the modern sandwich?
+  answer_text: One municipal tourism account credits Hoa Ma bakery in Saigon in 1958 with pioneering the combination of meat, Vietnamese pork sausage (cha lua) and pate inside the adapted baguette.
+  source: s03-visithcmc-banh-mi
+  locator: Starting with the pioneering combination of meat, Vietnamese pork sausage (chả lụa), and pate at Hoa Ma bakery in Saigon in 1958, the baguette – after more than half a century of adaptation – officially evolved into the iconic Vietnamese sandwich.
+- key: q-why-cut-do-chua-thick
+  kind: question
+  sequence: 4
+  label: Why cut do chua pickles to chopstick width?
+  question_text: How thick should daikon and carrot pickles be cut for banh mi?
+  answer_text: One published cookbook recipe notes that many shops rely mostly on carrot for do chua (literally tart stuff), and advises emphasizing firm daikon cut big enough to keep its crunch because limp pickles get lost in the sandwich.
+  source: s02-kqed-banh-mi
+  locator: Many banh mi shops opt to use only (or mostly) carrot for their do chua (literally “tart stuff”). In your kitchen, emphasize the slight radish funk for a sandwich with more character and cut the vegetables big enough to showcase their crunch; limp pickles get lost.
+- key: q-what-umami-seasoning-goes-inside
+  kind: question
+  sequence: 5
+  label: Which seasoning sauce is drizzled inside?
+  question_text: What savory seasoning sauce completes the classic fillings?
+  answer_text: One culinary guide lists an umami-rich seasoning such as Maggi Seasoning or soy sauce among the five core components of a classic banh mi alongside bread, mayonnaise or butter, filling and fresh or pickled vegetables.
+  source: s02-kqed-banh-mi
+  locator: 'The following "Master Banh Mi" recipe lays out the typical components and amounts of the classic sandwich: vegetables (cucumbers, cilantro, fresh chiles, pickled daikon and carrots); filling; bread; mayonnaise or butter; and an umami-rich seasoning, such as Maggi Seasoning or soy sauce.'
+- key: q-when-did-bread-reach-vietnam
+  kind: question
+  sequence: 6
+  label: When did French bread arrive across Vietnam?
+  question_text: How early is bread traced in Cochinchina, Tonkin and Central Vietnam?
+  answer_text: One Ho Chi Minh City tourism account citing researcher Tran Duc Anh Son and scholar Trinh Bach tentatively traces bread to the late 1850s in Cochinchina, spreading to Tonkin in the early 1870s and reaching Central Vietnam after the fall of Hue.
+  source: s03-visithcmc-banh-mi
+  locator: According to researcher Trần Đức Anh Sơn, writing in Da Nang Socio-Economic Development Journal, and referencing scholar Trịnh Bách, the presence of bread can be tentatively traced to the late 1850s in Cochinchina, spreading to Tonkin in the early 1870s, and later reaching Central Vietnam after the fall of Hue.
+- key: ctx-1975-diaspora-spread
+  kind: present_day
+  context_kind: adoption
+  sequence: 1
+  label: Post-1975 diaspora delis
+  difference: One published account notes that after the 1975 reunification and refugee exodus to North America, France and Australia, former Saigon residents opened banh mi shops, bakeries and delis to recreate Saigon-style sandwiches abroad.
+  country: United States
+  region: North America, France, and Australia
+  source: s02-kqed-banh-mi
+  locator: Reunification of North and South Vietnam via the communist takeover in 1975 resulted in a mass exodus of refugees, many of whom settled in North America, France, and Australia. Those who came from Saigon brought fond memories of Saigon-style sandwiches and yearned to savor them once more, and banh mi shops, bakeries, and delis sprung up in response.
+- key: ctx-little-saigon-sandwich-war
+  kind: present_day
+  context_kind: local_tradition
+  sequence: 2
+  label: 1980s Little Saigon deli price wars
+  difference: One Vietnamese-American memoir recalls an early-1980s craze in Little Saigon, California, where rival delis hung banners advertising $1 or $1.25 sandwiches and buy-two-get-one-free offers.
+  country: United States
+  region: Little Saigon, California
+  source: s01-vwk-banh-mi
+  locator: In the early 1980s, these sandwiches occupied the food craze spotlight in the Vietnamese-American community. A sandwich war of sorts ensued in Little Saigon, California, where entrepreneurial deli owners posted banners advertising low prices ($1 or $1.25) and special offers like "Buy 2 Get 1 Free".
+- key: ctx-bay-area-delis-and-cafes
+  kind: present_day
+  context_kind: documented_reception
+  sequence: 3
+  label: Bay Area neighborhood delis and cafes
+  difference: One Bay Area public-media feature observes that once confined to Vietnamese immigrant neighborhoods, banh mi became a broader staple sold both at Vietnamese-owned delis like Saigon Sandwiches in the Tenderloin and at contemporary cafes like Bun Mee in Pacific Heights and the Castro.
+  country: United States
+  region: San Francisco Bay Area
+  source: s02-kqed-banh-mi
+  locator: Once found only in Vietnamese immigrant neighborhoods, the banh mi--which adapted French colonial ingredients to Southeast Asian tastes--has rapidly become a Bay Area staple. Vietnamese-owned delis like Saigon Sandwiches in the Tenderloin sell them; so do chic cafes like Bun Mee in Pacific Heights and the Castro.
+- key: ctx-hoa-ma-alley-breakfast
+  kind: present_day
+  context_kind: local_tradition
+  sequence: 4
+  label: Morning alley tables at Banh Mi Hoa Ma
+  difference: One Saigon account describes Banh Mi Hoa Ma on Cao Thang in District 3 setting small red plastic tables and stools in a line along a quieter perpendicular side alley where diners eat breakfast along the wall.
+  country: Vietnam
+  region: District 3, Ho Chi Minh City
+  source: s04-migrationology-hoama
+  locator: Although the kitchen, and front part of the restaurant was located along the busy Cao Thang road in District 3 (I think, but really close to District 1), the tables and chairs were set up along a smaller perpendicular side street, where the atmosphere was a little calmer and more relaxing, yet always still exciting. Small red plastic tables, and little stools were set up in a line along the side of the road, and customers sat on the side of the wall, scarfing down breakfast with smiles on their faces.
+- key: study-assembling-a-banh-mi
+  kind: study
+  study_kind: ordering_guide
+  sequence: 1
+  label: Assembling a crisp banh mi
+  sensory_text: One master recipe walks through hollowing and crisping the roll, spreading mayonnaise and umami seasoning, layering fillings from the bottom up and halving crosswise.
+  study_payload:
+    steps:
+    - label: Slit and hollow the roll
+      text: Slit a light crispy petit baguette lengthwise and hollow out a trough in both halves with your fingers or a bread knife.
+    - label: Crisp and cool briefly
+      text: If the crust needs reviving, warm the bread in a 325°F toaster oven and let it cool for a minute before filling.
+    - label: Spread and season
+      text: Spread mayonnaise generously inside the roll and drizzle in Maggi Seasoning sauce or soy sauce.
+    - label: Layer and cut crosswise
+      text: Layer the protein, cucumber strips, cilantro, chili and daikon-carrot pickle from the bottom half upward, close the loaf and cut it in half crosswise.
+  source: s01-vwk-banh-mi
+  locator: Slit the bread lengthwise, and then use your fingers or a bread knife to hollow out the insides, making a trough in both halves. … If necessary, crisp up the bread in a toaster oven preheated to 325ºF, and then let it cool for a minute before proceeding. Generously spreading the inside with mayonnaise. Drizzle in some Maggi Seasoning sauce or soy sauce. Start from the bottom portion of bread to layer in the remaining ingredients. … Close the sandwich, cut it in half crosswise for easy eating, and enjoy.

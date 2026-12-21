@@ -1,0 +1,223 @@
+# ── boeuf-bourguignon ──────────────────────────────────────────────────
+#
+# A Phase D practice-note bundle, and nothing else. It adds practice notes
+# and touches no other section. Every note carries ONE source and the exact
+# passage it comes from, quoted verbatim from the captures in
+# docs/research-pilot-phase5/boeuf-bourguignon-captures/. Source s04 is in
+# French, so its locators are quoted in French; s01, s02 and s03 are in
+# English and quoted in English.
+#
+# No source here is Wikipedia or a mirror of it. All four declared sources
+# are S3 or S5 (Le Cordon Bleu, Gambero Rosso International, Tasting
+# History, and Centre International d'Antibes) and every declared source is
+# cited by at least one note.
+#
+# Comparisons that render: cooking_technique (1885 red-wine sauce for
+# leftover stewed beef against Auguste Escoffier's 1903 whole piece of beef
+# and Julia Child's 1961 dried, seared cubed beef; plus Le Cordon Bleu's
+# 24-hour marinade and oven-cooked flour against a single-pot 3-hour
+# stovetop braise).
+format_version: 1
+bundle_key: boeuf-bourguignon.depth
+dish:
+  slug: boeuf-bourguignon
+  name: Boeuf bourguignon
+sources:
+- key: s01-cordonbleu-bourguignon
+  id: 10593b27-19fc-5b41-8b6c-327bb9946c87
+  source_type: web
+  title: Boeuf Bourguignon Recipe
+  url: https://www.cordonbleu.edu/news/boeuf-bourguignon/en
+  language: en
+  citation_text: Le Cordon Bleu Master Chefs. Boeuf Bourguignon Recipe. Le Cordon Bleu.
+  source_class: S3
+- key: s02-gambero-rosso-bourguignon
+  id: 569e7eb5-cded-5e15-9608-6d19f8bc7044
+  source_type: web
+  title: 'Boeuf bourguignon: history, origins and interesting facts about this iconic French dish'
+  url: https://www.gamberorossointernational.com/news/food-news/boeuf-bourguignon-history-origins-and-interesting-facts-about-this-iconic-french-dish/
+  language: en
+  citation_text: 'Michela Becchi. Boeuf bourguignon: history, origins and interesting facts about this iconic French dish. Gambero Rosso International, 13 January 2022.'
+  source_class: S5
+- key: s03-tasting-history-bourguignon
+  id: f30e038c-5e7f-5909-bcda-e8e2b76b0d67
+  source_type: web
+  title: Beef Bourguignon
+  url: https://www.tastinghistory.com/recipes/beefbourguignon
+  language: en
+  citation_text: Max Miller. Beef Bourguignon (quoting Marcel Butler, La Bonne Cuisine Pour Tous, 1885). Tasting History.
+  source_class: S5
+- key: s04-cia-france-bourguignon
+  id: fdbc36fc-cf0f-503c-b796-8da35d599a8c
+  source_type: web
+  title: 'Le bœuf bourguignon : tradition, savoir-faire... et plaisir à la française'
+  url: https://www.cia-france.fr/blog/culture/recette-boeuf-bourguignon-traditionnel
+  language: fr
+  citation_text: 'Le bœuf bourguignon : tradition, savoir-faire... et plaisir à la française. Centre International d''Antibes.'
+  source_class: S5
+practice_notes:
+- key: p-1885-sauce-for-leftover-beef
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 1
+  label: 1885 red-wine sauce for sliced stewed beef
+  what_changes: One historical culinary account quotes Marcel Butler's 1885 La Bonne Cuisine Pour Tous, where early beef bourguignon was a red-wine, broth, pork-belly and small white onion sauce cooked for 20 minutes and finished by heating sliced pre-stewed beef in it.
+  source: s03-tasting-history-bourguignon
+  locator: Originally a peasant dish, early beef bourguignon was a sauce for leftover stewed beef. … Brown a piece of pork belly, diced, in butter; add a little flour, salt, and pepper, and add a mixture of half broth and half red wine; add a few small white onions, well peeled; let cook for 20 minutes, then add to this sauce your stewed beef, cut into slices. When the meat is well heated through, serve with the sauce.” — La Bonne Cuisine Pour Tous ou l’Art de Bien Vivre a Bon Marché by Marcel Butler, 1885
+- key: p-escoffier-whole-piece
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 2
+  label: Escoffier's 1903 whole-piece hotel braise
+  what_changes: One culinary history notes that Auguste Escoffier's 1903 version, served in luxury hotels in Paris and London such as the Ritz, the Savoy and the Carlton, cooked a single whole piece of beef rather than cut chunks.
+  source: s02-gambero-rosso-bourguignon
+  locator: Although this recipe has medieval origins, the first written traces appeared only in 1903 thanks to chef Auguste Escoffier, who brought boeuf bourguignon to the dining tables of high society city folk in Paris and London. It was in luxury hotels such as the Ritz, the Savoy or the Carlton Hotel that the beef stew began to become popular, but cooked in Escoffier's way, using a whole piece of beef instead of many chunks.
+- key: p-julia-child-cubed-and-dried
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 3
+  label: Julia Child's 1961 cubed, dried and seared stew
+  what_changes: One culinary history attributes the widespread modern shift to diced beef cubes, added lardons and drying the meat thoroughly before pan-searing to Julia Child's 1961 Mastering the Art of French Cooking.
+  source: s02-gambero-rosso-bourguignon
+  locator: This evolution was launched by American cook Julia Child with her famous 1961 cookbook ‘Mastering the Art of French Cooking’, incorporating lardons, as well as instructions to dry off the beef before searing it in the pan.
+- key: p-cordon-bleu-24h-marinade
+  kind: preparation
+  dimension: cooking_technique
+  sequence: 4
+  label: Le Cordon Bleu 24-hour marinade and separate garnishes
+  what_changes: One culinary-school method marinates 5 cm beef-shoulder cubes with sliced vegetables, garlic, bouquet garni, peppercorns and red wine for 24 hours, browns and dusts with flour cooked briefly in the oven, braises with skimmed marinade, brown veal stock and blanched bacon rind, and cooks the lardons, mushrooms and caramelized pearl onions separately.
+  source: s01-cordonbleu-bourguignon
+  locator: The day before you want to serve your Beouf Bourguignon, place the meat in a bowl with the sliced vegetables. Add the crushed garlic cloves, bouquet garni, peppercorns and red wine and marinate in the refridgerator for 24 hours. … Add the tomato paste, the browned meat and the flour. Mix well and place the pan in the oven for a few minutes to cook out the flour. Bring the marinade liquid to the boil and skim the top. Strain the liquid over the meat and mix well. Add the brown veal stock, the bouquet garni, blanched bacon rind and season.
+- key: p-traditional-cuts-paleron-macreuse-gite
+  kind: preparation
+  dimension: regional_style
+  sequence: 1
+  label: Collagen-rich French cuts (paleron, macreuse, gite)
+  label_local: Paleron, macreuse, gîte
+  what_changes: One French account specifies paleron, macreuse or gite—collagen-rich cuts that turn tender over at least three hours of slow cooking.
+  source: s04-cia-france-bourguignon
+  locator: On utilise du paleron, du macreuse ou du gite, des morceaux riches en collagène qui deviennent tendres à la cuisson. … Une cuisson lente (au moins 3 heures) permet de développer toutes les saveurs.
+- key: p-bourdain-shoulder-and-lamb-variant
+  kind: preparation
+  dimension: regional_style
+  sequence: 2
+  label: Boneless shoulder or neck, and lamb variants
+  what_changes: One culinary overview notes that Anthony Bourdain recommended boneless beef shoulder or neck, and mentions that variants such as lamb bourguignon also exist alongside beef.
+  source: s02-gambero-rosso-bourguignon
+  locator: Many chefs have reinterpreted the dish over time, including Anthony Bourdain, who recommended using boneless beef shoulder or neck. … (there are also variations, such as lamb bourguignon, however beef remains the best choice).
+- key: s-melting-fragrant-next-day
+  kind: sensory
+  sequence: 1
+  label: Tender, succulent and deeper the next day
+  sensory_text: One culinary feature notes that roughly three hours of slow oven cooking yields tender, succulent and tasty beef, adding that the stew tastes even better the next day.
+  source: s02-gambero-rosso-bourguignon
+  locator: "It is cooked slowly in the oven, usually for about three hours, but the result will be worth the wait: a tender, succulent and tasty meat (there are also variations, such as lamb bourguignon, however beef remains the best choice). And here more than ever… 'it tastes even better the next day'."
+- key: t-croutons-and-parsley-finish
+  kind: at_the_table
+  sequence: 1
+  label: Garnishing with flat-leaf parsley and fried croutons
+  instruction_text: One culinary-school recipe cuts sandwich bread into golden fried heart-shaped croutons in oil and butter, decorates the stew with flat-leaf parsley, and serves the croutons on the side.
+  source: s01-cordonbleu-bourguignon
+  locator: Cut the sandwich bread slices in two diagonally then cut into heart shapes. Cook in oil and butter (or clarified butter) until lightly golden. Decorate with flat-leaf parsley and serve in your favourite serving dish with the croûtons on the side.
+- key: t-potatoes-pasta-bread-and-matching-wine
+  kind: at_the_table
+  sequence: 2
+  label: Serving with steamed potatoes, pasta, country bread and the cooking wine
+  instruction_text: One French guide pairs the stew with steamed potatoes, pasta or homemade mashed potatoes to soak up the wine sauce, crusty country bread (pain de campagne) for mopping the plate, and a glass of the same red wine used in cooking.
+  source: s04-cia-france-bourguignon
+  locator: Rien de tel que des pommes de terre vapeur, des pâtes ou une purée maison pour accompagner ce plat. Ces garnitures simples absorbent les arômes du vin et des légumes. Un pain de campagne est parfait pour saucer. Un verre du même vin rouge utilisé pour la cuisson rendra l’expérience encore meilleure.
+- key: q-what-does-a-la-bourguignonne-mean
+  kind: question
+  sequence: 1
+  label: What defines a garnish a la bourguignonne?
+  question_text: What does the phrase a la bourguignonne signify on a menu?
+  answer_text: One French culinary institute explains that dishes prepared a la bourguignonne generally pair a red-wine sauce with a garnish of small onions, mushrooms and bacon lardons.
+  source: s01-cordonbleu-bourguignon
+  locator: Dishes ‘à la Bourguignonne’ generally include a sauce made of red wine and a garnish of small onions, mushrooms and bacon lardons.
+- key: q-which-red-wine-to-use
+  kind: question
+  sequence: 2
+  label: Which red wine should go into the pot?
+  question_text: Does boeuf bourguignon require Burgundy Pinot Noir, or can other reds work?
+  answer_text: One French guide notes that while a Burgundy Pinot Noir is ideal, a Cotes-du-Rhone or Beaujolais can also work as long as the wine is tannic enough to hold up to long cooking and perfume the sauce.
+  source: s04-cia-france-bourguignon
+  locator: Idéalement, choisissez un vin de Bourgogne comme un Pinot Noir, mais un Côtes-du-Rhône ou un Beaujolais peuvent aussi faire l’affaire. Le vin doit être assez tannique pour supporter la cuisson et parfumer la sauce.
+- key: q-why-was-it-born-in-burgundy
+  kind: question
+  sequence: 3
+  label: Why did Burgundy produce this dish?
+  question_text: What regional products gave rise to boeuf bourguignon?
+  answer_text: One culinary history notes that Burgundy was famed both for its wines and for Charolais cattle, and that rural families used slow cooking in wine to feed large numbers safely with thicker, cheaper cuts of beef.
+  source: s02-gambero-rosso-bourguignon
+  locator: As the name suggests, it all began in Burgundy, a well-known region for its fine wines but also for its Charolais cattle, renowned for their tender and tasty meat. … At the time, slow cooking was quite common in rural areas because it allowed large quantities to be cooked together to feed more people, as well as being one of the safest ways to cook the less valuable and thicker cuts of meat, which otherwise would have been wasted.
+- key: q-how-are-the-pearl-onions-glazed
+  kind: question
+  sequence: 4
+  label: How are the small onions glazed brown?
+  question_text: How does a classical kitchen caramelize pearl onions for the garnish?
+  answer_text: One culinary-school recipe covers the small onions in a saucepan with water, butter, a pinch of sugar and salt, boils over high heat to evaporate the water quickly until butter and sugar caramelize, and swirls the pan so the onions colour evenly.
+  source: s01-cordonbleu-bourguignon
+  locator: Place the onions in a saucepan; add butter, pinch of sugar, salt and enough water to cover the onions. Cook over high heat to increase the speed of evaporation, allowing the sugar and butter to caramelise. Once a caramel forms, swirl the onions by shaking the pan so they evenly colour.
+- key: q-what-is-in-the-bouquet-garni
+  kind: question
+  sequence: 5
+  label: Which herbs make up the bouquet garni?
+  question_text: What herbs are typically bundled into the bouquet garni for boeuf bourguignon?
+  answer_text: One culinary history describes the bouquet garni as a bundle of herbs that usually includes thyme, parsley and bay leaves.
+  source: s02-gambero-rosso-bourguignon
+  locator: a bouquet garni, a bundle of herbs that usually includes thyme, parsley and bay leaves.
+- key: q-how-does-the-1885-version-taste
+  kind: question
+  sequence: 6
+  label: How does the 1885 sauce version differ in flavour?
+  question_text: How does Marcel Butler's 1885 sauce version compare to the modern stew?
+  answer_text: One historical cook who prepared the 1885 sauce version describes it as a little more wine-forward and a little less sweet than the modern stew, with fall-apart tender meat and standout onions.
+  source: s03-tasting-history-bourguignon
+  locator: This recipe from 1885 is for the sauce version, and it is just as delicious as the modern stew. It’s a little more wine-forward and a little less sweet, the meat is fall-apart tender, and the onions are my favorite part.
+- key: ctx-burgundy-sunday-peasant-meal
+  kind: present_day
+  context_kind: local_tradition
+  sequence: 1
+  label: From Burgundian Sunday pot to national bistro staple
+  difference: One French cultural account notes that what began as a simple, nourishing Burgundian peasant meal simmered for hours—often on Sundays—became a national specialty served in grand houses, bistros and gastronomic kitchens alike.
+  country: France
+  region: Burgundy
+  source: s04-cia-france-bourguignon
+  locator: Il s’agissait d’un repas simple, nourrissant, préparé à feu doux pendant des heures, souvent le dimanche. Avec le temps, ce ragoût est devenu une spécialité nationale. Il est apprécié dans les grandes maisons et dans les bistrots, ainsi que dans les cuisines gastronomiques.
+- key: ctx-paris-london-luxury-hotels
+  kind: present_day
+  context_kind: documented_reception
+  sequence: 2
+  label: Early 20th-century luxury hotel dining rooms
+  difference: One culinary history notes that after Escoffier's 1903 publication, boeuf bourguignon moved onto high-society hotel tables in Paris and London, including the Ritz, the Savoy and the Carlton Hotel.
+  country: France
+  region: Paris and London
+  source: s02-gambero-rosso-bourguignon
+  locator: It was in luxury hotels such as the Ritz, the Savoy or the Carlton Hotel that the beef stew began to become popular, but cooked in Escoffier's way, using a whole piece of beef instead of many chunks.
+- key: ctx-julie-and-julia-pop-culture
+  kind: present_day
+  context_kind: documented_reception
+  sequence: 3
+  label: American revival through Julia Child and cinema
+  difference: One international food magazine observes that many modern readers outside France came to know boeuf bourguignon through Julia Child's television career and cookbooks and the 2009 film Julie & Julia, where Julie Powell tackles the stew for her blog.
+  country: United States
+  source: s02-gambero-rosso-bourguignon
+  locator: Everyone knows it today thanks to the brilliant 2009 comedy Julie&Julia, however boeuf bourguignon has more ancient origins. … Following in the footsteps of the cook who taught Americans how to cook, one of the most complicated recipes that writer manqué Julie Powell tries to recreate for her blog is boeuf bourguignon
+- key: study-classical-cordon-bleu-sequence
+  kind: study
+  study_kind: ordering_guide
+  sequence: 1
+  label: The classical 24-hour sequence
+  sensory_text: One French culinary-school method separates the 24-hour marinade, dry-searing, oven-cooking the flour, straining and reducing the sauce, and cooking the three garnishes apart.
+  study_payload:
+    steps:
+    - label: Marinate for 24 hours
+      text: Refrigerate cubed beef shoulder with sliced vegetables, crushed garlic, bouquet garni, peppercorns and red wine for 24 hours.
+    - label: Drain, pat dry and brown
+      text: Separate meat, vegetables and wine, pat the beef dry, brown it in oil, remove it and drain excess fat before browning the vegetables.
+    - label: Cook out the flour and braise
+      text: Return the meat with tomato paste and flour, bake briefly to cook out the flour, add boiled skimmed marinade, brown veal stock, bouquet garni and blanched bacon rind, and braise covered in the oven.
+    - label: Strain, reduce and add separate garnishes
+      text: Keep the cooked beef warm while straining and reducing the sauce, then finish with separately crisped lardons, sauteed mushrooms, caramelized small onions, flat-leaf parsley and golden croutons.
+  source: s01-cordonbleu-bourguignon
+  locator: The day before you want to serve your Beouf Bourguignon, place the meat in a bowl with the sliced vegetables. Add the crushed garlic cloves, bouquet garni, peppercorns and red wine and marinate in the refridgerator for 24 hours. Drain and separate the vegetables, the marinade, and the meat (set aside the bouquet garni). Pat the meat dry, then heat a little oil in a large oven proof pan or casserole dish, add the meat and fry until brown. … Add the tomato paste, the browned meat and the flour. Mix well and place the pan in the oven for a few minutes to cook out the flour. Bring the marinade liquid to the boil and skim the top. Strain the liquid over the meat and mix well. Add the brown veal stock, the bouquet garni, blanched bacon rind and season. Return to the boil then cover the pan with a lid and cook in the oven for approximately 1¼ hours. … Strain the sauce and reduce to the desired consistency. … Cut the bacon into lardons, add to the pan and cook until lightly brown and crispy. … Sauté the mushrooms, then season. … Once a caramel forms, swirl the onions by shaking the pan so they evenly colour. … Decorate with flat-leaf parsley and serve in your favourite serving dish with the croûtons on the side.
