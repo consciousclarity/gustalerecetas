@@ -21,6 +21,7 @@ const web = join(repo, "apps", "web", "src");
 export function designFiles() {
   const dish = join(web, "components", "dish");
   return [
+    join(web, "styles", "primitives.css"),
     join(web, "styles", "dish-page.css"),
     ...readdirSync(dish)
       .filter((f) => f.endsWith(".astro"))
@@ -329,6 +330,7 @@ export function dishTsxFiles() {
  */
 function styleFiles() {
   return [
+    join(web, "styles", "primitives.css"),
     join(web, "styles", "dish-page.css"),
     join(web, "styles", "global.css"),
     // WP-V4 Step 1: the home page's and the masthead's stylesheets

@@ -50,9 +50,16 @@ export interface DishesLiveFilterData {
     shortDescription: string | null;
     familySlug: string | null;
     familyName: string | null;
+    courseSlug?: string | null;
+    courseName?: string | null;
     originName: string | null;
     /** The dish's own names -- the endonym, the exonym, the romanization. */
     names: string[];
+    /** Dish Data Spectrum (0076) sensory & serving tags. */
+    flavorTags?: string[];
+    heatLevel?: string | null;
+    servingTemp?: string | null;
+    mealTimings?: string[];
   }>;
   /** The families in the catalogue, for the filter's vocabulary. */
   families: Array<{ value: string; label: string }>;
@@ -70,6 +77,10 @@ export interface DishesLiveState {
   family: string;
   course: string;
   place: string;
+  flavor: string;
+  heat: string;
+  temp: string;
+  timing: string;
   sort: "name_asc" | "updated_desc";
 }
 
@@ -107,7 +118,9 @@ export function haystack(dish: DishesLiveFilterData["dishes"][number]): string {
     dish.shortDescription,
     dish.familyName,
     dish.familySlug,
+    dish.courseName,
     dish.originName,
+    ...(dish.flavorTags ?? []),
     ...dish.names,
   ]
     .filter(Boolean)
@@ -117,10 +130,6 @@ export function haystack(dish: DishesLiveFilterData["dishes"][number]): string {
 
 /**
  * THE FILTER -- the same rule the server's `filterDishes` uses.
- *
- * The course is a filter that currently matches nothing, because no
- * published dish carries one. The island says so in the empty state
- * rather than pretending the filter worked.
  */
 export function applyLiveFilter(
   dishes: DishesLiveFilterData["dishes"],
@@ -130,10 +139,13 @@ export function applyLiveFilter(
   return dishes.filter((dish) => {
     if (state.family && dish.familySlug !== state.family) return false;
     if (state.place && (dish.originName ?? "") !== state.place) return false;
-    if (state.course) {
-      // A course is carried by the dish's CATEGORIES. The list
-      // payload does not carry them, so the island cannot match one
-      // -- and says so instead of pretending.
+    if (state.course && (dish.courseSlug ?? "") !== state.course) return false;
+    if (state.flavor && !(dish.flavorTags ?? []).includes(state.flavor)) {
+      return false;
+    }
+    if (state.heat && (dish.heatLevel ?? "") !== state.heat) return false;
+    if (state.temp && (dish.servingTemp ?? "") !== state.temp) return false;
+    if (state.timing && !(dish.mealTimings ?? []).includes(state.timing)) {
       return false;
     }
     if (q && !haystack(dish).includes(q)) return false;

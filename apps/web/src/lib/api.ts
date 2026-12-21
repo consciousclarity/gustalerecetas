@@ -223,6 +223,15 @@ export interface ListDishesParams {
    * for every value the site offered.
    */
   family?: string;
+  /** A `dish_courses` slug — the canonical GUS-014 course dimension. */
+  course?: string;
+  /** Dish Data Spectrum (0076) sensory & serving discovery filters. */
+  flavor?: string;
+  heat?: string;
+  texture?: string;
+  serving_temp?: string;
+  serving_format?: string;
+  meal_timing?: string;
   /** The editorial dish/drink classification. */
   content_type?: "dish" | "drink";
   /**
@@ -252,6 +261,13 @@ export function listDishes(
   if (params.category) qs.set("category", params.category);
   if (params.period) qs.set("period", params.period);
   if (params.family) qs.set("family", params.family);
+  if (params.course) qs.set("course", params.course);
+  if (params.flavor) qs.set("flavor", params.flavor);
+  if (params.heat) qs.set("heat", params.heat);
+  if (params.texture) qs.set("texture", params.texture);
+  if (params.serving_temp) qs.set("serving_temp", params.serving_temp);
+  if (params.serving_format) qs.set("serving_format", params.serving_format);
+  if (params.meal_timing) qs.set("meal_timing", params.meal_timing);
   if (params.content_type) qs.set("content_type", params.content_type);
   if (params.sort) qs.set("sort", params.sort);
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
@@ -359,14 +375,7 @@ export interface DishJourneyBeatSource {
  * "how exactly does the source place this in time".
  */
 export type DishJourneyDatePrecision =
-  | "exact"
-  | "circa"
-  | "range"
-  | "century"
-  | "decade"
-  | "bce"
-  | "ce"
-  | "unknown";
+  "exact" | "circa" | "range" | "century" | "decade" | "bce" | "ce" | "unknown";
 
 /** The kind of record a chapter rests on. */
 export type DishJourneyEvidenceKind =
@@ -1743,11 +1752,7 @@ export function getSource(id: string): Promise<SourceDetailResponse> {
  * answer; a bare link is not.
  */
 export type SearchMatch =
-  | "name"
-  | "description"
-  | "place"
-  | "family"
-  | "cuisine";
+  "name" | "description" | "place" | "family" | "cuisine" | "flavor";
 
 export interface SearchHit {
   slug: string;
@@ -1759,11 +1764,7 @@ export interface SearchHit {
 }
 
 export type SearchGroupType =
-  | "dish"
-  | "family"
-  | "lineage"
-  | "ingredient"
-  | "place";
+  "dish" | "family" | "lineage" | "ingredient" | "place";
 
 export interface SearchGroup {
   type: SearchGroupType;

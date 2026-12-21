@@ -51,11 +51,7 @@ import { ApiError } from "./api";
  * recipes, not one recipe with two names), so a hub can hold several.
  */
 export type RecipeContentType =
-  | "recipe"
-  | "variation"
-  | "technique"
-  | "base"
-  | "template";
+  "recipe" | "variation" | "technique" | "base" | "template";
 
 /** The confidence level the DATABASE computed. Never set by the API. */
 export type RecipeConfidenceLevel = "high" | "medium" | "low";

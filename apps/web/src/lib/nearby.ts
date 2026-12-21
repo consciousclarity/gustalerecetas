@@ -52,8 +52,7 @@ export interface NearbyResponse {
 
 /** Where the reader asked from: a shared position, or a typed place. */
 export type NearbyOrigin =
-  | { kind: "point"; exact: LatLng }
-  | { kind: "place"; text: string };
+  { kind: "point"; exact: LatLng } | { kind: "place"; text: string };
 
 export function roundCoord(value: number): number {
   const factor = 10 ** COORD_PRECISION;

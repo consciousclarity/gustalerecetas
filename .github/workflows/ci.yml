@@ -3253,6 +3253,21 @@ jobs:
           fi
           grep -E 'DISH_DIVERGENCE_0077_PROOFS' /tmp/m0077.log | tail -1 || true
 
+      # 0078: Culinary polysemy & geographic divergence — Phase 3 Vanguard rollout.
+      # Writes no ledger entry (docs/RULES.md Rule 1a).
+      - name: Apply dish divergence Vanguard rollout (0078)
+        run: |
+          set -o pipefail
+          PGPASSWORD=gustale psql -h 127.0.0.1 -U postgres -d gustale_ci -v ON_ERROR_STOP=1 \
+            -f db/migrations/0078_dish_divergence_vanguard_rollout.sql 2>&1 | tee /tmp/m0078.log
+          bash scripts/check-ci-markers.sh "the dish divergence Vanguard rollout" "DISH_DIVERGENCE_0078_PROOFS" /tmp/m0078.log
+          if ! grep -qE 'DISH_DIVERGENCE_0078_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/m0078.log; then
+            echo "::error::the 0078 dish divergence Vanguard rollout proofs did not pass."
+            grep -E 'DISH_DIVERGENCE_0078_PROOFS' /tmp/m0078.log || true
+            exit 1
+          fi
+          grep -E 'DISH_DIVERGENCE_0078_PROOFS' /tmp/m0078.log | tail -1 || true
+
       # The WP-C4 thread fixtures. CI/dev ONLY — never live.
       #
       # The thread-contract tests assert that a thread with no published dish

@@ -17,10 +17,7 @@
 
 /** The four results (ADR-008 Decision 2). */
 export type SourcingRating =
-  | "easy"
-  | "moderate"
-  | "hard"
-  | "availability_unknown";
+  "easy" | "moderate" | "hard" | "availability_unknown";
 
 /**
  * The availability enum (ADR-008 Decision 7, `ingredient_availability`).
@@ -38,11 +35,7 @@ export type Availability =
 
 /** The price band enum (ADR-008 Decision 7). */
 export type PriceBand =
-  | "typical"
-  | "elevated"
-  | "high"
-  | "prohibitive"
-  | "unknown";
+  "typical" | "elevated" | "high" | "prohibitive" | "unknown";
 
 /** The preparation form of an ingredient (ADR-008 Decision 7). */
 export type IngredientForm =
