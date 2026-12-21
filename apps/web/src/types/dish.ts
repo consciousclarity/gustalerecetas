@@ -319,10 +319,7 @@ export interface SpectrumCitation {
 }
 
 export type SpectrumEvidenceLabel =
-  | "documented"
-  | "likely"
-  | "disputed"
-  | "unverified";
+  "documented" | "likely" | "disputed" | "unverified";
 
 export interface IngredientComponent {
   ingredientId: string;

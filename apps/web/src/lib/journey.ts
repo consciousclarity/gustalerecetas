@@ -47,10 +47,7 @@ export type JourneyBeat = DishJourneyBeat;
  * wording — evidence type lives in its own field instead.
  */
 export type JourneyConfidence =
-  | "documented"
-  | "likely"
-  | "possible"
-  | "parallel";
+  "documented" | "likely" | "possible" | "parallel";
 
 /**
  * A minimal lineage reference — the shape the existing P1-1

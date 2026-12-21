@@ -128,12 +128,7 @@ const searchQuerySchema = z.object({
  * answer; a bare link is not.
  */
 export type SearchMatch =
-  | "name"
-  | "description"
-  | "place"
-  | "family"
-  | "cuisine"
-  | "flavor";
+  "name" | "description" | "place" | "family" | "cuisine" | "flavor";
 
 export interface SearchHit {
   slug: string;

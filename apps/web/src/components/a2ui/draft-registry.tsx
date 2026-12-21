@@ -21,9 +21,7 @@ import type {
 } from "./DraftCopilotPanel";
 
 export type DraftA2UIActionName =
-  | "apply_draft_fields"
-  | "apply_geo_candidate"
-  | "open_dish_page";
+  "apply_draft_fields" | "apply_geo_candidate" | "open_dish_page";
 
 export interface DraftA2UIActionCall {
   name: DraftA2UIActionName;
