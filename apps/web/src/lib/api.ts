@@ -359,14 +359,7 @@ export interface DishJourneyBeatSource {
  * "how exactly does the source place this in time".
  */
 export type DishJourneyDatePrecision =
-  | "exact"
-  | "circa"
-  | "range"
-  | "century"
-  | "decade"
-  | "bce"
-  | "ce"
-  | "unknown";
+  "exact" | "circa" | "range" | "century" | "decade" | "bce" | "ce" | "unknown";
 
 /** The kind of record a chapter rests on. */
 export type DishJourneyEvidenceKind =
@@ -1743,11 +1736,7 @@ export function getSource(id: string): Promise<SourceDetailResponse> {
  * answer; a bare link is not.
  */
 export type SearchMatch =
-  | "name"
-  | "description"
-  | "place"
-  | "family"
-  | "cuisine";
+  "name" | "description" | "place" | "family" | "cuisine";
 
 export interface SearchHit {
   slug: string;
@@ -1759,11 +1748,7 @@ export interface SearchHit {
 }
 
 export type SearchGroupType =
-  | "dish"
-  | "family"
-  | "lineage"
-  | "ingredient"
-  | "place";
+  "dish" | "family" | "lineage" | "ingredient" | "place";
 
 export interface SearchGroup {
   type: SearchGroupType;

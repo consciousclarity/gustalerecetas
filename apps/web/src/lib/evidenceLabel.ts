@@ -84,10 +84,7 @@ export const EVIDENCE_LABEL_CLASSES: Record<EvidenceLabel, string> = {
 
 /** `evidence_status` — enforced by dpa_evidence_status_check. */
 export type EvidenceStatus =
-  | "unevidenced"
-  | "research_pending"
-  | "provisional"
-  | "evidenced";
+  "unevidenced" | "research_pending" | "provisional" | "evidenced";
 
 /** `dispute_state` — enforced by dpa_dispute_state_check. */
 export type DisputeState = "disputed" | "unresolved";
@@ -97,10 +94,7 @@ export type ReviewState = "unreviewed" | "in_review" | "accepted" | "rejected";
 
 /** The journey's own confidence — `documented | likely | possible | parallel`. */
 export type JourneyConfidence =
-  | "documented"
-  | "likely"
-  | "possible"
-  | "parallel";
+  "documented" | "likely" | "possible" | "parallel";
 
 /** The lineage's confidenceLevel — six values, one more than the journey's. */
 export type LineageConfidence =

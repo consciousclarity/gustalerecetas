@@ -21,8 +21,7 @@ export const DEFAULT_OVERPASS_URL = "https://overpass-api.de/api/interpreter";
 
 /** What a place matched on, stated so the reader can see it. */
 export type MatchedOn =
-  | { kind: "name"; value: string }
-  | { kind: "cuisine"; value: string };
+  { kind: "name"; value: string } | { kind: "cuisine"; value: string };
 
 export type MatchTier = "exact_match" | "cuisine_match";
 
