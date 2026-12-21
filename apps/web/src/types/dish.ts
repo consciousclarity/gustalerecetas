@@ -362,6 +362,66 @@ export interface DishAccompaniment {
   citation: SpectrumCitation | null;
 }
 
+export interface DishDivergenceAxes {
+  geographic_granularity?: string;
+  cooking_method?: string;
+  structure_assembly?: string;
+  base_thickener?: string;
+  fat_sweetener_acid?: string;
+  protein_grain_nut?: string;
+  orthographic_variants?: string[];
+}
+
+export interface DishDivergenceVariant {
+  id: string;
+  label: string;
+  labelLocal: string | null;
+  country: string | null;
+  region: string | null;
+  whatChanges: string | null;
+  howAchieved: string | null;
+  whatIsPerceived: string | null;
+  targetDishSlug: string | null;
+  targetDishName: string | null;
+  axes: DishDivergenceAxes;
+  evidence: SpectrumEvidenceLabel;
+}
+
+export interface DishDivergenceHomonym {
+  slug: string;
+  name: string;
+  shortDescription: string | null;
+  sharedLabel: string | null;
+  explanation: string | null;
+  evidence: SpectrumEvidenceLabel;
+}
+
+export interface DishVariationPin {
+  id: string;
+  label: string;
+  countryCode: string | null;
+  adminRegion: string | null;
+  lat: number;
+  lng: number;
+  notes: string | null;
+}
+
+export interface DishDivergencePayload {
+  tier: 1 | 2 | 3 | 4 | null;
+  entityRole: "CANONICAL" | "HUB" | "VARIANT" | "HOMONYM_HUB";
+  modelingPattern:
+    | "SINGLE_ENTITY_WITH_VARIANTS"
+    | "UMBRELLA_PARENT_WITH_CHILD_ENTITIES"
+    | "DISAMBIGUATION_HUB"
+    | null;
+  disambiguationSummary: string | null;
+  evidence: SpectrumEvidenceLabel;
+  parentHub: { slug: string; name: string } | null;
+  variants: DishDivergenceVariant[];
+  homonyms: DishDivergenceHomonym[];
+  variationPins: DishVariationPin[];
+}
+
 export interface DishCategory {
   categoryId: string;
   name: string;
@@ -498,6 +558,9 @@ export interface DishDetailResponse {
   sensoryProfile?: DishSensoryProfile | null;
   servingProfile?: DishServingProfile | null;
   accompaniments?: DishAccompaniment[];
+
+  // Culinary Polysemy & Geographic Divergence (migration 0077)
+  divergence?: DishDivergencePayload | null;
 
   // The Pool A publication badge. `unevidenced` is true when the dish
   // has statements and none of them is verified — it is published and

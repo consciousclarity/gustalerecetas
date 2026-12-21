@@ -1,5 +1,5 @@
 {
-  "generatedFrom": "https://api.gustale.com (live, 115 published dishes, 81 of them with geometry, captured 2026-12-15T12:49:08.150Z)",
+  "generatedFrom": "https://api.gustale.com (live, 119 published dishes, 81 of them with geometry, captured 2026-12-15T12:49:08.150Z)",
   "list": [
     {
       "id": "00000000-0000-0000-0000-000000000020",
@@ -289,7 +289,7 @@
     },
     {
       "id": "4f6aeb4a-e8ef-443d-94d4-2f59dbff9f44",
-      "slug": "ramen-japanese",
+      "slug": "ramen",
       "canonicalName": "Ramen",
       "shortDescription": "A Japanese noodle soup with wheat noodles in a meat- or fish-based broth, flavoured with soy sauce or miso and topped with ingredients like sliced pork, nori, and scallions. A Japanese-Chinese fusion noodle soup of alkaline wheat noodles in hot broth, commonly soy sauce or miso, topped with pork, nori, fermented bamboo shoots, narutomaki, and scallions.",
       "originGeoId": "44337f03-ab2b-4ab9-96b4-3eb051e82b8f",
@@ -2914,32 +2914,6 @@
       }
     },
     {
-      "id": "c950965d-e83d-4b8e-9459-5f476259b9f6",
-      "slug": "ramen",
-      "canonicalName": "ramen",
-      "shortDescription": "A Japanese-Chinese fusion noodle soup of alkaline wheat noodles in hot broth, commonly soy sauce or miso, topped with pork, nori, fermented bamboo shoots, narutomaki, and scallions.",
-      "originGeoId": "dcb1f3c8-c9a1-5ea2-91a0-da6c996deb0a",
-      "originName": "China",
-      "status": "archived",
-      "contentType": "dish",
-      "viewCount": 2157,
-      "updatedAt": "2026-10-30 15:19:57.879287+00",
-      "familySlug": "soup",
-      "familyName": "Soup",
-      "methodSlug": null,
-      "methodName": null,
-      "cover": {
-        "publicUrl": "/media/dishes/ramen/cover-1536w.webp",
-        "variantsUrls": {
-          "800": "/media/dishes/ramen/cover-800w.webp",
-          "1536": "/media/dishes/ramen/cover-1536w.webp"
-        },
-        "width": 1536,
-        "height": 2049,
-        "altText": "ramen: 醤油ラーメン（東京ラーメン）"
-      }
-    },
-    {
       "id": "a5031691-36a9-42b4-bdea-54639c3710a5",
       "slug": "shakshouka",
       "canonicalName": "shakshuka",
@@ -2990,6 +2964,101 @@
         "height": 800,
         "altText": "tajine: الطاجين المغربي من الاكلات الشعبية بالمغرب وفيه أنواع طاجين الخضر و طاجين الدجاج و طاجين اللحم و طاجين السمك"
       }
+    },
+    {
+      "id": "pilot-pindang",
+      "slug": "pindang",
+      "canonicalName": "Pindang",
+      "shortDescription": "A shared Indonesian culinary name referring to unrelated regional soups and preservation methods across Sumatra and Java.",
+      "status": "published",
+      "contentType": "dish",
+      "originGeoId": null,
+      "originName": "Indonesia",
+      "viewCount": 100,
+      "updatedAt": "2026-12-20T00:00:00.000Z",
+      "familySlug": null,
+      "familyName": null,
+      "methodSlug": null,
+      "methodName": null,
+      "cover": null,
+      "originEvidenceStatus": "unevidenced",
+      "originIsoCode": "ID"
+    },
+    {
+      "id": "pilot-pindang-patin",
+      "slug": "pindang-patin",
+      "canonicalName": "Pindang Patin",
+      "shortDescription": "A bright sour-spicy freshwater catfish soup from Palembang, South Sumatra.",
+      "status": "published",
+      "contentType": "dish",
+      "originGeoId": null,
+      "originName": "Indonesia",
+      "viewCount": 100,
+      "updatedAt": "2026-12-20T00:00:00.000Z",
+      "familySlug": null,
+      "familyName": null,
+      "methodSlug": null,
+      "methodName": null,
+      "cover": null,
+      "originEvidenceStatus": "unevidenced",
+      "originIsoCode": "ID"
+    },
+    {
+      "id": "pilot-pindang-serani",
+      "slug": "pindang-serani",
+      "canonicalName": "Pindang Serani",
+      "shortDescription": "A crystal-clear coastal seafood soup from Jepara, Central Java.",
+      "status": "published",
+      "contentType": "dish",
+      "originGeoId": null,
+      "originName": "Indonesia",
+      "viewCount": 100,
+      "updatedAt": "2026-12-20T00:00:00.000Z",
+      "familySlug": null,
+      "familyName": null,
+      "methodSlug": null,
+      "methodName": null,
+      "cover": null,
+      "originEvidenceStatus": "unevidenced",
+      "originIsoCode": "ID"
+    },
+    {
+      "id": "pilot-pindang-kudus",
+      "slug": "pindang-kudus",
+      "canonicalName": "Pindang Kudus",
+      "shortDescription": "A dark, earthy water-buffalo or beef soup from Kudus, Central Java.",
+      "status": "published",
+      "contentType": "dish",
+      "originGeoId": null,
+      "originName": "Indonesia",
+      "viewCount": 100,
+      "updatedAt": "2026-12-20T00:00:00.000Z",
+      "familySlug": null,
+      "familyName": null,
+      "methodSlug": null,
+      "methodName": null,
+      "cover": null,
+      "originEvidenceStatus": "unevidenced",
+      "originIsoCode": "ID"
+    },
+    {
+      "id": "pilot-ayam-betutu",
+      "slug": "ayam-betutu",
+      "canonicalName": "Ayam Betutu",
+      "shortDescription": "A spiced Balinese chicken dish prepared with base genep aromatics that diverges sharply across Bali between Gianyar dry husk-roasting and Gilimanuk fiery wet-braising.",
+      "status": "published",
+      "contentType": "dish",
+      "originGeoId": null,
+      "originName": "Indonesia",
+      "viewCount": 100,
+      "updatedAt": "2026-12-20T00:00:00.000Z",
+      "familySlug": null,
+      "familyName": null,
+      "methodSlug": null,
+      "methodName": null,
+      "cover": null,
+      "originEvidenceStatus": "unevidenced",
+      "originIsoCode": "ID"
     }
   ],
   "map": [
@@ -3269,7 +3338,7 @@
       }
     },
     {
-      "slug": "ramen-japanese",
+      "slug": "ramen",
       "canonicalName": "Ramen",
       "shortDescription": "A Japanese noodle soup with wheat noodles in a meat- or fish-based broth, flavoured with soy sauce or miso and topped with ingredients like sliced pork, nori, and scallions. A Japanese-Chinese fusion noodle soup of alkaline wheat noodles in hot broth, commonly soy sauce or miso, topped with pork, nori, fermented bamboo shoots, narutomaki, and scallions.",
       "viewCount": 3337,
@@ -5691,7 +5760,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "laksa": {
       "dish": {
@@ -6418,12 +6488,12 @@
             "sortOrder": 1,
             "relatedDishes": [
               {
-                "slug": "ramen-japanese",
+                "slug": "ramen",
                 "name": "Ramen",
                 "isCurrent": false
               },
               {
-                "slug": "ramen-japanese",
+                "slug": "ramen",
                 "name": "ramen",
                 "isCurrent": false
               },
@@ -6446,7 +6516,8 @@
           }
         ],
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "bibimbap": {
       "dish": {
@@ -6827,7 +6898,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "nasi-goreng": {
       "dish": {
@@ -7262,7 +7334,8 @@
           "lookedWhen": "2026-11",
           "contributionUrl": "/contribute?dish=nasi-goreng&section=history"
         }
-      }
+      },
+      "divergence": null
     },
     "chicken-tikka-masala": {
       "dish": {
@@ -7636,7 +7709,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "biryani-hyderabadi": {
       "dish": {
@@ -8073,7 +8147,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "poutine": {
       "dish": {
@@ -8421,7 +8496,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "falafel": {
       "dish": {
@@ -8788,7 +8864,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "pho-vietnamese": {
       "dish": {
@@ -9578,12 +9655,12 @@
             "sortOrder": 1,
             "relatedDishes": [
               {
-                "slug": "ramen-japanese",
+                "slug": "ramen",
                 "name": "Ramen",
                 "isCurrent": false
               },
               {
-                "slug": "ramen-japanese",
+                "slug": "ramen",
                 "name": "ramen",
                 "isCurrent": false
               },
@@ -9606,7 +9683,8 @@
           }
         ],
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "hamburger-american": {
       "dish": {
@@ -9993,7 +10071,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "cacio-e-pepe": {
       "dish": {
@@ -10299,290 +10378,71 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
-    "ramen-japanese": {
+    "ramen": {
       "dish": {
-        "id": "4f6aeb4a-e8ef-443d-94d4-2f59dbff9f44",
-        "canonicalName": "Ramen",
-        "slug": "ramen-japanese",
-        "shortDescription": "A Japanese noodle soup with wheat noodles in a meat- or fish-based broth, flavoured with soy sauce or miso and topped with ingredients like sliced pork, nori, and scallions. A Japanese-Chinese fusion noodle soup of alkaline wheat noodles in hot broth, commonly soy sauce or miso, topped with pork, nori, fermented bamboo shoots, narutomaki, and scallions.",
+        "id": "c950965d-e83d-4b8e-9459-5f476259b9f6",
+        "canonicalName": "ramen",
+        "slug": "ramen",
+        "shortDescription": "A Japanese-Chinese fusion noodle soup of alkaline wheat noodles in hot broth, commonly soy sauce or miso, topped with pork, nori, fermented bamboo shoots, narutomaki, and scallions.",
         "longDescription": "It includes Chinese-style alkaline wheat noodles  served in several flavors of hot broth. Common flavors are soy sauce and miso, with typical toppings including sliced pork , nori, lacto-fermented bamboo shoots (menma), narutomaki, and scallions. Nearly every region in Japan has its own variation of ramen, such as the tonkotsu ramen of Kyushu and the miso ramen of Hokkaido.",
-        "originGeoId": "44337f03-ab2b-4ab9-96b4-3eb051e82b8f",
-        "originLocation": "0101000020E6100000D712F241CF74614011C7BAB88DD64140",
+        "originGeoId": "dcb1f3c8-c9a1-5ea2-91a0-da6c996deb0a",
+        "originLocation": null,
         "originDateEarliest": null,
         "originDateLatest": null,
         "status": "published",
         "contentType": "dish",
-        "poolABatch": null,
-        "viewCount": 3337,
+        "poolABatch": 11,
+        "viewCount": 2157,
         "editCount": 0,
         "contributorCount": 0,
-        "createdAt": "2026-06-17T09:45:47.347Z",
-        "updatedAt": "2026-10-26T08:48:19.548Z",
-        "createdBy": {
-          "id": "00000000-0000-0000-0000-000000000001",
-          "displayName": "Alejandro",
-          "role": "admin"
-        },
-        "lastEditedBy": {
-          "id": "00000000-0000-0000-0000-000000000001",
-          "displayName": "Alejandro",
-          "role": "admin"
-        },
-        "name": "Ramen",
-        "description": "A Japanese noodle soup with wheat noodles in a meat- or fish-based broth, flavoured with soy sauce or miso and topped with ingredients like sliced pork, nori, and scallions. A Japanese-Chinese fusion noodle soup of alkaline wheat noodles in hot broth, commonly soy sauce or miso, topped with pork, nori, fermented bamboo shoots, narutomaki, and scallions.",
-        "descriptionSentences": [
-          {
-            "id": "52073782-0f27-4560-89b6-ad7e71043171",
-            "field": "short",
-            "position": 1,
-            "text": "A Japanese noodle soup with wheat noodles in a meat- or fish-based broth, flavoured with soy sauce or miso and topped with ingredients like sliced pork, nori, and scallions. ",
-            "status": "reviewed",
-            "isStale": false,
-            "machineTranslated": false
-          },
-          {
-            "id": "0e0d5c81-d871-415d-b41e-5bf84f6635f3",
-            "field": "short",
-            "position": 2,
-            "text": "A Japanese-Chinese fusion noodle soup of alkaline wheat noodles in hot broth, commonly soy sauce or miso, topped with pork, nori, fermented bamboo shoots, narutomaki, and scallions.",
-            "status": "reviewed",
-            "isStale": false,
-            "machineTranslated": false
-          }
-        ],
+        "createdAt": "2026-10-29T15:13:40.310Z",
+        "updatedAt": "2026-10-30T15:19:57.879Z",
+        "createdBy": null,
+        "lastEditedBy": null,
+        "name": "ramen",
+        "description": "A Japanese-Chinese fusion noodle soup of alkaline wheat noodles in hot broth, commonly soy sauce or miso, topped with pork, nori, fermented bamboo shoots, narutomaki, and scallions.",
+        "descriptionSentences": [],
         "machineTranslated": false
       },
       "origin": {
-        "id": "44337f03-ab2b-4ab9-96b4-3eb051e82b8f",
-        "name": "Japan",
+        "id": "dcb1f3c8-c9a1-5ea2-91a0-da6c996deb0a",
+        "name": "China",
         "localName": null,
-        "isoCode": "JP",
+        "isoCode": "CN",
         "entityType": "country",
-        "lat": 35.6762,
-        "lng": 139.6503
+        "lat": null,
+        "lng": null
       },
       "variants": [],
       "ingredients": [],
-      "categories": [
-        {
-          "categoryId": "e316bbed-d24a-4531-bc29-d4ded7e2592d",
-          "name": "Japanese cuisine",
-          "slug": "japanese-cuisine",
-          "isPrimary": true
-        },
-        {
-          "categoryId": "1fa148c0-ceb4-41c2-b7a3-f78da59ff80d",
-          "name": "Noodle soup",
-          "slug": "noodle-soup",
-          "isPrimary": false
-        },
-        {
-          "categoryId": "cd27df38-8303-4626-93b5-9aa784f4765a",
-          "name": "Main course",
-          "slug": "main-course",
-          "isPrimary": false
-        }
-      ],
+      "categories": [],
       "tags": [],
       "dimensions": [
         {
           "vocabulary": "cuisine",
-          "valueId": "8cad3aca-925b-4045-a7a5-0359e772d01a",
-          "slug": "japanese",
-          "name": "Japanese",
-          "isPrimary": false
+          "valueId": "1b1f5dca-1205-48ef-8bb7-10c31465abff",
+          "slug": "chinese",
+          "name": "Chinese",
+          "isPrimary": true
         },
         {
           "vocabulary": "family",
-          "valueId": "a281bd0d-5980-4b79-950f-c37af2b05c0b",
-          "slug": "noodle-soup",
-          "name": "Noodle Soup",
-          "isPrimary": true
-        },
-        {
-          "vocabulary": "technique",
-          "valueId": "30fc9d6e-9e19-49ed-8e9f-d3c0f4be0c39",
-          "slug": "boiling",
-          "name": "Boiling",
-          "isPrimary": true
-        },
-        {
-          "vocabulary": "technique",
-          "valueId": "ce930c4a-9cc7-4d89-8621-4d5e301ae464",
-          "slug": "simmering",
-          "name": "Simmering",
+          "valueId": "ac9a9b7c-69c3-47fb-9dbb-9bb05703d51a",
+          "slug": "soup",
+          "name": "Soup",
           "isPrimary": true
         }
       ],
-      "unsetDimensions": [
-        {
-          "dimension": "tradition",
-          "reason": "no_evidence"
-        },
-        {
-          "dimension": "ingredient_category",
-          "reason": "no_evidence"
-        },
-        {
-          "dimension": "context",
-          "reason": "no_evidence"
-        }
-      ],
-      "unevidenced": false,
+      "unsetDimensions": [],
+      "unevidenced": true,
       "evidence": {
-        "statementCount": 0,
+        "statementCount": 1,
         "verifiedCount": 0
       },
       "names": [
-        {
-          "language": "ar",
-          "script": "Arab",
-          "name": "رامن",
-          "kind": "endonym",
-          "isPrimary": true
-        },
-        {
-          "language": "de",
-          "script": "Latn",
-          "name": "Ramen",
-          "kind": "endonym",
-          "isPrimary": true
-        },
-        {
-          "language": "es",
-          "script": "Latn",
-          "name": "Ramen",
-          "kind": "endonym",
-          "isPrimary": true
-        },
-        {
-          "language": "fr",
-          "script": "Latn",
-          "name": "Rāmen",
-          "kind": "endonym",
-          "isPrimary": true
-        },
-        {
-          "language": "hi",
-          "script": "Deva",
-          "name": "रामेन",
-          "kind": "endonym",
-          "isPrimary": true
-        },
-        {
-          "language": "id",
-          "script": "Latn",
-          "name": "Ramen",
-          "kind": "endonym",
-          "isPrimary": true
-        },
-        {
-          "language": "ja",
-          "script": "Jpan",
-          "name": "ラーメン",
-          "kind": "endonym",
-          "isPrimary": true
-        },
-        {
-          "language": "pt",
-          "script": "Latn",
-          "name": "Ramen",
-          "kind": "endonym",
-          "isPrimary": true
-        },
-        {
-          "language": "zh",
-          "script": "Hans",
-          "name": "拉麪 (日本)",
-          "kind": "endonym",
-          "isPrimary": true
-        },
-        {
-          "language": "zh",
-          "script": "Hans",
-          "name": "日本拉面",
-          "kind": "endonym",
-          "isPrimary": false
-        },
-        {
-          "language": "ja",
-          "script": "Jpan",
-          "name": "中華そば",
-          "kind": "endonym",
-          "isPrimary": false
-        },
-        {
-          "language": "ja",
-          "script": "Jpan",
-          "name": "支那そば",
-          "kind": "endonym",
-          "isPrimary": false
-        },
-        {
-          "language": "ja",
-          "script": "Jpan",
-          "name": "南京そば",
-          "kind": "endonym",
-          "isPrimary": false
-        },
-        {
-          "language": "ja",
-          "script": "Jpan",
-          "name": "柳麺",
-          "kind": "endonym",
-          "isPrimary": false
-        },
-        {
-          "language": "ja",
-          "script": "Jpan",
-          "name": "老麺",
-          "kind": "endonym",
-          "isPrimary": false
-        },
-        {
-          "language": "ja",
-          "script": "Jpan",
-          "name": "らぁめん",
-          "kind": "endonym",
-          "isPrimary": false
-        },
-        {
-          "language": "es",
-          "script": "Latn",
-          "name": "ramen",
-          "kind": "exonym",
-          "isPrimary": false
-        },
-        {
-          "language": "de",
-          "script": "Latn",
-          "name": "Rāmen",
-          "kind": "exonym",
-          "isPrimary": false
-        },
-        {
-          "language": "fr",
-          "script": "Latn",
-          "name": "rāmen",
-          "kind": "exonym",
-          "isPrimary": false
-        },
-        {
-          "language": "pt",
-          "script": "Latn",
-          "name": "ramen",
-          "kind": "exonym",
-          "isPrimary": false
-        },
-        {
-          "language": "en",
-          "script": "Latn",
-          "name": "Ramen",
-          "kind": "endonym",
-          "isPrimary": true
-        },
         {
           "language": "en",
           "script": "Latn",
@@ -10592,136 +10452,86 @@
         }
       ],
       "availableNameLanguages": [
-        "ar",
-        "de",
-        "en",
-        "es",
-        "fr",
-        "hi",
-        "id",
-        "ja",
-        "pt",
-        "zh"
+        "en"
       ],
-      "preparations": [
-        {
-          "id": "1874767c-5053-4957-a2d9-ef512cb111f4",
-          "methodId": "7596fad5-b90e-4b1f-9cea-0b380698ccac",
-          "methodSlug": "noodle-soup",
-          "methodName": "Noodle soup",
-          "steps": null,
-          "durationMinutes": null,
-          "difficulty": null,
-          "sequenceOrder": 0
-        }
-      ],
-      "sources": [
-        {
-          "id": "853c7117-00db-47e5-90ad-424be391c4e3",
-          "claimText": "A Japanese noodle soup with wheat noodles in a meat- or fish-based broth, flavoured with soy sauce or miso and topped with ingredients like sliced pork, nori, and scallions.",
-          "location": "Lead paragraph",
-          "addedAt": "2026-06-17T09:45:47.352Z",
-          "sourceId": "9bb9a3f6-8373-464c-a350-7cf1ddec9ee6",
-          "sourceType": "web",
-          "sourceClass": "S6",
-          "title": "Ramen",
-          "authors": [
-            "Wikipedia contributors"
-          ],
-          "year": 2026,
-          "publisher": "Wikipedia, The Free Encyclopedia",
-          "url": "https://en.wikipedia.org/wiki/Ramen",
-          "citationText": "Wikipedia. (2026). Ramen. Retrieved from https://en.wikipedia.org/wiki/Ramen",
-          "language": "en",
-          "reliability": "secondary"
-        }
-      ],
+      "preparations": [],
+      "sources": [],
       "media": [
         {
-          "attachmentId": "44bd81ce-c344-48dc-bf64-3afcb99af47e",
+          "attachmentId": "2e3f4b24-c146-4301-9425-ea0505e92441",
           "role": "cover",
           "position": 0,
-          "attachedAt": "2026-10-30T06:47:03.507Z",
-          "mediaId": "b043d80d-8ad5-4b6e-80ba-238bee69e3ec",
-          "storageKey": "dishes/ramen-japanese/cover-1536w.webp",
+          "attachedAt": "2026-10-30T16:16:22.984Z",
+          "mediaId": "b4a2652f-0a9e-4c83-a787-f27293959926",
+          "storageKey": "dishes/ramen/cover-1536w.webp",
           "mimeType": "image/webp",
           "byteSize": 453476,
           "width": 1536,
           "height": 2049,
-          "altText": "Ramen: 醤油ラーメン（東京ラーメン）",
+          "altText": "ramen: 醤油ラーメン（東京ラーメン）",
           "credit": "Quercus acuta (https://commons.wikimedia.org/w/index.php?title=User:Quercus_acuta&action=edit&redlink=1) — Own work via Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AShoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg)",
           "license": "CC BY-SA 4.0",
-          "rightsStatement": null,
-          "sourceUrl": null,
-          "holdingInstitution": null,
-          "rightsCredit": null,
-          "rightsTransformations": null,
-          "rightsShareAlike": null,
           "variants": {
-            "800": "dishes/ramen-japanese/cover-800w.webp",
-            "1536": "dishes/ramen-japanese/cover-1536w.webp"
+            "800": "dishes/ramen/cover-800w.webp",
+            "1536": "dishes/ramen/cover-1536w.webp"
           },
-          "uploadedAt": "2026-10-30T06:47:03.507Z",
-          "publicUrl": "/media/dishes/ramen-japanese/cover-1536w.webp",
+          "uploadedAt": "2026-10-30T16:16:22.984Z",
+          "publicUrl": "/media/dishes/ramen/cover-1536w.webp",
           "variantsUrls": {
-            "800": "/media/dishes/ramen-japanese/cover-800w.webp",
-            "1536": "/media/dishes/ramen-japanese/cover-1536w.webp"
+            "800": "/media/dishes/ramen/cover-800w.webp",
+            "1536": "/media/dishes/ramen/cover-1536w.webp"
           }
         }
       ],
       "coverImage": {
-        "attachmentId": "44bd81ce-c344-48dc-bf64-3afcb99af47e",
+        "attachmentId": "2e3f4b24-c146-4301-9425-ea0505e92441",
         "role": "cover",
         "position": 0,
-        "attachedAt": "2026-10-30T06:47:03.507Z",
-        "mediaId": "b043d80d-8ad5-4b6e-80ba-238bee69e3ec",
-        "storageKey": "dishes/ramen-japanese/cover-1536w.webp",
+        "attachedAt": "2026-10-30T16:16:22.984Z",
+        "mediaId": "b4a2652f-0a9e-4c83-a787-f27293959926",
+        "storageKey": "dishes/ramen/cover-1536w.webp",
         "mimeType": "image/webp",
         "byteSize": 453476,
         "width": 1536,
         "height": 2049,
-        "altText": "Ramen: 醤油ラーメン（東京ラーメン）",
+        "altText": "ramen: 醤油ラーメン（東京ラーメン）",
         "credit": "Quercus acuta (https://commons.wikimedia.org/w/index.php?title=User:Quercus_acuta&action=edit&redlink=1) — Own work via Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AShoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg)",
         "license": "CC BY-SA 4.0",
-        "rightsStatement": null,
-        "sourceUrl": null,
-        "holdingInstitution": null,
-        "rightsCredit": null,
-        "rightsTransformations": null,
-        "rightsShareAlike": null,
         "variants": {
-          "800": "dishes/ramen-japanese/cover-800w.webp",
-          "1536": "dishes/ramen-japanese/cover-1536w.webp"
+          "800": "dishes/ramen/cover-800w.webp",
+          "1536": "dishes/ramen/cover-1536w.webp"
         },
-        "uploadedAt": "2026-10-30T06:47:03.507Z",
-        "publicUrl": "/media/dishes/ramen-japanese/cover-1536w.webp",
+        "uploadedAt": "2026-10-30T16:16:22.984Z",
+        "publicUrl": "/media/dishes/ramen/cover-1536w.webp",
         "variantsUrls": {
-          "800": "/media/dishes/ramen-japanese/cover-800w.webp",
-          "1536": "/media/dishes/ramen-japanese/cover-1536w.webp"
+          "800": "/media/dishes/ramen/cover-800w.webp",
+          "1536": "/media/dishes/ramen/cover-1536w.webp"
         }
       },
       "availableLanguages": [
-        "ar",
-        "de",
-        "en",
-        "es",
-        "fr",
-        "hi",
-        "id",
-        "ja",
-        "pt",
-        "zh"
+        "en"
       ],
       "locale": "en",
       "requestedLocale": "en",
       "journey": {
-        "slug": "ramen-japanese",
+        "slug": "ramen",
         "beats": [],
         "lineages": [],
         "movements": [],
         "status": "gap",
         "withheld": 0,
         "gap": null
+      },
+      "divergence": {
+        "tier": 1,
+        "entityRole": "HUB",
+        "modelingPattern": "UMBRELLA_PARENT_WITH_CHILD_ENTITIES",
+        "disambiguationSummary": "A macro noodle-soup framework centered on alkaline wheat noodles in seasoned broth, spanning Japanese regional broth-and-tare traditions (shoyu, shio, miso, tonkotsu) alongside related Chinese lamian and Korean ramyeon lineages.",
+        "evidence": "unverified",
+        "parentHub": null,
+        "variants": [],
+        "homonyms": [],
+        "variationPins": []
       }
     },
     "goulash-hungarian": {
@@ -11133,7 +10943,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "sushi": {
       "dish": {
@@ -11524,7 +11335,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "pizza-margherita": {
       "dish": {
@@ -11896,7 +11708,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "tagine-moroccan": {
       "dish": {
@@ -12288,7 +12101,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "ceviche-peruvian": {
       "dish": {
@@ -12659,7 +12473,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "jollof-rice": {
       "dish": {
@@ -12991,7 +12806,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "boeuf-bourguignon": {
       "dish": {
@@ -13340,7 +13156,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "tom-yum": {
       "dish": {
@@ -13990,12 +13807,12 @@
             "sortOrder": 5,
             "relatedDishes": [
               {
-                "slug": "ramen-japanese",
+                "slug": "ramen",
                 "name": "Ramen",
                 "isCurrent": false
               },
               {
-                "slug": "ramen-japanese",
+                "slug": "ramen",
                 "name": "ramen",
                 "isCurrent": false
               },
@@ -14083,7 +13900,8 @@
           }
         ],
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "kimchi-jjigae": {
       "dish": {
@@ -14408,7 +14226,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "banh-mi": {
       "dish": {
@@ -14791,7 +14610,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "wiener-schnitzel": {
       "dish": {
@@ -15109,7 +14929,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "paella-valenciana": {
       "dish": {
@@ -15517,7 +15338,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "pierogi": {
       "dish": {
@@ -15887,7 +15709,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "hainanese-chicken-rice": {
       "dish": {
@@ -16174,7 +15997,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "tarte-tatin": {
       "dish": {
@@ -16498,7 +16322,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "pad-thai": {
       "dish": {
@@ -16878,7 +16703,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "shawarma": {
       "dish": {
@@ -17268,7 +17094,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "bakso": {
       "dish": {
@@ -17642,7 +17469,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "rendang": {
       "dish": {
@@ -18021,7 +17849,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "shakshuka": {
       "dish": {
@@ -18425,7 +18254,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "empanada": {
       "dish": {
@@ -18769,7 +18599,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "bacalhau-a-bras": {
       "dish": {
@@ -19055,7 +18886,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "nasi-campur-bali": {
       "dish": {
@@ -19413,7 +19245,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "gado-gado": {
       "dish": {
@@ -19750,7 +19583,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "pempek": {
       "dish": {
@@ -20057,7 +19891,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "manti": {
       "dish": {
@@ -20438,7 +20273,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "sate-lilit": {
       "dish": {
@@ -20721,7 +20557,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "vindaloo": {
       "dish": {
@@ -21163,7 +21000,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "babi-guling": {
       "dish": {
@@ -21496,7 +21334,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "tacos-al-pastor": {
       "dish": {
@@ -21805,7 +21644,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "khao-soi": {
       "dish": {
@@ -22116,7 +21956,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "menemen": {
       "dish": {
@@ -22456,7 +22297,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "aloo-gobi": {
       "dish": {
@@ -22877,7 +22719,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "congee": {
       "dish": {
@@ -23307,7 +23150,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "moussaka-levant": {
       "dish": {
@@ -23653,7 +23497,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "rawon": {
       "dish": {
@@ -23995,7 +23840,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "vada": {
       "dish": {
@@ -24440,7 +24286,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "adobo-filipino": {
       "dish": {
@@ -24761,7 +24608,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "mapo-tofu": {
       "dish": {
@@ -25082,7 +24930,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "risotto-alla-milanese": {
       "dish": {
@@ -25440,7 +25289,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "soto-ayam": {
       "dish": {
@@ -25757,7 +25607,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "bandeja-paisa": {
       "dish": {
@@ -26062,7 +25913,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "nasi-padang": {
       "dish": {
@@ -26395,7 +26247,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "sambal": {
       "dish": {
@@ -26750,7 +26603,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "bubur-ayam": {
       "dish": {
@@ -27057,7 +26911,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "doro-wat": {
       "dish": {
@@ -27411,7 +27266,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "doner-kebab": {
       "dish": {
@@ -27782,7 +27638,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "arroz-con-pollo": {
       "dish": {
@@ -28094,7 +27951,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "baba-ganoush": {
       "dish": {
@@ -28436,7 +28294,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "bulgur": {
       "dish": {
@@ -28837,7 +28696,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "ikan-bakar": {
       "dish": {
@@ -29161,7 +29021,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "masala-dosa": {
       "dish": {
@@ -29544,7 +29405,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "peking-duck": {
       "dish": {
@@ -29870,7 +29732,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "butter-chicken": {
       "dish": {
@@ -30323,7 +30186,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "char-siu": {
       "dish": {
@@ -30633,7 +30497,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "chole-bhature": {
       "dish": {
@@ -31021,7 +30886,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "halo-halo": {
       "dish": {
@@ -31347,7 +31213,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "chiles-en-nogada": {
       "dish": {
@@ -31648,7 +31515,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "kare-kare": {
       "dish": {
@@ -31949,7 +31817,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "mole-poblano": {
       "dish": {
@@ -32298,7 +32167,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "palak-paneer": {
       "dish": {
@@ -32680,7 +32550,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "chow-mein": {
       "dish": {
@@ -33033,7 +32904,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "dan-dan-noodles": {
       "dish": {
@@ -33350,7 +33222,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "lomo-saltado": {
       "dish": {
@@ -33657,7 +33530,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "satay": {
       "dish": {
@@ -34029,7 +33903,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "iskender-kebab": {
       "dish": {
@@ -34364,7 +34239,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "kung-pao-chicken": {
       "dish": {
@@ -34731,7 +34607,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "musakka-turkish": {
       "dish": {
@@ -35068,7 +34945,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "xiaolongbao": {
       "dish": {
@@ -35410,7 +35288,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "chongqing-hot-pot": {
       "dish": {
@@ -35878,7 +35757,8 @@
           "lookedWhen": "2026-11",
           "contributionUrl": "/contribute?dish=chongqing-hot-pot&section=history"
         }
-      }
+      },
+      "divergence": null
     },
     "bouillabaisse": {
       "dish": {
@@ -36552,7 +36432,8 @@
           }
         ],
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "ayam-pansuh": {
       "dish": {
@@ -36706,7 +36587,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "american-fried-rice": {
       "dish": {
@@ -36860,7 +36742,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "bir-pletok": {
       "dish": {
@@ -37007,7 +36890,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "es-doger": {
       "dish": {
@@ -37154,7 +37038,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "es-goyobod": {
       "dish": {
@@ -37301,7 +37186,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "fried-rice": {
       "dish": {
@@ -37455,7 +37341,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "buttermilk-koldskal": {
       "dish": {
@@ -37602,7 +37489,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "festival-food": {
       "dish": {
@@ -37756,7 +37644,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "knife-cut-noodles": {
       "dish": {
@@ -37910,7 +37799,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "java-rice": {
       "dish": {
@@ -38064,7 +37954,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "javanese-fried-rice": {
       "dish": {
@@ -38218,7 +38109,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "yin-yang-fried-rice": {
       "dish": {
@@ -38365,7 +38257,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "pizza-quattro-stagioni": {
       "dish": {
@@ -38512,7 +38405,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "pizza-quattro-formaggi": {
       "dish": {
@@ -38659,7 +38553,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "onion-ring": {
       "dish": {
@@ -38813,7 +38708,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "sogan-dolma": {
       "dish": {
@@ -38960,7 +38856,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "stuffed-leaves": {
       "dish": {
@@ -39114,7 +39011,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "chili-shrimp": {
       "dish": {
@@ -39249,7 +39147,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "dolma": {
       "dish": {
@@ -39607,7 +39506,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "gazpacho": {
       "dish": {
@@ -39942,7 +39842,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "verwurelter": {
       "dish": {
@@ -40077,7 +39978,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "ceviche": {
       "dish": {
@@ -40212,7 +40114,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "goulash": {
       "dish": {
@@ -40347,7 +40250,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "hamburger": {
       "dish": {
@@ -40482,7 +40386,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "manti-food": {
       "dish": {
@@ -40617,7 +40522,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "menemen-food": {
       "dish": {
@@ -40752,7 +40658,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "moussaka": {
       "dish": {
@@ -40894,7 +40801,8 @@
         "movements": [],
         "lineages": [],
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "nasi-campur": {
       "dish": {
@@ -41036,7 +40944,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "paella": {
       "dish": {
@@ -41171,149 +41080,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
-    },
-    "ramen": {
-      "dish": {
-        "id": "c950965d-e83d-4b8e-9459-5f476259b9f6",
-        "canonicalName": "ramen",
-        "slug": "ramen",
-        "shortDescription": "A Japanese-Chinese fusion noodle soup of alkaline wheat noodles in hot broth, commonly soy sauce or miso, topped with pork, nori, fermented bamboo shoots, narutomaki, and scallions.",
-        "longDescription": "It includes Chinese-style alkaline wheat noodles  served in several flavors of hot broth. Common flavors are soy sauce and miso, with typical toppings including sliced pork , nori, lacto-fermented bamboo shoots (menma), narutomaki, and scallions. Nearly every region in Japan has its own variation of ramen, such as the tonkotsu ramen of Kyushu and the miso ramen of Hokkaido.",
-        "originGeoId": "dcb1f3c8-c9a1-5ea2-91a0-da6c996deb0a",
-        "originLocation": null,
-        "originDateEarliest": null,
-        "originDateLatest": null,
-        "status": "published",
-        "contentType": "dish",
-        "poolABatch": 11,
-        "viewCount": 2157,
-        "editCount": 0,
-        "contributorCount": 0,
-        "createdAt": "2026-10-29T15:13:40.310Z",
-        "updatedAt": "2026-10-30T15:19:57.879Z",
-        "createdBy": null,
-        "lastEditedBy": null,
-        "name": "ramen",
-        "description": "A Japanese-Chinese fusion noodle soup of alkaline wheat noodles in hot broth, commonly soy sauce or miso, topped with pork, nori, fermented bamboo shoots, narutomaki, and scallions.",
-        "descriptionSentences": [],
-        "machineTranslated": false
       },
-      "origin": {
-        "id": "dcb1f3c8-c9a1-5ea2-91a0-da6c996deb0a",
-        "name": "China",
-        "localName": null,
-        "isoCode": "CN",
-        "entityType": "country",
-        "lat": null,
-        "lng": null
-      },
-      "variants": [],
-      "ingredients": [],
-      "categories": [],
-      "tags": [],
-      "dimensions": [
-        {
-          "vocabulary": "cuisine",
-          "valueId": "1b1f5dca-1205-48ef-8bb7-10c31465abff",
-          "slug": "chinese",
-          "name": "Chinese",
-          "isPrimary": true
-        },
-        {
-          "vocabulary": "family",
-          "valueId": "ac9a9b7c-69c3-47fb-9dbb-9bb05703d51a",
-          "slug": "soup",
-          "name": "Soup",
-          "isPrimary": true
-        }
-      ],
-      "unsetDimensions": [],
-      "unevidenced": true,
-      "evidence": {
-        "statementCount": 1,
-        "verifiedCount": 0
-      },
-      "names": [
-        {
-          "language": "en",
-          "script": "Latn",
-          "name": "ramen",
-          "kind": "endonym",
-          "isPrimary": true
-        }
-      ],
-      "availableNameLanguages": [
-        "en"
-      ],
-      "preparations": [],
-      "sources": [],
-      "media": [
-        {
-          "attachmentId": "2e3f4b24-c146-4301-9425-ea0505e92441",
-          "role": "cover",
-          "position": 0,
-          "attachedAt": "2026-10-30T16:16:22.984Z",
-          "mediaId": "b4a2652f-0a9e-4c83-a787-f27293959926",
-          "storageKey": "dishes/ramen/cover-1536w.webp",
-          "mimeType": "image/webp",
-          "byteSize": 453476,
-          "width": 1536,
-          "height": 2049,
-          "altText": "ramen: 醤油ラーメン（東京ラーメン）",
-          "credit": "Quercus acuta (https://commons.wikimedia.org/w/index.php?title=User:Quercus_acuta&action=edit&redlink=1) — Own work via Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AShoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg)",
-          "license": "CC BY-SA 4.0",
-          "variants": {
-            "800": "dishes/ramen/cover-800w.webp",
-            "1536": "dishes/ramen/cover-1536w.webp"
-          },
-          "uploadedAt": "2026-10-30T16:16:22.984Z",
-          "publicUrl": "/media/dishes/ramen/cover-1536w.webp",
-          "variantsUrls": {
-            "800": "/media/dishes/ramen/cover-800w.webp",
-            "1536": "/media/dishes/ramen/cover-1536w.webp"
-          }
-        }
-      ],
-      "coverImage": {
-        "attachmentId": "2e3f4b24-c146-4301-9425-ea0505e92441",
-        "role": "cover",
-        "position": 0,
-        "attachedAt": "2026-10-30T16:16:22.984Z",
-        "mediaId": "b4a2652f-0a9e-4c83-a787-f27293959926",
-        "storageKey": "dishes/ramen/cover-1536w.webp",
-        "mimeType": "image/webp",
-        "byteSize": 453476,
-        "width": 1536,
-        "height": 2049,
-        "altText": "ramen: 醤油ラーメン（東京ラーメン）",
-        "credit": "Quercus acuta (https://commons.wikimedia.org/w/index.php?title=User:Quercus_acuta&action=edit&redlink=1) — Own work via Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AShoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg)",
-        "license": "CC BY-SA 4.0",
-        "variants": {
-          "800": "dishes/ramen/cover-800w.webp",
-          "1536": "dishes/ramen/cover-1536w.webp"
-        },
-        "uploadedAt": "2026-10-30T16:16:22.984Z",
-        "publicUrl": "/media/dishes/ramen/cover-1536w.webp",
-        "variantsUrls": {
-          "800": "/media/dishes/ramen/cover-800w.webp",
-          "1536": "/media/dishes/ramen/cover-1536w.webp"
-        }
-      },
-      "availableLanguages": [
-        "en"
-      ],
-      "locale": "en",
-      "requestedLocale": "en",
-      "journey": {
-        "slug": "ramen",
-        "beats": [],
-        "lineages": [],
-        "movements": [],
-        "status": "gap",
-        "withheld": 0,
-        "gap": null
-      }
+      "divergence": null
     },
     "shakshouka": {
       "dish": {
@@ -41448,7 +41216,8 @@
         "status": "gap",
         "withheld": 0,
         "gap": null
-      }
+      },
+      "divergence": null
     },
     "tagine": {
       "dish": {
@@ -41584,6 +41353,592 @@
       "requestedLocale": "en",
       "journey": {
         "slug": "tagine",
+        "beats": [],
+        "lineages": [],
+        "movements": [],
+        "status": "gap",
+        "withheld": 0,
+        "gap": null
+      },
+      "divergence": null
+    },
+    "pindang": {
+      "dish": {
+        "id": "pilot-pindang",
+        "canonicalName": "Pindang",
+        "slug": "pindang",
+        "shortDescription": "A shared Indonesian culinary name referring to unrelated regional soups and preservation methods across Sumatra and Java.",
+        "longDescription": null,
+        "originGeoId": null,
+        "originLocation": null,
+        "originDateEarliest": null,
+        "originDateLatest": null,
+        "status": "published",
+        "contentType": "dish",
+        "viewCount": 100,
+        "editCount": 1,
+        "contributorCount": 1,
+        "createdAt": "2026-12-20T00:00:00.000Z",
+        "updatedAt": "2026-12-20T00:00:00.000Z",
+        "createdBy": null,
+        "lastEditedBy": null,
+        "name": "Pindang",
+        "description": "A shared Indonesian culinary name referring to unrelated regional soups and preservation methods across Sumatra and Java.",
+        "descriptionSentences": null,
+        "machineTranslated": null,
+        "poolABatch": null
+      },
+      "origin": null,
+      "variants": [],
+      "ingredients": [],
+      "categories": [],
+      "tags": [],
+      "dimensions": [],
+      "unsetDimensions": [],
+      "unevidenced": true,
+      "evidence": {
+        "statementCount": 0,
+        "verifiedCount": 0
+      },
+      "names": [
+        {
+          "language": "en",
+          "script": "Latn",
+          "name": "Pindang",
+          "kind": "endonym",
+          "isPrimary": true
+        }
+      ],
+      "availableNameLanguages": [
+        "en"
+      ],
+      "preparations": [],
+      "sources": [],
+      "media": [],
+      "coverImage": null,
+      "availableLanguages": [
+        "en"
+      ],
+      "locale": "en",
+      "requestedLocale": "en",
+      "divergence": {
+        "tier": 4,
+        "entityRole": "HOMONYM_HUB",
+        "modelingPattern": "DISAMBIGUATION_HUB",
+        "disambiguationSummary": "False friend across Indonesia: ordering Pindang yields completely different dishes by city — bright pineapple-tamarind catfish soup in Palembang, clear coastal bilimbi seafood broth in Jepara, or dark kluwek water-buffalo soup in Kudus.",
+        "evidence": "unverified",
+        "parentHub": null,
+        "variants": [
+          {
+            "id": "pindang-v1",
+            "label": "Pindang Patin (Palembang)",
+            "labelLocal": "Pindang Patin",
+            "country": "Indonesia",
+            "region": "Palembang, South Sumatra",
+            "whatChanges": "Freshwater catfish simmered in a bright sour-spicy turmeric broth with pineapple, tamarind, shrimp paste, and kemangi.",
+            "howAchieved": null,
+            "whatIsPerceived": null,
+            "targetDishSlug": "pindang-patin",
+            "targetDishName": "Pindang Patin",
+            "axes": {
+              "geographic_granularity": "city",
+              "cooking_method": "simmered soup",
+              "base_thickener": "clear turmeric-shrimp-paste broth",
+              "fat_sweetener_acid": "pineapple, tamarind, chili, kemangi",
+              "protein_grain_nut": "freshwater catfish (patin)"
+            },
+            "evidence": "unverified"
+          },
+          {
+            "id": "pindang-v2",
+            "label": "Pindang Serani (Jepara)",
+            "labelLocal": "Pindang Serani",
+            "country": "Indonesia",
+            "region": "Jepara, Central Java",
+            "whatChanges": "Crystal-clear coastal seafood broth soured with bilimbi (belimbing wuluh) and tomatoes.",
+            "howAchieved": null,
+            "whatIsPerceived": null,
+            "targetDishSlug": "pindang-serani",
+            "targetDishName": "Pindang Serani",
+            "axes": {
+              "geographic_granularity": "regency",
+              "cooking_method": "gently poached coastal soup",
+              "base_thickener": "crystal-clear light fish broth",
+              "fat_sweetener_acid": "bilimbi (belimbing wuluh), tomato, lime leaf",
+              "protein_grain_nut": "coastal marine fish / seafood"
+            },
+            "evidence": "unverified"
+          },
+          {
+            "id": "pindang-v3",
+            "label": "Pindang Kudus (Kudus)",
+            "labelLocal": "Pindang Kerbau Kudus",
+            "country": "Indonesia",
+            "region": "Kudus, Central Java",
+            "whatChanges": "Dark earthy water-buffalo or beef soup colored with fermented kluwek nuts and melinjo leaves.",
+            "howAchieved": null,
+            "whatIsPerceived": null,
+            "targetDishSlug": "pindang-kudus",
+            "targetDishName": "Pindang Kudus",
+            "axes": {
+              "geographic_granularity": "regency",
+              "cooking_method": "slow-simmered dark soup",
+              "base_thickener": "fermented black kluwek nut broth",
+              "fat_sweetener_acid": "savory-earthy kluwek, palm sugar, melinjo leaves",
+              "protein_grain_nut": "water buffalo (kerbau) or beef"
+            },
+            "evidence": "unverified"
+          }
+        ],
+        "homonyms": [
+          {
+            "slug": "pindang-patin",
+            "name": "Pindang Patin",
+            "shortDescription": "Palembang sour-spicy freshwater catfish and pineapple soup.",
+            "sharedLabel": "Pindang",
+            "explanation": "Palembang sour-spicy freshwater catfish and pineapple soup.",
+            "evidence": "unverified"
+          },
+          {
+            "slug": "pindang-serani",
+            "name": "Pindang Serani",
+            "shortDescription": "Jepara crystal-clear coastal seafood broth soured with belimbing wuluh.",
+            "sharedLabel": "Pindang",
+            "explanation": "Jepara crystal-clear coastal seafood broth soured with belimbing wuluh.",
+            "evidence": "unverified"
+          },
+          {
+            "slug": "pindang-kudus",
+            "name": "Pindang Kudus",
+            "shortDescription": "Kudus dark fermented-kluwek water buffalo or beef soup with melinjo leaves.",
+            "sharedLabel": "Pindang",
+            "explanation": "Kudus dark fermented-kluwek water buffalo or beef soup with melinjo leaves.",
+            "evidence": "unverified"
+          }
+        ],
+        "variationPins": [
+          {
+            "id": "pin-p1",
+            "label": "Palembang (Pindang Patin)",
+            "countryCode": "ID",
+            "adminRegion": "South Sumatra",
+            "lat": -2.9761,
+            "lng": 104.7754,
+            "notes": null
+          },
+          {
+            "id": "pin-p2",
+            "label": "Jepara (Pindang Serani)",
+            "countryCode": "ID",
+            "adminRegion": "Central Java",
+            "lat": -6.5888,
+            "lng": 110.6684,
+            "notes": null
+          },
+          {
+            "id": "pin-p3",
+            "label": "Kudus (Pindang Kudus)",
+            "countryCode": "ID",
+            "adminRegion": "Central Java",
+            "lat": -6.8048,
+            "lng": 110.8405,
+            "notes": null
+          }
+        ]
+      },
+      "journey": {
+        "slug": "moussaka-greek",
+        "beats": [],
+        "lineages": [],
+        "movements": [],
+        "status": "gap",
+        "withheld": 0,
+        "gap": null
+      }
+    },
+    "pindang-patin": {
+      "dish": {
+        "id": "pilot-pindang-patin",
+        "canonicalName": "Pindang Patin",
+        "slug": "pindang-patin",
+        "shortDescription": "A bright sour-spicy freshwater catfish soup from Palembang, South Sumatra.",
+        "longDescription": null,
+        "originGeoId": null,
+        "originLocation": null,
+        "originDateEarliest": null,
+        "originDateLatest": null,
+        "status": "published",
+        "contentType": "dish",
+        "viewCount": 100,
+        "editCount": 1,
+        "contributorCount": 1,
+        "createdAt": "2026-12-20T00:00:00.000Z",
+        "updatedAt": "2026-12-20T00:00:00.000Z",
+        "createdBy": null,
+        "lastEditedBy": null,
+        "name": "Pindang Patin",
+        "description": "A bright sour-spicy freshwater catfish soup from Palembang, South Sumatra.",
+        "descriptionSentences": null,
+        "machineTranslated": null,
+        "poolABatch": null
+      },
+      "origin": null,
+      "variants": [],
+      "ingredients": [],
+      "categories": [],
+      "tags": [],
+      "dimensions": [],
+      "unsetDimensions": [],
+      "unevidenced": true,
+      "evidence": {
+        "statementCount": 0,
+        "verifiedCount": 0
+      },
+      "names": [
+        {
+          "language": "en",
+          "script": "Latn",
+          "name": "Pindang Patin",
+          "kind": "endonym",
+          "isPrimary": true
+        }
+      ],
+      "availableNameLanguages": [
+        "en"
+      ],
+      "preparations": [],
+      "sources": [],
+      "media": [],
+      "coverImage": null,
+      "availableLanguages": [
+        "en"
+      ],
+      "locale": "en",
+      "requestedLocale": "en",
+      "divergence": {
+        "tier": 4,
+        "entityRole": "VARIANT",
+        "modelingPattern": "DISAMBIGUATION_HUB",
+        "disambiguationSummary": "Pindang Patin — distinct regional dish sharing the Indonesian label Pindang.",
+        "evidence": "unverified",
+        "parentHub": {
+          "slug": "pindang",
+          "name": "Pindang"
+        },
+        "variants": [],
+        "homonyms": [],
+        "variationPins": []
+      },
+      "journey": {
+        "slug": "moussaka-greek",
+        "beats": [],
+        "lineages": [],
+        "movements": [],
+        "status": "gap",
+        "withheld": 0,
+        "gap": null
+      }
+    },
+    "pindang-serani": {
+      "dish": {
+        "id": "pilot-pindang-serani",
+        "canonicalName": "Pindang Serani",
+        "slug": "pindang-serani",
+        "shortDescription": "A crystal-clear coastal seafood soup from Jepara, Central Java.",
+        "longDescription": null,
+        "originGeoId": null,
+        "originLocation": null,
+        "originDateEarliest": null,
+        "originDateLatest": null,
+        "status": "published",
+        "contentType": "dish",
+        "viewCount": 100,
+        "editCount": 1,
+        "contributorCount": 1,
+        "createdAt": "2026-12-20T00:00:00.000Z",
+        "updatedAt": "2026-12-20T00:00:00.000Z",
+        "createdBy": null,
+        "lastEditedBy": null,
+        "name": "Pindang Serani",
+        "description": "A crystal-clear coastal seafood soup from Jepara, Central Java.",
+        "descriptionSentences": null,
+        "machineTranslated": null,
+        "poolABatch": null
+      },
+      "origin": null,
+      "variants": [],
+      "ingredients": [],
+      "categories": [],
+      "tags": [],
+      "dimensions": [],
+      "unsetDimensions": [],
+      "unevidenced": true,
+      "evidence": {
+        "statementCount": 0,
+        "verifiedCount": 0
+      },
+      "names": [
+        {
+          "language": "en",
+          "script": "Latn",
+          "name": "Pindang Serani",
+          "kind": "endonym",
+          "isPrimary": true
+        }
+      ],
+      "availableNameLanguages": [
+        "en"
+      ],
+      "preparations": [],
+      "sources": [],
+      "media": [],
+      "coverImage": null,
+      "availableLanguages": [
+        "en"
+      ],
+      "locale": "en",
+      "requestedLocale": "en",
+      "divergence": {
+        "tier": 4,
+        "entityRole": "VARIANT",
+        "modelingPattern": "DISAMBIGUATION_HUB",
+        "disambiguationSummary": "Pindang Serani — distinct regional dish sharing the Indonesian label Pindang.",
+        "evidence": "unverified",
+        "parentHub": {
+          "slug": "pindang",
+          "name": "Pindang"
+        },
+        "variants": [],
+        "homonyms": [],
+        "variationPins": []
+      },
+      "journey": {
+        "slug": "moussaka-greek",
+        "beats": [],
+        "lineages": [],
+        "movements": [],
+        "status": "gap",
+        "withheld": 0,
+        "gap": null
+      }
+    },
+    "pindang-kudus": {
+      "dish": {
+        "id": "pilot-pindang-kudus",
+        "canonicalName": "Pindang Kudus",
+        "slug": "pindang-kudus",
+        "shortDescription": "A dark, earthy water-buffalo or beef soup from Kudus, Central Java.",
+        "longDescription": null,
+        "originGeoId": null,
+        "originLocation": null,
+        "originDateEarliest": null,
+        "originDateLatest": null,
+        "status": "published",
+        "contentType": "dish",
+        "viewCount": 100,
+        "editCount": 1,
+        "contributorCount": 1,
+        "createdAt": "2026-12-20T00:00:00.000Z",
+        "updatedAt": "2026-12-20T00:00:00.000Z",
+        "createdBy": null,
+        "lastEditedBy": null,
+        "name": "Pindang Kudus",
+        "description": "A dark, earthy water-buffalo or beef soup from Kudus, Central Java.",
+        "descriptionSentences": null,
+        "machineTranslated": null,
+        "poolABatch": null
+      },
+      "origin": null,
+      "variants": [],
+      "ingredients": [],
+      "categories": [],
+      "tags": [],
+      "dimensions": [],
+      "unsetDimensions": [],
+      "unevidenced": true,
+      "evidence": {
+        "statementCount": 0,
+        "verifiedCount": 0
+      },
+      "names": [
+        {
+          "language": "en",
+          "script": "Latn",
+          "name": "Pindang Kudus",
+          "kind": "endonym",
+          "isPrimary": true
+        }
+      ],
+      "availableNameLanguages": [
+        "en"
+      ],
+      "preparations": [],
+      "sources": [],
+      "media": [],
+      "coverImage": null,
+      "availableLanguages": [
+        "en"
+      ],
+      "locale": "en",
+      "requestedLocale": "en",
+      "divergence": {
+        "tier": 4,
+        "entityRole": "VARIANT",
+        "modelingPattern": "DISAMBIGUATION_HUB",
+        "disambiguationSummary": "Pindang Kudus — distinct regional dish sharing the Indonesian label Pindang.",
+        "evidence": "unverified",
+        "parentHub": {
+          "slug": "pindang",
+          "name": "Pindang"
+        },
+        "variants": [],
+        "homonyms": [],
+        "variationPins": []
+      },
+      "journey": {
+        "slug": "moussaka-greek",
+        "beats": [],
+        "lineages": [],
+        "movements": [],
+        "status": "gap",
+        "withheld": 0,
+        "gap": null
+      }
+    },
+    "ayam-betutu": {
+      "dish": {
+        "id": "pilot-ayam-betutu",
+        "canonicalName": "Ayam Betutu",
+        "slug": "ayam-betutu",
+        "shortDescription": "A spiced Balinese chicken dish prepared with base genep aromatics that diverges sharply across Bali between Gianyar dry husk-roasting and Gilimanuk fiery wet-braising.",
+        "longDescription": null,
+        "originGeoId": null,
+        "originLocation": null,
+        "originDateEarliest": null,
+        "originDateLatest": null,
+        "status": "published",
+        "contentType": "dish",
+        "viewCount": 100,
+        "editCount": 1,
+        "contributorCount": 1,
+        "createdAt": "2026-12-20T00:00:00.000Z",
+        "updatedAt": "2026-12-20T00:00:00.000Z",
+        "createdBy": null,
+        "lastEditedBy": null,
+        "name": "Ayam Betutu",
+        "description": "A spiced Balinese chicken dish prepared with base genep aromatics that diverges sharply across Bali between Gianyar dry husk-roasting and Gilimanuk fiery wet-braising.",
+        "descriptionSentences": null,
+        "machineTranslated": null,
+        "poolABatch": null
+      },
+      "origin": null,
+      "variants": [],
+      "ingredients": [],
+      "categories": [],
+      "tags": [],
+      "dimensions": [],
+      "unsetDimensions": [],
+      "unevidenced": true,
+      "evidence": {
+        "statementCount": 0,
+        "verifiedCount": 0
+      },
+      "names": [
+        {
+          "language": "en",
+          "script": "Latn",
+          "name": "Ayam Betutu",
+          "kind": "endonym",
+          "isPrimary": true
+        }
+      ],
+      "availableNameLanguages": [
+        "en"
+      ],
+      "preparations": [],
+      "sources": [],
+      "media": [],
+      "coverImage": null,
+      "availableLanguages": [
+        "en"
+      ],
+      "locale": "en",
+      "requestedLocale": "en",
+      "divergence": {
+        "tier": 2,
+        "entityRole": "HUB",
+        "modelingPattern": "SINGLE_ENTITY_WITH_VARIANTS",
+        "disambiguationSummary": "Across roughly 100 km on Bali, Ayam Betutu flips cooking method and moisture target between Gianyar's dry 8-12 h husk-roasted whole bird and Gilimanuk's wet fiery braised kuah.",
+        "evidence": "unverified",
+        "parentHub": null,
+        "variants": [
+          {
+            "id": "betutu-v1",
+            "label": "Gianyar style (Central Bali)",
+            "labelLocal": "Betutu Gianyar",
+            "country": "Indonesia",
+            "region": "Gianyar Regency, Bali",
+            "whatChanges": "Dry slow-roasted whole bird stuffed with finely ground base genep and cassava leaves, wrapped in banana leaf and areca palm sheath.",
+            "howAchieved": null,
+            "whatIsPerceived": null,
+            "targetDishSlug": null,
+            "targetDishName": null,
+            "axes": {
+              "geographic_granularity": "regency",
+              "cooking_method": "dry slow-roasted 8-12 h under smoldering rice husks (sekam)",
+              "structure_assembly": "whole bird stuffed inside and wrapped in banana leaf and pelepah pinang",
+              "base_thickener": "dry aromatic spice paste (no broth)",
+              "fat_sweetener_acid": "coconut oil, shrimp paste, aromatic roots",
+              "protein_grain_nut": "whole free-range chicken (or duck)"
+            },
+            "evidence": "unverified"
+          },
+          {
+            "id": "betutu-v2",
+            "label": "Gilimanuk style (West Bali)",
+            "labelLocal": "Betutu Gilimanuk",
+            "country": "Indonesia",
+            "region": "Gilimanuk, Jembrana Regency, Bali",
+            "whatChanges": "Wet-braised chicken served in an abundant, fiery spiced broth (kuah) built on coarsely chopped (rajang) aromatics.",
+            "howAchieved": null,
+            "whatIsPerceived": null,
+            "targetDishSlug": null,
+            "targetDishName": null,
+            "axes": {
+              "geographic_granularity": "sub_district",
+              "cooking_method": "wet-braised in an open pot",
+              "structure_assembly": "cut chicken served wet in fiery kuah with coarsely chopped aromatics",
+              "base_thickener": "thin fiery spiced broth (kuah)",
+              "fat_sweetener_acid": "high bird's-eye chili load, coconut oil, lime",
+              "protein_grain_nut": "chicken served with plecing kangkung and peanuts"
+            },
+            "evidence": "unverified"
+          }
+        ],
+        "homonyms": [],
+        "variationPins": [
+          {
+            "id": "pin-b1",
+            "label": "Gianyar Regency (Dry Husk-Roasted)",
+            "countryCode": "ID",
+            "adminRegion": "Bali",
+            "lat": -8.5449,
+            "lng": 115.3255,
+            "notes": null
+          },
+          {
+            "id": "pin-b2",
+            "label": "Gilimanuk, Jembrana (Wet Fiery Kuah)",
+            "countryCode": "ID",
+            "adminRegion": "Bali",
+            "lat": -8.1636,
+            "lng": 114.4391,
+            "notes": null
+          }
+        ]
+      },
+      "journey": {
+        "slug": "moussaka-greek",
         "beats": [],
         "lineages": [],
         "movements": [],
@@ -43032,7 +43387,7 @@
             "directionKnown": true,
             "role": "either",
             "other": {
-              "slug": "ramen-japanese",
+              "slug": "ramen",
               "name": "Ramen"
             },
             "reason": "Both Asian brothy noodle soups that crossed paths via Chinese diaspora",
@@ -43046,7 +43401,7 @@
             "directionKnown": true,
             "role": "either",
             "other": {
-              "slug": "ramen-japanese",
+              "slug": "ramen",
               "name": "Ramen"
             },
             "reason": "Both Asian brothy noodle soups that crossed paths via Chinese diaspora",
@@ -43387,189 +43742,34 @@
         "connections": 2
       }
     },
-    "ramen-japanese": {
+    "ramen": {
       "dish": {
-        "id": "4f6aeb4a-e8ef-443d-94d4-2f59dbff9f44",
-        "slug": "ramen-japanese",
-        "canonicalName": "Ramen"
+        "id": "c950965d-e83d-4b8e-9459-5f476259b9f6",
+        "slug": "ramen",
+        "canonicalName": "ramen"
       },
-      "placesAndTraditions": [
-        {
-          "id": "5182c3e9-db55-4e28-b0e0-ebef0922db6b",
-          "relationship": "legacy_unreviewed",
-          "entityKind": "place",
-          "entityId": "44337f03-ab2b-4ab9-96b4-3eb051e82b8f",
-          "name": "Japan",
-          "isoCode": "JP",
-          "placeEntityType": "country",
-          "qualifiers": {
-            "legacyOriginName": "Japan",
-            "legacyOriginGeoId": "44337f03-ab2b-4ab9-96b4-3eb051e82b8f",
-            "legacySourceClass": "S6"
-          },
-          "evidence": {
-            "status": "unevidenced",
-            "dispute": null,
-            "research": null
-          },
-          "reviewState": "unreviewed"
-        },
-        {
-          "id": "5fcd809c-0215-4327-af07-d8b2644221f6",
-          "relationship": "legacy_unreviewed",
-          "entityKind": "community",
-          "entityId": "39456c9f-2f12-4e63-9304-c6155006cd03",
-          "name": "Japanese cuisine",
-          "isoCode": null,
-          "placeEntityType": null,
-          "qualifiers": {
-            "legacyStatus": "active",
-            "legacyCuisine": "japanese",
-            "legacyIsPrimary": false,
-            "legacyProvenance": "preparation"
-          },
-          "evidence": {
-            "status": "unevidenced",
-            "dispute": null,
-            "research": null
-          },
-          "reviewState": "unreviewed"
-        }
-      ],
+      "placesAndTraditions": [],
       "foodFamilies": {
         "family": [
           {
-            "name": "Noodle Soup",
-            "slug": "noodle-soup"
+            "name": "Soup",
+            "slug": "soup"
           }
         ],
-        "technique": [
-          {
-            "name": "Boiling",
-            "slug": "boiling"
-          },
-          {
-            "name": "Simmering",
-            "slug": "simmering"
-          }
-        ],
-        "course": [
-          {
-            "name": "Main course",
-            "slug": "main-course"
-          }
-        ],
+        "technique": [],
+        "course": [],
         "ingredientCategory": [],
         "context": []
       },
       "historyAndConnections": {
         "claims": [],
-        "connections": [
-          {
-            "id": "d86bc0ae-1add-505a-9c71-05a8312a477e",
-            "relationship": "family",
-            "relationshipName": "Family",
-            "isSymmetric": true,
-            "directionKnown": true,
-            "role": "either",
-            "other": {
-              "slug": "khao-soi",
-              "name": "Khao Soi"
-            },
-            "reason": "Both noodle soups with a clear broth and protein topping",
-            "status": "active"
-          },
-          {
-            "id": "d86bc0ae-1add-505a-9c71-05a8312a477e",
-            "relationship": "family",
-            "relationshipName": "Family",
-            "isSymmetric": true,
-            "directionKnown": true,
-            "role": "either",
-            "other": {
-              "slug": "khao-soi",
-              "name": "Khao Soi"
-            },
-            "reason": "Both noodle soups with a clear broth and protein topping",
-            "status": "active"
-          },
-          {
-            "id": "47911e35-1000-512e-abaa-6becdf9b174a",
-            "relationship": "family",
-            "relationshipName": "Family",
-            "isSymmetric": true,
-            "directionKnown": true,
-            "role": "either",
-            "other": {
-              "slug": "udon",
-              "name": "Udon"
-            },
-            "reason": "Both Japanese wheat-noodle dishes, ramen thinner and richer",
-            "status": "active"
-          },
-          {
-            "id": "9dbc1b02-5111-5ea2-a96a-ee0a91a971e7",
-            "relationship": "similar_form",
-            "relationshipName": "Similar form",
-            "isSymmetric": true,
-            "directionKnown": true,
-            "role": "either",
-            "other": {
-              "slug": "pho-vietnamese",
-              "name": "Phở"
-            },
-            "reason": "Both Asian brothy noodle soups that crossed paths via Chinese diaspora",
-            "status": "active"
-          },
-          {
-            "id": "9dbc1b02-5111-5ea2-a96a-ee0a91a971e7",
-            "relationship": "similar_form",
-            "relationshipName": "Similar form",
-            "isSymmetric": true,
-            "directionKnown": true,
-            "role": "either",
-            "other": {
-              "slug": "pho-vietnamese",
-              "name": "Phở"
-            },
-            "reason": "Both Asian brothy noodle soups that crossed paths via Chinese diaspora",
-            "status": "active"
-          },
-          {
-            "id": "93bc2cb5-9c3c-5d3a-ac6b-ee1f8763eff4",
-            "relationship": "similar_serving",
-            "relationshipName": "Similar serving",
-            "isSymmetric": true,
-            "directionKnown": true,
-            "role": "either",
-            "other": {
-              "slug": "congee",
-              "name": "Congee"
-            },
-            "reason": "Both warm, slow-cooked grain or noodle bowls eaten any time of day",
-            "status": "active"
-          },
-          {
-            "id": "93bc2cb5-9c3c-5d3a-ac6b-ee1f8763eff4",
-            "relationship": "similar_serving",
-            "relationshipName": "Similar serving",
-            "isSymmetric": true,
-            "directionKnown": true,
-            "role": "either",
-            "other": {
-              "slug": "congee",
-              "name": "Congee"
-            },
-            "reason": "Both warm, slow-cooked grain or noodle bowls eaten any time of day",
-            "status": "active"
-          }
-        ],
+        "connections": [],
         "dates": []
       },
       "legacy": {
         "origin": {
-          "name": "Japan",
-          "isoCode": "JP",
+          "name": "China",
+          "isoCode": "CN",
           "entityType": "country",
           "label": "Associated with",
           "isDiscoveryData": true,
@@ -43577,16 +43777,16 @@
         }
       },
       "counts": {
-        "dishes": 100,
-        "places": 37,
-        "communities": 32,
-        "families": 27,
+        "dishes": 1474,
+        "places": 180,
+        "communities": 108,
+        "families": 123,
         "connections": 82
       },
       "published": {
         "associations": 2,
         "claims": 0,
-        "connections": 7
+        "connections": 0
       }
     },
     "goulash-hungarian": {
@@ -48198,7 +48398,7 @@
             "directionKnown": true,
             "role": "either",
             "other": {
-              "slug": "ramen-japanese",
+              "slug": "ramen",
               "name": "Ramen"
             },
             "reason": "Both noodle soups with a clear broth and protein topping",
@@ -48212,7 +48412,7 @@
             "directionKnown": true,
             "role": "either",
             "other": {
-              "slug": "ramen-japanese",
+              "slug": "ramen",
               "name": "Ramen"
             },
             "reason": "Both noodle soups with a clear broth and protein topping",
@@ -48664,7 +48864,7 @@
             "directionKnown": true,
             "role": "either",
             "other": {
-              "slug": "ramen-japanese",
+              "slug": "ramen",
               "name": "Ramen"
             },
             "reason": "Both warm, slow-cooked grain or noodle bowls eaten any time of day",
@@ -48692,7 +48892,7 @@
             "directionKnown": true,
             "role": "either",
             "other": {
-              "slug": "ramen-japanese",
+              "slug": "ramen",
               "name": "Ramen"
             },
             "reason": "Both warm, slow-cooked grain or noodle bowls eaten any time of day",
@@ -55145,53 +55345,6 @@
         "connections": 0
       }
     },
-    "ramen": {
-      "dish": {
-        "id": "c950965d-e83d-4b8e-9459-5f476259b9f6",
-        "slug": "ramen",
-        "canonicalName": "ramen"
-      },
-      "placesAndTraditions": [],
-      "foodFamilies": {
-        "family": [
-          {
-            "name": "Soup",
-            "slug": "soup"
-          }
-        ],
-        "technique": [],
-        "course": [],
-        "ingredientCategory": [],
-        "context": []
-      },
-      "historyAndConnections": {
-        "claims": [],
-        "connections": [],
-        "dates": []
-      },
-      "legacy": {
-        "origin": {
-          "name": "China",
-          "isoCode": "CN",
-          "entityType": "country",
-          "label": "Associated with",
-          "isDiscoveryData": true,
-          "warning": "This is a discovery value, not a reviewed historical claim. It has not been checked against a qualifying source."
-        }
-      },
-      "counts": {
-        "dishes": 1474,
-        "places": 180,
-        "communities": 108,
-        "families": 123,
-        "connections": 82
-      },
-      "published": {
-        "associations": 2,
-        "claims": 0,
-        "connections": 0
-      }
-    },
     "shakshouka": {
       "dish": {
         "id": "a5031691-36a9-42b4-bdea-54639c3710a5",
@@ -55285,11 +55438,186 @@
         "claims": 0,
         "connections": 0
       }
+    },
+    "pindang": {
+      "counts": {
+        "dishes": 0,
+        "places": 0,
+        "communities": 0,
+        "families": 0,
+        "connections": 0
+      },
+      "dish": {
+        "id": null,
+        "slug": null,
+        "canonicalName": null
+      },
+      "foodFamilies": {
+        "family": [],
+        "technique": [],
+        "course": [],
+        "ingredientCategory": [],
+        "context": []
+      },
+      "historyAndConnections": {
+        "claims": [],
+        "connections": [],
+        "dates": []
+      },
+      "legacy": {
+        "origin": null
+      },
+      "placesAndTraditions": [],
+      "published": {
+        "associations": 0,
+        "claims": 0,
+        "connections": 0
+      }
+    },
+    "pindang-patin": {
+      "counts": {
+        "dishes": 0,
+        "places": 0,
+        "communities": 0,
+        "families": 0,
+        "connections": 0
+      },
+      "dish": {
+        "id": null,
+        "slug": null,
+        "canonicalName": null
+      },
+      "foodFamilies": {
+        "family": [],
+        "technique": [],
+        "course": [],
+        "ingredientCategory": [],
+        "context": []
+      },
+      "historyAndConnections": {
+        "claims": [],
+        "connections": [],
+        "dates": []
+      },
+      "legacy": {
+        "origin": null
+      },
+      "placesAndTraditions": [],
+      "published": {
+        "associations": 0,
+        "claims": 0,
+        "connections": 0
+      }
+    },
+    "pindang-serani": {
+      "counts": {
+        "dishes": 0,
+        "places": 0,
+        "communities": 0,
+        "families": 0,
+        "connections": 0
+      },
+      "dish": {
+        "id": null,
+        "slug": null,
+        "canonicalName": null
+      },
+      "foodFamilies": {
+        "family": [],
+        "technique": [],
+        "course": [],
+        "ingredientCategory": [],
+        "context": []
+      },
+      "historyAndConnections": {
+        "claims": [],
+        "connections": [],
+        "dates": []
+      },
+      "legacy": {
+        "origin": null
+      },
+      "placesAndTraditions": [],
+      "published": {
+        "associations": 0,
+        "claims": 0,
+        "connections": 0
+      }
+    },
+    "pindang-kudus": {
+      "counts": {
+        "dishes": 0,
+        "places": 0,
+        "communities": 0,
+        "families": 0,
+        "connections": 0
+      },
+      "dish": {
+        "id": null,
+        "slug": null,
+        "canonicalName": null
+      },
+      "foodFamilies": {
+        "family": [],
+        "technique": [],
+        "course": [],
+        "ingredientCategory": [],
+        "context": []
+      },
+      "historyAndConnections": {
+        "claims": [],
+        "connections": [],
+        "dates": []
+      },
+      "legacy": {
+        "origin": null
+      },
+      "placesAndTraditions": [],
+      "published": {
+        "associations": 0,
+        "claims": 0,
+        "connections": 0
+      }
+    },
+    "ayam-betutu": {
+      "counts": {
+        "dishes": 0,
+        "places": 0,
+        "communities": 0,
+        "families": 0,
+        "connections": 0
+      },
+      "dish": {
+        "id": null,
+        "slug": null,
+        "canonicalName": null
+      },
+      "foodFamilies": {
+        "family": [],
+        "technique": [],
+        "course": [],
+        "ingredientCategory": [],
+        "context": []
+      },
+      "historyAndConnections": {
+        "claims": [],
+        "connections": [],
+        "dates": []
+      },
+      "legacy": {
+        "origin": null
+      },
+      "placesAndTraditions": [],
+      "published": {
+        "associations": 0,
+        "claims": 0,
+        "connections": 0
+      }
     }
   },
   "counts": {
     "counts": {
-      "dishes": 115,
+      "dishes": 119,
       "places": 37,
       "communities": 32,
       "families": 25,
@@ -55969,7 +56297,7 @@
         "strength": 3,
         "hasSource": false,
         "from": {
-          "slug": "ramen-japanese",
+          "slug": "ramen",
           "name": "Ramen",
           "lat": 35.6762,
           "lng": 139.6503
@@ -56277,7 +56605,7 @@
         "strength": 4,
         "hasSource": true,
         "from": {
-          "slug": "ramen-japanese",
+          "slug": "ramen",
           "name": "Ramen",
           "lat": 35.6762,
           "lng": 139.6503
@@ -56415,7 +56743,7 @@
           "lng": 113.2644
         },
         "to": {
-          "slug": "ramen-japanese",
+          "slug": "ramen",
           "name": "Ramen",
           "lat": 35.6762,
           "lng": 139.6503

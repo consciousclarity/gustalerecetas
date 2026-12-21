@@ -199,6 +199,33 @@ export function registerDishMapRoute(app: FastifyInstance): void {
       addFacet(r.dish_slug, "course", r.facet_slug, r.facet_name);
     }
 
+    const variationPinRows = (await db.execute(sql`
+      SELECT
+        l.id,
+        d.slug AS dish_slug,
+        d.canonical_name AS dish_name,
+        l.label,
+        l.country_code,
+        l.admin_region,
+        l.latitude::float8 AS lat,
+        l.longitude::float8 AS lng,
+        l.notes
+      FROM public.dish_locations l
+      JOIN public.dishes d ON d.id = l.dish_id AND d.status = 'published'
+      WHERE l.location_type = 'variation_point'
+      ORDER BY d.canonical_name ASC, l.label ASC
+    `)) as unknown as Array<{
+      id: string;
+      dish_slug: string;
+      dish_name: string;
+      label: string | null;
+      country_code: string | null;
+      admin_region: string | null;
+      lat: number;
+      lng: number;
+      notes: string | null;
+    }>;
+
     return {
       dishes: rows.map((r) => {
         const facets = facetsByDish.get(r.slug);
@@ -225,6 +252,18 @@ export function registerDishMapRoute(app: FastifyInstance): void {
           },
         };
       }),
+      // Regional variation pins (migration 0077 / dish_locations)
+      variationPins: variationPinRows.map((p) => ({
+        id: p.id,
+        dishSlug: p.dish_slug,
+        dishName: p.dish_name,
+        label: p.label ?? p.admin_region ?? p.dish_name,
+        countryCode: p.country_code,
+        adminRegion: p.admin_region,
+        lat: Number(p.lat),
+        lng: Number(p.lng),
+        notes: p.notes,
+      })),
       // The facet vocabulary, with its labels, so the rail can build
       // its dropdowns from ONE map instead of three round trips.
       facets: {

@@ -6,6 +6,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  smallint,
   text,
   timestamp,
   unique,
@@ -42,6 +43,24 @@ import {
 
 export const dishStatus = ["draft", "published", "archived"] as const;
 export type DishStatus = (typeof dishStatus)[number];
+
+export const dishEntityRole = [
+  "CANONICAL",
+  "HUB",
+  "VARIANT",
+  "HOMONYM_HUB",
+] as const;
+export type DishEntityRole = (typeof dishEntityRole)[number];
+
+export const dishModelingPattern = [
+  "SINGLE_ENTITY_WITH_VARIANTS",
+  "UMBRELLA_PARENT_WITH_CHILD_ENTITIES",
+  "DISAMBIGUATION_HUB",
+] as const;
+export type DishModelingPattern = (typeof dishModelingPattern)[number];
+
+export const dishDivergenceTier = [1, 2, 3, 4] as const;
+export type DishDivergenceTier = (typeof dishDivergenceTier)[number];
 
 export const dishes = pgTable(
   "dishes",
@@ -90,6 +109,18 @@ export const dishes = pgTable(
     // migration is lossless.
     createdBy: text("created_by"),
     lastEditedBy: text("last_edited_by"),
+    // Culinary Polysemy & Geographic Divergence (migration 0077)
+    divergenceTier: smallint("divergence_tier").$type<DishDivergenceTier>(),
+    entityRole: text("entity_role")
+      .$type<DishEntityRole>()
+      .notNull()
+      .default("CANONICAL"),
+    modelingPattern: text("modeling_pattern").$type<DishModelingPattern>(),
+    disambiguationSummary: text("disambiguation_summary"),
+    divergenceEvidenceStatus: text("divergence_evidence_status")
+      .$type<EvidenceStatus>()
+      .notNull()
+      .default("unevidenced"),
   },
   (t) => ({
     statusCheck: check(
@@ -814,6 +845,35 @@ export const dishDimensionUnset = pgTable(
     dishDimKey: unique("dish_dimension_unset_dish_id_dimension_key").on(
       t.dishId,
       t.dimension,
+    ),
+  }),
+);
+
+// =====================================================================
+// DISH SLUG REDIRECTS (migration 0077)
+// =====================================================================
+// Database-backed 1-hop redirect map. A BEFORE INSERT OR UPDATE trigger
+// flattens any multi-hop chain and rejects cycles.
+export const dishSlugRedirects = pgTable(
+  "dish_slug_redirects",
+  {
+    fromSlug: text("from_slug").primaryKey(),
+    toSlug: text("to_slug").notNull(),
+    httpStatus: smallint("http_status").notNull().default(301),
+    reason: text("reason").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    toSlugIdx: index("dish_slug_redirects_to_slug_idx").on(t.toSlug),
+    noSelfCheck: check(
+      "dish_slug_redirects_no_self_check",
+      sql`${t.fromSlug} <> ${t.toSlug}`,
+    ),
+    httpStatusCheck: check(
+      "dish_slug_redirects_http_status_check",
+      sql`${t.httpStatus} IN (301, 308)`,
     ),
   }),
 );

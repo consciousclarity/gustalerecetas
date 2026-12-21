@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate-diffusion-graph.mjs",
-  "source": "https://api.gustale.com (live, 115 published dishes, 81 of them with geometry, captured 2026-12-15T12:49:08.150Z)",
+  "source": "https://api.gustale.com (live, 119 published dishes, 81 of them with geometry, captured 2026-12-15T12:49:08.150Z)",
   "eras": [
     {
       "id": "pre-1600",

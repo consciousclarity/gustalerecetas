@@ -27,6 +27,12 @@ import type { FastifyInstance } from "fastify";
 import { httpError } from "../errors.js";
 import { isArchivalScan } from "../lib/archival-scan.js";
 import {
+  listDishSlugRedirects,
+  probeDivergenceCapabilities,
+  readDishDivergence,
+  resolveDishSlugRedirect,
+} from "../lib/dish-divergence.js";
+import {
   bumpViewCount,
   extractLatLng,
   mapVariantsToUrls,
@@ -44,9 +50,16 @@ import {
 } from "../lib/vocabulary-labels.js";
 
 export function registerDishDetailRoute(app: FastifyInstance): void {
+  // List all active 1-hop DB-backed dish slug redirects (migration 0077).
+  app.get("/api/redirects/dishes", async () => {
+    const caps = await probeDivergenceCapabilities();
+    const redirects = await listDishSlugRedirects(caps);
+    return { redirects };
+  });
+
   // Get one dish by slug (with variants, ingredients, translations,
   // preparations, sources, media, origin geometry, editors)
-  app.get("/api/dishes/:slug", async (request, _reply) => {
+  app.get("/api/dishes/:slug", async (request, reply) => {
     const { slug } = slugParamSchema.parse(request.params);
     const query = request.query as { language?: string };
     const language = query.language ?? "en";
@@ -56,21 +69,79 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
     // notice", which the client shows when `locale` is not `language`.
     const locale = resolveLocale(language);
 
-    const dish = await db
-      .select()
-      .from(dishes)
-      .where(eq(dishes.slug, slug))
-      .limit(1);
+    const divergenceCaps = await probeDivergenceCapabilities();
 
-    if (dish.length === 0) {
-      throw httpError(404, "not_found", "Dish not found");
-    }
+    const baseSelect = {
+      id: dishes.id,
+      canonicalName: dishes.canonicalName,
+      slug: dishes.slug,
+      shortDescription: dishes.shortDescription,
+      longDescription: dishes.longDescription,
+      originGeoId: dishes.originGeoId,
+      originLocation: dishes.originLocation,
+      originDateEarliest: dishes.originDateEarliest,
+      originDateLatest: dishes.originDateLatest,
+      status: dishes.status,
+      contentType: dishes.contentType,
+      poolABatch: dishes.poolABatch,
+      viewCount: dishes.viewCount,
+      editCount: dishes.editCount,
+      contributorCount: dishes.contributorCount,
+      createdAt: dishes.createdAt,
+      updatedAt: dishes.updatedAt,
+      createdBy: dishes.createdBy,
+      lastEditedBy: dishes.lastEditedBy,
+    };
 
-    const dishRow = dish[0]!;
+    const dish = divergenceCaps.hasDishDivergenceColumns
+      ? await db
+          .select({
+            ...baseSelect,
+            divergenceTier: dishes.divergenceTier,
+            entityRole: dishes.entityRole,
+            modelingPattern: dishes.modelingPattern,
+            disambiguationSummary: dishes.disambiguationSummary,
+            divergenceEvidenceStatus: dishes.divergenceEvidenceStatus,
+          })
+          .from(dishes)
+          .where(eq(dishes.slug, slug))
+          .limit(1)
+      : (
+          await db
+            .select(baseSelect)
+            .from(dishes)
+            .where(eq(dishes.slug, slug))
+            .limit(1)
+        ).map((row) => ({
+          ...row,
+          divergenceTier: null,
+          entityRole: "CANONICAL" as const,
+          modelingPattern: null,
+          disambiguationSummary: null,
+          divergenceEvidenceStatus: "unevidenced" as const,
+        }));
 
-    // A1: drafts (and archived) are not visible to anonymous reads.
-    // Authenticated moderators+ would query a different route; out of scope here.
-    if (dishRow.status !== "published") {
+    const dishRow = dish[0];
+
+    // A1: missing, draft, or archived slugs check DB-backed 1-hop redirects
+    // before returning 404.
+    if (dishRow?.status !== "published") {
+      const redirect = await resolveDishSlugRedirect(slug, divergenceCaps);
+      if (redirect) {
+        const qs = query.language
+          ? `?language=${encodeURIComponent(query.language)}`
+          : "";
+        return reply
+          .code(redirect.httpStatus)
+          .header("location", `/api/dishes/${redirect.toSlug}${qs}`)
+          .send({
+            redirect: true,
+            fromSlug: redirect.fromSlug,
+            toSlug: redirect.toSlug,
+            httpStatus: redirect.httpStatus,
+            reason: redirect.reason,
+          });
+      }
       throw httpError(404, "not_found", "Dish not found");
     }
 
@@ -690,7 +761,10 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
       unsetRows as unknown as Array<{ dimension: string; reason: string }>
     ).map((r) => ({ dimension: r.dimension, reason: r.reason }));
 
-    const spectrum = await readDishSpectrum(dishRow.id, spectrumCaps);
+    const [spectrum, divergence] = await Promise.all([
+      readDishSpectrum(dishRow.id, spectrumCaps),
+      readDishDivergence(dishRow.id, dishRow, divergenceCaps),
+    ]);
 
     return {
       dish: {
@@ -719,6 +793,8 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
       sensoryProfile: spectrum.sensoryProfile,
       servingProfile: spectrum.servingProfile,
       accompaniments: spectrum.accompaniments,
+      // Culinary Polysemy & Geographic Divergence (migration 0077)
+      divergence,
       // The Pool A publication badge: this dish is published but none
       // of its statements is verified, so the page must say so.
       unevidenced,

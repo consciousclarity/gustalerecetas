@@ -164,7 +164,8 @@ export const DISH_REDIRECTS: Record<string, string> = {
   "hamburger": "hamburger-american",
   "moussaka": "moussaka-greek",
   "paella": "paella-valenciana",
-  "ramen": "ramen-japanese",
+  // 0077: folded national-suffixed slug into the canonical ramen hub.
+  "ramen-japanese": "ramen",
   "tagine": "tagine-moroccan",
   "nasi-campur": "nasi-campur-bali",
 };

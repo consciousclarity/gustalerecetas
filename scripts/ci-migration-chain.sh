@@ -633,6 +633,7 @@ MIGRATION_0073=db/migrations/0073_bundles_applied_ledger.sql
 MIGRATION_0074=db/migrations/0074_anatomy_illustration_jobs.sql
 MIGRATION_0075=db/migrations/0075_dish_practice_notes.sql
 MIGRATION_0076=db/migrations/0076_dish_spectrum.sql
+MIGRATION_0077=db/migrations/0077_dish_divergence_taxonomy.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -1896,6 +1897,19 @@ grep -qE 'DISH_SPECTRUM_0076_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/m0076.lo
   || { echo "FAILED: 0076 did not report a non-zero PASS count"; grep -E 'DISH_SPECTRUM_0076_PROOFS' /tmp/m0076.log | tail -3; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'DISH_SPECTRUM_0076_PROOFS' /tmp/m0076.log | tail -1 || true
+
+# 0077 -- culinary polysemy & geographic divergence (Tiers 1-4),
+# DB-backed 1-hop slug redirects, and vertical-slice pilot entities.
+echo "--- 0077 dish divergence taxonomy"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0077" >/tmp/m0077.log 2>&1 \
+  || { echo "FAILED: 0077_dish_divergence_taxonomy"; grep -E 'ERROR|NOTICE' /tmp/m0077.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the dish divergence taxonomy" "DISH_DIVERGENCE_0077_PROOFS" /tmp/m0077.log \
+  || { echo "FAILED: the 0077 marker check"; fail=1; }
+grep -qE 'DISH_DIVERGENCE_0077_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/m0077.log \
+  || { echo "FAILED: 0077 did not report a non-zero PASS count"; grep -E 'DISH_DIVERGENCE_0077_PROOFS' /tmp/m0077.log | tail -3; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'DISH_DIVERGENCE_0077_PROOFS' /tmp/m0077.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

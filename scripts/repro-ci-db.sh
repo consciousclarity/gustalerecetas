@@ -1202,6 +1202,16 @@ if ! grep -qE 'DISH_SPECTRUM_0076_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/rep
 fi
 grep -E 'DISH_SPECTRUM_0076_PROOFS' /tmp/repro_0076.log | tail -1 || true
 
+step "0077 dish divergence taxonomy"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0077_dish_divergence_taxonomy.sql" > /tmp/repro_0077.log 2>&1 \
+  || { echo "  FAILED: 0077_dish_divergence_taxonomy"; grep -E 'ERROR' /tmp/repro_0077.log | head -8; fail=1; }
+if ! grep -qE 'DISH_DIVERGENCE_0077_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_0077.log; then
+  echo "  FAILED: the 0077 proofs did not run."
+  grep -E 'DISH_DIVERGENCE_0077_PROOFS' /tmp/repro_0077.log || true
+  fail=1
+fi
+grep -E 'DISH_DIVERGENCE_0077_PROOFS' /tmp/repro_0077.log | tail -1 || true
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

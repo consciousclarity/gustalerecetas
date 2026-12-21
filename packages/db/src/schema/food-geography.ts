@@ -12,6 +12,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { dishes } from "./dishes.js";
+import { geoEntities } from "./geography.js";
 import { sources } from "./sources.js";
 
 // =====================================================================
@@ -118,6 +119,9 @@ export const dishRegions = pgTable(
     confidence: integer("confidence"),
     isPrimary: boolean("is_primary").notNull().default(false),
     notes: text("notes"),
+    geoEntityId: uuid("geo_entity_id").references(() => geoEntities.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -163,6 +167,9 @@ export const dishLocations = pgTable(
     confidence: integer("confidence"),
     isPrimary: boolean("is_primary").notNull().default(false),
     notes: text("notes"),
+    geoEntityId: uuid("geo_entity_id").references(() => geoEntities.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
