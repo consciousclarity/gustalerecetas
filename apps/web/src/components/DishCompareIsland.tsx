@@ -42,6 +42,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { divergenceTierLabel } from "../lib/dishDivergence";
 import type { EvidenceInput } from "../lib/evidenceLabel";
 import { EvidenceLabel } from "./EvidenceLabel";
 
@@ -215,10 +216,26 @@ export interface CompareVerdict {
   relations: CompareRelationEntry[];
 }
 
+export interface CompareDivergenceSide {
+  tier: 1 | 2 | 3 | 4 | null;
+  entityRole: "CANONICAL" | "HUB" | "VARIANT" | "HOMONYM_HUB";
+  disambiguationSummary: string | null;
+  evidence: "documented" | "likely" | "disputed" | "unverified";
+}
+
+export interface CompareDivergence {
+  relationship: "lexical_homonym" | "divergent_relatives" | "independent_tiers";
+  note: string | null;
+  evidence: "documented" | "likely" | "disputed" | "unverified";
+  a: CompareDivergenceSide;
+  b: CompareDivergenceSide;
+}
+
 export interface CompareResponse {
   a: CompareSummary;
   b: CompareSummary;
   verdict: CompareVerdict;
+  divergence?: CompareDivergence | null;
   ingredients: { a: CompareDiff; b: CompareDiff };
   categories: { a: CompareDiff; b: CompareDiff };
   depth: { a: CompareDepth; b: CompareDepth };
@@ -851,6 +868,73 @@ export function DishCompareIsland({
                 </div>
               ) : null}
             </section>
+
+            {/* ── Divergence & polysemy context (0077 / 0078) ───────── */}
+            {data.divergence ? (
+              <section
+                className={`compare-divergence compare-divergence--${data.divergence.relationship}`}
+                aria-labelledby="compare-divergence-heading"
+              >
+                <div className="compare-divergence__head">
+                  <p className="compare-divergence__kicker">
+                    {data.divergence.relationship === "lexical_homonym"
+                      ? "False-friend warning · Lexical homonyms"
+                      : data.divergence.relationship === "divergent_relatives"
+                        ? "Regional divergence · Shared root"
+                        : "Regional divergence profile"}
+                  </p>
+                  <EvidenceLabel
+                    subject="claim"
+                    resolvedTier={data.divergence.evidence}
+                  />
+                </div>
+                <h2
+                  className="compare-divergence__heading"
+                  id="compare-divergence-heading"
+                >
+                  {data.divergence.relationship === "lexical_homonym"
+                    ? `${data.a.name} and ${data.b.name} share a name, not a preparation`
+                    : data.divergence.relationship === "divergent_relatives"
+                      ? `How ${data.a.name} and ${data.b.name} diverged across regions`
+                      : "How each dish varies regionally"}
+                </h2>
+                {data.divergence.note ? (
+                  <p className="compare-divergence__note">
+                    {data.divergence.note}
+                  </p>
+                ) : null}
+                <div className="compare-divergence__sides">
+                  {(
+                    [
+                      { name: data.a.name, side: data.divergence.a },
+                      { name: data.b.name, side: data.divergence.b },
+                    ] as const
+                  ).map(({ name, side }) => {
+                    const tierText = divergenceTierLabel(side.tier);
+                    if (!tierText && !side.disambiguationSummary) return null;
+                    return (
+                      <div key={name} className="compare-divergence__side">
+                        <div className="compare-divergence__side-head">
+                          <strong className="compare-divergence__side-name">
+                            {name}
+                          </strong>
+                          {tierText ? (
+                            <span className="compare-divergence__tier">
+                              {tierText}
+                            </span>
+                          ) : null}
+                        </div>
+                        {side.disambiguationSummary ? (
+                          <p className="compare-divergence__summary">
+                            {side.disambiguationSummary}
+                          </p>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : null}
 
             {/* ── The two dishes ─────────────────────────────────────── */}
             <section className="compare-columns" aria-label="The two dishes">

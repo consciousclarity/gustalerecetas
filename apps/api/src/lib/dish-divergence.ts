@@ -391,3 +391,187 @@ export async function readDishDivergence(
     variationPins,
   };
 }
+
+export interface CompareDivergenceSide {
+  tier: 1 | 2 | 3 | 4 | null;
+  entityRole: "CANONICAL" | "HUB" | "VARIANT" | "HOMONYM_HUB";
+  disambiguationSummary: string | null;
+  evidence: "documented" | "likely" | "disputed" | "unverified";
+}
+
+export interface CompareDivergence {
+  relationship: "lexical_homonym" | "divergent_relatives" | "independent_tiers";
+  note: string | null;
+  evidence: "documented" | "likely" | "disputed" | "unverified";
+  a: CompareDivergenceSide;
+  b: CompareDivergenceSide;
+}
+
+function mapDivergenceEvidence(
+  raw: string | null | undefined,
+): "documented" | "likely" | "disputed" | "unverified" {
+  if (raw === "evidenced") return "documented";
+  if (raw === "provisional") return "likely";
+  return "unverified";
+}
+
+function normalizeTier(raw: number | null | undefined): 1 | 2 | 3 | 4 | null {
+  if (raw === 1 || raw === 2 || raw === 3 || raw === 4) return raw;
+  return null;
+}
+
+function normalizeRole(
+  raw: string | null | undefined,
+): "CANONICAL" | "HUB" | "VARIANT" | "HOMONYM_HUB" {
+  if (raw === "HUB" || raw === "VARIANT" || raw === "HOMONYM_HUB") return raw;
+  return "CANONICAL";
+}
+
+/**
+ * Read pairwise culinary divergence & polysemy context for GET /api/compare.
+ *
+ * Capability-checked so a database before migration 0077 degrades cleanly to null.
+ */
+export async function readCompareDivergence(
+  dishAId: string,
+  dishBId: string,
+  caps?: DivergenceCapabilities,
+): Promise<CompareDivergence | null> {
+  const c = caps ?? (await probeDivergenceCapabilities());
+  if (!c.hasDishDivergenceColumns) return null;
+
+  const [dishRows, edgeRows, relRows, siblingHubRows] = await Promise.all([
+    db.execute(sql`
+      SELECT
+        id,
+        divergence_tier,
+        entity_role,
+        disambiguation_summary,
+        divergence_evidence_status
+      FROM public.dishes
+      WHERE id IN (${dishAId}, ${dishBId})
+    `),
+    db.execute(sql`
+      SELECT identity_kind, explanation, evidence_status
+      FROM public.dish_identities
+      WHERE (from_dish_id = ${dishAId} AND to_dish_id = ${dishBId})
+         OR (from_dish_id = ${dishBId} AND to_dish_id = ${dishAId})
+      ORDER BY
+        CASE identity_kind
+          WHEN 'lexical_homonym' THEN 1
+          WHEN 'historically_related' THEN 2
+          WHEN 'regional_variant' THEN 3
+          WHEN 'framework_child' THEN 4
+          ELSE 5
+        END
+      LIMIT 1
+    `),
+    db.execute(sql`
+      SELECT r.reason
+      FROM public.dish_relations r
+      JOIN public.relation_types rt ON rt.id = r.relation_type_id
+      WHERE rt.slug = 'lexical_homonym'
+        AND (
+          (r.from_dish_id = ${dishAId} AND r.to_dish_id = ${dishBId})
+          OR (r.from_dish_id = ${dishBId} AND r.to_dish_id = ${dishAId})
+        )
+      LIMIT 1
+    `),
+    db.execute(sql`
+      SELECT hub.canonical_name AS hub_name, hub.disambiguation_summary AS hub_summary
+      FROM public.dish_identities a_edge
+      JOIN public.dish_identities b_edge
+        ON a_edge.from_dish_id = b_edge.from_dish_id
+      JOIN public.dishes hub
+        ON hub.id = a_edge.from_dish_id AND hub.entity_role = 'HOMONYM_HUB'
+      WHERE a_edge.identity_kind = 'lexical_homonym'
+        AND b_edge.identity_kind = 'lexical_homonym'
+        AND a_edge.to_dish_id = ${dishAId}
+        AND b_edge.to_dish_id = ${dishBId}
+      LIMIT 1
+    `),
+  ]);
+
+  const byId = new Map(
+    (
+      dishRows as unknown as Array<{
+        id: string;
+        divergence_tier: number | null;
+        entity_role: string | null;
+        disambiguation_summary: string | null;
+        divergence_evidence_status: string | null;
+      }>
+    ).map((r) => [r.id, r]),
+  );
+
+  const rowA = byId.get(dishAId);
+  const rowB = byId.get(dishBId);
+  const sideA: CompareDivergenceSide = {
+    tier: normalizeTier(rowA?.divergence_tier),
+    entityRole: normalizeRole(rowA?.entity_role),
+    disambiguationSummary: rowA?.disambiguation_summary ?? null,
+    evidence: mapDivergenceEvidence(rowA?.divergence_evidence_status),
+  };
+  const sideB: CompareDivergenceSide = {
+    tier: normalizeTier(rowB?.divergence_tier),
+    entityRole: normalizeRole(rowB?.entity_role),
+    disambiguationSummary: rowB?.disambiguation_summary ?? null,
+    evidence: mapDivergenceEvidence(rowB?.divergence_evidence_status),
+  };
+
+  const edge = (
+    edgeRows as unknown as Array<{
+      identity_kind: string;
+      explanation: string | null;
+      evidence_status: string | null;
+    }>
+  )[0];
+  const homonymRel = (
+    relRows as unknown as Array<{ reason: string | null }>
+  )[0];
+  const siblingHub = (
+    siblingHubRows as unknown as Array<{
+      hub_name: string;
+      hub_summary: string | null;
+    }>
+  )[0];
+
+  const isHomonym =
+    edge?.identity_kind === "lexical_homonym" ||
+    Boolean(homonymRel) ||
+    Boolean(siblingHub);
+  const isDivergentRelative =
+    !isHomonym &&
+    Boolean(edge) &&
+    (edge?.identity_kind === "historically_related" ||
+      edge?.identity_kind === "regional_variant" ||
+      edge?.identity_kind === "framework_child" ||
+      edge?.identity_kind === "shared_dish");
+
+  const hasAnySignal =
+    isHomonym ||
+    isDivergentRelative ||
+    sideA.tier !== null ||
+    sideB.tier !== null;
+  if (!hasAnySignal) return null;
+
+  return {
+    relationship: isHomonym
+      ? "lexical_homonym"
+      : isDivergentRelative
+        ? "divergent_relatives"
+        : "independent_tiers",
+    note:
+      edge?.explanation ??
+      homonymRel?.reason ??
+      siblingHub?.hub_summary ??
+      null,
+    evidence: edge
+      ? mapDivergenceEvidence(edge.evidence_status)
+      : sideA.evidence === "documented" && sideB.evidence === "documented"
+        ? "documented"
+        : "unverified",
+    a: sideA,
+    b: sideB,
+  };
+}

@@ -104,6 +104,7 @@ import { db } from "@gustale/db";
 import { sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { probeSpectrumCapabilities } from "../lib/dish-spectrum.js";
 
 // ─── Query schema ────────────────────────────────────────────────────────
 
@@ -127,7 +128,7 @@ const searchQuerySchema = z.object({
  * answer; a bare link is not.
  */
 export type SearchMatch =
-  "name" | "description" | "place" | "family" | "cuisine";
+  "name" | "description" | "place" | "family" | "cuisine" | "flavor";
 
 export interface SearchHit {
   slug: string;
@@ -193,6 +194,21 @@ function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
  * before they mean the dishes in the curry family.
  */
 async function searchDishes(q: string, limit: number): Promise<SearchGroup> {
+  const caps = await probeSpectrumCapabilities();
+  const qNorm = q.trim().toLowerCase().replace(/\s+/g, "_");
+  const flavorScoreSql = caps.hasSensoryProfiles
+    ? sql`CASE WHEN EXISTS (SELECT 1 FROM unnest(COALESCE(sp.flavor_tags, ARRAY[]::text[])) ft WHERE ft = ${qNorm} OR ft LIKE ${qNorm + "%"}) THEN 0.75 ELSE 0 END`
+    : sql`0`;
+  const flavorMatchCaseSql = caps.hasSensoryProfiles
+    ? sql`WHEN EXISTS (SELECT 1 FROM unnest(COALESCE(sp.flavor_tags, ARRAY[]::text[])) ft WHERE ft = ${qNorm} OR ft LIKE ${qNorm + "%"}) THEN 'flavor'`
+    : sql``;
+  const flavorJoinSql = caps.hasSensoryProfiles
+    ? sql`LEFT JOIN dish_sensory_profiles sp ON sp.dish_id = d.id`
+    : sql``;
+  const flavorWhereSql = caps.hasSensoryProfiles
+    ? sql`OR EXISTS (SELECT 1 FROM unnest(COALESCE(sp.flavor_tags, ARRAY[]::text[])) ft WHERE ft = ${qNorm} OR ft LIKE ${qNorm + "%"})`
+    : sql``;
+
   const rows = (await db.execute(sql`
     SELECT
       d.slug,
@@ -211,6 +227,8 @@ async function searchDishes(q: string, limit: number): Promise<SearchGroup> {
         -- the CUISINE the dish is of
         CASE WHEN LOWER(COALESCE(cu.name, '')) LIKE LOWER(${q + "%"}) THEN 0.8 ELSE 0 END,
         similarity(LOWER(COALESCE(cu.name, '')), LOWER(${q})) * 0.8,
+        -- the FLAVOR PROFILE (0076 Dish Data Spectrum)
+        ${flavorScoreSql},
         -- the DESCRIPTION — it merely mentions the term
         similarity(LOWER(COALESCE(d.short_description, '')), LOWER(${q})) * 0.6
       )::float8 AS score,
@@ -225,11 +243,13 @@ async function searchDishes(q: string, limit: number): Promise<SearchGroup> {
           OR similarity(LOWER(COALESCE(df.name, '')), LOWER(${q})) > ${SIMILARITY_FLOOR} THEN 'family'
         WHEN LOWER(COALESCE(cu.name, '')) LIKE LOWER(${q + "%"})
           OR similarity(LOWER(COALESCE(cu.name, '')), LOWER(${q})) > ${SIMILARITY_FLOOR} THEN 'cuisine'
+        ${flavorMatchCaseSql}
         ELSE 'name'
       END AS matched_on,
       COUNT(*) OVER ()::int AS total
     FROM dishes d
     LEFT JOIN geo_entities g ON g.id = d.origin_geo_id
+    ${flavorJoinSql}
     LEFT JOIN LATERAL (
       -- NOTE: THIS IS NOT FILTERED ON f.listed, DELIBERATELY.
       --
@@ -270,6 +290,7 @@ async function searchDishes(q: string, limit: number): Promise<SearchGroup> {
         OR similarity(LOWER(COALESCE(g.name, '')), LOWER(${q})) > ${SIMILARITY_FLOOR}
         OR similarity(LOWER(COALESCE(df.name, '')), LOWER(${q})) > ${SIMILARITY_FLOOR}
         OR similarity(LOWER(COALESCE(cu.name, '')), LOWER(${q})) > ${SIMILARITY_FLOOR}
+        ${flavorWhereSql}
       )
     ORDER BY score DESC NULLS LAST, d.view_count DESC, d.canonical_name
     LIMIT ${limit * 4}
