@@ -17,8 +17,10 @@ Phone: one column; the menu is a full-screen sheet with search, quick results an
 
 ## Dishes `/dishes`
 H1, lede with the count, a Sabi line ("Not sure where to start? Try a family, or a place you know."). A sticky filter
-bar: search (names, native scripts, also-called), Family · Course · Place, the live count, sort (A–Z, Recently updated,
-never popularity). `standard` card grid (4 / 3 / `row` cards < 900 px). "Load more" plus crawlable `?page=n`.
+bar: search (names, native scripts, also-called, flavor tags), Family · Course · Place, plus a progressive `<details>`
+disclosure ("Taste & serving") carrying Flavor · Heat · Temp · Occasion when the catalogue holds Dish Data Spectrum
+(0076) data, the live count, sort (A–Z, Recently updated, never popularity). `standard` card grid (4 / 3 / `row` cards
+< 900 px). "Load more" plus crawlable `?page=n` (`/dishes/page/<n>/`).
 
 ## Atlas `/atlas`
 H1 "The atlas", lede ("…at the precision its source gives. An area stays an area."), Sabi line. Left: filters (find a

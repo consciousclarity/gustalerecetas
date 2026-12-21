@@ -53,6 +53,12 @@ import type {
   DishSummary,
 } from "../types/dish";
 import { getCategories, listDishes } from "./api";
+import {
+  flavorTagLabel,
+  heatLevelLabel,
+  mealTimingLabel,
+  servingTempLabel,
+} from "./dishSpectrum";
 
 /** How many cards one page holds. */
 export const DISHES_PAGE_SIZE = 24;
@@ -99,10 +105,18 @@ export interface DishesQuery {
   q: string;
   /** A family slug. */
   family: string | null;
-  /** A course slug — a `categories` row whose kind is `course-group`. */
+  /** A course slug — `dish_courses.slug` (or legacy `course-group` category). */
   course: string | null;
   /** A place name. */
   place: string | null;
+  /** A Dish Data Spectrum flavor tag (0076). */
+  flavor?: string | null;
+  /** A Dish Data Spectrum heat level (0076). */
+  heat?: string | null;
+  /** A Dish Data Spectrum serving temperature (0076). */
+  temp?: string | null;
+  /** A Dish Data Spectrum meal timing / occasion (0076). */
+  timing?: string | null;
   /** The sort. `null` means the API's default, which is `name_asc`. */
   sort: DishesSort;
   /** The 1-based page number. */
@@ -122,6 +136,10 @@ export const DISHES_QUERY_KEYS = [
   "family",
   "course",
   "place",
+  "flavor",
+  "heat",
+  "temp",
+  "timing",
   "sort",
   "page",
 ] as const;
@@ -183,6 +201,10 @@ export function parseDishesQuery(
     family: emptyToNull(get("family")),
     course: emptyToNull(get("course")),
     place: emptyToNull(get("place")),
+    flavor: emptyToNull(get("flavor")),
+    heat: emptyToNull(get("heat")),
+    temp: emptyToNull(get("temp")),
+    timing: emptyToNull(get("timing")),
     sort: isDishesSort(sortRaw) ? sortRaw : "name_asc",
     page,
   };
@@ -201,6 +223,10 @@ export function serializeDishesQuery(query: DishesQuery): URLSearchParams {
   if (query.family) sp.set("family", query.family);
   if (query.course) sp.set("course", query.course);
   if (query.place) sp.set("place", query.place);
+  if (query.flavor) sp.set("flavor", query.flavor);
+  if (query.heat) sp.set("heat", query.heat);
+  if (query.temp) sp.set("temp", query.temp);
+  if (query.timing) sp.set("timing", query.timing);
   if (query.sort !== "name_asc") sp.set("sort", query.sort);
   if (query.page > 1) sp.set("page", String(query.page));
   return sp;
@@ -252,8 +278,12 @@ export function dishesFiltersKey(query: DishesQuery): string {
     query.family ?? "",
     query.course ?? "",
     query.place ?? "",
+    query.flavor ?? "",
+    query.heat ?? "",
+    query.temp ?? "",
+    query.timing ?? "",
     query.sort,
-  ].join(" ");
+  ].join("\u0000");
 }
 
 /* ── The card's place ────────────────────────────────────────────────── */
@@ -405,6 +435,24 @@ export function filterDishes(
     if (query.family && dish.familySlug !== query.family) return false;
     if (query.place && (dish.originName ?? "") !== query.place) return false;
     if (query.course && !dishCarriesCourse(dish, query.course)) return false;
+    if (
+      query.flavor &&
+      !(dish.sensory?.flavorTags ?? []).includes(query.flavor)
+    ) {
+      return false;
+    }
+    if (query.heat && (dish.sensory?.heatLevel ?? null) !== query.heat) {
+      return false;
+    }
+    if (query.temp && (dish.serving?.servingTemp ?? null) !== query.temp) {
+      return false;
+    }
+    if (
+      query.timing &&
+      !(dish.serving?.mealTimings ?? []).includes(query.timing)
+    ) {
+      return false;
+    }
     if (q) {
       const hay = [
         dish.canonicalName,
@@ -413,6 +461,8 @@ export function filterDishes(
         dish.originName,
         dish.familyName,
         dish.familySlug,
+        dish.courseName,
+        ...(dish.sensory?.flavorTags ?? []),
         // The dish's OWN names -- the endonym in its own script, the
         // exonym and the romanization. They are on the LIST payload,
         // so the search finds "비빔밥" without a detail request per
@@ -468,6 +518,7 @@ export function dishCarriesCourse(
   dish: DishSummary,
   courseSlug: string,
 ): boolean {
+  if (dish.courseSlug === courseSlug) return true;
   const slugs = dishCategorySlugs(dish);
   return slugs.includes(courseSlug);
 }
@@ -608,6 +659,113 @@ export function placeOptions(
   }
   return [...names]
     .map((name) => ({ value: name, label: name }))
+    .sort((a, b) => compareByCodePoint(a.label, b.label));
+}
+
+/**
+ * THE COURSES IN USE — prefer the GUS-014 `courseSlug`/`courseName`
+ * carried directly by published dishes, falling back to the legacy
+ * `course-group` category list when no dish carries a course yet.
+ */
+export function dishCourseOptions(
+  dishes: DishSummary[],
+  fallbackCategories: CategoryListItem[] = [],
+): Array<{ value: string; label: string }> {
+  const bySlug = new Map<string, string>();
+  for (const dish of dishes) {
+    if (!dish.courseSlug) continue;
+    if (!bySlug.has(dish.courseSlug)) {
+      bySlug.set(dish.courseSlug, dish.courseName ?? dish.courseSlug);
+    }
+  }
+  if (bySlug.size > 0) {
+    return [...bySlug.entries()]
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => compareByCodePoint(a.label, b.label));
+  }
+  return courseOptions(fallbackCategories);
+}
+
+/** Flavor tags actually present in the published catalogue (0076). */
+export function flavorOptions(
+  dishes: DishSummary[],
+): Array<{ value: string; label: string }> {
+  const seen = new Set<string>();
+  for (const dish of dishes) {
+    for (const tag of dish.sensory?.flavorTags ?? []) {
+      if (tag) seen.add(tag);
+    }
+  }
+  return [...seen]
+    .map((value) => ({ value, label: flavorTagLabel(value) }))
+    .sort((a, b) => compareByCodePoint(a.label, b.label));
+}
+
+const HEAT_ORDER = [
+  "none",
+  "mild",
+  "medium",
+  "hot",
+  "very_hot",
+  "regional_spectrum",
+];
+
+/** Heat levels actually present in the published catalogue (0076). */
+export function heatOptions(
+  dishes: DishSummary[],
+): Array<{ value: string; label: string }> {
+  const seen = new Set<string>();
+  for (const dish of dishes) {
+    const h = dish.sensory?.heatLevel;
+    if (h) seen.add(h);
+  }
+  return [...seen]
+    .map((value) => ({ value, label: heatLevelLabel(value) ?? value }))
+    .sort((a, b) => {
+      const ia = HEAT_ORDER.indexOf(a.value);
+      const ib = HEAT_ORDER.indexOf(b.value);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return compareByCodePoint(a.label, b.label);
+    });
+}
+
+const TEMP_ORDER = ["hot", "warm", "room_temp", "cold", "varies"];
+
+/** Serving temperatures actually present in the published catalogue (0076). */
+export function servingTempOptions(
+  dishes: DishSummary[],
+): Array<{ value: string; label: string }> {
+  const seen = new Set<string>();
+  for (const dish of dishes) {
+    const t = dish.serving?.servingTemp;
+    if (t) seen.add(t);
+  }
+  return [...seen]
+    .map((value) => ({ value, label: servingTempLabel(value) ?? value }))
+    .sort((a, b) => {
+      const ia = TEMP_ORDER.indexOf(a.value);
+      const ib = TEMP_ORDER.indexOf(b.value);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return compareByCodePoint(a.label, b.label);
+    });
+}
+
+/** Meal timings / occasions actually present in the published catalogue (0076). */
+export function mealTimingOptions(
+  dishes: DishSummary[],
+): Array<{ value: string; label: string }> {
+  const seen = new Set<string>();
+  for (const dish of dishes) {
+    for (const timing of dish.serving?.mealTimings ?? []) {
+      if (timing) seen.add(timing);
+    }
+  }
+  return [...seen]
+    .map((value) => ({ value, label: mealTimingLabel(value) }))
     .sort((a, b) => compareByCodePoint(a.label, b.label));
 }
 

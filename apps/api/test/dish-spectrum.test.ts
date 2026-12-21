@@ -324,5 +324,94 @@ describe("Dish Data Spectrum (0076)", () => {
     const ingBody = ingRes.json();
     expect(ingBody.components).toHaveLength(1);
     expect(ingBody.components[0].slug).toBe(garlic.slug);
+
+    // 8. Spectrum-powered list discovery: course + sensory + serving + regional name
+    const listRes = await app.inject({
+      method: "GET",
+      url: `/api/dishes?course=course-${suffix}&flavor=umami,smoky&heat=medium&texture=crispy&serving_temp=hot&serving_format=plated_individual&meal_timing=street_food`,
+    });
+    expect(listRes.statusCode).toBe(200);
+    const listBody = listRes.json();
+    expect(listBody.total).toBe(1);
+    expect(listBody.dishes).toHaveLength(1);
+    expect(listBody.dishes[0]).toMatchObject({
+      slug: mainDish.slug,
+      courseSlug: `course-${suffix}`,
+      sensory: {
+        flavorTags: ["savory", "umami", "smoky"],
+        heatLevel: "medium",
+        textureTags: ["crispy", "tender"],
+      },
+      serving: {
+        servingTemp: "hot",
+        servingFormat: "plated_individual",
+        mealTimings: ["street_food", "dinner"],
+      },
+    });
+
+    // Regional name label is searchable via ?q=
+    const regionRes = await app.inject({
+      method: "GET",
+      url: `/api/dishes?q=${encodeURIComponent("North India")}&course=course-${suffix}`,
+    });
+    expect(regionRes.statusCode).toBe(200);
+    expect(
+      regionRes
+        .json()
+        .dishes.some((d: { slug: string }) => d.slug === mainDish.slug),
+    ).toBe(true);
+
+    // Invalid flavor tag is rejected with 400
+    const badFlavorRes = await app.inject({
+      method: "GET",
+      url: "/api/dishes?flavor=not_a_real_flavor",
+    });
+    expect(badFlavorRes.statusCode).toBe(400);
+
+    // 9. Live facets endpoint returns course and spectrum counts
+    const facetsRes = await app.inject({
+      method: "GET",
+      url: "/api/dishes/facets",
+    });
+    expect(facetsRes.statusCode).toBe(200);
+    const facets = facetsRes.json();
+    expect(
+      facets.courses.some(
+        (c: { slug: string; count: number }) =>
+          c.slug === `course-${suffix}` && c.count >= 1,
+      ),
+    ).toBe(true);
+    expect(
+      facets.flavors.some(
+        (f: { value: string; count: number }) =>
+          f.value === "smoky" && f.count >= 1,
+      ),
+    ).toBe(true);
+    expect(
+      facets.heatLevels.some(
+        (h: { value: string; count: number }) =>
+          h.value === "medium" && h.count >= 1,
+      ),
+    ).toBe(true);
+    expect(
+      facets.servingTemps.some(
+        (t: { value: string; count: number }) =>
+          t.value === "hot" && t.count >= 1,
+      ),
+    ).toBe(true);
+
+    // 10. Global search matches dishes by flavor tag
+    const searchRes = await app.inject({
+      method: "GET",
+      url: "/api/search?q=smoky&type=dish&limit=20",
+    });
+    expect(searchRes.statusCode).toBe(200);
+    const dishGroup = searchRes
+      .json()
+      .groups.find((g: { type: string }) => g.type === "dish");
+    const flavorHit = dishGroup?.results.find(
+      (r: { slug: string }) => r.slug === mainDish.slug,
+    );
+    expect(flavorHit?.matchedOn).toBe("flavor");
   });
 });

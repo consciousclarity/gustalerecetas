@@ -3,15 +3,19 @@ import { getCategories, listDishes } from "../lib/api";
 import { buildAbort } from "../lib/buildFailure";
 import {
   cardPlace,
-  courseOptions,
   DISHES_PAGE_SIZE,
   DISHES_SORTS,
   type DishesQuery,
+  dishCourseOptions,
   familyOptions,
   filterDishes,
+  flavorOptions,
+  heatOptions,
+  mealTimingOptions,
   parseDishesQuery,
   placeOptions,
   serializeDishesQuery,
+  servingTempOptions,
   sortDishes,
 } from "../lib/dishesBrowseModel";
 import { ownLanguageName } from "../lib/dishFacts";
@@ -141,12 +145,22 @@ for (const dish of catalogue) {
 let courses: Array<{ value: string; label: string }> = [];
 try {
   const { categories } = await getCategories();
-  courses = courseOptions(categories);
+  courses = dishCourseOptions(catalogue, categories);
 } catch {
   // The courses are a filter, not the list. A failure here must not
   // take the page down: the catalogue still renders.
-  courses = [];
+  courses = dishCourseOptions(catalogue, []);
 }
+
+const flavors = flavorOptions(catalogue);
+const heats = heatOptions(catalogue);
+const temps = servingTempOptions(catalogue);
+const timings = mealTimingOptions(catalogue);
+const hasSpectrumVocab =
+  flavors.length > 0 ||
+  heats.length > 0 ||
+  temps.length > 0 ||
+  timings.length > 0;
 
 // ── The view ─────────────────────────────────────────────────────────────
 
@@ -187,8 +201,14 @@ const liveData = {
     shortDescription: d.shortDescription ?? null,
     familySlug: d.familySlug ?? null,
     familyName: d.familyName ?? null,
+    courseSlug: d.courseSlug ?? null,
+    courseName: d.courseName ?? null,
     originName: d.originName ?? null,
     names: (d.names ?? []).map((n) => n.name).filter(Boolean),
+    flavorTags: d.sensory?.flavorTags ?? [],
+    heatLevel: d.sensory?.heatLevel ?? null,
+    servingTemp: d.serving?.servingTemp ?? null,
+    mealTimings: d.serving?.mealTimings ?? [],
   })),
   families: [] as Array<{ value: string; label: string }>,
   courses: [] as Array<{ value: string; label: string }>,
@@ -209,11 +229,26 @@ const initialLiveState = {
   family: query.family ?? "",
   course: query.course ?? "",
   place: query.place ?? "",
+  flavor: query.flavor ?? "",
+  heat: query.heat ?? "",
+  temp: query.temp ?? "",
+  timing: query.timing ?? "",
   sort: query.sort,
 };
 
+const spectrumFilterCount = [
+  query.flavor,
+  query.heat,
+  query.temp,
+  query.timing,
+].filter(Boolean).length;
+
 const hasFilters = Boolean(
-  query.q || query.family || query.course || query.place,
+  query.q ||
+    query.family ||
+    query.course ||
+    query.place ||
+    spectrumFilterCount > 0,
 );
 
 /**
@@ -229,6 +264,10 @@ function hrefWith(change: Partial<DishesQuery>): string {
     family: query.family,
     course: query.course,
     place: query.place,
+    flavor: query.flavor,
+    heat: query.heat,
+    temp: query.temp,
+    timing: query.timing,
     sort: query.sort,
     // The page's number is NOT taken from `change`: it lives in the
     // PATH, and a change of filter starts again at page one. So the
@@ -292,6 +331,20 @@ function describeFilters(q: DishesQuery): string {
   if (q.family) parts.push(`the ${q.family} family`);
   if (q.course) parts.push(`the ${q.course} course`);
   if (q.place) parts.push(q.place);
+  if (q.flavor) {
+    parts.push(
+      `${flavors.find((f) => f.value === q.flavor)?.label ?? q.flavor} flavor`,
+    );
+  }
+  if (q.heat) {
+    parts.push(heats.find((h) => h.value === q.heat)?.label ?? q.heat);
+  }
+  if (q.temp) {
+    parts.push(temps.find((t) => t.value === q.temp)?.label ?? q.temp);
+  }
+  if (q.timing) {
+    parts.push(timings.find((m) => m.value === q.timing)?.label ?? q.timing);
+  }
   return parts.join(", ");
 }
 
@@ -408,6 +461,81 @@ const selectedCourseIsEmpty = Boolean(query.course) && count === 0;
         <button class="dishes-filters__submit" type="submit">Apply</button>
       </div>
 
+      {hasSpectrumVocab && (
+        <details
+          class="dishes-spectrum-disclosure"
+          open={spectrumFilterCount > 0}
+        >
+          <summary class="dishes-spectrum-disclosure__summary">
+            <span>Taste &amp; serving</span>
+            <span
+              class="dishes-spectrum-disclosure__badge"
+              data-dishes-spectrum-count
+              hidden={spectrumFilterCount === 0}
+            >
+              {spectrumFilterCount > 0 ? String(spectrumFilterCount) : ""}
+            </span>
+          </summary>
+          <div class="dishes-spectrum-disclosure__controls">
+            {flavors.length > 0 && (
+              <label class="dishes-filter">
+                <span class="dishes-filter__label">Flavor</span>
+                <select class="dishes-filter__select" name="flavor">
+                  <option value="">Any flavor</option>
+                  {flavors.map((f) => (
+                    <option value={f.value} selected={query.flavor === f.value}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            {heats.length > 0 && (
+              <label class="dishes-filter">
+                <span class="dishes-filter__label">Heat</span>
+                <select class="dishes-filter__select" name="heat">
+                  <option value="">Any heat</option>
+                  {heats.map((h) => (
+                    <option value={h.value} selected={query.heat === h.value}>
+                      {h.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            {temps.length > 0 && (
+              <label class="dishes-filter">
+                <span class="dishes-filter__label">Temp</span>
+                <select class="dishes-filter__select" name="temp">
+                  <option value="">Any temp</option>
+                  {temps.map((t) => (
+                    <option value={t.value} selected={query.temp === t.value}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            {timings.length > 0 && (
+              <label class="dishes-filter">
+                <span class="dishes-filter__label">Occasion</span>
+                <select class="dishes-filter__select" name="timing">
+                  <option value="">Any occasion</option>
+                  {timings.map((m) => (
+                    <option value={m.value} selected={query.timing === m.value}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+        </details>
+      )}
+
       <div class="dishes-filters__row">
         <p
           class="dishes-filters__count"
@@ -470,6 +598,38 @@ const selectedCourseIsEmpty = Boolean(query.course) && count === 0;
         <li>
           <a class="dishes-chip" href={hrefWith({ place: null })}>
             {query.place}
+            <span class="dishes-chip__remove" aria-hidden="true"> ×</span>
+          </a>
+        </li>
+      )}
+      {query.flavor && (
+        <li>
+          <a class="dishes-chip" href={hrefWith({ flavor: null })}>
+            {flavors.find((f) => f.value === query.flavor)?.label ?? query.flavor}
+            <span class="dishes-chip__remove" aria-hidden="true"> ×</span>
+          </a>
+        </li>
+      )}
+      {query.heat && (
+        <li>
+          <a class="dishes-chip" href={hrefWith({ heat: null })}>
+            {heats.find((h) => h.value === query.heat)?.label ?? query.heat}
+            <span class="dishes-chip__remove" aria-hidden="true"> ×</span>
+          </a>
+        </li>
+      )}
+      {query.temp && (
+        <li>
+          <a class="dishes-chip" href={hrefWith({ temp: null })}>
+            {temps.find((t) => t.value === query.temp)?.label ?? query.temp}
+            <span class="dishes-chip__remove" aria-hidden="true"> ×</span>
+          </a>
+        </li>
+      )}
+      {query.timing && (
+        <li>
+          <a class="dishes-chip" href={hrefWith({ timing: null })}>
+            {timings.find((m) => m.value === query.timing)?.label ?? query.timing}
             <span class="dishes-chip__remove" aria-hidden="true"> ×</span>
           </a>
         </li>

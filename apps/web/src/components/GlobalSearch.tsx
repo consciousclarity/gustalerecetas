@@ -60,6 +60,7 @@ const MATCH_LABELS: Record<string, string> = {
   place: "because of its place",
   family: "because of its family",
   cuisine: "because of its cuisine",
+  flavor: "because of its flavor",
   description: "because of its description",
 };
 
