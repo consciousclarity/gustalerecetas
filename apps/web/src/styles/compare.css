@@ -788,8 +788,8 @@ a.compare-citation:hover {
   margin: 0 0 var(--space-2);
   font-family: var(--display);
   font-weight: 400;
-  font-size: var(--fs-h2);
-  line-height: var(--lh-tight);
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-snug);
 }
 
 .compare-divergence__note {
