@@ -1144,6 +1144,12 @@
 .dp-made__ingredient {
   color: var(--ink);
 }
+a.dp-made__ingredient {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: var(--space-5);
+}
 a.dp-made__ingredient:hover {
   text-decoration: underline;
 }
@@ -3958,4 +3964,252 @@ a.dp-made__ingredient:hover {
 */
 .dp-sources {
   min-inline-size: 0;
+}
+
+.dp-culture__spot {
+  grid-column: 1 / -1;
+  margin: 0 0 var(--space-3);
+  max-width: 14rem;
+}
+
+.dp-culture__spot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+/* ── SpectrumStrip (DISH-PAGE.md §4.1, COMPONENTS.md) ── */
+.dp-spectrum {
+  margin-block-start: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 900px) {
+  .dp-spectrum {
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+}
+
+.dp-spectrum__block {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dp-spectrum__block + .dp-spectrum__block {
+  border-block-start: 1px solid var(--line);
+}
+
+@media (min-width: 900px) {
+  .dp-spectrum__block + .dp-spectrum__block {
+    border-block-start: none;
+    border-inline-start: 1px solid var(--line);
+  }
+}
+
+.dp-spectrum__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dp-spectrum__kicker {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.dp-spectrum__evidence {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-meta);
+  color: var(--sub);
+}
+
+.dp-spectrum__tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.dp-spectrum__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+  color: var(--ink);
+}
+
+.dp-spectrum__tag--accent {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.dp-spectrum__tag--muted {
+  color: var(--sub);
+}
+
+.dp-spectrum__scope {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+  color: var(--sub);
+}
+
+/* ── ServedWith (DISH-PAGE.md §4.3, COMPONENTS.md) ── */
+.dp-served-with {
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--line);
+}
+
+.dp-served-with__heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-display);
+  color: var(--ink);
+}
+
+.dp-served-with__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 600px) {
+  .dp-served-with__grid {
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  }
+}
+
+.dp-served-with__item {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dp-served-with__meta {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.dp-served-with__name {
+  margin: 0;
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.dp-served-with__link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: var(--space-1);
+}
+
+.dp-served-with__link:hover {
+  color: var(--accent-dark);
+  text-decoration-color: var(--accent);
+}
+
+.dp-served-with__local {
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
+.dp-served-with__desc {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+
+.dp-served-with__foot {
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dp-served-with__source {
+  font-size: var(--fs-meta);
+  color: var(--sub);
+}
+
+/* ── Compound ingredient breakdown inside DishMadeOf (DISH-PAGE.md §4.4) ── */
+.dp-made__components {
+  margin-block-start: var(--space-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sub);
+}
+
+.dp-made__components-label {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.dp-made__component-item {
+  color: var(--sub);
+}
+
+.dp-made__component-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+}
+
+.dp-made__component-link:hover {
+  color: var(--accent-dark);
+}
+
+.dp-made__components-badge {
+  margin-inline-start: var(--space-2);
 }

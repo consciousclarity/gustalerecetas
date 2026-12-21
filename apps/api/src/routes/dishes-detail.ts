@@ -34,6 +34,11 @@ import {
   slugParamSchema,
 } from "../lib/dish-helpers.js";
 import {
+  probeSpectrumCapabilities,
+  readDishSpectrum,
+  readIngredientComponentsMap,
+} from "../lib/dish-spectrum.js";
+import {
   fetchVocabularyLabels,
   resolveLocale,
 } from "../lib/vocabulary-labels.js";
@@ -72,6 +77,8 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
     // Fire-and-forget: bump view count after the read.
     bumpViewCount(dishRow.id);
 
+    const spectrumCaps = await probeSpectrumCapabilities();
+
     // ADR-003 layer 2 — the dish's names.
     //
     // The PRIMARY name for the requested locale is the canonical name
@@ -81,10 +88,30 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
     // All the names come back too, not just the primary: a dish can
     // have several names in one language (an endonym and a
     // romanization), and the UI shows the alternatives.
-    const names = await db
-      .select()
-      .from(dishNames)
-      .where(eq(dishNames.dishId, dishRow.id));
+    const names = spectrumCaps.hasDishNameRegion
+      ? await db
+          .select({
+            language: dishNames.language,
+            script: dishNames.script,
+            name: dishNames.name,
+            kind: dishNames.kind,
+            isPrimary: dishNames.isPrimary,
+            regionLabel: dishNames.regionLabel,
+          })
+          .from(dishNames)
+          .where(eq(dishNames.dishId, dishRow.id))
+      : (
+          await db
+            .select({
+              language: dishNames.language,
+              script: dishNames.script,
+              name: dishNames.name,
+              kind: dishNames.kind,
+              isPrimary: dishNames.isPrimary,
+            })
+            .from(dishNames)
+            .where(eq(dishNames.dishId, dishRow.id))
+        ).map((n) => ({ ...n, regionLabel: null as string | null }));
 
     // The languages the dish has a name in. Computed ONCE and used
     // for both `availableNameLanguages` and `availableLanguages`.
@@ -101,34 +128,67 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
       .where(eq(dishVariants.parentDishId, dishRow.id));
 
     // Ingredients
-    const dishIngs = await db
-      .select({
-        ingredientId: dishIngredients.ingredientId,
-        position: dishIngredients.position,
-        quantity: dishIngredients.quantity,
-        unit: dishIngredients.unit,
-        isOptional: dishIngredients.isOptional,
-        preparationNote: dishIngredients.preparationNote,
-        name: ingredients.canonicalName,
-        slug: ingredients.slug,
-        // The ingredient's category from the taxonomy.
-        //
-        // The dish page needs it to tell a PREPARED COMPONENT from a
-        // raw ingredient: "Béchamel sauce" is a component the dish is
-        // built FROM, and it is not the same kind of thing as "Eggplant"
-        // or "Milk". The category is what says so -- "savoury-sauces"
-        // for the béchamel, "solanacea" for the eggplant.
-        //
-        // Without it the page had no way to fill the "Prepared
-        // components" list, and it filled it with the preparation
-        // METHOD instead ("Fried & topped"), which is a different kind
-        // of thing entirely.
-        category: ingredients.category,
-      })
-      .from(dishIngredients)
-      .innerJoin(ingredients, eq(dishIngredients.ingredientId, ingredients.id))
-      .where(eq(dishIngredients.dishId, dishRow.id))
-      .orderBy(dishIngredients.position);
+    const dishIngsRaw = spectrumCaps.hasIngredientRole
+      ? await db
+          .select({
+            ingredientId: dishIngredients.ingredientId,
+            position: dishIngredients.position,
+            quantity: dishIngredients.quantity,
+            unit: dishIngredients.unit,
+            isOptional: dishIngredients.isOptional,
+            role: dishIngredients.role,
+            regionalScope: dishIngredients.regionalScope,
+            preparationNote: dishIngredients.preparationNote,
+            name: ingredients.canonicalName,
+            slug: ingredients.slug,
+            category: ingredients.category,
+          })
+          .from(dishIngredients)
+          .innerJoin(
+            ingredients,
+            eq(dishIngredients.ingredientId, ingredients.id),
+          )
+          .where(eq(dishIngredients.dishId, dishRow.id))
+          .orderBy(dishIngredients.position)
+      : (
+          await db
+            .select({
+              ingredientId: dishIngredients.ingredientId,
+              position: dishIngredients.position,
+              quantity: dishIngredients.quantity,
+              unit: dishIngredients.unit,
+              isOptional: dishIngredients.isOptional,
+              preparationNote: dishIngredients.preparationNote,
+              name: ingredients.canonicalName,
+              slug: ingredients.slug,
+              category: ingredients.category,
+            })
+            .from(dishIngredients)
+            .innerJoin(
+              ingredients,
+              eq(dishIngredients.ingredientId, ingredients.id),
+            )
+            .where(eq(dishIngredients.dishId, dishRow.id))
+            .orderBy(dishIngredients.position)
+        ).map((ing) => ({
+          ...ing,
+          role: (ing.isOptional ? "optional" : "core") as
+            | "core"
+            | "supporting"
+            | "optional"
+            | "regional_variation",
+          regionalScope: null as string | null,
+        }));
+
+    const ingredientComponentsMap = await readIngredientComponentsMap(
+      dishIngsRaw.map((i) => i.ingredientId),
+      spectrumCaps.hasIngredientComponents,
+    );
+
+    const dishIngs = dishIngsRaw.map((ing) => {
+      const components = ingredientComponentsMap.get(ing.ingredientId);
+      return components && components.length > 0 ? { ...ing, components } : ing;
+    });
 
     // Categories
     const dishCats = await db
@@ -439,6 +499,11 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
         JOIN dish_cuisines c ON c.id = j.value_id
        WHERE j.dish_id = ${dishRow.id} AND j.status = 'active'
       UNION ALL
+      SELECT 'course'::text              , c.id, c.slug, c.name, j.is_primary
+        FROM dish_dish_courses j
+        JOIN dish_courses c ON c.id = j.value_id
+       WHERE j.dish_id = ${dishRow.id} AND j.status = 'active'
+      UNION ALL
       SELECT 'technique'::text           , t.id, t.slug, t.name, true
         FROM dish_dish_techniques j
         JOIN dish_techniques t ON t.id = j.value_id
@@ -625,6 +690,8 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
       unsetRows as unknown as Array<{ dimension: string; reason: string }>
     ).map((r) => ({ dimension: r.dimension, reason: r.reason }));
 
+    const spectrum = await readDishSpectrum(dishRow.id, spectrumCaps);
+
     return {
       dish: {
         ...dishRow,
@@ -648,6 +715,10 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
       tags: dishTagRows,
       dimensions,
       unsetDimensions,
+      // Dish Data Spectrum (migration 0076) — flat siblings per CLAUDE.md.
+      sensoryProfile: spectrum.sensoryProfile,
+      servingProfile: spectrum.servingProfile,
+      accompaniments: spectrum.accompaniments,
       // The Pool A publication badge: this dish is published but none
       // of its statements is verified, so the page must say so.
       unevidenced,
@@ -664,6 +735,7 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
         name: n.name,
         kind: n.kind,
         isPrimary: n.isPrimary,
+        regionLabel: n.regionLabel ?? null,
       })),
       // The languages the dish has a name in, so the UI can offer a
       // language switcher.

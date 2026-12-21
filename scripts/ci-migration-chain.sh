@@ -632,6 +632,7 @@ MIGRATION_0073=db/migrations/0073_bundles_applied_ledger.sql
 # writes that row, with the file's SHA-256.
 MIGRATION_0074=db/migrations/0074_anatomy_illustration_jobs.sql
 MIGRATION_0075=db/migrations/0075_dish_practice_notes.sql
+MIGRATION_0076=db/migrations/0076_dish_spectrum.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -1881,6 +1882,20 @@ grep -qE 'GUS259_VANGUARD_METADATA_CLEANUP_PROOFS: [1-9][0-9]* passed, 0 failed'
   || { echo "FAILED: gus-259 did not report a non-zero PASS count"; grep -E 'GUS259_VANGUARD_METADATA_CLEANUP_PROOFS' /tmp/mgus259.log | tail -3; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'GUS259_VANGUARD_METADATA_CLEANUP_PROOFS' /tmp/mgus259.log | tail -1 || true
+
+# 0076 -- the dish data spectrum: regional name scope, ingredient roles,
+# compound ingredient components, sensory profiles, serving profiles, and
+# dish accompaniments ("served with").
+echo "--- 0076 dish data spectrum"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0076" >/tmp/m0076.log 2>&1 \
+  || { echo "FAILED: 0076_dish_spectrum"; grep -E 'ERROR|NOTICE' /tmp/m0076.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the dish data spectrum" "DISH_SPECTRUM_0076_PROOFS" /tmp/m0076.log \
+  || { echo "FAILED: the 0076 marker check"; fail=1; }
+grep -qE 'DISH_SPECTRUM_0076_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/m0076.log \
+  || { echo "FAILED: 0076 did not report a non-zero PASS count"; grep -E 'DISH_SPECTRUM_0076_PROOFS' /tmp/m0076.log | tail -3; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'DISH_SPECTRUM_0076_PROOFS' /tmp/m0076.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

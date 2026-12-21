@@ -443,7 +443,7 @@ const styles = `
  * in the Astro page — the island owns its own presentation.
  */
 function AtlasPlacesStyles() {
-  return <style dangerouslySetInnerHTML={{ __html: styles }} />;
+  return <style>{styles}</style>;
 }
 
 export default function AtlasPlaces({

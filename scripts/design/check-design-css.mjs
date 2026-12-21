@@ -52,6 +52,7 @@ function editorialFiles() {
     join(web, "pages", "about.astro"),
     join(web, "pages", "about", "evidence.astro"),
     join(web, "pages", "contribute.astro"),
+    join(web, "pages", "dishes", "new.astro"),
     join(web, "pages", "404.astro"),
     join(web, "lib", "editorialStrings.ts"),
   ];

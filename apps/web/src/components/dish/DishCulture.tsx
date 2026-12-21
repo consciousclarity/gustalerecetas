@@ -242,6 +242,18 @@ export function DishCulture({ items, allHref }: DishCultureProps) {
   */
   return (
     <div className="dp-culture">
+      <figure className="dp-culture__spot" aria-hidden="true">
+        <img
+          className="dp-culture__spot-img"
+          src="/assets/spot-culture.webp"
+          alt=""
+          width="360"
+          height="270"
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+
       <ol className="dp-culture__list">
         {ordinary.map((item) => (
           <li key={item.id} className="dp-culture__cell">

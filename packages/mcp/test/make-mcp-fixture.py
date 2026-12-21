@@ -951,6 +951,62 @@ def _fixture_data() -> dict[str, list[dict[str, object]]]:
         },
     ]
 
+    # ── dish data spectrum (migration 0076) ──────────────────────────
+    rows["dish_sensory_profiles"] = [
+        {
+            "id": "sp1",
+            "dish_id": dish_pho,
+            "flavor_tags": '["savory","umami","aromatic","herbaceous"]',
+            "heat_level": "mild",
+            "texture_tags": '["brothy","silky","tender"]',
+            "evidence_status": "documented",
+            "disputed": 0,
+            "source_id": source_ok,
+            "locator": "p. 45",
+            "scope_note": "Northern Hanoi broth profile.",
+        },
+    ]
+    rows["dish_serving_profiles"] = [
+        {
+            "id": "sv1",
+            "dish_id": dish_pho,
+            "serving_temp": "hot",
+            "serving_format": "individual_bowl",
+            "meal_timings": '["breakfast","lunch","everyday"]',
+            "seasonality": "year_round",
+            "prep_time_min": 20,
+            "prep_time_max": 40,
+            "cook_time_min": 240,
+            "cook_time_max": 480,
+            "evidence_status": "documented",
+            "disputed": 0,
+            "source_id": source_ok,
+            "locator": "p. 46",
+            "scope_note": None,
+        },
+    ]
+    rows["dish_accompaniments"] = [
+        {
+            "id": "da1",
+            "dish_id": dish_pho,
+            "paired_dish_id": None,
+            "paired_ingredient_id": None,
+            "label": "Fresh lime wedges",
+            "label_local": "chanh",
+            "role": "condiment",
+            "frequency": "essential",
+            "region_note": None,
+            "explanation": "Squeezed into the hot broth at the table.",
+            "sequence": 1,
+            "evidence_status": "documented",
+            "disputed": 0,
+            "source_id": source_ok,
+            "locator": "p. 47",
+            "scope_note": None,
+        },
+    ]
+    rows["ingredient_components"] = []
+
     # ── the place associations ───────────────────────────────────────
     rows["dish_place_associations"] = [
         {

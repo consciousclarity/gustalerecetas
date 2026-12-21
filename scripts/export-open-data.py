@@ -335,11 +335,31 @@ def normalize_license(raw: str | None) -> tuple[str | None, str | None, bool | N
 # ── Row reading ────────────────────────────────────────────────────────────
 
 
+OPTIONAL_PG_TABLES = frozenset({
+    "dish_sensory_profiles",
+    "dish_serving_profiles",
+    "dish_accompaniments",
+    "ingredient_components",
+})
+
+
+def _pg_table_exists(cur: Any, spec: TableSpec) -> bool:
+    base_table = spec.from_clause.split()[0]
+    if base_table not in OPTIONAL_PG_TABLES:
+        return True
+    cur.execute("SELECT to_regclass(%s) IS NOT NULL", (f"public.{base_table}",))
+    row = cur.fetchone()
+    return bool(row and row[0])
+
+
 def read_tables(conn: Any) -> dict[str, list[dict[str, Any]]]:
     """Read every exported table. Read-only: every statement is a SELECT."""
     data: dict[str, list[dict[str, Any]]] = {}
     with conn.cursor() as cur:
         for spec in TABLES:
+            if not _pg_table_exists(cur, spec):
+                data[spec.name] = []
+                continue
             cur.execute(build_select(spec))
             names = [d.name for d in cur.description]
             rows = []
@@ -378,6 +398,10 @@ def compute_fingerprint(conn: Any) -> tuple[str, dict[str, str]]:
     digests: dict[str, str] = {}
     with conn.cursor() as cur:
         for spec in TABLES:
+            if not _pg_table_exists(cur, spec):
+                digests[spec.name] = ""
+                parts.append(f"{spec.name}=")
+                continue
             cur.execute(build_fingerprint_select(spec))
             row = cur.fetchone()
             digest = str(row[0]) if row and row[0] is not None else ""
@@ -649,6 +673,10 @@ def _create_indexes(conn: sqlite3.Connection) -> None:
         "CREATE INDEX idx_culture_items_dish ON dish_culture_items(dish_id)",
         "CREATE INDEX idx_venues_dish ON dish_venues(dish_id)",
         "CREATE INDEX idx_practice_notes_dish ON dish_practice_notes(dish_id, sequence)",
+        "CREATE INDEX idx_sensory_profiles_dish ON dish_sensory_profiles(dish_id)",
+        "CREATE INDEX idx_serving_profiles_dish ON dish_serving_profiles(dish_id)",
+        "CREATE INDEX idx_accompaniments_dish ON dish_accompaniments(dish_id, role, sequence)",
+        "CREATE INDEX idx_ingredient_components_parent ON ingredient_components(parent_ingredient_id, position)",
         "CREATE INDEX idx_anatomy_parts_dish ON dish_anatomy_parts(dish_id, number)",
         "CREATE INDEX idx_relations_from ON dish_relations(from_dish_id)",
         "CREATE INDEX idx_relations_to ON dish_relations(to_dish_id)",

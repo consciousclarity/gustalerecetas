@@ -129,7 +129,7 @@ function GustaleApp() {
             </p>
             <div className="hero-search">
               <input placeholder="Search a dish, ingredient, or place" />
-              <button>→</button>
+              <button type="button">→</button>
             </div>
             <div className="hero-meta">
               <span>
@@ -329,7 +329,7 @@ function GustaleApp() {
         </div>
         <div className="cravings">
           {CRAVINGS.map((c) => (
-            <button className="crav" key={c}>
+            <button type="button" className="crav" key={c}>
               {c}
             </button>
           ))}

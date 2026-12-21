@@ -281,6 +281,7 @@ function TweaksPanel({ title = "Tweaks", children }) {
         <div className="twk-hd" onMouseDown={onDragStart}>
           <b>{title}</b>
           <button
+            type="button"
             className="twk-x"
             aria-label="Close tweaks"
             onMouseDown={(e) => e.stopPropagation()}
