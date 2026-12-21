@@ -228,6 +228,13 @@ export interface CompareRelationEntry {
   id: string;
 }
 
+import type {
+  CompareDivergence,
+  CompareDivergenceSide,
+} from "./dish-divergence.js";
+
+export type { CompareDivergence, CompareDivergenceSide };
+
 export interface CompareVerdict {
   /**
    * The discriminator. One of:
@@ -255,6 +262,7 @@ export interface CompareResponse {
   a: CompareSummary;
   b: CompareSummary;
   verdict: CompareVerdict;
+  divergence?: CompareDivergence | null;
   ingredients: { a: CompareDiff; b: CompareDiff };
   categories: { a: CompareDiff; b: CompareDiff };
   depth: { a: CompareDepth; b: CompareDepth };

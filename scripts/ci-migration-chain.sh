@@ -634,6 +634,7 @@ MIGRATION_0074=db/migrations/0074_anatomy_illustration_jobs.sql
 MIGRATION_0075=db/migrations/0075_dish_practice_notes.sql
 MIGRATION_0076=db/migrations/0076_dish_spectrum.sql
 MIGRATION_0077=db/migrations/0077_dish_divergence_taxonomy.sql
+MIGRATION_0078=db/migrations/0078_dish_divergence_vanguard_rollout.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -1910,6 +1911,18 @@ grep -qE 'DISH_DIVERGENCE_0077_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/m0077.
   || { echo "FAILED: 0077 did not report a non-zero PASS count"; grep -E 'DISH_DIVERGENCE_0077_PROOFS' /tmp/m0077.log | tail -3; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'DISH_DIVERGENCE_0077_PROOFS' /tmp/m0077.log | tail -1 || true
+
+# 0078 -- culinary polysemy & geographic divergence (Phase 3 Vanguard rollout).
+echo "--- 0078 dish divergence Vanguard rollout"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0078" >/tmp/m0078.log 2>&1 \
+  || { echo "FAILED: 0078_dish_divergence_vanguard_rollout"; grep -E 'ERROR|NOTICE' /tmp/m0078.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the dish divergence Vanguard rollout" "DISH_DIVERGENCE_0078_PROOFS" /tmp/m0078.log \
+  || { echo "FAILED: the 0078 marker check"; fail=1; }
+grep -qE 'DISH_DIVERGENCE_0078_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/m0078.log \
+  || { echo "FAILED: 0078 did not report a non-zero PASS count"; grep -E 'DISH_DIVERGENCE_0078_PROOFS' /tmp/m0078.log | tail -3; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'DISH_DIVERGENCE_0078_PROOFS' /tmp/m0078.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

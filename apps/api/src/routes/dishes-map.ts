@@ -2,6 +2,7 @@ import { db } from "@gustale/db";
 import { sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { probeDivergenceCapabilities } from "../lib/dish-divergence.js";
 import { buildFacetOptions } from "../lib/dish-helpers.js";
 import { notArchivalScanSql } from "../lib/provenance-columns.js";
 
@@ -20,12 +21,17 @@ export function registerDishMapRoute(app: FastifyInstance): void {
       .parse(request.query);
 
     const _notArchival = await notArchivalScanSql("m");
+    const divCaps = await probeDivergenceCapabilities();
+    const divergenceSelect = divCaps.hasDishDivergenceColumns
+      ? sql`d.divergence_tier, d.entity_role`
+      : sql`NULL::smallint AS divergence_tier, 'CANONICAL'::text AS entity_role`;
     const rows = (await db.execute(sql`
       SELECT
         d.slug,
         d.canonical_name,
         d.short_description,
         d.view_count,
+        ${divergenceSelect},
         ST_Y(d.origin_location::geometry)::float8 AS lat,
         ST_X(d.origin_location::geometry)::float8 AS lng,
         g.name        AS region_name,
@@ -43,6 +49,8 @@ export function registerDishMapRoute(app: FastifyInstance): void {
       canonical_name: string;
       short_description: string | null;
       view_count: number;
+      divergence_tier: number | null;
+      entity_role: string | null;
       lat: number;
       lng: number;
       region_name: string | null;
@@ -234,6 +242,14 @@ export function registerDishMapRoute(app: FastifyInstance): void {
           canonicalName: r.canonical_name,
           shortDescription: r.short_description,
           viewCount: r.view_count,
+          divergenceTier:
+            r.divergence_tier === 1 ||
+            r.divergence_tier === 2 ||
+            r.divergence_tier === 3 ||
+            r.divergence_tier === 4
+              ? r.divergence_tier
+              : null,
+          entityRole: r.entity_role ?? "CANONICAL",
           lat: r.lat,
           lng: r.lng,
           region: {
