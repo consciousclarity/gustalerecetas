@@ -119,10 +119,17 @@ function buildCitation(src: {
   };
 }
 
+let cachedSpectrumCaps: SpectrumCapabilities | null = null;
+
+export function resetSpectrumCapabilitiesCache(): void {
+  cachedSpectrumCaps = null;
+}
+
 /**
  * Probe which 0076 spectrum tables and columns exist on the active database.
  */
 export async function probeSpectrumCapabilities(): Promise<SpectrumCapabilities> {
+  if (cachedSpectrumCaps) return cachedSpectrumCaps;
   const [tableRows, colRows] = await Promise.all([
     db.execute(sql`
       SELECT table_name
@@ -157,7 +164,7 @@ export async function probeSpectrumCapabilities(): Promise<SpectrumCapabilities>
     ).map((r) => `${r.table_name}.${r.column_name}`),
   );
 
-  return {
+  cachedSpectrumCaps = {
     hasSensoryProfiles: tables.has("dish_sensory_profiles"),
     hasServingProfiles: tables.has("dish_serving_profiles"),
     hasAccompaniments: tables.has("dish_accompaniments"),
@@ -165,6 +172,7 @@ export async function probeSpectrumCapabilities(): Promise<SpectrumCapabilities>
     hasIngredientRole: cols.has("dish_ingredients.role"),
     hasDishNameRegion: cols.has("dish_names.region_label"),
   };
+  return cachedSpectrumCaps;
 }
 
 /**

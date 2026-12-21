@@ -1,9 +1,34 @@
-import { db, dishes } from "@gustale/db";
+import {
+  db,
+  dishes,
+  flavorTag,
+  heatLevel,
+  mealTiming,
+  servingFormat,
+  servingTemp,
+  textureTag,
+} from "@gustale/db";
 import { eq, ilike, or, type SQL, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { mapVariantsToUrls, pickPublicUrl } from "../lib/dish-helpers.js";
+import { probeSpectrumCapabilities } from "../lib/dish-spectrum.js";
 import { notArchivalScanSql } from "../lib/provenance-columns.js";
+
+const flavorTagSet = new Set<string>(flavorTag);
+
+const flavorListSchema = z
+  .string()
+  .max(200)
+  .transform((raw) =>
+    raw
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+  )
+  .refine((tags) => tags.length > 0 && tags.every((t) => flavorTagSet.has(t)), {
+    message: "Invalid flavor tag",
+  });
 
 const listQuerySchema = z.object({
   q: z.string().max(200).optional(),
@@ -33,6 +58,15 @@ const listQuerySchema = z.object({
   // dish in it, so the filter returned nothing for every value the
   // site offered.
   family: z.string().max(100).optional(),
+  // A `dish_courses` slug -- the canonical GUS-014 course dimension.
+  course: z.string().max(100).optional(),
+  // Dish Data Spectrum (0076) sensory & serving discovery filters.
+  flavor: flavorListSchema.optional(),
+  heat: z.enum(heatLevel).optional(),
+  texture: z.enum(textureTag).optional(),
+  serving_temp: z.enum(servingTemp).optional(),
+  serving_format: z.enum(servingFormat).optional(),
+  meal_timing: z.enum(mealTiming).optional(),
   // The editorial dish/drink classification. See
   // db/migrations/0049_content_type.sql.
   content_type: z.enum(["dish", "drink"]).optional(),
@@ -181,6 +215,8 @@ export function registerDishListRoute(app: FastifyInstance): void {
       whereClauses.push(sql`dishes.content_type = ${params.content_type}`);
     }
 
+    const spectrumCaps = await probeSpectrumCapabilities();
+
     // Build dynamic WHERE conditions as raw SQL fragments.
     //
     // THE STATUS FRAGMENT IS NOT A PARAMETER. See PUBLIC_LIST_STATUS
@@ -198,31 +234,30 @@ export function registerDishListRoute(app: FastifyInstance): void {
       // (the name in its own language and script), the exonym (the
       // name English gives it) and the romanization (the endonym
       // written in Latin letters). The `kind` column says which is
-      // which, and all three are searched.
-      //
-      // Why it matters: a reader who knows the dish as "비빔밥" or
-      // "ガスパチョ" cannot find it in a search that only looks at
-      // `canonical_name`. The site's whole claim is that a dish has
-      // more than one name and that the atlas knows them, so the
-      // search has to know them too.
-      //
-      // The match is on the NAME TEXT, in whatever script it is
-      // written. There is no transliteration step and no
-      // normalisation: a reader searching for "bibimbap" finds the
-      // dish because its `canonical_name` says "Bibimbap", and a
-      // reader searching for "비빔밥" finds it because its name row
-      // says "비빔밥".
+      // which, and all three are searched (plus `region_label` when
+      // migration 0076 is present).
+      const nameSearchCondition = spectrumCaps.hasDishNameRegion
+        ? sql`EXISTS (
+                SELECT 1 FROM dish_names n
+                 WHERE n.dish_id = d.id
+                   AND n.kind IN ('endonym', 'exonym', 'romanization')
+                   AND (
+                     n.name ILIKE ${`%${params.q}%`}
+                     OR n.region_label ILIKE ${`%${params.q}%`}
+                   )
+              )`
+        : sql`EXISTS (
+                SELECT 1 FROM dish_names n
+                 WHERE n.dish_id = d.id
+                   AND n.kind IN ('endonym', 'exonym', 'romanization')
+                   AND n.name ILIKE ${`%${params.q}%`}
+              )`;
       whereFragments.push(
         or(
           sql`d.canonical_name ILIKE ${`%${params.q}%`}`,
           sql`d.short_description ILIKE ${`%${params.q}%`}`,
           sql`d.slug ILIKE ${`%${params.q}%`}`,
-          sql`EXISTS (
-                SELECT 1 FROM dish_names n
-                 WHERE n.dish_id = d.id
-                   AND n.kind IN ('endonym', 'exonym', 'romanization')
-                   AND n.name ILIKE ${`%${params.q}%`}
-              )`,
+          nameSearchCondition,
         )!,
       );
     }
@@ -272,6 +307,59 @@ export function registerDishListRoute(app: FastifyInstance): void {
       whereFragments.push(
         sql`EXISTS (SELECT 1 FROM dish_dish_families df5 JOIN dish_families f5 ON f5.id = df5.value_id WHERE df5.dish_id = d.id AND f5.slug = ${params.family} AND df5.status = 'active')`,
       );
+    }
+    if (params.course) {
+      whereFragments.push(
+        sql`EXISTS (SELECT 1 FROM dish_dish_courses ddc5 JOIN dish_courses dc5 ON dc5.id = ddc5.value_id WHERE ddc5.dish_id = d.id AND dc5.slug = ${params.course} AND ddc5.status = 'active')`,
+      );
+    }
+    if (params.flavor || params.heat || params.texture) {
+      if (!spectrumCaps.hasSensoryProfiles) {
+        whereFragments.push(sql`FALSE`);
+      } else {
+        const sensoryPreds: SQL[] = [sql`sp_f.dish_id = d.id`];
+        if (params.flavor && params.flavor.length > 0) {
+          const tagParams = sql.join(
+            params.flavor.map((t) => sql`${t}`),
+            sql`, `,
+          );
+          sensoryPreds.push(
+            sql`sp_f.flavor_tags @> ARRAY[${tagParams}]::text[]`,
+          );
+        }
+        if (params.heat) {
+          sensoryPreds.push(sql`sp_f.heat_level = ${params.heat}`);
+        }
+        if (params.texture) {
+          sensoryPreds.push(sql`${params.texture} = ANY(sp_f.texture_tags)`);
+        }
+        whereFragments.push(
+          sql`EXISTS (SELECT 1 FROM dish_sensory_profiles sp_f WHERE ${sql.join(sensoryPreds, sql` AND `)})`,
+        );
+      }
+    }
+    if (params.serving_temp || params.serving_format || params.meal_timing) {
+      if (!spectrumCaps.hasServingProfiles) {
+        whereFragments.push(sql`FALSE`);
+      } else {
+        const servingPreds: SQL[] = [sql`svp_f.dish_id = d.id`];
+        if (params.serving_temp) {
+          servingPreds.push(sql`svp_f.serving_temp = ${params.serving_temp}`);
+        }
+        if (params.serving_format) {
+          servingPreds.push(
+            sql`svp_f.serving_format = ${params.serving_format}`,
+          );
+        }
+        if (params.meal_timing) {
+          servingPreds.push(
+            sql`${params.meal_timing} = ANY(svp_f.meal_timings)`,
+          );
+        }
+        whereFragments.push(
+          sql`EXISTS (SELECT 1 FROM dish_serving_profiles svp_f WHERE ${sql.join(servingPreds, sql` AND `)})`,
+        );
+      }
     }
     if (params.content_type) {
       whereFragments.push(sql`d.content_type = ${params.content_type}`);
@@ -332,6 +420,22 @@ export function registerDishListRoute(app: FastifyInstance): void {
         ? sql`ORDER BY d.updated_at DESC, d.canonical_name COLLATE "C" ASC, d.slug ASC`
         : sql`ORDER BY d.canonical_name COLLATE "C" ASC, d.slug ASC`;
 
+    const sensorySelect = spectrumCaps.hasSensoryProfiles
+      ? sql`sp.flavor_tags AS sensory_flavor_tags, sp.heat_level AS sensory_heat_level, sp.texture_tags AS sensory_texture_tags`
+      : sql`NULL::text[] AS sensory_flavor_tags, NULL::text AS sensory_heat_level, NULL::text[] AS sensory_texture_tags`;
+
+    const sensoryJoin = spectrumCaps.hasSensoryProfiles
+      ? sql`LEFT JOIN dish_sensory_profiles sp ON sp.dish_id = d.id`
+      : sql``;
+
+    const servingSelect = spectrumCaps.hasServingProfiles
+      ? sql`svp.serving_temp AS serving_temp, svp.serving_format AS serving_format, svp.meal_timings AS serving_meal_timings`
+      : sql`NULL::text AS serving_temp, NULL::text AS serving_format, NULL::text[] AS serving_meal_timings`;
+
+    const servingJoin = spectrumCaps.hasServingProfiles
+      ? sql`LEFT JOIN dish_serving_profiles svp ON svp.dish_id = d.id`
+      : sql``;
+
     const rows = (await db.execute(sql`
       SELECT
         d.id,
@@ -347,6 +451,8 @@ export function registerDishListRoute(app: FastifyInstance): void {
         d.updated_at           AS updated_at,
         fam.slug              AS family_slug,
         fam.name              AS family_name,
+        crs.slug              AS course_slug,
+        crs.name              AS course_name,
         meth.slug             AS method_slug,
         meth.name             AS method_name,
         cov.cover_storage_key AS cover_storage_key,
@@ -355,9 +461,22 @@ export function registerDishListRoute(app: FastifyInstance): void {
         cov.cover_width       AS cover_width,
         cov.cover_height      AS cover_height,
         pe.evidence_status   AS origin_evidence_status,
-        nm.names              AS names
+        nm.names              AS names,
+        ${sensorySelect},
+        ${servingSelect}
       FROM dishes d
       LEFT JOIN geo_entities g ON g.id = d.origin_geo_id
+      ${sensoryJoin}
+      ${servingJoin}
+      LEFT JOIN LATERAL (
+        SELECT dc.slug, dc.name
+        FROM dish_dish_courses ddc
+        JOIN dish_courses dc ON dc.id = ddc.value_id
+        WHERE ddc.dish_id = d.id
+          AND ddc.status = 'active'
+        ORDER BY ddc.is_primary DESC, dc.slug, dc.id
+        LIMIT 1
+      ) crs ON true
       LEFT JOIN LATERAL (
         -- THE PLACE'S EVIDENCE — the claim behind the card's place.
         --
@@ -579,6 +698,8 @@ export function registerDishListRoute(app: FastifyInstance): void {
       updated_at: Date;
       family_slug: string | null;
       family_name: string | null;
+      course_slug: string | null;
+      course_name: string | null;
       method_slug: string | null;
       method_name: string | null;
       cover_storage_key: string | null;
@@ -589,6 +710,12 @@ export function registerDishListRoute(app: FastifyInstance): void {
       origin_evidence_status: string | null;
       origin_iso_code: string | null;
       names: unknown;
+      sensory_flavor_tags: string[] | null;
+      sensory_heat_level: string | null;
+      sensory_texture_tags: string[] | null;
+      serving_temp: string | null;
+      serving_format: string | null;
+      serving_meal_timings: string[] | null;
     }[];
 
     // The TOTAL for this query -- the number of dishes that MATCH the
@@ -624,8 +751,30 @@ export function registerDishListRoute(app: FastifyInstance): void {
           : (row.updated_at as Date).toISOString(),
       familySlug: row.family_slug,
       familyName: row.family_name,
+      courseSlug: row.course_slug ?? null,
+      courseName: row.course_name ?? null,
       methodSlug: row.method_slug,
       methodName: row.method_name,
+      sensory:
+        (row.sensory_flavor_tags && row.sensory_flavor_tags.length > 0) ||
+        row.sensory_heat_level ||
+        (row.sensory_texture_tags && row.sensory_texture_tags.length > 0)
+          ? {
+              flavorTags: row.sensory_flavor_tags ?? [],
+              heatLevel: row.sensory_heat_level ?? null,
+              textureTags: row.sensory_texture_tags ?? [],
+            }
+          : null,
+      serving:
+        row.serving_temp ||
+        row.serving_format ||
+        (row.serving_meal_timings && row.serving_meal_timings.length > 0)
+          ? {
+              servingTemp: row.serving_temp ?? null,
+              servingFormat: row.serving_format ?? null,
+              mealTimings: row.serving_meal_timings ?? [],
+            }
+          : null,
       // THE PLACE'S EVIDENCE STATUS -- `unevidenced`, `provisional` or
       // `evidenced`, or null when the dish has no published association
       // for its own origin.

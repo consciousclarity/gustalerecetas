@@ -26,6 +26,21 @@ vi.mock("@gustale/db", async (importOriginal) => {
   const original = await importOriginal<typeof import("@gustale/db")>();
   return { ...original, db: { execute: vi.fn() } };
 });
+vi.mock("../src/lib/dish-spectrum.js", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../src/lib/dish-spectrum.js")>();
+  return {
+    ...original,
+    probeSpectrumCapabilities: vi.fn().mockResolvedValue({
+      hasSensoryProfiles: false,
+      hasServingProfiles: false,
+      hasAccompaniments: false,
+      hasIngredientComponents: false,
+      hasIngredientRole: false,
+      hasDishNameRegion: false,
+    }),
+  };
+});
 
 import { db } from "@gustale/db";
 import { registerDishRoutes } from "../src/routes/dishes.js";

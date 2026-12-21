@@ -84,6 +84,10 @@ export default function DishesLiveFilter({ data, initial }: Props) {
     if (state.family) sp.set("family", state.family);
     if (state.course) sp.set("course", state.course);
     if (state.place) sp.set("place", state.place);
+    if (state.flavor) sp.set("flavor", state.flavor);
+    if (state.heat) sp.set("heat", state.heat);
+    if (state.temp) sp.set("temp", state.temp);
+    if (state.timing) sp.set("timing", state.timing);
     if (state.sort !== "name_asc") sp.set("sort", state.sort);
     const qs = sp.toString();
     const url = qs ? `${location.pathname}?${qs}` : location.pathname;
@@ -130,8 +134,29 @@ export default function DishesLiveFilter({ data, initial }: Props) {
        overstates what the reader can see.
     */
     const filtered = Boolean(
-      state.q.trim() || state.family || state.course || state.place,
+      state.q.trim() ||
+        state.family ||
+        state.course ||
+        state.place ||
+        state.flavor ||
+        state.heat ||
+        state.temp ||
+        state.timing,
     );
+    const spectrumActiveCount = [
+      state.flavor,
+      state.heat,
+      state.temp,
+      state.timing,
+    ].filter(Boolean).length;
+    const badge = document.querySelector<HTMLElement>(
+      "[data-dishes-spectrum-count]",
+    );
+    if (badge) {
+      badge.textContent =
+        spectrumActiveCount > 0 ? String(spectrumActiveCount) : "";
+      badge.hidden = spectrumActiveCount === 0;
+    }
     const counter = document.querySelector<HTMLElement>("[data-dishes-count]");
     if (counter) {
       counter.textContent =
@@ -186,6 +211,10 @@ export default function DishesLiveFilter({ data, initial }: Props) {
       if (el.name === "family") setState((p) => ({ ...p, family: el.value }));
       if (el.name === "course") setState((p) => ({ ...p, course: el.value }));
       if (el.name === "place") setState((p) => ({ ...p, place: el.value }));
+      if (el.name === "flavor") setState((p) => ({ ...p, flavor: el.value }));
+      if (el.name === "heat") setState((p) => ({ ...p, heat: el.value }));
+      if (el.name === "temp") setState((p) => ({ ...p, temp: el.value }));
+      if (el.name === "timing") setState((p) => ({ ...p, timing: el.value }));
     };
     form.addEventListener("change", onSelect);
 
