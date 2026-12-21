@@ -110,6 +110,7 @@ import {
   computeCompareVerdict,
   diffVocabulary,
 } from "../lib/compare-types.js";
+import { readCompareDivergence } from "../lib/dish-divergence.js";
 
 export type {
   CompareAnatomyPart,
@@ -216,6 +217,7 @@ export function registerCompareRoutes(app: FastifyInstance): void {
     );
     const relations = await loadCompareRelations(dishIds, dishA.id, dishB.id);
     const verdict = computeCompareVerdict(lineageByConcept, relations);
+    const divergence = await readCompareDivergence(dishA.id, dishB.id);
 
     // ── The summaries ─────────────────────────────────────────────────
     const summaryFor = (
@@ -293,6 +295,7 @@ export function registerCompareRoutes(app: FastifyInstance): void {
       a: summaryFor(dishA, cultureA.length + venuesA.length + beatsA.length),
       b: summaryFor(dishB, cultureB.length + venuesB.length + beatsB.length),
       verdict,
+      divergence,
       ingredients: { a: ingredientDiffA, b: ingredientDiffB },
       categories: { a: categoryDiffA, b: categoryDiffB },
       depth: {

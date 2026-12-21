@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { mapVariantsToUrls, pickPublicUrl } from "../lib/dish-helpers.js";
+import { probeSpectrumCapabilities } from "../lib/dish-spectrum.js";
 import { notArchivalScanSql } from "../lib/provenance-columns.js";
 
 export function registerDishDiscoveryRoutes(app: FastifyInstance): void {
@@ -214,5 +215,120 @@ export function registerDishDiscoveryRoutes(app: FastifyInstance): void {
     `);
 
     return { dishes: result, count: (result as any[]).length };
+  });
+
+  // ─── Spectrum & Course Facets ───────────────────────────────────────
+  // GET /api/dishes/facets
+  //
+  // Live published-dish counts across the GUS-014 course dimension and
+  // the 0076 Dish Data Spectrum (flavor tags, heat levels, textures,
+  // serving temperatures, serving formats, and meal timings).
+  // Capability-checked so a database before migration 0076 returns
+  // empty arrays rather than 500ing.
+  app.get("/api/dishes/facets", async () => {
+    const caps = await probeSpectrumCapabilities();
+
+    const courseRows = (await db.execute(sql`
+      SELECT dc.slug, dc.name, count(DISTINCT d.id)::int AS count
+      FROM dishes d
+      JOIN dish_dish_courses ddc ON ddc.dish_id = d.id AND ddc.status = 'active'
+      JOIN dish_courses dc ON dc.id = ddc.value_id
+      WHERE d.status = 'published'
+      GROUP BY dc.slug, dc.name
+      ORDER BY count DESC, dc.name ASC
+    `)) as Array<{ slug: string; name: string; count: number }>;
+
+    const [flavorRows, heatRows, textureRows] = caps.hasSensoryProfiles
+      ? await Promise.all([
+          db.execute(sql`
+            SELECT tag AS value, count(DISTINCT d.id)::int AS count
+            FROM dishes d
+            JOIN dish_sensory_profiles sp ON sp.dish_id = d.id
+            CROSS JOIN LATERAL unnest(sp.flavor_tags) AS tag
+            WHERE d.status = 'published'
+            GROUP BY tag
+            ORDER BY count DESC, tag ASC
+          `) as Promise<Array<{ value: string; count: number }>>,
+          db.execute(sql`
+            SELECT sp.heat_level AS value, count(DISTINCT d.id)::int AS count
+            FROM dishes d
+            JOIN dish_sensory_profiles sp ON sp.dish_id = d.id
+            WHERE d.status = 'published' AND sp.heat_level IS NOT NULL
+            GROUP BY sp.heat_level
+            ORDER BY count DESC, sp.heat_level ASC
+          `) as Promise<Array<{ value: string; count: number }>>,
+          db.execute(sql`
+            SELECT tag AS value, count(DISTINCT d.id)::int AS count
+            FROM dishes d
+            JOIN dish_sensory_profiles sp ON sp.dish_id = d.id
+            CROSS JOIN LATERAL unnest(sp.texture_tags) AS tag
+            WHERE d.status = 'published'
+            GROUP BY tag
+            ORDER BY count DESC, tag ASC
+          `) as Promise<Array<{ value: string; count: number }>>,
+        ])
+      : [[], [], []];
+
+    const [tempRows, formatRows, timingRows] = caps.hasServingProfiles
+      ? await Promise.all([
+          db.execute(sql`
+            SELECT svp.serving_temp AS value, count(DISTINCT d.id)::int AS count
+            FROM dishes d
+            JOIN dish_serving_profiles svp ON svp.dish_id = d.id
+            WHERE d.status = 'published' AND svp.serving_temp IS NOT NULL
+            GROUP BY svp.serving_temp
+            ORDER BY count DESC, svp.serving_temp ASC
+          `) as Promise<Array<{ value: string; count: number }>>,
+          db.execute(sql`
+            SELECT svp.serving_format AS value, count(DISTINCT d.id)::int AS count
+            FROM dishes d
+            JOIN dish_serving_profiles svp ON svp.dish_id = d.id
+            WHERE d.status = 'published' AND svp.serving_format IS NOT NULL
+            GROUP BY svp.serving_format
+            ORDER BY count DESC, svp.serving_format ASC
+          `) as Promise<Array<{ value: string; count: number }>>,
+          db.execute(sql`
+            SELECT timing AS value, count(DISTINCT d.id)::int AS count
+            FROM dishes d
+            JOIN dish_serving_profiles svp ON svp.dish_id = d.id
+            CROSS JOIN LATERAL unnest(svp.meal_timings) AS timing
+            WHERE d.status = 'published'
+            GROUP BY timing
+            ORDER BY count DESC, timing ASC
+          `) as Promise<Array<{ value: string; count: number }>>,
+        ])
+      : [[], [], []];
+
+    return {
+      courses: courseRows.map((r) => ({
+        slug: r.slug,
+        name: r.name,
+        count: Number(r.count),
+      })),
+      flavors: flavorRows.map((r) => ({
+        value: r.value,
+        count: Number(r.count),
+      })),
+      heatLevels: heatRows.map((r) => ({
+        value: r.value,
+        count: Number(r.count),
+      })),
+      textures: textureRows.map((r) => ({
+        value: r.value,
+        count: Number(r.count),
+      })),
+      servingTemps: tempRows.map((r) => ({
+        value: r.value,
+        count: Number(r.count),
+      })),
+      servingFormats: formatRows.map((r) => ({
+        value: r.value,
+        count: Number(r.count),
+      })),
+      mealTimings: timingRows.map((r) => ({
+        value: r.value,
+        count: Number(r.count),
+      })),
+    };
   });
 }

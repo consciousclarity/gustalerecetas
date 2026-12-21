@@ -57,10 +57,7 @@
 
 /** The public labels. The same four the house uses, no more. */
 export type DepthEvidenceLabel =
-  | "documented"
-  | "likely"
-  | "disputed"
-  | "unverified";
+  "documented" | "likely" | "disputed" | "unverified";
 
 /** The four labels, as a reader sees them. */
 export const DEPTH_EVIDENCE_LABELS: Record<DepthEvidenceLabel, string> = {

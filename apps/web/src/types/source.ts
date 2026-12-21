@@ -24,11 +24,7 @@ export type SourceType =
   | "personal_communication";
 
 export type SourceReliability =
-  | "primary"
-  | "secondary"
-  | "tertiary"
-  | "weak"
-  | "unrated";
+  "primary" | "secondary" | "tertiary" | "weak" | "unrated";
 
 export interface SourceSummary {
   id: string;

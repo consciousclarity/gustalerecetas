@@ -153,10 +153,7 @@ export interface SeedLineage {
   dishMappings: SeedDishLineageEdge[];
 }
 export type JourneyConfidenceSeed =
-  | "documented"
-  | "likely"
-  | "possible"
-  | "parallel";
+  "documented" | "likely" | "possible" | "parallel";
 
 export interface JourneyBeatSourceSeed {
   title: string;

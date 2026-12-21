@@ -28,10 +28,10 @@
     "a11y:gate": "node scripts/hermes/axe-accessibility-gate.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@types/node": "^22.20.8",
     "axe-core": "4.14.1",
-    "playwright": "^1.66.0",
+    "playwright": "^1.66.1",
     "typescript": "^7.0.2"
   },
   "pnpm": {

@@ -654,7 +654,51 @@ function mockNamesFor(slug) {
         n.kind === "exonym" ||
         n.kind === "romanization",
     )
-    .map((n) => n.name);
+    .flatMap((n) => (n.regionLabel ? [n.name, n.regionLabel] : [n.name]));
+}
+
+function mockCourse(d) {
+  if (d?.courseSlug) {
+    return {
+      courseSlug: d.courseSlug,
+      courseName: d.courseName ?? d.courseSlug,
+    };
+  }
+  const dims = DETAILS[d?.slug]?.dimensions;
+  if (Array.isArray(dims)) {
+    const course = dims.find(
+      (x) => x && x.vocabulary === "course" && typeof x.slug === "string",
+    );
+    if (course) {
+      return {
+        courseSlug: course.slug,
+        courseName: course.name ?? course.slug,
+      };
+    }
+  }
+  return { courseSlug: null, courseName: null };
+}
+
+function mockSensory(d) {
+  if (d?.sensory) return d.sensory;
+  const sp = DETAILS[d?.slug]?.sensoryProfile;
+  if (!sp) return null;
+  const flavorTags = Array.isArray(sp.flavorTags) ? sp.flavorTags : [];
+  const heatLevel = sp.heatLevel ?? null;
+  const textureTags = Array.isArray(sp.textureTags) ? sp.textureTags : [];
+  if (!flavorTags.length && !heatLevel && !textureTags.length) return null;
+  return { flavorTags, heatLevel, textureTags };
+}
+
+function mockServing(d) {
+  if (d?.serving) return d.serving;
+  const svp = DETAILS[d?.slug]?.servingProfile;
+  if (!svp) return null;
+  const servingTemp = svp.servingTemp ?? null;
+  const servingFormat = svp.servingFormat ?? null;
+  const mealTimings = Array.isArray(svp.mealTimings) ? svp.mealTimings : [];
+  if (!servingTemp && !servingFormat && !mealTimings.length) return null;
+  return { servingTemp, servingFormat, mealTimings };
 }
 // The ATLAS data — the three concepts per dish (ADR-004), captured
 // alongside the dish details. The atlas route is a DIFFERENT path from
@@ -1563,6 +1607,47 @@ const server = http.createServer((req, res) => {
         (d) => (d.originName ?? "").toLowerCase() === country,
       );
     }
+    const courseParam = (url.searchParams.get("course") ?? "").trim();
+    if (courseParam) {
+      dishes = dishes.filter((d) => mockCourse(d).courseSlug === courseParam);
+    }
+    const flavorParam = (url.searchParams.get("flavor") ?? "").trim();
+    if (flavorParam) {
+      const wantedFlavors = flavorParam
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+      dishes = dishes.filter((d) => {
+        const tags = mockSensory(d)?.flavorTags ?? [];
+        return wantedFlavors.every((f) => tags.includes(f));
+      });
+    }
+    const heatParam = (url.searchParams.get("heat") ?? "").trim();
+    if (heatParam) {
+      dishes = dishes.filter((d) => mockSensory(d)?.heatLevel === heatParam);
+    }
+    const textureParam = (url.searchParams.get("texture") ?? "").trim();
+    if (textureParam) {
+      dishes = dishes.filter((d) =>
+        (mockSensory(d)?.textureTags ?? []).includes(textureParam),
+      );
+    }
+    const tempParam = (url.searchParams.get("serving_temp") ?? "").trim();
+    if (tempParam) {
+      dishes = dishes.filter((d) => mockServing(d)?.servingTemp === tempParam);
+    }
+    const formatParam = (url.searchParams.get("serving_format") ?? "").trim();
+    if (formatParam) {
+      dishes = dishes.filter(
+        (d) => mockServing(d)?.servingFormat === formatParam,
+      );
+    }
+    const timingParam = (url.searchParams.get("meal_timing") ?? "").trim();
+    if (timingParam) {
+      dishes = dishes.filter((d) =>
+        (mockServing(d)?.mealTimings ?? []).includes(timingParam),
+      );
+    }
     // THE SORT -- and the popularity order the capture happens to be in.
     //
     // The real API's list was `view_count DESC, canonical_name ASC` and
@@ -1628,6 +1713,9 @@ const server = http.createServer((req, res) => {
       JSON.stringify({
         dishes: page.map((d) => ({
           ...d,
+          ...mockCourse(d),
+          sensory: mockSensory(d),
+          serving: mockServing(d),
           contentType: mockContentType(d),
           // The place's evidence status, so the card can decide whether
           // to print the place without a second request per dish.

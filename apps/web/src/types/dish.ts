@@ -78,10 +78,26 @@ export interface DishSummary {
   familySlug: string | null;
   /** Primary dish-type category display name. */
   familyName: string | null;
+  /** Primary GUS-014 course slug (`dish_courses`), when assigned. */
+  courseSlug?: string | null;
+  /** Primary GUS-014 course display name (`dish_courses`), when assigned. */
+  courseName?: string | null;
   /** Primary preparation method slug — used as 'lineage' for /lineages page grouping. */
   methodSlug: string | null;
   /** Primary preparation method display name. */
   methodName: string | null;
+  /** Compact Dish Data Spectrum (0076) sensory summary for discovery filters. */
+  sensory?: {
+    flavorTags: string[];
+    heatLevel: string | null;
+    textureTags: string[];
+  } | null;
+  /** Compact Dish Data Spectrum (0076) serving summary for discovery filters. */
+  serving?: {
+    servingTemp: string | null;
+    servingFormat: string | null;
+    mealTimings: string[];
+  } | null;
   /**
    * The dish's cover image, for the list thumbnail.
    *
@@ -303,10 +319,7 @@ export interface SpectrumCitation {
 }
 
 export type SpectrumEvidenceLabel =
-  | "documented"
-  | "likely"
-  | "disputed"
-  | "unverified";
+  "documented" | "likely" | "disputed" | "unverified";
 
 export interface IngredientComponent {
   ingredientId: string;

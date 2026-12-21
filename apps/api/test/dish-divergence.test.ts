@@ -148,8 +148,49 @@ describe("dish divergence taxonomy & 1-hop slug redirects (0077)", () => {
       url: "/api/dishes/map",
     });
     expect(mapRes.statusCode).toBe(200);
-    const pins = mapRes.json().variationPins as Array<{ dishSlug: string }>;
+    const mapBody = mapRes.json();
+    const pins = mapBody.variationPins as Array<{ dishSlug: string }>;
     expect(pins.some((p) => p.dishSlug === "ayam-betutu")).toBe(true);
     expect(pins.some((p) => p.dishSlug === "pindang")).toBe(true);
+    // Mapped dishes project divergenceTier & entityRole (0078 Phase 3)
+    expect(
+      (
+        mapBody.dishes as Array<{
+          divergenceTier?: number | null;
+          entityRole?: string;
+        }>
+      ).every(
+        (d) =>
+          (d.divergenceTier === null ||
+            (typeof d.divergenceTier === "number" &&
+              d.divergenceTier >= 1 &&
+              d.divergenceTier <= 4)) &&
+          typeof d.entityRole === "string",
+      ),
+    ).toBe(true);
+  });
+
+  it("GET /api/compare detects Tier 4 lexical_homonym false friends and independent tiers (Phase 3)", async () => {
+    const homonymRes = await app.inject({
+      method: "GET",
+      url: "/api/compare?a=pindang-patin&b=pindang-kudus",
+    });
+    expect(homonymRes.statusCode).toBe(200);
+    const homonymBody = homonymRes.json();
+    expect(homonymBody.divergence).toBeTruthy();
+    expect(homonymBody.divergence.relationship).toBe("lexical_homonym");
+    expect(homonymBody.divergence.evidence).toBe("unverified");
+
+    const tierRes = await app.inject({
+      method: "GET",
+      url: "/api/compare?a=ramen&b=ayam-betutu",
+    });
+    expect(tierRes.statusCode).toBe(200);
+    const tierBody = tierRes.json();
+    expect(tierBody.divergence).toBeTruthy();
+    expect(tierBody.divergence.relationship).toBe("independent_tiers");
+    expect(tierBody.divergence.a.tier).toBe(1);
+    expect(tierBody.divergence.b.tier).toBe(2);
+    expect(tierBody.divergence.b.disambiguationSummary).toContain("Gianyar");
   });
 });

@@ -58,10 +58,7 @@ import { DISH_STEP5_STRINGS } from "../../lib/dishStrings";
 
 /** The four paths, in the spec's order. */
 export type ExplorePathKey =
-  | "sameThread"
-  | "sameFamily"
-  | "sharedIngredient"
-  | "samePlace";
+  "sameThread" | "sameFamily" | "sharedIngredient" | "samePlace";
 
 /** One dish on a path. */
 export interface ExploreDish {
