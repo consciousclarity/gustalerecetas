@@ -565,10 +565,10 @@
       ]
     }
   },
-  "ramen-japanese": {
+  "ramen": {
     "dish": {
       "id": "d-ramen",
-      "slug": "ramen-japanese"
+      "slug": "ramen"
     },
     "culture": [
       {

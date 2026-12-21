@@ -69,6 +69,7 @@ notes, captions, scope notes `--fs-small` `--sub` · kickers and meta `--fs-meta
    Associated with (place + evidence label) · Family (link, or "Not yet classified") · Served as (reads `serving`, `course`, or `context`) · Technique ·
    Also called (≤ 5 names in `lang`, then `+N` as `<details>`). An empty row reads **"No evidence"**.
 9. **Flavor & Serving strip (`SpectrumStrip`)**, rendered directly under the facts only when structured sensory or serving data is present: a quiet hairline-bordered strip showing flavor tags, heat level, texture tags, serving temperature, serving format, typical timing/seasonality, and typical prep/cook time range — each half carrying its own inline `EvidenceLabel` and source link (no modals, no gamified completeness bars).
+10. **Geographic divergence & disambiguation banner (`DishDivergenceBanner`)**, rendered directly above the facts table only when a dish carries Tier 1–4 divergence metadata or a `parentHub` link: Tier 4 lexical homonyms use `--evidence-disputed-bg` with an explicit false-friend warning and direct links to each distinct regional dish; Tier 1–3 hubs show a quiet `--bg-soft` scope summary; child variants link back to their parent hub (`Part of ‹Hub›`).
 
 ### 4.2 About (`DishAbout`, part of Overview)
 Long description at `--measure`; then a gallery row of up to 4 figures (4:3), each with caption and credit;
@@ -128,10 +129,14 @@ grows, the others show as outlined circles (never by opacity: it fails contrast)
 900–1199 px: map above the chapters. < 900 px: a 96×64 static locator beside each date, the first 3 chapters, then
 "Chapters 04–‹n›: ‹first place, year› to ‹last place, year› →" and a full-width "Show the journey on a map".
 
-### 4.7 Variants (`DishVariants`)
+### 4.7 Variants (`DishVariants` + `DishDivergenceCards`)
 n = 0 compact line · 1–3 rows (name · place · what differs ≤ 20 words · label · identity tag) · ≥ 4 card grid
 (`auto-fill minmax(250px,1fr)`): kicker `‹place› · ‹identity›`, name (Instrument Serif 28 px), native name, what differs,
 label. Phone: `row` cards (72 px thumbnail), first 3, then "All ‹n› forms →".
+When structured geographic divergence cards (`DishDivergenceCards`) exist for a Tier 1–4 dish, they render above the
+legacy variant rows inside this section: flat hairline cards carrying geographic granularity, structured axis deltas
+(Method · Structure · Base & thickener · Fat/Acid/Sweet · Protein/Grain), relative links to child dishes, inline
+`EvidenceLabel`, and recorded micro-regional coordinate pins.
 
 ### 4.8 Connections (`DishConnections`)
 Relationship key at the top right of the H2 row. Three equal columns (stacked < 900 px): **Resembles** (dashed mark;

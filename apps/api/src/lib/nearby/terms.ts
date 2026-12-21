@@ -181,6 +181,7 @@ export const CURATED_CUISINES: Readonly<Record<string, CuratedCuisines>> = {
   "pizza-quattro-formaggi": { cuisine: ["pizza"] },
   "pizza-quattro-stagioni": { cuisine: ["pizza"] },
   poutine: { exact: ["poutine"], cuisine: ["canadian", "quebec", "quebecois"] },
+  ramen: { exact: ["ramen"], cuisine: ["japanese"] },
   "ramen-japanese": { exact: ["ramen"], cuisine: ["japanese"] },
   rawon: { cuisine: ["javanese", "indonesian", "soto"] },
   rendang: { cuisine: ["padang", "minangkabau", "indonesian"] },

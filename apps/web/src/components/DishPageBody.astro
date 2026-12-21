@@ -215,6 +215,7 @@ const {
       knownIngredientSlugs={ingredientPageSlugs}
       sensoryProfile={data.sensoryProfile ?? null}
       servingProfile={data.servingProfile ?? null}
+      divergence={data.divergence ?? null}
       hasWhere={atlasPlaces.length > 0 || data.origin !== null}
       hasHistory={true}
       hasConnections={true}
@@ -816,6 +817,7 @@ const {
         journeyWithheld={journeyWithheld}
         unevidenced={data.unevidenced}
         depth={depth}
+        divergence={data.divergence ?? null}
         journeyAsCards={journeyStatus !== "unavailable"}
       />
     </div>

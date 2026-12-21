@@ -17,6 +17,7 @@ import type {
   EvidenceStatus,
   ResearchOutcome,
 } from "./sources.js";
+import { sources } from "./sources.js";
 
 // =====================================================================
 // ADR-004 — THE SHARED CULINARY ATLAS
@@ -189,6 +190,8 @@ export const dishIdentityKind = [
   "shared_dish",
   "regional_variant",
   "historically_related",
+  "lexical_homonym",
+  "framework_child",
 ] as const;
 export type DishIdentityKind = (typeof dishIdentityKind)[number];
 
@@ -204,6 +207,14 @@ export const dishIdentities = pgTable(
       .references(() => dishes.id, { onDelete: "cascade" }),
     identityKind: text("identity_kind").$type<DishIdentityKind>().notNull(),
     explanation: text("explanation"),
+    sourceId: uuid("source_id").references(() => sources.id, {
+      onDelete: "set null",
+    }),
+    locator: text("locator"),
+    evidenceStatus: text("evidence_status")
+      .$type<EvidenceStatus>()
+      .notNull()
+      .default("unevidenced"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -226,6 +237,8 @@ export const dishNameRelationKind = [
   "alias",
   "translation",
   "transliteration",
+  "homonym",
+  "orthographic_variant",
 ] as const;
 export type DishNameRelationKind = (typeof dishNameRelationKind)[number];
 
@@ -240,6 +253,16 @@ export const dishNameRelations = pgTable(
       .notNull()
       .references(() => dishes.id, { onDelete: "cascade" }),
     relationKind: text("relation_kind").$type<DishNameRelationKind>().notNull(),
+    sharedLabel: text("shared_label"),
+    explanation: text("explanation"),
+    sourceId: uuid("source_id").references(() => sources.id, {
+      onDelete: "set null",
+    }),
+    locator: text("locator"),
+    evidenceStatus: text("evidence_status")
+      .$type<EvidenceStatus>()
+      .notNull()
+      .default("unevidenced"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

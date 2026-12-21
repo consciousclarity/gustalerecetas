@@ -437,3 +437,7 @@ phase = "chain"
 [[migration]]
 file = "db/migrations/0076_dish_spectrum.sql"
 phase = "chain"
+
+[[migration]]
+file = "db/migrations/0077_dish_divergence_taxonomy.sql"
+phase = "chain"

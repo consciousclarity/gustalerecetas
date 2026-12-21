@@ -217,7 +217,7 @@ const PATHS = [
     waitFor: ".dp-history__empty",
   },
   {
-    path: "/dishes/ramen-japanese",
+    path: "/dishes/ramen",
     slug: "dish-step5",
     /*
      * THE STEP 5 SECTIONS.
@@ -236,6 +236,16 @@ const PATHS = [
      */
     waitFor: ".dp-connections__key",
     scrollTo: ".dp-connections",
+  },
+  {
+    path: "/dishes/pindang",
+    slug: "dish-divergence-homonym",
+    waitFor: ".dp-divergence-banner--homonym",
+  },
+  {
+    path: "/dishes/ayam-betutu",
+    slug: "dish-divergence-tier2",
+    waitFor: ".dp-divergence-card",
   },
   /*
      THE PLACE PAGE.

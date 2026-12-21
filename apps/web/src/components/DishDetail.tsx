@@ -13,6 +13,7 @@ import type {
   DishCategory,
   DishDetailCore,
   DishDimension,
+  DishDivergencePayload,
   DishMediaAttachment,
   DishName,
   DishOrigin,
@@ -27,6 +28,7 @@ import { DishFieldGuideActions } from "./DishFieldGuideActions";
 import { DishIngredientStrip, toSlugSet } from "./DishFirstScreen";
 import { DishGallery } from "./DishGallery";
 import { DishHeader } from "./DishHeader";
+import { DishDivergenceBanner } from "./dish/DishDivergenceBanner";
 import { SpectrumStrip } from "./dish/SpectrumStrip";
 import { EvidenceLabel } from "./EvidenceLabel";
 
@@ -147,6 +149,8 @@ export interface DishDetailProps {
   sensoryProfile?: DishSensoryProfile | null;
   /** Structured serving profile (migration 0076). */
   servingProfile?: DishServingProfile | null;
+  /** Culinary Polysemy & Geographic Divergence (migration 0077). */
+  divergence?: DishDivergencePayload | null;
 
   // ── The nav's flags ────────────────────────────────────────────────
   //
@@ -204,6 +208,7 @@ export function DishDetail({
   knownIngredientSlugs,
   sensoryProfile = null,
   servingProfile = null,
+  divergence = null,
 }: DishDetailProps) {
   const primaryCategory =
     categories.find((c) => c.isPrimary) ?? categories[0] ?? null;
@@ -591,6 +596,7 @@ export function DishDetail({
           sabi={DISH_SABI_LINES.firstScreen}
           facts={
             <>
+              <DishDivergenceBanner divergence={divergence} />
               <DishFactsTable rows={facts} dishName={dish.name} />
               <SpectrumStrip
                 sensoryProfile={sensoryProfile}

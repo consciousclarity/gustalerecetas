@@ -41,6 +41,7 @@ import type {
 import type { RelationLike } from "../lib/dishConnections";
 import { allColumns, buildConnectionColumns } from "../lib/dishConnections";
 import type { DishDepthResponse } from "../lib/dishDepth";
+import { hasDivergenceCards } from "../lib/dishDivergence";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
 import { DISH_EMPTY_LINES, DISH_SECTION_KICKERS } from "../lib/dishStrings";
 import { stripCaptureKey } from "../lib/journeyBibliography";
@@ -58,6 +59,7 @@ import type {
 import { DishDepthHistorySubsections } from "./DishDepthReader";
 import { DishHistory } from "./DishHistory";
 import { DishRecipesBlock } from "./DishRecipesBlock";
+import DishDivergenceCards from "./dish/DishDivergenceCards";
 import DishMadeOf from "./dish/DishMadeOf";
 import {
   ConnectionsBody,
@@ -177,6 +179,8 @@ export interface DishContentSectionsProps {
    * values, never components.
    */
   depth?: DishDepthResponse | null;
+  /** Culinary Polysemy & Geographic Divergence (migration 0077) */
+  divergence?: import("../types/dish").DishDivergencePayload | null;
   /**
    * WHETHER THE JOURNEY IS PRESENTED AS MAP CARDS.
    *
@@ -225,6 +229,7 @@ export function DishContentSections({
   journeyWithheld = 0,
   unevidenced = false,
   depth = null,
+  divergence = null,
   journeyAsCards = false,
 }: DishContentSectionsProps) {
   /*
@@ -520,9 +525,16 @@ export function DishContentSections({
           id={DISH_SECTION_IDS.variants}
           title="Variants"
           kicker={DISH_SECTION_KICKERS.variants}
-          density={step5.variantEntries.length > 0 ? "rich" : "empty"}
+          density={
+            step5.variantEntries.length > 0 || hasDivergenceCards(divergence)
+              ? "rich"
+              : "empty"
+          }
           className="dish-content__section dish-variants-block"
         >
+          {hasDivergenceCards(divergence) ? (
+            <DishDivergenceCards divergence={divergence} />
+          ) : null}
           <VariantsBody
             data={step5}
             headingId={DISH_SECTION_IDS.variants}

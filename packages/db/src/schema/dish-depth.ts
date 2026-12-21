@@ -13,6 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { dishes } from "./dishes.js";
+import { geoEntities } from "./geography.js";
 import { ingredients } from "./ingredients.js";
 import { media } from "./media.js";
 import { citations, sources } from "./sources.js";
@@ -470,6 +471,17 @@ export const dishPracticeNotes = pgTable(
     locator: text("locator"),
     // What the record establishes -- and what it does not.
     scopeNote: text("scope_note"),
+    // Structured geographic divergence axes (migration 0077)
+    divergenceAxes: jsonb("divergence_axes")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    geoEntityId: uuid("geo_entity_id").references(() => geoEntities.id, {
+      onDelete: "set null",
+    }),
+    targetDishId: uuid("target_dish_id").references(() => dishes.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
