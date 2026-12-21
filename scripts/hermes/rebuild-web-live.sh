@@ -124,22 +124,30 @@ log() { echo "$LOG_PREFIX $*"; }
 # the timer still protects itself against its own concurrent runs even
 # if the shared lock is unusable. A timer that cannot get the shared
 # lock must NOT silently proceed to swap containers.
-mkdir -p "$(dirname "$LOCK_FILE")" 2>/dev/null || true
-LOCK_OPEN_MODE="write"
-if ! { exec 9>"$LOCK_FILE"; } 2>/dev/null; then
-  # Cannot open for writing (almost always: the file is root-owned).
-  # A read-only descriptor flocks the same inode, which is what
-  # mutual exclusion needs.
-  if ! { exec 9<"$LOCK_FILE"; } 2>/dev/null; then
-    log "ERROR: cannot open the shared lock $LOCK_FILE for reading or writing."
-    log "  Falling back to a private lock file for this run only."
-    log "  NOTE: this run CANNOT be excluded from a concurrent CI deploy."
+# IMPORTANT: Open the shared lock READ-ONLY first so this non-root timer
+# NEVER creates `/tmp/gustale-deploy.lock` as `gustale:gustale`. On Linux
+# hosts with `fs.protected_regular = 2` and sticky `/tmp` (1777), a
+# `gustale`-owned file in `/tmp` blocks the root-run CI deploy from
+# executing `exec 9>"$DEPLOY_LOCK"` (O_CREAT|O_WRONLY) with EACCES
+# ("Permission denied"), breaking every subsequent deploy until chowned.
+# (Hit live on 2026-12-21, CI run 50796984152.)
+if { exec 9<"$LOCK_FILE"; } 2>/dev/null; then
+  LOCK_OPEN_MODE="read-only"
+elif [ "$(id -u)" -eq 0 ] && { mkdir -p "$(dirname "$LOCK_FILE")" 2>/dev/null; exec 9>"$LOCK_FILE"; } 2>/dev/null; then
+  LOCK_OPEN_MODE="write"
+else
+  # Shared lock does not exist yet (or is unreadable) and we are not root:
+  # do NOT create it in sticky /tmp as gustale. Fall back to a private lock
+  # file so concurrent timer runs still exclude each other.
+  if [ -n "${GUSTALE_LOCK_FILE:-}" ]; then
     LOCK_FILE="${LOCK_FILE}.timer.$$"
-    exec 9>"$LOCK_FILE"
-    LOCK_OPEN_MODE="private-fallback"
   else
-    LOCK_OPEN_MODE="read-only"
+    LOCK_FILE="$(dirname "$STATE_FILE")/rebuild.lock"
   fi
+  mkdir -p "$(dirname "$LOCK_FILE")" 2>/dev/null || true
+  exec 9>"$LOCK_FILE"
+  LOCK_OPEN_MODE="private-fallback"
+  log "NOTE: shared lock not yet present or readable; using private lock $LOCK_FILE (will NOT create /tmp/gustale-deploy.lock as non-root)."
 fi
 if ! flock -n 9; then
   log "another rebuild or deploy is in progress (lock held at $LOCK_FILE); exiting"
