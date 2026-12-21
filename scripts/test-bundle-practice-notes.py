@@ -155,6 +155,10 @@ NOT_PUBLISHED_BUNDLES = frozenset(
         "ayam-pansuh.depth.yaml",
         "baba-ganoush.depth.yaml",
         "babi-guling.depth.yaml",
+        # ── Batch 14: bound before its apply, published after it ────────
+        "bakso.depth.yaml",
+        "banh-mi.depth.yaml",
+        "boeuf-bourguignon.depth.yaml",
     }
 )
 

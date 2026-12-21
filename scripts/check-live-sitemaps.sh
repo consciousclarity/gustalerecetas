@@ -181,7 +181,7 @@ uncounted_sections() {
     cut -d/ -f1 |
     grep -v '^$' |
     sort -u |
-    grep -vxE 'dishes|places|family|history|ingredients|recipes|sources|atlas' || true
+    grep -vxE 'dishes|places|family|history|ingredients|recipes|sources|atlas|explore' || true
 }
 
 # The published dish count, from the API.
@@ -275,8 +275,8 @@ if [ -z "$PLACES" ] || [ "$PLACES" -eq 0 ] 2>/dev/null; then
   exit 1
 fi
 
-# The root, /atlas, /dishes, /ingredients, /places, /recipes and
-# /sources.
+# The root, /atlas, /dishes, /explore, /ingredients, /places, /recipes
+# and /sources.
 #
 # It used to be 2 -- the root and the /dishes index -- because the
 # recipes and the ingredients lived on the other host, in the other
@@ -290,9 +290,13 @@ fi
 #
 # Then it was 6, and WP-C4 added a seventh, /sources, the same way.
 #
+# Then it was 7, and /explore (the interactive Atlas Explorer emitted by
+# scripts/generate_sitemaps.mjs) added an eighth (run 50631330962:
+# "209 URLs, expected 208").
+#
 # The count has to stay in step with the sitemap generator. Every
 # section index the generator emits is one term here.
-STATIC=7
+STATIC=8
 
 DERIVED=$((DISHES + PLACES + FAMILIES + THREADS + INGREDIENTS + RECIPES + SOURCES + STATIC))
 echo "  places (content-bearing):         $PLACES"
@@ -301,7 +305,7 @@ echo "  threads (content-bearing):        $THREADS"
 echo "  ingredients (content-bearing):    $INGREDIENTS"
 echo "  recipes (content-bearing):        $RECIPES"
 echo "  sources (content-bearing):        $SOURCES"
-echo "  static (root + 6 section indexes):$STATIC"
+echo "  static (root + 7 section indexes):$STATIC"
 echo "  derived expected count:           $DERIVED"
 
 # An explicit argument overrides the derived value (the tests use it).
