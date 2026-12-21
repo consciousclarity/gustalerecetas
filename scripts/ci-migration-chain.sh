@@ -635,6 +635,7 @@ MIGRATION_0075=db/migrations/0075_dish_practice_notes.sql
 MIGRATION_0076=db/migrations/0076_dish_spectrum.sql
 MIGRATION_0077=db/migrations/0077_dish_divergence_taxonomy.sql
 MIGRATION_0078=db/migrations/0078_dish_divergence_vanguard_rollout.sql
+MIGRATION_0079=db/migrations/0079_vanguard_spectrum_backfill.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -1923,6 +1924,18 @@ grep -qE 'DISH_DIVERGENCE_0078_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/m0078.
   || { echo "FAILED: 0078 did not report a non-zero PASS count"; grep -E 'DISH_DIVERGENCE_0078_PROOFS' /tmp/m0078.log | tail -3; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'DISH_DIVERGENCE_0078_PROOFS' /tmp/m0078.log | tail -1 || true
+
+# 0079 -- Vanguard 100 Dish Data Spectrum backfill.
+echo "--- 0079 Vanguard spectrum backfill"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0079" >/tmp/m0079.log 2>&1 \
+  || { echo "FAILED: 0079_vanguard_spectrum_backfill"; grep -E 'ERROR|NOTICE' /tmp/m0079.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the Vanguard 100 spectrum backfill" "DISH_SPECTRUM_0079_PROOFS" /tmp/m0079.log \
+  || { echo "FAILED: the 0079 marker check"; fail=1; }
+grep -qE 'DISH_SPECTRUM_0079_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/m0079.log \
+  || { echo "FAILED: 0079 did not report a non-zero PASS count"; grep -E 'DISH_SPECTRUM_0079_PROOFS' /tmp/m0079.log | tail -3; fail=1; }
+[ $fail -eq 0 ] || exit 1
+grep -E 'DISH_SPECTRUM_0079_PROOFS' /tmp/m0079.log | tail -1 || true
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #
