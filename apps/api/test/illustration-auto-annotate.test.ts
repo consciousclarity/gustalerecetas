@@ -8,6 +8,7 @@ import {
   autoAnnotateIllustration,
   buildAutoAnnotatePrompt,
   parseVisionAnnotations,
+  resolveGeminiVisionEndpoints,
 } from "../src/lib/illustration-auto-annotate.js";
 
 describe("buildAutoAnnotatePrompt", () => {
@@ -90,6 +91,25 @@ describe("parseVisionAnnotations", () => {
     expect(() =>
       parseVisionAnnotations(JSON.stringify({ markers: [] })),
     ).toThrow(/expected markers schema/i);
+  });
+});
+
+describe("resolveGeminiVisionEndpoints", () => {
+  it("tries AI Studio first and falls back to Vertex AI Express for AQ. auth keys", () => {
+    expect(
+      resolveGeminiVisionEndpoints("gemini-2.5-flash", "AQ.example-token"),
+    ).toEqual([
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent",
+    ]);
+  });
+
+  it("uses only AI Studio for legacy AIza keys", () => {
+    expect(
+      resolveGeminiVisionEndpoints("gemini-2.5-flash", "AIzaSyExample"),
+    ).toEqual([
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+    ]);
   });
 });
 
