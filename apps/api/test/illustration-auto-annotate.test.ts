@@ -81,6 +81,22 @@ describe("parseVisionAnnotations", () => {
     });
   });
 
+  it("accepts a bare JSON array and stringified numbers cleanly", () => {
+    const raw = `Here are the markers:\n[{"xPct":"42.5","yPct":"61.2","label":"Saffron broth","labelZh":"Bouillon au safran","whatItDoes":"Carries the saffron and fennel aroma.","componentRef":null}]`;
+    const out = parseVisionAnnotations(raw);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toEqual({
+      number: 1,
+      xPct: 42.5,
+      yPct: 61.2,
+      label: "Saffron broth",
+      labelZh: "Bouillon au safran",
+      whatItDoes: "Carries the saffron and fennel aroma.",
+      componentRef: "saffron-broth",
+      citationId: null,
+    });
+  });
+
   it("rejects malformed JSON cleanly", () => {
     expect(() => parseVisionAnnotations("not json")).toThrow(
       /did not return valid JSON/i,
