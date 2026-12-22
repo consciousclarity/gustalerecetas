@@ -97,6 +97,34 @@ describe("parseVisionAnnotations", () => {
     });
   });
 
+  it("rescales 0-1000 Gemini normalized coordinates to 0-100 percentages and tolerates number: 0", () => {
+    const raw = JSON.stringify({
+      markers: [
+        {
+          number: 0,
+          xPct: 450,
+          yPct: 620,
+          label: "Lemongrass stalk",
+          labelZh: "ตะไคร้",
+          whatItDoes: "Infuses citrusy fragrance into the clear broth.",
+          componentRef: "lemongrass",
+        },
+      ],
+    });
+    const out = parseVisionAnnotations(raw);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toEqual({
+      number: 1,
+      xPct: 45,
+      yPct: 62,
+      label: "Lemongrass stalk",
+      labelZh: "ตะไคร้",
+      whatItDoes: "Infuses citrusy fragrance into the clear broth.",
+      componentRef: "lemongrass",
+      citationId: null,
+    });
+  });
+
   it("rejects malformed JSON cleanly", () => {
     expect(() => parseVisionAnnotations("not json")).toThrow(
       /did not return valid JSON/i,
