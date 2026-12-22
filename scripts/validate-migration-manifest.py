@@ -230,8 +230,22 @@ def check_consumers(
     problems: list[str] = []
     base = repo if repo is not None else REPO
 
+    ci_yml = base / ".github" / "workflows" / "ci.yml"
+    ci_script = base / "scripts" / "ci" / "apply-ephemeral-migrations.sh"
+    if ci_script.exists():
+        if not ci_yml.exists():
+            problems.append(f"  the CI workflow is missing ({ci_yml}) -- cannot check it")
+        elif "scripts/ci/apply-ephemeral-migrations.sh" not in ci_yml.read_text():
+            problems.append(
+                "  scripts/ci/apply-ephemeral-migrations.sh exists but .github/workflows/ci.yml "
+                "does not invoke it"
+            )
+        ci_consumer_path = ci_script
+    else:
+        ci_consumer_path = ci_yml
+
     consumers = {
-        "the CI workflow": base / ".github" / "workflows" / "ci.yml",
+        "the CI workflow": ci_consumer_path,
         "the nightly chain script": base / "scripts" / "ci-migration-chain.sh",
         "the local reproduction": base / "scripts" / "repro-ci-db.sh",
     }
