@@ -484,6 +484,35 @@ export async function presignPut(
  *
  * Returns null when the object cannot be read or is not an image.
  */
+export async function getObjectBuffer(
+  bucket: string,
+  key: string,
+): Promise<Buffer> {
+  const client = getClient();
+  try {
+    const stream = await client.getObject(bucket, key);
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+    return Buffer.concat(chunks);
+  } catch (err) {
+    const code = (err as { code?: string }).code;
+    if (code === "NoSuchKey" || code === "NotFound") {
+      throw new MediaStorageError(
+        "not_found",
+        `Object ${bucket}/${key} does not exist`,
+        err,
+      );
+    }
+    throw new MediaStorageError(
+      "read_failed",
+      `Could not read ${bucket}/${key}`,
+      err,
+    );
+  }
+}
+
 export async function measureObjectWidth(
   bucket: string,
   key: string,

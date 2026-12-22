@@ -43,6 +43,7 @@ import { env } from "../env.js";
 import { httpError } from "../errors.js";
 import {
   approveIllustration,
+  autoAnnotateIllustration,
   findApprovedMedia,
   generateIllustration,
   illustrationBriefSchema,
@@ -374,6 +375,8 @@ export const registerAdminIllustrationRoutes: FastifyPluginAsync = async (
       // know BEFORE filling in a brief, not after.
       generationEnabled:
         Boolean(env.MINIMAX_API_KEY) && env.MINIMAX_LIVE_GENERATION,
+      autoAnnotateEnabled:
+        Boolean(env.GEMINI_API_KEY) && env.VISION_LIVE_ANNOTATION,
     });
   });
 
@@ -682,6 +685,31 @@ export const registerAdminIllustrationRoutes: FastifyPluginAsync = async (
       return reply.send({
         saved: result.saved,
         parts: result.parts,
+      });
+    },
+  );
+
+  // ─── POST /api/admin/dishes/:slug/illustrations/:mediaId/auto-annotate ─
+  app.post(
+    "/api/admin/dishes/:slug/illustrations/:mediaId/auto-annotate",
+    async (request, reply) => {
+      await app.requireRole(request, "admin");
+      const { slug, mediaId } = mediaParams.parse(request.params);
+      const dish = await requireDish(slug);
+
+      const result = await autoAnnotateIllustration({
+        dishId: dish.id,
+        dishSlug: dish.slug,
+        mediaId,
+        apiKey: env.GEMINI_API_KEY,
+        model: env.VISION_ANNOTATE_MODEL,
+        liveAnnotationAllowed: env.VISION_LIVE_ANNOTATION,
+      });
+
+      return reply.send({
+        annotations: result.annotations,
+        provider: result.provider,
+        model: result.model,
       });
     },
   );

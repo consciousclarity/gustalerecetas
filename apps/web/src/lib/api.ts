@@ -1904,6 +1904,7 @@ export interface AdminIllustrationsResponse {
   jobs: AdminIllustrationJob[];
   approved: ApprovedIllustration | null;
   generationEnabled: boolean;
+  autoAnnotateEnabled?: boolean;
 }
 
 export interface EditorAnnotation {
@@ -2117,6 +2118,46 @@ export async function saveAdminIllustrationAnnotations(
       method: "PUT",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ annotations }),
+      credentials: "include",
+    },
+  );
+}
+
+/** Auto-place draft markers on an approved plate via Vision AI. */
+export async function autoAnnotateAdminIllustration(
+  slug: string,
+  mediaId: string,
+): Promise<{
+  annotations: Array<{
+    number: number;
+    xPct: number;
+    yPct: number;
+    label: string | null;
+    labelZh: string | null;
+    whatItDoes: string | null;
+    componentRef: string;
+    citationId: string | null;
+  }>;
+  provider: string;
+  model: string;
+}> {
+  return request<{
+    annotations: Array<{
+      number: number;
+      xPct: number;
+      yPct: number;
+      label: string | null;
+      labelZh: string | null;
+      whatItDoes: string | null;
+      componentRef: string;
+      citationId: string | null;
+    }>;
+    provider: string;
+    model: string;
+  }>(
+    `/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/${encodeURIComponent(mediaId)}/auto-annotate`,
+    {
+      method: "POST",
       credentials: "include",
     },
   );

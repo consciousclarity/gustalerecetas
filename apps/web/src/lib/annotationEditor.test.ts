@@ -4,6 +4,7 @@ import {
   clampPercent,
   clickToPercent,
   conflictingPairs,
+  EDITOR_MIN_SEPARATION_PX,
   EDITOR_WARNING_WIDTHS,
   type EditorAnnotation,
   findSeparationWarnings,
@@ -306,11 +307,11 @@ describe("renumberAnnotations", () => {
 describe("findSeparationWarnings", () => {
   const twoClose: EditorAnnotation[] = [
     { ...at(placeAnnotation([], { xPct: 10, yPct: 50 }), 0), number: 1 },
-    { ...at(placeAnnotation([], { xPct: 15, yPct: 50 }), 0), number: 2 },
+    { ...at(placeAnnotation([], { xPct: 13, yPct: 50 }), 0), number: 2 },
   ];
 
-  it("warns about two markers that are too close on a phone", () => {
-    const warnings = findSeparationWarnings(twoClose, 390, 1, [390]);
+  it("warns about two markers that overlap on the plate", () => {
+    const warnings = findSeparationWarnings(twoClose, 640, 1, [640]);
     assert.ok(warnings.length > 0);
   });
 
@@ -319,36 +320,43 @@ describe("findSeparationWarnings", () => {
       { ...at(placeAnnotation([], { xPct: 5, yPct: 50 }), 0), number: 1 },
       { ...at(placeAnnotation([], { xPct: 95, yPct: 50 }), 0), number: 2 },
     ];
-    const warnings = findSeparationWarnings(far, 390, 1, [390]);
+    const warnings = findSeparationWarnings(far, 640, 1, [640]);
     assert.equal(warnings.length, 0);
   });
 
-  it("warns when the markers are too close ONLY on the narrow width", () => {
-    const warnings = findSeparationWarnings(twoClose, 390, 1, [320, 390]);
-    const at320 = warnings.filter((w) => w.atWidth === 320);
-    const at390 = warnings.filter((w) => w.atWidth === 390);
-    // At 320px they are closer together than at 390px, so the narrow
-    // width is the one that must warn.
-    assert.ok(at320.length > 0);
-    assert.ok(at320.length >= at390.length);
+  it("allows 8 well-spaced markers to fit inside a 4:3 bowl without false warnings", () => {
+    const eightInBowl: EditorAnnotation[] = [
+      { ...at(placeAnnotation([], { xPct: 30, yPct: 30 }), 0), number: 1 },
+      { ...at(placeAnnotation([], { xPct: 50, yPct: 26 }), 0), number: 2 },
+      { ...at(placeAnnotation([], { xPct: 70, yPct: 32 }), 0), number: 3 },
+      { ...at(placeAnnotation([], { xPct: 26, yPct: 52 }), 0), number: 4 },
+      { ...at(placeAnnotation([], { xPct: 50, yPct: 50 }), 0), number: 5 },
+      { ...at(placeAnnotation([], { xPct: 72, yPct: 54 }), 0), number: 6 },
+      { ...at(placeAnnotation([], { xPct: 36, yPct: 72 }), 0), number: 7 },
+      { ...at(placeAnnotation([], { xPct: 62, yPct: 72 }), 0), number: 8 },
+    ];
+    const warnings = findSeparationWarnings(
+      eightInBowl,
+      640,
+      4 / 3,
+      warningWidths(640),
+    );
+    assert.equal(warnings.length, 0);
   });
 
   it("states how far apart the markers need to be", () => {
-    const warnings = findSeparationWarnings(twoClose, 390, 1, [390]);
-    assert.equal(
-      at(warnings, 0).needed,
-      HOUSE_TARGET_PX + REQUIRED_CLEAR_SPACE_PX,
-    );
+    const warnings = findSeparationWarnings(twoClose, 640, 1, [640]);
+    assert.equal(at(warnings, 0).needed, EDITOR_MIN_SEPARATION_PX);
   });
 
   it("names the two markers", () => {
-    const warnings = findSeparationWarnings(twoClose, 390, 1, [390]);
+    const warnings = findSeparationWarnings(twoClose, 640, 1, [640]);
     assert.deepEqual(at(warnings, 0).numbers, [1, 2]);
   });
 
   it("warns about nothing when there is one marker", () => {
     const one = placeAnnotation([], { xPct: 10, yPct: 50 });
-    assert.equal(findSeparationWarnings(one, 390, 1, [320, 390]).length, 0);
+    assert.equal(findSeparationWarnings(one, 640, 1, [640]).length, 0);
   });
 });
 
@@ -392,11 +400,11 @@ describe("conflictingPairs", () => {
     const warnings = findSeparationWarnings(
       [
         { ...at(placeAnnotation([], { xPct: 10, yPct: 50 }), 0), number: 1 },
-        { ...at(placeAnnotation([], { xPct: 15, yPct: 50 }), 0), number: 2 },
+        { ...at(placeAnnotation([], { xPct: 12, yPct: 50 }), 0), number: 2 },
       ],
-      390,
+      640,
       1,
-      [320, 390],
+      [640, 800],
     );
     assert.equal(conflictingPairs(warnings).length, 1);
   });

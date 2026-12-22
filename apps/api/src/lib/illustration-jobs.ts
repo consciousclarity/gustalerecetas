@@ -46,6 +46,17 @@ export {
   saveAnnotations,
 } from "./illustration-annotations.js";
 export {
+  type AutoAnnotateDishContext,
+  type AutoAnnotateOptions,
+  autoAnnotateIllustration,
+  buildAutoAnnotatePrompt,
+  getRouteVisionTransport,
+  parseVisionAnnotations,
+  setRouteVisionTransport,
+  type VisionAnnotateRequest,
+  type VisionTransport,
+} from "./illustration-auto-annotate.js";
+export {
   type GenerateOptions,
   type GenerateResult,
   generateIllustration,

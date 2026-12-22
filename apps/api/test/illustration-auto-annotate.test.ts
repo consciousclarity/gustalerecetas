@@ -1,0 +1,112 @@
+/**
+ * Unit tests for Vision auto-annotation prompt building, response parsing,
+ * and fail-closed env gating (zero network / zero paid API calls).
+ */
+
+import { describe, expect, it } from "vitest";
+import {
+  autoAnnotateIllustration,
+  buildAutoAnnotatePrompt,
+  parseVisionAnnotations,
+} from "../src/lib/illustration-auto-annotate.js";
+
+describe("buildAutoAnnotatePrompt", () => {
+  it("grounds the prompt in dish name, native names, scope caption, and known ingredients", () => {
+    const prompt = buildAutoAnnotatePrompt({
+      canonicalName: "Laksa",
+      slug: "laksa",
+      nativeNames: ["Laksa Lemak", "叻沙"],
+      shortDescription: "Spicy Peranakan coconut noodle soup.",
+      scopeCaption: "Illustrates a Singapore coconut-milk Laksa Lemak bowl.",
+      ingredients: [
+        { name: "Coconut milk", slug: "coconut-milk", role: "base" },
+        { name: "Rice noodles", slug: "rice-noodles", role: "carrier" },
+      ],
+    });
+    expect(prompt).toContain("Laksa");
+    expect(prompt).toContain("Laksa Lemak");
+    expect(prompt).toContain("coconut-milk");
+    expect(prompt).toContain("rice-noodles");
+    expect(prompt).toContain("xPct");
+    expect(prompt).toContain("whatItDoes");
+  });
+});
+
+describe("parseVisionAnnotations", () => {
+  it("parses markdown-fenced JSON, clamps coordinates, normalizes componentRef, and renumbers sequentially", () => {
+    const raw = `\`\`\`json
+{
+  "markers": [
+    {
+      "number": 5,
+      "xPct": 1.2,
+      "yPct": 99.4,
+      "label": "Tiger prawns",
+      "labelZh": "Udang",
+      "whatItDoes": "Adds sweet shellfish richness to the coconut broth.",
+      "componentRef": "Tiger Prawns!"
+    },
+    {
+      "xPct": 50.126,
+      "yPct": 44.5,
+      "label": "Laksa leaf",
+      "labelZh": "Daun kesum",
+      "whatItDoes": "Provides bright citrusy herbal aroma on top."
+    }
+  ]
+}
+\`\`\``;
+    const out = parseVisionAnnotations(raw);
+    expect(out).toHaveLength(2);
+    expect(out[0]).toEqual({
+      number: 1,
+      xPct: 4,
+      yPct: 96,
+      label: "Tiger prawns",
+      labelZh: "Udang",
+      whatItDoes: "Adds sweet shellfish richness to the coconut broth.",
+      componentRef: "tiger-prawns",
+      citationId: null,
+    });
+    expect(out[1]).toEqual({
+      number: 2,
+      xPct: 50.13,
+      yPct: 44.5,
+      label: "Laksa leaf",
+      labelZh: "Daun kesum",
+      whatItDoes: "Provides bright citrusy herbal aroma on top.",
+      componentRef: "laksa-leaf",
+      citationId: null,
+    });
+  });
+
+  it("rejects malformed JSON cleanly", () => {
+    expect(() => parseVisionAnnotations("not json")).toThrow(
+      /did not return valid JSON/i,
+    );
+  });
+
+  it("rejects empty marker lists cleanly", () => {
+    expect(() =>
+      parseVisionAnnotations(JSON.stringify({ markers: [] })),
+    ).toThrow(/expected markers schema/i);
+  });
+});
+
+describe("autoAnnotateIllustration", () => {
+  it("fails closed with 503 when live annotation is disabled or key is missing", async () => {
+    await expect(
+      autoAnnotateIllustration({
+        dishId: "00000000-0000-0000-0000-000000000001",
+        dishSlug: "laksa",
+        mediaId: "00000000-0000-0000-0000-000000000002",
+        apiKey: undefined,
+        model: "gemini-2.5-flash",
+        liveAnnotationAllowed: false,
+      }),
+    ).rejects.toMatchObject({
+      statusCode: 503,
+      code: "vision_not_configured",
+    });
+  });
+});

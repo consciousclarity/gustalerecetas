@@ -185,27 +185,27 @@ export function renumberAnnotations(
 /**
  * THE WIDTHS THE WARNING IS CHECKED AT.
  *
- * The editor warns about the width where the markers are TIGHTEST, and
- * that is the phone: 390px is the width most readers have, and it is
- * the width where the picture is smallest and the markers are closest
- * together.
+ * The admin editor warns about markers that visually overlap on a
+ * desktop/tablet plate (`640px` and the editor's current stage width).
  *
- * 320px is checked too, because it is the narrowest phone still in
- * use, and it is the width at which the house 44px target is
- * impossible.
+ * Narrow phone widths (`320px`, `390px`) are intentionally NOT checked
+ * with the 44px house target here: on a 320px phone, 6–8 markers inside
+ * a bowl cannot geometrically sit 68px apart, and the public
+ * `DishAnatomyExplorer` already switches dense plates to legend-driven
+ * navigation automatically via `planMarkers()`.
  */
-export const EDITOR_WARNING_WIDTHS = [320, 390] as const;
+export const EDITOR_WARNING_WIDTHS = [640] as const;
 
 /**
  * THE WIDTHS THE EDITOR SHOWS THE WARNING AT.
  *
  * The editor draws the markers at the width it is actually showing
- * them, and warns about that width too. So the warning set is the
- * union of the fixed widths and the current width.
+ * them, and warns about that width too (floored at 640px so a narrow
+ * browser pane does not emit impossible overlap warnings).
  */
 export function warningWidths(currentWidth: number): number[] {
   const widths = new Set<number>(EDITOR_WARNING_WIDTHS);
-  if (currentWidth > 0) widths.add(Math.round(currentWidth));
+  if (currentWidth >= 640) widths.add(Math.round(currentWidth));
   return [...widths].sort((a, b) => a - b);
 }
 
@@ -259,11 +259,7 @@ export interface SeparationWarning {
 
 /**
  * The clear space a pair of interactive targets needs, in CSS pixels.
- *
- * WCAG 2.2 SC 2.5.8 passes a target if it is 24x24 OR has 24px of
- * clear space. Two targets that OVERLAP do not have clear space, so
- * both have to be 24x24 themselves -- and if they overlap, neither is.
- * So a pair needs their CENTRES at least `target + 24` apart.
+ * Kept exported for compatibility with existing callers/tests.
  */
 export const REQUIRED_CLEAR_SPACE_PX = 24;
 
@@ -274,21 +270,31 @@ export const HOUSE_TARGET_PX = 44;
 export const MIN_TARGET_PX = 24;
 
 /**
+ * The visual diameter of an editor pin (28px) plus a small 8px visual
+ * breathing gap so markers never stack on top of each other while still
+ * allowing 6–10 markers to fit cleanly inside a single bowl.
+ */
+export const EDITOR_PIN_DIAMETER_PX = 28;
+export const EDITOR_PIN_GAP_PX = 8;
+export const EDITOR_MIN_SEPARATION_PX =
+  EDITOR_PIN_DIAMETER_PX + EDITOR_PIN_GAP_PX;
+
+/**
  * FIND THE SEPARATION WARNINGS AT THE GIVEN WIDTHS.
  *
- * `targetPx` is the target the markers will be drawn at. The editor
- * passes the house target, because the reader side will use it when
- * the geometry allows.
+ * Defaults to `EDITOR_MIN_SEPARATION_PX` (36px center-to-center) so the
+ * editor flags genuinely overlapping pins without rejecting valid 6–8
+ * marker layouts inside a dish bowl.
  */
 export function findSeparationWarnings(
   annotations: EditorAnnotation[],
   _elementWidth: number,
   imageAspectRatio: number,
   widths: number[],
-  targetPx: number = HOUSE_TARGET_PX,
+  minDistancePx: number = EDITOR_MIN_SEPARATION_PX,
 ): SeparationWarning[] {
   const warnings: SeparationWarning[] = [];
-  const needed = targetPx + REQUIRED_CLEAR_SPACE_PX;
+  const needed = minDistancePx;
 
   for (const width of widths) {
     const points = markerPixelsAtWidth(annotations, width, imageAspectRatio);
