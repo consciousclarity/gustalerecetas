@@ -337,7 +337,11 @@ export async function autoAnnotateIllustration(
     .limit(1);
 
   if (!mediaRow) {
-    throw httpError(404, "media_not_found", `Media ${options.mediaId} not found`);
+    throw httpError(
+      404,
+      "media_not_found",
+      `Media ${options.mediaId} not found`,
+    );
   }
 
   const [nameRows, ingRows] = await Promise.all([
