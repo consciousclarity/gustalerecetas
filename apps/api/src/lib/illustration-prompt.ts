@@ -274,10 +274,10 @@ export const PROMPT_FIXED_CHARS_BUDGET = 900;
  * that it reads as one instruction rather than as a checklist.
  */
 export const ARCHIVAL_MONOGRAPH_STYLE = [
-  "An archival culinary monograph plate: fine charcoal-ink linework, restrained natural-pigment watercolor and gouache washes, true to life.",
-  "Matte warm-parchment ground (#f6f1e7 / #efe8da), generous quiet margin.",
-  "Components crisply separated, so a numbered marker touches none.",
-  "No border, title banner, numeral, arrow, watermark or lettering.",
+  "Archival culinary monograph plate: fine charcoal-ink linework, restrained natural-pigment washes, true to life.",
+  "Matte warm-parchment ground (#f6f1e7 / #efe8da), ~85% frame fill, slim quiet margin.",
+  "Components crisply separated and widely spaced for numbered markers.",
+  "No border, title banner, numeral, arrow, watermark or text.",
 ].join(" ");
 
 /**

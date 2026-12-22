@@ -1,43 +1,15 @@
 ---
 import { AdminDishList } from "../../../components/admin/AdminDishList";
 /**
- * /admin/dishes — Admin dish list (Phase 4 — Admin Dish Editor redo)
+ * /admin/dishes — Admin dish list
  *
- * SSR-fetches the dish list from GET /api/admin/dishes?limit=200.
- * Passes the visitor's cookie header through to the API so the
- * server-side requireRole('admin') check succeeds. If the API is
- * unreachable (CI build), the page renders with empty data + a banner.
- *
- * Shell: AdminLayout (persistent sidebar + top bar). The list itself is
- * the unchanged <AdminDishList /> React island.
+ * Static route shell: the dish list is fetched in the browser by
+ * `<AdminDishList client:load />` using the visitor's admin session
+ * cookie (matching `/admin/index.astro` and `/admin/dishes/[slug].astro`).
+ * Fetching `/api/admin/dishes` at static build time failed against the
+ * mock API (404) and baked an error banner into the production HTML.
  */
 import AdminLayout from "../../../layouts/AdminLayout.astro";
-import { listAdminDishes } from "../../../lib/api";
-
-// At static-build time, Astro.request.headers is unavailable (warning
-// from the Astro build pipeline). When SSR is enabled (future hybrid
-// mode), the cookie header is forwarded so the API can authenticate.
-// When running as a true static build, apiInit stays undefined and the
-// React island does its own auth check via /api/auth/get-session on
-// the client.
-const cookieHeader =
-  typeof Astro.request?.headers?.get === "function"
-    ? (Astro.request.headers.get("cookie") ?? "")
-    : "";
-const apiInit = cookieHeader
-  ? { headers: { cookie: cookieHeader } }
-  : undefined;
-
-let initialDishes: Awaited<ReturnType<typeof listAdminDishes>>["dishes"] = [];
-let initialTotal = 0;
-let loadError: string | null = null;
-try {
-  const data = await listAdminDishes({ limit: 200 }, apiInit);
-  initialDishes = data.dishes;
-  initialTotal = data.total;
-} catch (err) {
-  loadError = err instanceof Error ? err.message : String(err);
-}
 ---
 
 <AdminLayout
@@ -51,32 +23,14 @@ try {
     <p class="a-eyebrow">Dishes</p>
     <h1>All <em>dishes</em></h1>
     <p class="a-pagehead__lede">
-      {initialTotal} {initialTotal === 1 ? 'dish' : 'dishes'} in the archive — search, filter and edit.
+      Search, filter, and open any dish in the archive editor.
     </p>
   </header>
 
-  {loadError && (
-    <div class="admin-error-banner">
-      Could not load dish list: {loadError}
-    </div>
-  )}
-
   <AdminDishList
     client:load
-    initialDishes={initialDishes}
-    initialTotal={initialTotal}
+    initialDishes={[]}
+    initialTotal={0}
     apiBase=""
   />
 </AdminLayout>
-
-<style>
-  .admin-error-banner {
-    background: var(--accent-soft);
-    border: 1px solid var(--accent);
-    color: var(--accent-dark);
-    padding: 1rem;
-    border-radius: var(--radius);
-    margin-bottom: 1.5rem;
-    font-size: 0.9rem;
-  }
-</style>

@@ -8,7 +8,7 @@
  * Styling: Tailwind utility classes consistent with the existing
  * Gustale React components (SignInForm, NewDishForm). No new CSS.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { AdminDishSummary } from "../../lib/api";
 
 interface Props {
@@ -49,8 +49,17 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
   const [total, setTotal] = useState(initialTotal);
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(initialDishes.length === 0);
   const [error, setError] = useState<string | null>(null);
+
+  // Static builds cannot forward the admin cookie at build time, so
+  // when initialDishes is empty we fetch the list in the browser on mount.
+  useEffect(() => {
+    if (initialDishes.length === 0) {
+      void load({});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function load(params: { q?: string; status?: string } = {}) {
     setLoading(true);
