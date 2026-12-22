@@ -34,8 +34,8 @@
  * on a read, and there is no worker that runs on a schedule.
  */
 
-import { db, dishes } from "@gustale/db";
-import { eq } from "drizzle-orm";
+import { db, dishes, media } from "@gustale/db";
+import { eq, inArray } from "drizzle-orm";
 import type { FastifyInstance, FastifyPluginAsync } from "fastify";
 import sharp, { type Metadata } from "sharp";
 import { z } from "zod";
@@ -293,8 +293,82 @@ export const registerAdminIllustrationRoutes: FastifyPluginAsync = async (
     const jobs = await listJobsForDish(dish.id);
     const approved = await findApprovedMedia(dish.id);
 
+    // Resolve thumbnail preview URLs for every job in ONE DB query so
+    // the admin editor can show which plate is live, pending, or rejected.
+    // Uses public WebP renditions (`media.variants`) or approved public
+    // `storageKey` so zero MinIO network calls are needed.
+    const mediaIds = Array.from(
+      new Set(
+        jobs
+          .flatMap((j) => [j.approvedMediaId, j.assetMediaId])
+          .filter(
+            (id): id is string => typeof id === "string" && id.length > 0,
+          ),
+      ),
+    );
+    const mediaById = new Map<
+      string,
+      { storageKey: string; variants: Record<string, string> | null }
+    >();
+    if (mediaIds.length > 0) {
+      const mediaRows = await db
+        .select({
+          id: media.id,
+          storageKey: media.storageKey,
+          variants: media.variants,
+        })
+        .from(media)
+        .where(inArray(media.id, mediaIds));
+      for (const row of mediaRows) {
+        mediaById.set(row.id, {
+          storageKey: row.storageKey,
+          variants:
+            row.variants && typeof row.variants === "object"
+              ? (row.variants as Record<string, string>)
+              : null,
+        });
+      }
+    }
+
+    const pickPublicPreview = (
+      entry:
+        | { storageKey: string; variants: Record<string, string> | null }
+        | undefined,
+      allowStorageKey: boolean,
+    ): string | null => {
+      if (!entry) return null;
+      const v = entry.variants;
+      if (v) {
+        const key =
+          v["800"] ??
+          v["400"] ??
+          v["1200"] ??
+          Object.values(v).find(
+            (val) => typeof val === "string" && val.length > 0,
+          );
+        if (key) return `/media/${key}`;
+      }
+      if (allowStorageKey && entry.storageKey) {
+        return `/media/${entry.storageKey}`;
+      }
+      return null;
+    };
+
+    const jobsWithPreviews = jobs.map((job) => {
+      const previewUrl =
+        pickPublicPreview(
+          job.approvedMediaId ? mediaById.get(job.approvedMediaId) : undefined,
+          true,
+        ) ??
+        pickPublicPreview(
+          job.assetMediaId ? mediaById.get(job.assetMediaId) : undefined,
+          false,
+        );
+      return { ...job, previewUrl };
+    });
+
     return reply.send({
-      jobs,
+      jobs: jobsWithPreviews,
       approved,
       // Whether this server can generate at all. The editor needs to
       // know BEFORE filling in a brief, not after.

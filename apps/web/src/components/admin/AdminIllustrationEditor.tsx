@@ -450,6 +450,76 @@ export function AdminIllustrationEditor({ slug }: Props) {
     }
   }
 
+  function deriveComponentRef(
+    componentRef: string,
+    label: string | null,
+    number: number,
+  ): string {
+    const existing = componentRef.trim();
+    if (existing.length > 0) return existing;
+    const fromLabel = (label ?? "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80);
+    return fromLabel.length > 0 ? fromLabel : `part-${number}`;
+  }
+
+  function jobBadge(
+    job: AdminIllustrationJob,
+    liveMediaId: string | null,
+  ): { label: string; bg: string; color: string; border: string } {
+    const isLive =
+      Boolean(liveMediaId) &&
+      (job.approvedMediaId === liveMediaId || job.assetMediaId === liveMediaId);
+    if (isLive) {
+      return {
+        label: "LIVE · APPROVED",
+        bg: "#e6f4ea",
+        color: "#1e5e32",
+        border: "#b7dfc2",
+      };
+    }
+    if (job.status === "rejected") {
+      return {
+        label: "REJECTED",
+        bg: "#fce8e6",
+        color: "#a50e0e",
+        border: "#f5c2be",
+      };
+    }
+    if (job.status === "failed") {
+      return {
+        label: "FAILED",
+        bg: "#fce8e6",
+        color: "#a50e0e",
+        border: "#f5c2be",
+      };
+    }
+    if (job.approvedMediaId) {
+      return {
+        label: "APPROVED (PREVIOUS)",
+        bg: "#eef2f6",
+        color: "#334155",
+        border: "#cbd5e1",
+      };
+    }
+    if (job.status === "succeeded") {
+      return {
+        label: "READY FOR REVIEW",
+        bg: "#fef3c7",
+        color: "#92400e",
+        border: "#fcd34d",
+      };
+    }
+    return {
+      label: job.status.toUpperCase(),
+      bg: "#f1f5f9",
+      color: "#475569",
+      border: "#cbd5e1",
+    };
+  }
+
   async function save() {
     if (!approvedMediaId) return;
     setBusy(true);
@@ -464,7 +534,7 @@ export function AdminIllustrationEditor({ slug }: Props) {
           label: a.label,
           labelZh: a.labelZh,
           whatItDoes: a.whatItDoes,
-          componentRef: a.componentRef,
+          componentRef: deriveComponentRef(a.componentRef, a.label, a.number),
           citationId: a.citationId,
         })),
       );
@@ -802,58 +872,180 @@ export function AdminIllustrationEditor({ slug }: Props) {
       {jobs.length > 0 && (
         <fieldset className="admin-fieldset">
           <legend>Generations</legend>
-          <ul className="admin-illustration-jobs">
-            {jobs.map((job) => (
-              <li key={job.id}>
-                <code>{job.status}</code>{" "}
-                <span>
-                  {job.preparationKey} · {job.aspectRatio} · {job.attemptCount}{" "}
-                  attempt
-                  {job.attemptCount === 1 ? "" : "s"}
-                </span>
-                {/*
-                  WHO MADE THIS PICTURE.
-
-                  A generated plate says `minimax / image-01`, and an
-                  uploaded one says whatever the editor typed into the
-                  upload panel (`antigravity / nano-banana`, say). The
-                  editor has to be able to tell them apart BEFORE they
-                  click Approve -- an upload is a curated plate they
-                  brought in, and a generation is a machine's guess.
-                  The row says which it is, so Approve is never a
-                  guess either.
-                */}
-                <span>
-                  {" "}
-                  · {job.provider} / {job.model}
-                </span>
-                {job.errorMessage && (
-                  <span style={{ color: "var(--error, #b3261e)" }}>
-                    {" "}
-                    — {job.errorMessage}
-                  </span>
-                )}
-                {job.status === "succeeded" && job.assetMediaId && (
-                  <span>
-                    {" "}
-                    <button
-                      type="button"
-                      onClick={() => void approve(job)}
-                      disabled={busy}
+          <ul
+            className="admin-illustration-jobs"
+            style={{
+              listStyle: "none",
+              padding: 0,
+              margin: 0,
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.75rem",
+            }}
+          >
+            {jobs.map((job) => {
+              const badge = jobBadge(job, approvedMediaId);
+              const isLive = badge.label === "LIVE · APPROVED";
+              const createdLabel = job.createdAt
+                ? new Date(job.createdAt).toLocaleString()
+                : "";
+              const jobScope =
+                job.brief &&
+                typeof job.brief === "object" &&
+                "scopeCaption" in job.brief &&
+                typeof (job.brief as { scopeCaption?: unknown })
+                  .scopeCaption === "string"
+                  ? (job.brief as { scopeCaption: string }).scopeCaption
+                  : null;
+              return (
+                <li
+                  key={job.id}
+                  style={{
+                    display: "flex",
+                    gap: "0.9rem",
+                    alignItems: "flex-start",
+                    padding: "0.75rem",
+                    border: isLive
+                      ? "2px solid #1e5e32"
+                      : "1px solid var(--line, rgba(0,0,0,0.14))",
+                    borderRadius: "8px",
+                    background: isLive ? "#f6fbf7" : "var(--card, #fbf8f1)",
+                    opacity: job.status === "rejected" ? 0.72 : 1,
+                  }}
+                >
+                  {job.previewUrl ? (
+                    <a
+                      href={job.previewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open full-size plate in new tab"
+                      style={{ flexShrink: 0 }}
                     >
-                      Approve
-                    </button>{" "}
-                    <button
-                      type="button"
-                      onClick={() => void reject(job.id)}
-                      disabled={busy}
+                      <img
+                        src={job.previewUrl}
+                        alt={`Plate ${job.id.slice(0, 8)} (${badge.label})`}
+                        style={{
+                          width: "112px",
+                          height: "84px",
+                          objectFit: "cover",
+                          borderRadius: "6px",
+                          border: "1px solid rgba(0,0,0,0.12)",
+                          background: "#f6f1e7",
+                          display: "block",
+                        }}
+                      />
+                    </a>
+                  ) : (
+                    <div
+                      style={{
+                        width: "112px",
+                        height: "84px",
+                        borderRadius: "6px",
+                        border: "1px dashed rgba(0,0,0,0.18)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "0.75rem",
+                        color: "var(--sub, #6b6052)",
+                        flexShrink: 0,
+                      }}
                     >
-                      Reject
-                    </button>
-                  </span>
-                )}
-              </li>
-            ))}
+                      No preview
+                    </div>
+                  )}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        gap: "0.5rem",
+                        marginBottom: "0.25rem",
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: "inline-block",
+                          padding: "0.15rem 0.5rem",
+                          borderRadius: "4px",
+                          fontSize: "0.72rem",
+                          fontWeight: 600,
+                          letterSpacing: "0.04em",
+                          background: badge.bg,
+                          color: badge.color,
+                          border: `1px solid ${badge.border}`,
+                        }}
+                      >
+                        {badge.label}
+                      </span>
+                      <span style={{ fontSize: "0.82rem" }}>
+                        {job.provider} / {job.model} · {job.aspectRatio}
+                      </span>
+                      {createdLabel && (
+                        <span
+                          style={{
+                            fontSize: "0.78rem",
+                            color: "var(--sub, #6b6052)",
+                          }}
+                        >
+                          · {createdLabel}
+                        </span>
+                      )}
+                      <code
+                        style={{
+                          fontSize: "0.72rem",
+                          color: "var(--sub, #6b6052)",
+                        }}
+                      >
+                        #{job.id.slice(0, 8)}
+                      </code>
+                    </div>
+                    {jobScope && (
+                      <p
+                        style={{
+                          margin: "0.2rem 0 0.4rem",
+                          fontSize: "0.82rem",
+                          color: "var(--sub, #6b6052)",
+                        }}
+                      >
+                        {jobScope}
+                      </p>
+                    )}
+                    {job.errorMessage && (
+                      <p
+                        style={{
+                          margin: "0.2rem 0 0.4rem",
+                          fontSize: "0.82rem",
+                          color: "var(--error, #b3261e)",
+                        }}
+                      >
+                        {job.errorMessage}
+                      </p>
+                    )}
+                    {job.status === "succeeded" &&
+                      job.assetMediaId &&
+                      !isLive && (
+                        <div style={{ display: "flex", gap: "0.5rem" }}>
+                          <button
+                            type="button"
+                            onClick={() => void approve(job)}
+                            disabled={busy}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void reject(job.id)}
+                            disabled={busy}
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      )}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
           {jobs.filter((j) => j.approvedMediaId).length > 1 && (
             <button
