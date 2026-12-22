@@ -182,67 +182,93 @@ export function parseVisionAnnotations(rawText: string): AnnotationInput[] {
 }
 
 /**
- * Resolve the Gemini Vision endpoint from the key format:
- * - Vertex AI Express Mode keys (`AQ....`) use `aiplatform.googleapis.com`.
- * - Google AI Studio keys (`AIza...`) use `generativelanguage.googleapis.com`.
+ * Build the candidate Gemini Vision endpoints for a request:
+ * - Google AI Studio (`generativelanguage.googleapis.com`) is always tried first,
+ *   since both legacy `AIza...` keys and post-May-2026 AI Studio `AQ.` keys use it.
+ * - For `AQ.` auth keys, Vertex AI Express Mode (`aiplatform.googleapis.com`) is
+ *   included as a single fallback in case the key is bound to Vertex AI instead.
  */
-export function resolveGeminiVisionEndpoint(
+export function resolveGeminiVisionEndpoints(
   model: string,
   apiKey: string,
-): string {
+): string[] {
   const encodedModel = encodeURIComponent(model);
+  const aiStudio = `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent`;
   if (apiKey.trim().startsWith("AQ.")) {
-    return `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodedModel}:generateContent`;
+    const vertex = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodedModel}:generateContent`;
+    return [aiStudio, vertex];
   }
-  return `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent`;
+  return [aiStudio];
 }
 
 /** Default Gemini Vision HTTP transport using x-goog-api-key header. */
 export async function geminiVisionTransport(
   req: VisionAnnotateRequest,
 ): Promise<{ rawText: string }> {
-  const endpoint = resolveGeminiVisionEndpoint(req.model, req.apiKey);
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45_000);
-
-  let response: Response;
-  try {
-    response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-goog-api-key": req.apiKey,
-      },
-      body: JSON.stringify({
-        contents: [
+  const endpoints = resolveGeminiVisionEndpoints(req.model, req.apiKey);
+  const requestBody = JSON.stringify({
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { text: req.prompt },
           {
-            role: "user",
-            parts: [
-              { text: req.prompt },
-              {
-                inline_data: {
-                  mime_type: req.mimeType,
-                  data: req.imageBytes.toString("base64"),
-                },
-              },
-            ],
+            inline_data: {
+              mime_type: req.mimeType,
+              data: req.imageBytes.toString("base64"),
+            },
           },
         ],
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: "application/json",
+      },
+    ],
+    generationConfig: {
+      temperature: 0.2,
+      responseMimeType: "application/json",
+    },
+  });
+
+  let response: Response | undefined;
+  for (let i = 0; i < endpoints.length; i += 1) {
+    const endpoint = endpoints[i];
+    if (!endpoint) continue;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45_000);
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": req.apiKey,
         },
-      }),
-      signal: controller.signal,
-    });
-  } catch {
+        body: requestBody,
+        signal: controller.signal,
+      });
+    } catch {
+      throw httpError(
+        502,
+        "vision_transport_error",
+        "Could not reach the vision service. Please try again.",
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+
+    const hasFallback = i + 1 < endpoints.length;
+    const isAuthOrRouteMismatch =
+      response.status === 401 ||
+      response.status === 403 ||
+      response.status === 404;
+    if (response.ok || !hasFallback || !isAuthOrRouteMismatch) {
+      break;
+    }
+  }
+
+  if (!response) {
     throw httpError(
       502,
       "vision_transport_error",
       "Could not reach the vision service. Please try again.",
     );
-  } finally {
-    clearTimeout(timer);
   }
 
   if (!response.ok) {

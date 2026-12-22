@@ -8,7 +8,7 @@ import {
   autoAnnotateIllustration,
   buildAutoAnnotatePrompt,
   parseVisionAnnotations,
-  resolveGeminiVisionEndpoint,
+  resolveGeminiVisionEndpoints,
 } from "../src/lib/illustration-auto-annotate.js";
 
 describe("buildAutoAnnotatePrompt", () => {
@@ -94,21 +94,22 @@ describe("parseVisionAnnotations", () => {
   });
 });
 
-describe("resolveGeminiVisionEndpoint", () => {
-  it("routes AQ. Vertex AI Express Mode keys to aiplatform.googleapis.com", () => {
+describe("resolveGeminiVisionEndpoints", () => {
+  it("tries AI Studio first and falls back to Vertex AI Express for AQ. auth keys", () => {
     expect(
-      resolveGeminiVisionEndpoint("gemini-2.5-flash", "AQ.example-token"),
-    ).toBe(
+      resolveGeminiVisionEndpoints("gemini-2.5-flash", "AQ.example-token"),
+    ).toEqual([
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
       "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent",
-    );
+    ]);
   });
 
-  it("routes AIza Google AI Studio keys to generativelanguage.googleapis.com", () => {
+  it("uses only AI Studio for legacy AIza keys", () => {
     expect(
-      resolveGeminiVisionEndpoint("gemini-2.5-flash", "AIzaSyExample"),
-    ).toBe(
+      resolveGeminiVisionEndpoints("gemini-2.5-flash", "AIzaSyExample"),
+    ).toEqual([
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-    );
+    ]);
   });
 });
 
