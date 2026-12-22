@@ -311,18 +311,20 @@ describe("the archival monograph house style", () => {
     expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("true to life");
   });
 
-  it("asks for a plain matte warm-parchment ground with a quiet margin", () => {
+  it("asks for a plain matte warm-parchment ground with a slim quiet margin (~85% fill)", () => {
     expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("warm-parchment");
     expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("#f6f1e7");
     expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("#efe8da");
-    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("quiet margin");
+    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("slim quiet margin");
+    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("85%");
   });
 
-  it("asks for the components to be CRISPLY SEPARATED, for the markers", () => {
+  it("asks for the components to be CRISPLY SEPARATED and widely spaced, for the markers", () => {
     // The reason the separation clause lives in the STYLE and not only
     // in the components block: a numbered marker can only be placed on
-    // a component that is visibly its own thing.
+    // a component that is visibly its own thing without crowding at 320px.
     expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("crisply separated");
+    expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("widely spaced");
     expect(ARCHIVAL_MONOGRAPH_STYLE).toContain("numbered marker");
   });
 
