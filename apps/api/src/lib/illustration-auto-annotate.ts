@@ -192,12 +192,15 @@ export function parseVisionAnnotations(rawText: string): AnnotationInput[] {
     const objEnd = unfenced.lastIndexOf("}");
     const arrStart = unfenced.indexOf("[");
     const arrEnd = unfenced.lastIndexOf("]");
-    const candidate =
-      objStart !== -1 && objEnd > objStart
+    const pickArray =
+      arrStart !== -1 &&
+      arrEnd > arrStart &&
+      (objStart === -1 || arrStart < objStart);
+    const candidate = pickArray
+      ? unfenced.slice(arrStart, arrEnd + 1)
+      : objStart !== -1 && objEnd > objStart
         ? unfenced.slice(objStart, objEnd + 1)
-        : arrStart !== -1 && arrEnd > arrStart
-          ? unfenced.slice(arrStart, arrEnd + 1)
-          : null;
+        : null;
     if (!candidate) {
       throw httpError(
         502,
