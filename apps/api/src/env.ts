@@ -63,7 +63,7 @@ const envSchema = z.object({
   // Opt-in Vision Auto-Annotation for approved anatomy plates (Phase C).
   // Server-side only; defaults to FALSE so CI and dev stay deterministic at $0 spend.
   GEMINI_API_KEY: z.string().optional(),
-  VISION_ANNOTATE_MODEL: z.string().default("gemini-2.5-flash"),
+  VISION_ANNOTATE_MODEL: z.string().default("gemini-3.5-flash-lite"),
   VISION_LIVE_ANNOTATION: z
     .enum(["true", "false"])
     .default("false")

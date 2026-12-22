@@ -60,18 +60,52 @@ export type VisionTransport = (
 ) => Promise<{ rawText: string }>;
 
 const rawMarkerSchema = z.object({
-  number: z.number().int().min(1).max(20).optional(),
-  xPct: z.number().min(0).max(100),
-  yPct: z.number().min(0).max(100),
+  number: z.coerce.number().int().min(1).max(20).optional(),
+  xPct: z.coerce.number().min(0).max(100),
+  yPct: z.coerce.number().min(0).max(100),
   label: z.string().trim().min(1).max(200),
   labelZh: z.string().trim().max(200).nullable().optional(),
   whatItDoes: z.string().trim().min(1).max(600),
-  componentRef: z.string().trim().max(200).optional(),
+  componentRef: z.string().trim().max(200).nullable().optional(),
 });
 
-const rawResponseSchema = z.object({
-  markers: z.array(rawMarkerSchema).min(1).max(12),
-});
+const rawResponseSchema = z.union([
+  z.object({
+    markers: z.array(rawMarkerSchema).min(1).max(12),
+  }),
+  z.array(rawMarkerSchema).min(1).max(12),
+]);
+
+/** Gemini Structured Outputs schema enforcing the exact JSON shape. */
+const GEMINI_MARKERS_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    markers: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          number: { type: "INTEGER" },
+          xPct: { type: "NUMBER" },
+          yPct: { type: "NUMBER" },
+          label: { type: "STRING" },
+          labelZh: { type: "STRING", nullable: true },
+          whatItDoes: { type: "STRING" },
+          componentRef: { type: "STRING" },
+        },
+        required: [
+          "number",
+          "xPct",
+          "yPct",
+          "label",
+          "whatItDoes",
+          "componentRef",
+        ],
+      },
+    },
+  },
+  required: ["markers"],
+} as const;
 
 function slugifyComponentRef(raw: string): string {
   const clean = raw
@@ -153,11 +187,33 @@ export function parseVisionAnnotations(rawText: string): AnnotationInput[] {
   try {
     parsedJson = JSON.parse(unfenced);
   } catch {
-    throw httpError(
-      502,
-      "vision_malformed_response",
-      "The vision model did not return valid JSON for marker placement.",
-    );
+    // Fallback: extract the outermost JSON object or array if prose slipped in.
+    const objStart = unfenced.indexOf("{");
+    const objEnd = unfenced.lastIndexOf("}");
+    const arrStart = unfenced.indexOf("[");
+    const arrEnd = unfenced.lastIndexOf("]");
+    const candidate =
+      objStart !== -1 && objEnd > objStart
+        ? unfenced.slice(objStart, objEnd + 1)
+        : arrStart !== -1 && arrEnd > arrStart
+          ? unfenced.slice(arrStart, arrEnd + 1)
+          : null;
+    if (!candidate) {
+      throw httpError(
+        502,
+        "vision_malformed_response",
+        "The vision model did not return valid JSON for marker placement.",
+      );
+    }
+    try {
+      parsedJson = JSON.parse(candidate);
+    } catch {
+      throw httpError(
+        502,
+        "vision_malformed_response",
+        "The vision model did not return valid JSON for marker placement.",
+      );
+    }
   }
 
   const validated = rawResponseSchema.safeParse(parsedJson);
@@ -169,7 +225,11 @@ export function parseVisionAnnotations(rawText: string): AnnotationInput[] {
     );
   }
 
-  return validated.data.markers.map((m, idx) => ({
+  const markers = Array.isArray(validated.data)
+    ? validated.data
+    : validated.data.markers;
+
+  return markers.map((m, idx) => ({
     number: idx + 1,
     xPct: clampCoord(m.xPct),
     yPct: clampCoord(m.yPct),
@@ -224,6 +284,7 @@ export async function geminiVisionTransport(
     generationConfig: {
       temperature: 0.2,
       responseMimeType: "application/json",
+      responseSchema: GEMINI_MARKERS_RESPONSE_SCHEMA,
     },
   });
 
@@ -285,11 +346,15 @@ export async function geminiVisionTransport(
 
   const payload = (await response.json()) as {
     candidates?: Array<{
-      content?: { parts?: Array<{ text?: string }> };
+      content?: { parts?: Array<{ text?: string; thought?: boolean }> };
     }>;
   };
-  const rawText = payload.candidates?.[0]?.content?.parts
-    ?.map((p) => p.text ?? "")
+  const parts = payload.candidates?.[0]?.content?.parts ?? [];
+  const answerParts = parts.filter(
+    (p) => !p.thought && typeof p.text === "string",
+  );
+  const rawText = (answerParts.length > 0 ? answerParts : parts)
+    .map((p) => p.text ?? "")
     .join("")
     .trim();
 
