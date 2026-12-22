@@ -21,7 +21,7 @@ bad() {
 echo "=== scripts/ci/ tests ==="
 
 # 1. Syntax + executability
-for s in scripts/ci/apply-ephemeral-schema.sh scripts/ci/real-verify-deploy.sh; do
+for s in scripts/ci/apply-ephemeral-schema.sh scripts/ci/apply-ephemeral-migrations.sh scripts/ci/real-verify-deploy.sh; do
   if bash -n "$s"; then
     ok "$s passes bash -n"
   else
@@ -58,6 +58,32 @@ if bash scripts/ci/apply-ephemeral-schema.sh --unknown-flag >/dev/null 2>&1; the
   bad "apply-ephemeral-schema.sh accepted unknown flag"
 else
   ok "apply-ephemeral-schema.sh rejects unknown flags"
+fi
+
+# 2b. apply-ephemeral-migrations.sh --dry-run & CLI guards
+mig_dry_out="$(bash scripts/ci/apply-ephemeral-migrations.sh --dry-run)"
+if printf '%s\n' "$mig_dry_out" | grep -q '^sql: packages/db/seed-moussaka.sql'; then
+  ok "apply-ephemeral-migrations.sh --dry-run includes base seed"
+else
+  bad "apply-ephemeral-migrations.sh --dry-run missing base seed"
+fi
+
+if printf '%s\n' "$mig_dry_out" | grep -q 'ATLAS_SCHEMA_TESTS'; then
+  ok "apply-ephemeral-migrations.sh --dry-run includes ATLAS_SCHEMA_TESTS marker"
+else
+  bad "apply-ephemeral-migrations.sh --dry-run missing ATLAS_SCHEMA_TESTS marker"
+fi
+
+if printf '%s\n' "$mig_dry_out" | grep -q 'DISH_SPECTRUM_0079_PROOFS'; then
+  ok "apply-ephemeral-migrations.sh --dry-run includes DISH_SPECTRUM_0079_PROOFS marker"
+else
+  bad "apply-ephemeral-migrations.sh --dry-run missing DISH_SPECTRUM_0079_PROOFS marker"
+fi
+
+if bash scripts/ci/apply-ephemeral-migrations.sh --unknown-flag >/dev/null 2>&1; then
+  bad "apply-ephemeral-migrations.sh accepted unknown flag"
+else
+  ok "apply-ephemeral-migrations.sh rejects unknown flags"
 fi
 
 # 3. real-verify-deploy.sh against isolated mock docker/curl fixtures
