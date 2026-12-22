@@ -60,6 +60,15 @@ const envSchema = z.object({
     .transform((v) => v === "true"),
   MINIMAX_TEXT_MODEL: z.string().default("MiniMax-Text-01"),
 
+  // Opt-in Vision Auto-Annotation for approved anatomy plates (Phase C).
+  // Server-side only; defaults to FALSE so CI and dev stay deterministic at $0 spend.
+  GEMINI_API_KEY: z.string().optional(),
+  VISION_ANNOTATE_MODEL: z.string().default("gemini-2.5-flash"),
+  VISION_LIVE_ANNOTATION: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+
   // "Find it near you" — the nearby-place lookup on dish pages.
   //
   // Both are OpenStreetMap's public services by default. They are

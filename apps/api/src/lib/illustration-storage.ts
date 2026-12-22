@@ -3,7 +3,7 @@ import { anatomyIllustrationJobs, db, media } from "@gustale/db";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { httpError } from "../errors.js";
-import { removeObject, uploadStream } from "./minio.js";
+import { getObjectBuffer, removeObject, uploadStream } from "./minio.js";
 
 // =====================================================================
 // THE STORAGE SEAM
@@ -37,6 +37,8 @@ export interface IllustrationStorage {
    * the compensation runs, rather than taking it on trust.
    */
   remove(bucket: string, key: string): Promise<void>;
+  /** Read an object's bytes (used by admin Vision auto-annotation). */
+  get?(bucket: string, key: string): Promise<Buffer>;
 }
 
 /** THE REAL STORAGE: MinIO. */
@@ -52,6 +54,9 @@ export const minioIllustrationStorage: IllustrationStorage = {
   },
   async remove(bucket, key) {
     await removeObject(bucket, key);
+  },
+  async get(bucket, key) {
+    return await getObjectBuffer(bucket, key);
   },
 };
 

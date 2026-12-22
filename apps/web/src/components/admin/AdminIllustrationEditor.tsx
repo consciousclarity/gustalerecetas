@@ -18,6 +18,7 @@ import {
   ApiError,
   type ApprovedIllustration,
   approveAdminIllustration,
+  autoAnnotateAdminIllustration,
   generateAdminIllustration,
   getAdminIllustrationAnnotations,
   getAdminIllustrations,
@@ -153,6 +154,7 @@ export function AdminIllustrationEditor({ slug }: Props) {
   // The annotations.
   const [annotations, setAnnotations] = useState<EditorAnnotation[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
+  const [autoAnnotateBusy, setAutoAnnotateBusy] = useState(false);
   const [stageWidth, setStageWidth] = useState(0);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -254,9 +256,9 @@ export function AdminIllustrationEditor({ slug }: Props) {
     () =>
       findSeparationWarnings(
         annotations,
-        stageWidth || 390,
+        stageWidth || 640,
         aspect,
-        warningWidths(stageWidth || 390),
+        warningWidths(stageWidth || 640),
       ),
     [annotations, stageWidth, aspect],
   );
@@ -518,6 +520,34 @@ export function AdminIllustrationEditor({ slug }: Props) {
       color: "#475569",
       border: "#cbd5e1",
     };
+  }
+
+  async function autoAnnotate() {
+    if (!approvedMediaId) return;
+    setAutoAnnotateBusy(true);
+    try {
+      const result = await autoAnnotateAdminIllustration(slug, approvedMediaId);
+      const next: EditorAnnotation[] = result.annotations.map((a) => ({
+        number: a.number,
+        xPct: Number(a.xPct),
+        yPct: Number(a.yPct),
+        label: a.label,
+        labelZh: a.labelZh,
+        whatItDoes: a.whatItDoes,
+        componentRef: a.componentRef,
+        citationId: a.citationId,
+        reviewState: null,
+      }));
+      setAnnotations(next);
+      setSelected(next[0]?.number ?? null);
+      say(
+        `Auto-placed ${next.length} marker(s) with ${result.model}. Review their positions and click "Save the markers" to publish.`,
+      );
+    } catch (err) {
+      say(editorErrorMessage(err), "error");
+    } finally {
+      setAutoAnnotateBusy(false);
+    }
   }
 
   async function save() {
@@ -1074,9 +1104,10 @@ export function AdminIllustrationEditor({ slug }: Props) {
 
           {conflicting.length > 0 && (
             <p role="status">
-              These markers are too close together on a phone:{" "}
-              {conflicting.map(([a, b]) => `${a} and ${b}`).join(", ")}. Move
-              them apart — the reader has to be able to tap them.
+              These markers overlap on the plate:{" "}
+              {conflicting.map(([a, b]) => `${a} and ${b}`).join(", ")}. Nudge
+              them apart slightly. (On narrow phones, dense plates automatically
+              switch to legend-driven navigation.)
             </p>
           )}
 
@@ -1268,7 +1299,25 @@ export function AdminIllustrationEditor({ slug }: Props) {
           )}
 
           <div className="admin-illustration-actions">
-            <button type="button" onClick={() => void save()} disabled={busy}>
+            <button
+              type="button"
+              onClick={() => void autoAnnotate()}
+              disabled={busy || autoAnnotateBusy || !panel?.autoAnnotateEnabled}
+              title={
+                panel?.autoAnnotateEnabled
+                  ? "Use Vision AI to detect visible parts and pre-fill markers"
+                  : "Set GEMINI_API_KEY and VISION_LIVE_ANNOTATION=true on the API server to enable"
+              }
+            >
+              {autoAnnotateBusy
+                ? "Detecting parts…"
+                : "Auto-place markers (AI)"}
+            </button>{" "}
+            <button
+              type="button"
+              onClick={() => void save()}
+              disabled={busy || autoAnnotateBusy}
+            >
               {busy ? "Saving…" : "Save the markers"}
             </button>{" "}
             <button
@@ -1276,10 +1325,18 @@ export function AdminIllustrationEditor({ slug }: Props) {
               onClick={() =>
                 setAnnotations((prev) => renumberAnnotations(prev))
               }
+              disabled={busy || autoAnnotateBusy}
             >
               Renumber 1, 2, 3…
             </button>
           </div>
+          {panel?.autoAnnotateEnabled === false && (
+            <p className="admin-note">
+              Automatic marker placement is off on this server. Set{" "}
+              <code>GEMINI_API_KEY</code> and{" "}
+              <code>VISION_LIVE_ANNOTATION=true</code> on the API to enable it.
+            </p>
+          )}
         </fieldset>
       )}
     </div>
