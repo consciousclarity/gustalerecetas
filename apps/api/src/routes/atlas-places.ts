@@ -74,6 +74,8 @@
 import { db } from "@gustale/db";
 import { sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
+import { probeDivergenceCapabilities } from "../lib/dish-divergence.js";
+import { probeSpectrumCapabilities } from "../lib/dish-spectrum.js";
 import { slugifyPlace } from "./places.js";
 
 export function registerAtlasPlacesRoute(app: FastifyInstance): void {
@@ -83,6 +85,51 @@ export function registerAtlasPlacesRoute(app: FastifyInstance): void {
    * Every place the atlas draws, in one payload.
    */
   app.get("/api/atlas/places", async (_request, _reply) => {
+    const [spectrumCaps, divCaps] = await Promise.all([
+      probeSpectrumCapabilities(),
+      probeDivergenceCapabilities(),
+    ]);
+
+    const flavorsSelect = spectrumCaps.hasSensoryProfiles
+      ? sql`coalesce(
+          (
+            SELECT array_agg(DISTINCT ft ORDER BY ft)
+              FROM dish_sensory_profiles dsp
+              CROSS JOIN LATERAL unnest(dsp.flavor_tags) AS ft
+             WHERE dsp.dish_id IN (
+               SELECT a2.dish_id
+                 FROM public.visible_place_associations_for_place(g.id) a2
+                 JOIN dishes d2 ON d2.id = a2.dish_id AND d2.status = 'published'
+             )
+          ),
+          ARRAY[]::text[]
+        ) AS flavors`
+      : sql`ARRAY[]::text[] AS flavors`;
+
+    const heatLevelsSelect = spectrumCaps.hasSensoryProfiles
+      ? sql`coalesce(
+          (
+            SELECT array_agg(DISTINCT dsp.heat_level ORDER BY dsp.heat_level)
+              FROM dish_sensory_profiles dsp
+             WHERE dsp.heat_level IS NOT NULL
+               AND dsp.dish_id IN (
+                 SELECT a2.dish_id
+                   FROM public.visible_place_associations_for_place(g.id) a2
+                   JOIN dishes d2 ON d2.id = a2.dish_id AND d2.status = 'published'
+               )
+          ),
+          ARRAY[]::text[]
+        ) AS heat_levels`
+      : sql`ARRAY[]::text[] AS heat_levels`;
+
+    const divergenceTiersSelect = divCaps.hasDishDivergenceColumns
+      ? sql`coalesce(
+          array_agg(DISTINCT d.divergence_tier ORDER BY d.divergence_tier)
+            FILTER (WHERE d.divergence_tier IS NOT NULL),
+          ARRAY[]::smallint[]
+        ) AS divergence_tiers`
+      : sql`ARRAY[]::smallint[] AS divergence_tiers`;
+
     const rows = await db.execute(sql`
       SELECT
         g.id,
@@ -137,7 +184,10 @@ export function registerAtlasPlacesRoute(app: FastifyInstance): void {
                )
           ),
           ARRAY[]::text[]
-        ) AS families
+        ) AS families,
+        ${flavorsSelect},
+        ${heatLevelsSelect},
+        ${divergenceTiersSelect}
       FROM geo_entities g
       CROSS JOIN LATERAL public.visible_place_associations_for_place(g.id) a
       JOIN dishes d ON d.id = a.dish_id AND d.status = 'published'
@@ -160,6 +210,9 @@ export function registerAtlasPlacesRoute(app: FastifyInstance): void {
         relationship_types: number;
         evidence_rank: number;
         families: string[] | null;
+        flavors: string[] | null;
+        heat_levels: string[] | null;
+        divergence_tiers: number[] | null;
       }[]
     ).map((row) => ({
       // The place's SLUG, not its UUID.
@@ -182,6 +235,9 @@ export function registerAtlasPlacesRoute(app: FastifyInstance): void {
       relationshipTypes: row.relationship_types,
       evidence: EVIDENCE_BY_RANK[row.evidence_rank] ?? "unevidenced",
       families: row.families ?? [],
+      flavors: row.flavors ?? [],
+      heatLevels: row.heat_levels ?? [],
+      divergenceTiers: (row.divergence_tiers ?? []).map(Number),
     }));
 
     return { places, count: places.length };

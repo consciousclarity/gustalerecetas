@@ -543,6 +543,9 @@ function mockContentType(d) {
 // into it.
 const MAP_RAW = DATA.map ?? [];
 const MAP = Array.isArray(MAP_RAW) ? MAP_RAW : (MAP_RAW.dishes ?? []);
+const MAP_VARIATION_PINS = Array.isArray(MAP_RAW)
+  ? []
+  : (MAP_RAW.variationPins ?? []);
 const DETAILS = DATA.details ?? {};
 
 /**
@@ -948,9 +951,34 @@ function deriveAtlasPlaces() {
     1: "unevidenced",
   };
 
+  // Per-dish spectrum and divergence lookup from LIST / MAP
+  const spectrumByDish = new Map();
+  for (const item of LIST) {
+    if (!item?.slug) continue;
+    spectrumByDish.set(item.slug, {
+      flavorTags: Array.isArray(item.flavorTags) ? item.flavorTags : [],
+      heatLevel: typeof item.heatLevel === "string" ? item.heatLevel : null,
+      divergenceTier:
+        typeof item.divergenceTier === "number" ? item.divergenceTier : null,
+    });
+  }
+  for (const item of mapList) {
+    if (!item?.slug) continue;
+    const prev = spectrumByDish.get(item.slug) ?? {
+      flavorTags: [],
+      heatLevel: null,
+      divergenceTier: null,
+    };
+    if (typeof item.divergenceTier === "number") {
+      prev.divergenceTier = item.divergenceTier;
+    }
+    spectrumByDish.set(item.slug, prev);
+  }
+
   for (const entry of Object.values(atlasBlock)) {
     const dishSlug = entry?.dish?.slug;
     const families = entry?.foodFamilies?.family ?? [];
+    const dishSpec = dishSlug ? spectrumByDish.get(dishSlug) : null;
     for (const association of entry?.placesAndTraditions ?? []) {
       // A COMMUNITY is a people or a practice, not a place. The route
       // reads `entity_kind = 'place'` only.
@@ -963,6 +991,9 @@ function deriveAtlasPlaces() {
           rank: 0,
           dishes: new Set(),
           families: new Set(),
+          flavors: new Set(),
+          heatLevels: new Set(),
+          divergenceTiers: new Set(),
           isoCode: association.isoCode ?? null,
           entityType: association.placeEntityType ?? "country",
         };
@@ -971,6 +1002,13 @@ function deriveAtlasPlaces() {
       row.dishes.add(dishSlug);
       for (const family of families) {
         if (family?.slug) row.families.add(family.slug);
+      }
+      if (dishSpec) {
+        for (const tag of dishSpec.flavorTags) row.flavors.add(tag);
+        if (dishSpec.heatLevel) row.heatLevels.add(dishSpec.heatLevel);
+        if (dishSpec.divergenceTier !== null) {
+          row.divergenceTiers.add(dishSpec.divergenceTier);
+        }
       }
       const rank = EVIDENCE_RANK[association?.evidence?.status] ?? 1;
       if (rank > row.rank) row.rank = rank;
@@ -1004,6 +1042,9 @@ function deriveAtlasPlaces() {
       relationshipTypes: place.relationshipTypes ?? 0,
       evidence: EVIDENCE_BY_RANK[row?.rank ?? 1] ?? "unevidenced",
       families: [...(row?.families ?? [])].sort(),
+      flavors: [...(row?.flavors ?? [])].sort(),
+      heatLevels: [...(row?.heatLevels ?? [])].sort(),
+      divergenceTiers: [...(row?.divergenceTiers ?? [])].sort((a, b) => a - b),
     });
   }
 
@@ -1857,6 +1898,7 @@ const server = http.createServer((req, res) => {
     res.end(
       JSON.stringify({
         dishes: MAP,
+        variationPins: MAP_VARIATION_PINS,
         count: MAP.length,
         totalPublished: meta.totalPublished ?? MAP.length,
         places: meta.places ?? new Set(MAP.map((m) => m.region?.name)).size,

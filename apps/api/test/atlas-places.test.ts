@@ -48,6 +48,9 @@ interface AtlasPlace {
   relationshipTypes: number;
   evidence: string;
   families: string[];
+  flavors: string[];
+  heatLevels: string[];
+  divergenceTiers: number[];
 }
 
 describe("GET /api/atlas/places — the atlas's places, in one request", () => {
@@ -79,6 +82,12 @@ describe("GET /api/atlas/places — the atlas's places, in one request", () => {
     expect(first).toHaveProperty("evidence");
     expect(first).toHaveProperty("families");
     expect(Array.isArray(first.families)).toBe(true);
+    expect(first).toHaveProperty("flavors");
+    expect(Array.isArray(first.flavors)).toBe(true);
+    expect(first).toHaveProperty("heatLevels");
+    expect(Array.isArray(first.heatLevels)).toBe(true);
+    expect(first).toHaveProperty("divergenceTiers");
+    expect(Array.isArray(first.divergenceTiers)).toBe(true);
   });
 
   it("returns the SAME places the places route returns", async () => {

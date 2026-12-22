@@ -212,6 +212,7 @@ export function registerDishMapRoute(app: FastifyInstance): void {
         l.id,
         d.slug AS dish_slug,
         d.canonical_name AS dish_name,
+        ${divergenceSelect},
         l.label,
         l.country_code,
         l.admin_region,
@@ -226,6 +227,8 @@ export function registerDishMapRoute(app: FastifyInstance): void {
       id: string;
       dish_slug: string;
       dish_name: string;
+      divergence_tier: number | null;
+      entity_role: string | null;
       label: string | null;
       country_code: string | null;
       admin_region: string | null;
@@ -273,6 +276,14 @@ export function registerDishMapRoute(app: FastifyInstance): void {
         id: p.id,
         dishSlug: p.dish_slug,
         dishName: p.dish_name,
+        divergenceTier:
+          p.divergence_tier === 1 ||
+          p.divergence_tier === 2 ||
+          p.divergence_tier === 3 ||
+          p.divergence_tier === 4
+            ? p.divergence_tier
+            : null,
+        entityRole: p.entity_role ?? "CANONICAL",
         label: p.label ?? p.admin_region ?? p.dish_name,
         countryCode: p.country_code,
         adminRegion: p.admin_region,

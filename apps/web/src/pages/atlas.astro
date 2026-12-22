@@ -62,12 +62,17 @@ import Layout from "../layouts/Layout.astro";
 import {
   getAtlasConnections,
   getAtlasPlaces,
+  getMapDishes,
   type MapConnection,
+  type MapVariationPin,
 } from "../lib/api";
 import {
   ATLAS_KEY,
   type AtlasPlace,
+  divergenceVocabulary,
   familyVocabulary,
+  flavorVocabulary,
+  heatVocabulary,
   mappablePlaces,
   placeCountText,
 } from "../lib/atlasPageModel";
@@ -75,11 +80,17 @@ import {
   ATLAS_CARD_EMPTY,
   ATLAS_CARD_HEADING,
   ATLAS_DESCRIPTION,
+  ATLAS_DIVERGENCE_ALL,
+  ATLAS_DIVERGENCE_LABEL,
   ATLAS_EMPTY,
   ATLAS_EVIDENCE_LABEL,
   ATLAS_FAMILY_ALL,
   ATLAS_FAMILY_LABEL,
   ATLAS_FILTERS_HEADING,
+  ATLAS_FLAVOR_ALL,
+  ATLAS_FLAVOR_LABEL,
+  ATLAS_HEAT_ALL,
+  ATLAS_HEAT_LABEL,
   ATLAS_KEY_HEADING,
   ATLAS_LAYERS,
   ATLAS_LAYERS_HEADING,
@@ -92,6 +103,7 @@ import {
   ATLAS_SABI,
   ATLAS_SEARCH_LABEL,
   ATLAS_SEARCH_PLACEHOLDER,
+  ATLAS_TASTE_DISCLOSURE,
   ATLAS_TITLE,
 } from "../lib/atlasStrings";
 import { buildAbort } from "../lib/buildFailure";
@@ -138,6 +150,14 @@ try {
   connections = [];
 }
 
+let variationPins: MapVariationPin[] = [];
+try {
+  const mapResponse = await getMapDishes({ limit: 200 });
+  variationPins = mapResponse.variationPins ?? [];
+} catch {
+  variationPins = [];
+}
+
 /*
    THE MOVEMENTS THE MAP CAN DRAW.
 
@@ -173,8 +193,13 @@ const movements = connections
     },
   }));
 
-// THE FAMILY VOCABULARY — only the families places actually carry.
+// THE VOCABULARIES — only values places actually carry.
 const families = familyVocabulary(places);
+const flavors = flavorVocabulary(places);
+const heatLevels = heatVocabulary(places);
+const divergenceOptions = divergenceVocabulary(places);
+const hasTasteOrDivergenceFilters =
+  flavors.length > 0 || heatLevels.length > 0 || divergenceOptions.length > 0;
 
 // THE PLACES THE MAP CAN DRAW — the ones with coordinates.
 const mappable = mappablePlaces(places);
@@ -200,6 +225,7 @@ const layerCounts: Record<string, number> = {
   associated: mappable.filter((place) => place.entityType !== "city").length,
   venues: mappable.filter((place) => place.entityType === "city").length,
   movements: movements.length,
+  variations: variationPins.length,
 };
 ---
 
@@ -270,6 +296,83 @@ const layerCounts: Record<string, number> = {
               }
             </select>
           </div>
+
+          {
+            hasTasteOrDivergenceFilters && (
+              <details
+                class="atlas-filters__disclosure"
+                data-atlas-taste-disclosure
+              >
+                <summary class="atlas-filters__disclosure-summary">
+                  {ATLAS_TASTE_DISCLOSURE}
+                </summary>
+                <div class="atlas-filters__disclosure-body">
+                  {flavors.length > 0 && (
+                    <div class="atlas-filters__field">
+                      <label class="atlas-filters__label" for="atlas-flavor">
+                        {ATLAS_FLAVOR_LABEL}
+                      </label>
+                      <select
+                        class="atlas-filters__select"
+                        id="atlas-flavor"
+                        name="flavor"
+                      >
+                        <option value="">{ATLAS_FLAVOR_ALL}</option>
+                        {flavors.map((item) => (
+                          <option value={item.value}>
+                            {item.label} ({item.places})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {heatLevels.length > 0 && (
+                    <div class="atlas-filters__field">
+                      <label class="atlas-filters__label" for="atlas-heat">
+                        {ATLAS_HEAT_LABEL}
+                      </label>
+                      <select
+                        class="atlas-filters__select"
+                        id="atlas-heat"
+                        name="heat"
+                      >
+                        <option value="">{ATLAS_HEAT_ALL}</option>
+                        {heatLevels.map((item) => (
+                          <option value={item.value}>
+                            {item.label} ({item.places})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {divergenceOptions.length > 0 && (
+                    <div class="atlas-filters__field">
+                      <label
+                        class="atlas-filters__label"
+                        for="atlas-divergence"
+                      >
+                        {ATLAS_DIVERGENCE_LABEL}
+                      </label>
+                      <select
+                        class="atlas-filters__select"
+                        id="atlas-divergence"
+                        name="divergence"
+                      >
+                        <option value="">{ATLAS_DIVERGENCE_ALL}</option>
+                        {divergenceOptions.map((item) => (
+                          <option value={item.value}>
+                            {item.label} ({item.places})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+              </details>
+            )
+          }
 
           <fieldset class="atlas-filters__fieldset">
             <legend class="atlas-filters__legend">{ATLAS_EVIDENCE_LABEL}</legend>
@@ -360,7 +463,8 @@ const layerCounts: Record<string, number> = {
           <AtlasMapIsland
             places={mappable}
             movements={movements}
-            layers={["associated", "venues", "movements"]}
+            variationPins={variationPins}
+            layers={["associated", "venues", "movements", "variations"]}
             loadingText={ATLAS_MAP_LOADING}
             fallbackText={ATLAS_MAP_FALLBACK}
             emptyText={ATLAS_MAP_EMPTY}
@@ -383,6 +487,7 @@ const layerCounts: Record<string, number> = {
             <AtlasPlaceCard
               client:load
               places={places}
+              variationPins={variationPins}
               heading={ATLAS_CARD_HEADING}
               emptyText={ATLAS_CARD_EMPTY}
             />
@@ -418,7 +523,10 @@ const layerCounts: Record<string, number> = {
               q: "",
               family: "",
               evidence: "",
-              layers: ["associated", "venues", "movements"],
+              flavor: "",
+              heat: "",
+              divergence: "",
+              layers: ["associated", "venues", "movements", "variations"],
             }}
           />
         </ErrorBoundary>

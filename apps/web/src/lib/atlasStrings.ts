@@ -54,17 +54,33 @@ export const ATLAS_FAMILY_LABEL = "Family";
 /** THE FAMILY FILTER'S EMPTY OPTION. */
 export const ATLAS_FAMILY_ALL = "Every family";
 
+/** THE TASTE & DIVERGENCE PROGRESSIVE DISCLOSURE SUMMARY. */
+export const ATLAS_TASTE_DISCLOSURE = "Taste & divergence";
+
+/** THE FLAVOR FILTER'S LABEL & EMPTY OPTION. */
+export const ATLAS_FLAVOR_LABEL = "Flavor";
+export const ATLAS_FLAVOR_ALL = "Every flavor";
+
+/** THE HEAT LEVEL FILTER'S LABEL & EMPTY OPTION. */
+export const ATLAS_HEAT_LABEL = "Heat level";
+export const ATLAS_HEAT_ALL = "Any heat level";
+
+/** THE DIVERGENCE FILTER'S LABEL & EMPTY OPTION. */
+export const ATLAS_DIVERGENCE_LABEL = "Divergence";
+export const ATLAS_DIVERGENCE_ALL = "All places";
+
 /** THE EVIDENCE FILTER'S LABEL. */
 export const ATLAS_EVIDENCE_LABEL = "Evidence labels";
 
-/** THE THREE LAYER SWITCHES' HEADING. */
+/** THE LAYER SWITCHES' HEADING. */
 export const ATLAS_LAYERS_HEADING = "On the map";
 
-/** THE THREE LAYER SWITCHES. */
+/** THE LAYER SWITCHES. */
 export const ATLAS_LAYERS: { id: string; label: string }[] = [
   { id: "associated", label: "Associated places" },
   { id: "venues", label: "Venues" },
   { id: "movements", label: "Recorded movements" },
+  { id: "variations", label: "Regional variations" },
 ];
 
 /** THE KEY'S HEADING. */

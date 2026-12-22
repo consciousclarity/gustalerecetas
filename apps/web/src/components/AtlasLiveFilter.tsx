@@ -192,6 +192,12 @@ export default function AtlasLiveFilter({ data, initial }: Props) {
       const target = event.target as HTMLSelectElement | HTMLInputElement;
       if (target.name === "family") {
         setState((prev) => ({ ...prev, family: target.value }));
+      } else if (target.name === "flavor") {
+        setState((prev) => ({ ...prev, flavor: target.value }));
+      } else if (target.name === "heat") {
+        setState((prev) => ({ ...prev, heat: target.value }));
+      } else if (target.name === "divergence") {
+        setState((prev) => ({ ...prev, divergence: target.value }));
       }
     };
     const onToggle = (event: Event) => {
@@ -247,7 +253,10 @@ export default function AtlasLiveFilter({ data, initial }: Props) {
     if (
       fromUrl.q !== state.q ||
       fromUrl.family !== state.family ||
-      fromUrl.evidence !== state.evidence
+      fromUrl.evidence !== state.evidence ||
+      (fromUrl.flavor ?? "") !== (state.flavor ?? "") ||
+      (fromUrl.heat ?? "") !== (state.heat ?? "") ||
+      (fromUrl.divergence ?? "") !== (state.divergence ?? "")
     ) {
       setState(fromUrl);
     }
@@ -271,7 +280,27 @@ export default function AtlasLiveFilter({ data, initial }: Props) {
     if (search && search.value !== state.q) search.value = state.q;
     const family = document.querySelector<HTMLSelectElement>('[name="family"]');
     if (family && family.value !== state.family) family.value = state.family;
-  }, [state.q, state.family]);
+    const flavor = document.querySelector<HTMLSelectElement>('[name="flavor"]');
+    if (flavor && flavor.value !== (state.flavor ?? "")) {
+      flavor.value = state.flavor ?? "";
+    }
+    const heat = document.querySelector<HTMLSelectElement>('[name="heat"]');
+    if (heat && heat.value !== (state.heat ?? "")) {
+      heat.value = state.heat ?? "";
+    }
+    const divergence = document.querySelector<HTMLSelectElement>(
+      '[name="divergence"]',
+    );
+    if (divergence && divergence.value !== (state.divergence ?? "")) {
+      divergence.value = state.divergence ?? "";
+    }
+    if (state.flavor || state.heat || state.divergence) {
+      const disclosure = document.querySelector<HTMLDetailsElement>(
+        "[data-atlas-taste-disclosure]",
+      );
+      if (disclosure && !disclosure.open) disclosure.open = true;
+    }
+  }, [state.q, state.family, state.flavor, state.heat, state.divergence]);
 
   /*
      THE ISLAND RENDERS NOTHING.
@@ -294,6 +323,9 @@ function isFiltered(state: AtlasLiveState): boolean {
   return (
     state.q.trim().length > 0 ||
     state.family.trim().length > 0 ||
-    state.evidence.trim().length > 0
+    state.evidence.trim().length > 0 ||
+    (state.flavor ?? "").trim().length > 0 ||
+    (state.heat ?? "").trim().length > 0 ||
+    (state.divergence ?? "").trim().length > 0
   );
 }

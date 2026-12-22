@@ -60,6 +60,12 @@ export interface AtlasLiveState {
   family: string;
   /** The evidence labels, as a comma-separated list. */
   evidence: string;
+  /** Flavor tag filter (Dish Data Spectrum). */
+  flavor?: string;
+  /** Heat level filter (Dish Data Spectrum). */
+  heat?: string;
+  /** Divergence filter ("any" | "1" | "2" | "3"). */
+  divergence?: string;
   /** The map layers that are on. */
   layers: AtlasQuery["layers"];
 }
@@ -81,6 +87,9 @@ export function applyAtlasFilter(
     q: state.q,
     family: state.family,
     evidence: state.evidence,
+    flavor: state.flavor ?? "",
+    heat: state.heat ?? "",
+    divergence: state.divergence ?? "",
     layers: state.layers,
   });
 }
@@ -96,7 +105,10 @@ export function atlasQueryString(state: AtlasLiveState): string {
   if (state.q.trim()) sp.set("q", state.q.trim());
   if (state.family) sp.set("family", state.family);
   if (state.evidence) sp.set("evidence", state.evidence);
-  if (state.layers.length < 3) sp.set("layers", state.layers.join(","));
+  if (state.flavor) sp.set("flavor", state.flavor);
+  if (state.heat) sp.set("heat", state.heat);
+  if (state.divergence) sp.set("divergence", state.divergence);
+  if (state.layers.length < 4) sp.set("layers", state.layers.join(","));
   return sp.toString();
 }
 
@@ -115,13 +127,24 @@ export function atlasStateFromQuery(search: string): AtlasLiveState {
         .map((part) => part.trim())
         .filter(
           (part): part is AtlasQuery["layers"][number] =>
-            part === "associated" || part === "venues" || part === "movements",
+            part === "associated" ||
+            part === "venues" ||
+            part === "movements" ||
+            part === "variations",
         )
-    : (["associated", "venues", "movements"] as AtlasQuery["layers"]);
+    : ([
+        "associated",
+        "venues",
+        "movements",
+        "variations",
+      ] as AtlasQuery["layers"]);
   return {
     q: sp.get("q") ?? "",
     family: sp.get("family") ?? "",
     evidence: sp.get("evidence") ?? "",
+    flavor: sp.get("flavor") ?? "",
+    heat: sp.get("heat") ?? "",
+    divergence: sp.get("divergence") ?? "",
     layers,
   };
 }
