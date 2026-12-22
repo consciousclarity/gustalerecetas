@@ -193,7 +193,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       body = await res.text().catch(() => null);
     }
-    throw new ApiError(res.status, body, `GET ${path} failed (${res.status})`);
+    const method = (init?.method ?? "GET").toUpperCase();
+    const serverMessage =
+      body &&
+      typeof body === "object" &&
+      "message" in body &&
+      typeof (body as { message?: unknown }).message === "string"
+        ? (body as { message: string }).message
+        : null;
+    throw new ApiError(
+      res.status,
+      body,
+      serverMessage
+        ? `${method} ${path} failed (${res.status}): ${serverMessage}`
+        : `${method} ${path} failed (${res.status})`,
+    );
   }
 
   return (await res.json()) as T;
@@ -1855,6 +1869,7 @@ export interface AdminIllustrationJob {
   aspectRatio: string;
   assetMediaId: string | null;
   approvedMediaId: string | null;
+  previewUrl?: string | null;
   errorCode: string | null;
   errorMessage: string | null;
   attemptCount: number;
