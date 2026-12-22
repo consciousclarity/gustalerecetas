@@ -181,11 +181,27 @@ export function parseVisionAnnotations(rawText: string): AnnotationInput[] {
   }));
 }
 
+/**
+ * Resolve the Gemini Vision endpoint from the key format:
+ * - Vertex AI Express Mode keys (`AQ....`) use `aiplatform.googleapis.com`.
+ * - Google AI Studio keys (`AIza...`) use `generativelanguage.googleapis.com`.
+ */
+export function resolveGeminiVisionEndpoint(
+  model: string,
+  apiKey: string,
+): string {
+  const encodedModel = encodeURIComponent(model);
+  if (apiKey.trim().startsWith("AQ.")) {
+    return `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodedModel}:generateContent`;
+  }
+  return `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent`;
+}
+
 /** Default Gemini Vision HTTP transport using x-goog-api-key header. */
 export async function geminiVisionTransport(
   req: VisionAnnotateRequest,
 ): Promise<{ rawText: string }> {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(req.model)}:generateContent`;
+  const endpoint = resolveGeminiVisionEndpoint(req.model, req.apiKey);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45_000);
 
