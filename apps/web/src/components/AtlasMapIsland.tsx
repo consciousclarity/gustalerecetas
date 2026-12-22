@@ -61,7 +61,11 @@
 import type { MapMouseEvent } from "maplibre-gl";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef, useState } from "react";
-import type { AtlasLayer, AtlasPlace } from "../lib/atlasPageModel";
+import type {
+  AtlasLayer,
+  AtlasPlace,
+  AtlasVariationPin,
+} from "../lib/atlasPageModel";
 import {
   basemapTransformRequest,
   CARTO_VECTOR_STYLE_URL,
@@ -75,6 +79,8 @@ export const ATLAS_MAP_TEAL = "#1f5c5a";
 export const ATLAS_MAP_INK = "#211c16";
 /** The paper, from the tokens. */
 export const ATLAS_MAP_BG = "#f6f1e7";
+/** The terracotta accent, from the tokens (`--accent`). */
+export const ATLAS_MAP_ACCENT = "#b04e29";
 
 /** How long the map may take before the fallback copy appears. */
 const MAP_LOAD_TIMEOUT_MS = 12_000;
@@ -164,6 +170,8 @@ export interface AtlasMapIslandProps {
   places: AtlasPlace[];
   /** The recorded movements, as lines. */
   movements: AtlasMovement[];
+  /** Regional variation pins for divergent dishes (0077/0078). */
+  variationPins?: AtlasVariationPin[];
   /** The layers the reader wants drawn. */
   layers: AtlasLayer[];
   /** The copy while the map loads. */
@@ -248,6 +256,7 @@ const OSM_RASTER_STYLE = {
 export default function AtlasMapIsland({
   places,
   movements,
+  variationPins = [],
   layers: initialLayers,
   loadingText,
   fallbackText,
@@ -572,11 +581,55 @@ export default function AtlasMapIsland({
             });
           }
 
+          /* THE REGIONAL VARIATIONS — documented expressions of divergent dishes. */
+          const variationFeatures = variationPins
+            .filter(
+              (pin) =>
+                typeof pin.lat === "number" && typeof pin.lng === "number",
+            )
+            .map((pin) => ({
+              type: "Feature" as const,
+              geometry: {
+                type: "Point" as const,
+                coordinates: [pin.lng, pin.lat],
+              },
+              properties: {
+                variationId: pin.id,
+                dishSlug: pin.dishSlug,
+                dishName: pin.dishName,
+                label: pin.label,
+              },
+            }));
+
+          FEATURES_BY_SOURCE.variations = variationFeatures;
+
+          if (variationFeatures.length > 0) {
+            instance.addSource("variations", {
+              type: "geojson",
+              data: {
+                type: "FeatureCollection",
+                features: variationFeatures,
+              },
+            });
+
+            instance.addLayer({
+              id: "variations-pins",
+              type: "circle",
+              source: "variations",
+              paint: {
+                "circle-color": ATLAS_MAP_ACCENT,
+                "circle-radius": 6.5,
+                "circle-stroke-color": ATLAS_MAP_BG,
+                "circle-stroke-width": 2,
+              },
+            });
+          }
+
           /*
              THE READER'S SWITCHES.
 
-             The three layers are switched on and off here, in the
-             map, because what the map draws is the map's business.
+             The layers are switched on and off here, in the map,
+             because what the map draws is the map's business.
              They cost no request: the data is already in the browser.
           */
           const visibility = (layer: AtlasLayer, visible: boolean) => {
@@ -584,6 +637,7 @@ export default function AtlasMapIsland({
               associated: ["places-area"],
               venues: ["venues-squares"],
               movements: ["movements-lines"],
+              variations: ["variations-pins"],
             };
             for (const id of ids[layer]) {
               if (instance.getLayer(id)) {
@@ -599,6 +653,7 @@ export default function AtlasMapIsland({
           visibility("associated", initialLayers.includes("associated"));
           visibility("venues", initialLayers.includes("venues"));
           visibility("movements", initialLayers.includes("movements"));
+          visibility("variations", initialLayers.includes("variations"));
 
           /*
              THE SELECTION.
@@ -622,9 +677,24 @@ export default function AtlasMapIsland({
                also means the click works on the area's larger circle,
                not only on the pin's few pixels.
             */
+            const activeLayers = [
+              "variations-pins",
+              "places-area",
+              "venues-squares",
+              "origin-pin",
+            ].filter((layerId) => Boolean(instance.getLayer(layerId)));
             const hits = instance.queryRenderedFeatures(event.point, {
-              layers: ["places-area", "venues-squares", "origin-pin"],
+              layers: activeLayers,
             });
+            const variationId = hits[0]?.properties?.variationId;
+            if (typeof variationId === "string") {
+              document.dispatchEvent(
+                new CustomEvent("atlas:variation-selected", {
+                  detail: { variationId },
+                }),
+              );
+              return;
+            }
             const id = hits[0]?.properties?.placeId;
             document.dispatchEvent(
               new CustomEvent("atlas:place-selected", {
@@ -640,6 +710,7 @@ export default function AtlasMapIsland({
              pointer.
           */
           for (const layerId of [
+            "variations-pins",
             "places-area",
             "venues-squares",
             "origin-pin",
@@ -831,7 +902,8 @@ export default function AtlasMapIsland({
         if (
           value === "associated" ||
           value === "venues" ||
-          value === "movements"
+          value === "movements" ||
+          value === "variations"
         ) {
           next.push(value);
         }
@@ -862,8 +934,14 @@ export default function AtlasMapIsland({
       associated: ["places-area"],
       venues: ["venues-squares"],
       movements: ["movements-lines"],
+      variations: ["variations-pins"],
     };
-    for (const layer of ["associated", "venues", "movements"] as AtlasLayer[]) {
+    for (const layer of [
+      "associated",
+      "venues",
+      "movements",
+      "variations",
+    ] as AtlasLayer[]) {
       for (const id of ids[layer]) {
         if (instance.getLayer(id)) {
           instance.setLayoutProperty(

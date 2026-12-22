@@ -8,16 +8,23 @@ import {
   ATLAS_KEY,
   type AtlasPlace,
   DEFAULT_ATLAS_QUERY,
+  divergenceTierLabel,
+  divergenceVocabulary,
   familyLabel,
   familyVocabulary,
   filterPlaces,
+  flavorVocabulary,
+  heatVocabulary,
   isAreaPlace,
   mappablePlaces,
   NO_EVIDENCE,
   originPinPlaces,
   placeCountText,
+  placeMatchesDivergence,
   placeMatchesEvidence,
   placeMatchesFamily,
+  placeMatchesFlavor,
+  placeMatchesHeat,
   placeMatchesSearch,
   publicLabelOf,
 } from "./atlasPageModel.ts";
@@ -345,6 +352,7 @@ test("the key has a mark for every layer the map draws", () => {
     "Venue",
     "Documented origin",
     "Recorded movement",
+    "Regional variation",
   ]);
 });
 
@@ -626,11 +634,13 @@ test("the map's colours are the TOKENS' values", () => {
   const association = tokenValue(tokens.relationship?.["--association"]);
   const ink = tokenValue(tokens.color?.["--ink"]);
   const bg = tokenValue(tokens.color?.["--bg"]);
-  assert.ok(association && ink && bg);
+  const accent = tokenValue(tokens.color?.["--accent"]);
+  assert.ok(association && ink && bg && accent);
   const map = read("components", "AtlasMapIsland.tsx");
   assert.match(map, new RegExp(`ATLAS_MAP_TEAL = "${association}"`));
   assert.match(map, new RegExp(`ATLAS_MAP_INK = "${ink}"`));
   assert.match(map, new RegExp(`ATLAS_MAP_BG = "${bg}"`));
+  assert.match(map, new RegExp(`ATLAS_MAP_ACCENT = "${accent}"`));
 });
 
 test("the atlas's CSS has no raw colour, no raw font-size and no raw font-family", () => {
@@ -696,4 +706,72 @@ test("the page makes ONE request for the places, not one per place", () => {
   assert.match(page, /getAtlasPlaces\(\)/);
   // The per-place read would be one request per place.
   assert.doesNotMatch(codeOf(page), /getPlace\(/);
+});
+
+// ─── ATLAS 2.0: SPECTRUM & DIVERGENCE FILTERS + VARIATION PINS ──────────
+
+test("Atlas 2.0 filters places by flavor, heat level, and divergence tier", () => {
+  const enriched: AtlasPlace[] = [
+    {
+      ...PLACES[0],
+      flavors: ["savory", "umami"],
+      heatLevels: ["mild"],
+      divergenceTiers: [1],
+    },
+    {
+      ...PLACES[1],
+      flavors: ["smoky", "spicy"],
+      heatLevels: ["hot", "fiery"],
+      divergenceTiers: [2, 3],
+    },
+    {
+      ...PLACES[2],
+      flavors: [],
+      heatLevels: [],
+      divergenceTiers: [],
+    },
+  ];
+
+  assert.equal(placeMatchesFlavor(enriched[0], "umami"), true);
+  assert.equal(placeMatchesFlavor(enriched[1], "umami"), false);
+  assert.equal(placeMatchesHeat(enriched[1], "hot"), true);
+  assert.equal(placeMatchesHeat(enriched[0], "hot"), false);
+  assert.equal(placeMatchesDivergence(enriched[0], "any"), true);
+  assert.equal(placeMatchesDivergence(enriched[2], "any"), false);
+  assert.equal(placeMatchesDivergence(enriched[1], "3"), true);
+  assert.equal(placeMatchesDivergence(enriched[0], "3"), false);
+
+  const byFlavor = filterPlaces(enriched, {
+    ...DEFAULT_ATLAS_QUERY,
+    flavor: "smoky",
+  });
+  assert.deepEqual(
+    byFlavor.map((p) => p.name),
+    ["Turkey"],
+  );
+
+  const byDivergence = filterPlaces(enriched, {
+    ...DEFAULT_ATLAS_QUERY,
+    divergence: "1",
+  });
+  assert.deepEqual(
+    byDivergence.map((p) => p.name),
+    ["Greece"],
+  );
+
+  assert.equal(flavorVocabulary(enriched).length, 4);
+  assert.deepEqual(
+    heatVocabulary(enriched).map((h) => h.value),
+    ["mild", "hot", "fiery"],
+  );
+  assert.equal(divergenceVocabulary(enriched)[0]?.value, "any");
+  assert.equal(divergenceTierLabel(1), "Tier 1 — Global archetype");
+});
+
+test("Atlas 2.0 wires regional variation pins layer and key entry", () => {
+  const map = codeOf(read("components", "AtlasMapIsland.tsx"));
+  assert.match(map, /variations-pins/);
+  assert.match(map, /atlas:variation-selected/);
+  const keyEntry = ATLAS_KEY.find((e) => e.label === "Regional variation");
+  assert.ok(keyEntry, "the key has a Regional variation entry");
 });

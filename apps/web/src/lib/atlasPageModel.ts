@@ -82,10 +82,31 @@ export interface AtlasPlace {
   evidence: string;
   /** The families of the place's dishes. */
   families: string[];
+  /** Distinct Dish Data Spectrum flavor tags carried by the place's dishes. */
+  flavors?: string[];
+  /** Distinct Dish Data Spectrum heat levels carried by the place's dishes. */
+  heatLevels?: string[];
+  /** Distinct culinary divergence tiers (1-3) carried by the place's dishes. */
+  divergenceTiers?: number[];
 }
 
-/** The three things the map can draw. */
-export type AtlasLayer = "associated" | "venues" | "movements";
+/** A regional variation pin for a divergent dish (migration 0077/0078). */
+export interface AtlasVariationPin {
+  id: string;
+  dishSlug: string;
+  dishName: string;
+  divergenceTier?: 1 | 2 | 3 | 4 | null;
+  entityRole?: string;
+  label: string;
+  countryCode: string | null;
+  adminRegion: string | null;
+  lat: number;
+  lng: number;
+  notes: string | null;
+}
+
+/** The four layers the map can draw. */
+export type AtlasLayer = "associated" | "venues" | "movements" | "variations";
 
 /** The state of the page's controls, as the URL carries it. */
 export interface AtlasQuery {
@@ -95,7 +116,13 @@ export interface AtlasQuery {
   family: string | null;
   /** The evidence labels the reader wants to see. */
   evidence: string | null;
-  /** Which of the three map layers to draw. */
+  /** Flavor tag filter (Dish Data Spectrum). */
+  flavor?: string | null;
+  /** Heat level filter (Dish Data Spectrum). */
+  heat?: string | null;
+  /** Divergence filter ("any" | "1" | "2" | "3"). */
+  divergence?: string | null;
+  /** Which of the map layers to draw. */
   layers: AtlasLayer[];
 }
 
@@ -104,7 +131,10 @@ export const DEFAULT_ATLAS_QUERY: AtlasQuery = {
   q: null,
   family: null,
   evidence: null,
-  layers: ["associated", "venues", "movements"],
+  flavor: null,
+  heat: null,
+  divergence: null,
+  layers: ["associated", "venues", "movements", "variations"],
 };
 
 /**
@@ -191,6 +221,40 @@ export function placeMatchesEvidence(
   return labels.includes(publicLabelOf(place.evidence));
 }
 
+/** DOES THE PLACE CARRY THE FLAVOR TAG? */
+export function placeMatchesFlavor(
+  place: AtlasPlace,
+  flavor: string | null | undefined,
+): boolean {
+  const wanted = (flavor ?? "").trim().toLowerCase();
+  if (wanted.length === 0) return true;
+  return (place.flavors ?? []).includes(wanted);
+}
+
+/** DOES THE PLACE CARRY THE HEAT LEVEL? */
+export function placeMatchesHeat(
+  place: AtlasPlace,
+  heat: string | null | undefined,
+): boolean {
+  const wanted = (heat ?? "").trim().toLowerCase();
+  if (wanted.length === 0) return true;
+  return (place.heatLevels ?? []).includes(wanted);
+}
+
+/** DOES THE PLACE CARRY A DIVERGENT DISH OF THE CHOSEN TIER? */
+export function placeMatchesDivergence(
+  place: AtlasPlace,
+  divergence: string | null | undefined,
+): boolean {
+  const wanted = (divergence ?? "").trim().toLowerCase();
+  if (wanted.length === 0) return true;
+  const tiers = place.divergenceTiers ?? [];
+  if (wanted === "any") return tiers.length > 0;
+  const tierNum = Number(wanted);
+  if (!Number.isInteger(tierNum)) return false;
+  return tiers.includes(tierNum);
+}
+
 /**
  * THE PLACES OF THE PAGE, AFTER THE FILTERS.
  *
@@ -207,9 +271,99 @@ export function filterPlaces(
       (place) =>
         placeMatchesSearch(place, query.q) &&
         placeMatchesFamily(place, query.family) &&
-        placeMatchesEvidence(place, query.evidence),
+        placeMatchesEvidence(place, query.evidence) &&
+        placeMatchesFlavor(place, query.flavor) &&
+        placeMatchesHeat(place, query.heat) &&
+        placeMatchesDivergence(place, query.divergence),
     )
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+const HEAT_ORDER = ["none", "mild", "medium", "hot", "fiery", "numbing"];
+
+const DIVERGENCE_TIER_LABELS: Record<number, string> = {
+  1: "Tier 1 — Global archetype",
+  2: "Tier 2 — Regional spectrum",
+  3: "Tier 3 — Cross-cultural homonym",
+};
+
+/** Human label for a divergence tier. */
+export function divergenceTierLabel(tier: number): string {
+  return DIVERGENCE_TIER_LABELS[tier] ?? `Tier ${tier}`;
+}
+
+/** Distinct flavors actually carried by places, sorted A-Z with place counts. */
+export function flavorVocabulary(
+  places: AtlasPlace[],
+): { value: string; label: string; places: number }[] {
+  const counts = new Map<string, number>();
+  for (const place of places) {
+    for (const tag of place.flavors ?? []) {
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .map(([value, count]) => ({
+      value,
+      label: familyLabel(value),
+      places: count,
+    }))
+    .sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+}
+
+/** Distinct heat levels actually carried by places, in culinary order. */
+export function heatVocabulary(
+  places: AtlasPlace[],
+): { value: string; label: string; places: number }[] {
+  const counts = new Map<string, number>();
+  for (const place of places) {
+    for (const level of place.heatLevels ?? []) {
+      counts.set(level, (counts.get(level) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .map(([value, count]) => ({
+      value,
+      label: familyLabel(value),
+      places: count,
+    }))
+    .sort((a, b) => {
+      const ia = HEAT_ORDER.indexOf(a.value);
+      const ib = HEAT_ORDER.indexOf(b.value);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.label < b.label ? -1 : a.label > b.label ? 1 : 0;
+    });
+}
+
+/** Distinct divergence tiers actually carried by places, plus "Any divergent dish". */
+export function divergenceVocabulary(
+  places: AtlasPlace[],
+): { value: string; label: string; places: number }[] {
+  const anyCount = places.filter(
+    (p) => (p.divergenceTiers ?? []).length > 0,
+  ).length;
+  if (anyCount === 0) return [];
+  const counts = new Map<number, number>();
+  for (const place of places) {
+    for (const tier of place.divergenceTiers ?? []) {
+      counts.set(tier, (counts.get(tier) ?? 0) + 1);
+    }
+  }
+  const options: { value: string; label: string; places: number }[] = [
+    { value: "any", label: "Any divergent dish", places: anyCount },
+  ];
+  for (const [tier, count] of [...counts.entries()].sort(
+    (a, b) => a[0] - b[0],
+  )) {
+    options.push({
+      value: String(tier),
+      label: divergenceTierLabel(tier),
+      places: count,
+    });
+  }
+  return options;
 }
 
 /**
@@ -365,6 +519,12 @@ export const ATLAS_KEY: AtlasKeyEntry[] = [
     mark: "atlas-key__mark--movement",
     label: "Recorded movement",
     meaning: "A connection the catalogue records between two dishes.",
+  },
+  {
+    mark: "atlas-key__mark--variation",
+    label: "Regional variation",
+    meaning:
+      "A documented regional expression of a divergent dish, pinned where it is made.",
   },
 ];
 

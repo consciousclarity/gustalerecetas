@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import type { AtlasPlace } from "../lib/atlasPageModel";
-import { publicLabelOf } from "../lib/atlasPageModel";
+import type { AtlasPlace, AtlasVariationPin } from "../lib/atlasPageModel";
+import { divergenceTierLabel, publicLabelOf } from "../lib/atlasPageModel";
 import { EVIDENCE_LABELS } from "../lib/evidenceLabel";
 
 /**
@@ -40,39 +40,113 @@ import { EVIDENCE_LABELS } from "../lib/evidenceLabel";
 interface Props {
   /** The places the page holds, so the card can find the chosen one. */
   places: AtlasPlace[];
+  /** Regional variation pins for divergent dishes. */
+  variationPins?: AtlasVariationPin[];
   /** The card's heading — the server's. */
   heading: string;
   /** The copy when no place is chosen — the server's. */
   emptyText: string;
 }
 
-export default function AtlasPlaceCard({ places, heading, emptyText }: Props) {
+export default function AtlasPlaceCard({
+  places,
+  variationPins = [],
+  heading,
+  emptyText,
+}: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedVariationId, setSelectedVariationId] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     const onSelected = (event: Event) => {
       const detail = (event as CustomEvent<{ placeId: string | null }>).detail;
+      setSelectedVariationId(null);
       setSelectedId(detail?.placeId ?? null);
     };
+    const onVariationSelected = (event: Event) => {
+      const detail = (event as CustomEvent<{ variationId: string | null }>)
+        .detail;
+      setSelectedId(null);
+      setSelectedVariationId(detail?.variationId ?? null);
+    };
     document.addEventListener("atlas:place-selected", onSelected);
+    document.addEventListener("atlas:variation-selected", onVariationSelected);
     return () => {
       document.removeEventListener("atlas:place-selected", onSelected);
+      document.removeEventListener(
+        "atlas:variation-selected",
+        onVariationSelected,
+      );
     };
   }, []);
 
   const place = selectedId
     ? (places.find((p) => p.id === selectedId) ?? null)
     : null;
+  const variation = selectedVariationId
+    ? (variationPins.find((v) => v.id === selectedVariationId) ?? null)
+    : null;
 
   return (
     <>
       <h2 id="atlas-card-heading" className="atlas-card__heading">
-        {heading}
+        {variation ? "Regional variation" : heading}
       </h2>
-      {place ? (
+      {variation ? (
+        <div className="atlas-card__body" data-atlas-card-body>
+          <p className="atlas-card__name">{variation.label}</p>
+          <dl className="atlas-card__facts">
+            <div className="atlas-card__fact">
+              <dt className="atlas-card__term">Dish</dt>
+              <dd className="atlas-card__definition">
+                <a
+                  className="atlas-card__link"
+                  href={`/dishes/${variation.dishSlug}/`}
+                >
+                  {variation.dishName}
+                </a>
+              </dd>
+            </div>
+            {variation.divergenceTier ? (
+              <div className="atlas-card__fact">
+                <dt className="atlas-card__term">Divergence</dt>
+                <dd className="atlas-card__definition">
+                  {divergenceTierLabel(variation.divergenceTier)}
+                </dd>
+              </div>
+            ) : null}
+            {variation.adminRegion || variation.countryCode ? (
+              <div className="atlas-card__fact">
+                <dt className="atlas-card__term">Region</dt>
+                <dd className="atlas-card__definition">
+                  {[variation.adminRegion, variation.countryCode]
+                    .filter(Boolean)
+                    .join(", ")}
+                </dd>
+              </div>
+            ) : null}
+            {variation.notes ? (
+              <div className="atlas-card__fact">
+                <dt className="atlas-card__term">Notes</dt>
+                <dd className="atlas-card__definition">{variation.notes}</dd>
+              </div>
+            ) : null}
+            <div className="atlas-card__fact">
+              <dt className="atlas-card__term">Coordinates</dt>
+              <dd className="atlas-card__definition">
+                {variation.lat.toFixed(3)}, {variation.lng.toFixed(3)}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      ) : place ? (
         <div className="atlas-card__body" data-atlas-card-body>
           <p className="atlas-card__name">
-            {place.name}
+            <a className="atlas-card__link" href={`/places/${place.id}/`}>
+              {place.name}
+            </a>
             {place.localName ? (
               <span
                 className="atlas-card__local"
@@ -106,6 +180,35 @@ export default function AtlasPlaceCard({ places, heading, emptyText }: Props) {
                   {place.families
                     .map((family) => family.replace(/-/g, " "))
                     .join(", ")}
+                </dd>
+              </div>
+            ) : null}
+            {(place.flavors ?? []).length > 0 ? (
+              <div className="atlas-card__fact">
+                <dt className="atlas-card__term">Flavors</dt>
+                <dd className="atlas-card__definition">
+                  {(place.flavors ?? [])
+                    .slice(0, 6)
+                    .map((f) => f.replace(/-/g, " "))
+                    .join(", ")}
+                </dd>
+              </div>
+            ) : null}
+            {(place.heatLevels ?? []).length > 0 ? (
+              <div className="atlas-card__fact">
+                <dt className="atlas-card__term">Heat</dt>
+                <dd className="atlas-card__definition">
+                  {(place.heatLevels ?? []).join(", ")}
+                </dd>
+              </div>
+            ) : null}
+            {(place.divergenceTiers ?? []).length > 0 ? (
+              <div className="atlas-card__fact">
+                <dt className="atlas-card__term">Divergence</dt>
+                <dd className="atlas-card__definition">
+                  {(place.divergenceTiers ?? [])
+                    .map((t) => divergenceTierLabel(t))
+                    .join(" · ")}
                 </dd>
               </div>
             ) : null}

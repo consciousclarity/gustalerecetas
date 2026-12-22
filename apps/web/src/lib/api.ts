@@ -675,8 +675,24 @@ export interface MapFacets {
   course: FacetOption[];
 }
 
+export interface MapVariationPin {
+  id: string;
+  dishSlug: string;
+  dishName: string;
+  divergenceTier?: 1 | 2 | 3 | 4 | null;
+  entityRole?: string;
+  label: string;
+  countryCode: string | null;
+  adminRegion: string | null;
+  lat: number;
+  lng: number;
+  notes: string | null;
+}
+
 export interface MapDishesResponse {
   dishes: MapDish[];
+  /** Regional variation pins (migration 0077 / dish_locations). */
+  variationPins?: MapVariationPin[];
   /** How many dishes are ON the map. */
   count: number;
   /**
@@ -734,6 +750,9 @@ export interface AtlasPlaceSummary {
   relationshipTypes: number;
   evidence: string;
   families: string[];
+  flavors?: string[];
+  heatLevels?: string[];
+  divergenceTiers?: number[];
 }
 
 /** The atlas's places, and how many there are. */
