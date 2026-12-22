@@ -251,8 +251,7 @@ export function parseVisionAnnotations(rawText: string): AnnotationInput[] {
     yPct: clampCoord(m.yPct * scale),
     label: m.label,
     labelZh: m.labelZh && m.labelZh.length > 0 ? m.labelZh : null,
-    whatItDoes:
-      m.whatItDoes && m.whatItDoes.length > 0 ? m.whatItDoes : null,
+    whatItDoes: m.whatItDoes && m.whatItDoes.length > 0 ? m.whatItDoes : null,
     componentRef: slugifyComponentRef(m.componentRef || m.label),
     citationId: null,
   }));
