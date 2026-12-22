@@ -40,6 +40,8 @@
  * four public labels. This model does not have a second one.
  */
 
+import { divergenceTierLabel as dishDivergenceTierLabel } from "./dishDivergence.ts";
+import { heatLevelLabel } from "./dishSpectrum.ts";
 import { type EvidenceLabel, evidenceLabel } from "./evidenceLabel.ts";
 
 /**
@@ -279,17 +281,18 @@ export function filterPlaces(
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
 
-const HEAT_ORDER = ["none", "mild", "medium", "hot", "fiery", "numbing"];
+const HEAT_ORDER = [
+  "none",
+  "mild",
+  "medium",
+  "hot",
+  "very_hot",
+  "regional_spectrum",
+];
 
-const DIVERGENCE_TIER_LABELS: Record<number, string> = {
-  1: "Tier 1 — Global archetype",
-  2: "Tier 2 — Regional spectrum",
-  3: "Tier 3 — Cross-cultural homonym",
-};
-
-/** Human label for a divergence tier. */
+/** Human label for a divergence tier, matching dish pages. */
 export function divergenceTierLabel(tier: number): string {
-  return DIVERGENCE_TIER_LABELS[tier] ?? `Tier ${tier}`;
+  return dishDivergenceTierLabel(tier as 1 | 2 | 3 | 4) ?? `Tier ${tier}`;
 }
 
 /** Distinct flavors actually carried by places, sorted A-Z with place counts. */
@@ -305,7 +308,7 @@ export function flavorVocabulary(
   return [...counts.entries()]
     .map(([value, count]) => ({
       value,
-      label: familyLabel(value),
+      label: heatLevelLabel(value) ?? familyLabel(value),
       places: count,
     }))
     .sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
@@ -324,7 +327,7 @@ export function heatVocabulary(
   return [...counts.entries()]
     .map(([value, count]) => ({
       value,
-      label: familyLabel(value),
+      label: heatLevelLabel(value) ?? familyLabel(value),
       places: count,
     }))
     .sort((a, b) => {

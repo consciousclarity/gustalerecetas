@@ -721,8 +721,8 @@ test("Atlas 2.0 filters places by flavor, heat level, and divergence tier", () =
     {
       ...PLACES[1],
       flavors: ["smoky", "spicy"],
-      heatLevels: ["hot", "fiery"],
-      divergenceTiers: [2, 3],
+      heatLevels: ["hot", "very_hot", "regional_spectrum"],
+      divergenceTiers: [2, 3, 4],
     },
     {
       ...PLACES[2],
@@ -761,17 +761,37 @@ test("Atlas 2.0 filters places by flavor, heat level, and divergence tier", () =
 
   assert.equal(flavorVocabulary(enriched).length, 4);
   assert.deepEqual(
-    heatVocabulary(enriched).map((h) => h.value),
-    ["mild", "hot", "fiery"],
+    heatVocabulary(enriched).map((h) => ({ value: h.value, label: h.label })),
+    [
+      { value: "mild", label: "Mild heat" },
+      { value: "hot", label: "Hot" },
+      { value: "very_hot", label: "Very hot" },
+      { value: "regional_spectrum", label: "Varies by region" },
+    ],
   );
   assert.equal(divergenceVocabulary(enriched)[0]?.value, "any");
-  assert.equal(divergenceTierLabel(1), "Tier 1 — Global archetype");
+  assert.equal(divergenceTierLabel(1), "Tier 1 · Culinary framework");
+  assert.equal(
+    divergenceTierLabel(2),
+    "Tier 2 · Divergent technique & moisture",
+  );
+  assert.equal(divergenceTierLabel(3), "Tier 3 · Divergent base & flavor");
+  assert.equal(
+    divergenceTierLabel(4),
+    "Tier 4 · Lexical homonym (false friend)",
+  );
 });
 
-test("Atlas 2.0 wires regional variation pins layer and key entry", () => {
+test("Atlas 2.0 wires regional variation pins layer, keyboard access, and variations-only map bounds", () => {
   const map = codeOf(read("components", "AtlasMapIsland.tsx"));
   assert.match(map, /variations-pins/);
   assert.match(map, /atlas:variation-selected/);
+  assert.match(map, /boundsOf\(places, movements, variationPins\)/);
+  assert.match(map, /!hasDrawableVariations/);
+  const card = codeOf(read("components", "AtlasPlaceCard.tsx"));
+  assert.match(card, /data-atlas-variations-list/);
+  assert.match(card, /onClick=\{onChooseVariation\}/);
+  assert.match(card, /heatLevelLabel/);
   const keyEntry = ATLAS_KEY.find((e) => e.label === "Regional variation");
   assert.ok(keyEntry, "the key has a Regional variation entry");
 });

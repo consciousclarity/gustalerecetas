@@ -194,6 +194,7 @@ interface Bounds {
 function boundsOf(
   places: AtlasPlace[],
   movements: AtlasMovement[],
+  variationPins: AtlasVariationPin[] = [],
 ): Bounds | null {
   const lats: number[] = [];
   const lngs: number[] = [];
@@ -204,6 +205,12 @@ function boundsOf(
   for (const movement of movements) {
     lats.push(movement.from.lat, movement.to.lat);
     lngs.push(movement.from.lng, movement.to.lng);
+  }
+  for (const pin of variationPins) {
+    if (Number.isFinite(pin.lat) && Number.isFinite(pin.lng)) {
+      lats.push(pin.lat);
+      lngs.push(pin.lng);
+    }
   }
   if (lats.length === 0) return null;
   return {
@@ -340,7 +347,7 @@ export default function AtlasMapIsland({
            the map never paints. */
         maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
-        const bounds = boundsOf(places, movements);
+        const bounds = boundsOf(places, movements, variationPins);
         const center: [number, number] = bounds
           ? [
               (bounds.minLng + bounds.maxLng) / 2,
@@ -955,7 +962,10 @@ export default function AtlasMapIsland({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layers, status]);
 
-  if (places.length === 0 && movements.length === 0) {
+  const hasDrawableVariations = variationPins.some(
+    (pin) => Number.isFinite(pin.lat) && Number.isFinite(pin.lng),
+  );
+  if (places.length === 0 && movements.length === 0 && !hasDrawableVariations) {
     return (
       <div className="atlas-map__frame atlas-map__frame--empty">
         <p className="atlas-map__empty">{emptyText}</p>
