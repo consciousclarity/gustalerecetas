@@ -2079,6 +2079,8 @@ export async function rollbackAdminIllustration(slug: string): Promise<{
     jobId: string | null;
   }>(`/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/rollback`, {
     method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({}),
     credentials: "include",
   });
 }
@@ -2158,6 +2160,8 @@ export async function autoAnnotateAdminIllustration(
     `/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/${encodeURIComponent(mediaId)}/auto-annotate`,
     {
       method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({}),
       credentials: "include",
     },
   );
