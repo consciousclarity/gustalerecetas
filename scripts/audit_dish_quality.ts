@@ -3,7 +3,7 @@
  * AUDIT EVERY DISH PAGE.
  *
  * Reads what a reader gets (the rendered HTML) and what the database holds
- * (the public API), and counts ten kinds of defect with the slugs that have
+ * (the public API), and counts eleven kinds of defect with the slugs that have
  * them. It only reads. Run it before and after a change to the dish page, the
  * depth tables or the import scripts.
  *
@@ -65,7 +65,7 @@ import {
   textOf,
 } from "./lib/tiny-html.ts";
 
-// ── The ten checks ────────────────────────────────────────────────────────
+// ── The eleven checks ─────────────────────────────────────────────────────
 
 const CHECKS = {
   repeats: "Repeated or empty headings, repeated dates and register cards",
@@ -78,6 +78,7 @@ const CHECKS = {
   untold: "Recorded note the page does not tell, or a question left unanswered",
   unchecked: '"Not checked against a source" on a page that cites sources',
   storage: "Claim that food keeps without a refrigerator, with no safety line",
+  deadLinks: "Link to a Gustale page that does not exist",
 } as const;
 type Check = keyof typeof CHECKS;
 
@@ -105,6 +106,7 @@ const empty = (): Finding => ({
   untold: [],
   unchecked: [],
   storage: [],
+  deadLinks: [],
 });
 
 // ── The page ──────────────────────────────────────────────────────────────
@@ -163,6 +165,19 @@ function proseBlocks(main: El): string[] {
         .trim(),
     )
     .filter(Boolean);
+}
+
+/** The site's own pages a page links to, without the query and the anchor. */
+export function internalLinks(html: string): string[] {
+  const main = all(parseHtml(html), (el) => el.tag === "main")[0];
+  if (!main) return [];
+  return [
+    ...new Set(
+      all(main, (el) => el.tag === "a")
+        .map((el) => (el.attrs.href ?? "").split(/[?#]/)[0] ?? "")
+        .filter((href) => /^\/(?!\/)/.test(href)),
+    ),
+  ];
 }
 
 export function auditPage(html: string, r: DishRecord): Finding {
@@ -582,6 +597,14 @@ async function main() {
   const records: Record<string, Finding> = {};
   const unread: string[] = [];
 
+  // Most links are on every page, so each address is asked for once.
+  const answers = new Map<string, Promise<boolean>>();
+  const exists = (href: string) => {
+    const known = answers.get(href) ?? get(`${site}${href}`).then((r) => r.ok);
+    answers.set(href, known);
+    return known;
+  };
+
   const one = async (slug: string) => {
     try {
       const raw = dataDir
@@ -610,7 +633,14 @@ async function main() {
       if (!html.includes("dp-header"))
         throw new Error(`${slug}: not a dish page`);
       records[slug] = record.findings;
-      pages[slug] = auditPage(html, record);
+      const finding = auditPage(html, record);
+      // 11. Links. Only a served site can answer, so saved HTML is skipped.
+      if (!htmlDir) {
+        for (const href of internalLinks(html)) {
+          if (!(await exists(href))) finding.deadLinks.push(href);
+        }
+      }
+      pages[slug] = finding;
     } catch (err) {
       unread.push(`${slug}: ${err instanceof Error ? err.message : err}`);
     }
