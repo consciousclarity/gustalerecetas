@@ -4155,8 +4155,23 @@ a.dp-made__ingredient:hover {
    minimum (SC 2.5.8), and 44 px rows would add back the length the
    page has just lost. */
 @media (pointer: coarse) {
+  /*
+     THE BREADCRUMB AND THE EYEBROW: 24 PX, NOT 44.
+
+     Their rows sit about 27 px apart (and a wrapped breadcrumb row 4 px
+     below the one above it). 44 px tap boxes on both rows overlapped
+     by ~17 px, so a thumb aimed at one link could open its neighbour.
+     They take the AA size (SC 2.5.8, 24 px), and the wrapped rows get
+     enough row gap that no two boxes overlap.
+  */
   .dp-header__crumb-list a,
-  .dp-header__eyebrow a,
+  .dp-header__eyebrow a {
+    padding-block: calc((1.5rem - 1.2em) / 2);
+  }
+  .dp-header__crumb-list {
+    row-gap: var(--space-2);
+  }
+
   .dish-facts__link,
   .dp-where__link,
   .dp-recipes__empty-link,
