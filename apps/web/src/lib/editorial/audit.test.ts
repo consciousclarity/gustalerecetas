@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import {
   auditPage,
   auditRecord,
+  internalLinks,
 } from "../../../../../scripts/audit_dish_quality.ts";
 import { isStorageClaim, STORAGE_SAFETY } from "./foodSafety.ts";
 
@@ -172,6 +173,17 @@ describe("audit_dish_quality", () => {
       "A version served ten months a year.",
     ])
       assert.equal(isStorageClaim(text), false, text);
+  });
+
+  it("collects the site's own links once, without query or anchor", () => {
+    assert.deepEqual(
+      internalLinks(
+        page(
+          '<a href="/places/id">a</a><a href="/places/id#map">b</a><a href="/contribute?dish=x">c</a><a href="#top">d</a><a href="https://example.org/">e</a><a href="//cdn.example.org/x">f</a>',
+        ),
+      ),
+      ["/places/id", "/contribute"],
+    );
   });
 
   it("does not take 10 edits for 0 edits", () => {

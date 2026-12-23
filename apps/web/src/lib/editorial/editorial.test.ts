@@ -414,6 +414,28 @@ describe("fact ownership", () => {
     );
   });
 
+  it("numbers the documents a place rests on", () => {
+    const c = build({
+      places: [
+        {
+          id: "assoc-0001-x",
+          name: "West Sumatra",
+          sources: [cite("A food journal"), cite("A heritage page")],
+        },
+        { id: "assoc-0002-x", name: "Indonesia", sources: [] },
+      ],
+    });
+    assert.deepEqual(c.placeNumbers, { "assoc-0001-x": [1, 2] });
+    assert.deepEqual(
+      c.chapterSources.table.map((s) => s.title),
+      ["A food journal", "A heritage page"],
+    );
+    assert.equal(
+      c.sources[0]?.notes[0]?.claim,
+      "Where it belongs: West Sumatra",
+    );
+  });
+
   it("does not count Wikipedia as a source the page cites", () => {
     const c = build({
       notes: [

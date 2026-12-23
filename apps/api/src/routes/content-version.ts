@@ -450,6 +450,18 @@ export function registerContentVersionRoutes(app: FastifyInstance): void {
           (SELECT count(*)::int FROM dish_relations) AS relations,
           (SELECT count(*)::int FROM dish_relations_public) AS relations_public,
           (SELECT count(*)::int FROM dish_place_associations) AS place_associations,
+          -- A review changes a row's state in place, and a source can be
+          -- linked to a row that already exists. Neither moves the count.
+          (SELECT md5(coalesce(string_agg(
+             a.id::text || '|' || a.relationship_type || '|' || a.entity_id::text || '|' ||
+             a.evidence_status || '|' || coalesce(a.dispute_state,'') || '|' ||
+             a.review_state || '|' || a.publication_state,
+             ',' ORDER BY a.id
+           ), '')) FROM dish_place_associations a) AS place_association_states,
+          (SELECT md5(coalesce(string_agg(
+             x.association_id::text || '|' || x.source_id::text || '|' || x.is_primary::text,
+             ',' ORDER BY x.association_id, x.source_id, x.locator
+           ), '')) FROM association_sources x) AS place_association_sources,
 
           -- THE TRANSLATIONS. A translation write is a content write:
           -- the page renders the native name and the culture items in
