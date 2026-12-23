@@ -1199,6 +1199,37 @@ a.dp-made__ingredient:hover {
   color: var(--accent);
 }
 
+/*
+   SHOWN WHEN FOCUSED, NOT BEFORE.
+
+   The skip link is for a keyboard reader, and it is still the FIRST
+   stop in the frame. Drawn all the time it was a button-shaped box
+   over the top-left of every map, the first thing a sighted reader
+   saw on the picture. So it is clipped to nothing until it has
+   focus, the standard skip-link pattern -- still in the tab order,
+   still announced, still a real link.
+*/
+.dp-map__skip:not(:focus-visible),
+.dp-jmap__skip:not(:focus-visible) {
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+/*
+   MAPLIBRE'S OWN ATTRIBUTION PANEL, HIDDEN -- as on the journey map.
+
+   The frame's credit sits bottom-right, and MapLibre drew its own
+   panel in the same corner, underneath it: the reader saw
+   "© OpenStre" cut off by "Map data © OpenStreetMap contributors".
+   One credit, not two. The frame's credit names CARTO as well, so
+   nothing the basemap's licence asks for is lost.
+*/
+.dp-map__frame .maplibregl-ctrl-attrib {
+  display: none;
+}
+
 .dp-map__region {
   display: block;
 }
@@ -1283,6 +1314,12 @@ a.dp-made__ingredient:hover {
 }
 .dp-map__credit a {
   color: var(--sub);
+}
+/* Two providers, two links (OpenStreetMap, CARTO): in a flex row the
+   " · " between them loses its spaces, so the row carries the gap. */
+.dp-map__credit,
+.dp-jmap__credit {
+  column-gap: var(--space-1);
 }
 
 /* ── Historic venues ── */
