@@ -89,10 +89,13 @@ BEGIN
      WHERE NOT EXISTS (
        SELECT 1 FROM public.dish_culture_item_translations t
         WHERE t.culture_item_id = i.id AND t.locale = 'en')
-    RETURNING culture_item_id
+    RETURNING id, label, scope_note, place_label, period_label
   ), log AS (
+    -- The text goes in the log, so a rollback can tell it from a later edit.
     INSERT INTO public.gus_0080_changes (table_name, row_id, column_name, new_value)
-    SELECT 'dish_culture_item_translations', culture_item_id, '*', 'en' FROM ins
+    SELECT 'dish_culture_item_translations', id, '+',
+           jsonb_build_array(label, scope_note, place_label, period_label)::text
+      FROM ins
     RETURNING 1
   )
   SELECT count(*) INTO v_culture FROM log;
@@ -117,10 +120,12 @@ BEGIN
      WHERE NOT EXISTS (
        SELECT 1 FROM public.dish_venue_translations t
         WHERE t.venue_id = v.id AND t.locale = 'en')
-    RETURNING venue_id
+    RETURNING id, name, name_gloss, place_label, years_label
   ), log AS (
     INSERT INTO public.gus_0080_changes (table_name, row_id, column_name, new_value)
-    SELECT 'dish_venue_translations', venue_id, '*', 'en' FROM ins
+    SELECT 'dish_venue_translations', id, '+',
+           jsonb_build_array(name, name_gloss, place_label, years_label)::text
+      FROM ins
     RETURNING 1
   )
   SELECT count(*) INTO v_venues FROM log;
@@ -180,7 +185,7 @@ BEGIN
       ('scope_note', p.scope_note, NULL)) AS c(col, old, new)
    WHERE p.dish_id = v_laksa;
   UPDATE public.dish_sensory_profiles p
-     SET source_id = NULL, evidence_status = 'unverified', scope_note = NULL, updated_at = now()
+     SET source_id = NULL, evidence_status = 'unverified', scope_note = NULL
     FROM public.sources s
    WHERE p.dish_id = v_laksa AND s.id = p.source_id AND s.title ILIKE '%LAKSA PENANG%';
 
@@ -247,10 +252,12 @@ BEGIN
     SELECT b.dish_id, t.id, 'family_rule', 'active'
       FROM bare b JOIN public.dish_techniques t ON t.slug = 'simmering'
     ON CONFLICT (dish_id, value_id) DO NOTHING
-    RETURNING id
+    RETURNING id, value_id, provenance, status
   )
   INSERT INTO public.gus_0080_changes (table_name, row_id, column_name, new_value)
-  SELECT 'dish_dish_techniques', id, '+', 'simmering' FROM ins;
+  SELECT 'dish_dish_techniques', id, '+',
+         jsonb_build_array(value_id, provenance, status)::text
+    FROM ins;
 
   -- ── Proofs ────────────────────────────────────────────────────────────
   SELECT count(*) INTO v_n FROM public.dish_dish_techniques dt
