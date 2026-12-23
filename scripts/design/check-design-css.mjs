@@ -112,7 +112,7 @@ function entityFiles() {
 function threadFiles() {
   return [
     join(web, "styles", "thread.css"),
-    join(web, "pages", "history", "[slug].astro"),
+    join(web, "pages", "routes", "[slug].astro"),
     join(web, "components", "ThreadGlance.astro"),
     join(web, "components", "ThreadLocator.astro"),
     join(web, "lib", "threadStoryModel.ts"),
