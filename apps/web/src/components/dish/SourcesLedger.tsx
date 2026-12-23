@@ -86,7 +86,7 @@ export default function SourcesLedger({
                   <p className="dp-ledger__supports">
                     Supports:{" "}
                     {s.notes.map((n, i) => (
-                      <span key={n.anchor}>
+                      <span key={`${n.anchor} ${n.claim}`}>
                         {i > 0 ? "; " : null}
                         <a className="dp-ledger__link" href={`#${n.anchor}`}>
                           {n.claim.length > 80
@@ -102,7 +102,7 @@ export default function SourcesLedger({
                     <p className="dp-ledger__limits-title">{T.ledgerLimits}</p>
                     <ul>
                       {limits.map((n) => (
-                        <li key={n.anchor}>{n.limit}</li>
+                        <li key={`${n.anchor} ${n.claim}`}>{n.limit}</li>
                       ))}
                     </ul>
                   </div>

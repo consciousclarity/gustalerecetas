@@ -35,10 +35,11 @@ export interface MatrixRow {
   additions: string[];
   base: string | null;
   carries: string | null;
-  method: string | null;
   palate: string | null;
   href: string | null;
   evidence: DepthEvidence | null;
+  /** Recorded details with no column, behind a disclosure. Nothing is lost. */
+  more: { label: string; text: string }[];
   /** The sources scoped to THIS form. */
   citations: MatrixCitation[];
 }
@@ -160,7 +161,7 @@ const rowText = (r: MatrixRow) =>
     r.differs,
     r.base,
     r.carries,
-    r.method,
+    ...r.more.map((m) => m.text),
     r.palate,
     ...r.additions,
   ]
@@ -191,11 +192,30 @@ const WEAK = new Set(
  * its line with three words the row does not have.
  */
 function fold(row: MatrixRow, text: string | null, extra = "") {
-  if (!text?.trim() || row.additions.length >= 2) return;
+  if (!text?.trim()) return;
   const known = keywords(`${rowText(row)} ${extra}`);
   const added = [...keywords(text, WEAK)].filter((w) => !known.has(w));
   if (added.length < 3 || coverage(text, rowText(row)) >= 0.6) return;
-  row.additions.push(text.trim());
+  if (row.additions.length < 2) row.additions.push(text.trim());
+  else row.more.push({ label: "Also recorded", text: text.trim() });
+}
+
+/** The axes the table has no column for. */
+const DETAILS: ReadonlyArray<[string, string]> = [
+  ["cooking_method", "Method"],
+  ["structure_assembly", "Put together"],
+  ["fat_sweetener_acid", "Fat, acid and sweetness"],
+];
+
+function detailsOf(v: VariantInput): { label: string; text: string }[] {
+  const out: { label: string; text: string }[] = [];
+  for (const [axis, label] of DETAILS) {
+    const text = v.axes[axis]?.trim();
+    if (text) out.push({ label, text });
+  }
+  const how = v.howAchieved?.trim();
+  if (how) out.push({ label: "How it is made", text: how });
+  return out;
 }
 
 export function buildVariantMatrix(input: MatrixInput): MatrixResult {
@@ -215,10 +235,10 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
       additions: [],
       base: v.axes.base_thickener ?? null,
       carries: v.axes.protein_grain_nut ?? null,
-      method: v.axes.cooking_method ?? v.howAchieved ?? null,
       palate: v.whatIsPerceived,
       href: v.targetDishSlug ? `/dishes/${v.targetDishSlug}/` : null,
       evidence: asEvidence(v.evidence),
+      more: detailsOf(v),
       citations: v.citation
         ? [
             {
@@ -281,7 +301,9 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
       fold(target, note.whatChanges, how.get(target.key));
       if (
         note.citation &&
-        target.additions.includes(note.whatChanges?.trim() ?? "")
+        [...target.additions, ...target.more.map((m) => m.text)].includes(
+          note.whatChanges?.trim() ?? "",
+        )
       ) {
         target.citations.push({
           citation: note.citation,
@@ -319,10 +341,12 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
         additions: [],
         base: null,
         carries: null,
-        method: note.howAchieved,
         palate: note.whatIsPerceived,
         href: null,
         evidence: note.evidence ?? null,
+        more: note.howAchieved?.trim()
+          ? [{ label: "How it is made", text: note.howAchieved.trim() }]
+          : [],
         citations: note.citation
           ? [
               {

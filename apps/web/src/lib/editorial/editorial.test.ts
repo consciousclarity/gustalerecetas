@@ -278,7 +278,7 @@ describe("fact ownership", () => {
   it("the long description leaves the timeline's events to the timeline", () => {
     const c = build({
       about:
-        "Rice is tossed in hot oil. By 1960 the dish had reached American kitchens. In 2018 the state named it a national dish.",
+        "Rice is tossed in hot oil. By 1960 an American cookbook printed the dish. In 2018 the state named it a national dish.",
       beats: [
         beat({
           title: "An American cookbook",
@@ -290,6 +290,65 @@ describe("fact ownership", () => {
     assert.deepEqual(c.essence.about, [
       "Rice is tossed in hot oil. In 2018 the state named it a national dish.",
     ]);
+  });
+
+  it("keeps another event of the same year in the description", () => {
+    const c = build({
+      about: "In 1960 the harbour market moved across the river.",
+      beats: [
+        beat({
+          title: "An American cookbook prints a recipe",
+          yearApprox: 1960,
+        }),
+      ],
+    });
+    assert.equal(c.essence.about.length, 1);
+  });
+
+  it("keeps every recorded detail of a form", () => {
+    const c = build({
+      variants: [
+        form("v1", "Gianyar style", "Gianyar", {
+          howAchieved: "Buried under rice husks.",
+          axes: {
+            fat_sweetener_acid: "coconut oil, shrimp paste",
+            structure_assembly: "whole bird in banana leaf",
+          },
+        }),
+        form("v2", "Gilimanuk style", "Gilimanuk"),
+      ],
+    });
+    assert.deepEqual(
+      c.craft.rows[0]?.more.map((m) => m.text),
+      [
+        "whole bird in banana leaf",
+        "coconut oil, shrimp paste",
+        "Buried under rice husks.",
+      ],
+    );
+  });
+
+  it("keeps a venue's explanation and its other dates", () => {
+    const c = build({
+      beats: [
+        beat({ title: "A stall opens", yearApprox: 1956, dateLabel: "1956" }),
+      ],
+      venues: [
+        {
+          id: "venue-0001",
+          name: "The museum",
+          nameGloss: "No recent source confirms that it is open.",
+          placeLabel: "Jiulongpo",
+          role: "long_standing",
+          yearsLabel: "1956, moved in 1988",
+          evidence: "likely",
+          citation: cite("S"),
+        },
+      ],
+    });
+    const [museum] = c.table.venues;
+    assert.equal(museum?.note, "No recent source confirms that it is open.");
+    assert.equal(museum?.years, "1956, moved in 1988");
   });
 
   it("does not end a sentence at an abbreviation", () => {
@@ -319,6 +378,25 @@ describe("citations", () => {
     });
     assert.equal(a, b);
     assert.equal(ledger.entries().length, 1);
+  });
+
+  it("two articles behind one path are two documents", () => {
+    const ledger = new SourceLedger();
+    const url = "https://www.korea.net/NewsFocus/Culture/view?articleId=";
+    const one = ledger.cite({ title: "One", url: `${url}130922` });
+    assert.notEqual(one, ledger.cite({ title: "Two", url: `${url}156901` }));
+    assert.equal(
+      one,
+      ledger.cite({ title: "One", url: `${url}130922&utm_source=x` }),
+      "a tracking parameter is not another document",
+    );
+  });
+
+  it("lists every claim a source supports, also under one anchor", () => {
+    const ledger = new SourceLedger();
+    for (const claim of ["Lime first", "Lime last"])
+      ledger.cite({ title: "S" }, { note: { anchor: "at-the-table", claim } });
+    assert.equal(ledger.entries()[0]?.notes.length, 2);
   });
 
   it("only exceptions carry a badge", () => {
@@ -405,6 +483,30 @@ describe("the country's status", () => {
       ],
     });
     assert.equal(s.documented, false);
+  });
+
+  it("is not documented by a register note without a qualifying source", () => {
+    const withEvidence = (evidence: string | undefined) =>
+      support({
+        depth: {
+          culture: [],
+          practice: {
+            notes: [
+              note({
+                kind: "present_day",
+                label: "Listed",
+                country: "Thailand",
+                contextKind: "documented_reception",
+                difference: "Inscribed on the UNESCO Representative List.",
+                evidence,
+              }),
+            ],
+          },
+        },
+      }).documented;
+    assert.equal(withEvidence("documented"), true);
+    assert.equal(withEvidence("unverified"), false);
+    assert.equal(withEvidence(undefined), false);
   });
 
   it("is not documented by an unverified record", () => {

@@ -164,6 +164,8 @@ export interface EditorialVenue {
   name: string;
   /** The name in its own script, when the display name is a romanisation. */
   nativeName: string | null;
+  /** What the record says about the place, beside its name. */
+  note: string | null;
   place: string | null;
   years: string | null;
   role: string;
@@ -640,16 +642,13 @@ export function buildDishChapters<B extends ChapterBeat>(
 
   // ── "About this dish" ───────────────────────────────────────────────────
   // The description often ends with the dish's history. The timeline owns
-  // that, with its sources, so a sentence whose year is on it is left there.
-  const toldYears = new Set([
-    ...spine.flatMap((b) => [b.yearApprox, ...yearsIn(b.dateLabel)]),
-    ...[...registers.values()].map((r) => r.entry.year),
-  ]);
+  // that, with its sources, so a sentence that tells one of its events is left
+  // there. A shared year is not enough: two things can happen in 1960.
   const about = (displayCopy(input.about, locale) ?? "")
     .split(/\n{2,}/)
     .map((para) =>
       sentences(para)
-        .filter((s) => !yearsIn(s).some((y) => toldYears.has(y)))
+        .filter((s) => yearsIn(s).length === 0 || !told(s, null))
         .join(" ")
         .trim(),
     )
@@ -787,10 +786,22 @@ export function buildDishChapters<B extends ChapterBeat>(
     const nameShown = displayCopy(v.name, locale);
     const gloss = displayCopy(v.nameGloss, locale);
     const name = nameShown ?? gloss ?? v.name;
-    // The timeline owns "opened in 1963". The venue keeps where it is.
-    const yearTold = yearsIn(v.yearsLabel).some((y) =>
-      spine.some((b) => b.yearApprox === y || yearsIn(b.dateLabel).includes(y)),
-    );
+    // The timeline owns "opened in 1963". The label goes only when every date
+    // in it belongs to that one event.
+    const dates = yearsIn(v.yearsLabel);
+    const yearTold =
+      dates.length > 0 &&
+      spine.some((b) => {
+        const known = [b.yearApprox, ...yearsIn(b.dateLabel)];
+        return (
+          dates.every((y) => known.includes(y)) &&
+          sameFact(
+            { text: `${name}. ${v.placeLabel ?? ""}. ${v.yearsLabel}` },
+            { text: beatText(b) },
+            dishWords,
+          )
+        );
+      });
     const original =
       (v.original?.text ? originalExcerpt(v.original.text, locale) : null) ??
       originalExcerpt(
@@ -801,6 +812,7 @@ export function buildDishChapters<B extends ChapterBeat>(
       id: v.id,
       name,
       nativeName: nameShown ? null : gloss ? v.name : null,
+      note: nameShown && gloss && gloss !== nameShown ? gloss : null,
       place: displayCopy(v.placeLabel, locale),
       years: yearTold ? null : displayCopy(v.yearsLabel, locale),
       role: v.role,

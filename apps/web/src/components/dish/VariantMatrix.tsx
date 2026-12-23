@@ -75,6 +75,21 @@ export default function VariantMatrix({
                     {text}
                   </span>
                 ))}
+                {row.more.length > 0 ? (
+                  <details className="dp-more">
+                    <summary className="dp-more__summary">
+                      More on this form
+                    </summary>
+                    <dl className="dp-more__list">
+                      {row.more.map((m) => (
+                        <div key={`${m.label} ${m.text}`}>
+                          <dt>{m.label}</dt>
+                          <dd>{m.text}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </details>
+                ) : null}
               </td>
               {columns.map((c) => (
                 <td
