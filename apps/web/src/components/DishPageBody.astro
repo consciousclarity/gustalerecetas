@@ -123,6 +123,7 @@ const {
   depth,
   hubRecipesForThisDish,
   ingredientPageSlugs,
+  sourcePageIndex,
   madeOfIngredients,
   depthNames,
   depthStories,
@@ -494,6 +495,7 @@ const updatedOn = data?.dish.updatedAt
           {chapters.sources.length > 0 ? (
             <SourcesLedger
               sources={chapters.sources}
+              sourcePages={sourcePageIndex}
               hasAiDiagram={Boolean(
                 depthAnatomy && depth?.anatomy.media?.aiIllustration,
               )}

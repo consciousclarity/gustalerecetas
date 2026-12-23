@@ -223,7 +223,7 @@ export interface ReaderCitation {
  * The label is the publisher, the title, or -- when the source has
  * neither -- the source's own type. Never the URL.
  */
-function readerCitation(src: {
+export function readerCitation(src: {
   title: string | null;
   publisher: string | null;
   year: number | null;
