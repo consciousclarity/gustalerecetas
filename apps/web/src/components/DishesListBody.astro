@@ -185,17 +185,20 @@ const count = sorted.length;
 // in it, because the search matches them.
 
 const liveData = {
-  // THE DISHES ON THIS PAGE -- not the whole catalogue.
+  // THE WHOLE CATALOGUE -- and every one of its cards is in the
+  // document (see THE GRID), the cards of other pages hidden.
   //
-  // The island filters the cards that are IN THE DOCUMENT, so its
-  // data must be the cards that are in the document. If the island
-  // held the whole catalogue, a filter would count dishes the reader
-  // cannot see: picking "Bread" would say "1 dish" while showing
-  // nothing, because the one bread is on page 3.
+  // It used to be this page's 24 dishes only. The site is static, so
+  // the server never answers `?q=` either: searching "rendang" on
+  // page 1 said "No dishes match that." while Rendang sat on page 4.
+  // A search has to search the atlas, not the page in front of the
+  // reader. The island still fetches nothing: it shows and hides
+  // cards the server rendered.
   //
-  // So the island's data is this page's slice, and the count it shows
-  // is the count of what is on screen.
-  dishes: shown.map((d) => ({
+  // Scale note: 105 dishes is ~40 KB of props and 105 small cards.
+  // Somewhere past a couple of thousand, move this to a static JSON
+  // index fetched on the first keystroke.
+  dishes: sorted.map((d) => ({
     slug: d.slug,
     canonicalName: d.canonicalName,
     shortDescription: d.shortDescription ?? null,
@@ -214,6 +217,9 @@ const liveData = {
   courses: [] as Array<{ value: string; label: string }>,
   places: [] as Array<{ value: string; label: string }>,
   pageSize: DISHES_PAGE_SIZE,
+  // The slugs of THIS page, in order: what the grid shows when no
+  // filter is on, so the page and its pagination stay as they are.
+  pageSlugs: shown.map((d) => d.slug),
 };
 
 // The island's vocabulary -- the same three lists the filter bar
@@ -670,13 +676,20 @@ const selectedCourseIsEmpty = Boolean(query.course) && count === 0;
     width, and `row` cards below 900 px -- one per line, which is what
     a phone wants.
   */}
+  {/*
+    EVERY DISH IS IN THE GRID; this page's are the visible ones. The
+    rest are `hidden`, so they cost no image request (their images are
+    lazy) and no layout, and a search can reveal them without a
+    request. A crawler still follows the numbered pages.
+  */}
   {shown.length > 0 ? (
     <ul class="dishes-grid" data-dishes-grid>
-      {shown.map((dish) => {
+      {sorted.map((dish, index) => {
         const native = nativeBySlug.get(dish.slug);
         const place = cardPlace(dish);
+        const onThisPage = index >= start && index < start + DISHES_PAGE_SIZE;
         return (
-          <li class="dishes-grid__item" data-dish-slug={dish.slug}>
+          <li class="dishes-grid__item" data-dish-slug={dish.slug} hidden={!onThisPage}>
             <DishCard
               href={`/dishes/${dish.slug}`}
               name={dish.canonicalName}
@@ -757,7 +770,7 @@ const selectedCourseIsEmpty = Boolean(query.course) && count === 0;
       as one control: "Page 2 of 5", and the way on.
     */}
     {pages > 1 && (
-    <nav class="dishes-pagination" aria-label="Dish pages">
+    <nav class="dishes-pagination" aria-label="Dish pages" data-dishes-pagination>
       {page > 1 && (
         <a class="dishes-pagination__link" href={pageHref(page - 1)} rel="prev">
           ← Previous

@@ -358,20 +358,40 @@ describe("the dishes model — the contracts", () => {
     assert.match(BODY, /data-dish-slug=\{dish\.slug\}/);
   });
 
-  it("the island's data is the PAGE's dishes, not the whole catalogue", () => {
-    // If the island held the whole catalogue, a filter would count
-    // dishes the reader cannot see: picking "Bread" would say "1
-    // dish" while showing nothing, because the one bread is on page
-    // 3.
-    assert.match(BODY, /dishes: shown\.map\(/);
+  it("a search searches the whole atlas, not the page in front of the reader", () => {
+    // The page is static, so the server never answers `?q=`. When the
+    // island held only this page's 24 dishes, "rendang" on page 1
+    // said "No dishes match that." while Rendang sat on page 4.
+    // Now every card is in the document, the other pages' hidden, and
+    // the island's data is the whole catalogue.
+    assert.match(BODY, /dishes: sorted\.map\(/);
+    assert.match(BODY, /pageSlugs: shown\.map\(/);
+    assert.match(BODY, /sorted\.map\(\(dish, index\)/);
+    assert.match(BODY, /hidden=\{!onThisPage\}/);
+    const island = read("components/DishesLiveFilter.tsx");
+    // No filter: this page. A filter: every match, pagination hidden.
+    assert.match(island, /data\.pageSlugs/);
+    assert.match(island, /pagination\.hidden = filtered/);
+  });
+
+  it("the address is the state, and Enter keeps the results", () => {
+    const island = read("components/DishesLiveFilter.tsx");
+    assert.match(island, /new URLSearchParams\(location\.search\)/);
+    assert.match(island, /params\.get\("q"\)/);
+    assert.match(island, /addEventListener\("submit", onSubmit\)/);
+    assert.match(island, /e\.preventDefault\(\)/);
+  });
+
+  it("a hidden card stays hidden at desktop width", () => {
+    // `display: contents` on the item outranked the hidden attribute.
+    assert.match(CSS, /\.dishes-grid__item\[hidden\]\s*\{\s*display: none;/);
   });
 
   it("the count says WHAT it is a count of", () => {
-    // With no filter the count is the catalogue's. With a filter it
-    // is the number on this page -- and it says so, because the
-    // island can only see this page's cards.
+    // With no filter the count is the catalogue's; with a filter it
+    // is the number of matches in the whole atlas, all on screen.
     const island = read("components/DishesLiveFilter.tsx");
-    assert.match(island, /on this page/);
+    assert.doesNotMatch(island, /on this page`/);
     assert.match(BODY, /data-dishes-total=/);
   });
 
