@@ -60,20 +60,20 @@ export type VisionTransport = (
 ) => Promise<{ rawText: string }>;
 
 const rawMarkerSchema = z.object({
-  number: z.coerce.number().int().min(1).max(20).optional(),
-  xPct: z.coerce.number().min(0).max(100),
-  yPct: z.coerce.number().min(0).max(100),
+  number: z.unknown().optional(),
+  xPct: z.coerce.number(),
+  yPct: z.coerce.number(),
   label: z.string().trim().min(1).max(200),
   labelZh: z.string().trim().max(200).nullable().optional(),
-  whatItDoes: z.string().trim().min(1).max(600),
+  whatItDoes: z.string().trim().max(600).nullable().optional(),
   componentRef: z.string().trim().max(200).nullable().optional(),
 });
 
 const rawResponseSchema = z.union([
   z.object({
-    markers: z.array(rawMarkerSchema).min(1).max(12),
+    markers: z.array(rawMarkerSchema).min(1).max(30),
   }),
-  z.array(rawMarkerSchema).min(1).max(12),
+  z.array(rawMarkerSchema).min(1).max(30),
 ]);
 
 /** Gemini Structured Outputs schema enforcing the exact JSON shape. */
@@ -221,24 +221,37 @@ export function parseVisionAnnotations(rawText: string): AnnotationInput[] {
 
   const validated = rawResponseSchema.safeParse(parsedJson);
   if (!validated.success) {
+    const issue = validated.error.issues[0];
+    const detail = issue
+      ? ` (${issue.path.join(".") || "root"}: ${issue.message})`
+      : "";
     throw httpError(
       502,
       "vision_malformed_response",
-      "The vision model response did not match the expected markers schema.",
+      `The vision model response did not match the expected markers schema${detail}.`,
     );
   }
 
-  const markers = Array.isArray(validated.data)
-    ? validated.data
-    : validated.data.markers;
+  const rawMarkers = (
+    Array.isArray(validated.data) ? validated.data : validated.data.markers
+  ).slice(0, 12);
 
-  return markers.map((m, idx) => ({
+  // Gemini Vision models occasionally emit 0–1000 normalized coordinates even
+  // when asked for 0–100 percentages. Detect and rescale cleanly.
+  const usesPerMille =
+    rawMarkers.some((m) => m.xPct > 100 || m.yPct > 100) &&
+    rawMarkers.every(
+      (m) => m.xPct >= 0 && m.xPct <= 1000 && m.yPct >= 0 && m.yPct <= 1000,
+    );
+  const scale = usesPerMille ? 0.1 : 1;
+
+  return rawMarkers.map((m, idx) => ({
     number: idx + 1,
-    xPct: clampCoord(m.xPct),
-    yPct: clampCoord(m.yPct),
+    xPct: clampCoord(m.xPct * scale),
+    yPct: clampCoord(m.yPct * scale),
     label: m.label,
     labelZh: m.labelZh && m.labelZh.length > 0 ? m.labelZh : null,
-    whatItDoes: m.whatItDoes,
+    whatItDoes: m.whatItDoes && m.whatItDoes.length > 0 ? m.whatItDoes : null,
     componentRef: slugifyComponentRef(m.componentRef || m.label),
     citationId: null,
   }));
