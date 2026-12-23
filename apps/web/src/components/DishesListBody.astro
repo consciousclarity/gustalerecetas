@@ -818,7 +818,7 @@ const selectedCourseIsEmpty = Boolean(query.course) && count === 0;
   )}
 
   {pages > 1 && (
-    <p class="dishes-pagination__status">
+    <p class="dishes-pagination__status" data-dishes-pagination>
       Page {page} of {pages}.{" "}
       {page < pages
         ? "There are more dishes after this one."

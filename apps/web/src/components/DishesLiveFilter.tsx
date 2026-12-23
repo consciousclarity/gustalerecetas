@@ -131,10 +131,13 @@ export default function DishesLiveFilter({ data, initial }: Props) {
     const wanted = new Set(
       filtered || !data.pageSlugs ? sorted.map((d) => d.slug) : data.pageSlugs,
     );
-    const pagination = document.querySelector<HTMLElement>(
+    // The page links AND the "Page 2 of 5" line: both describe the
+    // unfiltered list, so both hide while a filter shows the atlas.
+    for (const el of document.querySelectorAll<HTMLElement>(
       "[data-dishes-pagination]",
-    );
-    if (pagination) pagination.hidden = filtered;
+    )) {
+      el.hidden = filtered;
+    }
 
     for (const item of items) {
       const slug = item.getAttribute("data-dish-slug");

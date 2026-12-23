@@ -371,7 +371,15 @@ describe("the dishes model — the contracts", () => {
     const island = read("components/DishesLiveFilter.tsx");
     // No filter: this page. A filter: every match, pagination hidden.
     assert.match(island, /data\.pageSlugs/);
-    assert.match(island, /pagination\.hidden = filtered/);
+    assert.match(
+      island,
+      /querySelectorAll<HTMLElement>\(\s*"\[data-dishes-pagination\]"/,
+    );
+    assert.match(island, /el\.hidden = filtered/);
+    assert.match(
+      BODY,
+      /class="dishes-pagination__status" data-dishes-pagination/,
+    );
   });
 
   it("the address is the state, and Enter keeps the results", () => {
@@ -384,7 +392,12 @@ describe("the dishes model — the contracts", () => {
 
   it("a hidden card stays hidden at desktop width", () => {
     // `display: contents` on the item outranked the hidden attribute.
-    assert.match(CSS, /\.dishes-grid__item\[hidden\]\s*\{\s*display: none;/);
+    assert.match(CSS, /\.dishes-grid__item\[hidden\],/);
+    assert.match(CSS, /\.dishes-pagination\[hidden\],/);
+    assert.match(
+      CSS,
+      /\.dishes-pagination__status\[hidden\]\s*\{\s*display: none;/,
+    );
   });
 
   it("the count says WHAT it is a count of", () => {

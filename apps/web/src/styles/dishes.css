@@ -498,7 +498,9 @@
    filter's hidden cards were all still drawn: a search said "No dishes
    match that." over a full grid. The attribute wins again here.
 */
-.dishes-grid__item[hidden] {
+.dishes-grid__item[hidden],
+.dishes-pagination[hidden],
+.dishes-pagination__status[hidden] {
   display: none;
 }
 
