@@ -816,10 +816,8 @@ check(
 );
 check(
   "the family page carries its threads",
-  (
-    dumplingFamilyHtml?.match(/class="ent-chips__link" href="\/routes\//g) ??
-    []
-  ).length > 0,
+  (dumplingFamilyHtml?.match(/class="ent-chips__link" href="\/routes\//g) ?? [])
+    .length > 0,
   "the family page carries no thread chips",
 );
 // The FIXED SENTENCE and Sabi's line, word for word. They are the
