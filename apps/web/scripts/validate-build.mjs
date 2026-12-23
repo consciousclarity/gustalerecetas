@@ -564,17 +564,17 @@ check(
 // ─── 7. /history keeps cards + confidence + detail links ───────────────────
 const lineageCards = countOccurrences(lineagesHtml, "lin-card");
 checkFullBuild(
-  "/history renders thread cards",
+  "/routes renders route cards",
   lineageCards >= MIN_DISTINCT_FILTERS,
   `only ${lineageCards} thread cards`,
 );
 checkFullBuild(
-  "/history links to /history/:slug",
-  /href="\/history\/[^"]+"/.test(lineagesHtml ?? ""),
+  "/routes links to /routes/:slug",
+  /href="\/routes\/[^"]+"/.test(lineagesHtml ?? ""),
   "missing thread detail links",
 );
 checkFullBuild(
-  "/history keeps confidence labels",
+  "/routes keeps confidence labels",
   /Documented|Likely related|Possible influence|Uncertain|Parallel evolution/.test(
     lineagesHtml ?? "",
   ),
@@ -608,40 +608,40 @@ check(
 //
 // A thread page is read from the build's own capture, so the checks
 // look at the first thread the index links to.
-const threadDetailPath = `${DIST}history/curry-spiced-stew/index.html`;
+const threadDetailPath = `${DIST}routes/curry-spiced-stew/index.html`;
 const threadDetailHtml = await read(threadDetailPath);
 checkFullBuild(
-  "/history/:slug page exists",
+  "/routes/:slug page exists",
   await exists(threadDetailPath),
   threadDetailPath,
 );
 checkFullBuild(
-  "/history/:slug H1 presents the thread",
+  "/routes/:slug H1 presents the route",
   /<h1[^>]*>[\s\S]*?<\/h1>/i.test(threadDetailHtml ?? ""),
   "the thread page has no H1",
 );
 checkFullBuild(
-  "/history/:slug carries the numbered steps in the HTML",
+  "/routes/:slug carries the numbered steps in the HTML",
   (threadDetailHtml ?? "").includes("data-thread-step="),
   "no steps in the thread page HTML",
 );
 checkFullBuild(
-  "/history/:slug carries the skip link",
+  "/routes/:slug carries the skip link",
   (threadDetailHtml ?? "").includes("Skip the story, show the list"),
   "the thread page has no skip link",
 );
 checkFullBuild(
-  "/history/:slug carries the key",
+  "/routes/:slug carries the key",
   (threadDetailHtml ?? "").includes("thread-key__heading"),
   "the thread page has no key",
 );
 checkFullBuild(
-  "/history/:slug carries the small multiples",
+  "/routes/:slug carries the small multiples",
   (threadDetailHtml ?? "").includes("thread-glance__item"),
   "the thread page carries no small multiples",
 );
 checkFullBuild(
-  "/history/:slug says what is NOT recorded between the places",
+  "/routes/:slug says what is NOT recorded between the places",
   (threadDetailHtml ?? "").includes("thread-step__gap"),
   "the thread page says nothing about the gaps",
 );
@@ -681,9 +681,9 @@ check(
 // one thread page, and does at least one thread page carry a source
 // link? If NO thread page anywhere carries one, that is a real defect
 // and the check fails -- which is the whole point of the check.
-const threadPages = await readDir(`${DIST}history/`);
+const threadPages = await readDir(`${DIST}routes/`);
 const threadHtmls = await Promise.all(
-  threadPages.map((name) => read(`${DIST}history/${name}/index.html`)),
+  threadPages.map((name) => read(`${DIST}routes/${name}/index.html`)),
 );
 const threadHtmlsWithContent = threadHtmls.filter((html) => html !== null);
 const threadsWithASourceLink = threadHtmlsWithContent.filter((html) =>
@@ -693,7 +693,7 @@ const threadsWithASourceLink = threadHtmlsWithContent.filter((html) =>
 check(
   "a thread detail page exists",
   threadHtmlsWithContent.length > 0,
-  `no thread pages were generated under ${DIST}history/`,
+  `no route pages were generated under ${DIST}routes/`,
 );
 
 // THE "THREADS" ITEM IS CURRENT ON A THREAD PAGE.
@@ -711,13 +711,13 @@ check(
 {
   const threadsWithCurrent = threadHtmlsWithContent.filter(
     (html) =>
-      /href="\/history"[^>]*aria-current="page"/.test(html ?? "") ||
-      /aria-current="page"[^>]*href="\/history"/.test(html ?? ""),
+      /href="\/routes"[^>]*aria-current="page"/.test(html ?? "") ||
+      /aria-current="page"[^>]*href="\/routes"/.test(html ?? ""),
   );
   checkFullBuild(
-    "static aria-current on Threads for /history/:slug",
+    "static aria-current on Routes for /routes/:slug",
     threadsWithCurrent.length === threadHtmlsWithContent.length,
-    `${threadHtmlsWithContent.length - threadsWithCurrent.length} of ${threadHtmlsWithContent.length} thread pages have no aria-current on the Threads link`,
+    `${threadHtmlsWithContent.length - threadsWithCurrent.length} of ${threadHtmlsWithContent.length} thread pages have no aria-current on the Routes link`,
   );
 }
 check(
@@ -817,7 +817,7 @@ check(
 check(
   "the family page carries its threads",
   (
-    dumplingFamilyHtml?.match(/class="ent-chips__link" href="\/history\//g) ??
+    dumplingFamilyHtml?.match(/class="ent-chips__link" href="\/routes\//g) ??
     []
   ).length > 0,
   "the family page carries no thread chips",
@@ -839,7 +839,7 @@ check(
   // and a check that fails on the good build teaches the next person
   // to ignore it. The ESCAPED form is what the document holds.
   (dumplingFamilyHtml ?? "").includes(
-    "Looking for history? Families don&#39;t carry any. Follow a thread instead.",
+    "Looking for history? Families don&#39;t carry any. Follow a route instead.",
   ),
   "the family page does not carry Sabi's line",
 );
@@ -856,7 +856,7 @@ check(
 const chinaPlaceHtml = await read(`${DIST}places/china/index.html`);
 check(
   "the place page carries its threads",
-  (chinaPlaceHtml?.match(/href="\/history\//g) ?? []).length > 0,
+  (chinaPlaceHtml?.match(/href="\/routes\//g) ?? []).length > 0,
   "the place page carries no thread chips",
 );
 check(
