@@ -422,9 +422,22 @@ export const DISH_CHAPTERS = {
   sources: { title: "Sources & provenance", kicker: "Evidence" },
 } as const;
 
+/**
+ * The notice on an entry with no verified statement.
+ *
+ * `cited` is for a page that does cite independent sources further down.
+ * Saying "not checked against a source" above thirteen of them was false.
+ */
+export const DISH_UNEVIDENCED_NOTICE = {
+  unchecked:
+    "This entry started from Wikipedia and has not been checked against a source yet. Treat the details as a starting point, not as settled fact.",
+  cited:
+    "Details with a number on this page rest on the source with that number. The rest has not been checked yet, so treat it as a starting point.",
+} as const;
+
 export const DISH_CHAPTER_STRINGS = {
   anatomy: "Anatomy",
-  components: "On the side",
+  components: "Parts and related forms",
   ingredients: "What's in it",
   technique: "The technique",
   moreTechnique: (n: number) =>
@@ -439,6 +452,7 @@ export const DISH_CHAPTER_STRINGS = {
   moreStanding: (n: number) =>
     `${n} more present-day ${n === 1 ? "record" : "records"}`,
   eaten: "How it is served and eaten",
+  questions: "Questions and answers",
   places: "Where it belongs",
   recipes: "Recipes",
   connections: "Related dishes",

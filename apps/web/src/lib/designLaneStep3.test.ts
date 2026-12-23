@@ -282,8 +282,8 @@ test("the nearby block has a city field, a search and 'Use my location'", () => 
   assert.match(nearby, /Use my location/);
 });
 
-test("the nearby block carries the 'Before you order' questions", () => {
+test("the nearby block asks no question it cannot answer", () => {
+  // The recorded questions are in chapter 4, each with its sourced answer.
   const nearby = read("components", "DishNearby.tsx");
-  assert.match(nearby, /Before you order/);
-  assert.match(nearby, /tableQuestions/);
+  assert.doesNotMatch(nearby, /Before you order|tableQuestions/);
 });

@@ -1231,13 +1231,11 @@ a.dp-made__ingredient:hover {
 .dp-band .nearby__label,
 .dp-band .nearby__status,
 .dp-band .nearby__attribution,
-.dp-band .nearby__questions-lede,
 .dp-band .nearby__meta,
 .dp-band .nearby__match {
   color: var(--sabi-on-ink);
 }
-.dp-band .nearby__header h2,
-.dp-band .nearby__questions-heading {
+.dp-band .nearby__header h2 {
   color: var(--bg);
 }
 .dp-band .nearby__input {

@@ -3,7 +3,7 @@
  * AUDIT EVERY DISH PAGE.
  *
  * Reads what a reader gets (the rendered HTML) and what the database holds
- * (the public API), and counts seven kinds of defect with the slugs that have
+ * (the public API), and counts nine kinds of defect with the slugs that have
  * them. It only reads. Run it before and after a change to the dish page, the
  * depth tables or the import scripts.
  *
@@ -31,6 +31,7 @@ import { join } from "node:path";
 import type { DishDepthResponse } from "../apps/web/src/lib/dishDepth.ts";
 import { countrySupport } from "../apps/web/src/lib/editorial/countryStatus.ts";
 import {
+  coverage,
   keywords,
   registersIn,
   sameFact,
@@ -51,6 +52,7 @@ import {
   TECHNIQUES,
   techniqueConflict,
 } from "../apps/web/src/lib/editorial/technique.ts";
+import { WEAK } from "../apps/web/src/lib/editorial/variantMatrix.ts";
 import {
   all,
   type El,
@@ -59,7 +61,7 @@ import {
   textOf,
 } from "./lib/tiny-html.ts";
 
-// ── The seven checks ──────────────────────────────────────────────────────
+// ── The nine checks ───────────────────────────────────────────────────────
 
 const CHECKS = {
   repeats: "Repeated or empty headings, repeated dates and register cards",
@@ -69,6 +71,8 @@ const CHECKS = {
   technique: "Technique contradicts the dish's form",
   nativeName: "Component carries the dish's name or a foreign script",
   internal: "Internal strings and zero-edit lines",
+  untold: "Recorded note the page does not tell, or a question left unanswered",
+  unchecked: '"Not checked against a source" on a page that cites sources',
 } as const;
 type Check = keyof typeof CHECKS;
 
@@ -81,6 +85,9 @@ const INTERNAL = /nano-banana|antigravity|\bhermes\b|\b0 edits\b/i;
 /** Fewer foreign letters than this is a name or a term, not prose. */
 const PROSE_LETTERS = 12;
 
+/** The share of a note's words one text must carry. The page's own rule. */
+const TOLD = 0.8;
+
 type Finding = Record<Check, string[]>;
 const empty = (): Finding => ({
   repeats: [],
@@ -90,6 +97,8 @@ const empty = (): Finding => ({
   technique: [],
   nativeName: [],
   internal: [],
+  untold: [],
+  unchecked: [],
 });
 
 // ── The page ──────────────────────────────────────────────────────────────
@@ -290,6 +299,31 @@ export function auditPage(html: string, r: DishRecord): Finding {
   const hit = html.match(new RegExp(INTERNAL, "gi"));
   if (hit)
     out.internal.push([...new Set(hit.map((h) => h.toLowerCase()))].join(", "));
+
+  // 8. Notes. One text on the page has to carry the note: its words spread
+  // over the whole page prove nothing.
+  const texts = all(main, (el) =>
+    ["p", "li", "dd", "td", "tr"].includes(el.tag),
+  ).map((el) => textOf(el));
+  const ignore = new Set([...r.dishWords, ...WEAK]);
+  for (const n of r.notes) {
+    // An inscription is told by the register callout, in its own words.
+    const inRegister = registersIn(n.text);
+    if (
+      inRegister.length > 0 &&
+      inRegister.every((reg) => registers.has(reg.name))
+    )
+      continue;
+    if (!texts.some((t) => coverage(n.text, t, ignore) >= TOLD))
+      out.untold.push(`${n.kind}: ${n.label}`);
+  }
+
+  // 9. The notice at the top against the sources further down.
+  if (
+    r.citedSources > 0 &&
+    /has not been checked against a source/i.test(textOf(main))
+  )
+    out.unchecked.push(`${r.citedSources} sources cited`);
   return out;
 }
 
@@ -299,6 +333,10 @@ export function auditPage(html: string, r: DishRecord): Finding {
 type Json = any;
 
 interface DishRecord {
+  /** The practice notes with English text, one entry per note. */
+  notes: { kind: string; label: string; text: string }[];
+  /** Independent documents (not Wikipedia) the depth records cite. */
+  citedSources: number;
   journey: { beats?: Json[] };
   family: string | null;
   methods: string[];
@@ -421,8 +459,31 @@ export function auditRecord(raw: Json): DishRecord {
       [...new Set(hit.map((h) => h.toLowerCase()))].join(", "),
     );
 
+  // One entry per TEXT: a note can carry what changes, how it is done and
+  // what the diner notices, and the page may place them apart.
+  const notes = (depth.practice?.notes ?? []).flatMap((n) =>
+    [
+      n.whatChanges,
+      n.howAchieved,
+      n.whatIsPerceived,
+      n.sensoryText,
+      n.instructionText,
+      n.answerText,
+      n.difference,
+    ]
+      .filter((text): text is string => Boolean(text && isDisplayCopy(text)))
+      .map((text) => ({ kind: n.kind, label: n.label, text })),
+  );
+  const cited = [
+    ...(depth.practice?.notes ?? []),
+    ...(depth.culture ?? []),
+  ].flatMap((n) => n.citation?.href ?? n.citation?.title ?? []);
+
   return {
     journey,
+    notes,
+    citedSources: new Set(cited.filter((c) => !/wiki(pedia|data)/i.test(c)))
+      .size,
     family,
     methods,
     description: detail.dish.shortDescription ?? null,

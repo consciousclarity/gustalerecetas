@@ -339,21 +339,6 @@ export function hasPracticeContent(section: PracticeSection): boolean {
 }
 
 /**
- * THE QUESTIONS, as the strings DishNearby shows under "Before you order".
- *
- * "Before you order" gives the reader one or two questions that
- * separate the real thing from the version that shares its name. The
- * practice notes' questions are exactly that kind -- a question about
- * the dish's preparation, asked of a kitchen. So they are handed over
- * to DishNearby rather than rendered in a second place.
- */
-export function practiceQuestionsForFindIt(section: PracticeSection): string[] {
-  return section.questions
-    .map((n) => n.questionText)
-    .filter((t): t is string => typeof t === "string" && t.trim().length > 0);
-}
-
-/**
  * WHERE A CONTEXT IS.
  *
  * A context names a country, a region, or both. "North-east England"

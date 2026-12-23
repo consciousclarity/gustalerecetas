@@ -98,6 +98,42 @@ describe("audit_dish_quality", () => {
     ]);
   });
 
+  it("catches a hidden answer, and a notice the page contradicts", () => {
+    const answer =
+      "No. Marinating in lime juice does not destroy the parasites.";
+    const record = auditRecord({
+      ...raw,
+      depth: {
+        ...raw.depth,
+        practice: {
+          notes: [
+            {
+              kind: "question",
+              label: "Is it safe?",
+              questionText: "Does lime kill the parasites?",
+              answerText: answer,
+              citation: { href: "https://example.org/health" },
+            },
+          ],
+        },
+      },
+    });
+    const notice =
+      "This entry has not been checked against a source yet. Does lime kill the parasites?";
+    const bad = auditPage(
+      GOOD.replace("</main>", `<p>${notice}</p></main>`),
+      record,
+    );
+    assert.deepEqual(bad.untold, ["question: Is it safe?"]);
+    assert.equal(bad.unchecked.length, 1);
+
+    const good = auditPage(
+      GOOD.replace("</main>", `<dl><dd>${answer}</dd></dl></main>`),
+      record,
+    );
+    assert.deepEqual([...good.untold, ...good.unchecked], []);
+  });
+
   it("does not take 10 edits for 0 edits", () => {
     assert.deepEqual(
       run(GOOD.replace("</main>", "<p>10 edits</p></main>")).internal,

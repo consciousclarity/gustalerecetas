@@ -27,7 +27,7 @@ export default function TableBody({
   >;
   serving: DishServingProfile | null;
 }) {
-  const { statements, instructions } = chapters.table;
+  const { statements, instructions, questions } = chapters.table;
   const prep = serving
     ? formatTimeRange(serving.prepTimeMin, serving.prepTimeMax)
     : null;
@@ -47,8 +47,9 @@ export default function TableBody({
       ].filter((f): f is string => Boolean(f))
     : [];
 
-  if (statements.length + instructions.length + facts.length === 0) return null;
-  return (
+  const hasTable = statements.length + instructions.length + facts.length > 0;
+  if (!hasTable && questions.length === 0) return null;
+  const table = (
     <div className="dp-part">
       <h3 className="dp-part__title" id={DISH_SECTION_IDS.culture}>
         {T.eaten}
@@ -74,5 +75,27 @@ export default function TableBody({
         </ul>
       ) : null}
     </div>
+  );
+  return (
+    <>
+      {hasTable ? table : null}
+      {questions.length > 0 ? (
+        <div className="dp-part" id="questions">
+          <h3 className="dp-part__title">{T.questions}</h3>
+          <dl className="dp-more__list">
+            {questions.map((q) => (
+              <div key={q.id} id={`question-${q.id.slice(0, 8)}`}>
+                <dt>{q.label}</dt>
+                <dd>
+                  {q.text}
+                  <CiteMark numbers={[q.number]} />{" "}
+                  <ExceptionTag badge={q.badge} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ) : null}
+    </>
   );
 }

@@ -6,7 +6,7 @@ import {
 } from "../lib/dishFacts";
 import { selectDishHeroMedia } from "../lib/dishMedia";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
-import { DISH_SABI_LINES } from "../lib/dishStrings";
+import { DISH_SABI_LINES, DISH_UNEVIDENCED_NOTICE } from "../lib/dishStrings";
 import type { MadeWithPill } from "../lib/editorial/madeWith";
 import { filterHref, type PathPageSlugs } from "../lib/filterPages";
 import type {
@@ -52,6 +52,8 @@ export interface DishDetailProps {
    * notice that the dish's claims are not yet evidenced.
    */
   unevidenced?: boolean;
+  /** Does the page cite a source of its own (not Wikipedia) for a claim? */
+  citesSources?: boolean;
   /**
    * Section counts for the §4.1 count-gated first-screen jump actions
    * ("Eat it", "Cook it", "Follow its history", "See N forms").
@@ -115,6 +117,7 @@ export function DishDetail({
   pathPages = null,
   shareUrl = "",
   unevidenced = false,
+  citesSources = false,
   actionCounts,
   dimensions = [],
   names = [],
@@ -473,15 +476,17 @@ export function DishDetail({
           notice={
             unevidenced ? (
               <p className="dish-first__evidence" role="note">
-                <EvidenceLabel
-                  evidenceStatus="unevidenced"
-                  hasSource={false}
-                  subject="claim"
-                />
+                {citesSources ? null : (
+                  <EvidenceLabel
+                    evidenceStatus="unevidenced"
+                    hasSource={false}
+                    subject="claim"
+                  />
+                )}
                 <span className="dish-first__evidence-text">
-                  This entry started from Wikipedia and has not been checked
-                  against a source yet. Treat the details as a starting point,
-                  not as settled fact.
+                  {citesSources
+                    ? DISH_UNEVIDENCED_NOTICE.cited
+                    : DISH_UNEVIDENCED_NOTICE.unchecked}
                 </span>
               </p>
             ) : null

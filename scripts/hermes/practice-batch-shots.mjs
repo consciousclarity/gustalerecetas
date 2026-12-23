@@ -7,7 +7,7 @@
  *   <slug>-practice-1280.png     the comparison, with the tabs visible
  *   <slug>-practice-390.png      the same, at the phone width
  *   <slug>-contexts-1280.png     the present-day contexts
- *   <slug>-questions-1280.png    the "Before you order" questions in Find it near you
+ *   <slug>-questions-1280.png    the questions with their answers, chapter 4
  *   <slug>-study-1280.png        the study (bouillabaisse only)
  *
  * THE ASTRO DEV TOOLBAR IS REMOVED FROM THE DOM before every capture,
@@ -158,13 +158,7 @@ async function main() {
       }
 
       // THE CONVERSATION QUESTIONS.
-      if (
-        await scrollTo(
-          p,
-          ".nearby__questions",
-          `${slug} @${width}: the questions`,
-        )
-      ) {
+      if (await scrollTo(p, "#questions", `${slug} @${width}: the questions`)) {
         await shoot(p, `${slug}-questions-${width}`);
       }
 

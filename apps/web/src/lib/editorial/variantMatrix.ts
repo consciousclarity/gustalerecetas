@@ -73,7 +73,7 @@ export interface MatrixResult {
   rows: MatrixRow[];
   /** Notes about how the dish is made everywhere. */
   shared: DepthPracticeNote[];
-  /** `component_dish` notes that are not about one region. */
+  /** `component_link` notes, and `component_dish` ones not about a region. */
   components: DepthPracticeNote[];
   /** Culture items a row now owns. */
   ownedCulture: Set<string>;
@@ -178,7 +178,7 @@ function asEvidence(value: string | null | undefined): DepthEvidence | null {
 }
 
 /** Words that describe without adding a fact. */
-const WEAK = new Set(
+export const WEAK: ReadonlySet<string> = new Set(
   "taste get tangy sour sweet broth soup version thick thicker thin fresh local traditional variant name dish asam assam serve served noodle juice paste rice".split(
     " ",
   ),
@@ -189,15 +189,18 @@ const WEAK = new Set(
  *
  * "Penang assam laksa gets its tangy taste from tamarind" adds nothing to a
  * row that opens "sour-spicy mackerel and tamarind broth". A statement earns
- * its line with three words the row does not have.
+ * its line with three words the row does not have. With one or two it goes
+ * behind the disclosure: a small difference is still a recorded fact.
  */
 function fold(row: MatrixRow, text: string | null, extra = "") {
-  if (!text?.trim()) return;
+  if (!text?.trim()) return false;
   const known = keywords(`${rowText(row)} ${extra}`);
   const added = [...keywords(text, WEAK)].filter((w) => !known.has(w));
-  if (added.length < 3 || coverage(text, rowText(row)) >= 0.6) return;
-  if (row.additions.length < 2) row.additions.push(text.trim());
+  if (added.length === 0 || coverage(text, rowText(row)) >= 0.9) return false;
+  if (added.length >= 3 && row.additions.length < 2)
+    row.additions.push(text.trim());
   else row.more.push({ label: "Also recorded", text: text.trim() });
+  return true;
 }
 
 /** The axes the table has no column for. */
@@ -267,8 +270,24 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
     return tie ? null : best;
   };
 
+  /** All three texts of a note, and its source when any of them is kept. */
+  const foldNote = (row: MatrixRow, note: DepthPracticeNote) => {
+    const known = how.get(row.key);
+    const kept = [note.whatChanges, note.howAchieved, note.whatIsPerceived]
+      .map((text) => fold(row, text, known))
+      .some(Boolean);
+    if (kept && note.citation)
+      row.citations.push({
+        citation: note.citation,
+        evidence: note.evidence ?? "unverified",
+      });
+  };
+
   const shared: DepthPracticeNote[] = [];
-  const components: DepthPracticeNote[] = [];
+  // A link to a related dish or a part of this one is its own kind of note.
+  const components: DepthPracticeNote[] = input.notes.filter(
+    (n) => n.kind === "component_link" && n.whatChanges?.trim(),
+  );
   const titled = new Set<string>();
 
   const preparations = input.notes
@@ -287,8 +306,12 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
     const text = noteText(note);
     if (!text) continue;
     // The divergence rollout copied some variants into the notes verbatim.
+    // One whose text was edited since still has something to add.
     const twin = rows.find((r) => r.name === note.label);
-    if (twin) continue;
+    if (twin) {
+      foldNote(twin, note);
+      continue;
+    }
 
     const target = rowFor(note.label, text);
     if (target && note.dimension !== null) {
@@ -298,18 +321,7 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
         target.name = `${place[0]?.toUpperCase()}${place.slice(1)} ${input.dishName.toLowerCase()}`;
         titled.add(target.key);
       }
-      fold(target, note.whatChanges, how.get(target.key));
-      if (
-        note.citation &&
-        [...target.additions, ...target.more.map((m) => m.text)].includes(
-          note.whatChanges?.trim() ?? "",
-        )
-      ) {
-        target.citations.push({
-          citation: note.citation,
-          evidence: note.evidence ?? "unverified",
-        });
-      }
+      foldNote(target, note);
       continue;
     }
 
