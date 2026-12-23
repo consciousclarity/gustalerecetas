@@ -40,6 +40,7 @@
  * four public labels. This model does not have a second one.
  */
 
+import { countryCodeToShade } from "./countryShapes.ts";
 import { divergenceTierLabel as dishDivergenceTierLabel } from "./dishDivergence.ts";
 import { heatLevelLabel } from "./dishSpectrum.ts";
 import { type EvidenceLabel, evidenceLabel } from "./evidenceLabel.ts";
@@ -425,7 +426,13 @@ export function familyLabel(slug: string): string {
  */
 export function mappablePlaces(places: AtlasPlace[]): AtlasPlace[] {
   return places.filter(
-    (place) => typeof place.lat === "number" && typeof place.lng === "number",
+    (place) =>
+      (typeof place.lat === "number" && typeof place.lng === "number") ||
+      // A COUNTRY needs no centroid: the map shades its shape, found by
+      // its ISO code (lib/countryShapes.ts). Most places have no
+      // centroid in the live data, so without this the atlas drew no
+      // associated country at all.
+      countryCodeToShade(place) !== null,
   );
 }
 
@@ -496,7 +503,7 @@ export const ATLAS_KEY: AtlasKeyEntry[] = [
     mark: "atlas-key__mark--area",
     label: "Associated area",
     meaning:
-      "A place a dish is associated with, drawn at its centre. The area is approximate: the map shows where, not the borders.",
+      "A place a dish is associated with. A country is shaded whole; a smaller region is drawn at its centre, so its area is approximate.",
   },
   {
     mark: "atlas-key__mark--venue",

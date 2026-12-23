@@ -102,7 +102,7 @@ Lede: "The places this dish is associated with, and what each association rests 
 List (5fr) beside the map (7fr, sticky within the section); below 900 px list first, then map at 4:3.
 **Place entry:** name (link, 18 px 600, dates for historical places) · relationship kind in teal mono caps + evidence
 label · explanation ≤ 25 words. Groups: the dish's own → "Places of related dishes" (dashed mark) → unverified legacy.
-**Map:** associated places teal (an area at the source's precision), venues small ink squares, one origin pin only when
+**Map:** associated places teal (an area at the source's precision: a country shaded whole, a region a circle at its centre, a city a point), venues small ink squares, one origin pin only when
 the origin is Documented, `cooperativeGestures`, "Skip the map" link, OSM credit; on WebGL failure the text
 "The map couldn't load. Every place is listed beside it."
 **Historic venues** (H3, only when ≥ 1): name in its script, place · years, role in words (Credited with the dish ·

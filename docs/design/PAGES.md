@@ -78,10 +78,15 @@ the map draws the line without a second lookup. A connection whose
 endpoint has no coordinates is not drawn: a half-line would be a movement
 that goes nowhere.
 
-**THE AREAS ARE CENTRES.** `geo_entities` carries a centroid and no territory polygon, and
-the only region GeoJSON on disk is a sample. So the teal areas are the places' centres, and
-the key says "drawn at its centre… the map shows where, not the borders." Drawing borders
-the sources do not carry would overstate them.
+**A COUNTRY IS SHADED WHOLE; A REGION IS A CENTRE.** (Owner's decision, 2026-12-23.) A
+country-level association is shaded as the whole country, from Natural Earth shapes keyed by
+ISO alpha-2 (`public/data/countries.json`, built by `scripts/build-country-shapes.mjs`). Before,
+it was a circle on the country's stored coordinate. That coordinate is often the capital
+(Jakarta, Beirut, Lima), so the circle read as "this dish comes from the capital".
+`geo_entities` carries no polygon for a sub-national region, so a region stays the translucent
+circle at its centre. A city stays a point. The key says "A country is shaded whole; a smaller
+region is drawn at its centre, so its area is approximate." A country with no shape in the file
+falls back to the circle.
 
 ## Thread `/history/<slug>` — the scroll story
 Header: kicker "Thread · ‹n› dishes · ‹label›", H1, the definition, a Sabi line, and the note "A thread records a

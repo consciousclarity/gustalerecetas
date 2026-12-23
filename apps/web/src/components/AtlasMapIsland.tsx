@@ -71,6 +71,11 @@ import {
   CARTO_VECTOR_STYLE_URL,
   OSM_RASTER_TILES,
 } from "../lib/basemap";
+import {
+  countryCodeToShade,
+  loadCountryShapes,
+  shapesFor,
+} from "../lib/countryShapes";
 import { maplibreRuntime } from "../lib/maplibre";
 
 /** The teal, from the tokens. */
@@ -365,6 +370,31 @@ export default function AtlasMapIsland({
           ? CARTO_VECTOR_STYLE_URL
           : (OSM_RASTER_STYLE as unknown as string);
 
+        /*
+           THE COUNTRIES TO SHADE (lib/countryShapes.ts).
+
+           A country-level place is shaded as the whole country instead
+           of a circle on its stored coordinate -- Jakarta for
+           Indonesia, Beirut for Lebanon, a point in Kansas for the US.
+           Each shape carries the place's id, so a click, the filter and
+           the mark count treat it exactly like the circle it replaces.
+           A failed fetch leaves every place a circle.
+        */
+        const wantedShapes = new Map<string, Record<string, unknown>>();
+        for (const place of places) {
+          const code = countryCodeToShade(place);
+          if (code)
+            wantedShapes.set(code, { name: place.name, placeId: place.id });
+        }
+        const countryShapes =
+          wantedShapes.size > 0
+            ? shapesFor(await loadCountryShapes(), wantedShapes)
+            : [];
+        if (cancelled) return;
+        const shadedCodes = new Set(
+          countryShapes.map((shape) => shape.properties.iso),
+        );
+
         let instance: import("maplibre-gl").Map;
         try {
           instance = new maplibregl.Map({
@@ -397,11 +427,42 @@ export default function AtlasMapIsland({
           if (cancelled) return;
           clearTimeout(watchdog);
 
+          /* THE SHADED COUNTRIES, under every other mark. */
+          FEATURES_BY_SOURCE.countries = countryShapes;
+          if (countryShapes.length > 0) {
+            instance.addSource("countries", {
+              type: "geojson",
+              data: {
+                type: "FeatureCollection",
+                features: countryShapes,
+              } as never,
+            });
+            instance.addLayer({
+              id: "countries-area",
+              type: "fill",
+              source: "countries",
+              paint: { "fill-color": ATLAS_MAP_TEAL, "fill-opacity": 0.18 },
+            });
+            instance.addLayer({
+              id: "countries-outline",
+              type: "line",
+              source: "countries",
+              paint: {
+                "line-color": ATLAS_MAP_TEAL,
+                "line-width": 1.5,
+                "line-opacity": 0.8,
+              },
+            });
+          }
+
           /* THE TEAL PLACES — an area at the source's precision. */
           const placeFeatures = places
             .filter(
               (place) =>
-                typeof place.lat === "number" && typeof place.lng === "number",
+                typeof place.lat === "number" &&
+                typeof place.lng === "number" &&
+                // A shaded country is not drawn a second time as a circle.
+                !shadedCodes.has(countryCodeToShade(place) ?? ""),
             )
             .map((place) => ({
               type: "Feature" as const,
@@ -641,7 +702,11 @@ export default function AtlasMapIsland({
           */
           const visibility = (layer: AtlasLayer, visible: boolean) => {
             const ids: Record<AtlasLayer, string[]> = {
-              associated: ["places-area"],
+              associated: [
+                "places-area",
+                "countries-area",
+                "countries-outline",
+              ],
               venues: ["venues-squares"],
               movements: ["movements-lines"],
               variations: ["variations-pins"],
@@ -689,6 +754,7 @@ export default function AtlasMapIsland({
               "places-area",
               "venues-squares",
               "origin-pin",
+              "countries-area",
             ].filter((layerId) => Boolean(instance.getLayer(layerId)));
             const hits = instance.queryRenderedFeatures(event.point, {
               layers: activeLayers,
@@ -721,6 +787,7 @@ export default function AtlasMapIsland({
             "places-area",
             "venues-squares",
             "origin-pin",
+            "countries-area",
           ]) {
             if (!instance.getLayer(layerId)) continue;
             instance.on("mouseenter", layerId, () => {
@@ -762,7 +829,7 @@ export default function AtlasMapIsland({
   useEffect(() => {
     const marks = (): number => {
       let total = 0;
-      for (const sourceId of ["places", "venues", "origin"]) {
+      for (const sourceId of ["places", "countries", "venues", "origin"]) {
         const features = FEATURES_BY_SOURCE[sourceId];
         if (!features) continue;
         total += features.filter((feature) => {
@@ -868,7 +935,7 @@ export default function AtlasMapIsland({
     const standing = (placeId: unknown): boolean =>
       typeof placeId === "string" && visibleIds.has(placeId);
 
-    for (const sourceId of ["places", "venues", "origin"]) {
+    for (const sourceId of ["places", "countries", "venues", "origin"]) {
       const source = instance.getSource(sourceId) as
         | import("maplibre-gl").GeoJSONSource
         | undefined;
@@ -938,7 +1005,7 @@ export default function AtlasMapIsland({
       | undefined;
     if (!instance || status !== "ready") return;
     const ids: Record<AtlasLayer, string[]> = {
-      associated: ["places-area"],
+      associated: ["places-area", "countries-area", "countries-outline"],
       venues: ["venues-squares"],
       movements: ["movements-lines"],
       variations: ["variations-pins"],
