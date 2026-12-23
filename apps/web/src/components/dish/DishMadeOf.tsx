@@ -418,7 +418,17 @@ export function DishMadeOf({
         </section>
       ) : null}
 
-      {prepared.length > 0 ? (
+      {/*
+        "PREPARED COMPONENTS" ONLY BESIDE A PLATE.
+
+        Without a plate, the prepared components ARE layer 01 of the
+        Tier-2 layers rendered above (see "THE PREPARED COMPONENTS ARE
+        LAYER 01"), with the same "Made from:" breakdown. Listing
+        them again under their own H3 printed the béchamel twice in
+        one section. With a plate there are no layers, so the list is
+        the only place they appear.
+      */}
+      {hasPlate && prepared.length > 0 ? (
         <section className="dp-made__block">
           <h3 className="dp-made__heading">Prepared components</h3>
           <ul className="dp-made__list">
