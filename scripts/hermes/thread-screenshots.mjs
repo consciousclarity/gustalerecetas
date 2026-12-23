@@ -34,7 +34,7 @@ import { chromium } from "playwright";
  */
 const BASE = process.env.BASE_URL ?? "http://127.0.0.1:4346";
 const OUT = process.env.SHOT_DIR ?? "/tmp/thread-shots";
-const PATH = process.env.THREAD_PATH ?? "/history/curry-spiced-stew";
+const PATH = process.env.THREAD_PATH ?? "/routes/curry-spiced-stew";
 
 /** The widths the site is checked at. */
 const WIDTHS = [390, 1440, 320];

@@ -208,12 +208,16 @@ export const GUSTALE_A2UI_REGISTRY: Record<
       <EvidenceLabel
         resolvedTier={tier}
         subject={
-          props.subject as
-            | "claim"
-            | "association"
-            | "thread"
-            | "beat"
-            | undefined
+          // An agent payload written before the rename may still say
+          // "thread"; the reader-facing word is "route" (2026-12-24).
+          props.subject === "thread"
+            ? "route"
+            : (props.subject as
+                | "claim"
+                | "association"
+                | "route"
+                | "beat"
+                | undefined)
         }
         withMeaning={Boolean(props.withMeaning)}
       />
@@ -259,7 +263,7 @@ export const GUSTALE_A2UI_REGISTRY: Record<
                           <p className="a2ui-lineage-item__title">
                             Shared concept:{" "}
                             <a
-                              href={`/history/${encodeURIComponent(lin.lineageSlug)}`}
+                              href={`/routes/${encodeURIComponent(lin.lineageSlug)}`}
                             >
                               {lin.lineageName}
                             </a>

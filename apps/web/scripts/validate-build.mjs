@@ -203,8 +203,8 @@ function countOccurrences(html, needle) {
 const placesPath = `${DIST}places/index.html`;
 const atlasPath = `${DIST}atlas/index.html`;
 const familiesPath = `${DIST}families/index.html`;
-// WP-C4: the thread index moved from /lineages to /history.
-const lineagesPath = `${DIST}history/index.html`;
+// The route index: /lineages, then /history, now /routes (2026-12-24).
+const lineagesPath = `${DIST}routes/index.html`;
 
 const [placesHtml, atlasHtml, familiesHtml, lineagesHtml] = await Promise.all([
   read(placesPath),
@@ -217,7 +217,7 @@ const [placesHtml, atlasHtml, familiesHtml, lineagesHtml] = await Promise.all([
 check("/places page exists", await exists(placesPath), placesPath);
 check("/atlas page exists", await exists(atlasPath), atlasPath);
 check("/families page exists", await exists(familiesPath), familiesPath);
-check("/history page exists", await exists(lineagesPath), lineagesPath);
+check("/routes page exists", await exists(lineagesPath), lineagesPath);
 
 // The retired routes are NOT built. If they are, the redirect map is
 // not what the reader gets, and there are two pages claiming the same
@@ -347,7 +347,7 @@ check(
 // left the top level, because a family is a way IN and not a section.
 // The page is still served at `/families`, and the home page still
 // links to it in "Three ways in".
-for (const label of ["Atlas", "Dishes", "Threads", "Ingredients", "Recipes"]) {
+for (const label of ["Atlas", "Dishes", "Routes", "Ingredients", "Recipes"]) {
   check(
     `main navigation contains ${label}`,
     countOccurrences(placesHtml, `>s*${label}s*<`) >= 1 ||
@@ -421,9 +421,9 @@ check(
 // served at `/history`. The navigation is the only thing that
 // changed -- the label is now the name the site uses everywhere else.
 check(
-  "nav includes Threads → /history",
-  countOccurrences(placesHtml, 'href="/history"') >= 1,
-  "missing /history in the nav",
+  "nav includes Routes → /routes",
+  countOccurrences(placesHtml, 'href="/routes"') >= 1,
+  "missing /routes in the nav",
 );
 // The retired entry: "Dish origins → /regions" was never a section, and
 // WP-C3 retired the route itself. The list view is /places.

@@ -614,7 +614,7 @@ export default function ThreadMapIsland({
         className="thread-map__canvas"
         ref={containerRef}
         role="region"
-        aria-label={hasMarks ? "The thread on a map" : undefined}
+        aria-label={hasMarks ? "The route on a map" : undefined}
       />
       {status === "loading" && (
         <p className="thread-map__note">{loadingText}</p>

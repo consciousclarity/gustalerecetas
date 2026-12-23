@@ -28,7 +28,7 @@ const PATHS = [
   "/about/evidence",
   "/dishes/chicken-tikka-masala",
   "/dishes/moussaka-greek",
-  "/history",
+  "/routes",
   "/sources",
 ];
 
