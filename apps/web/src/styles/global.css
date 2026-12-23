@@ -288,6 +288,39 @@ html {
   scroll-behavior: smooth;
 }
 
+/* A reader who asked their system for less motion gets jumps, not
+   glides: an anchor link or "Skip to content" moves at once. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ── Skip to content ── */
+.gst-skip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1000;
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.gst-skip:not(:focus-visible) {
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+}
+/* The target takes focus so the next Tab continues from the content;
+   it is not itself a control, so it draws no ring. */
+main:focus {
+  outline: none;
+}
+
 /* ── Focus styles ── */
 /* PR 1 — one focus ring, everywhere.
    The old rule hard-coded `outline: 2px solid var(--accent)` and left
@@ -308,7 +341,6 @@ html {
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
-  border-radius: var(--radius);
 }
 
 /* Inputs whose visual chrome lives on a wrapper (the search field, the
@@ -416,7 +448,6 @@ textarea {
   color: var(--ink);
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   padding: 10px 14px;
   width: 100%;
   transition: border-color 0.14s;
@@ -1275,7 +1306,6 @@ h4 {
   width: 100%;
   padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   background: var(--bg);
   color: var(--ink);
   font: inherit;
@@ -1422,7 +1452,6 @@ h4 {
   display: inline-block;
   margin-top: 14px;
   padding: 9px 16px;
-  border-radius: var(--radius);
   background: var(--ink);
   color: var(--card);
   text-decoration: none;
@@ -1442,7 +1471,6 @@ h4 {
 }
 .places-list__item {
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   padding: 12px 14px;
   background: var(--card);
   display: flex;
@@ -1649,7 +1677,6 @@ h4 {
 
 .alert {
   border: 1px solid;
-  border-radius: var(--radius);
   padding: 14px 18px;
   font-size: 14px;
   line-height: 1.5;
@@ -2236,7 +2263,6 @@ h4 {
 .atl-mapbox {
   position: relative;
   height: 460px;
-  border-radius: var(--radius);
   overflow: hidden;
   background: repeating-linear-gradient(
     135deg,
@@ -2333,7 +2359,6 @@ h4 {
   align-items: baseline;
   gap: 12px;
   padding: 12px 8px;
-  border-radius: var(--radius);
   cursor: pointer;
   transition: background 0.12s;
 }
@@ -2435,7 +2460,6 @@ h4 {
   cursor: pointer;
 }
 .gal-card .ph {
-  border-radius: var(--radius);
 }
 .gal-card h3 {
   font-family: var(--display);
@@ -4553,7 +4577,6 @@ a.dish-first__ing:hover {
 .rel-error {
   padding: 14px 18px;
   border: 1px dashed var(--line-strong);
-  border-radius: var(--radius);
   color: var(--sub);
   font-size: 13px;
 }
@@ -5004,7 +5027,6 @@ a.dish-first__ing:hover {
   font-style: italic;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   color: var(--ink);
 }
 .lin-search:focus {
@@ -5460,7 +5482,6 @@ a.dish-first__ing:hover {
   padding: 16px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   text-decoration: none;
   color: inherit;
   transition: border-color 0.2s;
@@ -7154,7 +7175,6 @@ body.nav-panel-open {
 .dish-map-frame {
   position: relative;
   height: 280px;
-  border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--card);
@@ -7249,7 +7269,6 @@ body.nav-panel-open {
   z-index: 10;
 }
 .wm-view-toggle button {
-  border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--bg);
   padding: 6px 12px;
@@ -7274,7 +7293,6 @@ body.nav-panel-open {
   background: color-mix(in srgb, var(--card) 70%, transparent);
 }
 .wm-status p {
-  border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--bg);
   padding: 6px 12px;
@@ -7549,7 +7567,6 @@ body.nav-panel-open {
   margin-top: 16px;
   padding: 10px 14px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   background: var(--card);
   font-size: 13px;
   color: var(--sub);
@@ -7585,7 +7602,6 @@ body.nav-panel-open {
   margin: 16px 0 0;
   padding: 10px 14px;
   border-inline-start: 3px solid var(--accent);
-  border-radius: var(--radius);
   background: var(--accent-soft);
   font-size: 13px;
   color: var(--sub);
