@@ -141,6 +141,14 @@ export interface DishDivergenceVariant {
   targetDishSlug: string | null;
   targetDishName: string | null;
   axes: DishDivergenceAxes;
+  /** The document THIS form rests on. Never another form's. */
+  citation: {
+    label: string;
+    href: string | null;
+    title: string;
+    publisher: string | null;
+    year: number | null;
+  } | null;
   evidence: "documented" | "likely" | "disputed" | "unverified";
 }
 
@@ -229,6 +237,10 @@ export async function readDishDivergence(
             n.what_is_perceived,
             n.divergence_axes,
             s.source_class,
+            s.title AS source_title,
+            s.publisher AS source_publisher,
+            s.year AS source_year,
+            s.url AS source_url,
             td.slug AS target_dish_slug,
             td.canonical_name AS target_dish_name
           FROM public.dish_practice_notes n
@@ -302,6 +314,10 @@ export async function readDishDivergence(
       what_is_perceived: string | null;
       divergence_axes: DishDivergenceAxes | null;
       source_class: string | null;
+      source_title: string | null;
+      source_publisher: string | null;
+      source_year: number | null;
+      source_url: string | null;
       target_dish_slug: string | null;
       target_dish_name: string | null;
     }>
@@ -317,6 +333,16 @@ export async function readDishDivergence(
     targetDishSlug: r.target_dish_slug,
     targetDishName: r.target_dish_name,
     axes: r.divergence_axes ?? {},
+    citation:
+      r.source_title || r.source_url
+        ? {
+            label: r.source_publisher?.trim() || r.source_title || "Source",
+            href: r.source_url,
+            title: r.source_title ?? "",
+            publisher: r.source_publisher,
+            year: r.source_year,
+          }
+        : null,
     evidence: depthEvidenceLabel({ sourceClass: r.source_class }),
   }));
 

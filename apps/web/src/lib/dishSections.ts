@@ -33,6 +33,8 @@
  * not get a link.
  */
 
+import { DISH_CHAPTERS } from "./dishStrings.ts";
+
 /** The anchor id on the page for each section. */
 export interface DishSectionLink {
   /**
@@ -54,6 +56,15 @@ export interface DishSectionLink {
  * other and nothing silently breaks.
  */
 export const DISH_SECTION_IDS = {
+  /*
+   * THE FOUR CHAPTERS. These are the page's H2s and the rail's links. The
+   * ids below them are the parts inside a chapter, kept so that links
+   * shared before the chapters existed still land.
+   */
+  essence: "essence-heading",
+  craft: "craft-heading",
+  chronicle: "chronicle-heading",
+  table: "table-heading",
   /** The overview — the facts table. Always rendered. */
   overview: "dish-overview",
   /** The overview's HEADING. The overview block itself is the nav
@@ -118,146 +129,26 @@ export type DishSectionId =
   (typeof DISH_SECTION_IDS)[keyof typeof DISH_SECTION_IDS];
 
 /**
- * Which sections the page actually renders.
+ * The rail: the overview, the four chapters and the sources.
  *
- * Every flag means "the page renders this section", NOT "the section has
- * content". A section that renders an empty state is still rendered: the
- * reader gets an explicit "nothing here yet" instead of a missing
- * heading they cannot explain.
- */
-export interface DishSectionAvailability {
-  /** The "Where it belongs" section — the map and its legend. */
-  hasWhere: boolean;
-  /** The "History" section — the journey beats as claim rows. */
-  hasHistory: boolean;
-  /** The "Connections" section — the three columns by relationship kind. */
-  hasConnections: boolean;
-  /** The "Variants" section. */
-  hasVariants: boolean;
-  /** The "Ingredients" section. */
-  hasIngredients: boolean;
-  /** The "Recipes" section. */
-  hasRecipes: boolean;
-  /** The "Sources" section. */
-  hasSources: boolean;
-  /*
-   * THE DEPTH SECTIONS' FLAGS.
-   *
-   * They are OPTIONAL, and that is deliberate. The eight mockup flags
-   * are required, because every caller has always known them. These
-   * five are newer, and an optional flag means an existing caller
-   * that knows nothing about the depth reader keeps compiling -- and
-   * keeps rendering a nav with no depth links, which is exactly what
-   * a dish with no depth rows should get.
-   *
-   * `buildSectionLinks` treats a missing flag as false.
-   */
-  /** The "Culture" section. */
-  hasCulture?: boolean;
-  /** The "Where to eat it" section. */
-  hasWhereToEat?: boolean;
-  /** The "Name trail" section. */
-  hasNameTrail?: boolean;
-  /** The "Stories" section. */
-  hasStories?: boolean;
-  /** The "Anatomy" section. */
-  hasAnatomy?: boolean;
-}
-
-/**
- * The nav, in the order the mockup sets out.
- *
- * "Overview" is first and always present: the page always opens with the
- * title, the facts table and the cover, so the anchor always resolves.
+ * It used to list one link per database section, up to eleven. The chapters
+ * always render, with an honest empty line when a record is missing, so the
+ * rail is the same on every dish and every link reaches real content.
  */
 export const DISH_SECTION_ORDER: ReadonlyArray<{
   id: DishSectionId;
   label: string;
 }> = [
   { id: DISH_SECTION_IDS.overview, label: "Overview" },
-  { id: DISH_SECTION_IDS.where, label: "Where it belongs" },
-  /*
-   * THE ORDER THE OWNER SET.
-   *
-   * Overview, Anatomy, Culture, Where to eat it, History, Connections,
-   * Variants, Recipes, Sources. The depth sections are NOT a block at
-   * the end any more: the Anatomy, the Culture and the venues sit
-   * BEFORE the History section, where they belong in the reading
-   * order, and they are interleaved with the ordinary sections.
-   *
-   * THE NAME TRAIL AND THE STORIES ARE NOT IN THIS LIST.
-   *
-   * They are the History section's own subsections now -- what the
-   * dish has been called and when, and the accounts of how it came to
-   * be -- so they render under the History heading. A nav entry for
-   * each would offer the reader two ways to reach the same content
-   * and would put a link on the page that jumps into the middle of
-   * another section.
-   */
-  { id: DISH_SECTION_IDS.anatomy, label: "Anatomy" },
-  /*
-   * "What's in it" follows its drawing (DISH-PAGE.md §2 row 3: one
-   * section, `DishMadeOf` + `AnatomyFigure`). It used to sit after
-   * Variants, eight sections away from the drawing it explains.
-   * Owner's OK, 2026-12-23.
-   */
-  { id: DISH_SECTION_IDS.ingredients, label: "Ingredients" },
-  { id: DISH_SECTION_IDS.culture, label: "Culture" },
-  { id: DISH_SECTION_IDS.whereToEat, label: "Where to eat it" },
-  { id: DISH_SECTION_IDS.history, label: "History" },
-  { id: DISH_SECTION_IDS.connections, label: "Connections" },
-  { id: DISH_SECTION_IDS.variants, label: "Variants" },
-  { id: DISH_SECTION_IDS.recipes, label: "Recipes" },
-  { id: DISH_SECTION_IDS.sources, label: "Sources" },
+  { id: DISH_SECTION_IDS.essence, label: DISH_CHAPTERS.essence.title },
+  { id: DISH_SECTION_IDS.craft, label: DISH_CHAPTERS.craft.title },
+  { id: DISH_SECTION_IDS.chronicle, label: DISH_CHAPTERS.chronicle.title },
+  { id: DISH_SECTION_IDS.table, label: DISH_CHAPTERS.table.title },
+  { id: DISH_SECTION_IDS.sources, label: DISH_CHAPTERS.sources.title },
 ] as const;
 
-/**
- * Which availability flag governs which nav entry.
- *
- * The order is the array's order; this map says what has to be true for
- * each entry to survive. Overview is not here because it is always
- * present.
- */
-const SECTION_REQUIREMENT: Partial<
-  Record<DishSectionId, keyof DishSectionAvailability>
-> = {
-  [DISH_SECTION_IDS.where]: "hasWhere",
-  [DISH_SECTION_IDS.history]: "hasHistory",
-  [DISH_SECTION_IDS.connections]: "hasConnections",
-  [DISH_SECTION_IDS.variants]: "hasVariants",
-  [DISH_SECTION_IDS.ingredients]: "hasIngredients",
-  [DISH_SECTION_IDS.recipes]: "hasRecipes",
-  [DISH_SECTION_IDS.sources]: "hasSources",
-  [DISH_SECTION_IDS.culture]: "hasCulture",
-  [DISH_SECTION_IDS.whereToEat]: "hasWhereToEat",
-  [DISH_SECTION_IDS.anatomy]: "hasAnatomy",
-};
-
-/**
- * Build the nav from what the page actually renders.
- *
- * The order is fixed by the mockup. The MEMBERSHIP is data: a section
- * that is not rendered gets no link, so the nav can never point at an
- * anchor that does not exist.
- */
-export function buildSectionLinks(
-  available: DishSectionAvailability,
-): DishSectionLink[] {
-  const links: DishSectionLink[] = [];
-
-  for (const entry of DISH_SECTION_ORDER) {
-    // Overview is unconditional: the page always renders it.
-    const requirement = SECTION_REQUIREMENT[entry.id];
-    if (!requirement) {
-      links.push({ id: entry.id, label: entry.label });
-      continue;
-    }
-    if (available[requirement]) {
-      links.push({ id: entry.id, label: entry.label });
-    }
-  }
-
-  return links;
+export function buildSectionLinks(): DishSectionLink[] {
+  return DISH_SECTION_ORDER.map(({ id, label }) => ({ id, label }));
 }
 
 // ── The facts table ───────────────────────────────────────────────────────

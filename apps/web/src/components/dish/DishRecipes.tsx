@@ -64,9 +64,9 @@ export default function DishRecipes({
   return (
     <div className="dp-recipes">
       {heading ? (
-        <h2 className="dp-recipes__heading" id={headingId}>
+        <h3 className="dp-recipes__heading" id={headingId}>
           {heading}
-        </h2>
+        </h3>
       ) : null}
 
       {recipes.length === 0 ? (
@@ -90,14 +90,14 @@ export default function DishRecipes({
         <ul className="dp-recipes__cards">
           {recipes.map((recipe) => (
             <li className="dp-recipes__card" key={recipe.id}>
-              <h3 className="dp-recipes__title">
+              <h4 className="dp-recipes__title">
                 <a
                   className="dp-recipes__title-link"
                   href={`/recipes/${recipe.slug}`}
                 >
                   {recipe.title}
                 </a>
-              </h3>
+              </h4>
 
               {recipe.servings != null || recipe.prepMinutes != null ? (
                 <p className="dp-recipes__timing">

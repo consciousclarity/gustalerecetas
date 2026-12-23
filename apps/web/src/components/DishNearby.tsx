@@ -220,7 +220,7 @@ export function DishNearby({
     >
       <div className="nearby__header">
         <div className="nearby__intro">
-          <h2 id="find-nearby-heading">Find it near you</h2>
+          <h3 id="find-nearby-heading">Find it near you</h3>
           <p className="nearby__lede">
             Places near you whose name or cuisine tag on OpenStreetMap matches{" "}
             {dishName} or one of its other names. This is a live search of the
@@ -422,7 +422,7 @@ export function DishNearby({
 
       {questions.length > 0 ? (
         <div className="nearby__questions">
-          <h3 className="nearby__questions-heading">Before you order</h3>
+          <h4 className="nearby__questions-heading">Before you order</h4>
           <p className="nearby__questions-lede">
             Questions that separate {dishName} from versions that only share its
             name.

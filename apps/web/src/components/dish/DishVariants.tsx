@@ -133,9 +133,9 @@ export default function DishVariants({
     return (
       <div className="dp-variants">
         {heading ? (
-          <h2 className="dp-variants__heading" id={headingId}>
+          <h3 className="dp-variants__heading" id={headingId}>
             {heading}
-          </h2>
+          </h3>
         ) : null}
         <p className="dp-variants__empty">{emptyText}</p>
       </div>
@@ -152,9 +152,9 @@ export default function DishVariants({
   return (
     <div className="dp-variants">
       {heading ? (
-        <h2 className="dp-variants__heading" id={headingId}>
+        <h3 className="dp-variants__heading" id={headingId}>
           {heading}
-        </h2>
+        </h3>
       ) : null}
 
       {isGrid ? (
@@ -226,11 +226,11 @@ function VariantCard({ variant }: { variant: DishVariantEntry }) {
         </p>
       ) : null}
 
-      <h3 className="dp-variants__name">
+      <h4 className="dp-variants__name">
         <a className="dp-variants__name-link" href={`/dishes/${variant.slug}`}>
           {variant.name}
         </a>
-      </h3>
+      </h4>
 
       {variant.nativeName ? (
         <p className="dp-variants__native">{variant.nativeName}</p>
@@ -272,7 +272,7 @@ function VariantRow({ variant }: { variant: DishVariantEntry }) {
       ) : null}
 
       <div className="dp-variants__row-body">
-        <h3 className="dp-variants__name">
+        <h4 className="dp-variants__name">
           <a
             className="dp-variants__name-link"
             href={`/dishes/${variant.slug}`}
@@ -282,7 +282,7 @@ function VariantRow({ variant }: { variant: DishVariantEntry }) {
           {variant.nativeName ? (
             <span className="dp-variants__native">{variant.nativeName}</span>
           ) : null}
-        </h3>
+        </h4>
 
         {variant.placeName || variant.identity ? (
           <p className="dp-variants__kicker">

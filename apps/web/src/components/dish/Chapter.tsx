@@ -9,7 +9,7 @@
  * (`--fs-display-3`) · meta `‹place› · ‹role› · ‹evidence kind›` ·
  * label ≤ 45 words · "What changed" chips · quotation / scan when
  * present · evidence label + `[n] source, locator` · `<details>` "What
- * this record doesn't establish" · "Continues in ‹…› →"."
+ * this record doesn't establish" · "Next: ‹…› →"."
  *
  * EVERY PIECE OF THAT LIST IS HERE, IN THAT ORDER.
  *
@@ -45,22 +45,23 @@
  * WHAT THIS RECORD DOESN'T ESTABLISH
  * -----------------------------------
  *
- * The `<details>` is the section's conscience. A record that dates a
+ * It is in the page's one ledger now, beside the source, instead of a
+ * `<details>` under every record. It is still the section's conscience. A record that dates a
  * dish to 1942 does not establish that the dish was invented in 1942,
  * and the reader is entitled to be told exactly where the record stops.
- *
- * IT IS A `<details>`, NOT A PARAGRAPH
- * -----------------------------------
- *
- * It is closed by default because it is the exception, not the rule --
- * and because a page that opens every one of them is a page of hedges.
- * The reader who wants the limits can open them; the reader who wants
- * the story is not interrupted.
  */
 import type { ReactNode } from "react";
 
 import type { DishJourneyBeat, DishJourneyMovement } from "../../lib/api";
-import { EvidenceLabel } from "../EvidenceLabel";
+import {
+  exceptionBadge,
+  type LedgerEntry,
+} from "../../lib/editorial/citations";
+import {
+  displayCopy,
+  type OriginalExcerpt,
+} from "../../lib/editorial/script.ts";
+import { CiteMark, ExceptionTag, OriginalSource, shortSource } from "./Cite";
 
 /**
  * THE LABEL'S WORD BUDGET.
@@ -125,12 +126,16 @@ export interface ChapterProps {
    *
    * A movement is a claim about a transmission, and it exists only
    * because a historical record supports it -- never because the
-   * chapters are in order. So the "Continues in …" line is rendered
+   * chapters are in order. So the "Next: …" line is rendered
    * only when there IS such a movement.
    */
   movement?: DishJourneyMovement | null;
   /** The chapter's source's number, for the `[n]` reference. */
   sourceNumber?: number | null;
+  /** The page's source list, for the note under the claim. */
+  sources?: readonly LedgerEntry[];
+  /** The source's words, when they are not in the page's language. */
+  original?: OriginalExcerpt | null;
   /** A quotation or a scan, when the record carries one. */
   quote?: ReactNode;
 }
@@ -160,9 +165,21 @@ export default function Chapter({
   beat,
   movement,
   sourceNumber,
+  sources = [],
+  original = null,
   quote,
 }: ChapterProps) {
-  const meta = [beat.placeName, PLACE_ROLE_WORDS[beat.placeRole ?? ""]]
+  // Page copy only. A title or place the record holds in another script is
+  // in the "Original source" excerpt, never in the heading.
+  const placeName = displayCopy(beat.placeName);
+  const dateLabel =
+    displayCopy(beat.dateLabel) ??
+    (beat.yearApprox ? `c. ${beat.yearApprox}` : null);
+  const ownTitle = displayCopy(beat.title);
+  const label = displayCopy(beat.label);
+  const title = ownTitle ?? label ?? placeName ?? "Untitled record";
+  const entry = sources.find((s) => s.number === sourceNumber);
+  const meta = [placeName, PLACE_ROLE_WORDS[beat.placeRole ?? ""]]
     .filter(Boolean)
     .join(" · ");
   const kind = beat.evidenceKind
@@ -199,9 +216,13 @@ export default function Chapter({
             It is `aria-hidden`: it repeats the place name the meta row
             already carries, so a screen reader gains nothing from it.
         */}
-        <p className="dp-locator" aria-hidden="true">
-          {beat.placeName}
-        </p>
+        {placeName ? (
+          <p className="dp-locator" aria-hidden="true">
+            {/* The box holds three short lines. A full address belongs to the
+                meta row, so a long place shows its nearest name only. */}
+            {placeName.length > 28 ? placeName.split(",")[0] : placeName}
+          </p>
+        ) : null}
 
         {/*
             THE DATE.
@@ -209,110 +230,58 @@ export default function Chapter({
             The beat's own `dateLabel`, verbatim -- as precise as the
             source allows, and no more precise.
         */}
-        {beat.dateLabel ? (
-          <p className="dp-chapter__date">{beat.dateLabel}</p>
-        ) : null}
+        {dateLabel ? <p className="dp-chapter__date">{dateLabel}</p> : null}
 
         {/*
             THE TITLE.
 
-            AN H3, NOT AN H4.
+            AN H4.
 
-            The History section is an H2, and §4.6's parts -- the name
-            trail, the chapters, the stories -- are its H3s. So the
-            chapter's title is an H3, and the heading levels run 2, 3,
-            3 without a jump: the axe gate's `heading-order` rule
+            The chapter "Chronicle & standing" is the H2 and the
+            timeline is its H3, so a record's title is an H4 and the
+            levels run 2, 3, 4 without a jump: the axe gate's `heading-order` rule
             catches a skipped level, and a skipped level is a real
             defect -- a reader navigating by heading would hear the
             section, then nothing, then the chapters.
         */}
-        <h3 className="dp-chapter__title">{beat.title ?? beat.placeName}</h3>
+        <h4 className="dp-chapter__title">{title}</h4>
 
-        {metaRow ? <p className="dp-chapter__meta">{metaRow}</p> : null}
+        {metaRow ? (
+          <p className="dp-chapter__meta">
+            {metaRow}
+            {label && ownTitle ? null : <CiteMark numbers={[sourceNumber]} />}
+          </p>
+        ) : null}
 
-        <p className="dp-chapter__label">{limitLabel(beat.label)}</p>
+        {label && ownTitle ? (
+          <p className="dp-chapter__label">
+            {limitLabel(label)}
+            <CiteMark numbers={[sourceNumber]} />{" "}
+            <ExceptionTag
+              badge={exceptionBadge({
+                evidence: beat.source ? beat.confidence : "unverified",
+              })}
+            />
+          </p>
+        ) : null}
 
         {/*
-            "WHAT CHANGED" CHIPS.
+            THE NOTE.
 
-            §4.6 lists them as part of the chapter. The data that
-            carries them is the beat's `scopeNote` -- the note that
-            says what the record is about -- so the chips are drawn
-            from the fields that name the change: the place role and
-            the evidence kind, which are the two things that differ
-            from one chapter to the next.
-
-            A chip is a MONO CAPS tag in `--sub`, never a filled
-            button: a chip is a label, not an action.
+            The timeline shares its row with the map, so there is no margin
+            to put a note in. It sits under the claim instead, in the margin
+            note's own type. What the record does not establish is in the
+            ledger, with the source.
         */}
-        {beat.placeRole || kind ? (
-          <ul className="dp-chapter__changed">
-            <li className="dp-chapter__chip">
-              {PLACE_ROLE_WORDS[beat.placeRole ?? ""] ?? beat.placeRole}
-            </li>
-            {kind ? <li className="dp-chapter__chip">{kind}</li> : null}
-          </ul>
+        {entry ? (
+          <p className="dp-chapter__note">
+            {shortSource(entry)}
+            {beat.confidence === "likely" ? " (secondary source)" : ""}
+          </p>
         ) : null}
+        <OriginalSource original={original} />
 
         {quote ? <div className="dp-chapter__quote">{quote}</div> : null}
-
-        {/*
-            THE EVIDENCE, BESIDE THE CLAIM.
-
-            DESIGN.md §3: "Evidence beside the claim." The label, the
-            source's `[n]`, and the locator all sit in the chapter --
-            so a reader never has to go looking for what backs the row
-            they are reading.
-        */}
-        <p className="dp-chapter__evidence">
-          {/*
-              THE LABEL.
-
-              `resolvedTier` -- the beat's confidence IS the public
-              label ("documented | likely | possible | parallel"), so it
-              is the answer and not an input to be mapped.
-
-              And the subject is "beat", because a chapter is a record
-              of something -- an attestation, a preparation, a
-              reception -- and not a claim about the dish's identity.
-          */}
-          <EvidenceLabel
-            subject="beat"
-            resolvedTier={beat.confidence}
-            hasSource={beat.source !== null}
-          />
-          {beat.source ? (
-            <span className="dp-chapter__source">
-              {sourceNumber ? (
-                <a
-                  className="dp-chapter__sourceref"
-                  href={`#source-${sourceNumber}`}
-                >
-                  [{sourceNumber}]
-                </a>
-              ) : null}
-              {beat.source.title ?? "Source"}
-              {beat.source.year ? ` (${beat.source.year})` : ""}
-              {beat.locator ? `, ${beat.locator}` : ""}
-            </span>
-          ) : null}
-        </p>
-
-        {/*
-            WHAT THIS RECORD DOESN'T ESTABLISH.
-
-            The scope note is the record's own limit, so it is shown in
-            the reader's own words -- and it is CLOSED by default,
-            because it is the exception and not the rule.
-        */}
-        {beat.scopeNote ? (
-          <details className="dp-chapter__scope">
-            <summary className="dp-chapter__scope-summary">
-              What this record doesn't establish
-            </summary>
-            <p className="dp-chapter__scope-note">{beat.scopeNote}</p>
-          </details>
-        ) : null}
 
         {/*
             "CONTINUES IN … →"
@@ -322,9 +291,7 @@ export default function Chapter({
             map proximity never produce one.
         */}
         {movement ? (
-          <p className="dp-chapter__continues">
-            Continues in {movement.label} →
-          </p>
+          <p className="dp-chapter__continues">Next: {movement.label} →</p>
         ) : null}
       </div>
     </li>

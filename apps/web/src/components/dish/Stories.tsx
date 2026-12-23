@@ -79,11 +79,14 @@ export default function Stories({
                   account conflicts, and the sentence above it says no
                   winner is picked.
               */}
-              <EvidenceLabel
-                subject="claim"
-                resolvedTier={story.evidence}
-                hasSource={story.citation?.href !== null}
-              />
+              {story.evidence === "documented" ||
+              story.evidence === "likely" ? null : (
+                <EvidenceLabel
+                  subject="claim"
+                  resolvedTier={story.evidence}
+                  hasSource={story.citation?.href !== null}
+                />
+              )}
               {story.attributedTo ? (
                 <span className="dp-stories__attribution">
                   — {story.attributedTo}

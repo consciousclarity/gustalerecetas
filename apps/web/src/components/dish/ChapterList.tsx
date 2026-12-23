@@ -33,6 +33,8 @@
  * them.
  */
 import type { DishJourneyBeat, DishJourneyMovement } from "../../lib/api";
+import type { LedgerEntry } from "../../lib/editorial/citations";
+import type { OriginalExcerpt } from "../../lib/editorial/script";
 import Chapter from "./Chapter";
 
 export interface ChapterListProps {
@@ -42,12 +44,17 @@ export interface ChapterListProps {
   movements: DishJourneyMovement[];
   /** The source's number, by the source's id -- for the `[n]` reference. */
   sourceNumbers?: Record<string, number>;
+  sources?: readonly LedgerEntry[];
+  /** Original-language excerpts, by beat id. */
+  originals?: Record<string, OriginalExcerpt>;
 }
 
 export default function ChapterList({
   beats,
   movements,
   sourceNumbers = {},
+  sources = [],
+  originals = {},
 }: ChapterListProps) {
   /*
      THE MOVEMENT OUT OF EACH CHAPTER.
@@ -78,6 +85,8 @@ export default function ChapterList({
             beat={beat}
             movement={movement}
             sourceNumber={sourceNumber}
+            sources={sources}
+            original={originals[beat.id]}
           />
         );
       })}

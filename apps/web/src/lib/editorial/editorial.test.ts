@@ -1,0 +1,573 @@
+/**
+ * The rules behind the four chapters.
+ *
+ * Each case is a page that was wrong, reduced to the record that made it
+ * wrong. The dish names are examples; no rule names a dish.
+ */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import type { DishDepthResponse } from "../dishDepth.ts";
+import { buildDishChapters, type ChapterBeat } from "./chapters.ts";
+import { exceptionBadge, SourceLedger } from "./citations.ts";
+import { countrySupport } from "./countryStatus.ts";
+import { registersIn, sameFact, sentences, yearsIn } from "./facts.ts";
+import { buildMadeWith } from "./madeWith.ts";
+import {
+  componentNativeName,
+  displayCopy,
+  foreignScriptRatio,
+  isDisplayCopy,
+  originalExcerpt,
+} from "./script.ts";
+import { displayTechnique, techniqueConflict } from "./technique.ts";
+
+// ── Small records ─────────────────────────────────────────────────────────
+
+const cite = (title: string) => ({
+  label: title,
+  title,
+  href: null,
+  publisher: null,
+  year: null,
+});
+
+const culture = (over: Record<string, unknown>) => ({
+  id: `c-${over.label}`,
+  kind: "serving",
+  placeLabel: "Thailand",
+  periodLabel: null,
+  scopeNote: null,
+  confidence: "documented",
+  attributedTo: null,
+  evidence: "documented",
+  citation: cite("A source"),
+  ...over,
+});
+
+const note = (over: Record<string, unknown>) => ({
+  id: `n-${over.label}`,
+  sequence: 1,
+  dimension: null,
+  labelLocal: null,
+  whatChanges: null,
+  howAchieved: null,
+  whatIsPerceived: null,
+  sensoryText: null,
+  instructionText: null,
+  questionText: null,
+  answerText: null,
+  country: null,
+  region: null,
+  contextKind: null,
+  difference: null,
+  studyKind: null,
+  studyPayload: {},
+  scopeCaption: null,
+  altText: null,
+  scopeNote: null,
+  ...over,
+});
+
+const beat = (over: Partial<ChapterBeat>): ChapterBeat => ({
+  id: `b-${over.title}`,
+  title: null,
+  label: "",
+  placeName: "Bangkok, Thailand",
+  dateLabel: null,
+  yearApprox: null,
+  confidence: "documented",
+  source: { id: "s-beat", title: "The beat's source" },
+  ...over,
+});
+
+const form = (
+  id: string,
+  label: string,
+  region: string,
+  over: Record<string, unknown> = {},
+) => ({
+  id,
+  label,
+  labelLocal: null,
+  country: "Malaysia",
+  region,
+  whatChanges: `What ${label} changes.`,
+  howAchieved: null,
+  whatIsPerceived: null,
+  targetDishSlug: null,
+  evidence: "documented",
+  axes: {},
+  ...over,
+});
+
+function build(over: Record<string, unknown> = {}) {
+  const {
+    cultureItems = [],
+    notes = [],
+    venues = [],
+    ...rest
+  } = over as {
+    cultureItems?: unknown[];
+    notes?: unknown[];
+    venues?: unknown[];
+  };
+  return buildDishChapters({
+    dishName: "Tom Yum",
+    countryName: "Thailand",
+    isoCode: "TH",
+    summary: null,
+    sensory: null,
+    variants: [],
+    beats: [],
+    sources: [],
+    depth: {
+      culture: cultureItems,
+      practice: { notes },
+      venues: { today: [], history: venues },
+      nameTrail: [],
+      stories: [],
+      anatomy: { media: null, parts: [] },
+    } as unknown as DishDepthResponse,
+    ...rest,
+  } as never);
+}
+
+// ── 1. One owner per fact ─────────────────────────────────────────────────
+
+describe("fact ownership", () => {
+  const inscribed = {
+    title: "The soup enters the Representative List",
+    label:
+      "The committee inscribed the soup on UNESCO's Representative List of the Intangible Cultural Heritage of Humanity.",
+    dateLabel: "3 December 2024",
+    yearApprox: 2024,
+  };
+
+  it("an inscription recorded three times makes one register card", () => {
+    const c = build({
+      beats: [beat(inscribed)],
+      cultureItems: [
+        culture({
+          kind: "occasion",
+          label:
+            "UNESCO inscribed the soup on its Representative List in 2024.",
+        }),
+      ],
+      notes: [
+        note({
+          kind: "present_day",
+          label: "Inscribed by UNESCO",
+          difference:
+            "On 3 December 2024 the committee inscribed the soup on the Representative List.",
+          contextKind: "documented_reception",
+        }),
+      ],
+    });
+    assert.equal(c.chronicle.registers.length, 1);
+    assert.equal(c.chronicle.registers[0]?.year, 2024);
+    assert.equal(
+      c.chronicle.beats.length,
+      0,
+      "it is a card, not also a timeline row",
+    );
+    assert.equal(c.chronicle.statements.length, 0);
+    assert.equal(c.chronicle.standing.length, 0);
+    assert.equal(c.table.statements.length, 0);
+  });
+
+  it("a bid, a dossier and a promise are not an entry", () => {
+    for (const text of [
+      "The province is preparing a UNESCO dossier for the Representative List.",
+      "The minister agreed to gazette the dish as national heritage.",
+      "The dish was nominated for the UNESCO Representative List.",
+    ]) {
+      assert.deepEqual(registersIn(text), [], text);
+    }
+  });
+
+  it("a dated event on the timeline is not told again as culture", () => {
+    const c = build({
+      beats: [
+        beat({
+          title: "A cookbook prints prawn soup",
+          label: "A royal cookbook prints a recipe for prawn soup.",
+          yearApprox: 1964,
+          dateLabel: "1964",
+        }),
+      ],
+      cultureItems: [
+        culture({
+          kind: "meaning",
+          label: "A royal cookbook of 1964 prints a recipe for prawn soup.",
+        }),
+      ],
+    });
+    assert.equal(c.chronicle.beats.length, 1);
+    assert.equal(c.chronicle.statements.length, 0);
+  });
+
+  it("an undated record of the timeline's own source is not told again", () => {
+    const c = build({
+      beats: [
+        beat({
+          title: "The oldest cookbooks record only fish tom yum",
+          label: "The oldest cookbooks give only fish tom yum",
+          dateLabel: "Reign of Rama V (1868–1910)",
+          locator: "ตำรากับข้าวที่เก่าแก่ที่สุดสมัยรัชกาลที่ 5 ระบุไว้แต่ต้มยำปลา",
+          source: { id: "s", title: "A department" },
+        }),
+      ],
+      cultureItems: [
+        culture({
+          label:
+            "The oldest cookbooks, from the reign of Rama V, list only fish tom yum, made with climbing perch.",
+          citation: cite("A department"),
+        }),
+      ],
+    });
+    assert.equal(c.table.statements.length, 0);
+    assert.equal(c.chronicle.beats.length, 1);
+  });
+
+  it("a sentence about two registers gives each row its own clause", () => {
+    const c = build({
+      notes: [
+        note({
+          kind: "present_day",
+          label: "Inscribed and listed",
+          contextKind: "documented_reception",
+          difference:
+            "The soup is registered as a national intangible cultural heritage, and it is inscribed on UNESCO's Representative List of the Intangible Cultural Heritage of Humanity.",
+        }),
+      ],
+    });
+    const texts = c.chronicle.registers.map((r) => r.statement?.text);
+    assert.equal(texts.length, 2);
+    assert.ok(texts.every(Boolean), "no register is a bare name");
+    assert.notEqual(texts[0], texts[1]);
+  });
+
+  it("a sentence that weighs the tastes is about flavor, not service", () => {
+    const c = build({
+      cultureItems: [
+        culture({
+          label: "The guide describes a balance of sour, sweet, hot and salty.",
+        }),
+        culture({
+          label: "It is eaten with rice.",
+          placeLabel: "Bangkok",
+          periodLabel: "Today",
+        }),
+      ],
+    });
+    assert.equal(c.essence.statements.length, 1);
+    assert.equal(c.table.statements.length, 1);
+    assert.equal(c.table.statements[0]?.meta, "Bangkok", "today is assumed");
+  });
+
+  it("two events in one year are two facts", () => {
+    assert.equal(
+      sameFact(
+        { text: "In 2024 the committee inscribed the soup in Asunción." },
+        { text: "In 2024 a street cook denied she would close her stall." },
+      ),
+      false,
+    );
+  });
+
+  it("the long description leaves the timeline's events to the timeline", () => {
+    const c = build({
+      about:
+        "Rice is tossed in hot oil. By 1960 the dish had reached American kitchens. In 2018 the state named it a national dish.",
+      beats: [
+        beat({
+          title: "An American cookbook",
+          yearApprox: 1960,
+          dateLabel: "1960",
+        }),
+      ],
+    });
+    assert.deepEqual(c.essence.about, [
+      "Rice is tossed in hot oil. In 2018 the state named it a national dish.",
+    ]);
+  });
+
+  it("does not end a sentence at an abbreviation", () => {
+    assert.equal(
+      sentences("It opened in St. Louis c. 1900. It closed later.").length,
+      2,
+    );
+  });
+
+  it("reads Buddhist-era years", () => {
+    assert.deepEqual(yearsIn("พ.ศ. 2567"), [2024]);
+  });
+});
+
+// ── 2. Citations ──────────────────────────────────────────────────────────
+
+describe("citations", () => {
+  it("one document has one number, however it is cited", () => {
+    const ledger = new SourceLedger();
+    const a = ledger.cite({
+      title: "Laksa",
+      url: "https://www.example.sg/laksa/",
+    });
+    const b = ledger.cite({
+      label: "Laksa (Infopedia)",
+      href: "http://example.sg/laksa#top",
+    });
+    assert.equal(a, b);
+    assert.equal(ledger.entries().length, 1);
+  });
+
+  it("only exceptions carry a badge", () => {
+    assert.equal(exceptionBadge({ evidence: "documented" }), null);
+    assert.equal(exceptionBadge({ evidence: "likely" }), null);
+    assert.equal(exceptionBadge({ evidence: "disputed" }), "Disputed");
+    assert.equal(
+      exceptionBadge({ evidence: "documented", oral: true }),
+      "Oral tradition",
+    );
+    assert.equal(exceptionBadge({ evidence: null }), "Unverified");
+  });
+
+  it("a source about one form cannot document the whole dish's flavor", () => {
+    const c = build({
+      dishName: "Laksa",
+      countryName: "Singapore",
+      isoCode: "SG",
+      variants: [
+        form("v1", "Katong Laksa", "Katong"),
+        form("v2", "Penang Asam Laksa", "Penang"),
+        form("v3", "Sarawak Laksa", "Sarawak"),
+      ],
+      sensory: {
+        flavorTags: ["rich"],
+        heatLevel: "hot",
+        textureTags: ["creamy"],
+        evidence: "documented",
+        citation: cite("JKKN — LAKSA PENANG"),
+      },
+    });
+    assert.equal(c.essence.sensory?.number, null);
+    assert.equal(c.essence.sensory?.badge, "Unverified");
+    const penang = c.craft.rows.find((r) => r.key === "v2");
+    assert.equal(
+      penang?.numbers.length,
+      1,
+      "the source moved to the form it describes",
+    );
+    for (const r of c.craft.rows)
+      if (r.key !== "v2") assert.equal(r.numbers.length, 0);
+  });
+});
+
+describe("the country's status", () => {
+  const support = (over: Record<string, unknown>) =>
+    countrySupport({
+      isoCode: "TH",
+      name: "Thailand",
+      depth: null,
+      beats: [],
+      ...over,
+    } as never);
+
+  it("is documented when a documented record places the dish there", () => {
+    const s = support({
+      depth: {
+        culture: [
+          culture({ label: "x", placeLabel: "กรุงเทพมหานคร ประเทศไทย" }),
+        ],
+        practice: null,
+      },
+    });
+    assert.equal(
+      s.documented,
+      true,
+      "the country is recognised in the record's own language",
+    );
+  });
+
+  it("is not documented by a record that the dish arrived there", () => {
+    const s = countrySupport({
+      isoCode: "IL",
+      name: "Israel",
+      depth: null,
+      beats: [
+        {
+          id: "b",
+          placeName: "Tel Aviv, Israel",
+          confidence: "documented",
+          placeRole: "adaptation",
+          source: { title: "s" },
+        },
+      ],
+    });
+    assert.equal(s.documented, false);
+  });
+
+  it("is not documented by an unverified record", () => {
+    const s = support({
+      depth: {
+        culture: [culture({ label: "x", evidence: "unverified" })],
+        practice: null,
+      },
+    });
+    assert.equal(s.documented, false);
+  });
+});
+
+// ── 3. Locale ─────────────────────────────────────────────────────────────
+
+describe("locale isolation", () => {
+  const thai = "ต้มยำกุ้งแบ่งเป็นสองประเภท คือต้มยำกุ้งน้ำใส";
+
+  it("allows a native term inside a sentence, and not a native sentence", () => {
+    assert.ok(
+      isDisplayCopy(
+        "The clear kind, called ต้มยำ in the capital, takes no coconut milk at all.",
+      ),
+    );
+    assert.equal(displayCopy(thai), null);
+    assert.ok(foreignScriptRatio(thai) > 0.9);
+    assert.ok(
+      isDisplayCopy("トムヤムクン", "ja"),
+      "a Japanese page is written in Japanese",
+    );
+  });
+
+  it("an untranslated record becomes an excerpt, never page copy", () => {
+    assert.equal(originalExcerpt(thai)?.language, "Thai");
+    const c = build({
+      cultureItems: [culture({ label: thai, placeLabel: "กรุงเทพมหานคร" })],
+    });
+    const all = [
+      ...c.table.statements,
+      ...c.craft.statements,
+      ...c.chronicle.statements,
+    ];
+    assert.equal(all.length, 1);
+    assert.equal(all[0]?.text, null);
+    assert.equal(all[0]?.meta, null);
+    assert.equal(all[0]?.original?.text, thai);
+  });
+});
+
+// ── 4. Made with, and the technique ───────────────────────────────────────
+
+describe("made with", () => {
+  const ingredients = [
+    {
+      name: "Coconut Milk",
+      slug: "coconut-milk",
+      category: "cream-and-cream-products",
+    },
+    {
+      name: "Tamarind",
+      slug: "tamarind",
+      preparationNote: "Used in the Penang form",
+    },
+    { name: "Garlic", slug: "garlic" },
+    { name: "Peanuts", slug: "peanuts", isOptional: true },
+  ];
+  const parts = [
+    "Coconut milk broth",
+    "Rice noodles",
+    "Prawns",
+    "Laksa leaf",
+    "Serving bowl",
+  ].map((label) => ({
+    label,
+    componentRef: label.toLowerCase().replaceAll(" ", "-"),
+  }));
+  const variants = [
+    form("v1", "Katong Laksa", "Katong"),
+    form("v2", "Penang Asam Laksa", "Penang"),
+  ];
+
+  it("joins the plate and the list, without repeats, vessels or one form's item", () => {
+    const { pills, variantOnly } = buildMadeWith({
+      dishName: "Laksa",
+      ingredients,
+      parts,
+      variants,
+    });
+    assert.deepEqual(pills.map((p) => p.name).sort(), [
+      "Coconut Milk",
+      "Garlic",
+      "Laksa leaf",
+      "Prawns",
+      "Rice noodles",
+    ]);
+    assert.deepEqual(
+      variantOnly.map((p) => p.name),
+      ["Tamarind"],
+    );
+  });
+
+  it("invents nothing for a dish with no records", () => {
+    assert.deepEqual(
+      buildMadeWith({ dishName: "X", ingredients: [], parts: [] }).pills,
+      [],
+    );
+  });
+});
+
+describe("technique", () => {
+  const t = (slug: string) => [{ slug, isPrimary: true }];
+
+  it("a soup is never braised", () => {
+    const r = displayTechnique({ family: "soup", techniques: t("braising") });
+    assert.equal(r.label, "Simmering");
+    assert.equal(r.rejected.length, 1);
+  });
+
+  it("a stew still is", () => {
+    assert.equal(
+      displayTechnique({ family: "stew", techniques: t("braising") }).label,
+      "Braising",
+    );
+  });
+
+  it("a cold dessert is not baked, and a tart is", () => {
+    const why = (d: string) =>
+      techniqueConflict("baking", null, ["dessert"], d);
+    assert.ok(why("A shaved-ice dessert with beans and jellies."));
+    assert.equal(why("An upside-down tart of caramelised apples."), null);
+  });
+
+  it("a dish with no technique recorded keeps its gap", () => {
+    assert.equal(
+      displayTechnique({ family: "soup", techniques: [] }).label,
+      null,
+    );
+  });
+
+  it("a value outside the list is not shown", () => {
+    assert.ok(techniqueConflict("magic", null));
+  });
+});
+
+// ── 5. Component names ────────────────────────────────────────────────────
+
+describe("a component's native name", () => {
+  it("never falls back to the dish's name", () => {
+    const part = { label: "Coconut milk broth", labelZh: "لاكسا" };
+    assert.equal(componentNativeName(part, ["Laksa", "لاكسا"], "SG"), null);
+  });
+
+  it("must be in a script the country uses", () => {
+    const part = { label: "Broth", labelZh: "مرق" };
+    assert.equal(componentNativeName(part, ["Laksa"], "SG"), null);
+    assert.equal(componentNativeName(part, ["Harira"], "MA"), "مرق");
+    assert.equal(
+      componentNativeName(
+        { label: "Lime leaf", labelZh: "ใบมะกรูด" },
+        ["Tom Yum"],
+        "TH",
+      ),
+      "ใบมะกรูด",
+    );
+  });
+});

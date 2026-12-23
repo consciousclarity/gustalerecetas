@@ -255,8 +255,8 @@ assert.ok(
 // named by its heading, so `aria-labelledby` points at the same id.
 const sectionSource = read("components", "dish", "SectionShell.tsx");
 assert.ok(
-  /<h2 id=\{id\}/.test(sectionSource),
-  "the Section shell must put the id on its H2",
+  /<Heading[\s\S]{0,40}id=\{id\}/.test(sectionSource),
+  "the Section shell must put the id on its heading",
 );
 assert.ok(
   /aria-labelledby=\{id\}/.test(sectionSource),
@@ -332,11 +332,9 @@ assert.ok(
 // page, and a section that appears in none of them is a section whose
 // rail link would land nowhere -- which is the failure this catches.
 const ALL_SOURCES = [
-  read("components", "DishContentSections.tsx"),
   read("components", "DishDetail.tsx"),
   read("components", "DishAnatomyExplorer.tsx"),
   read("components", "DishHistory.tsx"),
-  read("components", "DishDepthReader.tsx"),
   read("pages", "dishes", "[slug].astro"),
   // The page body both dish routes render: "Where it belongs" and,
   // beside its drawing, "What's in it".
@@ -367,21 +365,14 @@ function idKeyFor(id: string): string {
 
 // ── 6. The section order is fixed, and every section has a line ──────────
 //
-// Locks the current registry order (`DISH_SECTION_ORDER`) during WP-V3
-// Step 1 (full section reordering into DISH-PAGE.md §2's final order
-// happens across Steps 2–5 as each section is rebuilt).
+// The rail is the overview, the four chapters and the ledger, on every dish.
 const EXPECTED_ORDER = [
   "Overview",
-  "Where it belongs",
-  "Anatomy",
-  "Ingredients",
-  "Culture",
-  "Where to eat it",
-  "History",
-  "Connections",
-  "Variants",
-  "Recipes",
-  "Sources",
+  "Essence & flavor",
+  "Craft & regional variants",
+  "Chronicle & standing",
+  "At the table & kinship",
+  "Sources & provenance",
 ];
 assert.deepEqual(
   DISH_SECTION_ORDER.map((e) => e.label),

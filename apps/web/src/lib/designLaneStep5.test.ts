@@ -204,10 +204,10 @@ describe("§4.8 Connections", () => {
     assert.ok(columns > 0 && diaspora > columns, "the diaspora comes after");
   });
 
-  it("threads are an H3 with a role and a 30-word explanation", () => {
+  it("threads are an H4 with a role and a 30-word explanation", () => {
     const s = source("DishConnections.tsx");
     assert.match(s, /dp-threads__heading/);
-    assert.match(s, /<h3 className="dp-threads__heading"/);
+    assert.match(s, /<h4 className="dp-threads__heading"/);
     assert.match(s, /THREAD_WORD_LIMIT = 30/);
   });
 
@@ -350,59 +350,15 @@ describe("§4.11 Edit line and sources", () => {
     assert.match(guard, /dp-edit-line__suggest/);
   });
 
-  it("the sources are an <ol> whose rows carry id='source-‹n›'", () => {
-    const s = source("SourcesList.tsx");
-    assert.match(s, /<ol className="dp-sources__list">/);
-    assert.match(s, /sourceAnchorId\(number\)/);
-    assert.match(libSource("dishSources.ts"), /`source-\$\{number\}`/);
+  it("the ledger is one ordered list whose rows carry id='source-‹n›'", () => {
+    const s = source("SourcesLedger.tsx");
+    assert.match(s, /<ol/);
+    assert.match(s, /source-\$\{/);
+    assert.match(s, /<details/);
   });
 
-  it("the numbering is ONE numbering, used by both sides", () => {
-    const lib = libSource("dishSources.ts");
-    assert.match(lib, /export function numberSources/);
-    assert.match(lib, /export function chapterSourceNumber/);
-  });
-
-  it("the row carries [n], a linked title, the year, the tier and the host", () => {
-    const s = source("SourcesList.tsx");
-    assert.match(s, /dp-sources__number/);
-    assert.match(s, /dp-sources__title/);
-    assert.match(s, /dp-sources__year/);
-    assert.match(s, /dp-sources__tier/);
-    assert.match(s, /dp-sources__host/);
-  });
-
-  it("the title links to the site's own source page", () => {
-    const s = source("SourcesList.tsx");
-    assert.match(s, /href=\{`\/sources\/\$\{source\.sourceId\}`\}/);
-  });
-
-  it("the row shows the locators used", () => {
-    const s = source("SourcesList.tsx");
-    assert.match(s, /dp-sources__locator/);
-    assert.match(s, /locators\[source\.sourceId\]/);
-  });
-
-  it("the row shows the 'Supports:' back-links", () => {
-    const s = source("SourcesList.tsx");
-    assert.match(s, /Supports:/);
-  });
-
-  it("the back-links point at the chapters' anchors", () => {
-    const s = source("SourcesList.tsx");
-    assert.match(s, /dp-sources__supports-link/);
-    assert.match(s, /href=\{`#\$\{claim\.anchor\}`\}/);
-    const lib = libSource("dishSources.ts");
-    assert.match(lib, /export function claimsBySource/);
-    assert.match(lib, /export function chapterAnchorId/);
-    assert.match(lib, /`chapter-\$\{sequence\}`/);
-  });
-
-  it("more than twelve sources show twelve and a 'Show all ‹n› sources' link", () => {
-    const s = source("SourcesList.tsx");
-    assert.match(s, /SOURCES_SHOWN_DESKTOP = 12/);
-    assert.match(s, /SOURCES_SHOWN_PHONE = 3/);
-    assert.match(s, /showAllText/);
+  it("a row links back to the claims it supports", () => {
+    assert.match(source("SourcesLedger.tsx"), /href=\{`#\$\{/);
   });
 
   it("the footer's evidence note is the spec's", () => {
@@ -426,10 +382,11 @@ describe("§4.3 the community account's attribution", () => {
     assert.match(libSource("dishDepth.ts"), /attributedTo: string \| null/);
   });
 
-  it("the community account renders it", () => {
-    const s = source("DishCulture.tsx");
-    assert.match(s, /dp-culture__attribution/);
-    assert.match(s, /isCommunity && item\.attributedTo/);
+  it("an account names its teller, and only an account does", () => {
+    assert.match(
+      readFileSync(join(LIB_DIR, "editorial", "chapters.ts"), "utf8"),
+      /item\.kind === "community_account"\s*\? displayCopy\(item\.attributedTo/,
+    );
   });
 
   it("the API sends it", () => {
@@ -448,18 +405,6 @@ describe("§4.3 the community account's attribution", () => {
     );
     assert.match(api, /attributedTo: dishCultureItems\.attributedTo/);
     assert.match(api, /attributedTo: row\.attributedTo/);
-  });
-});
-
-describe("the source list and the chapters agree", () => {
-  it("the chapter's [n] links to #source-‹n›", () => {
-    const chapter = readFileSync(join(COMPONENT_DIR, "Chapter.tsx"), "utf8");
-    assert.match(chapter, /href=\{`#source-\$\{sourceNumber\}`\}/);
-  });
-
-  it("the chapter's number comes from the list's numbering", () => {
-    const lib = libSource("dishSources.ts");
-    assert.match(lib, /chapterSourceNumber/);
   });
 });
 

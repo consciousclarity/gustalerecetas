@@ -127,7 +127,7 @@ function clampCoord(val: number): number {
 export function buildAutoAnnotatePrompt(ctx: AutoAnnotateDishContext): string {
   const nativeLine =
     ctx.nativeNames.length > 0
-      ? `Native / local names: ${ctx.nativeNames.slice(0, 5).join(", ")}`
+      ? `Names of the WHOLE DISH, never of one part: ${ctx.nativeNames.slice(0, 5).join(", ")}`
       : "";
   const ingLines =
     ctx.ingredients.length > 0
@@ -164,7 +164,7 @@ export function buildAutoAnnotatePrompt(ctx: AutoAnnotateDishContext): string {
     '      "xPct": 42.5,',
     '      "yPct": 38.0,',
     '      "label": "Short English name of the visible part",',
-    '      "labelZh": "Name in the dish\'s own language/script (or null if none)",',
+    '      "labelZh": "This PART\'s own name in the language of the dish\'s home region, or null. Never the name of the dish.",',
     '      "whatItDoes": "One concise culinary sentence explaining what this part contributes to the dish.",',
     '      "componentRef": "matching-ingredient-slug-or-kebab-case-key"',
     "    }",
@@ -176,7 +176,17 @@ export function buildAutoAnnotatePrompt(ctx: AutoAnnotateDishContext): string {
 }
 
 /** Parse and normalize the vision model's JSON into validated AnnotationInput[]. */
-export function parseVisionAnnotations(rawText: string): AnnotationInput[] {
+export function parseVisionAnnotations(
+  rawText: string,
+  /**
+   * Every name of the dish. The prompt has to give the model these, and it
+   * copied one onto a part: laksa's coconut broth was subtitled "laksa" in
+   * Arabic. A part that carries its dish's name has no name of its own.
+   */
+  dishNames: readonly string[] = [],
+): AnnotationInput[] {
+  const fold = (s: string) => s.normalize("NFKC").trim().toLocaleLowerCase();
+  const reserved = new Set(dishNames.map(fold));
   const trimmed = rawText.trim();
   const unfenced = trimmed
     .replace(/^```(?:json)?\s*/i, "")
@@ -250,7 +260,10 @@ export function parseVisionAnnotations(rawText: string): AnnotationInput[] {
     xPct: clampCoord(m.xPct * scale),
     yPct: clampCoord(m.yPct * scale),
     label: m.label,
-    labelZh: m.labelZh && m.labelZh.length > 0 ? m.labelZh : null,
+    labelZh:
+      m.labelZh && m.labelZh.length > 0 && !reserved.has(fold(m.labelZh))
+        ? m.labelZh
+        : null,
     whatItDoes: m.whatItDoes && m.whatItDoes.length > 0 ? m.whatItDoes : null,
     componentRef: slugifyComponentRef(m.componentRef || m.label),
     citationId: null,
@@ -502,7 +515,10 @@ export async function autoAnnotateIllustration(
     apiKey: options.apiKey,
   });
 
-  const annotations = parseVisionAnnotations(rawText);
+  const annotations = parseVisionAnnotations(rawText, [
+    dishRow.canonicalName,
+    ...nameRows.map((n) => n.name),
+  ]);
   return {
     annotations,
     provider: "gemini",

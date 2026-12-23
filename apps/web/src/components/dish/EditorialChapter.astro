@@ -1,0 +1,50 @@
+---
+/*
+ * ONE OF THE PAGE'S FOUR CHAPTERS.
+ *
+ * It owns the chapter's H2, its anchor and, below 1280 px, the drawer that
+ * replaces the margin notes. The parts inside use H3.
+ *
+ * `aliases` keeps the old section anchors alive. A link to
+ * `#connections-heading` or `#where-to-eat-heading` that was shared before
+ * the four chapters existed still lands in the right place.
+ */
+import type { LedgerEntry } from "../../lib/editorial/citations";
+import { shortSource } from "./Cite";
+
+export interface Props {
+  id: string;
+  title: string;
+  kicker: string;
+  /** The sources this chapter cites. */
+  sources?: readonly LedgerEntry[];
+  aliases?: readonly string[];
+}
+const { id, title, kicker, sources = [], aliases = [] } = Astro.props;
+---
+
+<section class="dp-editorial" aria-labelledby={id}>
+  {aliases.map((alias) => <span id={alias} class="dp-alias" />)}
+  <p class="dp-kicker">{kicker}</p>
+  <h2 id={id} class="dp-section__title dp-ink-rule">{title}</h2>
+  <slot />
+  {
+    sources.length > 0 && (
+      <details class="dp-drawer">
+        <summary class="dp-drawer__summary">
+          Sources for this chapter ({sources.length})
+        </summary>
+        <ol class="dp-drawer__list">
+          {sources.map((s) => (
+            <li>
+              <a class="dp-drawer__link" href={`#source-${s.number}`}>
+                <span class="dp-drawer__number">{s.number}</span>
+                {shortSource(s)}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    )
+  }
+</section>

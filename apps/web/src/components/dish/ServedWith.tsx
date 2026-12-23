@@ -14,24 +14,28 @@ import {
   accompanimentRoleLabel,
   sortAccompaniments,
 } from "../../lib/dishSpectrum";
+import { exceptionBadge } from "../../lib/editorial/citations";
 import type { DishAccompaniment } from "../../types/dish";
-import { Badge, Citation } from "../depthCitation";
+import { CiteMark, ExceptionTag } from "./Cite";
 
 export interface ServedWithProps {
   accompaniments?: readonly DishAccompaniment[] | null;
   heading?: string;
+  /** The page's source number for each entry, by id. */
+  numbers?: Record<string, number>;
 }
 
 export function ServedWith({
   accompaniments,
   heading = "Served with",
+  numbers = {},
 }: ServedWithProps) {
   if (!accompaniments || accompaniments.length === 0) return null;
 
   const sorted = sortAccompaniments(accompaniments);
 
   return (
-    <div className="dp-served-with">
+    <div className="dp-served-with" id="served-with">
       <h3 className="dp-served-with__heading">{heading}</h3>
       <ul className="dp-served-with__grid">
         {sorted.map((item) => {
@@ -60,18 +64,14 @@ export function ServedWith({
                     {item.labelLocal}
                   </span>
                 ) : null}
+                <CiteMark numbers={[numbers[item.id]]} />{" "}
+                <ExceptionTag
+                  badge={exceptionBadge({ evidence: item.evidence })}
+                />
               </p>
               {item.explanation ? (
                 <p className="dp-served-with__desc">{item.explanation}</p>
               ) : null}
-              <div className="dp-served-with__foot">
-                <Badge evidence={item.evidence} />
-                {item.citation ? (
-                  <span className="dp-served-with__source">
-                    <Citation citation={item.citation} />
-                  </span>
-                ) : null}
-              </div>
             </li>
           );
         })}

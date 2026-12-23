@@ -58,28 +58,6 @@ test("the section ids are unique", () => {
   );
 });
 
-test("the section order is the owner's", () => {
-  // The researched depth sits between Overview and History, and the
-  // History section's own subsections -- the Name trail and the
-  // Stories -- are headings INSIDE it, not sections of their own.
-  assert.deepEqual(
-    DISH_SECTION_ORDER.map((entry) => entry.label),
-    [
-      "Overview",
-      "Where it belongs",
-      "Anatomy",
-      "Ingredients",
-      "Culture",
-      "Where to eat it",
-      "History",
-      "Connections",
-      "Variants",
-      "Recipes",
-      "Sources",
-    ],
-  );
-});
-
 // ── The sections' headings ────────────────────────────────────────────────
 //
 // Each section's HEADING carries the section's id. The wrapper <section>
@@ -87,15 +65,8 @@ test("the section order is the owner's", () => {
 // the document would have the same id twice.
 
 const SECTION_COMPONENTS = [
-  {
-    file: "DishContentSections.tsx",
-    ids: ["connections", "variants", "recipes", "sources"],
-  },
-  {
-    // "What's in it" renders beside its drawing, in the page body.
-    file: "DishPageBody.astro",
-    ids: ["ingredients"],
-  },
+  { file: "DishPageBody.astro", ids: ["ingredients", "where"] },
+  { file: join("dish", "KinshipBody.tsx"), ids: ["connections", "recipes"] },
 ];
 
 /**
@@ -175,7 +146,7 @@ test("no section heading and its wrapper claim the same id", () => {
       // on the H2, not on the wrapper.
       const headingHoldsIt =
         headingOwnsId(source, key) ||
-        (shell.includes("<h2 id={id}") &&
+        (/<Heading[\s\S]{0,40}id=\{id\}/.test(shell) &&
           source.includes(`id={DISH_SECTION_IDS.${key}}`));
       assert.ok(
         headingHoldsIt,
@@ -231,95 +202,43 @@ test("the heading and the wrapper do not both carry the id", () => {
 
 // ── The nav ───────────────────────────────────────────────────────────────
 
-test("the nav offers every section the page renders", () => {
-  // The page always renders History — with an explicit empty state when
-  // there is no dated record — so the nav always offers it.
-  const links = buildSectionLinks({
-    hasWhere: true,
-    hasHistory: true,
-    hasConnections: true,
-    hasVariants: true,
-    hasIngredients: true,
-    hasRecipes: true,
-    hasSources: true,
-  });
-
-  assert.deepEqual(
-    links.map((link) => link.label),
-    [
-      "Overview",
-      "Where it belongs",
-      "Ingredients",
-      "History",
-      "Connections",
-      "Variants",
-      "Recipes",
-      "Sources",
-    ],
-    "the nav's links do not cover the page's sections",
-  );
+test("every nav link reaches a chapter the page mounts", () => {
+  const body = read(COMPONENTS, "DishPageBody.astro");
+  const chapter = read(COMPONENTS, "dish", "EditorialChapter.astro");
+  assert.match(chapter, /<h2 id=\{id\}/);
+  for (const link of buildSectionLinks()) {
+    if (link.id === DISH_SECTION_IDS.overview) continue;
+    const key = Object.entries(DISH_SECTION_IDS).find(([, v]) => v === link.id);
+    assert.ok(key, `#${link.id} is not a registered section id`);
+    assert.match(
+      body,
+      new RegExp(`<EditorialChapter\\s+id=\\{DISH_SECTION_IDS\\.${key[0]}\\}`),
+      `no chapter carries #${link.id}`,
+    );
+  }
 });
 
-test("a section the page does not render gets no nav link", () => {
-  const links = buildSectionLinks({
-    hasWhere: true,
-    hasHistory: true,
-    hasConnections: false,
-    hasVariants: false,
-    hasIngredients: true,
-    hasRecipes: false,
-    hasSources: true,
-  });
-
-  const labels = links.map((link) => link.label);
-  assert.ok(!labels.includes("Connections"), "a link to a missing section");
-  assert.ok(!labels.includes("Variants"), "a link to a missing section");
-  assert.ok(!labels.includes("Recipes"), "a link to a missing section");
-  assert.ok(labels.includes("Ingredients"), "a rendered section lost its link");
-});
-
-test("every nav link points at a registered id", () => {
-  const known = new Set(Object.values(DISH_SECTION_IDS));
-  const links = buildSectionLinks({
-    hasWhere: true,
-    hasHistory: true,
-    hasConnections: true,
-    hasVariants: true,
-    hasIngredients: true,
-    hasRecipes: true,
-    hasSources: true,
-  });
-
-  for (const link of links) {
+test("every anchor the page has ever used still resolves", () => {
+  // Links to these were shared before the four chapters existed. Each is a
+  // heading, or an alias at the top of the chapter that owns the subject.
+  const sources = [
+    ["DishPageBody.astro"],
+    ["DishDetail.tsx"],
+    ["DishAnatomyExplorer.tsx"],
+    ["dish", "KinshipBody.tsx"],
+    ["dish", "CraftBody.tsx"],
+  ]
+    .map((parts) => read(COMPONENTS, ...parts))
+    .join("\n");
+  for (const key of Object.keys(DISH_SECTION_IDS)) {
     assert.ok(
-      known.has(link.id),
-      `the nav links to #${link.id}, which is not a registered section id`,
+      sources.includes(`DISH_SECTION_IDS.${key}`),
+      `#${(DISH_SECTION_IDS as Record<string, string>)[key]} has no home`,
     );
   }
 });
 
 // ── The page ──────────────────────────────────────────────────────────────
-
-test("the page passes a flag for every section the nav can link to", () => {
-  // The flags are passed by the shared BODY -- the one template both
-  // dish routes render.
-  const source = read(COMPONENTS, "DishPageBody.astro");
-
-  for (const flag of [
-    "hasWhere",
-    "hasHistory",
-    "hasConnections",
-    "hasVariants",
-    "hasIngredients",
-    "hasRecipes",
-    "hasSources",
-  ]) {
-    assert.ok(
-      source.includes(`${flag}=`),
-      `the page does not tell the nav whether it renders ${flag} — the nav would guess`,
-    );
-  }
-});
 
 test("the overview island does not receive the data of sections it does not render", () => {
   const source = read(COMPONENTS, "DishPageBody.astro");
@@ -357,43 +276,14 @@ test("the overview island does not receive the data of sections it does not rend
     "the overview island does not receive preparations, so the Technique row cannot carry the method",
   );
 
-  // `ingredients=` IS passed too, and for the same kind of reason.
-  //
-  // This test used to BAN `ingredients=`, because at the time the
-  // ingredients belonged to the "Prepared components" section -- a
-  // section BELOW the map, rendered by `DishContentSections`, not by the
-  // overview island. Passing them would have pulled the whole list into
-  // the island's JavaScript bundle for nothing.
-  //
-  // But the design moved. The first screen now leads with a KEY
-  // INGREDIENT STRIP -- the handful of ingredients a reader would NAME
-  // to identify the dish -- and that strip is rendered by the overview
-  // island (`DishFirstScreen`, inside `DishDetail`). So the overview
-  // island now genuinely renders ingredients, and passing them is
-  // correct.
-  //
-  // The point of this test is not "no data ever reaches the island". It
-  // is "the island receives the data of the sections it RENDERS, and no
-  // more". `ingredients=` is now one of the sections it renders, so it
-  // belongs in the exception list -- and the assertion that matters is
-  // that the KEY INGREDIENTS, not the whole list, are what crosses.
+  // The key ingredient strip is in the header, so the island gets the PILLS:
+  // eight names and slugs, never the whole ingredient list.
+  assert.ok(island.includes("madeWith="), "the strip has no pills to render");
   assert.ok(
-    island.includes("ingredients="),
-    "the overview island does not receive ingredients, so it cannot render the key-ingredient strip",
+    !island.includes("ingredients="),
+    "the island receives the whole ingredient list",
   );
-
-  // And the island is handed the KEY ingredients, not the full list.
-  //
-  // This is the part that can rot. If the page ever passes the whole
-  // ingredient list -- 23 rows for a moussaka -- the island's bundle
-  // grows with every ingredient of every dish on the page, which is
-  // exactly the waste this test was written to prevent.
   const dishDetail = read(COMPONENTS, "DishDetail.tsx");
-  assert.match(
-    dishDetail,
-    /ingredients=\{keyIngredients\}/,
-    "the island must receive the KEY ingredients, not the whole ingredient list",
-  );
 
   // The strip itself must be rendered by the island's first screen.
   //

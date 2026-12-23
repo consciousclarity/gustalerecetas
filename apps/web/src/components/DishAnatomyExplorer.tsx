@@ -92,11 +92,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { anatomyHeading } from "../lib/anatomyHeading";
 import type { IngredientPageIndex } from "../lib/anatomyStack";
 import type { DepthAnatomy, DepthAnatomyPart } from "../lib/dishDepth";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
+import { DISH_CHAPTER_STRINGS } from "../lib/dishStrings";
 import { readDrawingMarkerPercents } from "../lib/drawingMarkers";
+import { componentNativeName } from "../lib/editorial/script.ts";
 import {
   computeImageBox,
   type ImageBox,
@@ -118,12 +119,12 @@ export interface DishAnatomyExplorerProps {
   /** The dish's name — the fallback heading and the empty-state text. */
   dishName: string;
   /**
-   * The editor's own name for the section — "Inside this bowl",
-   * "Around the pot", "Inside the layers", "On the platter",
-   * "Inside this taco". When it is absent, the section is called
-   * "Anatomy", which is what the page has always called it.
+   * Every name of the dish, and its origin country. They decide whether a
+   * part's native subtitle may be shown: a part is never named after the
+   * dish, and never in a script its country does not use.
    */
-  sectionLabel?: string | null;
+  dishNames?: readonly string[];
+  originIsoCode?: string | null;
   /**
    * The dish's one-sentence definition, for the baseline state. The
    * baseline has to say something useful, and the only sentence the
@@ -168,7 +169,8 @@ export interface DishAnatomyExplorerProps {
 export function DishAnatomyExplorer({
   anatomy,
   dishName,
-  sectionLabel,
+  dishNames = [],
+  originIsoCode = null,
   description,
   ingredients,
   knownIngredientSlugs,
@@ -176,11 +178,8 @@ export function DishAnatomyExplorer({
 }: DishAnatomyExplorerProps) {
   const parts = anatomy.parts ?? [];
   const media = anatomy.media;
-  // The heading is the editor's label when the record carries one,
-  // and otherwise it is derived from the drawing's own alt text --
-  // which names the vessel. See ../lib/anatomyHeading.ts for why it
-  // is derived and not stored.
-  const heading = anatomyHeading(media?.altText, sectionLabel);
+  // The same heading on every dish. See DISH_CHAPTER_STRINGS.
+  const heading = DISH_CHAPTER_STRINGS.anatomy;
 
   // ── The parts that can actually be shown ──────────────────────────
   //
@@ -190,7 +189,12 @@ export function DishAnatomyExplorer({
   // description, so this is belt and braces — but the render must not
   // assume the database's constraint, because a legacy row could
   // predate it.
-  const shown = parts.filter((p) => p.label && p.label.trim().length > 0);
+  const shown = parts
+    .filter((p) => p.label && p.label.trim().length > 0)
+    .map((p) => ({
+      ...p,
+      labelZh: componentNativeName(p, [dishName, ...dishNames], originIsoCode),
+    }));
 
   if (!media || shown.length === 0) {
     return (
@@ -489,7 +493,9 @@ function AnatomyInteractive({
       className="dish-content__section depth-section depth-section--anatomy"
       aria-labelledby={DISH_SECTION_IDS.anatomy}
     >
-      <h2 id={DISH_SECTION_IDS.anatomy}>{heading}</h2>
+      <h3 id={DISH_SECTION_IDS.anatomy} className="dp-part__title">
+        {heading}
+      </h3>
 
       <div className="field-guide-anatomy">
         {/*
@@ -622,7 +628,7 @@ function AnatomyInteractive({
           */}
           {media.aiIllustration ? (
             <p className="field-guide-anatomy__ai-note">
-              An AI-generated illustration of {dishName}, not a photograph.
+              {DISH_CHAPTER_STRINGS.diagramCredit}
             </p>
           ) : null}
         </div>
@@ -697,21 +703,10 @@ function AnatomyInteractive({
               never left with a bare "AI-generated" and nothing else.
             */}
             <p className="field-guide-scope__ai">
-              <strong>This is an AI-generated illustration</strong>
-              {media.aiIllustration.provider && media.aiIllustration.model
-                ? `, made with ${media.aiIllustration.provider} ${media.aiIllustration.model}`
-                : ""}
-              . It is an illustration of the dish as described, not a photograph
-              of any one plate, and it is not evidence for a historical or venue
-              claim.
+              {DISH_CHAPTER_STRINGS.diagramScope}
             </p>
             {media.aiIllustration.scopeCaption ? (
               <p>{media.aiIllustration.scopeCaption}</p>
-            ) : null}
-            {media.aiIllustration.generatedAt ? (
-              <p className="field-guide-scope__credit">
-                Generated {media.aiIllustration.generatedAt.slice(0, 10)}
-              </p>
             ) : null}
           </>
         ) : (
@@ -721,16 +716,21 @@ function AnatomyInteractive({
             a part sits, not how it looks on any one plate.
           </p>
         )}
-        {media.credit ? (
+        {/*
+          The credit of a generated diagram names the tool that made it.
+          That is production metadata, so it stays in the admin and the
+          public credit is one fixed line.
+        */}
+        {media.aiIllustration ? (
+          <p className="field-guide-scope__credit">
+            {DISH_CHAPTER_STRINGS.diagramCredit}
+          </p>
+        ) : media.credit ? (
           <p className="field-guide-scope__credit">
             {media.credit}
             {media.license ? ` · ${media.license}` : null}
           </p>
         ) : null}
-        <p>
-          Every part carries its own source. Where the sources disagree, the
-          page says so.
-        </p>
         <button
           type="button"
           className="field-guide-scope__close"
@@ -754,12 +754,12 @@ function AnatomyPartDetail({
 }) {
   return (
     <div className="field-guide-detail">
-      <h3 id={headingId} className="field-guide-detail__heading">
+      <h4 id={headingId} className="field-guide-detail__heading">
         <span className="field-guide-detail__number" aria-hidden="true">
           {part.number}
         </span>
         {part.label}
-      </h3>
+      </h4>
       {part.labelZh ? (
         <p className="field-guide-detail__native">{part.labelZh}</p>
       ) : null}
@@ -772,7 +772,10 @@ function AnatomyPartDetail({
            silently repairs by closing the outer one, and which React
            then reports as a hydration mismatch. The gate caught it. */
         <div className="field-guide-detail__foot">
-          <Badge evidence={part.evidence} />
+          {part.evidence === "documented" ||
+          part.evidence === "likely" ? null : (
+            <Badge evidence={part.evidence} />
+          )}
           <CiteLine citation={part.citation} />
         </div>
       ) : null}

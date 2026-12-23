@@ -32,6 +32,7 @@ import {
   type DishFactKey,
   type DishFactRow,
 } from "./dishSections.ts";
+import { displayTechnique } from "./editorial/technique.ts";
 import { evidenceLabelText } from "./evidenceLabel.ts";
 import { mayCarrySentence } from "./publicAssociationSentence.ts";
 
@@ -144,6 +145,7 @@ const RELATIONSHIP_LABELS: Record<string, string> = {
   regional_adaptation: "Regional adaptation",
   later_introduction: "Later introduction",
   legacy_unreviewed: "Unverified association",
+  documented_here: "Documented here",
 };
 
 export function relationshipLabel(relationship?: string): string | undefined {
@@ -509,6 +511,8 @@ export function primaryDimension(
  */
 export function buildDishFacts(input: {
   canonicalName: string;
+  /** Says whether a dessert is a cold one (see editorial/technique.ts). */
+  description?: string | null;
   dimensions: DishDimension[];
   names: DishName[];
   places: DishPlaceAssociation[];
@@ -532,7 +536,7 @@ export function buildDishFacts(input: {
    * components", which promised something else entirely -- and the
    * components (the béchamel) were nowhere to be seen.
    */
-  preparations?: { methodName: string }[];
+  preparations?: { methodName: string; methodSlug?: string }[];
   /**
    * The dish's course from its legacy categories ("Main course"), when
    * no course dimension exists.
@@ -667,8 +671,14 @@ export function buildDishFacts(input: {
         //      badge would print it a second time; and
         //   2. when the dish-level notice is on screen, the badge
         //      would be a second notice on the same screen.
+        //
+        // AND A VERIFIED PLACE IS QUIET. "Documented" beside a country
+        // tells the reader nothing they have to act on; only the
+        // exceptions are labelled.
         evidence:
-          kindRestatesEvidence || evidenceSuppressedByNotice
+          kindRestatesEvidence ||
+          evidenceSuppressedByNotice ||
+          evidence === "Documented"
             ? undefined
             : evidence,
       });
@@ -714,30 +724,34 @@ export function buildDishFacts(input: {
     // A missing fact and a fact that was checked and found unset are
     // different things to a reader, so the row is always present.
     if (key === "technique") {
-      const dimension = primaryDimension(input.dimensions, vocabulary);
-      const methods = (input.preparations ?? [])
-        .map((p) => p.methodName?.trim())
-        .filter((n): n is string => Boolean(n));
-      const parts: string[] = [];
-      if (dimension) {
-        parts.push(dimension.name);
-      } else {
-        // No recorded technique dimension -- fall back to the
-        // preparation method, but only if it does not already say
-        // the same thing as another method.
-        for (const method of methods) {
-          if (!parts.includes(method)) parts.push(method);
-        }
-      }
-      if (parts.length === 0) {
-        rows.push({ key, label, value: DISH_FACT_MISSING });
-        continue;
-      }
+      // THE VALUE HAS TO BE ON THE LIST AND FIT THE DISH'S FORM. The
+      // dimension was backfilled from the preparation bucket, which made
+      // every soup filed under "Stew & braise" a braise. See
+      // editorial/technique.ts.
+      const { label: shown } = displayTechnique({
+        family: primaryDimension(input.dimensions, "family")?.slug ?? null,
+        techniques: input.dimensions.filter(
+          (d) => d.vocabulary === vocabulary && d.isPrimary,
+        ),
+        methods: (input.preparations ?? []).flatMap((p) =>
+          p.methodSlug ? [p.methodSlug] : [],
+        ),
+        description: input.description,
+      });
+      const hasDimension = input.dimensions.some(
+        (d) => d.vocabulary === vocabulary && d.isPrimary,
+      );
+      // With no technique recorded at all, the preparation's own name still
+      // says how the dish is made.
+      const methods = hasDimension
+        ? []
+        : (input.preparations ?? [])
+            .map((p) => p.methodName?.trim())
+            .filter((n, i, all): n is string => !!n && all.indexOf(n) === i);
       rows.push({
         key,
         label,
-        value: parts.join(", "),
-        href: dimension ? dimensionHref(key, dimension) : undefined,
+        value: shown ?? (methods.join(", ") || DISH_FACT_MISSING),
       });
       continue;
     }

@@ -77,6 +77,8 @@ export interface DepthCultureItem {
   scopeNote: string | null;
   /** The editor's tier. The BADGE comes from `evidence`. */
   confidence: string | null;
+  /** The row in the dish's own language, when `label` is a translation. */
+  original?: { text: string; scopeNote?: string | null } | null;
   /** The citation the row rests on. */
   citation: DepthCitation;
   /** The badge, computed from the source class. */
@@ -106,6 +108,8 @@ export interface DepthVenue {
   statusCheckedAt: string | null;
   /** The editor's tier. */
   confidence: string | null;
+  /** The name, place and years in the source's language, when translated. */
+  original?: { text: string } | null;
   /** The citation the venue rests on. */
   citation: DepthCitation;
   /** The badge, computed from the source class. */
@@ -251,9 +255,10 @@ export interface DepthAnatomyMedia {
    * a flag.
    */
   aiIllustration?: {
-    provider: string | null;
-    model: string | null;
-    generatedAt: string | null;
+    /** Production metadata. The page model removes it; never print it. */
+    provider?: string | null;
+    model?: string | null;
+    generatedAt?: string | null;
     /** The plain-language scope sentence. */
     scopeCaption: string | null;
   };
@@ -315,10 +320,10 @@ export interface DepthPracticeNote {
   scopeCaption: string | null;
   /** This note's own image alt text. */
   altText: string | null;
-  /** The source this note rests on. */
-  sourceId: string | null;
-  /** Where in the source. */
-  locator: string | null;
+  /** The document this note rests on, when the API sends it. */
+  citation?: DepthCitation | null;
+  /** The badge for that document. */
+  evidence?: DepthEvidence;
   /** What the source does NOT establish. */
   scopeNote: string | null;
 }

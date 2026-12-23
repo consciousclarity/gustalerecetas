@@ -48,6 +48,8 @@ export interface SectionProps {
   id: string;
   /** The section's heading. */
   title: string;
+  /** 2 for a section of the page, 3 for a part of a chapter. */
+  level?: 2 | 3;
   /** The mono caps kicker above the H2. */
   kicker?: string;
   /** The lede under the H2. */
@@ -83,6 +85,7 @@ export interface SectionProps {
 export default function SectionShell({
   id,
   title,
+  level = 2,
   kicker,
   lede,
   density = "rich",
@@ -91,6 +94,7 @@ export default function SectionShell({
   className,
 }: SectionProps) {
   const empty = density === "empty";
+  const Heading = level === 3 ? "h3" : "h2";
 
   return (
     <section
@@ -101,9 +105,14 @@ export default function SectionShell({
     >
       {above}
       {!empty && kicker && <p className="dp-kicker">{kicker}</p>}
-      <h2 id={id} className="dp-section__title dp-ink-rule">
+      <Heading
+        id={id}
+        className={
+          level === 3 ? "dp-part__title" : "dp-section__title dp-ink-rule"
+        }
+      >
         {title}
-      </h2>
+      </Heading>
       {!empty && lede && <p className="dp-lede">{lede}</p>}
       <div className="dp-section__body">{children}</div>
     </section>

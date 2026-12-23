@@ -1,6 +1,6 @@
 # The dish page — `/dishes/<slug>` and `/<locale>/dishes/<slug>`
 
-**Status:** approved 2026-12-17 (direction 2 applies: see §7). Read `DESIGN.md` first. Tokens: `tokens.json`. Building blocks: `COMPONENTS.md`.
+**Status:** approved 2026-12-17 (direction 2 applies: see §7). §2 and §4 rewritten 2026-12-23 for the four chapters; Alejandro's merge approves them (DESIGN.md §8). Read `DESIGN.md` first. Tokens: `tokens.json`. Building blocks: `COMPONENTS.md`.
 **Renders:** `reference/dish-desktop-*.jpg`, `reference/dish-phone-*.jpg`, `reference/dish-sparse-and-phone-end.jpg`.
 
 One template draws every dish. Every name, place, date, count and sentence comes from the API.
@@ -13,22 +13,29 @@ what it looks like, what it is made of, where it belongs and how sure Gustale is
 them in — who eats it and how, what is inside it, where to eat it, how it travelled, its forms and its
 relatives — until they want to eat it or cook it.
 
-## 2. The sections, in order
+## 2. The four chapters, in order
 
-| # | H2 | Rail label | Kicker (mono caps above the H2) | Data | Component |
-|---|---|---|---|---|---|
-| 1 | *(first screen, no H2)* + About | Overview | – | detail | `DishHeader`, `DishAbout` |
-| 2 | Culture | Culture | Who eats it, when and how | `/culture` | `DishCulture` |
-| 3 | What's in it | What's in it | Anatomy and ingredients | detail.ingredients + `/anatomy` | `DishMadeOf`, `AnatomyFigure` |
-| 4 | Where it belongs | Where | Places and historic venues | `/atlas`, `/venues`, nearby | `DishWhere`, `HistoricVenues`, `DishNearby`, `DishMap` |
-| 5 | History | History | How it travelled and changed | `/journey` | `DishHistory`, `JourneyMap` |
-| 6 | Variants | Variants | Forms of this dish | variants + `regional_variant_of` + practice-note styles | `DishVariants` |
-| 7 | Connections | Connections | Related dishes | `/relations` + thread memberships | `DishConnections` |
-| 8 | Recipes | Recipes | Cook it | recipe feed | `DishRecipes` |
-| 9 | Continue exploring | *(not in the rail)* | – | `/continue` | `ContinueExploring` |
-| 10 | Sources (edit line above) | Sources | Evidence | detail.sources | `EditLine`, `DishSources` |
+The body has four chapters and a ledger, not one section per database table. The tables stay separate for search,
+filters and maps; `lib/editorial/chapters.ts` is the view between them and the reader.
 
-Sections never move and never disappear. Their size follows their data (§5).
+| # | H2 | Kicker | Owns | Never holds |
+|---|---|---|---|---|
+| – | *(first screen, no H2)*, rail label "Overview" | – | name, description, pills, facts | – |
+| 1 | Essence & flavor | What it is | long description, portrait, flavor and texture, sentences about taste | events the timeline tells, regional breakdowns |
+| 2 | Craft & regional variants | How it is made | anatomy, ingredients, one technique summary, one variants table | a second "how it is prepared" |
+| 3 | Chronicle & standing | How it travelled and changed | register callout, one timeline, name and meaning, stories, where it stands today | anything told twice |
+| 4 | At the table & kinship | How it is eaten | serving, sides, places and map, venues, nearby, related dishes, recipes, ways on | – |
+| 5 | Sources & provenance | Evidence | edit line, the ledger | – |
+
+**One owner per fact.** An official inscription belongs to the callout; a dated event to the timeline; what is in one
+region's bowl to that region's row; everything else to the table. A record that repeats a fact its owner already tells is
+not drawn again. Its source still counts.
+
+**Practice notes** go by facet: `cooking_technique` → the technique summary, `component_dish` → "On the side",
+`regional_style` → the variants table.
+
+Chapters never move and never disappear: one without records says so in one line. H3 names a part, from one dictionary
+(`DISH_CHAPTER_STRINGS`). Every anchor the page has ever used still resolves.
 
 ## 3. Layout
 
@@ -43,6 +50,8 @@ cover full-bleed directly under the native name.
   terracotta bar on its inline-start edge.
 - **< 1200 px:** one column. The rail becomes a horizontal sticky bar under the masthead, height `--rail-h`, scrolling
   sideways with snap; active link has a 2px terracotta underline; links ≥ 44 px tall.
+- **Margin notes:** ≥ 1280 px a cited sentence has its source beside it in the margin (`MarginNote`, `aria-hidden`: the
+  ledger is the accessible copy). Below 1280 px each chapter ends with a drawer, "Sources for this chapter (‹n›)".
 - Prose is capped at `--measure` (68ch). Maps, the anatomy, card grids and the Connections columns use the full column.
 
 **Section rhythm:** `border-top: 1px solid var(--line)`, `padding-block: var(--space-8)` (≥ 900 px) / `--space-7`.
@@ -61,37 +70,40 @@ notes, captions, scope notes `--fs-small` `--sub` · kickers and meta `--fs-meta
 3. H1, then the **native name** in its own script (`lang`, `dir`; RTL gets `unicode-bidi: isolate`).
 4. Cover (3:2, LCP, `fetchpriority=high`, rendered once) with caption; a generated image reads "‹caption› · Illustration".
 5. Intro (`--fs-lede`, 35–70 words).
-6. **Made with:** up to 6 ingredient chips (key ones first), then `+N` → `#whats-in-it`. Below 900 px one sideways-scrolling row.
+6. **Made with:** 6–8 chips by structural role (base · protein and starch · aromatics · acid and seasoning), read from the
+   ingredients and the anatomy plate together (`editorial/madeWith.ts`). What only one form uses goes to the variants table.
+   No records, no chips: nothing is guessed. Below 900 px one sideways-scrolling row.
 7. **Actions**, each only when its count > 0: outline pill "Eat it · ‹n› places · ‹m› historic venues" → Where;
    "Cook it · ‹n› recipes" → Recipes; text link "Follow its history · ‹n› chapters →"; "See ‹n› forms →" when n ≥ 4.
    Below 900 px the pills are full width, 48 px.
 8. **Facts** `<dl>`, always all five rows, 9rem label column, hairline under each row but the last:
-   Associated with (place + evidence label) · Family (link, or "Not yet classified") · Served as (reads `serving`, `course`, or `context`) · Technique ·
+   Associated with (place; "Unverified" only when no documented record on the page places the dish there,
+   `editorial/countryStatus.ts`) · Family (link, or "Not yet classified") · Served as (reads `serving`, `course`, or `context`) · Technique (closed list with
+   rules per family, `editorial/technique.ts`: a soup is never braised) ·
    Also called (≤ 5 names in `lang`, then `+N` as `<details>`). An empty row reads **"No evidence"**.
-9. **Flavor & Serving strip (`SpectrumStrip`)**, rendered directly under the facts only when structured sensory or serving data is present: a quiet hairline-bordered strip showing flavor tags, heat level, texture tags, serving temperature, serving format, typical timing/seasonality, and typical prep/cook time range — each half carrying its own inline `EvidenceLabel` and source link (no modals, no gamified completeness bars).
+9. *(Flavor and serving moved to chapters 1 and 4.)*
 10. **Geographic divergence & disambiguation banner (`DishDivergenceBanner`)**, rendered directly above the facts table only when a dish carries Tier 1–4 divergence metadata or a `parentHub` link: Tier 4 lexical homonyms use `--evidence-disputed-bg` with an explicit false-friend warning and direct links to each distinct regional dish; Tier 1–3 hubs show a quiet `--bg-soft` scope summary; child variants link back to their parent hub (`Part of ‹Hub›`).
 
-### 4.2 About (`DishAbout`, part of Overview)
-Long description at `--measure`; then a gallery row of up to 4 figures (4:3), each with caption and credit;
-below 900 px a scroll-snap row. Nothing at all when both are empty.
+### 4.2 Essence & flavor (`EssenceBody`)
+Portrait line (`--fs-display-3`), long description at `--measure`, flavor and texture tags. A source about one form
+cannot support the whole dish: the tags then read "Unverified", the source moves to that form's row, and a line links to
+the table. A gallery row of up to 4 figures stays in the first screen.
 
-### 4.3 Culture (`DishCulture`)
-Published when ≥ 2 items and ≥ 1 from a source in the dish's own language (`publishable`).
-Grid `repeat(auto-fill, minmax(22rem,1fr))`; one column below 900 px. Item order: occasion, serving, at the table,
-who makes it, meaning, the name, community account.
-**Item:** 1px ink top rule · meta row `‹KIND› · ‹place› · ‹period›` · label (≤ 40 words) · scope note (`--sub`) ·
-footer: evidence label, evidence-kind tag, source "‹Author›, ‹Title› (‹year›), ‹locator›".
-**Community account:** full width, 2px accent rule on the inline-start side, Instrument Serif italic 24 px, no quotation
-marks (it is a paraphrase), then "— ‹attributed to›, ‹source›".
-Phone: show the first 2 items and the community account, then "All ‹n› culture records →".
-**At the table — Served with (`ServedWith`, when accompaniments exist):** H3 "Served with" below the culture items (or on its own inside Culture when culture items are absent): flat token-styled cards/chips tagged by role (`Side`, `Condiment`, `Carrier`, `Beverage`, `Garnish`), linking to `/dishes/<slug>/` or `/ingredients/<slug>/` only when the paired entry is published, with local name, optional regional note, and inline `EvidenceLabel` + source.
+### 4.3 Sourced sentences (`StatementList`)
+A record is a sentence with a superscript, not a card. Meta line only for a place or period the reader would not assume.
+**Quiet baseline, loud exceptions:** Documented and Likely show no badge; **Disputed**, **Oral tradition** and
+**Unverified** do. What a record does not establish is in the ledger.
+**Language:** page copy is in the page's locale. Above 15% foreign-script letters a string is a quotation, shown only as
+"Original source (‹Language›)". A record with no translation says so.
+A community account names its teller.
 
 ### 4.4 What's in it (`DishMadeOf` + `AnatomyFigure`)
 **With a plate:** figure (7fr) beside a numbered legend (5fr); below 900 px figure full width, legend under it.
 Markers sit at `x_pct`/`y_pct` (anatomy number style). Selecting a marker or a legend row highlights both
 (`data-active`; the row gets `aria-current="true"` and an `--accent-soft` ground). Esc clears. Works without hover and,
 as anchors, without JS. Legend rows link to the ingredient page and show `[n]` when cited.
-Caption: "‹what the drawing shows› · Illustration".
+Caption: "Editorial diagram · AI-assisted". The tool and model stay internal. A part shows its own native name or none:
+never the dish's, and only in a script its country uses.
 **Ingredients:** H3 "Also in it" (only what is not in the legend) or, without a plate, H3 "Ingredients";
 H3 "Prepared components". 2 columns, links, "optional" / "regional variation" in `--sub`, never quantities. Compound ingredients with recorded component breakdowns render a quiet inline "Made from:" sub-list of clickable component links beside their inline `EvidenceLabel`.
 **Without a plate** the ingredients are grouped into the four Tier-2 layers (Base & medium · Aromatics & seasoning ·
@@ -118,8 +130,9 @@ surviving record is not the moment of invention."
 1. **The name over time** (H3, only with ≥ 2 forms): forms joined by thin rules, never arrows.
 2. **Chapters** `<ol>`: chapter number (terracotta circle) on a vertical hairline · date (mono, as precise as the
    source) · title (`--fs-display-3`) · meta `‹place› · ‹role› · ‹evidence kind›` · label ≤ 45 words ·
-   "What changed" chips · quotation / scan when present · evidence label + `[n] source, locator` ·
-   `<details>` "What this record doesn't establish" · "Continues in ‹…› →".
+   source number, a badge only for an exception, "Original source" · "Next: ‹…› →".
+   Above the timeline, the **register callout** (`RegisterCallout`): one row per official register. A bid, a dossier or a
+   promise is not an entry. Below it, "Name and meaning" and "Where it stands today".
 3. **Stories told about it** (only with stories; conflicting ones open with "These accounts conflict. Each is shown
    with its source; none is preferred.").
 4. **What the records don't show yet** (dashed box): the gap, "Searched: ‹where› (‹when›).", "Add a source →".
@@ -129,14 +142,10 @@ grows, the others show as outlined circles (never by opacity: it fails contrast)
 900–1199 px: map above the chapters. < 900 px: a 96×64 static locator beside each date, the first 3 chapters, then
 "Chapters 04–‹n›: ‹first place, year› to ‹last place, year› →" and a full-width "Show the journey on a map".
 
-### 4.7 Variants (`DishVariants` + `DishDivergenceCards`)
-n = 0 compact line · 1–3 rows (name · place · what differs ≤ 20 words · label · identity tag) · ≥ 4 card grid
-(`auto-fill minmax(250px,1fr)`): kicker `‹place› · ‹identity›`, name (Instrument Serif 28 px), native name, what differs,
-label. Phone: `row` cards (72 px thumbnail), first 3, then "All ‹n› forms →".
-When structured geographic divergence cards (`DishDivergenceCards`) exist for a Tier 1–4 dish, they render above the
-legacy variant rows inside this section: flat hairline cards carrying geographic granularity, structured axis deltas
-(Method · Structure · Base & thickener · Fat/Acid/Sweet · Protein/Grain), relative links to child dishes, inline
-`EvidenceLabel`, and recorded micro-regional coordinate pins.
+### 4.7 Regional variants (`VariantMatrix`)
+One `<table>`: Form · What sets it apart · Base · Carries · On the palate. Each cell cites its own form's source: evidence
+is scoped to (form, claim). Below 900 px each row becomes a labelled block. A form with its own page links to it. Plain
+variant rows without research keep `DishVariants` under the table. Empty: "No regional forms recorded yet."
 
 ### 4.8 Connections (`DishConnections`)
 Relationship key at the top right of the H2 row. Three equal columns (stacked < 900 px): **Resembles** (dashed mark;
@@ -151,17 +160,19 @@ Herb-green theme scoped to this section. Cards 3 per row ≥ 1200 px. Every reci
 needs review" until confirmed. Empty: compact "No recipe yet. Browse recipes →".
 
 ### 4.10 Continue exploring
-Up to four paths, each only when it returns something: Same thread · Same family · Shares a key ingredient ·
+Up to four paths, each only when it returns something: Same thread · More from this family · Shares a key ingredient ·
 Eaten in the same place. 3 mini cards each, then "All ‹n› →". No dish repeated from Variants or Connections;
 deterministic order (with a cover first, then by name); never by popularity. Not in the rail.
 
-### 4.11 Edit line and Sources
-Edit line (mono 12 px `--sub`, full width): "Edited by Alejandro · ‹n› edits · last updated ‹YYYY-MM-DD›" and
-"Suggest a correction or a source →". Below 600 px the date wraps to its own line.
-**Sources** `<ol>`, `id="source-‹n›"`: `[n]` · title in its script (link to `/sources/<id>`) · year · tier tag in public
-words · locators used · "Supports:" back-links to the claims · host. > 12: show 12 and "Show all ‹n› sources"
-(phone: 3). Footer: "Claims without a qualifying source show as Unverified. How Gustale handles evidence →".
-Wikipedia is never a source for a claim; at most "Reference · supports the definition only".
+### 4.11 Edit line and ledger (`EditLine`, `SourcesLedger`)
+Edit line: "Curated by Alejandro · last updated ‹YYYY-MM-DD›"; the count only from 1 up, never "0 edits".
+**Ledger:** one `<details>`, "Sources & provenance ledger · ‹n› sources". One number per document for the whole page,
+`id="source-‹n›"`: title (link to `/sources/<id>`) · year, tier in public words, host · locators · "Supports:" back-links ·
+"What this does not establish". A link to `#source-‹n›` opens it. Wikipedia is never a source for a claim.
+
+### 4.12 The audit
+`node --experimental-strip-types scripts/audit_dish_quality.ts` reads every page and record and counts seven kinds of
+defect. It shares its rules with the page. Run it after a content batch.
 
 ## 5. Density: the same template, any amount of data
 
@@ -171,11 +182,11 @@ H2 at `--fs-display-3` in a 14rem column, the empty line on its baseline to the 
 
 | Section | Empty line |
 |---|---|
-| Culture | No culture records yet. Know a source on how ‹Dish› is eaten? Add it → |
+| Essence & flavor | No flavor record yet. |
 | What's in it | No ingredients recorded yet. |
 | Where it belongs | No place associations yet. |
 | History | No dated history for ‹Dish› yet. Add a source → |
-| Variants | No variants recorded yet. |
+| Regional variants | No regional forms recorded yet. |
 | Connections | No resemblance recorded · No recorded influence · Not yet classified. |
 | Recipes | No recipe yet. Browse recipes → |
 

@@ -1,58 +1,19 @@
 /**
- * PHASE D -- THE PRACTICE MODULES.
+ * THE INTERACTIVE STUDY.
  *
- * "What is this dish prepared like, and how is it eaten?"
+ * This island used to draw every practice note: one tab set per comparison
+ * axis, each under the same "How {dish} is prepared" heading, then a list,
+ * a taste note, table manners and present-day contexts. Those are prose or a
+ * table and need no script, so each now lives in the chapter that owns it
+ * (lib/editorial/chapters.ts). What is left is the one part a reader
+ * operates.
  *
- * These are the modules the reference pack asks for, and they are
- * rendered from ONE list of notes -- because the notes live in one
- * table. The rules about WHAT to render live in `lib/practiceNotes`,
- * where they can be tested without a DOM; this file is the thin
- * layer that draws them.
- *
- * THE MODULES
- * ------------
- *   - the COMPARISON: the dish's named forms, on one axis
- *   - the plain LIST: the preparations that did not make a comparison
- *   - the SENSORY PORTRAIT and the "AT THE TABLE" instructions
- *   - the CONVERSATION QUESTIONS (handed to DishNearby, "Before you order")
- *   - the PRESENT-DAY CONTEXTS
- *   - the optional INTERACTIVE STUDY
- *
- * WHY THE COMPARISON IS A REAL TABLIST
- * -------------------------------------
- * A row of buttons that swaps a panel is not a tablist, and a screen
- * reader will not tell the reader which of the forms they are
- * looking at. So this is `role="tablist"` with `role="tab"` and
- * `role="tabpanel"`, `aria-selected` on the chosen tab, and
- * `aria-controls`/`aria-labelledby` tying the two together.
- *
- * The ARROW KEYS move between the tabs, because the WAI-ARIA tabs
- * pattern says they should and because a keyboard reader expects it:
- * with four forms of the dish, tabbing through four buttons to reach
- * one that changes what is on screen is a trap.
- *
- * THE SELECTED TAB IS ANNOUNCED, POLITELY
- * ---------------------------------------
- * Changing a tab changes what is on screen without moving the
- * reader's focus anywhere. A screen-reader user who presses an arrow
- * key must be told what is now shown, or the change is silent. So
- * there is a polite live region that names the newly selected form.
- *
- * WHY THERE IS NO JAVASCRIPT FALLBACK FOR THE TABS
- * -------------------------------------------------
- * The tab PANEL is rendered server-side for every form; the island
- * only decides which one is visible. Without JavaScript the reader
- * sees the first form's panel and the full list of forms beneath it,
- * so the content is readable. The content is never JavaScript-only.
+ * It renders nothing when the dish has no study worth operating.
  */
 
-import { useId, useRef, useState } from "react";
+import { useState } from "react";
 import {
   buildPracticeSection,
-  contextPlace,
-  hasPracticeContent,
-  PRACTICE_CONTEXT_LABELS,
-  type PracticeComparison,
   type PracticeNote,
   type PracticeSection,
 } from "../lib/practiceNotes";
@@ -60,356 +21,24 @@ import {
 export interface DishPracticeProps {
   /** The notes, as the depth route delivers them. */
   notes?: PracticeNote[] | null;
-  /** The dish's name, for the accessible labels. */
+  /** The dish's name, for the accessible label. */
   dishName: string;
 }
 
-/**
- * THE WHOLE PRACTICE BLOCK.
- *
- * It renders NOTHING at all when the dish has no practice notes -- not
- * an empty heading, not an empty list. An empty "Preparations" section
- * promises something the dish does not have.
- */
 export default function DishPractice({ notes, dishName }: DishPracticeProps) {
   const section = buildPracticeSection(notes);
-  if (!hasPracticeContent(section)) return null;
-
+  if (!section.study) return null;
+  // THE WHOLE STUDY, OR NOTHING. A payload with nothing to operate leaves no
+  // heading and no empty region behind.
+  const payload = (section.study.studyPayload ?? {}) as Record<string, unknown>;
+  if (!studyIsOperable(section.study.studyKind, payload)) return null;
   return (
     <section
       className="field-guide-practice"
-      aria-label={`How ${dishName} is prepared and eaten`}
+      aria-label={`${dishName}: ${section.study.label}`}
     >
-      {section.comparisons.map((comparison, i) => (
-        <PracticeComparisonTabs
-          key={comparison.dimension}
-          comparison={comparison}
-          dishName={dishName}
-          headingLevel={i === 0 ? "h3" : "h3"}
-        />
-      ))}
-      <PlainPreparations section={section} />
-      <AtTheTable section={section} />
-      <PresentDayContexts section={section} />
       <PracticeStudy section={section} />
     </section>
-  );
-}
-
-/**
- * THE COMPARISON.
- *
- * The tabs are the dish's named forms along ONE axis. The axis is
- * named above them, because "Dolsot bibimbap | Jeonju bibimbap" tells
- * the reader less than "Vessel: Dolsot | Regional style: Jeonju" --
- * and because a reader must be able to see WHAT is being compared.
- */
-function PracticeComparisonTabs({
-  comparison,
-  dishName,
-}: {
-  comparison: PracticeComparison;
-  dishName: string;
-  headingLevel?: "h3" | "h4";
-}) {
-  const [selected, setSelected] = useState(0);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const headingId = useId();
-
-  const notes = comparison.notes;
-  const active = notes[selected] ?? notes[0];
-  if (!active) return null;
-
-  /** Move to the next or previous tab, wrapping round. */
-  const move = (delta: number) => {
-    const next = (selected + delta + notes.length) % notes.length;
-    setSelected(next);
-    tabRefs.current[next]?.focus();
-  };
-
-  return (
-    <div className="field-guide-practice__comparison">
-      <h3 className="field-guide-practice__heading" id={headingId}>
-        How {dishName} is prepared
-      </h3>
-      <p className="field-guide-practice__axis">
-        Compared by <strong>{comparison.dimensionLabel.toLowerCase()}</strong>.
-      </p>
-
-      <div
-        className="field-guide-practice__tabs"
-        role="tablist"
-        aria-label={`${comparison.dimensionLabel} of ${dishName}`}
-      >
-        {notes.map((n, i) => (
-          <button
-            key={n.id}
-            ref={(el) => {
-              tabRefs.current[i] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`${headingId}-tab-${i}`}
-            aria-selected={i === selected}
-            aria-controls={`${headingId}-panel-${i}`}
-            tabIndex={i === selected ? 0 : -1}
-            className="field-guide-practice__tab"
-            onClick={() => setSelected(i)}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight") {
-                e.preventDefault();
-                move(1);
-              } else if (e.key === "ArrowLeft") {
-                e.preventDefault();
-                move(-1);
-              } else if (e.key === "Home") {
-                e.preventDefault();
-                setSelected(0);
-                tabRefs.current[0]?.focus();
-              } else if (e.key === "End") {
-                e.preventDefault();
-                setSelected(notes.length - 1);
-                tabRefs.current[notes.length - 1]?.focus();
-              }
-            }}
-          >
-            {n.label}
-            {n.labelLocal ? (
-              <span className="field-guide-practice__tab-local">
-                {n.labelLocal}
-              </span>
-            ) : null}
-          </button>
-        ))}
-      </div>
-
-      {/*
-        THE POLITE ANNOUNCEMENT.
-
-        Changing a tab changes what is on screen without moving the
-        focus. A screen-reader user who pressed an arrow key must be
-        told what is now shown -- `aria-live="polite"` so it does not
-        interrupt, and `role="status"` so it is a status message.
-      */}
-      <p
-        className="field-guide-practice__announce"
-        role="status"
-        aria-live="polite"
-      >
-        {active.label}
-        {comparison.dimensionLabel
-          ? ` — ${comparison.dimensionLabel.toLowerCase()}`
-          : ""}
-      </p>
-
-      {/*
-        EVERY PANEL IS RENDERED. The island only decides which one is
-        VISIBLE. So the content is in the document for a reader
-        without JavaScript, and for a search engine, and for a reader
-        who copies the page.
-
-        THE WRAPPER IS NOT A PANEL. An earlier version made the
-        wrapper `role="tabpanel"` and gave it the SAME id as the
-        panel inside it -- so the document held two elements with the
-        same id, three tabpanels where there should have been two, and
-        a wrapper that was always visible next to the visible panel.
-        The gate caught it: "exactly ONE panel is visible" reported
-        two. The wrapper is now a plain div, and each panel owns its
-        own id.
-      */}
-      <div className="field-guide-practice__panels">
-        {notes.map((n, i) => (
-          <div
-            key={n.id}
-            id={`${headingId}-panel-${i}`}
-            role="tabpanel"
-            aria-labelledby={`${headingId}-tab-${i}`}
-            hidden={i !== selected}
-            // THE PANEL IS FOCUSABLE, AND THE SPEC SAYS SO.
-            //
-            // Biome's `noNoninteractiveTabindex` says a non-interactive
-            // element should not be in the tab sequence. This one is,
-            // and the WAI-ARIA Authoring Practices say to put it
-            // there:
-            //
-            //   "When the tabpanel does not contain any focusable
-            //    elements or the first element with content is not
-            //    focusable, the tabpanel should set tabindex="0" to
-            //    include it in the tab sequence of the page."
-            //
-            // (https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)
-            //
-            // The condition holds: a panel holds a heading and
-            // paragraphs -- no links, no buttons, nothing focusable.
-            // Without tabIndex="0" the keyboard user tabs straight
-            // past the panel and never reaches the comparison they
-            // just chose from the tab list.
-            //
-            // So the attribute stays and the rule is silenced HERE,
-            // for THIS element, with the reason written down.
-            // biome-ignore lint/a11y/noNoninteractiveTabindex: the ARIA tabs pattern requires tabindex="0" on a panel with no focusable content
-            tabIndex={0}
-            className="field-guide-practice__panel"
-          >
-            <ComparisonBody note={n} />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/**
- * WHAT A COMPARISON ENTRY SHOWS.
- *
- * The seven things the blueprint asks for: the relationship type, the
- * local name, what changes, how the cook achieves it, what the diner
- * perceives, the citations, and an optional image with its own scope.
- */
-function ComparisonBody({ note }: { note: PracticeNote }) {
-  return (
-    <>
-      <h4 className="field-guide-practice__name">
-        {note.label}
-        {note.labelLocal ? (
-          <span className="field-guide-practice__local">{note.labelLocal}</span>
-        ) : null}
-      </h4>
-      {note.whatChanges ? (
-        <p className="field-guide-practice__changes">
-          <span className="field-guide-practice__label">What changes</span>
-          {note.whatChanges}
-        </p>
-      ) : null}
-      {note.howAchieved ? (
-        <p className="field-guide-practice__how">
-          <span className="field-guide-practice__label">How it is done</span>
-          {note.howAchieved}
-        </p>
-      ) : null}
-      {note.whatIsPerceived ? (
-        <p className="field-guide-practice__perceived">
-          <span className="field-guide-practice__label">What you notice</span>
-          {note.whatIsPerceived}
-        </p>
-      ) : null}
-      {note.scopeNote ? (
-        <p className="field-guide-practice__scope">{note.scopeNote}</p>
-      ) : null}
-    </>
-  );
-}
-
-/**
- * THE PREPARATIONS THAT DID NOT MAKE A COMPARISON.
- *
- * A single example, or an axis with no sibling, is a LIST -- not a
- * one-tab "comparison", which would be a tab that compares nothing.
- */
-function PlainPreparations({ section }: { section: PracticeSection }) {
-  if (section.plainPreparations.length === 0) return null;
-  return (
-    <div className="field-guide-practice__plain">
-      <h3 className="field-guide-practice__heading">Another way to make it</h3>
-      <ul className="field-guide-practice__plain-list">
-        {section.plainPreparations.map((n) => (
-          <li key={n.id} className="field-guide-practice__plain-item">
-            <h4 className="field-guide-practice__name">{n.label}</h4>
-            {n.whatChanges ? <p>{n.whatChanges}</p> : null}
-            {n.howAchieved ? <p>{n.howAchieved}</p> : null}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/**
- * THE SENSORY PORTRAIT AND THE "AT THE TABLE" INSTRUCTIONS.
- *
- * The instructions are the practical ones -- mix this, dip that, tear
- * the bread, season gradually -- because the reader is about to eat
- * the dish and wants to know what to do with it.
- *
- * A NOTE WITH NO TEXT IS NOT A PORTRAIT AND NOT AN INSTRUCTION.
- *
- * Every text column on `dish_practice_notes` is nullable, so a sensory
- * note with no `sensory_text` and an instruction with no
- * `instruction_text` are both rows the database accepts. Rendering
- * them as they are draws a heading that promises a taste over an empty
- * paragraph, and an empty list item under "At the table" -- which is
- * the same empty promise the section itself refuses to make.
- */
-function AtTheTable({ section }: { section: PracticeSection }) {
-  const sensory =
-    section.sensory && hasWords(section.sensory.sensoryText)
-      ? section.sensory
-      : null;
-  const instructions = section.atTheTable.filter((n) =>
-    hasWords(n.instructionText),
-  );
-  if (!sensory && instructions.length === 0) return null;
-
-  return (
-    <div className="field-guide-practice__table">
-      {sensory ? (
-        <>
-          <h3 className="field-guide-practice__heading">What it tastes like</h3>
-          <p className="field-guide-practice__sensory">{sensory.sensoryText}</p>
-        </>
-      ) : null}
-      {instructions.length > 0 ? (
-        <>
-          <h3 className="field-guide-practice__heading">At the table</h3>
-          <ol className="field-guide-practice__instructions">
-            {instructions.map((n) => (
-              <li key={n.id} className="field-guide-practice__instruction">
-                {n.instructionText}
-              </li>
-            ))}
-          </ol>
-        </>
-      ) : null}
-    </div>
-  );
-}
-
-/**
- * THE PRESENT-DAY CONTEXTS.
- *
- * The reader must be able to tell "this is how it is done here" from
- * "this is how it was adopted here" from "this is what one cook
- * does". So the kind is shown, not implied.
- */
-function PresentDayContexts({ section }: { section: PracticeSection }) {
-  if (section.contexts.length === 0) return null;
-  return (
-    <div className="field-guide-practice__contexts">
-      <h3 className="field-guide-practice__heading">Where it sits today</h3>
-      <ul className="field-guide-practice__context-list">
-        {section.contexts.map((n) => (
-          <li key={n.id} className="field-guide-practice__context">
-            <h4 className="field-guide-practice__name">{n.label}</h4>
-            <p className="field-guide-practice__context-meta">
-              {n.contextKind ? (
-                <span className="field-guide-practice__context-kind">
-                  {PRACTICE_CONTEXT_LABELS[n.contextKind] ?? n.contextKind}
-                </span>
-              ) : null}
-              {contextPlace(n) ? (
-                <span className="field-guide-practice__context-place">
-                  {contextPlace(n)}
-                </span>
-              ) : null}
-            </p>
-            {n.difference ? <p>{n.difference}</p> : null}
-            {n.scopeNote ? (
-              <p className="field-guide-practice__scope">{n.scopeNote}</p>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
 
@@ -432,13 +61,6 @@ function PracticeStudy({ section }: { section: PracticeSection }) {
   const study = section.study;
   if (!study) return null;
   const payload = (study.studyPayload ?? {}) as Record<string, unknown>;
-
-  // THE WHOLE STUDY, OR NOTHING.
-  //
-  // The heading, the portrait line and the scope note belong to the
-  // study: dropping only the operation would leave a heading over an
-  // empty block, which promises something the note does not have.
-  if (!studyIsOperable(study.studyKind, payload)) return null;
 
   return (
     <div className="field-guide-practice__study">

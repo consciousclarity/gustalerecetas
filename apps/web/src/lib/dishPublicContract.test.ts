@@ -302,9 +302,10 @@ describe("the Connections block always shows its three columns (D21-11)", () => 
     // condition, so a dish with no connections had no Connections
     // heading at all -- and a reader could not tell whether the site
     // had none or had not looked.
-    const source = code(join(COMPONENTS, "DishContentSections.tsx"));
+    const source = code(join(COMPONENTS, "dish", "KinshipBody.tsx"));
+    assert.match(source, /<ConnectionsBody/);
     assert.ok(
-      !/connectionColumns\.length > 0/.test(source),
+      !/\?\s*\(?\s*<ConnectionsBody|&&\s*<ConnectionsBody/.test(source),
       "the Connections section is still skipped when it is empty",
     );
   });
@@ -329,16 +330,13 @@ describe("the Connections block always shows its three columns (D21-11)", () => 
     }
   });
 
-  it("the page nav links to the Connections anchor even when empty", () => {
-    // The section always renders, so the anchor is always there, so
-    // the nav must always offer it -- the same rule the Variants
-    // section follows.
-    // The flag is passed by the shared BODY -- the one template both
-    // dish routes render -- so the Connections link is always offered.
+  it("the chapter that holds Connections is always in the page nav", () => {
+    // The rail is the same on every dish, so it cannot hide a chapter.
     const source = code(join(COMPONENTS, "DishPageBody.astro"));
-    assert.ok(
-      source.includes("hasConnections={true}"),
-      "DishPageBody.astro hides the Connections nav link when the section is empty",
+    assert.match(source, /<KinshipBody/);
+    assert.match(
+      code(join(LIB, "dishSections.ts")),
+      /DISH_SECTION_IDS\.table,/,
     );
   });
 });
@@ -377,18 +375,6 @@ describe("prepared components are components, not the method", () => {
         `the prepared-component category "${slug}" is not a taxonomy slug`,
       );
     }
-  });
-
-  it("the section is fed the ingredients, not the preparations", () => {
-    const source = code(join(COMPONENTS, "DishContentSections.tsx"));
-    assert.ok(
-      source.includes("preparedComponents(ingredients)"),
-      "the Prepared components list is not built from the ingredients",
-    );
-    assert.ok(
-      !/preparations\.map/.test(source),
-      "the Prepared components list is still fed the preparation rows",
-    );
   });
 
   it("the method goes to the Technique row", () => {
