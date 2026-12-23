@@ -169,7 +169,7 @@ Relationship key at the top right of the H2 row. Three equal columns (stacked < 
 mini cards with a reason ≤ 20 words, no history words) · **Influenced by** (terracotta arrow; reason + label; true
 direction only) · **Same family** (mono caps; "‹Family› · classification only", then ≤ 3 members). Empty texts:
 "No resemblance recorded." · "No recorded influence." · "Not yet classified." Diaspora on its own line below.
-**Threads** (H3): rows of thread name · role and explanation ≤ 30 words · label; resemblance roles add
+**Threads** (H3): rows of thread name (links to that dish; there is no `/threads/` page) · role and explanation ≤ 30 words · label; resemblance roles add
 "Membership records a shared idea, not descent."
 
 ### 4.9 Recipes (`DishRecipes`)
@@ -188,7 +188,7 @@ Edit line: "Curated by Alejandro · last updated ‹YYYY-MM-DD›"; the count on
 "What this does not establish". A link to `#source-‹n›` opens it. Wikipedia is never a source for a claim.
 
 ### 4.12 The audit
-`node --experimental-strip-types scripts/audit_dish_quality.ts` reads every page and record and counts ten kinds of
+`node --experimental-strip-types scripts/audit_dish_quality.ts` reads every page and record and counts eleven kinds of
 defect. It shares its rules with the page. Run it after a content batch.
 
 ## 5. Density: the same template, any amount of data

@@ -633,6 +633,39 @@ describe("GET /api/dishes/:slug/atlas — history & connections", () => {
     }
   });
 
+  it("never names a dish that is not published", async () => {
+    const all = await db
+      .select({ slug: dishes.slug, status: dishes.status })
+      .from(dishes);
+    const isPublished = new Map(all.map((d) => [d.slug, d.status]));
+    let checked: { slug: string; other: string } | null = null;
+    for (const d of all.filter((x) => x.status === "published")) {
+      const body = await getAtlas(d.slug);
+      const other = body.historyAndConnections.connections[0]?.other.slug;
+      if (!other) continue;
+      expect(isPublished.get(other)).toBe("published");
+      checked = { slug: d.slug, other };
+      break;
+    }
+    if (!checked) return; // This database has no connected dishes.
+
+    await db
+      .update(dishes)
+      .set({ status: "archived" })
+      .where(eq(dishes.slug, checked.other));
+    try {
+      const body = await getAtlas(checked.slug);
+      expect(
+        body.historyAndConnections.connections.map((c) => c.other.slug),
+      ).not.toContain(checked.other);
+    } finally {
+      await db
+        .update(dishes)
+        .set({ status: "published" })
+        .where(eq(dishes.slug, checked.other));
+    }
+  });
+
   it("renders NO direction for a connection whose direction is unknown", async () => {
     const body = await getAtlas("falafel");
 

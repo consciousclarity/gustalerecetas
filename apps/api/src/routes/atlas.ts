@@ -421,6 +421,9 @@ export function registerAtlasRoutes(app: FastifyInstance): void {
       JOIN relation_types rt ON rt.id = dr.relation_type_id
       JOIN dishes from_dish ON from_dish.id = dr.from_dish_id
       JOIN dishes to_dish ON to_dish.id = dr.to_dish_id
+      -- A dish that is not published has no page, and its name is not public.
+      -- The page linked to 16 of them.
+      WHERE from_dish.status = 'published' AND to_dish.status = 'published'
       ORDER BY rt.slug, from_dish.canonical_name
     `);
 

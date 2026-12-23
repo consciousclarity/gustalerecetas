@@ -66,6 +66,7 @@ import { buildPracticeSection } from "./practiceNotes";
 import { getHubDishSummaries, getHubRecipes } from "./recipeHubData";
 import type { RecipeSummary } from "./recipes";
 import { placeSlug } from "./slug";
+import { getSourcePageIndex } from "./sourcePages";
 
 export function beatsForTheReader(beats: JourneyBeat[]): JourneyBeat[] {
   return beats.map((beat) => {
@@ -398,6 +399,7 @@ async function build(
    * is rendered as plain text. That is the safe failure: an empty set
    * can never produce a dead link. */
   const ingredientPageIndex = await getIngredientPageIndex();
+  const sourcePageIndex = await getSourcePageIndex();
 
   /* THE SAME LIST, IN THE FORM THE ISLAND CAN CARRY.
    *
@@ -1033,6 +1035,7 @@ async function build(
     hubRecipesForThisDish,
     ingredientPageIndex,
     ingredientPageSlugs,
+    sourcePageIndex,
     madeOfIngredients,
     depthCulture,
     depthVenues,
