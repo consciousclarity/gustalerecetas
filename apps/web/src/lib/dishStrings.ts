@@ -345,7 +345,7 @@ export const DISH_WHERE_STRINGS = {
   legacyHeading: "Unverified associations",
   /** The note under the legacy group's heading. */
   legacyNote:
-    "Carried over from the old places and traditions list. No source supports them yet, so they are a starting point rather than a finding.",
+    "No source supports these places yet. Treat them as a starting point, not a finding.",
   /** The historic venues' heading. */
   venuesHeading: "Historic venues",
   /** The competing claims' heading. */

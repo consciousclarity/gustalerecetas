@@ -1,10 +1,13 @@
 import type { DishDivergenceAxes, DishDivergencePayload } from "../types/dish";
 
 export const DIVERGENCE_TIER_LABELS: Record<1 | 2 | 3 | 4, string> = {
-  1: "Tier 1 · Culinary framework",
-  2: "Tier 2 · Divergent technique & moisture",
-  3: "Tier 3 · Divergent base & flavor",
-  4: "Tier 4 · Lexical homonym (false friend)",
+  // Reader language. The tier NUMBER is the research pipeline's scale
+  // and means nothing on a public page; the words say what a reader
+  // needs to know about the name.
+  1: "One name for a whole way of cooking",
+  2: "Cooked differently from place to place",
+  3: "Base and flavor change from place to place",
+  4: "Same name, different dishes",
 };
 
 export const DIVERGENCE_AXIS_LABELS: ReadonlyArray<{

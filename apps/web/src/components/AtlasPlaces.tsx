@@ -141,7 +141,7 @@ const GROUPS: Group[] = [
     id: "legacy",
     label: "Unverified associations",
     types: ["legacy_unreviewed"],
-    note: "Carried over from the old places and traditions list. No source supports them yet, so they are a starting point rather than a finding.",
+    note: "No source supports these places yet. Treat them as a starting point, not a finding.",
   },
 ];
 
