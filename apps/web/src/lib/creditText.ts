@@ -39,6 +39,24 @@ const BARE_URL = /\s*(?:https?:\/\/|www\.)\S+/gi;
  * @param credit The stored credit, possibly with URLs in it.
  * @returns The credit with its URLs removed and its names kept.
  */
+/**
+ * Whether the credit line already names the licence.
+ *
+ * Wikimedia credits end with the licence ("…, CC BY-SA 3.0") and the
+ * record also carries it as a code ("CC-BY-SA-3.0"). The caption printed
+ * both, side by side. Compared without case, spaces or punctuation, so
+ * "CC BY-SA 3.0" and "CC-BY-SA-3.0" are the same licence.
+ */
+export function creditNamesLicence(
+  credit: string | null | undefined,
+  licence: string | null | undefined,
+): boolean {
+  if (!credit || !licence) return false;
+  const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const code = squash(licence);
+  return code.length > 0 && squash(credit).includes(code);
+}
+
 export function stripUrls(credit: string): string {
   return (
     credit

@@ -61,6 +61,7 @@
  * loads — the "Skip the map" link, the frame, the fallback — is
  * rendered by the page around it.
  */
+import { BASEMAP_CARTO_CREDIT } from "../../lib/dishStrings";
 import DishMapCanvas from "./DishMapCanvas";
 
 export interface MapPlace {
@@ -214,6 +215,14 @@ export default function DishMap({
         <div className="dp-map__credit">
           <a href={credit.href} rel="noopener noreferrer" target="_blank">
             {credit.label}
+          </a>
+          {" · "}
+          <a
+            href={BASEMAP_CARTO_CREDIT.href}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {BASEMAP_CARTO_CREDIT.label}
           </a>
         </div>
       ) : null}

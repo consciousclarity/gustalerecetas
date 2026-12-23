@@ -21,6 +21,7 @@ import {
   servingTempLabel,
   textureTagLabel,
 } from "../../lib/dishSpectrum";
+import { publicScopeNote } from "../../lib/publicScopeNote";
 import type { DishSensoryProfile, DishServingProfile } from "../../types/dish";
 import { Badge, Citation } from "../depthCitation";
 
@@ -100,8 +101,10 @@ export function SpectrumStrip({
               </li>
             ))}
           </ul>
-          {sensoryProfile.scopeNote ? (
-            <p className="dp-spectrum__scope">{sensoryProfile.scopeNote}</p>
+          {publicScopeNote(sensoryProfile.scopeNote) ? (
+            <p className="dp-spectrum__scope">
+              {publicScopeNote(sensoryProfile.scopeNote)}
+            </p>
           ) : null}
         </div>
       ) : null}
@@ -124,8 +127,10 @@ export function SpectrumStrip({
               </li>
             ))}
           </ul>
-          {servingProfile.scopeNote ? (
-            <p className="dp-spectrum__scope">{servingProfile.scopeNote}</p>
+          {publicScopeNote(servingProfile.scopeNote) ? (
+            <p className="dp-spectrum__scope">
+              {publicScopeNote(servingProfile.scopeNote)}
+            </p>
           ) : null}
         </div>
       ) : null}

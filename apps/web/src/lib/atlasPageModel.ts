@@ -292,7 +292,10 @@ const HEAT_ORDER = [
 
 /** Human label for a divergence tier, matching dish pages. */
 export function divergenceTierLabel(tier: number): string {
-  return dishDivergenceTierLabel(tier as 1 | 2 | 3 | 4) ?? `Tier ${tier}`;
+  return (
+    dishDivergenceTierLabel(tier as 1 | 2 | 3 | 4) ??
+    "Varies from place to place"
+  );
 }
 
 /** Distinct flavors actually carried by places, sorted A-Z with place counts. */

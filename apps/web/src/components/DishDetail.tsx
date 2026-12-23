@@ -380,6 +380,10 @@ export function DishDetail({
     originIsoCode: origin?.isoCode ?? null,
     unevidenced,
     preparations,
+    // The same course the eyebrow shows, so "Served as" never says
+    // "No evidence" under an eyebrow that names the course.
+    legacyCourse:
+      categories.find((category) => COURSE_SLUGS.has(category.slug)) ?? null,
   });
 
   // THE NAME THE DISH CARRIES AT HOME (D21-13). Undefined when the
@@ -586,9 +590,9 @@ export function DishDetail({
                   subject="claim"
                 />
                 <span className="dish-first__evidence-text">
-                  Found through Wikipedia and classified, but the claims have
-                  not been checked against a source. Treat the details as a
-                  starting point, not as settled fact.
+                  This entry started from Wikipedia and has not been checked
+                  against a source yet. Treat the details as a starting point,
+                  not as settled fact.
                 </span>
               </p>
             ) : null

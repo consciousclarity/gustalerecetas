@@ -44,6 +44,7 @@
  * the reader asks for it.
  */
 import type { ReactNode } from "react";
+import { BASEMAP_CARTO_CREDIT } from "../../lib/dishStrings";
 import type { JourneyLine, JourneyPoint } from "./JourneyMapCanvas";
 import JourneyMapCanvas from "./JourneyMapCanvas";
 
@@ -141,6 +142,14 @@ export default function JourneyMap({
             <div className="dp-jmap__credit">
               <a href={credit.href} rel="noopener noreferrer" target="_blank">
                 {credit.label}
+              </a>
+              {" · "}
+              <a
+                href={BASEMAP_CARTO_CREDIT.href}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {BASEMAP_CARTO_CREDIT.label}
               </a>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { stripUrls } from "./creditText.ts";
+import { creditNamesLicence, stripUrls } from "./creditText.ts";
 
 describe("stripUrls — the credit as text", () => {
   it("drops a parenthesised URL and keeps the name", () => {
@@ -53,5 +53,24 @@ describe("stripUrls — the credit as text", () => {
     const out = stripUrls(credit);
     assert.ok(out.length < 100, `the credit is ${out.length} characters`);
     assert.ok(out.length < credit.length / 2);
+  });
+});
+
+describe("creditNamesLicence — the licence is printed once", () => {
+  it("matches a credit that already ends with the licence", () => {
+    assert.ok(
+      creditNamesLicence(
+        "Dieter Mueller via Wikimedia Commons, CC BY-SA 3.0",
+        "CC-BY-SA-3.0",
+      ),
+    );
+  });
+  it("does not match a different licence or a missing one", () => {
+    assert.ok(
+      !creditNamesLicence("Jane Doe via Wikimedia Commons", "CC-BY-4.0"),
+    );
+    assert.ok(!creditNamesLicence("Jane Doe, CC BY 4.0", "CC-BY-SA-4.0"));
+    assert.ok(!creditNamesLicence(null, "CC0"));
+    assert.ok(!creditNamesLicence("Jane Doe", null));
   });
 });

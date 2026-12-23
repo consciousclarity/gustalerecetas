@@ -519,6 +519,19 @@ h3,
 h4 {
   font-family: var(--display);
   margin: 0;
+  /*
+     NO FAKE BOLD.
+
+     Instrument Serif ships ONE weight, 400 (brand-fonts.css). A heading
+     left at the browser's default bold, or set to 600/700 by a
+     component, made the browser smear the 400 into a synthetic bold:
+     "The atlas", "Find it near you" and the ingredient layer titles
+     came out in a heavier, blotchier cut than every other display
+     heading on the site. With synthesis off they render in the one
+     real cut. Work Sans has real 400-700 files, so a sans heading is
+     untouched.
+  */
+  font-synthesis-weight: none;
 }
 .gst.display-sans h1,
 .gst.display-sans h2,

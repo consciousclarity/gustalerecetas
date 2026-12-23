@@ -701,3 +701,48 @@ describe("buildDishFacts", () => {
     });
   });
 });
+
+describe("Served as never contradicts the eyebrow", () => {
+  // The eyebrow reads "Dish · Casserole · Main course" from a non-primary
+  // course dimension or the legacy course category. The facts row used
+  // to read only PRIMARY dimensions, so it said "No evidence" two lines
+  // under an eyebrow that named the course.
+  const served = (input: Partial<Parameters<typeof buildDishFacts>[0]>) =>
+    buildDishFacts({
+      canonicalName: "Moussaka",
+      dimensions: [],
+      names: [],
+      places: [],
+      ...input,
+    }).find((row) => row.key === "servedAs")?.value;
+
+  it("reads a course dimension that is not marked primary", () => {
+    assert.equal(
+      served({
+        dimensions: [dim("course", "main-course", "Main course", false)],
+      }),
+      "Main course",
+    );
+  });
+
+  it("falls back to the legacy course category, as the eyebrow does", () => {
+    assert.equal(
+      served({ legacyCourse: { name: "Main course" } }),
+      "Main course",
+    );
+  });
+
+  it("still says No evidence when nothing names the course", () => {
+    assert.equal(served({ legacyCourse: null }), DISH_FACT_MISSING);
+  });
+
+  it("prefers a recorded serving value over the legacy course", () => {
+    assert.equal(
+      served({
+        dimensions: [dim("serving", "meze", "Meze")],
+        legacyCourse: { name: "Main course" },
+      }),
+      "Meze",
+    );
+  });
+});
