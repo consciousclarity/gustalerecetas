@@ -57,6 +57,12 @@ import {
   CARTO_VECTOR_STYLE_URL,
   OSM_RASTER_TILES,
 } from "../../lib/basemap";
+import {
+  countryCodeToShade,
+  loadCountryShapes,
+  shapesBounds,
+  shapesFor,
+} from "../../lib/countryShapes";
 import { maplibreRuntime } from "../../lib/maplibre";
 import type { MapPlace, MapVenue } from "./DishMap";
 
@@ -227,7 +233,41 @@ export default function DishMapCanvas({
         */
         maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
-        const bounds = boundsOf(places, venues, originPin);
+        /*
+           THE COUNTRIES TO SHADE.
+
+           A country-level place is shaded as the whole country, not
+           drawn as a circle on its stored coordinate (Jakarta for
+           Indonesia, a point in Kansas for the US). See
+           lib/countryShapes.ts. The shapes are fetched only when the
+           dish has such a place; a failed fetch leaves every place a
+           circle, as before.
+        */
+        const wantedShapes = new Map<string, Record<string, unknown>>();
+        for (const place of places) {
+          const code = countryCodeToShade(place);
+          if (code) wantedShapes.set(code, { name: place.name });
+        }
+        const countryShapes =
+          wantedShapes.size > 0
+            ? shapesFor(await loadCountryShapes(), wantedShapes)
+            : [];
+        if (cancelled) return;
+        const shadedCodes = new Set(
+          countryShapes.map((shape) => shape.properties.iso),
+        );
+        const shapeBox = shapesBounds(countryShapes);
+
+        const pointBounds = boundsOf(places, venues, originPin);
+        const bounds =
+          shapeBox && pointBounds
+            ? {
+                minLng: Math.min(shapeBox.minLng, pointBounds.minLng),
+                minLat: Math.min(shapeBox.minLat, pointBounds.minLat),
+                maxLng: Math.max(shapeBox.maxLng, pointBounds.maxLng),
+                maxLat: Math.max(shapeBox.maxLat, pointBounds.maxLat),
+              }
+            : (shapeBox ?? pointBounds);
         const center: [number, number] = bounds
           ? [
               (bounds.minLng + bounds.maxLng) / 2,
@@ -323,10 +363,53 @@ export default function DishMapCanvas({
              the zoom, so a country reads as an area and a city as a
              point.
           */
+          /*
+             THE SHADED COUNTRIES, FIRST, so the circles, squares and
+             pin draw over them. Same teal, same 0.18 wash, same
+             outline as the circles: one mark, now the right size.
+          */
+          if (countryShapes.length > 0) {
+            instance.addSource("countries", {
+              type: "geojson",
+              data: {
+                type: "FeatureCollection",
+                features: countryShapes,
+              } as never,
+            });
+            instance.addLayer({
+              id: "countries-area",
+              type: "fill",
+              source: "countries",
+              paint: { "fill-color": MAP_TEAL, "fill-opacity": 0.18 },
+            });
+            instance.addLayer({
+              id: "countries-outline",
+              type: "line",
+              source: "countries",
+              paint: {
+                "line-color": MAP_TEAL,
+                "line-width": 1.5,
+                "line-opacity": 0.8,
+              },
+            });
+            if (shapeBox) {
+              instance.fitBounds(
+                [
+                  [bounds!.minLng, bounds!.minLat],
+                  [bounds!.maxLng, bounds!.maxLat],
+                ],
+                { padding: 24, maxZoom: 5, duration: 0 },
+              );
+            }
+          }
+
           const placeFeatures = places
             .filter(
               (place) =>
-                typeof place.lat === "number" && typeof place.lng === "number",
+                typeof place.lat === "number" &&
+                typeof place.lng === "number" &&
+                // A shaded country is not drawn a second time as a circle.
+                !shadedCodes.has(countryCodeToShade(place) ?? ""),
             )
             .map((place) => ({
               type: "Feature" as const,

@@ -399,6 +399,15 @@
   color: var(--accent);
 }
 
+/* Shown on keyboard focus only, like the dish page's map (#593): still
+   first in the tab order, no longer a box over the map at rest. */
+.atlas-map__skip:not(:focus-visible) {
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+}
+
 .atlas-map__region {
   display: block;
 }

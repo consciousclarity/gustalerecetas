@@ -262,6 +262,31 @@ test("the filters COMBINE: a place must pass all of them", () => {
 
 // ─── THE MAP'S PLACES ───────────────────────────────────────────────────
 
+test("a country with an ISO code is on the map even without coordinates", () => {
+  const shaded = mappablePlaces([
+    {
+      ...PLACES[0],
+      name: "Indonesia",
+      lat: null,
+      lng: null,
+      isoCode: "ID",
+      entityType: "country",
+    },
+    {
+      ...PLACES[0],
+      name: "Somewhere",
+      lat: null,
+      lng: null,
+      isoCode: null,
+      entityType: "region",
+    },
+  ] as typeof PLACES);
+  assert.deepEqual(
+    shaded.map((p) => p.name),
+    ["Indonesia"],
+  );
+});
+
 test("a place with no coordinates is not on the map, but it IS in the list", () => {
   const mappable = mappablePlaces(PLACES);
   assert.deepEqual(
