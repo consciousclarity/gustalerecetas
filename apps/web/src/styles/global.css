@@ -3180,7 +3180,8 @@ h4 {
   gap: 2px;
   margin-top: var(--space-2);
   font-family: var(--mono);
-  font-size: 10.5px;
+  /* Mono floor: --fs-meta (12 px), up from 10.5 px. */
+  font-size: var(--fs-meta);
   line-height: 1.45;
   color: var(--sub, #6b6052);
 }
@@ -3507,7 +3508,8 @@ h4 {
 .dish-first__label {
   display: block;
   font-family: var(--mono);
-  font-size: 11px;
+  /* Mono floor: --fs-meta (12 px). */
+  font-size: var(--fs-meta);
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--sub);
@@ -7812,7 +7814,9 @@ body.nav-panel-open {
   align-items: center;
   gap: 0.45em;
   font-family: var(--mono);
-  font-size: 11px;
+  /* Mono floor: --fs-meta (12 px). At 11 px the evidence word was the
+     smallest text on the page and it appears on most claims. */
+  font-size: var(--fs-meta);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
