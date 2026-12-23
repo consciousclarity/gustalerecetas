@@ -71,7 +71,8 @@ notes, captions, scope notes `--fs-small` `--sub` · kickers and meta `--fs-meta
 4. Cover (3:2, LCP, `fetchpriority=high`, rendered once) with caption; a generated image reads "‹caption› · Illustration".
 5. Intro (`--fs-lede`, 35–70 words).
 6. **Made with:** 6–8 chips by structural role (base · protein and starch · aromatics · acid and seasoning), read from the
-   ingredients and the anatomy plate together (`editorial/madeWith.ts`). What only one form uses goes to the variants table.
+   ingredients and the anatomy plate together (`editorial/madeWith.ts`). What the drawing shows comes first; the list
+   fills the rest. What only one form uses goes to the variants table.
    No records, no chips: nothing is guessed. Below 900 px one sideways-scrolling row.
 7. **Actions**, each only when its count > 0: outline pill "Eat it · ‹n› places · ‹m› historic venues" → Where;
    "Cook it · ‹n› recipes" → Recipes; text link "Follow its history · ‹n› chapters →"; "See ‹n› forms →" when n ≥ 4.

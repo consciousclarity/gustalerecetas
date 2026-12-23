@@ -506,6 +506,78 @@ describe("made with", () => {
     );
   });
 
+  it("keeps the potatoes when the saffron is listed, and the drawing comes first", () => {
+    const { pills } = buildMadeWith({
+      dishName: "Bouillabaisse",
+      ingredients: ["Saffron", "Olive oil", "Garlic", "Onion", "Tomato"].map(
+        (name) => ({ name, slug: name.toLowerCase().replace(" ", "-") }),
+      ),
+      parts: [
+        "Poached Rockfish",
+        "Langoustine",
+        "Mussels",
+        "Saffron Potatoes",
+        "Fennel Fronds",
+        "Toasted Bread",
+        "Saffron Broth",
+      ].map((label) => ({ label, componentRef: label })),
+    });
+    const names = pills.map((p) => p.name);
+    assert.equal(names.length, 8);
+    for (const seen of ["Saffron Potatoes", "Fennel Fronds", "Toasted Bread"]) {
+      assert.ok(names.includes(seen), seen);
+    }
+    assert.ok(names.includes("Saffron"), "the broth is its saffron");
+    assert.ok(!names.includes("Saffron Broth"));
+  });
+
+  it("does not link a chip to another ingredient's page", () => {
+    const { pills } = buildMadeWith({
+      dishName: "X",
+      ingredients: [],
+      parts: [
+        { label: "Fennel Fronds", componentRef: "parsley" },
+        { label: "Tiger Prawns", componentRef: "shrimp" },
+      ],
+    });
+    assert.deepEqual(pills.map((p) => p.slug).sort(), [
+      "fennel-fronds",
+      "shrimp",
+    ]);
+  });
+
+  it("salt does not push out the potato", () => {
+    const { pills } = buildMadeWith({
+      dishName: "Moussaka",
+      ingredients: [
+        "Tomato",
+        "Béchamel sauce",
+        "Eggplant",
+        "Lamb",
+        "Potato",
+        "Onion",
+        "Garlic",
+        "Cinnamon",
+        "Salt",
+        "Black pepper",
+      ].map((name) => ({ name, slug: name.toLowerCase() })),
+      parts: [],
+    });
+    const names = pills.map((p) => p.name);
+    assert.ok(names.includes("Potato"));
+    assert.ok(!names.includes("Salt"));
+    assert.equal(names.length, 8);
+  });
+
+  it("does not take a chicken broth for the chicken", () => {
+    const { pills } = buildMadeWith({
+      dishName: "X",
+      ingredients: [{ name: "Chicken", slug: "chicken" }],
+      parts: [{ label: "Chicken broth", componentRef: "chicken-broth" }],
+    });
+    assert.equal(pills.length, 2);
+  });
+
   it("invents nothing for a dish with no records", () => {
     assert.deepEqual(
       buildMadeWith({ dishName: "X", ingredients: [], parts: [] }).pills,

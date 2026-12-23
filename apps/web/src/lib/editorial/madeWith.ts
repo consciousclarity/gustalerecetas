@@ -85,6 +85,9 @@ export function structuralRole(
   return byWord?.role ?? ROLE_BY_CATEGORY[category ?? ""] ?? "protein_starch";
 }
 
+/** In almost every savoury dish, so it says little about this one. */
+const STAPLE = /^(salt|sugar|water|(black |white )?pepper)$/i;
+
 export interface MadeWithIngredient {
   name: string;
   slug: string;
@@ -101,23 +104,51 @@ export interface MadeWithPill {
   role: StructuralRole;
 }
 
-/** "Prawns" and "prawn", "Chili Peppers" and "chilli" are one ingredient. */
+/** How a thing was cut or cooked. It does not make it another ingredient. */
+const FORM_WORDS =
+  /\b(sliced?|slices|poached|toasted|minced|chopped|fresh|dried|raw|cooked|grilled|roasted|fried|boiled|fronds?|pieces?)\b/g;
+
+const ingredientName = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(FORM_WORDS, " ")
+    .replace(/chill?i(?:es)?( peppers?)?/, "chili")
+    .replace(/leaves/g, "leaf")
+    .replace(/kaffir/, "makrut")
+    .replace(/[^\p{L} ]/gu, "")
+    .replace(/(?<=\p{L}{3})s\b/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * Does the part's reference name the part? "Fennel fronds" pointed at the
+ * parsley page. A chip with no page is better than one with the wrong page.
+ */
+function refersTo(label: string, ref: string) {
+  const words = (s: string) =>
+    ingredientName(s.replaceAll("-", " ").replace(/\bprawns?\b/gi, "shrimp"))
+      .split(" ")
+      .filter((w) => w.length > 2);
+  const named = words(ref);
+  return words(label).some((w) => named.includes(w));
+}
+
+/**
+ * Is it the same ingredient under two names?
+ *
+ * "Sliced onion" is the onion, "coconut milk broth" is the coconut milk. But
+ * "saffron potatoes" are potatoes: sharing a first word is not enough. A
+ * chicken broth is not the chicken either, so a broth only counts as the
+ * thing that flavors it when that thing is not itself a protein or a starch.
+ */
 function sameIngredient(
   a: { name: string; slug: string },
   b: { name: string; slug: string },
 ) {
-  if (a.slug === b.slug) return true;
-  const norm = (s: string) =>
-    s
-      .toLowerCase()
-      .replace(/chill?i(?:es)?( peppers?)?/, "chili")
-      .replace(/leaves/g, "leaf")
-      .replace(/kaffir/, "makrut")
-      .replace(/[^\p{L} ]/gu, "")
-      .replace(/(?<=\p{L}{3})s\b/gu, "")
-      .trim();
-  const [x, y] = [norm(a.name), norm(b.name)];
-  return x === y || `${x} `.startsWith(`${y} `) || `${y} `.startsWith(`${x} `);
+  const [x, y] = [ingredientName(a.name), ingredientName(b.name)];
+  const brothOf = (broth: string, of: string) =>
+    broth === `${of} broth` && structuralRole(of) !== "protein_starch";
+  return x === y || brothOf(x, y) || brothOf(y, x);
 }
 
 /** How many of each role the strip has room for. */
@@ -143,7 +174,15 @@ export function buildMadeWith(input: {
     .filter((p) =>
       ROLE_BY_WORD.some(({ re }) => re.test(p.label.toLowerCase())),
     )
-    .map((p) => ({ name: p.label.trim(), slug: p.componentRef }));
+    .map((p) => ({
+      name: p.label.trim(),
+      slug: refersTo(p.label, p.componentRef)
+        ? p.componentRef
+        : p.label
+            .trim()
+            .toLowerCase()
+            .replace(/[^\p{L}\d]+/gu, "-"),
+    }));
 
   const core: MadeWithPill[] = [];
   const variantOnly: MadeWithPill[] = [];
@@ -172,23 +211,34 @@ export function buildMadeWith(input: {
     add(core, part, structuralRole(part.name));
   }
 
-  // Fill by role, so eight aromatics cannot push out the prawns. The plate
-  // comes first within a role: it is what the dish is recognised by.
-  const rank = (p: MadeWithPill) =>
-    fromPlate.some((x) => sameIngredient(x, p)) ? 0 : 1;
-  const pills: MadeWithPill[] = [];
-  const rest: MadeWithPill[] = [];
-  for (const [role, quota] of QUOTA) {
-    const group = core
-      .filter((p) => p.role === role)
-      .sort((a, b) => rank(a) - rank(b));
-    pills.push(...group.slice(0, quota));
-    rest.push(...group.slice(quota));
+  // What the drawing shows comes first: it is what the dish is recognised
+  // by, and a reader who sees potatoes in the bowl looks for them here.
+  const onPlate = (p: MadeWithPill) =>
+    fromPlate.some((x) => sameIngredient(x, p));
+  const pills = core.filter(onPlate).slice(0, MADE_WITH_MAX);
+  // The list fills what is left. A role the drawing cannot show (fish sauce
+  // is invisible in the bowl) comes before a third aromatic.
+  // Salt and pepper only take a slot nothing else wants.
+  const waiting = core
+    .filter((p) => !onPlate(p))
+    .sort((a, b) => Number(STAPLE.test(a.name)) - Number(STAPLE.test(b.name)));
+  const count = (role: StructuralRole) =>
+    pills.filter((p) => p.role === role).length;
+  while (pills.length < MADE_WITH_MAX && waiting.length > 0) {
+    const staplesOnly = waiting.every((p) => STAPLE.test(p.name));
+    const need = ([role, quota]: readonly [StructuralRole, number]) =>
+      waiting.some(
+        (p) => p.role === role && (staplesOnly || !STAPLE.test(p.name)),
+      )
+        ? count(role) / quota
+        : Infinity;
+    const next = [...QUOTA].sort((a, b) => need(a) - need(b))[0]?.[0];
+    const at = waiting.findIndex((p) => p.role === next);
+    pills.push(...waiting.splice(Math.max(at, 0), 1));
   }
-  for (const pill of rest) if (pills.length < MADE_WITH_MAX) pills.push(pill);
   const order = QUOTA.map(([role]) => role);
   pills.sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role));
-  return { pills: pills.slice(0, MADE_WITH_MAX), variantOnly };
+  return { pills, variantOnly };
 }
 
 /** The preparation note ties the ingredient to one form of the dish. */
