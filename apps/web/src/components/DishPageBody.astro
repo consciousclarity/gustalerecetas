@@ -86,7 +86,6 @@ import {
 } from "../lib/dishStrings";
 import type { PathPageSlugs } from "../lib/filterPages";
 import { hasPracticeContent } from "../lib/practiceNotes";
-import { AnatomyComponentStack } from "./AnatomyComponentStack";
 import { DishAnatomyExplorer } from "./DishAnatomyExplorer";
 import { DishContentSections } from "./DishContentSections";
 import { DishDepthReader } from "./DishDepthReader";
@@ -120,7 +119,6 @@ const {
   journeyWithheld,
   depth,
   hubRecipesForThisDish,
-  ingredientPageIndex,
   ingredientPageSlugs,
   madeOfIngredients,
   depthCulture,
@@ -499,46 +497,23 @@ const {
           boundary, respected.
         */}
       </div>
-    ) : (
-      /* THE BASELINE.
-       *
-       * A dish with no anatomy yet gets NO empty frame: an
-       * illustration box with nothing in it is worse than no
-       * box, because it promises an explanation it does not
-       * have.
-       *
-       * Instead it gets what it actually has -- the ingredient
-       * list, GROUPED INTO THE LAYERS a plate would have shown
-       * them in. There is no slug-specific branch anywhere: the
-       * note says what the dish has and what is coming, and
-       * the SAME element serves the 1,400+ dishes that have no
-       * anatomy at all.
-       *
-       * It is the SHARED component, the same one the anatomy
-       * island renders when it finds no drawing. Before this,
-       * the two paths rendered different headings, different
-       * notes and different lists -- so a dish that fell back
-       * through one looked different from a dish that fell
-       * back through the other. One fallback, one markup.
-       *
-       * Two cases, told apart by what the dish actually has, not
-       * by which dish it is:
-       *
-       *   - it has a depth bundle, so it has history, culture
-       *     and sources. The note says so, and points at them.
-       *   - it has no depth bundle at all. The note says the
-       *     Field Guide has only the ingredients so far, which
-       *     is the honest description of laksa. */
-      <div class="wrap">
-        <AnatomyComponentStack
-          ingredients={data?.ingredients ?? []}
-          knownIngredientSlugs={ingredientPageIndex}
-          dishName={data?.dish?.name ?? "this dish"}
-          hasDepthBundle={depth != null}
-          heading={`Inside this ${data?.dish?.name ?? "dish"}`}
-        />
-      </div>
-    )}
+    ) : null}
+    {/*
+      NO PLATE, NO SECOND INGREDIENT SECTION.
+
+      A dish with no anatomy used to get an "Inside this ‹Dish›"
+      block here: the ingredients grouped into the four Tier-2
+      layers. "What's in it" further down renders the SAME four
+      layers for the same dish (DISH-PAGE.md §4.4, "Without a
+      plate the ingredients are grouped into the four Tier-2
+      layers"), so the page listed every ingredient twice, under
+      two H2s -- moussaka's béchamel appeared six times.
+
+      §2 has ONE ingredient section, "What's in it". So a dish
+      without a plate renders nothing here, and its ingredients
+      appear once, in that section. The nav's Anatomy link already
+      requires a plate (`hasAnatomy`), so no link pointed here.
+    */}
 
 
     {/*

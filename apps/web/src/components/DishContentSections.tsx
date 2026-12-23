@@ -560,6 +560,10 @@ export function DishContentSections({
           id={DISH_SECTION_IDS.recipes}
           title="Recipes"
           kicker={DISH_SECTION_KICKERS.recipes}
+          /* §5: a section with no data takes the compact form -- the
+             body already prints the one line ("No recipe yet. Browse
+             recipes →"), so only the shell was still full size. */
+          density={step5.recipes.length > 0 ? "rich" : "empty"}
           className="dish-content__section dish-recipes-block dp-recipes"
         >
           <RecipesBody
