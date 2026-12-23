@@ -3,6 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { httpError } from "../errors.js";
 import { slugParamSchema } from "../schemas/common.js";
+import { readerCitation } from "./dishes-depth.js";
 
 /**
  * GET /api/dishes/:slug/atlas
@@ -140,6 +141,39 @@ export function registerAtlasRoutes(app: FastifyInstance): void {
         entity_name
     `);
 
+    // THE SOURCES OF EACH ASSOCIATION.
+    //
+    // A reviewed place rests on one or more documents, and the reader has to
+    // be able to open them. The LOCATOR is not selected: the rows written so
+    // far carry a capture key there ("[s01-difangzhi]"), which is a note for
+    // the maintainer. A discovery-only work (S6: Wikipedia, Wikidata) and an
+    // unverified one (S7) support nothing, so they are not sent as support.
+    const associationSourceRows = (await db.execute(sql`
+      SELECT
+        x.association_id,
+        s.id AS source_id,
+        s.source_class,
+        s.title,
+        s.publisher,
+        s.year,
+        s.url
+      FROM association_sources x
+      JOIN public.visible_associations_for_dish(${dish.id}) a
+        ON a.id = x.association_id
+      JOIN sources s ON s.id = x.source_id
+      WHERE s.source_class IS NULL OR s.source_class NOT IN ('S6', 'S7')
+      GROUP BY x.association_id, s.id
+      ORDER BY bool_or(x.is_primary) DESC, s.title, s.id
+    `)) as unknown as {
+      association_id: string;
+      source_id: string;
+      source_class: string | null;
+      title: string | null;
+      publisher: string | null;
+      year: number | null;
+      url: string | null;
+    }[];
+
     const placesAndTraditions = (
       associationRows as unknown as {
         id: string;
@@ -181,6 +215,13 @@ export function registerAtlasRoutes(app: FastifyInstance): void {
         research: row.research_outcome,
       },
       reviewState: row.review_state,
+      sources: associationSourceRows
+        .filter((s) => s.association_id === row.id)
+        .map((s) => ({
+          ...readerCitation(s),
+          sourceId: s.source_id,
+          sourceClass: s.source_class,
+        })),
     }));
 
     // ── 2. FOOD FAMILIES ────────────────────────────────────────────
