@@ -103,6 +103,8 @@ const EVIDENCE_INPUT: ReadonlyArray<{
   { status: "provisional", hasSource: true, dispute: true },
   { status: "research_pending", hasSource: false },
 ];
+
+import { srcSetFromVariants } from "../lib/imageSrcSet";
 ---
 
 <Layout title="Gustale — an open atlas of food" description="Every dish has a place, a path and a paper trail. An open atlas of food, with every claim labelled by its evidence.">
@@ -193,6 +195,8 @@ const EVIDENCE_INPUT: ReadonlyArray<{
               <span class="home-weekly__cover">
                 <img
                   src={model.weekly.cover.src}
+                  srcset={srcSetFromVariants(model.weekly.cover.variants)}
+                  sizes="(min-width: 900px) 640px, 100vw"
                   alt={model.weekly.cover.alt}
                   width={model.weekly.cover.width ?? undefined}
                   height={model.weekly.cover.height ?? undefined}
