@@ -5,6 +5,7 @@ import {
   auditPage,
   auditRecord,
 } from "../../../../../scripts/audit_dish_quality.ts";
+import { isStorageClaim, STORAGE_SAFETY } from "./foodSafety.ts";
 
 const raw = {
   detail: {
@@ -132,6 +133,45 @@ describe("audit_dish_quality", () => {
       record,
     );
     assert.deepEqual([...good.untold, ...good.unchecked], []);
+  });
+
+  it("catches a storage claim without the safety line", () => {
+    const answerText =
+      "A tourism portal says it can last for months without a refrigerator.";
+    const record = auditRecord({
+      ...raw,
+      depth: {
+        ...raw.depth,
+        practice: {
+          notes: [{ kind: "question", label: "How long?", answerText }],
+        },
+      },
+    });
+    const on = (extra: string) =>
+      auditPage(
+        GOOD.replace(
+          "</main>",
+          `<dl><dd>${answerText}${extra}</dd></dl></main>`,
+        ),
+        record,
+      ).storage;
+    assert.deepEqual(on(""), ["question: How long?"]);
+    assert.deepEqual(on(`<p>${STORAGE_SAFETY.text}</p>`), []);
+  });
+
+  it("knows a storage claim from other uses of the words", () => {
+    for (const text of [
+      "The spices preserve the dish for two to three days without refrigeration.",
+      "Vinegar acts as a natural preservative, so adobo lasts well when stored.",
+      "It should be fresh and not kept in the refrigerator.",
+    ])
+      assert.equal(isStorageClaim(text), true, text);
+    for (const text of [
+      "A stone bowl keeps the meal hot longer.",
+      "A refrigerator dedicated to storing kimchi was developed.",
+      "A version served ten months a year.",
+    ])
+      assert.equal(isStorageClaim(text), false, text);
   });
 
   it("does not take 10 edits for 0 edits", () => {

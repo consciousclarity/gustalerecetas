@@ -3674,6 +3674,13 @@ a.dp-made__ingredient:hover {
   margin: var(--space-1) 0 0;
   line-height: var(--lh-body);
 }
+.dp-safety {
+  margin: var(--space-2) 0 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--accent);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+}
 .dp-more__place {
   font-size: var(--fs-small);
   font-weight: 400;

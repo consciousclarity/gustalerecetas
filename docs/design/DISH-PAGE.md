@@ -40,6 +40,9 @@ tags, `question` → "Questions and answers" in chapter 4.
 **Questions and answers** (`#questions`, H3, only with ≥ 1): a recorded question in 600, its sourced answer under it, the
 source number, always open. A question without a recorded answer is not shown: "Does the lime juice kill the parasites?"
 with no answer is worse than silence. An answer may repeat a fact told above; the question is another way in.
+An answer that says food keeps without a refrigerator carries the storage line under it (`lib/editorial/foodSafety.ts`):
+"This is what the source reports, not storage advice. Food-safety agencies say to refrigerate perishable food within two
+hours." with a link to the FDA. The audit fails on a claim without it.
 
 **The notice under the description** (an entry with no verified statement): "This entry started from Wikipedia and has
 not been checked against a source yet…" only while the page cites no independent source. Once it does: "Details with a
@@ -183,7 +186,7 @@ Edit line: "Curated by Alejandro · last updated ‹YYYY-MM-DD›"; the count on
 "What this does not establish". A link to `#source-‹n›` opens it. Wikipedia is never a source for a claim.
 
 ### 4.12 The audit
-`node --experimental-strip-types scripts/audit_dish_quality.ts` reads every page and record and counts nine kinds of
+`node --experimental-strip-types scripts/audit_dish_quality.ts` reads every page and record and counts ten kinds of
 defect. It shares its rules with the page. Run it after a content batch.
 
 ## 5. Density: the same template, any amount of data

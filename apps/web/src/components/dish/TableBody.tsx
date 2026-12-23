@@ -13,9 +13,23 @@ import {
 import { DISH_CHAPTER_STRINGS as T } from "../../lib/dishStrings";
 import type { ChapterBeat, DishChapters } from "../../lib/editorial/chapters";
 import { exceptionBadge } from "../../lib/editorial/citations";
+import { isStorageClaim, STORAGE_SAFETY } from "../../lib/editorial/foodSafety";
 import type { DishServingProfile } from "../../types/dish";
 import { CiteMark, ExceptionTag } from "./Cite";
 import StatementList from "./StatementList";
+
+/** The safety rule, beside a claim that a dish keeps without a refrigerator. */
+function StorageSafety({ text }: { text: string }) {
+  if (!isStorageClaim(text)) return null;
+  return (
+    <p className="dp-safety" role="note">
+      {STORAGE_SAFETY.text}{" "}
+      <a href={STORAGE_SAFETY.href} rel="noopener">
+        {STORAGE_SAFETY.linkText}
+      </a>
+    </p>
+  );
+}
 
 export default function TableBody({
   chapters,
@@ -70,6 +84,7 @@ export default function TableBody({
             <li key={i.id}>
               {i.text}
               <CiteMark numbers={[i.number]} /> <ExceptionTag badge={i.badge} />
+              <StorageSafety text={i.text} />
             </li>
           ))}
         </ul>
@@ -90,6 +105,7 @@ export default function TableBody({
                   {q.text}
                   <CiteMark numbers={[q.number]} />{" "}
                   <ExceptionTag badge={q.badge} />
+                  <StorageSafety text={q.text} />
                 </dd>
               </div>
             ))}

@@ -3,7 +3,7 @@
  * AUDIT EVERY DISH PAGE.
  *
  * Reads what a reader gets (the rendered HTML) and what the database holds
- * (the public API), and counts nine kinds of defect with the slugs that have
+ * (the public API), and counts ten kinds of defect with the slugs that have
  * them. It only reads. Run it before and after a change to the dish page, the
  * depth tables or the import scripts.
  *
@@ -39,6 +39,10 @@ import {
   yearsIn,
 } from "../apps/web/src/lib/editorial/facts.ts";
 import {
+  isStorageClaim,
+  STORAGE_SAFETY,
+} from "../apps/web/src/lib/editorial/foodSafety.ts";
+import {
   isCompoundDish,
   MADE_WITH_MIN,
 } from "../apps/web/src/lib/editorial/madeWith.ts";
@@ -61,7 +65,7 @@ import {
   textOf,
 } from "./lib/tiny-html.ts";
 
-// ── The nine checks ───────────────────────────────────────────────────────
+// ── The ten checks ────────────────────────────────────────────────────────
 
 const CHECKS = {
   repeats: "Repeated or empty headings, repeated dates and register cards",
@@ -73,6 +77,7 @@ const CHECKS = {
   internal: "Internal strings and zero-edit lines",
   untold: "Recorded note the page does not tell, or a question left unanswered",
   unchecked: '"Not checked against a source" on a page that cites sources',
+  storage: "Claim that food keeps without a refrigerator, with no safety line",
 } as const;
 type Check = keyof typeof CHECKS;
 
@@ -99,6 +104,7 @@ const empty = (): Finding => ({
   internal: [],
   untold: [],
   unchecked: [],
+  storage: [],
 });
 
 // ── The page ──────────────────────────────────────────────────────────────
@@ -324,6 +330,15 @@ export function auditPage(html: string, r: DishRecord): Finding {
     /has not been checked against a source/i.test(textOf(main))
   )
     out.unchecked.push(`${r.citedSources} sources cited`);
+
+  // 10. The safety line has to stand in the same block as the claim.
+  for (const n of r.notes) {
+    if (!isStorageClaim(n.text)) continue;
+    const alone = texts.some(
+      (t) => t.includes(n.text) && !t.includes(STORAGE_SAFETY.text),
+    );
+    if (alone) out.storage.push(`${n.kind}: ${n.label}`);
+  }
   return out;
 }
 
