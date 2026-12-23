@@ -1,6 +1,6 @@
 # The dish page — `/dishes/<slug>` and `/<locale>/dishes/<slug>`
 
-**Status:** approved 2026-12-17 (direction 2 applies: see §7). §2 and §4 rewritten 2026-12-23 for the four chapters; Alejandro's merge approves them (DESIGN.md §8). Read `DESIGN.md` first. Tokens: `tokens.json`. Building blocks: `COMPONENTS.md`.
+**Status:** approved 2026-12-17 (direction 2 applies: see §7). §2 and §4 rewritten for the four chapters, approved 2026-12-23 (DESIGN.md §8). Read `DESIGN.md` first. Tokens: `tokens.json`. Building blocks: `COMPONENTS.md`.
 **Renders:** `reference/dish-desktop-*.jpg`, `reference/dish-phone-*.jpg`, `reference/dish-sparse-and-phone-end.jpg`.
 
 One template draws every dish. Every name, place, date, count and sentence comes from the API.
