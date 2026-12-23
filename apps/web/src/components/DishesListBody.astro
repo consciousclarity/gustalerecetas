@@ -703,10 +703,12 @@ const selectedCourseIsEmpty = Boolean(query.course) && count === 0;
                       alt: dish.cover.altText ?? `${dish.canonicalName}`,
                       width: dish.cover.width ?? undefined,
                       height: dish.cover.height ?? undefined,
+                      variants: dish.cover.variantsUrls,
                     }
                   : undefined
               }
               place={place ?? undefined}
+              sizes="(min-width: 900px) 320px, 96px"
               family={dish.familyName ?? undefined}
             />
           </li>

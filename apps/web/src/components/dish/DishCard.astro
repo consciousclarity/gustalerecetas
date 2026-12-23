@@ -1,5 +1,6 @@
 ---
 import "../../styles/primitives.css";
+import { srcSetFromVariants } from "../../lib/imageSrcSet";
 
 /**
  * DishCard — one component, three sizes (COMPONENTS.md "Dish blocks").
@@ -18,11 +19,25 @@ interface Props {
   nativeName?: string;
   nativeLang?: string;
   nativeDir?: "ltr" | "rtl" | "auto";
-  image?: { src: string; alt: string; width?: number; height?: number };
+  image?: {
+    src: string;
+    alt: string;
+    width?: number;
+    height?: number;
+    /** The cover's width variants, for `srcset` (lib/imageSrcSet.ts). */
+    variants?: Record<string, string> | null;
+  };
   place?: string;
   family?: string;
   reason?: string;
   size?: "standard" | "mini" | "row";
+  /**
+   * How wide the photo is drawn, for the browser's pick from `srcset`.
+   * Give it when the page lays the card out differently from the
+   * default -- the dishes list turns standard cards into 86 px rows
+   * below 900 px.
+   */
+  sizes?: string;
 }
 const {
   href,
@@ -35,14 +50,22 @@ const {
   family,
   reason,
   size = "standard",
+  sizes: sizesProp,
 } = Astro.props;
 const meta = [place, family].filter(Boolean).join(" · ");
 const native = nativeName && nativeName !== name ? nativeName : undefined;
+const srcSet = srcSetFromVariants(image?.variants);
+// What the card draws, unless the page says otherwise: a row or mini
+// card is a thumbnail; a standard card is a quarter of the wrap on a
+// desktop and can be the full width of a phone.
+const sizes =
+  sizesProp ??
+  (size === "standard" ? "(min-width: 900px) 320px, 100vw" : "120px");
 ---
 <a class:list={["dp-card", `dp-card--${size}`]} href={href}>
   <span class="dp-card__media">
     {image ? (
-      <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+      <img src={image.src} srcset={srcSet} sizes={srcSet ? sizes : undefined} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
     ) : (
       <span class="dp-card__tile" lang={nativeLang} dir={nativeDir} aria-hidden="true">{size === "standard" ? (nativeName ?? name) : nativeName}</span>
     )}
