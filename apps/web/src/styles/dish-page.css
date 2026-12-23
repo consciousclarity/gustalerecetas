@@ -594,7 +594,7 @@
 .dp-made__heading {
   margin: 0 0 var(--space-3);
   font-family: var(--display);
-  font-size: var(--fs-body-l);
+  font-size: var(--fs-lede);
   line-height: var(--lh-snug);
   color: var(--ink);
 }
