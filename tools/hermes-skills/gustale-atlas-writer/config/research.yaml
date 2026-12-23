@@ -212,6 +212,7 @@ historical_spellings:
 source_register:
   # Added 2026-12-24. Every row was requested that day with the GustaleResearch User-Agent.
   # checked: content = a record or data file was read; home = the site answered, its records were not read yet
+  # Read-only during research (SKILL.md rule 6): propose a change in the card summary; the register changes by pull request.
   # A register, law or trade list proves what is registered or defined. It never dates or originates a dish or drink.
   dish_registers:
     - { id: maff_regional, name: "うちの郷土料理 (MAFF regional cuisines)", place: Japan, langs: [ja, en], tier: S3, lane: C, checked: content, url: "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/", holds: "1,365 dish pages by prefecture: area, ingredients, history, occasion, how it is eaten, recipe" }

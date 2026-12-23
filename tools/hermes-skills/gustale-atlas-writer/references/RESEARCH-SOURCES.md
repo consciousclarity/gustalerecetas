@@ -85,8 +85,11 @@ order. Each source found gets its S-tier from SOURCE-TIER-LIST.md.
 **The full address book** is `source_register` in `config/research.yaml` (added 2026-12-24): 65 sources for dishes and
 drinks, each with its place, languages, tier, lane and what it holds.
 - Pick the rows for the dish's country and language first, then the worldwide rows.
-- `checked: home` means only the front page was opened. Read a real record before the first citation, then change it to
-  `content`.
+- `checked: home` means only the front page was opened. Read a real record before the first citation, and cite that
+  record, never the front page.
+- The register is part of this skill, and rule 6 of SKILL.md applies to it: never edit it during research. When a
+  `home` source turns out to hold real records, or a source has moved or closed, propose the change to Alejandro in the
+  card summary. The register changes only through a pull request.
 - `browser_only` sources refuse automated requests. Never work around a bot check: list the search as a gap, or ask
   Alejandro to open it.
 
