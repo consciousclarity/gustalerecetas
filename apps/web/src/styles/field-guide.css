@@ -1819,7 +1819,7 @@
 .field-guide-stack__number {
   flex: none;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-meta); /* mono floor, was 0.72rem */
   letter-spacing: 0.12em;
   color: var(--layer-accent);
   padding: 2px 6px;
@@ -1917,7 +1917,7 @@
 
 .field-guide-stack__optional {
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: var(--fs-meta); /* mono floor, was 0.66rem */
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sub);

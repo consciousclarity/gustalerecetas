@@ -533,6 +533,16 @@ export function buildDishFacts(input: {
    * components (the béchamel) were nowhere to be seen.
    */
   preparations?: { methodName: string }[];
+  /**
+   * The dish's course from its legacy categories ("Main course"), when
+   * no course dimension exists.
+   *
+   * The eyebrow reads the same fallback (DISH-PAGE.md §4.1: "falling
+   * back to legacy course categories"), so without it the first screen
+   * said "Dish · Casserole · Main course" two lines above "Served as:
+   * No evidence" -- the page contradicting itself.
+   */
+  legacyCourse?: { name: string } | null;
 }): DishFactRow[] {
   const rows: DishFactRow[] = [];
 
@@ -732,12 +742,21 @@ export function buildDishFacts(input: {
       continue;
     }
 
-    const dimension =
-      key === "servedAs"
-        ? (primaryDimension(input.dimensions, "serving") ??
-          primaryDimension(input.dimensions, "course") ??
-          primaryDimension(input.dimensions, "context"))
-        : primaryDimension(input.dimensions, vocabulary);
+    if (key === "servedAs") {
+      // Primary first, then any value of the same vocabulary -- the
+      // eyebrow takes the first course dimension whether or not it is
+      // primary, and the two must not disagree -- then the legacy
+      // course category the eyebrow also falls back to.
+      const anyOf = (v: string) =>
+        primaryDimension(input.dimensions, v) ??
+        input.dimensions.find((d) => d.vocabulary === v);
+      const served = anyOf("serving") ?? anyOf("course") ?? anyOf("context");
+      const name = served?.name ?? input.legacyCourse?.name?.trim();
+      rows.push({ key, label, value: name || DISH_FACT_MISSING });
+      continue;
+    }
+
+    const dimension = primaryDimension(input.dimensions, vocabulary);
     if (!dimension) {
       // The FAMILY row reads "Not yet classified" when the dish has no
       // published family -- NOT "No evidence".

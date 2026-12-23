@@ -11,16 +11,16 @@ import {
 
 describe("dishDivergence helpers", () => {
   it("maps Tiers 1-4 to human labels", () => {
-    assert.equal(divergenceTierLabel(1), "Tier 1 · Culinary framework");
+    assert.equal(divergenceTierLabel(1), "One name for a whole way of cooking");
     assert.equal(
       divergenceTierLabel(2),
-      "Tier 2 · Divergent technique & moisture",
+      "Cooked differently from place to place",
     );
-    assert.equal(divergenceTierLabel(3), "Tier 3 · Divergent base & flavor");
     assert.equal(
-      divergenceTierLabel(4),
-      "Tier 4 · Lexical homonym (false friend)",
+      divergenceTierLabel(3),
+      "Base and flavor change from place to place",
     );
+    assert.equal(divergenceTierLabel(4), "Same name, different dishes");
     assert.equal(divergenceTierLabel(null), null);
   });
 

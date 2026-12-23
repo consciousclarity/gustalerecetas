@@ -333,7 +333,7 @@ export const DISH_WHERE_STRINGS = {
    * is listed beside it.\""
    */
   mapFallback: "The map couldn't load. Every place is listed beside it.",
-  /** The OSM credit. */
+  /** The OSM credit. CARTO's is `BASEMAP_CARTO_CREDIT`, its own link. */
   osmCredit: "Map data © OpenStreetMap contributors",
   /** What the map says when there is nothing to draw. */
   mapEmpty: "No place with coordinates is recorded for this dish yet.",
@@ -345,7 +345,7 @@ export const DISH_WHERE_STRINGS = {
   legacyHeading: "Unverified associations",
   /** The note under the legacy group's heading. */
   legacyNote:
-    "Carried over from the old places and traditions list. No source supports them yet, so they are a starting point rather than a finding.",
+    "No source supports these places yet. Treat them as a starting point, not a finding.",
   /** The historic venues' heading. */
   venuesHeading: "Historic venues",
   /** The competing claims' heading. */
@@ -388,3 +388,17 @@ export function fillDishString(
   });
   return missing ? null : filled;
 }
+
+/**
+ * THE BASEMAP'S OWN CREDIT, AS ITS OWN LINK.
+ *
+ * Both dish maps draw CARTO's vector basemap over OpenStreetMap data,
+ * and MapLibre's attribution panel is hidden (dish-page.css), so the
+ * frame's credit is the only one on the map and must name both. Each
+ * provider gets its own link: "© CARTO" inside the OSM link would open
+ * OpenStreetMap's copyright page.
+ */
+export const BASEMAP_CARTO_CREDIT = {
+  href: "https://carto.com/attributions",
+  label: "\u00a9 CARTO",
+} as const;

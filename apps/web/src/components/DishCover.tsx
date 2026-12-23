@@ -40,7 +40,7 @@
  * hero.
  */
 
-import { stripUrls } from "../lib/creditText";
+import { creditNamesLicence, stripUrls } from "../lib/creditText";
 import { selectDishHeroMedia } from "../lib/dishMedia";
 import { licenceCreditFor } from "../lib/licenceCredit";
 import type { DishMediaAttachment, DishOrigin } from "../types/dish";
@@ -184,9 +184,10 @@ export function DishCover({ dishName, origin, media }: DishCoverProps) {
           ) : (
             <>
               {creditText && <em>{creditText}</em>}
-              {cover?.license && (
-                <span className="dish-cover__license">{cover.license}</span>
-              )}
+              {cover?.license &&
+                !creditNamesLicence(creditText, cover.license) && (
+                  <span className="dish-cover__license">{cover.license}</span>
+                )}
             </>
           )}
           {!cover && <span className="dish-cover__license">{placeCode}</span>}
