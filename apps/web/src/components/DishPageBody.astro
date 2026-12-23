@@ -79,6 +79,7 @@ const {
 import { beatsForTheReader } from "../lib/dishPageModel";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
 import {
+  DISH_EMPTY_LINES,
   DISH_HISTORY_STRINGS,
   DISH_SECTION_KICKERS,
   DISH_SECTION_LEDES,
@@ -98,6 +99,7 @@ import DishHistorySection from "./dish/DishHistory";
 import { DishMadeOf } from "./dish/DishMadeOf";
 import DishMapFrame from "./dish/DishMap";
 import DishWhere from "./dish/DishWhere";
+import EmptyStateShell from "./dish/EmptyStateShell";
 import HistoricVenues from "./dish/HistoricVenues";
 import JourneyMap from "./dish/JourneyMap";
 import SectionShell from "./dish/SectionShell";
@@ -514,6 +516,40 @@ const {
       appear once, in that section. The nav's Anatomy link already
       requires a plate (`hasAnatomy`), so no link pointed here.
     */}
+
+    {/*
+      "WHAT'S IN IT" -- THIRD, BESIDE ITS DRAWING (DISH-PAGE.md §2).
+
+      §2 row 3 is ONE section, "What's in it": the anatomy drawing and
+      the ingredient lists (`DishMadeOf`, `AnatomyFigure`). The lists
+      used to render far down the page, after History, inside
+      `DishContentSections` -- eight sections away from the drawing
+      they explain. They now follow the drawing directly.
+
+      The drawing stays its own island above (it needs a script); the
+      lists are static React and ship no JavaScript.
+    */}
+    <div class="wrap">
+      <div class="dish-content__pair">
+        <SectionShell
+          id={DISH_SECTION_IDS.ingredients}
+          title="What's in it"
+          kicker={DISH_SECTION_KICKERS.whatsInIt}
+          density={madeOfIngredients.length > 0 ? "rich" : "empty"}
+          className="dish-content__section dish-ingredients-block"
+        >
+          {madeOfIngredients.length > 0 ? (
+            <DishMadeOf
+              anatomy={depth?.anatomy ?? null}
+              ingredients={madeOfIngredients}
+              knownIngredientSlugs={ingredientPageSlugs}
+            />
+          ) : (
+            <EmptyStateShell text={DISH_EMPTY_LINES.whatsInIt.text} />
+          )}
+        </SectionShell>
+      </div>
+    </div>
 
 
     {/*

@@ -338,6 +338,9 @@ const ALL_SOURCES = [
   read("components", "DishHistory.tsx"),
   read("components", "DishDepthReader.tsx"),
   read("pages", "dishes", "[slug].astro"),
+  // The page body both dish routes render: "Where it belongs" and,
+  // beside its drawing, "What's in it".
+  read("components", "DishPageBody.astro"),
 ];
 
 for (const entry of DISH_SECTION_ORDER) {
@@ -371,12 +374,12 @@ const EXPECTED_ORDER = [
   "Overview",
   "Where it belongs",
   "Anatomy",
+  "Ingredients",
   "Culture",
   "Where to eat it",
   "History",
   "Connections",
   "Variants",
-  "Ingredients",
   "Recipes",
   "Sources",
 ];

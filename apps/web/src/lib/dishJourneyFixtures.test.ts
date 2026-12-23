@@ -87,8 +87,11 @@ describe("section nav — every link reaches real content", () => {
   // because the journey was the first substantive section. The
   // blueprint's dish page puts the nav in a fixed order:
   //
-  //   Overview · Where · History · Connections · Variants ·
-  //   Ingredients · Recipes · Sources
+  //   Overview · Where · Ingredients · History · Connections ·
+  //   Variants · Recipes · Sources
+  //
+  // (Ingredients moved up beside its drawing on 2026-12-23,
+  // DISH-PAGE.md §2.)
   //
   // and "Overview" is always present. So the order is a property of
   // the registry, not of the data.
@@ -122,10 +125,10 @@ describe("section nav — every link reaches real content", () => {
       [
         DISH_SECTION_IDS.overview,
         DISH_SECTION_IDS.where,
+        DISH_SECTION_IDS.ingredients,
         DISH_SECTION_IDS.history,
         DISH_SECTION_IDS.connections,
         DISH_SECTION_IDS.variants,
-        DISH_SECTION_IDS.ingredients,
         DISH_SECTION_IDS.recipes,
         DISH_SECTION_IDS.sources,
       ],

@@ -195,12 +195,18 @@ export const DISH_SECTION_ORDER: ReadonlyArray<{
    * another section.
    */
   { id: DISH_SECTION_IDS.anatomy, label: "Anatomy" },
+  /*
+   * "What's in it" follows its drawing (DISH-PAGE.md §2 row 3: one
+   * section, `DishMadeOf` + `AnatomyFigure`). It used to sit after
+   * Variants, eight sections away from the drawing it explains.
+   * Owner's OK, 2026-12-23.
+   */
+  { id: DISH_SECTION_IDS.ingredients, label: "Ingredients" },
   { id: DISH_SECTION_IDS.culture, label: "Culture" },
   { id: DISH_SECTION_IDS.whereToEat, label: "Where to eat it" },
   { id: DISH_SECTION_IDS.history, label: "History" },
   { id: DISH_SECTION_IDS.connections, label: "Connections" },
   { id: DISH_SECTION_IDS.variants, label: "Variants" },
-  { id: DISH_SECTION_IDS.ingredients, label: "Ingredients" },
   { id: DISH_SECTION_IDS.recipes, label: "Recipes" },
   { id: DISH_SECTION_IDS.sources, label: "Sources" },
 ] as const;

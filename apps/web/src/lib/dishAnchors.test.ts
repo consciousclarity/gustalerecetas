@@ -68,12 +68,12 @@ test("the section order is the owner's", () => {
       "Overview",
       "Where it belongs",
       "Anatomy",
+      "Ingredients",
       "Culture",
       "Where to eat it",
       "History",
       "Connections",
       "Variants",
-      "Ingredients",
       "Recipes",
       "Sources",
     ],
@@ -89,7 +89,12 @@ test("the section order is the owner's", () => {
 const SECTION_COMPONENTS = [
   {
     file: "DishContentSections.tsx",
-    ids: ["connections", "variants", "ingredients", "recipes", "sources"],
+    ids: ["connections", "variants", "recipes", "sources"],
+  },
+  {
+    // "What's in it" renders beside its drawing, in the page body.
+    file: "DishPageBody.astro",
+    ids: ["ingredients"],
   },
 ];
 
@@ -244,10 +249,10 @@ test("the nav offers every section the page renders", () => {
     [
       "Overview",
       "Where it belongs",
+      "Ingredients",
       "History",
       "Connections",
       "Variants",
-      "Ingredients",
       "Recipes",
       "Sources",
     ],
