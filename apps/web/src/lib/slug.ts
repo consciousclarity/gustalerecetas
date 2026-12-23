@@ -14,3 +14,11 @@ export function slugify(name: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+/**
+ * The slug of a PLACE page, `/places/<slug>`. The page exists at the slug the
+ * API computes (`slugifyPlace` in apps/api/src/routes/places.ts), and that
+ * one drops an apostrophe instead of turning it into a hyphen.
+ */
+export const placeSlug = (name: string): string =>
+  slugify(name.replace(/['’]/g, ""));

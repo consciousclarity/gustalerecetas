@@ -129,7 +129,9 @@ Core & carrier · Optional & finishing); a layer with nothing in it is not rende
 Lede: "The places this dish is associated with, and what each association rests on."
 List (5fr) beside the map (7fr, sticky within the section); below 900 px list first, then map at 4:3.
 **Place entry:** name (link, 18 px 600, dates for historical places) · relationship kind in teal mono caps + evidence
-label · explanation ≤ 25 words. Groups: the dish's own → "Places of related dishes" (dashed mark) → unverified legacy.
+label · its source numbers · explanation ≤ 25 words. The name links to `/places/<slug of the name>`, never to the ISO
+code. Groups: "Where the dish is at home" (emergence, earliest record, established tradition) → "Where it travelled" (adaptation, later introduction; dashed mark)
+→ unverified legacy. Every row is about this dish.
 **Map:** associated places teal (an area at the source's precision: a country shaded whole, a region a circle at its centre, a city a point), venues small ink squares, one origin pin only when
 the origin is Documented, `cooperativeGestures`, "Skip the map" link, OSM credit; on WebGL failure the text
 "The map couldn't load. Every place is listed beside it."
@@ -167,7 +169,7 @@ Relationship key at the top right of the H2 row. Three equal columns (stacked < 
 mini cards with a reason ≤ 20 words, no history words) · **Influenced by** (terracotta arrow; reason + label; true
 direction only) · **Same family** (mono caps; "‹Family› · classification only", then ≤ 3 members). Empty texts:
 "No resemblance recorded." · "No recorded influence." · "Not yet classified." Diaspora on its own line below.
-**Threads** (H3): rows of thread name · role and explanation ≤ 30 words · label; resemblance roles add
+**Threads** (H3): rows of thread name (links to that dish; there is no `/threads/` page) · role and explanation ≤ 30 words · label; resemblance roles add
 "Membership records a shared idea, not descent."
 
 ### 4.9 Recipes (`DishRecipes`)
@@ -186,7 +188,7 @@ Edit line: "Curated by Alejandro · last updated ‹YYYY-MM-DD›"; the count on
 "What this does not establish". A link to `#source-‹n›` opens it. Wikipedia is never a source for a claim.
 
 ### 4.12 The audit
-`node --experimental-strip-types scripts/audit_dish_quality.ts` reads every page and record and counts ten kinds of
+`node --experimental-strip-types scripts/audit_dish_quality.ts` reads every page and record and counts eleven kinds of
 defect. It shares its rules with the page. Run it after a content batch.
 
 ## 5. Density: the same template, any amount of data

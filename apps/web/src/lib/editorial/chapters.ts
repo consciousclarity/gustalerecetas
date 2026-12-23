@@ -27,6 +27,7 @@ import type {
   DishDepthResponse,
 } from "../dishDepth.ts";
 import {
+  type CitationInput,
   type Cited,
   type Evidence,
   type ExceptionBadge,
@@ -106,6 +107,12 @@ export interface ChapterInput<B extends ChapterBeat> {
   sensory: SensoryInput | null;
   serving?: { evidence: string; citation: DepthCitation | null } | null;
   accompaniments?: readonly AccompanimentInput[];
+  /** The associated places, with the documents each one rests on. */
+  places?: readonly {
+    id: string;
+    name: string;
+    sources?: readonly CitationInput[];
+  }[];
   variants: readonly VariantInput[];
   depth: DishDepthResponse | null;
   /** The beats a reader may see, already filtered. */
@@ -219,6 +226,8 @@ export interface DishChapters<B extends ChapterBeat> {
   };
   country: CountrySupport | null;
   accompanimentNumbers: Record<string, number>;
+  /** The source numbers of each associated place, by association id. */
+  placeNumbers: Record<string, number[]>;
   servingNumber: number | null;
   sources: LedgerEntry[];
   /** True when a claim on the page rests on a source other than Wikipedia. */
@@ -920,6 +929,20 @@ export function buildDishChapters<B extends ChapterBeat>(
     });
     if (n !== null) accompanimentNumbers[a.id] = n;
   }
+  const placeNumbers: Record<string, number[]> = {};
+  for (const place of input.places ?? []) {
+    const numbers = (place.sources ?? [])
+      .map((s) =>
+        ledger.cite(s, {
+          note: {
+            anchor: `place-${place.id.slice(0, 8)}`,
+            claim: `Where it belongs: ${place.name}`,
+          },
+        }),
+      )
+      .filter((n): n is number => n !== null);
+    if (numbers.length > 0) placeNumbers[place.id] = [...new Set(numbers)];
+  }
   // Cited here, not in the return below: the source list is closed by then.
   const componentCites = new Map(
     matrix.components.map(
@@ -959,6 +982,7 @@ export function buildDishChapters<B extends ChapterBeat>(
       ...questions.map((q) => q.number),
       ...venues.map((v) => v.number),
       ...Object.values(accompanimentNumbers),
+      ...Object.values(placeNumbers).flat(),
       servingNumber,
     ]),
   };
@@ -1005,6 +1029,7 @@ export function buildDishChapters<B extends ChapterBeat>(
         })
       : null,
     accompanimentNumbers,
+    placeNumbers,
     servingNumber,
     sources,
     citesSources: sources.some(
