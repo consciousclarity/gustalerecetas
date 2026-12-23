@@ -276,11 +276,14 @@ export function DishMadeOf({
   /*
      DOES THE DISH HAVE A PLATE?
 
-     A plate is a DRAWING, so the drawing's presence is the answer --
-     not the number of parts. A plate with no numbered parts yet is
-     still a plate, and the reader still sees the drawing.
+     The SAME rule the page uses to mount the drawing (`depthAnatomy`
+     in dishPageModel): a drawing AND at least one part on it. A
+     drawing whose parts are all still in review comes back as
+     { media, parts: [] }; the page does not show it, so this section
+     must not act as if it were there -- otherwise it hid the Tier-2
+     layers and the dish showed almost none of its ingredients.
   */
-  const hasPlate = Boolean(anatomy?.media);
+  const hasPlate = Boolean(anatomy?.media) && (anatomy?.parts?.length ?? 0) > 0;
 
   /*
      THE PAGES THAT EXIST.
@@ -418,7 +421,17 @@ export function DishMadeOf({
         </section>
       ) : null}
 
-      {prepared.length > 0 ? (
+      {/*
+        "PREPARED COMPONENTS" ONLY BESIDE A PLATE.
+
+        Without a plate, the prepared components ARE layer 01 of the
+        Tier-2 layers rendered above (see "THE PREPARED COMPONENTS ARE
+        LAYER 01"), with the same "Made from:" breakdown. Listing
+        them again under their own H3 printed the béchamel twice in
+        one section. With a plate there are no layers, so the list is
+        the only place they appear.
+      */}
+      {hasPlate && prepared.length > 0 ? (
         <section className="dp-made__block">
           <h3 className="dp-made__heading">Prepared components</h3>
           <ul className="dp-made__list">
