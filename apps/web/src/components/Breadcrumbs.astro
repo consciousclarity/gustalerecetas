@@ -56,7 +56,25 @@ const { crumbs, class: className = "gst-crumb" } = Astro.props;
   font-family: var(--mono);
   font-size: 12px;
   color: var(--sub);
-  padding: 30px 0 0;
+  /*
+     INSIDE THE PAGE'S COLUMN, NOT AT THE WINDOW'S EDGE.
+
+     Every caller puts the breadcrumb straight into <main>, outside the
+     page's 1320 px container, so it sat at x = 0 while the H1 under it
+     started at x = 60 (1440 px window). It now takes the same column:
+     --wrap-max wide, centred, with a gutter until the window is wide
+     enough for the column to have margins of its own.
+  */
+  box-sizing: border-box;
+  max-width: var(--wrap-max);
+  margin-inline: auto;
+  padding: 30px var(--space-4) 0;
+}
+
+@media (min-width: 1352px) {
+  .gst-crumb {
+    padding-inline: 0;
+  }
 }
 
 .crumb-list {

@@ -240,7 +240,7 @@ export const DISH_HISTORY_STRINGS = {
   /** The map's WebGL failure, verbatim. */
   mapFallback: "The map couldn't load. Every journey is listed beside it.",
   /** The OSM credit. */
-  osmCredit: "Map data \u00a9 OpenStreetMap contributors",
+  osmCredit: "Map data \u00a9 OpenStreetMap contributors \u00b7 \u00a9 CARTO",
   /** The map's empty line -- no chapter has a position. */
   mapEmpty: "No chapter has a position yet.",
   /** The < 900 px summary line: "Chapters 04-\u2039n\u203a: \u2039first\u203a to \u2039last\u203a \u2192". */
@@ -333,8 +333,13 @@ export const DISH_WHERE_STRINGS = {
    * is listed beside it.\""
    */
   mapFallback: "The map couldn't load. Every place is listed beside it.",
-  /** The OSM credit. */
-  osmCredit: "Map data © OpenStreetMap contributors",
+  /**
+   * The map credit. The basemap is CARTO's vector style over
+   * OpenStreetMap data, so both are credited. MapLibre's own
+   * attribution panel is hidden (dish-page.css), so this line is the
+   * only credit on the map and has to carry both.
+   */
+  osmCredit: "Map data © OpenStreetMap contributors · © CARTO",
   /** What the map says when there is nothing to draw. */
   mapEmpty: "No place with coordinates is recorded for this dish yet.",
   /** The "Where it belongs" section's empty line. */
