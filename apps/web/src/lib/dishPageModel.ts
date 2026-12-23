@@ -65,6 +65,8 @@ import { visibleBeats } from "./journeyVisibility";
 import { buildPracticeSection } from "./practiceNotes";
 import { getHubDishSummaries, getHubRecipes } from "./recipeHubData";
 import type { RecipeSummary } from "./recipes";
+import { placeSlug } from "./slug";
+import { getSourcePageIndex } from "./sourcePages";
 
 export function beatsForTheReader(beats: JourneyBeat[]): JourneyBeat[] {
   return beats.map((beat) => {
@@ -397,6 +399,7 @@ async function build(
    * is rendered as plain text. That is the safe failure: an empty set
    * can never produce a dead link. */
   const ingredientPageIndex = await getIngredientPageIndex();
+  const sourcePageIndex = await getSourcePageIndex();
 
   /* THE SAME LIST, IN THE FORM THE ISLAND CAN CARRY.
    *
@@ -565,6 +568,9 @@ async function build(
     sensory: data?.sensoryProfile ?? null,
     serving: data?.servingProfile ?? null,
     accompaniments: data?.accompaniments ?? [],
+    places: (atlasData?.placesAndTraditions ?? [])
+      .filter((a) => a.entityKind === "place" && a.name)
+      .map((a) => ({ id: a.id, name: a.name ?? "", sources: a.sources ?? [] })),
     variants: (data?.divergence?.variants ?? []) as never,
     depth,
     beats: beatsForTheReader(visibleJourneyBeats),
@@ -882,12 +888,11 @@ async function build(
   /*
    THE PLACES, IN THE THREE GROUPS (DISH-PAGE.md §4.5).
 
-   §4.5: "Groups: the dish's own → 'Places of related dishes' (dashed
+   §4.5: "Groups: where the dish is at home → where it travelled (dashed
    mark) → unverified legacy."
 
    The grouping is decided by `groupForRelationship`, in one place, so
-   the section and the map cannot disagree about which places are the
-   dish's own and which are its neighbours'.
+   the section and the map cannot disagree.
 
    THE EXPLANATION IS THE RECORD'S, NOT OURS.
 
@@ -910,7 +915,10 @@ async function build(
       evidenceStatus: rolledUp(a) ? "evidenced" : (a.evidence?.status ?? null),
       evidenceDispute: a.evidence?.dispute ?? null,
       reviewState: a.reviewState ?? null,
-      href: a.isoCode ? `/places/${a.isoCode.toLowerCase()}` : null,
+      // A place page lives at the slug of its NAME (`/places/indonesia`), the
+      // same rule as the API's. The ISO code (`/places/id`) is a 404.
+      href: `/places/${placeSlug(a.name as string)}`,
+      numbers: chapters.placeNumbers[a.id] ?? [],
       explanation: rolledUp(a)
         ? `${chapters.country?.count} sourced ${chapters.country?.count === 1 ? "record" : "records"} on this page ${chapters.country?.count === 1 ? "places" : "place"} the dish here.`
         : (null as string | null),
@@ -1027,6 +1035,7 @@ async function build(
     hubRecipesForThisDish,
     ingredientPageIndex,
     ingredientPageSlugs,
+    sourcePageIndex,
     madeOfIngredients,
     depthCulture,
     depthVenues,

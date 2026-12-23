@@ -25,15 +25,12 @@
  * THE THREE GROUPS ARE THREE DIFFERENT CLAIMS
  * --------------------------------------------
  *
- *   1. **The dish's own places.** The places the dish's own sources
- *      associate with it. These are claims about THIS dish.
+ *   1. **"Where the dish is at home".** Where it emerged, was first
+ *      recorded, or is an established tradition.
  *
- *   2. **"Places of related dishes".** The places other dishes are
- *      associated with — the countries and regions the dish's FAMILY
- *      is at home in. They are claims about the dish's relatives, and
- *      they carry a **dashed mark**, because the reader has to see
- *      that they are one step removed. A place in this group is not a
- *      place this dish was documented in.
+ *   2. **"Where it travelled".** Where it was adapted or introduced later.
+ *      A **dashed mark**, because these are one step from home. Every row
+ *      is about THIS dish: the atlas has none about a related dish.
  *
  *   3. **Unverified legacy.** The rows the legacy import carried in
  *      with no source behind them. They go LAST, and they say so.
@@ -66,7 +63,7 @@
  * THE DASHED MARK
  * ----------------
  *
- * The related-dishes group carries a DASHED rule on the inline-start
+ * The "travelled" group carries a DASHED rule on the inline-start
  * side, in `--sub`. COMPONENTS.md's `RelationshipMark` family:
  * "Associated with: `--association` dot · Resembles: dashed `--sub`
  * line". The dash is a drawn mark, not a colour, so it survives a
@@ -75,12 +72,13 @@
 import type { ReactNode } from "react";
 import { relationshipLabel } from "../../lib/dishFacts";
 import { EvidenceLabel } from "../EvidenceLabel";
+import { CiteMark } from "./Cite";
 
 /**
  * The three groups, in the order the spec fixes them.
  *
- * `own` is the dish's own places. `related` is the places of related
- * dishes. `legacy` is the unverified rows the import carried.
+ * `own` is where the dish is at home. `related` is where it was adapted or
+ * introduced later. `legacy` is the unverified rows the import carried.
  */
 export type WhereGroup = "own" | "related" | "legacy";
 
@@ -111,12 +109,14 @@ export interface WherePlace {
   explanation?: string | null;
   /** The dates, for a historical place. */
   yearsLabel?: string | null;
+  /** The numbers of the sources this association rests on. */
+  numbers?: readonly number[];
 }
 
 export interface DishWhereProps {
   /** The places, already grouped and ordered. */
   places: WherePlace[];
-  /** The heading for the related-dishes group. */
+  /** The heading for the places the dish travelled to. */
   relatedHeading: string;
   /** The heading for the legacy group. */
   legacyHeading: string;
@@ -177,7 +177,7 @@ export function relationshipText(relationship: string): string | null {
 /**
  * THE GROUP ORDER.
  *
- * The dish's own places, then the places of related dishes, then the
+ * Where the dish is at home, then where it travelled, then the
  * unverified legacy rows. The order is presentation metadata — the
  * spec fixes it — and it is what the reader reads first.
  */
@@ -185,7 +185,7 @@ export const WHERE_GROUP_ORDER: WhereGroup[] = ["own", "related", "legacy"];
 
 export const WHERE_GROUP_HEADINGS: Record<WhereGroup, string> = {
   own: "Where the dish is at home",
-  related: "Places of related dishes",
+  related: "Where it travelled",
   legacy: "Unverified associations",
 };
 
@@ -194,7 +194,7 @@ function PlaceEntry({ place }: { place: WherePlace }) {
   const explanation = limitExplanation(place.explanation);
 
   return (
-    <li className="dp-where__entry">
+    <li className="dp-where__entry" id={`place-${place.id.slice(0, 8)}`}>
       <div className="dp-where__entry-head">
         <h4 className="dp-where__name">
           {place.href ? (
@@ -211,6 +211,7 @@ function PlaceEntry({ place }: { place: WherePlace }) {
         {kind ? (
           <p className="dp-where__kind">
             <span className="dp-where__kind-text">{kind}</span>
+            <CiteMark numbers={place.numbers ?? []} />
             {place.evidenceStatus === "evidenced" &&
             !place.evidenceDispute ? null : (
               <EvidenceLabel

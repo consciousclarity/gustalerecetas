@@ -24,10 +24,13 @@ function hostOf(url: string | null): string | null {
 
 export default function SourcesLedger({
   sources,
+  sourcePages,
   hasAiDiagram,
   evidenceHref,
 }: {
   sources: readonly LedgerEntry[];
+  /** The ids that have a `/sources/<id>` page. The rest link to the document. */
+  sourcePages: ReadonlySet<string>;
   hasAiDiagram: boolean;
   evidenceHref: string;
 }) {
@@ -58,7 +61,7 @@ export default function SourcesLedger({
               <span className="dp-ledger__number">{s.number}</span>
               <div className="dp-ledger__body">
                 <p className="dp-ledger__title">
-                  {s.sourceId ? (
+                  {s.sourceId && sourcePages.has(s.sourceId) ? (
                     <a href={`/sources/${s.sourceId}`}>{s.title}</a>
                   ) : s.url ? (
                     <a href={s.url} rel="noopener external">
