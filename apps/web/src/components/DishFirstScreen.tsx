@@ -257,9 +257,9 @@ export function DishFirstScreen({
             subject="claim"
           />
           <span className="dish-first__evidence-text">
-            Found through Wikipedia and classified, but the claims have not been
-            checked against a source. Treat the details as a starting point, not
-            as settled fact.
+            This entry started from Wikipedia and has not been checked against a
+            source yet. Treat the details as a starting point, not as settled
+            fact.
           </span>
         </p>
       ) : null}

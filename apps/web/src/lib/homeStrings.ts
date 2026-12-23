@@ -35,7 +35,10 @@
 export const HOME_HERO_KICKER = "An open atlas of food";
 
 /** The hero's kicker, continued: the parts that are not data. */
-export const HOME_HERO_KICKER_TAIL = "every claim sourced";
+// "Sourced" promised more than the corpus holds: many entries are still
+// Unverified. What IS true of every claim is that it carries an
+// evidence label (HOME_EVIDENCE_HEADING says so further down).
+export const HOME_HERO_KICKER_TAIL = "every claim labelled";
 
 /**
  * THE HERO'S HEADLINE.
