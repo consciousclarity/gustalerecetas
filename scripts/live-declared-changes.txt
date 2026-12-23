@@ -934,9 +934,17 @@ bundle:3b1778348d9833a3c519f8ae90c694467a3fa2d010d03e4cf3b80dc356652db0 dish_pra
 # sensory portrait renders, only the FIRST operable study renders,
 # zero how_achieved/what_is_perceived fields, and comparisons share
 # one named axis with what_changes on each entry.
+#
+# THE RAMEN BUNDLE'S DIGEST MOVED ON 2026-12-24. Its `dish.slug` was
+# corrected from `ramen-japanese` to `ramen`, because migration 0077
+# promoted that row in place and the importer resolves the dish BY
+# SLUG. The bytes changed, so the binding is re-issued against the new
+# digest; the deltas are unchanged, because the bundle still writes the
+# same four sources and the same eighteen notes. The apply it recorded
+# is history and stays in `gus_bundles_applied` under the old digest.
 
-bundle:4d594c48b2e41ae6f5e2d283ddf87d53d330188cee19a6c833e2d6632355c0b2 sources +4 +0 +0
-bundle:4d594c48b2e41ae6f5e2d283ddf87d53d330188cee19a6c833e2d6632355c0b2 dish_practice_notes +18 +0 +0
+bundle:d0fd2422782e322fe536c491cfabba0b4fc39a671d844389c6a4718e91a2f3ad sources +4 +0 +0
+bundle:d0fd2422782e322fe536c491cfabba0b4fc39a671d844389c6a4718e91a2f3ad dish_practice_notes +18 +0 +0
 
 bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 sources +4 +0 +0
 bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 dish_practice_notes +17 +0 +0
