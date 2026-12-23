@@ -520,6 +520,15 @@ class BundlePracticeNote:
     source: str | None = None
     locator: str | None = None
     scope_note: str | None = None
+    #: THE DIVERGENCE AXES (migration 0077) -- what this form changes.
+    #: Only a `preparation` note on the `regional_style` dimension is
+    #: read as a form by the page, so the parser refuses axes anywhere
+    #: else: they would be written and never shown.
+    divergence_axes: dict[str, Any] = field(default_factory=dict)
+    #: The place this form belongs to, as a `geo_entities.id`.
+    geo_entity_id: str | None = None
+    #: The dish this form is also, as a `dishes.id`.
+    target_dish_id: str | None = None
 
     def derived_id(self, dish_slug: str) -> str:
         """The row's id, derived from the note's key.
@@ -709,6 +718,87 @@ def _optional_text(value: Any, where: str, *, field_name: str) -> str | None:
     if value is None:
         return None
     return _text(value, where, field_name=field_name)
+
+
+def _optional_uuid(value: Any, where: str, *, field_name: str) -> str | None:
+    """A UUID, or None.
+
+    `geo_entity_id` and `target_dish_id` are `uuid` columns, so a value
+    that is not a UUID would fail at apply time, inside the transaction,
+    where the same mistake looks like a database failure. It is refused
+    HERE, with a sentence about the bundle.
+    """
+    if value is None:
+        return None
+    text = _text(value, where, field_name=field_name)
+    import uuid as _uuid
+
+    try:
+        _uuid.UUID(text)
+    except (ValueError, AttributeError, TypeError) as exc:
+        raise BundleError(
+            f"{where} {field_name!r} is {text!r}, which is not a UUID. It is "
+            f"written into a `uuid` column, so it must look like "
+            f"4f6aeb4a-e8ef-443d-94d4-2f59dbff9f44."
+        ) from exc
+    return text
+
+
+#: The DIVERGENCE AXES keys (migration 0077).
+#:
+#: The database column is `dish_practice_notes.divergence_axes` (jsonb,
+#: NOT NULL, default `{}`) and the reader selects a form ONLY when the
+#: axes are not empty, so a key outside this list would be written and
+#: never read. The list mirrors `DishDivergenceAxes` in
+#: apps/web/src/types/dish.ts and `divergenceAxesSchema` in
+#: packages/db/src/schemas/depth-bundle.ts.
+DIVERGENCE_AXIS_KEYS = (
+    "geographic_granularity",
+    "cooking_method",
+    "structure_assembly",
+    "base_thickener",
+    "fat_sweetener_acid",
+    "protein_grain_nut",
+    "orthographic_variants",
+)
+
+
+def _divergence_axes(value: Any, where: str) -> dict[str, Any]:
+    """The note's divergence axes, as a mapping the database can store.
+
+    An empty mapping is the same as none: the column's default is `{}`
+    and the reader treats `{}` as "not a form".
+    """
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise BundleError(f"{where} 'divergence_axes' must be a mapping.")
+    unknown = sorted(set(value) - set(DIVERGENCE_AXIS_KEYS))
+    if unknown:
+        raise BundleError(
+            f"{where} 'divergence_axes' has unknown key(s) "
+            f"{', '.join(repr(k) for k in unknown)}. The reader reads only "
+            f"{', '.join(DIVERGENCE_AXIS_KEYS)}, so an unknown key would be "
+            f"written and never shown."
+        )
+    out: dict[str, Any] = {}
+    for key, item in value.items():
+        if key == "orthographic_variants":
+            if not isinstance(item, list) or not all(
+                isinstance(x, str) and x.strip() for x in item
+            ):
+                raise BundleError(
+                    f"{where} 'divergence_axes.orthographic_variants' must be "
+                    f"a list of non-blank strings."
+                )
+            out[key] = list(item)
+            continue
+        if not isinstance(item, str) or not item.strip():
+            raise BundleError(
+                f"{where} 'divergence_axes.{key}' must be a non-blank string."
+            )
+        out[key] = item
+    return out
 
 
 def _iso_or_none(value: Any, where: str) -> str | None:
@@ -1269,6 +1359,7 @@ def _parse_practice_notes(raw: Any) -> tuple[BundlePracticeNote, ...]:
                 "answer_text", "country", "region", "context_kind",
                 "difference", "study_kind", "study_payload", "media_key",
                 "scope_caption", "alt_text", "source", "locator", "scope_note",
+                "divergence_axes", "geo_entity_id", "target_dish_id",
             },
             w,
         )
@@ -1376,6 +1467,22 @@ def _parse_practice_notes(raw: Any) -> tuple[BundlePracticeNote, ...]:
         if not isinstance(payload, dict):
             raise BundleError(f"{w} has a study payload that is not a mapping.")
 
+        # THE AXES ARE ONLY READ ON A REGIONAL-STYLE PREPARATION.
+        #
+        # `readDishDivergence` selects a form with
+        #   kind = 'preparation' AND dimension = 'regional_style'
+        #   AND divergence_axes <> '{}'::jsonb
+        # so axes on any other note would be written and never shown. A
+        # silent no-op is worse than a refusal.
+        axes = _divergence_axes(item.get("divergence_axes"), w)
+        if axes and not (kind == "preparation" and dimension == "regional_style"):
+            raise BundleError(
+                f"{w} carries divergence_axes, but it is a {kind!r} note on the "
+                f"{dimension!r} dimension. The page's forms table reads axes "
+                f"only from a preparation note on the regional_style "
+                f"dimension, so these would be written and never shown."
+            )
+
         out.append(
             BundlePracticeNote(
                 key=key,
@@ -1428,6 +1535,13 @@ def _parse_practice_notes(raw: Any) -> tuple[BundlePracticeNote, ...]:
                 locator=_optional_text(item.get("locator"), w, field_name="locator"),
                 scope_note=_optional_text(
                     item.get("scope_note"), w, field_name="scope_note"
+                ),
+                divergence_axes=axes,
+                geo_entity_id=_optional_uuid(
+                    item.get("geo_entity_id"), w, field_name="geo_entity_id"
+                ),
+                target_dish_id=_optional_uuid(
+                    item.get("target_dish_id"), w, field_name="target_dish_id"
                 ),
             )
         )

@@ -472,3 +472,80 @@ describe("the depth bundle schema", () => {
     ).toBe("d528499f-bdae-585d-92e6-0db87f2ee3ea");
   });
 });
+
+describe("a practice note's divergence axes (0077)", () => {
+  const form = (over: Record<string, unknown> = {}) => ({
+    key: "p-form",
+    kind: "preparation",
+    sequence: 1,
+    dimension: "regional_style",
+    label: "Kitakata",
+    what_changes: "Thick, flat, curly aged noodles in a clear soup.",
+    source: "s01-difangzhi",
+    locator: "the passage the claim comes from",
+    ...over,
+  });
+
+  it("ACCEPTS a form with axes, a place id and a target dish id", () => {
+    const b = baseBundle({
+      practice_notes: [
+        form({
+          divergence_axes: {
+            geographic_granularity: "city",
+            base_thickener: "clear pork and dried-sardine soup",
+            orthographic_variants: ["喜多方ラーメン"],
+          },
+          geo_entity_id: "4f6aeb4a-e8ef-443d-94d4-2f59dbff9f44",
+          target_dish_id: "66da6495-25f7-4f85-bc99-68f9b822a239",
+        }),
+      ],
+    });
+    const r = depthBundleSchema.safeParse(b);
+    expect(r.success).toBe(true);
+  });
+
+  it("ACCEPTS a note with no axes at all (the 0-delta shape)", () => {
+    const b = baseBundle({
+      practice_notes: [form({ dimension: "cooking_technique" })],
+    });
+    expect(depthBundleSchema.safeParse(b).success).toBe(true);
+  });
+
+  it("REJECTS an axis key the reader never reads", () => {
+    const b = baseBundle({
+      practice_notes: [form({ divergence_axes: { made_up_axis: "city" } })],
+    });
+    expect(depthBundleSchema.safeParse(b).success).toBe(false);
+  });
+
+  it("REJECTS axes on a note the forms table never selects", () => {
+    const b = baseBundle({
+      practice_notes: [
+        form({
+          kind: "sensory",
+          dimension: undefined,
+          what_changes: undefined,
+          sensory_text: "A portrait.",
+          divergence_axes: { base_thickener: "a broth" },
+        }),
+      ],
+    });
+    const r = depthBundleSchema.safeParse(b);
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.message).toMatch(/regional_style/);
+  });
+
+  it("REJECTS a place id that is not a UUID", () => {
+    const b = baseBundle({
+      practice_notes: [form({ geo_entity_id: "kitakata" })],
+    });
+    expect(depthBundleSchema.safeParse(b).success).toBe(false);
+  });
+
+  it("REJECTS a blank axis value", () => {
+    const b = baseBundle({
+      practice_notes: [form({ divergence_axes: { base_thickener: "   " } })],
+    });
+    expect(depthBundleSchema.safeParse(b).success).toBe(false);
+  });
+});

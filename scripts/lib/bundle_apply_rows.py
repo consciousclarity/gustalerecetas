@@ -44,6 +44,7 @@ from bundle_diff import (
     TableSpec,
     default_for,
 )
+from bundle_rows import practice_note_row
 
 
 def _q(value: Any) -> str:
@@ -968,35 +969,9 @@ def _write_practice_notes(
         return
 
     def _note_row(note: Any) -> dict[str, Any]:
-        src = bundle.source_by_key(note.source) if note.source else None
-        return {
-            "id": note.derived_id(bundle.dish_slug),
-            "dish_id": dish_id,
-            "kind": note.kind,
-            "sequence": note.sequence,
-            "dimension": note.dimension,
-            "label": note.label,
-            "label_local": note.label_local,
-            "what_changes": note.what_changes,
-            "how_achieved": note.how_achieved,
-            "what_is_perceived": note.what_is_perceived,
-            "sensory_text": note.sensory_text,
-            "instruction_text": note.instruction_text,
-            "question_text": note.question_text,
-            "answer_text": note.answer_text,
-            "country": note.country,
-            "region": note.region,
-            "context_kind": note.context_kind,
-            "difference": note.difference,
-            "study_kind": note.study_kind,
-            "study_payload": json.dumps(note.study_payload or {}),
-            "media_id": None,
-            "scope_caption": note.scope_caption,
-            "alt_text": note.alt_text,
-            "source_id": src.id if src else note.source,
-            "locator": note.locator,
-            "scope_note": note.scope_note,
-        }
+        # The SAME builder the plan uses, so a note cannot be planned
+        # one way and written another.
+        return practice_note_row(bundle, note, dish_id)
 
     # ── phase one: free the slots ──────────────────────────────────
     #
