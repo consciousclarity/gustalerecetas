@@ -276,11 +276,14 @@ export function DishMadeOf({
   /*
      DOES THE DISH HAVE A PLATE?
 
-     A plate is a DRAWING, so the drawing's presence is the answer --
-     not the number of parts. A plate with no numbered parts yet is
-     still a plate, and the reader still sees the drawing.
+     The SAME rule the page uses to mount the drawing (`depthAnatomy`
+     in dishPageModel): a drawing AND at least one part on it. A
+     drawing whose parts are all still in review comes back as
+     { media, parts: [] }; the page does not show it, so this section
+     must not act as if it were there -- otherwise it hid the Tier-2
+     layers and the dish showed almost none of its ingredients.
   */
-  const hasPlate = Boolean(anatomy?.media);
+  const hasPlate = Boolean(anatomy?.media) && (anatomy?.parts?.length ?? 0) > 0;
 
   /*
      THE PAGES THAT EXIST.
