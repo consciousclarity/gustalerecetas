@@ -88,11 +88,14 @@ export default function NameTrail({
                   render "Unverified" for a name the server has
                   already called documented.
               */}
-              <EvidenceLabel
-                subject="claim"
-                resolvedTier={form.evidence}
-                hasSource={form.citation?.href !== null}
-              />
+              {form.evidence === "documented" ||
+              form.evidence === "likely" ? null : (
+                <EvidenceLabel
+                  subject="claim"
+                  resolvedTier={form.evidence}
+                  hasSource={form.citation?.href !== null}
+                />
+              )}
               {form.citation?.title ? (
                 <span className="dp-names__citation">
                   {form.citation.title}

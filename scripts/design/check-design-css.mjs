@@ -254,8 +254,7 @@ const dishDir = join(web, "components", "dish");
 
      * `components/dish/` holds the shells -- `SectionShell.tsx`,
        `EmptyStateShell.tsx` -- because they are the "dish blocks" of
-       COMPONENTS.md and they will be joined by Step 2's
-       `DishCulture.tsx` and `DishMadeOf.tsx`.
+       COMPONENTS.md.
 
      * `components/` holds `DishHeader.tsx`, because the first screen
        is not a "dish block": it is the page's own header.

@@ -60,6 +60,8 @@ interface PracticeNoteBody {
   scopeCaption: string | null;
   altText: string | null;
   scopeNote: string | null;
+  citation: { title: string | null; href: string | null } | null;
+  evidence: string;
 }
 
 interface DepthBody {
@@ -394,5 +396,34 @@ describe("the depth route's practice notes", () => {
         entry.includes("s99-fixture-key"),
     );
     expect(leakedValues).toEqual([]);
+  });
+
+  it("names the document behind a note, so a claim is scoped to its own form", async () => {
+    const dish = await makeDish();
+    const sourceId = await makeSource();
+    await addNotes(dish.id, [
+      {
+        kind: "preparation",
+        sequence: 1,
+        label: "One form",
+        dimension: "regional_style",
+        whatChanges: "A sour broth.",
+        sourceId,
+      },
+      {
+        kind: "preparation",
+        sequence: 2,
+        label: "Another form",
+        dimension: "regional_style",
+        whatChanges: "A rich broth.",
+      },
+    ]);
+
+    const { practice } = await readDepth(dish.slug);
+    expect(practice.notes[0]?.citation?.title).toBe("A fixture work");
+    expect(practice.notes[0]?.evidence).toBe("documented");
+    // A note with no source keeps its own silence. It does not borrow one.
+    expect(practice.notes[1]?.citation).toBeNull();
+    expect(practice.notes[1]?.evidence).toBe("unverified");
   });
 });

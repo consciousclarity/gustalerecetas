@@ -113,8 +113,8 @@ check(
    expression. So they are all cases now.
 */
 const plainString = tsxViolations(
-  "DishCulture.tsx",
-  'export const X = () => <div className="dp-culture__list" />;\n',
+  "StatementList.tsx",
+  'export const X = () => <div className="dp-statements" />;\n',
 );
 check(
   "a class in a plain string is READ (not silently skipped)",
@@ -123,8 +123,8 @@ check(
 );
 
 const templateText = tsxViolations(
-  "DishCulture.tsx",
-  "export const X = () => <div className={`dp-culture__item`} />;\n",
+  "StatementList.tsx",
+  "export const X = () => <div className={`dp-statements__item`} />;\n",
 );
 check(
   "a class in a template literal's TEXT is read",
@@ -133,8 +133,8 @@ check(
 );
 
 const conditionalBranch = tsxViolations(
-  "DishCulture.tsx",
-  'export const X = () => <div className={`dp-culture__item${x ? " dp-not-declared" : ""}`} />;\n',
+  "StatementList.tsx",
+  'export const X = () => <div className={`dp-statements__item${x ? " dp-not-declared" : ""}`} />;\n',
 );
 check(
   "a conditional's BRANCH is read as a class",
@@ -143,8 +143,8 @@ check(
 );
 
 const ternaryCondition = tsxViolations(
-  "DishCulture.tsx",
-  'export const X = () => <div className={`dp-culture__item${isCommunity ? " dp-culture__item" : ""}`} />;\n',
+  "StatementList.tsx",
+  'export const X = () => <div className={`dp-statements__item${isCommunity ? " dp-statements__item" : ""}`} />;\n',
 );
 check(
   "a ternary's CONDITION is not read as a class",
@@ -163,8 +163,8 @@ check(
 );
 
 const punctuation = tsxViolations(
-  "DishCulture.tsx",
-  'export const X = () => <div className={`dp-culture__item${x ? " dp-culture__item" : ""}`} />;\n',
+  "StatementList.tsx",
+  'export const X = () => <div className={`dp-statements__item${x ? " dp-statements__item" : ""}`} />;\n',
 );
 check(
   "punctuation around a class is not reported as a class",

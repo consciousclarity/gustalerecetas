@@ -270,9 +270,9 @@ export default function DishConnections({
       */}
       <div className="dp-connections__head">
         {heading ? (
-          <h2 className="dp-connections__heading" id={headingId}>
+          <h3 className="dp-connections__heading" id={headingId}>
             {heading}
-          </h2>
+          </h3>
         ) : null}
         <RelationshipKey />
       </div>
@@ -308,7 +308,7 @@ export default function DishConnections({
           role="group"
           aria-labelledby={`${headingId}-resembles`}
         >
-          <h3
+          <h4
             className="dp-connections__column-heading"
             id={`${headingId}-resembles`}
           >
@@ -317,7 +317,7 @@ export default function DishConnections({
               aria-hidden="true"
             />
             Resembles
-          </h3>
+          </h4>
 
           {columns.resembles.length === 0 ? (
             <p className="dp-connections__empty">
@@ -358,7 +358,7 @@ export default function DishConnections({
           role="group"
           aria-labelledby={`${headingId}-influenced`}
         >
-          <h3
+          <h4
             className="dp-connections__column-heading"
             id={`${headingId}-influenced`}
           >
@@ -367,7 +367,7 @@ export default function DishConnections({
               aria-hidden="true"
             />
             Influenced by
-          </h3>
+          </h4>
 
           {columns.influencedBy.length === 0 ? (
             <p className="dp-connections__empty">
@@ -408,12 +408,12 @@ export default function DishConnections({
           role="group"
           aria-labelledby={`${headingId}-family`}
         >
-          <h3
+          <h4
             className="dp-connections__column-heading dp-connections__column-heading--caps"
             id={`${headingId}-family`}
           >
             Same family
-          </h3>
+          </h4>
 
           {columns.sameFamily.length === 0 ? (
             <p className="dp-connections__empty">
@@ -490,21 +490,21 @@ export default function DishConnections({
               is a part of this section -- not a region of the page. So
               it is a group.
           */}
-          <h3 className="dp-threads__heading" id={`${headingId}-threads`}>
+          <h4 className="dp-threads__heading" id={`${headingId}-threads`}>
             Threads
-          </h3>
+          </h4>
 
           <ul className="dp-threads__list">
             {threads.map((thread) => (
               <li className="dp-threads__row" key={thread.slug}>
-                <h4 className="dp-threads__name">
+                <h5 className="dp-threads__name">
                   <a
                     className="dp-threads__name-link"
                     href={`/threads/${thread.slug}`}
                   >
                     {thread.name}
                   </a>
-                </h4>
+                </h5>
 
                 <p className="dp-threads__role">
                   {[

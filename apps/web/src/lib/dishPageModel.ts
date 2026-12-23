@@ -54,14 +54,10 @@ import { buildAbort, isApiNotFound } from "./buildFailure";
 import type { DishDepthResponse } from "./dishDepth";
 import { ownLanguageName } from "./dishFacts";
 import { buildSectionLinks } from "./dishSections";
-import {
-  buildSourceList,
-  claimsBySource,
-  locatorsBySource,
-  numberSources,
-  sourceKey,
-} from "./dishSources";
 import { groupForRelationship } from "./dishWhereGroups";
+import { buildDishChapters } from "./editorial/chapters.ts";
+import { buildMadeWith } from "./editorial/madeWith.ts";
+import { displayCopy, isDisplayCopy } from "./editorial/script.ts";
 import { buildFindItNames } from "./fieldGuide";
 import { getIngredientPageIndex } from "./ingredientPages";
 import { plainLocator, stripCaptureKey } from "./journeyBibliography";
@@ -282,6 +278,20 @@ async function build(
     }
 
     if (data) {
+      // A photograph taken from an archive can carry its uploader's file name
+      // as its alternative text, in the uploader's language. That is not a
+      // description an English reader can use, so the plain one stands.
+      const { name } = data.dish;
+      const spoken = data.locale ?? "en";
+      data = {
+        ...data,
+        media: data.media.map((m) =>
+          m.altText && !isDisplayCopy(m.altText, spoken)
+            ? { ...m, altText: `${name}, a photograph of the dish` }
+            : m,
+        ),
+      };
+
       // Fetch the optional sections together so associations are readable before hydration.
       const [atlas, journey, rel, depthResult] = await Promise.allSettled([
         getDishAtlas(data.dish.slug),
@@ -408,24 +418,6 @@ async function build(
    * API happens to return alphabetically, but nothing guarantees that.
    */
   const ingredientPageSlugs = [...ingredientPageIndex].sort();
-
-  /*
-  THE INGREDIENTS, IN THE SHAPE THE "WHAT'S IN IT" SECTION TAKES.
-
-  The section needs the name, the slug, the taxonomy category and the
-  optional flag -- and nothing else. In particular NOT the quantity:
-  §4.4 says "never quantities", because a quantity is a recipe fact
-  and this section is not a recipe.
-*/
-  const madeOfIngredients = (data?.ingredients ?? []).map((ingredient) => ({
-    name: ingredient.name,
-    slug: ingredient.slug,
-    category: ingredient.category ?? null,
-    isOptional: ingredient.isOptional === true,
-    role: ingredient.role,
-    regionalScope: ingredient.regionalScope ?? null,
-    components: ingredient.components,
-  }));
 
   // 404 status when slug isn't a real dish. This is the SEO-critical fix:
   // previously the SPA fallback returned 200 OK with the home page HTML for
@@ -573,81 +565,89 @@ async function build(
    So the number is shown, and the title and the locator sit beside it,
    so the reader can identify the document without a link.
 */
-  const historyBeats = beatsForTheReader(visibleJourneyBeats);
+  /*
+   THE FOUR CHAPTERS.
+
+   One call decides which chapter owns each record and which records are a
+   second telling of the same fact. Everything below reads its result, so
+   the timeline, the map, the numbers and the ledger cannot disagree.
+   See editorial/chapters.ts.
+*/
+  // The depth record is served in English whatever locale was asked for, so
+  // its copy is checked against the locale the API says it answered in.
+  const copyLocale = data?.locale ?? "en";
+  const chapters = buildDishChapters({
+    dishName: data?.dish?.name ?? "",
+    locale: copyLocale,
+    countryName: data?.origin?.name ?? null,
+    isoCode: data?.origin?.isoCode ?? null,
+    summary:
+      data?.divergence?.entityRole === "HOMONYM_HUB"
+        ? null
+        : (data?.divergence?.disambiguationSummary ?? null),
+    about: data?.dish?.longDescription ?? null,
+    sensory: data?.sensoryProfile ?? null,
+    serving: data?.servingProfile ?? null,
+    accompaniments: data?.accompaniments ?? [],
+    variants: (data?.divergence?.variants ?? []) as never,
+    depth,
+    beats: beatsForTheReader(visibleJourneyBeats),
+    sources: data?.sources ?? [],
+  });
+  const historyBeats = chapters.chronicle.beats;
 
   /*
-   THE SOURCES, AND THE CHAPTERS' `[n]`.
+   PRODUCTION METADATA STAYS OUT OF THE PAGE.
 
-   WP-V3 Step 5 LANDS THE NUMBERING STEP 4 DEFERRED.
-
-   Step 4 numbered the JOURNEY's own sources, because §4.11 had not
-   landed and there was no Sources section to point at. Step 5 brings
-   the Sources section -- and so the numbers have to be the SAME
-   numbers, or a chapter's `[3]` would land on a different document
-   than the third row of the list.
-
-   So the list is built ONCE, as the UNION of the dish's own sources
-   and the sources the CHAPTERS cite, and BOTH sides read its
-   numbering.
-
-   The union matters: a chapter's source is a document the reader
-   checks when they doubt the chapter, so it belongs in the list. And
-   a chapter whose source is NOT in the list is a citation to nothing
-   -- which is why a chapter with no number shows none.
-
-   THE ORDER: the dish's own sources first, then the chapters' sources
-   in the order the chapters cite them.
+   The API names the tool and model that drew a diagram. An island's props
+   are serialised into the HTML, so passing the record through would publish
+   them even though nothing prints them. The page needs one fact: whether
+   the drawing is an AI-assisted diagram.
 */
-  const dishSources = buildSourceList(
-    data?.sources ?? [],
-    historyBeats
-      .map((beat) => beat.source)
-      .filter(
-        (source): source is NonNullable<typeof source> => source !== null,
-      ),
-  );
-
-  /*
-   THE LOCATORS.
-
-   §4.11's source row shows "locators used" -- and the locator rides
-   with the BEAT ("sections 1-2", "pp.63-65"), not with the source.
-   So a source that backs three chapters carries three locators, and
-   they are collected here, per source.
-*/
-  const sourceLocators = locatorsBySource(historyBeats);
-
-  const sourceNumbers = numberSources(dishSources);
-
-  /*
-   THE CLAIMS EACH SOURCE BACKS.
-
-   §4.11: the sources row carries "`Supports:` back-links to the
-   claims". So each source knows the chapters that cite it, and the
-   row links to them by their anchor.
-*/
-  const sourceClaims = claimsBySource(
-    historyBeats.map((beat) => ({
-      ...beat.source,
-      sequence: beat.sequence,
-      chapterTitle: beat.title,
-    })),
-  );
-
-  /*
-   THE CHAPTERS' `[n]`.
-
-   By the source's DOCUMENT id, so the chapter and the sources list
-   agree. A chapter whose source is not in the list gets NO number --
-   a number that points at nothing is worse than no number.
-*/
-  const historySourceNumbers: Record<string, number> = {};
-  for (const beat of historyBeats) {
-    const key = beat.source ? sourceKey(beat.source) : null;
-    if (!key) continue;
-    const number = sourceNumbers[key];
-    if (number !== undefined) historySourceNumbers[key] = number;
+  if (depth?.anatomy.media?.aiIllustration) {
+    const { aiIllustration, ...media } = depth.anatomy.media;
+    depth = {
+      ...depth,
+      anatomy: {
+        ...depth.anatomy,
+        media: {
+          ...media,
+          credit: null,
+          aiIllustration: { scopeCaption: aiIllustration.scopeCaption },
+        },
+      },
+    };
   }
+
+  /** The header's pills: the core of the dish, by structural role. */
+  const madeWith = buildMadeWith({
+    dishName: data?.dish?.name ?? "",
+    ingredients: data?.ingredients ?? [],
+    parts: depthAnatomy ? (depth?.anatomy.parts ?? []) : [],
+    variants: (data?.divergence?.variants ?? []) as never,
+  });
+  const regionalSlugs = new Set(madeWith.variantOnly.map((p) => p.slug));
+
+  /*
+  THE INGREDIENTS, IN THE SHAPE THE "WHAT'S IN IT" SECTION TAKES.
+
+  The section needs the name, the slug, the taxonomy category and the
+  optional flag -- and nothing else. In particular NOT the quantity:
+  §4.4 says "never quantities", because a quantity is a recipe fact
+  and this section is not a recipe.
+*/
+  const madeOfIngredients = (data?.ingredients ?? []).map((ingredient) => ({
+    name: ingredient.name,
+    slug: ingredient.slug,
+    category: ingredient.category ?? null,
+    isOptional: ingredient.isOptional === true,
+    // An ingredient only one regional form uses says so in the list.
+    role: regionalSlugs.has(ingredient.slug)
+      ? ("regional_variation" as const)
+      : ingredient.role,
+    regionalScope: ingredient.regionalScope ?? null,
+    components: ingredient.components,
+  }));
 
   /*
    THE "CONTINUE EXPLORING" PATHS' CANDIDATES (§4.10).
@@ -811,7 +811,7 @@ async function build(
     .map((beat, index) => ({
       id: beat.id,
       number: index + 1,
-      placeName: beat.placeName,
+      placeName: displayCopy(beat.placeName, copyLocale) ?? "",
       lat: beat.lat,
       lng: beat.lng,
     }));
@@ -856,19 +856,51 @@ async function build(
     data?.dish?.slug ?? "",
   )}&section=history`;
 
+  /** "Singapore, 1912", in the page's own script. */
+  const beatWhere = (beat: JourneyBeat | undefined) =>
+    [
+      displayCopy(beat?.placeName, copyLocale),
+      displayCopy(beat?.dateLabel, copyLocale) ?? beat?.yearApprox,
+    ]
+      .filter(Boolean)
+      .join(", ");
   const PHONE_CHAPTER_LIMIT = 3;
   const hiddenChapters = historyBeats.length - PHONE_CHAPTER_LIMIT;
   const journeySummary =
     hiddenChapters > 0
-      ? `Chapters ${String(PHONE_CHAPTER_LIMIT + 1).padStart(2, "0")}–${String(historyBeats.length).padStart(2, "0")}: ${historyBeats[PHONE_CHAPTER_LIMIT]?.placeName ?? ""}, ${historyBeats[PHONE_CHAPTER_LIMIT]?.dateLabel ?? ""} to ${historyBeats[historyBeats.length - 1]?.placeName ?? ""}, ${historyBeats[historyBeats.length - 1]?.dateLabel ?? ""} →`
+      ? `Records ${String(PHONE_CHAPTER_LIMIT + 1).padStart(2, "0")}–${String(historyBeats.length).padStart(2, "0")}: ${beatWhere(historyBeats[PHONE_CHAPTER_LIMIT])} to ${beatWhere(historyBeats[historyBeats.length - 1])} →`
       : null;
+
+  /*
+   THE COUNTRY'S STATUS COMES FROM THE PAGE'S OWN CLAIMS.
+
+   The association row is `legacy_unreviewed` for nearly every dish, a value
+   nobody updates when research arrives. When a Documented record on this
+   page places the dish in its country, the row takes that status -- in the
+   header AND in the places list, so the two cannot contradict each other.
+
+   It is an association, never an origin: `documentedOriginAssociation`
+   below still reads the atlas row alone, so this can never place the
+   origin pin.
+*/
+  const rolledUp = (a: {
+    name?: string | null;
+    isoCode?: string | null;
+    relationship: string;
+  }) =>
+    a.relationship === "legacy_unreviewed" &&
+    chapters.country?.documented === true &&
+    data?.origin != null &&
+    (a.isoCode
+      ? a.isoCode === data.origin.isoCode
+      : a.name === data.origin.name);
 
   const atlasPlaces = (atlasData?.placesAndTraditions ?? [])
     .filter((a) => a.entityKind === "place" && a.name)
     .map((a) => ({
       name: a.name as string,
-      relationship: a.relationship,
-      status: a.evidence?.status,
+      relationship: rolledUp(a) ? undefined : a.relationship,
+      status: rolledUp(a) ? "evidenced" : a.evidence?.status,
     }));
 
   /*
@@ -895,13 +927,17 @@ async function build(
       id: a.id,
       name: a.name as string,
       isoCode: a.isoCode,
-      relationship: a.relationship,
-      group: groupForRelationship(a.relationship),
-      evidenceStatus: a.evidence?.status ?? null,
+      relationship: rolledUp(a) ? "documented_here" : a.relationship,
+      group: rolledUp(a)
+        ? ("own" as const)
+        : groupForRelationship(a.relationship),
+      evidenceStatus: rolledUp(a) ? "evidenced" : (a.evidence?.status ?? null),
       evidenceDispute: a.evidence?.dispute ?? null,
       reviewState: a.reviewState ?? null,
       href: a.isoCode ? `/places/${a.isoCode.toLowerCase()}` : null,
-      explanation: null as string | null,
+      explanation: rolledUp(a)
+        ? `${chapters.country?.count} sourced ${chapters.country?.count === 1 ? "record" : "records"} on this page ${chapters.country?.count === 1 ? "places" : "place"} the dish here.`
+        : (null as string | null),
     }));
 
   /*
@@ -987,30 +1023,15 @@ async function build(
    * sticky bar under the masthead below 1200 px. Because `.dp-body` wraps
    * every section of the page body, the rail stays sticky for the entire
    * scroll at every viewport width. */
-  const sectionLinks = data
-    ? buildSectionLinks({
-        hasWhere: atlasPlaces.length > 0 || data.origin !== null,
-        hasHistory: true,
-        hasConnections: true,
-        hasVariants: true,
-        hasIngredients: true,
-        hasRecipes: true,
-        hasSources: true,
-        hasCulture: depthCulture,
-        hasWhereToEat: depthVenues,
-        hasNameTrail: depthNames,
-        hasStories: depthStories,
-        hasAnatomy: depthAnatomy,
-      })
-    : [];
+  const sectionLinks = data ? buildSectionLinks() : [];
 
   const firstScreenActionCounts = data
     ? {
         places: atlasPlaces.length,
         venues: depth?.venues.history.length ?? 0,
         recipes: hubRecipesForThisDish.length,
-        chapters: visibleJourneyBeats.length,
-        forms: data.variants.length,
+        chapters: historyBeats.length,
+        forms: chapters.craft.rows.length || data.variants.length,
       }
     : undefined;
 
@@ -1042,12 +1063,9 @@ async function build(
     practiceSection,
     practiceQuestions,
     findItQuestionList,
+    chapters,
+    madeWith: madeWith.pills,
     historyBeats,
-    dishSources,
-    sourceLocators,
-    sourceNumbers,
-    sourceClaims,
-    historySourceNumbers,
     dishSummaries,
     dishSummary,
     dishPlaceName,

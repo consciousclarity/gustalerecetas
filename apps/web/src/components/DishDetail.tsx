@@ -7,8 +7,8 @@ import {
 import { selectDishHeroMedia } from "../lib/dishMedia";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
 import { DISH_SABI_LINES } from "../lib/dishStrings";
+import type { MadeWithPill } from "../lib/editorial/madeWith";
 import { filterHref, type PathPageSlugs } from "../lib/filterPages";
-import { isPreparedComponent } from "../lib/preparedComponents";
 import type {
   DishCategory,
   DishDetailCore,
@@ -18,8 +18,6 @@ import type {
   DishName,
   DishOrigin,
   DishPreparation,
-  DishSensoryProfile,
-  DishServingProfile,
   DishTag,
 } from "../types/dish";
 import { DishCover } from "./DishCover";
@@ -29,7 +27,6 @@ import { DishIngredientStrip, toSlugSet } from "./DishFirstScreen";
 import { DishGallery } from "./DishGallery";
 import { DishHeader } from "./DishHeader";
 import { DishDivergenceBanner } from "./dish/DishDivergenceBanner";
-import { SpectrumStrip } from "./dish/SpectrumStrip";
 import { EvidenceLabel } from "./EvidenceLabel";
 
 export interface DishDetailProps {
@@ -67,38 +64,6 @@ export interface DishDetailProps {
     chapters?: number;
     forms?: number;
   };
-  /**
-   * Whether the depth reader's five sections are on the page.
-   *
-   * The flags are passed in rather than derived here, because the
-   * depth sections are rendered by `DishDepthReader` further down the
-   * page -- this island does not hold them. The nav lives HERE, so
-   * this island has to know whether the depth sections exist.
-   *
-   * A nav link to a section the page does not render would point at
-   * an anchor that is not there. That is the one thing the nav must
-   * never do, so the flags are the page's own statement about what it
-   * rendered.
-   */
-  hasCulture?: boolean;
-  hasWhereToEat?: boolean;
-  hasNameTrail?: boolean;
-  hasStories?: boolean;
-  hasAnatomy?: boolean;
-  /**
-   * The journey's state.
-   *
-   * It distinguishes the three states the brief requires: a dish with
-   * a verified chronology ("history"), a dish with no verified
-   * chronology (a RESEARCH GAP), and a journey that could not be
-   * fetched (an OPERATIONAL failure). They are not the same thing and
-   * the page must not present them as the same thing.
-   *
-   * The overview island only needs it to decide whether the nav offers
-   * a link to the History section, which is rendered further down the
-   * page by DishContentSections.
-   */
-
   // ── WP-C2: the mockup's page ──────────────────────────────────────────
 
   /**
@@ -123,67 +88,18 @@ export interface DishDetailProps {
    */
   preparations?: DishPreparation[];
   /**
-   * The dish's ingredients, for the first screen's key-ingredient strip.
-   *
-   * They carry NO QUANTITIES: a dish page says what a dish IS made of,
-   * and a quantity belongs to a recipe. The strip shows the ingredients
-   * a reader would name to identify the dish.
-   *
-   * The taxonomy CATEGORY comes along because it is what tells a
-   * prepared component from a raw ingredient (D21-10). A prepared
-   * component is listed once, under "Prepared components", so it must
-   * not also appear in this strip.
+   * The header's "Made with" pills, chosen by structural role. No
+   * quantities: those belong to a recipe. See lib/editorial/madeWith.ts.
    */
-  ingredients?: Array<{
-    name: string;
-    slug: string;
-    category?: string | null;
-  }>;
+  madeWith?: readonly MadeWithPill[];
   /**
    * Ingredient slugs that have a pre-rendered `/ingredients/<slug>/` page.
    * Forwarded to `DishFirstScreen` so unpublished ingredients render as plain
    * text rather than dead links.
    */
   knownIngredientSlugs?: IngredientPageIndex;
-  /** Structured sensory profile (migration 0076). */
-  sensoryProfile?: DishSensoryProfile | null;
-  /** Structured serving profile (migration 0076). */
-  servingProfile?: DishServingProfile | null;
   /** Culinary Polysemy & Geographic Divergence (migration 0077). */
   divergence?: DishDivergencePayload | null;
-
-  // ── The nav's flags ────────────────────────────────────────────────
-  //
-  // One boolean per section the nav can link to. They describe the
-  // WHOLE PAGE, not just this island: the sections below the map are
-  // rendered by `DishContentSections`, and the map is an island of its
-  // own.
-  //
-  // They are booleans rather than the data itself because the overview
-  // does not render those sections — it would have to receive data it
-  // does not use, only to answer a question the page already knows.
-
-  /** Whether the page renders the "Where it belongs" section. */
-  hasWhere?: boolean;
-  /** Whether the page renders the History section. */
-  hasHistory?: boolean;
-  /**
-   * Whether the page renders a Connections section.
-   *
-   * The overview island does not render it — the section belongs to
-   * `DishContentSections`, below the map — but the NAV lives here and
-   * must know about it, or it would omit a link to a section that is
-   * on the page.
-   */
-  hasConnections?: boolean;
-  /** Whether the page renders the Variants section. */
-  hasVariants?: boolean;
-  /** Whether the page renders the Ingredients section. */
-  hasIngredients?: boolean;
-  /** Whether the page renders a Recipes section. Same reason. */
-  hasRecipes?: boolean;
-  /** Whether the page renders the Sources section. */
-  hasSources?: boolean;
 }
 
 /**
@@ -204,10 +120,8 @@ export function DishDetail({
   names = [],
   places = [],
   preparations = [],
-  ingredients = [],
+  madeWith = [],
   knownIngredientSlugs,
-  sensoryProfile = null,
-  servingProfile = null,
   divergence = null,
 }: DishDetailProps) {
   const primaryCategory =
@@ -372,6 +286,7 @@ export function DishDetail({
   // statement about the record rather than about the dish.
   const facts = buildDishFacts({
     canonicalName: dish.name,
+    description: dish.shortDescription,
     dimensions,
     names,
     places,
@@ -408,32 +323,6 @@ export function DishDetail({
   const nativeRtl = nativeLanguage
     ? RTL_LANGUAGES.has(nativeLanguage.toLowerCase())
     : false;
-
-  // THE KEY INGREDIENTS -- the first screen's ingredient strip.
-  //
-  // These are the ingredients a reader would NAME to identify the
-  // dish. The full list is in the Ingredients section; this is the
-  // short form, so it is capped at six and it carries NO QUANTITIES --
-  // a dish page says what a dish is made of, and a quantity belongs to
-  // a recipe.
-  //
-  // It takes the RAW ingredients, for the same reason the Ingredients
-  // section does (D21-10): a prepared component is listed once, under
-  // "Prepared components", so it must not also appear in this strip.
-  //
-  // THE CAP IS NOT HERE.
-  //
-  // It used to be: `.slice(0, 6)` cut the list to six names, and the
-  // first screen showed those six. DISH-PAGE.md §4.1 asks for more
-  // than that -- "up to 6 ingredient chips (key ones first), then `+N`
-  // -> `#whats-in-it`" -- and the `+N` cannot be computed from a list
-  // that was already cut to six: the count of what was HIDDEN is gone
-  // by then.
-  //
-  // So the whole list is passed, and the STRIP applies the cap and
-  // the `+N` itself. The strip is the only consumer of this list, so
-  // nothing else changes.
-  const keyIngredients = ingredients.filter((ing) => !isPreparedComponent(ing));
 
   // ── WP-V3 Step 1: the first screen's breadcrumb and eyebrow ─────────
   //
@@ -539,7 +428,7 @@ export function DishDetail({
           intro={dish.description}
           made={
             <DishIngredientStrip
-              ingredients={keyIngredients}
+              ingredients={madeWith}
               knownSlugs={toSlugSet(knownIngredientSlugs)}
             />
           }
@@ -600,12 +489,22 @@ export function DishDetail({
           sabi={DISH_SABI_LINES.firstScreen}
           facts={
             <>
-              <DishDivergenceBanner divergence={divergence} />
+              {/*
+                Only the false-friend warning stays up here: a reader on the
+                wrong dish has to learn it first. The regional summary opens
+                the variants table, and flavor opens chapter 1.
+              */}
+              {divergence?.entityRole === "HOMONYM_HUB" ||
+              divergence?.parentHub ? (
+                <DishDivergenceBanner
+                  divergence={
+                    divergence.entityRole === "HOMONYM_HUB"
+                      ? divergence
+                      : { ...divergence, disambiguationSummary: null }
+                  }
+                />
+              ) : null}
               <DishFactsTable rows={facts} dishName={dish.name} />
-              <SpectrumStrip
-                sensoryProfile={sensoryProfile}
-                servingProfile={servingProfile}
-              />
               {tags.length > 0 && (
                 <div className="rec-tags">
                   {tags.map((t) => (
@@ -628,23 +527,6 @@ export function DishDetail({
             </>
           }
         />
-        {/* ─── Full description ──────────────────────────────────────────── */}
-        {dish.longDescription && (
-          <section
-            className="section"
-            aria-labelledby="long-description-heading"
-          >
-            <div className="sec-rule">
-              <h2 id="long-description-heading">About this dish</h2>
-            </div>
-            <div className="prose">
-              {dish.longDescription.split(/\n{2,}/).map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
-            </div>
-          </section>
-        )}
-
         {/* ─── Secondary gallery (hero media excluded by mediaId) ──────── */}
         <DishGallery
           media={media}

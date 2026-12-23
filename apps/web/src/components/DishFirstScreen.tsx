@@ -282,13 +282,13 @@ export function DishIngredientStrip({
   ingredients,
   knownSlugs,
 }: {
-  ingredients?: DishFirstScreenIngredient[];
+  ingredients?: readonly DishFirstScreenIngredient[];
   knownSlugs: ReadonlySet<string>;
 }) {
   if (!ingredients || ingredients.length === 0) return null;
 
   /*
-     UP TO SIX CHIPS, THEN `+N`.
+     UP TO EIGHT CHIPS, THEN `+N`.
 
      DISH-PAGE.md §4.1: "Made with: up to 6 ingredient chips (key ones
      first), then `+N` -> `#whats-in-it`."
@@ -305,7 +305,7 @@ export function DishIngredientStrip({
      stated by the interface; a chip reading "+17" reads as what the
      reader has not been shown. The second is the honest one.
   */
-  const SHOWN = 6;
+  const SHOWN = 8;
   const shown = ingredients.slice(0, SHOWN);
   const hidden = ingredients.length - shown.length;
 

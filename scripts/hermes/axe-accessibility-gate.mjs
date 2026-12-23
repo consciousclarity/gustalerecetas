@@ -245,7 +245,7 @@ const PATHS = [
   {
     path: "/dishes/ayam-betutu",
     slug: "dish-divergence-tier2",
-    waitFor: ".dp-divergence-card",
+    waitFor: ".dp-matrix__table",
   },
   /*
      THE PLACE PAGE.

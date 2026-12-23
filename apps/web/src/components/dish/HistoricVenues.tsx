@@ -59,6 +59,8 @@
  * years ago is not a fact about a business today.
  */
 import type { DepthVenue } from "../../lib/dishDepth";
+import type { EditorialVenue } from "../../lib/editorial/chapters";
+import { CiteMark, ExceptionTag, OriginalSource } from "./Cite";
 
 /**
  * THE THREE ROLES, IN WORDS.
@@ -112,36 +114,44 @@ export interface HistoricVenuesProps {
   heading: string;
   /** The heading for the competing-claims group. */
   competingHeading: string;
-  /** The source line's noun — "Source". */
-  sourceLabel: string;
+  /**
+   * The same venues as page copy: names and places in the page's language,
+   * years only when the timeline does not already tell them, and the
+   * source's number.
+   */
+  editorial: readonly EditorialVenue[];
+  /** The heading's anchor. */
+  headingId?: string;
 }
 
 interface VenueEntryProps {
   venue: DepthVenue;
+  copy: EditorialVenue | undefined;
   disputed: boolean;
   now: Date;
 }
 
-function VenueEntry({ venue, disputed, now }: VenueEntryProps) {
+function VenueEntry({ venue, copy, disputed, now }: VenueEntryProps) {
   const status = statusLine(venue.status, venue.statusCheckedAt, now);
   return (
-    <li className="dp-venue__entry">
-      <h4 className="dp-venue__name">{venue.name}</h4>
-      {venue.nameGloss ? (
-        <p className="dp-venue__gloss">{venue.nameGloss}</p>
+    <li className="dp-venue__entry" id={`venue-${venue.id.slice(0, 8)}`}>
+      <h4 className="dp-venue__name">{copy?.name ?? venue.name}</h4>
+      {copy?.nativeName ? (
+        <p className="dp-venue__gloss">{copy.nativeName}</p>
       ) : null}
-      <p className="dp-venue__meta">
-        {venue.placeLabel}
-        {venue.yearsLabel ? ` · ${venue.yearsLabel}` : ""}
+      {copy?.note ? <p className="dp-venue__gloss">{copy.note}</p> : null}
+      {copy?.place || copy?.years ? (
+        <p className="dp-venue__meta">
+          {[copy.place, copy.years].filter(Boolean).join(" · ")}
+        </p>
+      ) : null}
+      <p className="dp-venue__role">
+        {venueRoleWords(venue.role)}
+        <CiteMark numbers={[copy?.number]} />{" "}
+        <ExceptionTag badge={disputed ? "Disputed" : (copy?.badge ?? null)} />
       </p>
-      <p className="dp-venue__role">{venueRoleWords(venue.role)}</p>
       <p className="dp-venue__status">{status}</p>
-      <p className="dp-venue__source">
-        {disputed ? <span className="dp-venue__disputed">Disputed</span> : null}
-        {venue.citation?.label ? (
-          <span className="dp-venue__citation">{venue.citation.label}</span>
-        ) : null}
-      </p>
+      <OriginalSource original={copy?.original} />
     </li>
   );
 }
@@ -176,7 +186,8 @@ export default function HistoricVenues({
   venues,
   heading,
   competingHeading,
-  sourceLabel,
+  editorial,
+  headingId,
 }: HistoricVenuesProps) {
   /*
      THE H3 ONLY WHEN THERE IS ONE.
@@ -188,11 +199,14 @@ export default function HistoricVenues({
   if (venues.length === 0) return null;
 
   const now = new Date();
+  const copyOf = (id: string) => editorial.find((v) => v.id === id);
   const { competing, ordinary } = splitCompetingClaims(venues);
 
   return (
     <div className="dp-venue">
-      <h3 className="dp-venue__heading">{heading}</h3>
+      <h3 className="dp-part__title" id={headingId}>
+        {heading}
+      </h3>
 
       {competing.length > 0 ? (
         <div className="dp-venue__group dp-venue__group--competing">
@@ -202,7 +216,13 @@ export default function HistoricVenues({
           </p>
           <ul className="dp-venue__list">
             {competing.map((venue) => (
-              <VenueEntry key={venue.id} venue={venue} disputed now={now} />
+              <VenueEntry
+                key={venue.id}
+                venue={venue}
+                copy={copyOf(venue.id)}
+                disputed
+                now={now}
+              />
             ))}
           </ul>
         </div>
@@ -214,13 +234,13 @@ export default function HistoricVenues({
             <VenueEntry
               key={venue.id}
               venue={venue}
+              copy={copyOf(venue.id)}
               disputed={false}
               now={now}
             />
           ))}
         </ul>
       ) : null}
-      <p className="dp-venue__sr-only">{sourceLabel}</p>
     </div>
   );
 }

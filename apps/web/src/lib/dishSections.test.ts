@@ -10,63 +10,22 @@ import {
   DISH_FACT_MISSING,
   DISH_SECTION_IDS,
   DISH_SECTION_ORDER,
-  type DishSectionAvailability,
   isDirectionalRelation,
 } from "./dishSections.ts";
 
-const ALL_ON: DishSectionAvailability = {
-  hasWhere: true,
-  hasAnatomy: true,
-  hasCulture: true,
-  hasWhereToEat: true,
-  hasHistory: true,
-  hasConnections: true,
-  hasVariants: true,
-  hasIngredients: true,
-  hasRecipes: true,
-  hasSources: true,
-};
-
-const ALL_OFF: DishSectionAvailability = {
-  hasWhere: false,
-  hasAnatomy: false,
-  hasCulture: false,
-  hasWhereToEat: false,
-  hasHistory: false,
-  hasConnections: false,
-  hasVariants: false,
-  hasIngredients: false,
-  hasRecipes: false,
-  hasSources: false,
-};
-
 describe("the dish page section order", () => {
-  it("is the owner's order, exactly", () => {
-    // The researched depth sits BETWEEN Overview and History, and
-    // Sources stays last. The Name trail and the Stories are
-    // headings INSIDE History, not sections of their own.
+  it("is the overview, the four chapters, then the sources", () => {
     assert.deepEqual(
-      [...DISH_SECTION_ORDER].map((s) => s.label),
+      [...DISH_SECTION_ORDER].map((s) => s.id),
       [
-        "Overview",
-        "Where it belongs",
-        "Anatomy",
-        "Ingredients",
-        "Culture",
-        "Where to eat it",
-        "History",
-        "Connections",
-        "Variants",
-        "Recipes",
-        "Sources",
+        DISH_SECTION_IDS.overview,
+        DISH_SECTION_IDS.essence,
+        DISH_SECTION_IDS.craft,
+        DISH_SECTION_IDS.chronicle,
+        DISH_SECTION_IDS.table,
+        DISH_SECTION_IDS.sources,
       ],
     );
-  });
-
-  it("keeps Overview first — the page always opens with the facts table", () => {
-    const links = buildSectionLinks(ALL_OFF);
-    assert.equal(links[0]?.label, "Overview");
-    assert.equal(links[0]?.id, DISH_SECTION_IDS.overview);
   });
 
   it("gives every section a distinct anchor id", () => {
@@ -82,66 +41,12 @@ describe("the dish page section order", () => {
 });
 
 describe("buildSectionLinks — every link reaches real content", () => {
-  it("includes every section when everything is rendered", () => {
-    const links = buildSectionLinks(ALL_ON);
-    assert.equal(links.length, DISH_SECTION_ORDER.length);
+  it("links to every chapter, on every dish", () => {
+    // A chapter with no record says so in one line. It does not vanish, so
+    // the rail needs no per-dish flags.
     assert.deepEqual(
-      links.map((l) => l.label),
-      DISH_SECTION_ORDER.map((s) => s.label),
-    );
-  });
-
-  it("drops a section that is NOT rendered", () => {
-    const links = buildSectionLinks({ ...ALL_ON, hasVariants: false });
-    assert.ok(
-      !links.some((l) => l.id === DISH_SECTION_IDS.variants),
-      "no link to a Variants anchor that is not on the page",
-    );
-    assert.ok(
-      links.some((l) => l.id === DISH_SECTION_IDS.ingredients),
-      "the other sections survive",
-    );
-  });
-
-  it("never links to an anchor that is not in the order registry", () => {
-    // The invariant the whole nav rests on: a link's id is always one of
-    // the ids the page renders.
-    const known = new Set(DISH_SECTION_ORDER.map((s) => s.id));
-    for (const available of [ALL_ON, ALL_OFF]) {
-      for (const link of buildSectionLinks(available)) {
-        assert.ok(known.has(link.id), `${link.id} is a known section anchor`);
-      }
-    }
-  });
-
-  it("keeps the owner's order when sections drop out", () => {
-    // Order is the order, not the set — dropping the middle sections
-    // must not reorder the survivors.
-    const links = buildSectionLinks({
-      ...ALL_ON,
-      hasWhere: false,
-      hasVariants: false,
-      hasRecipes: false,
-    });
-    assert.deepEqual(
-      links.map((l) => l.label),
-      [
-        "Overview",
-        "Anatomy",
-        "Ingredients",
-        "Culture",
-        "Where to eat it",
-        "History",
-        "Connections",
-        "Sources",
-      ],
-    );
-  });
-
-  it("leaves only Overview when nothing else is rendered", () => {
-    assert.deepEqual(
-      buildSectionLinks(ALL_OFF).map((l) => l.label),
-      ["Overview"],
+      buildSectionLinks().map((l) => l.id),
+      DISH_SECTION_ORDER.map((s) => s.id),
     );
   });
 });

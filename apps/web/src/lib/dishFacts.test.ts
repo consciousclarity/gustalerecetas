@@ -467,8 +467,8 @@ describe("buildDishFacts", () => {
     const by = Object.fromEntries(rows.map((r) => [r.key, r]));
     assert.equal(by.associatedWith?.value, "Greece · Established tradition");
     assert.equal(by.associatedWith?.href, "/place/greece");
-    // The badge uses the site's four public words, not the raw status.
-    assert.equal(by.associatedWith?.evidence, "Documented");
+    // Documented is the baseline, so it is quiet. Only exceptions are loud.
+    assert.equal(by.associatedWith?.evidence, undefined);
   });
 
   it("states an unevidenced place WITH its badge, rather than hiding it", () => {

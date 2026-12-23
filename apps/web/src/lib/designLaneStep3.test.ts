@@ -159,7 +159,7 @@ test("two credited_with venues become competing claims with a Disputed label", (
   // claims' with a Disputed label; no winner."
   assert.match(codeOf(venues), /credited\.length < 2/);
   assert.match(venues, /competingHeading/);
-  assert.match(venues, /dp-venue__disputed">Disputed/);
+  assert.match(venues, /badge=\{disputed \? "Disputed"/);
 });
 
 test("the competing claims name no winner", () => {

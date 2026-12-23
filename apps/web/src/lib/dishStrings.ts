@@ -288,7 +288,7 @@ export const DISH_STEP5_STRINGS = {
   continueExploring: "Continue exploring",
   /** §4.10: the four paths, in the spec's order. */
   pathSameThread: "Same thread",
-  pathSameFamily: "Same family",
+  pathSameFamily: "More from this family",
   pathSharedIngredient: "Shares a key ingredient",
   pathSamePlace: "Eaten in the same place",
   /** §4.11: the edit line's suggestion link. */
@@ -401,4 +401,58 @@ export function fillDishString(
 export const BASEMAP_CARTO_CREDIT = {
   href: "https://carto.com/attributions",
   label: "\u00a9 CARTO",
+} as const;
+
+/**
+ * THE HEADINGS OF THE FOUR CHAPTERS, ONE DICTIONARY FOR EVERY DISH.
+ *
+ * The anatomy heading used to be derived from the drawing's alt text, so
+ * laksa said "Inside this bowl" and tom yum said "Anatomy" for the same
+ * section. A heading that changes from dish to dish cannot be learned.
+ * Every heading on the page now comes from here.
+ */
+export const DISH_CHAPTERS = {
+  essence: { title: "Essence & flavor", kicker: "What it is" },
+  craft: { title: "Craft & regional variants", kicker: "How it is made" },
+  chronicle: {
+    title: "Chronicle & standing",
+    kicker: "How it travelled and changed",
+  },
+  table: { title: "At the table & kinship", kicker: "How it is eaten" },
+  sources: { title: "Sources & provenance", kicker: "Evidence" },
+} as const;
+
+export const DISH_CHAPTER_STRINGS = {
+  anatomy: "Anatomy",
+  components: "On the side",
+  ingredients: "What's in it",
+  technique: "The technique",
+  moreTechnique: (n: number) =>
+    `${n} more ${n === 1 ? "note" : "notes"} on technique`,
+  variants: "Regional variants",
+  variantsEmpty: "No regional forms recorded yet.",
+  essenceEmpty: "No flavor record yet.",
+  registers: "Official registers",
+  timeline: "Timeline",
+  nameAndMeaning: "Name and meaning",
+  standing: "Where it stands today",
+  moreStanding: (n: number) =>
+    `${n} more present-day ${n === 1 ? "record" : "records"}`,
+  eaten: "How it is served and eaten",
+  places: "Where it belongs",
+  recipes: "Recipes",
+  connections: "Related dishes",
+  venues: "Historic venues",
+  ledgerSummary: (n: number) =>
+    `Sources & provenance ledger · ${n} ${n === 1 ? "source" : "sources"}`,
+  ledgerMethod:
+    "A numbered claim rests on the source with that number. A claim marked Unverified, Disputed or Oral tradition needs more care. The oldest record found is not the moment a dish was invented.",
+  ledgerHow: "How Gustale handles evidence →",
+  ledgerDiagram:
+    "The anatomy drawing is an editorial diagram made with AI assistance. It shows the dish as described, not one real plate, and it is not evidence for any claim.",
+  ledgerLimits: "What it does not establish",
+  /** The only words the public page uses about how a diagram was made. */
+  diagramCredit: "Editorial diagram · AI-assisted",
+  diagramScope:
+    "This is an editorial diagram, drawn with AI assistance. It shows the dish as described, not a photograph of one plate, and it is not evidence for a historical or venue claim.",
 } as const;

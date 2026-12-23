@@ -196,7 +196,7 @@ function PlaceEntry({ place }: { place: WherePlace }) {
   return (
     <li className="dp-where__entry">
       <div className="dp-where__entry-head">
-        <h3 className="dp-where__name">
+        <h4 className="dp-where__name">
           {place.href ? (
             <a className="dp-where__link" href={place.href}>
               {place.name}
@@ -207,16 +207,19 @@ function PlaceEntry({ place }: { place: WherePlace }) {
           {place.yearsLabel ? (
             <span className="dp-where__years"> · {place.yearsLabel}</span>
           ) : null}
-        </h3>
+        </h4>
         {kind ? (
           <p className="dp-where__kind">
             <span className="dp-where__kind-text">{kind}</span>
-            <EvidenceLabel
-              evidenceStatus={place.evidenceStatus}
-              disputeState={place.evidenceDispute}
-              reviewState={place.reviewState}
-              subject="association"
-            />
+            {place.evidenceStatus === "evidenced" &&
+            !place.evidenceDispute ? null : (
+              <EvidenceLabel
+                evidenceStatus={place.evidenceStatus}
+                disputeState={place.evidenceDispute}
+                reviewState={place.reviewState}
+                subject="association"
+              />
+            )}
           </p>
         ) : null}
       </div>
@@ -254,7 +257,7 @@ function PlaceGroup({
         related ? " dp-where__group--dashed" : ""
       }`}
     >
-      <h3 className="dp-where__group-heading">{heading}</h3>
+      <h4 className="dp-where__group-heading">{heading}</h4>
       {note ? <p className="dp-where__group-note">{note}</p> : null}
       <ul className="dp-where__list">
         {places.map((place) => (

@@ -30,10 +30,33 @@ describe("buildAutoAnnotatePrompt", () => {
     expect(prompt).toContain("rice-noodles");
     expect(prompt).toContain("xPct");
     expect(prompt).toContain("whatItDoes");
+    // The model copied the dish's name onto a part, because the prompt
+    // listed the dish's names as "Native / local names".
+    expect(prompt).toContain("Names of the WHOLE DISH, never of one part");
   });
 });
 
 describe("parseVisionAnnotations", () => {
+  it("drops a part name that is the dish's own name, in any script or case", () => {
+    const part = (label: string, labelZh: string) => ({
+      xPct: 10,
+      yPct: 10,
+      label,
+      labelZh,
+      whatItDoes: "Carries the bowl.",
+    });
+    const markers = [
+      part("Coconut broth", "لاكسا"),
+      part("Noodles", " LAKSA "),
+      part("Laksa leaf", "Daun kesum"),
+    ];
+    const parts = parseVisionAnnotations(JSON.stringify({ markers }), [
+      "Laksa",
+      "لاكسا",
+    ]);
+    expect(parts.map((p) => p.labelZh)).toEqual([null, null, "Daun kesum"]);
+  });
+
   it("parses markdown-fenced JSON, clamps coordinates, normalizes componentRef, and renumbers sequentially", () => {
     const raw = `\`\`\`json
 {

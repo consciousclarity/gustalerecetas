@@ -29,7 +29,7 @@
  * the bodies render.
  */
 
-import { numberSources } from "../../lib/dishSources";
+import { DISH_SECTION_IDS } from "../../lib/dishSections";
 import {
   buildExploreCandidates,
   buildStep5Columns,
@@ -39,7 +39,7 @@ import {
 } from "../../lib/dishStep5";
 import { DISH_STEP5_STRINGS } from "../../lib/dishStrings";
 import type { RecipeSummary } from "../../lib/recipes";
-import type { DishCitation, DishVariant } from "../../types/dish";
+import type { DishVariant } from "../../types/dish";
 import ContinueExploring, {
   buildExplorePaths,
   type ExploreDish,
@@ -47,9 +47,6 @@ import ContinueExploring, {
 import DishConnections from "./DishConnections";
 import DishRecipes from "./DishRecipes";
 import DishVariants, { type DishVariantEntry } from "./DishVariants";
-import EditLine from "./EditLine";
-import EmptyStateShell from "./EmptyStateShell";
-import SourcesList from "./SourcesList";
 
 export interface Step5Data {
   /** The three columns' entries. */
@@ -58,14 +55,10 @@ export interface Step5Data {
   familyName: string | null;
   /** The diaspora line. */
   diaspora: string | null;
-  /** The dish's variants, in the shape the variants body takes. */
-  variantEntries: DishVariantEntry[];
   /** The threads. */
   threads: ReturnType<typeof buildThreads>;
   /** The explore paths, with the page's own dishes excluded. */
   explorePaths: ReturnType<typeof buildExplorePaths>;
-  /** The sources' numbers, by source key. */
-  sourceNumbers: Record<string, number>;
   /** The dish's recipes. */
   recipes: RecipeSummary[];
 }
@@ -75,8 +68,6 @@ export interface Step5Input {
   relations?: RelationLike[] | null;
   /** The dish's variants. */
   variants?: DishVariant[];
-  /** The dish's sources -- the dish's OWN, plus the chapters'. */
-  sources?: DishCitation[];
   /** The dish's recipes. */
   recipes?: RecipeSummary[];
   /** The dish's threads. */
@@ -105,6 +96,16 @@ export interface Step5Input {
   familySlug?: string | null;
 }
 
+const variantEntry = (variant: DishVariant): DishVariantEntry => ({
+  slug: variant.slug,
+  name: variant.name,
+  nativeName: null,
+  placeName: variant.regionLocation,
+  identity: null,
+  whatDiffers: variant.description,
+  label: null,
+});
+
 /**
  * THE STEP 5 DATA.
  *
@@ -115,7 +116,6 @@ export interface Step5Input {
 export function useStep5Data({
   relations = null,
   variants = [],
-  sources = [],
   recipes = [],
   threads = [],
   sameThreadDishes = [],
@@ -127,16 +127,6 @@ export function useStep5Data({
     familySlug,
   });
 
-  const variantEntries: DishVariantEntry[] = variants.map((variant) => ({
-    slug: variant.slug,
-    name: variant.name,
-    nativeName: null,
-    placeName: variant.regionLocation,
-    identity: null,
-    whatDiffers: variant.description,
-    label: null,
-  }));
-
   /*
      THE EXCLUSION.
 
@@ -145,7 +135,7 @@ export function useStep5Data({
      the explore paths drop them.
   */
   const alreadyShown = slugsAlreadyShown(
-    variantEntries.map((variant) => variant.slug),
+    variants.map((variant) => variant.slug),
     columns,
   );
 
@@ -162,10 +152,8 @@ export function useStep5Data({
     columns,
     familyName,
     diaspora,
-    variantEntries,
     threads: buildThreads(threads),
     explorePaths,
-    sourceNumbers: numberSources(sources),
     recipes,
   };
 }
@@ -192,24 +180,20 @@ export function ConnectionsBody({
 }
 
 /**
- * THE VARIANTS BODY (§4.7).
+ * NAMED FORMS WITHOUT RESEARCH NOTES.
+ *
+ * The matrix covers the researched forms. A dish that only has plain variant
+ * rows still lists them.
  */
-export function VariantsBody({
-  data,
-  headingId,
-  allFormsHref,
-}: {
-  data: Step5Data;
-  headingId: string;
-  allFormsHref: string;
-}) {
+export function VariantsBody({ variants }: { variants: DishVariant[] }) {
+  if (variants.length === 0) return null;
   return (
     <DishVariants
-      variants={data.variantEntries}
-      headingId={headingId}
+      variants={variants.map(variantEntry)}
+      headingId={DISH_SECTION_IDS.variants}
       emptyText={DISH_STEP5_STRINGS.variantsEmpty}
-      allFormsHref={allFormsHref}
-      allFormsText={`All ${data.variantEntries.length} forms →`}
+      allFormsHref="/dishes"
+      allFormsText={`All ${variants.length} forms →`}
     />
   );
 }
@@ -255,70 +239,5 @@ export function ExploreBody({
       heading={DISH_STEP5_STRINGS.continueExploring}
       headingId={headingId}
     />
-  );
-}
-
-/**
- * THE SOURCES BODY, WITH THE EDIT LINE ABOVE IT (§4.11).
- */
-export function SourcesBody({
-  data,
-  sources,
-  sourceLocators = {},
-  sourceClaims = {},
-  editedBy = null,
-  editCount = null,
-  updatedOn = null,
-  suggestHref,
-  evidenceHref,
-}: {
-  data: Step5Data;
-  sources: DishCitation[];
-  sourceLocators?: Record<string, string[]>;
-  /** The claims each source backs -- the "Supports:" back-links. */
-  sourceClaims?: Record<string, { anchor: string; title: string }[]>;
-  editedBy?: string | null;
-  editCount?: number | null;
-  updatedOn?: string | null;
-  suggestHref: string;
-  evidenceHref: string;
-}) {
-  return (
-    <>
-      {/*
-          THE EDIT LINE.
-
-          §4.11: "Edit line (mono 12 px `--sub`, full width): … and
-          'Suggest a correction or a source →'. Below 600 px the date
-          wraps to its own line."
-
-          It sits ABOVE the sources, where the reader is when they ask
-          "can I trust this?" -- and the suggestion link is on it,
-          because a page nobody has edited yet is exactly the page that
-          most needs someone to suggest something.
-      */}
-      <EditLine
-        editedBy={editedBy}
-        editCount={editCount}
-        updatedOn={updatedOn}
-        suggestText={DISH_STEP5_STRINGS.suggestCorrection}
-        suggestHref={suggestHref}
-      />
-
-      {sources.length > 0 ? (
-        <SourcesList
-          sources={sources}
-          numbers={data.sourceNumbers}
-          locators={sourceLocators}
-          claims={sourceClaims}
-          showAllText={`Show all ${sources.length} sources`}
-          footerNote={DISH_STEP5_STRINGS.evidenceFooter}
-          howEvidenceText={DISH_STEP5_STRINGS.howEvidence}
-          howEvidenceHref={evidenceHref}
-        />
-      ) : (
-        <EmptyStateShell text="No sources recorded yet." />
-      )}
-    </>
   );
 }

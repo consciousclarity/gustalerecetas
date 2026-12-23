@@ -54,6 +54,8 @@
  */
 import type { DishJourneyBeat, DishJourneyMovement } from "../../lib/api";
 import type { DepthNameForm, DepthStory } from "../../lib/dishDepth";
+import type { LedgerEntry } from "../../lib/editorial/citations";
+import type { OriginalExcerpt } from "../../lib/editorial/script";
 import ChapterList from "./ChapterList";
 import HistoryGap from "./HistoryGap";
 import NameTrail from "./NameTrail";
@@ -97,6 +99,9 @@ export interface DishHistoryProps {
   conflictNote: string;
   /** The source's number, by the source's id -- for the `[n]` reference. */
   sourceNumbers?: Record<string, number>;
+  sources?: readonly LedgerEntry[];
+  /** Original-language excerpts, by beat id. */
+  originals?: Record<string, OriginalExcerpt>;
 }
 
 export default function DishHistory({
@@ -121,14 +126,16 @@ export default function DishHistory({
   rule,
   conflictNote,
   sourceNumbers = {},
+  sources = [],
+  originals = {},
 }: DishHistoryProps) {
   const hasChapters = beats.length > 0;
 
   return (
     <section className="dp-history" aria-labelledby={headingId}>
-      <h2 className="dp-history__heading" id={headingId}>
+      <h3 className="dp-part__title" id={headingId}>
         {heading}
-      </h2>
+      </h3>
 
       {/*
           THE TWO LEDE SENTENCES.
@@ -174,6 +181,8 @@ export default function DishHistory({
           beats={beats}
           movements={movements}
           sourceNumbers={sourceNumbers}
+          sources={sources}
+          originals={originals}
         />
       </div>
 

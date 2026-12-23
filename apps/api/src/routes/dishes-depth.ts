@@ -76,7 +76,10 @@ import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { httpError } from "../errors.js";
-import { depthEvidenceLabel } from "../lib/depth-tier.js";
+import {
+  type DepthEvidenceLabel,
+  depthEvidenceLabel,
+} from "../lib/depth-tier.js";
 import { mediaPublicUrl } from "./media.js";
 
 const slugParamSchema = z.object({
@@ -247,8 +250,78 @@ interface CultureRow {
   label: string;
   scopeNote: string | null;
   confidence: string | null;
+  /** The row in its own language, when the fields above are a translation. */
+  original: { text: string; scopeNote: string | null } | null;
   citation: ReaderCitation;
   evidence: string;
+}
+
+/**
+ * THE TRANSLATED PLACE, PERIOD AND YEARS.
+ *
+ * Migration 0080 adds `place_label` and `period_label` to the culture
+ * translations and `place_label` and `years_label` to the venue
+ * translations. Without them a translated claim still carried its place and
+ * date in the original script.
+ *
+ * They are asked for, not assumed, for the reason `hasAnatomyWordColumns`
+ * gives: this route must work on a database without the migration.
+ */
+async function readLabelTranslations(
+  database: typeof db,
+  dishId: string,
+): Promise<{
+  culture: Map<string, { place: string | null; period: string | null }>;
+  venues: Map<string, { place: string | null; years: string | null }>;
+}> {
+  const empty = { culture: new Map(), venues: new Map() };
+  const probe = (await database.execute(sql`
+    SELECT count(*)::int AS n
+      FROM information_schema.columns
+     WHERE table_schema = 'public'
+       AND (table_name, column_name) IN (
+         ('dish_culture_item_translations', 'period_label'),
+         ('dish_venue_translations', 'years_label')
+       )
+  `)) as unknown as { n: number }[];
+  if (probe[0]?.n !== 2) return empty;
+
+  const [culture, venues] = await Promise.all([
+    database.execute(sql`
+      SELECT t.culture_item_id::text AS id, t.place_label AS place,
+             t.period_label AS period
+        FROM public.dish_culture_item_translations t
+        JOIN public.dish_culture_items i ON i.id = t.culture_item_id
+       WHERE i.dish_id = ${dishId}::uuid AND t.locale = 'en'
+    `),
+    database.execute(sql`
+      SELECT t.venue_id::text AS id, t.place_label AS place,
+             t.years_label AS years
+        FROM public.dish_venue_translations t
+        JOIN public.dish_venues v ON v.id = t.venue_id
+       WHERE v.dish_id = ${dishId}::uuid AND t.locale = 'en'
+    `),
+  ]);
+  return {
+    culture: new Map(
+      (
+        culture as unknown as {
+          id: string;
+          place: string | null;
+          period: string | null;
+        }[]
+      ).map((r) => [r.id, r]),
+    ),
+    venues: new Map(
+      (
+        venues as unknown as {
+          id: string;
+          place: string | null;
+          years: string | null;
+        }[]
+      ).map((r) => [r.id, r]),
+    ),
+  };
 }
 
 /**
@@ -389,9 +462,10 @@ async function hasPracticeNotesTable(database: typeof db): Promise<boolean> {
  * It is NOT the dish's main illustration: switching a comparison tab
  * must never relabel the main picture.
  *
- * THE EVIDENCE COLUMNS ARE NOT READ, AND THAT IS THE POINT.
+ * THE SOURCE IS NAMED; ITS ROW IS NOT.
  *
- * A note's `source_id` and `locator` are the same research furniture
+ * The note's document is sent as a reader citation: title, publisher, year,
+ * link. A note's `source_id` and `locator` are the same research furniture
  * the header of this file refuses everywhere else: a pointer into a
  * capture and the identifier of the row behind it. The reader is shown
  * what the note says and what it does not establish (`scope_note`);
@@ -426,6 +500,9 @@ type PracticeNoteRow = {
   scopeCaption: string | null;
   altText: string | null;
   scopeNote: string | null;
+  /** The document, never the row behind it: no source id, no locator. */
+  citation: ReaderCitation | null;
+  evidence: DepthEvidenceLabel;
 };
 
 async function readPracticeNotes(
@@ -455,12 +532,49 @@ async function readPracticeNotes(
       n.study_payload AS "studyPayload",
       n.scope_caption AS "scopeCaption",
       n.alt_text AS "altText",
-      n.scope_note AS "scopeNote"
+      n.scope_note AS "scopeNote",
+      s.title AS "sourceTitle",
+      s.publisher AS "sourcePublisher",
+      s.year AS "sourceYear",
+      s.url AS "sourceUrl",
+      s.source_class AS "sourceClass"
     FROM public.dish_practice_notes n
+    LEFT JOIN public.sources s ON s.id = n.source_id
     WHERE n.dish_id = ${dishId}::uuid
     ORDER BY n.kind, n.sequence
   `);
-  return rows as unknown as PracticeNoteRow[];
+  type Row = Omit<PracticeNoteRow, "citation" | "evidence"> & {
+    sourceTitle: string | null;
+    sourcePublisher: string | null;
+    sourceYear: number | null;
+    sourceUrl: string | null;
+    sourceClass: string | null;
+  };
+  // The page numbers its sources, so a note has to say which document it
+  // rests on. That is the same reader citation every other section sends.
+  // The source's id and the locator stay out, as before.
+  return (rows as unknown as Row[]).map(
+    ({
+      sourceTitle,
+      sourcePublisher,
+      sourceYear,
+      sourceUrl,
+      sourceClass,
+      ...note
+    }) => ({
+      ...note,
+      citation:
+        sourceTitle || sourceUrl
+          ? readerCitation({
+              title: sourceTitle,
+              publisher: sourcePublisher,
+              year: sourceYear,
+              url: sourceUrl,
+            })
+          : null,
+      evidence: depthEvidenceLabel({ sourceClass }),
+    }),
+  );
 }
 
 /**
@@ -541,15 +655,22 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
       cultureTranslations.map((t) => [t.cultureItemId, t]),
     );
 
+    const labels = await readLabelTranslations(db, dishId);
+
     const culture: CultureRow[] = cultureRows.map((row) => {
       const tr = cultureTranslationById.get(row.id);
+      const trLabels = labels.culture.get(row.id);
       return {
         id: row.id,
         kind: row.kind,
-        placeLabel: row.placeLabel,
-        periodLabel: row.periodLabel,
+        placeLabel: trLabels?.place ?? row.placeLabel,
+        periodLabel: trLabels?.period ?? row.periodLabel,
         label: tr?.label ?? row.label,
         scopeNote: tr?.scopeNote ?? row.scopeNote,
+        original:
+          tr && tr.label !== row.label
+            ? { text: row.label, scopeNote: row.scopeNote }
+            : null,
         confidence: row.confidence,
         attributedTo: row.attributedTo,
         citation: readerCitation({
@@ -610,13 +731,25 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
 
     const venues = venueRows.map((row) => {
       const tr = venueTranslationById.get(row.id);
+      const trLabels = labels.venues.get(row.id);
+      const placeLabel = trLabels?.place ?? row.placeLabel;
+      const yearsLabel = trLabels?.years ?? row.yearsLabel;
+      const translated =
+        placeLabel !== row.placeLabel || yearsLabel !== row.yearsLabel;
       return {
         id: row.id,
         name: tr?.name ?? row.name,
         nameGloss: tr?.nameGloss ?? row.nameGloss,
-        placeLabel: row.placeLabel,
+        placeLabel,
         role: row.role,
-        yearsLabel: row.yearsLabel,
+        yearsLabel,
+        original: translated
+          ? {
+              text: [row.name, row.placeLabel, row.yearsLabel]
+                .filter(Boolean)
+                .join(" · "),
+            }
+          : null,
         // EVERY card shows its status. A venue with no status still
         // carries the string "status not checked" so the card is never
         // silent about it.
@@ -895,7 +1028,11 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
             width: readerMedia.width,
             height: readerMedia.height,
             altText: readerMedia.altText,
-            credit: readerMedia.credit,
+            // A generated picture's credit names the generator.
+            credit: (readerMedia as { isAiIllustration?: boolean })
+              .isAiIllustration
+              ? null
+              : readerMedia.credit,
             license: readerMedia.license,
             // The AI-ILLUSTRATION PROVENANCE.
             //
@@ -910,16 +1047,10 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
             ...(anatomyHasIllustration &&
             (readerMedia as { isAiIllustration?: boolean }).isAiIllustration
               ? {
+                  // The tool, the model and the generation date are
+                  // production metadata. They stay in the admin routes: a
+                  // public response is public whether a page prints it or not.
                   aiIllustration: {
-                    provider:
-                      (readerMedia as { provenance?: { provider?: string } })
-                        .provenance?.provider ?? null,
-                    model:
-                      (readerMedia as { provenance?: { model?: string } })
-                        .provenance?.model ?? null,
-                    generatedAt:
-                      (readerMedia as { provenance?: { generatedAt?: string } })
-                        .provenance?.generatedAt ?? null,
                     scopeCaption:
                       (readerMedia as { scopeCaption?: string | null })
                         .scopeCaption ?? null,

@@ -237,9 +237,9 @@ export default function ContinueExploring({
           of an object literal. So the comment lives inside the
           element it describes.
       */}
-      <h2 className="dp-explore__heading" id={headingId}>
+      <h3 className="dp-explore__heading" id={headingId}>
         {heading}
-      </h2>
+      </h3>
 
       {paths.map((path) => {
         const shown = path.dishes.slice(0, limit);
@@ -251,12 +251,12 @@ export default function ContinueExploring({
             role="group"
             aria-labelledby={`${headingId}-${path.key}`}
           >
-            <h3
+            <h4
               className="dp-explore__path-heading"
               id={`${headingId}-${path.key}`}
             >
               {path.label}
-            </h3>
+            </h4>
 
             <ul className="dp-explore__cards">
               {shown.map((dish) => (

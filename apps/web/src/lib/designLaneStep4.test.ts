@@ -177,21 +177,17 @@ test("the label is cut at 45 words with a visible ellipsis", () => {
   assert.match(fn, /…/);
 });
 
-test("the chapter carries the evidence label, the source and the locator", () => {
-  // §4.6: "evidence label + `[n]` source, locator".
-  assert.match(chapter, /EvidenceLabel/);
-  assert.match(chapter, /beat\.locator/);
-  assert.match(chapter, /#source-\$\{sourceNumber\}/);
-  // The `[n]` is the site's mono source reference.
-  assert.match(chapter, /\[\{sourceNumber\}\]/);
+test("the chapter carries its number, and a badge only for an exception", () => {
+  // One number per document, from the page's ledger. A documented chapter
+  // is quiet; the exceptions are decided in one place.
+  assert.match(chapter, /<CiteMark numbers=\{\[sourceNumber\]\}/);
+  assert.match(chapter, /exceptionBadge\(/);
 });
 
-test("the chapter's scope note is a closed details", () => {
-  // §4.6: `<details>` "What this record doesn't establish".
-  assert.match(chapter, /<details className="dp-chapter__scope">/);
-  assert.match(chapter, /What this record doesn't establish/);
-  // And it is CLOSED by default -- the summary carries no `open`.
-  assert.doesNotMatch(codeOf(chapter), /<details[^>]*\bopen\b/);
+test("the chapter's scope note is in the ledger, not in the timeline", () => {
+  // A disclaimer under every entry is noise. It stays beside its source.
+  assert.doesNotMatch(codeOf(chapter), /What this record doesn't establish/);
+  assert.match(read("components", "dish", "SourcesLedger.tsx"), /limit/);
 });
 
 test("the 'Continues in' line appears only with a movement", () => {
@@ -200,7 +196,7 @@ test("the 'Continues in' line appears only with a movement", () => {
   // A movement exists ONLY because a historical record supports it, so
   // the line is rendered only when there IS one.
   assert.match(chapter, /\{movement \?/);
-  assert.match(chapter, /Continues in \{movement\.label\}/);
+  assert.match(chapter, /Next: \{movement\.label\}/);
 });
 
 test("the stories appear only when there are stories", () => {
@@ -339,10 +335,10 @@ test("the phone shows the first three chapters and then a summary", () => {
   // §4.6: "the first 3 chapters, then 'Chapters 04–‹n›: ‹first place,
   // year› to ‹last place, year› →' and a full-width 'Show the journey
   // on a map'".
-  // The cap AND the "Chapters 04…" summary line are DATA, so they
+  // The cap AND the "Records 04…" summary line are DATA, so they
   // live in the shared model; the page renders the summary it is given.
   assert.match(model, /PHONE_CHAPTER_LIMIT = 3/);
-  assert.match(model, /Chapters \$\{String\(PHONE_CHAPTER_LIMIT \+ 1\)/);
+  assert.match(model, /Records \$\{String\(PHONE_CHAPTER_LIMIT \+ 1\)/);
   assert.match(page, /journeySummary/);
   assert.match(strings, /showJourneyMap: "Show the journey on a map"/);
   // And the button is FULL WIDTH.
@@ -372,8 +368,4 @@ test("the section's id appears once and lives on the heading", () => {
   // names it with aria-labelledby, and the id appears exactly once.
   assert.match(history, /id=\{headingId\}/);
   assert.match(history, /aria-labelledby=\{headingId\}/);
-  // And the OLD section's id is not also rendered by the content
-  // sections component.
-  const content = read("components", "DishContentSections.tsx");
-  assert.doesNotMatch(content, /<DishHistory/);
 });

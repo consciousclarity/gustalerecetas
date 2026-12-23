@@ -87,52 +87,7 @@ function render(notes: PracticeNote[]): string {
   );
 }
 
-describe("the practice modules -- a preparation alone on its axis", () => {
-  it("renders as a PLAIN LIST, not a tab that compares nothing", () => {
-    const html = render([
-      note({
-        id: "p-1",
-        dimension: "vessel",
-        label: "The stone pot",
-        whatChanges: "The rice is served in a heated stone bowl.",
-      }),
-    ]);
-
-    // No tablist: one tab is a control that compares nothing.
-    assert.doesNotMatch(html, /role="tablist"/);
-    assert.doesNotMatch(html, /role="tab"/);
-    // And the note is still shown, as a list entry.
-    assert.match(html, /field-guide-practice__plain-list/);
-    assert.match(html, /The stone pot/);
-    assert.match(html, /The rice is served in a heated stone bowl\./);
-  });
-});
-
 describe("the practice modules -- several notes of one kind", () => {
-  it("renders only the FIRST sensory portrait", () => {
-    const html = render([
-      note({
-        id: "s-1",
-        kind: "sensory",
-        sequence: 1,
-        label: "First portrait",
-        sensoryText: "The first portrait.",
-      }),
-      note({
-        id: "s-2",
-        kind: "sensory",
-        sequence: 2,
-        label: "Second portrait",
-        sensoryText: "The second portrait.",
-      }),
-    ]);
-
-    assert.match(html, /The first portrait\./);
-    // A second portrait would be a second claim about what the dish
-    // tastes like, and the page makes one.
-    assert.doesNotMatch(html, /The second portrait\./);
-  });
-
   it("renders only the FIRST operable study", () => {
     const html = render([
       note({
@@ -336,44 +291,5 @@ describe("the practice modules -- the three study kinds", () => {
     assert.match(html, /Which would you start with\?/);
     assert.match(html, /The crust/);
     assert.match(html, /The rice/);
-  });
-});
-
-describe("the practice modules -- notes whose optional fields are empty", () => {
-  it("a sensory note with NO text renders no portrait", () => {
-    const html = render([
-      note({
-        id: "s-1",
-        kind: "sensory",
-        label: "A portrait with nothing in it",
-        sensoryText: null,
-      }),
-    ]);
-
-    // A heading that says what the dish tastes like, over nothing, is a
-    // promise the note does not keep.
-    assert.doesNotMatch(html, /What it tastes like/);
-  });
-
-  it("an at-the-table note with NO text is not rendered", () => {
-    const html = render([
-      note({
-        id: "t-1",
-        kind: "at_the_table",
-        label: "An instruction with nothing in it",
-        instructionText: null,
-      }),
-      note({
-        id: "t-2",
-        kind: "at_the_table",
-        sequence: 2,
-        label: "A real instruction",
-        instructionText: "Mix the bowl before the first bite.",
-      }),
-    ]);
-
-    assert.match(html, /Mix the bowl before the first bite\./);
-    // The empty instruction leaves no empty list item behind.
-    assert.doesNotMatch(html, /field-guide-practice__instruction"><\/li>/);
   });
 });

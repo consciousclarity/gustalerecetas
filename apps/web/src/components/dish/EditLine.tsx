@@ -14,6 +14,12 @@
  * for what backs them -- and the line that says who last touched the
  * page belongs in that moment, not in the footer where nobody looks.
  *
+ * NO EDITS, NO COUNT
+ * -----------------
+ *
+ * "Edited by Alejandro · 0 edits" contradicts itself. A page nobody has
+ * edited says who curated it. The count appears from the first edit on.
+ *
  * WHAT IT MAY SAY
  * ---------------
  *
@@ -49,26 +55,29 @@ export default function EditLine({
   suggestText,
   suggestHref,
 }: EditLineProps) {
-  const hasAny = Boolean(editedBy) || editCount !== null || Boolean(updatedOn);
+  const edits = editCount !== null && editCount >= 1 ? editCount : null;
+  const hasAny = Boolean(editedBy) || edits !== null || Boolean(updatedOn);
 
   return (
     <p className="dp-edit-line">
       {hasAny ? (
         <span className="dp-edit-line__facts">
           {editedBy ? (
-            <span className="dp-edit-line__editor">Edited by {editedBy}</span>
+            <span className="dp-edit-line__editor">
+              {edits === null ? "Curated by" : "Edited by"} {editedBy}
+            </span>
           ) : null}
-          {editedBy && editCount !== null ? (
+          {editedBy && edits !== null ? (
             <span className="dp-edit-line__sep" aria-hidden="true">
               {" · "}
             </span>
           ) : null}
-          {editCount !== null ? (
+          {edits !== null ? (
             <span className="dp-edit-line__count">
-              {editCount} {editCount === 1 ? "edit" : "edits"}
+              {edits} {edits === 1 ? "edit" : "edits"}
             </span>
           ) : null}
-          {(editedBy || editCount !== null) && updatedOn ? (
+          {(editedBy || edits !== null) && updatedOn ? (
             <span className="dp-edit-line__sep" aria-hidden="true">
               {" · "}
             </span>

@@ -238,10 +238,10 @@ function TierTwoLayers({
     <div className="dp-made__layers">
       {stack.layers.map((layer) => (
         <section key={layer.number} className="dp-made__layer">
-          <h3 className="dp-made__layer-title">
+          <h4 className="dp-made__layer-title">
             <span className="dp-made__layer-number">{layer.number}</span>
             {layer.title}
-          </h3>
+          </h4>
           <p className="dp-made__layer-blurb">{layer.blurb}</p>
           <ul className="dp-made__list">
             {layer.ingredients.map((ingredient) => {
@@ -352,7 +352,9 @@ export function DishMadeOf({
   );
 
   const baseLayer = stack.layers.find((layer) => layer.number === "01");
-  const prepared = baseLayer?.ingredients ?? [];
+  const prepared = (baseLayer?.ingredients ?? []).filter(
+    (item) => !legendSlugs.has(item.slug),
+  );
 
   const preparedSet = new Set(prepared.map((item) => item.slug));
 
@@ -374,8 +376,15 @@ export function DishMadeOf({
      base layer (the prepared components), not the legend's parts, and
      not the other tiers.
   */
+  // Only when the layers are SHOWN. With a plate they are not, and excluding
+  // them anyway hid every ingredient the drawing does not number: laksa's
+  // tamarind, tom yum's garlic and onion.
   const tierSlugs = new Set(
-    stack.layers.flatMap((layer) => layer.ingredients.map((item) => item.slug)),
+    hasPlate
+      ? []
+      : stack.layers.flatMap((layer) =>
+          layer.ingredients.map((item) => item.slug),
+        ),
   );
 
   const ordinary = ingredients.filter(
@@ -395,7 +404,7 @@ export function DishMadeOf({
 
       {hasPlate && ordinary.length > 0 ? (
         <section className="dp-made__block">
-          <h3 className="dp-made__heading">Also in it</h3>
+          <h4 className="dp-made__heading">Also in it</h4>
           <IngredientList ingredients={ordinary} known={knownSet} />
         </section>
       ) : null}
@@ -416,7 +425,7 @@ export function DishMadeOf({
             under four tiers that just listed them all is a heading
             that promises a list that is not there.
           */}
-          <h3 className="dp-made__heading">Ingredients</h3>
+          <h4 className="dp-made__heading">Ingredients</h4>
           <IngredientList ingredients={ordinary} known={knownSet} />
         </section>
       ) : null}
@@ -433,7 +442,7 @@ export function DishMadeOf({
       */}
       {hasPlate && prepared.length > 0 ? (
         <section className="dp-made__block">
-          <h3 className="dp-made__heading">Prepared components</h3>
+          <h4 className="dp-made__heading">Prepared components</h4>
           <ul className="dp-made__list">
             {prepared.map((item) => {
               const meta = metaBySlug.get(item.slug);

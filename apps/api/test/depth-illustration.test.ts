@@ -11,8 +11,8 @@
  *      served. A reader is never told something false about where a
  *      component sits.
  *   2. A part flagged `needs_review` is NOT served.
- *   3. An AI illustration SAYS SO -- the reader is told the provider,
- *      the model, the date and the scope.
+ *   3. An AI illustration SAYS SO, with its scope. The tool and model
+ *      that drew it are production metadata and stay internal.
  *
  * And the fourth, which is the important one:
  *
@@ -104,9 +104,6 @@ interface DepthBody {
       altText: string | null;
       credit: string | null;
       aiIllustration?: {
-        provider: string | null;
-        model: string | null;
-        generatedAt: string | null;
         scopeCaption: string | null;
       };
     };
@@ -353,9 +350,10 @@ describe("the depth route and the AI illustration", () => {
 
     const ai = mediaOf(body).aiIllustration;
     expect(ai).toBeDefined();
-    expect(ai?.provider).toBe("minimax");
-    expect(ai?.model).toBe("image-01");
     expect(ai?.scopeCaption).toContain("shows the parts, not the history");
+    // Nothing in the public payload names the tool, the model or the run.
+    expect(res.body).not.toMatch(/minimax|image-01|2026-12-06|AI-generated/i);
+    expect(mediaOf(body).credit).toBeNull();
   });
 
   it("carries NO AI provenance for a picture that is not an AI illustration", async () => {
