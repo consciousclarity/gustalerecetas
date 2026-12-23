@@ -5,7 +5,7 @@ import {
   editHistory,
   media,
 } from "@gustale/db";
-import { and, eq } from "drizzle-orm";
+import { and, eq, notInArray } from "drizzle-orm";
 import { httpError } from "../errors.js";
 
 // =====================================================================
@@ -113,6 +113,22 @@ export async function saveAnnotations(
           saved.push({ id: inserted[0].id, number: annotation.number });
         }
       }
+    }
+
+    const keptNumbers = annotations.map((a) => a.number);
+    if (keptNumbers.length === 0) {
+      await tx
+        .delete(dishAnatomyParts)
+        .where(eq(dishAnatomyParts.mediaId, mediaId));
+    } else {
+      await tx
+        .delete(dishAnatomyParts)
+        .where(
+          and(
+            eq(dishAnatomyParts.mediaId, mediaId),
+            notInArray(dishAnatomyParts.number, keptNumbers),
+          ),
+        );
     }
 
     await tx.insert(editHistory).values({

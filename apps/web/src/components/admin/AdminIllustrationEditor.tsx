@@ -600,16 +600,30 @@ export function AdminIllustrationEditor({ slug }: Props) {
     };
     const percent = clickToPercent(box, click);
 
-    // A click ON a marker moves that marker; a click on empty space
-    // places a new one.
+    // If a marker is currently selected, clicking anywhere on the plate
+    // MOVES that marker instead of creating a duplicate. Deselect first
+    // (or click "Done moving") to place a brand-new marker.
+    if (selected !== null) {
+      setAnnotations((prev) => placeAnnotation(prev, percent, selected));
+      return;
+    }
+
+    // No marker selected: clicking near an existing marker selects it;
+    // clicking empty space places a new marker and selects it.
     const hit = annotations.find(
       (a) =>
         Math.abs(a.xPct - percent.xPct) < 4 &&
         Math.abs(a.yPct - percent.yPct) < 4,
     );
+    if (hit) {
+      setSelected(hit.number);
+      return;
+    }
 
-    setAnnotations((prev) => placeAnnotation(prev, percent, hit?.number));
-    setSelected(hit?.number ?? null);
+    const next = placeAnnotation(annotations, percent);
+    const created = next[next.length - 1];
+    setAnnotations(next);
+    setSelected(created?.number ?? null);
   }
 
   /**
@@ -625,6 +639,11 @@ export function AdminIllustrationEditor({ slug }: Props) {
    * tool by not using a mouse.
    */
   function onStageKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    if (event.key === "Escape" && selected !== null) {
+      event.preventDefault();
+      setSelected(null);
+      return;
+    }
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
     const stage = stageRef.current;
@@ -1211,10 +1230,20 @@ export function AdminIllustrationEditor({ slug }: Props) {
             ))}
           </figure>
 
-          <p className="admin-note">
-            Click the picture to place a marker; click a marker to select it,
-            then click again to move it.
-          </p>
+          {selected !== null ? (
+            <p className="admin-note">
+              Moving Marker {selected} — click anywhere on the plate to
+              reposition it.{" "}
+              <button type="button" onClick={() => setSelected(null)}>
+                Done moving (add new)
+              </button>
+            </p>
+          ) : (
+            <p className="admin-note">
+              Click a marker to select and move it, or click empty space on the
+              plate to place a new marker.
+            </p>
+          )}
 
           {selected !== null && (
             <div className="admin-illustration-fields">
