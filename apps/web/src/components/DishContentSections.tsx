@@ -43,7 +43,7 @@ import { allColumns, buildConnectionColumns } from "../lib/dishConnections";
 import type { DishDepthResponse } from "../lib/dishDepth";
 import { hasDivergenceCards } from "../lib/dishDivergence";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
-import { DISH_EMPTY_LINES, DISH_SECTION_KICKERS } from "../lib/dishStrings";
+import { DISH_SECTION_KICKERS } from "../lib/dishStrings";
 import { stripCaptureKey } from "../lib/journeyBibliography";
 import { visibleBeats } from "../lib/journeyVisibility";
 import { preparedComponents } from "../lib/preparedComponents";
@@ -60,7 +60,6 @@ import { DishDepthHistorySubsections } from "./DishDepthReader";
 import { DishHistory } from "./DishHistory";
 import { DishRecipesBlock } from "./DishRecipesBlock";
 import DishDivergenceCards from "./dish/DishDivergenceCards";
-import DishMadeOf from "./dish/DishMadeOf";
 import {
   ConnectionsBody,
   ExploreBody,
@@ -69,7 +68,6 @@ import {
   useStep5Data,
   VariantsBody,
 } from "./dish/DishStep5";
-import EmptyStateShell from "./dish/EmptyStateShell";
 import SectionShell from "./dish/SectionShell";
 
 export interface DishContentSectionsProps {
@@ -259,23 +257,6 @@ export function DishContentSections({
     familySlug,
   });
 
-  /*
-    THE INGREDIENTS, IN THE SHAPE "WHAT'S IN IT" TAKES.
-
-    The name, the slug, the taxonomy category and the optional flag --
-    and nothing else. In particular NOT the quantity: §4.4 says "never
-    quantities", because a quantity is a recipe fact and this section
-    is not a recipe.
-  */
-  const madeOfIngredients = ingredients.map((ingredient) => ({
-    name: ingredient.name,
-    slug: ingredient.slug,
-    category: ingredient.category ?? null,
-    isOptional: ingredient.isOptional === true,
-    role: ingredient.role,
-    regionalScope: ingredient.regionalScope ?? null,
-    components: ingredient.components,
-  }));
   // ── History ─────────────────────────────────────────────────────────────
   //
   // The journey beats, as claim rows. A beat with no source still gets a
@@ -308,7 +289,6 @@ export function DishContentSections({
   const hasVariants = variants.length > 0;
 
   // ── Ingredients + Recipes ───────────────────────────────────────────────
-  const hasIngredients = ingredients.length > 0;
 
   // THE INGREDIENTS, SPLIT BY KIND (the second review, D21-10).
   //
@@ -395,80 +375,14 @@ export function DishContentSections({
         {null}
       </section>
 
-      {/* ─── Ingredients ─────────────────────────────────────────────── */}
-      {/* The mockup puts Ingredients and Recipes in ONE horizontal row.
-          WP-V3 Step 5 moves Recipes OUT of the pair: §4.9 gives
-          Recipes its own herb-green theme scoped to its section, and a
-          section that tints its own background cannot sit in a row with
-          a section that does not. */}
-      {/* ─── Ingredients ─────────────────────────────────────────────── */}
       {/*
-          THE INGREDIENTS, ON THEIR OWN.
+        "WHAT'S IN IT" IS NOT HERE ANY MORE.
 
-          The mockup put Ingredients and Recipes in ONE horizontal row,
-          and they were siblings in a two-column grid.
-
-          WP-V3 Step 5 takes Recipes OUT of that row, because §4.9
-          gives Recipes a herb-green theme SCOPED TO ITS SECTION. A
-          section that tints its own background cannot sit in a row
-          with a section that does not: the grid would put a green
-          panel beside a cream one and the two would read as different
-          pages rather than as two sections of one page.
-
-          So the pair grid goes, and Ingredients stands on its own.
+        DISH-PAGE.md §2 puts it third, beside the anatomy drawing it
+        belongs to, so `DishPageBody.astro` renders it right after the
+        anatomy explorer. Rendering it here as well would print the
+        ingredients twice and the id twice.
       */}
-      <div className="dish-content__pair">
-        <SectionShell
-          id={DISH_SECTION_IDS.ingredients}
-          title="What's in it"
-          kicker={DISH_SECTION_KICKERS.whatsInIt}
-          density={hasIngredients ? "rich" : "empty"}
-          className="dish-content__section dish-ingredients-block"
-        >
-          {/*
-            THE DESIGN LANE'S "WHAT'S IN IT".
-
-            WP-V3 Step 2 replaces this section's BODY with
-            `DishMadeOf`, which is DISH-PAGE.md §4.4:
-
-              * "Also in it" -- the ingredients the legend does not
-                already name, so no name is printed twice on the page;
-              * "Prepared components" -- the things the dish is built
-                FROM that are themselves made;
-              * and, for a dish with NO plate, the four Tier-2 layers
-                (Base & medium · Aromatics & seasoning · Core &
-                carrier · Optional & finishing), with an empty layer
-                not rendered at all.
-
-            THE OLD BODY WAS RIGHT AND THE OLD SHAPE WAS NOT.
-
-            It listed the ingredients and the prepared components
-            already, with no quantities and no duplicates -- the
-            decisions the comments below record are still the
-            decisions. What it did not do was follow the design: the
-            lists were the site's old `.ing-list` / `.ing` / `.qty`
-            boxes, not §4.4's two columns, and there was no layer
-            structure for a dish with no plate.
-
-            So the DECISIONS stay and the SHAPE changes, and the
-            decisions are now in `DishMadeOf` -- where the reason for
-            each one is written next to it.
-
-            The prepared components come out of the same taxonomy
-            (`buildAnatomyStack`), so "a prepared component" means
-            one thing on the whole page.
-          */}
-          {hasIngredients ? (
-            <DishMadeOf
-              anatomy={depth?.anatomy ?? null}
-              ingredients={madeOfIngredients}
-              knownIngredientSlugs={knownIngredientSlugs}
-            />
-          ) : (
-            <EmptyStateShell text={DISH_EMPTY_LINES.whatsInIt.text} />
-          )}
-        </SectionShell>
-      </div>
 
       {/* ─── Step 5: Connections, Variants, Recipes, exploring, Sources ─ */}
       {/*
