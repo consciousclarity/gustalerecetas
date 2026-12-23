@@ -1315,6 +1315,12 @@ a.dp-made__ingredient:hover {
 .dp-map__credit a {
   color: var(--sub);
 }
+/* Two providers, two links (OpenStreetMap, CARTO): in a flex row the
+   " · " between them loses its spaces, so the row carries the gap. */
+.dp-map__credit,
+.dp-jmap__credit {
+  column-gap: var(--space-1);
+}
 
 /* ── Historic venues ── */
 
