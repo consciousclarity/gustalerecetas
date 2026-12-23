@@ -4174,3 +4174,51 @@ a.dp-made__ingredient:hover {
   font-size: var(--fs-meta);
   color: var(--sub);
 }
+
+/* ── Touch targets on a touch screen (WCAG 2.2, the site's 44 px rule) ──
+
+   Measured at 390 px on the moussaka page: the breadcrumb and eyebrow
+   links were 15 px tall, the facts-table link 18 px, the empty-state
+   links ("Browse recipes →", "Add a source →") 18–19 px, and the
+   practice tabs and study buttons 35–36 px.
+
+   The links are INLINE, so vertical padding grows the box a thumb hits
+   without moving a single line of text: an inline box's padding does
+   not change the line's height. The buttons are blocks and get a real
+   minimum height. Only on a coarse pointer -- a mouse does not need
+   the extra target, and the desktop layout stays exactly as it is.
+
+   List rows ("What's in it") stay at their 24 px: that is the AA
+   minimum (SC 2.5.8), and 44 px rows would add back the length the
+   page has just lost. */
+@media (pointer: coarse) {
+  /*
+     THE BREADCRUMB AND THE EYEBROW: 24 PX, NOT 44.
+
+     Their rows sit about 27 px apart (and a wrapped breadcrumb row 4 px
+     below the one above it). 44 px tap boxes on both rows overlapped
+     by ~17 px, so a thumb aimed at one link could open its neighbour.
+     They take the AA size (SC 2.5.8, 24 px), and the wrapped rows get
+     enough row gap that no two boxes overlap.
+  */
+  .dp-header__crumb-list a,
+  .dp-header__eyebrow a {
+    padding-block: calc((1.5rem - 1.2em) / 2);
+  }
+  .dp-header__crumb-list {
+    row-gap: var(--space-2);
+  }
+
+  .dish-facts__link,
+  .dp-where__link,
+  .dp-recipes__empty-link,
+  .dp-history__empty-action a,
+  .dp-sources__footer-link {
+    padding-block: calc((2.75rem - 1.2em) / 2);
+  }
+
+  .field-guide-practice__tab,
+  .field-guide-study__option-button {
+    min-height: 2.75rem;
+  }
+}
