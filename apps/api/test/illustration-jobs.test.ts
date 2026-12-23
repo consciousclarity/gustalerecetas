@@ -826,6 +826,68 @@ describe("the illustration job service", () => {
     );
     expect(oneRow(fresh).reviewState).toBe("approved");
     expect(oneRow(fresh).assetVersion).toBeTruthy();
+
+    // Removing a marker and saving deletes it from the database instead of
+    // letting it reappear on reload.
+    await saveAnnotations({
+      dishId: dish.id,
+      mediaId: defined(second.job.assetMediaId, "the asset media id"),
+      userId: ADMIN.id,
+      annotations: [
+        {
+          number: 1,
+          xPct: 25,
+          yPct: 30,
+          label: "Coconut broth",
+          labelZh: null,
+          whatItDoes: null,
+          componentRef: "coconut-milk",
+          citationId: null,
+        },
+        {
+          number: 2,
+          xPct: 60,
+          yPct: 40,
+          label: "Prawn",
+          labelZh: null,
+          whatItDoes: null,
+          componentRef: "prawn",
+          citationId: null,
+        },
+      ],
+    });
+    expect(
+      (
+        await listAnnotationsForMedia(
+          defined(second.job.assetMediaId, "the asset media id"),
+        )
+      ).map((r) => r.number),
+    ).toEqual([1, 2]);
+
+    await saveAnnotations({
+      dishId: dish.id,
+      mediaId: defined(second.job.assetMediaId, "the asset media id"),
+      userId: ADMIN.id,
+      annotations: [
+        {
+          number: 1,
+          xPct: 25,
+          yPct: 30,
+          label: "Coconut broth",
+          labelZh: null,
+          whatItDoes: null,
+          componentRef: "coconut-milk",
+          citationId: null,
+        },
+      ],
+    });
+    expect(
+      (
+        await listAnnotationsForMedia(
+          defined(second.job.assetMediaId, "the asset media id"),
+        )
+      ).map((r) => r.number),
+    ).toEqual([1]);
   });
 
   // ── 4. THE ROLLBACK CONTRACT ────────────────────────────────────────
