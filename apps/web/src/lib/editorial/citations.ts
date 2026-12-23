@@ -61,18 +61,24 @@ const normaliseUrl = (url: string) =>
     .replace(/[#?].*$/, "")
     .replace(/\/+$/, "");
 
-/** The document's key: where it is, or what it is called. */
+/** Parameters that say where a click came from, not which document it is. */
+const TRACKING = /^(utm_|fbclid|gclid|mc_|ref$|share$)/i;
+
+/**
+ * The document's key: where it is, or what it is called.
+ *
+ * The query stays. On many archives it IS the document: two Korea.net
+ * articles differ only in `?articleId=`.
+ */
 export function documentKey(source: CitationInput): string | null {
   const url = source.url ?? source.href;
-  // The query is part of the address for sites that serve every page from
-  // one path, so it is only dropped when the path says something.
   if (url?.trim()) {
-    const path = normaliseUrl(url);
-    const query =
-      url.includes("?") && !path.includes("/")
-        ? url.slice(url.indexOf("?"))
-        : "";
-    return `url:${path}${query}`;
+    const query = (url.split("#")[0]?.split("?")[1] ?? "")
+      .split("&")
+      .filter((p) => p && !TRACKING.test(p))
+      .sort()
+      .join("&");
+    return `url:${normaliseUrl(url)}${query ? `?${query}` : ""}`;
   }
   const title = (source.title ?? source.label)?.trim().toLowerCase();
   return title ? `title:${title}` : null;
@@ -112,8 +118,15 @@ export class SourceLedger {
     }
     if (use?.locator && !entry.locators.includes(use.locator))
       entry.locators.push(use.locator);
-    if (use?.note && !entry.notes.some((n) => n.anchor === use.note?.anchor))
-      entry.notes.push(use.note);
+    // Two instructions can sit under one anchor. Each is its own claim.
+    const { note } = use ?? {};
+    if (
+      note &&
+      !entry.notes.some(
+        (n) => n.anchor === note.anchor && n.claim === note.claim,
+      )
+    )
+      entry.notes.push(note);
     return entry.number;
   }
 

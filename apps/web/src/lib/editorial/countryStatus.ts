@@ -117,11 +117,13 @@ export function countrySupport(input: {
       claimIds.push(beat.id);
     }
   }
-  // An entry in an official register, recorded for this country.
+  // An entry in an official register, recorded for this country. The
+  // context kind says what the note is about, not how good its source is.
   for (const note of input.depth?.practice?.notes ?? []) {
     if (
       note.kind === "present_day" &&
       note.contextKind === "documented_reception" &&
+      note.evidence === "documented" &&
       mentions(note.country, names) &&
       registersIn(`${note.label}. ${note.difference ?? ""}`).length > 0
     ) {

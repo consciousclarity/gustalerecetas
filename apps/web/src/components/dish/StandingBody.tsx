@@ -28,7 +28,8 @@ export function RegisterCallout({ chapters }: { chapters: Part }) {
               {r.year ? (
                 <span className="dp-registers__year"> · {r.year}</span>
               ) : null}
-              <CiteMark numbers={[r.statement?.number]} />
+              <CiteMark numbers={[r.statement?.number]} />{" "}
+              <ExceptionTag badge={r.statement?.badge ?? null} />
             </p>
             {r.statement?.text ? (
               <p className="dp-registers__text">{r.statement.text}</p>

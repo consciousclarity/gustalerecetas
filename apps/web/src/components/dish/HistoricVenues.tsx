@@ -139,6 +139,7 @@ function VenueEntry({ venue, copy, disputed, now }: VenueEntryProps) {
       {copy?.nativeName ? (
         <p className="dp-venue__gloss">{copy.nativeName}</p>
       ) : null}
+      {copy?.note ? <p className="dp-venue__gloss">{copy.note}</p> : null}
       {copy?.place || copy?.years ? (
         <p className="dp-venue__meta">
           {[copy.place, copy.years].filter(Boolean).join(" · ")}
