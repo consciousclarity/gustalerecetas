@@ -82,6 +82,14 @@ order. Each source found gets its S-tier from SOURCE-TIER-LIST.md.
 | **D** Scholarship | history, etymology, ethnography, regional variation | what the work argues or reports, within its scope | more than the work says | yes |
 | **E** Primary records | historical recipes, menus, the earliest records found | what a dated record shows | that it is the first ever | yes |
 
+**The full address book** is `source_register` in `config/research.yaml` (added 2026-12-24): 65 sources for dishes and
+drinks, each with its place, languages, tier, lane and what it holds.
+- Pick the rows for the dish's country and language first, then the worldwide rows.
+- `checked: home` means only the front page was opened. Read a real record before the first citation, then change it to
+  `content`.
+- `browser_only` sources refuse automated requests. Never work around a bot check: list the search as a gap, or ask
+  Alejandro to open it.
+
 ### Lane A — identity and place
 
 **Wikidata.**
@@ -339,6 +347,11 @@ In the verify card, after `check_atlas.py`:
 ## 10. Per kind
 
 - **Dish:** everything above.
+- **Drink** (`content_type = drink`): everything above, plus `source_register.drinks`.
+  - A legal standard or GI proves what may carry the name today. It does not date the drink.
+  - A trade body's recipe (IBA, for example) proves that body's current specification, nothing about who invented it.
+  - A bar's or brand's own origin story is a claim by an interested party: attribute it, never state it as fact.
+  - Health claims are left out.
 - **Lineage:**
   - Look for comparative sources that discuss more than one member together.
   - A transmission role (ancestor, adaptation, diaspora, trade-route or colonial spread) needs a source that states
