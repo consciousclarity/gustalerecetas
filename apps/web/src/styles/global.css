@@ -320,6 +320,12 @@ html {
 main:focus {
   outline: none;
 }
+/* The masthead is sticky and opaque: a jump to #main lands the top of
+   the content BELOW it, as the section anchors already do, so the
+   breadcrumb that takes the next Tab is in view. */
+main#main {
+  scroll-margin-top: calc(var(--nav-h) + var(--space-4));
+}
 
 /* ── Focus styles ── */
 /* PR 1 — one focus ring, everywhere.
