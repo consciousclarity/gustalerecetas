@@ -26,7 +26,7 @@
  */
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -70,6 +70,15 @@ before(async () => {
       generatedFrom: "test",
       list: [
         {
+          // A dish the depth fixture also names. See "the snapshot wins".
+          slug: "ramen",
+          canonicalName: "Ramen",
+          status: "published",
+          updatedAt: "2026-01-01 00:00:00.000+00",
+          contentType: "dish",
+          id: "00000000-0000-0000-0000-000000000002",
+        },
+        {
           slug: "d1",
           canonicalName: "Dish One",
           status: "published",
@@ -78,9 +87,15 @@ before(async () => {
           id: "00000000-0000-0000-0000-000000000001",
         },
       ],
-      details: { d1: { dish: { slug: "d1", name: "Dish One" } } },
+      details: {
+        d1: { dish: { slug: "d1", name: "Dish One" } },
+        ramen: { dish: { slug: "ramen", name: "Ramen" } },
+      },
       atlas: {},
-      depth: { d1: DEPTH_BODY },
+      depth: {
+        d1: DEPTH_BODY,
+        ramen: { ...DEPTH_BODY, dish: { slug: "ramen" } },
+      },
     }),
   );
 
@@ -156,6 +171,24 @@ describe("the mock serves the depth sections from the snapshot", () => {
       { notes: [] },
       "the practice section is not present and empty",
     );
+  });
+
+  it("the snapshot wins over the fixture for a dish both name", async () => {
+    // The live build runs this mock on the live snapshot. The fixture was
+    // spread over it, so five public pages showed invented records.
+    const fixture = JSON.parse(
+      readFileSync(join(root, "scripts", "mock-depth-fixture.json"), "utf-8"),
+    );
+    assert.ok(fixture.ramen, "the fixture no longer names ramen; pick another");
+    const r = await fetch(`${BASE}/api/dishes/ramen/depth`);
+    const body = await r.json();
+    assert.deepEqual(body.culture, DEPTH_BODY.culture);
+    assert.deepEqual(body.stories, DEPTH_BODY.stories);
+  });
+
+  it("never fills a dish the snapshot has no depth for", async () => {
+    const r = await fetch(`${BASE}/api/dishes/bulgur/depth`);
+    assert.equal(r.status, 404, "bulgur was served from the fixture");
   });
 
   it("does not shadow the dish detail route", async () => {
