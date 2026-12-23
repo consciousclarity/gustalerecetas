@@ -69,18 +69,25 @@ export function shapesFor(
   return out;
 }
 
-/** The bounding box of some shapes, for framing the map. */
-export function shapesBounds(
-  shapes: CountryShapeFeature[],
-): { minLng: number; minLat: number; maxLng: number; maxLat: number } | null {
-  let minLng = Infinity;
+type Box = { minLng: number; minLat: number; maxLng: number; maxLat: number };
+
+/**
+ * The bounding box of some shapes, for framing the map.
+ *
+ * ACROSS THE 180TH MERIDIAN. A country with land on both sides of it
+ * (Fiji, Russia, the US with the Aleutians) has vertices at both -180
+ * and +180, and a naive box spans the whole world. When the naive box
+ * is wider than 180 degrees, the western longitudes are read as east of
+ * 180 (-179 becomes 181), which gives the tight box over the Pacific.
+ * MapLibre frames a box whose east edge is past 180 correctly.
+ */
+export function shapesBounds(shapes: CountryShapeFeature[]): Box | null {
+  const lngs: number[] = [];
   let minLat = Infinity;
-  let maxLng = -Infinity;
   let maxLat = -Infinity;
   const visit = (ring: number[][]) => {
     for (const [lng, lat] of ring) {
-      if (lng < minLng) minLng = lng;
-      if (lng > maxLng) maxLng = lng;
+      lngs.push(lng);
       if (lat < minLat) minLat = lat;
       if (lat > maxLat) maxLat = lat;
     }
@@ -93,20 +100,51 @@ export function shapesBounds(
         for (const ring of polygon) visit(ring);
     }
   }
-  return Number.isFinite(minLng) ? { minLng, minLat, maxLng, maxLat } : null;
+  if (lngs.length === 0) return null;
+  let minLng = Math.min(...lngs);
+  let maxLng = Math.max(...lngs);
+  if (maxLng - minLng > 180) {
+    const shifted = lngs.map((lng) => (lng < 0 ? lng + 360 : lng));
+    const sMin = Math.min(...shifted);
+    const sMax = Math.max(...shifted);
+    if (sMax - sMin < maxLng - minLng) {
+      minLng = sMin;
+      maxLng = sMax;
+    }
+  }
+  return { minLng, minLat, maxLng, maxLat };
 }
+
+/**
+ * How long a map waits for the shapes before drawing without them.
+ * The shapes are an improvement, not a requirement: a stalled request
+ * must not hold the map back until the map's own watchdog gives up.
+ */
+export const COUNTRY_SHAPES_TIMEOUT_MS = 4000;
 
 let cached: Promise<CountryShapeCollection | null> | null = null;
 
 /**
- * Load the shapes once per page. A failed fetch resolves to null, and
- * the caller draws every place as before.
+ * Load the shapes once per page. A failed or stalled fetch resolves to
+ * null within COUNTRY_SHAPES_TIMEOUT_MS, and the caller draws every
+ * place as before.
  */
 export function loadCountryShapes(): Promise<CountryShapeCollection | null> {
   if (!cached) {
-    cached = fetch(COUNTRY_SHAPES_URL)
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => controller.abort(),
+      COUNTRY_SHAPES_TIMEOUT_MS,
+    );
+    cached = fetch(COUNTRY_SHAPES_URL, { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
-      .catch(() => null);
+      .catch(() => null)
+      .finally(() => clearTimeout(timer));
+    // A failed or timed-out load is not cached for the rest of the
+    // page: the next map may try again.
+    void cached.then((value) => {
+      if (value === null) cached = null;
+    });
   }
   return cached;
 }

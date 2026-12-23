@@ -79,3 +79,14 @@ test("Indonesia's bounds span the archipelago, not a point at Jakarta", () => {
   assert.ok(box.minLng < 100 && box.maxLng > 135, "Sumatra to Papua");
   assert.ok(box.minLat < -8 && box.maxLat > 4);
 });
+
+test("a country across the 180th meridian is framed by its main land, not the world", () => {
+  for (const code of ["FJ", "RU", "US"]) {
+    const box = shapesBounds(shapesFor(shapes, new Map([[code, {}]])));
+    assert.ok(box, code);
+    assert.ok(
+      box.maxLng - box.minLng < 180,
+      `${code} spans ${box.maxLng - box.minLng} degrees`,
+    );
+  }
+});
