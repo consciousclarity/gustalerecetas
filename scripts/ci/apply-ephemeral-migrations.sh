@@ -268,4 +268,5 @@ apply_sql_marker "Create the dish data spectrum tables" "db/migrations/0076_dish
 apply_sql_marker "Apply dish divergence taxonomy and redirects" "db/migrations/0077_dish_divergence_taxonomy.sql" "m0077.log" "the dish divergence taxonomy" "DISH_DIVERGENCE_0077_PROOFS" 1
 apply_sql_marker "Apply dish divergence Vanguard rollout (0078)" "db/migrations/0078_dish_divergence_vanguard_rollout.sql" "m0078.log" "the dish divergence Vanguard rollout" "DISH_DIVERGENCE_0078_PROOFS" 1
 apply_sql_marker "Apply Vanguard 100 spectrum backfill (0079)" "db/migrations/0079_vanguard_spectrum_backfill.sql" "m0079.log" "the Vanguard 100 spectrum backfill" "DISH_SPECTRUM_0079_PROOFS" 1
+apply_sql_marker "Apply editorial scope and locale (0080)" "db/migrations/0080_editorial_scope_and_locale.sql" "m0080.log" "the editorial scope and locale fixes" "EDITORIAL_SCOPE_0080_PROOFS" 1
 apply_sql "Apply the WP-C4 thread fixtures" "packages/db/seed-wp-c4-thread-fixtures.sql"

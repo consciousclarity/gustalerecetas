@@ -112,6 +112,9 @@ export const dishCultureItemTranslations = pgTable(
     locale: text("locale").notNull(),
     label: text("label").notNull(),
     scopeNote: text("scope_note"),
+    /** The place and period in this locale (migration 0080). */
+    placeLabel: text("place_label"),
+    periodLabel: text("period_label"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -212,6 +215,9 @@ export const dishVenueTranslations = pgTable(
     locale: text("locale").notNull(),
     name: text("name").notNull(),
     nameGloss: text("name_gloss"),
+    /** The place and years in this locale (migration 0080). */
+    placeLabel: text("place_label"),
+    yearsLabel: text("years_label"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
