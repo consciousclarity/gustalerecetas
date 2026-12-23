@@ -248,5 +248,8 @@ test("a drawing with no parts is not a plate, the same rule the page uses", () =
   // The page mounts the drawing only with media AND parts (depthAnatomy).
   // DishMadeOf must use the same rule, or a dish whose parts are all in
   // review loses its Tier-2 layers and shows almost no ingredients.
-  assert.match(madeOf, /const hasPlate =[^;]*anatomy\?\.media[^;]*parts\?\.length/s);
+  assert.match(
+    madeOf,
+    /const hasPlate =[^;]*anatomy\?\.media[^;]*parts\?\.length/s,
+  );
 });
