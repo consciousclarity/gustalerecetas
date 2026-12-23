@@ -69,6 +69,8 @@ export interface DishesLiveFilterData {
   places: Array<{ value: string; label: string }>;
   /** The page's size. */
   pageSize: number;
+  /** This page's slugs: what shows while no filter is on. */
+  pageSlugs?: string[];
 }
 
 /** The state the island holds. */
