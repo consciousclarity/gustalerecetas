@@ -29,10 +29,25 @@ filters and maps; `lib/editorial/chapters.ts` is the view between them and the r
 
 **One owner per fact.** An official inscription belongs to the callout; a dated event to the timeline; what is in one
 region's bowl to that region's row; everything else to the table. A record that repeats a fact its owner already tells is
-not drawn again. Its source still counts.
+not drawn again. Its source still counts. "Repeats" means that ONE text on the page carries at least 80% of its words:
+two methods that share most of their words are still two methods. A detail the variants row has no room for goes behind
+its disclosure. Nothing recorded and readable is dropped.
 
-**Practice notes** go by facet: `cooking_technique` → the technique summary, `component_dish` → "On the side",
-`regional_style` → the variants table.
+**Practice notes** go by facet: `cooking_technique` → the technique summary, `component_dish` and `component_link` →
+"Parts and related forms", `regional_style` → the variants table, `sensory` → the portrait, then a list under the taste
+tags, `question` → "Questions and answers" in chapter 4.
+
+**Questions and answers** (`#questions`, H3, only with ≥ 1): a recorded question in 600, its sourced answer under it, the
+source number, always open. A question without a recorded answer is not shown: "Does the lime juice kill the parasites?"
+with no answer is worse than silence. An answer may repeat a fact told above; the question is another way in.
+An answer that says food keeps without a refrigerator carries the storage line under it (`lib/editorial/foodSafety.ts`):
+"This is what the source reports, not storage advice. Food-safety agencies say to refrigerate perishable food within two
+hours." with a link to the FDA. The audit fails on a claim without it.
+
+**The notice under the description** (an entry with no verified statement): "This entry started from Wikipedia and has
+not been checked against a source yet…" only while the page cites no independent source. Once it does: "Details with a
+number on this page rest on the source with that number. The rest has not been checked yet, so treat it as a starting
+point."
 
 Chapters never move and never disappear: one without records says so in one line. H3 names a part, from one dictionary
 (`DISH_CHAPTER_STRINGS`). Every anchor the page has ever used still resolves.
@@ -121,8 +136,7 @@ the origin is Documented, `cooperativeGestures`, "Skip the map" link, OSM credit
 **Historic venues** (H3, only when ≥ 1): name in its script, place · years, role in words (Credited with the dish ·
 Earliest record found · Long association), status ("Status not checked" unless checked within 12 months), source.
 Two or more `credited_with` → grouped under "Competing claims" with a Disputed label; no winner.
-**Find it near you** (last block, on the ink ground, `--bg` text): city field, Search, "Use my location", the
-"Before you order" questions from the practice notes. Copy: "A live search of OpenStreetMap kitchens … Not a
+**Find it near you** (last block, on the ink ground, `--bg` text): city field, Search, "Use my location". Copy: "A live search of OpenStreetMap kitchens … Not a
 recommendation." Never ratings, prices, booking links or Google data.
 
 ### 4.6 History (`DishHistory`, `JourneyMap`)
@@ -172,7 +186,7 @@ Edit line: "Curated by Alejandro · last updated ‹YYYY-MM-DD›"; the count on
 "What this does not establish". A link to `#source-‹n›` opens it. Wikipedia is never a source for a claim.
 
 ### 4.12 The audit
-`node --experimental-strip-types scripts/audit_dish_quality.ts` reads every page and record and counts seven kinds of
+`node --experimental-strip-types scripts/audit_dish_quality.ts` reads every page and record and counts ten kinds of
 defect. It shares its rules with the page. Run it after a content batch.
 
 ## 5. Density: the same template, any amount of data

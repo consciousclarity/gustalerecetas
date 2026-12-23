@@ -55,8 +55,6 @@ export interface DishNearbyProps {
   dishName: string;
   /** The dish's names, as the page builds them (variants are skipped). */
   names: { label: string; kind: string }[];
-  /** Authored kitchen questions; the block shows none when there are none. */
-  tableQuestions?: string[];
 }
 
 type Status =
@@ -68,12 +66,7 @@ type Status =
 
 const MAP_LOAD_TIMEOUT_MS = 12_000;
 
-export function DishNearby({
-  slug,
-  dishName,
-  names,
-  tableQuestions = [],
-}: DishNearbyProps) {
+export function DishNearby({ slug, dishName, names }: DishNearbyProps) {
   const pills = useMemo<NearbyTerm[]>(() => pillTerms(names), [names]);
   const primary = pills[0]?.label ?? dishName;
 
@@ -207,7 +200,6 @@ export function DishNearby({
     selectedTerms.length === 1 ? (selectedTerms[0] ?? primary) : primary;
   const near = nearText(origin, data?.center.label ?? null);
   const mapsHref = mapsSearchUrl(searchTerm, near);
-  const questions = tableQuestions.filter((q) => q && q.trim().length > 0);
   const busy = status.kind === "loading" || status.kind === "locating";
   const showResults =
     origin !== null && (status.kind === "ready" || status.kind === "loading");
@@ -418,21 +410,6 @@ export function DishNearby({
           {data.attribution}. Matches are by name and tag only; check with the
           place before you go.
         </p>
-      ) : null}
-
-      {questions.length > 0 ? (
-        <div className="nearby__questions">
-          <h4 className="nearby__questions-heading">Before you order</h4>
-          <p className="nearby__questions-lede">
-            Questions that separate {dishName} from versions that only share its
-            name.
-          </p>
-          <ul className="nearby__question-list">
-            {questions.map((q) => (
-              <li key={q}>{q}</li>
-            ))}
-          </ul>
-        </div>
       ) : null}
     </section>
   );

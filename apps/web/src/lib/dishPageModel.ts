@@ -62,10 +62,7 @@ import { buildFindItNames } from "./fieldGuide";
 import { getIngredientPageIndex } from "./ingredientPages";
 import { plainLocator, stripCaptureKey } from "./journeyBibliography";
 import { visibleBeats } from "./journeyVisibility";
-import {
-  buildPracticeSection,
-  practiceQuestionsForFindIt,
-} from "./practiceNotes";
+import { buildPracticeSection } from "./practiceNotes";
 import { getHubDishSummaries, getHubRecipes } from "./recipeHubData";
 import type { RecipeSummary } from "./recipes";
 
@@ -497,41 +494,20 @@ async function build(
     findItOwnNativeName,
   );
 
-  /* THE TABLE QUESTIONS.
-   *
-   * These are AUTHORED per dish -- a question that nobody checked is
-   * a claim about how the dish is made, and the site does not make
-   * unchecked claims. The depth record carries them when they
-   * exist; when it does not, the block renders no question block at
-   * all, which is the honest state for the ~1,430 dishes that have
-   * no authored questions yet.
-   */
-  const findItQuestions: string[] = [];
-
   /* PHASE D -- THE PRACTICE NOTES.
    *
    * The depth record carries the dish's preparations, its sensory
    * portrait, its "at the table" instructions, its kitchen questions,
    * its present-day contexts and its optional interactive study.
    *
-   * The QUESTIONS go to DishNearby's "Before you order" -- they are
-   * questions about how the dish is made, worth asking of a kitchen the
-   * reader has just found. The rest get their own module further down
-   * the page.
+   * `buildDishChapters` places all of them, questions with their answers
+   * included. This section only carries the interactive study.
    *
    * The section is built by `buildPracticeSection`, which decides what
    * has earned its place. It is the SAME function the component uses, so
    * the page and the island cannot disagree about whether a comparison
    * exists. */
   const practiceSection = buildPracticeSection(depth?.practice?.notes);
-  const practiceQuestions = practiceQuestionsForFindIt(practiceSection);
-
-  /* The questions DishNearby shows are the practice notes' questions,
-   * with the authored ones first. A dish may have both. */
-  const findItQuestionList: string[] = [
-    ...findItQuestions,
-    ...practiceQuestions.filter((q) => !findItQuestions.includes(q)),
-  ];
 
   /*
    THE HISTORY SECTION'S DATA (DISH-PAGE.md §4.6).
@@ -1059,10 +1035,7 @@ async function build(
     depthAnatomy,
     findItOwnNativeName,
     findItNames,
-    findItQuestions,
     practiceSection,
-    practiceQuestions,
-    findItQuestionList,
     chapters,
     madeWith: madeWith.pills,
     historyBeats,
