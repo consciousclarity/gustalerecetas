@@ -461,3 +461,7 @@ phase = "chain"
 [[migration]]
 file = "db/migrations/0081_ramen_ingredients.sql"
 phase = "chain"
+
+[[migration]]
+file = "db/migrations/0082_ramen_page_fixes.sql"
+phase = "chain"

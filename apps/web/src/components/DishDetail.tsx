@@ -65,6 +65,10 @@ export interface DishDetailProps {
     recipes?: number;
     chapters?: number;
     forms?: number;
+    /** The regional forms among `forms`. */
+    regionalForms?: number;
+    /** The related forms among `forms` (related_use, modern_adaptation). */
+    relatedForms?: number;
   };
   // ── WP-C2: the mockup's page ──────────────────────────────────────────
 
@@ -376,6 +380,8 @@ export function DishDetail({
   const recipeCount = actionCounts?.recipes ?? 0;
   const chapterCount = actionCounts?.chapters ?? 0;
   const formCount = actionCounts?.forms ?? 0;
+  const regionalFormCount = actionCounts?.regionalForms ?? formCount;
+  const relatedFormCount = actionCounts?.relatedForms ?? 0;
 
   const eatItParts: string[] = [];
   if (placeCount > 0) {
@@ -396,7 +402,13 @@ export function DishDetail({
     chapterCount > 0
       ? `Follow its history · ${chapterCount} ${chapterCount === 1 ? "chapter" : "chapters"} →`
       : null;
-  const formsLabel = formCount >= 4 ? `See ${formCount} forms →` : null;
+  // "See 28 forms" hid the shape when 26 are regional and 2 are related.
+  const formsLabel =
+    formCount >= 4
+      ? relatedFormCount > 0 && regionalFormCount > 0
+        ? `See ${regionalFormCount} regional forms and ${relatedFormCount} related →`
+        : `See ${formCount} forms →`
+      : null;
   const hasJumpActions = Boolean(
     eatItLabel || cookItLabel || historyLabel || formsLabel,
   );

@@ -1,5 +1,12 @@
 # Phase D Autonomous Batch Runbook
 
+> **PAUSED, 2026-12-24.** The three-dish batch loop this runbook defines is
+> stopped. The dish method (`HERMES_DISH_METHOD.md`, 2026-12-24) replaces it:
+> one dish at a time, each with its own brief, and no quotas. The tools this
+> runbook names (`scripts/phase-d/next-batch.py`, `stamp-and-verify.py`, the
+> capture helpers) stay in use; the loop does not. Do not start a new batch
+> from this file.
+
 This runbook defines the zero-intervention loop for authoring, verifying,
 merging, and applying Phase D practice-note batches (`docs/bundles/*.depth.yaml`)
 across the remaining published catalogue once Hermes (`geekobot` and `hostibot`)

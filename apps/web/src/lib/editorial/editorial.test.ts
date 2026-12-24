@@ -870,3 +870,83 @@ describe("a component's native name", () => {
     );
   });
 });
+
+// ── A dispute has two sides ──────────────────────────────────────────────
+
+describe("a dispute", () => {
+  // The Tokyo account repeats a year and a shop the timeline already
+  // carries, so the repeat filter dropped it and the page showed one side
+  // of a dispute as though it were settled.
+  const rairaiken = {
+    title: "A shop opens in Asakusa",
+    label:
+      "In 1910 a Yokohama customs agent named Ozaki left government service to open Rairaiken in Tokyo's Shitamachi district.",
+    dateLabel: "1910",
+    yearApprox: 1910,
+  };
+
+  const yokohama = culture({
+    kind: "meaning",
+    placeLabel: "Yokohama",
+    label: "The museum's Yokohama page calls the city the birthplace of ramen.",
+    confidence: "disputed",
+    evidence: "likely",
+  });
+
+  const tokyo = culture({
+    kind: "meaning",
+    placeLabel: "Tokyo",
+    label:
+      "遠山佳治 writes that ramen was born in 1910 at Rairaiken in Asakusa, Tokyo, as Shina soba.",
+    confidence: "disputed",
+    evidence: "documented",
+  });
+
+  const texts = (c: ReturnType<typeof build>) =>
+    c.chronicle.statements.map((s) => s.text ?? "");
+
+  it("shows both accounts, and neither is dropped as a repeat", () => {
+    const c = build({
+      beats: [beat(rairaiken)],
+      cultureItems: [yokohama, tokyo],
+    });
+    assert.ok(
+      texts(c).some((t) => t.includes("Yokohama")),
+      "the Yokohama account shows",
+    );
+    assert.ok(
+      texts(c).some((t) => t.includes("遠山佳治")),
+      "the Tokyo account shows beside it",
+    );
+  });
+
+  it("gives both accounts the Disputed badge", () => {
+    const c = build({
+      beats: [beat(rairaiken)],
+      cultureItems: [yokohama, tokyo],
+    });
+    const badges = c.chronicle.statements.map((s) => s.badge);
+    assert.equal(badges.length, 2);
+    for (const badge of badges) assert.equal(badge, "Disputed");
+  });
+
+  it("still drops an account that is NOT disputed and only repeats", () => {
+    const c = build({
+      beats: [beat(rairaiken)],
+      cultureItems: [
+        culture({
+          kind: "meaning",
+          placeLabel: "Tokyo",
+          label: "In 1910 a shop called Rairaiken opened in Asakusa, Tokyo.",
+          confidence: "documented",
+          evidence: "documented",
+        }),
+      ],
+    });
+    assert.equal(
+      c.chronicle.statements.length,
+      0,
+      "the repeat filter still does its job",
+    );
+  });
+});

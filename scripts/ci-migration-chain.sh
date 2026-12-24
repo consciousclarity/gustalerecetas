@@ -639,6 +639,7 @@ MIGRATION_0079=db/migrations/0079_vanguard_spectrum_backfill.sql
 MIGRATION_GUS260=db/migrations/gus-260-falafel-shakshuka-places.sql
 MIGRATION_0080=db/migrations/0080_editorial_scope_and_locale.sql
 MIGRATION_0081=db/migrations/0081_ramen_ingredients.sql
+MIGRATION_0082=db/migrations/0082_ramen_page_fixes.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -1967,6 +1968,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0081" >/tmp/m0081.log 2>&1 \
 [ $fail -eq 0 ] || exit 1
 bash scripts/check-ci-markers.sh "the ramen ingredients" "0081_RAMEN_INGREDIENTS_PROOFS" /tmp/m0081.log \
   || { echo "FAILED: the 0081 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# 0082 -- the live ramen page's five database fixes.
+echo "--- 0082 the ramen page fixes"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0082" >/tmp/m0082.log 2>&1 \
+  || { echo "FAILED: 0082_ramen_page_fixes"; grep -E 'ERROR|NOTICE' /tmp/m0082.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the ramen page fixes" "0082_RAMEN_PAGE_FIXES_PROOFS" /tmp/m0082.log \
+  || { echo "FAILED: the 0082 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # The constraint tests a THIRD time — against the FINAL schema.
