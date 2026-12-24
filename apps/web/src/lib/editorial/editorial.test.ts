@@ -871,7 +871,6 @@ describe("a component's native name", () => {
   });
 });
 
-
 // ── A dispute has two sides ──────────────────────────────────────────────
 
 describe("a dispute", () => {
@@ -907,7 +906,10 @@ describe("a dispute", () => {
     c.chronicle.statements.map((s) => s.text ?? "");
 
   it("shows both accounts, and neither is dropped as a repeat", () => {
-    const c = build({ beats: [beat(rairaiken)], cultureItems: [yokohama, tokyo] });
+    const c = build({
+      beats: [beat(rairaiken)],
+      cultureItems: [yokohama, tokyo],
+    });
     assert.ok(
       texts(c).some((t) => t.includes("Yokohama")),
       "the Yokohama account shows",
@@ -919,7 +921,10 @@ describe("a dispute", () => {
   });
 
   it("gives both accounts the Disputed badge", () => {
-    const c = build({ beats: [beat(rairaiken)], cultureItems: [yokohama, tokyo] });
+    const c = build({
+      beats: [beat(rairaiken)],
+      cultureItems: [yokohama, tokyo],
+    });
     const badges = c.chronicle.statements.map((s) => s.badge);
     assert.equal(badges.length, 2);
     for (const badge of badges) assert.equal(badge, "Disputed");
@@ -932,8 +937,7 @@ describe("a dispute", () => {
         culture({
           kind: "meaning",
           placeLabel: "Tokyo",
-          label:
-            "In 1910 a shop called Rairaiken opened in Asakusa, Tokyo.",
+          label: "In 1910 a shop called Rairaiken opened in Asakusa, Tokyo.",
           confidence: "documented",
           evidence: "documented",
         }),
