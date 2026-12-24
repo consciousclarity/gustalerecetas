@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   applyLiveFilter,
   applyLiveSort,
@@ -60,6 +60,10 @@ interface Props {
 export default function DishesLiveFilter({ data, initial }: Props) {
   const [state, setState] = useState<DishesLiveState>(initial);
   const [searchText, setSearchText] = useState(initial.q);
+  // The address is read once, on mount (THE CONTROLS). Until then the
+  // URL effect must not write: it runs first and would wipe `?q=`
+  // before the read.
+  const addressRead = useRef(false);
 
   const filtered = useMemo(
     () => applyLiveFilter(data.dishes, state),
@@ -79,6 +83,7 @@ export default function DishesLiveFilter({ data, initial }: Props) {
    * they came from rather than through every keystroke of a search.
    */
   useEffect(() => {
+    if (!addressRead.current) return;
     const sp = new URLSearchParams();
     if (state.q.trim()) sp.set("q", state.q.trim());
     if (state.family) sp.set("family", state.family);
@@ -110,7 +115,30 @@ export default function DishesLiveFilter({ data, initial }: Props) {
     const items = Array.from(
       grid.querySelectorAll<HTMLElement>("[data-dish-slug]"),
     );
-    const wanted = new Set(sorted.map((d) => d.slug));
+    const filtered = Boolean(
+      state.q.trim() ||
+        state.family ||
+        state.course ||
+        state.place ||
+        state.flavor ||
+        state.heat ||
+        state.temp ||
+        state.timing,
+    );
+    // No filter: this page's cards, as the server laid them out.
+    // A filter: every matching dish in the atlas, whichever page it
+    // is on. The pagination only describes the unfiltered list.
+    const wanted = new Set(
+      filtered || !data.pageSlugs ? sorted.map((d) => d.slug) : data.pageSlugs,
+    );
+    // The page links AND the "Page 2 of 5" line: both describe the
+    // unfiltered list, so both hide while a filter shows the atlas.
+    for (const el of document.querySelectorAll<HTMLElement>(
+      "[data-dishes-pagination]",
+    )) {
+      el.hidden = filtered;
+    }
+
     for (const item of items) {
       const slug = item.getAttribute("data-dish-slug");
       item.hidden = !(slug != null && wanted.has(slug));
@@ -133,16 +161,6 @@ export default function DishesLiveFilter({ data, initial }: Props) {
        So the count always says WHAT it is a count OF. It never
        overstates what the reader can see.
     */
-    const filtered = Boolean(
-      state.q.trim() ||
-        state.family ||
-        state.course ||
-        state.place ||
-        state.flavor ||
-        state.heat ||
-        state.temp ||
-        state.timing,
-    );
     const spectrumActiveCount = [
       state.flavor,
       state.heat,
@@ -163,7 +181,7 @@ export default function DishesLiveFilter({ data, initial }: Props) {
         count === 0
           ? "No dishes match"
           : filtered
-            ? `${count} ${count === 1 ? "dish" : "dishes"} on this page`
+            ? `${count} ${count === 1 ? "dish" : "dishes"}`
             : (
                 counter.getAttribute("data-dishes-total") ??
                 counter.textContent ??
@@ -176,14 +194,14 @@ export default function DishesLiveFilter({ data, initial }: Props) {
         count === 0
           ? "No dishes match that."
           : filtered
-            ? `${count} ${count === 1 ? "dish" : "dishes"} on this page, each with a place, a path and a paper trail.`
+            ? `${count} ${count === 1 ? "dish matches" : "dishes match"}.`
             : (
                 lede.getAttribute("data-dishes-total-lede") ??
                 lede.textContent ??
                 ""
               ).trim();
     }
-  }, [sorted, count]);
+  }, [sorted, count, data.pageSlugs]);
 
   /**
    * THE CONTROLS.
@@ -201,6 +219,59 @@ export default function DishesLiveFilter({ data, initial }: Props) {
     if (!form) return;
 
     const search = form.querySelector<HTMLInputElement>('input[name="q"]');
+
+    /*
+       THE ADDRESS IS THE STATE.
+
+       The page is a static file, so the server never sees `?q=`: the
+       island reads the address once, puts the values back into the
+       fields, and filters. A shared link to `/dishes?q=rendang` and a
+       search submitted with Enter both land on the results.
+    */
+    const params = new URLSearchParams(location.search);
+    const fromUrl: Partial<DishesLiveState> = {};
+    for (const key of [
+      "family",
+      "course",
+      "place",
+      "flavor",
+      "heat",
+      "temp",
+      "timing",
+    ] as const) {
+      const value = params.get(key);
+      if (value) {
+        fromUrl[key] = value;
+        const field = form.querySelector<HTMLSelectElement>(`[name="${key}"]`);
+        if (field) field.value = value;
+      }
+    }
+    const q = params.get("q");
+    if (q) {
+      fromUrl.q = q;
+      if (search) search.value = q;
+      setSearchText(q);
+    }
+    addressRead.current = true;
+    // A new state object even when the address was empty, so the URL
+    // effect runs once more now that it may write.
+    setState((p) => ({ ...p, ...fromUrl }));
+
+    /*
+       ENTER DOES NOT RELOAD THE PAGE. With the island running, the
+       results are already on screen, and a submit would reload the
+       same static file and lose them. Only a sort the browser cannot
+       do itself still navigates.
+    */
+    const sortField = form.querySelector<HTMLSelectElement>('[name="sort"]');
+    const onSubmit = (e: Event) => {
+      if (!sortField || sortField.value === "name_asc") {
+        e.preventDefault();
+        if (search) setState((p) => ({ ...p, q: search.value }));
+      }
+    };
+    form.addEventListener("submit", onSubmit);
+
     const onSearch = () => {
       if (search) setSearchText(search.value);
     };
@@ -221,6 +292,7 @@ export default function DishesLiveFilter({ data, initial }: Props) {
     return () => {
       search?.removeEventListener("input", onSearch);
       form.removeEventListener("change", onSelect);
+      form.removeEventListener("submit", onSubmit);
     };
   }, []);
 

@@ -787,9 +787,9 @@ a.dp-made__ingredient:hover {
 }
 
 /*
-   THE DASHED MARK ON THE RELATED DISHES' GROUP.
+   THE DASHED MARK ON THE PLACES IT TRAVELLED TO.
 
-   §4.5: '"Places of related dishes" (dashed mark)'.
+   §4.5: '"Where it travelled" (dashed mark)'.
 
    The dash is a DRAWN rule on the inline-start side, in `--sub` --
    not a colour change, because a reader who cannot see the teal must
@@ -3418,6 +3418,22 @@ a.dp-made__ingredient:hover {
 
   .field-guide-study__option-button {
     min-height: 2.75rem;
+  }
+
+  /*
+     LINKS THE FOUR CHAPTERS ADDED (#597), measured at 390 px on laksa
+     and tom yum: the source titles in the ledger (19 px), "more" in
+     Continue exploring (19 px) and the map credits (14 px). They sit in
+     stacked rows, so they take the AA size (24 px), not 44: bigger
+     boxes would overlap the row below. Inline, so no text moves.
+     Citation markers inside a sentence keep their size (SC 2.5.8
+     exempts a target inside a line of text).
+  */
+  .dp-ledger__title a,
+  .dp-explore__more-link,
+  .dp-jmap__credit a,
+  .dp-map__credit a {
+    padding-block: calc((1.5rem - 1.2em) / 2);
   }
 }
 

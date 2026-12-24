@@ -161,19 +161,20 @@ describe("threadRelation — the Influenced / Resembles rule", () => {
    The points are the contract. The class names are not.
 */
 describe("the thread page's visible copy", () => {
-  const page = readSource("..", "pages", "history", "[slug].astro");
+  const page = readSource("..", "pages", "routes", "[slug].astro");
 
-  it("says Thread, not Lineage, in the reader-facing strings", () => {
+  it("says Route, not Thread or Lineage, in the reader-facing strings", () => {
     // The kicker, the browser title and the closing link.
-    assert.match(page, /Thread · \{counts\.steps\}/);
+    assert.match(page, /Route · \{counts\.steps\}/);
     assert.match(page, /THREAD_PAGE_TITLE/);
     assert.match(page, /— Gustale/);
     assert.match(page, /class="thread-closing__link"/);
-    assert.match(page, /← All threads/);
+    assert.match(page, /← All routes/);
 
     // The OLD public word must be gone from the reader-visible copy.
     assert.doesNotMatch(page, /— Lineage — Gustale/);
     assert.doesNotMatch(page, /All lineages/);
+    assert.doesNotMatch(page, /All threads/);
   });
 
   it("shows the relation word on every step, not just the role", () => {

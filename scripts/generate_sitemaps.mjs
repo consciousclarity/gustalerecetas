@@ -437,10 +437,10 @@ async function main() {
   // in step with the database. The next build after a dish is mapped
   // picks it up.
   const families = await collectContentBearingSlugs(dist, "family");
-  // WP-C4: the thread pages moved from /lineages/<slug> to
-  // /history/<slug>. The directory in the build output is the page
-  // directory, so it is "history" now.
-  const lineages = await collectContentBearingSlugs(dist, "history");
+  // The route pages: /lineages/<slug>, then /history/<slug>, now
+  // /routes/<slug> (2026-12-24). The directory in the build output is
+  // the page directory, so it is "routes" now.
+  const lineages = await collectContentBearingSlugs(dist, "routes");
   // WP-C4: the SOURCE pages (Journey 4's last leg). A source page is
   // identified by its UUID, not by a slug, so it cannot go through
   // `collectContentBearingSlugs` — that helper derives a slug from the
@@ -563,7 +563,7 @@ async function main() {
     // thing this generator exists to prevent.
     for (const [section, group] of [
       ["family", families],
-      ["history", lineages],
+      ["routes", lineages],
     ]) {
       for (const slug of group.withDishes) {
         const links = [];

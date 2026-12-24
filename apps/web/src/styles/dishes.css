@@ -492,6 +492,18 @@
   }
 }
 
+/*
+   A HIDDEN CARD STAYS HIDDEN. `display: contents` above outranks the
+   `hidden` attribute's own `display: none`, so on a desktop the live
+   filter's hidden cards were all still drawn: a search said "No dishes
+   match that." over a full grid. The attribute wins again here.
+*/
+.dishes-grid__item[hidden],
+.dishes-pagination[hidden],
+.dishes-pagination__status[hidden] {
+  display: none;
+}
+
 /* ── The pagination ────────────────────────────────────────────────── */
 
 /*

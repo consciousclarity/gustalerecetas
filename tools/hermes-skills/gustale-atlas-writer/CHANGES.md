@@ -396,3 +396,16 @@ title"). The pinned query uses `title_en`.
 - G3/G4: a HIGH dish with no `in_wikipedia_refs` and no specifics → 2 ERRORs; all independent sources in Wikipedia
   → ERROR; 2 specifics → ERROR; a specific backed only by S6 → ERROR; 3 specifics and one source outside
   Wikipedia → PASS.
+
+---
+
+## Round 5 — the source register (2026-12-24)
+
+Owner's request, 2026-12-24: more sources of truth for dishes and drinks.
+
+- `config/research.yaml`: new top-level key `source_register`, 65 sources in five groups, plus the sources that refuse
+  automated requests. Additive: no existing key changed.
+- `references/RESEARCH-SOURCES.md` §3: points to the register and says how to use it. §10: a **Drink** entry.
+- Voice, evidence labels, budgets and publish gates are unchanged.
+- KB newspapers answer without a key at `jsru.kb.nl`. A quoted phrase combined with a date range returned 0 records where
+  the same words joined with AND returned hits, so use AND and confirm the phrase in the OCR.

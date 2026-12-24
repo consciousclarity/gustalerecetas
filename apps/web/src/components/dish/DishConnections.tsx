@@ -491,7 +491,7 @@ export default function DishConnections({
               it is a group.
           */}
           <h4 className="dp-threads__heading" id={`${headingId}-threads`}>
-            Threads
+            Routes
           </h4>
 
           <ul className="dp-threads__list">
@@ -500,7 +500,9 @@ export default function DishConnections({
                 <h5 className="dp-threads__name">
                   <a
                     className="dp-threads__name-link"
-                    href={`/threads/${thread.slug}`}
+                    // The slug is the related DISH's. There is no
+                    // `/threads/` page; the thread pages are `/history/`.
+                    href={`/dishes/${thread.slug}`}
                   >
                     {thread.name}
                   </a>

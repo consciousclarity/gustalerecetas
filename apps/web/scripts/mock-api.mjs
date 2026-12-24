@@ -2741,7 +2741,7 @@ const server = http.createServer((req, res) => {
           slug: l.slug,
           name: l.name,
           shortDescription: l.shortDescription ?? null,
-          href: `/history/${l.slug}`,
+          href: `/routes/${l.slug}`,
           score: Math.max(
             matchScore(l.name, q),
             matchScore(l.shortDescription, q),

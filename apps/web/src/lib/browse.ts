@@ -757,7 +757,7 @@ export function recoveryLinks(_domain: GustaleDomain): RecoveryLinks {
       { href: "/dishes", label: "Dishes" },
       { href: "/families", label: "Food families" },
       { href: "/ingredients", label: "Ingredients" },
-      { href: "/history", label: "History & connections" },
+      { href: "/routes", label: "Routes" },
       { href: "/recipes", label: "Recipes" },
     ],
     altBrowse: null,

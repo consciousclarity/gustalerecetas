@@ -374,8 +374,8 @@ async function run() {
     );
     const lin = (await json("/api/lineages")).lineages;
     // WP-C4: the thread pages moved from /lineages/<slug> to
-    // /history/<slug>, so the sitemap lists /history/.
-    const smLin = (sm.match(/<loc>[^<]*\/history\/[^<]+<\/loc>/g) || []).length;
+    // /routes/<slug> (2026-12-24), so the sitemap lists /routes/.
+    const smLin = (sm.match(/<loc>[^<]*\/routes\/[^<]+<\/loc>/g) || []).length;
     record(
       "WP-02",
       "sitemap-thread-count",
@@ -514,7 +514,7 @@ async function run() {
 
   // ---------- WP-09: threads ----------
   if (want("WP-09")) {
-    const lin = stripTags(await text("/history"));
+    const lin = stripTags(await text("/routes"));
     record(
       "WP-09",
       "thread-plural",
@@ -532,7 +532,7 @@ async function run() {
     const lg = [];
     for (const slug of ["gyoza", "jiaozi", "ramen-japanese"]) {
       const h = await text(`/dishes/${slug}`);
-      if (!/href="[^"]*\/history\/[a-z0-9-]+\/?"/.test(h)) lg.push(slug);
+      if (!/href="[^"]*\/routes\/[a-z0-9-]+\/?"/.test(h)) lg.push(slug);
     }
     record(
       "WP-09",
@@ -562,7 +562,7 @@ async function run() {
       srcIdx.status === 200 ? "PASS" : "FAIL",
       `/sources returns ${srcIdx.status}`,
     );
-    const threadHtml = await text("/history/curry-spiced-stew");
+    const threadHtml = await text("/routes/curry-spiced-stew");
     record(
       "WP-09",
       "claim-links-source-page",

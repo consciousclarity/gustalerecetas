@@ -99,7 +99,7 @@ const server = createServer(async (req, res) => {
     file = join(file, "index.html");
   }
   if (!existsSync(file) && !extname(file)) {
-    // Astro's trailing-slash URLs: /history/ -> /history/index.html
+    // Astro's trailing-slash URLs: /routes/ -> /routes/index.html
     const withIndex = join(file, "index.html");
     if (existsSync(withIndex)) {
       file = withIndex;

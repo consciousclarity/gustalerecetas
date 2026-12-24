@@ -378,8 +378,10 @@ check "/dishes/shakshuka" 404 "" "the surviving slug is not redirected"
 # THE PATH REDIRECTS STILL WORK.
 #
 # The dish block must not have disturbed the path block next to it.
-check "/lineages/chili-condiment" 301 "/history/chili-condiment" \
+check "/lineages/chili-condiment" 301 "/routes/chili-condiment" \
   "the path redirects still work"
+check "/history/chili-condiment" 301 "/routes/chili-condiment" \
+  "the old /history address reaches the route page"
 
 # THE LOCATION MUST BE RELATIVE.
 #

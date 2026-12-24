@@ -636,6 +636,7 @@ MIGRATION_0076=db/migrations/0076_dish_spectrum.sql
 MIGRATION_0077=db/migrations/0077_dish_divergence_taxonomy.sql
 MIGRATION_0078=db/migrations/0078_dish_divergence_vanguard_rollout.sql
 MIGRATION_0079=db/migrations/0079_vanguard_spectrum_backfill.sql
+MIGRATION_GUS260=db/migrations/gus-260-falafel-shakshuka-places.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -1936,6 +1937,15 @@ grep -qE 'DISH_SPECTRUM_0079_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/m0079.lo
   || { echo "FAILED: 0079 did not report a non-zero PASS count"; grep -E 'DISH_SPECTRUM_0079_PROOFS' /tmp/m0079.log | tail -3; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'DISH_SPECTRUM_0079_PROOFS' /tmp/m0079.log | tail -1 || true
+
+# gus-260 -- falafel and shakshuka places. Guarded on two live dish ids, so
+# on this fixture database it must report that it skipped.
+echo "--- gus-260 falafel and shakshuka places"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS260" >/tmp/mgus260.log 2>&1 \
+  || { echo "FAILED: gus-260"; grep -E 'ERROR|NOTICE' /tmp/mgus260.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS260_FALAFEL_SHAKSHUKA_PLACES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus260.log \
+  || { echo "FAILED: gus-260 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
 
 # The constraint tests a THIRD time — against the FINAL schema.
 #

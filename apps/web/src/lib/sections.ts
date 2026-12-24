@@ -73,7 +73,7 @@
 export const SECTION_LABELS = [
   "Atlas",
   "Dishes",
-  "Threads",
+  "Routes",
   "Ingredients",
   "Recipes",
 ] as const;
@@ -101,10 +101,12 @@ export const SECTION_PATHS: Record<SectionLabel, string> = {
   // arrives where the navigation sends them.
   Atlas: "/atlas",
   Dishes: "/dishes",
-  // "Threads" is the NAME; `/history` is the PATH. The threads ARE
-  // the history, and the page has always been served there -- the
-  // navigation is the only thing that changed.
-  Threads: "/history",
+  // ROUTES -- one name for the menu, the page title and the address
+  // (owner's decision, 2026-12-24). The section was "History", then
+  // "Threads" in the menu while the page said "History & connections"
+  // and the address said /history: three names for one place.
+  // `/history/*` and `/lineages/*` 301 here (lib/redirects.ts).
+  Routes: "/routes",
   Ingredients: "/ingredients",
   Recipes: "/recipes",
 };
@@ -113,7 +115,7 @@ export const SECTION_PATHS: Record<SectionLabel, string> = {
 export const SECTION_DESCRIPTIONS: Record<SectionLabel, string> = {
   Atlas: "The map, the places, and every dish.",
   Dishes: "Every dish in the archive.",
-  Threads: "Threads, influences and connections.",
+  Routes: "How dish ideas travel, adapt and reappear.",
   Ingredients: "What a dish is made of.",
   Recipes: "How to cook it.",
 };
@@ -189,13 +191,14 @@ export function isSectionActive(path: string, pathname: string): boolean {
       p.startsWith("/family/")
     );
   }
-  if (path === "/history") {
-    // The blueprint retires "lineage" as a public word and calls the
-    // concept a thread. WP-C4 moved the paths: the section index is
-    // `/history` and a thread page is `/history/<slug>`. The OLD
-    // `/lineages` prefix still counts as this section, because a
-    // reader who lands on it is 301'd into `/history`.
+  if (path === "/routes") {
+    // The section index is `/routes` and a route page is
+    // `/routes/<slug>` (2026-12-24). The OLD `/history` and
+    // `/lineages` prefixes still count as this section, because a
+    // reader who lands on them is 301'd into `/routes`.
     return (
+      p === "/routes" ||
+      p.startsWith("/routes/") ||
       p === "/history" ||
       p.startsWith("/history/") ||
       p === "/lineages" ||

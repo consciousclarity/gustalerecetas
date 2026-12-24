@@ -96,7 +96,7 @@ async function goto(path) {
 // ─── 1. The thread index ────────────────────────────────────────────────────
 console.log("\n[1] /history");
 {
-  const res = await goto("/history");
+  const res = await goto("/routes");
   check("returns 200", res?.status() === 200, `status ${res?.status()}`);
   const cards = await page.locator(".lin-card").count();
   check("renders thread cards", cards > 0, `${cards} cards`);
@@ -119,9 +119,9 @@ console.log("\n[1] /history");
 }
 
 // ─── 2. A thread page, and its claims ───────────────────────────────────────
-console.log("\n[2] /history/curry-spiced-stew");
+console.log("\n[2] /routes/curry-spiced-stew");
 {
-  const res = await goto("/history/curry-spiced-stew");
+  const res = await goto("/routes/curry-spiced-stew");
   check("returns 200", res?.status() === 200, `status ${res?.status()}`);
   const title = await page.title();
   check(
@@ -181,7 +181,7 @@ console.log("\n[2] /history/curry-spiced-stew");
 // ─── 3. THE JOURNEY 4 WALK: click the source, land on the source page ───────
 console.log("\n[3] Journey 4: thread -> claim -> source page");
 {
-  await goto("/history/curry-spiced-stew");
+  await goto("/routes/curry-spiced-stew");
   const sourceLink = page.locator('a[href^="/sources/"]').first();
   const hasLink = (await sourceLink.count()) > 0;
   check("a claim links to a source page", hasLink);

@@ -19,7 +19,7 @@
  * thread's own confidence, read through the site's evidence
  * vocabulary.
  */
-export const THREAD_KICKER_LABEL = "Thread";
+export const THREAD_KICKER_LABEL = "Route";
 
 /**
  * THE PAGE'S TITLE.
@@ -27,7 +27,7 @@ export const THREAD_KICKER_LABEL = "Thread";
  * "The thread" reads as the page's name in the same way "The atlas"
  * is the atlas's name.
  */
-export const THREAD_PAGE_TITLE = "The thread";
+export const THREAD_PAGE_TITLE = "The route";
 
 /**
  * THE NOTE UNDER THE HEADER.
@@ -39,7 +39,7 @@ export const THREAD_PAGE_TITLE = "The thread";
  * beside the definition.
  */
 export const THREAD_SHARED_IDEA_NOTE =
-  "A thread records a shared idea between dishes. It is not a family tree, and a resemblance never becomes an arrow.";
+  "A route records a shared idea between dishes. It is not a family tree, and a resemblance never becomes an arrow.";
 
 /**
  * THE LINK ABOVE THE BODY.
@@ -56,7 +56,7 @@ export const THREAD_SKIP_STORY_LABEL = "Skip the story, show the list";
  * true of the whole list and of nothing else, so it is not a heading
  * that changes with the reader's position.
  */
-export const THREAD_LIST_HEADING = "Every place in the thread";
+export const THREAD_LIST_HEADING = "Every place on the route";
 
 /**
  * THE SMALL MULTIPLES' SECTION.
@@ -64,7 +64,7 @@ export const THREAD_LIST_HEADING = "Every place in the thread";
  * "The thread at a glance" -- one mini map per dish, the same scale
  * and the same key, so the reader can compare the places.
  */
-export const THREAD_AT_A_GLANCE_HEADING = "The thread at a glance";
+export const THREAD_AT_A_GLANCE_HEADING = "The route at a glance";
 export const THREAD_AT_A_GLANCE_LEDE =
   "One map per dish, the same scale and the same key, so the places can be compared.";
 
@@ -75,8 +75,8 @@ export const THREAD_AT_A_GLANCE_LEDE =
  */
 export const THREAD_KEY_HEADING = "The key";
 export const THREAD_KEY_STEP = {
-  label: "A step in the thread",
-  meaning: "One place, numbered in the order the thread tells.",
+  label: "A step on the route",
+  meaning: "One place, numbered in the order the route tells.",
 };
 export const THREAD_KEY_RECORDED = {
   label: "A recorded movement",
@@ -98,7 +98,7 @@ export const THREAD_KEY_UNRECORDED = {
  * line stays a LINE.
  */
 export const THREAD_SABI_STORY =
-  "I'll walk you through the thread. Where no source links two places, I won't draw a line.";
+  "I'll walk you through the route. Where no source links two places, I won't draw a line.";
 
 /**
  * SABI, AT A STEP WITH NO RECORDED MOVEMENT.
@@ -184,7 +184,7 @@ export const THREAD_SABI_NO_PLACE =
  * A thread with no dishes mapped to it is a real state, and it gets
  * the site's one-line empty pattern -- not an apology.
  */
-export const THREAD_EMPTY = "No dishes are mapped to this thread yet.";
+export const THREAD_EMPTY = "No dishes are mapped to this route yet.";
 
 /**
  * THE LOCATION, WHEN A STEP HAS NO POINT.
