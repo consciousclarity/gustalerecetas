@@ -247,6 +247,33 @@ def main() -> int:
             f"{path} builds its note rows with the shared builder",
         )
 
+    # ── 6. a note may name the key its row was created under ────────
+    pinned = parse(
+        FORM_BUNDLE.replace(
+            '    target_dish_id: 66da6495-25f7-4f85-bc99-68f9b822a239\n',
+            '    target_dish_id: 66da6495-25f7-4f85-bc99-68f9b822a239\n'
+            '    canonical_key: practice-note:ramen-japanese:p-ramen-sapporo-miso-and-tonkotsu\n',
+        )
+    )
+    pinned_note = pinned.practice_notes[0]
+    check(
+        pinned_note.derived_id("ramen") == "5ce4e5af-4911-52e8-987e-f7badadca40a",
+        "a canonical key reproduces the id the row was created with",
+        pinned_note.derived_id("ramen"),
+    )
+    check(
+        parse(FORM_BUNDLE).practice_notes[0].derived_id("ramen")
+        != pinned_note.derived_id("ramen"),
+        "without a canonical key the same note derives a different id",
+    )
+    for bad in ("practice-note:ramen", "culture:12", "ramen-japanese:p-x"):
+        refused = refuses(FORM_BUNDLE.replace(
+            '    geo_entity_id: 4f6aeb4a-e8ef-443d-94d4-2f59dbff9f44\n',
+            f'    geo_entity_id: 4f6aeb4a-e8ef-443d-94d4-2f59dbff9f44\n'
+            f'    canonical_key: {bad}\n',
+        ))
+        check(refused is not None, f"a malformed canonical key is refused: {bad}", str(refused))
+
     print("")
     if _failures:
         print(f"FAILED: {len(_failures)} of {_checks} check(s)")

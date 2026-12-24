@@ -969,16 +969,22 @@ bundle:3b1778348d9833a3c519f8ae90c694467a3fa2d010d03e4cf3b80dc356652db0 dish_pra
 # zero how_achieved/what_is_perceived fields, and comparisons share
 # one named axis with what_changes on each entry.
 #
-# THE RAMEN BUNDLE'S DIGEST MOVED ON 2026-12-24. Its `dish.slug` was
-# corrected from `ramen-japanese` to `ramen`, because migration 0077
-# promoted that row in place and the importer resolves the dish BY
-# SLUG. The bytes changed, so the binding is re-issued against the new
-# digest; the deltas are unchanged, because the bundle still writes the
-# same four sources and the same eighteen notes. The apply it recorded
-# is history and stays in `gus_bundles_applied` under the old digest.
+# THE RAMEN BUNDLE WAS REPLACED ON 2026-12-24. `docs/bundles/ramen.depth.yaml`
+# now carries the main ramen page, and `docs/bundles/ramen-japanese.depth.yaml`
+# is gone. That file's "+18" no longer described a possible import: a note's
+# id is derived from `practice-note:<dish-slug>:<key>`, and the eighteen live
+# rows were derived under the retired slug `ramen-japanese`, so a bundle for
+# `ramen` derived different ids, planned eighteen deletes, and the importer
+# refuses deletes. The new bundle names the key each live row was created
+# under (`canonical_key`), so the ids are reproduced and the diff is inserts
+# and updates. The apply the old digest recorded is history and stays in
+# `gus_bundles_applied`; only the binding for bytes that no longer exist is
+# removed here.
 
-bundle:d0fd2422782e322fe536c491cfabba0b4fc39a671d844389c6a4718e91a2f3ad sources +4 +0 +0
-bundle:d0fd2422782e322fe536c491cfabba0b4fc39a671d844389c6a4718e91a2f3ad dish_practice_notes +18 +0 +0
+bundle:497742e5334348045a9427b96858ae1ac121e2870125b8535025406c68d0980c sources +25 +0 +0
+bundle:497742e5334348045a9427b96858ae1ac121e2870125b8535025406c68d0980c dish_practice_notes +23 +0 +7
+bundle:497742e5334348045a9427b96858ae1ac121e2870125b8535025406c68d0980c dish_journey_beats +7 +0 +0
+bundle:497742e5334348045a9427b96858ae1ac121e2870125b8535025406c68d0980c dish_culture_items +6 +0 +0
 
 bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 sources +4 +0 +0
 bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 dish_practice_notes +17 +0 +0
