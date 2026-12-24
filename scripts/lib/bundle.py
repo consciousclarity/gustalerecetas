@@ -531,6 +531,16 @@ class BundlePracticeNote:
     geo_entity_id: str | None = None
     #: The dish this form is also, as a `dishes.id`.
     target_dish_id: str | None = None
+    #: The row's CANONICAL key, when the note means a row that already
+    #: exists under an id this bundle could not otherwise derive.
+    #:
+    #: The default derivation includes the DISH SLUG, so a dish whose slug
+    #: was retired cannot reproduce its own rows: the ids change, the diff
+    #: plans deletes, and the importer refuses deletes. A note may therefore
+    #: name the key the row was created under -- `practice-note:<slug>:<key>`
+    #: -- and the id is derived from THAT, exactly as a culture item's or a
+    #: venue's id is derived from its canonical key.
+    canonical_key: str | None = None
 
     def derived_id(self, dish_slug: str) -> str:
         """The row's id, derived from the note's key.
@@ -543,7 +553,13 @@ class BundlePracticeNote:
         The slug is a PARAMETER rather than a field because the note
         does not know its dish: the bundle does, and the bundle is what
         resolves the note.
+
+        A note that carries a `canonical_key` derives its id from THAT
+        instead, so a bundle can reproduce a row whose id was derived
+        under a slug this dish no longer has.
         """
+        if self.canonical_key:
+            return uuid5(SOURCE_UUID_NAMESPACE, self.canonical_key)
         return uuid5(
             SOURCE_UUID_NAMESPACE, f"practice-note:{dish_slug}:{self.key}"
         )
@@ -743,6 +759,27 @@ def _optional_uuid(value: Any, where: str, *, field_name: str) -> str | None:
             f"written into a `uuid` column, so it must look like "
             f"4f6aeb4a-e8ef-443d-94d4-2f59dbff9f44."
         ) from exc
+    return text
+
+
+def _optional_canonical_key(value: Any, where: str) -> str | None:
+    """A practice note's canonical key, or None.
+
+    The shape is `practice-note:<dish-slug>:<note-key>` -- the string the
+    row's id was derived from when it was created. Anything else would
+    derive an id no row can have, so the shape is checked HERE rather
+    than silently producing a note that matches nothing.
+    """
+    if value is None:
+        return None
+    text = _text(value, where, field_name="canonical_key")
+    if not re.fullmatch(r"practice-note:[a-z0-9-]+:[a-z0-9-]+", text):
+        raise BundleError(
+            f"{where} 'canonical_key' is {text!r}. It must read "
+            f"'practice-note:<dish-slug>:<note-key>', the string the row's id "
+            f"was derived from, e.g. "
+            f"'practice-note:ramen-japanese:p-ramen-sapporo-miso-and-tonkotsu'."
+        )
     return text
 
 
@@ -1362,6 +1399,7 @@ def _parse_practice_notes(raw: Any) -> tuple[BundlePracticeNote, ...]:
                 "difference", "study_kind", "study_payload", "media_key",
                 "scope_caption", "alt_text", "source", "locator", "scope_note",
                 "divergence_axes", "geo_entity_id", "target_dish_id",
+                "canonical_key",
             },
             w,
         )
@@ -1544,6 +1582,9 @@ def _parse_practice_notes(raw: Any) -> tuple[BundlePracticeNote, ...]:
                 ),
                 target_dish_id=_optional_uuid(
                     item.get("target_dish_id"), w, field_name="target_dish_id"
+                ),
+                canonical_key=_optional_canonical_key(
+                    item.get("canonical_key"), w
                 ),
             )
         )
