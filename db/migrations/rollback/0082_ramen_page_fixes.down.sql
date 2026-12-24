@@ -12,7 +12,8 @@
 --   * "the world's first", the museum's claim about itself;
 --   * the 30-60 minute preparation window, which no source gives.
 --
--- The relation's reason is put back too, and it is unsourced as well.
+-- The relation's reason is put back too, and the one 0082 wrote over it
+-- is unsourced as well.
 --
 -- The cook window is NOT put back: it was removed on 2026-12-24, before
 -- this migration, and this rollback does not own it.
@@ -70,11 +71,11 @@ BEGIN
     GET DIAGNOSTICS v_changed = ROW_COUNT;
     RAISE NOTICE '0082 rollback: restored the preparation window on % row(s)', v_changed;
 
-    -- 5. the relation's reason, only while it is still empty
+    -- 5. the relation's reason, only while it is still the one 0082 wrote
     UPDATE public.dish_relations
        SET reason = 'Both Asian brothy noodle soups that crossed paths via Chinese diaspora'
      WHERE id = '9dbc1b02-5111-5ea2-a96a-ee0a91a971e7'
-       AND reason IS NULL;
+       AND reason = 'Both are noodles in broth. Phở uses rice noodles, ramen uses wheat noodles.';
     GET DIAGNOSTICS v_changed = ROW_COUNT;
     RAISE NOTICE '0082 rollback: restored the relation reason on % row(s)', v_changed;
 END $$;

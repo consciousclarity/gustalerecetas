@@ -32,7 +32,8 @@
 --
 --   5. The ramen → phở relation's reason, "Both Asian brothy noodle
 --      soups that crossed paths via Chinese diaspora", has no source.
---      The relation stays; the sentence goes.
+--      The relation stays and the reason is REPLACED by what the sources
+--      do say: both are noodles in broth, and the noodles differ.
 --
 -- NOTHING ELSE IS TOUCHED. Every write is guarded on the value it
 -- corrects, so a second run changes nothing, and the whole thing is one
@@ -42,10 +43,11 @@
 -- ----------
 --   P0: every id this migration writes to belongs to the ramen dish.
 --   P1: the ramen dish has no disambiguation_summary.
---   P2: no form's base says "dark".
+--   P2: the Onomichi form's base no longer says "dark". (Only that row:
+--       Nagaoka and Kyoto legitimately keep the word.)
 --   P3: no ramen note says "the world's first".
 --   P4: the ramen serving profile carries no time at all.
---   P5: the ramen → phở relation carries no reason.
+--   P5: the ramen → phở relation carries the replacement reason.
 --
 -- P1-P5 run only when the ramen dish is on this database. P0 always
 -- runs, so the marker is present on a database without the dish.
@@ -104,11 +106,11 @@ BEGIN
     GET DIAGNOSTICS v_changed = ROW_COUNT;
     v_expected := v_expected + v_changed;
 
-    -- 5. the unsourced reason
+    -- 5. the unsourced reason, replaced by what the sources do say
     UPDATE public.dish_relations
-       SET reason = NULL
+       SET reason = 'Both are noodles in broth. Phở uses rice noodles, ramen uses wheat noodles.'
      WHERE id = '9dbc1b02-5111-5ea2-a96a-ee0a91a971e7'
-       AND reason IS NOT NULL;
+       AND reason IS DISTINCT FROM 'Both are noodles in broth. Phở uses rice noodles, ramen uses wheat noodles.';
     GET DIAGNOSTICS v_changed = ROW_COUNT;
     v_expected := v_expected + v_changed;
 
@@ -140,15 +142,18 @@ BEGIN
              RAISE EXCEPTION '0082 P1: the 0077 sentence is still on the dish';
         END IF;
 
-        -- P2
+        -- P2: the ONOMICHI row only. Other forms legitimately say the
+        --     soup is dark -- Nagaoka's is "dark, rich soy soup" and
+        --     Kyoto's three soups include a dark soy pork -- so a check
+        --     over every form would abort on live.
         IF NOT EXISTS (
             SELECT 1 FROM public.dish_practice_notes
-             WHERE dish_id = v_dish
+             WHERE id = '931e0310-28c2-5bfe-8a47-b63288c26560'
                AND divergence_axes->>'base_thickener' ILIKE '%dark%'
         )
         THEN v_passed := v_passed + 1;
         ELSE v_failed := v_failed + 1;
-             RAISE EXCEPTION '0082 P2: a form still says the soup is dark';
+             RAISE EXCEPTION '0082 P2: Onomichi still says the soup is dark';
         END IF;
 
         -- P3
@@ -179,10 +184,11 @@ BEGIN
 
         -- P5
         IF (SELECT reason FROM public.dish_relations
-             WHERE id = '9dbc1b02-5111-5ea2-a96a-ee0a91a971e7') IS NULL
+             WHERE id = '9dbc1b02-5111-5ea2-a96a-ee0a91a971e7')
+           = 'Both are noodles in broth. Phở uses rice noodles, ramen uses wheat noodles.'
         THEN v_passed := v_passed + 1;
         ELSE v_failed := v_failed + 1;
-             RAISE EXCEPTION '0082 P5: the relation still carries its reason';
+             RAISE EXCEPTION '0082 P5: the relation does not carry the new reason';
         END IF;
     ELSE
         RAISE NOTICE '0082: the ramen dish is not on this database; nothing to fix';
