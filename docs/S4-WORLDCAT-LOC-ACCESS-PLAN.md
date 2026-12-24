@@ -1088,5 +1088,5 @@ research finished.
 | the ADR the sources must satisfy | `docs/ADR-007-A1-recipes-confidence-autopublish-contributors-language-urls.md` |
 | the staged backfill this feeds | `docs/RECIPES-INGREDIENT-BACKFILL-PLAN.md` |
 | the candidate pipeline (`scripts/find_source_candidates.py`) | `docs/SOURCE-TIER-LIST.md` §"The catalogue-to-tier map, as code" |
-| the task state | `docs/RECIPES-TASK-RESUME.md` |
+| the task state | `gustale-state: .hermes/REPORTS/moved-from-public-2026-12-24/RECIPES-TASK-RESUME.md` |
 | the standing rules | `docs/RULES.md` |

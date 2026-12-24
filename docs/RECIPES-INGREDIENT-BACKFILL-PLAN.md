@@ -872,7 +872,7 @@ Rule 10, the decisions are the owner's.
 | **P-4** | **The admin write path cannot set `source_class`.** `POST /api/admin/dishes/:slug/sources` inserts a source without the column, so every source it creates is unclassified — and an unclassified source cannot support a claim. | `apps/api/src/routes/admin-dishes.ts` (no `sourceClass` in the Zod schema or the insert) | an item-4 API change |
 | **P-5** | **`citations` has no `target_type` CHECK and no ingredient write path**, so an ingredient's sourced description has nowhere to live yet. | `pg_constraint` on `citations`; the only writer hard-codes `"dish"` | an item-4 API change |
 | **P-6** | **The ingredient pages are live and canonical but absent from the sitemap** (1,531 URLs, none an ingredient). Publishing ingredients creates indexable pages with no sitemap entry. | `gustale.recipes/sitemap-en.xml`, 2026-11-08 | the Gate-C decision |
-| **P-7** | **Stage A needs a drafted-recipe corpus that item 8 has not produced.** The Pool A leads are S6 discovery prose, not recipes. | `docs/RECIPES-TASK-RESUME.md` item 8 "not started" | hand-draft the pilot corpus, or use the leads as an approximation |
+| **P-7** | **Stage A needs a drafted-recipe corpus that item 8 has not produced.** The Pool A leads are S6 discovery prose, not recipes. | `gustale-state: .hermes/REPORTS/moved-from-public-2026-12-24/RECIPES-TASK-RESUME.md` item 8 "not started" | hand-draft the pilot corpus, or use the leads as an approximation |
 | **P-8** | **The `sources` table and the public API's `sources` array are different sets** — 1,486 rows in the table, 121 in the API. Any count taken through the API under-reports by more than 10×. | live API census: 121 dishes with a source row, 1,474 dishes total | a reporting convention: **state which view a count is from** |
 
 ---
@@ -898,7 +898,7 @@ Rule 10, the decisions are the owner's.
 | the ADR this plan implements | `docs/ADR-007-A1-recipes-confidence-autopublish-contributors-language-urls.md` |
 | where the S1–S5 sources come from | `docs/SOURCE-TIER-LIST.md` |
 | the recipe schema | `docs/ADR-007-recipe-schema.md` |
-| the task state | `docs/RECIPES-TASK-RESUME.md` |
+| the task state | `gustale-state: .hermes/REPORTS/moved-from-public-2026-12-24/RECIPES-TASK-RESUME.md` |
 | the standing rules | `docs/RULES.md` |
 | database safety | `docs/DATABASE-SAFETY.md` |
 | the operational runbook | `docs/OPERATIONS-RUNBOOK.md` |

@@ -19,6 +19,7 @@ COPY=gustale_pho_copy
 DUMP=/tmp/live-pho-copy.dump
 CONTAINER=gustale-test-postgres
 CAPTURES=docs/research-pilot-phase5/pho-captures
+[[ -d "$CAPTURES" ]] || { echo "missing $CAPTURES -- captures are private (Rule 13): run bash scripts/sync-captures.sh" >&2; exit 1; }
 
 # The python that has PyYAML.
 #

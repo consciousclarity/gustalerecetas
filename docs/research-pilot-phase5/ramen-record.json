@@ -1,0 +1,611 @@
+{
+  "schema_version": "atlas-1.0",
+  "kind": "dish",
+  "slug": "ramen",
+  "locale": "en",
+  "content_type": "dish",
+  "sources": [
+    {
+      "id": "jra-2025",
+      "title": "今年は185種類を掲載！『日本ご当地ラーメン一覧2025』を（一社）日本ラーメン協会が公開！",
+      "publisher": "一般社団法人 日本ラーメン協会 (PR TIMES)",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": true,
+      "url": "https://prtimes.com/main/html/rd/p/000000006.000068259.html"
+    },
+    {
+      "id": "higashiyotsuyanagi-2015",
+      "title": "東四柳祥子「明治期における中国料理の受容」梅花女子大学食文化学部紀要 3",
+      "publisher": "梅花女子大学",
+      "tier": "S2",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": true,
+      "url": "https://baika.repo.nii.ac.jp/record/17/files/syoku_003_004.pdf"
+    },
+    {
+      "id": "jnto-ramen-guide",
+      "title": "A Guide to Ramen in Japan — Japan National Tourism Organization",
+      "publisher": "Japan National Tourism Organization",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": true,
+      "url": "https://www.japan.travel/en/guide/a-guide-to-ramen-in-japan/"
+    },
+    {
+      "id": "raumen-museum",
+      "title": "Shin-Yokohama Ramen Museum — Official English Guide",
+      "publisher": "Japan National Tourism Organization",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": true,
+      "url": "https://www.raumen.co.jp/english/"
+    },
+    {
+      "id": "nippon-regional-ramen",
+      "title": "Authentic Regional Ramen in Tokyo: The 2025 Guide — Nippon.com",
+      "publisher": "Japan National Tourism Organization",
+      "tier": "S5",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": true,
+      "url": "https://www.nippon.com/en/articles/-/13802"
+    },
+    {
+      "id": "gov-japan-kitakata",
+      "title": "Kitakata Ramen: A Local Ramen That Is Considered One of Japan's 'Three Great Ramen' — HIGHLIGHTING Japan",
+      "publisher": "Public Relations Office of the Government of Japan",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": true,
+      "url": "https://www.gov-online.go.jp/hlj/en/videos/video-296142.html"
+    },
+    {
+      "id": "solt-2009",
+      "title": "George Solt, Taking Ramen Seriously (PhD thesis, UC San Diego)",
+      "publisher": "George Solt",
+      "tier": "S2",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": true,
+      "url": "https://escholarship.org/content/qt92b857v1/qt92b857v1.pdf"
+    },
+    {
+      "id": "toyama-2025",
+      "title": "遠山佳治「東海地域の麺文化からみた食文化の歴史的展開の一考察」名古屋女子大学紀要 71",
+      "publisher": "遠山佳治",
+      "tier": "S2",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": true,
+      "url": "https://nagoya-wu.repo.nii.ac.jp/record/2000127/files/kiyo71_155-167.pdf"
+    },
+    {
+      "id": "gov-japan-kitakata-2023",
+      "title": "Kitakata Ramen — HIGHLIGHTING Japan, February 2023",
+      "publisher": "Public Relations Office of the Government of Japan",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": true,
+      "url": "https://www.gov-online.go.jp/eng/publicity/book/hlj/html/202302/202302_04_jp.html"
+    },
+    {
+      "id": "museum-history",
+      "title": "Shin-Yokohama Ramen Museum — ramen history timeline",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_history/"
+    },
+    {
+      "id": "museum-asahikawa",
+      "title": "Shin-Yokohama Ramen Museum — Asahikawa ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_asahikawa.html"
+    },
+    {
+      "id": "museum-sapporo",
+      "title": "Shin-Yokohama Ramen Museum — Sapporo ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_sapporo.html"
+    },
+    {
+      "id": "museum-hakodate",
+      "title": "Shin-Yokohama Ramen Museum — Hakodate ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_hakodade.html"
+    },
+    {
+      "id": "museum-yonezawa",
+      "title": "Shin-Yokohama Ramen Museum — Yonezawa ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_yonezawa.html"
+    },
+    {
+      "id": "museum-kitakata",
+      "title": "Shin-Yokohama Ramen Museum — Kitakata ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kitakata.html"
+    },
+    {
+      "id": "museum-shirakawa",
+      "title": "Shin-Yokohama Ramen Museum — Shirakawa ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_shirakawa.html"
+    },
+    {
+      "id": "museum-sano",
+      "title": "Shin-Yokohama Ramen Museum — Sano ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_sano.html"
+    },
+    {
+      "id": "museum-tokyo",
+      "title": "Shin-Yokohama Ramen Museum — Tokyo ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_tokyo.html"
+    },
+    {
+      "id": "museum-yokohama",
+      "title": "Shin-Yokohama Ramen Museum — Yokohama ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_yokohama.html"
+    },
+    {
+      "id": "museum-takayama",
+      "title": "Shin-Yokohama Ramen Museum — Takayama ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_takayama.html"
+    },
+    {
+      "id": "museum-kyoto",
+      "title": "Shin-Yokohama Ramen Museum — Kyoto ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kyoto.html"
+    },
+    {
+      "id": "museum-wakayama",
+      "title": "Shin-Yokohama Ramen Museum — Wakayama ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_wakayama.html"
+    },
+    {
+      "id": "museum-onomichi",
+      "title": "Shin-Yokohama Ramen Museum — Onomichi ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_onomichi.html"
+    },
+    {
+      "id": "museum-hiroshima",
+      "title": "Shin-Yokohama Ramen Museum — Hiroshima ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_hiroshima.html"
+    },
+    {
+      "id": "museum-tokushima",
+      "title": "Shin-Yokohama Ramen Museum — Tokushima ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_tokushima.html"
+    },
+    {
+      "id": "museum-hakata",
+      "title": "Shin-Yokohama Ramen Museum — Hakata ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_hakata.html"
+    },
+    {
+      "id": "museum-kurume",
+      "title": "Shin-Yokohama Ramen Museum — Kurume ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kurume.html"
+    },
+    {
+      "id": "museum-kumamoto",
+      "title": "Shin-Yokohama Ramen Museum — Kumamoto ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kumamoto.html"
+    },
+    {
+      "id": "museum-kagoshima",
+      "title": "Shin-Yokohama Ramen Museum — Kagoshima ramen",
+      "publisher": "Shin-Yokohama Ramen Museum",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": false,
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kagoshima.html"
+    },
+    {
+      "id": "niigata-5big",
+      "title": "にいがた観光ナビ「新潟5大ラーメン」",
+      "publisher": "Niigata Prefecture",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": true,
+      "url": "https://niigata-kankou.or.jp/feature/5big_ramen/top"
+    },
+    {
+      "id": "maff-aff-2020",
+      "title": "農林水産省『aff』2020年9月号 特集「ご当地ラーメン」",
+      "publisher": "Ministry of Agriculture, Forestry and Fisheries",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": true,
+      "url": "https://www.maff.go.jp/j/pr/aff/2009/spe1_04.html"
+    }
+  ],
+  "statements": [
+    {
+      "key": "st-names",
+      "subject": {
+        "type": "dish",
+        "slug": "ramen"
+      },
+      "predicate": "also_called",
+      "value": {
+        "kind": "literal",
+        "literal": "中華そば, 支那そば, 南京そば"
+      },
+      "claim_class": "scholarly_interpretation",
+      "citations": [
+        {
+          "source": "solt-2009",
+          "stance": "supports",
+          "locator": "p. 20: Noodle-makers also replaced the term Shina soba with the terms Chūka soba and ramen"
+        }
+      ]
+    },
+    {
+      "key": "st-origin-disputed",
+      "subject": {
+        "type": "dish",
+        "slug": "ramen"
+      },
+      "predicate": "originated_at",
+      "value": {
+        "kind": "literal",
+        "literal": "Yokohama or Tokyo"
+      },
+      "claim_class": "disputed",
+      "dispute_state": "disputed",
+      "citations": [
+        {
+          "source": "museum-yokohama",
+          "stance": "supports",
+          "locator": "ラーメン発祥の地、横浜の源流の味である。"
+        },
+        {
+          "source": "toyama-2025",
+          "stance": "supports",
+          "locator": "p. 163: ラーメンは、明治43年（1910）に、東京の浅草「来々軒」で、支那ソバとして誕生し、"
+        },
+        {
+          "source": "solt-2009",
+          "stance": "refutes",
+          "locator": "p. 29: While it is futile to attempt to locate a definitive origin of ramen in Japan"
+        }
+      ]
+    }
+  ],
+  "intro": [
+    {
+      "key": "i1",
+      "text": "Ramen is wheat noodles in seasoned broth, and both change from city to city.",
+      "source_ids": ["museum-kitakata", "museum-hakata", "museum-sapporo"]
+    },
+    {
+      "key": "i2",
+      "text": "Kitakata puts thick, curly noodles in clear soy-seasoned soup, Hakata serves very thin ones in cloudy pork-bone broth, and Sapporo fries vegetables in a wok before the miso soup goes in.",
+      "source_ids": ["museum-kitakata", "museum-hakata", "museum-sapporo"]
+    },
+    {
+      "key": "i3",
+      "text": "In Tokyo, a 1918 guidebook praised the cheap, crowded Chinese restaurant Rairaiken in Asakusa.",
+      "source_ids": ["higashiyotsuyanagi-2015"]
+    }
+  ],
+  "about": [
+    {
+      "key": "a1",
+      "paragraph": 1,
+      "text": "The bowl has had several names. In early Meiji Japan it was Nankin soba, after Nanjing; during the 1910s and 1920s Shina soba took over, from the usual Japanese word for China before 1945. After the war shops turned to chūka soba and then to ramen.",
+      "source_ids": ["solt-2009"]
+    },
+    {
+      "key": "a2",
+      "paragraph": 2,
+      "text": "No founding bowl can be named. Many accounts begin in Yokohama's Chinatown, where the noodles were made with alkali and mostly eaten by Chinese workers, traders and students. The historian George Solt warns that pre-war records are scarce, and that many shop histories are stories collected in the 1970s and 1980s.",
+      "source_ids": ["solt-2009"]
+    },
+    {
+      "key": "a3",
+      "paragraph": 3,
+      "text": "This page shows 26 local forms; the Japan Ramen Association's 2025 list names 185.",
+      "source_ids": ["jra-2025"]
+    }
+  ],
+  "names": [
+    {
+      "key": "n-ja",
+      "language": "ja",
+      "script": "Jpan",
+      "name": "ラーメン",
+      "kind": "endonym",
+      "is_primary": true,
+      "source_ids": ["museum-tokyo"]
+    },
+    {
+      "key": "n-en",
+      "language": "en",
+      "script": "Latn",
+      "name": "Ramen",
+      "kind": "endonym",
+      "is_primary": false,
+      "source_ids": ["museum-tokyo"]
+    },
+    {
+      "key": "n-chuka",
+      "language": "ja",
+      "script": "Jpan",
+      "name": "中華そば",
+      "kind": "alternative",
+      "is_primary": false,
+      "source_ids": ["solt-2009"]
+    },
+    {
+      "key": "n-shina",
+      "language": "ja",
+      "script": "Jpan",
+      "name": "支那そば",
+      "kind": "historical",
+      "is_primary": false,
+      "source_ids": ["solt-2009"]
+    },
+    {
+      "key": "n-nankin",
+      "language": "ja",
+      "script": "Jpan",
+      "name": "南京そば",
+      "kind": "historical",
+      "is_primary": false,
+      "source_ids": ["museum-hakodate"]
+    }
+  ],
+  "facts": {
+    "associated_with": [],
+    "family": null,
+    "served_as": [],
+    "technique": [],
+    "also_called": ["n-chuka", "n-shina", "n-nankin"]
+  },
+  "places": [],
+  "history": {
+    "chapters": [
+      {
+        "key": "b-1884-hakodate",
+        "sequence": 1,
+        "title": "A notice in Hakodate",
+        "date_label": "1884",
+        "date_precision": "exact",
+        "year_approx": 1884,
+        "place_name": "Hakodate",
+        "place_role": "attestation",
+        "lat": 41.7758,
+        "lng": 140.7367,
+        "label": "A notice in the Hakodate Shinbun said the Chinese cook 陳南養 had added Chinese dishes at the Western-food restaurant 養和軒, and offered Nankin soba at 15 sen.",
+        "scope_note": "Whether this was a noodle soup is unknown, and the notice is known here only through the museum.",
+        "evidence_kind": "reported_account",
+        "confidence": "likely",
+        "source": "museum-hakodate",
+        "locator": "ところが明治１７年の函館新聞に「南京そば１５銭」という広告を発見。陳南養という中国人のコックが洋食店の「養和軒」の中で、中華料理もメニューに加えたという内容であった。現在の所これが、スープ麺なのか焼きそばのようなものなのかは定かではない。"
+      },
+      {
+        "key": "b-1910-rairaiken",
+        "sequence": 2,
+        "title": "Rairaiken opens in Asakusa",
+        "date_label": "1910",
+        "date_precision": "exact",
+        "year_approx": 1910,
+        "place_name": "Asakusa, Tokyo",
+        "place_role": "circulation",
+        "lat": 35.7169,
+        "lng": 139.7958,
+        "label": "In 1910 a Yokohama customs agent named Ozaki left government service to open Rairaiken in Tokyo's Shitamachi district, and brought Chinese cooks from Nankinmachi into its kitchen.",
+        "scope_note": "Solt spells the founder's given name Kenichi; the museum writes 尾崎貫一, so the label leaves the given name out.",
+        "evidence_kind": "scholarly_interpretation",
+        "confidence": "documented",
+        "source": "solt-2009",
+        "locator": "beginning with the story of Rai-rai ken’s founding in 1910. Ozaki Kenichi was a customs agent working in Yokohama who resigned from his relatively prestigious work in government to open the first Japanese-run Shina soba shop of record. The fact that a customs agent would leave an official occupation of repute (underscored by the saber that accompanied the uniform) to work as a restaurateur in the Shitamachi district of Tokyo was indeed rare, but also pioneered a path that many other white collar workers would follow in the postwar period, a phenomenon known as datsu-sara, or salary-man escapee. In his days as a customs official, Ozaki frequented the Chinese restaurants of Nankinmachi, which were only a stone’s throw from his workplace. In launching Rai-rai ken, Ozaki hired Chinese chefs from Nankinmachi who hailed from the Guangdong region"
+      },
+      {
+        "key": "b-1922-sapporo",
+        "sequence": 3,
+        "title": "A Chinese cook in Sapporo",
+        "date_label": "1922",
+        "date_precision": "exact",
+        "year_approx": 1922,
+        "place_name": "Sapporo",
+        "place_role": "adaptation",
+        "lat": 43.0667,
+        "lng": 141.35,
+        "label": "In 1922 Ōhisa and his wife turned their bento shop into the Chinese restaurant Takeya; the cook they took on, Wang Wen Zai, came from Shandong and had been working in Sakhalin.",
+        "scope_note": "Ōhisa Tatsu later said she put the word ramen on the menu; Solt doubts parts of her account.",
+        "evidence_kind": "scholarly_interpretation",
+        "confidence": "likely",
+        "source": "solt-2009",
+        "locator": "In 1922, after meeting Wang Wen Zai, a native of Shandong Province who had been working as a cook in Sakhalin (Karafut ō), Ōhisa and his wife decided to convert their small bento shop into Shina Ry ōri Takeya, catering mainly to local students and railroad workers."
+      },
+      {
+        "key": "b-1923-earthquake",
+        "sequence": 4,
+        "title": "Sellers leave after the earthquake",
+        "date_label": "1923",
+        "date_precision": "exact",
+        "year_approx": 1923,
+        "place_name": "Tokyo and Yokohama",
+        "place_role": "circulation",
+        "lat": 35.6895,
+        "lng": 139.6917,
+        "label": "The Great Kantō Earthquake scattered ramen shops from Tokyo and Yokohama across the country; the disaster increased the number of stalls, and specialist ramen shops grew.",
+        "scope_note": "How many left, and where they went, is not given; the movement rests on the museum alone.",
+        "evidence_kind": "reference_work",
+        "confidence": "likely",
+        "source": "museum-history",
+        "locator": "1923年 関東大震災により、東京･横浜を中心としたラーメン店が全国へ散らばる。被災したことにより屋台が増加し、ラーメン専門店が増える。"
+      },
+      {
+        "key": "b-1947-stalls",
+        "sequence": 5,
+        "title": "Street stalls under occupation",
+        "date_label": "1947–1950",
+        "date_precision": "range",
+        "year_approx": 1947,
+        "place_name": "Tokyo",
+        "place_role": "circulation",
+        "lat": 35.6895,
+        "lng": 139.6917,
+        "label": "Noodle stalls multiplied although open-air food selling was banned from July 1947 to February 1950; the noodles were wheat-flour, and most of the people serving them were Korean and Chinese labourers, returnees from the colonies or decommissioned soldiers.",
+        "scope_note": "The 1948 arrest report is cited by Solt, not read directly; other histories stress the returnees alone.",
+        "evidence_kind": "scholarly_interpretation",
+        "confidence": "documented",
+        "source": "solt-2009",
+        "locator": "Chinese noodle-soup played a key role as an emergency food in this period, as noodles made of wheat-flour developed into one of the primary substitute staples for rice, and one of the foods most commonly served at black market pushcart stall operations. In addition, the majority of people serving Ch ūka soba at the yatai were Korean and Chinese laborers out of industrial work, returnees from the colonies, or decommissioned soldiers, illustrating the ways in which the noodles reflected the population movements and geopolitical changes of the early postwar period. … A notable increase in Ch ūka soba vending at small yatai carts occurred as a result of a swell in open-air food vending, despite a prohibition against all such activity between July 1, 1947 and February 15, 1950 stipulated by the Emergency Measures Ordinance for Eating and Drinking Establishments."
+      },
+      {
+        "key": "b-1958-chikin-ramen",
+        "sequence": 6,
+        "title": "Chikin Ramen reaches the wholesalers",
+        "date_label": "25 August 1958",
+        "date_precision": "exact",
+        "year_approx": 1958,
+        "place_name": "Osaka",
+        "place_role": "circulation",
+        "lat": 34.6937,
+        "lng": 135.5023,
+        "label": "Andō Momofuku of Nissin began pitching boxes of Chikin Ramen, an instant noodle, to distributors at Osaka's wholesale market.",
+        "scope_note": "It was not alone: Matsuda Sangyō sold a similar noodle in 1955.",
+        "evidence_kind": "scholarly_interpretation",
+        "confidence": "documented",
+        "source": "solt-2009",
+        "locator": "And ō Momofuku, the founder of Nissin Foods Corporation and the celebrated inventor of the first instant ramen and cupped ramen, released in 1958 and 1970, respectively … On August 25, 1958, And ō personally began pitching boxes of Chikin Ramen to distributors at the Osaka wholesale market."
+      },
+      {
+        "key": "b-1982-kitakata",
+        "sequence": 7,
+        "title": "Kitakata becomes a noodle town",
+        "date_label": "1982–1985",
+        "date_precision": "range",
+        "year_approx": 1982,
+        "place_name": "Kitakata",
+        "place_role": "regional_identity",
+        "lat": 37.65,
+        "lng": 139.8667,
+        "label": "An NHK special on Kitakata's noodles aired in November 1982, and a 1985 NHK programme followed the ramen-eating tours there; Kitakata, Sano and Asahikawa became the cities known for their own ramen.",
+        "scope_note": "The noodles are older than the fame: a town's reputation is not evidence of when its bowl began.",
+        "evidence_kind": "scholarly_interpretation",
+        "confidence": "documented",
+        "source": "solt-2009",
+        "locator": "The cities that became known for traditional, regionally distinct ramen around this period such as Kitakata, Sano, and Asahikawa … After an NHK special focusing solely on the distinctiveness of the locale’s ramen aired in November 1982, entitled “Kitakata no Men,” the Kitakata ramen boom began in earnest. In 1985, a television program again on NHK, “Pursuing the [Old Castle] Warehouse Town with the Drifting Ramen Scent” (Tsuiseki: Ramen no Kaori Tadayou Kura no Machi), highlighted the fact that tour companies had begun forming large bus tours from Tokyo to Kitakata based primarily on the activity of sampling the vicinity’s ramen (known as The Kitakata Ramen-Eating Tour.)"
+      }
+    ],
+    "movements": []
+  },
+  "connections": [],
+  "variants": [],
+  "images": [],
+  "agent": {
+    "confidence": "MEDIUM",
+    "gaps": [
+      "The 26 forms carry one source each; a second source was opened for 22 of them and is recorded with the captures, not as a second note.",
+      "Onomichi's second source answers HTTP 403, so that row rests on the museum alone.",
+      "Tokyo's soup (chicken bone and pork bone with Japanese dashi) rests on the museum alone; the second source supports only the Rairaiken origin.",
+      "The ingredients section is empty: the catalogue has no wheat-noodle, broth or kansui entry."
+    ],
+    "disputes": [
+      "Where ramen began: the museum says Yokohama, 遠山佳治 says Tokyo, and Solt holds that no single origin can be fixed."
+    ],
+    "proposed_vocabulary": []
+  }
+}

@@ -1013,6 +1013,24 @@ export const bundlePracticeNoteSchema = z
      * a form that has its own page; a form without one stays a row.
      */
     target_dish_id: z.string().uuid().optional(),
+    /**
+     * THE ROW'S CANONICAL KEY, when the note means a row that already
+     * exists under an id this bundle could not otherwise derive.
+     *
+     * The default id is `uuid5(namespace, "practice-note:<slug>:<key>")`,
+     * so a dish whose slug was retired cannot reproduce its own rows:
+     * the ids change, the diff plans deletes, and the importer refuses
+     * deletes. A note may therefore name the key its row was created
+     * under, and the id is derived from THAT -- the same shape culture
+     * items and venues already use.
+     */
+    canonical_key: z
+      .string()
+      .regex(
+        /^practice-note:[a-z0-9-]+:[a-z0-9-]+$/,
+        "a canonical key reads practice-note:<dish-slug>:<note-key>",
+      )
+      .optional(),
   })
   .strict()
   .superRefine((n, ctx) => {

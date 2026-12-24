@@ -441,6 +441,24 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dishes +0
 ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dish_dish_cuisines +0
 ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_sentences +0
 
+# ── 0080_editorial_scope_and_locale.sql ────────────────────────────────
+#
+# Editorial scope and locale: translated places and dates, a source
+# scoped to its form, parts not named after their dish, soups not braised.
+#
+# Bound to the committed bytes of `db/migrations/0080_editorial_scope_and_locale.sql`.
+# The migration's own proofs passed (EDITORIAL_SCOPE_0080_PROOFS 4/0) and its
+# "techniques retired" list is, for published dishes, exactly tom-yum,
+# soto-ayam, rawon, congee, banh-mi, masala-dosa and halo-halo.
+#
+# The deltas were measured on 2026-12-24 with the migration's body inside
+# a transaction that rolled back. `gus_0080_changes` is the log table the
+# migration creates, so it starts at 0 on live and the rollback drops it.
+7d7ce127f9246f76b9b92518510ce7c5fb11ed71e6c2a8eeb838b553fb4b2199  gus_0080_changes +59
+7d7ce127f9246f76b9b92518510ce7c5fb11ed71e6c2a8eeb838b553fb4b2199  dish_dish_techniques +6
+7d7ce127f9246f76b9b92518510ce7c5fb11ed71e6c2a8eeb838b553fb4b2199  dish_venue_translations +5
+7d7ce127f9246f76b9b92518510ce7c5fb11ed71e6c2a8eeb838b553fb4b2199  dish_culture_item_translations +10
+
 # ── 0077_dish_divergence_taxonomy.sql ────────────────────────────────────
 #
 # Culinary polysemy & geographic divergence taxonomy (Tiers 1-4),
@@ -470,6 +488,27 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_se
 165cfbc8cef2b6714cd00e1d7c245b488246963eefb8ab6aa3d01ee8c1e915da  dish_relations +3
 165cfbc8cef2b6714cd00e1d7c245b488246963eefb8ab6aa3d01ee8c1e915da  dish_practice_notes +5
 165cfbc8cef2b6714cd00e1d7c245b488246963eefb8ab6aa3d01ee8c1e915da  dish_locations +5
+
+# ── 0081_ramen_ingredients.sql ────────────────────────────────────────
+#
+# The three ingredients of the ramen page: three catalogue rows
+# (wheat-noodles, seasoned-broth, kansui) and three dish rows.
+# Categories come from public.ingredient_categories ('noodle', 'broth');
+# kansui is core, not optional, and carries a preparation note.
+# Bound to the committed bytes of db/migrations/0081_ramen_ingredients.sql.
+# Expected deltas against live shape (confirmed against live: the ramen
+# dish is published and has no ingredient row).
+29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  ingredients +3
+29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  dish_ingredients +3
+# ── gus-261-unsourced-pilots-to-draft.sql ──────────────────────────────
+#
+# The five unsourced pilot dishes go back to draft. Status and timestamp
+# only, so NO table's row count moves and the honest declaration is +0 on
+# the one table it writes. `dishes +0` is the shape that says "this may
+# not change count" -- and the migration's own proofs assert the same
+# thing from the other side, by comparing every dish's status before and
+# after.
+f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
@@ -951,16 +990,42 @@ bundle:3b1778348d9833a3c519f8ae90c694467a3fa2d010d03e4cf3b80dc356652db0 dish_pra
 # zero how_achieved/what_is_perceived fields, and comparisons share
 # one named axis with what_changes on each entry.
 #
-# THE RAMEN BUNDLE'S DIGEST MOVED ON 2026-12-24. Its `dish.slug` was
-# corrected from `ramen-japanese` to `ramen`, because migration 0077
-# promoted that row in place and the importer resolves the dish BY
-# SLUG. The bytes changed, so the binding is re-issued against the new
-# digest; the deltas are unchanged, because the bundle still writes the
-# same four sources and the same eighteen notes. The apply it recorded
-# is history and stays in `gus_bundles_applied` under the old digest.
+# THE RAMEN BUNDLE WAS REPLACED ON 2026-12-24. `docs/bundles/ramen.depth.yaml`
+# now carries the main ramen page, and `docs/bundles/ramen-japanese.depth.yaml`
+# is gone. That file's "+18" no longer described a possible import: a note's
+# id is derived from `practice-note:<dish-slug>:<key>`, and the eighteen live
+# rows were derived under the retired slug `ramen-japanese`, so a bundle for
+# `ramen` derived different ids, planned eighteen deletes, and the importer
+# refuses deletes. The new bundle names the key each live row was created
+# under (`canonical_key`), so the ids are reproduced and the diff is inserts
+# and updates. The apply the old digest recorded is history and stays in
+# `gus_bundles_applied`; only the binding for bytes that no longer exist is
+# removed here.
+#
+# THE BYTES CHANGED AGAIN ON 2026-12-24, AND THE DELTA CHANGED WITH THEM.
+# Four forms said "dried sardine" where their own locators say only 煮干し
+# (Yonezawa, Kitakata, Niigata assari shoyu, Tsubame sebura); the text now
+# says "small dried fish (niboshi)", and the word "sardine" is gone from the
+# file. Those four rows were previously IDENTICAL to live, so the bundle
+# wrote no practice note at all; the correction makes them updates, and
+# `dish_practice_notes` is declared `+0 +0 +4` here.
+#
+# `dish_journey_beats` is declared `+0 +0 +0` BECAUSE THE BEATS ALREADY
+# LANDED. The digest this one replaces (`197543bb…`) was applied to live on
+# 2026-12-24, and its two journey-beat updates are already in place, so this
+# bundle writes none. Declaring `+0 +0 +2` would name a change that no
+# longer happens. The declaration is the review, so it names what the bytes
+# do against the database they will be applied to.
+#
+# The importer refused this bundle twice before these lines were corrected
+# -- once at the previous digest, once at `+0 +0 +3` -- and each refusal
+# stated the real count. The applied digest stays in `gus_bundles_applied`
+# as history; only the binding for bytes that no longer exist is removed.
 
-bundle:d0fd2422782e322fe536c491cfabba0b4fc39a671d844389c6a4718e91a2f3ad sources +4 +0 +0
-bundle:d0fd2422782e322fe536c491cfabba0b4fc39a671d844389c6a4718e91a2f3ad dish_practice_notes +18 +0 +0
+bundle:ce0e03371b0fb5afc851f445808be5c7a9411be629a9b927ec7ffd95c3cc76b7 sources +0 +0 +0
+bundle:ce0e03371b0fb5afc851f445808be5c7a9411be629a9b927ec7ffd95c3cc76b7 dish_practice_notes +0 +0 +4
+bundle:ce0e03371b0fb5afc851f445808be5c7a9411be629a9b927ec7ffd95c3cc76b7 dish_journey_beats +0 +0 +0
+bundle:ce0e03371b0fb5afc851f445808be5c7a9411be629a9b927ec7ffd95c3cc76b7 dish_culture_items +0 +0 +0
 
 bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 sources +4 +0 +0
 bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 dish_practice_notes +17 +0 +0

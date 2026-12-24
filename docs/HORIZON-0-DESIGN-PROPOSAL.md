@@ -1007,7 +1007,7 @@ The cleanup is a **push, not a delete**.
 Four steps, each reversible, each verified before the next.
 
 **Step 1 — record everything first.** Write
-`docs/WORKTREE-INVENTORY-2026-12-01.md` listing all 37 worktrees with
+`gustale-state: .hermes/REPORTS/moved-from-public-2026-12-24/WORKTREE-INVENTORY-2026-12-01.md` listing all 37 worktrees with
 path, branch, HEAD sha, dirty state, whether the branch is on `origin`,
 and the `git cherry` counts. This file is the receipt; if step 3 goes
 wrong, the inventory is what tells you what to restore.
