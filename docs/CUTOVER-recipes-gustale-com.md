@@ -630,8 +630,8 @@ The live users are:
 
 | email | role | passkeys |
 |---|---|---:|
-| `alpsee@gmail.com` | contributor | 0 |
-| `cosmicmensch@icloud.com` | admin | 0 |
+| (contributor account) | contributor | 0 |
+| (admin account) | admin | 0 |
 | `hermes-bot@gustale.com` | moderator | 0 |
 
 **This changes the decision entirely.** There is nothing to migrate,
