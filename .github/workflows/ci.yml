@@ -543,6 +543,9 @@ jobs:
       - name: The merge-group live-approval gate fails closed
         run: bash scripts/test-live-approval-merge-group-gate.sh
 
+      - name: The uptime check sees an outage, and alerts once
+        run: python3 scripts/ci/test-uptime.py
+
       # THE GATE'S STRUCTURE.
       #
       # This asserts the WORKFLOW's shape -- which trigger fires, what

@@ -1,0 +1,52 @@
+name: Uptime
+
+# Is gustale.com up, seen from OUTSIDE the server? Read-only.
+# One Telegram message when it goes down, one when it is back; nothing
+# in between. GitHub starts scheduled runs late when it is busy, so read
+# "every 10 minutes" as "within about half an hour".
+
+on:
+  schedule:
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: "Also send a test message to Telegram"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Site and API answer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check
+        id: check
+        # At most 4 x 40 s of checks and 3 x 30 s of waiting. The job has
+        # 10 minutes, so the step below always gets its turn.
+        timeout-minutes: 6
+        run: python3 scripts/ci/uptime-check.py
+
+      - name: Tell Telegram when the state changed
+        if: always() && steps.check.outcome != 'skipped'
+        env:
+          NOW: ${{ steps.check.outcome }}
+          SUMMARY: ${{ steps.check.outputs.summary }}
+          TEST_ALERT: ${{ inputs.test_alert }}
+        run: bash scripts/ci/uptime-notify.sh
