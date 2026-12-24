@@ -429,6 +429,12 @@ const jsonLd = [
    * them, and it is now set per page rather than site-wide.
    */}
   <body class="gst" data-domain={theme}>
+    {/*
+      SKIP TO CONTENT (WCAG 2.4.1). The first Tab stop on every page,
+      before the logo, the search and five nav links. It is clipped
+      until it has keyboard focus, then shows over the header.
+    */}
+    <a class="gst-skip" href="#main">Skip to content</a>
     <Nav />
 
     {
@@ -443,7 +449,7 @@ const jsonLd = [
       )
     }
 
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
 
