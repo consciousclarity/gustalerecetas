@@ -538,14 +538,14 @@ practice_notes:
     dimension: regional_style
     label: "Tsubame sebura"
     label_local: "燕背脂ラーメン"
-    what_changes: "Very thick noodles and pork back fat in a dried-sardine soup, built for deliveries to factories."
+    what_changes: "Very thick noodles and pork back fat in a soup of small dried fish (niboshi), built for deliveries to factories."
     country: "Japan"
     region: "Tsubame (Niigata)"
     source: niigata-5big
     locator: "工場への出前注文も多かったことから、伸びにくい極太麺を使い、スープを冷めにくくするため背脂を入れるようになった。 … 大粒の背脂が浮かんでいるので脂っこいイメージだが、煮干しが利いたスープは見た目よりもマイルド。また、トッピングの生タマネギが口の中をさわやかにしてくれる。"
     divergence_axes:
       geographic_granularity: "city"
-      base_thickener: "dried-sardine soy soup"
+      base_thickener: "soup of small dried fish (niboshi)"
       fat_sweetener_acid: "large grains of pork back fat"
       structure_assembly: "very thick noodles that do not stretch, raw onion on top"
   - key: f-sanjo-curry
