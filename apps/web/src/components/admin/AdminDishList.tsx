@@ -1,14 +1,26 @@
 /**
- * AdminDishList — Phase 4 (Admin Dish Editor redo)
+ * AdminDishList — Token-styled, paginated admin dish index.
  *
- * Searchable, status-filterable list of dishes for the admin UI. Shows
- * the first batch via SSR-supplied initialDishes, then supports client-
- * side filter/search via /api/admin/dishes.
- *
- * Styling: Tailwind utility classes consistent with the existing
- * Gustale React components (SignInForm, NewDishForm). No new CSS.
+ * Uses the Gustale admin design system (`admin.css` `.a-*` classes and
+ * design tokens — zero Tailwind classes). Supports status tabs, instant
+ * tab filtering, search, URL query sync, and full pagination over
+ * `GET /api/admin/dishes`.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  type AdminDishesFilterState,
+  type AdminDishStatusFilter,
+  buildAdminDishesApiQuery,
+  buildAdminDishesUrlSearch,
+  computePagination,
+  DEFAULT_PAGE_SIZE,
+  DEFAULT_STATUS_FILTER,
+  formatRelativeTime,
+  PAGE_SIZE_OPTIONS,
+  type PageSizeOption,
+  parseAdminDishesUrlState,
+  STATUS_TABS,
+} from "../../lib/adminDishesPagination";
 import type { AdminDishSummary } from "../../lib/api";
 
 interface Props {
@@ -23,163 +35,485 @@ const STATUS_LABELS: Record<string, string> = {
   archived: "Archived",
 };
 
-const STATUS_BADGE: Record<string, string> = {
-  draft: "bg-amber-100 text-amber-900 border-amber-200",
-  published: "bg-emerald-100 text-emerald-900 border-emerald-200",
-  archived: "bg-slate-100 text-slate-600 border-slate-200",
-};
-
-function formatRelative(iso: string): string {
-  const ms = Date.now() - new Date(iso).getTime();
-  const sec = Math.floor(ms / 1000);
-  if (sec < 60) return "just now";
-  const min = Math.floor(sec / 60);
-  if (min < 60) return `${min}m ago`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h ago`;
-  const day = Math.floor(hr / 24);
-  if (day < 30) return `${day}d ago`;
-  const mo = Math.floor(day / 30);
-  if (mo < 12) return `${mo}mo ago`;
-  return `${Math.floor(mo / 12)}y ago`;
-}
-
 export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
   const [dishes, setDishes] = useState<AdminDishSummary[]>(initialDishes);
   const [total, setTotal] = useState(initialTotal);
-  const [q, setQ] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<AdminDishStatusFilter>(
+    DEFAULT_STATUS_FILTER,
+  );
+  const [searchInput, setSearchInput] = useState("");
+  const [appliedQuery, setAppliedQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<PageSizeOption>(DEFAULT_PAGE_SIZE);
   const [loading, setLoading] = useState(initialDishes.length === 0);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(initialDishes.length > 0);
   const [error, setError] = useState<string | null>(null);
+  const [authRequired, setAuthRequired] = useState(false);
 
-  // Static builds cannot forward the admin cookie at build time, so
-  // when initialDishes is empty we fetch the list in the browser on mount.
-  useEffect(() => {
-    if (initialDishes.length === 0) {
-      void load({});
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const requestSeqRef = useRef(0);
+  const listTopRef = useRef<HTMLDivElement | null>(null);
 
-  async function load(params: { q?: string; status?: string } = {}) {
-    setLoading(true);
-    setError(null);
-    try {
-      const search = new URLSearchParams();
-      search.set("limit", "200");
-      if (params.q) search.set("q", params.q);
-      if (params.status) search.set("status", params.status);
-      const res = await fetch(
-        `${apiBase}/api/admin/dishes?${search.toString()}`,
-        {
+  const fetchDishes = useCallback(
+    async (next: AdminDishesFilterState, syncUrl = true) => {
+      const seq = ++requestSeqRef.current;
+      setLoading(true);
+      setError(null);
+      setAuthRequired(false);
+
+      if (syncUrl && typeof window !== "undefined") {
+        const qs = buildAdminDishesUrlSearch(next);
+        const nextUrl = `${window.location.pathname}${qs}`;
+        if (
+          nextUrl !== `${window.location.pathname}${window.location.search}`
+        ) {
+          window.history.replaceState(null, "", nextUrl);
+        }
+      }
+
+      try {
+        const qs = buildAdminDishesApiQuery(next);
+        const res = await fetch(`${apiBase}/api/admin/dishes?${qs}`, {
           credentials: "include",
-        },
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as {
-        dishes: AdminDishSummary[];
-        total: number;
-      };
-      setDishes(data.dishes);
-      setTotal(data.total);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setLoading(false);
+        });
+        if (seq !== requestSeqRef.current) return;
+
+        if (res.status === 401 || res.status === 403) {
+          setAuthRequired(true);
+          setDishes([]);
+          setTotal(0);
+          return;
+        }
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = (await res.json()) as {
+          dishes: AdminDishSummary[];
+          total: number;
+        };
+        if (seq !== requestSeqRef.current) return;
+
+        setDishes(data.dishes);
+        setTotal(data.total);
+        setHasLoadedOnce(true);
+
+        const maxPage = Math.max(1, Math.ceil(data.total / next.pageSize));
+        if (next.page > maxPage) {
+          const clamped: AdminDishesFilterState = { ...next, page: maxPage };
+          setPage(maxPage);
+          void fetchDishes(clamped, true);
+        }
+      } catch (e) {
+        if (seq !== requestSeqRef.current) return;
+        setError(e instanceof Error ? e.message : String(e));
+      } finally {
+        if (seq === requestSeqRef.current) {
+          setLoading(false);
+        }
+      }
+    },
+    [apiBase],
+  );
+
+  // Hydrate initial filter state from URL query params on mount and fetch.
+  useEffect(() => {
+    const initial =
+      typeof window !== "undefined"
+        ? parseAdminDishesUrlState(window.location.search)
+        : {
+            status: DEFAULT_STATUS_FILTER,
+            q: "",
+            page: 1,
+            pageSize: DEFAULT_PAGE_SIZE,
+          };
+
+    setStatusFilter(initial.status);
+    setSearchInput(initial.q);
+    setAppliedQuery(initial.q);
+    setPage(initial.page);
+    setPageSize(initial.pageSize);
+
+    if (
+      initialDishes.length === 0 ||
+      initial.status !== "" ||
+      initial.q !== "" ||
+      initial.page !== 1
+    ) {
+      void fetchDishes(initial, false);
+    }
+  }, [fetchDishes, initialDishes.length]);
+
+  function applyState(next: AdminDishesFilterState, scrollToTop = false) {
+    setStatusFilter(next.status);
+    setAppliedQuery(next.q);
+    setPage(next.page);
+    setPageSize(next.pageSize);
+    void fetchDishes(next, true);
+    if (scrollToTop && listTopRef.current) {
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      listTopRef.current.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "start",
+      });
     }
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    load({ q: q || undefined, status: statusFilter || undefined });
+  function handleStatusTab(nextStatus: AdminDishStatusFilter) {
+    applyState({
+      status: nextStatus,
+      q: searchInput.trim(),
+      page: 1,
+      pageSize,
+    });
   }
+
+  function handleSearchSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    applyState({
+      status: statusFilter,
+      q: searchInput.trim(),
+      page: 1,
+      pageSize,
+    });
+  }
+
+  function handleClearSearch() {
+    setSearchInput("");
+    applyState({
+      status: statusFilter,
+      q: "",
+      page: 1,
+      pageSize,
+    });
+  }
+
+  function handlePageSizeChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const nextSize = Number.parseInt(e.target.value, 10) as PageSizeOption;
+    applyState({
+      status: statusFilter,
+      q: appliedQuery,
+      page: 1,
+      pageSize: nextSize,
+    });
+  }
+
+  function handlePageChange(nextPage: number) {
+    applyState(
+      {
+        status: statusFilter,
+        q: appliedQuery,
+        page: nextPage,
+        pageSize,
+      },
+      true,
+    );
+  }
+
+  const pagination = computePagination(total, page, pageSize);
+  const statusWord =
+    statusFilter === ""
+      ? ""
+      : `${STATUS_LABELS[statusFilter]?.toLowerCase() ?? statusFilter} `;
 
   return (
-    <div>
-      <form
-        onSubmit={handleSubmit}
-        className="flex flex-wrap items-center gap-3 mb-5"
-      >
-        <input
-          type="search"
-          className="flex-1 min-w-[200px] rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-          placeholder="Search dishes…"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          aria-label="Search dishes"
-        />
-        <select
-          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          aria-label="Filter by status"
+    <div className="a-dishes" ref={listTopRef}>
+      <div className="a-dishes-bar">
+        <fieldset
+          className="a-dishes-tabs"
+          aria-label="Filter dishes by status"
         >
-          <option value="">All statuses</option>
-          <option value="draft">Draft</option>
-          <option value="published">Published</option>
-          <option value="archived">Archived</option>
-        </select>
-        <button
-          type="submit"
-          className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
-          disabled={loading}
-        >
-          {loading ? "Searching…" : "Search"}
-        </button>
-        <div className="text-sm text-slate-500" aria-live="polite">
-          {loading ? "…" : `${total} ${total === 1 ? "dish" : "dishes"}`}
-        </div>
-      </form>
+          {STATUS_TABS.map((tab) => {
+            const active = statusFilter === tab.value;
+            return (
+              <button
+                key={tab.value || "all"}
+                type="button"
+                className={`a-dishes-tab${active ? " is-active" : ""}`}
+                aria-pressed={active}
+                onClick={() => handleStatusTab(tab.value)}
+                disabled={loading}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </fieldset>
 
-      {error && (
-        <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-          Error: {error}
+        <form className="a-dishes-search" onSubmit={handleSearchSubmit}>
+          <input
+            type="search"
+            className="a-dishes-search__input"
+            placeholder="Search name, slug, or description…"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            aria-label="Search dishes"
+          />
+          <button
+            type="submit"
+            className="a-btn a-btn--accent"
+            disabled={loading}
+          >
+            {loading ? "Loading…" : "Search"}
+          </button>
+          {(searchInput || appliedQuery) && (
+            <button
+              type="button"
+              className="a-btn a-btn--ghost"
+              onClick={handleClearSearch}
+              disabled={loading}
+            >
+              Clear
+            </button>
+          )}
+        </form>
+      </div>
+
+      <div className="a-dishes-meta">
+        <p className="a-dishes-meta__count" aria-live="polite">
+          {loading && !hasLoadedOnce
+            ? "Loading dishes…"
+            : total === 0
+              ? `No ${statusWord}dishes found`
+              : `Showing ${pagination.rangeStart.toLocaleString()}–${pagination.rangeEnd.toLocaleString()} of ${total.toLocaleString()} ${statusWord}${total === 1 ? "dish" : "dishes"}`}
+          {appliedQuery ? ` matching “${appliedQuery}”` : ""}
+        </p>
+
+        <label className="a-dishes-meta__size">
+          <span>Per page</span>
+          <select
+            value={pageSize}
+            onChange={handlePageSizeChange}
+            disabled={loading}
+            aria-label="Dishes per page"
+          >
+            {PAGE_SIZE_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {authRequired && (
+        <div className="a-empty a-empty--error" role="alert">
+          <div className="a-empty__icon" aria-hidden="true">
+            !
+          </div>
+          <h3>Admin sign-in required</h3>
+          <p>
+            Sign in with an admin account, then reload this page to browse and
+            edit dishes.
+          </p>
+          <a href="/auth/sign-in" className="a-btn a-btn--accent">
+            Sign in
+          </a>
         </div>
       )}
 
-      <div className="divide-y divide-slate-200 rounded-md border border-slate-200 bg-white">
-        {dishes.map((d) => (
-          <a
-            key={d.id}
-            href={`/admin/dishes/${d.slug}`}
-            className="flex items-start gap-4 p-4 transition-colors hover:bg-slate-50"
+      {error && !authRequired && (
+        <div className="a-empty a-empty--error" role="alert">
+          <div className="a-empty__icon" aria-hidden="true">
+            !
+          </div>
+          <h3>Could not load dishes</h3>
+          <p>{error}</p>
+          <button
+            type="button"
+            className="a-btn a-btn--ghost"
+            onClick={() =>
+              void fetchDishes(
+                { status: statusFilter, q: appliedQuery, page, pageSize },
+                false,
+              )
+            }
           >
-            <div className="flex-1 min-w-0">
-              <div className="font-medium text-slate-900">
-                {d.canonicalName}
-              </div>
-              <div className="mt-0.5 font-mono text-xs text-slate-500">
-                {d.slug}
-              </div>
-              {d.shortDescription && (
-                <div className="mt-1 line-clamp-2 text-sm text-slate-600">
-                  {d.shortDescription}
-                </div>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {!authRequired && !error && loading && !hasLoadedOnce && (
+        <div
+          className="a-skel"
+          role="status"
+          aria-busy="true"
+          aria-label="Loading dishes"
+        >
+          <div className="a-skel-bar" />
+          <div className="a-skel-bar" />
+          <div className="a-skel-bar" />
+          <div className="a-skel-bar" />
+          <div className="a-skel-bar" />
+          <div className="a-skel-bar" />
+        </div>
+      )}
+
+      {!authRequired &&
+        !error &&
+        hasLoadedOnce &&
+        dishes.length === 0 &&
+        !loading && (
+          <div className="a-empty">
+            <h3>No dishes match your filters</h3>
+            <p>
+              {appliedQuery
+                ? `No ${statusWord}dishes matched “${appliedQuery}”.`
+                : `There are no ${statusWord}dishes right now.`}
+            </p>
+            <div className="a-dishes-empty-actions">
+              {appliedQuery && (
+                <button
+                  type="button"
+                  className="a-btn a-btn--ghost"
+                  onClick={handleClearSearch}
+                >
+                  Clear search
+                </button>
+              )}
+              {statusFilter !== "" && (
+                <button
+                  type="button"
+                  className="a-btn a-btn--accent"
+                  onClick={() => handleStatusTab("")}
+                >
+                  Show all statuses
+                </button>
               )}
             </div>
-            <div className="flex flex-col items-end gap-1.5 text-right">
-              <span
-                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${
-                  STATUS_BADGE[d.status] ?? STATUS_BADGE.published
-                }`}
-              >
-                {STATUS_LABELS[d.status] ?? d.status}
-              </span>
-              <span className="text-xs text-slate-500">
-                {d.viewCount.toLocaleString()} views
-              </span>
-              <span className="text-xs text-slate-400">
-                {formatRelative(d.updatedAt)}
-              </span>
-            </div>
-          </a>
-        ))}
-        {dishes.length === 0 && !loading && (
-          <div className="p-8 text-center text-sm text-slate-500">
-            No dishes match your filters.
           </div>
         )}
-      </div>
+
+      {!authRequired && !error && dishes.length > 0 && (
+        <div
+          className={`a-dishes-list${loading ? " is-loading" : ""}`}
+          aria-busy={loading}
+        >
+          <div className="a-dishes-head" aria-hidden="true">
+            <span>Dish</span>
+            <span>Origin</span>
+            <span>Status</span>
+            <span className="a-dishes-num">Views</span>
+            <span className="a-dishes-num">Updated</span>
+            <span />
+          </div>
+
+          {dishes.map((d) => {
+            const badgeClass =
+              d.status === "published"
+                ? "a-badge--published"
+                : d.status === "draft"
+                  ? "a-badge--draft"
+                  : "a-badge--archived";
+            return (
+              <a
+                key={d.id}
+                href={`/admin/dishes/${d.slug}`}
+                className="a-dishes-row"
+              >
+                <div className="a-dishes-main">
+                  <div className="a-dishes-title">
+                    <span className="a-dishes-name">{d.canonicalName}</span>
+                    <span className="a-dishes-slug">{d.slug}</span>
+                  </div>
+                  {d.shortDescription && (
+                    <p className="a-dishes-desc">{d.shortDescription}</p>
+                  )}
+                </div>
+
+                <div className="a-dishes-origin">
+                  {d.originName ?? <span className="a-dishes-muted">—</span>}
+                </div>
+
+                <div className="a-dishes-status">
+                  <span className={`a-badge ${badgeClass}`}>
+                    <span className="a-badge__dot" aria-hidden="true" />
+                    {STATUS_LABELS[d.status] ?? d.status}
+                  </span>
+                </div>
+
+                <div className="a-dishes-views a-dishes-num">
+                  {d.viewCount.toLocaleString()}
+                </div>
+
+                <div
+                  className="a-dishes-updated a-dishes-num"
+                  title={d.updatedAt}
+                >
+                  {formatRelativeTime(d.updatedAt)}
+                </div>
+
+                <span className="a-recent__chev" aria-hidden="true">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      )}
+
+      {!authRequired && !error && total > 0 && pagination.totalPages > 1 && (
+        <nav className="a-dishes-pager" aria-label="Dish list pagination">
+          <div className="a-dishes-pager__group">
+            {pagination.totalPages > 2 && (
+              <button
+                type="button"
+                className="a-btn a-btn--ghost"
+                onClick={() => handlePageChange(1)}
+                disabled={loading || !pagination.hasPrev}
+              >
+                First
+              </button>
+            )}
+            <button
+              type="button"
+              className="a-btn a-btn--ghost"
+              onClick={() => handlePageChange(pagination.page - 1)}
+              disabled={loading || !pagination.hasPrev}
+            >
+              Previous
+            </button>
+          </div>
+
+          <span className="a-dishes-pager__info">
+            Page {pagination.page} of {pagination.totalPages}
+          </span>
+
+          <div className="a-dishes-pager__group">
+            <button
+              type="button"
+              className="a-btn a-btn--ghost"
+              onClick={() => handlePageChange(pagination.page + 1)}
+              disabled={loading || !pagination.hasNext}
+            >
+              Next
+            </button>
+            {pagination.totalPages > 2 && (
+              <button
+                type="button"
+                className="a-btn a-btn--ghost"
+                onClick={() => handlePageChange(pagination.totalPages)}
+                disabled={loading || !pagination.hasNext}
+              >
+                Last
+              </button>
+            )}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }
