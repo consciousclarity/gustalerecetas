@@ -441,6 +441,24 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dishes +0
 ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dish_dish_cuisines +0
 ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_sentences +0
 
+# ── 0080_editorial_scope_and_locale.sql ────────────────────────────────
+#
+# Editorial scope and locale: translated places and dates, a source
+# scoped to its form, parts not named after their dish, soups not braised.
+#
+# Bound to the committed bytes of `db/migrations/0080_editorial_scope_and_locale.sql`.
+# The migration's own proofs passed (EDITORIAL_SCOPE_0080_PROOFS 4/0) and its
+# "techniques retired" list is, for published dishes, exactly tom-yum,
+# soto-ayam, rawon, congee, banh-mi, masala-dosa and halo-halo.
+#
+# The deltas were measured on 2026-12-24 with the migration's body inside
+# a transaction that rolled back. `gus_0080_changes` is the log table the
+# migration creates, so it starts at 0 on live and the rollback drops it.
+7d7ce127f9246f76b9b92518510ce7c5fb11ed71e6c2a8eeb838b553fb4b2199  gus_0080_changes +59
+7d7ce127f9246f76b9b92518510ce7c5fb11ed71e6c2a8eeb838b553fb4b2199  dish_dish_techniques +6
+7d7ce127f9246f76b9b92518510ce7c5fb11ed71e6c2a8eeb838b553fb4b2199  dish_venue_translations +5
+7d7ce127f9246f76b9b92518510ce7c5fb11ed71e6c2a8eeb838b553fb4b2199  dish_culture_item_translations +10
+
 # ── 0077_dish_divergence_taxonomy.sql ────────────────────────────────────
 #
 # Culinary polysemy & geographic divergence taxonomy (Tiers 1-4),
