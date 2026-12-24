@@ -375,6 +375,14 @@ jobs:
           echo "needs_a11y=$needs_a11y" >> "$GITHUB_OUTPUT"
           echo "=> needs_api_image=$needs_api_image needs_web_image=$needs_web_image needs_a11y=$needs_a11y"
 
+      - name: The private-state guard
+        # This repository is public; agent state and session handoffs
+        # live in gustale-state. It runs in this job because a handoff
+        # is a docs-only change, and docs-only PRs skip `lint`.
+        run: |
+          python3 scripts/check-no-private-state.py --self-test
+          python3 scripts/check-no-private-state.py
+
       # The CI gate's own tests run HERE, in the one job that always
       # runs.
       #
@@ -389,6 +397,24 @@ jobs:
       # and this job IS the `changes` job.
       - name: The CI gate's own tests
         run: bash scripts/test-ci-gate.sh
+
+      - name: The private-captures guard
+        # Rule 13: a capture is a full copy of someone else's web page,
+        # and this repository is public. .gitignore stops a plain
+        # `git add`; this stops a forced one. It runs in this job, which
+        # every PR runs, because a capture-only PR is docs-only and
+        # docs-only PRs skip `lint`.
+        run: |
+          python3 scripts/check-no-public-captures.py
+          python3 scripts/capture-manifest.py --check
+
+      - name: The phase-D pipeline self-test
+        # Builds stand-in captures from the bundle itself, so it runs on
+        # a clone that holds none (the real ones are private, Rule 13).
+        run: |
+          python3 -c 'import yaml' 2>/dev/null \
+            || python3 -m pip install --quiet --disable-pip-version-check pyyaml
+          python3 scripts/phase-d/test-phase-d-pipeline.py
 
       - name: Extracted CI helper scripts' tests
         run: bash scripts/ci/test-ci-scripts.sh
@@ -524,6 +550,9 @@ jobs:
       # skipped.
       - name: The merge-group live-approval gate fails closed
         run: bash scripts/test-live-approval-merge-group-gate.sh
+
+      - name: The uptime check sees an outage, and alerts once
+        run: python3 scripts/ci/test-uptime.py
 
       # THE GATE'S STRUCTURE.
       #
@@ -3082,8 +3111,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          R_CHANGES: ${{ needs.changes.result }}
         run: |
           set -euo pipefail
+          # The `changes` job holds the guards that must run on EVERY
+          # pull request. A docs-only one skips the jobs the script
+          # judges, so a failed guard has to be refused here.
+          if [ "$R_CHANGES" != "success" ]; then
+            echo "::error::CI gate failed: 'Detect changed paths' concluded with '$R_CHANGES'"
+            exit 1
+          fi
           python3 scripts/check-ci-gate.py "${{ github.event.pull_request.number || 0 }}"
 
       - name: Judge the CI result (merge group)

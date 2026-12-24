@@ -29,7 +29,7 @@ site of a truncated write on 2026-11-23 — see §10 of the review report).
 | `chongqing-hot-pot-verify-report.md` | The stage-3 verification: the three gates, the three hand G6 comparisons, the vocabulary decisions and the twelve gaps. |
 | `laksa-source-sheet.md` | Source sheet for the **laksa** bundle (22 sources, 64 facts, every locator located). The research record behind `docs/bundles/laksa.depth.yaml`. |
 | `laksa-source-ledger.json` | The machine-verified ledger for that sheet: every quote, with its tier and its Wikipedia-reference-list status. |
-| `laksa-captures/` | The **22 source captures** the sheet's source table names, committed so the evidence survives independently of the agent's working tree (1.6 MB — far smaller than the 87 MB corpus the earlier pilots kept out of the repository). `scripts/check-bundle-locators.py` reads these. |
+| `captures-manifest.json` | One record per source capture: URL, retrieval date, sha256. The captures themselves are private (`docs/RULES.md` Rule 13); `bash scripts/sync-captures.sh` fills the gitignored `*-captures/` folders from `gustale-state`. |
 
 ## The laksa bundle's locators
 

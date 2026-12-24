@@ -15,6 +15,7 @@ COPY=gustale_laksa_copy
 DUMP=/tmp/live-laksa-copy.sql
 CONTAINER=gustale-test-postgres
 CAPTURES=docs/research-pilot-phase5/laksa-captures
+[[ -d "$CAPTURES" ]] || { echo "missing $CAPTURES -- captures are private (Rule 13): run bash scripts/sync-captures.sh" >&2; exit 1; }
 
 # 0. every locator resolves in its own capture
 #
