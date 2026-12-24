@@ -524,7 +524,9 @@ class BundlePracticeNote:
     #: Only a `preparation` note on the `regional_style` dimension is
     #: read as a form by the page, so the parser refuses axes anywhere
     #: else: they would be written and never shown.
-    divergence_axes: dict[str, Any] = field(default_factory=dict)
+    #: None means the bundle does not mention them, and the importer then
+    #: leaves the row's own axes alone. `{}` is a statement: not a form.
+    divergence_axes: dict[str, Any] | None = None
     #: The place this form belongs to, as a `geo_entities.id`.
     geo_entity_id: str | None = None
     #: The dish this form is also, as a `dishes.id`.
@@ -763,14 +765,14 @@ DIVERGENCE_AXIS_KEYS = (
 )
 
 
-def _divergence_axes(value: Any, where: str) -> dict[str, Any]:
+def _divergence_axes(value: Any, where: str) -> dict[str, Any] | None:
     """The note's divergence axes, as a mapping the database can store.
 
-    An empty mapping is the same as none: the column's default is `{}`
-    and the reader treats `{}` as "not a form".
+    None is kept as None: a bundle that says nothing about the axes must
+    not clear the ones a migration wrote. An explicit `{}` clears them.
     """
     if value is None:
-        return {}
+        return None
     if not isinstance(value, dict):
         raise BundleError(f"{where} 'divergence_axes' must be a mapping.")
     unknown = sorted(set(value) - set(DIVERGENCE_AXIS_KEYS))

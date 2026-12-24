@@ -9,9 +9,9 @@ proves the three things a form needs to reach the page's forms table:
 
   1. the bundle PARSES the axes, the place id and the target id, and
      the row the importer builds carries all three;
-  2. a note that declares no axes writes the column's own `{}` and
-     NULL ids -- which is what keeps every existing bundle a 0-delta
-     no-op after the columns joined the managed set;
+  2. a note that declares no axes does not write the three columns at
+     all, so re-importing an older bundle cannot clear the axes a
+     migration wrote; an explicit `{}` still clears them;
   3. a shape the reader would never select is REFUSED at parse time
      rather than written and silently never shown.
 
@@ -184,17 +184,21 @@ def main() -> int:
         str(source.source_class if source else None),
     )
 
-    # ── 2. a note without axes is a 0-delta no-op ────────────────────
+    # ── 2. a note without axes leaves them alone ─────────────────────
     plain = parse(PLAIN_BUNDLE)
     plain_row = practice_note_row(plain, plain.practice_notes[0], "dish-id")
+    for column in ("divergence_axes", "geo_entity_id", "target_dish_id"):
+        check(
+            column not in plain_row,
+            f"a note that does not declare {column} does not write it",
+        )
+    cleared = parse(PLAIN_BUNDLE + "    divergence_axes: {}\n")
     check(
-        plain_row["divergence_axes"] == "{}",
-        "a note without axes writes the column's own default",
-        plain_row["divergence_axes"],
-    )
-    check(
-        plain_row["geo_entity_id"] is None and plain_row["target_dish_id"] is None,
-        "a note without ids writes NULL",
+        practice_note_row(cleared, cleared.practice_notes[0], "dish-id")[
+            "divergence_axes"
+        ]
+        == "{}",
+        "an explicit empty mapping clears the axes",
     )
 
     # ── 3. the managed set carries the three columns ────────────────

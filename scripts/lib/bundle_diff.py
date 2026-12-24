@@ -538,10 +538,9 @@ PRACTICE_NOTES = TableSpec(
         "source_id",
         "locator",
         "scope_note",
-        # The divergence axes (migration 0077). A note without axes
-        # writes `{}` -- the column's own default -- so adding these
-        # three columns to the managed set leaves every existing bundle
-        # a 0-delta no-op.
+        # The divergence axes (migration 0077). They are in a note's row
+        # only when the bundle declares them (`bundle_rows`), so a bundle
+        # that says nothing about them can neither change nor clear them.
         "divergence_axes",
         "geo_entity_id",
         "target_dish_id",
