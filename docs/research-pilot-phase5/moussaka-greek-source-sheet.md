@@ -1,7 +1,7 @@
 # Source sheet — dish moussaka-greek
 
 Researched: 2026-11-23 · Live record: live.json (exists) · Vocabularies: /tmp/vocab.json
-Contact email: `chaneyclub.co@gmail.com` · User-Agent: `GustaleResearch/1.0 (https://gustale.com; chaneyclub.co@gmail.com)`
+Contact email: `$GUSTALE_CONTACT_EMAIL` · User-Agent: `GustaleResearch/1.0 (https://gustale.com; $GUSTALE_CONTACT_EMAIL)`
 
 Write the facts as your own short notes. Never paste a source's sentences here; source text lives only in
 `sources/<source-id>.txt`, for the originality check.

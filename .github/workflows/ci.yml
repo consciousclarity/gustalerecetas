@@ -375,6 +375,14 @@ jobs:
           echo "needs_a11y=$needs_a11y" >> "$GITHUB_OUTPUT"
           echo "=> needs_api_image=$needs_api_image needs_web_image=$needs_web_image needs_a11y=$needs_a11y"
 
+      - name: The private-state guard
+        # This repository is public; agent state and session handoffs
+        # live in gustale-state. It runs in this job because a handoff
+        # is a docs-only change, and docs-only PRs skip `lint`.
+        run: |
+          python3 scripts/check-no-private-state.py --self-test
+          python3 scripts/check-no-private-state.py
+
       # The CI gate's own tests run HERE, in the one job that always
       # runs.
       #
