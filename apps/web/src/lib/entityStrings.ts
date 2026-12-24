@@ -44,7 +44,7 @@ export const FAMILY_FIXED_SENTENCE =
  * history -- the thread -- and it does not say that any thread exists.
  */
 export const FAMILY_SABI_NO_HISTORY =
-  "Looking for history? Families don't carry any. Follow a thread instead.";
+  "Looking for history? Families don't carry any. Follow a route instead.";
 
 /* ────────────────────────────────────────────────────────────────────────
    THE SEARCH PAGE.
@@ -73,7 +73,7 @@ export const SEARCH_FIELD_LABEL = "Search the catalogue";
  * The page's own voice. It says what the page does and how to use it.
  */
 export const SEARCH_NO_QUERY =
-  "Search across dishes, ingredients, places, threads and families. Put a word in the field above and the catalogue answers in groups.";
+  "Search across dishes, ingredients, places, routes and families. Put a word in the field above and the catalogue answers in groups.";
 
 /**
  * SABI'S LINE FOR AN EMPTY QUERY.
@@ -96,7 +96,7 @@ export const SEARCH_GROUP_EMPTY: Record<string, string> = {
     "No ingredient matches that yet. The dish pages carry the long names.",
   place: "No place matches that yet. The countries directory carries the rest.",
   thread:
-    "No thread carries that yet. A thread is a shared idea, and some ideas are still only in the dishes.",
+    "No route carries that yet. A route is a shared idea, and some ideas are still only in the dishes.",
   family: "No family matches that yet. Families group dishes by what they are.",
 };
 
@@ -139,7 +139,7 @@ export const SEARCH_GROUP_LABELS: Record<string, string> = {
   dish: "Dishes",
   ingredient: "Ingredients",
   place: "Places",
-  lineage: "Threads",
+  lineage: "Routes",
   family: "Families",
 };
 
@@ -160,7 +160,7 @@ export const SEARCH_GROUP_LABELS_SINGULAR: Record<string, string> = {
   dish: "Dish",
   ingredient: "Ingredient",
   place: "Place",
-  lineage: "Thread",
+  lineage: "Route",
   family: "Family",
 };
 
@@ -256,7 +256,7 @@ export const NOSCRIPT_DIRECTORIES: Array<{ href: string; label: string }> = [
   { href: "/dishes", label: "Dishes" },
   { href: "/ingredients", label: "Ingredients" },
   { href: "/places", label: "Places" },
-  { href: "/history", label: "Threads" },
+  { href: "/routes", label: "Routes" },
   { href: "/families", label: "Families" },
 ];
 
@@ -353,7 +353,7 @@ export const INGREDIENT_SABI_NO_DISHES =
  * THE FAMILY PAGE'S SABI LINE, when the family carries dishes.
  */
 export const FAMILY_SABI =
-  "Here are the dishes the record files under this family. I will keep the threads separate — they carry the history.";
+  "Here are the dishes the record files under this family. I will keep the routes separate — they carry the history.";
 
 /**
  * THE FAMILY PAGE'S EMPTY STATE.
@@ -367,7 +367,7 @@ export const FAMILY_SABI_EMPTY =
  * THE RELATED FAMILIES AND THREADS' HEADINGS.
  */
 export const FAMILY_RELATED_HEADING = "Related families";
-export const FAMILY_THREADS_HEADING = "Threads that pass through these dishes";
+export const FAMILY_THREADS_HEADING = "Routes that pass through these dishes";
 
 /**
  * THE FAMILY PAGE'S KICKER.
@@ -456,7 +456,7 @@ export const PLACE_VENUES_HEADING = "Historic venues here";
 /**
  * THE THREADS' HEADING.
  */
-export const PLACE_THREADS_HEADING = "Threads passing through";
+export const PLACE_THREADS_HEADING = "Routes passing through";
 
 /**
  * THE PLACE PAGE'S EMPTY STATE — no associations.

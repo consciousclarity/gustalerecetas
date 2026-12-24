@@ -287,7 +287,7 @@ export const DISH_STEP5_STRINGS = {
   /** §4.10: the "Continue exploring" heading. */
   continueExploring: "Continue exploring",
   /** §4.10: the four paths, in the spec's order. */
-  pathSameThread: "Same thread",
+  pathSameThread: "Same route",
   pathSameFamily: "More from this family",
   pathSharedIngredient: "Shares a key ingredient",
   pathSamePlace: "Eaten in the same place",

@@ -13,7 +13,7 @@ export const ABOUT_SABI =
   "I'm Sabi. I'll show you the way round, and tell you when something isn't known yet.";
 
 export const SABI_WILL_SAY: readonly string[] = [
-  "Point you to a starting place, a family, or a thread.",
+  "Point you to a starting place, a family, or a route.",
   "Say plainly when a dish has no verified origin, history, or recipe yet.",
   "Remind you that a recipe has not been cooked and checked by a person yet.",
   "Tell you when a contribution waits for moderator review.",

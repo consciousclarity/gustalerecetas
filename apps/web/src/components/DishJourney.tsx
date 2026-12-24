@@ -649,7 +649,7 @@ function LineageNote({ lineage }: { lineage: DishJourneyLineage }) {
         {isMembershipLineageRole(lineage.role) ? (
           <>
             Part of the{" "}
-            <a href={`/history/${lineage.slug}`} className="djl__name">
+            <a href={`/routes/${lineage.slug}`} className="djl__name">
               {lineage.name}
             </a>{" "}
             thread — {lineageRoleShort(lineage)}.
@@ -657,7 +657,7 @@ function LineageNote({ lineage }: { lineage: DishJourneyLineage }) {
         ) : (
           <>
             <span className="djl__role">{lineageRoleLabel(lineage)}</span> —{" "}
-            <a href={`/history/${lineage.slug}`} className="djl__name">
+            <a href={`/routes/${lineage.slug}`} className="djl__name">
               {lineage.name}
             </a>
             .

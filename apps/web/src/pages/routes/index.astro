@@ -38,22 +38,22 @@ const sorted = [...initial.lineages].sort(
 ---
 
 <Layout
-  title="History & connections — Gustale"
+  title="Routes — how dishes travel — Gustale"
   description="Explore how dish ideas travel, split, merge, and reappear across cultures."
 >
-  <Breadcrumbs crumbs={[{ href: '/', label: 'Home' }, { label: 'History & connections' }]} />
+  <Breadcrumbs crumbs={[{ href: '/', label: 'Home' }, { label: 'Routes' }]} />
 
   <BrowseHeader
     eyebrow="Trace the journey"
-    title="History & connections"
+    title="Routes"
     subtitle="How dish ideas travel, adapt, and reappear — with honest confidence labels."
-    countLabel={`${sorted.length} ${sorted.length === 1 ? "thread" : "threads"}`}
+    countLabel={`${sorted.length} ${sorted.length === 1 ? "route" : "routes"}`}
     showToolbar={false}
     showFilters={false}
   />
 
   <section class="wrap browse-page">
-    <ErrorBoundary name="Thread browse">
+    <ErrorBoundary name="Route browse">
       <LineageBrowse
         client:load
         lineages={sorted}

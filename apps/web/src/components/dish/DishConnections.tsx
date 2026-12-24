@@ -491,7 +491,7 @@ export default function DishConnections({
               it is a group.
           */}
           <h4 className="dp-threads__heading" id={`${headingId}-threads`}>
-            Threads
+            Routes
           </h4>
 
           <ul className="dp-threads__list">

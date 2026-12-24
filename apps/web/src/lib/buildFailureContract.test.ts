@@ -82,9 +82,9 @@ const OTHER_DISH_FETCHING_PAGES: Array<{ name: string; path: string }> = [
  *
  *   atlas.astro           the map's initial dish list
  *   families/[slug].astro one family's dish list
- *   history/[slug].astro  one thread's detail
+ *   routes/[slug].astro   one route's detail
  *
- * `history/[slug].astro` is the sharpest case: its old catch fell
+ * `routes/[slug].astro` is the sharpest case: its old catch fell
  * through to the SAME 404 Response a genuinely-absent thread gets, so a
  * broken API baked a "Thread not found" page for EVERY thread.
  */
@@ -98,8 +98,8 @@ const ALWAYS_ABORT_PAGES: Array<{ name: string; path: string }> = [
     path: join(PAGES, "families", "[slug].astro"),
   },
   {
-    name: "history/[slug].astro",
-    path: join(PAGES, "history", "[slug].astro"),
+    name: "routes/[slug].astro",
+    path: join(PAGES, "routes", "[slug].astro"),
   },
   {
     // The source page.
@@ -134,7 +134,7 @@ const LIST_PAGES: Array<{ name: string; path: string }> = [
     name: "dishes/page/[n].astro",
     path: join(PAGES, "dishes", "page", "[n].astro"),
   },
-  { name: "history/index.astro", path: join(PAGES, "history", "index.astro") },
+  { name: "routes/index.astro", path: join(PAGES, "routes", "index.astro") },
   {
     name: "ingredients/index.astro",
     path: join(PAGES, "ingredients", "index.astro"),

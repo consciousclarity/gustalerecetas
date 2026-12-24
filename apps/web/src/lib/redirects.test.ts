@@ -41,15 +41,22 @@ describe("redirects — WP-C3's three rules are active", () => {
     assert.ok(active.has("/place"), "/place is redirected to /places");
   });
 
-  it("activates /lineages now that WP-C4 has landed", () => {
-    // WP-C4 moved the thread pages to /history. The old path is the
-    // one a reader with an old bookmark has, so it has to redirect.
+  it("sends /lineages and /history to /routes", () => {
+    // The route pages were /lineages, then /history, and are /routes
+    // since 2026-12-24. Both old paths are what a reader with an old
+    // bookmark has, so both redirect -- straight to /routes, no chain.
     const active = new Set(activeRedirects().map((r) => r.from));
-    assert.ok(active.has("/lineages"), "/lineages is redirected to /history");
-    assert.equal(redirectFor("/lineages"), "/history");
+    assert.ok(active.has("/lineages"), "/lineages is redirected");
+    assert.ok(active.has("/history"), "/history is redirected");
+    assert.equal(redirectFor("/lineages"), "/routes");
+    assert.equal(redirectFor("/history"), "/routes");
     assert.equal(
       redirectFor("/lineages/curry-spiced-stew"),
-      "/history/curry-spiced-stew",
+      "/routes/curry-spiced-stew",
+    );
+    assert.equal(
+      redirectFor("/history/curry-spiced-stew"),
+      "/routes/curry-spiced-stew",
     );
   });
 

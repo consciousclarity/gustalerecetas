@@ -81,10 +81,10 @@ export const HOME_WEEKLY_KICKER = "Dish of the week";
 export const HOME_WEEKLY_NO_CLAIM = "No sourced line for this dish yet.";
 
 /** The thread band's kicker. */
-export const HOME_THREAD_KICKER = "Follow a thread";
+export const HOME_THREAD_KICKER = "Follow a route";
 
 /** The thread band's link. */
-export const HOME_THREAD_LINK = "Follow the thread →";
+export const HOME_THREAD_LINK = "Follow the route →";
 
 /**
  * SABI'S THREAD-BAND LINE. It ADMITS.
@@ -94,10 +94,10 @@ export const HOME_THREAD_LINK = "Follow the thread →";
  * not the whole thread, and the gaps are real.
  */
 export const HOME_SABI_THREAD =
-  "A thread shows one line of kinship. Where a link is missing, the gap is real — I'll say so rather than draw it.";
+  "A route shows one line of kinship. Where a link is missing, the gap is real — I'll say so rather than draw it.";
 
 /** The thread band's empty line, when the thread has no dishes. */
-export const HOME_THREAD_EMPTY = "No dishes on this thread yet.";
+export const HOME_THREAD_EMPTY = "No dishes on this route yet.";
 
 /** The "Start with a dish" section's heading. */
 export const HOME_START_HEADING = "Start with a dish";
