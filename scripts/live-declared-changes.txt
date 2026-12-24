@@ -500,6 +500,15 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_se
 # dish is published and has no ingredient row).
 29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  ingredients +3
 29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  dish_ingredients +3
+# ── gus-261-unsourced-pilots-to-draft.sql ──────────────────────────────
+#
+# The five unsourced pilot dishes go back to draft. Status and timestamp
+# only, so NO table's row count moves and the honest declaration is +0 on
+# the one table it writes. `dishes +0` is the shape that says "this may
+# not change count" -- and the migration's own proofs assert the same
+# thing from the other side, by comparing every dish's status before and
+# after.
+f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
