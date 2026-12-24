@@ -147,6 +147,12 @@ the code, the history, and every branch.**
 `consciousclarity/gustale-state`. It is not a branch of this repo. Do not
 recreate it as one.
 
+**Source captures are private too (Rule 13).** A capture is a full copy
+of someone else's web page. They live in `gustale-state` under
+`captures/`; `docs/research-pilot-phase5/*-captures/` is gitignored here
+and filled by `bash scripts/sync-captures.sh`. New captures go to
+`gustale-state` by a PR to `state`. CI fails if one is tracked here.
+
 ### Start of every session
 
 ```bash

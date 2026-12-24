@@ -728,6 +728,15 @@ jobs:
       - name: The retired-host guard
         run: python3 scripts/check-no-legacy-recipes-domain.py
 
+      # ── SOURCE CAPTURES ARE PRIVATE (Rule 13) ─────────────────────
+      #
+      # A capture is a full copy of someone else's web page, and this
+      # repository is public. Captures live in the private
+      # gustale-state repo; .gitignore stops a plain `git add`, and
+      # this step stops a forced one.
+      - name: The private-captures guard
+        run: python3 scripts/check-no-public-captures.py
+
       # ── THE DISH REDIRECTS ─────────────────────────────────────────
       #
       # A dish merge retires a slug. Every inbound link to that slug --

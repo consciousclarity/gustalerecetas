@@ -43,7 +43,10 @@ def inspect_bundle(slug: str, repo: Path = REPO) -> tuple[dict, list[str]]:
     if not bundle_path.exists():
         return {}, [f"{slug}: missing bundle file {bundle_path.relative_to(repo)}"]
     if not captures_dir.exists():
-        return {}, [f"{slug}: missing captures directory {captures_dir.relative_to(repo)}"]
+        return {}, [
+            f"{slug}: missing captures directory {captures_dir.relative_to(repo)}"
+            " (captures are private, Rule 13: run `bash scripts/sync-captures.sh`)"
+        ]
 
     try:
         bundle = load_bundle(str(bundle_path))

@@ -347,6 +347,38 @@ cover.
 
 ---
 
+## Rule 13 — Source captures are private. They never go in this repo.
+
+**Owner, 2026-12-24.**
+
+A **capture** is the saved text of a source page, the file a bundle's
+locators are checked against: `<slug>-captures/<source-id>.txt`. It is
+a full copy of someone else's web page.
+
+**This repository is public.** A capture committed here republishes
+that page to anyone, with no licence to do so. So captures live in the
+private repository `consciousclarity/gustale-state`, under
+`captures/<slug>-captures/`, and go in there by a PR to `state`, like
+every other state change.
+
+**What stays here** is what Gustale itself says: the source's URL and
+the short quote (the locator) a claim rests on, in the bundle.
+
+**How the tools still find them.** `docs/research-pilot-phase5/<slug>-captures/`
+is gitignored. `bash scripts/sync-captures.sh [slug]` fills it from
+the private repo, so the locator gate, the phase-D scripts and the
+rehearse scripts work unchanged.
+
+**The guard.** `.gitignore` stops a plain `git add`;
+`scripts/check-no-public-captures.py` (a CI step) fails the build on a
+forced one.
+
+**History.** The 300 captures committed before 2026-12-24 were removed
+from the tree, not from git history: old commits still hold them.
+Purging them would need a history rewrite and a force-push of `main`,
+which Rule 2 forbids; only the owner can decide on that exception
+(Rule 10). No agent rewrites history to do it.
+
 ## Where these rules live in the rest of the repo
 
 | rule | also documented in |
@@ -359,6 +391,7 @@ cover.
 | Rule 6 | `docs/OPERATIONS-RUNBOOK.md` §16 |
 | Rule 11 | `docs/MIGRATION-GUARD-REFERENCE.md`, `docs/DATABASE-SAFETY.md` §1 |
 | Rule 12 | `docs/SINGLE-DOMAIN-AUDIT.md`, `scripts/check-no-legacy-recipes-domain.py` |
+| Rule 13 | `scripts/sync-captures.sh`, `scripts/check-no-public-captures.py`, `gustale-state/captures/README.md` |
 
 `docs/OPERATIONS-RUNBOOK.md` §1a was written **before** Rule 2 was
 absolute. It says "never overwrite them" but still describes
