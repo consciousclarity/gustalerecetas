@@ -19,6 +19,7 @@ import os
 import socket
 import ssl
 import sys
+import threading
 import time
 import urllib.request
 
@@ -26,6 +27,9 @@ SITE = os.environ.get("UPTIME_SITE", "https://gustale.com")
 API = os.environ.get("UPTIME_API", "https://api.gustale.com")
 TRIES = int(os.environ.get("UPTIME_TRIES", "4"))
 WAIT = float(os.environ.get("UPTIME_WAIT", "30"))
+# A socket timeout restarts with every byte, so a server that drips its
+# answer never trips it. This is the limit for one check, start to end.
+LIMIT = float(os.environ.get("UPTIME_LIMIT", "40"))
 CERT_DAYS = 14
 
 
@@ -77,21 +81,40 @@ CHECKS = [
 ]
 
 
+def run_all(checks: list) -> dict[str, str | None]:
+    """Run the checks side by side. None is good; a string is why not."""
+    results: dict[str, str | None] = {}
+
+    def one(name: str, check) -> None:  # noqa: ANN001
+        try:
+            check()
+            results[name] = None
+        except Exception as exc:  # any failure to answer is the finding
+            results[name] = str(exc) or type(exc).__name__
+
+    # Daemon threads: one that hangs cannot keep the process alive.
+    threads = [threading.Thread(target=one, args=c, daemon=True) for c in checks]
+    for thread in threads:
+        thread.start()
+    deadline = time.monotonic() + LIMIT
+    for thread in threads:
+        thread.join(max(0.0, deadline - time.monotonic()))
+    done = dict(results)
+    return {name: done.get(name, f"no complete answer in {LIMIT:.0f} s") for name, _ in checks}
+
+
 def main() -> int:
     pending = list(CHECKS)
     errors: dict[str, str] = {}
     for attempt in range(1, TRIES + 1):
-        still = []
-        for name, check in pending:
-            try:
-                check()
+        for name, why in run_all(pending).items():
+            if why is None:
                 errors.pop(name, None)
                 print(f"  ok    {name}")
-            except Exception as exc:  # any failure to answer is the finding
-                errors[name] = str(exc) or type(exc).__name__
-                still.append((name, check))
-                print(f"  down  {name}: {errors[name]} (try {attempt}/{TRIES})")
-        pending = still
+            else:
+                errors[name] = why
+                print(f"  down  {name}: {why} (try {attempt}/{TRIES})")
+        pending = [c for c in pending if c[0] in errors]
         if not pending:
             break
         if attempt < TRIES:

@@ -38,6 +38,9 @@ jobs:
 
       - name: Check
         id: check
+        # At most 4 x 40 s of checks and 3 x 30 s of waiting. The job has
+        # 10 minutes, so the step below always gets its turn.
+        timeout-minutes: 6
         run: python3 scripts/ci/uptime-check.py
 
       - name: Tell Telegram when the state changed
