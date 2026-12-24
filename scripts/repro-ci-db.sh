@@ -1264,6 +1264,17 @@ if ! grep -qE '0082_RAMEN_PAGE_FIXES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/
   fail=1
 fi
 
+# gus-261 -- the five unsourced pilot dishes back to draft. Guarded on the
+# five LIVE dish ids, so on this reproduction -- which carries its own copies
+# under different ids, because 0077 generates them -- it must skip.
+step "gus-261 the unsourced pilots to draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-261-unsourced-pilots-to-draft.sql" > /tmp/repro_gus261.log 2>&1 \
+  || { echo "  FAILED: gus-261"; grep -E 'ERROR' /tmp/repro_gus261.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS261_UNSOURCED_PILOTS_TO_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus261.log; then
+  echo "  FAILED: the gus-261 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.
