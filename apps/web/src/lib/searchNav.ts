@@ -186,8 +186,10 @@ export function isPrimaryNavActive(
       p.startsWith("/family/")
     );
   }
-  if (href === "/history") {
+  if (href === "/routes") {
     return (
+      p === "/routes" ||
+      p.startsWith("/routes/") ||
       p === "/history" ||
       p.startsWith("/history/") ||
       p === "/lineages" ||

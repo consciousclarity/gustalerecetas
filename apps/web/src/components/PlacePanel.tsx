@@ -182,7 +182,7 @@ export function PlacePanel({ place, dishes, totalDishes }: PlacePanelProps) {
           aria-selected={tab === "threads"}
           onClick={() => setTab("threads")}
         >
-          Threads
+          Routes
         </button>
       </div>
 
@@ -232,7 +232,7 @@ export function PlacePanel({ place, dishes, totalDishes }: PlacePanelProps) {
             <li key={t.slug} className="place-panel__thread">
               <a
                 className="place-panel__thread-name"
-                href={`/history/${t.slug}`}
+                href={`/routes/${t.slug}`}
               >
                 {t.name}
               </a>

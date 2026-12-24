@@ -42,7 +42,7 @@ export interface EvidenceLabelProps extends EvidenceInput {
    * The kind of thing the label is about. It changes the wording of
    * the title attribute, not the label itself.
    */
-  subject?: "claim" | "association" | "thread" | "beat";
+  subject?: "claim" | "association" | "route" | "beat";
   /**
    * Show the long meaning under the label. The default is the short
    * badge; the long form is for the evidence page.
