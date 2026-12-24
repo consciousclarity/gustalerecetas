@@ -408,7 +408,7 @@ practice_notes:
         - label: "Clear your seat promptly"
           text: "Finish without lingering so waiting diners outside can take the seat."
     source: "jnto-ramen-guide"
-    locator: "It is casual, quick food, but some of the most popular shops can have lines out the door. … Most ramen shops will feature short menus with only a few variations on their specialty bowls and some toppings priced separately. … Simply insert money, select your ramen, toppings, sides and drinks to dispense tickets. Pass the tickets to the chef and wait a few minutes as your order is prepared."
+    locator: "It is casual, quick food, but some of the most popular shops can have lines out the door. Since most shops are small, it is not polite to linger over your bowl. It is best to leave shortly after finishing your meal so the next person waiting in line can sit down. … Most ramen shops will feature short menus with only a few variations on their specialty bowls and some toppings priced separately. … Simply insert money, select your ramen, toppings, sides and drinks to dispense tickets. Pass the tickets to the chef and wait a few minutes as your order is prepared."
     canonical_key: "practice-note:ramen-japanese:p-ramen-how-to-order-at-a-counter"
   - key: f-asahikawa
     kind: preparation
