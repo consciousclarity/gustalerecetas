@@ -1009,13 +1009,24 @@ async function build(
    * scroll at every viewport width. */
   const sectionLinks = data ? buildSectionLinks() : [];
 
+  // A row is "related" when the matrix built it from a related_use or a
+  // modern_adaptation note; everything else is a regional form. Saying
+  // "28 forms" when 26 are regional and 2 are related hides the shape.
+  const craftRows = chapters.craft.rows;
+  const relatedRows = craftRows.filter(
+    (r) => r.place === "Related form" || r.place === "Modern form",
+  ).length;
   const firstScreenActionCounts = data
     ? {
         places: atlasPlaces.length,
         venues: depth?.venues.history.length ?? 0,
         recipes: hubRecipesForThisDish.length,
         chapters: historyBeats.length,
-        forms: chapters.craft.rows.length || data.variants.length,
+        forms: craftRows.length || data.variants.length,
+        regionalForms: craftRows.length
+          ? craftRows.length - relatedRows
+          : data.variants.length,
+        relatedForms: craftRows.length ? relatedRows : 0,
       }
     : undefined;
 

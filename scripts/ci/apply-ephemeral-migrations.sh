@@ -284,4 +284,5 @@ fi
 
 apply_sql_marker "Apply editorial scope and locale (0080)" "db/migrations/0080_editorial_scope_and_locale.sql" "m0080.log" "the editorial scope and locale fixes" "EDITORIAL_SCOPE_0080_PROOFS" 1
 apply_sql_marker "Apply the ramen ingredients (0081)" "db/migrations/0081_ramen_ingredients.sql" "m0081.log" "the ramen ingredients" "0081_RAMEN_INGREDIENTS_PROOFS" 1
+apply_sql_marker "Apply the ramen page fixes (0082)" "db/migrations/0082_ramen_page_fixes.sql" "m0082.log" "the ramen page fixes" "0082_RAMEN_PAGE_FIXES_PROOFS" 1
 apply_sql "Apply the WP-C4 thread fixtures" "packages/db/seed-wp-c4-thread-fixtures.sql"

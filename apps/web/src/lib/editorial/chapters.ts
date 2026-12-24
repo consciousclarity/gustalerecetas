@@ -416,7 +416,11 @@ export function buildDishChapters<B extends ChapterBeat>(
         },
       }),
       badge: exceptionBadge({
-        evidence: item.evidence,
+        // The API derives `evidence` from the SOURCE's class, so an
+        // editor's own "disputed" was lost and neither side of the
+        // birthplace dispute carried its badge. The item's confidence
+        // wins when it names a real label.
+        evidence: item.confidence === "disputed" ? "disputed" : item.evidence,
         oral: isOralTradition(`${item.label} ${item.scopeNote ?? ""}`),
       }),
     };
@@ -758,7 +762,12 @@ export function buildDishChapters<B extends ChapterBeat>(
   const essenceStatements: Statement[] = [];
   for (const item of culture) {
     if (matrix.ownedCulture.has(item.id)) continue;
+    // A dispute has two sides, and a page that shows one is wrong even
+    // when the other side repeats a date the timeline already carries.
+    // Never drop one side of a dispute as a repeat.
+    const disputed = item.confidence === "disputed";
     if (
+      !disputed &&
       told(
         `${item.label} ${item.periodLabel ?? ""} ${item.placeLabel ?? ""}`,
         item.citation?.title ?? null,
