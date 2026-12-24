@@ -581,7 +581,11 @@ describe("a practice note's canonical key", () => {
   });
 
   it("REJECTS a canonical key that is not practice-note:<slug>:<key>", () => {
-    for (const bad of ["practice-note:ramen", "culture:12", "ramen-japanese:p-x"]) {
+    for (const bad of [
+      "practice-note:ramen",
+      "culture:12",
+      "ramen-japanese:p-x",
+    ]) {
       const b = baseBundle({ practice_notes: [note({ canonical_key: bad })] });
       expect(depthBundleSchema.safeParse(b).success).toBe(false);
     }

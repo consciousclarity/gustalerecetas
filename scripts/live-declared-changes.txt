@@ -963,10 +963,10 @@ bundle:3b1778348d9833a3c519f8ae90c694467a3fa2d010d03e4cf3b80dc356652db0 dish_pra
 # `gus_bundles_applied`; only the binding for bytes that no longer exist is
 # removed here.
 
-bundle:d9187c18b6446b46d5b97dd018fa00f0243dae0656adc634022c200510a89398 sources +25 +0 +0
-bundle:d9187c18b6446b46d5b97dd018fa00f0243dae0656adc634022c200510a89398 dish_practice_notes +23 +0 +3
-bundle:d9187c18b6446b46d5b97dd018fa00f0243dae0656adc634022c200510a89398 dish_journey_beats +7 +0 +0
-bundle:d9187c18b6446b46d5b97dd018fa00f0243dae0656adc634022c200510a89398 dish_culture_items +6 +0 +0
+bundle:bf1f901fe2a06ea6471834ea8f29a9b5d9eb95a317815b1d682feb1546501632 sources +25 +0 +0
+bundle:bf1f901fe2a06ea6471834ea8f29a9b5d9eb95a317815b1d682feb1546501632 dish_practice_notes +23 +0 +3
+bundle:bf1f901fe2a06ea6471834ea8f29a9b5d9eb95a317815b1d682feb1546501632 dish_journey_beats +7 +0 +0
+bundle:bf1f901fe2a06ea6471834ea8f29a9b5d9eb95a317815b1d682feb1546501632 dish_culture_items +6 +0 +0
 
 bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 sources +4 +0 +0
 bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 dish_practice_notes +17 +0 +0
