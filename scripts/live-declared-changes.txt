@@ -489,6 +489,18 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_se
 165cfbc8cef2b6714cd00e1d7c245b488246963eefb8ab6aa3d01ee8c1e915da  dish_practice_notes +5
 165cfbc8cef2b6714cd00e1d7c245b488246963eefb8ab6aa3d01ee8c1e915da  dish_locations +5
 
+# ── 0081_ramen_ingredients.sql ────────────────────────────────────────
+#
+# The three ingredients of the ramen page: three catalogue rows
+# (wheat-noodles, seasoned-broth, kansui) and three dish rows.
+# Categories come from public.ingredient_categories ('noodle', 'broth');
+# kansui is core, not optional, and carries a preparation note.
+# Bound to the committed bytes of db/migrations/0081_ramen_ingredients.sql.
+# Expected deltas against live shape (confirmed against live: the ramen
+# dish is published and has no ingredient row).
+29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  ingredients +3
+29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  dish_ingredients +3
+
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
 # This bundle is NOT published to live. It is bound here because the
