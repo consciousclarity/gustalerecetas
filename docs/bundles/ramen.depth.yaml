@@ -376,7 +376,7 @@ practice_notes:
     country: "Japan"
     region: "Yokohama"
     context_kind: "documented_reception"
-    difference: "Founded on March 6, 1994 as the world's first ramen-themed amusement park, the Shin-Yokohama Ramen Museum brings renowned shops from across Japan together in one stop."
+    difference: "Founded on March 6, 1994, the Shin-Yokohama Ramen Museum brings renowned shops from across Japan together in one stop."
     source: "raumen-museum"
     locator: "Shin-Yokohama Ramen Museum was founded on March 6th, 1994 as the world's first Ramen-themed amusement park. Our concept has been to be the one-stop place to enjoy the flavors of this national dish from renowned shops across Japan without stepping on a plane."
     canonical_key: "practice-note:ramen-japanese:p-ramen-shin-yokohama-ramen-museum"
@@ -709,7 +709,7 @@ practice_notes:
     locator: "鶏ガラで取った澄んだ醤油スープがベースだが、表面に浮く液状の脂と、背脂をミンチにした塊のせいでこってり感も結構強い。麺は中細ストレートで少加水。"
     divergence_axes:
       geographic_granularity: "city"
-      base_thickener: "clear, dark soy soup from chicken bone"
+      base_thickener: "clear soy soup from chicken bone"
       fat_sweetener_acid: "lumps of minced pork back fat"
       structure_assembly: "medium-thin straight noodles"
   - key: f-hiroshima
@@ -874,7 +874,7 @@ journey_beats:
     evidence_kind: scholarly_interpretation
     place_role: circulation
     source: solt-2009
-    locator: "Chinese noodle-soup played a key role as an emergency food in this period, as noodles made of wheat-flour developed into one of the primary substitute staples for rice, and one of the foods most commonly served at black market pushcart stall operations. In addition, the majority of people serving Ch ūka soba at the yatai were Korean and Chinese laborers out of industrial work, returnees from the colonies, or decommissioned soldiers, illustrating the ways in which the noodles reflected the population movements and geopolitical changes of the early postwar period. … A notable increase in Ch ūka soba vending at small yatai carts occurred as a result of a swell in open-air food vending, despite a prohibition against all such activity between July 1, 1947 and February 15, 1950 stipulated by the Emergency Measures Ordinance for Eating and Drinking Establishments."
+    locator: "Chinese noodle-soup played a key role as an emergency food in this period, as noodles made of wheat-flour developed into one of the primary substitute staples for rice, and one of the foods most commonly served at black market pushcart stall operations. In addition, the majority of people serving Ch ūka soba at the yatai were Korean and Chinese laborers out of industrial work, returnees from the colonies, or decommissioned soldiers, illustrating the ways in which the noodles reflected the population movements and geopolitical changes of the early postwar period. … A notable increase in Ch ūka soba vending at small yatai carts occurred as a result of a swell in open-air food vending, despite a prohibition against all such activity between July 1, 1947 and February 15, 1950 stipulated by the Emergency Measures Ordinance for Eating and Drinking Establishments. … For example, an Occupation record of arrested vendors dated September 18, 1948 reveals that of the 191 names registered, twenty were arrested solely for serving food, while the 171 others were arrested for serving some form of alcohol"
   - key: b-1958-chikin-ramen
     place_name: "Osaka"
     lat: 34.6937
@@ -888,7 +888,7 @@ journey_beats:
     evidence_kind: scholarly_interpretation
     place_role: circulation
     source: solt-2009
-    locator: "And ō Momofuku, the founder of Nissin Foods Corporation and the celebrated inventor of the first instant ramen and cupped ramen, released in 1958 and 1970, respectively … On August 25, 1958, And ō personally began pitching boxes of Chikin Ramen to distributors at the Osaka wholesale market."
+    locator: "And ō Momofuku, the founder of Nissin Foods Corporation and the celebrated inventor of the first instant ramen and cupped ramen, released in 1958 and 1970, respectively … A much smaller company named Matsuda Sangy ō had already released an identical product in 1955 called Aji tsuke Ch ūka men (Flavored Chinese noodles), three years before the release of Chikin Ramen, but had not secured a patent, and was forced to halt production after a few months due to weak sales. … On August 25, 1958, And ō personally began pitching boxes of Chikin Ramen to distributors at the Osaka wholesale market."
   - key: b-1982-kitakata
     place_name: "Kitakata"
     lat: 37.65
