@@ -1249,3 +1249,15 @@ bundle:0d705d2edb5bca29ad63b4c52844511a96d32540d211b6ecdbb448cdc1faf4f2  sources
 # nothing: every row is new, so the per-action counts are inserts alone.
 bundle:6c3248b8c7ab2c555aa3019492654850e190bcae303ffae83b070928c66a2321  dish_practice_notes +19 +0 +0
 bundle:6c3248b8c7ab2c555aa3019492654850e190bcae303ffae83b070928c66a2321  sources +4 +0 +0
+
+# ── 0081_ramen_ingredients.sql ────────────────────────────────────────
+#
+# The three ingredients of the ramen page: three catalogue rows
+# (wheat-noodles, seasoned-broth, kansui) and three dish rows.
+# Categories come from public.ingredient_categories ('noodle', 'broth');
+# kansui is core, not optional, and carries a preparation note.
+# Bound to the committed bytes of db/migrations/0081_ramen_ingredients.sql.
+# Expected deltas against live shape (confirmed against live: the ramen
+# dish is published and has no ingredient row).
+f0de350f01c47dabbf8fb0bb2c12a4c3db4edf3df71f9acfe858859eb698de0d  ingredients +3
+f0de350f01c47dabbf8fb0bb2c12a4c3db4edf3df71f9acfe858859eb698de0d  dish_ingredients +3
