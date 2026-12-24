@@ -6,7 +6,7 @@ long form; `MEMORY.md` keeps one-line pointers to it.
 Companion documents:
 - `docs/DATABASE-SAFETY.md` — the live-database refusal rules.
 - `docs/INCIDENT-2026-11-06-live-db-drop.md` — the accidental live drop and its restore.
-- `docs/INCIDENT-2026-11-06-api-outage-password.md` — the API authentication outage.
+- `gustale-state: .hermes/REPORTS/INCIDENT-2026-11-06-api-outage-password.md` — the API authentication outage.
 - `docs/ci-workflow-patch-evidence.md` — why the workflow patch makes CI step 15 pass.
 
 ---
@@ -570,13 +570,13 @@ This runbook is the long form. `MEMORY.md` holds one-line pointers to:
 |---|---|
 | §1-3, §5-8, §11-17 | this file |
 | drinks / `content_type` | `docs/DRINK-CONTENT-TYPE-VERIFICATION.md` |
-| Hindsight write failure | `docs/HINDSIGHT-WRITE-FAILURE.md` |
+| Hindsight write failure | `gustale-state: .hermes/REPORTS/moved-from-public-2026-12-24/HINDSIGHT-WRITE-FAILURE.md` |
 | the live DB wipe | `docs/INCIDENT-2026-11-06-live-db-drop.md` |
-| the API outage | `docs/INCIDENT-2026-11-06-api-outage-password.md` |
+| the API outage | `gustale-state: .hermes/REPORTS/INCIDENT-2026-11-06-api-outage-password.md` |
 | database safety policy | `docs/DATABASE-SAFETY.md` |
 | the CI workflow patch evidence | `docs/ci-workflow-patch-evidence.md` |
-| the Hermes/MiniMax configuration | `docs/HERMES-MINIMAX-CONFIG.md` |
-| the Recipes task (ADR-007 amendment, resume state) | `docs/ADR-007-A1-recipes-confidence-autopublish-contributors-language-urls.md`, `docs/RECIPES-TASK-RESUME.md` |
+| the Hermes/MiniMax configuration | `gustale-state: .hermes/REPORTS/moved-from-public-2026-12-24/HERMES-MINIMAX-CONFIG.md` |
+| the Recipes task (ADR-007 amendment, resume state) | `docs/ADR-007-A1-recipes-confidence-autopublish-contributors-language-urls.md`, `gustale-state: .hermes/REPORTS/moved-from-public-2026-12-24/RECIPES-TASK-RESUME.md` |
 
 The **full** incident reports — the ones that name credential values and fingerprints —
 also live in the **private** repo under `.hermes/REPORTS/`. The public copies carry

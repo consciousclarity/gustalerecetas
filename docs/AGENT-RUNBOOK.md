@@ -335,7 +335,7 @@ over the cap returns error **2013**.
 
 `session-guard` rotates **only** `MINIMAX_OAUTH_MAX_TOKEN`.
 
-Detail: `docs/HERMES-MINIMAX-CONFIG.md`
+Detail: `gustale-state: .hermes/REPORTS/moved-from-public-2026-12-24/HERMES-MINIMAX-CONFIG.md`
 
 ---
 
@@ -358,7 +358,7 @@ Docker is **forbidden** as a back door (Rule 3).
 Fixed 2026-11-08 when the owner swapped the key; `last_memory_write_at`
 moves again now.
 
-Detail: `docs/HINDSIGHT-WRITE-FAILURE.md`
+Detail: `gustale-state: .hermes/REPORTS/moved-from-public-2026-12-24/HINDSIGHT-WRITE-FAILURE.md`
 
 ---
 

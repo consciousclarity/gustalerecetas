@@ -375,6 +375,14 @@ jobs:
           echo "needs_a11y=$needs_a11y" >> "$GITHUB_OUTPUT"
           echo "=> needs_api_image=$needs_api_image needs_web_image=$needs_web_image needs_a11y=$needs_a11y"
 
+      - name: The private-state guard
+        # This repository is public; agent state and session handoffs
+        # live in gustale-state. It runs in this job because a handoff
+        # is a docs-only change, and docs-only PRs skip `lint`.
+        run: |
+          python3 scripts/check-no-private-state.py --self-test
+          python3 scripts/check-no-private-state.py
+
       # The CI gate's own tests run HERE, in the one job that always
       # runs.
       #
@@ -3063,8 +3071,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          R_CHANGES: ${{ needs.changes.result }}
         run: |
           set -euo pipefail
+          # The `changes` job holds the guards that must run on EVERY
+          # pull request. A docs-only one skips the jobs the script
+          # judges, so a failed guard has to be refused here.
+          if [ "$R_CHANGES" != "success" ]; then
+            echo "::error::CI gate failed: 'Detect changed paths' concluded with '$R_CHANGES'"
+            exit 1
+          fi
           python3 scripts/check-ci-gate.py "${{ github.event.pull_request.number || 0 }}"
 
       - name: Judge the CI result (merge group)
