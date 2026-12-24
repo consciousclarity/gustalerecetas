@@ -943,6 +943,19 @@ export interface AtlasAssociation {
   };
   reviewState: string;
   /**
+   * The documents a reviewed place rests on, the primary one first. Absent
+   * on an older API.
+   */
+  sources?: {
+    label: string;
+    href: string | null;
+    title: string;
+    publisher: string | null;
+    year: number | null;
+    sourceId: string;
+    sourceClass: string | null;
+  }[];
+  /**
    * The database's own notes about the row are NOT in this payload.
    *
    * `explanation`, `legacyValue` and `provenance` are migration notes

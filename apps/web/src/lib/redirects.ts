@@ -86,8 +86,19 @@ export interface RedirectRule {
  */
 export const REDIRECT_RULES: readonly RedirectRule[] = [
   {
+    // THE SECTION IS "ROUTES" (owner's decision, 2026-12-24): one name
+    // for the menu, the title and the address. Every `/history/...`
+    // page has a `/routes/...` page with the same slug.
+    from: "/history",
+    to: "/routes",
+    reason:
+      "The section is called Routes in the menu, the page title and the address.",
+    targetBuiltBy: "design/routes",
+    targetExists: true,
+  },
+  {
     from: "/lineages",
-    to: "/history",
+    to: "/routes",
     reason:
       "The public concept becomes a thread inside History. The path moves with WP-C4.",
     targetBuiltBy: "WP-C4",

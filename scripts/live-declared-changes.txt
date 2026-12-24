@@ -425,6 +425,22 @@ e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  statements -4
 620842866b39d4cdec3562fc5d743b424eb22e3e747ff401b834bf749a5f0a78  media +0
 620842866b39d4cdec3562fc5d743b424eb22e3e747ff401b834bf749a5f0a78  ingredients +0
 
+# ── gus-260: falafel and shakshuka places ─────────────────────────────
+#
+# `db/migrations/gus-260-falafel-shakshuka-places.sql`.
+#
+# Withdraws four unsourced Israel associations (UPDATE), adds six sourced
+# ones with one citation each and three sources, and removes falafel's
+# "Israeli cuisine" category link. Measured on a copy of the CI database
+# carrying the live state of both dishes.
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dish_place_associations +6
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  association_sources +6
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  sources +3
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dish_categories -1
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dishes +0
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dish_dish_cuisines +0
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_sentences +0
+
 # ── 0077_dish_divergence_taxonomy.sql ────────────────────────────────────
 #
 # Culinary polysemy & geographic divergence taxonomy (Tiers 1-4),
@@ -934,9 +950,17 @@ bundle:3b1778348d9833a3c519f8ae90c694467a3fa2d010d03e4cf3b80dc356652db0 dish_pra
 # sensory portrait renders, only the FIRST operable study renders,
 # zero how_achieved/what_is_perceived fields, and comparisons share
 # one named axis with what_changes on each entry.
+#
+# THE RAMEN BUNDLE'S DIGEST MOVED ON 2026-12-24. Its `dish.slug` was
+# corrected from `ramen-japanese` to `ramen`, because migration 0077
+# promoted that row in place and the importer resolves the dish BY
+# SLUG. The bytes changed, so the binding is re-issued against the new
+# digest; the deltas are unchanged, because the bundle still writes the
+# same four sources and the same eighteen notes. The apply it recorded
+# is history and stays in `gus_bundles_applied` under the old digest.
 
-bundle:4d594c48b2e41ae6f5e2d283ddf87d53d330188cee19a6c833e2d6632355c0b2 sources +4 +0 +0
-bundle:4d594c48b2e41ae6f5e2d283ddf87d53d330188cee19a6c833e2d6632355c0b2 dish_practice_notes +18 +0 +0
+bundle:d0fd2422782e322fe536c491cfabba0b4fc39a671d844389c6a4718e91a2f3ad sources +4 +0 +0
+bundle:d0fd2422782e322fe536c491cfabba0b4fc39a671d844389c6a4718e91a2f3ad dish_practice_notes +18 +0 +0
 
 bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 sources +4 +0 +0
 bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 dish_practice_notes +17 +0 +0

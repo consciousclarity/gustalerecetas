@@ -5,6 +5,13 @@
 # the noodles springy, how a diner orders and eats at a ramen shop, what
 # to ask, where regional ramen sits today, and one operable study.
 #
+# THE DISH SLUG. The bundle was written and applied when the dish's slug
+# was `ramen-japanese`. Migration 0077 promoted that row in place to the
+# canonical slug `ramen`, so the importer -- which resolves the dish BY
+# SLUG -- could no longer find it. The slug is corrected here; the file
+# name and the bundle_key are not, because `gus_bundles_applied` records
+# the apply under this bundle_key and that record is history.
+#
 # Every note carries ONE source and the exact passage it comes from. The
 # locators are quoted verbatim from the captured source text in
 # docs/research-pilot-phase5/ramen-japanese-captures/ and verified
@@ -16,7 +23,7 @@
 format_version: 1
 bundle_key: ramen-japanese.depth
 dish:
-  slug: ramen-japanese
+  slug: ramen
   name: Ramen
 
 sources:

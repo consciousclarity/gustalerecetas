@@ -616,7 +616,7 @@ test("the family's fixed sentence is the SPEC's words", () => {
 test("Sabi's family line is the SPEC's words", () => {
   assert.equal(
     FAMILY_SABI_NO_HISTORY,
-    "Looking for history? Families don't carry any. Follow a thread instead.",
+    "Looking for history? Families don't carry any. Follow a route instead.",
   );
 });
 

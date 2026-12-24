@@ -87,8 +87,8 @@ const PAGES = [
     expect: ["Food families"],
   },
   {
-    name: "history",
-    url: "/history",
+    name: "routes",
+    url: "/routes",
     ready: "h1",
     expect: ["History & connections"],
   },

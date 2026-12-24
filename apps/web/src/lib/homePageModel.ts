@@ -74,6 +74,7 @@ export interface HomeDishCard {
     alt: string;
     width?: number;
     height?: number;
+    variants?: Record<string, string> | null;
   } | null;
   description: string | null;
 }
@@ -94,6 +95,7 @@ export interface HomeWeeklyDish {
     alt: string;
     width?: number;
     height?: number;
+    variants?: Record<string, string> | null;
   } | null;
   claim: {
     /** The row's own sentence. */
@@ -447,6 +449,7 @@ export async function buildHomePageModel(): Promise<HomePageModel> {
             alt: dish.cover.altText || `A photograph of ${dish.canonicalName}`,
             width: dish.cover.width ?? undefined,
             height: dish.cover.height ?? undefined,
+            variants: dish.cover.variantsUrls ?? null,
           }
         : null,
       description: dish.shortDescription || null,
@@ -475,6 +478,7 @@ export async function buildHomePageModel(): Promise<HomePageModel> {
               `A photograph of ${weeklyPick.dish.canonicalName}`,
             width: weeklyPick.dish.cover.width ?? undefined,
             height: weeklyPick.dish.cover.height ?? undefined,
+            variants: weeklyPick.dish.cover.variantsUrls ?? null,
           }
         : null,
       /*

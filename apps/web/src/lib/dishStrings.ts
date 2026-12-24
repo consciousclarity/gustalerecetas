@@ -287,7 +287,7 @@ export const DISH_STEP5_STRINGS = {
   /** §4.10: the "Continue exploring" heading. */
   continueExploring: "Continue exploring",
   /** §4.10: the four paths, in the spec's order. */
-  pathSameThread: "Same thread",
+  pathSameThread: "Same route",
   pathSameFamily: "More from this family",
   pathSharedIngredient: "Shares a key ingredient",
   pathSamePlace: "Eaten in the same place",
@@ -339,8 +339,8 @@ export const DISH_WHERE_STRINGS = {
   mapEmpty: "No place with coordinates is recorded for this dish yet.",
   /** The "Where it belongs" section's empty line. */
   placesEmpty: "No places are associated with this dish yet.",
-  /** The heading of the related-dishes group. */
-  relatedHeading: "Places of related dishes",
+  /** The heading of the places it was adapted in or introduced to. */
+  relatedHeading: "Where it travelled",
   /** The heading of the legacy group. */
   legacyHeading: "Unverified associations",
   /** The note under the legacy group's heading. */

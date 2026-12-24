@@ -44,7 +44,7 @@
 
 import { db } from "@gustale/db";
 import { dishes, dishPlaceAssociations } from "@gustale/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { beforeAll, describe, expect, it } from "vitest";
 import { buildServer } from "../src/server.js";
@@ -77,6 +77,15 @@ type AtlasAssociation = {
     research: string | null;
   };
   reviewState: string;
+  sources: {
+    label: string;
+    href: string | null;
+    title: string;
+    publisher: string | null;
+    year: number | null;
+    sourceId: string;
+    sourceClass: string | null;
+  }[];
   legacyValue: string | null;
   provenance: string;
 };
@@ -522,6 +531,82 @@ describe("GET /api/dishes/:slug/atlas — places & traditions", () => {
   });
 });
 
+describe("GET /api/dishes/:slug/atlas — what a place rests on", () => {
+  it("sends an association's documents, the primary first, without the locator", async () => {
+    const [dish] = await db
+      .select({ id: dishes.id })
+      .from(dishes)
+      .where(eq(dishes.slug, "rendang"))
+      .limit(1);
+    const [association] = await db
+      .select({ id: dishPlaceAssociations.id })
+      .from(dishPlaceAssociations)
+      .where(
+        and(
+          eq(dishPlaceAssociations.dishId, dish!.id),
+          eq(dishPlaceAssociations.entityKind, "place"),
+        ),
+      )
+      .limit(1);
+    const made = (await db.execute(sql`
+      INSERT INTO sources (source_type, title, publisher, year, url, source_class)
+      VALUES
+        ('web', 'ZZ the primary', 'A journal', 2020, 'https://example.org/1', 'S2'),
+        ('web', 'AA the second', NULL, NULL, 'https://example.org/2', 'S3'),
+        ('web', 'Wikipedia', NULL, NULL, 'https://en.wikipedia.org/wiki/X', 'S6')
+      RETURNING id, title
+    `)) as unknown as { id: string; title: string }[];
+
+    try {
+      const before = await app.inject({
+        method: "GET",
+        url: "/api/content-version",
+      });
+      for (const s of made) {
+        await db.execute(sql`
+          INSERT INTO association_sources
+            (association_id, source_id, locator, is_primary)
+          VALUES (${association!.id}, ${s.id}, '[s01-internal-key]',
+                  ${s.title === "ZZ the primary"})
+        `);
+      }
+      const body = await getAtlas("rendang");
+      const row = body.placesAndTraditions.find(
+        (a) => a.id === association!.id,
+      );
+      expect(row?.sources.map((s) => s.title)).toEqual([
+        "ZZ the primary",
+        "AA the second",
+      ]);
+      expect(row?.sources[0]).toMatchObject({
+        label: "A journal",
+        href: "https://example.org/1",
+        year: 2020,
+      });
+      // The locator holds a capture key: a maintainer's note.
+      expect(JSON.stringify(body)).not.toContain("s01-internal-key");
+      // The other rows say plainly that they have none.
+      for (const other of body.placesAndTraditions)
+        if (other.id !== association!.id) expect(other.sources).toEqual([]);
+
+      // Linking a source moves no row count and no dish, so the rebuild
+      // timer has to see it in the content version.
+      const after = await app.inject({
+        method: "GET",
+        url: "/api/content-version",
+      });
+      expect(after.json().version).not.toBe(before.json().version);
+    } finally {
+      for (const s of made) {
+        await db.execute(
+          sql`DELETE FROM association_sources WHERE source_id = ${s.id}`,
+        );
+        await db.execute(sql`DELETE FROM sources WHERE id = ${s.id}`);
+      }
+    }
+  });
+});
+
 describe("GET /api/dishes/:slug/atlas — history & connections", () => {
   it("returns only PUBLISHED claims, and says which ones", async () => {
     const body = await getAtlas("falafel");
@@ -545,6 +630,39 @@ describe("GET /api/dishes/:slug/atlas — history & connections", () => {
         claim.independence === null ||
           ["single", "corroborated", "dependent"].includes(claim.independence),
       ).toBe(true);
+    }
+  });
+
+  it("never names a dish that is not published", async () => {
+    const all = await db
+      .select({ slug: dishes.slug, status: dishes.status })
+      .from(dishes);
+    const isPublished = new Map(all.map((d) => [d.slug, d.status]));
+    let checked: { slug: string; other: string } | null = null;
+    for (const d of all.filter((x) => x.status === "published")) {
+      const body = await getAtlas(d.slug);
+      const other = body.historyAndConnections.connections[0]?.other.slug;
+      if (!other) continue;
+      expect(isPublished.get(other)).toBe("published");
+      checked = { slug: d.slug, other };
+      break;
+    }
+    if (!checked) return; // This database has no connected dishes.
+
+    await db
+      .update(dishes)
+      .set({ status: "archived" })
+      .where(eq(dishes.slug, checked.other));
+    try {
+      const body = await getAtlas(checked.slug);
+      expect(
+        body.historyAndConnections.connections.map((c) => c.other.slug),
+      ).not.toContain(checked.other);
+    } finally {
+      await db
+        .update(dishes)
+        .set({ status: "published" })
+        .where(eq(dishes.slug, checked.other));
     }
   });
 

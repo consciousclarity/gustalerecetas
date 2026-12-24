@@ -73,7 +73,7 @@ const PATHS = [
   { path: "/dishes/new", slug: "dishes-new" },
   { path: "/families", slug: "families" },
   { path: "/regions", slug: "regions" },
-  { path: "/history", slug: "history" },
+  { path: "/routes", slug: "routes" },
   // WP-C4: the source index is Journey 4's last leg's landing page.
   { path: "/sources", slug: "sources" },
   // WP-V4 Step 6: the recipes hub (herb-green theme).
@@ -126,7 +126,7 @@ const PATHS = [
    * MOVEMENT, so the movements section is on the page too.
    */
   {
-    path: "/history/curry-spiced-stew",
+    path: "/routes/curry-spiced-stew",
     slug: "thread",
     /*
      * THE WAIT DEPENDS ON THE WIDTH, BECAUSE THE PAGE HAS TWO

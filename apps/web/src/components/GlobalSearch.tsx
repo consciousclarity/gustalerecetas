@@ -24,7 +24,7 @@ const MIN_QUERY_LENGTH = 2;
 const GROUP_LABELS: Record<SearchGroupType, string> = {
   dish: "Dishes",
   family: "Food families",
-  lineage: "Threads",
+  lineage: "Routes",
   ingredient: "Ingredients",
   place: "Places",
 };

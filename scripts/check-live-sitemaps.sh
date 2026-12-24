@@ -126,11 +126,11 @@ count_family_urls() {
   fetch_sitemap "$host" | grep -c "<loc>[^<]*/family/"
 }
 
-# WP-C4: the thread pages moved from /lineages/<slug> to /history/<slug>,
-# so the sitemap lists /history/.
+# The route pages moved from /lineages/<slug> to /history/<slug>, then
+# to /routes/<slug> (2026-12-24), so the sitemap lists /routes/.
 count_thread_urls() {
   local host="$1"
-  fetch_sitemap "$host" | grep -c "<loc>[^<]*/history/"
+  fetch_sitemap "$host" | grep -c "<loc>[^<]*/routes/"
 }
 
 count_ingredient_urls() {

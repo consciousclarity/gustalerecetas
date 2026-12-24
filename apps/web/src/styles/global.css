@@ -288,6 +288,45 @@ html {
   scroll-behavior: smooth;
 }
 
+/* A reader who asked their system for less motion gets jumps, not
+   glides: an anchor link or "Skip to content" moves at once. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ── Skip to content ── */
+.gst-skip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1000;
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.gst-skip:not(:focus-visible) {
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+}
+/* The target takes focus so the next Tab continues from the content;
+   it is not itself a control, so it draws no ring. */
+main:focus {
+  outline: none;
+}
+/* The masthead is sticky and opaque: a jump to #main lands the top of
+   the content BELOW it, as the section anchors already do, so the
+   breadcrumb that takes the next Tab is in view. */
+main#main {
+  scroll-margin-top: calc(var(--nav-h) + var(--space-4));
+}
+
 /* ── Focus styles ── */
 /* PR 1 — one focus ring, everywhere.
    The old rule hard-coded `outline: 2px solid var(--accent)` and left

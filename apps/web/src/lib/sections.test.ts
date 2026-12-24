@@ -10,11 +10,11 @@ import {
 describe("siteSections — the five sections", () => {
   it("has exactly five, in PAGES.md's order", () => {
     // PAGES.md: "All pages share the masthead (Sabi mark + wordmark,
-    // Atlas - Dishes - Threads - Ingredients - Recipes, search, 'Add
+    // Atlas - Dishes - Routes - Ingredients - Recipes, search, 'Add
     // a dish')".
     assert.deepEqual(
       [...SECTION_LABELS],
-      ["Atlas", "Dishes", "Threads", "Ingredients", "Recipes"],
+      ["Atlas", "Dishes", "Routes", "Ingredients", "Recipes"],
     );
   });
 
@@ -24,7 +24,11 @@ describe("siteSections — the five sections", () => {
     // section of the atlas.
     assert.ok(
       !SECTION_LABELS.includes("History" as never),
-      '"History" is now "Threads"',
+      '"History" is now "Routes"',
+    );
+    assert.ok(
+      !SECTION_LABELS.includes("Threads" as never),
+      '"Threads" is now "Routes"',
     );
     assert.ok(
       !SECTION_LABELS.includes("Families" as never),
@@ -65,9 +69,8 @@ describe("siteSections — the single build", () => {
     assert.equal(by["Atlas"].path, "/atlas");
     assert.equal(by["Dishes"].path, "/dishes");
     assert.equal(by["Ingredients"].path, "/ingredients");
-    // The section is NAMED "Threads" and SERVED at /history: the page
-    // has always been there, and the navigation is what changed.
-    assert.equal(by["Threads"].path, "/history");
+    // One name for the menu, the title and the address (2026-12-24).
+    assert.equal(by["Routes"].path, "/routes");
     assert.equal(by["Recipes"].path, "/recipes");
   });
 
@@ -90,10 +93,9 @@ describe("siteSections — the single build", () => {
 
 describe("SECTION_PATHS", () => {
   it("are the paths the site actually serves", () => {
-    // WP-C4 moved the thread section's PATH to "/history". The old
-    // "/lineages" path now 301s to it, and the section's NAME became
-    // "Threads" in WP-V4 Step 1.
-    assert.equal(SECTION_PATHS["Threads"], "/history");
+    // The route section is served at "/routes". The old "/history"
+    // and "/lineages" paths 301 to it.
+    assert.equal(SECTION_PATHS["Routes"], "/routes");
     // WP-C3 gave the Atlas its own page: the map, the filter rail and
     // the place panel live at /atlas, and "/" is the home page again.
     assert.equal(SECTION_PATHS["Atlas"], "/atlas");
@@ -120,12 +122,20 @@ describe("isSectionActive", () => {
       "the SINGULAR family path still counts",
     ],
     ["/families", "/family/", true, "the singular family path, trailing slash"],
-    ["/history", "/history", true, "the thread index"],
-    ["/history", "/history/threads", true, "a thread page"],
-    // The OLD path still lights the History nav, because a reader who
-    // lands on /lineages is 301'd into /history.
-    ["/history", "/lineages", true, "the old thread index still counts"],
-    ["/history", "/lineages/threads", true, "the old thread path still counts"],
+    ["/routes", "/routes", true, "the route index"],
+    ["/routes", "/routes/curry-spiced-stew", true, "a route page"],
+    // The OLD paths still light the Routes nav, because a reader who
+    // lands on them is 301'd into /routes.
+    ["/routes", "/history", true, "the old /history index still counts"],
+    [
+      "/routes",
+      "/history/curry-spiced-stew",
+      true,
+      "an old /history page still counts",
+    ],
+    ["/routes", "/lineages", true, "the old lineage index still counts"],
+    ["/routes", "/lineages/threads", true, "the old lineage path still counts"],
+    ["/routes", "/routesque", false, "a lookalike prefix does not count"],
     ["/about", "/about/evidence", true, "a sub-page of About"],
     ["/about", "/about", true, "About itself"],
     ["/dishes", "/families/curry", false, "a family page is not a dish"],
