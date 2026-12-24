@@ -104,7 +104,7 @@ export async function getStaticPaths() {
   }
   try {
     const res = await fetch(`${apiBase}/api/lineages`);
-    if (!res.ok) throw new Error(`Threads list returned ${res.status}`);
+    if (!res.ok) throw new Error(`Routes list returned ${res.status}`);
     const json = (await res.json()) as {
       lineages: Array<{ slug: string }>;
     };
@@ -114,7 +114,7 @@ export async function getStaticPaths() {
     // bakes a site with a SINGLE thread page and reports success. The
     // `!apiBase` case above is different and stays: with no API
     // configured there is nothing to fetch. See lib/buildFailure.ts.
-    throw buildAbort("the thread list", err);
+    throw buildAbort("the route list", err);
   }
 }
 
@@ -140,7 +140,7 @@ try {
 }
 
 if (!data) {
-  return new Response("Thread not found", { status: 404 });
+  return new Response("Route not found", { status: 404 });
 }
 
 const lin = data.lineage;
@@ -252,7 +252,7 @@ function claimsForStep(stepNumber: number) {
   <Breadcrumbs
     crumbs={[
       { href: "/", label: "Home" },
-      { href: "/history", label: "History & connections" },
+      { href: "/routes", label: "Routes" },
       { label: lin.name },
     ]}
   />
@@ -260,7 +260,7 @@ function claimsForStep(stepNumber: number) {
   {/* ─── The header ─────────────────────────────────────────────── */}
   <section class="thread-head wrap">
     <p class="thread-head__kicker">
-      Thread · {counts.steps} {counts.steps === 1 ? "dish" : "dishes"} ·{" "}
+      Route · {counts.steps} {counts.steps === 1 ? "dish" : "dishes"} ·{" "}
       {threadEvidenceLabel}
     </p>
     <h1 class="thread-head__title">{lin.name}</h1>
@@ -322,7 +322,7 @@ function claimsForStep(stepNumber: number) {
               lines={lines}
               loadingText="The map is loading."
               fallbackText="The map couldn't load. Every place is listed below it."
-              emptyText="The record holds no point for this thread's places yet."
+              emptyText="The record holds no point for this route's places yet."
             />
           </div>
 
@@ -620,7 +620,7 @@ function claimsForStep(stepNumber: number) {
             captionFor={(step) =>
               threadGlanceCaption(step.number, threadPlace(step))
             }
-            emptyText="The record holds no point for this thread's places yet."
+            emptyText="The record holds no point for this route's places yet."
           />
 
           {/*
@@ -755,8 +755,8 @@ function claimsForStep(stepNumber: number) {
 
         {/* ─── Closing ─────────────────────────────────────────────── */}
         <p class="thread-closing wrap">
-          <a href="/history" class="thread-closing__link"
-            >← All threads</a
+          <a href="/routes" class="thread-closing__link"
+            >← All routes</a
           >
         </p>
       </>

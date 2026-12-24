@@ -395,7 +395,7 @@ describe("the shared masthead", () => {
 describe("the navigation", () => {
   it("it is the five sections PAGES.md names, in that order", () => {
     const sections = read("lib/sections.ts");
-    const order = ["Atlas", "Dishes", "Threads", "Ingredients", "Recipes"];
+    const order = ["Atlas", "Dishes", "Routes", "Ingredients", "Recipes"];
     let at = -1;
     for (const label of order) {
       const next = sections.indexOf(`"${label}",`);
@@ -409,9 +409,9 @@ describe("the navigation", () => {
     );
   });
 
-  it("Threads is the NAME and /history is the PATH", () => {
+  it("Routes is the name and /routes is the path", () => {
     const sections = read("lib/sections.ts");
-    assert.match(sections, /Threads:\s*"\/history"/);
+    assert.match(sections, /Routes:\s*"\/routes"/);
   });
 });
 

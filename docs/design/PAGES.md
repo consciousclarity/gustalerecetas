@@ -1,7 +1,7 @@
 # Every page except the dish page
 
 **Status:** approved 2026-12-17 (direction 2). The dish page is in `DISH-PAGE.md`. Sabi's rules are in `SABI.md`.
-Renders: `reference/v2-*.jpg`. All pages share the masthead (Sabi mark + wordmark, Atlas · Dishes · Threads ·
+Renders: `reference/v2-*.jpg`. All pages share the masthead (Sabi mark + wordmark, Atlas · Dishes · Routes ·
 Ingredients · Recipes, search, "Add a dish"), the footer, the tokens and the components in `COMPONENTS.md`.
 Every page works at 390 px and 1440 px; "‹…›" below means data from the API.
 
@@ -88,12 +88,17 @@ circle at its centre. A city stays a point. The key says "A country is shaded wh
 region is drawn at its centre, so its area is approximate." A country with no shape in the file
 falls back to the circle.
 
-## Thread `/history/<slug>` — the scroll story
-Header: kicker "Thread · ‹n› dishes · ‹label›", H1, the definition, a Sabi line, and the note "A thread records a
+## Route `/routes/<slug>` — the scroll story
+**Name (2026-12-24):** the section is **Routes** in the menu, the page title and the address. It used to be
+"Threads" in the menu, "History & connections" on the page and `/history` in the address — three names for one place.
+`/history/*` and `/lineages/*` 301 to `/routes/*` (`lib/redirects.ts`). "Route" fits the atlas: a dish idea travels
+along a route between places. Internal names (`thread.css`, `ThreadGlance`, `lineage` in the API) stay as they are.
+
+Header: kicker "Route · ‹n› dishes · ‹label›", H1, the definition, a Sabi line, and the note "A route records a
 shared idea… a resemblance never becomes an arrow." Body ≥ 1200 px: a **sticky map** (7fr) and the **steps** (5fr). As
 a step enters the viewport its point grows, the others become outlined circles, and Sabi flies to it. Lines only
 for recorded movements. Between two steps with no source linking them, Sabi says so. "Skip the story, show the list"
-link above. Then **"The thread at a glance"**: small multiples, one mini map per dish, same scale and key.
+link above. Then **"The route at a glance"**: small multiples, one mini map per dish, same scale and key.
 < 1200 px: steps stacked, each with a static locator; no scroll-driven map. Reduced motion: no flying, no camera moves.
 
 ### WP-V4 Step 4 — the implemented Thread
@@ -215,7 +220,7 @@ fix reverted and the snapshot in place, and it failed with the exact production 
 A gate that has never been seen to fail is a gate whose passing means nothing.
 
 ## Search `/search?q=`
-The query in a large field, result-type chips with counts (All · Dishes · Ingredients · Places · Threads · Families),
+The query in a large field, result-type chips with counts (All · Dishes · Ingredients · Places · Routes · Families),
 grouped results with the match highlighted (`--accent-soft`). An empty group gets a Sabi suggestion.
 
 ## Ingredient `/ingredients/<slug>`
@@ -249,7 +254,7 @@ no redirect at all — and there was no plural detail page to point at.
 | --- | --- | --- |
 | **SEARCH** | | |
 | The query in a large field | `search.astro` — a plain `GET` form, so it works with JavaScript off | `validate-build.mjs` |
-| Result-type chips with counts (All · Dishes · Ingredients · Places · Threads · Families) | `SearchResultsIsland.tsx` — the order is `SEARCH_GROUP_ORDER`, and a chip's count is the API's `total`, never an invented one | `entityModel.test.ts` |
+| Result-type chips with counts (All · Dishes · Ingredients · Places · Routes · Families) | `SearchResultsIsland.tsx` — the order is `SEARCH_GROUP_ORDER`, and a chip's count is the API's `total`, never an invented one | `entityModel.test.ts` |
 | Grouped results | One `SearchGroupBlock` per group, each with its own heading and count | `entityModel.test.ts` |
 | The match highlighted (`--accent-soft`) | `entityStrings.ts` — the matched text is a `<mark>`, and the mark carries the token | `check-design-css.mjs` |
 | An empty group gets a Sabi suggestion | `SEARCH_GROUP_EMPTY` — one line per group, because "no threads" and "no places" are different gaps | `entityModel.test.ts` |
