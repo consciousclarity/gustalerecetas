@@ -3068,8 +3068,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          R_CHANGES: ${{ needs.changes.result }}
         run: |
           set -euo pipefail
+          # The `changes` job holds the guards that must run on EVERY
+          # pull request. A docs-only one skips the jobs the script
+          # judges, so a failed guard has to be refused here.
+          if [ "$R_CHANGES" != "success" ]; then
+            echo "::error::CI gate failed: 'Detect changed paths' concluded with '$R_CHANGES'"
+            exit 1
+          fi
           python3 scripts/check-ci-gate.py "${{ github.event.pull_request.number || 0 }}"
 
       - name: Judge the CI result (merge group)

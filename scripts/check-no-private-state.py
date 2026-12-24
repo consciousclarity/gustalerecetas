@@ -26,8 +26,28 @@ PRIVATE = [
     (re.compile(r"^-$"), "stray output file"),
 ]
 
+# Moved to gustale-state on 2026-12-24. Matched by file name, so they
+# are refused in any folder. Their names follow no shared pattern.
+MOVED = {
+    "02_final_code_artifacts.md",
+    "2026-06-20-HANDOFF-terracotta-pass.md",
+    "2026-06-20-refactor-gustale.md",
+    "GEEKOM-MIGRATION-INVENTORY.md",
+    "GEEKOM-MIGRATION-PLAN.md",
+    "HERMES-MEMORY-FULL.md",
+    "HERMES-MINIMAX-CONFIG.md",
+    "HINDSIGHT-WRITE-FAILURE.md",
+    "INCIDENT-2026-11-06-api-outage-password.md",
+    "RECIPES-TASK-RESUME.md",
+    "RESUME-2026-11-21.md",
+    "STARTPAGE-REDESIGN-PROPOSAL.md",
+    "WORKTREE-INVENTORY-2026-12-01.md",
+}
+
 
 def reason(path):
+    if path.rsplit("/", 1)[-1] in MOVED:
+        return "moved to gustale-state"
     return next((why for rx, why in PRIVATE if rx.search(path)), None)
 
 
@@ -41,6 +61,7 @@ def self_test():
         "docs/archive/2026-06-20-HANDOFF-terracotta-pass.md",
         "docs/BACKLOG.yaml",
         "-",
+        *(f"docs/{name}" for name in sorted(MOVED)),
     ]
     good = [
         "docs/RULES.md",
