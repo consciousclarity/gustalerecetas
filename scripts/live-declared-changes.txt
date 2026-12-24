@@ -480,8 +480,8 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_se
 # Bound to the committed bytes of db/migrations/0081_ramen_ingredients.sql.
 # Expected deltas against live shape (confirmed against live: the ramen
 # dish is published and has no ingredient row).
-f0de350f01c47dabbf8fb0bb2c12a4c3db4edf3df71f9acfe858859eb698de0d  ingredients +3
-f0de350f01c47dabbf8fb0bb2c12a4c3db4edf3df71f9acfe858859eb698de0d  dish_ingredients +3
+29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  ingredients +3
+29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  dish_ingredients +3
 
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #

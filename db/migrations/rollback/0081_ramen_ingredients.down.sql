@@ -33,7 +33,8 @@ BEGIN
      WHERE i.slug IN ('wheat-noodles', 'seasoned-broth', 'kansui')
        AND NOT EXISTS (SELECT 1 FROM public.dish_ingredients di WHERE di.ingredient_id = i.id)
        AND i.canonical_name IN ('Wheat noodles', 'Seasoned broth', 'Alkaline water (kansui)')
-       AND i.category IN ('noodle', 'broth');
+       AND i.category IN ('noodle', 'broth', 'other-regulated-additives')
+       AND i.status = 'published';
     GET DIAGNOSTICS v_removed = ROW_COUNT;
     RAISE NOTICE '0081 rollback: removed % catalogue row(s)', v_removed;
 END $$;

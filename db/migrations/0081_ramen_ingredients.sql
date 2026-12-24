@@ -10,9 +10,16 @@
 -- THE FIX
 -- -------
 -- Three catalogue rows and three dish rows. The categories are read from
--- `public.ingredient_categories`: `noodle` for the wheat noodles and for
--- kansui, which is worked into the noodle dough, and `broth` for the
--- seasoned broth. No new category is created.
+-- `public.ingredient_categories`: `noodle` for the wheat noodles, `broth`
+-- for the seasoned broth, and `other-regulated-additives` for kansui,
+-- which is a regulated food additive rather than a noodle. No new
+-- category is created.
+--
+-- The three rows are `status = 'published'`. That is not decoration:
+-- `apps/api/src/routes/ingredients.ts` filters every ingredient lookup on
+-- `status = 'published'`, so a draft row has no API data and its page
+-- cannot render. A published ingredient serves (verified: `tomato` 200);
+-- a draft one does not (`coconut-milk` 404, "No published ingredient").
 --
 -- Kansui is NOT optional. It is `role = 'core'`, `is_optional = false`, and
 -- the exception is carried by the preparation note rather than by a flag:
@@ -33,6 +40,7 @@
 --       positions 1, 2 and 3.
 --   P4: when the dish is present, kansui is core, not optional, and carries
 --       its note.
+--   P5: all three catalogue rows are published.
 --
 -- No ledger row is written here (docs/RULES.md Rule 1a).
 
@@ -50,10 +58,10 @@ DECLARE
 BEGIN
     SELECT EXISTS (SELECT 1 FROM public.dishes WHERE id = v_dish) INTO v_dish_present;
 
-    INSERT INTO public.ingredients (canonical_name, slug, category)
-    VALUES ('Wheat noodles',          'wheat-noodles',  'noodle'),
-           ('Seasoned broth',         'seasoned-broth', 'broth'),
-           ('Alkaline water (kansui)', 'kansui',         'noodle')
+    INSERT INTO public.ingredients (canonical_name, slug, category, status)
+    VALUES ('Wheat noodles',          'wheat-noodles',  'noodle',                    'published'),
+           ('Seasoned broth',         'seasoned-broth', 'broth',                     'published'),
+           ('Alkaline water (kansui)', 'kansui',         'other-regulated-additives', 'published')
     ON CONFLICT (slug) DO NOTHING;
 
     -- P1: the three catalogue rows exist.
@@ -68,10 +76,20 @@ BEGIN
     IF (SELECT count(*) FROM public.ingredients
          WHERE (slug = 'wheat-noodles'  AND category = 'noodle')
             OR (slug = 'seasoned-broth' AND category = 'broth')
-            OR (slug = 'kansui'         AND category = 'noodle')) = 3
+            OR (slug = 'kansui'         AND category = 'other-regulated-additives')) = 3
     THEN v_passed := v_passed + 1;
     ELSE v_failed := v_failed + 1;
          RAISE EXCEPTION '0081 P2: a catalogue row carries the wrong category';
+    END IF;
+
+    -- P5: all three are published, so the API and the ingredient pages
+    -- can serve them.
+    IF (SELECT count(*) FROM public.ingredients
+         WHERE slug IN ('wheat-noodles', 'seasoned-broth', 'kansui')
+           AND status = 'published') = 3
+    THEN v_passed := v_passed + 1;
+    ELSE v_failed := v_failed + 1;
+         RAISE EXCEPTION '0081 P5: an ingredient is not published';
     END IF;
 
     IF v_dish_present THEN
