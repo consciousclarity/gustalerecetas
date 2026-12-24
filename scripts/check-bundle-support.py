@@ -82,6 +82,29 @@ def carries(locator: str, number: str) -> bool:
     return re.search(pattern, locator) is not None
 
 
+def carries_grouped(locator: str, number: str) -> bool:
+    """Is `number` in `locator` written with thousands separators?
+
+    `numbers_in` strips a thousands separator from the TEXT, so the
+    number it hands over is bare ("8200"). A quote that writes the same
+    number the way a reader does -- "8,200" -- does not contain "8200",
+    so the row is reported as unsupported by its own quote. Only the
+    integer part is grouped, and only in threes from the right, which is
+    the only form a writer produces by hand. The digit boundaries are the
+    same as `carries`, so a grouped match inside a longer number is still
+    refused.
+    """
+    if not number.isdigit() or len(number) < 4:
+        return False
+    groups = []
+    for end in range(len(number), 0, -3):
+        start = max(end - 3, 0)
+        groups.append(number[start:end])
+    grouped = ",".join(reversed(groups))
+    pattern = rf"(?<!\d){re.escape(grouped)}(?!\d)"
+    return re.search(pattern, locator) is not None
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -124,7 +147,9 @@ def main() -> int:
             str(row[field]) for field in TEXT_FIELDS if row.get(field)
         )
         for number in numbers_in(text):
-            if not carries(locator, number):
+            if not carries(locator, number) and not carries_grouped(
+                locator, number
+            ):
                 failures.append((kind, key, number, text[:160]))
                 break
 

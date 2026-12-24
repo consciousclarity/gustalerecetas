@@ -470,7 +470,7 @@ practice_notes:
     locator: "一番の特徴は麺で、加水の多い細麺を2～3日寝かせて更に手でもむため、更にチリチリ感が増す。 … スープはトリガラ、豚骨、煮干し等を使ったあっさり醤油味がメイン。"
     divergence_axes:
       geographic_granularity: "city"
-      base_thickener: "light soy soup of chicken bone, pork bone and dried sardine"
+      base_thickener: "light soy soup of chicken bone, pork bone and small dried fish (niboshi)"
       structure_assembly: "thin high-water noodles rested two to three days and kneaded by hand"
   - key: f-kitakata
     kind: preparation
@@ -478,14 +478,14 @@ practice_notes:
     dimension: regional_style
     label: "Kitakata"
     label_local: "喜多方ラーメン"
-    what_changes: "Flat, thick, curly aged noodles in a clear soy soup of pork bone, chicken bone and dried sardine."
+    what_changes: "Flat, thick, curly aged noodles in a clear soy soup of pork bone, chicken bone and small dried fish (niboshi)."
     country: "Japan"
     region: "Kitakata (Fukushima)"
     source: museum-kitakata
     locator: "平打ちで太め、縮れ麺は、すすりこむ時のピロピロ感と噛んだ時のモチモチ感が楽しめる。 … スープは豚骨、鶏ガラ、煮干し等を使ったあっさり澄んだ醤油味が主流。 … もともと喜多方の麺は「熟成多加水麺」と呼ばれる水分の多いもの。"
     divergence_axes:
       geographic_granularity: "city"
-      base_thickener: "clear soy soup of pork bone, chicken bone and dried sardine"
+      base_thickener: "clear soy soup of pork bone, chicken bone and small dried fish (niboshi)"
       structure_assembly: "flat, thick, curly aged high-water noodles"
   - key: f-shirakawa
     kind: preparation
@@ -508,14 +508,14 @@ practice_notes:
     dimension: regional_style
     label: "Niigata assari shoyu"
     label_local: "新潟あっさり醤油ラーメン"
-    what_changes: "Thin noodles in a chicken-bone and dried-sardine soup lightly seasoned with soy sauce."
+    what_changes: "Thin noodles in a chicken-bone and small dried fish (niboshi) soup lightly seasoned with soy sauce."
     country: "Japan"
     region: "Niigata (Niigata)"
     source: niigata-5big
     locator: "鶏ガラや煮干しのダシにほんのりと醤油を利かせたスープと細麺が特徴。"
     divergence_axes:
       geographic_granularity: "city"
-      base_thickener: "chicken-bone and dried-sardine soup lightly seasoned with soy sauce"
+      base_thickener: "chicken-bone and small dried fish (niboshi) soup lightly seasoned with soy sauce"
       structure_assembly: "thin noodles"
   - key: f-niigata-rich-miso
     kind: preparation
