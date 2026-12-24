@@ -793,6 +793,12 @@ interactive prompt and **exits 0 without checking anything** — exit 0 there me
 
 ## 23. The production health watchdog
 
+> **This one runs on the host, so it is silent when the host is gone.** The check from outside is
+> `.github/workflows/uptime.yml`: every 10 minutes it asks the site, a dish page, the API with its
+> database, and both certificates, and sends one Telegram message when the state changes. To test
+> the message: Actions → Uptime → Run workflow → "Also send a test message". GitHub starts
+> scheduled runs late when it is busy, and stops them after 60 days without repository activity.
+
 ```bash
 bash scripts/hermes/ops-health-check.sh
 ```
