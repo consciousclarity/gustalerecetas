@@ -20,6 +20,40 @@ assert spec and spec.loader
 sv = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sv)
 
+_loc_spec = importlib.util.spec_from_file_location(
+    "check_bundle_locators", REPO / "scripts" / "check-bundle-locators.py"
+)
+assert _loc_spec and _loc_spec.loader
+locators = importlib.util.module_from_spec(_loc_spec)
+_loc_spec.loader.exec_module(locators)
+
+
+def make_test_repo(tmp: Path, slug: str) -> Path:
+    """A throwaway repo holding one real bundle and STAND-IN captures.
+
+    The real captures are private (Rule 13) and not in this clone, and a
+    test must not depend on them. Each stand-in capture is built from the
+    bundle's own locators for that source, so every locator resolves in
+    it -- which is exactly the state a correct capture folder is in.
+    """
+    (tmp / "docs" / "bundles").mkdir(parents=True)
+    cap_dir = tmp / "docs" / "research-pilot-phase5" / f"{slug}-captures"
+    cap_dir.mkdir(parents=True)
+    (tmp / "scripts").mkdir(parents=True)
+    bundle = REPO / "docs" / "bundles" / f"{slug}.depth.yaml"
+    shutil.copy(bundle, tmp / "docs" / "bundles")
+    shutil.copy(REPO / "scripts" / "check-bundle-locators.py", tmp / "scripts")
+    shutil.copytree(REPO / "scripts" / "lib", tmp / "scripts" / "lib")
+    by_source: dict[str, list[str]] = {}
+    for source, locator in locators.read_pairs(str(bundle)):
+        by_source.setdefault(source, []).append(locator)
+    for source, texts in by_source.items():
+        (cap_dir / f"{source}.txt").write_text(
+            "STAND-IN CAPTURE (test only)\n\n" + "\n\n".join(texts) + "\n",
+            encoding="utf-8",
+        )
+    return tmp
+
 checks = 0
 failures: list[str] = []
 
@@ -50,23 +84,27 @@ def main() -> int:
         "none of the picked slugs already have a bundle",
     )
 
-    # 2. inspect_bundle passes on real Batch 13 bundles
-    summary, errs = sv.inspect_bundle("baba-ganoush", repo=REPO)
+    # 2. inspect_bundle passes on a real Batch 13 bundle (stand-in captures)
+    with tempfile.TemporaryDirectory() as tmp:
+        summary, errs = sv.inspect_bundle("baba-ganoush", repo=make_test_repo(Path(tmp), "baba-ganoush"))
     check(not errs, "inspect_bundle passes on real baba-ganoush bundle", str(errs))
     check(summary.get("notes_count") == 19, "baba-ganoush note count is 19", str(summary))
     check(summary.get("sources_count") == 3, "baba-ganoush source count is 3", str(summary))
 
+    # 2b. a missing capture folder says where the captures are (Rule 13)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_repo = make_test_repo(Path(tmp), "baba-ganoush")
+        shutil.rmtree(tmp_repo / "docs" / "research-pilot-phase5" / "baba-ganoush-captures")
+        _, errs_missing = sv.inspect_bundle("baba-ganoush", repo=tmp_repo)
+        check(
+            any("sync-captures.sh" in e for e in errs_missing),
+            "a missing capture folder points at scripts/sync-captures.sh",
+            str(errs_missing),
+        )
+
     # 3. inspect_bundle refuses orphan capture files
     with tempfile.TemporaryDirectory() as tmp:
-        tmp_repo = Path(tmp)
-        (tmp_repo / "docs" / "bundles").mkdir(parents=True)
-        (tmp_repo / "docs" / "research-pilot-phase5" / "baba-ganoush-captures").mkdir(parents=True)
-        (tmp_repo / "scripts").mkdir(parents=True)
-        shutil.copy(REPO / "docs" / "bundles" / "baba-ganoush.depth.yaml", tmp_repo / "docs" / "bundles")
-        for f in (REPO / "docs" / "research-pilot-phase5" / "baba-ganoush-captures").glob("*.txt"):
-            shutil.copy(f, tmp_repo / "docs" / "research-pilot-phase5" / "baba-ganoush-captures")
-        shutil.copy(REPO / "scripts" / "check-bundle-locators.py", tmp_repo / "scripts")
-        shutil.copytree(REPO / "scripts" / "lib", tmp_repo / "scripts" / "lib")
+        tmp_repo = make_test_repo(Path(tmp), "baba-ganoush")
 
         # Add an orphan capture
         (tmp_repo / "docs" / "research-pilot-phase5" / "baba-ganoush-captures" / "s99-orphan.txt").write_text("unused\n")

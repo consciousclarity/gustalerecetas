@@ -191,3 +191,9 @@ scripts/staging-admin-test-account.sql
 # produce a file called "-", and git will happily stage it. It is
 # ignored here so a stray one can never be committed by accident.
 /-
+
+# SOURCE CAPTURES ARE PRIVATE (owner, 2026-12-24; docs/RULES.md Rule 13).
+# A capture is a full copy of someone else's web page, and this repo is
+# public. They live in consciousclarity/gustale-state under captures/;
+# `bash scripts/sync-captures.sh` fills this folder from there.
+docs/research-pilot-phase5/*-captures/

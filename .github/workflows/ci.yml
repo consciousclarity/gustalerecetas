@@ -398,6 +398,24 @@ jobs:
       - name: The CI gate's own tests
         run: bash scripts/test-ci-gate.sh
 
+      - name: The private-captures guard
+        # Rule 13: a capture is a full copy of someone else's web page,
+        # and this repository is public. .gitignore stops a plain
+        # `git add`; this stops a forced one. It runs in this job, which
+        # every PR runs, because a capture-only PR is docs-only and
+        # docs-only PRs skip `lint`.
+        run: |
+          python3 scripts/check-no-public-captures.py
+          python3 scripts/capture-manifest.py --check
+
+      - name: The phase-D pipeline self-test
+        # Builds stand-in captures from the bundle itself, so it runs on
+        # a clone that holds none (the real ones are private, Rule 13).
+        run: |
+          python3 -c 'import yaml' 2>/dev/null \
+            || python3 -m pip install --quiet --disable-pip-version-check pyyaml
+          python3 scripts/phase-d/test-phase-d-pipeline.py
+
       - name: Extracted CI helper scripts' tests
         run: bash scripts/ci/test-ci-scripts.sh
 
