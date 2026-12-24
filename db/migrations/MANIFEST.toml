@@ -453,3 +453,7 @@ phase = "chain"
 [[migration]]
 file = "db/migrations/gus-260-falafel-shakshuka-places.sql"
 phase = "chain"
+
+[[migration]]
+file = "db/migrations/0080_editorial_scope_and_locale.sql"
+phase = "chain"
