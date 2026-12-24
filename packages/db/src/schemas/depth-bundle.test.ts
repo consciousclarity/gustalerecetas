@@ -549,3 +549,41 @@ describe("a practice note's divergence axes (0077)", () => {
     expect(depthBundleSchema.safeParse(b).success).toBe(false);
   });
 });
+
+describe("a practice note's canonical key", () => {
+  const note = (over: Record<string, unknown> = {}) => ({
+    key: "p-form",
+    kind: "preparation",
+    sequence: 1,
+    dimension: "regional_style",
+    label: "A form",
+    what_changes: "What changes.",
+    source: "s01-difangzhi",
+    locator: "the passage",
+    ...over,
+  });
+
+  it("ACCEPTS a canonical key naming the slug the row was created under", () => {
+    const b = baseBundle({
+      practice_notes: [
+        note({
+          canonical_key:
+            "practice-note:ramen-japanese:p-ramen-sapporo-miso-and-tonkotsu",
+        }),
+      ],
+    });
+    expect(depthBundleSchema.safeParse(b).success).toBe(true);
+  });
+
+  it("ACCEPTS a note with no canonical key", () => {
+    const b = baseBundle({ practice_notes: [note()] });
+    expect(depthBundleSchema.safeParse(b).success).toBe(true);
+  });
+
+  it("REJECTS a canonical key that is not practice-note:<slug>:<key>", () => {
+    for (const bad of ["practice-note:ramen", "culture:12", "ramen-japanese:p-x"]) {
+      const b = baseBundle({ practice_notes: [note({ canonical_key: bad })] });
+      expect(depthBundleSchema.safeParse(b).success).toBe(false);
+    }
+  });
+});
