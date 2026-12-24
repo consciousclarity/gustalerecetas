@@ -858,3 +858,28 @@ bash scripts/hermes/ops-health-check.sh
 
 It is read-only, so running it is always safe. The exit code is the signal —
 `0` healthy, `1` something needs attention.
+
+## 24. When a deploy fails, the old containers come back
+
+The CI deploy stops the running container and renames it to `<name>-previous`
+(`scripts/ci/deploy-rollback.sh`). If anything fails before both new containers are
+healthy, every container that run replaced is put back: a failed web build rolls the API
+back too, so the API and the web build always match. The run still fails, and Telegram
+still says so.
+
+The new API must also answer `/ready`, which runs a query. `/health` alone passes with a
+database password that does not work.
+
+The old container stays, stopped, until the next deploy. To go back by hand after a deploy
+that passed its checks but is wrong:
+
+```bash
+docker rm -f gustale-api && docker rename gustale-api-previous gustale-api && docker start gustale-api
+docker rm -f gustale-web-geo && docker rename gustale-web-geo-previous gustale-web-geo && docker start gustale-web-geo
+```
+
+* It does not undo a migration. Those are applied by hand (§8).
+* There is still a gap of a few seconds during a swap: both containers need the same host
+  port, so they cannot run side by side.
+* The rebuild timer (`rebuild-web-live.sh`) replaces the web container without this. It runs
+  an installed copy on the host, so changing it needs a host update as well.
