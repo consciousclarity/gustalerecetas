@@ -20,7 +20,8 @@ export default function EssenceBody({
   chapters: Pick<DishChapters<ChapterBeat>, "essence" | "sources">;
   emptyText: string;
 }) {
-  const { about, portrait, sensory, statements } = chapters.essence;
+  const { about, portrait, portraitCite, notes, sensory, statements } =
+    chapters.essence;
   const tags = sensory
     ? [
         ...sensory.flavorTags.map((t) => ({
@@ -41,13 +42,20 @@ export default function EssenceBody({
     about.length === 0 &&
     !portrait &&
     tags.length === 0 &&
+    notes.length === 0 &&
     statements.length === 0
   ) {
     return <p className="dp-chapter-empty">{emptyText}</p>;
   }
   return (
     <div className="dp-essence" id="essence-flavor">
-      {portrait ? <p className="dp-essence__portrait">{portrait}</p> : null}
+      {portrait ? (
+        <p className="dp-essence__portrait">
+          {portrait}
+          <CiteMark numbers={[portraitCite?.number]} />{" "}
+          <ExceptionTag badge={portraitCite?.badge ?? null} />
+        </p>
+      ) : null}
       {about.map((para) => (
         <p className="dp-essence__about" key={para.slice(0, 40)}>
           {para}
@@ -79,6 +87,16 @@ export default function EssenceBody({
             </p>
           ) : null}
         </>
+      ) : null}
+      {notes.length > 0 ? (
+        <ul className="dp-instructions">
+          {notes.map((n) => (
+            <li key={n.id}>
+              {n.text}
+              <CiteMark numbers={[n.number]} /> <ExceptionTag badge={n.badge} />
+            </li>
+          ))}
+        </ul>
       ) : null}
       <StatementList statements={statements} sources={chapters.sources} />
     </div>

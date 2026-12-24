@@ -425,6 +425,22 @@ e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  statements -4
 620842866b39d4cdec3562fc5d743b424eb22e3e747ff401b834bf749a5f0a78  media +0
 620842866b39d4cdec3562fc5d743b424eb22e3e747ff401b834bf749a5f0a78  ingredients +0
 
+# ── gus-260: falafel and shakshuka places ─────────────────────────────
+#
+# `db/migrations/gus-260-falafel-shakshuka-places.sql`.
+#
+# Withdraws four unsourced Israel associations (UPDATE), adds six sourced
+# ones with one citation each and three sources, and removes falafel's
+# "Israeli cuisine" category link. Measured on a copy of the CI database
+# carrying the live state of both dishes.
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dish_place_associations +6
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  association_sources +6
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  sources +3
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dish_categories -1
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dishes +0
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dish_dish_cuisines +0
+ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_sentences +0
+
 # ── 0077_dish_divergence_taxonomy.sql ────────────────────────────────────
 #
 # Culinary polysemy & geographic divergence taxonomy (Tiers 1-4),

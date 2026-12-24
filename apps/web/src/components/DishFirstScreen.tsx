@@ -56,6 +56,7 @@
 
 import type { IngredientPageIndex } from "../lib/anatomyStack";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
+import { DISH_UNEVIDENCED_NOTICE } from "../lib/dishStrings";
 import type { DishMediaAttachment, DishOrigin } from "../types/dish";
 import { DishCover } from "./DishCover";
 import { EvidenceLabel } from "./EvidenceLabel";
@@ -257,9 +258,7 @@ export function DishFirstScreen({
             subject="claim"
           />
           <span className="dish-first__evidence-text">
-            This entry started from Wikipedia and has not been checked against a
-            source yet. Treat the details as a starting point, not as settled
-            fact.
+            {DISH_UNEVIDENCED_NOTICE.unchecked}
           </span>
         </p>
       ) : null}

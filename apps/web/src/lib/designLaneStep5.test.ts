@@ -361,6 +361,14 @@ describe("§4.11 Edit line and sources", () => {
     assert.match(source("SourcesLedger.tsx"), /href=\{`#\$\{/);
   });
 
+  it("a source links to its page only when that page is built", () => {
+    // Most cited sources have none, and every one of them was a 404.
+    assert.match(
+      source("SourcesLedger.tsx"),
+      /sourcePages\.has\(s\.sourceId\)/,
+    );
+  });
+
   it("the footer's evidence note is the spec's", () => {
     assert.match(
       libSource("dishStrings.ts"),

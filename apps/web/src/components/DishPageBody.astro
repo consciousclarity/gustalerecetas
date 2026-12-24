@@ -123,13 +123,13 @@ const {
   depth,
   hubRecipesForThisDish,
   ingredientPageSlugs,
+  sourcePageIndex,
   madeOfIngredients,
   depthNames,
   depthStories,
   depthAnatomy,
   findItNames,
   practiceSection,
-  findItQuestionList,
   historyBeats,
   dishFamilySlug,
   samePlaceDishes,
@@ -226,6 +226,7 @@ const updatedOn = data?.dish.updatedAt
       pathPages={pathPages}
       shareUrl={shareUrl}
       unevidenced={data.unevidenced}
+      citesSources={chapters.citesSources}
       actionCounts={firstScreenActionCounts}
       dimensions={data.dimensions}
       names={data.names}
@@ -465,7 +466,6 @@ const updatedOn = data?.dish.updatedAt
             slug={slug ?? ""}
             dishName={data.dish.name}
             names={findItNames}
-            tableQuestions={findItQuestionList}
             client:visible
           />
           <KinshipBody
@@ -495,6 +495,7 @@ const updatedOn = data?.dish.updatedAt
           {chapters.sources.length > 0 ? (
             <SourcesLedger
               sources={chapters.sources}
+              sourcePages={sourcePageIndex}
               hasAiDiagram={Boolean(
                 depthAnatomy && depth?.anatomy.media?.aiIllustration,
               )}

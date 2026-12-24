@@ -3,7 +3,7 @@
  * AUDIT EVERY DISH PAGE.
  *
  * Reads what a reader gets (the rendered HTML) and what the database holds
- * (the public API), and counts seven kinds of defect with the slugs that have
+ * (the public API), and counts eleven kinds of defect with the slugs that have
  * them. It only reads. Run it before and after a change to the dish page, the
  * depth tables or the import scripts.
  *
@@ -31,12 +31,17 @@ import { join } from "node:path";
 import type { DishDepthResponse } from "../apps/web/src/lib/dishDepth.ts";
 import { countrySupport } from "../apps/web/src/lib/editorial/countryStatus.ts";
 import {
+  coverage,
   keywords,
   registersIn,
   sameFact,
   sentences,
   yearsIn,
 } from "../apps/web/src/lib/editorial/facts.ts";
+import {
+  isStorageClaim,
+  STORAGE_SAFETY,
+} from "../apps/web/src/lib/editorial/foodSafety.ts";
 import {
   isCompoundDish,
   MADE_WITH_MIN,
@@ -51,6 +56,7 @@ import {
   TECHNIQUES,
   techniqueConflict,
 } from "../apps/web/src/lib/editorial/technique.ts";
+import { WEAK } from "../apps/web/src/lib/editorial/variantMatrix.ts";
 import {
   all,
   type El,
@@ -59,7 +65,7 @@ import {
   textOf,
 } from "./lib/tiny-html.ts";
 
-// ── The seven checks ──────────────────────────────────────────────────────
+// ── The eleven checks ─────────────────────────────────────────────────────
 
 const CHECKS = {
   repeats: "Repeated or empty headings, repeated dates and register cards",
@@ -69,6 +75,10 @@ const CHECKS = {
   technique: "Technique contradicts the dish's form",
   nativeName: "Component carries the dish's name or a foreign script",
   internal: "Internal strings and zero-edit lines",
+  untold: "Recorded note the page does not tell, or a question left unanswered",
+  unchecked: '"Not checked against a source" on a page that cites sources',
+  storage: "Claim that food keeps without a refrigerator, with no safety line",
+  deadLinks: "Link to a Gustale page that does not exist",
 } as const;
 type Check = keyof typeof CHECKS;
 
@@ -81,6 +91,9 @@ const INTERNAL = /nano-banana|antigravity|\bhermes\b|\b0 edits\b/i;
 /** Fewer foreign letters than this is a name or a term, not prose. */
 const PROSE_LETTERS = 12;
 
+/** The share of a note's words one text must carry. The page's own rule. */
+const TOLD = 0.8;
+
 type Finding = Record<Check, string[]>;
 const empty = (): Finding => ({
   repeats: [],
@@ -90,6 +103,10 @@ const empty = (): Finding => ({
   technique: [],
   nativeName: [],
   internal: [],
+  untold: [],
+  unchecked: [],
+  storage: [],
+  deadLinks: [],
 });
 
 // ── The page ──────────────────────────────────────────────────────────────
@@ -148,6 +165,19 @@ function proseBlocks(main: El): string[] {
         .trim(),
     )
     .filter(Boolean);
+}
+
+/** The site's own pages a page links to, without the query and the anchor. */
+export function internalLinks(html: string): string[] {
+  const main = all(parseHtml(html), (el) => el.tag === "main")[0];
+  if (!main) return [];
+  return [
+    ...new Set(
+      all(main, (el) => el.tag === "a")
+        .map((el) => (el.attrs.href ?? "").split(/[?#]/)[0] ?? "")
+        .filter((href) => /^\/(?!\/)/.test(href)),
+    ),
+  ];
 }
 
 export function auditPage(html: string, r: DishRecord): Finding {
@@ -290,6 +320,40 @@ export function auditPage(html: string, r: DishRecord): Finding {
   const hit = html.match(new RegExp(INTERNAL, "gi"));
   if (hit)
     out.internal.push([...new Set(hit.map((h) => h.toLowerCase()))].join(", "));
+
+  // 8. Notes. One text on the page has to carry the note: its words spread
+  // over the whole page prove nothing.
+  const texts = all(main, (el) =>
+    ["p", "li", "dd", "td", "tr"].includes(el.tag),
+  ).map((el) => textOf(el));
+  const ignore = new Set([...r.dishWords, ...WEAK]);
+  for (const n of r.notes) {
+    // An inscription is told by the register callout, in its own words.
+    const inRegister = registersIn(n.text);
+    if (
+      inRegister.length > 0 &&
+      inRegister.every((reg) => registers.has(reg.name))
+    )
+      continue;
+    if (!texts.some((t) => coverage(n.text, t, ignore) >= TOLD))
+      out.untold.push(`${n.kind}: ${n.label}`);
+  }
+
+  // 9. The notice at the top against the sources further down.
+  if (
+    r.citedSources > 0 &&
+    /has not been checked against a source/i.test(textOf(main))
+  )
+    out.unchecked.push(`${r.citedSources} sources cited`);
+
+  // 10. The safety line has to stand in the same block as the claim.
+  for (const n of r.notes) {
+    if (!isStorageClaim(n.text)) continue;
+    const alone = texts.some(
+      (t) => t.includes(n.text) && !t.includes(STORAGE_SAFETY.text),
+    );
+    if (alone) out.storage.push(`${n.kind}: ${n.label}`);
+  }
   return out;
 }
 
@@ -299,6 +363,10 @@ export function auditPage(html: string, r: DishRecord): Finding {
 type Json = any;
 
 interface DishRecord {
+  /** The practice notes with English text, one entry per note. */
+  notes: { kind: string; label: string; text: string }[];
+  /** Independent documents (not Wikipedia) the depth records cite. */
+  citedSources: number;
   journey: { beats?: Json[] };
   family: string | null;
   methods: string[];
@@ -421,8 +489,31 @@ export function auditRecord(raw: Json): DishRecord {
       [...new Set(hit.map((h) => h.toLowerCase()))].join(", "),
     );
 
+  // One entry per TEXT: a note can carry what changes, how it is done and
+  // what the diner notices, and the page may place them apart.
+  const notes = (depth.practice?.notes ?? []).flatMap((n) =>
+    [
+      n.whatChanges,
+      n.howAchieved,
+      n.whatIsPerceived,
+      n.sensoryText,
+      n.instructionText,
+      n.answerText,
+      n.difference,
+    ]
+      .filter((text): text is string => Boolean(text && isDisplayCopy(text)))
+      .map((text) => ({ kind: n.kind, label: n.label, text })),
+  );
+  const cited = [
+    ...(depth.practice?.notes ?? []),
+    ...(depth.culture ?? []),
+  ].flatMap((n) => n.citation?.href ?? n.citation?.title ?? []);
+
   return {
     journey,
+    notes,
+    citedSources: new Set(cited.filter((c) => !/wiki(pedia|data)/i.test(c)))
+      .size,
     family,
     methods,
     description: detail.dish.shortDescription ?? null,
@@ -506,6 +597,14 @@ async function main() {
   const records: Record<string, Finding> = {};
   const unread: string[] = [];
 
+  // Most links are on every page, so each address is asked for once.
+  const answers = new Map<string, Promise<boolean>>();
+  const exists = (href: string) => {
+    const known = answers.get(href) ?? get(`${site}${href}`).then((r) => r.ok);
+    answers.set(href, known);
+    return known;
+  };
+
   const one = async (slug: string) => {
     try {
       const raw = dataDir
@@ -534,7 +633,14 @@ async function main() {
       if (!html.includes("dp-header"))
         throw new Error(`${slug}: not a dish page`);
       records[slug] = record.findings;
-      pages[slug] = auditPage(html, record);
+      const finding = auditPage(html, record);
+      // 11. Links. Only a served site can answer, so saved HTML is skipped.
+      if (!htmlDir) {
+        for (const href of internalLinks(html)) {
+          if (!(await exists(href))) finding.deadLinks.push(href);
+        }
+      }
+      pages[slug] = finding;
     } catch (err) {
       unread.push(`${slug}: ${err instanceof Error ? err.message : err}`);
     }

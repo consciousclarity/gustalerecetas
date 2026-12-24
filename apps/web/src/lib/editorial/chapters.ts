@@ -27,6 +27,7 @@ import type {
   DishDepthResponse,
 } from "../dishDepth.ts";
 import {
+  type CitationInput,
   type Cited,
   type Evidence,
   type ExceptionBadge,
@@ -106,6 +107,12 @@ export interface ChapterInput<B extends ChapterBeat> {
   sensory: SensoryInput | null;
   serving?: { evidence: string; citation: DepthCitation | null } | null;
   accompaniments?: readonly AccompanimentInput[];
+  /** The associated places, with the documents each one rests on. */
+  places?: readonly {
+    id: string;
+    name: string;
+    sources?: readonly CitationInput[];
+  }[];
   variants: readonly VariantInput[];
   depth: DishDepthResponse | null;
   /** The beats a reader may see, already filtered. */
@@ -181,6 +188,10 @@ export interface DishChapters<B extends ChapterBeat> {
     /** Sourced sentences about the taste itself. */
     statements: Statement[];
     portrait: string | null;
+    /** The portrait's source. */
+    portraitCite: Pick<NoteText, "number" | "badge"> | null;
+    /** What else the sources say about the taste, each with its source. */
+    notes: NoteText[];
     sensory:
       | (SensoryInput & {
           number: number | null;
@@ -209,12 +220,18 @@ export interface DishChapters<B extends ChapterBeat> {
   table: {
     statements: Statement[];
     instructions: NoteText[];
+    /** A recorded question is only shown with its answer. */
+    questions: NoteText[];
     venues: EditorialVenue[];
   };
   country: CountrySupport | null;
   accompanimentNumbers: Record<string, number>;
+  /** The source numbers of each associated place, by association id. */
+  placeNumbers: Record<string, number[]>;
   servingNumber: number | null;
   sources: LedgerEntry[];
+  /** True when a claim on the page rests on a source other than Wikipedia. */
+  citesSources: boolean;
   /** The sources each chapter cites, for its drawer on a phone. */
   chapterSources: Record<
     "essence" | "craft" | "chronicle" | "table",
@@ -233,6 +250,35 @@ const HISTORICAL_KINDS = new Set([
   "community",
   "community_account",
 ]);
+
+/**
+ * When is a note told already? When ONE text on the page carries at least
+ * this share of its words. Comparing it with a whole table, or in both
+ * directions, dropped notes that said something new: "in pakki biryani the
+ * meat is cooked first" shares most of its words with the kacchi note.
+ */
+const REPEAT = 0.8;
+
+/**
+ * Keep each text once. A later text that says everything an earlier one says,
+ * and more, takes its place.
+ */
+function eachOnce<T extends { text: string }>(
+  items: readonly T[],
+  ignore?: ReadonlySet<string>,
+): T[] {
+  const out: T[] = [];
+  for (const item of items) {
+    if (out.some((o) => coverage(item.text, o.text, ignore) >= REPEAT))
+      continue;
+    const covered = out.findIndex(
+      (o) => coverage(o.text, item.text, ignore) >= REPEAT,
+    );
+    if (covered >= 0) out[covered] = item;
+    else out.push(item);
+  }
+  return out;
+}
 
 const evidenceOf = (value: string | null | undefined): Evidence =>
   value === "documented" || value === "likely" || value === "disputed"
@@ -588,6 +634,8 @@ export function buildDishChapters<B extends ChapterBeat>(
     (n) => n.kind === "sensory" && n.sensoryText?.trim(),
   );
   let portrait: string | null = null;
+  let portraitCite: Pick<NoteText, "number" | "badge"> | null = null;
+  const tasteNotes: { note: DepthPracticeNote; text: string }[] = [];
   for (const note of sensoryNotes) {
     const text = displayCopy(note.sensoryText, locale);
     if (!text) continue;
@@ -599,11 +647,31 @@ export function buildDishChapters<B extends ChapterBeat>(
     if (form) {
       // "Penang laksa is fish-rich and sour" is Penang's palate, not laksa's.
       const row = matrix.rows.find((r) => r.key === form.id);
-      if (row && !row.palate) row.palate = text;
-      continue;
+      if (row) {
+        const told = coverage(text, row.palate ?? "", dishWords) >= REPEAT;
+        if (!row.palate) row.palate = text;
+        else if (!told) row.more.push({ label: "On the palate", text });
+        if (!told && note.citation)
+          row.citations.push({
+            citation: note.citation,
+            evidence: evidenceOf(note.evidence),
+          });
+        continue;
+      }
     }
-    if (!portrait && yearsIn(text).length === 0) portrait = text;
+    if (!portrait && !form && yearsIn(text).length === 0) {
+      portrait = text;
+      portraitCite = noteCite(note, "essence-flavor", note.label);
+    } else tasteNotes.push({ note, text });
   }
+  const essenceNotes: NoteText[] = eachOnce(tasteNotes, dishWords)
+    .filter((t) => coverage(t.text, portrait ?? "", dishWords) < REPEAT)
+    .map(({ note, text }) => ({
+      id: note.id,
+      label: note.label,
+      text,
+      ...noteCite(note, "essence-flavor", note.label),
+    }));
 
   let sensory: DishChapters<B>["essence"]["sensory"] = null;
   if (input.sensory) {
@@ -669,12 +737,19 @@ export function buildDishChapters<B extends ChapterBeat>(
     ],
     badge: row.evidence ? exceptionBadge({ evidence: row.evidence }) : null,
   }));
-  const rowsText = rows
-    .map(
-      (r) =>
-        `${r.differs ?? ""} ${r.additions.join(" ")} ${r.base ?? ""} ${r.carries ?? ""}`,
-    )
-    .join(" ");
+  const rowTexts = rows.map((r) =>
+    [
+      r.name,
+      r.differs,
+      ...r.additions,
+      r.base,
+      r.carries,
+      r.palate,
+      ...r.more.map((m) => m.text),
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
 
   // ── Culture items, to the chapter that owns them ────────────────────────
   const craftStatements: Statement[] = [];
@@ -709,16 +784,7 @@ export function buildDishChapters<B extends ChapterBeat>(
   }
 
   // ── The technique summary ───────────────────────────────────────────────
-  const technique: NoteText[] = [];
-  const isRepeat = (text: string) =>
-    coverage(text, rowsText, dishWords) >= 0.75 ||
-    technique.some(
-      (t) =>
-        Math.max(
-          coverage(text, t.text, dishWords),
-          coverage(t.text, text, dishWords),
-        ) >= 0.55,
-    );
+  const techniqueTexts: { note: DepthPracticeNote; text: string }[] = [];
   const byTechniqueFirst = [...matrix.shared].sort(
     (a, b) =>
       Number(b.dimension === "cooking_technique") -
@@ -726,18 +792,24 @@ export function buildDishChapters<B extends ChapterBeat>(
   );
   for (const note of byTechniqueFirst) {
     const text = displayCopy(
-      [note.whatChanges, note.howAchieved].filter(Boolean).join(" "),
+      [note.whatChanges, note.howAchieved, note.whatIsPerceived]
+        .filter(Boolean)
+        .join(" "),
       locale,
     );
-    if (!text || isRepeat(text)) continue;
+    if (!text || rowTexts.some((r) => coverage(text, r, dishWords) >= REPEAT))
+      continue;
     if (yearsIn(text).length > 0 && told(text, null)) continue;
-    technique.push({
+    techniqueTexts.push({ note, text });
+  }
+  const technique: NoteText[] = eachOnce(techniqueTexts, dishWords).map(
+    ({ note, text }) => ({
       id: note.id,
       label: note.label,
       text,
       ...noteCite(note, "technique", note.label),
-    });
-  }
+    }),
+  );
   const SUMMARY = 2;
 
   // ── Present-day contexts that say something new ─────────────────────────
@@ -746,7 +818,7 @@ export function buildDishChapters<B extends ChapterBeat>(
     if (registeredNotes.has(note.id)) continue;
     const text = displayCopy(note.difference, locale);
     if (!text || told(`${note.label}. ${text}`, null)) continue;
-    if (standing.some((s) => coverage(text, s.text, dishWords) >= 0.6))
+    if (standing.some((s) => coverage(text, s.text, dishWords) >= REPEAT))
       continue;
     standing.push({
       id: note.id,
@@ -770,7 +842,7 @@ export function buildDishChapters<B extends ChapterBeat>(
     const text = displayCopy(raw, locale);
     if (
       !text ||
-      instructions.some((t) => coverage(text, t.text, dishWords) >= 0.6)
+      instructions.some((t) => coverage(text, t.text, dishWords) >= REPEAT)
     )
       continue;
     if (yearsIn(text).length > 0 && told(text, null)) continue;
@@ -779,6 +851,25 @@ export function buildDishChapters<B extends ChapterBeat>(
       label: note.label,
       text,
       ...noteCite(note, "at-the-table", note.label),
+    });
+  }
+
+  // ── Questions, with their answers ───────────────────────────────────────
+  // The answers were never on the page: it printed the questions alone, so a
+  // reader could ask whether lime makes raw fish safe and not be told that it
+  // does not. The answer is the sourced part. Without one there is no entry.
+  const questions: NoteText[] = [];
+  for (const note of notes) {
+    if (note.kind !== "question") continue;
+    const answer = displayCopy(note.answerText, locale);
+    const question =
+      displayCopy(note.questionText, locale) ?? displayCopy(note.label, locale);
+    if (!answer || !question) continue;
+    questions.push({
+      id: note.id,
+      label: question,
+      text: answer,
+      ...noteCite(note, `question-${note.id.slice(0, 8)}`, question),
     });
   }
 
@@ -838,6 +929,20 @@ export function buildDishChapters<B extends ChapterBeat>(
     });
     if (n !== null) accompanimentNumbers[a.id] = n;
   }
+  const placeNumbers: Record<string, number[]> = {};
+  for (const place of input.places ?? []) {
+    const numbers = (place.sources ?? [])
+      .map((s) =>
+        ledger.cite(s, {
+          note: {
+            anchor: `place-${place.id.slice(0, 8)}`,
+            claim: `Where it belongs: ${place.name}`,
+          },
+        }),
+      )
+      .filter((n): n is number => n !== null);
+    if (numbers.length > 0) placeNumbers[place.id] = [...new Set(numbers)];
+  }
   // Cited here, not in the return below: the source list is closed by then.
   const componentCites = new Map(
     matrix.components.map(
@@ -855,6 +960,8 @@ export function buildDishChapters<B extends ChapterBeat>(
   const chapterSources = {
     essence: listed([
       sensory?.number,
+      portraitCite?.number,
+      ...essenceNotes.map((s) => s.number),
       ...essenceStatements.map((s) => s.number),
     ]),
     craft: listed([
@@ -872,15 +979,24 @@ export function buildDishChapters<B extends ChapterBeat>(
     table: listed([
       ...tableStatements.map((s) => s.number),
       ...instructions.map((i) => i.number),
+      ...questions.map((q) => q.number),
       ...venues.map((v) => v.number),
       ...Object.values(accompanimentNumbers),
+      ...Object.values(placeNumbers).flat(),
       servingNumber,
     ]),
   };
 
   return {
     chapterSources,
-    essence: { about, portrait, sensory, statements: essenceStatements },
+    essence: {
+      about,
+      portrait,
+      portraitCite,
+      notes: essenceNotes,
+      sensory,
+      statements: essenceStatements,
+    },
     craft: {
       summary: technique.slice(0, SUMMARY),
       more: technique.slice(SUMMARY),
@@ -903,7 +1019,7 @@ export function buildDishChapters<B extends ChapterBeat>(
       statements: chronicleStatements,
       standing,
     },
-    table: { statements: tableStatements, instructions, venues },
+    table: { statements: tableStatements, instructions, questions, venues },
     country: input.countryName
       ? countrySupport({
           isoCode: input.isoCode,
@@ -913,8 +1029,16 @@ export function buildDishChapters<B extends ChapterBeat>(
         })
       : null,
     accompanimentNumbers,
+    placeNumbers,
     servingNumber,
     sources,
+    citesSources: sources.some(
+      (s) =>
+        s.notes.length > 0 &&
+        s.sourceClass !== "S6" &&
+        s.sourceClass !== "S7" &&
+        !/wiki(pedia|data)\.org/i.test(s.url ?? ""),
+    ),
     numberBySourceId,
   };
 }

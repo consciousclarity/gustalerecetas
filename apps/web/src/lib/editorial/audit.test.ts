@@ -4,7 +4,9 @@ import { describe, it } from "node:test";
 import {
   auditPage,
   auditRecord,
+  internalLinks,
 } from "../../../../../scripts/audit_dish_quality.ts";
+import { isStorageClaim, STORAGE_SAFETY } from "./foodSafety.ts";
 
 const raw = {
   detail: {
@@ -96,6 +98,92 @@ describe("audit_dish_quality", () => {
     assert.deepEqual(run(GOOD.replace("<h2>Chronicle</h2>", next)).repeats, [
       'empty heading: "Variants"',
     ]);
+  });
+
+  it("catches a hidden answer, and a notice the page contradicts", () => {
+    const answer =
+      "No. Marinating in lime juice does not destroy the parasites.";
+    const record = auditRecord({
+      ...raw,
+      depth: {
+        ...raw.depth,
+        practice: {
+          notes: [
+            {
+              kind: "question",
+              label: "Is it safe?",
+              questionText: "Does lime kill the parasites?",
+              answerText: answer,
+              citation: { href: "https://example.org/health" },
+            },
+          ],
+        },
+      },
+    });
+    const notice =
+      "This entry has not been checked against a source yet. Does lime kill the parasites?";
+    const bad = auditPage(
+      GOOD.replace("</main>", `<p>${notice}</p></main>`),
+      record,
+    );
+    assert.deepEqual(bad.untold, ["question: Is it safe?"]);
+    assert.equal(bad.unchecked.length, 1);
+
+    const good = auditPage(
+      GOOD.replace("</main>", `<dl><dd>${answer}</dd></dl></main>`),
+      record,
+    );
+    assert.deepEqual([...good.untold, ...good.unchecked], []);
+  });
+
+  it("catches a storage claim without the safety line", () => {
+    const answerText =
+      "A tourism portal says it can last for months without a refrigerator.";
+    const record = auditRecord({
+      ...raw,
+      depth: {
+        ...raw.depth,
+        practice: {
+          notes: [{ kind: "question", label: "How long?", answerText }],
+        },
+      },
+    });
+    const on = (extra: string) =>
+      auditPage(
+        GOOD.replace(
+          "</main>",
+          `<dl><dd>${answerText}${extra}</dd></dl></main>`,
+        ),
+        record,
+      ).storage;
+    assert.deepEqual(on(""), ["question: How long?"]);
+    assert.deepEqual(on(`<p>${STORAGE_SAFETY.text}</p>`), []);
+  });
+
+  it("knows a storage claim from other uses of the words", () => {
+    for (const text of [
+      "The spices preserve the dish for two to three days without refrigeration.",
+      "Vinegar acts as a natural preservative, so adobo lasts well when stored.",
+      "It should be fresh and not kept in the refrigerator.",
+    ])
+      assert.equal(isStorageClaim(text), true, text);
+    for (const text of [
+      "A stone bowl keeps the meal hot longer.",
+      "A refrigerator dedicated to storing kimchi was developed.",
+      "A version served ten months a year.",
+    ])
+      assert.equal(isStorageClaim(text), false, text);
+  });
+
+  it("collects the site's own links once, without query or anchor", () => {
+    assert.deepEqual(
+      internalLinks(
+        page(
+          '<a href="/places/id">a</a><a href="/places/id#map">b</a><a href="/contribute?dish=x">c</a><a href="#top">d</a><a href="https://example.org/">e</a><a href="//cdn.example.org/x">f</a>',
+        ),
+      ),
+      ["/places/id", "/contribute"],
+    );
   });
 
   it("does not take 10 edits for 0 edits", () => {

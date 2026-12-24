@@ -328,6 +328,131 @@ describe("fact ownership", () => {
     );
   });
 
+  it("answers every recorded question, and asks none it cannot answer", () => {
+    const c = build({
+      notes: [
+        note({
+          label: "Is it safe?",
+          kind: "question",
+          questionText: "Does the lime juice kill the parasites?",
+          answerText: "No. Marinating does not destroy them.",
+          citation: cite("A health authority"),
+          evidence: "documented",
+        }),
+        note({
+          label: "Who knows?",
+          kind: "question",
+          questionText: "Who made it first?",
+        }),
+      ],
+    });
+    assert.deepEqual(
+      c.table.questions.map((q) => [q.label, q.text, q.number]),
+      [
+        [
+          "Does the lime juice kill the parasites?",
+          "No. Marinating does not destroy them.",
+          1,
+        ],
+      ],
+    );
+    assert.equal(c.chapterSources.table[0]?.title, "A health authority");
+    assert.equal(c.citesSources, true);
+  });
+
+  it("keeps two methods that share most of their words", () => {
+    const method = (label: string, whatChanges: string) =>
+      note({
+        label,
+        kind: "preparation",
+        dimension: "cooking_technique",
+        whatChanges,
+      });
+    const c = build({
+      notes: [
+        method(
+          "Raw",
+          "Raw marinated meat and partly cooked rice are layered together and cooked in one sealed pot.",
+        ),
+        method(
+          "Cooked",
+          "The meat and rice are cooked separately before being layered and combined.",
+        ),
+        method("Cooked again", "Meat and rice are cooked separately."),
+      ],
+    });
+    assert.deepEqual(
+      c.craft.summary.map((t) => t.label),
+      ["Raw", "Cooked"],
+    );
+  });
+
+  it("keeps every tasting note, a dated one too, and links to other dishes", () => {
+    const c = build({
+      notes: [
+        note({ label: "A", kind: "sensory", sensoryText: "Sour and hot." }),
+        note({
+          label: "B",
+          kind: "sensory",
+          sensoryText: "A 2001 entry calls it a mild dish in a creamy sauce.",
+        }),
+        note({
+          label: "C",
+          kind: "component_link",
+          whatChanges: "A dry form is sold beside it.",
+        }),
+      ],
+    });
+    assert.equal(c.essence.portrait, "Sour and hot.");
+    assert.deepEqual(
+      c.essence.notes.map((n) => n.label),
+      ["B"],
+    );
+    assert.deepEqual(
+      c.craft.components.map((n) => n.label),
+      ["C"],
+    );
+  });
+
+  it("numbers the documents a place rests on", () => {
+    const c = build({
+      places: [
+        {
+          id: "assoc-0001-x",
+          name: "West Sumatra",
+          sources: [cite("A food journal"), cite("A heritage page")],
+        },
+        { id: "assoc-0002-x", name: "Indonesia", sources: [] },
+      ],
+    });
+    assert.deepEqual(c.placeNumbers, { "assoc-0001-x": [1, 2] });
+    assert.deepEqual(
+      c.chapterSources.table.map((s) => s.title),
+      ["A food journal", "A heritage page"],
+    );
+    assert.equal(
+      c.sources[0]?.notes[0]?.claim,
+      "Where it belongs: West Sumatra",
+    );
+  });
+
+  it("does not count Wikipedia as a source the page cites", () => {
+    const c = build({
+      notes: [
+        note({
+          label: "A",
+          kind: "at_the_table",
+          instructionText: "Eat it hot.",
+          citation: {
+            ...cite("Tom yum"),
+            href: "https://en.wikipedia.org/wiki/Tom_yum",
+          },
+        }),
+      ],
+    });
+    assert.equal(c.citesSources, false);
+  });
+
   it("keeps a venue's explanation and its other dates", () => {
     const c = build({
       beats: [

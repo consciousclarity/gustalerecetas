@@ -62,12 +62,11 @@ import { buildFindItNames } from "./fieldGuide";
 import { getIngredientPageIndex } from "./ingredientPages";
 import { plainLocator, stripCaptureKey } from "./journeyBibliography";
 import { visibleBeats } from "./journeyVisibility";
-import {
-  buildPracticeSection,
-  practiceQuestionsForFindIt,
-} from "./practiceNotes";
+import { buildPracticeSection } from "./practiceNotes";
 import { getHubDishSummaries, getHubRecipes } from "./recipeHubData";
 import type { RecipeSummary } from "./recipes";
+import { placeSlug } from "./slug";
+import { getSourcePageIndex } from "./sourcePages";
 
 export function beatsForTheReader(beats: JourneyBeat[]): JourneyBeat[] {
   return beats.map((beat) => {
@@ -400,6 +399,7 @@ async function build(
    * is rendered as plain text. That is the safe failure: an empty set
    * can never produce a dead link. */
   const ingredientPageIndex = await getIngredientPageIndex();
+  const sourcePageIndex = await getSourcePageIndex();
 
   /* THE SAME LIST, IN THE FORM THE ISLAND CAN CARRY.
    *
@@ -497,41 +497,20 @@ async function build(
     findItOwnNativeName,
   );
 
-  /* THE TABLE QUESTIONS.
-   *
-   * These are AUTHORED per dish -- a question that nobody checked is
-   * a claim about how the dish is made, and the site does not make
-   * unchecked claims. The depth record carries them when they
-   * exist; when it does not, the block renders no question block at
-   * all, which is the honest state for the ~1,430 dishes that have
-   * no authored questions yet.
-   */
-  const findItQuestions: string[] = [];
-
   /* PHASE D -- THE PRACTICE NOTES.
    *
    * The depth record carries the dish's preparations, its sensory
    * portrait, its "at the table" instructions, its kitchen questions,
    * its present-day contexts and its optional interactive study.
    *
-   * The QUESTIONS go to DishNearby's "Before you order" -- they are
-   * questions about how the dish is made, worth asking of a kitchen the
-   * reader has just found. The rest get their own module further down
-   * the page.
+   * `buildDishChapters` places all of them, questions with their answers
+   * included. This section only carries the interactive study.
    *
    * The section is built by `buildPracticeSection`, which decides what
    * has earned its place. It is the SAME function the component uses, so
    * the page and the island cannot disagree about whether a comparison
    * exists. */
   const practiceSection = buildPracticeSection(depth?.practice?.notes);
-  const practiceQuestions = practiceQuestionsForFindIt(practiceSection);
-
-  /* The questions DishNearby shows are the practice notes' questions,
-   * with the authored ones first. A dish may have both. */
-  const findItQuestionList: string[] = [
-    ...findItQuestions,
-    ...practiceQuestions.filter((q) => !findItQuestions.includes(q)),
-  ];
 
   /*
    THE HISTORY SECTION'S DATA (DISH-PAGE.md §4.6).
@@ -589,6 +568,9 @@ async function build(
     sensory: data?.sensoryProfile ?? null,
     serving: data?.servingProfile ?? null,
     accompaniments: data?.accompaniments ?? [],
+    places: (atlasData?.placesAndTraditions ?? [])
+      .filter((a) => a.entityKind === "place" && a.name)
+      .map((a) => ({ id: a.id, name: a.name ?? "", sources: a.sources ?? [] })),
     variants: (data?.divergence?.variants ?? []) as never,
     depth,
     beats: beatsForTheReader(visibleJourneyBeats),
@@ -906,12 +888,11 @@ async function build(
   /*
    THE PLACES, IN THE THREE GROUPS (DISH-PAGE.md §4.5).
 
-   §4.5: "Groups: the dish's own → 'Places of related dishes' (dashed
+   §4.5: "Groups: where the dish is at home → where it travelled (dashed
    mark) → unverified legacy."
 
    The grouping is decided by `groupForRelationship`, in one place, so
-   the section and the map cannot disagree about which places are the
-   dish's own and which are its neighbours'.
+   the section and the map cannot disagree.
 
    THE EXPLANATION IS THE RECORD'S, NOT OURS.
 
@@ -934,7 +915,10 @@ async function build(
       evidenceStatus: rolledUp(a) ? "evidenced" : (a.evidence?.status ?? null),
       evidenceDispute: a.evidence?.dispute ?? null,
       reviewState: a.reviewState ?? null,
-      href: a.isoCode ? `/places/${a.isoCode.toLowerCase()}` : null,
+      // A place page lives at the slug of its NAME (`/places/indonesia`), the
+      // same rule as the API's. The ISO code (`/places/id`) is a 404.
+      href: `/places/${placeSlug(a.name as string)}`,
+      numbers: chapters.placeNumbers[a.id] ?? [],
       explanation: rolledUp(a)
         ? `${chapters.country?.count} sourced ${chapters.country?.count === 1 ? "record" : "records"} on this page ${chapters.country?.count === 1 ? "places" : "place"} the dish here.`
         : (null as string | null),
@@ -1051,6 +1035,7 @@ async function build(
     hubRecipesForThisDish,
     ingredientPageIndex,
     ingredientPageSlugs,
+    sourcePageIndex,
     madeOfIngredients,
     depthCulture,
     depthVenues,
@@ -1059,10 +1044,7 @@ async function build(
     depthAnatomy,
     findItOwnNativeName,
     findItNames,
-    findItQuestions,
     practiceSection,
-    practiceQuestions,
-    findItQuestionList,
     chapters,
     madeWith: madeWith.pills,
     historyBeats,

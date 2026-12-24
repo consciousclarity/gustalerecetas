@@ -1232,6 +1232,14 @@ if ! grep -qE 'DISH_SPECTRUM_0079_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/rep
 fi
 grep -E 'DISH_SPECTRUM_0079_PROOFS' /tmp/repro_0079.log | tail -1 || true
 
+step "gus-260 falafel and shakshuka places"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-260-falafel-shakshuka-places.sql" > /tmp/repro_gus260.log 2>&1 \
+  || { echo "  FAILED: gus-260"; grep -E 'ERROR' /tmp/repro_gus260.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS260_FALAFEL_SHAKSHUKA_PLACES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus260.log; then
+  echo "  FAILED: the gus-260 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 step "0080 editorial scope and locale"
 run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0080_editorial_scope_and_locale.sql" > /tmp/repro_0080.log 2>&1 \
   || { echo "  FAILED: 0080_editorial_scope_and_locale"; grep -E 'ERROR' /tmp/repro_0080.log | head -8; fail=1; }

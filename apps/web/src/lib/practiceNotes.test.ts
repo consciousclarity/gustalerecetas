@@ -8,7 +8,6 @@ import {
   isComparablePreparation,
   isOperableStudy,
   type PracticeNote,
-  practiceQuestionsForFindIt,
 } from "./practiceNotes.ts";
 
 /**
@@ -315,23 +314,6 @@ describe("the practice notes -- the optional study", () => {
       }),
     ]);
     assert.equal(section.study?.id, "st-1");
-  });
-});
-
-describe("the practice notes -- the questions DishNearby shows", () => {
-  it("the questions are handed over as STRINGS", () => {
-    const section = buildPracticeSection([
-      note({ id: "q-1", kind: "question", questionText: "Is the oil sesame?" }),
-      note({ id: "q-2", kind: "question", questionText: "  " }),
-    ]);
-    assert.deepEqual(practiceQuestionsForFindIt(section), [
-      "Is the oil sesame?",
-    ]);
-  });
-
-  it("no questions means no strings -- DishNearby omits them", () => {
-    const section = buildPracticeSection([]);
-    assert.deepEqual(practiceQuestionsForFindIt(section), []);
   });
 });
 

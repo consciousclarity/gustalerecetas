@@ -726,20 +726,22 @@ const ATLAS = DATA.atlas ?? {};
    render NOTHING -- and a section that renders nothing cannot be
    verified.
 
-   So a FIXTURE file may sit beside the capture, and when it does the
-   mock serves the fixture's rows for the dishes it names and the
-   capture's for the rest. It is a fixture: it never leaves the
-   machine, and it is never deployed.
+   So a FIXTURE file sits beside the capture, and the mock serves it
+   when the capture has no depth of its own.
 
-   The fixture is opt-in by FILE, not by flag: if the file is absent
-   the mock behaves exactly as it did before, so a checkout without it
-   is unaffected.
+   THE DATA WINS, WHOLE. The live build runs this same mock on a fresh
+   snapshot, and that snapshot carries every dish's real depth. The
+   fixture used to be spread OVER it, so five live pages (nasi goreng,
+   Chongqing hot pot, bulgur, moussaka, ramen) showed invented culture
+   notes, an invented quotation and invented sources in place of the
+   database's. A dish the snapshot has no depth for stays empty: it is
+   never filled from the fixture.
 */
 const DEPTH_FIXTURE_PATH = join(__dirname, "mock-depth-fixture.json");
 const DEPTH_FIXTURE = existsSync(DEPTH_FIXTURE_PATH)
   ? JSON.parse(readFileSync(DEPTH_FIXTURE_PATH, "utf-8"))
   : {};
-const DEPTH = { ...(DATA.depth ?? {}), ...DEPTH_FIXTURE };
+const DEPTH = DATA.depth ?? DEPTH_FIXTURE;
 // The DEFINED COUNTS — the site-wide numbers, each with its definition.
 //
 // THE COUNTS ARE DERIVED, NOT COPIED.

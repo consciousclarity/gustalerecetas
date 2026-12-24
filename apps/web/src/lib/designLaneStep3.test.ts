@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { groupForRelationship } from "./dishWhereGroups.ts";
+import { placeSlug } from "./slug.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const web = join(here, "..");
@@ -115,9 +117,30 @@ test("the explanation is cut at 25 words and the cut is visible", () => {
   assert.match(fn, /…/);
 });
 
-test("the three groups are the dish's own, the related dishes', and the legacy", () => {
-  // §4.5: 'Groups: the dish's own → "Places of related dishes" (dashed
-  // mark) → unverified legacy.'
+test("a place the dish belongs to is never filed under another dish", () => {
+  // Rendang's West Sumatra stood under "Places of related dishes".
+  assert.equal(groupForRelationship("established_tradition"), "own");
+  assert.equal(groupForRelationship("historical_emergence"), "own");
+  assert.equal(groupForRelationship("regional_adaptation"), "related");
+  assert.equal(groupForRelationship("later_introduction"), "related");
+  assert.equal(groupForRelationship("legacy_unreviewed"), "legacy");
+  assert.equal(groupForRelationship("a kind nobody knows"), "own");
+  assert.doesNotMatch(codeOf(where), /related dishes/i);
+});
+
+test("a place links to its page by name, and carries its sources", () => {
+  // `/places/id` is a 404. The page is `/places/indonesia`.
+  const model = read("lib", "dishPageModel.ts");
+  assert.match(model, /`\/places\/\$\{placeSlug\(a\.name as string\)\}`/);
+  assert.equal(placeSlug("Indonesia"), "indonesia");
+  assert.equal(placeSlug("West Sumatra"), "west-sumatra");
+  assert.equal(placeSlug("Côte d’Ivoire"), "cote-divoire");
+  assert.match(codeOf(where), /<CiteMark numbers=\{place\.numbers/);
+});
+
+test("the three groups are at home, travelled, and the legacy", () => {
+  // §4.5: 'Groups: "Where the dish is at home" → "Where it travelled"
+  // (dashed mark) → unverified legacy.'
   const body = codeOf(groups);
   assert.match(body, /groupForRelationship/);
   // The order is fixed in the component.
@@ -129,8 +152,8 @@ test("the three groups are the dish's own, the related dishes', and the legacy",
   assert.match(body, /legacy_unreviewed"\) return "legacy"/);
 });
 
-test("the related dishes' group carries the dashed mark", () => {
-  // §4.5: '"Places of related dishes" (dashed mark)'.
+test("the group of places it travelled to carries the dashed mark", () => {
+  // §4.5: '"Where it travelled" (dashed mark)'.
   //
   // A DRAWN dashed rule, not a colour: a reader who cannot see the
   // teal must still be able to tell these places are one step removed.
@@ -282,8 +305,8 @@ test("the nearby block has a city field, a search and 'Use my location'", () => 
   assert.match(nearby, /Use my location/);
 });
 
-test("the nearby block carries the 'Before you order' questions", () => {
+test("the nearby block asks no question it cannot answer", () => {
+  // The recorded questions are in chapter 4, each with its sourced answer.
   const nearby = read("components", "DishNearby.tsx");
-  assert.match(nearby, /Before you order/);
-  assert.match(nearby, /tableQuestions/);
+  assert.doesNotMatch(nearby, /Before you order|tableQuestions/);
 });

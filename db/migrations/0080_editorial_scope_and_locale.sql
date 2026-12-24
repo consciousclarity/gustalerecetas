@@ -21,8 +21,8 @@
 --
 --   4. TECHNIQUE. gus-014-118-dimensions.sql copied the technique from the
 --      preparation bucket, so soups filed under "Stew & braise" became
---      braises. Those rows are retired, never deleted, and a soup left with
---      none gets Simmering.
+--      braises. Only rows that backfill wrote are retired, never deleted, and
+--      a soup left with none gets Simmering (tom yum: Boiling, as its source says).
 --
 -- REVERSIBLE. Every changed value is logged in gus_0080_changes with its old
 -- value. rollback/0080_editorial_scope_and_locale.down.sql reads that log.
@@ -60,6 +60,7 @@ DECLARE
   v_credits int := 0;
   v_native int := 0;
   v_technique int := 0;
+  v_list text;
 BEGIN
   SELECT id INTO v_tomyum FROM public.dishes WHERE slug = 'tom-yum';
   SELECT id INTO v_laksa FROM public.dishes WHERE slug = 'laksa';
@@ -207,17 +208,21 @@ BEGIN
   GET DIAGNOSTICS v_native = ROW_COUNT;
 
   -- ── 4. Techniques that contradict the dish's form ─────────────────────
-  -- The rules are the ones in apps/web/src/lib/editorial/technique.ts.
+  -- Only rows the backfill wrote (provenance 'preparation'), and for a soup
+  -- only the values its buckets produce. A technique an editor recorded for a
+  -- soup, such as charring or kneading, is never touched.
+  -- DISTINCT: a dish in two matching families must be logged once.
   WITH wrong AS (
-    SELECT dt.id
+    SELECT DISTINCT dt.id
       FROM public.dish_dish_techniques dt
       JOIN public.dish_techniques t ON t.id = dt.value_id
-      LEFT JOIN public.dish_dish_families df ON df.dish_id = dt.dish_id
+      LEFT JOIN public.dish_dish_families df
+             ON df.dish_id = dt.dish_id AND df.status = 'active'
       LEFT JOIN public.dish_families f ON f.id = df.value_id
-     WHERE dt.status = 'active'
+     WHERE dt.status = 'active' AND dt.provenance = 'preparation'
        AND (
          (f.slug IN ('soup','noodle-soup','fish-soup','broth','chinese-hot-pot','hot-pot')
-          AND t.slug IN ('braising','stewing','baking','roasting','grilling','spit-roasting','steaming','kneading'))
+          AND t.slug IN ('braising','stewing','baking','steaming'))
          OR (f.slug = 'sandwich' AND t.slug IN ('baking','kneading'))
          OR (f.slug = 'pancake' AND t.slug = 'baking')
          OR (t.slug = 'baking' AND EXISTS (
@@ -238,11 +243,22 @@ BEGIN
     FROM log WHERE dt.id = log.row_id;
   GET DIAGNOSTICS v_technique = ROW_COUNT;
 
+  -- The exact rows, by name, so a dry run shows the owner what he approves.
+  SELECT string_agg(d.slug || ':' || t.slug, ', ' ORDER BY d.slug, t.slug) INTO v_list
+    FROM public.gus_0080_changes c
+    JOIN public.dish_dish_techniques dt ON dt.id = c.row_id
+    JOIN public.dishes d ON d.id = dt.dish_id
+    JOIN public.dish_techniques t ON t.id = dt.value_id
+   WHERE c.table_name = 'dish_dish_techniques' AND c.column_name = 'status';
+  RAISE NOTICE '0080: techniques retired: %', coalesce(v_list, 'none');
+
+  -- A soup left with none simmers. Tom yum boils: its own culture item, from
+  -- the Thai culture department, says it is built on boiling water.
   WITH bare AS (
     SELECT DISTINCT df.dish_id
       FROM public.dish_dish_families df
       JOIN public.dish_families f ON f.id = df.value_id
-     WHERE f.slug IN ('soup','noodle-soup','fish-soup')
+     WHERE f.slug IN ('soup','noodle-soup','fish-soup') AND df.status = 'active'
        AND EXISTS (SELECT 1 FROM public.dish_dish_techniques dt
                     WHERE dt.dish_id = df.dish_id AND dt.status = 'retired')
        AND NOT EXISTS (SELECT 1 FROM public.dish_dish_techniques dt
@@ -250,7 +266,9 @@ BEGIN
   ), ins AS (
     INSERT INTO public.dish_dish_techniques (dish_id, value_id, provenance, status)
     SELECT b.dish_id, t.id, 'family_rule', 'active'
-      FROM bare b JOIN public.dish_techniques t ON t.slug = 'simmering'
+      FROM bare b
+      JOIN public.dish_techniques t
+        ON t.slug = CASE WHEN b.dish_id = v_tomyum THEN 'boiling' ELSE 'simmering' END
     ON CONFLICT (dish_id, value_id) DO NOTHING
     RETURNING id, value_id, provenance, status
   )
@@ -261,11 +279,11 @@ BEGIN
 
   -- ── Proofs ────────────────────────────────────────────────────────────
   SELECT count(*) INTO v_n FROM public.dish_dish_techniques dt
-    JOIN public.dish_techniques t ON t.id = dt.value_id AND t.slug IN ('braising','baking','roasting')
+    JOIN public.dish_techniques t ON t.id = dt.value_id AND t.slug IN ('braising','stewing','baking','steaming')
     JOIN public.dish_dish_families df ON df.dish_id = dt.dish_id
     JOIN public.dish_families f ON f.id = df.value_id AND f.slug IN ('soup','noodle-soup','fish-soup')
-   WHERE dt.status = 'active';
-  IF v_n > 0 THEN RAISE EXCEPTION '0080: % soups are still braised, baked or roasted', v_n; END IF;
+   WHERE dt.status = 'active' AND dt.provenance = 'preparation' AND df.status = 'active';
+  IF v_n > 0 THEN RAISE EXCEPTION '0080: % soups still carry a technique from the wrong bucket', v_n; END IF;
   v_pass := v_pass + 1;
 
   SELECT count(*) INTO v_n FROM public.dish_anatomy_parts a
