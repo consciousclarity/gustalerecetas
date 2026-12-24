@@ -396,7 +396,9 @@ jobs:
         # `git add`; this stops a forced one. It runs in this job, which
         # every PR runs, because a capture-only PR is docs-only and
         # docs-only PRs skip `lint`.
-        run: python3 scripts/check-no-public-captures.py
+        run: |
+          python3 scripts/check-no-public-captures.py
+          python3 scripts/capture-manifest.py --check
 
       - name: The phase-D pipeline self-test
         # Builds stand-in captures from the bundle itself, so it runs on

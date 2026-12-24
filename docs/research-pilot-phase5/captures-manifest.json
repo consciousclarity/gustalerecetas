@@ -1,0 +1,2105 @@
+{
+  "about": "Rule 13. The captures are private (gustale-state, captures/). Written by scripts/capture-manifest.py; do not edit by hand.",
+  "captures": {
+    "adobo-filipino-captures/inquirer-rethinking-adobo.txt": {
+      "url": "https://business.inquirer.net/389466/national-dish-rethinking-adobo",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "915854ee6de47e2692f262877822328a712491e7545e9c6657be13bb9fcdea43",
+      "bytes": 3372
+    },
+    "adobo-filipino-captures/philstar-adobo-google-doodle.txt": {
+      "url": "https://www.philstar.com/lifestyle/food-and-leisure/2023/03/15/2251862/adobo-becomes-first-filipino-food-featured-google-doodle",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "c0b246485f9d1407ddefd262eafbc187ead9a8b564d3d8e94c02285977c01aef",
+      "bytes": 3792
+    },
+    "adobo-filipino-captures/philstar-adobo-teriyaki.txt": {
+      "url": "https://www.philstar.com/lifestyle/food-and-leisure/2026/06/07/2533472/adobo-meets-teriyaki-one-chicken-dish",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "adadd602e77eede473876c7718849fb4d651d7695ce6b7f6f15706a9c30be226",
+      "bytes": 3055
+    },
+    "adobo-filipino-captures/philstar-filipino-adobo.txt": {
+      "url": "https://www.philstar.com/opinion/2026/05/02/2524993/filipino-adobo",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "7c58462074b955f8f12fc341a12243f83c036b30344981029e2cdab9d6ec6fb1",
+      "bytes": 4264
+    },
+    "aloo-gobi-captures/s01-scroll-cauliflower-india.txt": {
+      "url": "https://scroll.in/magazine/1020804/from-gobi-aloo-to-gobi-manchurian-celebrating-200-years-of-the-cauliflower-in-india",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "e7ca11aa900daa367cf76fe61ab6e135f8a8df47f0b51879582fcb1716fb154f",
+      "bytes": 11749
+    },
+    "aloo-gobi-captures/s02-saveur-aloo-gobi.txt": {
+      "url": "https://www.saveur.com/article/Recipes/Aloo-Gobi-Curried-Cauliflower-and-Potatoes/",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "7ff9fbe56de94aa7f73cafc8ed90a11d0072d3d6c54b0a5708eed90ff84663c4",
+      "bytes": 3415
+    },
+    "aloo-gobi-captures/s03-rhs-cauliflower.txt": {
+      "url": "https://www.rhs.org.uk/advice/grow-your-own/features/fascinating-facts-cauliflower",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "3dc85569702b56b0b65499fb366c021b03768acce20f7476c5ffc7b3f686b76f",
+      "bytes": 2441
+    },
+    "aloo-gobi-captures/s04-explorepartsunknown-aloo-gobi.txt": {
+      "url": "https://www.explorepartsunknown.com/punjab/recipe-aloo-gobi/",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "bc1a35ff06c969cd99fc90bc835403feb73a4eefca08ecdfe10a2eec0a4b29c3",
+      "bytes": 3522
+    },
+    "american-fried-rice-captures/s01-bangkokpost-tasty-trivia.txt": {
+      "url": "https://www.bangkokpost.com/life/social-and-lifestyle/961797/tasty-trivia",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "9a4ffc63fea1e486f0b896a68ddc8511d46b5772b03cdd7da5566b514e9c67a4",
+      "bytes": 6483
+    },
+    "american-fried-rice-captures/s02-thaipbsworld-fried-rice.txt": {
+      "url": "https://www.thaipbsworld.com/lifestyle/fried-rice-gets-a-superstar-boost",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "f3647eed70e7a64540fc0361d07f93b291446e599e3b78d28b1e4239293129b9",
+      "bytes": 4417
+    },
+    "american-fried-rice-captures/s03-nation-sureepan-obit.txt": {
+      "url": "https://www.nationthailand.com/thailand/general/40031146",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "fd00cd77798e4794ee53aa24b633499b51c29e679f7af96be2bd2469f2dd64e0",
+      "bytes": 2206
+    },
+    "american-fried-rice-captures/s04-hotthai-kitchen-american-fried-rice.txt": {
+      "url": "https://hot-thai-kitchen.com/american-fried-rice/",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "92f48e0300839660747393768a88778959e66d253e5df41f88f65a25f4a13249",
+      "bytes": 5927
+    },
+    "american-fried-rice-captures/s05-cookingin-th-american-fried-rice.txt": {
+      "url": "https://www.cooking.in.th/americanfriedrice/",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "76e6d583adeb277fa6c9d9977e0c225367d24a3cbf46cb471e3bba429aecede9",
+      "bytes": 15441
+    },
+    "arroz-con-pollo-captures/s01-peruinfo-historia.txt": {
+      "url": "https://peru.info/es-pe/gastronomia/blogperu/2/12/simple-y-delicioso--conoce-mas-sobre-la-historia-del-arroz-con-pollo",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "96cfca7916e5a03a745a9beaeb5bd2538c878c92c7b2dfc7fc6a06fcbb9c1aa2",
+      "bytes": 3905
+    },
+    "arroz-con-pollo-captures/s02-americastestkitchen-arroz.txt": {
+      "url": "https://www.americastestkitchen.com/articles/8035-how-to-make-arroz-con-pollo",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "23455e6e57052045f8fe78daf33e893b5e7473cb2a58897c32505b5e78b5736f",
+      "bytes": 7824
+    },
+    "arroz-con-pollo-captures/s04-jameperu-arroz.txt": {
+      "url": "https://jameperu.com/recetas/platos/arroz-con-pollo/",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "8c40691ad2d0e2171d7e05077484979396edcf1ba41cf368788531b78252de8f",
+      "bytes": 6143
+    },
+    "arroz-con-pollo-captures/s05-eatperu-arroz.txt": {
+      "url": "https://www.eatperu.com/arroz-con-pollo/",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "20ca30cddac872843eb781b1be05dd0717cdf2075a3eacc615443adc98d3b7d3",
+      "bytes": 7003
+    },
+    "ayam-pansuh-captures/s01-malaymail-ayam-pansuh.txt": {
+      "url": "https://www.malaymail.com/news/eat/drink/2015/06/28/ayam-pansuh-a-sarawak-exotic-delicacy-loved-by-many-video/923543",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "e2982bc7ad7145e8fd9dc7a0d71ae756cdca062523d4fdb27da5a9a01af8ca2c",
+      "bytes": 3514
+    },
+    "ayam-pansuh-captures/s02-utusan-buluh.txt": {
+      "url": "https://www.utusan.com.my/nasional/2018/06/ayam-dimasak-dalam-buluh-sebelum-dibakar/",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "d94b9b0af23d3ec39a6de69ab212e2530cf08ebc5c9e69520bc62b81a86410b7",
+      "bytes": 7011
+    },
+    "ayam-pansuh-captures/s03-malaysia-travel-sarawak.txt": {
+      "url": "https://www.malaysia.travel/explore/exploring-sarawak-one-bite-at-a-time-a-foodie-s-guide",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "3b363624b11107638cdf797d9c8ac86856c202bb873786cc8be0c7ccdad9c1a5",
+      "bytes": 1341
+    },
+    "ayam-pansuh-captures/s04-usep-pansuh-heritage.txt": {
+      "url": "https://journal.usep.edu.ph/index.php/Southeastern_Philippines_Journal/article/view/1593",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "3b1a9b4bac398682874f4bbf2a0e31e63a198f4891bef48416a0168ace828b10",
+      "bytes": 2961
+    },
+    "baba-ganoush-captures/s01-grammarphobia-baba.txt": {
+      "url": "https://grammarphobia.com/blog/2012/03/baba-ganoush.html",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "f2e065feab8757981996c64345c167db9f22ca17d3e9cea42458dac5548670df",
+      "bytes": 2571
+    },
+    "baba-ganoush-captures/s02-cookswithoutborders.txt": {
+      "url": "https://cookswithoutborders.com/new-story/2020/2/22/baba-ganoush-obsession-chasing-optimal-smokiness-and-perfect-propo",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "1c4179499380e0d321d5b1daf995526c3631191d9224c6f2213ef3be6c5fa868",
+      "bytes": 7481
+    },
+    "baba-ganoush-captures/s03-streamofflavours-baba.txt": {
+      "url": "https://streamofflavors.com/recipes/lebanese-baba-ganoush/",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "5a6f7cdd4959c3b5191875b982fb17c4b607397ee30b03fdce919bc2235390b2",
+      "bytes": 7726
+    },
+    "babi-guling-captures/s01-bali-com-guling.txt": {
+      "url": "https://bali.com/bali-travel-guide/food-dishes-venues/recipes-bali-food/meat-dishes/babi-guling-guling-celeng-suckling",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "0acf19955052abfb142fde7313ecfb8cc16bb1a2eca152e0a2380ae289222eb1",
+      "bytes": 4550
+    },
+    "babi-guling-captures/s02-baliblog-guling.txt": {
+      "url": "https://www.baliblog.com/balinese-culture/bali-guling-balinese-suckling-pig/",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "2ec1ff65685199dc9289854a2aa24716b7c7cf9f24d5a34117e971ca6da84870",
+      "bytes": 2797
+    },
+    "babi-guling-captures/s03-santai-babi-guling-lawar.txt": {
+      "url": "https://santaiindonesia.com/en/articles/babi-guling/",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "064c1919da657491470afdfe3a399bda38e162b96284a9e36ba372d270ebdd7e",
+      "bytes": 8258
+    },
+    "babi-guling-captures/s04-michaeltenzer-lawar.txt": {
+      "url": "http://www.michaeltenzer.com/recipes.html",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "4910f828736998687db35880d849649e24d2dab8d29a34a01874ddf5ca0f72b9",
+      "bytes": 11987
+    },
+    "babi-guling-captures/s05-gourmettraveller-babi-guling.txt": {
+      "url": "https://www.gourmettraveller.com.au/recipe/chefs-recipes/balinese-roast-pork-babi-guling-7709/",
+      "retrieved": "2026-12-19",
+      "first_committed": "2026-12-19",
+      "sha256": "243be0355920ca0f93e59405455ed8eb7863a80a14b29af185d1ea34f996ef7e",
+      "bytes": 3330
+    },
+    "bacalhau-a-bras-captures/s01-historia-bacalhau-bras.txt": {
+      "url": "https://historiabacalhau.pt/en/recip/bras-style-codfish",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-18",
+      "sha256": "5d25878bb86bfaf18eac0d472dd85a9f9cb43834087738cef72b4f5670aafaf9",
+      "bytes": 1954
+    },
+    "bacalhau-a-bras-captures/s02-visit-lisboa-gastronomy-route.txt": {
+      "url": "https://www.visitlisboa.com/en/lisbon-stories/23-gastronomy-route",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-18",
+      "sha256": "ce6b982f30e47b729eedfe412a498d40f16b5c7a02055437ba54ca708bde8ec3",
+      "bytes": 1603
+    },
+    "bacalhau-a-bras-captures/s03-roads-and-kingdoms-bacalhau-a-bras.txt": {
+      "url": "https://roadsandkingdoms.com/2019/perfect-dish-bacalhau-bras/",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-18",
+      "sha256": "8e26f3fa47c4046443850ec6511fd16fc433be49d040bfa7eba3523ab8d04cf9",
+      "bytes": 1794
+    },
+    "bacalhau-a-bras-captures/s04-brill-bacalhau-fiel-amigo.txt": {
+      "url": "https://brill.com/display/book/9781848884496/BP000003.xml",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-18",
+      "sha256": "b0db5210e24ab10b9231894033464d7795728f640cad8623ee187d7ced64d943",
+      "bytes": 2460
+    },
+    "bakso-captures/s01-rri-malang-solo.txt": {
+      "url": "https://rri.co.id/en/culinary/2746346/bakso-solo-and-bakso-malang-what-makes-them-different",
+      "retrieved": "2026-12-20",
+      "first_committed": "2026-12-21",
+      "sha256": "99a68970a475c35b195741bd84432b7fe75c237977d82101506a8289bd871990",
+      "bytes": 2783
+    },
+    "bakso-captures/s02-rri-sejarah-bakso.txt": {
+      "url": "https://rri.co.id/surabaya/kuliner/2752073/sejarah-bakso-masuk-indonesia-jejak-kuliner-tionghoa-di-tanah-jawa",
+      "retrieved": "2026-12-20",
+      "first_committed": "2026-12-21",
+      "sha256": "6188184ce3a450c0b6b4e7ed16915d87fc8ef9a48701cc16a7f267eddf4163b4",
+      "bytes": 4886
+    },
+    "bakso-captures/s03-detikfood-bakso.txt": {
+      "url": "https://food.detik.com/info-kuliner/d-4294606/berasal-dari-dinasti-ming-kini-bakso-jadi-hidangan-populer-di-indonesia",
+      "retrieved": "2026-12-20",
+      "first_committed": "2026-12-21",
+      "sha256": "f745665c22570035d0860c1cf8d1a2c11bbeee68355747fa48d813b24d2f34d4",
+      "bytes": 2711
+    },
+    "bakso-captures/s04-indonesia-travel-bakso.txt": {
+      "url": "https://www.indonesia.travel/id/id/travel-ideas/gastronomy/hobi-wisata-kuliner-10-makanan-khas-indonesia-ini-wajib-kamu-coba",
+      "retrieved": "2026-12-20",
+      "first_committed": "2026-12-21",
+      "sha256": "60c5de227d766424b07f92f1ec748132ae8b2319a58858e4ffe971a99ad7c4c2",
+      "bytes": 879
+    },
+    "bandeja-paisa-captures/s01-senal-memoria.txt": {
+      "url": "https://www.senalmemoria.co/piezas/la-bandeja-paisa-un-caso-especial-dentro-de-la-cultura-culinaria-colombiana",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "ff263a160d3229367a5991f8ff7424d395a92404e37db787a62778a7e8bd8850",
+      "bytes": 2824
+    },
+    "bandeja-paisa-captures/s02-bbc-mundo-icono.txt": {
+      "url": "https://www.bbc.com/mundo/articles/cgm437r2p8po",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "2cd810a0cc08e940844c9a3575fe62a0e93288a195e9f1332a20232704e70bfa",
+      "bytes": 7767
+    },
+    "bandeja-paisa-captures/s03-radionacional-historia.txt": {
+      "url": "https://www.radionacional.co/cultura/gastronomia/historia-de-la-bandeja-paisa-plato-tipico-de-antioquia",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "f7a05a89c61f5bd7a6a3eb302c039775946bd970427e0dcf1ac3d955ddd95dcd",
+      "bytes": 5511
+    },
+    "bandeja-paisa-captures/s04-eltiempo-mito.txt": {
+      "url": "https://www.eltiempo.com/cultura/gastronomia/el-mito-de-la-bandeja-paisa-gran-plato-de-la-gastronomia-colombiana-631614",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "849f74e87ee06bf35c70ec938f7f7a0726b03f5fbf9a356af996dc41972a1bcb",
+      "bytes": 2524
+    },
+    "bandeja-paisa-captures/s05-medellin-travel-anatomia.txt": {
+      "url": "https://www.medellin.travel/anatomia-de-la-bandeja-paisa/",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "7ceefc1f753279a0f1841add398b627c897d8b3e0fcbb1e5535e609c0ccaa0da",
+      "bytes": 3331
+    },
+    "bandeja-paisa-captures/s06-colombia-travel-five-foods.txt": {
+      "url": "https://colombia.travel/en/blog/five-traditional-foods-tell-you-everything-about-colombia",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "9f46db785401010a113a1e3975fe48fc079e24e8c42e65429b1fb1f1b47577f6",
+      "bytes": 4488
+    },
+    "banh-mi-captures/s01-vwk-banh-mi.txt": {
+      "url": "https://www.vietworldkitchen.com/blog/2009/06/banh-mi-sandwich-recipe.html",
+      "retrieved": "2026-12-20",
+      "first_committed": "2026-12-21",
+      "sha256": "12f209079ce429932039b34cd7501b52b6661caa5a53984d7d9b50f967ab043c",
+      "bytes": 5123
+    },
+    "banh-mi-captures/s02-kqed-banh-mi.txt": {
+      "url": "https://www.kqed.org/bayareabites/84871/the-banh-mi-handbook-recipes-for-crazy-delicious-sandwiches-by-andrea-nguyen",
+      "retrieved": "2026-12-20",
+      "first_committed": "2026-12-21",
+      "sha256": "ccef261c81dec86238995a109cf4e534e32d5d64b09ea4355d9f4b6b74013313",
+      "bytes": 10588
+    },
+    "banh-mi-captures/s03-visithcmc-banh-mi.txt": {
+      "url": "https://visithcmc.vn/from-french-baguette-to-vietnamese-banh-mi-to-vietnamese-banh-mi-a-journey-of-transformation/",
+      "retrieved": "2026-12-20",
+      "first_committed": "2026-12-21",
+      "sha256": "0d4111f43d27f1d4286e7651411f841747a2f53ecb3e01fc9f0ed61159db807f",
+      "bytes": 3308
+    },
+    "banh-mi-captures/s04-migrationology-hoama.txt": {
+      "url": "https://migrationology.com/vietnamese-breakfast-saigon/",
+      "retrieved": "2026-12-20",
+      "first_committed": "2026-12-21",
+      "sha256": "e43df755a1c1fd6aeef417641a6deb09431a37a9f50cd393b166e055d1bb9ee7",
+      "bytes": 7962
+    },
+    "bibimbap-captures/korea-net-dolsot-bibimbap.txt": {
+      "url": "https://www.korea.net/NewsFocus/Culture/view?articleId=130922",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "0d9e4a0d49e6854e06cb7a54807906686ef108de5403e936010ed41730d3acde",
+      "bytes": 6113
+    },
+    "bibimbap-captures/korea-net-summit-bibimbap.txt": {
+      "url": "https://www.korea.net/NewsFocus/Culture/view?articleId=156901",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "8c87a10b2d0b4edc293a65718b6d8f19334be2feea6fb22479aa3592f52143e4",
+      "bytes": 5337
+    },
+    "bibimbap-captures/koreana-jeonju-bibimbap.txt": {
+      "url": "https://koreana.or.kr/koreana/na/ntt/selectNttInfo.do?nttSn=125751&bbsId=1120",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "6998fc9a440030e235ca4a16b6b82aa610004bc6f10e011ce668a7e8ba867dea",
+      "bytes": 11809
+    },
+    "bibimbap-captures/unesco-jeonju-gastronomy.txt": {
+      "url": "https://www.unesco.org/en/creative-cities/jeonju",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "2385ede0179718fcba356ef3a398238a736a703646988233e52af19e8bbb018e",
+      "bytes": 2362
+    },
+    "biryani-hyderabadi-captures/indianexpress-paradise-biryani.txt": {
+      "url": "https://indianexpress.com/article/lifestyle/food-wine/paradise-gained-4819877/",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "713e81f67ce303280b86a6f26bd29d0d71ef6d4b369665e36bb3ede00e5fc54b",
+      "bytes": 3861
+    },
+    "biryani-hyderabadi-captures/scroll-tahiri-and-biryani.txt": {
+      "url": "https://scroll.in/article/762204/it-does-not-have-any-meat-but-tahiri-may-still-be-the-most-special-biryani",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "9caa954d52f0cd4bb325f3b1adb037f069fd1a8fe160fa023a1b630f77d7ed47",
+      "bytes": 4504
+    },
+    "biryani-hyderabadi-captures/thehindu-hyderabadi-biryani-secret.txt": {
+      "url": "https://www.thehindu.com/life-and-style/food/telangana-the-secret-ingredient-in-hyderabads-biryani/article67022913.ece",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "19cc375b36d8e745706622e9ef1f5523adcdf6c88564201ae03e299254c51e52",
+      "bytes": 12452
+    },
+    "biryani-hyderabadi-captures/thehindu-hyderabadi-cooking-style.txt": {
+      "url": "https://www.thehindu.com/news/cities/Hyderabad/style-of-cooking-gives-hyderabadi-biryani-its-rich-flavour/article3487356.ece",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "077bd902887ef297fc2419494e33199a14dbd1e4de978cbb2b6e93ce98733920",
+      "bytes": 2972
+    },
+    "boeuf-bourguignon-captures/s01-cordonbleu-bourguignon.txt": {
+      "url": "https://www.cordonbleu.edu/news/boeuf-bourguignon/en",
+      "retrieved": "2026-12-20",
+      "first_committed": "2026-12-21",
+      "sha256": "0d9ddca5c8f5ba942946849c35613b2bad9bfa34954554784719ae5d47d85db1",
+      "bytes": 2743
+    },
+    "boeuf-bourguignon-captures/s02-gambero-rosso-bourguignon.txt": {
+      "url": "https://www.gamberorossointernational.com/news/food-news/boeuf-bourguignon-history-origins-and-interesting-facts-about-this-iconic-french-dish/",
+      "retrieved": "2026-12-20",
+      "first_committed": "2026-12-21",
+      "sha256": "9e8ddd1bdad07e75923d1804c894dc59d7f77fc853d9b4d1493c1175bb63268d",
+      "bytes": 4462
+    },
+    "boeuf-bourguignon-captures/s03-tasting-history-bourguignon.txt": {
+      "url": "https://www.tastinghistory.com/recipes/beefbourguignon",
+      "retrieved": "2026-12-20",
+      "first_committed": "2026-12-21",
+      "sha256": "526c15bd62223bd292dc3826d0e8085a554b8ab2b49bc9c93852deeb4ef2db4c",
+      "bytes": 4291
+    },
+    "boeuf-bourguignon-captures/s04-cia-france-bourguignon.txt": {
+      "url": "https://www.cia-france.fr/blog/culture/recette-boeuf-bourguignon-traditionnel",
+      "retrieved": "2026-12-20",
+      "first_committed": "2026-12-21",
+      "sha256": "504810b7a781cdfb5831fa43e1e0a3fec8e6b940f5c13a1954e1bab249e6d5fd",
+      "bytes": 3447
+    },
+    "bouillabaisse-captures/s01-academie-francaise-bouillabaisse.txt": {
+      "url": "https://www.dictionnaire-academie.fr/article/A9B1728",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "1b8c42916e9a0d1ee2ea3d5aa07ab16de195ad59b645eac464a361daf1289897",
+      "bytes": 1106
+    },
+    "bouillabaisse-captures/s02-cnrtl-etymologie-bouillabaisse.txt": {
+      "url": "https://www.cnrtl.fr/etymologie/bouillabaisse/nom",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "9759fcee5bb1d3a8785bc013fccb7a9002ef0747bbd88210f004d5cf59c67ce5",
+      "bytes": 2412
+    },
+    "bouillabaisse-captures/s03-achard-dictionnaire-provence-1785.txt": {
+      "url": "https://archive.org/details/dictionnairedel01achgoog",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "ee877fae8989ea4a85315a63cfa18c3befe443ac1d9f19f88d84457c22153bb0",
+      "bytes": 2132
+    },
+    "bouillabaisse-captures/s04-rebol-cuisiniere-provencale-1900.txt": {
+      "url": "https://archive.org/stream/CuisiniereProvencaleReboul1900/La-cuisiniere-provenc%CC%A7ale1909_djvu.txt",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "6bb5290cd42b5ea459b0c87d3012ee6871dc375eb3192ac3e4cf6153832fa278",
+      "bytes": 9146
+    },
+    "bouillabaisse-captures/s05-marseille-tourisme-office-bouillabaisse.txt": {
+      "url": "https://www.marseille-tourisme.com/decouvrez-marseille/gastronomie/specialitees-culinaires-marseillaises/la-bouillabaisse",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "a8e450ffdf87e52b2900624419598a3b63a20d27ccd398186c150091ce6b95aa",
+      "bytes": 4874
+    },
+    "bouillabaisse-captures/s06-marseille-tourisme-zoom-vraie-bouillabaisse.txt": {
+      "url": "https://marseilletourisme.fr/en/blog/zoom-on/vraie-bouillabaisse-marseille/",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "996a44ed0a006f7f855b01c2418ec312bc9e36eabdf8b01377a253f672e552d1",
+      "bytes": 6011
+    },
+    "bouillabaisse-captures/s07-marseille-tourisme-zoom-histoire-bouillabaisse.txt": {
+      "url": "https://www.marseilletourisme.fr/fr/blog/zoom-sur/la-bouillabaisse-de-marseille",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "5d210364316a9a8e4333448507298aa0214a8b97f7620a59ca63a6acfadad8d7",
+      "bytes": 4094
+    },
+    "bouillabaisse-captures/s08-myprovence-bouillabaisse-histoire.txt": {
+      "url": "https://www.myprovence.fr/ca-s-agite-dans-le-local/passez-a-table/reportage/marseille/la-bouillabaisse",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "8a3489072910a7b028c90ec46e6881002f44148fcc8e7b70cb8fbd7cfaaa54b5",
+      "bytes": 5029
+    },
+    "bouillabaisse-captures/s09-le-meridional-culture-sud-bouillabaisse.txt": {
+      "url": "https://www.lemeridional.com/a-la-une/culture-sud-la-bouillabaisse",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "7e9600d2f694414346f6eaff9491bba0928a8507111325c1a989f4191a3b58bf",
+      "bytes": 4534
+    },
+    "bouillabaisse-captures/s10-maritima-historien-bouillabaisse.txt": {
+      "url": "https://maritima.fr/actualites/culture/region-sud/13806/tie-du-sud-la-veritable-histoire-de-la-bouillabaisse",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "3ffe57c86404e9e8e140374b7a229eaba4cba8a9e47ef808abeafb4c6159993d",
+      "bytes": 3711
+    },
+    "bouillabaisse-captures/s11-le-grand-pastis-verites-bouillabaisse.txt": {
+      "url": "https://www.le-grand-pastis.com/quelques-verites-sur-la-bouillabaise/",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "977ef4cab266bbc7564a07118ebd8bc1a2f109e13e26fb83ee95bbdcd465da7f",
+      "bytes": 4624
+    },
+    "bouillabaisse-captures/s12-national-geographic-bouillabaisse-marseille.txt": {
+      "url": "https://www.nationalgeographic.com/travel/article/bouillabaisse-deconstructing-pride-marseille",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "cf5f704adbb300079120dc1142d84a6686aa228e65e70cb85cbf2f43ad66f852",
+      "bytes": 8225
+    },
+    "bouillabaisse-captures/s13-miramar-charte-bouillabaisse.txt": {
+      "url": "https://lemiramar.fr/la-bouillabaisse/",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "49eb57b0a2bbbc2286a10b547ff39b351ea8e6167844eddbdd1c47e815af92ef",
+      "bytes": 4645
+    },
+    "bouillabaisse-captures/s14-gault-millau-bouillabaisse-marseille.txt": {
+      "url": "https://fr.gaultmillau.com/en/news/ou-manger-une-bonne-bouillabaisse-a-marseille",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "53718fd7c450201fddf41168e73ca3373fbc109158d549d73674e2b3d5734247",
+      "bytes": 6999
+    },
+    "bouillabaisse-captures/s15-michelin-bouillabaisse-ludovic-turac.txt": {
+      "url": "https://guide.michelin.com/fr/fr/article/dining-in/la-bouillabaisse-vue-par-ludovic-turac",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "e636480962aba996997ee2385181e5c844b82d4a888192937cac48fa59882ed5",
+      "bytes": 3567
+    },
+    "bouillabaisse-captures/s16-rtl-recette-bouillabaisse-calanque-bleue.txt": {
+      "url": "https://www.rtl.fr/actu/food/recette-de-la-bouillabaisse-facon-la-calanque-bleue-7900236853",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "bcfa34d137ddcf274baa6bfe436e0ea54f318e6e5d2693cb412482beb497ee3f",
+      "bytes": 1935
+    },
+    "bouillabaisse-captures/s17-marignane-carnet-bouil-a-baisse-1789.txt": {
+      "url": "https://www.tourisme-marignane.com/app/uploads/marignane/2022/06/carnet-gourmand-01-bouillabaisse.pdf",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "f42eab0ea32e0aa685fc4f6951c8889e1e9cc76991afd4eb3dc3557ba8b78c4b",
+      "bytes": 7880
+    },
+    "bouillabaisse-captures/s18-marignane-etangs-a-lassiette-bouillabaisse.txt": {
+      "url": "https://www.tourisme-marignane.com/app/uploads/marignane/2022/06/carnet-des-etangs-a-lassiette-pdf.pdf",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "86d42d4f527ddf9ee266514e322e237476dbf7525932ae5c5c6e1b2eec29e9d0",
+      "bytes": 6107
+    },
+    "bouillabaisse-captures/s19-ina-bouillabaisse-gault-millau-1967.txt": {
+      "url": "https://ina.fr/ina-eclaire-actu/video/cpf88006192/la-bouillabaisse",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "e97ed34948dc5817d146e32c9ea9ebecba83c5768c5584dff261e59f26f8c545",
+      "bytes": 1842
+    },
+    "bouillabaisse-captures/s20-guardian-perfect-bouillabaisse-marseille.txt": {
+      "url": "https://www.theguardian.com/travel/2026/nov/30/perfect-bouillabaisse-restaurants-marseilles-france",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "f2b3361e2de339b38d4a1bc3739e758ed28a063e203c18f3298cca4f4ca867bd",
+      "bytes": 9122
+    },
+    "bouillabaisse-captures/s21-laprovence-vraie-bouillabaisse-existe-t-elle.txt": {
+      "url": "https://www.laprovence.com/article/papier/5312333/la-vraie-bouillabaisse-existe-t-elle.html",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "d918ee7091f7a37e34b31508f57e6cc8b8e1dcf07d29ceb882c185fa555c6a43",
+      "bytes": 5162
+    },
+    "bouillabaisse-captures/s22-grand-bar-des-goudes-bouillabaisse.txt": {
+      "url": "https://grandbardesgoudes.fr/bouillabaisse-marseille",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "80c39775f53790636001205583952af18241fe4157156e58d67bdca84f29350c",
+      "bytes": 5602
+    },
+    "bouillabaisse-captures/s23-tudublin-belledent-bouillabaisse-dish-in-motion.txt": {
+      "url": "https://arrow.tudublin.ie/cgi/viewcontent.cgi?article=1269&context=dgs",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "23307b5b6d622acec65809fc460e63dd95058f68fbe2008ad10597f060024455",
+      "bytes": 32627
+    },
+    "bouillabaisse-captures/s24-larousse-bouillabaisse-definition.txt": {
+      "url": "https://www.larousse.fr/dictionnaires/francais/bouillabaisse/10494",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "68ba17447cb30fa22036fd6801dcd5b620d25950a847f7d21a919027f6430e6a",
+      "bytes": 1346
+    },
+    "bouillabaisse-captures/s25-actu-fr-charte-bouillabaisse-gallignali.txt": {
+      "url": "https://actu.fr/provence-alpes-cote-d-azur/marseille_13055/marseille-pourquoi-la-vraie-bouillabaisse-est-si-chere_58940360.html",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "6d0013728babc3ef3a09f534cae9da37d8fbf9bdc2c82b1f72f8ac72f0510db3",
+      "bytes": 5616
+    },
+    "ceviche-peruvian-captures/s01-americania-seviche-siglo-xix.txt": {
+      "url": "https://rio.upo.es/handle/10433/26014",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "0c4093dd9a43062fa0db0419d48c34fc1afaacec85b1f093dd00e628c204c735",
+      "bytes": 75411
+    },
+    "ceviche-peruvian-captures/s02-unesco-18com-8b4-ceviche.txt": {
+      "url": "https://ich.unesco.org/en/decisions/18.COM/8.B.4",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "7cb90a2d008ff3090d9b0a0ee8bcbcb1e3b23f6f36b2fff3a59f5f80d7456ccb",
+      "bytes": 6152
+    },
+    "ceviche-peruvian-captures/s03-inacal-ntp-ceviche.txt": {
+      "url": "https://www.gob.pe/institucion/inacal/noticias/1411315-inacal-impulsa-estandares-de-calidad-para-una-preparacion-segura-y-autentica-del-ceviche-peruano",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "b7a76ad29f3197fbedbc1739eed7725705bbb4b343fd0dc93b12b2401993f0ae",
+      "bytes": 4511
+    },
+    "ceviche-peruvian-captures/s04-sanipes-anisakis.txt": {
+      "url": "https://www.sanipes.gob.pe/archivos/Analisis-de-Riesgo--Anisakis.pdf",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "e84311f08c9a908be2e422dad10b5b8cab46e0f70031e928a1ce23338738d1e1",
+      "bytes": 151856
+    },
+    "ceviche-peruvian-captures/s05-minam-ceviche-biodiversidad.txt": {
+      "url": "https://www.gob.pe/institucion/minam/informes-publicaciones/6497886-el-ceviche-peruano-un-tributo-a-nuestra-biodiversidad-y-cultura",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "9d4e08ad95f3966b84a84e4a157d668ad6ac3cf39cd84b66c797e38f0a7e76e6",
+      "bytes": 63163
+    },
+    "ceviche-peruvian-captures/s06-andina-recetario-1910.txt": {
+      "url": "https://andina.pe/agencia/noticia-ceviche-sin-limo%CC%81n-aqui-receta-original-1910-es-patrimonio-cultural-video-1066077.aspx",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "23ad4bff98af343edc4f70d3e54ac6b7cf35faa9243c328723274ff6308026d8",
+      "bytes": 4146
+    },
+    "ceviche-peruvian-captures/s07-americatv-ceviche-japones.txt": {
+      "url": "https://www.americatv.com.pe/noticias/actualidad/ppk-pachamanca-origen-arabe-y-ceviche-origen-japones-n289610",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "1044dc9aabf0c9f59829c1b403b290ec6581fce447d4c8f81eda01e3d56709ea",
+      "bytes": 2097
+    },
+    "ceviche-peruvian-captures/s08-national-geographic-ceviche.txt": {
+      "url": "https://www.nationalgeographic.com/travel/article/ceviche-surprising-history-behind-perus-raw-fish-dish",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "a43d3d93c1bff2aca0c20c0c0913ead06877b6439de81f7fde25447593118024",
+      "bytes": 10567
+    },
+    "ceviche-peruvian-captures/s09-saveur-lima-ceviche.txt": {
+      "url": "https://www.saveur.com/secrets-lima-peru-cutting-edge-ceviche/",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "4029fb2dd5369f3704263849413a3daf9733408fe55452fe97837e7ea2c189d0",
+      "bytes": 5945
+    },
+    "ceviche-peruvian-captures/s10-gastronomica-ceviche-revolution.txt": {
+      "url": "https://discovery.ucl.ac.uk/id/eprint/10158447/1/gfc.2022.22.4.10.pdf",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "33752fdb8661c132df43e451e044d915dd24d877d1546142a0fbdef3983a6f11",
+      "bytes": 60683
+    },
+    "ceviche-peruvian-captures/s11-restaurant-online-morales-ceviche.txt": {
+      "url": "https://www.restaurantonline.co.uk/Article/2019/08/08/Chef-masterclass-Martin-Morales-ceviche-clasico/",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "8ad034f5609f3553f5835e9815e60e5be25071abb1ce70f8680b60b22f55b811",
+      "bytes": 6331
+    },
+    "chicken-tikka-masala-captures/s01-lords-2002-multi-ethnicity-debate.txt": {
+      "url": "https://api.parliament.uk/historic-hansard/lords/2002/mar/20/multi-ethnicity-and-multi-culturalism",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "aa35b189a426f7f5064bddcf2711000dad6a4a95703bd6a24d41e1fd601ff7ad",
+      "bytes": 4020
+    },
+    "chicken-tikka-masala-captures/s02-edm-1911-glasgow-chicken-tikka-masala.txt": {
+      "url": "https://edm.parliament.uk/early-day-motion/39136/glasgow-chicken-tikka-masala",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "6fd45af308253f66f43928b967f71bae58b75341264e6739ffa54e118def39e3",
+      "bytes": 1042
+    },
+    "chicken-tikka-masala-captures/s03-buettner-2009-curry-house-traditions.txt": {
+      "url": "https://pure.uva.nl/ws/files/29359509/Buettner_Food_and_History.pdf",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "0ae88fa75966c4f5af78c09b53af8afa8be62a76f8565f0708bddea3aca9d758",
+      "bytes": 2568
+    },
+    "chicken-tikka-masala-captures/s04-maclaren-purewal-2010-glasgow-curries.txt": {
+      "url": "https://pure.hw.ac.uk/ws/files/7761878/Dhabba_Article_Published_draft.pdf",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "dd0b64650edd5d468318362e121adccfa6395de987af5b2b784e1b018efacba0",
+      "bytes": 1890
+    },
+    "chicken-tikka-masala-captures/s05-edwards-2019-gastronationalism.txt": {
+      "url": "https://eprints.bbk.ac.uk/id/eprint/30262/3/30262.pdf",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "2c60912f0e202ea6f4a893b0d1a96d66f99fea05cef99d5167a3d65b1b7c6a68",
+      "bytes": 1297
+    },
+    "chicken-tikka-masala-captures/s06-smithsonian-pickles-and-tea.txt": {
+      "url": "https://apa.si.edu/picklesandtea/after-butter-chicken-chicken-tikka-masala/",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "3308bb54084602441eeb177882c0abd2c2534f9b8c36d906e7d30138107e382c",
+      "bytes": 2110
+    },
+    "chicken-tikka-masala-captures/s07-scmp-2020-chicken-tikka-masala-history.txt": {
+      "url": "https://www.scmp.com/lifestyle/food-drink/article/3103638/history-chicken-tikka-masala-why-britains-favourite-curry-has",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "0d3685c5482f5eaaa20337b9ab8783eb2ca246c0eebe8aef11ec7886434524b5",
+      "bytes": 5622
+    },
+    "chicken-tikka-masala-captures/s08-bbc-2001-ecyclopedia-chicken-tikka-masala.txt": {
+      "url": "http://news.bbc.co.uk/2/hi/special_report/1999/02/99/e-cyclopedia/1285804.stm",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "dd94cb0d4ffad90c5a66f92c504ed35e8bff4e876957e955d9cd3924d3eeacdc",
+      "bytes": 2451
+    },
+    "chicken-tikka-masala-captures/s09-guardian-2001-robin-cook-speech.txt": {
+      "url": "https://www.theguardian.com/world/2001/apr/19/race.britishidentity",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "aca655a10d893ff24c625085fe51b527a11218a2b99c84466c86d8b17eba5ed2",
+      "bytes": 1228
+    },
+    "chicken-tikka-masala-captures/s10-lrb-2022-curry-house-curry.txt": {
+      "url": "https://www.lrb.co.uk/the-paper/v44/n06/bee-wilson/too-specific-and-too-vague",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "34d5970ffb0f48473d63fc400ee85874dcdbb4bde725040c2c7516e618cd0071",
+      "bytes": 783
+    },
+    "chole-bhature-captures/s01-livemint-amritsar-bean.txt": {
+      "url": "https://www.livemint.com/Leisure/wW4WepVAzF6oeFGwi5VIML/The-bean-that-rules-Amritsar.html",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "784d9ea478575a44cd5025eb612b24793cf3090601ea7f1654566596957495d2",
+      "bytes": 9634
+    },
+    "chole-bhature-captures/s02-punjab-tourism-food-guide.txt": {
+      "url": "https://www.incredibleindia.gov.in/en/punjab/amritsar/amritsar-travel-and-food-guide",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "88a6531c8961f541faed19e468e6b8122bd5683ed079ce1323b6566bbc54bee4",
+      "bytes": 2181
+    },
+    "chole-bhature-captures/s03-bbc-street-food-theatre.txt": {
+      "url": "https://www.bbc.co.uk/news/world-asia-india-36659401",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "1e8a4048d13678548a27fa6a55a740de50b3752c968c2fd9e4940e662e0fd1ac",
+      "bytes": 2884
+    },
+    "chole-bhature-captures/s04-timesofindia-delhi-history.txt": {
+      "url": "https://timesofindia.indiatimes.com/city/delhi/the-rich-history-and-flavours-of-delhis-iconic-chhole-bhature/articleshow/124800727.cms",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "1abf55d0aebceb69ac4089250151aec1f04ec79d47b158fbfb5eeb9149b36f56",
+      "bytes": 7729
+    },
+    "chongqing-hot-pot-captures/candidates.json": {
+      "url": null,
+      "retrieved": null,
+      "first_committed": "2026-12-09",
+      "sha256": "08069f757dc9f6e450289d5ce31edc733fcc7d067c64f54213486893ceecde78",
+      "bytes": 13600
+    },
+    "chongqing-hot-pot-captures/s01-difangzhi.txt": {
+      "url": "https://dfz.cq.gov.cn/zqlswh/rwby_417819/202412/t20241219_13907530.html",
+      "retrieved": null,
+      "first_committed": "2026-12-09",
+      "sha256": "5cebdd49698689687afc29727537a6ab43d610dd3f753e2df6a71af45126c797",
+      "bytes": 4963
+    },
+    "chongqing-hot-pot-captures/s02-cqcb-linwenyu.txt": {
+      "url": "https://epaper.cqcb.com/html/202304/22/content_411703.html",
+      "retrieved": null,
+      "first_committed": "2026-12-09",
+      "sha256": "bf35b2e80f2e83ccfc3cd50f87b75439a27764c9371ff43d832d1ea860d2d2c9",
+      "bytes": 8578
+    },
+    "chongqing-hot-pot-captures/s03-ccas-renminwang.txt": {
+      "url": "https://m.ccas.com.cn/site/content/102759.html",
+      "retrieved": null,
+      "first_committed": "2026-12-09",
+      "sha256": "a77500d7e0a617c17c75aad755c53a49ff4f0033e2bdaa1ecc0cadb9c6da80b2",
+      "bytes": 6851
+    },
+    "chongqing-hot-pot-captures/s04-chinanews-nieganru.txt": {
+      "url": "https://www.chinanews.com.cn/m/cul/2016/07-16/7941683.shtml",
+      "retrieved": null,
+      "first_committed": "2026-12-09",
+      "sha256": "09002f53884c513b08a13578957d676b6315421ad59366eebdfe0a5901a928c6",
+      "bytes": 5415
+    },
+    "chongqing-hot-pot-captures/s05-xinhua-2026.txt": {
+      "url": "https://www.news.cn/20260821/a22206d45a3b4cc2a7de234347461e73/c.html",
+      "retrieved": null,
+      "first_committed": "2026-12-09",
+      "sha256": "12a4c9605a82c6dcdbc46eae73ff0a39b9d47a8de0f1387b23a2e0dea8cdebfd",
+      "bytes": 3399
+    },
+    "chongqing-hot-pot-captures/s07-3gmuseum-huoguo.txt": {
+      "url": "https://www.3gmuseum.cn/web/article/1430008527383924736/web/content_1430008527383924736.html",
+      "retrieved": null,
+      "first_committed": "2026-12-09",
+      "sha256": "e73e028d86f26f325606709133982a230466dca47f41bda09712f089afe86c67",
+      "bytes": 3153
+    },
+    "doner-kebab-captures/hurriyet-eu-tsg-withdrawal.txt": {
+      "url": "https://www.hurriyetdailynews.com/turkiye-no-longer-seeks-doner-kebab-bid-in-eu-214023",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "cdfdd35f1667d223e38b961ed1da1853a6cb189881b7e73926e4d7f9c353bc9c",
+      "bytes": 2270
+    },
+    "doner-kebab-captures/iskender-bursa-heritage.txt": {
+      "url": "https://iskender.com/?lang=en",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "2f2a3d2fdd5bbd1163640c4763d45ae3961da7b9bf94fbf3e232238dfef20d47",
+      "bytes": 2457
+    },
+    "doner-kebab-captures/turkiyetoday-eu-doner-dispute.txt": {
+      "url": "https://www.turkiyetoday.com/lifestyle/eu-to-reject-turkiyes-bid-to-trademark-traditional-doner-kebab-recipe-3207247",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "01912c356be4f04f13a28b8c17a8815b83dfabbc831eecb4771de09f1e048d7c",
+      "bytes": 4262
+    },
+    "doner-kebab-captures/visitberlin-doner-kebab.txt": {
+      "url": "https://www.visitberlin.de/en/doner-kebab",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "383b9e9c4c51a2025981fdef95c126852eadad15c26aea8f53f6af96fe2b20dc",
+      "bytes": 709
+    },
+    "doro-wat-captures/eatshistory-doro-wat-injera.txt": {
+      "url": "https://eatshistory.com/doro-wat-and-injera-ethiopias-royal-dish-through-the-ages/",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "e3c7912a43717ba9c8c9b575b2419467ddc907c9368a340347d17bb952fbf814",
+      "bytes": 10014
+    },
+    "doro-wat-captures/lakhomi-doro-wet-symbolism.txt": {
+      "url": "https://www.biarjournal.com/index.php/lakhomi/article/view/1486",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "d08bfa6c98df57c02ad6e6c11c97ee69b181a696054eb162c10845c2aa9758e8",
+      "bytes": 2614
+    },
+    "doro-wat-captures/pmc-ethiopia-meat-culture.txt": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4597829/",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "5e724cc25e7e489eea86ce012b9ba8df83ba4d5c8d91cb41a5ec48dc1bfe38b1",
+      "bytes": 22868
+    },
+    "doro-wat-captures/pmc-teff-injera-review.txt": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9416382/",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "abbb5db4f1f94da87803fc3f98ae5e4047204d3b614aa1a5b8160efb8f8836b0",
+      "bytes": 6051
+    },
+    "falafel-captures/historytoday-origin-of-falafel.txt": {
+      "url": "https://www.historytoday.com/archive/historians-cookbook/falafel",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "dce4fd033a1522025bcd8477550ca02e092b7ab3a8e3e4bf256091e72927bb82",
+      "bytes": 10301
+    },
+    "falafel-captures/mee-egypt-taameya.txt": {
+      "url": "https://www.middleeasteye.net/discover/made-egypt-worlds-greatest-falafel-under-threat",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "4a020757c4ea7e87541093c5874ac34ac78a4ed186bd1273d5368f4e863a6686",
+      "bytes": 11973
+    },
+    "falafel-captures/mee-middle-east-foods-europe.txt": {
+      "url": "https://www.middleeasteye.net/discover/middle-east-food-doner-hummus-europe-loves",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "fab49c65d65dbb49c3cd72d7123ac6e5e11a7677ce452619f85153fec5b2597e",
+      "bytes": 5031
+    },
+    "falafel-captures/saia-taameya-egyptian-falafel.txt": {
+      "url": "https://saia-gi.org/recipes-gut-masala/browse-recipes/taameya-egyptian-falafel/",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "98eab53234302e4abdccec84e4d509e6d685ed588018423f8eac5647575d03a7",
+      "bytes": 4350
+    },
+    "goulash-hungarian-captures/historytoday-goulash.txt": {
+      "url": "https://www.historytoday.com/archive/historians-cookbook/goulash",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "c02e276fe3c3154d336d728716cbf3530609c6c6889d6f38093441c8d51a2200",
+      "bytes": 10181
+    },
+    "goulash-hungarian-captures/hungarikum-goulash-soup.txt": {
+      "url": "https://www.hungarikum.hu/en/content/hungarian-goulash-soup",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "e7cf162a81a06777a2ea4259684a7e966de61d66fb5deba01754342dd28570b5",
+      "bytes": 915
+    },
+    "goulash-hungarian-captures/natgeo-deconstructing-goulash.txt": {
+      "url": "https://www.nationalgeographic.com/travel/article/hungary-deconstructing-goulash",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "10746e02450d522219b04d0e13a651e5366eae7de7b199944544e1d2229f7580",
+      "bytes": 8847
+    },
+    "goulash-hungarian-captures/tastehungary-gulyas-guide.txt": {
+      "url": "https://tastehungary.com/journal/hungarian-gulyas-goulash-recipe/",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "95f44cd7086b150a1717cf4b7bb36e0a1eff9fe7528ddca73d2e32e9bf77cd26",
+      "bytes": 5851
+    },
+    "jollof-rice-captures/guardian-diaspora-christmas-2025.txt": {
+      "url": "https://www.theguardian.com/news/2025/dec/23/how-we-eat-and-gather-is-central-to-who-we-are-the-diaspora-at-christmas",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "a167c2571f71d905673370e2109d8fd8e6fe80eae72e6cc422ab5526abefe773",
+      "bytes": 6048
+    },
+    "jollof-rice-captures/guardian-jollof-2011.txt": {
+      "url": "https://www.theguardian.com/lifeandstyle/2011/aug/10/jollof-rice",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "1dd7b6398d8257e11547f5227e813c448049525d42a46fe4102743739f45c955",
+      "bytes": 2457
+    },
+    "jollof-rice-captures/mdpi-west-african-culinary-globalization.txt": {
+      "url": "https://www.mdpi.com/2673-8392/6/6/133",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "b3939d9cae5761fa0f21f99db40a959ff06c7fe774a4195444eaecdac8c8bd64",
+      "bytes": 40984
+    },
+    "jollof-rice-captures/unesco-ceebu-jen.txt": {
+      "url": "https://ich.unesco.org/en/RL/ceebu-jn-a-culinary-art-of-senegal-01748",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "477d64c27c8f330172043a7593c96eeb38c2bce66b04d22b9daab75f3608c173",
+      "bytes": 2226
+    },
+    "kimchi-jjigae-captures/s01-unesco-kimjang.txt": {
+      "url": "https://ich.unesco.org/en/RL/kimjang-making-and-sharing-kimchi-in-the-republic-of-korea-00881",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "0eafc83c0f7be0f9e9e299baeca1ef8d51269b74d25a0bc467718c0c2794c2de",
+      "bytes": 2001
+    },
+    "kimchi-jjigae-captures/s02-nfm-kimjang.txt": {
+      "url": "https://folkency.nfm.go.kr/en/topic/detail/7405",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "f234bff7b91602d9f72df3c153cb470e01f709e6b78e9fe9acab34427e43384c",
+      "bytes": 3813
+    },
+    "kimchi-jjigae-captures/s03-heliyon-temperature-kimchi.txt": {
+      "url": "https://www.cell.com/heliyon/fulltext/S2405-8440%2824%2903205-5",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "b1a84f2234f27db6a398e8164187eb6a4f1cd2291ac85fea217e800a29b90a9b",
+      "bytes": 10469
+    },
+    "laksa-captures/s01-jkkn-laksa-penang.txt": {
+      "url": "https://pemetaanbudaya.jkkn.gov.my/en/senibudaya/detail/910",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "f3b9e77d86d236fcdf0f411fc39de1eba8989891e07f8fe6b02db882f401fd26",
+      "bytes": 6843
+    },
+    "laksa-captures/s02-jkkn-laksa-johor.txt": {
+      "url": "https://pemetaanbudaya.jkkn.gov.my/senibudaya/detail/1028",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "3a745a4f46c2a4cad78725ced16b42daa19272b4ec05e1b7430e0740b6a95c27",
+      "bytes": 7642
+    },
+    "laksa-captures/s03-jkkn-laksa-sarawak.txt": {
+      "url": "https://pemetaanbudaya.jkkn.gov.my/senibudaya/detail/1065",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "317e1adca667a08ff75510b000f96074561348bb1121abed229a2b8f17a49008",
+      "bytes": 4714
+    },
+    "laksa-captures/s04-roots-ich-070-laksa.txt": {
+      "url": "https://www.roots.gov.sg/ich-landing/ich/laksa",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "1d8847d3fa2472a299c41d3558c8c5abad3d64d989530c8fff848953713aaef2",
+      "bytes": 4164
+    },
+    "laksa-captures/s05-roots-ich-048-peranakan.txt": {
+      "url": "https://www.roots.gov.sg/ich-landing/ich/peranakan-cuisine-in-singapore",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "0426deb9f41a91261a420cdf60d0f54bfabdacadc388a3f5a420d9c95061bc0b",
+      "bytes": 5255
+    },
+    "laksa-captures/s06-roots-street-hawkers.txt": {
+      "url": "https://www.roots.gov.sg/stories-landing/stories/street-hawkers-of-singapores-past/story",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "281e3f243b10d83778fe6ebc240d5aa66cbf381d9221e4dba5d21be2b8b1f1bf",
+      "bytes": 16391
+    },
+    "laksa-captures/s07-roots-fire-ice-social-change.txt": {
+      "url": "https://www.roots.gov.sg/stories-landing/stories/fire-ice-and-social-change/story",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "19e19b79eaee9dab794efd95be4b3530ee72e42262855dcdb546ce0f179c86b6",
+      "bytes": 24423
+    },
+    "laksa-captures/s08-ensiklopedia-makanan-sumatera.txt": {
+      "url": "https://repositori.kemendikdasmen.go.id/8306/1/ENSIKLOPEDI%20MAKANAN%20TRADISIONAL%20INDONESIA%20-%20SUMATERA.pdf",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "33df456abc583a18a1a7a987f98f0838c87e615c237673d8c5f5344ffd998831",
+      "bytes": 595448
+    },
+    "laksa-captures/s09-prpm-dbp-kamus-laksa.txt": {
+      "url": "https://prpm.dbp.gov.my/cari1?keyword=laksa",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "60efc3b1fd68f02b7c86d1a55f1908f6b375e0d039f7d0919d22e9b8abcf7cb0",
+      "bytes": 2203
+    },
+    "laksa-captures/s10-irhs-laksa-peranakan.txt": {
+      "url": "https://scholarhub.ui.ac.id/irhs/vol7/iss2/18",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "63d6c4952f5a268f434e63ef39951e0764855a93580adef5a410017eb46779ad",
+      "bytes": 35790
+    },
+    "laksa-captures/s11-iseas-nhb-culinary-biographies.txt": {
+      "url": "https://www.iseas.edu.sg/wp-content/uploads/2021/02/NHB-HRG-024-Culinary-Biographies-Final-Report-20201018a.pdf",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "a14ffa7c7520c75ac8e892588972589640e3dafe67f5a2e206dc469d3cf7962d",
+      "bytes": 162906
+    },
+    "laksa-captures/s12-kompas-mi-nusantara.txt": {
+      "url": "https://interaktif.kompas.id/baca/sluuurps-nikmatnya-mi-nusantara",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "d66bf34863f8907a004a6a436defe6f481e5f4511514d25373b50abde3678f57",
+      "bytes": 2480
+    },
+    "laksa-captures/s13-kumparan-laksa-penamaan.txt": {
+      "url": "https://kumparan.com/ffinariyah/laksa-dan-teori-penamaannya-2326GIsAtc7",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "082769a1e5ca1691969ac0736e4867b57f2e994e480eda98877d32ce826a5d2b",
+      "bytes": 3842
+    },
+    "laksa-captures/s14-thestar-johor-gazette.txt": {
+      "url": "https://www.thestar.com.my/news/nation/2016/09/30/johor-to-gazette-laksa-and-asam-pedas-as-heritage-dishes",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "b497be472843137b60d512db66b46c53c72ad378379556149a6f20815d544d66",
+      "bytes": 6506
+    },
+    "laksa-captures/s15-kosmo-laksa-johor.txt": {
+      "url": "https://www.kosmo.com.my/2021/07/04/keenakan-terangkat-laksa-johor-idea-dari-istana",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "abcfd0cd12d096f7fb5f14dd48202e8a09157b8e1f961999d0ddfcb97af5e9cb",
+      "bytes": 9564
+    },
+    "laksa-captures/s16-rri-laksa-bogor-wbtb.txt": {
+      "url": "https://rri.co.id/bogor/kuliner/2913020/laksa-bogor-resmi-menjadi-warisan-budaya-nasional",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "8513fc374296a628d6da398e61223470dfda9e42e5858423fbda0972c84db523",
+      "bytes": 5977
+    },
+    "laksa-captures/s17-thai-khanom-jeen-nam-ya-phak-dai.txt": {
+      "url": "https://en.ahaan-thai.de/encyclopedia/k/khanom-jeen-nam-ya-phak-dai",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "ba2ae2866608e784ee75f35adb55ec8e2342d357bdecd4a815b0da93f5cd13e5",
+      "bytes": 3163
+    },
+    "laksa-captures/s18-thai-khanom-jeen-nam-ya.txt": {
+      "url": "https://en.ahaan-thai.de/encyclopedia/k/khanom-jeen-nam-ya",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "ba2ae2866608e784ee75f35adb55ec8e2342d357bdecd4a815b0da93f5cd13e5",
+      "bytes": 3163
+    },
+    "laksa-captures/s19-trx-laksa-malaysia.txt": {
+      "url": "https://city.trx.my/laksa-malaysias-diverse-distinctive-and-delicious-dish",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "46e5ea830a9fe00990b01dadb507a7f7fd4cb8f383d6e3392e5301b5409ee3e2",
+      "bytes": 6498
+    },
+    "laksa-captures/s20-fmt-culinary-curiosities.txt": {
+      "url": "https://www.freemalaysiatoday.com/category/highlight/2020/11/06/culinary-curiosities-where-did-laksa-come-from",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "1c81958e601f316f75dfa187c2e06166d0568d4b3e6bfcb76b11e1a5b2517eb8",
+      "bytes": 7109
+    },
+    "laksa-captures/s21-culturepaedia-dialect-groups.txt": {
+      "url": "https://culturepaedia.singaporeccc.org.sg/popular-culture/singaporean-food-that-spans-dialect-groups",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "daf8a486b914feb0cfccf11a5c25557ea8bd20f40b340a6c60d7542312777c12",
+      "bytes": 22378
+    },
+    "laksa-captures/s22-nlb-infopedia-laksa.txt": {
+      "url": "https://www.nlb.gov.sg/main/article-detail?cmsuuid=6d5b6967-a680-4449-b3cc-91d03ab44dfd",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "4766f4f9ed4f153fdf33e8f0fd105b3bf8add45cb5798c94902b81f2aebf3e42",
+      "bytes": 8669
+    },
+    "moussaka-greek-captures/s06-gnto-mousaka.txt": {
+      "url": "https://www.visitgreece.gr/en/experiences/gastronomy/recipes/mousaka",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "1881b4e7fc25beeba52b3b63e491288cf56ef44809b40d93754641991530fe1c",
+      "bytes": 3020
+    },
+    "moussaka-greek-captures/s07-gnto-cherished-dishes.txt": {
+      "url": "https://www.visitgreece.gr/en/experiences/gastronomy/traditional-cuisine/cherished-greek-dishes",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "6305a75a0e991ff5145424f026c727761d67c0350800749ba58b0be8342aa28a",
+      "bytes": 5745
+    },
+    "moussaka-greek-captures/s09-cnrtl-moussaka.txt": {
+      "url": "https://www.cnrtl.fr/definition/moussaka",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "dc746202e49f00ceaa5850d5e0611c640326f0d58406c5720355d8ea9eaceb43",
+      "bytes": 2076
+    },
+    "moussaka-greek-captures/s10-larousse-moussaka.txt": {
+      "url": "https://www.editions-larousse.fr/recette/moussaka/",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "6088b91a08748d5cc3b0ef9922966d212033a2eae84dd90f1b829022fdaf40a8",
+      "bytes": 2200
+    },
+    "nasi-goreng-captures/s06-canrea2024.txt": {
+      "url": "https://doi.org/10.20956/canrea.v7i2.1326",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "674448d7938f0131cb12f71e2ae3b9478a4abd3167327590b5546d9b87d3d959",
+      "bytes": 53295
+    },
+    "nasi-goreng-captures/s11-delpher1953.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:010865307:mpeg21:a0070",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "e5c960639433705915901090504d68f4f73da3a2138b37c8594b38942e7ed1b5",
+      "bytes": 599
+    },
+    "nasi-goreng-captures/s14-javanese-food2020.txt": {
+      "url": "https://doi.org/10.5281/zenodo.4262340",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "f3998121aa62617a5b7669825bdf6e0046f7e373d2b3c31e2fb3a41e079d587d",
+      "bytes": 44822
+    },
+    "nasi-goreng-captures/s21-sular-jawa-kuno.txt": {
+      "url": "https://www.suluhnuswantarabakti.or.id/9399/nasi-sebagai-sumber-karbohidrat-dan-olahannya-di-jaman-jawa-kuno.html",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "9d944925f877be854f195500de4e7d0366a0dc915aafb92b7250c947a71cebfe",
+      "bytes": 9914
+    },
+    "nasi-goreng-captures/s22-serat-centhini2014.txt": {
+      "url": "http://web.archive.org/web/20241216013129id_/http://kebudayaan.kemdikbud.go.id/bpnbyogyakarta/wp-content/uploads/sites/24/2015/01/Kuliner_Dalam_Serat_Centhini.pdf",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "c748091db406af7172c5788eb1b8563071de90fe2dfb5a8425c9e6a96a08324a",
+      "bytes": 249090
+    },
+    "pad-thai-captures/s01-gastronomica-finding-pad-thai.txt": {
+      "url": "https://gastronomica.org/2009/02/10/finding-pad-thai/",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-18",
+      "sha256": "1ed21ad0bfe07851b2a8cf78a0196bd55d6419937707a111f7e28141d1c50c0d",
+      "bytes": 10214
+    },
+    "pad-thai-captures/s02-smithsonian-surprising-history-pad-thai.txt": {
+      "url": "https://www.smithsonianmag.com/travel/the-surprising-history-of-pad-thai-180984625/",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-18",
+      "sha256": "106e38470c34ef83b2dfd285182b23d4a41046b633f79b634ed1a619a6628e14",
+      "bytes": 10705
+    },
+    "pad-thai-captures/s03-mahidol-thesis-kway-teow-localization.txt": {
+      "url": "https://repository.li.mahidol.ac.th/items/e2f44f19-523a-4dc4-95d3-4dc86b44e80a",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-18",
+      "sha256": "a033ca6e2a9e291d8c9617f34b789b5419de23d4059ffb9477a0b556e849220d",
+      "bytes": 2912
+    },
+    "pad-thai-captures/s04-national-identities-pad-thai-thai-ization.txt": {
+      "url": "https://www.tandfonline.com/doi/full/10.1080/14608944.2024.2369818",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-18",
+      "sha256": "e24b0f522de4bf1b05ba74fa96a00e8d6224473241809c1c9d1a1b2fae05e5c1",
+      "bytes": 1917
+    },
+    "paella-valenciana-captures/boe-decreto-176-2021.txt": {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-4133",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "1345e6752d4514304e9fde2acd6673762a3a2434ee6db56ec364a767b871e74b",
+      "bytes": 33383
+    },
+    "paella-valenciana-captures/cultura-gob-paella.txt": {
+      "url": "https://www.portalinmaterial.cultura.gob.es/pci-ccaa/comunidad-valenciana/paella.html",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "617c89ca8a244470a14cae28e549f8189573bcc4a8cc74123bdc0a56fc889f22",
+      "bytes": 8184
+    },
+    "paella-valenciana-captures/spaininfo-paella.txt": {
+      "url": "https://www.spain.info/en/recipe/paella/",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "1c364735baf9a1bb38e4c1b8f9a60d7e1e48e0bb0e8d4345830493076085d1a5",
+      "bytes": 2116
+    },
+    "paella-valenciana-captures/visitvalencia-paella.txt": {
+      "url": "https://www.visitvalencia.com/en/what-to-do-valencia/gastronomy/what-to-eat/paella-valenciana-recipe",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "fdb977c0e1770ba29601fbecb2e6981bce2fd3f16bf0e5e0aa62c841601cefee",
+      "bytes": 2932
+    },
+    "peking-duck-captures/s01-quanjude-heritage-hanging-oven.txt": {
+      "url": "https://www.quanjude.com.cn/menu_cdd508bf82ed4340a233e7ec2fef9d14.html",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-18",
+      "sha256": "85912685da43d33f4fa5ea837b7fa2f04fdbd6f989148dc9c867e2146843d743",
+      "bytes": 11670
+    },
+    "peking-duck-captures/s02-beijing-gov-quanjude.txt": {
+      "url": "https://english.beijing.gov.cn/foreignersinbeijing/beijingthroughforeignerslens/202101/t20210107_2203789.html",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-18",
+      "sha256": "f6a10cd8b5aab33943e77627e90ce8939763620253ba2abc7f64ab8994389fba",
+      "bytes": 991
+    },
+    "peking-duck-captures/s03-national-geographic-peking-duck.txt": {
+      "url": "https://www.nationalgeographic.com/travel/article/peking-duck-complex-history-chinese-classic",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-18",
+      "sha256": "1fa538da22dba660c7b0253986f6cce057a797e3a3e04d7ae3fc6b25cfc66e08",
+      "bytes": 8475
+    },
+    "peking-duck-captures/s04-mdpi-roast-duck-texture.txt": {
+      "url": "https://doi.org/10.3390/foods11050664",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-18",
+      "sha256": "3831aab5e1b3fe081e96b5cc808c18c63621070d1ab715b0fba1ea4736eda545",
+      "bytes": 8652
+    },
+    "pho-captures/SOURCE-SHEET.md": {
+      "url": null,
+      "retrieved": null,
+      "first_committed": "2026-12-09",
+      "sha256": "699043787591b219f243d082042e35f459acbf8c171842ce0b44a06a2c4358fe",
+      "bytes": 33318
+    },
+    "pho-captures/s01-tuoitre-pho-viet-ky1-khoi-nguon-cua-pho.txt": {
+      "url": "https://tuoitre.vn/pho-viet-ky-1-khoi-nguon-cua-pho-20171208100925196.htm",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "c9d4b683432a7c2f81bfc760024138548873d3f95940e9940f8058992f84be4d",
+      "bytes": 8295
+    },
+    "pho-captures/s02-tuoitre-pho-viet-ky3-pho-hanh-phuong-nam.txt": {
+      "url": "https://tuoitre.vn/pho-viet-ky-3-pho-hanh-phuong-nam-20171210115212598.htm",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "2e75996ce60cf21230b25f920d6f025db07dc609a40faf7a7e5bc38104e846cb",
+      "bytes": 8819
+    },
+    "pho-captures/s03-tuoitre-pho-viet-ky2-tu-pho-bo-den-pho-ga.txt": {
+      "url": "https://tuoitre.vn/pho-viet-ky-2-tu-pho-bo-den-pho-ga-20171209101144932.htm",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "8023ee1760674f5145299f6940c697028b27e3fd746b52298528bd9f30111aa4",
+      "bytes": 8003
+    },
+    "pho-captures/s04-tuoitre-pho-viet-ky4-o-dau-co-nguoi-viet-o-do-co-pho.txt": {
+      "url": "https://tuoitre.vn/pho-viet-ky-4-o-dau-co-nguoi-viet-o-do-co-pho-2017121109552972.htm",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "e9c877c09a072776863e1fd9d7be1ffa12a9e6c039147cc2e189c40ffe89c6a4",
+      "bytes": 8134
+    },
+    "pho-captures/s05-chinhphu-pho-ha-noi-di-san-van-hoa-phi-vat-the-quoc-gia.txt": {
+      "url": "https://thanglong.chinhphu.vn/pho-ha-noi-tro-thanh-di-san-van-hoa-phi-vat-the-quoc-gia-10324081311131811.htm",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "d41b5a827e382a8e02c337999d8312756aa7039303b64b2fa42533bdf8fe0218",
+      "bytes": 3103
+    },
+    "pho-captures/s06-vietnamplus-hanoi-pho-lotus-tea-national-cultural-heritage.txt": {
+      "url": "https://en.vietnamplus.vn/hanois-pho-lotus-tea-making-recognised-as-national-cultural-heritage-post291827.vnp",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "504ad62615c6ccadaf88e8ac3cc99c116cb664e7e8de7e73cc95b6a8e181b0ab",
+      "bytes": 3707
+    },
+    "pho-captures/s07-ncpt-hue-nguyen-xuan-hien-pho-thuoc-ban-dau.txt": {
+      "url": "https://vjol.info.vn/index.php/ncpt-hue/article/download/24962/22141",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "c760b0fca8d5e07bee2e5c9497d33aead4e1ff215f66920ae08e6880a851c719",
+      "bytes": 23147
+    },
+    "pho-captures/s08-vta-biet-them-ve-pho-bo.txt": {
+      "url": "https://vietnamtourism.gov.vn/post/22765",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "41dd3660f171791d1e3173c1b3756039ae4efd84024e640e5bef03a2c81cf3c8",
+      "bytes": 14410
+    },
+    "pho-captures/s09-tuoitre-michelin-pho-bac-pho-nam.txt": {
+      "url": "https://tuoitre.vn/michelin-guide-viet-ve-su-khac-nhau-cua-pho-bac-va-pho-nam-20230727000922309.htm",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "54896fbc080cb6c4e07e0738d1dbcd54be0a1a2682281e8d0eaaba57cf0a2df4",
+      "bytes": 7533
+    },
+    "pho-captures/s10-tphcm-chinhphu-pho-sai-gon-truong-phai-vi-bac-nam-hoa.txt": {
+      "url": "https://tphcm.chinhphu.vn/pho-sai-gon-du-truong-phai-vi-bac-vi-nam-vi-hoa-101220114014158214.htm",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "6d69c91ed91ff141d7428f8ed480d5ce6f0713031c67a7b0b0ecc3f54f36e129",
+      "bytes": 12534
+    },
+    "pho-captures/s11-cuoituan-khong-gian-pho-ha-noi-bien-nien-su-pho-phuong.txt": {
+      "url": "https://cuoituan.tuoitre.vn/khong-gian-pho-ha-noi-bien-nien-su-pho-phuong-1549110.htm",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "718c3dfbd859ad80f22f39bb6c51ed99b609c695f295354dd1583afd2014818c",
+      "bytes": 14961
+    },
+    "pho-captures/s12-ndwdc-vuong-trung-hieu-nguon-goc-mon-an-pho.txt": {
+      "url": "https://nhayduwdc.org/gc/pho/2017/ndwdc_gc_pho_2017_nguongocPHO_2017APR02.htm",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "59bdfd73dbdda439675d666eb902e9b97434475802211780af9e9b31d9f2b923",
+      "bytes": 24157
+    },
+    "pho-captures/s13-nguoiduatin-vi-sao-goi-la-pho.txt": {
+      "url": "https://doisongphapluat.nguoiduatin.vn/vi-sao-goi-la-pho-a652911.html",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "1c8ba6e41fda440ed25c5d89cc4bbf6656c5a710fb7caa418af75e4df778133a",
+      "bytes": 10073
+    },
+    "pho-captures/s14-luatvietnam-quyet-dinh-2328-bvhttdl-pho-ha-noi.txt": {
+      "url": "https://luatvietnam.vn/van-hoa/quyet-dinh-2328-q-bvhttdl-2024-danh-muc-di-san-van-hoa-phi-vat-the-quoc-gia-pho-ha-noi-363104-d1.html",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "bc6d1844db4a839b7d6423cfc8808026696fab5e22274f3987fd89e0d009e0c6",
+      "bytes": 5729
+    },
+    "pho-captures/s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi.txt": {
+      "url": "https://vietnamtourism.gov.vn/post/59867",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "eeec1944f261993631e16970131b7f900083f407b6315f8038dba921a7ee5f4f",
+      "bytes": 10661
+    },
+    "pho-captures/s16-vta-en-hanoi-leads-national-effort-seek-unesco-recognition-pho.txt": {
+      "url": "https://vietnamtourism.gov.vn/en/post/21490",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "27a70836958c6d795d587b2a16c8d272078725f8edd7c6d5e973bf2512a2b9e4",
+      "bytes": 5652
+    },
+    "pho-captures/s17-vnanet-en-pho-water-puppetry-proposed-unesco-ich-listing.txt": {
+      "url": "https://vietnam.vnanet.vn/english/tin-tuc/pho-water-puppetry-to-be-proposed-for-unesco-intangible-cultural-heritage-listing-420285.html",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "6356e40cdb2875c371255c3cccb5096921763c413ebba0f8bcc3fd0e9cb84047",
+      "bytes": 2954
+    },
+    "pho-captures/s18-tuoitre-pho-thin-ho-so-gia-dinh-bui-thanh-loan.txt": {
+      "url": "https://tuoitre.vn/pho-la-coi-nguon-va-linh-hon-cua-dai-gia-dinh-pho-thin-toi-20221124091817507.htm",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "c187948685def4f8967be1aabac22078b0fe814067566f756dbabc98f5ee7514",
+      "bytes": 6335
+    },
+    "pho-captures/s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon.txt": {
+      "url": "https://24h.com.vn/am-thuc/nhung-quan-pho-dam-chat-bac-noi-dinh-noi-dam-o-sai-gon-c460a1056741.html",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "d89c61ef8153101e7e5062488f7a5c72c5f883bb3dbe8e0bd9b99fc549f4f4ce",
+      "bytes": 8746
+    },
+    "pho-captures/s20-tuoitre-bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot.txt": {
+      "url": "https://tuoitre.vn/bi-quyet-pho-cu-chieu-cong-phu-nguoi-dung-thot-20191113174133779.htm",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "764b7f8e283176aa0b948c2f2711be6bdb988bda52e6ab9dd226fa8d227f9efb",
+      "bytes": 8153
+    },
+    "pho-captures/s21-tuoitre-de-xuat-xac-lap-ngay-cua-pho-viet-nam-la-12-12.txt": {
+      "url": "https://tuoitre.vn/de-xuat-xac-lap-ngay-cua-pho-viet-nam-la-12-12-20171212134933647.htm",
+      "retrieved": "2026-12-04",
+      "first_committed": "2026-12-09",
+      "sha256": "3b9ed53056918c1be717664a279cdec35ffec9ba422d435debdd0a572613bd9f",
+      "bytes": 11197
+    },
+    "pierogi-captures/eatpolska-pierogi-fillings.txt": {
+      "url": "https://eatpolska.com/blog/polish-pierogi-fillings/",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "51d05f6e3ba0820857a0d59492d4face32107f7bc51df4669e7b825903d92014",
+      "bytes": 3383
+    },
+    "pierogi-captures/gov-pl-pierogi-ruskie.txt": {
+      "url": "https://www.gov.pl/web/rolnictwo/pierogi-ruskie-z-chrzastawy",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "45f33d807bd559f2b5e196bcd224ff1767fe4980bef9ca6a1d09d88baf926507",
+      "bytes": 2450
+    },
+    "pierogi-captures/gov-pl-pierogi-wigierskie.txt": {
+      "url": "https://www.gov.pl/web/rolnictwo/pierogi-wigierskie",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "06e19d905eaee14ebd8a9b1c063cd46f071cc670d96e26af0f931ff93de9eee3",
+      "bytes": 2673
+    },
+    "pierogi-captures/poland-travel-cuisine.txt": {
+      "url": "https://meetings.poland.travel/beyond-the-event-experiencing-polands-local-cuisine-and-traditions/",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "36415a6f09d17acc612237a82b2f23b96035e370b6aea6a3810c81dc5a142c33",
+      "bytes": 6487
+    },
+    "pizza-margherita-captures/associazione-pizza-romana-disciplinare.txt": {
+      "url": "https://associazionepizzaromana.com/disciplinare/",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "bfcb8386cbfe4626d51ed62dc5c478c4eeae1511becc4525e9ba863d52eadd78",
+      "bytes": 9585
+    },
+    "pizza-margherita-captures/avpn-international-regulations.txt": {
+      "url": "https://www.pizzanapoletana.org/public/pdf/Disciplinare-2024-ENG.pdf",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "a4523bf3e65435b5db6c76c126c740b0825e5e8c7ce7f005af90f4ad89dc363c",
+      "bytes": 38160
+    },
+    "pizza-margherita-captures/britannica-pizza.txt": {
+      "url": "https://www.britannica.com/topic/pizza",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "d71a722b5a416586a90e75d4992720ee9504c5efdca8ee52155dd99b11e76ddd",
+      "bytes": 2787
+    },
+    "pizza-margherita-captures/smithsonian-naples-pizza-culture.txt": {
+      "url": "https://www.smithsonianmag.com/travel/naples-pizza-original-fast-food-180976992/",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "158360e1221e9f90303028a6178dc5d552a733ff644be87b5c2abf70da6b3572",
+      "bytes": 2832
+    },
+    "pizza-margherita-captures/unesco-art-of-neapolitan-pizzaiuolo.txt": {
+      "url": "https://ich.unesco.org/en/RL/art-of-neapolitan-pizzaiuolo-00722",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "8279ef495ba3b0887a7e10761afd3f8617e944964e518c06efb49bcf13307c59",
+      "bytes": 2063
+    },
+    "poutine-captures/s01-canadian-encyclopedia-poutine.txt": {
+      "url": "https://thecanadianencyclopedia.ca/en/article/poutine",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "52cd18533443f2c1cbe37ed0aa35836301281867c933188534dfcb06b495614f",
+      "bytes": 1328
+    },
+    "poutine-captures/s02-ethnologies-legende-doree-poutine.txt": {
+      "url": "https://doi.org/10.7202/1113963ar",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "bee95f259057a925e95fcac93aea6c2464ba2380c3deabe48b5daa5e902e40ce",
+      "bytes": 3301
+    },
+    "poutine-captures/s03-irepi-laval-la-poutine.txt": {
+      "url": "https://www.irepi.ulaval.ca/fiches/la-poutine",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "69e26be7d6e67c26f868890cf3fa257549f9e4f6a389b909626ac15b28f6e1ee",
+      "bytes": 6037
+    },
+    "poutine-captures/s04-cuizine-review-maudite-poutine.txt": {
+      "url": "https://doi.org/10.7202/037862ar",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "6adeaf474abf585f8d12d5b9695799c714f827763be84c59b44263d254cec709",
+      "bytes": 3255
+    },
+    "ramen-captures/gov-japan-kitakata-2023.txt": {
+      "url": "https://www.gov-online.go.jp/eng/publicity/book/hlj/html/202302/202302_04_jp.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "accf466f881c6604510b207de342881b3ab45048a889de227ebfd6d337cf9ccf",
+      "bytes": 5210
+    },
+    "ramen-captures/gov-japan-kitakata.txt": {
+      "url": "https://www.gov-online.go.jp/hlj/en/videos/video-296142.html",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-24",
+      "sha256": "5f6c2291741a2ef9ec9b09ee1b1f8fc87df890a265b687bb8fc75dc999dea856",
+      "bytes": 1138
+    },
+    "ramen-captures/higashiyotsuyanagi-2015.txt": {
+      "url": "https://baika.repo.nii.ac.jp/record/17/files/syoku_003_004.pdf",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "93e23ddb61a1dc8dcb428b9e2b9982cfccc39c52e4ada3d688e870b80e596092",
+      "bytes": 1563
+    },
+    "ramen-captures/jnto-ramen-guide.txt": {
+      "url": "https://www.japan.travel/en/guide/a-guide-to-ramen-in-japan/",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-24",
+      "sha256": "4cd0c1a801d779e13ead2ab8d84edab8eaf1befa0eab0b5822777a22b996dcfd",
+      "bytes": 5958
+    },
+    "ramen-captures/jra-2025.txt": {
+      "url": "https://prtimes.com/main/html/rd/p/000000006.000068259.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "6f956693bfb186ff3a62dce8f28f036ebc98be0295798708c3c4f7fbb15d9e6c",
+      "bytes": 12768
+    },
+    "ramen-captures/maff-aff-2020.txt": {
+      "url": "https://www.maff.go.jp/j/pr/aff/2009/spe1_04.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "7a8a9a161fb2e5c3c8347043cf56928052f12775b42dac095f49889cb2f8d16d",
+      "bytes": 18073
+    },
+    "ramen-captures/museum-asahikawa.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_asahikawa.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "01093bcc2f9dc53d76441b410adeca5c4ffb8a5293c6349e1d0a19e769cd1514",
+      "bytes": 11527
+    },
+    "ramen-captures/museum-hakata.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_hakata.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "25a0fcfbf65d77f2f19b930727954e949bc3f5cccb22169d36ebb280a6251315",
+      "bytes": 11256
+    },
+    "ramen-captures/museum-hakodate.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_hakodade.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "8e78b864a488fd2bc8949cbdde359f182b51558d09e139173a11d9f12feaac95",
+      "bytes": 11558
+    },
+    "ramen-captures/museum-hiroshima.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_hiroshima.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "3a7b1df9f2d06e344faba614583b30f715fe8993cebb29c866d15b591bf3c902",
+      "bytes": 10011
+    },
+    "ramen-captures/museum-history.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_history/",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "cfb26fbe78a2c45b3404f008e677be9b02d2ba0c21604185403ae6c1bd05d341",
+      "bytes": 14693
+    },
+    "ramen-captures/museum-kagoshima.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kagoshima.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "09e842784728776d4289b143500f81a67e7de591de012fa95a7ee8b5ef10a3b3",
+      "bytes": 10050
+    },
+    "ramen-captures/museum-kitakata.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kitakata.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "f342cdb276b63c28cb8858f0bfbb5fb20ec955a11dcf1d6018806e09ba1ef44d",
+      "bytes": 10929
+    },
+    "ramen-captures/museum-kumamoto.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kumamoto.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "7903510fa3efa469107d584a5f32e965a06e5be144514d30d7ab279f6d742b7a",
+      "bytes": 10305
+    },
+    "ramen-captures/museum-kurume.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kurume.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "5d8b43b42f5a56af6be24ccb15ae02c92897a1cb0ad7ead8b5b417c247bb00bf",
+      "bytes": 10899
+    },
+    "ramen-captures/museum-kyoto.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kyoto.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "19b2e77ef694c4d8ca410fd3134761c9bb9a24166349a4f409764f3dfea7122f",
+      "bytes": 10617
+    },
+    "ramen-captures/museum-onomichi.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_onomichi.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "98eb7930bf575a588ad52ce1c4d8f87c2f0a261a44a54e0c97925ad5a29ae810",
+      "bytes": 11416
+    },
+    "ramen-captures/museum-sano.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_sano.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "6512e6869dd20425707795da6e33044262f3238119fddfa2aebd459cbe536918",
+      "bytes": 11172
+    },
+    "ramen-captures/museum-sapporo.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_sapporo.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "5bf2227e3a95168d676850ff02f4b0d09c67a02f45f3fa1aed6e1eb60b2f9d3f",
+      "bytes": 12123
+    },
+    "ramen-captures/museum-shirakawa.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_shirakawa.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "58c17639b979297fb7cb2fcd88c2fb5067695de8eeeb65e4bde52a6d99446c90",
+      "bytes": 11038
+    },
+    "ramen-captures/museum-takayama.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_takayama.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "298bb963a07ede038de264d50a6a1064c19abca2f9a4338cb3ef0368eda7d4d0",
+      "bytes": 10583
+    },
+    "ramen-captures/museum-tokushima.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_tokushima.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "c7cf442821bfbd470f14e5add5f2998da66dd705821384a5d6d2a566fb9a93ae",
+      "bytes": 13682
+    },
+    "ramen-captures/museum-tokyo.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_tokyo.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "c75243e97c2f47519acc612f2b5b6351047a58fd6782cfe5b9a748ce5767a340",
+      "bytes": 9694
+    },
+    "ramen-captures/museum-wakayama.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_wakayama.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "ff790bb62c02eb73bafc7e9dbfee001c8471aedb15300efd3a183d5ee1f2f9d5",
+      "bytes": 11939
+    },
+    "ramen-captures/museum-yokohama.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_yokohama.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "56275302531e7e0ff3ffaa31ef7befebc7b0ca0fb3fb9c7c7d27682d42af29b5",
+      "bytes": 11121
+    },
+    "ramen-captures/museum-yonezawa.txt": {
+      "url": "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_yonezawa.html",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "c77b41458199814955bb59f73a5d03feab711abdf447e92aec5b2cf597afd97a",
+      "bytes": 9819
+    },
+    "ramen-captures/niigata-5big.txt": {
+      "url": "https://niigata-kankou.or.jp/feature/5big_ramen/top",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "78638f28d4781dae13dc01cba996641d2c19e7a5c64644fb77e012738f959299",
+      "bytes": 12481
+    },
+    "ramen-captures/nippon-regional-ramen.txt": {
+      "url": "https://www.nippon.com/en/articles/-/13802",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-24",
+      "sha256": "6c8076c5f6c1040b53d4c1d0cec4e7d005bd6a71855db1128237febd20ab6675",
+      "bytes": 4163
+    },
+    "ramen-captures/raumen-museum.txt": {
+      "url": "https://www.raumen.co.jp/english/",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-24",
+      "sha256": "62a8ddc1bae0540c6cce57354dd95db9a4bec5d433ebafa37ad503a68967bafa",
+      "bytes": 10316
+    },
+    "ramen-captures/solt-2009.txt": {
+      "url": "https://escholarship.org/content/qt92b857v1/qt92b857v1.pdf",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "8d79f77bef4ed8f41a0bcdf9b925dcd411f988f8d52be95bfe0bba45710d7080",
+      "bytes": 445400
+    },
+    "ramen-captures/toyama-2025.txt": {
+      "url": "https://nagoya-wu.repo.nii.ac.jp/record/2000127/files/kiyo71_155-167.pdf",
+      "retrieved": "2026-12-24",
+      "first_committed": "2026-12-24",
+      "sha256": "bf2f24b433e22fdf96d0126cdbefca5b52eaafc46d2e889f03be8e1789b81fbb",
+      "bytes": 57868
+    },
+    "ramen-japanese-captures/gov-japan-kitakata.txt": {
+      "url": "https://www.gov-online.go.jp/hlj/en/videos/video-296142.html",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "5f6c2291741a2ef9ec9b09ee1b1f8fc87df890a265b687bb8fc75dc999dea856",
+      "bytes": 1138
+    },
+    "ramen-japanese-captures/jnto-ramen-guide.txt": {
+      "url": "https://www.japan.travel/en/guide/a-guide-to-ramen-in-japan/",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "4cd0c1a801d779e13ead2ab8d84edab8eaf1befa0eab0b5822777a22b996dcfd",
+      "bytes": 5958
+    },
+    "ramen-japanese-captures/nippon-regional-ramen.txt": {
+      "url": "https://www.nippon.com/en/articles/-/13802",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "6c8076c5f6c1040b53d4c1d0cec4e7d005bd6a71855db1128237febd20ab6675",
+      "bytes": 4163
+    },
+    "ramen-japanese-captures/raumen-museum.txt": {
+      "url": "https://www.raumen.co.jp/english/",
+      "retrieved": "2026-12-16",
+      "first_committed": "2026-12-16",
+      "sha256": "62a8ddc1bae0540c6cce57354dd95db9a4bec5d433ebafa37ad503a68967bafa",
+      "bytes": 10316
+    },
+    "rendang-captures/s01-mardatillah-minangkabau-cuisine-heritage.txt": {
+      "url": "https://link.springer.com/article/10.1186/s42779-020-00059-z",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "e90c19aa5828219f9bb10f76a36649722f77edf98ec2145d1d10826994ce6632",
+      "bytes": 30530
+    },
+    "rendang-captures/s02-fatimah-rendang-lokan.txt": {
+      "url": "https://link.springer.com/article/10.1186/s42779-021-00088-2",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "602650300989a26ff2edd08bfa19a8d53720b75365e67486a1f60d1f4084addd",
+      "bytes": 30420
+    },
+    "rendang-captures/s03-indonesia-travel-rendang-padang.txt": {
+      "url": "https://www.indonesia.travel/id/en/travel-ideas/gastronomy/rendang-padang",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "bd6a25ba1fe5167ef14b8e855e8be28065b28fd5ab0b5dd13247212700fd3e3b",
+      "bytes": 5084
+    },
+    "rendang-captures/s04-nlb-infopedia-rendang.txt": {
+      "url": "https://www.nlb.gov.sg/main/article-detail?cmsuuid=0f09b507-3994-4487-8f70-6c82037846a1",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "16362dea26c4570168eef2f97549d5942d6cee22a909c621c7b7586f84c73230",
+      "bytes": 4012
+    },
+    "risotto-alla-milanese-captures/s01-lacucinaitaliana-santambrogio.txt": {
+      "url": "https://www.lacucinaitaliana.it/article/risotto-alla-milanese-santambrogio-storia-ricetta-zafferano/",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "d9476a5b593322b53b843e35d993203f6f70ed7a46cb1dd9be6ade5c071cfb58",
+      "bytes": 4782
+    },
+    "risotto-alla-milanese-captures/s02-ricetoday-irri.txt": {
+      "url": "https://ricetoday.irri.org/risotto-alla-milanese/",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "1bfa3d3a16c400e53791e00e6a75239555fdf01c790c59017dcfff6b31ffeade",
+      "bytes": 4897
+    },
+    "risotto-alla-milanese-captures/s03-in-lombardia-recipe.txt": {
+      "url": "https://www.in-lombardia.it/index%2ephp/en/visiting-lombardy/food-and-wine-tourism-lombardy/today-s-recipe/ricetta-risotto-alla-milanese",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "bb1fc408ea130eab96e6a5573a49d2c6dcb550373551f4cefcb6c062eab9f5b0",
+      "bytes": 1569
+    },
+    "risotto-alla-milanese-captures/s04-italymagazine-history.txt": {
+      "url": "https://www.italymagazine.com/featured-story/history-risotto-alla-milanese",
+      "retrieved": "2026-12-18",
+      "first_committed": "2026-12-19",
+      "sha256": "bb35921eae8b058f8d6adc101caa2744eaeba8b4b9ebf7213abd497cad8ecce9",
+      "bytes": 2712
+    },
+    "tacos-al-pastor-captures/cdmx-benito-juarez-pastor.txt": {
+      "url": "https://mexicocity.cdmx.gob.mx/e/delicias-chilangas/benito-juarez-consentida-del-taco-de-pastor-los-mariscos-y-un-deleite-yucateco/?lang=en",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "e4ca4e791abfdb3cd4de907e4981e249fff62eb3f41506cf12a5a3bf48f0363f",
+      "bytes": 2622
+    },
+    "tacos-al-pastor-captures/eatmexico-puebla-tacos-arabes.txt": {
+      "url": "https://eatmexico.com/the-story-behind-the-first-tacos-arabes-in-puebla/",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "2f8e42d89bd20a6b035e3d3c50bd876c4fdde55c3ba178b0ef9b0df8706bde92",
+      "bytes": 3488
+    },
+    "tacos-al-pastor-captures/gob-mx-cultura-libanesa.txt": {
+      "url": "https://www.gob.mx/cultura/prensa/seminario-analiza-la-influencia-libanesa-en-las-cocinas-mexicanas",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "125da10fc4d9402121ba13b50188451ec67bd390d4451185794d01a8302aa959",
+      "bytes": 5279
+    },
+    "tacos-al-pastor-captures/historicalmx-tacos-al-pastor.txt": {
+      "url": "https://historicalmx.org/items/show/112",
+      "retrieved": "2026-12-17",
+      "first_committed": "2026-12-17",
+      "sha256": "099b272847b2758ba2aec3025d71dbf8f03232ce038ef76c12491880fd51f866",
+      "bytes": 5259
+    },
+    "tagine-moroccan-captures/britannica-tagine.txt": {
+      "url": "https://www.britannica.com/topic/tagine-cooking-vessel",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "9f56f6f1e6602f633858103731a137a057000fbb659f9795584c26a13cb4b196",
+      "bytes": 3159
+    },
+    "tagine-moroccan-captures/british-museum-tagine-marrakesh.txt": {
+      "url": "https://www.britishmuseum.org/collection/object/E_Af1992-01-82-a-b",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "5b373c2d48f40aebbfbae4aeac7ace82f2f28cc0f26f737ec6205c403958897e",
+      "bytes": 2192
+    },
+    "tagine-moroccan-captures/encyclopedie-berbere-alimentation.txt": {
+      "url": "https://journals.openedition.org/encyclopedieberbere/2436",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "5c5b129bf5ea26aa0f38786b56255a33da5855f837d3abb26be1a134d5e06df0",
+      "bytes": 208787
+    },
+    "tagine-moroccan-captures/guardian-perfect-lamb-tagine.txt": {
+      "url": "https://www.theguardian.com/food/2019/mar/06/how-to-cook-the-perfect-lamb-tagine-felicity-cloake-recipe",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "173298a810fafd9fc5b71ea7b8bfc550f84e80e85898dc0c11c85192f5d1d308",
+      "bytes": 8710
+    },
+    "tagine-moroccan-captures/koehler-morocco-culinary-journey.txt": {
+      "url": "https://archive.org/stream/MoroccoACulinaryJourneyWithRecipes/Morocco%20-%20A%20Culinary%20Journey%20with%20Recipes_djvu.txt",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "98b985c87ee62d6ac4cff307cdd70af325fd2921e6b88181faa14b57a99868b2",
+      "bytes": 13586
+    },
+    "tagine-moroccan-captures/poinsot-hal-cuisine-marocaine-france.txt": {
+      "url": "https://journals.openedition.org/hommesmigrations/983",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "b9298e4aa02331079269b6e7213abf6434ed165f2fbd33b989c4d777bf9d8d1b",
+      "bytes": 17931
+    },
+    "tagine-moroccan-captures/tibere-repas-des-marocains.txt": {
+      "url": "https://agritrop.cirad.fr/597050/1/Anthropology%20of%20the%20Middle%20East%20-%20Les%20repas%20des%20Marocains.pdf",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "6cead6a05f951a85273e60cf28c58cd94befcaaa1838178c2d3f39d55ad25710",
+      "bytes": 51164
+    },
+    "tagine-moroccan-captures/visitmorocco-food-and-drink.txt": {
+      "url": "https://www.visitmorocco.com/en/travel-info/food-drinks",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "11abfd900524c1efebb8e6a680c88c5b3e90457a468d56e30d38dbed88c3d0fe",
+      "bytes": 11763
+    },
+    "tagine-moroccan-captures/wipo-ompic-gastronomic-tourism.txt": {
+      "url": "https://www.wipo.int/documents/d/development-agenda/docs-en-Scoping_Study_en_Morocco.pdf",
+      "retrieved": null,
+      "first_committed": "2026-12-16",
+      "sha256": "4c4f1364e37d019231d4a021f45014087c8e04d7a6075a6b6ad28dbbe3416802",
+      "bytes": 156999
+    },
+    "tomyum-captures/s01-ich-thailand-tomyum-kung.txt": {
+      "url": "https://www.ich-thailand.org/heritage/detail/6291e5b7978f238e61f77d3a/",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "f708133549e135b6a95bc8b578b30016cc76d5bd0c676c2425e51b9467d92e58",
+      "bytes": 7680
+    },
+    "tomyum-captures/s02-senate-tomyum-kung-unesco.txt": {
+      "url": "https://www.senate.go.th/view/386/News/Latest/249/TH-TH",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "3ceaac85f95091d4a29f9e0856a7acd8652c0db1a6cf4d588a332a4edd131d3a",
+      "bytes": 9058
+    },
+    "tomyum-captures/s03-thaijo-100-years-tomyum-recipe.txt": {
+      "url": "https://so18.tci-thaijo.org/index.php/Art_and_Culture_BSRU/article/view/2442",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "dc4b5828af824e48e34e20fd9de848f87fb16d7ceee8a0acfd3c28160d3dab71",
+      "bytes": 9406
+    },
+    "tomyum-captures/s05-unesco-tomyum-kung-rl.txt": {
+      "url": "https://ich.unesco.org/en/RL/tomyum-kung-01879",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "bc74bfb2c832ec88b3e0c57eef3fd5f829c48d69f9d104332787de680377c17e",
+      "bytes": 2430
+    },
+    "tomyum-captures/s06-chula-car-tomyum-rm5-vs-now.txt": {
+      "url": "https://www.car.chula.ac.th/blog_detail.php?id=27",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "0355dfab8683f5861e25434a44df4c8b6f9aedba9e27b97aa44d19ac0dc4a8ac",
+      "bytes": 12703
+    },
+    "tomyum-captures/s11-prachachat-tomyum-journey.txt": {
+      "url": "https://www.prachachat.net/hilight-prachachat/news-1708839",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "043ec8b9c188de777228eb28651ef0a485fbb07583fe56468fdc31486d2ff2b9",
+      "bytes": 23297
+    },
+    "tomyum-captures/s12-khaosod-decha-siriapath-tomyum.txt": {
+      "url": "https://www.khaosod.co.th/technologychaoban/featured/article_151372",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "f09aebe65ced7df4d3297df14e4806b548dc1190ed3e558765d7ebeb2fa15751",
+      "bytes": 9564
+    },
+    "tomyum-captures/s13-komchadluek-tomyum-origin.txt": {
+      "url": "https://www.komchadluek.net/kom-lifestyle/kin-duem/593271",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "ba6f0cd410527c84ae782322459b02e0bea86212e191b4f4c520ce37db70b24a",
+      "bytes": 7068
+    },
+    "tomyum-captures/s14-way-krit14-tomyum-retrospective.txt": {
+      "url": "https://waymagazine.org/krit14/",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "c70445ce21159b9dd8231cf392a8be73bf378fd1feb457a2d7a5ad945758230f",
+      "bytes": 25712
+    },
+    "tomyum-captures/s15-thaipbs-malaysia-tomyum-restaurants.txt": {
+      "url": "https://thaipbs.or.th/news/content/332550",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "6340b1303778199d982a73951881ce7eacf6165048f0290e514797811f8b569c",
+      "bytes": 9129
+    },
+    "tomyum-captures/s17-prd-kitchen-thai-to-world-tomyum.txt": {
+      "url": "https://prd.go.th/th/content/category/detail/id/31/iid/430064",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "347ee6c861b8b9b4ced6d40b8d0af2e2804d8dec2a77e048f153842cc7c43258",
+      "bytes": 10998
+    },
+    "tomyum-captures/s19-michelin-thai-soups-explained-tom-yum.txt": {
+      "url": "https://guide.michelin.com/th/th/article/features/thai-soups-explained-tom-kha-tom-yum-tom-klong-and-tom-som",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "3dd70dd576c4d92cbd99a97387b54104c6d4db9f5a498a2107261b63b907aa09",
+      "bytes": 10365
+    },
+    "tomyum-captures/s20-mfa-th-unesco-tomyum.txt": {
+      "url": "https://www.mfa.go.th/th/content/tomyum-kung-unesco-th?cate=5d5bcb4e15e39c306000683d",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "850ddd08dfe17480e0772f831d6a7b22ab8d4058d53f21867530d2c81162c3f4",
+      "bytes": 7110
+    },
+    "tomyum-captures/s21-thailand-go-th-tomyum-unesco.txt": {
+      "url": "https://thailand.go.th/issue-focus-detail/tom-yum-kung-inscribed-as-unescos-intangible-cultural-heritage-of-humanity",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "a6d4c28ad618ef48627b99a3c2d353163c034cf24b8bd7af9991e528b9b54096",
+      "bytes": 1640
+    },
+    "tomyum-captures/s22-tat-local-thai-food-25-menus.txt": {
+      "url": "https://www.tatnewsthai.org/article-infos/4341",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "671fe72c21c03ea0960125c8be1a5bdfd933e988ad38849d71a338d3069911ea",
+      "bytes": 12592
+    },
+    "tomyum-captures/s23-ich-thailand-ebook-tomyam.txt": {
+      "url": "http://qrcode.culture.go.th/pdfbook/eBook_tomyam.pdf",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "6f5402252de1ed8d69c88bc1dbd61aa389f9700fc5d82c8ca36462823881438a",
+      "bytes": 71270
+    },
+    "tomyum-captures/s24-timeout-tomyum-goong-banglamphu.txt": {
+      "url": "https://www.timeout.com/bangkok/th/restaurants/%E0%B8%95%E0%B9%89%E0%B8%A1%E0%B8%A2%E0%B8%B3%E0%B8%81%E0%B8%B8%E0%B9%89%E0%B8%87%E0%B8%9A%E0%B8%B2%E0%B8%87%E0%B8%A5%E0%B8%B3%E0%B8%9E%E0%B8%B9",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "371d4f2ab16173591b93cd0e7cd85d19ff8be70402dcccfc2ecbcc7fcb3fe93c",
+      "bytes": 3195
+    },
+    "tomyum-captures/s26-ssru-teacher-work-local-thai-food.txt": {
+      "url": "https://ssrudlp.ssru.ac.th/data-file/teacher_work/file/1158f807bec41a5ef3dad1107258af09.pdf",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "3707ca51a8a328c25bad7b16d2341afafc271463f20fd96d9e2cecf2e885341d",
+      "bytes": 50224
+    },
+    "tomyum-captures/v01-ich-tomyum-knowledgebook.txt": {
+      "url": "https://ich-thailand.org/api/v1/uploads/unsorted/20241111102615_aw_tomyumkung_170x215_mm.pdf",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "913b05c43bece3172eba02402a99a50e8935dfca1c5bf086a1e57d20a10c45b9",
+      "bytes": 99121
+    },
+    "tomyum-captures/v02-mitr-koyuan.txt": {
+      "url": "https://www.bangkokbiznews.com/news/detail/928156",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "130017b23cfc9b801f6f7accf5e2d4c224b204fb954180332b07173998581b57",
+      "bytes": 25855
+    },
+    "tomyum-captures/v03-phuak-ki-yentafo.txt": {
+      "url": "https://www.bangkokbiznews.com/lifestyle/986602",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "d6ffddcf2097ad0c614c0033be3036000a4261fe1ad0f93f86c84fee4712dfc2",
+      "bytes": 13260
+    },
+    "tomyum-captures/v04-kuea-tiew-phitsanulok-khun-na.txt": {
+      "url": "https://bangkokbiznews.com/lifestyle/lifestyle_food/1024582",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "e166e14bb1bc86d84ca2b81d65dc87c296646c03f89e2b19157cb9aafc893dcd",
+      "bytes": 17755
+    },
+    "tomyum-captures/v05-kuea-tiew-su-lo-het-lao.txt": {
+      "url": "https://bangkokbiznews.com/lifestyle/945880",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "c4803f2deccbc6ae7fba9382b8b860658dbb6852831af514e437961e71ce38e4",
+      "bytes": 12562
+    },
+    "tomyum-captures/v10-michelin-akkee-tomyum.txt": {
+      "url": "https://guide.michelin.com/th/th/article/dining-in/how-to-make-tom-yum-kung-like-a-michelin-star-restaurant-akkee",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "1b9b9358180e6521c019cd1668504c3adbff1f74a775863665aa56c523b6ee0f",
+      "bytes": 12526
+    },
+    "tomyum-captures/v14-watphriawas.txt": {
+      "url": "https://thaipost.net/main/detail/9657",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "f8ddc4325ce5210422a2ccd55247e9cddf84405e9eec745192fc11c409e716ee",
+      "bytes": 8565
+    },
+    "tomyum-captures/v22-thairath-jayfai-retraction.txt": {
+      "url": "https://www.thairath.co.th/news/society/2822612",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "efaa8b55a529d3cf305f38e382bb137d7064d00b949c1e0e96b279c81b6a9705",
+      "bytes": 7664
+    },
+    "tomyum-captures/v25-blueelephant-aboutus.txt": {
+      "url": "https://blueelephant.com/about-us/",
+      "retrieved": "2026-12-03",
+      "first_committed": "2026-12-09",
+      "sha256": "d0a230b54ea06e48a26b0af453db2d1560d93ab3d7b0c10168985f1881438a94",
+      "bytes": 7287
+    }
+  }
+}

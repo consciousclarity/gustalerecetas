@@ -41,4 +41,5 @@ git archive FETCH_HEAD "$path" | tar -x -C "$DEST" --strip-components=1 \
   --exclude='captures/README.md'
 
 count=$(git ls-tree -r --name-only FETCH_HEAD "$path" | grep -c -- '-captures/' || true)
+python3 "$REPO_ROOT/scripts/capture-manifest.py" --verify
 echo "sync-captures: $count file(s) from gustale-state $STATE_REF -> docs/research-pilot-phase5/"

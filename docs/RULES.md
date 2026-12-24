@@ -356,22 +356,35 @@ locators are checked against: `<slug>-captures/<source-id>.txt`. It is
 a full copy of someone else's web page.
 
 **This repository is public.** A capture committed here republishes
-that page to anyone, with no licence to do so. So captures live in the
-private repository `consciousclarity/gustale-state`, under
+that page to anyone. Quoting a line with its source is evidence;
+republishing the page is not, and whether a page may be reused depends
+on the page and the country. So captures live in the private repository `consciousclarity/gustale-state`, under
 `captures/<slug>-captures/`, and go in there by a PR to `state`, like
 every other state change.
 
-**What stays here** is what Gustale itself says: the source's URL and
-the short quote (the locator) a claim rests on, in the bundle.
+**What stays here** is the evidence, not the page:
+
+- the matched quote: the bundle's `locator`;
+- the URL, the retrieval date and the sha256 of the capture, in
+  `docs/research-pilot-phase5/captures-manifest.json`.
+
+If the page changes later, the date and the hash show what was seen.
+After adding captures, run `python3 scripts/capture-manifest.py --write`
+and commit the manifest. A retrieval date is never guessed: a capture
+without one is recorded as null, and a new capture must carry a
+`Retrieved: YYYY-MM-DD` line.
+
+**Keep quotes short.** Quote the sentence that supports the claim, not
+the passage around it. A long excerpt has the same problem as the page.
 
 **How the tools still find them.** `docs/research-pilot-phase5/<slug>-captures/`
 is gitignored. `bash scripts/sync-captures.sh [slug]` fills it from
-the private repo, so the locator gate, the phase-D scripts and the
+the private repo and checks every hash, so the locator gate, the phase-D scripts and the
 rehearse scripts work unchanged.
 
 **The guard.** `.gitignore` stops a plain `git add`;
 `scripts/check-no-public-captures.py` (a CI step) fails the build on a
-forced one.
+forced one, and `capture-manifest.py --check` fails on a malformed record.
 
 **History.** The 300 captures committed before 2026-12-24 were removed
 from the tree, not from git history: old commits still hold them.
@@ -391,7 +404,7 @@ which Rule 2 forbids; only the owner can decide on that exception
 | Rule 6 | `docs/OPERATIONS-RUNBOOK.md` §16 |
 | Rule 11 | `docs/MIGRATION-GUARD-REFERENCE.md`, `docs/DATABASE-SAFETY.md` §1 |
 | Rule 12 | `docs/SINGLE-DOMAIN-AUDIT.md`, `scripts/check-no-legacy-recipes-domain.py` |
-| Rule 13 | `scripts/sync-captures.sh`, `scripts/check-no-public-captures.py`, `gustale-state/captures/README.md` |
+| Rule 13 | `scripts/sync-captures.sh`, `scripts/capture-manifest.py`, `scripts/check-no-public-captures.py`, `gustale-state/captures/README.md` |
 
 `docs/OPERATIONS-RUNBOOK.md` §1a was written **before** Rule 2 was
 absolute. It says "never overwrite them" but still describes
