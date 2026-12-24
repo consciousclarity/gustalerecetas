@@ -1,0 +1,966 @@
+# ── ramen ────────────────────────────────────────────────────────────────
+#
+# The main ramen page: 26 regional forms with the passage each one comes
+# from, seven dated history beats, six culture items, and the fifteen
+# practice notes already live.
+#
+# EVERY LOCATOR IS COPIED FROM THE CAPTURE of the source it names, in
+# docs/research-pilot-phase5/ramen-captures/. Nothing here is typed from
+# memory: scripts/check-bundle-locators.py proves it.
+#
+# THE CANONICAL KEYS. A note's id is derived from
+# `practice-note:<dish-slug>:<key>`, and the eighteen live rows were
+# derived under the retired slug `ramen-japanese`. Each note that means a
+# live row therefore names the key that row was created under, so the id
+# is reproduced and the diff is updates and inserts -- never deletes,
+# which the importer refuses.
+
+format_version: 1
+bundle_key: ramen.depth
+dish:
+  slug: ramen
+  name: Ramen
+
+sources:
+  - key: jnto-ramen-guide
+    id: 1124bb46-c369-501b-8d09-278144d88ae9
+    source_type: web
+    title: "A Guide to Ramen in Japan — Japan National Tourism Organization"
+    url: "https://www.japan.travel/en/guide/a-guide-to-ramen-in-japan/"
+    language: en
+    citation_text: "A Guide to Ramen in Japan. Japan National Tourism Organization (JNTO)."
+    source_class: S3
+  - key: raumen-museum
+    id: d2f40f7d-6f41-5fd4-ba4b-e142039a5a4b
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Official English Guide"
+    url: "https://www.raumen.co.jp/english/"
+    language: en
+    citation_text: "Shin-Yokohama Ramen Museum Official Guide."
+    source_class: S3
+  - key: nippon-regional-ramen
+    id: 43431194-5726-557e-af34-eeef7c54b3b6
+    source_type: web
+    title: "Authentic Regional Ramen in Tokyo: The 2025 Guide — Nippon.com"
+    url: "https://www.nippon.com/en/articles/-/13802"
+    year: 2025
+    language: en
+    citation_text: "Yamakawa, Daisuke. Authentic Regional Ramen in Tokyo: The 2025 Guide. Nippon.com, 2025."
+    source_class: S5
+  - key: gov-japan-kitakata
+    id: 76ab3e8f-5d1a-5333-a86e-fa0dcb982853
+    source_type: web
+    title: "Kitakata Ramen: A Local Ramen That Is Considered One of Japan's 'Three Great Ramen' — HIGHLIGHTING Japan"
+    url: "https://www.gov-online.go.jp/hlj/en/videos/video-296142.html"
+    year: 2025
+    language: en
+    citation_text: "Kitakata Ramen: A Local Ramen That Is Considered One of Japan's 'Three Great Ramen'. HIGHLIGHTING Japan, Public Relations Office of the Government of Japan, 2025."
+    source_class: S3
+  - key: solt-2009
+    id: e96d04a2-a0c9-5339-9479-5335e629d7a8
+    source_type: web
+    title: "George Solt, Taking Ramen Seriously (PhD thesis, UC San Diego)"
+    url: "https://escholarship.org/content/qt92b857v1/qt92b857v1.pdf"
+    year: 2009
+    language: en
+    citation_text: "Solt, George. Taking Ramen Seriously. PhD thesis, University of California, San Diego, 2009."
+    source_class: S2
+  - key: toyama-2025
+    id: aa84fa92-c6a6-5e66-bc11-e2dfbe0ec207
+    source_type: web
+    title: "遠山佳治「東海地域の麺文化からみた食文化の歴史的展開の一考察」名古屋女子大学紀要 71"
+    url: "https://nagoya-wu.repo.nii.ac.jp/record/2000127/files/kiyo71_155-167.pdf"
+    year: 2025
+    language: ja
+    citation_text: "遠山佳治「東海地域の麺文化からみた食文化の歴史的展開の一考察」『名古屋女子大学紀要』71（人文・社会編）, pp. 155-167, 2025."
+    source_class: S2
+  - key: gov-japan-kitakata-2023
+    id: 10be2a36-0918-5988-9d42-58efc025502a
+    source_type: web
+    title: "Kitakata Ramen — HIGHLIGHTING Japan, February 2023"
+    url: "https://www.gov-online.go.jp/eng/publicity/book/hlj/html/202302/202302_04_jp.html"
+    year: 2023
+    language: ja
+    citation_text: "Kitakata Ramen. HIGHLIGHTING Japan, Public Relations Office of the Government of Japan, February 2023."
+    source_class: S3
+  - key: museum-history
+    id: 711c48e6-f808-59d9-b8e6-349f7c8103c3
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — ramen history timeline"
+    url: "https://www.raumen.co.jp/rapedia/study_history/"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「ラーメンの歴史」."
+    source_class: S3
+  - key: museum-asahikawa
+    id: 5b533349-9a09-5b9b-8f88-c0e4749a0be1
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Asahikawa ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_asahikawa.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「旭川ラーメン」."
+    source_class: S3
+  - key: museum-sapporo
+    id: 5329b37a-2e3c-5f8d-b3ff-eb61b4c95603
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Sapporo ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_sapporo.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「札幌ラーメン」."
+    source_class: S3
+  - key: museum-hakodate
+    id: 9a9d7204-2fc6-5d2e-92d7-7a1142e49ebb
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Hakodate ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_hakodade.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「函館ラーメン」."
+    source_class: S3
+  - key: museum-yonezawa
+    id: 59122f3b-09ad-5b41-8318-f49e3ccd8c90
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Yonezawa ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_yonezawa.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「米沢ラーメン」."
+    source_class: S3
+  - key: museum-kitakata
+    id: 96f6afbd-eaf7-5eb5-98e5-a2aee58dfcc2
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Kitakata ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kitakata.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「喜多方ラーメン」."
+    source_class: S3
+  - key: museum-shirakawa
+    id: 2c5297fe-b22f-5051-ae6e-1cf558d97825
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Shirakawa ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_shirakawa.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「白河ラーメン」."
+    source_class: S3
+  - key: museum-sano
+    id: d3daa366-e630-5dd0-aad3-8e3b9fa04b47
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Sano ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_sano.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「佐野ラーメン」."
+    source_class: S3
+  - key: museum-tokyo
+    id: c1cdafa7-4695-5eee-8905-8c9c52b73930
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Tokyo ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_tokyo.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「東京ラーメン」."
+    source_class: S3
+  - key: museum-yokohama
+    id: f9345fbb-853d-50b9-8dae-f76376c44b84
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Yokohama ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_yokohama.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「横浜ラーメン」."
+    source_class: S3
+  - key: museum-takayama
+    id: 5f8157ff-638f-51e4-b7cb-9ee8c77af043
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Takayama ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_takayama.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「高山ラーメン」."
+    source_class: S3
+  - key: museum-kyoto
+    id: 894d0db8-5ff3-5e84-adf8-42c8fd7b4777
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Kyoto ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kyoto.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「京都ラーメン」."
+    source_class: S3
+  - key: museum-wakayama
+    id: 7d5178db-41ef-5214-8bda-4c9c162d55a0
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Wakayama ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_wakayama.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「和歌山ラーメン」."
+    source_class: S3
+  - key: museum-onomichi
+    id: 59f54674-9aad-581c-95ca-7029c947a646
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Onomichi ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_onomichi.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「尾道ラーメン」."
+    source_class: S3
+  - key: museum-hiroshima
+    id: 25bbab62-a031-54ad-b662-6ca213127cc5
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Hiroshima ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_hiroshima.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「広島ラーメン」."
+    source_class: S3
+  - key: museum-tokushima
+    id: 2a926c3e-a748-5320-baff-2ac07fed0ada
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Tokushima ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_tokushima.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「徳島ラーメン」."
+    source_class: S3
+  - key: museum-hakata
+    id: 1f500834-f6e8-59e5-8c91-06d313a0682d
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Hakata ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_hakata.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「博多ラーメン」."
+    source_class: S3
+  - key: museum-kurume
+    id: 95e07791-538f-5f99-b66c-f865797116d0
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Kurume ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kurume.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「久留米ラーメン」."
+    source_class: S3
+  - key: museum-kumamoto
+    id: 4359bb1c-6941-51de-8ddf-de3898d8ed54
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Kumamoto ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kumamoto.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「熊本ラーメン」."
+    source_class: S3
+  - key: museum-kagoshima
+    id: f3d26c49-94ec-5e20-aa89-191084dafec0
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Kagoshima ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kagoshima.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「鹿児島ラーメン」."
+    source_class: S3
+  - key: niigata-5big
+    id: 2a6f8a85-226d-5ba1-993e-c95e49ea2467
+    source_type: web
+    title: "にいがた観光ナビ「新潟5大ラーメン」"
+    url: "https://niigata-kankou.or.jp/feature/5big_ramen/top"
+    year: 2021
+    language: ja
+    citation_text: "新潟県の観光情報サイト「にいがた観光ナビ」新潟5大ラーメン."
+    source_class: S3
+  - key: maff-aff-2020
+    id: eadc0200-3505-52be-b19f-7703ea732b21
+    source_type: web
+    title: "農林水産省『aff』2020年9月号 特集「ご当地ラーメン」"
+    url: "https://www.maff.go.jp/j/pr/aff/2009/spe1_04.html"
+    year: 2020
+    language: ja
+    citation_text: "農林水産省『aff』2020年9月号."
+    source_class: S3
+
+practice_notes:
+  - key: p-ramen-kansui-alkaline-noodles
+    kind: "preparation"
+    sequence: 1
+    dimension: "cooking_technique"
+    label: "Alkaline kansui in the noodle dough"
+    what_changes: "Adding kansui, an alkaline solution, to the wheat dough gives ramen noodles their characteristic bouncy texture and sets them apart from soba and udon."
+    source: "jnto-ramen-guide"
+    locator: "Soba and udon had already cemented their position within Japanese cuisine, so while slurping up a big bowl of noodle soup was nothing new, the addition of kansui, an essential ingredient in ramen, was an innovation. … Kansui, an alkaline solution, gives ramen noodles their characteristic bouncy texture."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-kansui-alkaline-noodles"
+  - key: p-ramen-aodake-uchi-bamboo-beating
+    kind: "preparation"
+    sequence: 2
+    dimension: "cooking_technique"
+    label: "Green bamboo beating (aodake-uchi)"
+    what_changes: "Traditional noodle making uses the Chinese-derived green bamboo beating method (aodake-uchi) to work and transform wheat flour into ramen dough."
+    source: "raumen-museum"
+    locator: "In the \"Ramen Making Experience class\" visitors can make noodles using the traditional Chinese method of \"green bamboo beating,\" and enjoy learning how flour is transformed into ramen."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-aodake-uchi-bamboo-beating"
+  - key: p-ramen-tsukemen-dipping-noodles
+    kind: "preparation"
+    sequence: 1
+    dimension: "related_use"
+    label: "Tsukemen (dipping noodles)"
+    what_changes: "Tsukemen serves ramen noodles alongside a separate, more concentrated soup for dipping rather than submerged in a full bowl of broth."
+    source: "jnto-ramen-guide"
+    locator: "Closely related dishes using ramen noodles include tsukemen, with a more concentrated soup served separately for dipping, and mazesoba, a soupless version with a strong, sauce-like seasoning."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-tsukemen-dipping-noodles"
+  - key: p-ramen-mazesoba-soupless-noodles
+    kind: "preparation"
+    sequence: 2
+    dimension: "related_use"
+    label: "Mazesoba (soupless ramen)"
+    what_changes: "Mazesoba drops the soup altogether, tossing ramen noodles in a strong, sauce-like seasoning."
+    source: "jnto-ramen-guide"
+    locator: "Closely related dishes using ramen noodles include tsukemen, with a more concentrated soup served separately for dipping, and mazesoba, a soupless version with a strong, sauce-like seasoning."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-mazesoba-soupless-noodles"
+  - key: p-ramen-foamed-tonkotsu-and-melting-miso
+    kind: "sensory"
+    sequence: 1
+    label: "Slow-extracted marrow and foamed fat"
+    sensory_text: "Slow-simmered Hakata tonkotsu draws umami from pork bone marrow into a rich soup crowned with a fine foamed layer of fat, paired with smooth, supple thin flat noodles."
+    source: "raumen-museum"
+    locator: "What makes the long wait all worth it is the rich soup, made by slowly cooking pork bones over a long period and extracting maximum umami from the bone marrow. Another feature is the fine foamed layer of fat which covers the top of the bowl. The way it looks has given rise to a term unique to Hakata Isso - \"tonkotsu cappuccino.\" The thin, flat noodles, of which 80% of customers order second servings, boast a smooth and supple texture."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-foamed-tonkotsu-and-melting-miso"
+  - key: p-ramen-slurp-the-noodles
+    kind: "at_the_table"
+    sequence: 1
+    label: "Slurp the noodles aloud"
+    instruction_text: "Slurping your noodles loudly is not impolite in Japan — it is the standard way to eat ramen."
+    source: "jnto-ramen-guide"
+    locator: "Slurping is not impolite and is, in fact, the standard way to eat ramen."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-slurp-the-noodles"
+  - key: p-ramen-ticket-machine-ordering
+    kind: "at_the_table"
+    sequence: 2
+    label: "Order at the ticket machine"
+    instruction_text: "Many ramen shops have no table servers: insert money into the vending machine at the entrance, pick your bowl and toppings, and hand the printed tickets directly to the chef."
+    source: "jnto-ramen-guide"
+    locator: "To streamline the ordering process, many ramen restaurants do not have servers. In their place is a vending machine that has buttons corresponding to the different menu items. Simply insert money, select your ramen, toppings, sides and drinks to dispense tickets. Pass the tickets to the chef and wait a few minutes as your order is prepared."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-ticket-machine-ordering"
+  - key: p-ramen-do-not-linger
+    kind: "at_the_table"
+    sequence: 3
+    label: "Eat promptly and yield your seat"
+    instruction_text: "Because most ramen shops are small and popular counters draw queues, do not linger over your bowl — leave shortly after finishing so the next diner in line can sit down."
+    source: "jnto-ramen-guide"
+    locator: "Since most shops are small, it is not polite to linger over your bowl. It is best to leave shortly after finishing your meal so the next person waiting in line can sit down."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-do-not-linger"
+  - key: p-ramen-what-are-the-four-main-types
+    kind: "question"
+    sequence: 1
+    label: "What are the four main types of ramen?"
+    question_text: "What are the four main types of ramen?"
+    answer_text: "Three are named for their seasoning — miso, shio (salt), and shoyu (soy sauce) — while the fourth, tonkotsu, is named for its pork-bone stock; shops mix and match these with chicken, fish, and seafood stocks."
+    source: "jnto-ramen-guide"
+    locator: "Broadly speaking, there are four main ramen types. Three of the types refer to seasonings—miso ramen, shio ramen (salt) and shoyu ramen (soy sauce)—while the fourth is tonkotsu, or pork bone stock. Seasonings and stock bases, such as chicken, fish and seafood, are mixed and matched from area to area and shop to shop."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-what-are-the-four-main-types"
+  - key: p-ramen-what-is-kaedama
+    kind: "question"
+    sequence: 2
+    label: "What is kaedama?"
+    question_text: "What is kaedama?"
+    answer_text: "In Hakata-style ramen, kaedama is ordering a fresh refill of noodles to add directly into your remaining hot soup."
+    source: "jnto-ramen-guide"
+    locator: "In Fukuoka , Hakata-style ramen is popular, recognizable by its cloudy pork bone broth, simple toppings and kaedama—the act of refilling your noodles while your soup is still hot."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-what-is-kaedama"
+  - key: p-ramen-why-are-hokkaido-and-kyushu-styles-so-different
+    kind: "question"
+    sequence: 3
+    label: "Why do northern and southern ramen differ so sharply?"
+    question_text: "Why do northern and southern ramen differ so sharply?"
+    answer_text: "Local climate and agriculture shaped each bowl: people in frigid Hokkaido mixed rich miso and lard into ramen to stay warm, while Kyushu developed tonkotsu pork-bone broth alongside an abundance of local pig farms."
+    source: "nippon-regional-ramen"
+    locator: "For example, people living in frigid Hokkaidō mixed rich miso and lard into their ramen to warm up. People in Kyūshū developed tonkotsu pork bone broth ramen with influence from a local abundance of pig farms."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-why-are-hokkaido-and-kyushu-styles-so-different"
+  - key: p-ramen-kitakata-three-great-ramen
+    kind: "present_day"
+    sequence: 1
+    label: "Kitakata among Japan's Three Great Ramen"
+    country: "Japan"
+    region: "Fukushima Prefecture (Kitakata)"
+    context_kind: "local_tradition"
+    difference: "Kitakata City in Fukushima Prefecture has roughly a century of local ramen history and is recognized across Japan as one of the country's Three Great Ramen alongside Sapporo and Hakata."
+    source: "gov-japan-kitakata"
+    locator: "Kitakata Ramen has a history of around 100 years of the local cuisine, it is considered one of Japan’s “Three Great Ramen,” along with the ramen of Sapporo and Hakata, and is famous all over Japan."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-kitakata-three-great-ramen"
+  - key: p-ramen-shin-yokohama-ramen-museum
+    kind: "present_day"
+    sequence: 2
+    label: "Shin-Yokohama's ramen museum"
+    country: "Japan"
+    region: "Yokohama"
+    context_kind: "documented_reception"
+    difference: "Founded on March 6, 1994 as the world's first ramen-themed amusement park, the Shin-Yokohama Ramen Museum brings renowned shops from across Japan together in one stop."
+    source: "raumen-museum"
+    locator: "Shin-Yokohama Ramen Museum was founded on March 6th, 1994 as the world's first Ramen-themed amusement park. Our concept has been to be the one-stop place to enjoy the flavors of this national dish from renowned shops across Japan without stepping on a plane."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-shin-yokohama-ramen-museum"
+  - key: p-ramen-regional-shops-in-tokyo
+    kind: "present_day"
+    sequence: 3
+    label: "Regional ramen gathered in Tokyo"
+    country: "Japan"
+    region: "Tokyo"
+    context_kind: "adoption"
+    difference: "Whereas aficionados once had to travel to each region for local styles, Tokyo now hosts authentic regional shops from Hokkaidō and Tōhoku to Kyūshū."
+    source: "nippon-regional-ramen"
+    locator: "Until recently, aficionados had to travel to each region to get a taste of their local ramen, but now it’s as simple as making your way around Tokyo. In 2025, Japan’s capital has a wide selection of authentic regional shops. … Ramen from Hokkaidō/Tōhoku … Ramen from Shikoku/Kyūshū/Okinawa"
+    canonical_key: "practice-note:ramen-japanese:p-ramen-regional-shops-in-tokyo"
+  - key: p-ramen-how-to-order-at-a-counter
+    kind: "study"
+    sequence: 1
+    label: "Navigate a ramen shop counter"
+    sensory_text: "A Japanese ramen shop is built for speed and focus: a short menu, ticket-machine ordering, and quick turnover in a small shop."
+    study_kind: "ordering_guide"
+    study_payload:
+      steps:
+        - label: "Buy tickets at the machine"
+          text: "Insert money at the entrance vending machine and select your specialty bowl, extra toppings, or sides."
+        - label: "Hand tickets to the chef"
+          text: "Pass the dispensed tickets to the chef behind the counter and wait a few minutes while the bowl is assembled."
+        - label: "Eat hot and slurp"
+          text: "Slurping noodles aloud is standard practice; at Hakata-style shops, leave enough hot broth if you plan to order a kaedama noodle refill."
+        - label: "Clear your seat promptly"
+          text: "Finish without lingering so waiting diners outside can take the seat."
+    source: "jnto-ramen-guide"
+    locator: "It is casual, quick food, but some of the most popular shops can have lines out the door. Since most shops are small, it is not polite to linger over your bowl. It is best to leave shortly after finishing your meal so the next person waiting in line can sit down. … Most ramen shops will feature short menus with only a few variations on their specialty bowls and some toppings priced separately. … Simply insert money, select your ramen, toppings, sides and drinks to dispense tickets. Pass the tickets to the chef and wait a few minutes as your order is prepared."
+    canonical_key: "practice-note:ramen-japanese:p-ramen-how-to-order-at-a-counter"
+  - key: f-asahikawa
+    kind: preparation
+    sequence: 4
+    dimension: regional_style
+    label: "Asahikawa"
+    label_local: "旭川ラーメン"
+    what_changes: "Low-water curly noodles in a pork-bone and seafood soup, under a film of fat that holds the heat."
+    country: "Japan"
+    region: "Asahikawa (Hokkaido)"
+    source: museum-asahikawa
+    locator: "その基本は、加水率の低い縮れ麺に、トンコツと海産物(鯵の煮干し等）で取るスープ、醤油ダレ。 … 麺の加水が少ない縮れ麺の為、スープの絡み、吸い込みがよく、麺とスープの一体感が味わえる。スープの表面の脂が膜を作り熱を逃がさないのは、寒冷地の知恵か。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "pork bone and seafood soup with a soy tare"
+      fat_sweetener_acid: "a film of fat on the soup's surface"
+  - key: f-sapporo-miso
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Sapporo miso"
+    label_local: "札幌味噌ラーメン"
+    what_changes: "Vegetables are stir-fried in a wok with the soup and poured over the noodles; lard covers the surface."
+    country: "Japan"
+    region: "Sapporo (Hokkaido)"
+    source: museum-sapporo
+    locator: "中華鍋でスープと共に炒めた野菜を、麺を入れた丼にかけて仕上げるのが札幌流。 … スープは表面をラードで覆い、冷めにくくしている。味は、ニンニクや野菜のエキスが利いた濃厚な物。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "miso soup flavoured with garlic and vegetable extracts"
+      cooking_method: "vegetables stir-fried in a wok together with the soup"
+      fat_sweetener_acid: "lard covering the soup's surface"
+    canonical_key: "practice-note:ramen-japanese:p-ramen-sapporo-miso-and-tonkotsu"
+  - key: f-hakodate-shio
+    kind: preparation
+    sequence: 5
+    dimension: regional_style
+    label: "Hakodate shio"
+    label_local: "函館塩ラーメン"
+    what_changes: "A clear salt soup: the pork bone is kept on low heat and never allowed to boil."
+    country: "Japan"
+    region: "Hakodate (Hokkaido)"
+    source: museum-hakodate
+    locator: "函館でラーメンと言えば塩ラーメンの事を指す。透明で澄んだスープと縮れの少ない麺は、中国から伝わった原型から大きな変化をしていないようだ。 … しかし、同じ豚骨を使っても弱火で沸騰させないようにすればスープは濁らない。かえって鶏よりも臭みは少なく、あっさりとしたスープが取れる。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "clear salt-seasoned pork-bone soup"
+      cooking_method: "pork bone kept on low heat, never boiled"
+  - key: f-yonezawa
+    kind: preparation
+    sequence: 6
+    dimension: regional_style
+    label: "Yonezawa"
+    label_local: "米沢ラーメン"
+    what_changes: "Thin, high-water noodles rested two to three days and kneaded by hand, in a light soy soup."
+    country: "Japan"
+    region: "Yonezawa (Yamagata)"
+    source: museum-yonezawa
+    locator: "一番の特徴は麺で、加水の多い細麺を2～3日寝かせて更に手でもむため、更にチリチリ感が増す。 … スープはトリガラ、豚骨、煮干し等を使ったあっさり醤油味がメイン。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "light soy soup of chicken bone, pork bone and dried sardine"
+      structure_assembly: "thin high-water noodles rested two to three days and kneaded by hand"
+  - key: f-kitakata
+    kind: preparation
+    sequence: 7
+    dimension: regional_style
+    label: "Kitakata"
+    label_local: "喜多方ラーメン"
+    what_changes: "Flat, thick, curly aged noodles in a clear soy soup of pork bone, chicken bone and dried sardine."
+    country: "Japan"
+    region: "Kitakata (Fukushima)"
+    source: museum-kitakata
+    locator: "平打ちで太め、縮れ麺は、すすりこむ時のピロピロ感と噛んだ時のモチモチ感が楽しめる。 … スープは豚骨、鶏ガラ、煮干し等を使ったあっさり澄んだ醤油味が主流。 … もともと喜多方の麺は「熟成多加水麺」と呼ばれる水分の多いもの。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "clear soy soup of pork bone, chicken bone and dried sardine"
+      structure_assembly: "flat, thick, curly aged high-water noodles"
+  - key: f-shirakawa
+    kind: preparation
+    sequence: 8
+    dimension: regional_style
+    label: "Shirakawa"
+    label_local: "白河ラーメン"
+    what_changes: "Wide curly noodles beaten with a wooden stick, with char siu grilled over charcoal and then simmered in soy sauce."
+    country: "Japan"
+    region: "Shirakawa (Fukushima)"
+    source: museum-shirakawa
+    locator: "多加水の幅広縮れ麺が最大の特徴で、手打ちの割合は近年減っては来ているが、喜多方以上にピロピロ感のある麺はとてもよくスープを絡める。 … 伝統的には、木の棒で麺を打ち、包丁で切り出し、手で揉んで縮れをつける。 … チャーシユーは縁を食紅で塗り、炭火で焼いてから醤油で煮るスモーキーなもの。"
+    divergence_axes:
+      geographic_granularity: "city"
+      cooking_method: "noodles beaten with a wooden stick; char siu grilled over charcoal, then simmered in soy sauce"
+      structure_assembly: "wide, curly, high-water noodles"
+  - key: f-niigata-assari
+    kind: preparation
+    sequence: 9
+    dimension: regional_style
+    label: "Niigata assari shoyu"
+    label_local: "新潟あっさり醤油ラーメン"
+    what_changes: "Thin noodles in a chicken-bone and dried-sardine soup lightly seasoned with soy sauce."
+    country: "Japan"
+    region: "Niigata (Niigata)"
+    source: niigata-5big
+    locator: "鶏ガラや煮干しのダシにほんのりと醤油を利かせたスープと細麺が特徴。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "chicken-bone and dried-sardine soup lightly seasoned with soy sauce"
+      structure_assembly: "thin noodles"
+  - key: f-niigata-rich-miso
+    kind: preparation
+    sequence: 10
+    dimension: regional_style
+    label: "Niigata rich miso"
+    label_local: "新潟濃厚味噌ラーメン"
+    what_changes: "A miso soup so rich that a thinning broth is served alongside, for the diner to adjust."
+    country: "Japan"
+    region: "Niigata (Niigata)"
+    source: niigata-5big
+    locator: "がつくほど濃厚な味噌ラーメン。カツオ出汁やガラスープの割りスープが一緒に提供されるのが特徴。割りスープを加えて、自分好みの濃度に調整して食べる独自のスタイル。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "very rich miso soup"
+      structure_assembly: "a thinning broth served alongside, added to taste"
+  - key: f-tsubame-sebura
+    kind: preparation
+    sequence: 11
+    dimension: regional_style
+    label: "Tsubame sebura"
+    label_local: "燕背脂ラーメン"
+    what_changes: "Very thick noodles and pork back fat in a dried-sardine soup, built for deliveries to factories."
+    country: "Japan"
+    region: "Tsubame (Niigata)"
+    source: niigata-5big
+    locator: "工場への出前注文も多かったことから、伸びにくい極太麺を使い、スープを冷めにくくするため背脂を入れるようになった。 … 大粒の背脂が浮かんでいるので脂っこいイメージだが、煮干しが利いたスープは見た目よりもマイルド。また、トッピングの生タマネギが口の中をさわやかにしてくれる。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "dried-sardine soy soup"
+      fat_sweetener_acid: "large grains of pork back fat"
+      structure_assembly: "very thick noodles that do not stretch, raw onion on top"
+  - key: f-sanjo-curry
+    kind: preparation
+    sequence: 12
+    dimension: regional_style
+    label: "Sanjō curry"
+    label_local: "三条カレーラーメン"
+    what_changes: "Curry in the soup, poured over a soy-sauce ramen, or served as dipping noodles, depending on the shop."
+    country: "Japan"
+    region: "Sanjō (Niigata)"
+    source: niigata-5big
+    locator: "店ごとにスープの味や辛さが異なり、スープ全体がカレーのスープタイプやしょうゆラーメンにカレーを乗せるかけタイプ、つけ麺などバラエティに富んでいる。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "curry soup, or a soy-sauce ramen with curry poured over"
+      structure_assembly: "soup type, poured type or dipping noodles, by shop"
+  - key: f-nagaoka-ginger
+    kind: preparation
+    sequence: 13
+    dimension: regional_style
+    label: "Nagaoka ginger shoyu"
+    label_local: "長岡生姜醤油ラーメン"
+    what_changes: "A dark, rich soy soup from a dashi of genkotsu and vegetables, with plenty of ginger."
+    country: "Japan"
+    region: "Nagaoka (Niigata)"
+    source: niigata-5big
+    locator: "体を温める効能がある生姜をふんだんに使用している。ゲンコツや野菜などを使っただしと濃厚醤油のたれが相まって、味わい深い仕上がりに。一見スープが黒く塩辛そうだが、生姜醤油の香りが食欲をそそり、あっさりと食べやすい。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "dark, rich soy soup from a dashi of genkotsu and vegetables"
+  - key: f-sano
+    kind: preparation
+    sequence: 14
+    dimension: regional_style
+    label: "Sano"
+    label_local: "佐野ラーメン"
+    what_changes: "Thick flat noodles rolled out under a green bamboo pole, in a clear, light chicken-bone soup."
+    country: "Japan"
+    region: "Sano (Tochigi)"
+    source: museum-sano
+    locator: "メインは鶏ガラで、豚骨や野菜を使う店もある。海産物も使われる場合があるが、いずれにしても煮立たせずにとった、澄んだあっさりした味。 … 身の丈以上もある長くて太い青竹にまたがり、リズムに乗って前後に移動しながらのばしていく。 … 加水率の高いなめらかな麺は、太めの平打麺で、ビラビラと唇で踊る感覚が特徴。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "clear, light soup, mainly chicken bone"
+      cooking_method: "dough rolled out under a green bamboo pole"
+      structure_assembly: "thick flat-cut noodles"
+  - key: f-tokyo-shoyu
+    kind: preparation
+    sequence: 15
+    dimension: regional_style
+    label: "Tokyo shoyu"
+    label_local: "東京ラーメン"
+    what_changes: "Chicken bone and pork bone taken without boiling and blended with Japanese dashi; soy sauce is the mainstream seasoning."
+    country: "Japan"
+    region: "Asakusa (Taitō, Tokyo)"
+    source: museum-tokyo
+    locator: "鶏ガラ、豚骨を煮立たせずに取り、和風ダシをブレンド。醤油味が主流。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "chicken bone and pork bone, not boiled, blended with Japanese dashi"
+  - key: f-yokohama-sanma-men
+    kind: preparation
+    sequence: 16
+    dimension: regional_style
+    label: "Yokohama sanma-men"
+    label_local: "サンマーメン"
+    what_changes: "Stir-fried bean sprouts thickened with potato starch, laid on top of a soy-flavoured soup."
+    country: "Japan"
+    region: "Yokohama (Kanagawa)"
+    source: museum-yokohama
+    locator: "サンマーメンは、モヤシ炒めを片栗粉でとろみをつけたものを、醤油味スープの上にのせた、いわば「あんかけモヤシラーメン」である。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "soy-flavoured soup"
+      structure_assembly: "stir-fried bean sprouts thickened with potato starch, laid on top"
+  - key: f-takayama
+    kind: preparation
+    sequence: 17
+    dimension: regional_style
+    label: "Takayama"
+    label_local: "高山ラーメン"
+    what_changes: "Soy sauce and mirin go into the stockpot instead of the bowl; thin, strongly curled noodles."
+    country: "Japan"
+    region: "Takayama (Gifu)"
+    source: museum-takayama
+    locator: "一般的には丼にタレを入れてスープで割るが、飛騨高山では寸胴で取ったスープに直接醤油やみりんを入れて味をつける。これは全国的にも珍しい手法。 … 麺は平打ちで細く、縮れが強い。28～32％という低加水の細麺を、ここまで縮らせるのは珍しい。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "soup seasoned in the stockpot with soy sauce and mirin"
+      structure_assembly: "thin, flat, strongly curled noodles"
+  - key: f-kyoto
+    kind: preparation
+    sequence: 18
+    dimension: regional_style
+    label: "Kyoto"
+    label_local: "京都ラーメン"
+    what_changes: "Three strong soups: dark soy pork, thick chicken and vegetable, or chicken with pork back fat."
+    country: "Japan"
+    region: "Kyoto (Kyoto)"
+    source: museum-kyoto
+    locator: "１．豚ベーススープに濃い口醤油味。 ２．鶏をベースに野菜等を加え、ドロドロに煮込んだスープ。 ３．鶏ガラスープに大量の豚背脂を加えた物。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "three soups: dark soy pork; thick chicken and vegetable; chicken with pork back fat"
+      fat_sweetener_acid: "pork back fat in the third stream"
+  - key: f-wakayama
+    kind: preparation
+    sequence: 19
+    dimension: regional_style
+    label: "Wakayama"
+    label_local: "和歌山ラーメン"
+    what_changes: "Two soups under one name: clear soy, or hard-boiled cloudy pork-bone soy; mackerel sushi on the table."
+    country: "Japan"
+    region: "Wakayama (Wakayama)"
+    source: museum-wakayama
+    locator: "卓上にはゆで卵や早寿司(しめ鯖の押鮨）があり、幾つ食べたかを会計時に申告するという、何ともほのぼのしたシステムだ。スープは大きく分けて二系統。澄んだ醤油スープの「車庫前系」と、ぐらぐら煮出した豚骨醤油の「井出系」。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "clear soy soup, or a hard-boiled cloudy pork-bone soy soup"
+  - key: f-tottori-gyukotsu
+    kind: preparation
+    sequence: 20
+    dimension: regional_style
+    label: "Tottori gyūkotsu"
+    label_local: "鳥取牛骨ラーメン"
+    what_changes: "A clear soup taken from beef bone, with a soy tare."
+    country: "Japan"
+    region: "Tottori Prefecture (Kurayoshi)"
+    source: maff-aff-2020
+    locator: "牛骨で取った澄んだスープをベースに、醤油だれなどを合わせたラーメン。"
+    divergence_axes:
+      geographic_granularity: "prefecture"
+      base_thickener: "clear beef-bone soup with a soy tare"
+  - key: f-kasaoka
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Kasaoka"
+    label_local: "笠岡ラーメン"
+    what_changes: "A light chicken-bone soup with a soy tare, topped with kashiwa, char siu of simmered spent hens."
+    country: "Japan"
+    region: "Kasaoka (Okayama)"
+    source: maff-aff-2020
+    locator: "鶏ガラで取ったスープをベースに、醤油だれを合わせたあっさりめのラーメン。最大の特徴は、卵を産み終わった親鶏の肉を煮て作った鶏チャーシュー「かしわ」。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "light chicken-bone soup with a soy tare"
+      protein_grain_nut: "kashiwa, chicken char siu from spent laying hens"
+    canonical_key: "practice-note:ramen-japanese:p-ramen-tottori-beef-and-kasaoka-chicken"
+  - key: f-onomichi
+    kind: preparation
+    sequence: 21
+    dimension: regional_style
+    label: "Onomichi"
+    label_local: "尾道ラーメン"
+    what_changes: "A clear soy soup from chicken bone, with lumps of minced pork back fat; straight noodles."
+    country: "Japan"
+    region: "Onomichi (Hiroshima)"
+    source: museum-onomichi
+    locator: "鶏ガラで取った澄んだ醤油スープがベースだが、表面に浮く液状の脂と、背脂をミンチにした塊のせいでこってり感も結構強い。麺は中細ストレートで少加水。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "clear, dark soy soup from chicken bone"
+      fat_sweetener_acid: "lumps of minced pork back fat"
+      structure_assembly: "medium-thin straight noodles"
+  - key: f-hiroshima
+    kind: preparation
+    sequence: 22
+    dimension: regional_style
+    label: "Hiroshima"
+    label_local: "広島ラーメン"
+    what_changes: "A mild, cloudy pork-bone soup with thin, firm-boiled noodles and thin bean sprouts."
+    country: "Japan"
+    region: "Hiroshima (Hiroshima)"
+    source: museum-hiroshima
+    locator: "具 ネギ、チャーシュー、メンマ、モヤシなど。モヤシは西日本にしばしば見られる細モヤシ。 … 広島ラーメンの主流のスタイルは、白濁したトンコツ中心のマイルドなスープに細めの固ゆで麺と言う、博多ラーメンの影響が見てとれる物である。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "mild cloudy pork-bone soup with a complex seafood dashi, soy seasoned"
+      structure_assembly: "thin, firm-boiled noodles; thin bean sprouts"
+  - key: f-tokushima
+    kind: preparation
+    sequence: 23
+    dimension: regional_style
+    label: "Tokushima"
+    label_local: "徳島ラーメン"
+    what_changes: "Sweet-and-salty pork belly and a raw egg, over one of three soups called black, white and yellow."
+    country: "Japan"
+    region: "Tokushima (Tokushima)"
+    source: museum-tokushima
+    locator: "大きく分けて三系統のスープがあり、色分けで「黒白黄色」とも提唱した。 … 具で特徴的なのはチャーシューの替わりに入るバラ肉をタレで濃厚な味付けで煮込んだ物。また卵を入れる場合は生卵を落とすのも大きな特徴。 … 具 ネギ、メンマ、モヤシ、生卵、豚バラ肉甘辛煮。チャーシューの替わりに乗るバラ煮が最大の特徴。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "three soup lines, proposed as black, white and yellow"
+      protein_grain_nut: "pork belly simmered sweet-and-salty; raw egg"
+  - key: f-hakata
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Hakata"
+    label_local: "博多ラーメン"
+    what_changes: "Pork bone boiled hard to a white, cloudy soup, with very thin noodles and a kaedama refill."
+    country: "Japan"
+    region: "Fukuoka (Fukuoka)"
+    source: museum-hakata
+    locator: "豚骨を強火でたき出し、白く濁らせたスープに、加水率の少ないストレートの極細麺が泳ぐ。 … 麺は100gぐらいで、ボリュームは少なめだが、麺を先に食べてスープを残し、そこにまた麺をお代わりする「替え玉」というシステムがあるのも博多流。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "pork bone boiled hard to a white, cloudy soup"
+      structure_assembly: "very thin straight low-water noodles; kaedama refill"
+    canonical_key: "practice-note:ramen-japanese:p-ramen-hakata-cloudy-tonkotsu"
+  - key: f-kurume
+    kind: preparation
+    sequence: 24
+    dimension: regional_style
+    label: "Kurume"
+    label_local: "久留米ラーメン"
+    what_changes: "Straight, firm noodles slightly thicker than Hakata's, in a pork-bone soup simmered down harder, with nori."
+    country: "Japan"
+    region: "Kurume (Fukuoka)"
+    source: museum-kurume
+    locator: "「大龍」などの代表的なお店では、博多以上に強く煮込んだ、濃厚で匂いも強いスープを採用している。 … 麺は、ストレートの固めだが、太さでは博多よりやや太め。 … 海苔を乗せる店が比較的多いのが特徴と言えば言えるだろう。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "pork-bone soup simmered down hard, rich and strongly aromatic"
+      structure_assembly: "straight, firm noodles slightly thicker than Hakata's; nori"
+  - key: f-kumamoto
+    kind: preparation
+    sequence: 25
+    dimension: regional_style
+    label: "Kumamoto"
+    label_local: "熊本ラーメン"
+    what_changes: "Chicken bone added to the pork bone, flavoured with cooked garlic as chips or black garlic oil."
+    country: "Japan"
+    region: "Kumamoto (Kumamoto)"
+    source: museum-kumamoto
+    locator: "博多は豚骨100％が主流なのに対し、熊本は豚骨に鶏ガラを加える店が多い。マー油やニンニクチップなど、ニンニクを加工した物で風味付けをするのが特徴。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "pork bone with chicken bone added"
+      fat_sweetener_acid: "mayu black garlic oil"
+  - key: f-kagoshima
+    kind: preparation
+    sequence: 26
+    dimension: regional_style
+    label: "Kagoshima"
+    label_local: "鹿児島ラーメン"
+    what_changes: "A half-cloudy pork and chicken soup with vegetables; pale noodles made without kansui; pickled daikon."
+    country: "Japan"
+    region: "Kagoshima (Kagoshima)"
+    source: museum-kagoshima
+    locator: "トンコツが主だが、鶏ガラや野菜も 使い、炊き出しての白濁具合も他の県より薄め。 … ほとんどの店で大根の漬け物が自由に食べられ、また小さな急須に入ったお茶が供される。 … 麺は鹹水を使わない白っぽい麺。"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "half-cloudy pork-bone and chicken-bone soup with vegetables"
+      structure_assembly: "pale noodles made without kansui"
+
+journey_beats:
+  - key: b-1884-hakodate
+    place_name: "Hakodate"
+    lat: 41.7758
+    lng: 140.7367
+    year_approx: 1884
+    date_label: "1884"
+    date_precision: exact
+    label: "A notice in the Hakodate Shinbun said the Chinese cook 陳南養 had added Chinese dishes at the Western-food restaurant 養和軒, and offered Nankin soba at 15 sen."
+    scope_note: "Whether this was a noodle soup is unknown, and the notice is known here only through the museum."
+    confidence: likely
+    evidence_kind: reported_account
+    place_role: attestation
+    source: museum-hakodate
+    locator: "ところが明治１７年の函館新聞に「南京そば１５銭」という広告を発見。陳南養という中国人のコックが洋食店の「養和軒」の中で、中華料理もメニューに加えたという内容であった。現在の所これが、スープ麺なのか焼きそばのようなものなのかは定かではない。"
+  - key: b-1910-rairaiken
+    place_name: "Asakusa, Tokyo"
+    lat: 35.7169
+    lng: 139.7958
+    year_approx: 1910
+    date_label: "1910"
+    date_precision: exact
+    label: "In 1910 a Yokohama customs agent named Ozaki left government service to open Rairaiken in Tokyo's Shitamachi district, and brought Chinese cooks from Nankinmachi into its kitchen."
+    scope_note: "Solt spells the founder's given name Kenichi; the museum writes 尾崎貫一, so the label leaves the given name out."
+    confidence: documented
+    evidence_kind: scholarly_interpretation
+    place_role: circulation
+    source: solt-2009
+    locator: "beginning with the story of Rai-rai ken’s founding in 1910. Ozaki Kenichi was a customs agent working in Yokohama who resigned from his relatively prestigious work in government to open the first Japanese-run Shina soba shop of record. The fact that a customs agent would leave an official occupation of repute (underscored by the saber that accompanied the uniform) to work as a restaurateur in the Shitamachi district of Tokyo was indeed rare, but also pioneered a path that many other white collar workers would follow in the postwar period, a phenomenon known as datsu-sara, or salary-man escapee. In his days as a customs official, Ozaki frequented the Chinese restaurants of Nankinmachi, which were only a stone’s throw from his workplace. In launching Rai-rai ken, Ozaki hired Chinese chefs from Nankinmachi who hailed from the Guangdong region"
+  - key: b-1922-sapporo
+    place_name: "Sapporo"
+    lat: 43.0667
+    lng: 141.35
+    year_approx: 1922
+    date_label: "1922"
+    date_precision: exact
+    label: "In 1922 Ōhisa and his wife turned their bento shop into the Chinese restaurant Takeya; the cook they took on, Wang Wen Zai, came from Shandong and had been working in Sakhalin."
+    scope_note: "Ōhisa Tatsu later said she put the word ramen on the menu; Solt doubts parts of her account."
+    confidence: likely
+    evidence_kind: scholarly_interpretation
+    place_role: adaptation
+    source: solt-2009
+    locator: "In 1922, after meeting Wang Wen Zai, a native of Shandong Province who had been working as a cook in Sakhalin (Karafut ō), Ōhisa and his wife decided to convert their small bento shop into Shina Ry ōri Takeya, catering mainly to local students and railroad workers."
+  - key: b-1923-earthquake
+    place_name: "Tokyo and Yokohama"
+    lat: 35.6895
+    lng: 139.6917
+    year_approx: 1923
+    date_label: "1923"
+    date_precision: exact
+    label: "The Great Kantō Earthquake scattered ramen shops from Tokyo and Yokohama across the country; the disaster increased the number of stalls, and specialist ramen shops grew."
+    scope_note: "How many left, and where they went, is not given; the movement rests on the museum alone."
+    confidence: likely
+    evidence_kind: reference_work
+    place_role: circulation
+    source: museum-history
+    locator: "1923年 関東大震災により、東京･横浜を中心としたラーメン店が全国へ散らばる。被災したことにより屋台が増加し、ラーメン専門店が増える。"
+  - key: b-1947-stalls
+    place_name: "Tokyo"
+    lat: 35.6895
+    lng: 139.6917
+    year_approx: 1947
+    date_label: "1947–1950"
+    date_precision: range
+    label: "Noodle stalls multiplied although open-air food selling was banned from July 1947 to February 1950; the noodles were wheat-flour, and most of the people serving them were Korean and Chinese labourers, returnees from the colonies or decommissioned soldiers."
+    scope_note: "The 1948 arrest report is cited by Solt, not read directly; other histories stress the returnees alone."
+    confidence: documented
+    evidence_kind: scholarly_interpretation
+    place_role: circulation
+    source: solt-2009
+    locator: "Chinese noodle-soup played a key role as an emergency food in this period, as noodles made of wheat-flour developed into one of the primary substitute staples for rice, and one of the foods most commonly served at black market pushcart stall operations. In addition, the majority of people serving Ch ūka soba at the yatai were Korean and Chinese laborers out of industrial work, returnees from the colonies, or decommissioned soldiers, illustrating the ways in which the noodles reflected the population movements and geopolitical changes of the early postwar period. … A notable increase in Ch ūka soba vending at small yatai carts occurred as a result of a swell in open-air food vending, despite a prohibition against all such activity between July 1, 1947 and February 15, 1950 stipulated by the Emergency Measures Ordinance for Eating and Drinking Establishments."
+  - key: b-1958-chikin-ramen
+    place_name: "Osaka"
+    lat: 34.6937
+    lng: 135.5023
+    year_approx: 1958
+    date_label: "25 August 1958"
+    date_precision: exact
+    label: "Andō Momofuku of Nissin began pitching boxes of Chikin Ramen, an instant noodle, to distributors at Osaka's wholesale market."
+    scope_note: "It was not alone: Matsuda Sangyō sold a similar noodle in 1955."
+    confidence: documented
+    evidence_kind: scholarly_interpretation
+    place_role: circulation
+    source: solt-2009
+    locator: "And ō Momofuku, the founder of Nissin Foods Corporation and the celebrated inventor of the first instant ramen and cupped ramen, released in 1958 and 1970, respectively … On August 25, 1958, And ō personally began pitching boxes of Chikin Ramen to distributors at the Osaka wholesale market."
+  - key: b-1982-kitakata
+    place_name: "Kitakata"
+    lat: 37.65
+    lng: 139.8667
+    year_approx: 1982
+    date_label: "1982–1985"
+    date_precision: range
+    label: "An NHK special on Kitakata's noodles aired in November 1982, and a 1985 NHK programme followed the ramen-eating tours there; Kitakata, Sano and Asahikawa became the cities known for their own ramen."
+    scope_note: "The noodles are older than the fame: a town's reputation is not evidence of when its bowl began."
+    confidence: documented
+    evidence_kind: scholarly_interpretation
+    place_role: regional_identity
+    source: solt-2009
+    locator: "The cities that became known for traditional, regionally distinct ramen around this period such as Kitakata, Sano, and Asahikawa … After an NHK special focusing solely on the distinctiveness of the locale’s ramen aired in November 1982, entitled “Kitakata no Men,” the Kitakata ramen boom began in earnest. In 1985, a television program again on NHK, “Pursuing the [Old Castle] Warehouse Town with the Drifting Ramen Scent” (Tsuiseki: Ramen no Kaori Tadayou Kura no Machi), highlighted the fact that tour companies had begun forming large bus tours from Tokyo to Kitakata based primarily on the activity of sampling the vicinity’s ramen (known as The Kitakata Ramen-Eating Tour.)"
+
+culture_items:
+  - key: c-kitakata-morning
+    kind: occasion
+    place_label: "Kitakata, Fukushima"
+    label: "In Kitakata many ramen shops open in the morning. Three explanations are told: night-shift workers, farm workers, and passengers arriving on overnight trains."
+    scope_note: "The article gives all three without choosing one, and none is dated."
+    evidence_kind: reference_work
+    confidence: likely
+    source: gov-japan-kitakata-2023
+    locator: "日本でラーメン店などの飲食店は通常、昼直前に開くが、喜多方ラーメン店の多くが朝から店を開ける。その理由は諸説あり、「喜多方市内にあった工場で夜勤を終えた人が、朝ごはんとしてラーメンを食べたから」「早朝の農作業を終えた人に、気軽に食べられる朝ごはんとして好まれたから」「昔、夜行列車で喜多方に早朝着いた多くの人がラーメンで暖をとったから」などなど。"
+    source_language: ja
+  - key: c-wakayama-sushi
+    kind: serving
+    place_label: "Wakayama"
+    label: "In Wakayama's ramen shops, early sushi and boiled eggs stand on the table; diners report how many they ate when they pay."
+    evidence_kind: reference_work
+    confidence: likely
+    source: museum-wakayama
+    locator: "卓上にはゆで卵や早寿司(しめ鯖の押鮨）があり、幾つ食べたかを会計時に申告するという、何ともほのぼのしたシステムだ。 … どの店にも、テーブルに早ずしとゆで卵がおかれている。早ずしとはサバの押鮨の事。"
+    source_language: ja
+  - key: c-shin-yokohama-museum
+    kind: meaning
+    place_label: "Shin-Yokohama"
+    label: "The Raumen Museum of Shin-Yokohama opened in 1994, assembling famous regional ramen stores under one roof, in a small Tokyo town reproduced as it looked in 1958."
+    scope_note: "It is also a source for this page, so it is not a neutral witness."
+    evidence_kind: scholarly_interpretation
+    confidence: documented
+    source: solt-2009
+    locator: "The Raumen Museum of Shin-Yokohama, which opened in 1994, may be the best evidence of the dish’s canonization as a national food in Japan. Part theme park, part restaurant mall, and part museum, the 3.4 billion yen (or $38 million) enterprise has become a popular attraction particularly for young Japanese (as well as Chinese) tourists. Following the Museum’s success, a boom in “ramen theme parks” occurred in various cities throughout Japan. The Ramen Stadium in Fukuoka, Ramen Yokocho Shichifukujin in Hiroshima, and Ramen Ky ōwakoku (Republic of Ramen) in Sapporo are but a few of the ramen-based theme parks that sprouted up, and each of them followed the basic formula established by the Raumen Museum of assembling famous regional ramen stores under one roof in a nostalgic atmosphere. … The book states that the creators’ goal was to reproduce a small Tokyo town as it looked in 1958, and the assemblage of vintage movie posters, telephone booths, train stalls, and store signs all reflect this effort."
+    source_language: en
+  - key: c-origin-yokohama
+    kind: meaning
+    place_label: "Yokohama"
+    label: "The museum's Yokohama page calls the city the birthplace of ramen."
+    scope_note: "It is the museum's own claim, and the museum is one source for this page."
+    evidence_kind: reference_work
+    confidence: disputed
+    source: museum-yokohama
+    locator: "ラーメン発祥の地、横浜の源流の味である。"
+    source_language: ja
+  - key: c-origin-tokyo
+    kind: meaning
+    place_label: "Tokyo"
+    label: "遠山佳治 writes that ramen was born in 1910 at Rairaiken in Asakusa, Tokyo, as Shina soba."
+    scope_note: "A departmental bulletin, not a peer-reviewed journal; the sentence carries no inline citation."
+    evidence_kind: scholarly_interpretation
+    confidence: disputed
+    source: toyama-2025
+    locator: "ラーメンは、明治43年（1910）に、東京の浅草「来々軒」で、支那ソバとして誕生し、"
+    source_language: ja
+  - key: c-origin-unfixed
+    kind: meaning
+    place_label: "Japan"
+    label: "Solt holds that it is futile to look for one definitive origin: most accounts trace ramen's beginnings to Yokohama."
+    scope_note: "He says most accounts, not all, and does not settle the question."
+    evidence_kind: scholarly_interpretation
+    confidence: documented
+    source: solt-2009
+    locator: "While it is futile to attempt to locate a definitive origin of ramen in Japan, most historical accounts of the dish suggest that its beginnings can be traced to Yokohama with the remaking of the city into a center of international trade and foreign residence in 1858."
+    source_language: en

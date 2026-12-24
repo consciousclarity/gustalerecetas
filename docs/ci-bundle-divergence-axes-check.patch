@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hermes Agent <hermes-agent@users.noreply.github.com>
+Date: Thu 24 Dec 2026 13:20:00 +0800
+Subject: [PATCH] ci: run the depth bundle's regional-form and canonical-key suite
+
+The CI step that runs `scripts/test-bundle-divergence-axes.py`.
+
+THIS COMMIT NEEDS A HUMAN. The GitHub App has no 'workflows' scope and
+cannot push it. Apply it with:
+
+    git apply docs/ci-bundle-divergence-axes-check.patch
+
+The suite covers the two things this branch added to the bundle format:
+
+  * `divergence_axes`, `geo_entity_id` and `target_dish_id`, which let a
+    bundle write a regional form -- and refuse a shape the reader would
+    never render rather than writing an unusable row;
+  * `canonical_key`, which lets a practice note name the key its live row
+    was created under. The importer refuses deletes, so without it a
+    bundle for a dish whose slug changed plans deletes and cannot be
+    applied at all.
+
+It also proves the id derivation: `practice-note:ramen-japanese:
+p-ramen-sapporo-miso-and-tonkotsu` derives `5ce4e5af-...`, the id the
+live row already carries.
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -990,6 +990,20 @@
+           python3 scripts/test-live-declared-changes.py
+           python3 scripts/test-bundle-declarations.py
+ 
++      # A depth bundle's regional-form fields, and the practice note's
++      # canonical key.
++      #
++      # `divergence_axes`, `geo_entity_id` and `target_dish_id` let a
++      # bundle write a regional form; `canonical_key` lets a note name
++      # the key its live row was created under, so a bundle for a dish
++      # whose slug changed plans inserts and updates instead of deletes.
++      # The importer refuses deletes, so without the second field the
++      # corrected bundle could not be applied at all. A field the reader
++      # would never render is refused rather than written.
++      - name: The depth bundle's regional-form fields and canonical key
++        run: |
++          python3 scripts/test-bundle-divergence-axes.py
++
+       # Every SQL declaration must bind to a MIGRATION FILE THAT EXISTS.
+       #
+       # Nothing checked this, and a stale binding sat on `main` for
