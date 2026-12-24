@@ -3,7 +3,7 @@
 **Date:** 2026-11-08 (sandbox proof) · **2026-11-09 (applied to live)**
 **Status:** **APPLIED TO LIVE** — 2026-11-09
 **Migration:** `db/migrations/0052_recipes_schema.sql`
-**Item:** item 2 of the recipes task (`docs/RECIPES-TASK-RESUME.md`)
+**Item:** item 2 of the recipes task (`gustale-state: .hermes/REPORTS/moved-from-public-2026-12-24/RECIPES-TASK-RESUME.md`)
 **ADRs:** ADR-007 (`docs/ADR-007-recipe-schema.md`) and ADR-007-A1
 (`docs/ADR-007-A1-recipes-confidence-autopublish-contributors-language-urls.md`)
 §8
