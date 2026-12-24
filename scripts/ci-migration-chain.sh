@@ -637,6 +637,7 @@ MIGRATION_0077=db/migrations/0077_dish_divergence_taxonomy.sql
 MIGRATION_0078=db/migrations/0078_dish_divergence_vanguard_rollout.sql
 MIGRATION_0079=db/migrations/0079_vanguard_spectrum_backfill.sql
 MIGRATION_GUS260=db/migrations/gus-260-falafel-shakshuka-places.sql
+MIGRATION_0080=db/migrations/0080_editorial_scope_and_locale.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -1945,6 +1946,16 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS260" >/tmp/mgus260.log 2>&1 \
   || { echo "FAILED: gus-260"; grep -E 'ERROR|NOTICE' /tmp/mgus260.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS260_FALAFEL_SHAKSHUKA_PLACES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus260.log \
   || { echo "FAILED: gus-260 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# 0080 -- editorial scope and locale: translated places and dates, a source
+# scoped to its form, parts not named after their dish, soups not braised.
+echo "--- 0080 editorial scope and locale"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0080" >/tmp/m0080.log 2>&1 \
+  || { echo "FAILED: 0080_editorial_scope_and_locale"; grep -E 'ERROR|NOTICE' /tmp/m0080.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the editorial scope and locale fixes" "EDITORIAL_SCOPE_0080_PROOFS" /tmp/m0080.log \
+  || { echo "FAILED: the 0080 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # The constraint tests a THIRD time — against the FINAL schema.

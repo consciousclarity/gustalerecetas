@@ -25,7 +25,14 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { db, dishes, dishPracticeNotes, sources } from "@gustale/db";
+import {
+  db,
+  dishCultureItems,
+  dishCultureItemTranslations,
+  dishes,
+  dishPracticeNotes,
+  sources,
+} from "@gustale/db";
 import { inArray } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -67,6 +74,12 @@ interface PracticeNoteBody {
 interface DepthBody {
   dish: { id: string; slug: string };
   practice: { notes: PracticeNoteBody[] };
+  culture: Array<{
+    label: string;
+    placeLabel: string | null;
+    periodLabel: string | null;
+    original: { text: string } | null;
+  }>;
 }
 
 beforeAll(async () => {
@@ -425,5 +438,40 @@ describe("the depth route's practice notes", () => {
     // A note with no source keeps its own silence. It does not borrow one.
     expect(practice.notes[1]?.citation).toBeNull();
     expect(practice.notes[1]?.evidence).toBe("unverified");
+  });
+});
+
+describe("the depth route's translations", () => {
+  it("serves the place and the period in English, with the original beside them", async () => {
+    const dish = await makeDish();
+    const sourceId = await makeSource();
+    const [item] = await db
+      .insert(dishCultureItems)
+      .values({
+        dishId: dish.id,
+        kind: "serving",
+        label: "ต้มยำกุ้ง",
+        placeLabel: "ประเทศไทย",
+        periodLabel: "ปัจจุบัน",
+        sourceId,
+        sourceLocator: "p. 1",
+      } as typeof dishCultureItems.$inferInsert)
+      .returning({ id: dishCultureItems.id });
+    if (!item) throw new Error("could not create the culture item");
+    await db.insert(dishCultureItemTranslations).values({
+      cultureItemId: item.id,
+      locale: "en",
+      label: "Prawn soup",
+      placeLabel: "Thailand",
+      periodLabel: "Today",
+    });
+
+    const { culture } = await readDepth(dish.slug);
+    expect(culture[0]).toMatchObject({
+      label: "Prawn soup",
+      placeLabel: "Thailand",
+      periodLabel: "Today",
+      original: { text: "ต้มยำกุ้ง" },
+    });
   });
 });
