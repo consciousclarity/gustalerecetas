@@ -126,6 +126,43 @@ const locatorSchema = z
   });
 
 /**
+ * THE DIVERGENCE AXES (migration 0077) -- what a regional form changes,
+ * in the structured vocabulary the page's forms table reads.
+ *
+ * The database column is `dish_practice_notes.divergence_axes` (jsonb,
+ * NOT NULL, default `{}`), and the reader selects a form ONLY when the
+ * axes are not empty:
+ *
+ *   WHERE n.kind = 'preparation'
+ *     AND n.dimension = 'regional_style'
+ *     AND n.divergence_axes <> '{}'::jsonb
+ *
+ * So an axis key that is not one of these seven would be written and
+ * never read. The object is `.strict()` for that reason: an unknown
+ * key is a refusal, not a silent no-op.
+ *
+ * The keys mirror `DishDivergenceAxes` in apps/web/src/types/dish.ts.
+ */
+const axisText = z
+  .string()
+  .min(1, "an axis value may not be empty")
+  .refine((s) => s.trim().length > 0, {
+    message: "an axis value may not be blank",
+  });
+
+const divergenceAxesSchema = z
+  .object({
+    geographic_granularity: axisText.optional(),
+    cooking_method: axisText.optional(),
+    structure_assembly: axisText.optional(),
+    base_thickener: axisText.optional(),
+    fat_sweetener_acid: axisText.optional(),
+    protein_grain_nut: axisText.optional(),
+    orthographic_variants: z.array(axisText).optional(),
+  })
+  .strict();
+
+/**
  * The source tiers a bundle may set.
  *
  * A bundle may set a tier it KNOWS. It may not set S6 or S7 on a
@@ -953,9 +990,44 @@ export const bundlePracticeNoteSchema = z
      * What the source does NOT establish.
      */
     scope_note: z.string().min(1).optional(),
+    /**
+     * THE DIVERGENCE AXES (migration 0077) -- what this form changes.
+     *
+     * Only a `preparation` note on the `regional_style` dimension is
+     * read as a form by the page (see `readDishDivergence`), so the
+     * axes are refused anywhere else: a note that carries axes the
+     * reader never selects would look written and never appear.
+     */
+    divergence_axes: divergenceAxesSchema.optional(),
+    /**
+     * THE PLACE THIS FORM BELONGS TO, as a `geo_entities.id`.
+     *
+     * Optional, and independent of the free-text `country` / `region`:
+     * the reader shows the text, and the id is what a map can resolve.
+     */
+    geo_entity_id: z.string().uuid().optional(),
+    /**
+     * THE DISH THIS FORM IS ALSO, as a `dishes.id`.
+     *
+     * Optional. It is the link the forms table uses to send a reader to
+     * a form that has its own page; a form without one stays a row.
+     */
+    target_dish_id: z.string().uuid().optional(),
   })
   .strict()
   .superRefine((n, ctx) => {
+    // AXES ONLY WHERE THE READER READS THEM.
+    if (
+      n.divergence_axes &&
+      !(n.kind === "preparation" && n.dimension === "regional_style")
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["divergence_axes"],
+        message:
+          "divergence_axes belongs to a preparation note on the regional_style dimension -- that is the only shape the page's forms table reads, so axes anywhere else would be written and never shown",
+      });
+    }
     // A COMPARISON HAS A DIMENSION. Without one it cannot be compared.
     if (n.kind === "preparation" && !n.dimension) {
       ctx.addIssue({

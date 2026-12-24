@@ -67,6 +67,7 @@ import bundle_duplication  # noqa: E402
 
 from bundle import BundleError, DepthBundle, load_bundle, uuid5, SOURCE_UUID_NAMESPACE  # noqa: E402
 from bundle_plan import PlanError, diff_table, summarise  # noqa: E402
+from bundle_rows import practice_note_row  # noqa: E402
 from bundle_diff import (  # noqa: E402
     CULTURE_ITEM_TRANSLATIONS,
     CULTURE_ITEMS,
@@ -1168,35 +1169,10 @@ def _diff_depth_blocks(
         rows = []
         keys = {}
         for note in bundle.practice_notes:
-            src = bundle.source_by_key(note.source) if note.source else None
-            row = {
-                "id": note.derived_id(bundle.dish_slug),
-                "dish_id": dish_id,
-                "kind": note.kind,
-                "sequence": note.sequence,
-                "dimension": note.dimension,
-                "label": note.label,
-                "label_local": note.label_local,
-                "what_changes": note.what_changes,
-                "how_achieved": note.how_achieved,
-                "what_is_perceived": note.what_is_perceived,
-                "sensory_text": note.sensory_text,
-                "instruction_text": note.instruction_text,
-                "question_text": note.question_text,
-                "answer_text": note.answer_text,
-                "country": note.country,
-                "region": note.region,
-                "context_kind": note.context_kind,
-                "difference": note.difference,
-                "study_kind": note.study_kind,
-                "study_payload": json.dumps(note.study_payload or {}),
-                "media_id": None,
-                "scope_caption": note.scope_caption,
-                "alt_text": note.alt_text,
-                "source_id": src.id if src else note.source,
-                "locator": note.locator,
-                "scope_note": note.scope_note,
-            }
+            # The row is built in ONE place -- `bundle_rows.practice_note_row`
+            # -- so the plan and the writer cannot disagree about what a
+            # note writes.
+            row = practice_note_row(bundle, note, dish_id)
             rows.append(row)
             keys[_nat_key(PRACTICE_NOTES, row)] = note.key
         for change in diff_table(
