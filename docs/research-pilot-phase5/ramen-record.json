@@ -6,6 +6,16 @@
   "content_type": "dish",
   "sources": [
     {
+      "id": "jra-2025",
+      "title": "今年は185種類を掲載！『日本ご当地ラーメン一覧2025』を（一社）日本ラーメン協会が公開！",
+      "publisher": "一般社団法人 日本ラーメン協会 (PR TIMES)",
+      "tier": "S3",
+      "source_type": "web",
+      "accessed": "2026-12-24",
+      "independent": true,
+      "url": "https://prtimes.com/main/html/rd/p/000000006.000068259.html"
+    },
+    {
       "id": "higashiyotsuyanagi-2015",
       "title": "東四柳祥子「明治期における中国料理の受容」梅花女子大学食文化学部紀要 3",
       "publisher": "梅花女子大学",
@@ -393,7 +403,7 @@
       "key": "a3",
       "paragraph": 3,
       "text": "This page shows 26 local forms; the Japan Ramen Association's 2025 list names 185.",
-      "source_ids": ["museum-kitakata"]
+      "source_ids": ["jra-2025"]
     }
   ],
   "names": [
@@ -559,7 +569,7 @@
         "evidence_kind": "scholarly_interpretation",
         "confidence": "documented",
         "source": "solt-2009",
-        "locator": "On August 25, 1958, And ō personally began pitching boxes of Chikin Ramen to distributors at the Osaka wholesale market."
+        "locator": "And ō Momofuku, the founder of Nissin Foods Corporation and the celebrated inventor of the first instant ramen and cupped ramen, released in 1958 and 1970, respectively … On August 25, 1958, And ō personally began pitching boxes of Chikin Ramen to distributors at the Osaka wholesale market."
       },
       {
         "key": "b-1982-kitakata",

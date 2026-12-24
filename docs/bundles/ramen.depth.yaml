@@ -270,14 +270,14 @@ practice_notes:
     label: "Alkaline kansui in the noodle dough"
     what_changes: "Adding kansui, an alkaline solution, to the wheat dough gives ramen noodles their characteristic bouncy texture and sets them apart from soba and udon."
     source: "jnto-ramen-guide"
-    locator: "Kansui, an alkaline solution, gives ramen noodles their characteristic bouncy texture."
+    locator: "Soba and udon had already cemented their position within Japanese cuisine, so while slurping up a big bowl of noodle soup was nothing new, the addition of kansui, an essential ingredient in ramen, was an innovation. … Kansui, an alkaline solution, gives ramen noodles their characteristic bouncy texture."
     canonical_key: "practice-note:ramen-japanese:p-ramen-kansui-alkaline-noodles"
   - key: p-ramen-aodake-uchi-bamboo-beating
     kind: "preparation"
     sequence: 2
     dimension: "cooking_technique"
     label: "Green bamboo beating (aodake-uchi)"
-    what_changes: "Traditional noodle making uses the Chinese-derived green bamboo beating method (aodake-uchi) to work and transform wheat flour into springy ramen dough."
+    what_changes: "Traditional noodle making uses the Chinese-derived green bamboo beating method (aodake-uchi) to work and transform wheat flour into ramen dough."
     source: "raumen-museum"
     locator: "In the \"Ramen Making Experience class\" visitors can make noodles using the traditional Chinese method of \"green bamboo beating,\" and enjoy learning how flour is transformed into ramen."
     canonical_key: "practice-note:ramen-japanese:p-ramen-aodake-uchi-bamboo-beating"
@@ -387,15 +387,15 @@ practice_notes:
     country: "Japan"
     region: "Tokyo"
     context_kind: "adoption"
-    difference: "Whereas aficionados once had to travel to each prefecture for local styles, Tokyo now hosts dedicated branches of authentic regional shops from Hokkaido and Tohoku to Kyushu."
+    difference: "Whereas aficionados once had to travel to each region for local styles, Tokyo now hosts authentic regional shops from Hokkaidō and Tōhoku to Kyūshū."
     source: "nippon-regional-ramen"
-    locator: "Until recently, aficionados had to travel to each region to get a taste of their local ramen, but now it’s as simple as making your way around Tokyo. In 2025, Japan’s capital has a wide selection of authentic regional shops."
+    locator: "Until recently, aficionados had to travel to each region to get a taste of their local ramen, but now it’s as simple as making your way around Tokyo. In 2025, Japan’s capital has a wide selection of authentic regional shops. … Ramen from Hokkaidō/Tōhoku … Ramen from Shikoku/Kyūshū/Okinawa"
     canonical_key: "practice-note:ramen-japanese:p-ramen-regional-shops-in-tokyo"
   - key: p-ramen-how-to-order-at-a-counter
     kind: "study"
     sequence: 1
     label: "Navigate a ramen shop counter"
-    sensory_text: "A Japanese ramen shop is built for speed and focus: a short menu, ticket-machine ordering, hot broth, and quick turnover at a small counter."
+    sensory_text: "A Japanese ramen shop is built for speed and focus: a short menu, ticket-machine ordering, and quick turnover in a small shop."
     study_kind: "ordering_guide"
     study_payload:
       steps:
@@ -408,7 +408,7 @@ practice_notes:
         - label: "Clear your seat promptly"
           text: "Finish without lingering so waiting diners outside can take the seat."
     source: "jnto-ramen-guide"
-    locator: "Simply insert money, select your ramen, toppings, sides and drinks to dispense tickets. Pass the tickets to the chef and wait a few minutes as your order is prepared."
+    locator: "It is casual, quick food, but some of the most popular shops can have lines out the door. … Most ramen shops will feature short menus with only a few variations on their specialty bowls and some toppings priced separately. … Simply insert money, select your ramen, toppings, sides and drinks to dispense tickets. Pass the tickets to the chef and wait a few minutes as your order is prepared."
     canonical_key: "practice-note:ramen-japanese:p-ramen-how-to-order-at-a-counter"
   - key: f-asahikawa
     kind: preparation
@@ -420,7 +420,7 @@ practice_notes:
     country: "Japan"
     region: "Asahikawa (Hokkaido)"
     source: museum-asahikawa
-    locator: "その基本は、加水率の低い縮れ麺に、トンコツと海産物(鯵の煮干し等）で取るスープ、醤油ダレ。"
+    locator: "その基本は、加水率の低い縮れ麺に、トンコツと海産物(鯵の煮干し等）で取るスープ、醤油ダレ。 … 麺の加水が少ない縮れ麺の為、スープの絡み、吸い込みがよく、麺とスープの一体感が味わえる。スープの表面の脂が膜を作り熱を逃がさないのは、寒冷地の知恵か。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "pork bone and seafood soup with a soy tare"
@@ -435,7 +435,7 @@ practice_notes:
     country: "Japan"
     region: "Sapporo (Hokkaido)"
     source: museum-sapporo
-    locator: "中華鍋でスープと共に炒めた野菜を、麺を入れた丼にかけて仕上げるのが札幌流。"
+    locator: "中華鍋でスープと共に炒めた野菜を、麺を入れた丼にかけて仕上げるのが札幌流。 … スープは表面をラードで覆い、冷めにくくしている。味は、ニンニクや野菜のエキスが利いた濃厚な物。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "miso soup flavoured with garlic and vegetable extracts"
@@ -452,7 +452,7 @@ practice_notes:
     country: "Japan"
     region: "Hakodate (Hokkaido)"
     source: museum-hakodate
-    locator: "しかし、同じ豚骨を使っても弱火で沸騰させないようにすればスープは濁らない。かえって鶏よりも臭みは少なく、あっさりとしたスープが取れる。"
+    locator: "函館でラーメンと言えば塩ラーメンの事を指す。透明で澄んだスープと縮れの少ない麺は、中国から伝わった原型から大きな変化をしていないようだ。 … しかし、同じ豚骨を使っても弱火で沸騰させないようにすればスープは濁らない。かえって鶏よりも臭みは少なく、あっさりとしたスープが取れる。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "clear salt-seasoned pork-bone soup"
@@ -467,7 +467,7 @@ practice_notes:
     country: "Japan"
     region: "Yonezawa (Yamagata)"
     source: museum-yonezawa
-    locator: "一番の特徴は麺で、加水の多い細麺を2～3日寝かせて更に手でもむため、更にチリチリ感が増す。"
+    locator: "一番の特徴は麺で、加水の多い細麺を2～3日寝かせて更に手でもむため、更にチリチリ感が増す。 … スープはトリガラ、豚骨、煮干し等を使ったあっさり醤油味がメイン。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "light soy soup of chicken bone, pork bone and dried sardine"
@@ -482,7 +482,7 @@ practice_notes:
     country: "Japan"
     region: "Kitakata (Fukushima)"
     source: museum-kitakata
-    locator: "平打ちで太め、縮れ麺は、すすりこむ時のピロピロ感と噛んだ時のモチモチ感が楽しめる。"
+    locator: "平打ちで太め、縮れ麺は、すすりこむ時のピロピロ感と噛んだ時のモチモチ感が楽しめる。 … スープは豚骨、鶏ガラ、煮干し等を使ったあっさり澄んだ醤油味が主流。 … もともと喜多方の麺は「熟成多加水麺」と呼ばれる水分の多いもの。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "clear soy soup of pork bone, chicken bone and dried sardine"
@@ -497,7 +497,7 @@ practice_notes:
     country: "Japan"
     region: "Shirakawa (Fukushima)"
     source: museum-shirakawa
-    locator: "伝統的には、木の棒で麺を打ち、包丁で切り出し、手で揉んで縮れをつける。"
+    locator: "多加水の幅広縮れ麺が最大の特徴で、手打ちの割合は近年減っては来ているが、喜多方以上にピロピロ感のある麺はとてもよくスープを絡める。 … 伝統的には、木の棒で麺を打ち、包丁で切り出し、手で揉んで縮れをつける。 … チャーシユーは縁を食紅で塗り、炭火で焼いてから醤油で煮るスモーキーなもの。"
     divergence_axes:
       geographic_granularity: "city"
       cooking_method: "noodles beaten with a wooden stick; char siu grilled over charcoal, then simmered in soy sauce"
@@ -542,7 +542,7 @@ practice_notes:
     country: "Japan"
     region: "Tsubame (Niigata)"
     source: niigata-5big
-    locator: "工場への出前注文も多かったことから、伸びにくい極太麺を使い、スープを冷めにくくするため背脂を入れるようになった。"
+    locator: "工場への出前注文も多かったことから、伸びにくい極太麺を使い、スープを冷めにくくするため背脂を入れるようになった。 … 大粒の背脂が浮かんでいるので脂っこいイメージだが、煮干しが利いたスープは見た目よりもマイルド。また、トッピングの生タマネギが口の中をさわやかにしてくれる。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "dried-sardine soy soup"
@@ -573,7 +573,7 @@ practice_notes:
     country: "Japan"
     region: "Nagaoka (Niigata)"
     source: niigata-5big
-    locator: "体を温める効能がある生姜をふんだんに使用している。ゲンコツや野菜などを使っただしと濃厚醤油のたれが相まって、味わい深い仕上がりに。"
+    locator: "体を温める効能がある生姜をふんだんに使用している。ゲンコツや野菜などを使っただしと濃厚醤油のたれが相まって、味わい深い仕上がりに。一見スープが黒く塩辛そうだが、生姜醤油の香りが食欲をそそり、あっさりと食べやすい。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "dark, rich soy soup from a dashi of genkotsu and vegetables"
@@ -587,7 +587,7 @@ practice_notes:
     country: "Japan"
     region: "Sano (Tochigi)"
     source: museum-sano
-    locator: "身の丈以上もある長くて太い青竹にまたがり、リズムに乗って前後に移動しながらのばしていく。"
+    locator: "メインは鶏ガラで、豚骨や野菜を使う店もある。海産物も使われる場合があるが、いずれにしても煮立たせずにとった、澄んだあっさりした味。 … 身の丈以上もある長くて太い青竹にまたがり、リズムに乗って前後に移動しながらのばしていく。 … 加水率の高いなめらかな麺は、太めの平打麺で、ビラビラと唇で踊る感覚が特徴。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "clear, light soup, mainly chicken bone"
@@ -632,7 +632,7 @@ practice_notes:
     country: "Japan"
     region: "Takayama (Gifu)"
     source: museum-takayama
-    locator: "一般的には丼にタレを入れてスープで割るが、飛騨高山では寸胴で取ったスープに直接醤油やみりんを入れて味をつける。これは全国的にも珍しい手法。"
+    locator: "一般的には丼にタレを入れてスープで割るが、飛騨高山では寸胴で取ったスープに直接醤油やみりんを入れて味をつける。これは全国的にも珍しい手法。 … 麺は平打ちで細く、縮れが強い。28～32％という低加水の細麺を、ここまで縮らせるのは珍しい。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "soup seasoned in the stockpot with soy sauce and mirin"
@@ -702,7 +702,7 @@ practice_notes:
     dimension: regional_style
     label: "Onomichi"
     label_local: "尾道ラーメン"
-    what_changes: "A clear, dark soy soup from chicken bone, with lumps of minced pork back fat; straight noodles."
+    what_changes: "A clear soy soup from chicken bone, with lumps of minced pork back fat; straight noodles."
     country: "Japan"
     region: "Onomichi (Hiroshima)"
     source: museum-onomichi
@@ -722,7 +722,7 @@ practice_notes:
     country: "Japan"
     region: "Hiroshima (Hiroshima)"
     source: museum-hiroshima
-    locator: "広島ラーメンの主流のスタイルは、白濁したトンコツ中心のマイルドなスープに細めの固ゆで麺と言う、博多ラーメンの影響が見てとれる物である。"
+    locator: "具 ネギ、チャーシュー、メンマ、モヤシなど。モヤシは西日本にしばしば見られる細モヤシ。 … 広島ラーメンの主流のスタイルは、白濁したトンコツ中心のマイルドなスープに細めの固ゆで麺と言う、博多ラーメンの影響が見てとれる物である。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "mild cloudy pork-bone soup with a complex seafood dashi, soy seasoned"
@@ -737,7 +737,7 @@ practice_notes:
     country: "Japan"
     region: "Tokushima (Tokushima)"
     source: museum-tokushima
-    locator: "具で特徴的なのはチャーシューの替わりに入るバラ肉をタレで濃厚な味付けで煮込んだ物。また卵を入れる場合は生卵を落とすのも大きな特徴。"
+    locator: "大きく分けて三系統のスープがあり、色分けで「黒白黄色」とも提唱した。 … 具で特徴的なのはチャーシューの替わりに入るバラ肉をタレで濃厚な味付けで煮込んだ物。また卵を入れる場合は生卵を落とすのも大きな特徴。 … 具 ネギ、メンマ、モヤシ、生卵、豚バラ肉甘辛煮。チャーシューの替わりに乗るバラ煮が最大の特徴。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "three soup lines, proposed as black, white and yellow"
@@ -752,7 +752,7 @@ practice_notes:
     country: "Japan"
     region: "Fukuoka (Fukuoka)"
     source: museum-hakata
-    locator: "豚骨を強火でたき出し、白く濁らせたスープに、加水率の少ないストレートの極細麺が泳ぐ。"
+    locator: "豚骨を強火でたき出し、白く濁らせたスープに、加水率の少ないストレートの極細麺が泳ぐ。 … 麺は100gぐらいで、ボリュームは少なめだが、麺を先に食べてスープを残し、そこにまた麺をお代わりする「替え玉」というシステムがあるのも博多流。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "pork bone boiled hard to a white, cloudy soup"
@@ -768,7 +768,7 @@ practice_notes:
     country: "Japan"
     region: "Kurume (Fukuoka)"
     source: museum-kurume
-    locator: "麺は、ストレートの固めだが、太さでは博多よりやや太め。"
+    locator: "「大龍」などの代表的なお店では、博多以上に強く煮込んだ、濃厚で匂いも強いスープを採用している。 … 麺は、ストレートの固めだが、太さでは博多よりやや太め。 … 海苔を乗せる店が比較的多いのが特徴と言えば言えるだろう。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "pork-bone soup simmered down hard, rich and strongly aromatic"
@@ -798,7 +798,7 @@ practice_notes:
     country: "Japan"
     region: "Kagoshima (Kagoshima)"
     source: museum-kagoshima
-    locator: "トンコツが主だが、鶏ガラや野菜も 使い、炊き出しての白濁具合も他の県より薄め。"
+    locator: "トンコツが主だが、鶏ガラや野菜も 使い、炊き出しての白濁具合も他の県より薄め。 … ほとんどの店で大根の漬け物が自由に食べられ、また小さな急須に入ったお茶が供される。 … 麺は鹹水を使わない白っぽい麺。"
     divergence_axes:
       geographic_granularity: "city"
       base_thickener: "half-cloudy pork-bone and chicken-bone soup with vegetables"
@@ -888,7 +888,7 @@ journey_beats:
     evidence_kind: scholarly_interpretation
     place_role: circulation
     source: solt-2009
-    locator: "On August 25, 1958, And ō personally began pitching boxes of Chikin Ramen to distributors at the Osaka wholesale market."
+    locator: "And ō Momofuku, the founder of Nissin Foods Corporation and the celebrated inventor of the first instant ramen and cupped ramen, released in 1958 and 1970, respectively … On August 25, 1958, And ō personally began pitching boxes of Chikin Ramen to distributors at the Osaka wholesale market."
   - key: b-1982-kitakata
     place_name: "Kitakata"
     lat: 37.65
@@ -918,12 +918,11 @@ culture_items:
   - key: c-wakayama-sushi
     kind: serving
     place_label: "Wakayama"
-    label: "In Wakayama's ramen shops, early sushi and boiled eggs stand on the table; the early sushi is pressed mackerel sushi."
-    scope_note: "How diners are charged for them is not stated on this page."
+    label: "In Wakayama's ramen shops, early sushi and boiled eggs stand on the table; diners report how many they ate when they pay."
     evidence_kind: reference_work
     confidence: likely
     source: museum-wakayama
-    locator: "どの店にも、テーブルに早ずしとゆで卵がおかれている。早ずしとはサバの押鮨の事。"
+    locator: "卓上にはゆで卵や早寿司(しめ鯖の押鮨）があり、幾つ食べたかを会計時に申告するという、何ともほのぼのしたシステムだ。 … どの店にも、テーブルに早ずしとゆで卵がおかれている。早ずしとはサバの押鮨の事。"
     source_language: ja
   - key: c-shin-yokohama-museum
     kind: meaning
@@ -933,7 +932,7 @@ culture_items:
     evidence_kind: scholarly_interpretation
     confidence: documented
     source: solt-2009
-    locator: "The Raumen Museum of Shin-Yokohama, which opened in 1994, may be the best evidence of the dish’s canonization as a national food in Japan. Part theme park, part restaurant mall, and part museum, the 3.4 billion yen (or $38 million) enterprise has become a popular attraction particularly for young Japanese (as well as Chinese) tourists. Following the Museum’s success, a boom in “ramen theme parks” occurred in various cities throughout Japan. The Ramen Stadium in Fukuoka, Ramen Yokocho Shichifukujin in Hiroshima, and Ramen Ky ōwakoku (Republic of Ramen) in Sapporo are but a few of the ramen-based theme parks that sprouted up, and each of them followed the basic formula established by the Raumen Museum of assembling famous regional ramen stores under one roof in a nostalgic atmosphere."
+    locator: "The Raumen Museum of Shin-Yokohama, which opened in 1994, may be the best evidence of the dish’s canonization as a national food in Japan. Part theme park, part restaurant mall, and part museum, the 3.4 billion yen (or $38 million) enterprise has become a popular attraction particularly for young Japanese (as well as Chinese) tourists. Following the Museum’s success, a boom in “ramen theme parks” occurred in various cities throughout Japan. The Ramen Stadium in Fukuoka, Ramen Yokocho Shichifukujin in Hiroshima, and Ramen Ky ōwakoku (Republic of Ramen) in Sapporo are but a few of the ramen-based theme parks that sprouted up, and each of them followed the basic formula established by the Raumen Museum of assembling famous regional ramen stores under one roof in a nostalgic atmosphere. … The book states that the creators’ goal was to reproduce a small Tokyo town as it looked in 1958, and the assemblage of vintage movie posters, telephone booths, train stalls, and store signs all reflect this effort."
     source_language: en
   - key: c-origin-yokohama
     kind: meaning
