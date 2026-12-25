@@ -1,0 +1,65 @@
+{
+  "fixedClock": "2026-12-25T12:00:00.000Z",
+  "shots": [
+    {
+      "filename": "dish-rich-390.png",
+      "bytes": 586157,
+      "sha256": "fcbcd3c7a3e6623e7db2ddeda7bb61209a43f979a8a635ab95b1cfcf0c4e1507"
+    },
+    {
+      "filename": "dish-sparse-390.png",
+      "bytes": 436572,
+      "sha256": "5fbc14fb6991373a506cf48a6f1a855d6208c30bcdcf9e6bd823d268a332c78b"
+    },
+    {
+      "filename": "home-390.png",
+      "bytes": 465051,
+      "sha256": "52fdb94184beeb3ba599f45cc85d799b2d1b4322d88c09041b67bee1b56ba832"
+    },
+    {
+      "filename": "dishes-390.png",
+      "bytes": 179744,
+      "sha256": "f6db4a9314c1151517d1b5f01eb28ac1c5acac984d5949ffbc96c66072493c44"
+    },
+    {
+      "filename": "atlas-390.png",
+      "bytes": 282684,
+      "sha256": "5aef89516f53c00ba44dfd7293e755935a382bec17d447c3855b084bd56064ed"
+    },
+    {
+      "filename": "recipes-390.png",
+      "bytes": 103070,
+      "sha256": "8cbd43da5838183fcfc99bf515460e1ab0e641076e91a779ae5344c0a93c74f5"
+    },
+    {
+      "filename": "dish-rich-1440.png",
+      "bytes": 734716,
+      "sha256": "7e3e5f83a3364845591ee0b5815f8e3c6858d44c830d8b76bed5df866353de00"
+    },
+    {
+      "filename": "dish-sparse-1440.png",
+      "bytes": 546756,
+      "sha256": "9ea4e2aa38a39f8a81d646d38398ec86035c6b227576ecf6a094e1c688f3f9f4"
+    },
+    {
+      "filename": "home-1440.png",
+      "bytes": 603757,
+      "sha256": "331746c498305a5b3b2af66ba64356b4cd05af6a43dc1a1df64e599c5da82ff7"
+    },
+    {
+      "filename": "dishes-1440.png",
+      "bytes": 196637,
+      "sha256": "f0f2a7e05c1a41df3bf4694666a16c4d08f1efa4e94fafab519c72870d97366f"
+    },
+    {
+      "filename": "atlas-1440.png",
+      "bytes": 311992,
+      "sha256": "71d7cadb4f2db2f665edb21dabbdcc19ff1428969d0d23b716e905b44be751b4"
+    },
+    {
+      "filename": "recipes-1440.png",
+      "bytes": 134364,
+      "sha256": "441ded9b9e5a0fb4a6778baea1326c1b9b7ec38996c71562d2cb2c2fb34da05e"
+    }
+  ]
+}
