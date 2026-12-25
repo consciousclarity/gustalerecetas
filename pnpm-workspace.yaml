@@ -115,6 +115,9 @@ overrides:
   #
   # REMOVE when svgo releases a version that depends on css-select >=7.
   "svgo>css-select": 7.0.0
+  # Same two domutils advisories via @astrojs/preact -> @preact/preset-vite
+  # -> vite-prerender-plugin -> node-html-parser -> css-select@5 -> domutils@3.2.2.
+  "node-html-parser>css-select": 7.0.0
 
   # cluster 5 — transitive patch releases inside their parents' ranges
   # (2026-12-10). Each parent already allows the fixed version; the
