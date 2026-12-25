@@ -2531,7 +2531,17 @@ jobs:
 
               # --- Step 1: pull the API image (GHA-built, data-only) ---
               echo "--- Pulling API image: $API_IMAGE ---"
-              docker pull "$API_IMAGE"
+              if ! docker pull "$API_IMAGE"; then
+                docker logout ghcr.io >/dev/null 2>&1 || true
+                echo "::error::could not pull $API_IMAGE"
+                echo "DEPLOY_FAILED_AT=docker pull api" >> "$DEPLOY_LOG"
+                exit 1
+              fi
+              # The pull is the only thing that needs the login: the web
+              # images are built here and not pushed. `docker login` keeps
+              # the token unencrypted in ~/.docker/config.json, so take it
+              # out again as soon as the pull is done.
+              docker logout ghcr.io >/dev/null 2>&1 || echo "::warning::docker logout ghcr.io failed; the token stays in ~/.docker/config.json until it expires"
 
               # --- Step 2: ensure the VPS build checkout is on the deploy SHA ---
               # The build dir is /home/deploy/gustale-build/ — a persistent
