@@ -698,17 +698,65 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
         asc(descriptionSentences.position),
       );
 
-    const sentenceTranslations = await db
-      .select()
-      .from(descriptionSentenceTranslations)
-      .where(
-        and(
-          eq(
-            descriptionSentenceTranslations.locale,
-            locale === "en" ? "en" : locale,
-          ),
-        ),
-      );
+    const englishShortIds = englishSentences
+      .filter((s) => s.field === "short")
+      .map((s) => s.id);
+
+    const allShortTranslations =
+      englishShortIds.length > 0
+        ? await db
+            .select({
+              sourceSentenceId:
+                descriptionSentenceTranslations.sourceSentenceId,
+              locale: descriptionSentenceTranslations.locale,
+              isStale: descriptionSentenceTranslations.isStale,
+            })
+            .from(descriptionSentenceTranslations)
+            .where(
+              and(
+                inArray(
+                  descriptionSentenceTranslations.sourceSentenceId,
+                  englishShortIds,
+                ),
+                eq(descriptionSentenceTranslations.isStale, false),
+              ),
+            )
+        : [];
+
+    const translatedCountsByLocale = new Map<string, Set<string>>();
+    for (const row of allShortTranslations) {
+      if (row.locale === "en") continue;
+      let set = translatedCountsByLocale.get(row.locale);
+      if (!set) {
+        set = new Set();
+        translatedCountsByLocale.set(row.locale, set);
+      }
+      set.add(row.sourceSentenceId);
+    }
+
+    const translatedLocales = [
+      "en",
+      ...[...translatedCountsByLocale.entries()]
+        .filter(([, ids]) => ids.size === englishShortIds.length)
+        .map(([loc]) => loc)
+        .sort(),
+    ];
+
+    const sentenceTranslations =
+      englishSentences.length > 0 && locale !== "en"
+        ? await db
+            .select()
+            .from(descriptionSentenceTranslations)
+            .where(
+              and(
+                inArray(
+                  descriptionSentenceTranslations.sourceSentenceId,
+                  englishSentences.map((s) => s.id),
+                ),
+                eq(descriptionSentenceTranslations.locale, locale),
+              ),
+            )
+        : [];
 
     const translationBySentence = new Map(
       sentenceTranslations.map((t) => [t.sourceSentenceId, t]),
@@ -724,10 +772,15 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
       machineTranslated: boolean;
     }> = [];
 
+    let translatedShortCount = 0;
+
     for (const sentence of englishSentences) {
       const translation = translationBySentence.get(sentence.id);
       const useTranslation =
         translation !== undefined && locale !== "en" && !translation.isStale;
+      if (useTranslation && sentence.field === "short") {
+        translatedShortCount++;
+      }
 
       proseSentences.push({
         id: sentence.id,
@@ -746,6 +799,13 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
     }
 
     const shortSentences = proseSentences.filter((x) => x.field === "short");
+    // A page counts as translated only when its main text is in that
+    // language. A translated name alone is not enough.
+    const hasTranslatedProse =
+      locale === "en" ||
+      (shortSentences.length > 0 &&
+        translatedShortCount === shortSentences.length);
+    const servedLocale = hasTranslatedProse ? locale : "en";
     //
     // GUS-239: the legacy `dish_translations.description` fallback is
     // gone. The sentences ARE the description — and they were already
@@ -835,11 +895,12 @@ export function registerDishDetailRoute(app: FastifyInstance): void {
       // The key is kept because it is part of the published API
       // contract; the value is now derived from the same source.
       availableLanguages: nameLanguages,
-      // The locale actually served for the vocabulary labels, and the
-      // one that was asked for. When they differ, the client shows the
-      // English-fallback notice.
-      locale,
+      // The locale actually served for the main text, and the one that
+      // was asked for. When they differ, the client shows the
+      // English-fallback notice and marks the page noindex.
+      locale: servedLocale,
       requestedLocale: language,
+      translatedLocales,
     };
   });
 }

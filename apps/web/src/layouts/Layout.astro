@@ -116,6 +116,14 @@ export interface Props {
    * sitemap.
    */
   noindex?: boolean;
+  /**
+   * Optional Open Graph image override (e.g. a dish's unedited cover photo).
+   * Falls back to the site's 1200x630 PNG (`og-default.png`).
+   */
+  ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageAlt?: string;
 }
 
 const {
@@ -127,6 +135,10 @@ const {
   canonicalUrl: canonicalProp,
   noindex = false,
   theme = "atlas",
+  ogImage: ogImageProp,
+  ogImageWidth: ogImageWidthProp,
+  ogImageHeight: ogImageHeightProp,
+  ogImageAlt: ogImageAltProp,
 } = Astro.props;
 
 // THE FOOTER'S LANGUAGE SWITCHER
@@ -298,41 +310,45 @@ const jsonLd = [
       /*
        * THE OPEN GRAPH TAGS.
        *
-       * They are NEW in the single-domain cutover. The site had a
-       * canonical and hreflang and no Open Graph at all, which means a
-       * shared link rendered as a bare URL with no title, no
-       * description and no image.
-       *
-       * `og:url` reuses the canonical variable, so the two cannot
-       * disagree -- see the note where it is defined.
-       *
-       * `og:image` points at the site's own image on the ONE origin. It
-       * is absolute, because a social crawler fetches it out of
-       * context and a relative path would resolve against nothing.
-       *
-       * IT IS THE SVG THAT EXISTS. There is no `og-image.png` in
-       * `public/`, and pointing `og:image` at a file that is not
-       * there is a promise the site cannot keep: the crawler fetches
-       * it, gets a 404, and renders the card with no image. The hero
-       * artwork is the site's own visual and it IS served.
-       *
-       * (A dedicated 1200x630 PNG would be better for a social card,
-       * and several crawlers will not render an SVG at all. That is a
-       * separate piece of work and it is NOT pretended to be done
-       * here.)
+       * Dish pages pass the dish's own unedited cover photo (never an
+       * SVG, never with text/logo overlaid — many covers are CC BY-SA).
+       * All other pages fall back to the 1200x630 PNG (`og-default.png`).
        */
-      ogUrl && (
-        <>
-          <meta property="og:type" content="website" />
-          <meta property="og:site_name" content="Gustale" />
-          <meta property="og:title" content={title} />
-          <meta property="og:description" content={description} />
-          <meta property="og:url" content={ogUrl} />
-          <meta property="og:image" content={`${siteOrigin}/hero-world-land.svg`} />
-          <meta property="og:locale" content={locale} />
-          <meta name="twitter:card" content="summary_large_image" />
-        </>
-      )
+      ogUrl && (() => {
+        const useDefaultOg = !ogImageProp;
+        const resolvedOgImage = ogImageProp ?? `${siteOrigin}/og-default.png`;
+        const resolvedOgWidth = useDefaultOg ? 1200 : ogImageWidthProp;
+        const resolvedOgHeight = useDefaultOg ? 630 : ogImageHeightProp;
+        const resolvedOgAlt =
+          ogImageAltProp ?? "Gustale — an open atlas of food";
+        return (
+          <>
+            <meta property="og:type" content="website" />
+            <meta property="og:site_name" content="Gustale" />
+            <meta property="og:title" content={title} />
+            <meta property="og:description" content={description} />
+            <meta property="og:url" content={ogUrl} />
+            <meta property="og:image" content={resolvedOgImage} />
+            {resolvedOgWidth && (
+              <meta
+                property="og:image:width"
+                content={String(resolvedOgWidth)}
+              />
+            )}
+            {resolvedOgHeight && (
+              <meta
+                property="og:image:height"
+                content={String(resolvedOgHeight)}
+              />
+            )}
+            <meta property="og:image:alt" content={resolvedOgAlt} />
+            <meta property="og:locale" content={locale} />
+            <meta name="twitter:card" content="summary_large_image" />
+            <meta name="twitter:image" content={resolvedOgImage} />
+            <meta name="twitter:image:alt" content={resolvedOgAlt} />
+          </>
+        );
+      })()
     }
     {
       /*

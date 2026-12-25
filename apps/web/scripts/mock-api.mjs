@@ -1311,20 +1311,37 @@ const HOST = "0.0.0.0";
  */
 function detailInLanguage(detail, language) {
   const asked = (language ?? "").trim().toLowerCase();
+  // The mock/snapshot only stores English prose (fetch-live-snapshot.mjs
+  // captures `/api/dishes/:slug` in English, which may carry the live API's
+  // `translatedLocales` list even though the snapshot has no translated body).
+  // So a snapshot/mock response can only honestly serve English prose.
+  const hasTranslatedProse = false;
+  const translatedLocales = ["en"];
   if (!asked || asked === "en") {
-    return { ...detail, requestedLocale: "en", locale: "en" };
+    return {
+      ...detail,
+      requestedLocale: "en",
+      locale: "en",
+      translatedLocales,
+    };
   }
   const names = Array.isArray(detail.names) ? detail.names : [];
   const match = names.find((n) => (n.language ?? "").toLowerCase() === asked);
-  if (!match) {
-    // No name in that language: the API serves English and SAYS SO.
-    return { ...detail, requestedLocale: asked, locale: "en" };
+  if (!hasTranslatedProse) {
+    return {
+      ...detail,
+      requestedLocale: asked,
+      locale: "en",
+      translatedLocales,
+      dish: match ? { ...detail.dish, name: match.name } : detail.dish,
+    };
   }
   return {
     ...detail,
     requestedLocale: asked,
     locale: asked,
-    dish: { ...detail.dish, name: match.name },
+    translatedLocales,
+    dish: match ? { ...detail.dish, name: match.name } : detail.dish,
   };
 }
 

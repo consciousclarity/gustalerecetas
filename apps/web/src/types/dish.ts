@@ -593,6 +593,8 @@ export interface DishDetailResponse {
   // they differ, the page shows the English-fallback notice.
   locale: string;
   requestedLocale: string;
+  // Locales whose main text is actually translated (always includes "en").
+  translatedLocales?: string[];
 }
 
 /** A vocabulary dimension of a dish: family, cuisine, technique, etc. */

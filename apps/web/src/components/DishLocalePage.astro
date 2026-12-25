@@ -35,6 +35,7 @@ import { buildLocales } from "../lib/buildScope";
 import { buildDishPageModel } from "../lib/dishPageModel";
 import { getFilterPageIndex, pathPageSlugs } from "../lib/filterPages";
 import { type CoreLocale, dishUrl, hreflangAlternates } from "../lib/locales";
+import { resolveDishOgImage } from "../lib/ogImage";
 import DishPageBody from "./DishPageBody.astro";
 
 export interface Props {
@@ -77,19 +78,6 @@ if (notFound) {
   Astro.response.status = 404;
 }
 
-// ── The locales this dish actually has content in ─────────────────────
-//
-// The hreflang set is the locales the site ships pages for, not the
-// locales the dish happens to have a name in. A dish with a Tagalog
-// name but no Tagalog page would advertise a URL that 404s.
-const BUILD_LOCALES = buildLocales();
-const alternates = hreflangAlternates(slug, BUILD_LOCALES, origin);
-
-// The language switcher: the same dish in every locale the site ships.
-const localeUrls = Object.fromEntries(
-  BUILD_LOCALES.map((l) => [l, `${origin}${dishUrl(l, slug)}`]),
-);
-
 // ── The English-fallback notice ────────────────────────────────────────
 //
 // The API reports the locale it served alongside the one that was
@@ -97,6 +85,27 @@ const localeUrls = Object.fromEntries(
 // showing English -- and the ADR says to SAY SO, not to swap silently.
 const servedEnglish =
   data !== null && data.requestedLocale !== data.locale && data.locale === "en";
+
+// ── The locales this dish actually has translated content in ──────────
+//
+// Untranslated locale pages stay reachable with the notice and get
+// `noindex`, and leave every `hreflang` set so crawlers are not sent
+// to untranslated English-fallback pages.
+const BUILD_LOCALES = buildLocales();
+const translatedSet = new Set(
+  data?.translatedLocales ?? (servedEnglish ? ["en"] : ["en", locale]),
+);
+const indexableLocales = BUILD_LOCALES.filter(
+  (l) => l === "en" || translatedSet.has(l),
+);
+const alternates = servedEnglish
+  ? []
+  : hreflangAlternates(slug, indexableLocales, origin);
+
+// The language switcher: the same dish in every locale the site ships.
+const localeUrls = Object.fromEntries(
+  BUILD_LOCALES.map((l) => [l, `${origin}${dishUrl(l, slug)}`]),
+);
 
 // ── SEO ────────────────────────────────────────────────────────────────
 const seoTitle = data?.dish
@@ -106,6 +115,9 @@ const seoDescription =
   data?.dish?.description ??
   data?.dish?.shortDescription ??
   "A digital culinary archive.";
+const dishOgImage = data
+  ? resolveDishOgImage(data.coverImage, data.media, data.dish.name, origin)
+  : null;
 ---
 
 <Layout
@@ -115,6 +127,11 @@ const seoDescription =
   alternates={alternates}
   localeUrls={localeUrls}
   canonicalUrl={localeUrls[locale]}
+  noindex={servedEnglish}
+  ogImage={dishOgImage?.url}
+  ogImageWidth={dishOgImage?.width ?? undefined}
+  ogImageHeight={dishOgImage?.height ?? undefined}
+  ogImageAlt={dishOgImage?.alt}
 >
   {data ? (
     <>
@@ -124,8 +141,8 @@ const seoDescription =
             This page is not yet available in your language, so it is
             shown in English.
           </span>
-          <a class="gst-locale-notice__link" href={localeUrls[locale]}>
-            View other languages
+          <a class="gst-locale-notice__link" href={localeUrls.en}>
+            Read in English
           </a>
         </div>
       )}
