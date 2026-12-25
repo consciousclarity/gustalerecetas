@@ -11,12 +11,12 @@
  * arrives via the standard `request.headers.cookie` header. In prod
  * (api.gustale.com) the cookie is scoped to the API subdomain, so SSR
  * here on gustale.com cannot read it directly. The client-side
- * `authClient.getSession()` call handles the prod case after hydration.
+ * `getClientSession()` call handles the prod case after hydration.
  *
- * For prod: SSR shows the unauthenticated header; hydration immediately
- * upgrades it. This is a one-frame flash, acceptable for v1.
+ * Uses plain same-origin `fetch('/api/auth/get-session')` instead of
+ * importing `better-auth/react` so every page avoids an 11 KB gzip
+ * auth-client bundle just to check session state.
  */
-import { authClient } from "./auth";
 
 export interface SessionUser {
   id: string;
@@ -50,19 +50,20 @@ export async function getSessionFromCookies(
 }
 
 /**
- * Client-side session reader. Called from React islands after hydration
+ * Client-side session reader. Called from islands after hydration
  * to upgrade the header from "Sign in" to "Account".
  */
 export async function getClientSession(): Promise<SessionUser | null> {
   try {
-    const session = await authClient.getSession();
-    if (!session.data?.user) return null;
-    const u = session.data.user as unknown as {
-      id: string;
-      email: string;
-      name: string;
-      role?: string;
-    };
+    const res = await fetch("/api/auth/get-session", {
+      credentials: "include",
+    });
+    if (!res.ok) return null;
+    const payload = (await res.json()) as {
+      user?: { id: string; email: string; name: string; role?: string };
+    } | null;
+    const u = payload?.user;
+    if (!u) return null;
     return {
       id: u.id,
       email: u.email,
