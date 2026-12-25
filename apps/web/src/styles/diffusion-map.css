@@ -33,7 +33,7 @@
 .atlas-modes {
   margin-top: 1rem;
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-meta);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -85,7 +85,7 @@
 
 .dm__legend {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-meta);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sub);
@@ -137,7 +137,7 @@
 
 .dm__cat-count {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-meta);
   opacity: 0.7;
   margin-inline-start: 0.25rem;
 }
@@ -203,7 +203,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   color: var(--ink);
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   line-height: 1.55;
 }
 
@@ -226,7 +226,7 @@
 
 .dm-card__title {
   font-family: var(--display);
-  font-size: 1.15rem;
+  font-size: var(--fs-lede);
   font-weight: 400;
   line-height: 1.25;
   margin: 0;
@@ -235,7 +235,7 @@
 
 .dm-card__close {
   font-family: var(--body);
-  font-size: 0.8rem;
+  font-size: var(--fs-meta);
   color: var(--sub);
   background: none;
   border: 1px solid var(--line);
@@ -260,7 +260,7 @@
   display: grid;
   grid-template-columns: minmax(9rem, 34%) 1fr;
   gap: 0.75rem;
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   line-height: 1.5;
 }
 
@@ -309,7 +309,7 @@
 .dm-card__source-class {
   color: var(--sub);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-meta);
 }
 
 /* ── The list — the fallback, and always present ─────────── */
@@ -323,7 +323,7 @@
 
 .dm__list-h {
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: var(--fs-meta);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sub);
@@ -377,12 +377,12 @@
 .dm__beat-date {
   color: var(--sub);
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-meta);
 }
 
 .dm__beat-ev {
   color: var(--sub);
-  font-size: 0.78rem;
+  font-size: var(--fs-meta);
   font-style: italic;
 }
 
@@ -416,7 +416,7 @@
   }
 
   .dm-card__row dt {
-    font-size: 0.72rem;
+    font-size: var(--fs-meta);
     font-family: var(--mono);
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -470,7 +470,7 @@
  * carrying a colour that only works on one of them.
  */
 .dm__era-count {
-  font-size: 0.72rem;
+  font-size: var(--fs-meta);
   font-variant-numeric: tabular-nums;
   color: var(--sub);
   margin-left: 0.35rem;

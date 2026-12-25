@@ -18,7 +18,7 @@
 
 .a2ui-draft__eyebrow {
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: var(--fs-meta);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
@@ -27,7 +27,7 @@
 
 .a2ui-draft__title {
   font-family: var(--display);
-  font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem);
+  font-size: var(--fs-display-3);
   font-weight: 400;
   margin: 0;
   color: var(--ink);
@@ -36,7 +36,7 @@
 .a2ui-draft__sub {
   margin: 0;
   color: var(--sub);
-  font-size: 0.92rem;
+  font-size: var(--fs-small);
   line-height: 1.55;
   max-width: 68ch;
 }
@@ -54,7 +54,7 @@
   box-sizing: border-box;
   padding: 0.65rem 0.75rem;
   font-family: var(--body);
-  font-size: 0.95rem;
+  font-size: var(--fs-small);
   line-height: 1.5;
   color: var(--ink);
   background: var(--bg);
@@ -84,7 +84,7 @@
   background: var(--accent);
   color: var(--accent-ink);
   font-family: var(--body);
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   cursor: pointer;
 }
@@ -118,7 +118,7 @@
   background: var(--evidence-disputed-bg);
   border: 1px solid var(--evidence-disputed);
   color: var(--evidence-disputed);
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
 }
 
 .a2ui-draft__results {
@@ -163,14 +163,14 @@
 
 .a2ui-draft__dl dt {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-meta);
   text-transform: uppercase;
   color: var(--sub);
 }
 
 .a2ui-draft__dl dd {
   margin: 0.15rem 0 0;
-  font-size: 0.92rem;
+  font-size: var(--fs-small);
   color: var(--ink);
 }
 
@@ -227,7 +227,7 @@
   padding: 0.1rem 0.45rem;
   border-radius: 3px;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-meta);
   font-weight: 600;
   color: var(--evidence-disputed);
   border: 1px solid var(--evidence-disputed);

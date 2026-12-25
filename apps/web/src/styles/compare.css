@@ -57,7 +57,7 @@
 
 .compare-picker__heading {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--sub);
@@ -76,7 +76,7 @@
 
 .compare-quick {
   font-family: var(--body);
-  font-size: 0.92rem;
+  font-size: var(--fs-small);
   line-height: 1.3;
   color: var(--ink);
   background: transparent;
@@ -123,7 +123,7 @@
 
 .compare-field__label {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--sub);
@@ -131,7 +131,7 @@
 
 .compare-field__select {
   font-family: var(--body);
-  font-size: 0.95rem;
+  font-size: var(--fs-small);
   color: var(--ink);
   background: var(--bg);
   border: 1px solid var(--line-strong);
@@ -149,7 +149,7 @@
 
 .compare-picker__vs {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--sub);
@@ -158,7 +158,7 @@
 
 .compare-picker__warning {
   margin: var(--space-3) 0 0;
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   color: var(--evidence-disputed);
 }
 
@@ -169,7 +169,7 @@
 .compare-result__error {
   margin: 0;
   padding: var(--space-6) 0;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   color: var(--sub);
 }
 
@@ -214,8 +214,7 @@
      a warning, it is the absence of a finding. So it keeps the light
      line colour as its ground.
 
-     But `--line-strong` is a TRANSLUCENT near-black (rgba(33,28,22,
-     0.28)), and on the cream page it composites to about #bebab4 --
+     But `--line-strong` is a TRANSLUCENT near-black (var(--line-strong)), and on the cream page it composites to about #bebab4 --
      which cannot carry cream text: 1.71:1, where WCAG AA for
      body-size text wants 4.5:1. Axe reports it as a serious
      color-contrast violation, and it is right to.
@@ -233,7 +232,7 @@
 .compare-verdict__mark-text {
   display: inline-block;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   /* The ink is a VARIABLE, not a constant: the quiet "no connection"
@@ -256,7 +255,7 @@
 
 .compare-verdict__summary {
   font-family: var(--display);
-  font-size: 1.12rem;
+  font-size: var(--fs-lede);
   line-height: 1.55;
   color: var(--ink);
   margin: 0 0 var(--space-2);
@@ -264,7 +263,7 @@
 }
 
 .compare-verdict__blurb {
-  font-size: 0.95rem;
+  font-size: var(--fs-small);
   line-height: 1.6;
   color: var(--sub);
   margin: 0 0 var(--space-4);
@@ -279,7 +278,7 @@
 
 .compare-verdict__group-heading {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--sub);
@@ -300,14 +299,14 @@
 
 .compare-lineage__name {
   font-family: var(--display);
-  font-size: 1.05rem;
+  font-size: var(--fs-body);
   color: var(--ink);
   margin: 0 0 var(--space-1);
   font-weight: 600;
 }
 
 .compare-lineage__desc {
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   line-height: 1.55;
   color: var(--sub);
   margin: 0 0 var(--space-3);
@@ -332,19 +331,19 @@
 }
 
 .compare-lineage__role {
-  font-size: 0.95rem;
+  font-size: var(--fs-small);
   color: var(--ink);
 }
 
 .compare-lineage__changed {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.06em;
   color: var(--sub);
 }
 
 .compare-lineage__explanation {
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   line-height: 1.55;
   color: var(--sub);
   margin: var(--space-1) 0 0;
@@ -387,7 +386,7 @@ a.compare-citation:hover {
 
 .compare-relation__type {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink);
@@ -408,7 +407,7 @@ a.compare-citation:hover {
 }
 
 .compare-relation__reason {
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   line-height: 1.55;
   color: var(--sub);
   flex: 1 1 18rem;
@@ -445,7 +444,7 @@ a.compare-citation:hover {
   object-fit: cover;
   border-radius: var(--radius);
   flex: 0 0 auto;
-  background: var(--water, #efe7d5);
+  background: var(--archival-well);
 }
 
 .compare-dish__heading {
@@ -454,7 +453,7 @@ a.compare-citation:hover {
 
 .compare-dish__name {
   font-family: var(--display);
-  font-size: 1.3rem;
+  font-size: var(--fs-lede);
   line-height: 1.2;
   margin: 0;
   color: var(--ink);
@@ -473,7 +472,7 @@ a.compare-citation:hover {
 
 .compare-dish__native {
   font-family: var(--script);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   color: var(--sub);
   margin: var(--space-1) 0 0;
 }
@@ -496,7 +495,7 @@ a.compare-citation:hover {
 
 .compare-dish__facts dt {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--sub);
@@ -504,12 +503,12 @@ a.compare-citation:hover {
 
 .compare-dish__facts dd {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--fs-small);
   color: var(--ink);
 }
 
 .compare-dish__blurb {
-  font-size: 0.94rem;
+  font-size: var(--fs-small);
   line-height: 1.6;
   color: var(--ink);
   margin: 0 0 var(--space-3);
@@ -517,7 +516,7 @@ a.compare-citation:hover {
 
 .compare-dish__depth {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--sub);
@@ -525,7 +524,7 @@ a.compare-citation:hover {
 }
 
 .compare-dish__credit {
-  font-size: 0.78rem;
+  font-size: var(--fs-meta);
   color: var(--sub);
   margin: var(--space-2) 0 0;
 }
@@ -560,7 +559,7 @@ a.compare-citation:hover {
 
 .compare-diff__side-heading {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--sub);
@@ -570,7 +569,7 @@ a.compare-citation:hover {
 
 .compare-diff__subheading {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--sub);
@@ -593,7 +592,7 @@ a.compare-citation:hover {
 }
 
 .compare-diff__name {
-  font-size: 0.95rem;
+  font-size: var(--fs-small);
   color: var(--ink);
 }
 
@@ -626,14 +625,14 @@ a.compare-citation:hover {
 
 .compare-depth__heading {
   font-family: var(--display);
-  font-size: 1.2rem;
+  font-size: var(--fs-lede);
   color: var(--ink);
   margin: 0 0 var(--space-1);
 }
 
 .compare-depth__sources {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.08em;
   color: var(--sub);
   margin: 0 0 var(--space-4);
@@ -647,7 +646,7 @@ a.compare-citation:hover {
 
 .compare-depth__subheading {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--sub);
@@ -656,7 +655,7 @@ a.compare-citation:hover {
 }
 
 .compare-depth__empty {
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   color: var(--sub);
   font-style: italic;
   margin: var(--space-3) 0 0;
@@ -682,12 +681,12 @@ a.compare-citation:hover {
 
 .compare-anatomy__number {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 
 .compare-anatomy__label {
-  font-size: 0.94rem;
+  font-size: var(--fs-small);
   color: var(--ink);
 }
 
@@ -710,7 +709,7 @@ a.compare-citation:hover {
 .compare-culture__label,
 .compare-venue__name,
 .compare-journey__label {
-  font-size: 0.94rem;
+  font-size: var(--fs-small);
   line-height: 1.45;
   color: var(--ink);
   margin: 0;
@@ -735,7 +734,7 @@ a.compare-citation:hover {
 
 .compare-venue__gloss {
   font-family: var(--script);
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   color: var(--sub);
   margin-left: var(--space-2);
 }
@@ -745,7 +744,7 @@ a.compare-citation:hover {
 .compare-venue__status,
 .compare-journey__date {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.06em;
   color: var(--sub);
 }
