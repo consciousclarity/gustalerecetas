@@ -383,7 +383,9 @@ const localeUrls = Object.fromEntries(
 );
 const dishOgImage = data
   ? resolveDishOgImage(data.coverImage, data.media, data.dish.name, siteOrigin)
-  : null;
+  : hubDish
+    ? resolveDishOgImage(hubDish.cover, [], hubDish.name, siteOrigin)
+    : null;
 
 // The English page IS the English one, so it never shows the
 // fallback notice. The notice belongs to the locale pages.

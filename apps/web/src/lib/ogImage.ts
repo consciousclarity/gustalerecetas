@@ -1,4 +1,11 @@
-import type { DishMediaAttachment } from "../types/dish";
+import type { DishCover, DishMediaAttachment } from "../types/dish";
+
+export type DishCoverLike =
+  | Pick<
+      DishMediaAttachment,
+      "publicUrl" | "width" | "height" | "altText" | "mimeType"
+    >
+  | Pick<DishCover, "publicUrl" | "width" | "height" | "altText">;
 
 export interface ResolvedOgImage {
   url: string;
@@ -32,7 +39,7 @@ function toAbsoluteUrl(url: string, siteOrigin: string): string {
  * and never returns an SVG URL.
  */
 export function resolveDishOgImage(
-  coverImage: DishMediaAttachment | null | undefined,
+  coverImage: DishCoverLike | null | undefined,
   media: readonly DishMediaAttachment[] | null | undefined,
   dishName: string,
   siteOrigin: string,
@@ -43,8 +50,9 @@ export function resolveDishOgImage(
     null;
 
   if (!candidate?.publicUrl) return null;
+  const mime = "mimeType" in candidate ? candidate.mimeType : null;
   if (
-    candidate.mimeType?.toLowerCase() === "image/svg+xml" ||
+    mime?.toLowerCase() === "image/svg+xml" ||
     isSvgUrl(candidate.publicUrl)
   ) {
     return null;

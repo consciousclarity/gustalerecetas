@@ -78,7 +78,10 @@ describe("resolveDishOgImage", () => {
       "Pad Thai",
       "https://gustale.com",
     );
-    assert.equal(res?.url, "https://gustale.com/media/dishes/pad-thai/cover.jpg");
+    assert.equal(
+      res?.url,
+      "https://gustale.com/media/dishes/pad-thai/cover.jpg",
+    );
   });
 
   it("returns null when no cover photo exists", () => {
