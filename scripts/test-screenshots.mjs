@@ -25,6 +25,7 @@
  *   pnpm test:screenshots -- --out <dir>       # write run output to <dir>
  *   pnpm test:screenshots -- --baseline <dir>  # compare against <dir>
  */
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
@@ -41,10 +42,15 @@ const FIXED_ISO = "2026-12-25T12:00:00.000Z";
 export const SCREENSHOT_ROUTES = [
   { slug: "dish-rich", path: "/dishes/bouillabaisse" },
   { slug: "dish-sparse", path: "/dishes/pindang" },
+  { slug: "dish-ar", path: "/ar/dishes/bulgur" },
   { slug: "home", path: "/" },
   { slug: "dishes", path: "/dishes" },
   { slug: "atlas", path: "/atlas" },
   { slug: "recipes", path: "/recipes" },
+  { slug: "compare", path: "/compare/?a=laksa&b=tom-yum" },
+  { slug: "route", path: "/routes/curry-spiced-stew" },
+  { slug: "ingredient", path: "/ingredients/fish-sauce" },
+  { slug: "place", path: "/places/greece" },
 ];
 
 export const SCREENSHOT_VIEWPORTS = [
@@ -110,12 +116,54 @@ function sha256(buf) {
   return createHash("sha256").update(buf).digest("hex");
 }
 
-async function startStaticServer(distDir) {
+async function startMockApi(port) {
+  const child = spawn(
+    process.execPath,
+    [
+      join(REPO, "apps", "web", "scripts", "mock-api.mjs"),
+      "--port",
+      String(port),
+    ],
+    { stdio: "ignore" },
+  );
+  const healthUrl = `http://127.0.0.1:${port}/health`;
+  for (let i = 0; i < 40; i++) {
+    try {
+      const res = await fetch(healthUrl);
+      if (res.ok) return child;
+    } catch {
+      // retry
+    }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  child.kill();
+  throw new Error(`mock-api failed to start on port ${port}`);
+}
+
+async function startStaticServer(distDir, mockApiPort) {
   const server = createServer(async (req, res) => {
-    const urlPath = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
+    const parsed = new URL(req.url ?? "/", "http://127.0.0.1");
+    const urlPath = parsed.pathname;
     if (urlPath.startsWith("/media/")) {
       res.writeHead(200, { "content-type": "image/svg+xml" });
       res.end(STUB_MEDIA_SVG);
+      return;
+    }
+    if (urlPath.startsWith("/api/compare")) {
+      try {
+        const upstream = await fetch(
+          `http://127.0.0.1:${mockApiPort}${parsed.pathname}${parsed.search}`,
+        );
+        const body = Buffer.from(await upstream.arrayBuffer());
+        res.writeHead(upstream.status, {
+          "content-type":
+            upstream.headers.get("content-type") || "application/json",
+        });
+        res.end(body);
+      } catch {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end("{}");
+      }
       return;
     }
     if (urlPath.startsWith("/api/")) {
@@ -170,7 +218,23 @@ async function main() {
   const targetDir = opts.update ? opts.baselineDir : opts.outDir;
   await mkdir(targetDir, { recursive: true });
 
-  const { server, baseUrl } = await startStaticServer(opts.distDir);
+  const mockApiPort = 8742;
+  let mockChild = null;
+  let mockAlreadyUp = false;
+  try {
+    const res = await fetch(`http://127.0.0.1:${mockApiPort}/health`);
+    mockAlreadyUp = res.ok;
+  } catch {
+    mockAlreadyUp = false;
+  }
+  if (!mockAlreadyUp) {
+    mockChild = await startMockApi(mockApiPort);
+  }
+
+  const { server, baseUrl } = await startStaticServer(
+    opts.distDir,
+    mockApiPort,
+  );
   const browser = await chromium.launch({
     args: ["--font-render-hinting=none", "--disable-gpu"],
   });
@@ -225,7 +289,12 @@ async function main() {
       for (const item of SCREENSHOT_ROUTES) {
         const filename = `${item.slug}-${vp.name}.png`;
         const url = `${baseUrl}${item.path}`;
-        await page.goto(url, { waitUntil: "load" });
+        await page.goto(url, { waitUntil: "networkidle" });
+        if (item.slug === "compare") {
+          await page
+            .waitForSelector(".compare-verdict", { timeout: 5000 })
+            .catch(() => {});
+        }
         await page.addStyleTag({ content: DETERMINISTIC_CSS });
         await page.evaluate(async () => {
           await document.fonts.ready;
@@ -249,8 +318,10 @@ async function main() {
               });
             }),
           );
+          await document.fonts.ready;
         });
-        await page.waitForTimeout(150);
+        await page.waitForTimeout(200);
+        await page.evaluate(() => document.fonts.ready);
 
         const outPath = join(targetDir, filename);
         const buf = await page.screenshot({
@@ -280,6 +351,7 @@ async function main() {
   } finally {
     await browser.close();
     server.close();
+    if (mockChild) mockChild.kill();
   }
 
   for (const r of results) {
