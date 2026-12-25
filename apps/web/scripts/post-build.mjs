@@ -62,14 +62,7 @@
  * GUSTALE_KEEP_PREVIEW=1 keeps them, for the local build that wants
  * to look at them.
  */
-import {
-  readdir,
-  readFile,
-  rename,
-  rm,
-  stat,
-  writeFile,
-} from "node:fs/promises";
+import { readdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -314,33 +307,6 @@ async function listDirs(parent) {
   if (!(await exists(parent))) return [];
   const entries = await readdir(parent, { withFileTypes: true });
   return entries.filter((e) => e.isDirectory()).map((e) => e.name);
-}
-
-async function rmIfExists(path) {
-  if (await exists(path)) {
-    await rm(path, { recursive: true, force: true });
-    return true;
-  }
-  return false;
-}
-
-/**
- * Remove an empty directory tree. Walks upward from `dir`, removing
- * any directory that has no entries left after `dir` itself is gone.
- * Stops at `stop` (exclusive).
- */
-async function pruneEmptyParents(dir, stop) {
-  let current = dir;
-  while (current && current !== stop && current !== "/" && current !== ".") {
-    if (!(await exists(current))) {
-      current = join(current, "..");
-      continue;
-    }
-    const entries = await readdir(current);
-    if (entries.length > 0) break;
-    await rm(current, { recursive: true, force: true });
-    current = join(current, "..");
-  }
 }
 
 // ─── Completeness check ────────────────────────────────────────────────────

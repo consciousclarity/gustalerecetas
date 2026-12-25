@@ -25,7 +25,6 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptDir = fileURLToPath(new URL(".", import.meta.url));
-const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
 
 let passed = 0;
 let failed = 0;

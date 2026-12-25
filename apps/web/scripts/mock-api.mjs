@@ -342,7 +342,7 @@ function withRelation(detail) {
 // source. A relation between two dishes of THIS thread that rests on
 // a source is a recorded movement, and it is the ONLY thing that gets
 // a line -- exactly as the API decides it.
-function deriveThreadStory(groups, detail) {
+function deriveThreadStory(groups, _detail) {
   const dishes = [];
   for (const group of Array.isArray(groups) ? groups : []) {
     for (const dish of Array.isArray(group.dishes) ? group.dishes : []) {

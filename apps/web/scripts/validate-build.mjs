@@ -169,21 +169,6 @@ async function readDir(path) {
   }
 }
 
-/** Distinct values of a given data-* attribute, excluding control values. */
-function distinctAttr(html, attr, exclude = []) {
-  if (!html) return [];
-  const re = new RegExp(`${attr}="([^"]*)"`, "g");
-  const set = new Set();
-  for (const m of html.matchAll(re)) {
-    const v = m[1];
-    // Skip control/sentinel values and any uninterpolated template literals.
-    if (exclude.includes(v)) continue;
-    if (v.includes("${")) continue;
-    set.add(v);
-  }
-  return [...set];
-}
-
 function countOccurrences(html, needle) {
   if (!html) return 0;
   return html.split(needle).length - 1;
@@ -1754,9 +1739,6 @@ const KNOWN_HTML_TAGS = new Set([
   "radialgradient",
   "stop",
 ]);
-
-// A tag-shaped token that is not a known tag: "<cuisine>", "<tradition>".
-const PLACEHOLDER_RE = /<\/?([a-z][a-z0-9_-]*)>/g;
 
 /**
  * The placeholder tokens in one page's HTML, excluding real tags.

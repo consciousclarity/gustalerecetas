@@ -37,7 +37,7 @@ export function SignInForm() {
     return msg.slice(0, 200);
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SyntheticEvent) {
     e.preventDefault();
     setError(null);
     setSubmitting(true);

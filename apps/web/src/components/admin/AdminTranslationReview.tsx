@@ -115,7 +115,7 @@ export function AdminTranslationReview() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const [_note, setNote] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);

@@ -114,7 +114,7 @@ function liveShapedSnapshot() {
  * restores the committed graph afterwards -- the graph file is
  * committed, and a test must not leave it changed.
  */
-function runGenerator(snapshotPath, env) {
+function runGenerator(_snapshotPath, env) {
   const committedBefore = readFileSync(
     join(WEB_ROOT, "src", "data", "diffusion-graph.json"),
     "utf-8",

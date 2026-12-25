@@ -43,7 +43,6 @@
  * -- plus a full-width button that shows the journey on a map when
  * the reader asks for it.
  */
-import type { ReactNode } from "react";
 import { BASEMAP_CARTO_CREDIT } from "../../lib/dishStrings";
 import type { JourneyLine, JourneyPoint } from "./JourneyMapCanvas";
 import JourneyMapCanvas from "./JourneyMapCanvas";
