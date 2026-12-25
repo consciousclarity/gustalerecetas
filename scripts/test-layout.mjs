@@ -383,7 +383,10 @@ async function main() {
     mockChild = await startMockApi(mockApiPort);
   }
 
-  const { server, baseUrl } = await startStaticServer(opts.distDir, mockApiPort);
+  const { server, baseUrl } = await startStaticServer(
+    opts.distDir,
+    mockApiPort,
+  );
   const browser = await chromium.launch();
   const results = [];
 
