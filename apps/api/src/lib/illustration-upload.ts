@@ -221,6 +221,8 @@ export interface UploadIllustrationOptions {
   prompt?: string | undefined;
   /** The plain-language scope sentence the reader sees. */
   scopeCaption?: string | undefined;
+  /** The screen-reader description (alt text) stored with this upload. */
+  altText?: string | undefined;
   /** The aspect ratio, if the editor stated one. */
   aspectRatio?: UploadAspectRatio | undefined;
   /** The brief, if the editor supplied one. */
@@ -287,6 +289,7 @@ export async function uploadIllustration(
     credit,
     prompt,
     scopeCaption,
+    altText,
     aspectRatio,
     brief: suppliedBrief,
     userId,
@@ -441,6 +444,12 @@ export async function uploadIllustration(
     const resolvedAspectRatio: UploadAspectRatio =
       aspectRatio ?? inferAspectRatio(width, height);
     const uploadedAt = new Date().toISOString();
+    const trimmedAltText =
+      altText && altText.trim().length > 0 ? altText.trim() : undefined;
+    const trimmedScopeCaption =
+      scopeCaption && scopeCaption.trim().length > 0
+        ? scopeCaption.trim()
+        : undefined;
 
     const insertedMedia = await db.transaction(async (tx) => {
       const mediaRows = await tx
@@ -453,9 +462,9 @@ export async function uploadIllustration(
           height: derived.primary.height,
           variants,
           altText:
-            scopeCaption && scopeCaption.trim().length > 0
-              ? scopeCaption.trim()
-              : `An illustration of ${dishSlug}.`,
+            trimmedAltText ??
+            trimmedScopeCaption ??
+            `An illustration of ${dishSlug}.`,
           // The credit goes in `credit`. It does NOT go in
           // `rights_credit` or any of the other five rights columns:
           // those classify the row as an ARCHIVAL SCAN, and a plate is
@@ -514,12 +523,18 @@ export async function uploadIllustration(
           // default is an honest description of what this job is, and
           // it is stored rather than left out because the column is
           // NOT NULL.
-          brief: (suppliedBrief ?? {
-            uploaded: true,
-            preparationKey,
-            scopeCaption: scopeCaption ?? "",
-            aspectRatio: resolvedAspectRatio,
-          }) as unknown as
+          brief: (suppliedBrief
+            ? {
+                ...suppliedBrief,
+                ...(trimmedAltText ? { altText: trimmedAltText } : {}),
+              }
+            : {
+                uploaded: true,
+                preparationKey,
+                scopeCaption: scopeCaption ?? "",
+                ...(trimmedAltText ? { altText: trimmedAltText } : {}),
+                aspectRatio: resolvedAspectRatio,
+              }) as unknown as
             | AnatomyIllustrationBrief
             | AnatomyIllustrationUploadBrief,
           status: "succeeded",
