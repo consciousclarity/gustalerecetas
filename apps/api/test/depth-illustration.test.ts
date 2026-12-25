@@ -22,10 +22,17 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { db, dishAnatomyParts, dishes, media } from "@gustale/db";
-import { inArray } from "drizzle-orm";
+import {
+  anatomyIllustrationJobs,
+  db,
+  dishAnatomyParts,
+  dishes,
+  media,
+} from "@gustale/db";
+import { eq, inArray } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { rejectIllustration } from "../src/lib/illustration-review.js";
 import { buildServer } from "../src/server.js";
 
 /**
@@ -476,5 +483,381 @@ describe("the depth route and the AI illustration", () => {
     // ONE picture, every time.
     expect(urls.size).toBe(1);
     expect(partSets.size).toBe(1);
+  });
+
+  it("serves the newest approved plate and its 9 markers when an older plate is replaced", async () => {
+    const dish = await makeDish();
+    const oldVersion = "1".repeat(64);
+    const newVersion = "2".repeat(64);
+
+    const oldMedia = oneRow(
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/illustration/old/illustration-1152.webp`,
+          mimeType: "image/webp",
+          byteSize: 100,
+          width: 1152,
+          height: 864,
+          variants: {},
+          assetVersion: oldVersion,
+          scopeCaption: "Old plate caption",
+          altText: "Old plate alt",
+          isAiIllustration: true,
+          provenance: {
+            provider: "antigravity",
+            model: "nano-banana",
+            generatedAt: "2026-12-20T00:00:00.000Z",
+          },
+          uploadedAt: new Date("2026-12-20T00:00:00.000Z"),
+        })
+        .returning({ id: media.id }),
+    );
+
+    const newMedia = oneRow(
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/illustration/new/illustration-1152.webp`,
+          mimeType: "image/webp",
+          byteSize: 120,
+          width: 1152,
+          height: 864,
+          variants: {},
+          assetVersion: newVersion,
+          scopeCaption: "One plate of Marseille bouillabaisse, with four fish.",
+          altText: "A shallow bowl of orange saffron broth with four fish.",
+          isAiIllustration: true,
+          provenance: {
+            provider: "antigravity",
+            model: "nano-banana",
+            generatedAt: "2026-12-24T12:30:00.000Z",
+          },
+          uploadedAt: new Date("2026-12-24T12:30:00.000Z"),
+        })
+        .returning({ id: media.id }),
+    );
+    cleanupMediaIds.push(oldMedia.id, newMedia.id);
+
+    // Older approved job + newer replacement approved job (like bouillabaisse).
+    await db.insert(anatomyIllustrationJobs).values([
+      {
+        dishId: dish.id,
+        preparationKey: "default",
+        briefRevisionHash: "a".repeat(64),
+        brief: { uploaded: true },
+        status: "succeeded",
+        provider: "antigravity",
+        model: "nano-banana",
+        prompt: "old",
+        promptRevision: "a".repeat(64),
+        aspectRatio: "4:3",
+        assetMediaId: oldMedia.id,
+        approvedMediaId: oldMedia.id,
+        attemptCount: 1,
+        createdBy: "admin",
+        createdAt: new Date("2026-12-20T00:00:00.000Z"),
+        updatedAt: new Date("2026-12-20T00:00:00.000Z"),
+      },
+      {
+        dishId: dish.id,
+        preparationKey: "default",
+        briefRevisionHash: "b".repeat(64),
+        brief: { uploaded: true },
+        status: "succeeded",
+        provider: "antigravity",
+        model: "nano-banana",
+        prompt: "new",
+        promptRevision: "b".repeat(64),
+        aspectRatio: "4:3",
+        assetMediaId: newMedia.id,
+        approvedMediaId: newMedia.id,
+        attemptCount: 1,
+        createdBy: "admin",
+        createdAt: new Date("2026-12-24T12:30:00.000Z"),
+        updatedAt: new Date("2026-12-24T12:35:00.000Z"),
+      },
+    ]);
+
+    // 8 old invalidated markers on oldMedia
+    await db.insert(dishAnatomyParts).values(
+      Array.from({ length: 8 }, (_, idx) => ({
+        dishId: dish.id,
+        mediaId: oldMedia.id,
+        number: idx + 1,
+        componentRef: `old-part-${idx + 1}`,
+        label: `Old Part ${idx + 1}`,
+        xPct: "20.00",
+        yPct: "20.00",
+        assetVersion: null,
+        reviewState: "needs_review" as const,
+      })),
+    );
+
+    // 9 new approved markers on newMedia
+    await db.insert(dishAnatomyParts).values(
+      Array.from({ length: 9 }, (_, idx) => ({
+        dishId: dish.id,
+        mediaId: newMedia.id,
+        number: idx + 1,
+        componentRef: `new-part-${idx + 1}`,
+        label: `New Part ${idx + 1}`,
+        xPct: String(15 + idx * 8),
+        yPct: "50.00",
+        assetVersion: newVersion,
+        reviewState: "approved" as const,
+      })),
+    );
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/dishes/${dish.slug}/depth`,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as DepthBody;
+
+    const served = mediaOf(body);
+    expect(served.url).toContain("/illustration/new/illustration-1152.webp");
+    expect(served.aiIllustration?.scopeCaption).toBe(
+      "One plate of Marseille bouillabaisse, with four fish.",
+    );
+    expect(served.altText).toBe(
+      "A shallow bowl of orange saffron broth with four fish.",
+    );
+    expect(body.anatomy.parts).toHaveLength(9);
+    expect(body.anatomy.parts.map((p) => p.label)).toEqual([
+      "New Part 1",
+      "New Part 2",
+      "New Part 3",
+      "New Part 4",
+      "New Part 5",
+      "New Part 6",
+      "New Part 7",
+      "New Part 8",
+      "New Part 9",
+    ]);
+  });
+
+  it("keeps a single-plate dish with one approved job working unchanged", async () => {
+    const dish = await makeDish();
+    const version = "3".repeat(64);
+    const plate = oneRow(
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/illustration/single/illustration-1152.webp`,
+          mimeType: "image/webp",
+          byteSize: 90,
+          width: 1152,
+          height: 864,
+          variants: {},
+          assetVersion: version,
+          scopeCaption: "Single plate caption",
+          altText: "Single plate alt",
+          isAiIllustration: true,
+          provenance: {
+            provider: "antigravity",
+            model: "nano-banana",
+            generatedAt: "2026-12-22T00:00:00.000Z",
+          },
+        })
+        .returning({ id: media.id }),
+    );
+    cleanupMediaIds.push(plate.id);
+
+    await db.insert(anatomyIllustrationJobs).values({
+      dishId: dish.id,
+      preparationKey: "default",
+      briefRevisionHash: "c".repeat(64),
+      brief: { uploaded: true },
+      status: "succeeded",
+      provider: "antigravity",
+      model: "nano-banana",
+      prompt: "single",
+      promptRevision: "c".repeat(64),
+      aspectRatio: "4:3",
+      assetMediaId: plate.id,
+      approvedMediaId: plate.id,
+      attemptCount: 1,
+      createdBy: "admin",
+    });
+
+    await db.insert(dishAnatomyParts).values({
+      dishId: dish.id,
+      mediaId: plate.id,
+      number: 1,
+      componentRef: "coconut-milk",
+      label: "Coconut Milk Broth",
+      xPct: "47.00",
+      yPct: "21.00",
+      assetVersion: version,
+      reviewState: "approved",
+    });
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/dishes/${dish.slug}/depth`,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as DepthBody;
+    expect(mediaOf(body).url).toContain("/illustration/single/");
+    expect(body.anatomy.parts).toHaveLength(1);
+    expect(body.anatomy.parts[0]?.label).toBe("Coconut Milk Broth");
+  });
+
+  it("returns media: null and parts: [] cleanly for a dish with no drawing", async () => {
+    const dish = await makeDish();
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/dishes/${dish.slug}/depth`,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as DepthBody;
+    expect(body.anatomy.media).toBeNull();
+    expect(body.anatomy.parts).toEqual([]);
+  });
+
+  it("clears approved_media_id on reject so rejecting an older approved plate never resurfaces it", async () => {
+    const dish = await makeDish();
+    const oldVersion = "4".repeat(64);
+    const newVersion = "5".repeat(64);
+
+    const oldMedia = oneRow(
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/illustration/old-rejected/illustration-1152.webp`,
+          mimeType: "image/webp",
+          byteSize: 100,
+          width: 1152,
+          height: 864,
+          variants: {},
+          assetVersion: oldVersion,
+          scopeCaption: "Old plate",
+          altText: "Old plate",
+          isAiIllustration: true,
+          provenance: {
+            provider: "antigravity",
+            model: "nano-banana",
+            generatedAt: "2026-12-20T00:00:00.000Z",
+          },
+        })
+        .returning({ id: media.id }),
+    );
+
+    const newMedia = oneRow(
+      await db
+        .insert(media)
+        .values({
+          storageKey: `dishes/${dish.slug}/illustration/current-live/illustration-1152.webp`,
+          mimeType: "image/webp",
+          byteSize: 120,
+          width: 1152,
+          height: 864,
+          variants: {},
+          assetVersion: newVersion,
+          scopeCaption: "Current approved plate",
+          altText: "Current approved plate",
+          isAiIllustration: true,
+          provenance: {
+            provider: "antigravity",
+            model: "nano-banana",
+            generatedAt: "2026-12-24T12:30:00.000Z",
+          },
+        })
+        .returning({ id: media.id }),
+    );
+    cleanupMediaIds.push(oldMedia.id, newMedia.id);
+
+    const insertedJobs = await db
+      .insert(anatomyIllustrationJobs)
+      .values([
+        {
+          dishId: dish.id,
+          preparationKey: "default",
+          briefRevisionHash: "d".repeat(64),
+          brief: { uploaded: true },
+          status: "succeeded",
+          provider: "antigravity",
+          model: "nano-banana",
+          prompt: "old",
+          promptRevision: "d".repeat(64),
+          aspectRatio: "4:3",
+          assetMediaId: oldMedia.id,
+          approvedMediaId: oldMedia.id,
+          attemptCount: 1,
+          createdBy: "admin",
+          createdAt: new Date("2026-12-20T00:00:00.000Z"),
+          updatedAt: new Date("2026-12-20T00:00:00.000Z"),
+        },
+        {
+          dishId: dish.id,
+          preparationKey: "default",
+          briefRevisionHash: "e".repeat(64),
+          brief: { uploaded: true },
+          status: "succeeded",
+          provider: "antigravity",
+          model: "nano-banana",
+          prompt: "new",
+          promptRevision: "e".repeat(64),
+          aspectRatio: "4:3",
+          assetMediaId: newMedia.id,
+          approvedMediaId: newMedia.id,
+          attemptCount: 1,
+          createdBy: "admin",
+          createdAt: new Date("2026-12-24T12:30:00.000Z"),
+          updatedAt: new Date("2026-12-24T12:35:00.000Z"),
+        },
+      ])
+      .returning({
+        id: anatomyIllustrationJobs.id,
+        assetMediaId: anatomyIllustrationJobs.assetMediaId,
+      });
+
+    const oldJob = insertedJobs.find((j) => j.assetMediaId === oldMedia.id);
+    expect(oldJob).toBeDefined();
+
+    await db.insert(dishAnatomyParts).values({
+      dishId: dish.id,
+      mediaId: newMedia.id,
+      number: 1,
+      componentRef: "scorpionfish",
+      label: "Scorpionfish",
+      xPct: "31.00",
+      yPct: "64.00",
+      assetVersion: newVersion,
+      reviewState: "approved",
+    });
+
+    // Reject the OLD previously-approved job.
+    await rejectIllustration(
+      (oldJob as { id: string }).id,
+      "admin",
+      "Superseded plate",
+    );
+
+    const [reloadedOld] = await db
+      .select({
+        status: anatomyIllustrationJobs.status,
+        approvedMediaId: anatomyIllustrationJobs.approvedMediaId,
+      })
+      .from(anatomyIllustrationJobs)
+      .where(eq(anatomyIllustrationJobs.id, (oldJob as { id: string }).id))
+      .limit(1);
+
+    expect(reloadedOld?.status).toBe("rejected");
+    expect(reloadedOld?.approvedMediaId).toBeNull();
+
+    // The depth route must STILL serve the current approved plate and its marker.
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/dishes/${dish.slug}/depth`,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as DepthBody;
+    expect(mediaOf(body).url).toContain("/illustration/current-live/");
+    expect(body.anatomy.parts).toHaveLength(1);
+    expect(body.anatomy.parts[0]?.label).toBe("Scorpionfish");
   });
 });
