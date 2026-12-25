@@ -661,4 +661,4 @@ built by scripts/ci-migration-chain.sh gustale_t_ea058a91
 | the live baseline (1,486 S6 / 1,354 statements) | `docs/briefs/atlas-baseline.md` |
 | the evidence chain | `docs/ADR-004-atlas-amendments.md` |
 | the ingredient backfill plan | `docs/RECIPES-INGREDIENT-BACKFILL-PLAN.md` |
-| the task state | `docs/RECIPES-TASK-RESUME.md` |
+| the task state | `gustale-state: .hermes/REPORTS/moved-from-public-2026-12-24/RECIPES-TASK-RESUME.md` |

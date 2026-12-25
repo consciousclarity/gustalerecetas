@@ -376,6 +376,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # The next steps hand the server's SSH key to a downloaded program.
+      # Check that program first (scripts/ci/verify-ssh-clients.sh).
+      - name: Get the SSH client check
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+      - name: Check the SSH programs before they get the key
+        id: ssh_client
+        run: bash scripts/ci/verify-ssh-clients.sh
+
       # The same check as the CI deploy: some GitHub runners (3.41.210.x
       # on 2026-12-11) cannot reach the server on port 22 at all. Wait up
       # to ~3 minutes, print this runner's IP, and fail before copying
@@ -410,8 +421,9 @@ jobs:
           ls -l nearby.tgz
 
       - name: Make room on the server
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
+          version: 1.8.2
           host: ${{ secrets.HOSTINGER_HOST }}
           username: ${{ secrets.HOSTINGER_USER }}
           key: ${{ secrets.HOSTINGER_SSH_KEY }}
@@ -425,8 +437,9 @@ jobs:
             [ "$free_kb" -gt 3145728 ] || { echo "less than 3 GB free; not deploying"; exit 1; }
 
       - name: Copy to the server
-        uses: appleboy/scp-action@v1
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:
+          version: 1.8.0
           host: ${{ secrets.HOSTINGER_HOST }}
           username: ${{ secrets.HOSTINGER_USER }}
           key: ${{ secrets.HOSTINGER_SSH_KEY }}
@@ -434,11 +447,12 @@ jobs:
           target: /srv/gustale-nearby/incoming
 
       - name: Install the release and switch to it
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         env:
           RELEASE: ${{ needs.build.outputs.release }}
           EXPECTED: ${{ needs.build.outputs.count }}
         with:
+          version: 1.8.2
           host: ${{ secrets.HOSTINGER_HOST }}
           username: ${{ secrets.HOSTINGER_USER }}
           key: ${{ secrets.HOSTINGER_SSH_KEY }}

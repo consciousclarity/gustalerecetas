@@ -280,7 +280,7 @@ jobs:
       # installing anything. So `pnpm/action-setup` has to come first,
       # exactly as it does in every other job here.
       - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           run_install: false
 
@@ -375,6 +375,14 @@ jobs:
           echo "needs_a11y=$needs_a11y" >> "$GITHUB_OUTPUT"
           echo "=> needs_api_image=$needs_api_image needs_web_image=$needs_web_image needs_a11y=$needs_a11y"
 
+      - name: The private-state guard
+        # This repository is public; agent state and session handoffs
+        # live in gustale-state. It runs in this job because a handoff
+        # is a docs-only change, and docs-only PRs skip `lint`.
+        run: |
+          python3 scripts/check-no-private-state.py --self-test
+          python3 scripts/check-no-private-state.py
+
       # The CI gate's own tests run HERE, in the one job that always
       # runs.
       #
@@ -411,6 +419,14 @@ jobs:
       - name: Extracted CI helper scripts' tests
         run: bash scripts/ci/test-ci-scripts.sh
 
+      # Runs the deploy's own trap, `deploy_container` and rollback
+      # helpers, cut out of this file, against a fake docker.
+      - name: A failed deploy puts the old containers back
+        run: |
+          python3 -c 'import yaml' 2>/dev/null \
+            || python3 -m pip install --quiet --disable-pip-version-check pyyaml
+          python3 scripts/ci/test-deploy-rollback.py
+
       # The CSS-token gate, in the job that ALWAYS runs.
       #
       # The lint job is skipped for a docs-only pull request, and a
@@ -442,6 +458,11 @@ jobs:
 
       - name: The design lane has no raw values
         run: node scripts/design/check-design-css.mjs
+
+      # A tag can be moved to other code, and the next deploy would run
+      # it with the server's SSH key.
+      - name: Third-party actions are pinned, and the SSH programs checked
+        run: bash scripts/ci/test-action-pins.sh
 
       # THE DIFFUSION GRAPH'S GATE, in the job that ALWAYS runs.
       #
@@ -534,6 +555,9 @@ jobs:
       # skipped.
       - name: The merge-group live-approval gate fails closed
         run: bash scripts/test-live-approval-merge-group-gate.sh
+
+      - name: The uptime check sees an outage, and alerts once
+        run: python3 scripts/ci/test-uptime.py
 
       # THE GATE'S STRUCTURE.
       #
@@ -668,7 +692,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           run_install: false
 
@@ -1557,7 +1581,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           run_install: false
 
@@ -1767,7 +1791,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           run_install: false
 
@@ -1910,7 +1934,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           run_install: false
 
@@ -1922,10 +1946,10 @@ jobs:
 
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -1938,7 +1962,7 @@ jobs:
       # live API at all, so gating the build on its reachability only added
       # flaky failures that skipped deploy. Removed.
       - name: Build and push API image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: apps/api/Dockerfile
@@ -2020,7 +2044,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           run_install: false
 
@@ -2030,7 +2054,7 @@ jobs:
           node-version: "22.23.4"
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       # The build date -- the commit date of the commit being built.
       #
@@ -2047,14 +2071,14 @@ jobs:
         run: echo "date=$(git log -1 --date=short --format=%cd "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push ${{ matrix.image }} variant
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: apps/web/Dockerfile
@@ -2191,6 +2215,17 @@ jobs:
         DEPLOY_BUILD_DIR: ${{ vars.GUSTALE_BUILD_DIR || '/home/deploy/gustale-build' }}
         DEPLOY_SSH_HOME: ${{ vars.GUSTALE_SSH_HOME || '/home/hermes' }}
       steps:
+        # The next steps hand the server's SSH key to a downloaded program.
+        # Check that program first (scripts/ci/verify-ssh-clients.sh).
+        - name: Get the SSH client check
+          uses: actions/checkout@v7
+          with:
+            sparse-checkout: scripts/ci
+            persist-credentials: false
+        - name: Check the SSH programs before they get the key
+          id: ssh_client
+          run: bash scripts/ci/verify-ssh-clients.sh
+
         # Twice (2026-12-10 15:12Z, 2026-12-11 03:06Z) the very first SSH
         # connection timed out ("dial tcp …:22: i/o timeout") and the
         # deploy failed before touching anything. On the server there was
@@ -2224,8 +2259,9 @@ jobs:
         # Always notify (success or failure). The notify step is wrapped
         # in `if: always()` and runs regardless of deploy outcome.
         - name: Deploy via SSH
-          uses: appleboy/ssh-action@v1
+          uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
           with:
+            version: 1.8.2
             host: ${{ secrets.HOSTINGER_HOST }}
             username: ${{ secrets.HOSTINGER_USER }}
             key: ${{ secrets.HOSTINGER_SSH_KEY }}
@@ -2332,7 +2368,15 @@ jobs:
               # REGARDLESS of `_DEPLOY_EXIT`, so a second failure is
               # never swallowed.
               trap '_LAST_CMD=${BASH_COMMAND}; rc=$?; if [ $rc -ne 0 ]; then echo "DEPLOY_FAILED_AT=${_LAST_CMD} (rc=$rc)" >> "$DEPLOY_LOG"; _DEPLOY_EXIT=$rc; fi' ERR
-              trap 'rc=$?; if [ "$rc" != "0" ]; then _DEPLOY_EXIT=$rc; fi; echo "DEPLOY_EXIT_CODE=${_DEPLOY_EXIT}" >> "$DEPLOY_LOG"; exit "${_DEPLOY_EXIT}"' EXIT
+              #
+              # THE ROLLBACK. Every failure path ends in the EXIT trap, so
+              # that is where a failed deploy puts the old containers back
+              # (scripts/ci/deploy-rollback.sh). `_DEPLOY_DONE` is set on the
+              # last line: a script that ends without it was cut short, and
+              # is a failure whatever `$?` says. The exit code is logged
+              # first, so a rollback that goes wrong cannot hide it.
+              _DEPLOY_DONE=0
+              trap 'rc=$?; if [ "$rc" != "0" ]; then _DEPLOY_EXIT=$rc; fi; if [ "$_DEPLOY_EXIT" = "0" ] && [ "$_DEPLOY_DONE" != "1" ]; then _DEPLOY_EXIT=1; fi; echo "DEPLOY_EXIT_CODE=${_DEPLOY_EXIT}" >> "$DEPLOY_LOG"; if [ "$_DEPLOY_EXIT" != "0" ] && declare -F rollback_swapped >/dev/null; then rollback_swapped || true; fi; exit "${_DEPLOY_EXIT}"' EXIT
 
               # --- Deploy lock ------------------------------------------------
               # A VPS-side lock, so that two deploys can never interleave
@@ -2397,8 +2441,9 @@ jobs:
                 # deploy the SAME container and must agree.
                 local BIND_ADDR="${DOCKER_BIND_ADDR:-127.0.0.1}"
                 echo "--- Deploying $NAME from $IMAGE on ${BIND_ADDR}:${HOST_PORT}:${CONTAINER_PORT} ---"
-                docker stop "$NAME" 2>/dev/null || true
-                docker rm   "$NAME" 2>/dev/null || true
+                # Stops the old container and renames it to $NAME-previous,
+                # so a failed deploy can put it back.
+                keep_previous "$NAME"
                 # shellcheck disable=SC2086
                 docker run -d --name "$NAME" --restart unless-stopped \
                   -p "${BIND_ADDR}:${HOST_PORT}:${CONTAINER_PORT}" $EXTRA_ARGS \
@@ -2624,6 +2669,12 @@ jobs:
                 exit 1
               fi
 
+              # --- The rollback helpers, from the SHA being deployed ---
+              # Sourced before the first swap. If the file is missing, stop
+              # here: nothing has been replaced yet.
+              # shellcheck disable=SC1091
+              . "$BUILD_DIR/scripts/ci/deploy-rollback.sh"
+
               # --- Step 3: deploy the new API image FIRST + healthcheck ---
               # Order matters: the web build that follows fetches from the
               # live API at http://127.0.0.1:4000, so the new API must be
@@ -2708,6 +2759,16 @@ jobs:
                 exit 1
               fi
 
+              # /health says the process is up; it never touches the database.
+              # /ready runs a query. An API with a wrong DB password passes
+              # the first and fails the second (the 2026-11-06 outage).
+              echo "--- Confirming the new API can reach its database (/ready) ---"
+              if ! curl -fsS --retry 5 --retry-delay 2 --retry-all-errors --max-time 10 "http://127.0.0.1:4000/ready" >/dev/null; then
+                echo "::error::the new API is up but /ready is not 200: it cannot reach the database"
+                echo "DEPLOY_FAILED_AT=api not ready" >> "$DEPLOY_LOG"
+                exit 1
+              fi
+
               # --- Step 4: build the web images with the NEW API live ---
               # `build-web-live.sh` does `BUILD_DATA_SOURCE=live` and
               # fetches from http://127.0.0.1:4000, which is now the
@@ -2723,7 +2784,7 @@ jobs:
               # so the verify step's `docker image inspect` resolves.
               echo "--- Running build-web-live.sh at SHA=$SHA from $BUILD_DIR (against new API, no push) ---"
               ( cd "$BUILD_DIR" && GUSTALE_NO_PUSH=1 GUSTALE_WEB_LIVE_TAG_FILE="$TAG_FILE" ./scripts/hermes/build-web-live.sh "$SHA" ) || {
-                echo "::error::build-web-live.sh failed; gustale-api already swapped (rollback path needed) — see DEPLOY_LOG"
+                echo "::error::build-web-live.sh failed; rolling gustale-api back — see DEPLOY_LOG"
                 echo "DEPLOY_FAILED_AT=build-web-live" >> "$DEPLOY_LOG"
                 exit 1
               }
@@ -2838,8 +2899,11 @@ jobs:
               # The guard for this is scripts/hermes/test-ci-deploy-web-port.py.
               deploy_container "gustale-web-geo" "$WEB_GEO_IMAGE" "4002" "4001"
 
-              echo "--- Waiting 10s for containers to boot + healthcheck ---"
-              sleep 10
+              # Poll, do not sleep once and judge: a failure here now rolls
+              # back, so a container that is only slow to start must not be
+              # mistaken for a broken one.
+              echo "--- Waiting up to 90s for the web container to be healthy ---"
+              wait_healthy "gustale-web-geo" 45 || true
 
               echo "--- Verifying ALL containers are Up + healthy ---"
               FAILED=0
@@ -2856,11 +2920,15 @@ jobs:
               if [ "$FAILED" = "1" ]; then
                 exit 1
               fi
+              # Both containers are proven. From here a failure still fails
+              # the deploy, but it no longer undoes it.
+              commit_swapped
 
               echo "--- Pruning old images ---"
               docker image prune -f
 
               echo "--- Deploy OK ---"
+              _DEPLOY_DONE=1
               echo 0 > /tmp/deploy_exit
 
         # ── Real verify ──────────────────────────────────────────────
@@ -2882,9 +2950,12 @@ jobs:
 
         # Any of those failing fails the job.
         - name: Real verify
-          if: always()
-          uses: appleboy/ssh-action@v1
+          # Also after a failed deploy, but never after a failed check of
+          # the SSH program: this step hands it the key as well.
+          if: always() && steps.ssh_client.outcome == 'success'
+          uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
           with:
+            version: 1.8.2
             host: ${{ secrets.HOSTINGER_HOST }}
             username: ${{ secrets.HOSTINGER_USER }}
             key: ${{ secrets.HOSTINGER_SSH_KEY }}
@@ -3060,8 +3131,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          R_CHANGES: ${{ needs.changes.result }}
         run: |
           set -euo pipefail
+          # The `changes` job holds the guards that must run on EVERY
+          # pull request. A docs-only one skips the jobs the script
+          # judges, so a failed guard has to be refused here.
+          if [ "$R_CHANGES" != "success" ]; then
+            echo "::error::CI gate failed: 'Detect changed paths' concluded with '$R_CHANGES'"
+            exit 1
+          fi
           python3 scripts/check-ci-gate.py "${{ github.event.pull_request.number || 0 }}"
 
       - name: Judge the CI result (merge group)
