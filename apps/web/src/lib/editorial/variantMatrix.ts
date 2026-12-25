@@ -226,14 +226,15 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
   const how = new Map(input.variants.map((v) => [v.id, v.howAchieved ?? ""]));
   const rows: MatrixRow[] = input.variants.map((v) => {
     words.set(v.id, placeWords(v, input.variants, input.dishName));
+    const place =
+      [v.region, v.country]
+        .filter((p, i, a) => p && a.indexOf(p) === i)
+        .join(" · ") || null;
     return {
       key: v.id,
-      name: v.label,
+      name: v.label.trim() || place || "",
       nameLocal: v.labelLocal && v.labelLocal !== v.label ? v.labelLocal : null,
-      place:
-        [v.region, v.country]
-          .filter((p, i, a) => p && a.indexOf(p) === i)
-          .join(" · ") || null,
+      place,
       differs: v.whatChanges,
       additions: [],
       base: v.axes.base_thickener ?? null,
@@ -270,17 +271,22 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
     return tie ? null : best;
   };
 
+  const foldedRows = new Set<string>();
+
   /** All three texts of a note, and its source when any of them is kept. */
   const foldNote = (row: MatrixRow, note: DepthPracticeNote) => {
     const known = how.get(row.key);
     const kept = [note.whatChanges, note.howAchieved, note.whatIsPerceived]
       .map((text) => fold(row, text, known))
       .some(Boolean);
-    if (kept && note.citation)
-      row.citations.push({
-        citation: note.citation,
-        evidence: note.evidence ?? "unverified",
-      });
+    if (kept) {
+      foldedRows.add(row.key);
+      if (note.citation)
+        row.citations.push({
+          citation: note.citation,
+          evidence: note.evidence ?? "unverified",
+        });
+    }
   };
 
   const shared: DepthPracticeNote[] = [];
@@ -288,7 +294,6 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
   const components: DepthPracticeNote[] = input.notes.filter(
     (n) => n.kind === "component_link" && n.whatChanges?.trim(),
   );
-  const titled = new Set<string>();
 
   const preparations = input.notes
     .filter(
@@ -315,11 +320,9 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
 
     const target = rowFor(note.label, text);
     if (target && note.dimension !== null) {
-      const alone = target.key.startsWith("place:") && !titled.has(target.key);
-      if (alone) {
+      if (!target.name.trim() && target.key.startsWith("place:")) {
         const place = target.key.slice("place:".length);
-        target.name = `${place[0]?.toUpperCase()}${place.slice(1)} ${input.dishName.toLowerCase()}`;
-        titled.add(target.key);
+        target.name = `${place[0]?.toUpperCase() ?? ""}${place.slice(1)}`;
       }
       foldNote(target, note);
       continue;
@@ -344,9 +347,12 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
         note.label.toLowerCase().startsWith(input.dishName.toLowerCase()));
     if (form || namedForm) {
       const key = place && !form ? `place:${place}` : `note:${note.id}`;
+      const placeFallback =
+        note.region?.trim() ||
+        (place ? `${place[0]?.toUpperCase() ?? ""}${place.slice(1)}` : "");
       rows.push({
         key,
-        name: note.label,
+        name: note.label.trim() || placeFallback,
         nameLocal: note.labelLocal,
         place: form ?? note.region ?? null,
         differs: note.whatChanges,
@@ -401,11 +407,14 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
     ownedCulture.add(item.id);
   }
 
-  // One row compares nothing. Its note goes back to the shared technique.
+  // One row compares nothing. Its note goes back to the shared technique —
+  // unless additional notes were folded into it (otherwise their details and
+  // citations would be dropped).
   if (
     rows.length === 1 &&
     input.variants.length === 0 &&
-    ownedCulture.size === 0
+    ownedCulture.size === 0 &&
+    !foldedRows.has(rows[0]?.key ?? "")
   ) {
     const only = preparations.find((n) => n.label === rows[0]?.name);
     if (only)

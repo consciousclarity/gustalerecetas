@@ -377,7 +377,15 @@ const seoDescription = isGeo
 // A page that carries its own canonical is the tell. One helper, one
 // answer.
 const siteOrigin = siteOriginFor();
-const alternates = hreflangAlternates(slug as string, SITE_LOCALES, siteOrigin);
+const translatedSet = new Set(data?.translatedLocales ?? ["en"]);
+const indexableLocales = SITE_LOCALES.filter(
+  (l) => l === "en" || translatedSet.has(l),
+);
+const alternates = hreflangAlternates(
+  slug as string,
+  indexableLocales,
+  siteOrigin,
+);
 const localeUrls = Object.fromEntries(
   SITE_LOCALES.map((l) => [l, `${siteOrigin}${dishUrl(l, slug as string)}`]),
 );
