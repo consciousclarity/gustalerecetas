@@ -39,6 +39,7 @@ import {
   SITE_LOCALES,
   siteOrigin as siteOriginFor,
 } from "../../lib/locales";
+import { resolveDishOgImage } from "../../lib/ogImage";
 import {
   buildPracticeSection,
   hasPracticeContent,
@@ -380,6 +381,9 @@ const alternates = hreflangAlternates(slug as string, SITE_LOCALES, siteOrigin);
 const localeUrls = Object.fromEntries(
   SITE_LOCALES.map((l) => [l, `${siteOrigin}${dishUrl(l, slug as string)}`]),
 );
+const dishOgImage = data
+  ? resolveDishOgImage(data.coverImage, data.media, data.dish.name, siteOrigin)
+  : null;
 
 // The English page IS the English one, so it never shows the
 // fallback notice. The notice belongs to the locale pages.
@@ -396,6 +400,10 @@ const servedEnglish =
       alternates={alternates}
       localeUrls={localeUrls}
       canonicalUrl={localeUrls["en"]}
+      ogImage={dishOgImage?.url}
+      ogImageWidth={dishOgImage?.width ?? undefined}
+      ogImageHeight={dishOgImage?.height ?? undefined}
+      ogImageAlt={dishOgImage?.alt}
     >
       <DishPageBody
         model={model}
@@ -408,6 +416,10 @@ const servedEnglish =
       title={seoTitle}
       description={seoDescription}
       locale="en"
+      ogImage={dishOgImage?.url}
+      ogImageWidth={dishOgImage?.width ?? undefined}
+      ogImageHeight={dishOgImage?.height ?? undefined}
+      ogImageAlt={dishOgImage?.alt}
       // ONE SITE, ONE LOCALE SET. The hub is a SECTION of this dish
       // page, so it declares the SAME alternates and the SAME
       // locale URLs the page does — there is no second page on a

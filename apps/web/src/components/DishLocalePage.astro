@@ -35,6 +35,7 @@ import { buildLocales } from "../lib/buildScope";
 import { buildDishPageModel } from "../lib/dishPageModel";
 import { getFilterPageIndex, pathPageSlugs } from "../lib/filterPages";
 import { type CoreLocale, dishUrl, hreflangAlternates } from "../lib/locales";
+import { resolveDishOgImage } from "../lib/ogImage";
 import DishPageBody from "./DishPageBody.astro";
 
 export interface Props {
@@ -106,6 +107,9 @@ const seoDescription =
   data?.dish?.description ??
   data?.dish?.shortDescription ??
   "A digital culinary archive.";
+const dishOgImage = data
+  ? resolveDishOgImage(data.coverImage, data.media, data.dish.name, origin)
+  : null;
 ---
 
 <Layout
@@ -115,6 +119,10 @@ const seoDescription =
   alternates={alternates}
   localeUrls={localeUrls}
   canonicalUrl={localeUrls[locale]}
+  ogImage={dishOgImage?.url}
+  ogImageWidth={dishOgImage?.width ?? undefined}
+  ogImageHeight={dishOgImage?.height ?? undefined}
+  ogImageAlt={dishOgImage?.alt}
 >
   {data ? (
     <>

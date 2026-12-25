@@ -1807,6 +1807,7 @@ async function allHtmlPages(dir) {
 const allPages = await allHtmlPages(DIST);
 const internalLeaks = [];
 const placeholderLeaks = [];
+const svgOgImages = [];
 for (const page of allPages) {
   for (const term of FORBIDDEN_INTERNAL_TERMS) {
     if (page.html.includes(term)) {
@@ -1823,7 +1824,28 @@ for (const page of allPages) {
         placeholders.map((t) => `<${t}>`).join(", "),
     );
   }
+  const ogMatch = page.html.match(
+    /<meta\s+[^>]*property="og:image"[^>]*content="([^"]+)"/i,
+  );
+  if (ogMatch) {
+    const ogUrl = ogMatch[1].split(/[?#]/, 1)[0] ?? "";
+    if (ogUrl.toLowerCase().endsWith(".svg")) {
+      svgOgImages.push(`${page.path.replace(DIST, "dist/")} -> ${ogMatch[1]}`);
+    }
+  }
 }
+
+check(
+  "no page uses an SVG as og:image",
+  svgOgImages.length === 0,
+  svgOgImages.length === 0
+    ? ""
+    : `${svgOgImages.length} page(s):\n      ${svgOgImages
+        .slice(0, 10)
+        .join(
+          "\n      ",
+        )}${svgOgImages.length > 10 ? `\n      …and ${svgOgImages.length - 10} more` : ""}`,
+);
 
 check(
   "no page contains the association's internal explanation field",
