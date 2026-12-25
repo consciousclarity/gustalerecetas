@@ -300,4 +300,17 @@ else
     exit 1
   fi
 fi
+
+# gus-262 is guarded on the thirteen LIVE dish ids. CI's ephemeral database
+# holds none of them, so here it must skip cleanly or prove itself.
+require_file "db/migrations/gus-262-wrong-dish-names.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-262-wrong-dish-names.sql (the wrong dish names come out)"
+else
+  run_psql -f db/migrations/gus-262-wrong-dish-names.sql 2>&1 | tee "$LOG_DIR/mgus262.log"
+  if ! grep -qE 'skipped cleanly|GUS262_WRONG_DISH_NAMES_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus262.log"; then
+    echo "::error::the gus-262 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
 apply_sql "Apply the WP-C4 thread fixtures" "packages/db/seed-wp-c4-thread-fixtures.sql"
