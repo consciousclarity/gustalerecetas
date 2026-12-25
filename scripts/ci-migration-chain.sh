@@ -642,6 +642,7 @@ MIGRATION_0081=db/migrations/0081_ramen_ingredients.sql
 MIGRATION_0082=db/migrations/0082_ramen_page_fixes.sql
 MIGRATION_GUS261=db/migrations/gus-261-unsourced-pilots-to-draft.sql
 MIGRATION_GUS262=db/migrations/gus-262-wrong-dish-names.sql
+MIGRATION_GUS263=db/migrations/gus-263-wrong-first-lines.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -2000,6 +2001,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS262" >/tmp/mgus262.log 2>&1 \
   || { echo "FAILED: gus-262"; grep -E 'ERROR|NOTICE' /tmp/mgus262.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS262_WRONG_DISH_NAMES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus262.log \
   || { echo "FAILED: gus-262 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-263 -- the wrong first lines. Guarded on the seven LIVE dish ids,
+# so on this fixture database it must report that it skipped.
+echo "--- gus-263 the wrong first lines"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS263" >/tmp/mgus263.log 2>&1 \
+  || { echo "FAILED: gus-263"; grep -E 'ERROR|NOTICE' /tmp/mgus263.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS263_WRONG_FIRST_LINES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus263.log \
+  || { echo "FAILED: gus-263 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # The constraint tests a THIRD time — against the FINAL schema.
