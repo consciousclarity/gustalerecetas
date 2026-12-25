@@ -1311,9 +1311,12 @@ const HOST = "0.0.0.0";
  */
 function detailInLanguage(detail, language) {
   const asked = (language ?? "").trim().toLowerCase();
-  const translatedLocales = Array.isArray(detail.translatedLocales)
-    ? detail.translatedLocales
-    : ["en"];
+  // The mock/snapshot only stores English prose (fetch-live-snapshot.mjs
+  // captures `/api/dishes/:slug` in English, which may carry the live API's
+  // `translatedLocales` list even though the snapshot has no translated body).
+  // So a snapshot/mock response can only honestly serve English prose.
+  const hasTranslatedProse = false;
+  const translatedLocales = ["en"];
   if (!asked || asked === "en") {
     return {
       ...detail,
@@ -1324,11 +1327,6 @@ function detailInLanguage(detail, language) {
   }
   const names = Array.isArray(detail.names) ? detail.names : [];
   const match = names.find((n) => (n.language ?? "").toLowerCase() === asked);
-  // A page counts as translated only when its main text is in that language.
-  // A translated name alone is NOT enough: the snapshot/mock carries English
-  // prose, so unless the fixture explicitly declares translated prose for
-  // `asked`, the mock serves English and reports `locale: "en"`.
-  const hasTranslatedProse = translatedLocales.includes(asked);
   if (!hasTranslatedProse) {
     return {
       ...detail,
