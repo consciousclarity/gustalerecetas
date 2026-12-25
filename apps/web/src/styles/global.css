@@ -782,6 +782,23 @@ h4 {
   color: var(--accent);
 }
 
+@media (max-width: 899px) {
+  .gst-foot .fl {
+    gap: 8px 20px;
+  }
+  .gst-foot .fl a,
+  .gst-foot .foot-domain {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .auth-card input,
+  .auth-card button[type="submit"] {
+    min-height: 44px;
+  }
+}
+
 /* ============================================================
    PAGE-SPECIFIC — DISHES LIST
    ============================================================ */
@@ -7639,6 +7656,13 @@ body.nav-panel-open {
 }
 .gst-locale-notice__link:hover {
   text-decoration: underline;
+}
+@media (max-width: 899px) {
+  .gst-locale-notice__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 
 /* ─── The family page's taxonomy panel ─────────────────────────────────

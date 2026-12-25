@@ -843,6 +843,11 @@ a.compare-citation:hover {
     padding: var(--space-4);
   }
 
+  .compare-field__select,
+  .compare-quick {
+    min-height: 44px;
+  }
+
   .compare-picker__row {
     flex-direction: column;
     align-items: stretch;
