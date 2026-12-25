@@ -40,7 +40,7 @@
  *   5. The GEO build's flattened form (dish.html files, no
  *      directories) still works.
  */
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -186,6 +186,59 @@ console.log("=== the sitemap's dish-slug collection ===\n");
     count === 2,
     `expected 2 dishes, the generator reported ${count}`,
   );
+}
+
+// ── 6. Untranslated (noindex) locale dish pages leave sitemap & hreflang ──
+{
+  const dist = await mkdtemp(join(tmpdir(), "sitemap-noindex-"));
+  try {
+    await dish(dist, "pad-thai");
+    await mkdir(join(dist, "de", "dishes", "pad-thai"), { recursive: true });
+    await writeFile(
+      join(dist, "de", "dishes", "pad-thai", "index.html"),
+      '<html><head><meta name="robots" content="noindex, follow"></head></html>',
+    );
+    await mkdir(join(dist, "es", "dishes", "pad-thai"), { recursive: true });
+    await writeFile(
+      join(dist, "es", "dishes", "pad-thai", "index.html"),
+      "<html><head><title>Pad Thai</title></head></html>",
+    );
+
+    const { execFile } = await import("node:child_process");
+    const { promisify } = await import("node:util");
+    const run = promisify(execFile);
+    await run("node", [
+      join(REPO, "scripts", "generate_sitemaps.mjs"),
+      "--dist",
+      dist,
+      "--domain",
+      "geo",
+      "--locales",
+      "en,de,es",
+    ]);
+
+    const smEn = await readFile(join(dist, "sitemap-en.xml"), "utf-8");
+    const smDe = await readFile(join(dist, "sitemap-de.xml"), "utf-8");
+    const smEs = await readFile(join(dist, "sitemap-es.xml"), "utf-8");
+
+    check(
+      "untranslated /de/dishes/pad-thai is omitted from sitemap-de.xml",
+      !smDe.includes("/de/dishes/pad-thai"),
+      "found /de/dishes/pad-thai in sitemap-de.xml",
+    );
+    check(
+      "untranslated de alternate is omitted from sitemap-en.xml hreflang",
+      !smEn.includes('hreflang="de"'),
+      "found hreflang=de in sitemap-en.xml",
+    );
+    check(
+      "translated /es/dishes/pad-thai stays in sitemap-es.xml and sitemap-en.xml hreflang",
+      smEs.includes("/es/dishes/pad-thai") && smEn.includes('hreflang="es"'),
+      "missing translated es entry or alternate",
+    );
+  } finally {
+    await rm(dist, { recursive: true, force: true });
+  }
 }
 
 console.log(`\n=== ${passed} passed, ${failed} failed ===`);
