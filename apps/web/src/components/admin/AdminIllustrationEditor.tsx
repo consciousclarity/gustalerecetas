@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { resolveApprovalCaption } from "../../lib/adminIllustrationUpload";
+import {
+  resolveApprovalAltText,
+  resolveApprovalCaption,
+} from "../../lib/adminIllustrationUpload";
 import {
   clickToPercent,
   conflictingPairs,
@@ -148,6 +151,8 @@ export function AdminIllustrationEditor({ slug }: Props) {
   const [uploadModel, setUploadModel] = useState("nano-banana");
   const [uploadIsAi, setUploadIsAi] = useState(true);
   const [uploadScopeCaption, setUploadScopeCaption] = useState("");
+  const [uploadAltText, setUploadAltText] = useState("");
+  const [approvalAltText, setApprovalAltText] = useState("");
   const [uploadPrompt, setUploadPrompt] = useState("");
   const [uploadBusy, setUploadBusy] = useState(false);
 
@@ -403,11 +408,17 @@ export function AdminIllustrationEditor({ slug }: Props) {
         slug,
       });
 
+      const altText = resolveApprovalAltText({
+        approvalAltText,
+        uploadAltText,
+        fallbackCaption: caption,
+      });
+
       const result = await approveAdminIllustration(
         slug,
         job.id,
         caption,
-        caption,
+        altText,
       );
       say(
         result.invalidatedPartCount > 0
@@ -885,6 +896,17 @@ export function AdminIllustrationEditor({ slug }: Props) {
         </label>
 
         <label>
+          Description for screen readers (alt text, optional)
+          <textarea
+            rows={2}
+            maxLength={400}
+            value={uploadAltText}
+            onChange={(e) => setUploadAltText(e.target.value)}
+            placeholder="A shallow bowl of orange saffron broth with four different pieces of poached fish…"
+          />
+        </label>
+
+        <label>
           How it was made (optional)
           <textarea
             rows={2}
@@ -921,6 +943,17 @@ export function AdminIllustrationEditor({ slug }: Props) {
       {jobs.length > 0 && (
         <fieldset className="admin-fieldset">
           <legend>Generations</legend>
+          <label>
+            Description for screen readers (alt text, used on Approve — falls
+            back to the caption if blank)
+            <textarea
+              rows={2}
+              maxLength={400}
+              value={approvalAltText}
+              onChange={(e) => setApprovalAltText(e.target.value)}
+              placeholder="A shallow bowl of orange saffron broth with four different pieces of poached fish…"
+            />
+          </label>
           <ul
             className="admin-illustration-jobs"
             style={{

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   postFinishedPlate,
+  resolveApprovalAltText,
   resolveApprovalCaption,
   UploadApiError,
 } from "./adminIllustrationUpload.ts";
@@ -402,5 +403,40 @@ describe("resolveApprovalCaption — the caption an approval publishes", () => {
     });
 
     assert.equal(caption, "An illustration of laksa.");
+  });
+});
+
+describe("resolveApprovalAltText", () => {
+  it("prefers explicit approval alt text over upload alt text and caption", () => {
+    assert.equal(
+      resolveApprovalAltText({
+        approvalAltText: "  A shallow bowl of orange saffron broth.  ",
+        uploadAltText: "Upload alt",
+        fallbackCaption: "Scope caption",
+      }),
+      "A shallow bowl of orange saffron broth.",
+    );
+  });
+
+  it("falls back to upload alt text when approval alt text is blank", () => {
+    assert.equal(
+      resolveApprovalAltText({
+        approvalAltText: "   ",
+        uploadAltText: "Four pieces of poached fish in saffron broth.",
+        fallbackCaption: "Scope caption",
+      }),
+      "Four pieces of poached fish in saffron broth.",
+    );
+  });
+
+  it("falls back to the resolved scope caption when no alt text is entered", () => {
+    assert.equal(
+      resolveApprovalAltText({
+        approvalAltText: "",
+        uploadAltText: "  ",
+        fallbackCaption: "One plate of Marseille bouillabaisse.",
+      }),
+      "One plate of Marseille bouillabaisse.",
+    );
   });
 });
