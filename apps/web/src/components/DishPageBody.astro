@@ -286,7 +286,7 @@ const updatedOn = data?.dish.updatedAt
               ingredients={data.ingredients ?? []}
               knownIngredientSlugs={ingredientPageSlugs}
               hasDepthBundle
-              client:load
+              client:visible
             />
           ) : null}
           {chapters.craft.components.length > 0 ? (
@@ -412,7 +412,7 @@ const updatedOn = data?.dish.updatedAt
             <DishPractice
               notes={depth?.practice?.notes ?? []}
               dishName={data.dish.name}
-              client:load
+              client:visible
             />
           ) : null}
 
@@ -509,7 +509,7 @@ const updatedOn = data?.dish.updatedAt
     {/* Edit button — separate island so it's auth-gated but the rest of
     the dish page remains a static, fast, fully-cached page. */}
     <div class="wrap" style="padding-bottom: var(--space-8);">
-      <EditDishButton slug={data.dish.slug} client:load />
+      <EditDishButton slug={data.dish.slug} client:visible />
     </div>
       </div>
     </div>
