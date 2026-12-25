@@ -59,6 +59,7 @@
  */
 
 import {
+  anatomyIllustrationJobs,
   citations,
   db,
   dishAnatomyParts,
@@ -72,7 +73,7 @@ import {
   media,
   sources,
 } from "@gustale/db";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { httpError } from "../errors.js";
@@ -393,20 +394,23 @@ async function hasIllustrationColumns(database: typeof db): Promise<boolean> {
       EXISTS (
         SELECT 1 FROM information_schema.columns
          WHERE table_name = 'media' AND column_name = 'provenance'
-      ) AS media_provenance
+      ) AS media_provenance,
+      to_regclass('public.anatomy_illustration_jobs') IS NOT NULL AS jobs_table
   `);
   const list = rows as unknown as {
     parts_state: boolean;
     parts_version: boolean;
     media_flag: boolean;
     media_provenance: boolean;
+    jobs_table: boolean;
   }[];
   const row = list[0];
   return Boolean(
     row?.parts_state &&
       row?.parts_version &&
       row?.media_flag &&
-      row?.media_provenance,
+      row?.media_provenance &&
+      row?.jobs_table,
   );
 }
 
@@ -899,8 +903,34 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
       .where(eq(dishAnatomyParts.dishId, dishId))
       .orderBy(asc(dishAnatomyParts.number));
 
+    // When the illustration job table is present, look up the dish's
+    // currently approved drawing (`approved_media_id`, newest approval
+    // first). That explicit approval always wins over older plates.
+    const approvedJobRows = anatomyHasIllustration
+      ? await db
+          .select({ approvedMediaId: anatomyIllustrationJobs.approvedMediaId })
+          .from(anatomyIllustrationJobs)
+          .where(
+            and(
+              eq(anatomyIllustrationJobs.dishId, dishId),
+              isNotNull(anatomyIllustrationJobs.approvedMediaId),
+            ),
+          )
+          .orderBy(
+            desc(anatomyIllustrationJobs.updatedAt),
+            desc(anatomyIllustrationJobs.id),
+          )
+          .limit(1)
+      : [];
+    const approvedMediaId = approvedJobRows[0]?.approvedMediaId ?? null;
+
     // The anatomy drawing is ONE media row that the parts hang off.
-    const mediaIds = [...new Set(anatomyRows.map((r) => r.mediaId))];
+    const mediaIds = [
+      ...new Set([
+        ...anatomyRows.map((r) => r.mediaId),
+        ...(approvedMediaId ? [approvedMediaId] : []),
+      ]),
+    ];
     const mediaRows = mediaIds.length
       ? await db
           .select({
@@ -974,27 +1004,29 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
 
     // THE DRAWING THE READER SEES.
     //
-    // One picture, chosen deliberately (see the ORDER BY above). The
-    // parts that go with it are the parts that hang off THAT picture.
-    const readerMedia = mediaRows[0] ?? null;
+    // 1. If an editorial approval exists in `anatomy_illustration_jobs`,
+    //    its `approved_media_id` wins (so replacing an existing plate
+    //    actually serves the new plate instead of the oldest one).
+    // 2. Otherwise fall back to `mediaRows[0]` (oldest uploadedAt, id),
+    //    preserving hand-authored drawings with no job row.
+    const approvedMedia = approvedMediaId
+      ? (mediaRows.find((m) => m.id === approvedMediaId) ?? null)
+      : null;
+    const readerMedia = approvedMedia ?? mediaRows[0] ?? null;
 
     // ── the parts that may be shown ──────────────────────────────────
     //
-    // A part is shown when it is confirmed against the picture the
-    // reader is being shown. Two things can make it not confirmed:
+    // A part is shown when it belongs to `readerMedia` AND is confirmed
+    // against it. Three things can exclude a part:
     //
+    //   - `media_id !== readerMedia.id` -- belongs to a different plate;
     //   - `review_state = 'needs_review'` -- the picture was replaced
     //     and this part was never re-checked;
     //   - `asset_version` does not match the picture's -- this part WAS
     //     confirmed, but against a DIFFERENT picture.
     //
-    // Either one hides the part. A stale coordinate rendered on a new
-    // picture is a reader being told something false about where a
-    // component sits.
-    //
-    // A part with NO `asset_version` is shown: it was confirmed by the
-    // editorial process that hand-authored the drawing, and it is the
-    // only live anatomy the site has.
+    // A part with NO `asset_version` on `readerMedia` is shown: it was
+    // confirmed by the editorial process that hand-authored the drawing.
     const readerAssetVersion =
       anatomyHasIllustration && readerMedia
         ? ((readerMedia as { assetVersion?: string | null }).assetVersion ??
@@ -1002,6 +1034,7 @@ export function registerDishDepthRoutes(app: FastifyInstance): void {
         : null;
 
     const visibleRows = anatomyRows.filter((row) => {
+      if (readerMedia && row.mediaId !== readerMedia.id) return false;
       if (!anatomyHasIllustration) return true;
       const r = row as {
         reviewState?: string | null;
