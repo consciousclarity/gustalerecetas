@@ -141,18 +141,18 @@ export function resolveApprovalCaption(
  * otherwise it falls back cleanly to the resolved scope caption.
  */
 export interface ApprovalAltTextSources {
-  /** Dedicated alt text entered in the review/approval panel. */
-  approvalAltText?: string | undefined;
-  /** Alt text entered in the finished-plate upload panel. */
-  uploadAltText?: string | undefined;
-  /** Resolved scope caption used as the fallback when no alt text is given. */
+  /** Dedicated alt text entered in THIS job's own review box right now. */
+  jobApprovalAltText?: string | undefined;
+  /** Alt text stored on THIS job's brief row at upload time (survives reload). */
+  jobBriefAltText?: string | undefined;
+  /** Resolved scope caption for THIS job, used as fallback when blank. */
   fallbackCaption: string;
 }
 
 export function resolveApprovalAltText(
   sources: ApprovalAltTextSources,
 ): string {
-  const candidates = [sources.approvalAltText, sources.uploadAltText];
+  const candidates = [sources.jobApprovalAltText, sources.jobBriefAltText];
   for (const candidate of candidates) {
     if (typeof candidate !== "string") continue;
     const trimmed = candidate.trim();

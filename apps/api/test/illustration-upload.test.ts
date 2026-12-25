@@ -989,4 +989,73 @@ describe("the finished-plate upload path", () => {
     expect(staleParts[0]?.reviewState).toBe("needs_review");
     expect(staleParts[0]?.assetVersion).toBeNull();
   });
+
+  it("stores each uploaded picture's own altText on its job and media row when two pictures wait", async () => {
+    const dish = await makeDish();
+
+    const first = await upload(
+      dish.slug,
+      {
+        name: "file",
+        filename: "plate-a.jpg",
+        contentType: "image/jpeg",
+        bytes: await makeImage("jpeg", 800, 600),
+      },
+      {
+        ...baseFields(),
+        scopeCaption: "Caption for plate A.",
+        altText: "Visual alt text for plate A.",
+      },
+    );
+    expect(first.status).toBe(201);
+    const firstJob = first.body.job as Record<string, unknown>;
+    cleanupJobIds.push(firstJob.id as string);
+    cleanupMediaIds.push(firstJob.assetMediaId as string);
+
+    const second = await upload(
+      dish.slug,
+      {
+        name: "file",
+        filename: "plate-b.jpg",
+        contentType: "image/jpeg",
+        bytes: await makeImage("jpeg", 900, 675),
+      },
+      {
+        ...baseFields(),
+        scopeCaption: "Caption for plate B.",
+        altText: "Visual alt text for plate B.",
+      },
+    );
+    expect(second.status).toBe(201);
+    const secondJob = second.body.job as Record<string, unknown>;
+    cleanupJobIds.push(secondJob.id as string);
+    cleanupMediaIds.push(secondJob.assetMediaId as string);
+
+    const listRes = await app.inject({
+      method: "GET",
+      url: `/api/admin/dishes/${dish.slug}/illustrations`,
+    });
+    expect(listRes.statusCode).toBe(200);
+    const listed = listRes.json() as {
+      jobs: Array<{ id: string; brief?: { altText?: string } }>;
+    };
+
+    const listedFirst = listed.jobs.find((j) => j.id === firstJob.id);
+    const listedSecond = listed.jobs.find((j) => j.id === secondJob.id);
+    expect(listedFirst?.brief?.altText).toBe("Visual alt text for plate A.");
+    expect(listedSecond?.brief?.altText).toBe("Visual alt text for plate B.");
+
+    const [firstMedia] = await db
+      .select({ altText: media.altText })
+      .from(media)
+      .where(eq(media.id, firstJob.assetMediaId as string))
+      .limit(1);
+    const [secondMedia] = await db
+      .select({ altText: media.altText })
+      .from(media)
+      .where(eq(media.id, secondJob.assetMediaId as string))
+      .limit(1);
+    expect(firstMedia?.altText).toBe("Visual alt text for plate A.");
+    expect(secondMedia?.altText).toBe("Visual alt text for plate B.");
+  });
 });

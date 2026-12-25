@@ -407,36 +407,76 @@ describe("resolveApprovalCaption — the caption an approval publishes", () => {
 });
 
 describe("resolveApprovalAltText", () => {
-  it("prefers explicit approval alt text over upload alt text and caption", () => {
+  it("prefers this job's typed alt text over its stored brief alt text and caption", () => {
     assert.equal(
       resolveApprovalAltText({
-        approvalAltText: "  A shallow bowl of orange saffron broth.  ",
-        uploadAltText: "Upload alt",
+        jobApprovalAltText: "  A shallow bowl of orange saffron broth.  ",
+        jobBriefAltText: "Stored upload alt",
         fallbackCaption: "Scope caption",
       }),
       "A shallow bowl of orange saffron broth.",
     );
   });
 
-  it("falls back to upload alt text when approval alt text is blank", () => {
+  it("falls back to this job's stored brief alt text when the input is blank", () => {
     assert.equal(
       resolveApprovalAltText({
-        approvalAltText: "   ",
-        uploadAltText: "Four pieces of poached fish in saffron broth.",
+        jobApprovalAltText: "   ",
+        jobBriefAltText: "Four pieces of poached fish in saffron broth.",
         fallbackCaption: "Scope caption",
       }),
       "Four pieces of poached fish in saffron broth.",
     );
   });
 
-  it("falls back to the resolved scope caption when no alt text is entered", () => {
+  it("falls back to this job's scope caption when neither alt text is set", () => {
     assert.equal(
       resolveApprovalAltText({
-        approvalAltText: "",
-        uploadAltText: "  ",
+        jobApprovalAltText: "",
+        jobBriefAltText: "  ",
         fallbackCaption: "One plate of Marseille bouillabaisse.",
       }),
       "One plate of Marseille bouillabaisse.",
+    );
+  });
+
+  it("keeps alt text isolated per job when two pictures are waiting in the queue", () => {
+    const waitingJobs = [
+      {
+        id: "job-moussaka-1",
+        brief: {
+          scopeCaption: "Moussaka caption A.",
+          altText: "Square slice of moussaka showing four layers.",
+        },
+      },
+      {
+        id: "job-moussaka-2",
+        brief: {
+          scopeCaption: "Moussaka caption B.",
+        },
+      },
+    ];
+
+    const altTextByJobId: Record<string, string> = {
+      "job-moussaka-1": "Edited alt text for picture 1.",
+    };
+
+    const altForJob1 = resolveApprovalAltText({
+      jobApprovalAltText: altTextByJobId[waitingJobs[0].id],
+      jobBriefAltText: waitingJobs[0].brief.altText,
+      fallbackCaption: waitingJobs[0].brief.scopeCaption,
+    });
+    const altForJob2 = resolveApprovalAltText({
+      jobApprovalAltText: altTextByJobId[waitingJobs[1].id],
+      jobBriefAltText: waitingJobs[1].brief.altText,
+      fallbackCaption: waitingJobs[1].brief.scopeCaption,
+    });
+
+    assert.equal(altForJob1, "Edited alt text for picture 1.");
+    assert.equal(
+      altForJob2,
+      "Moussaka caption B.",
+      "picture 1's alt text must never leak onto picture 2",
     );
   });
 });
