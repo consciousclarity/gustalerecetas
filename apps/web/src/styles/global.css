@@ -7633,7 +7633,7 @@ body.nav-panel-open {
   flex: 1;
 }
 .gst-locale-notice__link {
-  color: var(--accent);
+  color: var(--accent-dark);
   font-weight: 600;
   text-decoration: none;
 }

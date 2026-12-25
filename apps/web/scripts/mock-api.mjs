@@ -1311,20 +1311,39 @@ const HOST = "0.0.0.0";
  */
 function detailInLanguage(detail, language) {
   const asked = (language ?? "").trim().toLowerCase();
+  const translatedLocales = Array.isArray(detail.translatedLocales)
+    ? detail.translatedLocales
+    : ["en"];
   if (!asked || asked === "en") {
-    return { ...detail, requestedLocale: "en", locale: "en" };
+    return {
+      ...detail,
+      requestedLocale: "en",
+      locale: "en",
+      translatedLocales,
+    };
   }
   const names = Array.isArray(detail.names) ? detail.names : [];
   const match = names.find((n) => (n.language ?? "").toLowerCase() === asked);
-  if (!match) {
-    // No name in that language: the API serves English and SAYS SO.
-    return { ...detail, requestedLocale: asked, locale: "en" };
+  // A page counts as translated only when its main text is in that language.
+  // A translated name alone is NOT enough: the snapshot/mock carries English
+  // prose, so unless the fixture explicitly declares translated prose for
+  // `asked`, the mock serves English and reports `locale: "en"`.
+  const hasTranslatedProse = translatedLocales.includes(asked);
+  if (!hasTranslatedProse) {
+    return {
+      ...detail,
+      requestedLocale: asked,
+      locale: "en",
+      translatedLocales,
+      dish: match ? { ...detail.dish, name: match.name } : detail.dish,
+    };
   }
   return {
     ...detail,
     requestedLocale: asked,
     locale: asked,
-    dish: { ...detail.dish, name: match.name },
+    translatedLocales,
+    dish: match ? { ...detail.dish, name: match.name } : detail.dish,
   };
 }
 
