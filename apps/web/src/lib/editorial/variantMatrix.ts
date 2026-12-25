@@ -271,17 +271,22 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
     return tie ? null : best;
   };
 
+  const foldedRows = new Set<string>();
+
   /** All three texts of a note, and its source when any of them is kept. */
   const foldNote = (row: MatrixRow, note: DepthPracticeNote) => {
     const known = how.get(row.key);
     const kept = [note.whatChanges, note.howAchieved, note.whatIsPerceived]
       .map((text) => fold(row, text, known))
       .some(Boolean);
-    if (kept && note.citation)
-      row.citations.push({
-        citation: note.citation,
-        evidence: note.evidence ?? "unverified",
-      });
+    if (kept) {
+      foldedRows.add(row.key);
+      if (note.citation)
+        row.citations.push({
+          citation: note.citation,
+          evidence: note.evidence ?? "unverified",
+        });
+    }
   };
 
   const shared: DepthPracticeNote[] = [];
@@ -402,11 +407,14 @@ export function buildVariantMatrix(input: MatrixInput): MatrixResult {
     ownedCulture.add(item.id);
   }
 
-  // One row compares nothing. Its note goes back to the shared technique.
+  // One row compares nothing. Its note goes back to the shared technique —
+  // unless additional notes were folded into it (otherwise their details and
+  // citations would be dropped).
   if (
     rows.length === 1 &&
     input.variants.length === 0 &&
-    ownedCulture.size === 0
+    ownedCulture.size === 0 &&
+    !foldedRows.has(rows[0]?.key ?? "")
   ) {
     const only = preparations.find((n) => n.label === rows[0]?.name);
     if (only)

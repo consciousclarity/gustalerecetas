@@ -966,7 +966,8 @@ describe("form names", () => {
           kind: "preparation",
           dimension: "regional_style",
           label: "The Roman pie, often without tomato",
-          whatChanges: "In Rome, flatbreads are often baked thin without tomato.",
+          whatChanges:
+            "In Rome, flatbreads are often baked thin without tomato.",
         }),
         note({
           id: "n-roman-2",
@@ -974,7 +975,8 @@ describe("form names", () => {
           kind: "preparation",
           dimension: "cooking_technique",
           label: "Roman dough",
-          whatChanges: "Roman bakers roll the dough thin and crisp in an electric deck oven.",
+          whatChanges:
+            "Roman bakers roll the dough thin and crisp in an electric deck oven.",
         }),
         note({
           id: "n-naples",
@@ -1006,5 +1008,39 @@ describe("form names", () => {
       c.craft.rows.map((r) => r.name),
       ["Naples · Italy", "Rome · Italy"],
     );
+  });
+
+  it("keeps a single row when a second note folded details into it", () => {
+    const c = build({
+      dishName: "Pizza Margherita",
+      countryName: "Italy",
+      isoCode: "IT",
+      notes: [
+        note({
+          id: "n-roman-1",
+          sequence: 1,
+          kind: "preparation",
+          dimension: "regional_style",
+          label: "The Roman pie, often without tomato",
+          whatChanges:
+            "In Rome, flatbreads are often baked thin without tomato.",
+        }),
+        note({
+          id: "n-roman-2",
+          sequence: 2,
+          kind: "preparation",
+          dimension: "cooking_technique",
+          label: "Roman dough",
+          whatChanges:
+            "Roman bakers roll the dough thin and crisp in an electric deck oven.",
+          citation: cite("A Roman bakery manual"),
+          evidence: "documented",
+        }),
+      ],
+    });
+    assert.equal(c.craft.rows.length, 1);
+    assert.equal(c.craft.rows[0]?.name, "The Roman pie, often without tomato");
+    assert.equal(c.craft.rows[0]?.additions.length, 1);
+    assert.equal(c.craft.rows[0]?.citations.length, 1);
   });
 });
