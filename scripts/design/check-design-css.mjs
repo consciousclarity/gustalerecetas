@@ -39,6 +39,7 @@ export function designFiles() {
 function recipesFiles() {
   return [
     join(web, "styles", "recipes.css"),
+    join(web, "styles", "recipes-theme.css"),
     join(web, "pages", "recipes", "index.astro"),
     join(web, "pages", "recipes", "[slug].astro"),
     join(web, "components", "RecipePage.astro"),
@@ -81,6 +82,7 @@ function entityFiles() {
     join(web, "styles", "entities.css"),
     // WP-V4 Step 6: the recipes hub and recipe page stylesheet.
     join(web, "styles", "recipes.css"),
+    join(web, "styles", "recipes-theme.css"),
     // WP-V4 Step 7: the editorial pages stylesheet.
     join(web, "styles", "editorial.css"),
     join(web, "pages", "search.astro"),
@@ -358,6 +360,7 @@ function styleFiles() {
     join(web, "styles", "entities.css"),
     // WP-V4 Step 6: the recipes hub and recipe page stylesheet.
     join(web, "styles", "recipes.css"),
+    join(web, "styles", "recipes-theme.css"),
     // WP-V4 Step 7: the editorial pages stylesheet.
     join(web, "styles", "editorial.css"),
   ];
