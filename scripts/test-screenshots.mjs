@@ -68,12 +68,12 @@ const MIME = {
   ".ico": "image/x-icon",
 };
 
-// 1x1 neutral archival-well (#efe8da) PNG used for offline `/media/*` paths
-// so missing remote MinIO objects never produce flaky network errors or broken
-// image icons.
-const STUB_MEDIA_PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP89+/ffwAJfAPz9w6g9QAAAABJRU5ErkJggg==",
-  "base64",
+// 1x1 neutral archival-well (#efe8da) SVG used for offline `/media/*` paths
+// so missing remote MinIO objects decode cleanly without network errors or
+// broken image icons.
+const STUB_MEDIA_SVG = Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect width="1" height="1" fill="#efe8da"/></svg>',
+  "utf8",
 );
 
 const DETERMINISTIC_CSS = `
@@ -114,8 +114,8 @@ async function startStaticServer(distDir) {
   const server = createServer(async (req, res) => {
     const urlPath = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
     if (urlPath.startsWith("/media/")) {
-      res.writeHead(200, { "content-type": "image/png" });
-      res.end(STUB_MEDIA_PNG);
+      res.writeHead(200, { "content-type": "image/svg+xml" });
+      res.end(STUB_MEDIA_SVG);
       return;
     }
     if (urlPath.startsWith("/api/")) {

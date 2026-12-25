@@ -24,6 +24,9 @@
 ## Usage
 
 ```bash
+# 0. One-time browser setup on a fresh machine
+pnpm exec playwright install chromium
+
 # 1. Build the geo site against the mock API
 node apps/web/scripts/mock-api.mjs --port 8742 &
 MOCK_PID=$!
