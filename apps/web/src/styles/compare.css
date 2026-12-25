@@ -186,7 +186,7 @@
   --verdict-color: var(--ink);
   --verdict-ground: var(--card);
   border: 1px solid var(--compare-rule);
-  border-left: 4px solid var(--verdict-color);
+  border-inline-start: 4px solid var(--verdict-color);
   border-radius: var(--radius-lg);
   background: var(--verdict-ground);
   padding: var(--space-5);
@@ -763,7 +763,7 @@ a.compare-citation:hover {
 }
 
 .compare-divergence--lexical_homonym {
-  border-left: 3px solid var(--accent);
+  border-inline-start: 3px solid var(--accent);
 }
 
 .compare-divergence__head {
