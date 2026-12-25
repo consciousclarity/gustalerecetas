@@ -473,3 +473,7 @@ phase = "chain"
 [[migration]]
 file = "db/migrations/gus-262-wrong-dish-names.sql"
 phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-263-wrong-first-lines.sql"
+phase = "chain"

@@ -1328,3 +1328,23 @@ bundle:0d705d2edb5bca29ad63b4c52844511a96d32540d211b6ecdbb448cdc1faf4f2  sources
 # nothing: every row is new, so the per-action counts are inserts alone.
 bundle:6c3248b8c7ab2c555aa3019492654850e190bcae303ffae83b070928c66a2321  dish_practice_notes +19 +0 +0
 bundle:6c3248b8c7ab2c555aa3019492654850e190bcae303ffae83b070928c66a2321  sources +4 +0 +0
+# ── gus-263-wrong-first-lines.sql ─────────────────────────────────────
+#
+# The wrong first lines of the 2026-12-25 work order (job 2): seven
+# sentences rewritten, two new butter-chicken sentences in and its
+# source-line sentence out, one rawon sentence in, the date fields of
+# pizza-margherita (to NULL) and poutine (to 1957/1972), the peking-duck
+# technique link (frying -> roasting), the derived description columns
+# re-rendered, and updated_at on the seven dishes. Net
+# `description_sentences` delta +2 (1 deleted, 3 inserted); every other
+# write is in place, so `dishes +0`, `dish_dish_techniques +0` and
+# `description_sentence_translations +0` (the stale-marking trigger
+# updates rows, it does not add them).
+# Measured on a disposable copy of live restored from the 2026-12-25
+# pre-gus263 dump: run one 10 changes, run two 0 changes, proofs
+# `GUS263_WRONG_FIRST_LINES_PROOFS: 7 passed, 0 failed` both times; the
+# rollback restores every row byte-exact.
+def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  description_sentences +2
+def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  dishes +0
+def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  dish_dish_techniques +0
+def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  description_sentence_translations +0
