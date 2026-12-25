@@ -950,3 +950,97 @@ describe("a dispute", () => {
     );
   });
 });
+
+// ── 6. Form names are never invented ──────────────────────────────────────
+
+describe("form names", () => {
+  it("keeps the recorded name when a second note folds into the same place", () => {
+    const c = build({
+      dishName: "Pizza Margherita",
+      countryName: "Italy",
+      isoCode: "IT",
+      notes: [
+        note({
+          id: "n-roman-1",
+          sequence: 1,
+          kind: "preparation",
+          dimension: "regional_style",
+          label: "The Roman pie, often without tomato",
+          whatChanges:
+            "In Rome, flatbreads are often baked thin without tomato.",
+        }),
+        note({
+          id: "n-roman-2",
+          sequence: 2,
+          kind: "preparation",
+          dimension: "cooking_technique",
+          label: "Roman dough",
+          whatChanges:
+            "Roman bakers roll the dough thin and crisp in an electric deck oven.",
+        }),
+        note({
+          id: "n-naples",
+          sequence: 3,
+          kind: "preparation",
+          dimension: "regional_style",
+          label: "The Neapolitan cheese and tomato",
+          whatChanges: "In Naples, the crust is soft with a raised cornicione.",
+        }),
+      ],
+    });
+    const roman = c.craft.rows.find((r) => r.key === "place:roman");
+    assert.ok(roman, "Roman row exists");
+    assert.equal(roman.name, "The Roman pie, often without tomato");
+    assert.notEqual(roman.name, "Roman pizza margherita");
+  });
+
+  it("shows the place alone when a form has no recorded name", () => {
+    const c = build({
+      dishName: "Pizza Margherita",
+      countryName: "Italy",
+      isoCode: "IT",
+      variants: [
+        form("v1", "", "Naples", { country: "Italy" }),
+        form("v2", "   ", "Rome", { country: "Italy" }),
+      ],
+    });
+    assert.deepEqual(
+      c.craft.rows.map((r) => r.name),
+      ["Naples · Italy", "Rome · Italy"],
+    );
+  });
+
+  it("keeps a single row when a second note folded details into it", () => {
+    const c = build({
+      dishName: "Pizza Margherita",
+      countryName: "Italy",
+      isoCode: "IT",
+      notes: [
+        note({
+          id: "n-roman-1",
+          sequence: 1,
+          kind: "preparation",
+          dimension: "regional_style",
+          label: "The Roman pie, often without tomato",
+          whatChanges:
+            "In Rome, flatbreads are often baked thin without tomato.",
+        }),
+        note({
+          id: "n-roman-2",
+          sequence: 2,
+          kind: "preparation",
+          dimension: "cooking_technique",
+          label: "Roman dough",
+          whatChanges:
+            "Roman bakers roll the dough thin and crisp in an electric deck oven.",
+          citation: cite("A Roman bakery manual"),
+          evidence: "documented",
+        }),
+      ],
+    });
+    assert.equal(c.craft.rows.length, 1);
+    assert.equal(c.craft.rows[0]?.name, "The Roman pie, often without tomato");
+    assert.equal(c.craft.rows[0]?.additions.length, 1);
+    assert.equal(c.craft.rows[0]?.citations.length, 1);
+  });
+});

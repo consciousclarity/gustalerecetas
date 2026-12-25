@@ -384,6 +384,30 @@ async function collectContentBearingSlugs(dist, section) {
   };
 }
 
+/**
+ * Whether a built HTML file carries `<meta name="robots" content="noindex...">`.
+ * Used so untranslated (English-fallback) locale dish pages stay out of both
+ * their locale's sitemap and every `xhtml:link` hreflang set.
+ */
+async function isDishLocaleIndexable(dist, locale, slug) {
+  if (locale === "en") return true;
+  const candidates = [
+    join(dist, locale, "dishes", slug, "index.html"),
+    join(dist, locale, "dishes", `${slug}.html`),
+  ];
+  for (const p of candidates) {
+    try {
+      const html = await readFile(p, "utf-8");
+      return !/<meta\s+[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(
+        html,
+      );
+    } catch {
+      // Try next path shape.
+    }
+  }
+  return false;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const getArg = (name, fallback) => {
@@ -508,6 +532,19 @@ async function main() {
     .then(() => true)
     .catch(() => false);
 
+  // Determine which locales have an indexable (translated, non-noindex) dish
+  // page for each slug so untranslated pages leave the sitemap and hreflang.
+  const indexableLocalesBySlug = new Map();
+  for (const slug of slugs) {
+    const kept = [];
+    for (const l of locales) {
+      if (await isDishLocaleIndexable(dist, l, slug)) {
+        kept.push(l);
+      }
+    }
+    indexableLocalesBySlug.set(slug, kept);
+  }
+
   for (const locale of locales) {
     const prefix = localePrefix(locale);
     const urls = [];
@@ -528,11 +565,13 @@ async function main() {
       );
     }
 
-    // The dishes. Every entry carries the alternates, so one entry
-    // tells a search engine the whole locale set.
+    // The dishes. Only indexable (translated) locale pages are listed, and
+    // each entry carries alternates only for indexable locales + x-default.
     for (const slug of slugs) {
+      const dishLocales = indexableLocalesBySlug.get(slug) ?? ["en"];
+      if (!dishLocales.includes(locale)) continue;
       const links = [];
-      for (const l of locales) {
+      for (const l of dishLocales) {
         links.push(
           `    <xhtml:link rel="alternate" hreflang="${l}" href="${esc(
             `${origin}${localePrefix(l)}/dishes/${slug}`,
