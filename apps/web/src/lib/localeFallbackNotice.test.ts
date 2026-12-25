@@ -100,5 +100,23 @@ describe("the English-fallback notice", () => {
       /locale/,
       "the mock must report the locale that was served",
     );
+    assert.match(
+      MOCK,
+      /hasTranslatedProse/,
+      "the mock must require translated prose, not only a translated name",
+    );
+  });
+
+  it("an untranslated locale page gets noindex and leaves every hreflang set", () => {
+    assert.match(
+      LOCALE_PAGE,
+      /noindex=\{servedEnglish\}/,
+      "an untranslated locale page must pass noindex={servedEnglish} to Layout",
+    );
+    assert.match(
+      LOCALE_PAGE,
+      /servedEnglish\s*\?\s*\[\]\s*:\s*hreflangAlternates/,
+      "an untranslated locale page must emit no hreflang alternates",
+    );
   });
 });
