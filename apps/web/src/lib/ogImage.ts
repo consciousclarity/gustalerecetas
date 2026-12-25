@@ -1,11 +1,12 @@
-import type { DishCover, DishMediaAttachment } from "../types/dish";
+import type { DishMediaAttachment } from "../types/dish";
 
-export type DishCoverLike =
-  | Pick<
-      DishMediaAttachment,
-      "publicUrl" | "width" | "height" | "altText" | "mimeType"
-    >
-  | Pick<DishCover, "publicUrl" | "width" | "height" | "altText">;
+export interface DishCoverLike {
+  publicUrl: string | null;
+  width: number | null;
+  height: number | null;
+  altText: string | null;
+  mimeType?: string | null;
+}
 
 export interface ResolvedOgImage {
   url: string;
