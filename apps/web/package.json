@@ -19,22 +19,21 @@
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.7",
-    "@astrojs/react": "^7.1.10",
     "@gustale/ui": "workspace:^",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
     "astro": "^7.5.3",
     "better-auth": "^1.7.30",
     "maplibre-gl": "^6.22.0",
     "preact": "^11.3.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/geojson": "^7946.0.16",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^6.0.3"
   },
   "inject-workspace-packages": true
