@@ -218,6 +218,8 @@ const uploadFields = z.object({
   prompt: z.string().trim().max(4000).optional(),
   /** The plain-language scope sentence the reader sees. */
   scopeCaption: z.string().trim().max(600).optional(),
+  /** The screen-reader description (alt text) stored with this upload. */
+  altText: z.string().trim().max(400).optional(),
   /** The aspect ratio, if the editor states one. */
   aspectRatio: z.enum(["1:1", "4:3", "3:4", "16:9"]).optional(),
   /** The brief, as a JSON string. */
@@ -566,6 +568,7 @@ export const registerAdminIllustrationRoutes: FastifyPluginAsync = async (
         credit: fields_.credit,
         prompt: fields_.prompt,
         scopeCaption: fields_.scopeCaption,
+        altText: fields_.altText,
         aspectRatio: fields_.aspectRatio,
         brief,
         userId: user.id,

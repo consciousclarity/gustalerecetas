@@ -222,6 +222,7 @@ export async function rejectIllustration(
       .update(anatomyIllustrationJobs)
       .set({
         status: "rejected",
+        approvedMediaId: null,
         errorCode: "rejected",
         errorMessage: reason?.slice(0, 500) ?? null,
         updatedAt: new Date(),

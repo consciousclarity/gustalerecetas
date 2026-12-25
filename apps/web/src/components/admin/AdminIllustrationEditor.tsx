@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { resolveApprovalCaption } from "../../lib/adminIllustrationUpload";
+import {
+  resolveApprovalAltText,
+  resolveApprovalCaption,
+} from "../../lib/adminIllustrationUpload";
 import {
   clickToPercent,
   conflictingPairs,
@@ -148,6 +151,10 @@ export function AdminIllustrationEditor({ slug }: Props) {
   const [uploadModel, setUploadModel] = useState("nano-banana");
   const [uploadIsAi, setUploadIsAi] = useState(true);
   const [uploadScopeCaption, setUploadScopeCaption] = useState("");
+  const [uploadAltText, setUploadAltText] = useState("");
+  const [approvalAltTextByJobId, setApprovalAltTextByJobId] = useState<
+    Record<string, string>
+  >({});
   const [uploadPrompt, setUploadPrompt] = useState("");
   const [uploadBusy, setUploadBusy] = useState(false);
 
@@ -339,6 +346,9 @@ export function AdminIllustrationEditor({ slug }: Props) {
       if (uploadScopeCaption.trim().length > 0) {
         form.append("scopeCaption", uploadScopeCaption.trim());
       }
+      if (uploadAltText.trim().length > 0) {
+        form.append("altText", uploadAltText.trim());
+      }
       if (uploadPrompt.trim().length > 0) {
         form.append("prompt", uploadPrompt.trim());
       }
@@ -389,10 +399,17 @@ export function AdminIllustrationEditor({ slug }: Props) {
   async function approve(job: AdminIllustrationJob) {
     setBusy(true);
     try {
-      const jobBrief = job.brief as { scopeCaption?: unknown } | null;
+      const jobBrief = job.brief as {
+        scopeCaption?: unknown;
+        altText?: unknown;
+      } | null;
       const jobScopeCaption =
         jobBrief && typeof jobBrief.scopeCaption === "string"
           ? jobBrief.scopeCaption
+          : undefined;
+      const jobBriefAltText =
+        jobBrief && typeof jobBrief.altText === "string"
+          ? jobBrief.altText
           : undefined;
 
       const caption = resolveApprovalCaption({
@@ -403,11 +420,17 @@ export function AdminIllustrationEditor({ slug }: Props) {
         slug,
       });
 
+      const altText = resolveApprovalAltText({
+        jobApprovalAltText: approvalAltTextByJobId[job.id],
+        jobBriefAltText,
+        fallbackCaption: caption,
+      });
+
       const result = await approveAdminIllustration(
         slug,
         job.id,
         caption,
-        caption,
+        altText,
       );
       say(
         result.invalidatedPartCount > 0
@@ -885,6 +908,17 @@ export function AdminIllustrationEditor({ slug }: Props) {
         </label>
 
         <label>
+          Description for screen readers (alt text, optional)
+          <textarea
+            rows={2}
+            maxLength={400}
+            value={uploadAltText}
+            onChange={(e) => setUploadAltText(e.target.value)}
+            placeholder="A shallow bowl of orange saffron broth with four different pieces of poached fish…"
+          />
+        </label>
+
+        <label>
           How it was made (optional)
           <textarea
             rows={2}
@@ -946,6 +980,15 @@ export function AdminIllustrationEditor({ slug }: Props) {
                   .scopeCaption === "string"
                   ? (job.brief as { scopeCaption: string }).scopeCaption
                   : null;
+              const jobAlt =
+                job.brief &&
+                typeof job.brief === "object" &&
+                "altText" in job.brief &&
+                typeof (job.brief as { altText?: unknown }).altText === "string"
+                  ? (job.brief as { altText: string }).altText
+                  : null;
+              const currentJobAlt =
+                approvalAltTextByJobId[job.id] ?? jobAlt ?? "";
               return (
                 <li
                   key={job.id}
@@ -1074,21 +1117,40 @@ export function AdminIllustrationEditor({ slug }: Props) {
                     {job.status === "succeeded" &&
                       job.assetMediaId &&
                       !isLive && (
-                        <div style={{ display: "flex", gap: "0.5rem" }}>
-                          <button
-                            type="button"
-                            onClick={() => void approve(job)}
-                            disabled={busy}
-                          >
-                            Approve
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void reject(job.id)}
-                            disabled={busy}
-                          >
-                            Reject
-                          </button>
+                        <div>
+                          <label style={{ marginBottom: "0.5rem" }}>
+                            Description for screen readers (alt text for #
+                            {job.id.slice(0, 8)})
+                            <textarea
+                              rows={2}
+                              maxLength={400}
+                              value={currentJobAlt}
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                setApprovalAltTextByJobId((prev) => ({
+                                  ...prev,
+                                  [job.id]: value,
+                                }));
+                              }}
+                              placeholder="Describe what is visually in this picture (falls back to caption if blank)."
+                            />
+                          </label>
+                          <div style={{ display: "flex", gap: "0.5rem" }}>
+                            <button
+                              type="button"
+                              onClick={() => void approve(job)}
+                              disabled={busy}
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void reject(job.id)}
+                              disabled={busy}
+                            >
+                              Reject
+                            </button>
+                          </div>
                         </div>
                       )}
                   </div>

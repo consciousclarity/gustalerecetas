@@ -132,6 +132,36 @@ export function resolveApprovalCaption(
 }
 
 /**
+ * THE SOURCES AN APPROVAL ALT TEXT CAN COME FROM.
+ *
+ * The caption explains editorial scope ("One plate of Marseille
+ * bouillabaisse..."); the alt text describes what is visually in the
+ * picture for screen readers ("A shallow bowl of orange saffron
+ * broth..."). When an editor writes a dedicated alt text, it wins;
+ * otherwise it falls back cleanly to the resolved scope caption.
+ */
+export interface ApprovalAltTextSources {
+  /** Dedicated alt text entered in THIS job's own review box right now. */
+  jobApprovalAltText?: string | undefined;
+  /** Alt text stored on THIS job's brief row at upload time (survives reload). */
+  jobBriefAltText?: string | undefined;
+  /** Resolved scope caption for THIS job, used as fallback when blank. */
+  fallbackCaption: string;
+}
+
+export function resolveApprovalAltText(
+  sources: ApprovalAltTextSources,
+): string {
+  const candidates = [sources.jobApprovalAltText, sources.jobBriefAltText];
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string") continue;
+    const trimmed = candidate.trim();
+    if (trimmed.length > 0) return trimmed;
+  }
+  return sources.fallbackCaption;
+}
+
+/**
  * SEND A FINISHED PLATE.
  *
  * @param apiBase The API's base URL. "" means the current origin.
