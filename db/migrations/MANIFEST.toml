@@ -469,3 +469,7 @@ phase = "chain"
 [[migration]]
 file = "db/migrations/gus-261-unsourced-pilots-to-draft.sql"
 phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-262-wrong-dish-names.sql"
+phase = "chain"

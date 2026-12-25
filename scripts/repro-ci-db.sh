@@ -1275,6 +1275,16 @@ if ! grep -qE 'skipped cleanly|GUS261_UNSOURCED_PILOTS_TO_DRAFT_PROOFS: [1-9][0-
   fail=1
 fi
 
+# gus-262 -- the wrong dish names. Guarded on the thirteen LIVE dish ids,
+# so on this reproduction it must skip.
+step "gus-262 the wrong dish names"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-262-wrong-dish-names.sql" > /tmp/repro_gus262.log 2>&1 \
+  || { echo "  FAILED: gus-262"; grep -E 'ERROR' /tmp/repro_gus262.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS262_WRONG_DISH_NAMES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus262.log; then
+  echo "  FAILED: the gus-262 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

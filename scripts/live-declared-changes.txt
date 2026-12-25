@@ -510,6 +510,20 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_se
 # after.
 f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 
+# ── gus-262-wrong-dish-names.sql ──────────────────────────────────────
+#
+# The wrong dish names of the 2026-12-25 work order: eighteen
+# `dish_names` rows out, six in, one primary flag flipped, and
+# `dishes.updated_at` on the thirteen affected dishes so the rebuild
+# notices. No other table is touched. Net `dish_names` delta -12
+# (18 deleted, 6 inserted), `dishes +0` (timestamps only).
+# Measured on a disposable copy of live restored from the 2026-12-25
+# pre-gus262 dump: run one 18 deleted / 6 inserted / 1 promoted, run
+# two 0 / 0 / 0, proofs `GUS262_WRONG_DISH_NAMES_PROOFS: 6 passed, 0
+# failed` both times; the rollback restores the eighteen rows exactly.
+47b3ead8207b26df7868f01dcacd315857c6bcf628920f8ce5be1f4aa83e48c9  dish_names -12
+47b3ead8207b26df7868f01dcacd315857c6bcf628920f8ce5be1f4aa83e48c9  dishes +0
+
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
 # This bundle is NOT published to live. It is bound here because the
