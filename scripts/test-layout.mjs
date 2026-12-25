@@ -100,9 +100,28 @@ function parseArgs(argv) {
   };
 }
 
-async function startStaticServer(distDir) {
+async function startStaticServer(distDir, mockApiPort) {
   const server = createServer(async (req, res) => {
-    const urlPath = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
+    const parsed = new URL(req.url ?? "/", "http://127.0.0.1");
+    const urlPath = parsed.pathname;
+    if (urlPath.startsWith("/api/")) {
+      try {
+        const upstream = await fetch(
+          `http://127.0.0.1:${mockApiPort}${parsed.pathname}${parsed.search}`,
+          { method: req.method ?? "GET" },
+        );
+        const body = Buffer.from(await upstream.arrayBuffer());
+        res.writeHead(upstream.status, {
+          "content-type":
+            upstream.headers.get("content-type") || "application/json",
+        });
+        res.end(body);
+      } catch {
+        res.writeHead(502, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: "mock-api proxy failed" }));
+      }
+      return;
+    }
     if (urlPath.startsWith("/media/")) {
       res.writeHead(200, { "content-type": "image/svg+xml" });
       res.end(STUB_MEDIA_SVG);
@@ -364,7 +383,7 @@ async function main() {
     mockChild = await startMockApi(mockApiPort);
   }
 
-  const { server, baseUrl } = await startStaticServer(opts.distDir);
+  const { server, baseUrl } = await startStaticServer(opts.distDir, mockApiPort);
   const browser = await chromium.launch();
   const results = [];
 
