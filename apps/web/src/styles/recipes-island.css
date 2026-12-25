@@ -15,18 +15,18 @@ body {
   padding: 0;
 }
 body {
-  background: var(--bg, #f6f1e7);
-  font-family: "Work Sans", system-ui, sans-serif;
+  background: var(--bg);
+  font-family: var(--body);
   -webkit-font-smoothing: antialiased;
 }
 
 .gst {
-  --bg: #f6f1e7;
-  --card: #fbf8f1;
-  --ink: #211c16;
-  --sub: #6b6052;
-  --line: rgba(33, 28, 22, 0.14);
-  --line-strong: rgba(33, 28, 22, 0.28);
+  --bg: var(--bg);
+  --card: var(--card);
+  --ink: var(--ink);
+  --sub: var(--sub);
+  --line: var(--line);
+  --line-strong: var(--line-strong);
   /* Herb green. The ratios are within 0.01 of the Atlas terracotta, so
      the two properties read at the same visual weight -- this is a
      palette swap, not a redesign. Measured and re-checked by
@@ -61,7 +61,7 @@ body {
   letter-spacing: -0.6px;
 }
 .mono {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
 }
 
 .wrap {
@@ -92,15 +92,15 @@ body {
 }
 .gst-wordmark {
   font-family: var(--display);
-  font-size: 28px;
+  font-size: var(--fs-display-3);
   letter-spacing: -0.5px;
 }
 .gst.display-sans .gst-wordmark {
   font-weight: 700;
 }
 .gst-brand .sub {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--accent);
@@ -112,7 +112,7 @@ body {
 .gst-navlinks a {
   color: var(--ink);
   text-decoration: none;
-  font-size: 15px;
+  font-size: var(--fs-small);
   opacity: 0.78;
 }
 .gst-navlinks a:hover {
@@ -127,7 +127,7 @@ body {
 .gst-ghost {
   color: var(--ink);
   text-decoration: none;
-  font-size: 15px;
+  font-size: var(--fs-small);
   opacity: 0.78;
 }
 .btn-accent {
@@ -135,7 +135,7 @@ body {
   color: var(--accent-ink);
   border: none;
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-small);
   font-weight: 500;
   padding: 10px 18px;
   border-radius: 999px;
@@ -149,7 +149,7 @@ body {
   color: var(--ink);
   border: 1px solid var(--line-strong);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-small);
   font-weight: 500;
   padding: 11px 22px;
   border-radius: 999px;
@@ -171,8 +171,8 @@ body {
   position: absolute;
   left: 12px;
   bottom: 10px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   color: rgba(33, 28, 22, 0.5);
   background: rgba(251, 248, 241, 0.82);
   padding: 3px 7px;
@@ -184,8 +184,8 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   color: var(--sub);
   padding: 30px 0 22px;
 }
@@ -209,8 +209,8 @@ body {
   padding-bottom: 18px;
 }
 .rec-eyebrow {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--accent);
@@ -234,7 +234,7 @@ body {
   letter-spacing: -2px;
 }
 .rec-intro {
-  font-size: 18px;
+  font-size: var(--fs-lede);
   line-height: 1.55;
   color: var(--sub);
   max-width: 480px;
@@ -244,7 +244,7 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 14px;
+  font-size: var(--fs-small);
   color: var(--sub);
   margin-bottom: 24px;
 }
@@ -257,7 +257,7 @@ body {
   gap: 10px;
   max-width: 480px;
   margin: -6px 0 24px;
-  font-size: 14px;
+  font-size: var(--fs-small);
   line-height: 1.6;
   color: var(--sub);
 }
@@ -268,7 +268,7 @@ body {
   border-radius: 999px;
   background: rgba(107, 74, 9, 0.08);
   color: #6b4a09;
-  font-size: 12px;
+  font-size: var(--fs-meta);
   font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: lowercase;
@@ -313,7 +313,7 @@ body {
   border-right: none;
 }
 .rec-meta .k {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -322,15 +322,15 @@ body {
 }
 .rec-meta .v {
   font-family: var(--display);
-  font-size: 24px;
+  font-size: var(--fs-display-3);
 }
 .gst.display-sans .rec-meta .v {
   font-weight: 700;
 }
 .rec-meta .v small {
-  font-size: 13px;
+  font-size: var(--fs-meta);
   color: var(--sub);
-  font-family: "Work Sans", sans-serif;
+  font-family: var(--body);
 }
 .rec-actions {
   display: flex;
@@ -345,8 +345,8 @@ body {
 .rec-heroimg .cap {
   display: flex;
   justify-content: space-between;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   color: var(--sub);
   margin-top: 10px;
 }
@@ -360,8 +360,8 @@ body {
   padding: 22px 0 0;
 }
 .variant-bar .lbl {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--sub);
@@ -391,11 +391,11 @@ body {
   background: var(--accent-soft);
 }
 .variant .nm {
-  font-size: 14.5px;
+  font-size: var(--fs-small);
   font-weight: 600;
 }
 .variant .rg {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: 10px;
   color: var(--sub);
   letter-spacing: 0.5px;
@@ -428,8 +428,8 @@ body {
   gap: 10px;
 }
 .cz-group .lbl {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--sub);
@@ -449,7 +449,7 @@ body {
   background: var(--card);
   border-radius: 50%;
   cursor: pointer;
-  font-size: 17px;
+  font-size: var(--fs-body);
   color: var(--ink);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   display: flex;
@@ -464,12 +464,12 @@ body {
 .stepper .val {
   min-width: 58px;
   text-align: center;
-  font-size: 14px;
+  font-size: var(--fs-small);
   font-weight: 600;
 }
 .stepper .val b {
   font-family: var(--display);
-  font-size: 19px;
+  font-size: var(--fs-lede);
   font-weight: 400;
   margin-right: 3px;
 }
@@ -488,7 +488,7 @@ body {
   background: transparent;
   cursor: pointer;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: var(--fs-meta);
   font-weight: 500;
   color: var(--sub);
   padding: 7px 14px;
@@ -543,8 +543,8 @@ body {
   letter-spacing: -0.6px;
 }
 .col-sub {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   color: var(--sub);
   letter-spacing: 0.5px;
   margin-bottom: 18px;
@@ -589,7 +589,7 @@ body {
   opacity: 0;
 }
 .ing .qty {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: 13.5px;
   color: var(--accent);
   font-weight: 500;
@@ -598,14 +598,14 @@ body {
   margin-top: 1px;
 }
 .ing .nm {
-  font-size: 15.5px;
+  font-size: var(--fs-small);
   line-height: 1.4;
   flex: 1;
 }
 .ing .nm small {
   display: block;
   color: var(--sub);
-  font-size: 13px;
+  font-size: var(--fs-meta);
 }
 .ing[data-checked="1"] .nm {
   text-decoration: line-through;
@@ -614,8 +614,8 @@ body {
 }
 .ing-foot {
   margin-top: 18px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11.5px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   color: var(--sub);
   display: flex;
   align-items: center;
@@ -640,7 +640,7 @@ body {
 }
 .step .marker {
   font-family: var(--display);
-  font-size: 40px;
+  font-size: var(--fs-display-2);
   color: var(--accent);
   line-height: 1;
   min-width: 48px;
@@ -649,7 +649,7 @@ body {
   font-weight: 700;
 }
 .step .stxt {
-  font-size: 17px;
+  font-size: var(--fs-body);
   line-height: 1.62;
   color: var(--ink);
 }
@@ -658,8 +658,8 @@ body {
   align-items: center;
   gap: 6px;
   margin-top: 10px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   letter-spacing: 0.5px;
   color: var(--sub);
   background: var(--accent-soft);
@@ -685,8 +685,8 @@ body {
   align-items: center;
 }
 .world .tag {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--accent);
@@ -704,7 +704,7 @@ body {
   letter-spacing: -1px;
 }
 .world p {
-  font-size: 16px;
+  font-size: var(--fs-body);
   line-height: 1.55;
   color: var(--sub);
   margin: 0 0 20px;
@@ -739,7 +739,7 @@ body {
 }
 .world-item .wnm {
   font-family: var(--display);
-  font-size: 22px;
+  font-size: var(--fs-lede);
   flex: 1;
   transition: color 0.14s;
 }
@@ -747,11 +747,11 @@ body {
   font-weight: 600;
 }
 .world-item .wrg {
-  font-size: 13px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 .world-item .wcd {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: 10.5px;
   color: var(--accent);
 }
@@ -780,8 +780,8 @@ body {
   letter-spacing: -0.8px;
 }
 .sec-rule a {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   color: var(--sub);
   letter-spacing: 0.5px;
   text-decoration: none;
@@ -802,7 +802,7 @@ body {
 }
 .rel-card h3 {
   font-family: var(--display);
-  font-size: 22px;
+  font-size: var(--fs-lede);
   font-weight: 400;
   margin: 14px 0 2px;
   line-height: 1.05;
@@ -811,14 +811,14 @@ body {
   font-weight: 700;
 }
 .rel-card .pl {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-size: 10.5px;
   color: var(--accent);
   letter-spacing: 0.5px;
   margin-bottom: 6px;
 }
 .rel-card .mt {
-  font-size: 13px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 
@@ -839,15 +839,15 @@ body {
   font-weight: 700;
 }
 .gst-foot .fcap {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   color: var(--sub);
   margin-top: 6px;
 }
 .gst-foot .fl {
   display: flex;
   gap: 28px;
-  font-size: 14px;
+  font-size: var(--fs-small);
 }
 .gst-foot .fl a {
   color: var(--sub);
@@ -865,10 +865,10 @@ body {
   inset: 0;
   z-index: 100;
   background: #1c1712;
-  color: #f3eadd;
+  color: var(--bg);
   display: flex;
   flex-direction: column;
-  font-family: "Work Sans", sans-serif;
+  font-family: var(--body);
 }
 .cook-top {
   display: flex;
@@ -878,26 +878,26 @@ body {
 }
 .cook-top .ct-title {
   font-family: var(--display);
-  font-size: 24px;
+  font-size: var(--fs-display-3);
 }
 .gst.display-sans .cook-top .ct-title {
   font-weight: 700;
 }
 .cook-top .ct-meta {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
   color: rgba(243, 234, 221, 0.55);
   letter-spacing: 1px;
 }
 .cook-x {
   border: none;
   background: rgba(243, 234, 221, 0.1);
-  color: #f3eadd;
+  color: var(--bg);
   width: 38px;
   height: 38px;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 18px;
+  font-size: var(--fs-lede);
 }
 .cook-x:hover {
   background: rgba(243, 234, 221, 0.2);
@@ -913,7 +913,7 @@ body {
 }
 .cook-num {
   font-family: var(--display);
-  font-size: 22px;
+  font-size: var(--fs-lede);
   color: var(--accent);
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -935,8 +935,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 14px;
+  font-family: var(--mono);
+  font-size: var(--fs-small);
   color: rgba(243, 234, 221, 0.7);
   border: 1px solid rgba(243, 234, 221, 0.2);
   padding: 8px 16px;
@@ -955,12 +955,12 @@ body {
 .cook-arrow {
   border: 1px solid rgba(243, 234, 221, 0.25);
   background: transparent;
-  color: #f3eadd;
+  color: var(--bg);
   width: 56px;
   height: 56px;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 22px;
+  font-size: var(--fs-lede);
   display: flex;
   align-items: center;
   justify-content: center;
