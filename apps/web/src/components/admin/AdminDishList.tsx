@@ -29,46 +29,47 @@ interface Props {
   apiBase: string;
 }
 
+type AuthErrorKind = "unauthenticated" | "forbidden";
+
 const STATUS_LABELS: Record<string, string> = {
   draft: "Draft",
   published: "Published",
   archived: "Archived",
 };
 
+const INITIAL_FILTER_STATE: AdminDishesFilterState = {
+  status: DEFAULT_STATUS_FILTER,
+  q: "",
+  page: 1,
+  pageSize: DEFAULT_PAGE_SIZE,
+};
+
 export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
   const [dishes, setDishes] = useState<AdminDishSummary[]>(initialDishes);
   const [total, setTotal] = useState(initialTotal);
-  const [statusFilter, setStatusFilter] = useState<AdminDishStatusFilter>(
-    DEFAULT_STATUS_FILTER,
-  );
+  const [displayedState, setDisplayedState] =
+    useState<AdminDishesFilterState>(INITIAL_FILTER_STATE);
   const [searchInput, setSearchInput] = useState("");
-  const [appliedQuery, setAppliedQuery] = useState("");
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<PageSizeOption>(DEFAULT_PAGE_SIZE);
   const [loading, setLoading] = useState(initialDishes.length === 0);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(initialDishes.length > 0);
   const [error, setError] = useState<string | null>(null);
-  const [authRequired, setAuthRequired] = useState(false);
+  const [authError, setAuthError] = useState<AuthErrorKind | null>(null);
 
   const requestSeqRef = useRef(0);
+  const lastRequestedRef = useRef<AdminDishesFilterState>(INITIAL_FILTER_STATE);
   const listTopRef = useRef<HTMLDivElement | null>(null);
 
   const fetchDishes = useCallback(
-    async (next: AdminDishesFilterState, syncUrl = true) => {
+    async (
+      next: AdminDishesFilterState,
+      options: { syncUrl?: boolean; scrollToTop?: boolean } = {},
+    ) => {
+      const { syncUrl = true, scrollToTop = false } = options;
       const seq = ++requestSeqRef.current;
+      lastRequestedRef.current = next;
       setLoading(true);
       setError(null);
-      setAuthRequired(false);
-
-      if (syncUrl && typeof window !== "undefined") {
-        const qs = buildAdminDishesUrlSearch(next);
-        const nextUrl = `${window.location.pathname}${qs}`;
-        if (
-          nextUrl !== `${window.location.pathname}${window.location.search}`
-        ) {
-          window.history.replaceState(null, "", nextUrl);
-        }
-      }
+      setAuthError(null);
 
       try {
         const qs = buildAdminDishesApiQuery(next);
@@ -77,8 +78,14 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
         });
         if (seq !== requestSeqRef.current) return;
 
-        if (res.status === 401 || res.status === 403) {
-          setAuthRequired(true);
+        if (res.status === 401) {
+          setAuthError("unauthenticated");
+          setDishes([]);
+          setTotal(0);
+          return;
+        }
+        if (res.status === 403) {
+          setAuthError("forbidden");
           setDishes([]);
           setTotal(0);
           return;
@@ -92,15 +99,38 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
         };
         if (seq !== requestSeqRef.current) return;
 
-        setDishes(data.dishes);
-        setTotal(data.total);
-        setHasLoadedOnce(true);
-
         const maxPage = Math.max(1, Math.ceil(data.total / next.pageSize));
         if (next.page > maxPage) {
           const clamped: AdminDishesFilterState = { ...next, page: maxPage };
-          setPage(maxPage);
-          void fetchDishes(clamped, true);
+          void fetchDishes(clamped, { syncUrl: true, scrollToTop });
+          return;
+        }
+
+        // Commit rows, total, active filter/page, and URL together so the
+        // count and filter never get ahead of the rendered rows while loading.
+        setDishes(data.dishes);
+        setTotal(data.total);
+        setDisplayedState(next);
+        setHasLoadedOnce(true);
+
+        if (syncUrl && typeof window !== "undefined") {
+          const urlQs = buildAdminDishesUrlSearch(next);
+          const nextUrl = `${window.location.pathname}${urlQs}`;
+          if (
+            nextUrl !== `${window.location.pathname}${window.location.search}`
+          ) {
+            window.history.replaceState(null, "", nextUrl);
+          }
+        }
+
+        if (scrollToTop && listTopRef.current) {
+          const reduced =
+            typeof window !== "undefined" &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          listTopRef.current.scrollIntoView({
+            behavior: reduced ? "auto" : "smooth",
+            block: "start",
+          });
         }
       } catch (e) {
         if (seq !== requestSeqRef.current) return;
@@ -119,18 +149,9 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
     const initial =
       typeof window !== "undefined"
         ? parseAdminDishesUrlState(window.location.search)
-        : {
-            status: DEFAULT_STATUS_FILTER,
-            q: "",
-            page: 1,
-            pageSize: DEFAULT_PAGE_SIZE,
-          };
+        : INITIAL_FILTER_STATE;
 
-    setStatusFilter(initial.status);
     setSearchInput(initial.q);
-    setAppliedQuery(initial.q);
-    setPage(initial.page);
-    setPageSize(initial.pageSize);
 
     if (
       initialDishes.length === 0 ||
@@ -138,75 +159,79 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
       initial.q !== "" ||
       initial.page !== 1
     ) {
-      void fetchDishes(initial, false);
+      void fetchDishes(initial, { syncUrl: false });
+    } else {
+      setDisplayedState(initial);
     }
   }, [fetchDishes, initialDishes.length]);
 
-  function applyState(next: AdminDishesFilterState, scrollToTop = false) {
-    setStatusFilter(next.status);
-    setAppliedQuery(next.q);
-    setPage(next.page);
-    setPageSize(next.pageSize);
-    void fetchDishes(next, true);
-    if (scrollToTop && listTopRef.current) {
-      const reduced =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      listTopRef.current.scrollIntoView({
-        behavior: reduced ? "auto" : "smooth",
-        block: "start",
-      });
-    }
-  }
+  const {
+    status: statusFilter,
+    q: appliedQuery,
+    page,
+    pageSize,
+  } = displayedState;
 
   function handleStatusTab(nextStatus: AdminDishStatusFilter) {
-    applyState({
-      status: nextStatus,
-      q: searchInput.trim(),
-      page: 1,
-      pageSize,
-    });
+    void fetchDishes(
+      {
+        status: nextStatus,
+        q: searchInput.trim(),
+        page: 1,
+        pageSize,
+      },
+      { syncUrl: true },
+    );
   }
 
   function handleSearchSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    applyState({
-      status: statusFilter,
-      q: searchInput.trim(),
-      page: 1,
-      pageSize,
-    });
+    void fetchDishes(
+      {
+        status: statusFilter,
+        q: searchInput.trim(),
+        page: 1,
+        pageSize,
+      },
+      { syncUrl: true },
+    );
   }
 
   function handleClearSearch() {
     setSearchInput("");
-    applyState({
-      status: statusFilter,
-      q: "",
-      page: 1,
-      pageSize,
-    });
+    void fetchDishes(
+      {
+        status: statusFilter,
+        q: "",
+        page: 1,
+        pageSize,
+      },
+      { syncUrl: true },
+    );
   }
 
   function handlePageSizeChange(e: React.ChangeEvent<HTMLSelectElement>) {
     const nextSize = Number.parseInt(e.target.value, 10) as PageSizeOption;
-    applyState({
-      status: statusFilter,
-      q: appliedQuery,
-      page: 1,
-      pageSize: nextSize,
-    });
+    void fetchDishes(
+      {
+        status: statusFilter,
+        q: appliedQuery,
+        page: 1,
+        pageSize: nextSize,
+      },
+      { syncUrl: true },
+    );
   }
 
   function handlePageChange(nextPage: number) {
-    applyState(
+    void fetchDishes(
       {
         status: statusFilter,
         q: appliedQuery,
         page: nextPage,
         pageSize,
       },
-      true,
+      { syncUrl: true, scrollToTop: true },
     );
   }
 
@@ -276,7 +301,7 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
             : total === 0
               ? `No ${statusWord}dishes found`
               : `Showing ${pagination.rangeStart.toLocaleString()}–${pagination.rangeEnd.toLocaleString()} of ${total.toLocaleString()} ${statusWord}${total === 1 ? "dish" : "dishes"}`}
-          {appliedQuery ? ` matching “${appliedQuery}”` : ""}
+          {hasLoadedOnce && appliedQuery ? ` matching “${appliedQuery}”` : ""}
         </p>
 
         <label className="a-dishes-meta__size">
@@ -296,7 +321,7 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
         </label>
       </div>
 
-      {authRequired && (
+      {authError === "unauthenticated" && (
         <div className="a-empty a-empty--error" role="alert">
           <div className="a-empty__icon" aria-hidden="true">
             !
@@ -306,13 +331,25 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
             Sign in with an admin account, then reload this page to browse and
             edit dishes.
           </p>
-          <a href="/auth/sign-in" className="a-btn a-btn--accent">
+          <a href="/login" className="a-btn a-btn--accent">
             Sign in
           </a>
         </div>
       )}
 
-      {error && !authRequired && (
+      {authError === "forbidden" && (
+        <div className="a-empty a-empty--error" role="alert">
+          <div className="a-empty__icon" aria-hidden="true">
+            !
+          </div>
+          <h3>Admin access required</h3>
+          <p>
+            This account does not have the admin role needed to manage dishes.
+          </p>
+        </div>
+      )}
+
+      {error && !authError && (
         <div className="a-empty a-empty--error" role="alert">
           <div className="a-empty__icon" aria-hidden="true">
             !
@@ -323,10 +360,7 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
             type="button"
             className="a-btn a-btn--ghost"
             onClick={() =>
-              void fetchDishes(
-                { status: statusFilter, q: appliedQuery, page, pageSize },
-                false,
-              )
+              void fetchDishes(lastRequestedRef.current, { syncUrl: false })
             }
           >
             Try again
@@ -334,7 +368,7 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
         </div>
       )}
 
-      {!authRequired && !error && loading && !hasLoadedOnce && (
+      {!authError && !error && loading && !hasLoadedOnce && (
         <div
           className="a-skel"
           role="status"
@@ -350,7 +384,7 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
         </div>
       )}
 
-      {!authRequired &&
+      {!authError &&
         !error &&
         hasLoadedOnce &&
         dishes.length === 0 &&
@@ -385,7 +419,7 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
           </div>
         )}
 
-      {!authRequired && !error && dishes.length > 0 && (
+      {!authError && !error && dishes.length > 0 && (
         <div
           className={`a-dishes-list${loading ? " is-loading" : ""}`}
           aria-busy={loading}
@@ -465,7 +499,7 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
         </div>
       )}
 
-      {!authRequired && !error && total > 0 && pagination.totalPages > 1 && (
+      {!authError && !error && total > 0 && pagination.totalPages > 1 && (
         <nav className="a-dishes-pager" aria-label="Dish list pagination">
           <div className="a-dishes-pager__group">
             {pagination.totalPages > 2 && (
