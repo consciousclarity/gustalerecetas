@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { authClient } from "../lib/auth";
 import type { SessionUser } from "../lib/session";
 
 interface Props {
@@ -13,6 +12,9 @@ interface Props {
  * "Sign out" once the user is authenticated. Always starts unauthenticated
  * in production (the session cookie lives on api.gustale.com and can't be
  * read by SSR here on gustale.com), then upgrades after hydration.
+ *
+ * Talks directly to the same-origin `/api/auth/*` endpoints via `fetch`
+ * instead of pulling the 11 KB `better-auth/react` client into every page.
  */
 export function AuthMenu({
   initialAuthed = false,
@@ -28,11 +30,15 @@ export function AuthMenu({
     let cancelled = false;
     (async () => {
       try {
-        const session = await authClient.getSession();
+        const res = await fetch("/api/auth/get-session", {
+          credentials: "include",
+        });
+        if (!res.ok || cancelled) return;
+        const payload = (await res.json()) as {
+          user?: { id: string; email: string; name: string; role?: string };
+        } | null;
         if (cancelled) return;
-        const u = session.data?.user as unknown as
-          | { id: string; email: string; name: string; role?: string }
-          | undefined;
+        const u = payload?.user;
         if (u) {
           setUser({
             id: u.id,
@@ -55,7 +61,13 @@ export function AuthMenu({
   async function handleSignOut(e: React.MouseEvent) {
     e.preventDefault();
     try {
-      await authClient.signOut();
+      const res = await fetch("/api/auth/sign-out", {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       window.location.href = "/";
     } catch (err) {
       // eslint-disable-next-line no-console
