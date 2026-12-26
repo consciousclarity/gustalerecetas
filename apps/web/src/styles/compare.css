@@ -362,6 +362,7 @@
   font-size: 0.82rem;
   color: var(--sub);
   text-decoration-color: var(--line-strong);
+  overflow-wrap: anywhere;
 }
 
 a.compare-citation:hover {
@@ -506,6 +507,8 @@ a.compare-citation:hover {
   margin: 0;
   font-size: 0.92rem;
   color: var(--ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .compare-dish__blurb {
@@ -513,6 +516,7 @@ a.compare-citation:hover {
   line-height: 1.6;
   color: var(--ink);
   margin: 0 0 var(--space-3);
+  overflow-wrap: break-word;
 }
 
 .compare-dish__depth {
@@ -528,6 +532,7 @@ a.compare-citation:hover {
   font-size: 0.78rem;
   color: var(--sub);
   margin: var(--space-2) 0 0;
+  overflow-wrap: anywhere;
 }
 
 /* ── The diff ─────────────────────────────────────────────────────── */
