@@ -1352,3 +1352,51 @@ describe("GET /api/compare — the review regressions", () => {
     }
   });
 });
+
+describe("GET /api/compare — origin place name", () => {
+  it("returns geo_entities.name instead of raw EWKB hex, and null when origin_geo_id is unset", async () => {
+    const geoRows = (await db.execute(sql`
+      INSERT INTO geo_entities (id, name, entity_type, name_source)
+      VALUES (gen_random_uuid(), 'Fixture Origin City', 'city', 'fixture')
+      RETURNING id
+    `)) as unknown as Array<{ id: string }>;
+    const geoId = geoRows[0]?.id;
+    expect(geoId).toBeTruthy();
+    if (!geoId) throw new Error("Expected fixture geo_entities row");
+
+    try {
+      await db.execute(sql`
+        UPDATE dishes
+           SET origin_geo_id = ${geoId}::uuid,
+               origin_location = ST_SetSRID(ST_MakePoint(5.3698, 43.2965), 4326)
+         WHERE slug = ${FIX.alpha}
+      `);
+      await db.execute(sql`
+        UPDATE dishes
+           SET origin_geo_id = NULL,
+               origin_location = ST_SetSRID(ST_MakePoint(100.5018, 13.7563), 4326)
+         WHERE slug = ${FIX.beta}
+      `);
+
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/compare?a=${FIX.alpha}&b=${FIX.beta}`,
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+
+      expect(body.a.originLocation).toBe("Fixture Origin City");
+      expect(body.b.originLocation).toBeNull();
+    } finally {
+      await db.execute(sql`
+        UPDATE dishes
+           SET origin_geo_id = NULL,
+               origin_location = NULL
+         WHERE slug IN (${FIX.alpha}, ${FIX.beta})
+      `);
+      await db.execute(sql`
+        DELETE FROM geo_entities WHERE id = ${geoId}::uuid
+      `);
+    }
+  });
+});

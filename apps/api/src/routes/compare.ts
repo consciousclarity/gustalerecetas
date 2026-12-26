@@ -83,8 +83,8 @@
  * authoritative guard on that contract.
  */
 
-import { db, dishes } from "@gustale/db";
-import { inArray } from "drizzle-orm";
+import { db, dishes, geoEntities } from "@gustale/db";
+import { eq, inArray } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { httpError } from "../errors.js";
@@ -170,12 +170,13 @@ export function registerCompareRoutes(app: FastifyInstance): void {
         // that has no name row yet.
         canonicalName: dishes.canonicalName,
         shortDescription: dishes.shortDescription,
-        originLocation: dishes.originLocation,
+        originName: geoEntities.name,
         originDateEarliest: dishes.originDateEarliest,
         originDateLatest: dishes.originDateLatest,
         status: dishes.status,
       })
       .from(dishes)
+      .leftJoin(geoEntities, eq(dishes.originGeoId, geoEntities.id))
       .where(inArray(dishes.slug, [slugA, slugB]));
 
     const bySlug = new Map(dishRows.map((d) => [d.slug, d]));
@@ -229,7 +230,7 @@ export function registerCompareRoutes(app: FastifyInstance): void {
       nativeName: nativeNameByDish.get(dish.id) ?? null,
       shortDescription: dish.shortDescription,
       family: familyByDish.get(dish.id) ?? null,
-      originLocation: dish.originLocation,
+      originLocation: dish.originName ?? null,
       originDateEarliest: dish.originDateEarliest,
       originDateLatest: dish.originDateLatest,
       places: placesByDish.get(dish.id) ?? [],
