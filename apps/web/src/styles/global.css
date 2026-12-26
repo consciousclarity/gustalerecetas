@@ -7938,6 +7938,8 @@ body.nav-panel-open {
   font-size: 14px;
   letter-spacing: 0;
   text-transform: none;
+  white-space: normal;
+  overflow-wrap: break-word;
   color: var(--sub);
   font-weight: 400;
   margin-top: 6px;
