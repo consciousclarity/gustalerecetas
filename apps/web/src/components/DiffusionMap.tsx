@@ -204,15 +204,6 @@ function frameTheData(map: MlMap, beats: DiffusionBeat[]): void {
   );
 }
 
-/** The radius a beat's pin gets, by how strong its claim is. */
-function radiusFor(beat: DiffusionBeat): number {
-  const confidence = beat.confidence ?? "possible";
-  if (confidence === "documented") return 7;
-  if (confidence === "likely") return 6;
-  if (confidence === "parallel") return 5;
-  return 4;
-}
-
 /**
  * The arc's control points.
  *

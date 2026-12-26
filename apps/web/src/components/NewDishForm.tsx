@@ -74,7 +74,7 @@ export function NewDishForm(_props: NewDishFormProps = {}) {
     setSlug(next);
   }
 
-  async function handleSubmit(e: React.FormEvent): Promise<void> {
+  async function handleSubmit(e: React.SyntheticEvent): Promise<void> {
     e.preventDefault();
     setError(null);
 

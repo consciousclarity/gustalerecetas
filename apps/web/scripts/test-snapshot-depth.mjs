@@ -44,7 +44,6 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FETCHER = join(HERE, "fetch-live-snapshot.mjs");
-const MOCK = join(HERE, "mock-api.mjs");
 
 const PASSED = [];
 const FAILED = [];

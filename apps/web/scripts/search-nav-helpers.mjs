@@ -98,7 +98,7 @@ export function clampActiveIndex(activeIdx, count) {
   return activeIdx;
 }
 
-export function searchHelpLinks(domain) {
+export function searchHelpLinks(_domain) {
   // THE SIX SECTIONS — the same list the header and the footer show.
   // This used to be a FOURTH copy of the navigation with its own
   // labels ("Globe", "Places", "Food families", "History & connections").

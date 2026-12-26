@@ -7,11 +7,7 @@
  * elsewhere on the dashboard.
  */
 import { useEffect, useState } from "react";
-import {
-  ApiError,
-  type DashboardDraft,
-  type DashboardDraftsResponse,
-} from "../../lib/api";
+import { ApiError, type DashboardDraft } from "../../lib/api";
 
 interface Props {
   /** Empty-state heading. */

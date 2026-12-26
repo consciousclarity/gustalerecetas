@@ -442,129 +442,21 @@ function creditNamesInstitutionInFull(
   return containsPhrase(credit, significantWords(full));
 }
 
-/**
- * Does this credit line attribute the work to a PERSON?
- *
- * "Photograph by Jane Smith" names a photographer. It does not name the
- * archive that holds the object, and it must never be read as doing so --
- * a photographer's surname is exactly the word most likely to coincide
- * with a word in an institution's name.
- *
- * The signal is the attributive phrase: "by <Name>", "photograph by",
- * "photographer:", "author:", "artist:", "creator:". A credit of that shape
- * is about a person, whatever else it says.
- */
-function creditsAPerson(credit: string): boolean {
-  // The word that attributes to a PERSON is "by" (or an explicit role
-  // noun). A bare "photograph" does NOT attribute to a person -- "Photograph
-  // from the Tropenmuseum collection" names the ARCHIVE -- so "photograph"
-  // appears only in the "photograph by" form.
-  return /\b(?:by|photograph\s+by|photo\s+by|photographer|photography|author|authored\s+by|artist|creator|designed\s+by)\s*[:-]?\s+[\p{Lu}]/u.test(
-    credit,
-  );
-}
-
-/**
- * Is this word a NAME -- something that identifies the institution on its
- * own -- rather than a word that happens to coincide?
- *
- * Two conditions, both required:
- *
- *   - it is CAPITALISED in the institution's own name. "Tropenmuseum" and
- *     "Smith" are capitalised; "maritime" in "Smith Maritime Museum" is
- *     capitalised too, so this alone is not enough.
- *   - it is not a COMMON WORD. "Maritime" is an ordinary adjective; a
- *     person called "Maritime" is not a person. The list of common words
- *     is checked against a general English vocabulary, so a genuinely
- *     unusual surname is not in it.
- */
-function isDistinctiveName(word: string, institution: string): boolean {
-  if (COMMON_WORDS.has(word)) return false;
-
-  // The word must be capitalised in the institution's own name. The
-  // comparison is on the FOLDED word, so an accented capital still
-  // matches.
-  const original = institution
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((w) => w.length > 0);
-  const capitalised = original.some(
-    (w) => foldAccents(w) === word && isCapitalised(w),
-  );
-  return capitalised;
-}
-
-/** Does this word start with an upper-case letter? */
-function isCapitalised(word: string): boolean {
-  const first = [...word][0];
-  return (
-    first !== undefined &&
-    first === first.toUpperCase() &&
-    first !== first.toLowerCase()
-  );
-}
-
-/**
- * Common English words that must not count as an institution's name on
- * their own.
- *
- * This is the "maritime" case: an ordinary adjective that appears in a
- * museum's name ("Smith Maritime Museum", "Museum of Modern Art") and
- * that a credit line might use for any other reason.
- *
- * The list covers the ordinary descriptive words that appear in museum and
- * archive names. It is a short, closed list on purpose: a word that is
- * NOT in it is treated as a name, so the failure mode is a redundant
- * institution in the credit line rather than a missing one.
- */
-const COMMON_WORDS = new Set([
-  "maritime",
-  "national",
-  "natural",
-  "royal",
-  "public",
-  "private",
-  "central",
-  "civic",
-  "municipal",
-  "state",
-  "modern",
-  "contemporary",
-  "imperial",
-  "colonial",
-  "scientific",
-  "industrial",
-  "technical",
-  "historical",
-  "artistic",
+const PLACE_LIKE = new Set([
+  "amsterdam",
+  "london",
+  "paris",
+  "berlin",
+  "rotterdam",
+  "utrecht",
+  "haag",
+  "den",
+  "enschede",
+  "nederland",
+  "netherlands",
+  "nederlands",
   "city",
   "town",
-  "village",
-  "county",
-  "regional",
-  "university",
-  "polytechnic",
-  "academy",
-  "institute",
-  "foundation",
-  "society",
-  "association",
-  "trust",
-  "committee",
-  "council",
-  "office",
-  "bureau",
-  "agency",
-  "archive",
-  "archives",
-  "library",
-  "gallery",
-  "collection",
-  "centre",
-  "center",
-  "dept",
-  "department",
-  "ministry",
-  "ministry",
 ]);
 
 /**
@@ -591,20 +483,6 @@ function foldAccents(text: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
-}
-
-/**
- * The set of whole words in a text, folded and lowercased.
- *
- * A word is matched WHOLE, never as a substring: "van" must not match
- * "Evan" or "Savanna".
- */
-function wordSet(text: string): Set<string> {
-  return new Set(
-    foldAccents(text)
-      .split(/[^a-z0-9]+/)
-      .filter((w) => w.length > 0),
-  );
 }
 
 /**
@@ -639,34 +517,6 @@ function containsPhrase(text: string, words: string[]): boolean {
     }
   }
   return false;
-}
-
-/**
- * Is this word a proper name rather than a place or a generic term?
- *
- * The list is small and deliberately conservative. A word that cannot be
- * confidently called a proper name does not count, because the cost of a
- * false positive is a missing attribution.
- */
-const PLACE_LIKE = new Set([
-  "amsterdam",
-  "london",
-  "paris",
-  "berlin",
-  "rotterdam",
-  "utrecht",
-  "haag",
-  "den",
-  "enschede",
-  "nederland",
-  "netherlands",
-  "nederlands",
-  "city",
-  "town",
-]);
-
-function isProperName(word: string): boolean {
-  return !PLACE_LIKE.has(word);
 }
 
 /**

@@ -6,7 +6,6 @@ import { LineageBrowse } from "../../components/LineageBrowse.tsx";
 import Layout from "../../layouts/Layout.astro";
 import { listLineages } from "../../lib/api";
 import { buildAbort } from "../../lib/buildFailure";
-import { currentDomain } from "../../lib/domain";
 import type { LineageListResponse } from "../../types/lineage";
 
 let initial: LineageListResponse = {
@@ -31,7 +30,6 @@ try {
   throw buildAbort("GET /api/lineages", err);
 }
 
-const domain = currentDomain();
 const sorted = [...initial.lineages].sort(
   (a, b) => a.displayOrder - b.displayOrder,
 );

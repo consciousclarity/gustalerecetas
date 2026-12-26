@@ -1,38 +1,10 @@
 ---
-import type {
-  JourneyBeat,
-  JourneyMovement,
-} from "../../components/DishJourney";
 import DishPageBody from "../../components/DishPageBody.astro";
 import RecipeHub from "../../components/RecipeHub.astro";
 import Layout from "../../layouts/Layout.astro";
-import type { DishJourneyLineage, DishJourneyResponse } from "../../lib/api";
-import {
-  type AtlasResponse,
-  getDishAtlas,
-  getDishDepth,
-  getDishDetail,
-  getDishJourney,
-  getDishRelations,
-  type RelatedDish,
-} from "../../lib/api";
-import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
-import type { DishDepthResponse } from "../../lib/dishDepth";
-import { ownLanguageName } from "../../lib/dishFacts";
-import { beatsForTheReader, buildDishPageModel } from "../../lib/dishPageModel";
-import { buildSectionLinks, DISH_SECTION_IDS } from "../../lib/dishSections";
-import {
-  DISH_HISTORY_STRINGS,
-  DISH_SECTION_KICKERS,
-  DISH_SECTION_LEDES,
-  DISH_WHERE_STRINGS,
-} from "../../lib/dishStrings";
-import { groupForRelationship } from "../../lib/dishWhereGroups";
+import { buildAbort } from "../../lib/buildFailure";
+import { buildDishPageModel } from "../../lib/dishPageModel";
 import { isGeoDomain } from "../../lib/domain";
-import { buildFindItNames } from "../../lib/fieldGuide";
-import { getIngredientPageIndex } from "../../lib/ingredientPages";
-import { plainLocator, stripCaptureKey } from "../../lib/journeyBibliography";
-import { visibleBeats } from "../../lib/journeyVisibility";
 import {
   dishUrl,
   hreflangAlternates,
@@ -40,13 +12,7 @@ import {
   siteOrigin as siteOriginFor,
 } from "../../lib/locales";
 import { resolveDishOgImage } from "../../lib/ogImage";
-import {
-  buildPracticeSection,
-  hasPracticeContent,
-} from "../../lib/practiceNotes";
 import { getHubDishSummaries, getHubRecipes } from "../../lib/recipeHubData";
-import type { RecipeSummary } from "../../lib/recipes";
-import type { DishDetailResponse } from "../../types/dish";
 
 // MapLibre control + popup CSS — required by the dish map and the journey path map.
 // Not loaded globally (see global.css); this per-route import is paired
@@ -266,54 +232,7 @@ const model = await buildDishPageModel({
   isGeo,
 });
 
-const {
-  data,
-  atlasData,
-  notFound,
-  journeyBeats,
-  journeyLineages,
-  journeyMovements,
-  journeyGap,
-  visibleJourneyBeats,
-  relations,
-  journeyStatus,
-  journeyWithheld,
-  depth,
-  hubRecipesForThisDish,
-  ingredientPageIndex,
-  ingredientPageSlugs,
-  madeOfIngredients,
-  depthCulture,
-  depthVenues,
-  depthNames,
-  depthStories,
-  depthAnatomy,
-  findItOwnNativeName,
-  findItNames,
-  practiceSection,
-  historyBeats,
-  dishSummaries,
-  dishSummary,
-  dishPlaceName,
-  dishFamilySlug,
-  samePlaceDishes,
-  sameFamilyDishes,
-  dishThreads,
-  journeyMapPoints,
-  journeyMapLines,
-  contributeHref,
-  PHONE_CHAPTER_LIMIT,
-  hiddenChapters,
-  journeySummary,
-  atlasPlaces,
-  wherePlaces,
-  mapPlaces,
-  mapVenues,
-  documentedOriginAssociation,
-  originPin,
-  sectionLinks,
-  firstScreenActionCounts,
-} = model;
+const { data } = model;
 
 const seoTitle = isGeo
   ? data?.dish
@@ -394,11 +313,6 @@ const dishOgImage = data
   : hubDish
     ? resolveDishOgImage(hubDish.cover, [], hubDish.name, siteOrigin)
     : null;
-
-// The English page IS the English one, so it never shows the
-// fallback notice. The notice belongs to the locale pages.
-const servedEnglish =
-  data !== null && data.requestedLocale !== data.locale && data.locale === "en";
 ---
 
 {

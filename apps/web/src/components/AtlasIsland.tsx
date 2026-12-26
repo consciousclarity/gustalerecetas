@@ -56,10 +56,7 @@ import {
   writeAtlasFilters,
 } from "../lib/atlas-filters";
 import type { PublicRelationshipKind } from "../lib/public-relationship";
-import {
-  type RelationshipKind,
-  relationshipKindFor,
-} from "../lib/relationship-grammar";
+import { relationshipKindFor } from "../lib/relationship-grammar";
 import { AtlasFilters } from "./AtlasFilters";
 import { AtlasA2UILens } from "./a2ui/AtlasA2UILens";
 import { PlacePanel } from "./PlacePanel";
