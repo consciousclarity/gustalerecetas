@@ -18,7 +18,7 @@
   --ok-soft: rgba(63, 125, 78, 0.12);
   --warn-c: #9a6b1e;
   --warn-soft: rgba(154, 107, 30, 0.12);
-  --arch: #6b6052;
+  --arch: var(--sub);
   --arch-soft: rgba(107, 96, 82, 0.12);
   --danger: #b03326;
   --danger-soft: rgba(176, 51, 38, 0.1);
@@ -76,7 +76,7 @@
 }
 .a-eyebrow {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--accent);
@@ -87,7 +87,7 @@
 .adm select,
 .adm textarea {
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-small);
   color: var(--ink);
   background: var(--card);
   border: 1px solid var(--line);
@@ -146,7 +146,7 @@
 }
 .adm-brand__mark {
   font-family: var(--display);
-  font-size: 27px;
+  font-size: var(--fs-display-3);
   letter-spacing: -0.5px;
   line-height: 1;
 }
@@ -188,7 +188,7 @@
   border-radius: var(--radius);
   text-decoration: none;
   color: var(--sub);
-  font-size: 14px;
+  font-size: var(--fs-small);
   font-weight: 500;
   line-height: 1;
   transition:
@@ -278,7 +278,7 @@
 }
 .adm-topbar__title {
   font-family: var(--display);
-  font-size: 22px;
+  font-size: var(--fs-lede);
   letter-spacing: -0.3px;
   line-height: 1;
 }
@@ -286,7 +286,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 .adm-topbar__crumbs a {
@@ -339,7 +339,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 13px;
+  font-size: var(--fs-meta);
   font-weight: 500;
   text-decoration: none;
   color: var(--ink);
@@ -414,7 +414,7 @@
   color: var(--accent);
 }
 .a-pagehead__lede {
-  font-size: 17px;
+  font-size: var(--fs-body);
   line-height: 1.55;
   color: var(--sub);
   max-width: 560px;
@@ -430,11 +430,11 @@
   margin: 40px 0 20px;
 }
 .a-section-rule h2 {
-  font-size: 23px;
+  font-size: var(--fs-display-3);
 }
 .a-rule-count {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   color: var(--sub);
   margin-left: auto;
 }
@@ -475,12 +475,12 @@
 }
 .adm-kpi__num {
   font-family: var(--display);
-  font-size: 42px;
+  font-size: var(--fs-display-2);
   line-height: 1;
   letter-spacing: -0.5px;
 }
 .adm-kpi__sub {
-  font-size: 12.5px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 .adm-kpi__sub b {
@@ -544,12 +544,12 @@
   min-width: 0;
 }
 .adm-action__txt b {
-  font-size: 14.5px;
+  font-size: var(--fs-small);
   font-weight: 600;
   line-height: 1.15;
 }
 .adm-action__txt span {
-  font-size: 12px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 
@@ -610,13 +610,13 @@
 }
 .a-hub-tile__count {
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: var(--fs-meta);
   color: var(--ink);
 }
 .a-hub-tile__count i {
   font-style: normal;
   color: var(--sub);
-  font-size: 11px;
+  font-size: var(--fs-meta);
 }
 .a-hub-tile h3 {
   font-size: 25px;
@@ -634,7 +634,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 13px;
+  font-size: var(--fs-meta);
   font-weight: 600;
   color: var(--accent);
 }
@@ -704,7 +704,7 @@ a.adm-health__card:hover {
   background: var(--danger);
 }
 .adm-health__name {
-  font-size: 13px;
+  font-size: var(--fs-meta);
   font-weight: 600;
 }
 .adm-health__num {
@@ -745,7 +745,7 @@ a.adm-health__card:hover {
 .adm-health__foot {
   margin-top: auto;
   padding-top: 10px;
-  font-size: 12px;
+  font-size: var(--fs-meta);
   color: var(--sub);
   display: flex;
   align-items: center;
@@ -784,7 +784,7 @@ a.adm-health__card:hover {
 }
 .a-recent__name {
   font-weight: 600;
-  font-size: 14.5px;
+  font-size: var(--fs-small);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -798,7 +798,7 @@ a.adm-health__card:hover {
 }
 .a-recent__date {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: var(--fs-meta);
   color: var(--sub);
   white-space: nowrap;
 }
@@ -814,7 +814,7 @@ a.adm-health__card:hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--fs-meta);
   font-weight: 500;
   padding: 4px 10px;
   border-radius: 999px;
@@ -855,7 +855,7 @@ a.adm-health__card:hover {
   align-items: center;
   gap: 7px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-small);
   font-weight: 500;
   padding: 9px 17px;
   border-radius: 999px;
@@ -910,11 +910,11 @@ a.adm-health__card:hover {
   margin-bottom: 16px;
 }
 .a-empty h3 {
-  font-size: 22px;
+  font-size: var(--fs-lede);
   margin-bottom: 8px;
 }
 .a-empty p {
-  font-size: 14px;
+  font-size: var(--fs-small);
   color: var(--sub);
   margin: 0 0 18px;
   max-width: 380px;
@@ -1045,7 +1045,7 @@ a.adm-health__card:hover {
 .a-tr__summary {
   margin: 0 0 0.75rem;
   color: var(--a-tr-muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
 }
 
 .a-tr__error {
@@ -1055,7 +1055,7 @@ a.adm-health__card:hover {
   border-radius: 6px;
   background: #fdf0ee;
   color: #8a2618;
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
 }
 
 .a-tr__bar {
@@ -1083,7 +1083,7 @@ a.adm-health__card:hover {
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   cursor: pointer;
 }
 
@@ -1102,7 +1102,7 @@ a.adm-health__card:hover {
   border-radius: 999px;
   background: currentColor;
   color: var(--accent-ink);
-  font-size: 0.75rem;
+  font-size: var(--fs-meta);
   line-height: 1.35rem;
   text-align: center;
 }
@@ -1114,7 +1114,7 @@ a.adm-health__card:hover {
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
 }
 
 .a-tr__list {
@@ -1149,7 +1149,7 @@ a.adm-health__card:hover {
   padding: 0.1rem 0.5rem;
   border-radius: 4px;
   background: rgba(0, 0, 0, 0.06);
-  font-size: 0.8rem;
+  font-size: var(--fs-meta);
   font-weight: 600;
 }
 
@@ -1172,7 +1172,7 @@ a.adm-health__card:hover {
   border: 1px solid #b07d1a;
   border-radius: 999px;
   color: #8a5f10;
-  font-size: 0.75rem;
+  font-size: var(--fs-meta);
   font-weight: 600;
 }
 
@@ -1201,7 +1201,7 @@ a.adm-health__card:hover {
 .a-tr__label {
   margin: 0 0 0.25rem;
   color: var(--a-tr-muted);
-  font-size: 0.75rem;
+  font-size: var(--fs-meta);
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -1210,7 +1210,7 @@ a.adm-health__card:hover {
 .a-tr__source,
 .a-tr__text {
   margin: 0 0 0.6rem;
-  font-size: 0.95rem;
+  font-size: var(--fs-small);
   line-height: 1.5;
 }
 
@@ -1246,7 +1246,7 @@ a.adm-health__card:hover {
   display: block;
   margin-bottom: var(--space-3, 1rem);
   font-family: var(--body);
-  font-size: 14px;
+  font-size: var(--fs-small);
 }
 
 .admin-illustration-editor input,
@@ -1259,7 +1259,7 @@ a.adm-health__card:hover {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   font-family: var(--body);
-  font-size: 14px;
+  font-size: var(--fs-small);
 }
 
 .admin-illustration-editor button {
@@ -1270,7 +1270,7 @@ a.adm-health__card:hover {
   background: none;
   color: var(--ink);
   font-family: var(--body);
-  font-size: 14px;
+  font-size: var(--fs-small);
   cursor: pointer;
 }
 
@@ -1287,7 +1287,7 @@ a.adm-health__card:hover {
   margin: 0 0 var(--space-3, 1rem);
   padding-left: var(--space-4, 1rem);
   font-family: var(--body);
-  font-size: 14px;
+  font-size: var(--fs-small);
 }
 
 .admin-illustration-jobs li {
@@ -1388,21 +1388,21 @@ a.adm-health__card:hover {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 13px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 
 .a-dishes-meta__count {
   margin: 0;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-meta);
 }
 
 .a-dishes-meta__size {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 
@@ -1410,7 +1410,7 @@ a.adm-health__card:hover {
   width: auto;
   min-width: 72px;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: var(--fs-meta);
 }
 
 .a-dishes-list {
@@ -1479,20 +1479,20 @@ a.adm-health__card:hover {
 }
 
 .a-dishes-name {
-  font-size: 15px;
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--ink);
 }
 
 .a-dishes-slug {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 
 .a-dishes-desc {
   margin: 5px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-meta);
   line-height: 1.45;
   color: var(--sub);
   display: -webkit-box;
@@ -1516,7 +1516,7 @@ a.adm-health__card:hover {
 .a-dishes-num {
   text-align: right;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   color: var(--sub);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1546,7 +1546,7 @@ a.adm-health__card:hover {
 
 .a-dishes-pager__info {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 
