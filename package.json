@@ -26,7 +26,8 @@
     "smoke:map": "node scripts/hermes/smoke-map-pages.mjs",
     "smoke:map:summary": "node scripts/hermes/smoke-map-pages.mjs >/dev/null 2>&1; cat /tmp/snap/summary.json | python3 -c \"import json,sys; d=json.load(sys.stdin); print(f'{len(d)} shots, {sum(1 for s in d if s[\\\"failures\\\"])} failures')\"",
     "a11y:gate": "node scripts/hermes/axe-accessibility-gate.mjs",
-    "test:screenshots": "node scripts/test-screenshots.mjs"
+    "test:screenshots": "node scripts/test-screenshots.mjs",
+    "test:layout": "node scripts/test-layout.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
