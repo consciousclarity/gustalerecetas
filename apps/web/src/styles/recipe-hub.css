@@ -220,8 +220,8 @@ body[data-domain="recipes"] .recipe-hub__count span {
 body[data-domain="recipes"] .recipe-hub__filtererror {
   font-size: var(--fs-small);
   color: var(--sub);
-  border-left: 2px solid var(--accent);
-  padding-left: 12px;
+  border-inline-start: 2px solid var(--accent);
+  padding-inline-start: 12px;
   margin: 0 0 20px;
 }
 
@@ -618,8 +618,8 @@ body[data-domain="recipes"] .recipe-page__step {
 body[data-domain="recipes"] .recipe-page__language {
   font-size: var(--fs-small);
   color: var(--sub);
-  border-left: 2px solid var(--line);
-  padding-left: 14px;
+  border-inline-start: 2px solid var(--line);
+  padding-inline-start: 14px;
   margin: 0 0 36px;
 }
 body[data-domain="recipes"] .recipe-page__language code {
