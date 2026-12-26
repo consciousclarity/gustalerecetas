@@ -350,15 +350,15 @@
 }
 
 .a2ui-verdict--documented_lineage {
-  border-left: 4px solid var(--evidence-documented);
+  border-inline-start: 4px solid var(--evidence-documented);
 }
 
 .a2ui-verdict--parallel {
-  border-left: 4px solid var(--association);
+  border-inline-start: 4px solid var(--association);
 }
 
 .a2ui-verdict--shared_concept {
-  border-left: 4px solid var(--evidence-disputed);
+  border-inline-start: 4px solid var(--evidence-disputed);
 }
 
 .a2ui-verdict__headline {
