@@ -842,6 +842,13 @@ a.compare-citation:hover {
   line-height: var(--lh-body);
 }
 
+@media (max-width: 899px) {
+  .compare-field__select,
+  .compare-quick {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 760px) {
   .compare-picker {
     padding: var(--space-4);

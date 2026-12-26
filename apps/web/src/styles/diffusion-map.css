@@ -50,6 +50,14 @@
   border-bottom-color: var(--accent);
 }
 
+@media (max-width: 899px) {
+  .atlas-modes__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 .atlas-modes__sep {
   color: var(--sub);
   margin-inline: 0.5rem;
