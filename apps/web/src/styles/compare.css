@@ -186,7 +186,7 @@
   --verdict-color: var(--ink);
   --verdict-ground: var(--card);
   border: 1px solid var(--compare-rule);
-  border-left: 4px solid var(--verdict-color);
+  border-inline-start: 4px solid var(--verdict-color);
   border-radius: var(--radius-lg);
   background: var(--verdict-ground);
   padding: var(--space-5);
@@ -361,6 +361,7 @@
   font-size: 0.82rem;
   color: var(--sub);
   text-decoration-color: var(--line-strong);
+  overflow-wrap: anywhere;
 }
 
 a.compare-citation:hover {
@@ -505,6 +506,8 @@ a.compare-citation:hover {
   margin: 0;
   font-size: var(--fs-small);
   color: var(--ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .compare-dish__blurb {
@@ -512,6 +515,7 @@ a.compare-citation:hover {
   line-height: 1.6;
   color: var(--ink);
   margin: 0 0 var(--space-3);
+  overflow-wrap: break-word;
 }
 
 .compare-dish__depth {
@@ -527,6 +531,7 @@ a.compare-citation:hover {
   font-size: var(--fs-meta);
   color: var(--sub);
   margin: var(--space-2) 0 0;
+  overflow-wrap: anywhere;
 }
 
 /* ── The diff ─────────────────────────────────────────────────────── */
@@ -762,7 +767,7 @@ a.compare-citation:hover {
 }
 
 .compare-divergence--lexical_homonym {
-  border-left: 3px solid var(--accent);
+  border-inline-start: 3px solid var(--accent);
 }
 
 .compare-divergence__head {

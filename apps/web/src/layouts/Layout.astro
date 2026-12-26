@@ -398,32 +398,16 @@ const jsonLd = [
       bundle, so every dish page would download it -- even the ones
       that do not render the journey. See `DishJourneyPilot.tsx`.
     */}
-    {
-      /*
-       * ADR-003 CJK FACES — SERVED STATICALLY, NOT BUNDLED IN global.css.
-       *
-       * The four CJK Noto families carry ~1.24 MB (1,371 unicode-range
-       * @font-face rules). Keeping them out of global.css cuts render-blocking
-       * CSS by >90% gzip while still loading CJK synchronously on zh/ja pages
-       * and asynchronously on all other locales (so CJK endonyms on English
-       * or Arabic dish pages render cleanly without blocking first paint).
-       */
-      locale === "zh" || locale === "ja" ? (
-        <link rel="stylesheet" href="/fonts/noto-cjk.css" />
-      ) : (
-        <>
-          <link
-            rel="stylesheet"
-            href="/fonts/noto-cjk.css"
-            media="print"
-            onload="this.media='all'"
-          />
-          <noscript>
-            <link rel="stylesheet" href="/fonts/noto-cjk.css" />
-          </noscript>
-        </>
-      )
-    }
+    {/*
+      ADR-003 CJK FACES — PER-PAGE BUILD-TIME SUBSET + ON-DEMAND LOADER.
+
+      `public/fonts/noto-cjk.css` holds 1,371 @font-face rules (~356 KB gzip).
+      `scripts/subset-cjk-fonts.mjs` replaces the placeholder below with an
+      inline `<style id="noto-cjk-subset">` containing only the @font-face
+      rules (with narrowed unicode-range) needed by the CJK characters actually
+      present on this page — or removes it on pages without CJK characters.
+    */}
+    <Fragment set:html="<!-- noto-cjk-subset -->" />
 
     <slot name="head-extra" />
   </head>
@@ -514,6 +498,14 @@ const jsonLd = [
         </div>
       </div>
     </footer>
+    {/*
+      On-demand loader for CJK characters inserted dynamically by JS
+      (search results, native names, map overlays), and fallback for dev
+      or un-subsetted builds where `<style id="noto-cjk-subset">` is absent.
+    */}
+    <script is:inline>
+      (function(){var RE=/[\u1100-\u11FF\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF\u{20000}-\u{2FA1F}]/gu;var loaded=false;var covered=new Set();var hasSubset=!!document.getElementById("noto-cjk-subset");var initText=(document.body&&document.body.textContent)||"";var m;if(hasSubset){while((m=RE.exec(initText))!==null)covered.add(m[0]);RE.lastIndex=0;}function hasNew(s){if(!s)return false;var hits=s.match(RE);if(!hits)return false;for(var i=0;i<hits.length;i++){if(!covered.has(hits[i]))return true;}return false;}function loadFull(){if(loaded)return;loaded=true;obs.disconnect();document.removeEventListener("input",onInput,true);var l=document.createElement("link");l.rel="stylesheet";l.href="/fonts/noto-cjk.css";document.head.appendChild(l);}var obs=new MutationObserver(function(muts){for(var i=0;i<muts.length;i++){var mu=muts[i];if(mu.type==="characterData"){if(hasNew(mu.target.nodeValue)){loadFull();return;}}else{for(var j=0;j<mu.addedNodes.length;j++){if(hasNew(mu.addedNodes[j].textContent)){loadFull();return;}}}}});function onInput(e){var t=e.target;if(t&&typeof t.value==="string"&&hasNew(t.value))loadFull();}if(!hasSubset&&hasNew(initText)){loadFull();}else if(document.body){obs.observe(document.body,{childList:true,subtree:true,characterData:true});document.addEventListener("input",onInput,true);}})();
+    </script>
   </body>
 </html>
 

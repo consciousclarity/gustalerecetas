@@ -2625,7 +2625,7 @@ h4 {
   .gst-hero {
     grid-template-columns: 1fr;
     gap: 34px;
-    text-align: left;
+    text-align: start;
     padding: 56px 0 48px;
   }
   .hero-frame {
@@ -3600,7 +3600,7 @@ a.dish-first__ing:hover {
 .dish-first__origin {
   margin: 0 0 var(--space-6);
   padding: var(--space-4) var(--space-5);
-  border-left: 2px solid var(--line);
+  border-inline-start: 2px solid var(--line);
 }
 .dish-first__origin .dish-first__label {
   margin-bottom: var(--space-1);
@@ -4801,7 +4801,7 @@ a.dish-first__ing:hover {
   background: none;
   border: none;
   font-family: var(--body);
-  text-align: left;
+  text-align: start;
   transition: background 0.12s;
 }
 .auth-dropdown-item:hover {
@@ -5278,11 +5278,13 @@ a.dish-first__ing:hover {
   font-size: 19px;
   line-height: 1.5;
   color: var(--ink);
-  padding: 16px 24px 16px 56px;
+  padding-block: 16px;
+  padding-inline: 56px 24px;
   margin: 24px 0;
   background: var(--accent-soft);
-  border-left: 3px solid var(--accent);
-  border-radius: 0 var(--radius) var(--radius) 0;
+  border-inline-start: 3px solid var(--accent);
+  border-start-end-radius: var(--radius);
+  border-end-end-radius: var(--radius);
   max-width: 720px;
 }
 .ld-quote__mark {
@@ -5895,12 +5897,12 @@ a.dish-first__ing:hover {
   padding: 8px 18px;
   text-decoration: none;
   color: var(--ink, #211c16);
-  border-left: 3px solid transparent;
+  border-inline-start: 3px solid transparent;
 }
 .gs-hit--active,
 .gs-hit:hover {
   background: var(--accent-soft, rgba(176, 78, 41, 0.1));
-  border-left-color: var(--accent, #b8552f);
+  border-inline-start-color: var(--accent, #b8552f);
 }
 .gs-hit-name {
   font-size: 14px;
@@ -6696,7 +6698,7 @@ body.nav-panel-open {
   padding: 9px 0;
   /* The rule is BETWEEN rows: the last row has no rule under it. */
   border-bottom: 1px solid var(--line);
-  text-align: left;
+  text-align: start;
   vertical-align: top;
   font-size: 0.92rem;
   line-height: 1.5;
@@ -7275,7 +7277,7 @@ body.nav-panel-open {
 .dish-map-disclosure {
   margin: 0;
   padding: 0.5rem 0.75rem;
-  border-left: 3px solid var(--line-strong);
+  border-inline-start: 3px solid var(--line-strong);
   background: var(--card);
   color: var(--sub);
   font-size: 0.8125rem;
@@ -7680,7 +7682,7 @@ body.nav-panel-open {
 .fam-taxonomy__not-ancestry {
   margin: 0;
   padding: 12px 14px;
-  border-left: 3px solid var(--accent, #b4531f);
+  border-inline-start: 3px solid var(--accent, #b4531f);
   background: var(--accent-soft, rgba(180, 83, 31, 0.05));
   font-size: 13.5px;
   line-height: 1.5;
@@ -7748,7 +7750,7 @@ body.nav-panel-open {
   background: transparent;
   border: 1px solid transparent;
   border-radius: 7px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   font: inherit;
   color: inherit;
@@ -7936,6 +7938,8 @@ body.nav-panel-open {
   font-size: 14px;
   letter-spacing: 0;
   text-transform: none;
+  white-space: normal;
+  overflow-wrap: break-word;
   color: var(--sub);
   font-weight: 400;
   margin-top: 6px;
@@ -8702,7 +8706,7 @@ h3.depth-subsection:first-of-type {
   }
 
   .depth-name__period {
-    text-align: left;
+    text-align: start;
   }
 
   .depth-cards {

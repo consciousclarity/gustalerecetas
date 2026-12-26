@@ -21,6 +21,7 @@ import { spawnSync } from "node:child_process";
 import { access, readdir, readFile, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 import {
   collectFamiliesFromPublishedDishes,
   DISH_LIST_PAGE_LIMIT,
@@ -34,6 +35,11 @@ import {
   searchHelpLinks,
   seeAllDishesHref,
 } from "./search-nav-helpers.mjs";
+import {
+  CJK_SUBSET_MAX_GZIP_BYTES,
+  CJK_SUBSET_STYLE_ID,
+  extractCjkCodePoints,
+} from "./subset-cjk-fonts.mjs";
 
 const DIST = fileURLToPath(new URL("../dist/", import.meta.url));
 const DOMAIN = process.env.PUBLIC_DOMAIN ?? "recipes";
@@ -1808,19 +1814,26 @@ const allPages = await allHtmlPages(DIST);
 const internalLeaks = [];
 const placeholderLeaks = [];
 const svgOgImages = [];
+const fullCjkLinks = [];
+const oversizedCjkSubsets = [];
+const missingCjkSubsets = [];
+const spuriousCjkSubsets = [];
+const CJK_STYLE_RE = new RegExp(
+  `<style\\s+id="${CJK_SUBSET_STYLE_ID}">([\\s\\S]*?)<\\/style>`,
+);
+const FULL_CJK_LINK_RE = /<link\b[^>]*href=["']\/fonts\/noto-cjk\.css["']/i;
 for (const page of allPages) {
+  const relPath = page.path.replace(DIST, "dist/");
   for (const term of FORBIDDEN_INTERNAL_TERMS) {
     if (page.html.includes(term)) {
-      internalLeaks.push(
-        `${page.path.replace(DIST, "dist/")} contains "${term}"`,
-      );
+      internalLeaks.push(`${relPath} contains "${term}"`);
       break;
     }
   }
   const placeholders = placeholdersIn(page.html);
   if (placeholders.length > 0) {
     placeholderLeaks.push(
-      `${page.path.replace(DIST, "dist/")} contains the placeholder(s) ` +
+      `${relPath} contains the placeholder(s) ` +
         placeholders.map((t) => `<${t}>`).join(", "),
     );
   }
@@ -1830,10 +1843,58 @@ for (const page of allPages) {
   if (ogMatch) {
     const ogUrl = ogMatch[1].split(/[?#]/, 1)[0] ?? "";
     if (ogUrl.toLowerCase().endsWith(".svg")) {
-      svgOgImages.push(`${page.path.replace(DIST, "dist/")} -> ${ogMatch[1]}`);
+      svgOgImages.push(`${relPath} -> ${ogMatch[1]}`);
     }
   }
+  if (FULL_CJK_LINK_RE.test(page.html)) {
+    fullCjkLinks.push(relPath);
+  }
+  const cjkCodePoints = extractCjkCodePoints(page.html);
+  const cjkStyleMatch = page.html.match(CJK_STYLE_RE);
+  if (cjkCodePoints.size > 0) {
+    if (!cjkStyleMatch) {
+      missingCjkSubsets.push(`${relPath} (${cjkCodePoints.size} CJK chars)`);
+    } else {
+      const gz = gzipSync(cjkStyleMatch[1]).length;
+      if (gz > CJK_SUBSET_MAX_GZIP_BYTES) {
+        oversizedCjkSubsets.push(
+          `${relPath} (${(gz / 1024).toFixed(2)} KB gzip > ${(CJK_SUBSET_MAX_GZIP_BYTES / 1024).toFixed(0)} KB)`,
+        );
+      }
+    }
+  } else if (cjkStyleMatch) {
+    spuriousCjkSubsets.push(relPath);
+  }
 }
+
+check(
+  "no page statically links the full /fonts/noto-cjk.css",
+  fullCjkLinks.length === 0,
+  fullCjkLinks.length === 0
+    ? ""
+    : `${fullCjkLinks.length} page(s):\n      ${fullCjkLinks
+        .slice(0, 10)
+        .join("\n      ")}`,
+);
+check(
+  "pages without CJK characters ship no CJK @font-face subset",
+  spuriousCjkSubsets.length === 0,
+  spuriousCjkSubsets.length === 0
+    ? ""
+    : `${spuriousCjkSubsets.length} page(s):\n      ${spuriousCjkSubsets
+        .slice(0, 10)
+        .join("\n      ")}`,
+);
+check(
+  "pages with CJK characters ship an inline subset <= 15 KB gzip",
+  missingCjkSubsets.length === 0 && oversizedCjkSubsets.length === 0,
+  [...missingCjkSubsets, ...oversizedCjkSubsets].slice(0, 10).join("\n      "),
+);
+check(
+  "full /fonts/noto-cjk.css exists in dist/ for dynamic JS fallback",
+  await exists(`${DIST}fonts/noto-cjk.css`),
+  `${DIST}fonts/noto-cjk.css`,
+);
 
 check(
   "no page uses an SVG as og:image",
