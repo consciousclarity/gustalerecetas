@@ -1897,6 +1897,61 @@ jobs:
           path: /tmp/axe-gate
           retention-days: 14
 
+      # Non-blocking visual regression check on PRs: builds the base branch
+      # on the exact same runner (avoiding cross-machine font rasterisation
+      # noise), captures both sets with `pnpm test:screenshots`, and uploads
+      # base, PR, and the diff report as an artifact.
+      - name: Compare screenshots against base branch
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ci-screenshots/base /tmp/ci-screenshots/pr
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          git worktree add --detach /tmp/base-wt FETCH_HEAD
+
+          MOCK_PID=""
+          cleanup() {
+            if [ -n "$MOCK_PID" ]; then kill "$MOCK_PID" 2>/dev/null || true; fi
+            git worktree remove --force /tmp/base-wt 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          (
+            cd /tmp/base-wt
+            pnpm install --frozen-lockfile --prefer-offline
+            node apps/web/scripts/mock-api.mjs --port 8743 &
+            BASE_MOCK_PID=$!
+            trap 'kill "$BASE_MOCK_PID" 2>/dev/null || true' EXIT
+            node apps/web/scripts/wait-for-api.mjs http://127.0.0.1:8743
+            PUBLIC_DOMAIN=geo PUBLIC_API_BASE=http://127.0.0.1:8743 \
+              pnpm --filter @gustale/web run build:geo
+          )
+
+          pnpm test:screenshots -- \
+            --update \
+            --dist /tmp/base-wt/apps/web/dist \
+            --baseline /tmp/ci-screenshots/base
+
+          RC=0
+          pnpm test:screenshots -- \
+            --dist apps/web/dist \
+            --baseline /tmp/ci-screenshots/base \
+            --out /tmp/ci-screenshots/pr > /tmp/ci-screenshots/diff-report.txt 2>&1 || RC=$?
+          cat /tmp/ci-screenshots/diff-report.txt
+          exit "$RC"
+
+      - name: Upload screenshot comparison
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-diff
+          path: /tmp/ci-screenshots
+          retention-days: 14
+          if-no-files-found: ignore
+
   # ─── Job 3: Docker build smoke test ────────────────────────────────
   build:
     name: Docker build (gustale-api)
