@@ -48,7 +48,7 @@ const MIME = {
 // Minimal valid 4x3 PNG (cream #f6f1e7) used both as upload fixture and
 // `/media/*` response so `<img>` elements decode with real naturalWidth/Height.
 const PRETEND_PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAD0lEQVR4nGP4/58BAzAOAAU4AQf+K8hQAAAAAElFTkSuQmCC",
+  "iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEUlEQVR4nGP49vE5HDHg5AAAkUUhqfFFtuwAAAAASUVORK5CYII=",
   "base64",
 );
 
@@ -311,14 +311,16 @@ async function startPretendAdminServer(distDir) {
       return sendJson(res, 200, {
         queue: [
           {
-            id: "tr-1",
-            dishSlug: "bouillabaisse",
-            dishName: "Bouillabaisse",
+            translationId: "tr-1",
             locale: "es",
-            field: "short_description",
-            englishText: "A Provençal fish stew from Marseille.",
-            translatedText: "Un guiso de pescado provenzal de Marsella.",
+            text: "Un guiso de pescado provenzal de Marsella.",
             status: "machine_translated",
+            isStale: false,
+            translator: "gemini",
+            sourceText: "A Provençal fish stew from Marseille.",
+            field: "short_description",
+            position: 0,
+            dishSlug: "bouillabaisse",
           },
         ],
       });
@@ -623,7 +625,15 @@ async function main() {
     await page
       .getByRole("heading", { name: /Translations/i })
       .waitFor({ timeout: 10_000 });
-    console.log("  ✓ /admin/translations review surface rendered");
+    await page
+      .getByText("Un guiso de pescado provenzal de Marsella.")
+      .waitFor({ timeout: 10_000 });
+    await page
+      .getByText("A Provençal fish stew from Marseille.")
+      .waitFor({ timeout: 10_000 });
+    console.log(
+      "  ✓ /admin/translations review surface rendered (row visible)",
+    );
 
     // 5. /admin/dishes/bouillabaisse (Full 7-step illustration workflow)
     await page.goto(`${baseUrl}/admin/dishes/bouillabaisse/`, {
