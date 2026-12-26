@@ -8,9 +8,9 @@
    terracotta accents. The site already defines exactly that
    vocabulary in global.css:
 
-       --bg      #f6f1e7   warm cream
-       --ink     #211c16   near-black
-       --accent  #b04e29   terracotta
+       --bg      var(--bg)   warm cream
+       --ink     var(--ink)   near-black
+       --accent  var(--accent)   terracotta
        --evidence-documented #2f4a34   olive green
        --display  Instrument Serif
        --body     Work Sans
@@ -94,7 +94,7 @@
   height: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: #fffdf9;
+  background: var(--card);
 }
 
 .field-guide-anatomy__markers {
@@ -166,7 +166,7 @@
   background: var(--ink);
   color: var(--bg);
   font-family: var(--body);
-  font-size: 13px;
+  font-size: var(--fs-meta);
   font-weight: 700;
   line-height: 1;
   box-shadow:
@@ -181,7 +181,7 @@
   .field-guide-marker__number {
   width: 20px;
   height: 20px;
-  font-size: 11px;
+  font-size: var(--fs-meta);
 }
 
 /* THE ILLUSTRATION MARKER.
@@ -204,7 +204,7 @@
 .field-guide-marker--static .field-guide-marker__number {
   width: 22px;
   height: 22px;
-  font-size: 11px;
+  font-size: var(--fs-meta);
   background: var(--ink);
   color: var(--bg);
   box-shadow:
@@ -292,13 +292,13 @@
   max-width: 62ch;
   margin: 0 0 var(--space-5);
   color: var(--sub);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.6;
 }
 
 .field-guide-baseline__subheading {
   font-family: var(--body);
-  font-size: 0.78rem;
+  font-size: var(--fs-meta);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -342,7 +342,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--ink);
-  font-size: 0.98rem;
+  font-size: var(--fs-small);
   /* A chip must never be the thing that breaks the layout, so it is
    * allowed to shrink but never to overflow its own box. */
   max-width: 100%;
@@ -386,7 +386,7 @@
 .field-guide-preview__eyebrow {
   margin: 0 0 var(--space-2);
   font-family: var(--body);
-  font-size: 0.74rem;
+  font-size: var(--fs-meta);
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -405,7 +405,7 @@
 .field-guide-preview__note {
   margin: 0;
   color: var(--sub);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.6;
 }
 
@@ -461,7 +461,7 @@
   background: none;
   color: var(--ink);
   font-family: var(--body);
-  font-size: 15px;
+  font-size: var(--fs-small);
   line-height: 1.4;
   text-align: start;
   cursor: pointer;
@@ -490,7 +490,7 @@
   border-radius: 50%;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   font-weight: 600;
   align-self: center;
 }
@@ -511,7 +511,7 @@
   align-items: baseline;
   gap: var(--space-2);
   font-family: var(--display);
-  font-size: 24px;
+  font-size: var(--fs-display-3);
   font-weight: 400;
   margin: 0 0 var(--space-2);
 }
@@ -525,20 +525,20 @@
   background: var(--ink);
   color: var(--bg);
   font-family: var(--body);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   font-weight: 600;
 }
 
 .field-guide-detail__native {
   font-family: var(--body);
-  font-size: 15px;
+  font-size: var(--fs-small);
   color: var(--sub);
   margin: 0 0 var(--space-2);
 }
 
 .field-guide-detail__what {
   font-family: var(--body);
-  font-size: 16px;
+  font-size: var(--fs-body);
   line-height: 1.6;
   margin: 0 0 var(--space-3);
   max-width: var(--measure);
@@ -576,7 +576,7 @@
    * picture in the flow. */
   margin: var(--space-3) 0 0;
   font-family: var(--body);
-  font-size: 14px;
+  font-size: var(--fs-small);
   line-height: 1.5;
   color: var(--ink);
 }
@@ -593,7 +593,7 @@
   border-inline-start: 3px solid var(--line-strong);
   background: var(--accent-soft);
   font-family: var(--body);
-  font-size: 16px;
+  font-size: var(--fs-body);
   line-height: 1.6;
 }
 
@@ -606,7 +606,7 @@
   background: none;
   color: var(--ink);
   font-family: var(--body);
-  font-size: 14px;
+  font-size: var(--fs-small);
   cursor: pointer;
 }
 
@@ -637,20 +637,20 @@
 
 .field-guide-scope h3 {
   font-family: var(--display);
-  font-size: 22px;
+  font-size: var(--fs-lede);
   font-weight: 400;
   margin: 0 0 var(--space-3);
 }
 
 .field-guide-scope p {
-  font-size: 15px;
+  font-size: var(--fs-small);
   line-height: 1.6;
   margin: 0 0 var(--space-3);
 }
 
 .field-guide-scope__credit {
   color: var(--sub);
-  font-size: 13px;
+  font-size: var(--fs-meta);
 }
 
 .field-guide-scope__close {
@@ -661,7 +661,7 @@
   background: var(--accent);
   color: var(--accent-ink);
   font-family: var(--body);
-  font-size: 15px;
+  font-size: var(--fs-small);
   cursor: pointer;
 }
 
@@ -676,7 +676,7 @@
  */
 .field-guide-baseline__description {
   font-family: var(--body);
-  font-size: 16px;
+  font-size: var(--fs-body);
   line-height: 1.6;
   margin: 0 0 var(--space-4);
   max-width: var(--measure);
@@ -696,7 +696,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   font-family: var(--body);
-  font-size: 14px;
+  font-size: var(--fs-small);
   color: var(--sub);
 }
 
@@ -716,7 +716,7 @@
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius);
   font-family: var(--body);
-  font-size: 14px;
+  font-size: var(--fs-small);
   cursor: pointer;
 }
 
@@ -747,7 +747,7 @@
 .field-guide-actions__hint {
   flex-basis: 100%;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 
@@ -769,7 +769,7 @@
 
 .nearby__lede {
   font-family: var(--body);
-  font-size: 15px;
+  font-size: var(--fs-small);
   line-height: 1.6;
   color: var(--sub);
   margin: 0;
@@ -783,7 +783,7 @@
 
 .nearby__label {
   font-family: var(--body);
-  font-size: 13px;
+  font-size: var(--fs-meta);
   font-weight: 600;
   color: var(--ink);
 }
@@ -803,7 +803,7 @@
   background: var(--card);
   color: var(--ink);
   font-family: var(--body);
-  font-size: 15px;
+  font-size: var(--fs-small);
 }
 
 .nearby__submit,
@@ -814,7 +814,7 @@
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius);
   font-family: var(--body);
-  font-size: 14px;
+  font-size: var(--fs-small);
   cursor: pointer;
 }
 
@@ -898,7 +898,7 @@
 .nearby__status {
   margin: 0 0 var(--space-3);
   font-family: var(--body);
-  font-size: 14px;
+  font-size: var(--fs-small);
   color: var(--sub);
 }
 
@@ -951,7 +951,7 @@
   height: 24px;
   border-radius: 50%;
   font-family: var(--body);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   font-weight: 700;
 }
 
@@ -984,7 +984,7 @@
   background: none;
   color: var(--ink);
   font-family: var(--body);
-  font-size: 15px;
+  font-size: var(--fs-small);
   font-weight: 600;
   text-align: start;
   cursor: pointer;
@@ -993,7 +993,7 @@
 .nearby__meta,
 .nearby__match {
   font-family: var(--body);
-  font-size: 13px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 
@@ -1001,7 +1001,7 @@
   display: inline-block;
   padding: 0 var(--space-2);
   border-radius: var(--radius);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   font-weight: 600;
 }
 
@@ -1018,14 +1018,14 @@
 .nearby__directions {
   justify-self: start;
   font-family: var(--body);
-  font-size: 13px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 
 .nearby__empty {
   padding: var(--space-5);
   font-family: var(--body);
-  font-size: 14px;
+  font-size: var(--fs-small);
   line-height: 1.6;
   color: var(--ink);
 }
@@ -1057,7 +1057,7 @@
   inset: auto var(--space-4) 50% var(--space-4);
   margin: 0;
   font-family: var(--body);
-  font-size: 14px;
+  font-size: var(--fs-small);
   color: var(--sub);
   text-align: center;
 }
@@ -1073,7 +1073,7 @@
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--card) 92%, transparent);
   font-family: var(--body);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 
@@ -1091,7 +1091,7 @@
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--card) 92%, transparent);
   font-family: var(--body);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   color: var(--ink);
 }
 
@@ -1144,7 +1144,7 @@
   padding: 0;
   border-radius: 50%;
   font-family: var(--body);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   font-weight: 700;
   cursor: pointer;
   transition: transform 120ms ease;
@@ -1165,7 +1165,7 @@
 .nearby__attribution {
   margin: var(--space-2) 0 0;
   font-family: var(--body);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   color: var(--sub);
 }
 
@@ -1322,7 +1322,7 @@
 .field-guide-practice__axis {
   margin: 0 0 1rem;
   color: var(--ink);
-  font-size: 0.95rem;
+  font-size: var(--fs-small);
 }
 .field-guide-practice__axis strong {
   font-weight: 600;
@@ -1341,12 +1341,12 @@
 .field-guide-practice__tab {
   appearance: none;
   background: transparent;
-  border: 1px solid rgb(33 28 22 / 0.28);
+  border: 1px solid var(--line-strong);
   border-radius: 2px;
   color: var(--ink);
   cursor: pointer;
   font-family: var(--body);
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   line-height: 1.3;
   padding: 0.45rem 0.8rem;
   text-align: start;
@@ -1375,7 +1375,7 @@
 
 .field-guide-practice__tab-local {
   display: block;
-  font-size: 0.78rem;
+  font-size: var(--fs-meta);
   opacity: 0.85;
 }
 
@@ -1419,7 +1419,7 @@
 
 .field-guide-practice__name {
   font-family: var(--display);
-  font-size: 1.1rem;
+  font-size: var(--fs-lede);
   margin: 0 0 0.4rem;
 }
 .field-guide-practice__local {
@@ -1447,7 +1447,7 @@
  */
 .field-guide-practice__label {
   display: block;
-  font-size: 0.72rem;
+  font-size: var(--fs-meta);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   opacity: 0.7;
@@ -1487,7 +1487,7 @@
 }
 .field-guide-practice__sensory {
   font-family: var(--display);
-  font-size: 1.05rem;
+  font-size: var(--fs-body);
   line-height: 1.6;
   margin: 0 0 1.25rem;
   max-width: 42rem;
@@ -1523,7 +1523,7 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: baseline;
-  font-size: 0.78rem;
+  font-size: var(--fs-meta);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -1555,7 +1555,7 @@
 }
 .field-guide-study__side-heading {
   font-family: var(--display);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   margin: 0 0 0.3rem;
 }
 .field-guide-study__side p {
@@ -1577,12 +1577,12 @@
 .field-guide-study__option-button {
   appearance: none;
   background: transparent;
-  border: 1px solid rgb(33 28 22 / 0.28);
+  border: 1px solid var(--line-strong);
   border-radius: 2px;
   color: var(--ink);
   cursor: pointer;
   font-family: var(--body);
-  font-size: 0.92rem;
+  font-size: var(--fs-small);
   padding: 0.5rem 0.85rem;
   text-align: start;
   width: 100%;
@@ -1721,14 +1721,14 @@
  * speaks the same colour language as the rest of the Field Guide and
  * no new colour is introduced:
  *
- *   01  --accent-dark        #94391e   the base -- burnt sienna
- *   02  --accent              #b04e29   the aromatics -- terracotta
+ *   01  --accent-dark        var(--accent-dark)   the base -- burnt sienna
+ *   02  --accent              var(--accent)   the aromatics -- terracotta
  *   03  --archival-teal       #1f5c5a   the core -- the etched teal
  *   04  --evidence-documented #2f4a34   the optional -- the documented green
  *
  * CONTRAST, measured against the surfaces these sit on:
  *
- *   token                 on --card #fbf8f1   on --well #efe8da
+ *   token                 on --card var(--card)   on --well var(--archival-well)
  *   --accent-dark             6.92:1              6.02:1
  *   --accent                   4.99:1              4.34:1
  *   --archival-teal            7.23:1              6.29:1
@@ -1822,7 +1822,7 @@
 
 .field-guide-stack__blurb {
   font-family: var(--body);
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   line-height: 1.5;
   color: var(--sub);
   margin: 0 0 var(--space-3);
@@ -1848,7 +1848,7 @@
   border-radius: 999px;
   background: var(--bg);
   font-family: var(--body);
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   line-height: 1.5;
   color: var(--ink);
   /* A chip must never be the thing that breaks the layout. */
@@ -1898,7 +1898,7 @@
 .field-guide-stack__ungrouped-heading {
   font-family: var(--display);
   font-weight: 400;
-  font-size: 1.1rem;
+  font-size: var(--fs-lede);
   line-height: 1.2;
   color: var(--ink);
   margin: 0 0 var(--space-2);
@@ -1915,7 +1915,7 @@
 
 .field-guide-stack__ungrouped-note {
   font-family: var(--body);
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   line-height: 1.5;
   color: var(--sub);
   margin: 0 0 var(--space-3);
