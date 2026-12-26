@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hermes Agent <hermes-agent@users.noreply.github.com>
+Date: Thu 24 Dec 2026 14:15:00 +0800
+Subject: [PATCH] ci: after a deploy, warn if the rebuild copies have drifted
+
+The CI step that runs `scripts/hermes/ci-report-rebuild-drift.sh`.
+
+THIS COMMIT NEEDS A HUMAN. The GitHub App has no 'workflows' scope and
+cannot push it. Apply it with:
+
+    git apply docs/ci-rebuild-drift-warning.patch
+
+What it does, once per deploy:
+
+  * SSHes to the server and runs the EXISTING
+    `scripts/hermes/check-rebuild-script-drift.sh`, which compares every
+    deployed artefact in /home/deploy/gustale-rebuild against its source
+    and names the first differing line;
+  * on drift, writes a warning to the CI summary with the exact install
+    command -- `sudo /home/deploy/gustale-build/scripts/hermes/install-rebuild-timer.sh`
+    -- and the full report in a collapsed block;
+  * installs NOTHING and never fails the job: every path in the script
+    ends in `exit 0`, so a warning can never turn a good deploy red.
+
+`if: always()`, so a deploy that failed still says whether the timer is
+running stale scripts -- that is exactly when it matters.
+
+The reason it is worth a step: the rebuild timer runs COPIES of the
+scripts, not the repo's, and a copy is only as fresh as the last time
+somebody ran the installer. PR #408's change to rebuild-web-live.sh sat
+undeployed for eight days while every deploy reported success, and the
+only symptom was a dish page whose History said "No dated history is
+available yet" while the API already had seven dated beats.
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -2942,6 +2942,32 @@
+               -d disable_web_page_preview=true \
+               --data-urlencode "text=${MSG}" \
+               --max-time 10 || echo "::warning::Telegram notification failed (non-fatal)"
++
++        # After the deploy: WARN if the server's rebuild copies have
++        # drifted from the repo.
++        #
++        # The rebuild timer runs COPIES in /home/deploy/gustale-rebuild,
++        # not the repo's scripts, and a copy is only as fresh as the last
++        # time somebody ran the installer. PR #408's change to
++        # rebuild-web-live.sh sat undeployed for eight days while every
++        # deploy reported success.
++        #
++        # `scripts/hermes/ci-report-rebuild-drift.sh` runs the existing
++        # drift check over SSH and puts the answer in the CI summary, with
++        # the exact install command. It installs nothing and it never
++        # fails the job -- a warning that can fail a deploy is a check.
++        #
++        # `if: always()`: a deploy that failed still says whether the
++        # timer is running stale scripts, which is exactly when it
++        # matters.
++        - name: Warn if the deployed rebuild scripts have drifted
++          if: always()
++          env:
++            GUSTALE_SSH_HOST: ${{ secrets.HOSTINGER_HOST }}
++            GUSTALE_SSH_USER: ${{ secrets.HOSTINGER_USER }}
++            GUSTALE_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
++          run: bash scripts/hermes/ci-report-rebuild-drift.sh
++
+   # ─── The gate: the ONE required status check ──────────────────────
+   #
+   # WHY THE GATE IS HERE, INSIDE ci.yml
