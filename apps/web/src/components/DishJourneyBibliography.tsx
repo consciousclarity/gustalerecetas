@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   type Bibliography,
@@ -67,23 +67,6 @@ export function DishJourneyBibliography({
    * reader who used the keyboard and cannot see where they landed
    * has been lost.
    */
-  const onJump = useCallback((anchorId: string) => {
-    const target = document.getElementById(anchorId);
-    if (!target) return;
-
-    // OPEN THE GROUP. A collapsed `<details>` hides its content, and
-    // a jump into a hidden element does nothing visible.
-    const group = target.closest("details");
-    if (group instanceof HTMLDetailsElement) group.open = true;
-
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
-    setHighlighted(anchorId);
-  }, []);
-
   useEffect(() => {
     if (!highlighted) return;
     const timer = window.setTimeout(() => setHighlighted(null), 2400);

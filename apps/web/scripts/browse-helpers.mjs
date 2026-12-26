@@ -447,7 +447,7 @@ export function safeQueryEncode(value, maxLen = 200) {
   return encodeURIComponent((value ?? "").trim().slice(0, maxLen));
 }
 
-export function absoluteDishesIndexHref(domain, query = "") {
+export function absoluteDishesIndexHref(_domain, query = "") {
   const q = query.trim();
   const suffix = q ? `?q=${safeQueryEncode(q)}` : "";
   return `/dishes${suffix}`;

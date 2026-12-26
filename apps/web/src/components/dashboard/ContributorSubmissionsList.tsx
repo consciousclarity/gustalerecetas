@@ -14,11 +14,7 @@
  * already-existing edit-history `comment` for human context.
  */
 import { useEffect, useState } from "react";
-import {
-  ApiError,
-  type DashboardSubmission,
-  type DashboardSubmissionsResponse,
-} from "../../lib/api";
+import { ApiError, type DashboardSubmission } from "../../lib/api";
 
 interface Props {
   emptyTitle?: string;

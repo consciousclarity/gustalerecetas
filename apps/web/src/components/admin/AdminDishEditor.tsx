@@ -263,7 +263,7 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
   }, [initialDish.slug]);
 
   // ─── Identity save (PATCH /api/dishes/:slug) ──────────────────────────
-  async function handleIdentitySave(e: React.FormEvent<HTMLFormElement>) {
+  async function handleIdentitySave(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setIdentityState({ saving: true, saved: false, error: null });
     setIdentityErrors({});
@@ -1154,7 +1154,7 @@ function TabStateBanner({
 
 function PhotoPreview({
   src,
-  mimeType,
+  mimeType: _mimeType,
   caption,
   onClear,
 }: {
@@ -1224,7 +1224,7 @@ function SourceForm({
   const [location, _setLocation] = useState(initial?.location ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     const newErrors: Record<string, string> = {};
     if (title.trim().length < 2)

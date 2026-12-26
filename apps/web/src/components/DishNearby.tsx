@@ -131,7 +131,7 @@ export function DishNearby({ slug, dishName, names }: DishNearbyProps) {
   );
 
   // ── Controls ───────────────────────────────────────────────────────
-  const submitPlace = (event: React.FormEvent) => {
+  const submitPlace = (event: React.SyntheticEvent) => {
     event.preventDefault();
     const text = placeText.trim();
     if (text.length < 2) {

@@ -144,16 +144,6 @@ function curvePoints(
   return points;
 }
 
-/** The great-circle midpoint of an edge, used to place the arrow head. */
-function curveMidpoint(
-  from: [number, number],
-  to: [number, number],
-  bow: number,
-): [number, number] {
-  const pts = curvePoints(from, to, bow);
-  return pts[Math.floor(pts.length / 2)];
-}
-
 /**
  * A triangle pointing along a bearing.
  *
@@ -183,24 +173,6 @@ function triangleAt(
     [bx + px * size * 0.6, by + py * size * 0.6],
     [bx - px * size * 0.6, by - py * size * 0.6],
   ];
-}
-
-/**
- * The bearing of the curve at its midpoint, in radians.
- *
- * The curve's direction at the midpoint is what the arrow must follow
- * — an arrow along the straight chord would point off the arc.
- */
-function midpointBearing(
-  from: [number, number],
-  to: [number, number],
-  bow: number,
-): number {
-  const pts = curvePoints(from, to, bow);
-  const i = Math.floor(pts.length / 2);
-  const a = pts[Math.max(0, i - 1)];
-  const b = pts[Math.min(pts.length - 1, i + 1)];
-  return Math.atan2(b[1] - a[1], b[0] - a[0]);
 }
 
 /**

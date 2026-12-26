@@ -536,7 +536,7 @@ export function EditDishForm({ slug }: EditDishFormProps) {
     }
   }
 
-  async function handleSubmit(e: React.FormEvent): Promise<void> {
+  async function handleSubmit(e: React.SyntheticEvent): Promise<void> {
     e.preventDefault();
     setSaveError(null);
     setSaveSuccess(null);

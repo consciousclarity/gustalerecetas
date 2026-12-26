@@ -221,7 +221,7 @@ export function JourneyRail({
  * the card being wrapped in anything.
  */
 export function useRailCurrent(
-  total: number,
+  _total: number,
 ): [number, (index: number) => void, (index: number) => void] {
   const [current, setCurrent] = useState(0);
   const programmatic = useRef(false);

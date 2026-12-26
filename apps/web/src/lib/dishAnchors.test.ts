@@ -40,7 +40,6 @@ import {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const COMPONENTS = join(HERE, "..", "components");
-const PAGES = join(HERE, "..", "pages", "dishes");
 const LIB = HERE;
 
 function read(...parts: string[]): string {

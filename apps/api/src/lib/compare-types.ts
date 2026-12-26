@@ -60,6 +60,8 @@ export interface CompareSummary {
   nativeName: string | null;
   shortDescription: string | null;
   family: string | null;
+  // Human-readable origin place name from `geo_entities.name` (matching the
+  // dish page's `origin.name`), never raw PostGIS EWKB hex; null if unset.
   originLocation: string | null;
   originDateEarliest: number | null;
   originDateLatest: number | null;

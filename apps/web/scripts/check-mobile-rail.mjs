@@ -39,7 +39,6 @@ for (const slug of slugs) {
     const list = nav?.querySelector(".dsn__list");
     if (!nav || !list) return { present: false };
     const navR = nav.getBoundingClientRect();
-    const listR = list.getBoundingClientRect();
     const links = Array.from(list.querySelectorAll("a")).map((a) => {
       const r = a.getBoundingClientRect();
       return {

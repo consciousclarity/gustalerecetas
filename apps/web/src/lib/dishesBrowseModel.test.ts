@@ -78,34 +78,6 @@ const COURSES = fixture<{
   categories: Array<{ slug: string; name: string }>;
 }>("mock-courses.json");
 
-/** The dish summary shape the model reads. */
-interface Summary {
-  id: string;
-  slug: string;
-  canonicalName: string;
-  shortDescription: string | null;
-  status: string;
-  contentType: "dish" | "drink";
-  originGeoId: string | null;
-  originName: string | null;
-  originIsoCode: string | null;
-  originEvidenceStatus: string | null;
-  viewCount: number;
-  updatedAt: string;
-  familySlug: string | null;
-  familyName: string | null;
-  methodSlug: string | null;
-  methodName: string | null;
-  cover: unknown;
-  names: Array<{
-    language: string;
-    script: string | null;
-    name: string;
-    kind: string;
-    isPrimary: boolean;
-  }>;
-}
-
 // ── The contracts, on the source ─────────────────────────────────────────
 
 describe("the dishes model — the contracts", () => {

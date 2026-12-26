@@ -469,7 +469,7 @@ test("the emitted locale rule matches every locale the site serves", () => {
   const block = nginxDishRedirectBlock([
     { from: "shakshouka", to: "shakshuka" },
   ]);
-  for (const l of readSiteLocales()) {
+  for (const _l of readSiteLocales()) {
     assert.ok(
       block.includes(`^/(?<locale>${localeAlternation(readSiteLocales())})/`),
       "the locale rule must use the alternation",

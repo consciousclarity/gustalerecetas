@@ -208,7 +208,7 @@ export function WorldMap({
   connections: connectionsProp,
   enabledKinds: enabledKindsProp,
   onSelectPlace,
-  selectedPlace = null,
+  selectedPlace: _selectedPlace = null,
   onToggleKind: onToggleKindProp,
 }: WorldMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);

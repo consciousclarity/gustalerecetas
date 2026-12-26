@@ -50,6 +50,10 @@ done
 mkdir -p "$PROJ/public"
 cp -r "$WEB/public/preview" "$PROJ/public/preview"
 
+if [ ! -e "$PROJ/node_modules" ]; then
+  ln -s "$WEB/node_modules" "$PROJ/node_modules"
+fi
+
 echo "==> building the one route"
 cd "$WEB"
 if pnpm exec astro build --root "$PROJ" 2>&1 | tail -6; then

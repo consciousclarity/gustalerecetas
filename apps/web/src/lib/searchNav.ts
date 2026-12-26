@@ -80,7 +80,7 @@ export function clampActiveIndex(activeIdx: number, count: number): number {
 }
 
 /** Initial/help browse links when query length < 2. */
-export function searchHelpLinks(domain: GustaleDomain): BrowseLink[] {
+export function searchHelpLinks(_domain: GustaleDomain): BrowseLink[] {
   // THE SIX SECTIONS.
   //
   // This used to carry a FOURTH copy of the navigation, with its own

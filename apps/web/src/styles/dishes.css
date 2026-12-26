@@ -692,7 +692,7 @@
 .dishes-note {
   margin: var(--space-3) 0 0;
   padding: var(--space-3) var(--space-4);
-  border-left: 2px solid var(--accent);
+  border-inline-start: 2px solid var(--accent);
   background: var(--accent-soft);
   color: var(--ink);
   font-size: var(--fs-small);

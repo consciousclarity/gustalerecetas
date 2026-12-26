@@ -8,7 +8,6 @@ import type {
 import { dishNameInProse } from "../lib/dishNameInProse";
 import { DISH_SECTION_IDS } from "../lib/dishSections";
 import {
-  CONFIDENCE_LABELS,
   EVIDENCE_KIND_LABELS,
   formatJourneyDate,
   hasJourneyDate,

@@ -137,7 +137,6 @@ export function DishFirstScreen({
   coverOrigin,
   unevidenced,
 }: DishFirstScreenProps) {
-  const hasIngredients = Boolean(ingredients && ingredients.length > 0);
   const knownSlugs = toSlugSet(knownIngredientSlugs);
 
   return (

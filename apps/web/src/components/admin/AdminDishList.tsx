@@ -184,7 +184,7 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
     );
   }
 
-  function handleSearchSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function handleSearchSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     void fetchDishes(
       {

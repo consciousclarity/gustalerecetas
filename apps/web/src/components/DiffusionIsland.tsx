@@ -56,7 +56,6 @@ import type {
   DiffusionGraph,
   DiffusionNode,
 } from "../lib/diffusion-graph";
-import { loadMapLibre } from "../lib/maplibreLoader";
 import { DiffusionCard } from "./DiffusionCard";
 import { DiffusionMap } from "./DiffusionMap";
 import { DiffusionMovementCard } from "./DiffusionMovementCard";

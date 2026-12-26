@@ -260,7 +260,7 @@ export function A2UISurfaceIsland({
     void streamSurface({ slugs: next, sourced: onlySourced, q: queryText });
   };
 
-  const handleQuerySubmit = (e: React.FormEvent) => {
+  const handleQuerySubmit = (e: React.SyntheticEvent) => {
     e.preventDefault();
     if (!queryText.trim() && selectedSlugs.length === 0) return;
     void streamSurface({

@@ -71,7 +71,7 @@ export interface Props {
 const {
   model,
   shareUrl,
-  servedEnglish = false,
+  servedEnglish: _servedEnglish = false,
   pathPages = null,
   slug,
 } = Astro.props;
@@ -286,7 +286,7 @@ const updatedOn = data?.dish.updatedAt
               ingredients={data.ingredients ?? []}
               knownIngredientSlugs={ingredientPageSlugs}
               hasDepthBundle
-              client:load
+              client:visible
             />
           ) : null}
           {chapters.craft.components.length > 0 ? (
@@ -412,7 +412,7 @@ const updatedOn = data?.dish.updatedAt
             <DishPractice
               notes={depth?.practice?.notes ?? []}
               dishName={data.dish.name}
-              client:load
+              client:visible
             />
           ) : null}
 

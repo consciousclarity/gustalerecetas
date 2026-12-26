@@ -33,11 +33,10 @@ const chapterList = read("components", "dish", "ChapterList.tsx");
 const names = read("components", "dish", "NameTrail.tsx");
 const stories = read("components", "dish", "Stories.tsx");
 const gap = read("components", "dish", "HistoryGap.tsx");
-const jmap = read("components", "dish", "JourneyMap.tsx");
 const jcanvas = read("components", "dish", "JourneyMapCanvas.tsx");
 const strings = read("lib", "dishStrings.ts");
 const css = read("styles", "dish-page.css");
-const page = read("pages", "dishes", "[slug].astro");
+const page = read("components", "DishPageBody.astro");
 // The dish page's DATA lives in the shared model, so the assertions
 // about the data read the model, not the page.
 const model = read("lib", "dishPageModel.ts");

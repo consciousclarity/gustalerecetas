@@ -439,9 +439,7 @@ export function verdictFor(connections, sharedLineages) {
   if (documentedLineage.length > 0) {
     return {
       kind: "documented_lineage",
-      summary:
-        documentedLineage[0].explanation ??
-        "A descent is recorded between these two dishes.",
+      summary: "A descent is recorded between these two dishes.",
       documentedLineage,
       parallel,
       sharedConcept,
@@ -452,7 +450,6 @@ export function verdictFor(connections, sharedLineages) {
     return {
       kind: "parallel",
       summary:
-        parallel[0].explanation ??
         "These two dishes share a lineage, but no descent between them is recorded.",
       documentedLineage,
       parallel,
@@ -464,7 +461,6 @@ export function verdictFor(connections, sharedLineages) {
     return {
       kind: "shared_concept",
       summary:
-        sharedConcept[0].explanation ??
         "These two dishes share a lineage, and no descent is claimed between them.",
       documentedLineage,
       parallel,
