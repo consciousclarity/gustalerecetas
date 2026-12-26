@@ -509,7 +509,7 @@ const updatedOn = data?.dish.updatedAt
     {/* Edit button — separate island so it's auth-gated but the rest of
     the dish page remains a static, fast, fully-cached page. */}
     <div class="wrap" style="padding-bottom: var(--space-8);">
-      <EditDishButton slug={data.dish.slug} client:visible />
+      <EditDishButton slug={data.dish.slug} client:load />
     </div>
       </div>
     </div>
