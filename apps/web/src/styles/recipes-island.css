@@ -21,12 +21,12 @@ body {
 }
 
 .gst {
-  --bg: var(--bg);
-  --card: var(--card);
-  --ink: var(--ink);
-  --sub: var(--sub);
-  --line: var(--line);
-  --line-strong: var(--line-strong);
+  --bg: #f6f1e7;
+  --card: #fbf8f1;
+  --ink: #211c16;
+  --sub: #6b6052;
+  --line: rgba(33, 28, 22, 0.14);
+  --line-strong: rgba(33, 28, 22, 0.28);
   /* Herb green. The ratios are within 0.01 of the Atlas terracotta, so
      the two properties read at the same visual weight -- this is a
      palette swap, not a redesign. Measured and re-checked by
