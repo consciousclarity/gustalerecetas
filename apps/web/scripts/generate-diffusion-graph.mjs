@@ -327,7 +327,6 @@ const FLAGGED = new Set([
 
 const data = JSON.parse(readFileSync(SNAPSHOT, "utf8"));
 const details = data.details ?? {};
-const depth = data.depth ?? {};
 
 const nodes = [];
 const beats = [];

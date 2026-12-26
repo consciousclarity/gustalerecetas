@@ -41,7 +41,7 @@
  * truth — the React state is a cache of it, never a parallel truth.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { divergenceTierLabel } from "../lib/dishDivergence";
 import type { EvidenceInput } from "../lib/evidenceLabel";
 import { EvidenceLabel } from "./EvidenceLabel";
@@ -561,19 +561,7 @@ export function DishCompareIsland({
   // The requested pair, which is not always the selected pair: the
   // fetch is keyed on it, so a response for a stale pair is discarded
   // rather than rendered against the current selection.
-  const requestKey = `${slugA}|${slugB}`;
   const lastRequest = useRef<string>("");
-
-  const catalogueBySlug = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const entry of catalogue) map.set(entry.slug, entry.name);
-    return map;
-  }, [catalogue]);
-
-  const nameFor = useCallback(
-    (slug: string): string => catalogueBySlug.get(slug) ?? slug,
-    [catalogueBySlug],
-  );
 
   // ── Read the URL, then keep it in step ─────────────────────────────
   //

@@ -52,7 +52,7 @@ import type {
   DishListResponse,
   DishSummary,
 } from "../types/dish";
-import { getCategories, listDishes } from "./api";
+import { listDishes } from "./api";
 import {
   flavorTagLabel,
   heatLevelLabel,
@@ -347,7 +347,7 @@ export function cardMeta(dish: DishSummary): string {
  * this model compares the same way.
  */
 export async function fetchCatalogue(
-  fetchImpl?: typeof fetch,
+  _fetchImpl?: typeof fetch,
 ): Promise<DishSummary[]> {
   const all: DishSummary[] = [];
   const limit = 100;

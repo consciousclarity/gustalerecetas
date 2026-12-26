@@ -16,7 +16,6 @@ import {
   CARTO_VECTOR_STYLE_URL,
   isOsmRasterTile,
   OSM_RASTER_TILES,
-  OSM_TILE_REFERER,
   OSM_TILE_USER_AGENT,
   probeVectorTiles,
 } from "../lib/basemap";

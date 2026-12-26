@@ -106,7 +106,6 @@ for (const { w, h, name } of WIDTHS) {
     const canvas = document.querySelector(".dm-canvas");
     // The WebGL canvas: MapLibre creates one inside the container.
     const gl = canvas?.querySelector("canvas") ?? null;
-    let painted = false;
     if (gl) {
       painted = gl.width > 0 && gl.height > 0;
     }
