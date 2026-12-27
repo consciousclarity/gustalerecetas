@@ -1,6 +1,6 @@
 # Deterministic Screenshot Tests (DESIGN.md §7, Step V5)
 
-`pnpm test:screenshots` captures 12 full-page screenshots (6 routes × 2 widths) of the mock-data static build (`apps/web/dist/`) and compares them byte-for-byte against baselines in `scripts/screenshots/baselines/`.
+`pnpm test:screenshots` captures 22 full-page screenshots (11 routes × 2 widths) of the mock-data static build (`apps/web/dist/`) and compares them byte-for-byte against baselines in `scripts/screenshots/baselines/`.
 
 ## Covered routes & widths
 
@@ -8,10 +8,15 @@
 - **Routes:**
   - `/dishes/bouillabaisse` (`dish-rich`) — rich dish fixture
   - `/dishes/pindang` (`dish-sparse`) — sparse dish fixture
+  - `/ar/dishes/bulgur` (`dish-ar`) — Arabic RTL dish page
   - `/` (`home`)
   - `/dishes` (`dishes`)
   - `/atlas` (`atlas`)
   - `/recipes` (`recipes`)
+  - `/compare/?a=laksa&b=tom-yum` (`compare`) — side-by-side comparison (served via local mock API)
+  - `/routes/curry-spiced-stew` (`route`) — thread scroll-story page
+  - `/ingredients/fish-sauce` (`ingredient`) — ingredient page
+  - `/places/greece` (`place`) — place page
 
 ## Determinism rules
 
