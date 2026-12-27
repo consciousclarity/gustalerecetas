@@ -859,6 +859,10 @@ a.compare-citation:hover {
     align-items: stretch;
   }
 
+  .compare-field {
+    flex: 0 0 auto;
+  }
+
   .compare-picker__vs {
     padding-bottom: 0;
     text-align: center;
