@@ -24,6 +24,10 @@
  *   POST /api/admin/dishes/:slug/illustrations/rollback
  *        restore the previous approved illustration.
  *
+ *   PATCH /api/admin/dishes/:slug/illustrations/:mediaId
+ *        update the scope caption and alt text of an already-approved
+ *        illustration without re-approving or invalidating its markers.
+ *
  *   GET  /api/admin/dishes/:slug/illustrations/:mediaId/annotations
  *        the annotations on an image, with their review state.
  *
@@ -52,6 +56,7 @@ import {
   rejectIllustration,
   rollbackIllustration,
   saveAnnotations,
+  updateApprovedIllustrationText,
   uploadIllustration,
 } from "../lib/illustration-jobs.js";
 
@@ -651,6 +656,32 @@ export const registerAdminIllustrationRoutes: FastifyPluginAsync = async (
         rolledBack: true,
         mediaId: result.mediaId,
         jobId: result.jobId,
+      });
+    },
+  );
+
+  // ─── PATCH /api/admin/dishes/:slug/illustrations/:mediaId ────────────
+  app.patch(
+    "/api/admin/dishes/:slug/illustrations/:mediaId",
+    async (request, reply) => {
+      const user = await app.requireRole(request, "admin");
+      const { slug, mediaId } = mediaParams.parse(request.params);
+      const body = approveBody.parse(request.body);
+      const dish = await requireDish(slug);
+
+      const result = await updateApprovedIllustrationText({
+        dishId: dish.id,
+        mediaId,
+        userId: user.id,
+        scopeCaption: body.scopeCaption,
+        altText: body.altText,
+      });
+
+      return reply.send({
+        updated: true,
+        mediaId: result.mediaId,
+        scopeCaption: result.scopeCaption,
+        altText: result.altText,
       });
     },
   );

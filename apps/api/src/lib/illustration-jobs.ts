@@ -67,6 +67,9 @@ export {
   approveIllustration,
   rejectIllustration,
   rollbackIllustration,
+  type UpdateApprovedIllustrationTextOptions,
+  type UpdateApprovedIllustrationTextResult,
+  updateApprovedIllustrationText,
 } from "./illustration-review.js";
 export {
   findApprovedMedia,
