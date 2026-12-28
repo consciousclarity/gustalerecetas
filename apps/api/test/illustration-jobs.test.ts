@@ -1582,4 +1582,124 @@ describe("the illustration job service", () => {
     cleanupJobIds.push(result.job.id);
     if (result.job.assetMediaId) cleanupMediaIds.push(result.job.assetMediaId);
   });
+
+  // ── 9. EDITING CAPTION & ALT TEXT ON AN APPROVED DRAWING ─────────────
+  it("an ADMIN can edit caption and alt text of an approved illustration without invalidating markers", async () => {
+    asAdmin();
+    const dish = await makeDish("Edit Approved Metadata");
+    const provider = mockProvider();
+
+    const generated = await generateIllustration({
+      dishId: dish.id,
+      dishSlug: dish.slug,
+      preparationKey: "default",
+      brief: BRIEF,
+      userId: ADMIN.id,
+      apiKey: "test-key",
+      fetchImpl: provider.fetchImpl,
+      liveGenerationAllowed: true,
+      storage: memoryStorage,
+    });
+    cleanupJobIds.push(generated.job.id);
+    if (generated.job.assetMediaId) {
+      cleanupMediaIds.push(generated.job.assetMediaId);
+    }
+
+    const approved = await approveIllustration({
+      jobId: generated.job.id,
+      userId: ADMIN.id,
+      scopeCaption: "Initial caption",
+      altText: "Initial alt text",
+    });
+
+    await saveAnnotations({
+      dishId: dish.id,
+      mediaId: approved.mediaId,
+      userId: ADMIN.id,
+      annotations: [
+        {
+          number: 1,
+          xPct: 50,
+          yPct: 50,
+          label: "Broth",
+          labelZh: null,
+          whatItDoes: "Base of the dish.",
+          componentRef: "broth",
+          citationId: null,
+        },
+      ],
+    });
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/dishes/${dish.slug}/illustrations/${approved.mediaId}/metadata`,
+      payload: {
+        scopeCaption: "Updated reader-facing scope caption.",
+        altText: "Updated screen-reader alt text.",
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as {
+      updated: boolean;
+      mediaId: string;
+      scopeCaption: string;
+      altText: string;
+    };
+    expect(body).toEqual({
+      updated: true,
+      mediaId: approved.mediaId,
+      scopeCaption: "Updated reader-facing scope caption.",
+      altText: "Updated screen-reader alt text.",
+    });
+
+    const live = defined(await findApprovedMedia(dish.id), "approved media");
+    expect(live.scopeCaption).toBe("Updated reader-facing scope caption.");
+    expect(live.altText).toBe("Updated screen-reader alt text.");
+
+    // Markers stay confirmed because the pixels did not change.
+    const parts = await listAnnotationsForMedia(approved.mediaId);
+    expect(parts).toHaveLength(1);
+    expect(parts[0]?.reviewState).toBe("confirmed");
+
+    // Audit trail records the metadata update.
+    const history = await db
+      .select()
+      .from(editHistory)
+      .where(eq(editHistory.targetId, dish.id));
+    expect(
+      history.some(
+        (h) =>
+          h.diff &&
+          typeof h.diff === "object" &&
+          "illustrationMetadataUpdated" in h.diff,
+      ),
+    ).toBe(true);
+  });
+
+  it("the metadata route REFUSES a contributor, blank fields, and non-approved media", async () => {
+    const dish = await makeDish("Edit Approved Metadata Guards");
+
+    asContributor();
+    const resContributor = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/dishes/${dish.slug}/illustrations/${randomUUID()}/metadata`,
+      payload: { scopeCaption: "Caption", altText: "Alt text" },
+    });
+    expect(resContributor.statusCode).toBe(403);
+
+    asAdmin();
+    const resBlank = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/dishes/${dish.slug}/illustrations/${randomUUID()}/metadata`,
+      payload: { scopeCaption: "   ", altText: "Alt text" },
+    });
+    expect(resBlank.statusCode).toBe(400);
+
+    const resMissing = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/dishes/${dish.slug}/illustrations/${randomUUID()}/metadata`,
+      payload: { scopeCaption: "Caption", altText: "Alt text" },
+    });
+    expect(resMissing.statusCode).toBe(404);
+  });
 });

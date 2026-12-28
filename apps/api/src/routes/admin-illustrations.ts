@@ -52,6 +52,7 @@ import {
   rejectIllustration,
   rollbackIllustration,
   saveAnnotations,
+  updateApprovedIllustrationMetadata,
   uploadIllustration,
 } from "../lib/illustration-jobs.js";
 
@@ -651,6 +652,32 @@ export const registerAdminIllustrationRoutes: FastifyPluginAsync = async (
         rolledBack: true,
         mediaId: result.mediaId,
         jobId: result.jobId,
+      });
+    },
+  );
+
+  // ─── PATCH /api/admin/dishes/:slug/illustrations/:mediaId/metadata ───
+  app.patch(
+    "/api/admin/dishes/:slug/illustrations/:mediaId/metadata",
+    async (request, reply) => {
+      const user = await app.requireRole(request, "admin");
+      const { slug, mediaId } = mediaParams.parse(request.params);
+      const body = approveBody.parse(request.body);
+      const dish = await requireDish(slug);
+
+      const result = await updateApprovedIllustrationMetadata({
+        dishId: dish.id,
+        mediaId,
+        userId: user.id,
+        scopeCaption: body.scopeCaption,
+        altText: body.altText,
+      });
+
+      return reply.send({
+        updated: true,
+        mediaId: result.mediaId,
+        scopeCaption: result.scopeCaption,
+        altText: result.altText,
       });
     },
   );

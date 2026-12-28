@@ -29,6 +29,7 @@ import {
   rejectAdminIllustration,
   rollbackAdminIllustration,
   saveAdminIllustrationAnnotations,
+  updateAdminIllustrationMetadata,
   uploadAdminIllustration,
 } from "../../lib/api";
 import { computeImageBox } from "../../lib/fieldGuide";
@@ -158,6 +159,11 @@ export function AdminIllustrationEditor({ slug }: Props) {
   const [uploadPrompt, setUploadPrompt] = useState("");
   const [uploadBusy, setUploadBusy] = useState(false);
 
+  // ── the approved drawing's caption & alt text ────────────────────────
+  const [approvedScopeCaption, setApprovedScopeCaption] = useState("");
+  const [approvedAltText, setApprovedAltText] = useState("");
+  const [metadataBusy, setMetadataBusy] = useState(false);
+
   // The annotations.
   const [annotations, setAnnotations] = useState<EditorAnnotation[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
@@ -255,6 +261,14 @@ export function AdminIllustrationEditor({ slug }: Props) {
   useEffect(() => {
     void loadAnnotations();
   }, [loadAnnotations]);
+
+  const approvedScopeCaptionValue = panel?.approved?.scopeCaption ?? "";
+  const approvedAltTextValue = panel?.approved?.altText ?? "";
+
+  useEffect(() => {
+    setApprovedScopeCaption(approvedScopeCaptionValue);
+    setApprovedAltText(approvedAltTextValue);
+  }, [approvedMediaId, approvedScopeCaptionValue, approvedAltTextValue]);
 
   // ── the warnings ────────────────────────────────────────────────────
   const aspect = aspectRatioOf(panel?.approved ?? null);
@@ -570,6 +584,31 @@ export function AdminIllustrationEditor({ slug }: Props) {
       say(editorErrorMessage(err), "error");
     } finally {
       setAutoAnnotateBusy(false);
+    }
+  }
+
+  async function saveApprovedMetadata() {
+    if (!approvedMediaId) return;
+    const trimmedCaption = approvedScopeCaption.trim();
+    const trimmedAlt = approvedAltText.trim();
+    if (trimmedCaption.length === 0 || trimmedAlt.length === 0) {
+      say("Both caption and alt text are required.", "error");
+      return;
+    }
+    setMetadataBusy(true);
+    try {
+      await updateAdminIllustrationMetadata(
+        slug,
+        approvedMediaId,
+        trimmedCaption,
+        trimmedAlt,
+      );
+      say("Saved caption and alt text.");
+      await load();
+    } catch (err) {
+      say(editorErrorMessage(err), "error");
+    } finally {
+      setMetadataBusy(false);
     }
   }
 
@@ -1167,6 +1206,48 @@ export function AdminIllustrationEditor({ slug }: Props) {
               Roll back to the previous picture
             </button>
           )}
+        </fieldset>
+      )}
+
+      {/* ── the approved drawing's caption & alt text ────────────── */}
+      {approved && (
+        <fieldset className="admin-fieldset">
+          <legend>Caption &amp; alt text (approved drawing)</legend>
+
+          <label>
+            The scope caption the reader sees
+            <textarea
+              rows={2}
+              maxLength={600}
+              value={approvedScopeCaption}
+              onChange={(e) => setApprovedScopeCaption(e.target.value)}
+              placeholder="Explain what this drawing shows and its scope."
+            />
+          </label>
+
+          <label>
+            Description for screen readers (alt text)
+            <textarea
+              rows={2}
+              maxLength={400}
+              value={approvedAltText}
+              onChange={(e) => setApprovedAltText(e.target.value)}
+              placeholder="Describe what is visually in the approved drawing."
+            />
+          </label>
+
+          <button
+            type="button"
+            onClick={() => void saveApprovedMetadata()}
+            disabled={
+              metadataBusy ||
+              busy ||
+              approvedScopeCaption.trim().length === 0 ||
+              approvedAltText.trim().length === 0
+            }
+          >
+            {metadataBusy ? "Saving…" : "Save caption & alt text"}
+          </button>
         </fieldset>
       )}
 

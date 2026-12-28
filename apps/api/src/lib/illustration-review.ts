@@ -340,3 +340,98 @@ export async function rollbackIllustration(
     };
   });
 }
+
+export interface UpdateApprovedMetadataOptions {
+  dishId: string;
+  mediaId: string;
+  userId: string;
+  scopeCaption: string;
+  altText: string;
+}
+
+export interface UpdateApprovedMetadataResult {
+  mediaId: string;
+  scopeCaption: string;
+  altText: string;
+}
+
+/**
+ * UPDATE THE CAPTION AND ALT TEXT OF AN APPROVED ILLUSTRATION.
+ *
+ * Allows an admin to refine the reader-facing scope caption and screen-reader
+ * alt text of an already-approved drawing without re-uploading or invalidating
+ * its markers (the pixels did not change).
+ */
+export async function updateApprovedIllustrationMetadata(
+  options: UpdateApprovedMetadataOptions,
+): Promise<UpdateApprovedMetadataResult> {
+  const { dishId, mediaId, userId, scopeCaption, altText } = options;
+
+  return await db.transaction(async (tx) => {
+    const approvedJobs = await tx
+      .select({ id: anatomyIllustrationJobs.id })
+      .from(anatomyIllustrationJobs)
+      .where(
+        and(
+          eq(anatomyIllustrationJobs.dishId, dishId),
+          eq(anatomyIllustrationJobs.approvedMediaId, mediaId),
+        ),
+      )
+      .limit(1);
+
+    if (approvedJobs.length === 0) {
+      throw httpError(
+        404,
+        "approved_media_not_found",
+        `Media ${mediaId} is not an approved illustration for this dish.`,
+      );
+    }
+
+    const mediaRows = await tx
+      .select({
+        id: media.id,
+        scopeCaption: media.scopeCaption,
+        altText: media.altText,
+      })
+      .from(media)
+      .where(eq(media.id, mediaId))
+      .limit(1);
+
+    const current = mediaRows[0];
+    if (!current) {
+      throw httpError(404, "media_not_found", `Media ${mediaId} not found.`);
+    }
+
+    await tx
+      .update(media)
+      .set({ scopeCaption, altText })
+      .where(eq(media.id, mediaId));
+
+    await tx.insert(editHistory).values({
+      userId,
+      targetType: "dish",
+      targetId: dishId,
+      action: "update" satisfies EditAction,
+      diff: {
+        illustrationMetadataUpdated: {
+          mediaId,
+          before: {
+            scopeCaption: current.scopeCaption,
+            altText: current.altText,
+          },
+          after: {
+            scopeCaption,
+            altText,
+          },
+        },
+      },
+      comment: `Updated caption and alt text for approved illustration ${mediaId}`,
+    });
+
+    return {
+      mediaId,
+      scopeCaption,
+      altText,
+    };
+  });
+}
