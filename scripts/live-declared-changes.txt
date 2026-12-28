@@ -1071,11 +1071,19 @@ bundle:3b1778348d9833a3c519f8ae90c694467a3fa2d010d03e4cf3b80dc356652db0 dish_pra
 # -- once at the previous digest, once at `+0 +0 +3` -- and each refusal
 # stated the real count. The applied digest stays in `gus_bundles_applied`
 # as history; only the binding for bytes that no longer exist is removed.
+#
+# THE BYTES CHANGED ON 2026-12-29 WITH gus-266. The note on Kitakata says who
+# counts it among the "Three Great Ramen". The migration writes that note on
+# live; the bundle carries the same words, so that a later import does not put
+# the old claim back. The four niboshi corrections landed on 2026-12-24
+# (docs/BUNDLE-RECEIPT-ramen-niboshi-apply.md). Against a live database that
+# has gus-266, this bundle writes nothing, so every line is `+0 +0 +0`. It
+# does not need to be applied.
 
-bundle:ce0e03371b0fb5afc851f445808be5c7a9411be629a9b927ec7ffd95c3cc76b7 sources +0 +0 +0
-bundle:ce0e03371b0fb5afc851f445808be5c7a9411be629a9b927ec7ffd95c3cc76b7 dish_practice_notes +0 +0 +4
-bundle:ce0e03371b0fb5afc851f445808be5c7a9411be629a9b927ec7ffd95c3cc76b7 dish_journey_beats +0 +0 +0
-bundle:ce0e03371b0fb5afc851f445808be5c7a9411be629a9b927ec7ffd95c3cc76b7 dish_culture_items +0 +0 +0
+bundle:81b0a8cf4764acd122f950d0c931dfb3ef5a64961c517628e3bac3f288f4c402 sources +0 +0 +0
+bundle:81b0a8cf4764acd122f950d0c931dfb3ef5a64961c517628e3bac3f288f4c402 dish_practice_notes +0 +0 +0
+bundle:81b0a8cf4764acd122f950d0c931dfb3ef5a64961c517628e3bac3f288f4c402 dish_journey_beats +0 +0 +0
+bundle:81b0a8cf4764acd122f950d0c931dfb3ef5a64961c517628e3bac3f288f4c402 dish_culture_items +0 +0 +0
 
 bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 sources +4 +0 +0
 bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 dish_practice_notes +17 +0 +0
