@@ -500,6 +500,25 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_se
 # dish is published and has no ingredient row).
 29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  ingredients +3
 29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  dish_ingredients +3
+# ── gus-265-greek-moussaka-list.sql ───────────────────────────────────
+#
+# The Greek moussaka after the recipe of the Greek National Tourism
+# Organisation: the ingredient list goes from 23 rows to 18 (seven out, two
+# in), two draft catalogue rows, one marker, 11 sentences, the preparation
+# and the source of one side dish. Measured on a throwaway database that
+# holds the dish with its live ids and texts, read from the public API on
+# 2026-12-29. NOT measured on a copy of live: that is the dry run of the
+# apply procedure. `ingredients` is +2 unless live already has a draft
+# called white-wine or grated-cheese, which the API does not show.
+2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  dish_ingredients -5
+2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  ingredients +2
+2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  dishes +0
+2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  description_sentences +0
+2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  description_sentence_translations +0
+2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  dish_anatomy_parts +0
+2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  dish_preparations +0
+2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  dish_accompaniments +0
+
 # ── gus-261-unsourced-pilots-to-draft.sql ──────────────────────────────
 #
 # The five unsourced pilot dishes go back to draft. Status and timestamp

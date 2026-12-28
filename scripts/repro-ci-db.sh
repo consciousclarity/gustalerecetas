@@ -1264,6 +1264,16 @@ if ! grep -qE '0082_RAMEN_PAGE_FIXES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/
   fail=1
 fi
 
+# gus-265 -- the Greek moussaka list and texts. Guarded on a sentence row that
+# only LIVE has, so on this reproduction database it must report that it skipped.
+step "gus-265 the Greek moussaka list"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-265-greek-moussaka-list.sql" > /tmp/repro_gus265.log 2>&1 \
+  || { echo "  FAILED: gus-265"; grep -E 'ERROR' /tmp/repro_gus265.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS265_GREEK_MOUSSAKA_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus265.log; then
+  echo "  FAILED: the gus-265 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-261 -- the five unsourced pilot dishes back to draft. Guarded on the
 # five LIVE dish ids, so on this reproduction -- which carries its own copies
 # under different ids, because 0077 generates them -- it must skip.
