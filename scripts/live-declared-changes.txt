@@ -533,10 +533,10 @@ f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 # Measured on a throwaway database that holds the seven dishes with their
 # live ids and texts, read from the public API on 2026-12-29. NOT measured
 # on a copy of live: that is the dry run of the apply procedure.
-cd234ffa947032b0e652f269e021cf89e7baa982cbc047017f5270f9c1b6546f  description_sentences +0
-cd234ffa947032b0e652f269e021cf89e7baa982cbc047017f5270f9c1b6546f  dishes +0
-cd234ffa947032b0e652f269e021cf89e7baa982cbc047017f5270f9c1b6546f  dish_dish_techniques -1
-cd234ffa947032b0e652f269e021cf89e7baa982cbc047017f5270f9c1b6546f  description_sentence_translations +0
+75d3920f86ef6af741659742eaaa31d80150b3c69045d171d1ff39bf2f611d2e  description_sentences +0
+75d3920f86ef6af741659742eaaa31d80150b3c69045d171d1ff39bf2f611d2e  dishes +0
+75d3920f86ef6af741659742eaaa31d80150b3c69045d171d1ff39bf2f611d2e  dish_dish_techniques -1
+75d3920f86ef6af741659742eaaa31d80150b3c69045d171d1ff39bf2f611d2e  description_sentence_translations +0
 
 # ── gus-263-wrong-first-lines.sql ─────────────────────────────────────
 #

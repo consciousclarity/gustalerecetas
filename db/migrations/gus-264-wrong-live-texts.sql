@@ -94,7 +94,7 @@ BEGIN
     -- tagine-moroccan short 3
     ('c455676d-5a73-4a8e-9a05-b82524e14ac6'::uuid,
      $gus264$A Maghrebi stew named for its two-part clay pot, whose conical cover returns condensation so spiced meat, poultry, or fish braises with vegetables or fruit in minimal water.$gus264$,
-     $gus264$The name is much older than this pot: in early Arabic texts it means a frying pan.$gus264$),
+     $gus264$In Morocco the word names both the pot and the stew; in early Arabic texts it also means a frying pan.$gus264$),
     -- arroz-con-pollo short 1
     ('4410473b-d677-4b6c-b502-d3a158172e51'::uuid,
      $gus264$A Latin American rice-and-chicken dish in which rice is cooked with sofrito, stock, herbs, and vegetables around browned chicken pieces.$gus264$,
@@ -165,7 +165,7 @@ BEGIN
     -- tagine-moroccan short
     ('3b521d38-14e7-41e4-8a67-269941745dd5'::uuid, 'short', true,
      $gus264$A slow-cooked North African stew named after the conical clay pot in which it is cooked. Combines meat (typically lamb or chicken) with vegetables, fruits, and warming spices. A Maghrebi stew named for its two-part clay pot, whose conical cover returns condensation so spiced meat, poultry, or fish braises with vegetables or fruit in minimal water.$gus264$,
-     $gus264$A Moroccan stew that cooks slowly in a two-part clay pot. Meat, poultry or fish goes in with vegetables or fruit and little water, and the tall lid keeps the moisture in. The name is much older than this pot: in early Arabic texts it means a frying pan.$gus264$),
+     $gus264$A Moroccan stew that cooks slowly in a two-part clay pot. Meat, poultry or fish goes in with vegetables or fruit and little water, and the tall lid keeps the moisture in. In Morocco the word names both the pot and the stew; in early Arabic texts it also means a frying pan.$gus264$),
     -- tagine-moroccan long
     ('3b521d38-14e7-41e4-8a67-269941745dd5'::uuid, 'long', false,
      $gus264$The pot consists of two parts: a shallow, circular clay skillet and a tall cone- or dome-shaped cover. This cover captures and returns condensation during cooking, so the ingredients are braised with minimal water. The stew typically combines spiced meat, poultry or fish with vegetables or fruit. Tagine recipes include tajine zitoun, tajine mtewem, and tajine lham-lahlou.$gus264$,
