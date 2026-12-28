@@ -524,6 +524,20 @@ f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 47b3ead8207b26df7868f01dcacd315857c6bcf628920f8ce5be1f4aa83e48c9  dish_names -12
 47b3ead8207b26df7868f01dcacd315857c6bcf628920f8ce5be1f4aa83e48c9  dishes +0
 
+# ── gus-264-wrong-live-texts.sql ──────────────────────────────────────
+#
+# The wrong statements in the texts of seven live dishes, found by the
+# second readings of 2026-12-29: 17 sentences and 12 description columns
+# rewritten in place, one technique link out (ceviche-peruvian -> boiling),
+# updated_at on the seven dishes. No sentence row comes or goes.
+# Measured on a throwaway database that holds the seven dishes with their
+# live ids and texts, read from the public API on 2026-12-29. NOT measured
+# on a copy of live: that is the dry run of the apply procedure.
+cd234ffa947032b0e652f269e021cf89e7baa982cbc047017f5270f9c1b6546f  description_sentences +0
+cd234ffa947032b0e652f269e021cf89e7baa982cbc047017f5270f9c1b6546f  dishes +0
+cd234ffa947032b0e652f269e021cf89e7baa982cbc047017f5270f9c1b6546f  dish_dish_techniques -1
+cd234ffa947032b0e652f269e021cf89e7baa982cbc047017f5270f9c1b6546f  description_sentence_translations +0
+
 # ── gus-263-wrong-first-lines.sql ─────────────────────────────────────
 #
 # The wrong first lines of the 2026-12-25 work order (job 2): seven

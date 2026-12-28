@@ -1285,6 +1285,17 @@ if ! grep -qE 'skipped cleanly|GUS262_WRONG_DISH_NAMES_PROOFS: [1-9][0-9]* passe
   fail=1
 fi
 
+# gus-264 -- the wrong live texts. Guarded on the seven LIVE dish ids,
+# so on this reproduction it must skip. It touches no dish
+# that gus-263 touches, so the two may run in either order.
+step "gus-264 the wrong live texts"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-264-wrong-live-texts.sql" > /tmp/repro_gus264.log 2>&1 \
+  || { echo "  FAILED: gus-264"; grep -E 'ERROR' /tmp/repro_gus264.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS264_WRONG_LIVE_TEXTS_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus264.log; then
+  echo "  FAILED: the gus-264 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-263 -- the wrong first lines. Guarded on the seven LIVE dish ids,
 # so on this reproduction it must skip.
 step "gus-263 the wrong first lines"
