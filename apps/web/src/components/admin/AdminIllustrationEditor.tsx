@@ -29,6 +29,7 @@ import {
   rejectAdminIllustration,
   rollbackAdminIllustration,
   saveAdminIllustrationAnnotations,
+  updateAdminIllustrationText,
   uploadAdminIllustration,
 } from "../../lib/api";
 import { computeImageBox } from "../../lib/fieldGuide";
@@ -158,6 +159,11 @@ export function AdminIllustrationEditor({ slug }: Props) {
   const [uploadPrompt, setUploadPrompt] = useState("");
   const [uploadBusy, setUploadBusy] = useState(false);
 
+  // Editing the caption and alt text of the currently approved picture.
+  const [approvedScopeCaption, setApprovedScopeCaption] = useState("");
+  const [approvedAltText, setApprovedAltText] = useState("");
+  const [captionBusy, setCaptionBusy] = useState(false);
+
   // The annotations.
   const [annotations, setAnnotations] = useState<EditorAnnotation[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
@@ -225,6 +231,15 @@ export function AdminIllustrationEditor({ slug }: Props) {
 
   // ── the annotations of the currently approved picture ───────────────
   const approvedMediaId = panel?.approved?.mediaId ?? null;
+
+  useEffect(() => {
+    setApprovedScopeCaption(panel?.approved?.scopeCaption ?? "");
+    setApprovedAltText(panel?.approved?.altText ?? "");
+  }, [
+    panel?.approved?.mediaId,
+    panel?.approved?.scopeCaption,
+    panel?.approved?.altText,
+  ]);
 
   const loadAnnotations = useCallback(async () => {
     if (!approvedMediaId) {
@@ -472,6 +487,31 @@ export function AdminIllustrationEditor({ slug }: Props) {
       say(err instanceof Error ? err.message : String(err), "error");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function saveApprovedText() {
+    if (!approvedMediaId) return;
+    const nextCaption = approvedScopeCaption.trim();
+    const nextAlt = approvedAltText.trim();
+    if (nextCaption.length === 0 || nextAlt.length === 0) {
+      say("Both caption and alt text are required.", "error");
+      return;
+    }
+    setCaptionBusy(true);
+    try {
+      await updateAdminIllustrationText(
+        slug,
+        approvedMediaId,
+        nextCaption,
+        nextAlt,
+      );
+      say("Saved caption and alt text.");
+      await load();
+    } catch (err) {
+      say(editorErrorMessage(err), "error");
+    } finally {
+      setCaptionBusy(false);
     }
   }
 
@@ -1092,7 +1132,9 @@ export function AdminIllustrationEditor({ slug }: Props) {
                         #{job.id.slice(0, 8)}
                       </code>
                     </div>
-                    {jobScope && (
+                    {(isLive
+                      ? (approved?.scopeCaption ?? jobScope)
+                      : jobScope) && (
                       <p
                         style={{
                           margin: "0.2rem 0 0.4rem",
@@ -1100,7 +1142,9 @@ export function AdminIllustrationEditor({ slug }: Props) {
                           color: "var(--sub, #6b6052)",
                         }}
                       >
-                        {jobScope}
+                        {isLive
+                          ? (approved?.scopeCaption ?? jobScope)
+                          : jobScope}
                       </p>
                     )}
                     {job.errorMessage && (
@@ -1167,6 +1211,52 @@ export function AdminIllustrationEditor({ slug }: Props) {
               Roll back to the previous picture
             </button>
           )}
+        </fieldset>
+      )}
+
+      {/* ── the approved caption and alt text ────────────────────── */}
+      {approved && (
+        <fieldset className="admin-fieldset">
+          <legend>Approved caption and alt text</legend>
+
+          <p className="admin-note">
+            Updates the reader-facing caption and screen-reader description on
+            the live approved picture without changing its markers.
+          </p>
+
+          <label>
+            Approved scope caption
+            <textarea
+              rows={2}
+              maxLength={600}
+              value={approvedScopeCaption}
+              onChange={(e) => setApprovedScopeCaption(e.target.value)}
+              placeholder="Explain what this picture shows and its scope."
+            />
+          </label>
+
+          <label>
+            Approved description for screen readers (alt text)
+            <textarea
+              rows={2}
+              maxLength={400}
+              value={approvedAltText}
+              onChange={(e) => setApprovedAltText(e.target.value)}
+              placeholder="Describe what is visually in the approved picture."
+            />
+          </label>
+
+          <button
+            type="button"
+            onClick={() => void saveApprovedText()}
+            disabled={
+              captionBusy ||
+              approvedScopeCaption.trim().length === 0 ||
+              approvedAltText.trim().length === 0
+            }
+          >
+            {captionBusy ? "Saving…" : "Save caption and alt text"}
+          </button>
         </fieldset>
       )}
 

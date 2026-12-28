@@ -9,7 +9,7 @@
  *   3. /admin/dishes/         (dish list + search/filter)
  *   4. /admin/translations/   (review queue + summary)
  *   5. /admin/dishes/bouillabaisse/ — full illustration workflow:
- *        upload -> approve -> auto-place -> move marker -> edit text -> save -> reject
+ *        upload -> approve -> edit caption/alt -> auto-place -> move marker -> edit text -> save -> reject
  *
  * Everything runs against an in-memory pretend server on 127.0.0.1 with a
  * pretend admin session. Zero real credentials, tokens, or network calls.
@@ -135,6 +135,7 @@ async function startPretendAdminServer(distDir) {
     approved: null,
     annotationsByMediaId: new Map(),
     savedPayloads: [],
+    updatedTextPayloads: [],
     rejectedJobIds: [],
   };
 
@@ -446,6 +447,31 @@ async function startPretendAdminServer(distDir) {
       return sendJson(res, 200, { rejected: true, jobId });
     }
 
+    // Admin illustrations: update caption & alt text on approved media
+    const patchTextMatch = pathname.match(
+      /^\/api\/admin\/dishes\/bouillabaisse\/illustrations\/([^/]+)$/,
+    );
+    if (patchTextMatch && method === "PATCH") {
+      const mediaId = decodeURIComponent(patchTextMatch[1]);
+      const body = JSON.parse((await readBody(req)).toString("utf8"));
+      if (!state.approved || state.approved.mediaId !== mediaId) {
+        return sendJson(res, 404, { error: "approved_illustration_not_found" });
+      }
+      state.approved.scopeCaption = String(body.scopeCaption ?? "").trim();
+      state.approved.altText = String(body.altText ?? "").trim();
+      state.updatedTextPayloads.push({
+        mediaId,
+        scopeCaption: state.approved.scopeCaption,
+        altText: state.approved.altText,
+      });
+      return sendJson(res, 200, {
+        updated: true,
+        mediaId,
+        scopeCaption: state.approved.scopeCaption,
+        altText: state.approved.altText,
+      });
+    }
+
     // Admin illustrations: get/save annotations
     const annMatch = pathname.match(
       /^\/api\/admin\/dishes\/bouillabaisse\/illustrations\/([^/]+)\/annotations$/,
@@ -651,19 +677,55 @@ async function main() {
     const uploadBtn = page.getByRole("button", { name: "Upload plate" });
     await uploadBtn.click();
     await page.getByText(/Uploaded\./i).waitFor({ timeout: 10_000 });
-    console.log("  ✓ step 1/7: upload plate");
+    console.log("  ✓ step 1/8: upload plate");
 
     // Step 5.2: Approve the uploaded plate
     const approveBtn = page.getByRole("button", { name: "Approve" }).first();
     await approveBtn.click();
     await page.getByText(/Approved\./i).waitFor({ timeout: 10_000 });
-    console.log("  ✓ step 2/7: approve plate");
+    console.log("  ✓ step 2/8: approve plate");
+
+    // Step 5.2b: Edit caption and alt text on the already-approved plate
+    const approvedCaptionInput = page.getByLabel("Approved scope caption", {
+      exact: true,
+    });
+    const approvedAltInput = page.getByLabel(
+      "Approved description for screen readers (alt text)",
+      { exact: true },
+    );
+    await approvedCaptionInput.waitFor({ timeout: 5_000 });
+    await approvedCaptionInput.fill(
+      "Edited scope caption for the live approved plate.",
+    );
+    await approvedAltInput.fill(
+      "Edited alt text describing the live approved plate.",
+    );
+    await page
+      .getByRole("button", { name: "Save caption and alt text" })
+      .click();
+    await page
+      .getByText(/Saved caption and alt text\./i)
+      .waitFor({ timeout: 10_000 });
+    assert.equal(
+      state.updatedTextPayloads.length,
+      1,
+      "PATCH illustration text must be called once",
+    );
+    assert.equal(
+      state.updatedTextPayloads[0].scopeCaption,
+      "Edited scope caption for the live approved plate.",
+    );
+    assert.equal(
+      state.updatedTextPayloads[0].altText,
+      "Edited alt text describing the live approved plate.",
+    );
+    console.log("  ✓ step 3/8: edit approved caption and alt text");
 
     // Step 5.3: Auto-place markers
     const autoBtn = page.getByRole("button", { name: /Auto-place markers/i });
     await autoBtn.click();
     await page.getByText(/Auto-placed 2 marker/i).waitFor({ timeout: 10_000 });
-    console.log("  ✓ step 3/7: auto-place markers");
+    console.log("  ✓ step 4/8: auto-place markers");
 
     // Step 5.4: Move Marker 1 by clicking on the stage
     const marker1Btn = page.getByRole("button", { name: /^Marker 1/ });
@@ -676,14 +738,14 @@ async function main() {
     );
     // Click near 45% x, 30% y (distinct from initial 25%, 40%)
     await page.mouse.click(box.x + box.width * 0.45, box.y + box.height * 0.3);
-    console.log("  ✓ step 4/7: move marker on plate");
+    console.log("  ✓ step 5/8: move marker on plate");
 
     // Step 5.5: Edit Marker 1 text
     const markerFields = page.locator(".admin-illustration-fields");
     const labelInput = markerFields.getByLabel("Name", { exact: true });
     await labelInput.waitFor({ timeout: 5_000 });
     await labelInput.fill("Saffron-fennel broth (edited)");
-    console.log("  ✓ step 5/7: edit marker text");
+    console.log("  ✓ step 6/8: edit marker text");
 
     // Step 5.6: Save the markers
     const saveBtn = page.getByRole("button", { name: /Save the markers/i });
@@ -706,7 +768,7 @@ async function main() {
       `Marker 1 xPct should have moved from 25 (got ${savedM1.xPct})`,
     );
     console.log(
-      `  ✓ step 6/7: save markers (Marker 1 moved to ${savedM1.xPct}%, ${savedM1.yPct}% with edited text)`,
+      `  ✓ step 7/8: save markers (Marker 1 moved to ${savedM1.xPct}%, ${savedM1.yPct}% with edited text)`,
     );
 
     // Step 5.7: Upload a second plate and Reject it
@@ -725,7 +787,7 @@ async function main() {
       1,
       "Reject endpoint must be called once",
     );
-    console.log("  ✓ step 7/7: reject plate");
+    console.log("  ✓ step 8/8: reject plate");
 
     await ctx.close();
 

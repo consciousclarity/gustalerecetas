@@ -2098,6 +2098,34 @@ export async function rollbackAdminIllustration(slug: string): Promise<{
   });
 }
 
+/** Update the caption and alt text of an already-approved illustration. */
+export async function updateAdminIllustrationText(
+  slug: string,
+  mediaId: string,
+  scopeCaption: string,
+  altText: string,
+): Promise<{
+  updated: boolean;
+  mediaId: string;
+  scopeCaption: string;
+  altText: string;
+}> {
+  return request<{
+    updated: boolean;
+    mediaId: string;
+    scopeCaption: string;
+    altText: string;
+  }>(
+    `/api/admin/dishes/${encodeURIComponent(slug)}/illustrations/${encodeURIComponent(mediaId)}`,
+    {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ scopeCaption, altText }),
+      credentials: "include",
+    },
+  );
+}
+
 /** The annotations on an image, with their review state. */
 export async function getAdminIllustrationAnnotations(
   slug: string,

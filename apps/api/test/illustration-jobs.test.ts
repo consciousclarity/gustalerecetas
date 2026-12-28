@@ -1582,4 +1582,165 @@ describe("the illustration job service", () => {
     cleanupJobIds.push(result.job.id);
     if (result.job.assetMediaId) cleanupMediaIds.push(result.job.assetMediaId);
   });
+
+  // ── 10. EDITING CAPTION AND ALT TEXT ON AN APPROVED DRAWING ──────────
+  it("PATCH updates caption and alt text on an approved drawing without invalidating markers", async () => {
+    asAdmin();
+    const dish = await makeDish("Edit Approved Text");
+    const provider = mockProvider();
+
+    const gen = await generateIllustration({
+      dishId: dish.id,
+      dishSlug: dish.slug,
+      preparationKey: "default",
+      brief: BRIEF,
+      userId: ADMIN.id,
+      apiKey: "test-key",
+      fetchImpl: provider.fetchImpl,
+      liveGenerationAllowed: true,
+      storage: memoryStorage,
+    });
+    cleanupJobIds.push(gen.job.id);
+    const mediaId = defined(gen.job.assetMediaId, "asset media id");
+    cleanupMediaIds.push(mediaId);
+
+    await approveIllustration({
+      jobId: gen.job.id,
+      userId: ADMIN.id,
+      scopeCaption: "An illustration of edit-approved-text.",
+      altText: "An illustration of edit-approved-text.",
+    });
+
+    await saveAnnotations({
+      dishId: dish.id,
+      mediaId,
+      userId: ADMIN.id,
+      annotations: [
+        {
+          number: 1,
+          xPct: 50,
+          yPct: 50,
+          label: "Broth",
+          labelZh: null,
+          whatItDoes: "Carries the spice paste.",
+          componentRef: "coconut-broth",
+          citationId: null,
+        },
+      ],
+    });
+
+    const newCaption =
+      "One form of Greek moussaka, from the bottom up: aubergine, potato, minced meat in tomato, and béchamel with grated cheese.";
+    const newAlt =
+      "A square portion of Greek moussaka on a plate, cut so that its layers show: aubergine, potato, minced meat, and a browned white sauce on top.";
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/dishes/${dish.slug}/illustrations/${mediaId}`,
+      payload: {
+        scopeCaption: `  ${newCaption}  `,
+        altText: `  ${newAlt}  `,
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({
+      updated: true,
+      mediaId,
+      scopeCaption: newCaption,
+      altText: newAlt,
+    });
+
+    // Reader path reflects the new caption and alt text immediately.
+    const approved = defined(await findApprovedMedia(dish.id), "approved");
+    expect(approved.scopeCaption).toBe(newCaption);
+    expect(approved.altText).toBe(newAlt);
+
+    // Markers stay approved and keep their assetVersion.
+    const parts = await listAnnotationsForMedia(mediaId);
+    expect(parts).toHaveLength(1);
+    expect(oneRow(parts).reviewState).toBe("approved");
+    expect(oneRow(parts).assetVersion).toBeTruthy();
+
+    // Audit row records the text update with before/after diff.
+    const audits = await db
+      .select()
+      .from(editHistory)
+      .where(
+        and(
+          eq(editHistory.targetType, "dish"),
+          eq(editHistory.targetId, dish.id),
+        ),
+      );
+    const textAudit = audits.find(
+      (row) =>
+        row.diff &&
+        typeof row.diff === "object" &&
+        "illustrationTextUpdated" in row.diff,
+    );
+    expect(textAudit).toBeDefined();
+  });
+
+  it("PATCH refuses non-admin, blank text, unapproved media, and cross-dish media", async () => {
+    const dishA = await makeDish("Patch Auth A");
+    const dishB = await makeDish("Patch Auth B");
+    const provider = mockProvider();
+
+    const genA = await generateIllustration({
+      dishId: dishA.id,
+      dishSlug: dishA.slug,
+      preparationKey: "default",
+      brief: BRIEF,
+      userId: ADMIN.id,
+      apiKey: "test-key",
+      fetchImpl: provider.fetchImpl,
+      liveGenerationAllowed: true,
+      storage: memoryStorage,
+    });
+    cleanupJobIds.push(genA.job.id);
+    const mediaA = defined(genA.job.assetMediaId, "media A");
+    cleanupMediaIds.push(mediaA);
+
+    // Unapproved media -> 404.
+    asAdmin();
+    const unapprovedRes = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/dishes/${dishA.slug}/illustrations/${mediaA}`,
+      payload: { scopeCaption: "Caption", altText: "Alt text" },
+    });
+    expect(unapprovedRes.statusCode).toBe(404);
+
+    // Approve on dish A.
+    await approveIllustration({
+      jobId: genA.job.id,
+      userId: ADMIN.id,
+      scopeCaption: "Initial caption",
+      altText: "Initial alt",
+    });
+
+    // Contributor -> 403.
+    asContributor();
+    const contribRes = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/dishes/${dishA.slug}/illustrations/${mediaA}`,
+      payload: { scopeCaption: "New", altText: "New" },
+    });
+    expect(contribRes.statusCode).toBe(403);
+
+    // Blank caption / alt text -> 400.
+    asAdmin();
+    const blankRes = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/dishes/${dishA.slug}/illustrations/${mediaA}`,
+      payload: { scopeCaption: "   ", altText: "Valid alt" },
+    });
+    expect(blankRes.statusCode).toBe(400);
+
+    // Cross-dish media -> 404 (cannot edit dish A's media via dish B's URL).
+    const crossDishRes = await app.inject({
+      method: "PATCH",
+      url: `/api/admin/dishes/${dishB.slug}/illustrations/${mediaA}`,
+      payload: { scopeCaption: "Hijack", altText: "Hijack" },
+    });
+    expect(crossDishRes.statusCode).toBe(404);
+  });
 });

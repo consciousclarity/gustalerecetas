@@ -340,3 +340,97 @@ export async function rollbackIllustration(
     };
   });
 }
+
+export interface UpdateApprovedIllustrationTextOptions {
+  dishId: string;
+  mediaId: string;
+  userId: string;
+  scopeCaption: string;
+  altText: string;
+}
+
+export interface UpdateApprovedIllustrationTextResult {
+  mediaId: string;
+  scopeCaption: string;
+  altText: string;
+}
+
+/**
+ * EDIT THE CAPTION AND ALT TEXT OF AN ALREADY-APPROVED ILLUSTRATION.
+ *
+ * Updating text does NOT replace the pixels, so it intentionally leaves
+ * `anatomy_illustration_jobs.updated_at` (rollback ordering) and all
+ * `dish_anatomy_parts` (`review_state`, `asset_version`) untouched.
+ *
+ * The media must belong to an approved illustration job on `dishId` so
+ * an admin on one dish cannot mutate another dish's asset or an
+ * unapproved draft.
+ */
+export async function updateApprovedIllustrationText(
+  options: UpdateApprovedIllustrationTextOptions,
+): Promise<UpdateApprovedIllustrationTextResult> {
+  const { dishId, mediaId, userId, scopeCaption, altText } = options;
+
+  return await db.transaction(async (tx) => {
+    const approvedJobRows = await tx
+      .select({ id: anatomyIllustrationJobs.id })
+      .from(anatomyIllustrationJobs)
+      .where(
+        and(
+          eq(anatomyIllustrationJobs.dishId, dishId),
+          eq(anatomyIllustrationJobs.approvedMediaId, mediaId),
+        ),
+      )
+      .limit(1);
+
+    if (!approvedJobRows[0]) {
+      throw httpError(
+        404,
+        "approved_illustration_not_found",
+        `Approved illustration ${mediaId} not found for this dish.`,
+      );
+    }
+
+    const mediaRows = await tx
+      .select({
+        id: media.id,
+        scopeCaption: media.scopeCaption,
+        altText: media.altText,
+      })
+      .from(media)
+      .where(eq(media.id, mediaId))
+      .limit(1);
+    const existing = mediaRows[0];
+    if (!existing) {
+      throw httpError(404, "media_not_found", `Media ${mediaId} not found.`);
+    }
+
+    await tx
+      .update(media)
+      .set({ scopeCaption, altText })
+      .where(eq(media.id, mediaId));
+
+    await tx.insert(editHistory).values({
+      userId,
+      targetType: "dish",
+      targetId: dishId,
+      action: "update" satisfies EditAction,
+      diff: {
+        illustrationTextUpdated: {
+          mediaId,
+          before: {
+            scopeCaption: existing.scopeCaption,
+            altText: existing.altText,
+          },
+          after: {
+            scopeCaption,
+            altText,
+          },
+        },
+      },
+      comment: `Updated caption and alt text on approved illustration ${mediaId}`,
+    });
+
+    return { mediaId, scopeCaption, altText };
+  });
+}
