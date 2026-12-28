@@ -510,14 +510,14 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_se
 # 2026-12-29. NOT measured on a copy of live: that is the dry run of the
 # apply procedure. `ingredients` is +2 unless live already has a draft
 # called white-wine or grated-cheese, which the API does not show.
-2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  dish_ingredients -5
-2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  ingredients +2
-2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  dishes +0
-2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  description_sentences +0
-2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  description_sentence_translations +0
-2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  dish_anatomy_parts +0
-2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  dish_preparations +0
-2e90b13cee74c64ca463073ee84d3afd109c75c4bee12defa765ebb6fddf4615  dish_accompaniments +0
+9ddc55113fad41de8bbbaf9867bd1c8300717b0d3af88d4399c127d9d4bbb815  dish_ingredients -5
+9ddc55113fad41de8bbbaf9867bd1c8300717b0d3af88d4399c127d9d4bbb815  ingredients +2
+9ddc55113fad41de8bbbaf9867bd1c8300717b0d3af88d4399c127d9d4bbb815  dishes +0
+9ddc55113fad41de8bbbaf9867bd1c8300717b0d3af88d4399c127d9d4bbb815  description_sentences +0
+9ddc55113fad41de8bbbaf9867bd1c8300717b0d3af88d4399c127d9d4bbb815  description_sentence_translations +0
+9ddc55113fad41de8bbbaf9867bd1c8300717b0d3af88d4399c127d9d4bbb815  dish_anatomy_parts +0
+9ddc55113fad41de8bbbaf9867bd1c8300717b0d3af88d4399c127d9d4bbb815  dish_preparations +0
+9ddc55113fad41de8bbbaf9867bd1c8300717b0d3af88d4399c127d9d4bbb815  dish_accompaniments +0
 
 # ── gus-261-unsourced-pilots-to-draft.sql ──────────────────────────────
 #

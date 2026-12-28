@@ -218,14 +218,14 @@ $gus265$,
 
   -- 6. THE PREPARATION, and the salad that quoted a source without a salad.
   IF (SELECT count(*) FROM public.dish_preparations WHERE id = c_prep AND dish_id = c_dish AND steps IN (
-        $gus265$Sauté the onions in olive oil and add the minced beef. Add tomato paste dissolved in water, cinnamon, salt and pepper, and simmer. Brown the potatoes in a pan and grill the eggplants until lightly cooked. Layer the potatoes, half of the eggplants, the meat and the rest of the eggplants, spread the béchamel on top, and bake at a moderate temperature until it is golden brown.$gus265$,
+        $gus265$Sauté the onions in olive oil and add the minced beef. Add tomato paste dissolved in water, cinnamon, salt and pepper, and simmer. Brown the potatoes in a pan and grill the eggplants until lightly cooked. Layer the potatoes, half of the eggplants, the meat and the rest of the eggplants, spread the béchamel on top, and bake at a moderate temperature until it is golden brown. The recipe lists a glass of white wine without saying when it goes in.$gus265$,
         $gus265$Brown the minced lamb with onion, garlic, cinnamon, and allspice; simmer until thick. Fry the eggplant slices. Layer eggplant and meat sauce in a baking dish, top with béchamel and kefalotyri, and bake at 180°C until golden.$gus265$)) <> 1 THEN
     RAISE EXCEPTION 'gus-265 down: the preparation holds a text I do not know';
   END IF;
   UPDATE public.dish_preparations SET duration_minutes = 90, steps =
         $gus265$Brown the minced lamb with onion, garlic, cinnamon, and allspice; simmer until thick. Fry the eggplant slices. Layer eggplant and meat sauce in a baking dish, top with béchamel and kefalotyri, and bake at 180°C until golden.$gus265$
    WHERE id = c_prep AND steps =
-        $gus265$Sauté the onions in olive oil and add the minced beef. Add tomato paste dissolved in water, cinnamon, salt and pepper, and simmer. Brown the potatoes in a pan and grill the eggplants until lightly cooked. Layer the potatoes, half of the eggplants, the meat and the rest of the eggplants, spread the béchamel on top, and bake at a moderate temperature until it is golden brown.$gus265$;
+        $gus265$Sauté the onions in olive oil and add the minced beef. Add tomato paste dissolved in water, cinnamon, salt and pepper, and simmer. Brown the potatoes in a pan and grill the eggplants until lightly cooked. Layer the potatoes, half of the eggplants, the meat and the rest of the eggplants, spread the béchamel on top, and bake at a moderate temperature until it is golden brown. The recipe lists a glass of white wine without saying when it goes in.$gus265$;
   GET DIAGNOSTICS v_n = ROW_COUNT;
   v_changed := v_changed + v_n;
   UPDATE public.dish_accompaniments
