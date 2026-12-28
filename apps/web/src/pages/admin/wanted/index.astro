@@ -1,0 +1,30 @@
+---
+import { AdminSearchDemand } from "../../../components/admin/AdminSearchDemand";
+/**
+ * /admin/wanted — what readers search for and do not find.
+ *
+ * A static shell like the other admin pages: the list is fetched in the
+ * browser with the visitor's admin session.
+ */
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+---
+
+<AdminLayout
+  title="Admin · Wanted dishes — Gustale"
+  pageTitle="Wanted dishes"
+  active="wanted"
+  crumbs={[{ href: '/admin', label: 'Admin' }, { label: 'Wanted dishes' }]}
+  description="What readers search for and do not find"
+>
+  <header class="a-pagehead">
+    <p class="a-eyebrow">Wanted dishes</p>
+    <h1>What readers <em>look for</em></h1>
+    <p class="a-pagehead__lede">
+      Search words that led to no fitting dish, the most wanted first. A press
+      on “Ask for this dish” counts as three searches. Each person counts once
+      per word and day.
+    </p>
+  </header>
+
+  <AdminSearchDemand client:load />
+</AdminLayout>

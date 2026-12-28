@@ -61,6 +61,12 @@ import {
   SEARCH_RESULTS_HEADING,
   searchResultCount,
 } from "../lib/entityStrings";
+import {
+  offersRequest,
+  reportSearch,
+  type SearchOutcome,
+} from "../lib/searchDemand";
+import { AskForDish } from "./AskForDish";
 
 export interface SearchResultsIslandProps {
   /**
@@ -86,6 +92,7 @@ interface SearchPayload {
   query: string;
   took_ms: number;
   groups: SearchGroup[];
+  outcome?: SearchOutcome;
 }
 
 /**
@@ -174,6 +181,9 @@ export default function SearchResultsIsland({
         if (requestIdRef.current !== requestId) return;
         setPayload(json);
         setStatus("ready");
+        // The reader pressed Search, so this word is finished. Narrowing
+        // it to one type is the same search, not a second one.
+        if (!theType) reportSearch(trimmed);
       })
       .catch(() => {
         if (requestIdRef.current !== requestId) return;
@@ -235,6 +245,9 @@ export default function SearchResultsIsland({
     ? allGroups.filter((group) => group.type === liveType)
     : allGroups;
   const total = searchTotal(shownGroups);
+  const ask = offersRequest(payload?.outcome) ? (
+    <AskForDish query={liveQuery.trim()} />
+  ) : null;
 
   const chips = (
     <SearchChips
@@ -295,6 +308,7 @@ export default function SearchResultsIsland({
           <h2 className="search-group__title">{SEARCH_RESULTS_HEADING}</h2>
           <p className="search-group__empty">{nothingFoundText}</p>
           <p className="dp-sabi__line">{sabiNothingFoundText}</p>
+          {ask}
         </section>
       </div>
     );
@@ -303,6 +317,7 @@ export default function SearchResultsIsland({
   return (
     <div>
       {chips}
+      {ask}
       {shownGroups.map((group) => (
         <SearchGroupBlock key={group.type} group={group} query={query} />
       ))}
