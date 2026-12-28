@@ -510,6 +510,21 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_se
 # after.
 f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 
+# ── gus-266-arroz-places-ramen-note.sql ───────────────────────────────
+#
+# Arroz con pollo: the unsourced Peru row withdrawn (UPDATE), four sourced
+# places with one citation each and three new sources, steaming becomes
+# simmering. Ramen: one note says who names the "Three Great Ramen".
+# Measured on a throwaway database that holds these rows as the public API
+# shows them on 2026-12-29. NOT measured on a copy of live: that is the dry
+# run of the apply procedure.
+7db532f9442d15bc241339b24c3b5c8730836ef4130e7c77c00a91b4b1292372  dish_place_associations +4
+7db532f9442d15bc241339b24c3b5c8730836ef4130e7c77c00a91b4b1292372  association_sources +4
+7db532f9442d15bc241339b24c3b5c8730836ef4130e7c77c00a91b4b1292372  sources +3
+7db532f9442d15bc241339b24c3b5c8730836ef4130e7c77c00a91b4b1292372  dish_dish_techniques +0
+7db532f9442d15bc241339b24c3b5c8730836ef4130e7c77c00a91b4b1292372  dish_practice_notes +0
+7db532f9442d15bc241339b24c3b5c8730836ef4130e7c77c00a91b4b1292372  dishes +0
+
 # ── gus-262-wrong-dish-names.sql ──────────────────────────────────────
 #
 # The wrong dish names of the 2026-12-25 work order: eighteen
