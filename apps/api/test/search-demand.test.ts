@@ -24,6 +24,7 @@ import {
 } from "vitest";
 import { auth } from "../src/auth.js";
 import {
+  firstToday,
   foldForMatch,
   nameFits,
   normalizeLocale,
@@ -134,6 +135,17 @@ describe("normalizeLocale", () => {
     expect(normalizeLocale("de-CH")).toBe("de");
     expect(normalizeLocale(undefined)).toBe("en");
     expect(normalizeLocale("12")).toBe("en");
+  });
+});
+
+describe("firstToday", () => {
+  it("counts a word again on the next day, not only 24 hours later", () => {
+    resetSearchDemandState();
+    const evening = Date.UTC(2026, 11, 28, 23, 50);
+    const morning = Date.UTC(2026, 11, 29, 6, 0);
+    expect(firstToday("203.0.113.9", "search", "pho", evening)).toBe(true);
+    expect(firstToday("203.0.113.9", "search", "pho", evening)).toBe(false);
+    expect(firstToday("203.0.113.9", "search", "pho", morning)).toBe(true);
   });
 });
 

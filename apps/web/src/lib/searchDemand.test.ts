@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { mayCount, offersRequest, SearchReporter } from "./searchDemand.ts";
+import {
+  mayCount,
+  offersRequest,
+  requestDish,
+  SearchReporter,
+} from "./searchDemand.ts";
 
 function reporter() {
   const sent: string[] = [];
@@ -25,10 +30,23 @@ describe("SearchReporter", () => {
     t.mock.timers.enable({ apis: ["setTimeout"] });
     const { sent, r } = reporter();
     r.settled("lasagna");
+    t.mock.timers.tick(1000);
     for (const q of ["lasagn", "lasa", "la", ""]) {
       r.typed(q);
       r.settled(q);
       t.mock.timers.tick(300);
+    }
+    t.mock.timers.tick(5000);
+    assert.deepEqual(sent, ["lasagna"]);
+  });
+
+  it("does not count a typo that is corrected at once", (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const { sent, r } = reporter();
+    for (const q of ["lasg", "las", "lasag", "lasagna"]) {
+      r.typed(q);
+      r.settled(q);
+      t.mock.timers.tick(500);
     }
     t.mock.timers.tick(5000);
     assert.deepEqual(sent, ["lasagna"]);
@@ -53,6 +71,22 @@ describe("SearchReporter", () => {
     r.settled("ramen");
     t.mock.timers.tick(5000);
     assert.deepEqual(sent, ["ramen"]);
+  });
+});
+
+describe("requestDish", () => {
+  it("sends neither cookies nor the address of the page", async (t) => {
+    const calls: RequestInit[] = [];
+    const g = globalThis as Record<string, unknown>;
+    g.document = { documentElement: { lang: "en" } };
+    t.after(() => delete g.document);
+    t.mock.method(globalThis, "fetch", async (_: string, init: RequestInit) => {
+      calls.push(init);
+      return Response.json({ counted: true });
+    });
+    assert.equal(await requestDish("lasagna"), "saved");
+    assert.equal(calls[0]?.credentials, "omit");
+    assert.equal(calls[0]?.referrerPolicy, "strict-origin");
   });
 });
 

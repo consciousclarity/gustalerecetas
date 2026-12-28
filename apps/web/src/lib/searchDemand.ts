@@ -13,9 +13,13 @@ export const SETTLE_MS = 4000;
 
 export type SearchOutcome = "good" | "weak" | "none";
 
-/** Is one of the two the beginning of the other? */
+/**
+ * Is the second a change to the first ("lasg", "lasag"), and not another
+ * word? The first letter decides: it is a rough rule, and when it is
+ * wrong a search is missed, never invented.
+ */
 function sameTyping(a: string, b: string): boolean {
-  return a !== "" && b !== "" && (a.startsWith(b) || b.startsWith(a));
+  return a !== "" && a[0] === b[0];
 }
 
 export class SearchReporter {
@@ -31,11 +35,11 @@ export class SearchReporter {
     this.waitMs = waitMs;
   }
 
-  /** The field changed. Longer: still typing. Anything else: finished. */
+  /** The field changed. Same word: still typing. Another: finished. */
   typed(raw: string): void {
     const query = raw.trim().toLowerCase();
     if (!this.pending || query === this.pending) return;
-    if (query.startsWith(this.pending)) this.drop();
+    if (sameTyping(this.pending, query)) this.drop();
     else this.flush();
   }
 
@@ -83,6 +87,10 @@ async function post(kind: "search" | "request", q: string): Promise<Response> {
     headers: { "content-type": "application/json" },
     // No cookies: the server must not be able to tell who asked.
     credentials: "omit",
+    // On /search the address of the page contains the word. Without this
+    // line the browser would send it along, and the server's access log
+    // would keep it next to the reader's address.
+    referrerPolicy: "strict-origin",
     keepalive: true,
     body: JSON.stringify({ q, kind, locale: document.documentElement.lang }),
   });

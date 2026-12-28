@@ -168,13 +168,19 @@ export function resetSearchDemandState(): void {
 
 export type DemandKind = "search" | "request";
 
+/** The day a count belongs to. The mark and the row must use the same. */
+function dayOf(now: number): string {
+  return new Date(now).toISOString().slice(0, 10);
+}
+
 /** True the first time an address counts this word in a day. */
 export function firstToday(
   address: string,
   kind: DemandKind,
   term: string,
+  now: number = Date.now(),
 ): boolean {
-  const key = `${kind}|${address}|${term}`;
+  const key = `${dayOf(now)}|${kind}|${address}|${term}`;
   if (seen.has(key)) return false;
   seen.set(key, true);
   return true;
@@ -185,8 +191,9 @@ export function forgetToday(
   address: string,
   kind: DemandKind,
   term: string,
+  now: number = Date.now(),
 ): void {
-  seen.set(`${kind}|${address}|${term}`, true, -1);
+  seen.set(`${dayOf(now)}|${kind}|${address}|${term}`, true, -1);
 }
 
 // ─── The table ──────────────────────────────────────────────────────────
@@ -209,18 +216,19 @@ export async function recordDemand(entry: {
   kind: DemandKind;
   outcome: SearchOutcome;
 }): Promise<boolean> {
+  const day = dayOf(Date.now());
   const searches = entry.kind === "search" ? 1 : 0;
   const requests = entry.kind === "request" ? 1 : 0;
   const rows = (await db.execute(sql`
     INSERT INTO public.search_demand AS d
       (term, locale, day, searches, requests, outcome)
-    SELECT ${entry.term}, ${entry.locale}, CURRENT_DATE,
+    SELECT ${entry.term}, ${entry.locale}, ${day}::date,
            ${searches}::int, ${requests}::int, ${entry.outcome}
      WHERE (SELECT count(*) FROM public.search_demand
-             WHERE day = CURRENT_DATE) < ${MAX_NEW_TERMS_PER_DAY}
+             WHERE day = ${day}::date) < ${MAX_NEW_TERMS_PER_DAY}
         OR EXISTS (SELECT 1 FROM public.search_demand
              WHERE term = ${entry.term} AND locale = ${entry.locale}
-               AND day = CURRENT_DATE)
+               AND day = ${day}::date)
     ON CONFLICT (term, locale, day) DO UPDATE
       SET searches = d.searches + EXCLUDED.searches,
           requests = d.requests + EXCLUDED.requests,
