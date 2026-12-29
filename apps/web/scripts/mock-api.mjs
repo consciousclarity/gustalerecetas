@@ -1671,6 +1671,17 @@ const server = http.createServer((req, res) => {
     if (courseParam) {
       dishes = dishes.filter((d) => mockCourse(d).courseSlug === courseParam);
     }
+    // The technique, as the API filters it: the dish's own active technique
+    // dimension. Until this was here, the filter was ignored, and every page
+    // under /dishes/technique/ was built with all 100 dishes on it.
+    const techniqueParam = (url.searchParams.get("technique") ?? "").trim();
+    if (techniqueParam) {
+      dishes = dishes.filter((d) =>
+        (DETAILS[d.slug]?.dimensions ?? []).some(
+          (x) => x.vocabulary === "technique" && x.slug === techniqueParam,
+        ),
+      );
+    }
     const flavorParam = (url.searchParams.get("flavor") ?? "").trim();
     if (flavorParam) {
       const wantedFlavors = flavorParam
@@ -1912,7 +1923,9 @@ const server = http.createServer((req, res) => {
   // from. The mock carries the same shape, so a build against the
   // mock exercises the same code path as a build against the real API.
   if (url.pathname === "/api/dishes/map" && req.method === "GET") {
-    const meta = DATA.mapMeta ?? {};
+    // The capture keeps these beside the list (`mapMeta`); the live snapshot
+    // keeps the API's own answer, so they are inside `map`.
+    const meta = DATA.mapMeta ?? (Array.isArray(MAP_RAW) ? {} : MAP_RAW);
     res.setHeader("Content-Type", "application/json");
     res.end(
       JSON.stringify({
