@@ -638,6 +638,7 @@ MIGRATION_0078=db/migrations/0078_dish_divergence_vanguard_rollout.sql
 MIGRATION_0079=db/migrations/0079_vanguard_spectrum_backfill.sql
 MIGRATION_GUS260=db/migrations/gus-260-falafel-shakshuka-places.sql
 MIGRATION_0080=db/migrations/0080_editorial_scope_and_locale.sql
+MIGRATION_GUS268=db/migrations/gus-268-turkish-musakka.sql
 MIGRATION_0081=db/migrations/0081_ramen_ingredients.sql
 MIGRATION_0082=db/migrations/0082_ramen_page_fixes.sql
 MIGRATION_GUS261=db/migrations/gus-261-unsourced-pilots-to-draft.sql
@@ -1962,6 +1963,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0080" >/tmp/m0080.log 2>&1 \
 [ $fail -eq 0 ] || exit 1
 bash scripts/check-ci-markers.sh "the editorial scope and locale fixes" "EDITORIAL_SCOPE_0080_PROOFS" /tmp/m0080.log \
   || { echo "FAILED: the 0080 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-268 -- the Turkish musakka. Guarded on a LIVE association row, so on
+# this fixture database it must report that it skipped, or prove itself.
+echo "--- gus-268 the Turkish musakka"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS268" >/tmp/mgus268.log 2>&1 \
+  || { echo "FAILED: gus-268"; grep -E 'ERROR|NOTICE' /tmp/mgus268.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS268_TURKISH_MUSAKKA_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus268.log \
+  || { echo "FAILED: gus-268 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # 0081 -- the ramen's three ingredients: three catalogue rows and three
