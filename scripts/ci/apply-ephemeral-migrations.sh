@@ -315,6 +315,19 @@ else
   fi
 fi
 
+# gus-266 is guarded on two LIVE row ids. CI's ephemeral database holds
+# neither, so here it must skip cleanly or prove itself.
+require_file "db/migrations/gus-266-arroz-places-ramen-note.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-266-arroz-places-ramen-note.sql (the places of arroz con pollo)"
+else
+  run_psql -f db/migrations/gus-266-arroz-places-ramen-note.sql 2>&1 | tee "$LOG_DIR/mgus266.log"
+  if ! grep -qE 'skipped cleanly|GUS266_ARROZ_PLACES_RAMEN_NOTE_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus266.log"; then
+    echo "::error::the gus-266 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
 # gus-262 is guarded on the thirteen LIVE dish ids. CI's ephemeral database
 # holds none of them, so here it must skip cleanly or prove itself.
 require_file "db/migrations/gus-262-wrong-dish-names.sql"
