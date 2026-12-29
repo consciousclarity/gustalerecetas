@@ -1294,6 +1294,16 @@ if ! grep -qE '0082_RAMEN_PAGE_FIXES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/
   fail=1
 fi
 
+# gus-281 -- eighteen more dishes with a sourced place. Guarded on eighteen
+# LIVE row ids, so on this reproduction database it must report that it skipped.
+step "gus-281 eighteen more dishes with a sourced place"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-281-places-with-a-source.sql" > /tmp/repro_gus281.log 2>&1 \
+  || { echo "  FAILED: gus-281"; grep -E 'ERROR' /tmp/repro_gus281.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS281_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus281.log; then
+  echo "  FAILED: the gus-281 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-280 -- the regional forms of empanada and soto ayam. Guarded on five
 # LIVE row ids, so on this reproduction database it must report that it skipped.
 step "gus-280 the regional forms of empanada and soto ayam"

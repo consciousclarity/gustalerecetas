@@ -537,6 +537,19 @@ ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dish_accompani
 # dish is published and has no ingredient row).
 29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  ingredients +3
 29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  dish_ingredients +3
+# ── gus-281-places-with-a-source.sql ─────────────────────────────────
+#
+# Eighteen dishes get nineteen places with one citation each, from twelve new
+# sources and seven that are there (six on live, one from gus-279, which is
+# applied before). Eighteen unsourced country rows are withdrawn (UPDATE;
+# "68 change(s)"). Measured on a throwaway database that holds these rows as
+# the public API shows them on 2026-12-30. NOT measured on a copy of live:
+# that is the dry run of the apply procedure.
+e0a86bce21277438871e316688dda76ce6095bbcade3bb750e0131e844a4fb98  dish_place_associations +19
+e0a86bce21277438871e316688dda76ce6095bbcade3bb750e0131e844a4fb98  association_sources +19
+e0a86bce21277438871e316688dda76ce6095bbcade3bb750e0131e844a4fb98  sources +12
+e0a86bce21277438871e316688dda76ce6095bbcade3bb750e0131e844a4fb98  dishes +0
+
 # ── gus-280-regional-forms-with-a-source.sql ──────────────────────────
 #
 # Five notes without a source (empanada, soto ayam) get one, and two summaries
