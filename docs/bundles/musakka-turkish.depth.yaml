@@ -1,0 +1,190 @@
+# ── musakka-turkish ──────────────────────────────────────────────────────
+#
+# The depth of the Turkish musakka: three dated history beats, three ways of
+# making it, one occasion and the two accounts of where the word comes from.
+# The page had no history, no ingredient and no source but Wikipedia.
+#
+# THE ORDER. db/migrations/gus-268-turkish-musakka.sql comes first: it brings
+# the ingredients and the texts. This bundle follows.
+#
+# EVERY LOCATOR IS COPIED FROM THE CAPTURE of the source it names
+# (gustale-state, captures/moussaka-captures/), and
+# scripts/check-bundle-locators.py proves it. The dossier was read a second
+# time on 2026-12-27, the page pack on 2026-12-29.
+
+format_version: 1
+bundle_key: musakka-turkish.depth
+dish:
+  slug: musakka-turkish
+  name: Musakka
+
+sources:
+  - key: ms-04-turabi-1864-muzakka
+    id: 3a3b2d8c-946b-54ee-9c39-7437ff56f288
+    source_type: book
+    title: "Turabi Efendi, Turkish Cookery Book"
+    url: "https://archive.org/details/b21527830/page/n52/mode/1up"
+    year: 1864
+    language: en
+    citation_text: "Turabi Efendi. Turkish Cookery Book: A Collection of Receipts. London, 1864, no. 106, pp. 35–36."
+    source_class: S1
+  - key: ms-05-lehce-1889-osmani
+    id: 95c35fec-93fc-5a60-b839-efd8a28507ab
+    source_type: book
+    title: "Ahmed Vefik Paşa, Lehçe-i Osmânî"
+    url: "https://archive.org/details/lehcei-osmani/page/n269/mode/1up"
+    year: 1889
+    language: ota
+    citation_text: "Ahmed Vefik Paşa. Lehçe-i Osmânî. İstanbul, 1889 (first edition 1876), p. 260."
+    source_class: S1
+  - key: ms-06-doha-dict-musaqqa
+    id: 31731549-6f8f-5f43-8803-0ee48d830a48
+    source_type: web
+    title: "Doha Historical Dictionary of Arabic — musaqqaʿa"
+    url: "https://www.dohadictionary.org/dictionary/%D9%85%D8%B3%D9%82%D8%B9%D8%A9"
+    language: ar
+    citation_text: "المعجم التاريخي للغة العربية، «مُسَقَّعَة»."
+    source_class: S3
+  - key: ms-09-tdk-sozluk-musakka
+    id: 65e1314e-fd0b-5358-b353-78d75a0e91d2
+    source_type: web
+    title: "Turkish Language Association, dictionary — musakka"
+    url: "https://sozluk.gov.tr/gts?ara=musakka"
+    language: tr
+    citation_text: "Türk Dil Kurumu, Güncel Türkçe Sözlük, “musakka”."
+    source_class: S3
+  - key: ms-10-nisanyan-musakka
+    id: 798ff88b-e517-5ea7-8323-89b61393dcce
+    source_type: web
+    title: "Nişanyan etymological dictionary — musakka"
+    url: "https://www.nisanyansozluk.com/kelime/musakka"
+    language: tr
+    citation_text: "Sevan Nişanyan, Nişanyan Sözlük, “musakka”."
+    source_class: S5
+  - key: ms-14-jotags-sen-2020
+    id: eb877685-bf94-527f-b487-ad2468835e64
+    source_type: web
+    title: "Mehmet Akif Şen, a study of fried eggplant and musakka"
+    url: "https://doi.org/10.21325/jotags.2020.728"
+    year: 2020
+    language: tr
+    citation_text: "Şen, Mehmet Akif. “Farklı Yöntemlerle Kızartılan Patlıcanların Yağ Çekme Oranları ve Bu Patlıcanlarla Yapılan Patlıcan Musakkanın Tüketiciler Tarafından Beğenilme Durumu.” Journal of Tourism and Gastronomy Studies 8(4), 2588–2602, 2020. DOI 10.21325/jotags.2020.728."
+    source_class: S2
+  - key: ms-27-cidal-2021-tirsi
+    id: f1accc80-91da-5b52-8fa5-56df1ea227b0
+    source_type: web
+    title: "Ozan Çidal, daily life in the poems of İbrahim Tırsî (master’s thesis)"
+    url: "https://avesis.yyu.edu.tr/file?id=3ecf9cd5-d4a3-4232-9fd4-27d480571c8e"
+    year: 2021
+    language: tr
+    citation_text: "Çidal, Ozan. İbrahim Tırsî Divanı’nda Sosyal Hayat. Master’s thesis, Van Yüzüncü Yıl Üniversitesi, 2021, p. 131."
+    source_class: S2
+
+journey_beats:
+  - key: b-18c-tirsi
+    place_name: "Istanbul"
+    lat: 41.0082
+    lng: 28.9784
+    year_approx: 1750
+    date_label: "18th century, before 1767"
+    date_precision: century
+    title: "A poet asks for musakka"
+    label: "İbrahim Tırsî names musakka in two couplets. If a fat piece of meat came to hand he would have it made, for there is dried eggplant in the house. The other advises buying local eggplants."
+    scope_note: "Read in a thesis, not in the manuscripts. A study of 2020 names the 19th century as the first record."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: attestation
+    source: ms-27-cidal-2021-tirsi
+    locator: "Elüme bir semüz et girse gönlüm istedi cânâ Musakka‘ yapduraydum kurı bâdincânumuz vardur … Meşrebce musakka‘ yimek istersen efendi Bâdencanun al yerlisini hep kemer olsun"
+  - key: b-1864-turabi
+    place_name: "London"
+    lat: 51.5074
+    lng: -0.1278
+    year_approx: 1864
+    date_label: "1864"
+    date_precision: exact
+    title: "A Turkish cookbook in English"
+    label: "Turabi Efendi's cookbook layers minced mutton or lamb with eggplant from salt water, adds broth, lets it simmer over charcoal and turns it out whole."
+    scope_note: "Read on the printed pages. No tomato, no frying, no white sauce and no oven."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: preparation_context
+    source: ms-04-turabi-1864-muzakka
+    locator: "Turkish Cookery Book: A Collection of Receipts, London, 1864 … Mince very fine one or two pounds of a leg of raw mutton or lamb … and place them in salt water for ten or fifteen minutes; then place the minced meat and the egg-plants in layers into a pan; add a pint of broth (No. 1.), or a little more; put the pan on a moderate charcoal fire with the cover over, and let it simmer until the liquor is nearly absorbed, and the egg-plants are nicely cooked. When done, turn it on to a dish, without spoiling the shape, and serve."
+  - key: b-1889-vefik
+    place_name: "Istanbul"
+    lat: 41.0082
+    lng: 28.9784
+    year_approx: 1889
+    date_label: "1889"
+    date_precision: exact
+    title: "In the dictionary, under eggplant"
+    label: "Ahmed Vefik Paşa's Ottoman dictionary lists musakka among the eggplant dishes, beside fried and stuffed eggplant, imam bayıldı and karnıyarık."
+    scope_note: "Read in the printing of 1889. An etymological dictionary quotes the word from the edition of 1876."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: attestation
+    source: ms-05-lehce-1889-osmani
+    locator: "پاطلیجان قزارتمه‌سی طولمه‌سی قلیه‌سی بورانیسی مسقاسی اوترتمه‌سی امام بایلدی قارنی یاریق"
+
+culture_items:
+  - key: c-afyon
+    kind: occasion
+    place_label: "Afyonkarahisar"
+    label: "It is a dish for guests: at circumcision feasts, when a son leaves for the army, and when people visit someone back from the hajj."
+    scope_note: "A study of 2020 reports it from a work of 2018."
+    evidence_kind: reported_account
+    confidence: documented
+    source: ms-14-jotags-sen-2020
+    locator: "Sünnet daveti, asker uğurlama ve hacı ziyaretlerinde gelen misafirlere patlıcan musakka ikram etmek bir gelenek halini almıştır"
+    source_language: tr
+  - key: c-word-sky
+    kind: naming
+    place_label: "Turkey"
+    label: "The word comes from Arabic musaqqā, “watered”, a dish with juice, says an etymological dictionary of Turkish."
+    scope_note: "The official Turkish dictionary also gives Arabic musaqqā."
+    evidence_kind: reference_work
+    confidence: disputed
+    source: ms-10-nisanyan-musakka
+    locator: "√sḳy kökünden gelen musaḳḳā مسقَّى “ sulandırılmış, su verilmiş, sulu yemek ” sözcüğünden alıntıdır."
+    source_language: tr
+  - key: c-word-sqa
+    kind: naming
+    place_label: "Egypt"
+    label: "The Doha Historical Dictionary files the Arabic dish name musaqqaʿa under another root, s-q-ʿ."
+    scope_note: "It explains the Arabic word, not the way into Turkish."
+    evidence_kind: reference_work
+    confidence: disputed
+    source: ms-06-doha-dict-musaqqa
+    locator: "الجذر: سقع"
+    source_language: ar
+
+practice_notes:
+  - key: p-tray
+    kind: preparation
+    sequence: 1
+    dimension: cooking_technique
+    label: "Three layers in a tray"
+    what_changes: "Fried eggplant and meat browned with onion go down three times, meat on top. Tomato juice and broth are added, and it cooks over a low flame."
+    scope_note: "A recipe published by Halıcı in 2013, as a study of 2020 gives it."
+    source: ms-14-jotags-sen-2020
+    locator: "sadeyağda kızartıldıktan sonra üçte biri tepsiye dizilir. İnce doğranıp kıymayla birlikte kavrulan soğanlar bu patlıcanın üzerine döşenir. Bu işlem iki defa daha tekrarlanır ve en üstte kıyma kalınca bitirilir. Domates suyu, tuz, kırmızıbiber ve bir su bardağı et suyu koyularak hafif ateşte pişirilir."
+  - key: p-copper
+    kind: preparation
+    sequence: 2
+    dimension: cooking_technique
+    label: "Upside down, with chickpeas"
+    what_changes: "The meat is cooked with parsley, chickpeas and onion, and the eggplant is laid on top. It comes to the table turned over, on copper plates."
+    scope_note: "The second recipe by Halıcı in the same study."
+    source: ms-14-jotags-sen-2020
+    locator: "Ayrı bir kapta kıyma, maydanoz, nohut, yağ, soğan ve salça pişirildikten sonra üzerine patlıcanlar döşenir. Az su koyularak pişirilir. Bakır tabaklara ters çevrilerek servis edilir (Halıcı, 2013)."
+  - key: p-gebze
+    kind: preparation
+    sequence: 3
+    dimension: cooking_technique
+    label: "Baked, in a canteen kitchen"
+    what_changes: "The meat sauce is poured over the fried eggplant, sliced tomato and peppers go on top, and it bakes for 40 minutes."
+    region: "Gebze, Kocaeli"
+    country: "Turkey"
+    source: ms-14-jotags-sen-2020
+    locator: "Üzerine kıymalı harcın bulunduğu sos dökülerek dilimlenmiş domates ve biberlerle birlikte süslenerek 40 dakika süre ile 150°C’lik fırında pişirilmiştir."
